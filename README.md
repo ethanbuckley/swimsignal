@@ -4,7 +4,7 @@ SwimSignal forecasts the risk of sewage pollution at river and lake swim spots
 in England, for today and the next four days. It is free, with no adverts and
 no accounts.
 
-- Site: https://swimsignal.co.uk/. It covers 121 named spots in England, 13 more
+- Site: https://swimsignal.co.uk/. It covers 121 named spots in England, 20 more
   in Scotland while that trial runs, and you can click any other point on a river
   or lake. (`tests/test_readme_counts.py` checks these counts against the spot files.)
 - Code: this repository, under the MIT licence. The code and the Python package
