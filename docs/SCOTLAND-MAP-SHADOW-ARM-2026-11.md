@@ -170,7 +170,7 @@ the first live evidence for the forecast the trial would show, and the first uns
 
 ## 10. Found on the way, not acted on
 
-**From 1 January 2027 every Scottish forecast falls to default covariates.** Established: the covariate rule takes
+**From 1 January 2027 every Scottish forecast falls to default covariates.** (Decided 28 November 2026: amended so each overflow keeps its latest return held; `SCOTLAND-COVARIATE-AMENDMENT-2026-11.md`.) Established: the covariate rule takes
 the return year before the forecast's year, and the committed file ends at 2025
 (`sw_covariates.covariates_for(cov, 2027)` returns 0 rows; 1,287 for 2026). Scottish Water plans its 2026 file for
 March 2027. So from 1 January the existing shadow, this arm and the trial itself would all run on the median fill,

@@ -121,3 +121,20 @@ def covariates_for(cov: pd.DataFrame, year: int) -> pd.DataFrame:
     prev = cov[(cov["year"] == year - 1) & cov["spills"].notna()]
     return prev.assign(year=year)[["site_id", "year", "lta_spills", "spill_hours", "edm_operational_pct",
                                    "lta_basis"]].reset_index(drop=True)
+
+
+def covariates_live(cov: pd.DataFrame, year: int) -> tuple[pd.DataFrame, int | None]:
+    """The covariates a live or shadow forecast for `year` uses (docs/SCOTLAND-COVARIATE-AMENDMENT-2026-11.md), and the
+    return year that supplied them when the amendment did (else None). While the table holds return year `year` - 1,
+    exactly covariates_for. When it holds none (from 1 January until Scottish Water's next file), each overflow's latest
+    earlier return year with a count, keyed by `year`. Historical runs keep covariates_for."""
+    if ((cov["year"] == year - 1) & cov["spills"].notna()).any():
+        return covariates_for(cov, year), None
+    held = cov[(cov["year"] < year) & cov["spills"].notna()]
+    if held.empty:
+        return covariates_for(cov, year), None
+    latest = held.sort_values("year").groupby("site_id").tail(1)
+    used = int(latest["year"].max())
+    return latest.assign(year=year)[["site_id", "year", "lta_spills", "spill_hours", "edm_operational_pct",
+                                     "lta_basis"]].reset_index(drop=True), used
+

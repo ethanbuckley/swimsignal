@@ -106,13 +106,16 @@ def _path(name: str):
 
 # ------------------------------------------------------------------ 1. table
 def covariates(year: int) -> tuple[pd.DataFrame | None, str]:
-    """Scottish Water's covariates for a forecast in `year` (return year `year` - 1) and the arm's
-    label: 'sw:<first 8 of the file's md5>', or 'default' without the file."""
-    from dipcast.ingest.sw_covariates import covariates_for
+    """Scottish Water's covariates for a forecast in `year` (return year `year` - 1, or the latest held when that year is
+    not in the file at all: docs/SCOTLAND-COVARIATE-AMENDMENT-2026-11.md) and the arm's label: 'sw:<first 8 of the
+    file's md5>', or 'default' without the file. The frame's `attrs["held_year"]` names the year the amendment used."""
+    from dipcast.ingest.sw_covariates import covariates_live
     p = config.PROCESSED / COVARIATES_NAME
     if not p.exists():
         return None, "default"
-    return covariates_for(pd.read_parquet(p), year), "sw:" + hashlib.md5(p.read_bytes()).hexdigest()[:8]
+    cov, held = covariates_live(pd.read_parquet(p), year)
+    cov.attrs["held_year"] = held
+    return cov, "sw:" + hashlib.md5(p.read_bytes()).hexdigest()[:8]
 
 
 def overflow_table(net, snap: pd.DataFrame | None = None, year: int | None = None) -> tuple[pd.DataFrame, str]:
@@ -145,7 +148,8 @@ def overflow_table(net, snap: pd.DataFrame | None = None, year: int | None = Non
     else:
         for c in ("lta_spills", "spill_hours", "edm_operational_pct"):
             df[c] = np.nan
-    df["covariates"] = np.where(df["lta_spills"].notna(), f"sw{year - 1}", "filled")
+    held = (cov.attrs.get("held_year") if cov is not None else None)
+    df["covariates"] = np.where(df["lta_spills"].notna(), f"sw{held}-latest" if held else f"sw{year - 1}", "filled")
     return df[TABLE_COLS], label
 
 
