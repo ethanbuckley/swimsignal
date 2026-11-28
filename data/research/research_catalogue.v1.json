@@ -1154,8 +1154,15 @@
   },
   "778": {
    "n": 778,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/lab-lakes",
+   "branch_exists": true,
+   "date": "2026-11-28"
+  },
+  "779": {
+   "n": 779,
+   "state": "open",
+   "branch": "claude/scot-covariates",
    "branch_exists": true,
    "date": "2026-11-28"
   }
@@ -2473,6 +2480,10 @@
     {
      "doc": "docs/SCOTLAND-GATE-A-SEASON-FLAG-2026-11.md",
      "quote": "**No Gate A score was recomputed for it.**"
+    },
+    {
+     "doc": "docs/SCOTLAND-COVARIATE-AMENDMENT-2026-11.md",
+     "quote": "January 2027 onwards uses return year 2025"
     }
    ],
    "prs": [
@@ -2480,7 +2491,8 @@
     591,
     654,
     658,
-    685
+    685,
+    779
    ]
   },
   {
