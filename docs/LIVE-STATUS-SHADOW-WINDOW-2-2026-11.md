@@ -36,3 +36,7 @@ outcome in any window.
 
 `SELF_PACE` set to 1 (Ethan's step; one command: `gh variable set SELF_PACE --body 1`). Until it is set, the window
 cannot open.
+
+## Set
+
+`SELF_PACE` was set to 1 on 28 November 2026 at 21:36 UTC, on Ethan's yes ("Yes, set it"), with `gh variable set SELF_PACE --body 1`.
