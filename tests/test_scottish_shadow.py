@@ -347,3 +347,34 @@ def test_run_never_raises(tmp_path, monkeypatch):
     from dipcast import scottish_shadow
     out = scottish_shadow.run(net=object(), model=_Model())   # no stored answer: fails inside, reports it
     assert out["ok"] is False and "error" in out
+
+
+def test_gate_b_read_combines_pieces_across_e_coli_refits_only():
+    """docs/SCOTLAND-GATE-B-READ-RULE-2026-11.md: E. coli refits do not split a piece; a spill model change does; the
+    piece with the most target days in the window is judged; rows outside the window are left out."""
+    import numpy as np
+    import pandas as pd
+
+    from dipcast import scottish_shadow as ss
+    rng = np.random.default_rng(1)
+    rows = []
+    days = pd.date_range("2026-10-20", "2027-02-05", freq="D")
+    for i, day in enumerate(days):
+        ecoli = "aaaa" if day < pd.Timestamp("2026-11-20") else "bbbb"
+        spill = "s1" if day < pd.Timestamp("2027-01-25") else "s2"
+        arm = f"spill={spill};cal=c1;ecoli={ecoli};rain=open-meteo-forecast;cov=sw:x"
+        for o in range(10):
+            y = int(rng.random() < 0.3)
+            rows.append({"overflow_id": f"O{o}", "day": day.strftime("%Y-%m-%d"), "lead": 1, "observed": y,
+                         "forecast_calibrated": 0.6 if y else 0.1, "climatology": 0.3, "arm": arm})
+    df = pd.DataFrame(rows)
+    out = ss.gate_b_read(df)
+    assert out["window"] == ["2026-11-01", "2027-01-31"]
+    names = [p["arm"] for p in out["pieces"]]
+    assert len(names) == 2 and all("ecoli=" not in n for n in names), "two pieces: s1 and s2, not split by ecoli"
+    j = out["judged"]
+    assert "spill=s1" in j["arm"] and j["first_day"] == "2026-11-01" and j["last_day"] == "2027-01-24"
+    assert j["skill"] > 0 and set(out["judged_by_months"]) == {"november_december", "january"}
+    assert out["pooled"]["n_days"] == 92, "every row in the window, whatever its stamp"
+    assert len(ss.gate_b(df)["arms"]) == 3, "the existing per-arm table still splits on ecoli: unchanged"
+    assert ss.gate_b_read(pd.DataFrame())["judged"] is None

@@ -325,6 +325,42 @@ def gate_b(rows: pd.DataFrame) -> dict:
     return out
 
 
+GATE_WINDOW = ("2026-11-01", "2027-01-31")   # docs/SCOTLAND-GATE-B-READ-RULE-2026-11.md, rule 1
+GATE_WINDOW_EXTENDED = ("2026-11-01", "2027-02-28")   # rule 6: once, if the judged piece has too few spill-days
+
+
+def piece_of(arm: pd.Series) -> pd.Series:
+    """An arm less its E. coli model hash (docs/SCOTLAND-GATE-B-READ-RULE-2026-11.md, rule 2): the E. coli model plays no
+    part in a spill chance, so its refits do not start a new piece. Spill model, calibration, rain and covariates do."""
+    return arm.fillna("unknown").str.replace(r"ecoli=[^;]*;?", "", regex=True)
+
+
+def gate_b_read(rows: pd.DataFrame, window: tuple[str, str] = GATE_WINDOW) -> dict:
+    """Gate B's February read (docs/SCOTLAND-GATE-B-READ-RULE-2026-11.md): rows in `window`, pieces combined across
+    E. coli refits, the piece with the most target days judged by gate_b's own rule, the rest reported."""
+    out = {"rule": "docs/SCOTLAND-GATE-B-READ-RULE-2026-11.md", "window": list(window), "judged": None, "pieces": [],
+           "pooled": None, "judged_by_months": {}}
+    if not len(rows):
+        return out
+    d = pd.to_datetime(rows["day"]).dt.strftime("%Y-%m-%d")
+    w = rows[(d >= window[0]) & (d <= window[1])].copy()
+    if not len(w):
+        return out
+    w["piece"] = piece_of(w["arm"])
+    figs = gate_b(w.assign(arm=w["piece"]))["arms"]
+    figs.sort(key=lambda r: (r["n_days"], r["last_day"]), reverse=True)
+    out["pieces"] = figs
+    out["judged"] = figs[0] if figs else None
+    out["pooled"] = (gate_b(w.assign(arm="all rows"))["arms"] or [None])[0]
+    if figs:
+        j = w[w["piece"] == figs[0]["arm"]]
+        jd = pd.to_datetime(j["day"]).dt.strftime("%Y-%m-%d")
+        for name, keep in (("november_december", jd < "2027-01-01"), ("january", jd >= "2027-01-01")):
+            r = gate_b(j[keep.to_numpy()].assign(arm=name))["arms"]
+            out["judged_by_months"][name] = r[0] if r else None
+    return out
+
+
 def score(as_of=None) -> dict:
     """Score the logged Scottish forecasts (module docstring, step 5) and write SCORES_JSON and SCORES_CSV."""
     as_of = as_of or pd.Timestamp.now(tz=forecast_log.LOCAL_TZ).date()
@@ -354,7 +390,8 @@ def score(as_of=None) -> dict:
         rows["arm"] = rows["arm"].fillna("unknown")
     out["shadow"] = {"note": "Shadow scores for Scottish Water (Scotland plan, Stage B). Not shown or published: the live "
                              "feed's licence is unconfirmed.",
-                     "n_stuck_site_days_left_out": n_stuck, "gate_b": gate_b(rows)}
+                     "n_stuck_site_days_left_out": n_stuck, "gate_b": gate_b(rows),
+                     "gate_b_read": gate_b_read(rows) if len(rows) else gate_b_read(pd.DataFrame())}
     st.out_json.write_text(json.dumps(out, indent=1, default=str))
     return out
 

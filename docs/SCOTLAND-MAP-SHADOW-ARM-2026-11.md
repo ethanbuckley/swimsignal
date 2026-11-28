@@ -183,7 +183,7 @@ its read reports November to December and January apart.
 **Gate B's arm breaks into a new piece whenever the E. coli model changes.** Established: its arm is the version
 stamp less the code part, and the stamp carries `ecoli=`. The E. coli model was refitted on 12, 13, 17 and 25
 October. *Inferred:* that is why the 1 November read found five pieces of 3 to 7 days, each too short. The E. coli
-model does not enter a spill chance. How Gate B's pieces are combined in February is a decision to state before the
+model does not enter a spill chance. (Stated 28 November 2026: `SCOTLAND-GATE-B-READ-RULE-2026-11.md`.) How Gate B's pieces are combined in February is a decision to state before the
 read. Not changed here.
 
 ## 11. Continuation

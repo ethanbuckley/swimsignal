@@ -1161,8 +1161,15 @@
   },
   "779": {
    "n": 779,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/scot-covariates",
+   "branch_exists": true,
+   "date": "2026-11-28"
+  },
+  "780": {
+   "n": 780,
+   "state": "open",
+   "branch": "claude/gate-b-pieces",
    "branch_exists": true,
    "date": "2026-11-28"
   }
@@ -2484,6 +2491,10 @@
     {
      "doc": "docs/SCOTLAND-COVARIATE-AMENDMENT-2026-11.md",
      "quote": "January 2027 onwards uses return year 2025"
+    },
+    {
+     "doc": "docs/SCOTLAND-GATE-B-READ-RULE-2026-11.md",
+     "quote": "Splitting on it was never the rule's intent."
     }
    ],
    "prs": [
@@ -2492,7 +2503,8 @@
     654,
     658,
     685,
-    779
+    779,
+    780
    ]
   },
   {
