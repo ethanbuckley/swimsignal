@@ -61,6 +61,10 @@ the level at 0.58 to 0.66.
 charity's page saying people swim there (`SPOT-ADDITIONS-2026-11.md`): six Loch Lomond bays, Tollie Bay (Loch
 Maree), Loch Lubnaig and the River Almond at Almondell. Twelve in all.
 
+**Added 28 Nov 2026 (Ethan's decision to add river spots):** Linn of Tummel on the River Tummel, on the same bar
+(`SCOTLAND-RIVER-SPOTS-2026-11.md`). It was the only one of 37 screened river places with an overflow upstream
+that also had a public body's or charity's page saying people swim there. Thirteen in all.
+
 ## 3. Limits, as known
 
 - **No loch outlines.** No loch outline is loaded for Scotland. Each loch is placed on OS Open Rivers' centre line,
