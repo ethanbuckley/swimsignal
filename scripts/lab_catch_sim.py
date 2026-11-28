@@ -15,7 +15,9 @@ data/processed/ea_events_{yorkshire_water,united_utilities}.parquet are read. --
 reads only forecast_points.risk and forecast_overflows.p_cal, weight and travel_h (issued predictions, not outcomes).
 
 Writes prototypes/research-lab/workspace/whatif/data/{cromwheel,waterhead}.json and index.json (the workspace's what-if
-mode; build_site.write_lab leaves that folder out of the site) and docs/CATCH-SIM-2026-12-*.csv.
+view, published in the Research Lab from 28 Nov 2026) and docs/CATCH-SIM-2026-12-*.csv. The JSON names no overflow: each
+is "overflow A", "overflow B", ... by lab_whatif_unname.unname_place (Ethan, 28 Nov 2026: Lab-only, overflows unnamed).
+The CSVs are the record's tables and keep the company's ids and names.
 """
 
 from __future__ import annotations
@@ -46,6 +48,7 @@ from dipcast.model.features import ALL_FEATURES, build_site_days, daily_rain_fea
 from dipcast.model.forecast import calibrate_at_lead  # noqa: E402
 from dipcast.model.spill_model import SpillModel  # noqa: E402
 from dipcast.model.transport import combine_daily, history_days, risk_label, shown_score  # noqa: E402
+from lab_whatif_unname import unname_place  # noqa: E402
 
 TZ = "Europe/London"
 YEARS = (2024, 2025)
@@ -494,7 +497,7 @@ def main() -> None:
             "label": "The model's answer to a what-if, on days already past. Not a prediction of a real upgrade."}
     for place, r in results.items():
         r |= {"meta": meta, "rain_allowed": rain_allowed}
-        (OUT / f"{place}.json").write_text(json.dumps(r, separators=(",", ":"), ensure_ascii=False) + "\n")
+        (OUT / f"{place}.json").write_text(json.dumps(unname_place(r), separators=(",", ":"), ensure_ascii=False) + "\n")
     (OUT / "index.json").write_text(json.dumps({"places": [{"id": p, "name": r["name"], "short": r["short"], "lat": r["spot_lat"], "lon": r["spot_lon"]}
                                                            for p, r in results.items()],
                                                 **meta}, indent=1) + "\n")
