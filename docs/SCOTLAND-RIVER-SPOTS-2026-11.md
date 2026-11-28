@@ -147,3 +147,11 @@ spot in a new cell. Click-anywhere does not ask for Scottish cells, so no credit
   (busiest recent day plus new spots under 8,500). The ration is still enforced before each request.
 
 Contains Scottish Water data licensed under the Open Government Licence v3.0.
+
+## Decided, 28 November 2026
+
+Ethan kept Kelso and Carron ("Yes, keep both") and took the recommendation of a warning at Kelso, in the style of
+Bolton Abbey's "Do not swim at the Strid". It is a confirmed guide fact under "Getting in"
+(`guides/scot-tweed-kelso-cobby.toml`), because a Scottish spot's notes field holds only its swimming source: Tay FM
+reported in July 2021 a campaign for lifebelts at the Cobby after someone drowned there in 2009. Banchory's pin at the
+bridge and Soldier's Leap stay as listed.
