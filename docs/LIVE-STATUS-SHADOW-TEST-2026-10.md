@@ -373,3 +373,7 @@ scored, which needs at least 6 builds that day. If `SELF_PACE` is set by 24 Nov 
 7 Dec, the test is inconclusive as stated.
 
 No condition was evaluated. No lead is eligible. Nothing is switched.
+
+### 28 November 2026: `SELF_PACE` set, and a second window
+
+`SELF_PACE` set to 1 at 21:36 UTC on Ethan's yes. The first window's read on or after 7 December goes ahead as written. A second window, stated before its data, opens from 6 December once statuses are known again: `LIVE-STATUS-SHADOW-WINDOW-2-2026-11.md`.
