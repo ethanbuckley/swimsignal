@@ -14,9 +14,14 @@ falls to the default fill. On Gate A's rows, default covariates gave a level of 
 
 ## The amendment
 
-From 1 January 2027, a Scottish forecast for `year` uses, for each overflow, its return for `year` − 1 if the table holds
-one with a count, else the latest earlier return year the table holds for it with a count. Nothing else changes: the
-spill model, the calibration map, the rain, the arms, the stamps, the windows and every read rule stay as they are.
+When the table holds no return for `year` − 1 at all (the case from 1 January 2027 until the 2026 file is added), a
+Scottish forecast for `year` uses, for each overflow, the latest earlier return year the table holds for it with a
+count. When the table holds return year `year` − 1, the rule is unchanged: that year only, and an overflow without a
+count there takes the default fill as now. Nothing else changes: the spill model, the calibration map, the rain, the
+arms, the stamps, the windows and every read rule stay as they are.
+
+(Corrected before any code, 28 November 2026: the first wording applied the latest year per overflow at all times,
+which would have changed figures now for overflows with no 2025 count but an older one.)
 
 - **What it means in practice.** Until Scottish Water's 2026 file is added, January 2027 onwards uses return year 2025,
   the same values November and December 2026 used. The series Gate B reads keeps the same inputs across New Year rather
