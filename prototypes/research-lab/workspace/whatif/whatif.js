@@ -1,5 +1,7 @@
-// The catchment workspace's what-if mode (CATCH-SIM, docs/CATCH-SIM-2026-12.md). Reads data/index.json and
+// The catchment workspace's what-if view (CATCH-SIM, docs/CATCH-SIM-2026-12.md). Reads data/index.json and
 // data/<place>.json, made by scripts/lab_catch_sim.py from the production spill model and cached inputs.
+// Overflows are "overflow A", "overflow B", ... as the files give them (Ethan, 28 Nov 2026: Lab-only, overflows unnamed;
+// scripts/lab_whatif_unname.py). The page never names one or shows a company's id.
 // Every figure is the model's answer on days already past: never "would cut", "will", or a prediction of an upgrade.
 // A level word always has its noun ("High risk"). "Take away" means the overflow's term leaves the spot's
 // combination; no covariate is edited (PR #298: lta_spills is not monotone). The setting lives in the URL hash.
@@ -11,9 +13,6 @@ const LEVELS = ['low', 'moderate', 'high', 'very high'];
 const LWORD = ['Low risk', 'Moderate risk', 'High risk', 'Very high risk'];
 const LVAR = ['--low', '--moderate', '--high', '--veryhigh'];
 const lv = score => (score < CUTS[0] ? 0 : score < CUTS[1] ? 1 : score < CUTS[2] ? 2 : 3);
-const ABBR = new Set(['STW', 'WWTW', 'WTW', 'CSO', 'SPS', 'PS', 'SSO', 'EO', 'WRC', 'DWF']);
-// "ILKLEY MIDDLETON/CSO" -> "Ilkley Middleton/CSO": capitals kept for abbreviations and for words with a figure (3XDWF)
-const nice = s => String(s || '').split(/(\s+|\/|-)/).map(w => (w === w.toUpperCase() && /[A-Z]{2}/.test(w) && !/\d/.test(w) && !ABBR.has(w.replace(/[^A-Z]/g, ''))) ? w[0] + w.slice(1).toLowerCase() : w).join('');
 const n1 = v => Number(v).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const plural = (n, one, many = one + 's') => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 const fmtD = (d, o = { day: 'numeric', month: 'short', year: 'numeric' }) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { ...o, timeZone: 'UTC' });
@@ -56,8 +55,8 @@ async function choose(id) {
 // ------------------------------------------------------------------ figures from the export
 const series = (y, s, drop) => P.series[y][s.toFixed(1)][drop];
 function counts(arr) { const c = [0, 0, 0, 0]; for (const v of arr) c[lv(v)] += 1; return c; }
-// an overflow's name, with its id where two upstream share one (the two Kettlewell/STW outlets)
-const ovName = id => { const o = P.overflows.find(x => x.id === id); if (!o) return id; const same = P.overflows.filter(x => x.name === o.name).length > 1; return nice(o.name) + (same ? ` (${o.id})` : ''); };
+// an overflow's label as the file gives it ("overflow A"), never a name
+const ovName = id => { const o = P.overflows.find(x => x.id === id); return o ? o.name : 'an overflow'; };
 function lowered(y, s, drop) {
   const a = series(y, s, 'none'), b = series(y, s, drop);
   let n = 0;
@@ -84,6 +83,9 @@ function renderFront() {
   const pts = IDX.places.map(p => ({ id: p.id, lat: p.lat, lon: p.lon, name: p.name, mark: '<circle r="6" class="cm"/>' }));
   LAB.drawMap($('#overview'), pts, { box: { w: -4.6, e: -0.4, s: 53.2, n: 55.2 }, selected: P.place, label: P.short, maxH: 460, aria: 'The two places', onPick: id => { if (id !== S.p) choose(id); } });
   $('#overview-cap').textContent = `${P.name}: ${plural(P.overflows.length, 'monitored overflow')} upstream (${P.company}).`;
+  const m = IDX.monotonicity;
+  $('#front-checked').textContent = `Checked first (CATCH-SIM): ${m.non_monotone} of ${m.overflows} overflows gave fewer expected spill days when the rain went up. ` +
+    'Development evidence on 2024 and 2025, days the model has already seen. It changes nothing in the forecast.';
 }
 
 // ------------------------------------------------------------------ controls
@@ -167,7 +169,7 @@ function renderOverflows() {
   }).join('');
   $('#ovs').innerHTML = `<table><thead><tr><th>Overflow</th><th>Weight here</th><th>Expected spill days, as fitted</th><th>At this rain</th><th>EA spill days</th>` +
     `<th>Days a level lower without it</th><th>Issued forecasts a level lower without it</th></tr></thead><tbody>${rows}</tbody></table>` +
-    `<p class="note">Expected spill days: the model's daily chances added up over ${y}. EA spill days: days with a spill in the EA's start/stop records for ${y}. ` +
+    `<p class="note">Overflows are lettered by the model's weight here, largest first. This view does not name them. Expected spill days: the model's daily chances added up over ${y}. EA spill days: days with a spill in the EA's start/stop records for ${y}. ` +
     `"Days a level lower" counts days of ${y} at this rain. "Issued forecasts": the ${P.issued.days} forecasts SwimSignal issued for 3 and 4 days ahead from ${fmtD(P.issued.first_issue.slice(0, 10))} to ${fmtD(P.issued.last_issue.slice(0, 10))}, with that overflow's chance left out.</p>`;
 }
 

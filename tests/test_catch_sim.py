@@ -1,5 +1,7 @@
-"""CATCH-SIM's what-if mode (docs/CATCH-SIM-2026-12.md): the export keeps the rules the protocol fixed, and the site
-build leaves the prototype out. The export itself is made offline by scripts/lab_catch_sim.py; these read its files."""
+"""CATCH-SIM's what-if view (docs/CATCH-SIM-2026-12.md): the export keeps the rules the protocol fixed. From 28 Nov 2026
+the site build publishes it in the Research Lab only, linked from the catchment workspace alone, and it names no
+overflow (Ethan's decision, docs/WHATIF-LAB-PUBLISH-2026-11.md). The export itself is made offline by
+scripts/lab_catch_sim.py; these read its files."""
 import json
 import re
 import sys
@@ -98,25 +100,101 @@ def test_inputs_were_offline_and_unchanged(index):
     assert "Not a prediction of a real upgrade" in index["label"]
 
 
-def test_the_page_says_what_it_is():
+LABEL = "The model's answer to a what-if, on days already past. Not a prediction of a real upgrade."
+
+
+def test_the_page_says_what_it_is_near_the_top():
     html = (WHATIF / "index.html").read_text()
-    assert '<meta name="robots" content="noindex">' in html
-    assert "Not a prediction of a real upgrade" in html and "Not published" in html
+    front = html[html.index('<div class="front">'):html.index("<main>")]
+    assert f"<b>{LABEL}</b>" in front and "It changes nothing in the forecast." in front and "Development evidence" in front
+    assert 'data-asof="whatif"' in front
+    js = (WHATIF / "whatif.js").read_text()   # what was checked, from the file the page loads: 0 of 20 non-monotone
+    assert "$('#front-checked').textContent = `Checked first (CATCH-SIM): ${m.non_monotone} of ${m.overflows} overflows" in js
+    assert "prototype" not in html.lower() and "Not published" not in html
 
 
-def test_the_build_leaves_the_what_if_mode_out(tmp_path):
-    assert "whatif" in build_site.LAB_UNPUBLISHED
-    build_site.write_lab(tmp_path)
-    lab = tmp_path / "lab"
-    assert (lab / "workspace" / "index.html").is_file()
-    assert not (lab / "workspace" / "whatif").exists()
-    for f in lab.rglob("*"):   # no built page or script points at it (the catalogue may name the folder in text)
-        if f.suffix in (".html", ".js", ".css"):
-            assert "whatif" not in f.read_text(errors="ignore"), f
+@pytest.fixture(scope="module")
+def built(tmp_path_factory) -> Path:
+    site = tmp_path_factory.mktemp("site")
+    build_site.write_lab(site)
+    return site
 
 
-def test_no_published_page_links_the_what_if_mode():
-    for f in [*(ROOT / "src" / "dipcast").rglob("*.html"), *(ROOT / "src" / "dipcast").rglob("*.js"),
-              *(ROOT / "prototypes" / "research-lab").rglob("*")]:
-        if f.is_file() and f.suffix in (".html", ".js") and WHATIF not in f.parents:
-            assert "whatif" not in f.read_text(), f
+def test_the_build_publishes_it_in_the_lab(built):
+    wi = built / "lab" / "workspace" / "whatif"
+    assert "whatif" not in build_site.LAB_UNPUBLISHED and (wi / "index.html").is_file()
+    assert all((wi / "data" / f"{p}.json").is_file() for p in ("index", "cromwheel", "waterhead"))
+    assert "lab/workspace/whatif/" in build_site.lab_pages()
+    page = (wi / "index.html").read_text()
+    assert LABEL in page and "noindex" not in page and '<link rel="stylesheet" href="../../../page.css">' in page
+    part = json.loads((built / "lab" / "refresh.json").read_text())["parts"]["whatif"]
+    assert part["outcomes_to"] == "2025-12-31" and "stale_days" not in part
+
+
+def test_only_the_catchment_workspace_links_it(built):
+    # Lab-only: the workspace exhibit links it; no Lab bar, front page, other exhibit or shared script does.
+    lab = built / "lab"
+    linking = {f.relative_to(lab).as_posix() for f in lab.rglob("*")
+               if f.suffix in (".html", ".js") and (lab / "workspace" / "whatif") not in f.parents and "whatif" in f.read_text()}
+    assert linking == {"workspace/index.html"}
+    assert '<a href="whatif/">' in (lab / "workspace" / "index.html").read_text()
+
+
+def test_no_swimmer_page_links_it():
+    for f in [*(ROOT / "src" / "dipcast").rglob("*.html"), *(ROOT / "src" / "dipcast").rglob("*.js")]:
+        assert "whatif" not in f.read_text(), f
+    assert "whatif" not in build_site.site_header("", "") and "whatif" not in build_site.with_phone_nav("<body></body>")
+
+
+def _source_names() -> tuple[set[str], set[str]]:
+    """The company's ids and names of the two places' overflows, from the paths files the export took them from."""
+    ids, names = set(), set()
+    for spot in ("bw-uke4100-08901", "osm-windermere-waterhead"):
+        for o in json.loads((ROOT / "prototypes" / "research-lab" / "assets" / "paths" / f"{spot}.json").read_text())["overflows"]:
+            ids.add(o["id"])
+            names.add(o["name"])
+    return ids, names
+
+
+@pytest.mark.parametrize("where", ["repo", "built"])
+def test_no_overflow_id_or_name_in_the_what_if_view(where, built):
+    """Ethan, 28 Nov 2026: overflows unnamed. No company id (YWS00176, UUP00114: three capitals and digits, the
+    pattern of every id in the source data), no overflow name, in the page, its script or its data."""
+    ids, names = _source_names()
+    assert len(ids) == 20 and all(re.fullmatch(r"[A-Z]{3}\d{5}", i) for i in ids)
+    folder = WHATIF if where == "repo" else built / "lab" / "workspace" / "whatif"
+    files = [f for f in folder.rglob("*") if f.suffix in (".html", ".js", ".css", ".json")]
+    assert len(files) >= 6
+    for f in files:
+        s = f.read_text()
+        assert not re.search(r"\b[A-Z]{3}\d{4,6}\b", s), f
+        low = s.lower()
+        assert not [n for n in names if n.lower() in low], f
+        assert not re.search(r"\b(CSO|STW|WwTW|SPS)\b", s), f
+
+
+def test_overflows_are_lettered_by_weight(places):
+    for p in places.values():
+        ovs = p["overflows"]
+        assert [o["id"] for o in ovs] == [chr(65 + k) for k in range(len(ovs))]
+        assert [o["name"] for o in ovs] == [f"overflow {o['id']}" for o in ovs]
+        assert [o["weight"] for o in ovs] == sorted((o["weight"] for o in ovs), reverse=True)
+        assert set(p["series"]["2024"]["1.0"]) == {"none", *(o["id"] for o in ovs)}
+        assert p["unnamed"]["decided"].startswith("Ethan, 28 Nov 2026")
+
+
+def test_the_unname_check_passes():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import lab_whatif_unname as un
+    for p in ("cromwheel", "waterhead"):
+        doc = json.loads((WHATIF / "data" / f"{p}.json").read_text())
+        assert not un.named(doc) and un.unname_place(doc) == doc   # unnamed already, and applying it again changes nothing
+    named = {"place": "x", "overflows": [{"id": "YWS00002", "name": "B/CSO", "weight": 0.5}, {"id": "YWS00001", "name": "A/STW", "weight": 0.5}],
+             "series": {"2024": {"1.0": {"none": [1], "YWS00001": [1], "YWS00002": [1]}}}, "summary": [{"removed": "YWS00002"}],
+             "storm_levels": [{"removed": "none"}], "monotonicity": {"non_monotone_ids": ["YWS00001"]}}
+    with pytest.raises(AssertionError):   # the export lists equal weights by id; a file out of that order is refused
+        un.unname_place(named)
+    named["overflows"].reverse()
+    out = un.unname_place(named)
+    assert [o["id"] for o in out["overflows"]] == ["A", "B"] and out["summary"][0]["removed"] == "B"
+    assert out["monotonicity"]["non_monotone_ids"] == ["A"] and not un.named(out)

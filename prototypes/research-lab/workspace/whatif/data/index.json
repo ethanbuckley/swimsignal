@@ -15,9 +15,9 @@
    "lon": -2.96235
   }
  ],
- "made": "2026-11-13T15:32:14+00:00",
- "commit": "6fd1805e",
- "code_sha256": "c66a14a304e08ce0ebe36b547408380b8b36c23a9cd19ded33105d26396cc5fa",
+ "made": "2026-11-28T21:40:09+00:00",
+ "commit": "e3a1dd8b",
+ "code_sha256": "20b71dd846d5120c831b11b56c53389f253e5c89195eb1a6d0e90a88ff0618ab",
  "cell_max_daily_mm_2023_25": 68.3,
  "monotonicity": {
   "overflows": 20,
@@ -55,7 +55,7 @@
    "data/cache/rain/archive_54.500_-3.000_2024.parquet": "0b1fa57068671c5b6c1aeeea438a024864d62ad26d343d9ad4c0257acfdc7ecb",
    "data/cache/rain/archive_54.500_-3.000_2025.parquet": "d9a825405d7d73befed9a6b484d75fc3fc59f98eb6d40d3a66e1013570af58a6",
    "data/processed/ea_events_united_utilities.parquet": "c245fb7cd382d3f42c4603f7d8b7f98ce6cf119422f13b4ba6b09f56c5809d9c",
-   ".claude/worktrees/agent-aee01b2f5516143ac/data/cache/replay-carry/state/dipcast.duckdb": "3d8e70c9026f8ed85cba308b24dc5d4088bfb5850ae73e6f26afcd4fe5b8be86"
+   "dipcast.duckdb": "3d8e70c9026f8ed85cba308b24dc5d4088bfb5850ae73e6f26afcd4fe5b8be86"
   },
   "committed": {
    "spill_model.pkl": {

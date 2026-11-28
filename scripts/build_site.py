@@ -4287,19 +4287,26 @@ LAB_LEDGER_DROP = ("company", "companies")
 LAB_LEDGER_DROP_COLUMNS = ("company",)
 LAB_REWRITES = (("../../../data/research/", "../data/"),            # an exhibit's reads, one folder down
                 ("../../data/research/", "data/"),                   # the front page's (exhibit 6's cover)
+                ("../../../../src/dipcast/pages/page.css", "../../../page.css"),   # a page two folders down (workspace/whatif/)
                 ("../../../src/dipcast/pages/page.css", "../../page.css"),   # an exhibit's link to the site's stylesheet
                 ("../../src/dipcast/pages/page.css", "../page.css"))         # the front page's
 LAB_HEADER = re.compile(r'<header class="top">.*?</header>', re.S)
 
 
 def lab_pages(lab: Path = LAB) -> list[str]:
-    """The Lab's pages as the sitemap gives them, relative to the site's root: lab/ and each exhibit's folder."""
+    """The Lab's pages as the sitemap gives them, relative to the site's root: lab/, each exhibit's folder, and the
+    pages inside an exhibit (LAB_SUBPAGES)."""
     if not (lab / "index.html").is_file():
         return []
-    return ["lab/"] + sorted(f"lab/{d.name}/" for d in lab.iterdir() if (d / "index.html").is_file() and d.name not in LAB_UNPUBLISHED)
+    pages = [f"lab/{d.name}/" for d in lab.iterdir() if (d / "index.html").is_file() and d.name not in LAB_UNPUBLISHED]
+    pages += [f"lab/{p}/" for p in LAB_SUBPAGES if (lab / p / "index.html").is_file()]
+    return ["lab/"] + sorted(pages)
 
 
-LAB_UNPUBLISHED = ("whatif",)   # Lab folders the build leaves out: prototypes not to be published, or listed in the sitemap
+LAB_UNPUBLISHED: tuple[str, ...] = ()   # Lab folders the build leaves out: prototypes not to be published, or listed in the sitemap
+# Pages inside an exhibit's folder, linked from that exhibit only: no Lab bar entry or front-page card of their own.
+# workspace/whatif/: CATCH-SIM's what-if view, published from 28 Nov 2026 in the Lab only, overflows unnamed (Ethan).
+LAB_SUBPAGES = ("workspace/whatif",)
 
 
 def write_lab(site: Path, token: str | None = None, lab: Path = LAB, research: Path = ROOT / "data" / "research") -> int:
@@ -4309,8 +4316,9 @@ def write_lab(site: Path, token: str | None = None, lab: Path = LAB, research: P
     shutil.rmtree(out, ignore_errors=True)
     if not (lab / "index.html").is_file():
         return 0
-    # whatif/: the catchment workspace's what-if mode (CATCH-SIM, docs/CATCH-SIM-2026-12.md), a prototype kept off the site
-    # until Ethan decides whether a scenario view is shown at all.
+    # workspace/whatif/: the catchment workspace's what-if view (CATCH-SIM, docs/CATCH-SIM-2026-12.md), published from
+    # 28 Nov 2026 in the Lab only, linked from exhibit 4 alone, with overflows shown as "overflow A", "overflow B", ...
+    # (Ethan's decision; docs/WHATIF-LAB-PUBLISH-2026-11.md). Its files are unnamed as committed (lab_whatif_unname.py).
     # overflow-ledger/ (exhibit 6, LEDGER stage 1, docs/OVERFLOW-LEDGER-2026-11.md) is published from 25 Nov 2026 on Ethan's
     # request, without a national list of overflows or a table by company (his decisions of 19 Nov 2026).
     shutil.copytree(lab, out, ignore=shutil.ignore_patterns("shots", "*.md", *LAB_UNPUBLISHED))
@@ -4420,6 +4428,11 @@ def write_lab_refresh(site: Path, paths_from_build: bool = False) -> dict:
         window = json.loads((wsd / "index.json").read_text()).get("window") or [None, None]
     except (OSError, ValueError):
         window = [None, None]
+    wi = out / "workspace" / "whatif" / "data"   # the what-if view's run: its days end with the last year it covers
+    try:
+        wi_to = f"{max(json.loads((wi / 'cromwheel.json').read_text())['years'])}-12-31"
+    except (OSError, ValueError, KeyError):
+        wi_to = None
     parts = {
         "satellite": {"label": "Satellite pictures and readings", "short": "satellite", "as_of": _lab_date(out / "data" / "lake_imagery.v1.json", "generated_at"),
                       "refresh": "weekly, by the satellite pilot", "stale_days": 14},
@@ -4442,6 +4455,9 @@ def write_lab_refresh(site: Path, paths_from_build: bool = False) -> dict:
         # exhibit 7: two dated reads (RIVER-UNSEEN, RIVER-WINTER), each made once; a new read would be a new version
         "river-reads": {"label": "River tests on unseen samples", "short": "river tests", "as_of": _lab_date(out / "rivers" / "reads.json", "last_read"),
                         "refresh": "two dated reads, each made once", "stale_days": None},
+        # exhibit 4's what-if view (CATCH-SIM): one dated run on 2024-25 days, by hand; a new run would be a new version
+        "whatif": {"label": "What-if runs of the forecast model", "short": "what-if run", "as_of": _lab_date(wi / "index.json", "made"),
+                   "outcomes_to": wi_to, "refresh": "one dated run on past days, by hand (scripts/lab_catch_sim.py)", "stale_days": None},
         # exhibit 8: dated lake reads (#584, bench reads 1 and 2) and one development check, each made once
         "lake-reads": {"label": "Lake tests on unseen samples", "short": "lake tests", "as_of": _lab_date(out / "lakes" / "reads.json", "last_read"),
                        "refresh": "dated reads, each made once", "stale_days": None},

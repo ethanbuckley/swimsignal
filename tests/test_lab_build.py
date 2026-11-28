@@ -29,9 +29,11 @@ def _local(ref: str) -> bool:
 
 
 def test_nothing_reaches_into_the_repository(site):
+    # No path climbs above the site's root: three steps up at most from an exhibit, four from a page inside one
+    # (workspace/whatif/, 28 Nov 2026).
     for f in _files(site, ".html", ".js", ".css"):
-        s = f.read_text()
-        assert "../../../" not in s and "../src/dipcast" not in s, f
+        s, depth = f.read_text(), len(f.relative_to(site).parts) - 1
+        assert "../" * max(3, depth + 1) not in s and "../src/dipcast" not in s, f
 
 
 # What a Lab page may link outside lab/: the site's own pages and files, which the rest of the build writes.
@@ -124,7 +126,7 @@ def test_left_out(site):
 def test_every_page_is_in_the_sitemap(site):
     pages = build_site.lab_pages()
     assert pages[0] == "lab/" and {"lab/lake-from-space/", "lab/pollution/", "lab/forecasts/", "lab/workspace/", "lab/sampling/",
-                                   "lab/overflow-ledger/", "lab/rivers/", "lab/lakes/"} <= set(pages)
+                                   "lab/overflow-ledger/", "lab/rivers/", "lab/lakes/", "lab/workspace/whatif/"} <= set(pages)
     assert all((site / p / "index.html").is_file() for p in pages)
     assert all(f"<loc>https://example.org/{p}</loc>" in build_site.sitemap("https://example.org/", [], "2026-11-01", extra=pages) for p in pages)
 

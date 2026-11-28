@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<!-- The catchment workspace's what-if mode (CATCH-SIM, docs/CATCH-SIM-2026-12.md). A Lab prototype: build_site.write_lab
-     leaves this folder out of the site, and no page links here. Whether it is ever published is Ethan's decision. -->
+<!-- The catchment workspace's what-if view (CATCH-SIM, docs/CATCH-SIM-2026-12.md). Published in the Research Lab only,
+     with overflows shown as "overflow A", "overflow B", ... (Ethan, 28 Nov 2026; docs/WHATIF-LAB-PUBLISH-2026-11.md).
+     Only the catchment workspace links here: no swimmer page, Lab bar or front page does. -->
 <title>What if · Catchment workspace · SwimSignal Research Lab</title>
 <meta name="description" content="What the forecast model would have said at Cromwheel and Waterhead in 2024 and 2025 if the rain had been scaled, or if one overflow had not discharged. A model sensitivity, not a prediction.">
 <link rel="stylesheet" href="../../../../src/dipcast/pages/page.css">
@@ -33,7 +33,8 @@
     <p class="q">If the rain had been heavier or lighter, or one overflow had never spilled, what would the forecast model have said?</p>
     <div class="answer" id="front-answer">Loading…</div>
     <p class="status" id="front-status"><b>The model's answer to a what-if, on days already past. Not a prediction of a real upgrade.</b>
-      A prototype in the catchment workspace. Not published.</p>
+      <span id="front-checked">Development evidence on 2024 and 2025, days the model has already seen. It changes nothing in the forecast.</span></p>
+    <p class="status" data-asof="whatif" data-base="../../"></p>
   </div>
   <figure class="overview">
     <div class="drawn-map dark" id="overview"></div>
@@ -100,13 +101,14 @@
     <ul class="lim">
       <li><b>It is the model's answer, not the river's.</b> Every figure here is what the production spill model gives when its inputs change. Nobody measured it.</li>
       <li><b>Taking an overflow away is not an upgrade.</b> It means "had it never spilled". An upgraded overflow can still spill, and storage at one overflow can push water to another. The model has no link between overflows, so it cannot show that.</li>
+      <li><b>Overflow A is not the worst overflow.</b> The letters follow the model's weight at this spot, largest first. They say nothing about how often an overflow spills or how much harm it does.</li>
       <li><b>Scaled rain is not a climate.</b> Every hour is multiplied by the same number. A wetter year would bring longer, more intense and more frequent storms, not the same storms scaled.</li>
       <li><b>Past the wettest days it has seen, the model gives a flat answer.</b> Section 5 says how often the scaled rain went past the wettest day in the cache.</li>
       <li><b>Nothing here changes a forecast.</b> No issued forecast, model setting or evaluation was touched. Official advice at the water comes first.</li>
     </ul>
   </div></section>
   <section class="sec"><div class="wrap">
-    <p class="back"><a href="../">Back to the catchment workspace</a></p>
+    <p class="back"><a href="../">Back to the catchment workspace</a> · <a href="https://swimsignal.co.uk/">Back to the forecasts</a></p>
   </div></section>
 </main>
 
@@ -119,6 +121,6 @@
   <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/methods.html">Method</a> · <a href="https://swimsignal.co.uk/spots.html">Every spot</a> · <a href="https://swimsignal.co.uk/research.html">Research and data</a> · <a href="https://swimsignal.co.uk/coverage.html">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/feedback.html?type=spot">Request a spot</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
 </div></footer>
 <script src="../../lab.js?v=6"></script>
-<script src="whatif.js?v=1"></script>
+<script src="whatif.js?v=2"></script>
 </body>
 </html>
