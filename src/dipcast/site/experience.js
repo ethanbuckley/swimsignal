@@ -227,6 +227,45 @@ function flowSentence(f, html = false) {
   const area = !f.area ? '' : html && f.url ? `<a href="${e(f.url)}">${e(f.area)}</a>` : e(f.area);
   return `${lead} (Environment Agency)${area ? ': ' + area : ''}${f.more ? ` and ${f.more} more` : ''}.`;
 }
+// The Environment Agency's River Thames stream warnings (thames_stream.py, docs/THAMES-STREAM-WARNINGS-2026-11.md): the
+// board for the spot's lock reach, or for the reaches either side of the lock it is beside, in the Agency's own words,
+// with the time the Agency gave. Beside the river state, never part of the level, never a colour. A reading that
+// failed, a reach the page did not list, or a page over THAMES_STALE_H hours old when read (the build's rule too) is
+// "reading unavailable", never "no warning". The words decide whether it is a warning: anything but "No stream
+// warnings" is one (thames_stream.NONE_WORDS).
+const THAMES_PAGE = 'https://www.gov.uk/guidance/river-thames-current-river-conditions';
+const THAMES_STALE_H = 30;   // the page's longest normal gap between updates, 29.9 h (docs/THAMES-STREAM-WARNINGS-2026-11.md)
+const THAMES_NONE = /^\s*no stream warnings?\.?\s*$/i;
+const thamesWhen = iso => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
+function thamesStream(s, now = Date.now()) {
+  const t = s && s.thames_stream, reaches = t && Array.isArray(t.reaches) ? t.reaches.filter(r => r && r.reach) : [];
+  if (!reaches.length) return null;
+  const age = t.updated_at ? hoursAgo(t.updated_at, now) : Infinity;
+  const why = t.state === 'failed' || !t.updated_at || age === Infinity ? 'failed'
+    : t.state === 'stale' || age > THAMES_STALE_H ? 'stale'
+    : reaches.some(r => typeof r.status !== 'string' || !r.status.trim()) ? 'missing' : '';
+  return { state: why ? 'unavailable' : reaches.some(r => !THAMES_NONE.test(r.status)) ? 'warning' : 'none', why, reaches,
+    updatedAt: t.updated_at || null, lock: reaches.length > 1 ? t.lock || null : null };
+}
+// One sentence. html: escaped, the page linked; bold: the lead in bold (the answer's line, index.html flowLine); tail:
+// false leaves off "not part of the pollution level", which the answer's line says once for all its hazards.
+function thamesStreamLine(s, now = Date.now(), html = false, { bold = false, tail = true } = {}) {
+  const x = thamesStream(s, now);
+  if (!x) return '';
+  const e = html ? htmlText : v => String(v);
+  const lead = x.state === 'warning' ? 'Thames stream warning' : 'Thames stream warnings';
+  const where = x.lock ? `either side of ${x.lock}` : x.reaches.map(r => r.reach).join(' and ');
+  const page = html ? `<a href="${THAMES_PAGE}">the Environment Agency's River Thames conditions</a>` : `the Environment Agency's River Thames conditions (${THAMES_PAGE})`;
+  const head = `${bold && html ? `<b>${lead}</b>` : lead} (Environment Agency), ${e(where)}:`;
+  if (x.state === 'unavailable') {
+    const why = x.why === 'stale' ? `The last update, ${thamesWhen(x.updatedAt)}, is too old to use.`
+      : x.why === 'missing' ? 'The Agency\'s page did not list this reach in this update.' : 'The Agency\'s page could not be read for this forecast.';
+    return `${head} reading unavailable. ${e(why)} This does not mean there is no warning: check ${page} or the boards at the lock.`;
+  }
+  const said = x.reaches.length > 1 ? x.reaches.map(r => `${e(r.reach)}, “${e(r.status.trim())}”`).join('; ') : `“${e(x.reaches[0].status.trim())}”`;
+  const apart = !tail ? '' : x.state === 'warning' ? ' A separate hazard, not part of the pollution level.' : ' Not part of the pollution level.';
+  return `${head} ${said}. Updated ${thamesWhen(x.updatedAt)}.${apart} Every reach is on ${page}.`;
+}
 // A list kept in localStorage (saved spots, the swim log), read back safely: anything but an array
 // (a hand edit, another version's format, a broken write) reads as empty, and entries keep() turns
 // down are dropped, so that the page cannot stop on them.
@@ -239,4 +278,5 @@ function comparisonIds(ids, available) {
   return [...new Set(ids.filter(id => valid.has(id)))].slice(0,3);
 }
 if (typeof module === 'object' && module.exports) module.exports = {evidenceRows, compareDays, weekCells, compareNow, compareAdvice, compareAccess, compareRows, ACCESS_WORDS,
-  comparisonIds, storedList, flowFacts, flowSentence, floodUnchecked, floodUncheckedLine, floodUnmatched, floodUnmatchedLine};
+  comparisonIds, storedList, flowFacts, flowSentence, floodUnchecked, floodUncheckedLine, floodUnmatched, floodUnmatchedLine,
+  thamesStream, thamesStreamLine, THAMES_PAGE, THAMES_STALE_H};

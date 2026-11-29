@@ -1009,6 +1009,10 @@ function placeFactsHtml(s) {
   if (rs && !P.isNil(rs.level_m) && !rs.stale) { const word = ({ low: 'low water', normal: 'its usual level', high: 'high water', 'very high': 'very high water, above its usual range' })[rs.label];
     facts.push([rs.water === 'lake' ? 'Lake level' : 'River level', `${num(rs.level_m, 2)} m${word ? `, ${word}` : ''}. Gauge at ${esc(rs.station)}, ${esc(rs.distance_km)} km away${rs.same_river === false ? ', on a different watercourse' : ''}. Not part of the level.`]); }
   for (const f of s.flood_alerts || []) facts.push([esc(f.severity || 'Flood alert'), `${esc(f.area || '')}, from the Environment Agency. ${P.httpsLink(f.url) ? `<a href="${esc(f.url)}">Read it</a>` : ''}`]);
+  // At a Thames spot, the Environment Agency's stream board for its reach, dated, beside the river level (experience.js,
+  // thamesStreamLine): a warning, none, or the reading unavailable, never left out to read as none. Not part of the level.
+  const thames = typeof thamesStreamLine === 'function' ? thamesStreamLine(s, now(), true) : '';
+  if (thames) facts.push([thamesStream(s, now()).state === 'warning' ? 'Stream warning' : 'Stream warnings', thames]);
   if (s.access && s.access.text) facts.push(['Access', `${esc(s.access.text)} ${P.httpsLink(s.access.url) ? `<a href="${esc(s.access.url)}">Source</a>` : ''}`]);
   for (const f of (g && g.facts) || []) guide.push([TOPICS[f.topic] || esc(capFirst(f.topic)), `${esc(f.text)} ${f.status === 'confirmed' ? (P.httpsLink(f.source) ? `<a href="${esc(f.source)}">${esc(f.source_name || 'Source')}</a>` : esc(f.source_name || '')) : 'A swimmer’s suggestion, not checked.'}`]);
   const merge = list => { const out = []; for (const [k, v] of list) { const last = out[out.length - 1]; if (last && last[0] === k) last[1].push(v); else out.push([k, [v]]); } return out; };
