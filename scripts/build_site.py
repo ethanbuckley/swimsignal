@@ -1947,6 +1947,38 @@ def flood_outlines(area_ids: set, outline=None, workers: int = 8, clock=time.mon
     return shapes, capped
 
 
+def attach_thames_stream(results: list[dict], fetch=None, now=None, log_path=None) -> dict:
+    """The Environment Agency's River Thames stream warnings at the listed Thames spots (thames_stream.py): one
+    request, `thames_stream` on each spot placed in a reach, and this build's reading appended to the state database's
+    obs_thames_stream_v1. Beside the river state, never part of the level: it adds that one field and changes no
+    other. Returns the build's health entry, with which spot is in which reach; nothing here can stop a build."""
+    from datetime import UTC, datetime
+
+    from dipcast import thames_stream
+    if not config.THAMES_STREAM:
+        return {"state": "off"}
+    now = now or datetime.now(UTC)
+    try:
+        feed = (fetch or thames_stream.fetch)(now=now)
+        health = thames_stream.attach(results, feed, now)
+        health["logged"] = thames_stream.log_reading(feed, health, now, __version__, path=log_path)
+        health["requests"] = feed.get("requests", 1)
+    except Exception as e:  # noqa: BLE001 - a reading beside the forecast must not sink the build
+        log.warning("Thames stream warnings: %s", e)
+        return {"state": "error", "error": str(e) or type(e).__name__}
+    return health
+
+
+def thames_warnings(health: dict | None) -> list[str]:
+    """The build warning a Thames reading that is not current raises (announced with the others)."""
+    if not health or health.get("state") in ("ok", "off"):
+        return []
+    n = health.get("spots", 0)
+    said = (f"the {n} Thames spot{'' if n == 1 else 's'} say the reading is unavailable" if n
+            else "no Thames spot shows the line")
+    return [f"Thames stream warnings {health.get('state')} this update ({health.get('error') or health.get('updated_at')}): {said}"]
+
+
 def flood_warnings(counts: dict, n_spots: int) -> list[str]:
     """The build warnings the flood checks raise (announced with the others)."""
     from dipcast.ingest import flows
@@ -5985,6 +6017,7 @@ def build(refresh: bool = True) -> dict:
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
     n_flows = attach_flow_state(results, any_alerts=any_floods) if refresh else {}   # river high or rising, flood alerts: not part of the level
+    thames = attach_thames_stream(results) if refresh else None   # the EA's Thames stream boards, one request: not part of the level
     rise_history = attach_rise_history(results)   # past quick rises at the tile's gauge, from a file: history, never a level
     n_weather = attach_weather(results) if refresh else 0
     generated = pd.Timestamp.now(tz="Europe/London")
@@ -6050,6 +6083,9 @@ def build(refresh: bool = True) -> dict:
     health["river_levels"], health["weather"] = n_levels, n_weather
     health.update(n_flows)
     health["warnings"] += flood_warnings(n_flows, len(results))
+    if thames is not None:
+        health["thames_stream"] = thames
+        health["warnings"] += thames_warnings(thames)
     health["water_temperature"] = n_water_temp
     if sonde_doc is not None:   # observations beside the forecast; the counts and the requests they took
         health["sondes"] = {"status": sonde_doc["status"], **sonde_doc["coverage"], "requests": sonde_doc["fetch"]["requests"]}

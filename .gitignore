@@ -89,6 +89,10 @@ data/raw/*
 !data/raw/overflow_upgrades.csv
 # Fixes to the river network that the load-time rules do not make (dipcast.network.fixes).
 !data/raw/network_fixes.csv
+# The Thames's main line (OS Open Rivers, OGL v3.0) and the locks the EA's Thames conditions page names (positions from
+# OpenStreetMap, ODbL), which place a spot in its lock reach (thames_stream.py; scripts/make_thames_reaches.py).
+!data/raw/thames_line.json
+!data/raw/thames_locks.csv
 # Residence times of WFD lakes from HydroLAKES v1.0 (CC BY 4.0), for lake path 'residence' (scripts/make_lake_residence.py).
 !data/raw/lake_residence.csv
 # The same at spill-time flow (EA Hydrology daily mean flows, OGL v3.0), for lake path 'residence_spill' (scripts/make_lake_spill_ratio.py).
