@@ -3,9 +3,11 @@ water, with its date, from the official body that took it. Observations only: no
 
 - The Republic of Ireland: the EPA's Bathing Water Open Data API (CC BY 4.0). Every in-season result from 22 May 2014
   and every voluntary out-of-season one, at each of the EPA's waters.
-- Wales: Natural Resources Wales (Open Government Licence v3) at two river bathing waters, The Warren at Hay-on-Wye and
-  Llandeilo Swing Bridge. The Water Quality Archive's lab results at their bathing-water stations, joined to NRW's
-  bathing-water service's in-season samples, which run further into 2026 than the archive copy.
+- Wales: Natural Resources Wales (Open Government Licence v3) at all 114 designated bathing waters. Every in-season
+  sample NRW's bathing-water service holds from 2012, when its rows start to carry E. coli (data/raw/
+  nrw_sample_history_all, fetched 29 Nov 2026). At the two river waters, The Warren at Hay-on-Wye and Llandeilo Swing
+  Bridge, the Water Quality Archive's lab results at their bathing-water stations are joined to the service's samples
+  of 13 Nov 2026 (data/raw/nrw_sample_history), as in 1.0.0.
 
 scripts/export_sample_histories.py fetches the raw answers off CI and calls export_ireland / export_wales, which read
 those answers only. The build splits each file into an index and one file a water (build_site.write_sample_histories)
@@ -15,6 +17,7 @@ for samples.html.
 from __future__ import annotations
 
 import csv
+import gzip
 import hashlib
 import io
 import json
@@ -23,8 +26,12 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
-SCHEMA, MAJOR, VERSION = "swimsignal.sample-history", "1", "1.0.0"
+SCHEMA, MAJOR = "swimsignal.sample-history", "1"
+# 1.1.0 (Wales, 29 Nov 2026): the other 112 Welsh bathing waters added, their samples in the compact `rows`; nothing
+# that 1.0.0 had was changed or removed.
+VERSIONS = {"ireland": "1.0.0", "wales": "1.1.0"}
 RESEARCH = Path(__file__).resolve().parents[2] / "data" / "research"
+RAW = Path(__file__).resolve().parents[2] / "data" / "raw"
 FILES = {n: RESEARCH / f"sample_history_{n}.v1.json" for n in ("ireland", "wales")}
 
 EPA = "https://data.epa.ie/bw/api/v1/"
@@ -62,7 +69,8 @@ SOURCES = {
                 "licence_url": "https://creativecommons.org/licenses/by/4.0/", "checked": "2026-11-13",
                 "licence_wording": "The data provided in the API is licensed under a Creative Commons Attribution 4.0 "
                                    "International License."},
-    "wales": {"name": "NRW Water Quality Archive, and NRW bathing water quality (in-season samples)",
+    "wales": {"name": "NRW bathing water quality (in-season samples) at every Welsh bathing water, and NRW Water Quality "
+                      "Archive at Hay-on-Wye and Llandeilo",
               "publisher": "Natural Resources Wales", "url": WQA_RECORD, "service": NRW_SERVICE,
               "licence": "Open Government Licence v3.0",
               "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
@@ -111,6 +119,26 @@ METHODS = {
               "'Statutory' samples were taken for the bathing-water rules; 'investigation' samples were planned surveys, "
               "including those of 2023 before either water had a bathing season."],
 }
+# 1.1.0: what the page says of the Welsh samples. The first sentence is about every water; the archive's sentences
+# (METHODS["wales"] above) are kept for the two river waters, the only ones with archive rows.
+METHODS_WALES_ALL = [
+    "At every Welsh bathing water, the samples are those NRW's bathing-water service lists as in-season samples, May to "
+    "September, from 2012. Its older rows that were checked count faecal coliforms instead of E. coli, so no sample "
+    "before 2012 is in this file.",
+    "The service gives E. coli and intestinal enterococci per 100 ml, with a sign where the count is a limit. It does "
+    "not name the lab method or say why a sample was taken, so the table says 'In-season sample'.",
+    "Most counts given as a limit read '<10'. A few give another lower limit, from '<1' to '<440', and a few an upper "
+    "one, '>9000' or '>10000'. Each is shown as NRW gives it.",
+    "Nearly all the 2012 to 2014 rows are in the service's 'eaew' dataset, and every row from 2015 in its 'nrw' one.",
+    "NRW marks some samples 'discounted', and the table says so beside each one. The service does not say why. "
+    "SwimSignal's reading, not NRW's statement: under the bathing-water rules a discounted sample is not counted "
+    "towards the rating.",
+    "Where the service lists the same sample more than once, it is shown once. Where the records differ, the one NRW "
+    "recorded last is shown.",
+    "At the two river waters, The Warren at Hay-on-Wye and Llandeilo Swing Bridge, the samples are also joined to NRW's "
+    "Water Quality Archive, which adds planned investigation samples and names the lab method. The sentences below "
+    "are about Hay-on-Wye and Llandeilo only.",
+    *METHODS["wales"]]
 
 
 def count(text) -> tuple[float, str | None] | None:
@@ -151,20 +179,24 @@ def _ledger(raw: Path) -> list[dict]:
     rows = [json.loads(x) for x in (raw / "ledger.jsonl").read_text().splitlines() if x.strip()]
     if not rows or any(r["status"] != 200 for r in rows):
         raise ValueError(f"{raw}: the ledger is empty or records a refusal; fetch again into a new directory")
-    for r in rows:   # every page read is the page the ledger recorded
-        if hashlib.sha256((raw / r["file"]).read_bytes()).hexdigest() != r["sha256"]:
+    for r in rows:   # every page read is the page the ledger recorded (a .gz page as received, before gzip)
+        if hashlib.sha256(_page_bytes(raw / r["file"])).hexdigest() != r["sha256"]:
             raise ValueError(f"{r['file']} differs from the ledger")
     return rows
+
+
+def _page_bytes(path: Path) -> bytes:
+    return gzip.decompress(path.read_bytes()) if path.name.endswith(".gz") else path.read_bytes()
 
 
 def _doc(nation: str, rows: list[dict], sites: list[dict], extra: dict) -> dict:
     n = sum(s["summary"]["samples"] for s in sites)
     firsts, lasts = [s["summary"]["first"] for s in sites if s["summary"]["first"]], [s["summary"]["last"] for s in sites if s["summary"]["last"]]
-    return {"schema": SCHEMA, "version": VERSION, "nation": nation,
+    return {"schema": SCHEMA, "version": VERSIONS[nation], "nation": nation,
             "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "fetched_at": min(r["at"] for r in rows), "period": {"first": min(firsts), "last": max(lasts)},
             "source": SOURCES[nation], "credit": CREDITS[nation], "claim": CLAIM, "qualifiers": QUALIFIERS,
-            "methods": METHODS[nation], "lines": {"coast": 500, "estuary": 500, "lake": 900, "river": 900},
+            "methods": METHODS_WALES_ALL if nation == "wales" else METHODS[nation], "lines": {"coast": 500, "estuary": 500, "lake": 900, "river": 900},
             "requests": [{k: r[k] for k in ("at", "url", "status", "bytes", "sha256")} for r in rows],
             **extra, "coverage": {"waters": len(sites), "with_samples": sum(bool(s["summary"]["samples"]) for s in sites),
                                   "samples": n}, "sites": sites}
@@ -307,32 +339,155 @@ def merge_wales(archive: dict[str, dict], service: dict[str, dict], line: int = 
     return out
 
 
-def export_wales(raw: Path) -> dict:
-    """Hay-on-Wye and Llandeilo from a fetch's raw directory (data/raw/nrw_sample_history)."""
+def _wid(item: dict) -> str:
+    """A service row's bathing-water id: the row names it, or (some 2012 rows) gives only its address."""
+    b = item.get("bwq_bathingWater")
+    return str(b.get("eubwidNotation") or "") if isinstance(b, dict) else str(b or "").rsplit("/", 1)[-1]
+
+
+def service_pages(raw: Path) -> tuple[list[dict], list[int]]:
+    """Every row of a wales_all fetch (scripts/export_sample_histories.py), and its years. Each year's pages must run
+    from 0 without a gap, each page but the last saying there is a next one: a year cut short by the cap or a refusal
+    stops the export."""
+    items, years = [], sorted({int(p.name[1:5]) for p in raw.glob("y*_p*.json.gz")}, reverse=True)
+    for y in years:
+        pages = sorted(raw.glob(f"y{y}_p*.json.gz"))
+        if [p.name for p in pages] != [f"y{y}_p{i:02d}.json.gz" for i in range(len(pages))]:
+            raise ValueError(f"{y}: the pages are not 0 to {len(pages) - 1}")
+        for i, p in enumerate(pages):
+            res = json.loads(_page_bytes(p))["result"]
+            if bool(res.get("next")) != (i < len(pages) - 1):
+                raise ValueError(f"{p.name}: the year's pages do not end where the service says they do")
+            items += res.get("items") or []
+    return items, years
+
+
+def service_samples(items: list[dict]) -> tuple[dict[str, dict[str, dict]], dict]:
+    """{water id: {"YYYY-MM-DDTHH:MM": sample}} from the service's rows, as bwq_samples reads them, each sample also
+    `discounted` where NRW marks it so, and counts of what was merged or left out. A sample listed twice (the same
+    water and time, another record date) is kept once; where the records' counts differ, the latest record date's is
+    kept. A row without a readable time or E. coli count is left out."""
+    by: dict[tuple[str, str], list[tuple[str, dict, dict]]] = {}
+    left_out = 0
+    for it in items:
+        one = bwq_samples([it])
+        if not one:
+            left_out += 1
+            continue
+        (t, x), = one.items()
+        rec = str(it.get("_about") or "").rsplit("/recordDate/", 1)[-1]
+        by.setdefault((_wid(it), t), []).append((rec, x, it))
+    out: dict[str, dict[str, dict]] = {}
+    twice = differ = 0
+    for (wid, t), recs in by.items():
+        recs.sort(key=lambda r: r[0])
+        x = dict(recs[-1][1])
+        if len(recs) > 1:
+            twice += 1
+            differ += len({json.dumps([r[1][k] for k in ("ecoli", "q", "ie", "ie_q")]) for r in recs}) > 1
+        if any(str((r[2].get("discounted") or {}).get("_value", "")).lower() == "true" for r in recs
+               if isinstance(r[2].get("discounted"), dict)):
+            x["discounted"] = True
+        out.setdefault(wid, {})[t] = x
+    return out, {"rows": len(items), "no_e_coli": left_out, "listed_twice": twice, "records_differ": differ}
+
+
+def _cell(v, q) -> str:
+    return "" if v is None else f"{q or ''}{_num(v)}"
+
+
+def export_wales(raw: Path, raw_all: Path | None = None) -> dict:
+    """Every Welsh bathing water in NRW's list (data/raw/wales_bathing_waters.json): Hay-on-Wye and Llandeilo from
+    `raw` (data/raw/nrw_sample_history, the archive joined to the service, unchanged from 1.0.0), every other water
+    from `raw_all` (data/raw/nrw_sample_history_all, the service's every in-season sample from 2012), compact in
+    `rows`. Without `raw_all`, the two river waters only, as 1.0.0."""
     rows = _ledger(raw)
     text = (raw / "wqa_rows.csv").read_text()
     zips = json.loads((raw / "wqa_zips.json").read_text())
-    snap = json.loads((Path(__file__).resolve().parents[2] / "data" / "raw" / "wales_bathing_waters.json").read_text())
+    snap = json.loads((RAW / "wales_bathing_waters.json").read_text())
     from dipcast import wales as w
     rated = {s["id"]: s for s in w.parse_sites(snap["site_items"])}
-    sites = []
+    river = {}
     for x in WALES_WATERS:
         items = json.loads((raw / f"bwq_{x['bw_id']}.json").read_text())["result"]["items"]
         samples = merge_wales(wqa_samples(text, x["station"]), bwq_samples(items))
         r = rated.get(x["bw_id"]) or {}
-        sites.append({"id": x["bw_id"], "name": x["name"], "river": x["river"], "kind": "river", "line": 900,
-                      "station": x["station"], "rating": r.get("rating"), "page": NRW_PROFILE.format(x["bw_id"]),
-                      "summary": {**summary(samples, 900), "archive": sum("archive" in s["src"] for s in samples),
-                                  "service": sum("service" in s["src"] for s in samples),
-                                  "investigation": sum(s["reason"] == "investigation" for s in samples)},
-                      "samples": samples})
-    return _doc("wales", rows, sites, {
+        river[x["bw_id"]] = {"id": x["bw_id"], "name": x["name"], "river": x["river"], "kind": "river", "line": 900,
+                             "station": x["station"], "rating": r.get("rating"), "page": NRW_PROFILE.format(x["bw_id"]),
+                             "summary": {**summary(samples, 900), "archive": sum("archive" in s["src"] for s in samples),
+                                         "service": sum("service" in s["src"] for s in samples),
+                                         "investigation": sum(s["reason"] == "investigation" for s in samples)},
+                             "samples": samples}
+    extra = {}
+    if raw_all is None:
+        sites = list(river.values())
+    else:
+        rows_all = _ledger(raw_all)
+        items, years = service_pages(raw_all)
+        by, counts = service_samples(items)
+        # The 13 Nov answers at the two river waters must hold what the 29 Nov pages hold for them.
+        for x in WALES_WATERS:
+            old = bwq_samples(json.loads((raw / f"bwq_{x['bw_id']}.json").read_text())["result"]["items"])
+            new = {t: {k: v for k, v in s.items() if k != "discounted"} for t, s in by.get(x["bw_id"], {}).items()}
+            if old != new:
+                raise ValueError(f"{x['bw_id']}: the service's samples changed between the two fetches")
+        sites = []
+        for r in sorted(rated.values(), key=lambda s: s["name"].casefold()):
+            if r["id"] in river:
+                sites.append(river[r["id"]])
+                continue
+            line = {"coast": 500, "estuary": 500, "lake": 900, "river": 900}[r["kind"]]
+            samples = [{**s, "over": over(s["ecoli"], s["q"], line)} for _, s in sorted(by.get(r["id"], {}).items())]
+            sites.append({"id": r["id"], "name": r["name"], "kind": r["kind"], "line": line, "rating": r.get("rating"),
+                          "page": NRW_PROFILE.format(r["id"]),
+                          "summary": {**summary(samples, line), "service": len(samples),
+                                      "discounted": sum(bool(s.get("discounted")) for s in samples)},
+                          # Compact: [time, E. coli, enterococci, "d" where NRW marks the sample discounted], the counts
+                          # with their signs as NRW gives them ("<10").
+                          "rows": [[s["t"], _cell(s["ecoli"], s["q"]), _cell(s["ie"], s["ie_q"]), "d" if s.get("discounted") else ""]
+                                   for s in samples]})
+        unlisted = {k: len(v) for k, v in by.items() if k not in rated}
+        rows = rows_all + rows   # the latest fetch first: `fetched_at` is its first request
+        extra = {"rows_columns": ["time", "e_coli", "intestinal_enterococci", "flag"], "flags": {"d": "NRW marks the sample discounted"},
+                 "service_fetch": {"raw": "data/raw/nrw_sample_history_all", "years": sorted(years),
+                                   "first_request": rows_all[0]["at"], **counts,
+                                   "not_listed": {"waters": sorted(unlisted), "samples": sum(unlisted.values()),
+                                                  "why": "In the service's rows but not in NRW's list of Welsh bathing "
+                                                         "waters (English ids, 2012 to 2013): left out."}},
+                 "service_note": "NRW's service holds in-season samples from 2001 or earlier. Its rows before 2012 that "
+                                 "were looked at (one page of 200, from 2001 to 2011) count faecal coliforms, not E. "
+                                 "coli, so the file starts in 2012, the first year whose rows carry E. coli."}
+    doc = _doc("wales", rows, sites, {
         "rating_snapshot": snap.get("fetched_at"),
         "archive": {"zips": zips, "read": "The zips as downloaded from NRW's DataMapWales folder on 4 Oct 2026 (their CSVs "
                     "dated 4 Oct 2026), copied read-only; data/raw/nrw_sample_history/wqa_rows.csv holds their rows at "
                     "the two stations."},
-        "times": "Sample times as NRW gives them, with no offset; read as local time in Wales (inferred: the archive and "
-                 "the service agree to the minute and the times fall in the working day)."})
+        "times": "Sample times as NRW gives them, to the minute, with no offset; read as local time in Wales (inferred: "
+                 "the archive and the service agree to the minute and the times fall in the working day).", **extra})
+    if raw_all is None:   # 1.0.0's file: its fetched_at, methods and version
+        doc.update(version="1.0.0", methods=METHODS["wales"],
+                   times="Sample times as NRW gives them, with no offset; read as local time in Wales (inferred: the "
+                         "archive and the service agree to the minute and the times fall in the working day).")
+    else:
+        doc["fetched_at"] = rows_all[0]["at"]
+    return doc
+
+
+def wales_site_samples(site: dict) -> list[dict]:
+    """A Welsh water's samples as the viewer reads them: the two river waters' as stored; every other water's from its
+    compact `rows`, each {"t", "ecoli", "q", "ie", "ie_q", "reason": "in_season", "src": ["service"], "over"} and
+    `discounted` where marked."""
+    if "rows" not in site:
+        return site.get("samples") or []
+    out = []
+    for t, ec, ie_, flag in site["rows"]:
+        e, i = count(ec), count(ie_)
+        x = {"t": t, "ecoli": _num(e[0]), "q": e[1], "ie": _num(i[0]) if i else None, "ie_q": i[1] if i else None,
+             "reason": "in_season", "src": ["service"], "over": over(e[0], e[1], site.get("line"))}
+        if flag == "d":
+            x["discounted"] = True
+        out.append(x)
+    return out
 
 
 # ------------------------------------------------------------------ the site
@@ -348,7 +503,7 @@ def read(nation: str, path: Path | None = None) -> tuple[dict | None, str | None
 
 
 def site_samples(nation: str, site: dict) -> list[dict]:
-    return ireland_site_samples(site) if nation == "ireland" else site.get("samples") or []
+    return ireland_site_samples(site) if nation == "ireland" else wales_site_samples(site)
 
 
 def attach(snapshot: dict | None, nation: str, path: Path | None = None) -> int:

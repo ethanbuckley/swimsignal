@@ -4843,7 +4843,7 @@ def write_samples(site: Path, token: str | None = None, root: str | None = None,
 
 
 # Past-sample histories outside England (docs/SAMPLE-HISTORY-CONTRACT-v1.md, src/dipcast/sample_history.py): every EPA
-# sample at the Republic of Ireland's bathing waters and NRW's at Hay-on-Wye and Llandeilo, from the committed files
+# sample at the Republic of Ireland's bathing waters and NRW's at every Welsh bathing water, from the committed files
 # data/research/sample_history_<nation>.v1.json. The same viewer reads them (samples.html, samples.js): an index,
 # data/research/history/<nation>.json, every water without its samples, and data/research/history/<nation>/<id>.json,
 # one water whole. Observations only: no estimate beside them. A file of another schema or major version is not
@@ -4867,10 +4867,10 @@ def write_sample_histories(site: Path, paths: dict[str, Path] | None = None) -> 
             continue
         sites = [x for x in doc["sites"] if HISTORY_ID.fullmatch(str(x.get("id", ""))) and x["summary"]["samples"]]
         for x in sites:
-            one = {k: v for k, v in x.items() if k not in ("in", "out", "samples")} | {"samples": sh.site_samples(nation, x)}
+            one = {k: v for k, v in x.items() if k not in ("in", "out", "samples", "rows")} | {"samples": sh.site_samples(nation, x)}
             (out / nation / f"{x['id']}.json").write_text(json.dumps(one, ensure_ascii=False, separators=(",", ":")))
         index = {**{k: v for k, v in doc.items() if k not in ("sites", "requests")}, "available": True,
-                 "sites": [{k: v for k, v in x.items() if k not in ("in", "out", "samples")} for x in sites]}
+                 "sites": [{k: v for k, v in x.items() if k not in ("in", "out", "samples", "rows")} for x in sites]}
         (out / f"{nation}.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
         health[nation] = {"available": True, "waters": len(sites), "samples": sum(x["summary"]["samples"] for x in sites),
                           "last": doc["period"]["last"], "version": doc["version"]}
@@ -6086,7 +6086,7 @@ def build(refresh: bool = True) -> dict:
     wales = fetch_wales()
     attach_typical(wales, "wales")   # committed past samples (scripts/export_typical_readings.py): no request
     rain_history.attach(wales, "wales")   # past samples by rain (scripts/coastal_c1/export_rain_history.py): no request
-    attach_history(wales, "wales")   # the link to every sample at Hay-on-Wye and Llandeilo (sample_history.py): no request
+    attach_history(wales, "wales")   # the link to every sample at each Welsh bathing water (sample_history.py): no request
     health["wales"] = {"state": wales["state"], "sites": len(wales["sites"]), "fetched_at": wales["fetched_at"],
                        **({"error": wales["error"]} if wales.get("error") else {})}
     # Scottish bathing waters: SEPA's points layer, names, ratings and links (scotland.py).

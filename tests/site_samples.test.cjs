@@ -171,7 +171,8 @@ test("a bathing water's page links its latest lab sample to every sample, once, 
 // The sample histories (docs/SAMPLE-HISTORY-CONTRACT-v1.md) as the build splits them (build_site.write_sample_histories),
 // cut from the committed exports: tests/fixtures/sample_history_split_sample.json holds Ireland's index and four waters
 // (Merrion Strand: 159 out-of-season samples and ">" limits; Cahore: plain counts under 10 and a 0, not designated;
-// Bundoran: "<1" limits; Lough Muckno: a lake, line 900) and Wales's index and both waters.
+// Bundoran: "<1" limits; Lough Muckno: a lake, line 900) and Wales's index (114 waters), both river waters and
+// Aberdyfi (an estuary from NRW's service alone: 2012 to 2026, a ">10000" limit, 4 samples marked discounted).
 const HIST = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'sample_history_split_sample.json'), 'utf8'));
 const IE = HIST.ireland, WA = HIST.wales;
 const hmeta = (set, id) => set.index.sites.find(x => x.id === id);
@@ -186,12 +187,13 @@ test('the address picks the set and the water; England keeps #spot=', () => {
   assert.equal(K.samplesHash('ireland', 'BPNBF070000020002'), 'ireland=BPNBF070000020002');
   assert.equal(K.samplesHash('england', 'bw-x'), 'spot=bw-x');
   assert.equal(K.samplesHash('wales', ''), 'wales');
-  assert.match(K.samplesSetPicker('wales'), /<option value="wales" selected>Wales: Hay-on-Wye and Llandeilo<\/option>/);
+  assert.match(K.samplesSetPicker('wales'), /<option value="wales" selected>Wales<\/option>/);
 });
 
 test('the official body and its page come first; no SwimSignal spot page, estimate or forecast beside the samples', () => {
   for (const [set, id, first] of [[IE, 'IENWBWC020_0000_0100', 'EPA rating: Excellent'], [IE, 'BPNBF330000180001', 'Not a designated bathing water'],
-    [WA, 'ukl2400-38620', 'Natural Resources Wales rating: Sufficient (2025).'], [WA, 'ukl1401-37650', 'No Natural Resources Wales rating yet']]) {
+    [WA, 'ukl2400-38620', 'Natural Resources Wales rating: Sufficient (2025).'], [WA, 'ukl1401-37650', 'No Natural Resources Wales rating yet'],
+    [WA, 'ukl1200-39050', 'Natural Resources Wales rating: Excellent (2025).']]) {
     const t = hpage(set, id), at = t.indexOf(first);
     assert.ok(at >= 0 && at < t.indexOf(' samples, '), `${id}: ${t.slice(0, 200)}`);
     const body = t.split(set.index.claim.public_wording).join('').replace(/makes no forecast/g, '');
@@ -247,8 +249,25 @@ test('Wales: the two sources joined, why each sample was taken, and the membrane
   assert.match(hpage(WA, 'ukl1401-37650'), /24 samples, 12 Aug 2023 to 18 Sept 2026\./);
 });
 
+test("Wales: a water from NRW's service alone, its line from its kind, its limits and NRW's discounted mark", () => {
+  const t = hpage(WA, 'ukl1200-39050'), s = hmeta(WA, 'ukl1200-39050').summary;
+  assert.match(t, /^AberdyfiEstuary water, designated bathing water/);
+  assert.ok(t.includes(`212 samples, 11 May 2012 to 8 Sept 2026. ${s.over_line} were over 500 E. coli per 100 ml.`), t.slice(0, 400));
+  assert.match(t, /given only as above its upper limit\. NRW marks 4 as discounted\./);
+  assert.match(t, /500 per 100 ml is the line of the coastal "sufficient" standard/);
+  assert.match(t, /above 10,000, over 500/);
+  assert.match(t, /In-season sample, marked discounted by NRW/);
+  assert.doesNotMatch(t, /Statutory monitoring|Planned investigation|membrane filtration[^]*Aberdyfi/);
+  assert.match(t, /from 2012\. Its older rows that were checked count faecal coliforms/);
+  // The picker groups Wales's waters by kind, coast first.
+  const html = K.samplesHistoryPicker(WA.index, 'ukl1200-39050');
+  assert.ok(html.indexOf('label="Coast"') < html.indexOf('label="Estuaries"') && html.indexOf('label="Lakes"') < html.indexOf('label="Rivers"'));
+  assert.equal((html.match(/<option value="ukl/g) || []).length, 114);
+  assert.match(html, /value="ukl1200-39050" selected>Aberdyfi/);
+});
+
 test("the list says the file's dates first, and Ireland's picker is by county", () => {
-  assert.equal(plain(K.samplesHistorySummary(WA.index)), "12 Aug 2023 to 18 Sept 2026: 61 samples at 2 bathing waters. A historical record: nothing after 18 Sept 2026 is in it. Copied from Natural Resources Wales's published data on 13 Nov 2026, its Water Quality Archive part as published on 4 Oct 2026.");
+  assert.equal(plain(K.samplesHistorySummary(WA.index)), "7 May 2012 to 18 Sept 2026: 19,746 samples at 114 bathing waters. A historical record: nothing after 18 Sept 2026 is in it. Copied from Natural Resources Wales's published data on 29 Nov 2026, its Water Quality Archive part as published on 4 Oct 2026.");
   assert.equal(plain(K.samplesHistorySummary(IE.index)), "27 May 2014 to 4 Nov 2026: 768 samples at 4 waters. A historical record: nothing after 4 Nov 2026 is in it. Copied from the Environmental Protection Agency's published data on 13 Nov 2026.");
   assert.match(plain(K.samplesHistorySummary({ available: false, why: 'no export in this build' })), /\(no export in this build\)\.$/);
   const html = K.samplesHistoryPicker(IE.index, 'BPNBF070000020002');
