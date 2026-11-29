@@ -3158,6 +3158,26 @@ lake-range-v1's likely reading at lake bathing waters it has no own level for (0
 **Checked:** the rule in `tests/site_preview.test.cjs` and `tests/test_lake_order.py`. **Not checked:** a word on the
 live site, which cannot appear before 1 May 2027.
 
+### Two page faults and the search title (30 November 2026)
+
+From `docs/OPPORTUNITIES-2026-12.md`, items 5 and 6, listed there as needing no decision.
+
+- **Already decided, restored: "From swimmers" with no review yet.** "Ported: reviews, notes on a visit and reports of
+  illness" (24 November) says an empty list offers the forms. The redesign also added "Reviews and notes are not being
+  taken just now" whenever no `.rv-tile` was drawn, so it sat under the "Know this spot?" tile (class `know`) at every
+  place. The refusal now shows only when nothing was drawn, which is when the reviews list cannot be read or reviews
+  are off (`preview/app.js`, `mountSwimmers`).
+- **New: one sentence in the coverage page's opening.** "Many cards below also carry two lines of ours, "Past samples
+  here by rain" and "Rain here in the 2 days to midday": past samples and today's rain, not a forecast and never a
+  chance or a level, and not tested at lakes and rivers." It names the lines by the words the cards print
+  (`rain_history.line`, `now_line`). It extends "The coverage page" (3 October) and reverses nothing; "never a chance
+  or a level" is `docs/FORECAST-MAP-2026-11.md`, rank 1.
+- **Already decided, restored: a place keeps its search title.** `spot_title` (#683, 13 November) gives the built page
+  "Wharfe at Cromwheel, Ilkley: sewage spill risk for swimming · SwimSignal", or "swimming and sewage overflows" where
+  the trace finds no overflow upstream. The redesign's script replaced it with "Wharfe at Cromwheel, Ilkley ·
+  SwimSignal". It now writes the build's title (`model.js`, `placeTitle`); a test runs both rules on a river with
+  overflows, one with none, an isolated lake and a Scottish trial spot. The other screens keep their short names.
+
 ### Welsh sample lists at every Welsh card (29 November 2026)
 
 From `docs/WALES-SAMPLE-HISTORY-2026-11.md` (#784). The register's next step for sample histories.

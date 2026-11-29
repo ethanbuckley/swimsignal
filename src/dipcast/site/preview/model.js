@@ -82,6 +82,12 @@ function prepareOne(s, data, nowMs) {
   ageSpot(s, nowMs); fromDay(s, readerDay(data.generated_at, nowMs), String(data.generated_at).slice(0, 10));
   return s;
 }
+// A place page's title, word for word as the build writes it (build_site.spot_title; index.html's spotTitle): "sewage"
+// and "swimming" are the words people search with. No spill forecast where the trace found no overflow upstream.
+function placeTitle(s) {
+  const none = (s.error && !String(s.error).startsWith('forecast failed')) || (s.upstream_summary || {}).overflows === 0;
+  return `${s.name}: ${none ? 'swimming and sewage overflows' : 'sewage spill risk for swimming'} · SwimSignal`;
+}
 // The dates the forecast covers, from the first spot with a daily forecast.
 const dates = data => ((data.spots.find(daily) || {}).days || []).slice(0, 5).map(d => d.date);
 // When the companies' live feeds were last read by the build, in ms; NaN without it. The file writes a space where
@@ -603,7 +609,7 @@ function queryFor(r) {
 
 const api = { esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, waters, areas, tally, findSpots, postcodeKeys, findTowns, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, pollAt, httpsLink, isNil,
+  nextSteps, waters, areas, tally, findSpots, postcodeKeys, findTowns, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, decodeLine, VIEWS, figuresShown, testedRows };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;

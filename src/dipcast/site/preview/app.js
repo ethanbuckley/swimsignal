@@ -1183,7 +1183,9 @@ function mountSwimmers(s) {
   el.innerHTML = '<div class="stack"><div class="tiles" hidden></div><p class="meta swim-wait">Reading what swimmers have sent…</p></div>';
   slot.replaceWith(el); swim = { id: s.id, el };
   // Each draws only if another place has not been opened since (their own check), and removes nothing of ours.
-  const done = () => { const w = el.querySelector('.swim-wait'); if (w) w.remove(); if (!el.querySelector('.rv-tile')) el.insertAdjacentHTML('beforeend', '<p class="meta">Reviews and notes are not being taken just now.</p>'); };
+  // The refusal only where none of them drew anything: a place with no review yet gets the "Know this spot?" tile
+  // (guide.js, class "know"), which asks for one, so the refusal beside it contradicted it (OPPORTUNITIES-2026-12, item 5).
+  const done = () => { const w = el.querySelector('.swim-wait'); if (w) w.remove(); if (!el.querySelector('.rv-tile, .know')) el.insertAdjacentHTML('beforeend', '<p class="meta">Reviews and notes are not being taken just now.</p>'); };
   Promise.resolve(typeof reviewsLoad === 'function' ? reviewsLoad() : null).then(() => {
     mountReviews(s); if (typeof mountVisits === 'function') mountVisits(s); if (typeof mountIllness === 'function') mountIllness(s);
     setTimeout(done, 400); });
@@ -1218,7 +1220,8 @@ function draw(opts = {}) {
   const caret = active && (active.id === 'q' || active.id === 'from') ? active.selectionStart : null;
   app.innerHTML = route.screen === 'find' ? homeHtml() : placeHtml();
   const s = route.screen === 'place' ? spotOf(route.id) : null;
-  document.title = `${s ? s.name : ({ map: 'Map', plan: 'Plan a swim', saved: 'Saved' })[route.view] || 'Where do you swim?'} · SwimSignal${PREVIEW ? ' preview' : ''}`;
+  // A place keeps the title its built page has (build_site.spot_title), in the words people search with.
+  document.title = `${s ? P.placeTitle(s) : `${({ map: 'Map', plan: 'Plan a swim', saved: 'Saved' })[route.view] || 'Where do you swim?'} · SwimSignal`}${PREVIEW ? ' preview' : ''}`;
   if (route.view === 'map') mountHomeMap();
   if (route.screen === 'find' && !route.view) researchLine();
   if (s && upView === 'map') mountPlaceMap();
