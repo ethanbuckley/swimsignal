@@ -231,3 +231,12 @@ Removal never raised a level (checked on every day, scale and overflow).
 | Stage and claim | Exploration, Lab prototype, not published. Claim: the model's answer to two what-ifs |
 | Next deliverable | Ethan's two decisions. Then storms from before 2024 (cached rain), or a third catchment |
 | Release route | Ethan decides public or Lab-only, and naming overflows. Rollback: delete `whatif/` and the build's ignore entry |
+
+---
+
+## Published in the Lab, overflows unnamed (28 Nov 2026)
+
+Added after the results; nothing above changed. Ethan decided both open questions on 28 Nov 2026: the what-if view is
+published in the Research Lab only, and "remove an overflow" shows "overflow A", "overflow B", ... instead of names.
+What changed and what was checked: [WHATIF-LAB-PUBLISH-2026-11.md](WHATIF-LAB-PUBLISH-2026-11.md). The export was
+rerun offline from the same inputs (all 27 hashes equal); every figure is the same as in the run above.

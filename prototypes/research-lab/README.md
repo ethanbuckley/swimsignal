@@ -19,11 +19,17 @@ time, as exhibit 2 and each spot page name them), no table by company, and no se
 check failed as stated, `docs/OVERFLOW-LEDGER-SEASON-2026-11.md`). The build publishes its research file without
 the company dimension (`build_site.lab_ledger_copy`); the season file is not copied.
 
-Prototypes the site build leaves out (`build_site.LAB_UNPUBLISHED`), linked from no page:
+Pages inside an exhibit (`build_site.LAB_SUBPAGES`), in the sitemap but with no Lab bar entry or front-page card:
 
-| Prototype | Folder | Record | Why it stays out |
+| Page | Folder | Linked from | Record |
 |---|---|---|---|
-| What if (CATCH-SIM) | `workspace/whatif/` | `docs/CATCH-SIM-2026-12.md` | Its checks passed (0 of 20 overflows non-monotone; 562 of 562 issued levels rebuilt), so the record supports the claim it makes: the model's answer to a what-if on past days. But a scenario view is a new kind of public page, one a reader can take for the effect of a real upgrade, and the record leaves two decisions to Ethan that he has not made: whether a scenario view is shown publicly at all, and whether "remove an overflow" may name a company's overflow. The record's own calibration figures (observed ÷ expected spill days 1.22 to 1.25 at Cromwheel, 0.72 to 0.81 at Waterhead in sample) would also need to sit beside every figure. Publish when Ethan decides both; rollback is the ignore entry |
+| What if (CATCH-SIM) | `workspace/whatif/` | exhibit 4 only (its section 5) | `docs/CATCH-SIM-2026-12.md`, `docs/WHATIF-LAB-PUBLISH-2026-11.md` |
+
+The what-if view is published from 28 Nov 2026 on Ethan's decision: in the Lab only, and with overflows unnamed. Its
+files show each overflow as "overflow A", "overflow B", ... in the export's order (the model's weight at the spot,
+largest first; equal weights by the company's id, not shown). `scripts/lab_catch_sim.py` writes them that way through
+`scripts/lab_whatif_unname.py`, whose `check` fails if a file names one. No Lab folder is left out of the build now
+(`build_site.LAB_UNPUBLISHED` is empty).
 
 ## Run it
 
