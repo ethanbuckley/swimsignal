@@ -78,7 +78,7 @@ test('no em dash and no colour in the words', () => {
   const src = fs.readFileSync(path.join(SITE, 'experience.js'), 'utf8');
   const part = src.slice(src.indexOf('// The Environment Agency\'s River Thames stream warnings'), src.indexOf('// A list kept in localStorage'));
   assert.ok(part.length > 500);
-  assert.doesNotMatch(part, /—|lv-|level-colour|colourFor|class="(?:low|moderate|high)/);
+  assert.doesNotMatch(part, /\u2014|lv-|level-colour|colourFor|class="(?:low|moderate|high)/);
 });
 
 // ------------------------------------------------------------------------------------------------ the classic page
