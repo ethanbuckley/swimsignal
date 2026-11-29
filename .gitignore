@@ -103,6 +103,9 @@ data/raw/*
 # NRW's samples at Hay-on-Wye and Llandeilo, dated snapshot of 13 Nov 2026 (OGL v3.0): the service's answers, the
 # Water Quality Archive's rows at the two stations and the fetch ledger (scripts/export_sample_histories.py).
 !data/raw/nrw_sample_history/
+# Every Welsh bathing water's in-season samples from NRW's service, 2012-2026, fetched 29 Nov 2026 (OGL v3.0): 31
+# pages gzipped (1.1 MB; 41.6 MB as received) and the ledger, whose SHA-256s are of the pages as received.
+!data/raw/nrw_sample_history_all/
 /site/
 .claude/
 /state/
