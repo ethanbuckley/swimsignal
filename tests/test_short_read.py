@@ -34,6 +34,7 @@ def _feed(monkeypatch, reads):
         return [_row(s) for s in ids]
 
     monkeypatch.setattr(live, "fetch_all", fetch_all)
+    monkeypatch.setattr(live, "count", lambda url: calls[-1])   # the layer holds what the last read got
     monkeypatch.setattr(live.time, "sleep", lambda s: None)
     return calls
 
