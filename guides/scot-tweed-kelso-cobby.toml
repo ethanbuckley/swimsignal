@@ -1,0 +1,11 @@
+# The Cobby, River Tweed, Kelso. Desk check of one news page, 28 November 2026: a warning line, decided by Ethan
+# on 28 November 2026 when he kept this spot ("Yes, keep both"), in the style of Bolton Abbey's Strid note.
+checked = 2026-11-28
+how = "desk"
+
+[[fact]]
+topic = "entry"
+text = "Tay FM reported in July 2021 a campaign for lifebelts at the Cobby, where the Tweed meets the Teviot, after someone drowned there in 2009."
+status = "confirmed"
+source = "https://www.hellorayo.co.uk/tay/local/news/kelso-lifebelt-plea"
+source_name = "Tay FM"
