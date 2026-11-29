@@ -182,7 +182,7 @@ Each line is labelled. "Established" means checked with the command or file name
    events elsewhere in 2025, so their monitors were working. EDM uptime at the 189 is 91.3% at least, median 100%.
    Recorded days in the whole year (4,490) equal the return's count (4,489), so the file holds the year the return
    describes.
-5. **An independent record agrees with the EA file: established.** Thames Water's own alert stream, at the 180 of
+5. **An independent record is also far below the model: established.** It does not match the EA file day for day. Thames Water's own alert stream, at the 180 of
    the 189 overflows it maps to, holds 220 season spill days against the EA file's 121 and the model's 727.9. 52 of its
    days sit at overflows the EA file has at zero. So even the larger record gives about 0.30 of expected. In
    2024 the two records agree (1,485 and 1,521 days, model 1,323.1).
