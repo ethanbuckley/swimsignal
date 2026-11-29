@@ -3158,6 +3158,41 @@ lake-range-v1's likely reading at lake bathing waters it has no own level for (0
 **Checked:** the rule in `tests/site_preview.test.cjs` and `tests/test_lake_order.py`. **Not checked:** a word on the
 live site, which cannot appear before 1 May 2027.
 
+### Welsh sample lists at every Welsh card (29 November 2026)
+
+From `docs/WALES-SAMPLE-HISTORY-2026-11.md` (#784). The register's next step for sample histories.
+
+- **Changed:** every Welsh card on the coverage page links its water's dated list on `samples.html`, as the Irish
+  cards do (before: Hay-on-Wye and Llandeilo only). The list starts in 2012: NRW's older rows count faecal coliforms,
+  and the page says so.
+- **New:** NRW's "discounted" mark shown beside the 76 samples that carry it, with no reason given (NRW gives none).
+  The 112 added waters' samples read "In-season sample", not "statutory".
+- **Already decided, followed:** the sample list's layout and qualifiers (#691, 13 November).
+
+### Scottish river spots on guidebook and press sources (28 November 2026, night)
+
+From `docs/SCOTLAND-RIVER-SPOTS-2026-11.md` (#785). Ethan: "yes lets add more scottish river spots accept guidebooka
+nd press", then "Yes, keep both" (Kelso and Carron).
+
+- **New:** eight Scottish river spots in the trial (20 Scottish spots in all), each labelled trial like the first
+  twelve. Source bar as England's of 10 November: a guidebook, a newspaper or broadcaster, or a public body or charity.
+- **New:** a checked guide fact at the Cobby, Kelso, under "Getting in": Tay FM's 2021 report of a lifebelt campaign
+  after a drowning in 2009, linked. The spot's notes keep only the swimming source, as the Scottish notes rule requires.
+- **Already decided, followed:** the trial label and wording (Scotland trial, 1 November); tap-anywhere stays England
+  only until February's Gate B read.
+
+### The what-if view, Research Lab only, overflows unnamed (28 November 2026, night)
+
+From `docs/WHATIF-LAB-PUBLISH-2026-11.md` (#787). Ethan took "Lab-only, overflows unnamed".
+
+- **New:** `lab/workspace/whatif/`, linked only from section 5 of the catchment workspace (exhibit 4). Not on the Lab
+  bar, the Lab front page, any swimmer page or the site header. Its opening keeps the label "The model's answer to a
+  what-if, on days already past. Not a prediction of a real upgrade."
+- **New:** overflows read "overflow A", "overflow B", ... in the model's weight order; no company name or id on the
+  page or in its data (tested).
+- **Already decided, followed:** the Lab's shell and manner (the Research Lab, 1 November 2026); overflows named one
+  catchment at a time and never as a national list (19 November 2026) is not reversed: the what-if names none.
+
 ### Research Lab exhibit 8, lake tests (28 November 2026, night)
 
 From `docs/LAB-LAKES-EXHIBIT-2026-11.md`. Ethan: "Yes, build them".

@@ -1168,10 +1168,31 @@
   },
   "780": {
    "n": 780,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/gate-b-pieces",
    "branch_exists": true,
    "date": "2026-11-28"
+  },
+  "785": {
+   "n": 785,
+   "state": "merged",
+   "branch": "claude/scotland-river-spots",
+   "branch_exists": true,
+   "date": "2026-11-29"
+  },
+  "786": {
+   "n": 786,
+   "state": "merged",
+   "branch": "claude/prereg-2027",
+   "branch_exists": true,
+   "date": "2026-11-29"
+  },
+  "787": {
+   "n": 787,
+   "state": "merged",
+   "branch": "claude/whatif-lab",
+   "branch_exists": true,
+   "date": "2026-11-29"
   }
  },
  "entries": [
@@ -2154,11 +2175,16 @@
     {
      "doc": "docs/SPOT-SCORING-RULINGS-2026-10.md",
      "quote": "**Signed by Ethan Buckley on 25 October 2026: all eleven recommendations accepted.**"
+    },
+    {
+     "doc": "docs/PREREGISTRATION-2027-READS.md",
+     "quote": "**What this file changes: nothing that already exists.**"
     }
    ],
    "prs": [
     121,
-    353
+    353,
+    786
    ]
   },
   {
@@ -2465,7 +2491,7 @@
    "verdict": "Gate A passed on Scottish Water's 2022-25 records. A calibration map fitted on 2022-24 brought the forecast's level from 0.62-0.67 to 0.98-1.03 on 2025 at leads 0 to 3, passing all 12 parts of its rule; exploratory, since 2025 had been seen in aggregate. A frozen-model backtest on 2021, a year neither model nor map saw, passed all three parts at lead 0 on 83 overflows: skill against earlier years 0.28 (0.19 to 0.37), level 0.97, and the map beat the unmapped forecast. Live scores (Gate B) have not passed.",
    "scope": "Three SEPA inland bathing waters (Dores, Loch Morlich, Luss Bay), 1,485 Scottish Water overflows, the production spill model (808da63d) only.",
    "stage": "development",
-   "stage_note": "Built behind DIPCAST_SCOTLAND_TRIAL, off until the owner switches it on; labelled a trial on every page it reaches.",
+   "stage_note": "Built behind DIPCAST_SCOTLAND_TRIAL, switched on by the owner (variable set 1 Nov 2026); labelled a trial on every page it reaches. 20 spots: 12 first, 8 river spots added 29 Nov 2026 on guidebook and press sources.",
    "next": "A second shadow arm logs Scotland's mapped forecast beside the first (built 13 Nov 2026); both are read on or after 3 February 2027. One sensitivity of Gate A without four overflows that reported only in the bathing season; a 2026 backtest protocol before Scottish Water's 2026 file (March 2027); Scottish river spots, click-anywhere in Scotland, outside review.",
    "records": [
     {
@@ -2495,6 +2521,10 @@
     {
      "doc": "docs/SCOTLAND-GATE-B-READ-RULE-2026-11.md",
      "quote": "Splitting on it was never the rule's intent."
+    },
+    {
+     "doc": "docs/SCOTLAND-RIVER-SPOTS-2026-11.md",
+     "quote": "Every one passes the placement check: snapped to the named river, under 250 m away, placed as a river."
     }
    ],
    "prs": [
@@ -2504,7 +2534,8 @@
     658,
     685,
     779,
-    780
+    780,
+    785
    ]
   },
   {
@@ -3171,8 +3202,8 @@
    "verdict": "First record, 13 Nov 2026, a model sensitivity and not a test: 0 of 20 overflows at Cromwheel and Waterhead respond non-monotonically to scaled rain, so the stop rule is not met and both experiments are kept. The published level was rebuilt exactly for 562 of 562 issued forecasts at leads 3-4.",
    "scope": "Cromwheel (16 Yorkshire Water overflows) and Waterhead (4 United Utilities overflows), 2024-25 archive rain, the production spill model. Seen data: development evidence. Not a prediction of any real upgrade or scheme; no mechanism for wetlands or restoration.",
    "stage": "development",
-   "stage_note": "A what-if mode of the catchment workspace (prototypes/research-lab/workspace/whatif/), left out of the site build. Not published.",
-   "next": "Ethan decides whether a scenario view is public and whether it names overflows; then storms from before 2024 or a third catchment, from cached files.",
+   "stage_note": "A what-if mode of the catchment workspace, published 29 Nov 2026 at lab/workspace/whatif/ in the Research Lab only, overflows unnamed (Ethan's decision of 28 Nov 2026), linked only from the workspace.",
+   "next": "Storms from before 2024 or a third catchment, from cached files.",
    "records": [
     {
      "doc": "docs/AMBITIOUS-RESEARCH-SCOPING-2026-11.md",
@@ -3181,10 +3212,15 @@
     {
      "doc": "docs/CATCH-SIM-2026-12.md",
      "quote": "**Monotonicity: 0 of 20 overflows non-monotone**"
+    },
+    {
+     "doc": "docs/WHATIF-LAB-PUBLISH-2026-11.md",
+     "quote": "**It changes no forecast, level, model, frozen window or issued prediction.**"
     }
    ],
    "prs": [
-    588
+    588,
+    787
    ]
   },
   {
