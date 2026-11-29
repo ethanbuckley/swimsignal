@@ -15,6 +15,11 @@ from dipcast import ireland, sample_history as sh, wales
 ROOT = Path(__file__).resolve().parents[1]
 IE_SAMPLE = ROOT / "tests" / "fixtures" / "sample_history_ireland_v1_sample.json"
 NRW_RAW = ROOT / "data" / "raw" / "nrw_sample_history"
+NRW_ALL = ROOT / "data" / "raw" / "nrw_sample_history_all"
+# SHA-256 of each river water's entry in sample_history_wales 1.0.0 (main 3cd3007a), compact JSON: 1.1.0 keeps both
+# byte for byte.
+WALES_1_0_0 = {"ukl2400-38620": "847206c09382fcfea811b67eade6a835e130acaa101c44799a9ae0bae68535d4",
+               "ukl1401-37650": "a699e606894883395ebdc7c768e47e639cfc3b56c98cda6d75d74d06b2ff84cf"}
 
 
 def _build_site():
@@ -148,6 +153,70 @@ def test_wales_export_from_the_committed_snapshot():
     assert hay["rating"]["value"] == "Sufficient" and llandeilo["rating"] is None
 
 
+def _row(wid, t, ec, ie_, rec, q="=", discounted=False, as_uri=False):
+    it = {"_about": f"http://x/sample/point/1/date/{t[:10].replace('-', '')}/recordDate/{rec}",
+          "bwq_bathingWater": f"http://x/id/bathing-water/{wid}" if as_uri else {"eubwidNotation": wid},
+          "sampleDateTime": {"inXSDDateTime": {"_value": t}},
+          "escherichiaColiCount": ec, "escherichiaColiQualifier": {"countQualifierNotation": q},
+          "intestinalEnterococciCount": ie_, "intestinalEnterococciQualifier": {"countQualifierNotation": "="}}
+    if discounted:
+        it["discounted"] = {"_value": "true", "_datatype": "boolean"}
+    if ec is None:
+        del it["escherichiaColiCount"]
+    return it
+
+
+def test_service_rows_kept_once_the_later_record_where_they_differ():
+    rows = [_row("ukl1100-1", "2013-08-26T15:00:00", 127, 27, "20130826"),
+            _row("ukl1100-1", "2013-08-26T15:00:00", 127, 127, "20130927"),       # NRW's later record of it
+            _row("ukl1100-1", "2013-08-05T15:55:00", 4500, 2200, "20130805"),
+            _row("ukl1100-1", "2013-08-05T15:55:00", 4500, 2200, "20130805", discounted=True),
+            _row("ukl1100-1", "2014-05-15T12:00:00", None, None, "20140515"),     # no E. coli: left out
+            _row("ukd1102-2", "2012-06-01T10:00:00", 10, 10, "20120601", q="<", as_uri=True)]
+    by, counts = sh.service_samples(rows)
+    a = by["ukl1100-1"]
+    assert a["2013-08-26T15:00"]["ie"] == 127 and "discounted" not in a["2013-08-26T15:00"]
+    assert a["2013-08-05T15:55"] == {"t": "2013-08-05T15:55", "ecoli": 4500, "q": None, "ie": 2200, "ie_q": None, "discounted": True}
+    assert by["ukd1102-2"]["2012-06-01T10:00"]["q"] == "<"   # a row naming its water only by address
+    assert counts == {"rows": 6, "no_e_coli": 1, "listed_twice": 2, "records_differ": 1}
+
+
+def test_service_pages_refuse_a_year_cut_short(tmp_path):
+    import gzip
+    page = lambda nxt: gzip.compress(json.dumps({"result": {"items": [], **({"next": "x"} if nxt else {})}}).encode())
+    (tmp_path / "y2026_p00.json.gz").write_bytes(page(True))
+    with pytest.raises(ValueError, match="do not end"):
+        sh.service_pages(tmp_path)
+    (tmp_path / "y2026_p02.json.gz").write_bytes(page(False))
+    with pytest.raises(ValueError, match="not 0 to 1"):
+        sh.service_pages(tmp_path)
+
+
+def test_wales_1_1_keeps_the_two_river_waters_byte_for_byte_and_adds_every_listed_water():
+    doc = sh.export_wales(NRW_RAW, NRW_ALL)
+    by = {s["id"]: s for s in doc["sites"]}
+    for k, sha in WALES_1_0_0.items():
+        assert hashlib.sha256(json.dumps(by[k], ensure_ascii=False, separators=(",", ":")).encode()).hexdigest() == sha
+    snap = json.loads((ROOT / "data" / "raw" / "wales_bathing_waters.json").read_text())
+    listed = {s["id"]: s for s in wales.parse_sites(snap["site_items"])}
+    assert set(by) == set(listed) and len(by) == 114
+    for k, s in by.items():   # kind and line from NRW's list; compact rows for every water but the two
+        assert s["kind"] == listed[k]["kind"] and s["line"] == {"coast": 500, "estuary": 500, "lake": 900, "river": 900}[s["kind"]]
+        assert ("rows" in s) == (k not in WALES_1_0_0)
+        assert len(sh.wales_site_samples(s)) == s["summary"]["samples"]
+    assert doc["coverage"] == {"waters": 114, "with_samples": 114, "samples": 19746}
+    assert doc["period"] == {"first": "2012-05-07", "last": "2026-09-18"} and doc["version"] == "1.1.0"
+    assert doc["service_fetch"]["not_listed"]["samples"] == 100 and doc["service_fetch"]["years"] == list(range(2012, 2027))
+    assert doc["fetched_at"] == "2026-11-29T13:08:00+00:00" and len(doc["requests"]) == 33
+
+
+def test_wales_rows_read_back_with_their_limits_and_discounted_mark():
+    site = {"line": 500, "rows": [["2013-08-01T13:25", ">10000", "3600", ""], ["2024-06-03T10:00", "<10", "<10", "d"]]}
+    a, b = sh.wales_site_samples(site)
+    assert (a["ecoli"], a["q"], a["over"], a["reason"], a["src"]) == (10000, ">", True, "in_season", ["service"])
+    assert (b["ecoli"], b["q"], b["ie_q"], b["over"], b["discounted"]) == (10, "<", "<", False, True)
+
+
 # ------------------------------------------------------------------ the committed files
 def test_the_committed_files_are_this_contract_and_carry_their_credit():
     for nation in ("ireland", "wales"):
@@ -164,6 +233,9 @@ def test_the_committed_files_are_this_contract_and_carry_their_credit():
     ie_doc, _ = sh.read("ireland")
     assert ie_doc["epa_counts"] == {"in": 25895, "out": 1034} and ie_doc["coverage"]["samples"] == 26929
     assert ie_doc["period"] == {"first": "2014-05-22", "last": "2026-11-04"}
+    w_doc, _ = sh.read("wales")
+    assert w_doc["version"] == "1.1.0" and w_doc["coverage"]["waters"] == 114
+    assert "two waters" not in json.dumps(w_doc) and w_doc["source"]["name"].startswith("NRW bathing water quality")
 
 
 def test_nothing_is_read_from_a_foreign_or_missing_file(tmp_path):
@@ -181,7 +253,7 @@ def test_the_build_splits_each_file_into_an_index_and_a_file_a_water(tmp_path):
     (tmp_path / "data" / "research" / "history").mkdir(parents=True)
     (tmp_path / "data" / "research" / "ecoli.json").write_text("{}")   # another writer's file is left alone
     h = bs.write_sample_histories(tmp_path, {"ireland": IE_SAMPLE})
-    assert h["ireland"]["available"] and h["ireland"]["waters"] == 4 and h["wales"]["waters"] == 2
+    assert h["ireland"]["available"] and h["ireland"]["waters"] == 4 and h["wales"]["waters"] == 114
     assert (tmp_path / "data" / "research" / "ecoli.json").read_text() == "{}"
     out = tmp_path / "data" / "research" / "history"
     index = json.loads((out / "ireland.json").read_text())
@@ -193,6 +265,11 @@ def test_the_build_splits_each_file_into_an_index_and_a_file_a_water(tmp_path):
     assert {"t", "ecoli", "q", "ie", "ie_q", "status", "season", "over"} <= set(one["samples"][0])
     hay = json.loads((out / "wales" / "ukl2400-38620.json").read_text())
     assert len(hay["samples"]) == 37 and hay["samples"][0]["src"] == ["archive"]
+    wi = json.loads((out / "wales.json").read_text())
+    assert not any({"rows", "samples"} & set(x) for x in wi["sites"]) and len(wi["sites"]) == 114
+    aberdyfi = json.loads((out / "wales" / "ukl1200-39050.json").read_text())   # an estuary: service rows only
+    assert "rows" not in aberdyfi and aberdyfi["line"] == 500 and len(aberdyfi["samples"]) == aberdyfi["summary"]["samples"]
+    assert sum(bool(x.get("discounted")) for x in aberdyfi["samples"]) == aberdyfi["summary"]["discounted"] == 4
     # A file of another major version is not published; the index says why.
     bad = tmp_path / "bad.json"
     bad.write_text(json.dumps({"schema": sh.SCHEMA, "version": "2.0.0", "nation": "ireland"}))
@@ -220,7 +297,8 @@ def test_cards_link_to_every_sample(tmp_path):
     snap_w = json.loads((ROOT / "data" / "raw" / "wales_bathing_waters.json").read_text())
     w = {"fetched_at": snap_w["fetched_at"], "state": "snapshot", "sites": [
         {**s, "sample": {"state": "none"}} for s in wales.parse_sites(snap_w["site_items"])]}
-    assert sh.attach(w, "wales") == 2
+    assert sh.attach(w, "wales") == 114
     html = wales.render(w)
     assert 'href="samples.html#wales=ukl2400-38620">Every lab sample, 2023 to 2026 (37)</a>' in html
     assert 'href="samples.html#wales=ukl1401-37650">Every lab sample, 2023 to 2026 (24)</a>' in html
+    assert html.count('class="wales-history"') == 114

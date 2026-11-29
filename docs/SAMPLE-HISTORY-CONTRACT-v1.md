@@ -7,22 +7,29 @@ Written 13 November 2026. Route: public research observations (`docs/RESEARCH-WO
 These are past lab samples, each with its date, from the official body that took it. **No forecast, no model and no
 estimate** sits beside them. Nothing here changes an issued prediction, a frozen window or what a swimmer is told.
 
-Labels: **[checked]** read or measured on 13 November 2026; **[inferred]** my reading, not stated by the source.
+Labels: **[checked]** read or measured on 13 November 2026 (Wales's other 112 waters: 29 November 2026); **[inferred]**
+my reading, not stated by the source.
+
+**Wales 1.1.0, 29 November 2026.** The Welsh file now covers all 114 designated Welsh bathing waters, not two. Record:
+[WALES-SAMPLE-HISTORY-2026-11.md](WALES-SAMPLE-HISTORY-2026-11.md). Ireland is unchanged at 1.0.0.
 
 ## What was delivered
 
 | Nation | File | Waters | Samples | Dates | Size |
 |---|---|---|---|---|---|
 | Republic of Ireland | `data/research/sample_history_ireland.v1.json` | 243 (240 with samples) | 26,929 | 22 May 2014 to 4 Nov 2026 | 898 KB |
-| Wales | `data/research/sample_history_wales.v1.json` | 2: The Warren at Hay-on-Wye, Llandeilo Swing Bridge | 61 (37 and 24) | 12 Aug 2023 to 18 Sep 2026 | 21 KB |
+| Wales (1.1.0, 29 Nov 2026) | `data/research/sample_history_wales.v1.json` | 114, all with samples: 107 coast, 3 estuary, 2 lakes, 2 rivers | 19,746 | 7 May 2012 to 18 Sep 2026 | 792 KB |
+| Wales (1.0.0, 13 Nov 2026, superseded) | the same file | 2: The Warren at Hay-on-Wye, Llandeilo Swing Bridge | 61 (37 and 24) | 12 Aug 2023 to 18 Sep 2026 | 21 KB |
 
-Both are under 1 MB. The Irish file is close (898 KB): a second nation's growth or a field more would pass 1 MB, and
-the PR flags it for Ethan. The raw EPA pages (9.3 MB) are not in git; their SHA-256s are in the file's `requests`.
+Both are under 1 MB. Both are close (Ireland 898 KB, Wales 792 KB): a field more on every sample would pass 1 MB.
+That is why the 112 Welsh waters added in 1.1.0 store their samples compactly, one short list a sample (`rows`), as
+Ireland's do. The raw EPA pages (9.3 MB) are not in git; their SHA-256s are in the file's `requests`.
 
 The site splits each file into an index and one file a water (`build_site.write_sample_histories`) and shows them on
 the existing sample page, `samples.html`, beside England's E. coli evidence. A "Where" picker chooses England, Wales or
-the Republic of Ireland. Each Irish card and both Welsh cards on the coverage page link to their water
-(`samples.html#ireland=<id>`, `samples.html#wales=<id>`).
+the Republic of Ireland. Each Irish card and, from 1.1.0, every Welsh card on the coverage page links to its water
+(`samples.html#ireland=<id>`, `samples.html#wales=<id>`). The Welsh list groups its waters by kind: coast, estuaries,
+lakes, rivers.
 
 ## Licences, rechecked on the day [checked]
 
@@ -48,6 +55,7 @@ not HTTP 200 would have stopped the run; none came.
 | EPA list of waters and every measurement, 5,000 a page | 8 requests, about 11 MB, 2 s apart, under a minute | 16 | 8 | 200 each, 9.3 MB |
 | NRW bathing-water service, one water a request | 2 requests | 6 | 2 (and 2 by hand while sizing) | 200 each, 30 and 16 samples |
 | NRW ShareFile folder (the archive's download link) | 1 request | n/a | 2 | 404 both: my guess at its API address was wrong, not a refusal. I stopped and used the archive copy already downloaded |
+| 29 Nov: NRW bathing-water service, every water, one calendar year at a time (1.1.0) | 1 sizing page, then up to 3 pages a year | 130 | 31 | 200 each, 41.6 MB as received, 1.1 MB gzipped on disk |
 
 All requests went from this Mac, off CI, sent with the project's own user agent. NRW's service refuses GitHub's runners
 (checked 3 October 2026, `wales.py`); it answered here.
@@ -57,7 +65,11 @@ The Water Quality Archive part was not fetched. It is read from the zips already
 before and after. `data/raw/nrw_sample_history/` holds the service's two answers, the archive's 847 rows at the two
 stations, the zips' hashes and the ledger: 372 KB, so the Welsh file can be rebuilt without the zips.
 
-Rebuild: `uv run python scripts/export_sample_histories.py export wales --raw data/raw/nrw_sample_history`. Ireland:
+The 29 November fetch is in `data/raw/nrw_sample_history_all/`: 31 pages, gzipped, and the ledger. The ledger's
+SHA-256s are of the pages as received, before gzip; the export checks each one. See the record for the sizing.
+
+Rebuild: `uv run python scripts/export_sample_histories.py export wales --raw data/raw/nrw_sample_history --raw-all
+data/raw/nrw_sample_history_all`. Without `--raw-all` it writes 1.0.0's two waters. Ireland:
 `fetch ireland --raw <new dir>`, then `export ireland --raw <that dir>`. A new Irish fetch will differ (see Limits).
 
 ## What each source says about its samples
@@ -99,6 +111,35 @@ Rebuild: `uv run python scripts/export_sample_histories.py export wales --raw da
 - **Times** have no offset. *Inferred:* local time in Wales, since both sources agree to the minute and the times fall
   in the working day; `coverage.html` already reads NRW's times as UK time.
 
+### NRW's bathing-water service alone, at the other 112 Welsh waters (1.1.0) [checked, 29 Nov 2026]
+
+- **From 2012 only.** The service holds in-season samples from 2001 or earlier. The rows before 2012 on the one page
+  of them that was read (200 rows, 2001 to 2011) count faecal coliforms and faecal streptococci, not E. coli. Every
+  row from 2012 on carries E. coli, but for 4 rows in 2014, which are left out. So the file starts in 2012. It does
+  not hold the older samples, and the page says so.
+- **May to September.** Every row is from those months.
+- **No method and no reason.** The service gives E. coli and intestinal enterococci per 100 ml, each with a sign
+  ("<", "=", ">"). It names no lab method and says nothing of why a sample was taken. The page shows "In-season
+  sample" for each. It does not say "statutory".
+- **Limits.** E. coli: 13,179 rows read "<10"; 15 others give another lower limit ("<1" to "<136"); 15 read
+  ">10000". Enterococci: "<10" in 14,328 rows, other lower limits up to "<440", and 7 upper limits (">9000",
+  ">10000"). Counts as rows, before the duplicates below are merged. Each value is kept as NRW gives it.
+- **Discounted.** NRW marks 76 samples "discounted". The file keeps the mark (`"d"`) and the page says "marked
+  discounted by NRW". *Inferred:* under the bathing-water rules a discounted sample is left out of the rating. The
+  service does not say why each was discounted.
+- **Listed twice.** 138 samples (the same water and minute) appear in two to four rows with different record dates,
+  all in 2012 to 2014. The file keeps each once. In 3 the rows' counts differ; the row with the latest record date
+  is kept.
+- **Not Welsh.** 100 samples at three English ids (`ukd...`, 2012 and 2013) are in the service's rows but not in NRW's
+  list of Welsh bathing waters. They are left out.
+- **Datasets.** All but 9 rows from 2012 to 2014 are in the service's `eaew` dataset, and every row from 2015 in its
+  `nrw` one. *Inferred:* `eaew` is the Environment Agency's records for England and Wales, from before NRW took over.
+- **Kind and line.** Each water's kind is its kind in NRW's list (`data/raw/wales_bathing_waters.json`): coast and
+  estuary waters get the 500 line, lakes and rivers 900.
+- **The two river waters.** The 29 November pages hold the same samples at Hay-on-Wye and Llandeilo as the 13
+  November answers, value for value; the export stops if they ever differ. Their entries in the file are byte for
+  byte those of 1.0.0.
+
 ### The two Welsh sources agree [checked]
 
 Every sample in both the archive and the service has the same E. coli and enterococci counts and qualifiers. The export
@@ -109,8 +150,8 @@ the service lacks. The service adds Llandeilo's samples of 9 and 18 September 20
 
 | Field | Meaning |
 |---|---|
-| `schema`, `version`, `nation` | `"swimsignal.sample-history"`, `"1.0.0"`, `"ireland"` or `"wales"` |
-| `generated_at`, `fetched_at`, `period` | Export time; the first request's time; the first and last sample date |
+| `schema`, `version`, `nation` | `"swimsignal.sample-history"`, `"1.0.0"` (Ireland) or `"1.1.0"` (Wales), `"ireland"` or `"wales"` |
+| `generated_at`, `fetched_at`, `period` | Export time; the first request's time (Wales 1.1.0: of the latest fetch, 29 Nov); the first and last sample date |
 | `source`, `credit`, `claim` | Publisher, licence, the licence wording read on the day; the credit line; `public_wording` and `not_claimed` |
 | `qualifiers`, `methods` | What "<" and ">" mean; the source's methods and limits, in sentences the page shows |
 | `lines` | 500 (coast, estuary) and 900 (lake, river): the "sufficient" standards' E. coli lines |
@@ -122,6 +163,9 @@ the service lacks. The service adds Llandeilo's samples of 9 and 18 September 20
 | Ireland extras | `county`, `designated`, `listed`, `kind_from`, `unrated_year`, `epa_counts`, `dropped` |
 | Wales `sites[].samples` | `t`, `ecoli`, `q`, `ie`, `ie_q`, `reason`, `reason_text`, `mechanism`, `method_name`, `deviating`, `src` (`archive`, `service` or both), `over` |
 | Wales extras | `river`, `station` (the archive's station number), `archive` (zips and their date), `times` |
+| Wales `sites[].rows` (1.1.0) | Every water but the two river waters: `[time, E. coli, enterococci, flag]`, counts as NRW gave them ("<10"), flag `"d"` where NRW marks the sample discounted, else `""`; `rows_columns` and `flags` say so. The build expands them to `samples` with `reason: "in_season"`, `src: ["service"]`, `over` and `discounted` |
+| Wales `summary` for those waters | adds `service` (samples) and `discounted` |
+| Wales `service_fetch`, `service_note` (1.1.0) | The 29 Nov fetch: its years, first request, rows, rows without E. coli, samples listed twice, records that differ, the ids left out; and why the file starts in 2012 |
 
 A value with `q: "<"` is a limit, not a count: the page says "below 10", never "10". `over` is never true for a "<"
 value; a ">" value is over when its limit is at or above the line. Exactly the line is not over. An Irish water's kind is
@@ -141,8 +185,11 @@ value; a ">" value is over when its limit is at or above the line. Exactly the l
 - **The EPA rewrites past seasons.** Before its December report the EPA keeps only scheduled in-season samples and drops
   investigative ones [checked, API page]. The in-season count fell from 25,978 (31 October) to 25,895 (13 November).
   This file is a dated copy; a later copy can hold fewer samples for the same season.
-- **Wales is two waters.** Both have few samples (37 and 24), and the statutory record starts in 2024 at Hay and 2026 at
-  Llandeilo. The other 112 Welsh bathing waters are not in this file.
+- **Wales from 2012 only.** NRW's service holds older samples, but they count faecal coliforms, not E. coli, and are
+  not in this file. Waters designated later start later (Fontygary Bay 2026, Llanishen Reservoir 2025, Porth Nefyn
+  2024). Hay-on-Wye and Llandeilo still have few samples (37 and 24).
+- **The service's past can change.** NRW's service holds a few samples twice and three with differing records. A
+  later copy may differ; the file is a dated copy of 29 November 2026.
 - **The archive copy is from 4 October 2026.** NRW updates the archive monthly; corrections can change past values.
 - **No method per Irish sample**, so a reader cannot compare two labs' low counts directly. The page says so.
 
@@ -153,6 +200,6 @@ value; a ">" value is over when its limit is at or above the line. Exactly the l
 | Identity | Sample histories, Ireland and Wales. Session: irish-welsh-sample-histories (13 Nov 2026). Code: `src/dipcast/sample_history.py`, `scripts/export_sample_histories.py`, `src/dipcast/site/samples.js`. Data: the two files above, `data/raw/nrw_sample_history/` |
 | Evidence | Observations only; no test, no score. Checks: every value parsed, counts match the EPA's totals, the two NRW sources agree sample for sample |
 | Stage and claim | Public research observations, in [#691](https://github.com/ethanbuckley/swimsignal/pull/691), not merged. Claim: these are the official bodies' published samples, dated |
-| Next deliverable | (1) The other 112 Welsh bathing waters from NRW's service, all seasons, one request a water (about 112 requests, about 4 minutes at 2 s); (2) refresh the Welsh archive part when NRW's December update is out, by downloading the two zips by hand; (3) refresh Ireland after the EPA's December report, as a new dated version |
+| Next deliverable | (1) Done 29 Nov 2026 (1.1.0, [record](WALES-SAMPLE-HISTORY-2026-11.md)): the other 112 Welsh bathing waters from NRW's service, 2012 to 2026, in 31 requests (one a water would not have done: the service holds more than one page a water); (2) refresh the Welsh archive part when NRW's December update is out, by downloading the two zips by hand; (3) refresh Ireland after the EPA's December report, as a new dated version |
 | Milestone and budget | (1) and (2) by 31 Dec 2026, under 130 requests, from this Mac. (3) after the EPA's report, 8 requests |
 | Release route | Ethan merges; the next build publishes it. Rollback: delete the two files; the page then says no samples are published for that nation |

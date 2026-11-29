@@ -16,7 +16,7 @@
 // read as this season's.
 //
 // Two more sets of samples share the page (docs/SAMPLE-HISTORY-CONTRACT-v1.md): every EPA sample at the Republic of
-// Ireland's bathing waters since 2014, and Natural Resources Wales's at Hay-on-Wye and Llandeilo, from the files the
+// Ireland's bathing waters since 2014, and Natural Resources Wales's at every Welsh bathing water since 2012, from the files the
 // build splits them into (build_site.write_sample_histories): data/research/history/<set>.json and
 // data/research/history/<set>/<id>.json. They are observations only: no estimate, no forecast and no SwimSignal spot
 // page beside them, the official body's rating and page first, and each source's methods and limits in its own words.
@@ -237,7 +237,7 @@ function samplesSite(site, meta, doc, width) {
 // how a water is named in the counts. England's is the E. coli evidence export; the other two are sample histories.
 const SAMPLES_SETS = {
   england: { label: 'England: inland bathing waters', key: 'spot', index: 'data/research/ecoli.json', file: id => `data/research/ecoli/${id}.json`, noun: 'bathing water' },
-  wales: { label: 'Wales: Hay-on-Wye and Llandeilo', key: 'wales', index: 'data/research/history/wales.json', file: id => `data/research/history/wales/${id}.json`, noun: 'bathing water', body: "Natural Resources Wales's" },
+  wales: { label: 'Wales', key: 'wales', index: 'data/research/history/wales.json', file: id => `data/research/history/wales/${id}.json`, noun: 'bathing water', body: "Natural Resources Wales's" },
   ireland: { label: 'Republic of Ireland', key: 'ireland', index: 'data/research/history/ireland.json', file: id => `data/research/history/ireland/${id}.json`, noun: 'water', body: "the Environmental Protection Agency's" },
 };
 const samplesIdOf = (x, set) => (set === 'england' ? x.spot_id : x.id);
@@ -252,11 +252,14 @@ const samplesHash = (set, id) => (set === 'england' ? (id ? `spot=${encodeURICom
 function samplesSetPicker(set) {
   return `<label class="sm-pick">Where<select id="sm-set">${Object.entries(SAMPLES_SETS).map(([k, v]) => `<option value="${k}"${k === set ? ' selected' : ''}>${samplesEsc(v.label)}</option>`).join('')}</select></label>`;
 }
-// Ireland's waters by county, then by name, folding accents ("Trá" beside "Tra"); Wales's are both rivers.
+// Ireland's waters by county, then by name, folding accents ("Trá" beside "Tra"); Wales's by kind of water.
 const samplesFold = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function samplesHistoryGroups(index) {
   const all = ((index && index.sites) || []).slice().sort((a, b) => samplesFold(a.name).localeCompare(samplesFold(b.name), 'en-GB'));
-  if (index && index.nation === 'wales') return [['Rivers', all]];
+  if (index && index.nation === 'wales') {
+    return [['coast', 'Coast'], ['estuary', 'Estuaries'], ['lake', 'Lakes'], ['river', 'Rivers']]
+      .map(([k, h]) => [h, all.filter(x => x.kind === k)]).filter(([, g]) => g.length);
+  }
   const counties = [...new Set(all.map(x => x.county || 'County not given'))].sort((a, b) => samplesFold(a).localeCompare(samplesFold(b), 'en-GB'));
   return counties.map(c => [`County ${c.replace(/^County /, '')}`, all.filter(x => (x.county || 'County not given') === c)]);
 }
@@ -306,13 +309,15 @@ function samplesHistoryCounts(meta) {
   if (s.above_limit) parts.push(`${samplesNum(s.above_limit)} ${s.above_limit === 1 ? 'was' : 'were'} given only as above its upper limit.`);
   if (typeof s.poor === 'number') parts.push(`The EPA assessed ${samplesNum(s.poor)} as Poor.`);
   if (s.out_of_season) parts.push(`${samplesNum(s.out_of_season)} ${s.out_of_season === 1 ? 'was' : 'were'} taken out of season: voluntary, and not counted towards a rating.`);
+  if (s.discounted) parts.push(`NRW marks ${samplesNum(s.discounted)} as discounted.`);
   if (s.investigation) parts.push(`${samplesNum(s.investigation)} ${s.investigation === 1 ? 'was a planned investigation sample' : 'were planned investigation samples'}, not statutory monitoring.`);
   const coast = meta.kind === 'coast' || meta.kind === 'estuary';
   const note = typeof line !== 'number' ? '<p class="sm-note">What kind of water this is was not settled, so no line is drawn. A sample is the water at that place and time only.</p>'
     : `<p class="sm-note">${samplesNum(line)} per 100&nbsp;ml is the line of the ${coast ? 'coastal' : 'inland'} "sufficient" standard, which applies to four seasons of scheduled samples together, so one sample sets no rating. A sample is the water at that place and time only.</p>`;
   return `<p class="sm-counts">${parts.join(' ')}</p>` + note;
 }
-const SAMPLES_REASON = { statutory: 'Statutory monitoring', investigation: 'Planned investigation', other: 'Other' };
+// `in_season`: a sample from NRW's bathing-water service alone, which says no more of it (sample_history 1.1).
+const SAMPLES_REASON = { statutory: 'Statutory monitoring', investigation: 'Planned investigation', in_season: 'In-season sample', other: 'Other' };
 // Every sample, newest first, a season to a group: the date, E. coli in words with whether it was over the line, the
 // enterococci, and what the source says of the sample: the EPA's word (and "out of season"), or why NRW took it.
 function samplesHistoryTable(site, meta, index) {
@@ -321,9 +326,10 @@ function samplesHistoryTable(site, meta, index) {
   const rows = [...all].sort((a, b) => b.t.localeCompare(a.t)), years = [...new Set(rows.map(s => s.t.slice(0, 4)))];
   const days = all.reduce((a, s) => ({ ...a, [s.t.slice(0, 10)]: (a[s.t.slice(0, 10)] || 0) + 1 }), {});
   const cell = s => { const c = samplesCount(s.ecoli, s.q); return samplesOver(s) ? `<b>${samplesEsc(c)}</b>, over ${samplesNum(line)}` : samplesEsc(c); };
-  const last = s => (ireland ? `${samplesEsc(s.status || 'none given')}${s.season === 'out' ? ', out of season' : ''}` : samplesEsc(SAMPLES_REASON[s.reason] || 'Other'));
+  const last = s => (ireland ? `${samplesEsc(s.status || 'none given')}${s.season === 'out' ? ', out of season' : ''}`
+    : `${samplesEsc(SAMPLES_REASON[s.reason] || 'Other')}${s.discounted ? ', marked discounted by NRW' : ''}`);
   const when = s => `${samplesEsc(samplesDay(s.t))}${s.t.length > 10 && days[s.t.slice(0, 10)] > 1 ? `, ${samplesEsc(samplesClock(s.t))}` : ''}`;
-  const head = ireland ? "The EPA's word for the sample" : 'Why it was taken';
+  const head = ireland ? "The EPA's word for the sample" : 'Kind of sample';
   return `<p class="sm-cap">Every sample here, newest first, per 100&nbsp;ml.</p>`
     + `<div class="tw"><table class="sm-table"><thead><tr><th scope="col">Taken</th><th scope="col">E.&nbsp;coli</th><th scope="col">Intestinal enterococci</th><th scope="col">${head}</th></tr></thead>`
     + years.map(y => {
@@ -345,7 +351,7 @@ function samplesHistorySite(site, meta, index, width) {
   const ireland = index && index.nation === 'ireland';
   const kind = { coast: 'Coastal water', estuary: 'Estuary water', lake: 'Lake', river: 'River' }[meta.kind] || 'Water';
   const where = ireland ? [meta.county ? `County ${String(meta.county).replace(/^County /, '')}` : '', meta.designated === false ? 'monitored by the council' : 'designated bathing water'].filter(Boolean).join(', ')
-    : `bathing water on the ${samplesEsc(meta.river || 'river')}`;
+    : meta.river ? `bathing water on the ${samplesEsc(meta.river)}` : 'designated bathing water';
   return `<article class="sm-site"><h2 id="sm-h">${samplesEsc(meta.name || site.name)}</h2>`
     + `<p class="sm-meta">${samplesEsc(kind)}, ${samplesEsc(where)}</p>`
     + samplesHistoryOfficial(meta, index) + samplesHistoryCounts(meta)
