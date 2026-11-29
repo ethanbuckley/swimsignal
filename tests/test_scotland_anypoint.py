@@ -133,11 +133,12 @@ def test_off_unless_its_own_setting_and_the_trial(monkeypatch, world):  # noqa: 
     assert scotland_trial.anypoint_spec(table) is None
 
 
-def test_the_site_build_reads_the_setting_and_never_sets_it():
+def test_the_site_build_never_sets_the_setting():
+    """site.yml does not pass the variable yet (the owner adds that line when he decides to switch it on), and it
+    must never set it to a value."""
     wf = (ROOT / ".github" / "workflows" / "site.yml").read_text()
-    assert "DIPCAST_SCOTLAND_ANYPOINT: ${{ vars.DIPCAST_SCOTLAND_ANYPOINT }}" in wf
-    assert [ln.strip() for ln in wf.splitlines() if "DIPCAST_SCOTLAND_ANYPOINT:" in ln] == [
-        "DIPCAST_SCOTLAND_ANYPOINT: ${{ vars.DIPCAST_SCOTLAND_ANYPOINT }}"]
+    lines = [ln.strip() for ln in wf.splitlines() if "DIPCAST_SCOTLAND_ANYPOINT:" in ln]
+    assert lines in ([], ["DIPCAST_SCOTLAND_ANYPOINT: ${{ vars.DIPCAST_SCOTLAND_ANYPOINT }}"])
 
 
 def test_write_any_point_makes_the_old_call_unless_the_setting_and_the_trial_are_on(monkeypatch, tmp_path, world):  # noqa: F811

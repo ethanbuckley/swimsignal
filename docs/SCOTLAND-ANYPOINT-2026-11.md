@@ -11,8 +11,9 @@ Contains Scottish Water data licensed under the Open Government Licence v3.0.
 `DIPCAST_SCOTLAND_ANYPOINT=1` (`config.SCOTLAND_ANYPOINT`), read as `DIPCAST_SCOTLAND_TRIAL` is. It works only while
 the trial is on (`scotland_trial.anypoint_enabled`), and only when the overflow table holds Scottish rows
 (`scotland_trial.anypoint_spec`). A missing Scottish Water snapshot leaves none, and tracing Scotland then would read
-as no overflow upstream of every Scottish tap. `site.yml` passes the repository variable through. The variable is not
-set, so the switch is off.
+as no overflow upstream of every Scottish tap. `site.yml` does not pass the variable yet, so the switch cannot be on in production. Switching it on takes two
+steps: add `DIPCAST_SCOTLAND_ANYPOINT: ${{ vars.DIPCAST_SCOTLAND_ANYPOINT }}` beside `DIPCAST_SCOTLAND_TRIAL` in
+`site.yml`, then set the repository variable to 1.
 
 **Off** (the default), `build_site.write_any_point` makes the call it made before: the table less the trial's rows.
 Every click-anywhere file is byte for byte as before for the same inputs. `tests/test_scotland_anypoint.py` checks

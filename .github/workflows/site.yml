@@ -239,10 +239,6 @@ jobs:
           # Scotland trial (src/dipcast/scotland_trial.py): 1 lists Scotland's trial spots and forecasts them with
           # Scotland's overflows and calibration; needs the setting above too; unset = off.
           DIPCAST_SCOTLAND_TRIAL: ${{ vars.DIPCAST_SCOTLAND_TRIAL }}
-          # Click-anywhere in Scotland (docs/SCOTLAND-ANYPOINT-2026-11.md): 1 traces map taps on rivers and lochs in Scotland
-          # from the trial's overflows, labelled as the trial; needs the trial on too; unset = off, and every file as
-          # before. Ethan decides, after Scotland's Gate B (February 2027).
-          DIPCAST_SCOTLAND_ANYPOINT: ${{ vars.DIPCAST_SCOTLAND_ANYPOINT }}
           # Radar shadow (docs/RADAR-SHADOW-2026-11.md): 1 fetches the Met Office radar for the build's rain cells and logs
           # shadow_radar_v1 in state only, publishes nothing; unset = off.
           DIPCAST_RADAR_SHADOW: ${{ vars.DIPCAST_RADAR_SHADOW }}
