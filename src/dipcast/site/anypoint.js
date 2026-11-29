@@ -22,6 +22,10 @@
 //  - right now from the live status (live_now_risk).
 // No E. coli estimate: it needs the rain at the spot itself, which only the build fetches, for the
 // listed spots. The card is the listed spot's card (index.html, render), marked as unlisted.
+// Scotland: off by default. Only a build with DIPCAST_SCOTLAND_ANYPOINT=1 and the Scotland trial on carries the
+// trial's Scottish overflows and says so (overflow_days.json, `scotland_trial`); a tap in Scotland is then traced as
+// one in England is, its Scottish rows take Scotland's map at every lead, and the card is labelled as the trial
+// (docs/SCOTLAND-ANYPOINT-2026-11.md). Without that key nothing here differs.
 // A plain script, as levels.js: one global, AnyPoint; in Node the last lines export it.
 const AnyPoint = (() => {
   const BASE = 'data/anypoint/';
@@ -210,7 +214,11 @@ const AnyPoint = (() => {
       const v = od.p[r.i][t0 - hist + j]; return v === null || v === undefined ? NaN : v / od.scale; }));
     const avail = P.map(row => row.map(x => !Number.isNaN(x)));
     const leads = Object.keys(cal || {}).map(Number), kmax = leads.length ? Math.max(...leads) : 0;
-    const Pc = leads.length ? P.map(row => row.map((x, j) => calibrate(x, cal[String(Math.min(Math.max(j - hist, 0), kmax))]))) : P;
+    let Pc = leads.length ? P.map(row => row.map((x, j) => calibrate(x, cal[String(Math.min(Math.max(j - hist, 0), kmax))]))) : P;
+    // The Scotland trial's rows (od.scotland_trial, from a build with it on): Scotland's map on the raw chance at every
+    // lead, in place of England's, as forecast.py does at the trial's spots (scotland_trial.calibrate).
+    const st = od.scotland_trial;
+    if (st) Pc = Pc.map((row, k) => od.companies[od.company[rows[k].i]] === st.company ? P[k].map(x => calibrate(x, st.map)) : row);
     const risk = combineDaily(Pc, w, travel, nd), miss = missingShare(avail, w, travel, nd);
     const days = [];
     for (let j = hist; j < nd; j++) {
@@ -443,10 +451,11 @@ const AnyPoint = (() => {
     if (a.d + a.e <= shore && rest.every(b => b.d - b.e > a.d + a.e) && !water) return [];
     return near.filter(c => c.e > 0).map(c => c.i);
   }
-  // Whether a click needs the squares' link index: not outside England, nor in a WFD lake with a lake
-  // centreline inside (lakes.json has its inlets). A WFD lake with none (lake -1) takes the nearest one.
-  const needsSquares = (lat, lon, lakes, cfg, outside, outlines = {}) => {
-    if (outsideEngland(lat, lon, outside)) return false;
+  // Whether a click needs the squares' link index: not outside England (but for a tap in Scotland that is traced,
+  // scotlandTraced: od is overflow_days.json), nor in a WFD lake with a lake centreline inside (lakes.json has its
+  // inlets). A WFD lake with none (lake -1) takes the nearest one.
+  const needsSquares = (lat, lon, lakes, cfg, outside, outlines = {}, od = null) => {
+    if (outsideEngland(lat, lon, outside) && !scotlandTraced(lat, lon, outside, od)) return false;
     const poly = lakePolygon(lat, lon, lakes, cfg.lake_shore_m, outlines);
     return !poly || poly.poly.lake === -1;
   };
@@ -540,18 +549,34 @@ const AnyPoint = (() => {
   // Wales and Scotland share the "wales_scotland" polygons. A point in them north of this is in Scotland
   // (network/nations.py, WALES_NORTH_LAT: Wales reaches 53.43 N, Scotland's southernmost point is 54.63 N).
   const WALES_NORTH_LAT = 54.0;
+  // A tap in Scotland is traced only from a build that carries the Scotland trial's overflows (od.scotland_trial;
+  // DIPCAST_SCOTLAND_ANYPOINT, off by default). Wales keeps "England only" either way.
+  const scotlandTraced = (lat, lon, outside, od) => !!(od && od.scotland_trial) && lat >= WALES_NORTH_LAT
+    && outsideWhere(lat, lon, outside) === 'wales_scotland';
   const ENGLAND_ONLY = 'SwimSignal has overflow data for England only, so it has no forecast here.';
   // What a click outside England says, and the official source for bathing waters there, in place of
   // the card's sentence about the Environment Agency, which tests England's (render's check). Nothing
   // about the water itself: SwimSignal knows nothing about it.
   // scotland_trial: a click in Scotland while the Scotland trial lists its spots (scotland_trial.py). Scottish
   // Water's overflows are then in the data, so "England only" is false there; but the trial forecasts its listed
-  // spots only, and click-anywhere carries no Scottish overflow (build_site.write_any_point, england_only). So
-  // no forecast here, and the page lists the listed spots nearest the click (show).
+  // spots only, and by default click-anywhere carries no Scottish overflow (build_site.write_any_point, england_only).
+  // So no forecast here, and the page lists the listed spots nearest the click (show).
+  // scotland_point: a tap in Scotland that is traced (scotlandTraced; DIPCAST_SCOTLAND_ANYPOINT, off by default). A
+  // traced point keeps it, for SEPA in place of the Environment Agency (show). Where the trace finds no trial overflow
+  // upstream there is no level, in the grey, with the line Ethan decided for Scotland (docs/SCOTLAND-PLAN-2026-10.md,
+  // section 10, decision 2): the trace has found only the monitored ones. England's plain level is not used there.
+  // On tidal water (OS form tidalRiver) there is no forecast either: the trial abstains from tidal rivers, firths and
+  // sea lochs (the plan, section 5.2).
+  const SEPA_SEE = 'In Scotland, the Scottish Environment Protection Agency publishes bathing water results: '
+    + 'a link is on <a href="coverage.html">Coasts, Wales, Scotland, Ireland and algae</a>.';
+  const NO_MONITOR = 'Many Scottish overflows have no monitor, so no level is given here.';
+  const SCOT_NONE = (km, here) => (here ? `No overflow in the Scotland trial was found within ${km} km upstream of this point. `
+    : `No river or loch near this point has an overflow in the Scotland trial within ${km} km upstream. `) + NO_MONITOR;
+  const SCOT_TIDAL = 'This point is on tidal water. The Scotland trial does not forecast tidal rivers, firths or sea lochs, so it has no forecast here.';
   const OUTSIDE = {
     scotland_trial: { error: 'In Scotland, SwimSignal forecasts only its listed trial spots. This point is not one of them, so it has no forecast here.',
-      see: 'In Scotland, the Scottish Environment Protection Agency publishes bathing water results: '
-        + 'a link is on <a href="coverage.html">Coasts, Wales, Scotland, Ireland and algae</a>.' },
+      see: SEPA_SEE },
+    scotland_point: { error: SCOT_NONE(60, false), see: SEPA_SEE },
     wales_scotland: { error: ENGLAND_ONLY,
       see: 'In Wales and Scotland, Natural Resources Wales and the Scottish Environment Protection Agency publish bathing water results: '
         + 'links to both are on <a href="coverage.html">Coasts, Wales, Scotland, Ireland and algae</a>.' },
@@ -611,8 +636,9 @@ const AnyPoint = (() => {
   const lakeName = (lakes, id) => ((lakes.lakes || [])[id] || {}).name || null;
   function place(lat, lon, files) {
     const { cfg, lakes, od, tiles, outside = null, outlines = {}, waters = {}, scotland = false } = files, a = od.assumptions;
-    const at0 = outsideWhere(lat, lon, outside);
-    const where = at0 === 'wales_scotland' && scotland && lat >= WALES_NORTH_LAT ? 'scotland_trial' : at0;
+    const at0 = outsideWhere(lat, lon, outside), scot = scotlandTraced(lat, lon, outside, od);
+    // A traced tap in Scotland (scotlandTraced) goes on as one in England does, labelled scotland_point and the trial.
+    const where = scot ? '' : at0 === 'wales_scotland' && scotland && lat >= WALES_NORTH_LAT ? 'scotland_trial' : at0;
     if (where) return { mode: 'none', kind: '', name: outsideName(lat, lon, files.names, cfg.snap_m, cfg.lake_shore_m) || 'This point',
       error: OUTSIDE[where].error, outside: where };
     const poly = lakePolygon(lat, lon, lakes, cfg.lake_shore_m, outlines);
@@ -633,10 +659,15 @@ const AnyPoint = (() => {
     }
     // A square has files where an overflow is, or a link with one upstream. In England, then, no square
     // near means no monitored overflow upstream of any water here; without the shape, ENGLAND_ONLY.
+    // In Scotland the same holds for the trial's overflows, and the words say so (SCOT_NONE): no level, never a clear.
+    const scotName = lake => (scot ? outsideName(lat, lon, files.names, lake ? 0 : cfg.snap_m, cfg.lake_shore_m) : null);
+    if (scot && !Object.keys(tiles).length) return { mode: 'none', kind: '', name: scotName(false) || 'This point',
+      error: SCOT_NONE(a.max_upstream_km, false), outside: 'scotland_point' };
     if (!Object.keys(tiles).length) return { mode: 'none', kind: '', name: 'This point', error: !outside ? ENGLAND_ONLY
       : `No river or lake near this point has a monitored storm overflow within ${a.max_upstream_km} km upstream, so SwimSignal has no sewage spills to forecast here.` };
     const at = locate(candidates(lat, lon, tiles), cfg);
-    if (at.mode === 'none') return { mode: 'none', kind: '', name: 'This point', error: 'No river or lake within 1.5 km of this point.' };
+    if (at.mode === 'none') return { mode: 'none', kind: '', name: scot ? scotName(false) || 'This point' : 'This point',
+      error: 'No river or lake within 1.5 km of this point.', ...(scot ? { outside: 'scotland_point' } : {}) };
     const move = armMove(at, tiles);
     if (move) {
       if (move.tile && !tiles[move.tile]) return { need: [move.tile] };   // the arm's head can be a square away
@@ -652,13 +683,25 @@ const AnyPoint = (() => {
     // A lake's own name first: a lake link's name in OS is often a stream through it (29 Oct 2026, "Elder Beck" for a tap
     // by Ullswater); the link's name only where the lake has none.
     const named = (lake && entry && entry.lake !== undefined ? lakeName(lakes, entry.lake) : null) || at.link.name;
-    return { mode: at.mode, kind: at.mode, name: named || (lake ? 'Unnamed lake' : 'Unnamed watercourse'), rows, link: at.link,
+    const out = { mode: at.mode, kind: at.mode, name: named || (lake ? 'Unnamed lake' : 'Unnamed watercourse'), rows, link: at.link,
       ...(lake && entry && entry.lake !== undefined ? { lake: entry.lake } : {}),
       ...(!lake && entry && entry.ws > 0 ? { wales_share: entry.ws } : {}),
       location: { mode: at.mode, watercourse: named, snap_distance_m: Math.round(at.link.d), form: FORMS[at.link.form],
         lake_source: lake ? 'centreline' : null, adopted_main_channel: !!at.adopted } };
+    if (!scot) return out;
+    // A traced tap in Scotland. No loch outline is loaded there and OS names a loch's centreline after a burn (Loch
+    // Lomond's is "Arn Burn"), so a loch takes only the name of the named loch the tap is on (names/, outsideName).
+    const sn = lake ? scotName(true) : named, name = sn || (lake ? 'Unnamed lake' : 'Unnamed watercourse');
+    // Tidal water, or no trial overflow upstream: no level (SCOT_TIDAL, SCOT_NONE).
+    if (at.link.form === 1 || !rows.length) return { mode: 'none', kind: '', name, outside: 'scotland_point',
+      error: at.link.form === 1 ? SCOT_TIDAL : SCOT_NONE(a.max_upstream_km, true) };
+    return { ...out, name, outside: 'scotland_point', trial: 'scotland', location: { ...out.location, watercourse: sn } };
   }
 
+  // The Scotland trial's label (levels.js, trialWords): on a traced tap in Scotland, and on one in England whose water
+  // comes from a trial overflow (the Tweed at Berwick). Only from a build that carries them (od.scotland_trial).
+  const trialOf = (at, rows, od) => at.trial
+    || (od.scotland_trial && rows.some(r => od.companies[od.company[r.i]] === od.scotland_trial.company) ? 'scotland' : null);
   // A point's forecast in the shape of a spot in spots.json, for the page's own card. The files of
   // one build name overflows by the same list; a deploy between two fetches is fetched again once.
   async function point(lat, lon, again = true) {
@@ -667,17 +710,17 @@ const AnyPoint = (() => {
     const scotland = typeof DATA !== 'undefined' && !!DATA && (DATA.spots || []).some(s => s.trial === 'scotland');   // index.html, spotsWhere
     const outlines = Object.fromEntries(await Promise.all(outlinesNeeded(lat, lon, lakes, cfg.lake_shore_m)
       .map(async i => [i, await json(`lake_outlines/${i}.json`).catch(() => null)])));
-    const keys = needsSquares(lat, lon, lakes, cfg, outside, outlines) ? squares(lat, lon, cfg) : [];
+    const keys = needsSquares(lat, lon, lakes, cfg, outside, outlines, od) ? squares(lat, lon, cfg) : [];
     const tiles = Object.fromEntries(await Promise.all(keys.map(async k => [k, await tile(k, cfg)])));
     const names = outsideEngland(lat, lon, outside) ? await namesNear(lat, lon, cfg) : null;   // only a click outside England reads them
     let at = place(lat, lon, { cfg, lakes, od, tiles, outside, outlines, scotland, names });
     if (at.need) {
       for (const k of at.need) tiles[k] = await tile(k, cfg);
-      at = place(lat, lon, { cfg, lakes, od, tiles, outside, outlines, scotland });
+      at = place(lat, lon, { cfg, lakes, od, tiles, outside, outlines, scotland, names });
     }
     // Lake distance "water": the lake's water, only for a click placed on a lake that has one; then place again.
     const water = at.lake !== undefined && (lakes.lakes[at.lake] || {}).water ? await json(`lake_water/${at.lake}.json`).catch(() => null) : null;
-    if (water) at = place(lat, lon, { cfg, lakes, od, tiles, outside, outlines, scotland, waters: { [at.lake]: water } });
+    if (water) at = place(lat, lon, { cfg, lakes, od, tiles, outside, outlines, scotland, names, waters: { [at.lake]: water } });
     const rows = at.rows || [];
     const ids = rows.length ? await json('overflow_ids.json') : null;
     const versions = new Set([cfg.ids, od.ids, lakes.ids, ...(water ? [water.ids] : []), ...Object.values(tiles).map(t => t.ids), ...(ids ? [ids.ids_version] : [])]);
@@ -702,7 +745,9 @@ const AnyPoint = (() => {
     const spot = (typeof DATA !== 'undefined' && DATA && DATA.spots.find(s => s.assumptions)) || {};
     const a = od.assumptions;
     const waterNow = waterAt(od, lat, lon, at.kind);   // a provisional water temperature (#492): the estimate, or why there is none
+    const trial = trialOf(at, rows, od);
     return { ...base, location: at.location, ...f, ...(rain && rain.km ? { rain_km: rain.km } : {}),
+      ...(at.outside ? { outside: at.outside } : {}), ...(trial ? { trial } : {}),
       ...(waterNow.est ? { water_temp_est: waterNow.est } : waterNow.miss ? { water_temp_est_missing: waterNow.miss } : {}),
       assumptions: { river_velocity_ms: a.river_velocity_ms, lake_velocity_ms: a.lake_velocity_ms, t90_hours: a.t90_hours,
         max_upstream_km: a.max_upstream_km, recent_spill_hours: a.recent_spill_hours, lead_calibration: Object.keys(cal).length > 0,
@@ -803,7 +848,7 @@ const AnyPoint = (() => {
   }
 
   return { historyDays, interp, calibrate, shiftByTravel, combineDaily, missingShare, riskLabel, rowsAt, lakeRows, transportOf, forecast, rainAt, waterAt,
-    frame, nearestOnLine, waterWay, decodeIndex, lakeName, candidates, inRing, polygonDistance, outlineDistance, nearLakes, lakePolygon, outlinesNeeded, needsSquares, outsideEngland, outsideWhere, outsideName, namesNear, unflat, OUTSIDE, WALES_NORTH_LAT, locate, place, tileKey, squares, point, open, onMapClick, POINT_ZOOM };
+    frame, nearestOnLine, waterWay, decodeIndex, lakeName, candidates, inRing, polygonDistance, outlineDistance, nearLakes, lakePolygon, outlinesNeeded, needsSquares, outsideEngland, outsideWhere, outsideName, namesNear, unflat, OUTSIDE, WALES_NORTH_LAT, scotlandTraced, trialOf, locate, place, tileKey, squares, point, open, onMapClick, POINT_ZOOM };
 })();
 
 if (typeof window !== 'undefined' && typeof map !== 'undefined') {

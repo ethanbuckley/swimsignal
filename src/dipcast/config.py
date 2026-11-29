@@ -105,6 +105,10 @@ SCOTTISH_WATER = os.environ.get("DIPCAST_SCOTTISH_WATER", "") == "1"
 # Scotland's own calibration map, and the Scottish spots (spots-scotland.csv) are listed. Off unless
 # DIPCAST_SCOTLAND_TRIAL=1, and only with DIPCAST_SCOTTISH_WATER=1, which polls the live feed it reads.
 SCOTLAND_TRIAL = os.environ.get("DIPCAST_SCOTLAND_TRIAL", "") == "1"
+# Click-anywhere in Scotland (scotland_trial.anypoint_spec, docs/SCOTLAND-ANYPOINT-2026-11.md): a tap on a Scottish
+# river or loch is traced as one in England is, from the trial's Scottish overflows, and labelled as the trial. Off
+# unless DIPCAST_SCOTLAND_ANYPOINT=1, and only while the trial itself is on. Ethan decides, after Scotland's Gate B.
+SCOTLAND_ANYPOINT = os.environ.get("DIPCAST_SCOTLAND_ANYPOINT", "") == "1"
 # The live-status spill model (model/live_status.py, docs/LIVE-STATUS-BACKTEST-2026-11.md): with this on, the published
 # spill chance at leads 0 to 4 is the live-status candidate wherever an English overflow's polled status is known,
 # and production's everywhere else. Off unless DIPCAST_LIVE_STATUS=1. Ethan decides whether to set it, after the

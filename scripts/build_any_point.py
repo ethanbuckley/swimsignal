@@ -79,6 +79,16 @@ is asked for again only once its cached forecast is RAIN_REFRESH_H old, however 
 with a 1-hour floor, builds every 30 minutes would have asked for 300 cells each time, 14,400
 Open-Meteo calls a day, more than the free 10,000 alone. At 12 hours the 1,270 cells the spots do
 not share cost about 2,540 a day.
+
+Scotland (build's `scotland`, from scotland_trial.anypoint_spec; docs/SCOTLAND-ANYPOINT-2026-11.md): None, the
+default, and nothing below differs from the files before it. With DIPCAST_SCOTLAND_ANYPOINT=1 and the Scotland trial
+on, the overflow table keeps the trial's Scottish Water rows, so they are traced and indexed as England's are, on the
+same OS Open Rivers network. Two things differ for them. Their rain is read from the shared cache only (cached_rain),
+never fetched here: their cells are the Scottish shadow's, which it refreshes every 6 hours on its own booked calls
+(scottish_shadow.shadow_rain), so this costs no Open-Meteo call; a cell with no forecast under RAIN_MAX_AGE_H old has
+no rain data, as anywhere. And overflow_days.json says which company is the trial's and gives Scotland's map
+(`scotland_trial`), which the page applies to those rows' raw chances at every lead in place of England's lead
+calibration, as forecast.py does for the trial's spots.
 """
 
 from __future__ import annotations
@@ -1204,6 +1214,41 @@ def any_point_rain(sub: pd.DataFrame, budget: int = RAIN_CELLS_PER_BUILD,
                   "calls": rainfall.forecast_weight(fetched), **({"error": error} if error else {})}
 
 
+def cached_rain(sub: pd.DataFrame, max_age_h: float = RAIN_MAX_AGE_H, skip=frozenset()) -> tuple[pd.DataFrame, dict]:
+    """Hourly rain for the overflows' cells from the shared cache alone, where under max_age_h old: no request,
+    so nothing is booked. Cells in `skip` are left out (another reader has them). A cell with no such forecast has no
+    rain data. Nothing here raises."""
+    from dipcast.ingest import rainfall
+    cells = [c for c in rainfall.cells_for_sites(sub["lat"], sub["lon"]) if c not in skip]
+    frames = []
+    for c in cells:
+        p = rainfall.CACHE / f"forecast_{rainfall.cell_key(*c)}.parquet"
+        try:
+            if p.exists() and time.time() - p.stat().st_mtime <= max_age_h * 3600:
+                frames.append(pd.read_parquet(p))
+        except Exception as e:  # noqa: BLE001 - an unreadable cell has no rain data, as a missing one
+            log.warning("rain cache %s unreadable: %s", p.name, e)
+    cols = ["cell_lat", "cell_lon", "time", "precip_mm", "issued_at"]
+    rain = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=cols)
+    return rain, {"cells": len(cells), "usable": len(frames), "fetched": 0, "calls": 0}
+
+
+def scotland_rain(company: str, english=any_point_rain):
+    """The rain reader for a table with the Scotland trial's rows (module docstring, "Scotland"): England's rows as
+    any_point_rain reads them, rationed and booked as before, and the trial company's rows from the cache only."""
+    def rain(sub: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+        from dipcast.ingest import rainfall
+        scot = sub["company"].eq(company).to_numpy(dtype=bool)
+        eng = sub[~scot]
+        hourly, stats = english(eng) if len(eng) else (pd.DataFrame(), {"cells": 0, "fetched": 0, "calls": 0})
+        have = set(rainfall.cells_for_sites(eng["lat"], eng["lon"])) if len(eng) else set()
+        s_hourly, s_stats = cached_rain(sub[scot], skip=frozenset(have))
+        parts = [f for f in (hourly, s_hourly) if len(f)]
+        out = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=["cell_lat", "cell_lon", "time", "precip_mm", "issued_at"])
+        return out, {**stats, "scotland": s_stats}
+    return rain
+
+
 def cell_rain_48h(hourly: pd.DataFrame, days: pd.DatetimeIndex) -> dict[str, list]:
     """Each rain square's rain in the 48 h to midday, local time, on each of `days`, in mm to one
     decimal: the figure a listed spot's day rows show (forecast.py, rain_48h_mm, by ecoli.rain_windows,
@@ -1250,9 +1295,10 @@ def water_air(hourly: pd.DataFrame, now: pd.Timestamp) -> dict | None:
 
 
 def write_overflow_days(out: Path, ov: pd.DataFrame, ids: list[str], idv: str, past: int, now: pd.Timestamp,
-                        probabilities, credits: dict | None = None, rain=any_point_rain) -> dict:
+                        probabilities, credits: dict | None = None, rain=any_point_rain, extra: dict | None = None) -> dict:
     """overflow_days.json. `probabilities(ov, days, rain)` is forecast.spill_probabilities with the
-    model bound, the same call the spots use, given the rain from `rain(ov)`."""
+    model bound, the same call the spots use, given the rain from `rain(ov)`. `extra`: keys added at the end
+    (the Scotland trial's, build); None adds nothing."""
     sub = ov.drop_duplicates("site_id").set_index("site_id").loc[ids].reset_index()
     # Calendar days, as the spots count them: 48 h back from the midnight after the clocks go back is 01:00
     # on the repeated hour, which pandas cannot place, so no click-anywhere file was written from 25 Oct 2026.
@@ -1354,10 +1400,22 @@ def write_overflow_days(out: Path, ov: pd.DataFrame, ids: list[str], idv: str, p
                  "under 90% of the hours have data. low: overflows "
                  "snapped by proximity alone, whose weight is multiplied by low_confidence_factor."),
         **({"credits": credits} if credits else {}),
+        **(extra or {}),
     }
     (out / "overflow_days.json").write_text(json.dumps(body, separators=(",", ":")))
     return {"days": len(days), "n": len(ids), "rain": rstats,
             "no_data_share": round(float(np.isnan(p).mean()), 4) if p.size else 0.0}
+
+
+def scotland_entry(spec: dict) -> dict:
+    """overflow_days.json's `scotland_trial`: what the page needs to trace a tap in Scotland and to calibrate the
+    trial's rows (module docstring, "Scotland")."""
+    return {"company": spec["company"], "map": {"a": spec["map"]["a"], "b": spec["map"]["b"]},
+            "spill_stamp": spec.get("spill_stamp"),
+            "note": ("The Scotland trial (scotland_trial.py). Overflows of this company are its rows: their p are raw spill "
+                     "chances, as every other overflow's, and the page puts map on them (1 / (1 + exp(-(a + b logit p)))) at "
+                     "every lead in place of the lead calibration, as forecast.py does at the trial's spots. A tap in "
+                     "Scotland is traced, and labelled as the trial, only while this key is present.")}
 
 
 def copy_outside(out: Path, shape: Path = OUTSIDE_ENGLAND, names: Path = OUTSIDE_NAMES) -> None:
@@ -1378,8 +1436,9 @@ def size_of(path: Path) -> int:
 
 
 def build(site: Path, net: RiverNetwork, ov: pd.DataFrame, probabilities, credits: dict | None = None,
-          now: pd.Timestamp | None = None, state_dir: Path | None = None) -> dict:
-    """Write site/data/anypoint/. Returns a summary for the build log and spots.json's build."""
+          now: pd.Timestamp | None = None, state_dir: Path | None = None, scotland: dict | None = None) -> dict:
+    """Write site/data/anypoint/. Returns a summary for the build log and spots.json's build. `scotland`:
+    scotland_trial.anypoint_spec's, with the trial's rows in `ov` (module docstring, "Scotland"); None, England only."""
     from dipcast.ingest.lakes import PATH as LAKES_PATH
     t0 = time.time()
     now = now or pd.Timestamp.now(tz="Europe/London")
@@ -1396,7 +1455,11 @@ def build(site: Path, net: RiverNetwork, ov: pd.DataFrame, probabilities, credit
     t1 = time.time()
     meta = write_files(out, net, ov, table, net_hash, credits, arms_cache=(state_dir or config.STATE) / ARMS_CACHE_NAME)
     t2 = time.time()
-    days = write_overflow_days(out, ov, meta["ids"], meta["ids_version"], meta["past_days"], now, probabilities, credits)
+    if scotland is None:
+        days = write_overflow_days(out, ov, meta["ids"], meta["ids_version"], meta["past_days"], now, probabilities, credits)
+    else:
+        days = write_overflow_days(out, ov, meta["ids"], meta["ids_version"], meta["past_days"], now, probabilities, credits,
+                                   rain=scotland_rain(scotland["company"]), extra={"scotland_trial": scotland_entry(scotland)})
     t3 = time.time()
     (out / "tiles.json").write_text(json.dumps({
         "generated_at": now.isoformat(), "network": net_hash, "ids": meta["ids_version"], "tile_deg": TILE_DEG,
@@ -1409,5 +1472,7 @@ def build(site: Path, net: RiverNetwork, ov: pd.DataFrame, probabilities, credit
                "outside_england": OUTSIDE_ENGLAND.exists(), "bytes": size_of(out),
                "table_s": round(t1 - t0, 1), "files_s": round(t2 - t1, 1), "days_s": round(t3 - t2, 1),
                "seconds": round(time.time() - t0, 1)}
+    if scotland is not None:
+        summary["scotland_trial"] = {"overflows": int(ov["company"].eq(scotland["company"]).sum())}
     log.info("any-point data: %s", summary)
     return summary
