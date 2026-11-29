@@ -54,9 +54,11 @@ reads the layer's schema was rewritten a few seconds before its data, about ever
 Water's layer did the same on 16 Sep 2026 (1,000 of 2,179) and 6 Oct (1,179). The build read it three times over about
 30 s and kept 1,000 each time, so if this is the cause, the partial copy stayed up for at least that long.
 
-What would settle it: the build's log for that run. A warning from `arcgis.fetch_all` naming `NEH_outlets_PROD` and
-"on two pages" would mean a torn multi-page read. None, with three 1,000-row reads, means the layer itself held 1,000.
-This was not checked here.
+**Checked afterwards against the build's log** (run 46314286411, read on 29 Nov 2026 by the lead session): three reads
+at 21:50:07, 21:50:17 and 21:50:27 UTC each returned exactly 1,000 rows, and no line names `NEH_outlets_PROD` or "on two
+pages". So there was no torn multi-page read: the layer itself held 1,000 rows for at least 30 s. That it was exactly
+1,000 each time suggests the rebuild writes rows in batches of 1,000 (inferred). The new count request settles it on the
+next short read: a count equal to the rows read means the layer was part-written; a larger count means the read missed rows.
 
 ## What changed
 
@@ -85,7 +87,6 @@ last 10 polls) is the same. The count goes to the run log, not to the build's he
 
 ## Not checked
 
-- The build log of the 21:50 run.
 - South West Water's refresh interval beyond two rebuilds 10 minutes apart, and whether its rebuild writes rows in
   batches of 1,000.
 - The other seven companies' layers. They share the same code path, so the tests cover their paging, but their
