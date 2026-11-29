@@ -124,6 +124,32 @@ def _forecast_spot(**extra):
             **extra}
 
 
+TITLE_KINDS = [   # a river with overflows, a river with none, an isolated lake, a Scottish trial spot, a failed forecast
+    {"name": "Wharfe at Cromwheel, Ilkley", "kind": "river", "upstream_summary": {"overflows": 23}},
+    {"name": "River Coquet, Warkworth", "kind": "river", "upstream_summary": {"overflows": 0}},
+    {"name": "Loughrigg Tarn", "kind": "lake", "upstream_summary": {"overflows": 0},
+     "error": "An isolated lake: the river network links no monitored storm overflow to it, so the forecast has nothing to say about it."},
+    {"name": "River Tweed at the Cobby, Kelso", "kind": "river", "trial": "scotland", "source": "curated", "upstream_summary": {"overflows": 4}},
+    {"name": "Wharfe at Cromwheel, Ilkley", "kind": "river", "upstream_summary": {"overflows": 23}, "error": "forecast failed: timeout"},
+]
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="needs Node")
+def test_the_script_keeps_the_search_title_the_build_writes():
+    """The redesign's script retitles a place's page when it draws it (preview/app.js, P.placeTitle): the title must be
+    the build's own (build_site.spot_title), or the search words go once the script runs (OPPORTUNITIES-2026-12, item 6)."""
+    import subprocess
+    bs = _build_site()
+    js = ("process.env.TZ='Europe/London';const L=require('./src/dipcast/site/levels.js'),E=require('./src/dipcast/site/eatoday.js');"
+          "Object.assign(globalThis,L,E);const M=require('./src/dipcast/site/preview/model.js');"
+          "process.stdout.write(JSON.stringify(JSON.parse(process.argv[1]).map(M.placeTitle)))")
+    got = json.loads(subprocess.run(["node", "-e", js, json.dumps(TITLE_KINDS)], cwd=ROOT, capture_output=True, text=True,
+                                    check=True).stdout)
+    assert got == [bs.spot_title(s) for s in TITLE_KINDS]
+    assert got[0] == "Wharfe at Cromwheel, Ilkley: sewage spill risk for swimming · SwimSignal"
+    assert got[2] == "Loughrigg Tarn: swimming and sewage overflows · SwimSignal"
+
+
 def test_each_place_has_a_page_of_its_own_with_its_head_and_a_base(tmp_path):
     bs = _build_site()
     bs.write_pages(tmp_path, SPOTS, root="https://example.org/", spot_cards={"a": "River A: low risk today"}, cards_v="202611241321")
