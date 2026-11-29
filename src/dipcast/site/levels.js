@@ -417,11 +417,20 @@ function walesWords(s, short = false) {
 // Scotland's own calibration map. It beat each overflow's own history on Scottish Water's 2022-25 records, and the map
 // was checked on 2025 (docs/SCOTLAND-HINDCAST-2026-11.md); live scores have not yet confirmed it and no outside review
 // has taken place. Said wherever walesWords is, beside it.
+// A tapped point under the trial (anypoint.js; only from a build with DIPCAST_SCOTLAND_ANYPOINT=1, off by default) adds
+// what was and was not checked for it (docs/SCOTLAND-ANYPOINT-2026-11.md): lead 0 by the 2021 frozen-model backtest
+// (docs/SCOTLAND-2021-BACKTEST-2026-11.md), leads 1 to 3 by the 2025 check alone, lead 4 by neither; no Scottish test
+// of the travel and dilution to a point (fitted on English samples, PR #248; no Scottish sample is matched to the
+// model and the lake path has no Scottish test, docs/SCOTLAND-PLAN-2026-10.md, 5.2); and on a loch, no outline.
+const TRIAL_POINT = "At a tapped point: today's spill chances were also confirmed on Scottish Water's 2021 records, a year the model and map had not seen, for the overflows that reported then. The next three days rest on the 2025 check, and the fifth day was not checked. How spills travel down to this point was not checked in Scotland.";
+const TRIAL_LOCH = 'No loch outline is loaded for Scotland, so the loch is followed along its centre line.';
 const trialShare = s => (s || {}).trial === 'scotland';
 function trialWords(s, short = false) {
   if (!trialShare(s)) return '';
   if (short) return 'Scotland: trial forecast';
-  return "Scotland trial: Scottish Water's overflows, checked against their 2022 to 2025 records and calibrated for Scotland. Emergency overflows are not counted, nor outfalls that are both storm and emergency overflows. Not yet confirmed on live data.";
+  const said = "Scotland trial: Scottish Water's overflows, checked against their 2022 to 2025 records and calibrated for Scotland. Emergency overflows are not counted, nor outfalls that are both storm and emergency overflows. Not yet confirmed on live data.";
+  if (!s.unlisted) return said;
+  return [said, TRIAL_POINT, s.outside === 'scotland_point' && s.kind === 'lake' ? TRIAL_LOCH : ''].filter(Boolean).join(' ');
 }
 // What the E. coli estimate is, said wherever it shows on a spot's page (all year, labelled with what
 // is true today). check is spots.json's ecoli_check (build_site.ecoli_check): its record on live

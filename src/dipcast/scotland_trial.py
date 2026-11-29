@@ -19,7 +19,10 @@ What it changes when on:
    England's columns, with each asset's live status and data state from ingest.scottish_water's snapshot.
 2. Their spill chances take Scotland's map instead of England's lead calibration (calibrate), at every lead.
 3. The spots in spots-scotland.csv are listed (build_site.load_spots), each marked `trial: "scotland"`.
-4. Click-anywhere stays England only: build_site.write_any_point leaves these rows out (england_only).
+4. Click-anywhere stays England only unless DIPCAST_SCOTLAND_ANYPOINT=1 (config.SCOTLAND_ANYPOINT), which is off
+   by default and works only with the trial on (anypoint_enabled). Off, build_site.write_any_point leaves these rows
+   out (england_only) and every click-anywhere file is as before. On, it keeps them (anypoint_spec), and a tap on a
+   Scottish river or loch is traced from them and labelled as the trial (docs/SCOTLAND-ANYPOINT-2026-11.md).
 """
 
 from __future__ import annotations
@@ -90,6 +93,23 @@ def england_only(ov: pd.DataFrame | None) -> pd.DataFrame | None:
     if ov is None or not len(ov) or "company" not in ov or not is_scottish(ov).any():
         return ov
     return ov[~is_scottish(ov)].reset_index(drop=True)
+
+
+def anypoint_enabled() -> bool:
+    """Click-anywhere in Scotland (module docstring, 4): its own setting, and the trial on."""
+    return config.SCOTLAND_ANYPOINT and enabled()
+
+
+def anypoint_spec(ov: pd.DataFrame | None) -> dict | None:
+    """What the click-anywhere files need to trace a tap in Scotland (scripts/build_any_point.py, `scotland`), or None,
+    which keeps click-anywhere England only: the setting off, the trial off, or no Scottish row in the table. A missing
+    Scottish Water snapshot leaves no Scottish row (overflow_rows), and tracing Scotland without them would read as no
+    overflow upstream of every Scottish tap, so none is traced."""
+    if not anypoint_enabled() or ov is None or not is_scottish(ov).any():
+        return None
+    m = calibration_map()
+    return {"company": COMPANY, "map": {"a": float(m["a"]), "b": float(m["b"])}, "spill_stamp": m.get("spill_stamp"),
+            "overflows": int(is_scottish(ov).sum())}
 
 
 def overflow_rows(net) -> pd.DataFrame:

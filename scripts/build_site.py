@@ -3770,7 +3770,9 @@ def write_any_point(site: Path, credits: dict, warnings: list[str] | None = None
     and rain. A failure leaves the files out and is announced; it never stops the spots publishing.
     It runs after the build's warnings are announced, so its own warning goes into `warnings` (the
     build health's list) as well: from 26 Oct 2026 11:04 UTC it failed at every build for a day
-    and only the run's annotation said so."""
+    and only the run's annotation said so.
+    Scotland (scotland_trial.anypoint_spec): with DIPCAST_SCOTLAND_ANYPOINT=1 and the trial on, the Scottish rows stay
+    in and the build traces taps in Scotland. Otherwise the call is the one before that setting existed."""
     import importlib.util
 
     from dipcast.model.forecast import _model, spill_probabilities
@@ -3779,10 +3781,18 @@ def write_any_point(site: Path, credits: dict, warnings: list[str] | None = None
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         model = _model()
+        from dipcast import scotland_trial
         from dipcast.scotland_trial import england_only
-        return mod.build(site, _net(), england_only(_overflows()),   # click-anywhere stays England only
-                         lambda ov, days, rain: spill_probabilities(ov, days, model, rain=rain),
-                         credits)
+
+        def probabilities(ov, days, rain):
+            return spill_probabilities(ov, days, model, rain=rain)
+        if not config.SCOTLAND_ANYPOINT:   # the default: click-anywhere stays England only
+            return mod.build(site, _net(), england_only(_overflows()), probabilities, credits)
+        ov = _overflows()
+        scotland = scotland_trial.anypoint_spec(ov)
+        if scotland is None:   # the trial off, or no Scottish row to trace from: England only, as above
+            return mod.build(site, _net(), england_only(ov), probabilities, credits)
+        return mod.build(site, _net(), ov, probabilities, credits, scotland=scotland)
     except Exception as e:  # noqa: BLE001 - an addition beside the spots must not sink the site
         warning = f"click-anywhere data not written: {e}"
         announce(warning)
