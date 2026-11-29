@@ -1193,6 +1193,48 @@
    "branch": "claude/whatif-lab",
    "branch_exists": true,
    "date": "2026-11-29"
+  },
+  "788": {
+   "n": 788,
+   "state": "merged",
+   "branch": "claude/records-2026-11-29",
+   "branch_exists": true,
+   "date": "2026-11-29"
+  },
+  "789": {
+   "n": 789,
+   "state": "merged",
+   "branch": "claude/scotland-anypoint-work",
+   "branch_exists": true,
+   "date": "2026-11-29"
+  },
+  "791": {
+   "n": 791,
+   "state": "merged",
+   "branch": "claude/ledger-gap",
+   "branch_exists": true,
+   "date": "2026-11-30"
+  },
+  "793": {
+   "n": 793,
+   "state": "merged",
+   "branch": "claude/thames-stream",
+   "branch_exists": true,
+   "date": "2026-11-30"
+  },
+  "792": {
+   "n": 792,
+   "state": "merged",
+   "branch": "claude/feed-paging",
+   "branch_exists": true,
+   "date": "2026-11-30"
+  },
+  "790": {
+   "n": 790,
+   "state": "merged",
+   "branch": "claude/page-faults-title",
+   "branch_exists": true,
+   "date": "2026-11-30"
   }
  },
  "entries": [
@@ -2491,7 +2533,7 @@
    "verdict": "Gate A passed on Scottish Water's 2022-25 records. A calibration map fitted on 2022-24 brought the forecast's level from 0.62-0.67 to 0.98-1.03 on 2025 at leads 0 to 3, passing all 12 parts of its rule; exploratory, since 2025 had been seen in aggregate. A frozen-model backtest on 2021, a year neither model nor map saw, passed all three parts at lead 0 on 83 overflows: skill against earlier years 0.28 (0.19 to 0.37), level 0.97, and the map beat the unmapped forecast. Live scores (Gate B) have not passed.",
    "scope": "Three SEPA inland bathing waters (Dores, Loch Morlich, Luss Bay), 1,485 Scottish Water overflows, the production spill model (808da63d) only.",
    "stage": "development",
-   "stage_note": "Built behind DIPCAST_SCOTLAND_TRIAL, switched on by the owner (variable set 1 Nov 2026); labelled a trial on every page it reaches. 20 spots: 12 first, 8 river spots added 29 Nov 2026 on guidebook and press sources.",
+   "stage_note": "Built behind DIPCAST_SCOTLAND_TRIAL, switched on by the owner (variable set 1 Nov 2026); labelled a trial on every page it reaches. 20 spots: 12 first, 8 river spots added 29 Nov 2026 on guidebook and press sources. Tap-anywhere in Scotland built behind DIPCAST_SCOTLAND_ANYPOINT and left off (29 Nov 2026), for Ethan after Gate B.",
    "next": "A second shadow arm logs Scotland's mapped forecast beside the first (built 13 Nov 2026); both are read on or after 3 February 2027. One sensitivity of Gate A without four overflows that reported only in the bathing season; a 2026 backtest protocol before Scottish Water's 2026 file (March 2027); Scottish river spots, click-anywhere in Scotland, outside review.",
    "records": [
     {
@@ -2525,6 +2567,10 @@
     {
      "doc": "docs/SCOTLAND-RIVER-SPOTS-2026-11.md",
      "quote": "Every one passes the placement check: snapped to the named river, under 250 m away, placed as a river."
+    },
+    {
+     "doc": "docs/SCOTLAND-ANYPOINT-2026-11.md",
+     "quote": "Switching it on is Ethan's decision, after Scotland's Gate B is read (February 2027)."
     }
    ],
    "prs": [
@@ -2535,7 +2581,8 @@
     685,
     779,
     780,
-    785
+    785,
+    789
    ]
   },
   {
@@ -3876,7 +3923,7 @@
    "scope": "An account of the forecast model, not of measured bacteria. The weights are the model's settings, and at 59 unseen river points the production estimate ordered days at 0.376 against 0.355 for rain alone. The season figure covers 15 May to 30 September 2024 and 2025, with EA recorded spill days where usable; no sample is joined, United Utilities' modelled chances are in-sample, and two seasons are a spread, not an interval. No row says an overflow caused a sample result or broke a permit. The Ilkley audit is one seen site with 17 samples in 2026.",
    "stage": "development",
    "stage_note": "Two research files with contracts (overflow_ledger.v1.json, overflow_ledger_season.v1.json) and Research Lab exhibit 6 (lab/overflow-ledger/), published on Ethan's request from 25 Nov 2026: stage 1 weights spot by spot, overflows named one catchment at a time, no national list of overflows and no table by company (his decisions of 19 Nov 2026). The season figure is not shown.",
-   "next": "The gap diagnosis the season statement names (which overflows and companies carry the difference between recorded and modelled runs, Thames 2025 first) by 15 Dec 2026. Ethan decides whether to accept the reproduction diagnosis and what a page shows. The Ilkley audit after option B's read, on or after 2 Dec 2026.",
+   "next": "A statement for a tank-aware spill model variant (the return's asset type, scored on 2025 at the nine non-UU companies) by 15 Dec 2026. Ethan's decisions on what a page shows stand. The Ilkley audit on or after 2 Dec 2026.",
    "records": [
     {
      "doc": "docs/OVERFLOW-LEDGER-2026-11.md",
@@ -3897,11 +3944,16 @@
     {
      "doc": "docs/OVERFLOW-LEDGER-SEASON-CONTRACT-v1.md",
      "quote": "**A single season's per-overflow figure is unstable.**"
+    },
+    {
+     "doc": "docs/OVERFLOW-LEDGER-GAP-2026-11.md",
+     "quote": "Thames's 122 tanks carry −529.2, 87% of Thames's net gap"
     }
    ],
    "prs": [
     718,
-    727
+    727,
+    791
    ]
   },
   {
@@ -4153,6 +4205,30 @@
    "prs": [
     703,
     776
+   ]
+  },
+  {
+   "id": "thames-stream",
+   "title": "Thames stream warnings at the 11 Thames spots",
+   "section": "data",
+   "topics": [
+    "rivers",
+    "observations",
+    "hazards"
+   ],
+   "verdict": "Not a test: the Environment Agency's River Thames stream warnings by lock reach, shown as a dated reading beside the river state at the 11 listed Thames spots, never part of the pollution level.",
+   "scope": "One request a build to the EA's River Thames conditions page (OGL v3.0). A reading over 30 hours old, or one the build could not read, says it is unavailable and never reads as no warning. Spots placed in reaches by position along the river; which side of the weir two points sit was not checked on the ground.",
+   "stage": "live",
+   "stage_note": "Shipped in PR #793 on 30 Nov 2026; log obs_thames_stream_v1 in state from the first build.",
+   "next": "On or after 29 Jan 2027: count warning days at a spot's reach on low-sewage days; drop the line if there are none.",
+   "records": [
+    {
+     "doc": "docs/THAMES-STREAM-WARNINGS-2026-11.md",
+     "quote": "So 30 h is the longest normal gap"
+    }
+   ],
+   "prs": [
+    793
    ]
   }
  ],
