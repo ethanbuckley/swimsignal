@@ -34,7 +34,7 @@ import numpy as np
 import pandas as pd
 
 from dipcast import config
-from dipcast.arcgis import fetch_all, layer_edit_time
+from dipcast.arcgis import count, fetch_all, layer_edit_time
 from dipcast.ingest.common import to_utc, write_parquet
 
 log = logging.getLogger(__name__)
@@ -135,8 +135,27 @@ def _read_feed(company: str, url: str, expected: dict[str, float] | None) -> lis
             rows = again
     if is_short(_n_ids(rows), company, expected):
         log.warning("%s: still short after %d reads (%d of about %d); the missing overflows keep their last "
-                    "snapshot, marked feed down", company, SHORT_READ_ATTEMPTS, _n_ids(rows), expected[company])
+                    "snapshot, marked feed down. %s", company, SHORT_READ_ATTEMPTS, _n_ids(rows), expected[company],
+                    _layer_count_says(url, len(rows)))
     return rows
+
+
+def _layer_count_says(url: str, n_read: int) -> str:
+    """For the still-short warning: the layer's own row count (arcgis.count, one small request) against
+    the rows read. The same number means the layer itself held that few rows; more means the read
+    missed rows or the layer filled up between the two requests. Without it a short read cannot be
+    told apart afterwards: South West Water's read of 29 Nov 2026 21:50 UTC kept 1,000 of its usual
+    1,342 rows, and 54 minutes later the layer counted 1,342 and one query returned them all
+    (docs/LIVE-FEED-PAGING-2026-11.md). Changes nothing else: the missing overflows are carried as
+    feed down either way."""
+    try:
+        n = count(url)
+    except Exception as e:  # noqa: BLE001 - a diagnostic only
+        return f"The layer's own count could not be read ({e})."
+    if n > n_read:
+        return (f"Asked just after the last read, the layer counts {n} rows, {n - n_read} more than were read: "
+                "the read missed rows, or the layer filled up in between.")
+    return f"Asked just after the last read, the layer counts {n} rows itself: the feed held that few."
 
 
 def fetch_live(companies: dict[str, str] | None = None, expected: dict[str, float] | None = None) -> pd.DataFrame:
