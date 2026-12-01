@@ -272,14 +272,34 @@ ENGLISH_NINE = ("Anglian Water", "Northumbrian Water", "Severn Trent Water", "So
                 "Thames Water", "United Utilities", "Wessex Water", "Yorkshire Water")
 
 
-def adopted(p_cal: np.ndarray, shadow: dict | None, ov: pd.DataFrame) -> np.ndarray:
+def switch_companies() -> tuple[str, ...]:
+    """The companies the switch covers (config.LIVE_STATUS_SETTING): none while it is off; all nine English companies
+    for "1"; else the ones it names, by full name, first word or name without "Water", in any case ("Northumbrian Water,Wessex Water" or
+    "northumbrian, wessex"). A name that matches none of the nine is logged and left out, so a typo publishes nothing
+    new rather than something unintended."""
+    if not config.LIVE_STATUS:
+        return ()
+    if config.LIVE_STATUS_COMPANIES is None:
+        return ENGLISH_NINE
+    out = []
+    for name in config.LIVE_STATUS_COMPANIES:
+        hit = [c for c in ENGLISH_NINE if name.lower() in (c.lower(), c.split()[0].lower(), c.lower().removesuffix(" water"))]
+        if hit:
+            out += [c for c in hit if c not in out]
+        else:
+            log.warning("DIPCAST_LIVE_STATUS names %r, which is not one of the nine English companies: left out", name)
+    return tuple(c for c in ENGLISH_NINE if c in out)
+
+
+def adopted(p_cal: np.ndarray, shadow: dict | None, ov: pd.DataFrame, companies: tuple[str, ...] = ENGLISH_NINE) -> np.ndarray:
     """The published forecast with the live-status switch on (config.LIVE_STATUS): the shadow's forecast (lead k's
-    candidate where the status is known, production elsewhere) for overflows of the nine English companies, and
-    `p_cal` unchanged for every other overflow (Wales, Scotland), every day outside leads 0 to 4, and wherever the
-    shadow could not be computed. The candidates were tested on the nine only (docs/LIVE-STATUS-BACKTEST-2026-11.md)."""
-    if shadow is None or ov.empty:
+    candidate where the status is known, production elsewhere) for overflows of the companies it covers (the nine
+    English companies, or those the switch names: switch_companies), and `p_cal` unchanged for every other overflow
+    (Wales, Scotland, a company left out), every day outside leads 0 to 4, and wherever the shadow could not be
+    computed. The candidates were tested on the nine only (docs/LIVE-STATUS-BACKTEST-2026-11.md)."""
+    if shadow is None or ov.empty or not companies:
         return p_cal
-    english = ov["company"].isin(ENGLISH_NINE).to_numpy() if "company" in ov else np.zeros(len(ov), bool)
+    english = ov["company"].isin([c for c in companies if c in ENGLISH_NINE]).to_numpy() if "company" in ov else np.zeros(len(ov), bool)
     p = np.where(english[:, None] & np.isfinite(shadow["p"]), shadow["p"], p_cal)
     return np.where(np.isfinite(p_cal), p, p_cal)   # no rain stays unknown (NaN), never a candidate's figure
 
