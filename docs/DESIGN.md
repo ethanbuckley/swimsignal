@@ -3740,6 +3740,7 @@ A review of the live pages (1 Dec 2026, 11:32 issue). Marked **new**; the counts
 **Not changed, and worth a look:** at a lake a counted overflow can be expected to spill while the level stays low,
 since the lake's dilution weighs it down ("Low risk" beside "Both overflows the forecast counts here are expected to
 spill today" at Lakeside YMCA). That is the model's output, not a wording fault.
+
 ## The coverage and method pages agree with the site (1 December 2026)
 
 Marked **new**: two prose pages said what the site no longer does. Words only.
