@@ -3692,6 +3692,7 @@ off (the line to Saved) and with a stubbed subscription (the button, a press, th
 Friday 4 December here", focus on Stop); Saved opened at Alerts from the link; the email form's empty-field message
 and a stubbed sign-up's request and reply. `tests/site_preview_alerts_port.test.cjs`, `tests/site_day_alert.test.cjs`,
 `tests/test_email_alerts.py`. **Not checked:** a real subscription or notification, Safari, a phone, dark mode.
+
 ## The nearest at lower risk, where nothing within reach is (1 December 2026)
 
 New. `docs/ALTERNATIVES-NEARBY-2026-12.md`: in November 2026, on its 08:00 issues, 325 of 1,348 raised place-days showed
@@ -3728,6 +3729,7 @@ Marked **new**: two prose pages said what the site no longer does. Words only.
   the page's own winter paragraph (a tested order word) and lake paragraphs (a likely reading and a range). Now the
   chance itself is said to be untested in winter and marked experimental; the winter word and the lake figures are
   pointed to below.
+
 ## The map's "Near me" taken off again (1 December 2026)
 
 **Already decided:** "The map never moves to where you are" (restated 17 November 2026, Ethan's decision to keep it).
