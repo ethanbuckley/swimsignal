@@ -3740,6 +3740,19 @@ A review of the live pages (1 Dec 2026, 11:32 issue). Marked **new**; the counts
 **Not changed, and worth a look:** at a lake a counted overflow can be expected to spill while the level stays low,
 since the lake's dilution weighs it down ("Low risk" beside "Both overflows the forecast counts here are expected to
 spill today" at Lakeside YMCA). That is the model's output, not a wording fault.
+## The coverage and method pages agree with the site (1 December 2026)
+
+Marked **new**: two prose pages said what the site no longer does. Words only.
+
+- **Coverage page.** "SwimSignal forecasts listed rivers and lakes in England." while the home page lists Scottish
+  places, and "SwimSignal has not validated a Scottish pollution forecast." Now: "...in England, and some Scottish rivers
+  and lochs as a trial, not yet confirmed on live data." and "SwimSignal's Scottish places are a trial: checked on
+  Scottish Water's past records, not yet confirmed on live data." (the trial's own words, `levels.js`, `trialWords`).
+  No count is written in, so the page does not go stale as places are added.
+- **Method page, the E. coli estimate.** "From October to April nothing tests it ... It is not shown on lakes." sat above
+  the page's own winter paragraph (a tested order word) and lake paragraphs (a likely reading and a range). Now the
+  chance itself is said to be untested in winter and marked experimental; the winter word and the lake figures are
+  pointed to below.
 
 ## The map's "Near me" taken off again (1 December 2026)
 
