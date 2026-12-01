@@ -3728,3 +3728,11 @@ Marked **new**: two prose pages said what the site no longer does. Words only.
   the page's own winter paragraph (a tested order word) and lake paragraphs (a likely reading and a range). Now the
   chance itself is said to be untested in winter and marked experimental; the winter word and the lake figures are
   pointed to below.
+## The map's "Near me" taken off again (1 December 2026)
+
+**Already decided:** "The map never moves to where you are" (restated 17 November 2026, Ethan's decision to keep it).
+The redesign's map had a "Near me" button over its corner, added with the map itself (commit 91a4377e) and not recorded
+here. It centred the map on the visitor at zoom 10, so the tiles around them were fetched from the map's provider, and
+the privacy page's "Neither choice moves the map" was false. The button and its handler are gone. A position already
+given to the list's Near me still shows as a dot, which moves nothing. "What is near me" stays with the list's Near
+me and Plan a swim. `tests/site_preview.test.cjs` holds the rule.

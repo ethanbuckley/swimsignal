@@ -877,3 +877,8 @@ test('what the level rests on, lab results and the evidence timeline are the liv
   assert.equal(EV.evidenceTile({...spot(ALL), unlisted: true}, NOW, GEN), '');
   for (const c of ['factors', 'factor', 'f-l', 'f-v', 'f-d', 'f-src', 'ev-gap']) assert.match(CSS, new RegExp(`\\.${c}\\b`), c);
 });
+
+test('the map never moves to where you are, as the privacy page says (docs/DESIGN.md, 17 Nov 2026)', () => {
+  assert.doesNotMatch(JS, /map-near|homeTo\(here\)/, 'no "Near me" on the map, and nothing centres it on the visitor');
+  assert.match(fs.readFileSync(path.join(__dirname, '../src/dipcast/pages/privacy.html'), 'utf8'), /Neither choice moves the map/);
+});
