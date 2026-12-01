@@ -3714,3 +3714,40 @@ read, as it did when the line was empty.
 **Checked:** a local build of the forecast of 1 Dec 2026, 11:03, in the browser pane: Wharfe at Wilderness Carpark
 (very high today; nothing lower within 20 miles) names Bolton Abbey, 21 miles west, at moderate risk.
 `tests/site_preview.test.cjs`. **Not checked:** a phone, Safari, dark mode.
+
+## Polish from a design review (1 December 2026)
+
+A review of the live site at 320, 390 and 1,440 px, light and dark, with a throttled phone for speed (issue of 1 Dec
+2026, 11:32). Text contrast passed everywhere (lowest 5.61:1), nothing scrolled sideways and nothing shifted on load.
+These are its fixes that needed no new decision.
+
+- **Gutters below 960 px** (new). `.first` is `display: contents` on a phone, so "Plan a swim here", "Share as a
+  picture" and the date-alert line touched the screen's left edge. They take the gutter.
+- **44 px targets** (already decided, "What was kept on purpose"). `.textbtn` was 32 px tall ("Details", "Show all"),
+  `.chip` 40 px ("As a line", the distance chips), the photo credits' summary 32 px. All 44 px now.
+- **Focus never under the tab bar** (new). `scroll-padding-bottom: 72px` below 960 px; focused controls had landed
+  under the 57 px bar.
+- **The map in the site's dress** (already decided, Type, and the map's look). `leaflet.css` loads after the page's
+  stylesheet and won at equal specificity: Helvetica Neue, Leaflet's blue links, 30 px zoom buttons on touch. Each
+  rule now carries the map's own class too. At 1,440 px the map is fitted in quarter steps of zoom, as the earlier
+  map's tile is (`snapMap`); at whole steps it showed Norway to France.
+- **Photo credits look tappable** (already decided, Icons): the link colour and the folds' chevron, not grey text with
+  the browser's triangle.
+- **"Places near me" off the hills at under 360 px** (already decided, rule 3: no words on the picture without a tile
+  under them). The words wrap to more lines there and the cover-scaled hills rose behind the link (2.2:1 to 3.2:1).
+  Under 360 px the picture is drawn full width from the bottom, so the link sits on the pale water and the hills
+  behind the search field.
+- **The first picture asked for first** (new for the redesign; the earlier app's spot pages have done it since 12
+  November, `with_hero_first`). The home page's head asks for the sky by width, and a place page with a photo for its
+  photo, before the stylesheet's other requests and the 30 scripts (`with_first_picture` in `build_site.py`). The
+  review measured LCP 2.84 s on the home page's sky and 3.19 s on a place's photo, both asked for late. The gain after
+  this change was not measured; on the earlier app the same change took a spot page's phone LCP from 2.79 s to 2.63 s.
+
+**For Ethan, not done here:** the answer sits low on a phone place page (the level at 526 to 595 px of an 844 px
+screen; the action button under the tab bar), which a shorter photo would fix but reverses "A spot's page: the place
+first" (11 November); one header and tab bar for the redesign and the prose pages (two sets of labels, each decided
+separately); the pinned day tabs keeping their level word.
+
+**Checked:** a local build of the forecast of 1 Dec 2026, 11:32, in the browser pane at 320 and 390 px: the gutters,
+the targets' heights, the map's font, the opening at 320 px; the head of the home page and 109 place pages.
+`tests/test_preview_site.py`, the site's Node tests. **Not checked:** the LCP after the change, a real phone, Safari.

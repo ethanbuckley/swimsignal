@@ -100,7 +100,10 @@ async function home(slot, points, picked, onPick, here, onWater) {
   for (const p of points) if (p.id !== picked) draw(p, false);
   const sel = points.find(p => p.id === picked); if (sel) draw(sel, true);
   if (here) L.circleMarker([here.lat, here.lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#1b2328', fillOpacity: 1, interactive: false }).bindTooltip('Where you are').addTo(HOME.layer);
-  if (!HOME.fitted && points.length) { HOME.fitted = true; HOME.map.fitBounds(L.latLngBounds(points.map(p => [p.lat, p.lon])), { padding: [18, 18], animate: false }); }
+  // Fitted in quarter steps of zoom, as the live map's tile is (index.html, snapMap): at whole steps a wide screen showed
+  // Norway to France with Britain in its left third (a review, 1 Dec 2026). The zoom buttons still step whole levels.
+  if (!HOME.fitted && points.length) { HOME.fitted = true; HOME.map.options.zoomSnap = 0.25;
+    HOME.map.fitBounds(L.latLngBounds(points.map(p => [p.lat, p.lon])), { padding: [18, 18], animate: false }); HOME.map.options.zoomSnap = 1; }
 }
 const homeTo = (at, zoom = 10) => { if (HOME) HOME.map.setView([at.lat, at.lon], zoom, move()); };
 
