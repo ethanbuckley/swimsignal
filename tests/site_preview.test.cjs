@@ -878,6 +878,32 @@ test('what the level rests on, lab results and the evidence timeline are the liv
   for (const c of ['factors', 'factor', 'f-l', 'f-v', 'f-d', 'f-src', 'ev-gap']) assert.match(CSS, new RegExp(`\\.${c}\\b`), c);
 });
 
+// Rules the earlier app had and the redesign dropped, put back on 1 Dec 2026 (a review of the live pages).
+test('a lower day is never offered before right now\'s spills have passed (levels.js, backToLow)', () => {
+  const s = spot(['high', 'low', 'low', 'low', 'low']);
+  data([s]);
+  assert.equal(M.lowerDay(s, DAYS[0], NOW).date, DAYS[1], 'no spill under way: tomorrow');
+  // Water from a spill under way passes on Thursday (DAYS[2]) in UK time: Wednesday is not offered.
+  const passing = spot(['high', 'low', 'low', 'low', 'low'], { now: { ...s.now, clears_at: '2026-11-26T00:39:00+00:00' } });
+  assert.equal(M.clearsDay(passing, NOW), DAYS[2]);
+  assert.equal(M.lowerDay(passing, DAYS[0], NOW).date, DAYS[2]);
+  // Passed already: no effect.
+  const passed = spot(['high', 'low', 'low', 'low', 'low'], { now: { ...s.now, clears_at: '2026-11-24T10:00:00+00:00' } });
+  assert.equal(M.clearsDay(passed, NOW), null); assert.equal(M.lowerDay(passed, DAYS[0], NOW).date, DAYS[1]);
+});
+
+test('a high river, a flood warning or a Thames stream warning is said in the answer, as on the earlier app', () => {
+  assert.match(JS, /\$\{a\.notes\.map\(t => `<p class="scope">\$\{esc\(t\)\}<\/p>`\)\.join\(''\)\}\n    \$\{flowHtml\(s\)\}\n    <p class="issued">/);
+  assert.match(JS, /function flowHtml\(s\) \{\n  const f = typeof flowFacts === 'function' \? flowFacts\(s, now\(\), DATA\.generated_at\) : \[\];/);
+  assert.match(JS, / A separate hazard, not part of the pollution level\.<\/p>`;/);
+  assert.match(LIVE, / A separate hazard, not part of the pollution level\.<\/p>`; \};/, 'the same sentence as the earlier app');
+  assert.match(CSS, /\.answer \.flow \{[^}]*color: var\(--ink\)/, 'in ink, never a level\'s colour');
+});
+
+test('"Know this spot?" has its own rules, so its lines do not run together', () => {
+  for (const rule of ['.know-list { list-style: none;', '.know-list li > span { display: block;', '.know-list a { display: inline-flex;']) assert.ok(CSS.includes(rule), rule);
+});
+
 // Counts that agree (a review of the live pages, 1 Dec 2026): Windermere at Lakeside YMCA said "All 2 overflows upstream
 // are expected to spill today" and then "6 monitored storm overflows ... 4 more overflows are upstream".
 test('where some overflows upstream weigh too little to count, both the answer and Upstream say which are counted', () => {

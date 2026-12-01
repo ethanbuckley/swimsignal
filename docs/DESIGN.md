@@ -3716,6 +3716,29 @@ read, as it did when the line was empty.
 (very high today; nothing lower within 20 miles) names Bolton Abbey, 21 miles west, at moderate risk.
 `tests/site_preview.test.cjs`. **Not checked:** a phone, Safari, dark mode.
 
+## Three rules the redesign dropped, put back (1 December 2026)
+
+A review of the live place pages at 390 px (issue of 1 Dec 2026, 11:32) found three rules the earlier app keeps that
+the redesign's own code never carried over. Marked: all three **already decided**; this restores them.
+
+- **A high river, a flood alert or warning, or a Thames stream warning in force, in the answer** ("River high and
+  flood alerts", 3 October 2026; the Thames line, 30 November). Under the action card, before the issue line, in ink,
+  ending "A separate hazard, not part of the pollution level." The facts and words are `experience.js`'s, as the
+  earlier app's `flowLine` (`flowHtml` in `app.js`). Until now the redesign showed them only in "The place": Derwent
+  Water at Crow Park's "Flood warning / Keswick Campsite" sat at 7,490 px, its level at 526 px; now 599 px at 1,024 px
+  wide. The 30 November entry's "moving both into the answer is not done here" is done here for a warning in force;
+  "none" and "reading unavailable" stay in "The place".
+- **No lower day before right now's spills have passed** (`backToLow` in `levels.js`, 5 November 2026). `lowerDay`
+  now skips a day before `now.clears_at`'s UK date. On the forecast of 1 Dec 2026, 15 offers at 7 places changed,
+  among them Plankey Mill's "Low risk here tomorrow" under "should have passed and died off by Thursday 00:39".
+- **"Know this spot?" has its rules** (the earlier app's `.know-list`): each way to add something on its own line, a
+  44 px target, its sentence muted under it. Without them "Say what it's like today" and "A note on the day" ran into
+  one line.
+
+**Checked:** a local build of the forecast of 1 Dec 2026, 11:32, in the browser pane (Derwent Water at Crow Park);
+the 15 changed offers listed from the page's own `lowerDay` with and without the rule. `tests/site_preview.test.cjs`.
+**Not checked:** a phone, Safari, dark mode.
+
 ## Counts that agree on a place's page (1 December 2026)
 
 A review of the live pages (1 Dec 2026, 11:32 issue). Marked **new**; the counts' rules are unchanged.
