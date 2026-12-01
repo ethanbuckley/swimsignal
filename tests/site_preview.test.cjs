@@ -902,4 +902,7 @@ test('a high river, a flood warning or a Thames stream warning is said in the an
 
 test('"Know this spot?" has its own rules, so its lines do not run together', () => {
   for (const rule of ['.know-list { list-style: none;', '.know-list li > span { display: block;', '.know-list a { display: inline-flex;']) assert.ok(CSS.includes(rule), rule);
+test('the map never moves to where you are, as the privacy page says (docs/DESIGN.md, 17 Nov 2026)', () => {
+  assert.doesNotMatch(JS, /map-near|homeTo\(here\)/, 'no "Near me" on the map, and nothing centres it on the visitor');
+  assert.match(fs.readFileSync(path.join(__dirname, '../src/dipcast/pages/privacy.html'), 'utf8'), /Neither choice moves the map/);
 });

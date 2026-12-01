@@ -318,8 +318,6 @@ button { font: inherit; color: inherit; }
 .map-slot > .map-wait, .map-slot > .none { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; text-align: center; }
 /* Leaflet gives a container made off the page "position: relative", so the map takes its slot's size, not its edges. */
 .pv-map { width: 100%; height: 100%; z-index: 0; font-family: var(--font-text); }
-.map-near { position: absolute; top: 10px; right: 10px; z-index: 500; display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--lift); }
-.map-near .ic { width: 16px; height: 16px; }
 .pv-map-hint { position: absolute; inset: 0; z-index: 600; display: grid; place-items: center; background: rgba(27, 35, 40, .45); color: #fff; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .pv-map-hint.show { opacity: 1; }
 .map-tip { margin-top: 14px; }

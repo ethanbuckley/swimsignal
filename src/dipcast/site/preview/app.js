@@ -319,8 +319,7 @@ function mapViewHtml() {
     ${stale()}
     <div class="home-body">
       ${dayTabsHtml(plainTabs(), day, 'Day shown', d => link({ view: 'map', day: d }))}
-      <div class="mapbox"><div class="map-slot" id="home-map"><p class="meta map-wait">Reading the map…</p></div>
-        <button type="button" class="chip map-near" data-do="map-near">${IC.pin}Near me</button></div>
+      <div class="mapbox"><div class="map-slot" id="home-map"><p class="meta map-wait">Reading the map…</p></div></div>
       <div class="map-side"><div id="map-card" aria-live="polite">${mapCardHtml(day)}</div>
       <p class="mapkey"><b>Pollution risk ${esc(dayWord(day))}</b>${KEYS.map(([c, w]) => `<span><i class="${c}"></i>${w}</span>`).join('')}<span><i class="adv"></i>Ringed: an official notice</span></p>
       <p class="meta" id="here-note">${esc(hereNote)}</p>
@@ -329,7 +328,9 @@ function mapViewHtml() {
     ${foot()}
   </main>${tabbar()}`;
 }
-let mapGoHere = false, mapSaid = '';
+// The map never moves to where you are (docs/DESIGN.md, 17 Nov 2026): its images would tell the tile provider. It has no
+// "Near me"; the list's Near me and Plan a swim answer that, and the privacy page says neither moves the map.
+let mapSaid = '';
 // A tap on the map that is on no listed place: a river or lake to forecast. Further out than this a pixel is half a
 // kilometre or more and only the big rivers are drawn, so the map zooms in on the tap and asks again (anypoint.js,
 // POINT_ZOOM and CLOSER, the live map's own rule).
@@ -348,8 +349,7 @@ function mountHomeMap() {
   const slot = document.getElementById('home-map'); if (!slot) return;
   const day = homeDay(), points = P.mapPoints(DATA.spots, day);
   const pick = id => { mapPick = id; mapSaid = ''; const card = document.getElementById('map-card'); if (card) card.innerHTML = mapCardHtml(day); window.PVMap.home(slot, points, mapPick, pick, here, tapWater).catch(() => {}); };
-  window.PVMap.home(slot, points, mapPick, pick, here, tapWater).then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove();
-    if (mapGoHere && here) { mapGoHere = false; window.PVMap.homeTo(here); } })
+  window.PVMap.home(slot, points, mapPick, pick, here, tapWater).then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove(); })
     .catch(() => { slot.innerHTML = `<p class="none">The map could not be read just now. <a href="${link({ day })}">The same places as a list</a></p>`; });
 }
 
@@ -1427,7 +1427,6 @@ app.addEventListener('click', e => {
         : `Saved ${many ? `to “${cur.name}”` : 'on this device'}. It is under Saved${DATA.push && window.PVAlerts.can() === 'yes' ? ', where alerts can be turned on' : ''}.`; return; }
     if (act === 'up') { upView = b.dataset.up === 'map' ? 'map' : 'line'; draw(); return; }
     if (act === 'map-close') { mapPick = null; draw(); const m = document.querySelector('#home-map .pv-map'); if (m) m.focus({ preventScroll: true }); return; }
-    if (act === 'map-near') { const go = () => { mapGoHere = true; draw(); }; if (here) go(); else locate(go); return; }
     if (act === 'unsave') { const cur = shownList(LISTS), s = spotOf(b.dataset.id); setLists(removeFromList(LISTS, cur.id, b.dataset.id)); draw();
       const t = document.getElementById('list-said'); if (t) t.textContent = `${s ? s.name : 'That place'} was removed.`;
       const h = app.querySelector('.view-saved .block h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } return; }
