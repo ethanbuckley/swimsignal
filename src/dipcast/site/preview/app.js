@@ -838,6 +838,7 @@ function answerHtml(s, day) {
   const raised = rank(a.level) >= 1 || !!o;
   const btn = (st, primary) => st.kind === 'nearby' ? `<a class="btn${primary ? ' primary' : ''}" href="#nearby" data-do="jump" data-to="nearby">${esc(st.label)}${IC.down}</a>`
     : st.kind === 'day' ? `<a class="btn${primary ? ' primary' : ''}" href="${link({ id: s.id, day: st.date })}" data-day="${st.date}">${esc(st.label)}</a>`
+    : st.nearest ? `<p class="act-none">${esc(st.label)}. The nearest at lower risk is <a href="${link({ id: st.nearest.id, day })}">${esc(st.nearest.name)}</a>, ${esc(st.nearest.said)}, at ${esc(st.nearest.words.toLowerCase())}.</p>`
     : `<p class="act-none">${esc(st.label)}. <a href="#nearby" data-do="jump" data-to="nearby">See what is nearby</a></p>`;
   const unchecked = a.unchecked ? `<p class="unchecked">${esc(a.unchecked.text)} ${a.unchecked.link ? `<a href="${esc(a.unchecked.link)}">${esc(a.unchecked.words)}</a>.` : ''}</p>` : '';
   return `<section class="answer" aria-labelledby="answer-h">
@@ -920,7 +921,9 @@ function upstreamHtml(s, day) {
     <li class="stop is-end" style="margin-top:28px"><span class="km"></span><span class="node" aria-hidden="true"></span><span class="stop-body"><span class="st">Nothing monitored upstream within ${(s.assumptions || {}).max_upstream_km ?? 60} km. Unmonitored outfalls and runoff are not traced.</span></span></li></ol></section>`;
   if (got === undefined) return `<section class="upstream loading" id="upstream" aria-labelledby="upstream-h">${head}<p class="meta">Reading the overflows upstream…</p></section>`;
   const L = P.riverLine(s, got && got.up, got && got.detail, DATA.spots, now(), day);
-  if (!L.items.length) return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}<p class="sec-lede">The list of overflows upstream could not be read just now. Try again in a minute.</p></section>`;
+  // Neither file read (offline, or a failed request): the line would hold only other listed places and say "0 monitored
+  // storm overflows", which reads as none upstream. Said as not read instead.
+  if (!L.items.length || (!got.up && !got.detail)) return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}<p class="sec-lede">The list of overflows upstream could not be read just now. Try again in a minute.</p></section>`;
   // A long line is cut after the nearest few: the Avon at Warleigh Weir has 185 overflows upstream. What is left out
   // is counted by its status, and any overflow discharging further up is still drawn, so nothing spilling is hidden.
   const whole = expanded.has(s.id) || L.items.length <= LINE_FIRST + 2;

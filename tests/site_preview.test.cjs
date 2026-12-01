@@ -140,6 +140,22 @@ test('a lower place is low, or moderate seen from high; a place at high risk is 
   assert.deepEqual(M.lowerDay(mod, SAT), {date: DAYS[2], level: 'low'});
   assert.deepEqual(M.nextSteps(low, SAT, all), [], 'a low day has nothing to steer away from');
   assert.equal(M.nextSteps(here, SAT, [here, high]).at(-1).kind, 'nearby-none');
+  assert.equal(M.nextSteps(here, SAT, [here, high]).at(-1).nearest, null, 'nothing lower within 40 miles: nothing named');
+  // Nothing lower within 20 miles, one within 40: named, with its distance and level, as the nearest at lower risk
+  // (docs/ALTERNATIVES-NEARBY-2026-12.md). Never a place at high risk, and never past 40 miles.
+  // Three places within 20 miles, all high, so the reach does not widen to the nearest eight.
+  const far = spot(['low', 'low', 'low', 'low', 'low'], {id: 'far', name: 'River Far, Pool', lat: 53.90 + 0.45}), tooFar = spot(['low', 'low', 'low', 'low', 'low'], {id: 'toofar', lat: 53.90 + 0.65});
+  const highs = [high, spot(['high', 'high', 'high', 'high', 'high'], {id: 'h2', lat: 53.98}), spot(['very high', 'very high', 'very high', 'very high', 'very high'], {id: 'h3', lat: 53.85})];
+  const none = M.nextSteps(here, SAT, [here, ...highs, far, tooFar]).at(-1);
+  assert.equal(none.kind, 'nearby-none'); assert.equal(none.label, 'No listed place within 20 miles is at lower risk on Saturday');
+  assert.equal(none.nearest.id, 'far'); assert.match(none.nearest.said, /^3\d miles north$/); assert.equal(none.nearest.words, 'Low risk');
+  assert.equal(M.nextSteps(here, SAT, [here, ...highs, tooFar]).at(-1).nearest, null, 'past 40 miles: nothing named');
+  assert.equal(M.nearestLower([here, far], here, SAT, 40, 'high'), null, 'the reach is already the widest');
+  assert.match(JS, /The nearest at lower risk is <a href="\$\{link\(\{ id: st\.nearest\.id, day \}\)\}">/);
+});
+
+test('a place whose files could not be read says so, never "0 monitored storm overflows"', () => {
+  assert.match(JS, /if \(!L\.items\.length \|\| \(!got\.up && !got\.detail\)\) return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">\$\{head\}<p class="sec-lede">The list of overflows upstream could not be read just now\./);
 });
 
 test('an old forecast is said to be old, and old feeds stop counting as live', () => {
