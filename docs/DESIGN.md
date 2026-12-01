@@ -3751,3 +3751,11 @@ separately); the pinned day tabs keeping their level word.
 **Checked:** a local build of the forecast of 1 Dec 2026, 11:32, in the browser pane at 320 and 390 px: the gutters,
 the targets' heights, the map's font, the opening at 320 px; the head of the home page and 109 place pages.
 `tests/test_preview_site.py`, the site's Node tests. **Not checked:** the LCP after the change, a real phone, Safari.
+## The map's "Near me" taken off again (1 December 2026)
+
+**Already decided:** "The map never moves to where you are" (restated 17 November 2026, Ethan's decision to keep it).
+The redesign's map had a "Near me" button over its corner, added with the map itself (commit 91a4377e) and not recorded
+here. It centred the map on the visitor at zoom 10, so the tiles around them were fetched from the map's provider, and
+the privacy page's "Neither choice moves the map" was false. The button and its handler are gone. A position already
+given to the list's Near me still shows as a dot, which moves nothing. "What is near me" stays with the list's Near
+me and Plan a swim. `tests/site_preview.test.cjs` holds the rule.
