@@ -143,13 +143,21 @@ function dayTabs(s, data) {
       said: `${capFirst(longDate(d))}: ${daily(s) ? (r && r.level ? `${r.level} risk` : 'no forecast') : levelWords(l).toLowerCase() + ', the same every day'}` }; });
 }
 // The first later day whose level is lower than the day shown: [date, level], low first, else moderate. Never at a
-// water rated poor (every day is at least high) or under official advice restricting swimming.
-function lowerDay(s, iso) {
+// water rated poor (every day is at least high) or under official advice restricting swimming. Never a day before the
+// water from right now's spills has passed (now.clears_at, a UK date): only today carries right now's level, so a later
+// day can read lower while the spill is still on its way (levels.js, backToLow, 5 Nov 2026; until 1 Dec 2026 the
+// redesign offered "Low risk here tomorrow" under "should have passed and died off by Thursday 00:39").
+const UK_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
+function clearsDay(s, nowMs = Date.now()) {
+  const c = s.now && s.now.clears_at, t = c ? Date.parse(c) : NaN;
+  return Number.isFinite(t) && t > nowMs ? UK_DAY.format(new Date(t)) : null;
+}
+function lowerDay(s, iso, nowMs = Date.now()) {
   const o = official(s);
   if (!daily(s) || (o && o.restricts) || ratedPoor(s)) return null;
-  const rows = dayRows(s).filter(r => r.level), at = rows.find(r => r.date === iso);
+  const rows = dayRows(s).filter(r => r.level), at = rows.find(r => r.date === iso), passed = clearsDay(s, nowMs);
   if (!at || rank(at.level) < 1) return null;
-  for (const want of [0, 1]) { const hit = rows.find(r => r.date !== iso && rank(r.level) === want && rank(r.level) < rank(at.level));
+  for (const want of [0, 1]) { const hit = rows.find(r => r.date !== iso && rank(r.level) === want && rank(r.level) < rank(at.level) && !(passed && r.date < passed));
     if (hit) return { date: hit.date, level: hit.level }; }
   return null;
 }
@@ -619,7 +627,7 @@ function queryFor(r) {
 
 const api = { esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, nearestLower, FAR_MILES, waters, areas, tally, findSpots, postcodeKeys, findTowns, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, waters, areas, tally, findSpots, postcodeKeys, findTowns, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, decodeLine, VIEWS, figuresShown, testedRows };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;

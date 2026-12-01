@@ -925,8 +925,21 @@ function answerHtml(s, day) {
     ${raised ? `<div class="act"><p class="act-line"><b>${esc(first)}</b>${rest ? ' ' + esc(rest) : ''}</p>${steps.length ? `<div class="act-go">${steps.map((st, i) => btn(st, i === 0)).join('')}</div>` : ''}${unchecked}</div>`
       : `<p class="act-plain">${esc(a.act)} <a href="#nearby" data-do="jump" data-to="nearby">Compare places nearby</a></p>${unchecked}`}
     ${a.notes.map(t => `<p class="scope">${esc(t)}</p>`).join('')}
+    ${flowHtml(s)}
     <p class="issued">${esc(issued.text)} · A forecast, not a water test: check the signs at the water.</p>
   </section>`;
+}
+// A different hazard, in the answer on every day's view (docs/DESIGN.md, "River high and flood alerts", 3 October
+// 2026): the river high or rising fast at a gauge on the place's own river, any Environment Agency flood alert or
+// warning in force here, and a Thames stream warning in force for its reach. In ink, never a level's colour, and not
+// part of the level. The facts and words are experience.js's (flowFacts, flowSentence, thamesStreamLine), as the
+// earlier app's flowLine says them. Until 1 Dec 2026 the redesign showed them only in "The place", thousands of
+// pixels down the page.
+function flowHtml(s) {
+  const f = typeof flowFacts === 'function' ? flowFacts(s, now(), DATA.generated_at) : [];
+  const th = typeof thamesStream === 'function' && (thamesStream(s, now()) || {}).state === 'warning' ? thamesStreamLine(s, now(), true, { bold: true, tail: false }) : '';
+  if (!f.length && !th) return '';
+  return `<p class="flow">${[...f.map(x => flowSentence(x, true)), th].filter(Boolean).join(' ')} A separate hazard, not part of the pollution level.</p>`;
 }
 // The day's conditions at the place: rain, air, daylight and, for today, the water's temperature. Under the answer on
 // a phone; under the photo on a wide screen, where they describe the place as the photo does.
