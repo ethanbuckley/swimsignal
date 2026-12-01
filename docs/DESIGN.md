@@ -3738,6 +3738,7 @@ the redesign's own code never carried over. Marked: all three **already decided*
 **Checked:** a local build of the forecast of 1 Dec 2026, 11:32, in the browser pane (Derwent Water at Crow Park);
 the 15 changed offers listed from the page's own `lowerDay` with and without the rule. `tests/site_preview.test.cjs`.
 **Not checked:** a phone, Safari, dark mode.
+
 ## Counts that agree on a place's page (1 December 2026)
 
 A review of the live pages (1 Dec 2026, 11:32 issue). Marked **new**; the counts' rules are unchanged.
