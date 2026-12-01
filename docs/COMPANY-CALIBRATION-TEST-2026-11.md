@@ -399,4 +399,127 @@ New tests in `tests/test_company_calibration.py`:
 
 It prints the verdict. If it says to extend, rerun with `--end 2026-12-06` on or after 9 December.
 
-Not yet run.
+Run once, on 1 December 2026. The result is below.
+
+### Step 4 result (1 Dec 2026): not enough data, so the window extends to 6 December
+
+**The check printed "not enough data: extend the window to 2026-12-06, once".** Northumbrian Water has 46 window rows
+with a spill. The statement needs at least 50 at every changed company, and all eight companies are changed. So the
+window extends by 14 days, once, to target day 6 December 2026. The next read is **on or after 9 December 2026**.
+Nothing is adopted and nothing is wired.
+
+The figures below cover 26 October to 22 November. They do not decide the test. The read on or after 9 December scores
+the whole window, 26 October to 6 December, and its conditions A to D decide.
+
+**How it ran.**
+- At 11:09 UTC on 1 Dec 2026, from a worktree of main at `12db8239`. The script and its tests are unchanged since
+  `faf1555f` (Amendment 2, 25 Oct 2026 21:57 UTC). The 22 tests passed before the run.
+- With `DIPCAST_ROOT`, `DIPCAST_STATE` and `DIPCAST_CACHE` set to a scratch folder:
+
+      PYTHONPATH=src python scripts/company_calibration.py check --scored verification_live.csv \
+          --db dipcast.duckdb --offsets COMPANY-CALIBRATION-TEST-2026-11-offsets.json \
+          --out company-calibration-check.json
+
+  Python was the main checkout's `.venv`, with the worktree's `src` first on the path, in place of `uv run`. The scratch
+  root held copies of the two lead maps, which is where `MAPS` reads them.
+- **Scored rows:** `data/verification_live.csv` as published 1 Dec 2026 06:37:51 UTC, 16,514,890 bytes, SHA-256
+  `e788498ad8e34f1b442377fa896ebccc168d0704dd386b7045159ad9d0c66d0a`. It holds target days 29 Sep to 29 Nov 2026.
+- **Forecast log:** the `state` release's `dipcast.duckdb`, asset updated 1 Dec 2026 06:37 UTC, 461,647,872 bytes,
+  SHA-256 `64fb1700b15b4cd0342bda049d4b86c3d905608ce1f8829763ab7bd7ea79756f`. Opened read-only, for the stamps.
+- **Offsets:** SHA-256 `2662dcfa…e42e1b`, as frozen. **Lead maps:** `lead_calibration.json`, SHA-256
+  `734202bc7f22af38…` (the statement's), and B's map, `fce6a1d1…`.
+- Each of these inputs had the same SHA-256 after the run. So did every file in the main checkout's `data/processed`.
+- The output is `docs/COMPANY-CALIBRATION-TEST-2026-11-check-2026-11-22.json`, byte for byte (SHA-256 `38cd6f15…`).
+  It holds the per-lead figures (`by_lead`) and the |offset| bands (`by_offset_band`) per company.
+- The scheduled run on 25 Nov stopped at its first command and did not run the check (its transcript, read 1 Dec). So
+  this is the first and only run on this window.
+
+**Face checks.**
+- Amendment 1's cutoff, applied first, left out 3,245 rows issued at or before 2026-10-24T21:31:41Z: 1,072 at lead 3
+  and 2,173 at lead 4. Six of them were Northumbrian spill rows, so it has 52 before the cutoff and 46 after. The gate
+  counts after it, as Amendment 1 says.
+- Every window row carries `spill=808da63d`, the fitted model's stamp, and none is missing from the log. So the window
+  was not cut (`window_end_used` 22 Nov).
+- Today's map matched every issue day. B's map matched none. No row was dropped as unmatched. With every offset 0, the
+  candidate rebuilds the published forecast to a mean absolute difference of 0.000035.
+- Scored: 51,963 rows at the eight companies, 1,572 of them spill rows, at 1,180 overflows, 986 of them with an offset.
+- United Utilities: 7,816 window rows at 148 overflows, none with an A8 offset, so unchanged. Not scored.
+- `rows_no_company` is 0. YWS02298 has no window row.
+
+**What the window holds.** 13 of its 28 target days have scored rows: 27 Oct to 1 Nov, 6 to 8 Nov, and 10, 12, 14 and
+18 Nov. 18 November alone holds 1,070 of the 1,572 spill rows (68%). The four ISO weeks hold 269, 88, 145 and 1,070
+spill rows, and the last week is that one day. In the forecast log's `build_runs`, there were 7 to 32 builds a day from
+24 Oct to 1 Nov, and 3 to 8 on 12 of the 14 days from 9 to 22 Nov. A day is covered only with at least 6 known polls
+and no gap over 8 hours ("Fitting rows" above). Fewer polls is the likely reason for the missing days. That was
+inferred, not checked day by day.
+
+**Amendment 2's conditions on 26 Oct to 22 Nov, not deciding.** Brier score. The intervals are Amendment 2's two-way
+bootstrap (overflows and ISO weeks, 2,000 draws, seed 20261025). C and D say whether the company passes that condition.
+
+| Company | Rows | Spill rows | Candidate | Current | Flat | Candidate − current | 95% interval | Candidate − flat | 95% interval | C | D |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Anglian | 8,763 | 171 | 0.01897 | 0.01904 | 0.01913 | −0.00007 (−0.4%) | −0.00019 to +0.00005 | −0.00017 (−0.9%) | −0.00186 to +0.00054 | yes | yes |
+| Northumbrian | 788 | 46 | 0.04290 | 0.04309 | 0.05497 | −0.00020 (−0.5%) | −0.00104 to +0.00010 | −0.01207 (−22.0%) | −0.05186 to +0.00242 | yes | yes |
+| Severn Trent | 9,213 | 130 | 0.01359 | 0.01373 | 0.01391 | −0.00014 (−1.0%) | −0.00044 to −0.000001 | −0.00033 (−2.3%) | −0.00770 to +0.00257 | yes | yes |
+| South West | 1,636 | 190 | 0.09329 | 0.09565 | 0.10265 | −0.00236 (−2.5%) | −0.00626 to +0.00012 | −0.00936 (−9.1%) | −0.07900 to +0.02345 | yes | yes |
+| Southern | 2,455 | 285 | 0.10383 | 0.10419 | 0.10261 | −0.00036 (−0.3%) | −0.00077 to +0.00020 | +0.00122 (+1.2%) | −0.01025 to +0.02391 | yes | **no** |
+| Thames | 10,300 | 240 | 0.01976 | 0.01999 | 0.02276 | −0.00024 (−1.2%) | −0.00047 to +0.00016 | −0.00300 (−13.2%) | −0.02149 to +0.00247 | yes | yes |
+| Wessex | 12,471 | 382 | 0.02309 | 0.02357 | 0.02969 | −0.00048 (−2.0%) | −0.00111 to −0.00013 | −0.00660 (−22.2%) | −0.03368 to +0.00046 | yes | yes |
+| Yorkshire | 6,337 | 128 | 0.02484 | 0.02514 | 0.01979 | −0.00030 (−1.2%) | −0.00112 to +0.00002 | +0.00505 (+25.5%) | −0.00083 to +0.02083 | yes | **no** |
+| **Pooled** | 51,963 | 1,572 | 0.02659 | 0.02692 | 0.02866 | −0.00033 (−1.2%) | −0.00057 to −0.00017 | −0.00207 (−7.2%) | −0.01242 to +0.00164 | | |
+
+- **A, shown better than current, pooled: holds.** −0.00033 (−1.2%), interval −0.00057 to −0.00017.
+- **B, shown better than flat, pooled: does not hold.** −0.00207 (−7.2%), but the interval, −0.01242 to +0.00164,
+  spans zero.
+- **C, no changed company clearly worse than current: holds at all eight.** The candidate's Brier is lower at every
+  company, and no interval lies wholly above zero.
+- **D, no changed company clearly worse than flat: fails at Southern and Yorkshire.** Southern's candidate is 1.2%
+  above flat, over the 1% allowance. Yorkshire's is 25.5% above. Both intervals span zero.
+
+Had no company been short, these figures would give "fails: not adopted", on B and D. They do not decide.
+
+D's two failures are level, and the offsets barely move it. At Yorkshire the current forecast's mean is 0.0486 against
+an observed rate of 0.0202, and the offsets lower it by 0.3%. At Southern the mean is 0.0451 against 0.1161, and the
+offsets lower it by 2.9%, away from the observed rate.
+
+**Reported, not deciding.**
+
+| Company | Observed rate | Mean current | Mean candidate | Fair flat Brier | Week-only interval, candidate − current | Week-only interval, candidate − flat | Condition 1 | Condition 2 |
+|---|---|---|---|---|---|---|---|---|
+| Anglian | 0.0195 | 0.0102 | 0.0101 | 0.01941 | −0.00012 to −0.00002 | −0.00117 to +0.00028 | yes | yes |
+| Northumbrian | 0.0584 | 0.0303 | 0.0303 | 0.05498 | −0.00065 to −0.00003 | −0.03492 to −0.00210 | yes | yes |
+| Severn Trent | 0.0141 | 0.0263 | 0.0259 | 0.01464 | −0.00038 to −0.00005 | −0.00683 to +0.00223 | yes | yes |
+| South West | 0.1161 | 0.1149 | 0.1134 | 0.10278 | −0.00412 to −0.00084 | −0.07785 to +0.01830 | yes | yes |
+| Southern | 0.1161 | 0.0451 | 0.0438 | 0.10775 | −0.00051 to −0.00019 | −0.01006 to +0.02289 | yes | no |
+| Thames | 0.0233 | 0.0286 | 0.0268 | 0.02276 | −0.00039 to +0.00003 | −0.02160 to +0.00257 | yes | yes |
+| Wessex | 0.0306 | 0.0302 | 0.0290 | 0.02973 | −0.00102 to −0.00019 | −0.03154 to +0.00015 | yes | yes |
+| Yorkshire | 0.0202 | 0.0486 | 0.0485 | 0.02127 | −0.00092 to −0.00007 | +0.00164 to +0.01822 | yes | no |
+
+- The statement's conditions 1 and 2 give `verdict_original` "fails": condition 2 fails at Southern and Yorkshire.
+- The week-only intervals rest on four weeks, the last of them one day.
+- |offset| bands, eight companies together: under 0.05, 29,614 rows at 733 overflows with 767 spill rows; 0.05 to 0.2,
+  20,637 rows at 414 overflows with 630; 0.2 and over, 1,712 rows at 33 overflows with 175.
+
+**Against the expectation stated above.** The statement expected condition 2 to fail at Thames, Southern and Wessex,
+and Amendment 2 expected B to fail. On this window condition 2 fails at Southern and Yorkshire, and B is not shown.
+Thames and Wessex beat their flat rate by 13% and 22%. The offsets moved company means by +0.1% to −6.4%. The
+prediction "not adopted" waits on the extended read.
+
+**What follows.**
+- **Next read, on or after 9 December 2026**, from the file and log published that day, with the same script:
+
+      PYTHONPATH=src python scripts/company_calibration.py check --scored verification_live.csv \
+          --db dipcast.duckdb --offsets COMPANY-CALIBRATION-TEST-2026-11-offsets.json \
+          --end 2026-12-06 --out company-calibration-check.json
+
+- If Northumbrian still has fewer than 50 spill rows, the test is inconclusive and the candidate is not adopted.
+- Otherwise A to D, on 26 Oct to 6 Dec, decide. On a pass, adoption is a separate PR and Ethan's call, and nothing
+  deploys before option B's result; if option B passes, it supersedes this candidate. On a fail, nothing changes, and
+  this record is evidence for option B's condition 5.
+- Option B is due on or after 2 Dec, so it may now run before this read, and "This test reads first" cannot hold. That
+  does not affect either test. This candidate deploys nothing, and the statement's compatibility rule asks only that it
+  is not deployed before option B runs.
+- No day after 22 Nov was scored. While checking which days the window holds, per-day row and spill counts for the
+  eight companies together were printed for target days to 29 Nov, which includes 25 and 29 Nov. No per-company count
+  and no score for a day after 22 Nov was computed.
+- Cost of the next read: two downloads (about 17 MB and 460 MB), no rain fetch, no Open-Meteo call, seconds of compute.

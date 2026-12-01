@@ -1,0 +1,885 @@
+{
+ "scored_sha256": "e788498ad8e34f1b442377fa896ebccc168d0704dd386b7045159ad9d0c66d0a",
+ "offsets_sha256": "2662dcfa592d6e36c7d9e3322a273c3058ea8854dedae414392f022dd5e42e1b",
+ "window": [
+  "2026-10-26",
+  "2026-11-22"
+ ],
+ "issued_before_freeze": {
+  "cutoff": "2026-10-24T21:31:41Z",
+  "rows": 3245,
+  "by_lead": {
+   "3": 1072,
+   "4": 2173
+  }
+ },
+ "window_end_used": "2026-11-22",
+ "rows_not_in_log": 0,
+ "united_utilities_rows": 7816,
+ "unmatched_rows": 0,
+ "unmatched_share": 0.0,
+ "map_rows": {
+  "0": 51963,
+  "1": 0
+ },
+ "rows_no_company": 0,
+ "face_mae": 3.501911357659102e-05,
+ "by_company": {
+  "Anglian Water": {
+   "rows": 8763,
+   "spills": 171,
+   "observed": 0.01951386511468675,
+   "mean_current": 0.010219570923199818,
+   "mean_candidate": 0.010118725181482708,
+   "brier_current": 0.01904255467191601,
+   "brier_candidate": 0.018967990328835088,
+   "brier_flat": 0.01913307418297256,
+   "interval_candidate_minus_current": [
+    -0.00012101328424770387,
+    -1.907353658637666e-05
+   ],
+   "interval_week_candidate_minus_flat": [
+    -0.001170961932560781,
+    0.00027799961916669867
+   ],
+   "interval2_candidate_minus_current": [
+    -0.00019043931097329606,
+    4.5199192395030556e-05
+   ],
+   "interval2_candidate_minus_flat": [
+    -0.001859815413337106,
+    0.0005372373297069811
+   ],
+   "no_worse_than_current": true,
+   "no_worse_than_flat": true,
+   "changed": true,
+   "brier_fair_flat": 0.019409170121499484,
+   "by_lead": {
+    "0": {
+     "rows": 2081,
+     "spills": 46,
+     "observed": 0.022104757328207592,
+     "mean_current": 0.011120230658337338,
+     "mean_candidate": 0.01098806747530667,
+     "brier_current": 0.021156071013935608,
+     "brier_candidate": 0.021003070963908625,
+     "brier_flat": 0.021616137031668644
+    },
+    "1": {
+     "rows": 1910,
+     "spills": 36,
+     "observed": 0.018848167539267015,
+     "mean_current": 0.008919685863874345,
+     "mean_candidate": 0.008865547454935317,
+     "brier_current": 0.01805771698429319,
+     "brier_candidate": 0.01801391792715475,
+     "brier_flat": 0.018492914119678742
+    },
+    "2": {
+     "rows": 1755,
+     "spills": 33,
+     "observed": 0.018803418803418803,
+     "mean_current": 0.007403475783475784,
+     "mean_candidate": 0.007333007946029863,
+     "brier_current": 0.018153872324786324,
+     "brier_candidate": 0.01812481210046314,
+     "brier_flat": 0.018449850244722035
+    },
+    "3": {
+     "rows": 1585,
+     "spills": 31,
+     "observed": 0.019558359621451103,
+     "mean_current": 0.006058107255520505,
+     "mean_candidate": 0.005975729790082115,
+     "brier_current": 0.019054543514195582,
+     "brier_candidate": 0.019044595041522148,
+     "brier_flat": 0.01917583019036909
+    },
+    "4": {
+     "rows": 1432,
+     "spills": 25,
+     "observed": 0.017458100558659217,
+     "mean_current": 0.018701885474860333,
+     "mean_candidate": 0.018526581038918143,
+     "brier_current": 0.01836060472765363,
+     "brier_candidate": 0.018231701786101277,
+     "brier_flat": 0.01715331528354296
+    }
+   },
+   "by_offset_band": {
+    "under 0.05": {
+     "rows": 6262,
+     "overflows": 127,
+     "spills": 66
+    },
+    "0.05-0.2": {
+     "rows": 2121,
+     "overflows": 39,
+     "spills": 71
+    },
+    "0.2 and over": {
+     "rows": 380,
+     "overflows": 7,
+     "spills": 34
+    }
+   },
+   "condition_1": true,
+   "condition_2": true,
+   "enough_data": true
+  },
+  "Northumbrian Water": {
+   "rows": 788,
+   "spills": 46,
+   "observed": 0.0583756345177665,
+   "mean_current": 0.03031598984771573,
+   "mean_candidate": 0.03034223460818078,
+   "brier_current": 0.04309430063451777,
+   "brier_candidate": 0.04289792112955333,
+   "brier_flat": 0.054967919812414646,
+   "interval_candidate_minus_current": [
+    -0.0006514453416565115,
+    -2.7521285263495605e-05
+   ],
+   "interval_week_candidate_minus_flat": [
+    -0.03492171082281123,
+    -0.0020977168506337964
+   ],
+   "interval2_candidate_minus_current": [
+    -0.0010409897094554718,
+    0.0001020132116841471
+   ],
+   "interval2_candidate_minus_flat": [
+    -0.05186168352545608,
+    0.0024197087369812035
+   ],
+   "no_worse_than_current": true,
+   "no_worse_than_flat": true,
+   "changed": true,
+   "brier_fair_flat": 0.0549794297813858,
+   "by_lead": {
+    "0": {
+     "rows": 200,
+     "spills": 12,
+     "observed": 0.06,
+     "mean_current": 0.028895,
+     "mean_candidate": 0.028840459982510582,
+     "brier_current": 0.044853526299999995,
+     "brier_candidate": 0.04458537823863564,
+     "brier_flat": 0.056400000000000006
+    },
+    "1": {
+     "rows": 174,
+     "spills": 10,
+     "observed": 0.05747126436781609,
+     "mean_current": 0.04383850574712644,
+     "mean_candidate": 0.04400091397540516,
+     "brier_current": 0.04006055614942529,
+     "brier_candidate": 0.039796970437390444,
+     "brier_flat": 0.05416831813978067
+    },
+    "2": {
+     "rows": 160,
+     "spills": 8,
+     "observed": 0.05,
+     "mean_current": 0.03288125,
+     "mean_candidate": 0.03290168081008201,
+     "brier_current": 0.031331062874999996,
+     "brier_candidate": 0.03117027126005899,
+     "brier_flat": 0.047499999999999994
+    },
+    "3": {
+     "rows": 134,
+     "spills": 8,
+     "observed": 0.05970149253731343,
+     "mean_current": 0.027241791044776118,
+     "mean_candidate": 0.02731057954944069,
+     "brier_current": 0.04473228776119403,
+     "brier_candidate": 0.04454620758207589,
+     "brier_flat": 0.056137224326130546
+    },
+    "4": {
+     "rows": 120,
+     "spills": 8,
+     "observed": 0.06666666666666667,
+     "mean_current": 0.013089166666666667,
+     "mean_candidate": 0.01301286044821383,
+     "brier_current": 0.058416418750000004,
+     "brier_candidate": 0.05837815107206123,
+     "brier_flat": 0.06222222222222223
+    }
+   },
+   "by_offset_band": {
+    "under 0.05": {
+     "rows": 608,
+     "overflows": 22,
+     "spills": 33
+    },
+    "0.05-0.2": {
+     "rows": 135,
+     "overflows": 3,
+     "spills": 10
+    },
+    "0.2 and over": {
+     "rows": 45,
+     "overflows": 1,
+     "spills": 3
+    }
+   },
+   "condition_1": true,
+   "condition_2": true,
+   "enough_data": false
+  },
+  "Severn Trent Water": {
+   "rows": 9213,
+   "spills": 130,
+   "observed": 0.014110496038206882,
+   "mean_current": 0.02628313253012048,
+   "mean_candidate": 0.025916855327501976,
+   "brier_current": 0.013726980771735592,
+   "brier_candidate": 0.0135863682888428,
+   "brier_flat": 0.013911389939762623,
+   "interval_candidate_minus_current": [
+    -0.000379188399079381,
+    -5.372953636649433e-05
+   ],
+   "interval_week_candidate_minus_flat": [
+    -0.006828650902848974,
+    0.002228711803191241
+   ],
+   "interval2_candidate_minus_current": [
+    -0.00044033103257733533,
+    -1.2549853863821198e-06
+   ],
+   "interval2_candidate_minus_flat": [
+    -0.007702567229169522,
+    0.0025701184350700626
+   ],
+   "no_worse_than_current": true,
+   "no_worse_than_flat": true,
+   "changed": true,
+   "brier_fair_flat": 0.014641713754143599,
+   "by_lead": {
+    "0": {
+     "rows": 2292,
+     "spills": 30,
+     "observed": 0.013089005235602094,
+     "mean_current": 0.025005802792321116,
+     "mean_candidate": 0.024636052511814912,
+     "brier_current": 0.013452856854275741,
+     "brier_candidate": 0.01328186698989042,
+     "brier_flat": 0.012917683177544477
+    },
+    "1": {
+     "rows": 2039,
+     "spills": 26,
+     "observed": 0.012751348700343305,
+     "mean_current": 0.021058901422265817,
+     "mean_candidate": 0.020703851793567252,
+     "brier_current": 0.010853044928886712,
+     "brier_candidate": 0.010727426952593048,
+     "brier_flat": 0.012588751806665556
+    },
+    "2": {
+     "rows": 1785,
+     "spills": 25,
+     "observed": 0.014005602240896359,
+     "mean_current": 0.02171361344537815,
+     "mean_candidate": 0.021322300793402176,
+     "brier_current": 0.012829178028011206,
+     "brier_candidate": 0.012734432846044261,
+     "brier_flat": 0.013809445346766161
+    },
+    "3": {
+     "rows": 1675,
+     "spills": 25,
+     "observed": 0.014925373134328358,
+     "mean_current": 0.025666985074626864,
+     "mean_candidate": 0.025339763537201666,
+     "brier_current": 0.012312715868656718,
+     "brier_candidate": 0.012203498523118944,
+     "brier_flat": 0.01470260637112942
+    },
+    "4": {
+     "rows": 1422,
+     "spills": 24,
+     "observed": 0.016877637130801686,
+     "mean_current": 0.04229472573839663,
+     "mean_candidate": 0.04190336928767694,
+     "brier_current": 0.02108261988045007,
+     "brier_candidate": 0.020874912581947545,
+     "brier_flat": 0.016592782495682672
+    }
+   },
+   "by_offset_band": {
+    "under 0.05": {
+     "rows": 6122,
+     "overflows": 198,
+     "spills": 87
+    },
+    "0.05-0.2": {
+     "rows": 2885,
+     "overflows": 53,
+     "spills": 36
+    },
+    "0.2 and over": {
+     "rows": 206,
+     "overflows": 4,
+     "spills": 7
+    }
+   },
+   "condition_1": true,
+   "condition_2": true,
+   "enough_data": true
+  },
+  "South West Water": {
+   "rows": 1636,
+   "spills": 190,
+   "observed": 0.11613691931540342,
+   "mean_current": 0.11487328850855746,
+   "mean_candidate": 0.1134177517031189,
+   "brier_current": 0.09565120185207825,
+   "brier_candidate": 0.09328735328955813,
+   "brier_flat": 0.10264913528733091,
+   "interval_candidate_minus_current": [
+    -0.004121888984958712,
+    -0.0008423993478796623
+   ],
+   "interval_week_candidate_minus_flat": [
+    -0.07784532348581683,
+    0.018295328545836133
+   ],
+   "interval2_candidate_minus_current": [
+    -0.006255418794867557,
+    0.00012037932958242482
+   ],
+   "interval2_candidate_minus_flat": [
+    -0.0789973025037732,
+    0.02345228856287858
+   ],
+   "no_worse_than_current": true,
+   "no_worse_than_flat": true,
+   "changed": true,
+   "brier_fair_flat": 0.10278490627161124,
+   "by_lead": {
+    "0": {
+     "rows": 390,
+     "spills": 52,
+     "observed": 0.13333333333333333,
+     "mean_current": 0.12994589743589743,
+     "mean_candidate": 0.12855115777828904,
+     "brier_current": 0.0933173156153846,
+     "brier_candidate": 0.09086375085046036,
+     "brier_flat": 0.11555555555555556
+    },
+    "1": {
+     "rows": 357,
+     "spills": 42,
+     "observed": 0.11764705882352941,
+     "mean_current": 0.10946918767507002,
+     "mean_candidate": 0.10807847099858217,
+     "brier_current": 0.09502589291316528,
+     "brier_candidate": 0.09276602941771475,
+     "brier_flat": 0.10380622837370239
+    },
+    "2": {
+     "rows": 328,
+     "spills": 36,
+     "observed": 0.10975609756097561,
+     "mean_current": 0.0955094512195122,
+     "mean_candidate": 0.0936506463958808,
+     "brier_current": 0.09299531600609755,
+     "brier_candidate": 0.0909002660652398,
+     "brier_flat": 0.0977096966091612
+    },
+    "3": {
+     "rows": 295,
+     "spills": 32,
+     "observed": 0.10847457627118644,
+     "mean_current": 0.08819830508474576,
+     "mean_candidate": 0.08647282766992163,
+     "brier_current": 0.09169021637288136,
+     "brier_candidate": 0.08959689389116018,
+     "brier_flat": 0.096707842573973
+    },
+    "4": {
+     "rows": 266,
+     "spills": 28,
+     "observed": 0.10526315789473684,
+     "mean_current": 0.1534875939849624,
+     "mean_candidate": 0.15265255611203069,
+     "brier_current": 0.10758004469924812,
+     "brier_candidate": 0.10457670556625004,
+     "brier_flat": 0.09418282548476455
+    }
+   },
+   "by_offset_band": {
+    "under 0.05": {
+     "rows": 756,
+     "overflows": 17,
+     "spills": 69
+    },
+    "0.05-0.2": {
+     "rows": 715,
+     "overflows": 13,
+     "spills": 51
+    },
+    "0.2 and over": {
+     "rows": 165,
+     "overflows": 3,
+     "spills": 70
+    }
+   },
+   "condition_1": true,
+   "condition_2": true,
+   "enough_data": true
+  },
+  "Southern Water": {
+   "rows": 2455,
+   "spills": 285,
+   "observed": 0.11608961303462322,
+   "mean_current": 0.045121588594704685,
+   "mean_candidate": 0.04383152040278802,
+   "brier_current": 0.10419117291649693,
+   "brier_candidate": 0.10382813561971989,
+   "brier_flat": 0.10261281478009465,
+   "interval_candidate_minus_current": [
+    -0.0005058980110825503,
+    -0.00019146695058280404
+   ],
+   "interval_week_candidate_minus_flat": [
+    -0.010055768168281182,
+    0.02289328523159681
+   ],
+   "interval2_candidate_minus_current": [
+    -0.0007715350466505255,
+    0.000196790785360132
+   ],
+   "interval2_candidate_minus_flat": [
+    -0.010254384981049391,
+    0.02391172196247186
+   ],
+   "no_worse_than_current": true,
+   "no_worse_than_flat": false,
+   "changed": true,
+   "brier_fair_flat": 0.10774762828591446,
+   "by_lead": {
+    "0": {
+     "rows": 703,
+     "spills": 63,
+     "observed": 0.08961593172119488,
+     "mean_current": 0.05102432432432433,
+     "mean_candidate": 0.04934632526393713,
+     "brier_current": 0.08030743671408248,
+     "brier_candidate": 0.07960971785484776,
+     "brier_flat": 0.08158491650293702
+    },
+    "1": {
+     "rows": 585,
+     "spills": 57,
+     "observed": 0.09743589743589744,
+     "mean_current": 0.039013504273504265,
+     "mean_candidate": 0.03776563861471998,
+     "brier_current": 0.0845936403931624,
+     "brier_candidate": 0.08433846670242495,
+     "brier_flat": 0.0879421433267587
+    },
+    "2": {
+     "rows": 467,
+     "spills": 55,
+     "observed": 0.11777301927194861,
+     "mean_current": 0.030477944325481798,
+     "mean_candidate": 0.029513764573373416,
+     "brier_current": 0.09931929096359741,
+     "brier_candidate": 0.09922817562356305,
+     "brier_flat": 0.10390253520351785
+    },
+    "3": {
+     "rows": 350,
+     "spills": 55,
+     "observed": 0.15714285714285714,
+     "mean_current": 0.019341428571428572,
+     "mean_candidate": 0.01863922919710529,
+     "brier_current": 0.14530015722857142,
+     "brier_candidate": 0.14527545317577456,
+     "brier_flat": 0.1324489795918367
+    },
+    "4": {
+     "rows": 350,
+     "spills": 55,
+     "observed": 0.15714285714285714,
+     "mean_current": 0.08879371428571428,
+     "mean_candidate": 0.08718959732552387,
+     "brier_current": 0.15031073702857142,
+     "brier_candidate": 0.14973849041660212,
+     "brier_flat": 0.1324489795918367
+    }
+   },
+   "by_offset_band": {
+    "under 0.05": {
+     "rows": 1636,
+     "overflows": 79,
+     "spills": 176
+    },
+    "0.05-0.2": {
+     "rows": 798,
+     "overflows": 38,
+     "spills": 98
+    },
+    "0.2 and over": {
+     "rows": 21,
+     "overflows": 1,
+     "spills": 11
+    }
+   },
+   "condition_1": true,
+   "condition_2": false,
+   "enough_data": true
+  },
+  "Thames Water": {
+   "rows": 10300,
+   "spills": 240,
+   "observed": 0.02330097087378641,
+   "mean_current": 0.028618475728155342,
+   "mean_candidate": 0.026790685334305717,
+   "brier_current": 0.0199927059815534,
+   "brier_candidate": 0.019756305692952524,
+   "brier_flat": 0.022758035630125364,
+   "interval_candidate_minus_current": [
+    -0.00038756423793504305,
+    2.5978571664408286e-05
+   ],
+   "interval_week_candidate_minus_flat": [
+    -0.021597582917314725,
+    0.002574425672904798
+   ],
+   "interval2_candidate_minus_current": [
+    -0.0004716010924931915,
+    0.00016427394103075868
+   ],
+   "interval2_candidate_minus_flat": [
+    -0.02149125108128644,
+    0.002465887275963701
+   ],
+   "no_worse_than_current": true,
+   "no_worse_than_flat": true,
+   "changed": true,
+   "brier_fair_flat": 0.022759176191912627,
+   "by_lead": {
+    "0": {
+     "rows": 2407,
+     "spills": 56,
+     "observed": 0.023265475695886995,
+     "mean_current": 0.03634802658911508,
+     "mean_candidate": 0.034068833032726335,
+     "brier_current": 0.01898793390527628,
+     "brier_candidate": 0.018404834316379803,
+     "brier_flat": 0.022724193336531095
+    },
+    "1": {
+     "rows": 2255,
+     "spills": 49,
+     "observed": 0.021729490022172948,
+     "mean_current": 0.02859676274944568,
+     "mean_candidate": 0.026735864833944602,
+     "brier_current": 0.017734342088691797,
+     "brier_candidate": 0.017554594964010534,
+     "brier_flat": 0.021257319285549237
+    },
+    "2": {
+     "rows": 2067,
+     "spills": 47,
+     "observed": 0.022738268021286888,
+     "mean_current": 0.02207576197387518,
+     "mean_candidate": 0.020510671396818617,
+     "brier_current": 0.018023265805515238,
+     "brier_candidate": 0.017960401741207527,
+     "brier_flat": 0.022221239188679007
+    },
+    "3": {
+     "rows": 1880,
+     "spills": 45,
+     "observed": 0.023936170212765957,
+     "mean_current": 0.017309468085106385,
+     "mean_candidate": 0.01600383496233291,
+     "brier_current": 0.021065069776595745,
+     "brier_candidate": 0.02108728118350306,
+     "brier_flat": 0.02336322996831145
+    },
+    "4": {
+     "rows": 1691,
+     "spills": 43,
+     "observed": 0.0254287403903016,
+     "mean_current": 0.038215552927261975,
+     "mean_candidate": 0.036172817934134543,
+     "brier_current": 0.025649646179775283,
+     "brier_candidate": 0.025331556339431915,
+     "brier_flat": 0.024782119552464243
+    }
+   },
+   "by_offset_band": {
+    "under 0.05": {
+     "rows": 5071,
+     "overflows": 95,
+     "spills": 99
+    },
+    "0.05-0.2": {
+     "rows": 5064,
+     "overflows": 93,
+     "spills": 122
+    },
+    "0.2 and over": {
+     "rows": 165,
+     "overflows": 3,
+     "spills": 19
+    }
+   },
+   "condition_1": true,
+   "condition_2": true,
+   "enough_data": true
+  },
+  "Wessex Water": {
+   "rows": 12471,
+   "spills": 382,
+   "observed": 0.030631064068639243,
+   "mean_current": 0.030161903616390023,
+   "mean_candidate": 0.028950409599601767,
+   "brier_current": 0.023572719670435408,
+   "brier_candidate": 0.02308965525257906,
+   "brier_flat": 0.029692801982662168,
+   "interval_candidate_minus_current": [
+    -0.001017417174305695,
+    -0.0001873751159478358
+   ],
+   "interval_week_candidate_minus_flat": [
+    -0.0315448234694723,
+    0.00014555304872386038
+   ],
+   "interval2_candidate_minus_current": [
+    -0.0011051660401756854,
+    -0.00012643839040873188
+   ],
+   "interval2_candidate_minus_flat": [
+    -0.033682023552792206,
+    0.0004593340257780303
+   ],
+   "no_worse_than_current": true,
+   "no_worse_than_flat": true,
+   "changed": true,
+   "brier_fair_flat": 0.029734597379258758,
+   "by_lead": {
+    "0": {
+     "rows": 2995,
+     "spills": 104,
+     "observed": 0.0347245409015025,
+     "mean_current": 0.04964484140233723,
+     "mean_candidate": 0.04805314947514918,
+     "brier_current": 0.024188320931552588,
+     "brier_candidate": 0.02320459949595214,
+     "brier_flat": 0.033518747160682386
+    },
+    "1": {
+     "rows": 2747,
+     "spills": 72,
+     "observed": 0.026210411357844923,
+     "mean_current": 0.03016934838005097,
+     "mean_candidate": 0.0288645358819115,
+     "brier_current": 0.019797557444484894,
+     "brier_candidate": 0.01933772051582445,
+     "brier_flat": 0.025523425694297476
+    },
+    "2": {
+     "rows": 2501,
+     "spills": 69,
+     "observed": 0.027588964414234307,
+     "mean_current": 0.022911195521791283,
+     "mean_candidate": 0.021860036350048222,
+     "brier_current": 0.019489921083566574,
+     "brier_candidate": 0.01920319857717459,
+     "brier_flat": 0.026827813456784425
+    },
+    "3": {
+     "rows": 2237,
+     "spills": 69,
+     "observed": 0.030844881537773806,
+     "mean_current": 0.01734917299955297,
+     "mean_candidate": 0.016428209819950777,
+     "brier_current": 0.02598366586946804,
+     "brier_candidate": 0.025764149447477496,
+     "brier_flat": 0.029893474820694505
+    },
+    "4": {
+     "rows": 1991,
+     "spills": 68,
+     "observed": 0.03415369161225515,
+     "mean_current": 0.024347865394274235,
+     "mean_candidate": 0.023309210995605463,
+     "brier_current": 0.0302750991160221,
+     "brier_candidate": 0.02997036411453854,
+     "brier_flat": 0.032987216961510114
+    }
+   },
+   "by_offset_band": {
+    "under 0.05": {
+     "rows": 6482,
+     "overflows": 144,
+     "spills": 178
+    },
+    "0.05-0.2": {
+     "rows": 5644,
+     "overflows": 115,
+     "spills": 198
+    },
+    "0.2 and over": {
+     "rows": 345,
+     "overflows": 7,
+     "spills": 6
+    }
+   },
+   "condition_1": true,
+   "condition_2": true,
+   "enough_data": true
+  },
+  "Yorkshire Water": {
+   "rows": 6337,
+   "spills": 128,
+   "observed": 0.020198832255010256,
+   "mean_current": 0.04863913523749408,
+   "mean_candidate": 0.04850218940844903,
+   "brier_current": 0.025140038791226133,
+   "brier_candidate": 0.02484272378182153,
+   "brier_flat": 0.019790839430544212,
+   "interval_candidate_minus_current": [
+    -0.0009195667702248147,
+    -7.106829468483382e-05
+   ],
+   "interval_week_candidate_minus_flat": [
+    0.0016357685106170488,
+    0.018220022245120975
+   ],
+   "interval2_candidate_minus_current": [
+    -0.001119018370007081,
+    1.5933395423638838e-05
+   ],
+   "interval2_candidate_minus_flat": [
+    -0.0008335436141438747,
+    0.02082889688183728
+   ],
+   "no_worse_than_current": true,
+   "no_worse_than_flat": false,
+   "changed": true,
+   "brier_fair_flat": 0.021274257576968915,
+   "by_lead": {
+    "0": {
+     "rows": 1494,
+     "spills": 38,
+     "observed": 0.025435073627844713,
+     "mean_current": 0.05253206157965194,
+     "mean_candidate": 0.05221068108374646,
+     "brier_current": 0.026447244933065595,
+     "brier_candidate": 0.02597665805628981,
+     "brier_flat": 0.024788130657390824
+    },
+    "1": {
+     "rows": 1380,
+     "spills": 25,
+     "observed": 0.018115942028985508,
+     "mean_current": 0.06667876811594203,
+     "mean_candidate": 0.06667248119837758,
+     "brier_current": 0.03435977003623189,
+     "brier_candidate": 0.03420207271080373,
+     "brier_flat": 0.017787754673387945
+    },
+    "2": {
+     "rows": 1267,
+     "spills": 22,
+     "observed": 0.017363851617995266,
+     "mean_current": 0.05366448303078137,
+     "mean_candidate": 0.05353833144417648,
+     "brier_current": 0.025413192367797946,
+     "brier_candidate": 0.02507204357909516,
+     "brier_flat": 0.017062348274983506
+    },
+    "3": {
+     "rows": 1155,
+     "spills": 22,
+     "observed": 0.01904761904761905,
+     "mean_current": 0.027746060606060607,
+     "mean_candidate": 0.027594490766405796,
+     "brier_current": 0.016523384043290044,
+     "brier_candidate": 0.01625694236095819,
+     "brier_flat": 0.018684807256235825
+    },
+    "4": {
+     "rows": 1041,
+     "spills": 21,
+     "observed": 0.020172910662824207,
+     "mean_current": 0.03620268972142171,
+     "mean_candidate": 0.036160316919781894,
+     "brier_current": 0.020269679097022094,
+     "brier_candidate": 0.02005504849834453,
+     "brier_flat": 0.01976596433821392
+    }
+   },
+   "by_offset_band": {
+    "under 0.05": {
+     "rows": 2677,
+     "overflows": 51,
+     "spills": 59
+    },
+    "0.05-0.2": {
+     "rows": 3275,
+     "overflows": 60,
+     "spills": 44
+    },
+    "0.2 and over": {
+     "rows": 385,
+     "overflows": 7,
+     "spills": 25
+    }
+   },
+   "condition_1": true,
+   "condition_2": false,
+   "enough_data": true
+  }
+ },
+ "changed": [
+  "Anglian Water",
+  "Northumbrian Water",
+  "Severn Trent Water",
+  "South West Water",
+  "Southern Water",
+  "Thames Water",
+  "Wessex Water",
+  "Yorkshire Water"
+ ],
+ "short": [
+  "Northumbrian Water"
+ ],
+ "failing_original": [
+  "Southern Water",
+  "Yorkshire Water"
+ ],
+ "verdict_original": "fails",
+ "pooled": {
+  "rows": 51963,
+  "spills": 1572,
+  "brier_candidate": 0.026587703461552176,
+  "brier_current": 0.026918812799876835,
+  "brier_flat": 0.028657182629856625,
+  "interval2_candidate_minus_current": [
+   -0.0005665717545321378,
+   -0.00017454307734791834
+  ],
+  "interval2_candidate_minus_flat": [
+   -0.012424803792469243,
+   0.0016402462350469105
+  ],
+  "better_than_current": true,
+  "better_than_flat": false
+ },
+ "clearly_worse": [
+  "Southern Water",
+  "Yorkshire Water"
+ ],
+ "verdict": "not enough data: extend the window to 2026-12-06, once"
+}
