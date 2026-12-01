@@ -468,9 +468,19 @@ function nextSteps(s, iso, spots, miles = 20) {
       : `${lower === 1 ? 'One place' : `${lower} places`} at low risk nearby` });
     const d = lowerDay(s, iso);
     if (d) out.push({ kind: 'day', date: d.date, label: `${capFirst(d.level)} risk here ${dayWord(d.date)}` });
-    if (!lower) out.push({ kind: 'nearby-none', label: `No listed place ${where} is at lower risk ${dayWord(iso)}` });
+    if (!lower) out.push({ kind: 'nearby-none', label: `No listed place ${where} is at lower risk ${dayWord(iso)}`, nearest: E.widened ? null : nearestLower(spots, s, iso, miles, l) });
   }
   return out;
+}
+// Where nothing within the reach is lower: the nearest place that is, by the same rule, out to the widest reach the
+// page offers (FAR_MILES, Elsewhere's largest chip). On November 2026's 08:00 issues, 325 of 1,348 raised place-days
+// showed no lower-risk place, and 231 of those had one within 40 miles (docs/ALTERNATIVES-NEARBY-2026-12.md). Null
+// beyond that, and where the reach has already widened to the nearest eight.
+const FAR_MILES = 40;
+function nearestLower(spots, s, iso, miles, l) {
+  if (miles >= FAR_MILES) return null;
+  const F = elsewhere(spots, s, iso, FAR_MILES, s.id, l);
+  return F.low.concat(F.lowerThan ? F.moderate : []).filter(r => r.km <= FAR_MILES * KM_PER_MILE).sort((a, b) => a.km - b.km)[0] || null;
 }
 
 // ------------------------------------------------------------------------------------------------ the waters, for browsing
@@ -609,7 +619,7 @@ function queryFor(r) {
 
 const api = { esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, waters, areas, tally, findSpots, postcodeKeys, findTowns, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, nearestLower, FAR_MILES, waters, areas, tally, findSpots, postcodeKeys, findTowns, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, decodeLine, VIEWS, figuresShown, testedRows };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;

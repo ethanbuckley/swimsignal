@@ -3692,3 +3692,25 @@ off (the line to Saved) and with a stubbed subscription (the button, a press, th
 Friday 4 December here", focus on Stop); Saved opened at Alerts from the link; the email form's empty-field message
 and a stubbed sign-up's request and reply. `tests/site_preview_alerts_port.test.cjs`, `tests/site_day_alert.test.cjs`,
 `tests/test_email_alerts.py`. **Not checked:** a real subscription or notification, Safari, a phone, dark mode.
+## The nearest at lower risk, where nothing within reach is (1 December 2026)
+
+New. `docs/ALTERNATIVES-NEARBY-2026-12.md`: in November 2026, on its 08:00 issues, 325 of 1,348 raised place-days showed
+no lower-risk place, and 231 of those had one within 40 miles. The line under the answer ended "See what is nearby",
+which then listed nothing lower.
+
+- **Where:** the answer's line "No listed place within 20 miles is at lower risk today" (`nextSteps`, `nearby-none`).
+- **What:** after it, "The nearest at lower risk is <place>, 21 miles west, at moderate risk.", the place a link to its
+  page on the same day. "Lower" is "Lower risk nearby"'s own rule (`elsewhere`: low, or moderate seen from high or very
+  high; never high; not under advice restricting swimming), so "never offers a spot at high or very high risk" (11
+  November) holds.
+- **How far:** 40 miles, Elsewhere's widest chip (`FAR_MILES`). Beyond it, or where the reach has already widened to the
+  nearest eight, the line stays as it was, with "See what is nearby".
+- **Follows** the postcode search's "No listed spot within 20 miles. The nearest is ..." (17 November). Reverses nothing.
+
+**Also fixed:** a place whose two files (its detail and its line upstream) both failed to load said "0 monitored storm
+overflows within 60 km upstream: none discharging now", which reads as none upstream. It now says the list could not be
+read, as it did when the line was empty.
+
+**Checked:** a local build of the forecast of 1 Dec 2026, 11:03, in the browser pane: Wharfe at Wilderness Carpark
+(very high today; nothing lower within 20 miles) names Bolton Abbey, 21 miles west, at moderate risk.
+`tests/site_preview.test.cjs`. **Not checked:** a phone, Safari, dark mode.
