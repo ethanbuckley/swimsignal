@@ -32,7 +32,7 @@
 @media (max-width: 800px) { :root { --fs-title: 30px; } }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-optical-sizing: auto; scroll-padding-top: 84px; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-optical-sizing: auto; scroll-padding-top: 84px; scroll-padding-bottom: 72px; }   /* bottom: the phone's tab bar, so a focused control is never under it */
 body { margin: 0; font: 400 var(--fs-body)/1.5 var(--font-text); color: var(--ink); background: var(--bg); }
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 a:hover { text-decoration-thickness: 2px; }
@@ -68,6 +68,10 @@ button { font: inherit; color: inherit; }
 
 /* ---------------------------------------------------------------- the opening */
 .opening { padding: 28px var(--gutter) 24px; background: var(--sky) url(../icons/fells.webp) center top / cover no-repeat; }
+/* Under 360 px the opening's words wrap to more lines and the cover-scaled hills rose behind "Places near me" (contrast
+   2.2:1 to 3.2:1, a review, 1 Dec 2026; rule 3: no words on the picture without a tile under them). There the picture
+   is drawn full width from the bottom, so the link sits on the pale water and the hills behind the search field. */
+@media (max-width: 359px) { .opening { background-size: 100% auto; background-position: center bottom; padding-bottom: 40px; } }
 .opening h1 { font: 600 var(--fs-title)/1.12 var(--font-display); letter-spacing: -.01em; }
 .lede { margin-top: 8px; max-width: 34em; color: var(--ink); }
 .ask { margin-top: 20px; max-width: 560px; }
@@ -133,7 +137,10 @@ button { font: inherit; color: inherit; }
 .area:hover .area-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .area-n { font-size: var(--fs-meta); color: var(--muted); }
 .credits { margin-top: 16px; font-size: var(--fs-meta); color: var(--muted); }
-.credits summary { cursor: pointer; min-height: 32px; display: inline-flex; align-items: center; }
+.credits summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--link); font-weight: 600; list-style: none; }
+.credits summary::-webkit-details-marker { display: none; }
+.credits summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-left: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+.credits[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
 .credits li { margin-top: 4px; }
 .issued { margin-top: 16px; font-size: var(--fs-meta); color: var(--muted); }
 
@@ -255,7 +262,7 @@ button { font: inherit; color: inherit; }
 .st { font-size: var(--fs-meta); color: var(--muted); }
 .st-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .is-spilling .st:first-of-type { color: var(--k-veryhigh); font-weight: 600; }
-.textbtn { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--link); font-size: var(--fs-meta); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+.textbtn { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--link); font-size: var(--fs-meta); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
 .textbtn .ic { width: 16px; height: 16px; }
 .more-box { font-size: var(--fs-meta); color: var(--ink); padding-bottom: 6px; }
 .key { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-meta); color: var(--muted); }
@@ -266,7 +273,7 @@ button { font: inherit; color: inherit; }
 
 /* Elsewhere on the day shown. */
 .chips { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.chip { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); font-size: var(--fs-note); font-weight: 600; cursor: pointer; }
+.chip { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); font-size: var(--fs-note); font-weight: 600; cursor: pointer; }
 .chip:hover { background: var(--hover); }
 .chip.on { background: var(--brand); border-color: var(--brand); color: var(--on-fill); }
 .chips .textbtn { margin-left: 4px; font-size: var(--fs-note); min-height: 40px; }
@@ -332,17 +339,19 @@ button { font: inherit; color: inherit; }
 .pv-pop { display: grid; gap: 2px; font-size: var(--fs-meta); line-height: 1.35; }
 .pv-pop b { font-size: var(--fs-note); }
 .pv-pop span:last-child { color: var(--muted); }
-/* Leaflet's own parts in the site's dress, as on the live map. */
-.leaflet-container a { color: var(--link); }
-.leaflet-container .leaflet-bar { border: 0; border-radius: var(--radius); background: var(--card); box-shadow: var(--lift); }
-.leaflet-container .leaflet-bar a { width: 36px; height: 36px; font: 600 var(--fs-head)/1.8 var(--font-text); color: var(--ink); background: var(--card); border-bottom: 1px solid var(--line); }
-.leaflet-container .leaflet-bar a:first-child { border-radius: var(--radius) var(--radius) 0 0; } .leaflet-container .leaflet-bar a:last-child { border-bottom: 0; border-radius: 0 0 var(--radius) var(--radius); }
-.leaflet-container .leaflet-bar a:hover, .leaflet-container .leaflet-bar a:focus { background: var(--hover); }
-@media (pointer: coarse) { .leaflet-container .leaflet-bar a { width: 44px; height: 44px; line-height: 2.2; } .leaflet-container a.leaflet-popup-close-button { width: 44px; height: 44px; line-height: 2.2; } .leaflet-popup-content { margin-right: 44px; } }
-.leaflet-container .leaflet-control-attribution { font-size: var(--fs-meta); color: var(--muted); background: rgba(246, 244, 238, .86); padding: 2px 6px; border-radius: var(--radius) 0 0 0; }
-.leaflet-popup-content-wrapper { border-radius: var(--radius); }
-.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--card); color: var(--ink); box-shadow: var(--lift); }
-.leaflet-tooltip { padding: 4px 8px; border-color: var(--card); border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: var(--lift); font-size: var(--fs-meta); }
+/* Leaflet's own parts in the site's dress, as on the live map. leaflet.css loads after this file and sets its own font
+   (Helvetica Neue), link colour and 30 px buttons, so each rule here carries .pv-map as well, and wins. */
+.pv-map.leaflet-container { font: var(--fs-meta)/1.4 var(--font-text); }
+.pv-map.leaflet-container a { color: var(--link); }
+.pv-map.leaflet-container .leaflet-bar { border: 0; border-radius: var(--radius); background: var(--card); box-shadow: var(--lift); }
+.pv-map.leaflet-container .leaflet-bar a { width: 36px; height: 36px; font: 600 var(--fs-head)/1.8 var(--font-text); color: var(--ink); background: var(--card); border-bottom: 1px solid var(--line); }
+.pv-map.leaflet-container .leaflet-bar a:first-child { border-radius: var(--radius) var(--radius) 0 0; } .pv-map.leaflet-container .leaflet-bar a:last-child { border-bottom: 0; border-radius: 0 0 var(--radius) var(--radius); }
+.pv-map.leaflet-container .leaflet-bar a:hover, .pv-map.leaflet-container .leaflet-bar a:focus { background: var(--hover); }
+@media (pointer: coarse) { .pv-map.leaflet-container .leaflet-bar a { width: 44px; height: 44px; line-height: 2.2; } .pv-map.leaflet-container a.leaflet-popup-close-button { width: 44px; height: 44px; line-height: 2.2; } .pv-map .leaflet-popup-content { margin-right: 44px; } }
+.pv-map.leaflet-container .leaflet-control-attribution { font-size: var(--fs-meta); color: var(--muted); background: rgba(246, 244, 238, .86); padding: 2px 6px; border-radius: var(--radius) 0 0 0; }
+.pv-map .leaflet-popup-content-wrapper { border-radius: var(--radius); }
+.pv-map .leaflet-popup-content-wrapper, .pv-map .leaflet-popup-tip { background: var(--card); color: var(--ink); box-shadow: var(--lift); }
+.pv-map .leaflet-tooltip { padding: 4px 8px; border-color: var(--card); border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: var(--lift); font-size: var(--fs-meta); }
 
 /* Saved: a row with a way to take it off the list, the lists, and the alerts. */
 .has-x { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; border-top: 1px solid var(--line); }
@@ -465,6 +474,9 @@ button { font: inherit; color: inherit; }
 #outing-clear { min-height: 44px; margin-right: 8px; }
 /* "Plan a swim here" and "Share as a picture" under a place's answer, and "Plan here" in a comparison's column. */
 .planhere { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+/* Below 960 px .first is display: contents, so its own children need the gutter (a review, 1 Dec 2026: "Plan a swim
+   here" and "Share as a picture" touched the screen's left edge). */
+@media (max-width: 959px) { .first > .planhere, .first > .clear-line, .first > .clear-msg { margin-left: var(--gutter); margin-right: var(--gutter); } }
 table.cmp thead th a.cmp-plan { min-height: 0; margin-top: 4px; font-size: var(--fs-meta); font-weight: 600; color: var(--link); text-decoration: underline; text-underline-offset: 2px; padding: 8px 0; }
 /* Saved, from the live site's own scripts: what changed since you last looked (since.js), each place's low-risk days
    (findwindow.js), and a list to share or one someone shared. */
@@ -761,7 +773,7 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
 }
 @media (min-width: 960px) {
   :root { --gutter: 32px; }
-  html { scroll-padding-top: 24px; }
+  html { scroll-padding-top: 24px; scroll-padding-bottom: 0; }
   .wide-only { display: inline-flex; }
   span.wide-only { display: inline; }
   .tabbar { display: none; }

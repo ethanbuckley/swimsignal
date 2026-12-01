@@ -318,3 +318,17 @@ def test_the_app_makes_its_own_addresses_from_one_root_and_asks_the_site_from_an
         assert line in app, line
     assert "new URL('sw.js', ROOT)" not in app
     assert "fetch(new URL(p, SITE_ROOT).href" in (ROOT / "src/dipcast/site/outingpack.js").read_text()
+
+
+def test_each_redesign_page_asks_for_its_first_picture_before_anything_else():
+    # The home page's sky by width, as the stylesheet draws it; a place's photo where its built page opens with one;
+    # nothing where there is neither (measured 1 Dec 2026: the picture was the largest paint, asked for late).
+    bs = _build_site()
+    shell = (bs.PREVIEW / "index.html").read_text()
+    home = bs.with_first_picture(shell, home=True)
+    assert home.index('href="icons/fells.webp" as="image" media="(max-width: 959px)" fetchpriority="high"') < home.index('href="preview/preview.css')
+    assert 'href="icons/fells-wide.webp" as="image" media="(min-width: 960px)"' in home
+    place = shell.replace('<div id="app">', '<div id="app"><figure class="hero"><img src="guides/photos/geograph-8120688.jpg" width="640" height="480" alt="">', 1)
+    out = bs.with_first_picture(place)
+    assert '<link rel="preload" href="guides/photos/geograph-8120688.jpg" as="image" fetchpriority="high">\n<link rel="stylesheet" href="preview/preview.css' in out
+    assert bs.with_first_picture(shell) == shell, "a place without a photo is unchanged"

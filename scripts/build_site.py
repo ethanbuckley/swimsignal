@@ -2871,6 +2871,28 @@ def classic_page(page: str) -> str:
     return re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + CLASSIC_NOTE, page, count=1)
 
 
+# The redesign's first large paint is a picture its stylesheet names (the opening's sky) or its built page holds (a
+# place's photo), so the browser asked for it only after the stylesheet, alongside 30 scripts. Measured 1 Dec 2026 on a
+# throttled phone (4x CPU, 150 ms, 1.6 Mbit/s): home LCP 2.84 s on the sky, a place with a photo 3.19 s on the photo,
+# whose text painted at 1.04 s. Each page's head now asks for its picture first, as the app's spot page does
+# (with_hero_first). The sky is asked for by width, as the stylesheet draws it: the narrow one under 960 px.
+PREVIEW_CSS_LINK = re.compile(r'<link rel="stylesheet" href="preview/preview\.css[^"]*">')
+SKY_PRELOADS = ('<link rel="preload" href="icons/fells.webp" as="image" media="(max-width: 959px)" fetchpriority="high">\n'
+                '<link rel="preload" href="icons/fells-wide.webp" as="image" media="(min-width: 960px)" fetchpriority="high">')
+
+
+def with_first_picture(page: str, home: bool = False) -> str:
+    """A redesign page whose head asks for its first large picture before anything else it loads: the sky on the
+    opening (home), or the photo a built place page opens with. Unchanged where there is neither."""
+    hero = None if home else HERO_SRC.search(page)
+    if not home and not hero:
+        return page
+    ask = SKY_PRELOADS if home else f'<link rel="preload" href="{hero.group(1)}" as="image" fetchpriority="high">'
+    if len(PREVIEW_CSS_LINK.findall(page)) != 1:
+        raise ValueError("preview/index.html should link preview/preview.css once, before which its picture is asked for")
+    return PREVIEW_CSS_LINK.sub(lambda m: ask + "\n" + m.group(0), page, count=1)
+
+
 def write_redesign(site: Path, results: list[dict], root: str, spot_cards: dict[str, str] | None = None, cards_v: str = "",
                    token: str | None = None, feeds: bool = False) -> int:
     """The redesign as the site (redesign_on): its opening at index.html, a page for each place at spot/<id>/, and
@@ -2881,7 +2903,7 @@ def write_redesign(site: Path, results: list[dict], root: str, spot_cards: dict[
     built, issued = prerender_preview(site, home=""), built_issue_time(site)
     head = page_meta(HOME_TITLE, DESCRIPTION, root, root, feed=("feed.xml", f"{BRAND} · every spot") if feeds else None)
     home = PREVIEW_TITLE.sub(lambda _: head, redesign_shell(page, "./", live=True), count=1)
-    (site / "index.html").write_text(with_counter(preview_built(home, built.get("home"), issued, home=True), token))
+    (site / "index.html").write_text(with_counter(with_first_picture(preview_built(home, built.get("home"), issued, home=True), home=True), token))
     for folder, title, blurb, noindex in (("plan", PLAN_TITLE, PLAN_DESCRIPTION, False), ("saved", SAVED_TITLE, SAVED_DESCRIPTION, True)):
         head = page_meta(title, blurb, f"{root}{folder}/", root, noindex=noindex)
         (site / folder).mkdir(exist_ok=True)
@@ -2892,8 +2914,8 @@ def write_redesign(site: Path, results: list[dict], root: str, spot_cards: dict[
             continue
         card = (f"cards/spot/{r['id']}.png?v={cards_v}", spot_cards[r["id"]]) if r["id"] in (spot_cards or {}) else None
         (site / "spot" / r["id"]).mkdir(parents=True, exist_ok=True)
-        (site / "spot" / r["id"] / "index.html").write_text(with_counter(
-            preview_place_page(page, r, root, (built.get("spots") or {}).get(r["id"]), card, issued, live=True), token))
+        (site / "spot" / r["id"] / "index.html").write_text(with_counter(with_first_picture(
+            preview_place_page(page, r, root, (built.get("spots") or {}).get(r["id"]), card, issued, live=True)), token))
         n += 1
     return n
 
