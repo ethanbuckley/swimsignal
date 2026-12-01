@@ -428,7 +428,8 @@ the whole window, 26 October to 6 December, and its conditions A to D decide.
   SHA-256 `64fb1700b15b4cd0342bda049d4b86c3d905608ce1f8829763ab7bd7ea79756f`. Opened read-only, for the stamps.
 - **Offsets:** SHA-256 `2662dcfa…e42e1b`, as frozen. **Lead maps:** `lead_calibration.json`, SHA-256
   `734202bc7f22af38…` (the statement's), and B's map, `fce6a1d1…`.
-- Each of these inputs had the same SHA-256 after the run. So did every file in the main checkout's `data/processed`.
+- Each of these inputs had the same SHA-256 after the run. So did the 26 JSON, pickle and CSV files at the top of the
+  main checkout's `data/processed`.
 - The output is `docs/COMPANY-CALIBRATION-TEST-2026-11-check-2026-11-22.json`, byte for byte (SHA-256 `38cd6f15…`).
   It holds the per-lead figures (`by_lead`) and the |offset| bands (`by_offset_band`) per company.
 - The scheduled run on 25 Nov stopped at its first command and did not run the check (its transcript, read 1 Dec). So
