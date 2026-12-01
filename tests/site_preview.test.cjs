@@ -902,6 +902,8 @@ test('a high river, a flood warning or a Thames stream warning is said in the an
 
 test('"Know this spot?" has its own rules, so its lines do not run together', () => {
   for (const rule of ['.know-list { list-style: none;', '.know-list li > span { display: block;', '.know-list a { display: inline-flex;']) assert.ok(CSS.includes(rule), rule);
+});
+
 // Counts that agree (a review of the live pages, 1 Dec 2026): Windermere at Lakeside YMCA said "All 2 overflows upstream
 // are expected to spill today" and then "6 monitored storm overflows ... 4 more overflows are upstream".
 test('where some overflows upstream weigh too little to count, both the answer and Upstream say which are counted', () => {
