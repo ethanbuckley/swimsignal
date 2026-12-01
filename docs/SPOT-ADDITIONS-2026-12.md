@@ -146,6 +146,17 @@ page (`source_date = "2025-08"`).
 **Tests.** `tests/test_spot_additions_2026_12.py`: the pin against its OS Open Names point, the distances to Sheep's Green
 and Grantchester, the access note, and the two places left out for overflow or level reasons.
 
+**Research files that read `spots.csv`.**
+- `prototypes/research-lab/lakes/reads.json` (exhibit 8) records `spots.csv`'s SHA-256 among its sources. Remade with
+  `scripts/lab_lake_reads.py`: only that hash changed.
+- The overflow ledger (`data/research/overflow_ledger.v1.json`, 17 Nov) must list every listed spot, by its test. Its
+  season figure (stage 2, run once) must match it overflow for overflow, by its own check. So adding a spot breaks one of
+  the two unless both are remade, and stage 2 is a run-once statement. A remake of the ledger on the same four inputs
+  (the hashes in its `inputs`, checked) was tried in scratch: it changed no existing overflow, group or spot, and added
+  the Lark's 10 overflows, one group and one spot. It was not kept, since it breaks stage 2's match. The ledger file
+  stays as it was, and `tests/test_overflow_ledger.py` names `lark-mildenhall` as listed after the ledger. A remake of
+  both, with the Lark, is a separate decision.
+
 **For a human:** the way into the water at Jubilee Fields, the bank, and any sign there.
 
 ## 4. Left out
@@ -198,3 +209,5 @@ eligible spots are the frozen list in `data/eval2027/spots.csv`, which this PR d
 1. Whether 29 November, the self-paced day, counts as the busiest recent day (section 1). If it does, do not merge.
 2. If it does not, merge on or after 7 December.
 3. Whether the byelaw at Wetherby Wilderness needs a look (section 5).
+4. Whether the overflow ledger and its season figure are remade with the Lark, or stay as the 17 Nov account (section 3).
+   Each later spot addition meets the same choice.
