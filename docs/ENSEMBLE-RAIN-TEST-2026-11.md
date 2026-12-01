@@ -276,6 +276,9 @@ The check:
 
 None yet. The window is open.
 
+**1 December 2026:** read once (the last section below). The minimum data was not met, so the window extends to
+3 Dec 2026 and the read that decides is on or after 5 Dec 2026. No condition is decided yet.
+
 ### The window's dates (written 21 Oct 2026, before any member was scored)
 
 Read from the forecast log in the `state` release of 21 Oct 2026 10:33 UTC (`forecast_overflows`, opened
@@ -312,3 +315,158 @@ results: no member has been compared with anything that happened.
 
 - **The log:** 8,830 overflow rows from the build, all with members. All 8,475 live-fed rows have three
   finite values.
+
+### The first read, 1 December 2026: minimum data not met, the window extends to 3 Dec
+
+**Verdict: none.** The sanity checks pass. The minimum data is not met: 294 units for question 1 against
+300. Under "The window" the window extends by 14 days, once, to target day 3 Dec 2026. The read that decides
+is on or after 5 Dec 2026. Nothing changes on the site.
+
+Run on 1 Dec 2026 from main's commit `12db8239`, with scratch `DIPCAST_ROOT` and `DIPCAST_STATE`.
+
+**Inputs.** Both opened read-only. Their SHA-256 hashes were the same before and after the run.
+- `dipcast.duckdb` from the `state` release, updated 1 Dec 2026 06:37 UTC, 461,647,872 bytes, SHA-256
+  beginning `64fb1700b15b4cd0`.
+- The published `data/verification_live.csv`, last modified 1 Dec 2026 06:37 UTC, 16,514,890 bytes,
+  SHA-256 beginning `e788498ad8e34f1b`.
+
+**Command.** `python scripts/ensemble_rain_check.py --db dipcast.duckdb --scored verification_live.csv
+--start 2026-10-23 --end 2026-11-19 --out ens-check.json`. The script has not changed since the statement
+(`e460af5`). The output is saved beside this file as `ENSEMBLE-RAIN-TEST-2026-11-read-2026-12-01.json`.
+
+**Change rules: no change inside the window.**
+- Spill model and lead calibration. Every logged overflow row with an issue day from 15 Oct to 1 Dec
+  carries the stamp `spill=808da63d;cal=9b3cc24c`. The full git log of `spill_model.pkl` ends on 13 Sep and
+  that of `lead_calibration.json` on 16 Sep. Their SHA-256 hashes still begin `faa7917e2be725a9` and
+  `734202bc7f22af38`. Lead calibration B failed its read on 16 Nov and was not adopted. Soil moisture (#361,
+  26 Oct) changed only the stamp's E. coli part (`e601ea37` to `f70c7723`). So there is no change date to
+  write, and no before-and-after split.
+- Ensemble. Every member list logged for the window's target days has three places (2,653,495 rows) or
+  is missing (340), so the number of members did not change. The model name in the code has not changed
+  since `3f74486`. The window does not end early.
+
+**Rows.**
+- 74,039 scored rows. 73,919 have three finite members. The other 120 have a log row but not three
+  values: 32 at lead 0 on 10 Nov, 44 at lead 2 on 12 Nov and 44 at lead 4 on 14 Nov. They are left out of
+  both sides.
+- Only 15 of the 28 target days have scored rows: 23 and 24 Oct, 27 Oct to 1 Nov, and 6, 7, 8, 10, 12, 14
+  and 18 Nov. The published file has none for 25 and 26 Oct, 2 to 5 Nov, or 9, 11, 13, 15, 16, 17 and
+  19 Nov. Why was not checked here. The live-status shadow's read of 23 Nov found no build by 08:00 on issue
+  days 25 and 26 Oct, and traced 19 to 21 Nov to the scorer's coverage rules.
+- Three days hold most of the spills at leads 2 to 4: 23 Oct 972, 24 Oct 1,260 and 18 Nov 840, so 3,072
+  of 3,675.
+
+**Sanity checks: both pass.**
+- The joined p against the CSV's `forecast_calibrated`: mean absolute difference 0.000024 (limit 0.0005).
+- Rows with members at leads 2 to 4: 99.8%, 41,983 of 42,071 (limit 80%).
+
+**Minimum data: not met.**
+
+| | Needed | Found | |
+|---|---|---|---|
+| Rows with a spill at leads 2 to 4, with members | 500 | 3,675 | met |
+| Units for question 1 | 300 | 294 | short by 6 |
+
+322 cells of company, target day and lead hold rows. The 28 with fewer than 20 rows are all Northumbrian's,
+which keeps 5 of its 33. Most of the shortfall is the 13 target days with no scored rows: a day with rows
+gave 8 to 27 units at the deciding leads.
+
+#### The conditions on these rows: computed, not decided
+
+The script computes every condition whatever the minimum data. With the minimum unmet, none of these
+decides anything, and nothing switches on them. They are written down so the 5 Dec read can be set beside
+them. These target days are part of that read too.
+
+Question 1: 294 units at leads 2 to 4, 228 of them with a spill. The day bootstrap draws from 15 target days.
+
+| | Estimate | 95% interval | Would pass? |
+|---|---|---|---|
+| S1: Spearman of S with E | 0.699 | 0.491 to 0.777 | yes |
+| S2: partial Spearman of S with E, given V | 0.280 | 0.110 to 0.438 | yes |
+| For reference: Spearman of V with E | 0.786 | | |
+
+Question 2: 41,983 rows at leads 2 to 4, 3,675 with a spill.
+
+| | Rows | Spills | Brier(p) | Brier(mean) | Mean / p | Would pass? |
+|---|---|---|---|---|---|---|
+| M1: all rows | 41,983 | 3,675 | 0.05932 | 0.05500 | 0.927 | yes |
+| M2: lead 2 | 14,050 | 1,137 | 0.04922 | 0.04779 | 0.971 | yes |
+| M2: lead 3 | 14,008 | 1,255 | 0.05943 | 0.05656 | 0.952 | yes |
+| M2: lead 4 | 13,925 | 1,283 | 0.06940 | 0.06070 | 0.875 | yes |
+
+Brier(mean) − Brier(p), all rows: −0.00432, day-bootstrap interval −0.00974 to −0.00021 (reported, not
+deciding).
+
+M3: all nine companies have at least 50 spills at leads 2 to 4, so it applies to each. It would pass at all
+nine.
+
+| Company | Rows | Spills | Brier(p) | Brier(mean) | Mean / p |
+|---|---|---|---|---|---|
+| Anglian | 6,126 | 253 | 0.03741 | 0.03682 | 0.984 |
+| Northumbrian | 516 | 63 | 0.08272 | 0.07749 | 0.937 |
+| Severn Trent | 5,864 | 239 | 0.03226 | 0.02932 | 0.909 |
+| South West | 1,142 | 230 | 0.11882 | 0.10622 | 0.894 |
+| Southern | 2,220 | 485 | 0.14165 | 0.12561 | 0.887 |
+| Thames | 7,234 | 418 | 0.04898 | 0.04403 | 0.899 |
+| United Utilities | 5,455 | 771 | 0.08073 | 0.07761 | 0.961 |
+| Wessex | 8,932 | 774 | 0.05358 | 0.05032 | 0.939 |
+| Yorkshire | 4,494 | 442 | 0.06809 | 0.06232 | 0.915 |
+
+#### Reported, not deciding
+
+Each lead alone. "Over 1.02" names the companies, among those with 50 or more spills at that lead, where
+Brier(mean) is above 1.02 × Brier(p).
+
+| Lead | Units | Spearman S, E | Partial, given V | Rows | Brier(p) | Brier(mean) | Over 1.02 |
+|---|---|---|---|---|---|---|---|
+| 0 | 115 | 0.653 (0.440 to 0.762) | 0.253 (0.085 to 0.404) | 16,583 | 0.04940 | 0.04824 | Anglian, South West |
+| 1 | 107 | 0.613 (0.392 to 0.766) | 0.146 (−0.045 to 0.374) | 15,353 | 0.04900 | 0.04662 | South West, Southern, United Utilities |
+| 2 | 98 | 0.685 (0.352 to 0.826) | 0.181 (−0.084 to 0.453) | 14,050 | 0.04922 | 0.04779 | South West |
+| 3 | 98 | 0.712 (0.447 to 0.823) | 0.378 (0.146 to 0.568) | 14,008 | 0.05943 | 0.05656 | United Utilities |
+| 4 | 98 | 0.694 (0.534 to 0.790) | 0.305 (0.136 to 0.491) | 13,925 | 0.06940 | 0.06070 | none |
+
+Where the headline sits, the members' range and each member's Brier score, members in the order logged:
+
+| Lead | Headline inside the range | Mean width | Brier(p) | Member 1 | Member 2 | Member 3 |
+|---|---|---|---|---|---|---|
+| 0 | 28.5% | 0.030 | 0.04940 | 0.04919 | 0.04967 | 0.04900 |
+| 1 | 32.8% | 0.036 | 0.04900 | 0.04838 | 0.04829 | 0.04751 |
+| 2 | 39.4% | 0.052 | 0.04922 | 0.04873 | 0.04985 | 0.05258 |
+| 3 | 45.6% | 0.061 | 0.05943 | 0.05643 | 0.05836 | 0.06316 |
+| 4 | 44.5% | 0.073 | 0.06940 | 0.06082 | 0.06410 | 0.06697 |
+
+**Rain against ERA5-Land: not fetched.** The statement fetches it after the window, and the window now ends
+3 Dec. Fetching now would spend the calls twice. No Open-Meteo request was made for this read. For the 5 Dec
+read: the 1,328 scored overflows sit in 322 rain cells, so 33 requests and 322 weighted calls. `--era5`
+needs an overflow table with the overflows' own positions. The `state` release does not hold one, and the
+log's `lat` and `lon` are the spot's. A day the archive does not yet hold drops out of the comparison
+(`era5_daily` needs 20 hours of a day).
+
+**Seen while checking (exploration on these rows, not conditions).**
+- At leads 2 to 4 the headline sits above the members' range on 26% of rows and below it on 31%. In the
+  one local build of 18 Oct it sat inside on 65% to 70%.
+- The observed spill rate at leads 2 to 4 is 0.0875. The headline's mean is 0.0751 and the members'
+  mean 0.0797. At leads 3 and 4 the members' mean is nearer the observed rate: 0.0792 and 0.0813 against
+  0.0896 and 0.0921, where the headline gives 0.0706 and 0.0754. Inferred, not checked: part of the
+  members' gain may come from a higher level on wet days rather than better ranking.
+- The gain sits on a few wet days. The members' mean lowers the summed squared error at leads 2 to 4 by
+  181.4. Of that, 18 Nov gives 102.9, 24 Oct 51.4 and 12 Nov 23.2. Six of the 15 days go the other way,
+  most on 27 and 28 Oct (−9.5 and −6.7).
+- With 15 target days the day bootstrap has 15 clusters to draw. The upper end of the M1 interval is
+  −0.00021, close to zero.
+
+#### What follows
+
+- **Now.** No verdict, so nothing changes. The band stays on days 3 to 5, display only. The headline stays
+  on the single forecast. No row from target days 20 Nov to 3 Dec was read for this record.
+- **The read that decides.** On or after 5 Dec 2026, the same command with `--end 2026-12-03`, on that
+  day's `state` release and published CSV. Inferred from the 8 to 27 units a day above: one more scored
+  target day with members at leads 2 to 4 would likely bring the units past 300.
+- **Then, as stated.** If the minimum is met, the conditions decide. S1 and S2 pass: the band stays, and
+  the "forecast confidence" words can be built as their own task with Ethan's wording. S1 or S2 fails: the
+  band comes off the page and the members stay in the log. M1, M2 and M3 all pass: the headline at leads 2
+  to 4 switches to the members' mean, with p kept where a build has no members; that switch ships as its
+  own PR, not in the read's PR. If either count is still short on 5 Dec, the test is inconclusive: no
+  switch, the band stays display only, and Ethan decides whether to run a second window.
+- **Owner and budget.** Research sessions. The rain comparison at that read: 33 archive requests, about
+  322 calls.
