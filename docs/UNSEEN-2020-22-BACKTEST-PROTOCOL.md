@@ -317,3 +317,205 @@ The statement above, the harness and its tests are commit **`dcee12a6`**
 (`dcee12a6522905188bd16a4e690b23fb51ff8faf`), pushed to `claude/unseen-2020-22-backtest` at 13:33 UTC on
 1 December 2026. At that time no 2020-22 forecast had been computed and no 2020-22 label had been joined to one. The
 run uses a `git archive` of that commit.
+
+## Results
+
+Run once, 1 December 2026, on this Mac, from a `git archive` of `dcee12a6`. The harness did not change after that
+commit. No other heavy run was going (`pgrep`: one `gh` polling loop from another session).
+
+| Stage | UTC | Time, peak memory | Exit |
+|---|---|---|---|
+| `reproduce --year 2023` | 13:33 | 7 s, 1.4 GB | 0 |
+| `run --year 2022` | 13:34:00 to 13:34:32 | 31 s, 1.4 GB | 0 |
+| `run --year 2023` | 13:34:41 to 13:35:23 | 42 s, 1.7 GB | 0 |
+
+Open-Meteo calls: 0. Downloads: 0. The shared inputs' fingerprint was `f40d3d97…` before the count stage and after
+the 2023 run. The scratch root and state stayed empty. Tables beside this file, one set per year:
+- `-2022-scores.csv`, `-2023-scores.csv`: Brier, AUC, log loss, ECE, mean forecast, per lead, company and predictor,
+  on all rows and on the rows P and R both cover;
+- `-intervals.csv`: every difference with the two-way and the week-only interval;
+- `-calibration.csv`: rows at a chance of 0.40 or more, observed over forecast, by spilling at issue or not;
+- `-warnings.csv`, `-monthly.csv`, `-checks.json` (inputs, row counts, status-unknown counts, the bar cell by cell);
+- `-reproduce-2023.json` (the row check) and `-inventory.json` (step 1).
+
+**Every 2022 figure below is unseen. Every 2023 figure is not unseen. Every 2026 figure quoted for comparison is
+development.**
+
+### Checks
+
+- Every model file, the annual returns, the three event files and both rain file lists matched the stated SHA-256.
+- Rows equalled the count stage: 342,735 Northumbrian and 300,030 Wessex rows in 2022.
+- **The row check agreed with #259.** On the 2023 rows, base rates equal #259's exactly at all three companies. D2's
+  Brier is 0.052885 against #259's 0.052884 (Northumbrian), 0.057786 against 0.057786 (Wessex) and 0.060249 against
+  0.060249 (Thames): differences of 0.0000006, 0.00000002 and 0.
+- Every 2022 row went to v2 under regional-v1 (642,765 of 642,765).
+- Status unknown, so on the fallback: 917 rows at lead 0 to 1,441 at lead 4 (2022), as counted.
+- Every predictor gave a finite forecast on every row.
+- Rows where P and R both have a chance: 640,873 of 642,765 at lead 0 to 633,829 at lead 4. The rows lost are the
+  first days of January.
+
+### Verdict, 2022 (unseen)
+
+**All three candidates pass the bar at Northumbrian and at Wessex.** Every one of the 36 deciding cells lies wholly
+below zero. The closest to zero is regional-v1 against production at Wessex: −0.0025 [−0.0045, −0.0007]. The
+week-only intervals also lie below zero in every cell.
+
+Brier difference, candidate minus reference, 95% two-way interval (overflow and ISO week). Negative is better.
+
+| Candidate | Company | Lead 1 vs production | Lead 1 vs P | Lead 1 vs R | Lead 2 vs production | Lead 2 vs P | Lead 2 vs R | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| regional-v1 | Northumbrian | −0.0025 [−0.0044, −0.0010] | −0.0102 [−0.0163, −0.0057] | −0.0093 [−0.0147, −0.0052] | −0.0025 [−0.0044, −0.0010] | −0.0112 [−0.0184, −0.0061] | −0.0090 [−0.0146, −0.0049] | **pass** |
+| regional-v1 | Wessex | −0.0025 [−0.0045, −0.0007] | −0.0082 [−0.0128, −0.0047] | −0.0085 [−0.0128, −0.0050] | −0.0025 [−0.0045, −0.0007] | −0.0102 [−0.0157, −0.0058] | −0.0086 [−0.0130, −0.0051] | **pass** |
+| live status | Northumbrian | −0.0036 [−0.0059, −0.0016] | −0.0113 [−0.0178, −0.0064] | −0.0103 [−0.0162, −0.0057] | −0.0032 [−0.0056, −0.0012] | −0.0119 [−0.0193, −0.0065] | −0.0096 [−0.0155, −0.0052] | **pass** |
+| live status | Wessex | −0.0074 [−0.0121, −0.0037] | −0.0131 [−0.0196, −0.0078] | −0.0134 [−0.0199, −0.0078] | −0.0065 [−0.0107, −0.0031] | −0.0142 [−0.0213, −0.0083] | −0.0125 [−0.0188, −0.0072] | **pass** |
+| combined-v1 | Northumbrian | −0.0032 [−0.0059, −0.0012] | −0.0110 [−0.0178, −0.0060] | −0.0100 [−0.0164, −0.0052] | −0.0030 [−0.0058, −0.0008] | −0.0116 [−0.0195, −0.0061] | −0.0094 [−0.0158, −0.0047] | **pass** |
+| combined-v1 | Wessex | −0.0072 [−0.0119, −0.0035] | −0.0129 [−0.0194, −0.0077] | −0.0132 [−0.0199, −0.0076] | −0.0063 [−0.0106, −0.0027] | −0.0139 [−0.0211, −0.0081] | −0.0123 [−0.0188, −0.0070] | **pass** |
+| *Both together (reported)* | | | | | | | | |
+| regional-v1 | both | −0.0025 [−0.0040, −0.0012] | −0.0093 [−0.0141, −0.0056] | −0.0089 [−0.0130, −0.0054] | −0.0025 [−0.0040, −0.0012] | −0.0108 [−0.0164, −0.0065] | −0.0088 [−0.0130, −0.0053] | pass |
+| live status | both | −0.0054 [−0.0082, −0.0031] | −0.0121 [−0.0179, −0.0077] | −0.0117 [−0.0171, −0.0073] | −0.0047 [−0.0074, −0.0026] | −0.0129 [−0.0192, −0.0081] | −0.0110 [−0.0161, −0.0067] | pass |
+| combined-v1 | both | −0.0051 [−0.0079, −0.0028] | −0.0119 [−0.0177, −0.0074] | −0.0115 [−0.0168, −0.0070] | −0.0045 [−0.0072, −0.0023] | −0.0127 [−0.0191, −0.0078] | −0.0108 [−0.0159, −0.0064] | pass |
+
+### The Brier scores behind it (2022, unseen, lead 1)
+
+| Company | Rows | Base rate | regional-v1 | live status | combined-v1 | Production | D2 | P | R |
+|---|---|---|---|---|---|---|---|---|---|
+| Northumbrian | 342,735 | 0.053 | 0.0379 | **0.0368** | 0.0371 | 0.0404 | 0.0387 | 0.0481 | 0.0471 |
+| Wessex | 300,030 | 0.050 | 0.0338 | **0.0288** | 0.0290 | 0.0362 | 0.0349 | 0.0419 | 0.0422 |
+| Both | 642,765 | 0.052 | 0.0360 | **0.0331** | 0.0333 | 0.0384 | 0.0369 | 0.0452 | 0.0448 |
+
+P and R are on the rows both cover. Against production, lead 1: live status is 8.8% lower at Northumbrian and 20.5%
+lower at Wessex; combined-v1 8.0% and 19.9%; regional-v1 6.2% and 6.8%.
+
+| Company | ECE: regional-v1 / live status / combined-v1 / production | AUC: the same four | Mean forecast: the same four |
+|---|---|---|---|
+| Northumbrian | 0.014 / 0.013 / 0.015 / 0.027 | 0.905 / 0.915 / 0.916 / 0.904 | 0.039 / 0.040 / 0.041 / 0.026 |
+| Wessex | 0.008 / 0.004 / 0.007 / 0.019 | 0.935 / 0.950 / 0.951 / 0.925 | 0.043 / 0.047 / 0.044 / 0.032 |
+
+**By lead, both companies (2022, unseen):** live status 0.0294, 0.0331, 0.0337, 0.0346, 0.0348 at leads 0 to 4;
+combined-v1 0.0297, 0.0333, 0.0339, 0.0347, 0.0347; regional-v1 0.0360 and production 0.0384 at every lead. Against
+production every candidate is below zero at every lead at both companies (`-2022-intervals.csv`). At Northumbrian the
+status candidates' lead-3 and lead-4 gains are about the size of regional-v1's (−0.0020 to −0.0022 against −0.0025).
+
+**Against 2026 (development), lead 1 against production:** live status −0.0077 at Northumbrian and −0.0150 at
+Wessex (#639); combined-v1 −0.0083 and −0.0153 (#666); routing alone −0.0059 and −0.0061 (#666). The 2022 gains
+are 39% to 49% of those. Base rates: Northumbrian 0.053 in both; Wessex 0.050 in 2022 against 0.066 in January to
+August 2026.
+
+### Calibration at the top (2022, unseen, reported)
+
+Rows with a chance of 0.40 or more at lead 1, both companies:
+
+| Predictor | Rows | Mean forecast | Observed rate | Observed over forecast |
+|---|---|---|---|---|
+| regional-v1 | 15,464 | 0.602 | 0.619 | 1.03 |
+| live status | 19,588 | 0.646 | 0.645 | 1.00 |
+| combined-v1 | 19,751 | 0.660 | 0.636 | 0.96 |
+| Production | 7,708 | 0.592 | 0.716 | **1.21** |
+| D2 | 16,621 | 0.591 | 0.577 | 0.98 |
+
+- **Here production's top chances are too low, not too high.** Observed over forecast is 1.34 at Northumbrian and
+  1.12 at Wessex. The review's over-warning was on the live record, with forecast rain and the lead map. This test
+  has neither, so it does not reproduce that finding and cannot say whether the candidates fix it.
+- **Not spilling at issue** (15,513 live-status rows): live status 1.02, combined-v1 0.97, regional-v1 0.99,
+  production 1.17.
+- **Spilling at issue**, where the status lifts the chance: live status 0.94 overall, but **0.80 at Northumbrian**
+  (1,351 rows: mean forecast 0.73, observed 0.58), and combined-v1 0.77 there (1,359 rows). So at Northumbrian a
+  running spill lifts the next days' chances further than 2022 bore out. At Wessex both are 1.01 to 1.03.
+
+### Warnings at 0.40 (2022, unseen, reported)
+
+Lead 1. Hit rate is the share of spill-days warned of; false-alarm share is the share of warnings with no spill.
+
+| Predictor | Both: hit rate / false alarms | Northumbrian | Wessex |
+|---|---|---|---|
+| regional-v1 | 29% / 38% | 25% / 38% | 33% / 39% |
+| live status | 38% / 36% | 31% / 39% | 47% / 33% |
+| combined-v1 | 38% / 36% | 32% / 41% | 45% / 32% |
+| Production | 17% / 28% | 14% / 21% | 20% / 33% |
+| P as a yes/no rule | 41% / 75% | 37% / 78% | 46% / 70% |
+| R as a yes/no rule | 56% / 80% | 47% / 79% | 66% / 80% |
+
+The candidates warn of about twice the share of spill-days. At Northumbrian their false-alarm share is also higher
+than production's (38 to 41% against 21%). At Wessex it is 32% and 33% for the status candidates and 39% for
+regional-v1, against production's 33%. R's fitted chance never
+reaches 0.40, so it is shown only as a yes/no rule.
+
+### The candidates against each other (2022, unseen, reported)
+
+| Comparison, both companies | Lead 0 | Lead 1 | Lead 2 | Lead 4 |
+|---|---|---|---|---|
+| combined-v1 minus live status | +0.0003 [−0.0001, +0.0007] | +0.0003 [−0.0001, +0.0007] | +0.0002 [−0.0002, +0.0007] | −0.0001 [−0.0007, +0.0005] |
+| live status minus regional-v1 | −0.0066 [−0.0094, −0.0042] | −0.0029 [−0.0045, −0.0015] | −0.0022 [−0.0037, −0.0010] | −0.0012 [−0.0023, −0.0002] |
+| D2 minus production | −0.0015 [−0.0028, −0.0004] | the same | the same | the same |
+
+- **combined-v1 is not shown better than live status.** Its point estimate is slightly higher at leads 0 to 2. v2's
+  base under the status adds nothing measurable here, as on 2026 (#666).
+- **Live status is lower than regional-v1** at every lead for both together. At Northumbrian alone that holds at
+  leads 0 and 1 only; at leads 3 and 4 regional-v1 is level or slightly lower (intervals span zero).
+- D2 alone is lower than production (−0.0015; Wessex alone −0.0014 [−0.0033, +0.0005]). So part of live status's
+  gain is D2's base, as #639 found on 2026.
+
+### By month (2022, unseen, lead 1, both companies, reported)
+
+The gain over production sits in the wet months. Live status against production: January 0.0135 against 0.0173,
+February 0.0294 against 0.0343, November 0.0719 against 0.0905, December 0.0501 against 0.0668. From May to August
+all five model predictors are within 0.0017 of each other, and in August production is lowest (0.0188 against live
+status 0.0193).
+
+### 2023 (not unseen, reported apart, deciding nothing)
+
+All three candidates pass the same bar at Northumbrian and Wessex. At Thames (alert-stream labels) live status and
+combined-v1 pass; **regional-v1 is inconclusive at Thames**: lower than production and R, but not shown lower than P
+(lead 1 −0.0014 [−0.0076, +0.0042]; lead 2 −0.0046 [−0.0108, +0.0009]). Lead 1 against production: live status
+−0.0091 (Northumbrian), −0.0203 (Wessex), −0.0270 (Thames); regional-v1 −0.0036, −0.0059, −0.0085. Production's top
+chances were again too low (observed over forecast 1.32 at chances of 0.40 or more, three companies together); live
+status 1.04. These rows are not unseen (#259 scored D2 on them; production was fitted on United Utilities 2023).
+
+### What is established
+
+Measured on Northumbrian and Wessex 2022, a year no model and no choice in these candidates had used (**unseen**):
+- Each of regional-v1, live status and combined-v1 beats production, same-day persistence and the 10 mm rain rule at
+  leads 1 and 2, at each company, with every two-way interval below zero. With known rain.
+- The gains over production are smaller than on 2026 (development): 39% to 49% of them. Live status gains most
+  (8.8% at Northumbrian, 20.5% at Wessex at lead 1); regional-v1 least (6.2% and 6.8%).
+- The candidates' chances are better calibrated than production's (ECE 0.004 to 0.015 against 0.019 and 0.027).
+- combined-v1 is not shown better than live status alone.
+
+### What is inferred, not tested
+
+- *Forecast rain.* Every lead here reads known rain. #639 and #666 found similar gains with archived forecast rain on
+  2026 (development), but Northumbrian had no forecast-rain rows there either.
+- *Polls.* The status here is the company's complete record. The site would read polls, which have not given a known
+  status since 27 Oct 2026 (#708).
+- *The over-warning.* The review's over-warning at the top is not reproduced here; production's top chances are too
+  low on reanalysis rain. *Inferred:* the over-warning comes from the forecast rain or the lead map. Not measured here.
+- *The offsets.* They were fitted on 2024-25 and still beat production's pooled layer on 2022, but the size of any
+  cost from overflows that changed since was not measured.
+
+### What follows, as stated
+
+**Pass, for every candidate at both companies.** This is the confirmation the workflow's "Limited forecast" route
+asks for, at Northumbrian and Wessex, for leads 1 and 2 with known rain. It supports a **limited release of one
+candidate at those two companies on Ethan's switch**, with its shadow kept as monitoring, not as a gate. This record
+does not pick the candidate. The facts for that choice:
+
+| | regional-v1 | live status | combined-v1 |
+|---|---|---|---|
+| Lead 1 gain over production, 2022 (unseen) | −0.0025 at both | −0.0036 N, −0.0074 W | −0.0032 N, −0.0072 W |
+| Needs a polled status | No | Yes | Yes |
+| Switch that exists | None (shadow logger only, #490) | `DIPCAST_LIVE_STATUS`, off, all nine companies (#639) | None (shadow logger only, #686) |
+| Blocker | None found here | No known polled status since 27 Oct (#708); faster builds wait on Ethan (#800) | The same |
+
+- **Next deliverable:** a separate PR, after Ethan names the candidate: that candidate behind a switch that is off by
+  default and limited to Northumbrian and Wessex, production elsewhere, with a stated rollback. Not built in this PR.
+- **Nothing changes for United Utilities, Thames or the other five companies.** No unseen year exists for them here.
+  Thames's 2023 result above decides nothing.
+- **Northumbrian, running spills:** the status candidates' chances of 0.40 or more at overflows spilling at issue were
+  too high (0.80 and 0.77 observed over forecast). A release there should report this line in its monitoring.
+
+Nothing was switched, refitted or rerun. No live switch, threshold, issued forecast, shadow log or frozen window was
+touched.
+
+## Changes after this statement
+
+None.

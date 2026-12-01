@@ -1263,6 +1263,13 @@
    "branch": "claude/build-cadence",
    "branch_exists": true,
    "date": "2026-12-01"
+  },
+  "807": {
+   "n": 807,
+   "state": "open",
+   "branch": "claude/unseen-2020-22-backtest",
+   "branch_exists": true,
+   "date": "2026-12-01"
   }
  },
  "entries": [
@@ -1479,6 +1486,34 @@
    "prs": [
     666,
     686
+   ]
+  },
+  {
+   "id": "unseen-2022-spill-backtest",
+   "title": "Unseen 2022: regional routing, live status and the combined candidate at Northumbrian and Wessex",
+   "section": "promising",
+   "project": "REGIONAL",
+   "topics": [
+    "spills",
+    "live data",
+    "companies",
+    "model"
+   ],
+   "verdict": "Scored once as a frozen-model backtest on Northumbrian and Wessex 2022, a year no model and no choice in these candidates had used. All three passed the bar at both companies: lower Brier score than today's model, same-day persistence and a 10 mm rain rule at leads 1 and 2, every interval below zero. Lead 1 against today's model: live status 0.0368 against 0.0404 at Northumbrian and 0.0288 against 0.0362 at Wessex; regional routing 0.0379 and 0.0338. The gains were 39% to 49% of those measured on 2026. The combined candidate was not shown better than live status alone. 2020 and 2021 were not scored: no annual return before 2021 is held, so those years have no inputs from the year before.",
+   "scope": "Company event records (#258), 1,761 overflows, 642,765 overflow-days; status rebuilt from the complete record at 00:00 UTC; inputs from the 2021 annual return; known reanalysis rain at every lead, so it tests the status and routing, not forecast rain. Not tested on polled status, on forecast rain, or at any other company. 2023 (not unseen) is reported apart.",
+   "stage": "waiting",
+   "stage_note": "Nothing switched; today's model stays everywhere. A pass supports a limited release of one candidate at Northumbrian and Wessex on Ethan's switch. Waits on Ethan naming the candidate. Live status and the combined candidate need a polled status, which has not been known since 27 October 2026; regional routing needs none.",
+   "next": "After Ethan names a candidate: a separate PR puts it behind a switch that is off by default and limited to Northumbrian and Wessex, with a stated rollback and the shadow kept as monitoring.",
+   "records": [
+    {
+     "doc": "docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md",
+     "quote": "All three candidates pass the bar at Northumbrian and at Wessex."
+    }
+   ],
+   "prs": [
+    807,
+    639,
+    666
    ]
   },
   {
