@@ -1,0 +1,753 @@
+{
+ "scored_rows": 74039,
+ "first_day": "2026-10-23",
+ "last_day": "2026-11-18",
+ "rows_with_members": 73919,
+ "member_share_deciding": 0.9979082978773978,
+ "sanity_mae": 2.4010736023062538e-05,
+ "sane": true,
+ "spills_deciding": 3675,
+ "enough": false,
+ "question1": {
+  "units": 294,
+  "units_with_a_spill": 228,
+  "rho": 0.6992721905245346,
+  "partial_rho": 0.2798644974450283,
+  "rho_V": 0.7860532215431438,
+  "rho_ci": [
+   0.49071725609520633,
+   0.7767933933714894
+  ],
+  "partial_rho_ci": [
+   0.11012636644099684,
+   0.4379206399198515
+  ],
+  "S1": true,
+  "S2": true
+ },
+ "question2": {
+  "rows": 41983,
+  "spills": 3675,
+  "brier_p": 0.05932058300192934,
+  "brier_mean": 0.05499893069814093,
+  "diff_ci": [
+   -0.009736910900679269,
+   -0.0002110713869478876
+  ],
+  "by_lead": [
+   {
+    "lead": 2,
+    "rows": 14050,
+    "spills": 1137,
+    "brier_p": 0.04921751028327403,
+    "brier_mean": 0.04779045811235499
+   },
+   {
+    "lead": 3,
+    "rows": 14008,
+    "spills": 1255,
+    "brier_p": 0.05943417734366076,
+    "brier_mean": 0.056557926310484036
+   },
+   {
+    "lead": 4,
+    "rows": 13925,
+    "spills": 1283,
+    "brier_p": 0.06940007615511669,
+    "brier_mean": 0.060703823286477776
+   }
+  ],
+  "by_company": [
+   {
+    "company": "Anglian Water",
+    "rows": 6126,
+    "spills": 253,
+    "brier_p": 0.03740705303297421,
+    "brier_mean": 0.03681602953004357
+   },
+   {
+    "company": "Northumbrian Water",
+    "rows": 516,
+    "spills": 63,
+    "brier_p": 0.08272026377906977,
+    "brier_mean": 0.07748960518982996
+   },
+   {
+    "company": "Severn Trent Water",
+    "rows": 5864,
+    "spills": 239,
+    "brier_p": 0.03226000255457026,
+    "brier_mean": 0.029319359481511577
+   },
+   {
+    "company": "South West Water",
+    "rows": 1142,
+    "spills": 230,
+    "brier_p": 0.11881600484238176,
+    "brier_mean": 0.10621912276330042
+   },
+   {
+    "company": "Southern Water",
+    "rows": 2220,
+    "spills": 485,
+    "brier_p": 0.14164760609009008,
+    "brier_mean": 0.12560784795305274
+   },
+   {
+    "company": "Thames Water",
+    "rows": 7234,
+    "spills": 418,
+    "brier_p": 0.048977019621233076,
+    "brier_mean": 0.044030172599197434
+   },
+   {
+    "company": "United Utilities",
+    "rows": 5455,
+    "spills": 771,
+    "brier_p": 0.08073425224381302,
+    "brier_mean": 0.07761112675913086
+   },
+   {
+    "company": "Wessex Water",
+    "rows": 8932,
+    "spills": 774,
+    "brier_p": 0.05358177418943127,
+    "brier_mean": 0.05032051617518997
+   },
+   {
+    "company": "Yorkshire Water",
+    "rows": 4494,
+    "spills": 442,
+    "brier_p": 0.06809101961726746,
+    "brier_mean": 0.062321823351035095
+   }
+  ],
+  "M1": true,
+  "M2_failing": [],
+  "M2": true,
+  "M3_failing": [],
+  "M3": true
+ },
+ "by_lead": [
+  {
+   "lead": 0,
+   "question1": {
+    "units": 115,
+    "units_with_a_spill": 91,
+    "rho": 0.6529242401562694,
+    "partial_rho": 0.2527891617833759,
+    "rho_V": 0.7546200583918568,
+    "rho_ci": [
+     0.4398840966736426,
+     0.7624826859246947
+    ],
+    "partial_rho_ci": [
+     0.08523255163255518,
+     0.4037022742007936
+    ],
+    "S1": true,
+    "S2": true
+   },
+   "question2": {
+    "rows": 16583,
+    "spills": 1336,
+    "brier_p": 0.04940311643430019,
+    "brier_mean": 0.04823629698084094,
+    "diff_ci": [
+     -0.003036455954278858,
+     0.00037112825045958897
+    ],
+    "by_lead": [
+     {
+      "lead": 0,
+      "rows": 16583,
+      "spills": 1336,
+      "brier_p": 0.04940311643430019,
+      "brier_mean": 0.04823629698084094
+     }
+    ],
+    "by_company": [
+     {
+      "company": "Anglian Water",
+      "rows": 2372,
+      "spills": 93,
+      "brier_p": 0.03598644166104553,
+      "brier_mean": 0.03705447165647896
+     },
+     {
+      "company": "Northumbrian Water",
+      "rows": 216,
+      "spills": 23,
+      "brier_p": 0.06218505328703704,
+      "brier_mean": 0.057483940680023306
+     },
+     {
+      "company": "Severn Trent Water",
+      "rows": 2510,
+      "spills": 83,
+      "brier_p": 0.027213081605577692,
+      "brier_mean": 0.024530946935413852
+     },
+     {
+      "company": "South West Water",
+      "rows": 444,
+      "spills": 88,
+      "brier_p": 0.10080508193693692,
+      "brier_mean": 0.10388389012740669
+     },
+     {
+      "company": "Southern Water",
+      "rows": 937,
+      "spills": 166,
+      "brier_p": 0.09748643866595516,
+      "brier_mean": 0.09185979787102377
+     },
+     {
+      "company": "Thames Water",
+      "rows": 2775,
+      "spills": 145,
+      "brier_p": 0.0448604930990991,
+      "brier_mean": 0.04394232506436397
+     },
+     {
+      "company": "United Utilities",
+      "rows": 2115,
+      "spills": 313,
+      "brier_p": 0.0685342491394799,
+      "brier_mean": 0.0656269211247355
+     },
+     {
+      "company": "Wessex Water",
+      "rows": 3490,
+      "spills": 271,
+      "brier_p": 0.04269733610315187,
+      "brier_mean": 0.0433911765072015
+     },
+     {
+      "company": "Yorkshire Water",
+      "rows": 1724,
+      "spills": 154,
+      "brier_p": 0.05661338525522041,
+      "brier_mean": 0.05431956148785773
+     }
+    ],
+    "M1": true,
+    "M2_failing": [],
+    "M2": true,
+    "M3_failing": [
+     "Anglian Water",
+     "South West Water"
+    ],
+    "M3": false
+   }
+  },
+  {
+   "lead": 1,
+   "question1": {
+    "units": 107,
+    "units_with_a_spill": 82,
+    "rho": 0.6133378916322257,
+    "partial_rho": 0.14646475519667165,
+    "rho_V": 0.7708517016399224,
+    "rho_ci": [
+     0.3915627498931849,
+     0.7655856091368409
+    ],
+    "partial_rho_ci": [
+     -0.044945209244405204,
+     0.37440284477512586
+    ],
+    "S1": true,
+    "S2": false
+   },
+   "question2": {
+    "rows": 15353,
+    "spills": 1193,
+    "brier_p": 0.048999242282290106,
+    "brier_mean": 0.046623478841714645,
+    "diff_ci": [
+     -0.005494728488925631,
+     -0.00018668732652095247
+    ],
+    "by_lead": [
+     {
+      "lead": 1,
+      "rows": 15353,
+      "spills": 1193,
+      "brier_p": 0.048999242282290106,
+      "brier_mean": 0.046623478841714645
+     }
+    ],
+    "by_company": [
+     {
+      "company": "Anglian Water",
+      "rows": 2217,
+      "spills": 83,
+      "brier_p": 0.03410303729364005,
+      "brier_mean": 0.033171150672485335
+     },
+     {
+      "company": "Northumbrian Water",
+      "rows": 202,
+      "spills": 21,
+      "brier_p": 0.058480121584158405,
+      "brier_mean": 0.05786344946416569
+     },
+     {
+      "company": "Severn Trent Water",
+      "rows": 2257,
+      "spills": 79,
+      "brier_p": 0.026443646783340716,
+      "brier_mean": 0.025634635780519704
+     },
+     {
+      "company": "South West Water",
+      "rows": 415,
+      "spills": 79,
+      "brier_p": 0.10471199908433734,
+      "brier_mean": 0.10957981386832867
+     },
+     {
+      "company": "Southern Water",
+      "rows": 819,
+      "spills": 160,
+      "brier_p": 0.10505491603174603,
+      "brier_mean": 0.11110226884467057
+     },
+     {
+      "company": "Thames Water",
+      "rows": 2623,
+      "spills": 138,
+      "brier_p": 0.044166337788791456,
+      "brier_mean": 0.041723583960207956
+     },
+     {
+      "company": "United Utilities",
+      "rows": 1968,
+      "spills": 253,
+      "brier_p": 0.060385606895325204,
+      "brier_mean": 0.06210825448405369
+     },
+     {
+      "company": "Wessex Water",
+      "rows": 3242,
+      "spills": 239,
+      "brier_p": 0.04070146053362122,
+      "brier_mean": 0.039254676103023745
+     },
+     {
+      "company": "Yorkshire Water",
+      "rows": 1610,
+      "spills": 141,
+      "brier_p": 0.06773035306832298,
+      "brier_mean": 0.048026082888299834
+     }
+    ],
+    "M1": true,
+    "M2_failing": [],
+    "M2": true,
+    "M3_failing": [
+     "South West Water",
+     "Southern Water",
+     "United Utilities"
+    ],
+    "M3": false
+   }
+  },
+  {
+   "lead": 2,
+   "question1": {
+    "units": 98,
+    "units_with_a_spill": 73,
+    "rho": 0.6849933810476254,
+    "partial_rho": 0.18055598481963467,
+    "rho_V": 0.8016436190221168,
+    "rho_ci": [
+     0.35211456910646743,
+     0.8263856333412141
+    ],
+    "partial_rho_ci": [
+     -0.08361572447819805,
+     0.452724278846042
+    ],
+    "S1": true,
+    "S2": false
+   },
+   "question2": {
+    "rows": 14050,
+    "spills": 1137,
+    "brier_p": 0.04921751028327403,
+    "brier_mean": 0.04779045811235499,
+    "diff_ci": [
+     -0.0048642997008503585,
+     0.0010872160959850626
+    ],
+    "by_lead": [
+     {
+      "lead": 2,
+      "rows": 14050,
+      "spills": 1137,
+      "brier_p": 0.04921751028327403,
+      "brier_mean": 0.04779045811235499
+     }
+    ],
+    "by_company": [
+     {
+      "company": "Anglian Water",
+      "rows": 2046,
+      "spills": 80,
+      "brier_p": 0.03450426653958944,
+      "brier_mean": 0.034067134544338656
+     },
+     {
+      "company": "Northumbrian Water",
+      "rows": 176,
+      "spills": 19,
+      "brier_p": 0.06407447630681819,
+      "brier_mean": 0.06714585350531518
+     },
+     {
+      "company": "Severn Trent Water",
+      "rows": 2003,
+      "spills": 78,
+      "brier_p": 0.030035065976035946,
+      "brier_mean": 0.026593742593254904
+     },
+     {
+      "company": "South West Water",
+      "rows": 382,
+      "spills": 73,
+      "brier_p": 0.10396849028795811,
+      "brier_mean": 0.1088294763160255
+     },
+     {
+      "company": "Southern Water",
+      "rows": 701,
+      "spills": 158,
+      "brier_p": 0.11826233052781739,
+      "brier_mean": 0.11809007052770033
+     },
+     {
+      "company": "Thames Water",
+      "rows": 2435,
+      "spills": 136,
+      "brier_p": 0.044949162053388086,
+      "brier_mean": 0.04140779786669685
+     },
+     {
+      "company": "United Utilities",
+      "rows": 1826,
+      "spills": 219,
+      "brier_p": 0.06027583770536692,
+      "brier_mean": 0.0594776473191636
+     },
+     {
+      "company": "Wessex Water",
+      "rows": 2984,
+      "spills": 236,
+      "brier_p": 0.040928800968498665,
+      "brier_mean": 0.0393853343121734
+     },
+     {
+      "company": "Yorkshire Water",
+      "rows": 1497,
+      "spills": 138,
+      "brier_p": 0.05691961044088176,
+      "brier_mean": 0.05701779143572545
+     }
+    ],
+    "M1": true,
+    "M2_failing": [],
+    "M2": true,
+    "M3_failing": [
+     "South West Water"
+    ],
+    "M3": false
+   }
+  },
+  {
+   "lead": 3,
+   "question1": {
+    "units": 98,
+    "units_with_a_spill": 77,
+    "rho": 0.7124837024298466,
+    "partial_rho": 0.3776741682147061,
+    "rho_V": 0.7943117265650401,
+    "rho_ci": [
+     0.44695592568353215,
+     0.823182354308729
+    ],
+    "partial_rho_ci": [
+     0.14586842711418466,
+     0.5680145450678983
+    ],
+    "S1": true,
+    "S2": true
+   },
+   "question2": {
+    "rows": 14008,
+    "spills": 1255,
+    "brier_p": 0.05943417734366076,
+    "brier_mean": 0.056557926310484036,
+    "diff_ci": [
+     -0.008054327606815851,
+     0.001031033084682298
+    ],
+    "by_lead": [
+     {
+      "lead": 3,
+      "rows": 14008,
+      "spills": 1255,
+      "brier_p": 0.05943417734366076,
+      "brier_mean": 0.056557926310484036
+     }
+    ],
+    "by_company": [
+     {
+      "company": "Anglian Water",
+      "rows": 2047,
+      "spills": 88,
+      "brier_p": 0.03883774698583293,
+      "brier_mean": 0.03762284050228537
+     },
+     {
+      "company": "Northumbrian Water",
+      "rows": 176,
+      "spills": 21,
+      "brier_p": 0.07973357176136363,
+      "brier_mean": 0.07866360166369196
+     },
+     {
+      "company": "Severn Trent Water",
+      "rows": 2002,
+      "spills": 81,
+      "brier_p": 0.03037328476523476,
+      "brier_mean": 0.02856825356685587
+     },
+     {
+      "company": "South West Water",
+      "rows": 382,
+      "spills": 78,
+      "brier_p": 0.10855619442408379,
+      "brier_mean": 0.10396787069294713
+     },
+     {
+      "company": "Southern Water",
+      "rows": 701,
+      "spills": 163,
+      "brier_p": 0.15289671650499284,
+      "brier_mean": 0.13398359794178138
+     },
+     {
+      "company": "Thames Water",
+      "rows": 2400,
+      "spills": 141,
+      "brier_p": 0.050200521662500004,
+      "brier_mean": 0.04512128152852048
+     },
+     {
+      "company": "United Utilities",
+      "rows": 1821,
+      "spills": 264,
+      "brier_p": 0.07416457848984075,
+      "brier_mean": 0.08201506614593645
+     },
+     {
+      "company": "Wessex Water",
+      "rows": 2980,
+      "spills": 268,
+      "brier_p": 0.057614190369127516,
+      "brier_mean": 0.05394339323280432
+     },
+     {
+      "company": "Yorkshire Water",
+      "rows": 1499,
+      "spills": 151,
+      "brier_p": 0.06827108883255503,
+      "brier_mean": 0.06149498865882327
+     }
+    ],
+    "M1": true,
+    "M2_failing": [],
+    "M2": true,
+    "M3_failing": [
+     "United Utilities"
+    ],
+    "M3": false
+   }
+  },
+  {
+   "lead": 4,
+   "question1": {
+    "units": 98,
+    "units_with_a_spill": 78,
+    "rho": 0.6936034019981,
+    "partial_rho": 0.3052132396498129,
+    "rho_V": 0.7483439486384993,
+    "rho_ci": [
+     0.5341271625157012,
+     0.7897041266772732
+    ],
+    "partial_rho_ci": [
+     0.13637808169454918,
+     0.49138355234242864
+    ],
+    "S1": true,
+    "S2": true
+   },
+   "question2": {
+    "rows": 13925,
+    "spills": 1283,
+    "brier_p": 0.06940007615511669,
+    "brier_mean": 0.060703823286477776,
+    "diff_ci": [
+     -0.018834835847610698,
+     -0.0003929962777390039
+    ],
+    "by_lead": [
+     {
+      "lead": 4,
+      "rows": 13925,
+      "spills": 1283,
+      "brier_p": 0.06940007615511669,
+      "brier_mean": 0.060703823286477776
+     }
+    ],
+    "by_company": [
+     {
+      "company": "Anglian Water",
+      "rows": 2033,
+      "spills": 85,
+      "brier_p": 0.03888785512051156,
+      "brier_mean": 0.0387701353247181
+     },
+     {
+      "company": "Northumbrian Water",
+      "rows": 164,
+      "spills": 23,
+      "brier_p": 0.10593560762195123,
+      "brier_mean": 0.08733031809882322
+     },
+     {
+      "company": "Severn Trent Water",
+      "rows": 1859,
+      "spills": 80,
+      "brier_p": 0.03668913487358795,
+      "brier_mean": 0.033064988673721825
+     },
+     {
+      "company": "South West Water",
+      "rows": 378,
+      "spills": 79,
+      "brier_p": 0.1441890157936508,
+      "brier_mean": 0.10585622126524212
+     },
+     {
+      "company": "Southern Water",
+      "rows": 818,
+      "spills": 164,
+      "brier_p": 0.15204791387530564,
+      "brier_mean": 0.12487259273676082
+     },
+     {
+      "company": "Thames Water",
+      "rows": 2399,
+      "spills": 141,
+      "brier_p": 0.05184130819091288,
+      "brier_mean": 0.04560033560180837
+     },
+     {
+      "company": "United Utilities",
+      "rows": 1808,
+      "spills": 288,
+      "brier_p": 0.10801325714048673,
+      "brier_mean": 0.09148953374696668
+     },
+     {
+      "company": "Wessex Water",
+      "rows": 2968,
+      "spills": 270,
+      "brier_p": 0.06225423775943396,
+      "brier_mean": 0.05767712299714102
+     },
+     {
+      "company": "Yorkshire Water",
+      "rows": 1498,
+      "spills": 153,
+      "brier_p": 0.07907478182242991,
+      "brier_mean": 0.0684497011753636
+     }
+    ],
+    "M1": true,
+    "M2_failing": [],
+    "M2": true,
+    "M3_failing": [],
+    "M3": true
+   }
+  }
+ ],
+ "describe": [
+  {
+   "lead": 0,
+   "rows": 16583,
+   "inside": 0.2854730748356751,
+   "mean_width": 0.0294626998496186,
+   "brier_p": 0.04940311643430019,
+   "brier_members": [
+    0.049193664356822916,
+    0.04967219890584568,
+    0.04900063045703486
+   ]
+  },
+  {
+   "lead": 1,
+   "rows": 15353,
+   "inside": 0.3282746043118609,
+   "mean_width": 0.03553851817654225,
+   "brier_p": 0.048999242282290106,
+   "brier_members": [
+    0.04838308065796743,
+    0.04828891779571394,
+    0.04751043115784852
+   ]
+  },
+  {
+   "lead": 2,
+   "rows": 14050,
+   "inside": 0.39387900355871885,
+   "mean_width": 0.05232185130561055,
+   "brier_p": 0.04921751028327403,
+   "brier_members": [
+    0.048734513532685646,
+    0.04984634994702671,
+    0.05257775207862346
+   ]
+  },
+  {
+   "lead": 3,
+   "rows": 14008,
+   "inside": 0.45602512849800114,
+   "mean_width": 0.06053564531589771,
+   "brier_p": 0.05943417734366076,
+   "brier_members": [
+    0.056428804290442294,
+    0.05836415720578403,
+    0.06316445036639781
+   ]
+  },
+  {
+   "lead": 4,
+   "rows": 13925,
+   "inside": 0.4447396768402154,
+   "mean_width": 0.0733098205164931,
+   "brier_p": 0.06940007615511669,
+   "brier_members": [
+    0.06082234654359368,
+    0.06409755630714249,
+    0.06697274588187006
+   ]
+  }
+ ],
+ "band": "too little data: extend the window by 14 days, once; then inconclusive",
+ "headline": "too little data: extend the window by 14 days, once; then inconclusive"
+}

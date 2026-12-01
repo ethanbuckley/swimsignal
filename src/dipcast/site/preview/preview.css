@@ -376,6 +376,25 @@ button { font: inherit; color: inherit; }
 .alerts > .meta { margin-top: 10px; }
 #alerts-msg:not(:empty), #list-said:not(:empty) { color: var(--ink); font-size: var(--fs-note); }
 #alerts-blocked:focus { outline: none; }
+/* Alerts by email, under the push button after a hairline (index.html's .alert-mail): a full-width field of 16 px or
+   more, so iOS does not zoom. The field named "website" is for bots only (push/src/email.js). */
+.alert-mail { margin-top: 12px; }
+.alert-mail.split { padding-top: 12px; border-top: 1px solid var(--line); }
+.alert-mail label { display: block; margin: 0 0 6px; font-size: var(--fs-note); font-weight: 600; }
+.alert-mail input[type=email] { display: block; width: 100%; max-width: 420px; min-height: 48px; padding: 9px 12px; font: inherit; font-size: var(--fs-body); color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: var(--radius); -webkit-appearance: none; appearance: none; }
+.alert-mail .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+#alerts-mail-msg:not(:empty) { margin-top: 8px; color: var(--ink); font-size: var(--fs-note); }
+#alerts-h:focus { outline: none; }
+/* Hearing when a raised place changes (lists.js, clearAlert), under the answer, over "Plan a swim here". */
+.clear-line { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); max-width: 560px; }
+.clear-line:empty { display: none; }
+.clear-line .btn { width: 100%; cursor: pointer; }
+.clear-line .btn .ic { width: 18px; height: 18px; }
+.clear-line p { margin-top: 8px; font-size: var(--fs-meta); line-height: 1.45; }
+.clear-line .muted { color: var(--muted); }
+.clear-line .clear-on { margin: 0 0 8px; font-size: var(--fs-note); color: var(--ink); }
+.clear-msg:empty { display: none; }
+.clear-msg { margin-top: 8px; font-size: var(--fs-note); color: var(--ink); }
 .view-saved .home-body > .meta, .view-plan .home-body > .meta, .map-side > .meta { margin-top: 16px; }
 
 .picks { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 560px; }

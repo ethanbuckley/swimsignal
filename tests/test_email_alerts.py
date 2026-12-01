@@ -75,3 +75,15 @@ def test_the_email_section_says_what_the_worker_does():
                   "the IP address itself is not stored", "Resend (Plus Five Five, Inc.)", "UK's addendum",
                   "cannot be delivered for good, or you mark one as spam"):
         assert words in text, words
+
+
+def test_the_notice_names_email_alerts_after_its_date_only_while_they_are_on(tmp_path):
+    # A section a switch adds is named after the date, so a reader does not find new text under an old date.
+    _, off = _privacy(tmp_path, push=True)
+    assert "email alerts)." not in off and "back to low risk alerts" not in off
+    _, on = _privacy(tmp_path, push=True, email=True)
+    assert "(email alerts)." in on and on.count("email alerts)") == 1
+    _, both = _privacy(tmp_path, push=True, email=True, push_clears=True)
+    assert "(email alerts, back to low risk alerts)." in both
+    _, clears_alone = _privacy(tmp_path, push_clears=True)   # no browser alerts: the clears sentences are not added
+    assert "back to low risk alerts" not in clears_alone

@@ -3658,3 +3658,37 @@ Ethan, 25 November 2026: results lived in documents a swimmer never sees. Propos
 Ilkley today (four rows: the spill risk, travel, the winter word, the winter water estimate), Windermere at Lakeside
 YMCA on Saturday (the spill risk and the lake row); the method page at both widths. No sideways scroll. **Not
 checked:** Safari, a screen reader, a lake in season (May), the built site on the live host.
+
+## Alerts on the redesign: a raised place's date alert, back to low risk, and email (1 December 2026)
+
+`docs/OPPORTUNITIES-2026-12.md`, item 1, first PR. Marked: the words and rules are already decided ("The day it is
+forecast low" and "Back to low risk, asked for", 11 November; email alerts in `push/README.md`). This ports them; none
+is new and none reverses a decision.
+
+**Found while porting.** Alerts for a date on a raised place's page have been on since 31 October (`DIPCAST_PUSH_DATES`)
+and were only at `classic/` after the switch of 24 November. So since then a swimmer on the site could not ask to hear
+about the low day ahead from a place's page. That is put back here, and it is the one change a visitor sees today.
+
+- **Where:** a listed place at moderate risk or higher, under the answer, over "Plan a swim here", after a hairline,
+  560 px wide at most. A point tapped on the map gets nothing, as on the earlier app (no page of its own).
+- **What:** the earlier app's, from one copy. `clearDay`, `clearAlert` and the requests kept in this browser
+  (`keptClears`, `withClear`, `sendClears`, `forgetClear`) moved from `index.html` to `lists.js`, which both designs
+  load, so the button, the words and what is kept and sent cannot drift apart. The earlier app's behaviour is unchanged.
+- **Whether alerts are on** comes from `outing.js`'s `outingPushState`, which the redesign already supplies for the
+  outing. Nothing asks the browser for permission from a place's page.
+- **"Go to alerts"** opens Saved at its Alerts section (`saved/#alerts`), with focus on the heading.
+- **Back to low risk** shows only with `DIPCAST_PUSH_CLEARS` set (still off), in place of the date's button, as decided.
+- **Email:** with `DIPCAST_EMAIL_URL` set (still off), Saved's Alerts gains the earlier app's form, word for word:
+  "Or by email" under the push button after a hairline, or "Your email address" alone; the consent fold, "Email me
+  alerts", the same request (the address, the saved places' ids, the bots' field) and nothing kept in this browser.
+  Where push cannot be had, its line ends "Or have them by email." as the earlier app's does.
+- **The privacy notice** names a switch's section after its date, as the counter, tips and map images do: "(email
+  alerts)" with email on, "(back to low risk alerts)" with that switch on. Before this a reader would have found new
+  sections under the old date.
+
+**Checked:** a local build of the whole site from the forecast of 1 December 2026, 11:03, with the redesign on and
+email turned on in a copy of the data, in the browser pane at 800 px: Burnsall (high today, low Friday) with alerts
+off (the line to Saved) and with a stubbed subscription (the button, a press, the request body, "Alerts are on for
+Friday 4 December here", focus on Stop); Saved opened at Alerts from the link; the email form's empty-field message
+and a stubbed sign-up's request and reply. `tests/site_preview_alerts_port.test.cjs`, `tests/site_day_alert.test.cjs`,
+`tests/test_email_alerts.py`. **Not checked:** a real subscription or notification, Safari, a phone, dark mode.
