@@ -310,3 +310,10 @@ told. The 2027 primary evaluation is untouched.
 7. Update the register row and the catalogue entry. Open the PR.
 
 ---
+
+## The statement's commit
+
+The statement above, the harness and its tests are commit **`dcee12a6`**
+(`dcee12a6522905188bd16a4e690b23fb51ff8faf`), pushed to `claude/unseen-2020-22-backtest` at 13:33 UTC on
+1 December 2026. At that time no 2020-22 forecast had been computed and no 2020-22 label had been joined to one. The
+run uses a `git archive` of that commit.
