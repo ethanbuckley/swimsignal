@@ -3692,6 +3692,7 @@ off (the line to Saved) and with a stubbed subscription (the button, a press, th
 Friday 4 December here", focus on Stop); Saved opened at Alerts from the link; the email form's empty-field message
 and a stubbed sign-up's request and reply. `tests/site_preview_alerts_port.test.cjs`, `tests/site_day_alert.test.cjs`,
 `tests/test_email_alerts.py`. **Not checked:** a real subscription or notification, Safari, a phone, dark mode.
+
 ## The nearest at lower risk, where nothing within reach is (1 December 2026)
 
 New. `docs/ALTERNATIVES-NEARBY-2026-12.md`: in November 2026, on its 08:00 issues, 325 of 1,348 raised place-days showed
@@ -3714,6 +3715,20 @@ read, as it did when the line was empty.
 **Checked:** a local build of the forecast of 1 Dec 2026, 11:03, in the browser pane: Wharfe at Wilderness Carpark
 (very high today; nothing lower within 20 miles) names Bolton Abbey, 21 miles west, at moderate risk.
 `tests/site_preview.test.cjs`. **Not checked:** a phone, Safari, dark mode.
+
+## The coverage and method pages agree with the site (1 December 2026)
+
+Marked **new**: two prose pages said what the site no longer does. Words only.
+
+- **Coverage page.** "SwimSignal forecasts listed rivers and lakes in England." while the home page lists Scottish
+  places, and "SwimSignal has not validated a Scottish pollution forecast." Now: "...in England, and some Scottish rivers
+  and lochs as a trial, not yet confirmed on live data." and "SwimSignal's Scottish places are a trial: checked on
+  Scottish Water's past records, not yet confirmed on live data." (the trial's own words, `levels.js`, `trialWords`).
+  No count is written in, so the page does not go stale as places are added.
+- **Method page, the E. coli estimate.** "From October to April nothing tests it ... It is not shown on lakes." sat above
+  the page's own winter paragraph (a tested order word) and lake paragraphs (a likely reading and a range). Now the
+  chance itself is said to be untested in winter and marked experimental; the winter word and the lake figures are
+  pointed to below.
 
 ## The map's "Near me" taken off again (1 December 2026)
 
