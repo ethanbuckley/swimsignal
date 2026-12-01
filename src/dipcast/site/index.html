@@ -5820,59 +5820,9 @@ function bindAct(d) {
     if (a.dataset.actDay) { e.preventDefault(); showDay(d, a.dataset.actDay);
       const row = document.querySelector(`#day-strip [data-day="${a.dataset.actDay}"]`); if (row) row.focus(); }
     else if (a.hasAttribute('data-plan-here') && typeof planHereHash === 'function') { e.preventDefault(); PLAN_NEW = true; openPlan(planHereHash(d)); } }); }
-// The day a raised spot is forecast low (11 Nov 2026; docs/DESIGN.md, "The day it is forecast low"): the first of the
-// five days at low risk after a raised one, as the five days' sentence finds it (levels.js, backToLow), and never today.
-function clearDay(d) {
-  if (!daily(d)) return null;
-  const ls = d.days.slice(0, 5).filter(x => x.date >= today()).map(x => ({ x, l: hasData(x) ? risk(d, x).level : null }));
-  const up = ls.findIndex(o => rank(o.l) >= 1), back = up < 0 ? null : ls.slice(up + 1).find(o => o.l === 'low');
-  return back && back.x.date > today() ? back.x.date : null;
-}
-// The way to hear about it, under the five days. Two forms, by what the build has turned on:
-// - "Tell me when it is back to low risk" (DATA.push.clears, DIPCAST_PUSH_CLEARS; the Worker's clears.js): one message
-//   the first time a build gives this spot the level low, then the request is gone; it lapses after 14 days. Until 11
-//   Nov 2026 the alert service sent warnings only, because a message that a spot had fallen back "would read as an
-//   all-clear"; Ethan chose to offer this one, asked for spot by spot. So the line under the button says it is the
-//   forecast's level, not a test of the water, and the message ends with the page's own caveat.
-// - Otherwise, where a low day is ahead (clearDay), alerts for that date (spotdate.js; the Worker's dates.js), which
-//   the organisers' page and a plan's outing already ask for: a message each time that day's level here changes.
-// With alerts not yet on in this browser it points to the Saved page, where what turning them on sends is said; where
-// this browser cannot have notifications it says nothing, as a saved card does (the Alerts tile says why, once).
-const BELL = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5h4"/></svg>';
-function clearAlert({ state, kind = 'date', date, on, saved }) {
-  if ((kind === 'date' && !date) || (state !== 'on' && state !== 'off')) return '';
-  const at = date ? new Date(date + 'T12:00:00') : null, day = at ? at.toLocaleDateString('en-GB', { weekday: 'long' }) : '';
-  const go = `<a href="${esc(saved)}" id="clear-to-alerts">Go to alerts</a>`;
-  if (kind === 'low') {
-    if (state === 'off') return `<p class="small muted">To hear when this spot is back to low risk, first turn on alerts in this browser, from the Saved page. ${go}</p>`;
-    return on ? `<p class="clear-on">You will get one message when this spot's forecast level is low risk again. The request lapses after ${CLEAR_DAYS} days.</p><button type="button" class="btn quiet" data-clear="stop">Stop this alert</button>`
-      : `<button type="button" class="btn primary" data-clear="add">${BELL}Tell me when it is back to low risk</button>`
-        + `<p class="small muted">One message, the first time this spot's forecast level is low risk again${date ? `: the forecast says ${dayName(date)}` : ''}. The forecast's level, not a test of the water.</p>`;
-  }
-  const full = at.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  if (state === 'off') return `<p class="small muted">To hear if ${day}'s forecast here changes, first turn on alerts in this browser, from the Saved page. ${go}</p>`;
-  return on ? `<p class="clear-on">Alerts are on for ${full} here: a message each time that day's level changes.</p><button type="button" class="btn quiet" data-clear="stop">Stop alerts for ${day}</button>`
-    : `<button type="button" class="btn" data-clear="add">${BELL}Alert me if ${day}'s forecast changes</button>`
-      + `<p class="small muted">Forecast low risk ${dayWord(date)}. A message each time that day's level here changes, up or down.</p>`;
-}
-// The spots this browser asked to hear about, kept to show which are on (dipcast.pushclears): {endpoint, clears: [{spot,
-// until}]}, each with the day it lapses, as the Worker keeps it. The Worker deletes a request when it answers it and
-// cannot tell the page, so the page forgets one when it sees its spot at low risk (forgetClear), or when it lapses.
-const CLEARS_KEY = 'dipcast.pushclears', CLEAR_DAYS = 14;
-const keptClears = (raw, endpoint, t) => { let v = null; try { v = JSON.parse(raw || 'null'); } catch (e) { /* none */ }
-  return v && v.endpoint === endpoint && Array.isArray(v.clears) ? v.clears.filter(c => c && typeof c.spot === 'string' && typeof c.until === 'string' && c.until >= t) : []; };
-const withClear = (list, spot, on, t) => on ? (list.some(c => c.spot === spot) ? list : [...list, { spot, until: addDays(t, CLEAR_DAYS) }]) : list.filter(c => c.spot !== spot);
-// What POST /subscribe gets: the push subscription and the spots asked about, nothing else (the saved spots, the
-// weekly note and the dates, left out, stay as the Worker has them). Throws with the words the page shows.
-async function sendClears(url, sub, list, fetcher = fetch) {
-  const res = await fetcher(url + 'subscribe', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ subscription: sub.toJSON(), clears: list.map(c => c.spot) }) }).catch(() => { throw new Error('the alert service could not be reached. Check your connection and try again'); });
-  if (!res.ok) { const why = (await res.text().catch(() => '')).slice(0, 120); throw new Error(res.status === 400 && why ? why : `the alert service answered ${res.status}`); }
-}
-function forgetClear(id) {
-  try { const v = JSON.parse(localStorage.getItem(CLEARS_KEY) || 'null');
-    if (v && Array.isArray(v.clears) && v.clears.some(c => c && c.spot === id)) localStorage.setItem(CLEARS_KEY, JSON.stringify({ ...v, clears: v.clears.filter(c => c && c.spot !== id) })); } catch (e) { /* nothing kept */ }
-}
+// The day a raised spot is forecast low, the words under the five days and the "back to low risk" requests kept in
+// this browser: lists.js (clearDay, clearAlert, keptClears, withClear, sendClears, forgetClear), shared with the
+// redesign's place page, so both say and send the same.
 // Drawn once the push state is known (outing.js, outingPushState: no permission is asked). Nothing is sent until a
 // button is pressed; then the whole list goes, as on the organisers' page, and is kept in this browser.
 async function mountClear(d) {
