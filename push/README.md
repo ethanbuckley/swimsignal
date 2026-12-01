@@ -468,6 +468,8 @@ Cloudflare: 48 more runs a day, against 100,000 requests a day; each makes at mo
 
 Open-Meteo: this is the one to watch. Each build asks for rain at the spots' 332 cells (when over an hour old) and up to 300 click-anywhere cells, each with 37 days of hourly rain, and for weather at 105 points. By the repository's own reckoning (`scottish_shadow.forecast_calls`: locations × days ÷ 14), one cell of 37 days is 2.64 calls. Then one build is up to about 877 + 793 + 105 = 1,775 calls, and 16 Oct's 13 builds were about 25,000, already over the free tier's 10,000 a day. At 48 builds a day, about 67,000. No build log on 16 Oct showed HTTP 429. That is probably because each GitHub run has a different IP address and Open-Meteo counts by IP, but that was not checked. Whether this fits Open-Meteo's terms is the operator's call. To build about once an hour instead of twice, set `DISPATCH_FRESH_MIN = "50"` in `wrangler.toml`'s `[vars]` and deploy.
 
+**Set to 150 on 1 December 2026** (`docs/BUILD-CADENCE-2026-12.md`): a build about every 2.5 to 3 hours, 8 to 10 a day with GitHub's own schedule. That is enough for the live scores (6 polls a day, no gap over 8 hours) at a fifth of the 30-minute pace. Open-Meteo's calls stay inside the build's enforced daily ration (9,000, PR #243), which postdates the figures above.
+
 ### Turning it off and revoking the token
 
 - To stop the dispatches and keep the token: `npx wrangler secret delete GITHUB_DISPATCH_TOKEN`. The next run logs `GITHUB_DISPATCH_TOKEN not set`, and GitHub's own schedule carries on.
