@@ -524,7 +524,13 @@ def with_push(html: str, on: bool, email: bool = False, dates: bool = False, adv
     for a, b in PUSH_CLEARS_SWAPS if on and clears else []:   # after the dates': one of them ends where a dates swap ends
         push_section = push_section.replace(a, b)
     section = (push_section + "\n" if on else "<h2>Alerts</h2>\n") + (EMAIL_PRIVACY if email else "")
-    return re.sub(r"<h2>If alerts are added</h2>\s*<p>.*?</p>", lambda _: section.rstrip("\n"), html, count=1, flags=re.DOTALL)
+    html = re.sub(r"<h2>If alerts are added</h2>\s*<p>.*?</p>", lambda _: section.rstrip("\n"), html, count=1, flags=re.DOTALL)
+    # A section a switch adds is named after the notice's date, as the counter, tips and map images are, so a reader
+    # does not find new text under an old date (docs/OPPORTUNITIES-2026-12.md, item 1).
+    for named, said in ((email, "email alerts"), (on and clears, "back to low risk alerts")):
+        if named:
+            html = privacy_updated(html, said)
+    return html
 
 
 PUSH_PRIVACY = (

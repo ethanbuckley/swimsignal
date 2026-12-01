@@ -358,26 +358,61 @@ function mountHomeMap() {
 // take it back is what makes the consent informed, and it was reviewed there. tests/site_preview.test.cjs holds
 // the two together.
 function alertsHtml() {
-  const push = DATA.push; if (!push) return '';
-  const A = window.PVAlerts, w = A.where, can = A.can();
-  const what = 'A notification when one of your saved spots reaches high or very high risk, at most once a day for each.' + (push.advice ? ' Another when official advice is newly shown at one of them, also at most once a day for each.' : '');
+  const push = DATA.push, email = DATA.email; if (!push && !email) return '';
+  // Email (DATA.email, DIPCAST_EMAIL_URL) is offered beside push, for browsers that cannot take push, as on the earlier
+  // app (index.html, alertsCard), word for word; ported 1 Dec 2026. Email sends no alert for official advice.
+  const what = `${push && email ? 'A notification or an email' : push ? 'A notification' : 'An email'} when one of your saved spots reaches high or very high risk, at most once a day for each.`
+    + (push && push.advice ? ` ${email ? 'A notification also' : 'Another'} when official advice is newly shown at one of them, also at most once a day for each.` : '');
+  return `<section class="alerts" id="alerts" aria-labelledby="alerts-h"><h2 id="alerts-h">Alerts</h2><p class="sec-lede">${what}</p>${push ? pushAlertsHtml(push, !!email) : ''}${email ? emailAlertsHtml(!!push) : ''}</section>`;
+}
+function pushAlertsHtml(push, email) {
+  const A = window.PVAlerts, w = A.where, can = A.can(), orEmail = email ? ' Or have them by email.' : '';
   const sends = 'Turning alerts on sends your browser\'s push address and the list of your saved spots, and nothing else about you, to SwimSignal\'s alert service. Ticking the weekly note adds only that you want it. ' + (push.clears === true ? 'Asking, on a spot\'s page, to hear when it is back to low risk adds only that spot. ' : '') + 'Alerts reach you through your browser maker\'s push service (Google, Apple, Mozilla or Microsoft), encrypted so it cannot read them. '
     + 'You can turn them off here at any time, which deletes what the alert service holds. An alert can be late or not come at all, so no alert does not mean the water is clean. <a href="privacy.html">Privacy notice</a>.';
   const body = can === 'offline' ? '<p class="meta">Alerts need the offline copy, which is turned off in this browser. <a href="' + (PREVIEW ? classic('#your-data') : '#your-data') + '" data-do="to-data">Turn it back on</a> to use them.</p>'
-    : can === 'blocked' ? `<p class="meta" id="alerts-blocked" tabindex="-1">Notifications are blocked for this site in your browser settings, so alerts cannot be turned on. ${esc(unblockHow(w))}</p>`
+    : can === 'blocked' ? `<p class="meta" id="alerts-blocked" tabindex="-1">Notifications are blocked for this site in your browser settings, so alerts cannot be turned on. ${esc(unblockHow(w))}${orEmail}</p>`
     : can === 'yes' ? `<p class="alerts-go"><button type="button" class="btn" data-do="alerts"${alertsOn === null ? ' disabled' : ''}>${alertsOn ? 'Turn off alerts' : 'Turn on alerts'}</button></p>`
       + `<label class="tick"${alertsOn ? '' : ' hidden'}><input type="checkbox" id="alerts-week"${alertsOn && A.weeklyOn() ? ' checked' : ''}><span>Also a weekly note on Thursday evenings: the days with the lowest pollution risk, Friday to Monday, at each saved spot.</span></label>`
-    : can === 'inapp' ? `<p class="meta">Alerts cannot be turned on in the ${esc(w.inApp)} app's browser. Open this page in ${esc(w.own)} (the ${esc(w.inApp)} app's menu has an option for it) and save your places there.</p>`
+    : can === 'inapp' ? `<p class="meta">Alerts cannot be turned on in the ${esc(w.inApp)} app's browser. Open this page in ${esc(w.own)} (the ${esc(w.inApp)} app's menu has an option for it) and save your places there.${orEmail}</p>`
     // An iPhone's Home Screen app opens the site's own first page. Beside a preview that is the current site; once
     // these pages are the site it is this page, and the words are the live tile's.
     : can === 'ios' ? (PREVIEW ? '<p class="meta">On iPhone and iPad, alerts work only in the Home Screen app, which opens the current site and keeps its own saved places. <a href="' + classic('saved/') + '">Set them up there</a>.</p>'
-      : '<p class="meta">On iPhone and iPad, alerts work only in the Home Screen app: tap <b>Share</b>, then <b>Add to Home Screen</b>, open SwimSignal from there and save your spots in it.</p>')
-    : '<p class="meta">This browser cannot show notifications from websites.</p>';
-  return `<section class="alerts" id="alerts" aria-labelledby="alerts-h"><h2 id="alerts-h">Alerts</h2><p class="sec-lede">${what}</p>
-    <details class="consent"><summary>What turning alerts on sends</summary><p>${sends}</p></details>${body}<p class="meta" id="alerts-msg" role="status">${esc(alertsSaid)}</p></section>`;
+      : `<p class="meta">On iPhone and iPad, ${email ? 'notifications' : 'alerts'} work only in the Home Screen app: tap <b>Share</b>, then <b>Add to Home Screen</b>, open SwimSignal from there and save your spots in it.${orEmail}</p>`)
+    : `<p class="meta">This browser cannot show notifications from websites.${email ? ' You can have alerts by email.' : ''}</p>`;
+  return `<details class="consent"><summary>What turning alerts on sends</summary><p>${sends}</p></details>${body}<p class="meta" id="alerts-msg" role="status">${esc(alertsSaid)}</p>`;
 }
-const redrawAlerts = () => { const sec = document.getElementById('alerts'); if (!sec) return; const open = !!sec.querySelector('details[open]'); sec.outerHTML = alertsHtml();
-  const d = document.querySelector('#alerts details'); if (d) d.open = open; };
+// The email sign-up (push/src/email.js, POST email/subscribe): the address and the saved places' ids, nothing kept in
+// this browser. The words are the earlier app's (index.html, alertsCard and bindEmailAlerts). The field's name
+// "website" is a trap for bots, hidden from people and from screen readers.
+function emailAlertsHtml(push) {
+  const sends = 'Signing up sends your email address and the list of your saved spots, and nothing else about you, to SwimSignal\'s alert service. It emails you a link to confirm, and sends nothing else until you do. '
+    + 'The emails go out through an email delivery service that acts only for SwimSignal, and carry no tracking. Every email has a link to unsubscribe, which deletes your address at once. '
+    + 'The alerts cover the spots saved now; to change them, sign up again. An alert can be late or not come at all, so no alert does not mean the water is clean. <a href="privacy.html#email-alerts">Privacy notice</a>.';
+  return `<form class="alert-mail${push ? ' split' : ''}" id="alert-mail" novalidate><label for="alert-email">${push ? 'Or by email' : 'Your email address'}</label>`
+    + '<input type="email" id="alert-email" name="email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="send" required>'
+    + '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+    + `<details class="consent"><summary>What signing up by email sends</summary><p>${sends}</p></details>`
+    + `<p class="alerts-go"><button type="submit" class="btn">Email me alerts</button></p></form><p class="meta" id="alerts-mail-msg" role="status">${esc(mailSaid)}</p>`;
+}
+let mailSaid = '';
+async function emailSignUp(f) {
+  const input = f.elements.email, button = f.querySelector('button[type=submit]'), m = document.getElementById('alerts-mail-msg'), say = x => { mailSaid = x; if (m) m.textContent = x; };
+  const email = input.value.trim();
+  if (!email || !input.checkValidity()) { say('Enter your email address.'); input.focus(); return; }
+  button.disabled = true; say('');
+  try {
+    const res = await fetch(DATA.email.url + 'email/subscribe', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, spots: knownSaved(), website: f.elements.website.value }) });
+    if (res.ok) { say(`Check your inbox at ${email}: open the link in the email and press Confirm. Nothing more is sent until you do.`); input.value = ''; }
+    else if (res.status === 429) say('Too many sign-ups from this connection. Try again in an hour.');
+    else { const why = (await res.text().catch(() => '')).slice(0, 120); say(why && res.status !== 404 ? `Could not sign up: ${why}.` : `Could not sign up: the alert service answered ${res.status}.`); }
+  } catch (err) { say('Could not reach the alert service. Check your connection and try again.'); }
+  button.disabled = false;
+}
+const redrawAlerts = () => { const sec = document.getElementById('alerts'); if (!sec) return; const open = [...sec.querySelectorAll('details')].map(d => d.open);
+  const typed = (document.getElementById('alert-email') || {}).value || ''; sec.outerHTML = alertsHtml();
+  document.querySelectorAll('#alerts details').forEach((d, i) => { d.open = !!open[i]; });
+  const box = document.getElementById('alert-email'); if (box) box.value = typed; };
 async function alertsToggle() {
   const A = window.PVAlerts, on = !alertsOn; alertsOn = null; alertsSaid = ''; redrawAlerts();
   try { if (on) await A.turnOn(DATA.push, knownSaved()); else await A.turnOff(DATA.push);
@@ -818,6 +853,44 @@ async function sharePicture(s, day) {
   } else { saveFile(blob, file.name); toolSaid('The picture has been saved to your downloads.'); }
 }
 
+// ------------------------------------------------------------------------------------------------ hearing when it changes
+// At a place at moderate risk or higher, under the answer and over "Plan a swim here", the earlier app's way to hear
+// about it (index.html, mountClear; docs/DESIGN.md, "The day it is forecast low" and "Back to low risk, asked for"):
+// alerts for the first day ahead forecast low, or, once the build turns it on (DATA.push.clears), one message when the
+// place is back to low risk. The rules and words are lists.js's (clearDay, clearAlert), shared with the earlier app.
+// Whether alerts are on is outing.js's outingPushState, which asks the browser nothing. Ported 1 Dec 2026: until then
+// it was only at classic/.
+const clearMem = new Map();   // kind -> the list as last sent, where this browser cannot keep it
+async function mountClear(s) {
+  const el = document.getElementById('clear-line'); if (!el || !s || s.unlisted || !DATA.push) return;
+  const kind = DATA.push.clears === true ? 'low' : 'date', raised = rank(level(s)) >= 1;
+  if (kind === 'low' && level(s) === 'low') forgetClear(s.id);   // seen at low risk: the Worker has answered it, or will at once
+  const date = raised ? clearDay(s) : null;
+  if (!raised || (kind === 'date' && !date) || typeof outingPushState !== 'function' || typeof SpotDate !== 'object') return;
+  const st = await outingPushState();
+  if (!el.isConnected || !route || route.id !== s.id) return;   // the page moved on meanwhile
+  const D = SpotDate, endpoint = st.sub && st.sub.endpoint, msg = document.getElementById('clear-msg');
+  const stored = () => { try { return localStorage.getItem(kind === 'low' ? CLEARS_KEY : D.DATES_KEY); } catch (e) { return null; } };
+  const read = () => clearMem.get(kind) || (kind === 'low' ? keptClears(stored(), endpoint, today()) : D.keptDates(stored(), endpoint, today()));
+  const isOn = () => kind === 'low' ? read().some(c => c.spot === s.id) : D.hasDate(read(), s.id, date);
+  const day = date ? P.weekday(date) : '';
+  const paint = () => {
+    el.innerHTML = clearAlert({ state: st.state, kind, date, on: isOn(), saved: link({ view: 'saved' }) + '#alerts' });
+    el.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', async () => {
+      const turnOn = b.dataset.clear === 'add', next = kind === 'low' ? withClear(read(), s.id, turnOn, today()) : D.withDate(read(), s.id, date, turnOn);
+      b.disabled = true; msg.textContent = '';
+      try {
+        if (kind === 'low') { await sendClears(DATA.push.url, st.sub, next); clearMem.set(kind, next);
+          try { localStorage.setItem(CLEARS_KEY, JSON.stringify({ endpoint, clears: next })); } catch (e) { /* kept in memory for the page */ } }
+        else { await D.sendDates(DATA.push.url, st.sub, next); clearMem.set(kind, next); D.storeDates(st.sub, next); }
+        paint();
+        msg.textContent = kind === 'low' ? (turnOn ? 'You will be told when this spot is back to low risk.' : 'This alert is off.') : turnOn ? `Alerts are on for ${day}.` : `Alerts are off for ${day}.`;
+        const again = el.querySelector('[data-clear]'); if (again) again.focus({ preventScroll: true });
+      } catch (e) { b.disabled = false; msg.textContent = `Could not change ${kind === 'low' ? 'this alert' : 'alerts for this date'}: ${e.message}.`; }
+    }));
+  };
+  paint();
+}
 // ------------------------------------------------------------------------------------------------ one place
 const placeDay = s => { const ds = P.dates(DATA); return ds.includes(route.day) ? route.day : ds[0] || today(); };
 function kindLine(s) {
@@ -1065,7 +1138,7 @@ function placeHtml() {
       <div class="head"><h1 id="title" tabindex="-1">${esc(s.name)}</h1><p class="kind">${esc(kindLine(s))}</p><p class="meta" id="tool-said" role="status"></p></div>
       <div class="first">${stale()}${missed}${officialHtml(o)}
         <i class="tabs-top" aria-hidden="true"></i>${dayTabsHtml(P.dayTabs(s, DATA), day, 'Day', d => link({ id: s.id, day: d }))}
-        ${answerHtml(s, day)}${canPlanHere(s) || !s.unlisted ? `<p class="planhere">${canPlanHere(s) ? `<a class="btn" href="${esc(planHereLink(s, day))}" data-plan-new>${esc(planHereWords())}</a>` : ''}${
+        ${answerHtml(s, day)}${s.unlisted ? '' : '<div class="clear-line" id="clear-line"></div><p class="meta clear-msg" id="clear-msg" role="status"></p>'}${canPlanHere(s) || !s.unlisted ? `<p class="planhere">${canPlanHere(s) ? `<a class="btn" href="${esc(planHereLink(s, day))}" data-plan-new>${esc(planHereWords())}</a>` : ''}${
           s.unlisted ? '' : '<button type="button" class="btn" data-do="share-picture">Share as a picture</button>'}</p>` : ''}</div>
       ${condsHtml(s, day)}
     </div>
@@ -1238,7 +1311,7 @@ function draw(opts = {}) {
     else if (route.view === 'saved' && homeDay() === today() && !readShared(location.hash, dates())) lookedAt(shownList(LISTS).spots.map(spotOf).filter(Boolean), DATA.generated_at, saved); }
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
-    mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
+    mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); } else jsaved = null;
   if (route.view === 'plan') mountOuting();
   // Whether alerts are on is the browser's to say, and it answers a moment after the page is drawn.
@@ -1254,6 +1327,9 @@ function draw(opts = {}) {
   }
   // "Your journal", from a swim just logged or from a link (saved/#journal): the journal, not the top of Saved.
   if (key !== lastKey && route.view === 'saved' && location.hash === '#journal' && typeof journalFocus === 'function') journalFocus();
+  // "Go to alerts", from a place's page: the Alerts section, not the top of Saved.
+  if (key !== lastKey && route.view === 'saved' && location.hash === '#alerts') { const h = document.getElementById('alerts-h');
+    if (h) { h.tabIndex = -1; h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } }
   lastKey = key;
   watchTabs();
 }
@@ -1286,6 +1362,7 @@ function jump(id) { const el = document.getElementById(id); if (!el) return;
 
 app.addEventListener('input', e => { if (e.target.id === 'q') typed(e.target.value); else if (e.target.id === 'from') planTyping(e.target.value); });
 document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('cmp-choose')) cmpOpen = e.target.open; }, true);
+app.addEventListener('submit', e => { if (e.target.id === 'alert-mail') { e.preventDefault(); emailSignUp(e.target); } });
 app.addEventListener('change', async e => {
   if (e.target.id === 'plan-within') { planSet({ within: Number(e.target.value) || 0 }); return; }
   if (e.target.id === 'plan-kind') { planSet({ kind: e.target.value }); return; }

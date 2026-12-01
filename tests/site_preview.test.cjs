@@ -62,7 +62,7 @@ test('nothing is called safe or clean, and no em-dash is written', () => {
   const NOT_CLEAN = 'so no alert does not mean the water is clean';
   assert.ok(LIVE.includes(NOT_CLEAN) && JS.includes(NOT_CLEAN));
   for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['model.js', MODEL], ['preview.css', CSS], ['map.js', MAP], ['alerts.js', ALERTS], ['host.js', HOST]]) {
-    assert.doesNotMatch(text.replace(/env\(safe-area-inset-(top|bottom|right)\)/g, '').replace(NOT_CLEAN, ''), /\b(safe|clean|safely|cleaner)\b/i, name);
+    assert.doesNotMatch(text.replace(/env\(safe-area-inset-(top|bottom|right)\)/g, '').split(NOT_CLEAN).join(''), /\b(safe|clean|safely|cleaner)\b/i, name);   // in push's consent and email's
     assert.doesNotMatch(text, /—/, name);
   }
   assert.match(JS, /not a safety check/);
@@ -228,8 +228,8 @@ test('the alerts say what the live page says, and nothing is asked of the browse
     assert.ok(JS.includes(said), `the preview lost: ${said}`); assert.ok(LIVE.includes(said), `the live page no longer says: ${said}`);
   }
   // The two opening sentences are put together on the live page (a notification, or an email): their ends are its own.
-  for (const [mine, end] of [['A notification when one of your saved spots reaches', ' when one of your saved spots reaches high or very high risk, at most once a day for each.'],
-    [' Another when official advice is newly shown', ' when official advice is newly shown at one of them, also at most once a day for each.']]) {
+  for (const [mine, end] of [["push ? 'A notification' : 'An email'} when one of your saved spots reaches", ' when one of your saved spots reaches high or very high risk, at most once a day for each.'],
+    ["email ? 'A notification also' : 'Another'} when official advice is newly shown", ' when official advice is newly shown at one of them, also at most once a day for each.']]) {
     assert.ok(JS.includes(mine) && JS.includes(end), mine); assert.ok(LIVE.includes(end), `the live page no longer says: ${end}`);
   }
   // One setting for both pages: the same record, the same service, the same body.
@@ -432,7 +432,10 @@ test('an outing on Plan is the live site\'s own script, kept as the plan is, and
   // tile is pressed. The page only says what this browser can do, from what it already holds.
   assert.match(ALERTS, /window\.PVAlerts = \{ can, capable: canPush, subscription, isOn,/);
   assert.match(JS, /canPush: \(\) => window\.PVAlerts\.capable\(\), pushSub: \(\) => window\.PVAlerts\.subscription\(\)/);
-  assert.doesNotMatch(JS, /sendDates|requestPermission/);
+  assert.doesNotMatch(JS, /requestPermission/);
+  // The page sends a date only from a press of the place page's own button (mountClear), as the earlier app does.
+  assert.equal((JS.match(/sendDates\(/g) || []).length, 1);
+  assert.match(JS, /el\.querySelectorAll\('\[data-clear\]'\)\.forEach\(b => b\.addEventListener\('click', async \(\) => \{[\s\S]{0,600}await D\.sendDates\(/);
   assert.match(src, /el\.querySelectorAll\('\[data-outing-alert\]'\)\.forEach\(b => b\.addEventListener\('click', async \(\) => \{[\s\S]{0,400}await D\.sendDates\(/, 'sent only from a press');
   assert.doesNotMatch(src.slice(src.indexOf('async function outingPushState')), /requestPermission/);
   // The calendar file is made in the browser: a place's address in it is from the top of the site, and a day after

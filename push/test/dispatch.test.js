@@ -134,3 +134,11 @@ test('generated_at is read from the start of the file only', () => {
   assert.equal(firstField('{"spots":[{"generated_at":"x"}]}', 'generated_at'), undefined);
   assert.equal(firstField('{"generated_at":"2026-10-16T23:2', 'generated_at'), undefined);   // cut off: not a time
 });
+
+test('wrangler.toml paces the builds at about one every 2.5 to 3 hours, enough for the live scores', () => {
+  // docs/BUILD-CADENCE-2026-12.md: a target day is scored only with 6 polls and no gap over 8 hours.
+  const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  const m = toml.match(/^DISPATCH_FRESH_MIN = "(\d+)"$/m);
+  assert.ok(m, 'set, not commented out'); const min = Number(m[1]);
+  assert.ok(min >= 60 && min <= 180, `${min} min: under 3 h keeps at least 8 builds a day; over an hour keeps the load light`);
+});

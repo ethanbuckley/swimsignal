@@ -256,6 +256,13 @@
    "branch_exists": true,
    "date": "2026-10-18"
   },
+  "797": {
+   "n": 797,
+   "state": "open",
+   "branch": "claude/d4-read",
+   "branch_exists": true,
+   "date": "2026-12-01"
+  },
   "325": {
    "n": 325,
    "state": "merged",
@@ -1235,6 +1242,27 @@
    "branch": "claude/page-faults-title",
    "branch_exists": true,
    "date": "2026-11-30"
+  },
+  "359": {
+   "n": 359,
+   "state": "merged",
+   "branch": "model/company-calibration-noise-allowance",
+   "branch_exists": true,
+   "date": "2026-10-25"
+  },
+  "798": {
+   "n": 798,
+   "state": "open",
+   "branch": "claude/a8-read",
+   "branch_exists": true,
+   "date": "2026-12-01"
+  },
+  "800": {
+   "n": 800,
+   "state": "open",
+   "branch": "claude/build-cadence",
+   "branch_exists": true,
+   "date": "2026-12-01"
   }
  },
  "entries": [
@@ -2001,9 +2029,9 @@
    "verdict": "Two held-out periods say the status input helps. On 2025 it beat the same model without status at every lead (lead 0 Brier 0.0265 against 0.0362). On January to August 2026, as a frozen-model backtest, it passed all five conditions at every lead against that model and against production with the fallback (lead 1: 0.0316 against production's 0.0419). Not better than production at United Utilities beyond lead 0. About half the lead-0 gain comes from how the label is defined.",
    "scope": "EA start/stop records for 2025 and January to August 2026, status rebuilt at 00:00 UTC; the poll-based status is tested only by the shadow.",
    "stage": "scheduled",
-   "stage_note": "Running in shadow beside the live forecast, 25 October to 21 November 2026. A switch is drafted, off by default (PR 639). Not adopted and not dropped.",
-   "next": "Read the shadow on or after 23 November 2026; then Ethan decides the switch and United Utilities.",
-   "read_on": "2026-11-23",
+   "stage_note": "Running in shadow beside the live forecast. The first window (25 Oct to 21 Nov, extended to 5 Dec) has had no known status since issue day 27 Oct, because builds came more than 8 hours apart. A switch is drafted, off by default (PR 639). Not adopted and not dropped.",
+   "next": "Read the first window on or after 7 December 2026 as stated. The second window cannot open until builds run at least every few hours: PR 800 paces the push Worker's dispatch at about 3 hours and needs Ethan to set its token and deploy.",
+   "read_on": "2026-12-07",
    "records": [
     {
      "doc": "docs/LIVE-STATUS-FEATURE-TEST-2026-10.md",
@@ -2016,12 +2044,17 @@
     {
      "doc": "docs/LIVE-STATUS-BACKTEST-2026-11.md",
      "quote": "Both questions pass all five of #254's conditions at every lead, 0 to 4."
+    },
+    {
+     "doc": "docs/BUILD-CADENCE-2026-12.md",
+     "quote": "6 or more successful builds and no gap over 8"
     }
    ],
    "prs": [
     254,
     262,
-    639
+    639,
+    800
    ]
   },
   {
@@ -2057,20 +2090,22 @@
     "calibration",
     "companies"
    ],
-   "verdict": "Not yet read. Per-overflow offsets outside United Utilities were fitted and frozen on 24 October 2026; the interval amendment was filed before the window opened.",
-   "scope": "Live lead-0 rows outside United Utilities.",
+   "verdict": "Not decided yet. The first read, on 1 December 2026, of target days 26 October to 22 November printed \"not enough data: extend the window to 2026-12-06, once\": Northumbrian Water had 46 spill rows, under the 50 the statement needs at every changed company. On that window, not deciding: the candidate was shown better than the current forecast, pooled (Brier 0.02659 against 0.02692, difference −0.00033, interval −0.00057 to −0.00017); it was not shown better than the flat rate (−0.00207, interval −0.01242 to +0.00164); and it was more than 1% worse than the flat rate at Southern (+1.2%) and Yorkshire (+25.5%), so condition D fails there.",
+   "scope": "Per-overflow offsets for the eight companies outside United Utilities, fitted on live lead-0 rows from 29 September to 23 October 2026 and scored on leads 0 to 4 of forecasts issued after the freeze. The first window held 13 of its 28 target days, and 68% of its spill rows fell on 18 November. United Utilities is not changed or scored.",
    "stage": "scheduled",
-   "stage_note": "Window 26 October to 22 November 2026.",
-   "next": "Read on or after 25 November 2026.",
-   "read_on": "2026-11-25",
+   "stage_note": "Window extended once, to target day 6 December 2026, by the statement's minimum-data rule (#798). Nothing adopted or wired. A pass would leave adoption to Ethan, after upgraded-overflow option B's result.",
+   "next": "Read on or after 9 December 2026 with --end 2026-12-06. If Northumbrian is still short of 50 spill rows, the test is inconclusive and nothing is adopted.",
+   "read_on": "2026-12-09",
    "records": [
     {
      "doc": "docs/COMPANY-CALIBRATION-TEST-2026-11.md",
-     "quote": "- **Read on or after 25 November 2026**, from the file published then."
+     "quote": "**The check printed \"not enough data: extend the window to 2026-12-06, once\".**"
     }
    ],
    "prs": [
-    333
+    333,
+    359,
+    798
    ]
   },
   {
@@ -2081,20 +2116,21 @@
     "rain",
     "forecast"
    ],
-   "verdict": "Not yet read. No backtest was possible, so the test is prospective. The rain band on days 3 to 5 is display only.",
+   "verdict": "No verdict yet. First read, 1 December 2026: the sanity checks pass, but the minimum data was not met (294 units for question 1 against 300), so the window extends once to 3 December. Computed on the 15 scored days and not deciding: S1 0.699 (0.491 to 0.777), S2 partial 0.280 (0.110 to 0.438), Brier of the members' mean 0.05500 against 0.05932. No backtest was possible, so the test is prospective. The rain band on days 3 to 5 is display only.",
    "scope": "Listed spots; at most 1,000 ensemble calls a day, from spare calls only.",
    "stage": "scheduled",
-   "stage_note": "Window 23 October to 19 November 2026.",
-   "next": "Read on or after 21 November 2026.",
-   "read_on": "2026-11-21",
+   "stage_note": "Window extended under the statement's minimum-data rule: target days 23 October to 3 December 2026. Spill model and lead calibration unchanged in the window. Nothing changes on the site before the read that decides.",
+   "next": "Read on or after 5 December 2026 with --end 2026-12-03, with the ERA5-Land rain comparison (33 requests). If M1, M2 and M3 all pass, the headline switch ships as its own PR.",
+   "read_on": "2026-12-05",
    "records": [
     {
      "doc": "docs/ENSEMBLE-RAIN-TEST-2026-11.md",
-     "quote": "- **Runs** 28 target days, 23 Oct to 19 Nov 2026. **Read** on or after 21 Nov 2026."
+     "quote": "**Verdict: none.** The sanity checks pass. The minimum data is not met: 294 units for question 1 against"
     }
    ],
    "prs": [
-    257
+    257,
+    797
    ]
   },
   {
