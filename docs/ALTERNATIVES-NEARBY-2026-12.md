@@ -40,7 +40,7 @@ By area, on the page's own reach (raised place-days, then those with nothing low
 | Thames Valley | 12 | 133 | 9 | 7% |
 | Peak District and Sheffield | 8 | 17 | 8 | 47% |
 | London | 5 | 9 | 9 | 100% |
-| Cumbria and the Lake District, Midlands, Scotland, South and South East | 61 | 289 | 0 | 0% |
+| Cumbria and the Lake District, Midlands, Scotland, South and South East | 61 | 329 | 0 | 0% |
 
 The places most often left with nothing: River Frome at Tellisford Weir (20 of 20 raised days), Warleigh Weir (19 of
 27), Golitha Falls (19 of 20), Spitchwick (17 of 21), Farleigh Hungerford (16 of 31), Barton Farm (15 of 22), Wharfe at
