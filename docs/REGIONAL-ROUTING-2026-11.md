@@ -132,14 +132,14 @@ companies, against 10,000.** Under section 5 the window extends once, by 28 days
 The read that decides is **on or after 26 December 2026**, on target days 31 October to 25 December. Nothing changes
 on the site, in the forecast or in the shadow.
 
-The read was due on 28 November and the harness by 20 November. Both were late: the harness was written on 1 December
+The read was due on 28 November and its read script by 20 November. Both were late: the script was written on 1 December
 and run the same day. No row with a target day from 28 November on was read or counted.
 
-### The harness
+### The read script
 
 `scripts/regional_shadow_read.py`, new with this read, with 19 tests on synthetic rows
 (`tests/test_regional_shadow_read.py`). It computes section 4's measures and section 5's outcomes with the margin and
-guardrail settled on 30 October. Nothing else decides. Where the protocol left a detail open, the harness chose as
+guardrail settled on 30 October. Nothing else decides. Where the protocol left a detail open, the script chose as
 follows, in code written before any score was computed:
 - **Rows.** The published scored rows (`verification_live.csv`, `forecast_log.verify_live`'s selection and labels),
   as the live-status shadow's read uses them. Each is joined to the shadow row of the same decision forecast: the
@@ -178,7 +178,7 @@ Opened read-only. Every hash was the same before and after the run.
 - The nine companies' EA start/stop files and `annual_returns.parquet`, read from copies of the main checkout's files
   for the references. The originals' hashes were the same before and after.
 
-Run from main at `af8cdb85` with this PR's harness, scratch `DIPCAST_ROOT` and `DIPCAST_STATE`, no Open-Meteo call:
+Run from main at `af8cdb85` with this PR's read script, scratch `DIPCAST_ROOT` and `DIPCAST_STATE`, no Open-Meteo call:
 
     PYTHONPATH=src python scripts/regional_shadow_read.py read --db dipcast.duckdb --scored verification_live.csv \
         --refs docs/REGIONAL-ROUTING-2026-11-references.csv --end 2026-11-27 --out read.json
@@ -208,7 +208,7 @@ Of the 31,952 lead-0 decision forecasts at the eight, 9,987 (31%) have a known l
 
 ### The measures on these rows: computed, not deciding
 
-The harness computes every measure whatever the minimum. With the minimum unmet, none of these decides anything. They
+The script computes every measure whatever the minimum. With the minimum unmet, none of these decides anything. They
 are written down so the read after 25 December can be set beside them. These target days are part of that read too.
 
 **Primary, lead 0, the eight companies.** 9,987 rows, 299 spills, 1,181 overflows. The bootstrap draws from the 1,329
