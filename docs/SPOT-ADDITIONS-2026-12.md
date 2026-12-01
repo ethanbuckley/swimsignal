@@ -122,8 +122,8 @@ SHA-256 as on 10 Nov, `553bb49f…`), places it 2 m from the line of "Lark (Abbe
 `GB105033043051`. Nothing else in `data/raw/rnags.json` changed except its date.
 
 **Overflows upstream: 10, all Anglian Water**, from `scripts/spot_cost.py` and the build's own placement, on today's
-network and the state release's `live_latest.parquet` of 1 Dec 06:37 UTC. All 10 report to the live feed. The nearest
-large one is Fornham Water Recycling Centre, below Bury St Edmunds. For comparison, on the same run: Grantchester and
+network and the state release's `live_latest.parquet` of 1 Dec 06:37 UTC. All 10 report to the live feed. The largest
+town upstream is Bury St Edmunds; its works, Fornham Water Recycling Centre, is one of the 10. For comparison, on the same run: Grantchester and
 Sheep's Green 22, Overcote 58, Houghton Mill 65, Santon Downham 17.
 
 **Cost: 41 calls a day at most** (3 new rain cells and a soil cell, by `spot_cost.py`).
