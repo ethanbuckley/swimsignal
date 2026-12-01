@@ -124,3 +124,165 @@ of main at 257b38bf), read only:
 - First logged build: **22:49 UTC on 30 October 2026**, the merge's publishing build (run 41140069210), as inferred.
 - **Window: 31 October to 27 November 2026; read on 28 November 2026.** Margin and guardrail 5%, settled before it
   opened (#510). The read harness is due by 20 November.
+
+## The read, 1 December 2026: too few known labels, so the window extends to 25 December
+
+**Verdict: none yet.** The sanity checks pass. The minimum data is not met: **9,987 known overflow-days at the eight
+companies, against 10,000.** Under section 5 the window extends once, by 28 days, to target day **25 December 2026**.
+The read that decides is **on or after 26 December 2026**, on target days 31 October to 25 December. Nothing changes
+on the site, in the forecast or in the shadow.
+
+The read was due on 28 November and the harness by 20 November. Both were late: the harness was written on 1 December
+and run the same day. No row with a target day from 28 November on was read or counted.
+
+### The harness
+
+`scripts/regional_shadow_read.py`, new with this read, with 19 tests on synthetic rows
+(`tests/test_regional_shadow_read.py`). It computes section 4's measures and section 5's outcomes with the margin and
+guardrail settled on 30 October. Nothing else decides. Where the protocol left a detail open, the harness chose as
+follows, in code written before any score was computed:
+- **Rows.** The published scored rows (`verification_live.csv`, `forecast_log.verify_live`'s selection and labels),
+  as the live-status shadow's read uses them. Each is joined to the shadow row of the same decision forecast: the
+  forecast log's rule (the latest issued by 08:00 local on the issue day, rain present) applied to
+  `shadow_regional_v1`. Production as shown is that shadow row's own `p_cal`, logged on the same issue.
+- **Known overflow-days.** Distinct pairs of overflow and target day with a scored label at the eight. Here this equals
+  the lead-0 rows (9,987 both ways), so the choice does not change the outcome.
+- **7-day blocks** of target days, counted from 31 October (31 October to 6 November is the first). The first window
+  has 4 blocks; the extended one will have 8.
+- **The two references.** Company flat rate and overflow climatology: spill-days over days, on every UK local day of
+  the overflow-years v2 trained on (`training.site_years`, 2024 and 2025), from the EA start/stop files. An overflow with
+  no 2024-25 rate takes its company's, as in v2's evaluation. Committed as `REGIONAL-ROUTING-2026-11-references.csv`
+  (`regional_shadow_read.py refs`), so the next read needs no private file.
+- **Checks of its own** (not the protocol's): the pre-window checks (`scripts/regional_shadow_check.py`) on the joined
+  rows; at least 99% of scored rows at the eight issued from 31 October have a shadow row; at least 99% of those come
+  from the same issue minute; the logged chances equal the published ones to the file's 4 decimals. A row from another
+  issue is left out of both sides.
+
+Two changes after the first run on the real files:
+1. The first run stopped at a check: 87.6% of scored rows at the eight had a shadow row. The 6,014 without one were
+   all issued before 31 October (leads 1 to 4 on target day 31 October, leads 2 to 4 on 1 November), before the
+   shadow's first logged build. The check now counts only rows issued from 31 October, and earlier issues are left out
+   of both sides. No score had been computed.
+2. United Utilities' reported row was empty (a mask that kept only the eight). Fixed after the figures below had been
+   seen. It decides nothing: United Utilities is production by construction.
+
+### Inputs
+
+Opened read-only. Every hash was the same before and after the run.
+- `dipcast.duckdb` from the `state` release, updated 1 Dec 2026 06:37 UTC, 461,647,872 bytes, SHA-256 beginning
+  `64fb1700b15b4cd0` (the copy the ensemble rain D4 read used).
+- The published `data/verification_live.csv`, last modified 1 Dec 2026 13:15 UTC, 16,514,890 bytes, SHA-256
+  beginning `a1a37c7d6f015b43`. Against the D4 read's copy (06:37 UTC, `e788498ad8e34f1b`), the window holds the same
+  55,731 rows with the same forecasts; 10 labels changed from dry to spill, all Thames Water: two overflow-days at
+  every lead.
+- The nine companies' EA start/stop files and `annual_returns.parquet`, read from copies of the main checkout's files
+  for the references. The originals' hashes were the same before and after.
+
+Run from main at `af8cdb85` with this PR's harness, scratch `DIPCAST_ROOT` and `DIPCAST_STATE`, no Open-Meteo call:
+
+    PYTHONPATH=src python scripts/regional_shadow_read.py read --db dipcast.duckdb --scored verification_live.csv \
+        --refs docs/REGIONAL-ROUTING-2026-11-references.csv --end 2026-11-27 --out read.json
+
+The output is saved beside this file as `REGIONAL-ROUTING-2026-11-read-2026-12-01.json`.
+
+### Sanity checks: all pass
+
+- `scripts/regional_shadow_check.py` on all 3,022,035 shadow rows (first build 22:49 UTC on 30 October, last 06:30
+  UTC on 1 December): checks hold. Every row has rule `regional-v1`, model stamp `9e0fc54a9356e4ce` and production's
+  stamp `spill=808da63d;cal=9b3cc24c`. Neither model changed inside the window.
+- 48,560 scored rows at the eight in the window. 6,014 were issued before 31 October, as above. All 42,546 others
+  have a shadow row from the same issue minute. The largest gap between a logged chance and the published one is
+  0.00005, the file's rounding.
+- 48,728 rows used across the nine companies, 9,987 of them at lead 0 at the eight.
+
+### Minimum data: not met
+
+| | Needed | Found | |
+|---|---:|---:|---|
+| Known overflow-days at the eight companies | 10,000 | 9,987 | short by 13 |
+
+Only 10 of the 28 target days have scored rows: 31 October and 1, 6, 7, 8, 10, 12, 14, 18 and 25 November. Each gave
+846 to 1,163 lead-0 rows at the eight. They are the nine days that pass the scoring rule in
+[BUILD-CADENCE-2026-12.md](BUILD-CADENCE-2026-12.md)'s table, plus 10 November, which that record also found scored.
+Of the 31,952 lead-0 decision forecasts at the eight, 9,987 (31%) have a known label; at leads 1 to 4, 30% to 31%.
+
+### The measures on these rows: computed, not deciding
+
+The harness computes every measure whatever the minimum. With the minimum unmet, none of these decides anything. They
+are written down so the read after 25 December can be set beside them. These target days are part of that read too.
+
+**Primary, lead 0, the eight companies.** 9,987 rows, 299 spills, 1,181 overflows. The bootstrap draws from the 1,329
+overflows and 4 blocks of every row used.
+
+| | Routed | Production as shown | Routed minus shown | 95% interval | Useful as settled? |
+|---|---:|---:|---:|---|---|
+| Brier | 0.02443 | 0.02372 | +0.00071 (+3.0%) | −0.00036 to +0.00282 | no: needs 5% lower, interval below zero |
+
+**Guardrail, lead 0, per company.** None would go to the fallback: no company is more than 5% worse with its interval
+wholly above zero. Severn Trent's interval stops just below zero.
+
+| Company | Rows | Spills | Routed | Shown | Difference | 95% interval |
+|---|---:|---:|---:|---:|---:|---|
+| Anglian | 1,636 | 32 | 0.01936 | 0.01886 | +0.00050 (+2.6%) | −0.00045 to +0.00290 |
+| Northumbrian | 168 | 8 | 0.03587 | 0.03732 | −0.00145 (−3.9%) | −0.00877 to +0.00273 |
+| Severn Trent | 2,107 | 29 | 0.01611 | 0.01410 | +0.00201 (+14.3%) | −0.00005 to +0.00736 |
+| South West | 307 | 39 | 0.08088 | 0.08468 | −0.00380 (−4.5%) | −0.01936 to +0.00782 |
+| Southern | 465 | 56 | 0.09934 | 0.10600 | −0.00666 (−6.3%) | −0.03481 to +0.00452 |
+| Thames | 1,878 | 45 | 0.01636 | 0.01628 | +0.00009 (+0.5%) | −0.00159 to +0.00220 |
+| Wessex | 2,272 | 68 | 0.01918 | 0.01806 | +0.00112 (+6.2%) | −0.00018 to +0.00413 |
+| Yorkshire | 1,154 | 22 | 0.02337 | 0.02007 | +0.00330 (+16.5%) | −0.00091 to +0.01362 |
+| United Utilities (routed is production's raw chance; reported) | 1,442 | 79 | 0.03309 | 0.03291 | +0.00018 (+0.5%) | −0.00027 to +0.00119 |
+
+**Reported, not deciding.** The eight companies at each lead. Intervals in brackets.
+
+| Lead | Rows | Spills | Routed | Shown | Raw | Routed minus shown | Routed minus raw | ECE routed / shown / raw |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| 0 | 9,987 | 299 | 0.02443 | 0.02372 | 0.02376 | +0.00071 [−0.00036, +0.00282] | +0.00067 [−0.00030, +0.00258] | 0.010 / 0.009 / 0.007 |
+| 1 | 8,951 | 290 | 0.02863 | 0.02820 | 0.02882 | +0.00043 [−0.00044, +0.00207] | −0.00018 [−0.00143, +0.00065] | 0.010 / 0.007 / 0.010 |
+| 2 | 7,949 | 283 | 0.03008 | 0.02960 | 0.03021 | +0.00048 [−0.00043, +0.00208] | −0.00013 [−0.00156, +0.00161] | 0.009 / 0.009 / 0.011 |
+| 3 | 7,901 | 283 | 0.04393 | 0.03443 | 0.03572 | +0.00950 [−0.00230, +0.04293] | +0.00821 [−0.00297, +0.03822] | 0.034 / 0.018 / 0.022 |
+| 4 | 7,758 | 282 | 0.06326 | 0.04438 | 0.05198 | +0.01888 [−0.00044, +0.05356] | +0.01128 [−0.00195, +0.03292] | 0.061 / 0.039 / 0.049 |
+
+The two references on the same rows (every row has a company rate; at lead 0, 9,664 of 9,987 have the overflow's own):
+
+| Lead | Company flat rate | Overflow climatology | Routed minus flat rate | Routed minus climatology |
+|---|---:|---:|---|---|
+| 0 | 0.03039 | 0.03589 | −0.00596 [−0.01362, −0.00252] | −0.01147 [−0.01443, −0.00760] |
+| 1 | 0.03251 | 0.03757 | −0.00387 [−0.00853, −0.00151] | −0.00894 [−0.01362, −0.00205] |
+| 2 | 0.03525 | 0.03979 | −0.00517 [−0.01183, −0.00172] | −0.00970 [−0.01367, −0.00488] |
+| 3 | 0.03544 | 0.03991 | +0.00849 [−0.00957, +0.05299] | +0.00403 [−0.01276, +0.05095] |
+| 4 | 0.03592 | 0.04044 | +0.02734 [−0.00790, +0.08597] | +0.02282 [−0.00673, +0.08308] |
+
+Reliability tables for the routed, shown and raw chances at every lead are in the JSON file. At lead 0 both the routed
+and the shown chance run high above 0.1. In the 0.5 to 0.6 bin, the routed chance's 82 rows forecast 0.554 on average
+and 27% spilled; the shown chance's 42 rows forecast 0.555 and 29% spilled.
+
+**Seen while checking (exploration on these rows, not measures).**
+- At leads 3 and 4 the routed chance's Brier is above production as shown and above both references (point estimates;
+  every interval spans zero), and its calibration error is the highest of the three. At lead 4 three companies
+  (Anglian, Wessex, Yorkshire) have a routed-minus-shown interval wholly above zero. Inferred, not checked: v2's raw
+  chance runs high on forecast rain at long leads, and production's lead map pulls production's raw chance down there.
+  The routed chance has no lead map, as section 4 defines it.
+- With 4 blocks the bootstrap draws from 4 clusters in time. The intervals will move when the extension adds blocks.
+
+### What follows
+
+- **Now.** No verdict, so nothing changes. v2 stays in development. The shadow keeps logging in every site build, as it
+  has since 22:49 UTC on 30 October; nothing public reads it.
+- **The read that decides: on or after 26 December 2026.** The same command with `--end 2026-12-25`, on that day's
+  `state` release and published file. A dry day needs a poll on the next day, so a read a day or two later lets
+  25 December's labels in. Section 5 says "then read": that read decides whatever the count.
+- **Will the extension reach 10,000? Probably (inferred from public run records).** It needs 13 more known
+  overflow-days; each scored day in the first window gave at least 846. BUILD-CADENCE-2026-12.md finds 29 November
+  passes the scoring rule (47 builds, longest gap 0.9 hours), so one scorable day is probably already inside the
+  extension. The published file runs to target day 29 November; its rows after 27 November were not opened. At the pace
+  since 20 November, 2 to 5 builds a day, few other days will be scored, so the intervals will stay wide.
+- **What would change that.** #800, merged on 1 December, has the push Worker ask for a build when the last forecast
+  is 150 minutes old, about every 3 hours. It starts only once Ethan sets `GITHUB_DISPATCH_TOKEN` and deploys the
+  Worker (`push/README.md`, "Setting it up", steps 1 to 8). From then most days should pass the scoring rule, each
+  adding about 850 to 1,150 lead-0 rows at the eight (inferred from the first window's scored days).
+- **Then, as section 5 states.** Useful: a limited-rollout proposal for the eight, with United Utilities, every other
+  site and any guardrail company on production. Not useful: the record says by how much, v2 stays a development model,
+  and it reopens with a new input or a new population, not by rerunning this window.
+- **Owner and budget.** The research sessions. No fetch, no Open-Meteo call. No scheduled task for the 26 December read
+  existed on 1 December.
