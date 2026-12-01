@@ -18,7 +18,11 @@ ALLOWED_ORIGIN = "https://swimsignal.co.uk"
 VAPID_SUBJECT = "mailto:hello@swimsignal.co.uk"
 VAPID_PUBLIC_KEY = "BGaPAD3oYd4cJ3jJPMF9b8gyImfQ1H7Xtw5nOfSuYx7vLeIjmqlQ9wmcPqXlwMRRx-yzPeNmKs4H3RhDSjgb3OY"
 # SENDS_PER_RUN = "15"   # alerts per run; raise it on the Workers Paid plan (README)
-# DISPATCH_FRESH_MIN = "20"   # the 30-minute cron asks for a build only if the last began this long ago; 50 = about hourly (README)
+# The 30-minute cron asks for a build only if the last one's forecast is at least this many minutes old (README,
+# "Starting the site's build"). 150 gives a build about every 2.5 to 3 hours on top of GitHub's own schedule: enough
+# for the live scores (6 polls a day, no gap over 8 hours; docs/BUILD-CADENCE-2026-12.md), at a fifth of the builds
+# a 30-minute pace makes. Nothing is asked until the secret GITHUB_DISPATCH_TOKEN is set.
+DISPATCH_FRESH_MIN = "150"
 # GITHUB_DISPATCH_TOKEN is a secret too (README, "Starting the site's build").
 # VAPID_PRIVATE_KEY is a secret, not a var. Set it with:
 #   npx wrangler secret put VAPID_PRIVATE_KEY
