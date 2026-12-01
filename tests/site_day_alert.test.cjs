@@ -29,7 +29,7 @@ function page() {
   vm.runInContext(`Date.now = () => ${NOW};`, ctx);
   for (const f of ['eatoday.js', 'experience.js', 'levels.js', 'lists.js'])
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/dipcast/site', f), 'utf8'), ctx);
-  vm.runInContext(spots.reached(PAGE, ['clearDay', 'clearAlert'], ['ROOT', 'map', 'TOUCH', 'STILL']), ctx);
+  // clearDay and clearAlert are lists.js's (moved from index.html on 1 Dec 2026, shared with the redesign).
   vm.runInContext(`setToday("${DAYS[0]}"); DATA = {generated_at: "${GEN}", spots: []};`, ctx);
   return ctx;
 }
@@ -89,7 +89,6 @@ function lowPage() {
   vm.runInContext(`Date.now = () => ${NOW};`, ctx);
   for (const f of ['eatoday.js', 'experience.js', 'levels.js', 'lists.js'])
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/dipcast/site', f), 'utf8'), ctx);
-  vm.runInContext(spots.reached(PAGE, ['clearAlert', 'keptClears', 'withClear', 'sendClears', 'forgetClear'], ['ROOT', 'map', 'TOUCH', 'STILL']), ctx);
   vm.runInContext(`setToday("${DAYS[0]}"); DATA = {generated_at: "${GEN}", spots: []};`, ctx);
   return {ctx, store};
 }
