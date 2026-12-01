@@ -4279,7 +4279,7 @@
    "label": "Sewage spill risk, and each overflow's chance of a spill",
    "basis": "held_out",
    "tested_on": "United Utilities' overflows in 2025, a year the model never saw: 826,725 overflow-days. Since 28 September 2026 every live forecast is scored afterwards, at all nine companies.",
-   "result": "It ranked a spill day above a dry day 93 times in 100. Live, its chances run too high: 388 of 963 high warnings came true (40%).",
+   "result": "It ranked a spill day above a dry day 93 times in 100. In the live check of 29 September to 23 October 2026, its chances ran too high: 388 of 963 high warnings came true (40%).",
    "not_known": "How well it does at the other eight companies' overflows: it learned from United Utilities only, and theirs get the same model. It does not see runoff, treated sewage or wildlife.",
    "models": [
     "production"
