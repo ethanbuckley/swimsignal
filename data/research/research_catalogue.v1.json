@@ -256,6 +256,13 @@
    "branch_exists": true,
    "date": "2026-10-18"
   },
+  "797": {
+   "n": 797,
+   "state": "open",
+   "branch": "claude/d4-read",
+   "branch_exists": true,
+   "date": "2026-12-01"
+  },
   "325": {
    "n": 325,
    "state": "merged",
@@ -2081,20 +2088,21 @@
     "rain",
     "forecast"
    ],
-   "verdict": "Not yet read. No backtest was possible, so the test is prospective. The rain band on days 3 to 5 is display only.",
+   "verdict": "No verdict yet. First read, 1 December 2026: the sanity checks pass, but the minimum data was not met (294 units for question 1 against 300), so the window extends once to 3 December. Computed on the 15 scored days and not deciding: S1 0.699 (0.491 to 0.777), S2 partial 0.280 (0.110 to 0.438), Brier of the members' mean 0.05500 against 0.05932. No backtest was possible, so the test is prospective. The rain band on days 3 to 5 is display only.",
    "scope": "Listed spots; at most 1,000 ensemble calls a day, from spare calls only.",
    "stage": "scheduled",
-   "stage_note": "Window 23 October to 19 November 2026.",
-   "next": "Read on or after 21 November 2026.",
-   "read_on": "2026-11-21",
+   "stage_note": "Window extended under the statement's minimum-data rule: target days 23 October to 3 December 2026. Spill model and lead calibration unchanged in the window. Nothing changes on the site before the read that decides.",
+   "next": "Read on or after 5 December 2026 with --end 2026-12-03, with the ERA5-Land rain comparison (33 requests). If M1, M2 and M3 all pass, the headline switch ships as its own PR.",
+   "read_on": "2026-12-05",
    "records": [
     {
      "doc": "docs/ENSEMBLE-RAIN-TEST-2026-11.md",
-     "quote": "- **Runs** 28 target days, 23 Oct to 19 Nov 2026. **Read** on or after 21 Nov 2026."
+     "quote": "**Verdict: none.** The sanity checks pass. The minimum data is not met: 294 units for question 1 against"
     }
    ],
    "prs": [
-    257
+    257,
+    797
    ]
   },
   {
