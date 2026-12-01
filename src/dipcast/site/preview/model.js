@@ -163,13 +163,16 @@ function lowerDay(s, iso, nowMs = Date.now()) {
 }
 // How many overflows upstream are expected to spill on a day, as a clause (index.html, spilling): under one on a low
 // day is a spill that is possible, not expected.
-function spillingSaid(x, total, when = '') {
+// some: more overflows are upstream than the forecast counts (levels.js, tooFar: their weight here is too small), so
+// "the overflows upstream" would read as all of them beside Upstream's longer list. Said as the ones it counts.
+function spillingSaid(x, total, when = '', some = false) {
   const e = x.expected_spilling_overflows; if (isNil(e) || !total) return '';
   const k = Math.round(e), w = when ? ' ' + when : '';
-  return k >= total ? (total === 1 ? `the overflow upstream is expected to spill${w}` : `all ${total} overflows upstream are expected to spill${w}`)
-    : k >= 1 ? `about ${k} of the ${total} overflows upstream ${k === 1 ? 'is' : 'are'} expected to spill${w}`
+  const up = some ? 'the forecast counts here' : 'upstream';
+  return k >= total ? (total === 1 ? `the ${some ? 'one ' : ''}overflow ${up} is expected to spill${w}` : `${total === 2 ? 'both' : `all ${total}`} overflows ${up} are expected to spill${w}`)
+    : k >= 1 ? `about ${k} of the ${total} overflows ${up} ${k === 1 ? 'is' : 'are'} expected to spill${w}`
     : ORDER[x.label] ? `a spill from a nearby overflow upstream is possible${w}`
-    : `a spill from ${total === 1 ? 'the overflow' : `one of the ${total} overflows`} upstream is possible${w}, not expected`;
+    : `a spill from ${total === 1 ? `the overflow ${some ? up : 'upstream'}` : `one of the ${total} overflows ${up}`} is possible${w}, not expected`;
 }
 // The water temperature estimate, worded by what was measured for its route and nothing more (index.html, waterEstHow).
 const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season']);
@@ -231,7 +234,7 @@ function answer(s, iso, data, nowMs) {
     if (!row || !r.level) { out.head = 'No forecast for this day'; out.act = o ? o.act : PLAIN_ACTION; }
     else {
       const spills = spillSet(s, r), cover = liveCover(s), blind = isToday && cover && cover.kind === 'none';
-      const x = row.x, total = (s.upstream_summary || {}).overflows || 0, say = spillingSaid(x, total, dayWord(iso));
+      const x = row.x, total = (s.upstream_summary || {}).overflows || 0, say = spillingSaid(x, total, dayWord(iso), tooFar(s) > 0);
       out.cls = cls(r.level); out.level = r.level; out.score = row.score;
       out.head = spills ? `${capFirst(r.level)} ${HEAD_SCOPE}` : `${capFirst(r.level)} risk`;
       if (r.by === 'record') out.why.push(ratedPoor(s) && inBathingSeason(iso) ? 'Rated poor, with advice against bathing. Every day here is at least high risk.' : 'Rated poor, so every day here is at least high risk.');
@@ -322,7 +325,7 @@ function ledger(s, iso, data, nowMs) {
   rows.push({ key: 'level', label: `Level ${when}`, value: `${capFirst(r.level)} risk`, cls: cls(r.level),
     lines: [setBy, o ? `SwimSignal's forecast. The official ${o.restricts ? 'advice' : 'notice'} is separate and comes first.` : ''].filter(Boolean) });
   // The modelled score: its own word, which the level above may be higher than.
-  const x = row.x, say = spillingSaid(x, total, when), join = tileLine(s, 'spill', iso);
+  const x = row.x, say = spillingSaid(x, total, when, tooFar(s) > 0), join = tileLine(s, 'spill', iso);
   rows.push({ key: 'spill', label: 'Sewage spill risk, modelled', value: `${row.score} of 100`, word: row.own, cls: cls(row.own),
     week: dayRows(s).map(d => ({ date: d.date, name: tabName(d.date), score: d.score, cls: cls(d.own || NO_FORECAST), on: d.date === iso })),
     meter: { score: row.score, cuts: SPILL_CUTS.map(v => Math.round(v * 100)), band: row.band ? [Math.round(row.band.low * 100), Math.round(row.band.high * 100)] : null },
@@ -437,7 +440,16 @@ function riverLine(s, up, detail, spots, nowMs, iso = null) {
   return { items, below, total: overflowsList.length, spilling: overflowsList.filter(o => o.mark === 'spilling').length,
     quiet: overflowsList.filter(o => o.mark === 'quiet').length, unknown: overflowsList.filter(o => o.mark === 'unknown').length,
     hours: withHours.length ? { sum: withHours.reduce((a, o) => a + o.hours, 0), of: withHours.length } : null,
-    reach: (s.assumptions || {}).max_upstream_km ?? 60, more: tooFarSaid(s) };
+    reach: (s.assumptions || {}).max_upstream_km ?? 60, more: countedSaid(s, overflowsList.length) };
+}
+// Where some of the overflows listed upstream weigh too little here to count: how many the forecast counts, said of
+// the list itself. "N more overflows are upstream" (tooFarSaid) is right beside the answer's count, but under a list
+// that already holds them it counted them twice (Windermere at Lakeside YMCA, 1 Dec 2026: 6 listed, 2 counted).
+function countedSaid(s, listed) {
+  const n = tooFar(s), k = upstreamCount(s);
+  if (!n) return '';
+  if (listed !== n + k) return tooFarSaid(s);
+  return `The forecast counts ${k === 1 ? 'one' : k} of them. ${n === 1 ? 'The other is' : `The other ${n} are`} far enough upstream that ${n === 1 ? 'its' : 'their'} model weight here is too small to count.`;
 }
 
 // ------------------------------------------------------------------------------------------------ elsewhere: other places on a day
@@ -520,7 +532,7 @@ function tally(spots, iso) { return { n: spots.length, low: spots.filter(p => pl
 function areas(spots, iso) {
   const names = [...new Set(spots.map(p => p.area).filter(Boolean))];
   return names.map(a => { const ps = spots.filter(p => p.area === a), rows = ps.map(p => placeRow(p, iso));
-    return { name: a, n: ps.length, low: rows.filter(r => r.group === 'low').length, ids: ps.map(p => p.id) }; }).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    return { name: a, n: ps.length, low: rows.filter(r => r.group === 'low').length, plain: rows.filter(r => r.group === 'plain').length, ids: ps.map(p => p.id) }; }).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
 }
 
 // ------------------------------------------------------------------------------------------------ finding a place
@@ -625,7 +637,7 @@ function queryFor(r) {
   return r.id ? `spot/${r.id}/${s ? '?' + s : ''}` : s ? '?' + s : './';
 }
 
-const api = { esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
+const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, waters, areas, tally, findSpots, postcodeKeys, findTowns, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, decodeLine, VIEWS, figuresShown, testedRows };

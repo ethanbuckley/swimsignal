@@ -902,6 +902,28 @@ test('a high river, a flood warning or a Thames stream warning is said in the an
 
 test('"Know this spot?" has its own rules, so its lines do not run together', () => {
   for (const rule of ['.know-list { list-style: none;', '.know-list li > span { display: block;', '.know-list a { display: inline-flex;']) assert.ok(CSS.includes(rule), rule);
+// Counts that agree (a review of the live pages, 1 Dec 2026): Windermere at Lakeside YMCA said "All 2 overflows upstream
+// are expected to spill today" and then "6 monitored storm overflows ... 4 more overflows are upstream".
+test('where some overflows upstream weigh too little to count, both the answer and Upstream say which are counted', () => {
+  assert.equal(M.spillingSaid({expected_spilling_overflows: 2, label: 'low'}, 2, 'today'), 'both overflows upstream are expected to spill today');
+  assert.equal(M.spillingSaid({expected_spilling_overflows: 2, label: 'low'}, 2, 'today', true), 'both overflows the forecast counts here are expected to spill today');
+  assert.equal(M.spillingSaid({expected_spilling_overflows: 1, label: 'low'}, 1, 'today', true), 'the one overflow the forecast counts here is expected to spill today');
+  assert.equal(M.spillingSaid({expected_spilling_overflows: 1, label: 'low'}, 3, 'today', true), 'about 1 of the 3 overflows the forecast counts here is expected to spill today');
+  assert.equal(M.spillingSaid({expected_spilling_overflows: 0.2, label: 'low'}, 3, 'today', true), 'a spill from one of the 3 overflows the forecast counts here is possible today, not expected');
+  const s = spot(ALL, {upstream_summary: {overflows: 2, too_far: 4}});
+  assert.equal(M.countedSaid(s, 6), 'The forecast counts 2 of them. The other 4 are far enough upstream that their model weight here is too small to count.');
+  assert.equal(M.countedSaid(spot(ALL, {upstream_summary: {overflows: 1, too_far: 1}}), 2), 'The forecast counts one of them. The other is far enough upstream that its model weight here is too small to count.');
+  assert.equal(M.countedSaid(s, 9), L.tooFarSaid(s), 'a list that does not add up keeps the old sentence');
+  assert.equal(M.countedSaid(spot(ALL), 10), '');
+});
+
+test('an overflow discharging now shows no chance of a spill today, and an area counts its places with no overflow upstream', () => {
+  assert.match(JS, /\$\{it\.chance === null \|\| \(it\.mark === 'spilling' && day === today\(\)\) \? '' :/);
+  const plain = spot(['low', 'low', 'low', 'low', 'low'], {id: 'p', upstream_summary: {overflows: 0}}), raised = spot(ALL, {id: 'r'});
+  data([plain, raised]);
+  const a = M.areas([plain, raised], SAT)[0];
+  assert.deepEqual([a.n, a.low, a.plain], [2, 0, 1]);
+  assert.match(JS, /\$\{a\.plain \? ` · \$\{a\.plain\} with no monitored overflow upstream` : ''\}/);
 });
 
 test('the map never moves to where you are, as the privacy page says (docs/DESIGN.md, 17 Nov 2026)', () => {

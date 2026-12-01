@@ -3738,6 +3738,44 @@ the redesign's own code never carried over. Marked: all three **already decided*
 **Checked:** a local build of the forecast of 1 Dec 2026, 11:32, in the browser pane (Derwent Water at Crow Park);
 the 15 changed offers listed from the page's own `lowerDay` with and without the rule. `tests/site_preview.test.cjs`.
 **Not checked:** a phone, Safari, dark mode.
+## Counts that agree on a place's page (1 December 2026)
+
+A review of the live pages (1 Dec 2026, 11:32 issue). Marked **new**; the counts' rules are unchanged.
+
+- **The overflows the forecast counts.** Where some overflows upstream weigh too little here to count (`too_far`,
+  19 places that day), the answer said "All 2 overflows upstream are expected to spill today" while Upstream listed 6
+  and added "4 more overflows are upstream", counting them twice (Windermere at Lakeside YMCA). Now the answer says
+  "Both overflows the forecast counts here are expected to spill today" (`spillingSaid`, its `some` case), and Upstream
+  says of its own list "The forecast counts 2 of them. The other 4 are far enough upstream that their model weight here
+  is too small to count." (`countedSaid`). Where the list does not add up to the two counts, the old sentence stays.
+  "Both" replaces "All 2" everywhere.
+- **No chance of a spill today beside "Discharging now".** An overflow spilling at the last poll showed "Chance of a
+  spill today: 39%" (St Boswells, above Kelso). On today's view its chance is left out; the status says it. Later days
+  keep their chances.
+- **An area's places with no monitored overflow.** "London 5 places · 0 at low risk today", where 4 have no monitored
+  overflow found upstream, now ends "· 4 with no monitored overflow upstream". They are still never counted as low
+  ("Already decided", 25 November, reversal 1).
+- **The 40% dated.** "Live, its chances run too high: 388 of 963 high warnings came true (40%)" sat beside the Accuracy
+  page's running "48% of its warnings came true". It now says the figure is from the live check of 29 September to 23
+  October 2026 (the research catalogue's `spill-risk` figure).
+
+**Not changed, and worth a look:** at a lake a counted overflow can be expected to spill while the level stays low,
+since the lake's dilution weighs it down ("Low risk" beside "Both overflows the forecast counts here are expected to
+spill today" at Lakeside YMCA). That is the model's output, not a wording fault.
+
+## The coverage and method pages agree with the site (1 December 2026)
+
+Marked **new**: two prose pages said what the site no longer does. Words only.
+
+- **Coverage page.** "SwimSignal forecasts listed rivers and lakes in England." while the home page lists Scottish
+  places, and "SwimSignal has not validated a Scottish pollution forecast." Now: "...in England, and some Scottish rivers
+  and lochs as a trial, not yet confirmed on live data." and "SwimSignal's Scottish places are a trial: checked on
+  Scottish Water's past records, not yet confirmed on live data." (the trial's own words, `levels.js`, `trialWords`).
+  No count is written in, so the page does not go stale as places are added.
+- **Method page, the E. coli estimate.** "From October to April nothing tests it ... It is not shown on lakes." sat above
+  the page's own winter paragraph (a tested order word) and lake paragraphs (a likely reading and a range). Now the
+  chance itself is said to be untested in winter and marked experimental; the winter word and the lake figures are
+  pointed to below.
 
 ## The map's "Near me" taken off again (1 December 2026)
 
