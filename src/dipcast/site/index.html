@@ -3384,9 +3384,13 @@ const unknownTile = d => { const rows = unknowns(d); if (!rows.length) return ''
     + `<div class="factors">${rows.map(([l, v, say]) => factorRow(l, null, v, say)).join('')}</div></section>`; };
 // Under the headline, on every day's view, kept in view: the river high or rising fast at a gauge on
 // the spot's own river, and any Environment Agency flood alert in force here (experience.js,
-// flowFacts). A different hazard, said in ink and never in a level's colour, and not part of the level.
-const flowLine = d => { const f = flowFacts(d, Date.now(), DATA.generated_at); if (!f.length) return '';
-  return `<p class="flow">${f.map(x => flowSentence(x, true)).join(' ')} A separate hazard, not part of the pollution level.</p>`; };
+// flowFacts). A different hazard, said in ink and never in a level's colour, and not part of the level. A Thames stream
+// warning in force for the spot's reach joins it (experience.js, thamesStreamLine); no warning, or no reading, is said
+// only under the River level cell (conditionsSummary).
+const flowLine = d => { const f = flowFacts(d, Date.now(), DATA.generated_at);
+  const th = typeof thamesStream === 'function' && (thamesStream(d, Date.now()) || {}).state === 'warning' ? thamesStreamLine(d, Date.now(), true, { bold: true, tail: false }) : '';
+  if (!f.length && !th) return '';
+  return `<p class="flow">${[...f.map(x => flowSentence(x, true)), th].filter(Boolean).join(' ')} A separate hazard, not part of the pollution level.</p>`; };
 // What the forecast could read, in one short line beside the issue time, so a missing input is seen
 // without searching the page. Clauses, each
 // only where it applies:
@@ -6339,8 +6343,11 @@ function conditionsSummary(d) {
     : cell('Water temperature', w.fig, w.fig === '–' ? 'Not estimated today' : /provisional/.test(w.unit) ? 'Provisional estimate' : 'Estimate', '', w.more);
   const at = rs && rs.observed_at ? new Date(rs.observed_at).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   // A river's past quick rises in this month, under its reading in the same small type (riverTile's past): history only.
-  const past = lv && lv.past ? `<p class="csub">${lv.past}</p>` : '';
-  const level = !lv ? cell(lake ? 'Lake level' : 'River level', '–', 'No gauge here')
+  // At a Thames spot, the Environment Agency's stream board for its reach, dated, in the same small type (experience.js,
+  // thamesStreamLine): a warning, none, or the reading unavailable, never left out to read as none. Not part of the level.
+  const thames = typeof thamesStreamLine === 'function' ? thamesStreamLine(d, Date.now(), true) : '';
+  const past = (lv && lv.past ? `<p class="csub">${lv.past}</p>` : '') + (thames ? `<p class="csub thames">${thames}</p>` : '');
+  const level = !lv ? cell(lake ? 'Lake level' : 'River level', '–', 'No gauge here', '', '', past)
     : lv.fig === '–' ? cell(lv.label || 'River level', '–', 'No current reading', '', [lv.say, lv.more].filter(Boolean).join(' '), past)
     : cell(lv.label || 'River level', `${lv.fig}&nbsp;m`, [lv.word, rs && rs.station ? `${esc(rs.station)}, ${at}` : ''].filter(Boolean).join(' · '), lv.vis || '', [lv.say, lv.more].filter(Boolean).join(' '), past);
   const rain = x0 && !nil(x0.rain_48h_mm) ? cell('Rain here', `${fmt(x0.rain_48h_mm, x0.rain_48h_mm < 1 && x0.rain_48h_mm > 0 ? 1 : 0)}&nbsp;mm`, 'In the 48 hours to midday today') : '';

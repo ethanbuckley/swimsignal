@@ -3178,6 +3178,24 @@ From `docs/OPPORTUNITIES-2026-12.md`, items 5 and 6, listed there as needing no 
   SwimSignal". It now writes the build's title (`model.js`, `placeTitle`); a test runs both rules on a river with
   overflows, one with none, an isolated lake and a Scottish trial spot. The other screens keep their short names.
 
+### Thames stream warnings beside the river state (30 November 2026)
+
+From `docs/THAMES-STREAM-WARNINGS-2026-11.md` (the shortlist's rank 4, option C; OPPORTUNITIES-2026-12 section 7).
+
+- **New:** at the 11 listed Thames spots, the Environment Agency's stream board for the spot's lock reach (both
+  reaches where it is beside a lock), in the Agency's own words, with the Agency's time and a link to its River Thames
+  conditions page: "Thames stream warnings (Environment Agency), Marsh Lock to Hambleden Lock: “No stream warnings”.
+  Updated Sun 29 Nov, 10:32. Not part of the pollution level." On the classic page it is a quiet line under the River
+  level cell; on the redesign, a row of "The place" after River level. No colour and no level from it.
+- **New:** a reading that failed, a reach the page did not list, or a page over 30 hours old says "reading unavailable"
+  and "This does not mean there is no warning", never "No stream warnings". 30 h is the page's longest normal gap
+  between daily updates (29.9 h since January 2025), as 8 h is for the forecast.
+- **Already decided, followed:** a different hazard never sets or colours the level and, when in force, gets the
+  answer's line that ends "A separate hazard, not part of the pollution level." ("River high and flood alerts", 3
+  October 2026). On the classic page a warning joins that line; "none" and "unavailable" stay under the cell, as a
+  failed flood check stays out of the answer (16 October 2026). On the redesign a warning stays in "The place", where
+  it shows flood alerts; moving both into the answer is not done here.
+
 ### Welsh sample lists at every Welsh card (29 November 2026)
 
 From `docs/WALES-SAMPLE-HISTORY-2026-11.md` (#784). The register's next step for sample histories.

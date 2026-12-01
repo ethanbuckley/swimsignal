@@ -1,0 +1,47 @@
+# The locks the Environment Agency's River Thames conditions page names, in its order. Positions from OpenStreetMap, © OpenStreetMap contributors, ODbL 1.0 (scripts/make_thames_reaches.py)
+name,river,lat,lon,osm
+St John’s Lock,River Thames,51.68972,-1.67998,way/307772930
+Buscot Lock,River Thames,51.68114,-1.66831,way/307772929;way/369743056
+Grafton Lock,River Thames,51.6912,-1.60871,way/230129041
+Radcot Lock,River Thames,51.69978,-1.57242,way/89704576
+Rushey Lock,River Thames,51.69854,-1.53401,way/101545064
+Shifford Lock,River Thames,51.70712,-1.46521,way/230122315
+Northmoor Lock,River Thames,51.7163,-1.37691,way/157725601;way/962283677
+Pinkhill Lock,River Thames,51.76111,-1.36298,way/35037543
+Eynsham Lock,River Thames,51.77476,-1.35688,way/35037735
+Kings Lock,River Thames,51.78901,-1.30689,way/49270262;way/369908153
+Godstow Lock,River Thames,51.77711,-1.29828,way/35045528;way/369908154
+Osney Lock,River Thames,51.74922,-1.27193,way/49250546;way/369908986
+Iffley Lock,River Thames,51.72926,-1.24015,way/32825496;way/355542242
+Sandford Lock,River Thames,51.70829,-1.23283,way/171045640
+Abingdon Lock,River Thames,51.67054,-1.26899,way/34035528;way/369918346
+Culham Lock,River Thames,51.65038,-1.26757,way/225806084;way/225806087
+Clifton Lock,River Thames,51.64861,-1.2108,way/225808492;way/369919053
+Days Lock,River Thames,51.63823,-1.17937,way/347636452;way/369919054
+Benson Lock,River Thames,51.61689,-1.11596,way/347636455;way/369919055
+Cleeve Lock,River Thames,51.53212,-1.13548,way/347636456;way/369426802
+Goring Lock,River Thames,51.52363,-1.14121,way/160346793;way/369423873
+Whitchurch Lock,River Thames,51.48685,-1.08775,way/346023365;way/346023369
+Mapledurham Lock,River Thames,51.48627,-1.0399,way/346023366;way/346023370
+Caversham Lock,River Thames,51.4607,-0.96415,way/32230276;way/369412651
+Blakes Lock,River Kennet,51.4561,-0.95455,way/109221539
+Sonning Lock,River Thames,51.47294,-0.91809,way/109247178
+Shiplake Lock,River Thames,51.5017,-0.88272,way/109306039;way/369461567
+Marsh Lock,River Thames,51.52864,-0.88553,way/109261371;way/346023364
+Hambleden Lock,River Thames,51.55993,-0.87329,way/109247173
+Hurley Lock,River Thames,51.55124,-0.80876,way/59965499
+Temple Lock,River Thames,51.55205,-0.79397,way/59994375
+Marlow Lock,River Thames,51.56725,-0.7688,way/109247172;way/232286748
+Cookham Lock,River Thames,51.56126,-0.69505,way/109247177;way/347636450
+Boulters Lock,River Thames,51.53322,-0.6997,way/51017833;way/369426804
+Bray Lock,River Thames,51.5095,-0.68998,way/108626451;way/369426805
+Boveney Lock,River Thames,51.49097,-0.64087,way/109247184
+Romney Lock,River Thames,51.49146,-0.60419,way/109248863
+Old Windsor Lock,River Thames,51.46353,-0.56916,way/109248869
+Bell Weir Lock,River Thames,51.43842,-0.53784,way/109248867
+Penton Hook Lock,River Thames,51.41481,-0.50029,way/347636453
+Chertsey Lock,River Thames,51.39083,-0.48615,way/109248858
+Shepperton Lock,River Thames,51.38207,-0.45866,way/47845848
+Sunbury Lock,River Thames,51.40515,-0.40611,way/109248860;way/162961304
+Molesey Lock,River Thames,51.40481,-0.34598,way/234186205
+Teddington Lock,River Thames,51.4316,-0.32406,way/143744917;way/143744922

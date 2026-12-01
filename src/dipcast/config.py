@@ -125,6 +125,12 @@ RADAR_SHADOW = os.environ.get("DIPCAST_RADAR_SHADOW", "") == "1"
 # out-of-season rule. While it is off no forecast, file or page differs.
 RIVER_WINTER_LINE = os.environ.get("DIPCAST_RIVER_WINTER_LINE", "") == "1"
 
+# The Environment Agency's River Thames stream warnings (thames_stream.py, docs/THAMES-STREAM-WARNINGS-2026-11.md): one
+# request a build for a dated line at the listed Thames spots, beside the river state and never part of the level, and
+# a row a reach in the state database. On unless DIPCAST_THAMES_STREAM=0. The site workflow does not pass this
+# variable, so it is on there; turning it off in the workflow needs a line in site.yml first.
+THAMES_STREAM = os.environ.get("DIPCAST_THAMES_STREAM", "1") != "0"
+
 # ---------------------------------------------------------------------------
 # Rainfall: Open-Meteo. Archive is ERA5-Land reanalysis at ~0.1 deg. No key: the free hosts below;
 # with DIPCAST_OPEN_METEO_KEY set, the paid plan's customer- hosts (rainfall.customer).
