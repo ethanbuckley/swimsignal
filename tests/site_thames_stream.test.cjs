@@ -166,6 +166,10 @@ test('redesign: a row beside the river level in The place, in every state; the r
     const row = `<div><dt>${label}</dt><dd>${X.thamesStreamLine({thames_stream: t}, NOW, true)}</dd></div>`;
     assert.ok(page.includes(row), page.slice(page.indexOf('<dl class="facts">'), page.indexOf('</dl>', page.indexOf('<dl class="facts">'))));
     assert.ok(page.indexOf(row) > page.indexOf('<dt>River level</dt>'), 'after the river level');
-    assert.equal(page.replace(row, ''), plain, 'the answer, the level and every other word are the same');
+    // A warning in force also joins the answer's hazard line, as on the classic page (1 Dec 2026, "Three rules the
+    // redesign dropped"); no warning, or none read, adds nothing to the answer.
+    const flow = `<p class="flow">${X.thamesStreamLine({thames_stream: t}, NOW, true, {bold: true, tail: false})} A separate hazard, not part of the pollution level.</p>`;
+    if (label === 'Stream warning') { assert.ok(page.includes(flow), 'a warning in force is in the answer'); assert.equal(page.replace(row, '').replace(flow, ''), plain); }
+    else { assert.ok(!page.includes('<p class="flow">')); assert.equal(page.replace(row, ''), plain, 'the answer, the level and every other word are the same'); }
   }
 });

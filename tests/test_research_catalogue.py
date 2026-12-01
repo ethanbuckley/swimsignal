@@ -83,7 +83,7 @@ def test_the_page_shows_every_entry(tmp_path):
     assert all(f'id="{x["id"]}"' in html for x in doc["entries"])
     assert 'href="https://github.com/ethanbuckley/swimsignal/pull/187">#187</a> (closed, not merged, branch <code>claude/lake-near-field</code>)' in html
     assert "blob/claude/lake-near-field/docs/LAKE-NEAR-FIELD-TEST-2026-10.md" in html
-    assert "<b>Reopen when:</b>" in html and "Next date: 28 Nov 2026." in html
+    assert "<b>Reopen when:</b>" in html and "Next date: 26 Dec 2026." in html
     assert 'data-stage="scheduled"' in html and '<option value="archived">This version archived</option>' in html
     assert json.loads((tmp_path / "data" / "research" / "research_catalogue.json").read_text())["schema"] == "swimsignal.research-catalogue"
 

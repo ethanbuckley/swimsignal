@@ -1257,10 +1257,24 @@
    "branch_exists": true,
    "date": "2026-12-01"
   },
+  "808": {
+   "n": 808,
+   "state": "open",
+   "branch": "claude/regional-read",
+   "branch_exists": true,
+   "date": "2026-12-01"
+  },
   "800": {
    "n": 800,
    "state": "open",
    "branch": "claude/build-cadence",
+   "branch_exists": true,
+   "date": "2026-12-01"
+  },
+  "807": {
+   "n": 807,
+   "state": "open",
+   "branch": "claude/unseen-2020-22-backtest",
    "branch_exists": true,
    "date": "2026-12-01"
   }
@@ -1425,9 +1439,9 @@
    "verdict": "Not adopted, twice. Version 1 failed 3 of 4 conditions. Version 2's offset arm was 11 to 23% better at eight companies (pooled Brier gain −0.00550, interval −0.00883 to −0.00268) but 3.4% worse at United Utilities (+0.00007 to +0.00261), so it failed the \"no company clearly worse\" condition. The other arm failed at United Utilities too (+9.0%).",
    "scope": "EA start/stop files for nine English companies, trained 2024-25, tested January to August 2026.",
    "stage": "scheduled",
-   "stage_note": "A routing rule (version 2 at the eight companies, today's model at United Utilities and everywhere else) is logged in shadow beside the live forecast. It does not change any spot's level.",
-   "next": "Read the shadow window (31 October to 27 November 2026) on 28 November 2026.",
-   "read_on": "2026-11-28",
+   "stage_note": "A routing rule (version 2 at the eight companies, today's model at United Utilities and everywhere else) is logged in shadow beside the live forecast. It does not change any spot's level. The shadow's first read, on 1 December 2026 (#808), found too few known labels: 9,987 known overflow-days at the eight companies against the protocol's 10,000, because only 10 of the 28 target days were scored. So the window extends once, to 25 December 2026, as the protocol states. Nothing was decided.",
+   "next": "Read the extended window (31 October to 25 December 2026) on or after 26 December 2026, with scripts/regional_shadow_read.py and --end 2026-12-25. That read decides whatever the count.",
+   "read_on": "2026-12-26",
    "records": [
     {
      "doc": "docs/NINE-COMPANY-MODEL-V2-TEST-2026-11.md",
@@ -1441,12 +1455,13 @@
     },
     {
      "doc": "docs/REGIONAL-ROUTING-2026-11.md",
-     "quote": "- **Window: 31 October to 27 November 2026; read on 28 November 2026.**"
+     "quote": "The minimum data is not met: **9,987 known overflow-days at the eight"
     }
    ],
    "prs": [
     251,
-    357
+    357,
+    808
    ],
    "register_note": "The register credits \"15% on Welsh set\" to the version 2 offset arm; the doc's 15.2% Welsh figure is version 2's pooled layer, with no offsets there. The register calls −0.00550 \"pooled\", but in the doc \"pooled\" names the other arm (−0.00424)."
   },
@@ -1479,6 +1494,34 @@
    "prs": [
     666,
     686
+   ]
+  },
+  {
+   "id": "unseen-2022-spill-backtest",
+   "title": "Unseen 2022: regional routing, live status and the combined candidate at Northumbrian and Wessex",
+   "section": "promising",
+   "project": "REGIONAL",
+   "topics": [
+    "spills",
+    "live data",
+    "companies",
+    "model"
+   ],
+   "verdict": "Scored once as a frozen-model backtest on Northumbrian and Wessex 2022, a year no model and no choice in these candidates had used. All three passed the bar at both companies: lower Brier score than today's model, same-day persistence and a 10 mm rain rule at leads 1 and 2, every interval below zero. Lead 1 against today's model: live status 0.0368 against 0.0404 at Northumbrian and 0.0288 against 0.0362 at Wessex; regional routing 0.0379 and 0.0338. The gains were 39% to 49% of those measured on 2026. The combined candidate was not shown better than live status alone. 2020 and 2021 were not scored: no annual return before 2021 is held, so those years have no inputs from the year before.",
+   "scope": "Company event records (#258), 1,761 overflows, 642,765 overflow-days; status rebuilt from the complete record at 00:00 UTC; inputs from the 2021 annual return; known reanalysis rain at every lead, so it tests the status and routing, not forecast rain. Not tested on polled status, on forecast rain, or at any other company. 2023 (not unseen) is reported apart.",
+   "stage": "waiting",
+   "stage_note": "Nothing switched; today's model stays everywhere. A pass supports a limited release of one candidate at Northumbrian and Wessex on Ethan's switch. Waits on Ethan naming the candidate. Live status and the combined candidate need a polled status, which has not been known since 27 October 2026; regional routing needs none.",
+   "next": "After Ethan names a candidate: a separate PR puts it behind a switch that is off by default and limited to Northumbrian and Wessex, with a stated rollback and the shadow kept as monitoring.",
+   "records": [
+    {
+     "doc": "docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md",
+     "quote": "All three candidates pass the bar at Northumbrian and at Wessex."
+    }
+   ],
+   "prs": [
+    807,
+    639,
+    666
    ]
   },
   {

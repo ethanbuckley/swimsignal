@@ -1,0 +1,312 @@
+{
+ "annual_returns_sha256": "9f8604f9bbea29b993deadaf70ca92ae9a08050aaa717a731c58e8269db45065",
+ "returns_held": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "returns": {
+  "Northumbrian Water 2021": {
+   "rows": 1567,
+   "with_id": 1017,
+   "lta_spills": 0,
+   "spills": 1440,
+   "spill_hours": 1440,
+   "edm_operational_pct": 1542
+  },
+  "Northumbrian Water 2022": {
+   "rows": 1564,
+   "with_id": 1019,
+   "lta_spills": 1541,
+   "spills": 1463,
+   "spill_hours": 1463,
+   "edm_operational_pct": 1542
+  },
+  "Northumbrian Water 2023": {
+   "rows": 1565,
+   "with_id": 1424,
+   "lta_spills": 1544,
+   "spills": 1546,
+   "spill_hours": 1546,
+   "edm_operational_pct": 1565
+  },
+  "Northumbrian Water 2024": {
+   "rows": 1560,
+   "with_id": 1560,
+   "lta_spills": 1560,
+   "spills": 1551,
+   "spill_hours": 1551,
+   "edm_operational_pct": 1559
+  },
+  "Northumbrian Water 2025": {
+   "rows": 1561,
+   "with_id": 1561,
+   "lta_spills": 1561,
+   "spills": 1559,
+   "spill_hours": 1559,
+   "edm_operational_pct": 1561
+  },
+  "Thames Water 2021": {
+   "rows": 465,
+   "with_id": 382,
+   "lta_spills": 0,
+   "spills": 461,
+   "spill_hours": 461,
+   "edm_operational_pct": 465
+  },
+  "Thames Water 2022": {
+   "rows": 777,
+   "with_id": 484,
+   "lta_spills": 476,
+   "spills": 472,
+   "spill_hours": 472,
+   "edm_operational_pct": 479
+  },
+  "Thames Water 2023": {
+   "rows": 698,
+   "with_id": 597,
+   "lta_spills": 473,
+   "spills": 610,
+   "spill_hours": 610,
+   "edm_operational_pct": 619
+  },
+  "Thames Water 2024": {
+   "rows": 590,
+   "with_id": 590,
+   "lta_spills": 582,
+   "spills": 585,
+   "spill_hours": 585,
+   "edm_operational_pct": 588
+  },
+  "Thames Water 2025": {
+   "rows": 581,
+   "with_id": 581,
+   "lta_spills": 577,
+   "spills": 579,
+   "spill_hours": 579,
+   "edm_operational_pct": 580
+  },
+  "Wessex Water 2021": {
+   "rows": 1297,
+   "with_id": 946,
+   "lta_spills": 0,
+   "spills": 1048,
+   "spill_hours": 1048,
+   "edm_operational_pct": 1049
+  },
+  "Wessex Water 2022": {
+   "rows": 1300,
+   "with_id": 1040,
+   "lta_spills": 1182,
+   "spills": 1182,
+   "spill_hours": 1182,
+   "edm_operational_pct": 1182
+  },
+  "Wessex Water 2023": {
+   "rows": 1295,
+   "with_id": 1295,
+   "lta_spills": 1207,
+   "spills": 1295,
+   "spill_hours": 1295,
+   "edm_operational_pct": 1295
+  },
+  "Wessex Water 2024": {
+   "rows": 1295,
+   "with_id": 1295,
+   "lta_spills": 1295,
+   "spills": 1295,
+   "spill_hours": 1295,
+   "edm_operational_pct": 1295
+  },
+  "Wessex Water 2025": {
+   "rows": 1346,
+   "with_id": 1346,
+   "lta_spills": 1300,
+   "spills": 1332,
+   "spill_hours": 1332,
+   "edm_operational_pct": 1342
+  }
+ },
+ "events": {
+  "Northumbrian Water 2020": {
+   "events": 82186,
+   "overflows_with_an_event": 1232
+  },
+  "Northumbrian Water 2021": {
+   "events": 100022,
+   "overflows_with_an_event": 1251
+  },
+  "Northumbrian Water 2022": {
+   "events": 66407,
+   "overflows_with_an_event": 1256
+  },
+  "Northumbrian Water 2023": {
+   "events": 116994,
+   "overflows_with_an_event": 1381
+  },
+  "Northumbrian Water 2024": {
+   "events": 106346,
+   "overflows_with_an_event": 1346
+  },
+  "Thames Water 2022": {
+   "events": 607,
+   "overflows_with_an_event": 320
+  },
+  "Thames Water 2023": {
+   "events": 19573,
+   "overflows_with_an_event": 418
+  },
+  "Thames Water 2024": {
+   "events": 28881,
+   "overflows_with_an_event": 485
+  },
+  "Thames Water 2025": {
+   "events": 12903,
+   "overflows_with_an_event": 449
+  },
+  "Thames Water 2026": {
+   "events": 12817,
+   "overflows_with_an_event": 460
+  },
+  "Wessex Water 2020": {
+   "events": 262733,
+   "overflows_with_an_event": 827
+  },
+  "Wessex Water 2021": {
+   "events": 174019,
+   "overflows_with_an_event": 926
+  },
+  "Wessex Water 2022": {
+   "events": 143235,
+   "overflows_with_an_event": 996
+  },
+  "Wessex Water 2023": {
+   "events": 354362,
+   "overflows_with_an_event": 1117
+  }
+ },
+ "thames_by_month_2022_to_jan_2023": {
+  "2022-04": 1,
+  "2022-05": 2,
+  "2022-06": 3,
+  "2022-07": 1,
+  "2022-08": 8,
+  "2022-09": 6,
+  "2022-10": 12,
+  "2022-11": 52,
+  "2022-12": 522,
+  "2023-01": 2934
+ },
+ "population": {
+  "2020": {
+   "covariate_return": 2019,
+   "held": false,
+   "kept": 0
+  },
+  "2021": {
+   "covariate_return": 2020,
+   "held": false,
+   "kept": 0
+  },
+  "2022": {
+   "covariate_return": 2021,
+   "held": true,
+   "covariates": {
+    "covariate_return": 2021,
+    "lta_held_in_return": 0,
+    "lta_stand_in": "counted spills of the same return",
+    "lta_spills_missing": {
+     "Northumbrian Water": 8,
+     "Wessex Water": 80
+    },
+    "spill_hours_missing": {
+     "Northumbrian Water": 8,
+     "Wessex Water": 80
+    },
+    "edm_operational_pct_missing": {
+     "Northumbrian Water": 0,
+     "Wessex Water": 80
+    }
+   },
+   "per_company": [
+    {
+     "company": "Northumbrian Water",
+     "with_position": 1004,
+     "missing_from_file": 45,
+     "edm_under_50": 20,
+     "kept": 939,
+     "year": 2022
+    },
+    {
+     "company": "Wessex Water",
+     "with_position": 934,
+     "missing_from_file": 106,
+     "edm_under_50": 6,
+     "kept": 822,
+     "year": 2022
+    }
+   ],
+   "rain_cells": 236,
+   "rain_files": 472,
+   "cells_with_year_file": 236,
+   "cells_with_december_before": 236
+  },
+  "2023": {
+   "covariate_return": 2022,
+   "held": true,
+   "covariates": {
+    "covariate_return": 2022,
+    "lta_held_in_return": 2329,
+    "lta_stand_in": null,
+    "lta_spills_missing": {
+     "Northumbrian Water": 5,
+     "Wessex Water": 84,
+     "Thames Water": 64
+    },
+    "spill_hours_missing": {
+     "Northumbrian Water": 30,
+     "Wessex Water": 84,
+     "Thames Water": 66
+    },
+    "edm_operational_pct_missing": {
+     "Northumbrian Water": 5,
+     "Wessex Water": 84,
+     "Thames Water": 64
+    }
+   },
+   "per_company": [
+    {
+     "company": "Northumbrian Water",
+     "with_position": 1006,
+     "missing_from_file": 12,
+     "edm_under_50": 28,
+     "kept": 966,
+     "year": 2023
+    },
+    {
+     "company": "Thames Water",
+     "with_position": 471,
+     "missing_from_file": 59,
+     "edm_under_50": 10,
+     "kept": 402,
+     "year": 2023
+    },
+    {
+     "company": "Wessex Water",
+     "with_position": 1037,
+     "missing_from_file": 52,
+     "edm_under_50": 2,
+     "kept": 983,
+     "year": 2023
+    }
+   ],
+   "rain_cells": 386,
+   "rain_files": 772,
+   "cells_with_year_file": 386,
+   "cells_with_december_before": 386
+  }
+ },
+ "forecast_rain_files_2020_23": 206
+}
