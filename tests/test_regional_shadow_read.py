@@ -63,7 +63,7 @@ def world(tmp_path, days=28, per_company=5, leads=(0, 1), seed=0, routed=_routed
                                    "climatology": 0.1, "observed": y})
     db = tmp_path / "state.duckdb"
     con = duckdb.connect(str(db))
-    sh, pr = pd.DataFrame(shadow), pd.DataFrame(prod)
+    sh, pr = pd.DataFrame(shadow), pd.DataFrame(prod)  # noqa: F841 (DuckDB reads both by name in the SQL below)
     con.execute(f"""CREATE TABLE {sr.TABLE} (issued_at TIMESTAMPTZ, issue_day DATE, lat DOUBLE, lon DOUBLE,
                     site_id VARCHAR, company VARCHAR, target_day DATE, lead INTEGER, p_regional DOUBLE, route VARCHAR,
                     p_raw DOUBLE, p_cal DOUBLE, rule VARCHAR, v2_sha VARCHAR, version VARCHAR)""")
