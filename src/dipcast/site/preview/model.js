@@ -296,6 +296,8 @@ function pictureOf(s, iso, data, nowMs) {
 // Three things a level word alone runs together, kept apart: the level and what set it; the modelled sewage spill
 // risk, 0 to 100, with its own word; and what the forecast could not see (overflows with no live reading, water
 // across a border, overflows too far up). Each row: { key, label, value, cls, lines, meter }.
+// The E. coli row's value out of season, where today carries the winter word (levels.js RIVER_USUAL_WINTER).
+const WINTER_VALUE = { higher: 'Higher than usual', lower: 'Lower than usual', about: 'About usual' };
 function ledger(s, iso, data, nowMs) {
   const rows = [], isToday = iso === today(), when = dayWord(iso), o = official(s);
   if (!daily(s)) {
@@ -333,10 +335,12 @@ function ledger(s, iso, data, nowMs) {
       'A score for sewage from upstream reaching here, after travel time, die-off and dilution. Not a probability.',
       x.rain_missing_share > 0 ? 'Part of the rain data for this day is missing.' : ''].filter(Boolean) });
   // The E. coli estimate, where the model gives one: in season it can set the level; out of season it is not counted.
-  // Out of season, where the day shown carries the winter word (today's day only, behind a switch that is off), the
-  // row says what the earlier page's tile says (ecoliOffSaid in levels.js); the value stays "Out of season".
+  // Out of season, where the day shown carries the winter word (today's day only), the row says what the earlier
+  // page's tile says (ecoliOffSaid in levels.js), and its value is the word: "Out of season" over a sentence saying
+  // the estimate is higher than usual read as a contradiction (1 December 2026). In ink: the word is not a level, so it
+  // takes no level's colour. Any other day out of season reads "Out of season", as before.
   if (ecoliBand(s, x)) rows.push(ecoliUntested(x)
-    ? { key: 'ecoli', label: 'E. coli estimate, experimental', value: 'Out of season', cls: 'lv-none',
+    ? { key: 'ecoli', label: 'E. coli estimate, experimental', ...(WINTER_VALUE[riverUsualWinter(x) ? x.ecoli_usual_winter : ''] ? { value: WINTER_VALUE[x.ecoli_usual_winter], cls: 'lv-ink' } : { value: 'Out of season', cls: 'lv-none' }),
         lines: [riverUsualWinter(x) ? `${riverUsualWinter(x)} ${RIVER_USUAL_WINTER_SAID}` : 'Tested only for May to September, so it is not counted in the level now.'] }
     : { key: 'ecoli', label: 'E. coli estimate, experimental', value: `${Math.round(x.p_ecoli_gt900 * 100)}%`, word: ecoliBand(s, x), cls: cls(ecoliBand(s, x)),
         lines: [`Chance a water sample would show over 900 E. coli per 100 ml ${when}. ${riverUsual(x)}`.trim(), tileLine(s, 'water', iso)].filter(Boolean) });

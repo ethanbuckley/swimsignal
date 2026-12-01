@@ -2141,8 +2141,8 @@ has one wording:
 The first build step of the strategy review (`docs/STRATEGY-REVIEW-2026-11.md`, section 9): the site reads as one
 thing, the forecast, and everything else is reached from About, the foot or the organisations page.
 
-- **Navigation.** The desktop header has five links: Plan a swim, Saved, Accuracy, About, For organisations
-  (`clubs.html`). Research Lab left the header and the phone's More; the Lab is reached from Research & data, from
+- **Navigation.** (Replaced on 1 December 2026 by one header and one bar for every page: "Five reversals from the design review, decided".) The desktop
+  header has five links: Plan a swim, Saved, Accuracy, About, For organisations (`clubs.html`). Research Lab left the header and the phone's More; the Lab is reached from Research & data, from
   About, from the accuracy page's exhibit and from each spot's "Explore the evidence". The More menu is Accuracy,
   About, For organisations, Feedback (`build_site.MORE_LINKS`; the app's bar lists the same). A Lab page's header
   marks nothing current; the labnav does.
@@ -2318,7 +2318,7 @@ fells as every other spot's.
   day only"). Each part keeps to one line with its dot after it, so a 320 px phone's second line never starts with a
   dot. (The first build's line was two lines, "Historical photo by ..., CC BY-SA 2.0. It shows that day only. About
   this photo"; Ethan liked the photo and asked for the opening to be more polished.)
-- A phone: from the header down, edge to edge, square, 212 px tall. **The back link and Save sit on the photo**, as
+- A phone: from the header down, edge to edge, square, 212 px tall. (140 px from 1 December 2026: "Five reversals from the design review, decided".) **The back link and Save sit on the photo**, as
   white buttons with the map controls' lift, 16 px in from its top and sides (`.top-row:has(+ [data-notices]:empty +
   .answer > .hero)`). With a notice to read first (stale, offline) they stay above it, on the paper, and the photo
   follows the notice.
@@ -3091,7 +3091,8 @@ it is off no day carries `ecoli_usual_winter`, so the row reads as before.
   soil moisture. The sentences are `levels.js`'s own (`riverUsualWinter`, `RIVER_USUAL_WINTER_SAID`, as
   `ecoliOffSaid` puts them together for the earlier page's tile).
 - **Already decided** ("The E. coli estimate out of season", 20 October 2026): switching it on reverses part of that
-  rule, here as at `classic/`. What the rule keeps is kept: the row's value still reads "Out of season".
+  rule, here as at `classic/`. What the rule keeps is kept: the row's value still reads "Out of season". (From 1
+  December 2026 the value is the word itself: "Five reversals from the design review, decided".)
 - **New:** the redesign's "E. coli estimate, experimental" row in "Behind the level" reads the word too. Where the day
   shown carries one, the row's line is the earlier page's two sentences. Otherwise it is the row's own sentence, as
   before. The row reads the day shown, so a later day never borrows today's word. Until now the word would have shown
@@ -3627,7 +3628,8 @@ send a test subscription to the alert service); a real phone; Safari.
 
 ### What each figure was tested on (25 November 2026)
 
-Ethan, 25 November 2026: results lived in documents a swimmer never sees. Proposal:
+Folded under its heading from 1 December 2026 ("Five reversals from the design review, decided"). Ethan, 25 November 2026: results lived in documents a
+swimmer never sees. Proposal:
 `docs/RESEARCH-ON-THE-SITE-2026-11.md`, items 2, 3, 9 and 10. All new; none reverses a decision here.
 
 - **A section on a place's page**, "What each figure was tested on", after Behind the level, Upstream and Elsewhere
@@ -3744,7 +3746,7 @@ These are its fixes that needed no new decision.
   review measured LCP 2.84 s on the home page's sky and 3.19 s on a place's photo, both asked for late. The gain after
   this change was not measured; on the earlier app the same change took a spot page's phone LCP from 2.79 s to 2.63 s.
 
-**For Ethan, not done here:** the answer sits low on a phone place page (the level at 526 to 595 px of an 844 px
+**For Ethan, not done here** (all three decided later that day: "Five reversals from the design review, decided"): the answer sits low on a phone place page (the level at 526 to 595 px of an 844 px
 screen; the action button under the tab bar), which a shorter photo would fix but reverses "A spot's page: the place
 first" (11 November); one header and tab bar for the redesign and the prose pages (two sets of labels, each decided
 separately); the pinned day tabs keeping their level word.
@@ -3823,3 +3825,52 @@ here. It centred the map on the visitor at zoom 10, so the tiles around them wer
 the privacy page's "Neither choice moves the map" was false. The button and its handler are gone. A position already
 given to the list's Near me still shows as a dot, which moves nothing. "What is near me" stays with the list's Near
 me and Plan a swim. `tests/site_preview.test.cjs` holds the rule.
+
+## Five reversals from the design review, decided (1 December 2026)
+
+Ethan, 1 December 2026: "take all your recommendations on the design changes". The five below were left for him under
+"Polish from a design review" and in that day's summary, because each reverses something decided here. All five are
+**reversing**; the decision each one turns round is named, with the reason.
+
+1. **A shorter photo on a phone place page.** Reverses part of "A spot's page: the place first" (11 November), which
+   made the photo 212 px tall (216 px as built) and accepted the level at about 390 px. The tabs and the credit line
+   added since pushed the level to 526 to 595 px at 390 x 844 (the review's figures), and the action button under the
+   tab bar. Below 620 px the photo is now 140 px tall; 300 px from 620 px and beside the words from 960 px are
+   unchanged. Measured on a local build at 390 x 844 (River Wharfe, Burnsall, the stale-forecast notice taken out): the
+   level at 450 to 519 px, the first action button at 727 to 775 px, above the bar at 787 px. The back link and Save
+   still sit on the photo.
+2. **One header and one phone bar on every page.** Reverses the redesign's own header and bar (24 November) and the
+   prose pages' header (6 November, "One product in the bar"), which had drifted apart: 52 px against 42 px on a phone
+   and 64 px at 1,440; "Saved places" against "Saved"; four places in the bar against five. The one set:
+   - From 960 px the header holds Map, Plan a swim, Saved places, Accuracy, About and For organisations (on a place,
+     "Find a place" first). It is 52 px tall at every width, with the redesign's gutter.
+   - Below 960 px the header is the mark alone and the bar at the foot holds Today, Map, Plan, Saved and More. More is
+     Accuracy, About, For organisations and Feedback, as `build_site.MORE_LINKS` already had it. The prose pages' bar
+     moved from 800 px to 960 px, so a tablet has the same bar on both.
+   - The bar is drawn as the redesign drew it: 56 px, 22 px icons, muted labels, a hairline over it.
+   - "Earlier version" leaves the redesign's header; the foot's sentence still links it.
+   - `build_site.SITE_LINKS` and `MORE_LINKS` are the one list. The build puts `site_header` in place of the header a
+     prose page wrote (`with_phone_nav`), keeping the link it marked as current, so a page's own header is only a
+     fallback. `tests/test_site_nav.py` holds `app.js` to the same links, labels, heights and width.
+   - The earlier version at `classic/` keeps its own header and bar.
+3. **Pinned day tabs keep the level word.** Reverses the pinned state of "The five days as tabs" (25 November), which
+   kept only a 4 px coloured bar. Under simulated red-green colour blindness moderate and high differ by ΔE 8.5. Pinned,
+   a tab now shows the day, the bar and the word, and drops the date. The pinned strip is 70 px tall at 390 px. The review's
+   "Pollution risk" caption over the tabs was not added.
+4. **"What each figure was tested on" folded.** Reverses the open section of 25 November. Open, it made a place's page
+   as long as the one the redesign replaced (Ilkley 9,440 px, about 1,900 words). It is a fold under its own heading, in
+   the folds' chevron, as the record's are; Burnsall at 390 px is 1,472 px shorter with it shut. It stays as the visitor
+   left it when the day changes, and an address ending `#tested` opens it. The method page's section is unchanged.
+5. **The winter E. coli row's value is the word.** Reverses what "The winter word in the redesign's E. coli row" (25
+   November) kept from 20 October: "Out of season" as the value. With the winter switch on, the value read "Out of
+   season" over a sentence saying the estimate is higher than usual. Where today carries the word, the value is now
+   "Higher than usual", "Lower than usual" or "About usual", in ink: the word is not a level, so it takes no level's
+   colour. Its sentence is unchanged. Any other day out of season reads "Out of season", as before. The earlier
+   version's tile, the organisers' page, the shared picture and the day-by-day table are unchanged.
+
+**Checked:** a local build of the forecast of 1 Dec 2026, 13:11, in the browser pane at 375 x 812, 390 x 844, 960 and
+1,280 px: the photo's and the level's positions, the pinned tabs, the fold shut, open and kept open across a day
+change, the winter row at Burnsall, More opened and its Accuracy link followed, the prose header and bar on Accuracy and
+About, no sideways scroll at 960 px. `tests/test_site_nav.py`, `tests/site_preview.test.cjs`, the site's Python page
+tests. **Not checked:** a real phone, Safari's popover, a screen reader, the photo itself (the local build has no
+photos).

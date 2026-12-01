@@ -80,16 +80,25 @@ const dates = () => P.dates(DATA);
 const keptPlan = () => planKept(stored(PLAN_KEY), dates());
 // A plan's address: "?view=plan" and its choices after the #, as the live site writes them (plan.js, planHash).
 const planLink = (day, over = {}) => { const k = PLAN || keptPlan(); return HOME + '?view=plan' + planHash({ ...k, day: dates().includes(day) ? day : k.day || dates()[0], ...over }); };
-// The four places a phone's bar at the bottom holds (docs/DESIGN.md, "Plan a swim"): Today, Map, Plan, Saved.
+// One header and one phone bar for every page (docs/DESIGN.md, "One header and one bar", 1 December 2026): the prose
+// pages' come from build_site.SITE_LINKS and MORE_LINKS, and tests/test_site_nav.py holds these to them. The phone's bar
+// holds the four places (Today, Map, Plan, Saved) and More; from 960 px the header holds Map, Plan a swim, Saved places
+// and the first three of More. The earlier version is linked from the foot.
 const NAV = [['', 'Today', 'today', 'Today'], ['map', 'Map', 'map', 'Map'], ['plan', 'Plan', 'plan', 'Plan a swim'], ['saved', 'Saved', 'save', 'Saved places']];
+const SITE_MORE = [['verification.html', 'Accuracy'], ['about.html', 'About'], ['clubs.html', 'For organisations'], ['feedback.html', 'Feedback']];
+// More's list opens as a popover; a browser without popovers (iOS before 17) gets a plain toggle (build_site.MORE_FALLBACK).
+const MORE_FALLBACK = "if(!('popover' in this)){this.setAttribute('aria-expanded',this.nextElementSibling.classList.toggle('open'))}";
+const MORE_IC = glyph('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>');
 const navHref = v => v === 'plan' ? planLink(route.day) : link({ view: v, day: route.day });
 const navOn = v => route.screen === 'find' && (route.view || '') === v;
 const bar = (onPlace = false) => `<header class="bar"><a class="brand" href="${link({ day: route.day })}">${MARK}SwimSignal</a>${PREVIEW ? '<span class="tag">Preview</span>' : ''}
   <nav aria-label="Site">${onPlace ? `<a class="hbtn" href="${link({ day: route.day })}#find" aria-label="Find another place">${IC.search}<span class="wide-only">Find a place</span></a>` : ''}
   ${NAV.slice(1).map(([v, , , long]) => `<a class="hlink wide-only" href="${navHref(v)}"${navOn(v) ? ' aria-current="page"' : ''}>${esc(long)}</a>`).join('')}
-  <a class="hlink wide-only" href="verification.html">Accuracy</a><a class="hlink wide-only" href="about.html">About</a><a class="hlink wide-only" href="${classic()}">${PREVIEW ? 'Current site' : 'Earlier version'}</a></nav></header>`;
+  ${SITE_MORE.slice(0, 3).map(([h, t]) => `<a class="hlink wide-only" href="${h}">${esc(t)}</a>`).join('')}${PREVIEW ? `<a class="hlink wide-only" href="${classic()}">Current site</a>` : ''}</nav></header>`;
 const tabbar = () => { const n = knownSaved().length;
-  return `<nav class="tabbar" aria-label="Main">${NAV.map(([v, name, ic, long]) => `<a href="${navHref(v)}"${navOn(v) ? ' aria-current="page"' : ''} aria-label="${esc(v === 'saved' && n ? `Saved places: ${n}` : long)}">${IC[ic]}<span>${esc(name)}</span>${v === 'saved' && n ? `<span class="n" aria-hidden="true">${n}</span>` : ''}</a>`).join('')}</nav>`; };
+  return `<nav class="tabbar" aria-label="Main">${NAV.map(([v, name, ic, long]) => `<a href="${navHref(v)}"${navOn(v) ? ' aria-current="page"' : ''} aria-label="${esc(v === 'saved' && n ? `Saved places: ${n}` : long)}">${IC[ic]}<span>${esc(name)}</span>${v === 'saved' && n ? `<span class="n" aria-hidden="true">${n}</span>` : ''}</a>`).join('')}`
+    + `<button type="button" popovertarget="more-menu" aria-label="More pages" onclick="${MORE_FALLBACK}">${MORE_IC}<span>More</span></button>`
+    + `<ul class="more-menu" id="more-menu" popover>${SITE_MORE.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul></nav>`; };
 const photoOf = id => HERO[id] || null;
 const thumb = id => { const p = photoOf(id);
   return p ? `<img class="thumb" src="guides/photos/${encodeURIComponent(p.file)}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">` : `<span class="thumb none">${IC.water}</span>`; };
@@ -1169,15 +1178,19 @@ function placeHtml() {
 // this place and day (model.js, figuresShown), the research catalogue's row (data/research/figures.json, written by the
 // build from the catalogue): its basis in the catalogue's fixed words, what it was tested on, the result in one line,
 // what is not known, and its links. Follows the day picked, as the figures do. No file, or no figure: no section.
+// Folded under its heading (1 December 2026): open, it made a place's page as long as the one the redesign replaced.
+// It stays as the visitor left it when the page is drawn again, and an address ending #tested opens it.
+let testedOpen = false;
 function testedHtml(s, day) {
   const rows = P.testedRows(FIGS, s, P.figuresShown(s, day, now()));
   if (!rows.length) return '';
-  return `<section class="tested" id="tested" aria-labelledby="tested-h"><h2 id="tested-h">What each figure was tested on</h2>
+  if (/^#tested/.test(location.hash)) testedOpen = true;
+  return `<section class="tested" id="tested" aria-labelledby="tested-h"><details class="fold" id="tested-fold"${testedOpen ? ' open' : ''}><summary><h2 id="tested-h">What each figure was tested on</h2></summary>
     <p class="sec-lede">For the figures above, ${esc(dayWord(day))}. Readings, such as the overflows' monitors and the Environment Agency's samples, are measurements and say where they are from.</p>
     <dl class="tested-rows">${rows.map(f => `<div class="tr" id="tested-${esc(f.id)}"><dt>${esc(f.label)}<span class="tr-basis">${esc(f.said)}</span></dt>
       ${f.tested_on ? `<dd>Tested on: ${esc(f.tested_on)}</dd>` : ''}<dd>${esc(f.result)}</dd><dd class="tr-gap">Not known: ${esc(f.not_known)}</dd>
       ${(f.links || []).length ? `<dd class="tr-links">${f.links.map(x => `<a href="${esc(x.href)}">${esc(x.label)}</a>`).join(' · ')}</dd>` : ''}</div>`).join('')}</dl>
-    <p class="meta"><a href="methods.html#tested">Every figure, on the method page</a> · <a href="research.html">Research and data</a></p></section>`;
+    <p class="meta"><a href="methods.html#tested">Every figure, on the method page</a> · <a href="research.html">Research and data</a></p></details></section>`;
 }
 // The record here: what the level rests on (evidence.js: each item's age and source, and the gaps), how the forecast
 // has done at the overflows upstream since live scoring began (spotscores.js), on how many days of each month a spill
@@ -1489,8 +1502,10 @@ document.addEventListener('click', e => {
 // Back returns to where the page was left: the list of places elsewhere, not the top of the page.
 const leftAt = new Map();
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-// The fold over a visitor's data stays as they left it when the page is drawn again (a details' toggle does not bubble).
-document.addEventListener('toggle', e => { if (e.target && e.target.id === 'your-data') dataOpen = e.target.open; }, true);
+// The fold over a visitor's data, and the tested section's, stay as they were left when the page is drawn again (a
+// details' toggle does not bubble).
+document.addEventListener('toggle', e => { if (e.target && e.target.id === 'your-data') dataOpen = e.target.open;
+  if (e.target && e.target.id === 'tested-fold') testedOpen = e.target.open; }, true);
 // A plan's choices, and a shared list, are after the #: an address typed or pasted over this one is drawn.
 window.addEventListener('hashchange', () => { if (route && (route.view === 'plan' || route.view === 'saved' || route.point || /^#point=/.test(location.hash))) draw({ focus: true }); });
 window.addEventListener('popstate', () => { const at = leftAt.get(location.pathname + location.search) || { y: 0 };

@@ -2971,12 +2971,17 @@ PAGE_TITLE = re.compile(r"<title>(.*?)</title>")
 PAGE_DESCRIPTION = re.compile(r'<meta name="description" content="([^"]*)">\n?')
 
 
-# The prose pages share the app's phone navigation. Links are relative to the built site root, or start
-# with r on a page that has no <base> at the root (404.html). More holds the header's links that a phone
-# hides (Accuracy, About, For organisations, Feedback): a popover, so a tap outside or Escape closes it with no
+# One header and one phone bar for every page (1 December 2026): the redesign's (preview/app.js NAV, SITE_MORE) and the
+# prose pages' were two sets with different heights, labels and items. These are the one set;
+# tests/test_site_nav.py holds app.js to them. Links are relative to the built site root, or start with r on a page
+# that has no <base> at the root (404.html). From 960 px the header carries SITE_LINKS; below it the header is the
+# mark alone and the bar at the foot carries Today, Map, Plan, Saved and More. More holds the header's links that a
+# phone hides (Accuracy, About, For organisations, Feedback): a popover, so a tap outside or Escape closes it with no
 # script. A browser without popovers (iOS before 17) ignores popovertarget, so MORE_FALLBACK opens the list as a plain
-# toggle there instead of leaving a button that does nothing (found on the live site, 31 Oct 2026). index.html's bar
-# has the same.
+# toggle there instead of leaving a button that does nothing (found on the live site, 31 Oct 2026). The earlier
+# version (classic/) keeps its own.
+SITE_LINKS = (("index.html?map=1", "Map"), ("plan/", "Plan a swim"), ("saved/", "Saved places"), ("verification.html", "Accuracy"),
+              ("about.html", "About"), ("clubs.html", "For organisations"))
 MORE_LINKS = (("verification.html", "Accuracy"), ("about.html", "About"), ("clubs.html", "For organisations"), ("feedback.html", "Feedback"))
 MORE_FALLBACK = "if(!('popover' in this)){this.setAttribute('aria-expanded',this.nextElementSibling.classList.toggle('open'))}"
 MORE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>'
@@ -2990,7 +2995,7 @@ def phone_nav(r: str = "") -> str:
         f'<a href="{r}index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Today</a>'
         f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
         f'<a href="{r}plan/" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>'
-        f'<a href="{r}saved/" aria-label="Saved spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a>'
+        f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a>'
         f'<button type="button" popovertarget="more-menu" aria-label="More pages" onclick="{MORE_FALLBACK}">{MORE_ICON}More</button>'
         f'<ul class="more-menu" id="more-menu" popover>{more}</ul></nav>'
     )
@@ -2999,8 +3004,29 @@ def phone_nav(r: str = "") -> str:
 PHONE_NAV = phone_nav()
 
 
+TOP_HEADER = re.compile(r'<header class="top">.*?</header>', re.S)
+LINK_TAG = re.compile(r"<a\b[^>]*>")
+CURRENT_HREF = re.compile(r'href="([^"]*)"')
+
+
+def header_current(header: str, r: str = "") -> str:
+    """The href, as SITE_LINKS writes it, of the link a page's own header marks as current: "about.html" for a page
+    that wrote "/about" or "about.html". Empty where none is marked."""
+    tag = next((t for t in LINK_TAG.findall(header) if 'aria-current="page"' in t), "")
+    m = CURRENT_HREF.search(tag)
+    href = m.group(1) if m else ""
+    if r and href.startswith(r):
+        href = href[len(r):]
+    href = href.lstrip("/")
+    return href if not href or href.endswith("/") or "." in href.rsplit("/", 1)[-1] else href + ".html"
+
+
 def with_phone_nav(page: str, r: str = "") -> str:
-    """The page with the phone's bar just before </body>."""
+    """The page with the one header (site_header, in place of the header the page wrote, keeping the link it marked
+    as current) and the phone's bar just before </body>."""
+    m = TOP_HEADER.search(page)
+    if m:
+        page = page[:m.start()] + site_header(r, header_current(m.group(0), r)) + page[m.end():]
     return page.replace("</body>", phone_nav(r) + "</body>", 1)
 
 
@@ -3409,12 +3435,13 @@ def foot_links(r: str = "") -> str:
 
 
 def site_header(r: str, current: str = "") -> str:
-    """The header every page shares (page.css .top): the mark and the main links, `current` (a link's href, such as
-    "lab/") marked as the page you are on. The prose pages and the app write the same links by hand."""
-    links = (("plan/", "Plan a swim", ""), ("saved/", "Saved", ""), ("verification.html", "Accuracy", ""), ("about.html", "About", ""),
-             ("clubs.html", "For organisations", "desk-only"))   # Research, the Lab and Feedback: About, the foot and the More menu (6 Nov 2026)
-    nav = "".join(f'<a{f' class="{c}"' if c else ""}{' aria-current="page"' if h == current else ""} href="{r}{h}">{t}</a>' for h, t, c in links)
-    return f'<header class="top"><a class="brand" href="{r}">{MARK}{BRAND}</a><nav aria-label="Site">{nav}</nav></header>'
+    """The header every page shares (page.css .top): the mark and SITE_LINKS, `current` (a link's href, such as
+    "about.html") marked as the page you are on. The mark goes to the opening: "./" where r is empty, which a page at
+    the root and a page with a <base> both read as the site's root. with_phone_nav puts it in place of the header a page wrote, so the
+    prose pages' own headers are only a fallback. The Research Lab and Feedback are reached from About, the foot and
+    the More menu (6 Nov 2026)."""
+    nav = "".join(f'<a{' aria-current="page"' if h == current else ""} href="{r}{h}">{t}</a>' for h, t in SITE_LINKS)
+    return f'<header class="top"><a class="brand" href="{r or "./"}">{MARK}{BRAND}</a><nav aria-label="Site">{nav}</nav></header>'
 
 
 def not_found_page(root: str) -> str:
