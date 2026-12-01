@@ -159,7 +159,16 @@ def model_version() -> str:
     from dipcast import __version__
     return (f"spill={h(MODEL_PATH)};cal={h(config.PROCESSED / 'lead_calibration.json')};"
             f"ecoli={h_ecoli()};code={__version__}+{code_commit()};rain=open-meteo-forecast"
-            + (";status=live-status-v1" if config.LIVE_STATUS else ""))
+            + live_status_stamp())
+
+
+def live_status_stamp() -> str:
+    """The model stamp's part for the live-status switch: nothing while it covers no company; ";status=live-status-v1"
+    for all nine; with the companies' first words after a colon where it names fewer ("...:Northumbrian+Wessex")."""
+    cos = live_status.switch_companies()
+    if not cos:
+        return ""
+    return ";status=live-status-v1" + ("" if cos == live_status.ENGLISH_NINE else ":" + "+".join(c.split()[0] for c in cos))
 
 
 @lru_cache(maxsize=1)
@@ -472,7 +481,7 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
             log.warning("live-status shadow skipped: %s", e)
     p_prod = p   # production after the lead map, before any switch: the combined shadow's comparator
     if config.LIVE_STATUS:
-        p = live_status.adopted(p, shadow, ov)
+        p = live_status.adopted(p, shadow, ov, live_status.switch_companies())
     # The regional routing shadow (docs/REGIONAL-ROUTING-2026-11.md): regional-v1's chance from the same frame, for
     # its own table only. Nothing below reads it but its logger.
     regional = None

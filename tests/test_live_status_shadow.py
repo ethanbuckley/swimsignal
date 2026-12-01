@@ -357,3 +357,37 @@ def test_the_build_passes_the_switch_and_it_is_off_unless_set(monkeypatch):
         assert importlib.reload(config).LIVE_STATUS is on
     monkeypatch.delenv("DIPCAST_LIVE_STATUS")
     importlib.reload(config)
+
+
+def test_the_switch_can_name_its_companies_and_a_typo_publishes_nothing_new(monkeypatch, caplog):
+    # "1" is every English company, as before; a list names fewer (the unseen 2022 backtest passed at Northumbrian and
+    # Wessex, docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md); a name that matches none is left out, never guessed.
+    import importlib
+    from dipcast.model import forecast
+    for value, want in (("", ()), ("0", ()), ("1", ls.ENGLISH_NINE),
+                        ("Northumbrian Water,Wessex Water", ("Northumbrian Water", "Wessex Water")),
+                        ("wessex, northumbrian", ("Northumbrian Water", "Wessex Water")),
+                        ("Anglian,Northumbrian,Severn,South West,Southern,Thames,Wessex,Yorkshire",
+                         tuple(c for c in ls.ENGLISH_NINE if c != "United Utilities")),
+                        ("Northumbrain", ())):
+        monkeypatch.setenv("DIPCAST_LIVE_STATUS", value)
+        importlib.reload(config)
+        assert ls.switch_companies() == want, value
+    assert "Northumbrain" in caplog.text
+    monkeypatch.setenv("DIPCAST_LIVE_STATUS", "Northumbrian Water,Wessex Water")
+    importlib.reload(config)
+    assert forecast.live_status_stamp() == ";status=live-status-v1:Northumbrian+Wessex"
+    monkeypatch.setenv("DIPCAST_LIVE_STATUS", "1")
+    importlib.reload(config)
+    assert forecast.live_status_stamp() == ";status=live-status-v1", "all nine: the stamp is as it was"
+    monkeypatch.setenv("DIPCAST_LIVE_STATUS", "Northumbrain")
+    importlib.reload(config)
+    assert forecast.live_status_stamp() == "", "a switch that covers no company stamps nothing"
+    monkeypatch.delenv("DIPCAST_LIVE_STATUS")
+    importlib.reload(config)
+    # Only the named companies take the candidate.
+    ov = pd.DataFrame({"site_id": ["A", "B", "C"], "company": ["Wessex Water", "Thames Water", "United Utilities"]})
+    p_cal = np.array([[0.2], [0.3], [0.4]])
+    shadow = {"p": np.array([[0.9], [0.8], [0.7]]), "known": np.array([True, True, True]), "inputs": np.zeros((3, 3))}
+    assert ls.adopted(p_cal, shadow, ov, ("Northumbrian Water", "Wessex Water"))[:, 0].tolist() == [0.9, 0.3, 0.4]
+    assert ls.adopted(p_cal, shadow, ov, ()) is p_cal

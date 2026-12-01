@@ -113,7 +113,13 @@ SCOTLAND_ANYPOINT = os.environ.get("DIPCAST_SCOTLAND_ANYPOINT", "") == "1"
 # spill chance at leads 0 to 4 is the live-status candidate wherever an English overflow's polled status is known,
 # and production's everywhere else. Off unless DIPCAST_LIVE_STATUS=1. Ethan decides whether to set it, after the
 # shadow read on or after 23 Nov 2026. Switching it on changes model_version, so live scores split at that date.
-LIVE_STATUS = os.environ.get("DIPCAST_LIVE_STATUS", "") == "1"
+# The same variable can name the companies instead of "1" (live_status.switch_companies), for a release limited to
+# where the evidence is: "Northumbrian Water,Wessex Water" (the unseen 2022 backtest, docs/UNSEEN-2020-22-BACKTEST-
+# PROTOCOL.md), or every English company but United Utilities. No new workflow variable is needed for that.
+LIVE_STATUS_SETTING = os.environ.get("DIPCAST_LIVE_STATUS", "").strip()
+LIVE_STATUS = LIVE_STATUS_SETTING == "1" or any(ch.isalpha() for ch in LIVE_STATUS_SETTING)
+LIVE_STATUS_COMPANIES = (None if LIVE_STATUS_SETTING == "1" or not LIVE_STATUS else
+                         tuple(x.strip() for x in LIVE_STATUS_SETTING.split(",") if x.strip()))
 # The radar shadow (shadow_radar.py, docs/RADAR-SHADOW-2026-11.md): with this on, a build fetches the Met Office radar
 # composites for its rain cells and logs #697's frozen candidate and reference to shadow_radar_v1. Logs only; changes
 # no forecast. Off unless DIPCAST_RADAR_SHADOW=1, which Ethan sets to start it.
