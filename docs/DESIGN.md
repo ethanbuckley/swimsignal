@@ -3752,6 +3752,7 @@ separately); the pinned day tabs keeping their level word.
 **Checked:** a local build of the forecast of 1 Dec 2026, 11:32, in the browser pane at 320 and 390 px: the gutters,
 the targets' heights, the map's font, the opening at 320 px; the head of the home page and 109 place pages.
 `tests/test_preview_site.py`, the site's Node tests. **Not checked:** the LCP after the change, a real phone, Safari.
+
 ## Three rules the redesign dropped, put back (1 December 2026)
 
 A review of the live place pages at 390 px (issue of 1 Dec 2026, 11:32) found three rules the earlier app keeps that
