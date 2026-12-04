@@ -322,7 +322,8 @@ def test_the_committed_catalogue_and_rating_history_agree_and_hold_the_2026_rati
     sites = coastal.parse(cat["items"], [], coastal.instant(cat["fetched_at"]))
     assert len(sites) == 426 and set(hist) == {s["id"] for s in sites}
     rated = [s for s in sites if s["rating"]]
-    assert len(rated) == 425 and {s["rating"]["year"] for s in rated} == {2026}   # one water is "Closed": no rating
+    rated = [s for s in rated if s["rating"]["value"] != "Closed"]   # one water is "Closed": no entry in the history
+    assert len(rated) == 425 and {s["rating"]["year"] for s in rated} == {2026}
     for s in rated:
         assert hist[s["id"]][0] == [2026, s["rating"]["value"]]
     assert all(y >= 2015 for rows in hist.values() for y, _ in rows)
@@ -341,3 +342,23 @@ def test_a_welsh_card_prints_its_earlier_ratings_from_nrws_history():
     one = next(s for s in doc["sites"] if s["id"] == "ukl1702-36800")
     assert coastal.earlier_ratings(one) == ["Earlier ratings: Excellent 2024–2025, Good 2022–2023, Sufficient 2020–2021, Good 2015–2019"]
     assert coastal.earlier_ratings({"rating": None, "rating_history": hist["ukl1702-36800"]}) == []
+
+
+def test_the_build_is_told_when_the_ratings_are_a_year_behind():
+    from datetime import date
+    from dipcast import coastal
+    snap = {"sites": [{"rating": {"value": "Good", "year": 2025}}, {"rating": None}]}
+    assert coastal.stale_ratings(snap, date(2026, 12, 10)) == 2025
+    assert coastal.stale_ratings(snap, date(2026, 12, 9)) is None and coastal.stale_ratings(snap, date(2025, 12, 31)) is None
+    snap["sites"].append({"rating": {"value": "Poor", "year": 2026}})
+    assert coastal.stale_ratings(snap, date(2026, 12, 31)) is None
+    assert coastal.stale_ratings({"sites": [{"rating": None}]}, date(2026, 12, 31)) is None and coastal.stale_ratings(None, date(2026, 12, 31)) is None
+
+
+def test_a_water_the_agency_marks_closed_says_so_with_its_year():
+    from dipcast import coastal
+    cat = json.loads(coastal.FALLBACK.read_text())
+    sites = coastal.parse(cat["items"], [], coastal.instant(cat["fetched_at"]))
+    closed = [s for s in sites if s["rating"] and s["rating"]["value"] == "Closed"]
+    assert [s["name"] for s in closed] == ["Ilfracombe Tunnels Beach"]
+    assert coastal.card_lines({**closed[0], "advice": {"state": "unavailable"}}, {}, none=True)[0].endswith("2026 rating: Closed")

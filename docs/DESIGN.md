@@ -4258,3 +4258,33 @@ Welsh bathing water still said "2025 rating".
 **Checked:** `tests/test_coastal.py`, `tests/test_sample_history.py`, Ainsdale in a local build.
 **Not checked:** a real phone. Scotland, Ireland and Northern Ireland have no such line: their rating years are not
 held here.
+
+## A page for the year's ratings and what changed (4 December 2026)
+
+**New.** `ratings.html`, "Bathing water ratings, 2026: what changed". The 2026 ratings came out and no page said which
+waters had moved.
+
+- **What it lists:** how many waters hold each rating in England (coast, and lakes and rivers) and Wales, this year
+  with last year in brackets; every water rated Poor; every water rated lower, and higher, than the year before; the
+  waters with no rating the year before. 577 waters, 37 Poor, 21 lower, 43 higher.
+- **Each name is a link** to the water's own page (a forecast spot's page for an inland English water).
+- **The ratings are the official bodies' own.** The page adds no level, no colour and no verdict. It says a rating
+  describes past seasons and is not a forecast. The counts and the year-on-year comparison are SwimSignal's, and the
+  sources line says so.
+- **Where it is linked:** each English and Welsh water's page, under "More waters", and the sitemap. Not in the
+  footer or the app's foot.
+- **Not on it:** Scotland, the Republic of Ireland and Northern Ireland, whose rating years are not held here.
+- A prose page with no script, written each build from the committed ratings (`dipcast/ratings_page.py`). The year in
+  the title comes from the data, so next year's refresh changes it.
+- **Already decided, followed:** overflows are never named as a national list (19 November 2026); this page names
+  bathing waters by their official rating, which the Agency and NRW publish as national lists themselves.
+
+**Checked:** `tests/test_ratings_page.py`, the page in the browser pane at 375 px.
+**Not checked:** a real phone, a screen reader.
+
+## A closed water says "Closed", and the build says when ratings are behind (4 December 2026)
+
+- **New wording, one water:** Ilfracombe Tunnels Beach read "Historical rating unavailable". The Agency's catalogue
+  gives its 2026 classification as "Closed", so the card and page now say "2026 rating: Closed", the Agency's word.
+- **New build warning, no page change:** from 10 December, if no English (or Welsh) water has this year's rating, the
+  build log says so and names the three scripts to run. The 2026 ratings went unnoticed here until 4 December.
