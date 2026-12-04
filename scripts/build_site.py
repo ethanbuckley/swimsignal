@@ -6277,6 +6277,8 @@ def build(refresh: bool = True) -> dict:
         _, health["coastal_c1_air"] = directory_air([(float(p[0]), float(p[1])) for p in _eng.values()],
                                                     budget=coastal_c1_shadow.CELLS_PER_BUILD)
     health["coastal_c1_shadow"] = coastal_c1_shadow.log_day(coastal, _eng, generated, rainfall.CACHE, __version__)
+    health["coastal_c1e_shadow"] = coastal_c1_shadow.log_day(coastal, _eng, generated, rainfall.CACHE, __version__,
+                                                             spec=coastal_c1_shadow.C1E)
     (SITE / "data" / "coastal.json").write_text(json.dumps(coastal))
     health["coastal"] = {"status": coastal["status"], "sites": len(coastal["sites"]),
                          "samples": coastal.get("samples", {}).get("state"),
