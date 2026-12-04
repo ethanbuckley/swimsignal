@@ -959,3 +959,18 @@ test('the map never moves to where you are, as the privacy page says (docs/DESIG
   assert.doesNotMatch(JS, /map-near|homeTo\(here\)/, 'no "Near me" on the map, and nothing centres it on the visitor');
   assert.match(fs.readFileSync(path.join(__dirname, '../src/dipcast/pages/privacy.html'), 'utf8'), /Neither choice moves the map/);
 });
+
+test('the map draws the bathing waters outside the forecast as plain rings, with no level and no level colour', () => {
+  const MAP = read('map.js'), APP = read('app.js');
+  // The rings are ink on paper: nothing from FILL, the level colours.
+  const ring = MAP.match(/for \(const w of HOME\.waters\) \{[^\n]*\n[^\n]*\n[^\n]*/)[0];
+  assert.match(ring, /color: on \? RING : INK/); assert.match(ring, /fillColor: PAPER/); assert.doesNotMatch(ring, /FILL|\.cls/);
+  // A listed place within reach of the tap wins: the waters are tried only when no place was found.
+  assert.match(MAP, /if \(!best\) \{ let dw = 20; for \(const w of HOME\.waters/);
+  // The card is a link and a sentence, not a place's row.
+  const card = APP.match(/if \(w\) return `<div class="picked outside-pick">[^\n]*/)[0];
+  assert.match(card, /href="water\/\$\{encodeURIComponent\(w\[1\]\)\}\/"/); assert.match(card, /not forecast by SwimSignal/);
+  assert.doesNotMatch(card, /placeRow|rowLink|lv-/);
+  // The names file is read after the map is up, never at page load.
+  assert.match(APP, /show\(\)\.then\(\(\) => \{[^\n]*\n\s*if \(!WATERS\) loadJson\('water\/index\.json'\)/);
+});
