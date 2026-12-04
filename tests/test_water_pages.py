@@ -141,3 +141,88 @@ def test_the_names_file_for_the_search_lists_the_pages_written(tmp_path, directo
     assert {w[2] for w in doc["waters"]} == {"England", "Wales", "Scotland", "Republic of Ireland", "Northern Ireland"}
     for name, i, *_ in doc["waters"]:
         assert (tmp_path / "water" / i / "index.html").is_file() and name
+
+
+def test_a_page_lists_what_is_near_with_no_level(tmp_path, directories):
+    # Two forecast places: one 3 km from Aberdeen's beach, one in Cornwall, far outside the 25 miles.
+    spots = [{"id": "dee-near", "name": "River Dee, Somewhere", "lat": 57.17, "lon": -2.11, "days": [{"label": "high"}]},
+             {"id": "far", "name": "River Fowey, Golitha Falls", "lat": 50.49, "lon": -4.5}]
+    bs.write_water_pages(tmp_path, directories, root=SITE, spots=spots)
+    html = main_of((tmp_path / "water" / "sepa-233616" / "index.html").read_text())
+    near = html.split("<h2>Nearby</h2>")[1].split("<h2>More waters</h2>")[0]
+    assert '<a href="spot/dee-near/">River Dee, Somewhere</a>, ' in near and "far" not in near
+    assert re.search(r"River Dee, Somewhere</a>, (under a mile|\d+ miles?) (north|south|east|west)", near)
+    # A level changes by the day and the page is written once a build: none is given, in words or in colour.
+    assert not re.search(r"high|low risk|moderate|lv-", near, re.I)
+    # A link opens the map on this water's own position (model.js parseAddress reads "#at=").
+    assert re.search(r'<a href="\?view=map#at=57\.\d{4},-2\.\d{4}">See this water on the map</a>', near)
+    # With no forecast place and no other water in reach the section holds the map link alone, with no line about miles.
+    alone = {"scotland": {**directories["scotland"], "sites": [s for s in directories["scotland"]["sites"] if s["id"] == "sepa-233616"]}}
+    bs.write_water_pages(tmp_path, alone, root=SITE, spots=[spots[1]])
+    only = (tmp_path / "water" / "sepa-233616" / "index.html").read_text().split("<h2>Nearby</h2>")[1].split("<h2>More waters</h2>")[0]
+    assert "See this water on the map" in only and "Miles in a straight line" not in only and "<ul" not in only
+    # A water with no known position has no Nearby section.
+    assert water_pages.near_html(water_pages.nearby(None, "x", spots, [])) == []
+
+
+def test_the_distance_words_match_the_home_pages():
+    from dipcast import water_pages as wp
+    bude, summerleaze = (50.83, -4.54), (50.8305, -4.5537)
+    assert wp.miles_said(bude, summerleaze) == "under a mile west"
+    assert wp.miles_said((53.0, -1.0), (53.0 + 4 * 1.609344 / 111.19, -1.0)) == "4 miles north"
+    assert wp.miles_said((53.0, -1.0), (53.0 - 1.609344 / 111.19, -1.0)) == "1 mile south"
+    assert wp.position("england", {"id": "x"}, {"england": {"x": [50.1, -5.2]}}) == (50.1, -5.2)
+    assert wp.position("england", {"id": "x", "lat": True, "lon": 1}, {}) is None
+
+
+def test_the_long_notes_fold_and_the_dated_ones_stay_in_view(tmp_path, directories):
+    bs.write_water_pages(tmp_path, directories, root=SITE)
+    for nation, site, snapshot in water_pages.waters(directories):
+        main = main_of((tmp_path / "water" / site["id"] / "index.html").read_text())
+        notes, printed = water_pages.notes(nation, site, snapshot), water_pages.notes_html(nation, site, snapshot)
+        assert all(n in main for n in notes), site["id"]   # every sentence is kept, in view or under the fold
+        long = [n for n in notes if n not in printed]
+        if not long:
+            assert "<details" not in "".join(printed)
+            continue
+        fold = re.search(r'<details class="fold"><summary>How the ([a-z, -]+) lines? (?:is|are) worked out</summary>(.*?)</details>', main, re.S)
+        assert fold and all(n in fold.group(2) for n in long) and notes[0] not in fold.group(2), site["id"]
+        # The fold is named for the lines it covers, and comes after the dated notes and before Nearby and More waters.
+        assert ("past-sample" in fold.group(1)) == bool(site.get("typical"))
+        assert main.index(notes[0]) < fold.start() < main.index("<h2>More waters</h2>")
+    assert any("<details" in "".join(water_pages.notes_html(n, s, snap)) for n, s, snap in water_pages.waters(directories))
+
+
+def test_the_samples_figure_draws_the_last_five_seasons_in_brand_ink_with_no_level():
+    rows = [{"t": f"{y}-0{m}-1{d}T10:00", "ecoli": v, "q": q} for y in range(2019, 2027) for m, d, v, q in
+            ((5, 1, 10, "<"), (6, 2, 120, None), (7, 3, 600, None), (8, 4, 10000, ">"))]
+    rows.append({"t": "2026-11-02T10:00", "ecoli": 9000, "q": None})   # out of season: not drawn
+    h2, fig = water_pages.samples_figure(rows, 500, "samples.html#coast=x", "Every lab sample, 2012 to 2026 (33)")
+    assert h2 == "<h2>Samples, 2022 to 2026</h2>"
+    assert fig.count("<circle") == 20 and fig.count('class="wf-lim"') == 10 and fig.count('class="wf-band"') == 5
+    assert 'aria-label="E. coli samples, 2022 to 2026: 20 samples, 10 over 500 per 100 ml, 10 given only as a limit."' in fig
+    assert 'class="wf-line"' in fig and ">500</text>" in fig and "the line of the coastal" in fig
+    assert '<a href="samples.html#coast=x">Every lab sample, 2012 to 2026 (33)</a>' in fig and "not today's water" in fig
+    assert not LEVEL_WORDS.search(unescape(re.sub(r"<[^>]+>", " ", fig))) and not re.search(r"lv-|--(low|moderate|high|veryhigh)", fig)
+    # An inland water's line is 900; a water of unsettled kind has no line; no in-season sample, no figure.
+    assert "the line of the inland" in water_pages.samples_figure(rows, 900)[1]
+    none = water_pages.samples_figure(rows, None)[1]
+    assert "wf-line" not in none and "dashed" not in none and "over" not in re.search(r'aria-label="([^"]*)"', none).group(1)
+    assert water_pages.samples_figure([rows[-1]], 500) == [] and water_pages.samples_figure(None, 500) == []
+    assert water_pages.samples_figure(rows[:4], 500)[0] == "<h2>Samples, 2019</h2>"
+
+
+def test_a_page_with_a_history_has_the_figure_and_one_without_has_none(tmp_path, directories):
+    bs.write_water_pages(tmp_path, directories, root=SITE)
+    from dipcast import sample_history
+    held = {n: {x["id"] for x in sample_history.read(k)[0]["sites"]} for n, (k, _) in water_pages.HISTORY_KEYS.items()}
+    seen = 0
+    for nation, site, _ in water_pages.waters(directories):
+        main = main_of((tmp_path / "water" / site["id"] / "index.html").read_text())
+        has = site["id"] in held.get(nation, set())
+        assert ('<figure class="wf">' in main) == has, site["id"]
+        if has:
+            seen += 1
+            assert main.index("<h2>On record for this water</h2>") < main.index('<figure class="wf">') < main.index("<h2>What these lines are</h2>")
+            assert not LEVEL_WORDS.search(unescape(re.sub(r"<[^>]+>", " ", main.split('<figure class="wf">')[1].split("</figure>")[0])))
+    assert seen >= 3   # the fixture has English, Welsh and Irish waters with a history

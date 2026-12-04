@@ -13,6 +13,7 @@ into the coverage page.
 from __future__ import annotations
 
 import json
+import math
 import re
 from html import escape, unescape
 from pathlib import Path
@@ -127,6 +128,25 @@ def notes(nation: str, site: dict, snapshot: dict) -> list[str]:
     return [x for x in out if x]
 
 
+def notes_html(nation: str, site: dict, snapshot: dict) -> list[str]:
+    """The notes as the page prints them: the dated ones in view (when the lines were read, what was missing), and the
+    long ones on how a kind of line is worked out under one fold named for the lines it covers. Every sentence is
+    kept."""
+    names = [(typical.note(snapshot, inland=nation != "england") if site.get("typical") else "", "past-sample"),
+             (rain_history.note(snapshot) if rain_history.card_lines(site, snapshot) else "", "rain"),
+             (coastal_spills.NOTE if nation == "england" and coastal.spills_line(site) else "", "overflow")]
+    long = {text: name for text, name in names if text}
+    out = notes(nation, site, snapshot)
+    folded = [x for x in out if x in long]
+    if not folded:
+        return out
+    kinds = [long[x] for x in folded]
+    said = kinds[0] if len(kinds) == 1 else ", ".join(kinds[:-1]) + " and " + kinds[-1]
+    return [x for x in out if x not in long] + [
+        f'<details class="fold"><summary>How the {said} {"line is" if len(kinds) == 1 else "lines are"} worked out</summary>'
+        + "".join(folded) + '</details>']
+
+
 def credit(nation: str, snapshot: dict) -> str:
     module = {"england": coastal, "wales": wales, "scotland": scotland, "ireland": ireland,
               "northern_ireland": northern_ireland}[nation]
@@ -173,9 +193,157 @@ def structured_data(nation: str, site: dict, url: str) -> str:
     return '<script type="application/ld+json">' + data.replace("<", "\\u003c") + "</script>"
 
 
-def body(nation: str, site: dict, snapshot: dict) -> str:
-    """The page's main content: the name, the caveat, the official link, the lines, what they are, where the rest of
-    the list is, the sources."""
+KM_PER_MILE = 1.609344
+NEAR_SPOTS_MILES, NEAR_WATERS_MILES = 25, 10
+COMPASS = ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west")
+
+
+def _number(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def position(nation: str, site: dict, points: dict | None = None) -> tuple[float, float] | None:
+    """Where the water is: the site's own latitude and longitude, or `points`' ({nation: {id: [lat, lon]}},
+    data/raw/bathing_water_points.json, the sampling points in England and Wales). None when neither gives one."""
+    at = [site.get("lat"), site.get("lon")]
+    if not all(_number(x) for x in at):
+        at = ((points or {}).get(nation) or {}).get(site.get("id")) or []
+    return (float(at[0]), float(at[1])) if len(at) == 2 and all(_number(x) for x in at) else None
+
+
+def km_between(a: tuple[float, float], b: tuple[float, float]) -> float:
+    r = math.pi / 180
+    h = (math.sin((b[0] - a[0]) * r / 2) ** 2
+         + math.cos(a[0] * r) * math.cos(b[0] * r) * math.sin((b[1] - a[1]) * r / 2) ** 2)
+    return 12742 * math.asin(math.sqrt(h))
+
+
+def miles_said(a: tuple[float, float], b: tuple[float, float]) -> str:
+    """"under a mile north" or "4 miles south-west": from a to b, in a straight line, as the home page says it
+    (preview/model.js, milesSaid and compass)."""
+    m = km_between(a, b) / KM_PER_MILE
+    r = math.pi / 180
+    y = math.sin((b[1] - a[1]) * r) * math.cos(b[0] * r)
+    x = math.cos(a[0] * r) * math.sin(b[0] * r) - math.sin(a[0] * r) * math.cos(b[0] * r) * math.cos((b[1] - a[1]) * r)
+    way = COMPASS[round(math.degrees(math.atan2(y, x)) % 360 / 45) % 8]
+    return f"{'under a mile' if m < 1 else f'{round(m)} mile' + ('' if round(m) == 1 else 's')} {way}"
+
+
+def nearby(at: tuple[float, float] | None, own_id: str, spots: list[dict], placed: list[tuple]) -> dict:
+    """What is near a water: up to 3 places SwimSignal forecasts within NEAR_SPOTS_MILES and up to 5 other bathing
+    waters within NEAR_WATERS_MILES, nearest first. spots: the build's spots (id, name, lat, lon). placed: every water
+    with a page and a position, as (id, name, (lat, lon)). Names, links and distances only: a level changes by the
+    day and this page is written once a build, so none is given."""
+    if at is None:
+        return {"at": None, "spots": [], "waters": []}
+    s = sorted((km_between(at, (p["lat"], p["lon"])), p) for p in spots if _number(p.get("lat")) and _number(p.get("lon")))
+    w = sorted((km_between(at, pos), i, name, pos) for i, name, pos in placed if i != own_id)
+    return {"at": at,
+            "spots": [{"id": p["id"], "name": p["name"], "said": miles_said(at, (p["lat"], p["lon"]))}
+                      for km, p in s[:3] if km <= NEAR_SPOTS_MILES * KM_PER_MILE],
+            "waters": [{"id": i, "name": name, "said": miles_said(at, pos)}
+                       for km, i, name, pos in w[:5] if km <= NEAR_WATERS_MILES * KM_PER_MILE]}
+
+
+def near_html(near: dict | None) -> list[str]:
+    """The Nearby section's lines: a link that opens the map on this water, then what is near it. None when no
+    position is known."""
+    if not near or not (near.get("at") or near["spots"] or near["waters"]):
+        return []
+    out = ['<h2>Nearby</h2>']
+    if near.get("at"):
+        lat, lon = near["at"]
+        out.append(f'<p><a href="?view=map#at={lat:.4f},{lon:.4f}">See this water on the map</a>, with the places '
+                   'SwimSignal forecasts and the other bathing waters around it.</p>')
+    if near["spots"]:
+        out += ['<p>The nearest rivers and lakes SwimSignal does forecast. Each page has its pollution risk for the next five days.</p>',
+                '<ul class="lines">' + "".join(
+                    f'<li><a href="spot/{escape(p["id"], quote=True)}/">{escape(p["name"])}</a>, {escape(p["said"])}</li>'
+                    for p in near["spots"]) + '</ul>']
+    if near["waters"]:
+        out += ['<p>Other bathing waters SwimSignal does not forecast, each with its own page of official records.</p>',
+                '<ul class="lines">' + "".join(
+                    f'<li><a href="{FOLDER}/{escape(w["id"], quote=True)}/">{escape(w["name"])}</a>, {escape(w["said"])}</li>'
+                    for w in near["waters"]) + '</ul>']
+    if near["spots"] or near["waters"]:
+        out.append('<p class="meta">Miles in a straight line from this water\'s sampling point.</p>')
+    return out
+
+
+# The samples figure: the last FIGURE_SEASONS seasons with a sample, one panel a season, on the sample page's own scale
+# (samples.js, samplesChart): 10 to 10,000 E. coli per 100 ml, a decade a step, the "sufficient" line dashed, a hollow
+# dot for a count given only as a limit. Brand ink only: nothing here is a SwimSignal level.
+FIGURE_SEASONS = 5
+HISTORY_KEYS = {"england": ("england_coast", "coast"), "wales": ("wales", "wales"), "ireland": ("ireland", "ireland")}
+
+
+def samples_figure(samples: list[dict] | None, line: int | None, href: str = "", total: str = "") -> list[str]:
+    """The figure's HTML lines, or none without a May-to-September sample. samples: each {"t", "ecoli", "q"} as the
+    sample histories give them (sample_history.site_samples). href and total: the link to every sample and its text."""
+    pts = [x for x in samples or [] if isinstance(x.get("ecoli"), int | float) and str(x.get("t", ""))[5:7] in ("05", "06", "07", "08", "09")]
+    years = sorted({int(x["t"][:4]) for x in pts})[-FIGURE_SEASONS:]
+    pts = [x for x in pts if int(x["t"][:4]) in years]
+    if not pts:
+        return []
+    w, left, right, top, scale, band, gap = 340, 30, 2, 6, 75, 12, 6
+    pw = (w - left - right - gap * (len(years) - 1)) / len(years)
+    h = top + scale + band + 18
+
+    def yv(v: float) -> float:
+        return top + scale * (1 - (math.log10(min(10_000, max(10, v))) - 1) / 3)
+
+    def xy(x: dict) -> tuple[float, float]:
+        t = x["t"]
+        day = (int(t[5:7]) - 5) * 30.6 + int(t[8:10])   # days from 1 May, near enough for a dot 5 px wide
+        px = left + years.index(int(t[:4])) * (pw + gap) + 3 + (pw - 6) * min(1.0, day / 153)
+        py = top + scale + band / 2 + 1 if x.get("q") == "<" else top - 1 if x.get("q") == ">" else yv(x["ecoli"])
+        return px, py
+
+    g = []
+    for i, yr in enumerate(years):
+        x0 = left + i * (pw + gap)
+        g.append(f'<rect x="{x0:.1f}" y="{top}" width="{pw:.1f}" height="{scale}" class="wf-band"/>'
+                 f'<text x="{x0 + pw / 2:.1f}" y="{h - 3}" class="wf-yr">{yr}</text>')
+    marks = [(100, "100", "wf-grid", "wf-ax")] + ([(line, f"{line:,}", "wf-line", "wf-ax wf-ax-line")] if isinstance(line, int) else [])
+    for v, label, cls, tcls in marks:
+        g.append(f'<line x1="{left}" x2="{w - right}" y1="{yv(v):.1f}" y2="{yv(v):.1f}" class="{cls}"/>'
+                 f'<text x="{left - 4}" y="{yv(v) + 4:.1f}" class="{tcls}">{label}</text>')
+    for x in pts:
+        px, py = xy(x)
+        g.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.5" class="{"wf-lim" if x.get("q") else "wf-dot"}"/>')
+    over = sum(1 for x in pts if isinstance(line, int) and x.get("q") != "<" and (x["ecoli"] >= line if x.get("q") == ">" else x["ecoli"] > line))
+    lim = sum(1 for x in pts if x.get("q"))
+    span = str(years[0]) if len(years) == 1 else f"{years[0]} to {years[-1]}"
+    count = f"{len(pts):,} sample{'s' if len(pts) != 1 else ''}"
+    label = (f"E. coli samples, {span}: {count}" + (f", {over:,} over {line:,} per 100 ml" if isinstance(line, int) else "")
+             + (f", {lim:,} given only as a limit" if lim else "") + ".")
+    cap = ("Each dot is one official sample, May to September; each panel is one season. The scale runs from 10 to "
+           "10,000 E.&nbsp;coli per 100&nbsp;ml, each step up ten times the one below."
+           + (f' The dashed line is {line:,}, the line of the {"coastal" if line == 500 else "inland"} "sufficient" standard.'
+              if isinstance(line, int) else "")
+           + (" A hollow dot is a count the lab gave only as a limit: under the scale, below its lower limit; over it, above its upper one."
+              if lim else "")
+           + " Past samples, not today's water.")
+    more = f' <a href="{escape(href, quote=True)}">{escape(total)}</a>, each with its date.' if href and total else ""
+    return [f'<h2>Samples, {span}</h2>',
+            f'<figure class="wf"><svg viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label, quote=True)}">{"".join(g)}</svg>'
+            f'<figcaption>{cap}{more}</figcaption></figure>']
+
+
+def history_html(nation: str, site: dict, history: dict | None) -> list[str]:
+    """The figure for a water with a sample history (history: {"samples", "line"}, build_site.write_water_pages), linked
+    to every sample on the sample page."""
+    if not history or nation not in HISTORY_KEYS:
+        return []
+    from dipcast import sample_history
+    h = site.get("history")
+    href = f'samples.html#{HISTORY_KEYS[nation][1]}={site["id"]}' if h else ""
+    return samples_figure(history.get("samples"), history.get("line"), href, sample_history.history_line(h) if h else "")
+
+
+def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, history: dict | None = None) -> str:
+    """The page's main content: the name, the caveat, the official link, the lines, what they are, what is nearby,
+    where the rest of the list is, the sources."""
     n = NATIONS[nation]
     href = escape(official_href(nation, site), quote=True)
     out = [f'<h1>{escape(site["name"])}</h1>',
@@ -188,7 +356,9 @@ def body(nation: str, site: dict, snapshot: dict) -> str:
            'today\'s advice, the signs and the full record.</p>',
            '<h2>On record for this water</h2>',
            '<ul class="lines">' + "".join(f"<li>{x}</li>" for x in lines(nation, site, snapshot)) + '</ul>',
-           '<h2>What these lines are</h2>', *notes(nation, site, snapshot),
+           *history_html(nation, site, history),
+           '<h2>What these lines are</h2>', *notes_html(nation, site, snapshot),
+           *near_html(near),
            '<h2>More waters</h2>',
            f'<p><a href="coverage.html#{n["fold"]}">{escape(n["all"])}</a>, on one page with a search. '
            '<a href="spots.html">The river and lake spots SwimSignal does forecast</a>.</p>',
@@ -196,11 +366,12 @@ def body(nation: str, site: dict, snapshot: dict) -> str:
     return "\n".join(out)
 
 
-def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", template: str | None = None) -> str:
+def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", template: str | None = None,
+         near: dict | None = None, history: dict | None = None) -> str:
     """water/<id>/index.html for one water."""
     url = f"{root}{path(site)}"
     t, desc = title(nation, site), description(nation, site, snapshot)
-    main = body(nation, site, snapshot)
+    main = body(nation, site, snapshot, near, history)
     slots = {"title": escape(t), "mark": mark, "description": escape(desc), "body": main,
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
              "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url)) if root else "",
@@ -221,12 +392,9 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
     for nation, site, _ in waters(directories):
         if written is not None and site["id"] not in written:
             continue
-        at = [site.get("lat"), site.get("lon")]
-        if not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in at):
-            at = ((points or {}).get(nation) or {}).get(site["id"]) or []
-        ok = len(at) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in at)
+        at = position(nation, site, points)
         out.append([site["name"], site["id"], NATIONS[nation]["place"].removeprefix("the "),
-                    *([round(float(at[0]), 4), round(float(at[1]), 4)] if ok else [])])
+                    *([round(at[0], 4), round(at[1], 4)] if at else [])])
     return {"waters": out}
 
 

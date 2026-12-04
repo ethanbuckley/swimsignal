@@ -652,6 +652,10 @@ function parseAddress(pathname, search, base, hash = '') {
   const v = rel.match(/^(plan|saved)\/(?:index\.html)?$/);
   if (r.screen === 'find' && !r.view) { if (v) return { ...r, view: v[1], q: '', area: '' };
     if (new URLSearchParams(String(search || '').replace(/^\?/, '')).get('map') === '1') return { ...r, view: 'map', q: '', area: '' }; }
+  // "?view=map#at=50.8305,-4.5537": the map opened on a named water, from that water's own page (water_pages.py).
+  // A place the link names, never where the reader is.
+  const at = r.screen === 'find' && r.view === 'map' ? pointOf((String(hash || '').match(/^#at=([^&]+)$/) || [])[1]) : null;
+  if (at) return { ...r, at: [at.lat, at.lon] };
   return r;
 }
 // An address for a link, relative to where the pages are published: every page carries a <base> there.
