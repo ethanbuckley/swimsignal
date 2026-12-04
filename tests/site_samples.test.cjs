@@ -280,7 +280,7 @@ test("the list says the file's dates first, and Ireland's picker is by county", 
 // enterococci from 2022 only. Ainsdale's own summary, with three of its samples.
 const EC = { nation: 'england_coast', available: true, fetched_at: '2026-11-13T15:19:09+00:00', claim: IE.index.claim, qualifiers: IE.index.qualifiers,
   methods: ["Intestinal enterococci are given from 2022."], period: { first: '2012-05-01', last: '2026-09-26' },
-  sites: [{ id: 'ukd5300-41300', name: 'Ainsdale', kind: 'coast', line: 500, rating: { value: 'Sufficient', year: 2025 },
+  sites: [{ id: 'ukd5300-41300', name: 'Ainsdale', kind: 'coast', district: 'Sefton', line: 500, rating: { value: 'Sufficient', year: 2025 },
     page: 'https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd5300-41300',
     summary: { samples: 274, first: '2012-05-04', last: '2026-09-11', over_line: 14, below_limit: 79, above_limit: 0, seasons: 15 } },
   { id: 'ukk4307-33900', name: 'An estuary water', kind: 'estuary', line: 500, rating: null, page: '', summary: { samples: 1, first: '2022-05-04', last: '2022-05-04' } }] };
@@ -288,16 +288,16 @@ const EC_SITE = { samples: [{ t: '2012-05-04T11:40', ecoli: 10, q: '<', ie: null
   { t: '2022-06-01T10:00', ecoli: 600, q: null, ie: 110, ie_q: null, reason: 'statutory', src: ['archive'], over: true },
   { t: '2026-09-11T10:53', ecoli: 140, q: null, ie: 110, ie_q: null, reason: 'statutory', src: ['archive'], over: false }] };
 
-test("England's coast is a set of its own: #coast=<id>, grouped by coast and estuary, the EA's rating and profile first", () => {
+test("England's coast is a set of its own: #coast=<id>, grouped by council area, the EA's rating and profile first", () => {
   assert.deepEqual(K.samplesWhere('#coast=ukd5300-41300'), ['england_coast', 'ukd5300-41300']);
   assert.deepEqual(K.samplesWhere('#coast'), ['england_coast', '']);
   assert.equal(K.samplesHash('england_coast', 'ukd5300-41300'), 'coast=ukd5300-41300');
   assert.match(K.samplesSetPicker('england_coast'), /<option value="england_coast" selected>England: coast and estuaries<\/option>/);
-  assert.deepEqual(K.samplesHistoryGroups(EC).map(([h, g]) => [h, g.length]), [['Coast', 1], ['Estuaries', 1]]);
+  assert.deepEqual(K.samplesHistoryGroups(EC).map(([h, g]) => [h, g.length]), [['Area not given', 1], ['Sefton', 1]]);
   assert.match(plain(K.samplesHistorySummary(EC)), /275 samples at 2 bathing waters\..*Copied from the Environment Agency's published data on 13 Nov(ember)? 2026/);
   const t = plain(K.samplesHistorySite(EC_SITE, EC.sites[0], EC, 320));
   assert.ok(t.indexOf('Environment Agency rating: Sufficient (2025).') >= 0 && t.indexOf('Environment Agency rating') < t.indexOf('274 samples'));
-  assert.match(t, /Coastal water, designated bathing water/);
+  assert.match(t, /Coastal water, designated bathing water, Sefton/);
   assert.match(t, /14 were over 500 E\.\s?coli per 100\s?ml\./);
   assert.match(t, /SwimSignal makes no forecast here\./);
   assert.match(K.samplesHistorySite(EC_SITE, EC.sites[0], EC, 320), /href="https:\/\/environment\.data\.gov\.uk\/bwq\/profiles\/profile\.html\?site=ukd5300-41300"/);

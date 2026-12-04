@@ -4077,8 +4077,8 @@ New data on a page already decided (`samples.html`, "Ported: what the level rest
 timeline"). Nothing about the page's layout changes.
 
 - **A fourth choice in "Where":** "England: coast and estuaries", after England's inland waters. 407 waters, 98,218 of
-  the Environment Agency's statutory samples, May to September, 2012 to 2026. Its list is grouped Coast, Estuaries, as
-  Wales's is.
+  the Environment Agency's statutory samples, May to September, 2012 to 2026. Its list is grouped by the council area the EA files each water under (Cornwall, Sefton), as
+  Ireland's is by county.
 - **The EA's rating and profile come first** for each water, then the counts, a chart a season and every sample, the
   order Wales and Ireland already have. "SwimSignal makes no forecast here."
 - **One new line on each coastal card** on the coverage page, and so on each water's own page: "Every lab sample, 2012

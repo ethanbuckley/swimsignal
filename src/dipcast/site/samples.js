@@ -253,13 +253,18 @@ const samplesHash = (set, id) => (set === 'england' ? (id ? `spot=${encodeURICom
 function samplesSetPicker(set) {
   return `<label class="sm-pick">Where<select id="sm-set">${Object.entries(SAMPLES_SETS).map(([k, v]) => `<option value="${k}"${k === set ? ' selected' : ''}>${samplesEsc(v.label)}</option>`).join('')}</select></label>`;
 }
-// Ireland's waters by county, then by name, folding accents ("Trá" beside "Tra"); Wales's by kind of water.
+// Ireland's waters by county, then by name, folding accents ("Trá" beside "Tra"); Wales's by kind of water;
+// England's coast by council area.
 const samplesFold = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function samplesHistoryGroups(index) {
   const all = ((index && index.sites) || []).slice().sort((a, b) => samplesFold(a.name).localeCompare(samplesFold(b.name), 'en-GB'));
-  if (index && index.nation !== 'ireland') {
+  if (index && index.nation === 'wales') {
     return [['coast', 'Coast'], ['estuary', 'Estuaries'], ['lake', 'Lakes'], ['river', 'Rivers']]
       .map(([k, h]) => [h, all.filter(x => x.kind === k)]).filter(([, g]) => g.length);
+  }
+  if (index && index.nation === 'england_coast') {   // 407 waters: by the council area the EA files each under
+    const areas = [...new Set(all.map(x => x.district || 'Area not given'))].sort((a, b) => samplesFold(a).localeCompare(samplesFold(b), 'en-GB'));
+    return areas.map(a => [a, all.filter(x => (x.district || 'Area not given') === a)]);
   }
   const counties = [...new Set(all.map(x => x.county || 'County not given'))].sort((a, b) => samplesFold(a).localeCompare(samplesFold(b), 'en-GB'));
   return counties.map(c => [`County ${c.replace(/^County /, '')}`, all.filter(x => (x.county || 'County not given') === c)]);
@@ -358,7 +363,7 @@ function samplesHistorySite(site, meta, index, width) {
   const ireland = index && index.nation === 'ireland';
   const kind = { coast: 'Coastal water', estuary: 'Estuary water', lake: 'Lake', river: 'River' }[meta.kind] || 'Water';
   const where = ireland ? [meta.county ? `County ${String(meta.county).replace(/^County /, '')}` : '', meta.designated === false ? 'monitored by the council' : 'designated bathing water'].filter(Boolean).join(', ')
-    : meta.river ? `bathing water on the ${samplesEsc(meta.river)}` : 'designated bathing water';
+    : meta.river ? `bathing water on the ${samplesEsc(meta.river)}` : `designated bathing water${meta.district ? `, ${samplesEsc(meta.district)}` : ''}`;
   return `<article class="sm-site"><h2 id="sm-h">${samplesEsc(meta.name || site.name)}</h2>`
     + `<p class="sm-meta">${samplesEsc(kind)}, ${samplesEsc(where)}</p>`
     + samplesHistoryOfficial(meta, index) + samplesHistoryCounts(meta)

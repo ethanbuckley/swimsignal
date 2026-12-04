@@ -197,7 +197,7 @@ bathing waters, as a third file on the same contract.
 - **Gzipped in git.** 3.2 MB as JSON is over the 1 MB rule, so the committed file is gzipped (539 KB) and
   `sample_history.read` reads either. The build still writes one small file a water.
 - **On the site:** a fourth choice in the "Where" picker, "England: coast and estuaries"; the address is
-  `samples.html#coast=<id>`. Each coastal card on the coverage page, and so each water's own page (`water/<id>/`),
+  `samples.html#coast=<id>`. The list is grouped by the council area the EA files each water under (`district`). Each coastal card on the coverage page, and so each water's own page (`water/<id>/`),
   gains one line, "Every lab sample, 2012 to 2026 (274)", linking to it. The EA's rating (from the catalogue of 3 Oct
   2026) and its profile come first for every water. No level, no estimate.
 - **Limits:** a dated copy; the archive can correct past values. 19 listed waters have no sample in either part. The

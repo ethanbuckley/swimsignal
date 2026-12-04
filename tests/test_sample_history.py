@@ -317,6 +317,7 @@ def test_englands_coast_export_keeps_each_count_as_given_and_leaves_out_a_water_
     one = doc["sites"][0]
     assert one["rows"] == [["2012-05-04T11:40", "<10", ""], ["2014-07-01T09:30", ">10000", ""], ["2022-06-01T10:00", "600", "110"]]
     assert one["line"] == 500 and one["page"].endswith("profile.html?site=ukd5300-41300")
+    assert one["district"] is None
     assert one["summary"] == {"samples": 3, "first": "2012-05-04", "last": "2022-06-01", "over_line": 2, "below_limit": 1,
                               "above_limit": 1, "seasons": 3}
     a, b, c = sh.site_samples("england_coast", one)
@@ -333,6 +334,7 @@ def test_the_committed_coast_file_is_this_contract_under_a_megabyte():
     assert doc["coverage"]["with_samples"] == len(doc["sites"]) == 407
     assert doc["period"] == {"first": "2012-05-01", "last": "2026-09-26"}
     assert {s["kind"] for s in doc["sites"]} == {"coast", "estuary"} and all(s["line"] == 500 for s in doc["sites"])
+    assert all(s["district"] for s in doc["sites"]) and next(s for s in doc["sites"] if s["name"] == "Ainsdale")["district"] == "Sefton"
     for s in doc["sites"]:
         ts = [r[0] for r in s["rows"]]
         assert ts == sorted(ts) and len(set(ts)) == len(ts) and all(t[5:7] in ("05", "06", "07", "08", "09") for t in ts)

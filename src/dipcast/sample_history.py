@@ -541,7 +541,8 @@ def england_coast_site_samples(site: dict) -> list[dict]:
 
 def export_england_coast(sites: list[dict], samples: dict[str, list[dict]], inputs: dict, fetched_at: str,
                          rating_snapshot: str | None = None) -> dict:
-    """England's coastal and estuary bathing waters. `sites`: each {"id", "name", "kind", "rating"} in the EA's list;
+    """England's coastal and estuary bathing waters. `sites`: each {"id", "name", "kind", "district", "rating"} in the EA's
+    list (the district is the council area the EA files the water under, for the page's list);
     `samples`: by site id, each {"t": local time to the minute, "ecoli", "q", "ie", "ie_q"} ("q" None, "<" or ">").
     A water with no sample is left out. `inputs` says which files the samples were read from, with their hashes; no
     request is made here."""
@@ -551,8 +552,8 @@ def export_england_coast(sites: list[dict], samples: dict[str, list[dict]], inpu
         if not ss:
             continue
         ss = [{**s, "over": over(s["ecoli"], s["q"], 500)} for s in ss]
-        out.append({"id": x["id"], "name": x["name"], "kind": x["kind"], "line": 500, "rating": x.get("rating"),
-                    "page": EA_PROFILE.format(x["id"]), "summary": summary(ss, 500),
+        out.append({"id": x["id"], "name": x["name"], "kind": x["kind"], "district": x.get("district"), "line": 500,
+                    "rating": x.get("rating"), "page": EA_PROFILE.format(x["id"]), "summary": summary(ss, 500),
                     "rows": [[s["t"], _cell(s["ecoli"], s["q"]), _cell(s.get("ie"), s.get("ie_q"))] for s in ss]})
     return {"schema": SCHEMA, "version": VERSIONS["england_coast"], "nation": "england_coast",
             "generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "fetched_at": fetched_at,

@@ -76,7 +76,8 @@ def main(argv: list[str] | None = None) -> int:
         samples.setdefault(k, []).extend(v)
     st = pd.read_csv(SITES)
     rated, snap = ratings()
-    sites = [{"id": r.site_id, "name": r.name, "kind": r.kind, "rating": rated.get(r.site_id)} for r in st.itertuples()]
+    sites = [{"id": r.site_id, "name": r.name, "kind": r.kind, "rating": rated.get(r.site_id),
+              "district": r.district if isinstance(r.district, str) else None} for r in st.itertuples()]
     ledger = [json.loads(x) for x in (a.old / "ledger.jsonl").read_text().splitlines() if x.strip()]
     manifest = json.loads((NEW.parent / "manifest.json").read_text())
     inputs = {
