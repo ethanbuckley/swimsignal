@@ -326,3 +326,18 @@ def test_the_committed_catalogue_and_rating_history_agree_and_hold_the_2026_rati
     for s in rated:
         assert hist[s["id"]][0] == [2026, s["rating"]["value"]]
     assert all(y >= 2015 for rows in hist.values() for y, _ in rows)
+
+
+def test_a_welsh_card_prints_its_earlier_ratings_from_nrws_history():
+    from dipcast import coastal, wales
+    hist = json.loads(coastal.WALES_RATINGS.read_text())["sites"]
+    snap = json.loads(wales.SNAPSHOT.read_text())
+    sites = wales.parse_sites(snap["site_items"])
+    assert set(hist) == {s["id"] for s in sites} and len(hist) == 114
+    for s in sites:
+        assert hist[s["id"]][0] == [2026, s["rating"]["value"]]
+    doc = {"sites": [dict(s, sample=None) for s in sites]}
+    assert coastal.attach_rating_history(doc, coastal.WALES_RATINGS) == 114
+    one = next(s for s in doc["sites"] if s["id"] == "ukl1702-36800")
+    assert coastal.earlier_ratings(one) == ["Earlier ratings: Excellent 2024–2025, Good 2022–2023, Sufficient 2020–2021, Good 2015–2019"]
+    assert coastal.earlier_ratings({"rating": None, "rating_history": hist["ukl1702-36800"]}) == []

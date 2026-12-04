@@ -1,6 +1,7 @@
 """Refresh the dated copy of the Environment Agency's bathing-water catalogue that the build falls back on
 (data/raw/coastal_catalogue.json), and write every English beach's yearly ratings
-(data/raw/coastal_rating_history.json).
+(data/raw/coastal_rating_history.json) and every Welsh bathing water's (data/raw/wales_rating_history.json, from
+NRW's service at the same address under /wales/bathing-waters; run scripts/fetch_wales.py for the Welsh list itself).
 
 Run it by hand after each year's classifications are published (late November), then commit both files:
 
@@ -27,12 +28,14 @@ from pathlib import Path
 import httpx
 import pandas as pd
 
-from dipcast import coastal, config
+from dipcast import coastal, config, wales
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "raw" / "coastal_catalogue.json"
 HISTORY_OUT = ROOT / "data" / "raw" / "coastal_rating_history.json"
+WALES_OUT = ROOT / "data" / "raw" / "wales_rating_history.json"
 HISTORY = "https://environment.data.gov.uk/doc/bathing-water-quality/compliance-rBWD/bathing-water/{id}.json"
+WALES_HISTORY = "https://environment.data.gov.uk/wales/bathing-waters/doc/bathing-water-quality/compliance-rBWD/bathing-water/{id}.json"
 CLASSES = ("Excellent", "Good", "Sufficient", "Poor")
 KEEP = ("eubwidNotation", "name", "type", "latestComplianceAssessment")
 
@@ -73,25 +76,32 @@ def main() -> None:
                        key=lambda x: x["eubwidNotation"])
         if len(coastal.parse(items, [], now.to_pydatetime())) != len(items) or len(items) < 300:
             sys.exit(f"not written: {len(items)} catalogue rows did not all parse")
-        history, missing = {}, []
-        for x in items:
-            try:
-                h = c.get(HISTORY.format(id=x["eubwidNotation"]), params={"_pageSize": 50})
-                h.raise_for_status()
-                history[x["eubwidNotation"]] = ratings(h.json()["result"]["items"])
-            except Exception as e:  # noqa: BLE001 - report every failure, then stop without writing
-                missing.append(f'{x["eubwidNotation"]}: {e}')
-            time.sleep(0.3)   # a polite pace for a public service
+        history, welsh, missing = {}, {}, []
+        listed = wales.parse_sites(json.loads(wales.SNAPSHOT.read_text())["site_items"])
+        for out, url, ids in ((history, HISTORY, [x["eubwidNotation"] for x in items]),
+                              (welsh, WALES_HISTORY, [s["id"] for s in listed])):
+            for key in ids:
+                try:
+                    h = c.get(url.format(id=key), params={"_pageSize": 50})
+                    h.raise_for_status()
+                    out[key] = ratings(h.json()["result"]["items"])
+                except Exception as e:  # noqa: BLE001 - report every failure, then stop without writing
+                    missing.append(f"{key}: {e}")
+                time.sleep(0.3)   # a polite pace for a public service
     if missing:
         sys.exit("not written: no answer for " + "; ".join(missing))
     head = {"fetched_at": now.isoformat(), "licence": coastal.LICENCE, "credit": coastal.CREDIT}
-    OUT.write_text(json.dumps({**head, "source": coastal.CATALOGUE, "items": items}, separators=(",", ":")) + "\n")
+    OUT.write_text(json.dumps({**head, "source": coastal.CATALOGUE, "items": items}, indent=2) + "\n")
     HISTORY_OUT.write_text(json.dumps({**head, "source": HISTORY.format(id="<id>"),
                                        "note": "Actual assessments only, newest first; a year with none is absent.",
                                        "sites": history}, separators=(",", ":")) + "\n")
+    WALES_OUT.write_text(json.dumps({"fetched_at": now.isoformat(), "licence": wales.LICENCE, "credit": wales.CREDIT,
+                                     "source": WALES_HISTORY.format(id="<id>"),
+                                     "note": "Actual assessments only, newest first; a year with none is absent.",
+                                     "sites": welsh}, separators=(",", ":")) + "\n")
     years = [x["latestComplianceAssessment"]["_about"][-4:] for x in items if "latestComplianceAssessment" in x]
     print(f"{len(items)} waters; latest rating years: { {y: years.count(y) for y in sorted(set(years))} }; "
-          f"{sum(1 for v in history.values() if v)} with a rating history")
+          f"{sum(1 for v in history.values() if v)} with a rating history; Wales: {sum(1 for v in welsh.values() if v)} of {len(welsh)}")
 
 
 if __name__ == "__main__":

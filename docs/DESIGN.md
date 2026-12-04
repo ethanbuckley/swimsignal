@@ -4248,7 +4248,7 @@ Welsh bathing water still said "2025 rating".
   the 38 inland ones (`scripts/fetch_classifications.py`) and Wales's 114 (`scripts/fetch_wales.py`). 55 English beaches
   and 15 Welsh waters changed rating. Robin Hoods Bay and Cemaes are now Poor. Six inland waters have their first
   rating, four of them Poor.
-- **One new line under an English beach's rating**, on its card and its own page: "Earlier ratings: Sufficient
+- **One new line under an English or Welsh water's rating**, on its card and its own page: "Earlier ratings: Sufficient
   2023–2025, Good 2021–2022, Good 2015–2019. None for 2020". Years run together when the rating stayed the same.
   It starts at 2015, the first season rated under the present rules; the Agency marks earlier years as projected.
 - **Already decided, followed:** the rating is the official body's word with its year, no level colour is added, and
@@ -4256,4 +4256,5 @@ Welsh bathing water still said "2025 rating".
 - The sample page's files carry the 2026 ratings too (Wales 1.1.1, England's coast 1.1.1; samples unchanged).
 
 **Checked:** `tests/test_coastal.py`, `tests/test_sample_history.py`, Ainsdale in a local build.
-**Not checked:** a rating history for Wales (NRW's service has one; not built).
+**Not checked:** a real phone. Scotland, Ireland and Northern Ireland have no such line: their rating years are not
+held here.

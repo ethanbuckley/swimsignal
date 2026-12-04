@@ -73,6 +73,7 @@ data/raw/*
 !data/raw/wales_bathing_waters.json
 !data/raw/coastal_catalogue.json
 !data/raw/coastal_rating_history.json
+!data/raw/wales_rating_history.json
 !data/raw/coastal_wqa_points.json
 # Each English and Welsh bathing water's sampling point, for the directories' water temperature (scripts/refresh_bathing_water_points.py; OGL v3.0).
 !data/raw/bathing_water_points.json

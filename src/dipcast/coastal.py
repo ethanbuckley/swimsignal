@@ -290,10 +290,13 @@ def attach_typical(snapshot, path=None):
 RATINGS = Path(__file__).resolve().parents[2] / "data" / "raw" / "coastal_rating_history.json"
 
 
+WALES_RATINGS = RATINGS.with_name("wales_rating_history.json")
+
+
 def attach_rating_history(snapshot, path=None):
-    """Each site's `rating_history`: [[year, class]], newest first, its statutory rating in every year the EA holds
-    one (scripts/refresh_coastal_catalogue.py, a committed file: no request). A missing or unreadable file adds
-    nothing. Returns how many sites got one."""
+    """Each site's `rating_history`: [[year, class]], newest first, its statutory rating in every year the EA (or,
+    with Wales's file, NRW) holds one (scripts/refresh_coastal_catalogue.py, committed files: no request). A missing
+    or unreadable file adds nothing. Returns how many sites got one."""
     try:
         sites = json.loads(Path(path or RATINGS).read_text())["sites"]
     except (OSError, ValueError, KeyError):
@@ -323,6 +326,13 @@ def rating_history_line(rows):
     have = {y for y, _ in rows}
     gaps = [str(y) for y in range(rows[-1][0], rows[0][0]) if y not in have]
     return "Earlier ratings: " + ", ".join(parts) + (f'. None for {", ".join(gaps)}' if gaps else "")
+
+
+def earlier_ratings(site):
+    """The escaped line a card prints under its rating, or none: only when the history's newest year is the rating's."""
+    rating, rows = site.get("rating"), site.get("rating_history")
+    line = rating_history_line(rows) if rating and rows and rows[0][0] == rating["year"] else None
+    return [escape(line)] if line else []
 
 
 def _count(r):
@@ -418,9 +428,7 @@ def card_lines(site, snapshot, none=False):
     rating, advice = site["rating"], site["advice"]
     historical = f'{rating["year"]} rating: {rating["value"]}' if rating else "Historical rating unavailable"
     lines = [f'{escape(site["kind"].title())} · {escape(historical)}']
-    earlier = rating_history_line(site.get("rating_history")) if rating and site.get("rating_history", [[0]])[0][0] == rating["year"] else None
-    if earlier:
-        lines.append(escape(earlier))
+    lines += earlier_ratings(site)
     if not none:
         expiry = f' data-advice-expires="{escape(advice["expires_at"], quote=True)}"' if advice.get("expires_at") else ''
         lines.append(f'<span{expiry}>At snapshot: {MESSAGES[advice["state"]]}</span>')

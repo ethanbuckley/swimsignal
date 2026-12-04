@@ -6227,6 +6227,7 @@ def build(refresh: bool = True) -> dict:
     from dipcast.coastal import fetch as fetch_coastal
     # The latest statutory sample at each site from the EA's archive, kept six hours in the cache.
     coastal = attach_samples(fetch_coastal(), cache=config.CACHE / "coastal_samples.json")
+    from dipcast import coastal as coastal_module
     from dipcast.coastal import attach_rating_history
     attach_rating_history(coastal)   # each beach's rating in every year since 2015, a committed file: no request
     attach_history(coastal, "england_coast")   # the link to every sample since 2012 at each coastal water (sample_history.py): no request
@@ -6265,6 +6266,7 @@ def build(refresh: bool = True) -> dict:
     wales = fetch_wales()
     attach_typical(wales, "wales")   # committed past samples (scripts/export_typical_readings.py): no request
     rain_history.attach(wales, "wales")   # past samples by rain (scripts/coastal_c1/export_rain_history.py): no request
+    attach_rating_history(wales, coastal_module.WALES_RATINGS)   # each Welsh water's rating in every year since 2015: no request
     attach_history(wales, "wales")   # the link to every sample at each Welsh bathing water (sample_history.py): no request
     health["wales"] = {"state": wales["state"], "sites": len(wales["sites"]), "fetched_at": wales["fetched_at"],
                        **({"error": wales["error"]} if wales.get("error") else {})}
