@@ -16,10 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 IE_SAMPLE = ROOT / "tests" / "fixtures" / "sample_history_ireland_v1_sample.json"
 NRW_RAW = ROOT / "data" / "raw" / "nrw_sample_history"
 NRW_ALL = ROOT / "data" / "raw" / "nrw_sample_history_all"
-# SHA-256 of each river water's entry in sample_history_wales 1.0.0 (main 3cd3007a), compact JSON: 1.1.0 keeps both
-# byte for byte.
-WALES_1_0_0 = {"ukl2400-38620": "847206c09382fcfea811b67eade6a835e130acaa101c44799a9ae0bae68535d4",
-               "ukl1401-37650": "a699e606894883395ebdc7c768e47e639cfc3b56c98cda6d75d74d06b2ff84cf"}
+# SHA-256 of each river water's entry in sample_history_wales 1.0.0 (main 3cd3007a), compact JSON, without its
+# `rating`: 1.1.0 kept both byte for byte, and 1.1.1 changes only the rating (NRW's 2026 ratings, 4 December 2026).
+WALES_1_0_0 = {"ukl2400-38620": "4d4c9cb4ddcd90e2870febafb736ccf03a55ca8a716ae471a16451bd45423f64",
+               "ukl1401-37650": "c96b41ded11ae4290ccc01fd3ce8cd613d7a25e5bba6bd5bd95d96be40f4bcb3"}
 
 
 def _build_site():
@@ -150,7 +150,7 @@ def test_wales_export_from_the_committed_snapshot():
     lt = [x for x in hay["samples"] if x["q"] == "<"]
     assert [(x["t"], x["ecoli"]) for x in lt] == [("2026-05-27T13:20", 10)]
     assert not any(x["deviating"] for s in doc["sites"] for x in s["samples"] if "deviating" in x)
-    assert hay["rating"]["value"] == "Sufficient" and llandeilo["rating"] is None
+    assert (hay["rating"]["value"], hay["rating"]["year"]) == ("Sufficient", 2026) and llandeilo["rating"]["value"] == "Poor"
 
 
 def _row(wid, t, ec, ie_, rec, q="=", discounted=False, as_uri=False):
@@ -196,7 +196,8 @@ def test_wales_1_1_keeps_the_two_river_waters_byte_for_byte_and_adds_every_liste
     doc = sh.export_wales(NRW_RAW, NRW_ALL)
     by = {s["id"]: s for s in doc["sites"]}
     for k, sha in WALES_1_0_0.items():
-        assert hashlib.sha256(json.dumps(by[k], ensure_ascii=False, separators=(",", ":")).encode()).hexdigest() == sha
+        entry = {a: b for a, b in by[k].items() if a != "rating"}
+        assert hashlib.sha256(json.dumps(entry, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest() == sha
     snap = json.loads((ROOT / "data" / "raw" / "wales_bathing_waters.json").read_text())
     listed = {s["id"]: s for s in wales.parse_sites(snap["site_items"])}
     assert set(by) == set(listed) and len(by) == 114
@@ -205,7 +206,7 @@ def test_wales_1_1_keeps_the_two_river_waters_byte_for_byte_and_adds_every_liste
         assert ("rows" in s) == (k not in WALES_1_0_0)
         assert len(sh.wales_site_samples(s)) == s["summary"]["samples"]
     assert doc["coverage"] == {"waters": 114, "with_samples": 114, "samples": 19746}
-    assert doc["period"] == {"first": "2012-05-07", "last": "2026-09-18"} and doc["version"] == "1.1.0"
+    assert doc["period"] == {"first": "2012-05-07", "last": "2026-09-18"} and doc["version"] == "1.1.1"
     assert doc["service_fetch"]["not_listed"]["samples"] == 100 and doc["service_fetch"]["years"] == list(range(2012, 2027))
     assert doc["fetched_at"] == "2026-11-29T13:08:00+00:00" and len(doc["requests"]) == 33
 
@@ -234,7 +235,7 @@ def test_the_committed_files_are_this_contract_and_carry_their_credit():
     assert ie_doc["epa_counts"] == {"in": 25895, "out": 1034} and ie_doc["coverage"]["samples"] == 26929
     assert ie_doc["period"] == {"first": "2014-05-22", "last": "2026-11-04"}
     w_doc, _ = sh.read("wales")
-    assert w_doc["version"] == "1.1.0" and w_doc["coverage"]["waters"] == 114
+    assert w_doc["version"] == "1.1.1" and w_doc["coverage"]["waters"] == 114
     assert "two waters" not in json.dumps(w_doc) and w_doc["source"]["name"].startswith("NRW bathing water quality")
 
 
@@ -312,7 +313,7 @@ def test_englands_coast_export_keeps_each_count_as_given_and_leaves_out_a_water_
                                  {"t": "2012-05-04T11:40", "ecoli": 10.0, "q": "<", "ie": None, "ie_q": None},
                                  {"t": "2014-07-01T09:30", "ecoli": 10000.0, "q": ">", "ie": None, "ie_q": None}]}
     doc = sh.export_england_coast(sites, samples, {"months": "May to September"}, "2026-11-13T15:19:09+00:00", "2026-10-03")
-    assert (doc["schema"], doc["version"], doc["nation"]) == (sh.SCHEMA, "1.1.0", "england_coast")
+    assert (doc["schema"], doc["version"], doc["nation"]) == (sh.SCHEMA, "1.1.1", "england_coast")
     assert doc["coverage"] == {"waters": 2, "with_samples": 1, "samples": 3} and [s["id"] for s in doc["sites"]] == ["ukd5300-41300"]
     one = doc["sites"][0]
     assert one["rows"] == [["2012-05-04T11:40", "<10", ""], ["2014-07-01T09:30", ">10000", ""], ["2022-06-01T10:00", "600", "110"]]
@@ -350,7 +351,7 @@ def test_the_committed_coast_file_is_this_contract_under_a_megabyte():
 def test_the_build_writes_the_coasts_index_and_a_file_a_water_and_the_card_links_them(tmp_path):
     bs = _build_site()
     h = bs.write_sample_histories(tmp_path)
-    assert h["england_coast"] == {"available": True, "waters": 407, "samples": 98_218, "last": "2026-09-26", "version": "1.1.0"}
+    assert h["england_coast"] == {"available": True, "waters": 407, "samples": 98_218, "last": "2026-09-26", "version": "1.1.1"}
     out = tmp_path / "data" / "research" / "history"
     index = json.loads((out / "england_coast.json").read_text())
     assert index["nation"] == "england_coast" and not any("rows" in x for x in index["sites"]) and "inputs" in index

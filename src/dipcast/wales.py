@@ -159,7 +159,8 @@ def card_lines(s: dict, snapshot: dict) -> list[str]:
     """One water's lines, as HTML, in the card's order. The coverage page's row and the water's own page
     (water_pages.py) both print these. The two spans are what the coverage page's script fills from NRW."""
     rating = f'{s["rating"]["year"]} rating: {s["rating"]["value"]}' if s["rating"] else "No rating yet"
-    return ([f'{escape(s["kind"].title())} · {escape(rating)}',
+    from dipcast import coastal
+    return ([f'{escape(s["kind"].title())} · {escape(rating)}'] + coastal.earlier_ratings(s) + [
              '<span class="wales-advice">Current NRW forecast: open the profile</span>',
              f'<span class="wales-sample">{_sample_text(s["sample"])}</span>{_water(s)}']
             + ([escape(typical.line(s["typical"]))] if s.get("typical") else [])

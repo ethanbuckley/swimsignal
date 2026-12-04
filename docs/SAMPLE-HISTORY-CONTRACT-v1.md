@@ -208,6 +208,19 @@ bathing waters, as a third file on the same contract.
   rating shown is the catalogue's of 3 Oct 2026, so a rating published since is not in it.
 - **Next:** refresh after the 2027 season opens, as a new dated version.
 
+## Wales 1.1.1 and England's coast 1.1.1: the 2026 ratings [checked, 4 December 2026]
+
+Both files carry each water's official rating beside its samples. The ratings were the 2025 ones, read on 3 October.
+NRW and the Environment Agency have since published 2026's. Both files were exported again from the refreshed lists
+(`data/raw/wales_bathing_waters.json`, `data/raw/coastal_catalogue.json`, each fetched 4 December 2026).
+
+- **What changed:** `rating` at each water, `rating_snapshot`, `version` and `generated_at`. The Welsh file also gains
+  `lines.inland`, which the exporter has written since Northern Ireland was added.
+- **What did not:** every sample. Compared entry by entry with the files before: no other field differs.
+- The two Welsh river waters' entries are pinned in the tests by a hash taken without `rating`; that hash is the same
+  for 1.0.0, 1.1.0 and 1.1.1.
+- One English water is rated "Closed" for 2026. The file gives the Agency's word as it is.
+
 ## Northern Ireland, 1.0.0 [checked, 4 December 2026]
 
 Added 4 December 2026. Every sample on DAERA's yearly results pages, as a fourth file on the same contract.

@@ -30,7 +30,7 @@ SCHEMA, MAJOR = "swimsignal.sample-history", "1"
 # 1.1.0 (Wales, 29 Nov 2026): the other 112 Welsh bathing waters added, their samples in the compact `rows`; nothing
 # that 1.0.0 had was changed or removed.
 # England's coast 1.1.0 (4 Dec 2026): the 2012 to 2021 enterococci added beside the E. coli counts; nothing else changed.
-VERSIONS = {"ireland": "1.0.0", "wales": "1.1.0", "england_coast": "1.1.0", "northern_ireland": "1.0.0"}
+VERSIONS = {"ireland": "1.0.0", "wales": "1.1.1", "england_coast": "1.1.1", "northern_ireland": "1.0.0"}
 RESEARCH = Path(__file__).resolve().parents[2] / "data" / "research"
 RAW = Path(__file__).resolve().parents[2] / "data" / "raw"
 FILES = {n: RESEARCH / f"sample_history_{n}.v1.json" for n in ("ireland", "wales", "northern_ireland")}
