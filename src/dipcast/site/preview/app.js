@@ -376,8 +376,9 @@ function mapViewHtml() {
       <div class="mapbox"><div class="map-slot" id="home-map"><p class="meta map-wait">Reading the map…</p></div></div>
       <div class="map-side"><div id="map-card" aria-live="polite">${mapCardHtml(day)}</div>
       <p class="mapkey"><b>Pollution risk ${esc(dayWord(day))}</b>${KEYS.map(([c, w]) => `<span><i class="${c}"></i>${w}</span>`).join('')}<span><i class="adv"></i>Ringed: an official notice</span><span><i class="outside"></i>Small ring: a bathing water SwimSignal does not forecast</span></p>
+      <p class="mapkey ovkey" id="ovkey" hidden><b>Sewage overflows</b><span><i class="ov-spill"></i>Discharging</span><span><i class="ov-quiet"></i>Not discharging</span><span><i class="ov-unknown"></i>No current reading</span><span class="ov-n"></span></p>
       <p class="meta" id="here-note">${esc(hereNote)}</p>
-      <p class="meta">The map shows the ${DATA.spots.length} listed places${WATERS && WATERS.waters.length ? ` and ${WATERS.waters.length} bathing waters outside the forecast` : ''}. <a href="${link({ day })}">The same places as a list</a>. A river or lake that is not listed has a forecast too: zoom in and ${TOUCH ? 'tap' : 'click'} the water.</p></div>
+      <p class="meta">The map shows the ${DATA.spots.length} listed places${WATERS && WATERS.waters.length ? ` and ${WATERS.waters.length} bathing waters outside the forecast` : ''}. <a href="${link({ day })}">The same places as a list</a>. A river or lake that is not listed has a forecast too: zoom in and ${TOUCH ? 'tap' : 'click'} the water. Zoomed in, the map also shows each monitored sewage overflow and whether it is discharging.</p></div>
     </div>
     ${foot()}
   </main>${tabbar()}`;
@@ -405,7 +406,16 @@ function mountHomeMap() {
   // The bathing waters outside the forecast (water/index.json, 60 kB), read once the map is up, then drawn under
   // the places. Without the file the map is as it was.
   const waters = () => WATERS ? WATERS.waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ id: w[1], name: w[0], lat: w[3], lon: w[4] })) : [];
-  const show = () => window.PVMap.home(slot, points, mapPick, pick, here, tapWater, waters());
+  // The overflows in view once zoomed in (map.js, homeOverflows), in the words Upstream uses for one. Their key and
+  // their count are written under the map only while any are drawn.
+  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, `${P.capFirst(P.statusSaid(p, now()))}.`, companyName(p.company)],
+    // Zoomed in (n): the overflows in view, by their marks. Further out (all): the country's count at the build's poll.
+    shown: (n, all) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown : 0;
+      el.hidden = !total && !all; el.classList.toggle('far', !total);
+      if (total) el.querySelector('.ov-n').textContent = `${total} monitored overflow${total === 1 ? '' : 's'} in view, ${n.spilling} discharging.`;
+      else if (all) { const at = DATA.build && DATA.build.live_feeds && Date.parse(String(DATA.build.live_feeds.polled_at).replace(' ', 'T'));
+        el.querySelector('.ov-n').textContent = `${all.now ? P.num(all.now) : 'No'} overflow${all.now === 1 ? '' : 's'} discharging${Number.isFinite(all.live) ? `, of ${P.num(all.live)} with a live reading` : ''}${Number.isFinite(at) ? `, when the companies' feeds were read at ${new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}` : ''}. Zoom in for each one's name and status.`; } } };
+  const show = () => window.PVMap.home(slot, points, mapPick, pick, here, tapWater, waters(), ov);
   const pick = id => { mapPick = id; mapSaid = ''; const card = document.getElementById('map-card'); if (card) card.innerHTML = mapCardHtml(day); show().catch(() => {}); };
   show().then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove();
     if (!WATERS) loadJson('water/index.json').then(d => { WATERS = d && Array.isArray(d.waters) ? d : { waters: [] }; if (route.view === 'map' && slot.isConnected) draw(); }).catch(() => {}); })
