@@ -212,6 +212,13 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
     return SLOT.sub(lambda m: slots[m.group(1)], html)
 
 
+def index(directories: dict, written: set[str] | None = None) -> dict:
+    """water/index.json: every water with a page as [name, id, where], where "England" and the like, for the home
+    page's search. Names and ids only, so nothing in it can go stale between builds but a water's coming or going."""
+    return {"waters": [[site["name"], site["id"], NATIONS[nation]["place"].removeprefix("the ")]
+                       for nation, site, _ in waters(directories) if written is None or site["id"] in written]}
+
+
 def waters(directories: dict) -> list[tuple[str, dict, dict]]:
     """(nation, site, snapshot) for every water with an id that can be a folder name, in the order given. An id two
     directories share keeps its first water: one address, one page. directories: {nation: snapshot or None}."""

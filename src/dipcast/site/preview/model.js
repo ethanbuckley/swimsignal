@@ -558,6 +558,15 @@ function findTowns(places, q, max = 2) {
   const hit = places.filter(p => fold(p[0]).startsWith(f));
   return hit.sort((a, b) => (fold(a[0]) === f ? 0 : 1) - (fold(b[0]) === f ? 0 : 1) || a[0].length - b[0].length).slice(0, max).map(p => ({ name: p[0], lat: p[1], lon: p[2] }));
 }
+// Bathing waters outside the forecast (water/index.json: [name, id, where]) whose name holds every word typed, a name
+// that starts with what was typed first, then A to Z. Three letters at least: two would list half a coast.
+function findWaters(waters, q, max = 6) {
+  const f = fold(q).trim(), words = f.split(/[^a-z0-9']+/).filter(Boolean);
+  if (f.length < 3 || !Array.isArray(waters)) return [];
+  const hit = waters.filter(w => { const hay = fold(w[0]); return words.every(x => hay.includes(x)); });
+  return hit.sort((a, b) => (fold(a[0]).startsWith(f) ? 0 : 1) - (fold(b[0]).startsWith(f) ? 0 : 1) || fold(a[0]).localeCompare(fold(b[0])))
+    .slice(0, max).map(w => ({ name: w[0], id: w[1], where: w[2] }));
+}
 const nearest = (spots, from, iso, n = 5) => spots.map(p => placeRow(p, iso, from)).sort((a, b) => a.km - b.km).slice(0, n);
 
 // ------------------------------------------------------------------------------------------------ saved, plan and map
@@ -643,7 +652,7 @@ function queryFor(r) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, waters, areas, tally, findSpots, postcodeKeys, findTowns, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, waters, areas, tally, findSpots, postcodeKeys, findTowns, findWaters, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, decodeLine, VIEWS, figuresShown, testedRows };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;

@@ -98,7 +98,7 @@ def test_an_id_that_cannot_be_a_folder_gets_no_page_and_no_link(tmp_path, direct
     ids = bs.write_water_pages(tmp_path, d, root=SITE)
     assert len(ids) == 6 and "../etc" not in ids
     assert "own-page" not in scotland.render(d["scotland"])
-    assert sorted(p.name for p in (tmp_path / "water").iterdir()) == sorted(ids)
+    assert sorted(p.name for p in (tmp_path / "water").iterdir() if p.is_dir()) == sorted(ids)
 
 
 def test_a_dropped_water_loses_its_page_and_the_sitemap_lists_the_rest(tmp_path, directories):
@@ -124,3 +124,13 @@ def test_the_head_names_the_water_for_a_search_and_gives_no_level(tmp_path, dire
         assert not re.search(r"rating|risk|excellent|good|poor", json.dumps(ld), re.I)   # the Place holds no rating and no level
     aberdeen = (tmp_path / "water" / "sepa-233616" / "index.html").read_text()
     assert "<title>Aberdeen bathing water: rating · SwimSignal</title>" in aberdeen
+
+
+def test_the_names_file_for_the_search_lists_the_pages_written(tmp_path, directories):
+    ids = bs.write_water_pages(tmp_path, directories, root=SITE)
+    doc = json.loads((tmp_path / "water" / "index.json").read_text())
+    assert [w[1] for w in doc["waters"]] == ids and all(len(w) == 3 for w in doc["waters"])
+    assert ["Aberdeen", "sepa-233616", "Scotland"] in doc["waters"]
+    assert {w[2] for w in doc["waters"]} == {"England", "Wales", "Scotland", "Republic of Ireland", "Northern Ireland"}
+    for name, i, _ in doc["waters"]:
+        assert (tmp_path / "water" / i / "index.html").is_file() and name

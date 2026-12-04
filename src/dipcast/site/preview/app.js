@@ -8,7 +8,7 @@
 'use strict';
 const P = window.PV, app = document.getElementById('app'), saidEl = document.getElementById('said');
 const { esc, capFirst, num } = P;
-let DATA = null, HERO = {}, FIGS = null, PLACES = null, POSTCODES = null, here = null, hereNote = '', route = null;
+let DATA = null, HERO = {}, FIGS = null, PLACES = null, POSTCODES = null, WATERS = null, here = null, hereNote = '', route = null;
 let miles = 20, upView = 'line', mapPick = null, PLAN = null, planPreview = false, planOff = null, planNew = false, planFresh = false, planSeen = null, planTyped = null, listForm = null, alertsOn = null, alertsSaid = '', alertsRefused = 0;
 const expanded = new Set(), LINE_FIRST = 6;   // the places whose line upstream is shown whole
 const traces = new Map();                     // id -> the traced water's lines, null if there is none; undefined while reading
@@ -260,8 +260,15 @@ function resultsHtml(day) {
     if (!points.length && PLACES) points = P.findTowns(PLACES.places, q);
     const shown = new Set(hits.map(p => p.id));
     for (const t of points) out += `<section class="block"><h2>Near ${esc(t.name)}</h2>${rows(P.nearest(DATA.spots.filter(p => !shown.has(p.id)), t, day, 5), day)}<p class="meta">Miles in a straight line from ${esc(t.name)}.</p></section>`;
+    // Bathing waters outside the forecast whose name matches (water/<id>/, water_pages.py): a beach typed here used to
+    // find nothing, or the river places near a town of that name. Plain links under their own heading, with no level
+    // and no level's colour, since SwimSignal gives these waters none.
+    const outside = pc || !WATERS ? [] : P.findWaters(WATERS.waters, q);
+    if (outside.length) out += `<section class="block outside"><h2>Bathing waters SwimSignal does not forecast</h2><ul class="outside-list">${outside.map(w =>
+      `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)}</span></li>`).join('')}</ul>
+      <p class="meta">No level for these. Each page shows what the official source publishes, with dates.</p></section>`;
     // A postcode that is not in the file (Northern Ireland's are not) is said as that, in the live page's words.
-    if (!hits.length && !points.length) out += `<p class="none">${!(pc ? POSTCODES : PLACES) ? 'Looking…' : pc ? `No postcode found for “${esc(q)}”: type a town, a village or a river.`
+    if (!hits.length && !points.length && !outside.length) out += `<p class="none">${!(pc ? POSTCODES : PLACES) ? 'Looking…' : pc ? `No postcode found for “${esc(q)}”: type a town, a village or a river.`
       : `Nothing found for “${esc(q)}”. Try a river, a lake, a town or the first half of a postcode.`}</p>${!(pc ? POSTCODES : PLACES) ? '' : COVERAGE_LINE}`;
     return out;
   }
@@ -291,7 +298,10 @@ async function loadNear(v) {
   if (String(v).trim().length < 2 || (pc ? POSTCODES : PLACES)) return;
   try {
     if (pc) POSTCODES = await loadJson('data/postcodes.json');
-    else PLACES = await loadJson('data/places.json');
+    else {
+      // The towns, and the bathing waters outside the forecast. The waters' file failing leaves the towns working.
+      [PLACES, WATERS] = await Promise.all([loadJson('data/places.json'), loadJson('water/index.json').catch(() => ({ waters: [] }))]);
+    }
   } catch (e) { PLACES = PLACES || { places: [] }; POSTCODES = POSTCODES || { sectors: {}, districts: {} }; }
 }
 async function nearWords(v) {

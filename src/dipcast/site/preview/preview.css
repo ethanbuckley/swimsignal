@@ -88,6 +88,10 @@ button { font: inherit; color: inherit; }
 .block > h2, .more h2, .theplace > h2 { font: 600 var(--fs-head)/1.2 var(--font-display); }
 .block > .meta { margin-top: 8px; }
 .none { margin-top: 16px; }
+/* Bathing waters outside the forecast, under a search: plain links a row, no level and no colour (water_pages.py). */
+.outside-list { list-style: none; margin: 8px 0 0; padding: 0; border-bottom: 1px solid var(--line); }
+.outside-list li { padding: 12px 0; border-top: 1px solid var(--line); }
+.outside-list a { font-weight: 600; }
 .backline a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; text-decoration: none; }
 .area-h:focus { outline: none; }
 .water { margin-top: 20px; }
