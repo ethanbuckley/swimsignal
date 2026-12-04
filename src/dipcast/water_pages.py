@@ -386,7 +386,9 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
            *near_html(near),
            '<h2>More waters</h2>',
            f'<p><a href="coverage.html#{n["fold"]}">{escape(n["all"])}</a>, on one page with a search. '
-           '<a href="spots.html">The river and lake spots SwimSignal does forecast</a>.</p>',
+           '<a href="spots.html">The river and lake spots SwimSignal does forecast</a>.'
+           + (' <a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.'
+              if nation in ("england", "wales") else "") + '</p>',
            '<h2>Sources</h2>', credit(nation, snapshot)]
     return "\n".join(out)
 

@@ -3826,9 +3826,10 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     water_ids = write_water_pages(site, {"england": coastal, "wales": wales, "scotland": scotland, "ireland": ireland,
                                          "northern_ireland": northern_ireland}, token, root=root, spots=paged)   # water/<id>/, the coverage page's rows
     write_every_spot(site, paged, root, token)   # spots.html, the spots' pages as plain links
+    n_ratings = write_ratings(site, coastal, wales, paged, root, token, water_ids)   # ratings.html, this year's ratings against last year's
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
-                                              extra=(["support.html"] if support else []) + lab_pages(), overflow_ids=overflow_ids,
+                                              extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else []) + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
@@ -5883,6 +5884,28 @@ def write_every_spot(site: Path, spots: list[dict], root: str, token: str | None
         raise ValueError(f"spots.html has slots this build does not fill: {sorted(missing)}")
     page = re.sub(r"\{\{(\w+)\}\}", lambda m: slots[m.group(1)], page)
     (site / "spots.html").write_text(with_counter(with_share_meta(page, "spots.html", root), token))
+
+
+def write_ratings(site: Path, coastal: dict | None, wales: dict | None, spots: list[dict], root: str,
+                  token: str | None = None, water_ids: list[str] | None = None) -> int:
+    """ratings.html: this year's bathing water ratings in England and Wales against last year's (ratings_page.py),
+    from the rating histories the directories already carry. Returns how many waters it lists; with none, or on any
+    failure, no page is written and the build goes on."""
+    from dipcast import ratings_page
+    (site / "ratings.html").unlink(missing_ok=True)
+    try:
+        rows = ratings_page.rows(coastal, wales, spots, set(water_ids or []), {s["id"] for s in spots})
+        if not rows:
+            return 0
+        slots = {"mark": MARK, "body": ratings_page.body(rows), "description": escape(ratings_page.description(rows)),
+                 "title": f'Bathing water ratings, {rows[0]["year"]}: what changed'}
+        page = ratings_page.TEMPLATE.read_text()
+        page = re.sub(r"\{\{(\w+)\}\}", lambda m: slots[m.group(1)], page)
+        (site / "ratings.html").write_text(with_counter(with_share_meta(page, "ratings.html", root), token))
+        return len(rows)
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        announce(f"ratings.html not written: {e}")
+        return 0
 
 
 def write_cards(site: Path, results: list[dict], generated_at: str, root: str, alerts_ok: bool = True) -> dict:
