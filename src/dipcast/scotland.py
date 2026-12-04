@@ -103,18 +103,28 @@ def _rain(site: dict) -> str:
     return f'<br>{escape(line)}' if line else ''
 
 
+def card_lines(s: dict) -> list[str]:
+    """One water's lines, as HTML, in the card's order: the rating, where the rest is, then the water temperature
+    and today's rain. The coverage page's row and the water's own page (water_pages.py) both print these."""
+    rating = (f'{s["rating"]["year"]} rating: {s["rating"]["value"]}' if s["rating"]
+              else f'Not yet rated (SEPA: unclassified, {s["unrated_year"]})' if s.get("unrated_year") else "No rating listed")
+    return [escape(rating), f'Signs, samples and current advice: on SEPA\'s page{_water(s)}{_rain(s)}']
+
+
+CREDIT_HTML = (f'<p class="small">{escape(CREDIT)} <a href="{SOURCE}">Source</a> · <a href="{LICENCE}">Licence</a>. '
+               'SEPA does not endorse SwimSignal.</p>')
+
+
 def render(snapshot: dict) -> str:
     """The Scottish list, server-rendered and searchable on the page. Ratings only: signs, samples
     and current advice are on each water's SEPA page."""
     if not snapshot or not snapshot.get("sites"):
         return "<p>The Scottish list could not be loaded for this build. Use SEPA's link above.</p>"
+    from dipcast.coastal import own_page
     cards = []
     for s in snapshot["sites"]:
-        rating = (f'{s["rating"]["year"]} rating: {s["rating"]["value"]}' if s["rating"]
-                  else f'Not yet rated (SEPA: unclassified, {s["unrated_year"]})' if s.get("unrated_year") else "No rating listed")
         cards.append(f'<li class="scotland-site"><a href="{escape(s["page"], quote=True)}">{escape(s["name"])}</a>'
-                     f'<p class="small">{escape(rating)}<br>Signs, samples and current advice: on SEPA\'s page'
-                     f'{_water(s)}{_rain(s)}</p></li>')
+                     f'<p class="small">{"<br>".join(card_lines(s) + own_page(s))}</p></li>')
     return (f'<p class="small">{len(cards)} designated Scottish bathing waters, as SEPA listed them '
             f'{when(snapshot["fetched_at"])}. A rating covers up to four seasons of samples; it is not '
             'today\'s water quality.</p>'
@@ -122,5 +132,4 @@ def render(snapshot: dict) -> str:
             '<input type="search" id="scotland-search" placeholder="Bathing-water name">'
             f'<p id="scotland-count" class="small" aria-live="polite">{len(cards)} sites</p>'
             '<ul id="scotland-sites">' + ''.join(cards) + '</ul>'
-            f'<p class="small">{escape(CREDIT)} <a href="{SOURCE}">Source</a> · <a href="{LICENCE}">Licence</a>. '
-            'SEPA does not endorse SwimSignal.</p>')
+            + CREDIT_HTML)

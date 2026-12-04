@@ -147,33 +147,50 @@ def _line(s: dict, today: date) -> str:
     return text
 
 
+def snapshot_day(snapshot: dict):
+    """The day the snapshot was checked, in UK time: what "more than 30 days old" and a season's advice count from."""
+    return instant(snapshot.get("checked_at") or snapshot["fetched_at"]).astimezone(TZ).date()
+
+
+def card_lines(s: dict, snapshot: dict, today=None) -> list[str]:
+    """One water's lines, as HTML, in the card's order. The coverage page's row and the water's own page
+    (water_pages.py) both print these."""
+    from dipcast.coastal import water_line
+    today = today or snapshot_day(snapshot)
+    about = ["Inland" if s["kind"] == "inland" else "Coast"]
+    if s.get("candidate"):
+        about.append("candidate bathing water")
+    if s.get("inactive"):
+        about.append("DAERA lists it as inactive")
+    lines = [escape(", ".join(about)), _line(s, today)]
+    if s.get("typical"):
+        lines.append(escape(typical.line(s["typical"])))
+    lines += rain_history.card_lines(s, snapshot)
+    advice = SEASON_ADVICE.get(s.get("code"))
+    if advice and today.year <= advice[0]:
+        lines.append(f'{escape(advice[1])} <a href="{ABOUT}">DAERA\'s note</a>')
+    water = water_line(s)
+    if water:
+        lines.append(escape(water))
+    return lines
+
+
+CREDIT_HTML = (f'<p class="small">{escape(CREDIT)} <a href="{SOURCE}">Source</a> · <a href="{LICENCE}">Licence</a>. '
+               'DAERA does not endorse SwimSignal.</p>')
+
+
 def render(snapshot: dict) -> str:
     """The Northern Irish list, server-rendered and searchable on the page. Every indicator carries
     its sampling time."""
-    from dipcast.coastal import water_line
+    from dipcast.coastal import own_page
     if not snapshot or not snapshot.get("sites"):
         return (f'<p>The list for Northern Ireland could not be loaded for this build. Use '
                 f'<a href="{SOURCE}">DAERA\'s dashboard</a>.</p>')
-    today = instant(snapshot.get("checked_at") or snapshot["fetched_at"]).astimezone(TZ).date()
+    today = snapshot_day(snapshot)
     cards = []
     for s in snapshot["sites"]:
-        about = ["Inland" if s["kind"] == "inland" else "Coast"]
-        if s.get("candidate"):
-            about.append("candidate bathing water")
-        if s.get("inactive"):
-            about.append("DAERA lists it as inactive")
-        lines = [escape(", ".join(about)), _line(s, today)]
-        if s.get("typical"):
-            lines.append(escape(typical.line(s["typical"])))
-        lines += rain_history.card_lines(s, snapshot)
-        advice = SEASON_ADVICE.get(s.get("code"))
-        if advice and today.year <= advice[0]:
-            lines.append(f'{escape(advice[1])} <a href="{ABOUT}">DAERA\'s note</a>')
-        water = water_line(s)
-        if water:
-            lines.append(escape(water))
         cards.append(f'<li class="ni-site"><a href="{escape(s["profile"], quote=True)}">{escape(s["name"])}</a>'
-                     f'<p class="small">{"<br>".join(lines)}</p></li>')
+                     f'<p class="small">{"<br>".join(card_lines(s, snapshot, today) + own_page(s))}</p></li>')
     inland = sum(s["kind"] == "inland" for s in snapshot["sites"])
     dated = (f'as DAERA listed them {when(snapshot["fetched_at"])}' if snapshot.get("state") != "kept"
              else f'as DAERA listed them {when(snapshot["fetched_at"])}, kept from an earlier build because DAERA did not answer')
@@ -185,5 +202,4 @@ def render(snapshot: dict) -> str:
             '<input type="search" id="ni-search" placeholder="Bathing-water name">'
             f'<p id="ni-count" class="small" aria-live="polite">{len(cards)} sites</p>'
             '<ul id="ni-sites">' + ''.join(cards) + '</ul>'
-            f'<p class="small">{escape(CREDIT)} <a href="{SOURCE}">Source</a> · <a href="{LICENCE}">Licence</a>. '
-            'DAERA does not endorse SwimSignal.</p>')
+            + CREDIT_HTML)

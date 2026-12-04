@@ -351,43 +351,84 @@ def when(iso):
     return f'<time datetime="{escape(t.isoformat(), quote=True)}">{t.day} {t:%b %Y, %H:%M}</time>'
 
 
+def own_page(site):
+    """A directory row's last line: the link to the water's own page on SwimSignal (water_pages.py), as a list of
+    one, or none for an id that cannot be a folder name. The row's name stays the link to the official page."""
+    from dipcast import water_pages
+    return water_pages.row_link(site)
+
+
+MESSAGES = {"increased": "EA: increased pollution risk",
+            "no_increased_risk": "EA: no increased pollution risk forecast. Not a water test",
+            "no_forecast": "No EA pollution risk forecast at this site",
+            "no_current_advice": "No current EA advice in this snapshot",
+            "unavailable": "Current EA advice unavailable"}
+
+
+def advice_unavailable(snapshot):
+    """Advice unavailable at every site (the source refused the build, or failed) is said once, above the list:
+    on 11 Oct 2026 all 426 cards repeated "Current EA advice unavailable"."""
+    return all(s["advice"]["state"] == "unavailable" for s in snapshot["sites"])
+
+
+def card_lines(site, snapshot, none=False):
+    """One site's lines, as HTML, in the card's order: its kind and rating, the EA's advice at the snapshot with its
+    dates (left out when `none`: no site has any), the latest sample, the past samples, the rain lines, the water
+    temperature and the overflows nearby. The coverage page's row and the water's own page (water_pages.py) both
+    print these, so the two cannot differ."""
+    from dipcast import rain_history, typical
+    rating, advice = site["rating"], site["advice"]
+    historical = f'{rating["year"]} rating: {rating["value"]}' if rating else "Historical rating unavailable"
+    lines = [f'{escape(site["kind"].title())} · {escape(historical)}']
+    if not none:
+        expiry = f' data-advice-expires="{escape(advice["expires_at"], quote=True)}"' if advice.get("expires_at") else ''
+        lines.append(f'<span{expiry}>At snapshot: {MESSAGES[advice["state"]]}</span>')
+        if advice.get("expires_at"):
+            lines.append(f'Issued {when(advice["published_at"])}; expires {when(advice["expires_at"])}')
+    if "sample" in site:
+        lines.append(sample_line(site["sample"], (snapshot.get("samples") or {}).get("since")))
+    if site.get("typical"):
+        lines.append(escape(typical.line(site["typical"])))
+    lines += rain_history.card_lines(site, snapshot)
+    water = water_line(site)
+    if water:
+        lines.append(escape(water))
+    spills = spills_line(site)   # carries its own <time> element, escaped inside
+    if spills:
+        lines.append(spills)
+    return lines
+
+
+def samples_note(snapshot):
+    """What the sample lines are and when the archive was read, or '' without samples. HTML."""
+    if not snapshot.get("samples"):
+        return ''
+    return ('<p class="small">Sample results are the latest statutory samples in the EA Water Quality Archive'
+            + (f', checked {when(snapshot["samples"]["fetched_at"])}' if snapshot["samples"].get("fetched_at") else '')
+            + '. The archive can lag the official profile by several days. A sample describes the water when '
+            'it was taken, not today. The rating uses four seasons of samples.</p>')
+
+
+CREDIT_HTML = ('<p class="small">Contains Environment Agency data, © Environment Agency copyright and/or '
+               'database right, <a href="https://environment.data.gov.uk/bwq/">Open Government Licence v3.0</a>. '
+               'The EA does not endorse SwimSignal.</p>')
+
+
 def render(snapshot):
     """Server-rendered list works without JavaScript; dates are always visible."""
     from dipcast import rain_history, typical
     if not snapshot or not snapshot.get("sites"):
         return '<p>The official directory could not be loaded for this build. Use the EA link above.</p>'
-    messages = {"increased": "EA: increased pollution risk",
-                "no_increased_risk": "EA: no increased pollution risk forecast. Not a water test",
-                "no_forecast": "No EA pollution risk forecast at this site",
-                "no_current_advice": "No current EA advice in this snapshot",
-                "unavailable": "Current EA advice unavailable"}
-    # Advice unavailable at every site (the source refused the build, or failed) is said once, above the list:
-    # on 11 Oct 2026 all 426 cards repeated "Current EA advice unavailable".
-    none = all(s["advice"]["state"] == "unavailable" for s in snapshot["sites"])
+    none = advice_unavailable(snapshot)
     cards = []
     for site in snapshot["sites"]:
-        rating, advice = site["rating"], site["advice"]
-        historical = f'{rating["year"]} rating: {rating["value"]}' if rating else "Historical rating unavailable"
-        stamp = ''
-        if advice.get("expires_at"):
-            stamp = f'<br>Issued {when(advice["published_at"])}; expires {when(advice["expires_at"])}'
-        expiry = f' data-advice-expires="{escape(advice["expires_at"], quote=True)}"' if advice.get("expires_at") else ''
-        sample = f'<br>{sample_line(site["sample"], (snapshot.get("samples") or {}).get("since"))}' if "sample" in site else ''
-        sample += f'<br>{escape(typical.line(site["typical"]))}' if site.get("typical") else ''
-        sample += "".join(f"<br>{x}" for x in rain_history.card_lines(site, snapshot))
-        water = water_line(site)
-        sample += f'<br>{escape(water)}' if water else ''
-        spills = spills_line(site)   # carries its own <time> element, escaped inside
-        sample += f'<br>{spills}' if spills else ''
         profile = escape(site["profile"], quote=True)
         # Today's advice, from the EA itself: coverage.html's script loads the EA's own panel for the
         # site into this fold when it is first opened. Without the script, the fold points to the profile.
         today = (f'<details class="ea-today" data-site="{escape(site["id"], quote=True)}"><summary>Today\'s EA advice</summary>'
                  f'<p class="small">Open the <a href="{profile}">official profile</a> for today\'s advice.</p></details>')
-        said = '' if none else f'<br><span{expiry}>At snapshot: {messages[advice["state"]]}</span>{stamp}'
         cards.append(f'<li class="coastal-site"><a href="{profile}">{escape(site["name"])}</a>'
-                     f'<p class="small">{escape(site["kind"].title())} · {escape(historical)}'
-                     f'{said}{sample}</p>{today}</li>')
+                     f'<p class="small">{"<br>".join(card_lines(site, snapshot, none) + own_page(site))}</p>{today}</li>')
     return (f'<p class="small">{len(cards)} designated coastal and estuary bathing waters. Snapshot '
             f'{when(snapshot["fetched_at"])}. Advice can change after this snapshot: open the official profile '
             'and check the signs before swimming. Missing advice does not mean clean water.</p>'
@@ -397,10 +438,7 @@ def render(snapshot):
             + (f'<p class="small">The live catalogue could not be retrieved; names and historical ratings use '
                f'the official catalogue retrieved {when(snapshot["catalogue_fetched_at"])}. '
                'New designations or changed ratings may not be included.</p>' if snapshot.get("catalogue_state") == "cached" else '')
-            + (('<p class="small">Sample results are the latest statutory samples in the EA Water Quality Archive'
-                + (f', checked {when(snapshot["samples"]["fetched_at"])}' if snapshot["samples"].get("fetched_at") else '')
-                + '. The archive can lag the official profile by several days. A sample describes the water when '
-                'it was taken, not today. The rating uses four seasons of samples.</p>') if snapshot.get("samples") else '')
+            + samples_note(snapshot)
             + typical.note(snapshot)
             + rain_history.note(snapshot)
             + (spills_note() if any(s.get("spills_nearby") for s in snapshot["sites"]) else '') +
@@ -408,6 +446,4 @@ def render(snapshot):
             '<input type="search" id="coastal-search" placeholder="Bathing-water name">'
             f'<p id="coastal-count" class="small" aria-live="polite">{len(cards)} sites</p>'
             '<ul id="coastal-sites">' + ''.join(cards) + '</ul>'
-            '<p class="small">Contains Environment Agency data, © Environment Agency copyright and/or '
-            'database right, <a href="https://environment.data.gov.uk/bwq/">Open Government Licence v3.0</a>. '
-            'The EA does not endorse SwimSignal.</p>' + rain_history.credit(snapshot))
+            + CREDIT_HTML + rain_history.credit(snapshot))

@@ -3874,3 +3874,47 @@ change, the winter row at Burnsall, More opened and its Accuracy link followed, 
 About, no sideways scroll at 960 px. `tests/test_site_nav.py`, `tests/site_preview.test.cjs`, the site's Python page
 tests. **Not checked:** a real phone, Safari's popover, a screen reader, the photo itself (the local build has no
 photos).
+
+## A page for each bathing water outside the forecast (4 December 2026)
+
+From `docs/OPPORTUNITIES-2026-12.md`, item 3. Ethan's yes to its decision E8, 4 December.
+
+- **New: `water/<id>/`**, one prose page for each row of the coverage page's five directories (`src/dipcast/water_pages.py`,
+  template `src/dipcast/site/water.html`, written by `write_water_pages` in `scripts/build_site.py`). 906 pages on the
+  snapshots of 4 December: England's coast and estuaries 426, Wales 114, Scotland 90, the Republic 243, Northern
+  Ireland 33. The id is the source's own (`ukk1202-35700`, `sepa-344047`, `daera-30061`, the EPA's code). A row sat
+  folded inside a page of over a megabyte and had no address, so a beach could not be linked, shared or found by its
+  name.
+- **In order:** the water's name; a dateline, "Bathing water in England · not forecast by SwimSignal"; one paragraph
+  saying SwimSignal makes no forecast here and that nothing below is a forecast or a test of today's water; the
+  official page as a link in a sentence (one of the Republic's "other monitored waters", which has no rating, is
+  called a monitored water, not a bathing water); "On record for this water", the row's own lines, one a row under a hairline;
+  "What these lines are", the notes the coverage page gives once above each list, kept to the ones this water's
+  lines need; "More waters", back to the list and to Every spot; "Sources", the source's credit and licence.
+- **The lines are the row's.** Each directory has a `card_lines` function that its row on the coverage page and the
+  water's page both print, so the two cannot differ. The page adds no figure of its own. The refactor left the five
+  lists byte-identical on the live snapshots before the row's link was added.
+- **No level, no chance, no colour.** Extends "The coverage page" (3 October): "nothing on the page is coloured by a
+  SwimSignal level". A test refuses SwimSignal's level words and level classes in every page's main. "EA: increased
+  pollution risk" is the Environment Agency's own advice and stays in its words. The "by rain" lines keep "Not a
+  forecast" and their tested-on note; at lakes and rivers the note says they were not tested, as on the coverage page.
+- **Scotland** has the rating and the sentence sending the reader to SEPA's page, as its row does.
+- **Wales** prints the snapshot's sample with its date. The coverage page asks Natural Resources Wales for current
+  samples from the reader's browser; a water's page asks no one, so rule 8 is unchanged.
+- **One script, on English pages with dated advice only:** official advice past its expiry is replaced by "This EA
+  advice has expired; check the official profile", the coverage page's own two lines. A page can be read long after
+  the build that wrote it. Every other water's page has no script.
+- **In the head:** the title is the name and what the page holds ("Longniddry bathing water: rating"); the
+  description gives the source's rating with its year where the row's first line has one, and ends "Not a forecast
+  and not a water test."; a schema.org Place with the name, the official page and, where the source gives one, the
+  position. The Place holds no rating and no level, as a spot's does not (`spot_structured_data`, 10 November).
+- **Reached from** the row's last line on the coverage page, "This water's own page" (new; the row's name stays the
+  link to the official page, as decided 3 October), and the sitemap. Not in the offline copy, not on the data page.
+- **Kill rule, stated before the pages went live:** fewer than 50 visits to `water/` in July 2027 and the pages fold
+  back into the coverage page.
+
+**Checked:** all 906 pages written from the live snapshots of 4 Dec 2026, 13:57; Weston-super-Mare Uphill Slipway and
+Longniddry in the browser pane at 320 px, Llanishen Reservoir at 375 px and Ballyallia Lake at 1,440 px (no sideways
+scroll at any, measured; the text column 720 px at 1,440);
+`tests/test_water_pages.py`. **Not checked:** a real phone, Safari, a screen reader, the expiry script against live
+advice (none is issued in December), search engines' treatment of the pages.

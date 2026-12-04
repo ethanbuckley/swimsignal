@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- One bathing water outside the forecast, water/<id>/: src/dipcast/water_pages.py fills the slots in double
+     braces and scripts/build_site.py (write_water_pages) writes one for each row of the coverage page's five
+     directories. A prose page: what the official source publishes, with dates, and no SwimSignal level. Its one
+     script marks official advice past its expiry, as the coverage page's does. -->
+<base href="../../">
+<title>{{title}} · SwimSignal</title>
+<meta name="description" content="{{description}}">
+{{canonical}}
+{{share}}
+<meta name="theme-color" content="#3d5b5d">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="page.css">
+<link rel="preload" href="fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* The water's lines: one a row under a hairline, as the coverage page's rows are. No colour: nothing here is a
+     SwimSignal level. */
+  ul.lines { list-style:none; padding:0; margin:0 0 24px; }
+  ul.lines li { padding:10px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  ul.lines li:first-child { border-top:1px solid var(--line); }
+  p.official { margin:0 0 24px; }
+  @media print {
+    body { background:var(--card); }
+    .top nav, .site-foot p + p { display:none; }
+    .top { padding:0 0 8px; background:var(--card); color:var(--ink); }
+    .top .brand { color:var(--ink); }
+    main.doc { max-width:none; padding:16px 0 0; }
+    a { color:var(--ink); text-decoration:none; }
+  }
+</style>
+</head><body>
+<header class="top"><a class="brand" href="./">{{mark}}SwimSignal</a>
+<nav aria-label="Site"><a href="plan/">Plan a swim</a><a href="saved/">Saved</a><a href="verification.html">Accuracy</a><a href="about.html">About</a><a class="desk-only" href="clubs.html">For organisations</a></nav></header>
+<main class="doc">
+{{body}}
+</main>
+{{script}}
+<footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
+<p><a href="about.html">About SwimSignal</a> · <a href="verification.html">How accurate is it?</a> · <a href="methods.html">Method</a> · <a href="spots.html">Every spot</a> · <a href="research.html">Research and data</a> · <a href="coverage.html">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="clubs.html">For organisations</a> · <a href="feedback.html">Feedback</a> · <a href="feedback.html?type=spot">Request a spot</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>
+</body></html>

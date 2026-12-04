@@ -368,7 +368,9 @@ def test_each_nations_card_says_the_estimate():
     assert wales._water({"water_temp_est": est}).startswith("<br>Water about 12 °C on 31 Oct")
     assert scotland._water({}) == ""
     for mod in (ireland, northern_ireland):
-        assert "from dipcast.coastal import water_line" in __import__("inspect").getsource(mod.render)
+        # the row's lines, which the coverage page and the water's own page both print (card_lines, 4 Dec 2026)
+        assert "from dipcast.coastal import water_line" in __import__("inspect").getsource(mod.card_lines)
+        assert "card_lines(" in __import__("inspect").getsource(mod.render)
 
 
 # ---- October to April: the winter curves (docs/WATER-TEMP-WINTER-BACKTEST-2026-11.md) -------------------------------

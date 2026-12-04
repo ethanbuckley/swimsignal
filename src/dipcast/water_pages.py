@@ -1,0 +1,224 @@
+"""A page for each bathing water outside the forecast, water/<id>/ (docs/OPPORTUNITIES-2026-12.md, item 3; Ethan's
+yes, 4 Dec 2026). The coverage page holds about 900 waters as rows folded inside five lists, in one page of over a
+megabyte: a row has no address, so it cannot be linked, shared or found by a search for the beach's name.
+
+A page prints the row's own lines (each directory's `card_lines`, which its row on the coverage page prints too, so
+the two cannot differ), the notes that say what those lines are, the official link and the source's credit. It adds
+no figure of its own. No level, no forecast, no chance, and no colour: SwimSignal forecasts none of these waters.
+
+Kill rule, stated before the pages went live: fewer than 50 visits to water/ in July 2027 and the pages fold back
+into the coverage page.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from html import escape, unescape
+from pathlib import Path
+
+from dipcast import coastal, coastal_spills, ireland, northern_ireland, rain_history, scotland, typical, wales
+from dipcast.coastal import when
+from dipcast.profile import share_tags
+
+TEMPLATE = Path(__file__).parent / "site" / "water.html"
+SLOT = re.compile(r"\{\{(\w+)\}\}")
+ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")   # a source's id that can be a folder name; any other gets no page
+FOLDER = "water"
+TAG = re.compile(r"<[^>]+>")
+
+# Official advice past its expiry says so, as on the coverage page (its script, the same two lines): a page can be
+# read long after the build that wrote it.
+EXPIRY_SCRIPT = ("<script>for (const a of document.querySelectorAll('[data-advice-expires]')) "
+                 "if (Date.now() >= Date.parse(a.dataset.adviceExpires)) "
+                 "a.textContent = 'This EA advice has expired; check the official profile';</script>")
+
+# Each directory: its name on the page, the agency in short and in full, what its official page is called, the key
+# of that page's address in a site, and the coverage page's fold that lists it.
+NATIONS = {
+    "england": {"place": "England", "agency": "the Environment Agency", "short": "EA",
+                "official": "the Environment Agency's bathing water profile", "href": "profile",
+                "fold": "coastal-directory", "all": "Every coastal and estuary bathing water in England"},
+    "wales": {"place": "Wales", "agency": "Natural Resources Wales", "short": "NRW",
+              "official": "Natural Resources Wales's bathing water profile", "href": "profile",
+              "fold": "wales-directory", "all": "Every bathing water in Wales"},
+    "scotland": {"place": "Scotland", "agency": "the Scottish Environment Protection Agency", "short": "SEPA",
+                 "official": "the Scottish Environment Protection Agency's page", "href": "page",
+                 "fold": "scotland-directory", "all": "Every bathing water in Scotland"},
+    "ireland": {"place": "the Republic of Ireland", "agency": "the Environmental Protection Agency", "short": "EPA",
+                "official": "beaches.ie, the Environmental Protection Agency's site", "href": "page",
+                "fold": "ireland-directory", "all": "Every bathing water in the Republic of Ireland"},
+    "northern_ireland": {"place": "Northern Ireland", "agency": "DAERA", "short": "DAERA",
+                         "official": "DAERA's bathing water profile", "href": "profile",
+                         "fold": "ni-directory", "all": "Every bathing water in Northern Ireland"},
+}
+
+
+def has_page(site: dict) -> bool:
+    return bool(ID.fullmatch(str(site.get("id") or "")))
+
+
+def path(site: dict) -> str:
+    """The page's address from the site's root: 'water/ukk3105-34500/'."""
+    return f'{FOLDER}/{site["id"]}/'
+
+
+def row_link(site: dict) -> list[str]:
+    """The last line of a directory row on the coverage page: the link to the water's own page, as a list of one, or
+    none where the id cannot be a folder name. The row's name stays the link to the official page."""
+    return [f'<a class="own-page" href="{escape(path(site), quote=True)}">This water\'s own page</a>'] if has_page(site) else []
+
+
+def lines(nation: str, site: dict, snapshot: dict) -> list[str]:
+    """The water's lines as its row on the coverage page prints them, HTML."""
+    if nation == "england":
+        return coastal.card_lines(site, snapshot, coastal.advice_unavailable(snapshot))
+    if nation == "wales":
+        return wales.card_lines(site, snapshot)
+    if nation == "scotland":
+        return scotland.card_lines(site)
+    if nation == "ireland":
+        return ireland.card_lines(site, snapshot)
+    if nation == "northern_ireland":
+        return northern_ireland.card_lines(site, snapshot)
+    raise ValueError(f"no directory called {nation!r}")
+
+
+def notes(nation: str, site: dict, snapshot: dict) -> list[str]:
+    """What the lines are and when they were read, as paragraphs of HTML: the notes the coverage page gives once above
+    each list, kept to the ones this water's lines need."""
+    p = lambda text: f'<p class="small">{text}</p>'   # noqa: E731
+    rain = rain_history.note(snapshot) if rain_history.card_lines(site, snapshot) else ""
+    past = bool(site.get("typical"))
+    if nation == "england":
+        out = [p(f'Snapshot {when(snapshot["fetched_at"])}. Advice can change after this snapshot: open the official '
+                 'profile and check the signs before swimming. Missing advice does not mean clean water.')]
+        if coastal.advice_unavailable(snapshot):
+            out.append(p("The Environment Agency's current advice could not be fetched for this snapshot, so it is not "
+                         "shown. Open the official profile for it."))
+        if snapshot.get("catalogue_state") == "cached":
+            out.append(p('The live catalogue could not be retrieved; the name and historical rating use the official '
+                         f'catalogue retrieved {when(snapshot["catalogue_fetched_at"])}. A changed rating may not be included.'))
+        if "sample" in site:
+            out.append(coastal.samples_note(snapshot))
+        out += [typical.note(snapshot) if past else "", rain,
+                coastal_spills.NOTE if coastal.spills_line(site) else ""]
+    elif nation == "wales":
+        dated = (f'Snapshot of the site and its sample {when(snapshot["fetched_at"])}.' if snapshot.get("state") != "live"
+                 else f'The site and its sample as published {when(snapshot["fetched_at"])}.')
+        out = [p(f'{dated} NRW forecasts pollution risk at some sites in the season; a forecast of no increased risk '
+                 'is not a water test, and no forecast does not mean clean water. A sample describes the water when it '
+                 'was taken, not today.'),
+               typical.note(snapshot, inland=True) if past else "", rain]
+    elif nation == "scotland":
+        out = [p(f'As SEPA listed it {when(snapshot["fetched_at"])}. A rating covers up to four seasons of samples; it '
+                 'is not today\'s water quality. Signs, samples and current advice are on SEPA\'s page, not here.')]
+    elif nation == "ireland":
+        out = [p(ireland.restrictions_note(snapshot)), p(ireland.samples_note(snapshot)),
+               typical.note(snapshot, inland=True) if past else "", rain]
+    elif nation == "northern_ireland":
+        out = [p(f'As DAERA listed it {when(snapshot["fetched_at"])}'
+                 + (', kept from an earlier build because DAERA did not answer' if snapshot.get("state") == "kept" else '')
+                 + '. The line gives DAERA\'s water quality indicator and the sampling time DAERA gives with it. An '
+                 'indicator describes the water when it was sampled, not today.'),
+               typical.note(snapshot, inland=True) if past else "", rain]
+    else:
+        raise ValueError(f"no directory called {nation!r}")
+    return [x for x in out if x]
+
+
+def credit(nation: str, snapshot: dict) -> str:
+    module = {"england": coastal, "wales": wales, "scotland": scotland, "ireland": ireland,
+              "northern_ireland": northern_ireland}[nation]
+    return module.CREDIT_HTML + (rain_history.credit(snapshot) if nation in ("england", "ireland") else "")
+
+
+def official_href(nation: str, site: dict) -> str:
+    return str(site[NATIONS[nation]["href"]])
+
+
+def designated(nation: str, site: dict) -> bool:
+    """False for the Republic's "other monitored waters", which councils sample but which are not designated bathing
+    waters and so have no rating (ireland.py)."""
+    return nation != "ireland" or bool(site.get("designated"))
+
+
+def title(nation: str, site: dict) -> str:
+    if not designated(nation, site):
+        return f'{site["name"]}: water samples'
+    what = "rating" if nation == "scotland" else "rating and samples"
+    return f'{site["name"]} bathing water: {what}'
+
+
+def description(nation: str, site: dict, snapshot: dict) -> str:
+    n = NATIONS[nation]
+    rain = ", and its own past samples after rain and after dry days" if rain_history.card_lines(site, snapshot) else ""
+    kind = "a bathing water" if designated(nation, site) else "a water the council monitors"
+    # The row's first line, in the source's words and dated by its year ("Estuary · 2025 rating: Poor"), where it
+    # holds a rating: what a search result should show. No level of ours, which would outlive its forecast there.
+    first = unescape(TAG.sub("", lines(nation, site, snapshot)[0])).strip()
+    fact = f" {first}." if "rating" in first.lower() and designated(nation, site) else ""
+    return (f'{site["name"]}, {kind} in {n["place"]}.{fact} What {n["agency"]} publishes for it, with dates{rain}. '
+            'Not a forecast and not a water test.')
+
+
+def structured_data(nation: str, site: dict, url: str) -> str:
+    """The page's JSON-LD: a schema.org Place with the water's name, its official page and, where the source gives
+    one, its position. No rating and no level. Written so that no "<" can close the script element early."""
+    place = {"@type": "Place", "@id": f"{url}#place", "name": site["name"], "url": url,
+             "sameAs": official_href(nation, site)}
+    if all(isinstance(site.get(k), (int, float)) and not isinstance(site.get(k), bool) for k in ("lat", "lon")):
+        place["geo"] = {"@type": "GeoCoordinates", "latitude": round(float(site["lat"]), 5), "longitude": round(float(site["lon"]), 5)}
+    data = json.dumps({"@context": "https://schema.org", **place}, ensure_ascii=False, separators=(",", ":"))
+    return '<script type="application/ld+json">' + data.replace("<", "\\u003c") + "</script>"
+
+
+def body(nation: str, site: dict, snapshot: dict) -> str:
+    """The page's main content: the name, the caveat, the official link, the lines, what they are, where the rest of
+    the list is, the sources."""
+    n = NATIONS[nation]
+    href = escape(official_href(nation, site), quote=True)
+    out = [f'<h1>{escape(site["name"])}</h1>',
+           f'<p class="dateline">{"Bathing water" if designated(nation, site) else "Monitored water"} in '
+           f'{escape(n["place"])} · not forecast by SwimSignal</p>',
+           f'<p>SwimSignal makes no forecast for this water. Below is what {escape(n["agency"])} publishes for it, '
+           'with dates, and any line SwimSignal has worked out itself, which says so. None of it is a forecast or a '
+           'test of today\'s water: check the official page and the signs at the water before you swim.</p>',
+           f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
+           'today\'s advice, the signs and the full record.</p>',
+           '<h2>On record for this water</h2>',
+           '<ul class="lines">' + "".join(f"<li>{x}</li>" for x in lines(nation, site, snapshot)) + '</ul>',
+           '<h2>What these lines are</h2>', *notes(nation, site, snapshot),
+           '<h2>More waters</h2>',
+           f'<p><a href="coverage.html#{n["fold"]}">{escape(n["all"])}</a>, on one page with a search. '
+           '<a href="spots.html">The river and lake spots SwimSignal does forecast</a>.</p>',
+           '<h2>Sources</h2>', credit(nation, snapshot)]
+    return "\n".join(out)
+
+
+def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", template: str | None = None) -> str:
+    """water/<id>/index.html for one water."""
+    url = f"{root}{path(site)}"
+    t, desc = title(nation, site), description(nation, site, snapshot)
+    main = body(nation, site, snapshot)
+    slots = {"title": escape(t), "mark": mark, "description": escape(desc), "body": main,
+             "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
+             "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url)) if root else "",
+             "script": EXPIRY_SCRIPT if "data-advice-expires" in main else ""}
+    html = template if template is not None else TEMPLATE.read_text()
+    missing = set(SLOT.findall(html)) - slots.keys()
+    if missing:
+        raise ValueError(f"water.html has slots this build does not fill: {sorted(missing)}")
+    return SLOT.sub(lambda m: slots[m.group(1)], html)
+
+
+def waters(directories: dict) -> list[tuple[str, dict, dict]]:
+    """(nation, site, snapshot) for every water with an id that can be a folder name, in the order given. An id two
+    directories share keeps its first water: one address, one page. directories: {nation: snapshot or None}."""
+    out, seen = [], set()
+    for nation, snapshot in directories.items():
+        for site in (snapshot or {}).get("sites") or []:
+            if has_page(site) and site["id"] not in seen:
+                seen.add(site["id"])
+                out.append((nation, site, snapshot))
+    return out
