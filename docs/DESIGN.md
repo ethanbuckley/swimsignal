@@ -4271,8 +4271,9 @@ waters had moved.
 - **The ratings are the official bodies' own.** The page adds no level, no colour and no verdict. It says a rating
   describes past seasons and is not a forecast. The counts and the year-on-year comparison are SwimSignal's, and the
   sources line says so.
-- **Where it is linked:** each English and Welsh water's page, under "More waters", and the sitemap. Not in the
-  footer or the app's foot.
+- **Where it is linked:** each English and Welsh water's page, under "More waters"; the coverage page's England
+  section, after "A four-season rating is not today's water test"; and the sitemap. Not in the footer or the app's
+  foot.
 - **Not on it:** Scotland, the Republic of Ireland and Northern Ireland, whose rating years are not held here.
 - A prose page with no script, written each build from the committed ratings (`dipcast/ratings_page.py`). The year in
   the title comes from the data, so next year's refresh changes it.
