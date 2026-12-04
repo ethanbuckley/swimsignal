@@ -3969,3 +3969,16 @@ tap and its key in words, and the map still never moves to where you are.
 - **The file.** `water/index.json` (60 kB with positions; the 50 kB above was before them) is read once the map is
   up, never at page load. Without it the map is as it was. It is SwimSignal's own file, so rule 8 is unchanged, and
   the tiles asked for are the same ones.
+
+## Conditions gives the river level (4 December 2026)
+
+Already decided for the earlier page ("The spot page on a desktop": water temperature, river level, rain, air) and
+for Plan ("Conditions for your outing": level is one of six cells). The redesign's Conditions box left it out and
+showed it only under The place, four sections down. Ported, not new. "No score and no overall verdict" stands.
+
+- **The row.** "River level" (or "Lake level"): Low, Usual level, High or Very high, then ", rising", ", falling" or
+  ", steady" where the gauge gives a six-hour change (5 cm either way is the line). Under it the reading and the
+  gauge: "0.73 m at Cambridge Jesus Lock", with ", a different watercourse" where that is so.
+- **Today only**, and only while the build marks the reading fresh. A gauge reading says nothing about Saturday.
+- **Not part of the pollution level.** The box sits apart from the answer, and The place keeps its longer line, with
+  the distance to the gauge and "Not part of the level."

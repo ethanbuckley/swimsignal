@@ -258,6 +258,13 @@ function answer(s, iso, data, nowMs) {
   if (w) out.conditions.push({ k: 'Air', v: `${w.tmax}°`, note: `high; wind ${w.wind_kmh} km/h` }, { k: 'Daylight', v: `${w.sunrise} to ${w.sunset}`, note: '' });
   const wt = waterTemp(s, iso, nowMs);
   if (wt) out.conditions.push({ k: 'Water', v: wt.value, note: wt.note });
+  // The gauge's level, for today only and only while its reading is fresh: the swimmer's other question after
+  // pollution is whether the river is up. It was four sections down, under The place. Not part of the level.
+  const rs = s.river_state, RS = { low: 'Low', normal: 'Usual level', high: 'High', 'very high': 'Very high' };
+  if (rs && iso === today() && !rs.stale && !isNil(rs.level_m) && RS[rs.label]) {
+    const r = rs.rise_6h_m, moving = isNil(r) ? '' : r >= 0.05 ? ', rising' : r <= -0.05 ? ', falling' : ', steady';
+    out.conditions.push({ k: rs.water === 'lake' ? 'Lake level' : 'River level', v: RS[rs.label] + moving, note: `${num(rs.level_m, 2)} m at ${rs.station}${rs.same_river === false ? ', a different watercourse' : ''}` });
+  }
   if (o) out.apart = `This level is SwimSignal's forecast. The official ${o.restricts ? 'advice' : 'notice'} above is separate.`;
   // The Environment Agency's own advice for today cannot be read by the build or the page: said, with where to look.
   if (!o && eaUnchecked(s)) out.unchecked = { text: "Today's official advice was not checked.", link: httpsLink((s.classification || {}).url) ? s.classification.url : '', words: 'Check Environment Agency advice' };
