@@ -51,7 +51,8 @@ def rows(coastal: dict | None, wales: dict | None, spots: list[dict] | None, wat
 
 def years(coastal: dict | None, wales: dict | None, spots: list[dict] | None) -> dict:
     """How many waters held each rating in each year held, for England (coast, estuary and inland together) and for
-    Wales: {"England": {2026: {"Excellent": 302, ...}, ...}, "Wales": {...}}. A year with no rating has no entry."""
+    Wales: {"England": {2026: {"Excellent": 302, ...}, ...}, "Wales": {...}}. A year with no rating has no entry, nor
+    one where under half as many waters were rated as in the newest year."""
     out: dict = {"England": {}, "Wales": {}}
     def add(nation: str, history) -> None:
         for y, v in history or []:
@@ -64,6 +65,11 @@ def years(coastal: dict | None, wales: dict | None, spots: list[dict] | None) ->
             add(nation, s.get("rating_history"))
     for r in spots or []:
         add("England", (r.get("classification") or {}).get("history"))
+    # A year counts only when at least half as many waters hold a rating as in the newest year: a few inland waters'
+    # histories run back past the coastal copies' first year, and nine waters are not a nation's year.
+    for nation, by in out.items():
+        newest = sum(by[max(by)].values()) if by else 0
+        out[nation] = {y: c for y, c in by.items() if 2 * sum(c.values()) >= newest}
     return {k: v for k, v in out.items() if len(v) > 2}
 
 

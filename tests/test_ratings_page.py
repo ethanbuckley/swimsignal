@@ -85,3 +85,12 @@ def test_each_year_since_the_first_held_is_counted_by_nation_and_a_short_history
     assert "Each year since" not in ratings_page.body(ratings_page.rows(c, w, spots))
     real = {"sites": [{"id": "x", "name": "X", "rating_history": [[2026, "Good"], [2021, "Good"], [2019, "Poor"]]}]}
     assert "England has no 2020 row" in ratings_page.body(ratings_page.rows(real, None, None), ratings_page.years(real, None, None))
+
+
+def test_a_year_with_only_a_handful_of_waters_rated_gets_no_row():
+    c = {"sites": [{"id": str(i), "name": str(i), "rating_history": [[2026, "Good"], [2025, "Good"], [2024, "Good"]]}
+                   for i in range(10)]}
+    spots = [{"id": "old", "name": "Old Lake", "classification": {"history": [[y, "good"] for y in range(2004, 2027)]}}]
+    by = ratings_page.years(c, None, spots)["England"]
+    assert sorted(by) == [2024, 2025, 2026] and sum(by[2026].values()) == 11
+    assert "Each year since 2024" in ratings_page.body(ratings_page.rows(c, None, spots), {"England": by})
