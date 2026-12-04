@@ -360,3 +360,63 @@ def test_the_build_writes_the_coasts_index_and_a_file_a_water_and_the_card_links
     lines = coastal.card_lines(snap["sites"][0], snap)
     assert '<a href="samples.html#coast=ukd5300-41300">Every lab sample, 2012 to 2026 (274)</a>' in lines
     assert not any("samples.html" in x for x in coastal.card_lines(snap["sites"][1], snap))
+
+
+# ------------------------------------------------------------------ Northern Ireland
+NI_RAW = ROOT / "data" / "raw" / "daera_sample_history"
+
+
+def test_daeras_dates_are_read_in_each_form_and_a_year_slip_takes_the_pages_year():
+    assert sh.daera_day("26/05/2026", 2026) == ("2026-05-26", False)
+    assert sh.daera_day("30 May 2017", 2017) == ("2017-05-30", False)
+    assert sh.daera_day("4 Sept 2017", 2017) == ("2017-09-04", False) and sh.daera_day("8 Aug 2017", 2017) == ("2017-08-08", False)
+    assert sh.daera_day("03/09/0219", 2019) == ("2019-09-03", True) and sh.daera_day("25/05/202", 2021) == ("2021-05-25", True)
+    assert sh.daera_day("26 June 2016", 2017) == ("2017-06-26", True)
+    assert sh.daera_day("Date", 2026) is None and sh.daera_day("31/02/2026", 2026) is None and sh.daera_day("3 Smarch 2020", 2020) is None
+    page = ('<h3>Ballygalley</h3><table><tr><th>Date</th><th>E</th><th>IE</th></tr><tr><td>30 May 2017</td><td>10</td><td>10</td></tr>'
+            '<tr><td>5 June 2017</td><td>10000</td><td>3300</td></tr><tr><td>soon</td><td>1</td><td>1</td></tr></table>')
+    got, odd, fixed = sh.parse_daera(page, 2017)
+    assert got == {"Ballygalley": [("2017-05-30", "10", "10"), ("2017-06-05", "10000", "3300")]} and odd == 1 and fixed == []
+    assert sh.daera_site("Ballygalley", {"ballygally": "daera-1"}) == "daera-1"
+    assert sh.daera_site("Murlough (Co Down)", {"murlough": "daera-2"}) == "daera-2" and sh.daera_site("Nowhere", {}) is None
+
+
+def test_northern_irelands_file_is_every_row_of_daeras_pages():
+    doc = sh.export_northern_ireland(NI_RAW)   # from the committed raw answers: no request
+    held, why = sh.read("northern_ireland")
+    assert why is None, why
+    strip = lambda d: {k: v for k, v in d.items() if k != "generated_at"}   # noqa: E731
+    assert strip(doc) == strip(held)
+    assert sh.FILES["northern_ireland"].stat().st_size < 1_000_000
+    assert doc["coverage"] == {"waters": 33, "with_samples": 33, "samples": 5072}
+    assert doc["period"] == {"first": "2017-05-30", "last": "2026-09-16"}
+    assert doc["rows_not_read"] == 0 and doc["not_listed"]["samples"] == 0 and doc["same_water_and_day_twice"] == 0
+    assert [r[2:] for r in doc["dates_read_in_the_pages_year"]["rows"]] == [["25/05/202", "2021-05-25"], ["03/09/0219", "2019-09-03"],
+                                                                         ["26 June 2016", "2017-06-26"]]
+    assert all(r["status"] == 200 for r in doc["requests"]) and len(doc["requests"]) == 11
+    assert doc["credit"] == sh.CREDITS["northern_ireland"] and doc["claim"] == sh.CLAIM and doc["methods"]
+    for s in doc["sites"]:
+        assert s["line"] == (900 if s["kind"] == "inland" else 500) and s["page"].startswith("https://www.daera-ni.gov.uk/")
+        days = [r[0] for r in s["rows"]]
+        assert days == sorted(days) and len(set(days)) == len(days) and all(2017 <= int(d[:4]) <= 2026 for d in days)
+        a = sh.site_samples("northern_ireland", s)
+        assert len(a) == s["summary"]["samples"] and all(x["reason"] == "in_season" and x["src"] == ["daera"] for x in a)
+
+
+def test_the_build_writes_northern_irelands_index_and_the_card_links_it(tmp_path):
+    bs = _build_site()
+    h = bs.write_sample_histories(tmp_path)
+    assert h["northern_ireland"] == {"available": True, "waters": 33, "samples": 5072, "last": "2026-09-16", "version": "1.0.0"}
+    out = tmp_path / "data" / "research" / "history"
+    index = json.loads((out / "northern_ireland.json").read_text())
+    assert not any("rows" in x for x in index["sites"]) and len(index["sites"]) == 33
+    first = index["sites"][0]
+    one = json.loads((out / "northern_ireland" / f"{first['id']}.json").read_text())
+    assert len(one["samples"]) == first["summary"]["samples"] and len(one["samples"][0]["t"]) == 10   # a date, no time
+    from dipcast import northern_ireland as ni
+    snap = {"fetched_at": "2026-12-04T12:00:00+00:00", "sites": [{"id": first["id"], "code": 1, "name": first["name"], "kind": first["kind"],
+            "candidate": False, "inactive": False, "profile": first["page"], "indicator": None, "sampled_at": None}]}
+    assert sh.attach(snap, "northern_ireland") == 1
+    lines = ni.card_lines(snap["sites"][0], snap)
+    n = first["summary"]["samples"]
+    assert f'<a href="samples.html#ni={first["id"]}">Every lab sample, 2017 to 2026 ({n})</a>' in lines

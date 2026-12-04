@@ -29,10 +29,10 @@ from pathlib import Path
 SCHEMA, MAJOR = "swimsignal.sample-history", "1"
 # 1.1.0 (Wales, 29 Nov 2026): the other 112 Welsh bathing waters added, their samples in the compact `rows`; nothing
 # that 1.0.0 had was changed or removed.
-VERSIONS = {"ireland": "1.0.0", "wales": "1.1.0", "england_coast": "1.0.0"}
+VERSIONS = {"ireland": "1.0.0", "wales": "1.1.0", "england_coast": "1.0.0", "northern_ireland": "1.0.0"}
 RESEARCH = Path(__file__).resolve().parents[2] / "data" / "research"
 RAW = Path(__file__).resolve().parents[2] / "data" / "raw"
-FILES = {n: RESEARCH / f"sample_history_{n}.v1.json" for n in ("ireland", "wales")}
+FILES = {n: RESEARCH / f"sample_history_{n}.v1.json" for n in ("ireland", "wales", "northern_ireland")}
 # England's coast is 3.2 MB as JSON, so it is committed gzipped (files over 1 MB stay out of git).
 FILES["england_coast"] = RESEARCH / "sample_history_england_coast.v1.json.gz"
 
@@ -47,6 +47,8 @@ WALES_WATERS = (
     {"bw_id": "ukl1401-37650", "station": "S6020030", "name": "Llandeilo Swing Bridge", "river": "Tywi"},
 )
 NRW_PROFILE = "https://environment.data.gov.uk/wales/bathing-waters/profiles/profile.html?site={}"
+DAERA_RESULTS = "https://www.daera-ni.gov.uk/articles/bathing-water-data-{}"
+DAERA_YEARS = tuple(range(2026, 2016, -1))   # 2017 is the first year with a results page (4 Dec 2026)
 EA_PROFILE = "https://environment.data.gov.uk/bwq/profiles/profile.html?site={}"
 WQA_RECORD = "https://datamap.gov.wales/layers/geonode:nrw_water_quality_archive_stations/metadata_detail"
 NRW_SERVICE = "https://environment.data.gov.uk/wales/bathing-waters/"
@@ -65,10 +67,18 @@ CREDITS = {
                 "EPA's samples by water and date and draws them; the values are the EPA's, unchanged."),
     "wales": ("Contains Natural Resources Wales information © Natural Resources Wales and Database Right. All rights "
               "Reserved. Open Government Licence v3.0."),
+    "northern_ireland": ("Contains public sector information licensed under the Open Government Licence v3.0: DAERA "
+                         "bathing water results."),
     "england_coast": ("Contains Environment Agency data, © Environment Agency copyright and/or database right, Open "
                       "Government Licence v3.0."),
 }
 SOURCES = {
+    "northern_ireland": {"name": "DAERA bathing water data, yearly results pages, 2017 to 2026",
+                         "publisher": "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)",
+                         "url": "https://www.daera-ni.gov.uk/articles/bathing-water-data-2026",
+                         "licence": "Open Government Licence v3.0",
+                         "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+                         "checked": "2026-12-04"},
     "england_coast": {"name": "Environment Agency Water Quality Archive, statutory bathing water samples",
                       "publisher": "Environment Agency", "url": "https://environment.data.gov.uk/water-quality",
                       "licence": "Open Government Licence v3.0",
@@ -142,6 +152,18 @@ METHODS["england_coast"] = [
     "2020 has 1,320 samples, about a fifth of the other seasons' count, and the first is from July.",
     "The 2022 to 2026 samples were copied from the archive on 13 November 2026 and the 2012 to 2021 ones on 25 November "
     "2026.",
+]
+
+
+METHODS["northern_ireland"] = [
+    "DAERA's results pages give, for each sample, a date, E. coli and intestinal enterococci, each in colony-forming "
+    "units per 100 ml. They give no time of day.",
+    "The pages give no sign for a count at a limit. 10 is the lowest value in them and is shown as 10. It may stand for "
+    "'below 10' (SwimSignal's reading, not DAERA's statement).",
+    "A year's page lists the samples taken in that bathing season, 1 June to 15 September, with some from late May.",
+    "The file starts in 2017, the first year DAERA has a results page for.",
+    "A water is matched to DAERA's list by its name. A heading that matches no listed water is left out and counted "
+    "in the file.",
 ]
 
 
@@ -222,7 +244,8 @@ def _doc(nation: str, rows: list[dict], sites: list[dict], extra: dict) -> dict:
             "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "fetched_at": min(r["at"] for r in rows), "period": {"first": min(firsts), "last": max(lasts)},
             "source": SOURCES[nation], "credit": CREDITS[nation], "claim": CLAIM, "qualifiers": QUALIFIERS,
-            "methods": METHODS_WALES_ALL if nation == "wales" else METHODS[nation], "lines": {"coast": 500, "estuary": 500, "lake": 900, "river": 900},
+            "methods": METHODS_WALES_ALL if nation == "wales" else METHODS[nation],
+            "lines": {"coast": 500, "estuary": 500, "lake": 900, "river": 900, "inland": 900},
             "requests": [{k: r[k] for k in ("at", "url", "status", "bytes", "sha256")} for r in rows],
             **extra, "coverage": {"waters": len(sites), "with_samples": sum(bool(s["summary"]["samples"]) for s in sites),
                                   "samples": n}, "sites": sites}
@@ -528,6 +551,130 @@ def read(nation: str, path: Path | None = None) -> tuple[dict | None, str | None
     return doc, None
 
 
+# ------------------------------------------------------------------ Northern Ireland
+_MONTHS = {m: i for i, m in enumerate(("january", "february", "march", "april", "may", "june", "july", "august",
+                                       "september", "october", "november", "december"), 1)}
+# The tables' name for a water the layer names otherwise (Brompton: 1 Nov 2026; Ballygalley, an older spelling: 4 Dec 2026).
+DAERA_ALIASES = {"brompton": "brompton bay", "ballygalley": "ballygally"}
+
+
+def _fold(name: str) -> str:
+    import html as _html
+    import unicodedata
+    t = unicodedata.normalize("NFKD", _html.unescape(name)).encode("ascii", "ignore").decode().lower().replace("'", "")
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
+def daera_day(text: str, year: int) -> tuple[str, bool] | None:
+    """('2026-05-26', False) from '26/05/2026', '30 May 2017' or '4 Sept 2017' on the results page for `year`. The day
+    and month are the cell's; the year is the page's, and the flag says the cell's year differed from it ('03/09/0219'
+    on the 2019 page). None for anything else."""
+    t = text.strip()
+    m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{1,4})", t)
+    if m:
+        d, mo, given = int(m[1]), int(m[2]), m[3]
+    else:
+        m = re.fullmatch(r"(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?\s+(\d{1,4})", t)
+        mo = next((i for name, i in _MONTHS.items() if m and name[:3] == m[2].lower()[:3]), None)
+        if not mo:
+            return None
+        d, given = int(m[1]), m[3]
+    try:
+        return datetime(year, mo, d).strftime("%Y-%m-%d"), given != str(year)
+    except ValueError:
+        return None
+
+
+def parse_daera(page: str, year: int) -> tuple[dict[str, list[tuple[str, str, str]]], int, list[list]]:
+    """({heading: [(day, E. coli, enterococci), ...]}, rows that could not be read, dates whose year was not the page's)
+    from one yearly results page: a heading, the water's name, before each table of date, E. coli and intestinal
+    enterococci."""
+    import html as _html
+    out, prev, odd, fixed = {}, 0, 0, []
+    for m in re.finditer(r"(?s)<table.*?</table>", page):
+        heads = re.findall(r"(?s)<h[2-4][^>]*>(.*?)</h[2-4]>", page[prev:m.start()])
+        prev = m.end()
+        name = _html.unescape(re.sub(r"<[^>]+>|\s+", " ", heads[-1])).strip() if heads else ""
+        got = []
+        for row in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", m[0]):
+            cells = [_html.unescape(re.sub(r"<[^>]+>|\s+", " ", x)).strip() for x in re.findall(r"(?s)<td[^>]*>(.*?)</td>", row)]
+            if not cells or not any(cells):
+                continue
+            day = daera_day(cells[0], year)
+            if day and len(cells) >= 3 and count(cells[1]) and (count(cells[2]) or not cells[2]):
+                got.append((day[0], cells[1], cells[2]))
+                if day[1]:
+                    fixed.append([name, cells[0], day[0]])
+            else:
+                odd += 1
+        if name and got:
+            out[name] = got
+    return out, odd, fixed
+
+
+def daera_site(name: str, by_name: dict[str, str]) -> str | None:
+    """The listed water's id for a results-table heading: as written, then without "(Candidate)", "*", "Inland Bathing
+    Water" and a trailing bracket ("Murlough (Co Down)"), then by DAERA_ALIASES (as scripts/export_typical_readings.py)."""
+    plain = re.sub(r"\(candidate\)|\*|inland bathing water", "", name, flags=re.I).strip()
+    for n in (name, plain, re.sub(r"\s*\([^)]*\)\s*$", "", plain)):
+        f = _fold(n)
+        if f in by_name:
+            return by_name[f]
+        if DAERA_ALIASES.get(f) in by_name:
+            return by_name[DAERA_ALIASES[f]]
+    return None
+
+
+def export_northern_ireland(raw: Path) -> dict:
+    """Every sample on DAERA's yearly results pages, 2017 to 2026, at the waters in DAERA's list, from the raw answers
+    only (scripts/export_sample_histories.py fetch northern_ireland)."""
+    from dipcast import northern_ireland as ni
+    rows = _ledger(raw)
+    listed = ni.parse(json.loads((raw / "layer.json").read_text())["features"])
+    by_name = {_fold(x["name"]): x["id"] for x in listed}
+    samples: dict[str, dict[str, dict]] = {}
+    unmatched, odd, twice, fixed = Counter(), 0, 0, []
+    for year in DAERA_YEARS:
+        got, bad, typos = parse_daera(_page_bytes(raw / f"results_{year}.html.gz").decode("utf-8", "replace"), year)
+        odd += bad
+        fixed += [[year, *x] for x in typos]
+        for name, items in got.items():
+            sid = daera_site(name, by_name)
+            if sid is None:
+                unmatched[name] += len(items)
+                continue
+            for day, ec, ie_ in items:
+                e, i = count(ec), count(ie_)
+                twice += day in samples.get(sid, {})
+                samples.setdefault(sid, {})[day] = {"t": day, "ecoli": _num(e[0]), "q": e[1], "ie": _num(i[0]) if i else None,
+                                                    "ie_q": i[1] if i else None}
+    sites = []
+    for x in listed:
+        line = 900 if x["kind"] == "inland" else 500
+        ss = [{**v, "over": over(v["ecoli"], v["q"], line)} for _, v in sorted(samples.get(x["id"], {}).items())]
+        sites.append({"id": x["id"], "name": x["name"], "kind": x["kind"], "line": line, "candidate": x["candidate"],
+                      "page": x["profile"], "summary": summary(ss, line) if ss else {"samples": 0, "first": None, "last": None},
+                      "rows": [[v["t"], _cell(v["ecoli"], v["q"]), _cell(v["ie"], v["ie_q"])] for v in ss]})
+    return _doc("northern_ireland", rows, sites, {
+        "rows_columns": ["date", "e_coli", "intestinal_enterococci"], "years": sorted(DAERA_YEARS),
+        "times": "DAERA gives a date for each sample and no time.",
+        "not_listed": {"headings": dict(sorted(unmatched.items())), "samples": sum(unmatched.values()),
+                       "why": "A results-table heading that matches no water in DAERA's list: left out."},
+        "rows_not_read": odd, "same_water_and_day_twice": twice,
+        "dates_read_in_the_pages_year": {"rows": fixed, "why": "The cell's year was not the year of the page it is on "
+                                         "(a slip such as '0219'): the day and month are kept and the page's year used."}})
+
+
+def northern_ireland_site_samples(site: dict) -> list[dict]:
+    """A Northern Irish water's samples as the viewer reads them, from its compact `rows` ([date, E. coli, enterococci])."""
+    out = []
+    for t, ec, ie_ in site["rows"]:
+        e, i = count(ec), count(ie_)
+        out.append({"t": t, "ecoli": _num(e[0]), "q": e[1], "ie": _num(i[0]) if i else None, "ie_q": i[1] if i else None,
+                    "reason": "in_season", "src": ["daera"], "over": over(e[0], e[1], site.get("line"))})
+    return out
+
+
 def england_coast_site_samples(site: dict) -> list[dict]:
     """An English coastal water's samples as the viewer reads them, from its compact `rows` ([time, E. coli,
     enterococci]): each a statutory sample from the archive."""
@@ -570,6 +717,8 @@ def export_england_coast(sites: list[dict], samples: dict[str, list[dict]], inpu
 def site_samples(nation: str, site: dict) -> list[dict]:
     if nation == "england_coast":
         return england_coast_site_samples(site)
+    if nation == "northern_ireland":
+        return northern_ireland_site_samples(site)
     return ireland_site_samples(site) if nation == "ireland" else wales_site_samples(site)
 
 

@@ -4189,3 +4189,20 @@ its own". It now adds one drawing, of the source's own samples.
 **Checked:** Ainsdale at 375 px in the browser pane (100 dots, no sideways scroll, measured);
 `tests/test_water_pages.py`. **Not checked:** a real phone, a screen reader, dark mode, a water whose lab counts from 1
 (drawn at the foot of the scale, as 10).
+
+## Northern Ireland's samples on the sample page and the water pages (4 December 2026)
+
+New data on pages already decided, as "Every lab sample at England's beaches" above.
+
+- **A fifth choice in "Where":** "Northern Ireland", 33 waters, 5,072 samples from DAERA's yearly results pages, 2017
+  to 2026, grouped Coast, Inland. DAERA's profile comes first. No rating is printed there: the directory holds an
+  indicator for the latest sample, not the yearly classification.
+- **One new line on each Northern Irish card and water page:** "Every lab sample, 2017 to 2026 (174)", linking to
+  `samples.html#ni=<id>`.
+- **The water page's five-season chart** now draws for Northern Ireland too: 794 of the 906 pages have one. Scotland's
+  90 have none, since no sample history is held for Scotland.
+- A sample has a date and no time, and the table shows the date alone. 10 is DAERA's lowest value and is drawn as a
+  filled dot at the foot of the scale, because DAERA gives no sign that it is a limit.
+
+**Checked:** `tests/test_sample_history.py`, `tests/site_samples.test.cjs`, Ballycastle in the browser pane at 375 px.
+**Not checked:** a real phone, a screen reader.

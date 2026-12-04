@@ -205,6 +205,37 @@ bathing waters, as a third file on the same contract.
 - **Next:** refresh after the 2027 season opens, as a new dated version; add the 2012 to 2021 enterococci if a
   reader asks for them.
 
+## Northern Ireland, 1.0.0 [checked, 4 December 2026]
+
+Added 4 December 2026. Every sample on DAERA's yearly results pages, as a fourth file on the same contract.
+
+| Nation key | File | Waters | Samples | Dates | Size |
+|---|---|---|---|---|---|
+| `northern_ireland` | `data/research/sample_history_northern_ireland.v1.json` | 33, all with samples | 5,072 | 30 May 2017 to 16 Sep 2026 | 146 KB |
+
+- **Fetched 4 December 2026:** DAERA's public layer of bathing waters (the list, 1 request) and
+  `daera-ni.gov.uk/articles/bathing-water-data-<year>` for 2017 to 2026 (10 requests), 2 s apart, cap 14. Raw answers
+  and the ledger are in `data/raw/daera_sample_history/` (168 KB). Sizing: the pages for 2017 to 2026 answered 200 and
+  those for 2014 to 2016 answered 404, so 2017 is the first year.
+- **Licence:** Open Government Licence v3.0, the licence the Northern Ireland directory and its "past samples" line
+  already use (`northern_ireland.CREDIT`).
+- **What each sample is:** a date, E. coli and intestinal enterococci in cfu per 100 ml, under a heading that is the
+  water's name. No time of day. No sign for a count at a limit: 10 is the lowest value on the pages and is kept as 10.
+  That 10 may mean "below 10" is my reading [inferred]; the page says so.
+- **Every row was read:** 5,072 rows, none unread, none under a heading that matches no listed water. "Ballygalley"
+  (the older pages' spelling) is read as Ballygally and "Brompton" as Brompton Bay.
+- **Three date slips, kept with the page's year:** "25/05/202" (2021 page), "03/09/0219" (2019 page) and "26 June
+  2016" (2017 page). The day and month are DAERA's; the year is the page's. The file lists them
+  (`dates_read_in_the_pages_year`).
+- **Counts by year:** 520 in each of 2017 to 2019, 130 in 2020, 312 in 2021, 431 in 2022, 658 to 661 in 2023 to 2026.
+  The list of waters grew from 26 tables a year to 33.
+- **On the site:** a choice in the "Where" picker, "Northern Ireland"; the address is `samples.html#ni=<id>`; the list
+  is grouped Coast, Inland. Each Northern Irish card and water page gains "Every lab sample, 2017 to 2026 (174)" and
+  the page's five-season chart. DAERA's profile comes first. No rating is shown: the layer gives an indicator for the
+  latest sample, which the card already prints, not the yearly classification.
+- **Limits:** a dated copy of pages DAERA can edit; no time of day; no limit signs.
+- **Next:** refresh when the 2027 page appears (one request).
+
 ## What the page may and may not say
 
 - **May say:** what the official body's lab measured, where and when; how many samples were over the water's line; how
