@@ -984,3 +984,16 @@ test('Conditions gives the river level for today while the gauge reading is fres
   assert.equal(row({ ...s, river_state: { ...s.river_state, stale: true } }, day), undefined);
   assert.equal(row({ ...s, river_state: { ...s.river_state, rise_6h_m: null, label: 'very high', water: 'lake', same_river: false } }, day).v, 'Very high');
 });
+
+test('Places near me and a place page list the bathing waters outside the forecast nearby, as links with no level', () => {
+  const APP = read('app.js');
+  const list = APP.match(/const outsideList = [\s\S]*?<\/p>`;/)[0];
+  assert.match(list, /href="water\/\$\{encodeURIComponent\(w\.id\)\}\/"/); assert.match(list, /No level for these/);
+  assert.doesNotMatch(list, /placeRow|rowLink|lv-/);
+  // Near me: within 15 miles, above the forecast places only when one is the nearer.
+  assert.match(APP, /P\.watersNear\(WATERS\.waters, here, 15, 5\)/); assert.match(APP, /near\[0\]\.km < first\.km \? sec \+ out : out \+ sec/);
+  // A place page: within the miles chosen, and only that section is drawn again when the file arrives.
+  assert.match(APP, /P\.watersNear\(WATERS\.waters, from, miles, 5\)/); assert.match(APP, /sec\.outerHTML = nearbyHtml\(s, day\)/);
+  // The file is asked for once.
+  assert.match(APP, /if \(WATERS \|\| watersAsked\) return; watersAsked = true;/);
+});

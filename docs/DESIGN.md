@@ -3982,3 +3982,18 @@ showed it only under The place, four sections down. Ported, not new. "No score a
 - **Today only**, and only while the build marks the reading fresh. A gauge reading says nothing about Saturday.
 - **Not part of the pollution level.** The box sits apart from the answer, and The place keeps its longer line, with
   the distance to the gauge and "Not part of the level."
+
+## Bathing waters near you and near a place (4 December 2026)
+
+Follows "The search finds bathing waters outside the forecast" (4 December). New; reverses nothing.
+
+- **Places near me** lists, with the nearest forecast places, up to five bathing waters outside the forecast within
+  15 miles of the reader, each a plain link with its country and "2 miles north of you". As in the search, the
+  section goes above the forecast places only when one of the waters is the nearer.
+- **A place's Elsewhere section** ends with "Bathing waters SwimSignal does not forecast": up to five within the
+  miles chosen (10, 20 or 40), measured from the place or from the reader, as the rest of the section is. A reader
+  of a river page near the coast is told the beaches exist.
+- Both use the search's list: no level, no dot, no colour, and the line "No level for these. Each page shows what
+  the official source publishes, with dates."
+- `water/index.json` is asked for once, when a position or a place page first needs it, after the page is up. On a
+  place page only the Elsewhere section is drawn again when it arrives.

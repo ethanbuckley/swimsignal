@@ -250,7 +250,13 @@ const COVERAGE_LINE = '<p class="meta coverage-line">Beaches, and waters in Wale
 // Everything under the day control: what was searched for, or a picked area, or the first look.
 function resultsHtml(day) {
   const q = (route.q || '').trim(); let out = '';
-  if (here) out += `<section class="block"><h2>Nearest to you</h2>${rows(P.nearest(DATA.spots, here, day, 6), day)}<p class="meta">Miles in a straight line.</p></section>`;
+  if (here) { out += `<section class="block"><h2>Nearest to you</h2>${rows(P.nearest(DATA.spots, here, day, 6), day)}<p class="meta">Miles in a straight line.</p></section>`;
+    // And the bathing waters outside the forecast near you, as a search for a town lists them: above the forecast
+    // places when one is the nearer. Read the first time a position is used.
+    wantWaters(() => { const box = document.getElementById('results'); if (box && route.view !== 'map') box.innerHTML = resultsHtml(homeDay()); });
+    const near = WATERS ? P.watersNear(WATERS.waters, here, 15, 5) : [];
+    if (near.length) { const sec = `<section class="block outside"><h2>Bathing waters near you that SwimSignal does not forecast</h2>${outsideList(near, 'you')}</section>`;
+      const first = P.nearest(DATA.spots, here, day, 1)[0]; out = first && near[0].km < first.km ? sec + out : out + sec; } }
   if (q.length >= 2) {
     const hits = P.findSpots(DATA.spots, q).slice(0, 8).map(p => P.placeRow(p, day));
     if (hits.length) out += `<section class="block"><h2>${hits.length === 1 ? 'One place matches' : `${hits.length} places match`}</h2>${rows(hits, day)}</section>`;
@@ -329,6 +335,16 @@ function locate(after) {
   navigator.geolocation.getCurrentPosition(p => { here = { lat: p.coords.latitude, lon: p.coords.longitude }; hereNote = 'Using where you are. It stays in this browser.'; after(); },
     () => note('No location was given. Type a town or postcode instead.'), { maximumAge: 600000, timeout: 15000 });
 }
+
+// The bathing waters outside the forecast (water/index.json), asked for once when a position or a place needs them.
+let watersAsked = false;
+function wantWaters(then) {
+  if (WATERS || watersAsked) return; watersAsked = true;
+  loadJson('water/index.json').then(d => { WATERS = d && Array.isArray(d.waters) ? d : { waters: [] }; then(); }).catch(() => { watersAsked = false; });
+}
+// Them as a list: plain links, the country and how far, with no level and no level's colour (docs/DESIGN.md, 4 Dec 2026).
+const outsideList = (ws, from) => `<ul class="outside-list">${ws.map(w => `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}${from ? ` of ${esc(from)}` : ''}</span></li>`).join('')}</ul>
+  <p class="meta">No level for these. Each page shows what the official source publishes, with dates.</p>`;
 
 // ------------------------------------------------------------------------------------------------ the map
 const TOUCH = matchMedia('(pointer: coarse)').matches;
@@ -1093,6 +1109,14 @@ function mountPlaceMap() {
     .then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove(); })
     .catch(() => { slot.innerHTML = '<p class="none">The map could not be read just now. The overflows are listed under As a line.</p>'; });
 }
+// On a place's page, under the listed places: the bathing waters outside the forecast within the miles chosen, five at
+// most. The reader of a river page by the coast is told the beaches exist. Read once, after the page is up.
+function outsideNear(s, day, from, name) {
+  // Only this section is drawn again when the file arrives: the rest of the page may be part read.
+  wantWaters(() => { const sec = document.getElementById('nearby'); if (sec && route.id === s.id) sec.outerHTML = nearbyHtml(s, day); });
+  const near = WATERS ? P.watersNear(WATERS.waters, from, miles, 5) : [];
+  return near.length ? `<h3>Bathing waters SwimSignal does not forecast</h3>${outsideList(near, name)}` : '';
+}
 function nearbyHtml(s, day) {
   const from = here || s, E = P.elsewhere(DATA.spots, from, day, miles, here ? null : s.id, dayLevel(s, day)), when = dayWord(day);
   const group = (title, list, note = '') => list.length ? `<h3>${esc(title)}</h3>${note ? `<p class="meta">${esc(note)}</p>` : ''}${rows(list, day)}` : '';
@@ -1106,6 +1130,7 @@ function nearbyHtml(s, day) {
     ${group('No daily level', E.plain, 'No monitored overflow was found upstream of these. That is not the same as low risk.')}
     ${group('Under official advice', E.advice, 'Follow the advice first, whatever the level beside it.')}
     ${E.folded.length ? `<details class="raised"><summary>${E.folded.length === 1 ? 'One place' : `${E.folded.length} places`} ${E.lowerThan ? 'at high or very high risk' : 'at moderate risk or higher'} ${esc(when)}</summary>${rows(E.folded, day)}</details>` : ''}
+    ${outsideNear(s, day, from, here ? 'you' : '')}
     <p class="meta">Miles in a straight line. Low risk is the forecast for sewage pollution, not a safety check. <a href="${planLink(day, { from: { name: s.name.slice(0, 80), lat: Math.round(s.lat * 1e4) / 1e4, lon: Math.round(s.lon * 1e4) / 1e4 } })}">Plan a swim from here</a></p></section>`;
 }
 const TOPICS = { parking: 'Parking', transport: 'Bus and train', path: 'Path to the water', entry: 'Getting in', exit: 'Getting out', toilets: 'Toilets', changing: 'Changing',
