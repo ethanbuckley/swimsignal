@@ -357,7 +357,7 @@ button { font: inherit; color: inherit; }
 .mapkey .outside { width: 9px; height: 9px; margin: 0 1.5px; background: var(--card); border: 1.5px solid var(--ink); }
 .mapkey .ov-spill { background: var(--veryhigh); } .mapkey .ov-quiet { width: 8px; height: 8px; margin: 0 2px; background: #5b6470; }
 .mapkey .ov-unknown { width: 9px; height: 9px; background: var(--card); border: 1.5px dashed #7b848c; } .mapkey .ov-n { flex-basis: 100%; color: var(--muted); }
-.ovkey[hidden] { display: none; }
+.ovkey[hidden] { display: none; } .ovkey.far span:nth-of-type(2), .ovkey.far span:nth-of-type(3) { display: none; }
 .outside-pick p { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; margin-top: 10px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .outside-pick a { font-weight: 600; }
 .key .is-water i { width: 18px; height: 3px; border: 0; border-radius: 2px; background: var(--brand); opacity: .6; }

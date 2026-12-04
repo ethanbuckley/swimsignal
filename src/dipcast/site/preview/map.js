@@ -98,7 +98,7 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
       for (const p of HOME.points) { const q = HOME.map.latLngToContainerPoint([p.lat, p.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < d) { d = r; best = p; } }
       if (!best) { let dw = 20; for (const w of HOME.waters || []) { const q = HOME.map.latLngToContainerPoint([w.lat, w.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dw) { dw = r; best = { id: 'water:' + w.id }; } } }
       // Then an overflow within 16 px, whose dot is 7 px across: its own words open, and the tap is not read as water.
-      if (!best) { let dov = 16, hit = null; HOME.olayer.eachLayer(l => { const q = HOME.map.latLngToContainerPoint(l.getLatLng()), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dov) { dov = r; hit = l; } });
+      if (!best) { let dov = 16, hit = null; HOME.olayer.eachLayer(l => { if (!l.getPopup()) return; const q = HOME.map.latLngToContainerPoint(l.getLatLng()), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dov) { dov = r; hit = l; } });
         if (hit) { hit.openPopup(); return; } }
       if (best || !HOME.onWater) HOME.onPick(best ? best.id : null); else HOME.onWater(e.latlng.lat, e.latlng.lng, HOME.map.getZoom()); });
     HOME.map.createPane('overflows').style.zIndex = 380; HOME.olayer = L.layerGroup().addTo(HOME.map);
@@ -149,11 +149,16 @@ const MARK = { spilling: { radius: 7, color: PAPER, weight: 2, fillColor: SPILL,
   unknown: { radius: 4, color: NONE, weight: 1.5, dashArray: '2 2', fillColor: PAPER, fillOpacity: 1 } };
 async function homeOverflows() {
   const call = ++ovCall, ov = HOME && HOME.ov; if (!ov) return;
-  const off = () => { HOME.olayer.clearLayers(); ov.shown(null); };
-  if (HOME.map.getZoom() < OV_ZOOM) { off(); return; }
-  if (!OV_INDEX) { OV_INDEX = fetch('data/overflows/index.json').then(r => { if (!r.ok) throw new Error('overflow index'); return r.json(); }).then(j => ({ z: j.z, have: new Set(j.tiles) }));
+  if (!OV_INDEX) { OV_INDEX = fetch('data/overflows/index.json').then(r => { if (!r.ok) throw new Error('overflow index'); return r.json(); })
+      .then(j => ({ z: j.z, have: new Set(j.tiles), live: Number.isFinite(j.live) ? j.live : null,
+        now: Array.isArray(j.discharging) ? j.discharging.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) : null }));
     OV_INDEX.catch(() => { OV_INDEX = null; }); }
-  const { z, have } = await OV_INDEX, b = HOME.map.getBounds(), keys = [];
+  const { z, have, live, now } = await OV_INDEX, b = HOME.map.getBounds(), keys = [];
+  // Further out than the tiles' zoom: only the overflows discharging at the build's poll, which the index lists by
+  // position, as small red dots with no words of their own. The whole country's spills, without reading a tile.
+  if (HOME.map.getZoom() < OV_ZOOM) { if (call !== ovCall) return; HOME.olayer.clearLayers();
+    for (const p of now || []) L.circleMarker(p, { radius: 3.5, color: PAPER, weight: 1, fillColor: SPILL, fillOpacity: 1, pane: 'overflows', interactive: false }).addTo(HOME.olayer);
+    ov.shown(null, now ? { now: now.length, live } : null); return; }
   const [x0, y0] = ovTile(b.getNorth(), b.getWest(), z), [x1, y1] = ovTile(b.getSouth(), b.getEast(), z);
   for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (have.has(`${x}-${y}`)) keys.push(`${x}-${y}`);
   const all = (await Promise.all(keys.map(k => ovFetch(k).catch(() => [])))).flat();

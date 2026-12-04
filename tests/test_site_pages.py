@@ -1247,8 +1247,12 @@ def test_the_overflow_layer_is_cut_into_the_tiles_the_map_asks_for(tmp_path):
     bs = _build_site()
     for lat, lon, x, y in OVERFLOW_TILES:
         assert bs.overflow_tile(lon, lat) == (x, y), (lat, lon)
-    pt = lambda i, lat, lon: {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]}, "properties": {"site_id": i}}
-    feats = [pt("A", 51.5074, -0.1278), pt("B", 51.5075, -0.1279), pt("C", 54.05, -1.95), pt("nowhere", float("nan"), 0.0)]
+    pt = lambda i, lat, lon, **p: {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]}, "properties": {"site_id": i, **p}}
+    # A discharges on a live feed; B says so on a stale one; C is quiet; the one with no place is on no tile.
+    feats = [pt("A", 51.5074, -0.1278, status=1, has_live=True, data_state="live"),
+             pt("B", 51.5075, -0.1279, status=1, has_live=True, data_state="stale"),
+             pt("C", 54.05, -1.95, status=0, has_live=True, data_state="live"),
+             pt("nowhere", float("nan"), 0.0, status=1, has_live=True, data_state="live")]
     old = tmp_path / "data" / "overflows" / "1-1.json"
     old.parent.mkdir(parents=True)
     old.write_text("{}")   # a tile from an earlier build whose overflows have gone
@@ -1256,7 +1260,9 @@ def test_the_overflow_layer_is_cut_into_the_tiles_the_map_asks_for(tmp_path):
     assert bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": feats, "credits": credits}) == 2
     out = tmp_path / "data" / "overflows"
     assert sorted(p.name for p in out.iterdir()) == ["506-328.json", "511-340.json", "index.json"]
-    assert json.loads((out / "index.json").read_text()) == {"z": 10, "tiles": ["506-328", "511-340"], "credits": credits}
+    # The index also gives the overflows discharging on a current reading, by position, and how many read live at all.
+    assert json.loads((out / "index.json").read_text()) == {"z": 10, "tiles": ["506-328", "511-340"], "live": 2,
+                                                            "discharging": [[51.507, -0.128]], "credits": credits}
     london = json.loads((out / "511-340.json").read_text())
     assert london["type"] == "FeatureCollection" and [f["properties"]["site_id"] for f in london["features"]] == ["A", "B"]
     assert london["features"][0] == feats[0]   # each overflow as the whole file has it

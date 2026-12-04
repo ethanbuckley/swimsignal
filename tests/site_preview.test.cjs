@@ -1014,7 +1014,12 @@ test('a picked area opens on its own name and count, and a phone moves a focused
 test('zoomed in, the map shows the monitored overflows by tile, never drawing an unknown one as quiet', () => {
   const MAP = read('map.js'), APP = read('app.js');
   // By tile and only when zoomed in: the whole file is 6 MB.
-  assert.match(MAP, /if \(HOME\.map\.getZoom\(\) < OV_ZOOM\) \{ off\(\); return; \}/); assert.match(MAP, /const OV_ZOOM = 10/);
+  assert.match(MAP, /const OV_ZOOM = 10/);
+  // Further out, no tile is read: only the discharging ones the index lists, as dots with no words, and the count.
+  const far = MAP.match(/if \(HOME\.map\.getZoom\(\) < OV_ZOOM\) \{[^\n]*\n[^\n]*\n[^\n]*/)[0];
+  assert.match(far, /for \(const p of now \|\| \[\]\)/); assert.match(far, /interactive: false/); assert.match(far, /return; \}/);
+  assert.doesNotMatch(far, /ovFetch/);
+  assert.match(APP, /with a live reading/); assert.match(APP, /Zoom in for each one's name and status\./);
   assert.match(MAP, /fetch\(`data\/overflows\/\$\{k\}\.json`\)/); assert.doesNotMatch(MAP + APP, /overflows\.geojson/);
   // The mark and the words are Upstream's own (model.js markOf, statusSaid), so a stale "not discharging" is 'unknown'.
   assert.match(APP, /mark: p => P\.markOf\(p, now\(\)\)/); assert.match(APP, /P\.statusSaid\(p, now\(\)\)/);
@@ -1024,6 +1029,6 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
   assert.equal(M.markOf({ status: 0, data_state: 'live', feed_updated_at: '2026-12-03T11:00:00Z' }, NOW2), 'unknown');
   assert.equal(M.markOf({ status: -1 }, NOW2), 'unknown');
   // The key and the count show only while overflows are drawn, and a tap on one is not read as a tap on the water.
-  assert.match(APP, /<p class="mapkey ovkey" id="ovkey" hidden>/); assert.match(APP, /el\.hidden = !total/);
+  assert.match(APP, /<p class="mapkey ovkey" id="ovkey" hidden>/); assert.match(APP, /el\.hidden = !total && !all/);
   assert.match(MAP, /if \(hit\) \{ hit\.openPopup\(\); return; \}/);
 });

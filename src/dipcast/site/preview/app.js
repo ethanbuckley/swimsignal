@@ -409,8 +409,12 @@ function mountHomeMap() {
   // The overflows in view once zoomed in (map.js, homeOverflows), in the words Upstream uses for one. Their key and
   // their count are written under the map only while any are drawn.
   const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, `${P.capFirst(P.statusSaid(p, now()))}.`, companyName(p.company)],
-    shown: n => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown : 0;
-      el.hidden = !total; if (total) el.querySelector('.ov-n').textContent = `${total} monitored overflow${total === 1 ? '' : 's'} in view, ${n.spilling} discharging.`; } };
+    // Zoomed in (n): the overflows in view, by their marks. Further out (all): the country's count at the build's poll.
+    shown: (n, all) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown : 0;
+      el.hidden = !total && !all; el.classList.toggle('far', !total);
+      if (total) el.querySelector('.ov-n').textContent = `${total} monitored overflow${total === 1 ? '' : 's'} in view, ${n.spilling} discharging.`;
+      else if (all) { const at = DATA.build && DATA.build.live_feeds && Date.parse(String(DATA.build.live_feeds.polled_at).replace(' ', 'T'));
+        el.querySelector('.ov-n').textContent = `${all.now ? P.num(all.now) : 'No'} overflow${all.now === 1 ? '' : 's'} discharging${Number.isFinite(all.live) ? `, of ${P.num(all.live)} with a live reading` : ''}${Number.isFinite(at) ? `, when the companies' feeds were read at ${new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}` : ''}. Zoom in for each one's name and status.`; } } };
   const show = () => window.PVMap.home(slot, points, mapPick, pick, here, tapWater, waters(), ov);
   const pick = id => { mapPick = id; mapSaid = ''; const card = document.getElementById('map-card'); if (card) card.innerHTML = mapCardHtml(day); show().catch(() => {}); };
   show().then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove();
