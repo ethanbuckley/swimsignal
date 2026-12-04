@@ -4973,7 +4973,7 @@ def write_samples(site: Path, token: str | None = None, root: str | None = None,
 # data/research/history/<nation>.json, every water without its samples, and data/research/history/<nation>/<id>.json,
 # one water whole. Observations only: no estimate beside them. A file of another schema or major version is not
 # published, and the index says why. Only data/research/history/ is cleared.
-HISTORY_NATIONS = ("ireland", "wales")
+HISTORY_NATIONS = ("ireland", "wales", "england_coast")   # england_coast: the EA's coastal and estuary waters, 2012 on (scripts/export_sample_history_england.py)
 HISTORY_ID = re.compile(r"[A-Za-z0-9_-]{4,40}")
 
 
@@ -6210,6 +6210,7 @@ def build(refresh: bool = True) -> dict:
     from dipcast.coastal import fetch as fetch_coastal
     # The latest statutory sample at each site from the EA's archive, kept six hours in the cache.
     coastal = attach_samples(fetch_coastal(), cache=config.CACHE / "coastal_samples.json")
+    attach_history(coastal, "england_coast")   # the link to every sample since 2012 at each coastal water (sample_history.py): no request
     n_coastal_typical = attach_coastal_typical(coastal)   # a committed export: no request
     from dipcast import rain_history
     n_coastal_rain = rain_history.attach(coastal, "england")   # a committed export: no request

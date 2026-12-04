@@ -171,6 +171,40 @@ A value with `q: "<"` is a limit, not a count: the page says "below 10", never "
 value; a ">" value is over when its limit is at or above the line. Exactly the line is not over. An Irish water's kind is
 `ireland.water_kind`'s; a kind with no line would get no line drawn and no over count (none in this export).
 
+## England's coast and estuaries, 1.0.0 [checked, 4 December 2026]
+
+Added 4 December 2026. The Environment Agency's statutory bathing-water samples at England's coastal and estuary
+bathing waters, as a third file on the same contract.
+
+| Nation key | File | Waters | Samples | Dates | Size |
+|---|---|---|---|---|---|
+| `england_coast` | `data/research/sample_history_england_coast.v1.json.gz` | 426 in the EA's list, 407 with samples: 361 coast, 46 estuary | 98,218 | 1 May 2012 to 26 Sep 2026 | 539 KB gzipped (3.2 MB as JSON) |
+
+- **No request was made for it.** The samples were already fetched for the coastal work. 2022 to 2026 (32,868 in May to
+  September) are read from `data/research/coastal/samples.parquet` (fetched 13 Nov 2026,
+  `docs/COASTAL-BASELINES-2026-11.md`). 2012 to 2021 (65,350) are read from the Water Quality Archive answers fetched
+  for the C1 backtest on 25 Nov 2026, kept outside the repo, and parsed by the backtest's own code
+  (`scripts/coastal_c1/backtest.py`). The file's `inputs` gives each part's count and hash.
+  `scripts/export_sample_history_england.py` writes it.
+- **Licence:** Environment Agency, Open Government Licence v3.0, the licence the coastal directory and the "past
+  samples" lines already use.
+- **What each sample is:** purpose `MS` (statutory monitoring), E. coli determinand 2348 (confirmed, membrane
+  filtration), per 100 ml, at the water's archive sampling point (`data/raw/coastal_wqa_points.json`).
+- **Enterococci from 2022 only.** The 2012 to 2021 fetch asked for E. coli alone. The table says "not given" for
+  those years. The archive holds them; a later version can add them (about 170 requests at the backtest's pace).
+- **May to September only.** The parquet's 7 samples outside those months are left out, so both parts follow one rule.
+- **2020** has 1,320 samples, the first in July.
+- **Gzipped in git.** 3.2 MB as JSON is over the 1 MB rule, so the committed file is gzipped (539 KB) and
+  `sample_history.read` reads either. The build still writes one small file a water.
+- **On the site:** a fourth choice in the "Where" picker, "England: coast and estuaries"; the address is
+  `samples.html#coast=<id>`. Each coastal card on the coverage page, and so each water's own page (`water/<id>/`),
+  gains one line, "Every lab sample, 2012 to 2026 (274)", linking to it. The EA's rating (from the catalogue of 3 Oct
+  2026) and its profile come first for every water. No level, no estimate.
+- **Limits:** a dated copy; the archive can correct past values. 19 listed waters have no sample in either part. The
+  rating shown is the catalogue's of 3 Oct 2026, so a rating published since is not in it.
+- **Next:** refresh after the 2027 season opens, as a new dated version; add the 2012 to 2021 enterococci if a
+  reader asks for them.
+
 ## What the page may and may not say
 
 - **May say:** what the official body's lab measured, where and when; how many samples were over the water's line; how

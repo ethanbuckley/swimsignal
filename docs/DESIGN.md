@@ -4070,3 +4070,24 @@ Follows "Ported: the overflows on the map" (4 December). New; reverses nothing.
   14,213 with a live reading, when the companies' feeds were read at 17:01. Zoom in for each one's name and
   status." The time is the build's poll, in UK time.
 - Not a level. No tile is read until zoom 10, and the index grows by about 16 bytes a discharging overflow.
+
+## Every lab sample at England's beaches, on the sample page (4 December 2026)
+
+New data on a page already decided (`samples.html`, "Ported: what the level rests on, lab results and the evidence
+timeline"). Nothing about the page's layout changes.
+
+- **A fourth choice in "Where":** "England: coast and estuaries", after England's inland waters. 407 waters, 98,218 of
+  the Environment Agency's statutory samples, May to September, 2012 to 2026. Its list is grouped Coast, Estuaries, as
+  Wales's is.
+- **The EA's rating and profile come first** for each water, then the counts, a chart a season and every sample, the
+  order Wales and Ireland already have. "SwimSignal makes no forecast here."
+- **One new line on each coastal card** on the coverage page, and so on each water's own page: "Every lab sample, 2012
+  to 2026 (274)", after the "by rain" lines. It links to `samples.html#coast=<id>`. Extends "A page for each bathing
+  water outside the forecast" (4 December): the line is the row's, printed by `coastal.card_lines`.
+- **No level, no colour, no estimate**, as for Wales and Ireland. Dots over the line are filled; the line is the
+  coastal "sufficient" line, 500.
+- Intestinal enterococci read "not given" before 2022: only E. coli was copied for those years, and the page says so.
+
+**Checked:** Ainsdale at 375 px in the browser pane (15 season charts, 274 rows, no sideways scroll, measured);
+`tests/test_sample_history.py`, `tests/site_samples.test.cjs`. **Not checked:** a real phone, a screen reader, the
+picker with 361 coast names on iOS.

@@ -302,3 +302,59 @@ def test_cards_link_to_every_sample(tmp_path):
     assert 'href="samples.html#wales=ukl2400-38620">Every lab sample, 2023 to 2026 (37)</a>' in html
     assert 'href="samples.html#wales=ukl1401-37650">Every lab sample, 2023 to 2026 (24)</a>' in html
     assert html.count('class="wales-history"') == 114
+
+
+# ------------------------------------------------------------------ England's coast and estuaries
+def test_englands_coast_export_keeps_each_count_as_given_and_leaves_out_a_water_with_no_sample():
+    sites = [{"id": "ukd5300-41300", "name": "Ainsdale", "kind": "coast", "rating": {"value": "Sufficient", "year": 2025}},
+             {"id": "ukk4307-33900", "name": "No samples here", "kind": "estuary", "rating": None}]
+    samples = {"ukd5300-41300": [{"t": "2022-06-01T10:00", "ecoli": 600.0, "q": None, "ie": 110.0, "ie_q": None},
+                                 {"t": "2012-05-04T11:40", "ecoli": 10.0, "q": "<", "ie": None, "ie_q": None},
+                                 {"t": "2014-07-01T09:30", "ecoli": 10000.0, "q": ">", "ie": None, "ie_q": None}]}
+    doc = sh.export_england_coast(sites, samples, {"months": "May to September"}, "2026-11-13T15:19:09+00:00", "2026-10-03")
+    assert (doc["schema"], doc["version"], doc["nation"]) == (sh.SCHEMA, "1.0.0", "england_coast")
+    assert doc["coverage"] == {"waters": 2, "with_samples": 1, "samples": 3} and [s["id"] for s in doc["sites"]] == ["ukd5300-41300"]
+    one = doc["sites"][0]
+    assert one["rows"] == [["2012-05-04T11:40", "<10", ""], ["2014-07-01T09:30", ">10000", ""], ["2022-06-01T10:00", "600", "110"]]
+    assert one["line"] == 500 and one["page"].endswith("profile.html?site=ukd5300-41300")
+    assert one["summary"] == {"samples": 3, "first": "2012-05-04", "last": "2022-06-01", "over_line": 2, "below_limit": 1,
+                              "above_limit": 1, "seasons": 3}
+    a, b, c = sh.site_samples("england_coast", one)
+    assert (a["ecoli"], a["q"], a["ie"], a["over"], a["reason"], a["src"]) == (10, "<", None, False, "statutory", ["archive"])
+    assert (b["q"], b["over"]) == (">", True) and (c["ecoli"], c["ie"], c["over"]) == (600, 110, True)
+    assert doc["credit"] == sh.CREDITS["england_coast"] and doc["claim"] == sh.CLAIM
+
+
+def test_the_committed_coast_file_is_this_contract_under_a_megabyte():
+    doc, why = sh.read("england_coast")
+    assert why is None, why
+    assert sh.FILES["england_coast"].stat().st_size < 1_000_000   # files over 1 MB stay out of git: it is gzipped
+    assert doc["coverage"]["samples"] == sum(s["summary"]["samples"] for s in doc["sites"]) == 98_218
+    assert doc["coverage"]["with_samples"] == len(doc["sites"]) == 407
+    assert doc["period"] == {"first": "2012-05-01", "last": "2026-09-26"}
+    assert {s["kind"] for s in doc["sites"]} == {"coast", "estuary"} and all(s["line"] == 500 for s in doc["sites"])
+    for s in doc["sites"]:
+        ts = [r[0] for r in s["rows"]]
+        assert ts == sorted(ts) and len(set(ts)) == len(ts) and all(t[5:7] in ("05", "06", "07", "08", "09") for t in ts)
+        assert all(sh.count(r[1]) for r in s["rows"]) and len(sh.site_samples("england_coast", s)) == s["summary"]["samples"]
+        # Enterococci from 2022 only: the earlier years' were not copied.
+        assert not any(r[2] for r in s["rows"] if r[0] < "2022")
+    assert doc["inputs"]["2012_2021"]["samples"] + doc["inputs"]["2022_2026"]["samples"] == 98_218
+
+
+def test_the_build_writes_the_coasts_index_and_a_file_a_water_and_the_card_links_them(tmp_path):
+    bs = _build_site()
+    h = bs.write_sample_histories(tmp_path)
+    assert h["england_coast"] == {"available": True, "waters": 407, "samples": 98_218, "last": "2026-09-26", "version": "1.0.0"}
+    out = tmp_path / "data" / "research" / "history"
+    index = json.loads((out / "england_coast.json").read_text())
+    assert index["nation"] == "england_coast" and not any("rows" in x for x in index["sites"]) and "inputs" in index
+    one = json.loads((out / "england_coast" / "ukd5300-41300.json").read_text())
+    assert one["name"] == "Ainsdale" and "rows" not in one and len(one["samples"]) == one["summary"]["samples"] == 274
+    from dipcast import coastal
+    snap = {"sites": [{"id": "ukd5300-41300", "name": "Ainsdale", "kind": "coast", "rating": None, "advice": {"state": "unavailable"}},
+                      {"id": "ukx0000-00000", "name": "Nowhere", "kind": "coast", "rating": None, "advice": {"state": "unavailable"}}]}
+    assert sh.attach(snap, "england_coast") == 1
+    lines = coastal.card_lines(snap["sites"][0], snap)
+    assert '<a href="samples.html#coast=ukd5300-41300">Every lab sample, 2012 to 2026 (274)</a>' in lines
+    assert not any("samples.html" in x for x in coastal.card_lines(snap["sites"][1], snap))

@@ -29,10 +29,12 @@ from pathlib import Path
 SCHEMA, MAJOR = "swimsignal.sample-history", "1"
 # 1.1.0 (Wales, 29 Nov 2026): the other 112 Welsh bathing waters added, their samples in the compact `rows`; nothing
 # that 1.0.0 had was changed or removed.
-VERSIONS = {"ireland": "1.0.0", "wales": "1.1.0"}
+VERSIONS = {"ireland": "1.0.0", "wales": "1.1.0", "england_coast": "1.0.0"}
 RESEARCH = Path(__file__).resolve().parents[2] / "data" / "research"
 RAW = Path(__file__).resolve().parents[2] / "data" / "raw"
 FILES = {n: RESEARCH / f"sample_history_{n}.v1.json" for n in ("ireland", "wales")}
+# England's coast is 3.2 MB as JSON, so it is committed gzipped (files over 1 MB stay out of git).
+FILES["england_coast"] = RESEARCH / "sample_history_england_coast.v1.json.gz"
 
 EPA = "https://data.epa.ie/bw/api/v1/"
 EPA_LOCATIONS, EPA_IN_SEASON, EPA_OUT_SEASON = EPA + "locations", EPA + "measurements/in-season", EPA + "measurements/out-season"
@@ -45,6 +47,7 @@ WALES_WATERS = (
     {"bw_id": "ukl1401-37650", "station": "S6020030", "name": "Llandeilo Swing Bridge", "river": "Tywi"},
 )
 NRW_PROFILE = "https://environment.data.gov.uk/wales/bathing-waters/profiles/profile.html?site={}"
+EA_PROFILE = "https://environment.data.gov.uk/bwq/profiles/profile.html?site={}"
 WQA_RECORD = "https://datamap.gov.wales/layers/geonode:nrw_water_quality_archive_stations/metadata_detail"
 NRW_SERVICE = "https://environment.data.gov.uk/wales/bathing-waters/"
 WQA_ECOLI, WQA_IE = "2348", "3723"   # "Escherichia coli : Confirmed : MF"; "Enterococci: Intestinal: Confirmed: MF"
@@ -62,8 +65,15 @@ CREDITS = {
                 "EPA's samples by water and date and draws them; the values are the EPA's, unchanged."),
     "wales": ("Contains Natural Resources Wales information © Natural Resources Wales and Database Right. All rights "
               "Reserved. Open Government Licence v3.0."),
+    "england_coast": ("Contains Environment Agency data, © Environment Agency copyright and/or database right, Open "
+                      "Government Licence v3.0."),
 }
 SOURCES = {
+    "england_coast": {"name": "Environment Agency Water Quality Archive, statutory bathing water samples",
+                      "publisher": "Environment Agency", "url": "https://environment.data.gov.uk/water-quality",
+                      "licence": "Open Government Licence v3.0",
+                      "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+                      "checked": "2026-11-13"},
     "ireland": {"name": "EPA Bathing Water Open Data API", "publisher": "Environmental Protection Agency (Ireland)",
                 "url": "https://data.epa.ie/api-list/bathing-water-open-data/", "licence": "CC BY 4.0",
                 "licence_url": "https://creativecommons.org/licenses/by/4.0/", "checked": "2026-11-13",
@@ -119,6 +129,22 @@ METHODS = {
               "'Statutory' samples were taken for the bathing-water rules; 'investigation' samples were planned surveys, "
               "including those of 2023 before either water had a bathing season."],
 }
+METHODS["england_coast"] = [
+    "Each sample is one the Environment Agency took for the bathing-water rules (its purpose code 'MS', statutory "
+    "monitoring) at the water's sampling point, as its Water Quality Archive lists it.",
+    "E. coli: the archive's determinand 2348, 'E. coli, confirmed, membrane filtration': the water is passed through a "
+    "filter and the colonies that grow are counted, per 100 ml.",
+    "Intestinal enterococci are given from 2022. For 2012 to 2021 only the E. coli counts were copied, so the table "
+    "says 'not given' there. The archive holds them.",
+    "Only samples taken from May to September are in this file. The bathing season in England runs from 15 May to 30 "
+    "September, and the first samples are taken shortly before it opens.",
+    "'<10' is below the lab's lower limit of 10 per 100 ml.",
+    "2020 has 1,320 samples, about a fifth of the other seasons' count, and the first is from July.",
+    "The 2022 to 2026 samples were copied from the archive on 13 November 2026 and the 2012 to 2021 ones on 25 November "
+    "2026.",
+]
+
+
 # 1.1.0: what the page says of the Welsh samples. The first sentence is about every water; the archive's sentences
 # (METHODS["wales"] above) are kept for the two river waters, the only ones with archive rows.
 METHODS_WALES_ALL = [
@@ -496,13 +522,53 @@ def read(nation: str, path: Path | None = None) -> tuple[dict | None, str | None
     p = Path(path or FILES[nation])
     if not p.is_file():
         return None, "no export in this build"
-    doc = json.loads(p.read_text())
+    doc = json.loads(_page_bytes(p))
     if doc.get("schema") != SCHEMA or str(doc.get("version", "")).split(".")[0] != MAJOR or doc.get("nation") != nation:
         return None, f"export is {doc.get('schema')} {doc.get('version')} for {doc.get('nation')}, not {SCHEMA} {MAJOR}.x"
     return doc, None
 
 
+def england_coast_site_samples(site: dict) -> list[dict]:
+    """An English coastal water's samples as the viewer reads them, from its compact `rows` ([time, E. coli,
+    enterococci]): each a statutory sample from the archive."""
+    out = []
+    for t, ec, ie_ in site["rows"]:
+        e, i = count(ec), count(ie_)
+        out.append({"t": t, "ecoli": _num(e[0]), "q": e[1], "ie": _num(i[0]) if i else None, "ie_q": i[1] if i else None,
+                    "reason": "statutory", "src": ["archive"], "over": over(e[0], e[1], site.get("line"))})
+    return out
+
+
+def export_england_coast(sites: list[dict], samples: dict[str, list[dict]], inputs: dict, fetched_at: str,
+                         rating_snapshot: str | None = None) -> dict:
+    """England's coastal and estuary bathing waters. `sites`: each {"id", "name", "kind", "rating"} in the EA's list;
+    `samples`: by site id, each {"t": local time to the minute, "ecoli", "q", "ie", "ie_q"} ("q" None, "<" or ">").
+    A water with no sample is left out. `inputs` says which files the samples were read from, with their hashes; no
+    request is made here."""
+    out = []
+    for x in sorted(sites, key=lambda s: s["name"].casefold()):
+        ss = sorted(samples.get(x["id"]) or [], key=lambda s: s["t"])
+        if not ss:
+            continue
+        ss = [{**s, "over": over(s["ecoli"], s["q"], 500)} for s in ss]
+        out.append({"id": x["id"], "name": x["name"], "kind": x["kind"], "line": 500, "rating": x.get("rating"),
+                    "page": EA_PROFILE.format(x["id"]), "summary": summary(ss, 500),
+                    "rows": [[s["t"], _cell(s["ecoli"], s["q"]), _cell(s.get("ie"), s.get("ie_q"))] for s in ss]})
+    return {"schema": SCHEMA, "version": VERSIONS["england_coast"], "nation": "england_coast",
+            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "fetched_at": fetched_at,
+            "period": {"first": min(s["summary"]["first"] for s in out), "last": max(s["summary"]["last"] for s in out)},
+            "source": SOURCES["england_coast"], "credit": CREDITS["england_coast"], "claim": CLAIM,
+            "qualifiers": QUALIFIERS, "methods": METHODS["england_coast"], "lines": {"coast": 500, "estuary": 500},
+            "rating_snapshot": rating_snapshot, "inputs": inputs,
+            "times": "Sample times as the archive gives them, to the minute, as local time in England.",
+            "rows_columns": ["time", "e_coli", "intestinal_enterococci"],
+            "coverage": {"waters": len(sites), "with_samples": len(out),
+                         "samples": sum(s["summary"]["samples"] for s in out)}, "sites": out}
+
+
 def site_samples(nation: str, site: dict) -> list[dict]:
+    if nation == "england_coast":
+        return england_coast_site_samples(site)
     return ireland_site_samples(site) if nation == "ireland" else wales_site_samples(site)
 
 
