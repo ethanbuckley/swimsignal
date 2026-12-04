@@ -78,3 +78,42 @@ fitted by `spills.py fit` at the commit above. 13,042 rows at 400 sites in 2024 
 and 216 over 500; 1,754 rows with a spill within 2 km in the 72 hours and 3,104 with one at 2 to 5 km. Coefficients
 (intercept, base logit, near, ring): enterococci −0.190, 1.010, 0.209, 0.141; E. coli −0.157, 1.004, 0.316, 0.101.
 No held-out sample had been joined to a spill record when this was pushed.
+
+## The held-out read, 4 December 2026: not shown
+
+Scored once (`docs/coastal-c2/result.json`, `reads.jsonl`), at the frozen file above.
+
+| | Rows | Over the line | AUC, base | AUC, with spills | Difference (95%) | Brier difference (95%) |
+|---|---|---|---|---|---|---|
+| **Enterococci over 185 (primary)** | 4,401 | 208 | 0.8066 | 0.8052 | **−0.0014 (−0.0111 to 0.0087)** | −0.00030 (−0.00102 to 0.00038) |
+| E. coli over 500 | 4,401 | 76 | 0.8729 | 0.8836 | 0.0107 (−0.0074 to 0.0343) | −0.00014 (−0.00053 to 0.00018) |
+
+**Verdict: not shown.** There were enough samples over the line to judge (208 against a floor of 150), and the
+interval for the primary sits across zero and is narrow: spills within 5 km moved the AUC by about one hundredth at
+most, either way. 105 beaches, 76 weeks, 761 rows with a spill within 2 km and 1,320 with one at 2 to 5 km.
+
+Reported, deciding nothing:
+
+- **By company, enterococci:** Northumbrian −0.0155 (−0.0330 to 0.0029) on 85 over the line; Wessex 0.0129 (0.0024
+  to 0.0245) on 89; United Utilities −0.0013 (−0.0219 to 0.0458) on 34. Wessex alone is above zero. That is one
+  subgroup of three, picked after the read, so it is a lead and not a finding.
+- **By company, E. coli:** Northumbrian −0.0025, Wessex 0.0378 (−0.0070 to 0.0947), United Utilities −0.0203
+  (−0.0373 to −0.0013).
+- **Within-beach rank correlation with the count:** 0.324 for C1e and 0.322 with spills; 0.302 for C1 and 0.306.
+- **Positions are not the reason.** On Northumbrian 2024, the company file's outfall coordinates and the overflow
+  table's positions give the same spill hours: correlation 0.9996 near and 0.9998 ring, the same 126 and 240 rows over
+  zero.
+
+**What it means.** On these coasts, rain over 24 and 72 hours already carries what recorded spill hours within 5 km
+would add. This agrees with November's whole-year result and now rests on seasons no spill model was fitted on. It
+does not show that sewage does not reach beaches: it shows that knowing an overflow nearby ran, beyond knowing it
+rained, does not help order the samples.
+
+**What follows** (the statement's second row): no C2 log is built for 2027. The open coastal question is where the
+water goes after the outfall, which needs currents (`docs/SEA-CURRENTS-SCOPING-2026-10.md`: a Copernicus Marine
+account, Ethan's step). The beach work that can move without it is C1 and C1e on forecast rain
+(`docs/COASTAL-C1-LEADS-STATEMENT-2026-12.md`).
+
+**Two dates above are wrong by minutes.** The statement's "23:55 UTC" and the freeze heading's "5 December" were
+written from a misread clock: the statement was pushed at 23:46 UTC on 4 December (commit 04052acd) and the freeze a
+moment later (7c8d3405). The order is as stated: statement, freeze, read.
