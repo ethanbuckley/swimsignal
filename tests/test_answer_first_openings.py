@@ -39,7 +39,7 @@ def test_organisations_opens_with_two_tasks_then_the_limit_then_the_full_limits(
                  '<span id="warn-figures">It misses most spills.',
                  "It sees monitored storm overflows only.",
                  "The level is about pollution only. Cold water, currents and high water stay in your own risk assessment.",
-                 "It covers rivers and lakes in England. Coasts are not forecast."):
+                 "It covers rivers and lakes in England, and some in Scotland as a trial. Coasts are not forecast."):
         assert said in body, said
     # Who the page is for is kept, under the tools' heading.
     assert at("<h2>Tools for planning a session</h2>") < at("One page for clubs, activity centres, Scouts and Guides leaders")

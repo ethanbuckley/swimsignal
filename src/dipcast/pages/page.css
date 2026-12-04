@@ -247,6 +247,7 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
     border:0; background:none; font:inherit; cursor:pointer;
     color:var(--muted); text-decoration:none; font-size:var(--fs-meta); font-weight:600; }
   .phone-nav > a:focus-visible, .phone-nav > button:focus-visible { outline-offset:-3px; border-radius:var(--radius); }
+  .phone-nav > button.on { color:var(--brand); box-shadow:inset 0 3px 0 var(--brand); }
   .phone-nav svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
 }
 @media screen and (max-width:959px) and (hover: hover) { .phone-nav > a:hover, .phone-nav > button:hover { background:var(--hover); } }
@@ -256,3 +257,4 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
   border:1px solid var(--line); border-radius:var(--radius); }
 .more-menu a { display:flex; align-items:center; min-height:44px; padding:0 16px; color:var(--ink); text-decoration:none; font-weight:600; }
 .more-menu li + li a { border-top:1px solid var(--line); }
+.more-menu a[aria-current] { color:var(--brand); }

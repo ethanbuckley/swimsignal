@@ -66,3 +66,16 @@ def test_the_header_and_the_bar_are_drawn_the_same_on_both():
     assert "repeat(5, minmax(0, 1fr))" in PAGE_CSS.split(".phone-nav { position:fixed")[1].split("}")[0]
     assert "min-height:56px" in PAGE_CSS and "min-height: 56px" in PREVIEW_CSS.split(".tabbar > a, .tabbar > button {")[1].split("}")[0]
     assert "width:22px; height:22px" in PAGE_CSS and ".tabbar .ic { width: 22px; height: 22px; }" in PREVIEW_CSS
+
+
+def test_on_one_of_more_s_pages_the_bar_marks_more_and_the_page():
+    # Below 960 px the header is the mark alone, so the bar is what says which page this is.
+    bar = bs.phone_nav("", "about.html")
+    assert '<button type="button" class="on" popovertarget="more-menu"' in bar
+    assert '<li><a href="about.html" aria-current="page">About</a></li>' in bar and bar.count("aria-current") == 1
+    assert 'class="on"' not in bs.phone_nav() and "aria-current" not in bs.phone_nav()
+    assert 'class="on"' not in bs.phone_nav("", "methods.html")                        # not one of More's pages
+    for name in ("about", "verification", "clubs", "feedback"):
+        out = bs.with_phone_nav((ROOT / f"src/dipcast/pages/{name}.html").read_text())
+        assert f'<li><a href="{name}.html" aria-current="page">' in out, name
+    assert ".phone-nav > button.on { color:var(--brand); box-shadow:inset 0 3px 0 var(--brand); }" in (ROOT / "src/dipcast/pages/page.css").read_text()

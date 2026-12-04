@@ -4070,3 +4070,38 @@ Follows "Ported: the overflows on the map" (4 December). New; reverses nothing.
   14,213 with a live reading, when the companies' feeds were read at 17:01. Zoom in for each one's name and
   status." The time is the build's poll, in UK time.
 - Not a level. No tile is read until zoom 10, and the index grows by about 16 bytes a discharging overflow.
+
+## The foot and the About page say the Scottish trial (4 December 2026)
+
+Marked **new**; words only. It follows "The coverage and method pages agree with the site" (1 December).
+
+The foot of 34 pages said "for river and lake swim spots in England", the About page opened the same way, and the
+organisations page said "It covers rivers and lakes in England." The forecast of 4 December lists 141 places, 20 of
+them in Scotland. Now:
+
+- **The foot:** "...for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley."
+- **About, its opening:** "...in England, and some Scottish rivers and lochs as a trial, not yet confirmed on live
+  data." The coverage page's own words.
+- **For organisations, "What it cannot do":** "It covers rivers and lakes in England, and some in Scotland as a trial.
+  Coasts are not forecast."
+
+No count of Scottish places is written in, so the pages do not go stale. The pages' descriptions for search engines
+still say England; they were left as they are.
+
+**Checked:** `tests/test_answer_first_openings.py` and the page tests. **Not checked:** the built pages in a browser
+(the change is one sentence in each).
+
+## More is marked on its own pages (4 December 2026)
+
+Marked **new**. It extends "One header and one phone bar on every page" (1 December) and reverses nothing.
+
+Below 960 px the header is the mark alone, so on Accuracy, About, For organisations and Feedback nothing said which
+page this was: no item in the bar was marked. On those four pages More now carries the bar's mark for the current
+place (the brand colour and the 3 px line, as the redesign's `.tabbar a[aria-current]`), and the page's own row in
+More's list is in the brand colour with `aria-current="page"`. `build_site.phone_nav(r, current)` takes the page from
+the header the page wrote, as `site_header` does. Feedback's own header gained a link marked current for this; the
+build replaces that header, so nothing else shows it.
+
+**Checked:** the About page written by `with_phone_nav` with the branch's `page.css`, in the browser pane at 390 px,
+More opened. `tests/test_site_nav.py`. **Not checked:** the other three pages in a browser, Safari's popover, a screen
+reader.

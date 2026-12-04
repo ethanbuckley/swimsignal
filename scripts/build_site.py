@@ -2987,16 +2987,19 @@ MORE_FALLBACK = "if(!('popover' in this)){this.setAttribute('aria-expanded',this
 MORE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>'
 
 
-def phone_nav(r: str = "") -> str:
-    """The phone's bar at the foot of a page: Today, Map, Plan, Saved and More."""
-    more = "".join(f'<li><a href="{r}{href}">{label}</a></li>' for href, label in MORE_LINKS)
+def phone_nav(r: str = "", current: str = "") -> str:
+    """The phone's bar at the foot of a page: Today, Map, Plan, Saved and More. On one of More's own pages (current is
+    its href) More is marked as where the reader is, and so is the page in More's list: below 960 px the header is
+    the mark alone, so nothing else on the page says which page this is."""
+    here = current in {href for href, _ in MORE_LINKS}
+    more = "".join(f'<li><a href="{r}{href}"{' aria-current="page"' if href == current else ""}>{label}</a></li>' for href, label in MORE_LINKS)
     return (
         '<nav class="phone-nav" aria-label="Main">'
         f'<a href="{r}index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Today</a>'
         f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
         f'<a href="{r}plan/" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>'
         f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a>'
-        f'<button type="button" popovertarget="more-menu" aria-label="More pages" onclick="{MORE_FALLBACK}">{MORE_ICON}More</button>'
+        f'<button type="button"{' class="on"' if here else ""} popovertarget="more-menu" aria-label="More pages" onclick="{MORE_FALLBACK}">{MORE_ICON}More</button>'
         f'<ul class="more-menu" id="more-menu" popover>{more}</ul></nav>'
     )
 
@@ -3025,9 +3028,10 @@ def with_phone_nav(page: str, r: str = "") -> str:
     """The page with the one header (site_header, in place of the header the page wrote, keeping the link it marked
     as current) and the phone's bar just before </body>."""
     m = TOP_HEADER.search(page)
+    current = header_current(m.group(0), r) if m else ""
     if m:
-        page = page[:m.start()] + site_header(r, header_current(m.group(0), r)) + page[m.end():]
-    return page.replace("</body>", phone_nav(r) + "</body>", 1)
+        page = page[:m.start()] + site_header(r, current) + page[m.end():]
+    return page.replace("</body>", phone_nav(r, current) + "</body>", 1)
 
 
 def with_share_meta(page: str, path: str, root: str) -> str:
@@ -3461,7 +3465,7 @@ def not_found_page(root: str) -> str:
         '<p class="lead">A spot changes address when it is renamed or removed, and a link can be copied or typed wrongly.</p>\n'
         f'<ul><li><a href="{r}">All spots</a>, each with its five-day forecast</li><li><a href="{r}saved/">Your saved spots</a></li>'
         f'<li><a href="{r}feedback.html?type=spot">Ask for a spot to be added</a></li></ul></main>\n'
-        f'<footer class="site-foot"><div class="rule"><p>{BRAND} is a free, non-commercial pollution risk forecast for river and lake swim spots in England, run by Ethan Buckley. A forecast, not a water test.</p>'
+        f'<footer class="site-foot"><div class="rule"><p>{BRAND} is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test.</p>'
         f'<p>{foot_links(r)}</p></div></footer></body></html>\n')
 
 
