@@ -4084,3 +4084,14 @@ Follows "A page for each bathing water outside the forecast" (4 December). New; 
 - A water with no position, or with nothing in reach, has no Nearby section. In a build from the live files 890 of
   906 pages have one.
 - The distances are from the sampling point, in a straight line, in the home page's words (`miles_said`).
+
+## A link opens the map on a named water (4 December 2026)
+
+New. A bathing water's page (`water/<id>/`) starts its Nearby section with "See this water on the map". The link is
+`?view=map#at=<lat>,<lon>`, and the map opens centred there at zoom 12, once.
+
+- The map still never moves to where the reader is ("The map's 'Near me' taken off again", 1 December). This link
+  carries the water's position, which the page already publishes, and nothing about the reader.
+- The position sits after the `#`, so it is not sent to the server and is not in the page's address for the counts.
+- A water with no known position has no link. A water with a position and nothing in reach has the link alone.
+- The map draws nothing extra for the link: the water is the small ring in the middle, and a tap on it opens its card.

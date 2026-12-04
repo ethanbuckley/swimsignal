@@ -216,20 +216,26 @@ def nearby(at: tuple[float, float] | None, own_id: str, spots: list[dict], place
     with a page and a position, as (id, name, (lat, lon)). Names, links and distances only: a level changes by the
     day and this page is written once a build, so none is given."""
     if at is None:
-        return {"spots": [], "waters": []}
+        return {"at": None, "spots": [], "waters": []}
     s = sorted((km_between(at, (p["lat"], p["lon"])), p) for p in spots if _number(p.get("lat")) and _number(p.get("lon")))
     w = sorted((km_between(at, pos), i, name, pos) for i, name, pos in placed if i != own_id)
-    return {"spots": [{"id": p["id"], "name": p["name"], "said": miles_said(at, (p["lat"], p["lon"]))}
+    return {"at": at,
+            "spots": [{"id": p["id"], "name": p["name"], "said": miles_said(at, (p["lat"], p["lon"]))}
                       for km, p in s[:3] if km <= NEAR_SPOTS_MILES * KM_PER_MILE],
             "waters": [{"id": i, "name": name, "said": miles_said(at, pos)}
                        for km, i, name, pos in w[:5] if km <= NEAR_WATERS_MILES * KM_PER_MILE]}
 
 
 def near_html(near: dict | None) -> list[str]:
-    """The Nearby section's lines, or none when nothing is near or no position is known."""
-    if not near or not (near["spots"] or near["waters"]):
+    """The Nearby section's lines: a link that opens the map on this water, then what is near it. None when no
+    position is known."""
+    if not near or not (near.get("at") or near["spots"] or near["waters"]):
         return []
     out = ['<h2>Nearby</h2>']
+    if near.get("at"):
+        lat, lon = near["at"]
+        out.append(f'<p><a href="?view=map#at={lat:.4f},{lon:.4f}">See this water on the map</a>, with the places '
+                   'SwimSignal forecasts and the other bathing waters around it.</p>')
     if near["spots"]:
         out += ['<p>The nearest rivers and lakes SwimSignal does forecast. Each page has its pollution risk for the next five days.</p>',
                 '<ul class="lines">' + "".join(
@@ -240,7 +246,8 @@ def near_html(near: dict | None) -> list[str]:
                 '<ul class="lines">' + "".join(
                     f'<li><a href="{FOLDER}/{escape(w["id"], quote=True)}/">{escape(w["name"])}</a>, {escape(w["said"])}</li>'
                     for w in near["waters"]) + '</ul>']
-    out.append('<p class="meta">Miles in a straight line from this water\'s sampling point.</p>')
+    if near["spots"] or near["waters"]:
+        out.append('<p class="meta">Miles in a straight line from this water\'s sampling point.</p>')
     return out
 
 

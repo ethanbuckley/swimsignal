@@ -154,10 +154,15 @@ def test_a_page_lists_what_is_near_with_no_level(tmp_path, directories):
     assert re.search(r"River Dee, Somewhere</a>, (under a mile|\d+ miles?) (north|south|east|west)", near)
     # A level changes by the day and the page is written once a build: none is given, in words or in colour.
     assert not re.search(r"high|low risk|moderate|lv-", near, re.I)
-    # With no forecast place and no other water in reach there is no Nearby section at all.
+    # A link opens the map on this water's own position (model.js parseAddress reads "#at=").
+    assert re.search(r'<a href="\?view=map#at=57\.\d{4},-2\.\d{4}">See this water on the map</a>', near)
+    # With no forecast place and no other water in reach the section holds the map link alone, with no line about miles.
     alone = {"scotland": {**directories["scotland"], "sites": [s for s in directories["scotland"]["sites"] if s["id"] == "sepa-233616"]}}
     bs.write_water_pages(tmp_path, alone, root=SITE, spots=[spots[1]])
-    assert "<h2>Nearby</h2>" not in (tmp_path / "water" / "sepa-233616" / "index.html").read_text()
+    only = (tmp_path / "water" / "sepa-233616" / "index.html").read_text().split("<h2>Nearby</h2>")[1].split("<h2>More waters</h2>")[0]
+    assert "See this water on the map" in only and "Miles in a straight line" not in only and "<ul" not in only
+    # A water with no known position has no Nearby section.
+    assert water_pages.near_html(water_pages.nearby(None, "x", spots, [])) == []
 
 
 def test_the_distance_words_match_the_home_pages():
