@@ -4281,3 +4281,10 @@ waters had moved.
 
 **Checked:** `tests/test_ratings_page.py`, the page in the browser pane at 375 px.
 **Not checked:** a real phone, a screen reader.
+
+## A closed water says "Closed", and the build says when ratings are behind (4 December 2026)
+
+- **New wording, one water:** Ilfracombe Tunnels Beach read "Historical rating unavailable". The Agency's catalogue
+  gives its 2026 classification as "Closed", so the card and page now say "2026 rating: Closed", the Agency's word.
+- **New build warning, no page change:** from 10 December, if no English (or Welsh) water has this year's rating, the
+  build log says so and names the three scripts to run. The 2026 ratings went unnoticed here until 4 December.

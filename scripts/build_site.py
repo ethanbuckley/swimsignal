@@ -6289,6 +6289,11 @@ def build(refresh: bool = True) -> dict:
     wales = fetch_wales()
     attach_typical(wales, "wales")   # committed past samples (scripts/export_typical_readings.py): no request
     rain_history.attach(wales, "wales")   # past samples by rain (scripts/coastal_c1/export_rain_history.py): no request
+    for label, snap in (("English", coastal), ("Welsh", wales)):
+        behind = coastal_module.stale_ratings(snap, pd.Timestamp.now(tz="Europe/London").date())
+        if behind:
+            announce(f"{label} bathing water ratings are {behind}'s: this year's are usually out by late November. "
+                     "Run scripts/refresh_coastal_catalogue.py, fetch_classifications.py and fetch_wales.py, and commit.")
     attach_rating_history(wales, coastal_module.WALES_RATINGS)   # each Welsh water's rating in every year since 2015: no request
     attach_history(wales, "wales")   # the link to every sample at each Welsh bathing water (sample_history.py): no request
     health["wales"] = {"state": wales["state"], "sites": len(wales["sites"]), "fetched_at": wales["fetched_at"],

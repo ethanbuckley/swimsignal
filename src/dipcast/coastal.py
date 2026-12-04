@@ -65,7 +65,7 @@ def parse(catalogue, predictions, now, advice_available=True):
         classification = value(assessment.get("complianceClassification", {}).get("name"))
         year = re.search(r"/year/(\d{4})\Z", uri(assessment))
         rating = {"value": classification, "year": int(year[1]), "source": uri(assessment)} \
-            if classification in {"Excellent", "Good", "Sufficient", "Poor"} and year else None
+            if classification in {"Excellent", "Good", "Sufficient", "Poor", "Closed"} and year else None
         advice = {"state": "unavailable" if not advice_available else "no_current_advice"}
         current = []
         for p in by_site.get(key, []):
@@ -326,6 +326,17 @@ def rating_history_line(rows):
     have = {y for y, _ in rows}
     gaps = [str(y) for y in range(rows[-1][0], rows[0][0]) if y not in have]
     return "Earlier ratings: " + ", ".join(parts) + (f'. None for {", ".join(gaps)}' if gaps else "")
+
+
+def stale_ratings(snapshot, today):
+    """The newest rating year in a directory when it is behind: from 10 December no water has this year's rating
+    (they come out in late November). None when the ratings are current, or the directory has none at all. The
+    build says so, because the official services refuse its runners and the ratings then come from a committed copy
+    that someone has to refresh (scripts/refresh_coastal_catalogue.py, fetch_classifications.py, fetch_wales.py)."""
+    years = [s["rating"]["year"] for s in (snapshot or {}).get("sites") or [] if s.get("rating")]
+    if not years or (today.month, today.day) < (12, 10):
+        return None
+    return max(years) if max(years) < today.year else None
 
 
 def earlier_ratings(site):
