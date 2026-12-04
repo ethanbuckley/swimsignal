@@ -3982,3 +3982,23 @@ showed it only under The place, four sections down. Ported, not new. "No score a
 - **Today only**, and only while the build marks the reading fresh. A gauge reading says nothing about Saturday.
 - **Not part of the pollution level.** The box sits apart from the answer, and The place keeps its longer line, with
   the distance to the gauge and "Not part of the level."
+
+## The foot and the About page say the Scottish trial (4 December 2026)
+
+Marked **new**; words only. It follows "The coverage and method pages agree with the site" (1 December).
+
+The foot of 34 pages said "for river and lake swim spots in England", the About page opened the same way, and the
+organisations page said "It covers rivers and lakes in England." The forecast of 4 December lists 141 places, 20 of
+them in Scotland. Now:
+
+- **The foot:** "...for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley."
+- **About, its opening:** "...in England, and some Scottish rivers and lochs as a trial, not yet confirmed on live
+  data." The coverage page's own words.
+- **For organisations, "What it cannot do":** "It covers rivers and lakes in England, and some in Scotland as a trial.
+  Coasts are not forecast."
+
+No count of Scottish places is written in, so the pages do not go stale. The pages' descriptions for search engines
+still say England; they were left as they are.
+
+**Checked:** `tests/test_answer_first_openings.py` and the page tests. **Not checked:** the built pages in a browser
+(the change is one sentence in each).
