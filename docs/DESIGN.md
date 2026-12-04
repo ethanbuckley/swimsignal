@@ -3947,3 +3947,25 @@ waters in Wales, Scotland and Ireland that are not listed here" (25 November) an
   about 50 kB. It is read with the towns, the first time someone searches, and never at page load. If it cannot be
   read the towns still work. It is on SwimSignal's own site, so rule 8 is unchanged.
 - The earlier version at `classic/` is unchanged.
+
+## The map shows bathing waters outside the forecast (4 December 2026)
+
+Follows "A page for each bathing water outside the forecast" and "The search finds bathing waters outside the
+forecast" (both 4 December). New. It reverses nothing: "The map, alerts, Plan and Saved" keeps its dots, its 26 px
+tap and its key in words, and the map still never moves to where you are.
+
+- **The fault.** The map showed 141 rivers and lakes and an empty coast. A reader looking at Cornwall saw nothing
+  within 20 miles of the sea, though the site holds a page for 906 bathing waters.
+- **Now** each of those waters with a position is a small hollow ring, ink on paper, drawn under the places' dots
+  (`PVMap.home`, `preview/map.js`). 4 px radius from zoom 8, 2.5 px further out, where full rings drew the coast as a
+  black line. All of them on one canvas.
+- **No level.** A ring is not a level dot: no fill from the level colours, and not the grey of "No level", which the
+  key gives a meaning. The key says "Small ring: a bathing water SwimSignal does not forecast". A test holds it.
+- **A tap.** A listed place within 26 px wins, as before. Otherwise the nearest ring within 20 px opens a card: the
+  water's name as a link to its page, its country, and "not forecast by SwimSignal. Its page shows what the official
+  source publishes, with dates." Otherwise the tap is a river or lake to forecast, as before.
+- **Clustering stays rejected** ("The map's dots, the list's key and the folds"). The rings carry no level, so
+  nothing is hidden by drawing them small.
+- **The file.** `water/index.json` (60 kB with positions; the 50 kB above was before them) is read once the map is
+  up, never at page load. Without it the map is as it was. It is SwimSignal's own file, so rule 8 is unchanged, and
+  the tiles asked for are the same ones.
