@@ -102,3 +102,16 @@ Owner: research sessions. Next check: the day this is scored.
 ---
 
 Results below this line.
+
+## Freeze, 4 December 2026
+
+Fitted by `scripts/coastal_c1/enterococci.py fit` at commit `b31b5a50`, after the statement was pushed.
+
+- File: `data/research/coastal/c1e_frozen.v1.json`
+- SHA-256: `2a350fab5c789e0504e21355e47460726f8b4b0567bac184209cd0a2ad7a417c`
+- Fit rows: 32,811 samples with an enterococci count at 404 sites, 2022 to 2026, all covered by rain; 1,295 over 185
+  (3.9%). 57 samples had no enterococci count and are left out.
+- C1e's rain coefficients, over 185: 0.574 on `log1p` of 24 hour rain, 0.099 on 72 hours. C1's for E. coli over 500
+  were 0.420 and 0.385.
+
+No 2012 to 2021 row has been joined to rain for scoring at this commit.
