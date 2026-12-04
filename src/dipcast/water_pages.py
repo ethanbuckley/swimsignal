@@ -13,6 +13,7 @@ into the coverage page.
 from __future__ import annotations
 
 import json
+import math
 import re
 from html import escape, unescape
 from pathlib import Path
@@ -173,9 +174,79 @@ def structured_data(nation: str, site: dict, url: str) -> str:
     return '<script type="application/ld+json">' + data.replace("<", "\\u003c") + "</script>"
 
 
-def body(nation: str, site: dict, snapshot: dict) -> str:
-    """The page's main content: the name, the caveat, the official link, the lines, what they are, where the rest of
-    the list is, the sources."""
+KM_PER_MILE = 1.609344
+NEAR_SPOTS_MILES, NEAR_WATERS_MILES = 25, 10
+COMPASS = ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west")
+
+
+def _number(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def position(nation: str, site: dict, points: dict | None = None) -> tuple[float, float] | None:
+    """Where the water is: the site's own latitude and longitude, or `points`' ({nation: {id: [lat, lon]}},
+    data/raw/bathing_water_points.json, the sampling points in England and Wales). None when neither gives one."""
+    at = [site.get("lat"), site.get("lon")]
+    if not all(_number(x) for x in at):
+        at = ((points or {}).get(nation) or {}).get(site.get("id")) or []
+    return (float(at[0]), float(at[1])) if len(at) == 2 and all(_number(x) for x in at) else None
+
+
+def km_between(a: tuple[float, float], b: tuple[float, float]) -> float:
+    r = math.pi / 180
+    h = (math.sin((b[0] - a[0]) * r / 2) ** 2
+         + math.cos(a[0] * r) * math.cos(b[0] * r) * math.sin((b[1] - a[1]) * r / 2) ** 2)
+    return 12742 * math.asin(math.sqrt(h))
+
+
+def miles_said(a: tuple[float, float], b: tuple[float, float]) -> str:
+    """"under a mile north" or "4 miles south-west": from a to b, in a straight line, as the home page says it
+    (preview/model.js, milesSaid and compass)."""
+    m = km_between(a, b) / KM_PER_MILE
+    r = math.pi / 180
+    y = math.sin((b[1] - a[1]) * r) * math.cos(b[0] * r)
+    x = math.cos(a[0] * r) * math.sin(b[0] * r) - math.sin(a[0] * r) * math.cos(b[0] * r) * math.cos((b[1] - a[1]) * r)
+    way = COMPASS[round(math.degrees(math.atan2(y, x)) % 360 / 45) % 8]
+    return f"{'under a mile' if m < 1 else f'{round(m)} mile' + ('' if round(m) == 1 else 's')} {way}"
+
+
+def nearby(at: tuple[float, float] | None, own_id: str, spots: list[dict], placed: list[tuple]) -> dict:
+    """What is near a water: up to 3 places SwimSignal forecasts within NEAR_SPOTS_MILES and up to 5 other bathing
+    waters within NEAR_WATERS_MILES, nearest first. spots: the build's spots (id, name, lat, lon). placed: every water
+    with a page and a position, as (id, name, (lat, lon)). Names, links and distances only: a level changes by the
+    day and this page is written once a build, so none is given."""
+    if at is None:
+        return {"spots": [], "waters": []}
+    s = sorted((km_between(at, (p["lat"], p["lon"])), p) for p in spots if _number(p.get("lat")) and _number(p.get("lon")))
+    w = sorted((km_between(at, pos), i, name, pos) for i, name, pos in placed if i != own_id)
+    return {"spots": [{"id": p["id"], "name": p["name"], "said": miles_said(at, (p["lat"], p["lon"]))}
+                      for km, p in s[:3] if km <= NEAR_SPOTS_MILES * KM_PER_MILE],
+            "waters": [{"id": i, "name": name, "said": miles_said(at, pos)}
+                       for km, i, name, pos in w[:5] if km <= NEAR_WATERS_MILES * KM_PER_MILE]}
+
+
+def near_html(near: dict | None) -> list[str]:
+    """The Nearby section's lines, or none when nothing is near or no position is known."""
+    if not near or not (near["spots"] or near["waters"]):
+        return []
+    out = ['<h2>Nearby</h2>']
+    if near["spots"]:
+        out += ['<p>The nearest rivers and lakes SwimSignal does forecast. Each page has its pollution risk for the next five days.</p>',
+                '<ul class="lines">' + "".join(
+                    f'<li><a href="spot/{escape(p["id"], quote=True)}/">{escape(p["name"])}</a>, {escape(p["said"])}</li>'
+                    for p in near["spots"]) + '</ul>']
+    if near["waters"]:
+        out += ['<p>Other bathing waters SwimSignal does not forecast, each with its own page of official records.</p>',
+                '<ul class="lines">' + "".join(
+                    f'<li><a href="{FOLDER}/{escape(w["id"], quote=True)}/">{escape(w["name"])}</a>, {escape(w["said"])}</li>'
+                    for w in near["waters"]) + '</ul>']
+    out.append('<p class="meta">Miles in a straight line from this water\'s sampling point.</p>')
+    return out
+
+
+def body(nation: str, site: dict, snapshot: dict, near: dict | None = None) -> str:
+    """The page's main content: the name, the caveat, the official link, the lines, what they are, what is nearby,
+    where the rest of the list is, the sources."""
     n = NATIONS[nation]
     href = escape(official_href(nation, site), quote=True)
     out = [f'<h1>{escape(site["name"])}</h1>',
@@ -189,6 +260,7 @@ def body(nation: str, site: dict, snapshot: dict) -> str:
            '<h2>On record for this water</h2>',
            '<ul class="lines">' + "".join(f"<li>{x}</li>" for x in lines(nation, site, snapshot)) + '</ul>',
            '<h2>What these lines are</h2>', *notes(nation, site, snapshot),
+           *near_html(near),
            '<h2>More waters</h2>',
            f'<p><a href="coverage.html#{n["fold"]}">{escape(n["all"])}</a>, on one page with a search. '
            '<a href="spots.html">The river and lake spots SwimSignal does forecast</a>.</p>',
@@ -196,11 +268,12 @@ def body(nation: str, site: dict, snapshot: dict) -> str:
     return "\n".join(out)
 
 
-def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", template: str | None = None) -> str:
+def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", template: str | None = None,
+         near: dict | None = None) -> str:
     """water/<id>/index.html for one water."""
     url = f"{root}{path(site)}"
     t, desc = title(nation, site), description(nation, site, snapshot)
-    main = body(nation, site, snapshot)
+    main = body(nation, site, snapshot, near)
     slots = {"title": escape(t), "mark": mark, "description": escape(desc), "body": main,
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
              "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url)) if root else "",
@@ -221,12 +294,9 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
     for nation, site, _ in waters(directories):
         if written is not None and site["id"] not in written:
             continue
-        at = [site.get("lat"), site.get("lon")]
-        if not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in at):
-            at = ((points or {}).get(nation) or {}).get(site["id"]) or []
-        ok = len(at) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in at)
+        at = position(nation, site, points)
         out.append([site["name"], site["id"], NATIONS[nation]["place"].removeprefix("the "),
-                    *([round(float(at[0]), 4), round(float(at[1]), 4)] if ok else [])])
+                    *([round(at[0], 4), round(at[1], 4)] if at else [])])
     return {"waters": out}
 
 

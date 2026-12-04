@@ -141,3 +141,30 @@ def test_the_names_file_for_the_search_lists_the_pages_written(tmp_path, directo
     assert {w[2] for w in doc["waters"]} == {"England", "Wales", "Scotland", "Republic of Ireland", "Northern Ireland"}
     for name, i, *_ in doc["waters"]:
         assert (tmp_path / "water" / i / "index.html").is_file() and name
+
+
+def test_a_page_lists_what_is_near_with_no_level(tmp_path, directories):
+    # Two forecast places: one 3 km from Aberdeen's beach, one in Cornwall, far outside the 25 miles.
+    spots = [{"id": "dee-near", "name": "River Dee, Somewhere", "lat": 57.17, "lon": -2.11, "days": [{"label": "high"}]},
+             {"id": "far", "name": "River Fowey, Golitha Falls", "lat": 50.49, "lon": -4.5}]
+    bs.write_water_pages(tmp_path, directories, root=SITE, spots=spots)
+    html = main_of((tmp_path / "water" / "sepa-233616" / "index.html").read_text())
+    near = html.split("<h2>Nearby</h2>")[1].split("<h2>More waters</h2>")[0]
+    assert '<a href="spot/dee-near/">River Dee, Somewhere</a>, ' in near and "far" not in near
+    assert re.search(r"River Dee, Somewhere</a>, (under a mile|\d+ miles?) (north|south|east|west)", near)
+    # A level changes by the day and the page is written once a build: none is given, in words or in colour.
+    assert not re.search(r"high|low risk|moderate|lv-", near, re.I)
+    # With no forecast place and no other water in reach there is no Nearby section at all.
+    alone = {"scotland": {**directories["scotland"], "sites": [s for s in directories["scotland"]["sites"] if s["id"] == "sepa-233616"]}}
+    bs.write_water_pages(tmp_path, alone, root=SITE, spots=[spots[1]])
+    assert "<h2>Nearby</h2>" not in (tmp_path / "water" / "sepa-233616" / "index.html").read_text()
+
+
+def test_the_distance_words_match_the_home_pages():
+    from dipcast import water_pages as wp
+    bude, summerleaze = (50.83, -4.54), (50.8305, -4.5537)
+    assert wp.miles_said(bude, summerleaze) == "under a mile west"
+    assert wp.miles_said((53.0, -1.0), (53.0 + 4 * 1.609344 / 111.19, -1.0)) == "4 miles north"
+    assert wp.miles_said((53.0, -1.0), (53.0 - 1.609344 / 111.19, -1.0)) == "1 mile south"
+    assert wp.position("england", {"id": "x"}, {"england": {"x": [50.1, -5.2]}}) == (50.1, -5.2)
+    assert wp.position("england", {"id": "x", "lat": True, "lon": 1}, {}) is None

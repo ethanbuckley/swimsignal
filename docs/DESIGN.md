@@ -4070,3 +4070,17 @@ Follows "Ported: the overflows on the map" (4 December). New; reverses nothing.
   14,213 with a live reading, when the companies' feeds were read at 17:01. Zoom in for each one's name and
   status." The time is the build's poll, in UK time.
 - Not a level. No tile is read until zoom 10, and the index grows by about 16 bytes a discharging overflow.
+
+## A bathing water's page says what is nearby (4 December 2026)
+
+Follows "A page for each bathing water outside the forecast" (4 December). New; reverses nothing.
+
+- **The fault.** A beach's page ended at the official record and a link to the whole list. A reader who wanted
+  somewhere SwimSignal does forecast, or the next beach along, had to go back and search.
+- **Now** a Nearby section sits after "What these lines are": up to three places SwimSignal forecasts within 25
+  miles, then up to five other bathing waters within 10 miles, nearest first, each a link with "5 miles north-east".
+- **No level.** A level changes by the day and this page is written once a build, so a forecast place is given by
+  name and distance only. Its own page has the level. A test holds it.
+- A water with no position, or with nothing in reach, has no Nearby section. In a build from the live files 890 of
+  906 pages have one.
+- The distances are from the sampling point, in a straight line, in the home page's words (`miles_said`).
