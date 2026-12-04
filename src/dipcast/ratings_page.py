@@ -49,6 +49,47 @@ def rows(coastal: dict | None, wales: dict | None, spots: list[dict] | None, wat
     return sorted((x for x in out if x["year"] == year), key=lambda x: x["name"].casefold())
 
 
+def years(coastal: dict | None, wales: dict | None, spots: list[dict] | None) -> dict:
+    """How many waters held each rating in each year held, for England (coast, estuary and inland together) and for
+    Wales: {"England": {2026: {"Excellent": 302, ...}, ...}, "Wales": {...}}. A year with no rating has no entry."""
+    out: dict = {"England": {}, "Wales": {}}
+    def add(nation: str, history) -> None:
+        for y, v in history or []:
+            v = str(v).title()
+            if v in ORDER:
+                year = out[nation].setdefault(int(y), dict.fromkeys(ORDER, 0))
+                year[v] += 1
+    for nation, snap in (("England", coastal), ("Wales", wales)):
+        for s in (snap or {}).get("sites") or []:
+            add(nation, s.get("rating_history"))
+    for r in spots or []:
+        add("England", (r.get("classification") or {}).get("history"))
+    return {k: v for k, v in out.items() if len(v) > 2}
+
+
+def _years(by_year: dict) -> list[str]:
+    """The section "Since <first year>": one table a nation, newest year first."""
+    if not by_year:
+        return []
+    first = min(min(v) for v in by_year.values())
+    out = [f"<h2>Each year since {first}</h2>",
+           '<p class="small">How many waters held each rating, with the share rated Poor. The list of designated '
+           "waters grows and shrinks, so compare the shares, not the counts. Only waters designated today are "
+           "counted: one taken off the list since is missing from its earlier years."
+           + (" England has no 2020 row: no ratings were made that year, when the pandemic cut sampling short."
+              if "England" in by_year and 2020 not in by_year["England"] and first < 2020 else "") + "</p>"]
+    for nation, rows_ in by_year.items():
+        out.append(f'<div class="tw"><table><thead><tr><th scope="col">{nation}</th><th scope="col">Rated</th>'
+                   + "".join(f'<th scope="col">{v}</th>' for v in ORDER) + '<th scope="col">Poor, share</th></tr></thead><tbody>')
+        for y in sorted(rows_, reverse=True):
+            c = rows_[y]
+            n = sum(c.values())
+            out.append(f'<tr><th scope="row">{y}</th><td>{n}</td>' + "".join(f"<td>{c[v]}</td>" for v in ORDER)
+                       + f'<td>{100 * c["Poor"] / n:.1f}%</td></tr>')
+        out.append("</tbody></table></div>")
+    return out
+
+
 def _name(x: dict) -> str:
     return f'<a href="{escape(x["href"], quote=True)}">{escape(x["name"])}</a>' if x["href"] else escape(x["name"])
 
@@ -66,8 +107,9 @@ def _by_group(items: list[dict], said) -> list[str]:
     return out
 
 
-def body(all_rows: list[dict]) -> str:
-    """The page's <main>. Empty when no rating is held: the build then writes no page."""
+def body(all_rows: list[dict], by_year: dict | None = None) -> str:
+    """The page's <main>. Empty when no rating is held: the build then writes no page. by_year: years()'s counts,
+    drawn as the last section before the sources; left out when not given."""
     if not all_rows:
         return ""
     year = all_rows[0]["year"]
@@ -108,6 +150,7 @@ def body(all_rows: list[dict]) -> str:
         out += [f"<h2>No rating in {year - 1} ({len(first)})</h2>",
                 '<p class="small">Mostly waters designated too recently to have had one.</p>',
                 *_by_group(first, lambda x: f': {x["now"]}')]
+    out += _years(by_year or {})
     out += ["<h2>Sources</h2>",
             '<p class="small">Contains Environment Agency data, © Environment Agency copyright and/or database right, '
             "and Natural Resources Wales information © Natural Resources Wales and Database Right, Open Government "

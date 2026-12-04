@@ -5897,7 +5897,7 @@ def write_ratings(site: Path, coastal: dict | None, wales: dict | None, spots: l
         rows = ratings_page.rows(coastal, wales, spots, set(water_ids or []), {s["id"] for s in spots})
         if not rows:
             return 0
-        slots = {"mark": MARK, "body": ratings_page.body(rows), "description": escape(ratings_page.description(rows)),
+        slots = {"mark": MARK, "body": ratings_page.body(rows, ratings_page.years(coastal, wales, spots)), "description": escape(ratings_page.description(rows)),
                  "title": f'Bathing water ratings, {rows[0]["year"]}: what changed'}
         page = ratings_page.TEMPLATE.read_text()
         page = re.sub(r"\{\{(\w+)\}\}", lambda m: slots[m.group(1)], page)
