@@ -70,3 +70,11 @@ so the primary measure is ranking.
   The Northumbrian 2024 check reports how far apart the two are.
 - These are records published afterwards, not a live feed. A pass supports the input, not an issue-time forecast.
 - A silent overflow and an unmonitored one both count as zero hours.
+
+## Freeze, 5 December 2026
+
+`data/research/coastal/c2_frozen.v1.json`, SHA-256 `23163357d8614c24fec155ebf6ea7398527449b5ee607e64ae8747cc377ca4a0`,
+fitted by `spills.py fit` at the commit above. 13,042 rows at 400 sites in 2024 and 2025 for each count; 486 over 185
+and 216 over 500; 1,754 rows with a spill within 2 km in the 72 hours and 3,104 with one at 2 to 5 km. Coefficients
+(intercept, base logit, near, ring): enterococci −0.190, 1.010, 0.209, 0.141; E. coli −0.157, 1.004, 0.316, 0.101.
+No held-out sample had been joined to a spill record when this was pushed.
