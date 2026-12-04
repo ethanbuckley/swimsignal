@@ -4301,3 +4301,11 @@ is poor, and should be shown on signs at the water" since the winter rule (`leve
   signs at the water". Semibold, as official advice against bathing is elsewhere ("in semibold before the sample").
 - No level and no colour. The words are the rule's, not a SwimSignal verdict.
 - The ratings page uses the same sentence.
+
+## The enterococci note says what was tested (4 December 2026)
+
+**Wording, one sentence, English beaches only.** The folded note under the rain lines said the model test "was on
+E. coli alone". A second frozen model, for enterococci over 185, has since been scored on the 2012 to 2021 samples
+(`docs/COASTAL-C1E-STATEMENT-2026-12.md`: supported, 9 of 10 seasons). The note now says so, and says why it is weaker
+evidence than the E. coli test: those counts had been looked at with rain first. Wales, Northern Ireland and the
+Republic keep "the test below was on E. coli alone". No probability is shown, and no beach has a forecast.

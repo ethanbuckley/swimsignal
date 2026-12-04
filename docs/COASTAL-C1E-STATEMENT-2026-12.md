@@ -115,3 +115,47 @@ Fitted by `scripts/coastal_c1/enterococci.py fit` at commit `b31b5a50`, after th
   were 0.420 and 0.385.
 
 No 2012 to 2021 row has been joined to rain for scoring at this commit.
+
+## The backtest, 4 December 2026: supported on unseen seasons
+
+Scored once at 20:44 UTC by `scripts/coastal_c1/enterococci.py backtest` at commit `bcad02b9`, the frozen file's hash
+checked first. The read is logged in `docs/coastal-c1e/reads.jsonl`; every figure is in `docs/coastal-c1e/result.json`.
+
+**Rows.** 65,350 statutory samples, May to September 2012 to 2021, at 403 sites, every one with an enterococci count
+and a covered rain window; 2,557 over 185 (3.9%). 2020 has 1,320 rows.
+
+| Check | Result | Rule | |
+|---|---|---|---|
+| C1e minus C0e, Brier, two-way interval (sites and seasons) | −0.00093 (−0.00158 to −0.00042) | wholly below 0 | pass |
+| Seasons with the difference below zero | 9 of 10 (2016: +0.00009) | 6 or more | pass |
+| Exceedances | 2,557 | 300 or more | enough |
+
+**Verdict: supported on unseen seasons.** Rain at the beach's ERA5-Land cell, over 24 and 72 hours, improves the
+chance of an enterococci result over 185 on seasons that played no part in fitting the model. Read with the
+statement's own caveat: the pooled after-rain shares for these seasons had been seen first, so this is strong
+development evidence, not a blind confirmation.
+
+**Reported, deciding nothing.**
+
+| | B0e pooled | Re site and month | C0e + last sample | C1e + rain |
+|---|---|---|---|---|
+| Brier | 0.03760 | 0.03708 | 0.03710 | 0.03618 |
+| AUC (two-way interval) | | 0.670 (0.646 to 0.695) | 0.674 (0.652 to 0.700) | **0.750 (0.726 to 0.770)** |
+
+- Brier skill of C1e against the pooled rate: 3.8%. Small, as C1's was (2.9%). **No probability is shown.**
+- Calibration of C1e: mean chance 4.03% against 3.91% observed (in the large +0.0011), slope 0.92. C0e's slope 0.77.
+- Site-only interval: −0.00115 to −0.00072.
+- 2015 to 2021 alone: −0.00076 (−0.00141 to −0.00027), 6 of 7 seasons below zero, 1,628 exceedances.
+- Over 100: −0.00204 (−0.00339 to −0.00098), 9 of 10 seasons, 4,533 exceedances.
+- The season that went the other way, 2016, is the one that did for C1 too.
+- The last sample adds nothing for enterococci on these rows: C0e's Brier is no better than Re's.
+
+**What follows** (the statement's "Supported" row):
+
+1. C1e joins the 2027 shadow as its own versioned log beside C1's. That needs its own statement before May 2027.
+   Owner: research sessions. Check by 1 April 2027.
+2. The page's enterococci-by-rain note now says what was tested and how it differs from the E. coli test (this PR).
+3. The lead-time test (`docs/COASTAL-C1-LEADS-STATEMENT-2026-12.md`) is for E. coli. If it supports C1 on forecast
+   rain, the same read for C1e is the next step, on the same fetched rain: no new request.
+
+Nothing on the site's forecasts changes. No beach has a forecast.
