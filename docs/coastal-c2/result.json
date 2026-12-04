@@ -1,0 +1,275 @@
+{
+ "commit": "7c8d34056d4e21177247e86e90b28eb1d77f1d09",
+ "ecoli": {
+  "Northumbrian": {
+   "auc_base": 0.8438368860055606,
+   "auc_c2": 0.8412882298424468,
+   "auc_difference": -0.0025486561631138382,
+   "auc_interval": [
+    -0.027177655341934923,
+    0.022701316410198055
+   ],
+   "brier_base": 0.013306309135665672,
+   "brier_c2": 0.013125267440724672,
+   "brier_difference": -0.00018104169494100042,
+   "brier_interval": [
+    -0.0008640681076056184,
+    0.00040811673708255366
+   ],
+   "exceedances": 26,
+   "rank_within_base": 0.24412275837553252,
+   "rank_within_c2": 0.23899552251683592,
+   "rows": 1852,
+   "rows_with_near_spill": 460,
+   "rows_with_ring_spill": 806,
+   "sites": 34,
+   "weeks": 73
+  },
+  "United Utilities": {
+   "auc_base": 0.8451778625360006,
+   "auc_c2": 0.8248618354479645,
+   "auc_difference": -0.020316027088036037,
+   "auc_interval": [
+    -0.037269908056724255,
+    -0.0012838506225111843
+   ],
+   "brier_base": 0.051788463306582364,
+   "brier_c2": 0.052533883541164283,
+   "brier_difference": 0.00074542023458192,
+   "brier_interval": [
+    -0.00047815190290012837,
+    0.0018632210565280066
+   ],
+   "exceedances": 29,
+   "rank_within_base": 0.5092994151222168,
+   "rank_within_c2": 0.5264950612750396,
+   "rows": 472,
+   "rows_with_near_spill": 93,
+   "rows_with_ring_spill": 227,
+   "sites": 25,
+   "weeks": 20
+  },
+  "Wessex": {
+   "auc_base": 0.8483416712988697,
+   "auc_c2": 0.8861172873818789,
+   "auc_difference": 0.03777561608300917,
+   "auc_interval": [
+    -0.006997771523727578,
+    0.09469520023693215
+   ],
+   "brier_base": 0.00973618326927498,
+   "brier_c2": 0.009423806571229449,
+   "brier_difference": -0.0003123766980455307,
+   "brier_interval": [
+    -0.0006324250592029533,
+    -7.461002233041278e-05
+   ],
+   "exceedances": 21,
+   "rank_within_base": 0.2304094431579749,
+   "rank_within_c2": 0.23370550077007723,
+   "rows": 2077,
+   "rows_with_near_spill": 208,
+   "rows_with_ring_spill": 287,
+   "sites": 46,
+   "weeks": 76
+  },
+  "all": {
+   "auc_base": 0.8729388500152114,
+   "auc_c2": 0.883629449345908,
+   "auc_difference": 0.010690599330696604,
+   "auc_interval": [
+    -0.007412757198105061,
+    0.03426137918808772
+   ],
+   "brier_base": 0.015748578016415323,
+   "brier_c2": 0.015604915832786913,
+   "brier_difference": -0.00014366218362841035,
+   "brier_interval": [
+    -0.000531845632077048,
+    0.00017822212156083024
+   ],
+   "exceedances": 76,
+   "rank_within_base": 0.3019335010089653,
+   "rank_within_c2": 0.3058170368471335,
+   "rows": 4401,
+   "rows_with_near_spill": 761,
+   "rows_with_ring_spill": 1320,
+   "sites": 105,
+   "weeks": 76
+  },
+  "rows_by_year": {
+   "2020": 256,
+   "2021": 1169,
+   "2022": 1252,
+   "2023": 1724
+  },
+  "spills": {
+   "Northumbrian": {
+    "overflows": 1486,
+    "sites": 34,
+    "sites_with_none_within_5km": 0
+   },
+   "United Utilities": {
+    "overflows": 1943,
+    "sites": 25,
+    "sites_with_none_within_5km": 0
+   },
+   "Wessex": {
+    "overflows": 1171,
+    "sites": 46,
+    "sites_with_none_within_5km": 0
+   }
+  }
+ },
+ "enterococci": {
+  "Northumbrian": {
+   "auc_base": 0.7514697559838877,
+   "auc_c2": 0.7359499317553846,
+   "auc_difference": -0.015519824228503065,
+   "auc_interval": [
+    -0.03300213105809258,
+    0.002918807502367776
+   ],
+   "brier_base": 0.041447281461252115,
+   "brier_c2": 0.041429058282903615,
+   "brier_difference": -1.8223178348500402e-05,
+   "brier_interval": [
+    -0.0014023381457599318,
+    0.0012665475962506676
+   ],
+   "exceedances": 85,
+   "rank_within_base": 0.2719278366706269,
+   "rank_within_c2": 0.25316111391588075,
+   "rows": 1852,
+   "rows_with_near_spill": 460,
+   "rows_with_ring_spill": 806,
+   "sites": 34,
+   "weeks": 73
+  },
+  "United Utilities": {
+   "auc_base": 0.8004297609454741,
+   "auc_c2": 0.799153908138598,
+   "auc_difference": -0.0012758528068761432,
+   "auc_interval": [
+    -0.021854443424166262,
+    0.045824662498048147
+   ],
+   "brier_base": 0.06144753285474953,
+   "brier_c2": 0.06202552733330339,
+   "brier_difference": 0.0005779944785538615,
+   "brier_interval": [
+    -0.000575919453026618,
+    0.001778330594342982
+   ],
+   "exceedances": 34,
+   "rank_within_base": 0.45102958091909906,
+   "rank_within_c2": 0.45672057822250733,
+   "rows": 472,
+   "rows_with_near_spill": 93,
+   "rows_with_ring_spill": 227,
+   "sites": 25,
+   "weeks": 20
+  },
+  "Wessex": {
+   "auc_base": 0.8494336807361019,
+   "auc_c2": 0.8622917278954627,
+   "auc_difference": 0.012858047159360786,
+   "auc_interval": [
+    0.0024331410156536613,
+    0.024524504805809377
+   ],
+   "brier_base": 0.037857389725886,
+   "brier_c2": 0.037112496511577074,
+   "brier_difference": -0.0007448932143089282,
+   "brier_interval": [
+    -0.0013733639466375278,
+    -0.0001948499510455581
+   ],
+   "exceedances": 89,
+   "rank_within_base": 0.29192421982688654,
+   "rank_within_c2": 0.29817317070655863,
+   "rows": 2077,
+   "rows_with_near_spill": 208,
+   "rows_with_ring_spill": 287,
+   "sites": 46,
+   "weeks": 76
+  },
+  "all": {
+   "auc_base": 0.8066167972261462,
+   "auc_c2": 0.8052087728631969,
+   "auc_difference": -0.0014080243629492895,
+   "auc_interval": [
+    -0.011071967673692087,
+    0.008720387714409025
+   ],
+   "brier_base": 0.04189806844679525,
+   "brier_c2": 0.041600845284208654,
+   "brier_difference": -0.0002972231625865962,
+   "brier_interval": [
+    -0.0010183088592138766,
+    0.00038495750950932656
+   ],
+   "exceedances": 208,
+   "rank_within_base": 0.3236334217498912,
+   "rank_within_c2": 0.32157004817786317,
+   "rows": 4401,
+   "rows_with_near_spill": 761,
+   "rows_with_ring_spill": 1320,
+   "sites": 105,
+   "weeks": 76
+  },
+  "rows_by_year": {
+   "2020": 256,
+   "2021": 1169,
+   "2022": 1252,
+   "2023": 1724
+  },
+  "spills": {
+   "Northumbrian": {
+    "overflows": 1486,
+    "sites": 34,
+    "sites_with_none_within_5km": 0
+   },
+   "United Utilities": {
+    "overflows": 1943,
+    "sites": 25,
+    "sites_with_none_within_5km": 0
+   },
+   "Wessex": {
+    "overflows": 1171,
+    "sites": 46,
+    "sites_with_none_within_5km": 0
+   }
+  }
+ },
+ "frozen_sha256": "23163357d8614c24fec155ebf6ea7398527449b5ee607e64ae8747cc377ca4a0",
+ "models": {
+  "ecoli": [
+   -0.1572704854672001,
+   1.0042719366202733,
+   0.3158925278798381,
+   0.10055375842283695
+  ],
+  "enterococci": [
+   -0.18988734749264596,
+   1.0104629181992923,
+   0.20900657681904591,
+   0.14059078403083106
+  ]
+ },
+ "position_check_northumbrian_2024": {
+  "near_corr": 0.9995754210985945,
+  "near_rows_over_zero": [
+   126,
+   126
+  ],
+  "ring_corr": 0.9997724215105317,
+  "ring_rows_over_zero": [
+   240,
+   240
+  ],
+  "rows": 560
+ },
+ "read_at": "2026-12-04T23:47:03+00:00",
+ "verdict": "not shown"
+}
