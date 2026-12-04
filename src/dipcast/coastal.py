@@ -376,7 +376,7 @@ def card_lines(site, snapshot, none=False):
     dates (left out when `none`: no site has any), the latest sample, the past samples, the rain lines, the water
     temperature and the overflows nearby. The coverage page's row and the water's own page (water_pages.py) both
     print these, so the two cannot differ."""
-    from dipcast import rain_history, typical
+    from dipcast import rain_history, sample_history, typical
     rating, advice = site["rating"], site["advice"]
     historical = f'{rating["year"]} rating: {rating["value"]}' if rating else "Historical rating unavailable"
     lines = [f'{escape(site["kind"].title())} · {escape(historical)}']
@@ -390,6 +390,9 @@ def card_lines(site, snapshot, none=False):
     if site.get("typical"):
         lines.append(escape(typical.line(site["typical"])))
     lines += rain_history.card_lines(site, snapshot)
+    if site.get("history"):   # every sample since 2012 on the shared sample viewer (sample_history.py)
+        lines.append(f'<a href="samples.html#coast={escape(site["id"], quote=True)}">'
+                     f'{escape(sample_history.history_line(site["history"]))}</a>')
     water = water_line(site)
     if water:
         lines.append(escape(water))

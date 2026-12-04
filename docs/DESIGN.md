@@ -4105,3 +4105,87 @@ build replaces that header, so nothing else shows it.
 **Checked:** the About page written by `with_phone_nav` with the branch's `page.css`, in the browser pane at 390 px,
 More opened. `tests/test_site_nav.py`. **Not checked:** the other three pages in a browser, Safari's popover, a screen
 reader.
+
+## A bathing water's page says what is nearby (4 December 2026)
+
+Follows "A page for each bathing water outside the forecast" (4 December). New; reverses nothing.
+
+- **The fault.** A beach's page ended at the official record and a link to the whole list. A reader who wanted
+  somewhere SwimSignal does forecast, or the next beach along, had to go back and search.
+- **Now** a Nearby section sits after "What these lines are": up to three places SwimSignal forecasts within 25
+  miles, then up to five other bathing waters within 10 miles, nearest first, each a link with "5 miles north-east".
+- **No level.** A level changes by the day and this page is written once a build, so a forecast place is given by
+  name and distance only. Its own page has the level. A test holds it.
+- A water with no position, or with nothing in reach, has no Nearby section. In a build from the live files 890 of
+  906 pages have one.
+- The distances are from the sampling point, in a straight line, in the home page's words (`miles_said`).
+
+## A link opens the map on a named water (4 December 2026)
+
+New. A bathing water's page (`water/<id>/`) starts its Nearby section with "See this water on the map". The link is
+`?view=map#at=<lat>,<lon>`, and the map opens centred there at zoom 12, once.
+
+- The map still never moves to where the reader is ("The map's 'Near me' taken off again", 1 December). This link
+  carries the water's position, which the page already publishes, and nothing about the reader.
+- The position sits after the `#`, so it is not sent to the server and is not in the page's address for the counts.
+- A water with no known position has no link. A water with a position and nothing in reach has the link alone.
+- The map draws nothing extra for the link: the water is the small ring in the middle, and a tap on it opens its card.
+
+## A bathing water's page folds its long notes (4 December 2026)
+
+Changes one line of "A page for each bathing water outside the forecast" (4 December): "What these lines are" printed
+every note in view. Now the dated notes stay in view (when the lines were read, what could not be fetched, what a
+sample is) and the long ones on how a kind of line is worked out go under one fold, `details.fold`, named for the
+lines it covers: "How the past-sample, rain and overflow lines are worked out".
+
+- Why: on Ainsdale at 375 px the notes ran to about three screens of small print between the water's lines and
+  Nearby. The page is 3,004 px tall folded and 3,856 px open (measured).
+- Every sentence is kept. This follows "A row says one sentence and folds the rest" and the fold's own rule: one name
+  per fold, said in full.
+- A page whose lines need no long note (Scotland's) has no fold.
+
+**Checked:** Ainsdale at 375 px in the browser pane; `tests/test_water_pages.py`. **Not checked:** print (a closed
+fold prints closed), a screen reader.
+
+## Every lab sample at England's beaches, on the sample page (4 December 2026)
+
+New data on a page already decided (`samples.html`, "Ported: what the level rests on, lab results and the evidence
+timeline"). Nothing about the page's layout changes.
+
+- **A fourth choice in "Where":** "England: coast and estuaries", after England's inland waters. 407 waters, 98,218 of
+  the Environment Agency's statutory samples, May to September, 2012 to 2026. Its list is grouped by the council area the EA files each water under (Cornwall, Sefton), as
+  Ireland's is by county.
+- **The EA's rating and profile come first** for each water, then the counts, a chart a season and every sample, the
+  order Wales and Ireland already have. "SwimSignal makes no forecast here."
+- **One new line on each coastal card** on the coverage page, and so on each water's own page: "Every lab sample, 2012
+  to 2026 (274)", after the "by rain" lines. It links to `samples.html#coast=<id>`. Extends "A page for each bathing
+  water outside the forecast" (4 December): the line is the row's, printed by `coastal.card_lines`.
+- **No level, no colour, no estimate**, as for Wales and Ireland. Dots over the line are filled; the line is the
+  coastal "sufficient" line, 500.
+- Intestinal enterococci read "not given" before 2022: only E. coli was copied for those years, and the page says so.
+
+**Checked:** Ainsdale at 375 px in the browser pane (15 season charts, 274 rows, no sideways scroll, measured);
+`tests/test_sample_history.py`, `tests/site_samples.test.cjs`. **Not checked:** a real phone, a screen reader, the
+picker with 361 coast names on iOS.
+
+## A bathing water's page draws its recent samples (4 December 2026)
+
+Changes one line of "A page for each bathing water outside the forecast" (4 December): "The page adds no figure of
+its own". It now adds one drawing, of the source's own samples.
+
+- **New:** "Samples, 2022 to 2026", after the water's lines and before "What these lines are". One panel a season,
+  the last five seasons with a sample, May to September. 761 of the 906 pages have one: England's coast and
+  estuaries, Wales and the Republic of Ireland, the three sets with a sample history. Scotland and Northern Ireland
+  have none, so no figure.
+- **The sample page's own marks, smaller** (`samples.js`, `samplesChart`): a scale from 10 to 10,000, a decade a step;
+  the "sufficient" line dashed (500 coastal, 900 inland, none where the kind of water is not settled); a hollow dot
+  for a count given only as a limit. Drawn at build time as SVG, so the page still has no script for it.
+- **Brand ink only.** No level colour: a dot over the line is the same ink as one under it. A test refuses level words
+  and level classes inside the figure.
+- **The caption** says what a dot, a panel, the scale, the line and a hollow dot are, ends "Past samples, not today's
+  water", and links to every sample on the sample page.
+- No dot has a tooltip: the dates are one tap away on the sample page, and 100 titles would add about 6 kB a page.
+
+**Checked:** Ainsdale at 375 px in the browser pane (100 dots, no sideways scroll, measured);
+`tests/test_water_pages.py`. **Not checked:** a real phone, a screen reader, dark mode, a water whose lab counts from 1
+(drawn at the foot of the scale, as 10).

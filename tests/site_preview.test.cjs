@@ -1032,3 +1032,12 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
   assert.match(APP, /<p class="mapkey ovkey" id="ovkey" hidden>/); assert.match(APP, /el\.hidden = !total && !all/);
   assert.match(MAP, /if \(hit\) \{ hit\.openPopup\(\); return; \}/);
 });
+
+test('a link can open the map on a named water, and only on the map view', () => {
+  const at = M.parseAddress('/', '?view=map', '/', '#at=50.8305,-4.5537');
+  assert.equal(at.view, 'map'); assert.deepEqual(at.at, [50.8305, -4.5537]);
+  assert.equal(M.parseAddress('/', '?view=map', '/', '#at=10,10').at, undefined);        // outside Britain and Ireland
+  assert.equal(M.parseAddress('/', '', '/', '#at=50.8305,-4.5537').at, undefined);        // not the map
+  assert.equal(M.parseAddress('/', '?view=map', '/', '#at=<script>').at, undefined);
+  assert.match(read('app.js'), /if \(route\.at && mapAt !== route\.at\.join\(\)\) \{ mapAt = route\.at\.join\(\); window\.PVMap\.homeTo\(\{ lat: route\.at\[0\], lon: route\.at\[1\] \}, 12\); \}/);
+});

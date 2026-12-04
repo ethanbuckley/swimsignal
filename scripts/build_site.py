@@ -3824,7 +3824,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_profiles(site, paged, token, root=root)   # spot/<id>/profile/, from data/upstream/
     overflow_ids = write_overflow_pages(site, paged, token, root=root, generated=generated)   # overflow/<id>/, from the same files
     water_ids = write_water_pages(site, {"england": coastal, "wales": wales, "scotland": scotland, "ireland": ireland,
-                                         "northern_ireland": northern_ireland}, token, root=root)   # water/<id>/, the coverage page's rows
+                                         "northern_ireland": northern_ireland}, token, root=root, spots=paged)   # water/<id>/, the coverage page's rows
     write_every_spot(site, paged, root, token)   # spots.html, the spots' pages as plain links
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
@@ -4977,7 +4977,7 @@ def write_samples(site: Path, token: str | None = None, root: str | None = None,
 # data/research/history/<nation>.json, every water without its samples, and data/research/history/<nation>/<id>.json,
 # one water whole. Observations only: no estimate beside them. A file of another schema or major version is not
 # published, and the index says why. Only data/research/history/ is cleared.
-HISTORY_NATIONS = ("ireland", "wales")
+HISTORY_NATIONS = ("ireland", "wales", "england_coast")   # england_coast: the EA's coastal and estuary waters, 2012 on (scripts/export_sample_history_england.py)
 HISTORY_ID = re.compile(r"[A-Za-z0-9_-]{4,40}")
 
 
@@ -5799,7 +5799,8 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
     return sorted(found)
 
 
-def write_water_pages(site: Path, directories: dict, token: str | None = None, root: str | None = None) -> list[str]:
+def write_water_pages(site: Path, directories: dict, token: str | None = None, root: str | None = None,
+                      spots: list[dict] | None = None) -> list[str]:
     """water/<id>/index.html for every bathing water in the coverage page's five directories (water_pages.py): the
     row's own lines on a page with an address, so a beach can be linked and found by its name. directories:
     {nation: snapshot or None}. A water whose page cannot be written is announced and left out; nothing here stops
@@ -5808,9 +5809,25 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     root = root or site_url()
     shutil.rmtree(site / water_pages.FOLDER, ignore_errors=True)   # a water a source drops loses its page
     template, ids, failed = water_pages.TEMPLATE.read_text(), [], []
+    try:
+        points = json.loads(BATHING_WATER_POINTS.read_text())
+    except (OSError, ValueError):
+        points = {}   # England and Wales then have no position: found by name only, and no Nearby section
+    # Each water's Nearby section: the forecast places and the other waters near it (spots: those with a page).
+    where = {w["id"]: water_pages.position(n, w, points) for n, w, _ in water_pages.waters(directories)}
+    placed = [(w["id"], w["name"], where[w["id"]]) for _, w, _ in water_pages.waters(directories) if where[w["id"]]]
+    # Each water's samples figure, from the committed sample histories (sample_history.py): no request.
+    from dipcast import sample_history as sh
+    histories = {}
+    for nation, (key, _) in water_pages.HISTORY_KEYS.items():
+        doc, why = sh.read(key)
+        histories[nation] = {} if why else {x["id"]: (key, x) for x in doc["sites"]}
     for nation, water, snapshot in water_pages.waters(directories):
         try:
-            html = water_pages.page(nation, water, snapshot, MARK, root=root, template=template)
+            near = water_pages.nearby(where[water["id"]], water["id"], spots or [], placed)
+            key, held = histories.get(nation, {}).get(water["id"], (None, None))
+            history = {"samples": sh.site_samples(key, held), "line": held.get("line")} if held else None
+            html = water_pages.page(nation, water, snapshot, MARK, root=root, template=template, near=near, history=history)
         except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
             failed.append(f"{water.get('id')}: {e}")
             continue
@@ -5820,10 +5837,6 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     if failed:
         announce(f"{len(failed)} bathing-water pages not written: {'; '.join(failed[:5])}")
     if ids:   # the names, for the home page's search (preview/app.js, findWaters): read only when someone searches
-        try:
-            points = json.loads(BATHING_WATER_POINTS.read_text())
-        except (OSError, ValueError):
-            points = {}   # the English and Welsh waters are then found by name only
         (site / water_pages.FOLDER / "index.json").write_text(json.dumps(water_pages.index(directories, set(ids), points),
                                                                          ensure_ascii=False, separators=(",", ":")))
     return ids
@@ -6214,6 +6227,7 @@ def build(refresh: bool = True) -> dict:
     from dipcast.coastal import fetch as fetch_coastal
     # The latest statutory sample at each site from the EA's archive, kept six hours in the cache.
     coastal = attach_samples(fetch_coastal(), cache=config.CACHE / "coastal_samples.json")
+    attach_history(coastal, "england_coast")   # the link to every sample since 2012 at each coastal water (sample_history.py): no request
     n_coastal_typical = attach_coastal_typical(coastal)   # a committed export: no request
     from dipcast import rain_history
     n_coastal_rain = rain_history.attach(coastal, "england")   # a committed export: no request
