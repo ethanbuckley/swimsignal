@@ -1010,3 +1010,20 @@ test('a picked area opens on its own name and count, and a phone moves a focused
   assert.match(JS, /const top = \(e\.target\.closest\('\.field'\) \|\| e\.target\)\.getBoundingClientRect\(\)\.top; if \(top > 16\) window\.scrollTo\(0, window\.scrollY \+ top - 12\);/);
   assert.match(JS, /\$\{S\.rows\.length \|\| many \? dayTabsHtml\(plainTabs\(\), day, 'Day shown', d => link\(\{ view: 'saved', day: d \}\)\) : ''\}/, 'no day to pick on Saved with nothing saved');
 });
+
+test('zoomed in, the map shows the monitored overflows by tile, never drawing an unknown one as quiet', () => {
+  const MAP = read('map.js'), APP = read('app.js');
+  // By tile and only when zoomed in: the whole file is 6 MB.
+  assert.match(MAP, /if \(HOME\.map\.getZoom\(\) < OV_ZOOM\) \{ off\(\); return; \}/); assert.match(MAP, /const OV_ZOOM = 10/);
+  assert.match(MAP, /fetch\(`data\/overflows\/\$\{k\}\.json`\)/); assert.doesNotMatch(MAP + APP, /overflows\.geojson/);
+  // The mark and the words are Upstream's own (model.js markOf, statusSaid), so a stale "not discharging" is 'unknown'.
+  assert.match(APP, /mark: p => P\.markOf\(p, now\(\)\)/); assert.match(APP, /P\.statusSaid\(p, now\(\)\)/);
+  const NOW2 = Date.parse('2026-12-04T12:00:00Z');
+  assert.equal(M.markOf({ status: 1 }, NOW2), 'spilling');
+  assert.equal(M.markOf({ status: 0, data_state: 'live', feed_updated_at: '2026-12-04T11:00:00Z' }, NOW2), 'quiet');
+  assert.equal(M.markOf({ status: 0, data_state: 'live', feed_updated_at: '2026-12-03T11:00:00Z' }, NOW2), 'unknown');
+  assert.equal(M.markOf({ status: -1 }, NOW2), 'unknown');
+  // The key and the count show only while overflows are drawn, and a tap on one is not read as a tap on the water.
+  assert.match(APP, /<p class="mapkey ovkey" id="ovkey" hidden>/); assert.match(APP, /el\.hidden = !total/);
+  assert.match(MAP, /if \(hit\) \{ hit\.openPopup\(\); return; \}/);
+});
