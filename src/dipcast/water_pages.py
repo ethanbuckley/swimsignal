@@ -278,14 +278,11 @@ HISTORY_KEYS = {"england": ("england_coast", "coast"), "wales": ("wales", "wales
                 "northern_ireland": ("northern_ireland", "ni")}
 
 
-def samples_figure(samples: list[dict] | None, line: int | None, href: str = "", total: str = "") -> list[str]:
-    """The figure's HTML lines, or none without a May-to-September sample. samples: each {"t", "ecoli", "q"} as the
-    sample histories give them (sample_history.site_samples). href and total: the link to every sample and its text."""
-    pts = [x for x in samples or [] if isinstance(x.get("ecoli"), int | float) and str(x.get("t", ""))[5:7] in ("05", "06", "07", "08", "09")]
-    years = sorted({int(x["t"][:4]) for x in pts})[-FIGURE_SEASONS:]
-    pts = [x for x in pts if int(x["t"][:4]) in years]
-    if not pts:
-        return []
+IE_LINES = {500: 185, 900: 330}   # the "sufficient" standard's intestinal enterococci line beside its E. coli one
+
+
+def _chart(pts: list[dict], years: list[int], line: int | None, key: str, qkey: str, name: str) -> tuple[str, int]:
+    """One bacterium's panels as an svg, and how many of its dots are limits. pts: samples with a number under `key`."""
     w, left, right, top, scale, band, gap = 340, 30, 2, 6, 75, 12, 6
     pw = (w - left - right - gap * (len(years) - 1)) / len(years)
     h = top + scale + band + 18
@@ -297,7 +294,7 @@ def samples_figure(samples: list[dict] | None, line: int | None, href: str = "",
         t = x["t"]
         day = (int(t[5:7]) - 5) * 30.6 + int(t[8:10])   # days from 1 May, near enough for a dot 5 px wide
         px = left + years.index(int(t[:4])) * (pw + gap) + 3 + (pw - 6) * min(1.0, day / 153)
-        py = top + scale + band / 2 + 1 if x.get("q") == "<" else top - 1 if x.get("q") == ">" else yv(x["ecoli"])
+        py = top + scale + band / 2 + 1 if x.get(qkey) == "<" else top - 1 if x.get(qkey) == ">" else yv(x[key])
         return px, py
 
     g = []
@@ -306,29 +303,56 @@ def samples_figure(samples: list[dict] | None, line: int | None, href: str = "",
         g.append(f'<rect x="{x0:.1f}" y="{top}" width="{pw:.1f}" height="{scale}" class="wf-band"/>'
                  f'<text x="{x0 + pw / 2:.1f}" y="{h - 3}" class="wf-yr">{yr}</text>')
     marks = [(100, "100", "wf-grid", "wf-ax")] + ([(line, f"{line:,}", "wf-line", "wf-ax wf-ax-line")] if isinstance(line, int) else [])
+    if isinstance(line, int) and abs(yv(line) - yv(100)) < 11:   # 185 sits too near 100 for two labels: the line keeps its own
+        marks = marks[1:]
     for v, label, cls, tcls in marks:
         g.append(f'<line x1="{left}" x2="{w - right}" y1="{yv(v):.1f}" y2="{yv(v):.1f}" class="{cls}"/>'
                  f'<text x="{left - 4}" y="{yv(v) + 4:.1f}" class="{tcls}">{label}</text>')
     for x in pts:
         px, py = xy(x)
-        g.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.5" class="{"wf-lim" if x.get("q") else "wf-dot"}"/>')
-    over = sum(1 for x in pts if isinstance(line, int) and x.get("q") != "<" and (x["ecoli"] >= line if x.get("q") == ">" else x["ecoli"] > line))
-    lim = sum(1 for x in pts if x.get("q"))
+        g.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.5" class="{"wf-lim" if x.get(qkey) else "wf-dot"}"/>')
+    over = sum(1 for x in pts if isinstance(line, int) and x.get(qkey) != "<" and (x[key] >= line if x.get(qkey) == ">" else x[key] > line))
+    lim = sum(1 for x in pts if x.get(qkey))
     span = str(years[0]) if len(years) == 1 else f"{years[0]} to {years[-1]}"
     count = f"{len(pts):,} sample{'s' if len(pts) != 1 else ''}"
-    label = (f"E. coli samples, {span}: {count}" + (f", {over:,} over {line:,} per 100 ml" if isinstance(line, int) else "")
+    label = (f"{name} samples, {span}: {count}" + (f", {over:,} over {line:,} per 100 ml" if isinstance(line, int) else "")
              + (f", {lim:,} given only as a limit" if lim else "") + ".")
-    cap = ("Each dot is one official sample, May to September; each panel is one season. The scale runs from 10 to "
-           "10,000 E.&nbsp;coli per 100&nbsp;ml, each step up ten times the one below."
-           + (f' The dashed line is {line:,}, the line of the {"coastal" if line == 500 else "inland"} "sufficient" standard.'
-              if isinstance(line, int) else "")
-           + (" A hollow dot is a count the lab gave only as a limit: under the scale, below its lower limit; over it, above its upper one."
-              if lim else "")
-           + " Past samples, not today's water.")
+    return f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label, quote=True)}">{"".join(g)}</svg>', lim
+
+
+def samples_figure(samples: list[dict] | None, line: int | None, href: str = "", total: str = "") -> list[str]:
+    """The figure's HTML lines, or none without a May-to-September sample. samples: each {"t", "ecoli", "q"} and, where
+    the source gives them, {"ie", "ie_q"}, as the sample histories give them (sample_history.site_samples). A water
+    with enterococci counts gets a second chart for them, on the same seasons and scale. href and total: the link to
+    every sample and its text."""
+    season = [x for x in samples or [] if str(x.get("t", ""))[5:7] in ("05", "06", "07", "08", "09")]
+    pts = [x for x in season if isinstance(x.get("ecoli"), int | float)]
+    years = sorted({int(x["t"][:4]) for x in pts})[-FIGURE_SEASONS:]
+    pts = [x for x in pts if int(x["t"][:4]) in years]
+    if not pts:
+        return []
+    ie = [x for x in season if isinstance(x.get("ie"), int | float) and int(x["t"][:4]) in years]
+    ie_line = IE_LINES.get(line) if isinstance(line, int) else None
+    svg, lim = _chart(pts, years, line, "ecoli", "q", "E. coli")
+    span = str(years[0]) if len(years) == 1 else f"{years[0]} to {years[-1]}"
+    kind = "coastal" if line == 500 else "inland"
+    if ie:
+        svg2, lim2 = _chart(ie, years, ie_line, "ie", "ie_q", "Intestinal enterococci")
+        lim += lim2
+        svg = f'<p class="wf-name">E.&nbsp;coli</p>{svg}<p class="wf-name">Intestinal enterococci</p>{svg2}'
+        cap = ("Each dot is one official sample, May to September; each panel is one season. The upper chart is E.&nbsp;coli, "
+               "the lower intestinal enterococci, the two bacteria a rating counts. Both scales run from 10 to 10,000 per "
+               "100&nbsp;ml, each step up ten times the one below."
+               + (f' The dashed lines are {line:,} and {ie_line:,}, the lines of the {kind} "sufficient" standard.'
+                  if ie_line else ""))
+    else:
+        cap = ("Each dot is one official sample, May to September; each panel is one season. The scale runs from 10 to "
+               "10,000 E.&nbsp;coli per 100&nbsp;ml, each step up ten times the one below."
+               + (f' The dashed line is {line:,}, the line of the {kind} "sufficient" standard.' if isinstance(line, int) else ""))
+    cap += ((" A hollow dot is a count the lab gave only as a limit: under the scale, below its lower limit; over it, above its upper one."
+             if lim else "") + " Past samples, not today's water.")
     more = f' <a href="{escape(href, quote=True)}">{escape(total)}</a>, each with its date.' if href and total else ""
-    return [f'<h2>Samples, {span}</h2>',
-            f'<figure class="wf"><svg viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label, quote=True)}">{"".join(g)}</svg>'
-            f'<figcaption>{cap}{more}</figcaption></figure>']
+    return [f'<h2>Samples, {span}</h2>', f'<figure class="wf">{svg}<figcaption>{cap}{more}</figcaption></figure>']
 
 
 def history_html(nation: str, site: dict, history: dict | None) -> list[str]:

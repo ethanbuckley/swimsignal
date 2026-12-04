@@ -166,6 +166,21 @@ def line(h: dict, rule: dict | None = None) -> str | None:
     return f"Past samples here by rain, {years}: {parts}. E. coli per 100 ml. Not a forecast"
 
 
+IE_LINES = {500: 185, 900: 330}   # the "sufficient" standard's intestinal enterococci line beside its E. coli one
+
+
+def ie_line(h: dict) -> str | None:
+    """The same two groups' intestinal enterococci counts, where the file gives them (version 1.3.0 on): the other
+    bacterium a rating counts, against its own line (185 on the coast, 330 inland). None when neither group has them."""
+    ln = IE_LINES[h.get("line", 500)]
+    wet = _part((h.get("after_rain") or {}).get("ie"), "after rain", ln)
+    dry = _part((h.get("dry") or {}).get("ie"), "after 2 dry days", ln)
+    if not wet and not dry:
+        return None
+    parts = "; ".join(p for p in (wet, dry) if p)
+    return f"Intestinal enterococci in the same samples: {parts}. Per 100 ml. Not a forecast"
+
+
 def now_line(site: dict, rule: dict | None = None, groups: bool = True) -> str | None:
     """Today's rain at the beach's square and which of the two groups it falls in, or neither. Without `groups` (a
     card with no past samples by rain, as in Scotland), the rain alone."""
@@ -188,7 +203,7 @@ def card_lines(site: dict, snapshot: dict) -> list[str]:
     if not by_rain:
         return []
     now = now_line(site, rule)
-    return [escape(by_rain)] + ([escape(now)] if now else [])
+    return [escape(x) for x in (by_rain, ie_line(site["rain_history"]), now) if x]
 
 
 def note(snapshot: dict) -> str:
@@ -204,6 +219,11 @@ def note(snapshot: dict) -> str:
                   f'{wet["share_over_500"] * 100:.1f}% of samples taken after {rule["after_rain_mm"]:g} mm or more of '
                   f'rain in 2 days were over 500, against {dry["share_over_500"] * 100:.1f}% after 2 dry days.')
     tested = r.get("tested") or ""
+    wi, di = wet.get("ie") or {}, dry.get("ie") or {}
+    if pooled and wi.get("share_over_185") is not None and di.get("share_over_185") is not None:
+        pooled += (f' For intestinal enterococci, the other bacterium a rating counts, {wi["share_over_185"] * 100:.1f}% '
+                   f'were over 185 after rain, against {di["share_over_185"] * 100:.1f}% after 2 dry days; the test '
+                   'below was on E. coli alone.')
     if r.get("inland"):
         tested += (" At lakes and rivers the lines count results over 900, the inland line, and they were not "
                    "tested: the test was on the coast.")

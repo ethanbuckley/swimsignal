@@ -209,3 +209,50 @@ def test_the_coverage_opening_names_the_lines_the_cards_print():
     assert "they were not tested" in inland and "not tested at lakes and rivers" in opening
     for word in ("safe", "clean", "\u2014"):   # no em dash
         assert word not in opening.lower()
+
+
+def test_enterococci_lines_follow_where_the_file_gives_them(tmp_path):
+    """1.3.0: the same two groups' intestinal enterococci, against 185 on the coast and 330 inland; an older file, or
+    a group with too few counts, adds nothing."""
+    doc = json.loads(json.dumps(DOC))
+    doc["sites"]["a"]["after_rain"]["ie"] = {"samples": 40, "median": 60.0, "over_185": 7}
+    doc["sites"]["a"]["dry"]["ie"] = {"samples": 149, "median": "<10", "over_185": 0}
+    doc["sites"]["b"] |= {"line": 900}
+    doc["sites"]["b"]["dry"] = {"samples": 30, "median": 18.0, "over_900": 1, "ie": {"samples": 30, "median": 12.0, "over_330": 2}}
+    doc["nations"]["england"]["after_rain"]["ie"] = {"samples": 9000, "median": 18.0, "over_185": 900, "share_over_185": 0.1002}
+    doc["nations"]["england"]["dry"]["ie"] = {"samples": 30000, "median": "<10", "over_185": 600, "share_over_185": 0.0211}
+    f = tmp_path / "h.json"
+    f.write_text(json.dumps(doc))
+    snap = {"sites": [{"id": "a"}, {"id": "b"}, {"id": "c"}]}
+    rain_history.attach(snap, "england", f)
+    a, b, c = snap["sites"]
+    assert rain_history.ie_line(a["rain_history"]) == (
+        "Intestinal enterococci in the same samples: after rain, the middle of 40 read 60 (7 over 185); after 2 dry days, "
+        "the middle of 149 read under 10 (none over 185). Per 100 ml. Not a forecast")
+    assert rain_history.ie_line(b["rain_history"]) == (
+        "Intestinal enterococci in the same samples: after 2 dry days, the middle of 30 read 12 (2 over 330). Per 100 ml. "
+        "Not a forecast")
+    lines = rain_history.card_lines(a, snap)
+    assert len(lines) == 2 and lines[0].startswith("Past samples here by rain") and lines[1].startswith("Intestinal enterococci")
+    assert rain_history.card_lines(c, snap) == []
+    note = rain_history.note(snap)
+    assert ("For intestinal enterococci, the other bacterium a rating counts, 10.0% were over 185 after rain, against "
+            "2.1% after 2 dry days; the test below was on E. coli alone.") in note
+    old = {"sites": [{"id": "a"}]}
+    f.write_text(json.dumps(DOC))
+    rain_history.attach(old, "england", f)
+    assert rain_history.ie_line(old["sites"][0]["rain_history"]) is None and "enterococci" not in rain_history.note(old)
+
+
+def test_the_committed_file_holds_enterococci_for_most_beaches_and_the_same_e_coli_figures():
+    doc = json.loads(rain_history.PATH.read_text())
+    assert doc["version"] == "1.3.0"
+    eng = doc["nations"]["england"]
+    assert (eng["after_rain"]["share_over_500"], eng["dry"]["share_over_500"]) == (0.0568, 0.0059)   # as in 1.2.0
+    assert (eng["after_rain"]["ie"]["share_over_185"], eng["dry"]["ie"]["share_over_185"]) == (0.1002, 0.0211)
+    with_ie = sum(1 for s in doc["sites"].values() if "ie" in s["after_rain"] or "ie" in s["dry"])
+    assert with_ie == 768 and len(doc["sites"]) == 794
+    for s in doc["sites"].values():
+        for g in (s["after_rain"], s["dry"]):
+            if "ie" in g:
+                assert g["ie"]["samples"] <= g["samples"] and f'over_{rain_history.IE_LINES[s.get("line", 500)]}' in g["ie"]
