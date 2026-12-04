@@ -212,6 +212,24 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
     return SLOT.sub(lambda m: slots[m.group(1)], html)
 
 
+def index(directories: dict, written: set[str] | None = None, points: dict | None = None) -> dict:
+    """water/index.json: every water with a page as [name, id, where], where "England" and the like, then its
+    latitude and longitude where known, for the home page's search (by name, and nearest to a town or postcode).
+    A position is the site's own, or `points`' ({nation: {id: [lat, lon]}}, data/raw/bathing_water_points.json, the
+    sampling points in England and Wales). Names and positions only: nothing in it goes stale between builds."""
+    out = []
+    for nation, site, _ in waters(directories):
+        if written is not None and site["id"] not in written:
+            continue
+        at = [site.get("lat"), site.get("lon")]
+        if not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in at):
+            at = ((points or {}).get(nation) or {}).get(site["id"]) or []
+        ok = len(at) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in at)
+        out.append([site["name"], site["id"], NATIONS[nation]["place"].removeprefix("the "),
+                    *([round(float(at[0]), 4), round(float(at[1]), 4)] if ok else [])])
+    return {"waters": out}
+
+
 def waters(directories: dict) -> list[tuple[str, dict, dict]]:
     """(nation, site, snapshot) for every water with an id that can be a folder name, in the order given. An id two
     directories share keeps its first water: one address, one page. directories: {nation: snapshot or None}."""

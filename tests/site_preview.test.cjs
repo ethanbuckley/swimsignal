@@ -186,6 +186,29 @@ test("a river's places run from the top down only where each leads to the next",
   assert.equal(M.waters([mk('a', [['b', 5]]), mk('b', []), mk('z', [])], SAT)[0].ordered, false);
 });
 
+test('search finds bathing waters outside the forecast by name, and shows them with no level', () => {
+  const ws = [['Bude Summerleaze', 'ukk3105-34500', 'England'], ['Bude Crooklets', 'ukk3105-34600', 'England'], ['Trá Mór', 'IEX', 'Republic of Ireland'], ['Summerleaze Bude North', 'x1', 'England']];
+  assert.deepEqual(M.findWaters(ws, 'bude').map(w => w.id), ['ukk3105-34600', 'ukk3105-34500', 'x1']);   // a name that starts with it first, then A to Z
+  assert.deepEqual(M.findWaters(ws, 'tra mor'), [{name: 'Trá Mór', id: 'IEX', where: 'Republic of Ireland'}]);   // accents do not count
+  assert.deepEqual(M.findWaters(ws, 'bu'), []);   // two letters would list half a coast
+  assert.deepEqual(M.findWaters(null, 'bude'), []);
+  assert.equal(M.findWaters(Array.from({length: 20}, (_, i) => ['Bude ' + i, 'b' + i, 'England']), 'bude').length, 6);
+  // The nearest to a town: within 15 miles, nearest first, and a water with no position in the file left out.
+  const at = {lat: 50.83, lon: -4.54};
+  const near = M.watersNear([['Far', 'f', 'England', 52.5, -1.9], ['Summerleaze', 's', 'England', 50.8305, -4.5537], ['Widemouth', 'w', 'England', 50.79, -4.56], ['Nowhere', 'n', 'England']], at);
+  assert.deepEqual(near.map(w => w.id), ['s', 'w']);
+  assert.ok(near[0].km < 2 && near[1].km > near[0].km && near[0].where === 'England');
+  assert.deepEqual(M.watersNear(null, at), []);
+  assert.deepEqual(M.watersNear([['A', 'a', 'England', 50.83, -4.54]], null), []);
+  assert.equal(M.watersNear(Array.from({length: 9}, (_, i) => ['B' + i, 'b' + i, 'England', 50.83 + i / 1000, -4.54]), at).length, 4);
+  // The page lists them as plain links under their own heading: no level word, no level class.
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', 'app.js'), 'utf8');
+  const block = src.slice(src.indexOf('const outside ='), src.indexOf('// A postcode that is not in the file'));
+  assert.match(block, /Bathing waters SwimSignal does not forecast/);
+  assert.match(block, /href="water\/\$\{encodeURIComponent\(w\.id\)\}\/"/);
+  assert.doesNotMatch(block, /placeRow|rows\(|cls\(|low risk|high risk/i);
+});
+
 test('search finds a place by name, river or area, and reads a postcode as its sector', () => {
   const s = spot(ALL), all = [s, tarn()];
   assert.deepEqual(M.findSpots(all, 'aire some').map(p => p.id), ['a']);
