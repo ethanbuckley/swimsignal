@@ -6227,6 +6227,8 @@ def build(refresh: bool = True) -> dict:
     from dipcast.coastal import fetch as fetch_coastal
     # The latest statutory sample at each site from the EA's archive, kept six hours in the cache.
     coastal = attach_samples(fetch_coastal(), cache=config.CACHE / "coastal_samples.json")
+    from dipcast.coastal import attach_rating_history
+    attach_rating_history(coastal)   # each beach's rating in every year since 2015, a committed file: no request
     attach_history(coastal, "england_coast")   # the link to every sample since 2012 at each coastal water (sample_history.py): no request
     n_coastal_typical = attach_coastal_typical(coastal)   # a committed export: no request
     from dipcast import rain_history

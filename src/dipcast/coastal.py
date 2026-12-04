@@ -287,6 +287,44 @@ def attach_typical(snapshot, path=None):
     return typical.attach(snapshot, "england_coast", path)
 
 
+RATINGS = Path(__file__).resolve().parents[2] / "data" / "raw" / "coastal_rating_history.json"
+
+
+def attach_rating_history(snapshot, path=None):
+    """Each site's `rating_history`: [[year, class]], newest first, its statutory rating in every year the EA holds
+    one (scripts/refresh_coastal_catalogue.py, a committed file: no request). A missing or unreadable file adds
+    nothing. Returns how many sites got one."""
+    try:
+        sites = json.loads(Path(path or RATINGS).read_text())["sites"]
+    except (OSError, ValueError, KeyError):
+        return 0
+    n = 0
+    for site in (snapshot or {}).get("sites") or []:
+        rows = [r for r in sites.get(site.get("id")) or [] if isinstance(r, list) and len(r) == 2
+                and isinstance(r[0], int) and r[1] in {"Excellent", "Good", "Sufficient", "Poor"}]
+        if rows:
+            site["rating_history"] = sorted(rows, reverse=True)
+            n += 1
+    return n
+
+
+def rating_history_line(rows):
+    """The ratings before the newest one as runs of years, newest first: "Earlier ratings: Good 2021–2022, Good
+    2015–2019. None for 2020". None with fewer than two rated years: the line above already gives the newest."""
+    if not rows or len(rows) < 2:
+        return None
+    runs = []
+    for year, name in rows[1:]:
+        if runs and runs[-1][0] == name and runs[-1][1] == year + 1:
+            runs[-1][1] = year
+        else:
+            runs.append([name, year, year])
+    parts = [f"{name} {lo}–{hi}" if lo != hi else f"{name} {hi}" for name, lo, hi in runs]
+    have = {y for y, _ in rows}
+    gaps = [str(y) for y in range(rows[-1][0], rows[0][0]) if y not in have]
+    return "Earlier ratings: " + ", ".join(parts) + (f'. None for {", ".join(gaps)}' if gaps else "")
+
+
 def _count(r):
     return escape(f'{"" if r["qualifier"] == "=" else r["qualifier"]}{r["value"]:,.0f}')
 
@@ -380,6 +418,9 @@ def card_lines(site, snapshot, none=False):
     rating, advice = site["rating"], site["advice"]
     historical = f'{rating["year"]} rating: {rating["value"]}' if rating else "Historical rating unavailable"
     lines = [f'{escape(site["kind"].title())} · {escape(historical)}']
+    earlier = rating_history_line(site.get("rating_history")) if rating and site.get("rating_history", [[0]])[0][0] == rating["year"] else None
+    if earlier:
+        lines.append(escape(earlier))
     if not none:
         expiry = f' data-advice-expires="{escape(advice["expires_at"], quote=True)}"' if advice.get("expires_at") else ''
         lines.append(f'<span{expiry}>At snapshot: {MESSAGES[advice["state"]]}</span>')

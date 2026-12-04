@@ -290,3 +290,39 @@ def test_an_archive_point_matches_only_its_own_bathing_water_number():
               {"notation": "NW-2", "prefLabel": "PONTINS OUTFALL AT AINSDALE BEACH"},
               {"notation": "NW-3", "prefLabel": "AINSDALE (41300) INVESTIGATION"}]
     assert labelled(points, "41300") == ["NW-88009847"]
+
+
+def test_rating_history_reads_as_runs_of_years_under_the_newest_rating(tmp_path):
+    from dipcast import coastal
+    rows = [[2026, "Sufficient"], [2025, "Sufficient"], [2024, "Sufficient"], [2023, "Sufficient"], [2022, "Good"],
+            [2021, "Good"], [2019, "Good"], [2018, "Good"], [2017, "Excellent"], [2016, "Good"], [2015, "Good"]]
+    assert coastal.rating_history_line(rows) == (
+        "Earlier ratings: Sufficient 2023–2025, Good 2021–2022, Good 2018–2019, Excellent 2017, Good 2015–2016. None for 2020")
+    assert coastal.rating_history_line([[2026, "Poor"], [2025, "Good"]]) == "Earlier ratings: Good 2025"
+    assert coastal.rating_history_line([[2026, "Poor"]]) is None and coastal.rating_history_line(None) is None
+    f = tmp_path / "r.json"
+    f.write_text(json.dumps({"sites": {"a": rows, "b": [[2026, "Closed"], ["x", "Good"]], "c": []}}))
+    snap = {"sites": [{"id": "a"}, {"id": "b"}, {"id": "c"}, {"id": "z"}]}
+    assert coastal.attach_rating_history(snap, f) == 1 and snap["sites"][0]["rating_history"][0] == [2026, "Sufficient"]
+    assert all("rating_history" not in s for s in snap["sites"][1:])
+    assert coastal.attach_rating_history(snap, tmp_path / "none.json") == 0
+    # The card prints the line under the rating only when the two agree on the newest year.
+    site = {"id": "a", "kind": "coast", "advice": {"state": "unavailable"}, "rating_history": rows,
+            "rating": {"value": "Sufficient", "year": 2026, "source": "x"}}
+    lines = coastal.card_lines(site, {}, none=True)
+    assert lines[0] == "Coast · 2026 rating: Sufficient" and lines[1].startswith("Earlier ratings: Sufficient 2023–2025")
+    stale = coastal.card_lines({**site, "rating": {"value": "Sufficient", "year": 2025, "source": "x"}}, {}, none=True)
+    assert not any("Earlier ratings" in x for x in stale)
+
+
+def test_the_committed_catalogue_and_rating_history_agree_and_hold_the_2026_ratings():
+    from dipcast import coastal
+    cat = json.loads(coastal.FALLBACK.read_text())
+    hist = json.loads(coastal.RATINGS.read_text())["sites"]
+    sites = coastal.parse(cat["items"], [], coastal.instant(cat["fetched_at"]))
+    assert len(sites) == 426 and set(hist) == {s["id"] for s in sites}
+    rated = [s for s in sites if s["rating"]]
+    assert len(rated) == 425 and {s["rating"]["year"] for s in rated} == {2026}   # one water is "Closed": no rating
+    for s in rated:
+        assert hist[s["id"]][0] == [2026, s["rating"]["value"]]
+    assert all(y >= 2015 for rows in hist.values() for y, _ in rows)

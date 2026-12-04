@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-09-29T22:40:36+01:00",
+ "fetched_at": "2026-12-04T19:50:29+00:00",
  "source": "Environment Agency bathing water quality, compliance-rBWD (environment.data.gov.uk/bwq)",
  "licence": "Open Government Licence v3.0",
  "sites": {
@@ -7,8 +7,12 @@
    "name": "Wharfe at Cromwheel, Ilkley",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uke4100-08901",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
@@ -35,8 +39,12 @@
    "name": "Nidd at the Lido, Knaresborough",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uke2203-08903",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
@@ -51,8 +59,12 @@
    "name": "Wharfe at Wilderness Carpark",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uke4200-08904",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
@@ -65,14 +77,26 @@
   },
   "uke2204-08905": {
    "name": "Swale above Richmond Falls",
-   "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uke2204-08905"
+   "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uke2204-08905",
+   "class": "poor",
+   "year": 2026,
+   "history": [
+    [
+     2026,
+     "poor"
+    ]
+   ]
   },
   "ukf2208-09701": {
    "name": "Rutland Water Whitwell Creek",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukf2208-09701",
    "class": "excellent",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "excellent"
+    ],
     [
      2025,
      "excellent"
@@ -91,8 +115,12 @@
    "name": "Rutland Water Sykes Lane",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukf2208-09702",
    "class": "excellent",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "excellent"
+    ],
     [
      2025,
      "excellent"
@@ -111,8 +139,12 @@
    "name": "Colwick Country Park (West Lake)",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukf1400-09750",
    "class": "excellent",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "excellent"
+    ],
     [
      2025,
      "excellent"
@@ -167,8 +199,12 @@
    "name": "Sheep's Green, River Cam",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukh1201-09801",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
@@ -181,14 +217,26 @@
   },
   "ukh1406-10712": {
    "name": "Falcon Meadow, River Waveney",
-   "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukh1406-10712"
+   "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukh1406-10712",
+   "class": "excellent",
+   "year": 2026,
+   "history": [
+    [
+     2026,
+     "excellent"
+    ]
+   ]
   },
   "ukh1401-11051": {
    "name": "Friars Meadow, River Stour",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukh1401-11051",
    "class": "good",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "good"
+    ],
     [
      2025,
      "good"
@@ -203,8 +251,12 @@
    "name": "Cotswold Country Park and Beach",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukk1302-11760",
    "class": "excellent",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "excellent"
+    ],
     [
      2025,
      "excellent"
@@ -295,8 +347,12 @@
    "name": "Hampstead Heath (Ladies Pond)",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uki1101-11910",
    "class": "good",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "good"
+    ],
     [
      2025,
      "good"
@@ -386,9 +442,13 @@
   "uki1101-11920": {
    "name": "Hampstead Heath (Mens Pond)",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uki1101-11920",
-   "class": "excellent",
-   "year": 2025,
+   "class": "good",
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "good"
+    ],
     [
      2025,
      "excellent"
@@ -478,9 +538,13 @@
   "uki1101-11930": {
    "name": "Hampstead Heath (Mixed Pond)",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uki1101-11930",
-   "class": "excellent",
-   "year": 2025,
+   "class": "good",
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "good"
+    ],
     [
      2025,
      "excellent"
@@ -571,8 +635,12 @@
    "name": "The Serpentine - Hyde Park",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uki1106-11940",
    "class": "good",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "good"
+    ],
     [
      2025,
      "good"
@@ -661,18 +729,38 @@
   },
   "ukj1102-11941": {
    "name": "Pangbourne Meadow, River Thames",
-   "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukj1102-11941"
+   "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukj1102-11941",
+   "class": "good",
+   "year": 2026,
+   "history": [
+    [
+     2026,
+     "good"
+    ]
+   ]
   },
   "uki2203-11942": {
    "name": "Ham and Kingston, River Thames",
-   "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uki2203-11942"
+   "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uki2203-11942",
+   "class": "poor",
+   "year": 2026,
+   "history": [
+    [
+     2026,
+     "poor"
+    ]
+   ]
   },
   "ukj2310-11945": {
    "name": "Frensham Great Pond",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukj2310-11945",
    "class": "excellent",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "excellent"
+    ],
     [
      2025,
      "excellent"
@@ -763,8 +851,12 @@
    "name": "Wolvercote Mill Stream",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukj1402-11946",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
@@ -786,9 +878,13 @@
   "ukj1403-11947": {
    "name": "Wallingford Beach, River Thames",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukj1403-11947",
-   "class": "sufficient",
-   "year": 2025,
+   "class": "good",
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "good"
+    ],
     [
      2025,
      "sufficient"
@@ -803,8 +899,12 @@
    "name": "River Avon at Fordingbridge",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukj3308-19001",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
@@ -817,14 +917,26 @@
   },
   "ukk1500-19002": {
    "name": "River Avon at Queen Elizabeth Gardens",
-   "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukk1500-19002"
+   "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukk1500-19002",
+   "class": "poor",
+   "year": 2026,
+   "history": [
+    [
+     2026,
+     "poor"
+    ]
+   ]
   },
   "ukk2304-35201": {
    "name": "River Tone at French Weir Park",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukk2304-35201",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
@@ -838,9 +950,13 @@
   "ukk1100-36050": {
    "name": "Henleaze Lake",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukk1100-36050",
-   "class": "excellent",
-   "year": 2025,
+   "class": "good",
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "good"
+    ],
     [
      2025,
      "excellent"
@@ -891,8 +1007,12 @@
    "name": "River Frome at Farleigh Hungerford",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukk2301-36051",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
@@ -907,8 +1027,12 @@
    "name": "River Teme in Ludlow",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukg2200-36060",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
@@ -923,8 +1047,12 @@
    "name": "River Severn at Ironbridge",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukg2100-36070",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
@@ -939,8 +1067,12 @@
    "name": "River Severn in Shrewsbury",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukg2200-36071",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
@@ -953,14 +1085,26 @@
   },
   "ukd6300-40752": {
    "name": "Sandy Lane, Chester",
-   "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd6300-40752"
+   "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd6300-40752",
+   "class": "poor",
+   "year": 2026,
+   "history": [
+    [
+     2026,
+     "poor"
+    ]
+   ]
   },
   "ukd1203-45625": {
    "name": "Windermere, Lakeside YMCA",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1203-45625",
    "class": "excellent",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "excellent"
+    ],
     [
      2025,
      "excellent"
@@ -1051,8 +1195,12 @@
    "name": "Windermere, Millerground Landing",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1203-45650",
    "class": "excellent",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "excellent"
+    ],
     [
      2025,
      "excellent"
@@ -1143,8 +1291,12 @@
    "name": "Windermere, Rayrigg Meadow",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1203-45675",
    "class": "excellent",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "excellent"
+    ],
     [
      2025,
      "excellent"
@@ -1191,8 +1343,12 @@
    "name": "Windermere, Fellfoot",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1203-45700",
    "class": "excellent",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "excellent"
+    ],
     [
      2025,
      "excellent"
@@ -1283,8 +1439,12 @@
    "name": "Coniston Water, Brown Howe",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1230-45725",
    "class": "good",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "good"
+    ],
     [
      2025,
      "good"
@@ -1298,9 +1458,13 @@
   "ukd1230-45750": {
    "name": "Coniston Water, Boating Centre",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1230-45750",
-   "class": "sufficient",
-   "year": 2025,
+   "class": "good",
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "good"
+    ],
     [
      2025,
      "sufficient"
@@ -1315,8 +1479,12 @@
    "name": "Coniston Water, Monk Coniston",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1230-45775",
    "class": "good",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "good"
+    ],
     [
      2025,
      "good"
@@ -1331,8 +1499,12 @@
    "name": "Derwent Water at Crow Park",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1101-45800",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
@@ -1347,8 +1519,12 @@
    "name": "River Ribble at Edisford Bridge",
    "url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd4308-46501",
    "class": "poor",
-   "year": 2025,
+   "year": 2026,
    "history": [
+    [
+     2026,
+     "poor"
+    ],
     [
      2025,
      "poor"
