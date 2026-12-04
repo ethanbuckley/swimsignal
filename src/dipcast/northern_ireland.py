@@ -166,6 +166,10 @@ def card_lines(s: dict, snapshot: dict, today=None) -> list[str]:
     if s.get("typical"):
         lines.append(escape(typical.line(s["typical"])))
     lines += rain_history.card_lines(s, snapshot)
+    if s.get("history"):   # every sample since 2017 on the shared sample viewer (sample_history.py)
+        from dipcast import sample_history
+        lines.append(f'<a href="samples.html#ni={escape(s["id"], quote=True)}">'
+                     f'{escape(sample_history.history_line(s["history"]))}</a>')
     advice = SEASON_ADVICE.get(s.get("code"))
     if advice and today.year <= advice[0]:
         lines.append(f'{escape(advice[1])} <a href="{ABOUT}">DAERA\'s note</a>')

@@ -274,7 +274,8 @@ def near_html(near: dict | None) -> list[str]:
 # (samples.js, samplesChart): 10 to 10,000 E. coli per 100 ml, a decade a step, the "sufficient" line dashed, a hollow
 # dot for a count given only as a limit. Brand ink only: nothing here is a SwimSignal level.
 FIGURE_SEASONS = 5
-HISTORY_KEYS = {"england": ("england_coast", "coast"), "wales": ("wales", "wales"), "ireland": ("ireland", "ireland")}
+HISTORY_KEYS = {"england": ("england_coast", "coast"), "wales": ("wales", "wales"), "ireland": ("ireland", "ireland"),
+                "northern_ireland": ("northern_ireland", "ni")}
 
 
 def samples_figure(samples: list[dict] | None, line: int | None, href: str = "", total: str = "") -> list[str]:

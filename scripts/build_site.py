@@ -4977,7 +4977,7 @@ def write_samples(site: Path, token: str | None = None, root: str | None = None,
 # data/research/history/<nation>.json, every water without its samples, and data/research/history/<nation>/<id>.json,
 # one water whole. Observations only: no estimate beside them. A file of another schema or major version is not
 # published, and the index says why. Only data/research/history/ is cleared.
-HISTORY_NATIONS = ("ireland", "wales", "england_coast")   # england_coast: the EA's coastal and estuary waters, 2012 on (scripts/export_sample_history_england.py)
+HISTORY_NATIONS = ("ireland", "wales", "england_coast", "northern_ireland")   # england_coast: the EA's coastal and estuary waters, 2012 on (scripts/export_sample_history_england.py)
 HISTORY_ID = re.compile(r"[A-Za-z0-9_-]{4,40}")
 
 
@@ -6284,6 +6284,7 @@ def build(refresh: bool = True) -> dict:
     # Northern Ireland's bathing waters: DAERA's monitoring points layer (northern_ireland.py).
     from dipcast.northern_ireland import fetch as fetch_ni
     northern_ireland = fetch_ni()
+    attach_history(northern_ireland, "northern_ireland")   # the link to every sample since 2017 (sample_history.py): no request
     attach_typical(northern_ireland, "northern_ireland")
     rain_history.attach(northern_ireland, "northern_ireland")   # past samples by rain: no request
     health["northern_ireland"] = {"state": northern_ireland["state"], "sites": len(northern_ireland["sites"]),

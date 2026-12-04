@@ -110,6 +110,9 @@ data/raw/*
 # Every Welsh bathing water's in-season samples from NRW's service, 2012-2026, fetched 29 Nov 2026 (OGL v3.0): 31
 # pages gzipped (1.1 MB; 41.6 MB as received) and the ledger, whose SHA-256s are of the pages as received.
 !data/raw/nrw_sample_history_all/
+# DAERA's list of bathing waters and its yearly results pages, 2017 to 2026 (sample_history.py, 4 Dec 2026, OGL
+# v3.0): 10 pages gzipped and the ledger, 168 KB.
+!data/raw/daera_sample_history/
 /site/
 .claude/
 /state/

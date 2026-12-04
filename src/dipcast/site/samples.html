@@ -7,7 +7,7 @@
      the list under "What these samples do not tell you" is its not_claimed list in the site's words, and samples.js
      puts the export's own approved sentence beside each bathing water's samples. -->
 <title>E. coli samples · SwimSignal</title>
-<meta name="description" content="Official lab samples of E. coli at bathing waters, each with its date: the Environment Agency's at the inland waters SwimSignal covers in England and at England's coast and estuaries since 2012, the EPA's at the Republic of Ireland's waters since 2014, and Natural Resources Wales's at every Welsh bathing water since 2012. A historical record, not today's water.">
+<meta name="description" content="Official lab samples of E. coli at bathing waters, each with its date: the Environment Agency's at the inland waters SwimSignal covers in England and at England's coast and estuaries since 2012, the EPA's at the Republic of Ireland's waters since 2014, Natural Resources Wales's at every Welsh bathing water since 2012, and DAERA's in Northern Ireland since 2017. A historical record, not today's water.">
 <meta name="theme-color" content="#3d5b5d">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -46,7 +46,7 @@
 <nav aria-label="Site"><a href="plan/">Plan a swim</a><a href="saved/">Saved</a><a href="verification.html">Accuracy</a><a href="about.html">About</a><a class="desk-only" href="clubs.html">For organisations</a></nav></header>
 <main class="doc">
 <h1>E. coli samples at bathing waters</h1>
-<p class="lead">Official lab samples of E. coli at bathing waters, each with its date: England's inland waters that this site covers, England's coast and estuaries since 2012, the Republic of Ireland's since 2014, and every Welsh bathing water since 2012. A record of the water at those times, not today. For a water's rating and today's advice, its official page comes first; each water here links to it.</p>
+<p class="lead">Official lab samples of E. coli at bathing waters, each with its date: England's inland waters that this site covers, England's coast and estuaries since 2012, every Welsh bathing water since 2012, Northern Ireland's since 2017 and the Republic of Ireland's since 2014. A record of the water at those times, not today. For a water's rating and today's advice, its official page comes first; each water here links to it.</p>
 <noscript><p class="notice">This page needs JavaScript to read the samples.</p></noscript>
 <div id="samples" aria-live="polite"></div>
 
@@ -56,7 +56,7 @@
 <li>One sample sets no rating. A rating uses four seasons of scheduled samples, by the rules of each country.</li>
 <li data-set="england">The hindsight estimate is not the forecast the site issued that day. The site's issued forecasts are scored on the <a href="verification.html">Accuracy page</a>.</li>
 <li data-set="england">A sample the model missed, or a warning with no high sample, does not point to any overflow, water company or other source.</li>
-<li data-set="history">On England's coast, in Wales and in the Republic of Ireland SwimSignal makes no forecast and puts no estimate beside the samples. A high sample does not say where the bacteria came from.</li>
+<li data-set="history">On England's coast, in Wales, in Northern Ireland and in the Republic of Ireland SwimSignal makes no forecast and puts no estimate beside the samples. A high sample does not say where the bacteria came from.</li>
 </ul>
 
 <div data-set="england">
@@ -69,12 +69,13 @@
 </div>
 
 <div data-set="history">
-<h2>England's coast, Wales and the Republic of Ireland</h2>
-<p>On England's coast and estuaries the samples are the Environment Agency's statutory bathing-water samples from its Water Quality Archive, May to September, 2012 to 2026. Intestinal enterococci are given from 2022; for the earlier years only the E. coli counts were copied.</p>
+<h2>England's coast, Wales, Northern Ireland and the Republic of Ireland</h2>
+<p>On England's coast and estuaries the samples are the Environment Agency's statutory bathing-water samples from its Water Quality Archive, May to September, 2012 to 2026. Each has its E. coli and intestinal enterococci counts.</p>
+<p>In Northern Ireland the samples are those on DAERA's yearly results pages, 2017 to 2026. DAERA gives a date for each and no time, and no sign for a count at a limit: 10 is its lowest value.</p>
 <p>These samples were copied from each official body's published data on the date given at the top of the list, and do not update between copies. Each water's page says how its samples were measured and what "below" and "above" a limit mean. In Wales the samples are from Natural Resources Wales's bathing-water service, from 2012; its older rows count faecal coliforms, not E. coli. At the two river waters, Hay-on-Wye and Llandeilo, they are joined to NRW's Water Quality Archive: where a sample is in both, the two agree, and the archive adds survey samples from 2023.</p>
 <ul>
-<li><a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/SAMPLE-HISTORY-CONTRACT-v1.md">What this page's data holds for England's coast, Wales and Ireland</a></li>
-<li><a href="coverage.html">Every bathing water on England's coast, in Wales and in Ireland, with its official page</a></li>
+<li><a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/SAMPLE-HISTORY-CONTRACT-v1.md">What this page's data holds outside England's inland waters</a></li>
+<li><a href="coverage.html">Every bathing water on England's coast, in Wales, in Northern Ireland and in the Republic of Ireland, with its official page</a></li>
 </ul>
 </div>
 
@@ -82,6 +83,7 @@
 <p><b>England.</b> <span id="sm-attrib">Environment Agency bathing water quality data, Open Government Licence v3.0.</span> Samples from the Environment Agency's bathing water quality service, and from its Water Quality Archive for samples the service's copy lacked. The coast and estuary samples are from the Water Quality Archive: contains Environment Agency data, © Environment Agency copyright and/or database right, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. The EA does not endorse SwimSignal.</p>
 <p><b>Republic of Ireland.</b> Contains bathing water data from the Environmental Protection Agency (Ireland), Bathing Water Open Data API, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. SwimSignal reorders the EPA's samples by water and date and draws them; the values are the EPA's, unchanged. The EPA does not endorse SwimSignal. <a href="https://data.epa.ie/api-list/bathing-water-open-data/">Source</a>.</p>
 <p><b>Wales.</b> Contains Natural Resources Wales information © Natural Resources Wales and Database Right. All rights Reserved. <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. From NRW's <a href="https://datamap.gov.wales/layers/geonode:nrw_water_quality_archive_stations/metadata_detail">Water Quality Archive</a> and its <a href="https://environment.data.gov.uk/wales/bathing-waters/">bathing water quality service</a>. NRW does not endorse SwimSignal.</p>
+<p><b>Northern Ireland.</b> Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>: DAERA bathing water results. <a href="https://www.daera-ni.gov.uk/articles/bathing-water-data-2026">Source</a>. DAERA does not endorse SwimSignal.</p>
 <p><a href="terms.html#data">Data credits</a>.</p>
 </main>
 <footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>

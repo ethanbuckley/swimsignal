@@ -311,3 +311,28 @@ test("England's coast is a set of its own: #coast=<id>, grouped by council area,
   assert.match(none, /No Environment Agency rating listed/);
   assert.doesNotMatch(none + t, /Natural Resources Wales|beaches\.ie|hindsight|\d+%/);
 });
+
+// Northern Ireland (sample_history "northern_ireland", 4 Dec 2026): DAERA's yearly results pages, a date and no time.
+const NI = { nation: 'northern_ireland', available: true, fetched_at: '2026-12-04T19:20:00+00:00', claim: IE.index.claim, qualifiers: IE.index.qualifiers, methods: [],
+  sites: [{ id: 'daera-30003', name: 'Ballycastle', kind: 'coast', line: 500, candidate: false, page: 'https://www.daera-ni.gov.uk/articles/ballycastle',
+    summary: { samples: 3, first: '2017-05-30', last: '2026-06-04', over_line: 1, below_limit: 0, above_limit: 0, seasons: 2 } },
+  { id: 'daera-30100', name: 'A lough', kind: 'inland', line: 900, candidate: true, page: '', summary: { samples: 1, first: '2026-06-01', last: '2026-06-01' } }] };
+const NI_SITE = { samples: [{ t: '2017-05-30', ecoli: 10, q: null, ie: 10, ie_q: null, reason: 'in_season', src: ['daera'], over: false },
+  { t: '2026-06-01', ecoli: 10, q: null, ie: 10, ie_q: null, reason: 'in_season', src: ['daera'], over: false },
+  { t: '2026-06-04', ecoli: 900, q: null, ie: 400, ie_q: null, reason: 'in_season', src: ['daera'], over: true }] };
+
+test("Northern Ireland is a set of its own: #ni=<id>, coast then inland, DAERA's profile first and no rating claimed", () => {
+  assert.deepEqual(K.samplesWhere('#ni=daera-30003'), ['northern_ireland', 'daera-30003']);
+  assert.equal(K.samplesHash('northern_ireland', 'daera-30003'), 'ni=daera-30003');
+  assert.match(K.samplesSetPicker('northern_ireland'), /<option value="northern_ireland" selected>Northern Ireland<\/option>/);
+  assert.deepEqual(K.samplesHistoryGroups(NI).map(([h, g]) => [h, g.length]), [['Coast', 1], ['Inland', 1]]);
+  assert.match(plain(K.samplesHistorySummary(NI)), /4 samples at 2 bathing waters\..*Copied from DAERA's published data on 4 Dec(ember)? 2026/);
+  const html = K.samplesHistorySite(NI_SITE, NI.sites[0], NI, 320), t = plain(html);
+  assert.ok(t.indexOf("DAERA's profile for this bathing water") >= 0 && t.indexOf("DAERA's profile") < t.indexOf('3 samples'));
+  assert.match(html, /href="https:\/\/www\.daera-ni\.gov\.uk\/articles\/ballycastle"/);
+  assert.match(t, /Coastal water, designated bathing water/);
+  assert.match(t, /SwimSignal makes no forecast in Northern Ireland\./);
+  assert.match(K.samplesHistoryTable(NI_SITE, NI.sites[0], NI), /<td>4 Jun<\/td><td><b>900<\/b>, over 500<\/td><td>400<\/td><td>In-season sample<\/td>/);
+  assert.match(plain(K.samplesHistorySite(NI_SITE, NI.sites[1], NI, 320)), /Inland water, candidate bathing water/);
+  assert.doesNotMatch(t, /rating:|Natural Resources Wales|Environment Agency|EPA|beaches\.ie|hindsight|\d+%/);
+});

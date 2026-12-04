@@ -4162,7 +4162,7 @@ timeline"). Nothing about the page's layout changes.
   water outside the forecast" (4 December): the line is the row's, printed by `coastal.card_lines`.
 - **No level, no colour, no estimate**, as for Wales and Ireland. Dots over the line are filled; the line is the
   coastal "sufficient" line, 500.
-- Intestinal enterococci read "not given" before 2022: only E. coli was copied for those years, and the page says so.
+- Intestinal enterococci are given for every year (added for 2012 to 2021 on 4 December, the file's 1.1.0).
 
 **Checked:** Ainsdale at 375 px in the browser pane (15 season charts, 274 rows, no sideways scroll, measured);
 `tests/test_sample_history.py`, `tests/site_samples.test.cjs`. **Not checked:** a real phone, a screen reader, the
@@ -4189,3 +4189,20 @@ its own". It now adds one drawing, of the source's own samples.
 **Checked:** Ainsdale at 375 px in the browser pane (100 dots, no sideways scroll, measured);
 `tests/test_water_pages.py`. **Not checked:** a real phone, a screen reader, dark mode, a water whose lab counts from 1
 (drawn at the foot of the scale, as 10).
+
+## Northern Ireland's samples on the sample page and the water pages (4 December 2026)
+
+New data on pages already decided, as "Every lab sample at England's beaches" above.
+
+- **A fifth choice in "Where":** "Northern Ireland", 33 waters, 5,072 samples from DAERA's yearly results pages, 2017
+  to 2026, grouped Coast, Inland. DAERA's profile comes first. No rating is printed there: the directory holds an
+  indicator for the latest sample, not the yearly classification.
+- **One new line on each Northern Irish card and water page:** "Every lab sample, 2017 to 2026 (174)", linking to
+  `samples.html#ni=<id>`.
+- **The water page's five-season chart** now draws for Northern Ireland too: 794 of the 906 pages have one. Scotland's
+  90 have none, since no sample history is held for Scotland.
+- A sample has a date and no time, and the table shows the date alone. 10 is DAERA's lowest value and is drawn as a
+  filled dot at the foot of the scale, because DAERA gives no sign that it is a limit.
+
+**Checked:** `tests/test_sample_history.py`, `tests/site_samples.test.cjs`, Ballycastle in the browser pane at 375 px.
+**Not checked:** a real phone, a screen reader.
