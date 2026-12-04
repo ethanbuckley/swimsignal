@@ -4002,3 +4002,18 @@ still say England; they were left as they are.
 
 **Checked:** `tests/test_answer_first_openings.py` and the page tests. **Not checked:** the built pages in a browser
 (the change is one sentence in each).
+
+## More is marked on its own pages (4 December 2026)
+
+Marked **new**. It extends "One header and one phone bar on every page" (1 December) and reverses nothing.
+
+Below 960 px the header is the mark alone, so on Accuracy, About, For organisations and Feedback nothing said which
+page this was: no item in the bar was marked. On those four pages More now carries the bar's mark for the current
+place (the brand colour and the 3 px line, as the redesign's `.tabbar a[aria-current]`), and the page's own row in
+More's list is in the brand colour with `aria-current="page"`. `build_site.phone_nav(r, current)` takes the page from
+the header the page wrote, as `site_header` does. Feedback's own header gained a link marked current for this; the
+build replaces that header, so nothing else shows it.
+
+**Checked:** the About page written by `with_phone_nav` with the branch's `page.css`, in the browser pane at 390 px,
+More opened. `tests/test_site_nav.py`. **Not checked:** the other three pages in a browser, Safari's popover, a screen
+reader.
