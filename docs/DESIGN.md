@@ -4317,3 +4317,35 @@ many waters held each rating and the share rated Poor. From the rating histories
 (`ratings_page.years`). No colour, no level, no chart. The note says three things a reader could trip on: compare
 shares not counts, only waters designated today are counted, and England has no 2020 ratings. A nation with fewer
 than three years held gets no table.
+
+## Method and Accuracy fold their sections on a phone (4 December 2026)
+
+At 390 px wide the Method page was 29,540 px tall and the Accuracy page 29,325 px (the live pages of 4 December,
+measured on a copy without the counter). Both are reference pages that a reader arrives at for one section: a place's
+page links to `methods.html#tested`, and "On this page" lists the rest.
+
+- **New:** below 620 px each section of these two pages shows its heading alone, and the heading opens it. Shut, Method
+  is 2,460 px and Accuracy 6,711 px. From 620 px the pages are as they were.
+- **The answer is never folded** ("The answer first on Accuracy, Research and For organisations", 17 November):
+  "In short", the contents list, and on Accuracy the live results that open the page stay open. That is why Accuracy is
+  still 6,711 px.
+- **A link opens its section.** An address ending in a section's name (`#tested`, `#live-scoring`) or naming
+  anything inside one opens that section and lands on it, 16 px from the top (measured). So does a link pressed on
+  the page, the contents list included.
+- **"Open every section"** sits above the first heading. A search of the page cannot see inside a closed section in
+  every browser, so this is the way to search the whole page.
+- **Without the script nothing folds.** `src/dipcast/pages/sections.js` adds the buttons and the classes; `page.css`
+  folds only what the script marked. The build puts the script in a page whose `<main>` says `data-sections="fold"`
+  (`build_site.with_phone_nav`). Accuracy draws itself again when its figures arrive, and what was opened stays open.
+- A heading stays a heading. The button is inside it and says whether its section is open (`aria-expanded`). It is 48
+  px tall at least.
+- **Not folded:** the other prose pages. About, For organisations, Privacy and the rest are read through, not looked
+  up, and none was measured as long.
+
+**Checked:** the browser pane on copies of the two live pages with the script and the styles added, at 390, 320 and
+1,440 px: every section shut at 390 px, a heading pressed, a contents link pressed, `methods.html#tested` and
+`verification.html#live-scoring` opened directly, "Open every section" and a heading pressed after it, Accuracy after
+its figures were drawn again, nothing folded at 1,440 px, no sideways scroll at 320 px (measured).
+`tests/site_sections.test.cjs`, `tests/test_site_nav.py`, `tests/test_site_pages.py`. **Not checked:** a real phone,
+Safari, a screen reader, a built site (the script was added to the copies by hand, as the build does), printing from
+a phone.
