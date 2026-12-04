@@ -173,7 +173,8 @@ def test_the_forecast_half_reads_no_page_source():
 # The modules outside the script that read a page source, and the functions of each that do. Every use of them in
 # the script must be on the pages' side. A module new to this list fails the first test below: decide which side
 # reads it before adding it.
-READERS = {"cards": "RERUN", "signs": "pages", "overflow_record": "pages", "profile": "pages", "quality": "pages"}
+READERS = {"cards": "RERUN", "signs": "pages", "overflow_record": "pages", "profile": "pages", "quality": "pages",
+           "water_pages": "pages"}   # water/<id>/, from site/water.html: write_pages writes them, so a page-only build does too
 SOURCE_DIRS = ("site", "pages", "docs")
 
 
