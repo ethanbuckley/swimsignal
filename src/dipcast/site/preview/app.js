@@ -417,9 +417,8 @@ function mountHomeMap() {
         el.querySelector('.ov-n').textContent = `${all.now ? P.num(all.now) : 'No'} overflow${all.now === 1 ? '' : 's'} discharging${Number.isFinite(all.live) ? `, of ${P.num(all.live)} with a live reading` : ''}${Number.isFinite(at) ? `, when the companies' feeds were read at ${new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}` : ''}. Zoom in for each one's name and status.`; } } };
   const show = () => window.PVMap.home(slot, points, mapPick, pick, here, tapWater, waters(), ov);
   const pick = id => { mapPick = id; mapSaid = ''; const card = document.getElementById('map-card'); if (card) card.innerHTML = mapCardHtml(day); show().catch(() => {}); };
-  show().then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove();
-    // A link that names a water ("#at=", model.js parseAddress) opens the map on it, once, close enough to see what is around it.
-    if (route.at && mapAt !== route.at.join()) { mapAt = route.at.join(); window.PVMap.homeTo({ lat: route.at[0], lon: route.at[1] }, 12); }
+  // A link that names a water ("#at=", model.js parseAddress) opens the map on it, once, close enough to see what is around it.
+  show().then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove(); if (route.at && mapAt !== route.at.join()) { mapAt = route.at.join(); window.PVMap.homeTo({ lat: route.at[0], lon: route.at[1] }, 12); }
     if (!WATERS) loadJson('water/index.json').then(d => { WATERS = d && Array.isArray(d.waters) ? d : { waters: [] }; if (route.view === 'map' && slot.isConnected) draw(); }).catch(() => {}); })
     .catch(() => { slot.innerHTML = `<p class="none">The map could not be read just now. <a href="${link({ day })}">The same places as a list</a></p>`; });
 }
