@@ -4288,3 +4288,15 @@ waters had moved.
   gives its 2026 classification as "Closed", so the card and page now say "2026 rating: Closed", the Agency's word.
 - **New build warning, no page change:** from 10 December, if no English (or Welsh) water has this year's rating, the
   build log says so and names the three scripts to run. The 2026 ratings went unnoticed here until 4 December.
+
+## A beach rated Poor says what that means (4 December 2026)
+
+**Ported, not new.** A river or lake spot rated poor has said "Advice against bathing applies here while the rating
+is poor, and should be shown on signs at the water" since the winter rule (`levels.js`). A beach rated Poor said only
+"2026 rating: Poor".
+
+- **One line under the rating**, on the card and the water's page, at the 16 English and 4 Welsh waters rated Poor:
+  "Advice against bathing applies here while the rating is Poor, from 15 May to 30 September, and should be shown on
+  signs at the water". Semibold, as official advice against bathing is elsewhere ("in semibold before the sample").
+- No level and no colour. The words are the rule's, not a SwimSignal verdict.
+- The ratings page uses the same sentence.

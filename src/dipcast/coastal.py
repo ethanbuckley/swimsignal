@@ -339,11 +339,17 @@ def stale_ratings(snapshot, today):
     return max(years) if max(years) < today.year else None
 
 
+POOR_LINE = ("Advice against bathing applies here while the rating is Poor, from 15 May to 30 September, and should "
+             "be shown on signs at the water")   # levels.js's words for a river or lake rated poor (POOR_NOTE)
+
+
 def earlier_ratings(site):
-    """The escaped line a card prints under its rating, or none: only when the history's newest year is the rating's."""
+    """The escaped lines a card prints under its rating: what a Poor rating means for a swimmer, then the earlier
+    ratings as runs of years (only when the history's newest year is the rating's)."""
     rating, rows = site.get("rating"), site.get("rating_history")
     line = rating_history_line(rows) if rating and rows and rows[0][0] == rating["year"] else None
-    return [escape(line)] if line else []
+    poor = [f"<b>{escape(POOR_LINE)}</b>"] if rating and rating.get("value") == "Poor" else []
+    return poor + ([escape(line)] if line else [])
 
 
 def _count(r):
