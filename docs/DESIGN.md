@@ -4162,7 +4162,7 @@ timeline"). Nothing about the page's layout changes.
   water outside the forecast" (4 December): the line is the row's, printed by `coastal.card_lines`.
 - **No level, no colour, no estimate**, as for Wales and Ireland. Dots over the line are filled; the line is the
   coastal "sufficient" line, 500.
-- Intestinal enterococci read "not given" before 2022: only E. coli was copied for those years, and the page says so.
+- Intestinal enterococci are given for every year (added for 2012 to 2021 on 4 December, the file's 1.1.0).
 
 **Checked:** Ainsdale at 375 px in the browser pane (15 season charts, 274 rows, no sideways scroll, measured);
 `tests/test_sample_history.py`, `tests/site_samples.test.cjs`. **Not checked:** a real phone, a screen reader, the

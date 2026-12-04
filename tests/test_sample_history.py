@@ -312,7 +312,7 @@ def test_englands_coast_export_keeps_each_count_as_given_and_leaves_out_a_water_
                                  {"t": "2012-05-04T11:40", "ecoli": 10.0, "q": "<", "ie": None, "ie_q": None},
                                  {"t": "2014-07-01T09:30", "ecoli": 10000.0, "q": ">", "ie": None, "ie_q": None}]}
     doc = sh.export_england_coast(sites, samples, {"months": "May to September"}, "2026-11-13T15:19:09+00:00", "2026-10-03")
-    assert (doc["schema"], doc["version"], doc["nation"]) == (sh.SCHEMA, "1.0.0", "england_coast")
+    assert (doc["schema"], doc["version"], doc["nation"]) == (sh.SCHEMA, "1.1.0", "england_coast")
     assert doc["coverage"] == {"waters": 2, "with_samples": 1, "samples": 3} and [s["id"] for s in doc["sites"]] == ["ukd5300-41300"]
     one = doc["sites"][0]
     assert one["rows"] == [["2012-05-04T11:40", "<10", ""], ["2014-07-01T09:30", ">10000", ""], ["2022-06-01T10:00", "600", "110"]]
@@ -339,15 +339,18 @@ def test_the_committed_coast_file_is_this_contract_under_a_megabyte():
         ts = [r[0] for r in s["rows"]]
         assert ts == sorted(ts) and len(set(ts)) == len(ts) and all(t[5:7] in ("05", "06", "07", "08", "09") for t in ts)
         assert all(sh.count(r[1]) for r in s["rows"]) and len(sh.site_samples("england_coast", s)) == s["summary"]["samples"]
-        # Enterococci from 2022 only: the earlier years' were not copied.
-        assert not any(r[2] for r in s["rows"] if r[0] < "2022")
+        # 1.1.0: every sample before 2026 has its enterococci count, each a count as the archive gives it.
+        assert all(r[2] and sh.count(r[2]) for r in s["rows"] if r[0] < "2026")
     assert doc["inputs"]["2012_2021"]["samples"] + doc["inputs"]["2022_2026"]["samples"] == 98_218
+    ie = doc["inputs"]["2012_2021"]["enterococci"]
+    assert ie["joined"] == doc["inputs"]["2012_2021"]["samples"] == 65_350 and ie["ecoli_samples_without"] == 0
+    assert sum(1 for s in doc["sites"] for r in s["rows"] if not r[2]) == 57
 
 
 def test_the_build_writes_the_coasts_index_and_a_file_a_water_and_the_card_links_them(tmp_path):
     bs = _build_site()
     h = bs.write_sample_histories(tmp_path)
-    assert h["england_coast"] == {"available": True, "waters": 407, "samples": 98_218, "last": "2026-09-26", "version": "1.0.0"}
+    assert h["england_coast"] == {"available": True, "waters": 407, "samples": 98_218, "last": "2026-09-26", "version": "1.1.0"}
     out = tmp_path / "data" / "research" / "history"
     index = json.loads((out / "england_coast.json").read_text())
     assert index["nation"] == "england_coast" and not any("rows" in x for x in index["sites"]) and "inputs" in index

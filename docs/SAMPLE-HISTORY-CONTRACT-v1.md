@@ -171,16 +171,16 @@ A value with `q: "<"` is a limit, not a count: the page says "below 10", never "
 value; a ">" value is over when its limit is at or above the line. Exactly the line is not over. An Irish water's kind is
 `ireland.water_kind`'s; a kind with no line would get no line drawn and no over count (none in this export).
 
-## England's coast and estuaries, 1.0.0 [checked, 4 December 2026]
+## England's coast and estuaries, 1.1.0 [checked, 4 December 2026]
 
 Added 4 December 2026. The Environment Agency's statutory bathing-water samples at England's coastal and estuary
 bathing waters, as a third file on the same contract.
 
 | Nation key | File | Waters | Samples | Dates | Size |
 |---|---|---|---|---|---|
-| `england_coast` | `data/research/sample_history_england_coast.v1.json.gz` | 426 in the EA's list, 407 with samples: 361 coast, 46 estuary | 98,218 | 1 May 2012 to 26 Sep 2026 | 539 KB gzipped (3.2 MB as JSON) |
+| `england_coast` | `data/research/sample_history_england_coast.v1.json.gz` | 426 in the EA's list, 407 with samples: 361 coast, 46 estuary | 98,218 | 1 May 2012 to 26 Sep 2026 | 579 KB gzipped |
 
-- **No request was made for it.** The samples were already fetched for the coastal work. 2022 to 2026 (32,868 in May to
+- **No request was made for the E. coli counts.** They were already fetched for the coastal work. 2022 to 2026 (32,868 in May to
   September) are read from `data/research/coastal/samples.parquet` (fetched 13 Nov 2026,
   `docs/COASTAL-BASELINES-2026-11.md`). 2012 to 2021 (65,350) are read from the Water Quality Archive answers fetched
   for the C1 backtest on 25 Nov 2026, kept outside the repo, and parsed by the backtest's own code
@@ -190,11 +190,15 @@ bathing waters, as a third file on the same contract.
   samples" lines already use.
 - **What each sample is:** purpose `MS` (statutory monitoring), E. coli determinand 2348 (confirmed, membrane
   filtration), per 100 ml, at the water's archive sampling point (`data/raw/coastal_wqa_points.json`).
-- **Enterococci from 2022 only.** The 2012 to 2021 fetch asked for E. coli alone. The table says "not given" for
-  those years. The archive holds them; a later version can add them (about 170 requests at the backtest's pace).
+- **Enterococci, 1.1.0 (4 December 2026).** 1.0.0 had enterococci from 2022 only, because the 2012 to 2021 fetch
+  asked for E. coli alone. The 2012 to 2021 enterococci (determinand 3723) were fetched on 4 December 2026: 322
+  requests at the same pace and cap as the E. coli fetch (cap 430, none refused), kept outside the repo, ledger hash
+  in `inputs`. They are joined to the E. coli rows by the archive's own sample id: all 65,350 samples joined, and 25
+  enterococci results belong to no kept sample (out of season). 57 samples of 2026 have no enterococci count and read
+  "not given". Nothing else in the file changed.
 - **May to September only.** The parquet's 7 samples outside those months are left out, so both parts follow one rule.
 - **2020** has 1,320 samples, the first in July.
-- **Gzipped in git.** 3.2 MB as JSON is over the 1 MB rule, so the committed file is gzipped (539 KB) and
+- **Gzipped in git.** 3.2 MB as JSON is over the 1 MB rule, so the committed file is gzipped (579 KB) and
   `sample_history.read` reads either. The build still writes one small file a water.
 - **On the site:** a fourth choice in the "Where" picker, "England: coast and estuaries"; the address is
   `samples.html#coast=<id>`. The list is grouped by the council area the EA files each water under (`district`). Each coastal card on the coverage page, and so each water's own page (`water/<id>/`),
@@ -202,8 +206,7 @@ bathing waters, as a third file on the same contract.
   2026) and its profile come first for every water. No level, no estimate.
 - **Limits:** a dated copy; the archive can correct past values. 19 listed waters have no sample in either part. The
   rating shown is the catalogue's of 3 Oct 2026, so a rating published since is not in it.
-- **Next:** refresh after the 2027 season opens, as a new dated version; add the 2012 to 2021 enterococci if a
-  reader asks for them.
+- **Next:** refresh after the 2027 season opens, as a new dated version.
 
 ## Northern Ireland, 1.0.0 [checked, 4 December 2026]
 

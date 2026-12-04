@@ -29,7 +29,8 @@ from pathlib import Path
 SCHEMA, MAJOR = "swimsignal.sample-history", "1"
 # 1.1.0 (Wales, 29 Nov 2026): the other 112 Welsh bathing waters added, their samples in the compact `rows`; nothing
 # that 1.0.0 had was changed or removed.
-VERSIONS = {"ireland": "1.0.0", "wales": "1.1.0", "england_coast": "1.0.0", "northern_ireland": "1.0.0"}
+# England's coast 1.1.0 (4 Dec 2026): the 2012 to 2021 enterococci added beside the E. coli counts; nothing else changed.
+VERSIONS = {"ireland": "1.0.0", "wales": "1.1.0", "england_coast": "1.1.0", "northern_ireland": "1.0.0"}
 RESEARCH = Path(__file__).resolve().parents[2] / "data" / "research"
 RAW = Path(__file__).resolve().parents[2] / "data" / "raw"
 FILES = {n: RESEARCH / f"sample_history_{n}.v1.json" for n in ("ireland", "wales", "northern_ireland")}
@@ -144,14 +145,14 @@ METHODS["england_coast"] = [
     "monitoring) at the water's sampling point, as its Water Quality Archive lists it.",
     "E. coli: the archive's determinand 2348, 'E. coli, confirmed, membrane filtration': the water is passed through a "
     "filter and the colonies that grow are counted, per 100 ml.",
-    "Intestinal enterococci are given from 2022. For 2012 to 2021 only the E. coli counts were copied, so the table "
-    "says 'not given' there. The archive holds them.",
+    "Intestinal enterococci: the archive's determinand 3723, counted the same way, per 100 ml, from the same sample. "
+    "57 samples of 2026 have no enterococci count in the copy and read 'not given'.",
     "Only samples taken from May to September are in this file. The bathing season in England runs from 15 May to 30 "
     "September, and the first samples are taken shortly before it opens.",
     "'<10' is below the lab's lower limit of 10 per 100 ml.",
     "2020 has 1,320 samples, about a fifth of the other seasons' count, and the first is from July.",
-    "The 2022 to 2026 samples were copied from the archive on 13 November 2026 and the 2012 to 2021 ones on 25 November "
-    "2026.",
+    "The 2022 to 2026 samples were copied from the archive on 13 November 2026, the 2012 to 2021 E. coli counts on 25 "
+    "November 2026 and the 2012 to 2021 enterococci counts on 4 December 2026.",
 ]
 
 
