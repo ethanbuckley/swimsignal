@@ -3975,7 +3975,15 @@ def write_overflow_tiles(site: Path, geo: dict) -> int:
         tiles.setdefault(overflow_tile(lon, lat), []).append(f)
     for (x, y), feats in tiles.items():
         (out / f"{x}-{y}.json").write_text(json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":"), default=str))
+    # The overflows discharging at the poll, as [lat, lon] to three places (about 100 m), and how many have a live
+    # reading at all: the map draws these at any zoom, so the country's spills show without reading a tile
+    # (preview/map.js, homeOverflows). Only a current discharge counts: status 1 on a feed that is not stale.
+    placed = [f for fs in tiles.values() for f in fs]
+    live = [f for f in placed if f["properties"].get("has_live") and f["properties"].get("data_state", "live") == "live"]
+    now = sorted([round(f["geometry"]["coordinates"][1], 3), round(f["geometry"]["coordinates"][0], 3)]
+                 for f in live if f["properties"].get("status") == 1)
     (out / "index.json").write_text(json.dumps({"z": OVERFLOW_TILE_Z, "tiles": [f"{x}-{y}" for x, y in sorted(tiles)],
+                                                "live": len(live), "discharging": now,
                                                 **({"credits": geo["credits"]} if geo.get("credits") else {})}))
     return len(tiles)
 

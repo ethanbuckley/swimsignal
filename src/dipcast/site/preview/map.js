@@ -89,14 +89,20 @@ let HOME = null;
 // waters: the bathing waters outside the forecast, [{ id, name, lat, lon }], or none. They are small hollow rings in
 // ink under the places' dots: no level and no level's colour, since SwimSignal gives them none. A tap on one
 // picks 'water:<id>'. A listed place within reach of the tap always wins.
-async function home(slot, points, picked, onPick, here, onWater, waters) {
+// ov: { mark(properties), said(properties) -> lines, shown(counts or null) }, model.js's words for an overflow's status.
+async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
   await load(); if (!slot.isConnected) return;
   if (!HOME) { HOME = make('Map of every listed place. The same places are in the list.', true); HOME.fitted = false;
     // A tap picks the nearest place within a finger's width, so a 16 px dot is not a 16 px target.
     HOME.map.on('click', e => { const at = HOME.map.latLngToContainerPoint(e.latlng); let best = null, d = 26;
       for (const p of HOME.points) { const q = HOME.map.latLngToContainerPoint([p.lat, p.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < d) { d = r; best = p; } }
       if (!best) { let dw = 20; for (const w of HOME.waters || []) { const q = HOME.map.latLngToContainerPoint([w.lat, w.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dw) { dw = r; best = { id: 'water:' + w.id }; } } }
+      // Then an overflow within 16 px, whose dot is 7 px across: its own words open, and the tap is not read as water.
+      if (!best) { let dov = 16, hit = null; HOME.olayer.eachLayer(l => { if (!l.getPopup()) return; const q = HOME.map.latLngToContainerPoint(l.getLatLng()), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dov) { dov = r; hit = l; } });
+        if (hit) { hit.openPopup(); return; } }
       if (best || !HOME.onWater) HOME.onPick(best ? best.id : null); else HOME.onWater(e.latlng.lat, e.latlng.lng, HOME.map.getZoom()); });
+    HOME.map.createPane('overflows').style.zIndex = 380; HOME.olayer = L.layerGroup().addTo(HOME.map);
+    HOME.map.on('moveend', () => homeOverflows().catch(() => { HOME.olayer.clearLayers(); if (HOME.ov) HOME.ov.shown(null); }));
     HOME.map.createPane('outside').style.zIndex = 390; HOME.wlayer = L.layerGroup().addTo(HOME.map); HOME.canvas = L.canvas({ pane: 'outside' });
     // Smaller with the whole country in view, where 906 full rings drew the coast as a black line.
     HOME.map.on('zoomend', () => HOME.wlayer.eachLayer(l => { if (!l.options.picked) l.setStyle({ weight: small() ? 1 : 1.5 }).setRadius(small() ? 2.5 : 4); })); }
@@ -107,6 +113,7 @@ async function home(slot, points, picked, onPick, here, onWater, waters) {
     for (const w of HOME.waters) { const on = picked === 'water:' + w.id;
       L.circleMarker([w.lat, w.lon], { renderer: HOME.canvas, pane: 'outside', radius: on ? 7 : small() ? 2.5 : 4, color: on ? RING : INK, weight: on ? 3 : small() ? 1 : 1.5, fillColor: PAPER, fillOpacity: 1, picked: on })
         .bindTooltip(tip(`${w.name}: a bathing water SwimSignal does not forecast`), { direction: 'top', offset: [0, -6] }).addTo(HOME.wlayer); } }
+  HOME.ov = ov || null;
   HOME.points = points; HOME.onPick = onPick; HOME.onWater = onWater || null; seat(HOME, slot);
   HOME.layer.clearLayers();
   const draw = (p, on) => L.circleMarker([p.lat, p.lon], { radius: on ? 11 : 8, color: on ? RING : p.advised ? ADVICE : PAPER, weight: on || p.advised ? 3 : 2, fillColor: FILL[p.cls] || FILL['lv-none'], fillOpacity: 1 })
@@ -118,6 +125,54 @@ async function home(slot, points, picked, onPick, here, onWater, waters) {
   // Norway to France with Britain in its left third (a review, 1 Dec 2026). The zoom buttons still step whole levels.
   if (!HOME.fitted && points.length) { HOME.fitted = true; HOME.map.options.zoomSnap = 0.25;
     HOME.map.fitBounds(L.latLngBounds(points.map(p => [p.lat, p.lon])), { padding: [18, 18], animate: false }); HOME.map.options.zoomSnap = 1; }
+  homeOverflows().catch(() => {});
+}
+// The monitored overflows in view, once the map is zoomed in to OV_ZOOM: the earlier app's layer (index.html,
+// loadOverflows), which the redesign's map had lost. They come by map tile (build_site.write_overflow_tiles):
+// data/overflows/index.json names the tiles that hold any, and only those in view are asked for, a few kB each. The
+// last OV_KEEP are kept. Under the places and the bathing waters. A quiet one is a small solid grey dot here, not
+// Upstream's white ring, which beside a bathing water's ring read as the same thing.
+const OV_ZOOM = 10, OV_KEEP = 96, OV_TILES = new Map();
+let OV_INDEX = null, ovCall = 0;
+const ovTile = (lat, lon, z) => { const n = 2 ** z, r = Math.max(-85.0511, Math.min(85.0511, lat)) * Math.PI / 180;
+  const y = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
+  return [Math.min(n - 1, Math.max(0, Math.floor((lon + 180) / 360 * n))), Math.min(n - 1, Math.max(0, Math.floor(y)))]; };
+function ovFetch(k) {
+  let p = OV_TILES.get(k);
+  if (p) { OV_TILES.delete(k); OV_TILES.set(k, p); return p; }
+  p = fetch(`data/overflows/${k}.json`).then(r => { if (!r.ok) throw new Error(`overflow tile ${k}: ${r.status}`); return r.json(); }).then(j => j.features || []);
+  p.catch(() => { if (OV_TILES.get(k) === p) OV_TILES.delete(k); });
+  OV_TILES.set(k, p); if (OV_TILES.size > OV_KEEP) OV_TILES.delete(OV_TILES.keys().next().value);
+  return p;
+}
+const MARK = { spilling: { radius: 7, color: PAPER, weight: 2, fillColor: SPILL, fillOpacity: 1 }, quiet: { radius: 3.5, color: PAPER, weight: 1, fillColor: QUIET, fillOpacity: 1 },
+  unknown: { radius: 4, color: NONE, weight: 1.5, dashArray: '2 2', fillColor: PAPER, fillOpacity: 1 } };
+async function homeOverflows() {
+  const call = ++ovCall, ov = HOME && HOME.ov; if (!ov) return;
+  if (!OV_INDEX) { OV_INDEX = fetch('data/overflows/index.json').then(r => { if (!r.ok) throw new Error('overflow index'); return r.json(); })
+      .then(j => ({ z: j.z, have: new Set(j.tiles), live: Number.isFinite(j.live) ? j.live : null,
+        now: Array.isArray(j.discharging) ? j.discharging.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) : null }));
+    OV_INDEX.catch(() => { OV_INDEX = null; }); }
+  const { z, have, live, now } = await OV_INDEX, b = HOME.map.getBounds(), keys = [];
+  // Further out than the tiles' zoom: only the overflows discharging at the build's poll, which the index lists by
+  // position, as small red dots with no words of their own. The whole country's spills, without reading a tile.
+  if (HOME.map.getZoom() < OV_ZOOM) { if (call !== ovCall) return; HOME.olayer.clearLayers();
+    for (const p of now || []) L.circleMarker(p, { radius: 3.5, color: PAPER, weight: 1, fillColor: SPILL, fillOpacity: 1, pane: 'overflows', interactive: false }).addTo(HOME.olayer);
+    ov.shown(null, now ? { now: now.length, live } : null); return; }
+  const [x0, y0] = ovTile(b.getNorth(), b.getWest(), z), [x1, y1] = ovTile(b.getSouth(), b.getEast(), z);
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (have.has(`${x}-${y}`)) keys.push(`${x}-${y}`);
+  const all = (await Promise.all(keys.map(k => ovFetch(k).catch(() => [])))).flat();
+  if (call !== ovCall) return;   // a later move took over while the tiles loaded
+  HOME.olayer.clearLayers();
+  const n = { spilling: 0, quiet: 0, unknown: 0 };
+  const inView = all.filter(f => f && f.geometry && b.contains([f.geometry.coordinates[1], f.geometry.coordinates[0]])).map(f => ({ f, mark: ov.mark(f.properties) }));
+  // Spilling ones last, so they sit on top of the rest.
+  for (const { f, mark } of inView.sort((a, c) => (a.mark === 'spilling') - (c.mark === 'spilling'))) { n[mark] = (n[mark] || 0) + 1;
+    const box = document.createElement('div'), t = ov.said(f.properties); box.className = 'pv-pop';
+    for (const line of t) { const e = document.createElement(line === t[0] ? 'b' : 'span'); e.textContent = line; box.appendChild(e); }
+    // A tap on an overflow opens its own words and is not also read as a tap on the water under it.
+    L.circleMarker([f.geometry.coordinates[1], f.geometry.coordinates[0]], { ...(MARK[mark] || MARK.unknown), pane: 'overflows', bubblingMouseEvents: false }).bindPopup(box).addTo(HOME.olayer); }
+  ov.shown(n);
 }
 const homeTo = (at, zoom = 10) => { if (HOME) HOME.map.setView([at.lat, at.lon], zoom, move()); };
 

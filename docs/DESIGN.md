@@ -4036,6 +4036,41 @@ none reverses a decision.
 `tests/site_preview_page_faults.test.cjs`. **Not checked:** a real phone or its keyboard, Safari, a screen reader,
 the built (prerendered) pages, the prose pages (About, Accuracy and the rest were not part of this review).
 
+## Ported: the overflows on the map (4 December 2026)
+
+Already decided on the earlier app: every monitored overflow in view once the map is zoomed in, by tile, with a key
+that "shows only while overflows are on the map" ("A grey map, then blue water"). The redesign's map had lost the
+layer. Ported, with two changes that are new.
+
+- **When.** From zoom 10, the tiles' own zoom (the earlier app began at 9). Only the tiles in view are read
+  (`data/overflows/<x>-<y>.json`, a few kB each), never the 6 MB file.
+- **The marks** are worked out by Upstream's `markOf`: discharging (a 7 px red dot), not discharging on a current
+  reading, or no current reading (a dashed ring). A reading over six hours old is never drawn as not discharging.
+- **New: a quiet overflow is a small solid grey dot**, not Upstream's white ring. Beside a bathing water's ink ring
+  the white ring read as the same thing.
+- **New: a tap within 16 px opens the overflow's words** (its plain name, its status in Upstream's words, its
+  company). A listed place within 26 px and a bathing water within 20 px still win. The tap is not also read as a
+  river or lake to forecast.
+- **The key** "Sewage overflows" and a count ("42 monitored overflows in view, 0 discharging.") sit under the map
+  only while any are drawn.
+- Not a level and not part of one. The dots sit under the places and the bathing waters.
+
+## The overflows discharging now, across the whole map (4 December 2026)
+
+Follows "Ported: the overflows on the map" (4 December). New; reverses nothing.
+
+- **The fault.** The overflow layer starts at zoom 10. The map opens on the whole country, so a reader saw no sign
+  that it exists, or of where sewage was being discharged.
+- **Now** the tiles' index (`data/overflows/index.json`) also lists the overflows discharging at the build's poll, by
+  position to three decimal places, and how many have a live reading. Further out than zoom 10 the map draws each
+  as a 7 px red dot with no words of its own, under the places and the bathing waters.
+- **Only a current discharge counts:** status 1 on a feed that is not stale. One the feed last reported hours ago is
+  left out here and still drawn, in Upstream's words, once zoomed in.
+- **Under the map**, while further out: "Sewage overflows" with the one mark and "312 overflows discharging, of
+  14,213 with a live reading, when the companies' feeds were read at 17:01. Zoom in for each one's name and
+  status." The time is the build's poll, in UK time.
+- Not a level. No tile is read until zoom 10, and the index grows by about 16 bytes a discharging overflow.
+
 ## The foot and the About page say the Scottish trial (4 December 2026)
 
 Marked **new**; words only. It follows "The coverage and method pages agree with the site" (1 December).
