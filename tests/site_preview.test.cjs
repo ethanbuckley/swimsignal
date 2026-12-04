@@ -391,7 +391,10 @@ test('the opening keeps one line of the earlier count: how many places are at lo
   assert.equal(M.tally(d.spots, DAYS[0]).low, d.spots.filter(p => M.placeRow(p, DAYS[0]).group === 'low').length);
   assert.match(JS, /\$\{t\.low\} of the \$\{t\.n\} places \$\{t\.low === 1 \? 'is' : 'are'\} at low risk \$\{on\}\./);
   assert.match(JS, /`None of the \$\{t\.n\} places is at low risk \$\{on\}\.`/);
-  assert.match(JS, /if \(route\.q \|\| route\.area\) return '';/, 'not over a search or an area');
+  assert.match(JS, /if \(route\.area && !route\.q\) return '';/, 'not over an area');
+  // A search only redraws the results under it, so the line is written hidden over a search and typing hides or shows it.
+  assert.match(JS, /<p class="tally"\$\{route\.q \? ' hidden' : ''\}>/, 'not over a search the page opened on');
+  assert.match(JS, /const tally = app\.querySelector\('\.tally'\); if \(tally\) tally\.hidden = !!v;/, 'nor over one typed since');
   assert.match(JS, /\$\{dayTabsHtml\(tabs, day, 'Day shown', d => link\(\{ q: route\.q, area: route\.area, day: d \}\)\)\}\n      \$\{tallyHtml\(day\)\}/, 'under the days');
 });
 
@@ -958,4 +961,14 @@ test('an overflow discharging now shows no chance of a spill today, and an area 
 test('the map never moves to where you are, as the privacy page says (docs/DESIGN.md, 17 Nov 2026)', () => {
   assert.doesNotMatch(JS, /map-near|homeTo\(here\)/, 'no "Near me" on the map, and nothing centres it on the visitor');
   assert.match(fs.readFileSync(path.join(__dirname, '../src/dipcast/pages/privacy.html'), 'utf8'), /Neither choice moves the map/);
+});
+
+test('a picked area opens on its own name and count, and a phone moves a focused search field to the top', () => {
+  assert.match(JS, /<section class="opening slim area-open"><p class="backline"><a href="\$\{link\(\{ day \}\)\}">\$\{IC\.back\}All areas<\/a><\/p>\n      <h1 id="title" tabindex="-1">\$\{esc\(area\.name\)\}<\/h1><p class="lede">\$\{areaCount\(area, day\)\}<\/p><\/section>/);
+  assert.match(JS, /<span class="area-n">\$\{areaCount\(a, day\)\}<\/span>/, 'the card and the page say the same count');
+  assert.match(JS, /return `\$\{bar\(!!area\)\}<main id="main" class="home">/, 'the search is in the header there');
+  assert.match(JS, /const pickedArea = day => \(!route\.q && route\.area && P\.areas\(DATA\.spots, day\)\.find\(a => a\.name === route\.area\)\) \|\| null;/, 'an area no place is in opens the home page');
+  assert.match(JS, /window\.innerWidth >= 620\) return;/);
+  assert.match(JS, /const top = \(e\.target\.closest\('\.field'\) \|\| e\.target\)\.getBoundingClientRect\(\)\.top; if \(top > 16\) window\.scrollTo\(0, window\.scrollY \+ top - 12\);/);
+  assert.match(JS, /\$\{S\.rows\.length \|\| many \? dayTabsHtml\(plainTabs\(\), day, 'Day shown', d => link\(\{ view: 'saved', day: d \}\)\) : ''\}/, 'no day to pick on Saved with nothing saved');
 });

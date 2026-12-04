@@ -72,6 +72,8 @@ button { font: inherit; color: inherit; }
    2.2:1 to 3.2:1, a review, 1 Dec 2026; rule 3: no words on the picture without a tile under them). There the picture
    is drawn full width from the bottom, so the link sits on the pale water and the hills behind the search field. */
 @media (max-width: 359px) { .opening { background-size: 100% auto; background-position: center bottom; padding-bottom: 40px; } }
+/* An area's name can run to two lines there, over the hills: its opening is the sky's colour alone (rule 3). */
+@media (max-width: 359px) { .opening.area-open { background-image: none; padding-bottom: 20px; } }
 .opening h1 { font: 600 var(--fs-title)/1.12 var(--font-display); letter-spacing: -.01em; }
 .lede { margin-top: 8px; max-width: 34em; color: var(--ink); }
 .ask { margin-top: 20px; max-width: 560px; }
@@ -93,7 +95,6 @@ button { font: inherit; color: inherit; }
 .outside-list li { padding: 12px 0; border-top: 1px solid var(--line); }
 .outside-list a { font-weight: 600; }
 .backline a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; text-decoration: none; }
-.area-h:focus { outline: none; }
 .water { margin-top: 20px; }
 .water h3 { font: 600 var(--fs-body)/1.3 var(--font-display); margin-bottom: 4px; }
 .water h3 .meta { font: 400 var(--fs-meta)/1.3 var(--font-text); margin-left: 6px; }
