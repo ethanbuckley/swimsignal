@@ -259,14 +259,22 @@ function resultsHtml(day) {
       if (at) points.push({ name: pc.sector && POSTCODES.sectors[pc.sector] ? pc.sector : pc.district, lat: at[0], lon: at[1] }); }
     if (!points.length && PLACES) points = P.findTowns(PLACES.places, q);
     const shown = new Set(hits.map(p => p.id));
-    for (const t of points) out += `<section class="block"><h2>Near ${esc(t.name)}</h2>${rows(P.nearest(DATA.spots.filter(p => !shown.has(p.id)), t, day, 5), day)}<p class="meta">Miles in a straight line from ${esc(t.name)}.</p></section>`;
-    // Bathing waters outside the forecast whose name matches (water/<id>/, water_pages.py): a beach typed here used to
-    // find nothing, or the river places near a town of that name. Plain links under their own heading, with no level
-    // and no level's colour, since SwimSignal gives these waters none.
-    const outside = pc || !WATERS ? [] : P.findWaters(WATERS.waters, q);
-    if (outside.length) out += `<section class="block outside"><h2>Bathing waters SwimSignal does not forecast</h2><ul class="outside-list">${outside.map(w =>
-      `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)}</span></li>`).join('')}</ul>
+    let nearOut = '';
+    for (const t of points) nearOut += `<section class="block"><h2>Near ${esc(t.name)}</h2>${rows(P.nearest(DATA.spots.filter(p => !shown.has(p.id)), t, day, 5), day)}<p class="meta">Miles in a straight line from ${esc(t.name)}.</p></section>`;
+    // Bathing waters outside the forecast (water/<id>/, water_pages.py): the ones whose name matches, then the nearest
+    // to each town or postcode found, within 15 miles. A beach typed here used to find nothing, and a seaside town
+    // found only river places miles inland. Plain links under their own heading, with no level and no level's
+    // colour, since SwimSignal gives these waters none.
+    const outside = pc || !WATERS ? [] : P.findWaters(WATERS.waters, q);   // a postcode is no water's name
+    for (const t of WATERS ? points : []) for (const w of P.watersNear(WATERS.waters, t)) if (outside.length < 8 && !outside.some(o => o.id === w.id)) outside.push({ ...w, from: t.name });
+    // The waters go above the forecast places near a town when one of them is the nearer: Bude's beaches are under a
+    // mile from Bude and the nearest forecast place is 24 miles inland.
+    const km = l => Math.min(Infinity, ...l.map(x => x.km).filter(Number.isFinite));
+    const first = points.length && km(outside) < km(P.nearest(DATA.spots, points[0], day, 1));
+    const outsideOut = !outside.length ? '' : `<section class="block outside"><h2>Bathing waters SwimSignal does not forecast</h2><ul class="outside-list">${outside.map(w =>
+      `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)}${w.from ? ` · ${esc(P.milesSaid(w.km, w.dir))} of ${esc(w.from)}` : ''}</span></li>`).join('')}</ul>
       <p class="meta">No level for these. Each page shows what the official source publishes, with dates.</p></section>`;
+    out += first ? outsideOut + nearOut : nearOut + outsideOut;
     // A postcode that is not in the file (Northern Ireland's are not) is said as that, in the live page's words.
     if (!hits.length && !points.length && !outside.length) out += `<p class="none">${!(pc ? POSTCODES : PLACES) ? 'Looking…' : pc ? `No postcode found for “${esc(q)}”: type a town, a village or a river.`
       : `Nothing found for “${esc(q)}”. Try a river, a lake, a town or the first half of a postcode.`}</p>${!(pc ? POSTCODES : PLACES) ? '' : COVERAGE_LINE}`;
@@ -297,11 +305,10 @@ async function loadNear(v) {
   const pc = !!P.postcodeKeys(v) || (typeof looksLikePostcode === 'function' && looksLikePostcode(v));
   if (String(v).trim().length < 2 || (pc ? POSTCODES : PLACES)) return;
   try {
-    if (pc) POSTCODES = await loadJson('data/postcodes.json');
-    else {
-      // The towns, and the bathing waters outside the forecast. The waters' file failing leaves the towns working.
-      [PLACES, WATERS] = await Promise.all([loadJson('data/places.json'), loadJson('water/index.json').catch(() => ({ waters: [] }))]);
-    }
+    // With either, the bathing waters outside the forecast, read once. That file failing leaves the rest working.
+    const waters = WATERS ? Promise.resolve(WATERS) : loadJson('water/index.json').catch(() => ({ waters: [] }));
+    if (pc) [POSTCODES, WATERS] = await Promise.all([loadJson('data/postcodes.json'), waters]);
+    else [PLACES, WATERS] = await Promise.all([loadJson('data/places.json'), waters]);
   } catch (e) { PLACES = PLACES || { places: [] }; POSTCODES = POSTCODES || { sectors: {}, districts: {} }; }
 }
 async function nearWords(v) {

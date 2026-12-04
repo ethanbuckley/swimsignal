@@ -5808,7 +5808,12 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     if failed:
         announce(f"{len(failed)} bathing-water pages not written: {'; '.join(failed[:5])}")
     if ids:   # the names, for the home page's search (preview/app.js, findWaters): read only when someone searches
-        (site / water_pages.FOLDER / "index.json").write_text(json.dumps(water_pages.index(directories, set(ids)), ensure_ascii=False, separators=(",", ":")))
+        try:
+            points = json.loads(BATHING_WATER_POINTS.read_text())
+        except (OSError, ValueError):
+            points = {}   # the English and Welsh waters are then found by name only
+        (site / water_pages.FOLDER / "index.json").write_text(json.dumps(water_pages.index(directories, set(ids), points),
+                                                                         ensure_ascii=False, separators=(",", ":")))
     return ids
 
 

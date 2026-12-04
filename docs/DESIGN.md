@@ -3929,7 +3929,15 @@ waters in Wales, Scotland and Ireland that are not listed here" (25 November) an
   a page that lists rivers and lakes.
 - **Now** a search of three letters or more also lists the bathing waters outside the forecast whose name holds
   every word typed, six at most, a name that starts with what was typed first, then A to Z (`findWaters` in
-  `preview/model.js`). Accents do not count. A postcode lists none.
+  `preview/model.js`). Accents do not count. A postcode matches no name.
+- **Near a town or a postcode.** A name search alone failed the commonest case: "bude" matches no water, because the
+  beaches there are called Summerleaze and Crooklets. So for each town or postcode found, the four nearest waters
+  within 15 miles in a straight line are listed too, eight rows at most, each with "1 mile north of Bude" after its
+  country (`watersNear`). The positions ride in `water/index.json`: the site's own, or the sampling point's in
+  England and Wales (`data/raw/bathing_water_points.json`).
+- **Order.** The section sits under the forecast places near the town, unless a listed water is nearer the town than
+  the nearest forecast place. Then it goes above them: Bude's beaches are under a mile away and its nearest forecast
+  place is 24 miles inland.
 - **How it is shown.** Under the places and towns that match, a section headed "Bathing waters SwimSignal does not
   forecast": each a plain link to its page (`water/<id>/`) with its country in the muted grey, a row under a hairline.
   One line under them: "No level for these. Each page shows what the official source publishes, with dates." No
