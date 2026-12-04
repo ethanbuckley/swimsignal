@@ -362,57 +362,81 @@ def _alert_text(a: dict) -> str:
     return text
 
 
+def card_lines(s: dict, snapshot: dict) -> list[str]:
+    """One water's lines, as HTML, in the card's order. The coverage page's row and the water's own page
+    (water_pages.py) both print these."""
+    from dipcast.coastal import water_line
+    today = instant(snapshot["fetched_at"]).astimezone(TZ).date()
+    season = (snapshot.get("samples") or {}).get("season")
+    if s["designated"]:
+        rating = (f'{s["rating"]["year"]} rating: {s["rating"]["value"]}' if s["rating"]
+                  else f'Not classified in {s["unrated_year"]}' if s.get("unrated_year") else "No rating listed")
+        kind = escape(rating)
+    else:
+        kind = "Other monitored water: not a designated bathing water, so it has no rating"
+    lines = [f'{escape(s["county"])} · {kind}' if s["county"] else kind]
+    if s.get("season_restriction"):
+        lines.append("<strong>Bathing restricted for the whole season</strong> (EPA).")
+    for a in s.get("alerts") or []:
+        lines.append(_alert_text(a))
+    lines.append(_sample_text(s["sample"], today, season))
+    if s.get("typical"):
+        lines.append(escape(typical.line(s["typical"])))
+    lines += rain_history.card_lines(s, snapshot)   # past samples by rain (over 900 at lakes and the river)
+    if s.get("history"):   # every sample since 2014 on the shared sample viewer (sample_history.py)
+        lines.append(f'<a href="samples.html#ireland={escape(s["id"], quote=True)}">'
+                     f'{escape(sample_history.history_line(s["history"]))}</a>')
+    water = water_line(s)
+    if water:
+        lines.append(escape(water))
+    return lines
+
+
+def restrictions_note(snapshot: dict, names: list[str] | None = None) -> str:
+    """Whether the EPA's restrictions were read for this build, and when. With `names`, the waters restricted. Text
+    with HTML in it."""
+    alerts = snapshot.get("alerts") or {}
+    if alerts.get("state") != "ok":
+        return (f'The EPA\'s list of restrictions could not be read for this build. Check '
+                f'<a href="{HOME}">beaches.ie</a> before you swim.')
+    if names is None:
+        return f'Restrictions in force are as the EPA listed them {when(alerts["fetched_at"])}.'
+    return (f'Restrictions in force, as the EPA listed them {when(alerts["fetched_at"])}: '
+            + ('; '.join(escape(n) for n in names) if names else 'none') + '.')
+
+
+def samples_note(snapshot: dict) -> str:
+    """When the EPA's samples were read and what a sample is. Text with HTML in it."""
+    samples = snapshot.get("samples") or {}
+    if not samples.get("fetched_at"):
+        return 'The EPA\'s samples could not be read for this build.'
+    return (f'Samples as the EPA listed them {when(samples["fetched_at"])}'
+            + (', kept from an earlier build because the EPA did not answer' if samples.get("state") == "kept" else '')
+            + '. A sample describes the water when it was taken, not today. Samples taken from 16 September '
+            'to 21 May are voluntary and do not count towards a rating.')
+
+
+CREDIT_HTML = (f'<p class="small">{escape(CREDIT)} <a href="{SOURCE}">Source</a> · <a href="{LICENCE}">Licence</a>. '
+               'The EPA does not endorse SwimSignal.</p>')
+
+
 def render(snapshot: dict) -> str:
     """The Republic's list, server-rendered and searchable on the page. Every sample and restriction
     carries its date; the restrictions line says when they were checked, or that they were not."""
-    from dipcast.coastal import water_line
+    from dipcast.coastal import own_page
     if not snapshot or not snapshot.get("sites"):
         return (f'<p>The list for the Republic of Ireland could not be loaded for this build. Use '
                 f'<a href="{HOME}">beaches.ie</a>.</p>')
-    today = instant(snapshot["fetched_at"]).astimezone(TZ).date()
-    season = (snapshot.get("samples") or {}).get("season")
     cards, restricted = [], []
     for s in snapshot["sites"]:
-        if s["designated"]:
-            rating = (f'{s["rating"]["year"]} rating: {s["rating"]["value"]}' if s["rating"]
-                      else f'Not classified in {s["unrated_year"]}' if s.get("unrated_year") else "No rating listed")
-            kind = escape(rating)
-        else:
-            kind = "Other monitored water: not a designated bathing water, so it has no rating"
-        lines = [f'{escape(s["county"])} · {kind}' if s["county"] else kind]
-        if s.get("season_restriction"):
-            lines.append("<strong>Bathing restricted for the whole season</strong> (EPA).")
-        for a in s.get("alerts") or []:
-            lines.append(_alert_text(a))
-            restricted.append(s["name"])
-        lines.append(_sample_text(s["sample"], today, season))
-        if s.get("typical"):
-            lines.append(escape(typical.line(s["typical"])))
-        lines += rain_history.card_lines(s, snapshot)   # past samples by rain (over 900 at lakes and the river)
-        if s.get("history"):   # every sample since 2014 on the shared sample viewer (sample_history.py)
-            lines.append(f'<a href="samples.html#ireland={escape(s["id"], quote=True)}">'
-                         f'{escape(sample_history.history_line(s["history"]))}</a>')
-        water = water_line(s)
-        if water:
-            lines.append(escape(water))
+        restricted += [s["name"]] * len(s.get("alerts") or [])
         cards.append(f'<li class="ireland-site"><a href="{escape(s["page"], quote=True)}">{escape(s["name"])}</a>'
-                     f'<p class="small">{"<br>".join(lines)}</p></li>')
+                     f'<p class="small">{"<br>".join(card_lines(s, snapshot) + own_page(s))}</p></li>')
     designated = sum(s["designated"] for s in snapshot["sites"])
-    alerts, samples, locations = snapshot.get("alerts") or {}, snapshot.get("samples") or {}, snapshot.get("locations") or {}
-    if alerts.get("state") == "ok":
-        names = sorted(set(restricted), key=fold)   # names hold commas ("Lilliput, Lough Ennell"): semicolons between them
-        alerts_text = (f'Restrictions in force, as the EPA listed them {when(alerts["fetched_at"])}: '
-                       + ('; '.join(escape(n) for n in names) if names else 'none') + '.')
-    else:
-        alerts_text = (f'The EPA\'s list of restrictions could not be read for this build. Check '
-                       f'<a href="{HOME}">beaches.ie</a> before you swim.')
-    if samples.get("fetched_at"):
-        samples_text = (f'Samples as the EPA listed them {when(samples["fetched_at"])}'
-                        + (', kept from an earlier build because the EPA did not answer' if samples.get("state") == "kept" else '')
-                        + '. A sample describes the water when it was taken, not today. Samples taken from 16 September '
-                        'to 21 May are voluntary and do not count towards a rating.')
-    else:
-        samples_text = 'The EPA\'s samples could not be read for this build.'
+    locations = snapshot.get("locations") or {}
+    # names hold commas ("Lilliput, Lough Ennell"): semicolons between them
+    alerts_text = restrictions_note(snapshot, sorted(set(restricted), key=fold))
+    samples_text = samples_note(snapshot)
     kept = (f' The list of waters is from {when(locations["fetched_at"])}, kept because the EPA did not answer.'
             if locations.get("state") == "kept" else '')
     return (f'<p class="small">{designated} designated bathing waters and {len(cards) - designated} other waters the councils '
@@ -424,5 +448,4 @@ def render(snapshot: dict) -> str:
             '<input type="search" id="ireland-search" placeholder="Name, with or without accents">'
             f'<p id="ireland-count" class="small" aria-live="polite">{len(cards)} sites</p>'
             '<ul id="ireland-sites">' + ''.join(cards) + '</ul>'
-            f'<p class="small">{escape(CREDIT)} <a href="{SOURCE}">Source</a> · <a href="{LICENCE}">Licence</a>. '
-            'The EPA does not endorse SwimSignal.</p>' + rain_history.credit(snapshot))
+            + CREDIT_HTML + rain_history.credit(snapshot))

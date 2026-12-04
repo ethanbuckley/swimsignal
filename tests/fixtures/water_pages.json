@@ -1,0 +1,736 @@
+{
+ "coastal": {
+  "fetched_at": "2026-12-04T13:57:03.115249+00:00",
+  "source": "https://environment.data.gov.uk/doc/bathing-water.json",
+  "licence": "https://environment.data.gov.uk/bwq/",
+  "credit": "Environment Agency copyright and/or database right, Open Government Licence v3.0.",
+  "status": "advice_unavailable",
+  "catalogue_state": "cached",
+  "sites": [
+   {
+    "id": "ukd5300-41300",
+    "name": "Ainsdale",
+    "kind": "coast",
+    "rating": {
+     "value": "Sufficient",
+     "year": 2025,
+     "source": "http://environment.data.gov.uk/data/bathing-water-quality/compliance-rBWD/point/41300/year/2025"
+    },
+    "advice": {
+     "state": "unavailable"
+    },
+    "profile": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd5300-41300",
+    "sample": {
+     "state": "ok",
+     "taken_at": "2026-09-11T10:53:00+01:00",
+     "ecoli": {
+      "value": 140.0,
+      "qualifier": "="
+     },
+     "enterococci": {
+      "value": 110.0,
+      "qualifier": "="
+     },
+     "point": "NW-88009847"
+    },
+    "typical": {
+     "samples": 80,
+     "first_year": 2023,
+     "last_year": 2026,
+     "low": "<10",
+     "median": 55,
+     "high": 250,
+     "line": 500,
+     "over_line": 5,
+     "point": "NW-88009847",
+     "months": "May–September"
+    },
+    "rain_history": {
+     "after_rain": {
+      "median": 55.0,
+      "over_500": 5,
+      "samples": 75
+     },
+     "dry": {
+      "median": 36.0,
+      "over_500": 1,
+      "samples": 79
+     },
+     "first_year": 2012,
+     "last_year": 2026,
+     "nation": "england",
+     "samples": 274
+    },
+    "water_temp_est_missing": {
+     "why": "air",
+     "date": "2026-12-04"
+    },
+    "spills_nearby": {
+     "window_h": 48,
+     "to": "2026-12-04T13:56:20.020165+00:00",
+     "overflows": 0,
+     "reporting": 0,
+     "spilled": 0,
+     "running": 0
+    },
+    "rain_now": {
+     "mm": 0.0,
+     "date": "2026-12-04",
+     "fetched": "4 Dec 13:58"
+    }
+   },
+   {
+    "id": "ukh3304-11906",
+    "name": "Canvey Island Foreshore",
+    "kind": "coast",
+    "rating": null,
+    "advice": {
+     "state": "unavailable"
+    },
+    "profile": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukh3304-11906",
+    "sample": {
+     "state": "unmapped"
+    },
+    "water_temp_est": {
+     "temp_c": 12,
+     "date": "2026-12-04",
+     "route": "sea_air_curve",
+     "tested": false,
+     "typical_c": null,
+     "air_7d_c": 10.0,
+     "air_km": 12
+    },
+    "spills_nearby": {
+     "window_h": 48,
+     "to": "2026-12-04T13:56:20.020165+00:00",
+     "overflows": 24,
+     "reporting": 23,
+     "spilled": 6,
+     "running": 0,
+     "spilled_ids": [
+      "AWS00874",
+      "AWS01275",
+      "AWS01383",
+      "SWS00287",
+      "SWS00581",
+      "TWL00277"
+     ]
+    }
+   }
+  ],
+  "catalogue_error": "HTTP 429",
+  "catalogue_fetched_at": "2026-10-03T21:24:52.592387+01:00",
+  "samples": {
+   "source": "https://environment.data.gov.uk/water-quality",
+   "state": "ok",
+   "points_checked_at": "2026-10-03T22:26:37+01:00",
+   "since": "2026-08-01",
+   "fetched_at": "2026-12-04T13:57:03.678977+00:00"
+  },
+  "typical": {
+   "period": "May to September, 2023 to 2026",
+   "generated_at": "2026-11-01T13:32:43+00:00",
+   "source": "https://environment.data.gov.uk/water-quality",
+   "credit": "Contains Environment Agency data, © Environment Agency copyright and/or database right, Open Government Licence v3.0."
+  },
+  "rain_history": {
+   "nation": "england",
+   "rule": {
+    "after_rain_mm": 10.0,
+    "dry_mm": 1.0,
+    "hours": 48,
+    "min_group": 10
+   },
+   "credit": "Contains Environment Agency, Natural Resources Wales and DAERA data, OGL v3.0, and data from the Environmental Protection Agency (Ireland), CC BY 4.0. Rain generated using Copernicus Climate Change Service information 2026.",
+   "after_rain": {
+    "median": 18.0,
+    "over_500": 762,
+    "samples": 13425,
+    "share_over_500": 0.0568
+   },
+   "beaches": 407,
+   "dry": {
+    "median": "<10",
+    "over_500": 248,
+    "samples": 41792,
+    "share_over_500": 0.0059
+   },
+   "period": "May to September, 2012 to 2026",
+   "samples": 98218,
+   "tested": "A frozen model with rain in it predicted results over 500 better than the same model without rain on 65,350 samples from 2012 to 2021 at 403 English beaches, seasons it never saw (9 of 10 seasons better). That supports these lines; it is not a chance for today."
+  }
+ },
+ "wales": {
+  "fetched_at": "2026-10-03T22:33:27+01:00",
+  "source": "https://environment.data.gov.uk/wales/bathing-waters/doc/bathing-water.json",
+  "samples_source": "https://environment.data.gov.uk/wales/bathing-waters/doc/bathing-water-quality/in-season/latest.json",
+  "licence": "https://environment.data.gov.uk/wales/bathing-waters/",
+  "credit": "Contains Natural Resources Wales information © Natural Resources Wales and Database Right. All rights reserved. Open Government Licence v3.0.",
+  "sites": [
+   {
+    "id": "ukl2201-36040",
+    "name": "Llanishen Reservoir",
+    "kind": "lake",
+    "rating": {
+     "value": "Excellent",
+     "year": 2025,
+     "source": "http://environment.data.gov.uk/wales/bathing-waters/data/bathing-water-quality/compliance-rBWD/point/36040/year/2025"
+    },
+    "profile": "https://environment.data.gov.uk/wales/bathing-waters/profiles/profile.html?site=ukl2201-36040",
+    "sample": {
+     "state": "ok",
+     "taken_at": "2026-09-09T11:53:00+01:00",
+     "ecoli": {
+      "value": 10.0,
+      "qualifier": "<"
+     },
+     "enterococci": {
+      "value": 10.0,
+      "qualifier": "<"
+     }
+    },
+    "typical": {
+     "samples": 31,
+     "first_year": 2025,
+     "last_year": 2026,
+     "low": "<10",
+     "median": "<10",
+     "high": 81,
+     "line": 900,
+     "over_line": 0,
+     "months": "May–September"
+    },
+    "rain_history": {
+     "after_rain": {
+      "samples": 4
+     },
+     "dry": {
+      "median": "<10",
+      "over_900": 0,
+      "samples": 11
+     },
+     "first_year": 2025,
+     "last_year": 2026,
+     "line": 900,
+     "nation": "wales",
+     "samples": 31
+    },
+    "history": {
+     "samples": 31,
+     "first": "2025-05-13",
+     "last": "2026-09-09"
+    },
+    "water_temp_est_missing": {
+     "why": "air",
+     "date": "2026-12-04"
+    }
+   },
+   {
+    "id": "ukl1702-36800",
+    "name": "Aberafan",
+    "kind": "estuary",
+    "rating": {
+     "value": "Excellent",
+     "year": 2025,
+     "source": "http://environment.data.gov.uk/wales/bathing-waters/data/bathing-water-quality/compliance-rBWD/point/36800/year/2025"
+    },
+    "profile": "https://environment.data.gov.uk/wales/bathing-waters/profiles/profile.html?site=ukl1702-36800",
+    "sample": {
+     "state": "ok",
+     "taken_at": "2026-09-10T13:44:00+01:00",
+     "ecoli": {
+      "value": 64.0,
+      "qualifier": "="
+     },
+     "enterococci": {
+      "value": 36.0,
+      "qualifier": "="
+     }
+    },
+    "typical": {
+     "samples": 38,
+     "first_year": 2023,
+     "last_year": 2026,
+     "low": "<10",
+     "median": "<10",
+     "high": 140,
+     "line": 500,
+     "over_line": 0,
+     "months": "May–September"
+    },
+    "rain_history": {
+     "after_rain": {
+      "samples": 6
+     },
+     "dry": {
+      "median": "<10",
+      "over_500": 0,
+      "samples": 13
+     },
+     "first_year": 2023,
+     "last_year": 2026,
+     "nation": "wales",
+     "samples": 38
+    },
+    "history": {
+     "samples": 195,
+     "first": "2012-05-08",
+     "last": "2026-09-10"
+    },
+    "water_temp_est": {
+     "temp_c": 12,
+     "date": "2026-12-04",
+     "route": "estuary_air_curve",
+     "tested": false,
+     "typical_c": null,
+     "air_7d_c": 10.3,
+     "air_km": 13
+    }
+   }
+  ],
+  "state": "cached",
+  "error": "HTTP 429",
+  "typical": {
+   "period": "May to September, 2023 to 2026",
+   "generated_at": "2026-11-01T13:41:50+00:00",
+   "source": "https://environment.data.gov.uk/wales/bathing-waters/doc/bathing-water-quality/in-season/sample.json",
+   "credit": "Contains Natural Resources Wales information © Natural Resources Wales and Database Right. All rights reserved. Open Government Licence v3.0."
+  },
+  "rain_history": {
+   "nation": "wales",
+   "rule": {
+    "after_rain_mm": 10.0,
+    "dry_mm": 1.0,
+    "hours": 48,
+    "min_group": 10
+   },
+   "credit": "Contains Environment Agency, Natural Resources Wales and DAERA data, OGL v3.0, and data from the Environmental Protection Agency (Ireland), CC BY 4.0. Rain generated using Copernicus Climate Change Service information 2026.",
+   "after_rain": {
+    "median": "<10",
+    "over_500": 48,
+    "samples": 893,
+    "share_over_500": 0.0538
+   },
+   "beaches": 110,
+   "dry": {
+    "median": "<10",
+    "over_500": 8,
+    "samples": 1555,
+    "share_over_500": 0.0051
+   },
+   "inland": {
+    "after_rain": {
+     "median": 45.0,
+     "over_900": 3,
+     "samples": 20,
+     "share_over_900": 0.15
+    },
+    "dry": {
+     "median": 45.0,
+     "over_900": 1,
+     "samples": 41,
+     "share_over_900": 0.0244
+    },
+    "samples": 117,
+    "waters": 4
+   },
+   "period": "May to September, 2023 to 2026",
+   "samples": 4471,
+   "tested": "England's frozen model, never fitted on Welsh or Northern Irish samples, put each beach's 2023 to 2026 samples in order better with rain than without (7,019 samples at 141 beaches). That supports these lines; it is not a chance for today."
+  }
+ },
+ "scotland": {
+  "fetched_at": "2026-12-04T13:57:54.976674+00:00",
+  "source": "https://www.sepa.org.uk/environment/environmental-data/",
+  "layer": "https://map.sepa.org.uk/server/rest/services/Open/Environmental_Monitoring/MapServer/1/query",
+  "licence": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/",
+  "credit": "Contains public sector information licensed under the Open Government Licence v2.0: SEPA bathing water points.",
+  "sites": [
+   {
+    "id": "sepa-233616",
+    "name": "Aberdeen",
+    "page": "https://bathingwaters.sepa.org.uk/locations-and-results/results?location=233616",
+    "rating": {
+     "value": "Excellent",
+     "year": 2026
+    },
+    "unrated_year": null,
+    "lat": 57.15547,
+    "lon": -2.07766,
+    "kind": "coast",
+    "kind_from": "sepa_list",
+    "water_temp_est_missing": {
+     "why": "air",
+     "date": "2026-12-04"
+    }
+   }
+  ],
+  "state": "live"
+ },
+ "ireland": {
+  "fetched_at": "2026-12-04T13:57:55.563965+00:00",
+  "source": "https://data.epa.ie/api-list/bathing-water-open-data/",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "credit": "Contains bathing water data from the Environmental Protection Agency (Ireland), Bathing Water Open Data API, licensed under CC BY 4.0. SwimSignal shows some of the fields and picks each water's latest sample.",
+  "sites": [
+   {
+    "id": "BPNBF120000180001",
+    "name": "An Trá Mór, Gorumna Island",
+    "county": "Galway",
+    "designated": false,
+    "rating": null,
+    "unrated_year": null,
+    "season_restriction": false,
+    "page": "https://www.beaches.ie/find-a-beach/#/beach/BPNBF120000180001",
+    "lat": 53.25834,
+    "lon": -9.64304,
+    "kind": "coast",
+    "kind_from": "name",
+    "sample": {
+     "state": "ok",
+     "date": "2026-09-07",
+     "season": "in",
+     "ecoli": {
+      "value": 41.0,
+      "qualifier": "="
+     },
+     "enterococci": {
+      "value": 12.0,
+      "qualifier": "="
+     },
+     "status": "Excellent"
+    },
+    "alerts": [],
+    "typical": {
+     "samples": 20,
+     "first_year": 2023,
+     "last_year": 2026,
+     "low": "<10",
+     "median": "<10",
+     "high": 41,
+     "line": 500,
+     "over_line": 0,
+     "months": "bathing seasons"
+    },
+    "history": {
+     "samples": 69,
+     "first": "2014-05-22",
+     "last": "2026-09-07"
+    },
+    "rain_history": {
+     "after_rain": {
+      "median": 10.0,
+      "over_500": 1,
+      "samples": 18
+     },
+     "dry": {
+      "median": "<10",
+      "over_500": 0,
+      "samples": 16
+     },
+     "first_year": 2014,
+     "last_year": 2026,
+     "nation": "ireland",
+     "samples": 69
+    },
+    "water_temp_est": {
+     "temp_c": 12,
+     "date": "2026-12-04",
+     "route": "sea_air_curve",
+     "tested": false,
+     "typical_c": null,
+     "air_7d_c": 10.5,
+     "air_km": 7
+    },
+    "rain_now": {
+     "mm": 0.0,
+     "date": "2026-12-04",
+     "km": 7,
+     "fetched": "4 Dec 13:58"
+    }
+   },
+   {
+    "id": "IEWEBWC010_0000_0040",
+    "name": "Aillebrack/Silverhill Beach",
+    "county": "Galway",
+    "designated": true,
+    "rating": {
+     "value": "Excellent",
+     "year": 2025
+    },
+    "unrated_year": null,
+    "season_restriction": false,
+    "page": "https://www.beaches.ie/find-a-beach/#/beach/IEWEBWC010_0000_0040",
+    "lat": 53.41991,
+    "lon": -10.14887,
+    "kind": "coast",
+    "kind_from": "epa_code",
+    "sample": {
+     "state": "ok",
+     "date": "2026-09-07",
+     "season": "in",
+     "ecoli": {
+      "value": 10.0,
+      "qualifier": "<"
+     },
+     "enterococci": {
+      "value": 1.0,
+      "qualifier": "="
+     },
+     "status": "Excellent"
+    },
+    "alerts": [],
+    "typical": {
+     "samples": 21,
+     "first_year": 2023,
+     "last_year": 2026,
+     "low": "<10",
+     "median": "<10",
+     "high": 10,
+     "line": 500,
+     "over_line": 0,
+     "months": "bathing seasons"
+    },
+    "history": {
+     "samples": 31,
+     "first": "2021-05-24",
+     "last": "2026-09-07"
+    },
+    "rain_history": {
+     "after_rain": {
+      "samples": 9
+     },
+     "dry": {
+      "median": "<10",
+      "over_500": 1,
+      "samples": 10
+     },
+     "first_year": 2021,
+     "last_year": 2026,
+     "nation": "ireland",
+     "samples": 31
+    },
+    "water_temp_est_missing": {
+     "why": "air",
+     "date": "2026-12-04"
+    }
+   }
+  ],
+  "state": "live",
+  "locations": {
+   "state": "ok",
+   "fetched_at": "2026-12-04T13:57:55.563965+00:00"
+  },
+  "samples": {
+   "state": "ok",
+   "fetched_at": "2026-12-04T13:57:55.563965+00:00",
+   "season": 2026
+  },
+  "alerts": {
+   "state": "ok",
+   "fetched_at": "2026-12-04T13:57:55.563965+00:00"
+  },
+  "typical": {
+   "period": "the bathing seasons of 2023 to 2026",
+   "generated_at": "2026-11-01T13:42:01+00:00",
+   "source": "https://data.epa.ie/bw/api/v1/measurements/in-season",
+   "credit": "Contains bathing water data from the Environmental Protection Agency (Ireland), licensed under CC BY 4.0; SwimSignal summarises each water's samples."
+  },
+  "rain_history": {
+   "nation": "ireland",
+   "rule": {
+    "after_rain_mm": 10.0,
+    "dry_mm": 1.0,
+    "hours": 48,
+    "min_group": 10
+   },
+   "credit": "Contains Environment Agency, Natural Resources Wales and DAERA data, OGL v3.0, and data from the Environmental Protection Agency (Ireland), CC BY 4.0. Rain generated using Copernicus Climate Change Service information 2026.",
+   "after_rain": {
+    "median": 20.0,
+    "over_500": 238,
+    "samples": 5246,
+    "share_over_500": 0.0454
+   },
+   "beaches": 220,
+   "dry": {
+    "median": "<10",
+    "over_500": 83,
+    "samples": 7619,
+    "share_over_500": 0.0109
+   },
+   "inland": {
+    "after_rain": {
+     "median": 18.0,
+     "over_900": 13,
+     "samples": 269,
+     "share_over_900": 0.0483
+    },
+    "dry": {
+     "median": "<10",
+     "over_900": 8,
+     "samples": 443,
+     "share_over_900": 0.0181
+    },
+    "samples": 1365,
+    "waters": 20
+   },
+   "period": "May to September, 2014 to 2026",
+   "samples": 24530,
+   "tested": "England's frozen model, never fitted on Irish samples, put each beach's 2014 to 2026 samples in order better with rain than without (24,413 samples at 210 beaches). That supports these lines; it is not a chance for today."
+  }
+ },
+ "northern_ireland": {
+  "fetched_at": "2026-12-04T13:58:09.322210+00:00",
+  "checked_at": "2026-12-04T13:58:09.322210+00:00",
+  "source": "https://www.daera-ni.gov.uk/articles/bathing-water-quality-dashboard",
+  "layer": "https://services-eu1.arcgis.com/kswen6BYexuc1SUk/arcgis/rest/services/Bathing_Water_Monitoring_Points_Public_View_PRD/FeatureServer/0/query",
+  "licence": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "credit": "Contains public sector information licensed under the Open Government Licence v3.0: DAERA bathing water monitoring points.",
+  "sites": [
+   {
+    "id": "daera-30203",
+    "code": 30203,
+    "name": "Rea's Wood",
+    "kind": "inland",
+    "candidate": false,
+    "inactive": false,
+    "profile": "https://www.daera-ni.gov.uk/sites/default/files/2025-05/AE1%2025%20387399%20%20NEW%20DRAFT%20Reas%20Wood%20bathing%20water%20profile%202025.pdf",
+    "indicator": {
+     "code": "NoBathing",
+     "words": "Temporary advice against bathing"
+    },
+    "sampled_at": "2026-08-24T13:50:51+01:00",
+    "lat": 54.71376,
+    "lon": -6.23735,
+    "typical": {
+     "samples": 75,
+     "first_year": 2023,
+     "last_year": 2026,
+     "low": 37,
+     "median": 170,
+     "high": 1900,
+     "line": 900,
+     "over_line": 12,
+     "months": "bathing seasons"
+    },
+    "rain_history": {
+     "after_rain": {
+      "median": 150.0,
+      "over_900": 7,
+      "samples": 20
+     },
+     "dry": {
+      "median": 130.0,
+      "over_900": 2,
+      "samples": 22
+     },
+     "first_year": 2023,
+     "last_year": 2026,
+     "line": 900,
+     "nation": "northern_ireland",
+     "samples": 75
+    },
+    "water_temp_est_missing": {
+     "why": "air",
+     "date": "2026-12-04"
+    }
+   },
+   {
+    "id": "daera-30061",
+    "code": 30061,
+    "name": "Ballycastle",
+    "kind": "coast",
+    "candidate": false,
+    "inactive": false,
+    "profile": "https://www.daera-ni.gov.uk/sites/default/files/2025-05/AE1%2025%20379834%20%20NEW%20DRAFT%20Ballycastle%20bathing%20water%20profile%202025_0.pdf",
+    "indicator": {
+     "code": "Excellent",
+     "words": "Excellent water quality"
+    },
+    "sampled_at": "2026-11-02T09:04:44+00:00",
+    "lat": 55.2053,
+    "lon": -6.22543,
+    "typical": {
+     "samples": 80,
+     "first_year": 2023,
+     "last_year": 2026,
+     "low": 10,
+     "median": 10,
+     "high": 110,
+     "line": 500,
+     "over_line": 2,
+     "months": "bathing seasons"
+    },
+    "rain_history": {
+     "after_rain": {
+      "median": 10.0,
+      "over_500": 2,
+      "samples": 20
+     },
+     "dry": {
+      "median": 10.0,
+      "over_500": 0,
+      "samples": 19
+     },
+     "first_year": 2023,
+     "last_year": 2026,
+     "nation": "northern_ireland",
+     "samples": 80
+    },
+    "water_temp_est_missing": {
+     "why": "air",
+     "date": "2026-12-04"
+    }
+   }
+  ],
+  "state": "live",
+  "typical": {
+   "period": "the bathing seasons of 2023 to 2026",
+   "generated_at": "2026-11-01T13:41:15+00:00",
+   "source": "https://www.daera-ni.gov.uk/articles/bathing-water-data-2026 (and 2023-2025)",
+   "credit": "Contains public sector information licensed under the Open Government Licence v3.0: DAERA bathing water results."
+  },
+  "rain_history": {
+   "nation": "northern_ireland",
+   "rule": {
+    "after_rain_mm": 10.0,
+    "dry_mm": 1.0,
+    "hours": 48,
+    "min_group": 10
+   },
+   "credit": "Contains Environment Agency, Natural Resources Wales and DAERA data, OGL v3.0, and data from the Environmental Protection Agency (Ireland), CC BY 4.0. Rain generated using Copernicus Climate Change Service information 2026.",
+   "after_rain": {
+    "median": 16.0,
+    "over_500": 34,
+    "samples": 642,
+    "share_over_500": 0.053
+   },
+   "beaches": 32,
+   "dry": {
+    "median": 10.0,
+    "over_500": 7,
+    "samples": 719,
+    "share_over_500": 0.0097
+   },
+   "inland": {
+    "after_rain": {
+     "median": 150.0,
+     "over_900": 7,
+     "samples": 20,
+     "share_over_900": 0.35
+    },
+    "dry": {
+     "median": 130.0,
+     "over_900": 2,
+     "samples": 22,
+     "share_over_900": 0.0909
+    },
+    "samples": 75,
+    "waters": 1
+   },
+   "period": "May to September, 2023 to 2026",
+   "samples": 2564,
+   "tested": "England's frozen model, never fitted on Welsh or Northern Irish samples, put each beach's 2023 to 2026 samples in order better with rain than without (7,019 samples at 141 beaches). That supports these lines; it is not a chance for today."
+  }
+ }
+}

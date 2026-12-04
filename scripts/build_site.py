@@ -3474,8 +3474,9 @@ def robots(root: str) -> str:
     return f"User-agent: *\nAllow: /\nSitemap: {root}sitemap.xml\n"
 
 
-def sitemap(root: str, spot_ids: list[str], day: str, extra: list[str] | None = None, overflow_ids: list[str] | None = None) -> str:
-    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}sites.html", f"{root}record.html", f"{root}demo.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}research-catalogue.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html", f"{root}data-feed.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []]
+def sitemap(root: str, spot_ids: list[str], day: str, extra: list[str] | None = None, overflow_ids: list[str] | None = None,
+            water_ids: list[str] | None = None) -> str:
+    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}sites.html", f"{root}record.html", f"{root}demo.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}research-catalogue.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html", f"{root}data-feed.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []]
     body = "".join(f"<url><loc>{escape(u)}</loc><lastmod>{day}</lastmod></url>" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
 
@@ -3818,10 +3819,13 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_spill_durations(site, paged)   # data/research/spill_durations*, before the profiles that show them and the data page
     write_profiles(site, paged, token, root=root)   # spot/<id>/profile/, from data/upstream/
     overflow_ids = write_overflow_pages(site, paged, token, root=root, generated=generated)   # overflow/<id>/, from the same files
+    water_ids = write_water_pages(site, {"england": coastal, "wales": wales, "scotland": scotland, "ireland": ireland,
+                                         "northern_ireland": northern_ireland}, token, root=root)   # water/<id>/, the coverage page's rows
     write_every_spot(site, paged, root, token)   # spots.html, the spots' pages as plain links
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
-                                              extra=(["support.html"] if support else []) + lab_pages(), overflow_ids=overflow_ids))
+                                              extra=(["support.html"] if support else []) + lab_pages(), overflow_ids=overflow_ids,
+                                              water_ids=water_ids))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
     (site / GOOGLE_VERIFY).write_text(f"google-site-verification: {GOOGLE_VERIFY}")
@@ -5781,6 +5785,29 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
             upgrade=u if u and u.get("company") == company else None, dry=d if d and d.get("company") == company else None,
             lengths=spill, root=root, as_of=as_of, template=template)), token))
     return sorted(found)
+
+
+def write_water_pages(site: Path, directories: dict, token: str | None = None, root: str | None = None) -> list[str]:
+    """water/<id>/index.html for every bathing water in the coverage page's five directories (water_pages.py): the
+    row's own lines on a page with an address, so a beach can be linked and found by its name. directories:
+    {nation: snapshot or None}. A water whose page cannot be written is announced and left out; nothing here stops
+    the build. Returns the ids written, in the directories' order, for the sitemap."""
+    from dipcast import water_pages
+    root = root or site_url()
+    shutil.rmtree(site / water_pages.FOLDER, ignore_errors=True)   # a water a source drops loses its page
+    template, ids, failed = water_pages.TEMPLATE.read_text(), [], []
+    for nation, water, snapshot in water_pages.waters(directories):
+        try:
+            html = water_pages.page(nation, water, snapshot, MARK, root=root, template=template)
+        except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+            failed.append(f"{water.get('id')}: {e}")
+            continue
+        (site / water_pages.FOLDER / water["id"]).mkdir(parents=True, exist_ok=True)
+        (site / water_pages.FOLDER / water["id"] / "index.html").write_text(with_counter(with_phone_nav(html), token))
+        ids.append(water["id"])
+    if failed:
+        announce(f"{len(failed)} bathing-water pages not written: {'; '.join(failed[:5])}")
+    return ids
 
 
 # Every spot, spots.html: the spots with a page of their own, each an ordinary link to it, by area
