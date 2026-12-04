@@ -973,4 +973,13 @@ test('the map draws the bathing waters outside the forecast as plain rings, with
   assert.doesNotMatch(card, /placeRow|rowLink|lv-/);
   // The names file is read after the map is up, never at page load.
   assert.match(APP, /show\(\)\.then\(\(\) => \{[^\n]*\n\s*if \(!WATERS\) loadJson\('water\/index\.json'\)/);
+
+test('Conditions gives the river level for today while the gauge reading is fresh, and for no other day', () => {
+  const day = DAYS[0], next = DAYS[1];
+  const s = spot(ALL, { river_state: { station: 'Ilkley', level_m: 0.292, label: 'low', stale: false, same_river: true, rise_6h_m: 0.12 } });
+  const row = (sp, d) => M.answer(sp, d, data([sp]), NOW).conditions.find(c => /level/.test(c.k));
+  assert.deepEqual(row(s, day), { k: 'River level', v: 'Low, rising', note: '0.29 m at Ilkley' });
+  assert.equal(row(s, next), undefined);
+  assert.equal(row({ ...s, river_state: { ...s.river_state, stale: true } }, day), undefined);
+  assert.equal(row({ ...s, river_state: { ...s.river_state, rise_6h_m: null, label: 'very high', water: 'lake', same_river: false } }, day).v, 'Very high');
 });
