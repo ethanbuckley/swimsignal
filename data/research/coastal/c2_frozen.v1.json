@@ -1,0 +1,65 @@
+{
+ "bases": {
+  "ecoli": {
+   "file": "c1_frozen.v1.json",
+   "sha256": "90b390ba251c5ddb48ac9783902dfa1480cf822261f0edfd7e4736c3d99515e6",
+   "target": "over_500"
+  },
+  "enterococci": {
+   "file": "c1e_frozen.v1.json",
+   "sha256": "2a350fab5c789e0504e21355e47460726f8b4b0567bac184209cd0a2ad7a417c",
+   "target": "over_185"
+  }
+ },
+ "code_commit": "04052acd6e019035f45fe372b7271f6984bb2b9c",
+ "features": [
+  "logit(base chance)",
+  "log1p(near spill hours)",
+  "log1p(ring spill hours)"
+ ],
+ "fit": {
+  "ecoli": {
+   "exceedances": 216,
+   "rows": 13042,
+   "rows_with_near_spill": 1754,
+   "rows_with_ring_spill": 3104,
+   "sites": 400
+  },
+  "enterococci": {
+   "exceedances": 486,
+   "rows": 13042,
+   "rows_with_near_spill": 1754,
+   "rows_with_ring_spill": 3104,
+   "sites": 400
+  }
+ },
+ "fit_years": [
+  2024,
+  2025
+ ],
+ "frozen_at": "2026-12-04T23:46:29+00:00",
+ "models": {
+  "ecoli": [
+   -0.1572704854672001,
+   1.0042719366202733,
+   0.3158925278798381,
+   0.10055375842283695
+  ],
+  "enterococci": [
+   -0.18988734749264596,
+   1.0104629181992923,
+   0.20900657681904591,
+   0.14059078403083106
+  ]
+ },
+ "near_km": 2.0,
+ "ring_km": 5.0,
+ "samples": {
+  "file": "data/research/coastal/samples.parquet",
+  "sha256": "b26f3af80e3fc0dafe115db8104c0916a57469448e24b5fcbde84fa25dc58660"
+ },
+ "schema": "coastal-c2-frozen",
+ "statement": "docs/COASTAL-C2-SPILLS-STATEMENT-2026-12.md",
+ "version": 1,
+ "window_h": 72
+}
