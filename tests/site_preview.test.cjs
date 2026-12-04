@@ -973,6 +973,7 @@ test('the map draws the bathing waters outside the forecast as plain rings, with
   assert.doesNotMatch(card, /placeRow|rowLink|lv-/);
   // The names file is read after the map is up, never at page load.
   assert.match(APP, /show\(\)\.then\(\(\) => \{[^\n]*\n\s*if \(!WATERS\) loadJson\('water\/index\.json'\)/);
+});
 
 test('Conditions gives the river level for today while the gauge reading is fresh, and for no other day', () => {
   const day = DAYS[0], next = DAYS[1];
