@@ -226,3 +226,21 @@ def test_a_page_with_a_history_has_the_figure_and_one_without_has_none(tmp_path,
             assert main.index("<h2>On record for this water</h2>") < main.index('<figure class="wf">') < main.index("<h2>What these lines are</h2>")
             assert not LEVEL_WORDS.search(unescape(re.sub(r"<[^>]+>", " ", main.split('<figure class="wf">')[1].split("</figure>")[0])))
     assert seen >= 3   # the fixture has English, Welsh and Irish waters with a history
+
+
+def test_a_water_with_enterococci_counts_gets_a_second_chart_on_the_same_seasons():
+    rows = [{"t": f"{y}-0{m}-1{d}T10:00", "ecoli": v, "q": None, "ie": i, "ie_q": iq} for y in range(2023, 2027) for m, d, v, i, iq in
+            ((5, 1, 20, 10, "<"), (6, 2, 120, 190, None), (7, 3, 600, 40, None))]
+    rows.append({"t": "2026-08-02T10:00", "ecoli": 30, "q": None, "ie": None, "ie_q": None})   # E. coli only: one chart's dot
+    h2, fig = water_pages.samples_figure(rows, 500)
+    assert h2 == "<h2>Samples, 2023 to 2026</h2>" and fig.count("<svg") == 2 and fig.count("<circle") == 13 + 12
+    assert 'aria-label="E. coli samples, 2023 to 2026: 13 samples, 4 over 500 per 100 ml."' in fig
+    assert 'aria-label="Intestinal enterococci samples, 2023 to 2026: 12 samples, 4 over 185 per 100 ml, 4 given only as a limit."' in fig
+    assert fig.index("E.&nbsp;coli</p>") < fig.index("Intestinal enterococci</p>") < fig.index("<figcaption>")
+    assert 'The dashed lines are 500 and 185, the lines of the coastal "sufficient" standard.' in fig and ">185</text>" in fig
+    assert "500 and" not in water_pages.samples_figure(rows, None)[1]
+    assert "900 and 330, the lines of the inland" in water_pages.samples_figure(rows, 900)[1]
+    assert not LEVEL_WORDS.search(unescape(re.sub(r"<[^>]+>", " ", fig)))
+    # Without an enterococci count the figure is the one chart it was.
+    one = water_pages.samples_figure([{k: v for k, v in r.items() if k[:2] != "ie"} for r in rows], 500)[1]
+    assert one.count("<svg") == 1 and "wf-name" not in one and "The dashed line is 500" in one

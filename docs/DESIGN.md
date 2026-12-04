@@ -4206,3 +4206,19 @@ New data on pages already decided, as "Every lab sample at England's beaches" ab
 
 **Checked:** `tests/test_sample_history.py`, `tests/site_samples.test.cjs`, Ballycastle in the browser pane at 375 px.
 **Not checked:** a real phone, a screen reader.
+
+## The water page's chart draws enterococci too (4 December 2026)
+
+**New.** A rating counts two bacteria, and a beach fails more often on intestinal enterococci than on E. coli. The
+chart drew only E. coli.
+
+- **A second chart under the first**, on the same seasons and the same scale, wherever the sample history gives an
+  enterococci count. Each chart has its bacterium's name above it. Ainsdale: 6 of 100 samples over 500 E. coli, 7 of
+  100 over 185 enterococci.
+- **Its dashed line** is the "sufficient" standard's enterococci line: 185 at a coastal water, 330 at an inland one.
+  At 185 the grey 100 line is left out, because the two labels would touch.
+- **One caption for both.** A water with no enterococci count keeps the single chart and its old caption.
+- Brand ink, no level colour, as before.
+
+**Checked:** `tests/test_water_pages.py`, Ainsdale in the browser pane at 375 px.
+**Not checked:** a real phone, a screen reader.
