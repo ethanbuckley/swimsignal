@@ -70,3 +70,18 @@ def test_the_build_writes_the_page_from_the_committed_ratings_and_lists_it_in_th
     # No rating held: no page, and an old one is removed.
     assert bs.write_ratings(tmp_path, {"sites": []}, None, [], "https://swimsignal.co.uk/") == 0
     assert not (tmp_path / "ratings.html").exists()
+
+
+def test_each_year_since_the_first_held_is_counted_by_nation_and_a_short_history_is_left_out():
+    c, w, spots = _snaps()
+    by = ratings_page.years(c, w, spots)
+    assert set(by) == {"England"}            # Wales holds two years here: too few for a table
+    assert by["England"][2026] == {"Excellent": 1, "Good": 2, "Sufficient": 0, "Poor": 1}
+    assert by["England"][2025] == {"Excellent": 0, "Good": 2, "Sufficient": 1, "Poor": 1}
+    body = ratings_page.body(ratings_page.rows(c, w, spots), by)
+    assert "<h2>Each year since 2024</h2>" in body and "no 2020 row" not in body
+    assert '<tr><th scope="row">2026</th><td>4</td><td>1</td><td>2</td><td>0</td><td>1</td><td>25.0%</td></tr>' in body
+    assert body.index("Each year since") < body.index("<h2>Sources</h2>")
+    assert "Each year since" not in ratings_page.body(ratings_page.rows(c, w, spots))
+    real = {"sites": [{"id": "x", "name": "X", "rating_history": [[2026, "Good"], [2021, "Good"], [2019, "Poor"]]}]}
+    assert "England has no 2020 row" in ratings_page.body(ratings_page.rows(real, None, None), ratings_page.years(real, None, None))

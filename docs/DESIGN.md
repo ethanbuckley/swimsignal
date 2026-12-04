@@ -4309,3 +4309,11 @@ E. coli alone". A second frozen model, for enterococci over 185, has since been 
 (`docs/COASTAL-C1E-STATEMENT-2026-12.md`: supported, 9 of 10 seasons). The note now says so, and says why it is weaker
 evidence than the E. coli test: those counts had been looked at with rain first. Wales, Northern Ireland and the
 Republic keep "the test below was on E. coli alone". No probability is shown, and no beach has a forecast.
+
+## Ratings page: each year since 2015 (4 December 2026)
+
+**New, one section on `ratings.html`, before the sources.** Two plain tables, England and Wales, one row a year: how
+many waters held each rating and the share rated Poor. From the rating histories already committed
+(`ratings_page.years`). No colour, no level, no chart. The note says three things a reader could trip on: compare
+shares not counts, only waters designated today are counted, and England has no 2020 ratings. A nation with fewer
+than three years held gets no table.
