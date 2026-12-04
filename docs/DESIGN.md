@@ -3997,3 +3997,41 @@ Follows "The search finds bathing waters outside the forecast" (4 December). New
   the official source publishes, with dates."
 - `water/index.json` is asked for once, when a position or a place page first needs it, after the page is up. On a
   place page only the Elsewhere section is drawn again when it arrives.
+
+## An area opens on the area, and a search above the keyboard (4 December 2026)
+
+A review of the redesign on the forecast of 4 Dec 2026, 17:07, at 320, 390 and 1,440 px. Four changes, all **new**;
+none reverses a decision.
+
+- **A picked area opens on the area.** An area's page (`?area=Yorkshire`) kept the home page's opening: "Where do you
+  swim?", the sentence, the search and "Places near me". At 390 x 844 the area's name began at 560 px and its first
+  place at about 640 px, and the browser's title stayed "Where do you swim?". Now the opening is the slim one Saved
+  and Plan have: "All areas" as the way back, the area's name as the page's `h1`, and its count under it, the same
+  sentence as its card on the home page (`areaCount`, so the two cannot differ). The first place is at 347 px.
+  The title is "Yorkshire · SwimSignal". The search is the header's "Find a place", as on a place's page. Under 360 px
+  the area's opening has no picture: a long name wraps onto the hills (rule 3). "An area's page lists its places by
+  river" (24 November) is unchanged.
+- **A focused search field goes to the top of a phone's screen.** At 390 x 844 a search for "ilkley" put its first
+  heading at about 426 px and its first place at about 470 px, where a phone's keyboard is. Below 620 px, when the
+  home page's search or Plan's start field takes focus, the page scrolls so the field is 12 px from the top
+  (measured). Where the results are shorter than the screen the page cannot scroll that far: for "ilkley" the field
+  rests at 69 px, the heading at 291 px and the first place at 323 px.
+- **The count of every place is not shown over a search.** "50 of the 141 places are at low risk today" was meant
+  to be left out over a search (25 November), but typing redraws only the results, so it stayed. Typing now hides it
+  and clearing the field shows it.
+- **No day tabs on Saved with nothing saved.** Five days to pick, and nothing on the page that a day changes.
+
+**Seen and left for Ethan** (each needs a decision or more than a quick fix):
+- A place's page is long on a phone: Wharfe at Cromwheel is 8,824 px at 390 px. Upstream is 1,290 px and "The place"
+  about 1,500 px. Folding either reverses what was decided open on 24 and 25 November.
+- The home page's day tabs change only the count line and the areas' counts. On a first visit they are the largest
+  control under the search and do the least. Decided 25 November (reversal 1), so left.
+- An area card's caption runs to three lines on a phone ("29 places · 14 at low risk today · 9 with no monitored
+  overflow upstream"). Decided 1 December, so left.
+- At 1,440 px the home page's opening uses the left 560 px; the right half is sky.
+
+**Checked:** `scripts/preview_redesign.py` on the forecast of 4 Dec 2026, 17:07, in the browser pane: Yorkshire at
+390 and 1,440 px (today and Sunday; its first place at 347 px at 390 x 844), Cumbria and the Lake District at 320 px
+(no sideways scroll, measured), the search field clicked and "ilkley" typed at 390 px, Saved with nothing saved. `tests/site_preview.test.cjs`,
+`tests/site_preview_page_faults.test.cjs`. **Not checked:** a real phone or its keyboard, Safari, a screen reader,
+the built (prerendered) pages, the prose pages (About, Accuracy and the rest were not part of this review).
