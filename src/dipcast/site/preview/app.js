@@ -192,18 +192,25 @@ const plainTabs = () => dates().map(d => ({ date: d, name: P.tabName(d), dom: ne
 // something before a place is found. All that is kept of the earlier home page's count (decided 25 November 2026).
 // Not while a search or an area is shown, whose own rows say it.
 function tallyHtml(day) {
-  if (route.q || route.area) return '';
+  if (route.area && !route.q) return '';
   const t = P.tally(DATA.spots, day), on = esc(dayWord(day));
-  return `<p class="tally">${t.low ? `${t.low} of the ${t.n} places ${t.low === 1 ? 'is' : 'are'} at low risk ${on}.` : `None of the ${t.n} places is at low risk ${on}.`}</p>`;
+  return `<p class="tally"${route.q ? ' hidden' : ''}>${t.low ? `${t.low} of the ${t.n} places ${t.low === 1 ? 'is' : 'are'} at low risk ${on}.` : `None of the ${t.n} places is at low risk ${on}.`}</p>`;
 }
+// An area's count, on its card and under its name on its own page: one sentence, so the two cannot differ.
+const areaCount = (a, day) => `${a.n} places · ${a.low} at low risk ${esc(dayWord(day))}${a.plain ? ` · ${a.plain} with no monitored overflow upstream` : ''}`;
+const pickedArea = day => (!route.q && route.area && P.areas(DATA.spots, day).find(a => a.name === route.area)) || null;
 function homeHtml() {
   if (route.view === 'map') return mapViewHtml();
   if (route.view === 'saved') return savedHtml();
   if (route.view === 'plan') return planHtml();
   const day = homeDay(), tabs = P.dates(DATA).map(d => ({ date: d, name: P.tabName(d), dom: new Date(d + 'T12:00:00').getDate() }));
   const n = DATA.spots.length, issued = P.issuedWords(DATA, now());
-  return `${bar()}<main id="main" class="home">
-    <section class="opening">
+  // A picked area opens on the area: its name as the page's title, its count, and the way back. Under the home page's
+  // own opening the area's name began two thirds of the way down a phone (560 px of 844). The search is in the header.
+  const area = pickedArea(day);
+  return `${bar(!!area)}<main id="main" class="home">
+    ${area ? `<section class="opening slim area-open"><p class="backline"><a href="${link({ day })}">${IC.back}All areas</a></p>
+      <h1 id="title" tabindex="-1">${esc(area.name)}</h1><p class="lede">${areaCount(area, day)}</p></section>` : `<section class="opening">
       <h1 id="title" tabindex="-1">Where do you swim?</h1>
       <p class="lede">Sewage pollution risk for the next five days at ${n} rivers and lakes. A forecast, not a water test.</p>
       <form class="ask" role="search" onsubmit="return false" id="find">
@@ -212,7 +219,7 @@ function homeHtml() {
           </div>
         <p class="near"><button type="button" class="textbtn" data-do="locate">${IC.pin}Places near me</button><span class="meta" id="here-note">${esc(hereNote)}</span></p>
       </form>
-    </section>
+    </section>`}
     ${stale()}
     <div class="home-body">
       ${dayTabsHtml(tabs, day, 'Day shown', d => link({ q: route.q, area: route.area, day: d }))}
@@ -288,7 +295,7 @@ function resultsHtml(day) {
   }
   if (route.area) {
     const ps = DATA.spots.filter(p => p.area === route.area);
-    if (ps.length) return `<section class="block area-page"><p class="backline"><a href="${link({ day })}">${IC.back}All areas</a></p><h2 class="area-h" tabindex="-1">${esc(route.area)}</h2>
+    if (ps.length) return `<section class="area-page">
       ${P.waters(ps, day).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}${rows(w.rows.map(r => ({ ...r, area: '' })), day)}</div>`).join('')}</section>`;
   }
   const mine = knownSaved().map(spotOf);
@@ -299,7 +306,7 @@ function resultsHtml(day) {
       || a.ids.find(i => photoOf(i) && photoOf(i).w / photoOf(i).h >= 1.3) || a.ids.find(photoOf), p = id && photoOf(id);
     if (p) used.push([id, p]);
     return `<li><a class="area" href="${link({ area: a.name, day })}">${p ? `<img src="guides/photos/${encodeURIComponent(p.file)}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">` : `<span class="noimg">${IC.water}</span>`}
-      <span class="area-name">${esc(a.name)}</span><span class="area-n">${a.n} places · ${a.low} at low risk ${esc(dayWord(day))}${a.plain ? ` · ${a.plain} with no monitored overflow upstream` : ''}</span></a></li>`; }).join('')}</ul>
+      <span class="area-name">${esc(a.name)}</span><span class="area-n">${areaCount(a, day)}</span></a></li>`; }).join('')}</ul>
     ${COVERAGE_LINE}
     <details class="credits"><summary>Photo credits</summary><ul>${used.map(([id, p]) => `<li>${esc(spotOf(id).name)}: ${credit(p)}</li>`).join('')}</ul><p>Older photos, each of one day. The place may have changed.</p></details></section>`;
   return out;
@@ -326,6 +333,7 @@ function typed(v) {
   route.q = v; route.area = '';
   history.replaceState(null, '', link(route));
   const box = document.getElementById('results'); if (box) box.innerHTML = resultsHtml(homeDay());
+  const tally = app.querySelector('.tally'); if (tally) tally.hidden = !!v;   // the count of every place is not about a search
   nearWords(v);
 }
 function locate(after) {
@@ -632,7 +640,7 @@ function savedHtml() {
     <section class="opening slim"><h1 id="title" tabindex="-1">Saved</h1><p class="lede">Your places, kept in this browser and nowhere else.</p></section>
     ${stale()}
     <div class="home-body">
-      ${dayTabsHtml(plainTabs(), day, 'Day shown', d => link({ view: 'saved', day: d }))}
+      ${S.rows.length || many ? dayTabsHtml(plainTabs(), day, 'Day shown', d => link({ view: 'saved', day: d })) : ''}
       ${many ? `<p class="chips" role="group" aria-label="Which list">${LISTS.lists.map(l => `<button type="button" class="chip${l.id === cur.id ? ' on' : ''}" data-do="list" data-list="${esc(l.id)}" aria-pressed="${l.id === cur.id}">${esc(l.name)} <span class="chip-n">${l.spots.filter(spotOf).length}</span></button>`).join('')}</p>` : ''}
       ${sum && sum.state !== 'none' ? `<section class="since-sum ${sum.state}" aria-labelledby="since-h"><h2 id="since-h">Since you last looked</h2><p>${esc(sum.text)}</p></section>` : ''}
       <section class="block">
@@ -1378,7 +1386,7 @@ function draw(opts = {}) {
   app.innerHTML = route.screen === 'find' ? homeHtml() : placeHtml();
   const s = route.screen === 'place' ? spotOf(route.id) : null;
   // A place keeps the title its built page has (build_site.spot_title), in the words people search with.
-  document.title = `${s ? P.placeTitle(s) : `${({ map: 'Map', plan: 'Plan a swim', saved: 'Saved' })[route.view] || 'Where do you swim?'} · SwimSignal`}${PREVIEW ? ' preview' : ''}`;
+  document.title = `${s ? P.placeTitle(s) : `${({ map: 'Map', plan: 'Plan a swim', saved: 'Saved' })[route.view] || (route.screen === 'find' && pickedArea(homeDay()) ? route.area : 'Where do you swim?')} · SwimSignal`}${PREVIEW ? ' preview' : ''}`;
   if (route.view === 'map') mountHomeMap();
   if (route.screen === 'find' && !route.view) researchLine();
   if (s && upView === 'map') mountPlaceMap();
@@ -1396,7 +1404,7 @@ function draw(opts = {}) {
   if (key !== lastKey) {
     window.scrollTo(0, opts.y || 0);
     if (location.hash === '#find') { const q = document.getElementById('q'); if (q) q.focus(); }
-    else if (opts.focus) { const h = app.querySelector(route.area ? '.area-h' : 'h1'); if (h) h.focus({ preventScroll: true }); }
+    else if (opts.focus) { const h = app.querySelector('h1'); if (h) h.focus({ preventScroll: true }); }
   } else {
     window.scrollTo(0, y);
     const again = sel && app.querySelector(sel);
@@ -1437,6 +1445,11 @@ function setDay(d) {
 function jump(id) { const el = document.getElementById(id); if (!el) return;
   const h = el.querySelector('h2') || el; el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); h.focus({ preventScroll: true }); }
 
+// On a phone the keyboard covers the lower half of the screen, and under the opening the first result began at about
+// 500 px of 844: behind it. When a search field takes focus on a narrow screen the page moves so the field is at the top.
+app.addEventListener('focusin', e => { if ((e.target.id !== 'q' && e.target.id !== 'from') || window.innerWidth >= 620) return;
+  // By its own position: scrollIntoView would stop 84 px short, the room the page keeps for a place's pinned day tabs.
+  const top = (e.target.closest('.field') || e.target).getBoundingClientRect().top; if (top > 16) window.scrollTo(0, window.scrollY + top - 12); });
 app.addEventListener('input', e => { if (e.target.id === 'q') typed(e.target.value); else if (e.target.id === 'from') planTyping(e.target.value); });
 document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('cmp-choose')) cmpOpen = e.target.open; }, true);
 app.addEventListener('submit', e => { if (e.target.id === 'alert-mail') { e.preventDefault(); emailSignUp(e.target); } });
