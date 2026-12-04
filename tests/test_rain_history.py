@@ -237,7 +237,15 @@ def test_enterococci_lines_follow_where_the_file_gives_them(tmp_path):
     assert rain_history.card_lines(c, snap) == []
     note = rain_history.note(snap)
     assert ("For intestinal enterococci, the other bacterium a rating counts, 10.0% were over 185 after rain, against "
-            "2.1% after 2 dry days; the test below was on E. coli alone.") in note
+            "2.1% after 2 dry days. A second frozen model, for enterococci over 185, also did better with rain than "
+            "without on the 2012 to 2021 samples (9 of 10 seasons); those counts had been looked at with rain before "
+            "that test, so it is weaker evidence than the E. coli test that follows.") in note
+    wales = {"sites": [{"id": "a"}]}
+    doc["nations"]["wales"] = doc["nations"]["england"]
+    doc["sites"]["a"]["nation"] = "wales"
+    f.write_text(json.dumps(doc))
+    rain_history.attach(wales, "wales", f)
+    assert "2.1% after 2 dry days; the test below was on E. coli alone." in rain_history.note(wales)   # no enterococci test there
     old = {"sites": [{"id": "a"}]}
     f.write_text(json.dumps(DOC))
     rain_history.attach(old, "england", f)
@@ -256,3 +264,18 @@ def test_the_committed_file_holds_enterococci_for_most_beaches_and_the_same_e_co
         for g in (s["after_rain"], s["dry"]):
             if "ie" in g:
                 assert g["ie"]["samples"] <= g["samples"] and f'over_{rain_history.IE_LINES[s.get("line", 500)]}' in g["ie"]
+
+
+def test_the_enterococci_model_is_the_frozen_file_the_statement_names():
+    """docs/COASTAL-C1E-STATEMENT-2026-12.md: frozen once, scored once. The file, its hash and the logged read agree."""
+    import hashlib
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sha = hashlib.sha256((root / "data" / "research" / "coastal" / "c1e_frozen.v1.json").read_bytes()).hexdigest()
+    assert sha == "2a350fab5c789e0504e21355e47460726f8b4b0567bac184209cd0a2ad7a417c"
+    assert sha in (root / "docs" / "COASTAL-C1E-STATEMENT-2026-12.md").read_text()
+    reads = [json.loads(x) for x in (root / "docs" / "coastal-c1e" / "reads.jsonl").read_text().splitlines() if x.strip()]
+    assert len(reads) == 1 and reads[0]["frozen_sha256"] == sha
+    res = json.loads((root / "docs" / "coastal-c1e" / "result.json").read_text())
+    assert res["verdict"] == "supported on unseen seasons" and res["main"]["seasons_below_zero"] == 9
+    assert res["main"]["interval_two_way"][1] < 0 and res["main"]["exceedances"] == 2557

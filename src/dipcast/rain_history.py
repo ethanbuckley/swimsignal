@@ -166,6 +166,11 @@ def line(h: dict, rule: dict | None = None) -> str | None:
     return f"Past samples here by rain, {years}: {parts}. E. coli per 100 ml. Not a forecast"
 
 
+# What was tested for enterococci, where something was (docs/COASTAL-C1E-STATEMENT-2026-12.md): said beside the
+# pooled shares, before the E. coli test's own sentence.
+TESTED_IE = {"england": (". A second frozen model, for enterococci over 185, also did better with rain than without on "
+                         "the 2012 to 2021 samples (9 of 10 seasons); those counts had been looked at with rain before "
+                         "that test, so it is weaker evidence than the E. coli test that follows.")}
 IE_LINES = {500: 185, 900: 330}   # the "sufficient" standard's intestinal enterococci line beside its E. coli one
 
 
@@ -222,8 +227,8 @@ def note(snapshot: dict) -> str:
     wi, di = wet.get("ie") or {}, dry.get("ie") or {}
     if pooled and wi.get("share_over_185") is not None and di.get("share_over_185") is not None:
         pooled += (f' For intestinal enterococci, the other bacterium a rating counts, {wi["share_over_185"] * 100:.1f}% '
-                   f'were over 185 after rain, against {di["share_over_185"] * 100:.1f}% after 2 dry days; the test '
-                   'below was on E. coli alone.')
+                   f'were over 185 after rain, against {di["share_over_185"] * 100:.1f}% after 2 dry days'
+                   + (TESTED_IE.get(r.get("nation")) or "; the test below was on E. coli alone."))
     if r.get("inland"):
         tested += (" At lakes and rivers the lines count results over 900, the inland line, and they were not "
                    "tested: the test was on the coast.")
