@@ -94,7 +94,8 @@ def body(all_rows: list[dict]) -> str:
            f"year, from its samples of up to four seasons. {len(all_rows)} waters in England and Wales have a {year} "
            f"rating. {len(poor)} are rated Poor, {len(down)} were rated lower than in {year - 1} and {len(up)} higher.</p>",
            "<p>A rating describes past seasons. It is not a forecast and not a test of today's water. Where a water "
-           "is rated Poor, advice against bathing is put up for the season that follows. Each name below opens that "
+           "is rated Poor, advice against bathing applies from 15 May to 30 September while it stays Poor, and should "
+           "be shown on signs at the water. Each name below opens that "
            "water's page, with its samples and the official body's own page.</p>",
            f'<h2>How many hold each rating</h2><p class="small">{year}, with {year - 1} in brackets. A water with '
            f"no rating in {year - 1} is counted only in {year}.</p>", *table,

@@ -362,3 +362,19 @@ def test_a_water_the_agency_marks_closed_says_so_with_its_year():
     closed = [s for s in sites if s["rating"] and s["rating"]["value"] == "Closed"]
     assert [s["name"] for s in closed] == ["Ilfracombe Tunnels Beach"]
     assert coastal.card_lines({**closed[0], "advice": {"state": "unavailable"}}, {}, none=True)[0].endswith("2026 rating: Closed")
+
+
+def test_a_poor_rating_says_what_it_means_for_a_swimmer_in_the_words_the_river_spots_use():
+    from dipcast import coastal, wales
+    site = {"id": "a", "kind": "coast", "advice": {"state": "unavailable"}, "rating": {"value": "Poor", "year": 2026, "source": "x"},
+            "rating_history": [[2026, "Poor"], [2025, "Sufficient"]]}
+    lines = coastal.card_lines(site, {}, none=True)
+    assert lines[1] == ("<b>Advice against bathing applies here while the rating is Poor, from 15 May to 30 September, "
+                        "and should be shown on signs at the water</b>")
+    assert lines[2] == "Earlier ratings: Sufficient 2025"
+    good = coastal.card_lines({**site, "rating": {"value": "Good", "year": 2026, "source": "x"}}, {}, none=True)
+    assert not any("Advice against bathing" in x for x in good)
+    w = {"id": "w", "name": "Cemaes", "kind": "coast", "rating": {"value": "Poor", "year": 2026}, "sample": {"state": "none"}}
+    assert wales.card_lines(w, {})[1].startswith("<b>Advice against bathing applies here while the rating is Poor")
+    js = (coastal.Path(__file__).resolve().parents[1] / "src" / "dipcast" / "site" / "levels.js").read_text()
+    assert "Advice against bathing applies here while the rating is poor, and should be shown on signs at the water." in js
