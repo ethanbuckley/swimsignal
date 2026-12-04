@@ -385,7 +385,7 @@ function mapViewHtml() {
 }
 // The map never moves to where you are (docs/DESIGN.md, 17 Nov 2026): its images would tell the tile provider. It has no
 // "Near me"; the list's Near me and Plan a swim answer that, and the privacy page says neither moves the map.
-let mapSaid = '';
+let mapSaid = '', mapAt = '';
 // A tap on the map that is on no listed place: a river or lake to forecast. Further out than this a pixel is half a
 // kilometre or more and only the big rivers are drawn, so the map zooms in on the tap and asks again (anypoint.js,
 // POINT_ZOOM and CLOSER, the live map's own rule).
@@ -418,6 +418,8 @@ function mountHomeMap() {
   const show = () => window.PVMap.home(slot, points, mapPick, pick, here, tapWater, waters(), ov);
   const pick = id => { mapPick = id; mapSaid = ''; const card = document.getElementById('map-card'); if (card) card.innerHTML = mapCardHtml(day); show().catch(() => {}); };
   show().then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove();
+    // A link that names a water ("#at=", model.js parseAddress) opens the map on it, once, close enough to see what is around it.
+    if (route.at && mapAt !== route.at.join()) { mapAt = route.at.join(); window.PVMap.homeTo({ lat: route.at[0], lon: route.at[1] }, 12); }
     if (!WATERS) loadJson('water/index.json').then(d => { WATERS = d && Array.isArray(d.waters) ? d : { waters: [] }; if (route.view === 'map' && slot.isConnected) draw(); }).catch(() => {}); })
     .catch(() => { slot.innerHTML = `<p class="none">The map could not be read just now. <a href="${link({ day })}">The same places as a list</a></p>`; });
 }
