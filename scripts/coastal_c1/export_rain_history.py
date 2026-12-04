@@ -39,6 +39,7 @@ OUT = REPO / "data" / "research" / "coastal_rain_history.v1.json"
 WET_MM, DRY_MM, HOURS = 10.0, 1.0, 48
 MIN_GROUP = 10
 COAST_LINE, INLAND_LINE = 500, 900
+IE_LINES = {500: 185, 900: 330}   # the "sufficient" standard's intestinal enterococci line beside its E. coli one
 COAST = ("coast", "estuary")
 TESTED = {
     "england": ("A frozen model with rain in it predicted results over 500 better than the same model without rain on "
@@ -104,18 +105,54 @@ def with_rain(df: pd.DataFrame, rain_dir: Path, years) -> pd.DataFrame:
     return df[df["rain"].notna()]
 
 
+def with_ie(df: pd.DataFrame) -> pd.DataFrame:
+    """Each sample's intestinal enterococci count (`ie`, `ie_qual`), from the committed sample histories
+    (dipcast.sample_history): matched on the water and the minute, or on the day when the water has one sample that day.
+    A sample the histories do not hold keeps none."""
+    from dipcast import sample_history as sh
+    by_min, by_day = {}, {}
+    for nation in ("england_coast", "wales", "northern_ireland", "ireland"):
+        doc, _ = sh.read(nation)
+        for site in (doc or {}).get("sites") or []:
+            for x in sh.site_samples(nation, site):
+                if isinstance(x.get("ie"), int | float):
+                    v = (float(x["ie"]), x.get("ie_q") or "=")
+                    by_min[(site["id"], x["t"][:16])] = v
+                    by_day.setdefault((site["id"], x["t"][:10]), []).append(v)
+    got = []
+    for sid, t in zip(df["site_id"], df["time"], strict=True):
+        v = by_min.get((sid, t.strftime("%Y-%m-%dT%H:%M")))
+        day = by_day.get((sid, t.strftime("%Y-%m-%d")), [])
+        got.append(v or (day[0] if len(day) == 1 else (np.nan, None)))
+    df["ie"], df["ie_qual"] = [g[0] for g in got], [g[1] for g in got]
+    return df
+
+
+def _group(g: pd.DataFrame, col: str, line: int) -> dict:
+    qual = g[f"{col}_qual"]
+    key = (g[col] + qual.map({"<": -0.5, ">": 0.5}).fillna(0.0)).to_numpy()
+    mid = g.iloc[int(np.argsort(key, kind="stable")[(len(g) - 1) // 2])]
+    median = f"{mid[f'{col}_qual']}{mid[col]:g}" if mid[f"{col}_qual"] in ("<", ">") else float(f"{mid[col]:.2g}")
+    return {"samples": int(len(g)), "median": median, f"over_{line}": int(c1.over(g[col], qual, line).sum())}
+
+
 def summary(g: pd.DataFrame, line: int = COAST_LINE) -> dict:
+    """A group's E. coli figures and, with enough enterococci counts among the same samples, theirs under "ie"."""
     if len(g) < MIN_GROUP:
         return {"samples": int(len(g))}
-    key = (g["ecoli"] + g["ecoli_qual"].map({"<": -0.5, ">": 0.5}).fillna(0.0)).to_numpy()
-    mid = g.iloc[int(np.argsort(key, kind="stable")[(len(g) - 1) // 2])]
-    median = f"{mid['ecoli_qual']}{mid['ecoli']:g}" if mid["ecoli_qual"] in ("<", ">") else float(f"{mid['ecoli']:.2g}")
-    return {"samples": int(len(g)), "median": median,
-            f"over_{line}": int(c1.over(g["ecoli"], g["ecoli_qual"], line).sum())}
+    out = _group(g, "ecoli", line)
+    e = g[g["ie"].notna()] if "ie" in g else g.iloc[:0]
+    if len(e) >= MIN_GROUP:
+        out["ie"] = _group(e, "ie", IE_LINES[line])
+    return out
 
 
 def pooled(g: pd.DataFrame, line: int = COAST_LINE) -> dict:
-    return {**summary(g, line), f"share_over_{line}": round(float(c1.over(g["ecoli"], g["ecoli_qual"], line).mean()), 4)}
+    out = {**summary(g, line), f"share_over_{line}": round(float(c1.over(g["ecoli"], g["ecoli_qual"], line).mean()), 4)}
+    if "ie" in out:
+        e, il = g[g["ie"].notna()], IE_LINES[line]
+        out["ie"][f"share_over_{il}"] = round(float(c1.over(e["ie"], e["ie_qual"], il).mean()), 4)
+    return out
 
 
 def main(argv=None) -> int:
@@ -129,6 +166,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args(argv)
     df = pd.concat([england(a.fetch, a.rain), uk(a.uk, a.uk_rain), ireland(a.ie, a.ie_rain)], ignore_index=True)
+    df = with_ie(df.drop(columns=["ie", "ie_qual"], errors="ignore"))
+    print("enterococci matched:", df.groupby("nation")["ie"].agg(lambda x: f"{x.notna().sum()} of {len(x)}").to_dict())
     wet, dry = df["rain"] >= WET_MM, df["rain"] < DRY_MM
     inland = ~df["kind"].isin(COAST)
     sites = {}
@@ -149,7 +188,7 @@ def main(argv=None) -> int:
             nations[n]["inland"] = {"waters": int(i["site_id"].nunique()), "samples": int(len(i)),
                                     "after_rain": pooled(i[wet[i.index]], INLAND_LINE),
                                     "dry": pooled(i[dry[i.index]], INLAND_LINE)}
-    doc = {"schema": "swimsignal.coastal-rain-history", "version": "1.2.0",
+    doc = {"schema": "swimsignal.coastal-rain-history", "version": "1.3.0",
            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
            "rule": {"hours": HOURS, "after_rain_mm": WET_MM, "dry_mm": DRY_MM, "min_group": MIN_GROUP},
            "nations": nations,

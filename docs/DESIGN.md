@@ -4222,3 +4222,18 @@ chart drew only E. coli.
 
 **Checked:** `tests/test_water_pages.py`, Ainsdale in the browser pane at 375 px.
 **Not checked:** a real phone, a screen reader.
+
+## Enterococci by rain, under the E. coli line (4 December 2026)
+
+**New.** The "past samples here by rain" line counted E. coli alone.
+
+- **One more line under it:** "Intestinal enterococci in the same samples: after rain, the middle of 75 read 27 (11
+  over 185); after 2 dry days, the middle of 79 read under 10 (4 over 185). Per 100 ml. Not a forecast". 768 of the
+  794 waters with a rain line have it. The line is 185 on the coast and 330 inland.
+- **One more sentence in the folded note:** the pooled shares (English beaches: 10.0% over 185 after rain, 2.1% after
+  2 dry days), and that the model test was on E. coli alone.
+- **Already decided, followed:** past samples are said to be past samples, with "Not a forecast"; no level and no
+  colour. The record is in `docs/INLAND-RAIN-HISTORY-2026-11.md`.
+
+**Checked:** `tests/test_rain_history.py`, Ainsdale in the browser pane at 375 px.
+**Not checked:** a real phone, a screen reader.
