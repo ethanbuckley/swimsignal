@@ -3948,6 +3948,41 @@ waters in Wales, Scotland and Ireland that are not listed here" (25 November) an
   read the towns still work. It is on SwimSignal's own site, so rule 8 is unchanged.
 - The earlier version at `classic/` is unchanged.
 
+## The map shows bathing waters outside the forecast (4 December 2026)
+
+Follows "A page for each bathing water outside the forecast" and "The search finds bathing waters outside the
+forecast" (both 4 December). New. It reverses nothing: "The map, alerts, Plan and Saved" keeps its dots, its 26 px
+tap and its key in words, and the map still never moves to where you are.
+
+- **The fault.** The map showed 141 rivers and lakes and an empty coast. A reader looking at Cornwall saw nothing
+  within 20 miles of the sea, though the site holds a page for 906 bathing waters.
+- **Now** each of those waters with a position is a small hollow ring, ink on paper, drawn under the places' dots
+  (`PVMap.home`, `preview/map.js`). 4 px radius from zoom 8, 2.5 px further out, where full rings drew the coast as a
+  black line. All of them on one canvas.
+- **No level.** A ring is not a level dot: no fill from the level colours, and not the grey of "No level", which the
+  key gives a meaning. The key says "Small ring: a bathing water SwimSignal does not forecast". A test holds it.
+- **A tap.** A listed place within 26 px wins, as before. Otherwise the nearest ring within 20 px opens a card: the
+  water's name as a link to its page, its country, and "not forecast by SwimSignal. Its page shows what the official
+  source publishes, with dates." Otherwise the tap is a river or lake to forecast, as before.
+- **Clustering stays rejected** ("The map's dots, the list's key and the folds"). The rings carry no level, so
+  nothing is hidden by drawing them small.
+- **The file.** `water/index.json` (60 kB with positions; the 50 kB above was before them) is read once the map is
+  up, never at page load. Without it the map is as it was. It is SwimSignal's own file, so rule 8 is unchanged, and
+  the tiles asked for are the same ones.
+
+## Conditions gives the river level (4 December 2026)
+
+Already decided for the earlier page ("The spot page on a desktop": water temperature, river level, rain, air) and
+for Plan ("Conditions for your outing": level is one of six cells). The redesign's Conditions box left it out and
+showed it only under The place, four sections down. Ported, not new. "No score and no overall verdict" stands.
+
+- **The row.** "River level" (or "Lake level"): Low, Usual level, High or Very high, then ", rising", ", falling" or
+  ", steady" where the gauge gives a six-hour change (5 cm either way is the line). Under it the reading and the
+  gauge: "0.73 m at Cambridge Jesus Lock", with ", a different watercourse" where that is so.
+- **Today only**, and only while the build marks the reading fresh. A gauge reading says nothing about Saturday.
+- **Not part of the pollution level.** The box sits apart from the answer, and The place keeps its longer line, with
+  the distance to the gauge and "Not part of the level."
+
 ## An area opens on the area, and a search above the keyboard (4 December 2026)
 
 A review of the redesign on the forecast of 4 Dec 2026, 17:07, at 320, 390 and 1,440 px. Four changes, all **new**;

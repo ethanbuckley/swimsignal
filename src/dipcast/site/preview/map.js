@@ -9,7 +9,7 @@ const LIB = { css: ['vendor/leaflet/leaflet.css', 'sha256-p4NxAoJBhIIN+hmNHrzRCf
 const OSM = { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', credit: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', filter: '' };
 // The level colours and the rings, as the live map has them (index.html, colour, PAPER, RING, ADVICE_RING).
 const FILL = { 'lv-low': '#3b7d4f', 'lv-moderate': '#b7791f', 'lv-high': '#c2552a', 'lv-veryhigh': '#a32d2d', 'lv-clear': '#4aa39a', 'lv-none': '#98a2aa' };
-const PAPER = '#f6f4ee', RING = '#0f5a61', ADVICE = '#e5a53a', QUIET = '#5b6470', NONE = '#7b848c', SPILL = '#a32d2d';
+const PAPER = '#f6f4ee', RING = '#0f5a61', ADVICE = '#e5a53a', QUIET = '#5b6470', NONE = '#7b848c', SPILL = '#a32d2d', INK = '#1b2328';
 const TOUCH = matchMedia('(pointer: coarse)').matches, still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let ready = null, CONF = OSM, tint = null;
 
@@ -86,13 +86,27 @@ const seat = (m, slot) => { if (m.el.parentElement !== slot) slot.appendChild(m.
 let HOME = null;
 // points: model.js mapPoints. picked: the place whose card is open. onPick(id or null). here: { lat, lon } or null.
 // onWater(lat, lon, zoom): a tap that is on no listed place, which the page reads as a river or lake to forecast.
-async function home(slot, points, picked, onPick, here, onWater) {
+// waters: the bathing waters outside the forecast, [{ id, name, lat, lon }], or none. They are small hollow rings in
+// ink under the places' dots: no level and no level's colour, since SwimSignal gives them none. A tap on one
+// picks 'water:<id>'. A listed place within reach of the tap always wins.
+async function home(slot, points, picked, onPick, here, onWater, waters) {
   await load(); if (!slot.isConnected) return;
   if (!HOME) { HOME = make('Map of every listed place. The same places are in the list.', true); HOME.fitted = false;
     // A tap picks the nearest place within a finger's width, so a 16 px dot is not a 16 px target.
     HOME.map.on('click', e => { const at = HOME.map.latLngToContainerPoint(e.latlng); let best = null, d = 26;
       for (const p of HOME.points) { const q = HOME.map.latLngToContainerPoint([p.lat, p.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < d) { d = r; best = p; } }
-      if (best || !HOME.onWater) HOME.onPick(best ? best.id : null); else HOME.onWater(e.latlng.lat, e.latlng.lng, HOME.map.getZoom()); }); }
+      if (!best) { let dw = 20; for (const w of HOME.waters || []) { const q = HOME.map.latLngToContainerPoint([w.lat, w.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dw) { dw = r; best = { id: 'water:' + w.id }; } } }
+      if (best || !HOME.onWater) HOME.onPick(best ? best.id : null); else HOME.onWater(e.latlng.lat, e.latlng.lng, HOME.map.getZoom()); });
+    HOME.map.createPane('outside').style.zIndex = 390; HOME.wlayer = L.layerGroup().addTo(HOME.map); HOME.canvas = L.canvas({ pane: 'outside' });
+    // Smaller with the whole country in view, where 906 full rings drew the coast as a black line.
+    HOME.map.on('zoomend', () => HOME.wlayer.eachLayer(l => { if (!l.options.picked) l.setStyle({ weight: small() ? 1 : 1.5 }).setRadius(small() ? 2.5 : 4); })); }
+  const small = () => HOME.map.getZoom() < 8;
+  // Drawn once for a list and a pick: 906 rings on one canvas, under the places' dots.
+  const wkey = `${waters ? waters.length : 0}|${String(picked).startsWith('water:') ? picked : ''}`;
+  if (HOME.wkey !== wkey) { HOME.wkey = wkey; HOME.waters = waters || []; HOME.wlayer.clearLayers();
+    for (const w of HOME.waters) { const on = picked === 'water:' + w.id;
+      L.circleMarker([w.lat, w.lon], { renderer: HOME.canvas, pane: 'outside', radius: on ? 7 : small() ? 2.5 : 4, color: on ? RING : INK, weight: on ? 3 : small() ? 1 : 1.5, fillColor: PAPER, fillOpacity: 1, picked: on })
+        .bindTooltip(tip(`${w.name}: a bathing water SwimSignal does not forecast`), { direction: 'top', offset: [0, -6] }).addTo(HOME.wlayer); } }
   HOME.points = points; HOME.onPick = onPick; HOME.onWater = onWater || null; seat(HOME, slot);
   HOME.layer.clearLayers();
   const draw = (p, on) => L.circleMarker([p.lat, p.lon], { radius: on ? 11 : 8, color: on ? RING : p.advised ? ADVICE : PAPER, weight: on || p.advised ? 3 : 2, fillColor: FILL[p.cls] || FILL['lv-none'], fillOpacity: 1 })

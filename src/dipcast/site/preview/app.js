@@ -342,6 +342,10 @@ function locate(after) {
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const KEYS = [['lv-low', 'Low'], ['lv-moderate', 'Moderate'], ['lv-high', 'High'], ['lv-veryhigh', 'Very high'], ['lv-clear', 'No monitored overflow found upstream'], ['lv-none', 'No level']];
 function mapCardHtml(day) {
+  // A bathing water outside the forecast ('water:<id>', map.js): its name, where it is and the link to its page.
+  // No row, no level and no level's colour.
+  const w = typeof mapPick === 'string' && mapPick.startsWith('water:') && WATERS ? WATERS.waters.find(x => 'water:' + x[1] === mapPick) : null;
+  if (w) return `<div class="picked outside-pick"><p class="has-x"><span><a href="water/${encodeURIComponent(w[1])}/">${esc(w[0])}</a><br><span class="meta">Bathing water in ${esc(w[2])} · not forecast by SwimSignal. Its page shows what the official source publishes, with dates.</span></span><button type="button" class="x" data-do="map-close" aria-label="Close ${esc(w[0])}">${IC.x}</button></p></div>`;
   const s = mapPick && spotOf(mapPick);
   return s ? `<div class="picked"><ul class="rows"><li class="has-x">${rowLink(P.placeRow(s, day, here), day)}<button type="button" class="x" data-do="map-close" aria-label="Close ${esc(s.name)}">${IC.x}</button></li></ul></div>`
     : `<p class="meta map-tip" id="map-tip" role="status">${esc(mapSaid || `${TOUCH ? 'Tap' : 'Click'} a place for its forecast ${dayWord(day)}${typeof AnyPoint === 'object' ? ', or any river or lake' : ''}.`)}</p>`;
@@ -355,9 +359,9 @@ function mapViewHtml() {
       ${dayTabsHtml(plainTabs(), day, 'Day shown', d => link({ view: 'map', day: d }))}
       <div class="mapbox"><div class="map-slot" id="home-map"><p class="meta map-wait">Reading the map…</p></div></div>
       <div class="map-side"><div id="map-card" aria-live="polite">${mapCardHtml(day)}</div>
-      <p class="mapkey"><b>Pollution risk ${esc(dayWord(day))}</b>${KEYS.map(([c, w]) => `<span><i class="${c}"></i>${w}</span>`).join('')}<span><i class="adv"></i>Ringed: an official notice</span></p>
+      <p class="mapkey"><b>Pollution risk ${esc(dayWord(day))}</b>${KEYS.map(([c, w]) => `<span><i class="${c}"></i>${w}</span>`).join('')}<span><i class="adv"></i>Ringed: an official notice</span><span><i class="outside"></i>Small ring: a bathing water SwimSignal does not forecast</span></p>
       <p class="meta" id="here-note">${esc(hereNote)}</p>
-      <p class="meta">The map shows the ${DATA.spots.length} listed places. <a href="${link({ day })}">The same places as a list</a>. A river or lake that is not listed has a forecast too: zoom in and ${TOUCH ? 'tap' : 'click'} the water.</p></div>
+      <p class="meta">The map shows the ${DATA.spots.length} listed places${WATERS && WATERS.waters.length ? ` and ${WATERS.waters.length} bathing waters outside the forecast` : ''}. <a href="${link({ day })}">The same places as a list</a>. A river or lake that is not listed has a forecast too: zoom in and ${TOUCH ? 'tap' : 'click'} the water.</p></div>
     </div>
     ${foot()}
   </main>${tabbar()}`;
@@ -382,8 +386,13 @@ function tapWater(lat, lon, zoom) {
 function mountHomeMap() {
   const slot = document.getElementById('home-map'); if (!slot) return;
   const day = homeDay(), points = P.mapPoints(DATA.spots, day);
-  const pick = id => { mapPick = id; mapSaid = ''; const card = document.getElementById('map-card'); if (card) card.innerHTML = mapCardHtml(day); window.PVMap.home(slot, points, mapPick, pick, here, tapWater).catch(() => {}); };
-  window.PVMap.home(slot, points, mapPick, pick, here, tapWater).then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove(); })
+  // The bathing waters outside the forecast (water/index.json, 60 kB), read once the map is up, then drawn under
+  // the places. Without the file the map is as it was.
+  const waters = () => WATERS ? WATERS.waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ id: w[1], name: w[0], lat: w[3], lon: w[4] })) : [];
+  const show = () => window.PVMap.home(slot, points, mapPick, pick, here, tapWater, waters());
+  const pick = id => { mapPick = id; mapSaid = ''; const card = document.getElementById('map-card'); if (card) card.innerHTML = mapCardHtml(day); show().catch(() => {}); };
+  show().then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove();
+    if (!WATERS) loadJson('water/index.json').then(d => { WATERS = d && Array.isArray(d.waters) ? d : { waters: [] }; if (route.view === 'map' && slot.isConnected) draw(); }).catch(() => {}); })
     .catch(() => { slot.innerHTML = `<p class="none">The map could not be read just now. <a href="${link({ day })}">The same places as a list</a></p>`; });
 }
 

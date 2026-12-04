@@ -354,6 +354,9 @@ button { font: inherit; color: inherit; }
 .mapkey i { width: 12px; height: 12px; border-radius: 50%; background: var(--unknown); flex: none; }
 .mapkey .lv-low { background: var(--low); } .mapkey .lv-moderate { background: var(--moderate); } .mapkey .lv-high { background: var(--high); } .mapkey .lv-veryhigh { background: var(--veryhigh); } .mapkey .lv-clear { background: var(--clear); }
 .mapkey .adv { background: var(--card); border: 3px solid var(--notice-line); }
+.mapkey .outside { width: 9px; height: 9px; margin: 0 1.5px; background: var(--card); border: 1.5px solid var(--ink); }
+.outside-pick p { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; margin-top: 10px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.outside-pick a { font-weight: 600; }
 .key .is-water i { width: 18px; height: 3px; border: 0; border-radius: 2px; background: var(--brand); opacity: .6; }
 .pv-pop { display: grid; gap: 2px; font-size: var(--fs-meta); line-height: 1.35; }
 .pv-pop b { font-size: var(--fs-note); }

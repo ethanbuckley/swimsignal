@@ -963,6 +963,31 @@ test('the map never moves to where you are, as the privacy page says (docs/DESIG
   assert.match(fs.readFileSync(path.join(__dirname, '../src/dipcast/pages/privacy.html'), 'utf8'), /Neither choice moves the map/);
 });
 
+test('the map draws the bathing waters outside the forecast as plain rings, with no level and no level colour', () => {
+  const MAP = read('map.js'), APP = read('app.js');
+  // The rings are ink on paper: nothing from FILL, the level colours.
+  const ring = MAP.match(/for \(const w of HOME\.waters\) \{[^\n]*\n[^\n]*\n[^\n]*/)[0];
+  assert.match(ring, /color: on \? RING : INK/); assert.match(ring, /fillColor: PAPER/); assert.doesNotMatch(ring, /FILL|\.cls/);
+  // A listed place within reach of the tap wins: the waters are tried only when no place was found.
+  assert.match(MAP, /if \(!best\) \{ let dw = 20; for \(const w of HOME\.waters/);
+  // The card is a link and a sentence, not a place's row.
+  const card = APP.match(/if \(w\) return `<div class="picked outside-pick">[^\n]*/)[0];
+  assert.match(card, /href="water\/\$\{encodeURIComponent\(w\[1\]\)\}\/"/); assert.match(card, /not forecast by SwimSignal/);
+  assert.doesNotMatch(card, /placeRow|rowLink|lv-/);
+  // The names file is read after the map is up, never at page load.
+  assert.match(APP, /show\(\)\.then\(\(\) => \{[^\n]*\n\s*if \(!WATERS\) loadJson\('water\/index\.json'\)/);
+});
+
+test('Conditions gives the river level for today while the gauge reading is fresh, and for no other day', () => {
+  const day = DAYS[0], next = DAYS[1];
+  const s = spot(ALL, { river_state: { station: 'Ilkley', level_m: 0.292, label: 'low', stale: false, same_river: true, rise_6h_m: 0.12 } });
+  const row = (sp, d) => M.answer(sp, d, data([sp]), NOW).conditions.find(c => /level/.test(c.k));
+  assert.deepEqual(row(s, day), { k: 'River level', v: 'Low, rising', note: '0.29 m at Ilkley' });
+  assert.equal(row(s, next), undefined);
+  assert.equal(row({ ...s, river_state: { ...s.river_state, stale: true } }, day), undefined);
+  assert.equal(row({ ...s, river_state: { ...s.river_state, rise_6h_m: null, label: 'very high', water: 'lake', same_river: false } }, day).v, 'Very high');
+});
+
 test('a picked area opens on its own name and count, and a phone moves a focused search field to the top', () => {
   assert.match(JS, /<section class="opening slim area-open"><p class="backline"><a href="\$\{link\(\{ day \}\)\}">\$\{IC\.back\}All areas<\/a><\/p>\n      <h1 id="title" tabindex="-1">\$\{esc\(area\.name\)\}<\/h1><p class="lede">\$\{areaCount\(area, day\)\}<\/p><\/section>/);
   assert.match(JS, /<span class="area-n">\$\{areaCount\(a, day\)\}<\/span>/, 'the card and the page say the same count');
