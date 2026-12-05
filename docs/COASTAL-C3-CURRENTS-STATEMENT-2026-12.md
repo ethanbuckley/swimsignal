@@ -85,3 +85,11 @@ sample result.
   with at least one outfall in range; 22.7% of spilling hours arrive. The downloaded boxes (1.4 GB, 4 August 2024 to
   1 October 2025 for the two seasons' windows) are in `~/dipcast-scratch/coastal-c3-currents`, and are the only copy
   of those hours if the archive does roll.
+
+## Freeze, 5 December 2026
+
+`data/research/coastal/c3_frozen.v1.json`, SHA-256 `70a9a67d27c73adc94b9dd6a6b61da47ea0b9bc9c359fea7cf730445ab400c8c`. Fitted on 2,096 samples at 400 beaches from 7 August to
+30 September 2024: 117 over 185 and 41 over 500; 231 rows with arriving hours and 450 with missing hours.
+Coefficients (intercept, base logit, arrive, miss): enterococci −0.259, 0.924, 0.029, −0.047; E. coli −0.610, 0.827,
+0.616, −0.586. Without direction (intercept, base logit, all hours): enterococci −0.276, 0.921, −0.013; E. coli
+−0.694, 0.796, −0.257. No 2025 sample had been scored when this was pushed.
