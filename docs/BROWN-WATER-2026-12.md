@@ -125,4 +125,86 @@ any other sonde except the Ilkley year above, had been read. Nothing else change
 
 ## Results
 
-None yet.
+### What ran
+
+- Fetch, 5 Dec 2026: 490 requests, no failure, none truncated, 738 MB read and reduced to daily figures (91 years
+  returned no readings). Ledger in `~/dipcast-scratch/brown-water/ledger.jsonl`.
+- Rain: `to_cells.py --points` made 155 cells (151 at the centre, 4 at the nearest cell with data), 2012 to Sep 2026,
+  from the monthly files on disk. The raw folder's listing hashed the same before and after.
+- Development, leave one block out on development rows (69,416 station-days, 99 sondes, 46 blocks, 15.9% brown):
+  Brier skill of `brown-v1` against R0 **−0.007**, AUC 0.550, mean AUC within a station 0.662 (83 stations). The
+  pooled form did not transfer even inside development. As stated, nothing was changed.
+- Frozen: `docs/brown-water/frozen.json`, SHA-256 `94ce81bf…`, commit `8befa5b0`, pushed before the read.
+
+### The read, 5 December 2026: fails as stated
+
+On 19,252 test station-days at 39 sondes in 19 blocks, never used for fitting, 2023 to Sep 2026, 14.0% brown:
+
+| Condition | Result | Bar | |
+|---|---|---|---|
+| C1, rain helps at unseen rivers | Brier skill against season alone **0.032** (0.018 to 0.044) | lower end 0.05 | Fails |
+| C2, earlier days add to the last day's rain | Brier difference against R1 **−0.00051** (−0.00092 to +0.00004) | upper end below 0 | Fails, narrowly |
+| C3, the chance is about right | Mean chance over observed **1.08** (0.77 to 1.73) | 0.75 to 1.33 | Passes |
+
+Reported, not deciding:
+
+- AUC 0.643 (season alone 0.591, one day's rain 0.635). At 40 NTU: skill 0.016, AUC 0.659, 933 days.
+- **Within one river, rain orders the days:** mean AUC within a station 0.721 at 34 sondes (lowest 0.09, highest
+  0.98). Across rivers it does not, because rivers differ in how cloudy they run on a dry day: on development rows
+  the dry-weather level runs from 0.8 NTU (10th percentile of sondes) to 10.8 NTU (90th), and 6 of 92 sondes sit
+  over 15 NTU even when dry.
+- **After a day with 10 mm or more**, the share of brown days on test rows: 38.5% that day, 25.7% the next, 20.1%
+  the day after, then 14.2%, 14.3% and 14.2%, the same as any day. The model's chance for those days: 22.0%, 19.3%,
+  16.9%, 16.7%, 16.6%, 16.0%. It sees the shape and underplays the peak.
+- Reliability by tenths of the chance: the top tenth (mean chance 25.7%) was brown 40.2% of the time; the four tenths
+  with mean chances from 12% to 17% were brown 8 to 11% of the time, in no order.
+- Skill by block ranged from −0.025 to 0.074; 15 of 19 blocks above zero.
+
+### Diagnosis, development rows only (exploratory)
+
+- A threshold relative to each river's own level, tried on development rows after the development result above
+  (muddy when the daytime median is at least twice the median of the 30 days before and 10 NTU above it): Brier
+  skill against season 0.003, AUC 0.607; variants with three times or 5 NTU did no better (skill 0.010 to 0.013).
+  So the weakness is not only the fixed 15 NTU line.
+- Muddy days are common on dry days too: 9 to 12% of station-days met those relative definitions. Turbidity sondes
+  foul, are cleaned and moved; works upstream and cattle in the channel stir silt without rain [inferred, not
+  measured here]. Rain at one 10 km cell cannot see any of that, nor rain far upstream on a large river.
+
+### What follows (as stated for C1 failing)
+
+1. `brown-v1` as a chance across rivers is archived. Reopen when an input that sees the catchment, not one cell,
+   is available at issue time (upstream-area rain, or the river's own level at a nearby gauge), or when sonde
+   quality flags arrive with the readings.
+2. The within-river order and the two-day pattern were not deciding and were seen on test rows. They get their own
+   test on rows nothing here has used: follow-up 1 below.
+3. The observation feature that needs no model, "muddy now" from the active sondes near river spots, is proposed
+   in [RESEARCH-EXPANSION-2026-12.md](RESEARCH-EXPANSION-2026-12.md) (rank 9).
+
+## Follow-up 1: BROWN-ORDER, stated 5 December 2026 before its rows were downloaded
+
+**Question.** Does `brown-v1`, frozen and unchanged (`frozen.json` `94ce81bf…`), put one river's days in the right
+order of muddiness, in years no fit or read has used?
+
+**Why it is a fair test.** The within-river figure (0.721) was seen on test rows, so it cannot confirm itself. These
+rows are development-block sondes from 1 Jan 2023 to 30 Sep 2026. The first fetch did not download them, and no step
+has read them. The places were used for fitting (to 2022); the years were not. So this tests a sonde river's later
+years, which is what a line at a known river would rely on.
+
+**Rows.** As above (daytime median, at least 8 readings not all equal, 15 NTU, amendment 1 applies). A river is
+scored if it has at least 5 brown and 5 other days. Fetch: `fetch.py --forward`, 286 requests, which keeps the
+project inside its 800-request cap (490 + 286 = 776).
+
+**Condition O1.** The mean, over rivers, of the AUC of `brown-v1`'s chance within each river: the lower end of its
+interval 0.65 or more (2,000 draws over blocks, seed 20261206). 0.65 means a muddy day ranks above a clear day at
+the same river about two times in three.
+
+**Reported, not deciding.** The same for R1 (one day's rain); the share of rivers above 0.5; the quartiles; the share
+of brown days for each of the five days after a 10 mm day.
+
+**What follows.** O1 passes: a word candidate built on forecast rain, "likely muddier than usual" at river spots,
+worded as an order and never as a chance or about bacteria, shown first in the Lab beside the sonde reading where one
+is near; then a page line put to Ethan. O1 fails: the rain-only clarity prediction is archived in every form tried
+here, and only the "muddy now" observation goes forward.
+
+`model.py order` runs it once and refuses if `docs/brown-water/order.json` exists. `model.py`'s code hash changed
+after the freeze (the `order` command and a window argument were added); the frozen coefficients did not.

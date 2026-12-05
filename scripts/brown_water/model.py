@@ -76,10 +76,10 @@ def tidal_thames(r: dict) -> bool:
     return r["label"].startswith("THAMES_") and float(r["lon"]) > TEDDINGTON_LON
 
 
-def build_rows(data: Path, split: str) -> pd.DataFrame:
+def build_rows(data: Path, split: str, window: tuple[date, date] | None = None) -> pd.DataFrame:
     stations = [r for r in csv.DictReader(open(RECORD / "stations.csv"))
                 if r["split"] == split and not tidal_thames(r)]
-    lo, hi = WINDOWS[split]
+    lo, hi = window or WINDOWS[split]
     rain_dir = data / "rain"
     rain_cache: dict[tuple, pd.DataFrame] = {}
     parts = []
@@ -301,13 +301,73 @@ def read(data: Path) -> None:
     print(json.dumps(result, indent=2))
 
 
+FORWARD = (date(2023, 1, 1), date(2026, 9, 30))
+ORDER_SEED, ORDER_BAR, ORDER_MIN = 20261206, 0.65, 5
+
+
+def order(data: Path) -> None:
+    """Follow-up 1, BROWN-ORDER: does frozen brown-v1 order each river's days, at development-block sondes in
+    2023-26 (years no fit or read used)? Runs once; needs frozen.json committed and pushed."""
+    out_path = RECORD / "order.json"
+    frozen_path = RECORD / "frozen.json"
+    if out_path.exists():
+        raise SystemExit("order.json exists: the follow-up read has been run. It runs once.")
+    if not committed_and_pushed(frozen_path):
+        raise SystemExit("frozen.json must be committed, unchanged and pushed.")
+    frozen = json.loads(frozen_path.read_text())
+    rows = build_rows(data, "dev", FORWARD)
+    rows["p"], rows["p_r1"] = predict(frozen["fits"]["brown-v1"], rows), predict(frozen["fits"]["R1"], rows)
+    per = []
+    for (n, blk), g in rows.groupby(["notation", "block"]):
+        y = g["brown"].to_numpy()
+        if y.sum() >= ORDER_MIN and (len(y) - y.sum()) >= ORDER_MIN:
+            per.append({"notation": n, "label": g["label"].iloc[0], "block": blk, "rows": len(g),
+                        "brown": int(y.sum()), "auc": float(roc_auc_score(y, g["p"])),
+                        "auc_r1": float(roc_auc_score(y, g["p_r1"]))})
+    per_df = pd.DataFrame(per)
+    blocks = per_df["block"].unique()
+    rng = np.random.default_rng(ORDER_SEED)
+    by_block = {b: per_df.loc[per_df["block"] == b, "auc"].to_numpy() for b in blocks}
+    draws = []
+    for _ in range(DRAWS):
+        pick = rng.choice(blocks, size=len(blocks), replace=True)
+        draws.append(np.concatenate([by_block[b] for b in pick]).mean())
+    mean_auc = float(per_df["auc"].mean())
+    interval = ci(np.asarray(draws))
+    after_wet = []
+    for k in range(6):
+        sel = rows["days_since_wet"].to_numpy() == k
+        if sel.any():
+            after_wet.append({"days_after_10mm_day": k, "rows": int(sel.sum()),
+                              "observed": float(rows.loc[sel, "brown"].mean())})
+    result = {
+        "project": "BROWN-ORDER", "read_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "frozen_sha256": hashlib.sha256(frozen_path.read_bytes()).hexdigest(),
+        "code_sha256": hashlib.sha256((HERE / "model.py").read_bytes()).hexdigest(),
+        "rows": len(rows), "rows_sha256": rows_sha(rows), "stations_with_rows": int(rows["notation"].nunique()),
+        "rivers_scored": len(per_df), "blocks": len(blocks), "brown_share": float(rows["brown"].mean()),
+        "O1": {"mean_within_river_auc": mean_auc, "interval": interval, "bar": f"lower end >= {ORDER_BAR}",
+               "pass": interval[0] >= ORDER_BAR},
+        "reported": {
+            "r1_mean_within_river_auc": float(per_df["auc_r1"].mean()),
+            "share_of_rivers_over_0_5": float((per_df["auc"] > 0.5).mean()),
+            "auc_quartiles": [float(x) for x in np.percentile(per_df["auc"], [25, 50, 75])],
+            "after_wet_day_observed": after_wet, "rivers": per,
+        },
+        "draws": DRAWS, "seed": ORDER_SEED,
+    }
+    out_path.write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps({k: v for k, v in result.items() if k != "reported"}, indent=2))
+    print(json.dumps({k: v for k, v in result["reported"].items() if k != "rivers"}, indent=2))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["develop", "freeze", "read"])
+    ap.add_argument("command", choices=["develop", "freeze", "read", "order"])
     ap.add_argument("--data", type=Path, required=True)
     a = ap.parse_args()
     data = a.data.expanduser()
-    {"develop": develop, "freeze": freeze, "read": read}[a.command](data)
+    {"develop": develop, "freeze": freeze, "read": read, "order": order}[a.command](data)
 
 
 if __name__ == "__main__":

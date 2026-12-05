@@ -37,10 +37,15 @@ BAD_QUALITY = {"Suspect", "Missing"}
 DAY_FROM, DAY_TO = 7, 18  # hours UTC, inclusive
 
 
-def year_jobs(stations: list[dict]) -> list[tuple[dict, int, date, date]]:
+FORWARD = (date(2023, 1, 1), date(2026, 9, 30))   # follow-up 1, BROWN-ORDER: development blocks only
+
+
+def year_jobs(stations: list[dict], forward: bool = False) -> list[tuple[dict, int, date, date]]:
     jobs = []
     for r in stations:
-        lo, hi = WINDOWS[r["split"]]
+        if forward and (r["split"] != "dev" or (r["label"].startswith("THAMES_") and float(r["lon"]) > -0.33)):
+            continue   # test blocks are not in BROWN-ORDER; tidal Thames is dropped by amendment 1
+        lo, hi = FORWARD if forward else WINDOWS[r["split"]]
         a, b = max(date.fromisoformat(r["opened"]), lo), min(date.fromisoformat(r["closed"]), hi)
         for y in range(a.year, b.year + 1):
             jobs.append((r, y, max(a, date(y, 1, 1)), min(b, date(y, 12, 31))))
@@ -81,6 +86,7 @@ def main() -> None:
     ap.add_argument("--stations", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--pause", type=float, default=0.2, help="seconds between requests")
+    ap.add_argument("--forward", action="store_true", help="development blocks, 2023-01-01 to 2026-09-30 (BROWN-ORDER)")
     a = ap.parse_args()
     out = a.out.expanduser()
     (out / "daily").mkdir(parents=True, exist_ok=True)
@@ -94,14 +100,14 @@ def main() -> None:
             if e.get("status") == "ok":
                 done.add(e["key"])
     stations = list(csv.DictReader(open(a.stations)))
-    jobs = year_jobs(stations)
+    jobs = year_jobs(stations, a.forward)
     print(f"{len(jobs)} year requests, {len(done)} already done")
     sent = fails = 0
     for r, y, a_d, b_d in jobs:
         key = f"{r['notation']}_{y}"
         if key in done:
             continue
-        if sent >= MAX_REQUESTS or total_bytes >= MAX_BYTES:
+        if len(done) + sent >= MAX_REQUESTS or total_bytes >= MAX_BYTES:   # the cap counts both runs
             print("cap reached; stopping")
             break
         url = (f"{API}?measure={r['measure']}&min-date={a_d.isoformat()}&max-date={b_d.isoformat()}"
