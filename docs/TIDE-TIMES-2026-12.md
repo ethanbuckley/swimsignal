@@ -158,3 +158,29 @@ Each site's median and 90th percentile also get an interval: 2,000 bootstrap dra
    square and coefficients, the SHA-256 of `tide_times.py` and of every box file. Committed and pushed.
 4. `scripts/tide_times/score.py` checks the frozen file against its committed hash, refuses a second read, scores
    once and writes `docs/tide-times/read.json`.
+
+## Freeze, 5 December 2026
+
+`data/research/tide_times/frozen.v1.json`, SHA-256 `0a91c0aab03b14eade2f7f56af32bfb46f4280a4e81c87c855bf5f1fff83e2a5`,
+made by `fit.py freeze` from the 116 model boxes (fetched 5 Dec, 214 MB unpacked). `src/dipcast/tide_times.py` is
+unchanged from the statement's commit (SHA-256 `93035f33…edfeae6`).
+
+- 106 sites have a square: 39 national, 50 local, 17 Irish. The squares are a median 1.3 km from their gauge, at most
+  2.9 km.
+- 10 have none: Tees Dock, Liverpool, Wells, Barmouth, Rye Harbour, Woolston, Lymington, Lympstone, Plymouth and Hayle
+  Tideflap. Each has squares within 3 km, but every one either drops out at some step or comes within 0.5 m of
+  drying by the static depth. They are not scored, and a beach in the same position would get nothing.
+- The fitted tide explains a median 98% of the model's own sea level in the later year (Bournemouth lowest at 83%,
+  where the tide is small and the weather's share large). That is the model against itself, not against a gauge.
+- `docs/tide-times/settings.csv` holds each site's setting label, written before any reading was opened: 50 harbour,
+  34 estuary, 19 river mouth, 13 open coast.
+
+The gauge files were downloading while this was done; none has been opened for values.
+
+## Amendment 1, before the read (5 December 2026)
+
+"The gauge's own tide" (reported, not deciding) is fitted on the odd blocks and scored on the even ones, with every
+wave except Sa and T2, instead of blocks 1 to 6 then 7 to 12. Half a year cannot tell K2 from S2 or P1 from K1: on
+synthetic readings made from a frozen fit, the old split showed a median 8.7 minutes of error from the missing waves
+alone, the new one 3.0. No condition, rule or frozen number changes. Written after the freeze and before any gauge
+reading was opened.
