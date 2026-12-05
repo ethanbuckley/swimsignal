@@ -1,6 +1,6 @@
 """The tide's stream off a beach, on its water page: which way the sea is moving and how fast, through the next day.
 
-The numbers are data/raw/tide_streams.json (scripts/make_tide_streams.py): for each English coastal bathing water, the
+The numbers are data/raw/tide_streams.json (scripts/make_tide_streams.py): for each English and Welsh coastal bathing water, the
 tide's waves fitted to the Copernicus Marine model's hourly surface current at the sea square nearest its sampling
 point. From them the stream at any hour is a sum, with no request. The build works out the next HOURS hours in
 STEP-minute steps; the page's script only reads the clock and picks the step.

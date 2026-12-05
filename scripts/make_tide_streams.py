@@ -1,4 +1,4 @@
-"""The tide's stream off each English beach, as a few numbers a beach: data/raw/tide_streams.json.
+"""The tide's stream off each English and Welsh beach, as a few numbers a beach: data/raw/tide_streams.json.
 
 The Copernicus Marine model of the seas round Britain gives the surface current every hour on 1.5 km squares
 (NWSHELF_ANALYSISFORECAST_PHY_004_013, dataset cmems_mod_nws_phy-cur_anfc_1.5km-2D_PT1H-i). Most of that current near
@@ -58,8 +58,10 @@ def main() -> int:
     ap.add_argument("--currents", type=Path, required=True)
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args()
+    # England: the coastal catalogue's waters. Wales: every designated water (an inland one has no sea square near).
     coastal = {x["eubwidNotation"] for x in json.loads(CATALOGUE.read_text())["items"]}
-    points = json.loads(POINTS.read_text())["england"]
+    both = json.loads(POINTS.read_text())
+    points = {k: v for k, v in both["england"].items() if k in coastal} | both["wales"]
     boxes: dict = {}
 
     def box(lat0: float, lon0: float, year: int):
@@ -70,7 +72,7 @@ def main() -> int:
         return boxes[k]
 
     sites, skipped = {}, {"no_box": 0, "far": 0}
-    for sid in sorted(coastal & points.keys()):
+    for sid in sorted(points):
         lat, lon = points[sid]
         lat0, lon0 = np.floor(lat * 2) / 2, np.floor(lon * 2) / 2
         d25, d24 = box(lat0, lon0, 2025), box(lat0, lon0, 2024)
@@ -100,7 +102,7 @@ def main() -> int:
                       "p95": round(float(np.percentile(np.hypot(x @ cu, x @ cv), 95)), 3), "hours": int(len(t)),
                       "u": [round(float(c), 4) for c in cu], "v": [round(float(c), 4) for c in cv]}
     doc = {"made_at": datetime.now(UTC).isoformat(timespec="seconds"),
-           "what": ("The tide's stream at the sea square nearest each English coastal bathing water's sampling point: a "
+           "what": ("The tide's stream at the sea square nearest each English and Welsh coastal bathing water's sampling point: a "
                     "mean and a cosine and sine part for each wave in `waves`, eastward (u) and northward (v), m/s. "
                     "u(t) = u[0] + sum of u[2k+1] cos(w_k h) + u[2k+2] sin(w_k h), h the hours since `t0` (UTC), w_k "
                     "the wave's degrees an hour. km: sampling point to the square's centre. r2 and rmse (m/s): the "
