@@ -795,7 +795,8 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
 .labx .routes b { display: block; margin: 2px 0 4px; font: 600 var(--fs-body)/1.3 var(--font-display); color: var(--link); }
 .labx .routes a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 @media (min-width: 620px) { .labx .routes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 960px) { .labx { max-width: 760px; } }
+/* From 960 px its two columns are the page's own two, so the exhibits line up with the sections above them. */
+@media (min-width: 960px) { .labx .routes { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 40px; } }
 /* The foot's links wrap as a line of text; each is a word's height, as on every other page's foot. */
 .foot-links { line-height: 1.9; }
 
@@ -804,7 +805,13 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
   :root { --gutter: 24px; }
   .areas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .act-go { display: flex; flex-wrap: wrap; }
-  .conds { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* The conditions: four in a row; three, five or six in rows of three and two, so no cell sits beside an empty one
+     (the earlier page's rule, "The spot page on a desktop", 1 November 2026). Twelve tracks make thirds and halves. */
+  .conds { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .conds > * { grid-column: span 3; }
+  .conds:has(> :last-child:nth-child(3)) > *, .conds:has(> :nth-child(5)) > :nth-child(-n+3), .conds:has(> :nth-child(6)) > * { grid-column: span 4; }
+  .conds:has(> :last-child:nth-child(2)) > *, .conds:has(> :last-child:nth-child(5)) > :nth-child(n+4) { grid-column: span 6; }
+  .conds > :only-child { grid-column: 1 / -1; }
   .hero img { height: 300px; }
 }
 @media (min-width: 960px) {
@@ -833,7 +840,10 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
   .tabs-top { display: none; }
   .answer { padding: 14px 0 0; }
   .condbox { grid-area: conds; padding: 0; }
-  .has-photo .condbox .conds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Under the photo the column is narrower: two to a row, and rows of three where there are three, five or six. */
+  .has-photo .conds > * { grid-column: span 6; }
+  .has-photo .conds:has(> :last-child:nth-child(3)) > *, .has-photo .conds:has(> :nth-child(5)) > :nth-child(-n+3), .has-photo .conds:has(> :nth-child(6)) > * { grid-column: span 4; }
+  .has-photo .conds > :only-child { grid-column: 1 / -1; }
   .hero { grid-area: hero; }
   .hero img { height: auto; aspect-ratio: 4 / 3; border-radius: var(--radius); }
   .hero figcaption { padding-left: 0; padding-right: 0; }
@@ -841,8 +851,28 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
   .first { grid-area: first; padding: 16px 0 0; }
   .top > .tools { grid-area: tools; padding: 0 0 16px; }
   .first .daytabs { position: static; padding: 0; }
-  .more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; margin-top: 8px; }
+  /* Behind the level and Upstream on the opening's two columns, so Upstream's line has the answer's width. The spill
+     map and Elsewhere each take the frame: in three columns the spill map's slot, empty at a lake, took the third and
+     pushed Elsewhere under Behind the level, a 347 px column beside two empty ones. */
+  .more { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 40px; align-items: start; margin-top: 8px; }
+  .more > .spill, .more > .nearby { grid-column: 1 / -1; }
+  .spill .pl-ctl { max-width: 44em; }
+  /* Elsewhere across the frame: its places two to a row, nearest first along each row. The hairline under a list
+     goes under the last row's places (the last two, whichever column the last one is in). */
+  .nearby > .sec-lede, .nearby > .meta { max-width: 68ch; }
+  .nearby .rows, .nearby .outside-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; border-bottom: 0; }
+  .nearby .rows > li:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .nearby .outside-list > li:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }
   .theplace, .swimmers, .record, .yourswims { max-width: 760px; }
+  /* Under them, the record beside the place, and your swims beside what swimmers say, on the same two columns (the
+     outer tracks are the gutters). Either one of a pair without the other keeps the frame at 760 px, as before. */
+  .place { display: grid; grid-template-columns: var(--gutter) minmax(0, 5fr) 40px minmax(0, 6fr) var(--gutter); align-items: start; align-content: start; }
+  .place > * { grid-column: 1 / -1; }
+  .place > .record:has(+ .theplace), .place > .yourswims:has(+ .swimmers) { grid-column: 2; margin-left: 0; margin-right: 0; max-width: none; }
+  .place > .record + .theplace, .place > .yourswims + .swimmers { grid-column: 4; margin: 36px 0 0; max-width: none; }
+  /* The place's photos two to a row there (one alone keeps the column), so the place ends near the record beside it:
+     at Ilkley two photos one under the other ran about 800 px past it. */
+  .place > .record + .theplace .photos { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   .foot { max-width: 1184px; margin-left: auto; margin-right: auto; }
 }
 
