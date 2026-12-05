@@ -4723,3 +4723,61 @@ rows and the drawing. At 375 px, shut, 2,501 px (2,372); every section open, 33,
 browser pane at 320, 375 and 1,440 px: no sideways scroll at 320 px, a contents link opening its section, every
 section shut and open, the drawing's times apart at 320 px. `tests/test_design_tokens.py` now reads Method's own
 styles. **Not checked:** a real phone, Safari, a screen reader, printing.
+
+## For organisations and Sampling partners on the wide frame (5 December 2026)
+
+For organisations (`clubs.html`) and Sampling partners (`partners.html`) move to About's frame, from the canvas mock-ups
+of 5 December (desktop and phone). The review of 5 December also found For organisations linked one tool twice ("Brief a
+session" and "The organisers' page", both the organisers' page) and another under two names ("Compare your venues" and
+"A sites view"). Every sentence keeps its meaning; no claim, figure or tool changed.
+
+- **Already decided, extended ("About on the wide frame", 5 December: "The other pages follow one at a time").** Both
+  pages take `body.wide` and `main.doc.wide`: the 1,180 px frame, 30 px section headings under an ink rule, the text at
+  720 px with the contents rail from 1,100 px. Sampling partners was not one of the three pages named; it follows
+  because For organisations links it and the two read as one route.
+- **Already decided, kept ("The answer first", 17 November; "Overflow history and the page for groups", 6 October).**
+  For organisations still opens on its two tasks and the one line on the limit, and "What it cannot do" follows at once,
+  word for word with its build-time figures. The mock-up moved the limits below the tools and levels; not followed.
+- **Reverses "Overflow history and the page for groups" (6 October): "Its limits come first, in a summary box."** They
+  still come first, but as About's "What it cannot see" draws its limits: two columns between hairlines, the first line
+  ("It is a forecast, not a water test. Nothing on the site says the water is safe.") across both at 20 px. The box was
+  there to make the limits stand out; on the wide frame the two pages' limits now look alike and the first line is
+  larger than before.
+- **New: each tool linked once, under one name.** The opening's "Brief a session" is the organisers' page's one link
+  and "Compare your venues" the sites view's (`organisers.html#sites-maker`, where the sites link is made). The tools
+  list loses "The organisers' page" and "A sites view" (`sites.html`); the sign, the live sign and the answer to Paddle
+  UK's second question now say "Brief a session", unlinked, where they said "the organisers' page". No tool was
+  removed. The only words lost are "in one table": Compare your venues' line describes the same page ("One page
+  shows each with its five days"), which draws its spots as rows.
+- **New.** The other five tools, two to a row from 620 px, each with a 24 px stroke drawing in the brand colour (the
+  phone mock-up's), at every width. Not the desktop mock-up's sketches: they drew levels in place of screenshots, and a
+  level in a picture goes out of date, the reason the printed sign shows none.
+- **New.** Each opening has a photo from a guide, credited as About's: Millerground Landing (Anthony Parkes, Geograph,
+  CC BY-SA 2.0), one of the worked example's four Windermere bathing waters, with the worked example's line as its
+  caption ("shows them together" became "shows the tools together"); and Waterhead (Malc McDonald, Geograph, CC BY-SA
+  2.0), where the first partner's samples are from, on Sampling partners. A picture, not a card, so neither page has a
+  white surface. `build_site.copy_page_photos` copies a prose page's guide photos into the site whether or not the
+  guide is published, since `copy_photos` copies only published guides'.
+- **New.** "The same level, different exposure" as rows, each with an ink dot as large as its words say: full
+  immersion (swimming, ghyll scrambling) 20 px, heads under at times (paddling, sailing) 14 px, splashes (rowing) 8 px.
+  The mock-up ranked all five on one scale, which the words do not.
+- **New.** The levels for a group as four rows, each with its level's 4 px bar and its word in the level's colour
+  (level colours on a level's text and bars only). Low risk's line is new to the page: `levels.js` `ACTION.low` word for
+  word, as the mock-up had it; the page gave three of the four. A test checks it with the others.
+- **New.** Ghylls and upland becks carries About's teal dot. "A launch point or a ghyll that is not listed", "If you see
+  pollution" and "On the coast" sit side by side as short sections with 20 px headings, as About's testing and contact.
+- **New.** "Governing bodies" holds Paddle UK's two questions (the two as rows side by side), the Scouts' rule and the
+  RYA as h3s, as the mock-up's "What your governing body asks" grouped them. "The RYA" is a new heading, a label only.
+  "None of the bodies named on this page endorses SwimSignal" closes the section as its own line, since it is about
+  all three. The ways on (sampling partners, the data feed, feedback) sit apart under a hairline.
+- **New.** Sampling partners: "What we do with a file" as three numbered steps on one row from 620 px, the two
+  permissions as rows, the rules for a file and "How your results are shown" between hairlines (the second two to a
+  row). Every sentence is as it was.
+- Not built from the mock-up: a lede for For organisations (no words of the page's own, and the 17 November order
+  opens on the tasks); the data feed as an eighth tool (it is linked once, in the closing lines); "What it cannot do"
+  beside "What a group can do" further down. About's two warning figures (`WARN_FIGS`) are not used: For organisations
+  keeps its limits' words, figures and all, word for word.
+
+`tests/test_wide_frame_pages.py` holds the frame, the rail's targets and the photos; `tests/test_profile_pages.py` each
+tool linked once and the four action lines; `tests/test_design_tokens.py` now reads both pages' `<style>` blocks.
+Checked at 320, 375 and 1,440 px.

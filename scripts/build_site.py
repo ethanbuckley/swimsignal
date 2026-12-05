@@ -30,7 +30,7 @@ from dipcast import __version__, config
 from dipcast.access import attach_access
 from dipcast.algae import by_site, refresh_algae
 from dipcast.forecast_log import describe_fetch, latest_samples, load_poll_log, load_verification, samples_status
-from dipcast.guides import attach_guides, boat_note, copy_photos
+from dipcast.guides import GUIDES, attach_guides, boat_note, copy_photos
 from dipcast.openings import attach_openings
 from dipcast import hero_photos, official_advice, shadow_radar
 from dipcast.samples import attach_measured
@@ -3794,6 +3794,20 @@ def split_app_script(html: str, stamp: str) -> tuple[str, str]:
     return SCRIPT_TAG.sub(lambda t: t[0].replace("></script>", " defer></script>"), html), m.group(1)
 
 
+PAGE_PHOTO = re.compile(r'<img src="guides/photos/([\w.-]+)"')
+
+
+def copy_page_photos(site: Path, page: str) -> int:
+    """The guide photos a prose page shows by name (For organisations, Sampling partners), into site/guides/photos/.
+    copy_photos, which runs first and empties that folder, copies only the published guides' photos, and a page's
+    picture should not vanish because its place's guide is not published this build."""
+    names = set(PAGE_PHOTO.findall(page))
+    for name in names:
+        (site / "guides" / "photos").mkdir(parents=True, exist_ok=True)
+        shutil.copy(GUIDES / "photos" / name, site / "guides" / "photos" / name)
+    return len(names)
+
+
 def write_pages(site: Path, results: list[dict], token: str | None = None, root: str | None = None,
                 day: str | None = None, push: bool = False, coastal: dict | None = None, wales: dict | None = None,
                 scotland: dict | None = None, email: bool = False, ireland: dict | None = None,
@@ -3856,6 +3870,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         s = with_actions(s, name, actions)   # after the counter, whose sentence it changes
         s = with_share_meta(with_tiles(s, name, tiles), name, root)
         (site / name).write_text(with_support(s, name) if support else s)
+        copy_page_photos(site, s)
     if support:
         s = (STATIC / "support.html").read_text().replace("__KOFI_URL__", escape(support))
         for a, b in REWRITES:
