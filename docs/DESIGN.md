@@ -4091,6 +4091,12 @@ still say England; they were left as they are.
 **Checked:** `tests/test_answer_first_openings.py` and the page tests. **Not checked:** the built pages in a browser
 (the change is one sentence in each).
 
+- **The search descriptions say it too (4 December 2026, later).** Five descriptions a search engine or a share
+  preview shows still said England alone: the home page's two, About's, For organisations' and Every spot's. Each now
+  says "in England, and some in Scotland as a trial" (Every spot: "in England and on trial in Scotland"). The home
+  page's is 182 characters, so a search engine may cut it after "trial". The sample page's description names
+  England for the Environment Agency's samples, which is accurate, and is unchanged.
+
 ## More is marked on its own pages (4 December 2026)
 
 Marked **new**. It extends "One header and one phone bar on every page" (1 December) and reverses nothing.

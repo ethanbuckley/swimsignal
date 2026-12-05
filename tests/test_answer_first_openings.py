@@ -50,3 +50,16 @@ def test_the_worked_example_does_not_name_the_briefing_script():
     body = _main(SITE / "demo.html")
     assert "briefing.py" not in body and "<code>" not in body
     assert "This is the text a pilot briefing would carry, drawn here from the live forecast." in body
+
+
+def test_the_search_descriptions_say_the_scottish_trial():
+    """4 December 2026: 20 of the 141 places are Scottish, and five descriptions a search engine shows said England alone."""
+    import build_site
+    root = Path(build_site.__file__).resolve().parents[1]
+    assert "in England, and some in Scotland as a trial" in build_site.DESCRIPTION
+    assert "in England and on trial in Scotland" in build_site.EVERY_SPOT_DESCRIPTION
+    for page in ("src/dipcast/pages/about.html", "src/dipcast/pages/clubs.html"):
+        described = [line for line in (root / page).read_text().splitlines() if '<meta name="description"' in line]
+        assert len(described) == 1 and "in England, and some in Scotland as a trial" in described[0], page
+    home = (root / "src/dipcast/site/index.html").read_text()
+    assert home.count("swim spots in England, and some in Scotland as a trial") == 2   # the description and the share preview

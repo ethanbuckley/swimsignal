@@ -99,8 +99,8 @@ REWRITES = [('href="/feedback"', 'href="feedback.html"'), ('href="/feedback?type
 BRAND = "SwimSignal"
 # The home page leads with the name, for search; every other page is "Page · SwimSignal" (docs/DESIGN.md, Words).
 HOME_TITLE = f"{BRAND} · pollution risk forecasts for swim spots"
-DESCRIPTION = ("Five-day pollution risk forecasts for river and lake swim spots in England, from live sewage-overflow "
-               "data, rainfall forecasts and the river network.")
+DESCRIPTION = ("Five-day pollution risk forecasts for river and lake swim spots in England, and some in Scotland as a "
+               "trial, from live sewage-overflow data, rainfall forecasts and the river network.")
 SAVED_TITLE = f"Saved spots · {BRAND}"
 SAVED_DESCRIPTION = "A list of river and lake swim spots, each with its five-day pollution risk forecast."
 PLAN_TITLE = f"Plan a swim · {BRAND}"
@@ -5850,8 +5850,8 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
 # prose page with no script, in the sitemap; not in the offline copy. It gives no counts or levels, which
 # would go stale between builds.
 EVERY_SPOT = TEMPLATE.parent / "spots.html"
-EVERY_SPOT_DESCRIPTION = ("Every river and lake swim spot in England that SwimSignal forecasts, by area, each linked "
-                          "to its five-day pollution risk forecast.")
+EVERY_SPOT_DESCRIPTION = ("Every river and lake swim spot that SwimSignal forecasts, in England and on trial in "
+                          "Scotland, by area, each linked to its five-day pollution risk forecast.")
 NO_AREA = "Other spots"   # a spot with no area in spots.csv: last, so no group is without a name
 
 
