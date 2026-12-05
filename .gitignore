@@ -115,6 +115,7 @@ data/raw/*
 # DAERA's list of bathing waters and its yearly results pages, 2017 to 2026 (sample_history.py, 4 Dec 2026, OGL
 # v3.0): 10 pages gzipped and the ledger, 168 KB.
 !data/raw/daera_sample_history/
+!data/raw/tide_streams.json
 /site/
 .claude/
 /state/

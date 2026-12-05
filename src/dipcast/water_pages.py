@@ -15,10 +15,12 @@ from __future__ import annotations
 import json
 import math
 import re
+from datetime import UTC, datetime
 from html import escape, unescape
 from pathlib import Path
 
-from dipcast import coastal, coastal_spills, ireland, northern_ireland, rain_history, scotland, typical, wales
+from dipcast import (coastal, coastal_spills, ireland, northern_ireland, rain_history, scotland, tide_stream, typical,
+                     wales)
 from dipcast.coastal import when
 from dipcast.profile import share_tags
 
@@ -366,14 +368,17 @@ def history_html(nation: str, site: dict, history: dict | None) -> list[str]:
     return samples_figure(history.get("samples"), history.get("line"), href, sample_history.history_line(h) if h else "")
 
 
-def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, history: dict | None = None) -> str:
+def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, history: dict | None = None,
+         now: datetime | None = None) -> str:
     """The page's main content: the name, the caveat, the official link, the lines, what they are, what is nearby,
-    where the rest of the list is, the sources."""
+    where the rest of the list is, the sources. now: the hour an English beach's tide stream is drawn from (this
+    moment when not given)."""
     n = NATIONS[nation]
     href = escape(official_href(nation, site), quote=True)
     # English coast: the overflows near the sampling point get their own section, so their line leaves the list.
     spills = coastal_spills.section(site) if nation == "england" else []
     own = coastal.spills_line(site) if spills else None
+    tide = tide_stream.section(site["id"], now or datetime.now(UTC)) if nation == "england" else []
     out = [f'<h1>{escape(site["name"])}</h1>',
            f'<p class="dateline">{"Bathing water" if designated(nation, site) else "Monitored water"} in '
            f'{escape(n["place"])} · not forecast by SwimSignal</p>',
@@ -385,6 +390,7 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
            '<h2>On record for this water</h2>',
            '<ul class="lines">' + "".join(f"<li>{x}</li>" for x in lines(nation, site, snapshot) if x != own) + '</ul>',
            *history_html(nation, site, history),
+           *tide,
            *spills,
            '<h2>What these lines are</h2>', *notes_html(nation, site, snapshot),
            *near_html(near),
@@ -398,15 +404,16 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
 
 
 def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", template: str | None = None,
-         near: dict | None = None, history: dict | None = None) -> str:
+         near: dict | None = None, history: dict | None = None, now: datetime | None = None) -> str:
     """water/<id>/index.html for one water."""
     url = f"{root}{path(site)}"
     t, desc = title(nation, site), description(nation, site, snapshot)
-    main = body(nation, site, snapshot, near, history)
+    main = body(nation, site, snapshot, near, history, now)
     slots = {"title": escape(t), "mark": mark, "description": escape(desc), "body": main,
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
              "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url)) if root else "",
-             "script": EXPIRY_SCRIPT if "data-advice-expires" in main else ""}
+             "script": (EXPIRY_SCRIPT if "data-advice-expires" in main else "")
+             + (tide_stream.SCRIPT if "data-ts=" in main else "")}
     html = template if template is not None else TEMPLATE.read_text()
     missing = set(SLOT.findall(html)) - slots.keys()
     if missing:

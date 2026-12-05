@@ -4493,3 +4493,29 @@ out of any forecast or level.
 - Wales, Scotland and both parts of Ireland get no section: no live spill feed is matched to their beaches.
 
 `tests/test_coastal_spills.py` holds the order, the duration words, and the section's place on the page.
+
+## The tide's stream on an English beach's page (5 December 2026)
+
+Ethan asked for a sea current picture on 5 December, and for features a swimmer or paddler can read at a glance
+rather than more evidence panels.
+
+- **New.** A section "The tide's stream off this beach" on English coastal bathing water pages, after the samples
+  and before the overflows. It holds a compass (north up, one arrow the way the water is moving, longer nearer the
+  stream's fastest), a sentence in the display face ("Moving north at 1.1 mph (0.9 knots)"), and the next 30 hours as
+  a filled curve with a small arrow every three hours and clock times beneath. Under it, the next four slowest and
+  fastest moments as lines, then a note.
+- **New.** Speeds are in miles an hour first and knots in brackets: mph for a swimmer, knots for a paddler or sailor.
+  Under 0.2 mph the words are "hardly moving" and no direction is named.
+- **New.** The page's script reads the clock and moves the sentence, the arrow and the upright line; the build draws
+  the same thing for the minute it ran, with that time stated, so the page is true without the script.
+- **Already decided, followed.** Brand ink only, no level colour, hairlines, the two typefaces, no card, no pill, no
+  shadow. No SwimSignal level on a water with no forecast.
+- **Wording that must stay.** "Tide only: wind, waves and rivers move the water too. It does not show rip currents or
+  the water at the shore, and it is not advice that the sea is safe." The Copernicus Marine credit with its DOI sits
+  on the page, as the licence asks.
+- Who gets what: 355 beaches the picture; 18 where the stream stays under 0.2 mph, one line; 37 where the tide did
+  not explain the sea model's current in the months kept back (under 70%), nothing; 16 with no sea square within
+  3 km, nothing. Wales, Scotland and Ireland have no numbers yet.
+
+Checked at 375 px and 1,024 px on Amble Links, Porlock Weir and Porthleven Sands. `tests/test_tide_stream.py` holds
+the sums, the words, the section and its place on the page.
