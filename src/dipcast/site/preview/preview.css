@@ -162,6 +162,10 @@ button { font: inherit; color: inherit; }
 /* A phone: 140 px, so the level and its action sit on the first screen over the tab bar (1 December 2026; 216 px
    put the action button under the bar at 390 x 844). 300 px from 620 px; beside the words from 960 px. */
 .hero img { width: 100%; height: 140px; object-fit: cover; background: var(--sky); }
+/* Safari's bars leave a phone about 660 px of its 844 at first, and the site's own bar takes 57 of those. The photo
+   gives way with the screen's height: 17% of the small viewport, which does not change as Safari's bars fold away, so
+   nothing moves while the page is scrolled. 140 px still, from about 824 px of height (5 December 2026). */
+@supports (height: 1svh) { @media (max-width: 619px) { .hero img { height: min(140px, 17svh); } } }
 .hero figcaption { padding: 6px var(--gutter) 0; font-size: var(--fs-meta); color: var(--muted); }
 .hero figcaption a { color: inherit; }
 .cr { white-space: nowrap; }
@@ -203,6 +207,13 @@ button { font: inherit; color: inherit; }
 .act-plain { margin-top: 12px; max-width: 38em; }
 .unchecked { margin-top: 12px; font-size: var(--fs-note); }
 .act-plain + .unchecked { margin-top: 8px; }
+/* A phone's first screen: the level, one reason, what to do. The other reasons are drawn under the action; a screen
+   reader and a wider screen keep the page's own order (5 December 2026). */
+@media (max-width: 619px) {
+  .answer { display: flex; flex-direction: column; }
+  .answer > .after, .answer > :is(.act, .act-plain) ~ * { order: 2; }
+  .answer > .after { margin-top: 12px; }
+}
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); font-weight: 600; text-decoration: none; text-align: center; line-height: 1.25; cursor: pointer; }
 .btn:hover { background: var(--hover); }
 .btn.primary { background: var(--brand); border-color: var(--brand); color: var(--on-fill); }
@@ -857,3 +868,13 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
 .sec-h[aria-expanded="true"]::after { transform: rotate(-135deg); }
 .sec-h:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .sec-said { font-size: var(--fs-note); padding-bottom: 14px; }
+
+/* The home page while it is searched on a phone (5 December 2026): iPhone Safari's keyboard left the results behind
+   it. The heading and the sentence under it take no room (a screen reader still has them), and once something is
+   typed "Places near me" goes too, so the field and the first results are above the keyboard. */
+@media (max-width: 619px) {
+  .home.searching .opening > h1, .home.searching .opening > .lede { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .home.searching .opening { padding-top: 12px; padding-bottom: 12px; background-image: none; }
+  .home.searching.has-q .near { display: none; }
+  .home.searching.has-q .daytabs { margin-top: 10px; }
+}

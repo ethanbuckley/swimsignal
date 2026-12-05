@@ -1004,10 +1004,10 @@ test('Places near me and a place page list the bathing waters outside the foreca
 test('a picked area opens on its own name and count, and a phone moves a focused search field to the top', () => {
   assert.match(JS, /<section class="opening slim area-open"><p class="backline"><a href="\$\{link\(\{ day \}\)\}">\$\{IC\.back\}All areas<\/a><\/p>\n      <h1 id="title" tabindex="-1">\$\{esc\(area\.name\)\}<\/h1><p class="lede">\$\{areaCount\(area, day\)\}<\/p><\/section>/);
   assert.match(JS, /<span class="area-n">\$\{areaCount\(a, day\)\}<\/span>/, 'the card and the page say the same count');
-  assert.match(JS, /return `\$\{bar\(!!area\)\}<main id="main" class="home">/, 'the search is in the header there');
+  assert.match(JS, /return `\$\{bar\(!!area\)\}<main id="main" class="home\$\{route\.q && !area \? ' searching has-q' : ''\}">/, 'the search is in the header there');
   assert.match(JS, /const pickedArea = day => \(!route\.q && route\.area && P\.areas\(DATA\.spots, day\)\.find\(a => a\.name === route\.area\)\) \|\| null;/, 'an area no place is in opens the home page');
   assert.match(JS, /window\.innerWidth >= 620\) return;/);
-  assert.match(JS, /const top = \(e\.target\.closest\('\.field'\) \|\| e\.target\)\.getBoundingClientRect\(\)\.top; if \(top > 16\) window\.scrollTo\(0, window\.scrollY \+ top - 12\);/);
+  assert.match(JS, /const fieldToTop = el => \{ const top = \(el\.closest\('\.field'\) \|\| el\)\.getBoundingClientRect\(\)\.top; if \(top > 16\) window\.scrollTo\(0, window\.scrollY \+ top - 12\); \};/);
   assert.match(JS, /\$\{S\.rows\.length \|\| many \? dayTabsHtml\(plainTabs\(\), day, 'Day shown', d => link\(\{ view: 'saved', day: d \}\)\) : ''\}/, 'no day to pick on Saved with nothing saved');
 });
 
@@ -1086,4 +1086,35 @@ test('on a phone a place\'s sections are headings that open, each with a line th
   assert.match(CSS, /@media screen \{ \.place section\.sec:not\(\.open\) > :not\(h2\):not\(\.sec-said\) \{ display: none; \} \}/, 'printed, every section is whole');
   assert.match(CSS, /@media screen \{ \.place section\.upstream\.sec:not\(\.open\) \+ #plume-host, \.place section\.upstream\.sec:not\(\.open\) \+ #plume-slot \{ display: none; \}/);
   assert.match(CSS, /\.sec-h \{[^}]*min-height: 52px;/);
+});
+
+
+// 5 December 2026, seen in the iPhone simulator's Safari: the keyboard opened, the page did not stay moved, and the one
+// result for "ilkley" was behind the keyboard. The home page steps aside while it is searched on a phone.
+test('searched on a phone, the home page gives its room to the field and the results', () => {
+  assert.match(JS, /if \(e\.target\.id === 'q' && main\) main\.classList\.add\('searching'\);/);
+  assert.match(JS, /fieldToTop\(e\.target\); setTimeout\(\(\) => \{ if \(document\.activeElement === e\.target\) fieldToTop\(e\.target\); \}, 400\);/, 'moved again once the keyboard has settled');
+  assert.match(JS, /if \(main && q && !q\.value && document\.activeElement !== q\) main\.classList\.remove\('searching'\);/, 'left empty, the opening comes back');
+  assert.match(JS, /if \(main\) main\.classList\.toggle\('has-q', !!v\);/);
+  const at = CSS.indexOf('.home.searching .opening > h1'), phone = CSS.lastIndexOf('@media (max-width: 619px) {', at);
+  assert.ok(at > 0 && phone > 0 && !CSS.slice(phone, at).includes('}\n}'), 'only below 620 px');
+  assert.match(CSS, /\.home\.searching \.opening > h1, \.home\.searching \.opening > \.lede \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\); white-space: nowrap; \}/, 'kept for a screen reader, not removed');
+  assert.match(CSS, /\.home\.searching\.has-q \.near \{ display: none; \}/);
+});
+
+// 5 December 2026, measured on all 141 places with the stale notice taken out. In iPhone Safari with its bars showing
+// (402 x 715, the site's bar taking 57 px) the whole action sentence was on the first screen at 59 places; with one
+// reason before the action and the photo at 17% of the small viewport it is at 111. At 390 x 844: 123, now 140.
+test('a phone\'s first screen of a place: the level, one reason, what to do', () => {
+  assert.match(JS, /\$\{a\.modelled \? `<p class="why\$\{a\.why\.length \? ' after' : ''\}">/, 'how the level was made waits where there is a reason');
+  assert.match(JS, /\$\{a\.why\.length \? `<p class="why">\$\{a\.why\.map\(esc\)\.join\(' '\)\}<\/p>` : ''\}/, 'the reason is never moved');
+  assert.match(JS, /\$\{a\.clears \? `<p class="why\$\{a\.why\.length \|\| a\.modelled \? ' after' : ''\}">/);
+  assert.match(JS, /<p class="apart after">/);
+  const order = ['a.modelled ? `<p class="why', 'a.why.length ? `<p class="why">', 'a.clears ? `<p class="why', '<p class="apart after">', '<div class="act">'].map(s => JS.indexOf(s));
+  assert.ok(order.every((v, i) => v > 0 && (!i || v > order[i - 1])), 'the page\'s own order, which a screen reader follows, is unchanged');
+  const at = CSS.indexOf('.answer > .after, .answer > :is(.act, .act-plain) ~ * { order: 2; }'), phone = CSS.lastIndexOf('@media (max-width: 619px) {', at);
+  assert.ok(at > 0 && phone > 0 && !CSS.slice(phone, at).includes('}\n}'), 'only below 620 px');
+  assert.match(CSS.slice(phone, at), /\.answer \{ display: flex; flex-direction: column; \}/);
+  assert.match(CSS, /\.hero img \{ width: 100%; height: 140px; object-fit: cover;/, '140 px where svh is not known');
+  assert.match(CSS, /@supports \(height: 1svh\) \{ @media \(max-width: 619px\) \{ \.hero img \{ height: min\(140px, 17svh\); \} \} \}/, 'the small viewport, so the photo does not move as Safari\'s bars fold away');
 });

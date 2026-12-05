@@ -232,7 +232,7 @@ function homeHtml() {
   // A picked area opens on the area: its name as the page's title, its count, and the way back. Under the home page's
   // own opening the area's name began two thirds of the way down a phone (560 px of 844). The search is in the header.
   const area = pickedArea(day);
-  return `${bar(!!area)}<main id="main" class="home">
+  return `${bar(!!area)}<main id="main" class="home${route.q && !area ? ' searching has-q' : ''}">
     ${area ? `<section class="opening slim area-open"><p class="backline"><a href="${link({ day })}">${IC.back}All areas</a></p>
       <h1 id="title" tabindex="-1">${esc(area.name)}</h1><p class="lede">${areaCount(area, day)}</p></section>` : `<section class="opening">
       <h1 id="title" tabindex="-1">Where do you swim?</h1>
@@ -358,6 +358,7 @@ function typed(v) {
   history.replaceState(null, '', link(route));
   const box = document.getElementById('results'); if (box) box.innerHTML = resultsHtml(homeDay());
   const tally = app.querySelector('.tally'); if (tally) tally.hidden = !!v;   // the count of every place is not about a search
+  const main = document.getElementById('main'); if (main) main.classList.toggle('has-q', !!v);
   nearWords(v);
 }
 function locate(after) {
@@ -1008,14 +1009,16 @@ function answerHtml(s, day) {
     : st.nearest ? `<p class="act-none">${esc(st.label)}. The nearest at lower risk is <a href="${link({ id: st.nearest.id, day })}">${esc(st.nearest.name)}</a>, ${esc(st.nearest.said)}, at ${esc(st.nearest.words.toLowerCase())}.</p>`
     : `<p class="act-none">${esc(st.label)}. <a href="#nearby" data-do="jump" data-to="nearby">See what is nearby</a></p>`;
   const unchecked = a.unchecked ? `<p class="unchecked">${esc(a.unchecked.text)} ${a.unchecked.link ? `<a href="${esc(a.unchecked.link)}">${esc(a.unchecked.words)}</a>.` : ''}</p>` : '';
+  // One reason sits between the level and what to do. On a phone the others (class "after") are drawn under the action
+  // (preview.css), so the action is on the first screen; the page's own order is unchanged.
   return `<section class="answer" aria-labelledby="answer-h">
     <p class="when" id="when">${esc(a.dateLabel)}${a.everyDay ? ' <span class="when-note">The level here is the same every day.</span>' : ''}</p>
     ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
     <h2 class="level ${a.cls}" id="answer-h">${esc(a.head)}</h2>
-    ${a.modelled ? `<p class="why">${esc(a.modelled)}</p>` : ''}
+    ${a.modelled ? `<p class="why${a.why.length ? ' after' : ''}">${esc(a.modelled)}</p>` : ''}
     ${a.why.length ? `<p class="why">${a.why.map(esc).join(' ')}</p>` : ''}
-    ${a.clears ? `<p class="why">${esc(a.clears)}</p>` : ''}
-    ${a.apart ? `<p class="apart">${esc(a.apart)}</p>` : ''}
+    ${a.clears ? `<p class="why${a.why.length || a.modelled ? ' after' : ''}">${esc(a.clears)}</p>` : ''}
+    ${a.apart ? `<p class="apart after">${esc(a.apart)}</p>` : ''}
     ${raised ? `<div class="act"><p class="act-line"><b>${esc(first)}</b>${rest ? ' ' + esc(rest) : ''}</p>${steps.length ? `<div class="act-go">${steps.map((st, i) => btn(st, i === 0)).join('')}</div>` : ''}${unchecked}</div>`
       : `<p class="act-plain">${esc(a.act)} <a href="#nearby" data-do="jump" data-to="nearby">Compare places nearby</a></p>${unchecked}`}
     ${a.notes.map(t => `<p class="scope">${esc(t)}</p>`).join('')}
@@ -1502,9 +1505,19 @@ function jump(id) { const el = document.getElementById(id); if (!el) return; ope
 
 // On a phone the keyboard covers the lower half of the screen, and under the opening the first result began at about
 // 500 px of 844: behind it. When a search field takes focus on a narrow screen the page moves so the field is at the top.
+// iPhone Safari moves the page itself as its keyboard opens and undoes that (seen in the simulator, 5 December 2026:
+// the field stayed 255 points down and the one result for "ilkley" was behind the keyboard). So the home page also
+// steps aside while it is searched (preview.css, .home.searching): the heading and the sentence under it are kept for
+// a screen reader and take no room, and once something is typed "Places near me" goes too. The move is made again
+// once the keyboard has settled.
+const fieldToTop = el => { const top = (el.closest('.field') || el).getBoundingClientRect().top; if (top > 16) window.scrollTo(0, window.scrollY + top - 12); };
 app.addEventListener('focusin', e => { if ((e.target.id !== 'q' && e.target.id !== 'from') || window.innerWidth >= 620) return;
+  const main = document.getElementById('main'); if (e.target.id === 'q' && main) main.classList.add('searching');
   // By its own position: scrollIntoView would stop 84 px short, the room the page keeps for a place's pinned day tabs.
-  const top = (e.target.closest('.field') || e.target).getBoundingClientRect().top; if (top > 16) window.scrollTo(0, window.scrollY + top - 12); });
+  fieldToTop(e.target); setTimeout(() => { if (document.activeElement === e.target) fieldToTop(e.target); }, 400); });
+// Left empty, the opening comes back. A moment later, so a press on "Places near me" lands on it first.
+app.addEventListener('focusout', e => { if (e.target.id !== 'q') return;
+  setTimeout(() => { const q = document.getElementById('q'), main = document.getElementById('main'); if (main && q && !q.value && document.activeElement !== q) main.classList.remove('searching'); }, 250); });
 app.addEventListener('input', e => { if (e.target.id === 'q') typed(e.target.value); else if (e.target.id === 'from') planTyping(e.target.value); });
 document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('cmp-choose')) cmpOpen = e.target.open; }, true);
 app.addEventListener('submit', e => { if (e.target.id === 'alert-mail') { e.preventDefault(); emailSignUp(e.target); } });

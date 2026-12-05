@@ -4420,3 +4420,56 @@ opened, at 84 px under the pinned tabs, focus on its heading), every section ope
 (measured), no folds at 1,440 px. All 141 pages measured: seven folded sections on each, none wider than the screen.
 `tests/site_preview.test.cjs`, `tests/browser_smoke.mjs`. **Not checked:** a real phone, Safari, a screen reader,
 printing, the built (prerendered) pages, which are drawn open and fold when the script first draws.
+
+## A phone's first screen: searching, and a place's level, reason and action (5 December 2026)
+
+Ethan, 5 December 2026: "Yes, both" to checking the day's changes in iPhone Safari and then fitting a place's level,
+reason and action on a phone's first screen. Checked in the iOS simulator's Safari (402 x 874 points; the page gets
+about 715 of them while Safari's bar shows, and the site's own bar takes 57).
+
+**What Safari showed.** The folds of 5 December open on a tap and a link into a folded section of Method opens it.
+Two faults:
+
+1. On the home page the keyboard opened with the search field left about 255 points down, and the one result for
+   "ilkley" was behind the keyboard. "A phone moves a focused search field to the top" (the rule already here) moved
+   it once, before the keyboard had settled, and Safari moved it back.
+2. On a place's page the action was under the bars: at 59 of 141 places the whole action sentence was on the first
+   screen (stale notice taken out).
+
+**The home page while it is searched (new).** Below 620 px, a focused search field puts the page in a searching state
+(`.home.searching`): the heading and its sentence are kept for a screen reader and not drawn, the sky picture is not
+drawn, and the field is moved to the top again 400 ms later, after the keyboard. With something typed (`.has-q`) "Places near me"
+goes too, so the results start under the day tabs. Left empty and unfocused, the opening comes back. From 620 px
+nothing changes.
+
+**A place's first screen (new, and one part reversing).**
+
+- One reason sits between the level and the action. Where there is a reason for the day (`a.why`), the line on how the
+  level was made ("From the rain forecast and each overflow's past spills..."), the line on when a spill clears, and
+  "This level is SwimSignal's forecast..." are drawn under the action on a phone (class `after`, CSS `order`). The
+  page's own order is unchanged, so a screen reader and a wider screen have them as before. Nothing is removed.
+- The photo is `min(140px, 17svh)` tall below 620 px. This **reverses part of** "A shorter photo on a phone place
+  page" (1 December), which set 140 px at every phone height: that entry measured 390 x 844 with no browser bar, and in
+  Safari the page has about 130 px less. From about 824 px of height the photo is 140 px as decided; at 715 it is 121;
+  on a 375 x 553 screen (an iPhone SE in Safari) 94. `svh` is the small viewport, which does not change as Safari's
+  bars fold away, so the photo does not resize while the page is scrolled. A browser without `svh` keeps 140 px.
+- Not changed: the photo's credit line, the date line over the level, the day tabs, the stale notice above the tabs.
+
+**Measured** on a local copy at the live forecast, all 141 places, stale notice taken out. The count is places whose
+whole action sentence ends above the site's bar:
+
+| Screen | Before | After |
+| --- | --- | --- |
+| 390 x 844 (no browser bar) | 123 | 140 |
+| 402 x 715 (Safari, bar showing) | 59 | 111 |
+| 375 x 553 (iPhone SE in Safari) | 0 | 0 |
+
+The level word is on the first screen at 140 of 141 at 402 x 715 (before and after), and at 115 of 141 at 375 x 553
+(42 before). The one place where it is not, Frensham Great Pond, opens on the Environment Agency's advice against
+bathing, which is the thing to read first there. At 402 x 715 the first action button is on the first screen at 14 of
+52 places that have one (5 before): the button is under the sentence, and the 30 places still short have a two-line
+level or a three-line reason. On an iPhone SE the action is a scroll away at every place; closing that would take the
+photo or the title off, which is not done here.
+
+`tests/site_preview.test.cjs` holds the searching state, the `after` class and both CSS rules.
+
