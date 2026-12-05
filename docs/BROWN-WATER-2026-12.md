@@ -307,3 +307,44 @@ file hash. `model.py`'s code hash changes with this follow-up; the frozen coeffi
 conditions, the intervals, the seed and the single read.
 
 *Results for follow-up 2 go below this line.*
+
+### The read, 5 December 2026: fails as stated, by 0.0004 at lead 0
+
+The fetch: 36 requests on 5 December, all answered, 2,386.7 weighted calls, no refusal (`complete.json` files hash
+`84cb6cd2…`). The read: `docs/brown-water/leads.json`, run once at 13:31 UTC on code `29c04e78…`. Every one of the
+48,501 rows was covered at all five leads. 63 rivers were scored, in 33 blocks; 12.7% of their days were brown.
+
+| Lead k | Mean within-river AUC (interval) | L1 | Minus season only (interval) | L2 | Minus archive rain (interval) |
+|---|---|---|---|---|---|
+| 0 | 0.706 (0.6497 to 0.765) | fails | +0.056 (+0.034 to +0.076) | passes | +0.001 (−0.001 to +0.004) |
+| 1 | 0.704 (0.6496 to 0.763) | fails | +0.054 (+0.032 to +0.076) | passes | +0.000 (−0.004 to +0.006) |
+| 2 | 0.703 (0.6492 to 0.761) | fails | +0.053 (+0.032 to +0.073) | passes | −0.001 (−0.006 to +0.003) |
+| 3 | 0.696 (0.641 to 0.755) | fails | +0.046 (+0.026 to +0.066) | passes | −0.008 (−0.014 to −0.002) |
+| 4 | 0.682 (0.629 to 0.741) | fails | +0.032 (+0.013 to +0.051) | passes | −0.022 (−0.032 to −0.013) |
+
+No lead passes, because L1 fails at every lead.
+
+**Reported, deciding nothing.**
+
+- Archive rain on the same rows: 0.704 (0.648 to 0.764). It would miss L1 too.
+- Season only (R0): 0.650 (0.599 to 0.706).
+- One day's rain (R1) on issue-time rain, leads 0 to 4: 0.691, 0.688, 0.686, 0.681, 0.669.
+- Forecast r1 over archive r1, mean: 1.14, 1.16, 1.18, 1.20, 1.16. Rank correlation: 0.84, 0.81, 0.78, 0.71, 0.63.
+
+**What it shows.**
+
+- The forecast is not what fails. Up to two days ahead, forecast rain orders a river's days as well as rain measured
+  afterwards: the differences are within ±0.006. Days 3 and 4 lose a little (0.008 and 0.022).
+- Rain adds order beyond the time of year at every lead, by 0.03 to 0.06 of AUC.
+- What misses is the order itself on these years. About 0.70, with the lower end of its interval on the bar. These
+  rows are a subset of BROWN-ORDER's (from February 2024, 63 of its 82 rivers), and that read passed at 0.651. The
+  two reads are one finding: an order near 0.70 whose interval reaches down to 0.65, with no margin either way.
+
+**What follows, as stated for a lead-0 fail.** No forecast word. "Muddy now" at the sondes goes forward with no
+forecast: today's reading at the sonde, dated, as river levels are. Today the site shows turbidity only at stations
+that also measure ammonium (`docs/SONDE-READINGS-CONTRACT-v1.md`); turbidity-only stations (11 active on 13 November)
+are not shown.
+
+The rain-only order is not retried with a new threshold or a new subset of rivers. A forecast of muddiness at a
+sonde river would come back only as a new candidate under its own statement: for example, the sonde's own latest
+reading carried forward with forecast rain, which first needs the live feed's delay measured.
