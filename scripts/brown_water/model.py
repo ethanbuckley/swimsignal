@@ -111,7 +111,7 @@ def build_rows(data: Path, split: str) -> pd.DataFrame:
     rows = pd.concat(parts, ignore_index=True)
     rows["brown"] = (rows["median_day"] >= BROWN).astype(int)
     rows["brown_high"] = (rows["median_day"] >= BROWN_HIGH).astype(int)
-    doy = pd.to_datetime(rows["date"]).dt.dayofyear.to_numpy()
+    doy = pd.to_datetime(rows["date"]).dt.day_of_year.to_numpy()
     rows["s"], rows["c"] = np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25)
     for k, src in (("l1", "r1"), ("l2", "r2"), ("l3", "r3")):
         rows[k] = np.log1p(rows[src])
