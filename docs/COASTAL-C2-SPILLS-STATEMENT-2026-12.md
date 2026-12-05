@@ -117,3 +117,59 @@ account, Ethan's step). The beach work that can move without it is C1 and C1e on
 **Two dates above are wrong by minutes.** The statement's "23:55 UTC" and the freeze heading's "5 December" were
 written from a misread clock: the statement was pushed at 23:46 UTC on 4 December (commit 04052acd) and the freeze a
 moment later (7c8d3405). The order is as stated: statement, freeze, read.
+
+## A look at seen seasons, 5 December 2026 (exploratory)
+
+After C2 and C3 (`docs/COASTAL-C3-CURRENTS-STATEMENT-2026-12.md`) both came back "not shown", Ethan asked whether
+something had been missed. I tabulated the 2024 and 2025 samples (C2's fit rows, already seen) by whether an overflow
+within 5 km had a recorded spill in the 72 hours before, against what frozen C1e expected:
+
+| Spill in the 72 hours | Samples | C1e expected over 185 | Seen over 185 | Site-and-month reference |
+|---|---|---|---|---|
+| None | 9,341 | 3.4% | 2.7% | 3.8% |
+| 2 to 5 km only | 1,947 | 5.5% | 6.0% | 4.1% |
+| Within 2 km | 1,754 | 5.3% | 6.8% | 3.9% |
+
+The same direction holds inside each of four bands of 72 hour rain. **This is a lead, not a result:** the rows are
+C1e's own fit rows and C2's, and the split was chosen by looking. It says the rain model may under-predict where a
+spill was recorded and over-predict where none was. It also names three ways the two reads could have missed that:
+
+- C2's held-out seasons were 2020 to 2023, when not every overflow had a monitor, so real spills counted as none. I
+  have not measured the monitored share in those files.
+- C3 kept only the 461 overflows marked `marine` and dropped the rest within range.
+- AUC over all rows moves little when seven rows in ten have no spill.
+
+## A second read, on 2026: stated before any 2026 sample is joined to a spill record
+
+**Why 2026.** Its samples are in the committed table and have never been joined to a spill record. Three companies
+publish a 2026 event history with outfall coordinates as open data (CC BY 4.0), fetched on 5 December 2026 by
+`scripts/coastal_c1/fetch_spills_2026.py`: South West Water (17,442 events in the season window, 773 overflows),
+Wessex (8,154, 765) and Yorkshire (10,381, 1,633). By 2026 every overflow is monitored. The other companies have no
+2026 history I could read cleanly: Anglian's is spread over monthly layers with mixed fields and one with dates that
+do not parse, and Southern, Northumbrian and United Utilities publish none yet.
+
+**What is read.** The frozen C2 file above (SHA-256 `23163357…`), unchanged: its coefficients were fixed on
+4 December, before the look above. Rows: the committed 2026 samples, May to September, at English coastal bathing
+waters whose company is South West, Wessex or Yorkshire, with covered rain. Spill hours as C2's held-out rows: the
+company's own events, by the outfall coordinates in the file, within 2 km and 2 to 5 km, 72 hours.
+
+**Two things are judged, each by its own rule, fixed here:**
+
+1. **Order (C2's primary, unchanged).** Enterococci over 185: AUC of C2e minus AUC of C1e. 95% percentile interval,
+   2,000 resamples of whole ISO weeks, seed 20261207. **Pass** if wholly above 0 with at least 150 over the line.
+2. **The lead above.** The gap: the mean of (seen minus C1e's chance) over rows with any spill within 5 km, minus the
+   same mean over rows with none. Same bootstrap, seed 20261208. **The lead stands** if the interval is wholly above 0.
+
+Reported, deciding nothing: Brier differences; the table above remade for 2026; E. coli over 500; each company alone.
+
+**What each outcome leads to.**
+
+| Outcome | What follows |
+|---|---|
+| 1 passes | Spills add order on a fully monitored season. C2e joins the 2027 shadows as its own log, from the live status the build already holds, under its own protocol. The register's "closed" is withdrawn |
+| 1 not shown, 2 stands | The rain model is miscalibrated by spill. The same C2e log is built for 2027, judged there on Brier, and the register says the line is open for calibration and not for order |
+| Neither | The lead was a pattern in seen data. The register's "closed" stands, now with a third read |
+
+**Limits.** One season and three companies: the South West, Dorset and Somerset, and Yorkshire. C1e was fitted on
+2022 to 2026, so the base has seen these samples; C2's spill coefficients have not. Under 150 over the line means
+rule 1 cannot judge, and the figures are still reported. One read: `spills.py read2026` refuses a second.
