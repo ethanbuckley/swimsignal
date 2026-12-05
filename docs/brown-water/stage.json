@@ -1,0 +1,40 @@
+{
+  "written_at": "2026-12-05T03:17:13+00:00",
+  "source_sha256": {
+    "stations": "2934d04a26acc03fcebd5647a32f09a624b185d263e097b6fe38174a0b249662",
+    "measures": "a6bd14d2773063debb9af92d82fc374dafa62a825db25a8f8f3cd573d43690db"
+  },
+  "stations_listed": 1737,
+  "dropped": {
+    "no_position": 0,
+    "no_date": 0,
+    "tidal_label": 5,
+    "short_overlap": 1495,
+    "no_measure": 0
+  },
+  "kept": 237,
+  "blocks": {
+    "dev": 60,
+    "test": 25
+  },
+  "deployments": {
+    "dev": 166,
+    "test": 71
+  },
+  "station_days_in_window": {
+    "dev": 113264,
+    "test": 29664
+  },
+  "rules": {
+    "rain_window": [
+      "2013-01-01",
+      "2026-09-30"
+    ],
+    "min_overlap_days": 365,
+    "tidal_label": "PIER|ESTUAR|BARRIER|CLIFF REACH",
+    "block_m": 30000,
+    "salt": "brown-water-v1:",
+    "dev": "dev blocks, to 2022-12-31",
+    "test": "test blocks, 2023-01-01 to 2026-09-30"
+  }
+}
