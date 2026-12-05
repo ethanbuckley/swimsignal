@@ -6,45 +6,72 @@
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/page.css">
 <link rel="preload" href="/static/fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin></head><body><a class="skip" href="#main">Skip to content</a>
+<link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* This page only (docs/DESIGN.md, "Six prose pages on the wide frame", 5 December 2026). With nothing beside it, the
+   opening takes the text's 720 px rather than seven twelfths of the frame, so it lines up with the text under it. */
+@media (min-width: 960px) { .opening > :only-child { grid-column: 1 / -1; max-width: 720px; } }
+</style></head><body class="wide"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="/"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
 <nav aria-label="Site"><a href="/plan/">Plan a swim</a><a href="/saved/">Saved</a><a href="/verification">Accuracy</a><a href="/about">About</a><a class="desk-only" href="/clubs">For organisations</a></nav></header>
-<main class="doc" id="main"><h1>Coasts, Wales, Scotland, Ireland and algae</h1>
-<p>SwimSignal forecasts listed rivers and lakes in England, and some Scottish rivers and lochs as a trial, not yet confirmed on live data. For the coast, Wales, Scotland and Ireland, use the official services below. Their observations and warnings answer different questions from our inland forecast. Many cards below also carry two lines of ours, "Past samples here by rain" and "Rain here in the 2 days to midday": past samples and today's rain, not a forecast and never a chance or a level, and not tested at lakes and rivers.</p>
+<main class="doc wide" id="main">
+<!-- On the 1,180 px frame (docs/DESIGN.md, "Six prose pages on the wide frame", 5 December 2026): the text at 720 px
+     with a contents rail beside it from 1,100 px. The opening paragraph's first two sentences are the lede. -->
+<div class="opening">
+<div>
+<h1>Coasts, Wales, Scotland, Ireland and algae</h1>
+<p class="lead">SwimSignal forecasts listed rivers and lakes in England, and some Scottish rivers and lochs as a trial, not yet confirmed on live data. For the coast, Wales, Scotland and Ireland, use the official services below.</p>
+<p>Their observations and warnings answer different questions from our inland forecast. Many cards below also carry two lines of ours, "Past samples here by rain" and "Rain here in the 2 days to midday": past samples and today's rain, not a forecast and never a chance or a level, and not tested at lakes and rivers.</p>
 <p id="regional-results" role="status" hidden></p>
-<h2>Coasts and estuaries in England</h2>
+</div>
+</div>
+
+<div class="wide-body">
+<nav class="rail" aria-label="On this page"><p>On this page</p><ul>
+<li><a href="#england">Coasts and estuaries in England</a></li>
+<li><a href="#wales">Wales</a></li>
+<li><a href="#scotland">Scotland</a></li>
+<li><a href="#ireland">Republic of Ireland</a></li>
+<li><a href="#northern-ireland">Northern Ireland</a></li>
+<li><a href="#algae">Algae reports across the UK</a></li>
+<li><a href="#grow">How coverage will grow</a></li>
+</ul></nav>
+<div class="wide-text">
+<h2 id="england">Coasts and estuaries in England</h2>
 <p><a href="https://environment.data.gov.uk/bwq/profiles/">Find an Environment Agency bathing water</a> for its rating, sample results and any pollution warning. Check the date and the signs at the beach. A four-season rating is not today's water test. <a href="ratings.html">This year's ratings in England and Wales, and what changed</a>. Our inland river model does not account for tides or coastal transport and is not a coastal forecast. Opening "Today's EA advice" under a site in the directory loads the Environment Agency's own panel for that site, from your browser (<a href="/privacy">privacy</a>).</p>
-<details id="coastal-directory"><summary>Search the English coastal directory</summary>
+<details class="fold" id="coastal-directory"><summary>Search the English coastal directory</summary>
 <!-- COASTAL_DIRECTORY --><p>Use the EA link above if the directory is unavailable here.</p><!-- END_COASTAL_DIRECTORY -->
 </details>
-<h2>Wales</h2>
+<h2 id="wales">Wales</h2>
 <p><a href="https://environment.data.gov.uk/wales/bathing-waters/profiles/">Find a Welsh bathing water</a> for official site profiles and water-quality information. <a href="https://naturalresources.wales/days-out/bathing-water-quality/?lang=en">Natural Resources Wales explains its monitoring</a>. SwimSignal does not yet issue Welsh forecasts. Opening the list below asks Natural Resources Wales's data service for its current samples and forecasts, from your browser (<a href="/privacy">privacy</a>).</p>
-<details id="wales-directory"><summary>Search the Welsh bathing waters</summary>
+<details class="fold" id="wales-directory"><summary>Search the Welsh bathing waters</summary>
 <!-- WALES_DIRECTORY --><p>Use the NRW link above if the list is unavailable here.</p><!-- END_WALES_DIRECTORY -->
 </details>
-<h2>Scotland</h2>
+<h2 id="scotland">Scotland</h2>
 <p><a href="https://bathingwaters.sepa.org.uk/">The Scottish Environment Protection Agency (SEPA) bathing-water service</a> provides Scottish bathing-water information. Check the site profile and current advice. SwimSignal's Scottish places are a trial: checked on Scottish Water's past records, not yet confirmed on live data.</p>
-<details id="scotland-directory"><summary>Search the Scottish bathing waters</summary>
+<details class="fold" id="scotland-directory"><summary>Search the Scottish bathing waters</summary>
 <!-- SCOTLAND_DIRECTORY --><p>Use SEPA's link above if the list is unavailable here.</p><!-- END_SCOTLAND_DIRECTORY -->
 </details>
-<h2>Republic of Ireland</h2>
+<h2 id="ireland">Republic of Ireland</h2>
 <p>The Environmental Protection Agency (EPA) publishes each bathing water's results, and any restriction on swimming, at <a href="https://www.beaches.ie/">beaches.ie</a>. SwimSignal does not issue forecasts in Ireland. The list below is the EPA's information, each part with its date.</p>
-<details id="ireland-directory"><summary>Search the bathing waters in the Republic</summary>
+<details class="fold" id="ireland-directory"><summary>Search the bathing waters in the Republic</summary>
 <!-- IRELAND_DIRECTORY --><p>Use beaches.ie if the list is unavailable here.</p><!-- END_IRELAND_DIRECTORY -->
 </details>
-<h2>Northern Ireland</h2>
+<h2 id="northern-ireland">Northern Ireland</h2>
 <p><a href="https://www.daera-ni.gov.uk/articles/bathing-water-quality-dashboard">The Bathing Water Quality Dashboard</a> from the Department of Agriculture, Environment and Rural Affairs (DAERA) has results for Northern Ireland's bathing waters. DAERA advises against bathing during heavy rain and for up to 48 hours after it. SwimSignal does not issue forecasts in Northern Ireland.</p>
-<details id="ni-directory"><summary>Search the bathing waters in Northern Ireland</summary>
+<details class="fold" id="ni-directory"><summary>Search the bathing waters in Northern Ireland</summary>
 <!-- NI_DIRECTORY --><p>Use DAERA's dashboard if the list is unavailable here.</p><!-- END_NI_DIRECTORY -->
 </details>
 <h2 id="algae">Algae reports across the UK</h2>
 <p><a href="https://bloominalgae.ceh.ac.uk/">The UK Centre for Ecology &amp; Hydrology (UKCEH) Bloomin' Algae map</a> shows submitted reports. Read each report's date and verification category: a submitted or unverifiable record is not a confirmed harmful bloom. An absence of reports does not establish an absence of algae.</p>
 <p>The algae observation shown on a SwimSignal spot page is the EA sampler's most recent visual check, where available. It does not identify toxic species. Broader Bloomin' Algae reports are available on the external map; they are not included in our risk level.</p>
 <p><a href="https://www.ceh.ac.uk/our-science/projects/bloomin-algae">UKCEH's guidance and reporting app</a> explain how to recognise and report suspected blooms. Follow local warnings and keep people and pets away from suspected blooms.</p>
-<h2>How coverage will grow</h2>
+<h2 id="grow">How coverage will grow</h2>
 <p>Regional observations will come first, labelled with their source, age and coverage. Forecasts require data we can reuse, a regional test on observations the model has never seen, and published evidence of useful performance. Coastal forecasts also require a model of tides and coastal transport.</p>
 <p>The method is <a href="/methods">published</a>, with <a href="/verification">live scores</a>. An independent scientific review is still pending. See the <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/EXPANSION-2026-10.md">development and validation plan</a>.</p>
 <p class="small">Links checked 3 October 2026, and the Irish links 4 October 2026. External services may be seasonal or unavailable; check their own dates and notices.</p>
+</div>
+</div>
 </main>
 <footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
 <p><a href="/about">About SwimSignal</a> · <a href="/verification">How accurate is it?</a> · <a href="/methods">Method</a> · <a href="/spots">Every spot</a> · <a href="/research">Research and data</a> · <a href="/coverage">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="/clubs">For organisations</a> · <a href="/feedback">Feedback</a> · <a href="/feedback?type=spot">Request a spot</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy</a> · <a href="/terms#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>

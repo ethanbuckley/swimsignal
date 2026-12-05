@@ -4557,3 +4557,47 @@ one 233-word paragraph. Mock-ups of all three pages were drawn on a canvas; Etha
 
 `tests/test_site_pages.py` holds the figure and its fallbacks; `tests/test_profile_pages.py` the two figures and the
 words without them. Checked at 320, 375 and 1,440 px.
+
+## Six prose pages on the wide frame (5 December 2026)
+
+Coverage, Testing, Feedback, Support, Terms and Privacy move onto the frame About took today ("About on the wide
+frame", above). Accuracy is being moved separately. Each page opts in with `body.wide` and
+`main.doc.wide`; its own rules sit in its own `<style>`, and `page.css` is unchanged.
+
+- **Reverses "Type" (1 October) for these six pages, as About did.** A section heading is 30 px under an ink rule, an
+  h3 20 px. Why: at 20 px an h2 could not be told from the lede (the reason About gave).
+- **Already decided, followed ("About on the wide frame").** The opening runs across the 1,180 px frame, the text stays
+  720 px, and a contents rail sits beside it from 1,100 px on a page of four sections or more: Coverage (7), Testing
+  (7), Support (4), Terms and Privacy. Feedback has none: it is one form.
+- **New.** Terms and Privacy build their rail in the browser from the page's own headings. The build adds sections to
+  both as features are switched on (reviews, tips, Ask, alerts, action counts), so a written list would go out of
+  date. A heading keeps its id (`#data`, `#responsibility`, `#tips` and the rest, which other pages link to); one
+  without gets an id from its words. Without the script the rail stays hidden and the page reads as before. Not one
+  word of either changed: their body text, with the script, styles, comments and rail left out, is the same as on
+  main, node for node, in the source and in a build with tips on.
+- **New.** An opening with nothing beside it (Coverage, Support, Terms, Privacy) takes the text's 720 px rather than
+  seven twelfths of the frame, so it lines up with the text under it.
+- **New.** Testing's "In short" sits beside its opening from 960 px, its heading at 20 px. "What to do" is About's
+  numbered steps (`.steps`); its bold words stay in their sentences. "What happens after" and "Contact" are short
+  sections side by side with 20 px headings, as About's testing and contact are.
+- **New.** Support's "What tips pay for" and "What a tip does not do" sit side by side the same way. With tips off the
+  page is not written, as before.
+- **New.** Feedback's form sits beside what sending does from 960 px, with the emergency note under those words. Below
+  960 px it is one column, as before (1,632 px tall at 375 px, before and after). Every field, name, limit, the
+  address and `?type=` are unchanged; the prepared email's heading stays 20 px inside its panel.
+- **New.** Coverage's opening paragraph is split after its second sentence, so those two are the lede and the rest
+  follows as a paragraph. No word changed.
+- **Already decided, followed ("A bathing water's page folds its long notes", 4 December: `details.fold`).** Coverage's
+  five directories fold under the shared style (hairlines, the chevron, a semibold name) instead of the browser's
+  triangle. Each still folds under its own summary ("The coverage page", 3 October).
+- **Fixed in passing.** On main the file name `data/verification_spots_live.csv` pushed Terms 11 px wider than a 320 px
+  screen. A file name in Terms or Privacy may now break.
+
+The pages are longer, not shorter: the 30 px headings bring 64 px above each. At 375 and 1,440 px, before and after:
+Coverage 3,319/2,198 to 4,033/2,793, Testing 4,708/2,936 to 5,230/3,221, Feedback 1,632/1,292 to 1,632/1,011, Support
+1,639/1,154 to 1,725/1,255, Terms 13,245/7,334 to 13,925/7,792, Privacy 11,854/6,970 to 12,669/7,617.
+
+`tests/test_wide_prose_pages.py` holds the frame, the rails' targets, Coverage's folds, the headings the build adds
+sections before, and Feedback's form; `tests/site_rail.test.cjs` the rail script; `tests/test_design_tokens.py` now
+reads the six pages' own rules. **Checked:** 320, 375 and 1,440 px with no sideways scroll; tips on and off; Coverage's
+`?q=` search; Feedback's `?type=spot`. **Not checked:** print, a screen reader, Safari.

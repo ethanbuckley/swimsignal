@@ -6,12 +6,28 @@
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/page.css">
 <link rel="preload" href="/static/fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin></head><body><a class="skip" href="#main">Skip to content</a>
+<link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* This page only (docs/DESIGN.md, "Six prose pages on the wide frame", 5 December 2026). With nothing beside it, the
+   opening takes the text's 720 px rather than seven twelfths of the frame, so it lines up with the text under it. */
+@media (min-width: 960px) { .opening > :only-child { grid-column: 1 / -1; max-width: 720px; } }
+/* A file name such as data/verification_spots_live.csv may break, so it cannot push the text past a 320 px screen. */
+.wide-text code { overflow-wrap: anywhere; }
+</style></head><body class="wide"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="/"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
 <nav aria-label="Site"><a href="/plan/">Plan a swim</a><a href="/saved/">Saved</a><a href="/verification">Accuracy</a><a href="/about">About</a><a class="desk-only" href="/clubs">For organisations</a></nav></header>
-<main class="doc" id="main">
+<main class="doc wide" id="main">
+<!-- On the 1,180 px frame (docs/DESIGN.md, "Six prose pages on the wide frame", 5 December 2026). Layout only: every
+     word is as it was. The text at 720 px; the contents rail beside it from 1,100 px is the script's, below. -->
+<div class="opening">
+<div>
 <h1>Privacy notice</h1>
 <p class="lead">What SwimSignal collects, and what it does not. Last updated 17 November 2026.</p>
+</div>
+</div>
+<div class="wide-body">
+<nav class="rail" aria-label="On this page" data-headings hidden><p>On this page</p><ul></ul></nav>
+<div class="wide-text">
 
 <h2>Who is responsible</h2>
 <p>SwimSignal is run by one person, Ethan Buckley (<a href="https://github.com/ethanbuckley">ethanbuckley</a> on GitHub), who is the controller for the personal data described here.</p>
@@ -91,7 +107,31 @@
 <h2>Your rights</h2>
 <p>UK data protection law gives you rights over personal data about you, including to be told what is held, to have it corrected or deleted, and to object. Apart from what is kept for research sessions (above), SwimSignal holds none, as described above; ask GitHub about its logs. Details and photos swimmers send for a practical guide are published as described under Practical guides. You can complain to the operator by email (above) and to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner's Office</a>.</p>
 <p class="note">The operator is an individual, not a company. This notice describes current practice in plain English. It was checked against UK data protection law and the ICO's guidance on 29 September 2026, but not by a lawyer.</p>
+</div>
+</div>
 </main>
 <footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
 <p><a href="/about">About SwimSignal</a> · <a href="/verification">How accurate is it?</a> · <a href="/methods">Method</a> · <a href="/spots">Every spot</a> · <a href="/research">Research and data</a> · <a href="/coverage">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="/clubs">For organisations</a> · <a href="/feedback">Feedback</a> · <a href="/feedback?type=spot">Request a spot</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy</a> · <a href="/terms#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>
+<script>
+// The contents rail, from this page's own headings (docs/DESIGN.md, "Six prose pages on the wide frame", 5 December
+// 2026). The build adds sections to the terms and the privacy notice as features are switched on (reviews, tips,
+// alerts and others), so a list written here would go out of date. A heading keeps its id, which other pages link to;
+// one without gets an id from its words. Without the script the rail stays hidden and the page reads as before.
+(function () {
+  var rail = document.querySelector('nav.rail[data-headings]');
+  if (!rail) return;
+  var list = rail.querySelector('ul');
+  [].forEach.call(document.querySelectorAll('.wide-text h2'), function (h) {
+    if (!h.id) {
+      var base = h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section', id = base, n = 2;
+      while (document.getElementById(id)) id = base + '-' + n++;
+      h.id = id;
+    }
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id; a.textContent = h.textContent;
+    li.appendChild(a); list.appendChild(li);
+  });
+  if (list.children.length) rail.hidden = false;
+})();
+</script>
 </body></html>

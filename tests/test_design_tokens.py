@@ -107,6 +107,8 @@ def test_rules_use_the_tokens():
               "samples.html": styles(APP.parent / "samples.html"),
               "profile.html": styles(APP.parent / "profile.html"), "durations.html": styles(APP.parent / "durations.html"),
               "sampling-planner.html": styles(APP.parent / "sampling-planner.html")}
+    # The six prose pages on the wide frame keep their page-only rules in their own <style> (5 Dec 2026).
+    sheets |= {f"{p}.html": styles(STATIC / f"{p}.html") for p in ("coverage", "testing", "feedback", "support", "terms", "privacy")}
     for name, css in sheets.items():
         body = rules(css)
         # One radius (and the mark's and a link's focus ring, as tokens); circles and round badges.
