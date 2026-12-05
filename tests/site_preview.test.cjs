@@ -1046,7 +1046,7 @@ test('a link can open the map on a named water, and only on the map view', () =>
 // upstream and each list under "Elsewhere" show the nearest three, with a button that opens the rest in place.
 test('on a phone the line upstream and the lists under Elsewhere show the nearest three, the rest behind a button', () => {
   assert.match(JS, /const PHONE_FIRST = 3, nearAll = new Set\(\);/);
-  assert.match(JS, /const lineFirst = \(\) => \(typeof window !== 'undefined' && window\.innerWidth < 620 \? PHONE_FIRST : LINE_FIRST\);/);
+  assert.match(JS, /const phone = \(\) => typeof window !== 'undefined' && window\.innerWidth < 620;\nconst lineFirst = \(\) => \(phone\(\) \? PHONE_FIRST : LINE_FIRST\);/);
   assert.match(JS, /const first = lineFirst\(\), whole = expanded\.has\(s\.id\) \|\| L\.items\.length <= first \+ 2;/, 'never a button for one or two more');
   assert.match(JS, /rest\.filter\(i => i\.mark === 'spilling'\)\.map\(it => item\(it, true\)\)/, 'an overflow discharging further up is still drawn');
   // A list of four is shown whole: a button never hides a single place.
@@ -1060,4 +1060,30 @@ test('on a phone the line upstream and the lists under Elsewhere show the neares
   // Opened, the list stays open through a day change, and focus goes to the first row that was hidden.
   assert.match(JS, /nearAll\.add\(`\$\{s\.id\}\|\$\{k\}`\); sec\.outerHTML = nearbyHtml\(s, placeDay\(s\)\);/);
   assert.match(JS, /\[data-near="\$\{k\}"\] li:nth-child\(\$\{PHONE_FIRST \+ 1\}\) a/);
+});
+
+// 5 December 2026: cutting the lists left the median place page at 6,448 px at 390 px. On a phone each section under
+// the answer is drawn shut, with its heading and one line that says what is inside.
+test('on a phone a place\'s sections are headings that open, each with a line that says what is inside', () => {
+  // A phone only, and never in the page the build writes: from 620 px the section's markup is untouched.
+  assert.match(JS, /function foldSec\(html, k, said\) \{\s*if \(!html \|\| !phone\(\)\) return html;/);
+  assert.match(JS, /<button type="button" class="sec-h" data-do="sec" aria-expanded="\$\{on\}">\$\{t\}<\/button><\/h2>\$\{said \? `<p class="sec-said">\$\{said\}<\/p>` : ''\}/, 'the heading stays a heading and holds the button');
+  for (const k of ['behind', 'upstream', 'record', 'swimmers', 'lab', 'nearby', 'place']) assert.match(JS, new RegExp(`foldSec\\([^\\n]*'${k}'`), `${k} folds`);
+  // The answer, the conditions and "Your swims" are never folded.
+  assert.doesNotMatch(JS, /foldSec\((answerHtml|condsHtml|logHtml)/);
+  // Shut, Upstream still says how many overflows are discharging, in the lede's colour, and never reads as none while reading.
+  assert.match(JS, /within \$\{L\.reach\} km: \$\{L\.spilling \? `<b class="lv-veryhigh">\$\{L\.spilling\} discharging now<\/b>` : 'none discharging now'\}\./);
+  assert.match(JS, /if \(got === undefined\) return 'Reading the overflows upstream…';/);
+  assert.match(JS, /return 'The overflows upstream could not be read just now\.';/);
+  // A point with no forecast has little but the list of places elsewhere, so there it is open.
+  assert.match(JS, /const sec = h => \(s\.unlisted && s\.error \? h : foldSec\(h, 'nearby', said\)\);/);
+  // What goes to a section opens it first: the answer's "Compare places nearby" and any link to a part of the page.
+  assert.match(JS, /function jump\(id\) \{ const el = document\.getElementById\(id\); if \(!el\) return; openSec\(el\);/);
+  assert.match(JS, /e\.preventDefault\(\); if \(!el\) return; openSec\(el\);\n  el\.scrollIntoView\(\);/);
+  // What is opened stays open when the page is drawn again, and the map upstream is drawn when its section opens.
+  assert.match(JS, /const on = secOpen\.has\(k\);/);
+  assert.match(JS, /if \(sec\.dataset\.sec === 'upstream' && upView === 'map'\) mountPlaceMap\(\);/);
+  assert.match(CSS, /@media screen \{ \.place section\.sec:not\(\.open\) > :not\(h2\):not\(\.sec-said\) \{ display: none; \} \}/, 'printed, every section is whole');
+  assert.match(CSS, /@media screen \{ \.place section\.upstream\.sec:not\(\.open\) \+ #plume-host, \.place section\.upstream\.sec:not\(\.open\) \+ #plume-slot \{ display: none; \}/);
+  assert.match(CSS, /\.sec-h \{[^}]*min-height: 52px;/);
 });

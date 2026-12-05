@@ -4381,3 +4381,42 @@ its figures were drawn again, nothing folded at 1,440 px, no sideways scroll at 
 `tests/site_sections.test.cjs`, `tests/test_site_nav.py`, `tests/test_site_pages.py`. **Not checked:** a real phone,
 Safari, a screen reader, a built site (the script was added to the copies by hand, as the build does), printing from
 a phone.
+
+## A phone's place page as headings (5 December 2026)
+
+Ethan, 5 December 2026, asked whether to fold whole sections on a phone's place page: "Yes, fold them". Cutting the
+lists to three ("A shorter place page on a phone: the nearest three") left the median page at 6,448 px at 390 px,
+because the sections themselves are long.
+
+- **Reversing** the open sections of 24 November ("Behind the level", "Upstream is the river as a line", "Elsewhere
+  is on the place's page") and the open record, place, reviews and exhibits, below 620 px only. The reason is the
+  one that folded "What each figure was tested on" on 1 December: open, the page is as long as the one the redesign
+  replaced. From 620 px every section is open, as before, and its markup is untouched.
+- **What folds:** Behind the level, Upstream, Elsewhere, The record here, The place, From swimmers and Explore the
+  evidence. Each is its heading, which opens it, and one line under it.
+- **What never folds:** the photo, the day tabs, the answer and what to do, the conditions, and "Your swims" (one
+  button). On a point with no forecast, "Elsewhere" stays open, since it is most of that page.
+- **The line under a heading says what is inside**, so the facts that matter are read without opening anything:
+  - Behind the level: "Sewage spill risk, modelled: 1 of 100 · Live readings upstream: 1 of 2 report".
+  - Upstream: "6 monitored storm overflows within 60 km: 1 discharging now", the count discharging in the very high
+    colour, as the section's own first line has it. While the list is being read it says so, never "none".
+  - Elsewhere: "11 at low risk today within 20 miles".
+  - The place: the facts it holds, such as "Rating, last sample, algae, lake level".
+  - The record, the reviews and the exhibits: one fixed sentence each.
+- **What goes to a section opens it.** The answer's "Compare places nearby" and its button for places at lower risk
+  open "Elsewhere" and land on it. So does any link to a part of the page.
+- **What a reader opens stays open** from day to day and place to place, until the page is loaded again.
+- The map of where spill water may be sits after Upstream and is hidden with it. It is still asked for only when it
+  comes near the screen.
+- A heading stays a heading; the button inside it says whether the section is open and is 52 px tall at least.
+  Printed, every section is whole.
+- **Measured, all 141 places at 390 px:** median 2,388 px, nine in ten under 2,612 px, longest 2,754 px (River
+  Thames, Port Meadow). Before the two changes the median was about 6,800 px and the longest 9,219 px. The first
+  folded heading is at a median of 1,045 px, a little over one screen down.
+
+**Checked:** the browser pane at 390, 320 and 1,440 px: Windermere, Lakeside YMCA shut (2,478 px), Upstream opened and
+shut, its map opened inside it, a day changed with two sections open, "Compare places nearby" pressed (Elsewhere
+opened, at 84 px under the pinned tabs, focus on its heading), every section opened at 320 px with no sideways scroll
+(measured), no folds at 1,440 px. All 141 pages measured: seven folded sections on each, none wider than the screen.
+`tests/site_preview.test.cjs`, `tests/browser_smoke.mjs`. **Not checked:** a real phone, Safari, a screen reader,
+printing, the built (prerendered) pages, which are drawn open and fold when the script first draws.
