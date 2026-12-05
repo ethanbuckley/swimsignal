@@ -117,7 +117,7 @@ def main() -> int:
                 continue
             q = (f"?time,station_id,Water_Level_OD_Malin,QC_Flag&station_id=\"{s['station']}\""
                  f"&time>={b0}T00:00:00Z&time<{b1 + timedelta(1)}T00:00:00Z")
-            r = get(ERDDAP + urllib.parse.quote(q, safe="?&=,\""))
+            r = get(ERDDAP + urllib.parse.quote(q, safe="?&=,:"))
             f.write_bytes(r.read() if r is not None else b"")
             time.sleep(1)
         print(f"{s['station']}: 12 blocks", flush=True)
