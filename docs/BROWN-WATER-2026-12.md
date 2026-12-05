@@ -165,14 +165,14 @@ Reported, not deciding:
 - A threshold relative to each river's own level, tried on development rows after the development result above
   (muddy when the daytime median is at least twice the median of the 30 days before and 10 NTU above it): Brier
   skill against season 0.003, AUC 0.607; variants with three times or 5 NTU did no better (skill 0.010 to 0.013).
-  So the weakness is not only the fixed 15 NTU line.
+  A line relative to each river's own level is also weak, so the fixed 15 NTU line is not the main cause.
 - Muddy days are common on dry days too: 9 to 12% of station-days met those relative definitions. Turbidity sondes
   foul, are cleaned and moved; works upstream and cattle in the channel stir silt without rain [inferred, not
   measured here]. Rain at one 10 km cell cannot see any of that, nor rain far upstream on a large river.
 
 ### What follows (as stated for C1 failing)
 
-1. `brown-v1` as a chance across rivers is archived. Reopen when an input that sees the catchment, not one cell,
+1. `brown-v1` as a chance across rivers is archived (its use as an order within a river is follow-up 1). Reopen when an input that sees the catchment, not one cell,
    is available at issue time (upstream-area rain, or the river's own level at a nearby gauge), or when sonde
    quality flags arrive with the readings.
 2. The within-river order and the two-day pattern were not deciding and were seen on test rows. They get their own
@@ -208,3 +208,33 @@ here, and only the "muddy now" observation goes forward.
 
 `model.py order` runs it once and refuses if `docs/brown-water/order.json` exists. `model.py`'s code hash changed
 after the freeze (the `order` command and a window argument were added); the frozen coefficients did not.
+
+### The follow-up read, 5 December 2026: O1 passes, narrowly
+
+Fetch: 286 requests, no failure, none truncated (776 in the project, under the cap of 800; 1,078 MB read in all).
+Code `7ab37103`, pushed before the download. Result in `docs/brown-water/order.json`.
+
+On 63,522 station-days at 92 development-block sondes, 1 Jan 2023 to 30 Sep 2026, 12.9% brown; 82 rivers scored in
+38 blocks:
+
+| Condition | Result | Bar | |
+|---|---|---|---|
+| O1, the chance orders one river's days | Mean within-river AUC **0.705** (0.651 to 0.764) | lower end 0.65 | Passes, by 0.001 |
+
+Reported, not deciding:
+
+- One day's rain alone (R1): 0.683. 82% of rivers above 0.5; quartiles 0.611, 0.756, 0.840.
+- After a 10 mm day: 21.0% brown that day, 18.7% the next, 15.8%, 14.0%, 12.5%, 12.2%. The same shape as the test
+  rows, flatter (those ran 38.5% to 14%).
+
+**What it supports.** At a river with a sonde, in later years, a higher `brown-v1` chance picks out the muddier days
+about seven times in ten. The same figure at rivers the fit never saw (0.721 at 34 sondes, test rows) was reported in
+the first read and seen before this test, so for a river with no sonde it is development evidence only. It does not
+support a chance, a count of muddy days, or anything about bacteria. The pass is by 0.001 at the lower end: a pass
+as stated, not a margin.
+
+**Next, as stated for a pass:** a word candidate on forecast rain, "likely muddier than usual", ordered against each
+river's own run of chances, shown first in the Lab beside the sonde reading where one is near; then a page line put
+to Ethan with the wording rules above. Before that, the candidate's own issue-time check: forecast rain in place of
+archive rain on the same rows, from archived forecasts, so the Lab says how much the order loses. Archived forecasts come from
+Open-Meteo's historical forecast API and cost calls, so the request count is sized against the ration first.

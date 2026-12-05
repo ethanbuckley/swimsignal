@@ -1277,6 +1277,13 @@
    "branch": "claude/unseen-2020-22-backtest",
    "branch_exists": true,
    "date": "2026-12-01"
+  },
+  "848": {
+   "n": 848,
+   "state": "open",
+   "branch": "claude/research-expansion-predictions-7e9ae6",
+   "branch_exists": true,
+   "date": "2026-12-05"
   }
  },
  "entries": [
@@ -4328,6 +4335,57 @@
    ],
    "prs": [
     793
+   ]
+  },
+  {
+   "id": "research-expansion-2026-12",
+   "title": "What else SwimSignal could predict, measure and show (December 2026)",
+   "section": "data",
+   "topics": [
+    "coast",
+    "rivers",
+    "lakes",
+    "data sources",
+    "weather"
+   ],
+   "verdict": "A ranked proposal, not a test. Nine new things a swimmer or paddler would act on, each data route checked by request or in code on 5 Dec 2026: sea temperature, tide times and waves at beaches from Copernicus Marine 1.5 km fields (29 Sep 2023 to six days ahead), checkable against 88 EA tide gauges and the coastal monitoring network's buoys; thunder and UV at no extra Open-Meteo cost; rivers running muddy after rain (tested as BROWN-WATER); the sheltered shore of a lake; algae-friendly weather; swimmers' own water temperatures; turbidity now at sondes near river spots.",
+   "scope": "Proposals marked new, already proposed or already tested against the register, the opportunities list, the ambition portfolio, the shortlist and DESIGN.md. Nothing in it was built or switched on except the BROWN-WATER study.",
+   "stage": "waiting",
+   "stage_note": "Ranks 1 and 3 wait on where a daily Copernicus fetch runs (Ethan: repository secrets or a Mac job); rank 3's buoy check needs a CCO API key by form. Rank 2 needs no new access. Ranks 4, 6 and 9 are product PRs after the redesign lands. Rank 8 needs a Worker deploy.",
+   "next": "The beaches session's tide times (rank 2), and Ethan's choice of where the Copernicus fetch runs.",
+   "records": [
+    {
+     "doc": "docs/RESEARCH-EXPANSION-2026-12.md",
+     "quote": "# What else SwimSignal could predict, measure and show: December 2026"
+    }
+   ],
+   "prs": [
+    848
+   ]
+  },
+  {
+   "id": "brown-water",
+   "title": "Brown water after rain: rain at a river's sonde and muddy days",
+   "section": "promising",
+   "topics": [
+    "rivers",
+    "rain",
+    "turbidity",
+    "evaluation"
+   ],
+   "verdict": "Fails as stated, 5 Dec 2026. brown-v1 (pooled logistic on ERA5-Land rain over 1, 2 and 3 to 5 days and season), frozen on 69,416 development station-days, read once on 19,252 test station-days at 39 EA turbidity sondes in 19 blocks never used, 2023 to Sep 2026: Brier skill against season alone 0.032 (0.018 to 0.044) against a bar of 0.05; earlier days against one day's rain -0.00051 (-0.00092 to +0.00004), needing an upper end below 0; mean chance over observed 1.08. Reported: within one river rain ordered the days (mean AUC 0.721, 34 sondes); after a 10 mm day brown days ran 38.5%, 25.7%, 20.1%, then 14%. Follow-up BROWN-ORDER, read once on 63,522 station-days at 82 sonde rivers in 2023 to Sep 2026 that no step had used: mean within-river AUC 0.705 (0.651 to 0.764), bar 0.65 for the lower end: passes, by 0.001; one day's rain alone 0.683.",
+   "scope": "EA Hydrology turbidity sondes in England, daytime median of 15 NTU or more, archive rain as if the forecast were perfect. Not a bacteria measurement. Supports nothing across rivers as a chance. Supports an order of days within a sonde river.",
+   "stage": "development",
+   "stage_note": "Both reads in #848, 5 Dec 2026. BROWN-ORDER passed narrowly at sonde rivers in later years; at rivers with no sonde the order (0.721, 34 sondes) is development evidence, seen in the first read. Nothing on the site uses it.",
+   "next": "Size and run the forecast-rain check (archived forecasts cost Open-Meteo calls), then a 'likely muddier than usual' word in the Lab beside sonde readings; a page line goes to Ethan.",
+   "records": [
+    {
+     "doc": "docs/BROWN-WATER-2026-12.md",
+     "quote": "### The read, 5 December 2026: fails as stated"
+    }
+   ],
+   "prs": [
+    848
    ]
   }
  ],

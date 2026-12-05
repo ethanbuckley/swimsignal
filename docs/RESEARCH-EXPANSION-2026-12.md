@@ -36,11 +36,11 @@ turbidity sensors (the BROWN-WATER study, result below).
 | 2 | Tide times at every beach | "High water 14:32, low 20:51" | Copernicus sea level `zos`, 15-minute, 1.5 km, same dates [checked]. A tidal fit like the tide's stream (`tide_stream.py`) needs no request in the build. Check against the EA's tide gauges: 88 stations, 303 "Tidal Level" measures in the flood-monitoring API, Open Government Licence, no key [checked] | Fit offline once; build computes any day. Frozen fit scored on months it never saw | New (no record mentions tide times or tide heights [checked by search of docs/]) |
 | 3 | Waves at beaches | "Waves about 0.8 m, long swell from the west" | Copernicus NWS waves `cmems_mod_nws_wav_anfc_1.5km_PT1H-i`: significant height, peak period, direction, swell and wind sea apart, same dates [checked]. Check against CCO buoy `hs`, `tp` [checked] | As rank 1 | New |
 | 4 | Thunder and UV on the day rows | "Thunder possible this afternoon" (worded as a forecast); "UV high" | Open-Meteo daily `weather_code` and `uv_index_max` in the weather call the build already makes. `WEATHER_DAILY` asks 5 variables over 5 days; 7 still weigh one call a location by `rainfall.call_weight` (max(1, 0.7, 0.7 x 5/14) = 1) [checked in code] | Zero extra calls. Product work only | New. Follows the wind precedent (DESIGN "Wind": a model's figure, said as a forecast) |
-| 5 | A river runs muddy after rain | "Rain on Tuesday: the Wharfe is likely to run muddy until Thursday" | EA turbidity sondes: 1,737 deployments listed, 144 open now; 259 ran a year or more (about 870 station-years); 80 of those within 10 km of a listed spot [checked] | Tested now: [BROWN-WATER](BROWN-WATER-2026-12.md) | New as a prediction. Sonde readings shown only beside ammonium (#687) |
+| 5 | A river runs muddy after rain | "Rain on Tuesday: the Wharfe is likely to run muddy until Thursday" | EA turbidity sondes: 1,737 deployments listed, 145 open now by the API's status; 259 ran a year or more (about 870 station-years); 80 of those within 10 km of a listed spot [checked] | Tested now: [BROWN-WATER](BROWN-WATER-2026-12.md) | New as a prediction. Sonde readings shown only beside ammonium (#687) |
 | 6 | Which shore of a lake is sheltered | "Wind from the south west: the north east shore gets the chop" | Open-Meteo daily `wind_direction_10m_dominant` (an 8th variable, still weight 1) [checked in code]; lake outlines already used for clicks | Zero extra calls. Geometry only; no wave height, since no lake wave measurement exists to check it against [inferred] | New. Not the lake-wind E. coli test (#LAKE-WIND), which is about bacteria |
 | 7 | Algae-friendly weather at lakes | "Warm, calm and sunny for five days: blooms more likely at Windermere's south basin" | Outcome: the satellite NDCI series (55 sites, 2,097 readings, `lake_observations.v1.json`) and EA measured chlorophyll. Inputs: ERA5-Land temperature, wind and sunshine, not on disk (only rain is) [checked]; the CDS route exists (#702) | One CDS download for the lake cells; a development study with a frozen read on later seasons | New as a weather study. Related to LAKE-ECO (already proposed: coverage inventory by 31 Jan 2027) |
 | 8 | Swimmers' own water temperatures | A swimmer adds "12 °C at 9am" to a visit note; spots with no sensor get a measured check on the estimate | Visit notes Worker exists (#78) | A field in the Worker and the note form; Worker deploy is Ethan's step | New data route |
-| 9 | "Muddy now" at sondes near river spots | Today's turbidity at the sensor, dated, as the river level is | 144 open sondes; 22 within 10 km of a river spot [checked]. 11 turbidity-only stations are not shown today (SONDE-READINGS-CONTRACT) | Small: the contract already reads turbidity | Partly built (#687 shows turbidity under ammonium). This is BROWN-WATER's fallback if its model fails |
+| 9 | "Muddy now" at sondes near river spots | Today's turbidity at the sensor, dated, as the river level is | 145 open sondes; 22 of them within 10 km of a river spot [checked]. 11 turbidity-only stations are not shown today (SONDE-READINGS-CONTRACT) | Small: the contract already reads turbidity | Partly built (#687 shows turbidity under ammonium). This is BROWN-WATER's fallback if its model fails |
 
 ## Where more data could come from
 
@@ -77,4 +77,14 @@ A combined "good to swim" verdict is ruled out by DESIGN ("No score and no overa
 ## Built now: BROWN-WATER
 
 See [BROWN-WATER-2026-12.md](BROWN-WATER-2026-12.md) for the statement (pushed before any reading was downloaded), the
-frozen model and the one read.
+frozen model and both reads. In short:
+
+- **As a chance across rivers, it fails.** Rain at the sonde's 10 km cell gave 3.2% skill at 39 sondes it never saw
+  (1.8% to 4.4%; the bar was 5%). Rivers differ too much in how cloudy they run on a dry day.
+- **As an order within one river, it passes narrowly.** On 2023-26 rows at 82 sonde rivers that no step had used, the
+  frozen chance put muddy days above clear ones with a mean AUC of 0.705 (0.651 to 0.764; bar 0.65).
+- After a day with 10 mm or more, muddy days run above the usual share on that day and the two after, then settle.
+
+So the line it can support is "likely muddier than usual here", from forecast rain, never a percentage and never
+about bacteria. Next: check how much forecast rain loses against archive rain, then a Lab version beside the sonde
+readings, then a page line for Ethan.

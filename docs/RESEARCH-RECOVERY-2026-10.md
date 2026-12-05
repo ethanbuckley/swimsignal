@@ -222,6 +222,25 @@ portfolio's eight. Feeds were probed with a handful of requests; no Open-Meteo c
 | 6 | Bloomin' Algae sightings at 16 lakes with no EA check | Coverage measured; blocked on a licence | Ethan sends the drafted UKCEH email |
 | 7 | Time of day | Needs measurements | One question added to the Yorkshire Water ask |
 
+## Research expansion, 5 December 2026
+
+[RESEARCH-EXPANSION-2026-12.md](RESEARCH-EXPANSION-2026-12.md) ([#848](https://github.com/ethanbuckley/swimsignal/pull/848))
+ranks nine new things a swimmer or paddler would act on, with each data route checked by request or in code on 5 Dec
+2026, and tests one of them ([BROWN-WATER](BROWN-WATER-2026-12.md)). It does not re-propose the shortlist's or the
+portfolio's items. No Open-Meteo call was made. Owner: the Claude session "research expansion".
+
+| Rank | Idea | Stage | Next step and who |
+|---|---|---|---|
+| 1 | Sea temperature at every beach, today and five days ahead | Idea; Copernicus NWS 1.5 km hourly sea temperature checked (29 Sep 2023 to six days ahead); removes the Open-Meteo blocker of the sea temperature brief | Where the daily Copernicus fetch runs: two repository secrets or a Mac job (Ethan). Then the beaches session builds it, checked against coastal buoys |
+| 2 | Tide times at every beach | Idea; Copernicus 15-minute sea level and 88 EA tide gauges (open, no key) checked | Beaches session: a tidal fit like the tide's stream, frozen and scored on months it never saw against the gauges |
+| 3 | Waves at beaches | Idea; Copernicus 1.5 km waves checked; buoys need a CCO API key by form | As rank 1; the key form is Ethan's |
+| 4 | Thunder and UV on the day rows | Idea; zero extra Open-Meteo calls (5 to 7 daily variables still weigh 1 a location) | A product PR after the redesign lands |
+| 5 | A river runs muddy after rain | BROWN-WATER read fails as stated: as a chance across unseen rivers, skill 0.032 (0.018 to 0.044) against a bar of 0.05. Follow-up BROWN-ORDER passes narrowly: on 2023-26 rows no step had used, the frozen chance orders a sonde river's days, mean AUC 0.705 (0.651 to 0.764), bar 0.65 | Size the forecast-rain check, then a "likely muddier than usual" word in the Lab beside sonde readings; a page line goes to Ethan. This session or the next research session |
+| 6 | Which shore of a lake is sheltered | Idea; wind direction is an 8th variable at no extra cost | Product, geometry only |
+| 7 | Algae-friendly weather at lakes | Idea; ERA5-Land temperature, wind and sunshine not on disk | One CDS download, then a development study beside LAKE-ECO |
+| 8 | Swimmers' own water temperatures | Idea | A visit-note field; Worker deploy is Ethan's |
+| 9 | "Muddy now" at sondes near river spots | Partly built (#687 shows turbidity beside ammonium) | Product; BROWN-WATER's fallback |
+
 ## Variants with meaningful negative evidence
 
 Keep these in the searchable register; do not spend the recovery budget rerunning them unchanged. Every record in
