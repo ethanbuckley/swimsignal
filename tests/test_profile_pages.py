@@ -253,9 +253,14 @@ def test_the_clubs_page_fills_its_warning_figures_from_the_live_scores(tmp_path)
             "it warned of about one in six spills. About two in five of its warnings were followed by a spill. 208 of the 223 "
             "warnings that came true were at United Utilities, the one company the spill model learned from. At the other "
             "companies, so far, it warned of fewer than one in twenty spills.") in words
-    # The About page's "How good it is" gives the same figures (5 Nov 2026: it gave none).
-    assert ("At the high risk line, it warned of about one in six spills. About two in five of its warnings were followed "
-            "by a spill.") in text((tmp_path / "about.html").read_text())
+    # The About page's "How good it is" gives the same figures (5 Nov 2026: it gave none), since 5 Dec 2026 as two
+    # figures over its words, which then leave the two shares out so each is said once.
+    about = (tmp_path / "about.html").read_text()
+    assert ('<dl class="figs two"><div><dt>17%</dt><dd>of spills warned of, at the high risk line</dd></div>'
+            '<div><dt>40%</dt><dd>of its warnings followed by a spill</dd></div></dl>') in about
+    assert ("It misses most spills. Its live scores cover 10 days between 29 September and 10 October 2026. 208 of the 223 "
+            "warnings that came true were at United Utilities") in text(about)
+    assert "about one in six" not in text(about) and "WARN_FIGS" not in about
     # Counts over a thousand with commas, as the Accuracy page writes them (5 Nov 2026: "990 of the 2990").
     big = {**oct11, "hits": 2990, "by_company": [{"company": "United Utilities", "hits": 990, "misses": 489}, *oct11["by_company"][1:]]}
     (tmp_path / "data" / "verification.json").write_text(json.dumps({"live": {"warning_table": big}}))
@@ -273,6 +278,7 @@ def test_the_clubs_page_fills_its_warning_figures_from_the_live_scores(tmp_path)
         bs.write_pages(tmp_path, SPOTS[:1], root="https://example.org/")
         assert fallback in text((tmp_path / "clubs.html").read_text()), v
         assert fallback in text((tmp_path / "about.html").read_text()), v
+        assert 'class="figs two"' not in (tmp_path / "about.html").read_text(), v   # no figures without the table
 
 
 def test_an_overflow_at_the_spot_is_under_a_tenth_of_a_km_not_zero(tmp_path):

@@ -6,26 +6,80 @@
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/page.css">
 <link rel="preload" href="/static/fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin></head><body><a class="skip" href="#main">Skip to content</a>
+<link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin></head><body class="wide"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="/"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
 <nav aria-label="Site"><a href="/plan/">Plan a swim</a><a href="/saved/">Saved</a><a href="/verification">Accuracy</a><a aria-current="page" href="/about">About</a><a class="desk-only" href="/clubs">For organisations</a></nav></header>
-<main class="doc" id="main">
+<main class="doc wide" id="main">
+<!-- About on the 1,180 px frame (docs/DESIGN.md, "About on the wide frame", 5 December 2026): the opening across it,
+     a place's own page beside the words; the text at 720 px with a contents rail beside it from 1,100 px. -->
+<div class="opening">
+<div>
 <h1>About SwimSignal</h1>
+<p class="lead">SwimSignal is a free five-day pollution risk forecast for river and lake swim spots in England, and some Scottish rivers and lochs as a trial, not yet confirmed on live data. It uses the water companies' live storm-overflow data, rainfall forecasts and the river network. It is a forecast, not a water test.</p>
 <!-- The two counts and the tracing distance are this build's: scripts/build_site.py (with_counts) rewrites them. -->
-<p class="lead">SwimSignal is a free five-day pollution risk forecast for river and lake swim spots in England, and some Scottish rivers and lochs as a trial, not yet confirmed on live data. It covers <span id="n-spots">89</span> spots, <span id="n-bw">38</span> of them designated bathing waters. It uses the water companies' live storm-overflow data, rainfall forecasts and the river network. It is a forecast, not a water test.</p>
-
+<dl class="figs">
+<div><dt><span id="n-spots">89</span></dt><dd>river and lake spots</dd></div>
+<div><dt><span id="n-bw">38</span></dt><dd>of them designated bathing waters</dd></div>
+<div><dt>5 days</dt><dd>ahead, a level for each day</dd></div>
+<div><dt>Free</dt><dd>non-commercial, with no adverts</dd></div>
+</dl>
 <p>Swimmers use it, and so do paddlers, ghyll scramblers, sailors and anyone else who gets in the water. The level is the same for everyone; how wet you get is what differs. Clubs, activity centres, Scouts and Guides leaders, schools and event organisers have <a href="/clubs">their own page and tools</a>.</p>
+</div>
+<!-- One place's photo and its five days as its own page drew them when the forecast was issued: build_site.about_place
+     fills this from the spot pages' prerendered openings, or leaves it empty. -->
+<!-- ABOUT_PLACE --><!-- END_ABOUT_PLACE -->
+</div>
 
+<div class="wide-body">
+<nav class="rail" aria-label="On this page"><p>On this page</p><ul>
+<li><a href="#how">How it works</a></li>
+<li><a href="#cannot-see">What it cannot see</a></li>
+<li><a href="#how-good">How good it is</a></li>
+<li><a href="#who">Who runs it</a></li>
+<li><a href="#help">Testing and contact</a></li>
+<li><a href="#data">Data</a></li>
+<li><a href="#embed">Show a forecast on your site</a></li>
+</ul></nav>
+<div class="wide-text">
+
+<section id="how">
 <h2>How it works</h2>
-<p>For each spot, SwimSignal traces the river network upstream and finds every monitored storm overflow up to <span id="max-km">60</span> km upstream along it. It takes what those overflows are doing now from the water companies' live feeds. It forecasts how likely each one is to spill on each of the five days, from the rain forecast and the overflow's own spill record. It then allows for how long sewage takes to travel downstream, how fast bacteria die off and how much the river dilutes it, so an overflow 2 km upstream counts for more than one 40 km up a tributary. Its sewage spill risk for each day is a 0–100 score for sewage from upstream reaching the spot. It is a score, not a probability. On rivers it also gives an E. coli estimate: the chance that a water sample would have more than 900 E. coli per 100 ml. 900 is the figure the Environment Agency uses to rate an inland bathing water "sufficient", over four seasons of samples, not a pass or fail test of one sample. At designated bathing waters it adds the Environment Agency's rating and its sampler's latest algae check. A day's level (low, moderate, high or very high) is the worst of these: the sewage spill risk, the E. coli estimate from May to September, a "poor" rating and an algae check from the last 14 days.</p>
-<p>Where the trace finds no monitored overflow upstream, or at a lake that the river network links to no monitored overflow, such as a flooded quarry, the level is "No monitored overflow found upstream". It is not "no risk". Such a spot gets no sewage spill risk and no E. coli estimate. The page gives the rain in the last two days, and says that other risks apply: algae, wildlife, runoff and bathers. A rating of sufficient or poor, or algae at the last check, sets the level instead.</p>
+<ol class="steps">
+<li><b>Trace the river.</b> For each spot, SwimSignal traces the river network upstream and finds every monitored storm overflow up to <span id="max-km">60</span> km upstream along it.</li>
+<li><b>Read them now.</b> It takes what those overflows are doing now from the water companies' live feeds.</li>
+<li><b>Forecast each spill.</b> It forecasts how likely each one is to spill on each of the five days, from the rain forecast and the overflow's own spill record.</li>
+<li><b>Follow the water down.</b> It then allows for how long sewage takes to travel downstream, how fast bacteria die off and how much the river dilutes it, so an overflow 2 km upstream counts for more than one 40 km up a tributary.</li>
+</ol>
+
+<h3>A day's level is the worst of four things</h3>
+<dl class="rows">
+<div><dt>The sewage spill risk</dt><dd>A 0–100 score for sewage from upstream reaching the spot, for each day. It is a score, not a probability.</dd></div>
+<div><dt>The E. coli estimate, from May to September</dt><dd>On rivers: the chance that a water sample would have more than 900 E. coli per 100 ml. 900 is the figure the Environment Agency uses to rate an inland bathing water "sufficient", over four seasons of samples, not a pass or fail test of one sample.</dd></div>
+<div><dt>A "poor" rating</dt><dd>At designated bathing waters, from the Environment Agency's rating.</dd></div>
+<div><dt>An algae check from the last 14 days</dt><dd>At designated bathing waters, from the Agency sampler's latest algae check.</dd></div>
+</dl>
+<!-- The cuts are levels.js SPILL_CUTS (0.15, 0.40, 0.70 of the 0-1 risk). -->
+<figure class="bands">
+<figcaption>The sewage spill risk's levels</figcaption>
+<ol>
+<li class="low"><i aria-hidden="true"></i><b>Low</b> under 15</li>
+<li class="moderate"><i aria-hidden="true"></i><b>Moderate</b> 15 to 40</li>
+<li class="high"><i aria-hidden="true"></i><b>High</b> 40 to 70</li>
+<li class="veryhigh"><i aria-hidden="true"></i><b>Very high</b> 70 and over</li>
+</ol>
+</figure>
+<p class="clear-note"><i aria-hidden="true"></i>Where the trace finds no monitored overflow upstream, or at a lake that the river network links to no monitored overflow, such as a flooded quarry, the level is "No monitored overflow found upstream". It is not "no risk". Such a spot gets no sewage spill risk and no E. coli estimate. The page gives the rain in the last two days, and says that other risks apply: algae, wildlife, runoff and bathers. A rating of sufficient or poor, or algae at the last check, sets the level instead.</p>
+
+<h3>Overflow names</h3>
 <p>Each overflow is named first in plain words, such as "Addingham sewage works overflow", made from the name its water company gives it. The company's own name is shown beside it, smaller, because it is the name to look the overflow up by. Those names use abbreviations.</p>
 <details class="fold"><summary>Overflow name abbreviations</summary>
 <p>WwTW and STW are a wastewater (sewage) treatment works, as is WRC, a water recycling centre; CSO is a combined sewer overflow and SSO a storm sewage overflow; PS is a pumping station and SPS a sewage pumping station. A name with none of these is shown as the company gives it.</p>
 </details>
+</section>
 
+<section id="cannot-see">
 <h2>What it cannot see</h2>
-<ul>
+<ul class="cannot">
 <li>The sewage spill risk covers monitored storm overflows only. It knows nothing about a particular farm, road, boat, misconnected drain or incident. On rivers, the E. coli estimate allows for rain washing in pollution from other sources, but only on average.</li>
 <li>It does not count the treated sewage that sewage works let into rivers every day, only their storm overflows.</li>
 <li>It does not count wildlife or other bathers. On a lake it does not use the wind, which decides where river water goes. The <a href="/methods#limits">method page</a> says what you can do instead.</li>
@@ -34,27 +88,37 @@
 <li>It says nothing about currents, cold water or other dangers.</li>
 <li>A "low" reading means nothing the site looks at flags the day. It does not mean the water is clean, or that it is safe to swim there.</li>
 </ul>
+</section>
 
+<section id="how-good">
 <h2>How good it is</h2>
-<!-- The figures in #warn-figures are filled at build time from data/verification.json's live warning_table, as on the
-     clubs page (build_site.with_warning_words); the words here are the fallback, from 29 Sep to 4 Oct 2026. Until
-     5 Nov 2026 this section gave no figure, which read as vaguer than the evidence. -->
+<!-- The two shares as figures, and the words in #warn-figures, are filled at build time from data/verification.json's
+     live warning_table (build_site.with_warning_words), as on the clubs page; the words here are the fallback, from
+     29 Sep to 4 Oct 2026. Until 5 Nov 2026 this section gave no figure, which read as vaguer than the evidence. -->
+<!-- WARN_FIGS --><!-- END_WARN_FIGS -->
 <p>Forecasts are scored afterwards against what the overflows actually did and against the Environment Agency's water samples. <span id="warn-figures">It misses most spills. Its first live scores ran from 29 September to 4 October 2026. At the high risk line, it warned of about one in five spills. About two in five of its warnings were followed by a spill.</span> The <a href="/verification">accuracy page</a> has every measure, including where the forecast was wrong, and changes as new results come in. The E. coli estimate is tested on rivers in the May to September sampling season only.</p>
+</section>
 
+<section id="who">
 <h2>Who runs it</h2>
 <p>SwimSignal is a free, non-commercial project run by one person, Ethan Buckley, not a company. It is not run by, connected with or endorsed by the Environment Agency, any water company, Water UK or the Met Office. The <a href="https://github.com/ethanbuckley/swimsignal">code</a> is open source under the MIT licence. See the <a href="/terms">terms of use</a>.</p>
+</section>
 
-<h2>Help test it this winter</h2>
-<p>A small group of swimmers and river groups is testing SwimSignal from 19 October 2026 to 28 February 2027, and reporting what helps and what is wrong. The site stays open to everyone meanwhile. If you are one of the group, or would like to be, <a href="/testing">the testing page</a> says what the site claims, what it does not, what to look for and how to tell us.</p>
+<div class="tiles" id="help">
+<section><h2>Help test it this winter</h2>
+<p>A small group of swimmers and river groups is testing SwimSignal from 19 October 2026 to 28 February 2027, and reporting what helps and what is wrong. The site stays open to everyone meanwhile. If you are one of the group, or would like to be, <a href="/testing">the testing page</a> says what the site claims, what it does not, what to look for and how to tell us.</p></section>
+<section><h2>Contact</h2>
+<p>Email <a href="mailto:hello@swimsignal.co.uk">hello@swimsignal.co.uk</a>. To report a problem or ask for a spot to be added, you can also use the <a href="/feedback">feedback form</a> or the <a href="/feedback?type=spot">spot request form</a>. These prepare a private email for you to review and send; no GitHub account is needed.</p></section>
+</div>
 
-<h2>Contact</h2>
-<p>Email <a href="mailto:hello@swimsignal.co.uk">hello@swimsignal.co.uk</a>. To report a problem or ask for a spot to be added, you can also use the <a href="/feedback">feedback form</a> or the <a href="/feedback?type=spot">spot request form</a>. These prepare a private email for you to review and send; no GitHub account is needed.</p>
-
+<section id="data">
 <h2>Data</h2>
 <p>Storm overflow data from the water companies via the National Storm Overflow Hub, and data from the Environment Agency, Ordnance Survey, Open-Meteo, the Met Office and OpenStreetMap. <a href="/terms#data">Sources, credits and licences</a>.</p>
 <p>The files the site is built from are public too: every spot's forecast, the storm overflows and the accuracy scores. <a href="/data">Data files</a> lists each one, what it holds and its licence.</p>
 <p>Where the water companies' and the Environment Agency's records of an overflow disagree, or leave out its name or its water, SwimSignal has to choose or do without. <a href="quality.html">Overflow records to check</a> lists those overflows, for the company or the Agency to correct.</p>
+</section>
 
+<section>
 <h2 id="embed">Show a spot's forecast on your site</h2>
 <p>A club, a council or anyone else with a non-commercial website can show one spot's forecast on their own web page: its headline, its five days, the caveat, when it was issued, a link to the full forecast and the data credits. It updates with each forecast.</p>
 <details class="fold"><summary>The code to paste, and the terms</summary>
@@ -63,7 +127,10 @@
 <p>A spot's id is the last part of its page's address: swimsignal.co.uk/spot/wharfe-burnsall/ is <code>wharfe-burnsall</code>. The card fits a column from 320 pixels wide. On 4 October 2026 the tallest card was 783 pixels high in a column 320 pixels wide, and 578 at 480 pixels; a card taller than its frame scrolls inside it. <a href="/embed.html?spot=wharfe-burnsall">See the card for River Wharfe, Burnsall</a>.</p>
 <p>The <a href="/terms">terms of use</a> allow this on a non-commercial website, as long as the card is shown whole: with its caveat, its credits and its link back to SwimSignal. The forecasts use rain from Open-Meteo's free service, which is for non-commercial use only. Ask first about any other use: email <a href="mailto:hello@swimsignal.co.uk">hello@swimsignal.co.uk</a>.</p>
 </details>
+</section>
 <p>Taking a group into the water, or running an event? <a href="/clubs">For organisations</a> says what the levels mean for swimming, paddling, sailing, rowing and ghyll scrambling, and gathers the tools: the <a href="/organisers.html">organisers' page</a> with the forecast for the day of an event and the storm overflows upstream of a spot, a sign to print with a QR code, and a live sign for a screen, which is this card, larger, updating itself.</p>
+</div>
+</div>
 </main>
 <footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
 <p><a href="/about">About SwimSignal</a> · <a href="/verification">How accurate is it?</a> · <a href="/methods">Method</a> · <a href="/spots">Every spot</a> · <a href="/research">Research and data</a> · <a href="/coverage">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="/clubs">For organisations</a> · <a href="/feedback">Feedback</a> · <a href="/feedback?type=spot">Request a spot</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy</a> · <a href="/terms#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>

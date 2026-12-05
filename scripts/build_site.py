@@ -181,9 +181,10 @@ WITH_COUNTER = ("and what it does not. Last updated 17 November 2026 (page-view 
 SUPPORT_URL_ENV = "DIPCAST_KOFI_URL"
 SUPPORT_URL = re.compile(r"https://ko-fi\.com/[A-Za-z0-9_]{1,50}/?")
 SUPPORT_LINK = re.compile(r'(<footer\b(?:(?!</footer>).)*?<a href="([^"]*?)feedback\.html">Feedback</a>)', re.DOTALL)
-SUPPORT_ABOUT = ('<h2>Support SwimSignal</h2>\n<p>SwimSignal is free, with no adverts. If it has helped you, you can '
+SUPPORT_ABOUT = ('<section><h2>Support SwimSignal</h2>\n<p>SwimSignal is free, with no adverts. If it has helped you, you can '
                  'leave a one-off tip towards what it costs to run. A tip changes no forecast and buys nothing extra. '
-                 '<a href="support.html">How to tip, and other ways to help</a>.</p>\n\n')
+                 '<a href="support.html">How to tip, and other ways to help</a>.</p></section>\n')
+SUPPORT_ABOUT_AT = "<section><h2>Help test it this winter</h2>"   # About's first tile (5 Dec 2026: the tiles are sections)
 SUPPORT_PRIVACY = (
     '<h2 id="tips">If you leave a tip</h2>\n<p>Tips are made on Ko-fi, a separate website run by Ko-fi Labs Limited, '
     "and paid through Stripe or PayPal. What you give them is covered by Ko-fi's "
@@ -769,7 +770,9 @@ def with_support(html: str, name: str) -> str:
     """With tips on: About gains its short section and the privacy notice says what Ko-fi passes
     on, with "(tips)" after its date. Every page's foot is done separately (add_support_links)."""
     if name == "about.html":
-        html = html.replace("<h2>Help test it this winter</h2>", SUPPORT_ABOUT + "<h2>Help test it this winter</h2>", 1)
+        if SUPPORT_ABOUT_AT not in html:
+            raise ValueError("about.html has lost its testing tile, which tips go before")
+        html = html.replace(SUPPORT_ABOUT_AT, SUPPORT_ABOUT + SUPPORT_ABOUT_AT, 1)
     if name == "privacy.html":
         html = html.replace("<h2>The server version</h2>", SUPPORT_PRIVACY + "<h2>The server version</h2>", 1)
         html = html.replace(*SUPPORT_RIGHTS)
@@ -3375,6 +3378,64 @@ def with_counts(html: str, results: list[dict]) -> str:
     return re.sub(r'(<span id="n-bw">)\d+(</span>)', rf"\g<1>{n_bw}\g<2>", html, count=1)
 
 
+# The place About opens on (docs/DESIGN.md, "About on the wide frame", 5 December 2026): its photo, and its headline and
+# five days as its own page drew them when the forecast was issued, read from that page's prerendered opening
+# (prerender_spots), so the two cannot differ. A place with spills upstream, a photo and a name a reader may know.
+ABOUT_PLACE = "avon-warleigh-weir"
+ABOUT_SLOT = re.compile(r"<!-- ABOUT_PLACE -->.*?<!-- END_ABOUT_PLACE -->", re.DOTALL)
+TOP_HEADLINE = re.compile(r'<h2 class="big(?:-head)? ([a-z]+)" id="risk-headline">(.*?)</h2>', re.DOTALL)
+TOP_DAY = re.compile(r'<button class="drow ([a-z]+)[^"]*"[^>]*\bdata-day="(\d{4}-\d\d-\d\d)"')
+# index.html tone()'s classes: what a day's row shows, and what a screen reader hears (dayRows' own words).
+TONE_WORDS = {"low": ("Low", "low risk"), "moderate": ("Moderate", "moderate risk"), "high": ("High", "high risk"),
+              "veryhigh": ("Very high", "very high risk"), "clear": ("None upstream", "no monitored overflow found upstream"),
+              "na": ("No data", "no forecast")}
+TONES = set(TONE_WORDS)
+
+
+def about_place(r: dict | None, top: str | None, issued: pd.Timestamp | None) -> str:
+    """The figure for About's opening, or "" without the place or its photo. Its five days and headline need the
+    prerendered opening and the issue time; without them the photo and the link stay."""
+    photo = hero_photos.hero(((r or {}).get("guide") or {}).get("photos"))
+    if not r or not photo:
+        return ""
+    href = f"spot/{r['id']}/"
+    head = TOP_HEADLINE.search(top or "")
+    days = [(t, d) for t, d in TOP_DAY.findall(top or "") if t in TONES][:5]
+    week = ""
+    if head and head.group(1) in TONES and days and issued is not None:
+        cells = "".join(
+            f'<li class="{t}"><span class="sr">{pd.Timestamp(d):%A} {pd.Timestamp(d).day} {pd.Timestamp(d):%B}: '
+            f'{TONE_WORDS[t][1]}.</span><span aria-hidden="true">{pd.Timestamp(d):%a}</span>'
+            f'<i aria-hidden="true"></i><b aria-hidden="true">{TONE_WORDS[t][0]}</b></li>'
+            for t, d in days)
+        t = issued.tz_convert("Europe/London") if issued.tzinfo else issued
+        week = (f'<ol class="wk5" aria-label="The next five days">{cells}</ol>'
+                f'<p class="place-head {head.group(1)}">{re.sub(r"<[^>]+>", "", head.group(2)).strip()}</p>')
+        said = (f"What its page said when the forecast was issued, at {t:%H:%M} on {t:%A} {t.day} {t:%B %Y}. "
+                "It changes with each forecast.")
+    else:
+        said = "Its page has the five-day forecast."
+    credit = escape(photo["credit"])
+    licence = (f'<a href="{escape(photo["licence"])}">{escape(photo["licence_name"])}</a>' if photo.get("licence") and photo.get("licence_name")
+               else escape(photo.get("licence_name") or ""))
+    source = f', <a href="{escape(photo["source"])}">Geograph</a>' if "geograph.org.uk" in str(photo.get("source")) else ""
+    taken = pd.Timestamp(photo["taken"])
+    return (f'<figure class="place"><div class="place-card"><a href="{href}"><img src="guides/photos/{escape(photo["file"])}" '
+            f'width="{int(photo["w"])}" height="{int(photo["h"])}" alt="{escape(photo.get("caption") or photo.get("title") or r["name"])}"></a>'
+            f'<p class="place-name"><a href="{href}">{escape(r["name"])}</a></p>{week}</div>'
+            f'<figcaption>{said} Photo {taken.day} {taken:%b %Y}, {credit}{", " + licence if licence else ""}{source}.</figcaption></figure>')
+
+
+def with_about_place(site: Path, results: list[dict], tops: dict[str, str], issued: pd.Timestamp | None) -> None:
+    """Fill About's opening figure (about_place) in the written page, after the spot pages are prerendered."""
+    page = site / "about.html"
+    if not page.exists():
+        return
+    html = page.read_text()
+    r = next((x for x in results if x.get("id") == ABOUT_PLACE), None)
+    page.write_text(ABOUT_SLOT.sub(lambda _: about_place(r, tops.get(ABOUT_PLACE), issued), html, count=1))
+
+
 # The warning figures on clubs.html, in words, from the live warning table (verification.json's
 # live.warning_table): the share of spills warned of (hit_rate) and the share of warnings followed by a
 # spill (warnings_true), each as the nearest simple fraction. The page's own words stay when the table
@@ -3403,21 +3464,35 @@ def day_words(a: pd.Timestamp, b: pd.Timestamp) -> str:
     return f"{first} to {b.day} {b:%B %Y}"
 
 
+# About shows the two shares as figures over its words (5 Dec 2026, docs/DESIGN.md "About on the wide frame"), and its
+# words then leave them out, so each is said once. Without the table the slot goes and the hand-written words stay.
+WARN_FIGS = re.compile(r"<!-- WARN_FIGS -->.*?<!-- END_WARN_FIGS -->", re.DOTALL)
+
+
+def percent(p: float) -> str:
+    """0.3147 as "31%": halves round up, as a reader would."""
+    return f"{int(p * 100 + 0.5)}%"
+
+
 def with_warning_words(html: str, verification: Path) -> str:
     try:
         w = json.loads(verification.read_text())["live"]["warning_table"]
         hit, true = float(w["hit_rate"]), float(w["warnings_true"])
         a, b = pd.Timestamp(w["first_day"]), pd.Timestamp(w["last_day"])
     except (OSError, ValueError, KeyError, TypeError):
-        return html   # the hand-written figures stay
+        return WARN_FIGS.sub("", html)   # the hand-written figures stay
+    figures = bool(WARN_FIGS.search(html))
     lead = "It misses most spills." if hit < 0.45 else "It misses about half of all spills." if hit <= 0.55 else "It misses some spills."
     # A count of days where the scorer gives one: "ran from 29 September to 10 October" read as an
     # unbroken run, and 8 and 9 October had nothing scored.
     n = w.get("n_days")
     when = (f"cover {n} day{'' if n == 1 else 's'} between {day_words(a, b).replace(' to ', ' and ', 1)}"
             if isinstance(n, int) and n > 0 else f"ran from {day_words(a, b)}")
-    said = (f"{lead} Its live scores {when}. At the {escape(str(w.get('level') or 'high'))} risk line, "
-            f"it warned of {share_words(hit)} spills. {share_words(true).capitalize()} of its warnings were followed by a spill.")
+    line = escape(str(w.get('level') or 'high'))
+    said = f"{lead} Its live scores {when}."
+    if not figures:
+        said += (f" At the {line} risk line, it warned of {share_words(hit)} spills. "
+                 f"{share_words(true).capitalize()} of its warnings were followed by a spill.")
     # Whose spills: on 11 Oct 2026, 208 of the 223 hits were at United Utilities, the one company the
     # spill model learned from; elsewhere it warned of 15 of 638 (forecast_log: warning_table.by_company).
     rows = w.get("by_company") or []
@@ -3429,6 +3504,9 @@ def with_warning_words(html: str, verification: Path) -> str:
         said += (f" {int(own['hits']):,} of the {int(w['hits']):,} warnings that came true were at {escape(own['company'])}, the one company "
                  f"the spill model learned from. At the other companies, so far, it warned of "
                  f"{share_words(sum(r['hits'] for r in rest) / spills)} spills.")
+    if figures:
+        html = WARN_FIGS.sub(lambda _: (f'<dl class="figs two"><div><dt>{percent(hit)}</dt><dd>of spills warned of, at the {line} risk line</dd></div>'
+                                        f'<div><dt>{percent(true)}</dt><dd>of its warnings followed by a spill</dd></div></dl>'), html, count=1)
     return WARN_FIGURES.sub(lambda m: m.group(1) + said + m.group(2), html, count=1)
 
 
@@ -3814,6 +3892,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     shutil.rmtree(site / "spot", ignore_errors=True)   # a spot dropped from spots.csv loses its page
     tops = prerender_spots(site, root)
     issued = built_issue_time(site)   # the time the built answers are as at (the note without scripts)
+    with_about_place(site, results, tops, issued)   # About's opening: a place's photo and five days, from its prerendered page
     ids = []
     for r in results:
         if not SPOT_ID.fullmatch(str(r["id"])):
