@@ -371,6 +371,9 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
     where the rest of the list is, the sources."""
     n = NATIONS[nation]
     href = escape(official_href(nation, site), quote=True)
+    # English coast: the overflows near the sampling point get their own section, so their line leaves the list.
+    spills = coastal_spills.section(site) if nation == "england" else []
+    own = coastal.spills_line(site) if spills else None
     out = [f'<h1>{escape(site["name"])}</h1>',
            f'<p class="dateline">{"Bathing water" if designated(nation, site) else "Monitored water"} in '
            f'{escape(n["place"])} · not forecast by SwimSignal</p>',
@@ -380,8 +383,9 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
            f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
            'today\'s advice, the signs and the full record.</p>',
            '<h2>On record for this water</h2>',
-           '<ul class="lines">' + "".join(f"<li>{x}</li>" for x in lines(nation, site, snapshot)) + '</ul>',
+           '<ul class="lines">' + "".join(f"<li>{x}</li>" for x in lines(nation, site, snapshot) if x != own) + '</ul>',
            *history_html(nation, site, history),
+           *spills,
            '<h2>What these lines are</h2>', *notes_html(nation, site, snapshot),
            *near_html(near),
            '<h2>More waters</h2>',
