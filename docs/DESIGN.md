@@ -4781,3 +4781,50 @@ session" and "The organisers' page", both the organisers' page) and another unde
 `tests/test_wide_frame_pages.py` holds the frame, the rail's targets and the photos; `tests/test_profile_pages.py` each
 tool linked once and the four action lines; `tests/test_design_tokens.py` now reads both pages' `<style>` blocks.
 Checked at 320, 375 and 1,440 px.
+
+## Research, Data files and the data feed on the wide frame (5 December 2026)
+
+The next three prose pages after About, built on About's frame and parts. No sentence, link or licence line changed; the
+rail is new text, and on the data feed the two warning shares moved from words to figures.
+
+- **Already decided ("About on the wide frame", 5 December), followed.** All three take `main.doc.wide`: the 1,180 px
+  frame, the opening across it, the text at 720 px with an "On this page" rail beside it from 1,100 px, section headings
+  at 30 px under an ink rule and h3 at 20 px.
+- **Already decided ("The spot page on a desktop", 1 November: Research opens each section under an ink rule), kept.**
+  The wide frame draws that rule, so Research drops `body.report`, whose 44 px and 10 px spacing would override the
+  frame's 64 px and 14 px.
+- **Already decided ("The answer first", 17 November), kept.** Research opens with its lead, then the Lab; all 12 status
+  lines stay. **New:** the "On this page" line stays on phones and tablets and hides from 1,100 px, where the rail lists the
+  same five sections.
+- **Already decided ("The Research Lab", 1 November: the covers in `.routes`), extended.** The Lab runs across the frame,
+  four exhibits to a row from 1,100 px, two below.
+- **New.** Research's four prototypes sit two to a row between hairlines. The observations stay one column: they run from 66 to
+  143 words, and two to a row would set the 143-word satellite entry beside the 66-word lake temperatures. "How a prototype becomes part of the forecast pages"
+  is About's numbered steps.
+- **Already decided ("The embed and the data page", 3 October: a field's name over what it holds, not a two-column
+  table), kept.** Every field list on Data files is unchanged, in its Fields fold.
+- **Already decided ("Four picks from mock-ups", 29 October: `.summary` shared and unboxed), kept. New:** on Data files
+  and the data feed, "In short" sits beside the opening words from 960 px, its heading at 20 px.
+- **New.** The table of files runs across the frame. Its "What it holds" column is about 800 px, so the research/ row
+  takes 4 lines, not 12. The rail lists all 24 sections and scrolls on its own when it is taller than the window. When
+  illness reports are on, `reviews.with_illness` adds illness.json to the rail with its section.
+- **Reverses About's 30 px heading, on Data files below 540 px only.** Its headings are file names, and at 30 px
+  "verification_spots_live.csv" is 348 px, wider than a 375 px phone's column; it broke inside the name. Below 540 px they
+  take the 20 px heading size, under the same ink rule.
+- **Already decided ("The data feed page", 10 November: licences as source over licence and "In a paid product", not a
+  three-column table), followed.** The eight sources are About's `.rows`: still source over licence, two to a row from
+  620 px.
+- **New.** "What it is not" on the data feed is About's two columns between hairlines, none of the four set larger; About's
+  larger last line is about "low", which this list does not have.
+- **Already decided on About and Accuracy, extended.** The data feed shows the share of spills warned of and of warnings
+  followed by a spill as two figures from the live table (`with_warning_words`, as About), and its words leave those two
+  out. Without the table the figures go and the hand-written words stay.
+- **A fix to About's frame.** Below 1,100 px `.wide-body` had one grid column as wide as its longest unbroken word, so a
+  long code path pushed the whole text 3 to 8 px past a 320 px screen. It is now as wide as the window. On Data files and
+  the data feed a long path in a paragraph breaks; on main those two pages already ran 3 px and 8 px past a 320 px screen.
+- Not done: no figures in these openings. A count of files or exhibits would need a new build slot, and a number typed
+  into the page would drift. The data feed's cadence stays in words: it is a dated reading, said once.
+
+`tests/test_data_feed_page.py` holds the two figures and the words without them; `tests/test_reviews.py` the illness
+line in the rail; `tests/test_design_tokens.py` now reads these three pages' own style blocks. Checked at 320, 375, 1,024,
+1,100 and 1,440 px.

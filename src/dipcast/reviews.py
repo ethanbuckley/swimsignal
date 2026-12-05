@@ -414,6 +414,7 @@ ILLNESS_SHORT_LINE = ("<li>If you report being ill after a swim, the report has 
                       "reports are published. It is deleted after about 13 months.</li>\n")
 DATA_ROW_BEFORE = "</tbody></table></div>"   # the end of the data page's table of files, its first table
 DATA_SECTION_BEFORE = '<h2 id="credits">'
+DATA_RAIL_BEFORE = '<li><a href="#credits">'   # the page's contents rail (5 Dec 2026), which lists every section
 
 ILLNESS_PRIVACY = (
     '<h2 id="illness">Illness reports</h2>\n'
@@ -453,6 +454,7 @@ ILLNESS_TERMS = (
 
 ILLNESS_DATA_ROW = ('<tr data-file="illness.json"><td><a href="data/illness.json">illness.json</a></td><td>How many swimmers '
                     'reported being ill after swimming at each spot, from five reports</td><td class="num">{size}</td></tr>\n')
+ILLNESS_DATA_RAIL = '<li><a href="#illness-json">illness.json</a></li>\n'
 ILLNESS_DATA_SECTION = (
     '<h2 id="illness-json">illness.json</h2>\n'
     "<p>How many swimmers told SwimSignal they were ill after swimming at each spot. These are unverified reports, not "
@@ -495,5 +497,6 @@ def with_illness(html: str, page: str, on: bool = True, size: int = 0) -> str:
         # A copy left in data/ by an earlier local build is listed as undescribed: this row replaces it.
         html = re.sub(r'<tr data-file="illness\.json">.*?</tr>\n?', "", html)
         html = html.replace(DATA_ROW_BEFORE, ILLNESS_DATA_ROW.format(size=_size(size)) + DATA_ROW_BEFORE, 1)
+        html = html.replace(DATA_RAIL_BEFORE, ILLNESS_DATA_RAIL + DATA_RAIL_BEFORE, 1)
         return html.replace(DATA_SECTION_BEFORE, ILLNESS_DATA_SECTION + DATA_SECTION_BEFORE, 1)
     return html

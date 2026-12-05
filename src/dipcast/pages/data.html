@@ -6,13 +6,28 @@
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/page.css">
 <link rel="preload" href="/static/fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin></head><body><a class="skip" href="#main">Skip to content</a>
+<link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Data files on the wide frame (docs/DESIGN.md, "Research, Data files and the data feed on the wide frame", 5 December
+   2026): "In short" beside the opening words from 960 px, at the heading size rather than a section's 30 px; the table
+   of files across the frame; a rail of every section from 1,100 px, scrolled on its own when it is taller than the
+   window. The headings are file names: at 30 px "verification_spots_live.csv" is 348 px, wider than a 375 px phone's
+   column, so below 540 px they take the heading size, under the same ink rule. */
+main.doc.wide .summary h2 { font-size: var(--fs-head); line-height: 1.25; border-top: 0; padding-top: 0; margin: 0 0 8px; }
+.opening .summary { margin: 0; }
+.opening .lead { margin-bottom: 0; }   /* the opening's own gap is the space above "In short" on a phone */
+main.doc.wide h2 { overflow-wrap: anywhere; }
+@media (max-width: 539px) { main.doc.wide h2 { font-size: var(--fs-head); line-height: 1.25; } }
+main.doc.wide p code { overflow-wrap: anywhere; }   /* a long path breaks on a 320 px phone rather than widen the page */
+@media (min-width: 1100px) { .rail { max-height: calc(100vh - 48px); overflow-y: auto; } }
+</style></head><body class="wide"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="/"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
 <nav aria-label="Site"><a href="/plan/">Plan a swim</a><a href="/saved/">Saved</a><a href="/verification">Accuracy</a><a href="/about">About</a><a class="desk-only" href="/clubs">For organisations</a></nav></header>
-<main class="doc" id="main">
+<main class="doc wide" id="main">
+<div class="opening"><div>
 <h1>Data files</h1>
 <p class="lead">The files the site is built from are public: every spot's forecast, the storm overflows on the map and the accuracy scores. This page lists each one, what it holds and the licence it is under.</p>
-
+</div>
 <div class="summary"><h2>In short</h2><ul>
 <li>The files are in the site's <code>data/</code> folder, in JSON, GeoJSON and CSV, with packed river data for forecasts at a clicked point. The table below links them. Each build writes the current forecasts again.</li>
 <li>Keep the files' credits, or the <a href="/terms#data">credits on the terms page</a>, with anything you publish from them. The CSV carries its credits in comment lines; the packed river data uses the credits in <code>anypoint/tiles.json</code>.</li>
@@ -21,7 +36,9 @@
 <li>Building on the files? <a href="/data-feed">The data feed</a> says how often each changes and what you may do with it. Where the water companies' and the Environment Agency's records of an overflow disagree, <a href="quality.html">Overflow records to check</a> lists them.</li>
 <li>The levels are forecasts, not water tests.</li>
 </ul></div>
+</div>
 
+<section id="files">
 <h2>The files</h2>
 <!-- One row a file, in the order of the sections below (5 Nov 2026: each section's field list is folded). scripts/build_site.py (write_data_page)
      fills in the sizes and adds a row at "more files" for any file in data/ this page does not describe. -->
@@ -50,6 +67,36 @@
 <tr data-file="northern_ireland.json"><td><a href="data/northern_ireland.json">northern_ireland.json</a></td><td>Northern Ireland's bathing waters from DAERA: indicators with their sampling times and profile links</td><td class="num">–</td></tr>
 <!-- more files --></tbody></table></div>
 <p class="small muted">Sizes are this build's, before compression. The site's host, GitHub Pages, sends the files compressed.</p>
+</section>
+
+<div class="wide-body">
+<nav class="rail" aria-label="On this page"><p>On this page</p><ul>
+<li><a href="#files">The files</a></li>
+<li><a href="#spots-json">spots.json</a></li>
+<li><a href="#spots-lite-json">spots-lite.json and spot/</a></li>
+<li><a href="#alerts-json">alerts.json</a></li>
+<li><a href="#feeds">Feeds</a></li>
+<li><a href="#overflows-geojson">overflows.geojson</a></li>
+<li><a href="#verification-json">verification.json</a></li>
+<li><a href="#verification-live-csv">verification_live.csv</a></li>
+<li><a href="#verification-spots-live-csv">verification_spots_live.csv</a></li>
+<li><a href="#spot-scores-json">spot_scores.json</a></li>
+<li><a href="#upstream">upstream/</a></li>
+<li><a href="#research">research/</a></li>
+<li><a href="#anypoint">anypoint/</a></li>
+<li><a href="#sonde-readings-json">sonde-readings.json</a></li>
+<li><a href="#coastal-json">coastal.json</a></li>
+<li><a href="#places-json">places.json</a></li>
+<li><a href="#waters-json">waters.json</a></li>
+<li><a href="#postcodes-json">postcodes.json</a></li>
+<li><a href="#wales-json">wales.json</a></li>
+<li><a href="#scotland-json">scotland.json</a></li>
+<li><a href="#ireland-json">ireland.json</a></li>
+<li><a href="#northern-ireland-json">northern_ireland.json</a></li>
+<li><a href="#credits">The credits field</a></li>
+<li><a href="#using">Using the files</a></li>
+</ul></nav>
+<div class="wide-text">
 
 <h2 id="spots-json">spots.json</h2>
 <p>Every spot's forecast, as the map and the spot pages show it. A spot's level (low, moderate, high or very high) is worked out from these fields by the page's own rules, <a href="https://github.com/ethanbuckley/swimsignal/blob/main/src/dipcast/site/levels.js">levels.js</a>: the worst of the sewage spill risk, the E. coli estimate from May to September, a "poor" rating and an algae check from the last 14 days. A day's <code>label</code> is the spill forecast's level alone.</p>
@@ -302,6 +349,7 @@
 <h2 id="credits">The credits field</h2>
 <p>The JSON files carry <code>credits</code>: <code>attribution</code>, the notices each provider asks for; <code>modified</code>, which says that SwimSignal combined and modelled the data and that no provider endorses it; <code>licences</code>, each licence's name and address; and <code>full</code>, the address of the full credits on the <a href="/terms#data">terms page</a>. Individual river-link tiles carry the full credits' address; their binary index uses tiles.json's credits. The CSV's comment header gives the same notices. The MIT licence of the <a href="https://github.com/ethanbuckley/swimsignal">source code</a> covers the code, not the data.</p>
 
+<section id="using">
 <h2>Using the files</h2>
 <ul>
 <li>A web page on another site can read the files: GitHub Pages sends the header that allows it (<code>Access-Control-Allow-Origin: *</code>, checked on 3 October 2026).</li>
@@ -309,6 +357,9 @@
 <li>The fields can change when the site does, without notice. This page describes the current ones; the <a href="https://github.com/ethanbuckley/swimsignal/blob/main/scripts/build_site.py">build script</a> writes them.</li>
 <li>To show one spot's forecast on your own non-commercial site, there is a ready-made card: see <a href="/about#embed">About</a>.</li>
 </ul>
+</section>
+</div>
+</div>
 </main>
 <footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
 <p><a href="/about">About SwimSignal</a> · <a href="/verification">How accurate is it?</a> · <a href="/methods">Method</a> · <a href="/spots">Every spot</a> · <a href="/research">Research and data</a> · <a href="/coverage">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="/clubs">For organisations</a> · <a href="/feedback">Feedback</a> · <a href="/feedback?type=spot">Request a spot</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy</a> · <a href="/terms#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>

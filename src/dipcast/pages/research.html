@@ -6,19 +6,32 @@
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/page.css">
 <link rel="preload" href="/static/fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin></head><body class="report"><a class="skip" href="#main">Skip to content</a>
+<link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Research on the wide frame (docs/DESIGN.md, "Research, Data files and the data feed on the wide frame", 5 December
+   2026). The Lab's exhibits across the frame, four to a row from 1,100 px; the prototypes two to a row between
+   hairlines; the jump line on a phone and a tablet, where the rail is not shown. */
+@media (min-width: 1100px) { .lab .routes { grid-template-columns: repeat(4, minmax(0, 1fr)); } .jump { display: none; } }
+.lab > p { max-width: 720px; }
+.items { display: grid; gap: 0 32px; margin: 0 0 8px; }
+@media (min-width: 620px) { .items { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.items > div { border-top: 1px solid var(--line); padding: 12px 0 4px; }
+main.doc.wide .items h3 { margin: 0 0 8px; }
+</style></head><body class="wide"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="/"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
 <nav aria-label="Site"><a href="/plan/">Plan a swim</a><a href="/saved/">Saved</a><a href="/verification">Accuracy</a><a href="/about">About</a><a class="desk-only" href="/clubs">For organisations</a></nav></header>
-<main class="doc" id="main">
+<main class="doc wide" id="main">
 <!-- The Research page (31 Oct 2026): where research and prototypes are found, each with its record and its route to
      the forecast pages, so none is reachable only by a hidden address. A prototype's own address flag still opens it on
      a spot's page; this page is where those addresses are given. Keep each entry's "Status" true: when a prototype
      becomes part of the forecast pages, move it to "Now part of the forecast pages" with the date and PR. -->
+<div class="opening"><div>
 <h1>Research and data</h1>
 <p class="lead">Explore satellite images, river maps and lab results. This is what SwimSignal is testing and trying before it becomes part of the forecast. None of it changes a spot's level.</p>
-
 <p class="jump">On this page: <a href="#lab">Research Lab</a> · <a href="#observations">Observations</a> · <a href="#prototypes">Prototypes</a> · <a href="#tests">Tests</a> · <a href="#becoming">Becoming a feature</a></p>
+</div></div>
 
+<section class="lab">
 <h2 id="lab"><a href="/lab/">Research Lab</a></h2>
 <p>The research in pictures, each exhibit on data already read. Exploratory: nothing in it changes a spot's level, and a satellite index is not a toxin measurement. Each exhibit gives the date of its data.</p>
 <ul class="routes">
@@ -31,6 +44,17 @@
 <li><a href="/lab/rivers/"><img src="lab/assets/covers/rivers.jpg" alt="" width="160" height="160" loading="lazy"><span><small>Exhibit 7</small><b>A river's bad days</b>Two tests on river samples no model had seen: the estimate put bad days in order, rain alone nearly matched it, and its chance was too low.</span></a></li>
 <li><a href="/lab/lakes/"><img src="lab/assets/covers/lakes.jpg" alt="" width="160" height="160" loading="lazy"><span><small>Exhibit 8</small><b>A lake the model has never seen</b>At lakes it knew nothing about, the model put the days in order but a typical lake's level was wrong. Given each lake's own samples, its range held on unseen years.</span></a></li>
 </ul>
+</section>
+
+<div class="wide-body">
+<nav class="rail" aria-label="On this page"><p>On this page</p><ul>
+<li><a href="#lab">Research Lab</a></li>
+<li><a href="#observations">Observations you can look at</a></li>
+<li><a href="#prototypes">Prototypes you can try</a></li>
+<li><a href="#tests">Tests and their results</a></li>
+<li><a href="#becoming">Becoming a feature</a></li>
+</ul></nav>
+<div class="wide-text">
 
 <h2 id="observations">Observations you can look at</h2>
 <h3><a href="/lakes">Satellite lake observations</a></h3>
@@ -61,22 +85,20 @@
 
 <h2 id="prototypes">Prototypes you can try</h2>
 <p>Each opens on a spot's own page, added to the address. They are prototypes: the words and the layout may change, and each needs a check with swimmers before it is shown to everyone.</p>
-
-<h3>What changed in the inputs</h3>
+<div class="items">
+<div><h3>What changed in the inputs</h3>
 <p>Under a level that moved, the inputs that changed beside it: spills reported, the rain forecast, time passing, or what SwimSignal can see. It lists facts beside the change; it does not say what caused it.</p>
-<p><a href="saved/?why=1">Try it on your saved spots</a>. <b>Status:</b> prototype. <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/FORECAST-CHANGES-2026-10.md">Its record</a>. <b>To become a feature:</b> a check that readers can tell a change in the water from a change in what SwimSignal knows.</p>
-
-<h3>Evidence map</h3>
+<p><a href="saved/?why=1">Try it on your saved spots</a>. <b>Status:</b> prototype. <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/FORECAST-CHANGES-2026-10.md">Its record</a>. <b>To become a feature:</b> a check that readers can tell a change in the water from a change in what SwimSignal knows.</p></div>
+<div><h3>Evidence map</h3>
 <p>Where the forecast for a spot has live evidence upstream and where its knowledge ends: overflows with and without a live status, the 60 km limit of the trace, and the samples and gauges near the spot.</p>
-<p><a href="spot/wye-symonds-yat/?evidence=1">Try it at Symonds Yat</a>, where no overflow upstream reports live, or <a href="spot/bw-uke4100-08901/?evidence=1">at Ilkley</a>, where most do. <b>Status:</b> prototype. <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/EVIDENCE-MAP-2026-10.md">Its record</a>. <b>To become a feature:</b> a check that a sparse map is never read as clean water.</p>
-
-<h3>Arrival guide</h3>
+<p><a href="spot/wye-symonds-yat/?evidence=1">Try it at Symonds Yat</a>, where no overflow upstream reports live, or <a href="spot/bw-uke4100-08901/?evidence=1">at Ilkley</a>, where most do. <b>Status:</b> prototype. <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/EVIDENCE-MAP-2026-10.md">Its record</a>. <b>To become a feature:</b> a check that a sparse map is never read as clean water.</p></div>
+<div><h3>Arrival guide</h3>
 <p>A spot's practical guide in the order of a first visit: getting there, the path, getting in and out, then who can swim, and what nobody has checked.</p>
-<p><a href="spot/bw-uke4100-08901/?arrive=1">Try it at Ilkley</a>. <b>Status:</b> prototype, one spot. <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/ARRIVAL-GUIDE-2026-10.md">Its record</a>. <b>To become a feature:</b> a check on site, and a first-time visitor following it.</p>
-
-<h3>Catchment replay</h3>
+<p><a href="spot/bw-uke4100-08901/?arrive=1">Try it at Ilkley</a>. <b>Status:</b> prototype, one spot. <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/ARRIVAL-GUIDE-2026-10.md">Its record</a>. <b>To become a feature:</b> a check on site, and a first-time visitor following it.</p></div>
+<div><h3>Catchment replay</h3>
 <p>The last 48 hours upstream of a spot: the spills the companies' feeds reported, and when their water was modelled to arrive.</p>
-<p><a href="spot/bw-uke4100-08901/?replay=1">Try it at Ilkley</a>. <b>Status:</b> prototype. <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/CATCHMENT-REPLAY-2026-10.md">Its record</a>.</p>
+<p><a href="spot/bw-uke4100-08901/?replay=1">Try it at Ilkley</a>. <b>Status:</b> prototype. <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/CATCHMENT-REPLAY-2026-10.md">Its record</a>.</p></div>
+</div>
 
 <h2 id="tests">Tests and their results</h2>
 <h3><a href="/models">Model scorecard</a></h3>
@@ -90,13 +112,15 @@
 <p>Every research record in one searchable list: what each test found when it was run, kept as it was, where the work stands now, and what would reopen a version that was archived.</p>
 
 <h2 id="becoming">How a prototype becomes part of the forecast pages</h2>
-<ol>
+<ol class="steps">
 <li>It answers one question a swimmer asks, with a way to tell whether it does.</li>
 <li>It says only what its data holds, with each fact's source and date, and says what it does not know.</li>
 <li>It works on a phone, offline where the page does, and with a keyboard.</li>
 <li>Swimmers who have not seen it before can read it without help.</li>
 <li>The decision to show it to everyone is recorded with the change.</li>
 </ol>
+</div>
+</div>
 </main>
 <footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
 <p><a href="/about">About SwimSignal</a> · <a href="/verification">How accurate is it?</a> · <a href="/methods">Method</a> · <a href="/spots">Every spot</a> · <a href="/research">Research and data</a> · <a href="/coverage">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="/clubs">For organisations</a> · <a href="/feedback">Feedback</a> · <a href="/feedback?type=spot">Request a spot</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy</a> · <a href="/terms#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>

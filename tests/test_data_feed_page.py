@@ -121,7 +121,11 @@ def test_the_credit_and_the_warning_figures_are_this_build_s(tmp_path, monkeypat
     assert credit == f'{c["attribution"]} {c["modified"]}'
     assert "this uses Environment Agency flood and river level data from the real-time data API (Beta)" in credit   # the EA's own sentence
     words = text(page)
-    assert "it warned of about three in ten spills. About one in two of its warnings were followed by a spill." in words
+    # The two shares as figures over the words, as on About (5 Dec 2026, the wide frame), and the words then leave them out.
+    assert ('<dl class="figs two"><div><dt>30%</dt><dd>of spills warned of, at the high risk line</dd></div>'
+            '<div><dt>50%</dt><dd>of its warnings followed by a spill</dd></div></dl>') in page
+    assert "Its live scores cover 33 days between 29 September and 8 November 2026." in words
+    assert "of its warnings were followed by a spill" not in words and "<!-- WARN_FIGS -->" not in page
     # The page's own fallback credit is the credit with the Scotland trial on, as on the live site when it was written.
     fallback = html.unescape(re.search(r'<blockquote id="feed-credit">(.*?)</blockquote>', SOURCE.read_text(), re.S)[1])
     assert fallback == f'{bs.SCOTLAND_CREDIT["credit"]}. {c["attribution"]} {c["modified"]}'
