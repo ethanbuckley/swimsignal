@@ -4473,3 +4473,23 @@ photo or the title off, which is not done here.
 
 `tests/site_preview.test.cjs` holds the searching state, the `after` class and both CSS rules.
 
+
+## An English beach's page names the overflows that spilled, and says what was tested (5 December 2026)
+
+Ethan's call, 5 December: show spills on beach pages as live facts, with a note on what the tests found. Spills stay
+out of any forecast or level.
+
+- **New.** A section "Sewage overflows near this water" on every English bathing water page that has matched
+  overflows. It holds the count line the page already had, then up to three overflows that reported a spill in the
+  last 48 hours, nearest first: plain name, straight-line distance from the sampling point, and either "spilling at
+  the last update, since <time>" or "spilled for <how long>, ending <time>". If more spilled, one line says how many.
+- **New.** A paragraph "What we tested" closes the section, shown, not folded. It says the three December 2026 tests
+  (C2, C2 read on 2026, C3) found spill records added nothing measurable on top of rain, links both statements, and
+  says what that does not show.
+- **Moved.** The count line leaves the page's list of lines and sits in the section, so it is said once. Coverage
+  cards and search rows are unchanged.
+- **Already decided, followed.** Plain overflow names; no level and no colour on a water with no forecast; overflows
+  named only beside the water they sit near, never as a national list.
+- Wales, Scotland and both parts of Ireland get no section: no live spill feed is matched to their beaches.
+
+`tests/test_coastal_spills.py` holds the order, the duration words, and the section's place on the page.

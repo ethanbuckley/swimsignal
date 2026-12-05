@@ -20,6 +20,9 @@ NEAR_KM = 2.0
 RIVER_NODE_KM = 2.0
 RIVER_MAX_KM = 30.0
 WINDOW_H = 48
+LISTED = 3      # the water's own page names this many of the overflows that spilled, nearest first
+C2_DOC = "https://github.com/ethanbuckley/swimsignal/blob/main/docs/COASTAL-C2-SPILLS-STATEMENT-2026-12.md"
+C3_DOC = "https://github.com/ethanbuckley/swimsignal/blob/main/docs/COASTAL-C3-CURRENTS-STATEMENT-2026-12.md"
 
 
 def _bng(lon, lat):
@@ -79,7 +82,7 @@ def link(points: dict[str, tuple[float, float]], ov: pd.DataFrame, net=None) -> 
     return out
 
 
-def summarise(ov: pd.DataFrame, now: pd.Timestamp) -> dict:
+def summarise(ov: pd.DataFrame, now: pd.Timestamp, point: tuple[float, float] | None = None) -> dict:
     """What the overflows in `ov` reported: how many there are, how many report live, and which spilled in the
     WINDOW_H hours to `now` (a spill running at the last poll, counted as forecast.live_counts does whatever the
     feed's state, or one that ended inside the window). A quiet overflow counts as reporting only on a current
@@ -96,8 +99,26 @@ def summarise(ov: pd.DataFrame, now: pd.Timestamp) -> dict:
     spilled = run | ended.fillna(False).to_numpy(dtype=bool)
     live = (ov["data_state"] == LIVE).to_numpy(dtype=bool) if "data_state" in ov else np.zeros(len(ov), bool)
     ids = ov.loc[spilled, "site_id"].astype(str).tolist() if "site_id" in ov else []
-    return {"overflows": int(len(ov)), "reporting": int((live | spilled).sum()), "spilled": int(spilled.sum()),
-            "running": int(run.sum()), "spilled_ids": ids}
+    out = {"overflows": int(len(ov)), "reporting": int((live | spilled).sum()), "spilled": int(spilled.sum()),
+           "running": int(run.sum()), "spilled_ids": ids}
+    if point is not None and spilled.any() and "site_name" in ov:
+        out["spilled_list"] = listed(ov[spilled], run[spilled], start[spilled], end[spilled], point)
+    return out
+
+
+def listed(ov: pd.DataFrame, run, start, end, point: tuple[float, float]) -> list[dict]:
+    """The overflows that spilled, nearest the sampling point first, LISTED at most: each one's plain name
+    (overflow_names.plain_name, as the spot pages print it), its straight-line distance, and its latest spill."""
+    from dipcast.overflow_names import plain_name
+    km = np.hypot((ov["lat"].to_numpy(float) - point[0]) * 111.2,
+                  (ov["lon"].to_numpy(float) - point[1]) * 111.2 * np.cos(np.radians(point[0])))
+    rows = []
+    for i in np.argsort(km, kind="stable")[:LISTED]:
+        a, b = start.iloc[i], end.iloc[i]
+        rows.append({"name": plain_name(ov["site_name"].iloc[i]), "km": round(float(km[i]), 1), "running": bool(run[i]),
+                     "start": None if pd.isna(a) else a.isoformat(),
+                     "end": None if run[i] or pd.isna(b) else b.isoformat()})
+    return rows
 
 
 def attach(sites: list[dict], points: dict, ov: pd.DataFrame, net, now: pd.Timestamp) -> dict:
@@ -111,7 +132,7 @@ def attach(sites: list[dict], points: dict, ov: pd.DataFrame, net, now: pd.Times
     for s in sites:
         if s.get("id") not in groups:
             continue
-        summary = summarise(ov.loc[groups[s["id"]]], now)
+        summary = summarise(ov.loc[groups[s["id"]]], now, pts[s["id"]])
         s["spills_nearby"] = {"window_h": WINDOW_H, "to": now.isoformat(), **summary}
         out["sites"] += 1
         out["with_overflows"] += summary["overflows"] > 0
@@ -148,3 +169,62 @@ NOTE = ('<p class="small">"Sewage overflows near or upstream of the sampling poi
         'the water companies\' monitors reported: when a spill started and stopped, not how much came out or where '
         'it went. Not every overflow counted drains towards the beach, and some further away can matter. This is '
         'not a water test, a forecast or the EA\'s advice.</p>')
+
+
+def _lasted(start: str | None, end: str | None) -> str:
+    """How long a finished spill ran, in words, or '' when either time is missing or they are out of order."""
+    try:
+        m = (pd.Timestamp(end) - pd.Timestamp(start)).total_seconds() / 60
+    except (ValueError, TypeError):
+        return ''
+    if not m == m or m < 0:
+        return ''
+    if m < 1:
+        return 'under a minute'
+    h, mins = divmod(int(round(m)), 60)
+    if h >= 48:
+        return f'{h // 24} days'
+    return f'{h} h {mins} min' if h and mins else f'{h} h' if h else f'{mins} min'
+
+
+def facts(site: dict) -> list[str]:
+    """The water's own page: one line of HTML for each listed overflow that spilled, what its monitor reported."""
+    from html import escape
+
+    from dipcast.coastal import when
+    out = []
+    for x in (site.get("spills_nearby") or {}).get("spilled_list") or []:
+        name = escape(x.get("name") or "An overflow with no name on record")
+        if x.get("running"):
+            said = 'spilling at the last update' + (f', since {when(x["start"])}' if x.get("start") else '')
+        else:
+            lasted = _lasted(x.get("start"), x.get("end"))
+            said = (f'spilled for {lasted}, ending {when(x["end"])}' if lasted and x.get("end")
+                    else f'reported a spill that ended {when(x["end"])}' if x.get("end") else 'reported a spill')
+        out.append(f'<b>{name}</b>, {x["km"]:g} km from the sampling point in a straight line: {said}')
+    return out
+
+
+def section(site: dict) -> list[str]:
+    """The water's own page, English coast: the overflows near the sampling point as their own section, with the ones
+    that spilled named, and what SwimSignal's tests found such records are worth. [] when no overflow is linked."""
+    s = site.get("spills_nearby")
+    if not s or not s.get("overflows"):
+        return []
+    rows, more = facts(site), (s.get("spilled") or 0) - len(s.get("spilled_list") or [])
+    out = ['<h2>Sewage overflows near this water</h2>', f'<p>{line(site)}.</p>']
+    if rows:
+        out.append('<ul class="lines">' + "".join(f"<li>{x}</li>" for x in rows) + '</ul>')
+        if more > 0:
+            out.append(f'<p class="small">{more} more reported a spill; these are the nearest {len(rows)}.</p>')
+    out.append(TESTED)
+    return out
+
+
+TESTED = ('<p class="small"><b>What we tested.</b> These are facts about the overflows, not a risk level for the water. '
+          'SwimSignal checked whether spill records like these help to tell when a beach sample will come back bad. '
+          'In three tests in December 2026, on about 14,000 official samples from seasons kept back, rain at the '
+          'beach did. Spill records added nothing we could measure on top of rain, whether counted by distance '
+          f'(<a href="{C2_DOC}">the distance tests</a>) or by where the sea current carried them '
+          f'(<a href="{C3_DOC}">the currents test</a>). That does not show sewage never reaches a beach: the records say when '
+          'a monitor ran, not how much came out, and the last test had too few bad samples to settle it.</p>')

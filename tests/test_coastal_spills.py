@@ -134,3 +134,53 @@ def test_render_shows_the_line_and_the_note_only_when_attached():
     assert "within 2 km of the EA's sampling point" in with_spills and "not a water test, a forecast" in with_spills
     without = coastal.render(snapshot([row()]))
     assert "near or upstream of the sampling point" not in without
+
+
+def test_the_spilled_overflows_are_listed_nearest_first_with_plain_names_and_their_latest_spill():
+    sites = [{"id": "s"}]
+    ov = overflows([
+        place("FAR", 1500, 0, site_name="SEATON CAREW SPS", latest_event_start="2026-11-21T08:00:00Z", latest_event_end="2026-11-21T11:10:00Z"),
+        place("NEAR", 300, 0, site_name="Zetland CSO", status=1, latest_event_start="2026-11-21T20:00:00Z"),
+        place("QUIET", 100, 0, site_name="Quiet CSO")])
+    coastal_spills.attach(sites, {"s": list(SITE)}, ov, None, NOW)
+    got = sites[0]["spills_nearby"]["spilled_list"]
+    assert [x["km"] for x in got] == [0.3, 1.5] and got[0]["running"] and got[0]["end"] is None
+    assert got[1] == {"name": got[1]["name"], "km": 1.5, "running": False, "start": "2026-11-21T08:00:00+00:00",
+                      "end": "2026-11-21T11:10:00+00:00"}
+    assert "SPS" not in got[1]["name"] and "Seaton Carew" in got[1]["name"], "the plain name, as the spot pages print it"
+    a, b = coastal_spills.facts(sites[0])
+    assert a.startswith("<b>") and "0.3 km from the sampling point in a straight line: spilling at the last update, since <time" in a
+    assert "1.5 km from the sampling point in a straight line: spilled for 3 h 10 min, ending <time" in b
+    quiet = [{"id": "s"}]
+    coastal_spills.attach(quiet, {"s": list(SITE)}, overflows([place("Q", 100, 0, site_name="Quiet CSO")]), None, NOW)
+    assert "spilled_list" not in quiet[0]["spills_nearby"] and coastal_spills.facts(quiet[0]) == []
+
+
+def test_how_long_a_spill_lasted_in_words():
+    f = coastal_spills._lasted
+    assert f("2026-11-21T08:00:00Z", "2026-11-21T08:00:20Z") == "under a minute"
+    assert f("2026-11-21T08:00:00Z", "2026-11-21T08:45:00Z") == "45 min"
+    assert f("2026-11-21T08:00:00Z", "2026-11-21T10:00:00Z") == "2 h"
+    assert f("2026-11-18T08:00:00Z", "2026-11-21T10:00:00Z") == "3 days"
+    assert f(None, "2026-11-21T10:00:00Z") == "" and f("2026-11-21T10:00:00Z", "2026-11-21T08:00:00Z") == ""
+
+
+def test_the_waters_own_page_gets_a_section_with_the_named_spills_and_what_was_tested():
+    from dipcast import water_pages
+    sites = [row(id="ukc1101-06000", name="Seaton Carew")]
+    ov = overflows([place("A", 300, 0, site_name="Zetland CSO", status=1, latest_event_start="2026-11-21T20:00:00Z"),
+                    place("B", 900, 0, site_name="Quiet CSO")])
+    coastal_spills.attach(sites, {"ukc1101-06000": list(SITE)}, ov, None, NOW)
+    sec = "\n".join(coastal_spills.section(sites[0]))
+    assert "<h2>Sewage overflows near this water</h2>" in sec and "1 of 2 reported a spill in the 48 hours to" in sec
+    assert "spilling at the last update" in sec and "<b>What we tested.</b>" in sec
+    assert "not a risk level for the water" in sec and "about 14,000 official samples" in sec
+    assert coastal_spills.C2_DOC in sec and coastal_spills.C3_DOC in sec
+    assert coastal_spills.section({"spills_nearby": {"overflows": 0, "spilled": 0}}) == [] and coastal_spills.section({}) == []
+    body = water_pages.body("england", sites[0], snapshot(sites))
+    assert body.count("reported a spill in the 48 hours to") == 1, "the line moves from the list to its own section"
+    assert body.index("<h2>Sewage overflows near this water</h2>") < body.index("<h2>What these lines are</h2>")
+    none = [row(id="ukc1101-06000", name="Seaton Carew",
+                spills_nearby={"overflows": 0, "reporting": 0, "spilled": 0, "running": 0, "window_h": 48, "to": NOW.isoformat()})]
+    plain = water_pages.body("england", none[0], snapshot(none))
+    assert "Sewage overflows near this water" not in plain and "No sewage overflow on our map" in plain
