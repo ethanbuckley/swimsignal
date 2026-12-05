@@ -64,3 +64,24 @@ the 2027 season; it is not confirmation.
 - An overflow's table position is where the monitor or outfall is recorded, not always where the water enters the sea
   (C2's check found the two position sources agree on spill hours, not that either is the pipe's end).
 - One held-out season.
+
+## Amendment before the fit, 5 December 2026
+
+Written after the currents were downloaded and the arrive and miss hours computed, and before either was joined to any
+sample result.
+
+- **The product does not reach back to 29 September 2023.** Its only version (`202511`) starts at 01:00 UTC on
+  4 August 2024: the service's own catalogue gives that as the first hour, for both of its access services.
+  `docs/SEA-CURRENTS-SCOPING-2026-10.md` read 29 September 2023 from the product page in October. The archive
+  appears to roll forward. I have not found a statement of its length.
+- **So the fit rows are fewer than stated.** 2024 samples need 72 hours of currents before them, which leaves those
+  from 7 August 2024: 1,086 of August's 1,399 and 1,018 of September's 1,028 (counted without reading a result). May
+  to July 2024 have none. All 6,598 samples of 2025 have theirs.
+- **What changes:** the fit rows are the 2024 samples with currents. **What does not:** the features, the models, the
+  held-out season, the primary, the interval, the seed, the pass rule.
+- **What this costs:** two or three coefficients fitted on about 2,100 rows from two late-season months. The held-out
+  read is as strong as before; the coefficients it reads are less well fixed.
+- **Counted, no result read:** 461 sea outfalls within 15 km of a beach, 26 with no wet cell within 3 km; 391 beaches
+  with at least one outfall in range; 22.7% of spilling hours arrive. The downloaded boxes (1.4 GB, 4 August 2024 to
+  1 October 2025 for the two seasons' windows) are in `~/dipcast-scratch/coastal-c3-currents`, and are the only copy
+  of those hours if the archive does roll.
