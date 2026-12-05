@@ -1,0 +1,804 @@
+{
+  "project": "BROWN-ORDER",
+  "read_at": "2026-12-05T03:41:37+00:00",
+  "frozen_sha256": "94ce81bf230ae807cfe3f74479cf69637619c8e78c9c18429a145e22d903dd5d",
+  "code_sha256": "c87c03f8b4b365f5a762f03651bbf7ba737eb4b68680ebe0f17ec8fcac262ab9",
+  "rows": 63522,
+  "rows_sha256": "dcaee56891e7861ceb800c1e854625298a5865d7bcee5f48c8fe1cc6ab91e078",
+  "stations_with_rows": 92,
+  "rivers_scored": 82,
+  "blocks": 38,
+  "brown_share": 0.1294039860205913,
+  "O1": {
+    "mean_within_river_auc": 0.7050948000581357,
+    "interval": [
+      0.6513230124187024,
+      0.7644041082667544
+    ],
+    "bar": "lower end >= 0.65",
+    "pass": true
+  },
+  "reported": {
+    "r1_mean_within_river_auc": 0.6833668541044362,
+    "share_of_rivers_over_0_5": 0.8170731707317073,
+    "auc_quartiles": [
+      0.6111049567492399,
+      0.7557066124070321,
+      0.8395436591632472
+    ],
+    "after_wet_day_observed": [
+      {
+        "days_after_10mm_day": 0,
+        "rows": 5154,
+        "observed": 0.2103220799379123
+      },
+      {
+        "days_after_10mm_day": 1,
+        "rows": 4007,
+        "observed": 0.18667332168704767
+      },
+      {
+        "days_after_10mm_day": 2,
+        "rows": 3414,
+        "observed": 0.15817223198594024
+      },
+      {
+        "days_after_10mm_day": 3,
+        "rows": 3063,
+        "observed": 0.14005876591576885
+      },
+      {
+        "days_after_10mm_day": 4,
+        "rows": 2793,
+        "observed": 0.12531328320802004
+      },
+      {
+        "days_after_10mm_day": 5,
+        "rows": 2574,
+        "observed": 0.1216006216006216
+      }
+    ],
+    "rivers": [
+      {
+        "notation": "E00385A",
+        "label": "FOWEY_RESTORMEL_E_202002",
+        "block": "6_2",
+        "rows": 1358,
+        "brown": 71,
+        "auc": 0.848583341541088,
+        "auc_r1": 0.8489718419295884
+      },
+      {
+        "notation": "E00581A",
+        "label": "DOVE_ROCESTER_E_202204",
+        "block": "13_11",
+        "rows": 135,
+        "brown": 20,
+        "auc": 0.7860869565217392,
+        "auc_r1": 0.7530434782608695
+      },
+      {
+        "notation": "E00584A",
+        "label": "CHURNET_QUIXHALL GAUGE_E_202204",
+        "block": "13_11",
+        "rows": 131,
+        "brown": 35,
+        "auc": 0.6785714285714285,
+        "auc_r1": 0.605654761904762
+      },
+      {
+        "notation": "E01530A",
+        "label": "TILL_HAREHOPE_E_202202",
+        "block": "13_20",
+        "rows": 1283,
+        "brown": 116,
+        "auc": 0.8650828827231628,
+        "auc_r1": 0.8427148893419615
+      },
+      {
+        "notation": "E01565A",
+        "label": "GW_HARTLEY FARM_THAMES_E_202204",
+        "block": "13_7",
+        "rows": 708,
+        "brown": 5,
+        "auc": 0.8790896159317212,
+        "auc_r1": 0.8523470839260313
+      },
+      {
+        "notation": "E01586A",
+        "label": "WHARFE_DS BOLTON BRIDGE_E_202205",
+        "block": "13_14",
+        "rows": 666,
+        "brown": 12,
+        "auc": 0.8631498470948012,
+        "auc_r1": 0.8541029561671764
+      },
+      {
+        "notation": "E01587A",
+        "label": "WHARFE_DS GRASSINGTON_E_202205",
+        "block": "13_15",
+        "rows": 663,
+        "brown": 12,
+        "auc": 0.7974910394265233,
+        "auc_r1": 0.7955709165386584
+      },
+      {
+        "notation": "E01590A",
+        "label": "SINCIL DRAIN_CANWICK_E_202204",
+        "block": "16_12",
+        "rows": 186,
+        "brown": 62,
+        "auc": 0.6409989594172737,
+        "auc_r1": 0.6018470343392299
+      },
+      {
+        "notation": "E01594A",
+        "label": "NORTH LEVEL MAIN DRAIN_TYDD ST GILES_E_202204",
+        "block": "18_10",
+        "rows": 1200,
+        "brown": 161,
+        "auc": 0.719471661117056,
+        "auc_r1": 0.7245888605264259
+      },
+      {
+        "notation": "E01683A",
+        "label": "JUMBLE CLOUGH_HEBDEN BRIDGE_E_202312",
+        "block": "13_14",
+        "rows": 920,
+        "brown": 38,
+        "auc": 0.7174782193579186,
+        "auc_r1": 0.7198054660460675
+      },
+      {
+        "notation": "E01688A",
+        "label": "DACRE BECK_D/S SPARKET MILL_E_202211",
+        "block": "11_17",
+        "rows": 449,
+        "brown": 12,
+        "auc": 0.7704042715484364,
+        "auc_r1": 0.7686880244088482
+      },
+      {
+        "notation": "E01698A",
+        "label": "WEST GLEN_BOOTHYBY PAGNELL_E_202404",
+        "block": "16_11",
+        "rows": 829,
+        "brown": 152,
+        "auc": 0.8319307315556245,
+        "auc_r1": 0.7930741273419887
+      },
+      {
+        "notation": "E01730A",
+        "label": "CUNSEY BECK_DS NEAR SAWREY_E_202303",
+        "block": "11_16",
+        "rows": 1232,
+        "brown": 102,
+        "auc": 0.3976054138469547,
+        "auc_r1": 0.3787263577997571
+      },
+      {
+        "notation": "E01776A",
+        "label": "RODING_DS SHONKS MILL_E_202402",
+        "block": "18_6",
+        "rows": 305,
+        "brown": 46,
+        "auc": 0.8583179452744669,
+        "auc_r1": 0.8004868222259527
+      },
+      {
+        "notation": "E01798B",
+        "label": "DELPH_WELNEY BRIDGE_DEPTH_E_202404",
+        "block": "18_9",
+        "rows": 364,
+        "brown": 16,
+        "auc": 0.505926724137931,
+        "auc_r1": 0.4682112068965517
+      },
+      {
+        "notation": "E02229A",
+        "label": "INNY_DS DAIRY CREST TW_E_201606",
+        "block": "7_2",
+        "rows": 1361,
+        "brown": 85,
+        "auc": 0.6388069334316798,
+        "auc_r1": 0.6406509312188826
+      },
+      {
+        "notation": "E02322A",
+        "label": "SHIRE DRAIN_EAUDYKE BANK_E_202404",
+        "block": "18_10",
+        "rows": 586,
+        "brown": 487,
+        "auc": 0.2839690539895878,
+        "auc_r1": 0.29734718851761976
+      },
+      {
+        "notation": "E02360A",
+        "label": "TRENT_YOXALL BRIDGE_E_201910",
+        "block": "13_10",
+        "rows": 80,
+        "brown": 15,
+        "auc": 0.9138461538461539,
+        "auc_r1": 0.8369230769230769
+      },
+      {
+        "notation": "E02476A",
+        "label": "FROME_BULLS RIDGE_E_202309",
+        "block": "12_4",
+        "rows": 29,
+        "brown": 16,
+        "auc": 0.9423076923076923,
+        "auc_r1": 0.889423076923077
+      },
+      {
+        "notation": "E02529A",
+        "label": "DOVE_MARSTON ON DOVE_E_202204",
+        "block": "14_10",
+        "rows": 132,
+        "brown": 22,
+        "auc": 0.8070247933884297,
+        "auc_r1": 0.744214876033058
+      },
+      {
+        "notation": "E02563A",
+        "label": "WYE_HOLME LACY BRIDGE_E_202207",
+        "block": "11_7",
+        "rows": 167,
+        "brown": 22,
+        "auc": 0.6122257053291535,
+        "auc_r1": 0.5225705329153605
+      },
+      {
+        "notation": "E02569A",
+        "label": "TILL_US HAREHOPE_E_202205",
+        "block": "13_20",
+        "rows": 1243,
+        "brown": 173,
+        "auc": 0.7542434228296688,
+        "auc_r1": 0.7354545945653934
+      },
+      {
+        "notation": "E02582A",
+        "label": "MINT_DS PATTON BRIDGE_E_202301",
+        "block": "11_16",
+        "rows": 1202,
+        "brown": 18,
+        "auc": 0.7554429429429429,
+        "auc_r1": 0.7455424174174174
+      },
+      {
+        "notation": "E02597A",
+        "label": "WEST GLEN_BITCHFIELD_E_202301",
+        "block": "16_10",
+        "rows": 999,
+        "brown": 226,
+        "auc": 0.9072513709372746,
+        "auc_r1": 0.8583011826122793
+      },
+      {
+        "notation": "E02614A",
+        "label": "BLELHAM BECK_FOOTBRIDGE_E_202303",
+        "block": "11_16",
+        "rows": 1201,
+        "brown": 9,
+        "auc": 0.38049962714392244,
+        "auc_r1": 0.35812826249067853
+      },
+      {
+        "notation": "E02621A",
+        "label": "ST JOHNS BECK_BIRKETT MIRE_E_202411",
+        "block": "11_17",
+        "rows": 628,
+        "brown": 22,
+        "auc": 0.44794479447944796,
+        "auc_r1": 0.44839483948394837
+      },
+      {
+        "notation": "E02658A",
+        "label": "GRACE DIEU_DS MANHOLE_E_202502",
+        "block": "14_10",
+        "rows": 322,
+        "brown": 22,
+        "auc": 0.9357575757575758,
+        "auc_r1": 0.9356060606060606
+      },
+      {
+        "notation": "E02700A",
+        "label": "WELNEY COUNTERDRAIN_E_202404",
+        "block": "18_9",
+        "rows": 331,
+        "brown": 5,
+        "auc": 0.4171779141104294,
+        "auc_r1": 0.4184049079754601
+      },
+      {
+        "notation": "E02703A",
+        "label": "LUGG_LUGG MEADOWS_E_202404",
+        "block": "11_8",
+        "rows": 443,
+        "brown": 59,
+        "auc": 0.7918432203389831,
+        "auc_r1": 0.7650291313559322
+      },
+      {
+        "notation": "E03255A",
+        "label": "MEASE_DS A42_E_202401",
+        "block": "14_10",
+        "rows": 600,
+        "brown": 182,
+        "auc": 0.7930622009569378,
+        "auc_r1": 0.7640845996109153
+      },
+      {
+        "notation": "E03328A",
+        "label": "ANCHOLME_SOUTH FERRIBY_E_202407",
+        "block": "16_14",
+        "rows": 779,
+        "brown": 316,
+        "auc": 0.7559702818711213,
+        "auc_r1": 0.7440399704732483
+      },
+      {
+        "notation": "E03360A",
+        "label": "WITHAM_US GRANGE FARM_K_202109",
+        "block": "16_10",
+        "rows": 1143,
+        "brown": 170,
+        "auc": 0.91278640952784,
+        "auc_r1": 0.8791941236926426
+      },
+      {
+        "notation": "E03429A",
+        "label": "SEVERN_SHREWSBURY_FLUIDION_K_202505",
+        "block": "11_10",
+        "rows": 302,
+        "brown": 59,
+        "auc": 0.8326009625444655,
+        "auc_r1": 0.7890074632070865
+      },
+      {
+        "notation": "E03430A",
+        "label": "WITHAM_DS GRANGE FARM_K_202109",
+        "block": "16_10",
+        "rows": 1092,
+        "brown": 180,
+        "auc": 0.8953734161793372,
+        "auc_r1": 0.8625883284600389
+      },
+      {
+        "notation": "E03614A",
+        "label": "WYE_ROWING CLUB_E_202404",
+        "block": "11_7",
+        "rows": 348,
+        "brown": 130,
+        "auc": 0.5799223712067749,
+        "auc_r1": 0.5549576570218772
+      },
+      {
+        "notation": "E03624A",
+        "label": "CUNSEY BECK_EEL HOUSE BRIDGE_E_202303",
+        "block": "11_16",
+        "rows": 1245,
+        "brown": 13,
+        "auc": 0.4104645354645355,
+        "auc_r1": 0.4067807192807193
+      },
+      {
+        "notation": "E03659A",
+        "label": "SINCIL DRAIN_SANDHILL BECK_E_202308",
+        "block": "16_12",
+        "rows": 901,
+        "brown": 226,
+        "auc": 0.678813503769256,
+        "auc_r1": 0.6571222549983612
+      },
+      {
+        "notation": "E03684A",
+        "label": "COUNTER DRAIN_FLAG FEN_E_202403",
+        "block": "17_9",
+        "rows": 914,
+        "brown": 184,
+        "auc": 0.6680911256700418,
+        "auc_r1": 0.6583196843359143
+      },
+      {
+        "notation": "E03733A",
+        "label": "DELPH_WELCHES DAM_SURFACE_E_202404",
+        "block": "18_9",
+        "rows": 331,
+        "brown": 6,
+        "auc": 0.8651282051282051,
+        "auc_r1": 0.8048717948717949
+      },
+      {
+        "notation": "E03733B",
+        "label": "DELPH_WELCHES DAM_DEPTH_E_202404",
+        "block": "18_9",
+        "rows": 288,
+        "brown": 22,
+        "auc": 0.6107313738892687,
+        "auc_r1": 0.6027853725222145
+      },
+      {
+        "notation": "E03782A",
+        "label": "FINCHINGFIELD BROOK US_K_202405",
+        "block": "18_7",
+        "rows": 841,
+        "brown": 71,
+        "auc": 0.8859703676605084,
+        "auc_r1": 0.8870038412291934
+      },
+      {
+        "notation": "E04261A",
+        "label": "THE HAVEN_BOSTON 2_E_201710",
+        "block": "17_11",
+        "rows": 652,
+        "brown": 217,
+        "auc": 0.6711796175644896,
+        "auc_r1": 0.6450500556173526
+      },
+      {
+        "notation": "E04567A",
+        "label": "WYE_BROOMY HILL_E_202404",
+        "block": "11_7",
+        "rows": 323,
+        "brown": 40,
+        "auc": 0.7869257950530035,
+        "auc_r1": 0.7401060070671377
+      },
+      {
+        "notation": "E04568A",
+        "label": "CUNSEY BECK_ESTHWAITE OUTFALL_E_202303",
+        "block": "11_16",
+        "rows": 1237,
+        "brown": 44,
+        "auc": 0.20155452259391907,
+        "auc_r1": 0.19398194010515887
+      },
+      {
+        "notation": "E04592A",
+        "label": "MILL BECK_WINDERMERE MUSEUM_E_202303",
+        "block": "11_16",
+        "rows": 1198,
+        "brown": 16,
+        "auc": 0.7116116751269035,
+        "auc_r1": 0.7397419627749576
+      },
+      {
+        "notation": "E04678A",
+        "label": "WYE_HOLME LACY BRIDGE_E_202404",
+        "block": "11_7",
+        "rows": 349,
+        "brown": 36,
+        "auc": 0.7231096911608094,
+        "auc_r1": 0.6414181753638623
+      },
+      {
+        "notation": "E04798A",
+        "label": "CALDER_STONES LANE_E_202502",
+        "block": "11_14",
+        "rows": 522,
+        "brown": 75,
+        "auc": 0.6832811334824758,
+        "auc_r1": 0.6549739000745712
+      },
+      {
+        "notation": "E05251A",
+        "label": "WITHAM_BOSTON 1_E_201710",
+        "block": "17_11",
+        "rows": 649,
+        "brown": 216,
+        "auc": 0.7858395346848003,
+        "auc_r1": 0.7595158669061671
+      },
+      {
+        "notation": "E05313A",
+        "label": "DELPH_WELMORE LAKE SLUICE_E_202404",
+        "block": "18_9",
+        "rows": 498,
+        "brown": 347,
+        "auc": 0.48190736110846044,
+        "auc_r1": 0.47758459453785523
+      },
+      {
+        "notation": "E05343A",
+        "label": "WHARFE_ILKLEY_FLUIDION_K_202205",
+        "block": "13_14",
+        "rows": 298,
+        "brown": 5,
+        "auc": 0.8341296928327645,
+        "auc_r1": 0.8150170648464163
+      },
+      {
+        "notation": "E05360A",
+        "label": "TEST_HOUGHTON_E_202504",
+        "block": "14_4",
+        "rows": 400,
+        "brown": 22,
+        "auc": 0.3878066378066378,
+        "auc_r1": 0.4027777777777778
+      },
+      {
+        "notation": "E05383A",
+        "label": "BROCK DS_MATSHEAD_E_202502",
+        "block": "11_14",
+        "rows": 548,
+        "brown": 58,
+        "auc": 0.7425404644616468,
+        "auc_r1": 0.723539760731879
+      },
+      {
+        "notation": "E05491A",
+        "label": "WYE_ROSS ON WYE ROWING CLUB_E_202207",
+        "block": "11_7",
+        "rows": 161,
+        "brown": 31,
+        "auc": 0.6062034739454094,
+        "auc_r1": 0.5464019851116625
+      },
+      {
+        "notation": "E05602A",
+        "label": "REDE_BIRDHOPE BRIDGE_E_202310",
+        "block": "12_19",
+        "rows": 368,
+        "brown": 9,
+        "auc": 0.7796347879913339,
+        "auc_r1": 0.7824203033116681
+      },
+      {
+        "notation": "E05962A",
+        "label": "STOUR_WIXOE_K_202411",
+        "block": "19_8",
+        "rows": 681,
+        "brown": 48,
+        "auc": 0.7337085308056872,
+        "auc_r1": 0.695448262243286
+      },
+      {
+        "notation": "E06072A",
+        "label": "TROUT BECK_CALGARTH GAUGING STATION_E_201704",
+        "block": "11_16",
+        "rows": 1271,
+        "brown": 25,
+        "auc": 0.8413483146067415,
+        "auc_r1": 0.8353611556982343
+      },
+      {
+        "notation": "E06092A",
+        "label": "TAMAR_GUNNISLAKE TRAP_E_201607",
+        "block": "8_2",
+        "rows": 444,
+        "brown": 110,
+        "auc": 0.8190255851932499,
+        "auc_r1": 0.7780212302667392
+      },
+      {
+        "notation": "E06141A",
+        "label": "TAME_LEA MARSTON_E_201906",
+        "block": "14_9",
+        "rows": 1337,
+        "brown": 255,
+        "auc": 0.7410097495560146,
+        "auc_r1": 0.7098256677902215
+      },
+      {
+        "notation": "E06152A",
+        "label": "INNY_CONSENTED DISCHARGE US_E_201905",
+        "block": "7_2",
+        "rows": 1353,
+        "brown": 114,
+        "auc": 0.7496778669838439,
+        "auc_r1": 0.7479539243589198
+      },
+      {
+        "notation": "E06312A",
+        "label": "MIDDLETON STOP_IDB WATERCOURSE_E_202202",
+        "block": "18_10",
+        "rows": 965,
+        "brown": 482,
+        "auc": 0.7434301521438451,
+        "auc_r1": 0.7383808836542014
+      },
+      {
+        "notation": "E06366A",
+        "label": "FINCHINGFIELD BROOK DS_K_202403",
+        "block": "18_7",
+        "rows": 821,
+        "brown": 123,
+        "auc": 0.8037715190905491,
+        "auc_r1": 0.7997006545996692
+      },
+      {
+        "notation": "E06388A",
+        "label": "CODD BECK_KIRBY SIGSTON_E_202312",
+        "block": "14_16",
+        "rows": 987,
+        "brown": 155,
+        "auc": 0.7944323821339951,
+        "auc_r1": 0.7638802729528535
+      },
+      {
+        "notation": "E06962A",
+        "label": "ROBERTSBRIDGE_WWTW FINAL EFFLUENT_K_202505",
+        "block": "19_4",
+        "rows": 337,
+        "brown": 6,
+        "auc": 0.8076535750251762,
+        "auc_r1": 0.8434038267875126
+      },
+      {
+        "notation": "E07149A",
+        "label": "LUGG_MORTIMERS CROSS_E_202206",
+        "block": "11_8",
+        "rows": 387,
+        "brown": 66,
+        "auc": 0.8893136977249128,
+        "auc_r1": 0.8412394977815539
+      },
+      {
+        "notation": "E08302A",
+        "label": "TOFT NEWTON_E_202308",
+        "block": "16_12",
+        "rows": 979,
+        "brown": 92,
+        "auc": 0.2796737905004657,
+        "auc_r1": 0.28923827263369445
+      },
+      {
+        "notation": "E08343A",
+        "label": "BROCK US_BLEASDALE_E_202502",
+        "block": "11_14",
+        "rows": 559,
+        "brown": 71,
+        "auc": 0.44325790810436383,
+        "auc_r1": 0.4304721773262526
+      },
+      {
+        "notation": "E08431A",
+        "label": "GRACE DIEU_US MANHOLE_E_202502",
+        "block": "14_10",
+        "rows": 300,
+        "brown": 20,
+        "auc": 0.9039285714285714,
+        "auc_r1": 0.8966071428571429
+      },
+      {
+        "notation": "E09333A",
+        "label": "BRETT_SHELLEY BRIDGE_E_202505",
+        "block": "20_7",
+        "rows": 495,
+        "brown": 17,
+        "auc": 0.9569283780457789,
+        "auc_r1": 0.9271474280088603
+      },
+      {
+        "notation": "E10053A",
+        "label": "GAYWOOD_BAWSEY RUINS_E_202012",
+        "block": "18_10",
+        "rows": 1282,
+        "brown": 799,
+        "auc": 0.7892966622356621,
+        "auc_r1": 0.800200561260582
+      },
+      {
+        "notation": "E11145A",
+        "label": "AVON_LUCYS MILL_E_201904",
+        "block": "14_8",
+        "rows": 1292,
+        "brown": 457,
+        "auc": 0.7918775141183716,
+        "auc_r1": 0.770838192324323
+      },
+      {
+        "notation": "E16019A",
+        "label": "INNY_CONSENTED DISCHARGE DS_E_201905",
+        "block": "7_2",
+        "rows": 1342,
+        "brown": 137,
+        "auc": 0.6951509828270286,
+        "auc_r1": 0.692927885634673
+      },
+      {
+        "notation": "E17021A",
+        "label": "FINCHINGFIELD BROOK TRIB_PS_201803",
+        "block": "18_7",
+        "rows": 152,
+        "brown": 5,
+        "auc": 0.8829931972789116,
+        "auc_r1": 0.746938775510204
+      },
+      {
+        "notation": "E17107A",
+        "label": "TAMAR_GUNNISLAKE TRAP_E_202404",
+        "block": "8_2",
+        "rows": 769,
+        "brown": 112,
+        "auc": 0.8556207871276365,
+        "auc_r1": 0.8126426940639269
+      },
+      {
+        "notation": "E20123A",
+        "label": "THAMES_LITTLE MARLOW STW 1200M DS_E_202103",
+        "block": "16_6",
+        "rows": 176,
+        "brown": 24,
+        "auc": 0.8475877192982456,
+        "auc_r1": 0.797423245614035
+      },
+      {
+        "notation": "E41998A",
+        "label": "GADE_DS PARK RESTORATION_E_202508",
+        "block": "16_6",
+        "rows": 276,
+        "brown": 12,
+        "auc": 0.8083964646464646,
+        "auc_r1": 0.8188131313131314
+      },
+      {
+        "notation": "E45998A",
+        "label": "RAVENS BOURNE_GLASSMILL LANE_E_202507",
+        "block": "17_5",
+        "rows": 264,
+        "brown": 21,
+        "auc": 0.4828532235939643,
+        "auc_r1": 0.48402900254752107
+      },
+      {
+        "notation": "E79999A",
+        "label": "WEST GLEN_WINTERBOURNE STREAM_E_202401",
+        "block": "16_10",
+        "rows": 799,
+        "brown": 194,
+        "auc": 0.8586862060151659,
+        "auc_r1": 0.8199412115532079
+      },
+      {
+        "notation": "E96999A",
+        "label": "REDE_BIRDHOPE BRIDGE_E_202501",
+        "block": "12_19",
+        "rows": 620,
+        "brown": 16,
+        "auc": 0.3772764900662252,
+        "auc_r1": 0.351614238410596
+      },
+      {
+        "notation": "GPR177A",
+        "label": "EHEN_BLEACH GREEN_E_201312",
+        "block": "10_17",
+        "rows": 984,
+        "brown": 7,
+        "auc": 0.5316566749524784,
+        "auc_r1": 0.5172539845006578
+      },
+      {
+        "notation": "GPRSB3A",
+        "label": "EHEN_OXBOW_E_201304",
+        "block": "10_17",
+        "rows": 917,
+        "brown": 48,
+        "auc": 0.34968354430379744,
+        "auc_r1": 0.3321945723053318
+      },
+      {
+        "notation": "ME1011",
+        "label": "EHEN_FOOTBRIDGE R-B_PS_201405",
+        "block": "10_17",
+        "rows": 1185,
+        "brown": 32,
+        "auc": 0.4651994796183868,
+        "auc_r1": 0.4930751300954033
+      },
+      {
+        "notation": "ME1011A",
+        "label": "EHEN_FOOTBRIDGE L-B_PS_201405",
+        "block": "10_17",
+        "rows": 1241,
+        "brown": 42,
+        "auc": 0.541165256761587,
+        "auc_r1": 0.5643989038484452
+      }
+    ]
+  },
+  "draws": 2000,
+  "seed": 20261206
+}

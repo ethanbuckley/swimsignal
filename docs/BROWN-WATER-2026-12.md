@@ -1,0 +1,240 @@
+# Brown water after rain: can rain tell a swimmer when a river will run muddy?
+
+Statement written 5 December 2026 against main `23e5be44`, and pushed **before any turbidity reading was downloaded
+for the study**. Project ID: BROWN-WATER. Owner: the Claude session "research expansion" (the same session wrote
+[RESEARCH-EXPANSION-2026-12.md](RESEARCH-EXPANSION-2026-12.md)). New project; it changes no other record, model,
+window or the 2027 primary evaluation.
+
+Nothing on the site changes because of this read. A pass leads to a built candidate and a proposal for Ethan.
+
+## Why this
+
+- Swimmers and paddlers can see when a river is brown. It is what the water is doing, and it is the first thing a
+  swimmer notices after rain. Nothing on the site says it today. The site's rain word and level say rain fell; they
+  do not say how long the river stays muddy afterwards.
+- The Environment Agency has measured it. Its Hydrology API lists 1,737 turbidity sonde deployments in England, 1,592
+  of them closed (counted 5 Dec 2026). 259 ran for a year or more, about 870 station-years at 15 or 30 minutes. Only
+  the ammonium tile (#687) uses any of these sondes, and it shows turbidity only beside ammonium.
+- Turbidity is not bacteria. Clear water can carry sewage bacteria; muddy water is not proof of sewage. This study
+  asks about clarity alone. Any wording that follows must say so (see "Wording" below).
+
+## What was known when this was written
+
+- The station and measure lists (two requests, `scripts/brown_water/stage.py`, hashes in `docs/brown-water/stage.json`).
+- One year of one sonde: Wharfe at Ilkley (`E05343A`), 2022, 10,579 readings, all quality "Unchecked". Daily
+  medians: half the days at or under 2.0 NTU, 95% at or under 5.9; daily maxima over 25 NTU on 8 of 229 days. This
+  sonde's block (13_14) is a development block, so this look touches no test row.
+- No other reading, and no rain joined to any turbidity value.
+
+## Rows
+
+- **Deployments.** `docs/brown-water/stations.csv`, made by `stage.py` before this statement was pushed: 237
+  deployments that overlap 1 Jan 2013 to 30 Sep 2026 (the ERA5-Land rain on disk) by at least 365 days, have a
+  position, and whose label names no tidal place (PIER, ESTUAR, BARRIER, CLIFF REACH).
+- **Split.** Each deployment's 30 km British National Grid block is "test" when the first byte of
+  SHA-256("brown-water-v1:" + block) is divisible by 3. 60 development blocks (166 deployments), 25 test blocks (71).
+  - Development rows: development blocks, days to 31 Dec 2022 (113,264 calendar station-days in the window).
+  - Test rows: test blocks, days from 1 Jan 2023 to 30 Sep 2026 (29,664). Unseen in both place and time.
+  - Development blocks after 2022 and test blocks before 2023: used by nothing here.
+- **A station-day.** A UTC calendar day. Readings from the sonde's `turb-i-subdaily-ntu` measure between 07:00 and
+  18:59 UTC (daylight swimming hours in both GMT and BST), values from 0 to 4,000 NTU (the sonde contract's range),
+  quality not "Suspect" or "Missing". The day counts if it has at least 8 such readings and they are not all equal
+  (a stuck sensor).
+- **Outcome.** Brown day: the daytime median is 15 NTU or more. Reported, not deciding: 40 NTU.
+- **Rain.** ERA5-Land hourly rain at the sonde's 0.1° cell (`scripts/era5land/to_cells.py --points`, from the
+  monthly files already on disk; no new download, no Open-Meteo call). Windows end at 19:00 UTC on the day:
+  r1 the 24 hours before, r2 the 24 hours before that, r3 the three days before that (48 to 120 hours). A row needs
+  all 120 hours.
+
+## The model, fixed now
+
+`brown-v1`: logistic regression on log(1 + r1), log(1 + r2), log(1 + r3), sin and cos of the day of the year.
+Pooled, with no term for the station, so it can be used at a river with no sonde. Fitted by maximum likelihood
+(scikit-learn `LogisticRegression`, `C=1e6`, `lbfgs`, `max_iter=2000`) on every development row.
+
+References, fitted the same way on the same rows:
+
+- **R0, season only:** sin and cos of the day of the year.
+- **R1, one day's rain:** log(1 + r1) and the season terms.
+
+Development is allowed to check that the code runs and to report leave-one-block-out scores on development rows. It
+is not allowed to change the form, the windows, the threshold or the conditions. If the code cannot be made to run
+as stated, the change and why go in an amendment pushed before the freeze.
+
+## Freeze and the read
+
+1. `scripts/brown_water/model.py freeze` fits `brown-v1`, R0 and R1 on development rows and writes
+   `docs/brown-water/frozen.json` with coefficients and the SHA-256 of the development rows. That file is committed
+   and pushed before step 2.
+2. `model.py read` builds the test rows, refuses to run if `docs/brown-water/read.json` exists, scores once and
+   writes `read.json`.
+
+## Conditions
+
+Intervals: 2,000 bootstrap draws over test blocks (resampling whole blocks), seed 20261205, 2.5th and 97.5th
+percentiles.
+
+- **C1, rain helps at rivers never used in fitting.** Brier skill of `brown-v1` against R0 on test rows: lower end of
+  the interval 0.05 or more.
+- **C2, earlier days matter (what a "muddy until" line needs).** Brier of `brown-v1` minus Brier of R1: upper end of
+  the interval below 0.
+- **C3, the chance is about right.** Mean predicted chance divided by the observed share of brown days on test rows,
+  between 0.75 and 1.33.
+
+Reported, not deciding: AUC; mean AUC within each station (does it order one river's days); the 40 NTU outcome; each
+condition by block; reliability by tenths of the chance; the chance of a brown day for each of the five days after a
+day with 10 mm or more of rain, against what was observed.
+
+## What follows each outcome
+
+- **C1, C2 and C3 pass:** build `brown-v1` into a river clarity candidate on forecast rain, shown first in the Lab
+  with the sonde reading beside it where there is one, and put a page line to Ethan. Then a shadow log of the issued
+  chance against live sondes. The read used archive rain as if the forecast were perfect; the line needs that said.
+- **C1 passes, C2 fails:** the same candidate for today and tomorrow only, with no "muddy until" day.
+- **C1 and C2 pass, C3 fails:** use the chance only to order days ("muddier than most days here"), never as a
+  percentage.
+- **C1 fails:** a diagnosis in the same PR (which blocks, which sonde makes, whether a threshold relative to each
+  river's own clear-weather level does better on development rows, labelled exploratory). Then the observation
+  feature that needs no model: today's turbidity at the active sondes near river spots, dated, in the conditions.
+  `brown-v1` is archived with what would reopen it.
+- **Too few rows** (under 3,000 test rows or under 150 brown test days): no verdict. Extend the test window when
+  ERA5-Land reaches 2026-12, once, then call it inconclusive.
+
+## Wording, if anything ships
+
+- Clarity is not a bacteria test. "Muddy" never means "polluted", and "clear" never means "safe" or "low risk".
+- The line names its basis: rain, and the Environment Agency's turbidity sensors on other rivers.
+- The sewage level stays the headline. A clarity line sits in the conditions, as the river level does.
+
+## Budget and isolation
+
+- EA Hydrology API: one request in flight; at most 800 requests and 2 GB; stop after 3 failures in a row. Readings
+  are reduced to daily figures as they arrive; raw files are not kept. No key, no account. Licence: Open Government
+  Licence v3, attribution to the Environment Agency.
+- No Open-Meteo call. ERA5-Land monthly files in `~/dipcast-scratch/era5land/raw` are read only; converted cells go
+  to `~/dipcast-scratch/brown-water/rain`. No dipcast module is imported; no shared cache is written.
+
+## Amendment 1, 5 December 2026, before any development or test outcome was read
+
+The label rule missed the tidal Thames. Six kept sondes sit below Teddington Lock, the tidal limit, and their labels
+do not say PIER: Brentford, Kew, Hammersmith and Putney (development blocks), Erith and Purfleet (test blocks).
+Turbidity there follows the tide and the estuary, not the rain at the sonde, and nobody swims there. They are
+dropped: a sonde is left out when its label starts `THAMES_` and it lies east of 0.33° W (`tidal_thames` in
+`model.py`). Found by reading the station list while the download ran; no turbidity value from any of them, or from
+any other sonde except the Ilkley year above, had been read. Nothing else changes.
+
+## Results
+
+### What ran
+
+- Fetch, 5 Dec 2026: 490 requests, no failure, none truncated, 738 MB read and reduced to daily figures (91 years
+  returned no readings). Ledger in `~/dipcast-scratch/brown-water/ledger.jsonl`.
+- Rain: `to_cells.py --points` made 155 cells (151 at the centre, 4 at the nearest cell with data), 2012 to Sep 2026,
+  from the monthly files on disk. The raw folder's listing hashed the same before and after.
+- Development, leave one block out on development rows (69,416 station-days, 99 sondes, 46 blocks, 15.9% brown):
+  Brier skill of `brown-v1` against R0 **−0.007**, AUC 0.550, mean AUC within a station 0.662 (83 stations). The
+  pooled form did not transfer even inside development. As stated, nothing was changed.
+- Frozen: `docs/brown-water/frozen.json`, SHA-256 `94ce81bf…`, commit `8befa5b0`, pushed before the read.
+
+### The read, 5 December 2026: fails as stated
+
+On 19,252 test station-days at 39 sondes in 19 blocks, never used for fitting, 2023 to Sep 2026, 14.0% brown:
+
+| Condition | Result | Bar | |
+|---|---|---|---|
+| C1, rain helps at unseen rivers | Brier skill against season alone **0.032** (0.018 to 0.044) | lower end 0.05 | Fails |
+| C2, earlier days add to the last day's rain | Brier difference against R1 **−0.00051** (−0.00092 to +0.00004) | upper end below 0 | Fails, narrowly |
+| C3, the chance is about right | Mean chance over observed **1.08** (0.77 to 1.73) | 0.75 to 1.33 | Passes |
+
+Reported, not deciding:
+
+- AUC 0.643 (season alone 0.591, one day's rain 0.635). At 40 NTU: skill 0.016, AUC 0.659, 933 days.
+- **Within one river, rain orders the days:** mean AUC within a station 0.721 at 34 sondes (lowest 0.09, highest
+  0.98). Across rivers it does not, because rivers differ in how cloudy they run on a dry day: on development rows
+  the dry-weather level runs from 0.8 NTU (10th percentile of sondes) to 10.8 NTU (90th), and 6 of 92 sondes sit
+  over 15 NTU even when dry.
+- **After a day with 10 mm or more**, the share of brown days on test rows: 38.5% that day, 25.7% the next, 20.1%
+  the day after, then 14.2%, 14.3% and 14.2%, the same as any day. The model's chance for those days: 22.0%, 19.3%,
+  16.9%, 16.7%, 16.6%, 16.0%. It sees the shape and underplays the peak.
+- Reliability by tenths of the chance: the top tenth (mean chance 25.7%) was brown 40.2% of the time; the four tenths
+  with mean chances from 12% to 17% were brown 8 to 11% of the time, in no order.
+- Skill by block ranged from −0.025 to 0.074; 15 of 19 blocks above zero.
+
+### Diagnosis, development rows only (exploratory)
+
+- A threshold relative to each river's own level, tried on development rows after the development result above
+  (muddy when the daytime median is at least twice the median of the 30 days before and 10 NTU above it): Brier
+  skill against season 0.003, AUC 0.607; variants with three times or 5 NTU did no better (skill 0.010 to 0.013).
+  A line relative to each river's own level is also weak, so the fixed 15 NTU line is not the main cause.
+- Muddy days are common on dry days too: 9 to 12% of station-days met those relative definitions. Turbidity sondes
+  foul, are cleaned and moved; works upstream and cattle in the channel stir silt without rain [inferred, not
+  measured here]. Rain at one 10 km cell cannot see any of that, nor rain far upstream on a large river.
+
+### What follows (as stated for C1 failing)
+
+1. `brown-v1` as a chance across rivers is archived (its use as an order within a river is follow-up 1). Reopen when an input that sees the catchment, not one cell,
+   is available at issue time (upstream-area rain, or the river's own level at a nearby gauge), or when sonde
+   quality flags arrive with the readings.
+2. The within-river order and the two-day pattern were not deciding and were seen on test rows. They get their own
+   test on rows nothing here has used: follow-up 1 below.
+3. The observation feature that needs no model, "muddy now" from the active sondes near river spots, is proposed
+   in [RESEARCH-EXPANSION-2026-12.md](RESEARCH-EXPANSION-2026-12.md) (rank 9).
+
+## Follow-up 1: BROWN-ORDER, stated 5 December 2026 before its rows were downloaded
+
+**Question.** Does `brown-v1`, frozen and unchanged (`frozen.json` `94ce81bf…`), put one river's days in the right
+order of muddiness, in years no fit or read has used?
+
+**Why it is a fair test.** The within-river figure (0.721) was seen on test rows, so it cannot confirm itself. These
+rows are development-block sondes from 1 Jan 2023 to 30 Sep 2026. The first fetch did not download them, and no step
+has read them. The places were used for fitting (to 2022); the years were not. So this tests a sonde river's later
+years, which is what a line at a known river would rely on.
+
+**Rows.** As above (daytime median, at least 8 readings not all equal, 15 NTU, amendment 1 applies). A river is
+scored if it has at least 5 brown and 5 other days. Fetch: `fetch.py --forward`, 286 requests, which keeps the
+project inside its 800-request cap (490 + 286 = 776).
+
+**Condition O1.** The mean, over rivers, of the AUC of `brown-v1`'s chance within each river: the lower end of its
+interval 0.65 or more (2,000 draws over blocks, seed 20261206). 0.65 means a muddy day ranks above a clear day at
+the same river about two times in three.
+
+**Reported, not deciding.** The same for R1 (one day's rain); the share of rivers above 0.5; the quartiles; the share
+of brown days for each of the five days after a 10 mm day.
+
+**What follows.** O1 passes: a word candidate built on forecast rain, "likely muddier than usual" at river spots,
+worded as an order and never as a chance or about bacteria, shown first in the Lab beside the sonde reading where one
+is near; then a page line put to Ethan. O1 fails: the rain-only clarity prediction is archived in every form tried
+here, and only the "muddy now" observation goes forward.
+
+`model.py order` runs it once and refuses if `docs/brown-water/order.json` exists. `model.py`'s code hash changed
+after the freeze (the `order` command and a window argument were added); the frozen coefficients did not.
+
+### The follow-up read, 5 December 2026: O1 passes, narrowly
+
+Fetch: 286 requests, no failure, none truncated (776 in the project, under the cap of 800; 1,078 MB read in all).
+Code `7ab37103`, pushed before the download. Result in `docs/brown-water/order.json`.
+
+On 63,522 station-days at 92 development-block sondes, 1 Jan 2023 to 30 Sep 2026, 12.9% brown; 82 rivers scored in
+38 blocks:
+
+| Condition | Result | Bar | |
+|---|---|---|---|
+| O1, the chance orders one river's days | Mean within-river AUC **0.705** (0.651 to 0.764) | lower end 0.65 | Passes, by 0.001 |
+
+Reported, not deciding:
+
+- One day's rain alone (R1): 0.683. 82% of rivers above 0.5; quartiles 0.611, 0.756, 0.840.
+- After a 10 mm day: 21.0% brown that day, 18.7% the next, 15.8%, 14.0%, 12.5%, 12.2%. The same shape as the test
+  rows, flatter (those ran 38.5% to 14%).
+
+**What it supports.** At a river with a sonde, in later years, a higher `brown-v1` chance picks out the muddier days
+about seven times in ten. The same figure at rivers the fit never saw (0.721 at 34 sondes, test rows) was reported in
+the first read and seen before this test, so for a river with no sonde it is development evidence only. It does not
+support a chance, a count of muddy days, or anything about bacteria. The pass is by 0.001 at the lower end: a pass
+as stated, not a margin.
+
+**Next, as stated for a pass:** a word candidate on forecast rain, "likely muddier than usual", ordered against each
+river's own run of chances, shown first in the Lab beside the sonde reading where one is near; then a page line put
+to Ethan with the wording rules above. Before that, the candidate's own issue-time check: forecast rain in place of
+archive rain on the same rows, from archived forecasts, so the Lab says how much the order loses. Archived forecasts come from
+Open-Meteo's historical forecast API and cost calls, so the request count is sized against the ration first.
