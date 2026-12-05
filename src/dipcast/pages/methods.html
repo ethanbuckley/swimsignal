@@ -8,28 +8,90 @@
 <link rel="preload" href="/static/fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* This page only: the contents list, as the Accuracy page draws it. */
-.toc { margin:20px 0 8px; }
-main.doc .toc h2 { font:600 var(--fs-note)/1.3 var(--font-text); color:var(--muted); margin:0 0 6px; }
-.toc ol { columns:2; column-gap:24px; margin:0; font-size:var(--fs-note); }
-.toc li { margin:3px 0; break-inside:avoid; }
-@media (max-width: 480px) { .toc ol { columns:1; } }
-/* From 1,100 px the contents list sits beside the text and stays in view as you read (29 October 2026):
-   the page was one 720 px column with empty paper either side. Its sections are main's 14 children. */
-@media (min-width: 1100px) {
-  main.doc { max-width:1084px; display:grid; grid-template-columns:minmax(0, 720px) 240px; column-gap:64px; align-items:start; }
-  main.doc > * { grid-column:1; }
-  main.doc > .toc { grid-column:2; grid-row:1 / span 20; position:sticky; top:24px; margin-top:8px; }
-  .toc ol { columns:1; }
+/* This page only (docs/DESIGN.md, "Method on the wide frame", 5 December 2026). The frame, the rail, the 30 px headings,
+   .rows and .steps are About's, in page.css; what follows is what Method adds to them. */
+/* With nothing beside it, the opening takes the text's 720 px rather than seven twelfths of the frame, so it lines up
+   with the text under it ("Six prose pages on the wide frame", 5 December 2026). */
+@media (min-width: 960px) { .opening > :only-child { grid-column: 1 / -1; max-width: 720px; } }
+/* In short across the frame, its four points two to a row from 960 px, between hairlines. Its heading is the
+   summary's 20 px, not a section's 30. */
+main.doc.wide .summary h2 { font-size: var(--fs-head); line-height: 1.25; border-top: 0; padding-top: 0; margin: 0 0 4px; }
+.summary ul { list-style: none; padding: 0; display: grid; gap: 0 48px; }
+@media (min-width: 960px) { .summary ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.summary li { margin: 0; padding: 12px 0 14px; border-top: 1px solid var(--line); }
+/* One column below 1,100 px, held to the screen: page.css gives .wide-body no column there, so the implicit one took the
+   tables' width (444 px at 320) and the page scrolled sideways. The tables scroll in their own boxes instead. */
+@media (max-width: 1099px) { .wide-body { grid-template-columns: minmax(0, 1fr); } }
+/* The contents stay in view on a phone ("Method and Accuracy fold their sections on a phone": the answer and the
+   contents are never folded), so below 1,100 px the rail is the list under In short, two columns from 481 px. */
+.rail ol { list-style: none; padding: 0; margin: 0; }
+@media screen and (max-width: 1099px) {
+  .rail { display: block; margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: var(--fs-note); }
+  .rail ol { columns: 2; column-gap: 24px; }
+  .rail li { break-inside: avoid; }
+}
+@media screen and (max-width: 480px) { .rail ol { columns: 1; } }
+/* A level's word in its text colour: in the table of bands and over each level's action. */
+td.lv { font-weight: 600; }
+/* Method's rows are its text, not notes: the four parts of a level run to 150 words, and at About's 15 px in half the
+   column they read as footnotes. One column, the definition at the body size. */
+main.doc .rows { grid-template-columns: minmax(0, 1fr); }
+main.doc .rows dd { font-size: var(--fs-body); line-height: 1.5; }
+td.lv.low, .rows .low dt { color: var(--k-low); }
+td.lv.moderate, .rows .moderate dt { color: var(--k-moderate); }
+td.lv.high, .rows .high dt { color: var(--k-high); }
+td.lv.veryhigh, .rows .veryhigh dt { color: var(--k-veryhigh); }
+/* Ruled lists whose items are paragraphs: the limits and each figure's test at the body's size, not the notes'. */
+main.doc.wide dl.fields dt { padding-top: 12px; }
+main.doc.wide dl.fields dd { font-size: var(--fs-body); padding-bottom: 6px; }
+/* A model's inputs, two to a row from 620 px, between hairlines. */
+ul.ins { list-style: none; padding: 0; display: grid; gap: 0 32px; }
+@media (min-width: 620px) { ul.ins { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+ul.ins li { margin: 0; padding: 8px 0 10px; border-top: 1px solid var(--line); font-size: var(--fs-note); line-height: 1.45; }
+/* Known failures and corrections as entries between hairlines, not bullets. */
+:is(#failures, #corrections) ul { list-style: none; padding: 0; }
+:is(#failures, #corrections) li { margin: 0; padding: 12px 0 14px; border-top: 1px solid var(--line); }
+/* Right now's example drawn to scale: 84 hours from 06:00, ten units an hour. The places below are the example's
+   hours over 84 (tests/test_methods_csv_prf.py works them out from config): its water arrives at 27.8 h, has passed
+   at 30.8 h and stops counting at 78.8 h. The drawing stretches to the column; its strokes do not. */
+figure.tl { margin: 24px 0 28px; }
+.tl-top, .tl-axis { position: relative; margin: 0; font-size: var(--fs-meta); line-height: 1.35; color: var(--muted); }
+.tl-top { height: 24px; }
+.tl-axis { height: 22px; margin-top: 6px; }
+.tl-top span, .tl-axis span { position: absolute; top: 0; white-space: nowrap; }
+.tl-top span { bottom: 0; padding-left: 6px; border-left: 1px solid var(--muted); }
+.tl-arr { left: 33.07%; }
+.tl-pass { left: 36.64%; transform: translateX(-50%); }
+.tl-gone { right: 6.22%; }
+.tl-box { position: relative; height: 96px; border-bottom: 1px solid var(--ink); }
+.tl-box svg { display: block; width: 100%; height: 100%; }
+.tl-area { fill: var(--brand-tint); }
+.tl-line { fill: none; stroke: var(--brand); stroke-width: 2; }
+.tl-tick { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.tl-spill { fill: var(--ink); }
+.tl-full, .tl-less { position: absolute; font-size: var(--fs-meta); line-height: 1.35; color: var(--ink); }
+.tl-full { left: 8px; top: 34px; }
+.tl-less { left: 52%; top: 4px; }
+figure.tl figcaption { margin-top: 8px; font-size: var(--fs-meta); line-height: 1.45; color: var(--muted); }
+/* Under 620 px the arrival may wrap to two lines. The three times below fit on one line at 320 px (measured). */
+@media (max-width: 619px) {
+  .tl-top { height: 40px; }
+  .tl-top span { white-space: normal; max-width: 66%; }
 }
 /* File names are long: on a phone they break rather than widen the page. */
 main.doc code { overflow-wrap:anywhere; }
-</style></head><body><a class="skip" href="#main">Skip to content</a>
+</style></head><body class="wide"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="/"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
 <nav aria-label="Site"><a href="/plan/">Plan a swim</a><a href="/saved/">Saved</a><a href="/verification">Accuracy</a><a href="/about">About</a><a class="desk-only" href="/clubs">For organisations</a></nav></header>
-<main class="doc" id="main" data-sections="fold">
+<main class="doc wide" id="main" data-sections="fold">
+<!-- Method on the 1,180 px frame (docs/DESIGN.md, "Method on the wide frame", 5 December 2026): the opening and In short
+     across it; the text at 720 px with the contents beside it from 1,100 px, and above the text on a phone. -->
+<div class="opening">
+<div>
 <h1>How the forecast is made</h1>
 <p class="lead">The method in plain words: what a risk level means, what goes into it and what does not, how it was tested, where it fails, and every correction made since September 2026. The live scores are on the <a href="/verification">Accuracy page</a>; the full technical account is in the project's <a href="https://github.com/ethanbuckley/swimsignal#method">README</a>.</p>
+</div>
+</div>
 
 <aside class="summary" aria-labelledby="short-h">
 <h2 id="short-h">In short</h2>
@@ -41,7 +103,8 @@ main.doc code { overflow-wrap:anywhere; }
 </ul>
 </aside>
 
-<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">On this page</h2><ol>
+<div class="wide-body">
+<nav class="rail" aria-label="On this page"><p>On this page</p><ol>
 <li><a href="#level">What a risk level means</a></li>
 <li><a href="#limits">What the forecast does not count</a></li>
 <li><a href="#how">How the forecast is made</a></li>
@@ -55,43 +118,46 @@ main.doc code { overflow-wrap:anywhere; }
 <li><a href="#failures">Known failures</a></li>
 <li><a href="#corrections">Corrections</a></li>
 </ol></nav>
+<div class="wide-text">
 
 <section id="level">
 <h2>What a risk level means</h2>
 <p>Each day at each spot gets one of four risk levels: low, moderate, high or very high risk. The risk level is the highest of these four things, each put in a band by the table below:</p>
 <div class="tw" tabindex="0" role="region" aria-label="What sets each risk level, scrolls sideways"><table>
 <tr><th>Risk level</th><th class="num">Sewage spill risk</th><th class="num">E. coli estimate</th><th>Rating and algae</th></tr>
-<tr><td>Low</td><td class="num">under 15</td><td class="num">under 10%</td><td></td></tr>
-<tr><td>Moderate</td><td class="num">15 to 40</td><td class="num">10% to 25%</td><td>Algae seen at intervals at the last check</td></tr>
-<tr><td>High</td><td class="num">40 to 70</td><td class="num">25% to 50%</td><td>Rated poor; or algae enough to be objectionable at the last check</td></tr>
-<tr><td>Very high</td><td class="num">70 or more</td><td class="num">50% or more</td><td></td></tr>
+<tr><td class="lv low">Low</td><td class="num">under 15</td><td class="num">under 10%</td><td></td></tr>
+<tr><td class="lv moderate">Moderate</td><td class="num">15 to 40</td><td class="num">10% to 25%</td><td>Algae seen at intervals at the last check</td></tr>
+<tr><td class="lv high">High</td><td class="num">40 to 70</td><td class="num">25% to 50%</td><td>Rated poor; or algae enough to be objectionable at the last check</td></tr>
+<tr><td class="lv veryhigh">Very high</td><td class="num">70 or more</td><td class="num">50% or more</td><td></td></tr>
 </table></div>
-<ul>
-<li><b>The sewage spill risk</b> is a 0–100 score for sewage from the monitored storm overflows upstream reaching the spot. The code and the data files call it the exposure index (<code>risk</code>, a fraction). Each overflow has a chance of spilling that day, from the spill model, and a weight from 0 to 1, for how far it is and how much the river dilutes it (see <a href="#how">below</a>). The index is 100 × (1 − the product, over the overflows, of 1 − chance × weight). If each chance × weight were the true chance of that spill arriving, this would be the chance that at least one arrives. The weights are modelled relative contribution weights, not measured and not calibrated chances, so combining them this way, as if they were probabilities, is an approximation: the index is a score built the way a chance is. It is not the chance of falling ill, or of a water sample failing.</li>
-<li><b>The E. coli estimate</b> is the chance that a water sample taken that day would have more than 900 E. coli per 100 ml. 900 is the figure the Environment Agency uses to rate an inland bathing water "sufficient", worked out over four seasons of samples. It is not a pass or fail test of one sample. The estimate counts on rivers with overflows upstream, from May to September only. From October to April the chance itself is not tested, so it does not set the risk level and is marked experimental. Where a winter word is shown, it says only whether today is higher or lower than usual at that place (below). Lakes do not get this chance: in season some lake pages give a likely reading and a range instead (below). A test in Wales found it far too high there (<a href="#ecoli">Test 3</a>).</li>
-<li><b>The Environment Agency's rating</b> applies at designated bathing waters. A water rated poor is at least high risk on every day.</li>
-<li><b>The algae check</b> is the Environment Agency sampler's look at the water at a designated bathing water. It counts for 14 days.</li>
-</ul>
+<dl class="rows">
+<div><dt>The sewage spill risk</dt><dd>A 0–100 score for sewage from the monitored storm overflows upstream reaching the spot. The code and the data files call it the exposure index (<code>risk</code>, a fraction). Each overflow has a chance of spilling that day, from the spill model, and a weight from 0 to 1, for how far it is and how much the river dilutes it (see <a href="#how">below</a>). The index is 100 × (1 − the product, over the overflows, of 1 − chance × weight). If each chance × weight were the true chance of that spill arriving, this would be the chance that at least one arrives. The weights are modelled relative contribution weights, not measured and not calibrated chances, so combining them this way, as if they were probabilities, is an approximation: the index is a score built the way a chance is. It is not the chance of falling ill, or of a water sample failing.</dd></div>
+<div><dt>The E. coli estimate</dt><dd>The chance that a water sample taken that day would have more than 900 E. coli per 100 ml. 900 is the figure the Environment Agency uses to rate an inland bathing water "sufficient", worked out over four seasons of samples. It is not a pass or fail test of one sample. The estimate counts on rivers with overflows upstream, from May to September only. From October to April the chance itself is not tested, so it does not set the risk level and is marked experimental. Where a winter word is shown, it says only whether today is higher or lower than usual at that place (below). Lakes do not get this chance: in season some lake pages give a likely reading and a range instead (below). A test in Wales found it far too high there (<a href="#ecoli">Test 3</a>).</dd></div>
+<div><dt>The Environment Agency's rating</dt><dd>It applies at designated bathing waters. A water rated poor is at least high risk on every day.</dd></div>
+<div><dt>The algae check</dt><dd>The Environment Agency sampler's look at the water at a designated bathing water. It counts for 14 days.</dd></div>
+</dl>
 <h3 id="both">How the sewage spill risk and the E. coli estimate fit together</h3>
 <p>The two are not separate. The sewage spill risk looks only at the monitored overflows upstream. The E. coli estimate is a second, statistical model, and the day's sewage spill risk is one of its inputs. Its other inputs are the rain at the spot in the 48 hours and the 24 hours before midday, whether the spot is a lake or a river, and the time of year. So the E. coli estimate already takes in the overflows, and adds the rain at the spot.</p>
 <p>The risk level does not mix the two. It takes whichever is in the higher band. They fail in different ways. The sewage spill risk cannot see runoff from farms, roads and drains, which rain washes in whatever the overflows do. The E. coli estimate was tested only on rivers from May to September. Taking the higher keeps a warning from either one. The cost is that a day can be raised by one of them while the other reads low.</p>
 <p>Where the E. coli estimate does not count, on lakes and from October to April, the sewage spill risk, the rating and the algae check set the risk level. The risk level for right now uses the live overflow status, the rating and the algae check. The E. coli estimate is made for whole days, so it does not count right now.</p>
 <!-- RIVER_WINTER_LINE -->
 <p>A spot with no monitored overflow upstream gets no sewage spill score and no E. coli estimate. Its risk level comes from the rating and the algae check, where they raise it: sufficient makes it moderate risk, poor makes it high risk, and algae at the last check make it moderate or high risk. Otherwise the risk level is a plain one, "No monitored overflow found upstream", the same words at a lake that the river network links to no monitored overflow. It does not mean no risk. An excellent or good rating leaves the plain risk level.</p>
-<p id="rain-word">At a river spot with no monitored overflow upstream, the page also says whether today's rain in the last two days is more than usual there, about usual or less. Usual is the middle third of that spot's own days from 2023 to 2026 in the same part of the year (October to April, or May to September). It is a word about rain and does not change the risk level. It was tested at Environment Agency river monitoring points with no overflow upstream, on 1,020 winter samples from 2012 to 2022 held back for the test: on days with more rain than usual, E. coli counts at a place tended to be higher (a correlation within each place of 0.50, where 0 is no order; 8 places on 5 lowland rivers in Lancashire, Suffolk, Wiltshire and Devon). None of those places was an upland stream like the spots that show the word, and none was a swim spot. On summer samples at 23 such places it was weaker (0.30), and that figure was worked out after those samples had been looked at. The test used the rain measured on the day, so the word is given for today only. <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/RAIN-WORD-NO-OVERFLOW-2026-11.md">The test</a>.</p>
-<p id="lake-word">At five lake bathing waters with no monitored overflow upstream (the Serpentine, the three Hampstead Heath ponds and Colwick Country Park's West Lake), the page says from May to September whether today's E. coli estimate is higher than usual for that lake, about usual or lower. The estimate is the lake model's most likely reading, from the rain at the lake in the last two days and the time of year; with nothing upstream monitored, rain and season are all it reads. Usual is the middle third of that lake's own May to September days from 2023 to 2026. Only its order was tested: on 1,373 Environment Agency samples from 2012 to 2022 at these lakes and two others like them (Cotswold Country Park and Henleaze Lake), which played no part in fitting the model, it put a lake's days in order with a correlation of 0.29 within each lake, where 0 is no order and the forecast's own E. coli chance scored &minus;0.02. That means it ranks two days at a lake the right way round about 6 times in 10. Its size was not shown to be right, so the page gives no figure, and it does not change the risk level. The test used rain measured on the day, so the word is given for today only. <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/LAKE-ORDER-NO-OVERFLOW-2026-11.md">The word</a> and <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/BENCH-READ-LAKE-RANGE-2026-11.md">the test</a>.</p>
+<p id="rain-word">At a river spot with no monitored overflow upstream, the page also says whether today's rain in the last two days is more than usual there, about usual or less. Usual is the middle third of that spot's own days from 2023 to 2026 in the same part of the year (October to April, or May to September). It is a word about rain and does not change the risk level.</p>
+<p>It was tested at Environment Agency river monitoring points with no overflow upstream, on 1,020 winter samples from 2012 to 2022 held back for the test: on days with more rain than usual, E. coli counts at a place tended to be higher (a correlation within each place of 0.50, where 0 is no order; 8 places on 5 lowland rivers in Lancashire, Suffolk, Wiltshire and Devon). None of those places was an upland stream like the spots that show the word, and none was a swim spot. On summer samples at 23 such places it was weaker (0.30), and that figure was worked out after those samples had been looked at. The test used the rain measured on the day, so the word is given for today only. <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/RAIN-WORD-NO-OVERFLOW-2026-11.md">The test</a>.</p>
+<p id="lake-word">At five lake bathing waters with no monitored overflow upstream (the Serpentine, the three Hampstead Heath ponds and Colwick Country Park's West Lake), the page says from May to September whether today's E. coli estimate is higher than usual for that lake, about usual or lower. The estimate is the lake model's most likely reading, from the rain at the lake in the last two days and the time of year; with nothing upstream monitored, rain and season are all it reads. Usual is the middle third of that lake's own May to September days from 2023 to 2026.</p>
+<p>Only its order was tested: on 1,373 Environment Agency samples from 2012 to 2022 at these lakes and two others like them (Cotswold Country Park and Henleaze Lake), which played no part in fitting the model, it put a lake's days in order with a correlation of 0.29 within each lake, where 0 is no order and the forecast's own E. coli chance scored &minus;0.02. That means it ranks two days at a lake the right way round about 6 times in 10. Its size was not shown to be right, so the page gives no figure, and it does not change the risk level. The test used rain measured on the day, so the word is given for today only. <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/LAKE-ORDER-NO-OVERFLOW-2026-11.md">The word</a> and <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/BENCH-READ-LAKE-RANGE-2026-11.md">the test</a>.</p>
 <!-- What to do at each level: the same words as src/dipcast/site/levels.js (ACTION and the lines
      beside it), which tests/site_actions.test.cjs checks. Health wording: sources in levels.js. -->
 <h3 id="actions">What to do at each risk level</h3>
 <p>Under its risk level, a spot's page says in one line what to do. NSW Beachwatch, which forecasts pollution at beaches in New South Wales, gives an action with each of its levels in the same way. The lines are SwimSignal's own words, drawn from the sources below. They are general advice for swimmers, not medical advice. None of them says the water is safe: check the signs at the water before you swim.</p>
-<dl class="fields">
-<dt>Low risk</dt><dd>Usual care: cover cuts, try not to swallow water and wash your hands before eating.</dd>
-<dt>Moderate risk</dt><dd>Take more care: young children, older people and anyone with a weakened immune system may want a lower day or spot.</dd>
-<dt>High risk</dt><dd>Better to choose a lower day or spot. If you do swim, try not to swallow any water.</dd>
-<dt>Very high risk</dt><dd>Avoid swimming here: choose a lower day or spot. The page names the day, as in "Avoid swimming here tomorrow".</dd>
-<dt>Rated poor, where the rating sets the risk level</dt><dd>Choose a spot with a better rating if you can.</dd>
-<dt>Algae at the last check, where they set the risk level</dt><dd>Stay out of any scum or bloom, and keep children and dogs away: toxic algae look like harmless ones.</dd>
-<dt>No level: no monitored overflow found upstream, no river or beck draining into the lake, or no forecast</dt><dd>After heavy rain, wait a couple of days before swimming if you can.</dd>
+<dl class="rows">
+<div class="low"><dt>Low risk</dt><dd>Usual care: cover cuts, try not to swallow water and wash your hands before eating.</dd></div>
+<div class="moderate"><dt>Moderate risk</dt><dd>Take more care: young children, older people and anyone with a weakened immune system may want a lower day or spot.</dd></div>
+<div class="high"><dt>High risk</dt><dd>Better to choose a lower day or spot. If you do swim, try not to swallow any water.</dd></div>
+<div class="veryhigh"><dt>Very high risk</dt><dd>Avoid swimming here: choose a lower day or spot. The page names the day, as in "Avoid swimming here tomorrow".</dd></div>
+<div><dt>Rated poor, where the rating sets the risk level</dt><dd>Choose a spot with a better rating if you can.</dd></div>
+<div><dt>Algae at the last check, where they set the risk level</dt><dd>Stay out of any scum or bloom, and keep children and dogs away: toxic algae look like harmless ones.</dd></div>
+<div><dt>No level: no monitored overflow found upstream, no river or beck draining into the lake, or no forecast</dt><dd>After heavy rain, wait a couple of days before swimming if you can.</dd></div>
 </dl>
 <details class="fold"><summary>The sources, read on 4 October 2026</summary>
 <ul>
@@ -111,11 +177,11 @@ main.doc code { overflow-wrap:anywhere; }
 <h2>What the forecast does not count</h2>
 <p>The forecast counts sewage from the monitored storm overflows upstream, and the rain that makes them spill. At a designated bathing water the risk level also takes in the Environment Agency's rating and its sampler's algae check. Other things foul the water too. The forecast does not count the ones below.</p>
 <dl class="fields">
-<dt>Runoff from farmland and roads</dt><dd>Rain washes muck from fields and grazing livestock, and dirt from roads and drains, into rivers and lakes. It does so whatever the overflows do. The sewage spill risk does not see it. On rivers from May to September the E. coli estimate counts it only as an average, from the rain at the spot and the time of year. It knows nothing about a particular field, herd or drain. At the nine bathing waters where every real spill is known, eight of them lakes, most E. coli spikes did not come from overflows (see <a href="#failures">known failures</a>). What you can do: after heavy rain, wait a couple of days before swimming if you can. A spot's page gives the rain there in the last two days, and names the wettest day ahead.</dd>
-<dt>Treated sewage from sewage works</dt><dd>A sewage works lets its treated sewage into a river all the time, as its permit allows. Treatment takes out most of the bacteria, not all of them. A storm overflow is a different outlet: it lets out sewage that has not been fully treated, in wet weather or when the system is overloaded. The forecast counts only the storm overflows. The sewage spill risk does not see the treated sewage at all. On rivers from May to September the E. coli estimate counts it only as part of an average, as it does runoff. What you can do: a spot's list of overflows names any sewage works upstream with a storm overflow. Its treated sewage usually reaches the same water every day, whatever the risk level.</dd>
-<dt>Wildlife and other bathers</dt><dd>Birds, dogs and other animals at the water add bacteria. So do people in it. Nothing in the forecast counts them. What you can do: check the signs at the water before you swim, and try not to swallow any water.</dd>
-<dt>Wind and mixing on a lake</dt><dd>In a lake, the wind decides where river water goes. It can hold an overflow's water along one shore, or carry it away. How a lake mixes also changes with the season. The forecast uses neither. Across the spot's own lake it moves water at one fixed speed, 0.05 m a second, by the shortest way through the water, and thins it by the lake's area alone. Since 14 October 2026 a lake the water crosses on the way is treated another way: as a lake that mixes fully and holds the water for its residence time, as set out <a href="#weight">below</a>. About 93% of a spill's bacteria die while Grasmere holds them. So Grasmere's treatment works counts at Rydal Water with a weight of 0.018, where it has 0.31 at Grasmere itself. The rule before 11 October 2026 crossed Grasmere as if it were river. On today's settings it would give 0.25 at Rydal Water. Full mixing is an assumption. The wind, a flood or a lake layered in summer can carry a spill through faster, or hold it along one shore. What you can do: if a local testing group samples the water at your lake, use its latest results. They are measurements, which this forecast is not.</dd>
-<dt id="dry-weather">Spills in dry weather</dt><dd>An overflow can spill without rain, from a blockage, a failed pump or groundwater getting into the sewer. The live feeds show such a spill, so it counts right now from the moment it starts. The forecast for the days ahead works from rain and each overflow's past record, so it cannot see one coming. Some overflows spill in dry weather year after year. Beside one of those, a spot's page says how often, as in "Spilled on 48 of 94 dry days in 2025 (EA records)". It shows an overflow with at least 10 such days that were at least a fifth of its dry days that year. A dry day there has under 0.25 mm of rain on the day and on each of the two days before, in the ERA5-Land rain for a grid square about 10 km across. That is the Environment Agency's threshold with one more day, not the Environment Agency's own check, which uses rain gauges and radar. A day with a spill that started in wet weather and was still running is left out. The count comes from the Environment Agency's records of each spill's start and stop, which it has not formally verified, and companies record spills differently, so counts are best compared within one company. The records do not say why an overflow spilled, and a spill in dry weather is not a proven breach of its permit. The count does not change the forecast: a test found that the history adds nothing to it (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/DRY-WEATHER-SPILLS-TEST-2026-10.md">the test</a>). What you can do: look at the spot's page on the day you swim, not only days before.</dd>
+<dt>Runoff from farmland and roads</dt><dd><p>Rain washes muck from fields and grazing livestock, and dirt from roads and drains, into rivers and lakes. It does so whatever the overflows do. The sewage spill risk does not see it. On rivers from May to September the E. coli estimate counts it only as an average, from the rain at the spot and the time of year. It knows nothing about a particular field, herd or drain. At the nine bathing waters where every real spill is known, eight of them lakes, most E. coli spikes did not come from overflows (see <a href="#failures">known failures</a>).</p><p><b>What you can do:</b> after heavy rain, wait a couple of days before swimming if you can. A spot's page gives the rain there in the last two days, and names the wettest day ahead.</p></dd>
+<dt>Treated sewage from sewage works</dt><dd><p>A sewage works lets its treated sewage into a river all the time, as its permit allows. Treatment takes out most of the bacteria, not all of them. A storm overflow is a different outlet: it lets out sewage that has not been fully treated, in wet weather or when the system is overloaded. The forecast counts only the storm overflows. The sewage spill risk does not see the treated sewage at all. On rivers from May to September the E. coli estimate counts it only as part of an average, as it does runoff.</p><p><b>What you can do:</b> a spot's list of overflows names any sewage works upstream with a storm overflow. Its treated sewage usually reaches the same water every day, whatever the risk level.</p></dd>
+<dt>Wildlife and other bathers</dt><dd><p>Birds, dogs and other animals at the water add bacteria. So do people in it. Nothing in the forecast counts them.</p><p><b>What you can do:</b> check the signs at the water before you swim, and try not to swallow any water.</p></dd>
+<dt>Wind and mixing on a lake</dt><dd><p>In a lake, the wind decides where river water goes. It can hold an overflow's water along one shore, or carry it away. How a lake mixes also changes with the season. The forecast uses neither. Across the spot's own lake it moves water at one fixed speed, 0.05 m a second, by the shortest way through the water, and thins it by the lake's area alone.</p><p>Since 14 October 2026 a lake the water crosses on the way is treated another way: as a lake that mixes fully and holds the water for its residence time, as set out <a href="#weight">below</a>. About 93% of a spill's bacteria die while Grasmere holds them. So Grasmere's treatment works counts at Rydal Water with a weight of 0.018, where it has 0.31 at Grasmere itself. The rule before 11 October 2026 crossed Grasmere as if it were river. On today's settings it would give 0.25 at Rydal Water. Full mixing is an assumption. The wind, a flood or a lake layered in summer can carry a spill through faster, or hold it along one shore.</p><p><b>What you can do:</b> if a local testing group samples the water at your lake, use its latest results. They are measurements, which this forecast is not.</p></dd>
+<dt id="dry-weather">Spills in dry weather</dt><dd><p>An overflow can spill without rain, from a blockage, a failed pump or groundwater getting into the sewer. The live feeds show such a spill, so it counts right now from the moment it starts. The forecast for the days ahead works from rain and each overflow's past record, so it cannot see one coming.</p><p>Some overflows spill in dry weather year after year. Beside one of those, a spot's page says how often, as in "Spilled on 48 of 94 dry days in 2025 (EA records)". It shows an overflow with at least 10 such days that were at least a fifth of its dry days that year. A dry day there has under 0.25 mm of rain on the day and on each of the two days before, in the ERA5-Land rain for a grid square about 10 km across. That is the Environment Agency's threshold with one more day, not the Environment Agency's own check, which uses rain gauges and radar. A day with a spill that started in wet weather and was still running is left out.</p><p>The count comes from the Environment Agency's records of each spill's start and stop, which it has not formally verified, and companies record spills differently, so counts are best compared within one company. The records do not say why an overflow spilled, and a spill in dry weather is not a proven breach of its permit. The count does not change the forecast: a test found that the history adds nothing to it (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/DRY-WEATHER-SPILLS-TEST-2026-10.md">the test</a>).</p><p><b>What you can do:</b> look at the spot's page on the day you swim, not only days before.</p></dd>
 </dl>
 </section>
 
@@ -123,46 +189,80 @@ main.doc code { overflow-wrap:anywhere; }
 <h2>How the forecast is made</h2>
 <h3>Which overflows reach the spot</h3>
 <p>SwimSignal follows the river network upstream from the spot, up to 60 km along the rivers. The network is Ordnance Survey's OS Open Rivers: 193,040 stretches of river, each with a direction of flow, including the lines that run through lakes. A listed spot sits on the nearest stretch that carries its river's name. Each storm overflow is placed on the stretch nearest its outfall, within 1.5 km. An overflow whose water reaches the spot counts; one on another branch does not.</p>
-<p>The network has breaks. At some weirs, mills and culverts a river stops short of where it carries on, and some stretches are drawn flowing the wrong way. Water that reaches a break goes no further, so an overflow above it does not count below it. SwimSignal mends the breaks it can find by rule each time it loads the network. A river that stops is joined to the next stretch of the same name within 600 m. A stretch drawn flowing into a dead end is turned round when the river carries on, under the same name, from its other end. A few more breaks are mended by hand. Until 11 October 2026 the Hampshire Avon stopped at Ratfyn, by Amesbury, so the overflows from Pewsey down to Ratfyn did not count at Salisbury; the Windrush, the Thame, the Perry and the Test had breaks too. Breaks that no rule finds are still there.</p>
+<p>The network has breaks. At some weirs, mills and culverts a river stops short of where it carries on, and some stretches are drawn flowing the wrong way. Water that reaches a break goes no further, so an overflow above it does not count below it.</p>
+<p>SwimSignal mends the breaks it can find by rule each time it loads the network. A river that stops is joined to the next stretch of the same name within 600 m. A stretch drawn flowing into a dead end is turned round when the river carries on, under the same name, from its other end. A few more breaks are mended by hand. Until 11 October 2026 the Hampshire Avon stopped at Ratfyn, by Amesbury, so the overflows from Pewsey down to Ratfyn did not count at Salisbury; the Windrush, the Thame, the Perry and the Test had breaks too. Breaks that no rule finds are still there.</p>
 <p>The 60 km is a fixed limit set in the code, not fitted to data. At the 0.2 m a second assumed below, water takes about 83 hours to travel 60 km. In that time over 90% of the bacteria die, since 90% die in 72 hours. So an overflow further up would count for less than a tenth of its chance of spilling, before any dilution.</p>
 <h3>How likely each overflow is to spill</h3>
-<p>For each overflow and day, a model gives the chance of a discharge. It uses the rain at the overflow that day and the two days before, the totals over 3, 7 and 30 days, how wet the ground already is, the heaviest rain in 1, 3 and 6 hours, the time of year, and how often that overflow spilled the year before (from the Environment Agency's annual returns). More rain can never lower the chance. The model learned from United Utilities' overflows, because only United Utilities publishes its past spills one by one, with their start and end. It was fitted on 2023 and 2024 and tested on 2025 (<a href="#holdout">Test 1</a>). Then it was fitted again on all three years, 2023 to 2025, and that refit is the model the site runs. For United Utilities' overflows the forecast is also moved towards each one's own record.</p>
+<p>For each overflow and day, a model gives the chance of a discharge. It uses:</p>
+<ul class="ins">
+<li>the rain at the overflow that day and the two days before</li>
+<li>the totals over 3, 7 and 30 days</li>
+<li>how wet the ground already is</li>
+<li>the heaviest rain in 1, 3 and 6 hours</li>
+<li>the time of year</li>
+<li>how often that overflow spilled the year before (from the Environment Agency's annual returns)</li>
+</ul>
+<p>More rain can never lower the chance. The model learned from United Utilities' overflows, because only United Utilities publishes its past spills one by one, with their start and end. It was fitted on 2023 and 2024 and tested on 2025 (<a href="#holdout">Test 1</a>). Then it was fitted again on all three years, 2023 to 2025, and that refit is the model the site runs. For United Utilities' overflows the forecast is also moved towards each one's own record.</p>
 <p>The rain is Open-Meteo's forecast, which for England is the Met Office's. Forecast rain has errors that grow with each day ahead, so each day ahead gets its own correction, fitted on 2025.</p>
 <p id="band">On a listed spot's page, days 3 to 5 can carry a thin line across the day's bar. It runs from the lowest to the highest sewage spill risk that three other rain forecasts give: the members of the Met Office's MOGREPS-UK ensemble, a set of forecasts each started from slightly different weather, through the same model. A long line means the forecasts disagree about the rain. It is the range of three forecasts, not a 90% range, and it changes nothing else: the level, the bar and the alerts use the main forecast. Whether a long line marks the days the forecast goes wrong is being tested over four weeks of live forecasts, stated before any were scored (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/ENSEMBLE-RAIN-TEST-2026-11.md">the test</a>). If it does not, the line comes off. There is no line where the three agree, where they do not reach the day, or where the E. coli estimate, a poor rating or algae sets the level.</p>
 <h3 id="weight">Each overflow's weight</h3>
 <p>Each overflow gets a weight from 0 to 1: a modelled relative contribution weight, for how much a spill there counts at the spot. It is neither a measured bacterial concentration nor a calibrated chance of contamination, and pages show it as a percentage ("22% weight"). It is two factors, each from 0 to 1, multiplied together, both from the transport assumptions below.</p>
-<ul>
-<li><b>Die-off.</b> Sewage takes time to travel down the river: SwimSignal assumes 0.2 m a second on rivers and 0.05 m a second across the spot's own lake, by the shortest way through the lake's water, not a straight line over land. On the way, bacteria die off: 90% in 72 hours. The first factor is the part the model assumes is still alive when the water reaches the spot.</li>
-<li><b>Dilution.</b> An overflow on a small stream counts for less at a big river than one on the river itself. Dilution is measured by how much river lies upstream of each point, a stand-in for flow. The second factor is the length of river upstream of the overflow over the length upstream of the spot, with 5 km added to each, at most 1, and then its square root. On a lake it is cut further by the lake's area: halved for a lake of 5 km², and more for a bigger one.</li>
-</ul>
-<p>A lake that water crosses before it reaches the spot is treated by how long it holds its water: its residence time, the lake's volume over its outflow. Residence times come from HydroLAKES, a global lake database (CC BY 4.0), for 282 of the Environment Agency's 564 mapped lakes in England; its volumes are mostly modelled, not measured. Overflows spill in wet weather, when more water flows through a lake, so each time is divided by how much higher the flow is on spill days than on average. That ratio is the median over 2023 to 2025 at the nearest Environment Agency flow gauge. It is 2.2 for Grasmere, and from 1.2 to 2.2 for the gauged Lake District lakes. A lake with no gauge takes the median of the lakes that have one, 1.9. Grasmere then holds its water for about 17 days. Bacteria lose 90% in 72 hours, so about 7% of a spill leaves the lake alive. In general the share is 1 / (1 + 0.032 × the residence time in hours). The survivors take about 29 hours to come out. A mapped lake without a residence time, such as Elter Water, is crossed at 0.05 m a second and cut by its area. A mill pond or weir pool on a river counts as river. The rule assumes the lake mixes fully, and the spill-day flow is a median, so a river in flood, or a lake layered in summer, can carry a spill through faster than this. Each change was tested against Environment Agency samples before it was made (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/LAKE-PATH-TEST-2026-10.md">first test</a>, <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/LAKE-RESIDENCE-TEST-2026-10.md">second</a>, <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/LAKE-RESIDENCE-SPILL-2026-10.md">third</a>). They did no harm, but few sampled bathing waters lie below a lake, so the samples could not show that they help.</p>
+<dl class="rows">
+<div><dt>Die-off</dt><dd>Sewage takes time to travel down the river: SwimSignal assumes 0.2 m a second on rivers and 0.05 m a second across the spot's own lake, by the shortest way through the lake's water, not a straight line over land. On the way, bacteria die off: 90% in 72 hours. The first factor is the part the model assumes is still alive when the water reaches the spot.</dd></div>
+<div><dt>Dilution</dt><dd>An overflow on a small stream counts for less at a big river than one on the river itself. Dilution is measured by how much river lies upstream of each point, a stand-in for flow. The second factor is the length of river upstream of the overflow over the length upstream of the spot, with 5 km added to each, at most 1, and then its square root. On a lake it is cut further by the lake's area: halved for a lake of 5 km², and more for a bigger one.</dd></div>
+</dl>
+<p>A lake that water crosses before it reaches the spot is treated by how long it holds its water: its residence time, the lake's volume over its outflow. Residence times come from HydroLAKES, a global lake database (CC BY 4.0), for 282 of the Environment Agency's 564 mapped lakes in England; its volumes are mostly modelled, not measured.</p>
+<p>Overflows spill in wet weather, when more water flows through a lake, so each time is divided by how much higher the flow is on spill days than on average. That ratio is the median over 2023 to 2025 at the nearest Environment Agency flow gauge. It is 2.2 for Grasmere, and from 1.2 to 2.2 for the gauged Lake District lakes. A lake with no gauge takes the median of the lakes that have one, 1.9. Grasmere then holds its water for about 17 days. Bacteria lose 90% in 72 hours, so about 7% of a spill leaves the lake alive. In general the share is 1 / (1 + 0.032 × the residence time in hours). The survivors take about 29 hours to come out.</p>
+<p>A mapped lake without a residence time, such as Elter Water, is crossed at 0.05 m a second and cut by its area. A mill pond or weir pool on a river counts as river. The rule assumes the lake mixes fully, and the spill-day flow is a median, so a river in flood, or a lake layered in summer, can carry a spill through faster than this. Each change was tested against Environment Agency samples before it was made (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/LAKE-PATH-TEST-2026-10.md">first test</a>, <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/LAKE-RESIDENCE-TEST-2026-10.md">second</a>, <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/LAKE-RESIDENCE-SPILL-2026-10.md">third</a>). They did no harm, but few sampled bathing waters lie below a lake, so the samples could not show that they help.</p>
 <p>The sewage spill risk then combines each overflow's weight with its chance of spilling, as set out <a href="#level">above</a>. For a day ahead, each overflow's chance of spilling is moved later by its travel time, so a spill counts on the day its water should arrive.</p>
 <h3>Right now</h3>
 <p>Right now comes from the water companies' live feeds, not the rain. A spill counts at its full weight from the moment it starts, even before its water reaches the spot. It keeps its full weight until its water has passed the spot: the end of the spill plus the travel time. After that it counts for less as the bacteria die off, and for 48 hours after its water has passed.</p>
 <p>An example. An overflow 20 km upstream starts to spill at 06:00 and stops at 09:00. At 0.2 m a second its water takes about 28 hours to reach the spot. So:</p>
-<ul>
+<ol class="steps">
 <li>At 06:00 the risk level for right now rises, though the water will not arrive until about 10:00 the next day. It does not wait for the water to arrive.</li>
 <li>While at least half of the risk right now is water still on its way, the spot's page says when it should arrive: here, about 10:00 the next day.</li>
 <li>The last of the spill's water passes the spot at about 13:00 the next day. Until then it counts at its full weight.</li>
 <li>After that it counts for less, a tenth as much after 72 hours, and not at all from 13:00 two days later.</li>
-</ul>
+</ol>
+<figure class="tl">
+<p class="tl-top" aria-hidden="true"><span class="tl-arr">Water arrives, about 10:00 next day</span></p>
+<div class="tl-box" aria-hidden="true">
+<svg viewBox="0 0 840 100" preserveAspectRatio="none" focusable="false">
+<path class="tl-area" d="M0 100V2H307.8L327.8 8.1L347.8 13.8L367.8 19.1L387.8 24.1L407.8 28.8L427.8 33.2L447.8 37.4L467.8 41.3L487.8 44.9L507.8 48.3L527.8 51.5L547.8 54.5L567.8 57.3L587.8 60L607.8 62.5L627.8 64.8L647.8 67L667.8 69L687.8 70.9L707.8 72.7L727.8 74.4L747.8 76L767.8 77.5L787.8 78.9V100Z"/>
+<line class="tl-tick" x1="277.8" y1="0" x2="277.8" y2="100" vector-effect="non-scaling-stroke"/>
+<path class="tl-line" d="M0 2H307.8L327.8 8.1L347.8 13.8L367.8 19.1L387.8 24.1L407.8 28.8L427.8 33.2L447.8 37.4L467.8 41.3L487.8 44.9L507.8 48.3L527.8 51.5L547.8 54.5L567.8 57.3L587.8 60L607.8 62.5L627.8 64.8L647.8 67L667.8 69L687.8 70.9L707.8 72.7L727.8 74.4L747.8 76L767.8 77.5L787.8 78.9V100H840" vector-effect="non-scaling-stroke"/>
+<rect class="tl-spill" x="0" y="94" width="30" height="6"/>
+</svg>
+<span class="tl-full">Full weight</span>
+<span class="tl-less">Counts for less</span>
+</div>
+<p class="tl-axis" aria-hidden="true"><span>06:00</span><span class="tl-pass">13:00 next day</span><span class="tl-gone">48 hours later</span></p>
+<figcaption>The example, drawn to scale: how much the spill counts right now, hour by hour, from 06:00 on the day it starts. The dark bar along the bottom is the spill, 06:00 to 09:00. Times are rounded to the hour.</figcaption>
+</figure>
 <p>The live feed shows any discharge its monitor records, whatever the cause. Spills in dry weather are under <a href="#limits">what the forecast does not count</a>.</p>
 <h3>The E. coli estimate</h3>
-<p>A statistical model fitted to 1,502 Environment Agency samples at 31 inland bathing waters from 2024 to 2026. It uses the rain at the spot in the 48 and 24 hours before midday, the day's sewage spill risk, whether the spot is a lake or a river, and the time of year. Rain explains most of what it gets right. The sewage spill risk adds a little on rivers, and nothing on lakes.</p>
+<p>A statistical model fitted to 1,502 Environment Agency samples at 31 inland bathing waters from 2024 to 2026. It uses:</p>
+<ul class="ins">
+<li>the rain at the spot in the 48 and 24 hours before midday</li>
+<li>the day's sewage spill risk</li>
+<li>whether the spot is a lake or a river</li>
+<li>the time of year</li>
+</ul>
+<p>Rain explains most of what it gets right. The sewage spill risk adds a little on rivers, and nothing on lakes.</p>
 <p>On rivers the estimate also uses how wet the ground was: soil moisture 9 to 27 cm down, from ECMWF's forecast model via Open-Meteo, at midnight (UTC) on the day the forecast is made, kept for every day shown. On river samples it was not fitted to, in Wales and on Wessex Water's rivers, it did better than the estimate without it (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/SOIL-MOISTURE-RIVERS-TEST-2026-11.md">the test</a>). The gain is in the estimate's overall level, not in picking out the worse days at one site. Lakes do not use it, because there it did slightly worse. Where a river spot has no soil moisture, its estimate is made without it. The 2027 bathing season's samples are its next check, stated in advance.</p>
 <p>The samples are used both to fit the model and to test it. The model the site uses is fitted on all of them. To test it, the model is fitted again with a year, a site, or the later years left out, and scored on the samples it did not see. That is <a href="#ecoli">Test 3</a>.</p>
 </section>
 
 <section id="sources">
 <h2>Where the data comes from</h2>
-<ul>
-<li><b>Overflows spilling now:</b> the water companies' live feeds in England, via the National Storm Overflow Hub; in the Scotland trial, Scottish Water's own live feed.</li>
-<li><b>Each overflow's yearly record:</b> the Environment Agency's annual returns of storm overflow spills.</li>
-<li><b>Past spills, one by one:</b> United Utilities' records for 2023 to 2025, via Stream, to train and test the spill model.</li>
-<li><b>Rain:</b> Open-Meteo's forecasts, which for England are the Met Office's; ERA5-Land reanalysis for training.</li>
-<li><b>Rivers:</b> Ordnance Survey's OS Open Rivers.</li>
-<li><b>Water samples, ratings and algae checks:</b> the Environment Agency's bathing-water data and its Water Quality Explorer.</li>
-</ul>
+<dl class="rows">
+<div><dt>Overflows spilling now</dt><dd>The water companies' live feeds in England, via the National Storm Overflow Hub; in the Scotland trial, Scottish Water's own live feed.</dd></div>
+<div><dt>Each overflow's yearly record</dt><dd>The Environment Agency's annual returns of storm overflow spills.</dd></div>
+<div><dt>Past spills, one by one</dt><dd>United Utilities' records for 2023 to 2025, via Stream, to train and test the spill model.</dd></div>
+<div><dt>Rain</dt><dd>Open-Meteo's forecasts, which for England are the Met Office's; ERA5-Land reanalysis for training.</dd></div>
+<div><dt>Rivers</dt><dd>Ordnance Survey's OS Open Rivers.</dd></div>
+<div><dt>Water samples, ratings and algae checks</dt><dd>The Environment Agency's bathing-water data and its Water Quality Explorer.</dd></div>
+</dl>
 <p>Every source, with its credit and licence, is in the <a href="/terms#data">terms of use</a>. The files the site is built from are on the <a href="/data">data page</a>.</p>
 </section>
 
@@ -211,14 +311,16 @@ main.doc code { overflow-wrap:anywhere; }
 <tr><td></td><td>The E. coli estimate</td><td class="num">0.082</td><td class="num">0.81</td><td class="num">0.80</td><td class="num">0.59</td></tr>
 </table></div>
 <p class="small muted">The Brier score is the mean squared difference between a probability and what happened (1 or 0): lower is better, 0 is perfect. AUC is how often a bad day is ranked above a clean one: 0.5 is chance, 1 is perfect. Skill is how far below the long-run rate's Brier score a forecast gets: 0 is no better, 1 is perfect.</p>
-<p>On rivers the estimate scores better than rain alone in every test, by 5% to 10% of the Brier score. That gain is small. With a site left out, or in the forward test, its 95% interval lies above zero however the samples are resampled. With a year left out it holds when the samples are resampled by site or by site and week, but not by calendar week, since one storm hits many sites at once. Against rain and the time of year together, which isolates what the overflows add, the gain holds however the samples are resampled, with a year or a site left out. Until 17 October 2026 these gains were about half as large, and with a year or a site left out none of them cleared zero: that day the transport settings were fitted to these samples (<a href="#rough">see below</a>), and the estimate refitted on the new figures. On lakes neither does reliably better than chance, which is why the estimate is not shown for lakes. The sewage spill risk does tell which sites are polluted: averaged over the samples, it ranks the sites' average E. coli with a rank correlation of 0.76, where average rainfall gets −0.23. From <code>data/processed/ecoli_model_eval.json</code> and <code>ecoli_validation_combined.json</code>.</p>
+<p>On rivers the estimate scores better than rain alone in every test, by 5% to 10% of the Brier score. That gain is small. With a site left out, or in the forward test, its 95% interval lies above zero however the samples are resampled. With a year left out it holds when the samples are resampled by site or by site and week, but not by calendar week, since one storm hits many sites at once. Against rain and the time of year together, which isolates what the overflows add, the gain holds however the samples are resampled, with a year or a site left out.</p>
+<p>Until 17 October 2026 these gains were about half as large, and with a year or a site left out none of them cleared zero: that day the transport settings were fitted to these samples (<a href="#rough">see below</a>), and the estimate refitted on the new figures. On lakes neither does reliably better than chance, which is why the estimate is not shown for lakes. The sewage spill risk does tell which sites are polluted: averaged over the samples, it ranks the sites' average E. coli with a rank correlation of 0.76, where average rainfall gets −0.23. From <code>data/processed/ecoli_model_eval.json</code> and <code>ecoli_validation_combined.json</code>.</p>
 <p>Some AUCs in the table are under 0.5. That comes from the test, not from a forecast that ranks the wrong way round. Each year or site is predicted by a model fitted without it. The rate for rivers and lakes is then one figure in each part of the test, the rate of the other years or sites. Leaving out a dirty year or site lowers that rate, so its samples get the lowest figure, and the pooled ranking runs backwards. The same effect is the likely reason for the low lake figures, where the other inputs change the estimate little.</p>
 <p>In Wales the estimate was tested before any Welsh figure was shown, on 10 October 2026. It was checked against 185 river samples taken by Natural Resources Wales on the Wye and the Tywi, 2023 to 2026, 11 of them over 900. It was far too high: it averaged 32%, where 5.9% of the samples were over 900. Its Brier skill against England's river rate was −0.76, worse than that flat rate. So the estimate is not shown in Wales. The sewage spill risk under it did rank the Welsh samples, but 11 samples over 900 are too few to say more (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/WALES-PLAN-2026-10.md">the Wales plan</a>, task W10).</p>
 </section>
 
 <section id="live">
 <h2>Live scoring</h2>
-<p>Every forecast the site issues is logged. Once a day has passed, each overflow's forecast for it is scored against what the water company's live feed showed. The forecast scored is the latest one issued by 08:00 on the day it was made: what a swimmer planning the day would have seen. An overflow-day counts as "no spill" only if the feed saw that overflow at least six times that day, with no gap longer than 8 hours, and once the next day; a gap is a missing observation, not a dry day. South West Water's overflows are scored from 5 October 2026: until 4 October the site did not read the times its feed carries (see the corrections below). Each scored row is one forecast, for one overflow on one day, made from four days ahead to the morning itself, so an overflow-day is scored up to five times. Each E. coli estimate is scored against Environment Agency samples taken that day, using the last forecast issued before the sample.</p>
+<p>Every forecast the site issues is logged. Once a day has passed, each overflow's forecast for it is scored against what the water company's live feed showed. The forecast scored is the latest one issued by 08:00 on the day it was made: what a swimmer planning the day would have seen. An overflow-day counts as "no spill" only if the feed saw that overflow at least six times that day, with no gap longer than 8 hours, and once the next day; a gap is a missing observation, not a dry day.</p>
+<p>South West Water's overflows are scored from 5 October 2026: until 4 October the site did not read the times its feed carries (see the corrections below). Each scored row is one forecast, for one overflow on one day, made from four days ahead to the morning itself, so an overflow-day is scored up to five times. Each E. coli estimate is scored against Environment Agency samples taken that day, using the last forecast issued before the sample.</p>
 <p>The scores are on the <a href="/verification#live-scoring">Accuracy page</a>, with every scored forecast as a file anyone can download and recompute from. The Accuracy page also sets the E. coli estimate beside the Environment Agency's own daily risk prediction at the inland bathing waters, on the same samples. How the May to September 2027 season will be scored is written down in advance, in a <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/PREREGISTRATION-2027.md">protocol</a> that does not change once the season starts.</p>
 <p>The same forecasts are also counted as warnings, at the site's High risk line, where alerts are sent. For the spill forecast that is a 40% chance that an overflow spills, the chance at which a spot beside it reads High risk. For the E. coli estimate it is 25%, on rivers only. Each forecast is then a hit, a miss, a false alarm or a correct quiet day. The share of forecasts that were right is always shown beside the share that saying "no" every time would get right. Spills are rare, so that alone is right on most days.</p>
 <p>The Accuracy page also shows whether the forecast was made, from the pipeline's own logs: runs against the 48 a day the schedule asks for, the longest wait between runs, the days with a forecast out by 08:00, how often each company's feed returned nothing, and, from a run log kept since this was added, how many spots got a forecast in each run.</p>
@@ -226,9 +328,11 @@ main.doc code { overflow-wrap:anywhere; }
 
 <section id="watertemp">
 <h2>The water temperature estimate</h2>
-<p>River spots show an estimate of the water temperature. It is not part of the pollution level. From May to September it is the tested model below. A model turns the air temperature over the last 30 days at the spot, taken from the same forecast as its rain, into a water temperature, using the date, the river's size and the land's height. It was trained on Environment Agency temperature samples from 2000 to 2022, with the Met Office's HadUK-Grid air temperatures. It was then tested once, on 3,798 rivers it had not seen, from 2023 to 2025, with the test's rules written down first (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/WATER-TEMPERATURE-MODEL-TEST-2026-10.md">the test</a>). It was typically within 1.6 °C, and closer than both simple guesses: the usual temperature for the date, and the last 7 days' air. The page says "typically within 2 °C", the limit set before the test.</p>
+<p>River spots show an estimate of the water temperature. It is not part of the pollution level. From May to September it is the tested model below. A model turns the air temperature over the last 30 days at the spot, taken from the same forecast as its rain, into a water temperature, using the date, the river's size and the land's height.</p>
+<p>It was trained on Environment Agency temperature samples from 2000 to 2022, with the Met Office's HadUK-Grid air temperatures. It was then tested once, on 3,798 rivers it had not seen, from 2023 to 2025, with the test's rules written down first (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/WATER-TEMPERATURE-MODEL-TEST-2026-10.md">the test</a>). It was typically within 1.6 °C, and closer than both simple guesses: the usual temperature for the date, and the last 7 days' air. The page says "typically within 2 °C", the limit set before the test.</p>
 <p>Before it was shown, the forecast's air was checked twice against the archive air the model was tested on, at the river spots' cells, with the same limits each time, set beforehand: within 0.5 °C on average and 1 °C typically. Over 26 September to 26 October 2026 it read 0.48 °C colder on average. Over May to September 2025, from Open-Meteo's archive of the same forecasts, it read 0.25 °C colder (<a href="https://github.com/ethanbuckley/swimsignal/pull/421">the in-season check</a>, which replaced waiting to repeat it in May). Both checks compared past days only. Neither checks the forecast for today, which the estimate also uses, and the archive stands for today's forecast models only if those have not changed since 2025. The model above is used from May to September, the season it was tested in.</p>
-<p>Since 31 October 2026 every river and lake spot also has an estimate in the other months, and lakes have one all year, as provisional estimates (Ethan's decision of 30 October 2026, issue #492). From October to April a river or lake estimate comes from a relation between the last 7 days' air and the water, fitted on May to September samples. On 6 November 2026 that relation was tested, unchanged, on past winters that played no part in fitting it: 2,468 samples at 325 rivers and 634 samples at 94 lakes (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/WATER-TEMP-WINTER-BACKTEST-2026-11.md">the winter test</a>). The page gives the typical error that test measured. Lakes did not pass the test above (typically within 1.8&nbsp;°C, against a limit of 1.5): in May to September a lake under 1&nbsp;km² gets the model as a lake, and a larger lake the 7-day air relation alone, which did better at large lakes; the page gives the error the test measured for each and says the lake test failed. Water is never estimated below 0&nbsp;°C. Every estimate is saved before the readings arrive and is compared with the Environment Agency's sensors, so its error in winter can be measured (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/WATER-TEMPERATURE-BASELINE-2026-10.md">the routes and the evidence</a>).</p>
+<p>Since 31 October 2026 every river and lake spot also has an estimate in the other months, and lakes have one all year, as provisional estimates (Ethan's decision of 30 October 2026, issue #492). From October to April a river or lake estimate comes from a relation between the last 7 days' air and the water, fitted on May to September samples. On 6 November 2026 that relation was tested, unchanged, on past winters that played no part in fitting it: 2,468 samples at 325 rivers and 634 samples at 94 lakes (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/WATER-TEMP-WINTER-BACKTEST-2026-11.md">the winter test</a>). The page gives the typical error that test measured.</p>
+<p>Lakes did not pass the test above (typically within 1.8&nbsp;°C, against a limit of 1.5): in May to September a lake under 1&nbsp;km² gets the model as a lake, and a larger lake the 7-day air relation alone, which did better at large lakes; the page gives the error the test measured for each and says the lake test failed. Water is never estimated below 0&nbsp;°C. Every estimate is saved before the readings arrive and is compared with the Environment Agency's sensors, so its error in winter can be measured (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/WATER-TEMPERATURE-BASELINE-2026-10.md">the routes and the evidence</a>).</p>
 <p>A lake's estimate from May to September stays provisional, because the model failed for lakes twice: in the first test, and in a second one judged on the 2026 season, where it was typically 2 °C out and no better than the last 7 days' air (<a href="https://github.com/ethanbuckley/swimsignal/pull/419">the second test</a>, its statement and scores in docs/LAKE-TEMPERATURE-TEST-2026-10.md). Where an Environment Agency sensor on the spot's own river reported in the last day, its reading is shown first: a measurement, not an estimate.</p>
 </section>
 
@@ -288,6 +392,8 @@ main.doc code { overflow-wrap:anywhere; }
 </details>
 <p>The full record of each correction, with the numbers before and after, is in the <a href="https://github.com/ethanbuckley/swimsignal#method">README</a> and the project's history.</p>
 </section>
+</div>
+</div>
 </main>
 <footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
 <p><a href="/about">About SwimSignal</a> · <a href="/verification">How accurate is it?</a> · <a href="/methods">Method</a> · <a href="/spots">Every spot</a> · <a href="/research">Research and data</a> · <a href="/coverage">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="/clubs">For organisations</a> · <a href="/feedback">Feedback</a> · <a href="/feedback?type=spot">Request a spot</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy</a> · <a href="/terms#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>

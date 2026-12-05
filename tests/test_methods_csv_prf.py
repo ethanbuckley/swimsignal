@@ -146,6 +146,44 @@ def test_the_method_page_states_the_level_cuts_and_constants_the_code_uses():
     assert f"for {config.RECENT_SPILL_HOURS:g} hours after its water has passed" in page
 
 
+def test_the_right_now_drawing_is_the_example_run_through_the_code_s_own_rule():
+    """5 December 2026: Method draws its right-now example (20 km upstream, spilling 06:00 to 09:00) as a line, 10 units an
+    hour from 06:00 and 98 units for full weight. Every point, label position and time is the example run through
+    transport._contributions with the constants in config, so a change to either shows here before the page misleads."""
+    from dipcast import config
+    from dipcast.model import transport
+    page = (STATIC / "methods.html").read_text()
+    travel = 20_000 / config.RIVER_VELOCITY_MS / 3600                 # hours from the overflow to the spot
+    assert "An overflow 20 km upstream starts to spill at 06:00 and stops at 09:00" in page
+    assert f"its water takes about {round(travel)} hours" in page
+    arrive, passed, gone = travel, 3 + travel, 3 + travel + config.RECENT_SPILL_HOURS   # hours after 06:00
+    clock = lambda h: f"{round(6 + h) % 24:02d}:00"                       # noqa: E731
+    assert (clock(arrive), clock(passed), clock(gone)) == ("10:00", "13:00", "13:00")
+    day = lambda h: round(6 + h) // 24                                     # noqa: E731
+    assert day(arrive) == day(passed) == 1 and day(gone) - day(passed) == 2   # "13:00 two days later": after 13:00 the next day
+    steps = page.split('<ol class="steps">')[1].split("</ol>")[0]
+    assert "not arrive until about 10:00 the next day" in steps and "about 13:00 the next day" in steps
+    assert f"a tenth as much after {config.T90_HOURS:g} hours" in steps and "not at all from 13:00 two days later" in steps
+    figure = page.split('<figure class="tl">')[1].split("</figure>")[0]
+    assert "Water arrives, about 10:00 next day" in figure and "<span>06:00</span>" in figure
+    assert ">13:00 next day</span>" in figure and f">{config.RECENT_SPILL_HOURS:g} hours later</span>" in figure
+    # The line: full weight until the water has passed, then a point every two hours until it leaves the count.
+    d = re.search(r'<path class="tl-line" d="([^"]+)"', figure).group(1)
+    xs = [passed + a for a in range(2, int(config.RECENT_SPILL_HOURS) + 1, 2)]
+    ys = 100 - 98 * transport._contributions(np.array(xs), np.array([1.0]), np.array([passed]), config.RECENT_SPILL_HOURS, config.T90_HOURS)
+    knee = f"{10 * passed:.1f}".rstrip("0").rstrip(".")
+    want = f"M0 2H{knee}" + "".join(f"L{10 * x:.1f} {y:.1f}".replace(".0 ", " ") for x, y in zip(xs, ys))
+    want = re.sub(r"(\d)\.0(?=\D|$)", r"\1", want) + "V100H840"
+    assert d == want
+    assert f'<line class="tl-tick" x1="{10 * arrive:.1f}"' in figure and '<rect class="tl-spill" x="0" y="94" width="30"' in figure
+    area = re.search(r'<path class="tl-area" d="([^"]+)"', figure).group(1)
+    assert area == "M0 100V2" + want[len("M0 2"):-len("V100H840")] + "V100Z"
+    # The labels above and below sit where the line's times are, as shares of the 840 units.
+    assert f".tl-arr {{ left: {100 * 10 * arrive / 840:.2f}%; }}" in page
+    assert f".tl-pass {{ left: {100 * 10 * passed / 840:.2f}%;" in page
+    assert f".tl-gone {{ right: {100 * (840 - 10 * gone) / 840:.2f}%; }}" in page
+
+
 # ------------------------------------------------------------------ the scored rows as a CSV
 
 def _state(tmp_path, monkeypatch):
