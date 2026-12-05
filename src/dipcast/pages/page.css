@@ -216,8 +216,10 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
   body { background: var(--card); }
   .top { padding: 0 0 8px; background: var(--card); color: var(--ink); border-bottom: 1px solid var(--line); }
   .top .brand { color: var(--ink); }
-  .top nav, .rail { display: none; }
-  main.doc, main.doc.wide { max-width: none; padding: 16px 0 0; }
+  .top nav { display: none; }
+  main.doc { max-width: none; padding: 16px 0 0; }
+  main.doc.wide { max-width: none; padding: 16px 0 0; }   /* About (5 Dec 2026): its frame's width and padding outrank main.doc's */
+  .rail { display: none; }
   .site-foot { max-width: none; padding: 0; }
   .summary, .panel { padding-left: 0; padding-right: 0; }
   a { color: var(--ink); text-decoration: none; }
@@ -226,7 +228,8 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
   details::details-content { content-visibility: visible; display: block; }
   details > summary::after { display: none; }
   details.ea-today { display: none; }   /* the EA's panel is an iframe, blank on paper */
-  .week, .wk, .wk5, .bands, .clear-note i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }   /* a five-day strip's marks are backgrounds, which a browser drops on paper */
+  .week, .wk { print-color-adjust: exact; -webkit-print-color-adjust: exact; }   /* a five-day strip's marks are backgrounds, which a browser drops on paper */
+  .wk5, .bands, .clear-note i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }   /* About's place, bands and dot, likewise */
   tr, li, dl.fields dd { break-inside: avoid; }
   h2, h3 { break-after: avoid; }
 }
