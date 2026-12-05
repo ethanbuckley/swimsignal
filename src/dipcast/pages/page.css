@@ -258,3 +258,20 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
 .more-menu a { display:flex; align-items:center; min-height:44px; padding:0 16px; color:var(--ink); text-decoration:none; font-weight:600; }
 .more-menu li + li a { border-top:1px solid var(--line); }
 .more-menu a[aria-current] { color:var(--brand); }
+
+/* A long page's sections as folds on a phone (sections.js; docs/DESIGN.md, "Method and Accuracy fold their sections on
+   a phone", 4 December 2026). The classes are the script's: without it, and from 620 px, every section is open. */
+.sec-all { display: none; }
+@media (max-width: 619px) {
+  main.doc section.sec:not(.open) > :not(h2) { display: none; }
+  main.doc section.sec > h2 { margin: 0; border-top: 1px solid var(--line); }
+  main.doc section.sec.open > h2 { margin-bottom: 8px; }
+  main.doc section.sec:last-of-type:not(.open) > h2 { border-bottom: 1px solid var(--line); }
+  .sec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 12px 0;
+    border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .sec-h::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border-right: 1.75px solid var(--muted); border-bottom: 1.75px solid var(--muted); transform: rotate(45deg); }
+  .sec-h[aria-expanded="true"]::after { transform: rotate(-135deg); }
+  .sec-h:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .sec-all { display: block; margin: 12px 0; }
+  .sec-all button { padding: 8px 0; border: 0; background: none; color: var(--brand); font: inherit; font-size: var(--fs-note); text-decoration: underline; cursor: pointer; }
+}

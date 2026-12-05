@@ -159,6 +159,9 @@ SITE_URL_ENV = "DIPCAST_SITE_URL"
 # string is the privacy notice's own lead, so the terms page's date is not touched.
 COUNTER_TOKEN_ENV = "DIPCAST_CF_BEACON_TOKEN"
 COUNTER_JS = TEMPLATE.parent / "counter.js"
+# A long prose page whose <main> says data-sections="fold" gets this script: its sections fold on a phone.
+SECTIONS_JS = STATIC / "sections.js"
+SECTIONS_MARK = 'data-sections="fold"'
 NO_COUNTER = ("and what it does not. Last updated 17 November 2026.", "There is no analytics script and no third-party tracking.")
 WITH_COUNTER = ("and what it does not. Last updated 17 November 2026 (page-view counter).",
                 ("Page views are counted with Cloudflare Web Analytics. Cloudflare states that it sets no cookies, "
@@ -3026,12 +3029,14 @@ def header_current(header: str, r: str = "") -> str:
 
 def with_phone_nav(page: str, r: str = "") -> str:
     """The page with the one header (site_header, in place of the header the page wrote, keeping the link it marked
-    as current) and the phone's bar just before </body>."""
+    as current) and the phone's bar just before </body>. A page that asks for its sections to fold on a phone
+    (SECTIONS_MARK on its <main>) gets the script that does it, after the bar."""
     m = TOP_HEADER.search(page)
     current = header_current(m.group(0), r) if m else ""
     if m:
         page = page[:m.start()] + site_header(r, current) + page[m.end():]
-    return page.replace("</body>", phone_nav(r, current) + "</body>", 1)
+    folds = f'<script id="sections">{SECTIONS_JS.read_text()}</script>' if SECTIONS_MARK in page else ""
+    return page.replace("</body>", phone_nav(r, current) + folds + "</body>", 1)
 
 
 def with_share_meta(page: str, path: str, root: str) -> str:
@@ -3335,6 +3340,10 @@ VERIFICATION_BOXES = {"top": '<div id="top"><p class="muted">Loading the scoresâ
                       "live": '<div id="live"></div>', "offline": '<div id="offline"></div>'}
 
 
+# The Accuracy page's <main> as its file writes it; the build adds data-built to it.
+VERIFICATION_MAIN = '<main class="doc" id="main" data-sections="fold">'
+
+
 def with_verification_figures(html: str, verification: Path) -> str:
     """The Accuracy page with its figures, tables and lists written in from this build's
     verification.json (scripts/prerender_verification.js runs the page's own script in Node, in UK
@@ -3349,12 +3358,12 @@ def with_verification_figures(html: str, verification: Path) -> str:
     except (OSError, ValueError, subprocess.SubprocessError) as e:
         log.warning("Accuracy page without its figures in the HTML (%s)", getattr(e, "stderr", "") or e)
         return html
-    if not all(box in html for box in VERIFICATION_BOXES.values()) or '<main class="doc" id="main">' not in html:
+    if not all(box in html for box in VERIFICATION_BOXES.values()) or VERIFICATION_MAIN not in html:
         log.warning("Accuracy page without its figures in the HTML: its boxes have changed")
         return html
     for key, box in VERIFICATION_BOXES.items():
         html = html.replace(box, f'<div id="{key}">{out[key]}</div>', 1)
-    return html.replace('<main class="doc" id="main">', f'<main class="doc" id="main" data-built="{escape(out["built"])}">' if out["built"] else '<main class="doc" id="main">', 1)
+    return html.replace(VERIFICATION_MAIN, VERIFICATION_MAIN[:-1] + f' data-built="{escape(out["built"])}">' if out["built"] else VERIFICATION_MAIN, 1)
 
 
 def with_counts(html: str, results: list[dict]) -> str:

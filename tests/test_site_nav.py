@@ -79,3 +79,17 @@ def test_on_one_of_more_s_pages_the_bar_marks_more_and_the_page():
         out = bs.with_phone_nav((ROOT / f"src/dipcast/pages/{name}.html").read_text())
         assert f'<li><a href="{name}.html" aria-current="page">' in out, name
     assert ".phone-nav > button.on { color:var(--brand); box-shadow:inset 0 3px 0 var(--brand); }" in (ROOT / "src/dipcast/pages/page.css").read_text()
+
+
+def test_method_and_accuracy_get_the_script_that_folds_their_sections_on_a_phone():
+    """4 December 2026: Method was 29,540 px tall at 390 px. A page whose <main> says data-sections="fold" gets
+    sections.js after the phone's bar; no other page does, so nothing else folds."""
+    pages = ROOT / "src/dipcast/pages"
+    script = (pages / "sections.js").read_text()
+    for name in ("methods", "verification"):
+        out = bs.with_phone_nav((pages / f"{name}.html").read_text())
+        assert '<main class="doc" id="main" data-sections="fold">' in out, name
+        assert out.count('<script id="sections">') == 1 and script in out, name
+        assert out.index('class="phone-nav"') < out.index('<script id="sections">') < out.index("</body>"), name
+    for name in ("about", "clubs", "privacy", "terms", "research", "coverage"):
+        assert '<script id="sections">' not in bs.with_phone_nav((pages / f"{name}.html").read_text()), name
