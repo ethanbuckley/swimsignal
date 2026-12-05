@@ -15,7 +15,26 @@ const expanded = new Set(), LINE_FIRST = 6;   // the places whose line upstream 
 // places, and "Elsewhere" alone ran to 2,854 px. Below 620 px the line upstream is cut after the nearest three, and
 // each list under "Elsewhere" shows its nearest three with a button for the rest. Nothing is left off the page.
 const PHONE_FIRST = 3, nearAll = new Set();   // nearAll: the lists under "Elsewhere" opened whole, as place|list
-const lineFirst = () => (typeof window !== 'undefined' && window.innerWidth < 620 ? PHONE_FIRST : LINE_FIRST);
+const phone = () => typeof window !== 'undefined' && window.innerWidth < 620;
+const lineFirst = () => (phone() ? PHONE_FIRST : LINE_FIRST);
+// A phone's place page as headings (5 December 2026): cutting the lists left the median page at 6,448 px, because the
+// sections themselves are long. Below 620 px each section under the answer is drawn shut: its heading, which opens
+// it, and one line that says what is inside, so what matters (an overflow discharging upstream, how many places are
+// at low risk nearby) is read without opening anything. What a reader opens stays open from place to place and day
+// to day. From 620 px, and in the page the build writes, a section is as it was: this adds nothing to it.
+const secOpen = new Set();
+function foldSec(html, k, said) {
+  if (!html || !phone()) return html;
+  const on = secOpen.has(k);
+  return html.replace(/<section class="([^"]*)"/, (m, c) => `<section class="${c} sec${on ? ' open' : ''}" data-sec="${k}"`)
+    .replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/, (m, a, t) => `<h2${a}><button type="button" class="sec-h" data-do="sec" aria-expanded="${on}">${t}</button></h2>${said ? `<p class="sec-said">${said}</p>` : ''}`);
+}
+// Open the folded section an element is in, as a link or a button that goes there needs.
+function openSec(el) {
+  const sec = el && el.closest && el.closest('section.sec'); if (!sec || sec.classList.contains('open')) return;
+  secOpen.add(sec.dataset.sec); sec.classList.add('open'); const b = sec.querySelector('.sec-h'); if (b) b.setAttribute('aria-expanded', 'true');
+  if (sec.dataset.sec === 'upstream' && upView === 'map') mountPlaceMap();
+}
 const traces = new Map();                     // id -> the traced water's lines, null if there is none; undefined while reading
 const details = new Map();                    // id -> { detail, up } once fetched; undefined while reading
 const now = () => Date.now();
@@ -1149,7 +1168,10 @@ function nearbyHtml(s, day) {
   const all = (k, n, what) => cut(k, n) ? `<p class="cut-more"><button type="button" class="textbtn" data-do="near-all" data-k="${k}">Show all ${n} ${esc(what)}</button></p>` : '';
   const group = (k, what, title, list, note = '') => list.length ? `<h3>${esc(title)}</h3>${note ? `<p class="meta">${esc(note)}</p>` : ''}${rows(list, day).replace('<ul class="rows"', `<ul class="rows${cut(k, list.length) ? ' cut' : ''}" data-near="${k}"`)}${all(k, list.length, what)}` : '';
   const chip = m => `<button type="button" class="chip${miles === m ? ' on' : ''}" data-do="miles" data-miles="${m}" aria-pressed="${miles === m}">${m} miles</button>`;
-  return `<section class="nearby" id="nearby" aria-labelledby="nearby-h"><h2 id="nearby-h" tabindex="-1">Elsewhere ${esc(when)}</h2>
+  // A point with no forecast has little but this list, so there it is never folded.
+  const said = `${E.low.length ? `${E.low.length} at low risk` : 'None at low risk'} ${esc(when)} ${E.widened ? 'nearby' : `within ${E.miles} miles`}.`;
+  const sec = h => (s.unlisted && s.error ? h : foldSec(h, 'nearby', said));
+  return sec(`<section class="nearby" id="nearby" aria-labelledby="nearby-h"><h2 id="nearby-h" tabindex="-1">Elsewhere ${esc(when)}</h2>
     <p class="sec-lede">${E.widened ? 'The nearest listed places to' : `Listed places within ${E.miles} miles of`} ${here ? 'where you are' : esc(s.name)}, ${esc(day === today() ? 'today' : P.longDate(day))}.</p>
     <p class="chips" role="group" aria-label="How far">${[10, 20, 40].map(chip).join('')}
       ${here ? '<button type="button" class="textbtn" data-do="unlocate">Measure from this place</button>' : `<button type="button" class="textbtn" data-do="locate">${IC.pin}From where I am</button>`}</p>
@@ -1159,7 +1181,7 @@ function nearbyHtml(s, day) {
     ${group('advice', 'under official advice', 'Under official advice', E.advice, 'Follow the advice first, whatever the level beside it.')}
     ${E.folded.length ? `<details class="raised"><summary>${E.folded.length === 1 ? 'One place' : `${E.folded.length} places`} ${E.lowerThan ? 'at high or very high risk' : 'at moderate risk or higher'} ${esc(when)}</summary>${rows(E.folded, day)}</details>` : ''}
     ${outsideNear(s, day, from, here ? 'you' : '', cut, all)}
-    <p class="meta">Miles in a straight line. Low risk is the forecast for sewage pollution, not a safety check. <a href="${planLink(day, { from: { name: s.name.slice(0, 80), lat: Math.round(s.lat * 1e4) / 1e4, lon: Math.round(s.lon * 1e4) / 1e4 } })}">Plan a swim from here</a></p></section>`;
+    <p class="meta">Miles in a straight line. Low risk is the forecast for sewage pollution, not a safety check. <a href="${planLink(day, { from: { name: s.name.slice(0, 80), lat: Math.round(s.lat * 1e4) / 1e4, lon: Math.round(s.lon * 1e4) / 1e4 } })}">Plan a swim from here</a></p></section>`);
 }
 const TOPICS = { parking: 'Parking', transport: 'Bus and train', path: 'Path to the water', entry: 'Getting in', exit: 'Getting out', toilets: 'Toilets', changing: 'Changing',
   fees: 'Fees and booking', hours: 'Opening times', rules: 'Who can swim', launch: 'Launching a boat or board', carry: 'Carrying to the water', paddle: 'Paddling here' };
@@ -1223,6 +1245,19 @@ function pointNoneHtml(s, day) {
     ${foot()}
   </main>${tabbar()}`;
 }
+// What a folded section says under its heading. Behind the level: the modelled score and how many overflows report.
+// Upstream: how many overflows, and how many are discharging, in the lede's own words. The place: the facts it holds.
+const behindSaid = (s, day) => { const L = P.ledger(s, day, DATA, now()).filter(r => r.value), pick = ['spill', 'cover'].map(k => L.find(r => r.key === k)).filter(Boolean);
+  return (pick.length ? pick : L.filter(r => r.key !== 'level').slice(0, 1)).map(r => `${esc(r.label)}: ${esc(r.value)}`).join(' · '); };
+function upstreamSaid(s, day) {
+  if (!daily(s)) return 'No monitored overflow is traced upstream of here.';
+  const got = details.get(s.id); if (got === undefined) return 'Reading the overflows upstream…';
+  const L = P.riverLine(s, got && got.up, got && got.detail, DATA.spots, now(), day);
+  if (!L.items.length || (!got.up && !got.detail)) return 'The overflows upstream could not be read just now.';
+  return `${L.total === 1 ? 'One monitored storm overflow' : `${L.total} monitored storm overflows`} within ${L.reach} km: ${L.spilling ? `<b class="lv-veryhigh">${L.spilling} discharging now</b>` : 'none discharging now'}.`;
+}
+const placeSec = html => { const had = [...html.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i).slice(0, 4);
+  return foldSec(html, 'place', had.length ? `${capFirst(had.join(', ').toLowerCase())}.` : 'What is recorded about this place.'); };
 function placeHtml() {
   const s = spotOf(route.id), pt = route.point ? POINTS.get(route.id) : null;
   if (!s && route.point) return `${bar(true)}<main id="main" class="home"><section class="opening"><p class="backline"><a href="${link({ view: 'map', day: route.day })}">${IC.back}Map</a></p>
@@ -1243,13 +1278,13 @@ function placeHtml() {
           s.unlisted ? '' : '<button type="button" class="btn" data-do="share-picture">Share as a picture</button>'}</p>` : ''}</div>
       ${condsHtml(s, day)}
     </div>
-    <div class="more">${behindHtml(s, day)}${upstreamHtml(s, day)}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}</div>
+    <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}</div>
     ${testedHtml(s, day)}
-    ${recordHtml(s)}
-    ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeFactsHtml(s)}
+    ${foldSec(recordHtml(s), 'record', 'What the level rests on, and what has happened here before.')}
+    ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(placeFactsHtml(s))}
     ${logHtml(s)}
-    ${swimmersHtml(s)}
-    ${labHtml(s)}
+    ${foldSec(swimmersHtml(s), 'swimmers', 'What people who have been here say.')}
+    ${foldSec(labHtml(s), 'lab', 'The Research Lab exhibits that hold this place’s record.')}
     ${foot()}
   </main>${tabbar()}`;
 }
@@ -1462,7 +1497,7 @@ function setDay(d) {
   const s = route.id && spotOf(route.id);
   say(s ? `${P.dayTabs(s, DATA).find(t => t.date === d).said}. The page now shows ${P.headDay(d) === 'today' ? 'today' : P.longDate(d)}.` : `Levels shown for ${P.headDay(d) === 'today' ? 'today' : P.longDate(d)}.`);
 }
-function jump(id) { const el = document.getElementById(id); if (!el) return;
+function jump(id) { const el = document.getElementById(id); if (!el) return; openSec(el);
   const h = el.querySelector('h2') || el; el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); h.focus({ preventScroll: true }); }
 
 // On a phone the keyboard covers the lower half of the screen, and under the opening the first result began at about
@@ -1513,6 +1548,9 @@ app.addEventListener('click', e => {
     if (act === 'locate') { locate(() => draw()); return; }
     if (act === 'unlocate') { here = null; hereNote = ''; draw(); return; }
     if (act === 'miles') { miles = Number(b.dataset.miles) || 20; draw(); return; }
+    if (act === 'sec') { const sec = b.closest('section.sec'); if (!sec) return;
+      if (sec.classList.contains('open')) { secOpen.delete(sec.dataset.sec); sec.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); } else openSec(sec);
+      return; }
     if (act === 'near-all' && route.id) { const s = spotOf(route.id), sec = document.getElementById('nearby'), k = b.dataset.k; if (!s || !sec) return;
       // The list opened whole, and focus on the first row that was hidden, as the button that had it is gone.
       nearAll.add(`${s.id}|${k}`); sec.outerHTML = nearbyHtml(s, placeDay(s));
@@ -1584,7 +1622,7 @@ app.addEventListener('click', e => {
 // opening, so it is followed here.
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || a.dataset.do || e.defaultPrevented) return;
-  const el = document.getElementById(a.getAttribute('href').slice(1)); e.preventDefault(); if (!el) return;
+  const el = document.getElementById(a.getAttribute('href').slice(1)); e.preventDefault(); if (!el) return; openSec(el);
   el.scrollIntoView(); if (!el.hasAttribute('tabindex')) el.tabIndex = -1; el.focus({ preventScroll: true });
 });
 // Back returns to where the page was left: the list of places elsewhere, not the top of the page.

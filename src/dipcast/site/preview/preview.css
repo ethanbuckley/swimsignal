@@ -842,3 +842,18 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
   .rows.cut > li:nth-child(n+4), .outside-list.cut > li:nth-child(n+4) { display: none; }
   .cut-more { display: block; }
 }
+
+/* A phone's place page as headings (5 December 2026): app.js marks a section "sec" below 620 px only. Shut, it shows
+   its heading and the one line under it; open, it is the section as it always was. */
+.place section.sec { margin-top: 0; padding-top: 0; }
+.place .more > section.sec:first-child { margin-top: 28px; }
+.place section.sec.open > .sec-said { display: none; }
+@media screen { .place section.sec:not(.open) > :not(h2):not(.sec-said) { display: none; } }   /* printed, every section is whole */
+.place section.sec.open { padding-bottom: 24px; }
+@media screen { .place section.upstream.sec:not(.open) + #plume-host, .place section.upstream.sec:not(.open) + #plume-slot { display: none; } }
+.sec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 14px 0 6px;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sec-h::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border-right: 1.75px solid var(--muted); border-bottom: 1.75px solid var(--muted); transform: rotate(45deg); }
+.sec-h[aria-expanded="true"]::after { transform: rotate(-135deg); }
+.sec-h:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.sec-said { font-size: var(--fs-note); padding-bottom: 14px; }
