@@ -4879,7 +4879,7 @@ page" the same day. A row said nothing about the tide, so the picture was found 
 - **New.** One line on a beach's row, above "This water's own page": "Tide now: moving north at 0.6 mph (0.5 knots) ·
   the next 30 hours". The link goes to the picture on the water's own page (`#tide`, an id the section's heading now
   has). A search of a directory shows the same rows, so the line is in search results too.
-- **Who gets it.** The rows whose page has the picture get the line (641 on the file of 5 December). The rows whose
+- **Who gets it.** The rows whose page has the picture get the line (633 on the file of 5 December). The rows whose
   page says "Hardly any" get "Tide: hardly any stream off this beach", with no script (98). Every other row is
   unchanged. `tide_stream.row_line` decides it with the same two thresholds as the page's section.
 - **New: one same-origin request.** The numbers are `data/tide_now.json` (197 kB, 36 kB gzipped), asked for when a
