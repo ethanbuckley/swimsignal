@@ -834,3 +834,11 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
   .theplace, .swimmers, .record, .yourswims { max-width: 760px; }
   .foot { max-width: 1184px; margin-left: auto; margin-right: auto; }
 }
+
+/* A phone's shorter place page (4 December 2026): a list under "Elsewhere" marked "cut" shows its nearest three, and
+   the button under it opens the list whole. A wider screen shows every row and no button. */
+.cut-more { display: none; margin: 4px 0 0; }
+@media (max-width: 619px) {
+  .rows.cut > li:nth-child(n+4), .outside-list.cut > li:nth-child(n+4) { display: none; }
+  .cut-more { display: block; }
+}
