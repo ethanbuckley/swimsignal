@@ -3,6 +3,8 @@
     python scripts/brown_water/model.py develop --data ~/dipcast-scratch/brown-water
     python scripts/brown_water/model.py freeze  --data ~/dipcast-scratch/brown-water   # then commit + push frozen.json
     python scripts/brown_water/model.py read    --data ~/dipcast-scratch/brown-water   # once
+    python scripts/brown_water/model.py order   --data ~/dipcast-scratch/brown-water   # follow-up 1, once
+    python scripts/brown_water/model.py leads   --data ~/dipcast-scratch/brown-water   # follow-up 2, once
 
 `develop` and `freeze` build development rows only (development blocks, days to 31 Dec 2022). `read` builds test rows
 (test blocks, 1 Jan 2023 to 30 Sep 2026), scores the frozen coefficients without refitting, and refuses to run if
@@ -361,13 +363,156 @@ def order(data: Path) -> None:
     print(json.dumps({k: v for k, v in result["reported"].items() if k != "rivers"}, indent=2))
 
 
+# ------------------------------------------------------------------ follow-up 2, BROWN-LEADS
+LEADS_WINDOW = (date(2024, 2, 8), date(2026, 9, 30))
+LEAD_KS = (0, 1, 2, 3, 4)
+LEADS_SEED, LEADS_MIN_RIVERS = 20261207, 40
+ISSUE_HOUR_LONDON = 6
+LEAD_COLS = [f"lead{n}" for n in range(6)]
+
+
+def issue_time_rain(hours: pd.DataFrame, days: list[date], k: int) -> pd.DataFrame:
+    """r1, r2, r3 for each target day D as a build at 06:00 Europe/London on D - k would have held them. The windows
+    are the frozen ones (r1 the 24 hours ending 19:00 UTC on D, r2 the 24 before, r3 the 72 before that). An hour
+    ending at or before the issue time T takes lead0 (the archive's latest run); an hour ending after T takes leadN,
+    N = ceil((hour - T) / 24 h), 1 to 5. A window with any hour missing is NaN. `hours` holds time (UTC, hour
+    ending) and lead0 to lead5 for one cell."""
+    h = hours.drop_duplicates("time").set_index("time").sort_index()
+    full = pd.date_range(h.index.min(), h.index.max(), freq="h", tz="UTC")
+    m = h.reindex(full)[LEAD_COLS].to_numpy()
+    t0 = full[0]
+    out = []
+    for d in days:
+        end = pd.Timestamp(datetime(d.year, d.month, d.day, 19), tz="UTC")
+        labels = end - pd.to_timedelta(np.arange(119, -1, -1), unit="h")
+        issue = (pd.Timestamp(datetime(d.year, d.month, d.day, ISSUE_HOUR_LONDON), tz="Europe/London")
+                 - pd.Timedelta(days=k)).tz_convert("UTC")
+        ahead_h = (labels - issue) / pd.Timedelta(hours=1)
+        n = np.where(ahead_h <= 0, 0, np.ceil(ahead_h / 24)).astype(int)
+        pos = ((labels - t0) / pd.Timedelta(hours=1)).astype(int).to_numpy()
+        ok = (pos >= 0) & (pos < len(m)) & (n <= 5)
+        v = np.full(120, np.nan)
+        v[ok] = m[pos[ok], n[ok]]
+        if np.isnan(v).any():
+            out.append((d, np.nan, np.nan, np.nan))
+        else:
+            out.append((d, v[96:].sum(), v[72:96].sum(), v[:72].sum()))
+    return pd.DataFrame(out, columns=["date", "r1", "r2", "r3"]).set_index("date")
+
+
+def leads(data: Path) -> None:
+    """Follow-up 2, BROWN-LEADS: does frozen brown-v1 still order a sonde river's days, and beat the season alone,
+    when its rain is the forecast a build would have held k = 0 to 4 days before? Runs once; needs the statement
+    pushed and the forecast fetch complete."""
+    out_path = RECORD / "leads.json"
+    frozen_path = RECORD / "frozen.json"
+    statement = REPO / "docs" / "BROWN-WATER-2026-12.md"
+    fetched = data / "leads"
+    if out_path.exists():
+        raise SystemExit("leads.json exists: follow-up 2 has been read. It runs once.")
+    if not committed_and_pushed(frozen_path) or not committed_and_pushed(statement):
+        raise SystemExit("frozen.json and the statement must be committed, unchanged and pushed.")
+    if "## Follow-up 2: BROWN-LEADS" not in statement.read_text():
+        raise SystemExit("The statement has no follow-up 2.")
+    complete = fetched / "complete.json"
+    if not complete.exists():
+        raise SystemExit(f"The forecast fetch is not complete ({complete} missing).")
+    frozen = json.loads(frozen_path.read_text())
+    rows = build_rows(data, "dev", LEADS_WINDOW)
+    stations = {r["notation"]: r for r in csv.DictReader(open(RECORD / "stations.csv"))}
+    rows["cell"] = [cell_of(float(stations[n]["lat"]), float(stations[n]["lon"])) for n in rows["notation"]]
+    archive_rows = len(rows)
+    coverage = {}
+    for k in LEAD_KS:
+        parts = []
+        for cell, g in rows.groupby("cell"):
+            lat, lon = cell
+            files = sorted((fetched / "rain").glob(f"*/{lat:.3f}_{lon:.3f}.parquet"))
+            if not files:
+                raise SystemExit(f"no forecast rain for cell {cell}")
+            hours = pd.concat([pd.read_parquet(f, columns=["time", *LEAD_COLS]) for f in files])
+            r = issue_time_rain(hours, sorted(g["date"].unique()), k)
+            r["cell"] = [cell] * len(r)
+            parts.append(r.reset_index())
+        fr = pd.concat(parts, ignore_index=True).rename(columns={"r1": f"f{k}_r1", "r2": f"f{k}_r2", "r3": f"f{k}_r3"})
+        rows = rows.merge(fr, on=["cell", "date"], how="left")
+        coverage[k] = float(rows[f"f{k}_r1"].notna().mean())
+    fcols = [f"f{k}_{w}" for k in LEAD_KS for w in ("r1", "r2", "r3")]
+    rows = rows.dropna(subset=fcols).reset_index(drop=True)
+    rows["p_arch"] = predict(frozen["fits"]["brown-v1"], rows)
+    rows["p_r0"] = predict(frozen["fits"]["R0"], rows)
+    for k in LEAD_KS:
+        f = rows[["s", "c"]].copy()
+        f["l1"], f["l2"], f["l3"] = (np.log1p(rows[f"f{k}_{w}"]) for w in ("r1", "r2", "r3"))
+        rows[f"p{k}"] = predict(frozen["fits"]["brown-v1"], f)
+        rows[f"p{k}_r1"] = predict(frozen["fits"]["R1"], f)
+    per = []
+    for (n, blk), g in rows.groupby(["notation", "block"]):
+        y = g["brown"].to_numpy()
+        if y.sum() >= ORDER_MIN and (len(y) - y.sum()) >= ORDER_MIN:
+            rec = {"notation": n, "label": g["label"].iloc[0], "block": blk, "rows": len(g), "brown": int(y.sum()),
+                   "auc_arch": float(roc_auc_score(y, g["p_arch"])), "auc_r0": float(roc_auc_score(y, g["p_r0"]))}
+            for k in LEAD_KS:
+                rec[f"auc{k}"] = float(roc_auc_score(y, g[f"p{k}"]))
+                rec[f"auc{k}_r1"] = float(roc_auc_score(y, g[f"p{k}_r1"]))
+            per.append(rec)
+    per_df = pd.DataFrame(per)
+    blocks = per_df["block"].unique()
+    stats = {f"auc{k}": per_df[f"auc{k}"] for k in LEAD_KS}
+    stats |= {f"vs_season{k}": per_df[f"auc{k}"] - per_df["auc_r0"] for k in LEAD_KS}
+    stats |= {f"vs_archive{k}": per_df[f"auc{k}"] - per_df["auc_arch"] for k in LEAD_KS}
+    stats |= {"auc_arch": per_df["auc_arch"], "auc_r0": per_df["auc_r0"]}
+    idx = {b: np.flatnonzero(per_df["block"].to_numpy() == b) for b in blocks}
+    rng = np.random.default_rng(LEADS_SEED)
+    draws = {s: [] for s in stats}
+    for _ in range(DRAWS):
+        take = np.concatenate([idx[b] for b in rng.choice(blocks, size=len(blocks), replace=True)])
+        for s, v in stats.items():
+            draws[s].append(float(v.to_numpy()[take].mean()))
+    judged = len(per_df) >= LEADS_MIN_RIVERS
+    by_lead = {}
+    for k in LEAD_KS:
+        l1 = ci(np.asarray(draws[f"auc{k}"]))
+        l2 = ci(np.asarray(draws[f"vs_season{k}"]))
+        by_lead[str(k)] = {
+            "mean_within_river_auc": float(stats[f"auc{k}"].mean()), "interval": l1,
+            "L1_pass": bool(judged and l1[0] >= ORDER_BAR),
+            "minus_season_only": float(stats[f"vs_season{k}"].mean()), "minus_season_interval": l2,
+            "L2_pass": bool(judged and l2[0] > 0),
+            "pass": bool(judged and l1[0] >= ORDER_BAR and l2[0] > 0),
+            "minus_archive_rain": float(stats[f"vs_archive{k}"].mean()),
+            "minus_archive_interval": ci(np.asarray(draws[f"vs_archive{k}"])),
+            "r1_only_mean_within_river_auc": float(per_df[f"auc{k}_r1"].mean()),
+            "rows_covered_share_of_archive_rows": coverage[k],
+            "forecast_r1_mean_over_archive_r1_mean": float(rows[f"f{k}_r1"].mean() / rows["r1"].mean()),
+            "forecast_r1_rank_corr_with_archive_r1": float(rows[f"f{k}_r1"].rank().corr(rows["r1"].rank())),
+        }
+    result = {
+        "project": "BROWN-LEADS", "read_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "frozen_sha256": hashlib.sha256(frozen_path.read_bytes()).hexdigest(),
+        "code_sha256": hashlib.sha256((HERE / "model.py").read_bytes()).hexdigest(),
+        "fetch_files_sha256": json.loads(complete.read_text()).get("files_sha256"),
+        "archive_rows": archive_rows, "rows": len(rows), "rows_sha256": rows_sha(rows),
+        "stations_with_rows": int(rows["notation"].nunique()), "rivers_scored": len(per_df), "blocks": len(blocks),
+        "judged": judged, "brown_share": float(rows["brown"].mean()),
+        "archive_rain_mean_within_river_auc": float(stats["auc_arch"].mean()),
+        "archive_rain_interval": ci(np.asarray(draws["auc_arch"])),
+        "season_only_mean_within_river_auc": float(stats["auc_r0"].mean()),
+        "season_only_interval": ci(np.asarray(draws["auc_r0"])),
+        "by_lead": by_lead, "bar": f"L1 lower end >= {ORDER_BAR}; L2 lower end > 0", "draws": DRAWS,
+        "seed": LEADS_SEED, "rivers": per,
+    }
+    out_path.write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps({k: v for k, v in result.items() if k != "rivers"}, indent=2))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["develop", "freeze", "read", "order"])
+    ap.add_argument("command", choices=["develop", "freeze", "read", "order", "leads"])
     ap.add_argument("--data", type=Path, required=True)
     a = ap.parse_args()
     data = a.data.expanduser()
-    {"develop": develop, "freeze": freeze, "read": read, "order": order}[a.command](data)
+    {"develop": develop, "freeze": freeze, "read": read, "order": order, "leads": leads}[a.command](data)
 
 
 if __name__ == "__main__":

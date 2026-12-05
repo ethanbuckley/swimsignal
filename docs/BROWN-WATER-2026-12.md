@@ -238,3 +238,113 @@ river's own run of chances, shown first in the Lab beside the sonde reading wher
 to Ethan with the wording rules above. Before that, the candidate's own issue-time check: forecast rain in place of
 archive rain on the same rows, from archived forecasts, so the Lab says how much the order loses. Archived forecasts come from
 Open-Meteo's historical forecast API and cost calls, so the request count is sized against the ration first.
+
+## Follow-up 2: BROWN-LEADS, stated 5 December 2026 before any forecast rain was fetched
+
+**Question.** A page would run `brown-v1` on forecast rain, not on rain already measured. When its rain is what a
+build at 06:00 Europe/London on day D − k would have held, for k = 0 to 4, does `brown-v1` still put a sonde river's
+days in order of muddiness? And does the rain add order beyond the time of year?
+
+**What kind of evidence this is.** Development, not confirmation. The rows are BROWN-ORDER's from 8 February 2024,
+and their outcomes were read once in that read, with archive rain. The model is frozen and unchanged (`frozen.json`
+`94ce81bf…`); only its rain changes. The within-river order of the season-only model (R0) has not been read on these
+rows. The confirming check is a log kept from the day a word shows in the Lab.
+
+**Rows.** BROWN-ORDER's rows (development-block sondes, amendment 1 applies) from 8 February 2024, the first day the
+previous-runs archive holds forecasts five days back, to 30 September 2026: 48,501 sonde-days at 80 sondes in 57 rain
+cells (`docs/brown-water/lead_cells.csv`). A row is scored only if every hour of its three windows is present at all
+five leads, so every lead is judged on the same days. The archive rows already need every hour. A river is scored if
+it has at least 5 brown and 5 other days on those rows. With fewer than 40 rivers scored, nothing is judged.
+
+**The rain at issue time.** The windows stay as frozen: r1 the 24 hours ending 19:00 UTC on D, r2 the 24 hours
+before that, r3 the 72 hours before that. The issue time T is 06:00 Europe/London on D − k. Each hour takes:
+
+- an hour ending at or before T: `precipitation`, the archive's latest run for that hour;
+- an hour ending after T: `precipitation_previous_dayN`, the forecast issued N days before that hour, with N the
+  hours from T to the hour's end divided by 24 and rounded up (1 to 5).
+
+This is the coastal C1 leads rule (`docs/COASTAL-C1-LEADS-STATEMENT-2026-12.md`) on this model's windows. Even at
+lead 0, 13 or 14 hours of r1 are forecast (06:00 to 19:00 UTC on D). The forecast is not rescaled to ERA5-Land: the
+difference between the two sources is part of what is tested. The archive is Open-Meteo's previous-runs API, which
+keeps forecasts by lead; the historical forecast API named above keeps only the first hours of each run.
+
+**Conditions, at each lead k on its own:**
+
+- **L1.** The mean over rivers of `brown-v1`'s within-river AUC on issue-time rain: the lower end of its interval 0.65
+  or more (O1's bar).
+- **L2.** That mean minus the same mean for R0 (season only, frozen): the interval wholly above 0. The rain has to
+  add order to the time of year.
+
+Intervals: 95% percentile, 2,000 draws of 30 km blocks, seed 20261207. A lead passes when L1 and L2 both pass.
+
+**Reported, deciding nothing.** The same rows scored with archive rain, and the loss (issue-time minus archive) with
+its interval; R1 (one day's rain) on issue-time rain; the share of archive rows covered at each lead; forecast r1
+against archive r1 (ratio of means, rank correlation).
+
+**What follows.**
+
+| Outcome | What follows |
+|---|---|
+| Lead 0 passes | A Lab word, "likely muddier than usual", at river spots on a sonde river, for today and each later day up to the first lead that fails. Ordered against that river's own run of chances, shown beside the sonde reading, logged from the day it shows. Then a page line put to Ethan |
+| Lead 0 fails | No forecast word. The record says whether the loss is the rain source (archive rain on the same rows still passes) or the order itself. "Muddy now" at the sondes (rank 9 in [the research expansion](RESEARCH-EXPANSION-2026-12.md)) goes forward with no forecast |
+| Fewer than 40 rivers scored | The archive could not judge it, and the record says so |
+
+**The fetch.** `scripts/brown_water/fetch_forecast_rain.py`, from this Mac, never from CI. It is the coastal leads
+fetch with other cells and dates: the same address, six variables, ledger, refusal rule, retries and resume.
+
+- 57 cells, 28 January 2024 to 30 September 2026 (977 days), one request a year for each 5 cells: 36 requests.
+- Weight by Open-Meteo's rule: 0.6 × 977 / 14 = 41.9 a cell, 2,386.7 weighted calls in all.
+- Cap 2,500 a UTC day, so one day. 10 s between requests, so at most about 470 calls a minute. Open-Meteo's free
+  limits are 600 a minute, 5,000 an hour and 10,000 a day (quoted in `docs/GLOFAS-CHECK-2026-11.md`).
+- The coastal leads fetch on this Mac counted 994 calls on 5 December (UTC); with this one, about 3,400. The build's
+  own ration is counted on the runners' addresses, not this Mac's.
+- It sends nothing until this statement is committed and pushed.
+
+**The read.** `model.py leads` runs once, refuses if `docs/brown-water/leads.json` exists, and records the fetch's
+file hash. `model.py`'s code hash changes with this follow-up; the frozen coefficients do not.
+
+**Fixed now and not changed later:** the issue hour, the windows, the lead rule, the coverage rule, the rows, the
+conditions, the intervals, the seed and the single read.
+
+*Results for follow-up 2 go below this line.*
+
+### The read, 5 December 2026: fails as stated, by 0.0004 at lead 0
+
+The fetch: 36 requests on 5 December, all answered, 2,386.7 weighted calls, no refusal (`complete.json` files hash
+`84cb6cd2…`). The read: `docs/brown-water/leads.json`, run once at 13:31 UTC on code `29c04e78…`. Every one of the
+48,501 rows was covered at all five leads. 63 rivers were scored, in 33 blocks; 12.7% of their days were brown.
+
+| Lead k | Mean within-river AUC (interval) | L1 | Minus season only (interval) | L2 | Minus archive rain (interval) |
+|---|---|---|---|---|---|
+| 0 | 0.706 (0.6497 to 0.765) | fails | +0.056 (+0.034 to +0.076) | passes | +0.001 (−0.001 to +0.004) |
+| 1 | 0.704 (0.6496 to 0.763) | fails | +0.054 (+0.032 to +0.076) | passes | +0.000 (−0.004 to +0.006) |
+| 2 | 0.703 (0.6492 to 0.761) | fails | +0.053 (+0.032 to +0.073) | passes | −0.001 (−0.006 to +0.003) |
+| 3 | 0.696 (0.641 to 0.755) | fails | +0.046 (+0.026 to +0.066) | passes | −0.008 (−0.014 to −0.002) |
+| 4 | 0.682 (0.629 to 0.741) | fails | +0.032 (+0.013 to +0.051) | passes | −0.022 (−0.032 to −0.013) |
+
+No lead passes, because L1 fails at every lead.
+
+**Reported, deciding nothing.**
+
+- Archive rain on the same rows: 0.704 (0.648 to 0.764). It would miss L1 too.
+- Season only (R0): 0.650 (0.599 to 0.706).
+- One day's rain (R1) on issue-time rain, leads 0 to 4: 0.691, 0.688, 0.686, 0.681, 0.669.
+- Forecast r1 over archive r1, mean: 1.14, 1.16, 1.18, 1.20, 1.16. Rank correlation: 0.84, 0.81, 0.78, 0.71, 0.63.
+
+**What it shows.**
+
+- The forecast is not what fails. Up to two days ahead, forecast rain orders a river's days as well as rain measured
+  afterwards: the differences are within ±0.006. Days 3 and 4 lose a little (0.008 and 0.022).
+- Rain adds order beyond the time of year at every lead, by 0.03 to 0.06 of AUC.
+- What misses is the order itself on these years. About 0.70, with the lower end of its interval on the bar. These
+  rows are a subset of BROWN-ORDER's (from February 2024, 63 of its 82 rivers), and that read passed at 0.651. The
+  two reads are one finding: an order near 0.70 whose interval reaches down to 0.65, with no margin either way.
+
+**What follows, as stated for a lead-0 fail.** No forecast word. "Muddy now" at the sondes goes forward with no
+forecast: today's reading at the sonde, dated, as river levels are. Today the site shows turbidity only at stations
+that also measure ammonium (`docs/SONDE-READINGS-CONTRACT-v1.md`); turbidity-only stations (11 active on 13 November)
+are not shown.
+
+The rain-only order is not retried with a new threshold or a new subset of rivers. A forecast of muddiness at a
+sonde river would come back only as a new candidate under its own statement: for example, the sonde's own latest
+reading carried forward with forecast rain, which first needs the live feed's delay measured.

@@ -1280,8 +1280,15 @@
   },
   "848": {
    "n": 848,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/research-expansion-predictions-7e9ae6",
+   "branch_exists": true,
+   "date": "2026-12-05"
+  },
+  "853": {
+   "n": 853,
+   "state": "open",
+   "branch": "claude/brown-water-forecast-rain",
    "branch_exists": true,
    "date": "2026-12-05"
   }
@@ -4373,19 +4380,24 @@
     "turbidity",
     "evaluation"
    ],
-   "verdict": "Fails as stated, 5 Dec 2026. brown-v1 (pooled logistic on ERA5-Land rain over 1, 2 and 3 to 5 days and season), frozen on 69,416 development station-days, read once on 19,252 test station-days at 39 EA turbidity sondes in 19 blocks never used, 2023 to Sep 2026: Brier skill against season alone 0.032 (0.018 to 0.044) against a bar of 0.05; earlier days against one day's rain -0.00051 (-0.00092 to +0.00004), needing an upper end below 0; mean chance over observed 1.08. Reported: within one river rain ordered the days (mean AUC 0.721, 34 sondes); after a 10 mm day brown days ran 38.5%, 25.7%, 20.1%, then 14%. Follow-up BROWN-ORDER, read once on 63,522 station-days at 82 sonde rivers in 2023 to Sep 2026 that no step had used: mean within-river AUC 0.705 (0.651 to 0.764), bar 0.65 for the lower end: passes, by 0.001; one day's rain alone 0.683.",
+   "verdict": "Fails as stated, 5 Dec 2026. brown-v1 (pooled logistic on ERA5-Land rain over 1, 2 and 3 to 5 days and season), frozen on 69,416 development station-days, read once on 19,252 test station-days at 39 EA turbidity sondes in 19 blocks never used, 2023 to Sep 2026: Brier skill against season alone 0.032 (0.018 to 0.044) against a bar of 0.05; earlier days against one day's rain -0.00051 (-0.00092 to +0.00004), needing an upper end below 0; mean chance over observed 1.08. Reported: within one river rain ordered the days (mean AUC 0.721, 34 sondes); after a 10 mm day brown days ran 38.5%, 25.7%, 20.1%, then 14%. Follow-up BROWN-ORDER, read once on 63,522 station-days at 82 sonde rivers in 2023 to Sep 2026 that no step had used: mean within-river AUC 0.705 (0.651 to 0.764), bar 0.65 for the lower end: passes, by 0.001; one day's rain alone 0.683. Follow-up BROWN-LEADS, read once on 48,501 of those station-days from Feb 2024 at 63 sonde rivers with rain as a build at 06:00 London would have held it, leads 0 to 4: fails as stated, lower end 0.6497 at lead 0 against 0.65. Forecast rain to two days ahead ordered days as well as archive rain (differences within 0.006); archive rain on the same rows missed too (0.648); rain beat season alone at every lead (+0.032 to +0.056).",
    "scope": "EA Hydrology turbidity sondes in England, daytime median of 15 NTU or more, archive rain as if the forecast were perfect. Not a bacteria measurement. Supports nothing across rivers as a chance. Supports an order of days within a sonde river.",
    "stage": "development",
-   "stage_note": "Both reads in #848, 5 Dec 2026. BROWN-ORDER passed narrowly at sonde rivers in later years; at rivers with no sonde the order (0.721, 34 sondes) is development evidence, seen in the first read. Nothing on the site uses it.",
-   "next": "Size and run the forecast-rain check (archived forecasts cost Open-Meteo calls), then a 'likely muddier than usual' word in the Lab beside sonde readings; a page line goes to Ethan.",
+   "stage_note": "All three reads 5 Dec 2026 (#848, #853). BROWN-ORDER passed by 0.001 and BROWN-LEADS missed by 0.0004 on a subset of the same rows: one finding, an order near 0.70 with no margin over 0.65. No forecast word. Nothing on the site uses it.",
+   "next": "'Muddy now': show turbidity-only sonde stations near river spots, dated (product, after the UI redesign). A muddiness forecast returns only as a new candidate under its own statement, e.g. the sonde's latest reading carried forward with forecast rain, after the live feed's delay is measured.",
    "records": [
     {
      "doc": "docs/BROWN-WATER-2026-12.md",
      "quote": "### The read, 5 December 2026: fails as stated"
+    },
+    {
+     "doc": "docs/BROWN-WATER-2026-12.md",
+     "quote": "### The read, 5 December 2026: fails as stated, by 0.0004 at lead 0"
     }
    ],
    "prs": [
-    848
+    848,
+    853
    ]
   }
  ],
