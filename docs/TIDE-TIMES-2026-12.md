@@ -184,3 +184,85 @@ wave except Sa and T2, instead of blocks 1 to 6 then 7 to 12. Half a year cannot
 synthetic readings made from a frozen fit, the old split showed a median 8.7 minutes of error from the missing waves
 alone, the new one 3.0. No condition, rule or frozen number changes. Written after the freeze and before any gauge
 reading was opened.
+
+## The read, 5 December 2026: C1 fails, nothing goes on the pages
+
+`scripts/tide_times/score.py` ran once on 5 December 2026, after the freeze and the amendment. The decision is in
+`docs/tide-times/read.json` and each site's figures are in `docs/tide-times/sites.csv`.
+
+| | Scored | Pass | Share | Bar | Result |
+|---|---:|---:|---:|---:|---|
+| C1 high water, national sites | 35 | 20 | 57% | 80% | fails |
+| C2 low water, national sites (none drying) | 35 | 22 | 63% | 80% | fails |
+| C3 rise, national sites | 35 | 28 | 80% | 80% | met |
+| C4 Ireland, high water | 17 | 12 | 71% | 80% | fails |
+| C4 Ireland, low water | 17 | 14 | 82% | 80% | not met, because C2 fails |
+| C4 Ireland, rise | 17 | 16 | 94% | 80% | met |
+
+Not inconclusive: 35 national sites were scored, against the floor of 20. C1 fails, so as stated there is no page
+change and the work stops here. C3 being met gives a beach nothing on its own.
+
+Sites with too few tides: 4 of the 39 national sites with a square (Stornoway and Mumbles had no lines for their
+measure in any archive file; Washpile matched 84 high waters and Jersey 89) and 13 local ones (ten with no lines,
+including Bridlington, Fleetwood, Minehead, Ryde, Langstone and Portsmouth Harbour; Tetney matched none, New Holland 4,
+Silloth 6, Breydon Bridge 50). Why those measures were missing from the archive is not established.
+
+### How the national sites fail
+
+Signed medians are predicted minus measured: negative means the model's high water comes early.
+
+- **Early by 15 to 40 minutes, steady through the year, 10 sites.** Nine of the ten east coast sites from Wick to
+  Sheerness: Immingham −40, Wick −30, North Shields −22, Leith −21, Whitby −20, Aberdeen −19, Lowestoft −19,
+  Sheerness −19, Harwich −15. Cromer, at −6, is the one that passes. Also Bangor on Belfast Lough, −15.
+- **Late, 1 site.** Portsmouth +20. The local Solent gauges are later still: Hamble +35, Cowes +39, Yarmouth +51.
+- **Small tides, 3 sites.** Bournemouth (M2 amplitude 0.37 m), Weymouth (0.58 m) and Portrush (0.57 m). High water
+  there is flat or double, and the 90th percentiles are 37 to 55 minutes.
+- **Millport** fails on the 90th percentile only (34 minutes; median 10.9).
+
+Across the 35, the median of the site medians is 10.6 minutes for high water, and of the 90th percentiles 24.2.
+
+### Model, fit or grid
+
+- **The model, not the fit.** The model's own 15-minute sea level, weather included, matched the same way, gives the
+  same errors: Immingham 38.9 minutes, Wick 28.8, Portsmouth 17.1; national median 9.8 against the fit's 10.6. So the
+  fit loses almost nothing, and fetching the model every day would not fix it.
+- **A tide table can do it at these gauges.** The gauge's own tide (Amendment 1) has a national median of 4.4 minutes,
+  2.7 to 9.9 at the failing east coast sites. Bournemouth (16.5) and Portrush (14.3) are hard even for that.
+  Inferred from these two: the error is in when the model's tide arrives at these squares.
+- **Distance and depth do not explain it.** Failing national sites were nearer their square than passing ones
+  (median 0.98 km against 1.33 km), though in shallower water (6.2 m against 10.5 m).
+- **Setting, all 89 scored sites:** harbour 27 of 42 pass, open coast 6 of 11, estuary 9 of 22, river mouth 3 of 14.
+  The worst are gauges up a river or estuary from their square, where the model does not reach: Great Yarmouth
+  Haven Bridge −90, Orford Ness −73, Southwold −45, Great Yarmouth −39, Fowey −35, Wexford Harbour −34.
+- **Chiswell**, two gauges at the south end of Chesil Beach, gives −144 and +46. The gauge's own tide misses at the second by 95
+  minutes, so the record there does not follow a clean tide.
+- **By network:** national 20 of 35 pass high water, the EA's local gauges 13 of 37 (median of medians 17.9 minutes),
+  Ireland 12 of 17 (9.5).
+- **Not checked:** whether the national gauges' 15-minute means are stamped at the start, middle or end of the 15
+  minutes. An end stamp would make every national site look up to 7.5 minutes earlier than it is. It could not turn
+  Immingham's −40 into a pass.
+
+### Exploratory, after the read
+
+`scripts/tide_times/offsets.py` re-scores the read's matched events. Seen data, and it uses the gauge being scored,
+so it decides nothing.
+
+- A constant time offset per gauge, taken from the odd blocks and removed from the even blocks, would pass 32 of 35
+  national sites at high water and 33 of 35 at low water (even blocks only, at least 50 tides each).
+- Removing each site's own median offset from all its tides passes 31 and 33.
+- The three still failing at high water are the small-tide sites: Bournemouth, Weymouth and Portrush.
+
+So the model's timing error at a gauge holds steady across the year. It does not show that a beach away from a gauge
+can borrow it: the offset changes over short distances (Spurn Point −21 against Immingham −40, about 20 km apart).
+
+### Next
+
+`tide-v2`, stated on its own before any number: the model's tide plus a time and height correction carried from the
+nearest gauges, with the question whether the correction carries to a beach 5 to 15 km away. First, development
+evidence from history: leave-one-gauge-out over the 89 scored gauges, each gauge corrected only from its neighbours.
+Then an unseen read: the archive days between this read's blocks (the 20th to the 4th of each month, December 2025 to
+November 2026) were never downloaded. They are unseen and still in the archive: it held 23 November 2025 on 5 December
+2026, so it keeps a little over a year, and the oldest gap days go first. Owner: research sessions, with Ethan
+deciding any page use. Milestone: the `tide-v2` statement pushed and the gap days fetched before 20 December 2026.
+
+The beach page code drafted for a pass (`scripts/make_tide_times.py`, `src/dipcast/tide_table.py`) is not committed.
