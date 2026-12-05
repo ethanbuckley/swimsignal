@@ -88,7 +88,7 @@ def test_method_and_accuracy_get_the_script_that_folds_their_sections_on_a_phone
     script = (pages / "sections.js").read_text()
     for name in ("methods", "verification"):
         out = bs.with_phone_nav((pages / f"{name}.html").read_text())
-        assert '<main class="doc" id="main" data-sections="fold">' in out, name
+        assert re.search(r'<main class="doc(?: wide)?" id="main" data-sections="fold">', out), name
         assert out.count('<script id="sections">') == 1 and script in out, name
         assert out.index('class="phone-nav"') < out.index('<script id="sections">') < out.index("</body>"), name
     for name in ("about", "clubs", "privacy", "terms", "research", "coverage"):

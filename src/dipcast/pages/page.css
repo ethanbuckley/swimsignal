@@ -270,6 +270,7 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
   main.doc section.sec > h2 { margin: 0; border-top: 1px solid var(--line); }
   main.doc section.sec.open > h2 { margin-bottom: 8px; }
   main.doc section.sec:last-of-type:not(.open) > h2 { border-bottom: 1px solid var(--line); }
+  main.doc.wide section.sec > h2 { font-size: var(--fs-head); line-height: 1.25; padding-top: 0; }   /* on the wide frame (5 Dec 2026) a fold's heading is a row to press, at the heading size, not 30 px */
   .sec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 12px 0;
     border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .sec-h::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border-right: 1.75px solid var(--muted); border-bottom: 1.75px solid var(--muted); transform: rotate(45deg); }

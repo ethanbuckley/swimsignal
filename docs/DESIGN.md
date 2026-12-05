@@ -4671,3 +4671,55 @@ in Shrewsbury (no photo) and Buttermere (a lake with no overflow upstream). At 9
 keep each value on one line. `tests/site_preview.test.cjs` holds the rules. **Not checked:** Safari, a screen reader, the built
 (prerendered) pages and the live host. At 960 px the local preview's header is 43 px wider than the screen, from the
 "Current site" link only the preview adds; not changed here.
+
+## Method on the wide frame (5 December 2026)
+
+Method moves onto the frame About took ("About on the wide frame", 5 December), after the six pages above. Its words
+are the same except where a list had been written as a sentence: "X is Y" became a term and its definition, "It uses A, B and
+C" became "It uses:" over the same items, and the sources' labels became terms. Long paragraphs were split where they
+change subject. No claim and no number changed; the text was compared with main's line by line.
+
+- **Already decided, followed ("About on the wide frame").** `<body class="wide">` and `main.doc.wide`: the opening
+  across the 1,180 px frame, the text at 720 px and section headings at 30 px. With nothing beside it, the opening takes
+  the text's 720 px, as on the six pages ("Six prose pages on the wide frame"). That entry reversed "Type" (a prose h2 at
+  20 px) for pages on the wide frame; Method follows it.
+- **Already decided, redrawn ("Four picks from mock-ups", 29 October: from 1,100 px "On this page" sits beside the
+  text and stays in view, Method only).** Method's own contents column (`.toc`) gives way to About's rail, which does
+  the same: it now starts level with the first section, between hairlines, and its twelve links lose the numbers 1 to
+  12, as About's have none. The links and their words are unchanged.
+- **Already decided, kept ("Method and Accuracy fold their sections on a phone": the contents are never folded).**
+  About hides its rail below 1,100 px. Method shows it there as the list under In short, in two columns from 481 px.
+  Below 1,100 px the text is held to the screen's width (`.wide-body` gets one `minmax(0, 1fr)` column): without it the
+  column took the widest table's width and a 320 px phone scrolled the whole page sideways, 444 px (measured). On
+  paper the contents are hidden, as About's are.
+- **New.** Below 620 px, where the sections fold, their headings are 20 px, not 30. At 30 px nine of the twelve
+  wrapped at 375 px and the shut page grew from 2,372 to 3,059 px. At 20 px it is 2,501 px. The rule is one line in
+  `page.css`'s fold block, for any folding page on the wide frame, the same line as Accuracy's.
+- **New.** In short runs across the frame, in two columns from 960 px, each point between hairlines.
+- **Already decided ("Colour": a level word in a table is the word in its text colour, not a filled label).** The level
+  table's first column and the four headings of "What to do at each risk level" are in the level's text colour.
+- **New for Method, using About's parts.** Lists in the text are set as About's rows and steps: the four parts of a
+  level, what to do at each level, the two factors of an overflow's weight and where the data comes from as rows; the
+  right-now example as four numbered steps; the spill model's six inputs and the E. coli estimate's four as lists, two
+  columns from 620 px. Method's rows are one column with the definition at 17 px, where About's are two columns at
+  15 px: the four parts of a level run to 150 words, and at 15 px in half the column they read as footnotes.
+- **New.** One drawing: the right-now example to scale, how much the spill counts hour by hour, from its start at 06:00
+  to 48 hours after its water has passed. Its points are the example run through the code's own rule
+  (`transport._contributions`) with the constants in `config`, and `tests/test_methods_csv_prf.py` works them out again,
+  so the test fails if the page and the code differ. The four steps above it say the same in words; the drawing is
+  hidden from screen readers and its caption says what it shows. Its last time reads "48 hours later", not "13:00 two
+  days later": after "13:00 next day" on an axis, "two days later" would read as a day early.
+- **New.** In "What the forecast does not count", each "What you can do:" starts its own line, and the definitions are
+  17 px, not 15: they are the section's text, not notes.
+- **New.** Known failures and corrections are entries between hairlines, without bullets.
+- **Kept.** Every table as it was, scrolling sideways in its own box on a phone ("Layout", Accuracy's tables); the
+  build's two slots (the winter river line, the figures tested); every anchor.
+- **Not built.** Figures (`.figs`). Method's numbers are test results stated with their conditions and pinned to the
+  committed CSVs by tests, and Accuracy already shows the headline ones as figures. As figures here they would be said
+  twice.
+
+**Measured** on a local build: at 1,440 px the page is 20,319 px tall (17,262 before), from the 30 px headings, the
+rows and the drawing. At 375 px, shut, 2,501 px (2,372); every section open, 33,431 px (30,219). **Checked** in the
+browser pane at 320, 375 and 1,440 px: no sideways scroll at 320 px, a contents link opening its section, every
+section shut and open, the drawing's times apart at 320 px. `tests/test_design_tokens.py` now reads Method's own
+styles. **Not checked:** a real phone, Safari, a screen reader, printing.
