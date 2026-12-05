@@ -4499,7 +4499,7 @@ out of any forecast or level.
 Ethan asked for a sea current picture on 5 December, and for features a swimmer or paddler can read at a glance
 rather than more evidence panels.
 
-- **New.** A section "The tide's stream off this beach" on English coastal bathing water pages, after the samples
+- **New.** A section "The tide's stream off this beach" on English and Welsh coastal bathing water pages, after the samples
   and before the overflows. It holds a compass (north up, one arrow the way the water is moving, longer nearer the
   stream's fastest), a sentence in the display face ("Moving north at 1.1 mph (0.9 knots)"), and the next 30 hours as
   a filled curve with a small arrow every three hours and clock times beneath. Under it, the next four slowest and
@@ -4515,7 +4515,8 @@ rather than more evidence panels.
   on the page, as the licence asks.
 - Who gets what: 355 beaches the picture; 18 where the stream stays under 0.2 mph, one line; 37 where the tide did
   not explain the sea model's current in the months kept back (under 70%), nothing; 16 with no sea square within
-  3 km, nothing. Wales, Scotland and Ireland have no numbers yet.
+  3 km, nothing. Wales joined the same day (93 pictures, 8 with one line, of 114 waters). Scotland and Ireland have
+  no numbers yet.
 
 Checked at 375 px and 1,024 px on Amble Links, Porlock Weir and Porthleven Sands. `tests/test_tide_stream.py` holds
 the sums, the words, the section and its place on the page.

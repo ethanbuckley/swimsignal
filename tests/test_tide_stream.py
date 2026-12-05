@@ -95,7 +95,7 @@ def test_the_file_on_disk_is_whole(monkeypatch):
     monkeypatch.setattr(ts, "_doc", None)
 
 
-def test_an_english_beach_page_carries_it_and_others_do_not(doc):
+def test_english_and_welsh_beach_pages_carry_it_and_others_do_not(doc):
     from dipcast import water_pages
     fixture = json.loads((ts.FILE.parents[2] / "tests" / "fixtures" / "water_pages.json").read_text())
     site = fixture["coastal"]["sites"][0]
@@ -107,4 +107,7 @@ def test_an_english_beach_page_carries_it_and_others_do_not(doc):
     assert page.index("The tide's stream") < page.index("What these lines are")
     wales = fixture["wales"]["sites"][0]
     d["sites"][wales["id"]] = d["sites"][site["id"]]
-    assert "tide's stream off this beach" not in water_pages.page("wales", wales, fixture["wales"], "", now=NOW)
+    assert "The tide's stream off this beach" in water_pages.page("wales", wales, fixture["wales"], "", now=NOW)
+    scot = fixture["scotland"]["sites"][0]
+    d["sites"][scot["id"]] = d["sites"][site["id"]]
+    assert "tide's stream off this beach" not in water_pages.page("scotland", scot, fixture["scotland"], "", now=NOW)
