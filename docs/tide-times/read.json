@@ -1,0 +1,9567 @@
+{
+ "method": "tide-v1",
+ "frozen_sha256": "0a91c0aab03b14eade2f7f56af32bfb46f4280a4e81c87c855bf5f1fff83e2a5",
+ "C1_high_water_GB_NI": {
+  "scored": 35,
+  "pass": 20,
+  "share": 0.571,
+  "met": false
+ },
+ "C2_low_water": {
+  "scored": 35,
+  "pass": 22,
+  "share": 0.629,
+  "met": false
+ },
+ "C3_rise": {
+  "scored": 35,
+  "pass": 28,
+  "share": 0.8,
+  "met": true
+ },
+ "C4_ireland": {
+  "enough_sites": true,
+  "high": {
+   "scored": 17,
+   "pass": 12,
+   "share": 0.706,
+   "met": false
+  },
+  "low": {
+   "scored": 17,
+   "pass": 14,
+   "share": 0.824,
+   "met": false
+  },
+  "rise": {
+   "scored": 17,
+   "pass": 16,
+   "share": 0.941,
+   "met": true
+  }
+ },
+ "inconclusive": false,
+ "high_water_by_network": {
+  "national": {
+   "scored": 35,
+   "pass": 20,
+   "share": 0.571,
+   "met": false
+  },
+  "ea": {
+   "scored": 37,
+   "pass": 13,
+   "share": 0.351,
+   "met": false
+  },
+  "ie": {
+   "scored": 17,
+   "pass": 12,
+   "share": 0.706,
+   "met": false
+  }
+ },
+ "withhold_within_15_km_of": {
+  "high": [
+   "0019",
+   "021999",
+   "022999",
+   "43106",
+   "44106",
+   "44111",
+   "44134",
+   "45127",
+   "48146",
+   "48184",
+   "49116",
+   "531191",
+   "AN-BURG",
+   "AN-YARM",
+   "E12672",
+   "E14980",
+   "E15040",
+   "E2081",
+   "E24816",
+   "E24826",
+   "E42196",
+   "E43214",
+   "E70039",
+   "E70639",
+   "E70739",
+   "E70839",
+   "E70939",
+   "E71039",
+   "E71139",
+   "E71439",
+   "E71539",
+   "E71839",
+   "E71939",
+   "E72039",
+   "E73839",
+   "E73939",
+   "E74039",
+   "Kilrush Lough",
+   "L3370",
+   "Roonagh Pier",
+   "Rosslare",
+   "Sligo",
+   "TORQ",
+   "Wexford Harbour"
+  ],
+  "low": [
+   "021999",
+   "43106",
+   "44106",
+   "46154",
+   "46163",
+   "48184",
+   "49116",
+   "531191",
+   "AN-BOYG",
+   "AN-BURG",
+   "AN-YARM",
+   "E12672",
+   "E14980",
+   "E15040",
+   "E24816",
+   "E24826",
+   "E42196",
+   "E43214",
+   "E70039",
+   "E70639",
+   "E70739",
+   "E71439",
+   "E71839",
+   "E71939",
+   "E72039",
+   "E72639",
+   "E72839",
+   "E73424",
+   "E73739",
+   "E73939",
+   "E74039",
+   "Kilrush Lough",
+   "Roonagh Pier",
+   "TORQ",
+   "Wexford Harbour"
+  ],
+  "rise": [
+   "021999",
+   "43106",
+   "44105",
+   "44106",
+   "46163",
+   "48112",
+   "48146",
+   "48160",
+   "49116",
+   "531191",
+   "AN-BOYG",
+   "AN-BURG",
+   "AN-YARM",
+   "E1631",
+   "E24816",
+   "E24826",
+   "E42196",
+   "E43214",
+   "E70039",
+   "E70639",
+   "E70739",
+   "E71139",
+   "E71639",
+   "E72039",
+   "E7290",
+   "E73939",
+   "TORQ",
+   "Wexford Harbour"
+  ]
+ },
+ "no_square": [
+  "L3901",
+  "E70124",
+  "E23327",
+  "E73239",
+  "E6415",
+  "E12660",
+  "E14521",
+  "50180",
+  "E72139",
+  "48113"
+ ],
+ "sites": {
+  "E74439": {
+   "high": {
+    "n": 335,
+    "median_abs_min": 10.8,
+    "p90_abs_min": 20.6,
+    "median_signed_min": -10.2,
+    "pass": true
+   },
+   "low": {
+    "n": 342,
+    "median_abs_min": 10.1,
+    "p90_abs_min": 22.7,
+    "median_signed_min": -9.9,
+    "drying": false,
+    "drying_share": 0.015,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 1
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 1.17,
+    "median_abs_rel": 0.068,
+    "p90_abs_rel": 0.142,
+    "median_signed_m": 0.08,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.093,
+    "p90_abs_m": 0.206
+   },
+   "station_used": "E74439",
+   "measure": "E74439-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17136,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     9.2,
+     12.6
+    ],
+    "p90_abs_min": [
+     17.9,
+     22.8
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     7.7,
+     12.1
+    ],
+    "p90_abs_min": [
+     18.8,
+     30.1
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 335,
+    "median_abs_min": 10.9,
+    "p90_abs_min": 20.1,
+    "median_signed_min": -10.6,
+    "pass": true,
+    "low_median_abs_min": 9.4
+   },
+   "diag_same_rule": {
+    "n": 335,
+    "median_abs_min": 11.9,
+    "p90_abs_min": 21.6,
+    "median_signed_min": -11.4,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 4.7,
+     "p90_abs_min": 12.9,
+     "median_signed_min": -2.4,
+     "pass": true
+    },
+    "low_median_abs_min": 5.3
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Lerwick",
+   "setting": "harbour",
+   "lat": 60.15402,
+   "lon": -1.1403,
+   "square_km": 2.19,
+   "square_depth": 11.5,
+   "m2": 0.637
+  },
+  "E70339": {
+   "high": {
+    "n": 341,
+    "median_abs_min": 11.4,
+    "p90_abs_min": 22.3,
+    "median_signed_min": -10.9,
+    "pass": true
+   },
+   "low": {
+    "n": 341,
+    "median_abs_min": 4.8,
+    "p90_abs_min": 15.1,
+    "median_signed_min": -2.5,
+    "drying": false,
+    "drying_share": 0.009,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 4,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 336,
+    "median_gauge_m": 2.73,
+    "median_abs_rel": 0.059,
+    "p90_abs_rel": 0.123,
+    "median_signed_m": 0.14,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.138,
+    "p90_abs_m": 0.322
+   },
+   "station_used": "E70339",
+   "measure": "E70339-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17141,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     9.5,
+     13.9
+    ],
+    "p90_abs_min": [
+     19.7,
+     24.1
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     3.8,
+     6.0
+    ],
+    "p90_abs_min": [
+     11.9,
+     16.4
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 341,
+    "median_abs_min": 10.8,
+    "p90_abs_min": 20.5,
+    "median_signed_min": -10.3,
+    "pass": true,
+    "low_median_abs_min": 5.2
+   },
+   "diag_same_rule": {
+    "n": 341,
+    "median_abs_min": 10.1,
+    "p90_abs_min": 20.7,
+    "median_signed_min": -9.8,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 2.7,
+     "p90_abs_min": 12.4,
+     "median_signed_min": 0.7,
+     "pass": true
+    },
+    "low_median_abs_min": 2.4
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Kinlochbervie",
+   "setting": "harbour",
+   "lat": 58.45673,
+   "lon": -5.05018,
+   "square_km": 2.39,
+   "square_depth": 9.8,
+   "m2": 1.47
+  },
+  "E70639": {
+   "high": {
+    "n": 336,
+    "median_abs_min": 30.2,
+    "p90_abs_min": 40.4,
+    "median_signed_min": -30.2,
+    "pass": false
+   },
+   "low": {
+    "n": 341,
+    "median_abs_min": 14.7,
+    "p90_abs_min": 31.0,
+    "median_signed_min": -14.3,
+    "drying": false,
+    "drying_share": 0.009,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 2.03,
+    "median_abs_rel": 0.163,
+    "p90_abs_rel": 0.237,
+    "median_signed_m": 0.33,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.168,
+    "p90_abs_m": 0.339
+   },
+   "station_used": "E70639",
+   "measure": "E70639-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17141,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     27.7,
+     31.4
+    ],
+    "p90_abs_min": [
+     38.8,
+     42.4
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     12.1,
+     16.4
+    ],
+    "p90_abs_min": [
+     26.5,
+     36.2
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 336,
+    "median_abs_min": 28.8,
+    "p90_abs_min": 38.2,
+    "median_signed_min": -28.8,
+    "pass": false,
+    "low_median_abs_min": 13.8
+   },
+   "diag_same_rule": {
+    "n": 336,
+    "median_abs_min": 30.0,
+    "p90_abs_min": 40.2,
+    "median_signed_min": -30.0,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 4.3,
+     "p90_abs_min": 10.6,
+     "median_signed_min": -2.1,
+     "pass": true
+    },
+    "low_median_abs_min": 3.8
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Wick",
+   "setting": "harbour",
+   "lat": 58.44098,
+   "lon": -3.08631,
+   "square_km": 1.59,
+   "square_depth": 3.4,
+   "m2": 1.196
+  },
+  "E74339": {
+   "high": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "low": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "drying": false,
+    "drying_share": null,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 684,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": null,
+    "p90_abs_m": null
+   },
+   "station_used": "E74339",
+   "measure": "E74339-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 0,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false,
+    "low_median_abs_min": null
+   },
+   "diag_same_rule": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "diag_gauge_own_tide": null,
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Stornoway",
+   "setting": "harbour",
+   "lat": 58.20781,
+   "lon": -6.38897,
+   "square_km": 2.55,
+   "square_depth": 21.5,
+   "m2": 1.411
+  },
+  "E70739": {
+   "high": {
+    "n": 340,
+    "median_abs_min": 19.3,
+    "p90_abs_min": 29.8,
+    "median_signed_min": -19.3,
+    "pass": false
+   },
+   "low": {
+    "n": 340,
+    "median_abs_min": 16.2,
+    "p90_abs_min": 26.2,
+    "median_signed_min": -16.1,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 2.59,
+    "median_abs_rel": 0.102,
+    "p90_abs_rel": 0.166,
+    "median_signed_m": 0.26,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.147,
+    "p90_abs_m": 0.298
+   },
+   "station_used": "E70739",
+   "measure": "E70739-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17136,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     17.5,
+     21.4
+    ],
+    "p90_abs_min": [
+     27.4,
+     32.3
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     14.6,
+     17.1
+    ],
+    "p90_abs_min": [
+     23.5,
+     29.2
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 339,
+    "median_abs_min": 20.1,
+    "p90_abs_min": 28.8,
+    "median_signed_min": -20.1,
+    "pass": false,
+    "low_median_abs_min": 15.6
+   },
+   "diag_same_rule": {
+    "n": 340,
+    "median_abs_min": 19.5,
+    "p90_abs_min": 29.7,
+    "median_signed_min": -19.5,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 3.4,
+     "p90_abs_min": 11.9,
+     "median_signed_min": 1.4,
+     "pass": true
+    },
+    "low_median_abs_min": 3.0
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Aberdeen",
+   "setting": "harbour",
+   "lat": 57.14406,
+   "lon": -2.08013,
+   "square_km": 1.28,
+   "square_depth": 7.2,
+   "m2": 1.451
+  },
+  "E74239": {
+   "high": {
+    "n": 340,
+    "median_abs_min": 12.7,
+    "p90_abs_min": 27.5,
+    "median_signed_min": -10.9,
+    "pass": true
+   },
+   "low": {
+    "n": 338,
+    "median_abs_min": 6.0,
+    "p90_abs_min": 19.6,
+    "median_signed_min": 0.6,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 2.44,
+    "median_abs_rel": 0.055,
+    "p90_abs_rel": 0.196,
+    "median_signed_m": 0.1,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.132,
+    "p90_abs_m": 0.503
+   },
+   "station_used": "E74239",
+   "measure": "E74239-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17129,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     11.4,
+     13.7
+    ],
+    "p90_abs_min": [
+     24.6,
+     30.5
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     5.2,
+     7.1
+    ],
+    "p90_abs_min": [
+     16.5,
+     24.5
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 340,
+    "median_abs_min": 11.5,
+    "p90_abs_min": 24.5,
+    "median_signed_min": -10.3,
+    "pass": true,
+    "low_median_abs_min": 5.5
+   },
+   "diag_same_rule": {
+    "n": 340,
+    "median_abs_min": 11.4,
+    "p90_abs_min": 26.2,
+    "median_signed_min": -9.4,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 172,
+     "median_abs_min": 5.8,
+     "p90_abs_min": 18.3,
+     "median_signed_min": 1.1,
+     "pass": true
+    },
+    "low_median_abs_min": 3.7
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Tobermory",
+   "setting": "harbour",
+   "lat": 56.62314,
+   "lon": -6.06424,
+   "square_km": 1.35,
+   "square_depth": 22.3,
+   "m2": 1.327
+  },
+  "E70839": {
+   "high": {
+    "n": 344,
+    "median_abs_min": 20.7,
+    "p90_abs_min": 35.6,
+    "median_signed_min": -20.7,
+    "pass": false
+   },
+   "low": {
+    "n": 335,
+    "median_abs_min": 8.2,
+    "p90_abs_min": 23.9,
+    "median_signed_min": -0.7,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 3.52,
+    "median_abs_rel": 0.083,
+    "p90_abs_rel": 0.154,
+    "median_signed_m": 0.29,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.166,
+    "p90_abs_m": 0.35
+   },
+   "station_used": "E70839",
+   "measure": "E70839-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17126,
+   "spikes": 11,
+   "boot_high": {
+    "median_abs_min": [
+     17.7,
+     23.0
+    ],
+    "p90_abs_min": [
+     32.1,
+     39.3
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     7.2,
+     9.6
+    ],
+    "p90_abs_min": [
+     17.5,
+     32.3
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 344,
+    "median_abs_min": 21.1,
+    "p90_abs_min": 35.1,
+    "median_signed_min": -21.1,
+    "pass": false,
+    "low_median_abs_min": 9.6
+   },
+   "diag_same_rule": {
+    "n": 344,
+    "median_abs_min": 23.5,
+    "p90_abs_min": 38.3,
+    "median_signed_min": -23.5,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 173,
+     "median_abs_min": 4.6,
+     "p90_abs_min": 17.8,
+     "median_signed_min": 1.3,
+     "pass": true
+    },
+    "low_median_abs_min": 7.1
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Leith",
+   "setting": "estuary",
+   "lat": 55.98983,
+   "lon": -3.18168,
+   "square_km": 1.13,
+   "square_depth": 9.7,
+   "m2": 1.984
+  },
+  "021999": {
+   "high": {
+    "n": 344,
+    "median_abs_min": 24.9,
+    "p90_abs_min": 34.9,
+    "median_signed_min": -24.9,
+    "pass": false
+   },
+   "low": {
+    "n": 334,
+    "median_abs_min": 18.5,
+    "p90_abs_min": 43.8,
+    "median_signed_min": -14.3,
+    "drying": false,
+    "drying_share": 0.045,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 1
+   },
+   "rise": {
+    "n": 331,
+    "median_gauge_m": 3.01,
+    "median_abs_rel": 0.131,
+    "p90_abs_rel": 0.323,
+    "median_signed_m": 0.4,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.205,
+    "p90_abs_m": 0.39
+   },
+   "station_used": "021999",
+   "measure": "021999-level-tidal_level-i-15_min-mAOD",
+   "readings": 17150,
+   "spikes": 7,
+   "boot_high": {
+    "median_abs_min": [
+     23.5,
+     27.3
+    ],
+    "p90_abs_min": [
+     32.9,
+     37.5
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     14.7,
+     23.7
+    ],
+    "p90_abs_min": [
+     39.8,
+     46.5
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 344,
+    "median_abs_min": 24.8,
+    "p90_abs_min": 33.4,
+    "median_signed_min": -24.8,
+    "pass": false,
+    "low_median_abs_min": 19.4
+   },
+   "diag_same_rule": {
+    "n": 344,
+    "median_abs_min": 25.2,
+    "p90_abs_min": 35.6,
+    "median_signed_min": -25.2,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 173,
+     "median_abs_min": 3.8,
+     "p90_abs_min": 14.3,
+     "median_signed_min": 0.2,
+     "pass": true
+    },
+    "low_median_abs_min": 11.1
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Berwick",
+   "setting": "river mouth",
+   "lat": 55.76709,
+   "lon": -2.00508,
+   "square_km": 1.88,
+   "square_depth": 8.0,
+   "m2": 1.709
+  },
+  "E74039": {
+   "high": {
+    "n": 338,
+    "median_abs_min": 10.9,
+    "p90_abs_min": 34.2,
+    "median_signed_min": -7.8,
+    "pass": false
+   },
+   "low": {
+    "n": 340,
+    "median_abs_min": 15.7,
+    "p90_abs_min": 29.2,
+    "median_signed_min": -15.3,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 2.42,
+    "median_abs_rel": 0.078,
+    "p90_abs_rel": 0.178,
+    "median_signed_m": -0.18,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.179,
+    "p90_abs_m": 0.403
+   },
+   "station_used": "E74039",
+   "measure": "E74039-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17143,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     9.1,
+     12.6
+    ],
+    "p90_abs_min": [
+     30.0,
+     35.9
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     13.7,
+     18.3
+    ],
+    "p90_abs_min": [
+     25.7,
+     31.3
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 338,
+    "median_abs_min": 9.0,
+    "p90_abs_min": 27.7,
+    "median_signed_min": -3.1,
+    "pass": true,
+    "low_median_abs_min": 16.4
+   },
+   "diag_same_rule": {
+    "n": 338,
+    "median_abs_min": 10.9,
+    "p90_abs_min": 34.2,
+    "median_signed_min": -8.7,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 6.7,
+     "p90_abs_min": 17.1,
+     "median_signed_min": -3.2,
+     "pass": true
+    },
+    "low_median_abs_min": 5.9
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Millport",
+   "setting": "harbour",
+   "lat": 55.7498,
+   "lon": -4.90634,
+   "square_km": 0.75,
+   "square_depth": 28.6,
+   "m2": 1.039
+  },
+  "Malin Head - Portmore Pier": {
+   "high": {
+    "n": 335,
+    "median_abs_min": 9.4,
+    "p90_abs_min": 24.4,
+    "median_signed_min": -4.8,
+    "pass": true
+   },
+   "low": {
+    "n": 330,
+    "median_abs_min": 6.0,
+    "p90_abs_min": 22.4,
+    "median_signed_min": -1.1,
+    "drying": false,
+    "drying_share": 0.036,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 10,
+    "edge": 0,
+    "shape": 10
+   },
+   "rise": {
+    "n": 321,
+    "median_gauge_m": 1.98,
+    "median_abs_rel": 0.065,
+    "p90_abs_rel": 0.173,
+    "median_signed_m": 0.1,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.136,
+    "p90_abs_m": 1.745
+   },
+   "station_used": "Malin Head - Portmore Pier",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17066,
+   "spikes": 88,
+   "boot_high": {
+    "median_abs_min": [
+     7.8,
+     10.9
+    ],
+    "p90_abs_min": [
+     19.0,
+     38.8
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     5.1,
+     7.9
+    ],
+    "p90_abs_min": [
+     17.7,
+     26.5
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 335,
+    "median_abs_min": 7.8,
+    "p90_abs_min": 22.6,
+    "median_signed_min": -2.5,
+    "pass": true,
+    "low_median_abs_min": 6.2
+   },
+   "diag_same_rule": {
+    "n": 335,
+    "median_abs_min": 9.1,
+    "p90_abs_min": 23.6,
+    "median_signed_min": -4.4,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 167,
+     "median_abs_min": 9.3,
+     "p90_abs_min": 30.4,
+     "median_signed_min": -3.4,
+     "pass": false
+    },
+    "low_median_abs_min": 7.2
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Malin Head - Portmore Pier",
+   "setting": "harbour",
+   "lat": 55.3717,
+   "lon": -7.3344,
+   "square_km": 0.75,
+   "square_depth": 17.2,
+   "m2": 1.132
+  },
+  "E73939": {
+   "high": {
+    "n": 326,
+    "median_abs_min": 13.3,
+    "p90_abs_min": 40.6,
+    "median_signed_min": 10.4,
+    "pass": false
+   },
+   "low": {
+    "n": 327,
+    "median_abs_min": 10.9,
+    "p90_abs_min": 47.2,
+    "median_signed_min": -2.9,
+    "drying": false,
+    "drying_share": 0.009,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 8,
+    "edge": 20,
+    "shape": 2
+   },
+   "rise": {
+    "n": 318,
+    "median_gauge_m": 0.89,
+    "median_abs_rel": 0.131,
+    "p90_abs_rel": 0.894,
+    "median_signed_m": 0.1,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.124,
+    "p90_abs_m": 0.495
+   },
+   "station_used": "E73939",
+   "measure": "E73939-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17103,
+   "spikes": 26,
+   "boot_high": {
+    "median_abs_min": [
+     11.7,
+     15.5
+    ],
+    "p90_abs_min": [
+     32.8,
+     48.6
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     8.5,
+     13.5
+    ],
+    "p90_abs_min": [
+     35.9,
+     56.0
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 327,
+    "median_abs_min": 13.2,
+    "p90_abs_min": 40.5,
+    "median_signed_min": 10.9,
+    "pass": false,
+    "low_median_abs_min": 10.2
+   },
+   "diag_same_rule": {
+    "n": 326,
+    "median_abs_min": 15.3,
+    "p90_abs_min": 39.5,
+    "median_signed_min": 12.9,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 166,
+     "median_abs_min": 14.3,
+     "p90_abs_min": 73.3,
+     "median_signed_min": 3.7,
+     "pass": false
+    },
+    "low_median_abs_min": 16.0
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Portrush",
+   "setting": "harbour",
+   "lat": 55.20108,
+   "lon": -6.65123,
+   "square_km": 0.96,
+   "square_depth": 4.5,
+   "m2": 0.571
+  },
+  "022999": {
+   "high": {
+    "n": 343,
+    "median_abs_min": 21.4,
+    "p90_abs_min": 31.4,
+    "median_signed_min": -21.4,
+    "pass": false
+   },
+   "low": {
+    "n": 335,
+    "median_abs_min": 13.4,
+    "p90_abs_min": 26.4,
+    "median_signed_min": -13.2,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 333,
+    "median_gauge_m": 3.14,
+    "median_abs_rel": 0.082,
+    "p90_abs_rel": 0.147,
+    "median_signed_m": 0.25,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.157,
+    "p90_abs_m": 0.337
+   },
+   "station_used": "022999",
+   "measure": "022999-level-tidal_level-i-15_min-mAOD",
+   "readings": 17156,
+   "spikes": 3,
+   "boot_high": {
+    "median_abs_min": [
+     20.2,
+     23.4
+    ],
+    "p90_abs_min": [
+     29.6,
+     33.8
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     11.6,
+     15.7
+    ],
+    "p90_abs_min": [
+     22.1,
+     28.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 343,
+    "median_abs_min": 21.7,
+    "p90_abs_min": 29.4,
+    "median_signed_min": -21.7,
+    "pass": false,
+    "low_median_abs_min": 13.2
+   },
+   "diag_same_rule": {
+    "n": 343,
+    "median_abs_min": 21.1,
+    "p90_abs_min": 30.9,
+    "median_signed_min": -21.1,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 173,
+     "median_abs_min": 2.8,
+     "p90_abs_min": 10.3,
+     "median_signed_min": 0.5,
+     "pass": true
+    },
+    "low_median_abs_min": 3.4
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Blyth",
+   "setting": "harbour",
+   "lat": 55.12861,
+   "lon": -1.49499,
+   "square_km": 0.97,
+   "square_depth": 14.6,
+   "m2": 1.739
+  },
+  "Buncranna": {
+   "high": {
+    "n": 339,
+    "median_abs_min": 8.0,
+    "p90_abs_min": 24.7,
+    "median_signed_min": -5.6,
+    "pass": true
+   },
+   "low": {
+    "n": 334,
+    "median_abs_min": 5.8,
+    "p90_abs_min": 18.4,
+    "median_signed_min": 0.2,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 8,
+    "edge": 0,
+    "shape": 2
+   },
+   "rise": {
+    "n": 325,
+    "median_gauge_m": 2.57,
+    "median_abs_rel": 0.043,
+    "p90_abs_rel": 0.089,
+    "median_signed_m": -0.04,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.099,
+    "p90_abs_m": 0.248
+   },
+   "station_used": "Buncranna",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17173,
+   "spikes": 11,
+   "boot_high": {
+    "median_abs_min": [
+     6.6,
+     9.3
+    ],
+    "p90_abs_min": [
+     20.3,
+     31.1
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     5.2,
+     6.6
+    ],
+    "p90_abs_min": [
+     15.7,
+     23.5
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 339,
+    "median_abs_min": 7.3,
+    "p90_abs_min": 25.4,
+    "median_signed_min": -2.3,
+    "pass": true,
+    "low_median_abs_min": 6.4
+   },
+   "diag_same_rule": {
+    "n": 339,
+    "median_abs_min": 7.4,
+    "p90_abs_min": 23.9,
+    "median_signed_min": -5.9,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 3.9,
+     "p90_abs_min": 17.4,
+     "median_signed_min": -1.3,
+     "pass": true
+    },
+    "low_median_abs_min": 4.7
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Buncranna",
+   "setting": "estuary",
+   "lat": 55.12662,
+   "lon": -7.46413,
+   "square_km": 1.43,
+   "square_depth": 7.4,
+   "m2": 1.294
+  },
+  "E70939": {
+   "high": {
+    "n": 343,
+    "median_abs_min": 22.3,
+    "p90_abs_min": 31.8,
+    "median_signed_min": -22.3,
+    "pass": false
+   },
+   "low": {
+    "n": 335,
+    "median_abs_min": 13.1,
+    "p90_abs_min": 25.4,
+    "median_signed_min": -12.9,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 333,
+    "median_gauge_m": 3.19,
+    "median_abs_rel": 0.075,
+    "p90_abs_rel": 0.139,
+    "median_signed_m": 0.24,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.146,
+    "p90_abs_m": 0.334
+   },
+   "station_used": "E70939",
+   "measure": "E70939-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17140,
+   "spikes": 1,
+   "boot_high": {
+    "median_abs_min": [
+     20.9,
+     24.0
+    ],
+    "p90_abs_min": [
+     29.7,
+     34.6
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     10.9,
+     14.8
+    ],
+    "p90_abs_min": [
+     22.1,
+     28.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 343,
+    "median_abs_min": 22.3,
+    "p90_abs_min": 30.4,
+    "median_signed_min": -22.3,
+    "pass": false,
+    "low_median_abs_min": 12.7
+   },
+   "diag_same_rule": {
+    "n": 343,
+    "median_abs_min": 22.0,
+    "p90_abs_min": 31.5,
+    "median_signed_min": -22.0,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 173,
+     "median_abs_min": 2.7,
+     "p90_abs_min": 10.0,
+     "median_signed_min": -0.1,
+     "pass": true
+    },
+    "low_median_abs_min": 3.0
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "North Shields",
+   "setting": "river mouth",
+   "lat": 55.00742,
+   "lon": -1.43977,
+   "square_km": 2.4,
+   "square_depth": 4.7,
+   "m2": 1.753
+  },
+  "Aranmore Island - Leabgarrow": {
+   "high": {
+    "n": 340,
+    "median_abs_min": 9.6,
+    "p90_abs_min": 22.4,
+    "median_signed_min": -6.5,
+    "pass": true
+   },
+   "low": {
+    "n": 332,
+    "median_abs_min": 6.7,
+    "p90_abs_min": 18.0,
+    "median_signed_min": -2.6,
+    "drying": false,
+    "drying_share": 0.006,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 0,
+    "edge": 0,
+    "shape": 11
+   },
+   "rise": {
+    "n": 325,
+    "median_gauge_m": 2.4,
+    "median_abs_rel": 0.037,
+    "p90_abs_rel": 0.086,
+    "median_signed_m": 0.02,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.098,
+    "p90_abs_m": 0.249
+   },
+   "station_used": "Aranmore Island - Leabgarrow",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17276,
+   "spikes": 2,
+   "boot_high": {
+    "median_abs_min": [
+     8.3,
+     10.3
+    ],
+    "p90_abs_min": [
+     19.5,
+     25.3
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     5.4,
+     7.9
+    ],
+    "p90_abs_min": [
+     15.0,
+     23.6
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 340,
+    "median_abs_min": 8.8,
+    "p90_abs_min": 21.0,
+    "median_signed_min": -5.9,
+    "pass": true,
+    "low_median_abs_min": 6.1
+   },
+   "diag_same_rule": {
+    "n": 340,
+    "median_abs_min": 9.4,
+    "p90_abs_min": 22.6,
+    "median_signed_min": -6.4,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 4.4,
+     "p90_abs_min": 18.2,
+     "median_signed_min": -0.4,
+     "pass": true
+    },
+    "low_median_abs_min": 3.9
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Aranmore Island - Leabgarrow",
+   "setting": "harbour",
+   "lat": 54.9905,
+   "lon": -8.4955,
+   "square_km": 0.81,
+   "square_depth": 3.7,
+   "m2": 1.207
+  },
+  "755900B": {
+   "high": {
+    "n": 6,
+    "median_abs_min": 4.2,
+    "p90_abs_min": 5.3,
+    "median_signed_min": 4.2,
+    "pass": false
+   },
+   "low": {
+    "n": 6,
+    "median_abs_min": 25.9,
+    "p90_abs_min": 29.3,
+    "median_signed_min": 25.9,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 671,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 5,
+    "median_gauge_m": 6.88,
+    "median_abs_rel": 0.038,
+    "p90_abs_rel": 0.067,
+    "median_signed_m": 0.02,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.259,
+    "p90_abs_m": 0.439
+   },
+   "station_used": "755900B",
+   "measure": "755900B-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 304,
+   "spikes": 3,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 6,
+    "median_abs_min": 3.6,
+    "p90_abs_min": 4.6,
+    "median_signed_min": 3.6,
+    "pass": false,
+    "low_median_abs_min": 20.0
+   },
+   "diag_same_rule": {
+    "n": 6,
+    "median_abs_min": 5.5,
+    "p90_abs_min": 6.6,
+    "median_signed_min": 5.5,
+    "pass": false
+   },
+   "diag_gauge_own_tide": null,
+   "kind_of_value": "mean",
+   "network": "ea",
+   "label": "Silloth Docks",
+   "setting": "estuary",
+   "lat": 54.86801,
+   "lon": -3.39436,
+   "square_km": 1.15,
+   "square_depth": 6.1,
+   "m2": 3.056
+  },
+  "E73739": {
+   "high": {
+    "n": 338,
+    "median_abs_min": 6.2,
+    "p90_abs_min": 16.1,
+    "median_signed_min": -2.7,
+    "pass": true
+   },
+   "low": {
+    "n": 341,
+    "median_abs_min": 15.7,
+    "p90_abs_min": 26.2,
+    "median_signed_min": -15.2,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 2.71,
+    "median_abs_rel": 0.057,
+    "p90_abs_rel": 0.13,
+    "median_signed_m": -0.15,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.129,
+    "p90_abs_m": 0.323
+   },
+   "station_used": "E73739",
+   "measure": "E73739-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17150,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     5.3,
+     7.3
+    ],
+    "p90_abs_min": [
+     14.0,
+     20.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     13.8,
+     17.6
+    ],
+    "p90_abs_min": [
+     23.9,
+     28.0
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 338,
+    "median_abs_min": 6.1,
+    "p90_abs_min": 14.4,
+    "median_signed_min": -3.5,
+    "pass": true,
+    "low_median_abs_min": 14.0
+   },
+   "diag_same_rule": {
+    "n": 338,
+    "median_abs_min": 6.4,
+    "p90_abs_min": 16.1,
+    "median_signed_min": -3.2,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 3.5,
+     "p90_abs_min": 9.9,
+     "median_signed_min": -1.4,
+     "pass": true
+    },
+    "low_median_abs_min": 3.3
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Portpatrick",
+   "setting": "harbour",
+   "lat": 54.84254,
+   "lon": -5.12004,
+   "square_km": 0.53,
+   "square_depth": 3.5,
+   "m2": 1.303
+  },
+  "E73839": {
+   "high": {
+    "n": 336,
+    "median_abs_min": 16.1,
+    "p90_abs_min": 28.6,
+    "median_signed_min": -15.3,
+    "pass": false
+   },
+   "low": {
+    "n": 342,
+    "median_abs_min": 14.2,
+    "p90_abs_min": 26.2,
+    "median_signed_min": -14.0,
+    "drying": false,
+    "drying_share": 0.006,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 333,
+    "median_gauge_m": 2.36,
+    "median_abs_rel": 0.044,
+    "p90_abs_rel": 0.123,
+    "median_signed_m": -0.04,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.112,
+    "p90_abs_m": 0.291
+   },
+   "station_used": "E73839",
+   "measure": "E73839-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17133,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     12.9,
+     17.8
+    ],
+    "p90_abs_min": [
+     25.3,
+     30.4
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     12.8,
+     16.2
+    ],
+    "p90_abs_min": [
+     23.7,
+     27.5
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 336,
+    "median_abs_min": 14.4,
+    "p90_abs_min": 24.8,
+    "median_signed_min": -14.3,
+    "pass": true,
+    "low_median_abs_min": 13.1
+   },
+   "diag_same_rule": {
+    "n": 336,
+    "median_abs_min": 15.2,
+    "p90_abs_min": 27.8,
+    "median_signed_min": -15.0,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 4.5,
+     "p90_abs_min": 11.4,
+     "median_signed_min": -2.3,
+     "pass": true
+    },
+    "low_median_abs_min": 3.7
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Bangor",
+   "setting": "harbour",
+   "lat": 54.66518,
+   "lon": -5.67045,
+   "square_km": 0.41,
+   "square_depth": 3.6,
+   "m2": 1.177
+  },
+  "E73624": {
+   "high": {
+    "n": 337,
+    "median_abs_min": 6.2,
+    "p90_abs_min": 17.2,
+    "median_signed_min": 5.5,
+    "pass": true
+   },
+   "low": {
+    "n": 340,
+    "median_abs_min": 7.1,
+    "p90_abs_min": 18.3,
+    "median_signed_min": 4.2,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 5.54,
+    "median_abs_rel": 0.04,
+    "p90_abs_rel": 0.087,
+    "median_signed_m": 0.14,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.221,
+    "p90_abs_m": 0.472
+   },
+   "station_used": "E73624",
+   "measure": "E73624-level-tidal_level-Mean-15_min-m",
+   "readings": 17123,
+   "spikes": 25,
+   "boot_high": {
+    "median_abs_min": [
+     5.3,
+     8.1
+    ],
+    "p90_abs_min": [
+     12.2,
+     21.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     5.3,
+     8.4
+    ],
+    "p90_abs_min": [
+     15.4,
+     21.8
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 337,
+    "median_abs_min": 7.9,
+    "p90_abs_min": 17.5,
+    "median_signed_min": 6.7,
+    "pass": true,
+    "low_median_abs_min": 6.2
+   },
+   "diag_same_rule": {
+    "n": 337,
+    "median_abs_min": 6.2,
+    "p90_abs_min": 16.9,
+    "median_signed_min": 5.4,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 2.5,
+     "p90_abs_min": 7.0,
+     "median_signed_min": 0.1,
+     "pass": true
+    },
+    "low_median_abs_min": 2.9
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Workington",
+   "setting": "harbour",
+   "lat": 54.65071,
+   "lon": -3.56718,
+   "square_km": 1.39,
+   "square_depth": 7.2,
+   "m2": 2.838
+  },
+  "Killybegs Port": {
+   "high": {
+    "n": 340,
+    "median_abs_min": 11.1,
+    "p90_abs_min": 24.8,
+    "median_signed_min": -10.8,
+    "pass": true
+   },
+   "low": {
+    "n": 340,
+    "median_abs_min": 11.0,
+    "p90_abs_min": 23.0,
+    "median_signed_min": -8.8,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 0,
+    "edge": 0,
+    "shape": 3
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 2.42,
+    "median_abs_rel": 0.038,
+    "p90_abs_rel": 0.093,
+    "median_signed_m": 0.03,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.093,
+    "p90_abs_m": 0.25
+   },
+   "station_used": "Killybegs Port",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17280,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     9.2,
+     13.1
+    ],
+    "p90_abs_min": [
+     22.4,
+     27.6
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     9.7,
+     12.3
+    ],
+    "p90_abs_min": [
+     19.6,
+     26.4
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 340,
+    "median_abs_min": 12.2,
+    "p90_abs_min": 25.3,
+    "median_signed_min": -11.7,
+    "pass": true,
+    "low_median_abs_min": 9.7
+   },
+   "diag_same_rule": {
+    "n": 340,
+    "median_abs_min": 11.1,
+    "p90_abs_min": 25.0,
+    "median_signed_min": -10.5,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 168,
+     "median_abs_min": 4.9,
+     "p90_abs_min": 12.4,
+     "median_signed_min": -1.0,
+     "pass": true
+    },
+    "low_median_abs_min": 4.9
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Killybegs Port",
+   "setting": "harbour",
+   "lat": 54.6364,
+   "lon": -8.3949,
+   "square_km": 1.64,
+   "square_depth": 5.7,
+   "m2": 1.238
+  },
+  "E71039": {
+   "high": {
+    "n": 337,
+    "median_abs_min": 19.7,
+    "p90_abs_min": 29.8,
+    "median_signed_min": -19.7,
+    "pass": false
+   },
+   "low": {
+    "n": 330,
+    "median_abs_min": 9.1,
+    "p90_abs_min": 21.3,
+    "median_signed_min": -8.2,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 17,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 326,
+    "median_gauge_m": 3.35,
+    "median_abs_rel": 0.085,
+    "p90_abs_rel": 0.151,
+    "median_signed_m": 0.28,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.151,
+    "p90_abs_m": 0.361
+   },
+   "station_used": "E71039",
+   "measure": "E71039-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 16885,
+   "spikes": 2,
+   "boot_high": {
+    "median_abs_min": [
+     17.9,
+     20.8
+    ],
+    "p90_abs_min": [
+     27.5,
+     31.5
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     7.9,
+     11.1
+    ],
+    "p90_abs_min": [
+     17.7,
+     25.4
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 338,
+    "median_abs_min": 18.7,
+    "p90_abs_min": 26.3,
+    "median_signed_min": -18.7,
+    "pass": false,
+    "low_median_abs_min": 9.5
+   },
+   "diag_same_rule": {
+    "n": 337,
+    "median_abs_min": 19.4,
+    "p90_abs_min": 29.6,
+    "median_signed_min": -19.4,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 172,
+     "median_abs_min": 3.5,
+     "p90_abs_min": 11.3,
+     "median_signed_min": -0.4,
+     "pass": true
+    },
+    "low_median_abs_min": 3.2
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Whitby",
+   "setting": "harbour",
+   "lat": 54.48997,
+   "lon": -0.6146,
+   "square_km": 1.24,
+   "square_depth": 17.5,
+   "m2": 1.833
+  },
+  "Sligo": {
+   "high": {
+    "n": 298,
+    "median_abs_min": 17.0,
+    "p90_abs_min": 31.7,
+    "median_signed_min": -16.9,
+    "pass": false
+   },
+   "low": {
+    "n": 296,
+    "median_abs_min": 13.4,
+    "p90_abs_min": 27.2,
+    "median_signed_min": -12.5,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 0,
+    "edge": 89,
+    "shape": 0
+   },
+   "rise": {
+    "n": 291,
+    "median_gauge_m": 2.4,
+    "median_abs_rel": 0.036,
+    "p90_abs_rel": 0.092,
+    "median_signed_m": -0.01,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.111,
+    "p90_abs_m": 0.68
+   },
+   "station_used": "Sligo",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17276,
+   "spikes": 2,
+   "boot_high": {
+    "median_abs_min": [
+     15.0,
+     19.2
+    ],
+    "p90_abs_min": [
+     28.6,
+     35.0
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     11.6,
+     15.3
+    ],
+    "p90_abs_min": [
+     22.0,
+     32.6
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 298,
+    "median_abs_min": 17.8,
+    "p90_abs_min": 31.7,
+    "median_signed_min": -17.5,
+    "pass": false,
+    "low_median_abs_min": 12.0
+   },
+   "diag_same_rule": {
+    "n": 298,
+    "median_abs_min": 17.1,
+    "p90_abs_min": 31.3,
+    "median_signed_min": -16.9,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 143,
+     "median_abs_min": 7.5,
+     "p90_abs_min": 21.7,
+     "median_signed_min": -1.0,
+     "pass": true
+    },
+    "low_median_abs_min": 8.5
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Sligo",
+   "setting": "river mouth",
+   "lat": 54.3099,
+   "lon": -8.582,
+   "square_km": 1.56,
+   "square_depth": 6.3,
+   "m2": 1.234
+  },
+  "Ballyglass Harbour": {
+   "high": {
+    "n": 332,
+    "median_abs_min": 8.4,
+    "p90_abs_min": 17.5,
+    "median_signed_min": -6.8,
+    "pass": true
+   },
+   "low": {
+    "n": 328,
+    "median_abs_min": 7.0,
+    "p90_abs_min": 16.9,
+    "median_signed_min": -4.4,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 22,
+    "edge": 0,
+    "shape": 1
+   },
+   "rise": {
+    "n": 320,
+    "median_gauge_m": 2.24,
+    "median_abs_rel": 0.035,
+    "p90_abs_rel": 0.084,
+    "median_signed_m": 0.0,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.088,
+    "p90_abs_m": 0.238
+   },
+   "station_used": "Ballyglass Harbour",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 16618,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     7.0,
+     9.8
+    ],
+    "p90_abs_min": [
+     15.0,
+     20.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     5.7,
+     8.6
+    ],
+    "p90_abs_min": [
+     13.8,
+     20.3
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 332,
+    "median_abs_min": 8.1,
+    "p90_abs_min": 17.2,
+    "median_signed_min": -6.9,
+    "pass": true,
+    "low_median_abs_min": 6.1
+   },
+   "diag_same_rule": {
+    "n": 332,
+    "median_abs_min": 8.4,
+    "p90_abs_min": 17.9,
+    "median_signed_min": -7.0,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 161,
+     "median_abs_min": 2.6,
+     "p90_abs_min": 9.1,
+     "median_signed_min": -0.1,
+     "pass": true
+    },
+    "low_median_abs_min": 2.7
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Ballyglass Harbour",
+   "setting": "harbour",
+   "lat": 54.2536,
+   "lon": -9.8928,
+   "square_km": 0.98,
+   "square_depth": 3.8,
+   "m2": 1.134
+  },
+  "E73539": {
+   "high": {
+    "n": 337,
+    "median_abs_min": 5.4,
+    "p90_abs_min": 14.5,
+    "median_signed_min": -2.2,
+    "pass": true
+   },
+   "low": {
+    "n": 341,
+    "median_abs_min": 9.4,
+    "p90_abs_min": 17.4,
+    "median_signed_min": -8.8,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 3.7,
+    "median_abs_rel": 0.034,
+    "p90_abs_rel": 0.09,
+    "median_signed_m": -0.05,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.107,
+    "p90_abs_m": 0.291
+   },
+   "station_used": "E73539",
+   "measure": "E73539-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17131,
+   "spikes": 2,
+   "boot_high": {
+    "median_abs_min": [
+     4.4,
+     6.9
+    ],
+    "p90_abs_min": [
+     11.6,
+     16.4
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     8.8,
+     10.4
+    ],
+    "p90_abs_min": [
+     15.8,
+     20.3
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 337,
+    "median_abs_min": 5.3,
+    "p90_abs_min": 13.7,
+    "median_signed_min": -3.3,
+    "pass": true,
+    "low_median_abs_min": 8.5
+   },
+   "diag_same_rule": {
+    "n": 337,
+    "median_abs_min": 5.5,
+    "p90_abs_min": 14.6,
+    "median_signed_min": -2.7,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 2.4,
+     "p90_abs_min": 7.6,
+     "median_signed_min": -0.0,
+     "pass": true
+    },
+    "low_median_abs_min": 2.9
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Port Erin",
+   "setting": "harbour",
+   "lat": 54.08538,
+   "lon": -4.76807,
+   "square_km": 1.38,
+   "square_depth": 24.6,
+   "m2": 1.856
+  },
+  "L3001": {
+   "high": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "low": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "drying": false,
+    "drying_share": null,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 684,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": null,
+    "p90_abs_m": null
+   },
+   "station_used": "L3001",
+   "measure": "L3001-level-tidal_level-i-15_min-mAOD",
+   "readings": 0,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false,
+    "low_median_abs_min": null
+   },
+   "diag_same_rule": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "diag_gauge_own_tide": null,
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Bridlington",
+   "setting": "harbour",
+   "lat": 54.07984,
+   "lon": -0.18789,
+   "square_km": 1.42,
+   "square_depth": 7.7,
+   "m2": 2.035
+  },
+  "E73424": {
+   "high": {
+    "n": 335,
+    "median_abs_min": 6.2,
+    "p90_abs_min": 17.3,
+    "median_signed_min": 0.1,
+    "pass": true
+   },
+   "low": {
+    "n": 339,
+    "median_abs_min": 39.6,
+    "p90_abs_min": 54.0,
+    "median_signed_min": 39.6,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 8,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 330,
+    "median_gauge_m": 6.33,
+    "median_abs_rel": 0.053,
+    "p90_abs_rel": 0.131,
+    "median_signed_m": 0.29,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.332,
+    "p90_abs_m": 0.704
+   },
+   "station_used": "E73424",
+   "measure": "E73424-level-tidal_level-Mean-15_min-m",
+   "readings": 17107,
+   "spikes": 38,
+   "boot_high": {
+    "median_abs_min": [
+     5.0,
+     7.9
+    ],
+    "p90_abs_min": [
+     13.6,
+     20.1
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     34.5,
+     43.7
+    ],
+    "p90_abs_min": [
+     52.1,
+     55.1
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 335,
+    "median_abs_min": 6.4,
+    "p90_abs_min": 15.0,
+    "median_signed_min": -1.3,
+    "pass": true,
+    "low_median_abs_min": 39.4
+   },
+   "diag_same_rule": {
+    "n": 335,
+    "median_abs_min": 6.1,
+    "p90_abs_min": 17.5,
+    "median_signed_min": 2.2,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 169,
+     "median_abs_min": 2.9,
+     "p90_abs_min": 7.6,
+     "median_signed_min": -0.7,
+     "pass": true
+    },
+    "low_median_abs_min": 3.8
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Heysham",
+   "setting": "harbour",
+   "lat": 54.03183,
+   "lon": -2.92026,
+   "square_km": 1.36,
+   "square_depth": 8.6,
+   "m2": 3.211
+  },
+  "720763": {
+   "high": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "low": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "drying": false,
+    "drying_share": null,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 682,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": null,
+    "p90_abs_m": null
+   },
+   "station_used": "720763",
+   "measure": "720763-level-tidal_level-i-15_min-mASD",
+   "readings": 0,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false,
+    "low_median_abs_min": null
+   },
+   "diag_same_rule": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "diag_gauge_own_tide": null,
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Fleetwood",
+   "setting": "estuary",
+   "lat": 53.92652,
+   "lon": -3.00474,
+   "square_km": 2.18,
+   "square_depth": 7.5,
+   "m2": 3.176
+  },
+  "Roonagh Pier": {
+   "high": {
+    "n": 218,
+    "median_abs_min": 9.5,
+    "p90_abs_min": 31.8,
+    "median_signed_min": 0.3,
+    "pass": false
+   },
+   "low": {
+    "n": 215,
+    "median_abs_min": 8.4,
+    "p90_abs_min": 31.3,
+    "median_signed_min": -0.7,
+    "drying": false,
+    "drying_share": 0.005,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 228,
+    "edge": 0,
+    "shape": 23
+   },
+   "rise": {
+    "n": 202,
+    "median_gauge_m": 2.57,
+    "median_abs_rel": 0.042,
+    "p90_abs_rel": 0.112,
+    "median_signed_m": -0.01,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.106,
+    "p90_abs_m": 0.262
+   },
+   "station_used": "Roonagh Pier",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 11389,
+   "spikes": 49,
+   "boot_high": {
+    "median_abs_min": [
+     8.3,
+     11.4
+    ],
+    "p90_abs_min": [
+     25.8,
+     44.7
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     7.5,
+     10.4
+    ],
+    "p90_abs_min": [
+     17.9,
+     41.2
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 218,
+    "median_abs_min": 9.0,
+    "p90_abs_min": 31.3,
+    "median_signed_min": 0.5,
+    "pass": false,
+    "low_median_abs_min": 8.7
+   },
+   "diag_same_rule": {
+    "n": 218,
+    "median_abs_min": 9.7,
+    "p90_abs_min": 31.7,
+    "median_signed_min": 0.1,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 107,
+     "median_abs_min": 6.0,
+     "p90_abs_min": 21.3,
+     "median_signed_min": 0.8,
+     "pass": true
+    },
+    "low_median_abs_min": 4.6
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Roonagh Pier",
+   "setting": "open coast",
+   "lat": 53.76235,
+   "lon": -9.90442,
+   "square_km": 0.93,
+   "square_depth": 16.1,
+   "m2": 1.319
+  },
+  "L3203": {
+   "high": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "low": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "drying": false,
+    "drying_share": null,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 684,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": null,
+    "p90_abs_m": null
+   },
+   "station_used": "L3203",
+   "measure": "L3203-level-tidal_level-i-15_min-mAOD",
+   "readings": 0,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false,
+    "low_median_abs_min": null
+   },
+   "diag_same_rule": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "diag_gauge_own_tide": null,
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Hull Barrier Victoria Pier",
+   "setting": "estuary",
+   "lat": 53.73988,
+   "lon": -0.33068,
+   "square_km": 2.14,
+   "square_depth": 7.2,
+   "m2": 2.553
+  },
+  "AN-GOX": {
+   "high": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "low": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "drying": false,
+    "drying_share": null,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 684,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": null,
+    "p90_abs_m": null
+   },
+   "station_used": "AN-GOX",
+   "measure": "AN-GOX-level-tidal_level-i-15_min-mAOD",
+   "readings": 0,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false,
+    "low_median_abs_min": null
+   },
+   "diag_same_rule": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "diag_gauge_own_tide": null,
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "GOXHILL OUTFALL SLUICE",
+   "setting": "estuary",
+   "lat": 53.71389,
+   "lon": -0.30443,
+   "square_km": 0.28,
+   "square_depth": 6.1,
+   "m2": 2.553
+  },
+  "E1555": {
+   "high": {
+    "n": 4,
+    "median_abs_min": 53.6,
+    "p90_abs_min": 92.6,
+    "median_signed_min": -22.1,
+    "pass": false
+   },
+   "low": {
+    "n": 1,
+    "median_abs_min": 62.9,
+    "p90_abs_min": 62.9,
+    "median_signed_min": 62.9,
+    "drying": true,
+    "drying_share": 1.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 672,
+    "shape": 2
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 2.973,
+    "p90_abs_m": 3.464
+   },
+   "station_used": "E1555",
+   "measure": "E1555-level-tidal_level-i-15_min-mAOD",
+   "readings": 17153,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 4,
+    "median_abs_min": 59.9,
+    "p90_abs_min": 93.7,
+    "median_signed_min": -17.3,
+    "pass": false,
+    "low_median_abs_min": 47.4
+   },
+   "diag_same_rule": {
+    "n": 4,
+    "median_abs_min": 54.9,
+    "p90_abs_min": 90.4,
+    "median_signed_min": -19.8,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 0,
+     "median_abs_min": null,
+     "p90_abs_min": null,
+     "median_signed_min": null,
+     "pass": false
+    },
+    "low_median_abs_min": null
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "New Holland",
+   "setting": "estuary",
+   "lat": 53.70426,
+   "lon": -0.36504,
+   "square_km": 2.47,
+   "square_depth": 5.6,
+   "m2": 2.561
+  },
+  "E71139": {
+   "high": {
+    "n": 335,
+    "median_abs_min": 40.2,
+    "p90_abs_min": 55.7,
+    "median_signed_min": -40.2,
+    "pass": false
+   },
+   "low": {
+    "n": 333,
+    "median_abs_min": 12.1,
+    "p90_abs_min": 27.3,
+    "median_signed_min": -10.8,
+    "drying": false,
+    "drying_share": 0.021,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 16,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 326,
+    "median_gauge_m": 4.59,
+    "median_abs_rel": 0.105,
+    "p90_abs_rel": 0.188,
+    "median_signed_m": 0.48,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.331,
+    "p90_abs_m": 0.667
+   },
+   "station_used": "E71139",
+   "measure": "E71139-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 16700,
+   "spikes": 18,
+   "boot_high": {
+    "median_abs_min": [
+     38.5,
+     42.3
+    ],
+    "p90_abs_min": [
+     52.8,
+     58.4
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     10.5,
+     14.4
+    ],
+    "p90_abs_min": [
+     23.2,
+     30.1
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 335,
+    "median_abs_min": 38.9,
+    "p90_abs_min": 49.0,
+    "median_signed_min": -38.9,
+    "pass": false,
+    "low_median_abs_min": 9.3
+   },
+   "diag_same_rule": {
+    "n": 335,
+    "median_abs_min": 38.8,
+    "p90_abs_min": 53.1,
+    "median_signed_min": -38.8,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 167,
+     "median_abs_min": 4.4,
+     "p90_abs_min": 14.9,
+     "median_signed_min": 0.6,
+     "pass": true
+    },
+    "low_median_abs_min": 6.9
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Immingham",
+   "setting": "estuary",
+   "lat": 53.63018,
+   "lon": -0.18742,
+   "square_km": 0.66,
+   "square_depth": 15.4,
+   "m2": 2.453
+  },
+  "Skerries Harbour": {
+   "high": {
+    "n": 337,
+    "median_abs_min": 7.2,
+    "p90_abs_min": 16.8,
+    "median_signed_min": -4.7,
+    "pass": true
+   },
+   "low": {
+    "n": 342,
+    "median_abs_min": 10.3,
+    "p90_abs_min": 20.1,
+    "median_signed_min": -9.9,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 4,
+    "edge": 0,
+    "shape": 1
+   },
+   "rise": {
+    "n": 331,
+    "median_gauge_m": 3.25,
+    "median_abs_rel": 0.035,
+    "p90_abs_rel": 0.082,
+    "median_signed_m": -0.01,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.1,
+    "p90_abs_m": 0.286
+   },
+   "station_used": "Skerries Harbour",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17242,
+   "spikes": 13,
+   "boot_high": {
+    "median_abs_min": [
+     5.8,
+     9.2
+    ],
+    "p90_abs_min": [
+     14.2,
+     20.1
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     9.2,
+     11.9
+    ],
+    "p90_abs_min": [
+     17.7,
+     21.2
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 337,
+    "median_abs_min": 7.4,
+    "p90_abs_min": 15.5,
+    "median_signed_min": -5.9,
+    "pass": true,
+    "low_median_abs_min": 10.2
+   },
+   "diag_same_rule": {
+    "n": 337,
+    "median_abs_min": 7.5,
+    "p90_abs_min": 17.0,
+    "median_signed_min": -5.4,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 169,
+     "median_abs_min": 3.8,
+     "p90_abs_min": 10.5,
+     "median_signed_min": 0.6,
+     "pass": true
+    },
+    "low_median_abs_min": 2.9
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Skerries Harbour",
+   "setting": "harbour",
+   "lat": 53.585,
+   "lon": -6.1081,
+   "square_km": 1.22,
+   "square_depth": 5.1,
+   "m2": 1.628
+  },
+  "L3370": {
+   "high": {
+    "n": 341,
+    "median_abs_min": 20.8,
+    "p90_abs_min": 33.9,
+    "median_signed_min": -20.7,
+    "pass": false
+   },
+   "low": {
+    "n": 337,
+    "median_abs_min": 12.5,
+    "p90_abs_min": 23.7,
+    "median_signed_min": -11.6,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 4.23,
+    "median_abs_rel": 0.097,
+    "p90_abs_rel": 0.171,
+    "median_signed_m": 0.4,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.21,
+    "p90_abs_m": 0.475
+   },
+   "station_used": "L3370",
+   "measure": "L3370-level-tidal_level-i-15_min-mAOD",
+   "readings": 17147,
+   "spikes": 9,
+   "boot_high": {
+    "median_abs_min": [
+     19.6,
+     22.2
+    ],
+    "p90_abs_min": [
+     31.8,
+     37.6
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     11.4,
+     13.2
+    ],
+    "p90_abs_min": [
+     21.0,
+     28.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 341,
+    "median_abs_min": 19.0,
+    "p90_abs_min": 29.6,
+    "median_signed_min": -19.0,
+    "pass": false,
+    "low_median_abs_min": 10.7
+   },
+   "diag_same_rule": {
+    "n": 341,
+    "median_abs_min": 19.7,
+    "p90_abs_min": 32.9,
+    "median_signed_min": -19.7,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 4.5,
+     "p90_abs_min": 15.1,
+     "median_signed_min": 1.9,
+     "pass": true
+    },
+    "low_median_abs_min": 4.7
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Spurn Point",
+   "setting": "estuary",
+   "lat": 53.57791,
+   "lon": 0.10703,
+   "square_km": 1.0,
+   "square_depth": 5.6,
+   "m2": 2.307
+  },
+  "E5310": {
+   "high": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "low": {
+    "n": 18,
+    "median_abs_min": 89.0,
+    "p90_abs_min": 133.6,
+    "median_signed_min": 19.2,
+    "drying": true,
+    "drying_share": 1.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 198,
+    "edge": 467,
+    "shape": 1
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": null,
+    "p90_abs_m": null
+   },
+   "station_used": "E5310",
+   "measure": "E5310-level-tidal_level-i-15_min-mAOD",
+   "readings": 15005,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 1,
+    "median_abs_min": 189.3,
+    "p90_abs_min": 189.3,
+    "median_signed_min": 189.3,
+    "pass": false,
+    "low_median_abs_min": 87.6
+   },
+   "diag_same_rule": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 0,
+     "median_abs_min": null,
+     "p90_abs_min": null,
+     "median_signed_min": null,
+     "pass": false
+    },
+    "low_median_abs_min": null
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "TETNEY OUTFALL GSM",
+   "setting": "estuary",
+   "lat": 53.50792,
+   "lon": 0.04055,
+   "square_km": 1.47,
+   "square_depth": 5.6,
+   "m2": 2.32
+  },
+  "Howth Water Level 1": {
+   "high": {
+    "n": 340,
+    "median_abs_min": 6.5,
+    "p90_abs_min": 16.8,
+    "median_signed_min": -4.4,
+    "pass": true
+   },
+   "low": {
+    "n": 343,
+    "median_abs_min": 8.6,
+    "p90_abs_min": 17.6,
+    "median_signed_min": -8.2,
+    "drying": false,
+    "drying_share": 0.006,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 0,
+    "edge": 1,
+    "shape": 0
+   },
+   "rise": {
+    "n": 335,
+    "median_gauge_m": 2.83,
+    "median_abs_rel": 0.039,
+    "p90_abs_rel": 0.096,
+    "median_signed_m": 0.04,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.097,
+    "p90_abs_m": 0.265
+   },
+   "station_used": "Howth Water Level 1",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17277,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     5.1,
+     8.8
+    ],
+    "p90_abs_min": [
+     13.6,
+     20.1
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     8.0,
+     10.2
+    ],
+    "p90_abs_min": [
+     15.9,
+     21.1
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 340,
+    "median_abs_min": 6.9,
+    "p90_abs_min": 14.2,
+    "median_signed_min": -5.3,
+    "pass": true,
+    "low_median_abs_min": 7.9
+   },
+   "diag_same_rule": {
+    "n": 340,
+    "median_abs_min": 7.1,
+    "p90_abs_min": 17.1,
+    "median_signed_min": -5.5,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 3.9,
+     "p90_abs_min": 10.0,
+     "median_signed_min": 0.3,
+     "pass": true
+    },
+    "low_median_abs_min": 2.7
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Howth Water Level 1",
+   "setting": "harbour",
+   "lat": 53.39133,
+   "lon": -6.06809,
+   "square_km": 0.5,
+   "square_depth": 10.3,
+   "m2": 1.452
+  },
+  "Dublin Port": {
+   "high": {
+    "n": 340,
+    "median_abs_min": 6.4,
+    "p90_abs_min": 17.0,
+    "median_signed_min": -4.2,
+    "pass": true
+   },
+   "low": {
+    "n": 344,
+    "median_abs_min": 8.5,
+    "p90_abs_min": 19.1,
+    "median_signed_min": -7.9,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 0,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 336,
+    "median_gauge_m": 2.67,
+    "median_abs_rel": 0.047,
+    "p90_abs_rel": 0.107,
+    "median_signed_m": 0.08,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.098,
+    "p90_abs_m": 0.267
+   },
+   "station_used": "Dublin Port",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17264,
+   "spikes": 1,
+   "boot_high": {
+    "median_abs_min": [
+     5.4,
+     8.4
+    ],
+    "p90_abs_min": [
+     14.1,
+     20.4
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     7.5,
+     9.6
+    ],
+    "p90_abs_min": [
+     16.4,
+     21.2
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 340,
+    "median_abs_min": 6.9,
+    "p90_abs_min": 15.5,
+    "median_signed_min": -5.4,
+    "pass": true,
+    "low_median_abs_min": 7.5
+   },
+   "diag_same_rule": {
+    "n": 340,
+    "median_abs_min": 7.1,
+    "p90_abs_min": 18.1,
+    "median_signed_min": -5.8,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 4.1,
+     "p90_abs_min": 11.4,
+     "median_signed_min": 0.7,
+     "pass": true
+    },
+    "low_median_abs_min": 2.7
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Dublin Port",
+   "setting": "river mouth",
+   "lat": 53.3457,
+   "lon": -6.2217,
+   "square_km": 2.72,
+   "square_depth": 4.2,
+   "m2": 1.378
+  },
+  "E73339": {
+   "high": {
+    "n": 336,
+    "median_abs_min": 6.0,
+    "p90_abs_min": 14.4,
+    "median_signed_min": 2.5,
+    "pass": true
+   },
+   "low": {
+    "n": 342,
+    "median_abs_min": 5.8,
+    "p90_abs_min": 17.9,
+    "median_signed_min": -2.1,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 333,
+    "median_gauge_m": 5.38,
+    "median_abs_rel": 0.052,
+    "p90_abs_rel": 0.112,
+    "median_signed_m": 0.19,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.182,
+    "p90_abs_m": 0.431
+   },
+   "station_used": "E73339",
+   "measure": "E73339-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17130,
+   "spikes": 15,
+   "boot_high": {
+    "median_abs_min": [
+     4.7,
+     7.7
+    ],
+    "p90_abs_min": [
+     12.2,
+     16.5
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     4.9,
+     7.2
+    ],
+    "p90_abs_min": [
+     14.7,
+     21.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 336,
+    "median_abs_min": 5.2,
+    "p90_abs_min": 13.9,
+    "median_signed_min": 1.1,
+    "pass": true,
+    "low_median_abs_min": 6.0
+   },
+   "diag_same_rule": {
+    "n": 336,
+    "median_abs_min": 6.1,
+    "p90_abs_min": 14.9,
+    "median_signed_min": 3.1,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 3.4,
+     "p90_abs_min": 8.9,
+     "median_signed_min": -0.2,
+     "pass": true
+    },
+    "low_median_abs_min": 2.6
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Llandudno",
+   "setting": "open coast",
+   "lat": 53.33164,
+   "lon": -3.82521,
+   "square_km": 0.83,
+   "square_depth": 14.1,
+   "m2": 2.797
+  },
+  "E70539": {
+   "high": {
+    "n": 319,
+    "median_abs_min": 7.3,
+    "p90_abs_min": 18.1,
+    "median_signed_min": -5.5,
+    "pass": true
+   },
+   "low": {
+    "n": 325,
+    "median_abs_min": 6.5,
+    "p90_abs_min": 15.9,
+    "median_signed_min": -5.0,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 34,
+    "edge": 6,
+    "shape": 0
+   },
+   "rise": {
+    "n": 309,
+    "median_gauge_m": 3.64,
+    "median_abs_rel": 0.035,
+    "p90_abs_rel": 0.082,
+    "median_signed_m": 0.03,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.113,
+    "p90_abs_m": 0.364
+   },
+   "station_used": "E70539",
+   "measure": "E70539-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 16878,
+   "spikes": 253,
+   "boot_high": {
+    "median_abs_min": [
+     5.5,
+     9.1
+    ],
+    "p90_abs_min": [
+     14.8,
+     25.9
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     5.5,
+     8.3
+    ],
+    "p90_abs_min": [
+     14.0,
+     20.8
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 319,
+    "median_abs_min": 7.8,
+    "p90_abs_min": 17.2,
+    "median_signed_min": -6.9,
+    "pass": true,
+    "low_median_abs_min": 6.0
+   },
+   "diag_same_rule": {
+    "n": 317,
+    "median_abs_min": 7.5,
+    "p90_abs_min": 18.5,
+    "median_signed_min": -6.1,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 163,
+     "median_abs_min": 23.4,
+     "p90_abs_min": 80.4,
+     "median_signed_min": -12.0,
+     "pass": false
+    },
+    "low_median_abs_min": 14.0
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Holyhead",
+   "setting": "harbour",
+   "lat": 53.31394,
+   "lon": -4.62043,
+   "square_km": 1.02,
+   "square_depth": 4.6,
+   "m2": 1.832
+  },
+  "AN-BOYG": {
+   "high": {
+    "n": 338,
+    "median_abs_min": 7.1,
+    "p90_abs_min": 26.1,
+    "median_signed_min": -5.0,
+    "pass": true
+   },
+   "low": {
+    "n": 161,
+    "median_abs_min": 94.7,
+    "p90_abs_min": 145.1,
+    "median_signed_min": 2.5,
+    "drying": false,
+    "drying_share": 0.043,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 139,
+    "shape": 39
+   },
+   "rise": {
+    "n": 159,
+    "median_gauge_m": 1.85,
+    "median_abs_rel": 1.49,
+    "p90_abs_rel": 2.047,
+    "median_signed_m": 2.75,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 1.101,
+    "p90_abs_m": 1.361
+   },
+   "station_used": "E1538",
+   "measure": "E1538-level-tidal_level-i-15_min-mAOD",
+   "readings": 17151,
+   "spikes": 5,
+   "boot_high": {
+    "median_abs_min": [
+     6.2,
+     8.7
+    ],
+    "p90_abs_min": [
+     19.7,
+     33.6
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     77.7,
+     105.6
+    ],
+    "p90_abs_min": [
+     133.4,
+     167.1
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 337,
+    "median_abs_min": 6.0,
+    "p90_abs_min": 21.8,
+    "median_signed_min": -4.1,
+    "pass": true,
+    "low_median_abs_min": 96.3
+   },
+   "diag_same_rule": {
+    "n": 338,
+    "median_abs_min": 7.1,
+    "p90_abs_min": 26.2,
+    "median_signed_min": -5.4,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 186,
+     "median_abs_min": 7.1,
+     "p90_abs_min": 44.2,
+     "median_signed_min": 2.5,
+     "pass": false
+    },
+    "low_median_abs_min": 40.4
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "BOYGRIFT TS SUTTON ON SEA",
+   "setting": "open coast",
+   "lat": 53.29301,
+   "lon": 0.29705,
+   "square_km": 0.62,
+   "square_depth": 17.5,
+   "m2": 2.29
+  },
+  "Galway Port": {
+   "high": {
+    "n": 344,
+    "median_abs_min": 7.4,
+    "p90_abs_min": 19.3,
+    "median_signed_min": -4.0,
+    "pass": true
+   },
+   "low": {
+    "n": 339,
+    "median_abs_min": 7.9,
+    "p90_abs_min": 21.1,
+    "median_signed_min": 3.5,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 0,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 335,
+    "median_gauge_m": 3.08,
+    "median_abs_rel": 0.046,
+    "p90_abs_rel": 0.092,
+    "median_signed_m": -0.08,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.098,
+    "p90_abs_m": 0.272
+   },
+   "station_used": "Galway Port",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17265,
+   "spikes": 1,
+   "boot_high": {
+    "median_abs_min": [
+     6.2,
+     8.2
+    ],
+    "p90_abs_min": [
+     16.2,
+     21.6
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     5.9,
+     10.1
+    ],
+    "p90_abs_min": [
+     19.5,
+     23.2
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 344,
+    "median_abs_min": 8.9,
+    "p90_abs_min": 22.7,
+    "median_signed_min": -3.0,
+    "pass": true,
+    "low_median_abs_min": 8.0
+   },
+   "diag_same_rule": {
+    "n": 344,
+    "median_abs_min": 7.5,
+    "p90_abs_min": 19.6,
+    "median_signed_min": -4.4,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 172,
+     "median_abs_min": 5.2,
+     "p90_abs_min": 11.9,
+     "median_signed_min": -3.1,
+     "pass": true
+    },
+    "low_median_abs_min": 5.4
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Galway Port",
+   "setting": "harbour",
+   "lat": 53.269,
+   "lon": -9.048,
+   "square_km": 1.6,
+   "square_depth": 5.5,
+   "m2": 1.555
+  },
+  "E1631": {
+   "high": {
+    "n": 338,
+    "median_abs_min": 7.1,
+    "p90_abs_min": 23.2,
+    "median_signed_min": -4.9,
+    "pass": true
+   },
+   "low": {
+    "n": 230,
+    "median_abs_min": 71.8,
+    "p90_abs_min": 143.2,
+    "median_signed_min": 1.3,
+    "drying": true,
+    "drying_share": 0.235,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 74,
+    "shape": 36
+   },
+   "rise": {
+    "n": 227,
+    "median_gauge_m": 1.66,
+    "median_abs_rel": 1.749,
+    "p90_abs_rel": 2.345,
+    "median_signed_m": 2.9,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 1.275,
+    "p90_abs_m": 1.552
+   },
+   "station_used": "E1631",
+   "measure": "E1631-level-tidal_level-i-15_min-mAOD",
+   "readings": 17149,
+   "spikes": 3,
+   "boot_high": {
+    "median_abs_min": [
+     5.6,
+     9.0
+    ],
+    "p90_abs_min": [
+     19.7,
+     26.4
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     65.2,
+     81.8
+    ],
+    "p90_abs_min": [
+     131.8,
+     152.3
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 337,
+    "median_abs_min": 5.8,
+    "p90_abs_min": 18.1,
+    "median_signed_min": -3.6,
+    "pass": true,
+    "low_median_abs_min": 75.7
+   },
+   "diag_same_rule": {
+    "n": 338,
+    "median_abs_min": 7.4,
+    "p90_abs_min": 23.5,
+    "median_signed_min": -5.1,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 181,
+     "median_abs_min": 9.7,
+     "p90_abs_min": 37.3,
+     "median_signed_min": 1.0,
+     "pass": false
+    },
+    "low_median_abs_min": 67.4
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "INGOLDMELLS OUTFALL WITS",
+   "setting": "open coast",
+   "lat": 53.19204,
+   "lon": 0.35518,
+   "square_km": 0.65,
+   "square_depth": 5.1,
+   "m2": 2.312
+  },
+  "Inishmore": {
+   "high": {
+    "n": 342,
+    "median_abs_min": 5.4,
+    "p90_abs_min": 14.6,
+    "median_signed_min": -1.7,
+    "pass": true
+   },
+   "low": {
+    "n": 339,
+    "median_abs_min": 5.6,
+    "p90_abs_min": 16.3,
+    "median_signed_min": 0.6,
+    "drying": false,
+    "drying_share": 0.006,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 1,
+    "edge": 0,
+    "shape": 1
+   },
+   "rise": {
+    "n": 333,
+    "median_gauge_m": 2.89,
+    "median_abs_rel": 0.039,
+    "p90_abs_rel": 0.082,
+    "median_signed_m": -0.03,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.096,
+    "p90_abs_m": 0.245
+   },
+   "station_used": "Inishmore",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17070,
+   "spikes": 15,
+   "boot_high": {
+    "median_abs_min": [
+     4.2,
+     6.8
+    ],
+    "p90_abs_min": [
+     11.6,
+     16.9
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     4.3,
+     7.4
+    ],
+    "p90_abs_min": [
+     13.0,
+     18.2
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 342,
+    "median_abs_min": 5.6,
+    "p90_abs_min": 16.0,
+    "median_signed_min": -1.8,
+    "pass": true,
+    "low_median_abs_min": 5.4
+   },
+   "diag_same_rule": {
+    "n": 342,
+    "median_abs_min": 5.4,
+    "p90_abs_min": 14.5,
+    "median_signed_min": -2.3,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 3.0,
+     "p90_abs_min": 8.1,
+     "median_signed_min": -1.2,
+     "pass": true
+    },
+    "low_median_abs_min": 3.7
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Inishmore",
+   "setting": "harbour",
+   "lat": 53.1178,
+   "lon": -9.6669,
+   "square_km": 0.42,
+   "square_depth": 4.5,
+   "m2": 1.47
+  },
+  "AN-BURG": {
+   "high": {
+    "n": 271,
+    "median_abs_min": 8.3,
+    "p90_abs_min": 32.2,
+    "median_signed_min": -2.7,
+    "pass": false
+   },
+   "low": {
+    "n": 155,
+    "median_abs_min": 75.5,
+    "p90_abs_min": 135.1,
+    "median_signed_min": 10.0,
+    "drying": false,
+    "drying_share": 0.071,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 120,
+    "edge": 118,
+    "shape": 20
+   },
+   "rise": {
+    "n": 148,
+    "median_gauge_m": 1.36,
+    "median_abs_rel": 2.659,
+    "p90_abs_rel": 3.558,
+    "median_signed_m": 3.61,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 1.746,
+    "p90_abs_m": 2.161
+   },
+   "station_used": "E1030",
+   "measure": "E1030-level-tidal_level-i-15_min-mAOD",
+   "readings": 14222,
+   "spikes": 10,
+   "boot_high": {
+    "median_abs_min": [
+     6.2,
+     9.2
+    ],
+    "p90_abs_min": [
+     22.4,
+     55.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     60.3,
+     95.8
+    ],
+    "p90_abs_min": [
+     131.2,
+     139.1
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 270,
+    "median_abs_min": 5.6,
+    "p90_abs_min": 32.8,
+    "median_signed_min": -1.3,
+    "pass": false,
+    "low_median_abs_min": 84.6
+   },
+   "diag_same_rule": {
+    "n": 271,
+    "median_abs_min": 7.7,
+    "p90_abs_min": 32.1,
+    "median_signed_min": -1.8,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 144,
+     "median_abs_min": 11.3,
+     "p90_abs_min": 51.2,
+     "median_signed_min": 3.3,
+     "pass": false
+    },
+    "low_median_abs_min": 65.8
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "BURGH SLUICE DOORS GIBRALTAR",
+   "setting": "river mouth",
+   "lat": 53.10202,
+   "lon": 0.31674,
+   "square_km": 1.38,
+   "square_depth": 6.4,
+   "m2": 2.42
+  },
+  "E71239": {
+   "high": {
+    "n": 339,
+    "median_abs_min": 7.5,
+    "p90_abs_min": 19.8,
+    "median_signed_min": -6.2,
+    "pass": true
+   },
+   "low": {
+    "n": 341,
+    "median_abs_min": 8.3,
+    "p90_abs_min": 23.1,
+    "median_signed_min": 3.9,
+    "drying": false,
+    "drying_share": 0.009,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 334,
+    "median_gauge_m": 3.15,
+    "median_abs_rel": 0.099,
+    "p90_abs_rel": 0.18,
+    "median_signed_m": 0.31,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.226,
+    "p90_abs_m": 0.468
+   },
+   "station_used": "E71239",
+   "measure": "E71239-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17129,
+   "spikes": 3,
+   "boot_high": {
+    "median_abs_min": [
+     6.9,
+     8.6
+    ],
+    "p90_abs_min": [
+     17.2,
+     23.8
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     7.2,
+     9.4
+    ],
+    "p90_abs_min": [
+     19.3,
+     28.2
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 339,
+    "median_abs_min": 6.0,
+    "p90_abs_min": 18.1,
+    "median_signed_min": -4.8,
+    "pass": true,
+    "low_median_abs_min": 5.4
+   },
+   "diag_same_rule": {
+    "n": 339,
+    "median_abs_min": 7.0,
+    "p90_abs_min": 18.8,
+    "median_signed_min": -5.0,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 5.5,
+     "p90_abs_min": 13.7,
+     "median_signed_min": -1.4,
+     "pass": true
+    },
+    "low_median_abs_min": 5.7
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Cromer",
+   "setting": "open coast",
+   "lat": 52.93432,
+   "lon": 1.30162,
+   "square_km": 0.23,
+   "square_depth": 5.3,
+   "m2": 1.729
+  },
+  "E2081": {
+   "high": {
+    "n": 290,
+    "median_abs_min": 10.1,
+    "p90_abs_min": 57.1,
+    "median_signed_min": -4.4,
+    "pass": false
+   },
+   "low": {
+    "n": 16,
+    "median_abs_min": 55.1,
+    "p90_abs_min": 109.1,
+    "median_signed_min": -8.2,
+    "drying": true,
+    "drying_share": 0.125,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 9,
+    "edge": 306,
+    "shape": 65
+   },
+   "rise": {
+    "n": 12,
+    "median_gauge_m": 0.87,
+    "median_abs_rel": 5.211,
+    "p90_abs_rel": 6.527,
+    "median_signed_m": 4.56,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 2.24,
+    "p90_abs_m": 2.609
+   },
+   "station_used": "E2081",
+   "measure": "E2081-level-tidal_level-i-15_min-mAOD",
+   "readings": 17081,
+   "spikes": 5,
+   "boot_high": {
+    "median_abs_min": [
+     8.4,
+     11.7
+    ],
+    "p90_abs_min": [
+     35.9,
+     78.1
+    ]
+   },
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 293,
+    "median_abs_min": 7.3,
+    "p90_abs_min": 62.4,
+    "median_signed_min": -1.9,
+    "pass": false,
+    "low_median_abs_min": 56.5
+   },
+   "diag_same_rule": {
+    "n": 290,
+    "median_abs_min": 9.6,
+    "p90_abs_min": 55.6,
+    "median_signed_min": -1.9,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 152,
+     "median_abs_min": 17.1,
+     "p90_abs_min": 70.8,
+     "median_signed_min": 8.5,
+     "pass": false
+    },
+    "low_median_abs_min": 39.8
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "LAWYERS SLUICE TS GSM HOLBEACH ST MATTHEW",
+   "setting": "estuary",
+   "lat": 52.8901,
+   "lon": 0.09085,
+   "square_km": 0.2,
+   "square_depth": 5.4,
+   "m2": 2.605
+  },
+  "E71339": {
+   "high": {
+    "n": 84,
+    "median_abs_min": 8.1,
+    "p90_abs_min": 23.4,
+    "median_signed_min": 5.9,
+    "pass": false
+   },
+   "low": {
+    "n": 83,
+    "median_abs_min": 29.5,
+    "p90_abs_min": 47.3,
+    "median_signed_min": 28.3,
+    "drying": false,
+    "drying_share": 0.012,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 519,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 82,
+    "median_gauge_m": 4.67,
+    "median_abs_rel": 0.082,
+    "p90_abs_rel": 0.175,
+    "median_signed_m": 0.38,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.29,
+    "p90_abs_m": 0.725
+   },
+   "station_used": "E71339",
+   "measure": "E71339-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 4234,
+   "spikes": 7,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 84,
+    "median_abs_min": 6.8,
+    "p90_abs_min": 20.0,
+    "median_signed_min": 0.2,
+    "pass": false,
+    "low_median_abs_min": 30.2
+   },
+   "diag_same_rule": {
+    "n": 84,
+    "median_abs_min": 8.9,
+    "p90_abs_min": 23.3,
+    "median_signed_min": 7.7,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 27,
+     "median_abs_min": 5.9,
+     "p90_abs_min": 24.9,
+     "median_signed_min": -2.5,
+     "pass": false
+    },
+    "low_median_abs_min": 12.0
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Washpile",
+   "setting": "estuary",
+   "lat": 52.87586,
+   "lon": 0.2184,
+   "square_km": 0.51,
+   "square_depth": 8.6,
+   "m2": 2.593
+  },
+  "AN-WLHS": {
+   "high": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "low": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "drying": false,
+    "drying_share": null,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 686,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": null,
+    "p90_abs_m": null
+   },
+   "station_used": "AN-WLHS",
+   "measure": "AN-WLHS-level-tidal_level-i-15_min-mAOD",
+   "readings": 0,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false,
+    "low_median_abs_min": null
+   },
+   "diag_same_rule": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "diag_gauge_own_tide": null,
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "WEST LIGHTHOUSE TS GUYS HEAD",
+   "setting": "river mouth",
+   "lat": 52.80823,
+   "lon": 0.21057,
+   "square_km": 1.79,
+   "square_depth": 8.7,
+   "m2": 2.601
+  },
+  "Kilrush Lough": {
+   "high": {
+    "n": 344,
+    "median_abs_min": 23.4,
+    "p90_abs_min": 30.9,
+    "median_signed_min": -23.4,
+    "pass": false
+   },
+   "low": {
+    "n": 338,
+    "median_abs_min": 24.9,
+    "p90_abs_min": 34.2,
+    "median_signed_min": -24.7,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 1,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 334,
+    "median_gauge_m": 3.14,
+    "median_abs_rel": 0.042,
+    "p90_abs_rel": 0.114,
+    "median_signed_m": -0.13,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.093,
+    "p90_abs_m": 0.271
+   },
+   "station_used": "Kilrush Lough",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17262,
+   "spikes": 6,
+   "boot_high": {
+    "median_abs_min": [
+     21.1,
+     25.1
+    ],
+    "p90_abs_min": [
+     29.1,
+     34.1
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     22.8,
+     26.1
+    ],
+    "p90_abs_min": [
+     32.6,
+     36.3
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 344,
+    "median_abs_min": 22.7,
+    "p90_abs_min": 32.6,
+    "median_signed_min": -22.6,
+    "pass": false,
+    "low_median_abs_min": 23.9
+   },
+   "diag_same_rule": {
+    "n": 344,
+    "median_abs_min": 23.2,
+    "p90_abs_min": 31.0,
+    "median_signed_min": -23.2,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 172,
+     "median_abs_min": 2.5,
+     "p90_abs_min": 9.1,
+     "median_signed_min": 0.5,
+     "pass": true
+    },
+    "low_median_abs_min": 3.3
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Kilrush Lough",
+   "setting": "estuary",
+   "lat": 52.63191,
+   "lon": -9.50208,
+   "square_km": 1.44,
+   "square_depth": 5.3,
+   "m2": 1.519
+  },
+  "T341507": {
+   "high": {
+    "n": 50,
+    "median_abs_min": 98.2,
+    "p90_abs_min": 134.4,
+    "median_signed_min": -98.2,
+    "pass": false
+   },
+   "low": {
+    "n": 62,
+    "median_abs_min": 56.7,
+    "p90_abs_min": 79.2,
+    "median_signed_min": -56.7,
+    "drying": false,
+    "drying_share": 0.032,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 567,
+    "edge": 10,
+    "shape": 0
+   },
+   "rise": {
+    "n": 50,
+    "median_gauge_m": 1.16,
+    "median_abs_rel": 0.508,
+    "p90_abs_rel": 0.726,
+    "median_signed_m": 0.59,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.286,
+    "p90_abs_m": 0.566
+   },
+   "station_used": "T341507",
+   "measure": "T341507-level-tidal_level-i-15_min-mAOD",
+   "readings": 3116,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 60,
+    "median_abs_min": 103.8,
+    "p90_abs_min": 118.4,
+    "median_signed_min": -103.8,
+    "pass": false,
+    "low_median_abs_min": 56.8
+   },
+   "diag_same_rule": {
+    "n": 52,
+    "median_abs_min": 105.4,
+    "p90_abs_min": 131.4,
+    "median_signed_min": -105.4,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 15,
+     "median_abs_min": 61.1,
+     "p90_abs_min": 133.7,
+     "median_signed_min": 61.1,
+     "pass": false
+    },
+    "low_median_abs_min": 67.8
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "BREYDON BRIDGE",
+   "setting": "river mouth",
+   "lat": 52.61168,
+   "lon": 1.71512,
+   "square_km": 2.89,
+   "square_depth": 19.0,
+   "m2": 0.89
+  },
+  "E24816": {
+   "high": {
+    "n": 282,
+    "median_abs_min": 89.6,
+    "p90_abs_min": 133.2,
+    "median_signed_min": -89.6,
+    "pass": false
+   },
+   "low": {
+    "n": 342,
+    "median_abs_min": 38.0,
+    "p90_abs_min": 62.0,
+    "median_signed_min": -38.0,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 59,
+    "shape": 0
+   },
+   "rise": {
+    "n": 278,
+    "median_gauge_m": 1.26,
+    "median_abs_rel": 0.356,
+    "p90_abs_rel": 0.561,
+    "median_signed_m": 0.45,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.227,
+    "p90_abs_m": 0.495
+   },
+   "station_used": "E24816",
+   "measure": "E24816-level-tidal_level-i-15_min-mAOD",
+   "readings": 17158,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     87.5,
+     92.8
+    ],
+    "p90_abs_min": [
+     127.7,
+     136.5
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     35.7,
+     42.2
+    ],
+    "p90_abs_min": [
+     59.1,
+     70.1
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 336,
+    "median_abs_min": 97.0,
+    "p90_abs_min": 115.1,
+    "median_signed_min": -97.0,
+    "pass": false,
+    "low_median_abs_min": 39.7
+   },
+   "diag_same_rule": {
+    "n": 301,
+    "median_abs_min": 96.8,
+    "p90_abs_min": 133.1,
+    "median_signed_min": -96.8,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 168,
+     "median_abs_min": 13.2,
+     "p90_abs_min": 37.8,
+     "median_signed_min": -9.2,
+     "pass": false
+    },
+    "low_median_abs_min": 8.9
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "HAVEN BRIDGE TS WITS",
+   "setting": "river mouth",
+   "lat": 52.60667,
+   "lon": 1.72338,
+   "square_km": 2.31,
+   "square_depth": 19.0,
+   "m2": 0.89
+  },
+  "AN-YARM": {
+   "high": {
+    "n": 308,
+    "median_abs_min": 39.4,
+    "p90_abs_min": 98.0,
+    "median_signed_min": -39.4,
+    "pass": false
+   },
+   "low": {
+    "n": 313,
+    "median_abs_min": 16.6,
+    "p90_abs_min": 38.0,
+    "median_signed_min": -15.4,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 67,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 305,
+    "median_gauge_m": 1.5,
+    "median_abs_rel": 0.11,
+    "p90_abs_rel": 0.243,
+    "median_signed_m": 0.15,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.116,
+    "p90_abs_m": 0.356
+   },
+   "station_used": "E41137",
+   "measure": "E41137-level-tidal_level-i-15_min-mAOD",
+   "readings": 15679,
+   "spikes": 1,
+   "boot_high": {
+    "median_abs_min": [
+     35.2,
+     43.0
+    ],
+    "p90_abs_min": [
+     83.7,
+     109.8
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     14.0,
+     18.9
+    ],
+    "p90_abs_min": [
+     34.0,
+     44.1
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 308,
+    "median_abs_min": 39.5,
+    "p90_abs_min": 54.8,
+    "median_signed_min": -39.5,
+    "pass": false,
+    "low_median_abs_min": 15.5
+   },
+   "diag_same_rule": {
+    "n": 308,
+    "median_abs_min": 44.7,
+    "p90_abs_min": 86.1,
+    "median_signed_min": -44.7,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 140,
+     "median_abs_min": 10.9,
+     "p90_abs_min": 44.4,
+     "median_signed_min": 3.1,
+     "pass": false
+    },
+    "low_median_abs_min": 8.6
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "GREAT YARMOUTH TS GSM",
+   "setting": "river mouth",
+   "lat": 52.57207,
+   "lon": 1.73781,
+   "square_km": 1.43,
+   "square_depth": 14.8,
+   "m2": 0.838
+  },
+  "E70039": {
+   "high": {
+    "n": 336,
+    "median_abs_min": 19.9,
+    "p90_abs_min": 45.8,
+    "median_signed_min": -19.3,
+    "pass": false
+   },
+   "low": {
+    "n": 344,
+    "median_abs_min": 13.2,
+    "p90_abs_min": 31.8,
+    "median_signed_min": -10.5,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 333,
+    "median_gauge_m": 1.46,
+    "median_abs_rel": 0.089,
+    "p90_abs_rel": 0.228,
+    "median_signed_m": 0.1,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.113,
+    "p90_abs_m": 0.35
+   },
+   "station_used": "E70039",
+   "measure": "E70039-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17140,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     17.1,
+     22.4
+    ],
+    "p90_abs_min": [
+     39.8,
+     50.9
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     11.1,
+     15.1
+    ],
+    "p90_abs_min": [
+     29.3,
+     33.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 336,
+    "median_abs_min": 16.1,
+    "p90_abs_min": 27.4,
+    "median_signed_min": -16.1,
+    "pass": false,
+    "low_median_abs_min": 7.1
+   },
+   "diag_same_rule": {
+    "n": 336,
+    "median_abs_min": 22.7,
+    "p90_abs_min": 46.1,
+    "median_signed_min": -22.6,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 9.9,
+     "p90_abs_min": 29.4,
+     "median_signed_min": -1.6,
+     "pass": true
+    },
+    "low_median_abs_min": 8.1
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Lowestoft",
+   "setting": "harbour",
+   "lat": 52.47308,
+   "lon": 1.75008,
+   "square_km": 0.51,
+   "square_depth": 4.6,
+   "m2": 0.755
+  },
+  "Wexford Harbour": {
+   "high": {
+    "n": 341,
+    "median_abs_min": 35.6,
+    "p90_abs_min": 65.2,
+    "median_signed_min": -33.7,
+    "pass": false
+   },
+   "low": {
+    "n": 337,
+    "median_abs_min": 78.3,
+    "p90_abs_min": 117.8,
+    "median_signed_min": -78.3,
+    "drying": false,
+    "drying_share": 0.024,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 0,
+    "edge": 4,
+    "shape": 0
+   },
+   "rise": {
+    "n": 330,
+    "median_gauge_m": 1.11,
+    "median_abs_rel": 0.074,
+    "p90_abs_rel": 0.211,
+    "median_signed_m": 0.03,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.073,
+    "p90_abs_m": 0.21
+   },
+   "station_used": "Wexford Harbour",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17279,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     31.2,
+     38.2
+    ],
+    "p90_abs_min": [
+     58.5,
+     69.3
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     73.0,
+     89.5
+    ],
+    "p90_abs_min": [
+     110.0,
+     124.1
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 341,
+    "median_abs_min": 31.8,
+    "p90_abs_min": 51.5,
+    "median_signed_min": -31.8,
+    "pass": false,
+    "low_median_abs_min": 77.9
+   },
+   "diag_same_rule": {
+    "n": 341,
+    "median_abs_min": 37.9,
+    "p90_abs_min": 62.3,
+    "median_signed_min": -36.8,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 11.5,
+     "p90_abs_min": 30.9,
+     "median_signed_min": 1.7,
+     "pass": false
+    },
+    "low_median_abs_min": 18.3
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Wexford Harbour",
+   "setting": "estuary",
+   "lat": 52.3385,
+   "lon": -6.4589,
+   "square_km": 2.36,
+   "square_depth": 3.7,
+   "m2": 0.537
+  },
+  "E42196": {
+   "high": {
+    "n": 332,
+    "median_abs_min": 44.6,
+    "p90_abs_min": 75.6,
+    "median_signed_min": -44.6,
+    "pass": false
+   },
+   "low": {
+    "n": 343,
+    "median_abs_min": 37.2,
+    "p90_abs_min": 54.4,
+    "median_signed_min": -37.0,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 7,
+    "edge": 3,
+    "shape": 0
+   },
+   "rise": {
+    "n": 328,
+    "median_gauge_m": 1.54,
+    "median_abs_rel": 0.129,
+    "p90_abs_rel": 0.248,
+    "median_signed_m": 0.19,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.132,
+    "p90_abs_m": 0.353
+   },
+   "station_used": "E42196",
+   "measure": "E42196-level-tidal_level-i-15_min-mAOD",
+   "readings": 17131,
+   "spikes": 13,
+   "boot_high": {
+    "median_abs_min": [
+     40.8,
+     50.0
+    ],
+    "p90_abs_min": [
+     69.1,
+     84.0
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     35.4,
+     38.6
+    ],
+    "p90_abs_min": [
+     52.4,
+     57.1
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 330,
+    "median_abs_min": 44.3,
+    "p90_abs_min": 63.7,
+    "median_signed_min": -44.3,
+    "pass": false,
+    "low_median_abs_min": 30.3
+   },
+   "diag_same_rule": {
+    "n": 332,
+    "median_abs_min": 44.2,
+    "p90_abs_min": 74.3,
+    "median_signed_min": -44.2,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 169,
+     "median_abs_min": 14.1,
+     "p90_abs_min": 35.1,
+     "median_signed_min": -2.0,
+     "pass": false
+    },
+    "low_median_abs_min": 7.4
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Southwold",
+   "setting": "river mouth",
+   "lat": 52.31582,
+   "lon": 1.67005,
+   "square_km": 0.6,
+   "square_depth": 3.5,
+   "m2": 0.826
+  },
+  "Rosslare": {
+   "high": {
+    "n": 341,
+    "median_abs_min": 15.9,
+    "p90_abs_min": 40.8,
+    "median_signed_min": -10.7,
+    "pass": false
+   },
+   "low": {
+    "n": 338,
+    "median_abs_min": 13.2,
+    "p90_abs_min": 27.7,
+    "median_signed_min": -6.0,
+    "drying": false,
+    "drying_share": 0.027,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 0,
+    "edge": 0,
+    "shape": 3
+   },
+   "rise": {
+    "n": 331,
+    "median_gauge_m": 1.21,
+    "median_abs_rel": 0.058,
+    "p90_abs_rel": 0.159,
+    "median_signed_m": 0.02,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.069,
+    "p90_abs_m": 0.184
+   },
+   "station_used": "Rosslare",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17164,
+   "spikes": 62,
+   "boot_high": {
+    "median_abs_min": [
+     14.5,
+     18.0
+    ],
+    "p90_abs_min": [
+     33.7,
+     48.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     11.1,
+     14.9
+    ],
+    "p90_abs_min": [
+     25.2,
+     30.3
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 341,
+    "median_abs_min": 10.1,
+    "p90_abs_min": 29.3,
+    "median_signed_min": -8.7,
+    "pass": true,
+    "low_median_abs_min": 7.1
+   },
+   "diag_same_rule": {
+    "n": 341,
+    "median_abs_min": 17.6,
+    "p90_abs_min": 39.4,
+    "median_signed_min": -13.1,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 8.6,
+     "p90_abs_min": 23.2,
+     "median_signed_min": -1.4,
+     "pass": true
+    },
+    "low_median_abs_min": 8.8
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Rosslare",
+   "setting": "harbour",
+   "lat": 52.2546,
+   "lon": -6.33486,
+   "square_km": 0.26,
+   "square_depth": 9.2,
+   "m2": 0.587
+  },
+  "Dunmore East Harbour": {
+   "high": {
+    "n": 342,
+    "median_abs_min": 13.7,
+    "p90_abs_min": 25.0,
+    "median_signed_min": -13.3,
+    "pass": true
+   },
+   "low": {
+    "n": 340,
+    "median_abs_min": 7.4,
+    "p90_abs_min": 19.8,
+    "median_signed_min": -4.8,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 0,
+    "edge": 0,
+    "shape": 2
+   },
+   "rise": {
+    "n": 334,
+    "median_gauge_m": 2.76,
+    "median_abs_rel": 0.04,
+    "p90_abs_rel": 0.097,
+    "median_signed_m": -0.03,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.094,
+    "p90_abs_m": 0.233
+   },
+   "station_used": "Dunmore East Harbour",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17280,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     11.7,
+     15.2
+    ],
+    "p90_abs_min": [
+     23.8,
+     26.8
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     6.3,
+     8.8
+    ],
+    "p90_abs_min": [
+     17.4,
+     23.7
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 342,
+    "median_abs_min": 12.3,
+    "p90_abs_min": 23.7,
+    "median_signed_min": -12.0,
+    "pass": true,
+    "low_median_abs_min": 7.0
+   },
+   "diag_same_rule": {
+    "n": 342,
+    "median_abs_min": 15.1,
+    "p90_abs_min": 26.0,
+    "median_signed_min": -14.5,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 5.1,
+     "p90_abs_min": 15.0,
+     "median_signed_min": -1.7,
+     "pass": true
+    },
+    "low_median_abs_min": 4.5
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Dunmore East Harbour",
+   "setting": "harbour",
+   "lat": 52.14767,
+   "lon": -6.99188,
+   "square_km": 1.5,
+   "square_depth": 9.3,
+   "m2": 1.368
+  },
+  "E24826": {
+   "high": {
+    "n": 338,
+    "median_abs_min": 73.3,
+    "p90_abs_min": 92.1,
+    "median_signed_min": -73.3,
+    "pass": false
+   },
+   "low": {
+    "n": 308,
+    "median_abs_min": 118.1,
+    "p90_abs_min": 140.1,
+    "median_signed_min": -118.1,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 32,
+    "shape": 0
+   },
+   "rise": {
+    "n": 302,
+    "median_gauge_m": 1.89,
+    "median_abs_rel": 0.207,
+    "p90_abs_rel": 0.421,
+    "median_signed_m": 0.39,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.247,
+    "p90_abs_m": 0.462
+   },
+   "station_used": "E24826",
+   "measure": "E24826-level-tidal_level-i-15_min-mAOD",
+   "readings": 17143,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     71.1,
+     74.7
+    ],
+    "p90_abs_min": [
+     85.4,
+     94.3
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     116.2,
+     120.7
+    ],
+    "p90_abs_min": [
+     136.3,
+     142.8
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 337,
+    "median_abs_min": 68.5,
+    "p90_abs_min": 83.6,
+    "median_signed_min": -68.5,
+    "pass": false,
+    "low_median_abs_min": 118.1
+   },
+   "diag_same_rule": {
+    "n": 337,
+    "median_abs_min": 74.1,
+    "p90_abs_min": 93.1,
+    "median_signed_min": -74.1,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 7.2,
+     "p90_abs_min": 19.2,
+     "median_signed_min": -1.7,
+     "pass": true
+    },
+    "low_median_abs_min": 9.7
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Orford Ness",
+   "setting": "river mouth",
+   "lat": 52.08954,
+   "lon": 1.54069,
+   "square_km": 2.46,
+   "square_depth": 6.5,
+   "m2": 1.114
+  },
+  "E73139": {
+   "high": {
+    "n": 336,
+    "median_abs_min": 7.6,
+    "p90_abs_min": 15.5,
+    "median_signed_min": -5.5,
+    "pass": true
+   },
+   "low": {
+    "n": 337,
+    "median_abs_min": 8.4,
+    "p90_abs_min": 24.7,
+    "median_signed_min": -6.4,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 10,
+    "edge": 2,
+    "shape": 1
+   },
+   "rise": {
+    "n": 329,
+    "median_gauge_m": 2.73,
+    "median_abs_rel": 0.037,
+    "p90_abs_rel": 0.092,
+    "median_signed_m": -0.02,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.084,
+    "p90_abs_m": 0.239
+   },
+   "station_used": "E73139",
+   "measure": "E73139-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 16749,
+   "spikes": 5,
+   "boot_high": {
+    "median_abs_min": [
+     6.5,
+     9.1
+    ],
+    "p90_abs_min": [
+     13.6,
+     16.8
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     7.2,
+     10.6
+    ],
+    "p90_abs_min": [
+     17.7,
+     31.0
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 336,
+    "median_abs_min": 6.9,
+    "p90_abs_min": 14.8,
+    "median_signed_min": -4.4,
+    "pass": true,
+    "low_median_abs_min": 9.7
+   },
+   "diag_same_rule": {
+    "n": 336,
+    "median_abs_min": 7.7,
+    "p90_abs_min": 15.8,
+    "median_signed_min": -5.7,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 168,
+     "median_abs_min": 4.3,
+     "p90_abs_min": 11.5,
+     "median_signed_min": 0.5,
+     "pass": true
+    },
+    "low_median_abs_min": 5.7
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Fishguard",
+   "setting": "harbour",
+   "lat": 52.01321,
+   "lon": -4.98371,
+   "square_km": 0.96,
+   "square_depth": 14.4,
+   "m2": 1.329
+  },
+  "E71439": {
+   "high": {
+    "n": 338,
+    "median_abs_min": 15.5,
+    "p90_abs_min": 30.4,
+    "median_signed_min": -15.1,
+    "pass": false
+   },
+   "low": {
+    "n": 341,
+    "median_abs_min": 18.1,
+    "p90_abs_min": 33.8,
+    "median_signed_min": -17.9,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 2.95,
+    "median_abs_rel": 0.049,
+    "p90_abs_rel": 0.128,
+    "median_signed_m": -0.09,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.17,
+    "p90_abs_m": 0.372
+   },
+   "station_used": "E71439",
+   "measure": "E71439-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17136,
+   "spikes": 4,
+   "boot_high": {
+    "median_abs_min": [
+     13.9,
+     16.6
+    ],
+    "p90_abs_min": [
+     28.6,
+     33.5
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     16.3,
+     19.2
+    ],
+    "p90_abs_min": [
+     31.4,
+     35.8
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 338,
+    "median_abs_min": 16.1,
+    "p90_abs_min": 26.5,
+    "median_signed_min": -15.8,
+    "pass": false,
+    "low_median_abs_min": 15.5
+   },
+   "diag_same_rule": {
+    "n": 338,
+    "median_abs_min": 15.6,
+    "p90_abs_min": 31.0,
+    "median_signed_min": -15.3,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 8.6,
+     "p90_abs_min": 19.4,
+     "median_signed_min": -5.3,
+     "pass": true
+    },
+    "low_median_abs_min": 7.7
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Harwich",
+   "setting": "estuary",
+   "lat": 51.94798,
+   "lon": 1.29211,
+   "square_km": 0.78,
+   "square_depth": 7.9,
+   "m2": 1.394
+  },
+  "Ballycotton Harbour": {
+   "high": {
+    "n": 344,
+    "median_abs_min": 10.5,
+    "p90_abs_min": 19.0,
+    "median_signed_min": -9.5,
+    "pass": true
+   },
+   "low": {
+    "n": 340,
+    "median_abs_min": 8.4,
+    "p90_abs_min": 20.5,
+    "median_signed_min": -6.0,
+    "drying": false,
+    "drying_share": 0.006,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 0,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 336,
+    "median_gauge_m": 2.81,
+    "median_abs_rel": 0.039,
+    "p90_abs_rel": 0.09,
+    "median_signed_m": 0.01,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.095,
+    "p90_abs_m": 0.216
+   },
+   "station_used": "Ballycotton Harbour",
+   "measure": "Water_Level_OD_Malin",
+   "readings": 17254,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     9.9,
+     11.9
+    ],
+    "p90_abs_min": [
+     17.9,
+     20.3
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     6.5,
+     9.9
+    ],
+    "p90_abs_min": [
+     16.5,
+     21.6
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 344,
+    "median_abs_min": 9.2,
+    "p90_abs_min": 18.4,
+    "median_signed_min": -8.5,
+    "pass": true,
+    "low_median_abs_min": 9.1
+   },
+   "diag_same_rule": {
+    "n": 344,
+    "median_abs_min": 10.9,
+    "p90_abs_min": 19.3,
+    "median_signed_min": -9.5,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 3.9,
+     "p90_abs_min": 11.8,
+     "median_signed_min": -0.5,
+     "pass": true
+    },
+    "low_median_abs_min": 3.7
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ie",
+   "label": "Ballycotton Harbour",
+   "setting": "harbour",
+   "lat": 51.8278,
+   "lon": -8.0007,
+   "square_km": 0.39,
+   "square_depth": 7.6,
+   "m2": 1.42
+  },
+  "E43214": {
+   "high": {
+    "n": 231,
+    "median_abs_min": 11.8,
+    "p90_abs_min": 69.3,
+    "median_signed_min": -7.0,
+    "pass": false
+   },
+   "low": {
+    "n": 179,
+    "median_abs_min": 55.8,
+    "p90_abs_min": 101.6,
+    "median_signed_min": -15.5,
+    "drying": false,
+    "drying_share": 0.017,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 165,
+    "edge": 76,
+    "shape": 32
+   },
+   "rise": {
+    "n": 172,
+    "median_gauge_m": 2.75,
+    "median_abs_rel": 0.182,
+    "p90_abs_rel": 0.397,
+    "median_signed_m": 0.5,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.274,
+    "p90_abs_m": 1.559
+   },
+   "station_used": "E43214",
+   "measure": "E43214-level-tidal_level-i-15_min-mAOD",
+   "readings": 13116,
+   "spikes": 8,
+   "boot_high": {
+    "median_abs_min": [
+     9.0,
+     16.8
+    ],
+    "p90_abs_min": [
+     25.1,
+     83.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     49.1,
+     61.1
+    ],
+    "p90_abs_min": [
+     93.2,
+     119.7
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 231,
+    "median_abs_min": 9.9,
+    "p90_abs_min": 68.4,
+    "median_signed_min": -8.2,
+    "pass": false,
+    "low_median_abs_min": 55.0
+   },
+   "diag_same_rule": {
+    "n": 231,
+    "median_abs_min": 12.2,
+    "p90_abs_min": 69.3,
+    "median_signed_min": -7.3,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 114,
+     "median_abs_min": 13.5,
+     "p90_abs_min": 73.8,
+     "median_signed_min": -7.0,
+     "pass": false
+    },
+    "low_median_abs_min": 40.2
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "HOLLAND SLUICE CLACTON WITS",
+   "setting": "open coast",
+   "lat": 51.80936,
+   "lon": 1.21756,
+   "square_km": 1.39,
+   "square_depth": 6.5,
+   "m2": 1.608
+  },
+  "AN-CLAC": {
+   "high": {
+    "n": 336,
+    "median_abs_min": 8.4,
+    "p90_abs_min": 21.2,
+    "median_signed_min": -2.6,
+    "pass": true
+   },
+   "low": {
+    "n": 337,
+    "median_abs_min": 10.8,
+    "p90_abs_min": 23.8,
+    "median_signed_min": -7.6,
+    "drying": false,
+    "drying_share": 0.003,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 10,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 328,
+    "median_gauge_m": 3.4,
+    "median_abs_rel": 0.045,
+    "p90_abs_rel": 0.119,
+    "median_signed_m": 0.05,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.131,
+    "p90_abs_m": 0.38
+   },
+   "station_used": "E24861",
+   "measure": "E24861-level-tidal_level-i-15_min-mAOD",
+   "readings": 17047,
+   "spikes": 6,
+   "boot_high": {
+    "median_abs_min": [
+     7.4,
+     9.3
+    ],
+    "p90_abs_min": [
+     19.9,
+     22.0
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     9.6,
+     11.8
+    ],
+    "p90_abs_min": [
+     22.1,
+     27.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 336,
+    "median_abs_min": 7.2,
+    "p90_abs_min": 16.5,
+    "median_signed_min": -4.8,
+    "pass": true,
+    "low_median_abs_min": 6.4
+   },
+   "diag_same_rule": {
+    "n": 336,
+    "median_abs_min": 8.3,
+    "p90_abs_min": 21.1,
+    "median_signed_min": -2.5,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 168,
+     "median_abs_min": 6.9,
+     "p90_abs_min": 15.5,
+     "median_signed_min": -1.8,
+     "pass": true
+    },
+    "low_median_abs_min": 8.3
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "CLACTON PIER TS",
+   "setting": "open coast",
+   "lat": 51.784,
+   "lon": 1.15775,
+   "square_km": 1.59,
+   "square_depth": 6.5,
+   "m2": 1.685
+  },
+  "E73039": {
+   "high": {
+    "n": 339,
+    "median_abs_min": 10.5,
+    "p90_abs_min": 17.3,
+    "median_signed_min": -9.7,
+    "pass": true
+   },
+   "low": {
+    "n": 339,
+    "median_abs_min": 10.0,
+    "p90_abs_min": 19.2,
+    "median_signed_min": -9.2,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 4.47,
+    "median_abs_rel": 0.038,
+    "p90_abs_rel": 0.107,
+    "median_signed_m": -0.16,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.126,
+    "p90_abs_m": 0.312
+   },
+   "station_used": "E73039",
+   "measure": "E73039-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17129,
+   "spikes": 18,
+   "boot_high": {
+    "median_abs_min": [
+     9.4,
+     11.5
+    ],
+    "p90_abs_min": [
+     15.9,
+     19.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     8.6,
+     11.4
+    ],
+    "p90_abs_min": [
+     15.3,
+     20.6
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 339,
+    "median_abs_min": 9.9,
+    "p90_abs_min": 16.8,
+    "median_signed_min": -9.2,
+    "pass": true,
+    "low_median_abs_min": 9.5
+   },
+   "diag_same_rule": {
+    "n": 339,
+    "median_abs_min": 10.5,
+    "p90_abs_min": 17.0,
+    "median_signed_min": -9.4,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 2.7,
+     "p90_abs_min": 6.6,
+     "median_signed_min": -0.2,
+     "pass": true
+    },
+    "low_median_abs_min": 2.9
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Milford Haven",
+   "setting": "estuary",
+   "lat": 51.70738,
+   "lon": -5.05184,
+   "square_km": 2.74,
+   "square_depth": 13.7,
+   "m2": 2.142
+  },
+  "531191": {
+   "high": {
+    "n": 335,
+    "median_abs_min": 15.1,
+    "p90_abs_min": 33.3,
+    "median_signed_min": -11.3,
+    "pass": false
+   },
+   "low": {
+    "n": 153,
+    "median_abs_min": 94.5,
+    "p90_abs_min": 138.7,
+    "median_signed_min": 37.5,
+    "drying": false,
+    "drying_share": 0.072,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 10,
+    "edge": 132,
+    "shape": 59
+   },
+   "rise": {
+    "n": 146,
+    "median_gauge_m": 3.1,
+    "median_abs_rel": 1.798,
+    "p90_abs_rel": 2.415,
+    "median_signed_m": 5.57,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 2.809,
+    "p90_abs_m": 3.421
+   },
+   "station_used": "531191",
+   "measure": "531191-level-tidal_level-i-15_min-mAOD",
+   "readings": 17031,
+   "spikes": 112,
+   "boot_high": {
+    "median_abs_min": [
+     12.7,
+     18.4
+    ],
+    "p90_abs_min": [
+     27.8,
+     35.9
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     83.2,
+     100.7
+    ],
+    "p90_abs_min": [
+     131.4,
+     144.6
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 335,
+    "median_abs_min": 17.4,
+    "p90_abs_min": 25.0,
+    "median_signed_min": -17.2,
+    "pass": false,
+    "low_median_abs_min": 87.6
+   },
+   "diag_same_rule": {
+    "n": 334,
+    "median_abs_min": 13.7,
+    "p90_abs_min": 30.7,
+    "median_signed_min": -10.5,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 209,
+     "median_abs_min": 19.1,
+     "p90_abs_min": 93.7,
+     "median_signed_min": 9.6,
+     "pass": false
+    },
+    "low_median_abs_min": 53.0
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Oldbury",
+   "setting": "estuary",
+   "lat": 51.63144,
+   "lon": -2.57529,
+   "square_km": 2.16,
+   "square_depth": 7.8,
+   "m2": 4.194
+  },
+  "E72939": {
+   "high": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "low": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "drying": false,
+    "drying_share": null,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 682,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": null,
+    "p90_abs_m": null
+   },
+   "station_used": "E72939",
+   "measure": "E72939-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 0,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false,
+    "low_median_abs_min": null
+   },
+   "diag_same_rule": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "diag_gauge_own_tide": null,
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Mumbles",
+   "setting": "open coast",
+   "lat": 51.57,
+   "lon": -3.97544,
+   "square_km": 0.48,
+   "square_depth": 11.3,
+   "m2": 3.087
+  },
+  "E72839": {
+   "high": {
+    "n": 331,
+    "median_abs_min": 7.8,
+    "p90_abs_min": 23.7,
+    "median_signed_min": 4.7,
+    "pass": true
+   },
+   "low": {
+    "n": 333,
+    "median_abs_min": 15.1,
+    "p90_abs_min": 42.0,
+    "median_signed_min": 14.8,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 23,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 318,
+    "median_gauge_m": 9.25,
+    "median_abs_rel": 0.084,
+    "p90_abs_rel": 0.175,
+    "median_signed_m": -0.77,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.23,
+    "p90_abs_m": 0.551
+   },
+   "station_used": "E72839",
+   "measure": "E72839-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 16968,
+   "spikes": 170,
+   "boot_high": {
+    "median_abs_min": [
+     6.1,
+     9.3
+    ],
+    "p90_abs_min": [
+     16.2,
+     32.8
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     13.6,
+     17.1
+    ],
+    "p90_abs_min": [
+     32.7,
+     47.7
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 331,
+    "median_abs_min": 7.0,
+    "p90_abs_min": 19.7,
+    "median_signed_min": 4.7,
+    "pass": true,
+    "low_median_abs_min": 13.3
+   },
+   "diag_same_rule": {
+    "n": 331,
+    "median_abs_min": 7.4,
+    "p90_abs_min": 23.0,
+    "median_signed_min": 4.5,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 168,
+     "median_abs_min": 6.5,
+     "p90_abs_min": 15.9,
+     "median_signed_min": 0.6,
+     "pass": true
+    },
+    "low_median_abs_min": 10.9
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Newport",
+   "setting": "estuary",
+   "lat": 51.55001,
+   "lon": -2.98743,
+   "square_km": 2.83,
+   "square_depth": 6.4,
+   "m2": 3.959
+  },
+  "0019": {
+   "high": {
+    "n": 339,
+    "median_abs_min": 17.7,
+    "p90_abs_min": 34.5,
+    "median_signed_min": -17.5,
+    "pass": false
+   },
+   "low": {
+    "n": 338,
+    "median_abs_min": 9.6,
+    "p90_abs_min": 26.8,
+    "median_signed_min": -0.3,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 0,
+    "shape": 1
+   },
+   "rise": {
+    "n": 331,
+    "median_gauge_m": 4.31,
+    "median_abs_rel": 0.045,
+    "p90_abs_rel": 0.123,
+    "median_signed_m": -0.07,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.155,
+    "p90_abs_m": 0.418
+   },
+   "station_used": "0019",
+   "measure": "0019-level-tidal_level-i-15_min-mAOD",
+   "readings": 17142,
+   "spikes": 14,
+   "boot_high": {
+    "median_abs_min": [
+     14.2,
+     20.0
+    ],
+    "p90_abs_min": [
+     30.3,
+     38.1
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     8.1,
+     11.2
+    ],
+    "p90_abs_min": [
+     23.1,
+     33.6
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 338,
+    "median_abs_min": 17.4,
+    "p90_abs_min": 32.0,
+    "median_signed_min": -17.4,
+    "pass": false,
+    "low_median_abs_min": 9.6
+   },
+   "diag_same_rule": {
+    "n": 339,
+    "median_abs_min": 18.7,
+    "p90_abs_min": 34.9,
+    "median_signed_min": -18.6,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 6.2,
+     "p90_abs_min": 16.2,
+     "median_signed_min": 1.8,
+     "pass": true
+    },
+    "low_median_abs_min": 10.9
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Southend",
+   "setting": "estuary",
+   "lat": 51.51446,
+   "lon": 0.72333,
+   "square_km": 0.29,
+   "square_depth": 12.4,
+   "m2": 1.998
+  },
+  "53118": {
+   "high": {
+    "n": 337,
+    "median_abs_min": 8.5,
+    "p90_abs_min": 25.8,
+    "median_signed_min": 5.1,
+    "pass": true
+   },
+   "low": {
+    "n": 344,
+    "median_abs_min": 26.0,
+    "p90_abs_min": 45.9,
+    "median_signed_min": 25.5,
+    "drying": true,
+    "drying_share": 0.128,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 8,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 334,
+    "median_gauge_m": 9.55,
+    "median_abs_rel": 0.075,
+    "p90_abs_rel": 0.174,
+    "median_signed_m": -0.65,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.247,
+    "p90_abs_m": 0.646
+   },
+   "station_used": "53118",
+   "measure": "53118-level-tidal_level-i-15_min-mAOD",
+   "readings": 17070,
+   "spikes": 72,
+   "boot_high": {
+    "median_abs_min": [
+     6.8,
+     10.7
+    ],
+    "p90_abs_min": [
+     20.8,
+     32.9
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     23.3,
+     28.0
+    ],
+    "p90_abs_min": [
+     41.0,
+     54.4
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 337,
+    "median_abs_min": 5.5,
+    "p90_abs_min": 18.6,
+    "median_signed_min": 2.1,
+    "pass": true,
+    "low_median_abs_min": 31.5
+   },
+   "diag_same_rule": {
+    "n": 336,
+    "median_abs_min": 8.5,
+    "p90_abs_min": 24.9,
+    "median_signed_min": 5.7,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 6.7,
+     "p90_abs_min": 15.5,
+     "median_signed_min": 0.1,
+     "pass": true
+    },
+    "low_median_abs_min": 10.7
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "AVONMOUTH TIDAL",
+   "setting": "estuary",
+   "lat": 51.50818,
+   "lon": -2.71807,
+   "square_km": 0.87,
+   "square_depth": 7.0,
+   "m2": 4.05
+  },
+  "E72639": {
+   "high": {
+    "n": 325,
+    "median_abs_min": 8.8,
+    "p90_abs_min": 26.1,
+    "median_signed_min": 6.0,
+    "pass": true
+   },
+   "low": {
+    "n": 266,
+    "median_abs_min": 29.0,
+    "p90_abs_min": 50.6,
+    "median_signed_min": 28.6,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 86,
+    "edge": 10,
+    "shape": 2
+   },
+   "rise": {
+    "n": 252,
+    "median_gauge_m": 9.41,
+    "median_abs_rel": 0.082,
+    "p90_abs_rel": 0.181,
+    "median_signed_m": -0.72,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.393,
+    "p90_abs_m": 0.933
+   },
+   "station_used": "E72639",
+   "measure": "E72639-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 16286,
+   "spikes": 522,
+   "boot_high": {
+    "median_abs_min": [
+     7.0,
+     11.5
+    ],
+    "p90_abs_min": [
+     19.2,
+     33.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     26.8,
+     32.2
+    ],
+    "p90_abs_min": [
+     43.6,
+     60.5
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 326,
+    "median_abs_min": 5.7,
+    "p90_abs_min": 20.5,
+    "median_signed_min": 3.1,
+    "pass": true,
+    "low_median_abs_min": 34.3
+   },
+   "diag_same_rule": {
+    "n": 324,
+    "median_abs_min": 8.7,
+    "p90_abs_min": 25.4,
+    "median_signed_min": 6.8,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 166,
+     "median_abs_min": 7.4,
+     "p90_abs_min": 16.6,
+     "median_signed_min": 0.4,
+     "pass": true
+    },
+    "low_median_abs_min": 13.4
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Avonmouth Portbury",
+   "setting": "estuary",
+   "lat": 51.49999,
+   "lon": -2.72847,
+   "square_km": 1.51,
+   "square_depth": 7.0,
+   "m2": 4.05
+  },
+  "E71539": {
+   "high": {
+    "n": 331,
+    "median_abs_min": 19.5,
+    "p90_abs_min": 34.6,
+    "median_signed_min": -19.1,
+    "pass": false
+   },
+   "low": {
+    "n": 330,
+    "median_abs_min": 9.0,
+    "p90_abs_min": 26.9,
+    "median_signed_min": 1.2,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 7,
+    "edge": 14,
+    "shape": 1
+   },
+   "rise": {
+    "n": 322,
+    "median_gauge_m": 4.29,
+    "median_abs_rel": 0.05,
+    "p90_abs_rel": 0.127,
+    "median_signed_m": -0.08,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.19,
+    "p90_abs_m": 0.556
+   },
+   "station_used": "E71539",
+   "measure": "E71539-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17129,
+   "spikes": 12,
+   "boot_high": {
+    "median_abs_min": [
+     17.0,
+     21.5
+    ],
+    "p90_abs_min": [
+     32.9,
+     38.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     8.0,
+     10.0
+    ],
+    "p90_abs_min": [
+     23.3,
+     30.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 330,
+    "median_abs_min": 19.1,
+    "p90_abs_min": 30.8,
+    "median_signed_min": -19.0,
+    "pass": false,
+    "low_median_abs_min": 8.8
+   },
+   "diag_same_rule": {
+    "n": 331,
+    "median_abs_min": 20.3,
+    "p90_abs_min": 35.4,
+    "median_signed_min": -20.2,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 7.4,
+     "p90_abs_min": 18.2,
+     "median_signed_min": 2.3,
+     "pass": true
+    },
+    "low_median_abs_min": 9.0
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Sheerness",
+   "setting": "estuary",
+   "lat": 51.44563,
+   "lon": 0.74342,
+   "square_km": 0.98,
+   "square_depth": 7.0,
+   "m2": 1.994
+  },
+  "51103": {
+   "high": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "low": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "drying": false,
+    "drying_share": null,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 683,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": null,
+    "p90_abs_m": null
+   },
+   "station_used": "51103",
+   "measure": "51103-level-tidal_level-i-15_min-mAOD",
+   "readings": 0,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false,
+    "low_median_abs_min": null
+   },
+   "diag_same_rule": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "diag_gauge_own_tide": null,
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Minehead",
+   "setting": "harbour",
+   "lat": 51.21387,
+   "lon": -3.47438,
+   "square_km": 1.41,
+   "square_depth": 11.9,
+   "m2": 3.646
+  },
+  "E72439": {
+   "high": {
+    "n": 340,
+    "median_abs_min": 10.4,
+    "p90_abs_min": 17.7,
+    "median_signed_min": -9.6,
+    "pass": true
+   },
+   "low": {
+    "n": 336,
+    "median_abs_min": 9.4,
+    "p90_abs_min": 17.6,
+    "median_signed_min": -8.1,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 7,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 330,
+    "median_gauge_m": 6.16,
+    "median_abs_rel": 0.033,
+    "p90_abs_rel": 0.093,
+    "median_signed_m": -0.13,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.141,
+    "p90_abs_m": 0.349
+   },
+   "station_used": "E72439",
+   "measure": "E72439-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17104,
+   "spikes": 35,
+   "boot_high": {
+    "median_abs_min": [
+     9.5,
+     12.0
+    ],
+    "p90_abs_min": [
+     15.5,
+     19.4
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     8.6,
+     10.7
+    ],
+    "p90_abs_min": [
+     15.4,
+     20.2
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 340,
+    "median_abs_min": 9.8,
+    "p90_abs_min": 16.1,
+    "median_signed_min": -9.0,
+    "pass": true,
+    "low_median_abs_min": 9.0
+   },
+   "diag_same_rule": {
+    "n": 340,
+    "median_abs_min": 10.0,
+    "p90_abs_min": 17.3,
+    "median_signed_min": -9.3,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 2.0,
+     "p90_abs_min": 6.5,
+     "median_signed_min": 0.1,
+     "pass": true
+    },
+    "low_median_abs_min": 3.4
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Ilfracombe",
+   "setting": "harbour",
+   "lat": 51.21113,
+   "lon": -4.11236,
+   "square_km": 0.84,
+   "square_depth": 23.3,
+   "m2": 2.994
+  },
+  "E72539": {
+   "high": {
+    "n": 336,
+    "median_abs_min": 6.2,
+    "p90_abs_min": 21.9,
+    "median_signed_min": 3.9,
+    "pass": true
+   },
+   "low": {
+    "n": 337,
+    "median_abs_min": 8.4,
+    "p90_abs_min": 27.2,
+    "median_signed_min": 6.3,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 12,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 328,
+    "median_gauge_m": 8.11,
+    "median_abs_rel": 0.044,
+    "p90_abs_rel": 0.113,
+    "median_signed_m": -0.2,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.191,
+    "p90_abs_m": 0.501
+   },
+   "station_used": "E72539",
+   "measure": "E72539-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 16939,
+   "spikes": 58,
+   "boot_high": {
+    "median_abs_min": [
+     5.1,
+     8.0
+    ],
+    "p90_abs_min": [
+     15.6,
+     28.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     7.0,
+     10.5
+    ],
+    "p90_abs_min": [
+     18.5,
+     32.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 335,
+    "median_abs_min": 5.1,
+    "p90_abs_min": 20.5,
+    "median_signed_min": 3.7,
+    "pass": true,
+    "low_median_abs_min": 7.5
+   },
+   "diag_same_rule": {
+    "n": 336,
+    "median_abs_min": 5.9,
+    "p90_abs_min": 21.3,
+    "median_signed_min": 3.1,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 4.3,
+     "p90_abs_min": 10.0,
+     "median_signed_min": -0.4,
+     "pass": true
+    },
+    "low_median_abs_min": 6.6
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Hinkley Point",
+   "setting": "estuary",
+   "lat": 51.21061,
+   "lon": -3.13133,
+   "square_km": 0.94,
+   "square_depth": 8.5,
+   "m2": 3.859
+  },
+  "E71639": {
+   "high": {
+    "n": 275,
+    "median_abs_min": 7.0,
+    "p90_abs_min": 24.2,
+    "median_signed_min": -1.4,
+    "pass": true
+   },
+   "low": {
+    "n": 263,
+    "median_abs_min": 6.7,
+    "p90_abs_min": 26.0,
+    "median_signed_min": -2.3,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 134,
+    "shape": 3
+   },
+   "rise": {
+    "n": 255,
+    "median_gauge_m": 4.54,
+    "median_abs_rel": 0.076,
+    "p90_abs_rel": 0.209,
+    "median_signed_m": 0.35,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.282,
+    "p90_abs_m": 0.791
+   },
+   "station_used": "E71639",
+   "measure": "E71639-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17127,
+   "spikes": 6,
+   "boot_high": {
+    "median_abs_min": [
+     5.7,
+     9.8
+    ],
+    "p90_abs_min": [
+     14.5,
+     113.7
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     5.5,
+     8.5
+    ],
+    "p90_abs_min": [
+     17.3,
+     50.4
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 273,
+    "median_abs_min": 4.7,
+    "p90_abs_min": 17.9,
+    "median_signed_min": -1.1,
+    "pass": true,
+    "low_median_abs_min": 7.9
+   },
+   "diag_same_rule": {
+    "n": 275,
+    "median_abs_min": 6.7,
+    "p90_abs_min": 22.6,
+    "median_signed_min": 1.8,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 139,
+     "median_abs_min": 11.7,
+     "p90_abs_min": 30.1,
+     "median_signed_min": -4.1,
+     "pass": false
+    },
+    "low_median_abs_min": 10.4
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Dover",
+   "setting": "harbour",
+   "lat": 51.11437,
+   "lon": 1.32264,
+   "square_km": 1.02,
+   "square_depth": 13.7,
+   "m2": 2.46
+  },
+  "E12672": {
+   "high": {
+    "n": 336,
+    "median_abs_min": 45.0,
+    "p90_abs_min": 81.8,
+    "median_signed_min": 35.4,
+    "pass": false
+   },
+   "low": {
+    "n": 341,
+    "median_abs_min": 17.5,
+    "p90_abs_min": 49.7,
+    "median_signed_min": 16.8,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 4,
+    "edge": 0,
+    "shape": 3
+   },
+   "rise": {
+    "n": 331,
+    "median_gauge_m": 2.76,
+    "median_abs_rel": 0.073,
+    "p90_abs_rel": 0.137,
+    "median_signed_m": 0.2,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.158,
+    "p90_abs_m": 0.394
+   },
+   "station_used": "E12672",
+   "measure": "E12672-level-tidal_level-i-15_min-mAOD",
+   "readings": 17152,
+   "spikes": 4,
+   "boot_high": {
+    "median_abs_min": [
+     40.9,
+     47.8
+    ],
+    "p90_abs_min": [
+     76.5,
+     84.0
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     15.1,
+     19.3
+    ],
+    "p90_abs_min": [
+     42.7,
+     57.1
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 336,
+    "median_abs_min": 43.5,
+    "p90_abs_min": 84.3,
+    "median_signed_min": 43.5,
+    "pass": false,
+    "low_median_abs_min": 19.5
+   },
+   "diag_same_rule": {
+    "n": 336,
+    "median_abs_min": 41.6,
+    "p90_abs_min": 70.5,
+    "median_signed_min": 33.7,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 169,
+     "median_abs_min": 26.4,
+     "p90_abs_min": 95.1,
+     "median_signed_min": 9.0,
+     "pass": false
+    },
+    "low_median_abs_min": 10.2
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Hamble",
+   "setting": "estuary",
+   "lat": 50.84871,
+   "lon": -1.30733,
+   "square_km": 1.25,
+   "square_depth": 5.4,
+   "m2": 1.471
+  },
+  "E8980": {
+   "high": {
+    "n": 335,
+    "median_abs_min": 5.8,
+    "p90_abs_min": 16.0,
+    "median_signed_min": -1.4,
+    "pass": true
+   },
+   "low": {
+    "n": 341,
+    "median_abs_min": 10.3,
+    "p90_abs_min": 21.9,
+    "median_signed_min": -5.3,
+    "drying": true,
+    "drying_share": 0.114,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 1
+   },
+   "rise": {
+    "n": 331,
+    "median_gauge_m": 4.43,
+    "median_abs_rel": 0.043,
+    "p90_abs_rel": 0.12,
+    "median_signed_m": 0.04,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.109,
+    "p90_abs_m": 0.312
+   },
+   "station_used": "E8980",
+   "measure": "E8980-level-tidal_level-i-15_min-mAOD",
+   "readings": 17145,
+   "spikes": 13,
+   "boot_high": {
+    "median_abs_min": [
+     4.6,
+     7.4
+    ],
+    "p90_abs_min": [
+     13.7,
+     18.1
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     9.3,
+     11.6
+    ],
+    "p90_abs_min": [
+     20.3,
+     24.3
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 335,
+    "median_abs_min": 5.7,
+    "p90_abs_min": 14.4,
+    "median_signed_min": -0.5,
+    "pass": true,
+    "low_median_abs_min": 9.3
+   },
+   "diag_same_rule": {
+    "n": 335,
+    "median_abs_min": 5.6,
+    "p90_abs_min": 16.3,
+    "median_signed_min": -0.8,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 169,
+     "median_abs_min": 3.9,
+     "p90_abs_min": 10.0,
+     "median_signed_min": -1.2,
+     "pass": true
+    },
+    "low_median_abs_min": 7.6
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Shoreham Harbour",
+   "setting": "river mouth",
+   "lat": 50.82885,
+   "lon": -0.24883,
+   "square_km": 2.06,
+   "square_depth": 9.6,
+   "m2": 2.197
+  },
+  "E7290": {
+   "high": {
+    "n": 335,
+    "median_abs_min": 6.7,
+    "p90_abs_min": 16.3,
+    "median_signed_min": -1.9,
+    "pass": true
+   },
+   "low": {
+    "n": 340,
+    "median_abs_min": 51.1,
+    "p90_abs_min": 83.7,
+    "median_signed_min": -48.0,
+    "drying": true,
+    "drying_share": 0.212,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 7,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 331,
+    "median_gauge_m": 4.42,
+    "median_abs_rel": 0.179,
+    "p90_abs_rel": 0.416,
+    "median_signed_m": 0.79,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.302,
+    "p90_abs_m": 0.607
+   },
+   "station_used": "E7290",
+   "measure": "E7290-level-tidal_level-i-15_min-mAOD",
+   "readings": 17117,
+   "spikes": 28,
+   "boot_high": {
+    "median_abs_min": [
+     5.4,
+     8.5
+    ],
+    "p90_abs_min": [
+     12.8,
+     18.5
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     44.1,
+     59.7
+    ],
+    "p90_abs_min": [
+     74.8,
+     92.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 335,
+    "median_abs_min": 5.5,
+    "p90_abs_min": 13.9,
+    "median_signed_min": -0.7,
+    "pass": true,
+    "low_median_abs_min": 51.4
+   },
+   "diag_same_rule": {
+    "n": 335,
+    "median_abs_min": 5.7,
+    "p90_abs_min": 15.9,
+    "median_signed_min": -0.2,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 6.5,
+     "p90_abs_min": 14.5,
+     "median_signed_min": -2.9,
+     "pass": true
+    },
+    "low_median_abs_min": 22.1
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Pevensey",
+   "setting": "open coast",
+   "lat": 50.81474,
+   "lon": 0.35712,
+   "square_km": 1.99,
+   "square_depth": 9.1,
+   "m2": 2.618
+  },
+  "E71839": {
+   "high": {
+    "n": 337,
+    "median_abs_min": 20.6,
+    "p90_abs_min": 37.0,
+    "median_signed_min": 19.7,
+    "pass": false
+   },
+   "low": {
+    "n": 341,
+    "median_abs_min": 9.8,
+    "p90_abs_min": 33.5,
+    "median_signed_min": 9.3,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 331,
+    "median_gauge_m": 2.99,
+    "median_abs_rel": 0.045,
+    "p90_abs_rel": 0.092,
+    "median_signed_m": 0.03,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.103,
+    "p90_abs_m": 0.265
+   },
+   "station_used": "E71839",
+   "measure": "E71839-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17132,
+   "spikes": 1,
+   "boot_high": {
+    "median_abs_min": [
+     16.4,
+     22.7
+    ],
+    "p90_abs_min": [
+     35.4,
+     38.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     8.5,
+     11.3
+    ],
+    "p90_abs_min": [
+     27.5,
+     40.4
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 337,
+    "median_abs_min": 17.1,
+    "p90_abs_min": 30.9,
+    "median_signed_min": 16.9,
+    "pass": false,
+    "low_median_abs_min": 11.6
+   },
+   "diag_same_rule": {
+    "n": 337,
+    "median_abs_min": 18.4,
+    "p90_abs_min": 32.3,
+    "median_signed_min": 17.4,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 11.1,
+     "p90_abs_min": 34.3,
+     "median_signed_min": 3.5,
+     "pass": false
+    },
+    "low_median_abs_min": 8.7
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Portsmouth",
+   "setting": "harbour",
+   "lat": 50.80229,
+   "lon": -1.11119,
+   "square_km": 2.18,
+   "square_depth": 4.2,
+   "m2": 1.509
+  },
+  "E11560": {
+   "high": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "low": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "drying": false,
+    "drying_share": null,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 684,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": null,
+    "p90_abs_m": null
+   },
+   "station_used": "E11560",
+   "measure": "E11560-level-tidal_level-i-15_min-mAOD",
+   "readings": 0,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false,
+    "low_median_abs_min": null
+   },
+   "diag_same_rule": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "diag_gauge_own_tide": null,
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "PORTSMOUTH HARBOUR TL",
+   "setting": "harbour",
+   "lat": 50.7986,
+   "lon": -1.11082,
+   "square_km": 1.8,
+   "square_depth": 4.2,
+   "m2": 1.509
+  },
+  "E11360": {
+   "high": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "low": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "drying": false,
+    "drying_share": null,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 684,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": null,
+    "p90_abs_m": null
+   },
+   "station_used": "E11360",
+   "measure": "E11360-level-tidal_level-i-15_min-mAOD",
+   "readings": 0,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false,
+    "low_median_abs_min": null
+   },
+   "diag_same_rule": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "diag_gauge_own_tide": null,
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "LANGSTONE",
+   "setting": "harbour",
+   "lat": 50.79627,
+   "lon": -1.02529,
+   "square_km": 1.43,
+   "square_depth": 4.0,
+   "m2": 1.547
+  },
+  "E71739": {
+   "high": {
+    "n": 270,
+    "median_abs_min": 5.3,
+    "p90_abs_min": 14.6,
+    "median_signed_min": -3.0,
+    "pass": true
+   },
+   "low": {
+    "n": 272,
+    "median_abs_min": 7.8,
+    "p90_abs_min": 17.5,
+    "median_signed_min": -6.0,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 141,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 265,
+    "median_gauge_m": 4.53,
+    "median_abs_rel": 0.041,
+    "p90_abs_rel": 0.1,
+    "median_signed_m": 0.08,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.133,
+    "p90_abs_m": 0.356
+   },
+   "station_used": "E71739",
+   "measure": "E71739-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 13721,
+   "spikes": 10,
+   "boot_high": {
+    "median_abs_min": [
+     4.0,
+     6.5
+    ],
+    "p90_abs_min": [
+     11.0,
+     17.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     6.1,
+     9.6
+    ],
+    "p90_abs_min": [
+     13.7,
+     19.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 270,
+    "median_abs_min": 5.3,
+    "p90_abs_min": 13.8,
+    "median_signed_min": -2.6,
+    "pass": true,
+    "low_median_abs_min": 7.2
+   },
+   "diag_same_rule": {
+    "n": 270,
+    "median_abs_min": 4.8,
+    "p90_abs_min": 13.9,
+    "median_signed_min": -2.0,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 141,
+     "median_abs_min": 4.1,
+     "p90_abs_min": 9.0,
+     "median_signed_min": 0.2,
+     "pass": true
+    },
+    "low_median_abs_min": 3.9
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Newhaven",
+   "setting": "harbour",
+   "lat": 50.78178,
+   "lon": 0.057,
+   "square_km": 1.3,
+   "square_depth": 11.2,
+   "m2": 2.321
+  },
+  "E15040": {
+   "high": {
+    "n": 337,
+    "median_abs_min": 43.0,
+    "p90_abs_min": 79.2,
+    "median_signed_min": 39.4,
+    "pass": false
+   },
+   "low": {
+    "n": 341,
+    "median_abs_min": 17.2,
+    "p90_abs_min": 45.0,
+    "median_signed_min": 16.7,
+    "drying": false,
+    "drying_share": 0.088,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 0,
+    "shape": 1
+   },
+   "rise": {
+    "n": 331,
+    "median_gauge_m": 2.6,
+    "median_abs_rel": 0.069,
+    "p90_abs_rel": 0.153,
+    "median_signed_m": 0.16,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.128,
+    "p90_abs_m": 0.321
+   },
+   "station_used": "E15040",
+   "measure": "E15040-level-tidal_level-i-15_min-mAOD",
+   "readings": 17158,
+   "spikes": 1,
+   "boot_high": {
+    "median_abs_min": [
+     38.6,
+     45.2
+    ],
+    "p90_abs_min": [
+     75.9,
+     81.4
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     14.7,
+     18.6
+    ],
+    "p90_abs_min": [
+     37.7,
+     53.4
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 336,
+    "median_abs_min": 42.8,
+    "p90_abs_min": 75.5,
+    "median_signed_min": 42.8,
+    "pass": false,
+    "low_median_abs_min": 21.8
+   },
+   "diag_same_rule": {
+    "n": 337,
+    "median_abs_min": 38.5,
+    "p90_abs_min": 67.9,
+    "median_signed_min": 36.7,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 21.4,
+     "p90_abs_min": 78.1,
+     "median_signed_min": 5.7,
+     "pass": false
+    },
+    "low_median_abs_min": 9.3
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Cowes",
+   "setting": "river mouth",
+   "lat": 50.76327,
+   "lon": -1.29667,
+   "square_km": 0.9,
+   "square_depth": 12.9,
+   "m2": 1.386
+  },
+  "E15100": {
+   "high": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "low": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "drying": false,
+    "drying_share": null,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 684,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": null,
+    "p90_abs_m": null
+   },
+   "station_used": "E15100",
+   "measure": "E15100-level-tidal_level-i-15_min-mAOD",
+   "readings": 0,
+   "spikes": 0,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false,
+    "low_median_abs_min": null
+   },
+   "diag_same_rule": {
+    "n": 0,
+    "median_abs_min": null,
+    "p90_abs_min": null,
+    "median_signed_min": null,
+    "pass": false
+   },
+   "diag_gauge_own_tide": null,
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Ryde",
+   "setting": "open coast",
+   "lat": 50.73896,
+   "lon": -1.16014,
+   "square_km": 0.77,
+   "square_depth": 6.4,
+   "m2": 1.48
+  },
+  "43106": {
+   "high": {
+    "n": 361,
+    "median_abs_min": 58.8,
+    "p90_abs_min": 104.5,
+    "median_signed_min": -56.8,
+    "pass": false
+   },
+   "low": {
+    "n": 380,
+    "median_abs_min": 85.7,
+    "p90_abs_min": 111.6,
+    "median_signed_min": -84.5,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 22,
+    "edge": 260,
+    "shape": 1
+   },
+   "rise": {
+    "n": 301,
+    "median_gauge_m": 0.81,
+    "median_abs_rel": 0.291,
+    "p90_abs_rel": 0.733,
+    "median_signed_m": 0.21,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.1,
+    "p90_abs_m": 0.256
+   },
+   "station_used": "43106",
+   "measure": "43106-level-tidal_level-i-15_min-mAOD",
+   "readings": 17052,
+   "spikes": 9,
+   "boot_high": {
+    "median_abs_min": [
+     49.8,
+     69.7
+    ],
+    "p90_abs_min": [
+     86.3,
+     125.8
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     81.1,
+     92.3
+    ],
+    "p90_abs_min": [
+     109.0,
+     115.7
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 346,
+    "median_abs_min": 53.5,
+    "p90_abs_min": 95.5,
+    "median_signed_min": -52.9,
+    "pass": false,
+    "low_median_abs_min": 85.8
+   },
+   "diag_same_rule": {
+    "n": 348,
+    "median_abs_min": 63.5,
+    "p90_abs_min": 100.3,
+    "median_signed_min": -62.0,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 161,
+     "median_abs_min": 16.9,
+     "p90_abs_min": 63.7,
+     "median_signed_min": -4.6,
+     "pass": false
+    },
+    "low_median_abs_min": 19.0
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Christchurch",
+   "setting": "harbour",
+   "lat": 50.73034,
+   "lon": -1.7734,
+   "square_km": 1.87,
+   "square_depth": 9.5,
+   "m2": 0.388
+  },
+  "E71939": {
+   "high": {
+    "n": 378,
+    "median_abs_min": 22.5,
+    "p90_abs_min": 55.0,
+    "median_signed_min": -14.9,
+    "pass": false
+   },
+   "low": {
+    "n": 389,
+    "median_abs_min": 12.6,
+    "p90_abs_min": 34.7,
+    "median_signed_min": -5.2,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 27,
+    "edge": 273,
+    "shape": 2
+   },
+   "rise": {
+    "n": 333,
+    "median_gauge_m": 0.98,
+    "median_abs_rel": 0.095,
+    "p90_abs_rel": 0.198,
+    "median_signed_m": -0.07,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.071,
+    "p90_abs_m": 0.198
+   },
+   "station_used": "E71939",
+   "measure": "E71939-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 16792,
+   "spikes": 1,
+   "boot_high": {
+    "median_abs_min": [
+     20.0,
+     26.2
+    ],
+    "p90_abs_min": [
+     45.8,
+     63.3
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     9.6,
+     13.9
+    ],
+    "p90_abs_min": [
+     30.0,
+     44.5
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 365,
+    "median_abs_min": 14.3,
+    "p90_abs_min": 38.6,
+    "median_signed_min": -11.7,
+    "pass": false,
+    "low_median_abs_min": 7.1
+   },
+   "diag_same_rule": {
+    "n": 373,
+    "median_abs_min": 24.3,
+    "p90_abs_min": 52.7,
+    "median_signed_min": -19.1,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 175,
+     "median_abs_min": 16.5,
+     "p90_abs_min": 64.5,
+     "median_signed_min": 2.6,
+     "pass": false
+    },
+    "low_median_abs_min": 9.2
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Bournemouth",
+   "setting": "open coast",
+   "lat": 50.71433,
+   "lon": -1.87487,
+   "square_km": 0.35,
+   "square_depth": 4.5,
+   "m2": 0.365
+  },
+  "44105": {
+   "high": {
+    "n": 330,
+    "median_abs_min": 8.3,
+    "p90_abs_min": 27.1,
+    "median_signed_min": -4.6,
+    "pass": true
+   },
+   "low": {
+    "n": 330,
+    "median_abs_min": 16.3,
+    "p90_abs_min": 48.9,
+    "median_signed_min": -6.9,
+    "drying": true,
+    "drying_share": 0.209,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 10,
+    "edge": 4,
+    "shape": 8
+   },
+   "rise": {
+    "n": 318,
+    "median_gauge_m": 2.2,
+    "median_abs_rel": 0.12,
+    "p90_abs_rel": 0.358,
+    "median_signed_m": 0.23,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.089,
+    "p90_abs_m": 0.229
+   },
+   "station_used": "44105",
+   "measure": "44105-level-tidal_level-i-15_min-mAOD",
+   "readings": 17096,
+   "spikes": 3,
+   "boot_high": {
+    "median_abs_min": [
+     6.8,
+     9.8
+    ],
+    "p90_abs_min": [
+     25.0,
+     30.1
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     14.1,
+     19.0
+    ],
+    "p90_abs_min": [
+     36.4,
+     56.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 330,
+    "median_abs_min": 9.3,
+    "p90_abs_min": 21.7,
+    "median_signed_min": -6.0,
+    "pass": true,
+    "low_median_abs_min": 21.1
+   },
+   "diag_same_rule": {
+    "n": 330,
+    "median_abs_min": 8.5,
+    "p90_abs_min": 28.3,
+    "median_signed_min": -4.6,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 167,
+     "median_abs_min": 5.4,
+     "p90_abs_min": 19.0,
+     "median_signed_min": 1.4,
+     "pass": true
+    },
+    "low_median_abs_min": 13.7
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "West Bay",
+   "setting": "harbour",
+   "lat": 50.71162,
+   "lon": -2.76284,
+   "square_km": 1.06,
+   "square_depth": 11.1,
+   "m2": 1.125
+  },
+  "E14980": {
+   "high": {
+    "n": 336,
+    "median_abs_min": 58.5,
+    "p90_abs_min": 129.2,
+    "median_signed_min": 50.7,
+    "pass": false
+   },
+   "low": {
+    "n": 341,
+    "median_abs_min": 8.6,
+    "p90_abs_min": 38.2,
+    "median_signed_min": 7.4,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 5,
+    "edge": 3,
+    "shape": 0
+   },
+   "rise": {
+    "n": 329,
+    "median_gauge_m": 1.75,
+    "median_abs_rel": 0.075,
+    "p90_abs_rel": 0.173,
+    "median_signed_m": -0.1,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.091,
+    "p90_abs_m": 0.249
+   },
+   "station_used": "E14980",
+   "measure": "E14980-level-tidal_level-i-15_min-mAOD",
+   "readings": 17159,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     48.8,
+     72.4
+    ],
+    "p90_abs_min": [
+     126.7,
+     131.5
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     7.4,
+     10.2
+    ],
+    "p90_abs_min": [
+     31.2,
+     45.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 325,
+    "median_abs_min": 25.5,
+    "p90_abs_min": 117.7,
+    "median_signed_min": 24.9,
+    "pass": false,
+    "low_median_abs_min": 4.6
+   },
+   "diag_same_rule": {
+    "n": 338,
+    "median_abs_min": 57.7,
+    "p90_abs_min": 118.6,
+    "median_signed_min": 50.9,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 28.2,
+     "p90_abs_min": 114.9,
+     "median_signed_min": 9.3,
+     "pass": false
+    },
+    "low_median_abs_min": 8.2
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Yarmouth",
+   "setting": "harbour",
+   "lat": 50.70526,
+   "lon": -1.50302,
+   "square_km": 0.9,
+   "square_depth": 6.4,
+   "m2": 0.787
+  },
+  "E14993": {
+   "high": {
+    "n": 337,
+    "median_abs_min": 13.1,
+    "p90_abs_min": 25.7,
+    "median_signed_min": 10.2,
+    "pass": true
+   },
+   "low": {
+    "n": 333,
+    "median_abs_min": 11.0,
+    "p90_abs_min": 28.7,
+    "median_signed_min": -4.3,
+    "drying": false,
+    "drying_share": 0.018,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 14,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 325,
+    "median_gauge_m": 2.93,
+    "median_abs_rel": 0.047,
+    "p90_abs_rel": 0.109,
+    "median_signed_m": 0.06,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.095,
+    "p90_abs_m": 0.265
+   },
+   "station_used": "E14993",
+   "measure": "E14993-level-tidal_level-i-15_min-mAOD",
+   "readings": 17077,
+   "spikes": 66,
+   "boot_high": {
+    "median_abs_min": [
+     11.0,
+     14.1
+    ],
+    "p90_abs_min": [
+     23.9,
+     29.0
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     9.1,
+     13.3
+    ],
+    "p90_abs_min": [
+     23.4,
+     34.8
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 337,
+    "median_abs_min": 8.1,
+    "p90_abs_min": 20.1,
+    "median_signed_min": 5.5,
+    "pass": true,
+    "low_median_abs_min": 8.6
+   },
+   "diag_same_rule": {
+    "n": 337,
+    "median_abs_min": 10.7,
+    "p90_abs_min": 23.1,
+    "median_signed_min": 8.3,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 169,
+     "median_abs_min": 7.8,
+     "p90_abs_min": 18.8,
+     "median_signed_min": 3.9,
+     "pass": true
+    },
+    "low_median_abs_min": 8.4
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Bembridge",
+   "setting": "harbour",
+   "lat": 50.69363,
+   "lon": -1.108,
+   "square_km": 2.79,
+   "square_depth": 5.2,
+   "m2": 1.49
+  },
+  "45127": {
+   "high": {
+    "n": 338,
+    "median_abs_min": 19.9,
+    "p90_abs_min": 33.4,
+    "median_signed_min": -19.9,
+    "pass": false
+   },
+   "low": {
+    "n": 337,
+    "median_abs_min": 43.6,
+    "p90_abs_min": 68.9,
+    "median_signed_min": -43.6,
+    "drying": true,
+    "drying_share": 0.19,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 7,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 329,
+    "median_gauge_m": 2.73,
+    "median_abs_rel": 0.058,
+    "p90_abs_rel": 0.165,
+    "median_signed_m": 0.03,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.093,
+    "p90_abs_m": 0.236
+   },
+   "station_used": "45127",
+   "measure": "45127-level-tidal_level-i-15_min-mAOD",
+   "readings": 17141,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     18.2,
+     22.0
+    ],
+    "p90_abs_min": [
+     29.9,
+     35.9
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     40.3,
+     46.2
+    ],
+    "p90_abs_min": [
+     64.9,
+     71.3
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 338,
+    "median_abs_min": 21.6,
+    "p90_abs_min": 33.9,
+    "median_signed_min": -21.6,
+    "pass": false,
+    "low_median_abs_min": 43.6
+   },
+   "diag_same_rule": {
+    "n": 338,
+    "median_abs_min": 20.9,
+    "p90_abs_min": 33.2,
+    "median_signed_min": -20.8,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 172,
+     "median_abs_min": 7.2,
+     "p90_abs_min": 18.4,
+     "median_signed_min": 2.6,
+     "pass": true
+    },
+    "low_median_abs_min": 11.2
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Exmouth",
+   "setting": "river mouth",
+   "lat": 50.61678,
+   "lon": -3.42425,
+   "square_km": 0.96,
+   "square_depth": 4.3,
+   "m2": 1.288
+  },
+  "E72039": {
+   "high": {
+    "n": 335,
+    "median_abs_min": 10.6,
+    "p90_abs_min": 36.9,
+    "median_signed_min": -2.0,
+    "pass": false
+   },
+   "low": {
+    "n": 332,
+    "median_abs_min": 13.4,
+    "p90_abs_min": 31.7,
+    "median_signed_min": -7.9,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 7,
+    "edge": 91,
+    "shape": 3
+   },
+   "rise": {
+    "n": 299,
+    "median_gauge_m": 1.28,
+    "median_abs_rel": 0.071,
+    "p90_abs_rel": 0.208,
+    "median_signed_m": -0.03,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.078,
+    "p90_abs_m": 0.197
+   },
+   "station_used": "E72039",
+   "measure": "E72039-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17138,
+   "spikes": 0,
+   "boot_high": {
+    "median_abs_min": [
+     9.4,
+     12.2
+    ],
+    "p90_abs_min": [
+     34.3,
+     43.8
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     10.8,
+     15.5
+    ],
+    "p90_abs_min": [
+     29.7,
+     33.0
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 334,
+    "median_abs_min": 7.5,
+    "p90_abs_min": 20.2,
+    "median_signed_min": -0.7,
+    "pass": true,
+    "low_median_abs_min": 12.4
+   },
+   "diag_same_rule": {
+    "n": 335,
+    "median_abs_min": 9.5,
+    "p90_abs_min": 35.3,
+    "median_signed_min": -1.5,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 8.1,
+     "p90_abs_min": 26.6,
+     "median_signed_min": -1.5,
+     "pass": true
+    },
+    "low_median_abs_min": 11.0
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Weymouth",
+   "setting": "harbour",
+   "lat": 50.6085,
+   "lon": -2.44794,
+   "square_km": 1.62,
+   "square_depth": 6.2,
+   "m2": 0.575
+  },
+  "44106": {
+   "high": {
+    "n": 339,
+    "median_abs_min": 18.7,
+    "p90_abs_min": 36.9,
+    "median_signed_min": -18.3,
+    "pass": false
+   },
+   "low": {
+    "n": 289,
+    "median_abs_min": 9.2,
+    "p90_abs_min": 30.4,
+    "median_signed_min": 3.0,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 47,
+    "shape": 2
+   },
+   "rise": {
+    "n": 282,
+    "median_gauge_m": 1.19,
+    "median_abs_rel": 0.553,
+    "p90_abs_rel": 0.873,
+    "median_signed_m": 0.66,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.324,
+    "p90_abs_m": 0.529
+   },
+   "station_used": "44106",
+   "measure": "44106-level-tidal_level-i-15_min-mAOD",
+   "readings": 17138,
+   "spikes": 1,
+   "boot_high": {
+    "median_abs_min": [
+     17.0,
+     20.4
+    ],
+    "p90_abs_min": [
+     31.7,
+     44.2
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     7.5,
+     11.1
+    ],
+    "p90_abs_min": [
+     26.4,
+     40.4
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 337,
+    "median_abs_min": 18.8,
+    "p90_abs_min": 30.7,
+    "median_signed_min": -18.8,
+    "pass": false,
+    "low_median_abs_min": 6.2
+   },
+   "diag_same_rule": {
+    "n": 339,
+    "median_abs_min": 18.0,
+    "p90_abs_min": 36.8,
+    "median_signed_min": -17.5,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 8.9,
+     "p90_abs_min": 26.4,
+     "median_signed_min": -1.1,
+     "pass": true
+    },
+    "low_median_abs_min": 11.0
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Portland",
+   "setting": "harbour",
+   "lat": 50.56988,
+   "lon": -2.44103,
+   "square_km": 0.99,
+   "square_depth": 6.2,
+   "m2": 0.934
+  },
+  "44134": {
+   "high": {
+    "n": 116,
+    "median_abs_min": 87.6,
+    "p90_abs_min": 140.4,
+    "median_signed_min": 46.0,
+    "pass": false
+   },
+   "low": {
+    "n": 112,
+    "median_abs_min": 78.1,
+    "p90_abs_min": 135.3,
+    "median_signed_min": 38.4,
+    "drying": true,
+    "drying_share": 0.955,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 7,
+    "edge": 347,
+    "shape": 101
+   },
+   "rise": {
+    "n": 35,
+    "median_gauge_m": 0.0,
+    "median_abs_rel": 2692.416,
+    "p90_abs_rel": 3836.485,
+    "median_signed_m": 2.14,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.95,
+    "p90_abs_m": 1.592
+   },
+   "station_used": "44134",
+   "measure": "44134-level-tidal_level-i-15_min-mAOD",
+   "readings": 17139,
+   "spikes": 2,
+   "boot_high": {
+    "median_abs_min": [
+     76.9,
+     108.0
+    ],
+    "p90_abs_min": [
+     136.7,
+     145.0
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     69.5,
+     85.8
+    ],
+    "p90_abs_min": [
+     126.3,
+     145.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 115,
+    "median_abs_min": 89.7,
+    "p90_abs_min": 141.0,
+    "median_signed_min": 46.6,
+    "pass": false,
+    "low_median_abs_min": 74.5
+   },
+   "diag_same_rule": {
+    "n": 117,
+    "median_abs_min": 86.6,
+    "p90_abs_min": 138.0,
+    "median_signed_min": 48.7,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 2,
+     "median_abs_min": 95.3,
+     "p90_abs_min": 122.7,
+     "median_signed_min": 95.3,
+     "pass": false
+    },
+    "low_median_abs_min": null
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "CHISWELL",
+   "setting": "open coast",
+   "lat": 50.56449,
+   "lon": -2.45247,
+   "square_km": 0.37,
+   "square_depth": 6.2,
+   "m2": 0.934
+  },
+  "44111": {
+   "high": {
+    "n": 122,
+    "median_abs_min": 144.4,
+    "p90_abs_min": 154.6,
+    "median_signed_min": -144.4,
+    "pass": false
+   },
+   "low": {
+    "n": 8,
+    "median_abs_min": 138.1,
+    "p90_abs_min": 171.5,
+    "median_signed_min": -138.1,
+    "drying": true,
+    "drying_share": 0.125,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 7,
+    "edge": 546,
+    "shape": 0
+   },
+   "rise": {
+    "n": 1,
+    "median_gauge_m": 0.71,
+    "median_abs_rel": 0.605,
+    "p90_abs_rel": 0.605,
+    "median_signed_m": 0.43,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.801,
+    "p90_abs_m": 1.109
+   },
+   "station_used": "44111",
+   "measure": "44111-level-tidal_level-i-15_min-mAOD",
+   "readings": 17140,
+   "spikes": 1,
+   "boot_high": {
+    "median_abs_min": [
+     141.1,
+     148.3
+    ],
+    "p90_abs_min": [
+     152.4,
+     155.4
+    ]
+   },
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 106,
+    "median_abs_min": 144.1,
+    "p90_abs_min": 154.8,
+    "median_signed_min": -144.1,
+    "pass": false,
+    "low_median_abs_min": 127.8
+   },
+   "diag_same_rule": {
+    "n": 116,
+    "median_abs_min": 143.1,
+    "p90_abs_min": 153.2,
+    "median_signed_min": -143.1,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 166,
+     "median_abs_min": 10.8,
+     "p90_abs_min": 40.2,
+     "median_signed_min": -1.6,
+     "pass": false
+    },
+    "low_median_abs_min": 16.2
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Chiswell",
+   "setting": "open coast",
+   "lat": 50.56237,
+   "lon": -2.45095,
+   "square_km": 0.63,
+   "square_depth": 6.2,
+   "m2": 0.934
+  },
+  "46121": {
+   "high": {
+    "n": 336,
+    "median_abs_min": 14.6,
+    "p90_abs_min": 26.9,
+    "median_signed_min": -13.8,
+    "pass": true
+   },
+   "low": {
+    "n": 334,
+    "median_abs_min": 29.8,
+    "p90_abs_min": 49.6,
+    "median_signed_min": -29.8,
+    "drying": true,
+    "drying_share": 0.237,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 12,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 327,
+    "median_gauge_m": 2.76,
+    "median_abs_rel": 0.062,
+    "p90_abs_rel": 0.179,
+    "median_signed_m": 0.03,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.087,
+    "p90_abs_m": 0.229
+   },
+   "station_used": "46121",
+   "measure": "46121-level-tidal_level-i-15_min-mAOD",
+   "readings": 16991,
+   "spikes": 2,
+   "boot_high": {
+    "median_abs_min": [
+     13.8,
+     15.7
+    ],
+    "p90_abs_min": [
+     23.6,
+     30.0
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     27.8,
+     31.0
+    ],
+    "p90_abs_min": [
+     46.7,
+     52.5
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 336,
+    "median_abs_min": 15.6,
+    "p90_abs_min": 26.4,
+    "median_signed_min": -15.5,
+    "pass": false,
+    "low_median_abs_min": 29.3
+   },
+   "diag_same_rule": {
+    "n": 336,
+    "median_abs_min": 15.4,
+    "p90_abs_min": 27.0,
+    "median_signed_min": -14.6,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 169,
+     "median_abs_min": 6.3,
+     "p90_abs_min": 17.7,
+     "median_signed_min": 4.8,
+     "pass": true
+    },
+    "low_median_abs_min": 9.4
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Teignmouth",
+   "setting": "river mouth",
+   "lat": 50.54431,
+   "lon": -3.49905,
+   "square_km": 1.09,
+   "square_depth": 5.7,
+   "m2": 1.295
+  },
+  "49116": {
+   "high": {
+    "n": 340,
+    "median_abs_min": 20.3,
+    "p90_abs_min": 28.7,
+    "median_signed_min": -20.3,
+    "pass": false
+   },
+   "low": {
+    "n": 124,
+    "median_abs_min": 97.9,
+    "p90_abs_min": 153.0,
+    "median_signed_min": 23.0,
+    "drying": false,
+    "drying_share": 0.097,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 162,
+    "shape": 52
+   },
+   "rise": {
+    "n": 121,
+    "median_gauge_m": 1.82,
+    "median_abs_rel": 1.597,
+    "p90_abs_rel": 2.133,
+    "median_signed_m": 2.91,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 1.118,
+    "p90_abs_m": 1.3
+   },
+   "station_used": "49116",
+   "measure": "49116-level-tidal_level-i-15_min-mAOD",
+   "readings": 17128,
+   "spikes": 4,
+   "boot_high": {
+    "median_abs_min": [
+     17.8,
+     23.1
+    ],
+    "p90_abs_min": [
+     27.9,
+     29.5
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     86.2,
+     111.9
+    ],
+    "p90_abs_min": [
+     144.8,
+     160.5
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 340,
+    "median_abs_min": 21.2,
+    "p90_abs_min": 28.8,
+    "median_signed_min": -21.2,
+    "pass": false,
+    "low_median_abs_min": 97.5
+   },
+   "diag_same_rule": {
+    "n": 340,
+    "median_abs_min": 20.0,
+    "p90_abs_min": 28.7,
+    "median_signed_min": -20.0,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 174,
+     "median_abs_min": 8.7,
+     "p90_abs_min": 26.1,
+     "median_signed_min": 4.8,
+     "pass": true
+    },
+    "low_median_abs_min": 34.8
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Padstow",
+   "setting": "estuary",
+   "lat": 50.54174,
+   "lon": -4.93694,
+   "square_km": 2.88,
+   "square_depth": 8.1,
+   "m2": 2.362
+  },
+  "TORQ": {
+   "high": {
+    "n": 339,
+    "median_abs_min": 17.9,
+    "p90_abs_min": 34.9,
+    "median_signed_min": -17.8,
+    "pass": false
+   },
+   "low": {
+    "n": 337,
+    "median_abs_min": 28.6,
+    "p90_abs_min": 42.1,
+    "median_signed_min": -28.6,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 330,
+    "median_gauge_m": 3.04,
+    "median_abs_rel": 0.114,
+    "p90_abs_rel": 0.202,
+    "median_signed_m": -0.35,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.214,
+    "p90_abs_m": 0.417
+   },
+   "station_used": "TORQ",
+   "measure": "TORQ-level-tidal_level-i-15_min-mAOD",
+   "readings": 17128,
+   "spikes": 9,
+   "boot_high": {
+    "median_abs_min": [
+     15.2,
+     19.6
+    ],
+    "p90_abs_min": [
+     27.7,
+     36.3
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     26.2,
+     30.9
+    ],
+    "p90_abs_min": [
+     38.6,
+     44.1
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 339,
+    "median_abs_min": 19.1,
+    "p90_abs_min": 30.6,
+    "median_signed_min": -19.1,
+    "pass": false,
+    "low_median_abs_min": 25.2
+   },
+   "diag_same_rule": {
+    "n": 339,
+    "median_abs_min": 18.5,
+    "p90_abs_min": 34.9,
+    "median_signed_min": -18.3,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 172,
+     "median_abs_min": 4.4,
+     "p90_abs_min": 14.5,
+     "median_signed_min": 1.3,
+     "pass": true
+    },
+    "low_median_abs_min": 6.6
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Torquay Outer",
+   "setting": "harbour",
+   "lat": 50.45818,
+   "lon": -3.52507,
+   "square_km": 0.72,
+   "square_depth": 6.1,
+   "m2": 1.317
+  },
+  "46154": {
+   "high": {
+    "n": 322,
+    "median_abs_min": 12.4,
+    "p90_abs_min": 29.5,
+    "median_signed_min": -11.4,
+    "pass": true
+   },
+   "low": {
+    "n": 319,
+    "median_abs_min": 21.3,
+    "p90_abs_min": 32.9,
+    "median_signed_min": -21.3,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 33,
+    "edge": 8,
+    "shape": 0
+   },
+   "rise": {
+    "n": 310,
+    "median_gauge_m": 2.9,
+    "median_abs_rel": 0.045,
+    "p90_abs_rel": 0.118,
+    "median_signed_m": -0.09,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.087,
+    "p90_abs_m": 0.27
+   },
+   "station_used": "46154",
+   "measure": "46154-level-tidal_level-i-15_min-mAOD",
+   "readings": 16838,
+   "spikes": 299,
+   "boot_high": {
+    "median_abs_min": [
+     10.3,
+     14.5
+    ],
+    "p90_abs_min": [
+     22.4,
+     37.4
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     19.5,
+     23.2
+    ],
+    "p90_abs_min": [
+     30.5,
+     34.4
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 322,
+    "median_abs_min": 13.8,
+    "p90_abs_min": 28.4,
+    "median_signed_min": -13.7,
+    "pass": true,
+    "low_median_abs_min": 18.7
+   },
+   "diag_same_rule": {
+    "n": 322,
+    "median_abs_min": 13.5,
+    "p90_abs_min": 31.1,
+    "median_signed_min": -12.8,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 154,
+     "median_abs_min": 4.1,
+     "p90_abs_min": 16.6,
+     "median_signed_min": 0.3,
+     "pass": true
+    },
+    "low_median_abs_min": 5.6
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Dartmouth",
+   "setting": "estuary",
+   "lat": 50.35115,
+   "lon": -3.57722,
+   "square_km": 2.7,
+   "square_depth": 10.3,
+   "m2": 1.389
+  },
+  "48184": {
+   "high": {
+    "n": 341,
+    "median_abs_min": 35.0,
+    "p90_abs_min": 74.4,
+    "median_signed_min": -35.0,
+    "pass": false
+   },
+   "low": {
+    "n": 334,
+    "median_abs_min": 38.9,
+    "p90_abs_min": 89.0,
+    "median_signed_min": -38.9,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 7,
+    "edge": 2,
+    "shape": 0
+   },
+   "rise": {
+    "n": 329,
+    "median_gauge_m": 3.38,
+    "median_abs_rel": 0.061,
+    "p90_abs_rel": 0.135,
+    "median_signed_m": 0.07,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.169,
+    "p90_abs_m": 0.337
+   },
+   "station_used": "48184",
+   "measure": "48184-level-tidal_level-i-15_min-mAOD",
+   "readings": 17129,
+   "spikes": 8,
+   "boot_high": {
+    "median_abs_min": [
+     25.7,
+     47.4
+    ],
+    "p90_abs_min": [
+     50.0,
+     88.0
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     24.8,
+     57.1
+    ],
+    "p90_abs_min": [
+     62.8,
+     104.7
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 341,
+    "median_abs_min": 33.7,
+    "p90_abs_min": 71.0,
+    "median_signed_min": -33.7,
+    "pass": false,
+    "low_median_abs_min": 39.1
+   },
+   "diag_same_rule": {
+    "n": 341,
+    "median_abs_min": 34.4,
+    "p90_abs_min": 73.0,
+    "median_signed_min": -34.4,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 15.6,
+     "p90_abs_min": 39.3,
+     "median_signed_min": 3.5,
+     "pass": false
+    },
+    "low_median_abs_min": 14.7
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Fowey",
+   "setting": "estuary",
+   "lat": 50.33612,
+   "lon": -4.63357,
+   "square_km": 1.33,
+   "square_depth": 7.6,
+   "m2": 1.72
+  },
+  "48146": {
+   "high": {
+    "n": 266,
+    "median_abs_min": 22.2,
+    "p90_abs_min": 60.9,
+    "median_signed_min": -19.4,
+    "pass": false
+   },
+   "low": {
+    "n": 171,
+    "median_abs_min": 90.3,
+    "p90_abs_min": 149.4,
+    "median_signed_min": -19.3,
+    "drying": true,
+    "drying_share": 0.17,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 60,
+    "edge": 162,
+    "shape": 25
+   },
+   "rise": {
+    "n": 147,
+    "median_gauge_m": 0.23,
+    "median_abs_rel": 13.604,
+    "p90_abs_rel": 17.045,
+    "median_signed_m": 3.14,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 1.332,
+    "p90_abs_m": 1.596
+   },
+   "station_used": "48146",
+   "measure": "48146-level-tidal_level-i-15_min-m",
+   "readings": 15888,
+   "spikes": 3,
+   "boot_high": {
+    "median_abs_min": [
+     19.8,
+     24.3
+    ],
+    "p90_abs_min": [
+     41.6,
+     106.3
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     67.8,
+     102.8
+    ],
+    "p90_abs_min": [
+     138.8,
+     152.6
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 270,
+    "median_abs_min": 20.6,
+    "p90_abs_min": 70.2,
+    "median_signed_min": -18.0,
+    "pass": false,
+    "low_median_abs_min": 87.9
+   },
+   "diag_same_rule": {
+    "n": 270,
+    "median_abs_min": 21.4,
+    "p90_abs_min": 65.9,
+    "median_signed_min": -18.6,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 139,
+     "median_abs_min": 15.1,
+     "p90_abs_min": 46.1,
+     "median_signed_min": 13.5,
+     "pass": false
+    },
+    "low_median_abs_min": 50.8
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "PENTEWAN INLET",
+   "setting": "river mouth",
+   "lat": 50.29063,
+   "lon": -4.78205,
+   "square_km": 1.9,
+   "square_depth": 17.1,
+   "m2": 1.722
+  },
+  "46163": {
+   "high": {
+    "n": 144,
+    "median_abs_min": 9.7,
+    "p90_abs_min": 17.9,
+    "median_signed_min": -7.2,
+    "pass": true
+   },
+   "low": {
+    "n": 144,
+    "median_abs_min": 67.8,
+    "p90_abs_min": 102.6,
+    "median_signed_min": -67.8,
+    "drying": false,
+    "drying_share": 0.035,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 390,
+    "edge": 0,
+    "shape": 5
+   },
+   "rise": {
+    "n": 138,
+    "median_gauge_m": 2.72,
+    "median_abs_rel": 0.273,
+    "p90_abs_rel": 0.544,
+    "median_signed_m": 0.74,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.138,
+    "p90_abs_m": 0.256
+   },
+   "station_used": "46163",
+   "measure": "46163-level-tidal_level-i-15_min-mAOD",
+   "readings": 7415,
+   "spikes": 3,
+   "boot_high": {
+    "median_abs_min": [
+     8.3,
+     11.5
+    ],
+    "p90_abs_min": [
+     15.7,
+     22.1
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     58.8,
+     74.4
+    ],
+    "p90_abs_min": [
+     98.3,
+     108.6
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 144,
+    "median_abs_min": 14.2,
+    "p90_abs_min": 23.0,
+    "median_signed_min": -14.1,
+    "pass": true,
+    "low_median_abs_min": 68.5
+   },
+   "diag_same_rule": {
+    "n": 144,
+    "median_abs_min": 11.3,
+    "p90_abs_min": 19.4,
+    "median_signed_min": -9.6,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 83,
+     "median_abs_min": 11.2,
+     "p90_abs_min": 28.8,
+     "median_signed_min": 2.7,
+     "pass": false
+    },
+    "low_median_abs_min": 32.5
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "Salcombe",
+   "setting": "estuary",
+   "lat": 50.23547,
+   "lon": -3.76755,
+   "square_km": 2.25,
+   "square_depth": 10.0,
+   "m2": 1.576
+  },
+  "48160": {
+   "high": {
+    "n": 334,
+    "median_abs_min": 9.3,
+    "p90_abs_min": 18.6,
+    "median_signed_min": -6.9,
+    "pass": true
+   },
+   "low": {
+    "n": 326,
+    "median_abs_min": 23.1,
+    "p90_abs_min": 71.0,
+    "median_signed_min": -21.4,
+    "drying": true,
+    "drying_share": 0.123,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 17,
+    "edge": 0,
+    "shape": 6
+   },
+   "rise": {
+    "n": 316,
+    "median_gauge_m": 4.02,
+    "median_abs_rel": 0.092,
+    "p90_abs_rel": 0.324,
+    "median_signed_m": 0.26,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.112,
+    "p90_abs_m": 0.272
+   },
+   "station_used": "48160",
+   "measure": "48160-level-tidal_level-i-15_min-mAOD",
+   "readings": 16943,
+   "spikes": 14,
+   "boot_high": {
+    "median_abs_min": [
+     7.8,
+     10.7
+    ],
+    "p90_abs_min": [
+     16.4,
+     22.8
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     20.2,
+     30.2
+    ],
+    "p90_abs_min": [
+     65.6,
+     76.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 334,
+    "median_abs_min": 8.8,
+    "p90_abs_min": 18.6,
+    "median_signed_min": -7.0,
+    "pass": true,
+    "low_median_abs_min": 23.4
+   },
+   "diag_same_rule": {
+    "n": 334,
+    "median_abs_min": 9.1,
+    "p90_abs_min": 18.4,
+    "median_signed_min": -6.8,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 170,
+     "median_abs_min": 5.2,
+     "p90_abs_min": 15.1,
+     "median_signed_min": -1.9,
+     "pass": true
+    },
+    "low_median_abs_min": 23.2
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "St Ives",
+   "setting": "harbour",
+   "lat": 50.21523,
+   "lon": -5.47642,
+   "square_km": 1.56,
+   "square_depth": 17.7,
+   "m2": 2.182
+  },
+  "48112": {
+   "high": {
+    "n": 193,
+    "median_abs_min": 9.0,
+    "p90_abs_min": 16.1,
+    "median_signed_min": -8.5,
+    "pass": true
+   },
+   "low": {
+    "n": 112,
+    "median_abs_min": 113.7,
+    "p90_abs_min": 125.1,
+    "median_signed_min": -113.7,
+    "drying": true,
+    "drying_share": 0.991,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 300,
+    "edge": 74,
+    "shape": 4
+   },
+   "rise": {
+    "n": 109,
+    "median_gauge_m": 2.34,
+    "median_abs_rel": 0.566,
+    "p90_abs_rel": 0.994,
+    "median_signed_m": 1.33,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.473,
+    "p90_abs_m": 0.684
+   },
+   "station_used": "48112",
+   "measure": "48112-level-tidal_level-i-15_min-m",
+   "readings": 9707,
+   "spikes": 6,
+   "boot_high": {
+    "median_abs_min": [
+     7.0,
+     10.6
+    ],
+    "p90_abs_min": [
+     12.8,
+     20.4
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     108.7,
+     117.7
+    ],
+    "p90_abs_min": [
+     123.5,
+     128.3
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 193,
+    "median_abs_min": 9.8,
+    "p90_abs_min": 18.7,
+    "median_signed_min": -9.4,
+    "pass": true,
+    "low_median_abs_min": 111.8
+   },
+   "diag_same_rule": {
+    "n": 193,
+    "median_abs_min": 9.1,
+    "p90_abs_min": 16.3,
+    "median_signed_min": -8.4,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 85,
+     "median_abs_min": 3.7,
+     "p90_abs_min": 8.3,
+     "median_signed_min": -2.4,
+     "pass": false
+    },
+    "low_median_abs_min": 28.8
+   },
+   "kind_of_value": "instantaneous",
+   "network": "ea",
+   "label": "COPPERHOUSE",
+   "setting": "estuary",
+   "lat": 50.18834,
+   "lon": -5.42244,
+   "square_km": 2.79,
+   "square_depth": 4.9,
+   "m2": 2.184
+  },
+  "E72239": {
+   "high": {
+    "n": 341,
+    "median_abs_min": 7.8,
+    "p90_abs_min": 15.3,
+    "median_signed_min": -6.1,
+    "pass": true
+   },
+   "low": {
+    "n": 335,
+    "median_abs_min": 7.3,
+    "p90_abs_min": 16.3,
+    "median_signed_min": -5.5,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 8,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 331,
+    "median_gauge_m": 3.44,
+    "median_abs_rel": 0.035,
+    "p90_abs_rel": 0.075,
+    "median_signed_m": 0.04,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.086,
+    "p90_abs_m": 0.227
+   },
+   "station_used": "E72239",
+   "measure": "E72239-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17086,
+   "spikes": 3,
+   "boot_high": {
+    "median_abs_min": [
+     6.7,
+     8.8
+    ],
+    "p90_abs_min": [
+     13.5,
+     17.3
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     6.0,
+     8.5
+    ],
+    "p90_abs_min": [
+     13.7,
+     17.9
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 341,
+    "median_abs_min": 5.7,
+    "p90_abs_min": 13.1,
+    "median_signed_min": -3.2,
+    "pass": true,
+    "low_median_abs_min": 8.3
+   },
+   "diag_same_rule": {
+    "n": 341,
+    "median_abs_min": 6.5,
+    "p90_abs_min": 14.5,
+    "median_signed_min": -4.4,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 171,
+     "median_abs_min": 3.7,
+     "p90_abs_min": 8.0,
+     "median_signed_min": -1.2,
+     "pass": true
+    },
+    "low_median_abs_min": 2.5
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Newlyn",
+   "setting": "harbour",
+   "lat": 50.10301,
+   "lon": -5.54278,
+   "square_km": 2.05,
+   "square_depth": 17.4,
+   "m2": 1.737
+  },
+  "E72339": {
+   "high": {
+    "n": 342,
+    "median_abs_min": 6.0,
+    "p90_abs_min": 14.0,
+    "median_signed_min": -3.7,
+    "pass": true
+   },
+   "low": {
+    "n": 336,
+    "median_abs_min": 6.6,
+    "p90_abs_min": 15.1,
+    "median_signed_min": -4.7,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": true
+   },
+   "skipped": {
+    "gap": 6,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 332,
+    "median_gauge_m": 3.46,
+    "median_abs_rel": 0.032,
+    "p90_abs_rel": 0.078,
+    "median_signed_m": -0.0,
+    "pass": true
+   },
+   "high_height": {
+    "median_abs_m": 0.08,
+    "p90_abs_m": 0.214
+   },
+   "station_used": "E72339",
+   "measure": "E72339-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 17141,
+   "spikes": 2,
+   "boot_high": {
+    "median_abs_min": [
+     4.9,
+     7.8
+    ],
+    "p90_abs_min": [
+     11.4,
+     16.6
+    ]
+   },
+   "boot_low": {
+    "median_abs_min": [
+     5.1,
+     7.7
+    ],
+    "p90_abs_min": [
+     12.4,
+     17.6
+    ]
+   },
+   "diag_model_on_the_day": {
+    "n": 342,
+    "median_abs_min": 5.7,
+    "p90_abs_min": 13.4,
+    "median_signed_min": -3.0,
+    "pass": true,
+    "low_median_abs_min": 7.4
+   },
+   "diag_same_rule": {
+    "n": 342,
+    "median_abs_min": 5.6,
+    "p90_abs_min": 13.8,
+    "median_signed_min": -3.2,
+    "pass": true
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 172,
+     "median_abs_min": 2.9,
+     "p90_abs_min": 6.8,
+     "median_signed_min": -0.5,
+     "pass": true
+    },
+    "low_median_abs_min": 2.3
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "St Marys",
+   "setting": "harbour",
+   "lat": 49.91786,
+   "lon": -6.31722,
+   "square_km": 1.16,
+   "square_depth": 9.5,
+   "m2": 1.75
+  },
+  "E70239": {
+   "high": {
+    "n": 89,
+    "median_abs_min": 10.8,
+    "p90_abs_min": 18.8,
+    "median_signed_min": -10.8,
+    "pass": false
+   },
+   "low": {
+    "n": 86,
+    "median_abs_min": 9.2,
+    "p90_abs_min": 17.7,
+    "median_signed_min": -9.2,
+    "drying": false,
+    "drying_share": 0.0,
+    "pass": false
+   },
+   "skipped": {
+    "gap": 509,
+    "edge": 0,
+    "shape": 0
+   },
+   "rise": {
+    "n": 85,
+    "median_gauge_m": 6.33,
+    "median_abs_rel": 0.04,
+    "p90_abs_rel": 0.086,
+    "median_signed_m": -0.0,
+    "pass": false
+   },
+   "high_height": {
+    "median_abs_m": 0.138,
+    "p90_abs_m": 0.448
+   },
+   "station_used": "E70239",
+   "measure": "E70239-level-tidal_level-Mean-15_min-mAOD",
+   "readings": 4443,
+   "spikes": 11,
+   "boot_high": null,
+   "boot_low": null,
+   "diag_model_on_the_day": {
+    "n": 89,
+    "median_abs_min": 15.4,
+    "p90_abs_min": 22.2,
+    "median_signed_min": -15.4,
+    "pass": false,
+    "low_median_abs_min": 12.1
+   },
+   "diag_same_rule": {
+    "n": 89,
+    "median_abs_min": 10.0,
+    "p90_abs_min": 17.3,
+    "median_signed_min": -10.0,
+    "pass": false
+   },
+   "diag_gauge_own_tide": {
+    "high": {
+     "n": 31,
+     "median_abs_min": 4.8,
+     "p90_abs_min": 7.3,
+     "median_signed_min": 0.0,
+     "pass": false
+    },
+    "low_median_abs_min": 3.8
+   },
+   "kind_of_value": "mean",
+   "network": "national",
+   "label": "Jersey",
+   "setting": "harbour",
+   "lat": 49.18333,
+   "lon": -2.11667,
+   "square_km": 2.38,
+   "square_depth": 14.4,
+   "m2": 3.364
+  }
+ }
+}
