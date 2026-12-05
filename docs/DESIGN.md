@@ -4601,3 +4601,73 @@ Coverage 3,319/2,198 to 4,033/2,793, Testing 4,708/2,936 to 5,230/3,221, Feedbac
 sections before, and Feedback's form; `tests/site_rail.test.cjs` the rail script; `tests/test_design_tokens.py` now
 reads the six pages' own rules. **Checked:** 320, 375 and 1,440 px with no sideways scroll; tips on and off; Coverage's
 `?q=` search; Feedback's `?type=spot`. **Not checked:** print, a screen reader, Safari.
+
+## A place's page on a wide screen: the opening's two columns all the way down (5 December 2026)
+
+Ethan, 5 December 2026, with a screenshot of Windermere, Fellfoot at about 1,440 px: the place page "still is[n't]
+formatted well / designed well". Reproduced on the forecast of 5 Dec 2026, 02:49, through `scripts/preview_redesign.py`
+at 1,440 x 900:
+
+- The part under the opening (`.more`) was three equal columns, 347 px each, from the redesign's first build (24
+  November) and never recorded here. Behind the level and Upstream took two. The third was the spill map's slot
+  (`#plume-host`), which every listed place with a daily forecast gets and which stays empty where no map is drawn (a
+  lake, or no file). Empty, it still held the column. So the right third was blank, and Elsewhere fell to a second row
+  under Behind the level: one 347 px column, 2,363 px tall, beside two empty ones. At a river with a map, the map took
+  the third column and Elsewhere fell the same way.
+- Upstream's words were 257 px wide, so most overflow names took two lines.
+- Five conditions under the photo, two to a row, left Lake level alone on a third row.
+- Under those, the record, the place, your swims, swimmers' notes and the exhibits were a 760 px column with 360 px
+  empty beside it, for about 2,000 px.
+- **Not reproduced:** the empty teal band at the top of the screenshot. The live page's header draws its mark and
+  links at 1,440 px in Chrome.
+
+What changed. All of it is from 960 px, except the conditions, which change from 620 px. A phone is unchanged:
+320 and 375 px are pixel for pixel the same before and after on all six places checked. The markup and its order are
+unchanged, so a screen reader, the Tab key and the built pages read as before. No word, level or advice changes.
+
+1. **Behind the level beside Upstream, on the opening's two columns (5 to 6).** New. Upstream is 589 px wide at
+   1,440 px, the answer's width, and its words 499 px (257 before). Two rules from the earlier page are
+   **already decided** ("The spot page on a desktop", 1 November 2026): two halves sit side by side where they are of
+   similar height or the shorter is a section's natural end, and the page's order is the reading order. The order is
+   kept. The heights are close at Fellfoot (916 and 1,105 px). At Warleigh Weir Upstream also draws the four overflows
+   discharging further up and is 1,485 px beside 912, so about 570 px of it has nothing beside it; before, all three
+   columns ran to 1,657 px with Upstream 347 px wide. With nothing upstream (Tarr Steps, Buttermere) Upstream is
+   180 px beside 431.
+2. **The spill map across the frame**, 1,120 x 400 px at 1,440. New. Empty, its slot now takes no column. Its words
+   keep their 44em, and its slider now does too.
+3. **Elsewhere across the frame, two places to a row**, nearest first along each row. New. Its lists, headings,
+   notes and order are unchanged (**already decided**: "Elsewhere is on the place's page", 24 November), and a phone
+   still shows the nearest three. At Fellfoot it starts at 1,826 px (2,056 before) and is 1,385 px tall (2,363).
+4. **No condition beside an empty cell.** **Already decided** for the earlier page ("The spot page on a desktop",
+   item 3: "three or two in a row of three or two, so no cell sits beside an empty one"); the redesign did not carry it
+   over. Extended to five conditions, which the earlier page never had: a row of three, then a row of two (Rain, Air,
+   Daylight; then Water and the lake or river level, which have the longest notes). From 620 px: four in a row, three
+   or six in rows of three, five as three and two. Under the photo, from 960 px: two to a row, and rows of three where
+   there are three, five or six. A phone keeps two to a row, so its fifth condition still sits alone. That is not
+   changed here: phones are most visits, and a row of three at 375 px would be about 105 px a cell.
+5. **The record beside the place, and your swims beside what swimmers say**, on the same two columns. New. Each pair
+   is of similar height (555 and 684 px at Fellfoot), or the shorter one is a section's natural end (Your swims is
+   one button). Beside the record, the place's own photos sit two to a row (one alone keeps the column): one under the
+   other, Ilkley's two ran about 800 px past the record; now 414 (555 and 969 px). One of a pair without the other
+   keeps the 760 px column it had.
+6. **The exhibits' two columns are the page's two** (491 and 589 px at 1,440), so they line up with the sections
+   above. New. They were two equal columns in 760 px. Two columns from 620 px is **already decided** ("Ported:
+   Explore the evidence", 25 November) and kept.
+
+Nothing here reverses a recorded decision. The three columns, the 760 px column and the two conditions to a row
+beside the photo were in the redesign's stylesheet but not in this file.
+
+**Page height at 1,440 px, before and after:** Fellfoot 6,976 and 5,098 px; Ilkley 6,672 and 5,371; Tarr Steps 3,432
+and 3,105; Shrewsbury 5,436 and 5,019; Buttermere 5,014 and 3,968; Warleigh Weir 5,208 and 5,318, taller because its
+spill map now has a row of its own instead of a 347 px column. At 768 px the conditions' row of three and row of two
+make each page 16 or 17 px shorter, and nothing else moves: at Warleigh Weir all 615 elements below the opening,
+outside the spill map, have the same left edge, width and height before and after.
+
+**Checked:** headless Chrome, `main` and this change side by side, on the same downloaded forecast (5 Dec 2026, 02:49)
+with the clock fixed at 02:57, at 320, 375, 768, 1,100 and 1,440 px, whole pages: Windermere, Fellfoot (a lake and a
+designated bathing water), Wharfe at Cromwheel, Ilkley (a river, a designated bathing water, the spill map), River
+Barle, Tarr Steps (no monitored overflow upstream), River Avon, Warleigh Weir (185 overflows upstream), River Severn
+in Shrewsbury (no photo) and Buttermere (a lake with no overflow upstream). At 960 px, Fellfoot's five conditions
+keep each value on one line. `tests/site_preview.test.cjs` holds the rules. **Not checked:** Safari, a screen reader, the built
+(prerendered) pages and the live host. At 960 px the local preview's header is 43 px wider than the screen, from the
+"Current site" link only the preview adds; not changed here.

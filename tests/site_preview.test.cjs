@@ -1118,3 +1118,34 @@ test('a phone\'s first screen of a place: the level, one reason, what to do', ()
   assert.match(CSS, /\.hero img \{ width: 100%; height: 140px; object-fit: cover;/, '140 px where svh is not known');
   assert.match(CSS, /@supports \(height: 1svh\) \{ @media \(max-width: 619px\) \{ \.hero img \{ height: min\(140px, 17svh\); \} \} \}/, 'the small viewport, so the photo does not move as Safari\'s bars fold away');
 });
+
+// 5 December 2026, Windermere, Fellfoot at 1,440 px: the lower part was three columns, and the spill map's slot, empty at
+// a lake, took the third, so Elsewhere fell under Behind the level as a 347 px column beside two empty ones, and the
+// overflows upstream wrapped at about 250 px. Five conditions beside the photo left Lake level alone on a row.
+test('a place on a wide screen: the opening\'s two columns all the way down, and no cell beside an empty one', () => {
+  const inside = (rule, media) => { const at = CSS.indexOf(rule), open = CSS.lastIndexOf(media, at);
+    return at > 0 && open > 0 && !CSS.slice(open, at).includes('}\n}'); };
+  const wide = '@media (min-width: 960px) {';
+  for (const rule of ['.more { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 40px; align-items: start;',
+    '.more > .spill, .more > .nearby { grid-column: 1 / -1; }',
+    '.nearby .rows, .nearby .outside-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; border-bottom: 0; }',
+    '.nearby .rows > li:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }',
+    '.place { display: grid; grid-template-columns: var(--gutter) minmax(0, 5fr) 40px minmax(0, 6fr) var(--gutter);',
+    '.place > .record:has(+ .theplace), .place > .yourswims:has(+ .swimmers) { grid-column: 2;',
+    '.place > .record + .theplace, .place > .yourswims + .swimmers { grid-column: 4;',
+    '.place > .record + .theplace .photos { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }',
+    '.labx .routes { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 40px; }',
+    '.has-photo .conds > * { grid-column: span 6; }']) assert.ok(inside(rule, wide), `from 960 px only: ${rule}`);
+  assert.doesNotMatch(CSS, /\.labx \{ max-width: 760px; \}/, 'the exhibits on the page\'s two columns, not a 760 px one');
+  assert.doesNotMatch(CSS, /\.more \{ display: grid; grid-template-columns: repeat\(3/, 'not three columns, which an empty slot could hold');
+  // The conditions from 620 px: four in a row; three, five or six in rows of three and two. A phone keeps its two.
+  for (const rule of ['.conds { grid-template-columns: repeat(12, minmax(0, 1fr)); }', '.conds > * { grid-column: span 3; }',
+    '.conds:has(> :last-child:nth-child(3)) > *, .conds:has(> :nth-child(5)) > :nth-child(-n+3), .conds:has(> :nth-child(6)) > * { grid-column: span 4; }',
+    '.conds:has(> :last-child:nth-child(2)) > *, .conds:has(> :last-child:nth-child(5)) > :nth-child(n+4) { grid-column: span 6; }',
+    '.conds > :only-child { grid-column: 1 / -1; }']) assert.ok(inside(rule, '@media (min-width: 620px) {'), `from 620 px only: ${rule}`);
+  assert.match(CSS, /\.conds \{ margin-top: 16px; display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, 'a phone\'s two to a row');
+  // Reading order is the page's order: each pair is left then right, and nothing in the markup moved.
+  const order = ['foldSec(behindHtml(s, day)', 'foldSec(upstreamHtml(s, day)', '<div id="plume-slot"></div>', '${nearbyHtml(s, day)}</div>',
+    'foldSec(recordHtml(s)', 'placeSec(placeFactsHtml(s))', '${logHtml(s)}', 'foldSec(swimmersHtml(s)', 'foldSec(labHtml(s)'].map(s => JS.indexOf(s, JS.indexOf('function placeHtml()')));
+  assert.ok(order.every((v, i) => v > 0 && (!i || v > order[i - 1])), 'the page\'s own order, which a screen reader and the Tab key follow');
+});
