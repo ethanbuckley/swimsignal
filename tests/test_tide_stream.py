@@ -2,6 +2,8 @@
 import json
 import math
 import re
+import shutil
+import subprocess
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -55,7 +57,7 @@ def test_words_for_the_way_and_the_speed():
 def test_the_section_draws_the_stream_and_says_what_it_is_not(doc):
     doc(one_wave())
     html = "\n".join(ts.section("x", NOW))
-    assert "<h2>The tide's stream off this beach</h2>" in html
+    assert '<h2 id="tide">The tide\'s stream off this beach</h2>' in html
     data = json.loads(re.search(r"data-ts='([^']+)'", html).group(1))
     assert data["t0"] == int(datetime(2026, 12, 5, 4, 0, tzinfo=UTC).timestamp()) and data["step"] == 600
     assert len(data["s"]) == len(data["b"]) == 181 and max(data["s"]) == pytest.approx(0.5, abs=0.01)
@@ -113,3 +115,41 @@ def test_a_page_carries_it_only_when_its_water_is_on_file(doc):
         assert "tide's stream off this beach" not in water_pages.page(nation, other, fixture[nation], "", now=NOW)
         d["sites"][other["id"]] = d["sites"][site["id"]]
         assert "The tide's stream off this beach" in water_pages.page(nation, other, fixture[nation], "", now=NOW)
+
+
+def test_a_row_on_the_coverage_page_gets_the_tide_line_its_page_can_back(doc):
+    from dipcast import water_pages
+    doc(one_wave())
+    (line,) = ts.row_line("x", "water/x/")
+    assert 'data-tide="x"' in line and 'href="water/x/#tide"' in line and "the next 30 hours" in line
+    assert '<h2 id="tide">' in "\n".join(ts.section("x", NOW))                        # the link has somewhere to land
+    assert not re.search(r"\b(low|moderate|high) risk\b|\bsafe\b", line, re.I)
+    row = water_pages.row_link({"id": "x"})
+    assert row[0] == line and "This water's own page" in row[1] and len(row) == 2
+    assert ts.rows_file() == {"t0": "2024-01-01T00:00:00", "waves": [28.9841042], "sites": {"x": [[0, 0.0, 0.0], [0, 0.5, 0.0]]}}
+    doc(one_wave(v=(0.03, 0.0), p95=0.03))
+    assert ts.row_line("x", "water/x/") == ["Tide: hardly any stream off this beach"] and ts.rows_file()["sites"] == {}
+    doc(one_wave(r2=0.5))
+    assert ts.row_line("x", "water/x/") == [] and ts.row_line("not-on-file", "water/n/") == []
+    assert ts.rows_file()["sites"] == {} and len(water_pages.row_link({"id": "x"})) == 1
+    assert water_pages.row_link({"id": "no/folder"}) == []
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="runs the coverage page's script in Node")
+def test_the_rows_script_says_what_the_build_would(doc):
+    d = doc(one_wave(u=(0.2, -0.3), v=(0.5, 0.1)))
+    d["sites"]["still"] = {**d["sites"]["x"], "u": [0, 0.01, 0], "v": [0, 0, 0.01]}
+    file = ts.rows_file()
+    js = """
+const rows = ['x', 'still'].map(id => ({dataset: {tide: id}, say: {textContent: ''}, querySelector() { return this.say; }}));
+const fold = {open: true, querySelector: () => rows[0], addEventListener() {}};
+globalThis.document = {querySelectorAll: sel => sel === 'details.fold' ? [fold] : rows};
+globalThis.fetch = async () => ({ok: true, json: async () => JSON.parse(process.argv[1])});
+Date.now = () => Number(process.argv[2]); globalThis.setInterval = () => {};
+""" + ts.ROW_SCRIPT.removeprefix("<script>").removesuffix("</script>") + """
+setTimeout(() => console.log(JSON.stringify(rows.map(r => r.say.textContent))), 20);
+"""
+    out = subprocess.run(["node", "-e", js, json.dumps(file), str(int(NOW.timestamp() * 1000))],
+                         capture_output=True, text=True, check=True).stdout
+    said = "Tide now: " + ts.said(*ts.stream(d, d["sites"]["x"], NOW)).lower()
+    assert json.loads(out) == [said, "Tide now: hardly moving"] and "moving" in said and "mph" in said
