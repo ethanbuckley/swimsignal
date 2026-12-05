@@ -35,3 +35,23 @@ def test_the_frozen_file_and_the_read_are_the_ones_the_statement_names():
     main = res["enterococci"]["all"]
     assert main["exceedances"] >= spills.MIN_EVENTS and main["auc_interval"][0] < 0 < main["auc_interval"][1]
     assert "−0.0014 (−0.0111 to 0.0087)" in text
+
+
+def test_the_2026_read_is_logged_once_and_says_what_the_statement_says():
+    text = (ROOT / "docs" / "COASTAL-C2-SPILLS-STATEMENT-2026-12.md").read_text()
+    res = json.loads((spills.OUT / "result_2026.json").read_text())
+    assert res["frozen_sha256"] == hashlib.sha256(spills.FROZEN.read_bytes()).hexdigest()
+    assert res["order"] == "could not judge" and res["lead"] == "does not stand"
+    assert len((spills.OUT / "reads_2026.jsonl").read_text().strip().splitlines()) == 1
+    assert res["enterococci"]["all"]["exceedances"] == 72 < spills.MIN_EVENTS
+    lo, hi = res["enterococci"]["gap"]["interval"]
+    assert lo < 0 < hi and "0.0069 (−0.0159 to 0.0378)" in text
+
+
+def test_the_gap_is_seen_minus_expected_with_a_spill_less_the_same_with_none():
+    t = pd.date_range("2026-06-01", periods=8, freq="7D", tz="Europe/London")
+    df = pd.DataFrame({"time": t, "near_h": [1, 1, 0, 0, 0, 0, 0, 0], "ring_h": [0, 0, 2, 2, 0, 0, 0, 0]})
+    y = np.array([1, 1, 1, 0, 0, 0, 0, 0])
+    g = spills.gap(df, y, np.full(8, 0.25), 1)
+    assert abs(g["gap"] - (0.75 - 0.25 - (0.0 - 0.25))) < 1e-9
+    assert g["table"]["near"] == {"rows": 2, "expected": 0.25, "seen": 1.0} and g["table"]["none"]["rows"] == 4

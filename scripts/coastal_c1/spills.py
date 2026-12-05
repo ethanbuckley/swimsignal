@@ -296,16 +296,95 @@ def do_backtest(a) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ the second read, on 2026
+HELD_2026 = ("South West", "Wessex", "Yorkshire")
+SEED_2026 = 20261207
+
+
+def gap(df: pd.DataFrame, y: np.ndarray, p: np.ndarray, seed: int) -> dict:
+    """Mean of (seen minus the base chance) over rows with any spill within 5 km, minus the same over rows with none,
+    with a whole-ISO-week bootstrap interval."""
+    spill = ((df["near_h"] > 0) | (df["ring_h"] > 0)).to_numpy()
+    res = y - p
+    iso = pd.DatetimeIndex(df["time"]).tz_convert("UTC").isocalendar()
+    week, _ = pd.factorize(iso["year"].astype(str).to_numpy() + "-" + iso["week"].astype(str).to_numpy())
+    members = [np.flatnonzero(week == w) for w in range(week.max() + 1)]
+    rng, out = np.random.default_rng(seed), []
+    for _ in range(BOOT):
+        idx = np.concatenate([members[w] for w in rng.integers(0, len(members), len(members))])
+        s = spill[idx]
+        if s.any() and not s.all():
+            out.append(res[idx][s].mean() - res[idx][~s].mean())
+    table = {}
+    for name, m in (("none", ~spill), ("ring_only", spill & (df["near_h"] == 0).to_numpy()), ("near", (df["near_h"] > 0).to_numpy())):
+        table[name] = {"rows": int(m.sum()), "expected": float(p[m].mean()) if m.any() else None,
+                       "seen": float(y[m].mean()) if m.any() else None}
+    return {"gap": float(res[spill].mean() - res[~spill].mean()),
+            "interval": [float(np.percentile(out, 2.5)), float(np.percentile(out, 97.5))], "table": table}
+
+
+def do_read2026(a) -> int:
+    reads = OUT / "reads_2026.jsonl"
+    if reads.exists() and reads.read_text().strip():
+        print("A 2026 read is already logged. It is scored once.", file=sys.stderr)
+        return 2
+    got = c1.sha256(FROZEN)
+    if got != a.sha:
+        print(f"Frozen file hash {got} is not {a.sha}. Stopped.", file=sys.stderr)
+        return 3
+    frozen = json.loads(FROZEN.read_text())
+    st = pd.read_csv(c1fit.SITES)
+    company = st.set_index("site_id")["company"].fillna("")
+    evs = {name: pd.read_parquet(a.edm / f"{name.replace(' ', '_')}_2026.parquet").dropna() for name in HELD_2026}
+    evs = {k: v[v["end"] > v["start"]] for k, v in evs.items()}
+    commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    with reads.open("a") as f:
+        f.write(json.dumps({"at": datetime.now(UTC).isoformat(timespec="seconds"), "commit": commit, "frozen_sha256": got}) + "\n")
+    res = {"read_at": datetime.now(UTC).isoformat(timespec="seconds"), "commit": commit, "frozen_sha256": got,
+           "spill_fetch": json.loads((a.edm / "fetch.json").read_text())}
+    raw = pd.read_parquet(c1fit.SAMPLES)
+    raw = raw[(raw["year"] == 2026) & raw["month"].isin(c1.MONTHS)].drop(columns=["near_h", "ring_h"])
+    raw = raw[raw["site_id"].map(company).fillna("").str.contains("|".join(HELD_2026))]
+    for k, which in enumerate((PRIMARY, "ecoli")):
+        b = BASES[which]
+        df = with_features(rows_for(raw, which), a.rain, (2026,), which)
+        df = df[covered(df)].reset_index(drop=True)
+        df["company"] = df["site_id"].map(company)
+        df["near_h"], df["ring_h"] = 0.0, 0.0
+        spill_info = {}
+        for name, ev in evs.items():
+            m = df["company"].str.contains(name).to_numpy()
+            if m.any():
+                near, ring, spill_info[name] = spill_hours(df[m], ev, st)
+                df.loc[m, "near_h"], df.loc[m, "ring_h"] = near, ring
+        p1 = bt.predictions(df, base(which), b["target"])["C1"]
+        p2 = c1.predict(frozen["models"][which], design(p1, df["near_h"].to_numpy(), df["ring_h"].to_numpy()))
+        y = df[b["target"]].to_numpy()
+        part = {"all": compare(df, y, p1, p2, SEED_2026 + 10 * k), "gap": gap(df, y, p1, SEED_2026 + 1 + 10 * k),
+                "spills": spill_info}
+        for j, name in enumerate(HELD_2026, 2):
+            m = df["company"].str.contains(name).to_numpy()
+            part[name] = compare(df[m].reset_index(drop=True), y[m], p1[m], p2[m], SEED_2026 + 10 * k + j)
+        res[which] = part
+    main, lead = res[PRIMARY]["all"], res[PRIMARY]["gap"]
+    res["order"] = ("could not judge" if main["exceedances"] < MIN_EVENTS else "pass" if main["auc_interval"][0] > 0 else "not shown")
+    res["lead"] = "stands" if lead["interval"][0] > 0 else "does not stand"
+    (OUT / "result_2026.json").write_bytes(c1.canonical(res))
+    print(json.dumps({"order": res["order"], "lead": res["lead"], "primary": main, "gap": lead,
+                      "ecoli": res["ecoli"]["all"], "ecoli_gap": res["ecoli"]["gap"]}, indent=1))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=("fit", "backtest"))
+    ap.add_argument("step", choices=("fit", "backtest", "read2026"))
     ap.add_argument("--rain", type=Path, required=True)
     ap.add_argument("--fetch", type=Path)
     ap.add_argument("--fetch-ie", type=Path)
     ap.add_argument("--edm", type=Path)
     ap.add_argument("--sha")
     a = ap.parse_args(argv)
-    return do_fit(a) if a.step == "fit" else do_backtest(a)
+    return {"fit": do_fit, "backtest": do_backtest, "read2026": do_read2026}[a.step](a)
 
 
 if __name__ == "__main__":
