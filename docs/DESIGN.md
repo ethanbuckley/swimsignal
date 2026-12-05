@@ -4318,6 +4318,32 @@ many waters held each rating and the share rated Poor. From the rating histories
 shares not counts, only waters designated today are counted, and England has no 2020 ratings. A nation with fewer
 than three years held gets no table.
 
+## A shorter place page on a phone: the nearest three (4 December 2026)
+
+Measured first, over all 141 places at 390 px wide (each page loaded by `scripts/preview_redesign.py` on the forecast
+of 4 Dec 2026, its sections measured once the page stopped growing): the median page was about 6,800 px tall and the
+longest 9,219 px (Windermere, Lakeside YMCA). "Elsewhere" ran from 467 px to 2,854 px, and Upstream to 1,960 px.
+
+- **New:** below 620 px the line upstream is cut after the nearest three overflows, where it was cut after six. The
+  rule is otherwise the line's own ("Upstream is the river as a line", 24 November): the rest is counted by status
+  under "more further upstream", an overflow discharging further up is still drawn, "Show all" opens it, and a line
+  with one or two more is shown whole. From 620 px it is cut after six, as before.
+- **New:** below 620 px each list under "Elsewhere" shows its nearest three places, with "Show all 11 at low risk"
+  under it. A list of four is shown whole. The button opens the list in place, focus goes to the first row that was
+  hidden, and the list stays open through a change of day or distance. The order of the lists, their headings and
+  their notes are unchanged ("Elsewhere is on the place's page", 24 November), and nothing is left off the page: the
+  rows are in the page and the phone's stylesheet hides those past the third. From 620 px every row shows.
+- **After:** over the 141 places the median is 6,448 px, nine in ten are under 7,207 px and the longest is 7,967 px.
+  "Elsewhere" has a median of 966 px and runs to 1,611 px.
+- **Not done here:** "Behind the level" (median 1,006 px) is unchanged, since each of its rows was placed by the
+  decision of 24 November. With the record, the reviews, the journal, the exhibits and the foot, a place's page
+  cannot come under about 5,000 px on a phone without folding a whole section.
+
+**Checked:** the browser pane at 390, 320 and 1,440 px on Windermere, Lakeside YMCA: three rows and the button at 390
+px, the button pressed (eleven rows, focus on the fourth), every row and no button at 1,440 px, no sideways scroll at
+320 px (measured). All 141 pages measured before and after. `tests/site_preview.test.cjs`. **Not checked:** a real
+phone, Safari, a screen reader, the built (prerendered) pages.
+
 ## Method and Accuracy fold their sections on a phone (4 December 2026)
 
 At 390 px wide the Method page was 29,540 px tall and the Accuracy page 29,325 px (the live pages of 4 December,

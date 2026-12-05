@@ -1041,3 +1041,23 @@ test('a link can open the map on a named water, and only on the map view', () =>
   assert.equal(M.parseAddress('/', '?view=map', '/', '#at=<script>').at, undefined);
   assert.match(read('app.js'), /if \(route\.at && mapAt !== route\.at\.join\(\)\) \{ mapAt = route\.at\.join\(\); window\.PVMap\.homeTo\(\{ lat: route\.at\[0\], lon: route\.at\[1\] \}, 12\); \}/);
 });
+
+// 4 December 2026: a place's page at 390 px had a median height of 6,808 px over the 141 places. On a phone the line
+// upstream and each list under "Elsewhere" show the nearest three, with a button that opens the rest in place.
+test('on a phone the line upstream and the lists under Elsewhere show the nearest three, the rest behind a button', () => {
+  assert.match(JS, /const PHONE_FIRST = 3, nearAll = new Set\(\);/);
+  assert.match(JS, /const lineFirst = \(\) => \(typeof window !== 'undefined' && window\.innerWidth < 620 \? PHONE_FIRST : LINE_FIRST\);/);
+  assert.match(JS, /const first = lineFirst\(\), whole = expanded\.has\(s\.id\) \|\| L\.items\.length <= first \+ 2;/, 'never a button for one or two more');
+  assert.match(JS, /rest\.filter\(i => i\.mark === 'spilling'\)\.map\(it => item\(it, true\)\)/, 'an overflow discharging further up is still drawn');
+  // A list of four is shown whole: a button never hides a single place.
+  assert.match(JS, /const cut = \(k, n\) => n > PHONE_FIRST \+ 1 && !nearAll\.has\(`\$\{s\.id\}\|\$\{k\}`\);/);
+  assert.match(JS, /data-do="near-all" data-k="\$\{k\}">Show all \$\{n\} \$\{esc\(what\)\}<\/button>/, 'the button counts the list and names it');
+  for (const k of ['low', 'moderate', 'plain', 'advice']) assert.match(JS, new RegExp(`group\\('${k}', '`), `${k} can be cut`);
+  assert.match(JS, /all\('outside', near\.length, 'bathing waters'\)/);
+  // The rows are all in the page: the phone's stylesheet hides those past the third, so a wider screen shows every one.
+  assert.match(CSS, /\.cut-more \{ display: none;/);
+  assert.match(CSS, /@media \(max-width: 619px\) \{\s*\.rows\.cut > li:nth-child\(n\+4\), \.outside-list\.cut > li:nth-child\(n\+4\) \{ display: none; \}\s*\.cut-more \{ display: block; \}/);
+  // Opened, the list stays open through a day change, and focus goes to the first row that was hidden.
+  assert.match(JS, /nearAll\.add\(`\$\{s\.id\}\|\$\{k\}`\); sec\.outerHTML = nearbyHtml\(s, placeDay\(s\)\);/);
+  assert.match(JS, /\[data-near="\$\{k\}"\] li:nth-child\(\$\{PHONE_FIRST \+ 1\}\) a/);
+});

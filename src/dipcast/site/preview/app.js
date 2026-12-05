@@ -11,6 +11,11 @@ const { esc, capFirst, num } = P;
 let DATA = null, HERO = {}, FIGS = null, PLACES = null, POSTCODES = null, WATERS = null, here = null, hereNote = '', route = null;
 let miles = 20, upView = 'line', mapPick = null, PLAN = null, planPreview = false, planOff = null, planNew = false, planFresh = false, planSeen = null, planTyped = null, listForm = null, alertsOn = null, alertsSaid = '', alertsRefused = 0;
 const expanded = new Set(), LINE_FIRST = 6;   // the places whose line upstream is shown whole
+// A phone's shorter page (4 December 2026): at 390 px a place's page had a median height of 6,808 px over the 141
+// places, and "Elsewhere" alone ran to 2,854 px. Below 620 px the line upstream is cut after the nearest three, and
+// each list under "Elsewhere" shows its nearest three with a button for the rest. Nothing is left off the page.
+const PHONE_FIRST = 3, nearAll = new Set();   // nearAll: the lists under "Elsewhere" opened whole, as place|list
+const lineFirst = () => (typeof window !== 'undefined' && window.innerWidth < 620 ? PHONE_FIRST : LINE_FIRST);
 const traces = new Map();                     // id -> the traced water's lines, null if there is none; undefined while reading
 const details = new Map();                    // id -> { detail, up } once fetched; undefined while reading
 const now = () => Date.now();
@@ -1082,8 +1087,8 @@ function upstreamHtml(s, day) {
   if (!L.items.length || (!got.up && !got.detail)) return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}<p class="sec-lede">The list of overflows upstream could not be read just now. Try again in a minute.</p></section>`;
   // A long line is cut after the nearest few: the Avon at Warleigh Weir has 185 overflows upstream. What is left out
   // is counted by its status, and any overflow discharging further up is still drawn, so nothing spilling is hidden.
-  const whole = expanded.has(s.id) || L.items.length <= LINE_FIRST + 2;
-  const shown = whole ? L.items : L.items.slice(0, LINE_FIRST), rest = whole ? [] : L.items.slice(LINE_FIRST);
+  const first = lineFirst(), whole = expanded.has(s.id) || L.items.length <= first + 2;
+  const shown = whole ? L.items : L.items.slice(0, first), rest = whole ? [] : L.items.slice(first);
   const restO = rest.filter(i => i.kind === 'overflow'), count = m => restO.filter(i => i.mark === m).length;
   let prev = 0;
   const item = (it, tail = false) => { const gap = it.km - prev; prev = it.km; const mt = tail ? 16 : gapPx(gap);
@@ -1130,26 +1135,30 @@ function mountPlaceMap() {
 }
 // On a place's page, under the listed places: the bathing waters outside the forecast within the miles chosen, five at
 // most. The reader of a river page by the coast is told the beaches exist. Read once, after the page is up.
-function outsideNear(s, day, from, name) {
+function outsideNear(s, day, from, name, cut, all) {
   // Only this section is drawn again when the file arrives: the rest of the page may be part read.
   wantWaters(() => { const sec = document.getElementById('nearby'); if (sec && route.id === s.id) sec.outerHTML = nearbyHtml(s, day); });
   const near = WATERS ? P.watersNear(WATERS.waters, from, miles, 5) : [];
-  return near.length ? `<h3>Bathing waters SwimSignal does not forecast</h3>${outsideList(near, name)}` : '';
+  return near.length ? `<h3>Bathing waters SwimSignal does not forecast</h3>${outsideList(near, name).replace('<ul class="outside-list"', `<ul class="outside-list${cut('outside', near.length) ? ' cut' : ''}" data-near="outside"`)}${all('outside', near.length, 'bathing waters')}` : '';
 }
 function nearbyHtml(s, day) {
   const from = here || s, E = P.elsewhere(DATA.spots, from, day, miles, here ? null : s.id, dayLevel(s, day)), when = dayWord(day);
-  const group = (title, list, note = '') => list.length ? `<h3>${esc(title)}</h3>${note ? `<p class="meta">${esc(note)}</p>` : ''}${rows(list, day)}` : '';
+  // On a phone a list past four shows its nearest three (preview.css hides the rest of a list marked "cut") and a
+  // button that opens it whole. A wider screen shows every row and no button.
+  const cut = (k, n) => n > PHONE_FIRST + 1 && !nearAll.has(`${s.id}|${k}`);
+  const all = (k, n, what) => cut(k, n) ? `<p class="cut-more"><button type="button" class="textbtn" data-do="near-all" data-k="${k}">Show all ${n} ${esc(what)}</button></p>` : '';
+  const group = (k, what, title, list, note = '') => list.length ? `<h3>${esc(title)}</h3>${note ? `<p class="meta">${esc(note)}</p>` : ''}${rows(list, day).replace('<ul class="rows"', `<ul class="rows${cut(k, list.length) ? ' cut' : ''}" data-near="${k}"`)}${all(k, list.length, what)}` : '';
   const chip = m => `<button type="button" class="chip${miles === m ? ' on' : ''}" data-do="miles" data-miles="${m}" aria-pressed="${miles === m}">${m} miles</button>`;
   return `<section class="nearby" id="nearby" aria-labelledby="nearby-h"><h2 id="nearby-h" tabindex="-1">Elsewhere ${esc(when)}</h2>
     <p class="sec-lede">${E.widened ? 'The nearest listed places to' : `Listed places within ${E.miles} miles of`} ${here ? 'where you are' : esc(s.name)}, ${esc(day === today() ? 'today' : P.longDate(day))}.</p>
     <p class="chips" role="group" aria-label="How far">${[10, 20, 40].map(chip).join('')}
       ${here ? '<button type="button" class="textbtn" data-do="unlocate">Measure from this place</button>' : `<button type="button" class="textbtn" data-do="locate">${IC.pin}From where I am</button>`}</p>
-    ${group(`Low risk ${when}, nearest first`, E.low) || `<p class="none">No listed place ${E.widened ? 'nearby' : `within ${E.miles} miles`} is forecast at low risk ${esc(when)}.</p>`}
-    ${E.lowerThan ? group(`Moderate risk ${when}: lower than here`, E.moderate) : ''}
-    ${group('No daily level', E.plain, 'No monitored overflow was found upstream of these. That is not the same as low risk.')}
-    ${group('Under official advice', E.advice, 'Follow the advice first, whatever the level beside it.')}
+    ${group('low', 'at low risk', `Low risk ${when}, nearest first`, E.low) || `<p class="none">No listed place ${E.widened ? 'nearby' : `within ${E.miles} miles`} is forecast at low risk ${esc(when)}.</p>`}
+    ${E.lowerThan ? group('moderate', 'at moderate risk', `Moderate risk ${when}: lower than here`, E.moderate) : ''}
+    ${group('plain', 'with no daily level', 'No daily level', E.plain, 'No monitored overflow was found upstream of these. That is not the same as low risk.')}
+    ${group('advice', 'under official advice', 'Under official advice', E.advice, 'Follow the advice first, whatever the level beside it.')}
     ${E.folded.length ? `<details class="raised"><summary>${E.folded.length === 1 ? 'One place' : `${E.folded.length} places`} ${E.lowerThan ? 'at high or very high risk' : 'at moderate risk or higher'} ${esc(when)}</summary>${rows(E.folded, day)}</details>` : ''}
-    ${outsideNear(s, day, from, here ? 'you' : '')}
+    ${outsideNear(s, day, from, here ? 'you' : '', cut, all)}
     <p class="meta">Miles in a straight line. Low risk is the forecast for sewage pollution, not a safety check. <a href="${planLink(day, { from: { name: s.name.slice(0, 80), lat: Math.round(s.lat * 1e4) / 1e4, lon: Math.round(s.lon * 1e4) / 1e4 } })}">Plan a swim from here</a></p></section>`;
 }
 const TOPICS = { parking: 'Parking', transport: 'Bus and train', path: 'Path to the water', entry: 'Getting in', exit: 'Getting out', toilets: 'Toilets', changing: 'Changing',
@@ -1504,9 +1513,13 @@ app.addEventListener('click', e => {
     if (act === 'locate') { locate(() => draw()); return; }
     if (act === 'unlocate') { here = null; hereNote = ''; draw(); return; }
     if (act === 'miles') { miles = Number(b.dataset.miles) || 20; draw(); return; }
+    if (act === 'near-all' && route.id) { const s = spotOf(route.id), sec = document.getElementById('nearby'), k = b.dataset.k; if (!s || !sec) return;
+      // The list opened whole, and focus on the first row that was hidden, as the button that had it is gone.
+      nearAll.add(`${s.id}|${k}`); sec.outerHTML = nearbyHtml(s, placeDay(s));
+      const row = document.querySelector(`#nearby [data-near="${k}"] li:nth-child(${PHONE_FIRST + 1}) a`); if (row) row.focus({ preventScroll: true }); return; }
     if (act === 'all' && route.id) { expanded.add(route.id); draw();
       // The button has gone: focus moves to the first overflow it brought, so a keyboard carries on down the line.
-      const next = app.querySelectorAll('.line .stop .textbtn')[LINE_FIRST]; if (next) next.focus({ preventScroll: true }); return; }
+      const next = app.querySelectorAll('.line .stop .textbtn')[lineFirst()]; if (next) next.focus({ preventScroll: true }); return; }
     if (act === 'more') { const box = b.nextElementSibling, open = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!open)); b.textContent = open ? 'Details' : 'Hide details'; const box2 = b.closest('.st-row') ? b.closest('.st-row').nextElementSibling : box; if (box2) box2.hidden = open; return; }
     if (act === 'keep' && route.id) { const cur = shownList(LISTS), on = cur.spots.includes(route.id), many = LISTS.lists.length > 1;
       const ok = setLists(on ? removeFromList(LISTS, cur.id, route.id) : addToList(LISTS, cur.id, route.id)); draw();
