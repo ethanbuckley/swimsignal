@@ -6,12 +6,58 @@
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/page.css">
 <link rel="preload" href="/static/fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin></head><body><a class="skip" href="#main">Skip to content</a>
+<link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* This page only (docs/DESIGN.md, "For organisations and Sampling partners on the wide frame", 5 December 2026).
+   The two tasks side by side from 620 px, each a button over its line. */
+.tasks { margin: 24px 0 8px; display: grid; gap: 0 24px; }
+@media (min-width: 620px) { .tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tasks > div { border-top: 1px solid var(--line); padding: 14px 0 16px; }
+.tasks dd { margin: 10px 0 0; font-size: var(--fs-note); line-height: 1.45; color: var(--muted); }
+/* The opening's photo: a picture, not a surface, so the page keeps no white card. */
+figure.photo { margin: 0; }
+figure.photo img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+figure.photo figcaption { margin-top: 10px; font-size: var(--fs-meta); line-height: 1.45; color: var(--muted); }
+figure.photo figcaption a { color: var(--muted); }
+/* The limits: the first, that it is a forecast and not a water test, across both columns at the heading size;
+   About's "What it cannot see" spans its last line instead. */
+#limits ul.cannot li:first-child { grid-column: 1 / -1; font-size: var(--fs-head); line-height: 1.4; }
+#limits ul.cannot li:last-child { grid-column: auto; font-size: var(--fs-note); line-height: 1.45; }
+/* The tools, each with its drawing, two to a row from 620 px. */
+.tools { margin: 16px 0; display: grid; gap: 0 32px; }
+@media (min-width: 620px) { .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tools > div { border-top: 1px solid var(--line); padding: 12px 0 14px; }
+.tools dt { display: flex; align-items: center; gap: 12px; font: 600 var(--fs-body)/1.3 var(--font-display); }
+.tools svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--brand); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.tools dd { margin: 4px 0 0 36px; font-size: var(--fs-note); line-height: 1.45; }
+/* How wet each activity gets: a dot as large as its words say, full immersion, heads under at times, splashes. */
+.wet { margin: 16px 0; border-bottom: 1px solid var(--line); }
+.wet > div { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 14px; padding: 10px 0 12px; border-top: 1px solid var(--line); }
+.wet > div::before { content: ""; grid-row: 1 / span 2; justify-self: center; width: var(--dot); height: var(--dot); margin-top: calc(13px - var(--dot) / 2); border-radius: 50%; background: var(--ink); }
+.wet .full { --dot: 20px; } .wet .some { --dot: 14px; } .wet .splash { --dot: 8px; }
+.wet dt, .wet dd { grid-column: 2; }
+.wet dt { font-weight: 600; }
+.wet dd { margin: 2px 0 0; font-size: var(--fs-note); line-height: 1.45; }
+/* A level's line for a group: the level's bar and its word in the level's colour, the line in ink. */
+.says { margin: 16px 0; }
+.says > div { display: grid; grid-template-columns: 4px minmax(0, 1fr); column-gap: 14px; padding: 10px 0 12px; border-top: 1px solid var(--line); }
+.says > div::before { content: ""; grid-row: 1 / span 2; }
+.says dt, .says dd { grid-column: 2; }
+.says dt { font-weight: 700; }
+.says dd { margin: 2px 0 0; }
+.says .low::before { background: var(--low); }           .says .low dt { color: var(--k-low); }
+.says .moderate::before { background: var(--moderate); } .says .moderate dt { color: var(--k-moderate); }
+.says .high::before { background: var(--high); }         .says .high dt { color: var(--k-high); }
+.says .veryhigh::before { background: var(--veryhigh); } .says .veryhigh dt { color: var(--k-veryhigh); }
+/* The ways on, after the governing bodies: apart from them under a hairline, since none is about a body. */
+.next { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 4px; }
+@media print { .says > div::before, .wet > div::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style></head><body class="wide"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="/"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
 <nav aria-label="Site"><a href="/plan/">Plan a swim</a><a href="/saved/">Saved</a><a href="/verification">Accuracy</a><a href="/about">About</a><a class="desk-only" aria-current="page" href="/clubs">For organisations</a></nav></header>
-<main class="doc" id="main">
+<main class="doc wide" id="main">
 <!-- The page for groups (docs/MARKETS-2026-10.md). The action lines quoted here are levels.js's ACTION,
-     veryHighAction and PLAIN_ACTION word for word, and OTHER_RISKS; tests/test_clubs_page.py checks them.
+     veryHighAction and PLAIN_ACTION word for word, and OTHER_RISKS; tests/test_profile_pages.py checks them.
      Quotes, each opened and read on 6 October 2026:
        Paddle UK, "Water Quality - Don't get sick doing what you love",
          https://paddleuk.org.uk/water-quality-dont-get-sick-doing-what-you-love/ : the two questions, and
@@ -22,89 +68,126 @@
      The warning figures in #warn-figures are filled at build time from data/verification.json's live warning_table
      (build_site.with_warning_words); the words here are the fallback, from the table of 29 Sep to 4 Oct 2026:
      hit_rate 0.21, warnings_true 0.41. Searched and not quoted: AALA (HSE's licensable activities page says nothing on water quality). -->
+<!-- On the 1,180 px frame since 5 December 2026, as About. The two entry tasks first, with one line on the limit under
+     them (17 Nov 2026, design audit section 11); the full limits and the warning figures follow at once, word for word.
+     Each tool is linked once, under one name: the organisers' page is "Brief a session", and the sites view, made on it,
+     is "Compare your venues". -->
+<div class="opening">
+<div>
 <h1>For organisations</h1>
-<!-- The two entry tasks first, with one line on the limit under them (17 Nov 2026, design audit section 11). The full
-     limits and the warning figures follow at once, word for word; who the page is for moved under the tools. -->
-<dl class="fields" id="start">
-<dt><a href="/organisers.html">Brief a session</a></dt><dd>Pick a spot and a day. You get that day's level within the five days, every overflow upstream as a table and a CSV file, and a checklist.</dd>
-<dt><a href="organisers.html#sites-maker">Compare your venues</a></dt><dd>Pick your launch points. One page shows each with its five days, to bookmark and print before a session.</dd>
+<dl class="tasks" id="start">
+<div><dt><a class="btn primary" href="/organisers.html">Brief a session</a></dt><dd>Pick a spot and a day. You get that day's level within the five days, every overflow upstream as a table and a CSV file, and a checklist.</dd></div>
+<div><dt><a class="btn" href="organisers.html#sites-maker">Compare your venues</a></dt><dd>Pick your launch points. One page shows each with its five days, to bookmark and print before a session.</dd></div>
 </dl>
-<p><b>It is a forecast, not a water test.</b> It misses many spills, and your organisation makes the decision. The limits and how often it warned are below.</p>
+<p><b>It is a forecast, not a water test.</b> It misses many spills, and your organisation makes the decision. <a href="#limits">The limits and how often it warned</a> are below.</p>
+</div>
+<!-- Millerground Landing, one of the worked example's four bathing waters; its guide's photo, copied into the site by
+     build_site.copy_page_photos whether or not the guide is published. -->
+<figure class="photo"><img src="guides/photos/geograph-8242017.jpg" width="640" height="388" alt="Jetty at Low Millerground on Windermere, looking west-north-west.">
+<figcaption><a href="demo.html">A worked example</a> shows the tools together on one planned session, with the live forecast for four bathing waters on Windermere. Photo: Millerground Landing, Windermere, 24 Jan 2026, Anthony Parkes, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, <a href="https://www.geograph.org.uk/photo/8242017">Geograph</a>.</figcaption></figure>
+</div>
 
-<aside class="summary" aria-labelledby="limits-h">
+<div class="wide-body">
+<nav class="rail" aria-label="On this page"><p>On this page</p><ul>
+<li><a href="#limits">What it cannot do</a></li>
+<li><a href="#tools">Tools for planning a session</a></li>
+<li><a href="#exposure">The same level, different exposure</a></li>
+<li><a href="#group-levels">The levels for a group</a></li>
+<li><a href="#ghylls">Ghylls and upland becks</a></li>
+<li><a href="#not-listed">A launch point not listed</a></li>
+<li><a href="#pollution">If you see pollution</a></li>
+<li><a href="#coast">On the coast</a></li>
+<li><a href="#bodies">Governing bodies</a></li>
+</ul></nav>
+<div class="wide-text">
+
+<section id="limits" aria-labelledby="limits-h">
 <h2 id="limits-h">What it cannot do</h2>
-<ul>
+<ul class="cannot">
 <li>It is a forecast, not a water test. Nothing on the site says the water is safe.</li>
 <li><span id="warn-figures">It misses most spills. Its first live scores ran from 29 September to 4 October 2026. At the high risk line, it warned of about one in five spills. About two in five of its warnings were followed by a spill.</span> The <a href="/verification">accuracy page</a> has the latest figures.</li>
 <li>It sees monitored storm overflows only. It does not see the treated sewage that sewage works let out every day, farm runoff, livestock, wildlife, other bathers, misconnected drains or a pollution incident. On a lake it does not use the wind.</li>
 <li>The level is about pollution only. Cold water, currents and high water stay in your own risk assessment.</li>
 <li>It covers rivers and lakes in England, and some in Scotland as a trial. Coasts are not forecast.</li>
 </ul>
-</aside>
+</section>
 
+<section id="tools">
 <h2>Tools for planning a session</h2>
 <p>One page for clubs, activity centres, Scouts and Guides leaders, schools and event organisers. It covers swimming, ghyll scrambling, gorge walking, paddling, sailing, windsurfing and rowing on rivers and lakes in England. SwimSignal forecasts the risk of sewage pollution at a spot for the next five days.</p>
-<p><a href="demo.html">A worked example</a> shows them together on one planned session, with the live forecast for four bathing waters on Windermere.</p>
-<dl class="fields">
-<dt><a href="/organisers.html">The organisers' page</a></dt><dd>Pick a spot and a day. It gives that day's level within the five days, every overflow upstream as a table and a CSV file, and a checklist.</dd>
-<dt>A sign to print</dt><dd>Each spot has one, with a QR code to its page. It shows no level, since a printed level goes out of date. The organisers' page links it.</dd>
-<dt>A live sign for a screen</dt><dd>The forecast card, large, updating itself. For a clubhouse or a centre's reception. The organisers' page links it.</dd>
-<dt><a href="/about#embed">The embed card</a></dt><dd>One spot's forecast on your own web page. The <a href="/terms">terms</a> allow it on a non-commercial website only, with the card shown whole. Ask first about any other use: email <a href="mailto:hello@swimsignal.co.uk">hello@swimsignal.co.uk</a>.</dd>
-<dt><a href="sites.html">A sites view</a></dt><dd>Your launch points in one table, each with its five days, on one printable page.</dd>
-<dt><a href="record.html">A decision record</a></dt><dd>One printable page for a site and a day, with the inputs, their ages and blank lines for your decision.</dd>
-<dt><a href="spot/bw-uke4100-08901/profile/">Overflow history</a></dt><dd>Each spot's overflows upstream, with their spills and spill hours each year from 2021 to 2025. Its spot page links it. The link here is the Wharfe at Ilkley's.</dd>
+<dl class="tools">
+<div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6zM14 2v5h5M9 13h7M9 17h7"/></svg><a href="record.html">A decision record</a></dt><dd>One printable page for a site and a day, with the inputs, their ages and blank lines for your decision.</dd></div>
+<div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>A sign to print</dt><dd>Each spot has one, with a QR code to its page. It shows no level, since a printed level goes out of date. Brief a session links it.</dd></div>
+<div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg>A live sign for a screen</dt><dd>The forecast card, large, updating itself. For a clubhouse or a centre's reception. Brief a session links it.</dd></div>
+<div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><a href="/about#embed">The embed card</a></dt><dd>One spot's forecast on your own web page. The <a href="/terms">terms</a> allow it on a non-commercial website only, with the card shown whole. Ask first about any other use: email <a href="mailto:hello@swimsignal.co.uk">hello@swimsignal.co.uk</a>.</dd></div>
+<div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M9 20V6M14 20v-8M19 20V4M3 20h18"/></svg><a href="spot/bw-uke4100-08901/profile/">Overflow history</a></dt><dd>Each spot's overflows upstream, with their spills and spill hours each year from 2021 to 2025. Its spot page links it. The link here is the Wharfe at Ilkley's.</dd></div>
 </dl>
+</section>
 
+<section id="exposure">
 <h2>The same level, different exposure</h2>
 <p>A spot's level is the same for every activity. What differs is how wet people get. Sewage bacteria and viruses get in through the mouth and through cuts. A group that goes under is more exposed than one that stays dry.</p>
-<dl class="fields">
-<dt>Swimming</dt><dd>Full immersion. Swimmers swallow some water, and children swallow more.</dd>
-<dt>Ghyll scrambling and gorge walking</dt><dd>Full immersion, in jumps, pools and slides. The groups are often children with an activity centre.</dd>
-<dt>Kayaking, canoeing and paddleboarding</dt><dd>Mostly on the water. Falls, capsize drills and rolling put heads under.</dd>
-<dt>Dinghy sailing and windsurfing</dt><dd>On lakes and reservoirs mostly. A capsize or a fall puts people in the water.</dd>
-<dt>Rowing</dt><dd>Splashes from the oars. A fall in is rare.</dd>
+<dl class="wet">
+<div class="full"><dt>Swimming</dt><dd>Full immersion. Swimmers swallow some water, and children swallow more.</dd></div>
+<div class="full"><dt>Ghyll scrambling and gorge walking</dt><dd>Full immersion, in jumps, pools and slides. The groups are often children with an activity centre.</dd></div>
+<div class="some"><dt>Kayaking, canoeing and paddleboarding</dt><dd>Mostly on the water. Falls, capsize drills and rolling put heads under.</dd></div>
+<div class="some"><dt>Dinghy sailing and windsurfing</dt><dd>On lakes and reservoirs mostly. A capsize or a fall puts people in the water.</dd></div>
+<div class="splash"><dt>Rowing</dt><dd>Splashes from the oars. A fall in is rare.</dd></div>
 </dl>
 <p>Paddle UK's guidance makes the same point: "Some paddlers will be more immersed in the water such as freestyle paddlers or those carrying out capsize drills." SwimSignal does not set a different level for each activity. That judgement stays with you.</p>
+</section>
 
+<section>
 <h2 id="group-levels">What the levels mean for a group in the water</h2>
 <p>There are four levels: low, moderate, high and very high risk. The <a href="/methods#level">table on the method page</a> shows what sets each one. Each spot's page puts one line under its level, saying what to do. The lines are written for swimmers. For a group, read "swimming" as any activity that puts people in the water.</p>
-<dl class="fields">
-<dt>Moderate risk</dt><dd>Take more care: young children, older people and anyone with a weakened immune system may want a lower day or spot.</dd>
-<dt>High risk</dt><dd>Better to choose a lower day or spot. If you do swim, try not to swallow any water.</dd>
-<dt>Very high risk</dt><dd>Avoid swimming here: choose a lower day or spot. The page names the day, as in "Avoid swimming here tomorrow".</dd>
+<dl class="says">
+<div class="low"><dt>Low risk</dt><dd>Usual care: cover cuts, try not to swallow water and wash your hands before eating.</dd></div>
+<div class="moderate"><dt>Moderate risk</dt><dd>Take more care: young children, older people and anyone with a weakened immune system may want a lower day or spot.</dd></div>
+<div class="high"><dt>High risk</dt><dd>Better to choose a lower day or spot. If you do swim, try not to swallow any water.</dd></div>
+<div class="veryhigh"><dt>Very high risk</dt><dd>Avoid swimming here: choose a lower day or spot. The page names the day, as in "Avoid swimming here tomorrow".</dd></div>
 </dl>
 <p>All the lines, and the health advice they rest on, are under <a href="/methods#actions">what to do at each level</a>.</p>
 <p>The forecast counts sewage from the monitored storm overflows upstream, and the rain that makes them spill. It does not count treated sewage from sewage works, runoff from farmland and roads, wildlife or other bathers. Rain washes runoff in whatever the overflows do, so the water can be dirty on a low risk day after heavy rain. On rivers from May to September the E. coli estimate allows for these sources, but only as an average. On a lake, the wind decides where river water goes, and the forecast does not use wind. Each spot's page says this under its level.</p>
 <p>What a group can do: after heavy rain, wait a couple of days before going in if you can. Check the signs at the water. If a local testing group samples the water at your venue, use its latest results. The <a href="/methods#limits">method page</a> takes each limit in turn.</p>
+</section>
 
+<section id="ghylls">
 <h2>Ghylls and upland becks</h2>
-<p>Many ghylls and upland becks have no monitored storm overflow upstream. Their level then reads "No monitored overflow found upstream". That does not mean the water is clean. Livestock, wildlife and runoff after rain still carry bacteria into becks. So the page keeps one line in view: "Other risks apply: algae, wildlife, runoff and bathers. Check the signs at the water." Its advice there is "After heavy rain, wait a couple of days before swimming if you can."</p>
+<p class="clear-note"><i aria-hidden="true"></i>Many ghylls and upland becks have no monitored storm overflow upstream. Their level then reads "No monitored overflow found upstream". That does not mean the water is clean. Livestock, wildlife and runoff after rain still carry bacteria into becks. So the page keeps one line in view: "Other risks apply: algae, wildlife, runoff and bathers. Check the signs at the water." Its advice there is "After heavy rain, wait a couple of days before swimming if you can."</p>
+</section>
 
-<h2>A launch point or a ghyll that is not listed</h2>
-<p>Tap the river or lake on <a href="/">the map</a>. SwimSignal traces the overflows upstream of that point and gives its five days. It works for any river or lake in England on Ordnance Survey's river network. A tapped point has no E. coli estimate, since that needs the rain at a listed spot.</p>
+<div class="tiles">
+<section id="not-listed"><h2>A launch point or a ghyll that is not listed</h2>
+<p>Tap the river or lake on <a href="/">the map</a>. SwimSignal traces the overflows upstream of that point and gives its five days. It works for any river or lake in England on Ordnance Survey's river network. A tapped point has no E. coli estimate, since that needs the rain at a listed spot.</p></section>
+<section id="pollution"><h2>If you see pollution</h2>
+<p>Report it to the Environment Agency on <a href="tel:0800807060">0800 80 70 60</a>, at any hour. In Wales, call Natural Resources Wales on <a href="tel:03000653000">0300 065 3000</a>.</p></section>
+<section id="coast"><h2>On the coast</h2>
+<p>Coasteering, sea kayaking and surfing are outside the forecast. The <a href="/coverage">coverage page</a> links the official results for each English beach.</p></section>
+</div>
 
-<h2>Paddle UK's two questions</h2>
+<section id="bodies">
+<h2>Governing bodies</h2>
+<h3>Paddle UK's two questions</h3>
 <p>Paddle UK's <a href="https://paddleuk.org.uk/water-quality-dont-get-sick-doing-what-you-love/">water quality guidance</a> asks paddlers a few questions before they go out. A spot's page answers two of them.</p>
-<dl class="fields">
-<dt>"Has there been heavy rainfall or extended dry periods in recent days?"</dt><dd>The page gives the rain at the spot in the 48 hours to midday today. It names the wettest day ahead when rain is coming. The five days are forecast from the rain on the overflows upstream. Where nothing upstream is monitored, the five days show the rain itself. SwimSignal does not judge dry spells.</dd>
-<dt>"Are there CSOs upstream of your paddling location?"</dt><dd>A CSO is a combined sewer overflow. The spot's page lists the monitored storm overflows upstream, and says how many are discharging now. The <a href="/organisers.html">organisers' page</a> lists every one as a table and a CSV file. The overflow history page gives each one's spills from 2021 to 2025.</dd>
+<dl class="rows">
+<div><dt>"Has there been heavy rainfall or extended dry periods in recent days?"</dt><dd>The page gives the rain at the spot in the 48 hours to midday today. It names the wettest day ahead when rain is coming. The five days are forecast from the rain on the overflows upstream. Where nothing upstream is monitored, the five days show the rain itself. SwimSignal does not judge dry spells.</dd></div>
+<div><dt>"Are there CSOs upstream of your paddling location?"</dt><dd>A CSO is a combined sewer overflow. The spot's page lists the monitored storm overflows upstream, and says how many are discharging now. Brief a session lists every one as a table and a CSV file. The overflow history page gives each one's spills from 2021 to 2025.</dd></div>
 </dl>
-
-<h2>The Scouts' rule</h2>
+<h3>The Scouts' rule</h3>
 <p>The Scouts' <a href="https://www.scouts.org.uk/volunteers/running-your-section/programme-guidance/information-for-volunteers/general-activity-guidance-a-z/water-safety-waterborne-diseases-and-immersion">water safety guidance</a> says: "No water based activity should proceed if there are any concerns around water contamination in the planned location." It asks leaders to consider where sewage discharges and overflows are, and recent rain.</p>
 <p>SwimSignal can give you a reason for concern: a high or very high risk day, or an overflow upstream discharging now. It cannot clear one. A low risk day means only that nothing the site looks at flags it.</p>
+<h3>The RYA</h3>
+<p>The RYA, the body for sailing and windsurfing, calls for "real-time informed choices about where and when to participate" in its <a href="https://www.rya.org.uk/making-a-difference/water-quality-our-position/">water quality position</a>.</p>
+<p>None of the bodies named on this page endorses SwimSignal.</p>
+</section>
 
-<h2>If you see pollution</h2>
-<p>Report it to the Environment Agency on <a href="tel:0800807060">0800 80 70 60</a>, at any hour. In Wales, call Natural Resources Wales on <a href="tel:03000653000">0300 065 3000</a>.</p>
-
-<h2>On the coast</h2>
-<p>Coasteering, sea kayaking and surfing are outside the forecast. The <a href="/coverage">coverage page</a> links the official results for each English beach.</p>
-
-<h2>Governing bodies</h2>
-<p>The RYA, the body for sailing and windsurfing, calls for "real-time informed choices about where and when to participate" in its <a href="https://www.rya.org.uk/making-a-difference/water-quality-our-position/">water quality position</a>. None of the bodies named on this page endorses SwimSignal.</p>
+<div class="next">
 <p>If your group tests the water, you can share the results: see <a href="/partners">sampling partners</a>.</p>
 <p>If you run an app, a charity or a network that already reaches swimmers, the forecasts and overflow records are files you can build on: see <a href="/data-feed">the data feed</a>.</p>
 <p>Tell us what your group needs: <a href="/feedback">feedback</a> or <a href="mailto:hello@swimsignal.co.uk">hello@swimsignal.co.uk</a>.</p>
+</div>
+</div>
+</div>
 </main>
 <footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
 <p><a href="/about">About SwimSignal</a> · <a href="/verification">How accurate is it?</a> · <a href="/methods">Method</a> · <a href="/spots">Every spot</a> · <a href="/research">Research and data</a> · <a href="/coverage">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="/clubs">For organisations</a> · <a href="/feedback">Feedback</a> · <a href="/feedback?type=spot">Request a spot</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy</a> · <a href="/terms#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>

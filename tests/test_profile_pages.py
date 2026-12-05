@@ -177,7 +177,7 @@ def test_a_profile_page_without_its_address_has_no_preview(tmp_path):
 
 def action_lines() -> dict:
     js = (bs.TEMPLATE.parent / "levels.js").read_text()
-    out = {k: re.search(rf"\b{k}: '([^']+)'", js).group(1) for k in ("moderate", "high")}
+    out = {k: re.search(rf"\b{k}: '([^']+)'", js).group(1) for k in ("low", "moderate", "high")}
     out["very high"] = re.search(r"veryHighAction = when => `(Avoid swimming here)\$\{[^}]*\}(: [^`]+)`", js).expand(r"\1\2")
     out["plain"] = re.search(r"PLAIN_ACTION = '([^']+)'", js).group(1)
     out["other"] = re.search(r"OTHER_RISKS = '([^']+)'", js).group(1)
@@ -209,8 +209,12 @@ def test_the_clubs_page_uses_the_sites_own_words_and_says_its_limits_first(tmp_p
                  "https://www.rya.org.uk/making-a-difference/water-quality-our-position/"):
         assert f'href="{href}"' in page, href
     for href in ("methods.html#level", "methods.html#actions", "organisers.html", "about.html#embed", "terms.html",
-                 "sites.html", "record.html", "coverage.html", "verification.html", "spot/bw-uke4100-08901/profile/"):
+                 "organisers.html#sites-maker", "record.html", "coverage.html", "verification.html", "spot/bw-uke4100-08901/profile/"):
         assert f'href="{href}"' in page, href
+    # Each tool linked once, under one name (review of 5 Dec 2026): the organisers' page is "Brief a session", and the
+    # sites view, made on the organisers' page, is "Compare your venues", no longer also "A sites view" at sites.html.
+    assert page.count('href="organisers.html"') == 1 and page.count('href="organisers.html#sites-maker"') == 1
+    assert 'href="sites.html"' not in page and "The organisers' page" not in page and "A sites view" not in page
     # Level words carry "risk"; short sentences, most under 20 words.
     assert not re.search(r"\b(low|moderate|high|very high)\b(?! risk| and| or|,)", words.split("What the levels mean")[1].split("There are four levels")[0])
     sents = [s for s in re.split(r"(?<=[.?!])\s+", words) if len(s.split()) > 2]
