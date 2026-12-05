@@ -1,4 +1,4 @@
-"""The tide's stream off each English and Welsh beach, as a few numbers a beach: data/raw/tide_streams.json.
+"""The tide's stream off each beach in Britain and Ireland, as a few numbers a beach: data/raw/tide_streams.json.
 
 The Copernicus Marine model of the seas round Britain gives the surface current every hour on 1.5 km squares
 (NWSHELF_ANALYSISFORECAST_PHY_004_013, dataset cmems_mod_nws_phy-cur_anfc_1.5km-2D_PT1H-i). Most of that current near
@@ -6,7 +6,11 @@ a British shore is the tide, and the tide repeats: it is a sum of waves of known
 those waves to the hours on disk at the sea square nearest each beach's sampling point, so the stream can be worked
 out for any later hour with no request (src/dipcast/tide_stream.py).
 
-    python scripts/make_tide_streams.py --currents ~/dipcast-scratch/coastal-c3-currents
+    python scripts/make_tide_streams.py --currents ~/dipcast-scratch/coastal-c3-currents \
+        --directories scotland.json ireland.json northern_ireland.json
+
+--directories: copies of the live site's data/<nation>.json, for the positions of waters outside England and Wales.
+Without them only England and Wales are fitted; --keep then leaves the others' fits in the file as they were.
 
 --currents: the folder scripts/coastal_c1/currents.py fetch and currents_unpack.py left (cur_<lat>_<lon>_<year>.npz,
 uo and vo in m/s). Nothing is fetched here.
@@ -56,12 +60,19 @@ def fit(t, u, v, names):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--currents", type=Path, required=True)
+    ap.add_argument("--directories", type=Path, nargs="*", default=[],
+                    help="the site's own data/scotland.json, ireland.json and northern_ireland.json: their waters' "
+                         "positions (each site's lat and lon). Only the fits are written, not the positions.")
+    ap.add_argument("--keep", action="store_true", help="keep the fits already in --out for waters not refitted here")
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args()
     # England: the coastal catalogue's waters. Wales: every designated water (an inland one has no sea square near).
     coastal = {x["eubwidNotation"] for x in json.loads(CATALOGUE.read_text())["items"]}
     both = json.loads(POINTS.read_text())
     points = {k: v for k, v in both["england"].items() if k in coastal} | both["wales"]
+    for f in a.directories:   # Scotland, the Republic of Ireland, Northern Ireland: an inland water has no sea square near
+        points |= {x["id"]: [x["lat"], x["lon"]] for x in json.loads(f.read_text())["sites"]
+                   if isinstance(x.get("lat"), int | float) and isinstance(x.get("lon"), int | float)}
     boxes: dict = {}
 
     def box(lat0: float, lon0: float, year: int):
@@ -101,11 +112,13 @@ def main() -> int:
         sites[sid] = {"km": round(float(km[i, j]), 1), "r2": round(float(r2), 2), "rmse": round(float(np.sqrt(err)), 3),
                       "p95": round(float(np.percentile(np.hypot(x @ cu, x @ cv), 95)), 3), "hours": int(len(t)),
                       "u": [round(float(c), 4) for c in cu], "v": [round(float(c), 4) for c in cv]}
+    if a.keep and a.out.exists():
+        sites = json.loads(a.out.read_text())["sites"] | sites
     doc = {"made_at": datetime.now(UTC).isoformat(timespec="seconds"),
-           "what": ("The tide's stream at the sea square nearest each English and Welsh coastal bathing water's sampling point: a "
+           "what": ("The tide's stream at the sea square nearest each coastal bathing water in England, Wales, Scotland and Ireland: a "
                     "mean and a cosine and sine part for each wave in `waves`, eastward (u) and northward (v), m/s. "
                     "u(t) = u[0] + sum of u[2k+1] cos(w_k h) + u[2k+2] sin(w_k h), h the hours since `t0` (UTC), w_k "
-                    "the wave's degrees an hour. km: sampling point to the square's centre. r2 and rmse (m/s): the "
+                    "the wave's degrees an hour. km: the water's sampling point (England, Wales) or listed position to the square's centre. r2 and rmse (m/s): the "
                     "tide's fit to the model's current in August and September 2025, hours kept out of that fit. "
                     "p95: the fitted stream's 95th centile speed, m/s."),
            "source": "Copernicus Marine NWSHELF_ANALYSISFORECAST_PHY_004_013, cmems_mod_nws_phy-cur_anfc_1.5km-2D_PT1H-i",

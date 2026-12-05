@@ -371,14 +371,14 @@ def history_html(nation: str, site: dict, history: dict | None) -> list[str]:
 def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, history: dict | None = None,
          now: datetime | None = None) -> str:
     """The page's main content: the name, the caveat, the official link, the lines, what they are, what is nearby,
-    where the rest of the list is, the sources. now: the hour an English or Welsh beach's tide stream is drawn from (this
+    where the rest of the list is, the sources. now: the hour a beach's tide stream is drawn from (this
     moment when not given)."""
     n = NATIONS[nation]
     href = escape(official_href(nation, site), quote=True)
     # English coast: the overflows near the sampling point get their own section, so their line leaves the list.
     spills = coastal_spills.section(site) if nation == "england" else []
     own = coastal.spills_line(site) if spills else None
-    tide = tide_stream.section(site["id"], now or datetime.now(UTC)) if nation in ("england", "wales") else []
+    tide = tide_stream.section(site["id"], now or datetime.now(UTC))
     out = [f'<h1>{escape(site["name"])}</h1>',
            f'<p class="dateline">{"Bathing water" if designated(nation, site) else "Monitored water"} in '
            f'{escape(n["place"])} · not forecast by SwimSignal</p>',
