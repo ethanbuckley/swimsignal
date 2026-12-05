@@ -114,6 +114,15 @@ day with 10 mm or more of rain, against what was observed.
 - No Open-Meteo call. ERA5-Land monthly files in `~/dipcast-scratch/era5land/raw` are read only; converted cells go
   to `~/dipcast-scratch/brown-water/rain`. No dipcast module is imported; no shared cache is written.
 
+## Amendment 1, 5 December 2026, before any development or test outcome was read
+
+The label rule missed the tidal Thames. Six kept sondes sit below Teddington Lock, the tidal limit, and their labels
+do not say PIER: Brentford, Kew, Hammersmith and Putney (development blocks), Erith and Purfleet (test blocks).
+Turbidity there follows the tide and the estuary, not the rain at the sonde, and nobody swims there. They are
+dropped: a sonde is left out when its label starts `THAMES_` and it lies east of 0.33° W (`tidal_thames` in
+`model.py`). Found by reading the station list while the download ran; no turbidity value from any of them, or from
+any other sonde except the Ilkley year above, had been read. Nothing else changes.
+
 ## Results
 
 None yet.
