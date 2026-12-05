@@ -45,15 +45,51 @@ td.bars { width:38%; padding-top:10px; }
 .bar-key { font-size:var(--fs-note); color:var(--muted); margin:4px 0 0; }
 .bar-key i { display:inline-block; width:10px; height:6px; background:var(--link); margin:0 4px 1px 0; }
 .bar-key i.o { background:var(--muted); margin-left:12px; }
-</style></head><body class="report"><a class="skip" href="#main">Skip to content</a>
+/* On the wide frame (docs/DESIGN.md, "Accuracy on the wide frame", 5 December 2026). The live results run across it,
+   their words beside the two warning figures from 960 px. The rest keeps 720 px, with its contents in a rail from
+   1,100 px, where the list under In short gives way to it. */
+#top > section:first-child > h2 { margin-top:40px; }
+#top p { max-width:720px; }
+@media (min-width: 960px) {
+  .sum-grid { display:grid; grid-template-columns:minmax(0, 7fr) minmax(0, 5fr); grid-template-rows:auto auto 1fr; gap:0 48px; align-items:start; }   /* the figures' height to the last row, not between the paragraphs */
+  .sum-grid > p { grid-column:1; }
+  .sum-grid > .stats { grid-column:2; grid-row:1 / span 3; margin:0; }
+}
+/* A figure on its own takes the row (on a phone it had half, its words five to a line), and from 620 px its number
+   sits beside its words. */
+.stats:has(> .stat:only-child) { grid-template-columns:minmax(0, 1fr); max-width:720px; }
+@media (min-width: 620px) {
+  .stat:only-child { display:grid; grid-template-columns:minmax(120px, max-content) minmax(0, 1fr); gap:0 28px; }
+  .stat:only-child .v { grid-column:1; grid-row:1 / span 2; margin:0; }
+  .stat:only-child :is(.l, .d) { grid-column:2; }
+}
+/* Each warning figure as 100 dots, one for each 1 in 100, filled for the share the figure gives. */
+/* The two line up row by row, so a label on two lines does not push one tile's dots below the other's. */
+.sum-grid .stat { display:grid; grid-row:span 4; grid-template-rows:subgrid; row-gap:0; align-content:start; }
+.stat .dots { order:0; margin:6px 0 10px; }
+.stat .d { order:1; }
+.dots span { display:grid; grid-template-columns:repeat(10, minmax(0, 1fr)); gap:3px; width:min(100%, 180px); }
+.dots i { aspect-ratio:1; border-radius:50%; background:var(--track); }
+.dots i.on { background:var(--link); }
+.dots small { display:block; margin-top:6px; font-size:var(--fs-meta); line-height:1.4; color:var(--muted); }
+/* The warnings by lead and by company: each share as a figure over its bar. */
+td.bars b { display:block; margin:0 0 4px; font-size:var(--fs-note); }
+#in-short { border-top:0; padding-top:0; }
+main.doc .toc h2 { border-top:0; padding-top:0; }
+@media (min-width: 1100px) { .toc { display:none; } main.doc .rail { margin-top:4px; } }   /* level with the text's first line: About's starts at a heading */
+.rail:has(> #rail:empty) { display:none; }
+@media print { .dots i { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+</style></head><body class="wide"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="/"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
 <nav aria-label="Site"><a href="/plan/">Plan a swim</a><a href="/saved/">Saved</a><a aria-current="page" href="/verification">Accuracy</a><a href="/about">About</a><a class="desk-only" href="/clubs">For organisations</a></nav></header>
-<main class="doc" id="main" data-sections="fold">
+<main class="doc wide" id="main" data-sections="fold">
 <h1>How good is the forecast?</h1>
 <p class="lead">Every forecast SwimSignal issues is logged and scored later against what the overflows actually did.</p>
 <!-- The live figures and what they mean come first (17 Nov 2026, design audit section 9); the rest of the lede and its
      caveats follow them, word for word. -->
 <div id="top"><p class="muted">Loading the scores…</p></div>
+<!-- The rest at 720 px, its contents in a rail beside it from 1,100 px (5 Dec 2026), drawn from the sections the data produced. -->
+<div class="wide-body"><nav class="rail" aria-label="On this page"><div id="rail"></div></nav><div class="wide-text">
 <p>This page updates itself. It also shows the offline tests the model was built on. How the forecast is made is on the <a href="/methods">method page</a>. The candidates being tested against it now, and the date each test is read, are on the <a href="models.html">model scorecard</a>.</p>
 <p>A warning can miss a spill, and a warning does not always precede one. These scores describe monitored overflows, not whether the water at a particular spot is safe. An older ranking test measures how well days were ordered; it is not a percentage of forecasts correct.</p>
 <div id="short"></div>
@@ -67,6 +103,7 @@ td.bars { width:38%; padding-top:10px; }
 <div id="offline"></div>
 
 <p class="note">Model and verification code: open source under MIT. Live scores use the water companies' published overflow status; an overflow counts as spilling on a day if any published event overlaps it. An overflow-day counts as "no spill" only if that overflow was observed with a known status at least six times that day and once the next day; a poll gap, an offline monitor or a dead feed is a missing observation, not a dry day. The forecast scored for each day is the one available at 08:00 local time on the day it was issued.<br><br>Data: storm overflow status and United Utilities' event history from the water companies via the National Storm Overflow Hub and Stream, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Bathing water ratings, in-season samples and daily risk predictions © Environment Agency copyright and/or database right 2016, and E. coli results from the Water Quality Explorer © Environment Agency copyright and/or database right 2025, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">OGL v3.0</a>. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, CC BY 4.0, from Met Office forecasts © Crown copyright, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, and ERA5-Land reanalysis (<a href="https://doi.org/10.24381/cds.e2161bac">doi:10.24381/cds.e2161bac</a>): contains modified Copernicus Climate Change Service information 2026; neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains. Scores are SwimSignal's; none of these bodies endorses it. <a href="/terms#data">All credits and licences</a>.</p>
+</div></div>
 </main>
 <footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
 <p><a href="/about">About SwimSignal</a> · <a href="/verification">How accurate is it?</a> · <a href="/methods">Method</a> · <a href="/spots">Every spot</a> · <a href="/research">Research and data</a> · <a href="/coverage">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="/clubs">For organisations</a> · <a href="/feedback">Feedback</a> · <a href="/feedback?type=spot">Request a spot</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy</a> · <a href="/terms#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>
@@ -354,6 +391,8 @@ async function main() {
   document.getElementById('answer').innerHTML = answer(d);
   // The tiles, then In short, then the contents list (5 Nov 2026: In short sat under the contents and the warnings).
   document.getElementById('short').innerHTML = inShort(d) + contents();
+  // A copy of the page from before the rail has no box for it.
+  const r = document.getElementById('rail'); if (r) r.innerHTML = rail();
   document.getElementById('top').innerHTML = summary(d);
   // The sections exist only now, so a link to one (#reliability, the In short list's #live-scoring) scrolls here.
   if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
@@ -411,6 +450,18 @@ function grid(T, label, yes, no, quiet, [warning, none] = [`Warning (${Math.roun
     + `<tr><th scope="row">${warning}</th><td class="num">${n0(T.hits)}<span>hits</span></td><td class="num">${n0(T.false_alarms)}<span>false alarms</span></td></tr>`
     + `<tr><th scope="row">${none}</th><td class="num">${n0(T.misses)}<span>misses</span></td><td class="num">${n0(T.quiet_correct)}<span>${quiet}</span></td></tr></table>`;
 }
+// The warnings by how far ahead the forecast was made (forecast_log: warning_table.by_lead, the scorer's own counts at
+// each lead), drawn as bars (5 Dec 2026). Only the leads with a spill to warn of.
+const AHEAD = k => k === 0 ? 'Same day, as of 08:00' : k === 1 ? '1 day ahead' : `${k} days ahead`;
+function leadWarnings(W) {
+  const R = (W.by_lead || []).filter(r => r.hits + r.misses > 0);
+  if (!R.length) return '';
+  return `<h3>How far ahead it warns</h3><p class="small muted">Spills warned of, by how far ahead the forecast was made, and the share of its warnings at each lead that came true.</p>`
+    + `<div class="tw" tabindex="0" role="region" aria-label="Warnings by lead, scrolls sideways"><table><tr><th>Made</th><th>Spills warned of</th><th class="num">Warnings that came true</th></tr>`
+    + R.map(r => `<tr><td>${AHEAD(r.lead)}</td><td class="bars"><b>${p0(r.hit_rate)}</b><span class="bar f" style="--w:${(100 * r.hit_rate).toFixed(1)}%"></span></td>`
+      + `<td class="num">${r.warnings_true === null ? '–' : p0(r.warnings_true)}</td></tr>`).join('')
+    + '</table></div>';
+}
 // The warnings by company (forecast_log: warning_table.by_company), computed by the scorer (11 Oct 2026). The
 // headline figures are mostly one company's: 208 of the 223 hits were at United Utilities, the one company the
 // spill model learned from. Said in a sentence, with the table under it.
@@ -430,8 +481,10 @@ function companyWarnings(W) {
     if (allFalse) s += ` At ${allFalse} of them, every warning it gave was a false alarm.`;
   }
   let t = s ? `<p>${s.trim()}</p>` : '';
-  t += `<div class="tw" tabindex="0" role="region" aria-label="Warnings by company, scrolls sideways"><table><tr><th>Company</th><th class="num">Spill days</th><th class="num">Warned of</th><th class="num">Warnings</th><th class="num">False alarms</th></tr>`
-    + C.map(r => `<tr><td>${r.company}</td><td class="num">${n0(r.hits + r.misses)}</td><td class="num">${n0(r.hits)}</td><td class="num">${n0(r.hits + r.false_alarms)}</td><td class="num">${n0(r.false_alarms)}</td></tr>`).join('')
+  // The share of each company's spill days warned of, as a figure over a bar (5 Dec 2026), from the same two counts.
+  const shareBar = (k, n) => !n ? '<td>–</td>' : `<td class="bars"><b>${p0(k / n)}</b><span class="bar f" style="--w:${(100 * k / n).toFixed(1)}%"></span></td>`;
+  t += `<div class="tw" tabindex="0" role="region" aria-label="Warnings by company, scrolls sideways"><table><tr><th>Company</th><th>Spills warned of</th><th class="num">Spill days</th><th class="num">Warned of</th><th class="num">Warnings</th><th class="num">False alarms</th></tr>`
+    + C.map(r => `<tr><td>${r.company}</td>${shareBar(r.hits, r.hits + r.misses)}<td class="num">${n0(r.hits + r.misses)}</td><td class="num">${n0(r.hits)}</td><td class="num">${n0(r.hits + r.false_alarms)}</td><td class="num">${n0(r.false_alarms)}</td></tr>`).join('')
     + '</table></div><p class="small muted">Each count is one forecast, as above. Spill days: forecasts for an overflow-day that spilled. Warned of: those with a warning.</p>';
   return t;
 }
@@ -462,6 +515,8 @@ function answer(d) {
     // water quality over the past 12 months, from sensors at its sites. The same kind of share as warnings_true,
     // of a different thing, so the page says so and sets no other figure beside it.
     t += `<p class="small muted">Wessex Water's "87.8% alert accuracy" is the same kind of figure as the share of warnings that came true${W.warnings_true === null ? '' : ` (${p0(W.warnings_true)} here)`}, but of bacteria, measured by sensors at its bathing sites. This counts spills at overflows, so the two do not compare.</p>`;
+    // By lead comes last in the spill part, under its own heading. Before the company lines, which have no heading, it read as theirs.
+    t += leadWarnings(W);
   }
   if (E) {
     const over = E.hits + E.misses, warnedE = E.hits + E.false_alarms;
@@ -574,13 +629,19 @@ function liveError(L) {
 // Every figure is computed from the same data as the sections below, never written in.
 function summary(d) {
   const L = d.live || {}, W = L.warning_table || {}, ho = (d.holdout || [])[0], {skill, flat} = liveError(L);
-  const tile = (v, l, dd) => `<div class="stat"><dt class="l">${l}</dt><dd class="v">${v}</dd><dd class="d">${dd}</dd></div>`;
+  const tile = (v, l, dd, more = '') => `<div class="stat"><dt class="l">${l}</dt><dd class="v">${v}</dd><dd class="d">${dd}</dd>${more}</div>`;
   const live = !!W.n, spills = W.hits + W.misses, warnings = W.hits + W.false_alarms;
+  // A share as 100 dots, as many filled as the figure's whole per cent (5 Dec 2026). Hidden from a screen reader,
+  // which has the figure and its sentence.
+  const dots = (x, key) => x === null || x === undefined ? ''
+    : `<dd class="dots" aria-hidden="true"><span>${Array.from({length: 100}, (_, i) => i < Math.round(100 * x) ? '<i class="on"></i>' : '<i></i>').join('')}</span><small>${key}</small></dd>`;
   const warnTiles = [
     tile(live && W.hit_rate !== null ? p0(W.hit_rate) : '–', 'Spills warned of', !live ? 'Nothing scored yet.' : !spills ? 'No spill to warn of yet.'
-      : `Since ${day(W.first_day)}, ${n0(W.hits)} of ${n0(spills)} forecasts for a day with a spill gave a High risk warning.`),
+      : `Since ${day(W.first_day)}, ${n0(W.hits)} of ${n0(spills)} forecasts for a day with a spill gave a High risk warning.`,
+      live && spills ? dots(W.hit_rate, 'Each dot is 1 in 100 spills. Filled: warned of.') : ''),
     tile(live && W.warnings_true !== null ? p0(W.warnings_true) : '–', 'Warnings that came true', !live ? 'Nothing scored yet.' : !warnings ? 'It gave no warnings.'
-      : `${n0(W.hits)} of ${n0(warnings)} warnings were followed by a spill, against ${pLow(W.base_rate)} of all forecasts.`),
+      : `${n0(W.hits)} of ${n0(warnings)} warnings were followed by a spill, against ${pLow(W.base_rate)} of all forecasts.`,
+      live && warnings ? dots(W.warnings_true, 'Each dot is 1 in 100 warnings. Filled: a spill followed.') : ''),
   ].join('');
   const errorTile = [
     // A live error above the baseline is said as higher, never as a negative "lower". The figure is against the harder
@@ -597,8 +658,8 @@ function summary(d) {
   // as the same kind of figure.
   const errorHead = flat !== null ? "Error read as a chance, against a flat forecast at this period's own rate" : "Error read as a chance, against each overflow's long-run rate";
   return `<section aria-labelledby="live-summary-h"><h2 id="live-summary-h">Issued forecasts: live results</h2>`
-    + liveMeaning(W, live, spills, warnings)
-    + `<dl class="stats">${warnTiles}</dl>${companyLine(W)}${rulesLine(L)}`
+    // In this order on a phone; from 960 px the words in one column and the two figures beside them.
+    + `<div class="sum-grid">${liveMeaning(W, live, spills, warnings)}<dl class="stats">${warnTiles}</dl>${companyLine(W)}${rulesLine(L)}</div>`
     + `<h3 id="live-error-h">${errorHead}</h3>`
     + `<p class="small muted">A different measure from the warnings above.</p><dl class="stats">${errorTile}</dl></section>`
     + `<section aria-labelledby="history-summary-h"><h2 id="history-summary-h">Historical development test</h2>`
@@ -685,11 +746,19 @@ function inShort(d) {
 }
 // The contents, from the sections the data produced. It sits under In short and above the rest, so it starts with
 // the warnings.
-function contents() {
+function sections() {
   const first = [document.getElementById('answer').innerHTML ? ['warnings', 'Warnings, misses and false alarms'] : null].filter(Boolean);
-  const items = [...first.map(([id, h]) => `<li><a href="#${id}">${h}</a></li>`),
+  return [...first.map(([id, h]) => `<li><a href="#${id}">${h}</a></li>`),
     ...[...document.querySelectorAll('#live section[id] > h2, #offline section[id] > h2')].map(h => `<li><a href="#${h.parentElement.id}">${h.textContent}</a></li>`)];
+}
+function contents() {
+  const items = sections();
   return items.length ? `<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">On this page</h2><ol>${items.join('')}</ol></nav>` : '';
+}
+// The same list in the rail beside the text from 1,100 px (5 Dec 2026), with In short first: the rail starts above it.
+function rail() {
+  const items = sections();
+  return items.length ? `<p>On this page</p><ul><li><a href="#in-short">In short</a></li>${items.join('')}</ul>` : '';
 }
 main().catch(e => { document.getElementById('top').innerHTML = ''; document.getElementById('live').innerHTML = `<p class="muted">Could not load verification data: ${e.message}</p>`; });
 </script></body></html>

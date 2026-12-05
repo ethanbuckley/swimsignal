@@ -3337,14 +3337,14 @@ def plan_page(template: str, root: str) -> str:
                                  + f'<p class="muted">{escape(PLAN_DESCRIPTION)} <span data-wait>Loading the forecasts…</span></p></div>', 1)
 
 
-# The Accuracy page's five boxes, which its script fills from data/verification.json.
+# The Accuracy page's six boxes, which its script fills from data/verification.json (the rail from 5 December 2026).
 VERIFICATION_BOXES = {"top": '<div id="top"><p class="muted">Loading the scores…</p></div>', "answer": '<div id="answer"></div>',
                       "short": '<div id="short"></div>',
-                      "live": '<div id="live"></div>', "offline": '<div id="offline"></div>'}
+                      "live": '<div id="live"></div>', "offline": '<div id="offline"></div>', "rail": '<div id="rail"></div>'}
 
 
 # The Accuracy page's <main> as its file writes it; the build adds data-built to it.
-VERIFICATION_MAIN = '<main class="doc" id="main" data-sections="fold">'
+VERIFICATION_MAIN = '<main class="doc wide" id="main" data-sections="fold">'
 
 
 def with_verification_figures(html: str, verification: Path) -> str:

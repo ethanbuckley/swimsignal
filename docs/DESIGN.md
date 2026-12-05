@@ -4828,3 +4828,45 @@ rail is new text, and on the data feed the two warning shares moved from words t
 `tests/test_data_feed_page.py` holds the two figures and the words without them; `tests/test_reviews.py` the illness
 line in the rail; `tests/test_design_tokens.py` now reads these three pages' own style blocks. Checked at 320, 375, 1,024,
 1,100 and 1,440 px.
+
+## Accuracy on the wide frame (5 December 2026)
+
+Ethan, 5 December, after About: "now do the Accuracy page the same way". Built from the canvas mock-up drawn that day.
+No sentence of the page changed and no figure was written in: every number is from `verification.json`.
+
+- **Already decided, followed ("About on the wide frame", above).** Accuracy takes the 1,180 px frame (`main.doc.wide`)
+  and its 30 px section headings under an ink rule, the rest of the text at 720 px with a contents rail beside it from
+  1,100 px. That rule already opened each section under an ink rule, so the page leaves `body.report` ("The rest of the
+  product, in the same pass"), which Research and data still has.
+- **New.** The live results run across the frame. From 960 px their words (what was scored, by company, the two simple
+  rules) sit in one column and the two warning figures beside them. On a phone the order is the one "The answer first
+  on Accuracy" (17 November) set: the paragraph, the figures, the company line, the rules line.
+- **New.** Each warning figure is drawn as 100 dots, as many filled as its whole per cent (31% fills 31), in the link's
+  teal, not a level's colour, with a line under them: "Each dot is 1 in 100 spills. Filled: warned of." The dots are round,
+  as dots are ("Shape and surface"), and hidden from a screen reader, which has the figure and its sentence. The two
+  figures line up row by row, so a label on two lines does not push one picture below the other.
+- **New.** A figure on its own (the live error, the held-out ranking) takes the row. On a phone it had half of it, five
+  words to a line; from 620 px its number sits beside its words.
+- **New, the contents in the rail.** The rail lists In short and every section, from the same list as the contents list
+  under In short, which gives way to it from 1,100 px. Phones keep the list. The build writes the rail in with the other
+  boxes (`scripts/prerender_verification.js`, a sixth box, `rail`).
+- **New on the page, from the file it already had.** "How far ahead it warns": the share of spills warned of at each lead,
+  as a figure over a bar, and the share of the warnings at that lead that came true (`live.warning_table.by_lead`, the
+  scorer's own counts; 43% the same day to 14% four days ahead on 5 December). Only the leads with a spill. It comes
+  last in the warnings, under its own h3, because the company lines before it have no heading of their own.
+- **Already decided, extended (the reliability tables' bars, "Accuracy page" above).** The warnings by company gain
+  "Spills warned of", each company's share of its spill days warned of, as a figure over a bar, from the two counts
+  beside it.
+- **Already decided, kept ("Method and Accuracy fold their sections on a phone", 4 December).** Below 620 px the
+  sections fold as before. On the wide frame a folded heading stays at the heading size, 20 px (`page.css`), as a row
+  to press, not a 30 px title.
+- **Not built from the mock-up.** Its "Every test, in full" index in place of the sections: folding them on a desktop
+  would reverse the 4 December decision that from 620 px every section is open, and the rail now does the index's work.
+  That is Ethan's call. Its sentence "Warnings that came true stay near half at every lead": the table gives the five
+  figures, and a sentence would need its own rule for when it stopped being true. Its longer lede: the opening
+  paragraph already gives both shares.
+
+Page height at 1,440 px: 20,400 px before, 20,565 after. At 375 px, 6,874 before and 6,905 after: the dots add height
+and the figures on their own, now a full row, give most of it back. No sideways scroll at 320 or 375 px (measured). `tests/site_verification.test.cjs` holds the dots, the lead table, the company shares and the rail, drawn and
+built; `tests/test_site_nav.py` and `tests/test_site_pages.py` the fold and the built page. Checked in headless Chrome at
+320, 375 and 1,440 px over the live `verification.json` of 5 December. Not checked: Safari, a screen reader, a real phone.
