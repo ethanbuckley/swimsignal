@@ -216,8 +216,8 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
   body { background: var(--card); }
   .top { padding: 0 0 8px; background: var(--card); color: var(--ink); border-bottom: 1px solid var(--line); }
   .top .brand { color: var(--ink); }
-  .top nav { display: none; }
-  main.doc { max-width: none; padding: 16px 0 0; }
+  .top nav, .rail { display: none; }
+  main.doc, main.doc.wide { max-width: none; padding: 16px 0 0; }
   .site-foot { max-width: none; padding: 0; }
   .summary, .panel { padding-left: 0; padding-right: 0; }
   a { color: var(--ink); text-decoration: none; }
@@ -226,7 +226,7 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
   details::details-content { content-visibility: visible; display: block; }
   details > summary::after { display: none; }
   details.ea-today { display: none; }   /* the EA's panel is an iframe, blank on paper */
-  .week, .wk { print-color-adjust: exact; -webkit-print-color-adjust: exact; }   /* a five-day strip's marks are backgrounds, which a browser drops on paper */
+  .week, .wk, .wk5, .bands, .clear-note i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }   /* a five-day strip's marks are backgrounds, which a browser drops on paper */
   tr, li, dl.fields dd { break-inside: avoid; }
   h2, h3 { break-after: avoid; }
 }
@@ -275,3 +275,89 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
   .sec-all { display: block; margin: 12px 0; }
   .sec-all button { padding: 8px 0; border: 0; background: none; color: var(--brand); font: inherit; font-size: var(--fs-note); text-decoration: underline; cursor: pointer; }
 }
+
+/* A wide prose page, About first (docs/DESIGN.md, "About on the wide frame", 5 December 2026). The 1,180 px frame
+   Layout gave About and the foot: the opening across it, a place's own page beside the words from 960 px; then the text
+   at 720 px with a contents rail beside it from 1,100 px. Section headings at the figure's 30 px under an ink rule, so
+   the page reads as parts; h3 at the heading size. Facts a reader looks for are figures, a 30 px number over a line. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* the app's own (index.html) */
+main.doc.wide, body.wide .site-foot { max-width: 1180px; }
+@media (min-width: 960px) { main.doc.wide { padding: 56px 32px 72px; } body.wide .site-foot { padding-left: 32px; padding-right: 32px; } }
+main.doc.wide h2 { font-size: var(--fs-level); line-height: 1.15; border-top: 1px solid var(--ink); padding-top: 14px; margin: 64px 0 16px; }
+main.doc.wide h3 { font-size: var(--fs-head); line-height: 1.25; margin: 40px 0 8px; }
+.opening { display: grid; gap: 32px 48px; align-items: start; }
+@media (min-width: 960px) { .opening { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .opening .lead { max-width: 30em; } }
+.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0 0 20px; }
+@media (min-width: 620px) { .figs { grid-template-columns: repeat(4, minmax(0, 1fr)); } .figs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 480px; } }
+.figs > div { border-top: 1px solid var(--line); padding-top: 12px; }
+.figs dt { font: 600 var(--fs-level)/1.1 var(--font-text); font-variant-numeric: tabular-nums lining-nums; }
+.figs dd { margin: 4px 0 16px; font-size: var(--fs-note); line-height: 1.4; color: var(--muted); }
+/* The place: its photo, name, five days and headline on the page's one white surface, as its own page shows them. */
+figure.place { margin: 0; }
+.place-card { background: var(--card); border-radius: var(--radius); padding: 16px; }
+.place-card img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); }
+.place-name { margin: 14px 0 0; font: 600 var(--fs-head)/1.25 var(--font-display); }
+.place-name a { color: var(--ink); text-decoration: none; }
+.place-name a:hover { text-decoration: underline; }
+.wk5 { list-style: none; padding: 0; margin: 14px 0 12px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+:where(main.doc) .wk5 li { margin: 0; }
+.wk5 li { font-size: var(--fs-meta); line-height: 1.3; font-weight: 600; }
+.wk5 i { display: block; height: 4px; margin: 4px 0; background: var(--unknown); }
+.wk5 b { color: var(--k-na); }
+/* Under 400 px five columns leave "Moderate" no room (it ran into the next day at 320 px): a row a day, as the app's. */
+@media (max-width: 399px) {
+  .wk5 { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .wk5 li { display: grid; grid-template-columns: 36px minmax(0, 1fr) 76px; align-items: center; gap: 10px; }
+  .wk5 i { margin: 0; }
+}
+.place-head { margin: 0; font: 700 var(--fs-head)/1.25 var(--font-text); color: var(--k-na); }
+:is(.wk5 .low, .bands .low) i { background: var(--low); }        :is(.wk5 .low b, .bands .low b, .place-head.low) { color: var(--k-low); }
+:is(.wk5 .moderate, .bands .moderate) i { background: var(--moderate); } :is(.wk5 .moderate b, .bands .moderate b, .place-head.moderate) { color: var(--k-moderate); }
+:is(.wk5 .high, .bands .high) i { background: var(--high); }      :is(.wk5 .high b, .bands .high b, .place-head.high) { color: var(--k-high); }
+:is(.wk5 .veryhigh, .bands .veryhigh) i { background: var(--veryhigh); } :is(.wk5 .veryhigh b, .bands .veryhigh b, .place-head.veryhigh) { color: var(--k-veryhigh); }
+.wk5 .clear i { background: var(--clear); } :is(.wk5 .clear b, .place-head.clear) { color: var(--k-clear); }
+figure.place figcaption { margin-top: 10px; font-size: var(--fs-meta); line-height: 1.45; color: var(--muted); }
+figure.place figcaption a { color: var(--muted); }
+/* The text and its rail. */
+.wide-body { display: grid; gap: 0 64px; }
+.rail { display: none; }
+@media (min-width: 1100px) {
+  .wide-body { grid-template-columns: minmax(0, 720px) minmax(0, 1fr); }
+  .rail { display: block; grid-column: 2; grid-row: 1; position: sticky; top: 24px; align-self: start; margin-top: 64px; padding-top: 14px; border-top: 1px solid var(--line); font-size: var(--fs-note); }
+  .wide-text { grid-column: 1; grid-row: 1; }
+}
+.rail p { margin: 0 0 8px; font-weight: 600; }
+.rail ul { list-style: none; padding: 0; margin: 0; }
+:where(main.doc) .rail li { margin: 0 0 6px; }
+/* How it works: four steps, two to a row from 620 px; a day's level as rows; the spill risk's bands drawn. */
+.steps { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 0 32px; counter-reset: step; }
+@media (min-width: 620px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+:where(main.doc) .steps li { margin: 0; }
+.steps li { counter-increment: step; border-top: 1px solid var(--line); padding: 12px 0 16px; }
+.steps li::before { content: counter(step); display: block; margin-bottom: 4px; font: 600 var(--fs-head)/1 var(--font-text); color: var(--brand); }
+.steps b { display: block; }
+.rows { margin: 0 0 20px; display: grid; gap: 0 32px; }
+@media (min-width: 620px) { .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rows > div { border-top: 1px solid var(--line); padding: 10px 0 14px; }
+.rows dt { font-weight: 600; }
+.rows dd { margin: 2px 0 0; font-size: var(--fs-note); line-height: 1.45; }
+figure.bands { margin: 0 0 16px; }
+figure.bands figcaption { margin-bottom: 8px; font-size: var(--fs-meta); color: var(--muted); }
+.bands ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 15fr 25fr 30fr 30fr; gap: 3px; font-size: var(--fs-meta); line-height: 1.35; color: var(--muted); }
+:where(main.doc) .bands li { margin: 0; }
+.bands i { display: block; height: 8px; margin-bottom: 6px; }
+.bands b { display: block; font-size: var(--fs-note); }
+@media (max-width: 539px) { .bands ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } }   /* a 15% band is too narrow for its word on a phone */
+.clear-note i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--clear); }
+/* What it cannot see: two columns between hairlines, the last line, on what "low" means, across both and larger. */
+ul.cannot { list-style: none; padding: 0; display: grid; gap: 0 32px; }
+@media (min-width: 620px) { ul.cannot { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+:where(main.doc) ul.cannot li { margin: 0; }
+ul.cannot li { border-top: 1px solid var(--line); padding: 10px 0 14px; font-size: var(--fs-note); line-height: 1.45; }
+ul.cannot li:last-child { grid-column: 1 / -1; font-size: var(--fs-head); line-height: 1.4; }
+/* Short sections side by side: testing, contact and, with tips on, support. */
+.tiles { display: grid; gap: 0 32px; margin-top: 64px; }
+@media (min-width: 620px) { .tiles { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
+main.doc.wide .tiles h2 { font-size: var(--fs-head); line-height: 1.25; border-top-color: var(--line); padding-top: 12px; margin: 0 0 6px; }
+.tiles p { font-size: var(--fs-note); line-height: 1.45; }
+main.doc.wide section[id], .tiles { scroll-margin-top: 16px; }

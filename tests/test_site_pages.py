@@ -335,12 +335,55 @@ def test_the_build_draws_the_share_cards_from_this_runs_levels(tmp_path):
     assert bs.write_spot_cards(tmp_path, None, gen) == {}   # nonsense in: nothing, no exception
 
 
+# About's opening place (5 Dec 2026): a river spot as levels.js reads one, low but for a high Thursday.
+ABOUT_SPOT = {"id": "avon-warleigh-weir", "name": "River Avon, Warleigh Weir, Bath", "kind": "river", "source": "curated",
+              "upstream_summary": {"overflows": 3}, "location": {"mode": "river"}, "now": {"label": "low", "discharging_upstream": 0},
+              "contributors": [], "days": [{"date": d, "risk": 0.5 if i == 2 else 0.01, "label": "high" if i == 2 else "low"}
+                                           for i, d in enumerate(["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"])]}
+ABOUT_PHOTO = {"file": "geograph-7215142.jpg", "w": 640, "h": 480, "topic": "overview", "status": "historical",
+               "caption": "Warleigh Weir on the River Avon, looking south-south-east.", "credit": "Rod Allday", "taken": "2022-06-21",
+               "source": "https://www.geograph.org.uk/photo/7215142", "licence": "https://creativecommons.org/licenses/by-sa/2.0/"}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="the prerender runs the page's own scripts in Node")
+def test_about_opens_on_a_place_as_its_own_page_drew_it(tmp_path):
+    """The figure beside About's opening: the place's photo, with its headline and five days read from its own page's
+    prerendered opening, so the two cannot say different things. Without that opening, the photo and its link alone;
+    without the place or its photo, nothing."""
+    bs = _build_site()
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "spots.json").write_text(json.dumps({"generated_at": "2026-09-29T08:00:00+01:00", "spots": [ABOUT_SPOT]}))
+    tops, issued = bs.prerender_spots(tmp_path, "https://example.org/"), bs.built_issue_time(tmp_path)
+    r = {**ABOUT_SPOT, "guide": {"photos": [ABOUT_PHOTO]}}
+    fig = bs.about_place(r, tops[bs.ABOUT_PLACE], issued)
+    assert fig.startswith('<figure class="place"><div class="place-card"><a href="spot/avon-warleigh-weir/"><img src="guides/photos/geograph-7215142.jpg" '
+                          'width="640" height="480" alt="Warleigh Weir on the River Avon, looking south-south-east."></a>')
+    assert re.findall(r'<li class="([a-z]+)">', fig) == ["low", "low", "high", "low", "low"]
+    assert '<span class="sr">Thursday 1 October: high risk.</span><span aria-hidden="true">Thu</span>' in fig
+    assert '<p class="place-head low">Low risk from sewage spills</p>' in fig   # the page's own headline, word for word
+    assert "What its page said when the forecast was issued, at 08:00 on Tuesday 29 September 2026." in fig
+    assert ('Photo 21 Jun 2022, Rod Allday, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, '
+            '<a href="https://www.geograph.org.uk/photo/7215142">Geograph</a>.</figcaption>') in fig
+    bare = bs.about_place(r, None, None)
+    assert "wk5" not in bare and "place-head" not in bare and "Its page has the five-day forecast." in bare
+    assert bs.about_place(None, None, issued) == "" and bs.about_place(ABOUT_SPOT, tops[bs.ABOUT_PLACE], issued) == ""
+    # In the build: the slot is filled once, or goes.
+    bs.write_pages(tmp_path, [r], root="https://example.org/")
+    about = (tmp_path / "about.html").read_text()
+    assert about.count('<figure class="place">') == 1 and "ABOUT_PLACE" not in about
+    bs.write_pages(tmp_path, SPOTS[:1], root="https://example.org/")
+    about = (tmp_path / "about.html").read_text()
+    assert '<figure class="place">' not in about and "ABOUT_PLACE" not in about
+
+
 def test_about_page_counts_this_builds_spots_and_links_work_on_the_static_site(tmp_path):
     bs = _build_site()
     spots = [{**SPOTS[0], "source": "designated"}, {**SPOTS[1], "source": "curated"}]
     bs.write_pages(tmp_path, spots, root="https://example.org/")
     about = (tmp_path / "about.html").read_text()
-    assert '<span id="n-spots">2</span> spots, <span id="n-bw">1</span> of them designated' in about
+    # The counts as About's opening figures (5 Dec 2026): the spots, then how many are designated bathing waters.
+    assert ('<dt><span id="n-spots">2</span></dt><dd>river and lake spots</dd></div>\n'
+            '<div><dt><span id="n-bw">1</span></dt><dd>of them designated bathing waters</dd>') in about
     # The pages' absolute links (written for the FastAPI server, removed 20 Oct 2026) become the static
     # site's relative files, on every page.
     for name in ["about.html", "verification.html", "terms.html", "privacy.html", "testing.html", "feedback.html", "methods.html", "coverage.html", "clubs.html"]:

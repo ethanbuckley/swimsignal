@@ -4519,3 +4519,39 @@ rather than more evidence panels.
 
 Checked at 375 px and 1,024 px on Amble Links, Porlock Weir and Porthleven Sands. `tests/test_tide_stream.py` holds
 the sums, the words, the section and its place on the page.
+
+## About on the wide frame (5 December 2026)
+
+Ethan, 5 December: About, Accuracy and For organisations "read like PDFs". The review measured why: one 720 px column at
+every width, so half a 1,440 px screen was empty; section headings at 20 px, the lede's size and 3 px over the body, so a
+page read as one run of text; no picture on 10 of the 12 prose pages, and About never showed the product; "How it works"
+one 233-word paragraph. Mock-ups of all three pages were drawn on a canvas; Ethan chose to build About first, with the
+30 px headings. The other pages follow one at a time.
+
+- **Reverses "Type" (1 October): a prose h2 at 20 px.** On a page with `main.doc.wide` (About alone so far) a section
+  heading is 30 px (`--fs-level`, the figure's size: no new size) under an ink rule, and an h3 20 px. At 20 px an h2 could
+  not be told from the lede. The other prose pages keep 20 px until each moves to the wide frame.
+- **Already decided, followed ("Layout": About and the foot share the 1,180 px frame, About's text at 720 px).** The
+  opening runs across the frame; the text stays 720 px; About's foot takes the frame too.
+- **New.** A contents rail beside the text from 1,100 px ("On this page"), sticky, between hairlines. Hidden on phones
+  and on paper.
+- **New.** The opening shows a real place: Warleigh Weir's photo, and its headline and five days as its own page drew
+  them when the forecast was issued, read from that page's prerendered opening (`build_site.about_place`), so About and
+  the place cannot differ. The caption gives the issue time and says it changes with each forecast; days are named, never
+  "Today", because the page is read after it was built. Without the prerender, the photo and its link alone. It is the
+  page's one white surface.
+- **Already decided on Accuracy, extended.** Facts a reader looks for are figures, 30 px over a line: the spot count, the
+  designated bathing waters, 5 days, Free. "How good it is" gives the share of spills warned of and of warnings that came
+  true as two figures from the live table, and its words then leave those two shares out, so each is said once.
+- **New for prose pages.** "How it works" is four numbered steps, two to a row from 620 px, then "A day's level" as four
+  rows, the sewage spill risk's bands drawn (levels.js `SPILL_CUTS`: under 15, 15 to 40, 40 to 70, 70 and over), and the
+  "No monitored overflow found upstream" note with its teal dot. No sentence was dropped; the old paragraph's facts are
+  all in the steps and rows.
+- **New.** "What it cannot see" is two columns between hairlines, the line on what "low" means across both at 20 px. Its
+  items are unchanged, word for word (`tests/site_record.test.cjs`).
+- **New.** Testing, contact and, with tips on, support sit side by side as short sections with 20 px headings.
+- Not built from the mock-up: a photo of Ethan in "Who runs it" (none given), and a "Counted" column beside "What it
+  cannot see", which would have said How it works again.
+
+`tests/test_site_pages.py` holds the figure and its fallbacks; `tests/test_profile_pages.py` the two figures and the
+words without them. Checked at 320, 375 and 1,440 px.
