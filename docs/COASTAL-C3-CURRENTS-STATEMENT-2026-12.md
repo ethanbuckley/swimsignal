@@ -93,3 +93,37 @@ sample result.
 Coefficients (intercept, base logit, arrive, miss): enterococci −0.259, 0.924, 0.029, −0.047; E. coli −0.610, 0.827,
 0.616, −0.586. Without direction (intercept, base logit, all hours): enterococci −0.276, 0.921, −0.013; E. coli
 −0.694, 0.796, −0.257. No 2025 sample had been scored when this was pushed.
+
+## The 2025 read, 5 December 2026: not shown
+
+Scored once (`docs/coastal-c3/result.json`, `reads.jsonl`) on 6,578 samples of 2025 at the frozen file above; 834 rows
+had arriving hours and 1,589 missing hours.
+
+| | Over the line | AUC, rain model | AUC, C3 | C3 minus rain model (95%) | C3 minus spills without direction (95%) |
+|---|---|---|---|---|---|
+| **Enterococci over 185 (primary)** | 201 | 0.8031 | 0.8029 | **−0.0002 (−0.0017 to 0.0014)** | −0.0001 (−0.0013 to 0.0012) |
+| E. coli over 500 | 84 | 0.8446 | 0.8116 | −0.0330 (−0.0653 to −0.0068) | −0.0264 (−0.0454 to −0.0124) |
+
+**Verdict: not shown.** 201 samples over the line, against a floor of 150, and an interval two thousandths wide
+around zero. Splitting spill hours by where the modelled current carried them changed the order of the enterococci
+samples by nothing that can be measured. Spills without direction did no better (−0.0001, −0.0007 to 0.0004).
+
+Reported, deciding nothing:
+
+- **E. coli got worse**, and the interval is wholly below zero. Its coefficients were large (arrive 0.616, miss
+  −0.586) and came from 41 samples over the line in two months. They did not hold in 2025. That is what a fit on
+  noise looks like; it is not evidence that arriving water lowers risk.
+- **Within-beach rank correlation with the count:** 0.262 for C1e and 0.260 for C3; 0.232 for C1 and 0.203 for C3.
+- **Brier, enterococci:** −0.00002 (−0.00015 to 0.00012).
+
+**What it means.** With C2, this is two held-out reads, on different seasons and coasts, in which recorded spills
+near a beach add no order beyond rain: counted by distance (C2) or by drift on a 1.5 km surface current (C3). Rain
+over 24 and 72 hours already says what these records say.
+
+**What it does not mean.** It does not show that sewage does not reach beaches, or that currents do not matter. The
+limits above stand: one cell's current for the whole path, no surf zone, positions that are not always the pipe's
+end, and a fit on two months. A finer model might find what this did not. Nothing here supports building one now.
+
+**What follows** (the statement's third row). The coastal spill line closes with C2 and C3 as its evidence. No C3
+log is built for 2027. Beach work rests on rain: C1 and C1e on forecast rain
+(`docs/COASTAL-C1-LEADS-STATEMENT-2026-12.md`), then their 2027 shadows.

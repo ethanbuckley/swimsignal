@@ -4215,7 +4215,7 @@
    "verdict": "Supported on unseen seasons. Frozen on 2022-26 before any older sample was fetched, C1 (site, month, last sample, ERA5-Land rain over 24 and 72 hours) beat the same model without rain on 65,350 English samples 2012-21 at 403 beaches: Brier difference -0.00041 (-0.00084 to -0.00012), 9 of 10 seasons, AUC 0.786 against 0.665. On 7,019 Welsh and Northern Irish samples 2023-26 it never saw, it ordered each beach's samples at 0.303 (0.245 to 0.338); rain added +0.122. On 24,413 Irish samples 2014-26 at 210 beaches it never saw, it ordered each beach's samples at 0.320 (0.274 to 0.356); rain added +0.083.",
    "scope": "Statutory bathing-water samples, May to September, E. coli over 500. ERA5-Land is a reanalysis, not issue-time rain. Brier skill against the pooled rate is 2.9%, so it supports past samples by rain, not a chance for today. Northern Irish and Irish sample times assumed midday.",
    "stage": "development",
-   "stage_note": "Results recorded in #760 and the ANYWATER-IE statement. Past samples by rain are on English, Welsh, Northern Irish (#764) and Irish coast and estuary cards (#766), and, counted over 900 and not tested, on 14 inland cards in the Republic, Wales and Northern Ireland (#769). Today's rain beside them on Welsh, Northern Irish and Irish cards from 28 Nov (#774). C1e, the same form frozen for enterococci over 185, scored once on the same 65,350 samples on 4 Dec 2026: Brier difference -0.00093 (-0.00158 to -0.00042), 9 of 10 seasons (development evidence: pooled after-rain shares had been seen). C2 (recorded spill hours within 5 km added to C1 and C1e, held-out read 4 Dec 2026 on 4,401 samples at three companies' beaches, 2020-23): not shown, AUC difference -0.0014 (-0.0111 to 0.0087).",
+   "stage_note": "Results recorded in #760 and the ANYWATER-IE statement. Past samples by rain are on English, Welsh, Northern Irish (#764) and Irish coast and estuary cards (#766), and, counted over 900 and not tested, on 14 inland cards in the Republic, Wales and Northern Ireland (#769). Today's rain beside them on Welsh, Northern Irish and Irish cards from 28 Nov (#774). C1e, the same form frozen for enterococci over 185, scored once on the same 65,350 samples on 4 Dec 2026: Brier difference -0.00093 (-0.00158 to -0.00042), 9 of 10 seasons (development evidence: pooled after-rain shares had been seen). C2 (recorded spill hours within 5 km added to C1 and C1e, held-out read 4 Dec 2026 on 4,401 samples at three companies' beaches, 2020-23): not shown, AUC difference -0.0014 (-0.0111 to 0.0087). C3 (the same spills split by drift on Copernicus AMM15 1.5 km currents, fitted Aug-Sep 2024, read once on 2025, 5 Dec 2026): not shown, AUC difference -0.0002 (-0.0017 to 0.0014). The coastal spill line is closed.",
    "next": "C1 by lead time on archived forecast rain for 2024-26 (statement and frozen refit 4 Dec 2026): scored once when the fetch completes, about 8 Dec 2026. The 2027 shadow logs from 1 May 2027 (protocol written 28 Nov, #775); judged on or after 15 Oct 2027. A frozen-model read of C1's order on the 2027 inland seasons at the 900 line. C1e's own 2027 shadow (protocol 4 Dec 2026) logs beside C1's from 1 May 2027; judged on or after 15 Oct 2027.",
    "records": [
     {
@@ -4260,6 +4260,10 @@
     },
     {
      "doc": "docs/COASTAL-C2-SPILLS-STATEMENT-2026-12.md",
+     "quote": "**Verdict: not shown.**"
+    },
+    {
+     "doc": "docs/COASTAL-C3-CURRENTS-STATEMENT-2026-12.md",
      "quote": "**Verdict: not shown.**"
     }
    ],
