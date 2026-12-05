@@ -1,0 +1,276 @@
+{
+ "commit": "d5811d878b25af2d9e28db43033dadc5fc8006b9",
+ "ecoli": {
+  "South West": {
+   "auc_base": 0.870515055998927,
+   "auc_c2": 0.8716551539132185,
+   "auc_difference": 0.0011400979142914824,
+   "auc_interval": [
+    -0.005620524704086391,
+    0.010644463033610605
+   ],
+   "brier_base": 0.005238649104596385,
+   "brier_c2": 0.00529087512642285,
+   "brier_difference": 5.222602182646495e-05,
+   "brier_interval": [
+    -1.2569901996323803e-06,
+    0.00013119335989401668
+   ],
+   "exceedances": 13,
+   "rank_within_base": 0.05010932706064268,
+   "rank_within_c2": 0.05509606796575361,
+   "rows": 2307,
+   "rows_with_near_spill": 140,
+   "rows_with_ring_spill": 292,
+   "sites": 150,
+   "weeks": 20
+  },
+  "Wessex": {
+   "exceedances": 1,
+   "rows": 620,
+   "sites": 45
+  },
+  "Yorkshire": {
+   "exceedances": 2,
+   "rows": 325,
+   "sites": 18
+  },
+  "all": {
+   "auc_base": 0.848945457354759,
+   "auc_c2": 0.8479797589616811,
+   "auc_difference": -0.0009656983930779184,
+   "auc_interval": [
+    -0.00708189903431071,
+    0.007701622683999161
+   ],
+   "brier_base": 0.004680927469727241,
+   "brier_c2": 0.0047227751049021055,
+   "brier_difference": 4.184763517486433e-05,
+   "brier_interval": [
+    -3.3298864580473905e-06,
+    0.00010202076223117629
+   ],
+   "exceedances": 16,
+   "rank_within_base": 0.06274796773168465,
+   "rank_within_c2": 0.06912280049802577,
+   "rows": 3252,
+   "rows_with_near_spill": 199,
+   "rows_with_ring_spill": 398,
+   "sites": 213,
+   "weeks": 20
+  },
+  "gap": {
+   "gap": -0.0012567215130560808,
+   "interval": [
+    -0.009559848027334577,
+    0.01017687870624968
+   ],
+   "table": {
+    "near": {
+     "expected": 0.016657869563470065,
+     "rows": 199,
+     "seen": 0.005025125628140704
+    },
+    "none": {
+     "expected": 0.007064344591277297,
+     "rows": 2770,
+     "seen": 0.003971119133574007
+    },
+    "ring_only": {
+     "expected": 0.01336310387553171,
+     "rows": 283,
+     "seen": 0.014134275618374558
+    }
+   }
+  },
+  "spills": {
+   "South West": {
+    "overflows": 773,
+    "sites": 150,
+    "sites_with_none_within_5km": 8
+   },
+   "Wessex": {
+    "overflows": 765,
+    "sites": 45,
+    "sites_with_none_within_5km": 7
+   },
+   "Yorkshire": {
+    "overflows": 1633,
+    "sites": 18,
+    "sites_with_none_within_5km": 0
+   }
+  }
+ },
+ "enterococci": {
+  "South West": {
+   "auc_base": 0.8893002422414188,
+   "auc_c2": 0.8943050413638649,
+   "auc_difference": 0.005004799122446113,
+   "auc_interval": [
+    -0.007893828449107108,
+    0.021469975314938935
+   ],
+   "brier_base": 0.015173685460574656,
+   "brier_c2": 0.015279896639379023,
+   "brier_difference": 0.0001062111788043673,
+   "brier_interval": [
+    -0.00017988209430882724,
+    0.0003900639393752022
+   ],
+   "exceedances": 39,
+   "rank_within_base": 0.07119051764085531,
+   "rank_within_c2": 0.07895013652783599,
+   "rows": 2283,
+   "rows_with_near_spill": 137,
+   "rows_with_ring_spill": 286,
+   "sites": 150,
+   "weeks": 20
+  },
+  "Wessex": {
+   "auc_base": 0.8956157862407862,
+   "auc_c2": 0.8947711916461916,
+   "auc_difference": -0.0008445945945946276,
+   "auc_interval": [
+    -0.00485353139436861,
+    0.0019791022469594875
+   ],
+   "brier_base": 0.031177944809344042,
+   "brier_c2": 0.03150276843676005,
+   "brier_difference": 0.0003248236274160099,
+   "brier_interval": [
+    -0.00010443111015353253,
+    0.0007839677186269571
+   ],
+   "exceedances": 22,
+   "rank_within_base": 0.19015909194628128,
+   "rank_within_c2": 0.18787351245300565,
+   "rows": 614,
+   "rows_with_near_spill": 24,
+   "rows_with_ring_spill": 42,
+   "sites": 45,
+   "weeks": 20
+  },
+  "Yorkshire": {
+   "auc_base": 0.8959761549925485,
+   "auc_c2": 0.8810730253353204,
+   "auc_difference": -0.014903129657228065,
+   "auc_interval": [
+    -0.037500689845474694,
+    -0.0013850213850213175
+   ],
+   "brier_base": 0.029424168536448705,
+   "brier_c2": 0.029883432674885333,
+   "brier_difference": 0.00045926413843662764,
+   "brier_interval": [
+    -0.0002047052692700265,
+    0.0012458238025313867
+   ],
+   "exceedances": 11,
+   "rank_within_base": 0.13912330004393764,
+   "rank_within_c2": 0.18460364474104693,
+   "rows": 316,
+   "rows_with_near_spill": 29,
+   "rows_with_ring_spill": 55,
+   "sites": 18,
+   "weeks": 20
+  },
+  "all": {
+   "auc_base": 0.8981061410025116,
+   "auc_c2": 0.8991275779122007,
+   "auc_difference": 0.001021436909689033,
+   "auc_interval": [
+    -0.0073523100078648285,
+    0.01315780812588646
+   ],
+   "brier_base": 0.01963361944505041,
+   "brier_c2": 0.019816330088122235,
+   "brier_difference": 0.00018271064307182408,
+   "brier_interval": [
+    -0.00010787501273171532,
+    0.00047946705248745137
+   ],
+   "exceedances": 72,
+   "rank_within_base": 0.10434541780269196,
+   "rank_within_c2": 0.1135567754450629,
+   "rows": 3213,
+   "rows_with_near_spill": 190,
+   "rows_with_ring_spill": 383,
+   "sites": 213,
+   "weeks": 20
+  },
+  "gap": {
+   "gap": 0.006865233549661627,
+   "interval": [
+    -0.015939867242631914,
+    0.03778641681852127
+   ],
+   "table": {
+    "near": {
+     "expected": 0.04325034181657357,
+     "rows": 190,
+     "seen": 0.03684210526315789
+    },
+    "none": {
+     "expected": 0.025701817752352064,
+     "rows": 2747,
+     "seen": 0.019657808518383692
+    },
+    "ring_only": {
+     "expected": 0.03405704537586218,
+     "rows": 276,
+     "seen": 0.03985507246376811
+    }
+   }
+  },
+  "spills": {
+   "South West": {
+    "overflows": 773,
+    "sites": 150,
+    "sites_with_none_within_5km": 8
+   },
+   "Wessex": {
+    "overflows": 765,
+    "sites": 45,
+    "sites_with_none_within_5km": 7
+   },
+   "Yorkshire": {
+    "overflows": 1633,
+    "sites": 18,
+    "sites_with_none_within_5km": 0
+   }
+  }
+ },
+ "frozen_sha256": "23163357d8614c24fec155ebf6ea7398527449b5ee607e64ae8747cc377ca4a0",
+ "lead": "does not stand",
+ "order": "could not judge",
+ "read_at": "2026-12-05T01:44:06+00:00",
+ "spill_fetch": {
+  "South West": {
+   "count_asked": 17442,
+   "first_start": "2026-04-26 10:30:21+00:00",
+   "ids": 773,
+   "last_end": "2026-10-01 00:30:23+00:00",
+   "layer": "https://services-eu1.arcgis.com/XxS6FebPX29TRGDJ/arcgis/rest/services/South_West_Water_Storm_Overflow_EDM_Monthly/FeatureServer/0",
+   "modified": 1796144008684,
+   "rows_read": 17442
+  },
+  "Wessex": {
+   "count_asked": 8154,
+   "first_start": "2026-04-27 00:00:00+00:00",
+   "ids": 765,
+   "last_end": "2026-09-30 22:40:00+00:00",
+   "layer": "https://services.arcgis.com/3SZ6e0uCvPROr4mS/arcgis/rest/services/Wessex_Water_Event_Duration_Monitoring_2026_view2/FeatureServer/0",
+   "modified": 1796310323623,
+   "rows_read": 8154
+  },
+  "Yorkshire": {
+   "count_asked": 10381,
+   "first_start": "2026-04-21 14:15:00+00:00",
+   "ids": 1633,
+   "last_end": "2026-09-30 10:30:00+00:00",
+   "layer": "https://services-eu1.arcgis.com/1WqkK5cDKUbF0CkH/arcgis/rest/services/Event%20Duration%20Monitoring%20History/FeatureServer/0",
+   "modified": 1796310196456,
+   "rows_read": 10381
+  }
+ }
+}
