@@ -233,7 +233,12 @@ def _point(tmp_path, monkeypatch):
 
 
 def test_the_published_forecast_and_the_rain_requests_do_not_change(tmp_path, monkeypatch):
+    from dipcast.model import forecast
     run = _point(tmp_path, monkeypatch)
+    # One clock for both runs: forecast_point reads its own, and a minute passing between them moved clears_at
+    # (16:22 against 16:23 on #849's run, 5 Dec 2026). Only here: the switch test below tells its runs apart by issue time.
+    issued = pd.Timestamp.now(tz=forecast.LOCAL_TZ)
+    monkeypatch.setattr(forecast, "_now", lambda: issued)
     off, n_off = run({})
     on, n_on = run({k: _ByStatus() for k in ls.LEADS})
     assert n_on == n_off                     # the shadow asks for no rain of its own
