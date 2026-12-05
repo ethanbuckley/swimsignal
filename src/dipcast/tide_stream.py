@@ -1,6 +1,6 @@
 """The tide's stream off a beach, on its water page: which way the sea is moving and how fast, through the next day.
 
-The numbers are data/raw/tide_streams.json (scripts/make_tide_streams.py): for each English and Welsh coastal bathing water, the
+The numbers are data/raw/tide_streams.json (scripts/make_tide_streams.py): for each coastal bathing water in England, Wales, Scotland and Ireland, the
 tide's waves fitted to the Copernicus Marine model's hourly surface current at the sea square nearest its sampling
 point. From them the stream at any hour is a sum, with no request. The build works out the next HOURS hours in
 STEP-minute steps; the page's script only reads the clock and picks the step.
@@ -150,8 +150,8 @@ def section(site_id: str, now: datetime) -> list[str]:
         return []
     head = "<h2>The tide's stream off this beach</h2>"
     where = "under 1 km" if fit["km"] < 1 else f"about {fit['km']:.0f} km"
-    note = (f'The tide\'s stream {where} off the sampling point, worked out by SwimSignal from seven months of hourly '
-            "currents in the Copernicus Marine model of the seas round Britain, which works in 1.5&nbsp;km squares. "
+    note = (f'The tide\'s stream {where} off this beach, worked out by SwimSignal from seven months of hourly '
+            "currents in the Copernicus Marine model of the seas round Britain and Ireland, which works in 1.5&nbsp;km squares. "
             "Tide only: wind, waves and rivers move the water too. It does not show rip currents or the water at the "
             "shore, and it is not advice that the sea is safe.")
     if fit["p95"] < QUIET:

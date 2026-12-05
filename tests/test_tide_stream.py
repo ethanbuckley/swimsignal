@@ -59,7 +59,7 @@ def test_the_section_draws_the_stream_and_says_what_it_is_not(doc):
     data = json.loads(re.search(r"data-ts='([^']+)'", html).group(1))
     assert data["t0"] == int(datetime(2026, 12, 5, 4, 0, tzinfo=UTC).timestamp()) and data["step"] == 600
     assert len(data["s"]) == len(data["b"]) == 181 and max(data["s"]) == pytest.approx(0.5, abs=0.01)
-    assert "at 04:00 on Saturday" in html and "under 1 km off the sampling point" in html
+    assert "at 04:00 on Saturday" in html and "under 1 km off this beach" in html
     assert html.count("<li><b>") == 4 and "<b>Fastest</b>" in html and "hardly moving" in html
     assert "Tide only" in html and "rip currents" in html and "not advice that the sea is safe" in html
     assert "Generated using E.U. Copernicus Marine Service Information" in html and "10.48670/moi-00054" in html
@@ -95,7 +95,7 @@ def test_the_file_on_disk_is_whole(monkeypatch):
     monkeypatch.setattr(ts, "_doc", None)
 
 
-def test_english_and_welsh_beach_pages_carry_it_and_others_do_not(doc):
+def test_a_page_carries_it_only_when_its_water_is_on_file(doc):
     from dipcast import water_pages
     fixture = json.loads((ts.FILE.parents[2] / "tests" / "fixtures" / "water_pages.json").read_text())
     site = fixture["coastal"]["sites"][0]
@@ -108,6 +108,8 @@ def test_english_and_welsh_beach_pages_carry_it_and_others_do_not(doc):
     wales = fixture["wales"]["sites"][0]
     d["sites"][wales["id"]] = d["sites"][site["id"]]
     assert "The tide's stream off this beach" in water_pages.page("wales", wales, fixture["wales"], "", now=NOW)
-    scot = fixture["scotland"]["sites"][0]
-    d["sites"][scot["id"]] = d["sites"][site["id"]]
-    assert "tide's stream off this beach" not in water_pages.page("scotland", scot, fixture["scotland"], "", now=NOW)
+    for nation in ("scotland", "ireland", "northern_ireland"):
+        other = fixture[nation]["sites"][0]
+        assert "tide's stream off this beach" not in water_pages.page(nation, other, fixture[nation], "", now=NOW)
+        d["sites"][other["id"]] = d["sites"][site["id"]]
+        assert "The tide's stream off this beach" in water_pages.page(nation, other, fixture[nation], "", now=NOW)
