@@ -67,9 +67,13 @@ def path(site: dict) -> str:
 
 
 def row_link(site: dict) -> list[str]:
-    """The last line of a directory row on the coverage page: the link to the water's own page, as a list of one, or
-    none where the id cannot be a folder name. The row's name stays the link to the official page."""
-    return [f'<a class="own-page" href="{escape(path(site), quote=True)}">This water\'s own page</a>'] if has_page(site) else []
+    """The last lines of a directory row on the coverage page: the tide's stream where the water's page draws it
+    (tide_stream.row_line), then the link to the water's own page. None where the id cannot be a folder name. The
+    row's name stays the link to the official page."""
+    if not has_page(site):
+        return []
+    return [*tide_stream.row_line(site["id"], path(site)),
+            f'<a class="own-page" href="{escape(path(site), quote=True)}">This water\'s own page</a>']
 
 
 def lines(nation: str, site: dict, snapshot: dict) -> list[str]:

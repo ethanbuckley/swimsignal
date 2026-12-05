@@ -4870,3 +4870,31 @@ Page height at 1,440 px: 20,400 px before, 20,565 after. At 375 px, 6,874 before
 and the figures on their own, now a full row, give most of it back. No sideways scroll at 320 or 375 px (measured). `tests/site_verification.test.cjs` holds the dots, the lead table, the company shares and the rail, drawn and
 built; `tests/test_site_nav.py` and `tests/test_site_pages.py` the fold and the built page. Checked in headless Chrome at
 320, 375 and 1,440 px over the live `verification.json` of 5 December. Not checked: Safari, a screen reader, a real phone.
+
+## The tide now, on a beach's row of the coverage page (5 December 2026)
+
+Ethan's yes on 5 December to showing the tide in the beach lists, after "The tide's stream on an English beach's
+page" the same day. A row said nothing about the tide, so the picture was found only by opening a beach's page.
+
+- **New.** One line on a beach's row, above "This water's own page": "Tide now: moving north at 0.6 mph (0.5 knots) ·
+  the next 30 hours". The link goes to the picture on the water's own page (`#tide`, an id the section's heading now
+  has). A search of a directory shows the same rows, so the line is in search results too.
+- **Who gets it.** The rows whose page has the picture get the line (641 on the file of 5 December). The rows whose
+  page says "Hardly any" get "Tide: hardly any stream off this beach", with no script (98). Every other row is
+  unchanged. `tide_stream.row_line` decides it with the same two thresholds as the page's section.
+- **New: one same-origin request.** The numbers are `data/tide_now.json` (197 kB, 36 kB gzipped), asked for when a
+  directory is first opened, never on a visit that opens none. No other site is asked, so rule 8 is unchanged.
+  Without the script, or if the file fails, the line reads "The tide's stream off this beach · the next 30 hours".
+- **Outside `card_lines`.** The line sits with the row's link (`water_pages.row_link`), as "This water's own page"
+  does: the water's page has the section itself, so its "On record" lines do not repeat it.
+- **Already decided, followed.** No level, no colour, the row's plain small text. Speeds in mph first, knots in
+  brackets; under 0.2 mph "hardly moving" with no direction ("The tide's stream", 5 December).
+- **New: three sentences in the page's opening**, after the sentence on the two lines of ours: what the tide line is,
+  "not rip currents and not the water at the shore, and it says nothing about whether to swim", and the Copernicus
+  Marine credit with its DOI, which the licence asks to be on a page that shows the product. The opening keeps the
+  word "safe" out, as `tests/test_rain_history.py` already required, so the page's own sentence is not repeated here.
+
+**Checked:** the coverage page rendered from the live snapshots of 5 December (Wales left out) in the browser pane:
+540 rows carry the line and all 540 were filled; a search for "aber" showed Aberdeen "moving north at 0.6 mph (0.5
+knots)", as its own live page said. `tests/test_tide_stream.py` runs the row's script in Node against the build's
+own sum. Not checked: the built page's styling (the preview had no stylesheet), Safari, a real phone.

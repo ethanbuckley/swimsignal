@@ -148,7 +148,7 @@ def section(site_id: str, now: datetime) -> list[str]:
     fit = doc["sites"].get(site_id)
     if not fit:
         return []
-    head = "<h2>The tide's stream off this beach</h2>"
+    head = '<h2 id="tide">The tide\'s stream off this beach</h2>'
     where = "under 1 km" if fit["km"] < 1 else f"about {fit['km']:.0f} km"
     note = (f'The tide\'s stream {where} off this beach, worked out by SwimSignal from seven months of hourly '
             "currents in the Copernicus Marine model of the seas round Britain and Ireland, which works in 1.5&nbsp;km squares. "
@@ -180,6 +180,61 @@ def section(site_id: str, now: datetime) -> list[str]:
             'The upright line marks the time given above.</figcaption></figure>',
             '<ul class="lines">' + "".join(events) + "</ul>",
             f'<p class="small">{note} {CREDIT}</p>']
+
+
+def row_line(site_id: str, page: str) -> list[str]:
+    """A directory row's tide line on the coverage page, as a list of one, or none where the water's page has no
+    section. `page` is the water's own page. The row's script (ROW_SCRIPT) puts the stream at this minute in
+    `.tide-say`; without it the line is the link to the picture."""
+    fit = read()["sites"].get(site_id)
+    if not fit:
+        return []
+    if fit["p95"] < QUIET:
+        return ["Tide: hardly any stream off this beach"]
+    if fit["r2"] < MIN_R2:
+        return []
+    return [f'<span class="tide-row" data-tide="{escape(site_id, quote=True)}"><span class="tide-say">The tide\'s '
+            f'stream off this beach</span> · <a href="{escape(page, quote=True)}#tide">the next {HOURS} hours</a></span>']
+
+
+def rows_file() -> dict:
+    """site/data/tide_now.json, which the coverage page fetches when a directory is first opened: the waves and
+    each pictured water's numbers, enough for the stream at any minute."""
+    doc = read()
+    return {"t0": doc.get("t0"), "waves": list(doc.get("waves", {}).values()),
+            "sites": {k: [[round(x, 3) for x in f["u"]], [round(x, 3) for x in f["v"]]]
+                      for k, f in doc["sites"].items() if f["p95"] >= QUIET and f["r2"] >= MIN_R2}}
+
+
+# The coverage page's script: the same sum as stream(), and said()'s words after "Tide now:".
+ROW_SCRIPT = """<script>(() => {
+  if (typeof document === 'undefined' || typeof fetch === 'undefined') return;
+  const P = ['north','north-east','east','south-east','south','south-west','west','north-west'];
+  let asked = false;
+  const draw = d => {
+    const h = (Date.now() - Date.parse(d.t0 + 'Z')) / 3600000;
+    const cs = d.waves.map(deg => { const w = deg * Math.PI / 180 * h; return [Math.cos(w), Math.sin(w)]; });
+    for (const row of document.querySelectorAll('.tide-row[data-tide]')) {
+      const f = d.sites[row.dataset.tide]; if (!f) continue;
+      let u = f[0][0], v = f[1][0];
+      cs.forEach(([c, s], k) => { u += f[0][2 * k + 1] * c + f[0][2 * k + 2] * s; v += f[1][2 * k + 1] * c + f[1][2 * k + 2] * s; });
+      const ms = Math.hypot(u, v), b = (Math.atan2(u, v) * 180 / Math.PI + 360) % 360;
+      row.querySelector('.tide-say').textContent = ms < 0.1 ? 'Tide now: hardly moving'
+        : 'Tide now: moving ' + P[Math.round(b / 45) % 8] + ' at ' + (ms * 2.2369).toFixed(1) + ' mph (' + (ms * 1.9438).toFixed(1) + ' knots)';
+    }
+  };
+  const load = async () => {
+    if (asked) return; asked = true;
+    try {
+      const r = await fetch('data/tide_now.json'); if (!r.ok) return;
+      const d = await r.json(); draw(d); setInterval(() => draw(d), 60000);
+    } catch (e) { /* the rows keep their link to the picture */ }
+  };
+  for (const fold of document.querySelectorAll('details.fold')) {
+    if (!fold.querySelector('.tide-row')) continue;
+    if (fold.open) load(); else fold.addEventListener('toggle', () => { if (fold.open) load(); });
+  }
+})();</script>"""
 
 
 # The page's script: the clock picks the step, then the sentence, the dial's arrow and the upright line follow it.

@@ -3864,6 +3864,11 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
             from dipcast.northern_ireland import render as render_ni
             s = re.sub(r'<!-- NI_DIRECTORY -->.*?<!-- END_NI_DIRECTORY -->',
                        lambda _: render_ni(northern_ireland), s, flags=re.S)
+            from dipcast import tide_stream   # the rows' "Tide now" line: its numbers and its script
+            if 'class="tide-row"' in s:
+                (site / "data").mkdir(parents=True, exist_ok=True)
+                (site / "data" / "tide_now.json").write_text(json.dumps(tide_stream.rows_file(), separators=(",", ":")))
+                s = s.replace("</body>", tide_stream.ROW_SCRIPT + "</body>", 1)
         if name == "privacy.html" and ask:
             s = with_ask(s)
         s = with_counter(with_push(s, push, email, push_dates, push_advice, push_clears) if name == "privacy.html" else s, token)
