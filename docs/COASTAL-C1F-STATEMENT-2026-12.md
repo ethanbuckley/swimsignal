@@ -153,3 +153,9 @@ and the 10 km limit; the readings rule; the metric, interval, seed and verdicts;
 ---
 
 *Results go below this line.*
+
+**7 December 2026: stage A frozen.** `data/research/coastal/c1f_frozen.v1.json`, SHA-256
+`5efa86b447f416151a708b8fd91559ac8457fab84a5c2f22aa2e9ebca1f18067`. Fitted by `scripts/coastal_c1/fallen.py fit` on
+the committed 2022 to 2026 table: 32,868 rows at 404 sites, every 06:00 window covered, 499 results over 500. The
+comparator file is `c1_frozen.v1.json`, hash `90b390ba…`, unchanged. No 2012 to 2021 row had been read by this work
+and no 06:00 window computed for one when the file was written and pushed.
