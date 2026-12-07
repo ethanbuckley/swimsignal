@@ -152,6 +152,12 @@ FORECAST_PAST_DAYS = 31   # enough history for the 30-day and API features
 OPEN_METEO_ENSEMBLE = "https://ensemble-api.open-meteo.com/v1/ensemble"
 ENSEMBLE_MODEL = "ukmo_uk_ensemble_2km"
 ENSEMBLE_MEMBERS = 3
+# The headline at these leads (days after the issue day; day 1 on the page is lead 0) is the members' mean: each
+# overflow's calibrated chance is the mean of the ENSEMBLE_MEMBERS members' chances, where the build has members and
+# the row has all of them finite, and the single forecast's elsewhere. The D4 read of 7 Dec 2026 passed M1 to M3
+# (docs/ENSEMBLE-RAIN-TEST-2026-11.md, "The read that decides"). To roll back, set it to (): the headline is the
+# single forecast at every lead again, and the version stamp loses its "head=" part.
+ENSEMBLE_HEADLINE_LEADS: tuple[int, ...] = (2, 3, 4)
 
 # ---------------------------------------------------------------------------
 # River flow: Environment Agency hydrology API (qualified, lagged) and
