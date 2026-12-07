@@ -2173,16 +2173,15 @@
     "rain",
     "forecast"
    ],
-   "verdict": "No verdict yet. First read, 1 December 2026: the sanity checks pass, but the minimum data was not met (294 units for question 1 against 300), so the window extends once to 3 December. Computed on the 15 scored days and not deciding: S1 0.699 (0.491 to 0.777), S2 partial 0.280 (0.110 to 0.438), Brier of the members' mean 0.05500 against 0.05932. No backtest was possible, so the test is prospective. The rain band on days 3 to 5 is display only.",
+   "verdict": "Passed, 7 December 2026: the read that decides met the minimum data (348 units against 300; 4,067 spills against 500) and every condition passed. S1 0.675 (0.520 to 0.761) and S2 partial 0.276 (0.151 to 0.424): the band stays. Brier of the members' mean 0.05422 against 0.05864 at leads 2 to 4, lower at each lead and at all nine companies: the headline at leads 2 to 4 switches to the members' mean. Most of the gain is at lead 4 and on four wet days. No backtest was possible, so the test was prospective, on 17 scored target days.",
    "scope": "Listed spots; at most 1,000 ensemble calls a day, from spare calls only.",
-   "stage": "scheduled",
-   "stage_note": "Window extended under the statement's minimum-data rule: target days 23 October to 3 December 2026. Spill model and lead calibration unchanged in the window. Nothing changes on the site before the read that decides.",
-   "next": "Read on or after 5 December 2026 with --end 2026-12-03, with the ERA5-Land rain comparison (33 requests). If M1, M2 and M3 all pass, the headline switch ships as its own PR.",
-   "read_on": "2026-12-05",
+   "stage": "waiting",
+   "stage_note": "The headline switch is approved on these terms (1 Dec 2026) and ships as its own PR. Nothing on the site changes until it merges. The band stays on days 3 to 5. Spill model, lead calibration and ensemble unchanged in the window.",
+   "next": "Build the switch at leads 2 to 4 (members' mean, p kept where a build has no members) as its own PR; after it goes live, the same script on its first 28 target days, rolled back if M1 fails.",
    "records": [
     {
      "doc": "docs/ENSEMBLE-RAIN-TEST-2026-11.md",
-     "quote": "**Verdict: none.** The sanity checks pass. The minimum data is not met: 294 units for question 1 against"
+     "quote": "**Verdict.** The minimum data is met and every condition passes."
     }
    ],
    "prs": [
