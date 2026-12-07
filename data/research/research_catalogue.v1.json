@@ -1291,6 +1291,13 @@
    "branch": "claude/brown-water-forecast-rain",
    "branch_exists": true,
    "date": "2026-12-05"
+  },
+  "862": {
+   "n": 862,
+   "state": "open",
+   "branch": "claude/sea-temperature-check",
+   "branch_exists": true,
+   "date": "2026-12-07"
   }
  },
  "entries": [
@@ -4398,6 +4405,30 @@
    "prs": [
     848,
     853
+   ]
+  },
+  {
+   "id": "sea-temp",
+   "title": "Sea temperature at beaches from the Copernicus sea model",
+   "section": "promising",
+   "topics": [
+    "temperature",
+    "coast",
+    "evaluation"
+   ],
+   "verdict": "Fails as stated, 7 Dec 2026. The Copernicus NWS 1.5 km model's UK-day mean at the nearest sea square within 3 km, rounded, read once against 14,576 EA beach water-days at 368 English coastal waters (5 Aug 2024 to 26 Nov 2026): typical error 1.60 °C (1.55 to 1.66) against a bar of 1.5; mean error -0.72 °C (bar within 1.0); 83.4% within 2 °C (bar 75%). Estuaries 1.76 °C, fail. Reported: May -1.50 and June -1.27 °C mean error, September -0.03; afternoon samples -1.25; distance to the square no effect; 2026 1.84 °C against 2025 1.50.",
+   "scope": "English coastal and estuary bathing waters with an EA sea sample within 500 m of the sampling point. The model's analysis for past days, not the forecast as issued. Winter barely measured (174 coastal rows). A sea temperature, not advice about swimming.",
+   "stage": "development",
+   "stage_note": "Read once 7 Dec 2026 (#862). Nothing on the site; the provisional air-curve line stays. A month offset, sea-temp-offset-v1, is frozen on the seen rows (development: in-sample 1.32 °C; fitted on 2024-25 alone it gave 1.49 °C on 2026).",
+   "next": "Read sea-temp-offset-v1 once on May to September 2027 beach samples on or after 1 Nov 2027; the page line, daily fetch and switch are built only on a pass. The CCO buoy API key (Ethan's form) would add winter rows and a wave check.",
+   "records": [
+    {
+     "doc": "docs/SEA-TEMPERATURE-CHECK-2026-12.md",
+     "quote": "### The read, 7 December 2026: fails as stated"
+    }
+   ],
+   "prs": [
+    862
    ]
   }
  ],
