@@ -1,0 +1,22 @@
+{
+ "id": "sea-temp-offset-v1",
+ "frozen": "2026-12-07",
+ "statement": "docs/SEA-TEMPERATURE-CHECK-2026-12.md",
+ "what": "Degrees C added to the route's unrounded UK-day mean before rounding, by calendar month (May to September); one figure for October to April. Fitted as the mean of measured minus model on every coastal row of the SEA-TEMP read (5 Aug 2024 to 26 Nov 2026): seen data, development only.",
+ "add_by_month": {
+  "5": 1.49,
+  "6": 1.28,
+  "7": 0.85,
+  "8": 0.46,
+  "9": 0.03
+ },
+ "add_oct_apr": -0.51,
+ "rows": 14576,
+ "waters": 368,
+ "in_sample": {
+  "rmse": 1.324,
+  "bias": -0.005,
+  "within_2": 0.895
+ },
+ "rows_sha256": "b4930f105ca78c19acc3c76d98a4f79d36c6fe379a4f3b8a953aa714c4c726f8"
+}
