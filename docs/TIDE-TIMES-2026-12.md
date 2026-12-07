@@ -358,3 +358,24 @@ gauge corrected by its **own** seen offset (does the correction hold at the gaug
 Caps: EA 185 daily files of about 59 MB, one at a time, streamed, only the listed measures kept (about 11 GB read,
 about 270 MB written). Ireland 17 stations by 12 gaps, 204 ERDDAP requests, one at a time. On a pass, about 630
 beach boxes from Copernicus for the fit year, two at a time. No Open-Meteo call.
+
+### Development and freeze, 7 December 2026
+
+`carry.py develop` on tide-v1's seen blocks (`docs/tide-times/v2_develop.json`), leave-one-gauge-out. Seen data:
+these figures chose the rule and are not evidence that it works.
+
+| Rule | National sites with a donor within 50 km | Pass high water | v1 passed, same sites | Pass low water |
+|---|---:|---:|---:|---:|
+| A, nearest | 19 of 35 | 12 | 9 | 11 of 17 |
+| B, two nearest | 19 of 35 | 12 | 9 | 10 of 17 |
+| C, two nearest coast gauges | 13 of 35 | 8 | 4 | 6 of 11 |
+
+A is chosen (ties B on high water, wins on low water). Read before the gap days are opened, this says two things
+that the statement did not foresee. Sixteen national sites have no other gauge within 50 km (Lerwick, Wick, Aberdeen,
+Leith, Whitby, Holyhead, Dover and others), so the read can score at most 19 national sites, under the floor of 20:
+**the read is expected to be inconclusive by its own rule.** And of the 19, 12 pass on seen data (63%, bar 80%).
+Neither changes the statement. Moving the 50 km or the floor now would be fitting the rule to what was just seen.
+
+`data/research/tide_times/carry.v2.json`, SHA-256 `ee8ce6d947427094aaf58e94098f59dc0e519965563e0f4b6786e3ce4e78218b`:
+rule A, 89 high water donors, 76 low water donors. The gap-day files were downloading while this was written; none
+has been opened for values.
