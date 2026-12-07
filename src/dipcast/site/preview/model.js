@@ -265,6 +265,11 @@ function answer(s, iso, data, nowMs) {
     const r = rs.rise_6h_m, moving = isNil(r) ? '' : r >= 0.05 ? ', rising' : r <= -0.05 ? ', falling' : ', steady';
     out.conditions.push({ k: rs.water === 'lake' ? 'Lake level' : 'River level', v: RS[rs.label] + moving, note: `${num(rs.level_m, 2)} m at ${rs.station}${rs.same_river === false ? ', a different watercourse' : ''}` });
   }
+  // The river's cloudiness, today only: an EA turbidity sensor on the spot's own river against that sensor's usual
+  // (experience.js, clarityNow; docs/DESIGN.md, "River cloudiness in the conditions"). Not part of the level.
+  const cl = iso === today() && typeof clarityNow === 'function' ? clarityNow(s, nowMs) : null;
+  if (cl) out.conditions.push({ k: 'River cloudiness', v: cl.value,
+    note: cl.word ? `${cl.where}, ${cl.when}. Not a bacteria test.` : `${cl.where}${cl.when ? `, last read ${cl.when}` : ''}` });
   if (o) out.apart = `This level is SwimSignal's forecast. The official ${o.restricts ? 'advice' : 'notice'} above is separate.`;
   // The Environment Agency's own advice for today cannot be read by the build or the page: said, with where to look.
   if (!o && eaUnchecked(s)) out.unchecked = { text: "Today's official advice was not checked.", link: httpsLink((s.classification || {}).url) ? s.classification.url : '', words: 'Check Environment Agency advice' };

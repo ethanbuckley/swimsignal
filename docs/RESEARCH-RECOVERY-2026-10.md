@@ -239,7 +239,7 @@ portfolio's items. No Open-Meteo call was made. Owner: the Claude session "resea
 | 6 | Which shore of a lake is sheltered | Idea; wind direction is an 8th variable at no extra cost | Product, geometry only |
 | 7 | Algae-friendly weather at lakes | Idea; ERA5-Land temperature, wind and sunshine not on disk | One CDS download, then a development study beside LAKE-ECO |
 | 8 | Swimmers' own water temperatures | Idea | A visit-note field; Worker deploy is Ethan's |
-| 9 | "Muddy now" at sondes near river spots | Partly built (#687 shows turbidity beside ammonium; 11 turbidity-only stations not shown) | Next deliverable for BROWN-WATER after BROWN-LEADS failed: show turbidity-only stations near river spots, dated. Product; after the UI redesign lands |
+| 9 | "Muddy now" at sondes near river spots | **Built 7 Dec 2026, PR open, not merged** (sonde contract v1.1, DESIGN "River cloudiness in the conditions"): a dated line in the conditions, "Cloudier than usual for this river today (EA sensor 7.5 km upstream, 08:15)", against each sensor's own 30-day usual; turbidity-only stations included; 1 more EA request a build (measured). Under #687's rule 4 of 93 river spots get a sensor, 1 with a word today; the turbidity-only stations add none | Ethan: merge, and whether Respryn Bridge's sensor 1.3 km downstream may count (reverses #687's rule). No forecast word |
 
 ## Variants with meaningful negative evidence
 
