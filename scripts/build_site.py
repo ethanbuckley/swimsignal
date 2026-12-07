@@ -4219,17 +4219,32 @@ def overflow_tile(lon: float, lat: float, z: int = OVERFLOW_TILE_Z) -> tuple[int
     return min(n - 1, max(0, math.floor((lon + 180) / 360 * n))), min(n - 1, max(0, math.floor(y)))
 
 
-def write_overflow_tiles(site: Path, geo: dict) -> int:
-    """data/overflows/: geo's features by tile, and index.json with the zoom, the tiles and the credits.
-    Returns the number of tiles."""
+def overflow_spots(upstream: dict[str, list[dict]], results: list[dict]) -> dict[str, list[str]]:
+    """{overflow id: [spot ids, nearest first]} for every overflow with a record page, overflow/<id>/: the ones
+    write_overflow_pages finds (overflow_reach.gather) in the upstream rows write_upstream writes, at the spots with
+    a page. The map's words for an overflow name these spots and link its record (preview/app.js, mountHomeMap)."""
+    from dipcast.overflow_reach import gather
+    paged = {str(r["id"]): str(r["name"]) for r in results if SPOT_ID.fullmatch(str(r["id"]))}
+    found = gather({sid: rows for sid, rows in upstream.items() if rows and str(sid) in paged}, paged)
+    return {oid: [s["id"] for s in o["spots"]] for oid, o in found.items()}
+
+
+def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | None = None) -> int:
+    """data/overflows/: geo's features by tile, and index.json with the zoom, the tiles and the credits. spots:
+    overflow_spots, put on each overflow's feature on its tile as "spots" (the whole file, overflows.geojson, is
+    written before and does not carry them). Returns the number of tiles."""
     out = site / "data" / "overflows"
     shutil.rmtree(out, ignore_errors=True)   # a tile that has lost its overflows goes
     out.mkdir(parents=True)
     tiles: dict[tuple[int, int], list] = {}
+    spots = spots or {}
     for f in geo["features"]:
         lon, lat = f["geometry"]["coordinates"][:2]
         if not (math.isfinite(lon) and math.isfinite(lat)):   # nowhere on the map
             continue
+        at = spots.get(str(f["properties"].get("site_id") or ""))
+        if at:   # a copy, so the feature the whole file was written from is left as it was
+            f = {**f, "properties": {**f["properties"], "spots": at}}
         tiles.setdefault(overflow_tile(lon, lat), []).append(f)
     for (x, y), feats in tiles.items():
         (out / f"{x}-{y}.json").write_text(json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":"), default=str))
@@ -6020,6 +6035,7 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
     A missing or unreadable source leaves its part of each page saying so; nothing here stops the build. Returns the
     ids written, sorted, for the sitemap."""
     from dipcast import overflow_record as orec
+    from dipcast.overflow_reach import gather
     root = root or site_url()
     shutil.rmtree(site / "overflow", ignore_errors=True)   # an overflow no longer upstream of any spot loses its page
     upstream = {}
@@ -6027,7 +6043,7 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
         f = site / "data" / "upstream" / f"{r['id']}.json"
         if SPOT_ID.fullmatch(str(r["id"])) and f.is_file():
             upstream[r["id"]] = json.loads(f.read_text()).get("overflows") or []
-    found = orec.gather(upstream, {r["id"]: str(r["name"]) for r in spots})
+    found = gather(upstream, {r["id"]: str(r["name"]) for r in spots})
     if not found:
         return []
 
@@ -6628,7 +6644,7 @@ def build(refresh: bool = True) -> dict:
     # GeoJSON allows extra top-level members, so the credits sit beside the features.
     geo = {**overflows_geojson(limit=20000), "credits": credits}
     (SITE / "data" / "overflows.geojson").write_text(json.dumps(geo, default=str))
-    health["overflow_tiles"] = write_overflow_tiles(SITE, geo)   # what the map loads, a few tiles at a time
+    health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results))   # what the map loads, a few tiles at a time
     if refresh:   # the run log, before verification.json reads it (forecast_log.service_record)
         from dipcast.forecast_log import log_build
         log_build(health, generated)

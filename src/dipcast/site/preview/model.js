@@ -613,7 +613,26 @@ const mapPoints = (spots, iso) => spots.filter(p => Number.isFinite(p.lat) && Nu
 function overflowPoints(items, up) {
   const at = new Map((Array.isArray(up) ? up : []).filter(c => Number.isFinite(c.lat) && Number.isFinite(c.lon)).map(c => [String(c.site_id ?? ''), c]));
   return (items || []).filter(i => i.kind === 'overflow' && at.has(i.id)).map(i => ({ id: i.id, name: i.name, lat: at.get(i.id).lat, lon: at.get(i.id).lon, mark: i.mark,
-    said: `${capFirst(i.status)}. ${i.kmSaid === 'Here' ? 'At this place' : `${i.kmSaid} upstream`}.`, company: i.company }));
+    said: `${capFirst(i.status)}. ${i.kmSaid === 'Here' ? 'At this place' : `${i.kmSaid} upstream`}.`, company: i.company, record: recordHref(i.id) }));
+}
+// An overflow's record page, overflow/<id>/, or '' for an id that has none: the build writes one only for an id
+// that can be a folder name (profile.py, OVERFLOW_PAGE), for every overflow upstream of a place with a page.
+const RECORD_ID = /^[A-Z]{3}\d{5}$/;
+const recordHref = id => RECORD_ID.test(String(id ?? '')) ? `overflow/${encodeURIComponent(id)}/` : '';
+// The lines with links in an overflow's words on the home map (map.js, popLinks): the listed places it is counted at,
+// nearest first, as its record page lists them, which the build puts on its tile (build_site.overflow_spots); then
+// the record itself. "Counted in the forecast at", not "downstream": an overflow into a lake reaches places across
+// it. p: the tile's properties; spots: the places (DATA.spots); href(place): the link to one. Names are joined with
+// semicolons, since a place's name may hold a comma. An overflow with no record page has neither line.
+function overflowLinks(p, spots, href, shown = 3) {
+  const rec = recordHref(p && p.site_id), ids = p && Array.isArray(p.spots) ? p.spots.map(String) : [];
+  if (!rec || !ids.length) return [];
+  const byId = new Map((spots || []).map(s => [String(s.id), s])), named = ids.map(id => byId.get(id)).filter(Boolean).slice(0, shown);
+  const more = ids.length - named.length, out = [];
+  if (named.length) out.push(['Counted in the forecast at ',
+    ...named.flatMap((s, i) => [...(i ? ['; '] : []), { text: s.name, href: href(s) }]), more ? ` and ${more} more.` : '.']);
+  out.push([{ text: "This overflow's record", href: rec }]);
+  return out;
 }
 // An encoded line (src/dipcast/trace.py, encode) as [lat, lon] points: the river the forecast traced upstream.
 function decodeLine(str) {
@@ -679,7 +698,7 @@ function queryFor(r) {
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, waters, areas, tally, findSpots, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
-  savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, decodeLine, VIEWS, figuresShown, testedRows };
+  savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;
 Object.assign(api, { researchNow, RESEARCH_PLAIN });   // the home page's research line, the earlier page's words

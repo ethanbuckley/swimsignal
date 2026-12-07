@@ -301,6 +301,22 @@ test('the map shows each place at its level for the day, and an overflow as the 
   assert.deepEqual(o.map(p => [p.id, p.mark]), [['X1', 'spilling'], ['X2', 'quiet']]);   // one with no position is on the line only
   assert.equal(o[0].mark, line.items.find(i => i.id === 'X1').mark);
   assert.match(o[1].said, /9\.0 km upstream\.$/);
+  assert.deepEqual(o.map(p => p.record), ['', '']);   // X1 and X2 cannot be folder names, so have no record page
+  const rec = M.overflowPoints([{ ...line.items.find(i => i.id === 'X1'), id: 'YWS00123' }], [{ ...up[0], site_id: 'YWS00123' }]);
+  assert.equal(rec[0].record, 'overflow/YWS00123/');
+  // On the home map, an overflow with a record names the places it is counted at, nearest first, and links its record.
+  const named = [{ id: 'a', name: 'Wharfe, Cromwheel' }, { id: 'b', name: 'Burnsall' }, { id: 'c', name: 'Bolton Abbey' }, { id: 'd', name: 'Otley' }];
+  const href = s => `spot/${s.id}/`, text = line => line.map(x => typeof x === 'string' ? x : `[${x.text}](${x.href})`).join('');
+  assert.deepEqual(M.overflowLinks({ site_id: 'YWS00123', spots: ['b', 'a'] }, named, href).map(text),
+    ['Counted in the forecast at [Burnsall](spot/b/); [Wharfe, Cromwheel](spot/a/).', "[This overflow's record](overflow/YWS00123/)"]);
+  assert.equal(text(M.overflowLinks({ site_id: 'YWS00123', spots: ['d'] }, named, href)[0]), 'Counted in the forecast at [Otley](spot/d/).');
+  assert.equal(text(M.overflowLinks({ site_id: 'YWS00123', spots: ['a', 'b', 'c', 'd', 'gone'] }, named, href)[0]),
+    'Counted in the forecast at [Wharfe, Cromwheel](spot/a/); [Burnsall](spot/b/); [Bolton Abbey](spot/c/) and 2 more.');   // three named; the rest counted
+  assert.deepEqual(M.overflowLinks({ site_id: 'YWS00123', spots: ['gone'] }, named, href).map(text), ["[This overflow's record](overflow/YWS00123/)"]);
+  assert.deepEqual(M.overflowLinks({ site_id: 'YWS00123' }, named, href), []);   // no spots on its tile: no record page either
+  assert.deepEqual(M.overflowLinks({ site_id: 'X1', spots: ['a'] }, named, href), []);
+  assert.match(MAP, /ov\.links \? ov\.links\(f\.properties\)/); assert.match(MAP, /if \(p\.record\) box\.append\(popLinks/);
+  assert.match(JS, /links: p => P\.overflowLinks\(p, DATA\.spots/);
   // The traced water is read as the live map reads it.
   assert.deepEqual(M.decodeLine('_p~iF~ps|U_ulLnnqC_mqNvxq`@'), [[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]);
   assert.deepEqual(M.decodeLine(''), []);
