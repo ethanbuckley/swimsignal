@@ -1298,6 +1298,13 @@
    "branch": "claude/d4-read-2",
    "branch_exists": true,
    "date": "2026-12-07"
+  },
+  "863": {
+   "n": 863,
+   "state": "open",
+   "branch": "claude/ensemble-headline-d4",
+   "branch_exists": true,
+   "date": "2026-12-07"
   }
  },
  "entries": [
@@ -2183,8 +2190,8 @@
    "verdict": "Passed, 7 December 2026: the read that decides met the minimum data (348 units against 300; 4,067 spills against 500) and every condition passed. S1 0.675 (0.520 to 0.761) and S2 partial 0.276 (0.151 to 0.424): the band stays. Brier of the members' mean 0.05422 against 0.05864 at leads 2 to 4, lower at each lead and at all nine companies: the headline at leads 2 to 4 switches to the members' mean. Most of the gain is at lead 4 and on four wet days. No backtest was possible, so the test was prospective, on 17 scored target days.",
    "scope": "Listed spots; at most 1,000 ensemble calls a day, from spare calls only.",
    "stage": "waiting",
-   "stage_note": "The headline switch is approved on these terms (1 Dec 2026) and ships as its own PR. Nothing on the site changes until it merges. The band stays on days 3 to 5. Spill model, lead calibration and ensemble unchanged in the window.",
-   "next": "Build the switch at leads 2 to 4 (members' mean, p kept where a build has no members) as its own PR; after it goes live, the same script on its first 28 target days, rolled back if M1 fails.",
+   "stage_note": "The headline switch (approved on these terms 1 Dec 2026) is built in PR #863, open and not merged: at leads 2 to 4 each overflow's p is the members' mean where all three are finite. Nothing on the site changes until it merges. The band stays on days 3 to 5. Spill model, lead calibration and ensemble unchanged in the window.",
+   "next": "After the switch goes live, the same script (reading the single forecast from p_cal_single) on its first 28 target days, rolled back if M1 fails; rollback is config.ENSEMBLE_HEADLINE_LEADS = ().",
    "records": [
     {
      "doc": "docs/ENSEMBLE-RAIN-TEST-2026-11.md",
@@ -2194,7 +2201,8 @@
    "prs": [
     257,
     797,
-    861
+    861,
+    863
    ]
   },
   {
