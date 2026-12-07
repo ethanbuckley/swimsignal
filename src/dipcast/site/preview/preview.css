@@ -222,6 +222,9 @@ button { font: inherit; color: inherit; }
 .conds dt { font-size: var(--fs-meta); color: var(--muted); }
 .conds dd { font-weight: 600; line-height: 1.3; }
 .conds dd span { display: block; font-weight: 400; font-size: var(--fs-meta); color: var(--muted); }
+/* At a lake, which shore the day's wind falls on: one line under the cells, in their small type. */
+.shore { margin-top: 12px; font-size: var(--fs-meta); color: var(--muted); }
+.shore b { color: var(--ink); font-weight: 600; }
 .scope { margin-top: 12px; font-size: var(--fs-note); }
 /* A high river, a flood alert or a Thames stream warning, in the answer: ink, never a level's colour (flowHtml). */
 .answer .flow { margin-top: 12px; max-width: 38em; color: var(--ink); }
@@ -811,6 +814,7 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
   .conds > * { grid-column: span 3; }
   .conds:has(> :last-child:nth-child(3)) > *, .conds:has(> :nth-child(5)) > :nth-child(-n+3), .conds:has(> :nth-child(6)) > * { grid-column: span 4; }
   .conds:has(> :last-child:nth-child(2)) > *, .conds:has(> :last-child:nth-child(5)) > :nth-child(n+4) { grid-column: span 6; }
+  .conds:has(> :nth-child(7)) > :nth-child(n+4) { grid-column: span 3; }   /* seven (with thunder and UV): three, then four */
   .conds > :only-child { grid-column: 1 / -1; }
   .hero img { height: 300px; }
 }
@@ -843,6 +847,7 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
   /* Under the photo the column is narrower: two to a row, and rows of three where there are three, five or six. */
   .has-photo .conds > * { grid-column: span 6; }
   .has-photo .conds:has(> :last-child:nth-child(3)) > *, .has-photo .conds:has(> :nth-child(5)) > :nth-child(-n+3), .has-photo .conds:has(> :nth-child(6)) > * { grid-column: span 4; }
+  .has-photo .conds:has(> :nth-child(7)) > :nth-child(n+4) { grid-column: span 6; }   /* seven: three, then two and two */
   .has-photo .conds > :only-child { grid-column: 1 / -1; }
   .hero { grid-area: hero; }
   .hero img { height: auto; aspect-ratio: 4 / 3; border-radius: var(--radius); }

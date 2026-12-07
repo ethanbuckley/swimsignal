@@ -1038,11 +1038,15 @@ function flowHtml(s) {
   if (!f.length && !th) return '';
   return `<p class="flow">${[...f.map(x => flowSentence(x, true)), th].filter(Boolean).join(' ')} A separate hazard, not part of the pollution level.</p>`;
 }
-// The day's conditions at the place: rain, air, daylight and, for today, the water's temperature. Under the answer on
-// a phone; under the photo on a wide screen, where they describe the place as the photo does.
+// The day's conditions at the place: rain, air, daylight, thunder and a high UV, and for today the water's temperature.
+// At a lake, one line under them on which shore the day's wind falls (model.js, answer: shore). Under the answer on a
+// phone; under the photo on a wide screen, where they describe the place as the photo does.
 function condsHtml(s, day) {
   const a = P.answer(s, day, DATA, now());
-  return a.conditions.length ? `<section class="condbox" aria-label="Conditions ${esc(dayWord(day))}"><h2 class="conds-h">Conditions ${esc(dayWord(day))}</h2><dl class="conds">${a.conditions.map(c => `<div><dt>${esc(c.k)}</dt><dd>${esc(c.v)}${c.note ? `<span>${esc(c.note)}</span>` : ''}</dd></div>`).join('')}</dl></section>` : '';
+  if (!a.conditions.length && !a.shore) return '';
+  return `<section class="condbox" aria-label="Conditions ${esc(dayWord(day))}"><h2 class="conds-h">Conditions ${esc(dayWord(day))}</h2>`
+    + (a.conditions.length ? `<dl class="conds">${a.conditions.map(c => `<div><dt>${esc(c.k)}</dt><dd>${esc(c.v)}${c.note ? `<span>${esc(c.note)}</span>` : ''}</dd></div>`).join('')}</dl>` : '')
+    + (a.shore ? `<p class="shore"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '') + '</section>';
 }
 function behindHtml(s, day) {
   const L = P.ledger(s, day, DATA, now());

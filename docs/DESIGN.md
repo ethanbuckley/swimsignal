@@ -4898,3 +4898,47 @@ page" the same day. A row said nothing about the tide, so the picture was found 
 540 rows carry the line and all 540 were filled; a search for "aber" showed Aberdeen "moving north at 0.6 mph (0.5
 knots)", as its own live page said. `tests/test_tide_stream.py` runs the row's script in Node against the build's
 own sum. Not checked: the built page's styling (the preview had no stylesheet), Safari, a real phone.
+
+## Thunder, UV and the sheltered shore on a day's conditions (7 December 2026, new)
+
+New. A place's Conditions for the day shown (`preview/model.js`, `answer`; `app.js`, `condsHtml`) and the Plan
+outing's tiles (`outing.js`, `outingCells`) gain three things, all from the daily weather call the build already makes
+(`build_site.attach_weather`). The wording lives once, in `levels.js` (`thunderSaid`, `uvSaid`, `shoreSaid`).
+
+**What it costs.** `WEATHER_DAILY` goes from five daily variables to eight: `weather_code`, `uv_index_max` and
+`wind_direction_10m_dominant` added. Over five days that is max(1, 0.8, 0.8 x 5/14) = 1 call a location by
+`rainfall.call_weight`, as before, so the ration does not change. Ten variables would still be one; an eleventh would
+not. The lake geometry is read from `data/processed/lakes.parquet`, with no request.
+
+**Thunder.** "Thunder: Possible, forecast, some time in the day" on a day whose Open-Meteo daily weather code is a
+thunderstorm (WMO 95, 96 or 99). Said as a forecast, as the wind is ("Conditions for your outing", "Wind"). The daily
+code gives no hour, so the line never says "this afternoon". On the outing, "Thunder possible" under the air's high.
+
+**UV.** The day's highest UV index, from WHO's high band up (Global Solar UV Index, 2002): 6-7 "High", 8-10 "Very
+high", 11 and over "Extreme", with the figure ("forecast peak 7"). Low (0-2) and moderate (3-5) are not shown:
+moderate is most UK summer days, and a word on every one of them would stop being read. On the outing, "UV high (7)".
+
+**The sheltered shore, at lake spots only.** The build works out, for each lake spot and each of eight directions, how
+much open water lies upwind of the spot to the first shore or island (`build_site.lake_fetch`, `lake_shore.fetch_m`),
+from the WFD lake outline the map's clicks use. A pin on the beach is moved to the water 5 m in from the nearest shore;
+over 300 m from any outline, a spot gets none (27 of the 48 lake spots had one on 7 December: the Hampstead ponds, the
+Serpentine and some tarns have no outline). The page takes the day's dominant wind direction to the nearest of the
+eight and says one line under the cells: "Lake shore. Forecast wind from the north, across 5.2 km of water to here.
+The north shore is sheltered." or, under 100 m of water upwind, "Forecast wind from the south, off the land here. The
+north shore takes it." The outing's wind tile says only the part about the spot ("5.2 km of water upwind",
+"Sheltered shore here"), since its tiles are three to a row on a phone. Not said under 20 km/h (Beaufort 4) for the
+day's strongest wind: below that the wind is light and its averaged direction says little. Geometry only: no wave
+height or "chop", since no lake wave measurement exists to check one against.
+
+**What it is not.** No score and no overall verdict, as "Conditions for your outing" says. None of the three is part of
+the pollution level, and none is a verdict on the swim: no "safe", no "calm", no "rough".
+
+**Layout.** Thunder and UV take two more cells, so a river spot can now have seven. From 620 px seven run three then
+four; under the photo on a wide screen, three then two and two (`preview.css`). The shore line is a sentence, not a
+cell, so it never leaves one cell beside an empty space. The redesign is light only ("Light only", above), so a dark
+preference changes nothing here.
+
+**Checked:** headless Chrome at 320 and 390 px, light and dark preference, on the live forecast of 7 December with the
+lake shores from the outlines and thunder, UV and direction set by hand on three places (the live file predates them).
+No sideways scroll at either width. `tests/site_weather_lines.test.cjs`, `tests/test_weather_day_lines.py`. Not
+checked: Safari, a real phone, a day where Open-Meteo itself returned a thunderstorm code.
