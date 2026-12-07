@@ -282,8 +282,8 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
   .sec-all button { padding: 8px 0; border: 0; background: none; color: var(--brand); font: inherit; font-size: var(--fs-note); text-decoration: underline; cursor: pointer; }
 }
 
-/* A wide prose page, About first (docs/DESIGN.md, "About on the wide frame", 5 December 2026). The 1,180 px frame
-   Layout gave About and the foot: the opening across it, a place's own page beside the words from 960 px; then the text
+/* A wide prose page, About first (docs/DESIGN.md, "About on the wide frame", 5 December 2026). The frame Layout gave
+   About and the foot, 1,600 px from 7 December 2026 ("The frame fills the screen"; 1,180 px before): the opening across it, a place's own page beside the words from 960 px; then the text
    at 720 px with a contents rail beside it from 1,100 px. Section headings at the figure's 30 px under an ink rule, so
    the page reads as parts; h3 at the heading size. Facts a reader looks for are figures, a 30 px number over a line. */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* the app's own (index.html) */

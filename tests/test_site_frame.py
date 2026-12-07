@@ -74,6 +74,12 @@ def test_a_beach_page_gets_a_rail_from_its_own_headings():
         re.sub(r'<h2 id="[^"]+">', "<h2>", PAGE_BODY[PAGE_BODY.index("<h2"):]).replace("\n", ""))
 
 
+def test_a_page_of_under_four_sections_has_no_rail():
+    three = PAGE_BODY.rsplit("<h2>", 1)[0]
+    out = water_pages.framed(three, "water/x/")
+    assert 'class="rail"' not in out and out.count("<h2 id=") == 3 and '<div class="wide-text">' in out
+
+
 def test_a_page_with_no_heading_is_left_as_it_is():
     assert water_pages.framed("<h1>X</h1><p>Only.</p>", "water/x/") == "<h1>X</h1><p>Only.</p>"
 

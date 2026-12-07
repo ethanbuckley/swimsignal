@@ -413,8 +413,9 @@ H2 = re.compile(r"<h2(?: id=\"([^\"]+)\")?>(.*?)</h2>", re.DOTALL)
 def framed(main: str, here: str) -> str:
     """The page on the prose pages' wide frame (docs/DESIGN.md, "The frame fills the screen", 7 December 2026): the
     name, its line and the opening words over the frame, then the sections as the text, with an "On this page" rail
-    beside them from 1,100 px. Every heading gets an id (one it has is kept: the coverage page links #tide), and the
-    rail's links carry the page's own address, since the page's <base> is the site's root. Nothing is reordered."""
+    beside them from 1,100 px on a page of four sections or more, as on the other prose pages ("Six prose pages on the
+    wide frame"). Every heading gets an id (one it has is kept: the coverage page links #tide), and the rail's links
+    carry the page's own address, since the page's <base> is the site's root. Nothing is reordered."""
     at = main.find("<h2")
     if at < 0:
         return main
@@ -431,8 +432,8 @@ def framed(main: str, here: str) -> str:
         return f'<h2 id="{hid}">{m.group(2)}</h2>'
 
     rest = H2.sub(named, rest)
-    rail = f'<nav class="rail" aria-label="On this page"><p>On this page</p><ul>{"".join(links)}</ul></nav>'
-    return f'<div class="opening"><div>{head}</div></div>\n<div class="wide-body">\n{rail}\n<div class="wide-text">\n{rest}\n</div>\n</div>'
+    rail = f'<nav class="rail" aria-label="On this page"><p>On this page</p><ul>{"".join(links)}</ul></nav>\n' if len(links) >= 4 else ""
+    return f'<div class="opening"><div>{head}</div></div>\n<div class="wide-body">\n{rail}<div class="wide-text">\n{rest}\n</div>\n</div>'
 
 
 def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", template: str | None = None,

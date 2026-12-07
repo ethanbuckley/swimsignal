@@ -910,6 +910,7 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
   .has-photo .conds > * { grid-column: span 3; }
   .has-photo .conds:has(> :last-child:nth-child(3)) > *, .has-photo .conds:has(> :nth-child(5)) > :nth-child(-n+3), .has-photo .conds:has(> :nth-child(6)) > * { grid-column: span 4; }
   .has-photo .conds:has(> :last-child:nth-child(2)) > *, .has-photo .conds:has(> :last-child:nth-child(5)) > :nth-child(n+4) { grid-column: span 6; }
+  .has-photo .conds:has(> :nth-child(7)) > :nth-child(n+4) { grid-column: span 3; }   /* seven: three, then four, as without a photo */
   .has-photo .conds > :only-child { grid-column: 1 / -1; }
 }
 
