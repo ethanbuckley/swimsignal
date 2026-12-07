@@ -4899,6 +4899,72 @@ page" the same day. A row said nothing about the tide, so the picture was found 
 knots)", as its own live page said. `tests/test_tide_stream.py` runs the row's script in Node against the build's
 own sum. Not checked: the built page's styling (the preview had no stylesheet), Safari, a real phone.
 
+## Days 3 to 5 from the ensemble's average (7 December 2026, following the D4 protocol)
+
+Not a design choice: the pre-registered D4 test (`docs/ENSEMBLE-RAIN-TEST-2026-11.md`, "What follows") said the
+headline at leads 2 to 4 switches to the members' mean if M1 to M3 pass, and the read of 7 December 2026 passed all
+three. Ethan approved the switch on those terms on 1 December.
+
+- **Changed.** On a listed spot's page, the bar and level of days 3 to 5 come from each overflow's spill chance
+  averaged over the three MOGREPS-UK members, where all three have one; the main forecast's chance elsewhere. The
+  spot's risk is built from those chances by the same rule as before. Days 1 and 2, and a point clicked anywhere
+  else on the map, are unchanged. Alerts, the planner and the Accuracy page follow the published figure.
+- **Already decided, kept.** The thin line across the bar (the members' lowest to highest spot risk) stays, as the
+  same read passed S1 and S2. No new words on the page: the "forecast confidence" words remain their own task, with
+  Ethan's wording.
+- **Seen in the scratch run (7 December, 121 listed spots, one night's rain).** The bar can sit outside the line.
+  The bar is the risk of the averaged chances, and on day 3 it also carries day 2's single-forecast chances through
+  travel time; the line's ends are each member's own risk. Before the switch the bar was outside the line on 160 of
+  267 spot-days at days 3 to 5 with a line; after it, on 35 (26 of them on day 3). Left as it is: the line is the
+  statement's, and the page says nothing about where the bar sits on it.
+- **Method page.** A paragraph after the rain sentence (`#ensemble-days`) says where days 3 to 5 get their rain and
+  what the test found; the line's paragraph (`#band`) no longer says the level uses the main forecast.
+- **Rollback.** `config.ENSEMBLE_HEADLINE_LEADS = ()`.
+
+## Thunder, UV and the sheltered shore on a day's conditions (7 December 2026, new)
+
+New. A place's Conditions for the day shown (`preview/model.js`, `answer`; `app.js`, `condsHtml`) and the Plan
+outing's tiles (`outing.js`, `outingCells`) gain three things, all from the daily weather call the build already makes
+(`build_site.attach_weather`). The wording lives once, in `levels.js` (`thunderSaid`, `uvSaid`, `shoreSaid`).
+
+**What it costs.** `WEATHER_DAILY` goes from five daily variables to eight: `weather_code`, `uv_index_max` and
+`wind_direction_10m_dominant` added. Over five days that is max(1, 0.8, 0.8 x 5/14) = 1 call a location by
+`rainfall.call_weight`, as before, so the ration does not change. Ten variables would still be one; an eleventh would
+not. The lake geometry is read from `data/processed/lakes.parquet`, with no request.
+
+**Thunder.** "Thunder: Possible, forecast, some time in the day" on a day whose Open-Meteo daily weather code is a
+thunderstorm (WMO 95, 96 or 99). Said as a forecast, as the wind is ("Conditions for your outing", "Wind"). The daily
+code gives no hour, so the line never says "this afternoon". On the outing, "Thunder possible" under the air's high.
+
+**UV.** The day's highest UV index, from WHO's high band up (Global Solar UV Index, 2002): 6-7 "High", 8-10 "Very
+high", 11 and over "Extreme", with the figure ("forecast peak 7"). Low (0-2) and moderate (3-5) are not shown:
+moderate is most UK summer days, and a word on every one of them would stop being read. On the outing, "UV high (7)".
+
+**The sheltered shore, at lake spots only.** The build works out, for each lake spot and each of eight directions, how
+much open water lies upwind of the spot to the first shore or island (`build_site.lake_fetch`, `lake_shore.fetch_m`),
+from the WFD lake outline the map's clicks use. A pin on the beach is moved to the water 5 m in from the nearest shore;
+over 300 m from any outline, a spot gets none (27 of the 48 lake spots had one on 7 December: the Hampstead ponds, the
+Serpentine and some tarns have no outline). The page takes the day's dominant wind direction to the nearest of the
+eight and says one line under the cells: "Lake shore. Forecast wind from the north, across 5.2 km of water to here.
+The north shore is sheltered." or, under 100 m of water upwind, "Forecast wind from the south, off the land here. The
+north shore takes it." The outing's wind tile says only the part about the spot ("5.2 km of water upwind",
+"Sheltered shore here"), since its tiles are three to a row on a phone. Not said under 20 km/h (Beaufort 4) for the
+day's strongest wind: below that the wind is light and its averaged direction says little. Geometry only: no wave
+height or "chop", since no lake wave measurement exists to check one against.
+
+**What it is not.** No score and no overall verdict, as "Conditions for your outing" says. None of the three is part of
+the pollution level, and none is a verdict on the swim: no "safe", no "calm", no "rough".
+
+**Layout.** Thunder and UV take two more cells, so a river spot can now have seven. From 620 px seven run three then
+four; under the photo on a wide screen, three then two and two (`preview.css`). The shore line is a sentence, not a
+cell, so it never leaves one cell beside an empty space. The redesign is light only ("Light only", above), so a dark
+preference changes nothing here.
+
+**Checked:** headless Chrome at 320 and 390 px, light and dark preference, on the live forecast of 7 December with the
+lake shores from the outlines and thunder, UV and direction set by hand on three places (the live file predates them).
+No sideways scroll at either width. `tests/site_weather_lines.test.cjs`, `tests/test_weather_day_lines.py`. Not
+checked: Safari, a real phone, a day where Open-Meteo itself returned a thunderstorm code.
+
 ## River cloudiness in the conditions (7 December 2026)
 
 **New.** The observation BROWN-WATER names after its forecast reads failed (`docs/BROWN-WATER-2026-12.md`): how cloudy
