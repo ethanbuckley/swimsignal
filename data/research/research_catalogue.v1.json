@@ -1291,6 +1291,13 @@
    "branch": "claude/brown-water-forecast-rain",
    "branch_exists": true,
    "date": "2026-12-05"
+  },
+  "861": {
+   "n": 861,
+   "state": "open",
+   "branch": "claude/d4-read-2",
+   "branch_exists": true,
+   "date": "2026-12-07"
   }
  },
  "entries": [
@@ -2186,7 +2193,8 @@
    ],
    "prs": [
     257,
-    797
+    797,
+    861
    ]
   },
   {
