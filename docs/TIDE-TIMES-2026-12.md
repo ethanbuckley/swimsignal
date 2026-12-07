@@ -394,8 +394,8 @@ has been opened for values.
 | EA local gauges, high water (reported) | 35 | 18 | 51% | | |
 
 Sixteen national sites had no other gauge within 50 km and were not scored, as the development run foretold. As
-stated, nothing goes on the pages. The verdict is "inconclusive" by the floor rule. It would not have passed with
-one more site: 12 of 19 is far from 80%, and 16 of 20 would have needed four more passes.
+stated, nothing goes on the pages. The verdict is "inconclusive" by the floor rule. It could not have passed with
+one more site: the best case is 13 of 20 (65%), against the 16 the bar needs.
 
 ### What else the gap days show (reported, not deciding)
 

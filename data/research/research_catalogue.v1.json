@@ -1298,6 +1298,13 @@
    "branch": "claude/intelligent-shirley-27d268",
    "branch_exists": true,
    "date": "2026-12-05"
+  },
+  "865": {
+   "n": 865,
+   "state": "open",
+   "branch": "claude/tide-v2",
+   "branch_exists": true,
+   "date": "2026-12-07"
   }
  },
  "entries": [
@@ -4418,10 +4425,10 @@
     "evaluation"
    ],
    "verdict": "Fails as stated, 5 Dec 2026. tide-v1 (32 tidal waves fitted to a year of Copernicus NWS 15-minute sea level at the nearest sea square within 3 km, frozen at 106 gauges), read once on twelve 15-day blocks, Dec 2025 to Nov 2026: high water within 15 minutes at the median and 30 at the 90th percentile at 20 of 35 national tide gauge sites (57%) against a bar of 80%; low water 22 of 35; rise 28 of 35 (met); Ireland high water 12 of 17. Nine of the ten east coast sites ran 15 to 40 minutes early (Immingham -40). The model's own sea level on the day gave the same errors, and a tide fitted to each gauge's own readings a median 4.4 minutes. Exploratory, after the read: a per-gauge time offset from the odd blocks passed 32 of 35 on the even blocks.",
-   "scope": "National network, EA local and Irish tide gauges within 3 km of a model sea square; a model's tide with no surge. Supports nothing on a beach page. The offset result is seen data at the gauge itself and says nothing yet about a beach away from a gauge.",
+   "scope": "National network, EA local and Irish tide gauges within 3 km of a model sea square; a model's tide with no surge. Supports nothing on a beach page. The offset result is seen data at the gauge itself and says nothing yet about a beach away from a gauge. tide-v2 shows the correction holds at the gauge on unseen days but does not carry to another place, even within 10 km.",
    "stage": "development",
-   "stage_note": "tide-v1 read in #854, 5 Dec 2026; nothing on the site uses it. The beach page code drafted for a pass is not committed. tide-v2 is not yet stated.",
-   "next": "State tide-v2 (a time and height correction carried from the nearest gauges), test it leave-one-gauge-out on the 89 scored gauges as development evidence, and fetch the unseen archive days between the blocks (the 20th to the 4th of each month) before the oldest drop out: statement and fetch before 20 Dec 2026. A page line goes to Ethan.",
+   "stage_note": "tide-v1 read in #854, 5 Dec 2026; tide-v2 (nearest other gauge's time offset) read in #865, 7 Dec 2026: inconclusive, 19 national sites scored against a floor of 20, and 12 of 19 pass. A gauge's own offset passes on the unseen days at 31 of 35 national sites. Nothing on the site uses either.",
+   "next": "Ethan decides whether a coastal beach page may show predicted tide times for the nearest gauge, by name and distance (supported at the gauge only). If beach times are still wanted: state tide-v3 (donors from the same water body, or an M2/S2 phase correction carried along the coast) by 31 Jan 2027.",
    "records": [
     {
      "doc": "docs/TIDE-TIMES-2026-12.md",
@@ -4430,10 +4437,15 @@
     {
      "doc": "docs/TIDE-TIMES-2026-12.md",
      "quote": "| C1 high water, national sites | 35 | 20 | 57% | 80% | fails |"
+    },
+    {
+     "doc": "docs/TIDE-TIMES-2026-12.md",
+     "quote": "## tide-v2 read, 7 December 2026: inconclusive, and the carried offset fails where it can be scored"
     }
    ],
    "prs": [
-    854
+    854,
+    865
    ]
   }
  ],
