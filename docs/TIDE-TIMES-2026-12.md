@@ -379,3 +379,63 @@ Neither changes the statement. Moving the 50 km or the floor now would be fittin
 `data/research/tide_times/carry.v2.json`, SHA-256 `ee8ce6d947427094aaf58e94098f59dc0e519965563e0f4b6786e3ce4e78218b`:
 rule A, 89 high water donors, 76 low water donors. The gap-day files were downloading while this was written; none
 has been opened for values.
+
+## tide-v2 read, 7 December 2026: inconclusive, and the carried offset fails where it can be scored
+
+`carry.py score` ran once on 7 December 2026, after the freeze, on the gap days: 183 of the 185 EA days (25 July and
+20 August 2026 were not in the archive) and all 204 Irish requests. The result is `docs/tide-times/read_v2.json`.
+
+| | Scored | Pass | Share | Bar | Result |
+|---|---:|---:|---:|---:|---|
+| C1 high water, national sites | 19 | 12 | 63% | 80% | fails; and 19 is under the floor of 20, so **inconclusive** |
+| C2 low water, national sites | 17 | 10 | 59% | 80% | fails |
+| C3 rise, national sites | 17 | 13 | 76% | 80% | not met (gates nothing in v2) |
+| C4 Ireland, high water | 13 | 10 | 77% | 80% | fails |
+| EA local gauges, high water (reported) | 35 | 18 | 51% | | |
+
+Sixteen national sites had no other gauge within 50 km and were not scored, as the development run foretold. As
+stated, nothing goes on the pages. The verdict is "inconclusive" by the floor rule. It would not have passed with
+one more site: 12 of 19 is far from 80%, and 16 of 20 would have needed four more passes.
+
+### What else the gap days show (reported, not deciding)
+
+- **tide-v1's failure repeats on unseen days.** Uncorrected, high water passes at 21 of 35 national sites (60%; it
+  was 57% on the blocks), median of the site medians 10.2 minutes. Ireland 13 of 17.
+- **A gauge's own offset holds on unseen days.** tide-v1 moved by the gauge's own offset from the blocks passes high
+  water at 31 of 35 national sites (89%) and low water at 33 of 35 (94%); Ireland 16 of 17 at both. Median of the
+  site medians 6.0 minutes, of the 90th percentiles 17.4. Failing: Bournemouth, Portrush and Lowestoft, as before,
+  and Millport. This is an out-of-time check on days never opened before: at a gauge's own position, the corrected
+  model tide meets tide-v1's bars.
+- **The offset does not carry, even over short distances.** By the nearest donor's distance, all networks: within
+  10 km 10 of 20 sites pass, 10 to 25 km 17 of 29, 25 to 50 km 13 of 18. A nearer gauge is no better.
+- **How it breaks.** The donor is often a gauge in a different setting. Cromer took Great Yarmouth Haven Bridge's
+  −90 minutes (a gauge up a river) and went from passing to an 82-minute error. Bournemouth took Christchurch
+  harbour's −57. Weymouth took Portland harbour's −18 and failed where v1 passed. Where donor and site share open
+  water, the carry helped: North Shields (24 to 5 minutes), Sheerness (21 to 10), Harwich (16 to 11), Immingham (42
+  to 21, still failing). Rosslare and Wexford Harbour, 13 km apart, fail on each other's offsets.
+
+### Decision and next
+
+Recorded as inconclusive for tide-v2. No page change, no switch. tide-v1's verdict is unchanged.
+
+The supported claim is narrower than a beach: the model tide corrected by a gauge's own offset gives high and low
+water within tide-v1's bars **at that gauge**, on unseen days, at 31 of 35 national gauges and 16 of 17 Irish ones.
+How far from a gauge that stays true is not shown: the carry across 10 km failed half the time, so "beaches close to
+a gauge" (the narrower candidate named in the statement) is not supported by this read either.
+
+Next deliverables, in order:
+
+1. **A product question for Ethan:** show predicted high and low water *for the nearest tide gauge, by name and
+   distance* on a coastal beach page ("Harwich gauge, 6 km: high water about 14:30"), the way a tide table gives a
+   standard port. The claim is exactly what the read supports, at the gauge. Whether a swimmer reads a gauge's
+   time as their beach's is a wording and design decision, not a statistical one.
+2. **tide-v3, if beach times are still wanted:** a correction that knows the water it carries across. Candidates to
+   state on their own: donors only from the same setting and water body (hand-labelled before any reading), or a
+   correction to the model's M2 and S2 phase taken from each gauge's own fitted tide and carried along the coast
+   rather than as one time shift. Development evidence would come from these 185 gap days and the blocks
+   (seen); the unseen check would need later archive days (December 2026 onwards, read after December 2027's
+   archive holds a year).
+3. **Monitoring of the own-offset claim** comes free with any later read: the same frozen files on new days.
+
+Owner: research sessions; Ethan for item 1. Milestone: item 1 raised in the PR for this read; a tide-v3 statement,
+if wanted, by 31 January 2027.
