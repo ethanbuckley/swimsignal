@@ -159,3 +159,48 @@ and the 10 km limit; the readings rule; the metric, interval, seed and verdicts;
 the committed 2022 to 2026 table: 32,868 rows at 404 sites, every 06:00 window covered, 499 results over 500. The
 comparator file is `c1_frozen.v1.json`, hash `90b390ba…`, unchanged. No 2012 to 2021 row had been read by this work
 and no 06:00 window computed for one when the file was written and pushed.
+
+**7 December 2026: stage A scored once. Verdict: supported.** `fallen.py score` at 23:33 UTC on the frozen file
+(hash above), commit `4e7234b3`. The read is in `docs/coastal-c1f/reads.jsonl`; every figure is in
+`docs/coastal-c1f/result_a.json`. A second stage A read is refused.
+
+**Rows.** 65,350 statutory samples, May to September 2012 to 2021, at 403 sites; 1,203 over 500. Every 06:00
+window was covered. No sample was taken before 06:00; the middle sample came 6.1 hours after it.
+
+| Check | Result | Rule | |
+|---|---|---|---|
+| C1F minus C0, Brier, two-way interval (sites and seasons) | −0.00033 (−0.00074 to −0.00007) | wholly below 0 | pass |
+| Seasons with the difference below zero | 7 of 10 (2016 +0.00006, 2017 +0.00001, 2021 +0.00005) | 6 or more | pass |
+| Exceedances | 1,203 | 300 or more | enough |
+
+- **Established.** Rain that had fallen by 06:00 on the sample's day, at the beach's ERA5-Land cell, improves on
+  the model without rain on ten seasons that played no part in fitting it.
+- **Established: stopping at 06:00 costs a little.** The frozen C1, with rain to the sample's hour, scores −0.00041
+  against C0 on the same rows (its November figure, reproduced). C1F minus C1 is +0.00008 (+0.00001 to +0.00015).
+  C1F keeps about four fifths of C1's gain (0.00033 of 0.00041).
+- **So the leads read's fail was the count, not the window (inferred).** Reanalysis rain in a window that ended
+  at midday failed on 288 exceedances; rain ending six hours earlier passes on 1,203. The two reads differ in
+  seasons as well as count, so this is a reading of the pair, not a test of it.
+
+**Reported, deciding nothing.**
+
+| | C0 | C1F, rain to 06:00 | C1, rain to the sample |
+|---|---|---|---|
+| Brier | 0.01796 | 0.01762 | 0.01755 |
+| AUC (two-way interval) | 0.665 (0.626 to 0.701) | 0.770 (0.727 to 0.804) | 0.786 (0.743 to 0.819) |
+
+- The gain is uneven. 2012 (−0.00144) and 2020 (−0.00162, a year of 1,320 rows) carry much of it.
+- 2015 to 2021 alone: −0.00019 (−0.00047 to +0.00002), 4 of 7 seasons below zero. On those seven seasons the
+  interval takes in zero.
+- Site-only interval: −0.00043 to −0.00024.
+- Calibration of C1F: mean chance 1.58% against 1.84% observed, slope 0.90.
+- Over 250 (2,599 results): −0.00086 (−0.00163 to −0.00029), 10 of 10 seasons, AUC 0.749 against C0's 0.679.
+- Rain to 06:00 against rain to the sample's hour, `log1p`: r 0.87 over 24 hours, 0.97 over 72.
+- Inputs: no file in the rain or sample folders has changed since 25 November 2026 (checked by change time after
+  the read). A size-and-time fingerprint taken before the fit did not match one taken after the read, and three
+  takes gave three values before two matched; I could not explain that, so the change times are what I rely on.
+
+**What follows, as the table above stated.** A is Supported, so B is next: the gauge table, the 2022 to 2026 gauge
+fetch, the freeze, then the 2012 to 2021 fetch and one read. A is a stand-in and changes nothing on the site:
+ERA5-Land could not feed a build. Check for B: 11 January 2027. Owner: research sessions.
+
