@@ -210,7 +210,7 @@ const rainSaid = mm => `${num(mm, mm < 1 ? 1 : 0)} mm`;
 function answer(s, iso, data, nowMs) {
   const o = official(s), isToday = iso === today(), l = level(s);
   const out = { date: iso, dateLabel: isToday ? `Today, ${longDate(iso)}` : capFirst(longDate(iso)), everyDay: false, lead: '', head: '', why: [],
-    cls: 'lv-none', level: null, act: '', modelled: '', clears: '', apart: '', score: null, conditions: [], notes: [], unchecked: null };
+    cls: 'lv-none', level: null, act: '', modelled: '', clears: '', apart: '', score: null, conditions: [], shore: '', notes: [], unchecked: null };
   if (!daily(s)) {
     const [h, why] = headParts(s);
     out.everyDay = true; out.head = h; out.cls = cls(l); out.level = l;
@@ -256,6 +256,9 @@ function answer(s, iso, data, nowMs) {
   const x = (s.days || []).find(d => d.date === iso), w = ((s.weather || {}).days || []).find(d => d.date === iso);
   if (x && !isNil(x.rain_48h_mm)) out.conditions.push({ k: 'Rain', v: rainSaid(x.rain_48h_mm), note: 'in the 48 hours to midday' });
   if (w) out.conditions.push({ k: 'Air', v: `${w.tmax}°`, note: `high; wind ${w.wind_kmh} km/h` }, { k: 'Daylight', v: `${w.sunrise} to ${w.sunset}`, note: '' });
+  // Thunder and a high UV from the same daily figures, and at a lake which shore the day's wind falls on (levels.js).
+  for (const c of [thunderSaid(w), uvSaid(w)]) if (c) out.conditions.push(c);
+  out.shore = s.kind === 'lake' ? shoreSaid(w, s.lake_shore) : '';
   const wt = waterTemp(s, iso, nowMs);
   if (wt) out.conditions.push({ k: 'Water', v: wt.value, note: wt.note });
   // The gauge's level, for today only and only while its reading is fresh: the swimmer's other question after

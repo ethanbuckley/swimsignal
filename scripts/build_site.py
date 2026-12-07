@@ -2062,7 +2062,12 @@ WEATHER_REFRESH_H = 3.0
 WEATHER_CACHE = "weather.json"
 # Daily figures only: the day's high, its daylight, and its strongest wind and gust at 10 m (km/h), each a figure for
 # the whole day, never an hour's. Adding the wind (2 Nov 2026) kept the weight at one call a location (attach_weather).
-WEATHER_DAILY = "temperature_2m_max,sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max"
+# The day's weather code (WMO 4677; 95, 96 and 99 are thunderstorms), its highest UV index and the wind's dominant
+# direction (degrees it blows from) came on 7 Dec 2026: eight variables over five days are max(1, 0.8, 0.8 x 5/14) = 1
+# a location, so the ration does not change (docs/RESEARCH-EXPANSION-2026-12.md, ranks 4 and 6).
+WEATHER_DAILY = ("temperature_2m_max,sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max,"
+                 "weather_code,uv_index_max,wind_direction_10m_dominant")
+THUNDER_CODES = frozenset({95, 96, 99})   # WMO 4677 as Open-Meteo gives it: thunderstorm, with slight or heavy hail
 
 
 def _weather_key(r: dict) -> str:
@@ -2133,11 +2138,96 @@ def attach_weather(results: list[dict], request=None, batch: int = 50, cache: Pa
             days = [{"date": t, "tmax": None if x is None else round(float(x)), "sunrise": str(sr)[11:16], "sunset": str(ss)[11:16],
                      **({"wind_kmh": round(float(w))} if w is not None else {}), **({"gust_kmh": round(float(g))} if g is not None else {})}
                     for t, x, sr, ss, w, g in zip(d["time"], d["temperature_2m_max"], d["sunrise"], d["sunset"], wind, gust, strict=True)]
+            # Thunder, UV and the wind's direction are optional in the same way (an answer cached before 7 Dec 2026).
+            for day, code, uv, wdir in zip(days, d.get("weather_code") or [None] * n_days, d.get("uv_index_max") or [None] * n_days,
+                                            d.get("wind_direction_10m_dominant") or [None] * n_days, strict=True):
+                if code is not None and int(code) in THUNDER_CODES:
+                    day["thunder"] = True
+                if uv is not None:
+                    day["uv"] = round(float(uv))   # the UV index is said as a whole number (WHO, Global Solar UV Index, 2002)
+                if wdir is not None:
+                    day["wind_from"] = round(float(wdir)) % 360
         except (KeyError, TypeError, ValueError) as e:
             log.warning("weather for %s: %s", r["name"], e)
             continue
         r["weather"] = {"days": days, "credit": WEATHER_CREDIT}
         n += 1
+    return n
+
+
+# Which shore of a lake takes the wind (7 Dec 2026). Eight directions the wind can come from, in the order the page
+# names them (levels.js, SHORE_FROM); for each, how far the water runs upwind of the spot.
+SHORE_DIRECTIONS = ("north", "north east", "east", "south east", "south", "south west", "west", "north west")
+# How far a lake spot's pin may sit from its lake's outline: about the width of a car park and a beach. Windermere's
+# Fellfoot pin is 120 m from it; a pin further than this may belong to another water.
+LAKE_SHORE_REACH_M = 300.0
+
+
+def lake_outline_near(x: float, y: float, reach_m: float = LAKE_SHORE_REACH_M):
+    """The lake outline the point is in (lake_outline_at), else the nearest within `reach_m`, else None. Files only."""
+    hit = lake_outline_at(x, y)
+    if hit is not None or _LAKES is None or _LAKES is False or _LAKES.empty:
+        return hit
+    from shapely.geometry import Point
+    pt = Point(x, y)
+    near = _LAKES.iloc[_LAKES.sindex.query(pt.buffer(reach_m), predicate="intersects")]
+    if not len(near):
+        return None
+    return min(near.geometry, key=pt.distance)
+
+
+def lake_fetch(outline, x: float, y: float, step_m: float = 10.0) -> dict | None:
+    """For a lake spot's point (x, y, British National Grid) in or beside `outline` (its WFD lake polygon): for each of
+    SHORE_DIRECTIONS, `fetch_m`, the open water from the point towards where a wind from that direction comes from,
+    to the first shore or island, rounded to `step_m`. Geometry only: no waves are worked out from it. None if the point is over
+    LAKE_SHORE_REACH_M from the outline."""
+    import math
+
+    from shapely.geometry import LineString, Point
+    from shapely.ops import nearest_points
+    if outline is None or outline.is_empty:
+        return None
+    pt = Point(x, y)
+    # A pin on the beach, or on the outline's own line, is moved to the nearest water 5 m in from the shore, where a
+    # swimmer gets in; a pin further out on the water stays where it is.
+    inner = outline.buffer(-5)
+    if not inner.contains(pt):
+        if inner.is_empty or pt.distance(outline) > LAKE_SHORE_REACH_M:
+            return None
+        pt = nearest_points(inner, pt)[0]
+        x, y = pt.x, pt.y
+    minx, miny, maxx, maxy = outline.bounds
+    reach = math.hypot(maxx - minx, maxy - miny) + 1.0
+    fetch = []
+    for i in range(len(SHORE_DIRECTIONS)):
+        a = math.radians(i * 45)
+        dx, dy = math.sin(a), math.cos(a)   # towards where the wind comes from: north is +y
+        ray = LineString([(x, y), (x + dx * reach, y + dy * reach)])
+        hit = ray.intersection(outline.boundary)
+        d = pt.distance(hit) if not hit.is_empty else 0.0
+        fetch.append(int(round(d / step_m) * step_m))
+    return {"fetch_m": fetch}
+
+
+def attach_lake_shore(results: list[dict], lake_at=None) -> int:
+    """Each lake spot's `lake_shore` (lake_fetch), from the lake outline its point lies in (own_water, lake_outline_at:
+    the outlines the map's clicks use), so the page can say which shore a day's wind falls on and whether the spot is
+    on it. The point may be on the beach beside the water (lake_outline_near). Read from files only: no request. A spot
+    with no outline within LAKE_SHORE_REACH_M gets none. Returns how many got one."""
+    lake_at = lake_at or lake_outline_near
+    n = 0
+    for r in results:
+        if r.get("kind") != "lake" or r.get("lat") is None or r.get("lon") is None:
+            continue
+        try:
+            water = own_water(r, lake_at)
+            shore = lake_fetch(water.lake_outline, *water.point) if water.lake_outline is not None and water.point else None
+        except Exception as e:  # noqa: BLE001 - context beside the forecast must not sink the build
+            log.warning("lake shore for %s: %s", r.get("name"), e)
+            shore = None
+        if shore:
+            r["lake_shore"] = shore
+            n += 1
     return n
 
 
@@ -6265,6 +6355,7 @@ def build(refresh: bool = True) -> dict:
     thames = attach_thames_stream(results) if refresh else None   # the EA's Thames stream boards, one request: not part of the level
     rise_history = attach_rise_history(results)   # past quick rises at the tile's gauge, from a file: history, never a level
     n_weather = attach_weather(results) if refresh else 0
+    n_shore = attach_lake_shore(results)   # lake outlines from a file: which shore a day's wind falls on, no request
     generated = pd.Timestamp.now(tz="Europe/London")
     # Raises before anything is written if the build is bad. The live check needs this run's poll.
     poll_log = load_poll_log() if refresh else None
@@ -6325,7 +6416,7 @@ def build(refresh: bool = True) -> dict:
     except Exception as e:  # noqa: BLE001
         health["stretches"] = 0
         health["warnings"].append(f"Outing finishes not made this update: {e}")
-    health["river_levels"], health["weather"] = n_levels, n_weather
+    health["river_levels"], health["weather"], health["lake_shore"] = n_levels, n_weather, n_shore
     health.update(n_flows)
     health["warnings"] += flood_warnings(n_flows, len(results))
     if thames is not None:
