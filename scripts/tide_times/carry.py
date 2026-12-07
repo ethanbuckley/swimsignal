@@ -35,7 +35,6 @@ sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_gauges  # noqa: E402
 import score  # noqa: E402
-from dipcast import tide_times as tt  # noqa: E402
 
 DOCS = REPO / "docs" / "tide-times"
 FROZEN_V1 = REPO / "data" / "research" / "tide_times" / "frozen.v1.json"

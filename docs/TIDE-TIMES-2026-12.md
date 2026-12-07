@@ -439,3 +439,10 @@ Next deliverables, in order:
 
 Owner: research sessions; Ethan for item 1. Milestone: item 1 raised in the PR for this read; a tide-v3 statement,
 if wanted, by 31 January 2027.
+
+### After the read: one line removed from `carry.py` (8 December 2026)
+
+The linter found an unused import in `carry.py` (`from dipcast import tide_times as tt`). The line was removed after
+the read, and nothing else in the file changed. `carry.v2.json` keeps the SHA-256 of the code that ran
+(`carry.py` at `d491c3f3`); the file now hashes to `9a35c2f9…`. `carry.py score` would refuse to run now. A second
+read is already blocked because `read_v2.json` exists.
