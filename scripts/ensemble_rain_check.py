@@ -7,6 +7,10 @@ its row in the forecast log, which holds the three ensemble members' calibrated 
   and the same given the error the forecast itself expects (sum of p(1 − p)).
 - Question 2 (M1-M3): is the members' mean no worse than the single forecast, by Brier score?
 
+After the headline switch (version stamps with "head="), the published p_cal at the switched leads is itself the
+members' mean, so the single forecast is read from the log's p_cal_single for those rows: the monitoring read
+compares the same two forecasts as the read that decided. Rows logged before the switch are read as before.
+
 Off CI, by hand, after the window:
 
     gh release download state -p dipcast.duckdb -D /tmp/ens-state
@@ -48,15 +52,23 @@ SEED = 20261018
 
 # The decision forecasts, as forecast_log.select_decision_forecasts picks them (the latest issued by
 # DECISION_HOUR local time on the issue day, live-fed overflows, rain present), with the members.
-SQL = f"""
+SQL = """
     WITH f AS (
-        SELECT site_id, issue_day, target_day, lead, p_cal, p_cal_members, rain_mm, rain_members, issued_at,
-               (issued_at AT TIME ZONE '{LOCAL_TZ}') <= (issue_day::TIMESTAMP + INTERVAL {int(DECISION_HOUR)} HOUR) AS before_cutoff
+        SELECT site_id, issue_day, target_day, lead, p_cal, p_cal_members, rain_mm, rain_members, issued_at, {single},
+               (issued_at AT TIME ZONE '{tz}') <= (issue_day::TIMESTAMP + INTERVAL {hour} HOUR) AS before_cutoff
         FROM forecast_overflows
         WHERE has_live AND coalesce(rain_available, TRUE) AND target_day BETWEEN ? AND ?)
-    SELECT site_id, target_day, lead, p_cal, p_cal_members, rain_mm, rain_members FROM f WHERE before_cutoff
+    SELECT site_id, target_day, lead, p_cal, p_cal_members, rain_mm, rain_members, head, p_single FROM f WHERE before_cutoff
     QUALIFY row_number() OVER (PARTITION BY site_id, issue_day, target_day ORDER BY issued_at DESC) = 1
 """
+# Whether a row's headline was the switched one, and the single forecast's chance for it. A log from before the
+# switch has no p_cal_single column: no row is switched.
+SINGLE = "coalesce(version LIKE '%;head=%', FALSE) AS head, CASE WHEN version LIKE '%;head=%' THEN p_cal_single END AS p_single"
+NO_SINGLE = "FALSE AS head, CAST(NULL AS DOUBLE) AS p_single"
+
+
+def decision_sql(has_single: bool) -> str:
+    return SQL.format(single=SINGLE if has_single else NO_SINGLE, tz=LOCAL_TZ, hour=int(DECISION_HOUR))
 
 
 def read_scored(src: str) -> pd.DataFrame:
@@ -80,18 +92,21 @@ def _members(col: pd.Series, k: int = 3) -> np.ndarray:
 
 def load_rows(db: str, scored: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
     """The scored rows from `start` to `end`, each with its logged headline (p_db) and members (m0-m2,
-    r0-r2 the members' rain). A scored row with no row in the log keeps NaN members."""
+    r0-r2 the members' rain), and, where the headline was switched (`head`), the single forecast (p_single).
+    A scored row with no row in the log keeps NaN members."""
     sc = scored[(scored["day"] >= start) & (scored["day"] <= end)].copy()
     con = duckdb.connect(db, read_only=True)
     try:
-        fc = con.execute(SQL, [start, end]).df()
+        cols = {r[0] for r in con.execute("SELECT column_name FROM information_schema.columns "
+                                          "WHERE table_name = 'forecast_overflows'").fetchall()}
+        fc = con.execute(decision_sql("p_cal_single" in cols), [start, end]).df()
     finally:
         con.close()
     fc["day"] = pd.to_datetime(fc["target_day"]).dt.strftime("%Y-%m-%d")
     m, r = _members(fc["p_cal_members"]), _members(fc["rain_members"])
     fc = fc.assign(overflow_id=fc["site_id"].astype(str), p_db=fc["p_cal"].astype(float),
                    **{f"m{k}": m[:, k] for k in range(3)}, **{f"r{k}": r[:, k] for k in range(3)})
-    keep = ["overflow_id", "day", "lead", "p_db", "rain_mm", "m0", "m1", "m2", "r0", "r1", "r2"]
+    keep = ["overflow_id", "day", "lead", "p_db", "rain_mm", "m0", "m1", "m2", "r0", "r1", "r2", "head", "p_single"]
     return sc.merge(fc[keep], on=["overflow_id", "day", "lead"], how="left")
 
 
@@ -204,6 +219,13 @@ def check(rows: pd.DataFrame, n_boot: int = N_BOOT) -> dict:
     logged = rows["p_db"].notna().to_numpy() & has
     res["sanity_mae"] = float(np.abs(rows.loc[logged, "p"] - rows.loc[logged, "p_db"]).mean()) if logged.any() else float("nan")
     res["sane"] = bool(logged.any() and res["sanity_mae"] < SANITY_MAE and res["member_share_deciding"] >= MIN_MEMBER_SHARE)
+    # After the switch the published p is the members' mean at the switched leads: compare the members with the
+    # single forecast from the log instead. A switched row whose single forecast had no rain drops out.
+    if "head" in rows:
+        head = rows["head"].fillna(False).astype(bool).to_numpy()
+        rows = rows.assign(p=np.where(head, rows["p_single"].astype(float), rows["p"]))
+        has &= np.isfinite(rows["p"].to_numpy())
+        res["rows_switched"] = int(head.sum())
     ok = rows[has].assign(mean=lambda d: d[["m0", "m1", "m2"]].mean(axis=1))
     dec = ok[ok["lead"].isin(DECIDING)]
     u = units(dec)

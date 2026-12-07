@@ -11,7 +11,7 @@
 // A plain script, as plan.js: globals in the page, exports in Node.
 // A check's date as people write it, "3 Oct 2026", not "2026-10-03"; anything else as given.
 const outWhen = (d => /^\d{4}-\d{2}-\d{2}$/.test(String(d)) ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }) : d);
-const outingRules = () => typeof dayLevel === 'function' ? { dayWord, today } : require('./levels.js');
+const outingRules = () => typeof dayLevel === 'function' ? { dayWord, today, thunderSaid, uvSaid, shoreSaid } : require('./levels.js');
 // eatoday.js's compact official-advice line (eaTodayTag, #379), the one every list, card and row uses.
 const outingTag = () => typeof eaTodayTag === 'function' ? eaTodayTag : require('./eatoday.js').eaTodayTag;
 // spotdate.js: the calendar file and the alerts for a date, as the organisers' page makes and sends them.
@@ -450,10 +450,12 @@ function outingCells(c, o) {
     : outCell(lv.label, `${lv.fig}&nbsp;m`, [`${lv.word || 'Read'} at ${station}`, outTag('measured', `Measured ${outAge(rs.observed_at, nowMs)}`),
       outingTrend(rs) || (lake ? 'No trend is read for a lake' : 'No recent trend from this gauge')], lv.vis || '');
   const wx = ((s.weather || {}).days || []).find(x => x && x.date === o.day), has = k => wx && typeof wx[k] === 'number';
+  // Thunder and a high UV under the high, and at a lake the sheltered shore under the wind (levels.js): forecasts too.
+  const thunder = R.thunderSaid(wx), uv = R.uvSaid(wx), shore = lake ? R.shoreSaid(wx, s.lake_shore, true) : '';
   const air = !has('tmax') ? outCell('Air', '–', [outTag('none', 'Not known')])
-    : outCell('Air', `${wx.tmax}°`, [outTag('estimate', `Forecast high ${on}`)]);
+    : outCell('Air', `${wx.tmax}°`, [outTag('estimate', `Forecast high ${on}`), thunder ? 'Thunder possible' : '', uv ? `UV ${uv.v.toLowerCase()} (${wx.uv})` : '']);
   const wind = !has('wind_kmh') ? outCell('Wind', '–', [outTag('none', 'Not known')])
-    : outCell('Wind', `${outMph(wx.wind_kmh)}&nbsp;mph`, [outTag('estimate', `Forecast strongest ${on}`), has('gust_kmh') ? `Gusts to ${outMph(wx.gust_kmh)}&nbsp;mph` : '']);
+    : outCell('Wind', `${outMph(wx.wind_kmh)}&nbsp;mph`, [outTag('estimate', `Forecast strongest ${on}`), has('gust_kmh') ? `Gusts to ${outMph(wx.gust_kmh)}&nbsp;mph` : '', shore]);
   const light = !wx || !wx.sunset ? outCell('Sunset', '–', [outTag('none', 'Not known')])
     : outCell('Sunset', outEsc(wx.sunset), [`Sunrise ${outEsc(wx.sunrise)} ${on}`, outingDark(o.when, wx.sunrise, wx.sunset)]);
   const x = (s.days || []).find(d => d && d.date === o.day), mm = x ? x.rain_48h_mm : null;
