@@ -377,3 +377,57 @@ No condition was evaluated. No lead is eligible. Nothing is switched.
 ### 28 November 2026: `SELF_PACE` set, and a second window
 
 `SELF_PACE` set to 1 at 21:36 UTC on Ethan's yes. The first window's read on or after 7 December goes ahead as written. A second window, stated before its data, opens from 6 December once statuses are known again: `LIVE-STATUS-SHADOW-WINDOW-2-2026-11.md`.
+
+### The read, 7 December 2026: inconclusive (minimum data not met after the extension)
+
+Run by a scheduled session from `2195863c` (origin/main, 7 Dec), on the `state` release of 7 Dec 2026 06:38 UTC
+(`dipcast.duckdb`, `live_coverage.parquet`) and the published `data/verification_live.csv` fetched 7 Dec. All three
+files were opened read-only; their SHA-256 matched before and after the run (`dipcast.duckdb` begins `6c258a5d`,
+`live_coverage.parquet` `d632d6db`, the CSV `d155b256`). No Open-Meteo call was made.
+
+**Window.** Target days 25 Oct to 5 Dec 2026: the 28 days and the one 14-day extension. 16 of the 42 days are scored.
+The change rules still hold. Since be75d83 (the shadow's own PR) the commits on `src/dipcast/model/live_status.py` change
+comments (5ac15db1, 46d3572c, da8ed379) or add the switch, off by default (a5921053, 6 Nov; e13e628e, 1 Dec, lets it
+name companies). None changes the candidates, the inputs or the fallback. `spill_model.pkl` and `lead_calibration.json`
+last changed on 16 Sep. `DIPCAST_LIVE_STATUS` is not set.
+
+**Sanity checks pass.** `scripts/live_status_shadow_check.py`, run as stated:
+- 81,353 scored rows in the window; every one has a logged `p_status` (share 1.0, needs 0.99).
+- Logged `p_cal` against published `forecast_calibrated`: mean absolute difference 0.000024 (needs under 0.0001).
+- Every fallback row's `p_status` equals its `p_cal` (mean absolute difference 0).
+
+**Minimum data is not met at any lead.** Spill rows with a known status, against 200 needed at each lead:
+
+| Lead | Scored rows | Spill rows | Spill rows, status known |
+|---|---:|---:|---:|
+| 0 | 18,341 | 770 | 0 |
+| 1 | 15,766 | 580 | 0 |
+| 2 | 15,819 | 568 | 0 |
+| 3 | 15,733 | 687 | 131 |
+| 4 | 15,694 | 716 | 181 |
+
+All the known-status rows come from issue days 21 to 24 Oct (84% to 86% known). No decision forecast from issue day
+27 Oct to 7 Dec had a known status. Between 25 Oct and 5 Dec there were 23 stretches over 8 hours with no current reading
+at any overflow, the longest 25.0 h ending 4 Dec 03:45 UTC. Each one makes every status unknown for seven days.
+
+**Result.** The extension has been used, so under "What follows" the test is **inconclusive**. No condition decides
+anything and no lead is eligible. Production stays at every lead. The columns keep logging.
+
+The script still printed its four condition flags per lead (in its JSON). They are not a result. At leads 0 to 2 every
+row fell back, so the shadow is production's own figure. The flags there only reflect that the check compares the logged
+`p_status` at full precision with the CSV's figure rounded to 4 decimals: differences near 0.0000001, with intervals that
+can sit wholly above or below zero. At leads 3 and 4 the known rows fall in one ISO week and two target days, so their
+intervals are degenerate.
+
+**Window 2 has not opened.** `scripts/live_status_shadow_readiness.py` from target day 6 Dec: 0% of decision forecasts
+had a known status on issue days 6 and 7 Dec, against the 80% the second statement needs. The last stretch over 8 hours
+ended 4 Dec 13:45 UTC (10.0 h).
+
+**Build pace.** The push Worker's dispatch is running. `gh run list --workflow site.yml` shows `workflow_dispatch` builds
+every 3 hours from 5 Dec 06:00 UTC (PR #800's pace), with GitHub's own schedule between them. Since then no gap between
+builds has exceeded 3.1 hours. The pace is no longer the blocker. The seven-day rule is. If no stretch over 8 hours
+comes, statuses should be known from issue day 12 Dec, the first whose seven-day window starts after 4 Dec (inferred, not
+yet observed). Window 2 would then open on that day's target days.
+
+**Next.** Run the readiness script on the first `state` release of 12 or 13 Dec. If it shows at least 80% known, window
+2's opening date goes under its statement's line. If a new stretch over 8 hours appears, record its cause.
