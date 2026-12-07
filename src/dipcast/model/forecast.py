@@ -321,8 +321,9 @@ def ensemble_members(ov: pd.DataFrame, days: pd.DatetimeIndex, model: SpillModel
     once per member of the ensemble rain, exactly as for the single forecast. `p` and `rain` are
     (members, overflows, days): each overflow's calibrated chance and the day's rain at its cell, NaN where
     that member has no rain; `risk` is (members, days), the spot's risk per member, NaN where more than
-    MAX_MISSING_SHARE of the weight has no rain, as for the headline. None without members. Display and
-    the log only: the headline stays on the single forecast until the test says otherwise."""
+    MAX_MISSING_SHARE of the weight has no rain, as for the headline. None without members. At the leads in
+    config.ENSEMBLE_HEADLINE_LEADS the headline is the members' mean (ensemble_headline); elsewhere the members
+    are for the band and the log only."""
     if ov.empty or rain is None or rain.empty:
         return None
     ens = fetch_forecast(cells_for_sites(ov["lat"], ov["lon"]), ensemble=True)
@@ -339,6 +340,38 @@ def ensemble_members(ov: pd.DataFrame, days: pd.DatetimeIndex, model: SpillModel
         rains.append(mm)
     return {"p": np.stack(ps), "rain": np.stack(rains), "risk": np.stack(risks), "members": len(members),
             "issued_at": pd.to_datetime(ens["issued_at"], utc=True).min()}
+
+
+def head_stamp(leads: tuple[int, ...] | None = None) -> str:
+    """The version stamp's part for the ensemble headline: ";head=ens-mean-2-4" for leads 2 to 4, the leads joined
+    by "+" where they are not a run, nothing when the switch is off (no leads)."""
+    leads = tuple(sorted(config.ENSEMBLE_HEADLINE_LEADS if leads is None else leads))
+    if not leads:
+        return ""
+    run = leads == tuple(range(leads[0], leads[-1] + 1))
+    return ";head=ens-mean-" + (f"{leads[0]}-{leads[-1]}" if run and len(leads) > 1 else "+".join(map(str, leads)))
+
+
+def ensemble_headline(p: np.ndarray, avail: np.ndarray, members: dict | None, first_lead: int,
+                      leads: tuple[int, ...] | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The headline after the D4 switch (docs/ENSEMBLE-RAIN-TEST-2026-11.md, "The read that decides"): at `leads`
+    (config.ENSEMBLE_HEADLINE_LEADS), each overflow's calibrated chance is the mean of the members' calibrated
+    chances, where the build has config.ENSEMBLE_MEMBERS members and all of them are finite for that overflow and
+    day. Everywhere else, and in every row of a build without members, the single forecast's `p` is kept.
+    `p` and `avail` are (overflows, days), column 0 at lead `first_lead`; members["p"] is (members, overflows, days).
+    Returns the headline, its availability (a switched cell has rain: its members') and the switched cells."""
+    leads = tuple(config.ENSEMBLE_HEADLINE_LEADS if leads is None else leads)
+    switched = np.zeros(p.shape, dtype=bool)
+    if members is None or not leads or p.size == 0:
+        return p, avail, switched
+    mp = np.asarray(members["p"], dtype=float)
+    if mp.shape[0] != config.ENSEMBLE_MEMBERS or mp.shape[1:] != p.shape:
+        return p, avail, switched
+    at = np.isin(first_lead + np.arange(p.shape[1]), leads)
+    switched = np.isfinite(mp).all(axis=0) & at[None, :]
+    with np.errstate(invalid="ignore"):
+        mean = mp.mean(axis=0)
+    return np.where(switched, mean, p), avail | switched, switched
 
 
 def _in_wales(net: RiverNetwork, pin, max_km: float) -> dict:
@@ -396,8 +429,8 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
                    kind_hint: str | None = None, river_hint: str | None = None, name: str | None = None,
                    ensemble: bool = False) -> dict:
     """`ensemble`: also run the spill model on each member of the ensemble rain (ensemble_members) and give
-    each day a `band`, the lowest and highest member's risk. The listed spots only (the build); the headline
-    does not change."""
+    each day a `band`, the lowest and highest member's risk. The listed spots only (the build). At the leads in
+    config.ENSEMBLE_HEADLINE_LEADS the headline is the members' mean (ensemble_headline)."""
     net, ov_all, model = _net(), _overflows(), _model()
     now = _now()
     # The EA gauge lookup is slow and optional: run it alongside everything else.
@@ -480,6 +513,27 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
         except Exception as e:  # noqa: BLE001 - a shadow must never fail the forecast
             log.warning("live-status shadow skipped: %s", e)
     p_prod = p   # production after the lead map, before any switch: the combined shadow's comparator
+    # The ensemble rain's members (docs/ENSEMBLE-RAIN-TEST-2026-11.md), and the headline switch the D4 read passed:
+    # at config.ENSEMBLE_HEADLINE_LEADS each overflow's chance is the members' mean where all three have one. The
+    # spot risk below is built from that switched p with the same combine_daily and missing-share rule; the members'
+    # own spot risks give the band only. The single forecast's p stays in the log (p_cal_single), and the shadows
+    # keep it as their comparator (p_prod).
+    members = None
+    version = model_version()
+    avail_single = avail   # the single forecast's rain mask: where its p is logged as p_cal_single
+    if ensemble:
+        try:
+            members = ensemble_members(ov, days, model, rain, hist, weights, travel)
+        except Exception as e:  # noqa: BLE001 - a band beside the forecast must never fail it
+            log.warning("ensemble rain skipped: %s", e)
+        if members is not None:
+            out["assumptions"]["rain_ensemble"] = {"model": config.ENSEMBLE_MODEL, "members": members["members"],
+                                                   "issued_at": _clean(members["issued_at"].round("min"))}
+            if config.ENSEMBLE_HEADLINE_LEADS:
+                p, avail, switched = ensemble_headline(p, avail, members, -hist)
+                version += head_stamp()
+                out["assumptions"]["rain_ensemble"]["headline_leads"] = [int(k) for k in config.ENSEMBLE_HEADLINE_LEADS]
+                out["assumptions"]["version"] = version
     if config.LIVE_STATUS:
         p = live_status.adopted(p, shadow, ov, live_status.switch_companies())
     # The regional routing shadow (docs/REGIONAL-ROUTING-2026-11.md): regional-v1's chance from the same frame, for
@@ -521,15 +575,6 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
     # Expected number of spilling upstream overflows per day (unweighted), for context: of those that
     # carry weight here (weighted_here), as the counts are.
     exp_spills = np.nansum(p[here], axis=0) if len(p) else np.zeros(len(days))
-    members = None
-    if ensemble:
-        try:
-            members = ensemble_members(ov, days, model, rain, hist, weights, travel)
-        except Exception as e:  # noqa: BLE001 - a band beside the forecast must never fail it
-            log.warning("ensemble rain skipped: %s", e)
-        if members is not None:
-            out["assumptions"]["rain_ensemble"] = {"model": config.ENSEMBLE_MODEL, "members": members["members"],
-                                                   "issued_at": _clean(members["issued_at"].round("min"))}
 
     def _band(j: int) -> dict:
         """The lowest and highest member's risk for day j, where every member has one."""
@@ -727,29 +772,30 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
             from dipcast.forecast_log import log_forecast
             log_forecast(now, lat, lon, pin.mode, pin.watercourse, now_risk, days, risk, ov,
                          np.nan_to_num(p_raw, nan=0.0), np.nan_to_num(p, nan=0.0), p_ecoli=p_ec, rain_48h=r48,
-                         available=avail, rain_mm=rain_mm, version=model_version(), members=members, shadow=shadow)
+                         available=avail, rain_mm=rain_mm, version=version, members=members, shadow=shadow,
+                         p_cal_single=np.where(avail_single, np.nan_to_num(p_prod, nan=0.0), np.nan))
         except Exception as e:  # noqa: BLE001 - logging must never fail a forecast
             log.warning("forecast log failed: %s", e)
         if regional is not None:
             try:
-                shadow_regional.log_shadow(now, lat, lon, days, ov, p_raw, p, regional, model_version())
+                shadow_regional.log_shadow(now, lat, lon, days, ov, p_raw, p, regional, version)
             except Exception as e:  # noqa: BLE001 - a shadow must never fail a forecast
                 log.warning("regional shadow log failed: %s", e)
         if combined is not None:
             try:
-                shadow_combined.log_shadow(now, lat, lon, days, ov, p_raw, p_prod, p, combined, model_version())
+                shadow_combined.log_shadow(now, lat, lon, days, ov, p_raw, p_prod, p, combined, version)
             except Exception as e:  # noqa: BLE001 - a shadow must never fail a forecast
                 log.warning("combined shadow log failed: %s", e)
         if radar_sh is not None:
             try:
                 shadow_radar.log_shadow(now, ov, days[today_idx], p_raw[:, today_idx], p_prod[:, today_idx],
                                         p[:, today_idx], radar_sh, shadow_combined.rain_issue_times(rain, ov),
-                                        model_version())
+                                        version)
             except Exception as e:  # noqa: BLE001 - a shadow must never fail a forecast
                 log.warning("radar shadow log failed: %s", e)
         if ranges is not None and not ov.empty:   # the shadow table holds lakes with overflows only, as before
             try:
-                lake_range.log_shadow(now, lat, lon, days, r48, r24, risk, ranges, model_version())
+                lake_range.log_shadow(now, lat, lon, days, r48, r24, risk, ranges, version)
             except Exception as e:  # noqa: BLE001 - logging must never fail a forecast
                 log.warning("lake range log failed: %s", e)
     return out
