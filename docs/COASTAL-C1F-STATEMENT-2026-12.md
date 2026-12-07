@@ -1,0 +1,155 @@
+# C1 on rain already fallen by the build: the statement
+
+Written 7 December 2026, before any rain window ending at the build's hour is computed for a beach, before any rain
+gauge reading is requested, and before anything is fitted. Nothing above the results line changes after a result is
+seen. A change is a dated amendment with both versions kept.
+
+**Nothing on the site changes from this test, whatever the result.** No frozen file, issued prediction, active
+window or shadow protocol is touched. `docs/COASTAL-C1-SHADOW-2027.md` stands as written and stays the confirming
+test.
+
+## Why now
+
+C1 on forecast rain was scored on 7 December and not shown at any lead (`docs/COASTAL-C1-LEADS-STATEMENT-2026-12.md`).
+Its own table said what a fail leads to: "rain already fallen only (radar or gauges), under its own statement".
+
+That read left one thing open. Reanalysis rain in the same windows failed too, so the forecast was not the cause. It
+could be the window, or it could be the count: three seasons held 288 results over 500, and every interval took in
+zero. The ten seasons from 2012 to 2021 hold 1,203. They can tell the two apart.
+
+## What was known when this was written
+
+- C1 (`docs/COASTAL-C1-PROTOCOL-2026-11.md`), fitted on 2022 to 2026 with ERA5-Land rain to the sample's hour, beat
+  C0 on 2012 to 2021: Brier −0.00041 (−0.00084 to −0.00012), 9 of 10 seasons, 65,350 rows at 403 sites.
+- The leads read on 2024 to 2026, all five leads and its ERA5-Land row.
+- The Environment Agency's rainfall station list, read on 7 December 2026 (one request, positions and opening dates
+  only): 995 stations. Of the 404 beaches with samples, 361 have a station within 10 km, 122 stations in all; 349
+  have one that opened by 1 May 2012 (114 stations). The middle beach's nearest gauge is 4.6 km away. An opening date
+  does not show that the archive holds readings from that date. That is not known.
+- No rain gauge reading has been requested for this work. No window ending at 06:00 has been computed for any beach.
+- The Met Office radar is not used. It is kept from 21 November 2024, so it covers two seasons, fewer than the leads
+  read had.
+
+## The questions
+
+**A. For a sample on day D, does C1's form beat C0 when its rain stops at 06:00 Europe/London on D, the hour a
+build would run?** Asked with ERA5-Land rain, which is on disk for 2012 to 2026. No request.
+
+**B. Does it still beat C0 when that rain is a rain gauge's, the kind of rain a build could hold at 06:00?**
+
+A is a stand-in. ERA5-Land arrives days late and could never feed a build. A says whether rain before 06:00 holds
+the signal at all, on four times the exceedances the leads read had. B is the candidate that could run.
+
+## What kind of evidence this is
+
+A frozen-model backtest on seasons that played no part in choosing C1's form or these windows. It is not a first
+look at those seasons: they judged C1 once, and that result is known. So a pass here is development evidence that a
+shadow is worth building. The 2027 shadow, on issue-time logs and unseen samples, is still the confirming test.
+
+## The model
+
+C1's form, unchanged: logit of the site rate, month, the last sample (`x1`, `x2`), `log1p` of rain over 24 and 72
+hours. Nothing is chosen here. The only change is where the windows end and, in B, where the rain comes from.
+
+- **Windows.** The 24 and 72 hours ending 06:00 Europe/London on the sample's day. Hours are hour-ending, UTC. A
+  window with under 90% of its hours present is not covered. No rescaling, no fill from a second source.
+- **Comparator.** C0 as frozen in `data/research/coastal/c1_frozen.v1.json`, not refitted.
+- **Line.** E. coli over 500. Over 250 is reported and decides nothing.
+- **Fit years.** 2022 to 2026, the committed table (`data/research/coastal/samples.parquet`), as C1.
+- **Score years.** 2012 to 2021, the C1 backtest's rows, May to September.
+
+### A: ERA5-Land to 06:00
+
+Fitted with ERA5-Land rain at the beach's cell (C1's own cells and files). Frozen to
+`data/research/coastal/c1f_frozen.v1.json` with its SHA-256 below the line, and pushed, before any 06:00 window is
+computed for a 2012 to 2021 row.
+
+### B: the nearest rain gauge to 06:00
+
+- **Gauge.** For each beach, the nearest station in the list of 7 December 2026, if within 10 km of the position in
+  `data/research/coastal/sites.csv`. The table of beach and gauge is committed as
+  `data/research/coastal/c1f_gauges.v1.csv` before any reading is requested. One gauge a beach, never swapped.
+- **Readings.** The Hydrology API's 15-minute totals (`-rainfall-t-900-mm-qualified`, Open Government Licence).
+  Readings flagged Suspect or Missing are dropped. An hour counts only with all four quarter-hours.
+- **Order.** Fetch 2022 to 2026, fit, freeze to `data/research/coastal/c1f_gauge_frozen.v1.json`, push. Only then
+  fetch 2012 to 2021.
+- **Runs only if A is Supported or Mixed.** If A is Not supported, B is not fetched.
+
+B's rules are fixed here, before A is run, so A's result cannot shape them.
+
+## How each is judged
+
+The C1 protocol's rule, on the covered 2012 to 2021 rows:
+
+- **Metric.** Brier score for over 500, the candidate minus C0. Below zero favours rain.
+- **Interval.** 95% percentile, 2,000 bootstrap resamples drawing whole sites and whole seasons independently, the
+  difference paired inside each. Seed 20261207.
+
+| Verdict | Rule |
+|---|---|
+| Supported | The interval is wholly below zero, and the difference is below zero in at least 6 of the 10 seasons |
+| Mixed | The point estimate is below zero, but the interval includes zero or fewer than 6 seasons agree |
+| Not supported | The point estimate is at or above zero |
+| Too few | Fewer than 300 results over 500 in the covered rows |
+
+An interval that includes zero shows neither gain nor harm.
+
+**Reported, deciding nothing:** the frozen C1 (rain to the sample's hour) on the same rows, and the candidate minus
+C1, to say how much stopping at 06:00 costs; AUC of each; calibration (mean chance against observed, slope); each
+season's difference; 2015 to 2021 alone; over 250. For B also: A's model on B's rows, to separate the rain source
+from the window; gauge rain against ERA5-Land for the same windows; the count of beaches and rows covered.
+
+Each is scored once. Reads are logged in `docs/coastal-c1f/reads.jsonl` and a second read of either is refused.
+
+## What each outcome leads to
+
+| Outcome | What follows |
+|---|---|
+| A Supported, B Supported | A shadow protocol for C1 on gauge rain, logging from 1 May 2027 beside the existing C1 shadow, written only after the live feed's delay at 06:00 is measured. A wording record for a today-only order word on English beach pages, for Ethan's decision, switch off until he decides |
+| A Supported, B Mixed or Not supported | Rain before 06:00 holds the signal; a gauge up to 10 km away does not carry it. Next: radar at the beach cells as the fallen-rain source, logged in a 2027 shadow, since its history is too short to backtest |
+| A Supported, B Too few | The archive could not judge gauges. The record gives the counts. Next as the row above |
+| A Mixed | B is fetched and judged by its own rule. The record says which seasons carry A |
+| A Not supported | Rain to 06:00 does not help in this form. The signal sits in the hours between the build and the sample, which only a forecast can supply, and the forecast read did not show it. B is not fetched. The 2027 shadow stays the only open route for C1; no further rain window is tried without a new mechanism |
+
+A pass does not support a chance or a level. C1's skill over the base rate was 2.9% on unseen seasons, so any word
+is an order word ("more likely than usual here"), as at rivers and lakes, and "No probability is shown" stands.
+
+## The fetch, for B only
+
+From this Mac, never from CI. No account, no key.
+
+- 122 gauges, 15 seasons, one request a gauge-season: 28 April to 30 September, at most 15,000 readings each.
+- 1,830 requests at most, 2 seconds apart: about 61 minutes of waiting, plus transfer. 2022 to 2026 first (610).
+- The radar check fetched the same API in 907 requests with none failed (`docs/RADAR-RAIN-CHECK-2026-10.md`). The
+  API's limits are not published as far as I have found. Three refusals or server errors in a row stop the run.
+- Every request and its result goes in a ledger. A gauge-season with no readings is recorded, not retried elsewhere.
+
+## Limits known now
+
+- The archive's readings are the qualified series. A build at 06:00 would hold telemetry before it is checked, and
+  the delay of that feed is not measured. This flatters B. A shadow would log the real values.
+- A gauge is a point. Rain 10 km away can miss the catchment that drains to the beach.
+- No sample in the committed 2022 to 2026 table was taken before 06:00 (0 of 32,868; the middle one at 11:55). Whether
+  that holds for 2012 to 2021 is not checked. A sample taken earlier would see rain after its own hour in the
+  window. Rows are not dropped for this.
+- So the window stops about six hours short of the middle sample. That gap is what A measures.
+- Gauges catch less than falls in wind (stated in the radar check, not tested).
+- 2012 to 2021 judged C1 once already. See "What kind of evidence this is".
+
+## Order of work, owner, check dates
+
+Owner: research sessions.
+
+1. A: the window code, the freeze, the push, one read. Check by 14 December 2026.
+2. B, if A allows it: the gauge table, the 2022 to 2026 fetch, the freeze, the push, the 2012 to 2021 fetch, one
+   read. Check by 11 January 2027.
+3. The register row after each read.
+
+## Fixed now and not changed later
+
+The form; the 06:00 hour; the two windows; the coverage rule; the fit and score years; C0 as frozen; the gauge rule
+and the 10 km limit; the readings rule; the metric, interval, seed and verdicts; that B waits for A; one read each.
+
+---
+
+*Results go below this line.*
