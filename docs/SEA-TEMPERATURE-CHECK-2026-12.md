@@ -125,4 +125,80 @@ The read is run once. The script refuses a second read.
 
 ## Result
 
-Not yet read.
+### The read, 7 December 2026: fails as stated
+
+Run once on 7 December 2026 (`scripts/sea_temp_check/check.py score`), after the statement was pushed in `e00a7007`.
+Numbers from [`docs/sea-temp/result.json`](sea-temp/result.json).
+
+**What was read.** The model: 47 boxes of 0.5°, 20,376 hourly values a square from 4 Aug 2024 01:00 to 1 Dec 2026
+00:00 UTC, no hour missing. 414 of the 426 waters have a sea square within 3 km (370 coastal, 44 estuary); 12 have none.
+The EA archive: 28 requests (one a month, none needed a second page), 21,365 readings, none dropped by the cleaning
+rules, at 676 points. 430 of those points are within 500 m of a bathing water's sampling point. That gives 16,612
+water-days, 16,353 at waters with a square, of which 174 fall on 1 to 4 August 2024, before the model's first whole day, and
+are not scored. Scored days run from 5 Aug 2024 to 26 Nov 2026.
+
+**Coastal waters (368 waters, 14,576 water-days).**
+
+| Condition | Bar | Result | Holds |
+|---|---|---|---|
+| 1. Typical error (RMSE) | at most 1.5 °C, upper end at most 2.0 °C | **1.60 °C** (1.55 to 1.66) | **no** |
+| 2. Mean error, model minus measured | −1.0 to +1.0 °C | −0.72 °C | yes |
+| 3. Rows within 2 °C | at least 75% | 83.4% | yes |
+
+Verdict: **fails as stated**. The interval lies wholly above the bar, so this is not a near miss on noise. Nothing
+ships, as the statement says.
+
+**Estuaries (40 waters, 1,603 water-days):** 1.76 °C (1.62 to 1.91), mean error −0.48 °C, 79.6% within 2 °C. Fails
+on condition 1. Estuaries keep the provisional line.
+
+**Seasons, coastal.** May to September: 14,402 rows, 1.61 °C, mean error −0.74 °C. October to April: 174 rows at 32
+waters, 1.49 °C, mean error +0.53 °C. The archive holds almost no winter samples at beaches, so winter is barely
+measured here.
+
+**Reported, deciding nothing (coastal):**
+- Unrounded daily mean: 1.58 °C. The value at the sample's own hour instead of the day's mean: 1.56 °C. Neither
+  changes the verdict.
+- By month (rows, RMSE, mean error): May 2,015, 2.14, −1.50; June 2,794, 1.98, −1.27; July 2,776, 1.69, −0.85;
+  August 3,689, 1.27, −0.45; September 3,128, 1.00, −0.03. October and November (146 rows) 1.12 to 1.61, with the model
+  slightly warm.
+- By distance from the sampling point to its square: under 1 km 1.62, 1 to 2 km 1.59, 2 to 3 km 1.60. Distance does
+  not explain the error.
+- By the sample's hour: before 10:00, 178 rows, 1.20 °C, +0.26; 10:00 to 12:59, 10,693 rows, 1.46, −0.56; 13:00 to
+  15:59, 3,554 rows, 1.97, −1.25; 16:00 on, 151 rows, 2.11, −1.38.
+- By year (same route): Aug to Sep 2024 1.07 °C; 2025 1.50 °C; 2026 1.84 °C, mean error −1.05 °C. Same months
+  compared: May 2025 −1.14 against May 2026 −1.96; the measured May mean was 14.8 °C in 2025 and 15.4 °C in 2026.
+
+**What this says.** The model's sea at 1.5 km is colder than the water where the EA samples, by most in spring and
+early summer and in the afternoon, and by almost nothing in September. That fits shallow water by the shore warming
+faster in sun than the open sea square (inferred, not measured here). The figure is close enough in late summer and
+autumn (about 1.0 to 1.3 °C) and not in May and June (about 2 °C). The provisional air-curve line claims 1.63 °C in
+May to September on other rows (2023 to 2025, HadUK air), so this read does not show the sea model to be better than
+what the page shows now, nor worse: the two were not scored on the same rows.
+
+### Next deliverable: a frozen month offset, checked on the 2027 season
+
+The error is mostly a seasonal offset, so the statement's fail branch applies: a corrected candidate, scored before it
+is shown.
+
+- **Frozen now:** [`data/research/sea_temp/offset_candidate.v1.json`](../data/research/sea_temp/offset_candidate.v1.json)
+  (`sea-temp-offset-v1`). Add to the route's unrounded day mean, before rounding: May +1.49, June +1.28, July +0.85,
+  August +0.46, September +0.03 °C; October to April −0.51 °C. Fitted on every coastal row above, so its in-sample
+  figure (1.32 °C, mean error 0.00, 89.5% within 2 °C) is development, not evidence. The squares the route picked are
+  frozen beside it ([`squares.v1.json`](../data/research/sea_temp/squares.v1.json)).
+- **A development warning.** Fitted on 2024 to 2025 rows alone, the same kind of offset gave 1.49 °C on 2026 rows, mean
+  error −0.47 °C (raw route on those rows 1.84 °C). It helped, but a warmer year left half the bias in place. Seen
+  data, development only.
+- **Why wait for 2027.** No unseen past remains: the model's archive starts on 4 Aug 2024 and every measured beach row
+  since then was used in this read. A frozen-model backtest on held-out years is therefore not possible, and the 2027
+  bathing season is the first data that can answer.
+- **The 2027 check:** coastal water-days from 1 May to 30 September 2027, fetched as above, read once on or after
+  **1 November 2027**. The same three conditions and gate, applied to `sea-temp-offset-v1`, which must also have a
+  lower RMSE than the raw route on the same rows. A pass ships the line behind the switch (off by default). A fail
+  archives the offset and leaves the provisional line.
+- **Not built:** the page line, the daily fetch script and the switch. The statement allows page code only on a pass.
+  When a version passes, the decision for Ethan is unchanged: two repository secrets and a `site.yml` step, or a daily
+  job on the Mac that uploads the file.
+- **Still open:** CCO / National Network buoys (sea temperature at 0.5 m) need an API key by form, which is Ethan's
+  step. They would add winter rows, which the EA archive barely has.
+- **Waves** (`cmems_mod_nws_wav_anfc_1.5km_PT1H-i`) can now start on this pattern. Their measured check needs the CCO
+  buoys, because the EA does not sample waves, so they wait on the same key.
