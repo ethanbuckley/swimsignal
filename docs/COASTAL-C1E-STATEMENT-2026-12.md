@@ -93,7 +93,7 @@ Owner: research sessions. Next check: the day this is scored.
 ## Limits known now
 
 - One cell of reanalysis rain per beach, known days later. A forecast would use forecast rain; the lead-time test
-  (`docs/COASTAL-C1-LEADS-STATEMENT-2026-12.md`) asks that for E. coli and is still fetching.
+  (`docs/COASTAL-C1-LEADS-STATEMENT-2026-12.md`) asked that for E. coli and was scored on 7 December 2026: not shown at any lead.
 - The last sample may not have been published by the next sampling day.
 - Before 2015 the rating used other rules; sampling may differ. 2015 to 2021 is reported apart.
 - No tide, wind, sunlight or sea state. Enterococci survive longer in sea water than E. coli, so a 72 hour window
@@ -157,5 +157,6 @@ development evidence, not a blind confirmation.
 2. The page's enterococci-by-rain note now says what was tested and how it differs from the E. coli test (this PR).
 3. The lead-time test (`docs/COASTAL-C1-LEADS-STATEMENT-2026-12.md`) is for E. coli. If it supports C1 on forecast
    rain, the same read for C1e is the next step, on the same fetched rain: no new request.
+   **7 December 2026:** it did not (not shown at any lead, intervals include 0), so the read for C1e is not run.
 
 Nothing on the site's forecasts changes. No beach has a forecast.
