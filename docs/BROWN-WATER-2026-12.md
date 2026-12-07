@@ -348,3 +348,10 @@ are not shown.
 The rain-only order is not retried with a new threshold or a new subset of rivers. A forecast of muddiness at a
 sonde river would come back only as a new candidate under its own statement: for example, the sonde's own latest
 reading carried forward with forecast rain, which first needs the live feed's delay measured.
+
+## The observation, built 7 December 2026
+
+"Muddy now" is built as a dated line in the conditions, with no forecast: version 1.1 of
+[the sonde contract](SONDE-READINGS-CONTRACT-v1.md) and "River cloudiness in the conditions" in `docs/DESIGN.md`.
+It compares each sensor's reading now with its own usual over 30 days, and uses the relative line from the diagnosis
+above (twice usual and 10 NTU above it) only to name a reading, never as a forecast. Nothing in this record changes.
