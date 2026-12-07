@@ -2287,7 +2287,7 @@ SONDE_WORDS = ("Ammonium is a marker that can come from sewage. It is not a coun
                "no level, colour or advice.")
 
 
-def attach_sondes(results: list[dict], fetch=None, relate=None, now=None) -> dict:
+def attach_sondes(results: list[dict], fetch=None, relate=None, now=None, usual=None) -> dict:
     """Beside the water temperature: the latest readings of an Environment Agency water-quality sonde on a river
     spot's own river, upstream of it at most sondes.UP_KM along the river or at it (sondes.nearest_on_river), as
     `sonde` (sondes.spot_block): ammonium, and the same sonde's dissolved oxygen and turbidity, each with its time and
@@ -2298,7 +2298,7 @@ def attach_sondes(results: list[dict], fetch=None, relate=None, now=None) -> dic
     from dipcast.ingest import sondes as sd
     from dipcast.ingest.water_temperature import river_relation
     now = now or pd.Timestamp.now(tz="UTC").to_pydatetime()
-    doc = {"schema": "swimsignal.sonde-readings", "version": "1.0.0",
+    doc = {"schema": "swimsignal.sonde-readings", "version": "1.1.0",
            "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": "ok",
            "source": {"readings": sd.READINGS, "stations": sd.STATIONS, "licence": "Open Government Licence v3.0",
                       "attribution": "Contains Environment Agency data licensed under the Open Government Licence v3.0."},
@@ -2312,10 +2312,11 @@ def attach_sondes(results: list[dict], fetch=None, relate=None, now=None) -> dic
            "claim": {"public_wording": SONDE_WORDS,
                      "not_claimed": ["a bacteria count", "a swimming clearance", "a level, colour or advice",
                                      "that no reading means clean water", "a measurement at the spot itself"]},
-           "fetch": {"requests": 0, "readings": 0, "since": None, "dropped": {}, "error": None},
+           "fetch": {"requests": 0, "readings": 0, "since": None, "dropped": {}, "error": None, "usual_requests": 0,
+                     "usual_error": None},
            "coverage": {"river_spots": 0, "with_sonde": 0, "with_ammonium_reading": 0, "sondes_listed": 0,
                         "sondes_with_ammonium_reading": 0},
-           "spots": []}
+           "spots": [], "clarity": []}
     try:
         got = (fetch or sd.fetch_sondes)(now)
     except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
@@ -2334,12 +2335,70 @@ def attach_sondes(results: list[dict], fetch=None, relate=None, now=None) -> dic
         doc["spots"].append({"spot_id": r.get("id"), "name": r.get("name"), "sonde": r["sonde"]})
     doc["coverage"] = {"river_spots": len(rivers), "with_sonde": len(doc["spots"]),
                        "with_ammonium_reading": sum(1 for x in doc["spots"] if "ammonium" in x["sonde"]["readings"]),
-                       "sondes_listed": len(got.sondes),
+                       "sondes_listed": sum(1 for s in got.sondes if "ammonium" in s.measures),
                        "sondes_with_ammonium_reading": sum(1 for s in got.sondes if "ammonium" in s.readings)}
+    attach_clarity(doc, rivers, got, relate, usual)
     log.info("sondes: %d of %d river spots have an EA sonde on their river, upstream or at the spot (%d requests, "
              "%d readings, %d sondes with ammonium read in the last day)", len(doc["spots"]), len(rivers),
              got.requests, got.readings, doc["coverage"]["sondes_with_ammonium_reading"])
     return doc
+
+
+CLARITY_WORDS = ("River cloudiness is turbidity, how much silt and other matter the water carries, measured by an "
+                 "Environment Agency sensor upstream or at the spot and compared with the same sensor's usual. It is not "
+                 "a bacteria test: clear water can carry sewage bacteria and cloudy water is not proof of sewage. It is "
+                 "today's reading, not a forecast, and it is not part of the pollution level.")
+
+
+def attach_clarity(doc: dict, rivers: list[dict], got, relate, fetch_usual=None) -> None:
+    """The river's cloudiness today at a river spot (docs/SONDE-READINGS-CONTRACT-v1.md, version 1.1;
+    docs/BROWN-WATER-2026-12.md's observation): the nearest sonde with a turbidity measure by attach_sondes' own rule
+    (sondes.nearest_on_river, need "turbidity"; turbidity-only stations included), its turbidity now against its own
+    usual (sondes.clarity_word), as `clarity`. One more Hydrology request for the whole build, for the usual of the
+    sondes that serve a spot (sondes.fetch_usual), two with a retry, none when no sonde does. A sonde with no usual
+    has sent too little in the last 30 days to be worth a line; the page shows none. A failure leaves every word out,
+    never a wrong one. Never an input to the forecast and never a level."""
+    from dipcast.ingest import sondes as sd
+    doc["claim"]["clarity_wording"] = CLARITY_WORDS
+    doc["claim"]["not_claimed"] = sorted(set(doc["claim"]["not_claimed"]) | {"a forecast of muddy water"})
+    doc["rules"]["clarity"] = {"usual_days": sd.USUAL_DAYS, "min_usual_days": sd.MIN_USUAL_DAYS,
+                               "now_window_h": sd.NOW_WINDOW_H, "cloudier": [sd.CLOUDIER_X, sd.CLOUDIER_NTU],
+                               "clearer": [sd.CLEARER_X, sd.CLEARER_NTU],
+                               "words": f"Now: the median of the sonde's turbidity in the {sd.NOW_WINDOW_H:g} h to its "
+                                        f"latest reading. Usual: the median of its daily medians over the {sd.USUAL_DAYS} "
+                                        f"days before the readings' first day, with at least {sd.MIN_USUAL_DAYS} days. "
+                                        f"Cloudier: at least {sd.CLOUDIER_X:g} times usual and {sd.CLOUDIER_NTU:g} NTU "
+                                        f"above it. Clearer: at most {sd.CLEARER_X:g} of usual and {sd.CLEARER_NTU:g} NTU "
+                                        "below it. Otherwise usual."}
+    hits = {}
+    for r in rivers:
+        river = r.get("river") or (r.get("location") or {}).get("watercourse")
+        hit = sd.nearest_on_river(got.sondes, r["lat"], r["lon"], river, lambda s, r=r: relate(r, s), need="turbidity")
+        if hit is not None:
+            hits[id(r)] = (r, hit)
+    serving = sorted({h[0].station_id for _, h in hits.values()})
+    usual: dict = {}
+    if serving:
+        try:
+            usual, n = (fetch_usual or sd.fetch_usual)(serving, got.since)
+            doc["fetch"]["usual_requests"] = n
+        except Exception as e:  # noqa: BLE001 - no usual means no word, and the build carries on
+            log.warning("sondes: usual turbidity not read: %s", e)
+            doc["fetch"]["usual_requests"] = 2
+            doc["fetch"]["usual_error"] = str(e)[:300]
+    doc["fetch"]["requests"] += doc["fetch"]["usual_requests"]
+    doc["clarity"] = []
+    for r, (s, way, km) in hits.values():
+        r["clarity"] = sd.clarity_block(s, way, km, usual.get(s.station_id))
+        doc["clarity"].append({"spot_id": r.get("id"), "name": r.get("name"), "clarity": r["clarity"]})
+    doc["coverage"].update(with_turbidity_sonde=len(doc["clarity"]),
+                           with_clarity_word=sum(1 for x in doc["clarity"] if x["clarity"]["word"]),
+                           turbidity_sondes_listed=sum(1 for s in got.sondes if "turbidity" in s.measures),
+                           turbidity_only_sondes=sum(1 for s in got.sondes
+                                                     if "turbidity" in s.measures and "ammonium" not in s.measures))
+    log.info("sondes: %d of %d river spots have a turbidity sonde on their river, %d with a word today (%d more "
+             "requests)", len(doc["clarity"]), len(rivers), doc["coverage"]["with_clarity_word"],
+             doc["fetch"]["usual_requests"])
 
 
 def attach_water_temperature_estimate(results: list[dict], forecast=None, model=None, upstream=None, now=None) -> dict:
@@ -6345,10 +6404,10 @@ def build(refresh: bool = True) -> dict:
     past = seasonal.attach(results, upstream, SEASONAL)
     official = attach_official_advice(results)   # reviewed official advice, from two files: no request, never a level
     # Network only, like the levels, and before their EA requests: one request for the national flood
-    # list, two for the water temperatures, two for the sondes' readings.
+    # list, two for the water temperatures, two for the sondes' readings and one for their usual turbidity.
     any_floods = asked_now(ask_flood_list) if refresh else None
     n_water_temp = attach_water_temperature(results) if refresh else 0
-    sonde_doc = attach_sondes(results) if refresh else None   # two more EA requests for the whole build, never one per spot
+    sonde_doc = attach_sondes(results) if refresh else None   # two or three more EA requests for the whole build, never one per spot
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
     n_flows = attach_flow_state(results, any_alerts=any_floods) if refresh else {}   # river high or rising, flood alerts: not part of the level
@@ -6427,6 +6486,8 @@ def build(refresh: bool = True) -> dict:
         health["sondes"] = {"status": sonde_doc["status"], **sonde_doc["coverage"], "requests": sonde_doc["fetch"]["requests"]}
         if sonde_doc["status"] != "ok":
             health["warnings"].append(f"EA sonde readings not read this update: {sonde_doc['fetch']['error']}")
+        elif sonde_doc["fetch"].get("usual_error"):
+            health["warnings"].append(f"EA sondes' usual turbidity not read this update: {sonde_doc['fetch']['usual_error']}")
     health["water_temperature_estimate"] = water_est   # counts by route and by gap (#492)
     if refresh:   # every estimate saved before its observations arrive, to be scored against the EA's sensors
         health["water_temperature_estimate"]["logged"] = log_water_temp_estimates(results, pd.Timestamp.now(tz="UTC"))

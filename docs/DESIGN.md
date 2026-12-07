@@ -4964,3 +4964,39 @@ preference changes nothing here.
 lake shores from the outlines and thunder, UV and direction set by hand on three places (the live file predates them).
 No sideways scroll at either width. `tests/site_weather_lines.test.cjs`, `tests/test_weather_day_lines.py`. Not
 checked: Safari, a real phone, a day where Open-Meteo itself returned a thunderstorm code.
+
+## River cloudiness in the conditions (7 December 2026)
+
+**New.** The observation BROWN-WATER names after its forecast reads failed (`docs/BROWN-WATER-2026-12.md`): how cloudy
+the river is today, from an Environment Agency turbidity sensor on the spot's own river, against that sensor's own
+usual. Data: `build_site.attach_clarity`, `clarity` on the spot (`docs/SONDE-READINGS-CONTRACT-v1.md`, version 1.1).
+Words: `experience.js`, `clarityNow` and `clarityLine`, shared by both pages.
+
+- **The line.** "Cloudier than usual for this river today (EA sensor 7.5 km upstream, 08:15). Not a bacteria test."
+  The other two words are "Clearer than usual" and "About as cloudy as usual". The time is the reading's, in UK time,
+  with the weekday when it is not today's. "At the spot" for a sensor within 0.25 km along the river.
+- **Where.** The classic page: under the River level cell in its small type, after the Thames stream line (`.csub`),
+  as that line is (**already decided** for readings beside the level: "Conditions gives the river level", 4 December,
+  and the Thames stream line). The redesign: a "River cloudiness" row in today's Conditions after River level, the
+  word as the value and the sensor and time as the note. Today only.
+- **Old or missing.** Over a day old when the page is read, or no reading: "River cloudiness: no current reading (EA
+  sensor 7.4 km upstream, last read Sun 14:05)", as the river level says it has none (**already decided**). A sensor
+  with no usual, because it sent too little in the last 30 days, gets no line: a dead sensor is not news to a swimmer.
+- **Never a forecast.** No word about a later day, and nothing like "will run muddy": BROWN-WATER's rain-only reads
+  failed as a forecast. The redesign's later days have no row.
+- **Never part of the level, and never about bacteria** beyond saying it is not a bacteria test. No colour, band or
+  advice. "Clearer" is not "clean", and nothing says the water is fit to swim in.
+- **The rule for "usual" and the words** is the contract's: the sensor's median daily median over the 30 days before
+  yesterday, cloudier at twice usual and 10 NTU above it, clearer at half and 2 NTU below.
+- **Who gets it, 7 December.** 4 of 93 river spots have a sensor under the ammonium tile's rule: Dosthill (a word
+  today), Dedham (no current reading), Ludlow and Shrewsbury (quiet, no line). The 11 turbidity-only stations add none.
+  Respryn Bridge's sensor is 1.3 km downstream; letting it count would reverse the tile's rule (**reversing**, so
+  left to Ethan).
+
+**Checked:** headless Chrome on the live place pages of 7 December with this branch's `experience.js` and
+`preview/model.js` and the real run's `clarity` blocks (`docs/screenshots/river-cloudiness-2026-12/`): River Tame,
+Dosthill at 320 and 390 px, as run ("About as cloudy as usual") and with the word set to "cloudier" in a copy of the
+data; River Stour, Dedham ("No current reading"). No sideways scroll at either width. Six conditions sit three rows of
+two on a phone. A dark preference changes nothing: the site is light only (**already decided**, "Light only").
+`tests/site_clarity.test.cjs` (the words, the age rule, both pages, the level unchanged) and `tests/test_sondes.py`.
+Not checked: Safari, a screen reader, a real phone, the classic page in a browser (its line is checked in Node).
