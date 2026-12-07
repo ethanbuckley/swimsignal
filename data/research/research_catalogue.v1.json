@@ -1264,6 +1264,13 @@
    "branch_exists": true,
    "date": "2026-12-01"
   },
+  "859": {
+   "n": 859,
+   "state": "open",
+   "branch": "claude/live-status-read-1",
+   "branch_exists": true,
+   "date": "2026-12-07"
+  },
   "800": {
    "n": 800,
    "state": "open",
