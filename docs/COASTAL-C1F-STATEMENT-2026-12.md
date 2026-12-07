@@ -204,3 +204,10 @@ window was covered. No sample was taken before 06:00; the middle sample came 6.1
 fetch, the freeze, then the 2012 to 2021 fetch and one read. A is a stand-in and changes nothing on the site:
 ERA5-Land could not feed a build. Check for B: 11 January 2027. Owner: research sessions.
 
+
+**8 December 2026: stage B's gauge table committed, before any reading is requested.**
+`data/research/coastal/c1f_gauges.v1.csv`, SHA-256
+`15fc50ec2d44fc320c3cd8521c6975a14c9dc0340bfb95810d864e38c139ab2c`, made by `fallen.py table` from the station
+list saved on 7 December. 363 of the 407 mapped beaches have a gauge within 10 km, 123 gauges. The statement's 361
+and 122 counted only the 404 beaches with samples; the table also holds the mapped beaches without any. So the fetch
+is at most 1,845 requests (123 gauges, 15 seasons), 615 of them for 2022 to 2026, not 1,830 and 610.
