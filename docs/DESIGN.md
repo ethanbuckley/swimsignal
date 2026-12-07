@@ -4898,3 +4898,25 @@ page" the same day. A row said nothing about the tide, so the picture was found 
 540 rows carry the line and all 540 were filled; a search for "aber" showed Aberdeen "moving north at 0.6 mph (0.5
 knots)", as its own live page said. `tests/test_tide_stream.py` runs the row's script in Node against the build's
 own sum. Not checked: the built page's styling (the preview had no stylesheet), Safari, a real phone.
+
+## Days 3 to 5 from the ensemble's average (7 December 2026, following the D4 protocol)
+
+Not a design choice: the pre-registered D4 test (`docs/ENSEMBLE-RAIN-TEST-2026-11.md`, "What follows") said the
+headline at leads 2 to 4 switches to the members' mean if M1 to M3 pass, and the read of 7 December 2026 passed all
+three. Ethan approved the switch on those terms on 1 December.
+
+- **Changed.** On a listed spot's page, the bar and level of days 3 to 5 come from each overflow's spill chance
+  averaged over the three MOGREPS-UK members, where all three have one; the main forecast's chance elsewhere. The
+  spot's risk is built from those chances by the same rule as before. Days 1 and 2, and a point clicked anywhere
+  else on the map, are unchanged. Alerts, the planner and the Accuracy page follow the published figure.
+- **Already decided, kept.** The thin line across the bar (the members' lowest to highest spot risk) stays, as the
+  same read passed S1 and S2. No new words on the page: the "forecast confidence" words remain their own task, with
+  Ethan's wording.
+- **Seen in the scratch run (7 December, 121 listed spots, one night's rain).** The bar can sit outside the line.
+  The bar is the risk of the averaged chances, and on day 3 it also carries day 2's single-forecast chances through
+  travel time; the line's ends are each member's own risk. Before the switch the bar was outside the line on 160 of
+  267 spot-days at days 3 to 5 with a line; after it, on 35 (26 of them on day 3). Left as it is: the line is the
+  statement's, and the page says nothing about where the bar sits on it.
+- **Method page.** A paragraph after the rain sentence (`#ensemble-days`) says where days 3 to 5 get their rain and
+  what the test found; the line's paragraph (`#band`) no longer says the level uses the main forecast.
+- **Rollback.** `config.ENSEMBLE_HEADLINE_LEADS = ()`.
