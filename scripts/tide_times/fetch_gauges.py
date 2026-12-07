@@ -38,8 +38,19 @@ def blocks() -> list[tuple[date, date]]:
     return out
 
 
-def days() -> list[date]:
-    return [a + timedelta(d) for a, b in blocks() for d in range((b - a).days + 1)]
+def gap_blocks() -> list[tuple[date, date]]:
+    """tide-v2's unseen days: (first day, last day) of each gap between the blocks, the 20th of a month to the 4th of
+    the next, December 2025 to November 2026. No reading on these days was downloaded for tide-v1."""
+    out = []
+    for k in range(12):
+        y, m = 2025 + (11 + k) // 12, (11 + k) % 12 + 1
+        y1, m1 = (y + 1, 1) if m == 12 else (y, m + 1)
+        out.append((date(y, m, 20), date(y1, m1, 4)))
+    return out
+
+
+def days(which=blocks) -> list[date]:
+    return [a + timedelta(d) for a, b in which() for d in range((b - a).days + 1)]
 
 
 def best_measures(meta: Path) -> dict[str, str]:
@@ -73,7 +84,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--meta", type=Path, required=True)
+    ap.add_argument("--gaps", action="store_true", help="tide-v2: the gap days (gap_blocks) instead of the blocks")
     a = ap.parse_args()
+    which = gap_blocks if a.gaps else blocks
     sites = [r for r in csv.DictReader(open(GAUGES)) if r["scored"] == "1"]
     best = best_measures(a.meta)
     want = set()
@@ -84,7 +97,7 @@ def main() -> int:
     (a.out / "ea").mkdir(parents=True, exist_ok=True)
     (a.out / "ie").mkdir(parents=True, exist_ok=True)
     log = {"measures": sorted(want), "missing_days": [], "ea_bytes": 0}
-    for d in days():
+    for d in days(which):
         f = a.out / "ea" / f"{d}.csv"
         if f.exists():
             continue
@@ -111,7 +124,7 @@ def main() -> int:
         if s["network"] != "ie":
             continue
         slug = "".join(c if c.isalnum() else "_" for c in s["station"])
-        for k, (b0, b1) in enumerate(blocks(), 1):
+        for k, (b0, b1) in enumerate(which(), 1):
             f = a.out / "ie" / f"{slug}_{k:02d}.csv"
             if f.exists():
                 continue
