@@ -266,7 +266,7 @@ def fetch(a) -> int:
         entry = {"at": datetime.now(UTC).isoformat(timespec="seconds"), "measure": m, "year": y}
         try:
             r = client.get(f"{API}/id/measures/{m}/readings.json",
-                           params={"mineq-date": f"{y}-04-28", "max-date": f"{y}-09-30", "_limit": 20000})
+                           params={"mineq-date": f"{y}-04-28", "max-date": f"{y}-10-01", "_limit": 20000})
             entry["status"] = r.status_code
             if r.status_code == 200:
                 items = r.json().get("items", [])

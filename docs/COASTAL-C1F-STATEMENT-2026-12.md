@@ -211,3 +211,8 @@ ERA5-Land could not feed a build. Check for B: 11 January 2027. Owner: research 
 list saved on 7 December. 363 of the 407 mapped beaches have a gauge within 10 km, 123 gauges. The statement's 361
 and 122 counted only the 404 beaches with samples; the table also holds the mapped beaches without any. So the fetch
 is at most 1,845 requests (123 gauges, 15 seasons), 615 of them for 2022 to 2026, not 1,830 and 610.
+
+**8 December 2026: the fetch's end date corrected, before any reading was used.** The first requests asked for
+`max-date` 30 September. The API leaves that day out: each file ended at 23:45 on 29 September. The statement's
+season runs to 30 September, so the fetch now asks for `max-date` 1 October. The short files were set aside unread
+(only their first and last times and their count were looked at) and fetched again. Nothing else changed.
