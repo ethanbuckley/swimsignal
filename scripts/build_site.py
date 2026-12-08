@@ -6564,6 +6564,10 @@ def build(refresh: bool = True) -> dict:
     health["coastal_c1_shadow"] = coastal_c1_shadow.log_day(coastal, _eng, generated, rainfall.CACHE, __version__)
     health["coastal_c1e_shadow"] = coastal_c1_shadow.log_day(coastal, _eng, generated, rainfall.CACHE, __version__,
                                                              spec=coastal_c1_shadow.C1E)
+    # How late the EA's live rain gauges are at the first build after 06:00 (docs/COASTAL-C1F-STATEMENT-2026-12.md): one
+    # request a day, one row a gauge, to 30 September 2027. A log: nothing reaches the site.
+    from dipcast import gauge_feed_delay
+    health["gauge_feed_delay"] = gauge_feed_delay.log_day(generated, __version__)
     (SITE / "data" / "coastal.json").write_text(json.dumps(coastal))
     health["coastal"] = {"status": coastal["status"], "sites": len(coastal["sites"]),
                          "samples": coastal.get("samples", {}).get("state"),
