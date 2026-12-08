@@ -169,10 +169,19 @@ async function homeOverflows() {
   // Spilling ones last, so they sit on top of the rest.
   for (const { f, mark } of inView.sort((a, c) => (a.mark === 'spilling') - (c.mark === 'spilling'))) { n[mark] = (n[mark] || 0) + 1;
     const box = document.createElement('div'), t = ov.said(f.properties); box.className = 'pv-pop';
-    for (const line of t) { const e = document.createElement(line === t[0] ? 'b' : 'span'); e.textContent = line; box.appendChild(e); }
+    // The name, its status, and last its company, in the muted ink; then any lines with links (ov.links).
+    t.forEach((line, i) => { const e = document.createElement(i ? 'span' : 'b'); e.textContent = line; if (i && i === t.length - 1) e.className = 'co'; box.appendChild(e); });
+    for (const line of ov.links ? ov.links(f.properties) : []) box.appendChild(popLinks(line));
     // A tap on an overflow opens its own words and is not also read as a tap on the water under it.
     L.circleMarker([f.geometry.coordinates[1], f.geometry.coordinates[0]], { ...(MARK[mark] || MARK.unknown), pane: 'overflows', bubblingMouseEvents: false }).bindPopup(box).addTo(HOME.olayer); }
   ov.shown(n);
+}
+// A line of an overflow's words that carries links: its pieces are text, or { text, href } for a link. Built as
+// nodes, so a name from a feed is never read as markup.
+function popLinks(pieces) {
+  const e = document.createElement('span'); e.className = 'go';
+  for (const p of pieces) if (typeof p === 'string') e.append(p); else { const a = document.createElement('a'); a.href = p.href; a.textContent = p.text; e.append(a); }
+  return e;
 }
 const homeTo = (at, zoom = 10) => { if (HOME) HOME.map.setView([at.lat, at.lon], zoom, move()); };
 
@@ -190,7 +199,8 @@ async function place(slot, s, points, lines) {
   // Spilling ones last, so they sit on top of the rest.
   for (const p of [...points].sort((a, b) => (a.mark === 'spilling') - (b.mark === 'spilling'))) { const box = document.createElement('div');
     const b = document.createElement('b'); b.textContent = p.name; const t = document.createElement('span'); t.textContent = p.said; const c = document.createElement('span'); c.textContent = p.company;
-    box.className = 'pv-pop'; box.append(b, t, c);
+    c.className = 'co'; box.className = 'pv-pop'; box.append(b, t, c);
+    if (p.record) box.append(popLinks([{ text: "This overflow's record", href: p.record }]));
     L.circleMarker([p.lat, p.lon], mark(p)).bindPopup(box).addTo(PLACE.layer); }
   L.circleMarker([s.lat, s.lon], { radius: 15, color: RING, weight: 3, fill: false, interactive: false }).addTo(PLACE.layer);
   L.circleMarker([s.lat, s.lon], { radius: 9, color: s.advised ? ADVICE : PAPER, weight: s.advised ? 3.5 : 2, fillColor: FILL[s.cls] || FILL['lv-none'], fillOpacity: 1, interactive: false }).addTo(PLACE.layer);

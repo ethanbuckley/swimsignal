@@ -5100,3 +5100,31 @@ error is a tiny bit above our arbiturary cut off value".
 - **Old or missing.** The build reads a daily file that a job on Ethan's Mac uploads to the repository's `sea-temp`
   release (`docs/SEA-TEMP-DAILY-FETCH.md`; `DIPCAST_SEA_TEMP` points elsewhere, `off` reads nothing). Missing, over
   48 hours old or without today: the provisional line shows, as it did before (**new**). No stale sea figure is shown.
+
+## The map's overflow popup links its record and the places it is counted at (7 December 2026)
+
+From the review of Surfers Against Sewage's "Is it safe to swim?" map on 7 December. Their map is where most
+people look first, and an overflow there is a dot with a status. Ours was the same: name, status, company. The
+record page (31 October) was reached only from a spot's page.
+
+- **New.** On the home map, an overflow with a record page (an id like `UUP00804`) gets two more lines under the
+  company: "Counted in the forecast at Windermere, Rayrigg Meadow; Windermere, Millerground Landing; Windermere,
+  Lakeside YMCA and 2 more." and "This overflow's record". Each place links to its page for the day the map shows.
+  At most three places are named, nearest first, then "and N more". On a place's own map the popup gets the record
+  link only, since the reader is already on the place.
+- **New: "Counted in the forecast at", not "downstream".** A lake overflow reaches places across the lake, which
+  "downstream" misdescribes. The places are the ones whose forecast includes the overflow, as on the record page's
+  list.
+- **New: data.** The overflow tiles (`data/overflows/<x>-<y>.json`) carry a `spots` list on the 1,413 overflows that
+  have one (56 kB across all tiles before compression, on the build of 7 December). `overflow_spots` in
+  `scripts/build_site.py` takes it from `overflow_reach.gather`, which the record pages also use, so the two cannot
+  disagree. `gather` and the id pattern moved out of `overflow_record` and `profile` into that small module because
+  the tiles are written in the forecast half of the build, which may not import a module that reads page sources
+  (`tests/test_page_only.py`). An overflow with no record page gets no new lines.
+- **Already decided, kept.** The plain name first and the company's name on its own line (6 October); neutral words
+  (31 October); links in the popup in the body face, underlined, as every other link.
+
+**Checked:** the redesign's map served over the live site's data with the new tiles, in the browser pane at phone
+and desktop widths: the Glebe Road popup reads as above and its record link opens `overflow/UUP00804/`.
+`tests/site_preview.test.cjs` covers the wording (one place, three, "and 2 more", none) and the record link;
+`tests/test_site_pages.py` covers the tile's list. Not checked: Safari, a real phone.
