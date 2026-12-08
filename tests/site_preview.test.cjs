@@ -1120,7 +1120,7 @@ test('on a phone a place\'s sections are headings that open, each with a line th
 // 5 December 2026, seen in the iPhone simulator's Safari: the keyboard opened, the page did not stay moved, and the one
 // result for "ilkley" was behind the keyboard. The home page steps aside while it is searched on a phone.
 test('searched on a phone, the home page gives its room to the field and the results', () => {
-  assert.match(JS, /if \(e\.target\.id === 'q' && main\) main\.classList\.add\('searching'\);/);
+  assert.match(JS, /if \(e\.target\.id === 'q' && main\) \{ if \(!main\.classList\.contains\('searching'\)\) countAction\('search'\); main\.classList\.add\('searching'\); \}/);
   assert.match(JS, /fieldToTop\(e\.target\); setTimeout\(\(\) => \{ if \(document\.activeElement === e\.target\) fieldToTop\(e\.target\); \}, 400\);/, 'moved again once the keyboard has settled');
   assert.match(JS, /if \(main && q && !q\.value && document\.activeElement !== q\) main\.classList\.remove\('searching'\);/, 'left empty, the opening comes back');
   assert.match(JS, /if \(main\) main\.classList\.toggle\('has-q', !!v\);/);

@@ -29,7 +29,7 @@ const text = h => h.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/\s+
 // give, and what was sent.
 const MOUNT = JS.slice(JS.indexOf('const clearMem = new Map();'), JS.indexOf('// ----', JS.indexOf('async function mountClear(s) {')));
 function stage({ state = 'on', push = { url: 'https://push.example/', dates: true }, store = new Map() } = {}) {
-  const sent = [], slot = { isConnected: true, html: '', buttons: [], set innerHTML(v) { this.html = v;
+  const sent = [], counted = [], slot = { isConnected: true, html: '', buttons: [], set innerHTML(v) { this.html = v;
     this.buttons = [...v.matchAll(/data-clear="(add|stop)"/g)].map(m => ({ dataset: { clear: m[1] }, disabled: false, focus() {}, addEventListener(_, f) { this.press = f; } })); },
     get innerHTML() { return this.html; }, querySelectorAll() { return this.buttons; }, querySelector() { return this.buttons[0] || null; } };
   const msg = { textContent: '' };
@@ -42,10 +42,10 @@ function stage({ state = 'on', push = { url: 'https://push.example/', dates: tru
   Object.defineProperty(globalThis, 'fetch', { value: fetcher, configurable: true, writable: true });
   Object.defineProperty(globalThis, 'localStorage', { value: localStorage, configurable: true, writable: true });
   const P = { weekday: iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long' }) };
-  const make = new Function('document', 'localStorage', 'SpotDate', 'outingPushState', 'DATA', 'route', 'link', 'P', 'fetch', 'AbortSignal',
+  const make = new Function('document', 'localStorage', 'SpotDate', 'outingPushState', 'DATA', 'route', 'link', 'P', 'fetch', 'AbortSignal', 'countAction',
     `${MOUNT}\nreturn mountClear;`);
-  return { slot, msg, sent, store, mount: (s, route = { id: s.id }) => make(document, localStorage, SpotDate, async () => state === 'on' ? { state, sub } : { state },
-    { push }, route, r => r.view === 'saved' ? 'saved/' : '', P, fetcher, { timeout: () => undefined })(s) };
+  return { slot, msg, sent, counted, store, mount: (s, route = { id: s.id }) => make(document, localStorage, SpotDate, async () => state === 'on' ? { state, sub } : { state },
+    { push }, route, r => r.view === 'saved' ? 'saved/' : '', P, fetcher, { timeout: () => undefined }, e => counted.push(e))(s) };
 }
 
 test('a raised place with a low day ahead offers alerts for that day, in the earlier app\'s words', async () => {
@@ -58,6 +58,7 @@ test('a raised place with a low day ahead offers alerts for that day, in the ear
   await st.slot.buttons[0].press();
   assert.deepEqual(st.sent, [{ url: 'https://push.example/', dates: [{ spot: 'a', date: DAYS[3] }] }], 'the date alert, the same list and request as the outing');
   assert.equal(st.msg.textContent, 'Alerts are on for Saturday.');
+  assert.deepEqual(st.counted, ['dayalert'], 'counted once the alert service took it (preview/app.js, countAction)');
   assert.match(text(st.slot.html), /^Alerts are on for Saturday 14 November here/);
   assert.deepEqual(JSON.parse(st.store.get(SD.DATES_KEY)).dates, [{ spot: 'a', date: DAYS[3] }], 'kept under the earlier app\'s key');
 });
@@ -94,6 +95,7 @@ test('back to low risk, once the build turns it on: one button, the spot\'s id a
   await st.slot.buttons[0].press();
   assert.deepEqual(st.sent.map(x => x.body.clears), [['a']]);
   assert.equal(st.msg.textContent, 'You will be told when this spot is back to low risk.');
+  assert.deepEqual(st.counted, ['lowalert']);
   assert.deepEqual(JSON.parse(st.store.get(CLEARS_KEY)).clears.map(c => c.spot), ['a']);
   // Seen at low risk later: the Worker has answered it, so this browser forgets it, as the earlier app does.
   const again = stage({ push, store: st.store }); await again.mount(spot('a', ['low', 'low', 'low', 'low', 'low']));

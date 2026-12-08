@@ -3082,12 +3082,14 @@ def with_first_picture(page: str, home: bool = False) -> str:
 
 
 def write_redesign(site: Path, results: list[dict], root: str, spot_cards: dict[str, str] | None = None, cards_v: str = "",
-                   token: str | None = None, feeds: bool = False) -> int:
+                   token: str | None = None, feeds: bool = False, actions: str | None = None) -> int:
     """The redesign as the site (redesign_on): its opening at index.html, a page for each place at spot/<id>/, and
     its Plan a swim and Saved at plan/ and saved/, the app's own addresses, each with the app's page's <head> and
     the page-view counter, and the opening and the places with what the script would draw already in the HTML.
-    Called after the app's pages are written (under classic/) and after spot/ is cleared. Returns the place pages."""
-    page = (PREVIEW / "index.html").read_text()
+    Called after the app's pages are written (under classic/) and after spot/ is cleared. Returns the place pages.
+    actions: the action counter's address (actions_url), put in every page's head as the earlier app's was, for
+    preview/app.js's countAction (from 8 December 2026: the redesign went live without it on 24 November)."""
+    page = with_actions((PREVIEW / "index.html").read_text(), "index.html", actions)
     built, issued = prerender_preview(site, home=""), built_issue_time(site)
     head = page_meta(HOME_TITLE, DESCRIPTION, root, root, feed=("feed.xml", f"{BRAND} · every spot") if feeds else None)
     home = PREVIEW_TITLE.sub(lambda _: head, redesign_shell(page, "./", live=True), count=1)
@@ -4084,7 +4086,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         write_sign(site, r, root, token)   # spot/<id>/sign/, and the QR code the live sign shows
         ids.append(r["id"])
     if redesign:
-        write_redesign(site, results, root, spot_cards, cards_v, token, feeds)
+        write_redesign(site, results, root, spot_cards, cards_v, token, feeds, actions)
         write_classic_moved(site, ids)
     paged = [r for r in results if r["id"] in set(ids)]
     write_spill_durations(site, paged)   # data/research/spill_durations*, before the profiles that show them and the data page
