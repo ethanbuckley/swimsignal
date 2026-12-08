@@ -1,0 +1,32 @@
+{
+ "lists": {
+  "stations": {
+   "url": "https://environment.data.gov.uk/flood-monitoring/id/stations?qualifier=Tidal%20Level&_limit=1000",
+   "sha256": "fb09d835ab9179e0e6e6151164b2f98f30a02d33877cac951ba8bbd21d27affc"
+  },
+  "measures": {
+   "url": "https://environment.data.gov.uk/flood-monitoring/id/measures?qualifier=Tidal%20Level&_limit=1000",
+   "sha256": "5f847e3c904a7cf67ae1b76a918606247512b17d5fa3dec9403b2a85b512caec"
+  },
+  "tide_gauges": {
+   "url": "https://environment.data.gov.uk/flood-monitoring/id/stations?type=TideGauge&_limit=500",
+   "sha256": "47f5899cf6b2cbb10534569503d3bca5b767f02ab1f97b2f5c5d23ebdca9ae25"
+  },
+  "ie_stations": {
+   "url": "https://erddap.marine.ie/erddap/tabledap/IrishNationalTideGaugeNetwork.csv?station_id%2Clongitude%2Clatitude&distinct()",
+   "sha256": "a85de042e3b679a6485c1f4fc7e72f19108727410417d9a969b88f0509c7c64b"
+  }
+ },
+ "static_deptho_npz_sha256": "04cdcdfacc4676c185f5b789d915a96ad2a2bc7653605410435bf1ea6e594893",
+ "counts": {
+  "measures_listed": 303,
+  "stations_with_a_level_measure": 246,
+  "with_a_position": 235,
+  "irish_stations": 24,
+  "sites": 186,
+  "sites_with_a_sea_square_within_3_km": 116,
+  "national_scored": 42,
+  "ea_scored": 57,
+  "ie_scored": 17
+ }
+}
