@@ -63,7 +63,8 @@ def test_the_section_draws_the_stream_and_says_what_it_is_not(doc):
     assert len(data["s"]) == len(data["b"]) == 181 and max(data["s"]) == pytest.approx(0.5, abs=0.01)
     assert "at 04:00 on Saturday" in html and "under 1 km off this beach" in html
     assert html.count("<li><b>") == 4 and "<b>Fastest</b>" in html and "hardly moving" in html
-    assert "Tide only" in html and "rip currents" in html and "not advice that the sea is safe" in html
+    assert "Tide only" in html and "rip currents" in html and "says nothing about whether to swim" in html
+    assert "safe" not in html.lower()   # 8 Dec 2026: worded as the sea temperature note on the same page
     assert "Generated using E.U. Copernicus Marine Service Information" in html and "10.48670/moi-00054" in html
     assert not re.search(r"\b(low|moderate|high) risk\b|\bsafe to\b", html, re.I)
 
