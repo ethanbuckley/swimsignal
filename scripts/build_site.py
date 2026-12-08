@@ -6541,6 +6541,15 @@ def build(refresh: bool = True) -> dict:
         log.warning("coastal rain now: %s", e)
         _days, n_coastal_rain_now = None, 0
     coastal_water = attach_directory_water_temp(coastal["sites"], anypoint_water_air(SITE))
+    # The Copernicus sea model's day average at the 368 checked coastal waters (sea_temp.py), in place of the provisional
+    # line, from the daily file the Mac uploads to the sea-temp release (DIPCAST_SEA_TEMP overrides; "off" reads nothing).
+    # Missing or over 48 h old: the provisional line stays.
+    from dipcast import sea_temp
+    try:
+        coastal_sea = sea_temp.attach(coastal["sites"])
+    except Exception as e:  # noqa: BLE001 - a line beside the directory must not sink the build
+        log.warning("sea temperature: %s", e)
+        coastal_sea = {"state": "error", "shown": 0}
     coastal_spills = attach_coastal_spills(coastal["sites"], generated)
     # C1 at issue time (docs/COASTAL-C1-SHADOW-2027.md): from May to September, English beaches' forecast cells join the
     # directory fetch on their own budget (spare-capacity gated), then the day's shadow rows. Nothing reaches the site.
@@ -6559,7 +6568,8 @@ def build(refresh: bool = True) -> dict:
     health["coastal"] = {"status": coastal["status"], "sites": len(coastal["sites"]),
                          "samples": coastal.get("samples", {}).get("state"),
                          "with_sample": sum((s.get("sample") or {}).get("state") == "ok" for s in coastal["sites"]),
-                         "water_temperature_estimate": coastal_water, "typical_readings": n_coastal_typical,
+                         "water_temperature_estimate": coastal_water, "sea_temperature": coastal_sea,
+                         "typical_readings": n_coastal_typical,
                          "rain_history": n_coastal_rain, "rain_now": n_coastal_rain_now,
                          "spills_nearby": coastal_spills}
     # Welsh bathing waters: NRW's sites and latest samples, live or from the dated snapshot (wales.py).
