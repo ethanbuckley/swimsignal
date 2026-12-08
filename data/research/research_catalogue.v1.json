@@ -1357,7 +1357,7 @@
   },
   "879": {
    "n": 879,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/tide-gauge-times",
    "branch_exists": true,
    "date": "2026-12-08"
