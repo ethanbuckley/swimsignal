@@ -160,3 +160,89 @@ temperature the input that moves.
   run. Ledger in `~/dipcast-scratch/algae-weather/era5/ledger.jsonl`. Key from `~/.cdsapirc`, never printed.
 - No Open-Meteo call. No dipcast module is imported by the scripts. Scratch `DIPCAST_ROOT`, `DIPCAST_STATE` and
   outputs under `~/dipcast-scratch/algae-weather`. The checks file is read only and its hash checked on every step.
+
+## The read, 8 December 2026: passes
+
+What ran, in order, from this worktree with scratch `DIPCAST_ROOT`, `DIPCAST_STATE` and outputs under
+`~/dipcast-scratch/algae-weather`:
+
+1. CDS download: 42 of 42 months, no failure, about 6 MB a month. No Open-Meteo call.
+2. `model.py weather`: 21,294 site-days at 18 bathing waters, each on the ERA5-Land cell centre it sits in (12
+   distinct cells). Weather table SHA-256 `5ea49e79…`. Sunshine is missing on 30 September only (its total sits in
+   October's file, not downloaded); no check window needs that day. No check row was dropped for missing weather.
+3. `model.py dev` (fit seasons 2020 to 2024, leave one season out, 1,174 rows, 289 events). Brier R1 0.1706,
+   R2 0.1472, W1 0.1661, W 0.1448. W against R2 +0.0024, below B; W1 against R1 +0.0044. It changed nothing.
+4. `model.py freeze`: `docs/lake-algae-weather/frozen.json`, SHA-256 `ad14b6be…`, committed and pushed as `6b9ace69`
+   before the read.
+5. `model.py read`, once: `docs/lake-algae-weather/read.json`.
+
+### The read
+
+672 checks in 2025 and 2026, 180 with algae seen (26.8%), at 10 water bodies with an event out of 12. The minimum
+(120 events, 5 water bodies) is met.
+
+| Model | Brier | AUC | Mean chance |
+|---|---|---|---|
+| R1: month, own rate | 0.1439 | 0.840 | 0.220 |
+| R2: R1 plus last check | 0.1314 | 0.851 | 0.240 |
+| W1: R1 plus weather | 0.1335 | 0.866 | 0.223 |
+| W: R2 plus weather | 0.1257 | 0.866 | 0.242 |
+
+| Condition | Needed | Read | Met |
+|---|---|---|---|
+| C1, weather adds | gain at least 0.0037, lower end above 0 | +0.0057 (0.0014 to 0.0099) | yes |
+| C2, in both seasons | above 0 in each | 2025 +0.0061, 2026 +0.0053 | yes |
+| C3, the chance is about right | 0.75 to 1.33 | 0.90 | yes |
+
+**Verdict: passes.** I expected "fails as stated" (above). It passed by 0.0020 over B, with a lower end of 0.0014.
+
+Reported, not deciding:
+
+- W1 against R1: +0.0104 (0.0042 to 0.0174), above 0 in both seasons, ratio 0.83. Without the last check, weather
+  adds about twice as much; some of what weather says, the last check already says.
+- Frozen W coefficients, in log-odds per standard deviation of the fit rows: mean daily maximum temperature +0.233
+  (one SD is 3.5 °C), mean wind −0.223 (0.84 m/s), daily sunshine +0.045 (4.1 MJ/m²). Own rate +1.006.
+- Gain by water body, W against R2: Frensham Great Pond +0.029, Hampstead Mixed +0.016, Hampstead Ladies +0.015,
+  Serpentine +0.014, Rutland +0.008, Windermere +0.007; Coniston, Derwent near 0; Henleaze −0.001, Cotswold −0.002,
+  Hampstead Men's −0.007, Colwick −0.010.
+- Objectionable (level 3), 39 read rows, as description only: the algae-seen chance orders them with AUC 0.903 (R2)
+  and 0.901 (W). Weather does not help pick out the objectionable checks.
+
+### After the read (exploratory, changes no verdict)
+
+`scripts/lake_algae_weather/after_read.py` applies the frozen coefficients only, refits nothing, and writes
+`docs/lake-algae-weather/after_read.json`. These checks were chosen after seeing the read.
+
+- **Shared weather.** Several water bodies share one ERA5-Land cell (the Hampstead ponds, the Lakeland lakes), so
+  resampling water bodies may treat one weather record as several. Resampling the 12 cells instead: 0.0019 to 0.0088.
+  The lower end stays above 0.
+- **One lake carrying it.** Leaving out any one water body, the gain stays between 0.0049 (without Frensham) and
+  0.0067 (without Coniston). Every one of these is above B.
+- **Which input.** Setting one input to its fit-season mean, with the other coefficients frozen: without temperature
+  the gain falls to 0.0008; without wind it is 0.0057, without sunshine 0.0054. Temperature carries it. Wind and
+  sunshine add almost nothing on these rows, despite the wind coefficient's size.
+
+### What this supports, and what it does not
+
+Established: on two seasons the model never saw, a frozen logistic model that adds the last seven days' mean daily
+maximum temperature, wind and sunshine to the month, the lake's own rate and the last check scored better than the
+same model without weather, by the margin set in advance, in both seasons, with a chance close to the observed rate.
+
+Inferred, not shown:
+
+- The gain is small: about 4% of R2's Brier. On fit seasons, left out one at a time, it was smaller (+0.0024, below
+  B). Two read seasons is a small sample; 2026 had the most objectionable checks of any season. A 2027 read is the
+  check.
+- The outcome is the sampler seeing any algae. It does not tell blue-green from harmless algae. A warm week makes a
+  record of "algae present" more likely; it says nothing about toxins.
+- ERA5-Land arrives about two months late. The read used reanalysis weather for the days before each check, as if a
+  live source matched it. A live source has not been tested.
+
+### What follows (from the statement)
+
+1. A Research Lab exhibit at the 18 lakes: the frozen W chance for each check day beside what the sampler saw,
+   labelled as a weather index, with the wording rules above. Next deliverable; a separate PR.
+2. A 2027 shadow log: W and R2 issued before each 2027 check from weather available at issue time, read after the
+   season. It needs a live weather source and a call budget; choosing them is part of that step. Not started here,
+   because this task was set to make no Open-Meteo calls.
+3. No page word. That is Ethan's call.

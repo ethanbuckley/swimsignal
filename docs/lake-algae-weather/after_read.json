@@ -1,0 +1,39 @@
+{
+ "label": "exploratory, after the read; changes no verdict",
+ "cells": 12,
+ "ci95_by_cell": [
+  0.0019217468974747937,
+  0.008840116247545285
+ ],
+ "gain_without_water_body": {
+  "Colwick Country Park, West Lake": 0.006530542950482873,
+  "Coniston Water": 0.006739479790179165,
+  "Cotswold Country Park lake": 0.005903138445774114,
+  "Derwent Water": 0.006036391500803401,
+  "Frensham Great Pond": 0.004894428001158496,
+  "Hampstead Heath Ladies Pond": 0.004994571219645,
+  "Hampstead Heath Men's Pond": 0.006204414278095996,
+  "Hampstead Heath Mixed Pond": 0.005084701631505095,
+  "Henleaze Lake": 0.006078951029272528,
+  "Rutland Water": 0.005433457381490522,
+  "The Serpentine": 0.0051022475448561505,
+  "Windermere": 0.005121873873236954
+ },
+ "gain_with_input_at_fit_mean": {
+  "tmax": 0.0008196816164589282,
+  "wind": 0.005692030782859986,
+  "sun": 0.005446413842035647
+ },
+ "objectionable_description": {
+  "rows": 39,
+  "auc": {
+   "R2": 0.9027018268724429,
+   "W": 0.9009802730181877
+  },
+  "brier_of_seen_chance": {
+   "R2": 0.09936119736637314,
+   "W": 0.10530104804010804
+  }
+ },
+ "read_rows": 672
+}
