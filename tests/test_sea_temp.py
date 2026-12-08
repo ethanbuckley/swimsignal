@@ -1,0 +1,66 @@
+"""The sea temperature line (src/dipcast/sea_temp.py): the day means, which waters get it, when the provisional line
+stays, and the words."""
+
+import json
+from datetime import UTC, datetime, timedelta
+
+from dipcast import coastal, sea_temp
+
+NOW = datetime(2026, 12, 8, 9, 0, tzinfo=UTC)
+CHECKED = next(iter(sea_temp.waters()))          # one of the 368 coastal waters the check scored
+
+
+def _doc(age_h=2.0, days=None, site=CHECKED):
+    days = days or {"2026-12-07": 9.9, "2026-12-08": 10.49, "2026-12-09": 10.5, "2026-12-10": 11.2}
+    return {"fetched_at": (NOW - timedelta(hours=age_h)).isoformat(), "sites": {site: days}}
+
+
+def _attach(doc, sites):
+    return sea_temp.attach(sites, NOW, source="https://example.invalid/sea_temp.json", fetch=lambda u: json.dumps(doc))
+
+
+def test_368_checked_coastal_waters_and_no_estuary():
+    w = sea_temp.waters()
+    assert len(w) == 368 and all(x["km"] <= 3.0 for x in w.values())
+
+
+def test_daily_means_need_every_uk_hour():
+    t0 = datetime(2026, 6, 30, 23, tzinfo=UTC)          # 1 July 00:00 BST
+    times = [t0 + timedelta(hours=h) for h in range(48)]
+    vals = [14.0] * 24 + [12.0] * 23 + [None]
+    assert sea_temp.daily_means(times, vals) == {"2026-07-01": 14.0}
+    assert sea_temp.hours_in_day(datetime(2026, 3, 29).date()) == 23
+
+
+def test_attach_from_today_rounded_half_up():
+    s = [{"id": CHECKED}, {"id": "not-checked"}]
+    h = _attach(_doc(), s)
+    assert h == {"state": "shown", "age_h": 2.0, "shown": 1}
+    assert s[0]["sea_temp"]["days"] == [["2026-12-08", 10], ["2026-12-09", 11], ["2026-12-10", 11]]
+    assert "sea_temp" not in s[1]
+
+
+def test_old_missing_or_todayless_file_leaves_the_provisional_line():
+    for doc in (_doc(age_h=49), _doc(days={"2026-12-07": 10.0})):
+        s = [{"id": CHECKED}]
+        _attach(doc, s)
+        assert "sea_temp" not in s[0]
+    s = [{"id": CHECKED}]
+    assert sea_temp.attach(s, NOW, source="")["state"] == "unset" and "sea_temp" not in s[0]
+    assert sea_temp.attach(s, NOW, source="/no/such/file.json")["state"] == "unavailable"
+
+
+def test_the_line_says_model_error_and_never_safe():
+    s = {"id": CHECKED, "water_temp_est": {"temp_c": 12, "date": "2026-12-08", "route": "sea_air_curve"}}
+    _attach(_doc(), [s])
+    text = coastal.water_line(s)
+    assert text.startswith("Sea about 10 °C on Tue 8 Dec (Copernicus sea model")
+    assert "Next days: Wed 11 °C, Thu 11 °C." in text and "within 1.6 °C" in text and "not measured" in text
+    for t in (text, sea_temp.NOTE_HTML):
+        assert "safe" not in t.lower()
+    assert "doi.org/10.48670/moi-00054" in sea_temp.NOTE_HTML
+
+
+def test_without_the_file_the_provisional_line_is_unchanged():
+    s = {"id": CHECKED, "water_temp_est": {"temp_c": 12, "date": "2026-12-08", "route": "sea_air_curve", "typical_c": None}}
+    assert coastal.water_line(s).startswith("Water about 12 °C on 8 Dec: estimated from")

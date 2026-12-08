@@ -19,8 +19,8 @@ from datetime import UTC, datetime
 from html import escape, unescape
 from pathlib import Path
 
-from dipcast import (coastal, coastal_spills, ireland, northern_ireland, rain_history, scotland, tide_stream, typical,
-                     wales)
+from dipcast import (coastal, coastal_spills, ireland, northern_ireland, rain_history, scotland, sea_temp, tide_stream,
+                     typical, wales)
 from dipcast.coastal import when
 from dipcast.profile import share_tags
 
@@ -109,7 +109,8 @@ def notes(nation: str, site: dict, snapshot: dict) -> list[str]:
         if "sample" in site:
             out.append(coastal.samples_note(snapshot))
         out += [typical.note(snapshot) if past else "", rain,
-                coastal_spills.NOTE if coastal.spills_line(site) else ""]
+                coastal_spills.NOTE if coastal.spills_line(site) else "",
+                sea_temp.NOTE_HTML if site.get("sea_temp") else ""]
     elif nation == "wales":
         dated = (f'Snapshot of the site and its sample {when(snapshot["fetched_at"])}.' if snapshot.get("state") != "live"
                  else f'The site and its sample as published {when(snapshot["fetched_at"])}.')
