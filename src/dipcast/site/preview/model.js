@@ -210,7 +210,7 @@ const rainSaid = mm => `${num(mm, mm < 1 ? 1 : 0)} mm`;
 function answer(s, iso, data, nowMs) {
   const o = official(s), isToday = iso === today(), l = level(s);
   const out = { date: iso, dateLabel: isToday ? `Today, ${longDate(iso)}` : capFirst(longDate(iso)), everyDay: false, lead: '', head: '', why: [],
-    cls: 'lv-none', level: null, act: '', modelled: '', clears: '', apart: '', score: null, conditions: [], notes: [], unchecked: null };
+    cls: 'lv-none', level: null, act: '', modelled: '', clears: '', apart: '', score: null, conditions: [], shore: '', notes: [], unchecked: null };
   if (!daily(s)) {
     const [h, why] = headParts(s);
     out.everyDay = true; out.head = h; out.cls = cls(l); out.level = l;
@@ -256,6 +256,9 @@ function answer(s, iso, data, nowMs) {
   const x = (s.days || []).find(d => d.date === iso), w = ((s.weather || {}).days || []).find(d => d.date === iso);
   if (x && !isNil(x.rain_48h_mm)) out.conditions.push({ k: 'Rain', v: rainSaid(x.rain_48h_mm), note: 'in the 48 hours to midday' });
   if (w) out.conditions.push({ k: 'Air', v: `${w.tmax}°`, note: `high; wind ${w.wind_kmh} km/h` }, { k: 'Daylight', v: `${w.sunrise} to ${w.sunset}`, note: '' });
+  // Thunder and a high UV from the same daily figures, and at a lake which shore the day's wind falls on (levels.js).
+  for (const c of [thunderSaid(w), uvSaid(w)]) if (c) out.conditions.push(c);
+  out.shore = s.kind === 'lake' ? shoreSaid(w, s.lake_shore) : '';
   const wt = waterTemp(s, iso, nowMs);
   if (wt) out.conditions.push({ k: 'Water', v: wt.value, note: wt.note });
   // The gauge's level, for today only and only while its reading is fresh: the swimmer's other question after
@@ -265,6 +268,11 @@ function answer(s, iso, data, nowMs) {
     const r = rs.rise_6h_m, moving = isNil(r) ? '' : r >= 0.05 ? ', rising' : r <= -0.05 ? ', falling' : ', steady';
     out.conditions.push({ k: rs.water === 'lake' ? 'Lake level' : 'River level', v: RS[rs.label] + moving, note: `${num(rs.level_m, 2)} m at ${rs.station}${rs.same_river === false ? ', a different watercourse' : ''}` });
   }
+  // The river's cloudiness, today only: an EA turbidity sensor on the spot's own river against that sensor's usual
+  // (experience.js, clarityNow; docs/DESIGN.md, "River cloudiness in the conditions"). Not part of the level.
+  const cl = iso === today() && typeof clarityNow === 'function' ? clarityNow(s, nowMs) : null;
+  if (cl) out.conditions.push({ k: 'River cloudiness', v: cl.value,
+    note: cl.word ? `${cl.where}, ${cl.when}. Not a bacteria test.` : `${cl.where}${cl.when ? `, last read ${cl.when}` : ''}` });
   if (o) out.apart = `This level is SwimSignal's forecast. The official ${o.restricts ? 'advice' : 'notice'} above is separate.`;
   // The Environment Agency's own advice for today cannot be read by the build or the page: said, with where to look.
   if (!o && eaUnchecked(s)) out.unchecked = { text: "Today's official advice was not checked.", link: httpsLink((s.classification || {}).url) ? s.classification.url : '', words: 'Check Environment Agency advice' };
@@ -605,7 +613,26 @@ const mapPoints = (spots, iso) => spots.filter(p => Number.isFinite(p.lat) && Nu
 function overflowPoints(items, up) {
   const at = new Map((Array.isArray(up) ? up : []).filter(c => Number.isFinite(c.lat) && Number.isFinite(c.lon)).map(c => [String(c.site_id ?? ''), c]));
   return (items || []).filter(i => i.kind === 'overflow' && at.has(i.id)).map(i => ({ id: i.id, name: i.name, lat: at.get(i.id).lat, lon: at.get(i.id).lon, mark: i.mark,
-    said: `${capFirst(i.status)}. ${i.kmSaid === 'Here' ? 'At this place' : `${i.kmSaid} upstream`}.`, company: i.company }));
+    said: `${capFirst(i.status)}. ${i.kmSaid === 'Here' ? 'At this place' : `${i.kmSaid} upstream`}.`, company: i.company, record: recordHref(i.id) }));
+}
+// An overflow's record page, overflow/<id>/, or '' for an id that has none: the build writes one only for an id
+// that can be a folder name (profile.py, OVERFLOW_PAGE), for every overflow upstream of a place with a page.
+const RECORD_ID = /^[A-Z]{3}\d{5}$/;
+const recordHref = id => RECORD_ID.test(String(id ?? '')) ? `overflow/${encodeURIComponent(id)}/` : '';
+// The lines with links in an overflow's words on the home map (map.js, popLinks): the listed places it is counted at,
+// nearest first, as its record page lists them, which the build puts on its tile (build_site.overflow_spots); then
+// the record itself. "Counted in the forecast at", not "downstream": an overflow into a lake reaches places across
+// it. p: the tile's properties; spots: the places (DATA.spots); href(place): the link to one. Names are joined with
+// semicolons, since a place's name may hold a comma. An overflow with no record page has neither line.
+function overflowLinks(p, spots, href, shown = 3) {
+  const rec = recordHref(p && p.site_id), ids = p && Array.isArray(p.spots) ? p.spots.map(String) : [];
+  if (!rec || !ids.length) return [];
+  const byId = new Map((spots || []).map(s => [String(s.id), s])), named = ids.map(id => byId.get(id)).filter(Boolean).slice(0, shown);
+  const more = ids.length - named.length, out = [];
+  if (named.length) out.push(['Counted in the forecast at ',
+    ...named.flatMap((s, i) => [...(i ? ['; '] : []), { text: s.name, href: href(s) }]), more ? ` and ${more} more.` : '.']);
+  out.push([{ text: "This overflow's record", href: rec }]);
+  return out;
 }
 // An encoded line (src/dipcast/trace.py, encode) as [lat, lon] points: the river the forecast traced upstream.
 function decodeLine(str) {
@@ -671,7 +698,7 @@ function queryFor(r) {
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, waters, areas, tally, findSpots, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
-  savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, decodeLine, VIEWS, figuresShown, testedRows };
+  savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;
 Object.assign(api, { researchNow, RESEARCH_PLAIN });   // the home page's research line, the earlier page's words

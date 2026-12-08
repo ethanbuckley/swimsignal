@@ -74,6 +74,13 @@ A combined "good to swim" verdict is ruled out by DESIGN ("No score and no overa
 - **Rank 5:** this session (below). **Rank 7:** a bounded study after one CDS download. **Rank 8:** needs Ethan for
   the Worker deploy.
 
+## Built: ranks 4 and 6, thunder, UV and the sheltered shore (7 Dec 2026)
+
+Built as product work, no research gate: the three daily variables ride on the weather call (eight variables, still
+one call a location), the shore is geometry on the lake outlines. The wording and the choices (UV from WHO's high band,
+the shore from 20 km/h) are in [DESIGN.md](DESIGN.md), "Thunder, UV and the sheltered shore on a day's conditions".
+The example line in rank 4 said "this afternoon": the daily code has no hour, so the page says "some time in the day".
+
 ## Built now: BROWN-WATER
 
 See [BROWN-WATER-2026-12.md](BROWN-WATER-2026-12.md) for the statement (pushed before any reading was downloaded), the

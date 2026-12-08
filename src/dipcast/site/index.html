@@ -6296,7 +6296,11 @@ function conditionsSummary(d) {
   // At a Thames spot, the Environment Agency's stream board for its reach, dated, in the same small type (experience.js,
   // thamesStreamLine): a warning, none, or the reading unavailable, never left out to read as none. Not part of the level.
   const thames = typeof thamesStreamLine === 'function' ? thamesStreamLine(d, Date.now(), true) : '';
-  const past = (lv && lv.past ? `<p class="csub">${lv.past}</p>` : '') + (thames ? `<p class="csub thames">${thames}</p>` : '');
+  // The river's cloudiness today, from an EA turbidity sensor on its own river against that sensor's usual (experience.js,
+  // clarityLine; docs/DESIGN.md, "River cloudiness in the conditions"): dated, in the same small type. Not part of the level.
+  const cloud = typeof clarityLine === 'function' ? clarityLine(d, Date.now(), true) : '';
+  const past = (lv && lv.past ? `<p class="csub">${lv.past}</p>` : '') + (thames ? `<p class="csub thames">${thames}</p>` : '')
+    + (cloud ? `<p class="csub clarity">${cloud}</p>` : '');
   const level = !lv ? cell(lake ? 'Lake level' : 'River level', '–', 'No gauge here', '', '', past)
     : lv.fig === '–' ? cell(lv.label || 'River level', '–', 'No current reading', '', [lv.say, lv.more].filter(Boolean).join(' '), past)
     : cell(lv.label || 'River level', `${lv.fig}&nbsp;m`, [lv.word, rs && rs.station ? `${esc(rs.station)}, ${at}` : ''].filter(Boolean).join(' · '), lv.vis || '', [lv.say, lv.more].filter(Boolean).join(' '), past);
