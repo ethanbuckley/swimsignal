@@ -38,15 +38,15 @@ def test_every_page_with_a_foot_has_the_same_links_in_the_same_order():
 def test_the_built_foot_and_the_not_found_page_use_the_same_list():
     line = build_site.foot_links("https://example.org/")
     assert re.findall(r"<a [^>]*>(.*?)</a>", line) == LABELS
-    assert 'href="https://example.org/feedback.html?type=spot">Request a spot</a>' in line
+    assert 'href="https://example.org/about.html">About SwimSignal</a>' in line
     assert build_site.foot_links("https://example.org/") in build_site.not_found_page("https://example.org/")
 
 
 def test_no_listed_page_is_reached_from_one_page_only():
-    """quality.html had one inbound link (About) and data-feed.html one (For organisations)."""
+    """quality.html had one inbound link (About). data-feed.html, which had one, went on 8 December 2026."""
     def linked(name: str) -> set[str]:
         stem = name.removesuffix(".html")
         return {p.name for p in PAGES if p.name != name and p.parent.name != "research-lab"
                 and re.search(rf'href="/?{re.escape(stem)}(\.html)?["#?]', p.read_text())}
-    for name in ("quality.html", "data-feed.html", "sampling-planner.html"):
+    for name in ("quality.html", "sampling-planner.html"):
         assert len(linked(name)) >= 2, (name, linked(name))

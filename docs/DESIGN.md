@@ -5320,6 +5320,77 @@ day: median errors of 3 to 11 minutes at high water and 3 to 10 at low water, 5 
 Dover, Newlyn, Milford Haven, Galway Port). `tests/test_tide_gauge.py` remakes the gauge file from the frozen files and
 checks the code's hash, the gauges, the withholding, the times and the words.
 
+## The foot, the menus and the pages, cut (8 December 2026)
+
+Ethan on the redesign: "still a lot of useless stuff on the site", "lots of pages with no clear use case", "a lot of
+menu clutter and drop down clutter". He approved all twelve cuts proposed that evening ("all twelve"). Each item below
+is marked **new**, or **reversing** with the section it reverses and why. The Research Lab's restyle is its own PR.
+
+### The bar and the header
+
+- **More is gone; About takes its place** (**reversing** "One product in the bar" of 6 November, which made More a list
+  of Accuracy, About, For organisations and Feedback, and "More is marked on its own pages" of 4 December). Why: a menu
+  of four links behind a button was the clutter Ethan named, and About already links all four. The phone bar on every
+  page is Today, Map, Plan, Saved and About (`build_site.phone_nav`, app.js `tabbar`), with About marked on About,
+  Accuracy, For organisations and Feedback (`ABOUT_PAGES`). The header is Map, Plan a swim, Saved places and About
+  (`SITE_LINKS`, app.js `SITE_ABOUT`). `MORE_LINKS`, `MORE_FALLBACK` and every `.more-menu` rule are deleted.
+- **About lists the rest** (**new**): one line under its opening, How accurate is it?, How it is made, For
+  organisations, Research and data, Every spot, Beaches, Wales, Scotland and Ireland, and Feedback.
+
+### The foot
+
+- **13 links to 8** (**reversing** "One foot, one opening" of 12 November). Why: a foot of 13 links was the menu clutter
+  again. Kept: About SwimSignal, How accurate is it?, For organisations, Feedback, Terms of use, Privacy, Data credits,
+  Source code (the swimmer pages leave out Data credits, as before: their credits fold is below). Gone: Method (linked
+  from Accuracy and About), Every spot and Research and data (from About), Coasts, Wales, Scotland, Ireland and algae
+  (from About, from a search that finds nothing and from a map tap outside the forecast), Request a spot (from
+  Feedback's own form).
+- **No sentence about the earlier version** in any foot (**reversing** "The switch" of 24 November, which said
+  so on every page until classic/ could go).
+
+### Pages
+
+- **classic/ is gone** (**reversing** "The switch", which kept the app whole at `classic/` "until each thing only it has
+  is in the redesign"). Why: Ethan asked for it in the twelve. Two things only it had go with it: keeping an outing for
+  offline use and sending a plan as a picture. Its addresses (`classic/`, `classic/plan/`, `classic/saved/`,
+  `classic/spot/<id>/`) are now noindex pages that open the same address without `classic/` (`write_classic_moved`).
+- **The organisers' worked example** (`demo.html`) is folded into For organisations, **the data feed**
+  (`data-feed.html`) into Data files and **the research catalogue** (`research-catalogue.html`) into Research and data
+  (**reversing** "The organisers' worked example" of 2 November and "The data feed page" of 10 November, and the
+  catalogue page of 31 October). Why: none had a reader of its own. The example repeated the tools For organisations
+  links. The feed's facts that Data files lacked (builds a median 4.6 to 5.8 hours apart, Open-Meteo's free plan is
+  non-commercial, who to email about a licence) are now one item in Data files' "In short". The catalogue repeated
+  the register kept in `docs/`. Each old address is a noindex page that opens the new one (`MOVED`, `write_moved`),
+  and none is in the sitemap. The catalogue file, `data/research/research_catalogue.json`, is still written and listed.
+- **The coverage page keeps its official links only** (**reversing** "The coverage page" of 3 October and "The tide
+  now, on a beach's row" of 5 December). Why: its five folded lists, about 900 rows, each repeated what the water's own
+  page shows, and the search and the map find every water by name. A water's page now links the map for "More waters".
+- **Overflow history stays** (**new**, and not what the twelve proposed). Item 10 was to delete `spot/<id>/profile/`
+  once the record covered it. It does not: For organisations, the organisers' page and the spill durations viewer link
+  its table of each overflow's spill days by year, and its CSV, which the record sheet does not have. Kept until the
+  record carries them.
+- **testing.html stays until 28 February 2027** (**already decided**: its own date).
+
+### A place's page
+
+- **The place's tile line drops "River level"** when that is all it would name (**new**). It says "How it is listed,
+  and tools for groups." instead.
+- **Elsewhere has no tile** (**reversing** "The app look" of 8 December, which made it one). Why: the answer card's
+  "Compare places nearby" and "One lower-risk place nearby" already open it, and a tile below repeated them. It is
+  now a sheet those buttons open (`sheet-only`). Escape and Close return focus to the button.
+- **"What each figure was tested on" and "Explore the evidence" close the record's sheet** as two h3 sections
+  (**reversing** their tiles in "The app look"). Why: three tiles about evidence were one subject.
+- **No folds inside a sheet** (**new**). Why: the record's sheet held five folds inside a sheet, which is the
+  "drop down clutter". A sheet opens every `<details>` in it (`unfold`), and on screen its summaries read as headings.
+- **The home page loses the research line and the beaches line** (**new**). The beaches line still shows under a
+  search that finds nothing.
+
+### Checked
+
+Both test suites (`node --test tests/*.cjs`, `pytest`). In the browser at 390 px and 1,440 px: the home page, Warleigh
+Weir's page (every tile, the record sheet with no fold left shut, Elsewhere opened from the answer and closed with
+Escape), About with its bar marked, coverage, and `demo.html#x` opening `clubs.html#x`.
+
 ## The Research Lab on the app look (8 December 2026)
 
 Ethan, 8 December 2026: "the resrerach lab looks like ai slop we need to refine that". The same day the rest of the
