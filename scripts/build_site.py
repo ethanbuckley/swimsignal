@@ -88,8 +88,7 @@ REWRITES = [('href="/feedback"', 'href="feedback.html"'), ('href="/feedback?type
             ('href="/privacy"', 'href="privacy.html"'), ('href="/terms#data"', 'href="terms.html#data"'), ('href="/"', 'href="index.html"'),
             ('href="/static/page.css"', 'href="page.css"'), ('href="/static/fonts/LICENSE.txt"', 'href="fonts/LICENSE.txt"'),
             ('href="/static/icons/icon.svg"', 'href="icons/icon.svg"'), ('href="/static/icons/apple-touch-icon.png"', 'href="icons/apple-touch-icon.png"'),
-            ('href="/static/fonts/SourceSans3-latin.woff2"', 'href="fonts/SourceSans3-latin.woff2"'),
-            ('href="/static/fonts/SourceSerif4-latin.woff2"', 'href="fonts/SourceSerif4-latin.woff2"'),
+            ('href="/static/fonts/Figtree-latin.woff2"', 'href="fonts/Figtree-latin.woff2"'),
             ("fetch('/api/verification')", "fetch('data/verification.json')"),
             ('href="/methods"', 'href="methods.html"'), ('href="/methods#', 'href="methods.html#'),
             ('href="/verification#', 'href="verification.html#'), ('href="/coverage"', 'href="coverage.html"'),
@@ -2062,7 +2061,12 @@ WEATHER_REFRESH_H = 3.0
 WEATHER_CACHE = "weather.json"
 # Daily figures only: the day's high, its daylight, and its strongest wind and gust at 10 m (km/h), each a figure for
 # the whole day, never an hour's. Adding the wind (2 Nov 2026) kept the weight at one call a location (attach_weather).
-WEATHER_DAILY = "temperature_2m_max,sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max"
+# The day's weather code (WMO 4677; 95, 96 and 99 are thunderstorms), its highest UV index and the wind's dominant
+# direction (degrees it blows from) came on 7 Dec 2026: eight variables over five days are max(1, 0.8, 0.8 x 5/14) = 1
+# a location, so the ration does not change (docs/RESEARCH-EXPANSION-2026-12.md, ranks 4 and 6).
+WEATHER_DAILY = ("temperature_2m_max,sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max,"
+                 "weather_code,uv_index_max,wind_direction_10m_dominant")
+THUNDER_CODES = frozenset({95, 96, 99})   # WMO 4677 as Open-Meteo gives it: thunderstorm, with slight or heavy hail
 
 
 def _weather_key(r: dict) -> str:
@@ -2133,11 +2137,96 @@ def attach_weather(results: list[dict], request=None, batch: int = 50, cache: Pa
             days = [{"date": t, "tmax": None if x is None else round(float(x)), "sunrise": str(sr)[11:16], "sunset": str(ss)[11:16],
                      **({"wind_kmh": round(float(w))} if w is not None else {}), **({"gust_kmh": round(float(g))} if g is not None else {})}
                     for t, x, sr, ss, w, g in zip(d["time"], d["temperature_2m_max"], d["sunrise"], d["sunset"], wind, gust, strict=True)]
+            # Thunder, UV and the wind's direction are optional in the same way (an answer cached before 7 Dec 2026).
+            for day, code, uv, wdir in zip(days, d.get("weather_code") or [None] * n_days, d.get("uv_index_max") or [None] * n_days,
+                                            d.get("wind_direction_10m_dominant") or [None] * n_days, strict=True):
+                if code is not None and int(code) in THUNDER_CODES:
+                    day["thunder"] = True
+                if uv is not None:
+                    day["uv"] = round(float(uv))   # the UV index is said as a whole number (WHO, Global Solar UV Index, 2002)
+                if wdir is not None:
+                    day["wind_from"] = round(float(wdir)) % 360
         except (KeyError, TypeError, ValueError) as e:
             log.warning("weather for %s: %s", r["name"], e)
             continue
         r["weather"] = {"days": days, "credit": WEATHER_CREDIT}
         n += 1
+    return n
+
+
+# Which shore of a lake takes the wind (7 Dec 2026). Eight directions the wind can come from, in the order the page
+# names them (levels.js, SHORE_FROM); for each, how far the water runs upwind of the spot.
+SHORE_DIRECTIONS = ("north", "north east", "east", "south east", "south", "south west", "west", "north west")
+# How far a lake spot's pin may sit from its lake's outline: about the width of a car park and a beach. Windermere's
+# Fellfoot pin is 120 m from it; a pin further than this may belong to another water.
+LAKE_SHORE_REACH_M = 300.0
+
+
+def lake_outline_near(x: float, y: float, reach_m: float = LAKE_SHORE_REACH_M):
+    """The lake outline the point is in (lake_outline_at), else the nearest within `reach_m`, else None. Files only."""
+    hit = lake_outline_at(x, y)
+    if hit is not None or _LAKES is None or _LAKES is False or _LAKES.empty:
+        return hit
+    from shapely.geometry import Point
+    pt = Point(x, y)
+    near = _LAKES.iloc[_LAKES.sindex.query(pt.buffer(reach_m), predicate="intersects")]
+    if not len(near):
+        return None
+    return min(near.geometry, key=pt.distance)
+
+
+def lake_fetch(outline, x: float, y: float, step_m: float = 10.0) -> dict | None:
+    """For a lake spot's point (x, y, British National Grid) in or beside `outline` (its WFD lake polygon): for each of
+    SHORE_DIRECTIONS, `fetch_m`, the open water from the point towards where a wind from that direction comes from,
+    to the first shore or island, rounded to `step_m`. Geometry only: no waves are worked out from it. None if the point is over
+    LAKE_SHORE_REACH_M from the outline."""
+    import math
+
+    from shapely.geometry import LineString, Point
+    from shapely.ops import nearest_points
+    if outline is None or outline.is_empty:
+        return None
+    pt = Point(x, y)
+    # A pin on the beach, or on the outline's own line, is moved to the nearest water 5 m in from the shore, where a
+    # swimmer gets in; a pin further out on the water stays where it is.
+    inner = outline.buffer(-5)
+    if not inner.contains(pt):
+        if inner.is_empty or pt.distance(outline) > LAKE_SHORE_REACH_M:
+            return None
+        pt = nearest_points(inner, pt)[0]
+        x, y = pt.x, pt.y
+    minx, miny, maxx, maxy = outline.bounds
+    reach = math.hypot(maxx - minx, maxy - miny) + 1.0
+    fetch = []
+    for i in range(len(SHORE_DIRECTIONS)):
+        a = math.radians(i * 45)
+        dx, dy = math.sin(a), math.cos(a)   # towards where the wind comes from: north is +y
+        ray = LineString([(x, y), (x + dx * reach, y + dy * reach)])
+        hit = ray.intersection(outline.boundary)
+        d = pt.distance(hit) if not hit.is_empty else 0.0
+        fetch.append(int(round(d / step_m) * step_m))
+    return {"fetch_m": fetch}
+
+
+def attach_lake_shore(results: list[dict], lake_at=None) -> int:
+    """Each lake spot's `lake_shore` (lake_fetch), from the lake outline its point lies in (own_water, lake_outline_at:
+    the outlines the map's clicks use), so the page can say which shore a day's wind falls on and whether the spot is
+    on it. The point may be on the beach beside the water (lake_outline_near). Read from files only: no request. A spot
+    with no outline within LAKE_SHORE_REACH_M gets none. Returns how many got one."""
+    lake_at = lake_at or lake_outline_near
+    n = 0
+    for r in results:
+        if r.get("kind") != "lake" or r.get("lat") is None or r.get("lon") is None:
+            continue
+        try:
+            water = own_water(r, lake_at)
+            shore = lake_fetch(water.lake_outline, *water.point) if water.lake_outline is not None and water.point else None
+        except Exception as e:  # noqa: BLE001 - context beside the forecast must not sink the build
+            log.warning("lake shore for %s: %s", r.get("name"), e)
+            shore = None
+        if shore:
+            r["lake_shore"] = shore
+            n += 1
     return n
 
 
@@ -2197,7 +2286,7 @@ SONDE_WORDS = ("Ammonium is a marker that can come from sewage. It is not a coun
                "no level, colour or advice.")
 
 
-def attach_sondes(results: list[dict], fetch=None, relate=None, now=None) -> dict:
+def attach_sondes(results: list[dict], fetch=None, relate=None, now=None, usual=None) -> dict:
     """Beside the water temperature: the latest readings of an Environment Agency water-quality sonde on a river
     spot's own river, upstream of it at most sondes.UP_KM along the river or at it (sondes.nearest_on_river), as
     `sonde` (sondes.spot_block): ammonium, and the same sonde's dissolved oxygen and turbidity, each with its time and
@@ -2208,7 +2297,7 @@ def attach_sondes(results: list[dict], fetch=None, relate=None, now=None) -> dic
     from dipcast.ingest import sondes as sd
     from dipcast.ingest.water_temperature import river_relation
     now = now or pd.Timestamp.now(tz="UTC").to_pydatetime()
-    doc = {"schema": "swimsignal.sonde-readings", "version": "1.0.0",
+    doc = {"schema": "swimsignal.sonde-readings", "version": "1.1.0",
            "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": "ok",
            "source": {"readings": sd.READINGS, "stations": sd.STATIONS, "licence": "Open Government Licence v3.0",
                       "attribution": "Contains Environment Agency data licensed under the Open Government Licence v3.0."},
@@ -2222,10 +2311,11 @@ def attach_sondes(results: list[dict], fetch=None, relate=None, now=None) -> dic
            "claim": {"public_wording": SONDE_WORDS,
                      "not_claimed": ["a bacteria count", "a swimming clearance", "a level, colour or advice",
                                      "that no reading means clean water", "a measurement at the spot itself"]},
-           "fetch": {"requests": 0, "readings": 0, "since": None, "dropped": {}, "error": None},
+           "fetch": {"requests": 0, "readings": 0, "since": None, "dropped": {}, "error": None, "usual_requests": 0,
+                     "usual_error": None},
            "coverage": {"river_spots": 0, "with_sonde": 0, "with_ammonium_reading": 0, "sondes_listed": 0,
                         "sondes_with_ammonium_reading": 0},
-           "spots": []}
+           "spots": [], "clarity": []}
     try:
         got = (fetch or sd.fetch_sondes)(now)
     except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
@@ -2244,12 +2334,70 @@ def attach_sondes(results: list[dict], fetch=None, relate=None, now=None) -> dic
         doc["spots"].append({"spot_id": r.get("id"), "name": r.get("name"), "sonde": r["sonde"]})
     doc["coverage"] = {"river_spots": len(rivers), "with_sonde": len(doc["spots"]),
                        "with_ammonium_reading": sum(1 for x in doc["spots"] if "ammonium" in x["sonde"]["readings"]),
-                       "sondes_listed": len(got.sondes),
+                       "sondes_listed": sum(1 for s in got.sondes if "ammonium" in s.measures),
                        "sondes_with_ammonium_reading": sum(1 for s in got.sondes if "ammonium" in s.readings)}
+    attach_clarity(doc, rivers, got, relate, usual)
     log.info("sondes: %d of %d river spots have an EA sonde on their river, upstream or at the spot (%d requests, "
              "%d readings, %d sondes with ammonium read in the last day)", len(doc["spots"]), len(rivers),
              got.requests, got.readings, doc["coverage"]["sondes_with_ammonium_reading"])
     return doc
+
+
+CLARITY_WORDS = ("River cloudiness is turbidity, how much silt and other matter the water carries, measured by an "
+                 "Environment Agency sensor upstream or at the spot and compared with the same sensor's usual. It is not "
+                 "a bacteria test: clear water can carry sewage bacteria and cloudy water is not proof of sewage. It is "
+                 "today's reading, not a forecast, and it is not part of the pollution level.")
+
+
+def attach_clarity(doc: dict, rivers: list[dict], got, relate, fetch_usual=None) -> None:
+    """The river's cloudiness today at a river spot (docs/SONDE-READINGS-CONTRACT-v1.md, version 1.1;
+    docs/BROWN-WATER-2026-12.md's observation): the nearest sonde with a turbidity measure by attach_sondes' own rule
+    (sondes.nearest_on_river, need "turbidity"; turbidity-only stations included), its turbidity now against its own
+    usual (sondes.clarity_word), as `clarity`. One more Hydrology request for the whole build, for the usual of the
+    sondes that serve a spot (sondes.fetch_usual), two with a retry, none when no sonde does. A sonde with no usual
+    has sent too little in the last 30 days to be worth a line; the page shows none. A failure leaves every word out,
+    never a wrong one. Never an input to the forecast and never a level."""
+    from dipcast.ingest import sondes as sd
+    doc["claim"]["clarity_wording"] = CLARITY_WORDS
+    doc["claim"]["not_claimed"] = sorted(set(doc["claim"]["not_claimed"]) | {"a forecast of muddy water"})
+    doc["rules"]["clarity"] = {"usual_days": sd.USUAL_DAYS, "min_usual_days": sd.MIN_USUAL_DAYS,
+                               "now_window_h": sd.NOW_WINDOW_H, "cloudier": [sd.CLOUDIER_X, sd.CLOUDIER_NTU],
+                               "clearer": [sd.CLEARER_X, sd.CLEARER_NTU],
+                               "words": f"Now: the median of the sonde's turbidity in the {sd.NOW_WINDOW_H:g} h to its "
+                                        f"latest reading. Usual: the median of its daily medians over the {sd.USUAL_DAYS} "
+                                        f"days before the readings' first day, with at least {sd.MIN_USUAL_DAYS} days. "
+                                        f"Cloudier: at least {sd.CLOUDIER_X:g} times usual and {sd.CLOUDIER_NTU:g} NTU "
+                                        f"above it. Clearer: at most {sd.CLEARER_X:g} of usual and {sd.CLEARER_NTU:g} NTU "
+                                        "below it. Otherwise usual."}
+    hits = {}
+    for r in rivers:
+        river = r.get("river") or (r.get("location") or {}).get("watercourse")
+        hit = sd.nearest_on_river(got.sondes, r["lat"], r["lon"], river, lambda s, r=r: relate(r, s), need="turbidity")
+        if hit is not None:
+            hits[id(r)] = (r, hit)
+    serving = sorted({h[0].station_id for _, h in hits.values()})
+    usual: dict = {}
+    if serving:
+        try:
+            usual, n = (fetch_usual or sd.fetch_usual)(serving, got.since)
+            doc["fetch"]["usual_requests"] = n
+        except Exception as e:  # noqa: BLE001 - no usual means no word, and the build carries on
+            log.warning("sondes: usual turbidity not read: %s", e)
+            doc["fetch"]["usual_requests"] = 2
+            doc["fetch"]["usual_error"] = str(e)[:300]
+    doc["fetch"]["requests"] += doc["fetch"]["usual_requests"]
+    doc["clarity"] = []
+    for r, (s, way, km) in hits.values():
+        r["clarity"] = sd.clarity_block(s, way, km, usual.get(s.station_id))
+        doc["clarity"].append({"spot_id": r.get("id"), "name": r.get("name"), "clarity": r["clarity"]})
+    doc["coverage"].update(with_turbidity_sonde=len(doc["clarity"]),
+                           with_clarity_word=sum(1 for x in doc["clarity"] if x["clarity"]["word"]),
+                           turbidity_sondes_listed=sum(1 for s in got.sondes if "turbidity" in s.measures),
+                           turbidity_only_sondes=sum(1 for s in got.sondes
+                                                     if "turbidity" in s.measures and "ammonium" not in s.measures))
+    log.info("sondes: %d of %d river spots have a turbidity sonde on their river, %d with a word today (%d more "
+             "requests)", len(doc["clarity"]), len(rivers), doc["coverage"]["with_clarity_word"],
+             doc["fetch"]["usual_requests"])
 
 
 def attach_water_temperature_estimate(results: list[dict], forecast=None, model=None, upstream=None, now=None) -> dict:
@@ -3542,11 +3690,10 @@ def not_found_page(root: str) -> str:
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f'<title>Page not found · {BRAND}</title><meta name="robots" content="noindex">\n'
-        '<meta name="theme-color" content="#3d5b5d">\n'
+        '<meta name="theme-color" content="#f2f5f6">\n'
         f'<link rel="icon" href="{r}icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{r}icons/apple-touch-icon.png">\n'
         f'<link rel="stylesheet" href="{r}page.css">\n'
-        f'<link rel="preload" href="{r}fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>'
-        f'<link rel="preload" href="{r}fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+        f'<link rel="preload" href="{r}fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
         f'</head><body>\n{site_header(r)}\n'
         '<main class="doc"><h1>No page at this address</h1>\n'
         '<p class="lead">A spot changes address when it is renamed or removed, and a link can be copied or typed wrongly.</p>\n'
@@ -4070,17 +4217,32 @@ def overflow_tile(lon: float, lat: float, z: int = OVERFLOW_TILE_Z) -> tuple[int
     return min(n - 1, max(0, math.floor((lon + 180) / 360 * n))), min(n - 1, max(0, math.floor(y)))
 
 
-def write_overflow_tiles(site: Path, geo: dict) -> int:
-    """data/overflows/: geo's features by tile, and index.json with the zoom, the tiles and the credits.
-    Returns the number of tiles."""
+def overflow_spots(upstream: dict[str, list[dict]], results: list[dict]) -> dict[str, list[str]]:
+    """{overflow id: [spot ids, nearest first]} for every overflow with a record page, overflow/<id>/: the ones
+    write_overflow_pages finds (overflow_reach.gather) in the upstream rows write_upstream writes, at the spots with
+    a page. The map's words for an overflow name these spots and link its record (preview/app.js, mountHomeMap)."""
+    from dipcast.overflow_reach import gather
+    paged = {str(r["id"]): str(r["name"]) for r in results if SPOT_ID.fullmatch(str(r["id"]))}
+    found = gather({sid: rows for sid, rows in upstream.items() if rows and str(sid) in paged}, paged)
+    return {oid: [s["id"] for s in o["spots"]] for oid, o in found.items()}
+
+
+def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | None = None) -> int:
+    """data/overflows/: geo's features by tile, and index.json with the zoom, the tiles and the credits. spots:
+    overflow_spots, put on each overflow's feature on its tile as "spots" (the whole file, overflows.geojson, is
+    written before and does not carry them). Returns the number of tiles."""
     out = site / "data" / "overflows"
     shutil.rmtree(out, ignore_errors=True)   # a tile that has lost its overflows goes
     out.mkdir(parents=True)
     tiles: dict[tuple[int, int], list] = {}
+    spots = spots or {}
     for f in geo["features"]:
         lon, lat = f["geometry"]["coordinates"][:2]
         if not (math.isfinite(lon) and math.isfinite(lat)):   # nowhere on the map
             continue
+        at = spots.get(str(f["properties"].get("site_id") or ""))
+        if at:   # a copy, so the feature the whole file was written from is left as it was
+            f = {**f, "properties": {**f["properties"], "spots": at}}
         tiles.setdefault(overflow_tile(lon, lat), []).append(f)
     for (x, y), feats in tiles.items():
         (out / f"{x}-{y}.json").write_text(json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":"), default=str))
@@ -4569,7 +4731,7 @@ def write_lab(site: Path, token: str | None = None, lab: Path = LAB, research: P
             # Its published address, as every other page gives (page_meta); the Lab's pages had none (5 Nov 2026).
             rel = f.relative_to(site).as_posix()
             canon = '' if 'rel="canonical"' in s else f'<link rel="canonical" href="{escape(site_url() + (rel[:-len("index.html")] if rel.endswith("index.html") else rel))}">\n'
-            s = s.replace("</head>", f'{canon}<meta name="theme-color" content="#3d5b5d">\n<link rel="icon" href="{up}icons/icon.svg" type="image/svg+xml">\n'
+            s = s.replace("</head>", f'{canon}<meta name="theme-color" content="#f2f5f6">\n<link rel="icon" href="{up}icons/icon.svg" type="image/svg+xml">\n'
                                      f'<link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">\n</head>', 1)
             s = with_counter(with_phone_nav(s, up), token)
             pages += 1
@@ -5871,6 +6033,7 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
     A missing or unreadable source leaves its part of each page saying so; nothing here stops the build. Returns the
     ids written, sorted, for the sitemap."""
     from dipcast import overflow_record as orec
+    from dipcast.overflow_reach import gather
     root = root or site_url()
     shutil.rmtree(site / "overflow", ignore_errors=True)   # an overflow no longer upstream of any spot loses its page
     upstream = {}
@@ -5878,7 +6041,7 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
         f = site / "data" / "upstream" / f"{r['id']}.json"
         if SPOT_ID.fullmatch(str(r["id"])) and f.is_file():
             upstream[r["id"]] = json.loads(f.read_text()).get("overflows") or []
-    found = orec.gather(upstream, {r["id"]: str(r["name"]) for r in spots})
+    found = gather(upstream, {r["id"]: str(r["name"]) for r in spots})
     if not found:
         return []
 
@@ -6255,16 +6418,17 @@ def build(refresh: bool = True) -> dict:
     past = seasonal.attach(results, upstream, SEASONAL)
     official = attach_official_advice(results)   # reviewed official advice, from two files: no request, never a level
     # Network only, like the levels, and before their EA requests: one request for the national flood
-    # list, two for the water temperatures, two for the sondes' readings.
+    # list, two for the water temperatures, two for the sondes' readings and one for their usual turbidity.
     any_floods = asked_now(ask_flood_list) if refresh else None
     n_water_temp = attach_water_temperature(results) if refresh else 0
-    sonde_doc = attach_sondes(results) if refresh else None   # two more EA requests for the whole build, never one per spot
+    sonde_doc = attach_sondes(results) if refresh else None   # two or three more EA requests for the whole build, never one per spot
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
     n_flows = attach_flow_state(results, any_alerts=any_floods) if refresh else {}   # river high or rising, flood alerts: not part of the level
     thames = attach_thames_stream(results) if refresh else None   # the EA's Thames stream boards, one request: not part of the level
     rise_history = attach_rise_history(results)   # past quick rises at the tile's gauge, from a file: history, never a level
     n_weather = attach_weather(results) if refresh else 0
+    n_shore = attach_lake_shore(results)   # lake outlines from a file: which shore a day's wind falls on, no request
     generated = pd.Timestamp.now(tz="Europe/London")
     # Raises before anything is written if the build is bad. The live check needs this run's poll.
     poll_log = load_poll_log() if refresh else None
@@ -6325,7 +6489,7 @@ def build(refresh: bool = True) -> dict:
     except Exception as e:  # noqa: BLE001
         health["stretches"] = 0
         health["warnings"].append(f"Outing finishes not made this update: {e}")
-    health["river_levels"], health["weather"] = n_levels, n_weather
+    health["river_levels"], health["weather"], health["lake_shore"] = n_levels, n_weather, n_shore
     health.update(n_flows)
     health["warnings"] += flood_warnings(n_flows, len(results))
     if thames is not None:
@@ -6336,6 +6500,8 @@ def build(refresh: bool = True) -> dict:
         health["sondes"] = {"status": sonde_doc["status"], **sonde_doc["coverage"], "requests": sonde_doc["fetch"]["requests"]}
         if sonde_doc["status"] != "ok":
             health["warnings"].append(f"EA sonde readings not read this update: {sonde_doc['fetch']['error']}")
+        elif sonde_doc["fetch"].get("usual_error"):
+            health["warnings"].append(f"EA sondes' usual turbidity not read this update: {sonde_doc['fetch']['usual_error']}")
     health["water_temperature_estimate"] = water_est   # counts by route and by gap (#492)
     if refresh:   # every estimate saved before its observations arrive, to be scored against the EA's sensors
         health["water_temperature_estimate"]["logged"] = log_water_temp_estimates(results, pd.Timestamp.now(tz="UTC"))
@@ -6373,6 +6539,15 @@ def build(refresh: bool = True) -> dict:
         log.warning("coastal rain now: %s", e)
         _days, n_coastal_rain_now = None, 0
     coastal_water = attach_directory_water_temp(coastal["sites"], anypoint_water_air(SITE))
+    # The Copernicus sea model's day average at the 368 checked coastal waters (sea_temp.py), in place of the provisional
+    # line, from the daily file the Mac uploads to the sea-temp release (DIPCAST_SEA_TEMP overrides; "off" reads nothing).
+    # Missing or over 48 h old: the provisional line stays.
+    from dipcast import sea_temp
+    try:
+        coastal_sea = sea_temp.attach(coastal["sites"])
+    except Exception as e:  # noqa: BLE001 - a line beside the directory must not sink the build
+        log.warning("sea temperature: %s", e)
+        coastal_sea = {"state": "error", "shown": 0}
     coastal_spills = attach_coastal_spills(coastal["sites"], generated)
     # C1 at issue time (docs/COASTAL-C1-SHADOW-2027.md): from May to September, English beaches' forecast cells join the
     # directory fetch on their own budget (spare-capacity gated), then the day's shadow rows. Nothing reaches the site.
@@ -6387,11 +6562,16 @@ def build(refresh: bool = True) -> dict:
     health["coastal_c1_shadow"] = coastal_c1_shadow.log_day(coastal, _eng, generated, rainfall.CACHE, __version__)
     health["coastal_c1e_shadow"] = coastal_c1_shadow.log_day(coastal, _eng, generated, rainfall.CACHE, __version__,
                                                              spec=coastal_c1_shadow.C1E)
+    # How late the EA's live rain gauges are at the first build after 06:00 (docs/COASTAL-C1F-STATEMENT-2026-12.md): one
+    # request a day, one row a gauge, to 30 September 2027. A log: nothing reaches the site.
+    from dipcast import gauge_feed_delay
+    health["gauge_feed_delay"] = gauge_feed_delay.log_day(generated, __version__)
     (SITE / "data" / "coastal.json").write_text(json.dumps(coastal))
     health["coastal"] = {"status": coastal["status"], "sites": len(coastal["sites"]),
                          "samples": coastal.get("samples", {}).get("state"),
                          "with_sample": sum((s.get("sample") or {}).get("state") == "ok" for s in coastal["sites"]),
-                         "water_temperature_estimate": coastal_water, "typical_readings": n_coastal_typical,
+                         "water_temperature_estimate": coastal_water, "sea_temperature": coastal_sea,
+                         "typical_readings": n_coastal_typical,
                          "rain_history": n_coastal_rain, "rain_now": n_coastal_rain_now,
                          "spills_nearby": coastal_spills}
     # Welsh bathing waters: NRW's sites and latest samples, live or from the dated snapshot (wales.py).
@@ -6476,7 +6656,7 @@ def build(refresh: bool = True) -> dict:
     # GeoJSON allows extra top-level members, so the credits sit beside the features.
     geo = {**overflows_geojson(limit=20000), "credits": credits}
     (SITE / "data" / "overflows.geojson").write_text(json.dumps(geo, default=str))
-    health["overflow_tiles"] = write_overflow_tiles(SITE, geo)   # what the map loads, a few tiles at a time
+    health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results))   # what the map loads, a few tiles at a time
     if refresh:   # the run log, before verification.json reads it (forecast_log.service_record)
         from dipcast.forecast_log import log_build
         log_build(health, generated)

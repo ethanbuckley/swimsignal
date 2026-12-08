@@ -153,3 +153,144 @@ and the 10 km limit; the readings rule; the metric, interval, seed and verdicts;
 ---
 
 *Results go below this line.*
+
+**7 December 2026: stage A frozen.** `data/research/coastal/c1f_frozen.v1.json`, SHA-256
+`5efa86b447f416151a708b8fd91559ac8457fab84a5c2f22aa2e9ebca1f18067`. Fitted by `scripts/coastal_c1/fallen.py fit` on
+the committed 2022 to 2026 table: 32,868 rows at 404 sites, every 06:00 window covered, 499 results over 500. The
+comparator file is `c1_frozen.v1.json`, hash `90b390ba…`, unchanged. No 2012 to 2021 row had been read by this work
+and no 06:00 window computed for one when the file was written and pushed.
+
+**7 December 2026: stage A scored once. Verdict: supported.** `fallen.py score` at 23:33 UTC on the frozen file
+(hash above), commit `4e7234b3`. The read is in `docs/coastal-c1f/reads.jsonl`; every figure is in
+`docs/coastal-c1f/result_a.json`. A second stage A read is refused.
+
+**Rows.** 65,350 statutory samples, May to September 2012 to 2021, at 403 sites; 1,203 over 500. Every 06:00
+window was covered. No sample was taken before 06:00; the middle sample came 6.1 hours after it.
+
+| Check | Result | Rule | |
+|---|---|---|---|
+| C1F minus C0, Brier, two-way interval (sites and seasons) | −0.00033 (−0.00074 to −0.00007) | wholly below 0 | pass |
+| Seasons with the difference below zero | 7 of 10 (2016 +0.00006, 2017 +0.00001, 2021 +0.00005) | 6 or more | pass |
+| Exceedances | 1,203 | 300 or more | enough |
+
+- **Established.** Rain that had fallen by 06:00 on the sample's day, at the beach's ERA5-Land cell, improves on
+  the model without rain on ten seasons that played no part in fitting it.
+- **Established: stopping at 06:00 costs a little.** The frozen C1, with rain to the sample's hour, scores −0.00041
+  against C0 on the same rows (its November figure, reproduced). C1F minus C1 is +0.00008 (+0.00001 to +0.00015).
+  C1F keeps about four fifths of C1's gain (0.00033 of 0.00041).
+- **So the leads read's fail was the count, not the window (inferred).** Reanalysis rain in a window that ended
+  at midday failed on 288 exceedances; rain ending six hours earlier passes on 1,203. The two reads differ in
+  seasons as well as count, so this is a reading of the pair, not a test of it.
+
+**Reported, deciding nothing.**
+
+| | C0 | C1F, rain to 06:00 | C1, rain to the sample |
+|---|---|---|---|
+| Brier | 0.01796 | 0.01762 | 0.01755 |
+| AUC (two-way interval) | 0.665 (0.626 to 0.701) | 0.770 (0.727 to 0.804) | 0.786 (0.743 to 0.819) |
+
+- The gain is uneven. 2012 (−0.00144) and 2020 (−0.00162, a year of 1,320 rows) carry much of it.
+- 2015 to 2021 alone: −0.00019 (−0.00047 to +0.00002), 4 of 7 seasons below zero. On those seven seasons the
+  interval takes in zero.
+- Site-only interval: −0.00043 to −0.00024.
+- Calibration of C1F: mean chance 1.58% against 1.84% observed, slope 0.90.
+- Over 250 (2,599 results): −0.00086 (−0.00163 to −0.00029), 10 of 10 seasons, AUC 0.749 against C0's 0.679.
+- Rain to 06:00 against rain to the sample's hour, `log1p`: r 0.87 over 24 hours, 0.97 over 72.
+- Inputs: no file in the rain or sample folders has changed since 25 November 2026 (checked by change time after
+  the read). A size-and-time fingerprint taken before the fit did not match one taken after the read, and three
+  takes gave three values before two matched; I could not explain that, so the change times are what I rely on.
+
+**What follows, as the table above stated.** A is Supported, so B is next: the gauge table, the 2022 to 2026 gauge
+fetch, the freeze, then the 2012 to 2021 fetch and one read. A is a stand-in and changes nothing on the site:
+ERA5-Land could not feed a build. Check for B: 11 January 2027. Owner: research sessions.
+
+
+**8 December 2026: stage B's gauge table committed, before any reading is requested.**
+`data/research/coastal/c1f_gauges.v1.csv`, SHA-256
+`15fc50ec2d44fc320c3cd8521c6975a14c9dc0340bfb95810d864e38c139ab2c`, made by `fallen.py table` from the station
+list saved on 7 December. 363 of the 407 mapped beaches have a gauge within 10 km, 123 gauges. The statement's 361
+and 122 counted only the 404 beaches with samples; the table also holds the mapped beaches without any. So the fetch
+is at most 1,845 requests (123 gauges, 15 seasons), 615 of them for 2022 to 2026, not 1,830 and 610.
+
+**8 December 2026: the fetch's end date corrected, before any reading was used.** The first requests asked for
+`max-date` 30 September. The API leaves that day out: each file ended at 23:45 on 29 September. The statement's
+season runs to 30 September, so the fetch now asks for `max-date` 1 October. The short files were set aside unread
+(only their first and last times and their count were looked at) and fetched again. Nothing else changed.
+
+**8 December 2026: stage B frozen.** `data/research/coastal/c1f_gauge_frozen.v1.json`, SHA-256
+`644f4b0205cd72092b9b567d560849487fc4630d4249e92e2dab51a85dac2a68`. Fitted by `fallen.py fit-b` on the committed
+2022 to 2026 table with gauge rain to 06:00. The 2022 to 2026 fetch made 615 requests, all answered, 13
+gauge-seasons with no readings. 29,652 of 32,868 rows sit at a beach with a gauge; 26,742 have both windows covered
+(360 beaches, 458 results over 500). No 2012 to 2021 gauge reading had been requested when the file was written and
+pushed.
+
+**8 December 2026: stage B scored once. Verdict: supported.** `fallen.py score-b` at 01:02 UTC on the frozen file
+(hash above), commit `9f05ecef`. The read is in `docs/coastal-c1f/reads.jsonl`; every figure is in
+`docs/coastal-c1f/result_b.json`. A second stage B read is refused.
+
+**The fetch.** 1,230 requests for 2012 to 2021, all answered, 89 gauge-seasons with no readings. With the first
+fetch: 1,845 requests (and 7 set aside, see above), none refused.
+
+**Rows.** 58,871 of the 65,350 samples sit at a beach with a gauge. 45,636 have both windows covered, at 337
+beaches; 880 are over 500. 2020 has 973 rows.
+
+| Check | Result | Rule | |
+|---|---|---|---|
+| C1G minus C0, Brier, two-way interval (sites and seasons) | −0.00043 (−0.00091 to −0.00012) | wholly below 0 | pass |
+| Seasons with the difference below zero | 9 of 10 (2016 +0.00001) | 6 or more | pass |
+| Exceedances | 880 | 300 or more | enough |
+
+- **Established.** Rain measured by the nearest gauge within 10 km, up to 06:00 on the sample's day, improves on
+  the model without rain on ten seasons that played no part in fitting it.
+- **Not shown: that the gauge beats reanalysis rain.** On the same rows, C1G minus A's model is −0.00009
+  (−0.00024 to +0.00002). The interval takes in zero.
+- **Not shown: any loss against rain to the sample's hour.** C1G minus the frozen C1 is −0.00002 (−0.00016 to
+  +0.00010). That interval does not show the two are equal either.
+
+**Reported, deciding nothing.**
+
+| | C0 | C1G, gauge to 06:00 | C1F, ERA5-Land to 06:00 | C1, ERA5-Land to the sample |
+|---|---|---|---|---|
+| Brier | 0.01879 | 0.01836 | 0.01846 | 0.01838 |
+| AUC (two-way interval) | 0.671 (0.628 to 0.710) | 0.782 (0.742 to 0.817) | 0.771 (0.725 to 0.809) | 0.786 (0.742 to 0.820) |
+
+- Still uneven: 2012 (−0.00178) and 2020 (−0.00219, 973 rows) carry much of it.
+- 2015 to 2021 alone: −0.00027 (−0.00062 to −0.00001), 6 of 7 seasons below zero.
+- Site-only interval: −0.00061 to −0.00026.
+- Calibration of C1G: mean chance 1.78% against 1.93% observed, slope 0.94.
+- Over 250 (1,883 results): −0.00095 (−0.00186 to −0.00028), 9 of 10 seasons, AUC 0.758 against C0's 0.688.
+- Gauge rain against ERA5-Land in the same windows, `log1p`: r 0.79 over 24 hours, 0.84 over 72. Gauge totals are
+  89% and 88% of ERA5-Land's.
+- A's model on these rows: −0.00034 (−0.00071 to −0.00008), as on all rows.
+
+**Limits that still stand.** The readings are the qualified archive, not what a build would hold at 06:00, and the
+live feed's delay is not measured. 30% of rows had no covered gauge window (no gauge within 10 km, or gaps), so a
+live version would need a fallback for those beaches and days. 2012 to 2021 judged C1 before. Skill over the base
+rate is still small: no chance and no level is supported.
+
+**What follows, as the table above stated for "A Supported, B Supported".** Nothing on the site changes.
+
+1. Measure the live gauge feed's delay at 06:00 for the 123 gauges (the flood-monitoring API's rainfall readings),
+   over at least 14 days. Owner: research sessions. Check by 11 January 2027.
+2. Then a shadow protocol for C1 on gauge rain, logging from 1 May 2027 beside the existing C1 shadow, with C0 as
+   comparator and fallback. Check by 1 March 2027.
+3. A wording record for a today-only order word on English beach pages, for Ethan's decision, with the switch off
+   until he decides. Written with the shadow protocol, not before the delay is known.
+
+**8 December 2026: the live feed's delay is being logged (step 1 above).** `src/dipcast/gauge_feed_delay.py`, called by
+the site's builds. Once a local day, the first build at or after 06:00 Europe/London makes one request to the
+flood-monitoring API (every rainfall measure's latest reading) and writes one row for each of the 123 gauges to
+`log_gauge_feed_delay_v1` in the state database: the build's time, the gauge's latest reading time, the minutes
+between, or why there is none. It stops by itself after 30 September 2027. Nothing reaches the site.
+
+- The builds already ask this API for river levels from the runners, so no new access is needed.
+- One probe from the Mac at 01:29 UTC on 8 December, not a measurement of 06:00: 108 gauges in the feed, median
+  29 minutes behind, nine in ten within 44 minutes, one 7.7 days stale. 8 of the 123 have no telemetry reference in
+  the Hydrology API's list and 7 more were not in the feed. So about 15 of 123 gauges may have no live reading at
+  all. That is one probe; the log will say.
+- Not logged yet: whether the live feed keeps every quarter-hour of the last 72 hours. The latest reading says how
+  late the feed is, not how complete. That needs one request a gauge and belongs in the shadow protocol.
+
+The read: after 14 logged days, the share of gauges whose latest reading is at or after 05:00 local at the build,
+and the spread of the build's own time. Check by 11 January 2027. Owner: research sessions.
+

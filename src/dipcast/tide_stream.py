@@ -5,8 +5,8 @@ tide's waves fitted to the Copernicus Marine model's hourly surface current at t
 point. From them the stream at any hour is a sum, with no request. The build works out the next HOURS hours in
 STEP-minute steps; the page's script only reads the clock and picks the step.
 
-A fact about the sea a kilometre or so out, tide only. It is not a level, not rip currents at the shore, and not
-advice that the sea is safe: the section says so.
+A fact about the sea a kilometre or so out, tide only. It is not a level, not rip currents at the shore, and says
+nothing about whether to swim: the section says so.
 """
 
 from __future__ import annotations
@@ -153,7 +153,7 @@ def section(site_id: str, now: datetime) -> list[str]:
     note = (f'The tide\'s stream {where} off this beach, worked out by SwimSignal from seven months of hourly '
             "currents in the Copernicus Marine model of the seas round Britain and Ireland, which works in 1.5&nbsp;km squares. "
             "Tide only: wind, waves and rivers move the water too. It does not show rip currents or the water at the "
-            "shore, and it is not advice that the sea is safe.")
+            "shore, and it says nothing about whether to swim.")
     if fit["p95"] < QUIET:
         return [head, f'<p>Hardly any: the tide\'s stream here stays under {speed_said(QUIET)} nearly all the time.</p>',
                 f'<p class="small">{note} {CREDIT}</p>']

@@ -116,6 +116,7 @@ data/raw/*
 # v3.0): 10 pages gzipped and the ledger, 168 KB.
 !data/raw/daera_sample_history/
 !data/raw/tide_streams.json
+!data/raw/sea_temp_waters.json
 /site/
 .claude/
 /state/

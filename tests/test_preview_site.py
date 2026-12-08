@@ -55,11 +55,11 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     # The page asks from the site's root, where its <base> points; its stylesheet asks from where it is, preview/.
     assert '<base href="../">' in page and 'data-home="preview/"' in page
     for src in ("levels.js", "eatoday.js", "experience.js", "lists.js", "plan.js", "reviews.js", "visits.js", "illness.js", "spotscores.js", "seasonal.js", "evidence.js", "measured.js", "timeline.js", "since.js", "findwindow.js", "journal.js", "passport.js", "anypoint.js", "guide.js", "spotdate.js", "outing.js", "outingwatch.js",
-                "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "icons/icon.svg", "preview/preview.css", "preview/host.js",
+                "fonts/Figtree-latin.woff2", "icons/icon.svg", "preview/preview.css", "preview/host.js",
                 "preview/app.js", "preview/model.js", "preview/map.js", "preview/alerts.js"):
         assert f'"{src}"' in page, src
         assert (tmp_path / src).is_file(), src
-    for src in ("../icons/fells.webp", "../icons/fells-wide.webp", "../fonts/SourceSerif4-latin.woff2"):
+    for src in ("../icons/fells.webp", "../icons/fells-wide.webp", "../fonts/Figtree-latin.woff2"):
         assert src in css and (out / src).resolve().is_file(), src
     for asked in ("'data/spots-lite.json'", "'preview/hero-photos.json'", "'data/postcodes.json'", "'data/places.json'", "guides/photos/"):
         assert asked in js, asked
