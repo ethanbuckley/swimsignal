@@ -5390,3 +5390,68 @@ is marked **new**, or **reversing** with the section it reverses and why. The Re
 Both test suites (`node --test tests/*.cjs`, `pytest`). In the browser at 390 px and 1,440 px: the home page, Warleigh
 Weir's page (every tile, the record sheet with no fold left shut, Elsewhere opened from the answer and closed with
 Escape), About with its bar marked, coverage, and `demo.html#x` opening `clubs.html#x`.
+
+## The Research Lab on the app look (8 December 2026)
+
+Ethan, 8 December 2026: "the resrerach lab looks like ai slop we need to refine that". The same day the rest of the
+site moved to the app look ("The app look", above). The Lab was the one part still on its own warm paper with grain,
+a dark band behind every opening, corner ticks on every picture, a monospaced face for labels and a second bar of
+nine links under the header. It read as a different site, and the tells were the ones in "Design taste": decoration
+standing in for content.
+
+What a page says is unchanged. No claim, figure, caveat or "exploratory" line is reworded or removed. The charts, the
+maps and their data colours are unchanged, and every one still draws.
+
+**Reversing "The Research Lab, and its manner on the rest of the site" (1 November 2026).** On 1 November Ethan chose
+the Lab's look (paper, ink, serif headings, plates) as the reference for the deeper evidence. His words above are the
+reason for each of these:
+
+- **The site's page, not the Lab's paper.** `body.lab` is `--bg`. The warm `--paper`, `--card`, `--line` and `--rule`
+  and the grain are gone. `--paper` is now white, the stroke that parts a mark from the land.
+- **No dark opening.** An exhibit's title, question and answer sit on the page in ink. The title is the site's
+  `--fs-title` (36 px, 30 on a phone), not 44. The question is muted at 20 px; the answer is the one bold line (500 on
+  a phone, where some answers run to six lines). The picture or map beside it is a white tile with 18 px corners, as a
+  place's map is. The order (title, question, answer, the figures behind it, the scope line, "Data as of") is
+  **already decided** there and kept.
+- **No corner ticks or ink frames.** Satellite plates and pictures have 18 px corners and no border. The front page's
+  covers lost their ticks and the 56 px numeral printed over each.
+- **No monospaced face.** `--font-mono` is the text face inside `body.lab`, so labels, log lines, legends and years are
+  Figtree, with tabular digits where figures line up.
+- **No bar of every exhibit.** The nine-link `labnav` is gone. The 1 November section recorded it as 1,305 px in a
+  1,180 px frame with eight links, the last ones past the edge ("not yet decided"); at nine the first link was cut to
+  "ace" at 1,440 px. An exhibit now has one link back over its title, "Research Lab" with a chevron. The what-if view's
+  link is "Catchment workspace", the exhibit it opens from. The front page lists every exhibit and each exhibit's pager
+  leads to the previous and next, so none is harder to reach.
+- **Maps without a graticule or north arrow.** Grey land on white water, the marks carrying the colour. Degree labels
+  and a north arrow on a map of England told a reader nothing they used. A map a reader works with keeps its scale
+  bar, muted; a cover has none.
+- **Hairlines, not ink rules.** Section heads, the pager and the foot sit under `--line`, as the prose pages do. A
+  section keeps its number, in the text face, because pages cite sections ("section 3").
+- **No callouts.** The bordered "Illustration" note on exhibit 2, the limit note on exhibit 5 and the claim under a
+  satellite reading are plain muted paragraphs. The "May to September" and "weekly check" badges are words joined by a
+  dot; "experimental" keeps its amber.
+- **A chosen row is a teal tint**, not a rust bar down its left edge (the lake index, the bathing-water list).
+
+**New:**
+
+- **The front page's exhibits are tiles**, as an area is on the home page: a 4:3 cover, the name, one line and a meta
+  line that now starts "Exhibit n", since pages cite exhibits by number. Three to a row at 1,440 px, two below 860 px,
+  one on a phone.
+- **The front page's "Data as of"** moved from the opening to under the exhibits, where seven dates no longer stand
+  between a reader and the exhibits. A part past its refresh is still said, in amber, outside the fold (**already
+  decided**, kept).
+- **Cover colours drawn for white:** teal for the river and lake tests, ink filled or a dashed ring for samples or
+  none, the forecast record's own red and amber, green for algae. The workspace cover shows its river and overflows
+  without a land fill, since at that zoom the whole frame was land.
+- The Lab's frame is the site's 1,120 px.
+
+**Kept:** `--pick`, the rust for a selection and a flagged day on charts; the hatching for missing data; the overflow
+red and river teal of exhibits 2 and 4; section numbers; the pager and "Back to the forecasts"; the foot and its links,
+word for word.
+
+**Checked**, on a local build of the Lab (`build_site.write_lab` with the site's `page.css`): all eleven pages at
+1,440 x 900 in the browser pane, with maps and charts drawn and no console errors; all eleven at 390 x 844 in headless
+Chrome with phone emulation, none wider than the screen; by eye on a phone, the front page and exhibits 1 to 7.
+`tests/test_lab_build.py` now holds one link back on each exhibit and none on the front page. **Not checked:**
+exhibits 8, 9 and the what-if view on a phone by eye, Safari, a screen reader, and the live build's own data (the
+local build reads the committed files, so some counts differ from the live pages).

@@ -29,7 +29,7 @@ const LAB = (() => {
 
   // ---------------------------------------------------------------- the drawn map
   // England's and its neighbours' outlines from assets/britain.json (ONS, OGL), an equirectangular projection scaled
-  // at 53.5°N, a one-degree graticule and a 50 km bar. points: [{id, lat, lon, kind: 'pilot'|'hist'|'small', name}].
+  // at 53.5°N, and a scale bar on a map that is not a cover. points: [{id, lat, lon, kind: 'pilot'|'hist'|'small', name}].
   let OUTLINE = null;
   const BOX = { w: -6.4, e: 2.0, s: 49.85, n: 55.95 }, K = Math.cos(53.5 * Math.PI / 180);
   async function loadOutline(base) {
@@ -48,7 +48,6 @@ const LAB = (() => {
     }
     return { H, b, k, x: lon => (lon - b.w) * k * sx, y: lat => (b.n - lat) * sx, sx };
   }
-  const STEPS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1];
   const KMS = [0.5, 1, 2, 5, 10, 20, 50, 100];
   function ringPath(ring, p) {
     let d = '', last = '';
@@ -60,22 +59,18 @@ const LAB = (() => {
   }
   function drawMap(el, points, opts = {}) {
     const W = Math.max(260, Math.round(el.clientWidth || 400)), p = project(W, opts.box || BOX, opts.maxH), H = p.H, b = p.b;
-    const step = STEPS.find(v => (b.n - b.s) / v <= 7) || 1, dp = step < 0.1 ? 2 : step < 1 ? 1 : 0;
-    const from = v => Math.ceil(v / step - 1e-9) * step;
     let g = `<rect width="${W}" height="${H}" fill="var(--sea)"/>`;
-    for (let lon = from(b.w); lon <= b.e; lon += step) g += `<line x1="${p.x(lon)}" x2="${p.x(lon)}" y1="0" y2="${H}" class="grat"/>`;
-    for (let lat = from(b.s); lat <= b.n; lat += step) g += `<line x1="0" x2="${W}" y1="${p.y(lat)}" y2="${p.y(lat)}" class="grat"/>`;
     for (const [name, rings] of Object.entries(OUTLINE.countries)) {
       g += `<path d="${rings.map(r => ringPath(r, p)).join('')}" class="land ${name === 'England' ? 'eng' : 'other'}"/>`;
     }
     // lines on the land: [{coords: [[lon, lat], ...], cls}]
     for (const ln of opts.lines || []) g += `<path d="${ringPath(ln.coords, p).slice(0, -1)}" class="ln ${ln.cls || ''}"${ln.id ? ` data-line="${ln.id}"` : ''}/>`;
-    for (let lat = from(b.s); lat <= b.n; lat += step) g += `<text x="4" y="${p.y(lat) - 3}" class="gl">${lat.toFixed(dp)}°N</text>`;
-    let lonN = 0;
-    for (let lon = from(b.w); lon <= b.e; lon += step) if (lonN++ % 2 === 0) g += `<text x="${p.x(lon) + 3}" y="${H - 5}" class="gl">${Math.abs(lon).toFixed(dp)}°${lon < 0 ? 'W' : 'E'}</text>`;
-    const km = KMS.find(v => v / 111.32 * p.sx >= W * 0.12) || 100, kmPx = km / 111.32 * p.sx;
-    g += `<g transform="translate(${W - kmPx - 14},${H - 26})"><line x1="0" x2="${kmPx}" y1="0" y2="0" stroke="var(--ink)" stroke-width="1.5"/><line x1="0" x2="0" y1="-4" y2="4" stroke="var(--ink)"/><line x1="${kmPx}" x2="${kmPx}" y1="-4" y2="4" stroke="var(--ink)"/><text x="${kmPx / 2}" y="-7" text-anchor="middle" class="gl">${km} km</text></g>`;
-    g += `<g transform="translate(${W - 22},18)"><path d="M0 -10 L5 4 L0 1 L-5 4 Z" fill="var(--ink)"/><text y="16" text-anchor="middle" class="gl">N</text></g>`;
+    // A scale bar on a map a reader works with; none on a cover or an opening's map of England (8 December 2026), and no
+    // graticule or north arrow on any: on these maps they said nothing a reader used.
+    if (!opts.inert) {
+      const km = KMS.find(v => v / 111.32 * p.sx >= W * 0.12) || 100, kmPx = km / 111.32 * p.sx;
+      g += `<g class="scalebar" transform="translate(${W - kmPx - 14},${H - 16})"><line x1="0" x2="${kmPx}" y1="0" y2="0" stroke="var(--muted)" stroke-width="1.5"/><line x1="0" x2="0" y1="-4" y2="0" stroke="var(--muted)" stroke-width="1.5"/><line x1="${kmPx}" x2="${kmPx}" y1="-4" y2="0" stroke="var(--muted)" stroke-width="1.5"/><text x="${kmPx / 2}" y="-7" text-anchor="middle" class="gl">${km} km</text></g>`;
+    }
     const order = [...points].sort((a, b) => (a.id === opts.selected) - (b.id === opts.selected) || (a.kind === 'pilot') - (b.kind === 'pilot'));
     for (const pt of order) {
       const cx = p.x(pt.lon), cy = p.y(pt.lat), on = pt.id === opts.selected;
@@ -146,10 +141,6 @@ const LAB = (() => {
   // The site's root, from the header's brand link: relative in a site build, the live site from the repository.
   const site = () => (document.querySelector('.top .brand') || {}).href || 'https://swimsignal.co.uk/';
   const spotURL = id => new URL(`spot/${encodeURIComponent(id)}/`, site()).href;
-
-  // The Lab's own bar: on a phone it scrolls sideways, so the page you are on is brought into view.
-  const cur = document.querySelector('.labnav [aria-current=page]');
-  if (cur && cur.parentElement.scrollWidth > cur.parentElement.clientWidth) cur.parentElement.scrollLeft = cur.offsetLeft - 16;
 
   return { esc, day, noteW, dots, loadOutline, drawMap, answer, failed, spotURL, credit: () => OUTLINE && OUTLINE.credit };
 })();

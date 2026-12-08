@@ -65,9 +65,10 @@ SwimSignal app means another server or an old service worker holds that port: pi
 
 - The shell: every page links the site's `src/dipcast/pages/page.css` before `lab.css`, so the fonts, header, phone bar,
   fields and tables are the site's. The build swaps the stand-in header for `build_site.site_header` and adds the phone
-  bar. Each page has the Lab's own bar (`.labnav`) and each exhibit ends with the previous and next one
-  (docs/DESIGN.md, "The Research Lab").
-- `lab.css`: the Lab's editorial variant over `page.css`: the warmer paper, the deep frontispiece, plates and captions.
+  bar. Each exhibit has one link back to the Lab over its title (`.crumb`) and ends with the previous and next one
+  (docs/DESIGN.md, "The Research Lab on the app look", 8 December 2026).
+- `lab.css`: what the Lab adds to `page.css`: an exhibit's opening, the figure tiles, plates and captions, the drawn
+  maps. Since 8 December 2026 on the site's own page, ink and typeface, with no grain, dark opening or monospaced face.
 - `sampling/gaps.json`: every spot's place and samples, the calendar and the fixed-day rain shares, from
   `scripts/lab_sampling_gaps.py` (committed files only; `check` matches it to the planner's file, which exhibit 5 also reads).
 - `assets/covers/`: the seven exhibits' covers as 320 px pictures, for the Research page, Accuracy, the home page and a

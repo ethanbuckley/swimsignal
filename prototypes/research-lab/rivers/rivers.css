@@ -1,14 +1,6 @@
 /* Research Lab exhibit 7, a river's bad days, only; the rest is ../lab.css over the site's page.css. */
 .overview { margin: 0; }
-.overview figcaption { font-size: 12px; color: var(--deep-muted); margin-top: 8px; }
-.drawn-map.dark svg { border-color: rgba(233, 228, 214, .3); }
-.drawn-map.dark rect:first-child { fill: #0e1c21; }
-.drawn-map.dark .grat { stroke: rgba(233, 228, 214, .08); }
-.drawn-map.dark .land { fill: #1d3036; stroke: rgba(233, 228, 214, .45); }
-.drawn-map.dark .land.other { fill: #182a2f; stroke: rgba(233, 228, 214, .2); }
-.drawn-map.dark .gl { fill: rgba(233, 228, 214, .5); }
-.drawn-map.dark g[transform] line, .drawn-map.dark g[transform] path { stroke: var(--deep-ink); fill: var(--deep-ink); }
-.drawn-map .rv-pt { fill: #7fc4c9; stroke: #0e1c21; stroke-width: 1; }
+.drawn-map .rv-pt { fill: var(--brand); stroke: var(--paper); stroke-width: 1; }
 
 .rv-read { columns: 2; column-gap: 40px; font-size: var(--fs-note); max-width: 1100px; }
 .rv-read p { margin: 0 0 12px; break-inside: avoid; }

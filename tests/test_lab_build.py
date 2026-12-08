@@ -65,15 +65,19 @@ def test_every_read_resolves(site):
 
 
 def test_the_sites_shell(site):
-    # The site's stylesheet, header and phone bar on every page (the header no longer lists the Lab, 6 Nov 2026: the
-    # labnav marks the page you are on); the stand-in header a repository preview shows is gone.
+    # The site's stylesheet, header and phone bar on every page; the stand-in header a repository preview shows is gone.
+    # Since 8 Dec 2026 no bar of every exhibit (nine did not fit the frame): an exhibit has one link back, over its title.
     for f in _files(site, ".html"):
         s, up = f.read_text(), "../" * (len(f.relative_to(site).parts) - 1)
         assert f'<link rel="stylesheet" href="{up}page.css">' in s, f
         assert build_site.site_header(up, "lab/") in s and s.count('<header class="top">') == 1, f
         assert s.count('<nav class="phone-nav" aria-label="Main">') == 1 and f'<a href="{up}clubs.html">For organisations</a>' in s, f   # the phone's More
-        nav = re.search(r'<nav class="labnav".*?</nav>', s, re.S).group(0)
-        assert nav.count('aria-current="page"') == 1 and nav.count("<a ") == 10, f
+        assert "labnav" not in s, f
+        crumb = re.findall(r'<nav class="crumb" aria-label="Research Lab"><div class="wrap">(.*?)</div></nav>', s, re.S)
+        if f == site / "lab" / "index.html":
+            assert crumb == [], f
+        else:
+            assert len(crumb) == 1 and crumb[0].count("<a ") == 1 and '<a href="../">' in crumb[0], f
 
 
 def test_exhibits_end_with_the_next_and_the_way_back(site):
