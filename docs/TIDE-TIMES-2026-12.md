@@ -446,3 +446,22 @@ The linter found an unused import in `carry.py` (`from dipcast import tide_times
 the read, and nothing else in the file changed. `carry.v2.json` keeps the SHA-256 of the code that ran
 (`carry.py` at `d491c3f3`); the file now hashes to `9a35c2f9…`. `carry.py score` would refuse to run now. A second
 read is already blocked because `read_v2.json` exists.
+
+## Shipped by Ethan's decision, 8 December 2026: the nearest gauge's times
+
+Ethan chose item 1 above: "Yes, build it". Beach pages now show high and low water **at the nearest tide gauge**, named,
+with its distance and the words "These are the gauge's times, not this beach's" (`src/dipcast/tide_gauge.py`;
+DESIGN.md, "Tide times at the nearest gauge"). This is the claim the read supports. tide-v1's verdict (fails) and
+tide-v2's (inconclusive) are unchanged, no bar is moved, and no beach's own time is shown.
+
+- **Gauges:** the 47 national and Irish gauges whose own-offset high water passed on the unseen days
+  (`data/raw/tide_gauges.json`, made by `scripts/make_tide_gauges.py` from `frozen.v1.json` and `read_v2.json`; it
+  refuses to run if `tide_times.py` is not the frozen code). Low water only where the gauge passed it. EA local gauges
+  are not named: their own-offset share, 24 of 37, missed the bar.
+- **Beaches:** a sea square within 3 km, a passing gauge within 20 miles, and no scored gauge of any network that
+  failed within 15 km (this statement's withholding rule). 440 of 853 on 8 December 2026.
+- **Times:** tide-v1's turning points at the gauge's square, each moved by the gauge's own offset for high or low
+  water, rounded to 5 minutes, local time, for the build's day and the next.
+- **Check after shipping (monitoring, not a read):** the build's times against the measured tide from 5 to 8 December
+  2026 at Leith, North Shields, Dover, Newlyn, Milford Haven and Galway Port: median errors of 3 to 11 minutes, 5 or 6
+  tides a gauge.

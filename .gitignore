@@ -117,6 +117,7 @@ data/raw/*
 !data/raw/daera_sample_history/
 !data/raw/tide_streams.json
 !data/raw/sea_temp_waters.json
+!data/raw/tide_gauges.json
 /site/
 .claude/
 /state/
