@@ -5261,8 +5261,8 @@ from the end of a sentence; and the issue line floated between the answer and th
 
 - **One card.** The date, the level, the reason, what to do and the issue line are on one tile, 24 px corners.
 - **Tinted with the level's colour**, 6 to 8% over white, with a border of the same colour at about a quarter. The
-  level can be read from the card before the words. The words keep their own shade: the tint moves their contrast
-  by under 0.4. A browser without `:has()` or `color-mix()` shows a white tile.
+  level can be read from the card before the words. The words keep their own shade. Computed contrast on the tints:
+  5.4:1 or more for the level's words (5.8:1 or more on white), 5.4:1 or more for muted text and links. A browser without `:has()` or `color-mix()` shows a white tile.
 - **The dot is the words' colour** and smaller (0.4 em), so the level is one mark.
 - **"Compare places nearby" is on its own line**, in the link colour at 600, under the sentence it followed.
 - **The issue line is the card's foot**, under a hairline.
