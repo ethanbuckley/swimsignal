@@ -1326,6 +1326,13 @@
    "branch": "claude/sea-temp-line",
    "branch_exists": true,
    "date": "2026-12-08"
+  },
+  "872": {
+   "n": 872,
+   "state": "open",
+   "branch": "claude/sea-temp-live-register",
+   "branch_exists": true,
+   "date": "2026-12-08"
   }
  },
  "entries": [
@@ -2228,7 +2235,8 @@
     257,
     797,
     861,
-    863
+    863,
+    872
    ]
   },
   {
@@ -4475,7 +4483,8 @@
    ],
    "prs": [
     862,
-    870
+    870,
+    872
    ]
   }
  ],
