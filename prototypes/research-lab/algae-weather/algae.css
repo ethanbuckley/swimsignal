@@ -1,0 +1,39 @@
+/* Research Lab exhibit 9, warm weeks and algae, only; the rest is ../lab.css over the site's page.css. */
+.aw-read { columns: 2; column-gap: 40px; font-size: var(--fs-note); max-width: 1100px; }
+.aw-read p { margin: 0 0 12px; break-inside: avoid; }
+@media (max-width: 760px) { .aw-read { columns: 1; } }
+.aw-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; margin-bottom: 4px; }
+.aw-pick { display: grid; gap: 4px; font-size: var(--fs-note); font-weight: 600; min-width: 0; flex: 1 1 260px; max-width: 420px; }
+.aw-pick select { min-height: 44px; border-color: var(--rule); width: 100%; }
+.aw-controls .seg { flex-wrap: wrap; margin: 0; }
+.aw-controls .seg button { min-height: 44px; min-width: 52px; }
+.aw-status { font-size: var(--fs-note); color: var(--muted); margin: 8px 0 4px; min-height: 1.4em; }
+.aw-status b { color: var(--ink); }
+.aw-fig { margin: 0; }
+.aw-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.aw-chart text { font: 11px var(--font-text); fill: var(--muted); }
+.aw-chart .lane { font: 600 12px var(--font-text); fill: var(--ink); }
+.aw-chart .grid { stroke: var(--hair); }
+.aw-chart .tick { stroke: var(--faint); stroke-width: 2; }
+.aw-chart .link { stroke: var(--rule); stroke-width: 1; }
+.aw-chart .seen { fill: var(--brand); stroke: var(--paper); stroke-width: 1.5; }
+.aw-chart .obj { fill: var(--pick); stroke: var(--paper); stroke-width: 1.5; }
+.aw-chart .none { fill: var(--card); stroke: var(--brand); stroke-width: 1.8; }
+.aw-chart .warm { fill: #d9a648; opacity: .75; }
+.aw-fig figcaption { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.aw-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; }
+.aw-key .k-seen { background: var(--brand); }
+.aw-key .k-obj { background: var(--pick); }
+.aw-key .k-none { background: var(--card); border: 1.8px solid var(--brand); }
+.aw-key .k-tick { width: 12px; height: 2px; border-radius: 0; background: var(--faint); vertical-align: 3px; }
+.aw-key .k-warm { width: 8px; height: 12px; border-radius: 0; background: #d9a648; opacity: .75; }
+.aw-table { margin-top: 12px; font-size: var(--fs-note); }
+.aw-table > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.aw-table .scroll { overflow-x: auto; max-height: 420px; }
+.aw-table table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.aw-table th, .aw-table td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+.aw-table th:first-child, .aw-table td:first-child, .aw-table th:nth-child(2), .aw-table td:nth-child(2) { text-align: left; }
+.aw-tbl { border-collapse: collapse; width: 100%; font-size: var(--fs-note); font-variant-numeric: tabular-nums; margin: 6px 0 10px; }
+.aw-tbl th, .aw-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--hair); text-align: right; }
+.aw-tbl th:first-child, .aw-tbl td:first-child { text-align: left; }
+.aw-tbl tr.strong td { font-weight: 600; }

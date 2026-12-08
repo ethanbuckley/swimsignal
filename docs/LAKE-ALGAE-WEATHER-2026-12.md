@@ -246,3 +246,9 @@ Inferred, not shown:
    season. It needs a live weather source and a call budget; choosing them is part of that step. Not started here,
    because this task was set to make no Open-Meteo calls.
 3. No page word. That is Ethan's call.
+
+**Step 1 done, 8 December 2026:** Research Lab exhibit 9, "Warm weeks and algae" (`prototypes/research-lab/algae-weather/`,
+`lab/algae-weather/` on the site). `scripts/lab_algae_weather.py make` applies the frozen coefficients to all 1,846
+checks, refits nothing, checks both input hashes and refuses unless the 2025-26 Brier scores equal `read.json`'s. The
+page labels 2020-24 as fitted summers and 2025-26 as never seen, links each of the 18 lakes' spot pages both ways
+(`attach_lab_links` key `aw`), and keeps the wording rules above. Nothing on the forecast pages changes.

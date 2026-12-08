@@ -4567,8 +4567,8 @@
    "verdict": "Passes, 8 Dec 2026. W (logistic on month, the lake's own rate, the last check and the last seven days' ERA5-Land mean daily maximum temperature, wind and sunshine), frozen on 1,174 checks at 18 lake bathing waters in 2020 to 2024, read once on 672 checks in 2025 and 2026 (180 with algae seen): Brier gain against the same model without weather +0.0057 (0.0014 to 0.0099) against a bar of 0.0037; above 0 in 2025 (+0.0061) and 2026 (+0.0053); mean chance over observed 0.90. Temperature carries it. Reported: without the last check weather adds +0.0104; on fit seasons left out one at a time the gain was +0.0024. After the read, exploratory: resampling ERA5-Land cells 0.0019 to 0.0088; any one water body left out keeps the gain at 0.0049 or more.",
    "scope": "The EA sampler's visual algae check (any algae seen) at English lake bathing waters, May to September, with reanalysis weather. Not a toxin measurement, not blue-green specific, not a swimming clearance. A live weather source has not been tested.",
    "stage": "development",
-   "stage_note": "Read once 8 Dec 2026 (#880). Development evidence on two held-out seasons; nothing on the site uses it. No page word (Ethan's call).",
-   "next": "A Research Lab exhibit: the frozen chance beside what the sampler saw at the 18 lakes, labelled as a weather index. Then a 2027 shadow log once a live weather source and its call budget are chosen.",
+   "stage_note": "Read once 8 Dec 2026 (#880). Development evidence on two held-out seasons. Shown in the Research Lab as exhibit 9 (lab/algae-weather/), every check beside the frozen chance; nothing on the forecast pages uses it. No page word (Ethan's call).",
+   "next": "A 2027 shadow log: the frozen chance issued before each 2027 check from a live weather source, read after the season. Choosing the source and its call budget comes first; statement by 1 Apr 2027.",
    "records": [
     {
      "doc": "docs/LAKE-ALGAE-WEATHER-2026-12.md",
