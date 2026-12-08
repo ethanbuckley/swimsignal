@@ -7,9 +7,9 @@
 'use strict';
 const LIB = { css: ['vendor/leaflet/leaflet.css', 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY='], js: ['vendor/leaflet/leaflet.js', 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='] };
 const OSM = { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', credit: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', filter: '' };
-// The level colours and the rings, as the live map has them (index.html, colour, PAPER, RING, ADVICE_RING).
-const FILL = { 'lv-low': '#3b7d4f', 'lv-moderate': '#b7791f', 'lv-high': '#c2552a', 'lv-veryhigh': '#a32d2d', 'lv-clear': '#4aa39a', 'lv-none': '#98a2aa' };
-const PAPER = '#f6f4ee', RING = '#0f5a61', ADVICE = '#e5a53a', QUIET = '#5b6470', NONE = '#7b848c', SPILL = '#a32d2d', INK = '#1b2328';
+// The level colours and the rings: preview.css's own (--low to --clear, --bg, --brand, --ink), written here for the canvas.
+const FILL = { 'lv-low': '#2f9e5f', 'lv-moderate': '#d8980a', 'lv-high': '#e2622b', 'lv-veryhigh': '#c2302f', 'lv-clear': '#2c9f9a', 'lv-none': '#98a2aa' };
+const PAPER = '#f2f5f6', RING = '#0b6e78', ADVICE = '#e5a53a', QUIET = '#5b6470', NONE = '#7b848c', SPILL = '#c2302f', INK = '#0f1c23';
 const TOUCH = matchMedia('(pointer: coarse)').matches, still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let ready = null, CONF = OSM, tint = null;
 
@@ -120,7 +120,7 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
     .bindTooltip(tip(`${p.name}: ${p.words}`), { direction: 'top', offset: [0, -8] }).addTo(HOME.layer);
   for (const p of points) if (p.id !== picked) draw(p, false);
   const sel = points.find(p => p.id === picked); if (sel) draw(sel, true);
-  if (here) L.circleMarker([here.lat, here.lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#1b2328', fillOpacity: 1, interactive: false }).bindTooltip('Where you are').addTo(HOME.layer);
+  if (here) L.circleMarker([here.lat, here.lon], { radius: 6, color: '#fff', weight: 2, fillColor: INK, fillOpacity: 1, interactive: false }).bindTooltip('Where you are').addTo(HOME.layer);
   // Fitted in quarter steps of zoom, as the live map's tile is (index.html, snapMap): at whole steps a wide screen showed
   // Norway to France with Britain in its left third (a review, 1 Dec 2026). The zoom buttons still step whole levels.
   if (!HOME.fitted && points.length) { HOME.fitted = true; HOME.map.options.zoomSnap = 0.25;

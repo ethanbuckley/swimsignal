@@ -5108,8 +5108,8 @@ that friendly to engage with", and "looks like ai slop, with ai font and ai writ
 asked for: "a clean site with clear friendly information", "like apple weather or instagram". He saw a mockup first
 ("defintely the right direction lets polish further and then build it") and picked the typeface (Figtree).
 
-This section covers the swimmer pages only (`src/dipcast/site/preview/`: home, an area, a place, Saved, Plan, Map). The
-prose pages (`page.css`) and the older app at `classic/` are not changed: see "Not done".
+This section covers the swimmer pages (`src/dipcast/site/preview/`: home, an area, a place, Saved, Plan, Map) and,
+under "The prose pages", every page that reads `page.css`. The older app at `classic/` is not changed.
 
 What a page says is the same. No level, action sentence, figure or caveat is reworded, and none is removed. What
 changes is how much is on the page before a reader asks for it.
@@ -5163,7 +5163,7 @@ In the built-in browser against `scripts/preview_redesign.py` with the live site
   the map view, each as it opens. The Elsewhere, record, place and swimmers sheets open, and Escape shuts a sheet
   and returns focus to its tile. No console errors.
 - 375 x 812: the same place and both lists, "Behind the level" open as a bottom sheet, the day strip stuck to the top.
-- `node --test tests/*.cjs`: 1,318 pass. The Python tests for the site's pages pass.
+- `node --test tests/*.cjs`: 1,318 pass. The Python tests for the site's pages: 762 pass.
 
 ### Not checked
 
@@ -5173,11 +5173,50 @@ In the built-in browser against `scripts/preview_redesign.py` with the live site
 - Lighthouse. One font file is smaller than two, but the home page now shows a photo per area.
 - A screen reader on the sheets. The markup is a section with a heading button (`aria-expanded`), not a dialog.
 
+### The prose pages (8 December 2026, the same day)
+
+Ethan, on being told the prose pages still had the old look: "yes prose pages, ensure everything we build is
+intentional and useful". So each change here has a reason, and what had none was left out.
+
+Changed, in `page.css` and the pages that read it (About, Accuracy, Method, For organisations, Research, Feedback,
+Terms, Privacy, the beach pages, the tools, 404):
+
+- **The same look, held by a test.** The typeface, page, ink, teal, bar, level colours, corner and the four text sizes
+  are the swimmer pages' values. `tests/test_design_tokens.py` compares the two stylesheets token by token (it compared
+  `page.css` with the older app before). Reason: a reader who follows "Accuracy" from a place should not land on
+  another site.
+- **The header** is the swimmer pages' bar: ink on glass, the current page on a tint. Reverses the slate bar and the
+  white underline.
+- **A 1,120 px frame** for the wide pages (reverses 1,600 px, "The frame fills the screen"; they were drawn at
+  1,180 px until 7 December, so their rails and columns fit).
+- **One font file per page.** Each page preloaded two (Source Sans 3, Source Serif 4) and now preloads Figtree alone.
+- **The browser's bar** (`theme-color`, and the installed app's manifest) takes the page's colour, since the header no
+  longer has one of its own.
+- **The map's dots** (`preview/map.js`) take the new level colours. They were left on the old ones by the first
+  commit, so the map and its key disagreed.
+- **Terms** names Figtree in its line on the typefaces. `fonts/LICENSE.txt` holds all three licences.
+
+Left as it was, on purpose:
+
+- **The header scrolls away on these pages** and stays put on the swimmer pages. These are pages to read, several keep
+  a contents rail stuck to the top of the window, and a second stuck bar would take 52 px from the text.
+- **Hairlines, not tiles.** A report's sections stay under rules. Tiles are for a figure a reader acts on; a page of
+  prose in boxes is the look this file set out to remove ("Rules for changes", 3).
+- **Title and figure sizes** (36 px and 30 px). The 40 px level is the swimmer pages' answer, and these pages have
+  none.
+- **No italic file.** Three phrases on the site are italic (two titles, one emphasis). The browser slants them.
+- **The Research Lab's own dark pages** and **the older app at `classic/`**. The older app keeps the Source typefaces
+  and its slate bar; it holds the same token names with its own values.
+- **The words.** Accuracy and Method are long. Shortening them is an edit of what the site claims, not a restyle, and
+  is not done here.
+
+Checked in the browser, on the live site's built pages served with this stylesheet: About, Accuracy, Method, Coasts,
+For organisations, Feedback, Research, the Lab's opening and one beach page (Ainsdale) at 1,440 x 900; About and
+Accuracy at 375 x 812; the map view's dots. Not checked: Terms, Privacy, the tools (sign, embed, organisers, sampling
+planner), 404, print.
+
 ### Not done
 
-- **The prose pages** (About, Accuracy, Method, beaches) keep the serif headings, the paper, the slate bar and the
-  1,600 px frame. A reader who follows "Accuracy" from a swimmer page lands on the old look. `page.css` shares its
-  tokens with the older app's page (`tests/test_design_tokens.py`), so bringing them over is its own change.
 - **A reader with scripts off** sees each tile's name and line on a built page, and cannot open it. Before this the
   built page had every section open from 620 px.
 - **Share cards** (`src/dipcast/cards.py`) still draw with the Source typefaces.
