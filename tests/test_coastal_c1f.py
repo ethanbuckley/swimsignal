@@ -34,3 +34,18 @@ def test_the_verdict_follows_the_statements_table():
     assert fallen.verdict({**base, "seasons_below_zero": 5}) == "mixed"
     assert fallen.verdict({**base, "difference_c1f_minus_c0": 0.0}) == "not supported"
     assert fallen.verdict({**base, "exceedances": 299}) == "too few"
+
+
+def test_a_gauge_hour_needs_all_four_quarters_and_drops_suspect_readings(tmp_path):
+    import gzip
+    import json
+
+    q = lambda t, v, quality="Good": {"dateTime": t, "value": v, "quality": quality}  # noqa: E731
+    items = [q(f"2015-07-01T04:{m:02d}:00", 0.5) for m in (0, 15, 30, 45)]                # the hour ending 05:00: whole
+    items += [q(f"2015-07-01T05:{m:02d}:00", 1.0) for m in (0, 15, 30)]                   # three quarters: not an hour
+    items += [q(f"2015-07-01T06:{m:02d}:00", 1.0, "Suspect" if m == 15 else "Good") for m in (0, 15, 30, 45)]
+    (tmp_path / "raw").mkdir()
+    (tmp_path / "raw" / "m_2015.json.gz").write_bytes(gzip.compress(json.dumps({"items": items}).encode()))
+    got = fallen.gauge_hours(tmp_path, "m", (2014, 2015))
+    assert list(got.index.strftime("%H:%M")) == ["05:00"] and got.iloc[0] == 2.0
+    assert fallen.gauge_hours(tmp_path, "other", (2015,)) is None
