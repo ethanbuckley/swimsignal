@@ -1010,6 +1010,22 @@ function officialHtml(o) {
     + o.items.map(i => `<p class="o-line">${esc(i.line)}</p><p class="o-src">${i.link ? `<a href="${esc(i.link)}">Open the ${esc(i.publisher)} page</a>. ` : ''}${esc(i.checked)}</p>`).join('')
     + `<p class="o-first">${esc(o.first)}</p></section>`;
 }
+// The level is the short part ("Low risk"). What it is a risk of goes on its own smaller line under it. The words and
+// their order are the model's, unchanged, so a screen reader hears the same sentence as before.
+function headHtml(head) {
+  const m = /^(.+ risk) (from .+)$/.exec(String(head || ''));
+  return m ? `<span class="lv-word">${esc(m[1])}</span> <span class="lv-of">${esc(m[2])}</span>` : esc(head);
+}
+// Where the level sits among the four. It steps by level, not by score: a poor rating can set the level whatever the
+// score. A place with no monitored overflow has no level, so it gets no scale. Hidden from screen readers because the
+// heading above already says the level in words.
+const SCALE = [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High'], ['very high', 'Very high']];
+function scaleHtml(a) {
+  const at = rank(a.level);
+  if (at < 0 || !/\brisk\b/.test(String(a.head || ''))) return '';
+  return `<div class="scale ${a.cls}" aria-hidden="true">${SCALE.map(([, word], i) =>
+    `<span class="step${i <= at ? ' on' : ''}${i === at ? ' cur' : ''}"><i></i>${word}</span>`).join('')}</div>`;
+}
 function answerHtml(s, day) {
   const a = P.answer(s, day, DATA, now()), o = P.official(s), issued = P.issuedWords(DATA, now()), steps = P.nextSteps(s, day, DATA.spots, miles);
   // The action's first sentence, up to its first full stop or colon, is the bold one. Split without a lookbehind:
@@ -1026,7 +1042,8 @@ function answerHtml(s, day) {
   return `<section class="answer" aria-labelledby="answer-h">
     <p class="when" id="when">${esc(a.dateLabel)}${a.everyDay ? ' <span class="when-note">The level here is the same every day.</span>' : ''}</p>
     ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
-    <h2 class="level ${a.cls}" id="answer-h">${esc(a.head)}</h2>
+    <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2>
+    ${scaleHtml(a)}
     ${a.modelled ? `<p class="why${a.why.length ? ' after' : ''}">${esc(a.modelled)}</p>` : ''}
     ${a.why.length ? `<p class="why">${a.why.map(esc).join(' ')}</p>` : ''}
     ${a.clears ? `<p class="why${a.why.length || a.modelled ? ' after' : ''}">${esc(a.clears)}</p>` : ''}
