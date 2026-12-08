@@ -5282,3 +5282,40 @@ Under the heading, four steps (Low, Moderate, High, Very high) are filled up to 
 colour, with the day's own word in ink. The steps follow the level, not the score, because a poor rating can set
 the level whatever the score. A place with no monitored overflow has no level, so it gets no scale: an empty scale
 would read as "below low". The scale is `aria-hidden` because the heading says the same thing in words.
+
+## Tide times at the nearest gauge (8 December 2026)
+
+Ethan, 8 December 2026, on tide-v2's read ([TIDE-TIMES](TIDE-TIMES-2026-12.md)): "Yes, build it", to showing a beach
+page the nearest tide gauge's high and low water, by name and distance. The read supports times at a gauge (the model's
+tide moved by the gauge's own offset passed on unseen days at 31 of 35 national gauges and 16 of 17 Irish ones), not at
+a beach (a correction carried to another gauge 10 km away held at half of them).
+
+- **Reversing** tide-v1's and tide-v2's "nothing goes on the pages". Why: the owner judged a gauge's times, named as
+  the gauge's, useful to a swimmer planning around the tide. The verdicts stand: tide-v1 fails, tide-v2 is
+  inconclusive, and no beach's own time is shown.
+- **The section** (**new**), `<h2 id="tide-times">Tide times at the nearest gauge</h2>`, just before the tide's stream:
+  "At the Dover tide gauge, under a mile north of this beach. These are the gauge's times, not this beach's." Then one
+  row a day for the build's day and the next, dated: "Tue 8 Dec: high water about 02:10 and 14:30; low water about
+  08:20 and 20:45". Local time (Irish time in Ireland), rounded to 5 minutes, "about" before each.
+- **The note** (**new**) gives that gauge's own error on the unseen days ("typically within 6 minutes ... 9 times in 10
+  within 17"), that the correction did not carry 10 km, "Tide only: wind and air pressure move the sea too", and "It
+  says nothing about whether to swim" (**already decided**: the tide's stream note, 8 December). The readings' licence
+  (Environment Agency, Open Government Licence; Marine Institute, CC BY 4.0) and the Copernicus credit with its DOI.
+- **Distance in miles and a compass point** from the beach (**already decided**: `miles_said`, as Nearby says it).
+- **Which beaches.** A beach with a sea square within 3 km (a tide-stream fit; tide-v1's beach rule), a national or
+  Irish gauge that passed high water within 20 miles (**already decided** as a reach: Plan a swim's 20 miles; **new**
+  here), and no scored gauge of any network that failed high water within 15 km (**already decided**: tide-v1's
+  withholding rule). Low water only where the named gauge passed it and none within 15 km failed it. EA local gauges
+  are not named: their own-offset share, 24 of 37, missed the 80% bar.
+- **Gauge names.** A few network labels are changed for the page: "Howth Water Level 1" is Howth, "Bangor" is
+  "Bangor, County Down", "Newport" is "Newport, South Wales", "St Marys" is "St Mary's, Isles of Scilly" (**new**).
+- **No level, no colour, no verdict** (**already decided**).
+
+**Reach on 8 December:** 440 of the 853 beaches with a sea square: England 181 (141 with low water), Republic of
+Ireland 154, Wales 62, Scotland 30, Northern Ireland 13. 95 get nothing because a gauge within 15 km failed (Bournemouth,
+the Solent, Weymouth's harbours, south Cornwall's inlets, East Anglia's sluices, Wexford, Portrush, Millport).
+
+**Checked:** the build's times against the measured tide at six gauges from 5 to 8 December 2026, after the read's last
+day: median errors of 3 to 11 minutes at high water and 3 to 10 at low water, 5 or 6 tides each (Leith, North Shields,
+Dover, Newlyn, Milford Haven, Galway Port). `tests/test_tide_gauge.py` remakes the gauge file from the frozen files and
+checks the code's hash, the gauges, the withholding, the times and the words.
