@@ -5100,3 +5100,84 @@ error is a tiny bit above our arbiturary cut off value".
 - **Old or missing.** The build reads a daily file that a job on Ethan's Mac uploads to the repository's `sea-temp`
   release (`docs/SEA-TEMP-DAILY-FETCH.md`; `DIPCAST_SEA_TEMP` points elsewhere, `off` reads nothing). Missing, over
   48 hours old or without today: the provisional line shows, as it did before (**new**). No stale sea figure is shown.
+
+## The app look (8 December 2026)
+
+Ethan on the site as it stood, on his Mac: "very zoomed out", "unintuitive", "information / wording overload", "not
+that friendly to engage with", and "looks like ai slop, with ai font and ai writing", "reads like a slop pdf". What he
+asked for: "a clean site with clear friendly information", "like apple weather or instagram". He saw a mockup first
+("defintely the right direction lets polish further and then build it") and picked the typeface (Figtree).
+
+This section covers the swimmer pages only (`src/dipcast/site/preview/`: home, an area, a place, Saved, Plan, Map). The
+prose pages (`page.css`) and the older app at `classic/` are not changed: see "Not done".
+
+What a page says is the same. No level, action sentence, figure or caveat is reworded, and none is removed. What
+changes is how much is on the page before a reader asks for it.
+
+### Reversed
+
+Each of these was decided earlier in this file. Ethan's words above are the reason for all of them.
+
+- **One typeface, Figtree** (reverses "Type": Source Serif 4 headings over Source Sans 3). Served from this site
+  (`fonts/Figtree-latin.woff2`, 20 KB, SIL Open Font License, the Latin subset Google Fonts serves). A heading is the
+  text face at 700. The page loads one font file where it loaded two.
+- **A cool grey-white page, `#f2f5f6`, with white tiles** (reverses "Colour": the warm paper `#f6f4ee` and "at most
+  one white surface"). Ink `#0f1c23`, muted `#56666f`, teal `#0b6e78`.
+- **A light bar** (reverses the slate bar `#3d5b5d`): white at 78% over the page with a blur, the page's own ink on
+  it. From 960 px it stays at the top of the window.
+- **Brighter level colours** (reverses moss, ochre, rust and brick): `#2f9e5f`, `#d8980a`, `#e2622b`, `#c2302f`, and
+  teal `#2c9f9a` for no monitored overflow upstream. The words use darker shades. Computed contrast of the word shades:
+  5.3:1 or more on the page and 5.8:1 or more on a tile. Muted text is 5.4:1 on the page, links 5.5:1.
+- **Three corner sizes** (reverses "one corner radius", 8 px): 12 px for a control, 18 px for a tile, 24 px for a
+  photo and a sheet. Still no pills, no shadows, no gradients, no capitals for labels: the test that bans them stands.
+- **A 1,120 px frame** (reverses "The frame fills the screen", 7 December 2026, 1,600 px, for these pages). The wide
+  frame is what read as zoomed out: 15 px text across 1,600 px. The map view still fills the window.
+- **Larger type.** The six sizes stay (the level is 40 px, a title 44 px) and five are added as tokens: 12 px for a
+  day's word on a phone's strip, 22 px for a condition's figure, 24 px for a sheet's title, 30 px for a tile's figure,
+  52 px for the home page's question.
+- **A place's sections are tiles, and their contents open in a sheet** (reverses the open two-column page of
+  "A place's page on a wide screen", 5 December 2026, and extends the phone's folded headings to every width). Shut, a
+  tile shows its name, one figure and one line: "Behind the level" shows the modelled score on its scale, "Upstream"
+  shows how many overflows are discharging and a small line of them. Opened, the same contents as before are in a
+  panel on the right (520 px), or from the bottom on a phone. One sheet at a time. Escape, the close button and a
+  click outside shut it, and focus goes back to the tile. Printed, every section is whole.
+- **An area's places are photo cards** (reverses the rows of the list; the home page's areas were cards already):
+  two to a row on a phone, four at 1,120 px. A place's card keeps its name, its level in words and its five-day
+  marks. In a sheet a list is rows, as before.
+- **The conditions are tiles** in one row on a wide screen, two to a row on a phone.
+- **The spill map is a tile**, 380 px tall on a wide screen.
+
+### Kept
+
+- **already decided:** the level always with the word "risk"; nothing called safe or clean; "No monitored overflow
+  upstream" in teal and never counted as low; the action sentences are `levels.js`'s; a level is never colour alone
+  (every dot has its word beside or under it); one date through the page; the order of a place's sections.
+- **already decided:** "What each figure was tested on" opens in place. "Your swims" is never folded.
+
+### Checked
+
+In the built-in browser against `scripts/preview_redesign.py` with the live site's data of 8 December 2026:
+
+- 1,440 x 900: home, Yorkshire, River Wharfe at Burnsall (low risk, with a photo), "Behind the level" and "Upstream"
+  open; Wharfe at Cromwheel (rated poor, high risk); Janet's Foss (no monitored overflow upstream); Plan, Saved and
+  the map view, each as it opens. The Elsewhere, record, place and swimmers sheets open, and Escape shuts a sheet
+  and returns focus to its tile. No console errors.
+- 375 x 812: the same place and both lists, "Behind the level" open as a bottom sheet, the day strip stuck to the top.
+- `node --test tests/*.cjs`: 1,318 pass. The Python tests for the site's pages pass.
+
+### Not checked
+
+- A place with no photo, a point picked on the map, a plan with results, a Saved page with places on it, and the
+  "Explore the evidence" sheet.
+- A real iPhone, and Safari on a Mac. The bar's blur needs `backdrop-filter`.
+- Lighthouse. One font file is smaller than two, but the home page now shows a photo per area.
+- A screen reader on the sheets. The markup is a section with a heading button (`aria-expanded`), not a dialog.
+
+### Not done
+
+- **The prose pages** (About, Accuracy, Method, beaches) keep the serif headings, the paper, the slate bar and the
+  1,600 px frame. A reader who follows "Accuracy" from a swimmer page lands on the old look. `page.css` shares its
+  tokens with the older app's page (`tests/test_design_tokens.py`), so bringing them over is its own change.
+- **A reader with scripts off** sees each tile's name and line on a built page, and cannot open it. Before this the
+  built page had every section open from 620 px.
+- **Share cards** (`src/dipcast/cards.py`) still draw with the Source typefaces.

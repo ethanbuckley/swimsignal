@@ -19,8 +19,10 @@ def rules(css: str, selector: str) -> list[str]:
 
 
 def test_the_two_stylesheets_name_one_frame():
-    frame = re.search(r"--frame:\s*(\d+)px", PREVIEW).group(1)
-    assert frame == "1600"
+    # The app look (8 December 2026) holds the swimmer pages to 1,120 px. The prose pages keep 1,600 px until they
+    # are redrawn the same way, so for now the two stylesheets name two frames.
+    assert re.search(r"--frame:\s*(\d+)px", PREVIEW).group(1) == "1120"
+    frame = "1600"
     # page.css shares no custom properties with preview.css (tests/test_design_tokens.py compares it with index.html),
     # so it writes the number: every frame width in it is the same one.
     widths = set(re.findall(r"\(100% - (\d+)px\) / 2", PAGE)) | set(re.findall(r"calc\((\d+)px \+ 64px\)", PAGE))
