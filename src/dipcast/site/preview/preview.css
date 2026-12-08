@@ -1114,3 +1114,21 @@ h1, h2, h3 { text-wrap: balance; }
 /* "What each figure was tested on" opens in place, as it did; shut, its heading reads as the other tiles' do. */
 .tested h2 { font: 600 var(--fs-note)/1.3 var(--font-text); color: var(--muted); }
 .tested details[open] h2 { font-size: var(--fs-head); color: var(--ink); }
+
+/* The answer is one card (8 December 2026, Ethan on the open block: "this area doesnt look polished"). The date, the
+   level, the reason and what to do sit together on a tile faintly tinted with the level's colour; the issue line is
+   its foot. The dot beside the level is the words' own colour, so the two read as one mark. */
+.answer { margin: 10px var(--gutter) 0; padding: 14px 16px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-big); }
+.answer:has(> .level.lv-low) { background: color-mix(in srgb, var(--low) 7%, var(--card)); border-color: color-mix(in srgb, var(--low) 24%, var(--card)); }
+.answer:has(> .level.lv-moderate) { background: color-mix(in srgb, var(--moderate) 8%, var(--card)); border-color: color-mix(in srgb, var(--moderate) 30%, var(--card)); }
+.answer:has(> .level.lv-high) { background: color-mix(in srgb, var(--high) 7%, var(--card)); border-color: color-mix(in srgb, var(--high) 26%, var(--card)); }
+.answer:has(> .level.lv-veryhigh) { background: color-mix(in srgb, var(--veryhigh) 6%, var(--card)); border-color: color-mix(in srgb, var(--veryhigh) 26%, var(--card)); }
+.answer:has(> .level.lv-clear) { background: color-mix(in srgb, var(--clear) 7%, var(--card)); border-color: color-mix(in srgb, var(--clear) 24%, var(--card)); }
+.answer .level { margin-top: 6px; }
+.answer .level::before { width: .4em; height: .4em; margin-right: .3em; vertical-align: .14em; background: currentColor; }
+.answer .why { margin-top: 10px; }
+.answer .act-plain { margin-top: 10px; }
+.act-plain a { display: table; margin-top: 10px; font-weight: 600; text-decoration: none; }
+.act-plain a:hover { text-decoration: underline; }
+.answer .issued { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); }
+@media (min-width: 960px) { .answer { margin: 6px 0 0; padding: 22px 26px 18px; } }

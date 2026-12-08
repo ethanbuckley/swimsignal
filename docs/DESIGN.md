@@ -5251,3 +5251,24 @@ planner), 404, print.
 - **A reader with scripts off** sees each tile's name and line on a built page, and cannot open it. Before this the
   built page had every section open from 620 px.
 - **Share cards** (`src/dipcast/cards.py`) still draw with the Source typefaces.
+
+### The answer is one card (8 December 2026, after the merge)
+
+Ethan, with a screenshot of a place's answer on the live site: "this area doesnt look polished". What was wrong
+(**new**, my reading of the screenshot): the dot was a brighter green than the words beside it, so the level read as
+two marks; five lines in four sizes sat loose on the page with nothing holding them; the link to places nearby ran on
+from the end of a sentence; and the issue line floated between the answer and the buttons.
+
+- **One card.** The date, the level, the reason, what to do and the issue line are on one tile, 24 px corners.
+- **Tinted with the level's colour**, 6 to 8% over white, with a border of the same colour at about a quarter. The
+  level can be read from the card before the words. The words keep their own shade: the tint moves their contrast
+  by under 0.4. A browser without `:has()` or `color-mix()` shows a white tile.
+- **The dot is the words' colour** and smaller (0.4 em), so the level is one mark.
+- **"Compare places nearby" is on its own line**, in the link colour at 600, under the sentence it followed.
+- **The issue line is the card's foot**, under a hairline.
+- **already decided, kept:** every word, the order, a raised level's white action box, and on a phone the action
+  sentence on the first screen (measured at 390 x 844 on River Lune at Devil's Bridge, a three-line title: the
+  sentence ends at 735 px and the tab bar starts at 787 px).
+
+Checked at 1,440 x 900 and on a phone: low (Lune at Devil's Bridge), moderate (Eden at Lazonby), rated poor
+(Cromwheel), no monitored overflow (Janet's Foss). Not checked: very high, a point picked on the map, Safari.
