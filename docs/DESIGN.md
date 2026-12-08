@@ -4511,8 +4511,11 @@ rather than more evidence panels.
 - **Already decided, followed.** Brand ink only, no level colour, hairlines, the two typefaces, no card, no pill, no
   shadow. No SwimSignal level on a water with no forecast.
 - **Wording that must stay.** "Tide only: wind, waves and rivers move the water too. It does not show rip currents or
-  the water at the shore, and it is not advice that the sea is safe." The Copernicus Marine credit with its DOI sits
-  on the page, as the licence asks.
+  the water at the shore, and it says nothing about whether to swim." The Copernicus Marine credit with its DOI sits
+  on the page, as the licence asks. **Reversing**, 8 December 2026 (Ethan), the last clause as first written: "and it
+  is not advice that the sea is safe". Why: the sea temperature note on the same page ("Sea temperature on an English
+  beach", below) ends "It says nothing about whether to swim" and keeps the word "safe" out, so the two notes now say
+  it the same way. The word is still used in a negative on About, Terms, Clubs and Testing; this changes only the tide.
 - Who gets what: 355 beaches the picture; 18 where the stream stays under 0.2 mph, one line; 37 where the tide did
   not explain the sea model's current in the months kept back (under 70%), nothing; 16 with no sea square within
   3 km, nothing. Wales joined the same day (93 pictures, 8 with one line, of 114 waters), then Scotland (57 and 12
