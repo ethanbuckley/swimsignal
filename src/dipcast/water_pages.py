@@ -19,7 +19,7 @@ from datetime import UTC, datetime
 from html import escape, unescape
 from pathlib import Path
 
-from dipcast import (coastal, coastal_spills, ireland, northern_ireland, rain_history, scotland, sea_temp, tide_stream,
+from dipcast import (coastal, coastal_spills, ireland, northern_ireland, rain_history, scotland, sea_temp, tide_gauge, tide_stream,
                      typical, wales)
 from dipcast.coastal import when
 from dipcast.profile import share_tags
@@ -374,16 +374,21 @@ def history_html(nation: str, site: dict, history: dict | None) -> list[str]:
 
 
 def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, history: dict | None = None,
-         now: datetime | None = None) -> str:
+         now: datetime | None = None, at: tuple[float, float] | None = None) -> str:
     """The page's main content: the name, the caveat, the official link, the lines, what they are, what is nearby,
     where the rest of the list is, the sources. now: the hour a beach's tide stream is drawn from (this
-    moment when not given)."""
+    moment when not given). at: where the water is (position()), for the nearest tide gauge."""
     n = NATIONS[nation]
     href = escape(official_href(nation, site), quote=True)
     # English coast: the overflows near the sampling point get their own section, so their line leaves the list.
     spills = coastal_spills.section(site) if nation == "england" else []
     own = coastal.spills_line(site) if spills else None
     tide = tide_stream.section(site["id"], now or datetime.now(UTC))
+    # The nearest tide gauge's high and low water, at a beach with a sea square (a tide-stream fit): the gauge's
+    # times, named and placed, not the beach's (tide_gauge.py).
+    gauge = tide_gauge.pick(at) if at and site["id"] in tide_stream.read()["sites"] else None
+    gauge_times = tide_gauge.section(gauge, miles_said(at, (gauge["gauge"]["lat"], gauge["gauge"]["lon"])) if gauge else "",
+                                     nation, now or datetime.now(UTC))
     out = [f'<h1>{escape(site["name"])}</h1>',
            f'<p class="dateline">{"Bathing water" if designated(nation, site) else "Monitored water"} in '
            f'{escape(n["place"])} · not forecast by SwimSignal</p>',
@@ -395,6 +400,7 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
            '<h2>On record for this water</h2>',
            '<ul class="lines">' + "".join(f"<li>{x}</li>" for x in lines(nation, site, snapshot) if x != own) + '</ul>',
            *history_html(nation, site, history),
+           *gauge_times,
            *tide,
            *spills,
            '<h2>What these lines are</h2>', *notes_html(nation, site, snapshot),
@@ -438,11 +444,12 @@ def framed(main: str, here: str) -> str:
 
 
 def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", template: str | None = None,
-         near: dict | None = None, history: dict | None = None, now: datetime | None = None) -> str:
+         near: dict | None = None, history: dict | None = None, now: datetime | None = None,
+         at: tuple[float, float] | None = None) -> str:
     """water/<id>/index.html for one water."""
     url = f"{root}{path(site)}"
     t, desc = title(nation, site), description(nation, site, snapshot)
-    main = framed(body(nation, site, snapshot, near, history, now), path(site))
+    main = framed(body(nation, site, snapshot, near, history, now, at), path(site))
     slots = {"title": escape(t), "mark": mark, "description": escape(desc), "body": main,
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
              "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url)) if root else "",
