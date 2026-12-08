@@ -5,8 +5,10 @@ The check failed as stated (typical error 1.60 °C against a bar of 1.5). Ethan 
 anyway, with its measured error said beside it. Only the 368 coastal waters the check scored get it
 (data/raw/sea_temp_waters.json); estuaries and waters outside England keep the provisional air-curve line.
 
-The numbers come from a small daily file (scripts/make_sea_temp.py), at the path or https URL in DIPCAST_SEA_TEMP.
-Unset, missing, unreadable, older than MAX_AGE_H or without today: no figure, and the provisional line shows.
+The numbers come from a small daily file (scripts/make_sea_temp.py), which a daily job on Ethan's Mac uploads to the
+repository's `sea-temp` release (scripts/sea_temp_upload.sh). The build reads it from DEFAULT_URL, or from the path or
+https URL in DIPCAST_SEA_TEMP when that is set; DIPCAST_SEA_TEMP=off reads nothing. Missing, unreadable, older than
+MAX_AGE_H or without today: no figure, and the provisional line shows.
 
 Standard library only, so the fetch script can use daily_means without the build's dependencies.
 """
@@ -20,6 +22,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ENV = "DIPCAST_SEA_TEMP"
+DEFAULT_URL = "https://github.com/ethanbuckley/swimsignal/releases/download/sea-temp/sea_temp.json"
 WATERS = Path(__file__).resolve().parents[2] / "data" / "raw" / "sea_temp_waters.json"
 UK = ZoneInfo("Europe/London")
 MAX_AGE_H = 48.0
@@ -74,9 +77,17 @@ def waters() -> dict:
         return {}
 
 
+def source_of(source: str | None = None) -> str:
+    """Where the daily file is: `source` when given, else DIPCAST_SEA_TEMP, else DEFAULT_URL. "" when off."""
+    if source is None:
+        source = os.environ.get(ENV, "").strip() or DEFAULT_URL   # empty counts as unset: an unset repo variable is ""
+    source = source.strip()
+    return "" if source.lower() == "off" else source
+
+
 def load(source: str | None = None, fetch=None) -> dict | None:
-    """The daily file from `source` (an https URL or a path; DIPCAST_SEA_TEMP when None), or None."""
-    source = os.environ.get(ENV, "").strip() if source is None else source
+    """The daily file from `source` (an https URL or a path; see source_of when None), or None."""
+    source = source_of(source)
     if not source:
         return None
     try:
@@ -108,9 +119,12 @@ def attach(sites: list[dict], now: datetime | None = None, source: str | None = 
     """Give each checked coastal water in `sites` its `sea_temp`: {"days": [[date, °C], ...] from today, at most DAYS,
     "fetched_at", "km"}. Nothing is attached unless the file is fresh and holds today. Returns the build's health entry."""
     now = now or datetime.now(UTC)
+    source = source_of(source)
+    if not source:
+        return {"state": "off", "shown": 0}
     doc = load(source, fetch)
     if doc is None:
-        return {"state": "unset" if not (source or os.environ.get(ENV, "").strip()) else "unavailable", "shown": 0}
+        return {"state": "unavailable", "shown": 0}
     age = age_hours(doc, now)
     if age is None or age > MAX_AGE_H or age < -1:
         return {"state": "stale", "age_h": None if age is None else round(age, 1), "shown": 0}

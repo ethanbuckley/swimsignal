@@ -46,8 +46,26 @@ def test_old_missing_or_todayless_file_leaves_the_provisional_line():
         _attach(doc, s)
         assert "sea_temp" not in s[0]
     s = [{"id": CHECKED}]
-    assert sea_temp.attach(s, NOW, source="")["state"] == "unset" and "sea_temp" not in s[0]
+    assert sea_temp.attach(s, NOW, source="off")["state"] == "off" and "sea_temp" not in s[0]
     assert sea_temp.attach(s, NOW, source="/no/such/file.json")["state"] == "unavailable"
+
+
+def test_the_build_reads_the_release_file_unless_told_otherwise(monkeypatch):
+    asked = []
+
+    def fetch(u):
+        asked.append(u)
+        return json.dumps(_doc())
+    for value, want in ((None, sea_temp.DEFAULT_URL), ("", sea_temp.DEFAULT_URL), ("https://example.invalid/x.json", "https://example.invalid/x.json")):
+        if value is None:
+            monkeypatch.delenv(sea_temp.ENV, raising=False)
+        else:
+            monkeypatch.setenv(sea_temp.ENV, value)
+        s = [{"id": CHECKED}]
+        assert sea_temp.attach(s, NOW, fetch=fetch)["shown"] == 1 and asked[-1] == want
+    monkeypatch.setenv(sea_temp.ENV, "off")
+    s = [{"id": CHECKED}]
+    assert sea_temp.attach(s, NOW, fetch=fetch) == {"state": "off", "shown": 0} and len(asked) == 3
 
 
 def test_the_line_says_model_error_and_never_safe():

@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Option A of docs/SEA-TEMP-DAILY-FETCH.md: make today's sea temperature file on this Mac and put it on the repository's
-# `sea-temp` release, where the site build reads it (DIPCAST_SEA_TEMP). Run daily by launchd.
+# `sea-temp` release, where the site build reads it (sea_temp.DEFAULT_URL). Run daily by launchd.
 set -euo pipefail
 REPO="${0:A:h:h}"
 OUT="$(mktemp -d)/sea_temp.json"

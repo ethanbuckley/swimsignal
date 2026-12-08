@@ -1,15 +1,16 @@
 # The daily sea temperature file: two ways to run it
 
 The site shows the Copernicus sea model's temperature at 368 English beaches (`src/dipcast/sea_temp.py`; why, in
-[DESIGN.md](DESIGN.md), "Sea temperature on an English beach"). The build reads one small file (about 50 kB) from
-`DIPCAST_SEA_TEMP`, a path or an https URL. Until that variable is set in the build, nothing on the site changes.
+[DESIGN.md](DESIGN.md), "Sea temperature on an English beach"). The build reads one small file (about 50 kB) from the
+repository's `sea-temp` release, `https://github.com/ethanbuckley/swimsignal/releases/download/sea-temp/sea_temp.json`
+(`sea_temp.DEFAULT_URL`). `DIPCAST_SEA_TEMP` set to a path or an https URL reads that instead; set to `off`, nothing.
 When the file is missing, over 48 hours old or without today, the provisional line shows.
 
 `scripts/make_sea_temp.py` makes the file: one Copernicus request over England (about 36 MB, 7 s on 8 Dec 2026), today
 and the next five UK days. It needs the Copernicus Marine login. It makes no Open-Meteo call.
 
-Pick one of the two. Both need one edit to `.github/workflows/site.yml`, which only Ethan can push (the `gh` token here
-has no workflow scope).
+A is the one in use, from 8 December 2026. It needs no change to `.github/workflows/site.yml`. B would, and only Ethan
+can push that file (the `gh` token here has no workflow scope).
 
 ## A. A daily job on the Mac, uploading to a release
 
@@ -22,14 +23,15 @@ the 48-hour rule covers a missed day.
    gh release create sea-temp --repo ethanbuckley/swimsignal --prerelease --title "Sea temperature (daily file)" --notes "Written daily by scripts/sea_temp_upload.sh. Not a software release."
    ```
 
-   It worked if `gh release view sea-temp --repo ethanbuckley/swimsignal` prints the release.
+   It worked if `gh release view sea-temp --repo ethanbuckley/swimsignal` prints the release. Done on 8 December 2026.
 
 2. Try the job by hand: `scripts/sea_temp_upload.sh`. It worked if it prints "368 waters, 368 with today" and
    "uploaded". This URL then gives the file:
    `https://github.com/ethanbuckley/swimsignal/releases/download/sea-temp/sea_temp.json`
 
-3. Run it daily at 06:30. Save as `~/Library/LaunchAgents/uk.swimsignal.sea-temp.plist`, with the path to your checkout
-   of main:
+3. Run it daily at 06:30. Save as `~/Library/LaunchAgents/uk.swimsignal.sea-temp.plist`, with the path to a checkout
+   of main that nothing else switches to another branch (the script reads `src/dipcast/sea_temp.py` and
+   `data/raw/sea_temp_waters.json` from it):
 
    ```xml
    <?xml version="1.0" encoding="UTF-8"?>
@@ -47,9 +49,9 @@ the 48-hour rule covers a missed day.
    Then: `launchctl load ~/Library/LaunchAgents/uk.swimsignal.sea-temp.plist`. A Mac that is asleep at 06:30 runs it on
    waking.
 
-4. In `site.yml`, on the "Build forecasts and site" step's `env:`, add
-   `DIPCAST_SEA_TEMP: ${{ vars.DIPCAST_SEA_TEMP }}`, and set the repository variable `DIPCAST_SEA_TEMP` to the URL in
-   step 2. The next build's `health.json` shows `"sea_temperature": {"state": "shown", ..., "shown": 368}`.
+4. Nothing to set in the build: it reads that URL by default. The next build's `health.json` shows
+   `"sea_temperature": {"state": "shown", ..., "shown": 368}`. `"state": "unavailable"` means the build could not read
+   the file; `"stale"` means the job has not run for over 48 hours.
 
 Most likely mistake: the launchd job cannot find `uvx` or `gh`, because launchd does not read your shell profile. The
 log in `/tmp/swimsignal-sea-temp.log` then says "command not found"; fix the PATH line.
@@ -71,7 +73,8 @@ The login is stored in GitHub. Every build (eight a day) downloads about 36 MB; 
            run: uvx --with xarray --with netCDF4 python scripts/make_sea_temp.py --out "$RUNNER_TEMP/sea_temp.json"
    ```
 
-   and on the build step's `env:`: `DIPCAST_SEA_TEMP: ${{ runner.temp }}/sea_temp.json`.
+   and on the build step's `env:`: `DIPCAST_SEA_TEMP: ${{ runner.temp }}/sea_temp.json`. Then stop the Mac's job
+   (`launchctl unload ~/Library/LaunchAgents/uk.swimsignal.sea-temp.plist`).
 3. It worked if the step's log says "368 waters, 368 with today" and `health.json` shows `"shown": 368`.
 
 Most likely mistake: putting the two secrets on the build step rather than the new step. The build never needs them.

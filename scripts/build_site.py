@@ -6526,7 +6526,8 @@ def build(refresh: bool = True) -> dict:
         _days, n_coastal_rain_now = None, 0
     coastal_water = attach_directory_water_temp(coastal["sites"], anypoint_water_air(SITE))
     # The Copernicus sea model's day average at the 368 checked coastal waters (sea_temp.py), in place of the provisional
-    # line, from the daily file at DIPCAST_SEA_TEMP. Unset, missing or over 48 h old: the provisional line stays.
+    # line, from the daily file the Mac uploads to the sea-temp release (DIPCAST_SEA_TEMP overrides; "off" reads nothing).
+    # Missing or over 48 h old: the provisional line stays.
     from dipcast import sea_temp
     try:
         coastal_sea = sea_temp.attach(coastal["sites"])
