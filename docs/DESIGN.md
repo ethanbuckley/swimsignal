@@ -5001,6 +5001,80 @@ two on a phone. A dark preference changes nothing: the site is light only (**alr
 `tests/site_clarity.test.cjs` (the words, the age rule, both pages, the level unchanged) and `tests/test_sondes.py`.
 Not checked: Safari, a screen reader, a real phone, the classic page in a browser (its line is checked in Node).
 
+## The frame fills the screen (7 December 2026)
+
+Ethan, 7 December 2026: the design "doesn't even fit the full screen". Measured on the live site the same day in
+headless Chrome at 1,280 x 800, 1,440 x 900, 1,920 x 1,080, 2,560 x 1,440, 768 x 1,024 and 390 x 844, on the home page,
+the map, Wharfe at Burnsall, Ainsdale's bathing water page, Coverage, Method and Accuracy:
+
+- Every page was a fixed column in the middle of the screen, under a header that ran edge to edge. The home page, the
+  map, a place's page and the foot were 1,184 px at most (`.home-body`, `.place`, `.foot` in `preview.css`), the prose
+  pages 1,180 px (`main.doc.wide` in `page.css`), and a bathing water's page 720 px (`main.doc`). At 1,920 px that is
+  62%, 62% and 37% of the screen; at 2,560 px, 46%, 46% and 28%.
+- The map was two thirds of the 1,184 px column and 640 px tall at most (`.map-slot`, `min(66vh, 640px)`): 725 x 640 px
+  on a 1,920 x 1,080 screen and on a 2,560 x 1,440 one.
+- Nothing scrolled sideways at any size, and at 768 and 390 px every page used 88% to 96% of the width. The fault is a
+  wide screen's.
+
+What changed. All of it is from 960 px unless it says otherwise. At 768 and 390 px every page measured is the same
+height and width as before, except a bathing water's page (item 10).
+
+1. **One frame, 1,600 px, for the redesign and the prose pages.** Reverses the 1,180 px frame "Layout" gave About and
+   the foot, which "About on the wide frame" and each wide-frame entry after it followed, and the redesign's 1,184 px, which
+   was never recorded here (the earlier app's was 1,320 px: "The spot page on a desktop", 1 November). Why: measured,
+   the old frame was 62% of a 1,920 px screen. The frame is the screen less its 32 px gutters up to 1,664 px, and
+   1,600 px past that: 83% of 1,920 px, and 62.5% of 2,560 px on purpose. A row of places or a section's rule across
+   2,500 px is hard to read along, and the text's 720 px measure does not change. `preview.css` names it `--frame`;
+   `page.css` writes the number, since its tokens must match the classic app's (`tests/test_design_tokens.py`);
+   `tests/test_site_frame.py` holds the two equal.
+2. **The header's mark and links on the frame's edges.** New. Before, at 1,920 px the mark sat 368 px left of the page
+   under it. Over the map, which runs to the gutters, the header keeps the gutters too.
+3. **The map fills the window.** Restores a rule the earlier app had ("Layout", 20 October: the map "the screen's height
+   less the header and two 24 px gaps, never under 480 px"), which the redesign did not carry over. The map takes the
+   width less the gutters and its key's 320 px column, and the height to the screen's foot less a 24 px gap, never under
+   480 px. The key's column scrolls on its own when it is longer. 864 x 646 px at 1,280 x 800, 1,024 x 746 at 1,440 x
+   900, 1,504 x 926 at 1,920 x 1,080 and 2,144 x 1,286 at 2,560 x 1,440 (725 px wide and 528, 594, 640 and 640 tall
+   before). The foot is under the first screen.
+4. **The home page's areas fill their row**, each at least 240 px: four at 1,280 px, five at 1,440, six on the full
+   frame. New. They were four at every width.
+5. **The home page's places two to a row from 1,100 px and three from 1,400**, nearest first along each row, the hairline
+   under each column's last place. Extends "Elsewhere across the frame" ("A place's page on a wide screen", 5 December,
+   item 3). Saved and Plan a swim keep their 720 and 560 px columns, at the frame's left edge: they are forms, read down.
+6. **Elsewhere three to a row from 1,400 px.** Extends the same item 3.
+7. **A place's conditions under its answer from 1,400 px, beside the photo.** Reverses part of item 4 of "A place's page
+   on a wide screen" (5 December: "Under the photo, from 960 px"). Why: at 1,920 px, with the conditions under the
+   photo, the answer's column ended 350 px above the photo's. Under the answer they take the rows they have without a
+   photo: four in a row, three or six in rows of three, five as three and two, seven ("Thunder, UV and the sheltered
+   shore", above) as three and four. From 960 to 1,399 px nothing changes.
+8. **On a prose page from 1,400 px, the rail at the frame's right edge, 280 px, and the text column the rest.** Partly
+   reverses "the text at 720 px with an 'On this page' rail beside it" ("About on the wide frame"). The 720 px measure
+   is kept: paragraphs, lists, h3s, notes and captions are 720 px at most, while a section's ink rule, its tables,
+   figures and rows run across. Before, the text and its rail were 1,116 px in the middle, 58% of a 1,920 px screen.
+   From 1,100 to 1,399 px, as before.
+9. **"In short" (Method, Testing, the data feed) puts its points side by side from 1,400 px**, each at least 300 px.
+   New. Across 1,600 px each point was two lines of about 100 characters.
+10. **A bathing water's page on the wide frame.** Already decided, extended: "About on the wide frame" said the other
+    prose pages would follow, and thirteen have. The name, its line and the opening words are the opening, at 720 px; the
+    sections are the text, with an "On this page" rail from 1,100 px on a page of four sections or more, as on the
+    other prose pages ("Six prose pages on the wide frame"). The build writes the rail (`water_pages.framed`), from the
+    page's own headings, since the page is written once a build; Terms and Privacy build theirs in the browser because
+    switches add sections to them. A heading gets an id from its words, and `#tide`, which Coverage links to, is kept.
+    The page's `<base href="../../">` would send a bare `#id` to the home page, so each rail link carries the page's own
+    path. Section headings are 30 px under an ink rule at every width, as on every wide prose page ("About on the wide
+    frame", reversing "Type"). That makes the page longer: 4,831 to 5,285 px at 390 px, 3,904 to 4,227 at 768, and 3,846
+    to 4,087 at 1,920. The words and their order are unchanged.
+
+**Page height at 1,920 x 1,080, before and after:** home 1,998 and 1,698 px; Wharfe at Burnsall 4,761 and 4,596;
+Coverage 2,895 and 2,856; Method 20,511 and 20,304; Accuracy 20,582 and 19,410; Ainsdale 3,846 and 4,087 (item 10).
+
+**Checked:** headless Chrome on the live pages of 7 December 2026 with this change's `preview.css` and `page.css` served
+in place of the live ones, and Ainsdale's live page put through `water_pages.framed` and the template's new rule; the
+seven pages at the six sizes above, with a light and a dark preference. The site is light only ("Light only"), so a
+dark preference draws the same page. No page scrolls sideways at any size, before or after. Not checked: Safari,
+Firefox, a screen reader, a real phone, a full local build. `tests/test_site_frame.py` holds the frame, the header, the
+map's fill and the bathing water page's rail. The first screens before and after, one sheet a size in light and
+dark: `docs/frame-2026-12/`.
+
 ## The map's overflow popup links its record and the places it is counted at (7 December 2026)
 
 From the review of Surfers Against Sewage's "Is it safe to swim?" map on 7 December. Their map is where most
