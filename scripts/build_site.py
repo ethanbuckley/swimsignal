@@ -88,8 +88,7 @@ REWRITES = [('href="/feedback"', 'href="feedback.html"'), ('href="/feedback?type
             ('href="/privacy"', 'href="privacy.html"'), ('href="/terms#data"', 'href="terms.html#data"'), ('href="/"', 'href="index.html"'),
             ('href="/static/page.css"', 'href="page.css"'), ('href="/static/fonts/LICENSE.txt"', 'href="fonts/LICENSE.txt"'),
             ('href="/static/icons/icon.svg"', 'href="icons/icon.svg"'), ('href="/static/icons/apple-touch-icon.png"', 'href="icons/apple-touch-icon.png"'),
-            ('href="/static/fonts/SourceSans3-latin.woff2"', 'href="fonts/SourceSans3-latin.woff2"'),
-            ('href="/static/fonts/SourceSerif4-latin.woff2"', 'href="fonts/SourceSerif4-latin.woff2"'),
+            ('href="/static/fonts/Figtree-latin.woff2"', 'href="fonts/Figtree-latin.woff2"'),
             ("fetch('/api/verification')", "fetch('data/verification.json')"),
             ('href="/methods"', 'href="methods.html"'), ('href="/methods#', 'href="methods.html#'),
             ('href="/verification#', 'href="verification.html#'), ('href="/coverage"', 'href="coverage.html"'),
@@ -3691,11 +3690,10 @@ def not_found_page(root: str) -> str:
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f'<title>Page not found · {BRAND}</title><meta name="robots" content="noindex">\n'
-        '<meta name="theme-color" content="#3d5b5d">\n'
+        '<meta name="theme-color" content="#f2f5f6">\n'
         f'<link rel="icon" href="{r}icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{r}icons/apple-touch-icon.png">\n'
         f'<link rel="stylesheet" href="{r}page.css">\n'
-        f'<link rel="preload" href="{r}fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>'
-        f'<link rel="preload" href="{r}fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+        f'<link rel="preload" href="{r}fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
         f'</head><body>\n{site_header(r)}\n'
         '<main class="doc"><h1>No page at this address</h1>\n'
         '<p class="lead">A spot changes address when it is renamed or removed, and a link can be copied or typed wrongly.</p>\n'
@@ -4219,17 +4217,32 @@ def overflow_tile(lon: float, lat: float, z: int = OVERFLOW_TILE_Z) -> tuple[int
     return min(n - 1, max(0, math.floor((lon + 180) / 360 * n))), min(n - 1, max(0, math.floor(y)))
 
 
-def write_overflow_tiles(site: Path, geo: dict) -> int:
-    """data/overflows/: geo's features by tile, and index.json with the zoom, the tiles and the credits.
-    Returns the number of tiles."""
+def overflow_spots(upstream: dict[str, list[dict]], results: list[dict]) -> dict[str, list[str]]:
+    """{overflow id: [spot ids, nearest first]} for every overflow with a record page, overflow/<id>/: the ones
+    write_overflow_pages finds (overflow_reach.gather) in the upstream rows write_upstream writes, at the spots with
+    a page. The map's words for an overflow name these spots and link its record (preview/app.js, mountHomeMap)."""
+    from dipcast.overflow_reach import gather
+    paged = {str(r["id"]): str(r["name"]) for r in results if SPOT_ID.fullmatch(str(r["id"]))}
+    found = gather({sid: rows for sid, rows in upstream.items() if rows and str(sid) in paged}, paged)
+    return {oid: [s["id"] for s in o["spots"]] for oid, o in found.items()}
+
+
+def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | None = None) -> int:
+    """data/overflows/: geo's features by tile, and index.json with the zoom, the tiles and the credits. spots:
+    overflow_spots, put on each overflow's feature on its tile as "spots" (the whole file, overflows.geojson, is
+    written before and does not carry them). Returns the number of tiles."""
     out = site / "data" / "overflows"
     shutil.rmtree(out, ignore_errors=True)   # a tile that has lost its overflows goes
     out.mkdir(parents=True)
     tiles: dict[tuple[int, int], list] = {}
+    spots = spots or {}
     for f in geo["features"]:
         lon, lat = f["geometry"]["coordinates"][:2]
         if not (math.isfinite(lon) and math.isfinite(lat)):   # nowhere on the map
             continue
+        at = spots.get(str(f["properties"].get("site_id") or ""))
+        if at:   # a copy, so the feature the whole file was written from is left as it was
+            f = {**f, "properties": {**f["properties"], "spots": at}}
         tiles.setdefault(overflow_tile(lon, lat), []).append(f)
     for (x, y), feats in tiles.items():
         (out / f"{x}-{y}.json").write_text(json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":"), default=str))
@@ -4718,7 +4731,7 @@ def write_lab(site: Path, token: str | None = None, lab: Path = LAB, research: P
             # Its published address, as every other page gives (page_meta); the Lab's pages had none (5 Nov 2026).
             rel = f.relative_to(site).as_posix()
             canon = '' if 'rel="canonical"' in s else f'<link rel="canonical" href="{escape(site_url() + (rel[:-len("index.html")] if rel.endswith("index.html") else rel))}">\n'
-            s = s.replace("</head>", f'{canon}<meta name="theme-color" content="#3d5b5d">\n<link rel="icon" href="{up}icons/icon.svg" type="image/svg+xml">\n'
+            s = s.replace("</head>", f'{canon}<meta name="theme-color" content="#f2f5f6">\n<link rel="icon" href="{up}icons/icon.svg" type="image/svg+xml">\n'
                                      f'<link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">\n</head>', 1)
             s = with_counter(with_phone_nav(s, up), token)
             pages += 1
@@ -6020,6 +6033,7 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
     A missing or unreadable source leaves its part of each page saying so; nothing here stops the build. Returns the
     ids written, sorted, for the sitemap."""
     from dipcast import overflow_record as orec
+    from dipcast.overflow_reach import gather
     root = root or site_url()
     shutil.rmtree(site / "overflow", ignore_errors=True)   # an overflow no longer upstream of any spot loses its page
     upstream = {}
@@ -6027,7 +6041,7 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
         f = site / "data" / "upstream" / f"{r['id']}.json"
         if SPOT_ID.fullmatch(str(r["id"])) and f.is_file():
             upstream[r["id"]] = json.loads(f.read_text()).get("overflows") or []
-    found = orec.gather(upstream, {r["id"]: str(r["name"]) for r in spots})
+    found = gather(upstream, {r["id"]: str(r["name"]) for r in spots})
     if not found:
         return []
 
@@ -6085,7 +6099,8 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
             near = water_pages.nearby(where[water["id"]], water["id"], spots or [], placed)
             key, held = histories.get(nation, {}).get(water["id"], (None, None))
             history = {"samples": sh.site_samples(key, held), "line": held.get("line")} if held else None
-            html = water_pages.page(nation, water, snapshot, MARK, root=root, template=template, near=near, history=history)
+            html = water_pages.page(nation, water, snapshot, MARK, root=root, template=template, near=near, history=history,
+                                    at=where[water["id"]])
         except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
             failed.append(f"{water.get('id')}: {e}")
             continue
@@ -6548,6 +6563,10 @@ def build(refresh: bool = True) -> dict:
     health["coastal_c1_shadow"] = coastal_c1_shadow.log_day(coastal, _eng, generated, rainfall.CACHE, __version__)
     health["coastal_c1e_shadow"] = coastal_c1_shadow.log_day(coastal, _eng, generated, rainfall.CACHE, __version__,
                                                              spec=coastal_c1_shadow.C1E)
+    # How late the EA's live rain gauges are at the first build after 06:00 (docs/COASTAL-C1F-STATEMENT-2026-12.md): one
+    # request a day, one row a gauge, to 30 September 2027. A log: nothing reaches the site.
+    from dipcast import gauge_feed_delay
+    health["gauge_feed_delay"] = gauge_feed_delay.log_day(generated, __version__)
     (SITE / "data" / "coastal.json").write_text(json.dumps(coastal))
     health["coastal"] = {"status": coastal["status"], "sites": len(coastal["sites"]),
                          "samples": coastal.get("samples", {}).get("state"),
@@ -6638,7 +6657,7 @@ def build(refresh: bool = True) -> dict:
     # GeoJSON allows extra top-level members, so the credits sit beside the features.
     geo = {**overflows_geojson(limit=20000), "credits": credits}
     (SITE / "data" / "overflows.geojson").write_text(json.dumps(geo, default=str))
-    health["overflow_tiles"] = write_overflow_tiles(SITE, geo)   # what the map loads, a few tiles at a time
+    health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results))   # what the map loads, a few tiles at a time
     if refresh:   # the run log, before verification.json reads it (forecast_log.service_record)
         from dipcast.forecast_log import log_build
         log_build(health, generated)

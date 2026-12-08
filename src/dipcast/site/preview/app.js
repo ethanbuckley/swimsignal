@@ -23,15 +23,25 @@ const lineFirst = () => (phone() ? PHONE_FIRST : LINE_FIRST);
 // at low risk nearby) is read without opening anything. What a reader opens stays open from place to place and day
 // to day. From 620 px, and in the page the build writes, a section is as it was: this adds nothing to it.
 const secOpen = new Set();
+// A section as a tile (8 December 2026): at every width now, not only below 620 px. The tile is the heading and what
+// "said" gives (a figure, a mark, one line); the section's own contents are in "sec-body", which preview.css draws as a
+// sheet over the page when the tile is opened (from the right on a wide screen, from the foot on a phone) and prints
+// whole. The sheet's own heading and its Close button are the first things in it.
 function foldSec(html, k, said) {
-  if (!html || !phone()) return html;
-  const on = secOpen.has(k);
-  return html.replace(/<section class="([^"]*)"/, (m, c) => `<section class="${c} sec${on ? ' open' : ''}" data-sec="${k}"`)
-    .replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/, (m, a, t) => `<h2${a}><button type="button" class="sec-h" data-do="sec" aria-expanded="${on}">${t}</button></h2>${said ? `<p class="sec-said">${said}</p>` : ''}`);
+  if (!html) return html;
+  const on = secOpen.has(k); let had = false;
+  const out = html.replace(/<section class="([^"]*)"/, (m, c) => `<section class="${c} sec${on ? ' open' : ''}" data-sec="${k}"`)
+    .replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/, (m, a, t) => { had = true;
+      return `<h2${a}><button type="button" class="sec-h" data-do="sec" aria-expanded="${on}">${t}</button></h2>${said ? `<p class="sec-said">${said}</p>` : ''}`
+        + `<div class="sec-body"><p class="sheet-top"><b class="sheet-h" aria-hidden="true">${t}</b><button type="button" class="sheet-x" data-do="sec" aria-label="Close">${IC.x}</button></p>`; });
+  const end = out.lastIndexOf('</section>');
+  return !had || end < 0 ? out : out.slice(0, end) + '</div>' + out.slice(end);
 }
+function shutSec(sec) { secOpen.delete(sec.dataset.sec); sec.classList.remove('open'); const b = sec.querySelector('.sec-h'); if (b) b.setAttribute('aria-expanded', 'false'); return b; }
 // Open the folded section an element is in, as a link or a button that goes there needs.
 function openSec(el) {
   const sec = el && el.closest && el.closest('section.sec'); if (!sec || sec.classList.contains('open')) return;
+  for (const o of document.querySelectorAll('section.sec.open')) shutSec(o);   // one sheet at a time
   secOpen.add(sec.dataset.sec); sec.classList.add('open'); const b = sec.querySelector('.sec-h'); if (b) b.setAttribute('aria-expanded', 'true');
   if (sec.dataset.sec === 'upstream' && upView === 'map') mountPlaceMap();
 }
@@ -434,6 +444,8 @@ function mountHomeMap() {
   // The overflows in view once zoomed in (map.js, homeOverflows), in the words Upstream uses for one. Their key and
   // their count are written under the map only while any are drawn.
   const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, `${P.capFirst(P.statusSaid(p, now()))}.`, companyName(p.company)],
+    // An overflow with a record page: the places it is counted at and the record (model.js, overflowLinks).
+    links: p => P.overflowLinks(p, DATA.spots, s => link({ id: s.id, day })),
     // Zoomed in (n): the overflows in view, by their marks. Further out (all): the country's count at the build's poll.
     shown: (n, all) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown : 0;
       el.hidden = !total && !all; el.classList.toggle('far', !total);
@@ -998,6 +1010,22 @@ function officialHtml(o) {
     + o.items.map(i => `<p class="o-line">${esc(i.line)}</p><p class="o-src">${i.link ? `<a href="${esc(i.link)}">Open the ${esc(i.publisher)} page</a>. ` : ''}${esc(i.checked)}</p>`).join('')
     + `<p class="o-first">${esc(o.first)}</p></section>`;
 }
+// The level is the short part ("Low risk"). What it is a risk of goes on its own smaller line under it. The words and
+// their order are the model's, unchanged, so a screen reader hears the same sentence as before.
+function headHtml(head) {
+  const m = /^(.+ risk) (from .+)$/.exec(String(head || ''));
+  return m ? `<span class="lv-word">${esc(m[1])}</span> <span class="lv-of">${esc(m[2])}</span>` : esc(head);
+}
+// Where the level sits among the four. It steps by level, not by score: a poor rating can set the level whatever the
+// score. A place with no monitored overflow has no level, so it gets no scale. Hidden from screen readers because the
+// heading above already says the level in words.
+const SCALE = [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High'], ['very high', 'Very high']];
+function scaleHtml(a) {
+  const at = rank(a.level);
+  if (at < 0 || !/\brisk\b/.test(String(a.head || ''))) return '';
+  return `<div class="scale ${a.cls}" aria-hidden="true">${SCALE.map(([, word], i) =>
+    `<span class="step${i <= at ? ' on' : ''}${i === at ? ' cur' : ''}"><i></i>${word}</span>`).join('')}</div>`;
+}
 function answerHtml(s, day) {
   const a = P.answer(s, day, DATA, now()), o = P.official(s), issued = P.issuedWords(DATA, now()), steps = P.nextSteps(s, day, DATA.spots, miles);
   // The action's first sentence, up to its first full stop or colon, is the bold one. Split without a lookbehind:
@@ -1014,7 +1042,8 @@ function answerHtml(s, day) {
   return `<section class="answer" aria-labelledby="answer-h">
     <p class="when" id="when">${esc(a.dateLabel)}${a.everyDay ? ' <span class="when-note">The level here is the same every day.</span>' : ''}</p>
     ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
-    <h2 class="level ${a.cls}" id="answer-h">${esc(a.head)}</h2>
+    <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2>
+    ${scaleHtml(a)}
     ${a.modelled ? `<p class="why${a.why.length ? ' after' : ''}">${esc(a.modelled)}</p>` : ''}
     ${a.why.length ? `<p class="why">${a.why.map(esc).join(' ')}</p>` : ''}
     ${a.clears ? `<p class="why${a.why.length || a.modelled ? ' after' : ''}">${esc(a.clears)}</p>` : ''}
@@ -1048,14 +1077,14 @@ function condsHtml(s, day) {
     + (a.conditions.length ? `<dl class="conds">${a.conditions.map(c => `<div><dt>${esc(c.k)}</dt><dd>${esc(c.v)}${c.note ? `<span>${esc(c.note)}</span>` : ''}</dd></div>`).join('')}</dl>` : '')
     + (a.shore ? `<p class="shore"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '') + '</section>';
 }
+// The score on its four bands (levels.js, SPILL_CUTS), for the section and for its tile: the band it falls in takes
+// its colour, a mark sits at the score, and on days 3 to 5 a line under the bands gives the range from the other rain runs.
+const meter = (m, c) => { const edges = [0, ...m.cuts, 100], names = ['low', 'moderate', 'high', 'very high'];
+  const at = names.findIndex((_, i) => m.score >= edges[i] && (m.score < edges[i + 1] || i === 3));
+  return `<span class="meter" aria-hidden="true">${names.map((n, i) => `<i class="seg${i === at ? ' on ' + c : ''}" style="width:${edges[i + 1] - edges[i]}%"></i>`).join('')}<i class="at" style="left:${Math.min(99, Math.max(1, m.score))}%"></i>${m.band ? `<i class="band" style="left:${m.band[0]}%;width:${Math.max(2, m.band[1] - m.band[0])}%"></i>` : ''}</span>
+    <span class="meter-key" aria-hidden="true">${names.map((n, i) => `<span style="width:${edges[i + 1] - edges[i]}%">${n}</span>`).join('')}</span>`; };
 function behindHtml(s, day) {
   const L = P.ledger(s, day, DATA, now());
-  // The score on its four bands (levels.js, SPILL_CUTS): the band it falls in takes its colour, a mark sits at the
-  // score, and on days 3 to 5 a line under the bands gives the range from the other rain runs.
-  const meter = (m, c) => { const edges = [0, ...m.cuts, 100], names = ['low', 'moderate', 'high', 'very high'];
-    const at = names.findIndex((_, i) => m.score >= edges[i] && (m.score < edges[i + 1] || i === 3));
-    return `<span class="meter" aria-hidden="true">${names.map((n, i) => `<i class="seg${i === at ? ' on ' + c : ''}" style="width:${edges[i + 1] - edges[i]}%"></i>`).join('')}<i class="at" style="left:${Math.min(99, Math.max(1, m.score))}%"></i>${m.band ? `<i class="band" style="left:${m.band[0]}%;width:${Math.max(2, m.band[1] - m.band[0])}%"></i>` : ''}</span>
-      <span class="meter-key" aria-hidden="true">${names.map((n, i) => `<span style="width:${edges[i + 1] - edges[i]}%">${n}</span>`).join('')}</span>`; };
   // The score on each of the five days, the day shown marked: at a water rated poor every tab reads "High", and this
   // is where the days differ.
   const spark = w => `<span class="spark" role="img" aria-label="${esc('Sewage spill risk by day: ' + w.map(d => `${d.name} ${d.score === null ? 'none' : d.score}`).join(', '))}">${w.map(d =>
@@ -1254,14 +1283,23 @@ function pointNoneHtml(s, day) {
 }
 // What a folded section says under its heading. Behind the level: the modelled score and how many overflows report.
 // Upstream: how many overflows, and how many are discharging, in the lede's own words. The place: the facts it holds.
-const behindSaid = (s, day) => { const L = P.ledger(s, day, DATA, now()).filter(r => r.value), pick = ['spill', 'cover'].map(k => L.find(r => r.key === k)).filter(Boolean);
-  return (pick.length ? pick : L.filter(r => r.key !== 'level').slice(0, 1)).map(r => `${esc(r.label)}: ${esc(r.value)}`).join(' · '); };
+// A tile's face (8 December 2026): what the figure is ("fig-k"), the figure ("fig"), a mark where one says it faster,
+// and at most one line ("say"). Behind the level: the modelled score on its four bands, and how many overflows report.
+function behindSaid(s, day) {
+  const L = P.ledger(s, day, DATA, now()).filter(r => r.value), sp = L.find(r => r.key === 'spill'), cover = L.find(r => r.key === 'cover');
+  const fig = sp || L.find(r => r.key !== 'level'); if (!fig) return '';
+  return `<span class="fig-k">${esc(fig.label)}</span><span class="fig">${esc(fig.value)}</span>${fig.meter ? meter(fig.meter, fig.cls) : ''}`
+    + (cover && cover !== fig ? `<span class="say">${esc(cover.label)}: ${esc(cover.value.charAt(0).toLowerCase() + cover.value.slice(1))}</span>` : ''); }
 function upstreamSaid(s, day) {
   if (!daily(s)) return 'No monitored overflow is traced upstream of here.';
   const got = details.get(s.id); if (got === undefined) return 'Reading the overflows upstream…';
   const L = P.riverLine(s, got && got.up, got && got.detail, DATA.spots, now(), day);
   if (!L.items.length || (!got.up && !got.detail)) return 'The overflows upstream could not be read just now.';
-  return `${L.total === 1 ? 'One monitored storm overflow' : `${L.total} monitored storm overflows`} within ${L.reach} km: ${L.spilling ? `<b class="lv-veryhigh">${L.spilling} discharging now</b>` : 'none discharging now'}.`;
+  // The river as one line: this place at its right-hand end, each overflow a ring at its distance, a discharging one filled.
+  const ov = L.items.filter(i => i.kind === 'overflow'), far = Math.max(1, ...ov.map(o => o.km || 0));
+  const dots = `<span class="mini-river" aria-hidden="true">${ov.map(o => `<i class="mr-${o.mark}" style="left:${(92 - (o.km || 0) / far * 90).toFixed(1)}%"></i>`).join('')}<i class="mr-here"></i></span>`;
+  return `<span class="fig-k">${L.total === 1 ? 'One monitored storm overflow' : `${L.total} monitored storm overflows`} within ${L.reach} km</span>`
+    + `<span class="fig${L.spilling ? ' lv-veryhigh' : ''}">${L.spilling ? `${L.spilling} discharging now` : 'None discharging now'}</span>${dots}`;
 }
 const placeSec = html => { const had = [...html.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i).slice(0, 4);
   return foldSec(html, 'place', had.length ? `${capFirst(had.join(', ').toLowerCase())}.` : 'What is recorded about this place.'); };
@@ -1423,7 +1461,9 @@ let lastKey = '';
 // Draw the screen for the address. Focus is kept on the control that was used (a day's tab, a distance), found
 // again by what it does, so a keyboard stays where it was; a new screen puts focus on its heading.
 function draw(opts = {}) {
+  const was = route && route.id;
   route = P.parseAddress(location.pathname, location.search, BASE, location.hash);
+  if (route.id !== was) secOpen.clear();   // a sheet left open does not follow the reader to another place
   // A link from before places had addresses ("?spot=<id>"): the same place, at its address.
   if (route.screen === 'place' && !route.point && !location.pathname.startsWith(BASE + 'spot/')) history.replaceState(null, '', link(route) + location.hash);
   // A day that came after the # (the live page's form) is put where these pages keep it, so a day picked next is not undone by it.
@@ -1545,6 +1585,7 @@ function listSave() {
   const t = document.getElementById('list-said'); if (t) t.textContent = !ok ? 'This browser is not keeping site data, so this lasts only until you close the page.' : made ? `“${shownList(LISTS).name}” is ready. Save on a place's page adds to it.` : `Renamed to “${shownList(LISTS).name}”.`;
 }
 app.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { const sec = app.querySelector('section.sec.open'); if (sec && !e.target.closest('input, textarea, select')) { const h = shutSec(sec); if (h) h.focus(); return; } }
   if (e.target.id === 'q' && e.key === 'Enter') { const first = app.querySelector('#results a.row'); if (first) { e.preventDefault(); first.click(); } }
   if (e.target.id === 'from' && e.key === 'Enter') { const first = app.querySelector('#offers button'); if (first) { e.preventDefault(); first.click(); } }
   if (e.target.id === 'list-name' && e.key === 'Enter') { e.preventDefault(); listSave(); }
@@ -1559,6 +1600,8 @@ app.addEventListener('keydown', e => {
 app.addEventListener('click', e => {
   // Before the forecast is read a built page's links are plain links, and each has a page of its own to open.
   if (!DATA || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+  // A click on the dimmed page beside an open sheet (the open section itself, not its tile or its sheet) shuts it.
+  if (e.target.matches && e.target.matches('section.sec.open')) { const h = shutSec(e.target); if (h) h.focus(); return; }
   const a = e.target.closest('a[href]'), b = e.target.closest('[data-do]');
   if (b) { const act = b.dataset.do;
     if (act === 'jump') { e.preventDefault(); jump(b.dataset.to); return; }
@@ -1566,7 +1609,7 @@ app.addEventListener('click', e => {
     if (act === 'unlocate') { here = null; hereNote = ''; draw(); return; }
     if (act === 'miles') { miles = Number(b.dataset.miles) || 20; draw(); return; }
     if (act === 'sec') { const sec = b.closest('section.sec'); if (!sec) return;
-      if (sec.classList.contains('open')) { secOpen.delete(sec.dataset.sec); sec.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); } else openSec(sec);
+      if (sec.classList.contains('open')) { const h = shutSec(sec); if (h) h.focus(); } else { openSec(sec); const x = sec.querySelector('.sheet-x'); if (x) x.focus(); }
       return; }
     if (act === 'near-all' && route.id) { const s = spotOf(route.id), sec = document.getElementById('nearby'), k = b.dataset.k; if (!s || !sec) return;
       // The list opened whole, and focus on the first row that was hidden, as the button that had it is gone.

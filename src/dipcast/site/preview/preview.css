@@ -1,38 +1,43 @@
-/* SwimSignal, the redesign preview. The live site's own system (docs/DESIGN.md): Source Serif 4 for places and
-   headings, Source Sans 3 for everything read quickly, the paper, the slate bar, one teal accent, four level colours,
-   one 8 px radius, hairlines, six type sizes. What is new is the composition, not the palette. */
-@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 200 900; font-display: swap; src: url(../fonts/SourceSans3-latin.woff2) format("woff2"); }
-@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url(../fonts/SourceSerif4-latin.woff2) format("woff2"); }
+/* SwimSignal's swimmer pages. The look is docs/DESIGN.md's "The app look" (8 December 2026): one typeface, Figtree; a
+   cool grey-white page with white tiles; a light bar; one teal accent; four level colours; 12 px controls and 18 px
+   tiles; hairlines and no shadows. The tokens come first. The rules under them are the earlier system's, and the
+   section "The app look" at the foot of this file is what draws them this way. */
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap; src: url(../fonts/Figtree-latin.woff2) format("woff2"); }
 
 :root {
   color-scheme: light;
-  --font-text: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-text: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-text);   /* one family: a heading is the text face, heavier */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;   /* page.css's: a figure label, "Exhibit 2" */
   --deep: #12232a;   /* page.css's: an exhibit's cover while it loads */
-  --bg: #f6f4ee; --card: #fff; --ink: #1b2328; --muted: #5a6166; --line: #e0dbd0; --hair: rgba(27, 35, 40, .1);
-  --hover: #efebe2; --active: #e8e3d8;
-  --brand: #0f5a61; --brand-deep: #0b474d; --link: #0f5a61;
-  --bar: #3d5b5d; --bar-ink: rgba(255, 255, 255, .86); --bar-hover: rgba(255, 255, 255, .12);
-  --low: #3b7d4f; --moderate: #b7791f; --high: #c2552a; --veryhigh: #a32d2d; --unknown: #98a2aa; --clear: #4aa39a;
-  --k-low: #326a43; --k-moderate: #855817; --k-high: #a04623; --k-veryhigh: #992a2a; --k-na: #4f5a62; --k-clear: #0f5a61;
-  --notice-bg: #fff6e8; --notice-line: #e5a53a; --focus: #0f5a61;
-  --radius: 8px; --radius-mark: 6px; --radius-ring: 4px; --on-fill: #fff;
-  --fs-meta: 13px; --fs-note: 15px; --fs-body: 17px; --fs-head: 20px; --fs-level: 30px; --fs-title: 36px;
-  --sky: #dfe6e7; --track: rgba(27, 35, 40, .13); --ov-quiet: #5b6470; --ov-off: #b3bac2;
+  --bg: #f2f5f6; --card: #fff; --ink: #0f1c23; --muted: #56666f; --line: #dde4e7; --hair: rgba(15, 28, 35, .1);
+  --hover: #e8eef0; --active: #dfe7ea;
+  --brand: #0b6e78; --brand-deep: #095a62; --link: #0b6e78;
+  /* The bar is glass over the page: the page's ink on it, muted for a link that is not the current one. */
+  --bar: rgba(255, 255, 255, .78); --bar-ink: #56666f; --bar-hover: rgba(15, 28, 35, .06);
+  /* The four levels, brighter than the moss, ochre, rust and brick they replace. The plain colours are marks; the "k"
+     shades are for words: 5.2:1 or more on the page and on a tile. */
+  --low: #2f9e5f; --moderate: #d8980a; --high: #e2622b; --veryhigh: #c2302f; --unknown: #98a2aa; --clear: #2c9f9a;
+  --k-low: #1d7341; --k-moderate: #855a00; --k-high: #ad4311; --k-veryhigh: #a12322; --k-na: #4f5a62; --k-clear: #17716d;
+  --notice-bg: #fff6e8; --notice-line: #e5a53a; --focus: #0b6e78;
+  --radius: 12px; --radius-tile: 18px; --radius-big: 24px; --radius-mark: 8px; --radius-ring: 4px; --on-fill: #fff;
+  --fs-meta: 13px; --fs-note: 15px; --fs-body: 17px; --fs-head: 20px; --fs-level: 40px; --fs-title: 44px; --fs-word: 28px;
+  /* The app look's own: the smallest word on a phone's day strip, a tile's figure, a sheet's title, the home page's question. */
+  --fs-tiny: 12px; --fs-cond: 22px; --fs-sheet: 24px; --fs-fig: 30px; --fs-open: 52px;
+  --sky: #d6dfe2; --track: rgba(15, 28, 35, .12); --ov-quiet: #5b6470; --ov-off: #b3bac2;
   --lift: 0 1px 2px rgba(0, 0, 0, .12), 0 0 0 1px var(--hair);
   /* The river of the line upstream: the mark's river, let down into the paper. */
-  --river: #b9dcd6;
+  --river: #b9d3dc;
   /* An overflow with no current reading: a dashed ring, 3.5:1 on the paper, so the mark can be seen as well as read. */
   --ov-none: #7b848c;
   /* A field, the page dimmed behind a photo, and a control floating over one: the live site's. */
-  --field: #fff; --scrim: rgba(27, 35, 40, .55); --float: #fff;
+  --field: #fff; --scrim: rgba(15, 28, 35, .36); --float: #fff;
   --gutter: 16px;
   /* The frame every page is laid out in, the header's mark and links on its edges (docs/DESIGN.md, "The frame fills the
      screen", 7 December 2026). page.css writes the same 1,600 px; tests/test_site_frame.py holds the two together. */
-  --frame: 1600px;
+  --frame: 1120px;
 }
-@media (max-width: 800px) { :root { --fs-title: 30px; } }
+@media (max-width: 800px) { :root { --fs-title: 34px; --fs-level: 32px; --fs-word: 26px; } }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-optical-sizing: auto; scroll-padding-top: 84px; scroll-padding-bottom: 72px; }   /* bottom: the phone's tab bar, so a focused control is never under it */
@@ -380,7 +385,8 @@ button { font: inherit; color: inherit; }
 .key .is-water i { width: 18px; height: 3px; border: 0; border-radius: 2px; background: var(--brand); opacity: .6; }
 .pv-pop { display: grid; gap: 2px; font-size: var(--fs-meta); line-height: 1.35; }
 .pv-pop b { font-size: var(--fs-note); }
-.pv-pop span:last-child { color: var(--muted); }
+.pv-pop .co { color: var(--muted); }
+.pv-pop .co + .go { margin-top: 4px; }   /* the lines with links (map.js, popLinks): the places it is counted at, its record */
 /* Leaflet's own parts in the site's dress, as on the live map. leaflet.css loads after this file and sets its own font
    (Helvetica Neue), link colour and 30 px buttons, so each rule here carries .pv-map as well, and wins. */
 .pv-map.leaflet-container { font: var(--fs-meta)/1.4 var(--font-text); }
@@ -611,10 +617,8 @@ table.cmp td a { text-decoration: underline; text-underline-offset: 2px; }
 .record > h2 { font: 600 var(--fs-head)/1.2 var(--font-display); }
 /* The spill map (plume.js, which brings its own rules for the slider, the map and the key): its heading as a section's
    on this page and its words at a reading width. Until it is drawn it takes no room and has no rule over it. */
-.spill.on { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
 .spill .pl > .t-lab { font: 600 var(--fs-head)/1.2 var(--font-display); }
 .spill .t-say, .spill .pl-said, .spill .pl-official, .spill .pl-more p { max-width: 44em; }
-.spill .pl-map { border: 1px solid var(--line); }
 .spill .pl-more summary { color: var(--link); }
 .record .tile { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 .record .t-say { max-width: 44em; }
@@ -946,3 +950,198 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
   .home.searching.has-q .near { display: none; }
   .home.searching.has-q .daytabs { margin-top: 10px; }
 }
+
+/* ================================================================ The app look (8 December 2026)
+   docs/DESIGN.md, "The app look". Ethan on the pages as they were: "very zoomed out", "information / wording
+   overload", "like ai slop, with ai font and ai writing", and what he asked for: a site "like apple weather".
+   One answer in large type, then tiles that each hold one figure and one line; what explains a figure is in a sheet
+   that the tile opens. These rules come last, so they stand over the earlier system's above. */
+body { -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { text-wrap: balance; }
+
+/* The bar: glass, the page's own ink on it. */
+.bar { color: var(--ink); border-bottom: 1px solid var(--line); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); }
+.brand { color: var(--ink); font-weight: 700; letter-spacing: -.01em; }
+.hbtn:hover, .hlink:hover, .hlink[aria-current] { color: var(--ink); }
+.hlink[aria-current] { background: var(--bar-hover); }
+.bar :focus-visible { outline-color: var(--focus); }
+@media (min-width: 960px) { .bar { position: sticky; top: 0; z-index: 1100; } html { scroll-padding-top: 76px; } }
+
+/* The home page: the question, a field to answer it in, and places as photos. */
+.opening, .opening.slim { background-image: none; background-color: transparent; padding-top: 32px; padding-bottom: 8px; }
+.opening h1 { font-weight: 700; letter-spacing: -.025em; line-height: 1.05; }
+.lede { color: var(--muted); }
+.ask { max-width: 640px; display: grid; gap: 10px; }
+.field { border-radius: var(--radius-tile); padding: 0 16px; }
+.field input { height: 56px; }
+.near { display: contents; }
+.near .textbtn { justify-self: stretch; justify-content: center; gap: 8px; min-height: 56px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--radius-tile); background: var(--card); color: var(--ink); text-decoration: none; }
+.near .textbtn:hover { background: var(--hover); }
+#here-note:empty { display: none; }
+.home-body .daytabs ol { border: 0; border-radius: var(--radius); padding: 3px; background: var(--track); }
+.home-body .daytabs li + li { border-left: 0; }
+.home-body .daytab { min-height: 40px; padding: 10px 4px 9px; border-radius: 9px; }
+.home-body .daytab:hover { background: none; }
+.home-body .daytab.on { background: var(--card); box-shadow: none; }
+.home-body .dt-name { color: var(--muted); } .home-body .daytab.on .dt-name { color: var(--ink); }
+.block > h2, .theplace > h2 { font-size: var(--fs-sheet); font-weight: 700; letter-spacing: -.015em; }
+.home:not(.view-plan) #results .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; max-width: none; margin-top: 14px; border-bottom: 0; }
+.home:not(.view-plan) #results .rows > li:nth-last-child(n) { border-bottom: 0; }
+#results .row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 8px; align-items: start; padding: 0; border-top: 0; }
+#results .row:hover { background: none; }
+#results .row .thumb { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: var(--radius-tile); }
+#results .row:hover .thumb { filter: brightness(1.05); }
+#results .row-main { gap: 2px; }
+#results .row-main b { font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+#results .row .week { margin-top: 2px; }
+.row-level::before, .level::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-right: .42em; border-radius: 50%; background: currentColor; }
+:is(.row-level, .level).lv-low::before { background: var(--low); } :is(.row-level, .level).lv-moderate::before { background: var(--moderate); }
+:is(.row-level, .level).lv-high::before { background: var(--high); } :is(.row-level, .level).lv-veryhigh::before { background: var(--veryhigh); }
+:is(.row-level, .level).lv-clear::before { background: var(--clear); } :is(.row-level, .level):is(.lv-none, .lv-gap)::before { background: var(--unknown); }
+.area img, .area .noimg { border-radius: var(--radius-tile); }
+.area-name { font-weight: 700; }
+@media (min-width: 620px) {
+  .ask { grid-template-columns: minmax(0, 1fr) auto; }
+  #here-note { grid-column: 1 / -1; }
+  .home:not(.view-plan) #results .rows { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; }
+}
+@media (min-width: 960px) {
+  .opening, .opening.slim { padding-top: 56px; padding-bottom: 12px; }
+  .opening:not(.slim) h1 { font-size: var(--fs-open); }
+  .home:not(.view-plan) #results .rows { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 20px; }
+  #results .row-main b { font-size: var(--fs-head); }
+}
+
+/* A place: the answer in large type beside its photo, the five days as a strip, then tiles. */
+.head h1 { font-weight: 700; letter-spacing: -.025em; line-height: 1.04; }
+.kind { font-size: var(--fs-body); }
+.level { line-height: 1.1; letter-spacing: -.02em; }
+.when { color: var(--muted); font-size: var(--fs-note); }
+.act { border-radius: var(--radius-tile); }
+.first .daytabs ol { gap: 4px; padding: 5px; border-radius: var(--radius-tile); overflow: visible; }
+.first .daytabs li + li { border-left: 0; }
+.first .daytab { border-radius: calc(var(--radius-tile) - 5px); grid-template-columns: auto auto; justify-content: center; column-gap: 6px; align-items: center; }
+.first .dt-top { grid-column: 1 / -1; }
+.first .daytab .dt-mark { width: 10px; height: 10px; margin: 0; border-radius: 50%; }
+.first .daytab.on { background: var(--hover); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.daytabs.stuck .dt-mark { margin-top: 0; }
+.conds { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 0; border-top: 0; }
+.conds > div { flex: 1 1 140px; grid-column: auto; padding: 14px 16px 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-tile); }
+.conds dt { font-size: var(--fs-note); font-weight: 600; }
+.conds dd { margin-top: 6px; font-size: var(--fs-cond); font-weight: 700; letter-spacing: -.015em; line-height: 1.15; }
+.conds dd span { margin-top: 6px; font-size: var(--fs-note); letter-spacing: 0; line-height: 1.35; }
+
+/* A tile: every section under the answer. Shut, it is its heading and its face; its contents are the sheet. */
+.place > section, .more > section { position: relative; margin: 12px var(--gutter) 0; padding: 16px 18px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-tile); }
+.more > section { margin-left: 0; margin-right: 0; }
+.place .more > section.sec:first-child { margin-top: 20px; }
+.place section.sec { padding: 16px 18px 18px; }
+.place section.sec.open { padding-bottom: 18px; }
+.place > section > h2, .more > section > h2 { font: 600 var(--fs-note)/1.3 var(--font-text); color: var(--muted); }
+.sec-h { min-height: 0; padding: 0 0 8px; color: var(--muted); }
+.sec-h::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius-tile); }   /* the whole tile opens it */
+.sec-h::after { width: 8px; height: 8px; margin-right: 2px; transform: rotate(-45deg); border-color: var(--brand); }
+.sec-h[aria-expanded="true"]::after { transform: rotate(-45deg); }
+.sec-h:focus-visible { outline: 0; } .sec-h:focus-visible::before { outline: 2px solid var(--focus); outline-offset: 2px; }
+.place section.sec:hover { border-color: rgba(15, 28, 35, .3); }
+.sec-said, .place section.sec.open > .sec-said { display: grid; gap: 6px; padding: 0; font-size: var(--fs-body); color: var(--ink); }
+.fig-k { font-size: var(--fs-note); color: var(--muted); }
+.fig { font-size: var(--fs-fig); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.say { font-size: var(--fs-note); color: var(--muted); }
+.sec-said .meter { margin-top: 8px; } .sec-said .meter .at { box-shadow: 0 0 0 2px var(--card); }
+.mini-river { position: relative; display: block; height: 22px; margin: 6px 10px 0 0; }
+.mini-river::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--river); }
+.mini-river i { position: absolute; top: 3px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--card); border: 2.5px solid var(--ov-quiet); }
+.mini-river .mr-spilling { background: var(--veryhigh); border-color: var(--veryhigh); }
+.mini-river .mr-unknown { border-style: dashed; border-color: var(--ov-none); }
+.mini-river .mr-here { left: 100%; top: 1px; width: 20px; height: 20px; margin-left: -10px; border: 5px solid var(--brand); }
+@media screen { .place section.upstream.sec:not(.open) + #plume-host, .place section.upstream.sec:not(.open) + #plume-slot { display: block; } }
+
+/* The sheet: an open tile's contents over the page, which is dimmed behind it and does not scroll. */
+@media screen {
+  html:has(section.sec.open) { overflow: hidden; }
+  .place section.sec.open::after { content: ""; position: fixed; inset: 0; z-index: 1300; background: var(--scrim); }
+  .place section.sec.open > .sec-body { position: fixed; z-index: 1301; top: 0; right: 0; bottom: 0; width: min(520px, 100%); padding: 0 24px 40px; overflow-y: auto; overscroll-behavior: contain; background: var(--card); }
+  .sheet-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 4px; padding: 18px 0 12px; background: var(--card); }
+  .sheet-h { font-size: var(--fs-sheet); font-weight: 700; letter-spacing: -.015em; line-height: 1.15; color: var(--ink); }
+  .sheet-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--hover); cursor: pointer; }
+  .sheet-x:hover { background: var(--active); }
+  /* In a sheet a list is one column, whatever the screen's width. */
+  .sec-body .rows, .sec-body .outside-list, .sec-body .tested-rows, .sec-body .routes, .sec-body .photos { display: block; grid-template-columns: none; }
+  .sec-body .rows > li:nth-last-child(n) { border-bottom: 0; } .sec-body .rows { border-bottom: 1px solid var(--line); }
+}
+@media screen and (max-width: 619px) {
+  .place section.sec.open > .sec-body { top: auto; left: 0; width: 100%; max-height: 86vh; max-height: 86dvh; padding: 0 var(--gutter) calc(28px + env(safe-area-inset-bottom)); border-radius: var(--radius-big) var(--radius-big) 0 0; }
+}
+@media print { .sheet-top { display: none; } }
+
+@media (min-width: 620px) { .conds > div { flex-basis: 170px; } }
+@media (min-width: 960px) {
+  .place { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; padding: 0 var(--gutter) 8px; }
+  .place > * { flex: 0 0 100%; min-width: 0; }
+  .top, .has-photo .top { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); grid-template-areas: "head hero" "first hero" "conds conds"; grid-template-rows: auto 1fr auto; gap: 0 48px; padding: 32px 0 0; }
+  .place:not(.has-photo) .top { grid-template-columns: minmax(0, 720px); grid-template-areas: "tools" "head" "first" "conds"; grid-template-rows: none; }
+  .hero { align-self: center; }
+  .hero img { border-radius: var(--radius-big); }
+  .hero figcaption { text-align: right; }
+  .first { display: flex; flex-direction: column; padding-top: 4px; }
+  .first > .daytabs { order: 5; margin-top: 28px; }
+  .first .daytab { justify-content: start; padding: 12px 14px; text-align: left; }
+  .answer .why { font-size: var(--fs-head); line-height: 1.4; max-width: 30em; }
+  .condbox { margin-top: 28px; }
+  .conds { gap: 16px; margin-top: 0; }
+  .conds > div, .has-photo .conds > div { flex: 1 1 180px; padding: 18px 20px 20px; }
+  .more { display: contents; }
+  .place > section, .more > section, .place .more > section.sec:first-child, .place > .record:has(+ .theplace), .place > .yourswims:has(+ .swimmers), .place > .record + .theplace, .place > .yourswims + .swimmers { flex: 1 1 calc(50% - 8px); margin: 0; max-width: none; }
+  .place > .tested, .more > .spill.on { flex-basis: 100%; }
+  /* The map's slot before it is drawn: a row of no height, still there for the page to see come near. */
+  .more > #plume-slot, .more > #plume-host:not(.on) { flex: 0 0 100%; margin-top: -16px; }
+  .place > section, .more > section, .place section.sec { padding: 18px 20px 20px; }
+  .foot { margin-top: 24px; }
+}
+
+/* The spill map is a tile like the others: white, round, its map inside it. */
+.spill.on { margin: 12px 0 0; padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: var(--radius-tile); background: var(--card); }
+.spill .pl > .t-lab { font: 600 var(--fs-note)/1.3 var(--font-text); color: var(--muted); }
+.spill .pl-map { border: 0; border-radius: var(--radius); overflow: hidden; }
+@media (min-width: 960px) { .spill.on { margin: 0; } .spill .pl-map { height: 380px; } }
+/* On a phone a day is a column: its name, its dot, its word. Five words do not fit beside five dots. */
+@media (max-width: 619px) {
+  .first .daytab { grid-template-columns: auto; justify-items: center; row-gap: 4px; padding-left: 2px; padding-right: 2px; }
+  .first .daytab .dt-level { font-size: var(--fs-tiny); letter-spacing: -.01em; }
+  .place .more > section, .place .more > .spill.on, #app .place > section { margin-top: 12px; }
+}
+/* "What each figure was tested on" opens in place, as it did; shut, its heading reads as the other tiles' do. */
+.tested h2 { font: 600 var(--fs-note)/1.3 var(--font-text); color: var(--muted); }
+.tested details[open] h2 { font-size: var(--fs-head); color: var(--ink); }
+
+/* The answer is one card (8 December 2026, Ethan on the open block: "this area doesnt look polished"). The date, the
+   level, the reason and what to do sit together on a tile faintly tinted with the level's colour; the issue line is
+   its foot. The dot beside the level is the words' own colour, so the two read as one mark. */
+.answer { margin: 10px var(--gutter) 0; padding: 14px 16px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-big); }
+.answer:has(> .level.lv-low) { background: color-mix(in srgb, var(--low) 7%, var(--card)); border-color: color-mix(in srgb, var(--low) 24%, var(--card)); }
+.answer:has(> .level.lv-moderate) { background: color-mix(in srgb, var(--moderate) 8%, var(--card)); border-color: color-mix(in srgb, var(--moderate) 30%, var(--card)); }
+.answer:has(> .level.lv-high) { background: color-mix(in srgb, var(--high) 7%, var(--card)); border-color: color-mix(in srgb, var(--high) 26%, var(--card)); }
+.answer:has(> .level.lv-veryhigh) { background: color-mix(in srgb, var(--veryhigh) 6%, var(--card)); border-color: color-mix(in srgb, var(--veryhigh) 26%, var(--card)); }
+.answer:has(> .level.lv-clear) { background: color-mix(in srgb, var(--clear) 7%, var(--card)); border-color: color-mix(in srgb, var(--clear) 24%, var(--card)); }
+.answer .level { margin-top: 6px; }
+.answer .level::before { width: .4em; height: .4em; margin-right: .3em; vertical-align: .14em; background: currentColor; }
+.answer .why { margin-top: 10px; }
+.answer .act-plain { margin-top: 10px; }
+.act-plain a { display: table; margin-top: 10px; font-weight: 600; text-decoration: none; }
+.act-plain a:hover { text-decoration: underline; }
+.answer .issued { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); }
+@media (min-width: 960px) { .answer { margin: 6px 0 0; padding: 22px 26px 18px; } }
+
+/* The level, smaller, on two lines: the level itself, then what it is a risk of. The card's tint already carries the
+   colour, so the words do not need to be 40 px to be found. Under it, the four levels as steps, filled up to this one. */
+.answer .level { font-size: var(--fs-word); }
+.lv-of { display: block; margin: 2px 0 0 calc(var(--fs-word) * .7); font-size: var(--fs-note); font-weight: 600; letter-spacing: 0; line-height: 1.3; }
+.scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 12px; }
+.step { color: var(--muted); font-size: var(--fs-tiny); font-weight: 500; line-height: 1.3; }
+.step i { display: block; height: 6px; margin-bottom: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.step.cur { color: var(--ink); font-weight: 700; }
+.scale.lv-low .on i { background: var(--low); }
+.scale.lv-moderate .on i { background: var(--moderate); }
+.scale.lv-high .on i { background: var(--high); }
+.scale.lv-veryhigh .on i { background: var(--veryhigh); }

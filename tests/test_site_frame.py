@@ -1,4 +1,4 @@
-"""The frame fills the screen (docs/DESIGN.md, "The frame fills the screen", 7 December 2026): one 1,600 px frame for
+"""One frame (docs/DESIGN.md, "The frame fills the screen", 7 December 2026, at 1,600 px; "The app look", 8 December 2026, at 1,120 px) for
 the redesign and the prose pages, the header's mark and links on its edges, the map filling the window, and beach
 pages on the prose pages' wide frame with a rail built from their own headings."""
 
@@ -19,13 +19,14 @@ def rules(css: str, selector: str) -> list[str]:
 
 
 def test_the_two_stylesheets_name_one_frame():
+    # 1,120 px since the app look (8 December 2026); 1,600 px the day before.
     frame = re.search(r"--frame:\s*(\d+)px", PREVIEW).group(1)
-    assert frame == "1600"
+    assert frame == "1120"
     # page.css shares no custom properties with preview.css (tests/test_design_tokens.py compares it with index.html),
     # so it writes the number: every frame width in it is the same one.
     widths = set(re.findall(r"\(100% - (\d+)px\) / 2", PAGE)) | set(re.findall(r"calc\((\d+)px \+ 64px\)", PAGE))
     assert widths == {frame}
-    assert any("max-width: calc(1600px + 64px)" in r for r in rules(PAGE, "main.doc.wide, body.wide .site-foot"))
+    assert any("max-width: calc(1120px + 64px)" in r for r in rules(PAGE, "main.doc.wide, body.wide .site-foot"))
     # No page is held to the old 1,180 px or 1,184 px frame.
     assert not re.search(r"max-width:\s*11(80|84)px", PREVIEW + PAGE)
 
@@ -35,7 +36,7 @@ def test_the_header_sits_on_the_frame_s_edges():
     bar = rules(PREVIEW, ".bar")
     assert any(f"padding-left: {edge}" in r and f"padding-right: {edge}" in r for r in bar)
     top = rules(PAGE, ".top")
-    assert any("padding-left: max(32px, calc((100% - 1600px) / 2))" in r for r in top)
+    assert any("padding-left: max(32px, calc((100% - 1120px) / 2))" in r for r in top)
     # Over the map the header keeps the gutter, as the map runs edge to edge.
     assert any("padding-left: var(--gutter)" in r for r in rules(PREVIEW, ".bar:has(+ main.view-map)"))
 

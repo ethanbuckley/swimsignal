@@ -55,7 +55,7 @@ def test_every_spot_gets_its_own_page_and_preview(tmp_path):
     assert '<base href="./">' in home.split("</head>")[0]   # pushState to spot/<id>/ must not move its links
     assert "Loading forecasts…" in home
     for f in ["sw.js", "manifest.webmanifest", "icons/og.png", "icons/fells.webp", "verification.html", "methods.html", "privacy.html", "page.css", ".nojekyll", "404.html", "robots.txt",
-              "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "fonts/LICENSE.txt"]:   # the typefaces page.css declares
+              "fonts/Figtree-latin.woff2", "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "fonts/LICENSE.txt"]:   # Figtree for the pages; the Source pair for the older app
         assert (tmp_path / f).exists(), f
     # GitHub Pages serves 404.html at any depth, so its links must be absolute; search engines may not keep it.
     lost = (tmp_path / "404.html").read_text()
@@ -392,7 +392,7 @@ def test_about_page_counts_this_builds_spots_and_links_work_on_the_static_site(t
         assert 'href="/' not in page, name
         # A page that declares an icon has its icons and preloaded typefaces at files the static site has.
         if 'rel="icon"' in (bs.STATIC / name).read_text():
-            for ref in ("icons/icon.svg", "icons/apple-touch-icon.png", "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2"):
+            for ref in ("icons/icon.svg", "icons/apple-touch-icon.png", "fonts/Figtree-latin.woff2"):
                 assert f'href="{ref}"' in page and (tmp_path / ref).exists(), (name, ref)
     home = (tmp_path / "index.html").read_text()
     assert '<a href="about.html">About SwimSignal</a>' in home and '<a href="about.html" class="desk-only">About</a>' in home
@@ -923,7 +923,7 @@ def test_the_embed_is_written_beside_the_app_with_its_scripts_versioned(tmp_path
     page = (tmp_path / "embed.html").read_text()
     v = re.search(r'<script src="levels\.js\?v=([0-9a-f]{8})"></script>', page).group(1)
     assert f'<script src="embed.js?v={v}"></script>' in page and v == bs.write_embed(tmp_path)
-    for f in ("embed.js", "levels.js", "page.css", "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "icons/icon.svg"):
+    for f in ("embed.js", "levels.js", "page.css", "fonts/Figtree-latin.woff2", "icons/icon.svg"):
         assert (tmp_path / f).exists(), f
     assert '<meta name="robots" content="noindex">' in page and 'name="viewport" content="width=device-width, initial-scale=1"' in page
     # No page-view counter in someone else's page: it could not see a visitor's choice not to be counted.
@@ -1310,6 +1310,25 @@ def test_the_overflow_layer_is_cut_into_the_tiles_the_map_asks_for(tmp_path):
     london = json.loads((out / "511-340.json").read_text())
     assert london["type"] == "FeatureCollection" and [f["properties"]["site_id"] for f in london["features"]] == ["A", "B"]
     assert london["features"][0] == feats[0]   # each overflow as the whole file has it
+
+
+def test_an_overflow_with_a_record_names_on_its_tile_the_spots_it_is_counted_at(tmp_path):
+    # The map's words for an overflow name the places it is counted at and link its record (preview/model.js,
+    # overflowLinks): the same overflows and spots as its record page, overflow/<id>/ (overflow_reach.gather).
+    bs = _build_site()
+    row = lambda oid, km, lake=0.0: {"site_id": oid, "distance_km": km, "lake_distance_km": lake, "weight": 0.1, "travel_h": 2}
+    upstream = {"far": [row("YWS00001", 9.0)], "near": [row("YWS00001", 1.5), row("unpaged-id", 1.0)],
+                "bad id!": [row("YWS00002", 0.5)], "empty": []}
+    results = [{"id": "far", "name": "Far"}, {"id": "near", "name": "Near"}, {"id": "bad id!", "name": "No page"},
+               {"id": "empty", "name": "Nothing upstream"}]
+    spots = bs.overflow_spots(upstream, results)
+    assert spots == {"YWS00001": ["near", "far"]}   # nearest first; no page for a spot or an id that cannot be a folder
+    pt = lambda i, lat, lon: {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]}, "properties": {"site_id": i}}
+    feats = [pt("YWS00001", 51.5074, -0.1278), pt("unpaged-id", 51.5075, -0.1279)]
+    bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": feats}, spots)
+    tile = json.loads((tmp_path / "data" / "overflows" / "511-340.json").read_text())
+    assert [f["properties"] for f in tile["features"]] == [{"site_id": "YWS00001", "spots": ["near", "far"]}, {"site_id": "unpaged-id"}]
+    assert feats[0]["properties"] == {"site_id": "YWS00001"}   # the whole file's feature is not changed
 
 
 def test_every_spot_with_a_page_is_linked_from_a_page_search_engines_can_read(tmp_path):

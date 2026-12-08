@@ -1,6 +1,7 @@
-"""The design system's tokens live twice: in page.css for the prose pages and inline in index.html
-for the app, which paints before any stylesheet arrives (docs/DESIGN.md, "Rules for changes"). These
-checks catch the two drifting apart, and the rules a token stands for being bypassed in a rule."""
+"""The design system's tokens live in page.css for the prose pages and in preview.css for the swimmer pages: one look
+(docs/DESIGN.md, "The app look", 8 December 2026), checked here value by value. The older app at classic/
+(index.html) holds the same token names with the values it had before that day. These checks catch the sets
+drifting apart, and the rules a token stands for being bypassed in a rule."""
 
 import base64
 import hashlib
@@ -10,6 +11,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "src" / "dipcast" / "site" / "index.html"
 CSS = ROOT / "src" / "dipcast" / "pages" / "page.css"
+PREVIEW = ROOT / "src" / "dipcast" / "site" / "preview" / "preview.css"
+# What makes the look: the typeface, the page, the ink, the teal, the bar, the levels and the corners.
+LOOK = ("--font-text", "--font-display", "--bg", "--card", "--ink", "--muted", "--line", "--hair", "--hover", "--active", "--brand", "--brand-deep",
+        "--link", "--focus", "--bar", "--bar-ink", "--bar-hover", "--low", "--moderate", "--high", "--veryhigh", "--unknown", "--clear",
+        "--k-low", "--k-moderate", "--k-high", "--k-veryhigh", "--k-clear", "--radius", "--radius-mark", "--radius-ring", "--on-fill",
+        "--fs-meta", "--fs-note", "--fs-body", "--fs-head")
 STATIC = CSS.parent
 # The app's own layout and its SVG filter, which only index.html has.
 APP_ONLY = {"--header-h", "--nav-h"}
@@ -86,16 +93,21 @@ def rules(css: str) -> str:
     return re.sub(r":root\s*\{[^}]*\}", "", css)
 
 
-def test_the_app_and_the_prose_pages_share_one_set_of_tokens():
+def test_the_prose_pages_and_the_swimmer_pages_share_one_look():
+    prose, swim = tokens(CSS.read_text()), tokens(PREVIEW.read_text())
+    for name in LOOK:
+        assert prose[("", name)] == swim[("", name)], (name, prose[("", name)], swim[("", name)])
+    assert '"Figtree"' in prose[("", "--font-text")] and "Source S" not in CSS.read_text()
+
+
+def test_the_older_app_keeps_the_same_token_names():
     app, prose = tokens(app_css()), tokens(CSS.read_text())
     assert app and prose
     names = lambda t: {k for k in t if k[1] not in APP_ONLY}
     assert names(app) == names(prose), ("only in index.html", sorted(names(app) - names(prose)),
                                         "only in page.css", sorted(names(prose) - names(app)))
-    for k in names(app):
-        assert app[k] == prose[k], (k, app[k], prose[k])
     # "30 on phones", at one step in both.
-    assert app[("@media (max-width: 800px)", "--fs-title")] == "30px"
+    assert app[("@media (max-width: 800px)", "--fs-title")] == prose[("@media (max-width: 800px)", "--fs-title")] == "30px"
 
 
 def test_rules_use_the_tokens():
@@ -135,16 +147,17 @@ def test_rules_use_the_tokens():
                 assert not NAMED.search(v.split(":", 1)[1]), (name, decl)
 
 
-def test_the_mark_is_the_icons_teal_and_the_browser_bar_the_headers_slate():
+def test_the_mark_is_the_icons_teal_and_the_browser_bar_the_pages_colour():
     teal = re.search(r'<rect width="512" height="512" fill="(#[0-9A-Fa-f]{6})"/>', (ROOT / "src/dipcast/site/icons/icon.svg").read_text()).group(1).lower()
-    bar = tokens(CSS.read_text())[("", "--bar")]
+    # The header is glass over the page, so the browser's own bar takes the page's colour; the older app keeps its slate.
+    page, slate = tokens(CSS.read_text())[("", "--bg")], tokens(app_css())[("", "--bar")]
     pages = [APP, ROOT / "scripts" / "build_site.py", *sorted(STATIC.glob("*.html"))]
     for p in pages:
         s = p.read_text()
         fills = re.findall(r'<rect width="512" height="512" fill="(#[0-9A-Fa-f]{6})"/>', s)
         assert fills and {f.lower() for f in fills} == {teal}, (p.name, fills)
         for colour in re.findall(r'<meta name="theme-color" content="([^"]+)"', s):
-            assert colour.lower() == bar, (p.name, colour)
+            assert colour.lower() == (slate if p == APP else page), (p.name, colour)
 
 
 def test_the_map_library_is_served_from_the_site_and_matches_its_pinned_hashes():

@@ -4511,8 +4511,11 @@ rather than more evidence panels.
 - **Already decided, followed.** Brand ink only, no level colour, hairlines, the two typefaces, no card, no pill, no
   shadow. No SwimSignal level on a water with no forecast.
 - **Wording that must stay.** "Tide only: wind, waves and rivers move the water too. It does not show rip currents or
-  the water at the shore, and it is not advice that the sea is safe." The Copernicus Marine credit with its DOI sits
-  on the page, as the licence asks.
+  the water at the shore, and it says nothing about whether to swim." The Copernicus Marine credit with its DOI sits
+  on the page, as the licence asks. **Reversing**, 8 December 2026 (Ethan), the last clause as first written: "and it
+  is not advice that the sea is safe". Why: the sea temperature note on the same page ("Sea temperature on an English
+  beach", below) ends "It says nothing about whether to swim" and keeps the word "safe" out, so the two notes now say
+  it the same way. The word is still used in a negative on About, Terms, Clubs and Testing; this changes only the tide.
 - Who gets what: 355 beaches the picture; 18 where the stream stays under 0.2 mph, one line; 37 where the tide did
   not explain the sea model's current in the months kept back (under 70%), nothing; 16 with no sea square within
   3 km, nothing. Wales joined the same day (93 pictures, 8 with one line, of 114 waters), then Scotland (57 and 12
@@ -5100,3 +5103,219 @@ error is a tiny bit above our arbiturary cut off value".
 - **Old or missing.** The build reads a daily file that a job on Ethan's Mac uploads to the repository's `sea-temp`
   release (`docs/SEA-TEMP-DAILY-FETCH.md`; `DIPCAST_SEA_TEMP` points elsewhere, `off` reads nothing). Missing, over
   48 hours old or without today: the provisional line shows, as it did before (**new**). No stale sea figure is shown.
+
+## The map's overflow popup links its record and the places it is counted at (7 December 2026)
+
+From the review of Surfers Against Sewage's "Is it safe to swim?" map on 7 December. Their map is where most
+people look first, and an overflow there is a dot with a status. Ours was the same: name, status, company. The
+record page (31 October) was reached only from a spot's page.
+
+- **New.** On the home map, an overflow with a record page (an id like `UUP00804`) gets two more lines under the
+  company: "Counted in the forecast at Windermere, Rayrigg Meadow; Windermere, Millerground Landing; Windermere,
+  Lakeside YMCA and 2 more." and "This overflow's record". Each place links to its page for the day the map shows.
+  At most three places are named, nearest first, then "and N more". On a place's own map the popup gets the record
+  link only, since the reader is already on the place.
+- **New: "Counted in the forecast at", not "downstream".** A lake overflow reaches places across the lake, which
+  "downstream" misdescribes. The places are the ones whose forecast includes the overflow, as on the record page's
+  list.
+- **New: data.** The overflow tiles (`data/overflows/<x>-<y>.json`) carry a `spots` list on the 1,413 overflows that
+  have one (56 kB across all tiles before compression, on the build of 7 December). `overflow_spots` in
+  `scripts/build_site.py` takes it from `overflow_reach.gather`, which the record pages also use, so the two cannot
+  disagree. `gather` and the id pattern moved out of `overflow_record` and `profile` into that small module because
+  the tiles are written in the forecast half of the build, which may not import a module that reads page sources
+  (`tests/test_page_only.py`). An overflow with no record page gets no new lines.
+- **Already decided, kept.** The plain name first and the company's name on its own line (6 October); neutral words
+  (31 October); links in the popup in the body face, underlined, as every other link.
+
+**Checked:** the redesign's map served over the live site's data with the new tiles, in the browser pane at phone
+and desktop widths: the Glebe Road popup reads as above and its record link opens `overflow/UUP00804/`.
+`tests/site_preview.test.cjs` covers the wording (one place, three, "and 2 more", none) and the record link;
+`tests/test_site_pages.py` covers the tile's list. Not checked: Safari, a real phone.
+
+## The app look (8 December 2026)
+
+Ethan on the site as it stood, on his Mac: "very zoomed out", "unintuitive", "information / wording overload", "not
+that friendly to engage with", and "looks like ai slop, with ai font and ai writing", "reads like a slop pdf". What he
+asked for: "a clean site with clear friendly information", "like apple weather or instagram". He saw a mockup first
+("defintely the right direction lets polish further and then build it") and picked the typeface (Figtree).
+
+This section covers the swimmer pages (`src/dipcast/site/preview/`: home, an area, a place, Saved, Plan, Map) and,
+under "The prose pages", every page that reads `page.css`. The older app at `classic/` is not changed.
+
+What a page says is the same. No level, action sentence, figure or caveat is reworded, and none is removed. What
+changes is how much is on the page before a reader asks for it.
+
+### Reversed
+
+Each of these was decided earlier in this file. Ethan's words above are the reason for all of them.
+
+- **One typeface, Figtree** (reverses "Type": Source Serif 4 headings over Source Sans 3). Served from this site
+  (`fonts/Figtree-latin.woff2`, 20 KB, SIL Open Font License, the Latin subset Google Fonts serves). A heading is the
+  text face at 700. The page loads one font file where it loaded two.
+- **A cool grey-white page, `#f2f5f6`, with white tiles** (reverses "Colour": the warm paper `#f6f4ee` and "at most
+  one white surface"). Ink `#0f1c23`, muted `#56666f`, teal `#0b6e78`.
+- **A light bar** (reverses the slate bar `#3d5b5d`): white at 78% over the page with a blur, the page's own ink on
+  it. From 960 px it stays at the top of the window.
+- **Brighter level colours** (reverses moss, ochre, rust and brick): `#2f9e5f`, `#d8980a`, `#e2622b`, `#c2302f`, and
+  teal `#2c9f9a` for no monitored overflow upstream. The words use darker shades. Computed contrast of the word shades:
+  5.3:1 or more on the page and 5.8:1 or more on a tile. Muted text is 5.4:1 on the page, links 5.5:1.
+- **Three corner sizes** (reverses "one corner radius", 8 px): 12 px for a control, 18 px for a tile, 24 px for a
+  photo and a sheet. Still no pills, no shadows, no gradients, no capitals for labels: the test that bans them stands.
+- **A 1,120 px frame** (reverses "The frame fills the screen", 7 December 2026, 1,600 px, for these pages). The wide
+  frame is what read as zoomed out: 15 px text across 1,600 px. The map view still fills the window.
+- **Larger type.** The six sizes stay (the level is 40 px, a title 44 px) and five are added as tokens: 12 px for a
+  day's word on a phone's strip, 22 px for a condition's figure, 24 px for a sheet's title, 30 px for a tile's figure,
+  52 px for the home page's question.
+- **A place's sections are tiles, and their contents open in a sheet** (reverses the open two-column page of
+  "A place's page on a wide screen", 5 December 2026, and extends the phone's folded headings to every width). Shut, a
+  tile shows its name, one figure and one line: "Behind the level" shows the modelled score on its scale, "Upstream"
+  shows how many overflows are discharging and a small line of them. Opened, the same contents as before are in a
+  panel on the right (520 px), or from the bottom on a phone. One sheet at a time. Escape, the close button and a
+  click outside shut it, and focus goes back to the tile. Printed, every section is whole.
+- **An area's places are photo cards** (reverses the rows of the list; the home page's areas were cards already):
+  two to a row on a phone, four at 1,120 px. A place's card keeps its name, its level in words and its five-day
+  marks. In a sheet a list is rows, as before.
+- **The conditions are tiles** in one row on a wide screen, two to a row on a phone.
+- **The spill map is a tile**, 380 px tall on a wide screen.
+
+### Kept
+
+- **already decided:** the level always with the word "risk"; nothing called safe or clean; "No monitored overflow
+  upstream" in teal and never counted as low; the action sentences are `levels.js`'s; a level is never colour alone
+  (every dot has its word beside or under it); one date through the page; the order of a place's sections.
+- **already decided:** "What each figure was tested on" opens in place. "Your swims" is never folded.
+
+### Checked
+
+In the built-in browser against `scripts/preview_redesign.py` with the live site's data of 8 December 2026:
+
+- 1,440 x 900: home, Yorkshire, River Wharfe at Burnsall (low risk, with a photo), "Behind the level" and "Upstream"
+  open; Wharfe at Cromwheel (rated poor, high risk); Janet's Foss (no monitored overflow upstream); Plan, Saved and
+  the map view, each as it opens. The Elsewhere, record, place and swimmers sheets open, and Escape shuts a sheet
+  and returns focus to its tile. No console errors.
+- 375 x 812: the same place and both lists, "Behind the level" open as a bottom sheet, the day strip stuck to the top.
+- `node --test tests/*.cjs`: 1,318 pass. The Python tests for the site's pages: 762 pass.
+
+### Not checked
+
+- A place with no photo, a point picked on the map, a plan with results, a Saved page with places on it, and the
+  "Explore the evidence" sheet.
+- A real iPhone, and Safari on a Mac. The bar's blur needs `backdrop-filter`.
+- Lighthouse. One font file is smaller than two, but the home page now shows a photo per area.
+- A screen reader on the sheets. The markup is a section with a heading button (`aria-expanded`), not a dialog.
+
+### The prose pages (8 December 2026, the same day)
+
+Ethan, on being told the prose pages still had the old look: "yes prose pages, ensure everything we build is
+intentional and useful". So each change here has a reason, and what had none was left out.
+
+Changed, in `page.css` and the pages that read it (About, Accuracy, Method, For organisations, Research, Feedback,
+Terms, Privacy, the beach pages, the tools, 404):
+
+- **The same look, held by a test.** The typeface, page, ink, teal, bar, level colours, corner and the four text sizes
+  are the swimmer pages' values. `tests/test_design_tokens.py` compares the two stylesheets token by token (it compared
+  `page.css` with the older app before). Reason: a reader who follows "Accuracy" from a place should not land on
+  another site.
+- **The header** is the swimmer pages' bar: ink on glass, the current page on a tint. Reverses the slate bar and the
+  white underline.
+- **A 1,120 px frame** for the wide pages (reverses 1,600 px, "The frame fills the screen"; they were drawn at
+  1,180 px until 7 December, so their rails and columns fit).
+- **One font file per page.** Each page preloaded two (Source Sans 3, Source Serif 4) and now preloads Figtree alone.
+- **The browser's bar** (`theme-color`, and the installed app's manifest) takes the page's colour, since the header no
+  longer has one of its own.
+- **The map's dots** (`preview/map.js`) take the new level colours. They were left on the old ones by the first
+  commit, so the map and its key disagreed.
+- **Terms** names Figtree in its line on the typefaces. `fonts/LICENSE.txt` holds all three licences.
+
+Left as it was, on purpose:
+
+- **The header scrolls away on these pages** and stays put on the swimmer pages. These are pages to read, several keep
+  a contents rail stuck to the top of the window, and a second stuck bar would take 52 px from the text.
+- **Hairlines, not tiles.** A report's sections stay under rules. Tiles are for a figure a reader acts on; a page of
+  prose in boxes is the look this file set out to remove ("Rules for changes", 3).
+- **Title and figure sizes** (36 px and 30 px). The 40 px level is the swimmer pages' answer, and these pages have
+  none.
+- **No italic file.** Three phrases on the site are italic (two titles, one emphasis). The browser slants them.
+- **The Research Lab's own dark pages** and **the older app at `classic/`**. The older app keeps the Source typefaces
+  and its slate bar; it holds the same token names with its own values.
+- **The words.** Accuracy and Method are long. Shortening them is an edit of what the site claims, not a restyle, and
+  is not done here.
+
+Checked in the browser, on the live site's built pages served with this stylesheet: About, Accuracy, Method, Coasts,
+For organisations, Feedback, Research, the Lab's opening and one beach page (Ainsdale) at 1,440 x 900; About and
+Accuracy at 375 x 812; the map view's dots. Not checked: Terms, Privacy, the tools (sign, embed, organisers, sampling
+planner), 404, print.
+
+### Not done
+
+- **A reader with scripts off** sees each tile's name and line on a built page, and cannot open it. Before this the
+  built page had every section open from 620 px.
+- **Share cards** (`src/dipcast/cards.py`) still draw with the Source typefaces.
+
+### The answer is one card (8 December 2026, after the merge)
+
+Ethan, with a screenshot of a place's answer on the live site: "this area doesnt look polished". What was wrong
+(**new**, my reading of the screenshot): the dot was a brighter green than the words beside it, so the level read as
+two marks; five lines in four sizes sat loose on the page with nothing holding them; the link to places nearby ran on
+from the end of a sentence; and the issue line floated between the answer and the buttons.
+
+- **One card.** The date, the level, the reason, what to do and the issue line are on one tile, 24 px corners.
+- **Tinted with the level's colour**, 6 to 8% over white, with a border of the same colour at about a quarter. The
+  level can be read from the card before the words. The words keep their own shade. Computed contrast on the tints:
+  5.4:1 or more for the level's words (5.8:1 or more on white), 5.4:1 or more for muted text and links. A browser without `:has()` or `color-mix()` shows a white tile.
+- **The dot is the words' colour** and smaller (0.4 em), so the level is one mark.
+- **"Compare places nearby" is on its own line**, in the link colour at 600, under the sentence it followed.
+- **The issue line is the card's foot**, under a hairline.
+- **already decided, kept:** every word, the order, a raised level's white action box, and on a phone the action
+  sentence on the first screen (measured at 390 x 844 on River Lune at Devil's Bridge, a three-line title: the
+  sentence ends at 735 px and the tab bar starts at 787 px).
+
+Checked at 1,440 x 900 and on a phone: low (Lune at Devil's Bridge), moderate (Eden at Lazonby), rated poor
+(Cromwheel), no monitored overflow (Janet's Foss). Not checked: very high, a point picked on the map, Safari.
+
+**The level is two lines and a scale (8 December 2026, Ethan's pick from four mockups).** The level word is 28 px
+(26 px on a phone), down from 40 px, and "from sewage spills" sits under it at 15 px. The tint already says which
+level it is, so the words did not need to be the biggest thing on the page. The heading's words and order are the
+model's and unchanged: a screen reader still hears "Low risk from sewage spills".
+
+Under the heading, four steps (Low, Moderate, High, Very high) are filled up to the day's level, in that level's
+colour, with the day's own word in ink. The steps follow the level, not the score, because a poor rating can set
+the level whatever the score. A place with no monitored overflow has no level, so it gets no scale: an empty scale
+would read as "below low". The scale is `aria-hidden` because the heading says the same thing in words.
+
+## Tide times at the nearest gauge (8 December 2026)
+
+Ethan, 8 December 2026, on tide-v2's read ([TIDE-TIMES](TIDE-TIMES-2026-12.md)): "Yes, build it", to showing a beach
+page the nearest tide gauge's high and low water, by name and distance. The read supports times at a gauge (the model's
+tide moved by the gauge's own offset passed on unseen days at 31 of 35 national gauges and 16 of 17 Irish ones), not at
+a beach (a correction carried to another gauge 10 km away held at half of them).
+
+- **Reversing** tide-v1's and tide-v2's "nothing goes on the pages". Why: the owner judged a gauge's times, named as
+  the gauge's, useful to a swimmer planning around the tide. The verdicts stand: tide-v1 fails, tide-v2 is
+  inconclusive, and no beach's own time is shown.
+- **The section** (**new**), `<h2 id="tide-times">Tide times at the nearest gauge</h2>`, just before the tide's stream:
+  "At the Dover tide gauge, under a mile north of this beach. These are the gauge's times, not this beach's." Then one
+  row a day for the build's day and the next, dated: "Tue 8 Dec: high water about 02:10 and 14:30; low water about
+  08:20 and 20:45". Local time (Irish time in Ireland), rounded to 5 minutes, "about" before each.
+- **The note** (**new**) gives that gauge's own error on the unseen days ("typically within 6 minutes ... 9 times in 10
+  within 17"), that the correction did not carry 10 km, "Tide only: wind and air pressure move the sea too", and "It
+  says nothing about whether to swim" (**already decided**: the tide's stream note, 8 December). The readings' licence
+  (Environment Agency, Open Government Licence; Marine Institute, CC BY 4.0) and the Copernicus credit with its DOI.
+- **Distance in miles and a compass point** from the beach (**already decided**: `miles_said`, as Nearby says it).
+- **Which beaches.** A beach with a sea square within 3 km (a tide-stream fit; tide-v1's beach rule), a national or
+  Irish gauge that passed high water within 20 miles (**already decided** as a reach: Plan a swim's 20 miles; **new**
+  here), and no scored gauge of any network that failed high water within 15 km (**already decided**: tide-v1's
+  withholding rule). Low water only where the named gauge passed it and none within 15 km failed it. EA local gauges
+  are not named: their own-offset share, 24 of 37, missed the 80% bar.
+- **Gauge names.** A few network labels are changed for the page: "Howth Water Level 1" is Howth, "Bangor" is
+  "Bangor, County Down", "Newport" is "Newport, South Wales", "St Marys" is "St Mary's, Isles of Scilly" (**new**).
+- **No level, no colour, no verdict** (**already decided**).
+
+**Reach on 8 December:** 440 of the 853 beaches with a sea square: England 181 (141 with low water), Republic of
+Ireland 154, Wales 62, Scotland 30, Northern Ireland 13. 95 get nothing because a gauge within 15 km failed (Bournemouth,
+the Solent, Weymouth's harbours, south Cornwall's inlets, East Anglia's sluices, Wexford, Portrush, Millport).
+
+**Checked:** the build's times against the measured tide at six gauges from 5 to 8 December 2026, after the read's last
+day: median errors of 3 to 11 minutes at high water and 3 to 10 at low water, 5 or 6 tides each (Leith, North Shields,
+Dover, Newlyn, Milford Haven, Galway Port). `tests/test_tide_gauge.py` remakes the gauge file from the frozen files and
+checks the code's hash, the gauges, the withholding, the times and the words.
