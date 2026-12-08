@@ -5252,6 +5252,37 @@ planner), 404, print.
   built page had every section open from 620 px.
 - **Share cards** (`src/dipcast/cards.py`) still draw with the Source typefaces.
 
+### The answer is one card (8 December 2026, after the merge)
+
+Ethan, with a screenshot of a place's answer on the live site: "this area doesnt look polished". What was wrong
+(**new**, my reading of the screenshot): the dot was a brighter green than the words beside it, so the level read as
+two marks; five lines in four sizes sat loose on the page with nothing holding them; the link to places nearby ran on
+from the end of a sentence; and the issue line floated between the answer and the buttons.
+
+- **One card.** The date, the level, the reason, what to do and the issue line are on one tile, 24 px corners.
+- **Tinted with the level's colour**, 6 to 8% over white, with a border of the same colour at about a quarter. The
+  level can be read from the card before the words. The words keep their own shade. Computed contrast on the tints:
+  5.4:1 or more for the level's words (5.8:1 or more on white), 5.4:1 or more for muted text and links. A browser without `:has()` or `color-mix()` shows a white tile.
+- **The dot is the words' colour** and smaller (0.4 em), so the level is one mark.
+- **"Compare places nearby" is on its own line**, in the link colour at 600, under the sentence it followed.
+- **The issue line is the card's foot**, under a hairline.
+- **already decided, kept:** every word, the order, a raised level's white action box, and on a phone the action
+  sentence on the first screen (measured at 390 x 844 on River Lune at Devil's Bridge, a three-line title: the
+  sentence ends at 735 px and the tab bar starts at 787 px).
+
+Checked at 1,440 x 900 and on a phone: low (Lune at Devil's Bridge), moderate (Eden at Lazonby), rated poor
+(Cromwheel), no monitored overflow (Janet's Foss). Not checked: very high, a point picked on the map, Safari.
+
+**The level is two lines and a scale (8 December 2026, Ethan's pick from four mockups).** The level word is 28 px
+(26 px on a phone), down from 40 px, and "from sewage spills" sits under it at 15 px. The tint already says which
+level it is, so the words did not need to be the biggest thing on the page. The heading's words and order are the
+model's and unchanged: a screen reader still hears "Low risk from sewage spills".
+
+Under the heading, four steps (Low, Moderate, High, Very high) are filled up to the day's level, in that level's
+colour, with the day's own word in ink. The steps follow the level, not the score, because a poor rating can set
+the level whatever the score. A place with no monitored overflow has no level, so it gets no scale: an empty scale
+would read as "below low". The scale is `aria-hidden` because the heading says the same thing in words.
+
 ## Tide times at the nearest gauge (8 December 2026)
 
 Ethan, 8 December 2026, on tide-v2's read ([TIDE-TIMES](TIDE-TIMES-2026-12.md)): "Yes, build it", to showing a beach

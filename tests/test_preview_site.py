@@ -199,7 +199,7 @@ def test_the_built_pages_hold_what_the_script_would_draw(tmp_path):
     place = (tmp_path / "preview" / "spot" / "a" / "index.html").read_text()
     assert '<div id="app" data-built>' in place
     assert '<h1 id="title" tabindex="-1">River Aire, Somewhere</h1>' in place
-    assert "Moderate risk from sewage spills" in place and "Issued 13:21 ·" in place and " ago" not in place.split('<div id="app"')[1].split("<script")[0]
+    assert '<span class="lv-word">Moderate risk</span> <span class="lv-of">from sewage spills</span>' in place and "Issued 13:21 ·" in place and " ago" not in place.split('<div id="app"')[1].split("<script")[0]
     # A reader without scripts is told when the forecast was issued, and is not told the page needs JavaScript.
     assert "<p class=\"notice\">This forecast was issued on Tuesday 24 November 2026 at 13:21 UK time." in place
     assert "With JavaScript on, the page updates it and shows the other days, the map and your saved places.</p></noscript>" in place
