@@ -277,3 +277,20 @@ rate is still small: no chance and no level is supported.
 3. A wording record for a today-only order word on English beach pages, for Ethan's decision, with the switch off
    until he decides. Written with the shadow protocol, not before the delay is known.
 
+**8 December 2026: the live feed's delay is being logged (step 1 above).** `src/dipcast/gauge_feed_delay.py`, called by
+the site's builds. Once a local day, the first build at or after 06:00 Europe/London makes one request to the
+flood-monitoring API (every rainfall measure's latest reading) and writes one row for each of the 123 gauges to
+`log_gauge_feed_delay_v1` in the state database: the build's time, the gauge's latest reading time, the minutes
+between, or why there is none. It stops by itself after 30 September 2027. Nothing reaches the site.
+
+- The builds already ask this API for river levels from the runners, so no new access is needed.
+- One probe from the Mac at 01:29 UTC on 8 December, not a measurement of 06:00: 108 gauges in the feed, median
+  29 minutes behind, nine in ten within 44 minutes, one 7.7 days stale. 8 of the 123 have no telemetry reference in
+  the Hydrology API's list and 7 more were not in the feed. So about 15 of 123 gauges may have no live reading at
+  all. That is one probe; the log will say.
+- Not logged yet: whether the live feed keeps every quarter-hour of the last 72 hours. The latest reading says how
+  late the feed is, not how complete. That needs one request a gauge and belongs in the shadow protocol.
+
+The read: after 14 logged days, the share of gauges whose latest reading is at or after 05:00 local at the build,
+and the spread of the build's own time. Check by 11 January 2027. Owner: research sessions.
+
