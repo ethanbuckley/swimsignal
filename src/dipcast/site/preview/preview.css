@@ -28,6 +28,9 @@
   /* A field, the page dimmed behind a photo, and a control floating over one: the live site's. */
   --field: #fff; --scrim: rgba(27, 35, 40, .55); --float: #fff;
   --gutter: 16px;
+  /* The frame every page is laid out in, the header's mark and links on its edges (docs/DESIGN.md, "The frame fills the
+     screen", 7 December 2026). page.css writes the same 1,600 px; tests/test_site_frame.py holds the two together. */
+  --frame: 1600px;
 }
 @media (max-width: 800px) { :root { --fs-title: 30px; } }
 
@@ -85,7 +88,7 @@ button { font: inherit; color: inherit; }
 .near .textbtn { min-height: 44px; font-size: var(--fs-note); }
 .near .ic { width: 18px; height: 18px; }
 #here-note { color: var(--ink); }
-.home-body { padding: 0 var(--gutter); max-width: 1184px; margin: 0 auto; }
+.home-body { padding: 0 var(--gutter); max-width: calc(var(--frame) + 2 * var(--gutter)); margin: 0 auto; }
 .block { margin-top: 28px; }
 .block > h2, .more h2, .theplace > h2 { font: 600 var(--fs-head)/1.2 var(--font-display); }
 .block > .meta { margin-top: 8px; }
@@ -827,16 +830,26 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
   #app { padding-bottom: 0; }
   .map-slot { height: min(66vh, 640px); }
   .map-slot.place-map { height: 380px; }
-  .view-map .home-body { padding-top: 12px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 0 32px; align-items: start; }
+  /* The header's mark and links sit on the frame's edges, as the page under them does. */
+  .bar { padding-left: max(var(--gutter), calc((100% - var(--frame)) / 2)); padding-right: max(var(--gutter), calc((100% - var(--frame)) / 2)); }
+  /* The map is the window (7 December 2026): the whole width less the gutters and its key's 320 px, and the height to
+     the screen's foot less a 24 px gap; never under 480 px. It was two thirds of the 1,184 px frame and 640 px at most,
+     725 x 640 px on a 2,560 x 1,440 screen. The header and the foot go to the gutters with it. */
+  .bar:has(+ main.view-map) { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .view-map .home-body { max-width: none; padding-top: 12px; padding-bottom: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto minmax(480px, 1fr); gap: 0 32px; align-items: start; height: calc(100vh - 52px); height: calc(100dvh - 52px); }
   .view-map .home-body > .daytabs, .view-map .home-body > .notice { grid-column: 1 / -1; }
+  .view-map .mapbox, .view-map .map-slot { height: 100%; }
+  .view-map .mapbox { align-self: stretch; }
+  .view-map .map-side { align-self: stretch; overflow-y: auto; }
+  .view-map .foot { max-width: none; }
   .view-map .mapkey { flex-direction: column; gap: 6px; }
   .map-side .meta { margin-top: 16px; }
   .opening { padding: 44px var(--gutter) 36px; background-image: url(../icons/fells-wide.webp); }
-  .opening { padding-left: max(var(--gutter), calc((100% - 1120px) / 2)); padding-right: max(var(--gutter), calc((100% - 1120px) / 2)); }
+  .opening { padding-left: max(var(--gutter), calc((100% - var(--frame)) / 2)); padding-right: max(var(--gutter), calc((100% - var(--frame)) / 2)); }
   .home-body .daytabs { max-width: 560px; }
-  .areas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
+  .areas { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px 20px; }   /* four at 1,100 px, six on the full frame */
   .home-body .rows { max-width: 720px; }
-  .place { max-width: 1184px; margin: 0 auto; }
+  .place { max-width: calc(var(--frame) + 2 * var(--gutter)); margin: 0 auto; }
   .top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "hero head" "hero first" "conds first"; grid-template-rows: auto auto 1fr; gap: 0 40px; padding: 28px var(--gutter) 0; align-items: start; }
   .place:not(.has-photo) .top { grid-template-columns: minmax(0, 720px); grid-template-areas: "tools" "head" "first" "conds"; }
   .first { display: block; }
@@ -878,7 +891,27 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
   /* The place's photos two to a row there (one alone keeps the column), so the place ends near the record beside it:
      at Ilkley two photos one under the other ran about 800 px past it. */
   .place > .record + .theplace .photos { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-  .foot { max-width: 1184px; margin-left: auto; margin-right: auto; }
+  .foot { max-width: calc(var(--frame) + 2 * var(--gutter)); margin-left: auto; margin-right: auto; }
+  .foot > p { max-width: 68em; }
+}
+/* On the wider frame (7 December 2026): the home page's lists of places two to a row from 1,100 px, as Elsewhere's are,
+   and three from 1,400 px, there and in Elsewhere; nearest first along each row. Saved and Plan a swim keep their
+   720 px lists. The hairline under a list goes under each column's last place. From 1,400 px a place's conditions sit
+   under its answer, beside the photo, so the two columns end near each other: under the photo they left 350 px of
+   paper under the answer at 1,920 px. */
+@media (min-width: 1100px) {
+  .home:not(.view-plan) #results .rows { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; border-bottom: 0; }
+  .home:not(.view-plan) #results .rows > li:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }
+}
+@media (min-width: 1400px) {
+  .home:not(.view-plan) #results .rows, .nearby .rows, .nearby .outside-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home:not(.view-plan) #results .rows > li:nth-last-child(-n+3), .nearby .rows > li:nth-last-child(-n+3), .nearby .outside-list > li:nth-last-child(-n+3) { border-bottom: 1px solid var(--line); }
+  .has-photo .top { grid-template-areas: "hero head" "hero first" "hero conds"; }
+  .has-photo .conds > * { grid-column: span 3; }
+  .has-photo .conds:has(> :last-child:nth-child(3)) > *, .has-photo .conds:has(> :nth-child(5)) > :nth-child(-n+3), .has-photo .conds:has(> :nth-child(6)) > * { grid-column: span 4; }
+  .has-photo .conds:has(> :last-child:nth-child(2)) > *, .has-photo .conds:has(> :last-child:nth-child(5)) > :nth-child(n+4) { grid-column: span 6; }
+  .has-photo .conds:has(> :nth-child(7)) > :nth-child(n+4) { grid-column: span 3; }   /* seven: three, then four, as without a photo */
+  .has-photo .conds > :only-child { grid-column: 1 / -1; }
 }
 
 /* A phone's shorter place page (4 December 2026): a list under "Elsewhere" marked "cut" shows its nearest three, and
