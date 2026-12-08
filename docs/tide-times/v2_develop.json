@@ -1,0 +1,6396 @@
+{
+ "made_at": "2026-12-07T23:09:22+00:00",
+ "data": "tide-v1's twelve blocks (seen)",
+ "events_sha256": "b14400a30e691ce27c38fab15a370ac637bce5f2514013e1f7e2b7bc40a95ac1",
+ "variants": {
+  "A": {
+   "high": {
+    "sites": {
+     "E74439": {
+      "network": "national",
+      "donor": null
+     },
+     "E70339": {
+      "network": "national",
+      "donor": null
+     },
+     "E70639": {
+      "network": "national",
+      "donor": null
+     },
+     "E70739": {
+      "network": "national",
+      "donor": null
+     },
+     "E74239": {
+      "network": "national",
+      "donor": null
+     },
+     "E70839": {
+      "network": "national",
+      "donor": null
+     },
+     "021999": {
+      "network": "ea",
+      "donor": null
+     },
+     "E74039": {
+      "network": "national",
+      "donor": null
+     },
+     "Malin Head - Portmore Pier": {
+      "network": "ie",
+      "donor": [
+       [
+        "Buncranna",
+        28.5
+       ]
+      ],
+      "carried": -5.6,
+      "own": -4.75,
+      "median_abs": 7.4,
+      "p90_abs": 23.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73939": {
+      "network": "national",
+      "donor": [
+       [
+        "Malin Head - Portmore Pier",
+        47.2
+       ]
+      ],
+      "carried": -4.8,
+      "own": 10.39,
+      "median_abs": 16.7,
+      "p90_abs": 40.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "022999": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70939",
+        13.9
+       ]
+      ],
+      "carried": -22.3,
+      "own": -21.4,
+      "median_abs": 4.9,
+      "p90_abs": 17.2,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Buncranna": {
+      "network": "ie",
+      "donor": [
+       [
+        "Malin Head - Portmore Pier",
+        28.5
+       ]
+      ],
+      "carried": -4.8,
+      "own": -5.59,
+      "median_abs": 6.3,
+      "p90_abs": 22.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E70939": {
+      "network": "national",
+      "donor": [
+       [
+        "022999",
+        13.9
+       ]
+      ],
+      "carried": -21.4,
+      "own": -22.3,
+      "median_abs": 5.3,
+      "p90_abs": 16.0,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Aranmore Island - Leabgarrow": {
+      "network": "ie",
+      "donor": [
+       [
+        "Killybegs Port",
+        39.9
+       ]
+      ],
+      "carried": -10.8,
+      "own": -6.51,
+      "median_abs": 7.6,
+      "p90_abs": 21.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73739": {
+      "network": "national",
+      "donor": [
+       [
+        "E73839",
+        40.5
+       ]
+      ],
+      "carried": -15.3,
+      "own": -2.7,
+      "median_abs": 12.8,
+      "p90_abs": 23.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73839": {
+      "network": "national",
+      "donor": [
+       [
+        "E73739",
+        40.5
+       ]
+      ],
+      "carried": -2.7,
+      "own": -15.29,
+      "median_abs": 13.4,
+      "p90_abs": 25.9,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E73624": {
+      "network": "national",
+      "donor": null
+     },
+     "Killybegs Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Sligo",
+        38.3
+       ]
+      ],
+      "carried": -16.9,
+      "own": -10.84,
+      "median_abs": 8.3,
+      "p90_abs": 19.5,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71039": {
+      "network": "national",
+      "donor": null
+     },
+     "Sligo": {
+      "network": "ie",
+      "donor": [
+       [
+        "Killybegs Port",
+        38.3
+       ]
+      ],
+      "carried": -10.8,
+      "own": -16.88,
+      "median_abs": 8.2,
+      "p90_abs": 21.4,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Ballyglass Harbour": {
+      "network": "ie",
+      "donor": null
+     },
+     "E73539": {
+      "network": "national",
+      "donor": null
+     },
+     "E73424": {
+      "network": "national",
+      "donor": null
+     },
+     "Roonagh Pier": {
+      "network": "ie",
+      "donor": null
+     },
+     "E71139": {
+      "network": "national",
+      "donor": [
+       [
+        "L3370",
+        20.3
+       ]
+      ],
+      "carried": -20.7,
+      "own": -40.19,
+      "median_abs": 19.6,
+      "p90_abs": 35.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Skerries Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Howth Water Level 1",
+        21.7
+       ]
+      ],
+      "carried": -4.4,
+      "own": -4.72,
+      "median_abs": 6.3,
+      "p90_abs": 15.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "L3370": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71139",
+        20.3
+       ]
+      ],
+      "carried": -40.2,
+      "own": -20.71,
+      "median_abs": 19.6,
+      "p90_abs": 30.9,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Howth Water Level 1": {
+      "network": "ie",
+      "donor": [
+       [
+        "Dublin Port",
+        11.4
+       ]
+      ],
+      "carried": -4.2,
+      "own": -4.44,
+      "median_abs": 6.1,
+      "p90_abs": 15.4,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Dublin Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Howth Water Level 1",
+        11.4
+       ]
+      ],
+      "carried": -4.4,
+      "own": -4.24,
+      "median_abs": 6.1,
+      "p90_abs": 15.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73339": {
+      "network": "national",
+      "donor": null
+     },
+     "E70539": {
+      "network": "national",
+      "donor": null
+     },
+     "AN-BOYG": {
+      "network": "ea",
+      "donor": [
+       [
+        "E1631",
+        11.9
+       ]
+      ],
+      "carried": -4.9,
+      "own": -4.98,
+      "median_abs": 6.2,
+      "p90_abs": 23.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Galway Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Inishmore",
+        44.5
+       ]
+      ],
+      "carried": -1.7,
+      "own": -4.02,
+      "median_abs": 6.4,
+      "p90_abs": 19.0,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E1631": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-BURG",
+        10.3
+       ]
+      ],
+      "carried": -2.7,
+      "own": -4.94,
+      "median_abs": 7.0,
+      "p90_abs": 22.0,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Inishmore": {
+      "network": "ie",
+      "donor": [
+       [
+        "Galway Port",
+        44.5
+       ]
+      ],
+      "carried": -4.0,
+      "own": -1.72,
+      "median_abs": 5.3,
+      "p90_abs": 15.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "AN-BURG": {
+      "network": "ea",
+      "donor": [
+       [
+        "E1631",
+        10.3
+       ]
+      ],
+      "carried": -4.9,
+      "own": -2.67,
+      "median_abs": 8.6,
+      "p90_abs": 32.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71239": {
+      "network": "national",
+      "donor": [
+       [
+        "E24816",
+        46.2
+       ]
+      ],
+      "carried": -89.6,
+      "own": -6.17,
+      "median_abs": 83.4,
+      "p90_abs": 95.7,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E2081": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-BURG",
+        28.0
+       ]
+      ],
+      "carried": -2.7,
+      "own": -4.37,
+      "median_abs": 9.4,
+      "p90_abs": 54.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Kilrush Lough": {
+      "network": "ie",
+      "donor": null
+     },
+     "E24816": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-YARM",
+        4.0
+       ]
+      ],
+      "carried": -39.4,
+      "own": -89.6,
+      "median_abs": 50.2,
+      "p90_abs": 93.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "AN-YARM": {
+      "network": "ea",
+      "donor": [
+       [
+        "E24816",
+        4.0
+       ]
+      ],
+      "carried": -89.6,
+      "own": -39.39,
+      "median_abs": 50.2,
+      "p90_abs": 76.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E70039": {
+      "network": "national",
+      "donor": [
+       [
+        "AN-YARM",
+        11.0
+       ]
+      ],
+      "carried": -39.4,
+      "own": -19.26,
+      "median_abs": 21.6,
+      "p90_abs": 41.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Wexford Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Rosslare",
+        12.6
+       ]
+      ],
+      "carried": -10.7,
+      "own": -33.68,
+      "median_abs": 25.8,
+      "p90_abs": 55.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E42196": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70039",
+        18.3
+       ]
+      ],
+      "carried": -19.3,
+      "own": -44.64,
+      "median_abs": 25.7,
+      "p90_abs": 56.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Rosslare": {
+      "network": "ie",
+      "donor": [
+       [
+        "Wexford Harbour",
+        12.6
+       ]
+      ],
+      "carried": -33.7,
+      "own": -10.7,
+      "median_abs": 24.6,
+      "p90_abs": 52.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Dunmore East Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Wexford Harbour",
+        42.0
+       ]
+      ],
+      "carried": -33.7,
+      "own": -13.3,
+      "median_abs": 20.4,
+      "p90_abs": 38.5,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E24826": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71439",
+        23.2
+       ]
+      ],
+      "carried": -15.1,
+      "own": -73.26,
+      "median_abs": 58.1,
+      "p90_abs": 76.9,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E73139": {
+      "network": "national",
+      "donor": [
+       [
+        "E73039",
+        34.3
+       ]
+      ],
+      "carried": -9.7,
+      "own": -5.52,
+      "median_abs": 5.3,
+      "p90_abs": 18.5,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71439": {
+      "network": "national",
+      "donor": [
+       [
+        "E43214",
+        16.2
+       ]
+      ],
+      "carried": -7.0,
+      "own": -15.12,
+      "median_abs": 11.0,
+      "p90_abs": 24.0,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Ballycotton Harbour": {
+      "network": "ie",
+      "donor": null
+     },
+     "E43214": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-CLAC",
+        5.0
+       ]
+      ],
+      "carried": -2.6,
+      "own": -6.97,
+      "median_abs": 11.3,
+      "p90_abs": 66.7,
+      "pass": false,
+      "v1_pass": false
+     },
+     "AN-CLAC": {
+      "network": "ea",
+      "donor": [
+       [
+        "E43214",
+        5.0
+       ]
+      ],
+      "carried": -7.0,
+      "own": -2.6,
+      "median_abs": 8.7,
+      "p90_abs": 22.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73039": {
+      "network": "national",
+      "donor": [
+       [
+        "E73139",
+        34.3
+       ]
+      ],
+      "carried": -5.5,
+      "own": -9.74,
+      "median_abs": 6.6,
+      "p90_abs": 14.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "531191": {
+      "network": "ea",
+      "donor": [
+       [
+        "53118",
+        16.9
+       ]
+      ],
+      "carried": 5.1,
+      "own": -11.3,
+      "median_abs": 18.1,
+      "p90_abs": 36.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E72839": {
+      "network": "national",
+      "donor": [
+       [
+        "E72639",
+        18.8
+       ]
+      ],
+      "carried": 6.0,
+      "own": 4.73,
+      "median_abs": 7.3,
+      "p90_abs": 19.4,
+      "pass": true,
+      "v1_pass": true
+     },
+     "0019": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71539",
+        7.8
+       ]
+      ],
+      "carried": -19.1,
+      "own": -17.55,
+      "median_abs": 8.6,
+      "p90_abs": 21.4,
+      "pass": true,
+      "v1_pass": false
+     },
+     "53118": {
+      "network": "ea",
+      "donor": [
+       [
+        "E72639",
+        1.2
+       ]
+      ],
+      "carried": 6.0,
+      "own": 5.11,
+      "median_abs": 8.0,
+      "p90_abs": 22.9,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E72639": {
+      "network": "national",
+      "donor": [
+       [
+        "53118",
+        1.2
+       ]
+      ],
+      "carried": 5.1,
+      "own": 6.02,
+      "median_abs": 7.9,
+      "p90_abs": 22.9,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71539": {
+      "network": "national",
+      "donor": [
+       [
+        "0019",
+        7.8
+       ]
+      ],
+      "carried": -17.6,
+      "own": -19.13,
+      "median_abs": 8.6,
+      "p90_abs": 20.8,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E72439": {
+      "network": "national",
+      "donor": null
+     },
+     "E72539": {
+      "network": "national",
+      "donor": [
+       [
+        "E72839",
+        39.0
+       ]
+      ],
+      "carried": 4.7,
+      "own": 3.93,
+      "median_abs": 6.2,
+      "p90_abs": 18.9,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71639": {
+      "network": "national",
+      "donor": null
+     },
+     "E12672": {
+      "network": "ea",
+      "donor": [
+       [
+        "E15040",
+        9.5
+       ]
+      ],
+      "carried": 39.4,
+      "own": 35.39,
+      "median_abs": 33.4,
+      "p90_abs": 72.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E8980": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71739",
+        22.1
+       ]
+      ],
+      "carried": -3.0,
+      "own": -1.39,
+      "median_abs": 5.8,
+      "p90_abs": 16.9,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E7290": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71739",
+        21.4
+       ]
+      ],
+      "carried": -3.0,
+      "own": -1.95,
+      "median_abs": 5.9,
+      "p90_abs": 17.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71839": {
+      "network": "national",
+      "donor": [
+       [
+        "E14993",
+        12.1
+       ]
+      ],
+      "carried": 10.2,
+      "own": 19.73,
+      "median_abs": 15.0,
+      "p90_abs": 27.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71739": {
+      "network": "national",
+      "donor": [
+       [
+        "E7290",
+        21.4
+       ]
+      ],
+      "carried": -1.9,
+      "own": -3.01,
+      "median_abs": 4.5,
+      "p90_abs": 13.7,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E15040": {
+      "network": "ea",
+      "donor": [
+       [
+        "E12672",
+        9.5
+       ]
+      ],
+      "carried": 35.4,
+      "own": 39.38,
+      "median_abs": 30.5,
+      "p90_abs": 54.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "43106": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71939",
+        7.4
+       ]
+      ],
+      "carried": -14.9,
+      "own": -56.84,
+      "median_abs": 44.9,
+      "p90_abs": 92.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71939": {
+      "network": "national",
+      "donor": [
+       [
+        "43106",
+        7.4
+       ]
+      ],
+      "carried": -56.8,
+      "own": -14.93,
+      "median_abs": 43.9,
+      "p90_abs": 84.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44105": {
+      "network": "ea",
+      "donor": [
+       [
+        "E72039",
+        25.0
+       ]
+      ],
+      "carried": -2.0,
+      "own": -4.57,
+      "median_abs": 7.3,
+      "p90_abs": 27.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E14980": {
+      "network": "ea",
+      "donor": [
+       [
+        "E15040",
+        15.9
+       ]
+      ],
+      "carried": 39.4,
+      "own": 50.75,
+      "median_abs": 51.5,
+      "p90_abs": 90.7,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E14993": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71839",
+        12.1
+       ]
+      ],
+      "carried": 19.7,
+      "own": 10.21,
+      "median_abs": 10.7,
+      "p90_abs": 31.3,
+      "pass": false,
+      "v1_pass": true
+     },
+     "45127": {
+      "network": "ea",
+      "donor": [
+       [
+        "46121",
+        9.6
+       ]
+      ],
+      "carried": -13.8,
+      "own": -19.85,
+      "median_abs": 8.8,
+      "p90_abs": 21.8,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E72039": {
+      "network": "national",
+      "donor": [
+       [
+        "44106",
+        4.3
+       ]
+      ],
+      "carried": -18.3,
+      "own": -1.99,
+      "median_abs": 18.6,
+      "p90_abs": 45.9,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44106": {
+      "network": "ea",
+      "donor": [
+       [
+        "44134",
+        1.0
+       ]
+      ],
+      "carried": 46.0,
+      "own": -18.34,
+      "median_abs": 64.3,
+      "p90_abs": 82.6,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44134": {
+      "network": "ea",
+      "donor": [
+       [
+        "44111",
+        0.3
+       ]
+      ],
+      "carried": -144.4,
+      "own": 45.96,
+      "median_abs": 190.4,
+      "p90_abs": 278.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44111": {
+      "network": "ea",
+      "donor": [
+       [
+        "44134",
+        0.3
+       ]
+      ],
+      "carried": 46.0,
+      "own": -144.39,
+      "median_abs": 190.3,
+      "p90_abs": 200.6,
+      "pass": false,
+      "v1_pass": false
+     },
+     "46121": {
+      "network": "ea",
+      "donor": [
+       [
+        "45127",
+        9.6
+       ]
+      ],
+      "carried": -19.9,
+      "own": -13.84,
+      "median_abs": 7.7,
+      "p90_abs": 25.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "49116": {
+      "network": "ea",
+      "donor": [
+       [
+        "48146",
+        30.0
+       ]
+      ],
+      "carried": -19.4,
+      "own": -20.33,
+      "median_abs": 6.1,
+      "p90_abs": 14.7,
+      "pass": true,
+      "v1_pass": false
+     },
+     "TORQ": {
+      "network": "ea",
+      "donor": [
+       [
+        "46121",
+        9.8
+       ]
+      ],
+      "carried": -13.8,
+      "own": -17.83,
+      "median_abs": 7.8,
+      "p90_abs": 23.1,
+      "pass": true,
+      "v1_pass": false
+     },
+     "46154": {
+      "network": "ea",
+      "donor": [
+       [
+        "TORQ",
+        12.5
+       ]
+      ],
+      "carried": -17.8,
+      "own": -11.4,
+      "median_abs": 9.7,
+      "p90_abs": 26.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "48184": {
+      "network": "ea",
+      "donor": [
+       [
+        "48146",
+        11.7
+       ]
+      ],
+      "carried": -19.4,
+      "own": -34.96,
+      "median_abs": 17.6,
+      "p90_abs": 55.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "48146": {
+      "network": "ea",
+      "donor": [
+       [
+        "48184",
+        11.7
+       ]
+      ],
+      "carried": -35.0,
+      "own": -19.41,
+      "median_abs": 16.9,
+      "p90_abs": 77.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "46163": {
+      "network": "ea",
+      "donor": [
+       [
+        "46154",
+        18.7
+       ]
+      ],
+      "carried": -11.4,
+      "own": -7.2,
+      "median_abs": 5.9,
+      "p90_abs": 23.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "48160": {
+      "network": "ea",
+      "donor": [
+       [
+        "48112",
+        4.9
+       ]
+      ],
+      "carried": -8.5,
+      "own": -6.88,
+      "median_abs": 5.4,
+      "p90_abs": 21.0,
+      "pass": true,
+      "v1_pass": true
+     },
+     "48112": {
+      "network": "ea",
+      "donor": [
+       [
+        "48160",
+        4.9
+       ]
+      ],
+      "carried": -6.9,
+      "own": -8.54,
+      "median_abs": 5.0,
+      "p90_abs": 13.3,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E72239": {
+      "network": "national",
+      "donor": [
+       [
+        "48112",
+        12.8
+       ]
+      ],
+      "carried": -8.5,
+      "own": -6.06,
+      "median_abs": 4.9,
+      "p90_abs": 17.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E72339": {
+      "network": "national",
+      "donor": null
+     }
+    },
+    "by_network": {
+     "national": {
+      "scored": 19,
+      "no_donor": 16,
+      "pass": 12,
+      "v1_pass_same_sites": 9
+     },
+     "ea": {
+      "scored": 36,
+      "no_donor": 1,
+      "pass": 17,
+      "v1_pass_same_sites": 13
+     },
+     "ie": {
+      "scored": 13,
+      "no_donor": 4,
+      "pass": 10,
+      "v1_pass_same_sites": 10
+     }
+    }
+   },
+   "low": {
+    "sites": {
+     "E74439": {
+      "network": "national",
+      "donor": null
+     },
+     "E70339": {
+      "network": "national",
+      "donor": null
+     },
+     "E70639": {
+      "network": "national",
+      "donor": null
+     },
+     "E70739": {
+      "network": "national",
+      "donor": null
+     },
+     "E74239": {
+      "network": "national",
+      "donor": null
+     },
+     "E70839": {
+      "network": "national",
+      "donor": null
+     },
+     "021999": {
+      "network": "ea",
+      "donor": null
+     },
+     "E74039": {
+      "network": "national",
+      "donor": null
+     },
+     "Malin Head - Portmore Pier": {
+      "network": "ie",
+      "donor": [
+       [
+        "Buncranna",
+        28.5
+       ]
+      ],
+      "carried": 0.2,
+      "own": -1.14,
+      "median_abs": 6.0,
+      "p90_abs": 22.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73939": {
+      "network": "national",
+      "donor": [
+       [
+        "Malin Head - Portmore Pier",
+        47.2
+       ]
+      ],
+      "carried": -1.1,
+      "own": -2.86,
+      "median_abs": 11.0,
+      "p90_abs": 46.6,
+      "pass": false,
+      "v1_pass": false
+     },
+     "022999": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70939",
+        13.9
+       ]
+      ],
+      "carried": -12.9,
+      "own": -13.23,
+      "median_abs": 5.7,
+      "p90_abs": 17.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Buncranna": {
+      "network": "ie",
+      "donor": [
+       [
+        "Malin Head - Portmore Pier",
+        28.5
+       ]
+      ],
+      "carried": -1.1,
+      "own": 0.19,
+      "median_abs": 6.1,
+      "p90_abs": 18.5,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E70939": {
+      "network": "national",
+      "donor": [
+       [
+        "022999",
+        13.9
+       ]
+      ],
+      "carried": -13.2,
+      "own": -12.93,
+      "median_abs": 5.4,
+      "p90_abs": 16.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Aranmore Island - Leabgarrow": {
+      "network": "ie",
+      "donor": [
+       [
+        "Killybegs Port",
+        39.9
+       ]
+      ],
+      "carried": -8.8,
+      "own": -2.64,
+      "median_abs": 8.1,
+      "p90_abs": 19.4,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73739": {
+      "network": "national",
+      "donor": [
+       [
+        "E73839",
+        40.5
+       ]
+      ],
+      "carried": -14.0,
+      "own": -15.22,
+      "median_abs": 7.2,
+      "p90_abs": 17.5,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E73839": {
+      "network": "national",
+      "donor": [
+       [
+        "E73739",
+        40.5
+       ]
+      ],
+      "carried": -15.2,
+      "own": -13.96,
+      "median_abs": 6.6,
+      "p90_abs": 19.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73624": {
+      "network": "national",
+      "donor": null
+     },
+     "Killybegs Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Sligo",
+        38.3
+       ]
+      ],
+      "carried": -12.5,
+      "own": -8.8,
+      "median_abs": 7.3,
+      "p90_abs": 22.3,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71039": {
+      "network": "national",
+      "donor": null
+     },
+     "Sligo": {
+      "network": "ie",
+      "donor": [
+       [
+        "Killybegs Port",
+        38.3
+       ]
+      ],
+      "carried": -8.8,
+      "own": -12.46,
+      "median_abs": 7.8,
+      "p90_abs": 22.0,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Ballyglass Harbour": {
+      "network": "ie",
+      "donor": null
+     },
+     "E73539": {
+      "network": "national",
+      "donor": null
+     },
+     "E73424": {
+      "network": "national",
+      "donor": null
+     },
+     "Roonagh Pier": {
+      "network": "ie",
+      "donor": null
+     },
+     "E71139": {
+      "network": "national",
+      "donor": [
+       [
+        "L3370",
+        20.3
+       ]
+      ],
+      "carried": -11.7,
+      "own": -10.78,
+      "median_abs": 7.6,
+      "p90_abs": 22.4,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Skerries Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Howth Water Level 1",
+        21.7
+       ]
+      ],
+      "carried": -8.2,
+      "own": -9.9,
+      "median_abs": 5.5,
+      "p90_abs": 14.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "L3370": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71139",
+        20.3
+       ]
+      ],
+      "carried": -10.8,
+      "own": -11.65,
+      "median_abs": 6.2,
+      "p90_abs": 20.4,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Howth Water Level 1": {
+      "network": "ie",
+      "donor": [
+       [
+        "Dublin Port",
+        11.4
+       ]
+      ],
+      "carried": -7.9,
+      "own": -8.24,
+      "median_abs": 5.3,
+      "p90_abs": 14.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Dublin Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Howth Water Level 1",
+        11.4
+       ]
+      ],
+      "carried": -8.2,
+      "own": -7.86,
+      "median_abs": 5.7,
+      "p90_abs": 15.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73339": {
+      "network": "national",
+      "donor": null
+     },
+     "E70539": {
+      "network": "national",
+      "donor": null
+     },
+     "AN-BOYG": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-BURG",
+        21.3
+       ]
+      ],
+      "carried": 10.0,
+      "own": 2.54,
+      "median_abs": 90.9,
+      "p90_abs": 146.6,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Galway Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Inishmore",
+        44.5
+       ]
+      ],
+      "carried": 0.6,
+      "own": 3.54,
+      "median_abs": 7.8,
+      "p90_abs": 21.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Inishmore": {
+      "network": "ie",
+      "donor": [
+       [
+        "Galway Port",
+        44.5
+       ]
+      ],
+      "carried": 3.5,
+      "own": 0.62,
+      "median_abs": 6.2,
+      "p90_abs": 16.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "AN-BURG": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-BOYG",
+        21.3
+       ]
+      ],
+      "carried": 2.5,
+      "own": 9.98,
+      "median_abs": 73.7,
+      "p90_abs": 136.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71239": {
+      "network": "national",
+      "donor": [
+       [
+        "E24816",
+        46.2
+       ]
+      ],
+      "carried": -38.0,
+      "own": 3.9,
+      "median_abs": 41.9,
+      "p90_abs": 55.7,
+      "pass": false,
+      "v1_pass": true
+     },
+     "Kilrush Lough": {
+      "network": "ie",
+      "donor": null
+     },
+     "E24816": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-YARM",
+        4.0
+       ]
+      ],
+      "carried": -15.4,
+      "own": -38.03,
+      "median_abs": 23.1,
+      "p90_abs": 47.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "AN-YARM": {
+      "network": "ea",
+      "donor": [
+       [
+        "E24816",
+        4.0
+       ]
+      ],
+      "carried": -38.0,
+      "own": -15.44,
+      "median_abs": 24.0,
+      "p90_abs": 42.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E70039": {
+      "network": "national",
+      "donor": [
+       [
+        "AN-YARM",
+        11.0
+       ]
+      ],
+      "carried": -15.4,
+      "own": -10.48,
+      "median_abs": 9.6,
+      "p90_abs": 28.0,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Wexford Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Rosslare",
+        12.6
+       ]
+      ],
+      "carried": -6.0,
+      "own": -78.34,
+      "median_abs": 72.3,
+      "p90_abs": 111.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E42196": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70039",
+        18.3
+       ]
+      ],
+      "carried": -10.5,
+      "own": -36.96,
+      "median_abs": 26.7,
+      "p90_abs": 43.9,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Rosslare": {
+      "network": "ie",
+      "donor": [
+       [
+        "Wexford Harbour",
+        12.6
+       ]
+      ],
+      "carried": -78.3,
+      "own": -6.01,
+      "median_abs": 72.3,
+      "p90_abs": 99.1,
+      "pass": false,
+      "v1_pass": true
+     },
+     "Dunmore East Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Wexford Harbour",
+        42.0
+       ]
+      ],
+      "carried": -78.3,
+      "own": -4.78,
+      "median_abs": 73.6,
+      "p90_abs": 87.8,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E24826": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71439",
+        23.2
+       ]
+      ],
+      "carried": -17.9,
+      "own": -118.13,
+      "median_abs": 100.2,
+      "p90_abs": 122.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E73139": {
+      "network": "national",
+      "donor": [
+       [
+        "E73039",
+        34.3
+       ]
+      ],
+      "carried": -9.2,
+      "own": -6.39,
+      "median_abs": 7.7,
+      "p90_abs": 23.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71439": {
+      "network": "national",
+      "donor": [
+       [
+        "E43214",
+        16.2
+       ]
+      ],
+      "carried": -15.5,
+      "own": -17.94,
+      "median_abs": 8.7,
+      "p90_abs": 22.2,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Ballycotton Harbour": {
+      "network": "ie",
+      "donor": null
+     },
+     "E43214": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-CLAC",
+        5.0
+       ]
+      ],
+      "carried": -7.6,
+      "own": -15.46,
+      "median_abs": 53.2,
+      "p90_abs": 105.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "AN-CLAC": {
+      "network": "ea",
+      "donor": [
+       [
+        "E43214",
+        5.0
+       ]
+      ],
+      "carried": -15.5,
+      "own": -7.62,
+      "median_abs": 9.7,
+      "p90_abs": 27.9,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73039": {
+      "network": "national",
+      "donor": [
+       [
+        "E73139",
+        34.3
+       ]
+      ],
+      "carried": -6.4,
+      "own": -9.18,
+      "median_abs": 5.6,
+      "p90_abs": 15.7,
+      "pass": true,
+      "v1_pass": true
+     },
+     "531191": {
+      "network": "ea",
+      "donor": [
+       [
+        "E72639",
+        18.0
+       ]
+      ],
+      "carried": 28.6,
+      "own": 37.53,
+      "median_abs": 85.7,
+      "p90_abs": 141.7,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E72839": {
+      "network": "national",
+      "donor": [
+       [
+        "E72639",
+        18.8
+       ]
+      ],
+      "carried": 28.6,
+      "own": 14.76,
+      "median_abs": 16.8,
+      "p90_abs": 34.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "0019": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71539",
+        7.8
+       ]
+      ],
+      "carried": 1.2,
+      "own": -0.34,
+      "median_abs": 9.9,
+      "p90_abs": 26.7,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E72639": {
+      "network": "national",
+      "donor": [
+       [
+        "531191",
+        18.0
+       ]
+      ],
+      "carried": 37.5,
+      "own": 28.56,
+      "median_abs": 11.8,
+      "p90_abs": 29.2,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E71539": {
+      "network": "national",
+      "donor": [
+       [
+        "0019",
+        7.8
+       ]
+      ],
+      "carried": -0.3,
+      "own": 1.21,
+      "median_abs": 9.1,
+      "p90_abs": 27.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E72439": {
+      "network": "national",
+      "donor": null
+     },
+     "E72539": {
+      "network": "national",
+      "donor": [
+       [
+        "E72839",
+        39.0
+       ]
+      ],
+      "carried": 14.8,
+      "own": 6.32,
+      "median_abs": 11.5,
+      "p90_abs": 23.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71639": {
+      "network": "national",
+      "donor": null
+     },
+     "E12672": {
+      "network": "ea",
+      "donor": [
+       [
+        "E15040",
+        9.5
+       ]
+      ],
+      "carried": 16.7,
+      "own": 16.76,
+      "median_abs": 8.7,
+      "p90_abs": 34.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71839": {
+      "network": "national",
+      "donor": [
+       [
+        "E14993",
+        12.1
+       ]
+      ],
+      "carried": -4.3,
+      "own": 9.34,
+      "median_abs": 13.8,
+      "p90_abs": 37.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71739": {
+      "network": "national",
+      "donor": null
+     },
+     "E15040": {
+      "network": "ea",
+      "donor": [
+       [
+        "E12672",
+        9.5
+       ]
+      ],
+      "carried": 16.8,
+      "own": 16.73,
+      "median_abs": 8.3,
+      "p90_abs": 32.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "43106": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71939",
+        7.4
+       ]
+      ],
+      "carried": -5.2,
+      "own": -84.49,
+      "median_abs": 80.5,
+      "p90_abs": 106.9,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71939": {
+      "network": "national",
+      "donor": [
+       [
+        "43106",
+        7.4
+       ]
+      ],
+      "carried": -84.5,
+      "own": -5.18,
+      "median_abs": 79.3,
+      "p90_abs": 105.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E14980": {
+      "network": "ea",
+      "donor": [
+       [
+        "E15040",
+        15.9
+       ]
+      ],
+      "carried": 16.7,
+      "own": 7.42,
+      "median_abs": 13.5,
+      "p90_abs": 28.1,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E14993": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71839",
+        12.1
+       ]
+      ],
+      "carried": 9.3,
+      "own": -4.29,
+      "median_abs": 15.7,
+      "p90_abs": 31.7,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E72039": {
+      "network": "national",
+      "donor": [
+       [
+        "44106",
+        4.3
+       ]
+      ],
+      "carried": 3.0,
+      "own": -7.93,
+      "median_abs": 15.0,
+      "p90_abs": 33.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44106": {
+      "network": "ea",
+      "donor": [
+       [
+        "E72039",
+        4.3
+       ]
+      ],
+      "carried": -7.9,
+      "own": 3.02,
+      "median_abs": 12.3,
+      "p90_abs": 38.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "49116": {
+      "network": "ea",
+      "donor": [
+       [
+        "48184",
+        31.4
+       ]
+      ],
+      "carried": -38.9,
+      "own": 22.96,
+      "median_abs": 100.0,
+      "p90_abs": 179.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "TORQ": {
+      "network": "ea",
+      "donor": [
+       [
+        "46154",
+        12.5
+       ]
+      ],
+      "carried": -21.4,
+      "own": -28.56,
+      "median_abs": 10.3,
+      "p90_abs": 23.3,
+      "pass": true,
+      "v1_pass": false
+     },
+     "46154": {
+      "network": "ea",
+      "donor": [
+       [
+        "TORQ",
+        12.5
+       ]
+      ],
+      "carried": -28.6,
+      "own": -21.35,
+      "median_abs": 8.0,
+      "p90_abs": 29.6,
+      "pass": true,
+      "v1_pass": false
+     },
+     "48184": {
+      "network": "ea",
+      "donor": [
+       [
+        "49116",
+        31.4
+       ]
+      ],
+      "carried": 23.0,
+      "own": -38.91,
+      "median_abs": 61.9,
+      "p90_abs": 112.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "46163": {
+      "network": "ea",
+      "donor": [
+       [
+        "46154",
+        18.7
+       ]
+      ],
+      "carried": -21.4,
+      "own": -67.81,
+      "median_abs": 50.1,
+      "p90_abs": 81.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E72239": {
+      "network": "national",
+      "donor": null
+     },
+     "E72339": {
+      "network": "national",
+      "donor": null
+     }
+    },
+    "by_network": {
+     "national": {
+      "scored": 17,
+      "no_donor": 18,
+      "pass": 11,
+      "v1_pass_same_sites": 8
+     },
+     "ea": {
+      "scored": 23,
+      "no_donor": 1,
+      "pass": 7,
+      "v1_pass_same_sites": 5
+     },
+     "ie": {
+      "scored": 13,
+      "no_donor": 4,
+      "pass": 10,
+      "v1_pass_same_sites": 12
+     }
+    }
+   }
+  },
+  "B": {
+   "high": {
+    "sites": {
+     "E74439": {
+      "network": "national",
+      "donor": null
+     },
+     "E70339": {
+      "network": "national",
+      "donor": null
+     },
+     "E70639": {
+      "network": "national",
+      "donor": null
+     },
+     "E70739": {
+      "network": "national",
+      "donor": null
+     },
+     "E74239": {
+      "network": "national",
+      "donor": null
+     },
+     "E70839": {
+      "network": "national",
+      "donor": null
+     },
+     "021999": {
+      "network": "ea",
+      "donor": null
+     },
+     "E74039": {
+      "network": "national",
+      "donor": null
+     },
+     "Malin Head - Portmore Pier": {
+      "network": "ie",
+      "donor": [
+       [
+        "Buncranna",
+        28.5
+       ],
+       [
+        "E73939",
+        47.2
+       ]
+      ],
+      "carried": 0.4,
+      "own": -4.75,
+      "median_abs": 9.7,
+      "p90_abs": 24.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73939": {
+      "network": "national",
+      "donor": [
+       [
+        "Malin Head - Portmore Pier",
+        47.2
+       ]
+      ],
+      "carried": -4.8,
+      "own": 10.39,
+      "median_abs": 16.7,
+      "p90_abs": 40.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "022999": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70939",
+        13.9
+       ]
+      ],
+      "carried": -22.3,
+      "own": -21.4,
+      "median_abs": 4.9,
+      "p90_abs": 17.2,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Buncranna": {
+      "network": "ie",
+      "donor": [
+       [
+        "Malin Head - Portmore Pier",
+        28.5
+       ]
+      ],
+      "carried": -4.8,
+      "own": -5.59,
+      "median_abs": 6.3,
+      "p90_abs": 22.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E70939": {
+      "network": "national",
+      "donor": [
+       [
+        "022999",
+        13.9
+       ]
+      ],
+      "carried": -21.4,
+      "own": -22.3,
+      "median_abs": 5.3,
+      "p90_abs": 16.0,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Aranmore Island - Leabgarrow": {
+      "network": "ie",
+      "donor": [
+       [
+        "Killybegs Port",
+        39.9
+       ]
+      ],
+      "carried": -10.8,
+      "own": -6.51,
+      "median_abs": 7.6,
+      "p90_abs": 21.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73739": {
+      "network": "national",
+      "donor": [
+       [
+        "E73839",
+        40.5
+       ]
+      ],
+      "carried": -15.3,
+      "own": -2.7,
+      "median_abs": 12.8,
+      "p90_abs": 23.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73839": {
+      "network": "national",
+      "donor": [
+       [
+        "E73739",
+        40.5
+       ]
+      ],
+      "carried": -2.7,
+      "own": -15.29,
+      "median_abs": 13.4,
+      "p90_abs": 25.9,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E73624": {
+      "network": "national",
+      "donor": null
+     },
+     "Killybegs Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Sligo",
+        38.3
+       ],
+       [
+        "Aranmore Island - Leabgarrow",
+        39.9
+       ]
+      ],
+      "carried": -11.8,
+      "own": -10.84,
+      "median_abs": 7.2,
+      "p90_abs": 16.4,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71039": {
+      "network": "national",
+      "donor": null
+     },
+     "Sligo": {
+      "network": "ie",
+      "donor": [
+       [
+        "Killybegs Port",
+        38.3
+       ]
+      ],
+      "carried": -10.8,
+      "own": -16.88,
+      "median_abs": 8.2,
+      "p90_abs": 21.4,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Ballyglass Harbour": {
+      "network": "ie",
+      "donor": null
+     },
+     "E73539": {
+      "network": "national",
+      "donor": null
+     },
+     "E73424": {
+      "network": "national",
+      "donor": null
+     },
+     "Roonagh Pier": {
+      "network": "ie",
+      "donor": null
+     },
+     "E71139": {
+      "network": "national",
+      "donor": [
+       [
+        "L3370",
+        20.3
+       ],
+       [
+        "AN-BOYG",
+        49.3
+       ]
+      ],
+      "carried": -16.1,
+      "own": -40.19,
+      "median_abs": 24.2,
+      "p90_abs": 39.6,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Skerries Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Howth Water Level 1",
+        21.7
+       ],
+       [
+        "Dublin Port",
+        27.7
+       ]
+      ],
+      "carried": -4.4,
+      "own": -4.72,
+      "median_abs": 6.2,
+      "p90_abs": 15.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "L3370": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71139",
+        20.3
+       ],
+       [
+        "AN-BOYG",
+        34.1
+       ]
+      ],
+      "carried": -27.1,
+      "own": -20.71,
+      "median_abs": 8.2,
+      "p90_abs": 19.4,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Howth Water Level 1": {
+      "network": "ie",
+      "donor": [
+       [
+        "Dublin Port",
+        11.4
+       ],
+       [
+        "Skerries Harbour",
+        21.7
+       ]
+      ],
+      "carried": -4.4,
+      "own": -4.44,
+      "median_abs": 6.0,
+      "p90_abs": 15.3,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Dublin Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Howth Water Level 1",
+        11.4
+       ],
+       [
+        "Skerries Harbour",
+        27.7
+       ]
+      ],
+      "carried": -4.5,
+      "own": -4.24,
+      "median_abs": 6.0,
+      "p90_abs": 15.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73339": {
+      "network": "national",
+      "donor": null
+     },
+     "E70539": {
+      "network": "national",
+      "donor": null
+     },
+     "AN-BOYG": {
+      "network": "ea",
+      "donor": [
+       [
+        "E1631",
+        11.9
+       ],
+       [
+        "AN-BURG",
+        21.3
+       ]
+      ],
+      "carried": -4.1,
+      "own": -4.98,
+      "median_abs": 6.6,
+      "p90_abs": 23.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Galway Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Inishmore",
+        44.5
+       ]
+      ],
+      "carried": -1.7,
+      "own": -4.02,
+      "median_abs": 6.4,
+      "p90_abs": 19.0,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E1631": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-BURG",
+        10.3
+       ],
+       [
+        "AN-BOYG",
+        11.9
+       ]
+      ],
+      "carried": -3.7,
+      "own": -4.94,
+      "median_abs": 7.2,
+      "p90_abs": 21.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Inishmore": {
+      "network": "ie",
+      "donor": [
+       [
+        "Galway Port",
+        44.5
+       ]
+      ],
+      "carried": -4.0,
+      "own": -1.72,
+      "median_abs": 5.3,
+      "p90_abs": 15.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "AN-BURG": {
+      "network": "ea",
+      "donor": [
+       [
+        "E1631",
+        10.3
+       ],
+       [
+        "AN-BOYG",
+        21.3
+       ]
+      ],
+      "carried": -5.0,
+      "own": -2.67,
+      "median_abs": 8.6,
+      "p90_abs": 32.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71239": {
+      "network": "national",
+      "donor": [
+       [
+        "E24816",
+        46.2
+       ],
+       [
+        "AN-YARM",
+        49.8
+       ]
+      ],
+      "carried": -65.5,
+      "own": -6.17,
+      "median_abs": 59.3,
+      "p90_abs": 71.5,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E2081": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-BURG",
+        28.0
+       ],
+       [
+        "E1631",
+        37.9
+       ]
+      ],
+      "carried": -3.6,
+      "own": -4.37,
+      "median_abs": 9.7,
+      "p90_abs": 54.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Kilrush Lough": {
+      "network": "ie",
+      "donor": null
+     },
+     "E24816": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-YARM",
+        4.0
+       ],
+       [
+        "E70039",
+        15.0
+       ]
+      ],
+      "carried": -35.2,
+      "own": -89.6,
+      "median_abs": 54.4,
+      "p90_abs": 98.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "AN-YARM": {
+      "network": "ea",
+      "donor": [
+       [
+        "E24816",
+        4.0
+       ],
+       [
+        "E70039",
+        11.0
+       ]
+      ],
+      "carried": -71.0,
+      "own": -39.39,
+      "median_abs": 35.8,
+      "p90_abs": 58.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E70039": {
+      "network": "national",
+      "donor": [
+       [
+        "AN-YARM",
+        11.0
+       ],
+       [
+        "E24816",
+        15.0
+       ]
+      ],
+      "carried": -60.7,
+      "own": -19.26,
+      "median_abs": 41.6,
+      "p90_abs": 62.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Wexford Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Rosslare",
+        12.6
+       ],
+       [
+        "Dunmore East Harbour",
+        42.0
+       ]
+      ],
+      "carried": -11.3,
+      "own": -33.68,
+      "median_abs": 25.3,
+      "p90_abs": 54.9,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E42196": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70039",
+        18.3
+       ],
+       [
+        "E24826",
+        26.7
+       ]
+      ],
+      "carried": -41.2,
+      "own": -44.64,
+      "median_abs": 12.8,
+      "p90_abs": 35.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Rosslare": {
+      "network": "ie",
+      "donor": [
+       [
+        "Wexford Harbour",
+        12.6
+       ],
+       [
+        "Dunmore East Harbour",
+        46.3
+       ]
+      ],
+      "carried": -29.3,
+      "own": -10.7,
+      "median_abs": 20.6,
+      "p90_abs": 48.6,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Dunmore East Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Wexford Harbour",
+        42.0
+       ],
+       [
+        "Rosslare",
+        46.3
+       ]
+      ],
+      "carried": -22.7,
+      "own": -13.3,
+      "median_abs": 10.4,
+      "p90_abs": 27.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E24826": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71439",
+        23.2
+       ],
+       [
+        "E42196",
+        26.7
+       ]
+      ],
+      "carried": -28.8,
+      "own": -73.26,
+      "median_abs": 44.4,
+      "p90_abs": 63.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E73139": {
+      "network": "national",
+      "donor": [
+       [
+        "E73039",
+        34.3
+       ]
+      ],
+      "carried": -9.7,
+      "own": -5.52,
+      "median_abs": 5.3,
+      "p90_abs": 18.5,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71439": {
+      "network": "national",
+      "donor": [
+       [
+        "E43214",
+        16.2
+       ],
+       [
+        "AN-CLAC",
+        20.4
+       ]
+      ],
+      "carried": -5.0,
+      "own": -15.12,
+      "median_abs": 11.6,
+      "p90_abs": 25.6,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Ballycotton Harbour": {
+      "network": "ie",
+      "donor": null
+     },
+     "E43214": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-CLAC",
+        5.0
+       ],
+       [
+        "E71439",
+        16.2
+       ]
+      ],
+      "carried": -5.5,
+      "own": -6.97,
+      "median_abs": 10.6,
+      "p90_abs": 63.7,
+      "pass": false,
+      "v1_pass": false
+     },
+     "AN-CLAC": {
+      "network": "ea",
+      "donor": [
+       [
+        "E43214",
+        5.0
+       ],
+       [
+        "E71439",
+        20.4
+       ]
+      ],
+      "carried": -8.6,
+      "own": -2.6,
+      "median_abs": 9.0,
+      "p90_abs": 23.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73039": {
+      "network": "national",
+      "donor": [
+       [
+        "E73139",
+        34.3
+       ]
+      ],
+      "carried": -5.5,
+      "own": -9.74,
+      "median_abs": 6.6,
+      "p90_abs": 14.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "531191": {
+      "network": "ea",
+      "donor": [
+       [
+        "53118",
+        16.9
+       ],
+       [
+        "E72639",
+        18.0
+       ]
+      ],
+      "carried": 5.5,
+      "own": -11.3,
+      "median_abs": 18.4,
+      "p90_abs": 36.6,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E72839": {
+      "network": "national",
+      "donor": [
+       [
+        "E72639",
+        18.8
+       ],
+       [
+        "53118",
+        19.2
+       ]
+      ],
+      "carried": 5.6,
+      "own": 4.73,
+      "median_abs": 7.2,
+      "p90_abs": 19.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "0019": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71539",
+        7.8
+       ],
+       [
+        "AN-CLAC",
+        42.4
+       ]
+      ],
+      "carried": -16.6,
+      "own": -17.55,
+      "median_abs": 8.4,
+      "p90_abs": 21.0,
+      "pass": true,
+      "v1_pass": false
+     },
+     "53118": {
+      "network": "ea",
+      "donor": [
+       [
+        "E72639",
+        1.2
+       ],
+       [
+        "531191",
+        16.9
+       ]
+      ],
+      "carried": 4.9,
+      "own": 5.11,
+      "median_abs": 7.8,
+      "p90_abs": 23.9,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E72639": {
+      "network": "national",
+      "donor": [
+       [
+        "53118",
+        1.2
+       ],
+       [
+        "531191",
+        18.0
+       ]
+      ],
+      "carried": 4.1,
+      "own": 6.02,
+      "median_abs": 8.1,
+      "p90_abs": 23.0,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71539": {
+      "network": "national",
+      "donor": [
+       [
+        "0019",
+        7.8
+       ],
+       [
+        "AN-CLAC",
+        47.3
+       ]
+      ],
+      "carried": -15.4,
+      "own": -19.13,
+      "median_abs": 8.3,
+      "p90_abs": 21.0,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E72439": {
+      "network": "national",
+      "donor": null
+     },
+     "E72539": {
+      "network": "national",
+      "donor": [
+       [
+        "E72839",
+        39.0
+       ],
+       [
+        "E72639",
+        42.6
+       ]
+      ],
+      "carried": 5.3,
+      "own": 3.93,
+      "median_abs": 6.5,
+      "p90_abs": 18.5,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71639": {
+      "network": "national",
+      "donor": null
+     },
+     "E12672": {
+      "network": "ea",
+      "donor": [
+       [
+        "E15040",
+        9.5
+       ],
+       [
+        "E71839",
+        14.7
+       ]
+      ],
+      "carried": 31.7,
+      "own": 35.39,
+      "median_abs": 34.2,
+      "p90_abs": 66.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E8980": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71739",
+        22.1
+       ],
+       [
+        "E7290",
+        42.6
+       ]
+      ],
+      "carried": -2.6,
+      "own": -1.39,
+      "median_abs": 5.8,
+      "p90_abs": 16.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E7290": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71739",
+        21.4
+       ],
+       [
+        "E8980",
+        42.6
+       ]
+      ],
+      "carried": -2.5,
+      "own": -1.95,
+      "median_abs": 6.0,
+      "p90_abs": 16.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71839": {
+      "network": "national",
+      "donor": [
+       [
+        "E14993",
+        12.1
+       ],
+       [
+        "E15040",
+        13.7
+       ]
+      ],
+      "carried": 23.9,
+      "own": 19.73,
+      "median_abs": 11.2,
+      "p90_abs": 30.7,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71739": {
+      "network": "national",
+      "donor": [
+       [
+        "E7290",
+        21.4
+       ],
+       [
+        "E8980",
+        22.1
+       ]
+      ],
+      "carried": -1.7,
+      "own": -3.01,
+      "median_abs": 4.5,
+      "p90_abs": 13.5,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E15040": {
+      "network": "ea",
+      "donor": [
+       [
+        "E12672",
+        9.5
+       ],
+       [
+        "E71839",
+        13.7
+       ]
+      ],
+      "carried": 29.0,
+      "own": 39.38,
+      "median_abs": 29.5,
+      "p90_abs": 55.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "43106": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71939",
+        7.4
+       ],
+       [
+        "E14980",
+        19.2
+       ]
+      ],
+      "carried": 3.2,
+      "own": -56.84,
+      "median_abs": 62.0,
+      "p90_abs": 107.7,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71939": {
+      "network": "national",
+      "donor": [
+       [
+        "43106",
+        7.4
+       ],
+       [
+        "E14980",
+        26.2
+       ]
+      ],
+      "carried": -33.2,
+      "own": -14.93,
+      "median_abs": 24.9,
+      "p90_abs": 63.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44105": {
+      "network": "ea",
+      "donor": [
+       [
+        "E72039",
+        25.0
+       ],
+       [
+        "44134",
+        27.3
+       ]
+      ],
+      "carried": 20.9,
+      "own": -4.57,
+      "median_abs": 25.5,
+      "p90_abs": 41.3,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E14980": {
+      "network": "ea",
+      "donor": [
+       [
+        "E15040",
+        15.9
+       ],
+       [
+        "43106",
+        19.2
+       ]
+      ],
+      "carried": -4.1,
+      "own": 50.75,
+      "median_abs": 62.4,
+      "p90_abs": 133.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E14993": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71839",
+        12.1
+       ],
+       [
+        "E15040",
+        15.4
+       ]
+      ],
+      "carried": 28.4,
+      "own": 10.21,
+      "median_abs": 18.2,
+      "p90_abs": 40.0,
+      "pass": false,
+      "v1_pass": true
+     },
+     "45127": {
+      "network": "ea",
+      "donor": [
+       [
+        "46121",
+        9.6
+       ],
+       [
+        "TORQ",
+        19.0
+       ]
+      ],
+      "carried": -15.2,
+      "own": -19.85,
+      "median_abs": 8.0,
+      "p90_abs": 21.9,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E72039": {
+      "network": "national",
+      "donor": [
+       [
+        "44106",
+        4.3
+       ],
+       [
+        "44134",
+        4.9
+       ]
+      ],
+      "carried": 11.8,
+      "own": -1.99,
+      "median_abs": 16.4,
+      "p90_abs": 43.9,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44106": {
+      "network": "ea",
+      "donor": [
+       [
+        "44134",
+        1.0
+       ],
+       [
+        "44111",
+        1.1
+       ]
+      ],
+      "carried": -45.4,
+      "own": -18.34,
+      "median_abs": 28.1,
+      "p90_abs": 50.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44134": {
+      "network": "ea",
+      "donor": [
+       [
+        "44111",
+        0.3
+       ],
+       [
+        "44106",
+        1.0
+       ]
+      ],
+      "carried": -81.6,
+      "own": 45.96,
+      "median_abs": 127.5,
+      "p90_abs": 215.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44111": {
+      "network": "ea",
+      "donor": [
+       [
+        "44134",
+        0.3
+       ],
+       [
+        "44106",
+        1.1
+       ]
+      ],
+      "carried": 15.2,
+      "own": -144.39,
+      "median_abs": 159.6,
+      "p90_abs": 169.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "46121": {
+      "network": "ea",
+      "donor": [
+       [
+        "45127",
+        9.6
+       ],
+       [
+        "TORQ",
+        9.8
+       ]
+      ],
+      "carried": -18.8,
+      "own": -13.84,
+      "median_abs": 7.4,
+      "p90_abs": 24.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "49116": {
+      "network": "ea",
+      "donor": [
+       [
+        "48146",
+        30.0
+       ],
+       [
+        "48184",
+        31.4
+       ]
+      ],
+      "carried": -27.0,
+      "own": -20.33,
+      "median_abs": 7.1,
+      "p90_abs": 20.6,
+      "pass": true,
+      "v1_pass": false
+     },
+     "TORQ": {
+      "network": "ea",
+      "donor": [
+       [
+        "46121",
+        9.8
+       ],
+       [
+        "46154",
+        12.5
+       ]
+      ],
+      "carried": -12.8,
+      "own": -17.83,
+      "median_abs": 8.2,
+      "p90_abs": 23.5,
+      "pass": true,
+      "v1_pass": false
+     },
+     "46154": {
+      "network": "ea",
+      "donor": [
+       [
+        "TORQ",
+        12.5
+       ],
+       [
+        "46163",
+        18.7
+       ]
+      ],
+      "carried": -13.6,
+      "own": -11.4,
+      "median_abs": 7.2,
+      "p90_abs": 24.7,
+      "pass": true,
+      "v1_pass": true
+     },
+     "48184": {
+      "network": "ea",
+      "donor": [
+       [
+        "48146",
+        11.7
+       ],
+       [
+        "49116",
+        31.4
+       ]
+      ],
+      "carried": -19.7,
+      "own": -34.96,
+      "median_abs": 17.4,
+      "p90_abs": 54.7,
+      "pass": false,
+      "v1_pass": false
+     },
+     "48146": {
+      "network": "ea",
+      "donor": [
+       [
+        "48184",
+        11.7
+       ],
+       [
+        "49116",
+        30.0
+       ]
+      ],
+      "carried": -30.9,
+      "own": -19.41,
+      "median_abs": 13.1,
+      "p90_abs": 76.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "46163": {
+      "network": "ea",
+      "donor": [
+       [
+        "46154",
+        18.7
+       ],
+       [
+        "TORQ",
+        30.2
+       ]
+      ],
+      "carried": -13.9,
+      "own": -7.2,
+      "median_abs": 7.4,
+      "p90_abs": 24.9,
+      "pass": true,
+      "v1_pass": true
+     },
+     "48160": {
+      "network": "ea",
+      "donor": [
+       [
+        "48112",
+        4.9
+       ],
+       [
+        "E72239",
+        13.3
+       ]
+      ],
+      "carried": -7.9,
+      "own": -6.88,
+      "median_abs": 5.3,
+      "p90_abs": 20.7,
+      "pass": true,
+      "v1_pass": true
+     },
+     "48112": {
+      "network": "ea",
+      "donor": [
+       [
+        "48160",
+        4.9
+       ],
+       [
+        "E72239",
+        12.8
+       ]
+      ],
+      "carried": -6.7,
+      "own": -8.54,
+      "median_abs": 5.1,
+      "p90_abs": 13.3,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E72239": {
+      "network": "national",
+      "donor": [
+       [
+        "48112",
+        12.8
+       ],
+       [
+        "48160",
+        13.3
+       ]
+      ],
+      "carried": -7.7,
+      "own": -6.06,
+      "median_abs": 4.6,
+      "p90_abs": 16.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E72339": {
+      "network": "national",
+      "donor": null
+     }
+    },
+    "by_network": {
+     "national": {
+      "scored": 19,
+      "no_donor": 16,
+      "pass": 12,
+      "v1_pass_same_sites": 9
+     },
+     "ea": {
+      "scored": 36,
+      "no_donor": 1,
+      "pass": 17,
+      "v1_pass_same_sites": 13
+     },
+     "ie": {
+      "scored": 13,
+      "no_donor": 4,
+      "pass": 11,
+      "v1_pass_same_sites": 10
+     }
+    }
+   },
+   "low": {
+    "sites": {
+     "E74439": {
+      "network": "national",
+      "donor": null
+     },
+     "E70339": {
+      "network": "national",
+      "donor": null
+     },
+     "E70639": {
+      "network": "national",
+      "donor": null
+     },
+     "E70739": {
+      "network": "national",
+      "donor": null
+     },
+     "E74239": {
+      "network": "national",
+      "donor": null
+     },
+     "E70839": {
+      "network": "national",
+      "donor": null
+     },
+     "021999": {
+      "network": "ea",
+      "donor": null
+     },
+     "E74039": {
+      "network": "national",
+      "donor": null
+     },
+     "Malin Head - Portmore Pier": {
+      "network": "ie",
+      "donor": [
+       [
+        "Buncranna",
+        28.5
+       ],
+       [
+        "E73939",
+        47.2
+       ]
+      ],
+      "carried": -1.0,
+      "own": -1.14,
+      "median_abs": 6.6,
+      "p90_abs": 21.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73939": {
+      "network": "national",
+      "donor": [
+       [
+        "Malin Head - Portmore Pier",
+        47.2
+       ]
+      ],
+      "carried": -1.1,
+      "own": -2.86,
+      "median_abs": 11.0,
+      "p90_abs": 46.6,
+      "pass": false,
+      "v1_pass": false
+     },
+     "022999": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70939",
+        13.9
+       ]
+      ],
+      "carried": -12.9,
+      "own": -13.23,
+      "median_abs": 5.7,
+      "p90_abs": 17.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Buncranna": {
+      "network": "ie",
+      "donor": [
+       [
+        "Malin Head - Portmore Pier",
+        28.5
+       ]
+      ],
+      "carried": -1.1,
+      "own": 0.19,
+      "median_abs": 6.1,
+      "p90_abs": 18.5,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E70939": {
+      "network": "national",
+      "donor": [
+       [
+        "022999",
+        13.9
+       ]
+      ],
+      "carried": -13.2,
+      "own": -12.93,
+      "median_abs": 5.4,
+      "p90_abs": 16.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Aranmore Island - Leabgarrow": {
+      "network": "ie",
+      "donor": [
+       [
+        "Killybegs Port",
+        39.9
+       ]
+      ],
+      "carried": -8.8,
+      "own": -2.64,
+      "median_abs": 8.1,
+      "p90_abs": 19.4,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73739": {
+      "network": "national",
+      "donor": [
+       [
+        "E73839",
+        40.5
+       ]
+      ],
+      "carried": -14.0,
+      "own": -15.22,
+      "median_abs": 7.2,
+      "p90_abs": 17.5,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E73839": {
+      "network": "national",
+      "donor": [
+       [
+        "E73739",
+        40.5
+       ]
+      ],
+      "carried": -15.2,
+      "own": -13.96,
+      "median_abs": 6.6,
+      "p90_abs": 19.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73624": {
+      "network": "national",
+      "donor": null
+     },
+     "Killybegs Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Sligo",
+        38.3
+       ],
+       [
+        "Aranmore Island - Leabgarrow",
+        39.9
+       ]
+      ],
+      "carried": -7.7,
+      "own": -8.8,
+      "median_abs": 7.2,
+      "p90_abs": 19.9,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71039": {
+      "network": "national",
+      "donor": null
+     },
+     "Sligo": {
+      "network": "ie",
+      "donor": [
+       [
+        "Killybegs Port",
+        38.3
+       ]
+      ],
+      "carried": -8.8,
+      "own": -12.46,
+      "median_abs": 7.8,
+      "p90_abs": 22.0,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Ballyglass Harbour": {
+      "network": "ie",
+      "donor": null
+     },
+     "E73539": {
+      "network": "national",
+      "donor": null
+     },
+     "E73424": {
+      "network": "national",
+      "donor": null
+     },
+     "Roonagh Pier": {
+      "network": "ie",
+      "donor": null
+     },
+     "E71139": {
+      "network": "national",
+      "donor": [
+       [
+        "L3370",
+        20.3
+       ],
+       [
+        "AN-BOYG",
+        49.3
+       ]
+      ],
+      "carried": -7.5,
+      "own": -10.78,
+      "median_abs": 8.2,
+      "p90_abs": 22.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Skerries Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Howth Water Level 1",
+        21.7
+       ],
+       [
+        "Dublin Port",
+        27.7
+       ]
+      ],
+      "carried": -8.1,
+      "own": -9.9,
+      "median_abs": 5.6,
+      "p90_abs": 14.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "L3370": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71139",
+        20.3
+       ],
+       [
+        "AN-BOYG",
+        34.1
+       ]
+      ],
+      "carried": -5.8,
+      "own": -11.65,
+      "median_abs": 8.7,
+      "p90_abs": 20.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Howth Water Level 1": {
+      "network": "ie",
+      "donor": [
+       [
+        "Dublin Port",
+        11.4
+       ],
+       [
+        "Skerries Harbour",
+        21.7
+       ]
+      ],
+      "carried": -8.6,
+      "own": -8.24,
+      "median_abs": 5.1,
+      "p90_abs": 15.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Dublin Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Howth Water Level 1",
+        11.4
+       ],
+       [
+        "Skerries Harbour",
+        27.7
+       ]
+      ],
+      "carried": -8.7,
+      "own": -7.86,
+      "median_abs": 5.5,
+      "p90_abs": 15.5,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73339": {
+      "network": "national",
+      "donor": null
+     },
+     "E70539": {
+      "network": "national",
+      "donor": null
+     },
+     "AN-BOYG": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-BURG",
+        21.3
+       ],
+       [
+        "L3370",
+        34.1
+       ]
+      ],
+      "carried": 1.7,
+      "own": 2.54,
+      "median_abs": 94.7,
+      "p90_abs": 144.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Galway Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Inishmore",
+        44.5
+       ]
+      ],
+      "carried": 0.6,
+      "own": 3.54,
+      "median_abs": 7.8,
+      "p90_abs": 21.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Inishmore": {
+      "network": "ie",
+      "donor": [
+       [
+        "Galway Port",
+        44.5
+       ]
+      ],
+      "carried": 3.5,
+      "own": 0.62,
+      "median_abs": 6.2,
+      "p90_abs": 16.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "AN-BURG": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-BOYG",
+        21.3
+       ]
+      ],
+      "carried": 2.5,
+      "own": 9.98,
+      "median_abs": 73.7,
+      "p90_abs": 136.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71239": {
+      "network": "national",
+      "donor": [
+       [
+        "E24816",
+        46.2
+       ],
+       [
+        "AN-YARM",
+        49.8
+       ]
+      ],
+      "carried": -27.2,
+      "own": 3.9,
+      "median_abs": 31.3,
+      "p90_abs": 44.9,
+      "pass": false,
+      "v1_pass": true
+     },
+     "Kilrush Lough": {
+      "network": "ie",
+      "donor": null
+     },
+     "E24816": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-YARM",
+        4.0
+       ],
+       [
+        "E70039",
+        15.0
+       ]
+      ],
+      "carried": -14.4,
+      "own": -38.03,
+      "median_abs": 24.2,
+      "p90_abs": 48.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "AN-YARM": {
+      "network": "ea",
+      "donor": [
+       [
+        "E24816",
+        4.0
+       ],
+       [
+        "E70039",
+        11.0
+       ]
+      ],
+      "carried": -30.7,
+      "own": -15.44,
+      "median_abs": 17.2,
+      "p90_abs": 35.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E70039": {
+      "network": "national",
+      "donor": [
+       [
+        "AN-YARM",
+        11.0
+       ],
+       [
+        "E24816",
+        15.0
+       ]
+      ],
+      "carried": -25.0,
+      "own": -10.48,
+      "median_abs": 15.5,
+      "p90_abs": 36.6,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Wexford Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Rosslare",
+        12.6
+       ],
+       [
+        "Dunmore East Harbour",
+        42.0
+       ]
+      ],
+      "carried": -5.7,
+      "own": -78.34,
+      "median_abs": 72.6,
+      "p90_abs": 112.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E42196": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70039",
+        18.3
+       ],
+       [
+        "E24826",
+        26.7
+       ]
+      ],
+      "carried": -54.3,
+      "own": -36.96,
+      "median_abs": 17.9,
+      "p90_abs": 38.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Rosslare": {
+      "network": "ie",
+      "donor": [
+       [
+        "Wexford Harbour",
+        12.6
+       ],
+       [
+        "Dunmore East Harbour",
+        46.3
+       ]
+      ],
+      "carried": -62.6,
+      "own": -6.01,
+      "median_abs": 56.6,
+      "p90_abs": 83.3,
+      "pass": false,
+      "v1_pass": true
+     },
+     "Dunmore East Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Wexford Harbour",
+        42.0
+       ],
+       [
+        "Rosslare",
+        46.3
+       ]
+      ],
+      "carried": -43.9,
+      "own": -4.78,
+      "median_abs": 39.2,
+      "p90_abs": 53.4,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E24826": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71439",
+        23.2
+       ],
+       [
+        "E42196",
+        26.7
+       ]
+      ],
+      "carried": -26.8,
+      "own": -118.13,
+      "median_abs": 91.3,
+      "p90_abs": 113.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E73139": {
+      "network": "national",
+      "donor": [
+       [
+        "E73039",
+        34.3
+       ]
+      ],
+      "carried": -9.2,
+      "own": -6.39,
+      "median_abs": 7.7,
+      "p90_abs": 23.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71439": {
+      "network": "national",
+      "donor": [
+       [
+        "E43214",
+        16.2
+       ],
+       [
+        "AN-CLAC",
+        20.4
+       ]
+      ],
+      "carried": -12.0,
+      "own": -17.94,
+      "median_abs": 9.8,
+      "p90_abs": 22.7,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Ballycotton Harbour": {
+      "network": "ie",
+      "donor": null
+     },
+     "E43214": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-CLAC",
+        5.0
+       ],
+       [
+        "E71439",
+        16.2
+       ]
+      ],
+      "carried": -10.0,
+      "own": -15.46,
+      "median_abs": 51.5,
+      "p90_abs": 106.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "AN-CLAC": {
+      "network": "ea",
+      "donor": [
+       [
+        "E43214",
+        5.0
+       ],
+       [
+        "E71439",
+        20.4
+       ]
+      ],
+      "carried": -15.9,
+      "own": -7.62,
+      "median_abs": 10.2,
+      "p90_abs": 28.4,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73039": {
+      "network": "national",
+      "donor": [
+       [
+        "E73139",
+        34.3
+       ]
+      ],
+      "carried": -6.4,
+      "own": -9.18,
+      "median_abs": 5.6,
+      "p90_abs": 15.7,
+      "pass": true,
+      "v1_pass": true
+     },
+     "531191": {
+      "network": "ea",
+      "donor": [
+       [
+        "E72639",
+        18.0
+       ],
+       [
+        "E72839",
+        29.9
+       ]
+      ],
+      "carried": 23.4,
+      "own": 37.53,
+      "median_abs": 89.7,
+      "p90_abs": 137.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E72839": {
+      "network": "national",
+      "donor": [
+       [
+        "E72639",
+        18.8
+       ],
+       [
+        "531191",
+        29.9
+       ]
+      ],
+      "carried": 32.0,
+      "own": 14.76,
+      "median_abs": 19.0,
+      "p90_abs": 37.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "0019": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71539",
+        7.8
+       ],
+       [
+        "AN-CLAC",
+        42.4
+       ]
+      ],
+      "carried": -0.2,
+      "own": -0.34,
+      "median_abs": 9.6,
+      "p90_abs": 26.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E72639": {
+      "network": "national",
+      "donor": [
+       [
+        "531191",
+        18.0
+       ],
+       [
+        "E72839",
+        18.8
+       ]
+      ],
+      "carried": 26.4,
+      "own": 28.56,
+      "median_abs": 8.4,
+      "p90_abs": 29.0,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E71539": {
+      "network": "national",
+      "donor": [
+       [
+        "0019",
+        7.8
+       ],
+       [
+        "AN-CLAC",
+        47.3
+       ]
+      ],
+      "carried": -1.4,
+      "own": 1.21,
+      "median_abs": 9.0,
+      "p90_abs": 27.7,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E72439": {
+      "network": "national",
+      "donor": null
+     },
+     "E72539": {
+      "network": "national",
+      "donor": [
+       [
+        "E72839",
+        39.0
+       ],
+       [
+        "E72639",
+        42.6
+       ]
+      ],
+      "carried": 21.4,
+      "own": 6.32,
+      "median_abs": 16.0,
+      "p90_abs": 28.1,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E71639": {
+      "network": "national",
+      "donor": null
+     },
+     "E12672": {
+      "network": "ea",
+      "donor": [
+       [
+        "E15040",
+        9.5
+       ],
+       [
+        "E71839",
+        14.7
+       ]
+      ],
+      "carried": 13.8,
+      "own": 16.76,
+      "median_abs": 8.0,
+      "p90_abs": 37.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71839": {
+      "network": "national",
+      "donor": [
+       [
+        "E14993",
+        12.1
+       ],
+       [
+        "E15040",
+        13.7
+       ]
+      ],
+      "carried": 5.5,
+      "own": 9.34,
+      "median_abs": 6.9,
+      "p90_abs": 28.4,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E71739": {
+      "network": "national",
+      "donor": null
+     },
+     "E15040": {
+      "network": "ea",
+      "donor": [
+       [
+        "E12672",
+        9.5
+       ],
+       [
+        "E71839",
+        13.7
+       ]
+      ],
+      "carried": 13.7,
+      "own": 16.73,
+      "median_abs": 7.8,
+      "p90_abs": 32.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "43106": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71939",
+        7.4
+       ],
+       [
+        "E14980",
+        19.2
+       ]
+      ],
+      "carried": -1.7,
+      "own": -84.49,
+      "median_abs": 84.0,
+      "p90_abs": 110.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71939": {
+      "network": "national",
+      "donor": [
+       [
+        "43106",
+        7.4
+       ],
+       [
+        "E14980",
+        26.2
+       ]
+      ],
+      "carried": -64.3,
+      "own": -5.18,
+      "median_abs": 59.2,
+      "p90_abs": 85.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E14980": {
+      "network": "ea",
+      "donor": [
+       [
+        "E15040",
+        15.9
+       ],
+       [
+        "43106",
+        19.2
+       ]
+      ],
+      "carried": -29.1,
+      "own": 7.42,
+      "median_abs": 36.5,
+      "p90_abs": 67.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E14993": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71839",
+        12.1
+       ],
+       [
+        "E15040",
+        15.4
+       ]
+      ],
+      "carried": 12.6,
+      "own": -4.29,
+      "median_abs": 18.0,
+      "p90_abs": 34.1,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E72039": {
+      "network": "national",
+      "donor": [
+       [
+        "44106",
+        4.3
+       ],
+       [
+        "E71939",
+        42.1
+       ]
+      ],
+      "carried": 2.3,
+      "own": -7.93,
+      "median_abs": 14.8,
+      "p90_abs": 33.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44106": {
+      "network": "ea",
+      "donor": [
+       [
+        "E72039",
+        4.3
+       ],
+       [
+        "E71939",
+        43.0
+       ]
+      ],
+      "carried": -7.7,
+      "own": 3.02,
+      "median_abs": 12.2,
+      "p90_abs": 38.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "49116": {
+      "network": "ea",
+      "donor": [
+       [
+        "48184",
+        31.4
+       ]
+      ],
+      "carried": -38.9,
+      "own": 22.96,
+      "median_abs": 100.0,
+      "p90_abs": 179.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "TORQ": {
+      "network": "ea",
+      "donor": [
+       [
+        "46154",
+        12.5
+       ],
+       [
+        "46163",
+        30.2
+       ]
+      ],
+      "carried": -34.9,
+      "own": -28.56,
+      "median_abs": 8.8,
+      "p90_abs": 28.6,
+      "pass": true,
+      "v1_pass": false
+     },
+     "46154": {
+      "network": "ea",
+      "donor": [
+       [
+        "TORQ",
+        12.5
+       ],
+       [
+        "46163",
+        18.7
+       ]
+      ],
+      "carried": -44.3,
+      "own": -21.35,
+      "median_abs": 23.0,
+      "p90_abs": 44.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "48184": {
+      "network": "ea",
+      "donor": [
+       [
+        "49116",
+        31.4
+       ]
+      ],
+      "carried": 23.0,
+      "own": -38.91,
+      "median_abs": 61.9,
+      "p90_abs": 112.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "46163": {
+      "network": "ea",
+      "donor": [
+       [
+        "46154",
+        18.7
+       ],
+       [
+        "TORQ",
+        30.2
+       ]
+      ],
+      "carried": -24.1,
+      "own": -67.81,
+      "median_abs": 48.0,
+      "p90_abs": 78.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E72239": {
+      "network": "national",
+      "donor": null
+     },
+     "E72339": {
+      "network": "national",
+      "donor": null
+     }
+    },
+    "by_network": {
+     "national": {
+      "scored": 17,
+      "no_donor": 18,
+      "pass": 10,
+      "v1_pass_same_sites": 8
+     },
+     "ea": {
+      "scored": 23,
+      "no_donor": 1,
+      "pass": 5,
+      "v1_pass_same_sites": 5
+     },
+     "ie": {
+      "scored": 13,
+      "no_donor": 4,
+      "pass": 10,
+      "v1_pass_same_sites": 12
+     }
+    }
+   }
+  },
+  "C": {
+   "high": {
+    "sites": {
+     "E74439": {
+      "network": "national",
+      "donor": null
+     },
+     "E70339": {
+      "network": "national",
+      "donor": null
+     },
+     "E70639": {
+      "network": "national",
+      "donor": null
+     },
+     "E70739": {
+      "network": "national",
+      "donor": null
+     },
+     "E74239": {
+      "network": "national",
+      "donor": null
+     },
+     "E70839": {
+      "network": "national",
+      "donor": null
+     },
+     "021999": {
+      "network": "ea",
+      "donor": null
+     },
+     "E74039": {
+      "network": "national",
+      "donor": null
+     },
+     "Malin Head - Portmore Pier": {
+      "network": "ie",
+      "donor": [
+       [
+        "E73939",
+        47.2
+       ]
+      ],
+      "carried": 10.4,
+      "own": -4.75,
+      "median_abs": 16.2,
+      "p90_abs": 31.3,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E73939": {
+      "network": "national",
+      "donor": [
+       [
+        "Malin Head - Portmore Pier",
+        47.2
+       ]
+      ],
+      "carried": -4.8,
+      "own": 10.39,
+      "median_abs": 16.7,
+      "p90_abs": 40.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "022999": {
+      "network": "ea",
+      "donor": null
+     },
+     "Buncranna": {
+      "network": "ie",
+      "donor": [
+       [
+        "Malin Head - Portmore Pier",
+        28.5
+       ]
+      ],
+      "carried": -4.8,
+      "own": -5.59,
+      "median_abs": 6.3,
+      "p90_abs": 22.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E70939": {
+      "network": "national",
+      "donor": [
+       [
+        "022999",
+        13.9
+       ]
+      ],
+      "carried": -21.4,
+      "own": -22.3,
+      "median_abs": 5.3,
+      "p90_abs": 16.0,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Aranmore Island - Leabgarrow": {
+      "network": "ie",
+      "donor": [
+       [
+        "Killybegs Port",
+        39.9
+       ]
+      ],
+      "carried": -10.8,
+      "own": -6.51,
+      "median_abs": 7.6,
+      "p90_abs": 21.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73739": {
+      "network": "national",
+      "donor": [
+       [
+        "E73839",
+        40.5
+       ]
+      ],
+      "carried": -15.3,
+      "own": -2.7,
+      "median_abs": 12.8,
+      "p90_abs": 23.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73839": {
+      "network": "national",
+      "donor": [
+       [
+        "E73739",
+        40.5
+       ]
+      ],
+      "carried": -2.7,
+      "own": -15.29,
+      "median_abs": 13.4,
+      "p90_abs": 25.9,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E73624": {
+      "network": "national",
+      "donor": null
+     },
+     "Killybegs Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Aranmore Island - Leabgarrow",
+        39.9
+       ]
+      ],
+      "carried": -6.5,
+      "own": -10.84,
+      "median_abs": 6.8,
+      "p90_abs": 18.9,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71039": {
+      "network": "national",
+      "donor": null
+     },
+     "Sligo": {
+      "network": "ie",
+      "donor": [
+       [
+        "Killybegs Port",
+        38.3
+       ]
+      ],
+      "carried": -10.8,
+      "own": -16.88,
+      "median_abs": 8.2,
+      "p90_abs": 21.4,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Ballyglass Harbour": {
+      "network": "ie",
+      "donor": null
+     },
+     "E73539": {
+      "network": "national",
+      "donor": null
+     },
+     "E73424": {
+      "network": "national",
+      "donor": null
+     },
+     "Roonagh Pier": {
+      "network": "ie",
+      "donor": null
+     },
+     "E71139": {
+      "network": "national",
+      "donor": [
+       [
+        "AN-BOYG",
+        49.3
+       ]
+      ],
+      "carried": -5.0,
+      "own": -40.19,
+      "median_abs": 35.2,
+      "p90_abs": 50.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Skerries Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Howth Water Level 1",
+        21.7
+       ]
+      ],
+      "carried": -4.4,
+      "own": -4.72,
+      "median_abs": 6.3,
+      "p90_abs": 15.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "L3370": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-BOYG",
+        34.1
+       ],
+       [
+        "E1631",
+        46.0
+       ]
+      ],
+      "carried": -5.0,
+      "own": -20.71,
+      "median_abs": 15.8,
+      "p90_abs": 29.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Howth Water Level 1": {
+      "network": "ie",
+      "donor": [
+       [
+        "Skerries Harbour",
+        21.7
+       ]
+      ],
+      "carried": -4.7,
+      "own": -4.44,
+      "median_abs": 5.9,
+      "p90_abs": 15.5,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Dublin Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Howth Water Level 1",
+        11.4
+       ],
+       [
+        "Skerries Harbour",
+        27.7
+       ]
+      ],
+      "carried": -4.5,
+      "own": -4.24,
+      "median_abs": 6.0,
+      "p90_abs": 15.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73339": {
+      "network": "national",
+      "donor": null
+     },
+     "E70539": {
+      "network": "national",
+      "donor": null
+     },
+     "AN-BOYG": {
+      "network": "ea",
+      "donor": [
+       [
+        "E1631",
+        11.9
+       ]
+      ],
+      "carried": -4.9,
+      "own": -4.98,
+      "median_abs": 6.2,
+      "p90_abs": 23.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Galway Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Inishmore",
+        44.5
+       ]
+      ],
+      "carried": -1.7,
+      "own": -4.02,
+      "median_abs": 6.4,
+      "p90_abs": 19.0,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E1631": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-BOYG",
+        11.9
+       ]
+      ],
+      "carried": -5.0,
+      "own": -4.94,
+      "median_abs": 7.5,
+      "p90_abs": 20.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Inishmore": {
+      "network": "ie",
+      "donor": [
+       [
+        "Galway Port",
+        44.5
+       ]
+      ],
+      "carried": -4.0,
+      "own": -1.72,
+      "median_abs": 5.3,
+      "p90_abs": 15.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "AN-BURG": {
+      "network": "ea",
+      "donor": [
+       [
+        "E1631",
+        10.3
+       ],
+       [
+        "AN-BOYG",
+        21.3
+       ]
+      ],
+      "carried": -5.0,
+      "own": -2.67,
+      "median_abs": 8.6,
+      "p90_abs": 32.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71239": {
+      "network": "national",
+      "donor": null
+     },
+     "E2081": {
+      "network": "ea",
+      "donor": [
+       [
+        "E1631",
+        37.9
+       ],
+       [
+        "AN-BOYG",
+        46.9
+       ]
+      ],
+      "carried": -5.0,
+      "own": -4.37,
+      "median_abs": 10.6,
+      "p90_abs": 53.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Kilrush Lough": {
+      "network": "ie",
+      "donor": null
+     },
+     "E24816": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70039",
+        15.0
+       ],
+       [
+        "E71239",
+        46.2
+       ]
+      ],
+      "carried": -16.1,
+      "own": -89.6,
+      "median_abs": 73.5,
+      "p90_abs": 117.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "AN-YARM": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70039",
+        11.0
+       ],
+       [
+        "E71239",
+        49.8
+       ]
+      ],
+      "carried": -16.9,
+      "own": -39.39,
+      "median_abs": 23.3,
+      "p90_abs": 81.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E70039": {
+      "network": "national",
+      "donor": null
+     },
+     "Wexford Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Rosslare",
+        12.6
+       ],
+       [
+        "Dunmore East Harbour",
+        42.0
+       ]
+      ],
+      "carried": -11.3,
+      "own": -33.68,
+      "median_abs": 25.3,
+      "p90_abs": 54.9,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E42196": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70039",
+        18.3
+       ]
+      ],
+      "carried": -19.3,
+      "own": -44.64,
+      "median_abs": 25.7,
+      "p90_abs": 56.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Rosslare": {
+      "network": "ie",
+      "donor": [
+       [
+        "Dunmore East Harbour",
+        46.3
+       ]
+      ],
+      "carried": -13.3,
+      "own": -10.7,
+      "median_abs": 12.8,
+      "p90_abs": 37.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Dunmore East Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Rosslare",
+        46.3
+       ]
+      ],
+      "carried": -10.7,
+      "own": -13.3,
+      "median_abs": 8.2,
+      "p90_abs": 19.7,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E24826": {
+      "network": "ea",
+      "donor": [
+       [
+        "E43214",
+        38.2
+       ],
+       [
+        "AN-CLAC",
+        42.9
+       ]
+      ],
+      "carried": -4.9,
+      "own": -73.26,
+      "median_abs": 68.3,
+      "p90_abs": 87.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E73139": {
+      "network": "national",
+      "donor": null
+     },
+     "E71439": {
+      "network": "national",
+      "donor": [
+       [
+        "E43214",
+        16.2
+       ],
+       [
+        "AN-CLAC",
+        20.4
+       ]
+      ],
+      "carried": -5.0,
+      "own": -15.12,
+      "median_abs": 11.6,
+      "p90_abs": 25.6,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Ballycotton Harbour": {
+      "network": "ie",
+      "donor": null
+     },
+     "E43214": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-CLAC",
+        5.0
+       ]
+      ],
+      "carried": -2.6,
+      "own": -6.97,
+      "median_abs": 11.3,
+      "p90_abs": 66.7,
+      "pass": false,
+      "v1_pass": false
+     },
+     "AN-CLAC": {
+      "network": "ea",
+      "donor": [
+       [
+        "E43214",
+        5.0
+       ]
+      ],
+      "carried": -7.0,
+      "own": -2.6,
+      "median_abs": 8.7,
+      "p90_abs": 22.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73039": {
+      "network": "national",
+      "donor": [
+       [
+        "E73139",
+        34.3
+       ]
+      ],
+      "carried": -5.5,
+      "own": -9.74,
+      "median_abs": 6.6,
+      "p90_abs": 14.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "531191": {
+      "network": "ea",
+      "donor": null
+     },
+     "E72839": {
+      "network": "national",
+      "donor": null
+     },
+     "0019": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-CLAC",
+        42.4
+       ],
+       [
+        "E43214",
+        47.3
+       ]
+      ],
+      "carried": -4.7,
+      "own": -17.55,
+      "median_abs": 13.3,
+      "p90_abs": 29.9,
+      "pass": true,
+      "v1_pass": false
+     },
+     "53118": {
+      "network": "ea",
+      "donor": null
+     },
+     "E72639": {
+      "network": "national",
+      "donor": null
+     },
+     "E71539": {
+      "network": "national",
+      "donor": [
+       [
+        "AN-CLAC",
+        47.3
+       ]
+      ],
+      "carried": -2.6,
+      "own": -19.13,
+      "median_abs": 17.1,
+      "p90_abs": 32.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E72439": {
+      "network": "national",
+      "donor": null
+     },
+     "E72539": {
+      "network": "national",
+      "donor": null
+     },
+     "E71639": {
+      "network": "national",
+      "donor": null
+     },
+     "E12672": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71839",
+        14.7
+       ],
+       [
+        "E14980",
+        21.1
+       ]
+      ],
+      "carried": 32.5,
+      "own": 35.39,
+      "median_abs": 34.5,
+      "p90_abs": 66.9,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E8980": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71739",
+        22.1
+       ],
+       [
+        "E7290",
+        42.6
+       ]
+      ],
+      "carried": -2.6,
+      "own": -1.39,
+      "median_abs": 5.8,
+      "p90_abs": 16.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E7290": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71739",
+        21.4
+       ]
+      ],
+      "carried": -3.0,
+      "own": -1.95,
+      "median_abs": 5.9,
+      "p90_abs": 17.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71839": {
+      "network": "national",
+      "donor": [
+       [
+        "E14993",
+        12.1
+       ],
+       [
+        "E14980",
+        29.6
+       ]
+      ],
+      "carried": 22.0,
+      "own": 19.73,
+      "median_abs": 10.9,
+      "p90_abs": 28.8,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E71739": {
+      "network": "national",
+      "donor": [
+       [
+        "E7290",
+        21.4
+       ]
+      ],
+      "carried": -1.9,
+      "own": -3.01,
+      "median_abs": 4.5,
+      "p90_abs": 13.7,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E15040": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71839",
+        13.7
+       ],
+       [
+        "E14993",
+        15.4
+       ]
+      ],
+      "carried": 15.2,
+      "own": 39.38,
+      "median_abs": 33.0,
+      "p90_abs": 64.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "43106": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71939",
+        7.4
+       ],
+       [
+        "E14980",
+        19.2
+       ]
+      ],
+      "carried": 3.2,
+      "own": -56.84,
+      "median_abs": 62.0,
+      "p90_abs": 107.7,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71939": {
+      "network": "national",
+      "donor": [
+       [
+        "43106",
+        7.4
+       ],
+       [
+        "E14980",
+        26.2
+       ]
+      ],
+      "carried": -33.2,
+      "own": -14.93,
+      "median_abs": 24.9,
+      "p90_abs": 63.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44105": {
+      "network": "ea",
+      "donor": [
+       [
+        "E72039",
+        25.0
+       ],
+       [
+        "44134",
+        27.3
+       ]
+      ],
+      "carried": 20.9,
+      "own": -4.57,
+      "median_abs": 25.5,
+      "p90_abs": 41.3,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E14980": {
+      "network": "ea",
+      "donor": [
+       [
+        "43106",
+        19.2
+       ],
+       [
+        "E71939",
+        26.2
+       ]
+      ],
+      "carried": -39.1,
+      "own": 50.75,
+      "median_abs": 89.8,
+      "p90_abs": 168.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E14993": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71839",
+        12.1
+       ],
+       [
+        "E14980",
+        27.9
+       ]
+      ],
+      "carried": 29.1,
+      "own": 10.21,
+      "median_abs": 18.9,
+      "p90_abs": 40.7,
+      "pass": false,
+      "v1_pass": true
+     },
+     "45127": {
+      "network": "ea",
+      "donor": [
+       [
+        "TORQ",
+        19.0
+       ],
+       [
+        "44105",
+        47.8
+       ]
+      ],
+      "carried": -14.1,
+      "own": -19.85,
+      "median_abs": 8.6,
+      "p90_abs": 21.9,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E72039": {
+      "network": "national",
+      "donor": [
+       [
+        "44106",
+        4.3
+       ],
+       [
+        "44134",
+        4.9
+       ]
+      ],
+      "carried": 11.8,
+      "own": -1.99,
+      "median_abs": 16.4,
+      "p90_abs": 43.9,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44106": {
+      "network": "ea",
+      "donor": [
+       [
+        "44134",
+        1.0
+       ],
+       [
+        "44111",
+        1.1
+       ]
+      ],
+      "carried": -45.4,
+      "own": -18.34,
+      "median_abs": 28.1,
+      "p90_abs": 50.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44134": {
+      "network": "ea",
+      "donor": [
+       [
+        "44111",
+        0.3
+       ],
+       [
+        "44106",
+        1.0
+       ]
+      ],
+      "carried": -81.6,
+      "own": 45.96,
+      "median_abs": 127.5,
+      "p90_abs": 215.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44111": {
+      "network": "ea",
+      "donor": [
+       [
+        "44134",
+        0.3
+       ],
+       [
+        "44106",
+        1.1
+       ]
+      ],
+      "carried": 15.2,
+      "own": -144.39,
+      "median_abs": 159.6,
+      "p90_abs": 169.8,
+      "pass": false,
+      "v1_pass": false
+     },
+     "46121": {
+      "network": "ea",
+      "donor": [
+       [
+        "TORQ",
+        9.8
+       ]
+      ],
+      "carried": -17.8,
+      "own": -13.84,
+      "median_abs": 6.9,
+      "p90_abs": 23.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "49116": {
+      "network": "ea",
+      "donor": null
+     },
+     "TORQ": {
+      "network": "ea",
+      "donor": null
+     },
+     "46154": {
+      "network": "ea",
+      "donor": [
+       [
+        "TORQ",
+        12.5
+       ]
+      ],
+      "carried": -17.8,
+      "own": -11.4,
+      "median_abs": 9.7,
+      "p90_abs": 26.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "48184": {
+      "network": "ea",
+      "donor": null
+     },
+     "48146": {
+      "network": "ea",
+      "donor": null
+     },
+     "46163": {
+      "network": "ea",
+      "donor": [
+       [
+        "TORQ",
+        30.2
+       ]
+      ],
+      "carried": -17.8,
+      "own": -7.2,
+      "median_abs": 11.1,
+      "p90_abs": 28.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "48160": {
+      "network": "ea",
+      "donor": [
+       [
+        "E72239",
+        13.3
+       ]
+      ],
+      "carried": -6.1,
+      "own": -6.88,
+      "median_abs": 6.0,
+      "p90_abs": 20.4,
+      "pass": true,
+      "v1_pass": true
+     },
+     "48112": {
+      "network": "ea",
+      "donor": [
+       [
+        "48160",
+        4.9
+       ],
+       [
+        "E72239",
+        12.8
+       ]
+      ],
+      "carried": -6.7,
+      "own": -8.54,
+      "median_abs": 5.1,
+      "p90_abs": 13.3,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E72239": {
+      "network": "national",
+      "donor": [
+       [
+        "48160",
+        13.3
+       ]
+      ],
+      "carried": -6.9,
+      "own": -6.06,
+      "median_abs": 4.5,
+      "p90_abs": 16.0,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E72339": {
+      "network": "national",
+      "donor": null
+     }
+    },
+    "by_network": {
+     "national": {
+      "scored": 13,
+      "no_donor": 22,
+      "pass": 8,
+      "v1_pass_same_sites": 4
+     },
+     "ea": {
+      "scored": 29,
+      "no_donor": 8,
+      "pass": 12,
+      "v1_pass_same_sites": 12
+     },
+     "ie": {
+      "scored": 13,
+      "no_donor": 4,
+      "pass": 10,
+      "v1_pass_same_sites": 10
+     }
+    }
+   },
+   "low": {
+    "sites": {
+     "E74439": {
+      "network": "national",
+      "donor": null
+     },
+     "E70339": {
+      "network": "national",
+      "donor": null
+     },
+     "E70639": {
+      "network": "national",
+      "donor": null
+     },
+     "E70739": {
+      "network": "national",
+      "donor": null
+     },
+     "E74239": {
+      "network": "national",
+      "donor": null
+     },
+     "E70839": {
+      "network": "national",
+      "donor": null
+     },
+     "021999": {
+      "network": "ea",
+      "donor": null
+     },
+     "E74039": {
+      "network": "national",
+      "donor": null
+     },
+     "Malin Head - Portmore Pier": {
+      "network": "ie",
+      "donor": [
+       [
+        "E73939",
+        47.2
+       ]
+      ],
+      "carried": -2.9,
+      "own": -1.14,
+      "median_abs": 7.1,
+      "p90_abs": 21.5,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73939": {
+      "network": "national",
+      "donor": [
+       [
+        "Malin Head - Portmore Pier",
+        47.2
+       ]
+      ],
+      "carried": -1.1,
+      "own": -2.86,
+      "median_abs": 11.0,
+      "p90_abs": 46.6,
+      "pass": false,
+      "v1_pass": false
+     },
+     "022999": {
+      "network": "ea",
+      "donor": null
+     },
+     "Buncranna": {
+      "network": "ie",
+      "donor": [
+       [
+        "Malin Head - Portmore Pier",
+        28.5
+       ]
+      ],
+      "carried": -1.1,
+      "own": 0.19,
+      "median_abs": 6.1,
+      "p90_abs": 18.5,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E70939": {
+      "network": "national",
+      "donor": [
+       [
+        "022999",
+        13.9
+       ]
+      ],
+      "carried": -13.2,
+      "own": -12.93,
+      "median_abs": 5.4,
+      "p90_abs": 16.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Aranmore Island - Leabgarrow": {
+      "network": "ie",
+      "donor": [
+       [
+        "Killybegs Port",
+        39.9
+       ]
+      ],
+      "carried": -8.8,
+      "own": -2.64,
+      "median_abs": 8.1,
+      "p90_abs": 19.4,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73739": {
+      "network": "national",
+      "donor": [
+       [
+        "E73839",
+        40.5
+       ]
+      ],
+      "carried": -14.0,
+      "own": -15.22,
+      "median_abs": 7.2,
+      "p90_abs": 17.5,
+      "pass": true,
+      "v1_pass": false
+     },
+     "E73839": {
+      "network": "national",
+      "donor": [
+       [
+        "E73739",
+        40.5
+       ]
+      ],
+      "carried": -15.2,
+      "own": -13.96,
+      "median_abs": 6.6,
+      "p90_abs": 19.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73624": {
+      "network": "national",
+      "donor": null
+     },
+     "Killybegs Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Aranmore Island - Leabgarrow",
+        39.9
+       ]
+      ],
+      "carried": -2.6,
+      "own": -8.8,
+      "median_abs": 9.1,
+      "p90_abs": 21.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E71039": {
+      "network": "national",
+      "donor": null
+     },
+     "Sligo": {
+      "network": "ie",
+      "donor": [
+       [
+        "Killybegs Port",
+        38.3
+       ]
+      ],
+      "carried": -8.8,
+      "own": -12.46,
+      "median_abs": 7.8,
+      "p90_abs": 22.0,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Ballyglass Harbour": {
+      "network": "ie",
+      "donor": null
+     },
+     "E73539": {
+      "network": "national",
+      "donor": null
+     },
+     "E73424": {
+      "network": "national",
+      "donor": null
+     },
+     "Roonagh Pier": {
+      "network": "ie",
+      "donor": null
+     },
+     "E71139": {
+      "network": "national",
+      "donor": [
+       [
+        "AN-BOYG",
+        49.3
+       ]
+      ],
+      "carried": 2.5,
+      "own": -10.78,
+      "median_abs": 13.9,
+      "p90_abs": 29.9,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Skerries Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Howth Water Level 1",
+        21.7
+       ]
+      ],
+      "carried": -8.2,
+      "own": -9.9,
+      "median_abs": 5.5,
+      "p90_abs": 14.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "L3370": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-BOYG",
+        34.1
+       ]
+      ],
+      "carried": 2.5,
+      "own": -11.65,
+      "median_abs": 14.2,
+      "p90_abs": 26.2,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Howth Water Level 1": {
+      "network": "ie",
+      "donor": [
+       [
+        "Skerries Harbour",
+        21.7
+       ]
+      ],
+      "carried": -9.9,
+      "own": -8.24,
+      "median_abs": 5.0,
+      "p90_abs": 15.8,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Dublin Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Howth Water Level 1",
+        11.4
+       ],
+       [
+        "Skerries Harbour",
+        27.7
+       ]
+      ],
+      "carried": -8.7,
+      "own": -7.86,
+      "median_abs": 5.5,
+      "p90_abs": 15.5,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73339": {
+      "network": "national",
+      "donor": null
+     },
+     "E70539": {
+      "network": "national",
+      "donor": null
+     },
+     "AN-BOYG": {
+      "network": "ea",
+      "donor": null
+     },
+     "Galway Port": {
+      "network": "ie",
+      "donor": [
+       [
+        "Inishmore",
+        44.5
+       ]
+      ],
+      "carried": 0.6,
+      "own": 3.54,
+      "median_abs": 7.8,
+      "p90_abs": 21.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Inishmore": {
+      "network": "ie",
+      "donor": [
+       [
+        "Galway Port",
+        44.5
+       ]
+      ],
+      "carried": 3.5,
+      "own": 0.62,
+      "median_abs": 6.2,
+      "p90_abs": 16.1,
+      "pass": true,
+      "v1_pass": true
+     },
+     "AN-BURG": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-BOYG",
+        21.3
+       ]
+      ],
+      "carried": 2.5,
+      "own": 9.98,
+      "median_abs": 73.7,
+      "p90_abs": 136.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71239": {
+      "network": "national",
+      "donor": null
+     },
+     "Kilrush Lough": {
+      "network": "ie",
+      "donor": null
+     },
+     "E24816": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70039",
+        15.0
+       ],
+       [
+        "E71239",
+        46.2
+       ]
+      ],
+      "carried": -7.0,
+      "own": -38.03,
+      "median_abs": 31.4,
+      "p90_abs": 55.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "AN-YARM": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70039",
+        11.0
+       ],
+       [
+        "E71239",
+        49.8
+       ]
+      ],
+      "carried": -7.9,
+      "own": -15.44,
+      "median_abs": 10.8,
+      "p90_abs": 33.5,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E70039": {
+      "network": "national",
+      "donor": null
+     },
+     "Wexford Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Rosslare",
+        12.6
+       ],
+       [
+        "Dunmore East Harbour",
+        42.0
+       ]
+      ],
+      "carried": -5.7,
+      "own": -78.34,
+      "median_abs": 72.6,
+      "p90_abs": 112.0,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E42196": {
+      "network": "ea",
+      "donor": [
+       [
+        "E70039",
+        18.3
+       ]
+      ],
+      "carried": -10.5,
+      "own": -36.96,
+      "median_abs": 26.7,
+      "p90_abs": 43.9,
+      "pass": false,
+      "v1_pass": false
+     },
+     "Rosslare": {
+      "network": "ie",
+      "donor": [
+       [
+        "Dunmore East Harbour",
+        46.3
+       ]
+      ],
+      "carried": -4.8,
+      "own": -6.01,
+      "median_abs": 11.0,
+      "p90_abs": 28.7,
+      "pass": true,
+      "v1_pass": true
+     },
+     "Dunmore East Harbour": {
+      "network": "ie",
+      "donor": [
+       [
+        "Rosslare",
+        46.3
+       ]
+      ],
+      "carried": -6.0,
+      "own": -4.78,
+      "median_abs": 7.0,
+      "p90_abs": 20.6,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E24826": {
+      "network": "ea",
+      "donor": [
+       [
+        "E43214",
+        38.2
+       ],
+       [
+        "AN-CLAC",
+        42.9
+       ]
+      ],
+      "carried": -11.8,
+      "own": -118.13,
+      "median_abs": 106.4,
+      "p90_abs": 128.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E73139": {
+      "network": "national",
+      "donor": null
+     },
+     "E71439": {
+      "network": "national",
+      "donor": [
+       [
+        "E43214",
+        16.2
+       ],
+       [
+        "AN-CLAC",
+        20.4
+       ]
+      ],
+      "carried": -12.0,
+      "own": -17.94,
+      "median_abs": 9.8,
+      "p90_abs": 22.7,
+      "pass": true,
+      "v1_pass": false
+     },
+     "Ballycotton Harbour": {
+      "network": "ie",
+      "donor": null
+     },
+     "E43214": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-CLAC",
+        5.0
+       ]
+      ],
+      "carried": -7.6,
+      "own": -15.46,
+      "median_abs": 53.2,
+      "p90_abs": 105.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "AN-CLAC": {
+      "network": "ea",
+      "donor": [
+       [
+        "E43214",
+        5.0
+       ]
+      ],
+      "carried": -15.5,
+      "own": -7.62,
+      "median_abs": 9.7,
+      "p90_abs": 27.9,
+      "pass": true,
+      "v1_pass": true
+     },
+     "E73039": {
+      "network": "national",
+      "donor": [
+       [
+        "E73139",
+        34.3
+       ]
+      ],
+      "carried": -6.4,
+      "own": -9.18,
+      "median_abs": 5.6,
+      "p90_abs": 15.7,
+      "pass": true,
+      "v1_pass": true
+     },
+     "531191": {
+      "network": "ea",
+      "donor": null
+     },
+     "E72839": {
+      "network": "national",
+      "donor": null
+     },
+     "0019": {
+      "network": "ea",
+      "donor": [
+       [
+        "AN-CLAC",
+        42.4
+       ],
+       [
+        "E43214",
+        47.3
+       ]
+      ],
+      "carried": -11.3,
+      "own": -0.34,
+      "median_abs": 12.9,
+      "p90_abs": 34.2,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E72639": {
+      "network": "national",
+      "donor": null
+     },
+     "E71539": {
+      "network": "national",
+      "donor": [
+       [
+        "AN-CLAC",
+        47.3
+       ]
+      ],
+      "carried": -7.6,
+      "own": 1.21,
+      "median_abs": 11.1,
+      "p90_abs": 31.7,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E72439": {
+      "network": "national",
+      "donor": null
+     },
+     "E72539": {
+      "network": "national",
+      "donor": null
+     },
+     "E71639": {
+      "network": "national",
+      "donor": null
+     },
+     "E12672": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71839",
+        14.7
+       ],
+       [
+        "E14980",
+        21.1
+       ]
+      ],
+      "carried": 8.6,
+      "own": 16.76,
+      "median_abs": 9.9,
+      "p90_abs": 42.2,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71839": {
+      "network": "national",
+      "donor": [
+       [
+        "E14993",
+        12.1
+       ],
+       [
+        "E14980",
+        29.6
+       ]
+      ],
+      "carried": -0.9,
+      "own": 9.34,
+      "median_abs": 10.5,
+      "p90_abs": 34.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71739": {
+      "network": "national",
+      "donor": null
+     },
+     "E15040": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71839",
+        13.7
+       ],
+       [
+        "E14993",
+        15.4
+       ]
+      ],
+      "carried": 2.9,
+      "own": 16.73,
+      "median_abs": 14.6,
+      "p90_abs": 42.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "43106": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71939",
+        7.4
+       ],
+       [
+        "E14980",
+        19.2
+       ]
+      ],
+      "carried": -1.7,
+      "own": -84.49,
+      "median_abs": 84.0,
+      "p90_abs": 110.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E71939": {
+      "network": "national",
+      "donor": [
+       [
+        "43106",
+        7.4
+       ],
+       [
+        "E14980",
+        26.2
+       ]
+      ],
+      "carried": -64.3,
+      "own": -5.18,
+      "median_abs": 59.2,
+      "p90_abs": 85.3,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E14980": {
+      "network": "ea",
+      "donor": [
+       [
+        "43106",
+        19.2
+       ],
+       [
+        "E71939",
+        26.2
+       ]
+      ],
+      "carried": -50.9,
+      "own": 7.42,
+      "median_abs": 58.3,
+      "p90_abs": 88.4,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E14993": {
+      "network": "ea",
+      "donor": [
+       [
+        "E71839",
+        12.1
+       ],
+       [
+        "E14980",
+        27.9
+       ]
+      ],
+      "carried": 8.8,
+      "own": -4.29,
+      "median_abs": 15.1,
+      "p90_abs": 31.2,
+      "pass": false,
+      "v1_pass": true
+     },
+     "E72039": {
+      "network": "national",
+      "donor": [
+       [
+        "44106",
+        4.3
+       ],
+       [
+        "E71939",
+        42.1
+       ]
+      ],
+      "carried": 2.3,
+      "own": -7.93,
+      "median_abs": 14.8,
+      "p90_abs": 33.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "44106": {
+      "network": "ea",
+      "donor": [
+       [
+        "E72039",
+        4.3
+       ],
+       [
+        "E71939",
+        43.0
+       ]
+      ],
+      "carried": -7.7,
+      "own": 3.02,
+      "median_abs": 12.2,
+      "p90_abs": 38.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "49116": {
+      "network": "ea",
+      "donor": null
+     },
+     "TORQ": {
+      "network": "ea",
+      "donor": null
+     },
+     "46154": {
+      "network": "ea",
+      "donor": [
+       [
+        "TORQ",
+        12.5
+       ]
+      ],
+      "carried": -28.6,
+      "own": -21.35,
+      "median_abs": 8.0,
+      "p90_abs": 29.6,
+      "pass": true,
+      "v1_pass": false
+     },
+     "48184": {
+      "network": "ea",
+      "donor": null
+     },
+     "46163": {
+      "network": "ea",
+      "donor": [
+       [
+        "TORQ",
+        30.2
+       ]
+      ],
+      "carried": -28.6,
+      "own": -67.81,
+      "median_abs": 44.5,
+      "p90_abs": 74.1,
+      "pass": false,
+      "v1_pass": false
+     },
+     "E72239": {
+      "network": "national",
+      "donor": null
+     },
+     "E72339": {
+      "network": "national",
+      "donor": null
+     }
+    },
+    "by_network": {
+     "national": {
+      "scored": 11,
+      "no_donor": 24,
+      "pass": 6,
+      "v1_pass_same_sites": 5
+     },
+     "ea": {
+      "scored": 17,
+      "no_donor": 7,
+      "pass": 3,
+      "v1_pass_same_sites": 4
+     },
+     "ie": {
+      "scored": 13,
+      "no_donor": 4,
+      "pass": 12,
+      "v1_pass_same_sites": 12
+     }
+    }
+   }
+  }
+ },
+ "chosen": "A"
+}

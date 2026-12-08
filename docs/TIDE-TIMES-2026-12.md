@@ -266,3 +266,183 @@ November 2026) were never downloaded. They are unseen and still in the archive: 
 deciding any page use. Milestone: the `tide-v2` statement pushed and the gap days fetched before 20 December 2026.
 
 The beach page code drafted for a pass (`scripts/make_tide_times.py`, `src/dipcast/tide_table.py`) is not committed.
+
+## tide-v2: statement, 7 December 2026
+
+Written against `93f42d37` (#854's branch) and pushed **before any gap-day reading was downloaded**. Owner: the
+Claude session "tide-v2", started from the research session of 7 December 2026. tide-v1's statement, freeze, read
+and verdict above stay as they are. tide-v2 is a new candidate stated on its own, as "C1 fails" said it should be.
+
+### The question
+
+Does a time offset learned at tide gauges carry to a place without one? tide-v1's errors at a gauge held steady
+through the year (odd blocks to even blocks, above), but a beach has no gauge. So every site in this read is
+corrected **only from other gauges**, as a beach would be.
+
+### The model, fixed before the read
+
+- **The tide:** `tide-v1` unchanged. Same frozen coefficients (`frozen.v1.json`, SHA-256 `0a91c0aa…`), same squares,
+  same `src/dipcast/tide_times.py`, same turning points.
+- **Offsets:** for each of tide-v1's scored sites, its median signed time error (predicted minus measured) over all
+  twelve blocks of the tide-v1 read, for high water and low water apart. A site gives a high water offset if it
+  matched at least 100 high waters, and a low water offset if it matched at least 100 low waters and was not
+  flagged as drying. These are seen data, used only as donors.
+- **Carry rule:** a place takes an offset from donor gauges within 50 km, never from a gauge at the place itself
+  (in this read: never from the site being scored). 50 km because 95% of the 520 English and Welsh beaches that
+  have the tide's stream lie within 50 km of a scored gauge (median 12.8 km). Among the 89 scored gauges the nearest
+  other gauge is a median 20.3 km away, so this read carries offsets farther than most beaches would need. The
+  candidates:
+  - **A:** the nearest donor's offset.
+  - **B:** the two nearest donors' offsets, weighted by 1 over distance (at least 1 km); one if only one is in range.
+  - **C:** as B, with only harbour and open coast gauges as donors (`settings.csv`, written before tide-v1's read),
+    since the worst v1 sites were gauges up a river or estuary.
+- **Corrected time:** tide-v1's high or low water time minus the carried offset. Heights are not changed, and the
+  page will show no heights.
+- **No donor within 50 km:** the place gets no time and the site is not scored.
+
+### Choosing A, B or C (development, seen data)
+
+`scripts/tide_times/carry.py develop` runs A, B and C leave-one-gauge-out on tide-v1's matched tides from the twelve
+blocks (`events.csv`, seen). The choice is the rule with the most national sites passing high water, then the most
+passing low water, then the simpler (A before B before C). Its figures are development evidence only and go in
+`docs/tide-times/v2_develop.json`. Then `carry.py freeze` writes `data/research/tide_times/carry.v2.json` (every
+donor's offsets and position, the chosen rule, and the SHA-256 of `carry.py`, of `frozen.v1.json` and of the events
+file). It is committed and its hash written here before the read.
+
+### The unseen days
+
+The gap days between tide-v1's blocks: the 20th of each month to the 4th of the next, 20 December 2025 to 4 December
+2026. Twelve gaps, 185 days (the February gap is 13 days, the others 15 or 16). None of these days was downloaded
+for tide-v1: its EA files and ERDDAP requests covered the 5th to the 19th only. The model's own sea level on these
+days was in tide-v1's boxes and used only for the model-against-itself check, never against a gauge.
+
+`scripts/tide_times/fetch_gauges.py --gaps` downloads them into `~/dipcast-scratch/tide-times/gauges-gaps` the same
+way: EA archive files for England, Wales, Scotland and Northern Ireland, ERDDAP for Ireland, same measures, same
+fallback station order.
+
+### Matching, conditions and decision
+
+All as tide-v1, applied to the corrected times on the gap days: same matching, despiking and quadratic, same
+per-site tests (at least 100 matched high waters; median absolute error 15 minutes or less and 90th percentile 30
+or less), same bars:
+
+- **C1:** at least 80% of the scored national sites pass high water.
+- **C2:** at least 80% of the scored national sites not drying pass low water.
+- **C3, the rise:** scored and reported. Time offsets do not change heights, and tide-v2 shows no heights or rise,
+  so C3 gates nothing here.
+- **C4, Ireland:** at least 80% of at least 8 scored Irish sites, and only for what C1 and C2 allow.
+- **Near a failing site:** any scored site (national, local or Irish) that fails a per-site test withholds that item
+  from beaches within 15 km.
+- **Inconclusive:** fewer than 20 national sites scored (with a donor in range and 100 high waters).
+
+Reported, not deciding: tide-v1 uncorrected on the gap days (does v1's failure repeat on unseen days?), and each
+gauge corrected by its **own** seen offset (does the correction hold at the gauge itself on unseen days?).
+
+`carry.py score` refuses to run if `read_v2.json` exists, if `carry.v2.json` differs from the committed file, or if
+`carry.py`, `frozen.v1.json` or `tide_times.py` differ from the hashes it holds. It runs once.
+
+### What follows
+
+- **C1 passes:** high water times (and low water if C2 passes; Ireland as C4 allows) go on coastal beach pages
+  (`water/<id>/`) behind a switch that is off by default. The build works them out from committed files with no
+  request: tide-v1's coefficients for each beach's square (fit year only, the beaches' model boxes fetched once) and
+  the offset carried to the beach by the frozen rule from all the donors. Nothing where no donor is within 50 km or a
+  failing site is within 15 km. Wording: predicted tide times from a model, not the sea on the day, not advice. The
+  Copernicus credit and DOI. Ethan decides when the switch goes on. Monitoring: the same frozen files read again on
+  later archive days before any refit replaces them.
+- **C1 fails:** recorded, no page change. The record says where the carry broke down (distance to donors, estuary
+  donors, small tides) and whether the own-offset check held at the gauges. If it held, the next candidate is
+  narrower: times only at beaches close to a gauge, with that distance tested on its own statement.
+- **Inconclusive:** find out why sites dropped out (no donor, gaps), and state a read on later days.
+
+Caps: EA 185 daily files of about 59 MB, one at a time, streamed, only the listed measures kept (about 11 GB read,
+about 270 MB written). Ireland 17 stations by 12 gaps, 204 ERDDAP requests, one at a time. On a pass, about 630
+beach boxes from Copernicus for the fit year, two at a time. No Open-Meteo call.
+
+### Development and freeze, 7 December 2026
+
+`carry.py develop` on tide-v1's seen blocks (`docs/tide-times/v2_develop.json`), leave-one-gauge-out. Seen data:
+these figures chose the rule and are not evidence that it works.
+
+| Rule | National sites with a donor within 50 km | Pass high water | v1 passed, same sites | Pass low water |
+|---|---:|---:|---:|---:|
+| A, nearest | 19 of 35 | 12 | 9 | 11 of 17 |
+| B, two nearest | 19 of 35 | 12 | 9 | 10 of 17 |
+| C, two nearest coast gauges | 13 of 35 | 8 | 4 | 6 of 11 |
+
+A is chosen (ties B on high water, wins on low water). Read before the gap days are opened, this says two things
+that the statement did not foresee. Sixteen national sites have no other gauge within 50 km (Lerwick, Wick, Aberdeen,
+Leith, Whitby, Holyhead, Dover and others), so the read can score at most 19 national sites, under the floor of 20:
+**the read is expected to be inconclusive by its own rule.** And of the 19, 12 pass on seen data (63%, bar 80%).
+Neither changes the statement. Moving the 50 km or the floor now would be fitting the rule to what was just seen.
+
+`data/research/tide_times/carry.v2.json`, SHA-256 `ee8ce6d947427094aaf58e94098f59dc0e519965563e0f4b6786e3ce4e78218b`:
+rule A, 89 high water donors, 76 low water donors. The gap-day files were downloading while this was written; none
+has been opened for values.
+
+## tide-v2 read, 7 December 2026: inconclusive, and the carried offset fails where it can be scored
+
+`carry.py score` ran once on 7 December 2026, after the freeze, on the gap days: 183 of the 185 EA days (25 July and
+20 August 2026 were not in the archive) and all 204 Irish requests. The result is `docs/tide-times/read_v2.json`.
+
+| | Scored | Pass | Share | Bar | Result |
+|---|---:|---:|---:|---:|---|
+| C1 high water, national sites | 19 | 12 | 63% | 80% | fails; and 19 is under the floor of 20, so **inconclusive** |
+| C2 low water, national sites | 17 | 10 | 59% | 80% | fails |
+| C3 rise, national sites | 17 | 13 | 76% | 80% | not met (gates nothing in v2) |
+| C4 Ireland, high water | 13 | 10 | 77% | 80% | fails |
+| EA local gauges, high water (reported) | 35 | 18 | 51% | | |
+
+Sixteen national sites had no other gauge within 50 km and were not scored, as the development run foretold. As
+stated, nothing goes on the pages. The verdict is "inconclusive" by the floor rule. It could not have passed with
+one more site: the best case is 13 of 20 (65%), against the 16 the bar needs.
+
+### What else the gap days show (reported, not deciding)
+
+- **tide-v1's failure repeats on unseen days.** Uncorrected, high water passes at 21 of 35 national sites (60%; it
+  was 57% on the blocks), median of the site medians 10.2 minutes. Ireland 13 of 17.
+- **A gauge's own offset holds on unseen days.** tide-v1 moved by the gauge's own offset from the blocks passes high
+  water at 31 of 35 national sites (89%) and low water at 33 of 35 (94%); Ireland 16 of 17 at both. Median of the
+  site medians 6.0 minutes, of the 90th percentiles 17.4. Failing: Bournemouth, Portrush and Lowestoft, as before,
+  and Millport. This is an out-of-time check on days never opened before: at a gauge's own position, the corrected
+  model tide meets tide-v1's bars.
+- **The offset does not carry, even over short distances.** By the nearest donor's distance, all networks: within
+  10 km 10 of 20 sites pass, 10 to 25 km 17 of 29, 25 to 50 km 13 of 18. A nearer gauge is no better.
+- **How it breaks.** The donor is often a gauge in a different setting. Cromer took Great Yarmouth Haven Bridge's
+  −90 minutes (a gauge up a river) and went from passing to an 82-minute error. Bournemouth took Christchurch
+  harbour's −57. Weymouth took Portland harbour's −18 and failed where v1 passed. Where donor and site share open
+  water, the carry helped: North Shields (24 to 5 minutes), Sheerness (21 to 10), Harwich (16 to 11), Immingham (42
+  to 21, still failing). Rosslare and Wexford Harbour, 13 km apart, fail on each other's offsets.
+
+### Decision and next
+
+Recorded as inconclusive for tide-v2. No page change, no switch. tide-v1's verdict is unchanged.
+
+The supported claim is narrower than a beach: the model tide corrected by a gauge's own offset gives high and low
+water within tide-v1's bars **at that gauge**, on unseen days, at 31 of 35 national gauges and 16 of 17 Irish ones.
+How far from a gauge that stays true is not shown: the carry across 10 km failed half the time, so "beaches close to
+a gauge" (the narrower candidate named in the statement) is not supported by this read either.
+
+Next deliverables, in order:
+
+1. **A product question for Ethan:** show predicted high and low water *for the nearest tide gauge, by name and
+   distance* on a coastal beach page ("Harwich gauge, 6 km: high water about 14:30"), the way a tide table gives a
+   standard port. The claim is exactly what the read supports, at the gauge. Whether a swimmer reads a gauge's
+   time as their beach's is a wording and design decision, not a statistical one.
+2. **tide-v3, if beach times are still wanted:** a correction that knows the water it carries across. Candidates to
+   state on their own: donors only from the same setting and water body (hand-labelled before any reading), or a
+   correction to the model's M2 and S2 phase taken from each gauge's own fitted tide and carried along the coast
+   rather than as one time shift. Development evidence would come from these 185 gap days and the blocks
+   (seen); the unseen check would need later archive days (December 2026 onwards, read after December 2027's
+   archive holds a year).
+3. **Monitoring of the own-offset claim** comes free with any later read: the same frozen files on new days.
+
+Owner: research sessions; Ethan for item 1. Milestone: item 1 raised in the PR for this read; a tide-v3 statement,
+if wanted, by 31 January 2027.
+
+### After the read: one line removed from `carry.py` (8 December 2026)
+
+The linter found an unused import in `carry.py` (`from dipcast import tide_times as tt`). The line was removed after
+the read, and nothing else in the file changed. `carry.v2.json` keeps the SHA-256 of the code that ran
+(`carry.py` at `d491c3f3`); the file now hashes to `9a35c2f9…`. `carry.py score` would refuse to run now. A second
+read is already blocked because `read_v2.json` exists.
