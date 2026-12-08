@@ -21,7 +21,7 @@
   --k-low: #1d7341; --k-moderate: #855a00; --k-high: #ad4311; --k-veryhigh: #a12322; --k-na: #4f5a62; --k-clear: #17716d;
   --notice-bg: #fff6e8; --notice-line: #e5a53a; --focus: #0b6e78;
   --radius: 12px; --radius-tile: 18px; --radius-big: 24px; --radius-mark: 8px; --radius-ring: 4px; --on-fill: #fff;
-  --fs-meta: 13px; --fs-note: 15px; --fs-body: 17px; --fs-head: 20px; --fs-level: 40px; --fs-title: 44px;
+  --fs-meta: 13px; --fs-note: 15px; --fs-body: 17px; --fs-head: 20px; --fs-level: 40px; --fs-title: 44px; --fs-word: 28px;
   /* The app look's own: the smallest word on a phone's day strip, a tile's figure, a sheet's title, the home page's question. */
   --fs-tiny: 12px; --fs-cond: 22px; --fs-sheet: 24px; --fs-fig: 30px; --fs-open: 52px;
   --sky: #d6dfe2; --track: rgba(15, 28, 35, .12); --ov-quiet: #5b6470; --ov-off: #b3bac2;
@@ -37,7 +37,7 @@
      screen", 7 December 2026). page.css writes the same 1,600 px; tests/test_site_frame.py holds the two together. */
   --frame: 1120px;
 }
-@media (max-width: 800px) { :root { --fs-title: 34px; --fs-level: 32px; } }
+@media (max-width: 800px) { :root { --fs-title: 34px; --fs-level: 32px; --fs-word: 26px; } }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-optical-sizing: auto; scroll-padding-top: 84px; scroll-padding-bottom: 72px; }   /* bottom: the phone's tab bar, so a focused control is never under it */
@@ -1132,3 +1132,16 @@ h1, h2, h3 { text-wrap: balance; }
 .act-plain a:hover { text-decoration: underline; }
 .answer .issued { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); }
 @media (min-width: 960px) { .answer { margin: 6px 0 0; padding: 22px 26px 18px; } }
+
+/* The level, smaller, on two lines: the level itself, then what it is a risk of. The card's tint already carries the
+   colour, so the words do not need to be 40 px to be found. Under it, the four levels as steps, filled up to this one. */
+.answer .level { font-size: var(--fs-word); }
+.lv-of { display: block; margin: 2px 0 0 calc(var(--fs-word) * .7); font-size: var(--fs-note); font-weight: 600; letter-spacing: 0; line-height: 1.3; }
+.scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 12px; }
+.step { color: var(--muted); font-size: var(--fs-tiny); font-weight: 500; line-height: 1.3; }
+.step i { display: block; height: 6px; margin-bottom: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.step.cur { color: var(--ink); font-weight: 700; }
+.scale.lv-low .on i { background: var(--low); }
+.scale.lv-moderate .on i { background: var(--moderate); }
+.scale.lv-high .on i { background: var(--high); }
+.scale.lv-veryhigh .on i { background: var(--veryhigh); }

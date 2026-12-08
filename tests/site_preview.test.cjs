@@ -365,7 +365,7 @@ test('the build draws each page with the page\'s own script, as at the moment th
   assert.deepEqual(Object.keys(built.spots), ['a', 'tarn'], 'a place whose id cannot be a folder has no page');
   const page = built.spots.a;
   assert.match(page, /<h1 id="title" tabindex="-1">River Aire, Somewhere<\/h1>/);
-  assert.match(page, /<h2 class="level lv-moderate" id="answer-h">Moderate risk from sewage spills<\/h2>/);   // today, as issued
+  assert.match(page, /<h2 class="level lv-moderate" id="answer-h"><span class="lv-word">Moderate risk<\/span> <span class="lv-of">from sewage spills<\/span><\/h2>/);   // today, as issued
   assert.match(page, /guides\/photos\/geograph-1\.jpg/);
   assert.match(page, /One monitored storm overflow within 60 km upstream/); assert.doesNotMatch(page, /Reading the overflows upstream|Reading what is known/);
   assert.match(page, /Issued 13:21 ·/); assert.doesNotMatch(page, / ago\b/, 'an age would be wrong by the time the page is read');

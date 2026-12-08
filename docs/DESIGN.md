@@ -5272,3 +5272,13 @@ from the end of a sentence; and the issue line floated between the answer and th
 
 Checked at 1,440 x 900 and on a phone: low (Lune at Devil's Bridge), moderate (Eden at Lazonby), rated poor
 (Cromwheel), no monitored overflow (Janet's Foss). Not checked: very high, a point picked on the map, Safari.
+
+**The level is two lines and a scale (8 December 2026, Ethan's pick from four mockups).** The level word is 28 px
+(26 px on a phone), down from 40 px, and "from sewage spills" sits under it at 15 px. The tint already says which
+level it is, so the words did not need to be the biggest thing on the page. The heading's words and order are the
+model's and unchanged: a screen reader still hears "Low risk from sewage spills".
+
+Under the heading, four steps (Low, Moderate, High, Very high) are filled up to the day's level, in that level's
+colour, with the day's own word in ink. The steps follow the level, not the score, because a poor rating can set
+the level whatever the score. A place with no monitored overflow has no level, so it gets no scale: an empty scale
+would read as "below low". The scale is `aria-hidden` because the heading says the same thing in words.
