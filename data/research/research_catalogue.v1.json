@@ -1326,6 +1326,13 @@
    "branch": "claude/sea-temp-line",
    "branch_exists": true,
    "date": "2026-12-08"
+  },
+  "871": {
+   "n": 871,
+   "state": "open",
+   "branch": "claude/epic-mayer-9eef9c",
+   "branch_exists": true,
+   "date": "2026-12-08"
   }
  },
  "entries": [
@@ -3292,6 +3299,28 @@
     209,
     214,
     221
+   ]
+  },
+  {
+   "id": "bathing-water-tags",
+   "title": "Bathing-water tags audit",
+   "section": "adopted",
+   "topics": [
+    "overflows",
+    "positions"
+   ],
+   "verdict": "Diagnosis on seen data. Of 76 overflows the companies tag to the 38 listed EA bathing waters, we count 66. Of the other 10, one is a gap in our tracing (Doseley, counted nowhere), five tags look stale or wrong and four are plausible either way.",
+   "scope": "Company tags in the 2023-2025 annual returns against the live upstream files; exact name mapping only. A tag is the company's mapping, not a measurement.",
+   "stage": "development",
+   "stage_note": "Next: a checked overflow join for Doseley, with a test that Ironbridge counts it; then a check of dead-ended overflows near listed spots.",
+   "records": [
+    {
+     "doc": "docs/BATHING-WATER-TAGS-AUDIT-2026-12.md",
+     "quote": "DOSELEY - HOLYWELL LANE (CSO) (SVT00785), tagged to River Severn at Ironbridge, is snapped"
+    }
+   ],
+   "prs": [
+    871
    ]
   },
   {
