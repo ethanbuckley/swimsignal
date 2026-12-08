@@ -169,7 +169,10 @@ test('redesign: a row beside the river level in The place, in every state; the r
     // A warning in force also joins the answer's hazard line, as on the classic page (1 Dec 2026, "Three rules the
     // redesign dropped"); no warning, or none read, adds nothing to the answer.
     const flow = `<p class="flow">${X.thamesStreamLine({thames_stream: t}, NOW, true, {bold: true, tail: false})} A separate hazard, not part of the pollution level.</p>`;
-    if (label === 'Stream warning') { assert.ok(page.includes(flow), 'a warning in force is in the answer'); assert.equal(page.replace(row, '').replace(flow, ''), plain); }
-    else { assert.ok(!page.includes('<p class="flow">')); assert.equal(page.replace(row, ''), plain, 'the answer, the level and every other word are the same'); }
+    // The place's tile names the facts inside it (8 December 2026, "The app look"), so its one line gains the row's name.
+    const face = h => h.replace(/(data-sec="place"[^>]*>[\s\S]*?<p class="sec-said">)[^<]*<\/p>/, '$1</p>');
+    assert.match(page, new RegExp(`data-sec="place"[^>]*>[\\s\\S]*?<p class="sec-said">[^<]*${label.toLowerCase()}[^<]*</p>`));
+    if (label === 'Stream warning') { assert.ok(page.includes(flow), 'a warning in force is in the answer'); assert.equal(face(page.replace(row, '').replace(flow, '')), face(plain)); }
+    else { assert.ok(!page.includes('<p class="flow">')); assert.equal(face(page.replace(row, '')), face(plain), 'the answer, the level and every other word are the same'); }
   }
 });

@@ -43,9 +43,11 @@ test('the page is out of search engines, shares only the rules, and keeps the li
   assert.ok(PAGE.indexOf('<base href="../">') < PAGE.indexOf('href="fonts/'), 'the <base> comes before the first relative address');
   for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['map.js', MAP], ['alerts.js', ALERTS]]) assert.doesNotMatch(text.replace('<base href="../">', ''), /["'`(]\.\.\//, `${name}: nothing is asked for from "../"`);
   assert.doesNotMatch(CSS, /text-transform:\s*uppercase|linear-gradient|border-radius:\s*(?:999|[1-9]\d)px|letter-spacing:\s*0?\.\d+em/);   // the looks Ethan named as machine-made
-  assert.match(CSS, /"Source Serif 4"/); assert.match(CSS, /--bar: #3d5b5d/); assert.match(CSS, /--radius: 8px/);
+  // The app look (8 December 2026): one typeface, a light bar, and every corner one of three tokens.
+  assert.match(CSS, /--font-text: "Figtree", system-ui/); assert.match(CSS, /--font-display: var\(--font-text\);/); assert.doesNotMatch(CSS, /Source S/);
+  assert.match(CSS, /--bar: rgba\(255, 255, 255, \.78\)/); assert.match(CSS, /--radius: 12px; --radius-tile: 18px; --radius-big: 24px;/);
   const sizes = new Set([...CSS.matchAll(/font(?:-size)?:[^;]*?(\d+)px/g)].map(m => m[1]));
-  assert.deepEqual([...sizes], [], 'every font size is one of the six tokens');
+  assert.deepEqual([...sizes], [], 'every font size is a token');
 });
 
 test('nothing in the scripts stops an older iPhone', () => {
@@ -655,7 +657,7 @@ test('the spill map is the live site\'s own script, asked for only when its plac
   // For a listed place with a daily forecast; a place with no routes file keeps an empty slot that takes no room.
   assert.match(JS, /const plumeWanted = s => !s\.unlisted && !!s\.detail_file && daily\(s\);/);
   assert.match(JS, /if \(!doc \|\| !replay\) return;/);
-  assert.match(CSS, /\.spill\.on \{ margin-top: 32px; padding-top: 20px; border-top: 1px solid var\(--line\); \}/);
+  assert.match(CSS, /\.spill\.on \{ margin: 12px 0 0; padding: 18px 20px 20px; border: 1px solid var\(--line\); border-radius: var\(--radius-tile\); background: var\(--card\); \}/);
   assert.doesNotMatch(CSS, /\.spill \{/, 'the empty slot has no room or rule of its own');
   // Kept through a redraw, so the slider stays where it was left; the map is let go when the place is left.
   assert.match(JS, /if \(plume && plume\.id === s\.id\) \{ slot\.replaceWith\(plume\.el\); return; \}/);
@@ -1081,14 +1083,19 @@ test('on a phone the line upstream and the lists under Elsewhere show the neares
 // 5 December 2026: cutting the lists left the median place page at 6,448 px at 390 px. On a phone each section under
 // the answer is drawn shut, with its heading and one line that says what is inside.
 test('on a phone a place\'s sections are headings that open, each with a line that says what is inside', () => {
-  // A phone only, and never in the page the build writes: from 620 px the section's markup is untouched.
-  assert.match(JS, /function foldSec\(html, k, said\) \{\s*if \(!html \|\| !phone\(\)\) return html;/);
+  // Since 8 December 2026 at every width, and in the page the build writes: a section is a tile, and its contents are a sheet.
+  assert.match(JS, /function foldSec\(html, k, said\) \{\s*if \(!html\) return html;/);
+  assert.match(JS, /<div class="sec-body"><p class="sheet-top"><b class="sheet-h" aria-hidden="true">\$\{t\}<\/b><button type="button" class="sheet-x" data-do="sec" aria-label="Close">/);
+  assert.match(JS, /for \(const o of document\.querySelectorAll\('section\.sec\.open'\)\) shutSec\(o\);/, 'one sheet at a time');
+  assert.match(CSS, /\.place section\.sec\.open > \.sec-body \{ position: fixed;/);
+  assert.match(CSS, /html:has\(section\.sec\.open\) \{ overflow: hidden; \}/, 'the page behind a sheet does not scroll');
+  assert.match(CSS, /@media print \{ \.sheet-top \{ display: none; \} \}/);
   assert.match(JS, /<button type="button" class="sec-h" data-do="sec" aria-expanded="\$\{on\}">\$\{t\}<\/button><\/h2>\$\{said \? `<p class="sec-said">\$\{said\}<\/p>` : ''\}/, 'the heading stays a heading and holds the button');
   for (const k of ['behind', 'upstream', 'record', 'swimmers', 'lab', 'nearby', 'place']) assert.match(JS, new RegExp(`foldSec\\([^\\n]*'${k}'`), `${k} folds`);
   // The answer, the conditions and "Your swims" are never folded.
   assert.doesNotMatch(JS, /foldSec\((answerHtml|condsHtml|logHtml)/);
   // Shut, Upstream still says how many overflows are discharging, in the lede's colour, and never reads as none while reading.
-  assert.match(JS, /within \$\{L\.reach\} km: \$\{L\.spilling \? `<b class="lv-veryhigh">\$\{L\.spilling\} discharging now<\/b>` : 'none discharging now'\}\./);
+  assert.match(JS, /<span class="fig\$\{L\.spilling \? ' lv-veryhigh' : ''\}">\$\{L\.spilling \? `\$\{L\.spilling\} discharging now` : 'None discharging now'\}<\/span>/);
   assert.match(JS, /if \(got === undefined\) return 'Reading the overflows upstream…';/);
   assert.match(JS, /return 'The overflows upstream could not be read just now\.';/);
   // A point with no forecast has little but the list of places elsewhere, so there it is open.

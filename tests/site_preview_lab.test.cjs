@@ -30,7 +30,7 @@ test('a place lists the exhibits that hold its record, each opened on it', () =>
   const out = built([place('bw-ukd1203-45625', {kind: 'lake', location: {mode: 'lake'}})],
     {'bw-ukd1203-45625': {id: 'bw-ukd1203-45625', contributors: [], lab: {lake: 'bw-ukd1203-45625', bw: 'ukd1203-45625', ws: 'windermere', lt: true}}});
   const page = out.spots['bw-ukd1203-45625'], sec = page.slice(page.indexOf('id="lab-exhibits"'));
-  assert.match(page, /<h2 id="labx-h">Explore the evidence<\/h2>/);
+  assert.match(page, /<h2 id="labx-h"><button type="button" class="sec-h" data-do="sec" aria-expanded="false">Explore the evidence<\/button><\/h2>/);
   assert.deepEqual([...sec.matchAll(/<small>Exhibit (\d)<\/small>/g)].map(m => m[1]), ['1', '2', '3', '4', '8']);
   assert.match(sec, /href="lab\/lakes\/"/);
   assert.match(sec, /href="lab\/lake-from-space\/#lake=bw-ukd1203-45625"/);

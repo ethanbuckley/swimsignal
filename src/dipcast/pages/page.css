@@ -1,43 +1,37 @@
-/* SwimSignal: the shared stylesheet for the site's prose pages (About, Accuracy, Terms, Privacy,
-   Testing, Feedback, 404). docs/DESIGN.md explains the system; the app page (src/dipcast/site/
-   index.html) repeats the tokens and the header so that it paints before any stylesheet arrives
-   and works offline on its own. Change a token here and there together.
+/* SwimSignal: the shared stylesheet for the site's prose pages (About, Accuracy, Method, Terms, Privacy,
+   Testing, Feedback, the beach pages, 404). docs/DESIGN.md explains the system. Since 8 December 2026 ("The app
+   look") these pages are drawn as the swimmer pages are (src/dipcast/site/preview/preview.css): the same typeface,
+   page, ink, teal, level colours and header. The older app at classic/ (src/dipcast/site/index.html) keeps the
+   look it had; it holds the same token names with its own values.
 
-   Two typefaces, served from this site (fonts/, SIL Open Font License): Source Serif 4 for the
-   editorial headings, Source Sans 3 for figures and everything else. A warm paper page, at most
-   one white surface on it, hairlines for the rest (the app adds its sky and frosted tiles). One
-   corner radius, no shadows, no gradients, six type sizes. Labels in normal case. Light only: the
-   site is read outdoors. */
+   One typeface, Figtree, served from this site (fonts/, SIL Open Font License). A cool grey-white page, hairlines,
+   one corner radius, no shadows, no gradients, six type sizes. Labels in normal case. Light only: the site is read
+   outdoors. There is no italic file: the three italic phrases on the site are slanted by the browser. */
 
-@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 200 900; font-display: swap;
-             src: url(fonts/SourceSans3-latin.woff2) format("woff2"); }
-@font-face { font-family: "Source Sans 3"; font-style: italic; font-weight: 400 700; font-display: swap;
-             src: url(fonts/SourceSans3-italic-latin.woff2) format("woff2"); }
-@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap;
-             src: url(fonts/SourceSerif4-latin.woff2) format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap;
+             src: url(fonts/Figtree-latin.woff2) format("woff2"); }
 
 :root {
   color-scheme: light;
-  --font-text: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-text: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-text);   /* one family: a heading is the text face, heavier */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  /* Surfaces and text: the paper, one white surface, ink, hairlines. */
-  --bg: #f6f4ee; --card: #fff; --ink: #1b2328; --muted: #5a6166; --faint: #676b6e; --line: #e0dbd0; --hair: rgba(27, 35, 40, .1);
-  --hover: #efebe2; --active: #e8e3d8; --field: #fff;
+  /* Surfaces and text: the page, white for a field or a figure, ink, hairlines. */
+  --bg: #f2f5f6; --card: #fff; --ink: #0f1c23; --muted: #56666f; --faint: #56666f; --line: #dde4e7; --hair: rgba(15, 28, 35, .1);
+  --hover: #e8eef0; --active: #dfe7ea; --field: #fff;
   /* Brand teal, the one accent. Focus has its own token. */
-  --brand: #0f5a61; --brand-deep: #0b474d; --brand-tint: #e4f1ef; --link: #0f5a61;
-  /* The header: a slate bar, a darker shade of the app's picture's nearest fells, with white on it
-     (7.4:1) and the links in 86% white (5.6:1). */
-  --bar: #3d5b5d; --bar-ink: rgba(255, 255, 255, .86); --bar-hover: rgba(255, 255, 255, .12);
-  /* Pollution levels in one natural palette: moss, ochre, rust and brick. The plain colours mark the
-     map, the day strips and the rules; the "k" shades are for text, 4.5:1 or more on the paper and on white. */
-  --low: #3b7d4f; --moderate: #b7791f; --high: #c2552a; --veryhigh: #a32d2d; --unknown: #98a2aa; --clear: #4aa39a;
-  --k-low: #326a43; --k-moderate: #855817; --k-high: #a04623; --k-veryhigh: #992a2a; --k-na: #4f5a62; --k-clear: #0f5a61;
+  --brand: #0b6e78; --brand-deep: #095a62; --brand-tint: #e2f1f1; --link: #0b6e78;
+  /* The header: glass over the page, the page's ink on it, muted for a link that is not the current one. */
+  --bar: rgba(255, 255, 255, .78); --bar-ink: #56666f; --bar-hover: rgba(15, 28, 35, .06);
+  /* The four levels, and teal for no monitored overflow upstream. The plain colours are marks; the "k" shades are
+     for words, 5.3:1 or more on the page and on white. */
+  --low: #2f9e5f; --moderate: #d8980a; --high: #e2622b; --veryhigh: #c2302f; --unknown: #98a2aa; --clear: #2c9f9a;
+  --k-low: #1d7341; --k-moderate: #855a00; --k-high: #ad4311; --k-veryhigh: #a12322; --k-na: #4f5a62; --k-clear: #17716d;
   /* Notices */
-  --control-low: #326a43; --focus: #0f5a61; --notice-bg: #fff6e8; --notice-line: #e5a53a;
+  --control-low: #1d7341; --focus: #0b6e78; --notice-bg: #fff6e8; --notice-line: #e5a53a;
   /* One corner radius. The mark's 6 px corner and the 4 px of a focus ring round a link are their
      own tokens, used for nothing else. */
-  --radius: 8px; --radius-mark: 6px; --radius-ring: 4px;
+  --radius: 12px; --radius-mark: 8px; --radius-ring: 4px;
   /* White text and rules on a filled surface: the bar, the brand, a chosen control. */
   --on-fill: #fff;
   /* Six type sizes: meta, notes, body, section headings, a figure or headline, titles and the app's
@@ -53,7 +47,7 @@
   --map-bg: #e4e2dc; --float: #fff; --veil: rgba(255, 255, 255, .9); --scrim: rgba(20, 33, 43, .55);
   --lift: 0 1px 2px rgba(0, 0, 0, .12), 0 0 0 1px var(--hair); --rain: #3d8bd4;
   /* A select's arrow, in the icons' 1.75 px stroke. */
-  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235a6166' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2356666f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 @media (max-width: 800px) { :root { --fs-title: 30px; } }   /* phones: the app's phone layout runs to 800 px, and so does this */
 
@@ -72,21 +66,21 @@ code { font: var(--fs-note) var(--font-mono); }   /* file names on the terms pag
 pre { margin: 0 0 14px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }   /* code to copy (the embed on About): wrapped, between hairlines, as a table */
 pre.example { white-space: pre; overflow-wrap: normal; overflow-x: auto; -webkit-overflow-scrolling: touch; font: var(--fs-meta)/1.45 var(--font-mono); }   /* a data record on the data feed page: its lines kept whole, scrolled sideways on a phone, as .tw scrolls a table */
 
-/* The header every page shares: the slate bar, the mark, the wordmark and the main links in white,
-   the current page underlined in white. The redesign's own (preview.css .bar), to the pixel: 52 px tall, its side
-   space the redesign's gutter, the links from 960 px (1 December 2026; build_site.SITE_LINKS). */
-.top { display: flex; align-items: center; gap: 6px 16px; min-height: 52px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--bar); color: var(--on-fill); }
+/* The header every page shares: the mark, the wordmark and the main links in the page's ink on glass, the current
+   page on a tint. The swimmer pages' own (preview.css .bar), to the pixel: 52 px tall, its side space their gutter,
+   the links from 960 px (build_site.SITE_LINKS). Here it scrolls away with the page: these are pages to read, and
+   several keep their own contents rail at the top of the window. */
+.top { display: flex; align-items: center; gap: 6px 16px; min-height: 52px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--bar); color: var(--ink); border-bottom: 1px solid var(--line); }
 @media (min-width: 620px) { .top { padding-left: 24px; padding-right: 24px; } }
-/* From 960 px the mark and the links sit on the edges of the 1,600 px frame the pages are laid out in (7 December 2026;
-   preview.css's --frame, held equal by tests/test_site_frame.py), so on a wide screen they line up with the page. */
-@media (min-width: 960px) { .top { padding-left: max(32px, calc((100% - 1600px) / 2)); padding-right: max(32px, calc((100% - 1600px) / 2)); } }
-.brand { display: inline-flex; align-items: center; gap: 10px; padding: 8px 0; margin: -8px 0; color: var(--on-fill); text-decoration: none; font: 600 var(--fs-head)/1 var(--font-display); }   /* a 44 px target that moves nothing */
+/* From 960 px the mark and the links sit on the edges of the 1,120 px frame the pages are laid out in (8 December 2026,
+   1,600 px the day before; preview.css's --frame, held equal by tests/test_site_frame.py). */
+@media (min-width: 960px) { .top { padding-left: max(32px, calc((100% - 1120px) / 2)); padding-right: max(32px, calc((100% - 1120px) / 2)); } }
+.brand { display: inline-flex; align-items: center; gap: 10px; padding: 8px 0; margin: -8px 0; color: var(--ink); text-decoration: none; font: 700 var(--fs-head)/1 var(--font-display); letter-spacing: -.01em; }   /* a 44 px target that moves nothing */
 .brand svg { display: block; width: 28px; height: 28px; border-radius: var(--radius-mark); }
 .top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin-left: auto; }
 .top nav a { margin: -6px 0; color: var(--bar-ink); text-decoration: none; font-size: var(--fs-note); font-weight: 600; line-height: 1.2; min-height:44px; display:inline-flex; align-items:center; padding: 8px 10px; border-radius: var(--radius); }
-.top nav a:hover { color: var(--on-fill); background: var(--bar-hover); }
-.top nav a[aria-current=page] { color: var(--on-fill); box-shadow: inset 0 -2px 0 var(--on-fill); border-radius: 0; }
-.top :focus-visible { outline-color: var(--on-fill); }
+.top nav a:hover { color: var(--ink); background: var(--bar-hover); }
+.top nav a[aria-current=page] { color: var(--ink); background: var(--bar-hover); }
 /* Six links (Map, Plan a swim, Saved places, Accuracy, About, For organisations), one line each. Research and data,
    the Research Lab and Feedback are in the More menu, About and every page's foot. */
 .top nav a { white-space: nowrap; }
@@ -94,8 +88,8 @@ pre.example { white-space: pre; overflow-wrap: normal; overflow-x: auto; -webkit
 /* Prose pages. The spacing of paragraphs and lists is a default with no specificity (:where), so
    that a component's own spacing (the lede, the summary box, a note, a form hint) applies over it. */
 main.doc { max-width: 720px; margin: 0 auto; padding: 36px 20px 56px; }
-main.doc h1 { font: 600 var(--fs-title)/1.1 var(--font-display); letter-spacing: -.01em; margin: 0 0 12px; }
-main.doc h2 { font: 600 var(--fs-head)/1.25 var(--font-display); margin: 40px 0 8px; }
+main.doc h1 { font: 700 var(--fs-title)/1.1 var(--font-display); letter-spacing: -.02em; margin: 0 0 12px; }
+main.doc h2 { font: 700 var(--fs-head)/1.25 var(--font-display); letter-spacing: -.01em; margin: 40px 0 8px; }
 main.doc h3 { font: 600 var(--fs-body)/1.3 var(--font-display); margin: 28px 0 8px; }
 main.doc h4 { font: 600 var(--fs-note)/1.4 var(--font-text); margin: 24px 0 6px; color: var(--muted); }
 main.doc h2 + p, main.doc h3 + p { margin-top: 0; }
@@ -287,7 +281,7 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
    at 720 px with a contents rail beside it from 1,100 px. Section headings at the figure's 30 px under an ink rule, so
    the page reads as parts; h3 at the heading size. Facts a reader looks for are figures, a 30 px number over a line. */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* the app's own (index.html) */
-main.doc.wide, body.wide .site-foot { max-width: calc(1600px + 64px); }   /* the frame and its 32 px gutters; 1,180 px until 7 Dec 2026 */
+main.doc.wide, body.wide .site-foot { max-width: calc(1120px + 64px); }   /* the frame and its 32 px gutters (8 Dec 2026; 1,600 px on 7 Dec, 1,180 px before) */
 @media (min-width: 960px) { main.doc.wide { padding: 56px 32px 72px; } body.wide .site-foot { padding-left: 32px; padding-right: 32px; } }
 main.doc.wide h2 { font-size: var(--fs-level); line-height: 1.15; border-top: 1px solid var(--ink); padding-top: 14px; margin: 64px 0 16px; }
 main.doc.wide h3 { font-size: var(--fs-head); line-height: 1.25; margin: 40px 0 8px; }

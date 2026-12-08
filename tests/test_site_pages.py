@@ -55,7 +55,7 @@ def test_every_spot_gets_its_own_page_and_preview(tmp_path):
     assert '<base href="./">' in home.split("</head>")[0]   # pushState to spot/<id>/ must not move its links
     assert "Loading forecasts…" in home
     for f in ["sw.js", "manifest.webmanifest", "icons/og.png", "icons/fells.webp", "verification.html", "methods.html", "privacy.html", "page.css", ".nojekyll", "404.html", "robots.txt",
-              "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "fonts/LICENSE.txt"]:   # the typefaces page.css declares
+              "fonts/Figtree-latin.woff2", "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "fonts/LICENSE.txt"]:   # Figtree for the pages; the Source pair for the older app
         assert (tmp_path / f).exists(), f
     # GitHub Pages serves 404.html at any depth, so its links must be absolute; search engines may not keep it.
     lost = (tmp_path / "404.html").read_text()
@@ -392,7 +392,7 @@ def test_about_page_counts_this_builds_spots_and_links_work_on_the_static_site(t
         assert 'href="/' not in page, name
         # A page that declares an icon has its icons and preloaded typefaces at files the static site has.
         if 'rel="icon"' in (bs.STATIC / name).read_text():
-            for ref in ("icons/icon.svg", "icons/apple-touch-icon.png", "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2"):
+            for ref in ("icons/icon.svg", "icons/apple-touch-icon.png", "fonts/Figtree-latin.woff2"):
                 assert f'href="{ref}"' in page and (tmp_path / ref).exists(), (name, ref)
     home = (tmp_path / "index.html").read_text()
     assert '<a href="about.html">About SwimSignal</a>' in home and '<a href="about.html" class="desk-only">About</a>' in home
@@ -923,7 +923,7 @@ def test_the_embed_is_written_beside_the_app_with_its_scripts_versioned(tmp_path
     page = (tmp_path / "embed.html").read_text()
     v = re.search(r'<script src="levels\.js\?v=([0-9a-f]{8})"></script>', page).group(1)
     assert f'<script src="embed.js?v={v}"></script>' in page and v == bs.write_embed(tmp_path)
-    for f in ("embed.js", "levels.js", "page.css", "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "icons/icon.svg"):
+    for f in ("embed.js", "levels.js", "page.css", "fonts/Figtree-latin.woff2", "icons/icon.svg"):
         assert (tmp_path / f).exists(), f
     assert '<meta name="robots" content="noindex">' in page and 'name="viewport" content="width=device-width, initial-scale=1"' in page
     # No page-view counter in someone else's page: it could not see a visitor's choice not to be counted.
