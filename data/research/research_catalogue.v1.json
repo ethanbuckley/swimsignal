@@ -1347,6 +1347,13 @@
    "branch": "claude/sea-temp-live-register",
    "branch_exists": true,
    "date": "2026-12-08"
+  },
+  "879": {
+   "n": 879,
+   "state": "open",
+   "branch": "claude/tide-gauge-times",
+   "branch_exists": true,
+   "date": "2026-12-08"
   }
  },
  "entries": [
@@ -4536,7 +4543,8 @@
    ],
    "prs": [
     854,
-    865
+    865,
+    879
    ]
   }
  ],
