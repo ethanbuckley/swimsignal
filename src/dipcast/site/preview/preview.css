@@ -385,7 +385,8 @@ button { font: inherit; color: inherit; }
 .key .is-water i { width: 18px; height: 3px; border: 0; border-radius: 2px; background: var(--brand); opacity: .6; }
 .pv-pop { display: grid; gap: 2px; font-size: var(--fs-meta); line-height: 1.35; }
 .pv-pop b { font-size: var(--fs-note); }
-.pv-pop span:last-child { color: var(--muted); }
+.pv-pop .co { color: var(--muted); }
+.pv-pop .co + .go { margin-top: 4px; }   /* the lines with links (map.js, popLinks): the places it is counted at, its record */
 /* Leaflet's own parts in the site's dress, as on the live map. leaflet.css loads after this file and sets its own font
    (Helvetica Neue), link colour and 30 px buttons, so each rule here carries .pv-map as well, and wins. */
 .pv-map.leaflet-container { font: var(--fs-meta)/1.4 var(--font-text); }

@@ -1312,6 +1312,25 @@ def test_the_overflow_layer_is_cut_into_the_tiles_the_map_asks_for(tmp_path):
     assert london["features"][0] == feats[0]   # each overflow as the whole file has it
 
 
+def test_an_overflow_with_a_record_names_on_its_tile_the_spots_it_is_counted_at(tmp_path):
+    # The map's words for an overflow name the places it is counted at and link its record (preview/model.js,
+    # overflowLinks): the same overflows and spots as its record page, overflow/<id>/ (overflow_reach.gather).
+    bs = _build_site()
+    row = lambda oid, km, lake=0.0: {"site_id": oid, "distance_km": km, "lake_distance_km": lake, "weight": 0.1, "travel_h": 2}
+    upstream = {"far": [row("YWS00001", 9.0)], "near": [row("YWS00001", 1.5), row("unpaged-id", 1.0)],
+                "bad id!": [row("YWS00002", 0.5)], "empty": []}
+    results = [{"id": "far", "name": "Far"}, {"id": "near", "name": "Near"}, {"id": "bad id!", "name": "No page"},
+               {"id": "empty", "name": "Nothing upstream"}]
+    spots = bs.overflow_spots(upstream, results)
+    assert spots == {"YWS00001": ["near", "far"]}   # nearest first; no page for a spot or an id that cannot be a folder
+    pt = lambda i, lat, lon: {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]}, "properties": {"site_id": i}}
+    feats = [pt("YWS00001", 51.5074, -0.1278), pt("unpaged-id", 51.5075, -0.1279)]
+    bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": feats}, spots)
+    tile = json.loads((tmp_path / "data" / "overflows" / "511-340.json").read_text())
+    assert [f["properties"] for f in tile["features"]] == [{"site_id": "YWS00001", "spots": ["near", "far"]}, {"site_id": "unpaged-id"}]
+    assert feats[0]["properties"] == {"site_id": "YWS00001"}   # the whole file's feature is not changed
+
+
 def test_every_spot_with_a_page_is_linked_from_a_page_search_engines_can_read(tmp_path):
     # Google listed the home page alone on 24 Oct 2026: the list and the map are drawn by the script, so no
     # page linked a spot's page in its HTML. spots.html links each one, and the app's foot links spots.html.

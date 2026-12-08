@@ -444,6 +444,8 @@ function mountHomeMap() {
   // The overflows in view once zoomed in (map.js, homeOverflows), in the words Upstream uses for one. Their key and
   // their count are written under the map only while any are drawn.
   const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, `${P.capFirst(P.statusSaid(p, now()))}.`, companyName(p.company)],
+    // An overflow with a record page: the places it is counted at and the record (model.js, overflowLinks).
+    links: p => P.overflowLinks(p, DATA.spots, s => link({ id: s.id, day })),
     // Zoomed in (n): the overflows in view, by their marks. Further out (all): the country's count at the build's poll.
     shown: (n, all) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown : 0;
       el.hidden = !total && !all; el.classList.toggle('far', !total);
