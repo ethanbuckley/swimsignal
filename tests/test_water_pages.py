@@ -32,7 +32,8 @@ def directories():
 
 
 def main_of(html: str) -> str:
-    return re.search(r"<main[^>]*>(.*?)</main>", html, re.S).group(1)
+    # The page's headings carry ids for its rail (water_pages.framed); these tests find a heading by its words.
+    return re.sub(r'<h2 id="[^"]*">', "<h2>", re.search(r"<main[^>]*>(.*?)</main>", html, re.S).group(1))
 
 
 def test_every_row_gets_a_page_with_the_rows_own_lines(tmp_path, directories):
@@ -159,7 +160,7 @@ def test_a_page_lists_what_is_near_with_no_level(tmp_path, directories):
     # With no forecast place and no other water in reach the section holds the map link alone, with no line about miles.
     alone = {"scotland": {**directories["scotland"], "sites": [s for s in directories["scotland"]["sites"] if s["id"] == "sepa-233616"]}}
     bs.write_water_pages(tmp_path, alone, root=SITE, spots=[spots[1]])
-    only = (tmp_path / "water" / "sepa-233616" / "index.html").read_text().split("<h2>Nearby</h2>")[1].split("<h2>More waters</h2>")[0]
+    only = main_of((tmp_path / "water" / "sepa-233616" / "index.html").read_text()).split("<h2>Nearby</h2>")[1].split("<h2>More waters</h2>")[0]
     assert "See this water on the map" in only and "Miles in a straight line" not in only and "<ul" not in only
     # A water with no known position has no Nearby section.
     assert water_pages.near_html(water_pages.nearby(None, "x", spots, [])) == []

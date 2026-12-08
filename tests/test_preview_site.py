@@ -55,11 +55,11 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     # The page asks from the site's root, where its <base> points; its stylesheet asks from where it is, preview/.
     assert '<base href="../">' in page and 'data-home="preview/"' in page
     for src in ("levels.js", "eatoday.js", "experience.js", "lists.js", "plan.js", "reviews.js", "visits.js", "illness.js", "spotscores.js", "seasonal.js", "evidence.js", "measured.js", "timeline.js", "since.js", "findwindow.js", "journal.js", "passport.js", "anypoint.js", "guide.js", "spotdate.js", "outing.js", "outingwatch.js",
-                "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "icons/icon.svg", "preview/preview.css", "preview/host.js",
+                "fonts/Figtree-latin.woff2", "icons/icon.svg", "preview/preview.css", "preview/host.js",
                 "preview/app.js", "preview/model.js", "preview/map.js", "preview/alerts.js"):
         assert f'"{src}"' in page, src
         assert (tmp_path / src).is_file(), src
-    for src in ("../icons/fells.webp", "../icons/fells-wide.webp", "../fonts/SourceSerif4-latin.woff2"):
+    for src in ("../icons/fells.webp", "../icons/fells-wide.webp", "../fonts/Figtree-latin.woff2"):
         assert src in css and (out / src).resolve().is_file(), src
     for asked in ("'data/spots-lite.json'", "'preview/hero-photos.json'", "'data/postcodes.json'", "'data/places.json'", "guides/photos/"):
         assert asked in js, asked
@@ -199,7 +199,7 @@ def test_the_built_pages_hold_what_the_script_would_draw(tmp_path):
     place = (tmp_path / "preview" / "spot" / "a" / "index.html").read_text()
     assert '<div id="app" data-built>' in place
     assert '<h1 id="title" tabindex="-1">River Aire, Somewhere</h1>' in place
-    assert "Moderate risk from sewage spills" in place and "Issued 13:21 ·" in place and " ago" not in place.split('<div id="app"')[1].split("<script")[0]
+    assert '<span class="lv-word">Moderate risk</span> <span class="lv-of">from sewage spills</span>' in place and "Issued 13:21 ·" in place and " ago" not in place.split('<div id="app"')[1].split("<script")[0]
     # A reader without scripts is told when the forecast was issued, and is not told the page needs JavaScript.
     assert "<p class=\"notice\">This forecast was issued on Tuesday 24 November 2026 at 13:21 UK time." in place
     assert "With JavaScript on, the page updates it and shows the other days, the map and your saved places.</p></noscript>" in place

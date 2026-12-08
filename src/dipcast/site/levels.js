@@ -944,10 +944,45 @@ const spillStart = c => { if (!c || c.status !== 1 || !c.latest_event_start) ret
 const longSpill = (c, nowMs) => { const a = spillStart(c); return a !== null && (nowMs - a) / 36e5 > SPILL_LONG_H; };
 const LONG_SPILL = 'A spill this long is unusual and may be a monitor fault. It still counts in the risk.';
 
+// ------------------------------------------------------------------------- thunder, UV and the lake's sheltered shore
+// Three lines from the daily weather the build already asks for (build_site.attach_weather; 7 Dec 2026), each said as a
+// weather model's forecast for the whole day, as the wind is (docs/DESIGN.md, "Wind"). None is part of the pollution
+// level and none is a verdict on the swim.
+// Thunder: Open-Meteo's daily weather code is a thunderstorm (WMO 95, 96 or 99) some time in the day.
+const thunderSaid = w => w && w.thunder === true ? { k: 'Thunder', v: 'Possible', note: 'forecast, some time in the day' } : null;
+// UV: the day's highest UV index, from WHO's "high" band up (Global Solar UV Index, 2002: 6-7 high, 8-10 very high, 11+
+// extreme). Low (0-2) and moderate (3-5) are not shown: moderate is most UK summer days, so a word on every one of
+// them would stop being read.
+const UV_BANDS = [[11, 'Extreme'], [8, 'Very high'], [6, 'High']];
+function uvSaid(w) {
+  if (!w || typeof w.uv !== 'number') return null;
+  const b = UV_BANDS.find(([from]) => w.uv >= from);
+  return b ? { k: 'UV', v: b[1], note: `forecast peak ${w.uv}` } : null;
+}
+// The lake's sheltered shore: the wind's dominant direction for the day and how much water lies upwind of the spot that
+// way (lake_shore.fetch_m, from the lake outline: build_site.lake_fetch). Geometry only: no wave height, since no lake
+// wave measurement exists to check one against. Said from SHORE_WIND_KMH: below Beaufort 4 (20 km/h, 12 mph) the day's
+// strongest wind is light and its averaged direction says little. Under SHORE_LEE_M of water upwind, the wind comes
+// off the land at the spot.
+const SHORE_FROM = ['north', 'north east', 'east', 'south east', 'south', 'south west', 'west', 'north west'];
+const SHORE_WIND_KMH = 20, SHORE_LEE_M = 100;
+// The figure and its unit never split across lines (a no-break space).
+const waterSaid = m => m < 1000 ? `${Math.max(100, Math.round(m / 50) * 50)}\u00a0m` : `${(m / 1000).toFixed(1)}\u00a0km`;
+// `short`, for a small tile (outing.js): only what it means at the spot.
+function shoreSaid(w, shore, short = false) {
+  const f = shore && Array.isArray(shore.fetch_m) && shore.fetch_m.length === 8 ? shore.fetch_m : null;
+  if (!f || !w || typeof w.wind_from !== 'number' || typeof w.wind_kmh !== 'number' || w.wind_kmh < SHORE_WIND_KMH) return '';
+  const i = Math.round((((w.wind_from % 360) + 360) % 360) / 45) % 8, from = SHORE_FROM[i], to = SHORE_FROM[(i + 4) % 8], m = f[i];
+  if (short) return m < SHORE_LEE_M ? 'Sheltered shore here' : `${waterSaid(m)} of water upwind`;
+  return m < SHORE_LEE_M ? `Forecast wind from the ${from}, off the land here. The ${to} shore takes it.`
+    : `Forecast wind from the ${from}, across ${waterSaid(m)} of water to here. The ${from} shore is sheltered.`;
+}
+
 if (typeof module === 'object' && module.exports) {
   module.exports = { nameCase, plainName, overflowNames, ORDER, NOT_COVERED, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, SPILL_CUTS, ECOLI_CUTS, spillLevel, shownRisk, tooFar, allUpstream, tooFarSaid, WEIGHT_SAID, setToday, today, dayWord, readerDay, fromDay, rank, risk, nowUnknown, nowUnknownWhy, nowFew, nowWatched, NOW_WATCHED_SHARE, LIVE_NONE, liveCover, liveHead, liveLine, liveParts, MODELLED_FROM, level, dayLevel, headParts, headline, levelScope, nowBecause, dayBecause, dayHeadline, tileLine, weekNext, laterWords, coverage, COVER, FOUND_NONE, ISOLATED_WHY, plainLevel, inBathingSeason, poorReason, poorAdvice, daily, ecoliBand, ecoliLevel, ecoliUntested, bestDay, weekendWords, yoursLevelled, lowAnswerDay, lowAnswerWords, mostWords, clockWords, clearWords, RAIN_OLD_H, rainAgeLine, backToLow,
     ACTION, POOR_ACTION, ALGAE_ACTION, PLAIN_ACTION, actionFor, levelAction, dayAction, HEAD_SCOPE, spillSet, worstNear,
     SAMPLE_LINE, SAMPLE_DAYS, sampleLevel, standingLevel, eaUnchecked, EA_UNCHECKED, walesShare, walesWords, trialWords, ecoliNotes,
     ECOLI_OFF, ECOLI_EXPERIMENTAL, ECOLI_FOLD, ECOLI_OFF_SAID, RIVER_USUAL, riverUsual, RIVER_USUAL_WINTER, RIVER_USUAL_WINTER_SAID, riverUsualWinter, ecoliOffSaid, RAIN_USUAL, RAIN_USUAL_SAID, rainUsual, LAKE_ORDER, LAKE_ORDER_SAID, LAKE_ORDER_UP_SAID, lakeOrder, afterRainLine, lakeRange, LAKE_RANGE_BASIS, LAKE_RANGE_OFF, LAKE_RANGE_WITHHELD, lakeRangeRow,
-    companyName, atSpot, overflowWhere, travelSaid, SPILL_LONG_H, spillStart, longSpill, LONG_SPILL, isolated };
+    companyName, atSpot, overflowWhere, travelSaid, SPILL_LONG_H, spillStart, longSpill, LONG_SPILL, isolated,
+    thunderSaid, UV_BANDS, uvSaid, SHORE_FROM, SHORE_WIND_KMH, SHORE_LEE_M, shoreSaid };
 }

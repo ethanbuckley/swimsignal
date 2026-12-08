@@ -1287,10 +1287,66 @@
   },
   "853": {
    "n": 853,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/brown-water-forecast-rain",
    "branch_exists": true,
    "date": "2026-12-05"
+  },
+  "854": {
+   "n": 854,
+   "state": "merged",
+   "branch": "claude/intelligent-shirley-27d268",
+   "branch_exists": true,
+   "date": "2026-12-05"
+  },
+  "861": {
+   "n": 861,
+   "state": "merged",
+   "branch": "claude/d4-read-2",
+   "branch_exists": true,
+   "date": "2026-12-07"
+  },
+  "865": {
+   "n": 865,
+   "state": "open",
+   "branch": "claude/tide-v2",
+   "branch_exists": true,
+   "date": "2026-12-07"
+  },
+  "862": {
+   "n": 862,
+   "state": "merged",
+   "branch": "claude/sea-temperature-check",
+   "branch_exists": true,
+   "date": "2026-12-07"
+  },
+  "859": {
+   "n": 859,
+   "state": "open",
+   "branch": "claude/live-status-read-1",
+   "branch_exists": true,
+   "date": "2026-12-07"
+  },
+  "863": {
+   "n": 863,
+   "state": "merged",
+   "branch": "claude/ensemble-headline-d4",
+   "branch_exists": true,
+   "date": "2026-12-07"
+  },
+  "870": {
+   "n": 870,
+   "state": "merged",
+   "branch": "claude/sea-temp-line",
+   "branch_exists": true,
+   "date": "2026-12-08"
+  },
+  "872": {
+   "n": 872,
+   "state": "open",
+   "branch": "claude/sea-temp-live-register",
+   "branch_exists": true,
+   "date": "2026-12-08"
   },
   "880": {
    "n": 880,
@@ -2093,9 +2149,9 @@
    "verdict": "Two held-out periods say the status input helps. On 2025 it beat the same model without status at every lead (lead 0 Brier 0.0265 against 0.0362). On January to August 2026, as a frozen-model backtest, it passed all five conditions at every lead against that model and against production with the fallback (lead 1: 0.0316 against production's 0.0419). Not better than production at United Utilities beyond lead 0. About half the lead-0 gain comes from how the label is defined.",
    "scope": "EA start/stop records for 2025 and January to August 2026, status rebuilt at 00:00 UTC; the poll-based status is tested only by the shadow.",
    "stage": "scheduled",
-   "stage_note": "Running in shadow beside the live forecast. The first window (25 Oct to 21 Nov, extended to 5 Dec) has had no known status since issue day 27 Oct, because builds came more than 8 hours apart. A switch is drafted, off by default (PR 639). Not adopted and not dropped.",
-   "next": "Read the first window on or after 7 December 2026 as stated. The second window cannot open until builds run at least every few hours: PR 800 paces the push Worker's dispatch at about 3 hours and needs Ethan to set its token and deploy.",
-   "read_on": "2026-12-07",
+   "stage_note": "Running in shadow beside the live forecast. The first window (25 Oct to 5 Dec 2026, with its extension) was read on 7 December 2026: inconclusive, because only 0, 0, 0, 131 and 181 spill rows at leads 0 to 4 had a known status, against 200 needed. Builds came more than 8 hours apart from 25 Oct, so no decision forecast from 27 Oct had a known status. A switch is drafted, off by default (PR 639). Not adopted and not dropped.",
+   "next": "Window 2 opens on the first target day from 6 December 2026 whose decision forecasts have a known status on at least 80% of rows. The push Worker has dispatched a build every 3 hours since 5 December, and the last stretch over 8 hours ended 4 December, so statuses should be known from issue day 12 December (inferred). Run the readiness script on the state release of 12 or 13 December.",
+   "read_on": "2026-12-12",
    "records": [
     {
      "doc": "docs/LIVE-STATUS-FEATURE-TEST-2026-10.md",
@@ -2112,13 +2168,18 @@
     {
      "doc": "docs/BUILD-CADENCE-2026-12.md",
      "quote": "6 or more successful builds and no gap over 8"
+    },
+    {
+     "doc": "docs/LIVE-STATUS-SHADOW-TEST-2026-10.md",
+     "quote": "The extension has been used, so under \"What follows\" the test is **inconclusive**."
     }
    ],
    "prs": [
     254,
     262,
     639,
-    800
+    800,
+    859
    ]
   },
   {
@@ -2180,21 +2241,23 @@
     "rain",
     "forecast"
    ],
-   "verdict": "No verdict yet. First read, 1 December 2026: the sanity checks pass, but the minimum data was not met (294 units for question 1 against 300), so the window extends once to 3 December. Computed on the 15 scored days and not deciding: S1 0.699 (0.491 to 0.777), S2 partial 0.280 (0.110 to 0.438), Brier of the members' mean 0.05500 against 0.05932. No backtest was possible, so the test is prospective. The rain band on days 3 to 5 is display only.",
+   "verdict": "Passed, 7 December 2026: the read that decides met the minimum data (348 units against 300; 4,067 spills against 500) and every condition passed. S1 0.675 (0.520 to 0.761) and S2 partial 0.276 (0.151 to 0.424): the band stays. Brier of the members' mean 0.05422 against 0.05864 at leads 2 to 4, lower at each lead and at all nine companies: the headline at leads 2 to 4 switches to the members' mean. Most of the gain is at lead 4 and on four wet days. No backtest was possible, so the test was prospective, on 17 scored target days.",
    "scope": "Listed spots; at most 1,000 ensemble calls a day, from spare calls only.",
-   "stage": "scheduled",
-   "stage_note": "Window extended under the statement's minimum-data rule: target days 23 October to 3 December 2026. Spill model and lead calibration unchanged in the window. Nothing changes on the site before the read that decides.",
-   "next": "Read on or after 5 December 2026 with --end 2026-12-03, with the ERA5-Land rain comparison (33 requests). If M1, M2 and M3 all pass, the headline switch ships as its own PR.",
-   "read_on": "2026-12-05",
+   "stage": "adopted",
+   "stage_note": "In the forecast since #863 merged on 7 Dec 2026 (first build 23:30 UTC): at leads 2 to 4 each overflow's p is the members' mean where all three are finite, p elsewhere; the log keeps the single forecast in p_cal_single. The band stays on days 3 to 5. Rollback: config.ENSEMBLE_HEADLINE_LEADS = ().",
+   "next": "Monitoring: scripts/ensemble_rain_check.py on target days from the switch's first build to 28 days later (7 Dec 2026 to 4 Jan 2027), read on or after 6 Jan 2027; rolled back if M1 fails there.",
    "records": [
     {
      "doc": "docs/ENSEMBLE-RAIN-TEST-2026-11.md",
-     "quote": "**Verdict: none.** The sanity checks pass. The minimum data is not met: 294 units for question 1 against"
+     "quote": "**Verdict.** The minimum data is met and every condition passes."
     }
    ],
    "prs": [
     257,
-    797
+    797,
+    861,
+    863,
+    872
    ]
   },
   {
@@ -4273,7 +4336,7 @@
     },
     {
      "doc": "docs/COASTAL-C1F-STATEMENT-2026-12.md",
-     "quote": "Each is scored once."
+     "quote": "**8 December 2026: stage B scored once. Verdict: supported.**"
     },
     {
      "doc": "docs/COASTAL-C1E-STATEMENT-2026-12.md",
@@ -4434,6 +4497,74 @@
    ],
    "prs": [
     880
+   ]
+  },
+  {
+   "id": "sea-temp",
+   "title": "Sea temperature at beaches from the Copernicus sea model",
+   "section": "promising",
+   "topics": [
+    "temperature",
+    "coast",
+    "evaluation"
+   ],
+   "verdict": "Fails as stated, 7 Dec 2026. The Copernicus NWS 1.5 km model's UK-day mean at the nearest sea square within 3 km, rounded, read once against 14,576 EA beach water-days at 368 English coastal waters (5 Aug 2024 to 26 Nov 2026): typical error 1.60 °C (1.55 to 1.66) against a bar of 1.5; mean error -0.72 °C (bar within 1.0); 83.4% within 2 °C (bar 75%). Estuaries 1.76 °C, fail. Reported: May -1.50 and June -1.27 °C mean error, September -0.03; afternoon samples -1.25; distance to the square no effect; 2026 1.84 °C against 2025 1.50.",
+   "scope": "English coastal and estuary bathing waters with an EA sea sample within 500 m of the sampling point. The model's analysis for past days, not the forecast as issued. Winter barely measured (174 coastal rows). A sea temperature, not advice about swimming.",
+   "stage": "live",
+   "stage_note": "On the page since #870 merged on 8 Dec 2026, by Ethan's decision of 7 Dec though the read failed (#862; verdict and bar unchanged): the raw figure with its measured error in the line, at the 368 checked coastal waters. The file is made daily at 06:30 by a launchd job on Ethan's Mac and uploaded to the repository's sea-temp release, which the build reads by default. Estuaries and other nations keep the provisional line. sea-temp-offset-v1 stays frozen (development: in-sample 1.32 °C; fitted on 2024-25 alone it gave 1.49 °C on 2026).",
+   "next": "Read sea-temp-offset-v1 once on May to September 2027 beach samples on or after 1 Nov 2027; a pass replaces the raw figure. Meanwhile health.json's coastal sea_temperature says 'stale' if the Mac's job stops. The CCO buoy API key (Ethan's form) would add winter rows and a wave check.",
+   "records": [
+    {
+     "doc": "docs/SEA-TEMPERATURE-CHECK-2026-12.md",
+     "quote": "### The read, 7 December 2026: fails as stated"
+    },
+    {
+     "doc": "docs/SEA-TEMPERATURE-CHECK-2026-12.md",
+     "quote": "### Shipped by Ethan's decision, 7 December 2026, though condition 1 failed"
+    },
+    {
+     "doc": "docs/SEA-TEMP-DAILY-FETCH.md",
+     "quote": "## A. A daily job on the Mac, uploading to a release"
+    }
+   ],
+   "prs": [
+    862,
+    870,
+    872
+   ]
+  },
+  {
+   "id": "tide-times",
+   "title": "Tide times at beaches: a model's high and low water against tide gauges",
+   "section": "promising",
+   "topics": [
+    "coast",
+    "gauges",
+    "model",
+    "evaluation"
+   ],
+   "verdict": "Fails as stated, 5 Dec 2026. tide-v1 (32 tidal waves fitted to a year of Copernicus NWS 15-minute sea level at the nearest sea square within 3 km, frozen at 106 gauges), read once on twelve 15-day blocks, Dec 2025 to Nov 2026: high water within 15 minutes at the median and 30 at the 90th percentile at 20 of 35 national tide gauge sites (57%) against a bar of 80%; low water 22 of 35; rise 28 of 35 (met); Ireland high water 12 of 17. Nine of the ten east coast sites ran 15 to 40 minutes early (Immingham -40). The model's own sea level on the day gave the same errors, and a tide fitted to each gauge's own readings a median 4.4 minutes. Exploratory, after the read: a per-gauge time offset from the odd blocks passed 32 of 35 on the even blocks.",
+   "scope": "National network, EA local and Irish tide gauges within 3 km of a model sea square; a model's tide with no surge. Supports nothing on a beach page. The offset result is seen data at the gauge itself and says nothing yet about a beach away from a gauge. tide-v2 shows the correction holds at the gauge on unseen days but does not carry to another place, even within 10 km.",
+   "stage": "development",
+   "stage_note": "tide-v1 read in #854, 5 Dec 2026; tide-v2 (nearest other gauge's time offset) read in #865, 7 Dec 2026: inconclusive, 19 national sites scored against a floor of 20, and 12 of 19 pass. A gauge's own offset passes on the unseen days at 31 of 35 national sites. Nothing on the site uses either.",
+   "next": "Ethan decides whether a coastal beach page may show predicted tide times for the nearest gauge, by name and distance (supported at the gauge only). If beach times are still wanted: state tide-v3 (donors from the same water body, or an M2/S2 phase correction carried along the coast) by 31 Jan 2027.",
+   "records": [
+    {
+     "doc": "docs/TIDE-TIMES-2026-12.md",
+     "quote": "## The read, 5 December 2026: C1 fails, nothing goes on the pages"
+    },
+    {
+     "doc": "docs/TIDE-TIMES-2026-12.md",
+     "quote": "| C1 high water, national sites | 35 | 20 | 57% | 80% | fails |"
+    },
+    {
+     "doc": "docs/TIDE-TIMES-2026-12.md",
+     "quote": "## tide-v2 read, 7 December 2026: inconclusive, and the carried offset fails where it can be scored"
+    }
+   ],
+   "prs": [
+    854,
+    865
    ]
   }
  ],

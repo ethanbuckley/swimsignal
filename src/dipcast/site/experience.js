@@ -266,6 +266,39 @@ function thamesStreamLine(s, now = Date.now(), html = false, { bold = false, tai
   const apart = !tail ? '' : x.state === 'warning' ? ' A separate hazard, not part of the pollution level.' : ' Not part of the pollution level.';
   return `${head} ${said}. Updated ${thamesWhen(x.updatedAt)}.${apart} Every reach is on ${page}.`;
 }
+// The river's cloudiness today at a river spot, from an Environment Agency turbidity sensor on its own river (`clarity`,
+// build_site.attach_clarity; docs/SONDE-READINGS-CONTRACT-v1.md, version 1.1; docs/DESIGN.md, "River cloudiness in the
+// conditions"). The build compares the reading with the same sensor's usual over 30 days and gives a word; the page only
+// says it, with where the sensor is and when it read, while the reading is under a day old. Older, or none: no current
+// reading, as the river level says. A sensor with no usual (quiet for weeks) gets nothing. A reading of the river now:
+// never a forecast, never part of the level, and not a bacteria test.
+const CLARITY_MAX_H = 24;
+const CLARITY_WORDS = { cloudier: 'Cloudier than usual', clearer: 'Clearer than usual', usual: 'About as cloudy as usual' };
+const CLARITY_NOT = 'Not a bacteria test.';
+function clarityNow(s, now = Date.now()) {
+  const c = s && s.kind !== 'lake' ? s.clarity : null;
+  if (!c || !c.station) return null;
+  const age = c.observed_at ? hoursAgo(c.observed_at, now) : Infinity;
+  const fresh = !!c.word && CLARITY_WORDS[c.word] && age >= -1 && age <= CLARITY_MAX_H;
+  if (!fresh && typeof c.usual_ntu !== 'number') return null;
+  const km = typeof c.river_km === 'number' ? (c.river_km < 10 ? c.river_km.toFixed(1) : String(Math.round(c.river_km))) : null;
+  const where = c.direction === 'at' || km === null ? 'EA sensor at the spot' : `EA sensor ${km} km upstream`;
+  const day = t => new Date(t).toLocaleDateString('en-GB', { timeZone: 'Europe/London' });
+  const when = c.observed_at && Number.isFinite(Date.parse(c.observed_at))
+    ? (day(c.observed_at) === day(now) ? clockTime(c.observed_at)
+      : new Date(c.observed_at).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }).replace(',', ''))
+    : '';
+  return fresh ? { word: c.word, value: CLARITY_WORDS[c.word], where, when, ntu: c.ntu, usual: c.usual_ntu, url: c.url }
+    : { word: null, value: 'No current reading', where, when, ntu: null, usual: c.usual_ntu, url: c.url };
+}
+// One line: "Cloudier than usual for this river today (EA sensor 7.5 km upstream, 08:15). Not a bacteria test."
+function clarityLine(s, now = Date.now(), html = false) {
+  const x = clarityNow(s, now);
+  if (!x) return '';
+  const e = html ? htmlText : v => String(v);
+  if (!x.word) return `River cloudiness: no current reading (${e(x.where)}${x.when ? `, last read ${e(x.when)}` : ''}).`;
+  return `${x.value} for this river today (${e(x.where)}, ${e(x.when)}). ${CLARITY_NOT}`;
+}
 // A list kept in localStorage (saved spots, the swim log), read back safely: anything but an array
 // (a hand edit, another version's format, a broken write) reads as empty, and entries keep() turns
 // down are dropped, so that the page cannot stop on them.
@@ -279,4 +312,4 @@ function comparisonIds(ids, available) {
 }
 if (typeof module === 'object' && module.exports) module.exports = {evidenceRows, compareDays, weekCells, compareNow, compareAdvice, compareAccess, compareRows, ACCESS_WORDS,
   comparisonIds, storedList, flowFacts, flowSentence, floodUnchecked, floodUncheckedLine, floodUnmatched, floodUnmatchedLine,
-  thamesStream, thamesStreamLine, THAMES_PAGE, THAMES_STALE_H};
+  thamesStream, thamesStreamLine, THAMES_PAGE, THAMES_STALE_H, clarityNow, clarityLine, CLARITY_MAX_H, CLARITY_WORDS};

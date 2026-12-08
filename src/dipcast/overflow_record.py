@@ -30,7 +30,6 @@ import pandas as pd
 
 from dipcast import config
 from dipcast.overflow_names import overflow_names
-from dipcast.profile import OVERFLOW_PAGE as OVERFLOW_ID   # the annual returns' current ids: the page's folder name
 from dipcast.profile import _table, company_name, fmt, hours_said, share_tags, zero_said
 
 YEARS = [2021, 2022, 2023, 2024, 2025]
@@ -80,27 +79,6 @@ METHOD_12_24 = ("Spills are counted by the Environment Agency's 12/24 method: an
 
 
 # ------------------------------------------------------------------ the data a page needs
-def gather(upstream: dict[str, list[dict]], spots: dict[str, str]) -> dict[str, dict]:
-    """{overflow id: {"row": its row from the first spot's upstream file, "spots": [{id, name, km, weight, travel_h,
-    in_lake}, ...] nearest first}} for every overflow whose id can be a folder name. upstream: {spot id: rows};
-    spots: {spot id: name}, the spots with a page."""
-    out: dict[str, dict] = {}
-    for sid, rows in upstream.items():
-        if sid not in spots:
-            continue
-        for r in rows or []:
-            oid = str(r.get("site_id") or "")
-            if not OVERFLOW_ID.fullmatch(oid):
-                continue
-            river, lake = float(r.get("distance_km") or 0), float(r.get("lake_distance_km") or 0)
-            o = out.setdefault(oid, {"row": r, "spots": []})
-            o["spots"].append({"id": sid, "name": spots[sid], "km": river + lake, "in_lake": lake > 0 and river < 0.05,
-                               "weight": r.get("weight"), "travel_h": r.get("travel_h")})
-    for o in out.values():
-        o["spots"].sort(key=lambda s: (s["km"], s["name"]))
-    return out
-
-
 def load_returns(path: Path, ids) -> dict[str, pd.DataFrame]:
     """Each overflow's annual-return rows, by year, with the fields the page shows."""
     cols = ["site_id", "year", "company", "site_name", "asset_type", "spills", "spill_hours", "edm_operational_pct",
