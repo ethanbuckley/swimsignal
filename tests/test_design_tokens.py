@@ -116,13 +116,11 @@ def test_rules_use_the_tokens():
               "sign.html": styles(APP.parent / "sign.html"), "sites.html": styles(APP.parent / "sites.html"),
               "record.html": styles(APP.parent / "record.html"),
               "methods.html": styles(STATIC / "methods.html"),
-              "demo.html": styles(APP.parent / "demo.html"),
               "samples.html": styles(APP.parent / "samples.html"),
               "profile.html": styles(APP.parent / "profile.html"), "durations.html": styles(APP.parent / "durations.html"),
               "sampling-planner.html": styles(APP.parent / "sampling-planner.html"),
               "clubs.html": styles(STATIC / "clubs.html"), "partners.html": styles(STATIC / "partners.html"),
-              "research.html": styles(STATIC / "research.html"), "data.html": styles(STATIC / "data.html"),
-              "data-feed.html": styles(STATIC / "data-feed.html")}
+              "research.html": styles(STATIC / "research.html"), "data.html": styles(STATIC / "data.html")}
     # The six prose pages on the wide frame keep their page-only rules in their own <style> (5 Dec 2026).
     sheets |= {f"{p}.html": styles(STATIC / f"{p}.html") for p in ("coverage", "testing", "feedback", "support", "terms", "privacy")}
     for name, css in sheets.items():

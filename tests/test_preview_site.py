@@ -271,7 +271,7 @@ def test_switched_off_the_app_has_the_sites_addresses_and_there_is_no_classic(tm
     assert (site / "preview" / "spot" / "a" / "index.html").is_file()
 
 
-def test_switched_on_the_redesign_has_the_sites_addresses_and_the_app_is_under_classic(tmp_path, monkeypatch):
+def test_switched_on_the_redesign_has_the_sites_addresses_and_classic_addresses_open_them(tmp_path, monkeypatch):
     bs, site = _site(tmp_path, monkeypatch, True)
     home = (site / "index.html").read_text()
     place = (site / "spot" / "a" / "index.html").read_text()
@@ -289,15 +289,12 @@ def test_switched_on_the_redesign_has_the_sites_addresses_and_the_app_is_under_c
     # The same addresses are in the sitemap as before, and the place still has its sign beside its page.
     assert "<loc>https://example.org/spot/a/</loc>" in (site / "sitemap.xml").read_text()
     assert (site / "spot" / "a" / "sign" / "index.html").is_file()
-    # The app, whole, one folder down: its files asked for from the site's root, its own pages under classic/.
-    for page, base in (("index.html", "../"), ("spot/a/index.html", "../../../"), ("plan/index.html", "../../"), ("saved/index.html", "../../")):
+    # The earlier app went on 8 December 2026: each of its addresses opens the same page at the site's own address.
+    for page in ("index.html", "spot/a/index.html", "plan/index.html", "saved/index.html"):
         text = (site / "classic" / page).read_text()
-        head = text.split("</head>")[0]
-        assert f'<base href="{base}">' in head and head.count("<base ") == 1, page
-        assert '<html lang="en" data-home="classic/">' in text and '<meta name="robots" content="noindex">' in head, page
-        assert "This is the earlier version of SwimSignal" in text and 'href="classic/plan/"' in text and 'href="classic/saved/"' in text, page
-        assert 'href="plan/"' not in text and 'href="saved/"' not in text and 'href="./" id="nav-list"' not in text, page
-    assert '<link rel="canonical" href="https://example.org/spot/a/">' in (site / "classic" / "spot" / "a" / "index.html").read_text()
+        assert '<meta name="robots" content="noindex">' in text and "location.replace(" in text and "/classic" in text, page
+        assert "app.js" not in text, page
+    assert not (site / "classic" / "app.js").exists()
     # An address kept from the preview opens the same page at the site's own address; its files stay where they were.
     moved = (site / "preview" / "index.html").read_text()
     assert 'location.replace("../"' in moved and "noindex" in moved

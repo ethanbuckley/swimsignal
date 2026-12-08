@@ -65,7 +65,9 @@ def test_every_spot_gets_its_own_page_and_preview(tmp_path):
     assert (tmp_path / "robots.txt").read_text() == "User-agent: *\nAllow: /\nSitemap: https://example.org/swim/sitemap.xml\n"
     assert (tmp_path / "google9a051ccd2b65d2d2.html").read_text() == "google-site-verification: google9a051ccd2b65d2d2.html"   # Search Console fetches it to prove ownership
     sm = (tmp_path / "sitemap.xml").read_text()
-    assert sm.count("<url>") == 31 + len(_build_site().lab_pages()) and "<loc>https://example.org/swim/spot/tarn/</loc>" in sm   # the Research Lab's pages, and sites.html, record.html, demo.html, clubs.html, quality.html, spots.html, research.html, lakes.html, lake-temperatures.html, durations.html (spill durations), samples.html, waterhead.html, wessex-river-samples.html, research-catalogue.html, sampling-planner.html, partners.html, models.html, data-feed.html and two profiles
+    assert sm.count("<url>") == 28 + len(_build_site().lab_pages()) and "<loc>https://example.org/swim/spot/tarn/</loc>" in sm   # the Research Lab's pages, and sites.html, record.html, clubs.html, quality.html, spots.html, research.html, lakes.html, lake-temperatures.html, durations.html (spill durations), samples.html, waterhead.html, wessex-river-samples.html, sampling-planner.html, partners.html, models.html and two profiles
+    for gone, to in (("demo.html", "clubs.html"), ("data-feed.html", "data.html"), ("research-catalogue.html", "research.html")):   # folded in, 8 December 2026
+        assert f"/{gone}</loc>" not in sm and f'content="0; url={to}"' in (tmp_path / gone).read_text() and "noindex" in (tmp_path / gone).read_text()
     assert (tmp_path / "quality.html").exists()   # without an overflow table its lists say so (tests/test_quality.py)
     assert "<loc>https://example.org/swim/methods.html</loc>" in sm
     assert "<loc>https://example.org/swim/coverage.html</loc>" in sm
@@ -297,7 +299,7 @@ def test_a_spot_with_a_share_card_previews_it_and_the_rest_keep_the_shared_pictu
 
 
 PROSE_PAGES = ["organisers.html", "verification.html", "spots.html", "about.html", "methods.html", "clubs.html", "coverage.html",
-               "privacy.html", "terms.html", "testing.html", "feedback.html", "data.html", "sites.html", "record.html", "demo.html",
+               "privacy.html", "terms.html", "testing.html", "feedback.html", "data.html", "sites.html", "record.html",
                "quality.html", "support.html", "durations.html", "samples.html", "sampling-planner.html"]
 
 
@@ -1040,8 +1042,7 @@ def test_write_pages_writes_the_sites_view_and_the_decision_record(tmp_path):
     bs = _build_site()
     bs.write_pages(tmp_path, SPOTS, token="abcdefghij0123456789", root="https://example.org/swim/", day="2026-10-04")
     sitemap = (tmp_path / "sitemap.xml").read_text()
-    for name, scripts, title in [("sites.html", bs.SITES_SCRIPTS, "Sites view · SwimSignal"), ("record.html", bs.RECORD_SCRIPTS, "Decision record · SwimSignal"),
-                                 ("demo.html", bs.DEMO_SCRIPTS, "A worked example for organisers · SwimSignal")]:
+    for name, scripts, title in [("sites.html", bs.SITES_SCRIPTS, "Sites view · SwimSignal"), ("record.html", bs.RECORD_SCRIPTS, "Decision record · SwimSignal")]:
         page = (tmp_path / name).read_text()
         v = re.search(r'<script src="levels\.js\?v=([0-9a-f]{8})"></script>', page).group(1)
         for f in scripts:   # every script at one version, a hash of the scripts, and beside the page
@@ -1061,7 +1062,7 @@ def test_write_pages_writes_the_sites_view_and_the_decision_record(tmp_path):
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node")
 def test_the_sites_view_and_decision_record_rules():
     # sites.js and record.js run in a browser, so their tests are JavaScript.
-    for f in ("site_sites.test.cjs", "site_record.test.cjs", "site_demo.test.cjs"):
+    for f in ("site_sites.test.cjs", "site_record.test.cjs"):
         r = subprocess.run(["node", "--test", str(ROOT / "tests" / f)], capture_output=True, text=True, timeout=60, check=False)
         assert r.returncode == 0, r.stdout + r.stderr
 
@@ -1357,9 +1358,10 @@ def test_every_spot_with_a_page_is_linked_from_a_page_search_engines_can_read(tm
     assert '<a href="#yorkshire">Yorkshire</a>' in main and 'href="feedback.html?type=spot"' in main
     words = re.sub(r"<[^>]+>", " ", main).lower()
     assert "forecast, not a water test" in words and not re.search(r"\b(safe|clean)\b", words) and not re.search(r"\d", words)
-    # Linked from the app's foot, which the home page and every spot's page carry; in the sitemap.
+    # Linked from About (8 December 2026, out of the foot), which every page's header, bar and foot link; in the sitemap.
+    assert '<a href="spots.html">Every spot</a>' in (tmp_path / "about.html").read_text()
     for f in ("index.html", "spot/wharfe-ilkley/index.html", "spot/no-area/index.html"):
-        assert '<a href="methods.html">Method</a> · <a href="spots.html">Every spot</a> · ' in (tmp_path / f).read_text(), f
+        assert 'href="about.html"' in (tmp_path / f).read_text(), f
     assert "<loc>https://example.org/swim/spots.html</loc>" in (tmp_path / "sitemap.xml").read_text()
     # Each spot's overflow history names its own address as canonical.
     prof = (tmp_path / "spot" / "tarn" / "profile" / "index.html").read_text().split("</head>")[0]
@@ -1401,25 +1403,18 @@ def test_information_pages_offer_mobile_navigation_and_map_handoff(tmp_path):
         for href in ('index.html', 'index.html?map=1', 'plan/', 'saved/'):
             assert f'href="{href}"' in page
     app = (ROOT / "src/dipcast/site/index.html").read_text()
-    # More holds the header's links a phone hides (Research was only in the foot, 31 Oct 2026), and the app's bar
-    # lists the same ones as the prose pages'.
-    more = "".join(f'<li><a href="{h}">{label}</a></li>' for h, label in bs.MORE_LINKS)
-    assert [h for h, _ in bs.MORE_LINKS] == ["verification.html", "about.html", "clubs.html", "feedback.html"]   # the Research Lab and Research and data left the bar for About and the foot (6 Nov 2026)
-    assert f'<ul class="more-menu" id="more-menu" popover>{more}</ul>' in app
-    assert 'popovertarget="more-menu"' in app and 'popovertarget="more-menu"' in page
-    # Without popovers (iOS before 17) the button toggles the list itself, the same way in both bars.
-    assert f'onclick="{bs.MORE_FALLBACK}"' in app and f'onclick="{bs.MORE_FALLBACK}"' in page
-    assert ".more-menu.open { display:block; }" in app and ".more-menu.open { display:block; }" in (ROOT / "src/dipcast/pages/page.css").read_text()
-    # The page here is Feedback, one of More's own: its row in the list is marked as where the reader is (4 Dec 2026).
-    marked = more.replace('<a href="feedback.html">', '<a href="feedback.html" aria-current="page">')
-    assert f'<ul class="more-menu" id="more-menu" popover>{marked}</ul></nav>' in page
+    # About in place of More (8 December 2026): one link, in both bars, and no menu. On About it is marked.
+    assert 'More' not in page.split('<nav class="phone-nav"')[1] and 'popover' not in page and 'popover' not in app
+    assert '<a href="about.html">' in app.split('<nav class="bottom-nav"')[1].split('</nav>')[0]
+    about = (tmp_path / "about.html").read_text().split('<nav class="phone-nav"')[1]
+    assert '<a href="about.html" aria-current="page">' in about
     # The pages that had no bar on a phone, since page.css hides their header's links there.
     spot = SPOTS[0]["id"]
     for path in (f"spot/{spot}/profile/index.html", f"spot/{spot}/sign/index.html", "404.html"):
         page = (tmp_path / path).read_text()
         assert page.count('<nav class="phone-nav" aria-label="Main">') == 1, path
     lost = (tmp_path / "404.html").read_text()   # at any depth, so its bar's links are absolute
-    assert '<a href="https://example.org/swim/research.html">Research and data</a>' in lost and 'href="index.html"' not in lost
+    assert '<a href="https://example.org/swim/about.html">' in lost and 'href="index.html"' not in lost
     assert "url.searchParams.get('map') === '1'" in app
     assert "url.searchParams.delete('map'); history.replaceState(history.state, '', url); setMapMode(true);" in app
 

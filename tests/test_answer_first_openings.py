@@ -46,12 +46,6 @@ def test_organisations_opens_with_two_tasks_then_the_limit_then_the_full_limits(
     assert "swimming, ghyll scrambling, gorge walking, paddling, sailing, windsurfing and rowing on rivers and lakes in England" in body
 
 
-def test_the_worked_example_does_not_name_the_briefing_script():
-    body = _main(SITE / "demo.html")
-    assert "briefing.py" not in body and "<code>" not in body
-    assert "This is the text a pilot briefing would carry, drawn here from the live forecast." in body
-
-
 def test_the_search_descriptions_say_the_scottish_trial():
     """4 December 2026: 20 of the 141 places are Scottish, and five descriptions a search engine shows said England alone."""
     import build_site

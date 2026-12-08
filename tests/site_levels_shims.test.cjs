@@ -21,7 +21,7 @@ test("each page's browser list of levels.js names has every name the page uses",
       checked++;
     }
   }
-  assert.ok(checked >= 6, `found ${checked} lists`);
+  assert.ok(checked >= 5, `found ${checked} lists`);   // 5 since demo.js went (8 December 2026)
 });
 
 test('the names on those lists are globals of levels.js, as a browser loads it', () => {

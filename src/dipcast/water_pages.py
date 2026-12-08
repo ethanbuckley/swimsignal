@@ -406,7 +406,9 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
            '<h2>What these lines are</h2>', *notes_html(nation, site, snapshot),
            *near_html(near),
            '<h2>More waters</h2>',
-           f'<p><a href="coverage.html#{n["fold"]}">{escape(n["all"])}</a>, on one page with a search. '
+           # The list on one page went on 8 December 2026 (coverage.html keeps the official links): every water is a
+           # ring on the map, and the search finds it by name.
+           '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
            '<a href="spots.html">The river and lake spots SwimSignal does forecast</a>.'
            + (' <a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.'
               if nation in ("england", "wales") else "") + '</p>',

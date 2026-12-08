@@ -95,13 +95,12 @@ def test_the_method_page_keeps_every_correction_with_the_five_newest_open():
     assert 'href="/terms#data"' in data and 'href="/data"' in data and '<li><a href="#sources">' in page
 
 
-def test_the_method_page_is_linked_from_accuracy_and_every_foot():
-    assert 'href="/methods"' in (STATIC / "verification.html").read_text()
+def test_the_method_page_is_linked_from_accuracy_and_about():
+    """Out of the foot on 8 December 2026 (Ethan: "a lot of menu clutter"): Accuracy and About link it."""
+    assert 'href="/methods"' in (STATIC / "verification.html").read_text().split('<footer class="site-foot">')[0]
+    assert 'href="/methods"' in (STATIC / "about.html").read_text().split('<footer class="site-foot">')[0]
     for name in ("about.html", "feedback.html", "privacy.html", "terms.html", "testing.html", "verification.html", "methods.html"):
-        foot = (STATIC / name).read_text().split('<footer class="site-foot">')[1]
-        assert '<a href="/methods">Method</a>' in foot, name
-    app = (ROOT / "src" / "dipcast" / "site" / "index.html").read_text().split('<footer class="fine">')[1]
-    assert '<a href="methods.html">Method</a>' in app
+        assert ">Method</a>" not in (STATIC / name).read_text().split('<footer class="site-foot">')[1], name
 
 
 def test_the_method_page_tables_are_the_committed_test_results():

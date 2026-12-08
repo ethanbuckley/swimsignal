@@ -162,7 +162,7 @@ def body(all_rows: list[dict], by_year: dict | None = None) -> str:
             "and Natural Resources Wales information © Natural Resources Wales and Database Right, Open Government "
             'Licence v3.0. The ratings are theirs; the counts and the comparison with the year before are '
             "SwimSignal's. Scotland, the Republic of Ireland and Northern Ireland rate their waters too: "
-            '<a href="coverage.html">their waters are listed here</a>, each with its official page.</p>']
+            '<a href="coverage.html">their official services</a> give each rating, and each water has its own page here.</p>']
     return "\n".join(out)
 
 

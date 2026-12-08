@@ -74,17 +74,11 @@ def test_every_record_the_register_links_is_catalogued():
     assert "docs/NOISE-AUDIT-2026-10.md" in held
 
 
-def test_the_page_shows_every_entry(tmp_path):
+def test_the_catalogue_is_published_as_a_file_and_has_no_page(tmp_path):
+    """Since 8 December 2026 the catalogue has no page of its own (its address opens Research and data); the file stays."""
     bs, doc = _mod("build_site"), _doc()
     assert bs.write_research_catalogue(tmp_path) == {"available": True, "entries": len(doc["entries"]), "version": doc["version"]}
-    html = (tmp_path / "research-catalogue.html").read_text()
-    assert "<title>Research catalogue · SwimSignal</title>" in html and "<!-- CATALOGUE" not in html
-    assert html.count('<section class="rc-entry"') == len(doc["entries"])
-    assert all(f'id="{x["id"]}"' in html for x in doc["entries"])
-    assert 'href="https://github.com/ethanbuckley/swimsignal/pull/187">#187</a> (closed, not merged, branch <code>claude/lake-near-field</code>)' in html
-    assert "blob/claude/lake-near-field/docs/LAKE-NEAR-FIELD-TEST-2026-10.md" in html
-    assert "<b>Reopen when:</b>" in html and "Next date: 26 Dec 2026." in html
-    assert 'data-stage="scheduled"' in html and '<option value="archived">This version archived</option>' in html
+    assert not (tmp_path / "research-catalogue.html").exists()
     assert json.loads((tmp_path / "data" / "research" / "research_catalogue.json").read_text())["schema"] == "swimsignal.research-catalogue"
 
 
@@ -94,5 +88,4 @@ def test_another_schema_is_not_published(tmp_path):
     other.write_text(json.dumps({"schema": "swimsignal.research-catalogue", "version": "2.0.0"}))
     h = bs.write_research_catalogue(tmp_path, path=other)
     assert h["available"] is False and "not swimsignal.research-catalogue 1.x" in h["why"]
-    assert "No records are published in this build." in (tmp_path / "research-catalogue.html").read_text()
     assert not (tmp_path / "data" / "research" / "research_catalogue.json").exists()

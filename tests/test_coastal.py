@@ -159,10 +159,12 @@ def test_static_build_includes_directory_and_api_template_keeps_official_link(tm
     import build_site
     snapshot = {"sites": coastal.parse([SITE], [PRED], NOW), "fetched_at": NOW.isoformat()}
     build_site.write_pages(tmp_path, [], coastal=snapshot)
+    # The list on the coverage page went on 8 December 2026: each water is its own page (water_pages), escaped there.
     page = (tmp_path / "coverage.html").read_text()
-    assert "Spittal &lt;script&gt;" in page and "<!-- COASTAL_DIRECTORY -->" not in page
-    assert "data-advice-expires" in page
-    assert "coastal-count" in page and "profile.html?site=" + KEY in page
+    assert "Spittal" not in page and "COASTAL_DIRECTORY" not in page
+    waters = "".join(p.read_text() for p in (tmp_path / "water").rglob("index.html"))
+    assert "Spittal &lt;script&gt;" in waters and "Spittal <script>" not in waters
+    assert "data-advice-expires" in waters and "profile.html?site=" + KEY in waters
 
 
 def test_refused_live_catalogue_uses_dated_names_and_never_cached_advice(tmp_path, monkeypatch):

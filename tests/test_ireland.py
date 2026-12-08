@@ -218,21 +218,19 @@ def test_daera_fails_soft_to_the_kept_copy_then_unavailable(tmp_path):
         {"fetched_at": NOW.isoformat(), "sites": [odd]})
 
 
-def test_the_coverage_page_carries_both_lists_and_says_there_is_no_irish_forecast(tmp_path):
+def test_the_coverage_page_links_the_irish_services_and_the_terms_credit_both(tmp_path):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
     import build_site
     roi, ni = fetch(tmp_path / "c"), ni_fetch(tmp_path / "c")
     (tmp_path / "site").mkdir()
     build_site.write_pages(tmp_path / "site", [], ireland=roi, northern_ireland=ni)
     page = (tmp_path / "site" / "coverage.html").read_text()
-    assert "<!-- IRELAND_DIRECTORY -->" not in page and "<!-- NI_DIRECTORY -->" not in page
-    assert 'id="ireland-sites"' in page and 'id="ni-sites"' in page
-    assert "SwimSignal does not issue forecasts in Ireland." in page
-    assert "SwimSignal does not issue forecasts in Northern Ireland." in page
+    # The two lists left the coverage page on 8 December 2026 (each water has its own page); it keeps the official links.
+    assert "IRELAND_DIRECTORY" not in page and "NI_DIRECTORY" not in page and 'id="ireland-sites"' not in page
+    assert "beaches.ie" in page
     terms = (tmp_path / "site" / "terms.html").read_text()
     assert "Environmental Protection Agency (Ireland)" in terms and "DAERA" in terms
     bare = tmp_path / "bare"
     bare.mkdir()
     build_site.write_pages(bare, [])   # a build without the lists still says where to look
-    page = (bare / "coverage.html").read_text()
-    assert "could not be loaded for this build" in page and "beaches.ie" in page
+    assert "beaches.ie" in (bare / "coverage.html").read_text()
