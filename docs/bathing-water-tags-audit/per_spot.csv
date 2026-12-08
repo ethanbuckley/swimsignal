@@ -1,0 +1,39 @@
+spot,name,kind,upstream_file,counted,heavy,tagged,tagged_and_counted,a_cases,b_cases
+bw-uke4100-08901,"Wharfe at Cromwheel, Ilkley",river,True,16,10,16,16,0,0
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",river,True,52,19,8,7,1,12
+bw-uke4200-08904,Wharfe at Wilderness Carpark,river,True,53,13,7,5,2,9
+bw-uke2204-08905,Swale above Richmond Falls,river,True,6,5,0,0,0,5
+bw-ukf2208-09701,Rutland Water Whitwell Creek,lake,True,5,0,0,0,0,0
+bw-ukf2208-09702,Rutland Water Sykes Lane,lake,True,5,0,0,0,0,0
+bw-ukf1400-09750,Colwick Country Park (West Lake),lake,False,0,0,0,0,0,0
+bw-ukh1201-09801,"Sheep's Green, River Cam",river,True,22,3,0,0,0,3
+bw-ukh1406-10712,"Falcon Meadow, River Waveney",river,True,26,4,0,0,0,4
+bw-ukh1401-11051,"Friars Meadow, River Stour",river,True,16,5,5,4,1,1
+bw-ukk1302-11760,Cotswold Country Park and Beach,lake,False,0,0,0,0,0,0
+bw-uki1101-11910,Hampstead Heath (Ladies Pond),lake,False,0,0,0,0,0,0
+bw-uki1101-11920,Hampstead Heath (Mens Pond),lake,False,0,0,0,0,0,0
+bw-uki1101-11930,Hampstead Heath (Mixed Pond),lake,False,0,0,0,0,0,0
+bw-uki1106-11940,The Serpentine - Hyde Park,lake,False,0,0,0,0,0,0
+bw-ukj1102-11941,"Pangbourne Meadow, River Thames",river,True,31,1,0,0,0,1
+bw-uki2203-11942,"Ham and Kingston, River Thames",river,True,46,4,0,0,0,4
+bw-ukj2310-11945,Frensham Great Pond,lake,True,1,1,1,1,0,0
+bw-ukj1402-11946,Wolvercote Mill Stream,river,True,31,1,8,8,0,0
+bw-ukj1403-11947,"Wallingford Beach, River Thames",river,True,44,2,1,1,0,2
+bw-ukj3308-19001,River Avon at Fordingbridge,river,True,26,2,2,1,1,1
+bw-ukk1500-19002,River Avon at Queen Elizabeth Gardens,river,True,18,3,0,0,0,3
+bw-ukk2304-35201,River Tone at French Weir Park,river,True,38,11,3,3,0,8
+bw-ukk1100-36050,Henleaze Lake,lake,False,0,0,0,0,0,0
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,river,True,38,19,1,1,0,18
+bw-ukg2200-36060,River Teme in Ludlow,river,True,11,5,2,2,0,3
+bw-ukg2100-36070,River Severn at Ironbridge,river,True,87,1,3,2,1,1
+bw-ukg2200-36071,River Severn in Shrewsbury,river,True,21,8,8,6,2,2
+bw-ukd6300-40752,"Sandy Lane, Chester",river,True,13,4,0,0,0,4
+bw-ukd1203-45625,"Windermere, Lakeside YMCA",lake,True,6,0,1,1,0,0
+bw-ukd1203-45650,"Windermere, Millerground Landing",lake,True,4,1,2,1,1,1
+bw-ukd1203-45675,"Windermere, Rayrigg Meadow",lake,True,4,1,3,2,1,0
+bw-ukd1203-45700,"Windermere, Fellfoot",lake,True,6,0,0,0,0,0
+bw-ukd1230-45725,"Coniston Water, Brown Howe",lake,True,2,0,1,1,0,0
+bw-ukd1230-45750,"Coniston Water, Boating Centre",lake,True,2,1,1,1,0,0
+bw-ukd1230-45775,"Coniston Water, Monk Coniston",lake,True,2,0,0,0,0,0
+bw-ukd1101-45800,Derwent Water at Crow Park,lake,True,3,0,0,0,0,0
+bw-ukd4308-46501,River Ribble at Edisford Bridge,river,True,26,4,3,3,0,3

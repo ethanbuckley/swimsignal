@@ -1,0 +1,267 @@
+{
+ "sanity": {
+  "bw-uke2203-08903": {
+   "pin": "river",
+   "water": "River Nidd",
+   "live": 52,
+   "this_table": 52,
+   "same": 52,
+   "live_only": [],
+   "table_only": []
+  },
+  "bw-uke4200-08904": {
+   "pin": "river",
+   "water": "River Wharfe",
+   "live": 53,
+   "this_table": 53,
+   "same": 53,
+   "live_only": [],
+   "table_only": []
+  },
+  "bw-ukh1401-11051": {
+   "pin": "river",
+   "water": "River Stour",
+   "live": 16,
+   "this_table": 16,
+   "same": 16,
+   "live_only": [],
+   "table_only": []
+  },
+  "bw-ukj3308-19001": {
+   "pin": "river",
+   "water": "River Avon",
+   "live": 26,
+   "this_table": 26,
+   "same": 26,
+   "live_only": [],
+   "table_only": []
+  },
+  "bw-ukg2100-36070": {
+   "pin": "river",
+   "water": "River Severn",
+   "live": 87,
+   "this_table": 87,
+   "same": 87,
+   "live_only": [],
+   "table_only": []
+  },
+  "bw-ukg2200-36071": {
+   "pin": "river",
+   "water": "River Severn",
+   "live": 21,
+   "this_table": 21,
+   "same": 21,
+   "live_only": [],
+   "table_only": []
+  },
+  "bw-ukd1203-45650": {
+   "pin": "lake",
+   "water": "Windermere (N Basin)",
+   "live": 4,
+   "this_table": 4,
+   "same": 4,
+   "live_only": [],
+   "table_only": []
+  },
+  "bw-ukd1203-45675": {
+   "pin": "lake",
+   "water": "Windermere (N Basin)",
+   "live": 4,
+   "this_table": 4,
+   "same": 4,
+   "live_only": [],
+   "table_only": []
+  }
+ },
+ "cases": [
+  {
+   "spot": "bw-uke2203-08903",
+   "site_id": "YWS00278",
+   "pin": "river",
+   "pin_water": "River Nidd",
+   "snapped_to": "River Nidd",
+   "snap_m": 0.0,
+   "position": "join",
+   "confidence": "high",
+   "on_trace": false,
+   "reaches_sea": true,
+   "m_below_pin_same_link": 22.3,
+   "nearest_trace_link_to_overflow": {
+    "name": "River Nidd",
+    "m": 2301.6
+   },
+   "projected_frac_on_snapped_link": 0.815
+  },
+  {
+   "spot": "bw-uke4200-08904",
+   "site_id": "YWS00195",
+   "pin": "river",
+   "pin_water": "River Wharfe",
+   "snapped_to": "River Wharfe",
+   "snap_m": 22.5,
+   "position": "live",
+   "confidence": "high",
+   "on_trace": false,
+   "reaches_sea": true,
+   "km_below_pin": 1.88,
+   "projected_frac_on_snapped_link": 0.297
+  },
+  {
+   "spot": "bw-uke4200-08904",
+   "site_id": "YWS01201",
+   "pin": "river",
+   "pin_water": "River Wharfe",
+   "snapped_to": "River Wharfe",
+   "snap_m": 19.0,
+   "position": "live",
+   "confidence": "high",
+   "on_trace": false,
+   "reaches_sea": true,
+   "km_below_pin": 0.38,
+   "nearest_trace_link_to_overflow": {
+    "name": "Collingham Beck",
+    "m": 2093.3
+   },
+   "projected_frac_on_snapped_link": 0.055
+  },
+  {
+   "spot": "bw-ukh1401-11051",
+   "site_id": "AWS01330",
+   "pin": "river",
+   "pin_water": "River Stour",
+   "snapped_to": "River Stour",
+   "snap_m": 170.7,
+   "position": "live",
+   "confidence": "high",
+   "on_trace": false,
+   "reaches_sea": true,
+   "meets_spot_water_m_below_pin": 179.8,
+   "meets_after_m_from_overflow_link_end": 0.0,
+   "nearest_trace_link_to_overflow": {
+    "name": "(unnamed inlandRiver)",
+    "m": 748.4
+   },
+   "projected_frac_on_snapped_link": 0.373
+  },
+  {
+   "spot": "bw-ukj3308-19001",
+   "site_id": "WXW01326",
+   "pin": "river",
+   "pin_water": "River Avon",
+   "snapped_to": "River Avon",
+   "snap_m": 13.6,
+   "position": "annual return",
+   "confidence": "high",
+   "on_trace": false,
+   "reaches_sea": true,
+   "projected_frac_on_snapped_link": 0.932
+  },
+  {
+   "spot": "bw-ukg2100-36070",
+   "site_id": "SVT00785",
+   "pin": "river",
+   "pin_water": "River Severn",
+   "snapped_to": "(unnamed inlandRiver)",
+   "snap_m": 512.9,
+   "position": "live",
+   "confidence": "high",
+   "on_trace": false,
+   "reaches_sea": false,
+   "dead_end_at": [
+    52.65268,
+    -2.48129
+   ],
+   "nearest_trace_link_to_dead_end": {
+    "name": "(unnamed inlandRiver)",
+    "m": 1153.1
+   },
+   "nearest_trace_link_to_overflow": {
+    "name": "(unnamed inlandRiver)",
+    "m": 681.2
+   },
+   "projected_frac_on_snapped_link": 1.0
+  },
+  {
+   "spot": "bw-ukg2200-36071",
+   "site_id": "SVT01493",
+   "pin": "river",
+   "pin_water": "River Severn",
+   "snapped_to": "Afon Hafren",
+   "snap_m": 27.4,
+   "position": "live",
+   "confidence": "high",
+   "on_trace": false,
+   "reaches_sea": true,
+   "m_below_pin_same_link": 37.3,
+   "nearest_trace_link_to_overflow": {
+    "name": "Afon Hafren",
+    "m": 456.9
+   },
+   "projected_frac_on_snapped_link": 0.433
+  },
+  {
+   "spot": "bw-ukg2200-36071",
+   "site_id": "SVT02031",
+   "pin": "river",
+   "pin_water": "River Severn",
+   "snapped_to": "Afon Hafren",
+   "snap_m": 27.3,
+   "position": "live",
+   "confidence": "high",
+   "on_trace": false,
+   "reaches_sea": true,
+   "m_below_pin_same_link": 56.4,
+   "nearest_trace_link_to_overflow": {
+    "name": "Afon Hafren",
+    "m": 449.5
+   },
+   "projected_frac_on_snapped_link": 0.441
+  },
+  {
+   "spot": "bw-ukd1203-45650",
+   "site_id": "UUP01370",
+   "pin": "lake",
+   "pin_water": "Windermere (N Basin)",
+   "snapped_to": "Cunsey Beck",
+   "snap_m": 6.8,
+   "position": "live",
+   "confidence": "high",
+   "on_trace": false,
+   "reaches_sea": true,
+   "meets_spot_water_m_below_pin": 357.1,
+   "meets_after_m_from_overflow_link_end": 3359.8,
+   "nearest_trace_link_to_overflow": {
+    "name": "Wilfin Beck",
+    "m": 925.4
+   },
+   "projected_frac_on_snapped_link": 0.313
+  },
+  {
+   "spot": "bw-ukd1203-45675",
+   "site_id": "UUP00919",
+   "pin": "lake",
+   "pin_water": "Windermere (N Basin)",
+   "snapped_to": "Black Beck",
+   "snap_m": 0.9,
+   "position": "live",
+   "confidence": "high",
+   "on_trace": false,
+   "reaches_sea": true,
+   "meets_spot_water_m_below_pin": 357.1,
+   "meets_after_m_from_overflow_link_end": 6490.1,
+   "nearest_trace_link_to_overflow": {
+    "name": "Ford Wood Beck",
+    "m": 1934.5
+   },
+   "projected_frac_on_snapped_link": 0.315
+  }
+ ],
+ "dead_ends": {
+  "overflows_in_table": 13807,
+  "not_reaching_sea": 1716,
+  "inland_not_reaching_sea": 1395,
+  "within_10km_of_a_spot": 33,
+  "spots": 16,
+  "snap_over_300m": 14
+ }
+}

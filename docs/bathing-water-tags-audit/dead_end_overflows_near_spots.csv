@@ -1,0 +1,34 @@
+site_id,company,receiving_watercourse,snap_dist_m,form,position_source,nearest_spot,nearest_spot_km
+WXW00970,Wessex Water,SEMINGTON BROOK (S),7.7,inlandRiver,live,avon-barton-farm,7.62
+WXW00479,Wessex Water,TRIBUTARY OF SEMINGTON BROOK,1337.2,inlandRiver,live,avon-barton-farm,8.74
+WXW00513,Wessex Water,RIVER AVILL,1.8,inlandRiver,live,barle-tarr-steps,9.63
+UUP02264,United Utilities,TRIB AYSIDE POOL,328.4,inlandRiver,live,bw-ukd1203-45700,4.47
+YWS01897,Yorkshire Water,River Aire,1.0,inlandRiver,live,bw-uke4100-08901,7.57
+YWS01600,Yorkshire Water,Silsden Beck,4.9,inlandRiver,live,bw-uke4100-08901,8.2
+YWS02129,Yorkshire Water,Silsden Beck,3.1,inlandRiver,live,bw-uke4100-08901,8.23
+SVT02506,Severn Trent Water,UNNAMDE TRIBUTARY OF THE RIVER TRENT,4.5,inlandRiver,live,bw-ukf1400-09750,2.72
+SVT02333,Severn Trent Water,TRIBUTARY OF RIVER TRENT,0.7,inlandRiver,live,bw-ukf1400-09750,4.44
+SVT01156,Severn Trent Water,POLSER BROOK,11.3,inlandRiver,live,bw-ukf1400-09750,5.67
+SVT01250,Severn Trent Water,TRIBUTARY OF POLSER BROOK,1199.8,inlandRiver,live,bw-ukf1400-09750,7.34
+SVT01251,Severn Trent Water,WILLOW BROOK,1199.4,inlandRiver,live,bw-ukf1400-09750,7.34
+SVT01800,Severn Trent Water,TRIBUTARY OF POLSER BROOK,1193.6,inlandRiver,live,bw-ukf1400-09750,7.34
+SVT00785,Severn Trent Water,BURROUGHS BANK BROOK,512.9,inlandRiver,live,bw-ukg2100-36070,2.41
+TWL00762,Thames Water,Stonebridge Brook,455.2,inlandRiver,live,bw-uki1101-11920,4.63
+WXW00642,Wessex Water,KINGSTON STREAM(S),4.2,inlandRiver,live,bw-ukk2304-35201,1.49
+AWS00859,Anglian Water,Tributary River Wissey  NT,305.3,inlandRiver,live,little-ouse-santon-downham,8.02
+UUP01005,United Utilities,Sealford Beck,566.9,inlandRiver,live,lune-devils-bridge,4.51
+UUP00978,United Utilities,Ewan Mill Beck,0.8,inlandRiver,live,lune-devils-bridge,9.31
+SVT01549,Severn Trent Water,RIVER DERWENT,423.1,inlandRiver,live,osm-bradford-youlgrave,8.9
+SVT00305,Severn Trent Water,RIVER DERWENT,186.9,inlandRiver,live,osm-bradford-youlgrave,9.16
+SVT01548,Severn Trent Water,RIVER DERWENT,110.5,inlandRiver,live,osm-bradford-youlgrave,9.44
+SBB01252,South West Water,CLENNON VALLEY WATERCOURSE,1.0,inlandRiver,live,osm-dart-dartington,9.16
+SBB00276,South West Water,ENGLISH CHANNEL,312.9,inlandRiver,live,osm-dart-dartington,9.66
+SBB00900,South West Water,PAIGNTON SANDS(C),1177.8,inlandRiver,live,osm-dart-dartington,9.87
+SVT02568,Severn Trent Water,KETTLE BROOK,1119.8,inlandRiver,live,osm-tame-dosthill,1.92
+SVT01557,Severn Trent Water,LANGLEY BROOK,0.3,inlandRiver,live,osm-tame-dosthill,2.45
+SVT01556,Severn Trent Water,TRIBUTARY OF LANGLEY BROOK,44.9,inlandRiver,live,osm-tame-dosthill,2.62
+SVT01318,Severn Trent Water,LANGLEY BROOK,196.8,inlandRiver,live,osm-tame-dosthill,5.73
+SVT00197,Severn Trent Water,COLLETTS BROOK,1430.9,inlandRiver,live,osm-tame-dosthill,6.17
+TWL00120,Thames Water,River Hart,203.4,inlandRiver,live,osm-wey-waverley,7.69
+YWS00970,Yorkshire Water,Middle Beck,0.5,inlandRiver,live,wharfe-bolton-abbey,9.39
+YWS00820,Yorkshire Water,Hetton Beck,3.2,inlandRiver,live,wharfe-linton-falls,6.47

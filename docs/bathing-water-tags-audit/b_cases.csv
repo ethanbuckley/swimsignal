@@ -1,0 +1,86 @@
+spot,spot_name,site_id,site_name,company,receiving_water,weight,km_along_water,in_returns_2021_25,tag_2023,tag_2024,tag_2025,spills_2024,spills_2025
+bw-ukd1203-45650,"Windermere, Millerground Landing",UUP00804,Glebe Road PS,United Utilities,Lake Windermere,0.227,2.6,True,"Windermere, Rayrigg Meadow","Windermere, Rayrigg Meadow",Windermere; Rayrigg Meadow,38,39
+bw-ukd4308-46501,River Ribble at Edisford Bridge,UUP01858,Stirk House Hotel PS,United Utilities,Wheatley Beck a tributary of the River Ribble,0.402,15.0,True,,,,79,46
+bw-ukd4308-46501,River Ribble at Edisford Bridge,UUP00795,GISBURN WwTW,United Utilities,River Ribble,0.377,16.4,True,,,,123,96
+bw-ukd4308-46501,River Ribble at Edisford Bridge,UUP00796,GISBURN WwTW,United Utilities,River Ribble,0.377,16.4,True,,,,34,15
+bw-ukd6300-40752,"Sandy Lane, Chester",DCW00021,Chester Belgrave Park,Dwr Cymru Welsh Water,River Dee,0.936,1.4,True,,,,0,0
+bw-ukd6300-40752,"Sandy Lane, Chester",DCW00057,Chester Greenbank,Dwr Cymru Welsh Water,River Dee,0.926,1.6,True,,,,0,0
+bw-ukd6300-40752,"Sandy Lane, Chester",DCW00044,Chester Eccleston,Dwr Cymru Welsh Water,River Dee,0.843,3.6,True,,,,15,
+bw-ukd6300-40752,"Sandy Lane, Chester",DCW00012,Aldford CSO,Dwr Cymru Welsh Water,Aldford Brook,0.208,8.1,True,,,,107,54
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",YWS00248,KILLINGHALL/NO 2 CSO,Yorkshire Water,Tributary Of River Nidd,0.491,12.8,True,,,,19,11
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",YWS01067,VILLAGE GREEN/CSO,Yorkshire Water,River Nidd,0.421,15.9,True,,,,0,0
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",YWS00114,THE GRANARY/CSO,Yorkshire Water,River Nidd (Via Sw.Sewer),0.421,15.9,True,,,,82,41
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",YWS00224,BIRSTWITH/NO 2 CSO,Yorkshire Water,River Nidd,0.379,17.7,True,,,,20,5
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",YWS00249,DARLEY/STW,Yorkshire Water,River Nidd,0.312,21.7,True,,,,146,97
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",YWS00250,DARLEY/STW,Yorkshire Water,River Nidd,0.312,21.7,True,,,,86,33
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",YWS01155,DACRE BANKS/CSO,Yorkshire Water,River Nidd,0.264,24.5,True,,,,118,48
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",YWS00677,SUMMERBRIDGE/CSO,Yorkshire Water,River Nidd,0.254,25.2,True,,,,55,55
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",YWS01039,HARROGATE NORTH/STW/3XDWF OVERFLOW,Yorkshire Water,Oak Beck,0.214,9.9,True,,,,69,56
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",YWS01040,HARROGATE NORTH/STW/6XDWF OVERFLOW,Yorkshire Water,Oak Beck,0.213,9.9,True,,,,53,37
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",YWS00225,PATELEY BRIDGE/STW,Yorkshire Water,River Nidd,0.205,28.8,True,,,,132,79
+bw-uke2203-08903,"Nidd at the Lido, Knaresborough",YWS00226,PATELEY BRIDGE/STW,Yorkshire Water,River Nidd,0.205,28.9,True,,,,7,15
+bw-uke2204-08905,Swale above Richmond Falls,YWS00356,RICHMOND BRIDGE/NO 2 CSO,Yorkshire Water,River Swale,0.974,0.3,True,,,,5,6
+bw-uke2204-08905,Swale above Richmond Falls,YWS00352,RIVERSIDE ROAD/NO 2 CSO,Yorkshire Water,River Swale,0.974,0.4,True,,,,62,48
+bw-uke2204-08905,Swale above Richmond Falls,YWS00357,REETH ROAD/NO 2 CSO,Yorkshire Water,River Swale,0.926,1.5,True,,,,58,48
+bw-uke2204-08905,Swale above Richmond Falls,YWS00349,MARSKE/STW,Yorkshire Water,Marske Beck,0.213,9.2,True,,,,136,170
+bw-uke2204-08905,Swale above Richmond Falls,YWS01117,REETH/STW,Yorkshire Water,Arkle Beck,0.201,18.4,True,,,,135,43
+bw-uke4200-08904,Wharfe at Wilderness Carpark,YWS00213,KEARBY/STW,Yorkshire Water,River Wharfe,0.59,10.9,True,,,,38,35
+bw-uke4200-08904,Wharfe at Wilderness Carpark,YWS00214,WEETON/STW,Yorkshire Water,River Wharfe,0.468,14.9,True,,,,164,92
+bw-uke4200-08904,Wharfe at Wilderness Carpark,YWS00202,WARREN LANE OTLEY/CSO,Yorkshire Water,Tributary of River Wharfe,0.364,20.4,True,,,,10,8
+bw-uke4200-08904,Wharfe at Wilderness Carpark,YWS00199,POOL/STW/3XDWF OVERFLOW,Yorkshire Water,River Wharfe,0.362,20.5,True,,,,100,78
+bw-uke4200-08904,Wharfe at Wilderness Carpark,YWS00200,POOL/STW/6XDWF OVERFLOW,Yorkshire Water,River Wharfe,0.362,20.5,True,,,,54,14
+bw-uke4200-08904,Wharfe at Wilderness Carpark,YWS00215,ARTHINGTON LANE/CSO,Yorkshire Water,River Wharfe,0.315,23.1,True,,,,20,20
+bw-uke4200-08904,Wharfe at Wilderness Carpark,YWS00192,OTLEY/STW,Yorkshire Water,River Wharfe,0.215,27.9,True,,,,85,42
+bw-uke4200-08904,Wharfe at Wilderness Carpark,YWS00193,OTLEY/STW,Yorkshire Water,River Wharfe,0.214,28.0,True,,,,0,0
+bw-uke4200-08904,Wharfe at Wilderness Carpark,YWS01289,OTLEY BRIDGE STREET/CSO,Yorkshire Water,Culverted Tributary Of River Wharfe,0.205,29.0,True,,,,15,11
+bw-ukg2100-36070,River Severn at Ironbridge,SVT00688,BROMPTON - CROSS HOUSES STW (SSTO),Severn Trent Water,TRIB OF RIVER SEVERN,0.203,21.1,True,,,,1,15
+bw-ukg2200-36060,River Teme in Ludlow,SVT02206,CRAVEN ARMS - OLD SCHOOL (CSO),Severn Trent Water,RIVER ONNY,0.28,14.0,True,,,,33,19
+bw-ukg2200-36060,River Teme in Ludlow,SVT02473,LEINTWARDINE - WATLING STREET (B) (CSO),Severn Trent Water,RIVER TEME,0.276,20.5,True,,,,22,24
+bw-ukg2200-36060,River Teme in Ludlow,SVT01125,LEINTWARDINE - HIGH STREET (A) (CSO),Severn Trent Water,RIVER TEME,0.275,20.6,True,,,,33,41
+bw-ukg2200-36071,River Severn in Shrewsbury,SVT02727,SHREWSBURY - COTON HILL 75 (CSO),Severn Trent Water,River Severn,0.98,0.4,True,,,,,22
+bw-ukg2200-36071,River Severn in Shrewsbury,SVT02299,BICTON - THE OVAL (SSO),Severn Trent Water,TRIBUTARY OF RIVER SEVERN,0.347,15.2,True,,,,42,22
+bw-ukh1201-09801,"Sheep's Green, River Cam",AWS00569,HASLINGFIELD-STW,Anglian Water,River Rhee NT,0.485,5.8,True,,,,128,30
+bw-ukh1201-09801,"Sheep's Green, River Cam",AWS01557,Foxton WRC (Cambs),Anglian Water,River Rhee,0.342,12.5,True,,,,188,102
+bw-ukh1201-09801,"Sheep's Green, River Cam",AWS00056,BARRINGTON-SLID LA #2 OV,Anglian Water,Trib River Rhee,0.311,12.9,True,,,,60,14
+bw-ukh1401-11051,"Friars Meadow, River Stour",AWS01573,BOXTED-COTTAGE (SUFFOLK) STW,Anglian Water,River Glem,0.205,16.7,True,,,,23,3
+bw-ukh1406-10712,"Falcon Meadow, River Waveney",AWS00340,BUNGAY-DITCHINGHAM DAM SP,Anglian Water,River Waveney,0.984,0.2,True,,,,28,18
+bw-ukh1406-10712,"Falcon Meadow, River Waveney",AWS00872,BUNGAY NETHERGATE ST CSO,Anglian Water,RIVER WAVENEY,0.976,0.4,True,,,,24,12
+bw-ukh1406-10712,"Falcon Meadow, River Waveney",AWS00373,BUNGAY-EARSHAM STREET SSO,Anglian Water,River Waveney,0.764,5.8,True,,,,2,4
+bw-ukh1406-10712,"Falcon Meadow, River Waveney",AWS00173,BUNGAY-BOYSCOTT LA SP,Anglian Water,"WOLDS DYKE, R WAVENEY",0.737,6.6,True,,,,0,0
+bw-uki2203-11942,"Ham and Kingston, River Thames",TWL00258,Kingston Main SPS,Thames Water,River Thames,0.923,1.7,True,,,,0,0
+bw-uki2203-11942,"Ham and Kingston, River Thames",TWL00140,"Portsmouth road, uxbridge road",Thames Water,River Thames,0.846,3.3,True,,,,6,2
+bw-uki2203-11942,"Ham and Kingston, River Thames",TWL00522,Church Street XX,Thames Water,,0.26,18.6,True,,,,,
+bw-uki2203-11942,"Ham and Kingston, River Thames",TWL00174,Esher STW,Thames Water,River Mole,0.226,10.2,True,,,,78,19
+bw-ukj1102-11941,"Pangbourne Meadow, River Thames",TWL00199,Goring STW,Thames Water,River Thames,0.64,9.0,True,,,,0,0
+bw-ukj1403-11947,"Wallingford Beach, River Thames",TWL00147,Culham STW,Thames Water,Clifton Hampton Ditch,0.456,12.7,True,,,,78,38
+bw-ukj1403-11947,"Wallingford Beach, River Thames",TWL00157,Dorchester STW,Thames Water,River Thame,0.403,7.8,True,,,,63,15
+bw-ukj3308-19001,River Avon at Fordingbridge,WXW00379,DOWNTON MOOT LANE STORM TANK,Wessex Water,"HAMPSHIRE AVON, RIVER",0.553,12.2,True,,,,99,31
+bw-ukk1500-19002,River Avon at Queen Elizabeth Gardens,WXW00081,AMESBURY OFF CHURCH STREET STORM TANK,Wessex Water,HAMPSHIRE AVON (S),0.418,16.5,True,,,,2,1
+bw-ukk1500-19002,River Avon at Queen Elizabeth Gardens,WXW00434,AMESBURY FLOWER LANE,Wessex Water,RIVER AVON,0.39,17.8,True,,,,0,0
+bw-ukk1500-19002,River Avon at Queen Elizabeth Gardens,WXW00919,RATFYN STORM TANK,Wessex Water,HAMPSHIRE AVON RIVER,0.334,20.8,True,,,,0,0
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00935,RODE BARROW FARM TANK,Wessex Water,TRIB OF THE RIVER FROME,0.767,5.3,True,,,,5,3
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00120,BECKINGTON STORM TANK,Wessex Water,RIVER FROME,0.646,8.6,True,,,,55,11
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW01297,FROME FARRANT ROAD NEAR YOUTH CENTRE,Wessex Water,RIVER FROME,0.351,14.0,True,,,,40,21
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW01245,FROME WHATCOMBE ROAD NO 20,Wessex Water,RIVER FROME VIA SWS,0.347,14.2,True,,,,45,31
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00454,FROME WELSHMILL LANE STORM TANKS STORM TANK,Wessex Water,RIVER FROME(S),0.347,14.3,True,,,,43,22
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW01335,FROME WELSHMILL LANE INLET 2,Wessex Water,RIVER FROME(S),0.346,14.3,True,,,,,0
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00453,FROME WELSHMILL LANE INLET,Wessex Water,RIVER FROME(S),0.346,14.3,True,,,,2,0
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW01242,FROME WESTWAY PRECINCT CAR PARK R/O,Wessex Water,RIVER FROME,0.334,15.1,True,,,,2,3
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00051,FROME SINGERS CATTLE MARKET,Wessex Water,RIVER FROME VIA SWS,0.333,15.2,True,,,,9,6
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00333,FROME COURT HOUSE KING STREET,Wessex Water,RIVER FROME,0.331,15.3,True,,,,35,19
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00711,FROME MERCHANTS BARTON,Wessex Water,RIVER FROME (VIA SWS),0.331,15.3,True,,,,35,17
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00934,FROME RODDEN ROAD,Wessex Water,RIVER FROME(VIA SWS),0.324,15.8,True,,,,5,2
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00805,FROME NORTH OF CARPET FACTORY NEAR RAILWAY JUNCTION,Wessex Water,RIVER FROME,0.317,16.3,True,,,,5,4
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW01185,FROME WALLBRIDGE,Wessex Water,RIVER FROME,0.314,16.5,True,,,,6,3
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00880,FROME PORTWAY / LOCKS HILL,Wessex Water,RIVER FROME,0.314,16.5,True,,,,19,17
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00062,FROME ADDERWELL CLOSE,Wessex Water,RIVER FROME (VIA SWS),0.26,17.4,True,,,,72,58
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00420,FROME FELTHAM DRIVE NEAR FOOTBRIDGE,Wessex Water,ADDERWELL BROOK,0.259,17.5,True,,,,5,13
+bw-ukk2301-36051,River Frome at Farleigh Hungerford,WXW00654,FROME LOWER KEYFORD,Wessex Water,TRIB OF RIVER FROME (VIA SWS),0.259,17.5,True,,,,69,58
+bw-ukk2304-35201,River Tone at French Weir Park,WXW00164,BRADFORD ON TONE INLET,Wessex Water,RIVER TONE,0.495,6.6,True,,,,105,53
+bw-ukk2304-35201,River Tone at French Weir Park,WXW01144,BRADFORD ON TONE TONE GREEN,Wessex Water,RIVER TONE,0.478,7.4,True,,,,17,12
+bw-ukk2304-35201,River Tone at French Weir Park,WSX10115,,Wessex Water,TRIB OF RIVER TONE,0.359,11.1,False,,,,,
+bw-ukk2304-35201,River Tone at French Weir Park,WSX10122,,Wessex Water,HALSE WATER,0.333,3.8,False,,,,,
+bw-ukk2304-35201,River Tone at French Weir Park,WXW01204,WELLINGTON TONE STORM TANK,Wessex Water,TRIBUTARY OF RIVER TONE,0.322,13.6,True,,,,43,31
+bw-ukk2304-35201,River Tone at French Weir Park,WXW01054,WELLINGTON RELYON FACTORY ENTRANCE,Wessex Water,RIVER TONE VIA SWS,0.322,13.6,True,,,,2,2
+bw-ukk2304-35201,River Tone at French Weir Park,WSX10070,,Wessex Water,River Tone,0.315,14.0,False,,,,,
+bw-ukk2304-35201,River Tone at French Weir Park,WSX10048,,Wessex Water,HILLFARRANCE BROOK,0.302,7.2,False,,,,,

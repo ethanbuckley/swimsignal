@@ -1,0 +1,92 @@
+field,not_mapped,rows,companies,years
+Allonby South,Allonby South,7,United Utilities,"2023, 2024"
+Allonby South; Allonby West Winds,Allonby South; Allonby West Winds,1,United Utilities,2023
+"Allonby, Allonby South",Allonby South,1,United Utilities,2024
+"Allonby,,Allonby South",Allonby South,1,United Utilities,2023
+Askam in Furmess,Askam in Furmess,1,United Utilities,2023
+"BEACHLANDS CENTRAL, BEACHLANDS WEST, EASTNEY, SOUTHSEA EAST",BEACHLANDS CENTRAL; BEACHLANDS WEST,2,Southern Water,2023
+"BEACHLANDS CENTRAL, BEACHLANDS WEST, EASTOKE",BEACHLANDS CENTRAL; BEACHLANDS WEST; EASTOKE,1,Southern Water,2023
+"BEACHLANDS CENTRAL, BEACHLANDS WEST, EASTOKE, WEST WITTERING",BEACHLANDS CENTRAL; BEACHLANDS WEST; EASTOKE,1,Southern Water,2023
+"BEXHILL, NORMANS BAY",NORMANS BAY,2,Southern Water,2023
+"BOGNOR EAST, FELPHAM",BOGNOR EAST,1,Southern Water,2023
+BOURNEMOUTH FISHERMAN'S WALK,BOURNEMOUTH FISHERMAN'S WALK,1,Wessex Water,2023
+BURNHAM JETTY NORTH,BURNHAM JETTY NORTH,11,Wessex Water,2023
+"Beachlands Central, Beachlands West, Eastney, Southsea East",Beachlands Central; Beachlands West,2,Southern Water,2024
+"Beachlands Central, Beachlands West, Eastoke",Beachlands Central; Beachlands West; Eastoke,1,Southern Water,2024
+"Beachlands Central, Beachlands West, Eastoke, West Wittering",Beachlands Central; Beachlands West; Eastoke,1,Southern Water,2024
+Beachlands Central; Beachlands West; Eastney; Southsea East,Beachlands Central; Beachlands West,2,Southern Water,2025
+Beachlands Central; Beachlands West; Eastoke,Beachlands Central; Beachlands West; Eastoke,1,Southern Water,2025
+Beachlands Central; Beachlands West; Eastoke; West Wittering,Beachlands Central; Beachlands West; Eastoke,1,Southern Water,2025
+Bournemouth Fisherman's Walk,Bournemouth Fisherman's Walk,1,Wessex Water,2024
+Bridlington North Bay,Bridlington North Bay,5,Yorkshire Water,2023
+Bridlington South Bay,Bridlington South Bay,4,Yorkshire Water,2023
+Burnham Jetty North,Burnham Jetty North,22,Wessex Water,"2024, 2025"
+CAWSAND BAY,CAWSAND BAY,1,South West Water,2023
+CHRISTCHURCH AVON BEACH/CHRISTCHURCH FRIAR'S CLIFF,CHRISTCHURCH FRIAR'S CLIFF,6,Wessex Water,2023
+CHRISTCHURCH AVON BEACH/CHRISTCHURCH FRIAR'S CLIFF**,CHRISTCHURCH FRIAR'S CLIFF**,1,Wessex Water,2023
+CORYTON COVE DAWLISH,CORYTON COVE DAWLISH,1,South West Water,2023
+"Christchurch Avon Beach, Christchurch Friar's Cliff",Christchurch Friar's Cliff,7,Wessex Water,2024
+"Clacton (Groyne 41), Clacton Beach Martello Tower",Clacton (Groyne 41),2,Anglian Water,2024
+Clacton Groyne 41/Clacton Martello Tower,Clacton Groyne 41; Clacton Martello Tower,2,Anglian Water,2023
+Clacton Martello Tower,Clacton Martello Tower,1,Anglian Water,2023
+Colne,Colne,5,Anglian Water,2023
+Cullercoats,Cullercoats,2,Northumbrian Water,2023
+DARTMOUTH CASTLE AND SUGARY COVE,DARTMOUTH CASTLE; SUGARY COVE,1,South West Water,2023
+"Dartmouth Castle and Sugary Cove, Warfleet Creek, Dart Estuary",Dartmouth Castle; Sugary Cove,1,South West Water,2024
+"Dartmouth Castle and Sugary Cove; Warfleet Creek, Dart Estuary",Dartmouth Castle; Sugary Cove,1,South West Water,2025
+"EASTNEY, BEACHLANDS WEST",BEACHLANDS WEST,1,Southern Water,2023
+"Eastney, Beachlands West",Beachlands West,1,Southern Water,2024
+Eastney; Beachlands West,Beachlands West,1,Southern Water,2025
+FIRESTONE BAY,FIRESTONE BAY,3,South West Water,2023
+FISTRAL NORTH & SOUTH,SOUTH,2,South West Water,2023
+"FOLKESTONE, SANDGATE",SANDGATE,1,Southern Water,2023
+Flamborough,Flamborough,1,Yorkshire Water,2023
+"Folkestone, Sandgate",Sandgate,1,Southern Water,2024
+Folkestone; Sandgate,Sandgate,1,Southern Water,2025
+GWITHIAN TOWANS & GODREVY,GODREVY,2,South West Water,2023
+HIVE (BURTON BRADSTOCK),HIVE (BURTON BRADSTOCK),1,Wessex Water,2023
+"HYTHE, SANDGATE",SANDGATE,3,Southern Water,2023
+"Hythe, Sandgate",Sandgate,3,Southern Water,2024
+Hythe; Sandgate,Sandgate,3,Southern Water,2025
+ILFRACOMBE WILDERSMOUTH BEACH,ILFRACOMBE WILDERSMOUTH BEACH,3,South West Water,2023
+INSTOW BEACH,INSTOW BEACH,2,South West Water,2023
+Indirectly to Flamborough South,Indirectly to Flamborough South,1,Yorkshire Water,2023
+"Indirectly via Danes Dyke to Flamborough, Danes Dyke",Indirectly via Danes Dyke to Flamborough; Danes Dyke,1,Yorkshire Water,2023
+Indirectly via Gypsey Race,Indirectly via Gypsey Race,1,Yorkshire Water,2023
+Indirectly via Hartendale Gutter to Flamborough,Indirectly via Hartendale Gutter to Flamborough,1,Yorkshire Water,2023
+Ingoldmells South,Ingoldmells South,6,Anglian Water,"2023, 2024, 2025"
+"LITTLESTONE, ST MARYS BAY (KENT)",ST MARYS BAY (KENT),2,Southern Water,2023
+Lowestoft North,Lowestoft North,7,Anglian Water,2023
+"MARGATE FULSAM ROCK, MARGATE THE BAY, ST MILDREDS BAY WESTGATE, WALPOLE BAY MARGATE, WEST BAY WESTGATE, WESTBROOK BAY MARGATE",ST MILDREDS BAY WESTGATE,3,Southern Water,2023
+Marske,Marske,7,Northumbrian Water,2023
+Morcambe North,Morcambe North,2,United Utilities,2023
+Morcambe South,Morcambe South,1,United Utilities,2023
+Morecambe,Morecambe,1,United Utilities,2023
+NORMANS BAY,NORMANS BAY,1,Southern Water,2023
+"NORMANS BAY, PEVENSEY BAY",NORMANS BAY,1,Southern Water,2023
+New Brighton,New Brighton,34,United Utilities,2023
+North West Norfolk,North West Norfolk,1,Anglian Water,2023
+PLYMOUTH HOE (EAST & WEST),WEST),7,South West Water,2023
+POOLE HARBOUR HAMWORTH PARK /POOLE HARBOUR ROCKLEY SANDS / POOLE HARBOUR LAKE,POOLE HARBOUR HAMWORTH PARK,2,Wessex Water,2023
+PORTH KIDNEY SANDS,PORTH KIDNEY SANDS,2,South West Water,2023
+PORTHGWIDDEN BEACH ST.IVES,PORTHGWIDDEN BEACH ST.IVES,1,South West Water,2023
+PORTHMINSTER BEACH ST.IVES,PORTHMINSTER BEACH ST.IVES,1,South West Water,2023
+Redcar Sands - Granville Terrace,Redcar Sands - Granville Terrace,1,Northumbrian Water,2023
+Roker (Whitburn South),Roker (Whitburn South),1,Northumbrian Water,2023
+SEATON BEACH,SEATON BEACH,3,South West Water,2023
+SEATON BEACH (CORNWALL),SEATON BEACH (CORNWALL),5,South West Water,2023
+SHOALSTONE BEACH,SHOALSTONE BEACH,1,South West Water,2023
+"SOUTHSEA, STOKES BAY",SOUTHSEA,11,Southern Water,2023
+ST.MARYS BAY BEACH,ST.MARYS BAY BEACH,1,South West Water,2023
+"STOKES BAY, SOUTHSEA",SOUTHSEA,11,Southern Water,2023
+Saltburn Pier,Saltburn Pier,7,Northumbrian Water,2023
+Seaburn (Whitburn North),Seaburn (Whitburn North),4,Northumbrian Water,2023
+Seaham Hall,Seaham Hall,6,Northumbrian Water,2023
+Sherringham,Sherringham,1,Anglian Water,2023
+Silloth,Silloth,9,United Utilities,"2023, 2024, 2025"
+Southport; St Annes Pier; St. Annes North; Blackpool South,St Annes Pier,13,United Utilities,2023
+Southwold the Deans,Southwold the Deans,1,Anglian Water,2023
+St Annes Pier; St. Annes North; Blackpool South,St Annes Pier,3,United Utilities,2023
+TOWAN BEACH NEWQUAY,TOWAN BEACH NEWQUAY,1,South West Water,2023
+Tynemouth Longsands South,Tynemouth Longsands South,1,Northumbrian Water,2023
+Walney,Walney,1,United Utilities,2023
