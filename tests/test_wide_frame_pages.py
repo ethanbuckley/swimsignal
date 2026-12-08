@@ -35,6 +35,6 @@ def test_each_page_s_photo_is_copied_with_its_credit_without_a_published_guide(t
         assert (tmp_path / "guides" / "photos" / photo).read_bytes() == (ROOT / "guides" / "photos" / photo).read_bytes()
         caption = re.search(r"<figcaption>(.*?)</figcaption>", page, flags=re.S).group(1)
         assert credit in caption and ">CC BY-SA 2.0</a>" in caption and ">Geograph</a>" in caption, name
-    # The worked example, linked once, now under the opening's photo.
+    # The worked example went on 8 December 2026 (its address opens For organisations): no link to it is left.
     clubs = (tmp_path / "clubs.html").read_text()
-    assert clubs.count('href="demo.html"') == 1 and "four bathing waters on Windermere" in clubs.split("<figcaption>")[1]
+    assert 'href="demo.html"' not in clubs

@@ -30,11 +30,9 @@ def test_a_written_rail_points_at_sections_on_its_own_page():
             assert html.count(f'id="{t}"') == 1 and re.search(rf'<(h2|section)\b[^>]* id="{re.escape(t)}"', html), (name, t)
 
 
-def test_coverage_folds_share_the_fold_style():
-    html = read("coverage")
-    folds = re.findall(r"<details\b[^>]*>", html)
-    assert len(folds) == 5
-    assert all('class="fold"' in f for f in folds), folds
+def test_coverage_has_no_folds():
+    """The five lists folded on the coverage page went on 8 December 2026: each water is its own page."""
+    assert "<details" not in read("coverage")
 
 
 def test_terms_and_privacy_keep_the_headings_the_build_and_other_pages_rely_on():

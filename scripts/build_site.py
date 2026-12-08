@@ -3006,6 +3006,40 @@ PREVIEW_MOVED = ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="u
 CLASSIC_NOTE = ('<p class="classic-note" style="margin:0;padding:10px 16px;background:#fff6e8;border-bottom:1px solid #e5a53a;font:400 15px/1.4 system-ui,sans-serif;color:#1b2328">'
                 f'This is the earlier version of {BRAND}, kept for what the new one does not have yet. <a href="./" style="color:#0f5a61;font-weight:600">Open the new {BRAND}</a></p>')
 CLASSIC_BASE = re.compile(r'<base href="([^"]*)">')
+# The earlier version is no longer published (8 December 2026, Ethan: "all twelve"). Its two remaining features, an
+# outing kept for offline use and a plan sent as a picture, went with it; the foot's sentence about them was on every
+# page. An address under classic/ that someone kept opens the same page at the site's own address.
+CLASSIC_MOVED = ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex">\n'
+                 f'<title>{BRAND}</title>\n<script>location.replace(location.pathname.replace(/\\/classic(\\/|$)/, "/") + location.search + location.hash);</script>\n'
+                 f'</head>\n<body><p><a href="/">{BRAND}</a> has one version now.</p></body>\n</html>\n')
+
+
+# Pages folded into others on 8 December 2026 (Ethan: "all twelve"): the organisers' worked example into For
+# organisations, the data feed into Data files, the research catalogue into Research and data. A link kept to one
+# opens the page that holds it now.
+MOVED = {"demo.html": "clubs.html", "data-feed.html": "data.html", "research-catalogue.html": "research.html"}
+
+
+def moved_page(to: str) -> str:
+    """A page whose only job is to open `to`, a page beside it, at once, with a link for a reader without scripts."""
+    return ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex">\n'
+            f'<link rel="canonical" href="{to}">\n<meta http-equiv="refresh" content="0; url={to}">\n<title>{BRAND}</title>\n'
+            f'<script>location.replace("{to}" + location.hash);</script>\n'
+            f'</head>\n<body><p>This page is now part of <a href="{to}">another page</a>.</p></body>\n</html>\n')
+
+
+def write_moved(site: Path) -> None:
+    for old, new in MOVED.items():
+        (site / old).write_text(moved_page(new))
+
+
+def write_classic_moved(site: Path, ids: list[str]) -> None:
+    """classic/ as pages that send a reader to the same page at the site's own address: its opening, Plan a swim,
+    Saved and each place's page, in place of the earlier version written there."""
+    shutil.rmtree(site / "classic", ignore_errors=True)
+    for rel in ["", "plan", "saved", *(f"spot/{i}" for i in ids)]:
+        (site / "classic" / rel).mkdir(parents=True, exist_ok=True)
+        (site / "classic" / rel / "index.html").write_text(CLASSIC_MOVED)
 
 
 def classic_page(page: str) -> str:
@@ -3129,32 +3163,28 @@ PAGE_DESCRIPTION = re.compile(r'<meta name="description" content="([^"]*)">\n?')
 # prose pages' were two sets with different heights, labels and items. These are the one set;
 # tests/test_site_nav.py holds app.js to them. Links are relative to the built site root, or start with r on a page
 # that has no <base> at the root (404.html). From 960 px the header carries SITE_LINKS; below it the header is the
-# mark alone and the bar at the foot carries Today, Map, Plan, Saved and More. More holds the header's links that a
-# phone hides (Accuracy, About, For organisations, Feedback): a popover, so a tap outside or Escape closes it with no
-# script. A browser without popovers (iOS before 17) ignores popovertarget, so MORE_FALLBACK opens the list as a plain
-# toggle there instead of leaving a button that does nothing (found on the live site, 31 Oct 2026). The earlier
-# version (classic/) keeps its own.
-SITE_LINKS = (("index.html?map=1", "Map"), ("plan/", "Plan a swim"), ("saved/", "Saved places"), ("verification.html", "Accuracy"),
-              ("about.html", "About"), ("clubs.html", "For organisations"))
-MORE_LINKS = (("verification.html", "Accuracy"), ("about.html", "About"), ("clubs.html", "For organisations"), ("feedback.html", "Feedback"))
-MORE_FALLBACK = "if(!('popover' in this)){this.setAttribute('aria-expanded',this.nextElementSibling.classList.toggle('open'))}"
-MORE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>'
+# mark alone and the bar at the foot carries Today, Map, Plan, Saved and About.
+# Cut on 8 December 2026 (Ethan: "a lot of menu clutter and drop down clutter"): the header lost Accuracy and For
+# organisations, and the bar's More menu, a popover of four pages, became one link to About, whose opening links
+# Accuracy, For organisations and Feedback. ABOUT_PAGES are the pages reached that way: on one of them the bar's About
+# is marked, since below 960 px nothing else says where the reader is.
+SITE_LINKS = (("index.html?map=1", "Map"), ("plan/", "Plan a swim"), ("saved/", "Saved places"), ("about.html", "About"))
+ABOUT_PAGES = ("about.html", "verification.html", "clubs.html", "feedback.html")
+ABOUT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
 
 
 def phone_nav(r: str = "", current: str = "") -> str:
-    """The phone's bar at the foot of a page: Today, Map, Plan, Saved and More. On one of More's own pages (current is
-    its href) More is marked as where the reader is, and so is the page in More's list: below 960 px the header is
-    the mark alone, so nothing else on the page says which page this is."""
-    here = current in {href for href, _ in MORE_LINKS}
-    more = "".join(f'<li><a href="{r}{href}"{' aria-current="page"' if href == current else ""}>{label}</a></li>' for href, label in MORE_LINKS)
+    """The phone's bar at the foot of a page: Today, Map, Plan, Saved and About. On About or a page reached from it
+    (ABOUT_PAGES) About is marked as where the reader is: below 960 px the header is the mark alone, so nothing else
+    on the page says which page this is."""
+    here = ' aria-current="page"' if current in ABOUT_PAGES else ""
     return (
         '<nav class="phone-nav" aria-label="Main">'
         f'<a href="{r}index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Today</a>'
         f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
         f'<a href="{r}plan/" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>'
         f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a>'
-        f'<button type="button"{' class="on"' if here else ""} popovertarget="more-menu" aria-label="More pages" onclick="{MORE_FALLBACK}">{MORE_ICON}More</button>'
-        f'<ul class="more-menu" id="more-menu" popover>{more}</ul></nav>'
+        f'<a href="{r}about.html"{here}>{ABOUT_ICON}About</a></nav>'
     )
 
 
@@ -3660,11 +3690,11 @@ def with_warning_words(html: str, verification: Path) -> str:
 
 # The foot's links, the same on every page (12 Nov 2026: the app had 12, the prose pages 7 and the Lab 4). The prose
 # pages, the templates in site/ and the Lab write them by hand, word for word (tests/test_one_footer.py); the app's foot
-# has the same but for Data credits, which its own credit line under them links.
-FOOT_LINKS = (("about.html", "About SwimSignal"), ("verification.html", "How accurate is it?"), ("methods.html", "Method"), ("spots.html", "Every spot"),
-              ("research.html", "Research and data"), ("coverage.html", "Coasts, Wales, Scotland, Ireland and algae"), ("clubs.html", "For organisations"),
-              ("feedback.html", "Feedback"), ("feedback.html?type=spot", "Request a spot"), ("terms.html", "Terms of use"), ("privacy.html", "Privacy"),
-              ("terms.html#data", "Data credits"))
+# has the same but for Data credits, which its own credit line under them links. Cut from 12 to 7 on 8 December 2026
+# (Ethan: "a lot of menu clutter"): Method is linked from Accuracy; Research and data, Every spot and Request a spot
+# from About; the coverage page from the search and the map, where a beach or a water outside England is looked for.
+FOOT_LINKS = (("about.html", "About SwimSignal"), ("verification.html", "How accurate is it?"), ("clubs.html", "For organisations"),
+              ("feedback.html", "Feedback"), ("terms.html", "Terms of use"), ("privacy.html", "Privacy"), ("terms.html#data", "Data credits"))
 SOURCE_LINK = '<a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)'
 
 
@@ -3714,7 +3744,7 @@ def robots(root: str) -> str:
 
 def sitemap(root: str, spot_ids: list[str], day: str, extra: list[str] | None = None, overflow_ids: list[str] | None = None,
             water_ids: list[str] | None = None) -> str:
-    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}sites.html", f"{root}record.html", f"{root}demo.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}research-catalogue.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html", f"{root}data-feed.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []]
+    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []]
     body = "".join(f"<url><loc>{escape(u)}</loc><lastmod>{day}</lastmod></url>" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
 
@@ -3995,27 +4025,8 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
             s = with_counts(s, results)
         if name in ("clubs.html", "about.html"):   # about.html since 5 Nov 2026: its "How good it is" gave no figure
             s = with_warning_words(s, site / "data" / "verification.json")   # build() writes it before the pages
-        if name == "coverage.html":
-            from dipcast.coastal import render
-            s = re.sub(r'<!-- COASTAL_DIRECTORY -->.*?<!-- END_COASTAL_DIRECTORY -->',
-                       lambda _: render(coastal), s, flags=re.S)
-            from dipcast.wales import render as render_wales
-            s = re.sub(r'<!-- WALES_DIRECTORY -->.*?<!-- END_WALES_DIRECTORY -->',
-                       lambda _: render_wales(wales), s, flags=re.S)
-            from dipcast.scotland import render as render_scotland
-            s = re.sub(r'<!-- SCOTLAND_DIRECTORY -->.*?<!-- END_SCOTLAND_DIRECTORY -->',
-                       lambda _: render_scotland(scotland), s, flags=re.S)
-            from dipcast.ireland import render as render_ireland
-            s = re.sub(r'<!-- IRELAND_DIRECTORY -->.*?<!-- END_IRELAND_DIRECTORY -->',
-                       lambda _: render_ireland(ireland), s, flags=re.S)
-            from dipcast.northern_ireland import render as render_ni
-            s = re.sub(r'<!-- NI_DIRECTORY -->.*?<!-- END_NI_DIRECTORY -->',
-                       lambda _: render_ni(northern_ireland), s, flags=re.S)
-            from dipcast import tide_stream   # the rows' "Tide now" line: its numbers and its script
-            if 'class="tide-row"' in s:
-                (site / "data").mkdir(parents=True, exist_ok=True)
-                (site / "data" / "tide_now.json").write_text(json.dumps(tide_stream.rows_file(), separators=(",", ":")))
-                s = s.replace("</body>", tide_stream.ROW_SCRIPT + "</body>", 1)
+        # coverage.html no longer holds the five directories (8 December 2026): 213,000 words in one 1.6 MB page, when
+        # each water has its own page (water/<id>/), found by the search and on the map. It keeps the official links.
         if name == "privacy.html" and ask:
             s = with_ask(s)
         s = with_counter(with_push(s, push, email, push_dates, push_advice, push_clears) if name == "privacy.html" else s, token)
@@ -4074,6 +4085,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         ids.append(r["id"])
     if redesign:
         write_redesign(site, results, root, spot_cards, cards_v, token, feeds)
+        write_classic_moved(site, ids)
     paged = [r for r in results if r["id"] in set(ids)]
     write_spill_durations(site, paged)   # data/research/spill_durations*, before the profiles that show them and the data page
     write_profiles(site, paged, token, root=root)   # spot/<id>/profile/, from data/upstream/
@@ -4101,13 +4113,12 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_lake_temperatures(site)   # data/research/lake-temperatures/, before the data page lists data/
     write_rise_history(site)   # data/research/river_rise_history.json, before the data page lists data/research/
     write_data_page(site, token, root)   # lists what is in data/, so build() writes the data files first
-    write_feed_page(site, token, root)   # one record from each file it shows: after them, and after the profiles' CSVs
     write_quality_page(site, overflows, generated, token, root=root)
     write_embed(site)
     write_organisers(site, token, root)
     write_sites(site, token, root)
     write_record(site, token, root)
-    write_demo(site, token, root)
+    write_moved(site)   # the pages folded into others on 8 December 2026: their addresses open the page that holds them
     write_lake_temperatures_page(site, token, root)   # measured lake temperatures (research): the viewer
     write_durations(site, token, root)   # the spill durations viewer, from the files written before the profiles
     if support:
@@ -4375,125 +4386,6 @@ def write_data_page(site: Path, token: str | None = None, root: str | None = Non
     return extra
 
 
-# The data feed, data-feed.html: one page for an app, a charity or a group that already reaches swimmers, linked from
-# For organisations. It says what the files hold, how often they change, the sources' licences, the credit to show
-# and what the feed is not, with no prices. Each example is one record from this build's own file (feed_examples),
-# so it cannot drift from the fields; the live warning figures and the credit are this build's too.
-REWRITES += [('href="/data-feed"', 'href="data-feed.html"')]   # For organisations links it
-FEED_SPOT = "bw-uke4100-08901"   # Wharfe at Cromwheel, Ilkley, the clubs page's example spot: the examples' spot where it is listed
-FEED_EXAMPLE = re.compile(r'(<pre class="example" data-example="([a-z-]+)">).*?(</pre>)', re.DOTALL)
-FEED_CREDIT = re.compile(r'(<blockquote id="feed-credit">).*?(</blockquote>)', re.DOTALL)
-
-
-def _keep(d: dict, keys: tuple[str, ...]) -> dict:
-    """d with only these keys, in this order, where it has them."""
-    return {k: d[k] for k in keys if k in d}
-
-
-def _pretty(x, pad: str = "") -> str:
-    """JSON indented by two spaces, with a list of plain values on one line: an example's 19 dates take one line, not 19."""
-    one = lambda v: json.dumps(v, ensure_ascii=False, default=str)
-    if isinstance(x, dict) and x:
-        return "{\n" + ",\n".join(f"{pad}  {one(k)}: {_pretty(v, pad + '  ')}" for k, v in x.items()) + f"\n{pad}}}"
-    if isinstance(x, list) and any(isinstance(v, (dict, list)) for v in x):
-        return "[\n" + ",\n".join(f"{pad}  {_pretty(v, pad + '  ')}" for v in x) + f"\n{pad}]"
-    return json.dumps(x, ensure_ascii=False, default=str, separators=(", ", ": "))
-
-
-def _csv_head(path: Path) -> str:
-    """A CSV's header and first row, without its # comment lines and its byte-order mark."""
-    rows = [x for x in path.read_text(encoding="utf-8-sig").splitlines() if x and not x.startswith("#")]
-    return "\n".join(rows[:2])
-
-
-def feed_examples(data: Path) -> dict[str, str]:
-    """One record from each file data-feed.html shows, as text, from a build's data/ folder (and the spot's overflow
-    history CSV beside it, ../spot/<id>/profile/), by the name in the page's data-example. The spot is FEED_SPOT where
-    it is listed, else the first spot with an overflow upstream; lists are cut to their first entry and some fields are
-    left out, as the page says. A file missing or not as expected gives no example, and the page keeps its words."""
-    out: dict[str, str] = {}
-    try:
-        doc = json.loads((data / "spots.json").read_text())
-        spots = doc["spots"]
-        s = next((x for x in spots if x.get("id") == FEED_SPOT), None) or next(x for x in spots if x.get("contributors"))
-    except (OSError, ValueError, KeyError, TypeError, StopIteration):
-        return out
-    sid = s["id"]
-    dump = _pretty
-
-    def put(name: str, make) -> None:
-        try:
-            out[name] = make()
-        except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
-            pass
-
-    first_upstream = lambda: json.loads((data / "upstream" / f"{sid}.json").read_text())["overflows"][0]
-    put("spots", lambda: dump({**_keep(doc, ("generated_at", "n")), "spots": [{
-        **_keep(s, ("id", "name", "kind", "river", "source", "lat", "lon")),
-        "now": _keep(s["now"], ("risk", "label", "discharging_upstream", "recent_upstream", "monitored_upstream", "no_feed_upstream")),
-        "days": [_keep(s["days"][0], ("date", "risk", "label", "expected_spilling_overflows", "p_ecoli_gt900",
-                                      "in_validated_season", "rain_48h_mm", "data_status"))],
-        "upstream_summary": _keep(s["upstream_summary"], ("overflows", "with_live_feed", "without_live_feed", "companies")),
-        "contributors": [_keep(s["contributors"][0], ("site_id", "company", "site_name", "distance_km", "travel_h", "weight",
-                                                      "status", "data_state", "feed_updated_at", "p_spill_days"))]}]}))
-    put("alerts", lambda: dump((lambda a: {"generated_at": a["generated_at"],
-                                           "spots": {sid: {k: v for k, v in a["spots"][sid].items() if k != "days"}}})(
-        json.loads((data / "alerts.json").read_text()))))
-    put("upstream", lambda: dump({"id": sid, "generated_at": doc["generated_at"], "overflows": [first_upstream()]}))
-
-    def overflow_feature() -> str:
-        features = json.loads((data / "overflows.geojson").read_text())["features"]
-        try:
-            want = first_upstream()["site_id"]
-        except (OSError, ValueError, KeyError, IndexError):
-            want = None
-        f = next((x for x in features if x["properties"].get("site_id") == want), features[0])
-        return dump({"type": "FeatureCollection", "features": [f]})
-    put("overflows", overflow_feature)
-
-    def anypoint() -> str:
-        ids = json.loads((data / "anypoint" / "overflow_ids.json").read_text())
-        days = json.loads((data / "anypoint" / "overflow_days.json").read_text())
-        try:
-            i = ids["ids"].index(first_upstream()["site_id"])
-        except (OSError, ValueError, KeyError, IndexError):
-            i = 0
-        return dump({"overflow_ids.json": {"ids_version": ids.get("ids_version"), **{k: ids[k][i] for k in ("ids", "name", "lat", "lon")}},
-                     "overflow_days.json": {**_keep(days, ("generated_at", "ids", "days", "today", "scale")),
-                                            **{k: days[k][i] for k in ("p", "status", "ended_h") if k in days}}})
-    put("anypoint", anypoint)
-    put("history", lambda: _csv_head(data.parent / "spot" / sid / "profile" / "monitored-storm-overflows.csv"))
-    put("seasonal", lambda: dump({"id": sid, "seasonal": s["seasonal"]}))
-    put("durations", lambda: (lambda d: dump({**_keep(d, ("id", "name", "period")), "overflows": d["overflows"][:1]}))(
-        json.loads((data / "research" / "spill_durations" / f"{sid}.json").read_text())))
-    put("spot-scores", lambda: (lambda d: dump({**_keep(d, ("generated_at", "warn_at", "unit", "first_day", "last_day")),
-                                                 "spots": {sid: d["spots"][sid]}}))(json.loads((data / "spot_scores.json").read_text())))
-    put("scored-csv", lambda: _csv_head(data / "verification_live.csv"))
-    put("warning-table", lambda: dump({"live": {"warning_table": _keep(
-        json.loads((data / "verification.json").read_text())["live"]["warning_table"],
-        ("warn_at", "level", "unit", "n", "hits", "misses", "false_alarms", "hit_rate", "warnings_true", "base_rate",
-         "n_days", "first_day", "last_day"))}}))
-    return out
-
-
-def write_feed_page(site: Path, token: str | None = None, root: str | None = None) -> list[str]:
-    """data-feed.html, from this build's files: write after everything it shows (data/, the overflow history CSVs).
-    Returns the examples it could not fill, which are announced: the page then keeps its own words there."""
-    root = root or site_url()
-    page = with_warning_words((STATIC / "data-feed.html").read_text(), site / "data" / "verification.json")
-    for a, b in REWRITES:
-        page = page.replace(a, b)
-    examples = feed_examples(site / "data")
-    missing = [m[2] for m in FEED_EXAMPLE.finditer(page) if m[2] not in examples]
-    page = FEED_EXAMPLE.sub(lambda m: m[1] + escape(examples[m[2]], quote=False) + m[3] if m[2] in examples else m[0], page)
-    c = data_credits(root)
-    page = FEED_CREDIT.sub(lambda m: m[1] + escape(f'{c["attribution"]} {c["modified"]}', quote=False) + m[2], page, count=1)
-    if missing:
-        announce(f"data-feed.html has no example from this build for {', '.join(missing)}: it keeps its placeholder words there")
-    (site / "data-feed.html").write_text(with_counter(with_share_meta(page, "data-feed.html", root), token))
-    return missing
-
-
 # The embed, embed.html?spot=<id>: one spot's card for a club's or a council's page (embed.js says
 # what is on it). Its two scripts are asked for at ?v=<a hash of both>, so that a card and its level
 # rules come from one build, as the app's do (VERSIONED_SCRIPTS). It has no page-view counter: inside
@@ -4573,17 +4465,6 @@ RECORD_SCRIPTS = ("levels.js", "evidence.js", "organisers.js", "printed.js", "ea
 
 def write_sites(site: Path, token: str | None = None, root: str | None = None) -> str:
     return write_scripted_page(site, "sites.html", SITES_SCRIPTS, ("organisers.js", "printed.js", "sites.js"), token, root)
-
-
-# The organisers' demonstration, demo.html: one worked example, on the live forecast for four Wharfe spots, of the
-# briefing, the sites view, what changed since the last update, the decision record and the signs (demo.js). It
-# reuses the sites view's and the spot page's own rules, so it loads their scripts. Not in the offline copy, for the
-# organisers' page's reasons; in the sitemap, as that page is.
-DEMO_SCRIPTS = ("levels.js", "experience.js", "lists.js", "organisers.js", "printed.js", "eatoday.js", "since.js", "sites.js", "demo.js")
-
-
-def write_demo(site: Path, token: str | None = None, root: str | None = None) -> str:
-    return write_scripted_page(site, "demo.html", DEMO_SCRIPTS, ("organisers.js", "printed.js", "sites.js", "demo.js"), token, root)
 
 
 # Satellite lake observations (docs/LAKE-OBSERVATIONS-CONTRACT-v1.md; the Research page links to the viewer). The
@@ -5515,68 +5396,12 @@ def write_wessex_samples(site: Path, token: str | None = None, root: str | None 
 # The research catalogue (docs/RESEARCH-CATALOGUE-CONTRACT-v1.md): one entry per record in the recovery register
 # (docs/RESEARCH-RECOVERY-2026-10.md), each with its original verdict kept apart from its current stage, its scope, its
 # records and PRs (closed ones with their branch), and, for an archived version, what would reopen it. Edited by hand;
-# tests/test_research_catalogue.py checks every quote against its record. Every entry is written into the page, so it
-# reads with scripts off; the page's own few lines only hide entries a search or a stage leaves out.
+# tests/test_research_catalogue.py checks every quote against its record. Published as a file only (8 December 2026).
 CATALOGUE = config.ROOT / "data" / "research" / "research_catalogue.v1.json"
 CATALOGUE_SCHEMA, CATALOGUE_MAJOR = "swimsignal.research-catalogue", "1"
-REWRITES += [('href="/research-catalogue"', 'href="research-catalogue.html"')]   # Research links the page
-REPO_BLOB = "https://github.com/ethanbuckley/swimsignal/blob/"
-
-
-def catalogue_entry(x: dict, doc: dict) -> str:
-    """One record: where it stands now, what its test found, its scope, what would reopen it, then its records and PRs.
-    data-text is what the search reads: every word shown, with the topics, PR numbers and branch names."""
-    prs = [doc["prs"][str(n)] for n in x["prs"]]
-    when = lambda iso: pd.Timestamp(iso).strftime("%-d %b %Y")
-    read = f' Next date: {escape(when(x["read_on"]))}.' if x.get("read_on") else ""
-    now = f'<b>Now: {escape(doc["stages"][x["stage"]].lower())}.</b> {escape(x["stage_note"])}{read}'
-    rows = [f'<p>{now}</p>', f'<p><b>What the test found when it was run:</b> {escape(x["verdict"])}</p>',
-            f'<p><b>What it covers:</b> {escape(x["scope"])}</p>']
-    if x.get("next"):
-        rows.append(f'<p><b>Next:</b> {escape(x["next"])}</p>')
-    if x.get("reopen_when"):
-        rows.append(f'<p><b>Reopen when:</b> {escape(x["reopen_when"])}</p>')
-    rows += [f'<p class="rc-links"><a href="{escape(a["href"])}">{escape(a["label"])}</a></p>' for a in x.get("links", [])]
-    seen, docs = set(), []
-    for r in x["records"]:
-        if r["doc"] in seen:
-            continue
-        seen.add(r["doc"])
-        where = r.get("branch", "main")
-        docs.append(f'<a href="{REPO_BLOB}{escape(where)}/{escape(r["doc"])}">{escape(r["doc"].rsplit("/", 1)[-1])}</a>'
-                    + (f' (on branch <code>{escape(where)}</code>)' if "branch" in r else ""))
-    words = {"merged": "merged", "closed": "closed, not merged", "open": "open"}
-    pr_links = [f'<a href="https://github.com/ethanbuckley/swimsignal/pull/{p["n"]}">#{p["n"]}</a> ({words.get(p["state"], escape(p["state"]))}'
-                + (f', branch <code>{escape(p["branch"])}</code>' if p["state"] != "merged" and p["branch_exists"] else "") + ")"
-                for p in prs]
-    rows.append(f'<p class="rc-links">Records: {", ".join(docs)}. Pull requests: {", ".join(pr_links)}.</p>')
-    if x.get("register_note"):
-        rows.append(f'<p class="rc-note">Where our summaries differ: {escape(x["register_note"])}</p>')
-    text = " ".join([x["id"], x["title"], x["verdict"], x["scope"], x["stage_note"], x.get("next", ""), x.get("reopen_when", ""),
-                     x.get("register_note", ""), x.get("project", ""), " ".join(x["topics"]), doc["stages"][x["stage"]],
-                     " ".join(f'#{p["n"]} {p["branch"]}' for p in prs), " ".join(r["doc"] for r in x["records"])])
-    return (f'<section class="rc-entry" id="{escape(x["id"])}" data-stage="{escape(x["stage"])}" data-text="{escape(text.lower())}">'
-            f'<h3>{escape(x["title"])}</h3>' + "".join(rows) + "</section>")
-
-
-def catalogue_body(doc: dict) -> str:
-    """The search and the stage choice, then the entries by the register's sections, in its order."""
-    stages = "".join(f'<option value="{escape(k)}">{escape(v)}</option>' for k, v in doc["stages"].items())
-    parts = ['<form class="rc-find" role="search" onsubmit="return false"><label for="rc-q">Search the records'
-             '<input id="rc-q" type="search" autocomplete="off" placeholder="satellite, #187, lakes"></label>'
-             f'<label for="rc-stage">Where it stands now<select id="rc-stage"><option value="">Every stage</option>{stages}</select></label></form>',
-             f'<p class="rc-count" id="rc-count" aria-live="polite">{len(doc["entries"])} records.</p>']
-    for key, name in doc["sections"].items():
-        items = [x for x in doc["entries"] if x["section"] == key]
-        if items:
-            parts.append(f'<div class="rc-section" data-section="{escape(key)}"><h2>{escape(name)}</h2>'
-                         + "".join(catalogue_entry(x, doc) for x in items) + "</div>")
-    return "\n".join(parts)
-
-
 def write_research_catalogue(site: Path, token: str | None = None, root: str | None = None, path: Path | None = None) -> dict:
-    """research-catalogue.html, and data/research/research_catalogue.json, from the catalogue (CATALOGUE unless path), or
-    the page saying none are shown. Returns the build's health entry."""
+    """data/research/research_catalogue.json, from the catalogue (CATALOGUE unless path). Returns the build's health
+    entry."""
     path = path or CATALOGUE
     out = site / "data" / "research" / "research_catalogue.json"
     out.unlink(missing_ok=True)
@@ -5587,17 +5412,11 @@ def write_research_catalogue(site: Path, token: str | None = None, root: str | N
         doc = json.loads(path.read_text())
         if doc.get("schema") != CATALOGUE_SCHEMA or str(doc.get("version", "")).split(".")[0] != CATALOGUE_MAJOR:
             why = f"catalogue is {doc.get('schema')} {doc.get('version')}, not {CATALOGUE_SCHEMA} {CATALOGUE_MAJOR}.x"
-    page = (TEMPLATE.parent / "research-catalogue.html").read_text()
-    if why:
-        body = '<p class="notice">No records are published in this build.</p>'
-    else:
+    # No page of its own since 8 December 2026: it repeated the register kept in docs/, for no reader of the forecast.
+    # The file stays, for anyone reusing it; Data files lists it.
+    if not why:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
-        body = catalogue_body(doc)
-    if "<!-- CATALOGUE -->" not in page:
-        raise ValueError("research-catalogue.html has lost <!-- CATALOGUE -->, which write_research_catalogue fills")
-    page = page.replace("<!-- CATALOGUE -->", body, 1)
-    (site / "research-catalogue.html").write_text(with_counter(with_share_meta(page, "research-catalogue.html", root or site_url()), token))
     return {"available": False, "why": why} if why else {"available": True, "entries": len(doc["entries"]), "version": doc["version"]}
 # What each figure was tested on (docs/RESEARCH-ON-THE-SITE-2026-11.md, items 2, 3 and 9): the catalogue's `figures`, one
 # row for each figure a place's page can show (the sewage spill risk, the E. coli estimate, the winter word, the water

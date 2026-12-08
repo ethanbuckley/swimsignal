@@ -1,6 +1,6 @@
 """One header and one phone bar for every page (docs/DESIGN.md, "One header and one bar", 1 December 2026).
 
-The prose pages' header and bar come from build_site (SITE_LINKS, MORE_LINKS, site_header, phone_nav); the redesign
+The prose pages' header and bar come from build_site (SITE_LINKS, ABOUT_PAGES, site_header, phone_nav); the redesign
 draws its own in preview/app.js. These tests hold the two to the same links, labels, heights and width."""
 import re
 from pathlib import Path
@@ -20,17 +20,18 @@ def _js_pairs(name: str) -> list[list[str]]:
 
 
 def test_the_redesign_and_the_prose_pages_carry_one_set_of_links():
-    more = _js_pairs("SITE_MORE")
-    assert [tuple(r) for r in more] == list(bs.MORE_LINKS)
+    about = _js_pairs("SITE_ABOUT")
+    assert about == [["about.html", "About"]]
     nav = _js_pairs("NAV")
     assert [r[1] for r in nav] == ["Today", "Map", "Plan", "Saved"]                  # the phone bar's four places
-    header = [r[3] for r in nav[1:]] + [t for _, t in more[:3]]                      # the header, from 960 px
-    assert header == [t for _, t in bs.SITE_LINKS]
-    assert "Earlier version" not in APP.split("const bar =")[1].split("const tabbar")[0]   # the foot links it
+    header = [r[3] for r in nav[1:]] + [t for _, t in about]                         # the header, from 960 px
+    assert header == [t for _, t in bs.SITE_LINKS] == ["Map", "Plan a swim", "Saved places", "About"]
+    assert "Earlier version" not in APP.split("const bar =")[1].split("const tabbar")[0]
     bar = bs.phone_nav()
-    assert re.findall(r"</svg>([A-Za-z]+)</(?:a|button)>", bar) == ["Today", "Map", "Plan", "Saved", "More"]
+    assert re.findall(r"</svg>([A-Za-z]+)</a>", bar) == ["Today", "Map", "Plan", "Saved", "About"]
     assert 'aria-label="Saved places"' in bar and 'aria-label="Saved spots"' not in bar
-    assert "<span>More</span>" in APP and 'popovertarget="more-menu"' in APP and "MORE_FALLBACK" in APP
+    # No menu in the bar (8 December 2026): About is a link, on both.
+    assert "popover" not in bar and "more-menu" not in APP and "<span>About</span></a></nav>" in APP
 
 
 def test_a_page_s_own_header_is_replaced_and_keeps_the_page_it_marked():
@@ -68,17 +69,16 @@ def test_the_header_and_the_bar_are_drawn_the_same_on_both():
     assert "width:22px; height:22px" in PAGE_CSS and ".tabbar .ic { width: 22px; height: 22px; }" in PREVIEW_CSS
 
 
-def test_on_one_of_more_s_pages_the_bar_marks_more_and_the_page():
+def test_on_about_and_the_pages_it_leads_to_the_bar_marks_about():
     # Below 960 px the header is the mark alone, so the bar is what says which page this is.
-    bar = bs.phone_nav("", "about.html")
-    assert '<button type="button" class="on" popovertarget="more-menu"' in bar
-    assert '<li><a href="about.html" aria-current="page">About</a></li>' in bar and bar.count("aria-current") == 1
-    assert 'class="on"' not in bs.phone_nav() and "aria-current" not in bs.phone_nav()
-    assert 'class="on"' not in bs.phone_nav("", "methods.html")                        # not one of More's pages
+    for page in bs.ABOUT_PAGES:
+        bar = bs.phone_nav("", page)
+        assert '<a href="about.html" aria-current="page">' in bar and bar.count("aria-current") == 1, page
+    assert "aria-current" not in bs.phone_nav() and "aria-current" not in bs.phone_nav("", "methods.html")
     for name in ("about", "verification", "clubs", "feedback"):
         out = bs.with_phone_nav((ROOT / f"src/dipcast/pages/{name}.html").read_text())
-        assert f'<li><a href="{name}.html" aria-current="page">' in out, name
-    assert ".phone-nav > button.on { color:var(--brand); box-shadow:inset 0 3px 0 var(--brand); }" in (ROOT / "src/dipcast/pages/page.css").read_text()
+        assert '<a href="about.html" aria-current="page">' in out, name
+    assert ".phone-nav > a[aria-current] { color:var(--brand); box-shadow:inset 0 3px 0 var(--brand); }" in (ROOT / "src/dipcast/pages/page.css").read_text()
 
 
 def test_method_and_accuracy_get_the_script_that_folds_their_sections_on_a_phone():

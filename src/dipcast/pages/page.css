@@ -230,13 +230,11 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
   h2, h3 { break-after: avoid; }
 }
 
-/* The phone's bar, the redesign's own (preview.css .tabbar, with More as a fifth place): below 960 px, as there. */
+/* About's links to the pages the header and the bar do not carry (8 December 2026). */
+.about-links { margin-top:14px; font-weight:600; line-height:1.9; }
+
+/* The phone's bar, the redesign's own (preview.css .tabbar, with About as a fifth place): below 960 px, as there. */
 .phone-nav { display:none; }
-/* More's list (build_site.phone_nav): hidden until its button opens it. The rules are apart so that a browser
-   without popovers drops only the :popover-open one; there the button's MORE_FALLBACK sets .open instead. */
-.more-menu { display:none; }
-.more-menu:popover-open { display:block; }
-.more-menu.open { display:block; }
 @media screen and (max-width:959px) {
   .top nav { display:none; }
   body { padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px)); }
@@ -246,17 +244,10 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
     border:0; background:none; font:inherit; cursor:pointer;
     color:var(--muted); text-decoration:none; font-size:var(--fs-meta); font-weight:600; }
   .phone-nav > a:focus-visible, .phone-nav > button:focus-visible { outline-offset:-3px; border-radius:var(--radius); }
-  .phone-nav > button.on { color:var(--brand); box-shadow:inset 0 3px 0 var(--brand); }
+  .phone-nav > a[aria-current] { color:var(--brand); box-shadow:inset 0 3px 0 var(--brand); }
   .phone-nav svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
 }
 @media screen and (max-width:959px) and (hover: hover) { .phone-nav > a:hover, .phone-nav > button:hover { background:var(--hover); } }
-/* Over the bar's right end, where More is. Outside the media query, so a phone turned wide and back keeps it placed. */
-.more-menu { position:fixed; inset:auto max(8px, env(safe-area-inset-right, 0px)) calc(64px + env(safe-area-inset-bottom, 0px)) auto;
-  margin:0 0 8px; padding:4px 0; min-width:180px; list-style:none; background:var(--card); color:var(--ink);
-  border:1px solid var(--line); border-radius:var(--radius); }
-.more-menu a { display:flex; align-items:center; min-height:44px; padding:0 16px; color:var(--ink); text-decoration:none; font-weight:600; }
-.more-menu li + li a { border-top:1px solid var(--line); }
-.more-menu a[aria-current] { color:var(--brand); }
 
 /* A long page's sections as folds on a phone (sections.js; docs/DESIGN.md, "Method and Accuracy fold their sections on
    a phone", 4 December 2026). The classes are the script's: without it, and from 620 px, every section is open. */

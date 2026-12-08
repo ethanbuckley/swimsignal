@@ -171,7 +171,7 @@ test('redesign: a row beside the river level in The place, in every state; the r
     const flow = `<p class="flow">${X.thamesStreamLine({thames_stream: t}, NOW, true, {bold: true, tail: false})} A separate hazard, not part of the pollution level.</p>`;
     // The place's tile names the facts inside it (8 December 2026, "The app look"), so its one line gains the row's name.
     const face = h => h.replace(/(data-sec="place"[^>]*>[\s\S]*?<p class="sec-said">)[^<]*<\/p>/, '$1</p>');
-    assert.match(page, new RegExp(`data-sec="place"[^>]*>[\\s\\S]*?<p class="sec-said">[^<]*${label.toLowerCase()}[^<]*</p>`));
+    assert.match(page, new RegExp(`data-sec="place"[^>]*>[\\s\\S]*?<p class="sec-said">[^<]*${label.toLowerCase()}[^<]*</p>`, 'i'));   // first since 8 Dec 2026, when the river level left the line
     if (label === 'Stream warning') { assert.ok(page.includes(flow), 'a warning in force is in the answer'); assert.equal(face(page.replace(row, '').replace(flow, '')), face(plain)); }
     else { assert.ok(!page.includes('<p class="flow">')); assert.equal(face(page.replace(row, '')), face(plain), 'the answer, the level and every other word are the same'); }
   }

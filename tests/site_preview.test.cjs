@@ -372,14 +372,14 @@ test('the build draws each page with the page\'s own script, as at the moment th
   assert.equal(ageless('Issued 13:21, 0 min ago · A forecast'), 'Issued 13:21 · A forecast'); assert.equal(ageless('Issued Tue 13:21, 3 days ago.'), 'Issued Tue 13:21.');
   // Its links are the places' own addresses and the opening's, each a page the build writes.
   assert.match(page, /href="preview\/spot\/a\/\?day=2026-11-28" data-day="2026-11-28"/); assert.match(page, /<a class="brand" href="preview\/">/);
-  assert.match(page, /<span class="tag">Preview<\/span>/); assert.match(page, /href="\.\/">the current SwimSignal<\/a>/);
+  assert.match(page, /<span class="tag">Preview<\/span>/); assert.match(page, /href="\.\/">Current site<\/a>/);
   assert.match(page, /src="guides\/photos\/geograph-1\.jpg"/); assert.match(page, /href="methods\.html"/);
-  // As the site's own pages: the same page at the site's addresses, with no word of a preview, and the app it
-  // replaced named as the earlier version, at classic/.
+  // As the site's own pages: the same page at the site's addresses, with no word of a preview, and since 8 December
+  // 2026 no link to the earlier version either (classic/ addresses open these pages).
   const mine = own.spots.a;
   assert.match(mine, /href="spot\/a\/\?day=2026-11-28" data-day="2026-11-28"/); assert.match(mine, /<a class="brand" href="\.\/">/);
   assert.doesNotMatch(mine, /[Pp]review|current site|current SwimSignal/);
-  assert.match(mine, /href="classic\/">the earlier version of SwimSignal<\/a>/); assert.match(mine, /href="classic\/spot\/a\/">This place on the earlier version<\/a>/);
+  assert.doesNotMatch(mine, /href="classic\//);
   assert.match(own.home, /href="\?view=map"/); assert.match(built.home, /href="preview\/\?view=map"/);
   assert.match(built.spots.tarn, /No monitored overflow found upstream/);
   assert.match(built.home, /<h1 id="title" tabindex="-1">Where do you swim\?<\/h1>/); assert.match(built.home, /Yorkshire/);
@@ -489,9 +489,10 @@ test('an outing on Plan is the live site\'s own script, kept as the plan is, and
   assert.equal(M.parseAddress('/spot/a/', '', '/', '#day=tomorrow').day, null);
   const ics = OUT.outingIcs({day: SAT, when: 'morning', act: null, meet: 'parking', main: {id: 'a', name: 'A', url: 'https://x/spot/a/#day=' + SAT, practical: []}, backup: null, plan: 'https://x/plan/#day=' + SAT, host: 'x'}, NOW);
   assert.match(ics, /SUMMARY:Swim: A/); assert.doesNotMatch(ics, /risk/i, 'no level in a calendar: it would be out of date');
-  // Not here yet, and said so on every page: keeping an outing for offline use, and a plan as a picture to send.
+  // Not here, and no longer anywhere (8 December 2026): keeping an outing for offline use, and a plan as a picture to
+  // send, went with the earlier version, and the foot no longer says so on every page.
   assert.doesNotMatch(PAGE, /outingpack\.js|dayplan\.js/);
-  assert.match(JS, /Keeping an outing for offline use, and a plan as a picture to send, are still on <a href="\$\{classic\(\)\}">the earlier version of SwimSignal<\/a>/);
+  assert.doesNotMatch(JS, /Keeping an outing for offline use/);
 });
 
 test('as the site\'s own pages they carry the two things the privacy notice says a visitor can turn off, under its name for them', () => {
@@ -916,7 +917,7 @@ test('any river or lake tapped on the map has a forecast: the live site\'s own a
 test('what the level rests on, lab results and the evidence timeline are the live site\'s own, for a listed place', () => {
   const EV = require(path.join(SITE, 'evidence.js')), TL = fs.readFileSync(path.join(SITE, 'timeline.js'), 'utf8');
   assert.match(JS, /evidenceTile\(full, at, DATA\.generated_at\)/); assert.match(JS, /measuredTile\(full, at\)/); assert.match(JS, /timelineTile\(full\)/);
-  assert.match(JS, /const recordHtml = s => typeof evidenceTile !== 'function' \|\| s\.unlisted \? ''/, 'a point tapped on the map has no record');
+  assert.match(JS, /const recordHtml = \(s, more = ''\) => s\.unlisted \|\| \(typeof evidenceTile !== 'function' && !more\) \? ''/, 'a point tapped on the map has no record');
   // The timeline reads its files when its fold is opened, by its own listener, and names the forecast's time from the page's.
   assert.match(TL, /document\.addEventListener\('toggle', timelineOpen, true\);/); assert.match(TL, /typeof DATA === 'object' && DATA \? DATA\.generated_at : null/);
   // What the live script gives for a place: its items as rows, each with its age and whose it is.
@@ -1091,7 +1092,9 @@ test('on a phone a place\'s sections are headings that open, each with a line th
   assert.match(CSS, /html:has\(section\.sec\.open\) \{ overflow: hidden; \}/, 'the page behind a sheet does not scroll');
   assert.match(CSS, /@media print \{ \.sheet-top \{ display: none; \} \}/);
   assert.match(JS, /<button type="button" class="sec-h" data-do="sec" aria-expanded="\$\{on\}">\$\{t\}<\/button><\/h2>\$\{said \? `<p class="sec-said">\$\{said\}<\/p>` : ''\}/, 'the heading stays a heading and holds the button');
-  for (const k of ['behind', 'upstream', 'record', 'swimmers', 'lab', 'nearby', 'place']) assert.match(JS, new RegExp(`foldSec\\([^\\n]*'${k}'`), `${k} folds`);
+  for (const k of ['behind', 'upstream', 'record', 'swimmers', 'nearby', 'place']) assert.match(JS, new RegExp(`foldSec\\([^\\n]*'${k}'`), `${k} folds`);
+  // The Lab's exhibits and what each figure was tested on close the record's sheet (8 December 2026), not tiles of their own.
+  assert.match(JS, /s\.unlisted \? testedHtml\(s, day\) : foldSec\(recordHtml\(s, testedHtml\(s, day\) \+ labHtml\(s\)\), 'record',/);
   // The answer, the conditions and "Your swims" are never folded.
   assert.doesNotMatch(JS, /foldSec\((answerHtml|condsHtml|logHtml)/);
   // Shut, Upstream still says how many overflows are discharging, in the lede's colour, and never reads as none while reading.
@@ -1099,7 +1102,9 @@ test('on a phone a place\'s sections are headings that open, each with a line th
   assert.match(JS, /if \(got === undefined\) return 'Reading the overflows upstream…';/);
   assert.match(JS, /return 'The overflows upstream could not be read just now\.';/);
   // A point with no forecast has little but the list of places elsewhere, so there it is open.
-  assert.match(JS, /const sec = h => \(s\.unlisted && s\.error \? h : foldSec\(h, 'nearby', said\)\);/);
+  // Elsewhere has no tile (8 December 2026): the answer's buttons open it as a sheet.
+  assert.match(JS, /const sec = h => \(s\.unlisted && s\.error \? h : foldSec\(h\.replace\('<section class="nearby"', '<section class="nearby sheet-only"'\), 'nearby', said\)\);/);
+  assert.match(CSS, /\.place section\.sec\.sheet-only:not\(\.open\) \{ display: none; \}/);
   // What goes to a section opens it first: the answer's "Compare places nearby" and any link to a part of the page.
   assert.match(JS, /function jump\(id\) \{ const el = document\.getElementById\(id\); if \(!el\) return; openSec\(el\);/);
   assert.match(JS, /e\.preventDefault\(\); if \(!el\) return; openSec\(el\);\n  el\.scrollIntoView\(\);/);
@@ -1169,6 +1174,6 @@ test('a place on a wide screen: the opening\'s two columns all the way down, and
   assert.match(CSS, /\.conds \{ margin-top: 16px; display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, 'a phone\'s two to a row');
   // Reading order is the page's order: each pair is left then right, and nothing in the markup moved.
   const order = ['foldSec(behindHtml(s, day)', 'foldSec(upstreamHtml(s, day)', '<div id="plume-slot"></div>', '${nearbyHtml(s, day)}</div>',
-    'foldSec(recordHtml(s)', 'placeSec(placeFactsHtml(s))', '${logHtml(s)}', 'foldSec(swimmersHtml(s)', 'foldSec(labHtml(s)'].map(s => JS.indexOf(s, JS.indexOf('function placeHtml()')));
+    'foldSec(recordHtml(s', 'placeSec(placeFactsHtml(s))', '${logHtml(s)}', 'foldSec(swimmersHtml(s)'].map(s => JS.indexOf(s, JS.indexOf('function placeHtml()')));
   assert.ok(order.every((v, i) => v > 0 && (!i || v > order[i - 1])), 'the page\'s own order, which a screen reader and the Tab key follow');
 });

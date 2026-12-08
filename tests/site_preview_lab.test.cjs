@@ -30,7 +30,8 @@ test('a place lists the exhibits that hold its record, each opened on it', () =>
   const out = built([place('bw-ukd1203-45625', {kind: 'lake', location: {mode: 'lake'}})],
     {'bw-ukd1203-45625': {id: 'bw-ukd1203-45625', contributors: [], lab: {lake: 'bw-ukd1203-45625', bw: 'ukd1203-45625', ws: 'windermere', lt: true, aw: 'ukd1203-45625'}}});
   const page = out.spots['bw-ukd1203-45625'], sec = page.slice(page.indexOf('id="lab-exhibits"'));
-  assert.match(page, /<h2 id="labx-h"><button type="button" class="sec-h" data-do="sec" aria-expanded="false">Explore the evidence<\/button><\/h2>/);
+  // In the record's sheet since 8 December 2026, under its own h3: no tile of its own.
+  assert.match(page, /<h3 id="labx-h">Explore the evidence<\/h3>/);
   assert.deepEqual([...sec.matchAll(/<small>Exhibit (\d)<\/small>/g)].map(m => m[1]), ['1', '2', '3', '4', '8', '9']);
   assert.match(sec, /href="lab\/lakes\/"/);
   assert.match(sec, /href="lab\/algae-weather\/#lake=ukd1203-45625"/);
@@ -40,9 +41,10 @@ test('a place lists the exhibits that hold its record, each opened on it', () =>
   assert.match(sec, /href="lab\/workspace\/#c=windermere&amp;spot=bw-ukd1203-45625"/);
   assert.match(sec, /The rivers joining its 3 overflows to it/);
   assert.match(sec, /Not a toxin measurement\./);
-  assert.match(sec, /It changes nothing in this forecast\. <a href="lab\/">All nine exhibits<\/a> · <a href="research\.html">Research and data<\/a> · <a href="coverage\.html">Beaches, Wales, Scotland and Ireland<\/a>/);
-  assert.ok(page.indexOf('id="lab-exhibits"') > page.indexOf('id="place"'), 'after the rest of the place, never above the answer');
-  assert.ok(page.indexOf('id="lab-exhibits"') < page.indexOf('<footer'), 'before the foot');
+  assert.match(sec, /It changes nothing in this forecast\. <a href="lab\/">All nine exhibits<\/a> · <a href="research\.html">Research and data<\/a><\/p>/);
+  const rec = page.indexOf('id="record"');
+  assert.ok(rec > page.indexOf('id="answer-h"') && page.indexOf('id="lab-exhibits"') > rec && page.indexOf('id="lab-exhibits"') < page.indexOf('id="place"'),
+    'inside the record\'s sheet, never above the answer');
   // Its id is its own: "evidence" is the record's "What the level rests on" (evidence.js), and a link to one must not land on the other.
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../src/dipcast/site/evidence.js'), 'utf8'), /id="lab-exhibits"/);
   assert.equal(page.split('id="lab-exhibits"').length, 2);
@@ -54,16 +56,16 @@ test('a place no exhibit holds is told so, and one with no overflow upstream has
   assert.doesNotMatch(out.spots.quiet, /<small>Exhibit/);
 });
 
-test('every page carries the site\'s one list of foot links, Research and data among them', () => {
+test('every page carries the site\'s one list of foot links', () => {
   const out = built([place('a')], {a: {id: 'a'}});
   for (const page of [out.home, out.spots.a]) {
     const line = page.match(/<p class="foot-links">(.*?)<\/p>/s)[1];
-    assert.deepEqual([...line.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map(m => m[1]), ['About SwimSignal', 'How accurate is it?', 'Method', 'Every spot', 'Research and data',
-      'Coasts, Wales, Scotland, Ireland and algae', 'For organisations', 'Feedback', 'Request a spot', 'Terms of use', 'Privacy', 'Source code']);
+    assert.deepEqual([...line.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map(m => m[1]), ['About SwimSignal', 'How accurate is it?', 'For organisations',
+      'Feedback', 'Terms of use', 'Privacy', 'Source code']);   // cut from 12 on 8 December 2026
   }
 });
 
-test('the opening says where the places listed stop, and links the beaches and the other nations', () => {
+test('the opening no longer says where the places listed stop: the search and the map find every bathing water', () => {
   const out = built([place('a')], {a: {id: 'a'}});
-  assert.match(out.home, /<p class="meta coverage-line">Beaches, and waters in Wales, Scotland and Ireland that are not listed here: <a href="coverage\.html">their official sources and past samples<\/a>\.<\/p>/);
+  assert.doesNotMatch(out.home, /coverage-line/);   // 8 December 2026; a search that finds nothing still links the official sources
 });

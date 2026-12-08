@@ -1245,15 +1245,6 @@
   .skip:focus { top:8px; }
   #panel:focus { outline:none; border-radius:0; }
   .bottom-nav { display:none; }
-  /* More's list in the bar (the header's links that a phone hides): as page.css's .more-menu, which says why
-     the two display rules are apart. */
-  .more-menu { display:none; }
-  .more-menu:popover-open { display:block; }
-  .more-menu.open { display:block; }   /* build_site.MORE_FALLBACK, where there are no popovers */
-  .more-menu { position:fixed; inset:auto max(8px, env(safe-area-inset-right)) var(--nav-h, 64px) auto; margin:0 0 8px; padding:4px 0; min-width:180px;
-    list-style:none; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:var(--radius); }
-  .more-menu a { display:flex; align-items:center; min-height:44px; padding:0 16px; color:var(--ink); text-decoration:none; font-weight:600; }
-  .more-menu li + li a { border-top:1px solid var(--line); }
 
   /* Desktop, to 1,099 px: the map fills the left, the list, Saved or Plan a swim scrolls on the right.
      From 1,100 px every view is a page under the header (below). */
@@ -1782,7 +1773,7 @@
       </details>
     </section>
     <footer class="fine">
-      <p><a href="about.html">About SwimSignal</a> · <a href="verification.html">How accurate is it?</a> · <a href="methods.html">Method</a> · <a href="spots.html">Every spot</a> · <a href="research.html">Research and data</a> · <a href="coverage.html">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="clubs.html">For organisations</a> · <a href="feedback.html">Feedback</a> · <a href="feedback.html?type=spot">Request a spot</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
+      <p><a href="about.html">About SwimSignal</a> · <a href="verification.html">How accurate is it?</a> · <a href="clubs.html">For organisations</a> · <a href="feedback.html">Feedback</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
       <p>Data: the water companies’ live overflow feeds via the National Storm Overflow Hub · © Environment Agency copyright and/or database right; this uses Environment Agency flood and river level data from the real-time data API (Beta) · Contains OS data © Crown copyright and database right 2026 · Open-Meteo and the Met Office · Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. None of these bodies endorses SwimSignal. <a href="terms.html#data">All credits and licences</a>.</p>
     </footer>
   </main>
@@ -1792,9 +1783,8 @@
   <button type="button" id="nav-map" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</button>
   <a href="plan/" id="nav-plan" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>
   <a href="saved/" id="nav-saved" aria-label="Saved spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved<span class="n" id="nav-saved-n" hidden></span></a>
-  <!-- The same list and fallback as build_site.MORE_LINKS and MORE_FALLBACK, which the prose pages' bar draws. -->
-  <button type="button" popovertarget="more-menu" aria-label="More pages" onclick="if(!('popover' in this)){this.setAttribute('aria-expanded',this.nextElementSibling.classList.toggle('open'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
-  <ul class="more-menu" id="more-menu" popover><li><a href="verification.html">Accuracy</a></li><li><a href="about.html">About</a></li><li><a href="clubs.html">For organisations</a></li><li><a href="feedback.html">Feedback</a></li></ul>
+  <!-- About in place of More (8 December 2026), as build_site.phone_nav draws it for the prose pages. -->
+  <a href="about.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</a>
 </nav>
 <!-- The built page defers every script here and serves the inline one as app.js (build_site.split_app_script),
      so none holds up the first paint. Deferred scripts run in the order of their tags: keep the order. -->

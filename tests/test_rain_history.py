@@ -188,27 +188,13 @@ def test_scottish_and_missing_english_cards(tmp_path):
     assert eng["sites"][1]["rain_now"]["mm"] == 12.0
 
 
-def test_the_coverage_opening_names_the_lines_the_cards_print():
-    """The coverage page's opening names the two lines its cards print, by the words they start with, and keeps what
-    they are not: a forecast, a chance or a level (docs/FORECAST-MAP-2026-11.md, rank 1), and tested inland (note's
-    "they were not tested"). docs/OPPORTUNITIES-2026-12.md, item 5."""
+def test_the_coverage_page_no_longer_describes_cards_it_does_not_print():
+    """Since 8 December 2026 the coverage page keeps the official links only, and each water's lines are on its own page
+    (water_pages.notes_html says what they are there). Its opening must not point at cards below that are gone."""
     from pathlib import Path
 
     page = (Path(__file__).resolve().parents[1] / "src" / "dipcast" / "pages" / "coverage.html").read_text()
-    opening = page.split("<h1>", 1)[1].split("<h2", 1)[0]
-    site = {"rain_history": DOC["sites"]["a"], "rain_now": {"mm": 12.0, "date": "2026-11-30"}}
-    by_rain = rain_history.line(site["rain_history"], DOC["rule"])
-    now = rain_history.now_line(site, DOC["rule"])
-    scottish = rain_history.now_line(site, groups=False)
-    assert f'"{by_rain.split(",")[0]}"' in opening   # "Past samples here by rain"
-    assert now.startswith("Rain here in the 2 days to midday on 2026-11-30: 12 mm") and scottish.startswith(now.split(" on ")[0])
-    assert f'"{now.split(" on ")[0]}"' in opening   # "Rain here in the 2 days to midday", English, Welsh, Irish and Scottish cards
-    assert by_rain.endswith("Not a forecast") and "not a forecast" in opening
-    assert "never a chance or a level" in opening
-    inland = rain_history.note({"rain_history": {"inland": {"waters": 1}, "tested": ""}})
-    assert "they were not tested" in inland and "not tested at lakes and rivers" in opening
-    for word in ("safe", "clean", "\u2014"):   # no em dash
-        assert word not in opening.lower()
+    assert "cards below" not in page and "Past samples here by rain" not in page and "<details" not in page
 
 
 def test_enterococci_lines_follow_where_the_file_gives_them(tmp_path):

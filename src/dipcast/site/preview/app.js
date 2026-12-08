@@ -37,13 +37,25 @@ function foldSec(html, k, said) {
   const end = out.lastIndexOf('</section>');
   return !had || end < 0 ? out : out.slice(0, end) + '</div>' + out.slice(end);
 }
-function shutSec(sec) { secOpen.delete(sec.dataset.sec); sec.classList.remove('open'); const b = sec.querySelector('.sec-h'); if (b) b.setAttribute('aria-expanded', 'false'); return b; }
+// A section with no tile of its own (sheet-only: Elsewhere, 8 December 2026) is opened by a button in the answer, so
+// focus goes back to that button when it shuts.
+function shutSec(sec) { secOpen.delete(sec.dataset.sec); sec.classList.remove('open'); const b = sec.querySelector('.sec-h'); if (b) b.setAttribute('aria-expanded', 'false');
+  return sec.classList.contains('sheet-only') ? document.querySelector(`[data-to="${sec.id}"]`) || b : b; }
+// No fold inside a sheet (8 December 2026, Ethan: "drop down clutter"). Opening a tile is the reader asking for what
+// is in it, so the sheet shows all of it: every fold inside is opened, and its summary is drawn as a heading that is not
+// a control (preview.css, .sec-body summary). A fold that reads its file when opened (the evidence timeline) reads it
+// then. Printed, every section is whole already.
+function unfold(sec) {
+  if (!sec || !sec.classList.contains('open')) return;
+  for (const d of sec.querySelectorAll('.sec-body details')) { if (!d.open) d.open = true; const sm = d.querySelector(':scope > summary'); if (sm) sm.tabIndex = -1; }
+}
 // Open the folded section an element is in, as a link or a button that goes there needs.
 function openSec(el) {
   const sec = el && el.closest && el.closest('section.sec'); if (!sec || sec.classList.contains('open')) return;
   for (const o of document.querySelectorAll('section.sec.open')) shutSec(o);   // one sheet at a time
   secOpen.add(sec.dataset.sec); sec.classList.add('open'); const b = sec.querySelector('.sec-h'); if (b) b.setAttribute('aria-expanded', 'true');
   if (sec.dataset.sec === 'upstream' && upView === 'map') mountPlaceMap();
+  unfold(sec);
 }
 const traces = new Map();                     // id -> the traced water's lines, null if there is none; undefined while reading
 const details = new Map();                    // id -> { detail, up } once fetched; undefined while reading
@@ -104,8 +116,8 @@ const MARK = '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" he
 // once these are the site's own pages (build_site.write_redesign; the build writes it on <html data-home>).
 const SITE = new URL('./', document.baseURI).pathname, HOME = document.documentElement.dataset.home || '', BASE = SITE + HOME;
 const PREVIEW = HOME !== '';
-// The app these pages were made to replace. Beside a preview it is the site, at the root; once these pages are the
-// site it lives on at classic/, for what is not here yet (build_site.write_classic).
+// The app these pages were made to replace, while they are a preview beside it at the root. Once these pages are the
+// site it is no longer published (8 December 2026): classic/ addresses go to these pages, and nothing here links it.
 const classic = (path = '') => ((PREVIEW ? '' : 'classic/') + path) || './';
 const OLD = PREVIEW ? 'the current site' : 'the earlier version';
 const link = r => { const a = P.queryFor(r); return a === './' ? HOME || './' : HOME + a; };
@@ -115,24 +127,21 @@ const keptPlan = () => planKept(stored(PLAN_KEY), dates());
 // A plan's address: "?view=plan" and its choices after the #, as the live site writes them (plan.js, planHash).
 const planLink = (day, over = {}) => { const k = PLAN || keptPlan(); return HOME + '?view=plan' + planHash({ ...k, day: dates().includes(day) ? day : k.day || dates()[0], ...over }); };
 // One header and one phone bar for every page (docs/DESIGN.md, "One header and one bar", 1 December 2026): the prose
-// pages' come from build_site.SITE_LINKS and MORE_LINKS, and tests/test_site_nav.py holds these to them. The phone's bar
-// holds the four places (Today, Map, Plan, Saved) and More; from 960 px the header holds Map, Plan a swim, Saved places
-// and the first three of More. The earlier version is linked from the foot.
+// pages' come from build_site.SITE_LINKS and ABOUT_PAGES, and tests/test_site_nav.py holds these to them. The phone's
+// bar holds the four places (Today, Map, Plan, Saved) and About; from 960 px the header holds Map, Plan a swim, Saved
+// places and About. Accuracy, For organisations and Feedback are links on About and in the foot (8 December 2026).
 const NAV = [['', 'Today', 'today', 'Today'], ['map', 'Map', 'map', 'Map'], ['plan', 'Plan', 'plan', 'Plan a swim'], ['saved', 'Saved', 'save', 'Saved places']];
-const SITE_MORE = [['verification.html', 'Accuracy'], ['about.html', 'About'], ['clubs.html', 'For organisations'], ['feedback.html', 'Feedback']];
-// More's list opens as a popover; a browser without popovers (iOS before 17) gets a plain toggle (build_site.MORE_FALLBACK).
-const MORE_FALLBACK = "if(!('popover' in this)){this.setAttribute('aria-expanded',this.nextElementSibling.classList.toggle('open'))}";
-const MORE_IC = glyph('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>');
+const SITE_ABOUT = [['about.html', 'About']];
+const ABOUT_IC = glyph('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>');
 const navHref = v => v === 'plan' ? planLink(route.day) : link({ view: v, day: route.day });
 const navOn = v => route.screen === 'find' && (route.view || '') === v;
 const bar = (onPlace = false) => `<header class="bar"><a class="brand" href="${link({ day: route.day })}">${MARK}SwimSignal</a>${PREVIEW ? '<span class="tag">Preview</span>' : ''}
   <nav aria-label="Site">${onPlace ? `<a class="hbtn" href="${link({ day: route.day })}#find" aria-label="Find another place">${IC.search}<span class="wide-only">Find a place</span></a>` : ''}
   ${NAV.slice(1).map(([v, , , long]) => `<a class="hlink wide-only" href="${navHref(v)}"${navOn(v) ? ' aria-current="page"' : ''}>${esc(long)}</a>`).join('')}
-  ${SITE_MORE.slice(0, 3).map(([h, t]) => `<a class="hlink wide-only" href="${h}">${esc(t)}</a>`).join('')}${PREVIEW ? `<a class="hlink wide-only" href="${classic()}">Current site</a>` : ''}</nav></header>`;
+  ${SITE_ABOUT.map(([h, t]) => `<a class="hlink wide-only" href="${h}">${esc(t)}</a>`).join('')}${PREVIEW ? `<a class="hlink wide-only" href="${classic()}">Current site</a>` : ''}</nav></header>`;
 const tabbar = () => { const n = knownSaved().length;
   return `<nav class="tabbar" aria-label="Main">${NAV.map(([v, name, ic, long]) => `<a href="${navHref(v)}"${navOn(v) ? ' aria-current="page"' : ''} aria-label="${esc(v === 'saved' && n ? `Saved places: ${n}` : long)}">${IC[ic]}<span>${esc(name)}</span>${v === 'saved' && n ? `<span class="n" aria-hidden="true">${n}</span>` : ''}</a>`).join('')}`
-    + `<button type="button" popovertarget="more-menu" aria-label="More pages" onclick="${MORE_FALLBACK}">${MORE_IC}<span>More</span></button>`
-    + `<ul class="more-menu" id="more-menu" popover>${SITE_MORE.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul></nav>`; };
+    + `<a href="about.html">${ABOUT_IC}<span>About</span></a></nav>`; };
 const photoOf = id => HERO[id] || null;
 const thumb = id => { const p = photoOf(id);
   return p ? `<img class="thumb" src="guides/photos/${encodeURIComponent(p.file)}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">` : `<span class="thumb none">${IC.water}</span>`; };
@@ -200,18 +209,15 @@ function countToggle() {
     : was ? 'Your visits will be counted again from the next page you open.' : 'Your visits from this browser are not counted from the next page you open.';
   dataOpen = true; draw(); const b = app.querySelector('[data-do="count"]'); if (b) b.focus({ preventScroll: true });
 }
-// The foot's links: the site's one list, in its order and words (build_site.FOOT_LINKS; docs/DESIGN.md, "One foot,
-// one opening", 12 November 2026), so Research and data, the Method and every spot are a link away from every page.
-// Data credits is left out, as on the earlier app's foot: the fold under the links gives the credits and links them.
+// The foot's links: the site's one list, in its order and words (build_site.FOOT_LINKS; docs/DESIGN.md, "The foot,
+// the menus and the pages, cut", 8 December 2026). Method is a link from Accuracy, Research and data from About and
+// Accuracy, every spot from About. Data credits is left out: the fold under the links gives the credits and links them.
 // tests/test_preview_research_links.py holds the two lists together.
-const FOOT_LINKS = [['about.html', 'About SwimSignal'], ['verification.html', 'How accurate is it?'], ['methods.html', 'Method'], ['spots.html', 'Every spot'],
-  ['research.html', 'Research and data'], ['coverage.html', 'Coasts, Wales, Scotland, Ireland and algae'], ['clubs.html', 'For organisations'],
-  ['feedback.html', 'Feedback'], ['feedback.html?type=spot', 'Request a spot'], ['terms.html', 'Terms of use'], ['privacy.html', 'Privacy']];
+const FOOT_LINKS = [['about.html', 'About SwimSignal'], ['verification.html', 'How accurate is it?'], ['clubs.html', 'For organisations'],
+  ['feedback.html', 'Feedback'], ['terms.html', 'Terms of use'], ['privacy.html', 'Privacy']];
 const footLinks = () => FOOT_LINKS.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join(' · ') + ' · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)';
 const foot = () => { const c = (DATA && DATA.credits) || {};
-  return `<footer class="foot"><p>${PREVIEW ? `This is a preview of a redesign, kept beside <a href="${classic()}">the current SwimSignal</a>. Both read the same forecast, and a place saved on one is saved on the other.`
-      : `Keeping an outing for offline use, and a plan as a picture to send, are still on <a href="${classic()}">the earlier version of SwimSignal</a>, which reads the same forecast. A place saved on one is saved on the other.`} Saved places stay on this device.</p>
-    <p class="foot-links">${footLinks()}</p>
+  return `<footer class="foot"><p class="foot-links">${footLinks()}</p>
     ${yourDataHtml()}
     <details><summary>Data sources and licences</summary><p>${esc(c.attribution || '')}</p><p>${esc(c.modified || '')} ${esc(c.endorsement || '')} <a href="terms.html#data">Full credits</a></p></details></footer>`; };
 // One quiet line under a photo, the day first since the photo is of that day. Each part keeps to one line with its
@@ -260,23 +266,9 @@ function homeHtml() {
       ${tallyHtml(day)}
       <div id="results">${resultsHtml(day)}</div>
       <p class="issued">${esc(issued.text)}. Levels are for ${esc(P.headDay(day) === 'today' ? 'today' : P.longDate(day))}.</p>
-      ${researchHtml()}
     </div>
     ${foot()}
   </main>${tabbar()}`;
-}
-// The research line, after the list (docs/DESIGN.md, "After the review: near me, the record, the research, a shorter
-// phone page", 12 November 2026, ported here 25 November): what is being tested beside the live forecast, from the
-// scorecard's own file, read once a visit after the page is drawn, with the way to the scorecard and the Research Lab.
-// Until the file is read, or if it cannot be, the plain line; the built page has the plain line, so it is the same
-// height when the count arrives.
-let researchSaid = '', researchAsked = false;
-const researchHtml = () => `<p class="meta research-line"><span id="research-now">${esc(researchSaid || P.RESEARCH_PLAIN)}</span> <a href="models.html">What is being tested now</a> · <a href="lab/">Research Lab</a>.</p>`;
-function researchLine() {
-  if (researchAsked || typeof fetch !== 'function') return;
-  researchAsked = true;
-  loadJson('data/research/model_scorecard.json').then(doc => { researchSaid = P.researchNow(doc, today());
-    const el = document.getElementById('research-now'); if (el && researchSaid) el.textContent = researchSaid; }).catch(() => {});
 }
 // The place whose photo stands for each area, picked by eye on 24 November 2026 from the photos the guides hold: open
 // water in good light, level horizon, no boat or sign filling the frame. An area not named here, or whose place has
@@ -284,10 +276,10 @@ function researchLine() {
 const AREA_PHOTO = { 'Cumbria and the Lake District': 'wastwater', Yorkshire: 'bw-uke4100-08901', Scotland: 'scot-lomond-rowardennan', 'Thames Valley': 'thames-lechlade',
   'South West': 'teign-fingle-bridge', 'Severn and the Welsh borders': 'bw-ukg2200-36060', 'East of England': 'cam-grantchester', 'South and South East': 'bw-ukj3308-19001',
   'Peak District and Sheffield': 'derwent-slippery-stones', London: 'bw-uki1101-11920', Midlands: 'bw-ukf2208-09701', 'North East': 'tees-low-force', Lancashire: 'lune-crook-o-lune' };
-// Where the places listed stop: England's beaches, and the waters of Wales, Scotland and Ireland that are not listed,
-// have their official sources and past samples on the coverage page (coverage.html), which nothing on these pages
-// but the foot linked. Under the areas, and under a search that found nothing, since that is where a beach is missed.
-const COVERAGE_LINE = '<p class="meta coverage-line">Beaches, and waters in Wales, Scotland and Ireland that are not listed here: <a href="coverage.html">their official sources and past samples</a>.</p>';
+// Where the places listed stop: the official sources for England's beaches and the waters of Wales, Scotland and
+// Ireland are on the coverage page (coverage.html). Under a search that found nothing, where a beach is missed; no
+// longer under the areas (8 December 2026), since the search and the map now find every bathing water.
+const COVERAGE_LINE = '<p class="meta coverage-line">Beaches, and waters in Wales, Scotland and Ireland that are not listed here: <a href="coverage.html">their official sources</a>.</p>';
 // Everything under the day control: what was searched for, or a picked area, or the first look.
 function resultsHtml(day) {
   const q = (route.q || '').trim(); let out = '';
@@ -341,7 +333,6 @@ function resultsHtml(day) {
     if (p) used.push([id, p]);
     return `<li><a class="area" href="${link({ area: a.name, day })}">${p ? `<img src="guides/photos/${encodeURIComponent(p.file)}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">` : `<span class="noimg">${IC.water}</span>`}
       <span class="area-name">${esc(a.name)}</span><span class="area-n">${areaCount(a, day)}</span></a></li>`; }).join('')}</ul>
-    ${COVERAGE_LINE}
     <details class="credits"><summary>Photo credits</summary><ul>${used.map(([id, p]) => `<li>${esc(spotOf(id).name)}: ${credit(p)}</li>`).join('')}</ul><p>Older photos, each of one day. The place may have changed.</p></details></section>`;
   return out;
 }
@@ -705,7 +696,7 @@ function savedHtml() {
         <p><button type="button" class="btn" data-do="share-list">${TOUCH && navigator.share ? 'Share this list' : 'Copy link to this list'}</button></p><p class="meta" id="share-list-msg" role="status"></p>
         <p class="meta">For a club or a centre: these spots on one page to print, each with its five days. <a href="sites.html${esc(sitesHash(cur.name, mine.map(s => s.id)))}">Open the sites view</a>.</p></section>` : ''}
       ${journalHtml()}
-      <p class="meta">A place saved here is saved on <a href="${classic('saved/')}">${OLD}</a> too, in this browser, and so is the journal.</p>
+      ${PREVIEW ? `<p class="meta">A place saved here is saved on <a href="${classic('saved/')}">${OLD}</a> too, in this browser, and so is the journal.</p>` : ''}
     </div>
     ${foot()}
   </main>${tabbar()}`;
@@ -1206,7 +1197,10 @@ function nearbyHtml(s, day) {
   const chip = m => `<button type="button" class="chip${miles === m ? ' on' : ''}" data-do="miles" data-miles="${m}" aria-pressed="${miles === m}">${m} miles</button>`;
   // A point with no forecast has little but this list, so there it is never folded.
   const said = `${E.low.length ? `${E.low.length} at low risk` : 'None at low risk'} ${esc(when)} ${E.widened ? 'nearby' : `within ${E.miles} miles`}.`;
-  const sec = h => (s.unlisted && s.error ? h : foldSec(h, 'nearby', said));
+  // Elsewhere has no tile (8 December 2026): it said what the answer's own button says ("One lower-risk place nearby",
+  // "Compare places nearby"), which opens it as a sheet. A point with no forecast has little but this list, so there
+  // it is the page's own section, never folded.
+  const sec = h => (s.unlisted && s.error ? h : foldSec(h.replace('<section class="nearby"', '<section class="nearby sheet-only"'), 'nearby', said));
   return sec(`<section class="nearby" id="nearby" aria-labelledby="nearby-h"><h2 id="nearby-h" tabindex="-1">Elsewhere ${esc(when)}</h2>
     <p class="sec-lede">${E.widened ? 'The nearest listed places to' : `Listed places within ${E.miles} miles of`} ${here ? 'where you are' : esc(s.name)}, ${esc(day === today() ? 'today' : P.longDate(day))}.</p>
     <p class="chips" role="group" aria-label="How far">${[10, 20, 40].map(chip).join('')}
@@ -1258,7 +1252,7 @@ function placeFactsHtml(s) {
     ${facts.length ? dl(facts) : got === undefined ? '' : '<p class="sec-lede">No rating, sample or gauge is recorded for this place.</p>'}
     ${guide.length ? `<details class="guide"><summary>Getting there and getting in: ${guide.length} checked notes</summary>${dl(guide)}${g.checked ? `<p class="meta">Checked on ${esc(P.shortDate(g.checked))}${g.how === 'desk' ? ', from published sources, not on a visit' : ''}.</p>` : ''}</details>` : ''}
     ${photos.length ? `<div class="photos">${photos.map(p => `<figure><img src="guides/photos/${encodeURIComponent(p.file)}" width="${Number(p.w) || 640}" height="${Number(p.h) || 480}" alt="${esc(p.caption || s.name)}" loading="lazy" decoding="async"><figcaption>${esc(p.caption || '')} ${credit({ ...p, licence_name: p.licence && /by-sa\/2\.0/.test(p.licence) ? 'CC BY-SA 2.0' : '' })}</figcaption></figure>`).join('')}</div>` : ''}
-    <p class="meta">${esc(s.source === 'openstreetmap' ? 'This place is from OpenStreetMap, © OpenStreetMap contributors.' : String(s.notes || '').replace(/([^.])$/, '$1.'))} A listing is not a right to swim or a check that it is allowed. <a href="${classic(`spot/${encodeURIComponent(s.id)}/`)}">This place on ${OLD}</a></p>
+    <p class="meta">${esc(s.source === 'openstreetmap' ? 'This place is from OpenStreetMap, © OpenStreetMap contributors.' : String(s.notes || '').replace(/([^.])$/, '$1.'))} A listing is not a right to swim or a check that it is allowed.</p>
     ${groupLinks(s)}</section>`;
 }
 // A point's request to be listed, as the live page's (anypoint.js, request): a GitHub form with its position filled in.
@@ -1301,8 +1295,10 @@ function upstreamSaid(s, day) {
   return `<span class="fig-k">${L.total === 1 ? 'One monitored storm overflow' : `${L.total} monitored storm overflows`} within ${L.reach} km</span>`
     + `<span class="fig${L.spilling ? ' lv-veryhigh' : ''}">${L.spilling ? `${L.spilling} discharging now` : 'None discharging now'}</span>${dots}`;
 }
-const placeSec = html => { const had = [...html.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i).slice(0, 4);
-  return foldSec(html, 'place', had.length ? `${capFirst(had.join(', ').toLowerCase())}.` : 'What is recorded about this place.'); };
+// The tile's line names what the sheet holds, leaving out the river or lake level, which Conditions already shows
+// (8 December 2026: at Warleigh Weir the tile said only "River level.").
+const placeSec = html => { const had = [...html.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i && !/^(River|Lake) level$/.test(v)).slice(0, 4);
+  return foldSec(html, 'place', had.length ? `${capFirst(had.join(', ').toLowerCase())}.` : 'How it is listed, and tools for groups.'); };
 function placeHtml() {
   const s = spotOf(route.id), pt = route.point ? POINTS.get(route.id) : null;
   if (!s && route.point) return `${bar(true)}<main id="main" class="home"><section class="opening"><p class="backline"><a href="${link({ view: 'map', day: route.day })}">${IC.back}Map</a></p>
@@ -1324,12 +1320,10 @@ function placeHtml() {
       ${condsHtml(s, day)}
     </div>
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}</div>
-    ${testedHtml(s, day)}
-    ${foldSec(recordHtml(s), 'record', 'What the level rests on, and what has happened here before.')}
+    ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + labHtml(s)), 'record', 'What the level rests on, what has happened here before, and how each figure was tested.')}
     ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(placeFactsHtml(s))}
     ${logHtml(s)}
     ${foldSec(swimmersHtml(s), 'swimmers', 'What people who have been here say.')}
-    ${foldSec(labHtml(s), 'lab', 'The Research Lab exhibits that hold this place’s record.')}
     ${foot()}
   </main>${tabbar()}`;
 }
@@ -1343,8 +1337,8 @@ let testedOpen = false;
 function testedHtml(s, day) {
   const rows = P.testedRows(FIGS, s, P.figuresShown(s, day, now()));
   if (!rows.length) return '';
-  if (/^#tested/.test(location.hash)) testedOpen = true;
-  return `<section class="tested" id="tested" aria-labelledby="tested-h"><details class="fold" id="tested-fold"${testedOpen ? ' open' : ''}><summary><h2 id="tested-h">What each figure was tested on</h2></summary>
+  if (/^#tested/.test(location.hash)) { testedOpen = true; secOpen.add('record'); }
+  return `<section class="tested" id="tested" aria-labelledby="tested-h"><details class="fold" id="tested-fold"${testedOpen ? ' open' : ''}><summary><h3 id="tested-h">What each figure was tested on</h3></summary>
     <p class="sec-lede">For the figures above, ${esc(dayWord(day))}. Readings, such as the overflows' monitors and the Environment Agency's samples, are measurements and say where they are from.</p>
     <dl class="tested-rows">${rows.map(f => `<div class="tr" id="tested-${esc(f.id)}"><dt>${esc(f.label)}<span class="tr-basis">${esc(f.said)}</span></dt>
       ${f.tested_on ? `<dd>Tested on: ${esc(f.tested_on)}</dd>` : ''}<dd>${esc(f.result)}</dd><dd class="tr-gap">Not known: ${esc(f.not_known)}</dd>
@@ -1359,9 +1353,11 @@ function testedHtml(s, day) {
 // place's own file and data/spot_scores.json. What is drawn is kept and put back when the page is drawn again, so a
 // fold opened stays open. For a listed place; a point tapped on the map has no record.
 let rec = null, SCORES = null, scoresAsked = false, scoresRead = false;   // rec: { key, el }
-const recordHtml = s => typeof evidenceTile !== 'function' || s.unlisted ? ''
+// What each figure was tested on and the Research Lab's exhibits for this place (`more`) close its sheet (8 December
+// 2026): they were two more tiles of research on a swimmer's page.
+const recordHtml = (s, more = '') => s.unlisted || (typeof evidenceTile !== 'function' && !more) ? ''
   : `<section class="record" id="record" aria-labelledby="record-h"><h2 id="record-h">The record here</h2>
-    <p class="sec-lede">What the level rests on, and what has happened here before. Sources and history, not a forecast: it does not change with the day picked.</p><div id="record-slot"></div></section>`;
+    <p class="sec-lede">What the level rests on, and what has happened here before. Sources and history, not a forecast: it does not change with the day picked.</p>${typeof evidenceTile === 'function' ? '<div id="record-slot"></div>' : ''}${more}</section>`;
 function mountRecord(s) {
   const slot = document.getElementById('record-slot') || document.getElementById('record-body'); if (!slot) return;
   const wanted = typeof scoresWanted === 'function' && scoresWanted(s);
@@ -1380,6 +1376,7 @@ function mountRecord(s) {
   el.innerHTML = parts.join('') || '<p class="meta">Nothing is recorded for this place yet.</p>';
   el.querySelectorAll('details').forEach(d => { if (open.includes(d.id || d.className)) d.open = true; });
   slot.replaceWith(el); rec = { key, el };
+  unfold(el.closest('section.sec'));
 }
 
 // Your swims: the swim journal (journal.js), a swimmer's own record, kept on this device and sent nowhere. On a
@@ -1428,10 +1425,10 @@ function labHtml(s) {
   if (l.ws) items.push([4, `lab/workspace/#c=${enc(l.ws)}&spot=${enc(s.id)}`, 'Catchment workspace', 'Rain, spills and samples around it on one timeline, January 2024 to September 2026.']);
   if (l.lt) items.push([8, 'lab/lakes/', 'A lake the model has never seen', 'Its samples in the lake tests: whether the model put the days in order, and where its range held.']);
   if (l.aw) items.push([9, `lab/algae-weather/#lake=${enc(l.aw)}`, 'Warm weeks and algae', 'Its algae checks since 2020 beside the week\'s weather. Not a toxin measurement.']);
-  return `<section class="labx" id="lab-exhibits" aria-labelledby="labx-h"><h2 id="labx-h">Explore the evidence</h2>
+  return `<section class="labx" id="lab-exhibits" aria-labelledby="labx-h"><h3 id="labx-h">Explore the evidence</h3>
     ${items.length ? `<ul class="routes">${items.map(([k, href, name, line]) => `<li><a href="${esc(href)}"><img src="${LAB_COVER(k)}" alt="" width="56" height="56" loading="lazy" decoding="async"><span><small>Exhibit ${k}</small><b>${esc(name)}</b>${esc(line)}</span></a></li>`).join('')}</ul>`
       : '<p class="sec-lede">No Research Lab exhibit holds a record for this spot yet.</p>'}
-    <p class="meta">Research Lab: exploratory, on data already read. It changes nothing in this forecast. <a href="lab/">All nine exhibits</a> · <a href="research.html">Research and data</a> · <a href="coverage.html">Beaches, Wales, Scotland and Ireland</a></p></section>`;
+    <p class="meta">Research Lab: exploratory, on data already read. It changes nothing in this forecast. <a href="lab/">All nine exhibits</a> · <a href="research.html">Research and data</a></p></section>`;
 }
 // From swimmers: notes on a visit, reviews and reports of illness, each the live site's own script (visits.js,
 // reviews.js, illness.js), which draws its own part and takes what a swimmer sends. They look for the place they
@@ -1491,7 +1488,6 @@ function draw(opts = {}) {
   // A place keeps the title its built page has (build_site.spot_title), in the words people search with.
   document.title = `${s ? P.placeTitle(s) : `${({ map: 'Map', plan: 'Plan a swim', saved: 'Saved' })[route.view] || (route.screen === 'find' && pickedArea(homeDay()) ? route.area : 'Where do you swim?')} · SwimSignal`}${PREVIEW ? ' preview' : ''}`;
   if (route.view === 'map') mountHomeMap();
-  if (route.screen === 'find' && !route.view) researchLine();
   if (s && upView === 'map') mountPlaceMap();
   // since.js: these places' levels are on screen, with no other day picked, so the note of what they showed is kept.
   if (typeof lookedAt === 'function') { const saved = new Set(savedIds());
@@ -1500,6 +1496,7 @@ function draw(opts = {}) {
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
     mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
+  unfold(app.querySelector('section.sec.open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); } else jsaved = null;
   if (route.view === 'plan') mountOuting();
   // Whether alerts are on is the browser's to say, and it answers a moment after the page is drawn.
@@ -1546,6 +1543,7 @@ function setDay(d) {
   say(s ? `${P.dayTabs(s, DATA).find(t => t.date === d).said}. The page now shows ${P.headDay(d) === 'today' ? 'today' : P.longDate(d)}.` : `Levels shown for ${P.headDay(d) === 'today' ? 'today' : P.longDate(d)}.`);
 }
 function jump(id) { const el = document.getElementById(id); if (!el) return; openSec(el);
+  const x = el.matches('section.sec.open') && el.querySelector('.sheet-x'); if (x) { x.focus({ preventScroll: true }); return; }   // opened as a sheet
   const h = el.querySelector('h2') || el; el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); h.focus({ preventScroll: true }); }
 
 // On a phone the keyboard covers the lower half of the screen, and under the opening the first result began at about
