@@ -216,3 +216,10 @@ is at most 1,845 requests (123 gauges, 15 seasons), 615 of them for 2022 to 2026
 `max-date` 30 September. The API leaves that day out: each file ended at 23:45 on 29 September. The statement's
 season runs to 30 September, so the fetch now asks for `max-date` 1 October. The short files were set aside unread
 (only their first and last times and their count were looked at) and fetched again. Nothing else changed.
+
+**8 December 2026: stage B frozen.** `data/research/coastal/c1f_gauge_frozen.v1.json`, SHA-256
+`644f4b0205cd72092b9b567d560849487fc4630d4249e92e2dab51a85dac2a68`. Fitted by `fallen.py fit-b` on the committed
+2022 to 2026 table with gauge rain to 06:00. The 2022 to 2026 fetch made 615 requests, all answered, 13
+gauge-seasons with no readings. 29,652 of 32,868 rows sit at a beach with a gauge; 26,742 have both windows covered
+(360 beaches, 458 results over 500). No 2012 to 2021 gauge reading had been requested when the file was written and
+pushed.
