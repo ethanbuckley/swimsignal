@@ -50,7 +50,10 @@ that answer (a beacon), so nothing breaks, but those counts are lost until the W
 - `wrangler.toml` turns on no Workers Logs or other observability setting. Cloudflare's own handling of requests
   to its network is under its privacy policy, as for any request.
 
-The page side (`countAction` in `src/dipcast/site/index.html`) sends nothing where the browser has objected: the
+The page side is `countAction`, in `src/dipcast/site/preview/app.js` since 8 December 2026. The redesign became the site
+on 24 November 2026 without it, so from then until 8 December nothing but page views was counted. The same function is
+in the earlier app's `src/dipcast/site/index.html`, and a test holds the two the same. The spill feed's `feed` has no
+place in the redesign. The page side sends nothing where the browser has objected: the
 "Don't count my visits" choice on the home page (`dipcast.count`, the same key as the page-view counter), Global
 Privacy Control or Do Not Track. It stores nothing on the device. It uses `navigator.sendBeacon` with a text body
 (about 50 bytes), so there is no CORS preflight, and falls back to `fetch` with `keepalive` and no credentials.

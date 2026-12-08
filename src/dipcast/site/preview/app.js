@@ -65,6 +65,27 @@ const now = () => Date.now();
 const POINTS = new Map();
 const spotOf = id => DATA.spots.find(p => p.id === id) || (POINTS.get(id) && !POINTS.get(id).failed ? POINTS.get(id) : undefined);
 const say = t => { saidEl.textContent = ''; setTimeout(() => { saidEl.textContent = t; }, 60); };
+// Action counts (actions/, the Worker, and its README): the earlier page's countAction (index.html). The redesign did
+// not carry it when it became the site on 24 November 2026, so from then until 8 December only page views were
+// counted. On only when the build put the Worker's address in <meta name="swimsignal-actions"> (DIPCAST_ACTIONS_URL).
+// Ten of the eleven actions the privacy notice names happen here: a listed place's page opened, a day picked on it, a
+// place saved, a plan made (once for each place it starts from), alerts turned on (in the browser or by email), an
+// alert for a date or for back to low risk taken by the alert service, "Log a swim" pressed, search opened on a phone,
+// a day picked on a phone's map. The eleventh, a row of the earlier home page's spill feed, has no place here. The
+// request holds the action's name and, for the first three, the place's id. Not sent where the browser has objected
+// ("Don't count my visits", Global Privacy Control, Do Not Track). It never throws and never waits.
+const ACTIONS_URL = ((document.querySelector && document.querySelector('meta[name="swimsignal-actions"]')) || {}).content || '';
+function countAction(event, spotId) {
+  if (!ACTIONS_URL) return;
+  try { if (localStorage.getItem('dipcast.count') === 'off') return; } catch (e) { /* no storage: no choice kept to honour */ }
+  if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+  const body = JSON.stringify(spotId ? { event, spot_id: spotId } : { event });
+  try { if (navigator.sendBeacon && navigator.sendBeacon(ACTIONS_URL, body)) return; } catch (e) { /* try fetch */ }
+  try { fetch(ACTIONS_URL, { method: 'POST', body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(() => {}); } catch (e) { /* not counted */ }
+}
+// A listed place, not a point tapped on the map: only these were counted as a spot's page on the earlier page.
+const listed = id => !!(DATA && id && DATA.spots.some(p => p.id === id));
+let planCounted = '';   // where the last plan counted started from: a new day or distance is the same plan
 
 // Saved places, kept on this device only, as the live site keeps them: named lists under 'dipcast.lists', and every
 // saved place under the older 'dipcast.saved' too, which the live page and its alerts still read (lists.js).
@@ -501,7 +522,7 @@ async function emailSignUp(f) {
   try {
     const res = await fetch(DATA.email.url + 'email/subscribe', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, spots: knownSaved(), website: f.elements.website.value }) });
-    if (res.ok) { say(`Check your inbox at ${email}: open the link in the email and press Confirm. Nothing more is sent until you do.`); input.value = ''; }
+    if (res.ok) { say(`Check your inbox at ${email}: open the link in the email and press Confirm. Nothing more is sent until you do.`); input.value = ''; countAction('alerts'); }
     else if (res.status === 429) say('Too many sign-ups from this connection. Try again in an hour.');
     else { const why = (await res.text().catch(() => '')).slice(0, 120); say(why && res.status !== 404 ? `Could not sign up: ${why}.` : `Could not sign up: the alert service answered ${res.status}.`); }
   } catch (err) { say('Could not reach the alert service. Check your connection and try again.'); }
@@ -514,7 +535,7 @@ const redrawAlerts = () => { const sec = document.getElementById('alerts'); if (
 async function alertsToggle() {
   const A = window.PVAlerts, on = !alertsOn; alertsOn = null; alertsSaid = ''; redrawAlerts();
   try { if (on) await A.turnOn(DATA.push, knownSaved()); else await A.turnOff(DATA.push);
-    alertsOn = on; alertsSaid = on ? 'Alerts are on for your saved spots.' : 'Alerts are off.'; }
+    alertsOn = on; alertsSaid = on ? 'Alerts are on for your saved spots.' : 'Alerts are off.'; if (on) countAction('alerts'); }
   catch (e) { alertsOn = !on;
     alertsSaid = e.answer && A.can() === 'blocked' ? '' : e.answer ? notAllowedSaid({ answer: e.answer, again: alertsRefused++ > 0, ...A.where })
       : A.serviceDown(e) ? 'Could not reach the alert service, so alerts are as they were. Try again later.' : `Could not change alerts: ${e.message}.`; }
@@ -981,7 +1002,7 @@ async function mountClear(s) {
         if (kind === 'low') { await sendClears(DATA.push.url, st.sub, next); clearMem.set(kind, next);
           try { localStorage.setItem(CLEARS_KEY, JSON.stringify({ endpoint, clears: next })); } catch (e) { /* kept in memory for the page */ } }
         else { await D.sendDates(DATA.push.url, st.sub, next); clearMem.set(kind, next); D.storeDates(st.sub, next); }
-        paint();
+        paint(); if (turnOn) countAction(kind === 'low' ? 'lowalert' : 'dayalert');   // once the alert service took it
         msg.textContent = kind === 'low' ? (turnOn ? 'You will be told when this spot is back to low risk.' : 'This alert is off.') : turnOn ? `Alerts are on for ${day}.` : `Alerts are off for ${day}.`;
         const again = el.querySelector('[data-clear]'); if (again) again.focus({ preventScroll: true });
       } catch (e) { b.disabled = false; msg.textContent = `Could not change ${kind === 'low' ? 'this alert' : 'alerts for this date'}: ${e.message}.`; }
@@ -1394,6 +1415,7 @@ function mountLog(s) {
   el.innerHTML = `<div class="actions"><button type="button" class="btn" id="swam" aria-expanded="false">Log a swim</button></div><p class="meta" id="swam-msg" role="status" aria-live="polite"></p>`;
   slot.replaceWith(el); jlog = { id: s.id, el };
   journalLogBind(s, DATA.generated_at);
+  el.querySelector('#swam').addEventListener('click', () => countAction('logswim'));
 }
 // On Saved: the journal itself and the passport made from it (passport.js), each drawn and redrawn by its own
 // script. One element holds both and is put back when the page is drawn again.
@@ -1499,6 +1521,9 @@ function draw(opts = {}) {
   unfold(app.querySelector('section.sec.open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); } else jsaved = null;
   if (route.view === 'plan') mountOuting();
+  if (key !== lastKey && s && listed(s.id)) countAction('spot', s.id);   // opened, not drawn again
+  if (route.view === 'plan' && PLAN && PLAN.from) { const f = PLAN.from, at = f.here ? 'here' : `${f.lat},${f.lon}`;
+    if (at !== planCounted) { planCounted = at; countAction('plan'); } }
   // Whether alerts are on is the browser's to say, and it answers a moment after the page is drawn.
   if (route.view === 'saved' && DATA.push && alertsOn === null && window.PVAlerts.can() === 'yes') window.PVAlerts.isOn().catch(() => false).then(on => { alertsOn = on; redrawAlerts(); });
   if (key !== lastKey) {
@@ -1539,6 +1564,8 @@ async function loadDetail(id) {
 function setDay(d) {
   if (route.view === 'plan') { planSet({ day: d }); say(`The plan now shows ${P.headDay(d) === 'today' ? 'today' : P.longDate(d)}.`); return; }
   const r = { ...route, day: d }; history.replaceState(null, '', link(r) + (!route.point && location.hash && location.hash !== '#find' ? location.hash : '')); draw();
+  if (route.screen === 'place') { if (listed(route.id)) countAction('day', route.id); }
+  else if (route.view === 'map' && phone()) countAction('mapday');
   const s = route.id && spotOf(route.id);
   say(s ? `${P.dayTabs(s, DATA).find(t => t.date === d).said}. The page now shows ${P.headDay(d) === 'today' ? 'today' : P.longDate(d)}.` : `Levels shown for ${P.headDay(d) === 'today' ? 'today' : P.longDate(d)}.`);
 }
@@ -1555,7 +1582,8 @@ function jump(id) { const el = document.getElementById(id); if (!el) return; ope
 // once the keyboard has settled.
 const fieldToTop = el => { const top = (el.closest('.field') || el).getBoundingClientRect().top; if (top > 16) window.scrollTo(0, window.scrollY + top - 12); };
 app.addEventListener('focusin', e => { if ((e.target.id !== 'q' && e.target.id !== 'from') || window.innerWidth >= 620) return;
-  const main = document.getElementById('main'); if (e.target.id === 'q' && main) main.classList.add('searching');
+  const main = document.getElementById('main');
+  if (e.target.id === 'q' && main) { if (!main.classList.contains('searching')) countAction('search'); main.classList.add('searching'); }   // opened, not each focus
   // By its own position: scrollIntoView would stop 84 px short, the room the page keeps for a place's pinned day tabs.
   fieldToTop(e.target); setTimeout(() => { if (document.activeElement === e.target) fieldToTop(e.target); }, 400); });
 // Left empty, the opening comes back. A moment later, so a press on "Places near me" lands on it first.
@@ -1620,6 +1648,7 @@ app.addEventListener('click', e => {
     if (act === 'more') { const box = b.nextElementSibling, open = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!open)); b.textContent = open ? 'Details' : 'Hide details'; const box2 = b.closest('.st-row') ? b.closest('.st-row').nextElementSibling : box; if (box2) box2.hidden = open; return; }
     if (act === 'keep' && route.id) { const cur = shownList(LISTS), on = cur.spots.includes(route.id), many = LISTS.lists.length > 1;
       const ok = setLists(on ? removeFromList(LISTS, cur.id, route.id) : addToList(LISTS, cur.id, route.id)); draw();
+      if (!on) countAction('save', listed(route.id) ? route.id : undefined);
       const t = document.getElementById('tool-said'); if (t) t.textContent = on ? `Removed from ${many ? `“${cur.name}”` : 'your saved places'}.`
         : !ok ? 'Saved for this visit only: this browser is not keeping site data.'
         : `Saved ${many ? `to “${cur.name}”` : 'on this device'}. It is under Saved${DATA.push && window.PVAlerts.can() === 'yes' ? ', where alerts can be turned on' : ''}.`; return; }
