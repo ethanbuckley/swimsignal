@@ -1361,6 +1361,13 @@
    "branch": "claude/tide-gauge-times",
    "branch_exists": true,
    "date": "2026-12-08"
+  },
+  "881": {
+   "n": 881,
+   "state": "open",
+   "branch": "claude/algae-weather-exhibit",
+   "branch_exists": true,
+   "date": "2026-12-08"
   }
  },
  "entries": [
