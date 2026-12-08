@@ -5074,3 +5074,29 @@ dark preference draws the same page. No page scrolls sideways at any size, befor
 Firefox, a screen reader, a real phone, a full local build. `tests/test_site_frame.py` holds the frame, the header, the
 map's fill and the bathing water page's rail. The first screens before and after, one sheet a size in light and
 dark: `docs/frame-2026-12/`.
+
+## Sea temperature on an English beach (7 December 2026)
+
+Ethan, 7 December, after the SEA-TEMP check failed (1.60 °C against a bar of 1.5): "i want to add the sea temp/ even if
+error is a tiny bit above our arbiturary cut off value".
+
+- **Reversing** the statement's fail path ([SEA-TEMPERATURE-CHECK-2026-12](SEA-TEMPERATURE-CHECK-2026-12.md), "What
+  ships": "On a fail: no page code"). Why: the owner judged a figure typically within 1.6 °C useful to a swimmer
+  choosing a wetsuit, provided the error is said beside it. The verdict stays a fail and the bar is not moved.
+- **Reversing at 368 waters** the provisional air-curve line (#541) on English coastal rows and pages. The sea model's
+  figure takes its place there. Estuaries and the other four directories keep the provisional line (**already
+  decided** by the check: estuaries 1.76 °C, and the EA archive covers England only).
+- **The line.** "Sea about 10 °C on Tue 8 Dec (Copernicus sea model, its day average under 1 km off this beach; not
+  measured at the beach). Next days: Wed 11 °C, Thu 11 °C. In a check against EA beach samples it was typically
+  within 1.6 °C, and often about 1.5 °C colder than the shore in May and June." Whole degrees, the day named and
+  dated, as the water temperature line already is (**already decided**, "Water temperature"). Up to five days. "Sea",
+  not "Water": it is the sea a square out, not the water at the shore (**new**).
+- **The error sits in the line itself** (**new**): the check found the model colder than the shore in spring
+  and early summer, which a swimmer acting on the figure needs to know. The page's notes give the check's numbers,
+  that it missed the bar, and the Copernicus credit with its DOI, as the licence asks. The coverage page's opening
+  says the same in one sentence beside the tide's credit.
+- **No level, no colour, no verdict** (**already decided**). The word "safe" is kept out, and the note says the figure
+  says nothing about whether to swim.
+- **Old or missing.** The build reads a daily file that a job on Ethan's Mac uploads to the repository's `sea-temp`
+  release (`docs/SEA-TEMP-DAILY-FETCH.md`; `DIPCAST_SEA_TEMP` points elsewhere, `off` reads nothing). Missing, over
+  48 hours old or without today: the provisional line shows, as it did before (**new**). No stale sea figure is shown.

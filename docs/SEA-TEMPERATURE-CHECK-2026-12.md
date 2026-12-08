@@ -202,3 +202,23 @@ is shown.
   step. They would add winter rows, which the EA archive barely has.
 - **Waves** (`cmems_mod_nws_wav_anfc_1.5km_PT1H-i`) can now start on this pattern. Their measured check needs the CCO
   buoys, because the EA does not sample waves, so they wait on the same key.
+
+### Shipped by Ethan's decision, 7 December 2026, though condition 1 failed
+
+Ethan, 7 Dec 2026, after reading the result: "i want to add the sea temp/ even if error is a tiny bit above our
+arbiturary cut off value". So the raw route is shown, though condition 1 failed (1.60 °C against 1.5). The verdict
+above stays "fails as stated" and the bar is not changed. This reverses the statement's fail branch ("no page code") by
+the owner's decision. It is not a pass.
+
+- **What is shown.** At the 368 English coastal waters this read scored (`data/raw/sea_temp_waters.json`, each with
+  the square the route picked): "Sea about N °C on Tue 8 Dec (Copernicus sea model, its day average under 1 km off this
+  beach; not measured at the beach). Next days: ...", with the measured error in the same line. It takes the place of
+  the provisional air-curve line on the beach's coverage row and its page. The page's notes give the check's numbers,
+  that it missed the bar, and the Copernicus credit with its DOI.
+- **Not shown:** estuaries (1.76 °C) and waters outside England keep the provisional line. The month offset
+  `sea-temp-offset-v1` is not used; it stays frozen for its 2027 read.
+- **Data path.** `scripts/make_sea_temp.py` makes one small daily file. The build reads it from `DIPCAST_SEA_TEMP`, a
+  path or an https URL. Unset, missing, over 48 hours old or without today: the provisional line shows. Where the daily
+  fetch runs is Ethan's choice (see the PR).
+- **The 2027 read is unchanged.** If `sea-temp-offset-v1` passes on the 2027 season, it can replace the raw figure.
+  If it fails, the raw figure stays as Ethan decided, with its error said.

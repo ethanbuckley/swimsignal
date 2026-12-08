@@ -374,6 +374,9 @@ def water_line(site):
     """One line under a site: the provisional sea-surface estimate on its day (build_site.attach_directory_water_temp),
     dated so a page that stops updating never passes it off as today's, or why there is none. Empty for a snapshot
     built without estimates."""
+    if site.get("sea_temp"):   # the Copernicus sea model's figure, at the checked English coastal waters (sea_temp.py)
+        from dipcast import sea_temp
+        return sea_temp.line(site["sea_temp"])
     e, miss = site.get("water_temp_est"), site.get("water_temp_est_missing")
     if e:
         day = pd.Timestamp(e["date"])
