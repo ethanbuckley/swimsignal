@@ -577,9 +577,9 @@ table.cmp td a { text-decoration: underline; text-underline-offset: 2px; }
 .offers button:focus-visible { outline-offset: -3px; border-radius: var(--radius); }
 .offers .ic { color: var(--muted); width: 18px; height: 18px; }
 #offers > .none { margin-top: 8px; font-size: var(--fs-note); }
-.starts { margin-top: 4px; }
-.starts li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; border-top: 1px solid var(--line); }
-.starts a { font-weight: 600; }
+.starts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+.starts a { display: grid; gap: 4px; height: 100%; padding: 16px 18px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-tile); color: var(--ink); text-decoration: none; }
+.starts a:hover { border-color: rgba(15, 28, 35, .3); } .starts a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .better { margin-top: 12px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--fs-note); }
 .view-plan .block h3 { margin-top: 20px; font: 700 var(--fs-note)/1.3 var(--font-text); }
 .view-plan .block h3 + .meta { margin-top: 2px; }
@@ -919,17 +919,17 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
 
 /* A phone's place page as headings (5 December 2026): app.js marks a section "sec" below 620 px only. Shut, it shows
    its heading and the one line under it; open, it is the section as it always was. */
-.place section.sec { margin-top: 0; padding-top: 0; }
-.place .more > section.sec:first-child { margin-top: 28px; }
-.place section.sec.open > .sec-said { display: none; }
-@media screen { .place section.sec:not(.open) > :not(h2):not(.sec-said) { display: none; } }   /* printed, every section is whole */
-.place section.sec.open { padding-bottom: 24px; }
-@media screen { .place section.upstream.sec:not(.open) + #plume-host, .place section.upstream.sec:not(.open) + #plume-slot { display: none; } }
-.sec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 14px 0 6px;
+.place section.sec[data-sec] { margin-top: 0; padding-top: 0; }
+.place .more > section.sec[data-sec]:first-child { margin-top: 28px; }
+.place section.sec[data-sec].open > .sec-said { display: none; }
+@media screen { .place section.sec[data-sec]:not(.open) > :not(h2):not(.sec-said) { display: none; } }   /* printed, every section is whole */
+.place section.sec[data-sec].open { padding-bottom: 24px; }
+@media screen { .place section.upstream.sec[data-sec]:not(.open) + #plume-host, .place section.upstream.sec[data-sec]:not(.open) + #plume-slot { display: none; } }
+button.sec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 14px 0 6px;
   border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.sec-h::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border-right: 1.75px solid var(--muted); border-bottom: 1.75px solid var(--muted); transform: rotate(45deg); }
-.sec-h[aria-expanded="true"]::after { transform: rotate(-135deg); }
-.sec-h:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+button.sec-h::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border-right: 1.75px solid var(--muted); border-bottom: 1.75px solid var(--muted); transform: rotate(45deg); }
+button.sec-h[aria-expanded="true"]::after { transform: rotate(-135deg); }
+button.sec-h:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .sec-said { font-size: var(--fs-note); padding-bottom: 14px; }
 
 /* The home page while it is searched on a phone (5 December 2026): iPhone Safari's keyboard left the results behind
@@ -1025,34 +1025,57 @@ h1, h2, h3 { text-wrap: balance; }
 /* A tile: every section under the answer. Shut, it is its heading and its face; its contents are the sheet. */
 .place > section, .more > section { position: relative; margin: 12px var(--gutter) 0; padding: 16px 18px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-tile); }
 .more > section { margin-left: 0; margin-right: 0; }
-.place .more > section.sec:first-child { margin-top: 20px; }
-.place section.sec { padding: 16px 18px 18px; }
-.place section.sec.open { padding-bottom: 18px; }
+.place .more > section.sec[data-sec]:first-child { margin-top: 20px; }
+.place section.sec[data-sec] { padding: 16px 18px 18px; }
+.place section.sec[data-sec].open { padding-bottom: 18px; }
 .place > section > h2, .more > section > h2 { font: 600 var(--fs-note)/1.3 var(--font-text); color: var(--muted); }
-.sec-h { min-height: 0; padding: 0 0 8px; color: var(--muted); }
-.sec-h::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius-tile); }   /* the whole tile opens it */
-.sec-h::after { width: 8px; height: 8px; margin-right: 2px; transform: rotate(-45deg); border-color: var(--brand); }
-.sec-h[aria-expanded="true"]::after { transform: rotate(-45deg); }
-.sec-h:focus-visible { outline: 0; } .sec-h:focus-visible::before { outline: 2px solid var(--focus); outline-offset: 2px; }
-.place section.sec:hover { border-color: rgba(15, 28, 35, .3); }
-.sec-said, .place section.sec.open > .sec-said { display: grid; gap: 6px; padding: 0; font-size: var(--fs-body); color: var(--ink); }
+button.sec-h { min-height: 0; padding: 0 0 8px; color: var(--muted); }
+button.sec-h::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius-tile); }   /* the whole tile opens it */
+button.sec-h::after { width: 8px; height: 8px; margin-right: 2px; transform: rotate(-45deg); border-color: var(--brand); }
+button.sec-h[aria-expanded="true"]::after { transform: rotate(-45deg); }
+button.sec-h:focus-visible { outline: 0; } button.sec-h:focus-visible::before { outline: 2px solid var(--focus); outline-offset: 2px; }
+.place section.sec[data-sec]:hover { border-color: rgba(15, 28, 35, .3); }
+.sec-said, .place section.sec[data-sec].open > .sec-said { display: grid; gap: 6px; padding: 0; font-size: var(--fs-body); color: var(--ink); }
 .fig-k { font-size: var(--fs-note); color: var(--muted); }
 .fig { font-size: var(--fs-fig); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .say { font-size: var(--fs-note); color: var(--muted); }
+.fig small { margin-left: 6px; font-size: var(--fs-note); font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.fig.words { font-size: var(--fs-cond); letter-spacing: -.015em; line-height: 1.2; }   /* a figure in words, as a condition's is */
+/* Saved's sections lead with a figure too (9 December 2026): alerts on or off, swims logged, Water-wise answered. */
+.view-saved .face, .jn-face, .pp-face { display: grid; gap: 4px; margin-top: 10px; max-width: 44em; }
+.view-saved .face .say, .jn-face .say, .pp-face .say { font-size: var(--fs-note); line-height: 1.45; }
+.none-go { margin-top: 14px; }
+.view-saved .home-body > section.block, .view-saved .home-body > section.alerts, .view-saved .home-body > section.sharelist, .view-saved .home-body > section.compare,
+.view-saved .home-body > section.fw, .view-saved #journal-body > .sec { max-width: 720px; margin: 12px 0 0; padding: 16px 18px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-tile); }
+.view-saved .home-body > section > h2, .view-saved .home-body > section > h2.sec-h, .view-saved #journal-body > .sec > h2.sec-h { margin: 0; padding: 0; font: 400 var(--fs-note)/1.3 var(--font-text); color: var(--muted); }
+.view-saved .home-body > section > .face:first-of-type, .view-saved #journal-body .jn-face, .view-saved #journal-body .pp-face { margin-top: 6px; }
+.view-saved .compare .sec-lede { margin-top: 4px; font-size: var(--fs-note); color: var(--muted); }   /* a caption: the table under it is the content */
+.view-saved .fw > .face + .fw-list { margin-top: 6px; } .view-saved .fw > details.more { margin-top: 10px; font-size: var(--fs-note); }
 .sec-said .meter { margin-top: 8px; } .sec-said .meter .at { box-shadow: 0 0 0 2px var(--card); }
+/* The record's twelve months: each column the share of days with a spill upstream, this month in ink, its letter under it. */
+.mini-months { display: flex; align-items: flex-end; gap: 3px; height: 36px; margin: 8px 0 18px; }
+.mini-months i { position: relative; flex: 1; min-height: 3px; border-radius: 2px 2px 0 0; background: var(--track); }
+.mini-months i.on { background: var(--ink); }
+.mini-months b { font-style: normal; position: absolute; top: 100%; left: 0; right: 0; padding-top: 3px; font-size: var(--fs-tiny); font-weight: 600; line-height: 1; color: var(--muted); text-align: center; }
+.mini-months i.on b { color: var(--ink); }
+/* A bathing water's grade on the four, and the share of reviews that would swim here again: in ink, not a level's colour. */
+.meter.rate .seg { flex: 1; } .meter .seg.on:not([class*="lv-"]) { background: var(--ink); }
+.meter-key.rate span { flex: 1; }
+.sec-said .meter-key { margin-bottom: 4px; }
+.yourswims > h2 { margin-bottom: 8px; } .yourswims .sec-said { margin: 0 0 14px; }
 .mini-river { position: relative; display: block; height: 22px; margin: 6px 10px 0 0; }
 .mini-river::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--river); }
 .mini-river i { position: absolute; top: 3px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--card); border: 2.5px solid var(--ov-quiet); }
 .mini-river .mr-spilling { background: var(--veryhigh); border-color: var(--veryhigh); }
 .mini-river .mr-unknown { border-style: dashed; border-color: var(--ov-none); }
 .mini-river .mr-here { left: 100%; top: 1px; width: 20px; height: 20px; margin-left: -10px; border: 5px solid var(--brand); }
-@media screen { .place section.upstream.sec:not(.open) + #plume-host, .place section.upstream.sec:not(.open) + #plume-slot { display: block; } }
+@media screen { .place section.upstream.sec[data-sec]:not(.open) + #plume-host, .place section.upstream.sec[data-sec]:not(.open) + #plume-slot { display: block; } }
 
 /* The sheet: an open tile's contents over the page, which is dimmed behind it and does not scroll. */
 @media screen {
-  html:has(section.sec.open) { overflow: hidden; }
-  .place section.sec.open::after { content: ""; position: fixed; inset: 0; z-index: 1300; background: var(--scrim); }
-  .place section.sec.open > .sec-body { position: fixed; z-index: 1301; top: 0; right: 0; bottom: 0; width: min(520px, 100%); padding: 0 24px 40px; overflow-y: auto; overscroll-behavior: contain; background: var(--card); }
+  html:has(section.sec[data-sec].open) { overflow: hidden; }
+  .place section.sec[data-sec].open::after { content: ""; position: fixed; inset: 0; z-index: 1300; background: var(--scrim); }
+  .place section.sec[data-sec].open > .sec-body { position: fixed; z-index: 1301; top: 0; right: 0; bottom: 0; width: min(520px, 100%); padding: 0 24px 40px; overflow-y: auto; overscroll-behavior: contain; background: var(--card); }
   .sheet-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 4px; padding: 18px 0 12px; background: var(--card); }
   .sheet-h { font-size: var(--fs-sheet); font-weight: 700; letter-spacing: -.015em; line-height: 1.15; color: var(--ink); }
   .sheet-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--hover); cursor: pointer; }
@@ -1062,7 +1085,7 @@ h1, h2, h3 { text-wrap: balance; }
   .sec-body .rows > li:nth-last-child(n) { border-bottom: 0; } .sec-body .rows { border-bottom: 1px solid var(--line); }
 }
 @media screen and (max-width: 619px) {
-  .place section.sec.open > .sec-body { top: auto; left: 0; width: 100%; max-height: 86vh; max-height: 86dvh; padding: 0 var(--gutter) calc(28px + env(safe-area-inset-bottom)); border-radius: var(--radius-big) var(--radius-big) 0 0; }
+  .place section.sec[data-sec].open > .sec-body { top: auto; left: 0; width: 100%; max-height: 86vh; max-height: 86dvh; padding: 0 var(--gutter) calc(28px + env(safe-area-inset-bottom)); border-radius: var(--radius-big) var(--radius-big) 0 0; }
 }
 @media print { .sheet-top { display: none; } }
 /* No fold inside a sheet (8 December 2026): app.js opens each one, and its summary is a heading, not a control. */
@@ -1076,9 +1099,9 @@ h1, h2, h3 { text-wrap: balance; }
 /* Elsewhere has no tile (8 December 2026): the answer's buttons open it as a sheet, so shut it takes no room, and
    open only its sheet shows. Printed it is whole, as every section is. */
 @media screen {
-  .place section.sec.sheet-only:not(.open) { display: none; }
-  .place section.sec.sheet-only.open { flex: 0 0 0; width: 0; height: 0; min-height: 0; margin: 0; padding: 0; border: 0; overflow: visible; }
-  .place section.sec.sheet-only > h2 { display: none; }
+  .place section.sec[data-sec].sheet-only:not(.open) { display: none; }
+  .place section.sec[data-sec].sheet-only.open { flex: 0 0 0; width: 0; height: 0; min-height: 0; margin: 0; padding: 0; border: 0; overflow: visible; }
+  .place section.sec[data-sec].sheet-only > h2 { display: none; }
 }
 
 @media (min-width: 620px) { .conds > div { flex-basis: 170px; } }
@@ -1098,11 +1121,11 @@ h1, h2, h3 { text-wrap: balance; }
   .conds { gap: 16px; margin-top: 0; }
   .conds > div, .has-photo .conds > div { flex: 1 1 180px; padding: 18px 20px 20px; }
   .more { display: contents; }
-  .place > section, .more > section, .place .more > section.sec:first-child, .place > .record:has(+ .theplace), .place > .yourswims:has(+ .swimmers), .place > .record + .theplace, .place > .yourswims + .swimmers { flex: 1 1 calc(50% - 8px); margin: 0; max-width: none; }
+  .place > section, .more > section, .place .more > section.sec[data-sec]:first-child, .place > .record:has(+ .theplace), .place > .yourswims:has(+ .swimmers), .place > .record + .theplace, .place > .yourswims + .swimmers { flex: 1 1 calc(50% - 8px); margin: 0; max-width: none; }
   .more > .spill.on { flex-basis: 100%; }
   /* The map's slot before it is drawn: a row of no height, still there for the page to see come near. */
   .more > #plume-slot, .more > #plume-host:not(.on) { flex: 0 0 100%; margin-top: -16px; }
-  .place > section, .more > section, .place section.sec { padding: 18px 20px 20px; }
+  .place > section, .more > section, .place section.sec[data-sec] { padding: 18px 20px 20px; }
   .foot { margin-top: 24px; }
 }
 

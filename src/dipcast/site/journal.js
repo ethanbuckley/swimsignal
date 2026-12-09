@@ -242,9 +242,14 @@ function journalItem(e, o = {}) {
 // href (a spot's page), now }.
 function journalSection(list, o = {}) {
   const swims = journalSort(list), n = swims.length, spots = o.spots || new Map();
+  // o.face, on the redesign's Saved page only: the count as the section's figure, and the last swim under it (docs/DESIGN.md,
+  // "Every tile leads with a figure", 9 December 2026). The current site's words are unchanged.
+  const last = swims[0], lastSpot = last && spots.get(last.id);
+  const face = !o.face ? '' : `<p class="jn-face"><span class="fig${n ? '' : ' words'}">${n ? `${n}<small>${n === 1 ? 'swim' : 'swims'} logged</small>` : 'None logged yet'}</span>`
+    + `<span class="say">${n ? `The last on ${jnEsc(jnDay(last.date, o.now))}, at ${jnEsc((lastSpot && lastSpot.name) || last.name || last.id)}. ` : 'Log one from a place\'s page: the day, a note, photos and the forecast. '}Only on this device: nothing in it is sent anywhere.</span></p>`;
   let h = '<section class="sec tile" id="journal" tabindex="-1" aria-labelledby="jn-h"><h2 class="sec-h" id="jn-h">Swim journal</h2>'
-    + `<p class="sub"><b>Only on this device.</b> ${n ? `${n === 1 ? 'One swim' : `${n} swims`}, newest first, each with what the forecast showed when you logged it.`
-      : 'Log a swim from a spot\'s page: the day, a note, photos and what the forecast showed are kept here.'} Nothing in it is sent anywhere.</p>`;
+    + (face || `<p class="sub"><b>Only on this device.</b> ${n ? `${n === 1 ? 'One swim' : `${n} swims`}, newest first, each with what the forecast showed when you logged it.`
+      : 'Log a swim from a spot\'s page: the day, a note, photos and what the forecast showed are kept here.'} Nothing in it is sent anywhere.</p>`);
   h += `<div class="jn-file" id="jn-file-row">${n ? '<button type="button" class="linkbtn" id="jn-export">Save a copy</button>' : ''}`
     + '<button type="button" class="linkbtn" id="jn-import">Add swims from a copy</button>'
     + '<input type="file" id="jn-file" accept=".json,application/json" hidden></div>'
@@ -423,10 +428,10 @@ function journalOpenForm(d, issued, b, from = b) {
 }
 
 // The journal on the Saved page (index.html, renderSaved). Thumbnails come from IndexedDB once drawn.
-let JN_ALL = false, jnUrls = [];
+let JN_ALL = false, JN_FACE = false, jnUrls = [];   // JN_FACE: the redesign sets it (preview/app.js, mountJournal)
 const jnSpots = () => typeof DATA !== 'undefined' && DATA ? new Map(DATA.spots.map(s => [s.id, s])) : new Map();
 const jnHref = id => typeof spotPath === 'function' ? spotPath(id) : `spot/${id}/`;
-const journalCard = (say = '') => journalSection(journalNow(), { all: JN_ALL, say, spots: jnSpots(), href: jnHref });
+const journalCard = (say = '') => journalSection(journalNow(), { all: JN_ALL, say, spots: jnSpots(), href: jnHref, face: JN_FACE });
 function journalBindSection(arrived = true) {
   const sec = document.getElementById('journal'); if (!sec) return;
   sec.onclick = e => journalClick(e, sec);

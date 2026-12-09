@@ -792,7 +792,7 @@ test('Saved has the live site\'s own: what changed since you last looked, each p
   // Nothing over the places on a first look, as on the live page.
   assert.equal(SI.sinceSummary([{name: 'A', was: undefined, now: null}]).state, 'none'); assert.match(JS, /sum && sum\.state !== 'none'/);
   // Find a window: the live section, for two places or more, its links to this page's own addresses.
-  assert.match(JS, /mine\.length > 1 && typeof fwSection === 'function' \? fwSection\(mine, dates\(\), s => link\(\{ id: s\.id \}\)\) : ''/);
+  assert.match(JS, /mine\.length > 1 && typeof fwSection === 'function' \? fwSection\(mine, dates\(\), s => link\(\{ id: s\.id \}\), \{ face: true \}\) : ''/);
   data([spot(ALL), spot(['low', 'low', 'low', 'low', 'low'], {id: 'b', name: 'B'})]);
   const sec = FW.fwSection([spot(ALL), spot(['low', 'low', 'low', 'low', 'low'], {id: 'b', name: 'B'})], DAYS, s => M.queryFor({id: s.id}));
   assert.match(sec, /<a href="spot\/a\/" data-id="a" class="fw-nm">/); assert.match(sec, /Low risk: Tue 24 Nov to Sat 28 Nov\./); assert.match(sec, /Low risk is not a safety check/);
@@ -1087,9 +1087,9 @@ test('on a phone a place\'s sections are headings that open, each with a line th
   // Since 8 December 2026 at every width, and in the page the build writes: a section is a tile, and its contents are a sheet.
   assert.match(JS, /function foldSec\(html, k, said\) \{\s*if \(!html\) return html;/);
   assert.match(JS, /<div class="sec-body"><p class="sheet-top"><b class="sheet-h" aria-hidden="true">\$\{t\}<\/b><button type="button" class="sheet-x" data-do="sec" aria-label="Close">/);
-  assert.match(JS, /for \(const o of document\.querySelectorAll\('section\.sec\.open'\)\) shutSec\(o\);/, 'one sheet at a time');
-  assert.match(CSS, /\.place section\.sec\.open > \.sec-body \{ position: fixed;/);
-  assert.match(CSS, /html:has\(section\.sec\.open\) \{ overflow: hidden; \}/, 'the page behind a sheet does not scroll');
+  assert.match(JS, /for \(const o of document\.querySelectorAll\('section\.sec\[data-sec\]\.open'\)\) shutSec\(o\);/, 'one sheet at a time');
+  assert.match(CSS, /\.place section\.sec\[data-sec\]\.open > \.sec-body \{ position: fixed;/);
+  assert.match(CSS, /html:has\(section\.sec\[data-sec\]\.open\) \{ overflow: hidden; \}/, 'the page behind a sheet does not scroll');
   assert.match(CSS, /@media print \{ \.sheet-top \{ display: none; \} \}/);
   assert.match(JS, /<button type="button" class="sec-h" data-do="sec" aria-expanded="\$\{on\}">\$\{t\}<\/button><\/h2>\$\{said \? `<p class="sec-said">\$\{said\}<\/p>` : ''\}/, 'the heading stays a heading and holds the button');
   for (const k of ['behind', 'upstream', 'record', 'swimmers', 'nearby', 'place']) assert.match(JS, new RegExp(`foldSec\\([^\\n]*'${k}'`), `${k} folds`);
@@ -1104,15 +1104,15 @@ test('on a phone a place\'s sections are headings that open, each with a line th
   // A point with no forecast has little but the list of places elsewhere, so there it is open.
   // Elsewhere has no tile (8 December 2026): the answer's buttons open it as a sheet.
   assert.match(JS, /const sec = h => \(s\.unlisted && s\.error \? h : foldSec\(h\.replace\('<section class="nearby"', '<section class="nearby sheet-only"'\), 'nearby', said\)\);/);
-  assert.match(CSS, /\.place section\.sec\.sheet-only:not\(\.open\) \{ display: none; \}/);
+  assert.match(CSS, /\.place section\.sec\[data-sec\]\.sheet-only:not\(\.open\) \{ display: none; \}/);
   // What goes to a section opens it first: the answer's "Compare places nearby" and any link to a part of the page.
   assert.match(JS, /function jump\(id\) \{ const el = document\.getElementById\(id\); if \(!el\) return; openSec\(el\);/);
   assert.match(JS, /e\.preventDefault\(\); if \(!el\) return; openSec\(el\);\n  el\.scrollIntoView\(\);/);
   // What is opened stays open when the page is drawn again, and the map upstream is drawn when its section opens.
   assert.match(JS, /const on = secOpen\.has\(k\);/);
   assert.match(JS, /if \(sec\.dataset\.sec === 'upstream' && upView === 'map'\) mountPlaceMap\(\);/);
-  assert.match(CSS, /@media screen \{ \.place section\.sec:not\(\.open\) > :not\(h2\):not\(\.sec-said\) \{ display: none; \} \}/, 'printed, every section is whole');
-  assert.match(CSS, /@media screen \{ \.place section\.upstream\.sec:not\(\.open\) \+ #plume-host, \.place section\.upstream\.sec:not\(\.open\) \+ #plume-slot \{ display: none; \}/);
+  assert.match(CSS, /@media screen \{ \.place section\.sec\[data-sec\]:not\(\.open\) > :not\(h2\):not\(\.sec-said\) \{ display: none; \} \}/, 'printed, every section is whole');
+  assert.match(CSS, /@media screen \{ \.place section\.upstream\.sec\[data-sec\]:not\(\.open\) \+ #plume-host, \.place section\.upstream\.sec\[data-sec\]:not\(\.open\) \+ #plume-slot \{ display: none; \}/);
   assert.match(CSS, /\.sec-h \{[^}]*min-height: 52px;/);
 });
 
@@ -1174,6 +1174,6 @@ test('a place on a wide screen: the opening\'s two columns all the way down, and
   assert.match(CSS, /\.conds \{ margin-top: 16px; display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, 'a phone\'s two to a row');
   // Reading order is the page's order: each pair is left then right, and nothing in the markup moved.
   const order = ['foldSec(behindHtml(s, day)', 'foldSec(upstreamHtml(s, day)', '<div id="plume-slot"></div>', '${nearbyHtml(s, day)}</div>',
-    'foldSec(recordHtml(s', 'placeSec(placeFactsHtml(s))', '${logHtml(s)}', 'foldSec(swimmersHtml(s)'].map(s => JS.indexOf(s, JS.indexOf('function placeHtml()')));
+    'foldSec(recordHtml(s', 'placeSec(s, placeFactsHtml(s))', '${logHtml(s)}', 'foldSec(swimmersHtml(s)'].map(s => JS.indexOf(s, JS.indexOf('function placeHtml()')));
   assert.ok(order.every((v, i) => v > 0 && (!i || v > order[i - 1])), 'the page\'s own order, which a screen reader and the Tab key follow');
 });

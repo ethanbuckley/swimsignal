@@ -88,9 +88,16 @@ function fwRows(spots, dates, href, meta = null) {
 const FW_LIMITS = 'Each day is taken on its own, so a later day may be higher. One level covers a whole day, not an hour. '
   + 'Low risk is not a safety check: currents, cold water and the signs at the water still apply.';
 // The tile on Saved: your spots, in the list's order.
-function fwSection(spots, dates, href) {
+// o.face, on the redesign's Saved page only: how many have a window as the figure, the rows, and the method folded under
+// them (docs/DESIGN.md, "Every tile leads with a figure", 9 December 2026). The current site's words are unchanged.
+function fwSection(spots, dates, href, o = {}) {
   if (!spots.length || !dates.length) return '';
   const rows = fwRows(spots, dates, href);
+  if (o.face) { const n = spots.filter(s => !fwRestricts()(s) && fwFind(s, dates).ranges.length).length;
+    return '<section class="sec tile fw" aria-labelledby="fw-h"><h2 class="sec-h" id="fw-h">Find a window</h2>'
+      + `<p class="face"><span class="fig">${n} of ${spots.length}<small>with a low-risk day in the forecast</small></span></p>`
+      + `<ul class="fw-list">${rows}</ul><details class="more"><summary>How these windows are found</summary><p>For each spot, the days in the next ${dates.length} `
+      + `when SwimSignal's pollution forecast is low risk, with days in a row as one range. ${FW_LIMITS}</p></details></section>`; }
   return '<section class="sec tile fw" aria-labelledby="fw-h"><h2 class="sec-h" id="fw-h">Find a window</h2>'
     + '<p class="sub">For each spot, the days in the next five when SwimSignal\'s pollution forecast is low risk, with days in a row as one range. '
     + FW_LIMITS + '</p>'
