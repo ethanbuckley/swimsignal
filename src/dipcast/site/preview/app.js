@@ -51,8 +51,8 @@ function unfold(sec) {
 }
 // Open the folded section an element is in, as a link or a button that goes there needs.
 function openSec(el) {
-  const sec = el && el.closest && el.closest('section.sec'); if (!sec || sec.classList.contains('open')) return;
-  for (const o of document.querySelectorAll('section.sec.open')) shutSec(o);   // one sheet at a time
+  const sec = el && el.closest && el.closest('section.sec[data-sec]'); if (!sec || sec.classList.contains('open')) return;
+  for (const o of document.querySelectorAll('section.sec[data-sec].open')) shutSec(o);   // one sheet at a time
   secOpen.add(sec.dataset.sec); sec.classList.add('open'); const b = sec.querySelector('.sec-h'); if (b) b.setAttribute('aria-expanded', 'true');
   if (sec.dataset.sec === 'upstream' && upView === 'map') mountPlaceMap();
   unfold(sec);
@@ -482,7 +482,17 @@ function alertsHtml() {
   // app (index.html, alertsCard), word for word; ported 1 Dec 2026. Email sends no alert for official advice.
   const what = `${push && email ? 'A notification or an email' : push ? 'A notification' : 'An email'} when one of your saved spots reaches high or very high risk, at most once a day for each.`
     + (push && push.advice ? ` ${email ? 'A notification also' : 'Another'} when official advice is newly shown at one of them, also at most once a day for each.` : '');
-  return `<section class="alerts" id="alerts" aria-labelledby="alerts-h"><h2 id="alerts-h">Alerts</h2><p class="sec-lede">${what}</p>${push ? pushAlertsHtml(push, !!email) : ''}${email ? emailAlertsHtml(!!push) : ''}</section>`;
+  return `<section class="alerts" id="alerts" aria-labelledby="alerts-h"><h2 id="alerts-h">Alerts</h2><p class="face">${alertsFig(push)}<span class="say">${what}</span></p>${push ? pushAlertsHtml(push, !!email) : ''}${email ? emailAlertsHtml(!!push) : ''}</section>`;
+}
+// Whether alerts are on in this browser, as the section's figure (docs/DESIGN.md, "Every tile leads with a figure",
+// 9 December 2026); the line under it says why where they cannot be turned on.
+function alertsFig(push) {
+  const can = push ? window.PVAlerts.can() : null, w = push ? window.PVAlerts.where : {};
+  const [fig, words] = !push ? ['By email', 1] : can === 'yes' ? [alertsOn === null ? 'Checking' : alertsOn ? 'On' : 'Off', 0]
+    : can === 'blocked' ? ['Blocked in this browser', 1] : can === 'ios' ? ['In the Home Screen app only', 1]
+    : can === 'inapp' ? [`Not in the ${w.inApp} app`, 1] : can === 'offline' ? ['Need the offline copy', 1] : ['Not in this browser', 1];
+  const n = alertsOn ? knownSaved().length : 0;
+  return `<span class="fig${words ? ' words' : ''}">${esc(fig)}${n ? `<small>for ${n === 1 ? 'one place' : `${n} places`}</small>` : ''}</span>`;
 }
 function pushAlertsHtml(push, email) {
   const A = window.PVAlerts, w = A.where, can = A.can(), orEmail = email ? ' Or have them by email.' : '';
@@ -704,16 +714,16 @@ function savedHtml() {
       ${many ? `<p class="chips" role="group" aria-label="Which list">${LISTS.lists.map(l => `<button type="button" class="chip${l.id === cur.id ? ' on' : ''}" data-do="list" data-list="${esc(l.id)}" aria-pressed="${l.id === cur.id}">${esc(l.name)} <span class="chip-n">${l.spots.filter(spotOf).length}</span></button>`).join('')}</p>` : ''}
       ${sum && sum.state !== 'none' ? `<section class="since-sum ${sum.state}" aria-labelledby="since-h"><h2 id="since-h">Since you last looked</h2><p>${esc(sum.text)}</p></section>` : ''}
       <section class="block">
-        <h2>${many ? esc(cur.name) : 'Your places'}${S.rows.length ? ` <span class="meta">${S.low} of ${S.rows.length} at low risk ${esc(dayWord(day))}</span>` : ''}</h2>
-        ${S.rows.length ? `<ul class="rows">${S.rows.map(row).join('')}</ul>` : `<p class="none">Nothing saved ${many ? 'in this list ' : ''}yet. Open a place and press Save. <a href="${link({ day })}">Find a place</a></p>`}
+        <h2>${many ? esc(cur.name) : 'Your places'}</h2>${S.rows.length ? `<p class="face"><span class="fig">${S.low} of ${S.rows.length}<small>at low risk ${esc(dayWord(day))}</small></span></p>` : ''}
+        ${S.rows.length ? `<ul class="rows">${S.rows.map(row).join('')}</ul>` : `<p class="face none"><span class="fig words">None saved ${many ? 'in this list ' : ''}yet</span><span class="say">Press Save on a place's page and its five days show here, with alerts for it if you want them.</span></p><p class="none-go"><a class="btn" href="${link({ day })}">Find a place</a></p>`}
         ${S.gone ? `<p class="meta">${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast, so ${S.gone === 1 ? 'it is' : 'they are'} not shown.</p>` : ''}
         ${tools}<p class="meta" id="list-said" role="status"></p>
       </section>
-      ${mine.length > 1 && typeof fwSection === 'function' ? fwSection(mine, dates(), s => link({ id: s.id })) : ''}
+      ${mine.length > 1 && typeof fwSection === 'function' ? fwSection(mine, dates(), s => link({ id: s.id }), { face: true }) : ''}
       ${compareHtml(mine, day)}
       ${alertsHtml()}
       ${mine.length ? `<section class="sharelist" aria-labelledby="share-list-h"><h2 id="share-list-h">Share this list</h2>
-        <p class="sec-lede">A link that opens this list on another phone or browser, or for a friend, who can then add it to their own lists. It holds the list's name, ${esc(cur.name)}, and which spots are in it, nothing else.</p>
+        <p class="face"><span class="fig">${mine.length}<small>${mine.length === 1 ? 'place' : 'places'} in it</small></span><span class="say">A link that opens this list on another phone or browser, or for a friend, who can then add it to their own lists. It holds the list's name, ${esc(cur.name)}, and which spots are in it, nothing else.</span></p>
         <p><button type="button" class="btn" data-do="share-list">${TOUCH && navigator.share ? 'Share this list' : 'Copy link to this list'}</button></p><p class="meta" id="share-list-msg" role="status"></p>
         <p class="meta">For a club or a centre: these spots on one page to print, each with its five days. <a href="sites.html${esc(sitesHash(cur.name, mine.map(s => s.id)))}">Open the sites view</a>.</p></section>` : ''}
       ${journalHtml()}
@@ -743,8 +753,11 @@ function offersHtml(v) {
 function planResultsHtml() {
   const day = PLAN.day, f = PLAN.from, when = dayWord(day);
   if (!f) { const as = planAreas(DATA.spots, PLAN, (a, b) => P.kmBetween({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] }) / MILE_KM, 3);
-    return `<section class="block"><h2>Where do you start?</h2><p class="sec-lede">Type a town, a village or the first half of a postcode above.</p>
-      ${as.length ? `<p class="meta">Or start from an area with places at low risk ${esc(when)}:</p><ul class="starts">${as.map(a => `<li><a href="${HOME}?view=plan${planFromArea(a, PLAN)}">${esc(a.area)}</a> <span class="meta">${a.low} of ${a.total} at low risk</span></li>`).join('')}</ul>` : ''}</section>`; }
+    // No start yet: the areas with places at low risk, each with its count (docs/DESIGN.md, "Every tile leads with a
+    // figure", 9 December 2026). The search box above says what to type; a sentence here repeated it.
+    return as.length ? `<section class="block"><h2>Or start from an area</h2><ul class="starts">${as.map(a => `<li><a href="${HOME}?view=plan${planFromArea(a, PLAN)}">`
+      + `<span class="fig-k">${esc(a.area)}</span><span class="fig">${a.low} of ${a.total}<small>at low risk ${esc(when)}</small></span></a></li>`).join('')}</ul></section>`
+      : `<section class="block"><p class="meta">No area has a place at low risk ${esc(when)}. Start from a town or a postcode above.</p></section>`; }
   if (f.here && !here) return `<section class="block"><h2>This plan starts from where you are</h2><p class="sec-lede">Your position is never kept or put in a link, so this browser is asked for it again.</p>
     <p><button type="button" class="btn primary" data-do="plan-here">${IC.pin}Use my location</button></p></section>`;
   const start = planPoint(), found = planSpots(DATA.spots, PLAN, s => P.kmBetween(start, s) / MILE_KM), name = f.here ? 'where you are' : f.name;
@@ -1316,10 +1329,80 @@ function upstreamSaid(s, day) {
   return `<span class="fig-k">${L.total === 1 ? 'One monitored storm overflow' : `${L.total} monitored storm overflows`} within ${L.reach} km</span>`
     + `<span class="fig${L.spilling ? ' lv-veryhigh' : ''}">${L.spilling ? `${L.spilling} discharging now` : 'None discharging now'}</span>${dots}`;
 }
-// The tile's line names what the sheet holds, leaving out the river or lake level, which Conditions already shows
-// (8 December 2026: at Warleigh Weir the tile said only "River level.").
-const placeSec = html => { const had = [...html.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i && !/^(River|Lake) level$/.test(v)).slice(0, 4);
-  return foldSec(html, 'place', had.length ? `${capFirst(had.join(', ').toLowerCase())}.` : 'How it is listed, and tools for groups.'); };
+// The other four tiles lead with a figure too (9 December 2026). Ethan on their fixed sentences ("What people who have
+// been here say."): "literally nothingness". Each shows the most useful thing its sheet holds, in the sheet's words.
+// The record: the days a spill was reported upstream in this month of the years held (seasonal.js), the twelve months as
+// columns with this one in ink; else the Environment Agency's last E. coli sample; else its last algae check; else
+// that none of these is held. The sheet's figures and notes are unchanged.
+// Each column is its share against the highest month's, so the year's shape shows even where every share is small.
+const monthCols = (rows, m) => { const top = Math.max(...rows.map(r => r[1] || 0)) || 1;
+  return `<span class="mini-months" aria-hidden="true">${rows.map(([name, x], i) =>
+    `<i${i === m ? ' class="on"' : ''} style="height:${x === null ? 0 : Math.max(6, Math.round(100 * x / top))}%"><b>${name[0]}</b></i>`).join('')}</span>`; };
+function recordSaid(s) {
+  const got = details.get(s.id); if (got === undefined) return 'Reading the record…';
+  const se = got && got.detail && got.detail.seasonal, m = new Date(now()).getMonth();
+  const w = se && typeof seasonalWords === 'function' ? seasonalWords(se, (s.upstream_summary || {}).overflows) : null;
+  if (w && w.rows.length && w.rows[m][1] !== null) {
+    const r = w.rows[m], least = w.rows.filter(x => x[1] !== null).reduce((a, b) => b[1] < a[1] ? b : a);
+    return `<span class="fig-k">Spill days upstream in ${r[0]}</span><span class="fig">${num(r[2])}<small>of ${num(r[3])} days</small></span>${monthCols(w.rows, m)}`
+      + `<span class="say">${esc(seasonalYears(se.years))}. ${least === r ? 'The fewest of any month.' : `Fewest in ${least[0]}: ${num(least[2])} of ${num(least[3])}.`}</span>`;
+  }
+  const ls = s.lab_sample;
+  if (ls && ls.taken_at && !P.isNil(ls.ecoli)) { const t = s.ecoli_typical;
+    return `<span class="fig-k">E. coli at the last sample, ${esc(P.shortDate(String(ls.taken_at).slice(0, 10)))}</span><span class="fig">${esc(ls.qualifier || '')}${num(ls.ecoli)}<small>per 100 ml</small></span>`
+      + `<span class="say">${t ? `${num(t.over_line)} of ${num(t.samples)} samples from ${esc(t.first_year)} to ${esc(t.last_year)} were over 900.` : 'The line for a rating of sufficient is 900.'}</span>`; }
+  if (s.algae && s.algae.date && s.algae.phrase) return `<span class="fig-k">Algae at the last check, ${esc(P.shortDate(s.algae.date))}</span><span class="fig words">${esc(capFirst(s.algae.phrase))}</span>`;
+  // Nothing of those: with no monitored overflow upstream there is no spill history to hold, and the record says there
+  // are no samples or checks. Elsewhere (Scotland, a reach with too few working monitors) the history is not held.
+  if (!daily(s)) return `<span class="fig-k">On record here</span><span class="fig words">No samples, algae checks or spill history</span>`;
+  return `<span class="fig-k">Spill history upstream</span><span class="fig words">Not held for this place</span>`
+    + (se && se.too_few ? '<span class="say">Too few of the monitors upstream kept a full record.</span>' : s.sepa ? '<span class="say">SEPA\'s own lab samples are on its page.</span>' : '');
+}
+// The place: its bathing water rating on the four grades; else who may swim, the first sentence of the guide's first
+// checked note on it (or of the access note) when it is short and about swimming; else how many notes the guide holds.
+// Never a sentence cut short: a clause on its own can say the opposite of the whole.
+const RATINGS = ['poor', 'sufficient', 'good', 'excellent'];
+const firstLine = t => { const f = (String(t || '').trim().match(/^(.+?\.)(?:\s|$)/) || ['', ''])[1];   // no lookbehind: Safari before 16.4 refuses one
+  return f.length <= 90 && /\.$/.test(f) && /\b(swim\w*|bath\w*|lifeguard\w*|members|open to|permi\w+|allowed)\b/i.test(f) ? f : ''; };
+function placeSaid(s) {
+  const got = details.get(s.id), g = got && got.detail ? got.detail.guide : null, notes = (g && g.facts) || [];
+  const ruleNote = notes.filter(f => f.topic === 'rules' && f.status === 'confirmed').map(f => firstLine(f.text)).find(Boolean);
+  const rule = ruleNote ? ['Who can swim', ruleNote] : s.access && firstLine(s.access.text) ? ['Access', firstLine(s.access.text)] : null;
+  const had = [...new Set(notes.map(f => TOPICS[f.topic] || capFirst(f.topic)))];
+  const count = notes.length ? `${notes.length} ${notes.length === 1 ? 'note' : 'notes'} on ${had.slice(0, 3).join(', ').toLowerCase()}${had.length > 3 ? ' and more' : ''}.` : '';
+  const c = s.classification, rated = c && c.class ? [String(c.class).toLowerCase(), c.year, 'the Environment Agency']
+    : s.sepa && s.sepa.rating ? [String(s.sepa.rating.value).toLowerCase(), s.sepa.rating.year, 'SEPA'] : null;
+  if (rated && RATINGS.includes(rated[0])) return `<span class="fig-k">Bathing water rating, ${esc(rated[1])}, by ${rated[2]}</span><span class="fig">${esc(capFirst(rated[0]))}</span>`
+    + `<span class="meter rate" aria-hidden="true">${RATINGS.map(x => `<i class="seg${x === rated[0] ? ' on' : ''}"></i>`).join('')}</span><span class="meter-key rate" aria-hidden="true">${RATINGS.map(x => `<span>${capFirst(x)}</span>`).join('')}</span>`
+    + (rule || count ? `<span class="say">${esc(rule ? rule[1] : count)}</span>` : '');
+  if (rule) return `<span class="fig-k">${rule[0]}</span><span class="fig words">${esc(rule[1])}</span>${count ? `<span class="say">${esc(count)}</span>` : ''}`;
+  if (count) return `<span class="fig-k">Getting there and getting in</span><span class="fig">${notes.length}<small>${notes.length === 1 ? 'note' : 'notes'}</small></span><span class="say">${esc(capFirst(had.join(', ').toLowerCase()))}.</span>`;
+  if (got === undefined) return 'Reading what is known about this place…';
+  // No rating, guide or access note: nobody has checked who may swim here, in the sheet's own sentence.
+  return '<span class="fig-k">Who can swim</span><span class="fig words">Not checked here</span><span class="say">A listing is not a right to swim or a check that it is allowed.</span>';
+}
+const placeSec = (s, html) => foldSec(html, 'place', placeSaid(s));
+// Your swims: how many this device has logged here, and the last. Read from the journal each time it is drawn.
+function swimsSaid(s) {
+  const mine = (typeof journalNow === 'function' ? journalNow() : []).filter(e => e.id === s.id).sort((a, b) => b.date.localeCompare(a.date));
+  return `<span class="fig${mine.length ? '' : ' words'}">${mine.length ? `${mine.length}<small>${mine.length === 1 ? 'swim' : 'swims'} logged</small>` : 'None logged here yet'}</span>`
+    + `<span class="say">${mine.length ? `The last on ${esc(P.shortDate(mine[0].date))}. ` : ''}Kept on this device only.</span>`;
+}
+// From swimmers: the share who would swim here again once three have reviewed it, as the reviews tile has it
+// (reviews.js), else how many reviews; and the notes on a visit still current. Until the list is read, it says so.
+let swimRead = false;
+function swimmersSaid(s) {
+  if (!swimRead) return 'Reading what swimmers have sent…';
+  const data = typeof REVIEWS === 'undefined' ? null : REVIEWS;
+  if (!data || !data.on) return 'Reviews and notes are not being taken just now.';
+  const sc = reviewScore(reviewRows((data.spots || {})[s.id], reviewsNow(), s.id).filter(r => !r.waiting));
+  const live = typeof visitRows === 'function' ? visitRows((data.visits || {})[s.id], [], s.id, rvToday()).length : 0;
+  const notes = live ? ` ${live === 1 ? 'One note' : `${live} notes`} from a recent visit.` : '';
+  if (sc.pct !== null) return `<span class="fig-k">Would swim here again</span><span class="fig">${sc.pct}%</span>`
+    + `<span class="meter share" aria-hidden="true"><i class="seg on" style="width:${sc.pct}%"></i><i class="seg" style="width:${100 - sc.pct}%"></i></span><span class="say">${sc.yes} of ${sc.n} reviews.${notes}</span>`;
+  if (sc.n) return `<span class="fig-k">Reviews</span><span class="fig">${sc.n}<small>${sc.n === 1 ? 'review' : 'reviews'}</small></span><span class="say">${esc(reviewSentence(sc))}${notes}</span>`;
+  return `<span class="fig-k">Reviews</span><span class="fig words">None yet</span><span class="say">${notes ? notes.trim() : 'Been here? Say whether you would swim here again.'}</span>`;
+}
 function placeHtml() {
   const s = spotOf(route.id), pt = route.point ? POINTS.get(route.id) : null;
   if (!s && route.point) return `${bar(true)}<main id="main" class="home"><section class="opening"><p class="backline"><a href="${link({ view: 'map', day: route.day })}">${IC.back}Map</a></p>
@@ -1341,10 +1424,10 @@ function placeHtml() {
       ${condsHtml(s, day)}
     </div>
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}</div>
-    ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + labHtml(s)), 'record', 'What the level rests on, what has happened here before, and how each figure was tested.')}
-    ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(placeFactsHtml(s))}
+    ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + labHtml(s)), 'record', recordSaid(s))}
+    ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s))}
     ${logHtml(s)}
-    ${foldSec(swimmersHtml(s), 'swimmers', 'What people who have been here say.')}
+    ${foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))}
     ${foot()}
   </main>${tabbar()}`;
 }
@@ -1397,7 +1480,7 @@ function mountRecord(s) {
   el.innerHTML = parts.join('') || '<p class="meta">Nothing is recorded for this place yet.</p>';
   el.querySelectorAll('details').forEach(d => { if (open.includes(d.id || d.className)) d.open = true; });
   slot.replaceWith(el); rec = { key, el };
-  unfold(el.closest('section.sec'));
+  unfold(el.closest('section.sec[data-sec]'));
 }
 
 // Your swims: the swim journal (journal.js), a swimmer's own record, kept on this device and sent nowhere. On a
@@ -1407,7 +1490,7 @@ function mountRecord(s) {
 let jlog = null;   // { id, el }
 const logHtml = s => typeof journalLogBind !== 'function' || !reviewable(s) ? ''
   : `<section class="yourswims" id="yourswims" aria-labelledby="yourswims-h"><h2 id="yourswims-h">Your swims</h2>
-    <p class="sec-lede">A private journal: where and when you swam, and what the forecast showed. Kept on this device only.</p><div id="log-slot"></div></section>`;
+    <p class="sec-said" id="swims-said">${swimsSaid(s)}</p><div id="log-slot"></div></section>`;
 function mountLog(s) {
   const slot = document.getElementById('log-slot'); if (!slot) return;
   if (jlog && jlog.id === s.id) { slot.replaceWith(jlog.el); return; }
@@ -1416,6 +1499,9 @@ function mountLog(s) {
   slot.replaceWith(el); jlog = { id: s.id, el };
   journalLogBind(s, DATA.generated_at);
   el.querySelector('#swam').addEventListener('click', () => countAction('logswim'));
+  // A swim kept: the journal says so under the button, and the count above it is drawn again.
+  new MutationObserver(() => { const f = document.getElementById('swims-said'); if (f) f.innerHTML = swimsSaid(s); })
+    .observe(el.querySelector('#swam-msg'), { childList: true });
 }
 // On Saved: the journal itself and the passport made from it (passport.js), each drawn and redrawn by its own
 // script. One element holds both and is put back when the page is drawn again.
@@ -1425,6 +1511,7 @@ function mountJournal() {
   const slot = document.getElementById('journal-slot'); if (!slot) return;
   if (jsaved) { slot.replaceWith(jsaved); return; }
   const el = document.createElement('div'); el.id = 'journal-body';
+  if (typeof JN_FACE !== 'undefined') JN_FACE = true; if (typeof PP_FACE !== 'undefined') PP_FACE = true;   // each section's figure first
   el.innerHTML = journalCard() + (typeof passportSection === 'function' ? passportSection(DATA.spots) : '');
   slot.replaceWith(el); jsaved = el;
   journalBindSection(); if (typeof passportBind === 'function') passportBind();
@@ -1472,6 +1559,8 @@ function mountSwimmers(s) {
   // (guide.js, class "know"), which asks for one, so the refusal beside it contradicted it (OPPORTUNITIES-2026-12, item 5).
   const done = () => { const w = el.querySelector('.swim-wait'); if (w) w.remove(); if (!el.querySelector('.rv-tile, .know')) el.insertAdjacentHTML('beforeend', '<p class="meta">Reviews and notes are not being taken just now.</p>'); };
   Promise.resolve(typeof reviewsLoad === 'function' ? reviewsLoad() : null).then(() => {
+    swimRead = true; const face = typeof document.querySelector === 'function' && document.querySelector('section[data-sec="swimmers"] > .sec-said');
+    if (face) face.innerHTML = swimmersSaid(s);
     mountReviews(s); if (typeof mountVisits === 'function') mountVisits(s); if (typeof mountIllness === 'function') mountIllness(s);
     setTimeout(done, 400); });
 }
@@ -1518,7 +1607,7 @@ function draw(opts = {}) {
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
     mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
-  unfold(app.querySelector('section.sec.open'));
+  unfold(app.querySelector('section.sec[data-sec].open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); } else jsaved = null;
   if (route.view === 'plan') mountOuting();
   if (key !== lastKey && s && listed(s.id)) countAction('spot', s.id);   // opened, not drawn again
@@ -1570,7 +1659,7 @@ function setDay(d) {
   say(s ? `${P.dayTabs(s, DATA).find(t => t.date === d).said}. The page now shows ${P.headDay(d) === 'today' ? 'today' : P.longDate(d)}.` : `Levels shown for ${P.headDay(d) === 'today' ? 'today' : P.longDate(d)}.`);
 }
 function jump(id) { const el = document.getElementById(id); if (!el) return; openSec(el);
-  const x = el.matches('section.sec.open') && el.querySelector('.sheet-x'); if (x) { x.focus({ preventScroll: true }); return; }   // opened as a sheet
+  const x = el.matches('section.sec[data-sec].open') && el.querySelector('.sheet-x'); if (x) { x.focus({ preventScroll: true }); return; }   // opened as a sheet
   const h = el.querySelector('h2') || el; el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); h.focus({ preventScroll: true }); }
 
 // On a phone the keyboard covers the lower half of the screen, and under the opening the first result began at about
@@ -1612,7 +1701,7 @@ function listSave() {
   const t = document.getElementById('list-said'); if (t) t.textContent = !ok ? 'This browser is not keeping site data, so this lasts only until you close the page.' : made ? `“${shownList(LISTS).name}” is ready. Save on a place's page adds to it.` : `Renamed to “${shownList(LISTS).name}”.`;
 }
 app.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { const sec = app.querySelector('section.sec.open'); if (sec && !e.target.closest('input, textarea, select')) { const h = shutSec(sec); if (h) h.focus(); return; } }
+  if (e.key === 'Escape') { const sec = app.querySelector('section.sec[data-sec].open'); if (sec && !e.target.closest('input, textarea, select')) { const h = shutSec(sec); if (h) h.focus(); return; } }
   if (e.target.id === 'q' && e.key === 'Enter') { const first = app.querySelector('#results a.row'); if (first) { e.preventDefault(); first.click(); } }
   if (e.target.id === 'from' && e.key === 'Enter') { const first = app.querySelector('#offers button'); if (first) { e.preventDefault(); first.click(); } }
   if (e.target.id === 'list-name' && e.key === 'Enter') { e.preventDefault(); listSave(); }
@@ -1628,14 +1717,14 @@ app.addEventListener('click', e => {
   // Before the forecast is read a built page's links are plain links, and each has a page of its own to open.
   if (!DATA || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
   // A click on the dimmed page beside an open sheet (the open section itself, not its tile or its sheet) shuts it.
-  if (e.target.matches && e.target.matches('section.sec.open')) { const h = shutSec(e.target); if (h) h.focus(); return; }
+  if (e.target.matches && e.target.matches('section.sec[data-sec].open')) { const h = shutSec(e.target); if (h) h.focus(); return; }
   const a = e.target.closest('a[href]'), b = e.target.closest('[data-do]');
   if (b) { const act = b.dataset.do;
     if (act === 'jump') { e.preventDefault(); jump(b.dataset.to); return; }
     if (act === 'locate') { locate(() => draw()); return; }
     if (act === 'unlocate') { here = null; hereNote = ''; draw(); return; }
     if (act === 'miles') { miles = Number(b.dataset.miles) || 20; draw(); return; }
-    if (act === 'sec') { const sec = b.closest('section.sec'); if (!sec) return;
+    if (act === 'sec') { const sec = b.closest('section.sec[data-sec]'); if (!sec) return;
       if (sec.classList.contains('open')) { const h = shutSec(sec); if (h) h.focus(); } else { openSec(sec); const x = sec.querySelector('.sheet-x'); if (x) x.focus(); }
       return; }
     if (act === 'near-all' && route.id) { const s = spotOf(route.id), sec = document.getElementById('nearby'), k = b.dataset.k; if (!s || !sec) return;

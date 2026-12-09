@@ -4402,7 +4402,8 @@ because the sections themselves are long.
     colour, as the section's own first line has it. While the list is being read it says so, never "none".
   - Elsewhere: "11 at low risk today within 20 miles".
   - The place: the facts it holds, such as "Rating, last sample, algae, lake level".
-  - The record, the reviews and the exhibits: one fixed sentence each.
+  - The record, the reviews and the exhibits: one fixed sentence each. (Reversed for the record, the place and the
+    reviews on 9 December 2026: "Every tile leads with a figure", below.)
 - **What goes to a section opens it.** The answer's "Compare places nearby" and its button for places at lower risk
   open "Elsewhere" and land on it. So does any link to a part of the page.
 - **What a reader opens stays open** from day to day and place to place, until the page is loaded again.
@@ -5455,3 +5456,67 @@ Chrome with phone emulation, none wider than the screen; by eye on a phone, the 
 `tests/test_lab_build.py` now holds one link back on each exhibit and none on the front page. **Not checked:**
 exhibits 8, 9 and the what-if view on a phone by eye, Safari, a screen reader, and the live build's own data (the
 local build reads the committed files, so some counts differ from the live pages).
+
+## Every tile leads with a figure (9 December 2026)
+
+Ethan, 9 December 2026, on a screenshot of a place's tiles: "this is the kind of thing that just looks like bad
+design, literlaly nonthingness". The record, the place, your swims and the reviews each showed a name and a sentence
+about what was inside, such as "What people who have been here say." This reverses "one fixed sentence each" in "A
+phone's place page as headings" (5 December 2026). It carries the rule of "The app look" (a tile is its name, one
+figure and one line) to the tiles that had no figure, and to Saved and Plan.
+
+### A place's tiles
+- **The record here:** this month's spill days upstream ("28 of 93 days" in December), the twelve months as small
+  columns with this month marked, the years counted and the month with the fewest. Each column is its share against
+  the highest month's, so the year's shape shows even where every share is small. The sheet's own chart keeps its
+  absolute scale.
+  - Without a seasonal record: E. coli at the last sample and how many samples were over 900; then algae at the last
+    check; then "Spill history upstream: Not held for this place", naming SEPA's samples where SEPA holds them.
+  - "No samples, algae checks or spill history" only where the place has no daily forecast at all, so a SEPA place
+    is never told it has no samples.
+- **The place:** the bathing water rating on the four grades, Poor to Excellent, by the Environment Agency or SEPA.
+  Else who can swim: the first sentence of a confirmed rules note or the access note, only when it is a whole
+  sentence about swimming of 90 characters or fewer. Else the count of guide notes and their topics. Else "Who can
+  swim: Not checked here", with "A listing is not a right to swim or a check that it is allowed." A swimmer's
+  unconfirmed suggestion is never the headline.
+- **Your swims:** the count logged here and the last date, or "None logged here yet", and always "Kept on this device
+  only". It changes as soon as a swim is logged.
+- **From swimmers:** the share who would swim here again, on a bar, with the count of reviews; else the count; else
+  "None yet" and the invitation. While the reviews are being read it says so.
+
+### Saved and Plan
+- **Saved's sections are tiles** like a place's: the name small and grey, the figure, one line, then the controls.
+  - Your places: how many are at low risk on the day shown, or "None saved yet" with a Find a place button.
+  - Alerts: On, Off, or why not here (blocked in this browser, the Home Screen app only, not in an app's own
+    browser, the offline copy turned off, not in this browser). With alerts on, how many places they cover.
+  - Find a window: how many saved places have a low-risk day, with how the windows are found folded under the rows.
+  - Share this list: how many places it holds. Swim journal: swims logged and the last one. Water-wise: four
+    questions, or "4 of 4 right" and the day.
+  - Compare keeps its sentence as a caption, since the table under it is the content.
+- The journal, Water-wise and Find a window are the current site's own scripts. The figure is drawn only when the
+  redesign asks (`JN_FACE`, `PP_FACE`, `fwSection(..., { face: true })`), so the current site's words do not change.
+- **Plan with no start** said "Where do you start? Type a town, a village or the first half of a postcode above.",
+  which repeated the search box. The areas with places at low risk are now tiles with their counts ("14 of 20 at low
+  risk today"), under "Or start from an area".
+- Home already led with figures (each area's places and how many are at low risk), so it is unchanged.
+
+### Two faults found on the way
+- **The tile rules caught the journal.** The rules for a shut tile (`section.sec`) and the layer that makes a whole
+  tile its button (`.sec-h::before`) also matched the journal's form, the journal and Water-wise headings, and Find a
+  window, which carry the class `sec` from the current site. On a place's page, "Log a swim" opened a heading with no
+  fields under it: the rule that hides a shut tile's contents came on 5 December (49cb0b51), and the fault was seen in
+  the local preview on 9 December. On Saved, the heading's layer covered "Find a place" and "What turning alerts on
+  sends". Every tile rule and script selector now names `section.sec[data-sec]`, which only `foldSec` gives, and the
+  layer belongs to `button.sec-h`.
+- **No lookbehind.** The first-sentence pick was first written with a lookbehind, which Safari before 16.4 refuses,
+  stopping the whole script. The existing test caught it before it shipped.
+
+### Checked
+In the browser pane at 375 px and 1,280 px: Ullswater, Ilkley, Loch Ness (SEPA), Buttermere, Frensham and Low Force;
+Saved empty and with two places; Plan with no start; logging a swim on a place's page and the count changing.
+`tests/site_preview_tile_faces.test.cjs` and `tests/site_preview_saved_faces.test.cjs` hold the faces, the fallbacks,
+the current site's words unchanged, and the tile rules reaching only the tiles.
+
+### Not checked
+Safari and an iPhone by eye, a screen reader, alerts turned on (the pane blocks notifications), and a place with
+reviews (the live service holds none).
