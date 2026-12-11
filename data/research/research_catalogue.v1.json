@@ -1378,8 +1378,15 @@
   },
   "887": {
    "n": 887,
-   "state": "open",
+   "state": "merged",
    "branch": "research/tank-spill-variant",
+   "branch_exists": true,
+   "date": "2026-12-11"
+  },
+  "891": {
+   "n": 891,
+   "state": "open",
+   "branch": "research/tank-spot-levels",
    "branch_exists": true,
    "date": "2026-12-11"
   }
@@ -4132,11 +4139,11 @@
     "overflows",
     "samples"
    ],
-   "verdict": "Stage 1, 17 Nov 2026, no test: a table of model accounting, 1,414 overflows traced to 89 of the 121 listed spots through 2,099 links, added up from the forecast's own weights. Stage 2, 19 Nov 2026, a season hindcast run once after its statement: the reproduction of CATCH-SIM failed as stated (137 of 139 scores at Cromwheel 2025, every level equal; cause, the export's 0.1-hour rounding of travel times). In 2025, 986 high spot-days, 60% of them depending on no single overflow; the per-overflow figure correlates at 0.18 between 2024 and 2025 and at 0.14 and 0.11 between recorded and modelled spill days. The Ilkley audit statement is written and not run. Tank-aware variant, 11 Dec 2026, two frozen-model reads after their statements: tank-v1 (a storm-tank shift on 30-day rain, fitted on the EA's 2024-25 records at the nine non-UU companies) fails as stated on Thames Water's own alert stream: in 2026 better at 117 tanks by the overflow-resampled interval (Brier 0.00819 against 0.00932) but not by the week-resampled one, and worse in 2023. tank-v0 (a flat tank shift) fails as stated on Wessex and Northumbrian 2022-23: gain 0.4% against a 1% margin, interval spanning zero.",
-   "scope": "An account of the forecast model, not of measured bacteria. The weights are the model's settings, and at 59 unseen river points the production estimate ordered days at 0.376 against 0.355 for rain alone. The season figure covers 15 May to 30 September 2024 and 2025, with EA recorded spill days where usable; no sample is joined, United Utilities' modelled chances are in-sample, and two seasons are a spread, not an interval. No row says an overflow caused a sample result or broke a permit. The Ilkley audit is one seen site with 17 samples in 2026. The tank reads score daily spill days at storm tanks at works on lead-0 archive rain, not samples; Thames 2023 and 2026 and Wessex 2022-23 had been scored before for other models, never by asset type.",
+   "verdict": "Stage 1, 17 Nov 2026, no test: a table of model accounting, 1,414 overflows traced to 89 of the 121 listed spots through 2,099 links, added up from the forecast's own weights. Stage 2, 19 Nov 2026, a season hindcast run once after its statement: the reproduction of CATCH-SIM failed as stated (137 of 139 scores at Cromwheel 2025, every level equal; cause, the export's 0.1-hour rounding of travel times). In 2025, 986 high spot-days, 60% of them depending on no single overflow; the per-overflow figure correlates at 0.18 between 2024 and 2025 and at 0.14 and 0.11 between recorded and modelled spill days. The Ilkley audit statement is written and not run. Tank-aware variant, 11 Dec 2026, two frozen-model reads after their statements: tank-v1 (a storm-tank shift on 30-day rain, fitted on the EA's 2024-25 records at the nine non-UU companies) fails as stated on Thames Water's own alert stream: in 2026 better at 117 tanks by the overflow-resampled interval (Brier 0.00819 against 0.00932) but not by the week-resampled one, and worse in 2023. tank-v0 (a flat tank shift) fails as stated on Wessex and Northumbrian 2022-23: gain 0.4% against a 1% margin, interval spanning zero. Effect on river spot levels, 11 Dec 2026, development (2025 samples and tank rates seen): scaling each tank to its own 2025 recorded rate, a hindsight bound, lowers 9.5% of 2,780 spot-days at 20 Thames and Wessex river spots and raises none, but does not order the bench's 2025 samples better (within-site correlation 0.343 against 0.385 at 5 sites, interval spanning zero). The issuable version, last season's rate, changes nothing and is archived.",
+   "scope": "An account of the forecast model, not of measured bacteria. The weights are the model's settings, and at 59 unseen river points the production estimate ordered days at 0.376 against 0.355 for rain alone. The season figure covers 15 May to 30 September 2024 and 2025, with EA recorded spill days where usable; no sample is joined, United Utilities' modelled chances are in-sample, and two seasons are a spread, not an interval. No row says an overflow caused a sample result or broke a permit. The Ilkley audit is one seen site with 17 samples in 2026. The tank reads score daily spill days at storm tanks at works on lead-0 archive rain, not samples; Thames 2023 and 2026 and Wessex 2022-23 had been scored before for other models, never by asset type. The spot-level read uses 99 samples at 5 Thames and Wessex bathing waters in 2025, all in the bench's seen split.",
    "stage": "development",
    "stage_note": "Two research files with contracts (overflow_ledger.v1.json, overflow_ledger_season.v1.json) and Research Lab exhibit 6 (lab/overflow-ledger/), published on Ethan's request from 25 Nov 2026: stage 1 weights spot by spot, overflows named one catchment at a time, no national list of overflows and no table by company (his decisions of 19 Nov 2026). The season figure is not shown.",
-   "next": "tank-v2, a season-scale dryness term on the tank's level (development: in the three driest seasons read, tanks spilled on about a third as many days relative to production as other overflows), stated and frozen by 31 Jan 2027 and read on the EA's 2026 files for the nine companies (about March 2027). Ethan's decisions on what a page shows stand. The Ilkley audit on or after 2 Dec 2026.",
+   "next": "tank-v2, a season-scale dryness term on the tank's level (development: in the three driest seasons read, tanks spilled on about a third as many days relative to production as other overflows), stated and frozen by 31 Jan 2027, with the added condition that it does not order the bench's river samples worse than production, and read on the EA's 2026 files for the nine companies (about March 2027). Ethan's decisions on what a page shows stand. The Ilkley audit on or after 2 Dec 2026.",
    "records": [
     {
      "doc": "docs/OVERFLOW-LEDGER-2026-11.md",
@@ -4169,13 +4176,18 @@
     {
      "doc": "docs/TANK-SPILL-VARIANT-2026-12.md",
      "quote": "**Verdict: fails as stated** (conditions 1, 2 and 4 fail; minimum data met). Archived as stated. Nothing live changes."
+    },
+    {
+     "doc": "docs/TANK-SPOT-LEVELS-2026-12.md",
+     "quote": "**Verdict: the tank gap changes how high the level reads in a dry summer, not which days it picks out.**"
     }
    ],
    "prs": [
     718,
     727,
     791,
-    887
+    887,
+    891
    ]
   },
   {
