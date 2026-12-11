@@ -6,14 +6,15 @@ build reads the file; it never asks Overpass (the public servers' policy discour
 
 Run it once, and again when places are added or once a year:
 
-    python scripts/make_amenities.py --site path/to/built/site
+    python scripts/make_amenities.py --site path/to/built/site --raw path/to/scratch/overpass
 
 --site is a built copy of the site: the places from data/spots-lite.json and the waters from water/index.json, each
 with its position. Without it the two files are read from swimsignal.co.uk.
 
-Size (11 Dec 2026): 141 places and 906 waters, 1,047 points, asked BATCH at a time: 27 queries. PACE seconds between
-queries (at least 10), and a query takes 5 to 30 s, so about 10 to 20 minutes. A busy server's 429 or 50x is retried
-after 60, 120 and 240 s; then the run stops and writes nothing.
+Size (11 Dec 2026): 141 places and 906 waters, 1,047 points, asked BATCH at a time: 53 queries (four kinds of thing
+per point since the getting-in keys; 40 points a query timed out). PACE seconds between queries (at least 10), and a
+query takes 20 to 60 s, so about 30 to 60 minutes. A busy server's 429 or 50x, or a timeout, is retried after 60, 120
+and 240 s; then the run stops and writes nothing. --raw keeps each answer, so a rerun goes on from where it stopped.
 
 What counts:
 - amenity=toilets and amenity=parking, as a node, a way or a relation (a way's or relation's middle is its position).
@@ -23,6 +24,14 @@ What counts:
   row of garages is not a car park.
 - Within REACH_M of the point, in a straight line to the mapped position; the nearest KEEP of each kind. Two of a kind
   within MERGE_M of each other count once (a car park drawn in parts, or the two sides of a toilet block).
+
+What counts for getting in (DESIGN.md, "Accessible toilets and disabled parking from OpenStreetMap"), each kept apart
+from the nearest three, since the nearest accessible toilet is often not one of them:
+- `wc`: the nearest public toilet mapped wheelchair=yes or designated, within REACH_M.
+- `badge`: the nearest disabled parking within REACH_M: a public car park with capacity:disabled above 0 (or yes), or
+  a disabled bay (parking_space=disabled) not mapped private.
+- `edge`: up to KEEP beaches, slipways, bathing places and swimming areas within EDGE_M that carry a wheelchair tag
+  (yes, limited or no), as mapped. One with no tag is left out: a missing tag says nothing either way.
 """
 
 from __future__ import annotations
@@ -40,11 +49,14 @@ REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "data" / "raw" / "amenities.json"
 OVERPASS = "https://overpass-api.de/api/interpreter"
 LIVE = "https://swimsignal.co.uk/"
-REACH_M, KEEP, MERGE_M = 1000, 3, 60
-BATCH, PACE = 40, 12
+REACH_M, KEEP, MERGE_M, EDGE_M = 1000, 3, 60, 500
+BATCH, PACE = 20, 12
 OPEN = {"", "yes", "public", "permissive"}
 NOT_A_CAR_PARK = {"street_side", "lane", "on_kerb", "half_on_kerb", "shoulder", "garage_boxes", "carports"}
-TAGS = ("name", "fee", "wheelchair", "seasonal")
+TAGS = ("name", "fee", "wheelchair", "seasonal", "capacity:disabled")
+EDGE = {"beach": ("natural", "beach"), "slipway": ("leisure", "slipway"), "bathing place": ("leisure", "bathing_place"),
+        "swimming area": ("leisure", "swimming_area")}
+WC = {"yes", "designated"}
 HEAD = {"User-Agent": "osm-amenities-extract/1.0"}
 
 
@@ -68,20 +80,35 @@ def points(site: str | None) -> tuple[dict, dict]:
 
 
 def query(batch: list[tuple[float, float]]) -> str:
-    each = "".join(f'nwr[amenity~"^(toilets|parking)$"](around:{REACH_M},{la:.5f},{lo:.5f});' for la, lo in batch)
-    return f"[out:json][timeout:180];({each});out center tags qt;"
+    each = "".join(f'nwr[amenity~"^(toilets|parking)$"](around:{REACH_M},{la:.5f},{lo:.5f});'
+                   f'nwr[parking_space=disabled](around:{REACH_M},{la:.5f},{lo:.5f});'
+                   f'nwr[natural=beach][wheelchair](around:{EDGE_M},{la:.5f},{lo:.5f});'
+                   f'nwr[leisure~"^(slipway|bathing_place|swimming_area)$"][wheelchair](around:{EDGE_M},{la:.5f},{lo:.5f});'
+                   for la, lo in batch)
+    return f"[out:json][timeout:240];({each});out center tags qt;"
+
+
+def spaces(x: dict) -> int | bool:
+    """Disabled spaces a car park's capacity:disabled says it has: a count, True for "yes", else 0."""
+    v = str(x.get("capacity:disabled") or "").strip().lower()
+    return True if v == "yes" else int(v) if v.isdigit() else 0
 
 
 def ask(q: str) -> list[dict]:
     data = urllib.parse.urlencode({"data": q}).encode()
     for wait in (60, 120, 240, None):
         try:
-            with urllib.request.urlopen(urllib.request.Request(OVERPASS, data=data, headers=HEAD), timeout=240) as r:
+            with urllib.request.urlopen(urllib.request.Request(OVERPASS, data=data, headers=HEAD), timeout=300) as r:
                 return json.load(r)["elements"]
         except urllib.error.HTTPError as e:
             if e.code not in (429, 502, 503, 504) or wait is None:
                 raise
-            print(f"  Overpass {e.code}: waiting {wait} s")
+            print(f"  Overpass {e.code}: waiting {wait} s", flush=True)
+            time.sleep(wait)
+        except TimeoutError:
+            if wait is None:
+                raise
+            print(f"  Overpass timed out: waiting {wait} s", flush=True)
             time.sleep(wait)
     raise SystemExit("Overpass did not answer")
 
@@ -89,8 +116,13 @@ def ask(q: str) -> list[dict]:
 def usable(el: dict) -> dict | None:
     """The element as {kind, lat, lon, ...TAGS}, or None if it is not a public toilet or car park."""
     t = el.get("tags") or {}
-    kind = t.get("amenity")
-    if kind not in ("toilets", "parking") or (t.get("access") or "").strip().lower() not in OPEN:
+    kind, what = t.get("amenity"), None
+    if kind not in ("toilets", "parking"):
+        kind = "bay" if t.get("parking_space") == "disabled" else None
+    if kind is None and t.get("wheelchair"):
+        what = next((w for w, (k, v) in EDGE.items() if t.get(k) == v), None)
+        kind = "edge" if what else None
+    if kind is None or (t.get("access") or "").strip().lower() not in OPEN:
         return None
     if kind == "parking" and (t.get("parking") or "").strip().lower() in NOT_A_CAR_PARK:
         return None
@@ -98,16 +130,20 @@ def usable(el: dict) -> dict | None:
                                                                      (el.get("center") or {}).get("lon"))
     if at[0] is None:
         return None
-    return {"kind": kind, "lat": round(at[0], 5), "lon": round(at[1], 5),
+    return {"kind": kind, "lat": round(at[0], 5), "lon": round(at[1], 5), **({"what": what} if what else {}),
             **{k: " ".join(str(t[k]).split()) for k in TAGS if t.get(k)}}
 
 
-def nearest(at: tuple[float, float], items: dict, kind: str) -> list[list]:
-    """[[osm id, metres], ...]: the nearest KEEP of a kind within REACH_M, one per MERGE_M."""
-    found = sorted((metres(at, (x["lat"], x["lon"])), k) for k, x in items.items() if x["kind"] == kind)
+def nearest(at: tuple[float, float], items: dict, kind: str | tuple, keep: int = KEEP, reach: int = REACH_M,
+            which=None) -> list[list]:
+    """[[osm id, metres], ...]: the nearest `keep` of a kind (or kinds), passing `which`, within `reach`, one per
+    MERGE_M."""
+    kinds = (kind,) if isinstance(kind, str) else kind
+    found = sorted((metres(at, (x["lat"], x["lon"])), k) for k, x in items.items()
+                   if x["kind"] in kinds and (which is None or which(x)))
     out: list[list] = []
     for m, k in found:
-        if m > REACH_M or len(out) == KEEP:
+        if m > reach or len(out) == keep:
             break
         if any(metres((items[k]["lat"], items[k]["lon"]), (items[o]["lat"], items[o]["lon"])) < MERGE_M for o, _ in out):
             continue
@@ -115,25 +151,57 @@ def nearest(at: tuple[float, float], items: dict, kind: str) -> list[list]:
     return out
 
 
+def access(at: tuple[float, float], items: dict) -> dict:
+    """A point's getting-in keys: wc, badge and edge, each [[osm id, metres], ...]."""
+    return {"wc": nearest(at, items, "toilets", 1, which=lambda x: x.get("wheelchair") in WC),
+            "badge": nearest(at, items, ("parking", "bay"), 1, which=lambda x: x["kind"] == "bay" or bool(spaces(x))),
+            "edge": nearest(at, items, "edge", reach=EDGE_M)}
+
+
+def found(at: tuple[float, float], items: dict) -> dict:
+    """A point's whole entry: the nearest toilets and car parks, then the getting-in keys."""
+    return {"toilets": nearest(at, items, "toilets"), "parking": nearest(at, items, "parking"), **access(at, items)}
+
+
+def elements(batches: list, raw: Path | None) -> list[dict]:
+    """Every element Overpass returns for the batches. With --raw, each batch's answer is kept there (b000.json and so
+    on) and a folder that already holds answers is read instead of asking again, so a run that stopped can go on."""
+    out: list[dict] = []
+    asked = 0
+    for i, b in enumerate(batches):
+        f = raw / f"b{i:03d}.json" if raw else None
+        if f and f.exists():
+            out += json.loads(f.read_text())
+            continue
+        if asked:
+            time.sleep(PACE)
+        got = ask(query(b))
+        asked += 1
+        if f:
+            f.write_text(json.dumps(got))
+        out += got
+        print(f"  {i + 1}/{len(batches)}: {len(got)} elements", flush=True)
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", help="a built copy of the site, for the places' and waters' positions")
+    ap.add_argument("--raw", type=Path, help="a folder to keep Overpass's answers in, and to read them from on a rerun")
     args = ap.parse_args()
+    if args.raw:
+        args.raw.mkdir(parents=True, exist_ok=True)
     spots, waters = points(args.site)
     every = list(spots.values()) + list(waters.values())
     batches = [every[i:i + BATCH] for i in range(0, len(every), BATCH)]
     print(f"{len(spots)} places, {len(waters)} waters: {len(batches)} queries, {PACE} s apart")
     items: dict[str, dict] = {}
-    for i, b in enumerate(batches):
-        if i:
-            time.sleep(PACE)
-        for el in ask(query(b)):
-            x = usable(el)
-            if x:
-                items[f'{el["type"][0]}{el["id"]}'] = x
-        print(f"  {i + 1}/{len(batches)}: {len(items)} toilets and car parks so far")
-    near = {group: {k: {"toilets": nearest(at, items, "toilets"), "parking": nearest(at, items, "parking")}
-                    for k, at in sorted(where.items())} for group, where in (("spots", spots), ("waters", waters))}
+    for el in elements(batches, args.raw):
+        x = usable(el)
+        if x:
+            items[f'{el["type"][0]}{el["id"]}'] = x
+    near = {group: {k: found(at, items) for k, at in sorted(where.items())}
+            for group, where in (("spots", spots), ("waters", waters))}
     used = {k for g in near.values() for v in g.values() for kind in v.values() for k, _ in kind}
     OUT.write_text(json.dumps({
         "made_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -151,6 +219,9 @@ def main() -> None:
         print(f"{group}: {sum(1 for v in got.values() if v['toilets'] or v['parking'])} of {len(got)} with a toilet or "
               f"car park within {REACH_M} m ({sum(1 for v in got.values() if v['toilets'])} toilets, "
               f"{sum(1 for v in got.values() if v['parking'])} car parks)")
+        print(f"  getting in: {sum(1 for v in got.values() if v['wc'])} with an accessible toilet and "
+              f"{sum(1 for v in got.values() if v['badge'])} with disabled parking within {REACH_M} m, "
+              f"{sum(1 for v in got.values() if v['edge'])} with a beach or slipway's wheelchair tag within {EDGE_M} m")
     print(f"-> {OUT.relative_to(REPO)} ({OUT.stat().st_size / 1e3:.0f} kB)")
 
 
