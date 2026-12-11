@@ -69,7 +69,7 @@ def test_rain_now_from_the_click_anywhere_squares(tmp_path):
     pts = {"a": [54.66467, -1.18604], "b": [50.11, -5.52], "c": [52.0, 1.0]}
     assert rain_history.attach_live(snap, days, pts) == 2
     a = rain_history.now_line(snap["sites"][0], snap["rain_history"]["rule"])
-    assert a == ("Rain here in the 2 days to midday on 2026-11-25: 14.2 mm (forecast service, this build). "
+    assert a == ("Rain here in the 2 days to midday on 25 Nov: 14.2 mm (forecast service, this build). "
                  "That is as wet as the after-rain samples above.")
     assert "as dry as the dry-day samples" in rain_history.now_line(snap["sites"][1])
     assert rain_history.now_line(snap["sites"][2]) is None
@@ -162,7 +162,7 @@ def test_directory_cards_take_todays_rain_from_the_nearest_cached_cell(tmp_path)
     near = snap["sites"][4]["rain_now"]
     assert 1 <= near["km"] <= 10, "a neighbouring square within 10 km is named as a point away"
     assert "rain_now" not in snap["sites"][3], "no past samples by rain, no line"
-    assert rain_history.now_line(snap["sites"][0]) == ("Rain here in the 2 days to midday on 2026-11-28: 12 mm "
+    assert rain_history.now_line(snap["sites"][0]) == ("Rain here in the 2 days to midday on 28 Nov: 12 mm "
                                                        "(forecast service, fetched 28 Nov 06:00). That is as wet as the after-rain samples above.")
     assert rain_history.now_line(snap["sites"][4]).startswith(f"Rain at a point {near['km']} km away in the 2 days")
     assert "samples above" not in rain_history.now_line(snap["sites"][0], groups=False), "no groups without samples"
@@ -179,7 +179,7 @@ def test_scottish_and_missing_english_cards(tmp_path):
     from dipcast import scotland
     html = scotland.render({"fetched_at": "2026-11-28T10:00:00+00:00", "sites": [{**scot["sites"][0], "name": "Luss Bay",
                             "page": "https://bathingwaters.sepa.org.uk/x", "rating": None}]})
-    assert "Rain here in the 2 days to midday on 2026-11-28: 12 mm" in html and "samples above" not in html
+    assert "Rain here in the 2 days to midday on 28 Nov: 12 mm" in html and "samples above" not in html
     eng = {"sites": [{"id": "a", "rain_history": DOC["sites"]["a"], "rain_now": {"mm": 1.0, "date": "2026-11-28"}},
                      {"id": "b", "rain_history": DOC["sites"]["a"]}]}
     pts = {"a": [56.1, -4.6], "b": [56.1, -4.6]}
