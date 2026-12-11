@@ -447,6 +447,10 @@ const kmSaid = km => km < 0.1 ? 'Here' : `${num(km, km < 10 ? 1 : 0)} km`;
 // waypoints to move to. `up` is data/upstream/<id>.json's list, `detail` data/spot/<id>.json (its ten heaviest
 // overflows carry the forecast's chance of a spill on each day); either may be missing, and the line says what it has.
 // `iso` picks the day whose chance each overflow shows.
+// The listed river places below a place, [[id, km]]: the build's river order (stretches.py `river_below`), which keeps a
+// place the forecast traces from a main channel; a paddle's finishes (`downstream`) leave that place out. Older files
+// have only `downstream`.
+const riverBelow = p => (p && (p.river_below || p.downstream)) || [];
 function riverLine(s, up, detail, spots, nowMs, iso = null) {
   const extra = new Map(((detail || {}).contributors || []).map(c => [c.site_id, c]));
   const source = Array.isArray(up) && up.length ? up : ((detail || {}).contributors || []);
@@ -460,9 +464,9 @@ function riverLine(s, up, detail, spots, nowMs, iso = null) {
       chance: Array.isArray(c.p_spill_days) && !isNil(c.p_spill_days[di]) ? c.p_spill_days[di] : null, upgrade: c.upgrade || null };
   });
   const byId = new Map((spots || []).map(p => [p.id, p])), day = iso || today();
-  const above = (spots || []).filter(p => p.id !== s.id && (p.downstream || []).some(([id]) => id === s.id))
-    .map(p => ({ kind: 'place', id: p.id, km: p.downstream.find(([id]) => id === s.id)[1], name: p.name, level: levelWords(dayLevel(p, day)), cls: cls(dayLevel(p, day)) }));
-  const below = (s.downstream || []).filter(([id]) => byId.has(id)).map(([id, km]) => { const p = byId.get(id);
+  const above = (spots || []).filter(p => p.id !== s.id && riverBelow(p).some(([id]) => id === s.id))
+    .map(p => ({ kind: 'place', id: p.id, km: riverBelow(p).find(([id]) => id === s.id)[1], name: p.name, level: levelWords(dayLevel(p, day)), cls: cls(dayLevel(p, day)) }));
+  const below = riverBelow(s).filter(([id]) => byId.has(id)).map(([id, km]) => { const p = byId.get(id);
     return { id, km, name: p.name, level: levelWords(dayLevel(p, day)), cls: cls(dayLevel(p, day)) }; }).sort((a, b) => a.km - b.km);
   for (const p of above) p.kmSaid = kmSaid(p.km);
   const items = [...overflowsList, ...above].sort((a, b) => a.km - b.km || (a.kind === 'place' ? -1 : 1));
@@ -576,7 +580,7 @@ function daysNear(spots, from, dates, miles = 20) {
 
 // ------------------------------------------------------------------------------------------------ the waters, for browsing
 // The listed places of one area, grouped by their water: a river's places in order from the top of the river down
-// (from each place's `downstream` list), a lake's together, and the rest one by one.
+// (from each place's `river_below` list, riverBelow), a lake's together, and the rest one by one.
 function waters(spots, iso) {
   const groups = new Map();
   for (const p of spots) { const key = p.river || (/^(.*?)(?:,| at | in )/.exec(p.name) || [])[1] || p.name;
@@ -588,7 +592,7 @@ function waters(spots, iso) {
     const ids = new Set(ps.map(p => p.id)), byId = new Map(ps.map(p => [p.id, p])), memo = new Map();
     const below = p => { if (memo.has(p.id)) return memo.get(p.id);
       const seen = new Set(); memo.set(p.id, seen);
-      for (const [id] of p.downstream || []) if (ids.has(id) && id !== p.id) { seen.add(id); for (const x of below(byId.get(id))) seen.add(x); }
+      for (const [id] of riverBelow(p)) if (ids.has(id) && id !== p.id) { seen.add(id); for (const x of below(byId.get(id))) seen.add(x); }
       return seen; };
     const sorted = [...ps].sort((a, b) => below(b).size - below(a).size || a.name.localeCompare(b.name));
     // Said to be in order only where each place leads to the next: a river whose places are too far apart to link is not.
@@ -752,7 +756,7 @@ function queryFor(r) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, areas, tally, findSpots, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, areas, tally, findSpots, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;
