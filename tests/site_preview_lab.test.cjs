@@ -50,6 +50,38 @@ test('a place lists the exhibits that hold its record, each opened on it', () =>
   assert.equal(page.split('id="lab-exhibits"').length, 2);
 });
 
+test('a lake with a satellite pass gets a Research Lab tile that leads with it, and the exhibits move into its sheet', () => {
+  const lab = {lake: 'bw-ukd1203-45625', bw: 'ukd1203-45625', ws: 'windermere', lt: true, aw: 'ukd1203-45625',
+    sat: {date: '2026-09-30', ndci: -0.04, exp: false}, checks: [23, 125, '2020', '2026'], samples: [57, 3]};
+  const out = built([place('bw-ukd1203-45625', {kind: 'lake', location: {mode: 'lake'}})],
+    {'bw-ukd1203-45625': {id: 'bw-ukd1203-45625', contributors: [], lab}});
+  const page = out.spots['bw-ukd1203-45625'];
+  const tile = page.slice(page.indexOf('data-sec="lab"'), page.indexOf('id="place"'));
+  assert.match(tile, /<h2 id="labx-h"><button type="button" class="sec-h"[^>]*>Research Lab<\/button><\/h2>/);
+  assert.match(tile, /<span class="fig-k">Satellite, last clear pass<\/span><span class="fig words">30 Sept?<\/span>/);
+  assert.match(tile, /Not a test for algae toxins\./);
+  assert.match(tile, /Last clear pass 30 Sept?: index −0\.04, on a scale from −1 to 1\./);
+  assert.match(tile, /The Environment Agency&#39;s sampler saw algae on 23 of 125 visits, 2020 to 2026\./);
+  assert.match(tile, /57 E\. coli samples here, 3 over 900/);
+  assert.equal(page.split('id="lab-exhibits"').length, 2, 'once: in the tile, not also in the record');
+  assert.ok(page.indexOf('data-sec="record"') < page.indexOf('data-sec="lab"') && page.indexOf('data-sec="lab"') < page.indexOf('id="place"'));
+});
+
+test('a lake with algae checks and no clear pass leads with the checks; a river keeps the exhibits in the record', () => {
+  const out = built([place('l', {kind: 'lake'}), place('r')],
+    {l: {id: 'l', lab: {aw: 'x', checks: [0, 65, '2024', '2026']}}, r: {id: 'r', lab: {bw: 'x', samples: [10, 2]}}});
+  assert.match(out.spots.l, /<span class="fig-k">Algae seen by the sampler<\/span><span class="fig">0<small>of 65 visits<\/small><\/span>/);
+  assert.doesNotMatch(out.spots.r, /data-sec="lab"/);
+  assert.match(out.spots.r, /<h3 id="labx-h">Explore the evidence<\/h3>/);
+  assert.match(out.spots.r, /10 E\. coli samples here, 2 over 900/);
+});
+
+test('a place whose overflows exhibit 2 never traced (the Scotland trial) is not sent to it', () => {
+  const out = built([place('scot')], {scot: {id: 'scot', lab: {op: false}}});
+  assert.doesNotMatch(out.spots.scot, /lab\/pollution\//);
+  assert.match(out.spots.scot, /No Research Lab exhibit holds a record for this spot yet\./);
+});
+
 test('a place no exhibit holds is told so, and one with no overflow upstream has no exhibit 2', () => {
   const out = built([place('quiet', {upstream_summary: {overflows: 0}, days: []})], {quiet: {id: 'quiet'}});
   assert.match(out.spots.quiet, /No Research Lab exhibit holds a record for this spot yet\./);
