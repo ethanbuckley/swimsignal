@@ -20,7 +20,7 @@ from html import escape, unescape
 from pathlib import Path
 
 from dipcast import (coastal, coastal_spills, ireland, lifeguards, northern_ireland, rain_history, scotland, sea_temp, tide_gauge,
-                     tide_stream, typical, wales)
+                     tide_stream, typical, wales, wavenet)
 from dipcast.coastal import when
 from dipcast.profile import share_tags
 
@@ -423,6 +423,9 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
     guard = lifeguards.pick(at, nation)
     guards = lifeguards.section(guard, miles_said(at, lifeguards.unit_place(guard)) if guard else "",
                                 fetched_day(lifeguards.read().get("fetched_at")))
+    # The nearest Cefas wave buoy's latest reading, named as the buoy's sea (wavenet.py); none when the feed is down.
+    buoy = wavenet.pick(at, nation)
+    waves = wavenet.section(buoy, miles_said(at, (buoy["reading"]["lat"], buoy["reading"]["lon"])) if buoy else "")
     out = [f'<h1>{escape(site["name"])}</h1>',
            f'<p class="dateline">{"Bathing water" if designated(nation, site) else "Monitored water"} in '
            f'{escape(n["place"])} · not forecast by SwimSignal</p>',
@@ -435,6 +438,7 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
            '<ul class="lines">' + "".join(f"<li>{x}</li>" for x in lines(nation, site, snapshot) if x != own) + '</ul>',
            *history_html(nation, site, history),
            *guards,
+           *waves,
            *gauge_times,
            *tide,
            *spills,

@@ -142,5 +142,34 @@ const LAB = (() => {
   const site = () => (document.querySelector('.top .brand') || {}).href || 'https://swimsignal.co.uk/';
   const spotURL = id => new URL(`spot/${encodeURIComponent(id)}/`, site()).href;
 
-  return { esc, day, noteW, dots, loadOutline, drawMap, answer, failed, spotURL, credit: () => OUTLINE && OUTLINE.credit };
+  // ---------------------------------------------------------------- the places an exhibit holds
+  // places.json (build_site.write_lab_places, a site build only): every listed place each exhibit holds. On an exhibit,
+  // "Places in this exhibit" before the pager: the count, then each place linked to its forecast and to the exhibit
+  // opened on it. Run from the repository there is no file, and nothing is shown. The Lab's root is the crumb's link.
+  let PLACES = null;
+  const labRoot = () => { const c = document.querySelector('.crumb a'); return c ? c.href : new URL('./', location.href).href; };
+  async function placesDoc(root = labRoot()) {
+    if (PLACES) return PLACES;
+    try { const r = await fetch(new URL('places.json', root)); if (r.ok) PLACES = await r.json(); } catch { /* no file: nothing shown */ }
+    return PLACES;
+  }
+  async function places() {
+    const pager = document.querySelector('nav.pager'), crumb = document.querySelector('.crumb a');
+    if (!pager || !crumb) return;
+    const root = labRoot(), folder = location.href.slice(root.length).split(/[/#?]/)[0];
+    const doc = await placesDoc(root), rows = doc && doc.exhibits && doc.exhibits[folder];
+    if (!rows || !rows.length) return;
+    const sec = document.createElement('section');
+    sec.className = 'places-in';
+    sec.setAttribute('aria-labelledby', 'places-in-h');
+    sec.innerHTML = `<h2 id="places-in-h">${rows.length} ${rows.length === 1 ? 'place' : 'places'} in this exhibit</h2>`
+      + `<p class="meta">Each name opens that place's forecast for today. "Here" shows the place in this exhibit.</p>`
+      + `<ul>${rows.map(([id, name, href]) => `<li><a href="${esc(spotURL(id))}">${esc(name)}</a>${href.includes('#') ? ` <a class="here" href="${esc(new URL(href, root).href)}" aria-label="${esc(name)} in this exhibit">Here</a>` : ''}</li>`).join('')}</ul>`;
+    pager.before(sec);
+    // a link to this page with another place's hash: the exhibit reads its hash once, so load it afresh
+    sec.addEventListener('click', e => { const a = e.target.closest('a.here'); if (a) { e.preventDefault(); location.href = a.href; location.reload(); } });
+  }
+  places();
+
+  return { esc, day, noteW, dots, loadOutline, drawMap, answer, failed, spotURL, placesDoc, credit: () => OUTLINE && OUTLINE.credit };
 })();
