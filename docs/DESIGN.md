@@ -5520,3 +5520,65 @@ the current site's words unchanged, and the tile rules reaching only the tiles.
 ### Not checked
 Safari and an iPhone by eye, a screen reader, alerts turned on (the pane blocks notifications), and a place with
 reviews (the live service holds none).
+
+## A polish pass on the live site (11 December 2026)
+
+A check of the live site at 375 x 812 and 1,440 x 900 shortly after midnight on 11 December: home, a river place
+(Wharfe at Cromwheel, Ilkley), a lake place (Windermere, Waterhead), a beach's water page (Brighton Central), the
+map, Plan, Saved (empty and with two places), About and the Lab. No page was wider than the screen, no load moved
+the layout, and the 122 internal links on those pages answered. Five small faults are fixed; nothing is restyled.
+
+- **The day control has as many columns as days** (**new**). From midnight until the next build the forecast holds
+  four days, and the strip kept a fifth, empty column on home, a place, the map, Plan and Saved. It now shares its
+  width between the days it has. Five days look as before.
+- **Plan's box says "Town, village or postcode"** (**new**). "Start from a town, village or postcode" was cut to
+  "postc" on a phone. The label a screen reader hears is unchanged ("Where you start: a town, a village or a
+  postcode"), and "Start from where I am" sits under it.
+- **A Plan area tile's words wrap as one line under the count** (**new**). At three tiles to a row "at low risk
+  today" broke over two lines spaced for the 30 px figure. The figure and words are the same (**already decided**:
+  "Every tile leads with a figure", 9 December 2026).
+- **"Behind the level"'s scale reads Low, Moderate, High, Very high** (**new**), capitalised as the answer card's
+  scale and the place tile's rating scale are. It was the only lower-case scale on the page.
+- **A lake's page asks for no spill map files** (**new**). The build writes none for a lake (`plume.py`), so each of
+  the 48 lake pages logged a 404 in the console. The section was already absent there (**already decided**: "The
+  spill map", PLUME-MAP-2026-10).
+- **The spill map's foot no longer says "Every counted overflow upstream had a current reading" beside grey rings**
+  (**new**). On Ilkley the map drew two overflows with no current reading and said so over the map, then this sentence
+  under it. The sentence now shows only where no ring is drawn. No other word of the map changes.
+
+Not fixed, and why:
+
+- **The beach page lists yesterday's tide times after midnight** ("Thu 10 Dec: high water about 11:45" on Friday). The
+  rows are written by the build; hiding past rows needs a script on a prose page. Next build corrects it.
+- **Saved's "Find a window" says "No day in the next five"** when four remain after midnight. Those are the current
+  site's own script (`findwindow.js`), which this pass leaves alone.
+- **The Lab marks no tab in the phone bar.** About is marked on About's pages only (**already decided**: "The foot,
+  the menus and the pages, cut").
+- **Saved and Plan use about two thirds of the 1,120 px frame at 1,440 px.** A layout question, not a fault.
+
+Checked: before and after shots from `scripts/preview_redesign.py` on the build of 10 December 23:00 UTC, at both
+sizes; `node --test tests/*.cjs`.
+
+## RNLI lifeguards on a beach's page (11 December 2026)
+
+A beach's water page in England, Wales, Scotland and Northern Ireland gets a "Lifeguards" section, from the RNLI's own
+list of its lifeguard units ([DATA-SOURCES-2026-12](DATA-SOURCES-2026-12.md)). `src/dipcast/lifeguards.py`.
+
+- **The section** (**new**), after "On record for this water" and before the tide times. It leads with the answer in
+  bold: "RNLI lifeguards in season." where a unit is within 0.5 km of the sampling point, or "No RNLI lifeguards
+  listed here." with the nearest unit within 5 miles, named, with its distance in miles and a compass point
+  (**already decided**: `miles_said`, as Nearby and the tide times say it). Further than 5 miles, no section.
+- **No dates of our own** (**new**). The RNLI's list has none, so the page links the RNLI's page for the unit for the
+  dates and hours, and says lifeguards are not on duty all year. "Swim between the red and yellow flags" is the RNLI's
+  standard advice for when they are.
+- **No claim past the list** (**already decided**: "a forecast, not a water test", and Official advice). The small line
+  says council and club lifeguards are not on the RNLI's list, and that a lifeguard is not a water test. Nothing is
+  called safe.
+- **Ireland gets no section** (**new**): the RNLI runs no lifeguards in the Republic. Galway County Council's hours
+  (CC BY 4.0) are the next step there.
+- **The licence line in the section** (**new**): "Contains Open Data licensed under the GIS Open Data Licence", linked,
+  as the licence asks, and the same line in Terms' data credits. The unit's name is shown as the RNLI gives it.
+
+Checked: three pages rebuilt from the live build of 10 December (Swanpool, nearest unit Gyllyngvase; Sennen and
+Exmouth, units at the beach), at 375 px and 1,440 px in headless Chrome. Not checked: Scottish and Northern Irish
+pages by eye, Safari, a screen reader.

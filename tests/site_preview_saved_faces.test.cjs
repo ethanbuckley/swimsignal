@@ -69,5 +69,5 @@ test('Plan with no start shows the areas as tiles with their counts, not a sente
   const fn = JS.slice(JS.indexOf('function planResultsHtml'), JS.indexOf('if (f.here && !here)'));
   assert.ok(!/Where do you start\?|Type a town, a village/.test(fn));
   assert.match(fn, /<h2>Or start from an area<\/h2><ul class="starts">/);
-  assert.match(fn, /<span class="fig">\$\{a\.low\} of \$\{a\.total\}<small>at low risk \$\{esc\(when\)\}<\/small><\/span>/);
+  assert.match(fn, /<span class="fig">\$\{a\.low\} of \$\{a\.total\} <small>at low risk \$\{esc\(when\)\}<\/small><\/span>/);
 });
