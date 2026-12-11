@@ -5634,3 +5634,46 @@ list of its lifeguard units ([DATA-SOURCES-2026-12](DATA-SOURCES-2026-12.md)). `
 Checked: three pages rebuilt from the live build of 10 December (Swanpool, nearest unit Gyllyngvase; Sennen and
 Exmouth, units at the beach), at 375 px and 1,440 px in headless Chrome. Not checked: Scottish and Northern Irish
 pages by eye, Safari, a screen reader.
+
+## Getting there: the nearest bus stop and station (11 December 2026)
+
+A forecast place's page gets a "Getting there" tile after The place: the nearest bus stop and railway station, from
+NaPTAN, the Department for Transport's list of every stop (Open Government Licence v3.0). Code:
+`scripts/make_getting_there.py` (cuts `data/raw/getting_there.json` once), `src/dipcast/getting_there.py` (into the
+place's own file), `preview/app.js` (`getThereSaid`, `getThereHtml`).
+
+What was already decided, and how this fits it:
+
+- **The practical guide's "Bus and train" topic** (**already decided**, "Bus and train", 30 October 2026, in the guide
+  section above): facts from an operator's or a council's own page, shown in The place under "Getting there and getting
+  in". They stay there. This tile does not repeat them; where a guide has them, its sheet says how many and where
+  (**new**). A guide's note says a bus runs; NaPTAN says only that a stop exists.
+- **The arrival guide** (prototype, `?arrive=1`, docs/ARRIVAL-GUIDE-2026-10.md) keeps "Getting there" as its first step
+  from the guide's facts. Not changed. The tile's name is the same words because it answers the same first question.
+- **A place's tiles lead with a figure** (**already decided**, "Every tile leads with a figure", 9 December 2026).
+
+New:
+
+- **The face**: "Nearest bus stop", the distance as the figure ("70 m", "1.3 miles"), then the stop and its place and
+  the nearest station: "Red Lion Hotel, Burnsall. Station 6.8 miles: Skipton." No bus stop within 3 km: the station
+  leads. Neither: "None near", with both reaches. Under a mile in metres to the nearest 10; from a mile, miles (one
+  decimal under 10), as the site says distances elsewhere.
+- **The sheet**: up to three bus stops (one per name: a road's two sides share one) and two stations, each with its
+  distance and an "On a map" link (OpenStreetMap, as the guide's facts have). A stop's direction is said where NaPTAN
+  gives one ("southbound"); "opp", "o/s" and "adj" are left out, since they need a landmark the list does not give.
+  Then: "A stop here is one that exists, not a bus or train that runs: check the times with Traveline (Traveline
+  Scotland in Scotland) or the operator before you go. A straight line is not a route: the way may cross private land,
+  a river or a road with no path." And the credit.
+- **Which stops**: active only. Bus: on-street stops and bus station bays, not flexible zones or hail-and-ride
+  sections. Rail: station entrances. Heritage railways' stations are in NaPTAN too and are not told apart.
+- **The reaches**: bus stops within 3 km (about 40 minutes' walk; 136 of 141 places have one, the other five are 3.3
+  to 6.1 km out), stations within 25 km (137 of 141; the other four 25.4 to 36.5 km). The reasons are in the script's
+  opening note.
+- **Distances are straight lines** from where the place is marked, said in the sheet's first line. Windermere's
+  Lakeside YMCA shows Windermere station 6.0 miles off, across the lake: the caveat is the answer to that.
+- **Not in the list every view loads**: in the place's own file, so the home list does not grow.
+
+Checked: Burnsall, Windermere Lakeside YMCA, Port Meadow and Dores (Loch Ness) at 375 px and 1,440 px, tile and sheet,
+on the preview server with the live build's data of 10 December and the stops added to each place's file; no console
+errors. `tests/site_preview_getting_there.test.cjs`, `tests/test_getting_there.py`. Not checked: Safari, a screen
+reader, a place with transport notes in its guide by eye (the test holds the pointer's words).
