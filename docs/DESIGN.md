@@ -5666,3 +5666,32 @@ Checked: three pages rebuilt from the live build of 10 December with the feed re
 (Bournemouth Pier and Poole Bay; Formby and Liverpool Bay; Bracelet Bay and Scarweather), at 375 px and 1,440 px in
 headless Chrome; the block gone with the browser's clock moved four hours on. Not checked: Safari, a screen reader,
 a reader with scripts off (they see the reading with its time and date).
+
+## The prose pages and the Lab, checked against each other (11 December 2026)
+
+An audit of About, Accuracy, For organisations, Coverage, Terms, Privacy, Data credits, Feedback, Support, the 404
+page and the Research Lab's front page and nine exhibits, at 375 px and 1,440 px, on the site.yml build of 11
+December 01:06 UTC. Only sentences that were plainly wrong or plainly repeated changed. Terms and Privacy are not
+reworded (standing rule). The rest is in the PR's ranked list.
+
+- **Coverage names no directory and no list it no longer has** (**already decided**: "The coverage page keeps its
+  official links only", 8 December). Two sentences still said to open "Today's EA advice" under a site "in the
+  directory" and that "the list below" asks Natural Resources Wales for samples. Both are gone.
+- **About says the winter test** (**new**). "The E. coli estimate is tested on rivers in the May to September
+  sampling season only" was true until the winter backtest of 24 November (Lab exhibit 7). It now adds that a winter
+  test at river monitoring points found its chance there too low.
+- **For organisations says the Scottish trial where it lists the activities** (**new**). Its list of limits said
+  "and some in Scotland as a trial"; the paragraph under "Tools for planning a session" said England alone. The
+  paragraph stays where the 17 November audit put it.
+- **The Accuracy page's error tile no longer repeats its heading** (**new**). Since 17 November the h3 names the
+  flat forecast; the tile under it said "Read as a chance, against a flat forecast at this period's own rate" again.
+  It now gives only the second figure, against each overflow's long-run rate.
+- **The Lab's pager uses each exhibit's own title** (**new**). It said "Overflow ledger", "River tests", "Lake
+  tests" and "Algae weather", names no page used, and exhibit 1 led back to "All seven exhibits" of nine.
+- **Exhibits 2 and 6 say England** (**new**). They read the English spot lists only: 121 spots, beside the 141 the
+  home page and About count. "Every listed swim spot", "121 spots" and "of the 121 listed spots" now say "in England".
+- **The 404 page sits on the header's frame** (**new**). Its text was a 720 px column centred under a 1,120 px
+  header, 220 px right of the logo. It now uses the frame and opening the other prose pages use.
+
+Checked: the build copy with these edits applied, at 375 px and 1,440 px in headless Chrome; both test suites.
+Not checked: Safari, a screen reader, the live site.
