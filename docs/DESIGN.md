@@ -5859,6 +5859,6 @@ Two faults fixed on the way (**new**):
 
 Checked: Porthmeor and Tynemouth Long Sands South rebuilt from the live build of 10 December, and Bournemouth Pier
 with the WaveNet test readings, at 375 px and 1,440 px in headless Chrome; every sheet opened and shut by its button,
-Close, Escape and a click outside, with no script errors; #892 merged in on trial with the clock at 23:30 and 09:00
+Close, Escape and a click outside, with no script errors; #892 merged in, with the clock at 23:30 and 09:00
 UTC, the rows and the sea line following the reader's day. `tests/test_water_tiles.py` and the water page tests. Not
 checked: Safari, an iPhone by eye, a screen reader, a page with advice in force (none is issued in December).
