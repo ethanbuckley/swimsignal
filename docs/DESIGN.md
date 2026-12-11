@@ -6781,3 +6781,40 @@ Checked: River Wharfe at Burnsall (About 7 °C, live data of 11 December, previe
 fixture, 12 °C) at 375 px and 1,440 px in headless Chrome, no script errors. `tests/site_cold_water.test.cjs`,
 `tests/test_water_tiles.py`. Not checked: Safari, a screen reader, the classic page (not changed), Compare, Plan and
 the text for a group chat (not changed).
+
+## A place's pages on a phone, checked together (11 December 2026)
+
+A week of separate changes to the app (the tide's stream, days near a town, a river from the top down, the water
+temperature after midnight, the cold-water line, accessible toilet and parking, tile gaps, an area's single places in
+one grid, focus leaving a sheet) had not been looked at together on a phone. Checked in headless Chrome at 375 x 812
+and 768 x 1,024, with this branch's app over the live data of 11 December 21:37 and the clock at 22:30: home, Plan,
+Cumbria and the Lake District, Saved, Wharfe at Cromwheel (Ilkley), Coniston Water (Monk Coniston), Luss Bay and
+Ullswater (Glenridding). Every tile's sheet was opened from the keyboard (Tab to the tile, Enter), shot and shut with
+Escape: 35 sheets at each width.
+
+- **Fixed (new): a discharging overflow hidden on the Upstream tile.** The tile's small line draws each overflow as a
+  ring at its distance, a discharging one filled red. Rings at one distance were drawn in the line's order, so a quiet
+  ring drawn after a discharging one covered it. At Luss Bay the face said "1 discharging now" in red over a line of
+  empty rings: three Strathblane overflows sit 32.9 km up and the one discharging came first. A discharging ring is
+  now drawn last (`upstreamSaid`, `preview/app.js`). On the 21:37 data, 20 places had an overflow discharging; at 8 of
+  them (Barcombe Mills and seven on Loch Lomond) the red ring was fully covered, and at 10 more a later ring sat
+  within 5% of the line's width of it. `tests/site_preview_upstream_face.test.cjs`.
+- **Passed, nothing changed.** No text overlapped or was cut off, and nothing but the two sideways tables below was
+  wider than the screen. No text under 4.5:1 (3:1 for large text) on its background. Every sheet opened on Enter
+  with focus on Close, shut on Escape and returned focus to its tile. No layout shift in the first five seconds,
+  here or on the live pages with the build's pre-drawn HTML.
+- **Seen, left as decided:**
+  - The cold-water line sits under the Conditions tiles, after River level or Lake level, not beside the Water tile:
+    "under the tiles, in the style of the lake shore line" ("A cold-water line beside the water temperature", above).
+    With a river or lake level shown, one tile stands between the figure and the line. Moving it is Ethan's call
+    with the wording.
+  - River level reads "0.35 m at Ilkley" with no time ("Conditions gives the river level", 4 December 2026). The
+    build shows a reading up to 24 hours old, and after midnight Friday's 21:00 reading is under Saturday's
+    "Conditions today". The measured water temperature and river cloudiness both give their age.
+  - The river's top-down table shows three days at 375 px and scrolls for the other two ("A river from the top
+    down"); Compare shows two places and scrolls for a third ("Compare these spots"). Both tables end on a column's
+    edge at 375 px, so nothing on screen shows there is more.
+  - "Disabled parking 330 m: disabled spaces." where the car park is tagged with no number ("Accessible toilets and
+    disabled parking").
+
+Not checked: Safari or a real phone, a screen reader, widths other than 375 and 768, the map view.
