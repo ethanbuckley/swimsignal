@@ -38,6 +38,8 @@ test('a later day the build sent shows its figure, with the error the test measu
   assert.deepEqual(M.waterTemp(s, DAYS[0], NOW), {value: 'About 9 °C', note: 'A provisional estimate, typically within 2 °C in a test on past winters.'});
   const water = M.answer(s, DAYS[2], {generated_at: GEN}, NOW).conditions.find(c => c.k === 'Water');
   assert.deepEqual(water, {k: 'Water', v: 'About 7 °C', note: SAID});
+  // The text for a group chat says what the page says for the day (model.js, chatTextOf).
+  assert.match(M.chatTextOf(s, DAYS[2], {generated_at: GEN}, NOW), / Water about 7 °C\.$/);
   assert.doesNotMatch(SAID, /—|\bsafe|\bcold water\b/i);
 });
 

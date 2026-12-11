@@ -1139,7 +1139,8 @@ function flowHtml(s) {
   if (!f.length && !th) return '';
   return `<p class="flow">${[...f.map(x => flowSentence(x, true)), th].filter(Boolean).join(' ')} A separate hazard, not part of the pollution level.</p>`;
 }
-// The day's conditions at the place: rain, air, daylight, thunder and a high UV, and for today the water's temperature.
+// The day's conditions at the place: rain, air, daylight, thunder and a high UV, and the water's temperature for today
+// (and at a river from October to December, for the next four days: model.js, waterTemp).
 // At a lake, one line under them on which shore the day's wind falls (model.js, answer: shore). Under the answer on a
 // phone; under the photo on a wide screen, where they describe the place as the photo does.
 function condsHtml(s, day) {

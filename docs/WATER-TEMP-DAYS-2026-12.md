@@ -269,3 +269,22 @@ Nine in ten readings fell within 2.3 to 2.4 °C, and the upper ends (2.7 to 2.9)
   held-out summer, not a better forecast. The July miss is the place to start.
 - **Lakes:** a stated read on May to September 2027 lake rows. In winter, more lake rows: they reach the gate only
   with more months.
+
+## Release (11 December 2026, #PRNUM)
+
+Added after the results above; nothing in them changed.
+
+- **What shows:** at river spots, each of the next four days in October to December, the same estimate the page gives
+  for today, as "About 7 °C" with "give or take 3 °C, 9 times in 10" (docs/DESIGN.md, "The water temperature on the
+  next four days"; the wording waits on Ethan). `src/dipcast/water_temp_ahead.py` holds the gate: river spots, leads
+  1 to 4, a day in October to December, a forecast fetched that day, the winter curve, and the three files at the
+  hashes above.
+- **Log:** every issued figure at a river spot, lead 0 to 4, with issue time, forecast time, spot, lead, day and value,
+  in the table `water_temp_days_v1` of the state database (`state/dipcast.duckdb`). The site build already uploads that
+  file to the `state` release, so no new Worker, schedule, secret or variable.
+- **Monitoring and rollback:** as in Next. `leads_kept` in the same file applies the rule; a lead comes off by setting
+  `LEADS` to what it returns.
+- **Known weaknesses, kept as such:** December had 49 rows, with the largest errors (lead-4 RMSE 2.51), so the claim
+  rests mostly on October and November. This is one autumn. This test issued at 06:00; a build issues when it runs,
+  so a lead counted from a build just after midnight runs up to about 6 hours longer than tested (inferred from the
+  issue rule, not measured). None of these is a separate cut of the pooled result.
