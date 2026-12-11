@@ -156,6 +156,16 @@ session's scratchpad; only the offsets file and the summary score JSON are copie
 
 ---
 
+## Run log (written before any score)
+
+1. Statement pushed as `9a40d9ab` before the script existed.
+2. **Freeze** (11 December 2026, offline): 12,370 rows from May-September 2000-22 at 390 lakes; readings after 2022
+   were removed before the live estimate was computed (the script asserts it). **k = 3.75** (within 2.74 °C², between
+   0.73, 177 lakes with 10 or more rows), so a lake with 4 rows moves about half of its mean residual, one with 40
+   rows 91%. Variant R (2012-22): k = 3.46 (105 lakes). Offsets file
+   `docs/WATER-TEMP-LAKES-OFFSET-2026-12-offsets.json`, **SHA-256 `5b2298f3a9d0ec040674511c4cf1b4a7437c489caecc77d9944b5416a198aa36`**,
+   written into the script's `OFFSETS_SHA` and pushed with the script and tests before `score`.
+
 ## Results
 
 (Written after the score.)
