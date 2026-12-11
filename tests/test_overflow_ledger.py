@@ -95,7 +95,10 @@ def test_the_committed_file_holds_the_contract(doc):
     assert all(x["unchanged_after"] and len(x["sha256"]) == 64 for x in doc["inputs"]) and len(doc["inputs"]) == 4
     assert any("OS Open Rivers" in a for a in doc["attribution"]) and any("Environment Agency" in a for a in doc["attribution"])
     listed = {r["id"] for f in ("spots.csv", "spots-osm.csv") for r in __import__("csv").DictReader(open(ROOT / f))}
-    assert {s["id"] for s in doc["spots"]} == listed and doc["coverage"]["spots_error"] == 0
+    # The ledger is an account of 17 Nov 2026, and its season figure (stage 2, run once) is bound to it overflow for
+    # overflow, so a spot listed later is named here rather than the two files remade (docs/SPOT-ADDITIONS-2026-12.md).
+    listed_after = {"lark-mildenhall"}
+    assert {s["id"] for s in doc["spots"]} == listed - listed_after and doc["coverage"]["spots_error"] == 0
 
 
 def test_the_file_says_it_is_model_accounting(doc):
