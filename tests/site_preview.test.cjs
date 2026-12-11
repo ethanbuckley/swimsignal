@@ -188,6 +188,20 @@ test("a river's places run from the top down only where each leads to the next",
   assert.equal(M.waters([mk('a', [['b', 5]]), mk('b', []), mk('z', [])], SAT)[0].ordered, false);
 });
 
+test("a place traced from a main channel takes its place in the river's order, though it is no paddle's end", () => {
+  // Burnsall, 11 Dec 2026: its pin sits on a side channel, so the build offers no paddle to or from it (`downstream`,
+  // Ethan's 29 Oct rule), but the river's order (`river_below`) has it, and the Wharfe runs top down with it in.
+  const mk = (id, down, below) => spot(ALL, {id, name: 'River Wharfe, ' + id, downstream: down, ...(below ? {river_below: below} : {})});
+  const ps = [mk('bolton', []), mk('linton', [], [['burnsall', 2.4], ['bolton', 13.3]]), mk('burnsall', undefined, [['bolton', 10.9]])];
+  const ws = M.waters(ps, SAT);
+  assert.deepEqual(ws[0].rows.map(r => r.id), ['linton', 'burnsall', 'bolton']); assert.ok(ws[0].ordered);
+  assert.equal(M.waters(ps.map(p => ({...p, river_below: undefined})), SAT)[0].ordered, false, 'by the paddles alone it is not');
+  assert.deepEqual(M.riverBelow({downstream: [['x', 1]]}), [['x', 1]], 'a file from before river_below still orders by its paddles');
+  const line = M.riverLine(ps[1], [], null, ps, NOW, SAT);
+  assert.deepEqual(line.below.map(b => b.id), ['burnsall', 'bolton']);
+  assert.deepEqual(M.riverLine(ps[2], [], null, ps, NOW, SAT).items.filter(i => i.kind === 'place').map(i => [i.id, i.km]), [['linton', 2.4]]);
+});
+
 test('search finds bathing waters outside the forecast by name, and shows them with no level', () => {
   const ws = [['Bude Summerleaze', 'ukk3105-34500', 'England'], ['Bude Crooklets', 'ukk3105-34600', 'England'], ['Trá Mór', 'IEX', 'Republic of Ireland'], ['Summerleaze Bude North', 'x1', 'England']];
   assert.deepEqual(M.findWaters(ws, 'bude').map(w => w.id), ['ukk3105-34600', 'ukk3105-34500', 'x1']);   // a name that starts with it first, then A to Z

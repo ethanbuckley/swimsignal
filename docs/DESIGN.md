@@ -6263,3 +6263,39 @@ order, the cells and their words, that another catchment's river of the same nam
 is no tile under three places, unlinked, or for a fork, and that the river rule is outing.js's. **Not checked:** Safari
 or an iPhone by eye, a screen reader reading the table, and how it looks on a river with ten or more linked places
 (none has that many yet).
+
+## A river's order keeps places traced from a main channel (11 December 2026)
+
+#901 found river places with no `downstream` list, so an area's page could not put their river in order: Burnsall on
+the Wharfe, and Buscot Weir, Henley, Hurley, Wolvercote Mill Stream and Ham and Kingston on the Thames.
+
+- **Why they dropped out (diagnosis).** `downstream` is a paddle's finishes (`stretches.py`, Swim Together S4). It
+  leaves out every spot whose pin `locate_pin` moved from a side channel to the main river (`adopted_main_channel`).
+  That is Ethan's rule of 29 October for a paddle's two ends ("keep refusing them", docs/SWIM-TOGETHER-2026-10.md).
+  Burnsall, Buscot Weir, Hurley and Wolvercote Mill Stream are such pins. Henley had nothing to list because the next
+  place down, Hurley, was one. Ham and Kingston is different: no listed place on the Thames is within the 60 km the
+  forecast traces (with an 80 km cap it would join), so it stays out on purpose.
+- **The fix (new).** The build walks the same routes once and writes two lists. `downstream` and `stretches` are as
+  before, for a paddle. `river_below` ([[id, km]] in the lite file) has every listed river place below within 50 km,
+  any pin, with a moved pin standing where the forecast traces from. It is for order only: an area's places from the
+  top of the river down ("A redesign kept as a preview", 24 November, which named `downstream` for this; now
+  `river_below`), and the places among the overflows on a place's Upstream list and "Downstream of here". No hand-made
+  links.
+- **A paddle is unchanged (already decided, 29 October).** No finish is offered to or from a moved pin. Rebuilt with
+  the old code and the new from the same inputs, all 93 river places' `downstream` and `stretches` are identical.
+- **The forecast is unchanged.** Nothing in placement, tracing or the overflow table changed. The forecast's upstream
+  overflow set, the spill counts and `above` (overflows both ends count) are read, not written.
+- **A moved pin's km (new).** It is measured from where the forecast traces, the arm's head or the nearest main
+  channel, as the forecast's km to each overflow already is. It can differ from the pin by the arm's length.
+
+Counts, on the 93 river places in the 10 December live build: 62 had no list of their own and 47 were in no link at
+all (neither listing nor listed). With `river_below`: 55 and 37. Joined: Burnsall, Buscot Weir, Hurley, Wolvercote
+Mill Stream, three more bathing waters (`bw-ukh1401-11051`, `bw-ukj3308-19001`, `bw-ukk1500-19002`), Great Ouse at
+Houghton and Overcote, and Stour at Dedham. A cap of 60 km instead of 50 joins none more. The 37 left are mostly one
+listed place on their river.
+
+Checked: `tests/test_stretches.py` (a moved pin in order, in no paddle), `tests/test_spot_links.py`,
+`tests/test_placement.py`, the page and preview pytest sets, node tests with TZ=UTC. The counts were made with the
+branch's code on the shared network and overflow table, copied to a scratch root, their fingerprints the same before
+and after. Not checked: a full build, and the area pages in a browser. #901's river tile reads `downstream` and will
+need `riverBelow` once both are in.
