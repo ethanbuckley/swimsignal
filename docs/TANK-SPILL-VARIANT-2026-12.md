@@ -249,3 +249,73 @@ for it). Next: its effect at the swimmer's level, Thames and Wessex river spots'
 rows under their own statement, then a switch PR, off by default, for Ethan. Fail on 1 or 2: archive tank-v0; the tank
 work goes to the slower-dryness diagnosis and a tank-v2 statement. Inconclusive: the EA's 2026 files for all nine
 companies (spring 2027), under a statement pushed before that import.
+
+## Stage 2 result (run 11 December 2026)
+
+Run after the stage 2 statement was pushed (`b36cd0ff`), from the same frozen file, unchanged. Inputs (the two
+streams, the annual returns, the frozen file, 129 rain files) hashed before and after: unchanged. Outputs:
+`docs/TANK-SPILL-VARIANT-2026-12-{prepare2,read2}.json`.
+
+**Verdict: fails as stated** (conditions 1, 2 and 4 fail; minimum data met). Archived as stated. Nothing live changes.
+
+| Figure | Pooled, Wessex and Northumbrian 2022-23 |
+|---|---|
+| Tanks scored, recorded tank spill days | 34, 263 (7,367 tank overflow-days) |
+| Brier at tanks: production, tank-v0, tank-v1 | 0.03100, 0.03087, 0.03176 |
+| tank-v0 − production, overflows resampled | −0.00012 (−0.00044 to +0.00022), gain 0.4% against a 1% margin |
+| tank-v0 − production, season-weeks resampled | −0.00012 (−0.00046 to +0.00029), 41 weeks |
+| Recorded ÷ expected at tanks: production, tank-v0, tank-v1 | 1.06, 1.20, 1.14 |
+| tank-v1 − production (reported beside) | +0.00076 (−0.00013 to +0.00205) |
+
+| Company and season | Tanks, tank spill days | Brier at tanks: production, tank-v0, tank-v1 | Recorded ÷ expected at tanks, production | At the other overflows |
+|---|---|---|---|---|
+| Wessex 2022 | 21, 30 | 0.01201, 0.01160, 0.01136 | 0.58 | 1.79 (106 overflows) |
+| Wessex 2023 | 30, 214 | 0.04217, 0.04222, 0.04406 | 1.12 | 1.24 (131) |
+| Northumbrian 2022 | 1, 14 | 0.0964, 0.0969, 0.0960 | (one tank) | 2.79 (7) |
+| Northumbrian 2023 | 1, 5 | 0.0292, 0.0294, 0.0269 | (one tank) | 1.68 (6) |
+
+Wessex 2022's own interval for tank-v0 lies below zero (−0.00041, −0.00057 to −0.00025); Wessex 2023's spans zero. No
+company-season is against (condition 3 holds). A small fixed shift helps in a dry summer and not in a wet one, and it
+makes the tanks' level worse overall because Wessex's tanks were not over-expected in 2023.
+
+## Diagnosis across every season read (development: all of these are now seen)
+
+The two reads, the development rows and the gap record show the same pattern six times. Production's recorded ÷
+expected at tanks, divided by the same at the other overflows of the same company and season, against the median
+30-day rain on the season's days (15 May to 31 August, the model's own feature):
+
+| Season and set | Median 30-day rain (mm) | Tanks | Other overflows | Tanks ÷ others |
+|---|---|---|---|---|
+| Thames 2026 (alert stream) | 31 | 0.26 | 0.71 | 0.37 |
+| Nine non-UU 2025 (EA) | 44 | 0.40 | 1.21 | 0.33 |
+| Wessex 2022 (stream) | 47 | 0.58 | 1.79 | 0.32 |
+| Nine non-UU 2024 (EA) | 68 | 1.20 | 1.41 | 0.85 |
+| Thames 2023 (alert stream) | 70 | 0.86 | 1.41 | 0.61 |
+| Wessex 2023 (stream) | 80 | 1.12 | 1.24 | 0.90 |
+
+- **Established on these rows:** in the three driest seasons the tanks spilled on about a third as many days, relative
+  to production's expectation, as the other overflows did. In the three wetter seasons the share was 0.61 to 0.90.
+  The split by season wetness is clean, but it is six points, picked after seeing them, and two sets overlap (Thames
+  sits in the nine-company rows).
+- **Why tank-v1 did not use it:** tank-v1 put the term on each day's 30-day rain, so it also reshuffled days within a
+  season. On the training rows the within-season slope (b ≈ +0.57 in 2024) and the year-to-year level point the same
+  way but by different amounts, and one parameter could not fit both. In Thames 2023 it got the level right (0.86 →
+  1.05) and the order worse.
+- **Inferred, not checked:** a season-scale dryness term (for example rain since 1 March, or the 90-day mean), on the
+  tank's level only, would separate these seasons without disturbing the order within one.
+
+## Next deliverable and what it waits on
+
+**tank-v2, built and frozen now, read when unseen data exists.** The tank shift on a season-scale dryness measure, on
+the tank's level only, fitted on the 2024-25 EA rows with Thames 2023 and 2026 and Wessex 2022-23 as development
+checks (all seen). Statement first, then the frozen file, by **31 January 2027**. Owner: research sessions.
+
+Why the read waits: every tank season on disk is now seen for this question. Checked: Thames 2022 is not usable,
+because the alert stream keeps only a snapshot before its go-live on 30 December 2022 (#258, as recorded in
+`docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md`); Wessex 2020-21 has no annual return for 2020 to give covariates;
+Northumbrian has two tanks. The data that can answer it are **the EA's 2026 EDM files for the nine companies**
+(published about March 2027): tank-v2 is read on them under a statement pushed before that import. Southern 2020-23
+and Yorkshire 2021-23 would also serve if the SPILL-UNSEEN permissions come (Ethan's drafts, 31 January 2027).
+
+Until then nothing on the site changes: the spill chance at tanks upstream of Thames and Wessex spots stays too high
+in dry summers.

@@ -44,6 +44,11 @@ P_CLIP, Z_CLIP, RIDGE = 1e-4, 3.0, 1e-3
 SEED, DRAWS = 20261211, 2000
 MIN_TANKS, MIN_TANK_DAYS, MIN_GAIN = 50, 30, 0.05
 RAIN_CACHES = ("rain", "rain_nine", "rain_multi")
+# stage 2 (statement section "Stage 2", pushed at b36cd0ff): tank-v0 on two companies' own streams, 2022-23
+STAGE2_YEARS = (2022, 2023)
+STAGE2_STREAMS = {"Wessex Water": "stream_events_wessex_water.parquet",
+                  "Northumbrian Water": "stream_events_northumbrian_water.parquet"}
+MIN2_TANKS, MIN2_TANK_DAYS, MIN2_GAIN, MIN2_CS_TANKS = 30, 50, 0.01, 10
 
 
 def sha256(path: Path) -> str:
@@ -192,7 +197,7 @@ def _hash_all(files: dict[str, Path]) -> dict[str, str]:
     return {k: sha256(p) for k, p in sorted(files.items())}
 
 
-def prepare(cache: Path, work: Path) -> dict:
+def prepare(cache: Path, work: Path, stage: int = 1) -> dict:
     root = _scratch()
     assert not root.is_relative_to(cache.resolve()), "DIPCAST_ROOT must be scratch"
     sys.path.insert(0, str(REPO / "src"))
@@ -218,12 +223,17 @@ def prepare(cache: Path, work: Path) -> dict:
     events_f, _ = els._inputs(cache, ledger)
     ar_path = REPO / "data" / "processed" / "annual_returns.parquet"
     th_cells = sorted({k for k, c in zip(keys, company, strict=True) if c == THAMES})
-    rain_by_year = {
-        2024: _rain_files(cache, sorted(set(keys)), ("2023", "2023dec", "2024")),
-        2025: _rain_files(cache, sorted(set(keys)), ("2024", "2025")),
-        2023: _rain_files(cache, th_cells, ("2022", "2022dec", "2023")),
-        2026: _rain_files(cache, th_cells, ("2025", "2026", "2026a")),
-    }
+    held_companies = {THAMES} if stage == 1 else set(STAGE2_STREAMS)
+    if stage == 1:
+        rain_by_year = {
+            2024: _rain_files(cache, sorted(set(keys)), ("2023", "2023dec", "2024")),
+            2025: _rain_files(cache, sorted(set(keys)), ("2024", "2025")),
+            2023: _rain_files(cache, th_cells, ("2022", "2022dec", "2023")),
+            2026: _rain_files(cache, th_cells, ("2025", "2026", "2026a")),
+        }
+    else:
+        s2_cells = sorted({k for k, c in zip(keys, company, strict=True) if c in held_companies})
+        rain_by_year = {y: _rain_files(cache, s2_cells, (str(y - 1), f"{y - 1}dec", str(y))) for y in STAGE2_YEARS}
     shared = {**{f"events/{k}": v for k, v in events_f.items()}, "annual_returns": ar_path, "ledger": LEDGER,
               **{f"model/{n}": REPO / "data" / "processed" / n for n in els.COMMITTED},
               **{f"rain/{p.parent.name}/{k}": p for d in rain_by_year.values() for k, p in d.items()}}
@@ -241,7 +251,7 @@ def prepare(cache: Path, work: Path) -> dict:
 
     frames, notes = [], {}
     for year, files in rain_by_year.items():
-        up = up_all if year in TRAIN_YEARS else up_all[up_all["company"] == THAMES]
+        up = up_all if year in TRAIN_YEARS else up_all[up_all["company"].isin(held_companies)]
         have = {k.split("_")[1] + "_" + k.split("_")[2] for k in files if k.endswith(f"_{year}.parquet")
                 or (year == 2026 and k.endswith("_2026a.parquet"))}
         up = up[up["cell"].isin(have)].reset_index(drop=True)
@@ -286,13 +296,13 @@ def prepare(cache: Path, work: Path) -> dict:
     rows = pd.concat(frames, ignore_index=True)
     rows["day"] = rows["day"].astype(str)
     work.mkdir(parents=True, exist_ok=True)
-    rows.to_parquet(work / "rows.parquet", index=False)
+    rows.to_parquet(work / ("rows.parquet" if stage == 1 else "rows2.parquet"), index=False)
     after = _hash_all(shared)
     assert after == before, "a shared input changed"
     meta = {"inputs": before, "inputs_unchanged": True, "fetches": 0, "seasons": notes,
             "rain_digest": hashlib.sha256("".join(f"{k}{v}" for k, v in before.items() if k.startswith("rain/"))
                                           .encode()).hexdigest()}
-    (work / "prepare.json").write_text(json.dumps(meta, indent=1) + "\n")
+    (work / ("prepare.json" if stage == 1 else "prepare2.json")).write_text(json.dumps(meta, indent=1) + "\n")
     return meta
 
 
@@ -456,9 +466,77 @@ def read(cache: Path, work: Path) -> dict:
     return out
 
 
+def read2(cache: Path, work: Path) -> dict:
+    """Stage 2: the frozen tank-v0 (and tank-v1, reported beside) on Wessex and Northumbrian 2022-23, labelled by each
+    company's own event stream. Only this stage opens those streams."""
+    sys.path.insert(0, str(REPO / "src"))
+    from dipcast.model.features import spill_days
+    fz_doc = json.loads(FROZEN.read_text())
+    fz = {**fz_doc["params"], "a_flat": fz_doc["reference_tank_v0"]["a"]}
+    proc = cache / "data" / "processed"
+    shared = {**{c: proc / f for c, f in STAGE2_STREAMS.items()},
+              "annual_returns": REPO / "data" / "processed" / "annual_returns.parquet", "frozen": FROZEN}
+    before = _hash_all(shared)
+    rows = pd.read_parquet(work / "rows2.parquet")
+    ar = pd.read_parquet(shared["annual_returns"]).dropna(subset=["site_id"])
+    parts = []
+    for c in STAGE2_STREAMS:
+        ev = pd.read_parquet(shared[c], columns=["site_id", "event_start", "event_end"]).dropna(subset=["site_id"])
+        ev["event_end"] = ev["event_end"].fillna(ev["event_start"])
+        in_stream = set(ev["site_id"])
+        for year in STAGE2_YEARS:
+            s0 = pd.Timestamp(f"{year}-{FIRST}", tz="UTC")
+            s1 = pd.Timestamp(f"{year}-{LAST}", tz="UTC") + pd.Timedelta(days=1)
+            df = rows[(rows["year"] == year) & (rows["company"] == c)].copy()
+            df = df[np.isfinite(df["p"]) & np.isfinite(df["rain_30d"])]
+            own = ar[ar["year"] == year].drop_duplicates("site_id", keep="last").set_index("site_id")
+            df = df[df["site_id"].isin(in_stream) & (df["edm_prev"] >= EDM_MIN)
+                    & (own["edm_operational_pct"].reindex(df["site_id"]).to_numpy(float) >= EDM_MIN)]
+            lab = label_days(ev[(ev["event_start"] < s1) & (ev["event_end"] >= s0)], spill_days)
+            dates = pd.to_datetime(df["day"]).dt.date
+            df["y"] = [int((s, d) in lab) for s, d in zip(df["site_id"], dates, strict=True)]
+            parts.append(df)
+    df = _score(pd.concat(parts, ignore_index=True), fz)
+    tk = df[df["tank"]]
+    wk = tk["year"].astype(str).to_numpy() + "-" + pd.to_datetime(tk["day"]).dt.isocalendar().week.astype(str).to_numpy()
+    out = {"statement_commit": "b36cd0ff", "frozen": {"a_flat": fz["a_flat"]}, "inputs": before,
+           "summary": _summary(df),
+           "tank_v0_vs_production_overflows": boot_diff(tk["site_id"], tk["y"], tk["q0"], tk["p"]),
+           "tank_v0_vs_production_weeks": boot_diff(wk, tk["y"], tk["q0"], tk["p"]),
+           "tank_v1_vs_production_overflows": boot_diff(tk["site_id"], tk["y"], tk["q"], tk["p"]),
+           "by_company_season": {}}
+    against = False
+    for (c, y), g in df.groupby(["company", "year"]):
+        gt = g[g["tank"]]
+        cs = {"summary": _summary(g)}
+        if gt["site_id"].nunique() >= MIN2_CS_TANKS:
+            cs["tank_v0_vs_production_overflows"] = boot_diff(gt["site_id"], gt["y"], gt["q0"], gt["p"])
+            against |= cs["tank_v0_vs_production_overflows"]["lo"] > 0
+        out["by_company_season"][f"{c}|{y}"] = cs
+    ov, wkr = out["tank_v0_vs_production_overflows"], out["tank_v0_vs_production_weeks"]
+    t = out["summary"]["tanks"]
+    out["minimum_data"] = bool(tk["site_id"].nunique() >= MIN2_TANKS and tk["y"].sum() >= MIN2_TANK_DAYS)
+    out["conditions"] = {
+        "1_better_at_tanks": bool(ov["hi"] < 0 and (ov["gain_share"] or 0) >= MIN2_GAIN),
+        "2_weeks": bool(wkr["hi"] < 0),
+        "3_no_company_season_against": not against,
+        "4_calibration": bool(t["ratio_production"] and t["ratio_tank_v0"]
+                              and abs(np.log(t["ratio_tank_v0"])) < abs(np.log(t["ratio_production"]))),
+    }
+    out["verdict"] = ("inconclusive" if not out["minimum_data"]
+                      else "pass" if all(out["conditions"].values()) else "fail")
+    after = _hash_all(shared)
+    assert after == before, "a shared input changed"
+    out["inputs_unchanged"], out["fetches"] = True, 0
+    (work / "read2.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
+    print(json.dumps(out["conditions"]), "minimum", out["minimum_data"], json.dumps(ov))
+    print("verdict:", out["verdict"])
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("stage", choices=("prepare", "develop", "freeze", "read"))
+    ap.add_argument("stage", choices=("prepare", "develop", "freeze", "read", "prepare2", "read2"))
     ap.add_argument("--cache", type=Path, help="the checkout whose rain caches and event files are read")
     ap.add_argument("--work", type=Path, required=True, help="scratch folder for rows and outputs")
     a = ap.parse_args()
@@ -469,8 +547,12 @@ def main() -> None:
         develop(a.work)
     elif a.stage == "freeze":
         freeze(a.work)
-    else:
+    elif a.stage == "read":
         read(a.cache.resolve(), a.work)
+    elif a.stage == "prepare2":
+        prepare(a.cache.resolve(), a.work, stage=2)
+    else:
+        read2(a.cache.resolve(), a.work)
 
 
 if __name__ == "__main__":
