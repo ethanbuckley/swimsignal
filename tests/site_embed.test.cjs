@@ -1,5 +1,6 @@
 // The embed (embed.html?spot=<id>, src/dipcast/site/embed.js): one spot's card for another site's
 // page. Its words come from levels.js, so it says what the spot's page and the alerts say.
+process.env.TZ = 'Europe/London';   // as the build runs them: the reader's day after midnight is a local date
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const Embed = require('../src/dipcast/site/embed.js');
