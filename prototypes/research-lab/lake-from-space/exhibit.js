@@ -110,7 +110,11 @@ function renderHero() {
 function renderAtlas() {
   const byRegion = {};
   for (const l of OBS.lakes) (byRegion[region(l)] ||= []).push(l);
-  $('#atlas-aside').textContent = `${OBS.coverage.lakes} sites on ${OBS.coverage.water_bodies} water bodies`;
+  // The aside counts every site; the opening counts the sites with a reading. The difference is the sites too small for
+  // the 20 m pixels, said here so the two figures add up (11 December 2026).
+  const noReading = OBS.coverage.lakes - OBS.coverage.with_reading;
+  $('#atlas-aside').textContent = `${OBS.coverage.lakes} sites on ${OBS.coverage.water_bodies} water bodies` +
+    (noReading > 0 ? `, ${noReading} ${(OBS.coverage.too_small || []).length === noReading ? 'too small for a reading' : 'without a reading'}` : '');
   $('#lake-index').innerHTML = REGIONS.filter(r => byRegion[r]).map(r =>
     `<h4>${r}</h4>` + byRegion[r].sort((a, b) => a.name.localeCompare(b.name)).map(l =>
       `<button type="button" data-lake="${l.lake_id}"><span class="nm">${esc(l.name)}</span><span class="tg">${lakeTag(l)}</span>` +
