@@ -24,6 +24,12 @@ RENDER = {"coastal": coastal.render, "wales": wales.render, "scotland": scotland
 LEVEL_WORDS = re.compile(r"\b(low|moderate|high|very high|higher|lower) risk\b|\bRight now\b", re.I)
 
 
+@pytest.fixture(autouse=True)
+def no_buoy_feed(monkeypatch):
+    # write_water_pages reads the wave buoy feed once (wavenet.load): never over the network in a test.
+    monkeypatch.setenv("DIPCAST_WAVENET", "off")
+
+
 @pytest.fixture
 def directories():
     d = json.loads((ROOT / "tests" / "fixtures" / "water_pages.json").read_text())

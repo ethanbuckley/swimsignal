@@ -98,11 +98,38 @@ def test_lab_links_name_only_what_an_exhibit_holds(tmp_path):
     spots = [{"id": i} for i in ("bw-uke4100-08901", "osm-windermere-waterhead", "bw-ukd1203-45675", "thames-henley")]
     assert build_site.attach_lab_links(spots) == 3
     by = {s["id"]: s.get("lab") for s in spots}
-    assert by["bw-uke4100-08901"] == {"bw": "uke4100-08901", "ws": "wharfe-ilkley"}
+    keys = ("lake", "bw", "ws", "lt", "aw")
+    assert {k: v for k, v in by["bw-uke4100-08901"].items() if k in keys} == {"bw": "uke4100-08901", "ws": "wharfe-ilkley"}
     assert by["osm-windermere-waterhead"] == {"ws": "windermere"}
-    assert by["bw-ukd1203-45675"] == {"lake": "bw-ukd1203-45675", "bw": "ukd1203-45675", "ws": "windermere", "lt": True, "aw": "ukd1203-45675"}   # exhibits 8 and 9
+    assert {k: v for k, v in by["bw-ukd1203-45675"].items() if k in keys} == {"lake": "bw-ukd1203-45675", "bw": "ukd1203-45675", "ws": "windermere", "lt": True, "aw": "ukd1203-45675"}   # exhibits 8 and 9
     assert by["thames-henley"] is None
     assert "lab" in build_site.DETAIL_FIELDS   # a spot's own file, not the list's
+    # What each exhibit shows there (11 December 2026), for the place's Research Lab tile: readings, not test scores.
+    w = by["bw-ukd1203-45675"]
+    assert set(w["sat"]) == {"date", "ndci", "exp"} and len(w["sat"]["date"]) == 10 and -1 <= w["sat"]["ndci"] <= 1
+    seen, n, y0, y1 = w["checks"]
+    assert 0 <= seen <= n and y0 <= y1
+    assert by["bw-uke4100-08901"]["samples"][0] >= by["bw-uke4100-08901"]["samples"][1] > 0
+    assert "sat" not in by["bw-uke4100-08901"] and "checks" not in by["bw-uke4100-08901"]   # a river: no lake readings
+
+
+def test_lab_places_lists_each_exhibits_places(tmp_path):
+    (tmp_path / "lab").mkdir()
+    spots = [{"id": "bw-ukd1203-45675", "name": "Windermere, Rayrigg Meadow", "upstream_summary": {"overflows": 4}},
+             {"id": "wharfe-burnsall", "name": "Wharfe at Burnsall", "upstream_summary": {"overflows": 2}},
+             {"id": "quiet", "name": "A quiet tarn", "upstream_summary": {"overflows": 0}},
+             {"id": "pt", "name": "A point", "source": "unlisted", "upstream_summary": {"overflows": 3}},
+             {"id": "scot-lomond-balloch", "name": "Balloch", "upstream_summary": {"overflows": 2}}]
+    build_site.attach_lab_links(spots)
+    assert spots[-1]["lab"] == {"op": False}   # overflows upstream, but exhibit 2's export never traced them: not linked to it
+    counts = build_site.write_lab_places(tmp_path, spots)
+    ex = json.loads((tmp_path / "lab" / "places.json").read_text())["exhibits"]
+    assert counts["pollution"] == 2 and [r[0] for r in ex["pollution"]] == ["wharfe-burnsall", "bw-ukd1203-45675"]   # by name; no point
+    assert ex["lake-from-space"] == [["bw-ukd1203-45675", "Windermere, Rayrigg Meadow", "lake-from-space/#lake=bw-ukd1203-45675"]]
+    assert ex["workspace"][0][2] == "workspace/#c=windermere&spot=bw-ukd1203-45675"
+    assert ex["lakes"][0][2] == "lakes/" and ex["algae-weather"][0][2] == "algae-weather/#lake=ukd1203-45675"
+    assert not any("quiet" == r[0] for rows in ex.values() for r in rows)
+    assert build_site.write_lab_places(tmp_path / "none", spots) == {}
 
 
 def test_no_fonts_of_its_own(site):
