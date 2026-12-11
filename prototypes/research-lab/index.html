@@ -153,8 +153,8 @@
   // 'dipcast.saved') sees first which of them the exhibits hold, each opened on that place. No saved place: nothing.
   LAB.placesDoc(new URL('./', location.href).href).then(doc => {
     const ex = doc && doc.exhibits; if (!ex) return;
-    const NUM = { 'lake-from-space': 1, pollution: 2, forecasts: 3, workspace: 4, lakes: 8, 'algae-weather': 9 };
-    const NAME = { 1: 'The lake from space', 2: 'Where the pollution goes', 3: 'How good the forecasts are', 4: 'Catchment workspace', 8: 'Lake tests', 9: 'Warm weeks and algae' };
+    const NUM = { 'lake-from-space': 1, pollution: 2, forecasts: 3, workspace: 4, sampling: 5, 'overflow-ledger': 6, lakes: 8, 'algae-weather': 9 };
+    const NAME = { 1: 'The lake from space', 2: 'Where the pollution goes', 3: 'How good the forecasts are', 4: 'Catchment workspace', 5: 'Sampling gaps', 6: 'The overflow ledger', 8: 'Lake tests', 9: 'Warm weeks and algae' };
     for (const [folder, rows] of Object.entries(ex)) {
       const k = document.querySelector(`a.ex[href="${folder}/"] .kind`);
       if (k && rows.length) k.textContent += ` · ${rows.length} ${rows.length === 1 ? 'place' : 'places'}`;

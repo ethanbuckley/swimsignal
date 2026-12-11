@@ -95,14 +95,20 @@ def test_covers_are_not_controls(site):
 
 
 def test_lab_links_name_only_what_an_exhibit_holds(tmp_path):
-    spots = [{"id": i} for i in ("bw-uke4100-08901", "osm-windermere-waterhead", "bw-ukd1203-45675", "thames-henley")]
-    assert build_site.attach_lab_links(spots) == 3
+    spots = [{"id": i} for i in ("bw-uke4100-08901", "osm-windermere-waterhead", "bw-ukd1203-45675", "thames-henley", "nowhere")]
+    assert build_site.attach_lab_links(spots) == 4   # exhibits 5 and 6 hold thames-henley (11 December 2026)
     by = {s["id"]: s.get("lab") for s in spots}
     keys = ("lake", "bw", "ws", "lt", "aw")
     assert {k: v for k, v in by["bw-uke4100-08901"].items() if k in keys} == {"bw": "uke4100-08901", "ws": "wharfe-ilkley"}
-    assert by["osm-windermere-waterhead"] == {"ws": "windermere"}
+    assert {k: v for k, v in by["osm-windermere-waterhead"].items() if k in keys} == {"ws": "windermere"}
     assert {k: v for k, v in by["bw-ukd1203-45675"].items() if k in keys} == {"lake": "bw-ukd1203-45675", "bw": "ukd1203-45675", "ws": "windermere", "lt": True, "aw": "ukd1203-45675"}   # exhibits 8 and 9
-    assert by["thames-henley"] is None
+    assert {k: v for k, v in by["thames-henley"].items() if k in keys} == {} and by["nowhere"] is None
+    # Exhibits 5 and 6: the samples held, and the overflows counted with the largest one's share of the summed weight.
+    ea, local, y0, y1 = by["thames-henley"]["sg"]
+    assert ea >= 0 and local >= 0 and y0 <= y1
+    n, top = by["thames-henley"]["lg"]
+    assert n > 1 and 0 < top <= 1
+    assert by["bw-uke4100-08901"]["sg"][0] > 0   # Ilkley's EA samples
     assert "lab" in build_site.DETAIL_FIELDS   # a spot's own file, not the list's
     # What each exhibit shows there (11 December 2026), for the place's Research Lab tile: readings, not test scores.
     w = by["bw-ukd1203-45675"]
@@ -129,6 +135,8 @@ def test_lab_places_lists_each_exhibits_places(tmp_path):
     assert ex["workspace"][0][2] == "workspace/#c=windermere&spot=bw-ukd1203-45675"
     assert ex["lakes"][0][2] == "lakes/" and ex["algae-weather"][0][2] == "algae-weather/#lake=ukd1203-45675"
     assert not any("quiet" == r[0] for rows in ex.values() for r in rows)
+    assert ["wharfe-burnsall", "sampling/#spot=wharfe-burnsall"] in [[r[0], r[2]] for r in ex["sampling"]]
+    assert ["wharfe-burnsall", "overflow-ledger/#spot=wharfe-burnsall"] in [[r[0], r[2]] for r in ex["overflow-ledger"]]
     assert build_site.write_lab_places(tmp_path / "none", spots) == {}
 
 
