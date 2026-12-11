@@ -5911,3 +5911,25 @@ Checked: Burnsall, Windermere Lakeside YMCA, Port Meadow and Dores (Loch Ness) a
 on the preview server with the live build's data of 10 December and the stops added to each place's file; no console
 errors. `tests/site_preview_getting_there.test.cjs`, `tests/test_getting_there.py`. Not checked: Safari, a screen
 reader, a place with transport notes in its guide by eye (the test holds the pointer's words).
+
+## Tide times at the nearest gauge, five days (12 December 2026)
+
+USEFUL-IDEAS idea 8. A beach's tide times now run for the build's day and the four after it, not two days.
+
+- **Five days** (**reversing** the two days in "Tide times at the nearest gauge", 8 December 2026). Why: those two
+  days were all that had been checked. The check is now done ([TIDE-TIMES](TIDE-TIMES-2026-12.md), "Days 3 to 5,
+  12 December 2026"). On tide-v2's unseen days, every one of the 47 named gauges passes high water at leads 0 to 4,
+  and every one of the 46 that show low water passes it. The median error is 6.1 minutes on the build's day and
+  5.8 minutes four days on. On the fresh days 5 to 9 December 2026, pooled, every day was inside the bar. The times
+  are an astronomical sum with no issue time in it, so a later day is the same calculation as today.
+- **Unchanged** (**already decided**, 8 December): the gauge named by name and distance, "These are the gauge's times,
+  not this beach's", "Not this beach's time" on the High water tile, the gauge's own error in the note, the
+  withholding within 15 km, low water only where it passed, local time rounded to 5 minutes with "about".
+- **The hidden next day** (**already decided**, 11 December, `water_pages.DAY_SCRIPT`): the page now writes six rows
+  and shows five. After midnight the script drops the passed day and shows the sixth. The High water tile's next high
+  water is picked from all six days.
+
+**Checked:** `tests/test_tide_gauge.py` covers the six days, five shown and one hidden, and checks that a day's times
+do not depend on the day they are worked out. A second test holds `docs/tide-times/leads.json` to the bar at every
+lead. The water page and tile tests pass. **Not checked:** a built water page in a browser. The sheet is a list, and
+five rows instead of two were not looked at on a phone.
