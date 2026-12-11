@@ -19,8 +19,8 @@ from datetime import UTC, datetime
 from html import escape, unescape
 from pathlib import Path
 
-from dipcast import (coastal, coastal_spills, ireland, northern_ireland, rain_history, scotland, sea_temp, tide_gauge, tide_stream,
-                     typical, wales)
+from dipcast import (coastal, coastal_spills, ireland, lifeguards, northern_ireland, rain_history, scotland, sea_temp, tide_gauge,
+                     tide_stream, typical, wales)
 from dipcast.coastal import when
 from dipcast.profile import share_tags
 
@@ -373,6 +373,15 @@ def history_html(nation: str, site: dict, history: dict | None) -> list[str]:
     return samples_figure(history.get("samples"), history.get("line"), href, sample_history.history_line(h) if h else "")
 
 
+def fetched_day(stamp: str | None) -> str | None:
+    """"11 Dec 2026" from an ISO time, or None."""
+    try:
+        d = datetime.fromisoformat(stamp or "")
+    except ValueError:
+        return None
+    return f"{d.day} {d:%b %Y}"
+
+
 def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, history: dict | None = None,
          now: datetime | None = None, at: tuple[float, float] | None = None) -> str:
     """The page's main content: the name, the caveat, the official link, the lines, what they are, what is nearby,
@@ -389,6 +398,10 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
     gauge = tide_gauge.pick(at) if at and site["id"] in tide_stream.read()["sites"] else None
     gauge_times = tide_gauge.section(gauge, miles_said(at, (gauge["gauge"]["lat"], gauge["gauge"]["lon"])) if gauge else "",
                                      nation, now or datetime.now(UTC))
+    # The RNLI's lifeguard unit at this beach, or the nearest within 5 miles (lifeguards.py).
+    guard = lifeguards.pick(at, nation)
+    guards = lifeguards.section(guard, miles_said(at, lifeguards.unit_place(guard)) if guard else "",
+                                fetched_day(lifeguards.read().get("fetched_at")))
     out = [f'<h1>{escape(site["name"])}</h1>',
            f'<p class="dateline">{"Bathing water" if designated(nation, site) else "Monitored water"} in '
            f'{escape(n["place"])} · not forecast by SwimSignal</p>',
@@ -400,6 +413,7 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
            '<h2>On record for this water</h2>',
            '<ul class="lines">' + "".join(f"<li>{x}</li>" for x in lines(nation, site, snapshot) if x != own) + '</ul>',
            *history_html(nation, site, history),
+           *guards,
            *gauge_times,
            *tide,
            *spills,
