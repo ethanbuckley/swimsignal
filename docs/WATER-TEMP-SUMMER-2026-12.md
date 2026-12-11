@@ -318,3 +318,52 @@ not show whether one point's offset holds for a decade; the held-out test covere
 **What this changes.** Summer days ahead from C1 would reach about 5 spots. Whether that is worth a page change is
 Ethan's call (the summer wording and the rule are his). Nothing was built. Most spots need a reach-level input
 (see Next above).
+
+## Offset age check (11 December 2026, development)
+
+Added after the sections above; nothing in them changed. Two of the river spots that are an EA point have old offsets
+(PR #929 settles Chilbolton as the same place): the Eden at Armathwaite (NW-88006301, 75 rows from 2000-17, 63 of them
+in 2000-12) and the Test at Chilbolton (SO-G0003926, 257 rows from 2000-15, 191 in 2000-12). In summer 2027 their
+offsets would be 10 and 12 years old. C1's held-out test mostly covered gaps of 1 to 3 years. Does an offset that old
+still help? Script `scripts/water_temp_offset_age.py`, tests `tests/test_water_temp_offset_age.py`, output
+`docs/WATER-TEMP-SUMMER-2026-12-age.json`. Offline; inputs hashed before and after.
+
+**Development, not held out.** The 2023-25 rows are the ones C1 was scored on, with its 2000-22 offsets. The 2000-12
+offsets are new, but the rows are seen. Before this rule was written, rows were counted by gap (no error read): 41,834
+of the 66,577 held-out rows, at 3,745 points, have a 2000-12 row at their point.
+
+### Rule (committed before scoring)
+
+- **Offsets.** O22 is C1's frozen file (`464e6fd6…`), unchanged. O12 is the same rule on the same residuals (the live
+  model `637674ae…` on its own 2000-22 HadUK features), kept to the rows from 2000-12, with C1's k = 1.3919 taken from
+  the frozen file, not estimated again. O12 is not a release candidate and is not written to `data/`. Both come from
+  one live model fitted on 2000-22, so O12's residuals come from a model that also saw 2013-22: this checks the age of
+  the offset, not of the model.
+- **Rows.** The May-September 2023-25 river rows C1 was scored on (`predictions_primary.parquet`, bridged ERA5-Land
+  air), at points with at least one 2000-12 row, so that both offsets exist. Unrounded estimates.
+- **Gap.** For a row: the scored year less the last year of the point's rows that the offset was fitted on. O12's gaps
+  run from 11 to 25 years, in bands 11-13, 14-16 and 17-25. O22's gaps, on every held-out row whose point has an O22
+  offset, in bands 1-3, 4-6, 7-10 and 11-25.
+- **Metric.** RMSE difference, by #902's two-way cluster bootstrap (water group and ISO week, drawn independently),
+  2,000 draws, seed 20261211. Gate: 30 groups and 300 rows, else "too few to judge".
+- **Still helps.** An offset still helps in a gap band when RMSE(O12) − RMSE(live) on that band's rows has its upper end
+  at **−0.05 °C or below** (C1's condition 1 margin). The decision band is O12's **11 to 13 years**.
+- **Age limit.** The top of the oldest band that still helps, counting up from 11-13 and stopping at the first band that
+  does not (or is too few): 13, 16 or 25 years. An offset younger than 11 years is taken to help when 11-13 does
+  (inferred from O22's gain at 1-3 years, not tested at 4 to 10 years except in O22's reported bands).
+- **Reported, deciding nothing.** O12 − O22 on the same rows (what the age costs), and the share of O22's gain O12
+  keeps. O22 by its own gap band. An equal-rows contrast: O_recent, each point's offset from its latest n rows in
+  2000-22, where n is its count of 2000-12 rows, so that O12 and O_recent differ in age but not in rows. By point, at
+  points with 5 or more held-out rows: the share whose mean squared error each offset lowers. The two spots' own mean
+  residuals in 2000-12 and in their later years (in-sample; one point each).
+
+### What each outcome leads to
+
+| Outcome | What follows |
+|---|---|
+| O12 still helps at 11-13 years | Armathwaite and Chilbolton stay among the spots C1 can apply to, each while its offset's age is within the age limit (Armathwaite is 10 in 2027, Chilbolton 12, one more each summer). The C1 spots file records the last sampled year so the limit can be applied |
+| O12 does not still help at 11-13 years | Both come off the C1 spot list and keep the live estimate: C1 would apply at 5 spots. Either returns if the EA samples it again and a fresh offset is fitted |
+| Too few to judge | No change; C1 stays switched off (#929) and the two stay listed with this check open |
+
+A result says how an EA point's offset ages at EA points. It says nothing of safety or cold-water risk and puts
+nothing on a page.
