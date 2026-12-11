@@ -194,7 +194,9 @@ function plumeTile(d, doc, replay, gen, t) {
     // The model's settings, folded (5 Nov 2026: they led the tile, before the map they describe).
     + `<details class="pl-more"><summary>How this map is made</summary><p>Each reported spill's water moves down its river at the forecast's travel time${v}, and fades as its bacteria die off (90% in ${doc.t90_hours || 72}&nbsp;h). Spills that start after the update are not drawn.</p></details>`
     + (listed.length ? `<details class="pl-more"><summary>Spills reported upstream in the last 48 hours (${listed.length})</summary><ul class="pl-list">${listed.map(r => plumeRowSaid(r)).join('')}</ul></details>` : '')
-    + `<p class="t-say pl-gaps">${plumeGapsSaid(replay, doc) || 'Every counted overflow upstream had a current reading at the update.'} Spill status as of the update at ${plumeTime(gen, true)}.</p>`
+    // "Every counted overflow had a current reading" only where no grey ring is drawn: beside one it read as a
+    // contradiction of the map's own line (Ilkley, 11 December 2026: two rings, and this sentence under them).
+    + `<p class="t-say pl-gaps">${[plumeGapsSaid(replay, doc) || ((doc.gaps || []).length ? '' : 'Every counted overflow upstream had a current reading at the update.'), `Spill status as of the update at ${plumeTime(gen, true)}.`].filter(Boolean).join(' ')}</p>`
     + '</section>';
 }
 
