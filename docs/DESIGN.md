@@ -6443,3 +6443,33 @@ daylight on a beach's page. Code: `src/dipcast/daylight.py`, `water_tiles.daylig
 Checked: Porthmeor from the test fixture with the clock at 10:00 UTC on 11 December, at 375 px and 1,440 px in
 headless Chrome, face and sheet, no script errors. `tests/test_daylight.py`, `tests/test_water_tiles.py`. Not
 checked: Safari, a screen reader, all 906 pages from a live build.
+
+## A share picture for each water's page (11 December 2026)
+
+Each of the 906 water pages now has its own share picture, `cards/water/<id>.png` (1200 x 630), named in its
+`og:image` in place of the shared `icons/og.png`. A link to a beach on Facebook or WhatsApp then shows that beach.
+Code: `src/dipcast/water_cards.py`, `build_site.write_water_pages`.
+
+- **The look** (**already decided**: a place's share card, `cards.draw_spot`). The same slate header, mark and
+  wordmark, the same faces and paper, the same 28 px floor. **New**: two white tiles side by side, as on the page.
+- **What it says** (**new**). The water's name, "Bathing water in England" (the page's dateline), then the first two
+  of the page's own tiles that exist, in this order: sea or water temperature, high water, the rating, the last
+  sample. Each tile is read from the page as written, so the card and page cannot differ. Each keeps its date and
+  caveat ("Fri 11 Dec. Modelled about 2 km off, typically within 1.6 °C."; "Not this beach's time."), because an app
+  keeps a preview for days. Where a line does not fit, its first and last sentences are kept, since the last is often
+  the caveat. The foot: "SwimSignal makes no forecast for this water. Check the official page and the signs."
+- **No level, no colour, no verdict** (**already decided**: "A beach's page as tiles"). A test refuses level words
+  and "safe" in every card's text.
+- **Its address changes only when its words do** (**new**). The words are hashed. The hash goes on the address
+  (`?v=`), so an app fetches the new picture once and not before. A card already drawn for the same words is kept in
+  the cache (`DIPCAST_CACHE/water_cards`, which persists with the state) and copied, not drawn again.
+- **Build time** (**new**, measured 11 December on this Mac under a load average of 9 to 13). From an empty
+  cache: 906 drawn in 8.7 s. With the cache: 906 copied in 0.8 s. Drawing is capped at 20 s of drawing a build
+  (`DRAW_BUDGET_S`): past that, a water with no kept card keeps `og.png`, and a later build draws it. Saved in 32
+  colours: 18 KB a card, 19 MB for all 906, instead of 52 KB in full colour. In steady state, a card is drawn again
+  when the next high water or the day's sea figure changes.
+
+Checked: all 906 pages and cards written from the live directories of 11 December. The cards were looked at for
+Porthmeor, Belmullet (the longest name), Aberafan, Aberdeen and Ballycastle. `tests/test_water_cards.py`,
+`tests/test_water_pages.py`. Not checked: how Facebook and WhatsApp show it (it needs a live link and their
+debuggers), a build on the runner.
