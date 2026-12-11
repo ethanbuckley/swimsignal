@@ -1180,6 +1180,8 @@ test('on a phone a place\'s sections are headings that open, each with a line th
   assert.match(JS, /function foldSec\(html, k, said\) \{\s*if \(!html\) return html;/);
   assert.match(JS, /<div class="sec-body"><p class="sheet-top"><b class="sheet-h" aria-hidden="true">\$\{t\}<\/b><button type="button" class="sheet-x" data-do="sec" aria-label="Close">/);
   assert.match(JS, /for \(const o of document\.querySelectorAll\('section\.sec\[data-sec\]\.open'\)\) shutSec\(o\);/, 'one sheet at a time');
+  // 11 December 2026: focus that leaves an open sheet shuts it, so Tab never goes on under the sheet's dimmed page.
+  assert.match(JS, /document\.addEventListener\('focusin', e => \{\s*const sec = document\.querySelector\('section\.sec\[data-sec\]\.open'\), t = e\.target; if \(!sec \|\| !t \|\| t === sec\) return;\s*const own = sec\.querySelector\('\.sec-h'\);\s*if \(t === own \? t\.matches\(':focus-visible'\) : !sec\.contains\(t\)\) shutSec\(sec\);/);
   assert.match(CSS, /\.place section\.sec\[data-sec\]\.open > \.sec-body \{ position: fixed;/);
   assert.match(CSS, /html:has\(section\.sec\[data-sec\]\.open\) \{ overflow: hidden; \}/, 'the page behind a sheet does not scroll');
   assert.match(CSS, /@media print \{ \.sheet-top \{ display: none; \} \}/);
@@ -1286,4 +1288,17 @@ test('the plan box hint fits a phone, and the score scale is capitalised as the 
 test('a place with no photo puts its conditions beside the answer on a wide screen, not under it in one column', () => {
   const wide = CSS.slice(CSS.indexOf('.place > * { flex: 0 0 100%; min-width: 0; }'));
   assert.match(wide, /\.place:not\(\.has-photo\) \.top \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 480px\); grid-template-areas: "tools tools" "head head" "first conds";/);
+});
+
+// 11 December 2026: the home, Plan, area and Saved day picker's unselected days were muted on the track, 4.27:1.
+test('the day picker\'s unselected days meet AA on the track', () => {
+  const tok = n => CSS.match(new RegExp(`${n}: (#[0-9a-f]{6}|rgba\\([^)]*\\))`))[1];
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const [r, g, b, a] = tok('--track').match(/[\d.]+/g).map(Number), page = hex(tok('--bg'));
+  const track = page.map((v, i) => [r, g, b][i] * a + v * (1 - a));
+  assert.match(CSS, /\.home-body \.dt-name, \.home-body \.dt-dom \{ color: var\(--k-na\); \}/);
+  assert.ok(ratio(hex(tok('--k-na')), track) >= 4.5, 'unselected day on the track');
+  assert.ok(ratio(hex(tok('--muted')), track) < 4.5, 'muted was the failing shade');
 });

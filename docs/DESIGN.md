@@ -6385,3 +6385,94 @@ Checked: node tests in local time and TZ=UTC, the water temperature and research
 live build (site.yml run 48668165614) with this branch's page and one river place's days filled in by this branch's
 code from that cell's forecast, at 375 px and 1,440 px in headless Chrome. Not checked: a live build on the runner,
 Safari, a screen reader.
+
+## Why Irish and Welsh water pages lost their water temperature overnight (11 December 2026)
+
+Dun Laoghaire Baths showed "No water temperature estimate in this update" from the 01:30 UTC build of 11 December,
+though the 23:13 build of 10 December had a figure. It was the intended rule, made visible by a failed request and a
+busy night. No page changed.
+
+- **What happened.** The other nations' estimates read the 7-day air of cached forecast cells at most 30 hours old
+  (`DIRECTORY_AIR_MAX_AGE_H`). A cell is asked for again after 22 hours, at most 40 a build, and only when
+  `rainfall.spare_for` says the calls are spare with the ensemble's day held back. At 23:11 on 10 December the build
+  asked for 40 cells and Open-Meteo's handshake timed out (site.yml run 48668165614). From 01:28 the 40 cells fetched
+  about 30 hours before were too old, and every full build until 10:39 held its request (`held: 40`). That is
+  `spare_for` saying no; the likely reason, not checked against the ledger, is that a night of 26 merges spent the
+  day's calls faster than the even spread it allows. Ireland went from 236 sites with an estimate to 97
+  (`build.ireland.water_temperature_estimate.missing.air` 146), Wales 107 to 38, Northern Ireland 32 to 17. Batches
+  of 40 came back at 10:39, 10:47 and 14:00, the last 13 at 17:00; the 17:29 build had 243 in Ireland, none missing.
+- **Already decided, kept.** A site with no fresh air says it has no estimate rather than show an older figure
+  (#492 stage 4, "The other nations' directories" comment in `build_site.py`). The directories' cells come after the
+  users the ration was planned for. Both stand.
+- **Fixed (new).** The build's health said `asked: 40` for the failed request, because `fetch_forecast` logs a
+  failure and returns without raising. `build.directory_air` now also has `fetched`, the cells that came back.
+- **Needs Ethan.** The refresh window is 8 hours (22 to 30). Any 8 hours of held or failed requests empties the cells
+  of one batch, and the cells all fall due together. A longer age (for example 48 hours: the file still holds the
+  forecast air for the hours since) would have kept every figure overnight with no extra calls, but the estimate would
+  then rest on forecast air for up to a day. That is a change to what the figure is, so it is his.
+
+## Daylight on a water's page (11 December 2026)
+
+Every water's page with a position (England, Wales, Scotland, Northern Ireland and the Republic) gets a Daylight tile
+after the tide's stream. The user walk "A sea swim in Cornwall" (docs/USEFUL-IDEAS-2026-12.md) found no wind and no
+daylight on a beach's page. Code: `src/dipcast/daylight.py`, `water_tiles.daylight_tile`.
+
+- **No wind, thunder or UV here** (**new**, a finding, not a choice of wording). The build asks Open-Meteo for wind,
+  gust, wind direction, thunder and UV only for the 141 forecast places (`attach_weather`). The 906 waters get only
+  the hourly rain and air of the cells cached for the click-anywhere file (`FORECAST_VARIABLES` is
+  "precipitation,temperature_2m"). Wind there would need new calls or a new variable, and Open-Meteo is near its
+  daily limit, so it is left out. Only 39 of 464 English bathing waters, and none of 114 Welsh, sit within 2 km of a
+  forecast place, and a river or lake place's wind is not the wind on an open beach, so none is borrowed. Idea 10 (wind and waves at beaches) stays
+  blocked on a source that adds no Open-Meteo calls.
+- **Daylight is worked out, not fetched** (**new**). NOAA's solar equations from the water's point and the date, no
+  request. Checked against the times Open-Meteo gave the 141 places in the live build of 11 December: same minute or
+  one minute apart on all 705 days. Seconds are dropped, as Open-Meteo drops them, so a place's page and a water's
+  page nearby say the same time.
+- **The face leads with sunset** (**new**): "16:18", then "Sunset today. Sunrise 08:11. Light until about 16:57." In
+  winter, sunset is the time a swimmer plans around. "Light until" is civil twilight (sun 6 degrees down). A small
+  "sunset" beside the figure broke in two in a 375 px tile, so the line names it. Follows "Every tile leads with a
+  figure" (**already decided**, 9 December) and a place's Daylight condition (**already decided**: "08:15 to 15:45").
+- **The sheet** (**new**): five days, each "Fri 11 Dec: sunrise 08:11, sunset 16:18, 8 h 08 min of daylight. First
+  light 07:32, last light 16:57.", and a note: worked out for a clear, flat horizon at sea level; cliffs, hills and
+  cloud make it darker sooner; UK time (Irish time is the same).
+- **After midnight** (**already decided**: "After midnight, every page takes the reader's day"). A sixth day is
+  written hidden; `DAY_SCRIPT` drops the passed rows, and the tiles' script moves the face to the reader's day from
+  `data-light`.
+- **No verdict** (**already decided**). The tile says when the sun is up. It says nothing about whether to swim.
+
+Checked: Porthmeor from the test fixture with the clock at 10:00 UTC on 11 December, at 375 px and 1,440 px in
+headless Chrome, face and sheet, no script errors. `tests/test_daylight.py`, `tests/test_water_tiles.py`. Not
+checked: Safari, a screen reader, all 906 pages from a live build.
+
+## Focus that leaves a sheet shuts it (11 December 2026)
+
+A keyboard check of a place's page and a water's page, at 375 px and 1,440 px in headless Chrome over the 11 December
+17:22 build. Opening a tile by Enter put focus on Close, and Escape shut the sheet and returned focus to the tile, as
+decided ("The app look", 8 December 2026). But Tab past the sheet's last control went on to the tiles and links of the
+page under it: 23 stops in a row on River Dart, Sharrah Pool and 24 on Weston-super-Mare Uphill Slipway, every one
+hidden by the sheet or its dimmed page. A keyboard user could not see where they were.
+
+- **New.** Focus that moves out of an open sheet shuts it, on a place's page (`preview/app.js`) and a water's page
+  (`water_tiles.SCRIPT`). It is the keyboard's "click outside", which already shut it. Shift+Tab from Close to the
+  sheet's own tile shuts it too. A click on the tile is left to the click handler, which shuts it as before.
+- **Already decided, kept.** A sheet is a section with a heading button, not a dialog. Focus is not held inside it.
+  Escape, Close and a click outside still shut it, and focus still goes back to the tile.
+
+Checked in headless Chrome at 375 px and 1,440 px, with this branch's script over the live pages: after the sheet's
+last control, the next Tab lands on the next tile with the sheet shut. Not checked: Safari, VoiceOver, a real phone.
+
+## The day picker's unselected days, darker for contrast (11 December 2026)
+
+A contrast check of the swimmer pages against WCAG AA, computed from the design tokens in headless Chrome over the
+11 December 17:22 build. One text failed: on the home page, Plan, an area and Saved, the day picker's unselected days
+("Sat", "12") were muted `#56666f` on the track, 12% ink over the page, which is 4.27:1. Body text needs 4.5:1.
+
+- **Fixed (new).** Those two words take the darker grey the site already uses for a missing level's words, `--k-na`
+  `#4f5a62`: 5.07:1 on the track. The selected day keeps ink on white. The track, the sizes and the weights are
+  unchanged.
+- **Already decided, kept.** Muted text is 5.4:1 on the page ("The app look", 8 December 2026). That figure was for
+  the page; the track is darker than the page, which is where it fell short.
+
+Everything else the check reached passed: the level words on tiles and in the river's top-down grid, the day strip,
+the conditions, the water pages' tiles and sheets, at 375 px and 1,440 px. Text over photos was not checked.
+`tests/site_preview.test.cjs` computes the ratio from the tokens.
