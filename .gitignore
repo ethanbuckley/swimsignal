@@ -118,6 +118,7 @@ data/raw/*
 !data/raw/tide_streams.json
 !data/raw/sea_temp_waters.json
 !data/raw/tide_gauges.json
+!data/raw/rnli_lifeguard_units.json
 /site/
 .claude/
 /state/
