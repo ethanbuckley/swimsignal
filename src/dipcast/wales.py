@@ -148,11 +148,12 @@ def _rain_lines(site: dict, snapshot: dict) -> str:
     return "".join(f"<br>{x}" for x in rain_history.card_lines(site, snapshot))
 
 
-def _water(site: dict) -> str:
-    """The site's provisional water temperature line (coastal.water_line), after a break, or nothing."""
+def _water(site: dict) -> list[str]:
+    """The site's provisional water temperature line (coastal.water_line) as a line of its own, or none. It shared the
+    sample's line until 11 December 2026, so a water's own page printed the two in one row."""
     from dipcast.coastal import water_line
     line = water_line(site)
-    return f'<br>{escape(line)}' if line else ''
+    return [escape(line)] if line else []
 
 
 def card_lines(s: dict, snapshot: dict) -> list[str]:
@@ -162,7 +163,7 @@ def card_lines(s: dict, snapshot: dict) -> list[str]:
     from dipcast import coastal
     return ([f'{escape(s["kind"].title())} · {escape(rating)}'] + coastal.earlier_ratings(s) + [
              '<span class="wales-advice">Current NRW forecast: open the profile</span>',
-             f'<span class="wales-sample">{_sample_text(s["sample"])}</span>{_water(s)}']
+             f'<span class="wales-sample">{_sample_text(s["sample"])}</span>', *_water(s)]
             + ([escape(typical.line(s["typical"]))] if s.get("typical") else [])
             + rain_history.card_lines(s, snapshot)
             + ([f'<a class="wales-history" href="samples.html#wales={escape(s["id"], quote=True)}">'
