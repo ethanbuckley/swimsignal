@@ -414,7 +414,7 @@ async function loadNear(v) {
   if (String(v).trim().length < 2 || (pc ? POSTCODES : PLACES)) return;
   try {
     // With either, the bathing waters outside the forecast, read once. That file failing leaves the rest working.
-    const waters = WATERS ? Promise.resolve(WATERS) : loadJson('water/index.json').catch(() => ({ waters: [] }));
+    const waters = WATERS ? Promise.resolve(WATERS) : loadJson('water/index.json').then(outsideDoc).catch(() => ({ waters: [] }));
     if (pc) [POSTCODES, WATERS] = await Promise.all([loadJson('data/postcodes.json'), waters]);
     else [PLACES, WATERS] = await Promise.all([loadJson('data/places.json'), waters]);
   } catch (e) { PLACES = PLACES || { places: [] }; POSTCODES = POSTCODES || { sectors: {}, districts: {} }; }
@@ -441,10 +441,12 @@ function locate(after) {
 }
 
 // The bathing waters outside the forecast (water/index.json), asked for once when a position or a place needs them.
+// A water that is a forecast place (the Scotland trial's three SEPA waters) is left out: it is shown as that place.
+const outsideDoc = d => ({ waters: P.outsideWaters(d && Array.isArray(d.waters) ? d.waters : [], DATA && DATA.spots) });
 let watersAsked = false;
 function wantWaters(then) {
   if (WATERS || watersAsked) return; watersAsked = true;
-  loadJson('water/index.json').then(d => { WATERS = d && Array.isArray(d.waters) ? d : { waters: [] }; then(); }).catch(() => { watersAsked = false; });
+  loadJson('water/index.json').then(d => { WATERS = outsideDoc(d); then(); }).catch(() => { watersAsked = false; });
 }
 // Them as a list: plain links, the country and how far, with no level and no level's colour (docs/DESIGN.md, 4 Dec 2026).
 const outsideList = (ws, from) => `<ul class="outside-list">${ws.map(w => `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}${from ? ` of ${esc(from)}` : ''}</span></li>`).join('')}</ul>
@@ -517,7 +519,7 @@ function mountHomeMap() {
   const pick = id => { mapPick = id; mapSaid = ''; const card = document.getElementById('map-card'); if (card) card.innerHTML = mapCardHtml(day); show().catch(() => {}); };
   // A link that names a water ("#at=", model.js parseAddress) opens the map on it, once, close enough to see what is around it.
   show().then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove(); if (route.at && mapAt !== route.at.join()) { mapAt = route.at.join(); window.PVMap.homeTo({ lat: route.at[0], lon: route.at[1] }, 12); }
-    if (!WATERS) loadJson('water/index.json').then(d => { WATERS = d && Array.isArray(d.waters) ? d : { waters: [] }; if (route.view === 'map' && slot.isConnected) draw(); }).catch(() => {}); })
+    if (!WATERS) loadJson('water/index.json').then(d => { WATERS = outsideDoc(d); if (route.view === 'map' && slot.isConnected) draw(); }).catch(() => {}); })
     .catch(() => { slot.innerHTML = `<p class="none">The map could not be read just now. <a href="${link({ day })}">The same places as a list</a></p>`; });
 }
 

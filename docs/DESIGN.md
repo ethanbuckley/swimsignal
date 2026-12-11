@@ -6947,11 +6947,18 @@ used by the prose page and the tiles; `water_cards.foot`.
   the signs." in place of "SwimSignal makes no forecast for this water. ...", read from the page's dateline, so the two
   cannot differ. The usual foot is not part of a card's hash, so the other 903 cards keep their address and are not
   drawn again.
+- **The map and the search show the three as their places (new).** The app reads `water/index.json` less any water
+  that is a forecast place (`model.js`, `outsideWaters`, the same rule). So no ring is drawn for them, and no ring card
+  can say "not forecast by SwimSignal". They are not in any list headed "Bathing waters SwimSignal does not forecast"
+  (the search, near you, near a town, near a place). The map's line says 903 bathing waters outside the forecast, not
+  906. A search for "Dores", "Loch Morlich" or "Luss Bay" still finds the place, linked to its page, which carries the
+  trial's words. The ring card's wording and the rows' wording are unchanged: rows carry no trial label anywhere.
 
 **Counted** from the published directories and `spots.json` (11 December 23:25), all 906 pages written by main and by
 this branch on the same clock: pages saying there is no forecast while a forecast place has the water's id, 3 before
-(Dores, Loch Morlich, Luss Bay) and 0 after. The other 903 pages and cards are byte-identical. `tests/test_water_pages.py`.
-**Not changed:** the map's ring card and the search's list of "bathing waters outside the forecast" read
-`water/index.json`, which still lists the three; a tap at Dores picks the place first. The description for search
-engines still ends "Not a forecast." (decided 4 December), about the facts it lists. **Not checked:** the pages in a
+(Dores, Loch Morlich, Luss Bay) and 0 after. The other 903 pages and cards are byte-identical. In the app, on the
+published `water/index.json`: rings drawn for a forecast place 3 before, 0 after; searches by those three names listing
+the water as not forecast 3 before, 0 after; lists within 15 miles of each place listing it 3 before, 0 after.
+`tests/test_water_pages.py`, `tests/site_preview.test.cjs`. **Not changed:** the description for search engines still
+ends "Not a forecast." (decided 4 December), about the facts it lists. **Not checked:** the pages and the map in a
 browser, Safari, a screen reader.

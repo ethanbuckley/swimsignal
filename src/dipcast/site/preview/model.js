@@ -702,6 +702,13 @@ function findWaters(waters, q, max = 6) {
   return hit.sort((a, b) => (fold(a[0]).startsWith(f) ? 0 : 1) - (fold(b[0]).startsWith(f) ? 0 : 1) || fold(a[0]).localeCompare(fold(b[0])))
     .slice(0, max).map(w => ({ name: w[0], id: w[1], where: w[2] }));
 }
+// water/index.json less any water that is a forecast place under its own id, or 'bw-' and it (water_pages.forecast_place):
+// the Scotland trial's Dores, Loch Morlich and Luss Bay (11 December 2026). The map and the search show each as that
+// place, linked, so none is drawn as a ring or listed as a water SwimSignal does not forecast.
+function outsideWaters(waters, spots) {
+  const ids = new Set((spots || []).map(s => s.id));
+  return (Array.isArray(waters) ? waters : []).filter(w => !ids.has(w[1]) && !ids.has('bw-' + w[1]));
+}
 // The bathing waters outside the forecast nearest a town or a postcode, within `maxMiles` in a straight line, nearest
 // first. A water with no position in the file is left out.
 function watersNear(waters, at, maxMiles = 15, n = 4) {
@@ -817,7 +824,7 @@ function queryFor(r) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;
