@@ -163,11 +163,84 @@ def test_waves_at_a_buoy_are_a_tile_led_by_the_wave_height():
     assert "Wave buoy readings: Cefas WaveNet" in main_of(html).split('<h2 id="sources">')[1]
 
 
-def test_the_other_directories_keep_the_prose_page():
-    d = json.loads((REPO / "tests" / "fixtures" / "water_pages.json").read_text())
-    for nation, key in (("wales", "wales"), ("scotland", "scotland"), ("ireland", "ireland"), ("northern_ireland", "northern_ireland")):
-        html = water_pages.page(nation, d[key]["sites"][0], d[key], "", now=NOW)
-        assert "wt-grid" not in main_of(html) and water_tiles.HEAD not in html and "<h2>On record for this water</h2>" in main_of(html).replace(' id="on-record-for-this-water"', "")
+OTHERS = ("wales", "scotland", "ireland", "northern_ireland")
+
+
+def fixture() -> dict:
+    return json.loads((REPO / "tests" / "fixtures" / "water_pages.json").read_text())
+
+
+def face(html: str, key: str) -> str:
+    return text(re.search(r'<p class="wt-face">(.*?)</p>', tiles_of(main_of(html))[key], re.S).group(1)).strip()
+
+
+def test_every_directorys_page_is_tiles_with_its_own_opening_and_every_line_kept():
+    d = fixture()
+    for nation in OTHERS:
+        for site in d[nation]["sites"]:
+            html = water_pages.page(nation, site, d[nation], "", now=NOW)
+            main, prose = main_of(html), water_pages.body(nation, site, d[nation], None, None, NOW, None)
+            assert water_tiles.HEAD in html and '<div class="wt-grid">' in main, site["id"]
+            # The opening is the prose page's, word for word: each directory's framing as official information stays.
+            assert prose.split("\n<h2>")[0].split("\n")[:4] == main.split("</div></div>")[0].split('<div class="opening"><div>')[1].split("\n")[:4]
+            new = text(main)
+            for piece in pieces(prose):
+                heading = piece in {"On record for this water", "What these lines are", "Lifeguards",
+                                    "Tide times at the nearest gauge", "The tide's stream off this beach"}
+                assert heading or (piece.startswith("How the ") and piece.endswith("worked out")) or piece in new, (site["id"], piece)
+            grid = main.split('<div class="wt-grid">')[1].split('<div class="wide-body">')[0]
+            assert not LEVEL.search(text(grid)) and not LEVEL.search(grid) and "<details" not in main, site["id"]
+
+
+def test_each_directorys_record_leads_with_its_own_figure():
+    d = fixture()
+    page_of = lambda n, i: water_pages.page(n, d[n]["sites"][i], d[n], "", now=NOW)   # noqa: E731
+    wales = page_of("wales", 1)
+    assert face(wales, "rating") == "Excellent 2025, by Natural Resources Wales."
+    assert face(wales, "samples") == "64 E. coli Per 100 ml, 10 Sep 2026. Enterococci 36."
+    assert face(page_of("scotland", 0), "rating") == "Excellent 2026, by SEPA."
+    assert "samples" not in tiles_of(main_of(page_of("scotland", 0)))   # SEPA lists no samples
+    assert face(page_of("ireland", 1), "rating") == "Excellent 2025, by the EPA."
+    assert face(page_of("ireland", 0), "rating") == "Not rated Not a designated bathing water."
+    assert face(page_of("ireland", 0), "samples") == "41 E. coli Per 100 ml, 7 Sep 2026. Enterococci 12."
+    ni = page_of("northern_ireland", 1)
+    assert "rating" not in tiles_of(main_of(ni))   # DAERA lists an indicator, not a rating
+    assert face(ni, "samples") == "Excellent Sampled 2 Nov 2026, by DAERA."
+    assert '<h2 class="wt-name">Water quality</h2>' in ni
+
+
+def test_each_directorys_official_advice_stays_in_view():
+    d = fixture()
+
+    def opening(nation, site, snap=None):
+        return main_of(water_pages.page(nation, site, snap or d[nation], "", now=NOW)).split('<div class="wt-grid">')[0]
+
+    wales = copy.deepcopy(d["wales"]["sites"][0]) | {"rating": {"value": "Poor", "year": 2026},
+                                                     "rating_history": [[2026, "Poor"], [2025, "Good"]]}
+    w = opening("wales", wales)
+    assert "Advice against bathing applies here while the rating is Poor" in w and "Current NRW forecast: open the profile" in w
+    assert "Signs, samples and current advice: on SEPA&#x27;s page" in opening("scotland", d["scotland"]["sites"][0]) \
+        or "Signs, samples and current advice: on SEPA's page" in opening("scotland", d["scotland"]["sites"][0])
+    ni = opening("northern_ireland", d["northern_ireland"]["sites"][0])
+    assert "<strong>DAERA: Temporary advice against bathing</strong>" in ni and "DAERA advises against bathing here" in ni
+    ie = copy.deepcopy(d["ireland"]["sites"][1]) | {"season_restriction": True}
+    o = opening("ireland", ie)
+    assert "<strong>Bathing restricted for the whole season</strong> (EPA)." in o
+    assert "The EPA&#x27;s list of restrictions" in o or "The EPA's list of restrictions" in o or "Restrictions in force are as the EPA listed them" in o
+
+
+def test_a_scottish_waters_pointer_temperature_and_rain_are_rows_of_their_own():
+    from dipcast import scotland
+    site = copy.deepcopy(fixture()["scotland"]["sites"][0])
+    site.pop("water_temp_est_missing", None)
+    site["water_temp_est"] = {"temp_c": 9, "date": "2026-12-10", "route": "sea_air_curve", "typical_c": None, "air_km": 0}
+    site["rain_now"] = {"mm": 3.5, "date": "2026-12-10"}
+    rows = scotland.card_lines(site)
+    assert rows[1] == "Signs, samples and current advice: on SEPA&#x27;s page" or rows[1] == "Signs, samples and current advice: on SEPA's page"
+    assert rows[2].startswith("Water about 9 °C on 10 Dec") and rows[3].startswith("Rain here in the 2 days to midday on 10 Dec")
+    tiles = tiles_of(main_of(water_pages.page("scotland", site, fixture()["scotland"], "", now=NOW)))
+    assert face(water_pages.page("scotland", site, fixture()["scotland"], "", now=NOW), "rain") == "3.5 mm In the 2 days to midday on 10 Dec."
+    assert "Water temperature" in tiles["sea"]
 
 
 def test_a_welsh_waters_sample_and_water_temperature_are_two_rows():
@@ -202,3 +275,15 @@ def test_the_tiles_sizes_are_the_swimmer_pages_tokens_and_the_script_parses():
         subprocess.run([node, "-e", f"new Function({json.dumps(js)})"], check=True)
     # The head sets the class before the page is drawn, so a shut tile never shows its sheet first.
     assert water_tiles.HEAD in page() and page().index(water_tiles.HEAD) < page().index("<style>")
+
+
+def test_an_air_estimate_keeps_its_provisional_clause_on_the_tiles_face():
+    # A December figure from the air curve that no test has checked must not stand as a bare headline.
+    site = copy.deepcopy(fixture()["scotland"]["sites"][0])
+    site.pop("water_temp_est_missing", None)
+    site["water_temp_est"] = {"temp_c": 9, "date": "2026-12-10", "route": "sea_air_curve", "typical_c": None, "air_km": 0}
+    f = face(water_pages.page("scotland", site, fixture()["scotland"], "", now=NOW), "sea")
+    assert f.startswith("9 °C") and "Estimated from the air, not measured. Provisional: not yet checked in these months." in f
+    site["water_temp_est"].update(typical_c=1.4, test="winter")
+    f = face(water_pages.page("scotland", site, fixture()["scotland"], "", now=NOW), "sea")
+    assert "Provisional: typical error 1.4 °C at sea points in a test on past winters." in f

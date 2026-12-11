@@ -111,12 +111,14 @@ def test_a_page_carries_it_only_when_its_water_is_on_file(doc):
     assert page.index('id="tide"') < page.index('<figure class="ts"') < page.index('<h2 id="sources">')
     wales = fixture["wales"]["sites"][0]
     d["sites"][wales["id"]] = d["sites"][site["id"]]
-    assert "The tide's stream off this beach" in water_pages.page("wales", wales, fixture["wales"], "", now=NOW)
+    # Every directory's page is tiles since 11 December 2026: the stream is the tile #tide, its picture in the sheet.
+    tiled = '<section class="wt" id="tide"'
+    assert tiled in water_pages.page("wales", wales, fixture["wales"], "", now=NOW)
     for nation in ("scotland", "ireland", "northern_ireland"):
         other = fixture[nation]["sites"][0]
-        assert "tide's stream off this beach" not in water_pages.page(nation, other, fixture[nation], "", now=NOW)
+        assert tiled not in water_pages.page(nation, other, fixture[nation], "", now=NOW)
         d["sites"][other["id"]] = d["sites"][site["id"]]
-        assert "The tide's stream off this beach" in water_pages.page(nation, other, fixture[nation], "", now=NOW)
+        assert tiled in water_pages.page(nation, other, fixture[nation], "", now=NOW)
 
 
 def test_a_row_on_the_coverage_page_gets_the_tide_line_its_page_can_back(doc):

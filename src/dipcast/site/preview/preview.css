@@ -585,7 +585,6 @@ table.cmp td a { text-decoration: underline; text-underline-offset: 2px; }
 /* In a narrow tile the words under the count take their own line at their own size, not two lines spaced for the count. */
 .starts .fig small { display: inline-block; margin-left: 0; line-height: 1.35; }
 .starts a:hover { border-color: rgba(15, 28, 35, .3); } .starts a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.better { margin-top: 12px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--fs-note); }
 .view-plan .block h3 { margin-top: 20px; font: 700 var(--fs-note)/1.3 var(--font-text); }
 .view-plan .block h3 + .meta { margin-top: 2px; }
 

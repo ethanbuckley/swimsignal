@@ -133,6 +133,9 @@ def test_lab_links_name_only_what_an_exhibit_holds(tmp_path):
     seen, n, y0, y1 = w["checks"]
     assert 0 <= seen <= n and y0 <= y1
     assert by["bw-uke4100-08901"]["samples"][0] >= by["bw-uke4100-08901"]["samples"][1] > 0
+    # Exhibit 3's own counts for the river place's tile (11 December 2026): of those over 900, flagged plus missed.
+    n, over, hits, misses, false_alarms = by["bw-uke4100-08901"]["samples"]
+    assert hits + misses == over and 0 <= false_alarms <= n - over
     assert "sat" not in by["bw-uke4100-08901"] and "checks" not in by["bw-uke4100-08901"]   # a river: no lake readings
 
 

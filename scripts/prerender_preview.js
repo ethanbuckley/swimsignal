@@ -64,4 +64,4 @@ if (require.main === module) {
   if (dst === '-') process.stdout.write(json); else fs.writeFileSync(dst, json);
 }
 
-module.exports = { prerender, ageless };
+module.exports = { prerender, ageless, context };
