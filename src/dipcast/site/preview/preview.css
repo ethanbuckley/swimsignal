@@ -986,7 +986,8 @@ h1, h2, h3 { text-wrap: balance; }
 .home-body .daytab { min-height: 40px; padding: 10px 4px 9px; border-radius: 9px; }
 .home-body .daytab:hover { background: none; }
 .home-body .daytab.on { background: var(--card); box-shadow: none; }
-.home-body .dt-name { color: var(--muted); } .home-body .daytab.on .dt-name { color: var(--ink); }
+/* On the track (12% ink over the page) muted text is 4.27:1, under AA's 4.5; the darker grey is 5.07:1 (11 December 2026). */
+.home-body .dt-name, .home-body .dt-dom { color: var(--k-na); } .home-body .daytab.on .dt-name { color: var(--ink); }
 .block > h2, .theplace > h2 { font-size: var(--fs-sheet); font-weight: 700; letter-spacing: -.015em; }
 .home:not(.view-plan) #results .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; max-width: none; margin-top: 14px; border-bottom: 0; }
 .home:not(.view-plan) #results .rows > li:nth-last-child(n) { border-bottom: 0; }
