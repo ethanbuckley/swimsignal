@@ -236,3 +236,85 @@ table applies.
   (a lead comes off if its G90 is more than 0.5 °C above the figure shown).
 - **Heat-scaled offset** (slope 1.26 from 2000-22) as a second candidate if the 2027 read of hot weeks misses.
 - **Lakes:** the same mechanism is the register's next step for the 15 linked lakes (row LAKE-TEMP); not tested here.
+
+## Distance check (11 December 2026, development)
+
+Added after the results above; nothing in them changed. **Development:** the 2023-25 rows are the ones C1 was
+scored on, so this is seen data. Script `scripts/water_temp_offset_distance.py`, tests
+`tests/test_water_temp_offset_distance.py`, output `docs/WATER-TEMP-SUMMER-2026-12-distance.json`. Offline; offsets
+file as frozen (`464e6fd6…`); inputs hashed before and after, unchanged.
+
+**Question.** A swim spot is not an EA point. Does a point's frozen C1 offset help at another EA point on the same water
+group some distance away?
+
+**Method.** For each 2023-25 May-September river row, in each straight-line distance band, the nearest other EA point
+on the same water group that has an offset (the donor). The candidate is the live estimate less the donor's offset.
+Same rows for both arms; #902's two-way bootstrap (water group and ISO week), 2,000 draws. The 0 to 250 m band was
+added beside the three asked for. For scale, the row's own offset on the rows that have one.
+
+| Distance to donor | Rows | Groups | Live RMSE | Donor offset RMSE | Donor − live | Own offset − live (same band's rows) |
+|---|---|---|---|---|---|---|
+| 0 to 250 m | 5,971 | 456 | 1.69 | 1.74 | +0.05 [−0.07, +0.17] | −0.35 [−0.45, −0.25] |
+| 250 to 500 m | 6,411 | 452 | 1.55 | 1.55 | +0.00 [−0.08, +0.10] | −0.29 [−0.39, −0.20] |
+| 500 m to 1 km | 13,133 | 744 | 1.57 | 1.61 | +0.04 [−0.02, +0.10] | −0.29 [−0.34, −0.23] |
+| 1 to 2 km | 22,609 | 1,026 | 1.50 | 1.51 | +0.02 [−0.03, +0.07] | −0.31 [−0.36, −0.26] |
+
+**Result.** The gain does not fall off with distance. It is absent at every distance tested, including under 250 m.
+A neighbour's offset is no better than none (every interval spans zero, point estimates 0.00 to +0.05 worse). On the
+same rows, each point's own offset gains 0.29 to 0.35 °C.
+
+**What it means.**
+- **Established (development):** C1's offset belongs to the sampling point, not to the stretch of river. Two EA points a
+  few hundred metres apart on one water group carry unrelated offsets.
+- **Inferred, not checked:** that the offset reflects the exact sampling place and habit (a shaded bank, a spring, an
+  outfall, a fixed time of day) rather than the river. Nothing here identifies which.
+
+**Proposed rule (not adopted).** No distance rule is supported. An offset could go only to a spot that **is** the EA
+sampling point: the spot's position within 50 m of an offset point on the same named river, **and** the point
+confirmed as sampled at the spot (for example a bathing water's own sampling point). Of the 84 river spots, 8 have an
+offset point within 50 m (8 on the same named river), 13 within 100 m, 23 within 250 m. So at most 8 spots, before the
+identity check; the 0 to 250 m band says nearness alone is not enough. Counts use `spots.csv` and `spots-osm.csv`.
+
+**Next, replacing the page step in the record above.** Summer days ahead at most spots cannot come from point offsets.
+1. **Identity check of the 8 spots within 50 m** (research, by 31 January 2027): is each EA point the spot's own
+   sampling point? If some are, a page PR for those spots only, with Ethan's wording, before May 2027.
+2. **A reach-level input** for the other spots: what about a river makes its own offset (groundwater share, shade, a
+   reservoir upstream). Next step: test whether offsets in 2000-22 track a public, dated catchment property, stated
+   before any join, on seen data first. Which property and its licence are not yet checked.
+
+## Spot identity check (11 December 2026)
+
+Added after the sections above; nothing in them changed. Is the EA point within 50 m of each of these 8 river spots
+the spot's own sampling point? Script `scripts/water_temp_offset_spots.py`, offline. What was checked, for each pair:
+- the EA point's name, type, sampling purposes, grid reference and years sampled, from the cached EA archive pages
+  (`swimsignal-private/water-temperature/ea` and `ea-2026`);
+- the spot's pin, name and river (`spots.csv`, `spots-osm.csv`);
+- the straight-line distance and the water group in the model test's point table.
+
+**Not checked:** whether a weir, outfall or confluence lies between the pin and the point. That needs a map or
+the EA's outfall data, and no such source was opened. At 2 to 40 m it is unlikely but not ruled out. One pair (South
+Tyne) is at a gauging station, which usually has a weir: inferred from the name, not seen.
+
+| Spot | EA point | EA name and type | Distance | Years with rows | Offset | Verdict |
+|---|---|---|---|---|---|---|
+| Wharfe at Cromwheel, Ilkley | NE-49705000 | WHARFE AT CROMWHEEL - ILKLEY BATHING WATER (08901); bathing water | 2 m | 2021-26 (29 training rows, 2021-22) | −1.43 | **Same point**: the bathing water's own sampling point |
+| River Ribble at Edisford Bridge | NW-88003439 | RIVER RIBBLE AT EDDISFORD BRIDGE; bathing water | 2 m | 2000-26 | −0.32 | **Same point**: the bathing water's own sampling point |
+| River Eden, Armathwaite | NW-88006301 | RIVER EDEN AT ARMATHWAITE; river | 6 m | 2000-17 | +0.23 | **Same place** by name and position. Not sampled since 2017 |
+| River Barle, Tarr Steps | SW-70581085 | RIVER BARLE AT TARR STEPS; river | 31 m | 2000-26 | +0.38 | **Same place** by name and position |
+| River Fowey, Respryn Bridge, Lanhydrock | SW-81520205 | RIVER FOWEY AT RESPRYN BRIDGE; river | 40 m | 2000-26 | +0.54 | **Same place** by name and position |
+| River South Tyne, Featherstone Castle | NE-43200307 | SOUTH TYNE AT FEATHERSTONE GAUGING STATION; river | 33 m | 2012-26 | −0.14 | **Probably the same place**: the names differ (castle, gauging station); a gauging weir is likely there, not seen |
+| River Test, Chilbolton Cow Common | SO-G0003926 | RIVER TEST AT WHERWELL; river | 26 m | 2000-15 | +0.99 | **Unclear**: the position matches, the name is the neighbouring village. The Test runs in several channels there (general knowledge, not checked on a map), so the same channel is not established. Not sampled since 2015 |
+| River Dart, Dartington Pontoon | SW-70729999 | MISCELLANEOUS DART CATCHMENT; pollution and investigation point | 20 m | 2002-24 (9 training rows) | +0.79 | **Not the spot's point**: a catch-all point whose grid reference is rounded to 100 m (280000, 61300); its rows may come from anywhere in the catchment |
+
+**Result.** 5 spots match by name and position: Wharfe at Ilkley, Ribble at Edisford Bridge, Eden at Armathwaite,
+Barle at Tarr Steps and Fowey at Respryn Bridge. Two of them are bathing waters whose EA point is the designated
+sampling point. South Tyne at Featherstone is probable. The Test at Chilbolton is unclear and the Dart is not a match.
+So C1 could apply at 5 of the 84 river spots, 6 with Featherstone.
+
+**Two weak offsets among the matches.** Ilkley's offset rests on 29 rows from 2021-22. Armathwaite has no reading since
+2017, so its offset is at least nine years old. The distance check above shows offsets differ point to point. It does
+not show whether one point's offset holds for a decade; the held-out test covered a 1 to 3 year gap.
+
+**What this changes.** Summer days ahead from C1 would reach about 5 spots. Whether that is worth a page change is
+Ethan's call (the summer wording and the rule are his). Nothing was built. Most spots need a reach-level input
+(see Next above).
