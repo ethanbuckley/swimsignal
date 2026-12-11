@@ -5558,6 +5558,58 @@ very high from a spill at Buxton, whose water was due to pass by Sunday 03:26 (`
 never one before that (levels.js, `backToLow`, 5 November 2026), so Friday (moderate) and Saturday (low) are skipped,
 and the sentence above the pointer gives the time. A reading of the day labels alone gives Friday.
 
+## The days near a town (11 December 2026)
+
+From a walk of the site as a Sunday dipper near Leeds ([USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md)). Every place near Leeds
+was high or very high today; Saturday had one at low risk and Sunday none, and the only way to see that was to tap each
+day and read the list again. The search also showed Leedstown's Cornish beaches first.
+
+- **A tile over the places near a town, a postcode or where you are** (**new**). Name small and grey, "Within 20 miles
+  of Leeds"; the figure is the day with the most places at low risk, "Saturday", with "1 of 5 places at low risk, more
+  than any other day". When days tie, the figure is the first and the line names the rest: "2 of 5 places at low risk,
+  also Sunday". With none at low risk within reach on any day, the figure names no day: "None at low risk", "on any of
+  the next 4 days" (the tile's name already says within how many miles), then "Nearest at low risk: River Wharfe, Bolton
+  Abbey (Cavendish Pavilion), 33 miles west, tomorrow." (the nearest place at low risk on any of the days, out to
+  40 miles, with its first such day), or "No listed place within 40 miles is at low risk on any of these days either."
+  Where the reach is already 40 miles, nothing more is said. (Changed the same night on review of #888: "the most" read
+  clumsily, and a tie or an empty week made the day the figure when it was not the answer.) Then a row a day: the
+  day, a bar of that day's levels, the count in words ("None of 5 at low risk"), and the nearest place at low risk with
+  its distance and that day's weather there ("High 8°, wind 24 km/h, light 08:17 to 15:45"). Leads with a figure
+  (**already decided**, "Every tile leads with a figure"). The count per day follows the classic list's strip, which
+  counted the places at low risk under each day (**already decided**, "The home page's opening, shorter", 29 October),
+  narrowed to the places near the reader.
+- **The reach.** Within the page's miles (20 unless a place's Elsewhere chips changed it). Where no listed place is
+  that near, 40 miles; past 40, no tile. A day with none at low risk within reach names the nearest that is, out to
+  40 miles, "Nearest at low risk: River Ure, Aysgarth Falls, 38 miles north-west" (**already decided**: a place's page
+  does the same, `nearestLower`, FAR_MILES).
+- **What counts as low.** `placeRow`'s group, so official advice restricting swimming is never counted low, and a place
+  with no monitored overflow upstream never is (**already decided**, "The app look", Kept). Those places are counted in
+  the foot: "One of these has no monitored overflow upstream, so no daily level."
+- **The bar** (**new**) is one part a level, as wide as its share of the places, low first, then moderate, high, very
+  high, no monitored overflow (teal) and no level (grey). It is `aria-hidden`: the words beside it carry the count, and
+  each place's own level is in the list under the tile, beside its word (**already decided**: a level is never colour
+  alone).
+- **A count, never "best"** (**already decided**: Find a window has no ranking and no best; the classic list counted
+  "the most this week", `mostWords`).
+- **A day's name shows the list for that day**, as the day tabs do; the day shown is tinted. A place's name opens it on
+  that day (**new**).
+- **The weather is the named place's**, from the same daily figures as its Conditions (**already decided**: "Air",
+  "Daylight" in the answer). No water temperature: the estimate is for today only. Weather and level sit side by side;
+  nothing joins them into one call (AGENTS.md).
+- **Where it shows**: over "Near <town>" for the first town or postcode found, and over "Nearest to you" after "Places
+  near me" when nothing is typed. After a search by a place's name ("Windermere") it comes under the matches. Not on
+  Plan or an area yet (USEFUL-IDEAS, idea 6).
+- **A town typed in full finds that town alone** (**new**). "Leeds" found Leeds and Leedstown, and the beaches 4 miles
+  from Leedstown came first because they were nearer to Leedstown than Leeds's nearest place was to Leeds. Now an exact
+  name wins alone; "St Ives", which no town is called exactly, still finds two. The beaches-first rule measures only the
+  first town's waters and those whose name matched.
+
+**Checked** on a local copy of the live build of 10 December, 23:08, with these three files in it: Leeds, Windermere,
+Oxford and "Places near me" (position set to Leeds) at 375 x 812 in headless Chrome and the browser pane, and Leeds and
+Windermere at 1,440 x 900; the day links set the list's day. `tests/site_preview_days_near.test.cjs` holds the counts,
+the reach, what is never low, the names and the words. **Not checked:** Safari or an iPhone by eye, a screen reader, a
+postcode search, and a day whose forecast failed at some places.
+
 ## A polish pass on the live site (11 December 2026)
 
 A check of the live site at 375 x 812 and 1,440 x 900 shortly after midnight on 11 December: home, a river place
