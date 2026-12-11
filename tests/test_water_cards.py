@@ -22,7 +22,9 @@ def page(site=SITE, root=""):
 def test_a_beach_card_shows_the_sea_and_the_next_high_water_in_the_pages_own_words():
     shown = water_cards.facts(page())
     assert [t["name"] for t in shown] == ["Sea temperature", "High water"]
-    assert shown[0]["fig"] == "13 °C" and shown[0]["say"] == "Thu 10 Dec. Modelled about 2 km off, typically within 1.6 °C."
+    # The sea is under 15 °C, so the face's cold-water sentence (#914) is on the card too: the card says what the page says.
+    assert shown[0]["fig"] == "13 °C" and shown[0]["say"] == ("Thu 10 Dec. Modelled about 2 km off, typically within 1.6 °C. "
+                                                              "Cold water, by the RNLI's measure.")
     assert re.fullmatch(r"\d\d:\d\d", shown[1]["fig"]) and shown[1]["small"] in ("Thu", "Fri")
     assert shown[1]["say"].endswith("Not this beach's time.")
 
