@@ -8,6 +8,7 @@ import json
 import sys
 from pathlib import Path
 
+import httpx
 import numpy as np
 import pandas as pd
 import pytest
@@ -353,6 +354,138 @@ def test_directory_air_counts_a_request_that_came_back_empty(tmp_path, monkeypat
     # fetch_forecast logs a failed request and returns without raising: nothing is written.
     air, h = build_site.directory_air([(53.29, -6.13)], now=now, fetch=lambda cells: None, spare=lambda w: True)
     assert h["asked"] == 1 and h["fetched"] == 0 and h["usable"] == 0 and air["cells"] == {} and old.exists()
+
+
+# ---- the directories' one retry (11 Dec 2026) ----------------------------------------------------------------------
+# Five sites far enough apart that each needs a cell of its own: Aberystwyth, Dun Laoghaire, Bangor (Co. Down), Swansea,
+# Bundoran. None of these tests touches the network.
+APART = [(52.41, -4.09), (53.29, -6.13), (54.66, -5.67), (51.57, -4.0), (54.48, -8.28)]
+DEC10 = pd.Timestamp("2026-12-10T23:11", tz="Europe/London")
+
+
+@pytest.fixture
+def air_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(rainfall, "CACHE", tmp_path)
+    monkeypatch.setattr(rainfall, "_sleep", lambda s: None)
+    rainfall.reset_fallbacks()
+    yield tmp_path
+    rainfall.reset_fallbacks()
+
+
+class FakeDirectoryFetch:
+    """Stands in for fetch_forecast as directory_air calls it. Call k takes step k of `script` (the last repeats):
+    "none" (a timeout: fetch_forecast logs it and returns, writing nothing), "all", or a number, the cells it brings
+    back, the first that many."""
+
+    def __init__(self, cache, *script):
+        self.cache, self.script, self.calls = cache, list(script), []
+
+    def __call__(self, cells):
+        self.calls.append(list(cells))
+        step = self.script[min(len(self.calls), len(self.script)) - 1]
+        n = 0 if step == "none" else len(cells) if step == "all" else step
+        for c in list(cells)[:n]:
+            _cache_cell(self.cache, *c, day="2026-12-10", age_h=0)
+
+
+def _coast_sites(points):
+    return [{"id": str(i), "lat": a, "lon": b, "kind": "coast"} for i, (a, b) in enumerate(points)]
+
+
+def test_directory_air_asks_again_in_halves_after_a_timeout(air_cache):
+    import build_site
+    f = FakeDirectoryFetch(air_cache, "none", "all")
+    air, h = build_site.directory_air(APART[:4], now=DEC10, fetch=f, spare=lambda w: True)
+    assert [len(c) for c in f.calls] == [4, 2, 2] and f.calls[1] + f.calls[2] == f.calls[0]
+    assert (h["asked"], h["fetched"], h["retried"], h["retry_fetched"], h["calls"]) == (4, 4, 4, 4, 8.0)
+    assert "retry_held" not in h and h["usable"] == 4
+    assert build_site.attach_directory_water_temp(_coast_sites(APART[:4]), air, nation="ireland")["estimated"] == 4
+
+
+def test_directory_air_retries_only_the_cells_a_short_answer_left_out(air_cache):
+    import build_site
+    f = FakeDirectoryFetch(air_cache, 3, "all")
+    air, h = build_site.directory_air(APART, now=DEC10, fetch=f, spare=lambda w: True)
+    assert [len(c) for c in f.calls] == [5, 1, 1] and f.calls[1] + f.calls[2] == f.calls[0][3:]
+    assert (h["asked"], h["fetched"], h["retried"], h["retry_fetched"], h["calls"]) == (5, 5, 2, 2, 7.0)
+    assert h["usable"] == 5
+
+
+def test_a_failed_retry_leaves_the_estimates_as_without_one(air_cache):
+    import build_site
+    _cache_cell(air_cache, 52.4, -4.1, day="2026-12-10", age_h=25)   # due again, still usable (30 h)
+    _cache_cell(air_cache, 53.3, -6.1, day="2026-12-10", age_h=31)   # past DIRECTORY_AIR_MAX_AGE_H: not used
+    f = FakeDirectoryFetch(air_cache, "none")
+    air, h = build_site.directory_air(APART[:4], now=DEC10, fetch=f, spare=lambda w: True)
+    # The first half brings nothing back, so the second is not asked for.
+    assert [len(c) for c in f.calls] == [4, 2] and f.calls[1] == f.calls[0][:2]
+    assert (h["asked"], h["fetched"], h["retried"], h["retry_fetched"], h["calls"]) == (4, 0, 2, 0, 6.0)
+    # The same cells and the same estimates as a build that asked for nothing.
+    held, hh = build_site.directory_air(APART[:4], now=DEC10, fetch=f, spare=lambda w: False)
+    assert len(f.calls) == 2 and hh["held"] == 4 and air == held and air["cells"].keys() == {"52.4,-4.1"}
+    a, b = _coast_sites(APART[:4]), _coast_sites(APART[:4])
+    ha = build_site.attach_directory_water_temp(a, air, nation="ireland")
+    assert ha == build_site.attach_directory_water_temp(b, held, nation="ireland") and a == b
+    assert ha["estimated"] == 1 and ha["missing"] == {"air": 3}
+
+
+def test_the_retry_is_held_when_the_calls_are_no_longer_spare(air_cache):
+    import build_site
+    f = FakeDirectoryFetch(air_cache, "none", "all")
+    weights = []
+
+    def spare(w):
+        weights.append(w)
+        return len(weights) == 1
+    air, h = build_site.directory_air(APART[:4], now=DEC10, fetch=f, spare=spare)
+    assert weights == [4.0, 2.0] and len(f.calls) == 1
+    assert (h["fetched"], h["retried"], h["retry_held"], h["calls"]) == (0, 0, 4, 4.0)
+
+
+def _open_meteo_air(script):
+    """A fake Open-Meteo for rainfall._http_get. Request k takes step k of `script` (the last repeats): an exception to
+    raise, or "ok", an answer with rain and air temperature for every location asked."""
+    sent = []
+    t = pd.date_range("2026-12-01", "2026-12-11 23:00", freq="h").strftime("%Y-%m-%dT%H:%M").tolist()
+    one = {"hourly": {"time": t, "precipitation": [0.0] * len(t), "temperature_2m": [9.0] * len(t)}}
+
+    def handle(request):
+        sent.append(request)
+        step = script[min(len(sent), len(script)) - 1]
+        if isinstance(step, Exception):
+            raise step
+        n = len(request.url.params["latitude"].split(","))
+        return httpx.Response(200, json=[one] * n if n > 1 else one)
+    client = httpx.Client(transport=httpx.MockTransport(handle))
+    return sent, (lambda url, params, timeout: client.get(url, params=params, timeout=timeout))
+
+
+HANDSHAKE = httpx.ConnectTimeout("_ssl.c:983: The handshake operation timed out")
+
+
+def test_the_retry_goes_through_fetch_forecast_after_a_handshake_timeout(air_cache, monkeypatch):
+    import build_site
+    sent, get = _open_meteo_air([HANDSHAKE, HANDSHAKE, "ok"])
+    monkeypatch.setattr(rainfall, "_http_get", get)
+    air, h = build_site.directory_air(APART[:4], now=DEC10, spare=lambda w: True)
+    # The first request's two attempts time out; fetch_forecast holds a failed cell, so without forget_failed the
+    # retry would send nothing. Each half is one request.
+    assert [len(r.url.params["latitude"].split(",")) for r in sent] == [4, 4, 2, 2]
+    assert (h["asked"], h["fetched"], h["retried"], h["retry_fetched"], h["usable"]) == (4, 4, 4, 4, 4)
+    assert rainfall.calls_today()["by"] == {"directories": 4.0}   # only answered requests are booked
+    assert build_site.attach_directory_water_temp(_coast_sites(APART[:4]), air, nation="ireland")["estimated"] == 4
+
+
+def test_no_retry_while_open_meteo_is_taken_as_down(air_cache, monkeypatch):
+    import build_site
+    sent, get = _open_meteo_air([HANDSHAKE])
+    monkeypatch.setattr(rainfall, "_http_get", get)
+    monkeypatch.setitem(rainfall._outage, "run", 1)   # an earlier request in this build failed
+    air, h = build_site.directory_air(APART[:4], now=DEC10, spare=lambda w: True)
+    # The directories' request is the second failure in a row (OUTAGE_AFTER): no more requests for 10 minutes.
+    assert len(sent) == 2 and rainfall.taken_as_down()
+    assert (h["asked"], h["fetched"], h["retried"], h["retry_held"], h["usable"]) == (4, 0, 0, 4, 0)
+    assert rainfall.calls_today()["by"] == {}
 
 
 def test_directory_air_keeps_the_ensembles_day_back():

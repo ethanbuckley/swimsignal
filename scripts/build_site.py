@@ -2415,7 +2415,11 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
 
     At a river spot, October to December, the same estimate for the next four days as well (`water_temp_days`;
     water_temp_ahead, which PR #902 tested and which holds the month gate): the forecast's air runs to the end of
-    day +4, so this costs no request. Its counts are the health entry's `days_ahead`."""
+    day +4, so this costs no request. Its counts are the health entry's `days_ahead`.
+
+    With DIPCAST_WATER_TEMP_C1=1 only (water_temp_c1, off by default; Ethan decides): today's summer river figure at the
+    spots that are an EA sampling point less that point's frozen past error, counted in the health entry's `c1`. Off,
+    nothing here calls it."""
     from dipcast import water_temp_ahead
     from dipcast.model import water_temp
     model = water_temp.load() if model is None else model
@@ -2423,6 +2427,11 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
     if model is None:
         out["missing"]["no model"] = sum(1 for r in results if r.get("kind") in ("river", "lake"))
         return out
+    c1 = None
+    if config.WATER_TEMP_C1:
+        from dipcast import water_temp_c1
+        c1 = water_temp_c1.load()
+        out["c1"] = {"spots": len(c1), "applied": 0}
     today = (now or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").normalize().tz_localize(None)
     frozen = water_temp_ahead.frozen_ok()
     ahead = out["days_ahead"] = {"spots": 0, "none": {}} if frozen else {"spots": 0, "off": "not the method PR #902 tested"}
@@ -2441,6 +2450,14 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
             kw = dict(upstream=upstream(r) if kind == "river" else None, elevation=float(elev.iloc[0]) if len(elev) else None,
                       lake_area_km2=float(area) if isinstance(area, (int, float)) else None)
             est = water_temp.estimate_any(model, hourly, today, kind, **kw)
+            if c1 and est:
+                try:
+                    got = water_temp_c1.apply(est, r["id"], c1, model, hourly, today, **kw)
+                except Exception as e:  # noqa: BLE001 - C1 failing leaves the live estimate
+                    log.warning("water temperature C1 at %s: %s", r.get("name"), e)
+                    got = est
+                out["c1"]["applied"] += int(got is not est)
+                est = got
             if est is None:
                 why = "air"   # not all 30 days of air temperature in this update's forecast
             elif frozen:   # a lake comes back with none, "kind"
@@ -2558,9 +2575,14 @@ def attach_directory_water_temp(sites: list[dict], water_air: dict | None, model
 # a build, and only when rainfall.spare_for says the calls are spare with the rest of the ensemble's day held back:
 # so the users the ration was planned for, and the D4 ensemble window, are never short. 31 Oct 2026: Wales 25 cells, Ireland 56, Northern Ireland
 # 10, so about 91 Open-Meteo calls a day (one a cell: forecast_weight); docs/WATER-TEMPERATURE-BASELINE-2026-10.md.
+# One retry (11 Dec 2026, docs/DESIGN.md): the cells a build asked for that did not come back are asked for once more in
+# the same build, in DIRECTORY_AIR_RETRY_PARTS smaller requests. Each part goes only if spare_for still says so and
+# Open-Meteo is not taken as down (rainfall.OUTAGE_AFTER); a part that brings nothing back ends the retry. No other cell
+# is asked for, and the fetch, its attempts and its timeouts are the first request's.
 DIRECTORY_AIR_REFRESH_H = 22.0
 DIRECTORY_AIR_MAX_AGE_H = 30.0
 DIRECTORY_AIR_CELLS_PER_BUILD = int(os.environ.get("DIPCAST_DIRECTORY_AIR_CELLS", "40"))
+DIRECTORY_AIR_RETRY_PARTS = 2
 
 
 def ring_cells(lat: float, lon: float, ring: int = 1) -> list[tuple[float, float]]:
@@ -2596,8 +2618,14 @@ def directory_air(points: list[tuple[float, float]], now: pd.Timestamp | None = 
     """({"date", "cells"}: each cached cell's 7-day air around `points`, as water_temp.cell_air_7d), and the build's
     health entry. Reads the rain cache for every cell a point reaches (up to DIRECTORY_AIR_MAX_AGE_H old); then for
     the points no cell fresher than DIRECTORY_AIR_REFRESH_H reaches, picks greedy_cells and asks Open-Meteo for those
-    that are due, oldest first, up to `budget`, if `spare(weight)` (rainfall.spare_for). `fetch(cells)` is
-    rainfall.fetch_forecast unless given. Never raises."""
+    that are due, oldest first, up to `budget`, if `spare(weight)` (rainfall.spare_for). Those of them that did not
+    come back are asked for once more, in DIRECTORY_AIR_RETRY_PARTS parts (the comment above the constants).
+    `fetch(cells)` is rainfall.fetch_forecast unless given. Never raises.
+
+    Health, in cells: `asked`, the first request's; `fetched`, those of them that came back, at either try;
+    `retried`, those asked for again, and `retry_fetched`, those that came back then; `retry_held`, those the retry
+    did not ask for because the calls were no longer spare or Open-Meteo was taken as down. `calls` is the weight of
+    every request made, the retry's too."""
     from dipcast.model import water_temp
     now = now or pd.Timestamp.now(tz="Europe/London")
     today = now.tz_convert("Europe/London").normalize().tz_localize(None)
@@ -2605,8 +2633,8 @@ def directory_air(points: list[tuple[float, float]], now: pd.Timestamp | None = 
     # Spare after the planned users AND whatever of the ensemble's day it has not yet used: the D4 window is never short.
     spare = spare or (lambda w: rainfall.spare_for(
         w + max(0.0, rainfall.ENSEMBLE_DAILY_CALLS - float(rainfall.calls_today()["by"].get("ensemble", 0.0)))))
-    stats = {"points": len(points), "cells_needed": 0, "due": 0, "asked": 0, "fetched": 0, "calls": 0.0, "held": 0,
-             "usable": 0}
+    stats = {"points": len(points), "cells_needed": 0, "due": 0, "asked": 0, "fetched": 0, "retried": 0,
+             "retry_fetched": 0, "calls": 0.0, "held": 0, "usable": 0}
     model = water_temp.load()
     if model is None or not points:
         return {"date": today.date().isoformat(), "cells": {}}, stats
@@ -2615,6 +2643,9 @@ def directory_air(points: list[tuple[float, float]], now: pd.Timestamp | None = 
 
     def age(c) -> float:
         return time.time() - path[c].stat().st_mtime if path[c].exists() else math.inf
+
+    def came_back(cells) -> list:
+        return [c for c in cells if age(c) < DIRECTORY_AIR_REFRESH_H * 3600]
     fresh = {c for c in path if age(c) < DIRECTORY_AIR_REFRESH_H * 3600}
     unreached = [p for p in points if not fresh.intersection(ring_cells(*p))]
     want = greedy_cells(unreached, prefer={c for c in path if age(c) <= DIRECTORY_AIR_MAX_AGE_H * 3600})
@@ -2631,7 +2662,28 @@ def directory_air(points: list[tuple[float, float]], now: pd.Timestamp | None = 
                 stats["error"] = str(e) or type(e).__name__
             # fetch_forecast does not raise when Open-Meteo fails (it logs and leaves the cells out), so count what came
             # back: on 10 Dec 2026 at 23:11 a handshake timeout left 40 cells unfetched while the health said asked 40.
-            stats["fetched"] = sum(age(c) < DIRECTORY_AIR_REFRESH_H * 3600 for c in take)
+            got = set(came_back(take))
+            left = [c for c in take if c not in got]
+            if left:
+                # Once more, for the cells that did not come back only, in smaller requests. fetch_forecast serves a
+                # cell that failed in this process from the cache without asking, so each part is let go first.
+                size = math.ceil(len(left) / DIRECTORY_AIR_RETRY_PARTS)
+                for part in (left[i:i + size] for i in range(0, len(left), size)):
+                    w = rainfall.forecast_weight(len(part))
+                    if rainfall.taken_as_down() or not spare(w):
+                        stats["retry_held"] = len(left) - stats["retried"]
+                        break
+                    rainfall.forget_failed(part)
+                    try:
+                        fetch(part)
+                    except Exception as e:  # noqa: BLE001 - what was cached stays usable
+                        stats["retry_error"] = str(e) or type(e).__name__
+                    n = len(came_back(part))
+                    stats.update(retried=stats["retried"] + len(part), retry_fetched=stats["retry_fetched"] + n,
+                                 calls=round(stats["calls"] + w, 1))
+                    if not n:
+                        break
+            stats["fetched"] = len(got) + stats["retry_fetched"]
         else:
             stats["held"] = len(take)
     frames = []
@@ -2672,7 +2724,9 @@ def log_water_temp_estimates(results: list[dict], issued_at: pd.Timestamp, path:
         rows.append({"issued_at": issued_at, "spot": r["id"], "kind": r.get("kind"), "date": e["date"], "route": e["route"],
                      "temp_c": e["temp_c"], "air_7d_c": e.get("air_7d_c"),
                      "sensor_c": (w or {}).get("temp_c"), "sensor_at": (w or {}).get("observed_at"),
-                     "sensor_km": (w or {}).get("river_km"), "sensor_dir": (w or {}).get("direction")})
+                     "sensor_km": (w or {}).get("river_km"), "sensor_dir": (w or {}).get("direction"),
+                     # C1 (water_temp_c1, only with its switch on): the live figure beside the one shown
+                     **({"c1_live_temp_c": e["c1"]["live_temp_c"], "c1_offset_c": e["c1"]["offset_c"]} if e.get("c1") else {})})
     if not rows:
         return 0
     new = pd.DataFrame(rows)
@@ -5991,7 +6045,8 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
     ups = read("the upgrade notes", lambda: read_upgrades(upgrades or UPGRADES), {})
     drys = read("the dry-weather counts", lambda: read_dry_weather(dry or DRY_WEATHER), {})
     spill = orec.spill_lengths(lengths or SPILL_DURATIONS)
-    as_of = (generated or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").strftime("%-d %b %Y, %H:%M")
+    generated = generated if generated is not None else pd.Timestamp.now(tz="Europe/London")
+    as_of = generated.tz_convert("Europe/London").strftime("%-d %b %Y, %H:%M")
     template = orec.TEMPLATE.read_text()
     for oid, o in found.items():
         company = o["row"].get("company")
@@ -6001,7 +6056,7 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
         (site / "overflow" / oid / "index.html").write_text(with_counter(with_phone_nav(orec.site_page(
             oid, o, MARK, returns=returns_by.get(oid), record=record_by.get(oid), actions=None if actions is None else actions.get(oid, []),
             upgrade=u if u and u.get("company") == company else None, dry=d if d and d.get("company") == company else None,
-            lengths=spill, root=root, as_of=as_of, template=template)), token))
+            lengths=spill, root=root, as_of=as_of, template=template, generated=generated)), token))
     return sorted(found)
 
 

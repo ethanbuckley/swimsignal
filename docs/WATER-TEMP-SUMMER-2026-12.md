@@ -318,3 +318,109 @@ not show whether one point's offset holds for a decade; the held-out test covere
 **What this changes.** Summer days ahead from C1 would reach about 5 spots. Whether that is worth a page change is
 Ethan's call (the summer wording and the rule are his). Nothing was built. Most spots need a reach-level input
 (see Next above).
+
+## C1 at the spots that are an EA point (11 December 2026)
+
+Added after the sections above; nothing in them changed. Script `scripts/water_temp_c1_spots.py` (stages `settle`,
+`export`, `reproduce`), tests `tests/test_water_temp_c1.py`, output `docs/WATER-TEMP-SUMMER-2026-12-c1.json`. Offline:
+no request was sent. The cached EA pages (`ea`, `ea-2026`), the OS Open Rivers network pickle (read only, from the main
+checkout), the offsets file, both spot lists and the held-out rows were hashed before and after each stage: unchanged.
+
+### Featherstone and Chilbolton settled
+
+Both from the cached EA pages, the committed spot lists and records, and OS Open Rivers.
+
+| | South Tyne, Featherstone Castle | River Test, Chilbolton Cow Common |
+|---|---|---|
+| EA point | NE-43200307, SOUTH TYNE AT FEATHERSTONE GAUGING STATION | SO-G0003926, RIVER TEST AT WHERWELL |
+| Type, status | Freshwater river, open | Freshwater river, **closed** |
+| Grid reference | 367206 561066, the same in all 91 cached rows, to the metre (not rounded) | 438945 140131, the same in all 265 rows, to the metre |
+| Rows cached | 2012-26, 2 to 10 a year | 2000-15, 5 to 27 a year; none since 22 September 2015 |
+| Straight line to the pin | 33 m | 26 m |
+| OS Open Rivers | Pin (0 m) and point (22 m) both nearest the same South Tyne link; along it the point is 25 m downstream of the pin | Pin (9 m) and point (14 m) both nearest the same River Test link; along it 13 m apart |
+| What joins nearby | Hartley Burn 129 m upstream of the pin, Glencune Burn 305 m downstream. Nothing between pin and point | An unnamed channel rejoins 109 m downstream; the Test's channels meet 668 m upstream. Nothing between pin and point |
+| Other channels | None within 150 m but the links meeting at the Hartley Burn confluence (127 m) | One mapped side channel, 90 m from the pin and 88 m from the point |
+| Other EA points within 1 km | NE-RSN0223 "D/S Featherstone Castle", 339 m, 10 rows in 2023-24 and no offset; Hartley Burn at Burnfoot, 612 m | None |
+| Verdict | **Same place.** The point is the gauging station; the spot's record ([SPOT-ADDITIONS-ENGLAND-2026-11-10.md](SPOT-ADDITIONS-ENGLAND-2026-11-10.md)) names a weir about 40 m from the pin, and the spot takes its name from the castle 215 m away | **Same place, on the same mapped channel.** The name is a neighbouring village. Old: the offset rests on 2000-15 |
+
+**Not checked.** Channels too small for OS Open Rivers, which leaves out minor carriers; at Chilbolton such a channel
+between pin and point is not ruled out. Which side of the Featherstone weir each lies on (with nothing joining over
+25 m, a weir is not expected to change the temperature: inferred, not measured). The Featherstone gauging point and the
+point 339 m downstream were never sampled on the same day, so they cannot be compared.
+
+**Result.** C1 can apply at **7** of the 84 river spots: Wharfe at Ilkley, Ribble at Edisford Bridge, Eden at
+Armathwaite, Barle at Tarr Steps, Fowey at Respryn Bridge, South Tyne at Featherstone, Test at Chilbolton. Dartington
+stays out. Two offsets are old: Armathwaite's (no reading since 2017) and Chilbolton's (none since 2015). The held-out
+test covered a gap of 1 to 3 years, not 10.
+
+### The frozen offsets reproduce #916, and the matched points' own held-out rows
+
+`reproduce` rebuilt #916's held-out result from the committed offsets file: 66,577 rows, 3,798 water groups, RMSE 1.518
+for the live estimate and 1.301 for C1 (1.52 and 1.30 in the record). The test does the same where the private rows exist.
+
+Four of the seven points have held-out 2023-25 rows (development detail: split per point after the result, a few dozen
+rows each, no intervals):
+
+| Spot | Rows | Live RMSE | C1 RMSE | Live bias | C1 bias |
+|---|---|---|---|---|---|
+| Wharfe at Ilkley | 63 | 2.38 | 1.60 | −1.80 | −0.37 |
+| Ribble at Edisford Bridge | 45 | 2.12 | 1.92 | −1.41 | −1.09 |
+| Fowey at Respryn Bridge | 15 | 1.00 | 0.89 | +0.46 | −0.08 |
+| South Tyne at Featherstone | 28 | 1.45 | 1.45 | −0.04 | +0.10 |
+
+Tarr Steps, Armathwaite and Chilbolton have none. Featherstone's offset is small (−0.14 °C), so C1 barely moves it.
+
+### Built, switched off
+
+- **Data.** `data/processed/water_temp_c1_spots.v1.json`: the 7 spots, each with its EA point, that point's offset
+  copied unchanged from the frozen file (`464e6fd6…`) and why it matches; Dartington listed as not matched. The build
+  refuses a file whose `offsets_sha256` is not the frozen one.
+- **Code.** `src/dipcast/water_temp_c1.py`, called from `build_site.attach_water_temperature_estimate`. It changes
+  today's river estimate on the route #916 tested (`river_model`, May to September) at those 7 spots only: the figure
+  becomes `round(max(0, live unrounded estimate − offset))`. Lakes, October to April, the days ahead and every other spot
+  are untouched. `water_temp.py` is not edited, because its hash gates the days ahead; the unrounded estimate is rebuilt
+  from its own functions, and C1 applies only when the rebuilt figure rounds to the live one (45 cases tested).
+- **The switch.** `DIPCAST_WATER_TEMP_C1=1` (`config.WATER_TEMP_C1`), off by default. The site workflow does not pass it:
+  turning it on needs one line in `.github/workflows/site.yml` and the repository variable. Both are Ethan's.
+- **With it on.** The estimate keeps its fields and words and adds `c1` (point, offset, live figure). The health entry
+  counts `c1.applied`. The state log `water_temp_estimates.parquet` gains `c1_live_temp_c` and `c1_offset_c`, so a
+  monitoring read can score both figures. The page reads `temp_c` alone, so it shows the C1 figure with the same words.
+- **Tests.** Off: the build step's spots and health, as JSON, equal main's (`90c176ad`) on fixed inputs; run beside main's
+  build step on 14 July, 3 August, 10 November and 2 May, identical; the log keeps its old columns, and nothing in
+  `water_temp_c1` is called. On: Ilkley's figure on a 16 °C July month moves from 16 to 17 by its offset, a river that is
+  not an EA point and a lake are unchanged, and November is unchanged. The file's offsets equal the frozen file's.
+- **Not verified.** A full site build with the switch on (no forecast request was made in this work), and the page with it
+  on at a phone width. Only the number changes, not the words.
+
+### Ilkley's water temperature line on a July day, for Ethan
+
+Today's line at a river place reads "About N °C" with "An estimate, typically within 2 °C." (`preview/model.js`,
+`waterTemp`; **already decided**, #492). C1 changes the number and not the words. Ilkley's offset is −1.43 °C: the live
+estimate has read cold there, so C1 adds 1.4 °C and the figure goes up by 1 or 2.
+
+On 2 July 2025 (a held-out row, 7-day air 16.8 °C):
+
+- **Switch off:** Water, "About 16 °C". "An estimate, typically within 2 °C."
+- **Switch on:** Water, "About 17 °C". "An estimate, typically within 2 °C."
+- The EA measured 17.6 °C at the bathing water's sampling point that day.
+
+Over Ilkley's 14 July readings in 2023-25 (held out), the shown figure averaged 1.4 °C below the reading with the switch
+off and 0.1 °C below with it on. It was within 2 °C on 11 of 14 days off and 12 of 14 on. C1 was closer on 10 days, the
+live figure on 3, and 1 was a tie. On 12 July 2025 both missed by more than 4 °C (reading 22.3 °C, shown 17 off and 18
+on). Ilkley's offset rests on 29 rows from 2021-22.
+
+"Typically within 2 °C" stays true with C1: held out, 9 in 10 within 2.06 °C at all points (upper end 2.17) and 1.93 at
+points with an offset. No new words are proposed.
+
+### Next
+
+- **Ethan:** whether to switch C1 on for summer 2027 (variable and the site.yml line). Nothing differs until then.
+- **Age check, by 31 January 2027 (development, research):** offsets refitted on 2000-12 only, by the same rule, scored
+  on the 2023-25 held-out rows against the 2000-22 offsets on the same rows. If a decade-old offset keeps most of its
+  gain, Armathwaite and Chilbolton stay; if not, they come out of the spots file before May 2027.
+- **Refit for release (optional, research):** the same rule on 2000-25 would give Ilkley 63 more rows than its 29. That is
+  a new file with its own hash; the 2023-25 result is evidence for the rule, not for that file.
+- **Monitoring:** summer 2027 EA readings at the 5 points still sampled, scored after 31 March 2028 with the logged live
+  and C1 figures, and #902's rollback rule. Armathwaite and Chilbolton cannot be monitored while the EA does not sample them.
+- **Summer days ahead** at these spots stay off: `water_temp_ahead.py` shows October to December only. Reopening them
+  with C1 is a separate change under #902's gate.

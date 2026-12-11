@@ -43,6 +43,8 @@ data/processed/*
 !data/processed/water_temp_model.json
 # The winter curves adopted by docs/WATER-TEMP-WINTER-BACKTEST-2026-11.md (model/water_temp.py, October to April)
 !data/processed/water_temp_winter.json
+# C1's spots and frozen offsets (water_temp_c1.py, docs/WATER-TEMP-SUMMER-2026-12.md), read only with its switch on
+!data/processed/water_temp_c1_spots.v1.json
 !data/processed/verification_2025.csv
 !data/processed/reliability_2025.csv
 !data/processed/verification_leads_2025.csv

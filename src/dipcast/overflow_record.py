@@ -29,7 +29,7 @@ from urllib.parse import quote
 import pandas as pd
 
 from dipcast import config
-from dipcast.overflow_names import overflow_names
+from dipcast.overflow_names import overflow_names, water_name
 from dipcast.profile import _table, company_name, fmt, hours_said, share_tags, zero_said
 
 YEARS = [2021, 2022, 2023, 2024, 2025]
@@ -395,25 +395,166 @@ def _flag(v) -> str:
     return "–" if v is None or pd.isna(v) or not str(v).strip() else str(v)
 
 
-def description(plain: str, company: str, n: int) -> str:
-    return (f"{plain}, a {company_name(company)} storm overflow upstream of {n} swim spot{'' if n == 1 else 's'}: its permit, "
-            "spills each year from the Environment Agency's annual returns, and the improvements recorded for it.")
+# The head, for a search (docs/DESIGN.md, "An overflow's page in a search result", 11 December 2026). A search result
+# shows about 60 characters of a title and about 155 of a description. The title: the place and its water, then
+# "storm overflow", then the id. The description leads with the latest year's spill count and hours as the annual
+# return gives them, says they are its monitor's count, and names the company, the water and the nearest swim spot.
+# A count is not a pollution measurement, and a missing count is never "no spills".
+TITLE_MAX, DESCRIPTION_MAX = 60, 155
+UPTIME_SAID = 90   # a monitor that worked less of the year than this (%) has its uptime said beside the count
+KIND = re.compile(r" ((?:sewage works |pumping station )?(?:storm (?:sewage |tank )?|emergency )?(?:storm tank )?overflow(?: \S+)?)$")
+_WORD = r"[A-Z][a-z']+"
+NAMED = re.compile(rf"River {_WORD}(?: {_WORD})?|{_WORD}(?: (?:and )?{_WORD}){{0,2}} "
+                   r"(?:Brook|Beck|Stream|Burn|Water|Waters|Gill|Ghyll|Lake|Canal|Dyke|Sike|Mere|Pool|River)|Lake " + _WORD)
+TRIB = re.compile(r"(?:an? )?(?:un-?named |culverted )?trib(?:utary|\.)?(?: of)?(?: the)? (.+)", re.IGNORECASE)
+
+
+def head_name(plain: str, company: str, oid: str) -> tuple[str, str]:
+    """The place and what the overflow is, from the page's plain name, with "storm" in it: the annual returns list every
+    one as a storm overflow ("Grasmere sewage works overflow": "Grasmere", "sewage works storm overflow"). A name with no
+    kind in it is all place; an overflow with no name is its company's."""
+    if not plain or plain == oid:
+        return company_name(company), "storm overflow"
+    m = KIND.search(plain)
+    if not m:
+        return plain, "storm overflow"
+    kind = m[1] if re.search(r"storm|emergency", m[1]) else m[1].replace("overflow", "storm overflow", 1)
+    return plain[:m.start()], kind
+
+
+def _the(w: str) -> str:
+    w = re.sub(r"^the ", "", w, flags=re.IGNORECASE)
+    return f"the {w}" if w.startswith("River ") or re.search(r" (?:River|Canal)$", w) else w
+
+
+def water_said(raw) -> tuple[str, bool] | None:
+    """The water an overflow discharges to, in the words a search uses, and whether it is that water itself (False: a
+    tributary of it): "RIVER AVON VIA SWS" is ("the River Avon", True), "TRIB OF CAM BROOK" ("a tributary of Cam Brook",
+    False). None where the company's words are not a plain water's name ("DITCH TRIB OF RIVER GREAT OUSE", "MEDWAY AT
+    WEIR WOOD", "Groundwater"): the page's own row still gives them as written."""
+    s = water_name(raw)
+    if not s:
+        return None
+    s = re.sub(r"\s*\((?:s|via[^)]*)\)|\s+via\b.*$|\s+NT?$", "", s, flags=re.IGNORECASE)   # "(S)", "VIA SWS", Anglian's "NT"
+    s = re.sub(r"\s+", " ", s).strip(" ,.")
+    if not re.search(r"[a-z]", s):   # "RIVER REA" in normal case
+        s = " ".join(w.lower() if w.lower() in ("of", "the", "and", "a", "an") else w.capitalize() for w in s.split(" "))
+    s = re.sub(r"^the ", "", s, flags=re.IGNORECASE)
+    if m := re.fullmatch(r"(.+?) ?\(trib\)", s, flags=re.IGNORECASE):   # "RIVER BLYTHE (TRIB)"
+        s = f"tributary of {m[1]}"
+    if m := re.fullmatch(rf"({NAMED.pattern}),? an? trib(?:utary)? of .+", s):   # "Artle Beck a tributary of the River Lune"
+        s = m[1]
+    if (m := TRIB.fullmatch(s)) and NAMED.fullmatch(re.sub(r"^the ", "", m[1], flags=re.IGNORECASE)):
+        return f"a tributary of {_the(m[1])}", False
+    return (_the(s), True) if NAMED.fullmatch(s) else None
+
+
+def title(plain: str, company: str, oid: str, water: tuple[str, bool] | None) -> str:
+    """"Cuddington, River Thame: sewage works storm overflow (TWL00146)": the place and its water, what it is, its id. The water
+    is named where the company names it plainly and the words before the id stay within TITLE_MAX; the id may run past
+    what a result shows, and a search for it still finds the page."""
+    place, kind = head_name(plain, company, oid)
+    if water and water[1] and len(f"{place}, {re.sub(r'^the ', '', water[0])}: {kind}") <= TITLE_MAX:
+        return f"{place}, {re.sub(r'^the ', '', water[0])}: {kind} ({oid})"
+    return f"{place}: {kind} ({oid})"
+
+
+def _hours(h) -> str:
+    v = float(h)
+    said = figure(v, 1 if v < 10 else 0)
+    return f"{said} hour{'' if said == '1' else 's'}"
+
+
+def _whose(who: str) -> str:
+    return who + ("'" if who.endswith("s") else "'s")   # "United Utilities' monitor"
+
+
+def _counted(year: int, r, company: str | None, long: bool = True) -> str:
+    """One year's figures as the return gives them: "2025 annual return: 32 spills, 210 hours, from Dŵr Cymru Welsh
+    Water's monitor." (long) or "2025: ..." The monitor's uptime is said where it worked less than UPTIME_SAID% of the
+    year, as a count from a monitor that was off may be low. Without a company, the short form for an earlier year."""
+    n, up = int(r["spills"]), r.get("edm_operational_pct")
+    said = f"{n:,} spill{'' if n == 1 else 's'}, {_hours(r['spill_hours'] if not pd.isna(r['spill_hours']) else 0)}"
+    low = up is not None and not pd.isna(up) and up < UPTIME_SAID
+    if company is None:
+        return f"{year}: {said}" + (f", monitor working {figure(up, 1)}% of the year." if low else ".")
+    who, when = company_name(company), f"{year} annual return" if long else f"{year}"
+    if low:
+        return f"{when}: {said}, from {'an' if who[:1] in 'AEIOU' else 'a'} {who} monitor working {figure(up, 1)}% of the year."
+    return f"{when}: {said}, from {_whose(who)} monitor."
+
+
+def description(oid: str, company: str, returns: pd.DataFrame | None, water: tuple[str, bool] | None,
+                spots: list[dict]) -> str:
+    """The search result's words: the latest year's count and hours with the year and whose monitor, then the water and
+    the nearest swim spot. "2025 annual return: 32 spills, 210 hours, from Dŵr Cymru Welsh Water's monitor. Storm
+    overflow on the River Wye, upstream of Wye at Ross." No return, or a return with no count, says so: missing is not
+    none. Where the whole would pass DESCRIPTION_MAX, the least wanted goes first: an earlier year's count (given only
+    when the latest has none), then the words "annual return", then the water, then the spot's name for the number of
+    spots. The count, its year and the company stay."""
+    who = company_name(company)
+    latest = returns.dropna(subset=["spills"]) if returns is not None else None
+    if returns is None or not len(returns):
+        first = short = f"No {who} annual return is filed under {oid}, so no yearly spill count."
+        earlier = []
+    elif pd.isna(returns.iloc[-1]["spills"]):
+        first = short = f"No spill count in {_whose(who)} {int(returns.index[-1])} annual return."
+        earlier = [_counted(int(latest.index[-1]), latest.iloc[-1], None)] if len(latest) else []
+    else:
+        year, r = int(returns.index[-1]), returns.iloc[-1]
+        first, short, earlier = _counted(year, r, company), _counted(year, r, company, long=False), []
+    n, more = len(spots), len(spots) - 1
+    near = f"{spots[0]['name']}" + (f" and {more} more swim spot{'' if more == 1 else 's'}" if more else "")
+    count = f"{n} swim spot{'' if n == 1 else 's'}"
+    on = f" on {water[0]}," if water else ""
+    text = ""
+    for lead, said, where, spot in [(first, earlier, on, near), (first, [], on, near), (short, [], on, near),
+                                    (short, [], "", near), (short, [], "", count)]:
+        text = " ".join([lead, *said, f"Storm overflow{where} upstream of {spot}."])
+        if len(text) <= DESCRIPTION_MAX:
+            return text
+    return text
+
+
+def structured_data(oid: str, url: str, title_: str, desc: str, company: str, water: tuple[str, bool] | None, row: dict,
+                    generated: pd.Timestamp | None, root: str = "") -> str:
+    """The page's JSON-LD: the overflow as a schema.org Place (its name, id, what it is and, where its row gives one, its
+    position) and the WebPage about it, with the description and the build's time as dateModified. No figure in the
+    Place: the counts are the WebPage's description, each with its year. Written so that no "<" can close the script
+    element early."""
+    import json
+    place = {"@type": "Place", "@id": f"{url}#overflow", "name": title_.rsplit(" (", 1)[0], "url": url, "identifier": oid,
+             "description": f"A {company_name(company)} storm overflow" + (f" on {water[0]}" if water else "") + "."}
+    lat, lon = row.get("lat"), row.get("lon")
+    if all(isinstance(v, (int, float)) and not isinstance(v, bool) and not pd.isna(v) for v in (lat, lon)):
+        place["geo"] = {"@type": "GeoCoordinates", "latitude": round(float(lat), 5), "longitude": round(float(lon), 5)}
+    page_ = {"@type": "WebPage", "@id": url, "url": url, "name": f"{title_} · SwimSignal", "description": desc,
+             "about": {"@id": f"{url}#overflow"}, "inLanguage": "en-GB"}
+    if generated is not None:
+        page_["dateModified"] = generated.tz_convert("UTC").isoformat(timespec="minutes")
+    if root:
+        page_["isPartOf"] = {"@type": "WebSite", "name": "SwimSignal", "url": root}
+    data = json.dumps({"@context": "https://schema.org", "@graph": [place, page_]}, ensure_ascii=False, separators=(",", ":"))
+    return '<script type="application/ld+json">' + data.replace("<", "\\u003c") + "</script>"
 
 
 def site_page(oid: str, o: dict, mark: str, returns: pd.DataFrame | None = None, record: pd.DataFrame | None = None,
               actions: list[dict] | None = None, upgrade: dict | None = None, dry: dict | None = None, lengths: dict | None = None,
-              root: str = "", as_of: str = "", template: str | None = None) -> str:
-    """overflow/<id>/index.html for one overflow."""
+              root: str = "", as_of: str = "", template: str | None = None, generated: pd.Timestamp | None = None) -> str:
+    """overflow/<id>/index.html for one overflow. generated: the build's time, the structured data's dateModified."""
     url = f"{root}overflow/{oid}/"
     company = str(returns["company"].dropna().iloc[-1]) if returns is not None and returns["company"].notna().any() else str(o["row"].get("company") or "")
     plain, _ = overflow_names(o["row"].get("site_name") if returns is None or not returns["site_name"].notna().any()
                               else returns["site_name"].dropna().iloc[-1], oid)
-    desc = description(plain if plain != oid else f"Overflow {oid}", company, len(o["spots"]))
-    title = f"{plain} ({oid})" if plain != oid else f"{company_name(company)} overflow {oid}"
-    slots = {"title": escape(title), "mark": mark, "description": escape(desc),
+    latest = returns.iloc[-1] if returns is not None and len(returns) else {}
+    water = water_said(o["row"].get("receiving_watercourse")) or water_said(latest.get("receiving_water"))
+    title_ = title(plain, company, oid, water)
+    desc = description(oid, company, returns, water, o["spots"])
+    slots = {"title": escape(title_), "mark": mark, "description": escape(desc),
              "body": body(oid, o, returns, record, actions, upgrade, dry, lengths or {}, url, as_of),
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
-             "share": share_tags(f"{title} · SwimSignal", desc, url, root) if root else ""}
+             "share": (share_tags(f"{title_} · SwimSignal", desc, url, root)
+                       + structured_data(oid, url, title_, desc, company, water, o["row"], generated, root)) if root else ""}
     html = template if template is not None else TEMPLATE.read_text()
     missing = set(SLOT.findall(html)) - slots.keys()
     if missing:
