@@ -571,6 +571,28 @@ function waters(spots, iso) {
     return { name, river: !!ps[0].river, ordered, rows: sorted.map(p => placeRow(p, iso)) };
   }).sort((a, b) => b.rows.length - a.rows.length || a.name.localeCompare(b.name));
 }
+// A river from the top down over the days (12 December 2026; docs/DESIGN.md, "A river from the top down"): the places
+// on the same river as `s` that the `downstream` lists link to it, through each other, in the area page's order
+// (waters, above), each with its level on each day. `same` is outing.js's outingSameRiver, the rule a plan's backup is
+// called "same river" by. Null under three places, or where the lists do not put them in one line from the top down
+// (two arms of a river). `left`: places of the river's name in the same catchment that no list links to these.
+function riverStretch(spots, s, data, same) {
+  if (!s || typeof same !== 'function' || !same(s, s)) return null;
+  const on = spots.filter(p => same(s, p)), byId = new Map(on.map(p => [p.id, p])), next = new Map(on.map(p => [p.id, new Set()]));
+  for (const p of on) for (const [id] of p.downstream || []) if (byId.has(id) && id !== p.id) { next.get(p.id).add(id); next.get(id).add(p.id); }
+  const seen = new Set([s.id]), todo = [s.id];
+  while (todo.length) for (const id of next.get(todo.pop()) || []) if (!seen.has(id)) { seen.add(id); todo.push(id); }
+  const ds = dates(data);
+  if (seen.size < 3 || !ds.length) return null;
+  const w = waters(on.filter(p => seen.has(p.id)), ds[0])[0];
+  if (!w || !w.ordered) return null;
+  const rows = w.rows.map(r => { const p = byId.get(r.id);
+    return { id: p.id, name: p.name, here: p.id === s.id, cells: ds.map(d => { const x = placeRow(p, d); return { date: d, level: x.level, cls: x.cls, group: x.group }; }) }; });
+  const days = ds.map((d, i) => ({ date: d, low: rows.filter(r => r.cells[i].group === 'low').length, n: rows.length }));
+  const top = Math.max(...days.map(d => d.low)), most = top ? days.find(d => d.low === top).date : null;
+  return { river: s.river, rows, days, most, also: most ? days.filter(d => d.low === top && d.date !== most).map(d => d.date) : [],
+    left: on.filter(p => !seen.has(p.id) && (!s.catchment || p.catchment === s.catchment)).map(p => p.name) };
+}
 // How many places are at low risk on a day, of all of them: the one line the opening keeps of the earlier home page's
 // count. Low is a row's own group (placeRow), so a place under official advice, one with no monitored overflow
 // found upstream and one with no forecast for the day are never counted as low.
@@ -727,7 +749,7 @@ function queryFor(r) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, areas, tally, findSpots, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverStretch, areas, tally, findSpots, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;

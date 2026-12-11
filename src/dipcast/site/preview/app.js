@@ -1254,6 +1254,29 @@ function outsideNear(s, day, from, name, cut, all) {
   const near = WATERS ? P.watersNear(WATERS.waters, from, miles, 5) : [];
   return near.length ? `<h3>Bathing waters SwimSignal does not forecast</h3>${outsideList(near, name).replace('<ul class="outside-list"', `<ul class="outside-list${cut('outside', near.length) ? ' cut' : ''}" data-near="outside"`)}${all('outside', near.length, 'bathing waters')}` : '';
 }
+// The river from the top down (12 December 2026; docs/DESIGN.md, "A river from the top down"), for a paddler choosing a
+// stretch: the places on this river that the build's route data links, a row each from the top of the river down, a
+// column a day. P.riverStretch with outing.js's outingSameRiver; nothing under three places or where the order is not
+// known. The face leads with the day that has the most of them at low risk, as the days-near tile does.
+const riverOf = s => typeof outingSameRiver === 'function' && !s.unlisted ? P.riverStretch(DATA.spots, s, DATA, outingSameRiver) : null;
+const riverShort = r => String(r || '').replace(/^River /, '');
+function riverSaid(s) {
+  const R = riverOf(s); if (!R) return '';
+  const most = R.days.find(d => d.date === R.most), dayNm = d => P.headDay(d) === 'today' ? 'Today' : P.weekday(d), on = `on the ${esc(riverShort(R.river))}`;
+  return most ? `<span class="fig-k">Most at low risk</span><span class="fig words">${esc(dayNm(most.date))}<small>${most.low} of ${R.rows.length} places ${on} at low risk, ${R.also.length ? `also ${esc(P.list(R.also.map(dayNm)))}` : 'more than any other day'}</small></span>`
+    : `<span class="fig-k">Down the river</span><span class="fig words">None at low risk<small>of ${R.rows.length} places ${on}, on any of the next ${R.days.length} days</small></span>`;
+}
+function riverHtml(s, day) {
+  const R = riverOf(s); if (!R) return '';
+  const head = R.days.map(d => { const on = d.date === day;
+    return `<th scope="col"${on ? ' class="on"' : ''}><a href="${link({ id: s.id, day: d.date })}" data-day="${d.date}" aria-label="Show ${esc(P.headDay(d.date) === 'today' ? 'today' : P.longDate(d.date))}"${on ? ' aria-current="true"' : ''}>${esc(P.tabName(d.date))}<span class="rs-dom">${new Date(d.date + 'T12:00:00').getDate()}</span></a></th>`; }).join('');
+  const cell = c => `<td class="${c.cls}${c.date === day ? ' on' : ''}"><i class="rs-mark" aria-hidden="true"></i><span aria-hidden="true">${esc(c.group === 'plain' ? 'No level' : P.shortLevel(c.level))}</span><span class="sr">${esc(P.longDate(c.date))}: ${esc(c.group === 'plain' ? 'no daily level, no monitored overflow upstream' : P.levelWords(c.level).toLowerCase())}</span></td>`;
+  const row = r => `<tr${r.here ? ' class="here"' : ''}><th scope="row">${r.here ? `<b>${esc(r.name)}</b> <span class="rs-here">this place</span>` : `<a href="${link({ id: r.id, day })}">${esc(r.name)}</a>`}</th>${r.cells.map(cell).join('')}</tr>`;
+  return `<section class="riverdays" id="riverdays" aria-labelledby="riverdays-h"><h2 id="riverdays-h">${esc(R.river)} from the top down</h2>
+    <p class="sec-lede">The ${R.rows.length} places on the ${esc(riverShort(R.river))} that the river's route links, from the top down, each on each of the next ${R.days.length} days. A day's name shows that day on this page.</p>
+    <div class="rs-wrap"><table class="rs-table"><thead><tr><th scope="col"><span class="sr">Place</span></th>${head}</tr></thead><tbody>${R.rows.map(row).join('')}</tbody></table></div>
+    <p class="meta">Each row is the forecast at that place, not along the water between them. Just below an overflow that is spilling, the water between two places can be worse than at either one.${R.left.length ? ` Not in this order, because the route data does not link ${R.left.length === 1 ? 'it' : 'them'} to these: ${R.left.map(esc).join('; ')}.` : ''} Low risk is the forecast for sewage pollution, not a safety check.</p></section>`;
+}
 function nearbyHtml(s, day) {
   const from = here || s, E = P.elsewhere(DATA.spots, from, day, miles, here ? null : s.id, dayLevel(s, day)), when = dayWord(day);
   // On a phone a list past four shows its nearest three (preview.css hides the rest of a list marked "cut") and a
@@ -1493,7 +1516,7 @@ function placeHtml() {
           s.unlisted ? '' : '<button type="button" class="btn" data-do="share-picture">Share as a picture</button>'}</p>` : ''}</div>
       ${condsHtml(s, day)}
     </div>
-    <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}</div>
+    <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
     ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s))}
     ${labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : ''}
     ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s))}
