@@ -6410,3 +6410,20 @@ busy night. No page changed.
   of one batch, and the cells all fall due together. A longer age (for example 48 hours: the file still holds the
   forecast air for the hours since) would have kept every figure overnight with no extra calls, but the estimate would
   then rest on forecast air for up to a day. That is a change to what the figure is, so it is his.
+
+## Focus that leaves a sheet shuts it (11 December 2026)
+
+A keyboard check of a place's page and a water's page, at 375 px and 1,440 px in headless Chrome over the 11 December
+17:22 build. Opening a tile by Enter put focus on Close, and Escape shut the sheet and returned focus to the tile, as
+decided ("The app look", 8 December 2026). But Tab past the sheet's last control went on to the tiles and links of the
+page under it: 23 stops in a row on River Dart, Sharrah Pool and 24 on Weston-super-Mare Uphill Slipway, every one
+hidden by the sheet or its dimmed page. A keyboard user could not see where they were.
+
+- **New.** Focus that moves out of an open sheet shuts it, on a place's page (`preview/app.js`) and a water's page
+  (`water_tiles.SCRIPT`). It is the keyboard's "click outside", which already shut it. Shift+Tab from Close to the
+  sheet's own tile shuts it too. A click on the tile is left to the click handler, which shuts it as before.
+- **Already decided, kept.** A sheet is a section with a heading button, not a dialog. Focus is not held inside it.
+  Escape, Close and a click outside still shut it, and focus still goes back to the tile.
+
+Checked in headless Chrome at 375 px and 1,440 px, with this branch's script over the live pages: after the sheet's
+last control, the next Tab lands on the next tile with the sheet shut. Not checked: Safari, VoiceOver, a real phone.

@@ -258,6 +258,13 @@ def test_the_rain_line_gives_its_day_as_every_other_line_does():
     assert "midday on 10 Dec:" in page() and "midday on 2026-" not in page()
 
 
+def test_focus_that_leaves_an_open_sheet_shuts_it():
+    # 11 December 2026: Tab past a sheet's last control went on to tiles and links under the sheet and its dimmed page.
+    js = water_tiles.SCRIPT
+    assert "document.addEventListener('focusin'" in js
+    assert "if (t === own ? t.matches(':focus-visible') : !open.contains(t)) shut();" in js
+
+
 def test_the_tiles_sizes_are_the_swimmer_pages_tokens_and_the_script_parses():
     css = re.search(r"<style>(.*?)</style>", (REPO / "src" / "dipcast" / "site" / "water.html").read_text(), re.S).group(1)
     preview = (REPO / "src" / "dipcast" / "site" / "preview" / "preview.css").read_text()

@@ -477,7 +477,7 @@ def credits_seen(grid: str) -> list[str]:
 
 
 # The tiles' script: a button for each tile's name, one sheet open at a time (Escape, Close and a tap outside shut it,
-# and focus goes back to the tile), the day's sea temperature, the next high water and the tide's stream on the
+# and focus goes back to the tile; focus that leaves the sheet, Tab past its last control, shuts it too), the day's sea temperature, the next high water and the tide's stream on the
 # reader's clock, and a tile named in the address opened. Times are UK time, as the page's are.
 SCRIPT = """<script>(() => {
   const tiles = [...document.querySelectorAll('section.wt')]; if (!tiles.length) return;
@@ -501,6 +501,8 @@ SCRIPT = """<script>(() => {
     if (open && (e.target.closest('.sheet-x') || !e.target.closest('.wt-body'))) { const r = shut(); if (r) r.focus(); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { const r = shut(); if (r) r.focus(); } });
+  document.addEventListener('focusin', e => { const t = e.target; if (!open || !t || t === open) return;
+    const own = open.querySelector('.wt-h'); if (t === own ? t.matches(':focus-visible') : !open.contains(t)) shut(); });
   const sea = document.getElementById('sea');
   if (sea && sea.dataset.seaDays) { const d = JSON.parse(sea.dataset.seaDays).find(x => x[0] === today);
     if (d) { sea.querySelector('.fig').textContent = d[1] + ' \\u00b0C'; sea.querySelector('[data-today]').textContent = 'Today'; } }

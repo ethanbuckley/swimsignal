@@ -1180,6 +1180,8 @@ test('on a phone a place\'s sections are headings that open, each with a line th
   assert.match(JS, /function foldSec\(html, k, said\) \{\s*if \(!html\) return html;/);
   assert.match(JS, /<div class="sec-body"><p class="sheet-top"><b class="sheet-h" aria-hidden="true">\$\{t\}<\/b><button type="button" class="sheet-x" data-do="sec" aria-label="Close">/);
   assert.match(JS, /for \(const o of document\.querySelectorAll\('section\.sec\[data-sec\]\.open'\)\) shutSec\(o\);/, 'one sheet at a time');
+  // 11 December 2026: focus that leaves an open sheet shuts it, so Tab never goes on under the sheet's dimmed page.
+  assert.match(JS, /document\.addEventListener\('focusin', e => \{\s*const sec = document\.querySelector\('section\.sec\[data-sec\]\.open'\), t = e\.target; if \(!sec \|\| !t \|\| t === sec\) return;\s*const own = sec\.querySelector\('\.sec-h'\);\s*if \(t === own \? t\.matches\(':focus-visible'\) : !sec\.contains\(t\)\) shutSec\(sec\);/);
   assert.match(CSS, /\.place section\.sec\[data-sec\]\.open > \.sec-body \{ position: fixed;/);
   assert.match(CSS, /html:has\(section\.sec\[data-sec\]\.open\) \{ overflow: hidden; \}/, 'the page behind a sheet does not scroll');
   assert.match(CSS, /@media print \{ \.sheet-top \{ display: none; \} \}/);
