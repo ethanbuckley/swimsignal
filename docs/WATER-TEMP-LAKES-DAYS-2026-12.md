@@ -151,3 +151,112 @@ safety statement or any part of a pollution level.
 ---
 
 ## Results
+
+### Run log (11 December 2026, UTC)
+
+1. Statement `8cc657f0`, then the script and tests `c39daf39`, both pushed before the score.
+2. **Condition S** (no water reading): 200 cells of #902, 1 October to 10 December 2026, 14,200 cell-days at each lead.
+3. **Build** (no water reading): 900 rows, 266 reserved and 634 amendment, as in W2's record. Every row had every lead
+   and persistence, so none was lost to the complete-rows rule. The frozen hashes checked out. The point tables, the
+   winter EA pages, both winter air caches and #902's air were unchanged across the build and the score.
+4. **Score:** one run, 22:55 UTC. Output `docs/WATER-TEMP-LAKES-DAYS-2026-12-score.json` (score, condition S and
+   build together). No network request was made.
+
+### Result
+
+**Condition S holds at every lead.** On autumn 2026 the stand-in moved the lake curve three to four times as much as
+the issued forecast (root-mean-square change against archive air, °C):
+
+| Lead | Stand-in | Issued forecast |
+|---|---|---|
+| 1 | 0.51 | 0.12 |
+| 2 | 0.83 | 0.22 |
+| 3 | 1.12 | 0.34 |
+| 4 | 1.44 | 0.52 |
+
+**Winter lakes, October to April 2020-22 (held out): lead 1 does not hold.** 900 rows, 96 water groups, 79 weeks.
+Error is shown estimate minus EA reading, °C. G is the 90th percentile of the absolute error. Intervals are 95%,
+two-way (water group and ISO week).
+
+| Lead | RMSE | G (9 in 10 within) | A: upper ≤ 3.0 | RMSE − persistence | B: upper ≤ +0.10 |
+|---|---|---|---|---|---|
+| 0 (today, stand-in for the rest of the day) | 1.77 [1.56, 2.01] | 2.8 [2.4, 3.1] | | | |
+| 1 | 1.88 [1.66, 2.14] | 2.9 [2.6, 3.3] | fails | −0.00 [−0.09, +0.09] | passes |
+| 2 | 2.04 [1.78, 2.32] | 3.3 [2.9, 3.7] | fails | +0.02 [−0.13, +0.19] | fails |
+| 3 | 2.23 [1.91, 2.55] | 3.7 [3.0, 4.3] | fails | +0.03 [−0.19, +0.23] | fails |
+| 4 | 2.44 [2.13, 2.79] | 3.9 [3.4, 4.6] | fails | +0.16 [−0.08, +0.40] | fails |
+| Perfect air (reported) | 1.73 [1.52, 1.97] | 2.7 [2.4, 3.1] | would fail | | |
+
+**Reported, deciding nothing:**
+- **Persistence** (today's figure carried forward): RMSE 1.89 at lead 1 and 2.28 at lead 4; G 3.0 and 3.6.
+- **Bias** is small at every lead: −0.18 °C today, −0.06 to −0.13 at leads 1 to 4.
+- **Within 2 °C:** 76% today, 73% at lead 1, 61% at lead 4. **Within 3 °C:** 93%, 92%, 80%.
+- **October to December only** (the river release's months; 408 rows, 87 groups): lead 1 does not hold either. Today
+  1.76, G 2.7 [2.3, 3.5]; lead 1 1.90, G 3.0 [2.4, 3.5]; perfect air G 2.6 [2.2, 3.5].
+- **By winter, RMSE today then lead 4:** 2020 (64 rows) 2.27 and 2.38; 2021 (434) 1.78 and 2.48; 2022 (402) 1.67 and
+  2.40.
+- **By month, RMSE with perfect air:** October 1.82, November 1.49, December 1.89, January 1.43, February 1.33, March
+  1.65, **April 2.37**.
+- **By lake size, RMSE with perfect air:** under 1 km² 1.53 (435 rows); **1 km² and over 2.04** (180); unknown 1.79
+  (285).
+
+### Read against the statement
+
+**Lead 1 fails A, so no days-ahead figure for lakes.** The statement asks whether perfect air passes A: it does not
+(upper end 3.1). So, as stated, the cost is W2's own error at lakes, not the forecast. Today's lake figure, on the same
+rows, also misses the 3 °C bar (upper end 3.1). The miss is narrow, 0.1 °C at lead 0; the bar was #902's, unchanged.
+
+**B is not the reason.** It passes at lead 1 and fails at leads 2 to 4 with the stand-in. Condition S says the
+issued forecast moves the lake figure about a quarter as much, so with real forecasts B would very likely pass
+(inferred, not measured on lake readings). A still would not: the forecast cannot do better than perfect air.
+
+### Diagnosis (exploratory: subsets chosen after seeing the table above, on these seen rows)
+
+The miss sits in two places, both in W2 itself:
+
+| Subset | Rows | Groups | G today | G perfect air | Bias, perfect air |
+|---|---|---|---|---|---|
+| All | 900 | 96 | 2.80 | 2.71 | −0.18 |
+| October to March | 782 | 94 | 2.50 | 2.49 | +0.08 |
+| April | 118 | 67 | 3.43 | 3.43 | −1.90 |
+| Under 1 km² | 435 | 33 | 2.40 | 2.46 | +0.09 |
+| 1 km² and over | 180 | 15 | 3.20 | 3.20 | −0.62 |
+
+- **April:** W2 reads lakes 1.9 °C cold. W2's own record already said "about 2 °C cold in April"; this confirms it on
+  held-out winters.
+- **Large lakes:** 0.6 °C cold on average with a wide spread (G 3.2). Of the 15 lakes linked to listed spots in
+  `lake_temperature_obs.v1.json`, 8 are 1 km² or over (Windermere's two basins, Rutland, Derwent Water, Bassenthwaite,
+  Coniston, Wast Water, Crummock), so this matters more than its 180-row share.
+- Without April the spread at lead 1 with the stand-in is 2.8 (point estimate only, no interval, seen rows). That is a
+  development figure. It cannot release anything: the October-to-March cut was chosen here after looking.
+
+### What it means
+
+- **Established (held out):** on winters 2020-22, W2's lake figure carried into the next days, even with a perfect air
+  forecast, puts 9 in 10 readings within about 2.7 to 2.9 °C, and the interval reaches 3.1 to 3.3. That misses the
+  "give or take 3" bar the river release uses.
+- **Established (held out):** the days ahead are no worse than repeating today's figure at lead 1 (difference −0.00).
+- **Inferred, not checked:** with the live forecast, leads 2 to 4 would also match or beat repeating today's figure,
+  because the issued forecast moves the lake curve far less than the stand-in did.
+- **For a swimmer:** nothing changes. Lake pages keep today's figure only. No lake page should show the next four days
+  on this evidence.
+
+### Next
+
+- **W2 lake April and large-lake error (development now, LAKE-TEMP).** A winter lake candidate that handles April and
+  large lakes (an April term, or a longer air memory for lakes of 1 km² and over), fitted on the seen winters 2020-25.
+  It needs a held-out set nobody has scored: older winters, 2000-19. The EA readings are in the archive. The air is not
+  cached: HadUK here holds April to September only, so it needs HadUK-Grid October to March (a CEDA download) or
+  ERA5-Land through Open-Meteo's archive (a few hundred weighted calls). Both are new fetches, for a later run with its
+  own statement and caps.
+- **As-issued read for October to March (stated now; October to December 2026 readings at the other lake cells are
+  cached but unscored, January to March 2027 do not exist yet):** #902's script, W2 unchanged, on October 2026 to March
+  2027 lake rows not scored before (the 120 rows #902 scored are reported apart), A and B as here, April left out in
+  advance because of the diagnosis above. 50 lake cells gave 120 rows in October to December, so 300 rows needs about 125 lake cells over six
+  months (#902's plan has 173). That is about 1,400 more weighted previous-runs calls, run after the EA archive fills,
+  about mid-May 2027. Owner: the #902 chat. Until then this read is a stated next step, not a scheduled job.
+- **Summer lakes:** unchanged (register row 5: per-lake offsets, judged on May to September 2027).
+
+**If a later read passes,** the page change would be: lake spots show leads 1 to L in the months tested, "About N °C"
+with "give or take N °C, 9 times in 10", by adding `lake` to `water_temp_ahead.KINDS` with its own months, and logging
+lake figures to `water_temp_days_v1`. Not built here.
