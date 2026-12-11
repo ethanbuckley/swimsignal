@@ -281,3 +281,40 @@ identity check; the 0 to 250 m band says nearness alone is not enough. Counts us
 2. **A reach-level input** for the other spots: what about a river makes its own offset (groundwater share, shade, a
    reservoir upstream). Next step: test whether offsets in 2000-22 track a public, dated catchment property, stated
    before any join, on seen data first. Which property and its licence are not yet checked.
+
+## Spot identity check (11 December 2026)
+
+Added after the sections above; nothing in them changed. Is the EA point within 50 m of each of these 8 river spots
+the spot's own sampling point? Script `scripts/water_temp_offset_spots.py`, offline. What was checked, for each pair:
+- the EA point's name, type, sampling purposes, grid reference and years sampled, from the cached EA archive pages
+  (`swimsignal-private/water-temperature/ea` and `ea-2026`);
+- the spot's pin, name and river (`spots.csv`, `spots-osm.csv`);
+- the straight-line distance and the water group in the model test's point table.
+
+**Not checked:** whether a weir, outfall or confluence lies between the pin and the point. That needs a map or
+the EA's outfall data, and no such source was opened. At 2 to 40 m it is unlikely but not ruled out. One pair (South
+Tyne) is at a gauging station, which usually has a weir: inferred from the name, not seen.
+
+| Spot | EA point | EA name and type | Distance | Years with rows | Offset | Verdict |
+|---|---|---|---|---|---|---|
+| Wharfe at Cromwheel, Ilkley | NE-49705000 | WHARFE AT CROMWHEEL - ILKLEY BATHING WATER (08901); bathing water | 2 m | 2021-26 (29 training rows, 2021-22) | −1.43 | **Same point**: the bathing water's own sampling point |
+| River Ribble at Edisford Bridge | NW-88003439 | RIVER RIBBLE AT EDDISFORD BRIDGE; bathing water | 2 m | 2000-26 | −0.32 | **Same point**: the bathing water's own sampling point |
+| River Eden, Armathwaite | NW-88006301 | RIVER EDEN AT ARMATHWAITE; river | 6 m | 2000-17 | +0.23 | **Same place** by name and position. Not sampled since 2017 |
+| River Barle, Tarr Steps | SW-70581085 | RIVER BARLE AT TARR STEPS; river | 31 m | 2000-26 | +0.38 | **Same place** by name and position |
+| River Fowey, Respryn Bridge, Lanhydrock | SW-81520205 | RIVER FOWEY AT RESPRYN BRIDGE; river | 40 m | 2000-26 | +0.54 | **Same place** by name and position |
+| River South Tyne, Featherstone Castle | NE-43200307 | SOUTH TYNE AT FEATHERSTONE GAUGING STATION; river | 33 m | 2012-26 | −0.14 | **Probably the same place**: the names differ (castle, gauging station); a gauging weir is likely there, not seen |
+| River Test, Chilbolton Cow Common | SO-G0003926 | RIVER TEST AT WHERWELL; river | 26 m | 2000-15 | +0.99 | **Unclear**: the position matches, the name is the neighbouring village. The Test runs in several channels there (general knowledge, not checked on a map), so the same channel is not established. Not sampled since 2015 |
+| River Dart, Dartington Pontoon | SW-70729999 | MISCELLANEOUS DART CATCHMENT; pollution and investigation point | 20 m | 2002-24 (9 training rows) | +0.79 | **Not the spot's point**: a catch-all point whose grid reference is rounded to 100 m (280000, 61300); its rows may come from anywhere in the catchment |
+
+**Result.** 5 spots match by name and position: Wharfe at Ilkley, Ribble at Edisford Bridge, Eden at Armathwaite,
+Barle at Tarr Steps and Fowey at Respryn Bridge. Two of them are bathing waters whose EA point is the designated
+sampling point. South Tyne at Featherstone is probable. The Test at Chilbolton is unclear and the Dart is not a match.
+So C1 could apply at 5 of the 84 river spots, 6 with Featherstone.
+
+**Two weak offsets among the matches.** Ilkley's offset rests on 29 rows from 2021-22. Armathwaite has no reading since
+2017, so its offset is at least nine years old. The distance check above shows offsets differ point to point. It does
+not show whether one point's offset holds for a decade; the held-out test covered a 1 to 3 year gap.
+
+**What this changes.** Summer days ahead from C1 would reach about 5 spots. Whether that is worth a page change is
+Ethan's call (the summer wording and the rule are his). Nothing was built. Most spots need a reach-level input
+(see Next above).
