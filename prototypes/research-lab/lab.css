@@ -52,6 +52,12 @@ body.lab { background: var(--bg); --font-mono: var(--font-text); }   /* no monos
 /* The title, the question, the answer in a sentence or two, then the figures behind it and "Data as of", folded.
    On the page itself, in ink: the dark band read as a poster (8 December 2026). The picture or map beside it is a tile. */
 .front { padding: 8px 0 12px; }
+/* Until the page's script has written the answer, what sits under it is laid out but not shown: the lines below the
+   answer and every section after the opening. Filling the opening at 1,440 px moved them 200 to 450 px down, a layout
+   shift of 0.18 to 0.67 (11 December 2026). Hidden, they appear in place instead of jumping. LAB.answer and LAB.failed
+   add lab-ready; if the script never runs, they show after 4 s anyway. The front page has no answer and is untouched. */
+body.lab:has(#front-answer):not(.lab-ready) :is(main, .front .answer ~ *) { visibility: hidden; animation: lab-show 0s 4s forwards; }
+@keyframes lab-show { to { visibility: visible; } }
 .front .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
 @media (max-width: 900px) { .front .wrap { grid-template-columns: 1fr; gap: 24px; } }
 .front h1 { font: 700 var(--fs-title)/1.1 var(--font-display); letter-spacing: -.015em; margin: 4px 0 12px; }

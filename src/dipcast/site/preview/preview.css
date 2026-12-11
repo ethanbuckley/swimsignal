@@ -585,7 +585,6 @@ table.cmp td a { text-decoration: underline; text-underline-offset: 2px; }
 /* In a narrow tile the words under the count take their own line at their own size, not two lines spaced for the count. */
 .starts .fig small { display: inline-block; margin-left: 0; line-height: 1.35; }
 .starts a:hover { border-color: rgba(15, 28, 35, .3); } .starts a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.better { margin-top: 12px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--fs-note); }
 .view-plan .block h3 { margin-top: 20px; font: 700 var(--fs-note)/1.3 var(--font-text); }
 .view-plan .block h3 + .meta { margin-top: 2px; }
 
@@ -1115,7 +1114,10 @@ button.sec-h:focus-visible { outline: 0; } button.sec-h:focus-visible::before { 
   .place { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; padding: 0 var(--gutter) 8px; }
   .place > * { flex: 0 0 100%; min-width: 0; }
   .top, .has-photo .top { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); grid-template-areas: "head hero" "first hero" "conds conds"; grid-template-rows: auto 1fr auto; gap: 0 48px; padding: 32px 0 0; }
-  .place:not(.has-photo) .top { grid-template-columns: minmax(0, 720px); grid-template-areas: "tools" "head" "first" "conds"; grid-template-rows: none; }
+  /* Without a photo the conditions take the photo's column, beside the answer: in one 720 px column the right of the
+     frame stood empty beside the answer and under it (Neidpath on the Tweed at 1,440 px, 11 December 2026). */
+  .place:not(.has-photo) .top { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); grid-template-areas: "tools tools" "head head" "first conds"; grid-template-rows: none; }
+  .place:not(.has-photo) .condbox { margin-top: 0; padding-top: 4px; }
   .hero { align-self: center; }
   .hero img { border-radius: var(--radius-big); }
   .hero figcaption { text-align: right; }
@@ -1209,3 +1211,24 @@ button.sec-h:focus-visible { outline: 0; } button.sec-h:focus-visible::before { 
 .daysnear > .meta { margin-top: 10px; }
 @media (max-width: 400px) { .dn-day { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 4px 8px; } }
 @media (min-width: 620px) { .dn-day { grid-template-columns: 72px 240px auto; justify-content: start; gap: 4px 14px; } }
+
+/* A river from the top down (12 December 2026; docs/DESIGN.md, "A river from the top down"): in its sheet, a row a
+   place from the top of the river down and a column a day, each cell the day strip's short word over its level's mark.
+   The place's own row is tinted, and the day the page shows is underlined. On a phone the table scrolls sideways inside its
+   box, the places' names staying put. */
+.rs-wrap { margin-top: 12px; overflow-x: auto; }
+.rs-table { width: 100%; border-collapse: collapse; font-size: var(--fs-note); }
+.rs-table th, .rs-table td { padding: 8px 6px; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; }
+.rs-table thead th { font-weight: 600; white-space: nowrap; }
+.rs-table thead a { color: var(--ink); text-decoration: none; }
+.rs-dom { margin-left: 3px; color: var(--muted); font-size: var(--fs-meta); font-weight: 400; }
+.rs-table tbody th { position: sticky; left: 0; min-width: 9em; max-width: 14em; background: var(--card); font-weight: 400; line-height: 1.3; }
+.rs-table tbody th a { font-weight: 600; }
+.rs-here { display: block; color: var(--muted); font-size: var(--fs-meta); }
+.rs-table tr.here th, .rs-table tr.here td { background: var(--hover); }
+.rs-table thead th.on { border-bottom: 2px solid var(--ink); }
+.rs-table td { min-width: 4.5em; font-size: var(--fs-meta); font-weight: 600; line-height: 1.25; }
+.rs-mark { display: block; width: 100%; max-width: 44px; height: 6px; margin-bottom: 4px; border-radius: var(--radius-mark); background: var(--unknown); }
+.rs-table .lv-low .rs-mark { background: var(--low); } .rs-table .lv-moderate .rs-mark { background: var(--moderate); } .rs-table .lv-high .rs-mark { background: var(--high); }
+.rs-table .lv-veryhigh .rs-mark { background: var(--veryhigh); } .rs-table .lv-clear .rs-mark { background: var(--clear); }
+.riverdays .sec-said .fig small, .riverdays .fig small { display: block; margin: 4px 0 0; }

@@ -188,6 +188,20 @@ test("a river's places run from the top down only where each leads to the next",
   assert.equal(M.waters([mk('a', [['b', 5]]), mk('b', []), mk('z', [])], SAT)[0].ordered, false);
 });
 
+test("a place traced from a main channel takes its place in the river's order, though it is no paddle's end", () => {
+  // Burnsall, 11 Dec 2026: its pin sits on a side channel, so the build offers no paddle to or from it (`downstream`,
+  // Ethan's 29 Oct rule), but the river's order (`river_below`) has it, and the Wharfe runs top down with it in.
+  const mk = (id, down, below) => spot(ALL, {id, name: 'River Wharfe, ' + id, downstream: down, ...(below ? {river_below: below} : {})});
+  const ps = [mk('bolton', []), mk('linton', [], [['burnsall', 2.4], ['bolton', 13.3]]), mk('burnsall', undefined, [['bolton', 10.9]])];
+  const ws = M.waters(ps, SAT);
+  assert.deepEqual(ws[0].rows.map(r => r.id), ['linton', 'burnsall', 'bolton']); assert.ok(ws[0].ordered);
+  assert.equal(M.waters(ps.map(p => ({...p, river_below: undefined})), SAT)[0].ordered, false, 'by the paddles alone it is not');
+  assert.deepEqual(M.riverBelow({downstream: [['x', 1]]}), [['x', 1]], 'a file from before river_below still orders by its paddles');
+  const line = M.riverLine(ps[1], [], null, ps, NOW, SAT);
+  assert.deepEqual(line.below.map(b => b.id), ['burnsall', 'bolton']);
+  assert.deepEqual(M.riverLine(ps[2], [], null, ps, NOW, SAT).items.filter(i => i.kind === 'place').map(i => [i.id, i.km]), [['linton', 2.4]]);
+});
+
 test('search finds bathing waters outside the forecast by name, and shows them with no level', () => {
   const ws = [['Bude Summerleaze', 'ukk3105-34500', 'England'], ['Bude Crooklets', 'ukk3105-34600', 'England'], ['Trá Mór', 'IEX', 'Republic of Ireland'], ['Summerleaze Bude North', 'x1', 'England']];
   assert.deepEqual(M.findWaters(ws, 'bude').map(w => w.id), ['ukk3105-34600', 'ukk3105-34500', 'x1']);   // a name that starts with it first, then A to Z
@@ -215,6 +229,25 @@ test('search finds a place by name, river or area, and reads a postcode as its s
   const s = spot(ALL), all = [s, tarn()];
   assert.deepEqual(M.findSpots(all, 'aire some').map(p => p.id), ['a']);
   assert.deepEqual(M.findSpots(all, 'yorkshire').length, 2);
+  // Each word typed starts a word of the name, river or area; a word inside another does not count (11 December 2026).
+  const p = (id, name, river, area) => ({id, name, river, area});
+  const live = [p('cr', 'Wharfe at Cromwheel, Ilkley', 'River Wharfe', 'Yorkshire'), p('gm', 'River Cam, Grantchester Meadows', 'River Cam', 'East of England'),
+    p('sl', 'Sandy Lane, Chester', 'River Dee', 'Severn and the Welsh borders'), p('db', "River Lune, Devil's Bridge, Kirkby Lonsdale", 'River Lune', 'Lancashire'),
+    p('yk', 'River Ouse, York', 'River Ouse', 'Yorkshire')];
+  const ids = (q, whole) => M.findSpots(live, q, whole).map(x => x.id);
+  assert.deepEqual(ids('Chester'), ['sl']);                // not Grantchester Meadows
+  assert.deepEqual(ids('Wharf'), ['cr']);                  // the start of a word still finds it
+  assert.deepEqual(ids('devils'), ['db']);                 // an apostrophe does not count
+  assert.deepEqual(ids('York'), ['cr', 'yk']);             // word starts: Yorkshire too, until York is known as a town
+  const places = [['York', 53.96, -1.08], ['Yorkley', 51.75, -2.53], ['Leeds', 53.8, -1.55]];
+  assert.equal(M.townNamed(places, 'york'), true);
+  assert.equal(M.townNamed(places, 'Yor'), false);
+  assert.equal(M.townNamed(places, 'Yorkshire'), false);
+  assert.deepEqual(ids('York', M.townNamed(places, 'York')), ['yk']);   // a town named whole: whole words only
+  assert.deepEqual(ids('Yorkshire', M.townNamed(places, 'Yorkshire')), ['cr', 'yk']);
+  assert.deepEqual(M.findWaters([['Chichester Harbour', 'c', 'England'], ['Chester Beach', 'b', 'England']], 'chester').map(w => w.id), ['b']);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', 'app.js'), 'utf8'),
+    /P\.findSpots\(DATA\.spots, q, !!PLACES && P\.townNamed\(PLACES\.places, q\)\)/);
   assert.deepEqual(M.postcodeKeys('ls29 9bz'), {district: 'LS29', sector: 'LS29 9'});
   assert.equal(M.postcodeKeys('Ilkley'), null);
 });
@@ -286,7 +319,8 @@ test('a plan keeps the live site\'s groups: low risk is never mixed with no dail
   const thu = PLAN.planSpots(spots, {...plan, day: DAYS[2]}, s => M.kmBetween(from, s) / PLAN.MILE_KM);
   assert.ok(M.planRows(thu, DAYS[2], from).find(x => x.key === 'low').rows.some(r => r.id === 'raised'));
   // The page calls the live site's rules, not copies of them.
-  for (const name of ['planSpots', 'planHash', 'readPlan', 'planKept', 'betterDay', 'planAreas']) { assert.equal(typeof PLAN[name], 'function'); assert.match(JS, new RegExp(`\\b${name}\\(`)); }
+  // betterDay is no longer drawn: the days-near tile replaced its line (12 December 2026).
+  for (const name of ['planSpots', 'planHash', 'readPlan', 'planKept', 'planAreas']) { assert.equal(typeof PLAN[name], 'function'); assert.match(JS, new RegExp(`\\b${name}\\(`)); }
 });
 
 test('the map shows each place at its level for the day, and an overflow as the line shows it', () => {
@@ -727,6 +761,25 @@ test('a text for a group chat says the day, the level with "risk", the caveat on
   assert.ok(JS.includes('await navigator.clipboard.writeText(text)'));
   assert.ok(JS.includes('chatSaid(`Copied. Paste it into the group chat: ${text}`)'));
   assert.ok(JS.includes('<p class="meta chat-said" id="chat-said" role="status"></p>'));
+});
+
+test('"Add to calendar" on a place\'s page is the outing\'s file for the day shown: the place, the link back, no level, no plan', () => {
+  const OUT = require(path.join(SITE, 'outing.js'));
+  const guide = {checked: '2026-10-01', facts: [{topic: 'parking', status: 'confirmed', text: 'Car park by the bridge.'}, {topic: 'entry', status: 'suggested', text: 'Steps.'}]};
+  const ics = OUT.outingIcs({day: SAT, when: null, act: null, meet: null, finish: null, backup: null, plan: null, host: 'swimsignal.co.uk',
+    main: {id: 'a', name: 'River Aire, Somewhere', url: 'https://swimsignal.co.uk/spot/a/?day=' + SAT, practical: OUT.outingPractical({guide})}}, NOW);
+  const flat = ics.replace(/\r\n /g, '');
+  assert.match(flat, /SUMMARY:Swim: River Aire\\, Somewhere/);
+  assert.match(flat, /DTSTART;VALUE=DATE:20261128\r\nDTEND;VALUE=DATE:20261129/, 'the whole of the day shown');
+  assert.match(flat, /DESCRIPTION:Check SwimSignal and any official notice before you go\.\\nYour spot: River Aire\\, Somewhere\\, https:\/\/swimsignal\.co\.uk\/spot\/a\/\?day=2026-11-28\\nParking\\, from its guide \(checked 2026-10-01\): Car park by the bridge\./);
+  assert.doesNotMatch(flat, /Steps\./, 'only what the guide confirmed');
+  assert.doesNotMatch(flat, /Your plan/, 'no plan from a place\'s page');
+  assert.doesNotMatch(flat, /risk/i, 'no level in a calendar: it would be out of date');
+  // The button sits after the two share actions, only where outing.js is on the page, and says what it saved.
+  assert.ok(JS.includes(`\${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}`));
+  assert.ok(JS.indexOf('data-do="chat-text"') < JS.indexOf('data-do="place-ics">'));
+  assert.ok(JS.includes('plan: null, host: location.hostname'));
+  assert.ok(JS.includes('chatSaid(`Calendar file saved for ${P.longDate(day)}.'));
 });
 
 test('a place as a picture says what its page says that day, the official notice first, and nothing leaves the device before the share sheet', () => {
@@ -1214,7 +1267,7 @@ test('a place on a wide screen: the opening\'s two columns all the way down, and
     '.conds > :only-child { grid-column: 1 / -1; }']) assert.ok(inside(rule, '@media (min-width: 620px) {'), `from 620 px only: ${rule}`);
   assert.match(CSS, /\.conds \{ margin-top: 16px; display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, 'a phone\'s two to a row');
   // Reading order is the page's order: each pair is left then right, and nothing in the markup moved.
-  const order = ['foldSec(behindHtml(s, day)', 'foldSec(upstreamHtml(s, day)', '<div id="plume-slot"></div>', '${nearbyHtml(s, day)}</div>',
+  const order = ['foldSec(behindHtml(s, day)', 'foldSec(upstreamHtml(s, day)', '<div id="plume-slot"></div>', '${nearbyHtml(s, day)}', 'foldSec(riverHtml(s, day)',
     'foldSec(recordHtml(s', 'placeSec(s, placeFactsHtml(s))', '${logHtml(s)}', 'foldSec(swimmersHtml(s)'].map(s => JS.indexOf(s, JS.indexOf('function placeHtml()')));
   assert.ok(order.every((v, i) => v > 0 && (!i || v > order[i - 1])), 'the page\'s own order, which a screen reader and the Tab key follow');
 });
@@ -1228,4 +1281,9 @@ test('the day control has as many columns as days, so four after midnight leave 
 test('the plan box hint fits a phone, and the score scale is capitalised as the answer card is', () => {
   assert.match(JS, /<input id="from" type="search" placeholder="Town, village or postcode"/);
   assert.match(JS, /\$\{capFirst\(n\)\}<\/span>`\)\.join\(''\)\}<\/span>`; \};/);
+});
+
+test('a place with no photo puts its conditions beside the answer on a wide screen, not under it in one column', () => {
+  const wide = CSS.slice(CSS.indexOf('.place > * { flex: 0 0 100%; min-width: 0; }'));
+  assert.match(wide, /\.place:not\(\.has-photo\) \.top \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 480px\); grid-template-areas: "tools tools" "head head" "first conds";/);
 });

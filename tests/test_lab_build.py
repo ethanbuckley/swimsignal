@@ -133,6 +133,9 @@ def test_lab_links_name_only_what_an_exhibit_holds(tmp_path):
     seen, n, y0, y1 = w["checks"]
     assert 0 <= seen <= n and y0 <= y1
     assert by["bw-uke4100-08901"]["samples"][0] >= by["bw-uke4100-08901"]["samples"][1] > 0
+    # Exhibit 3's own counts for the river place's tile (11 December 2026): of those over 900, flagged plus missed.
+    n, over, hits, misses, false_alarms = by["bw-uke4100-08901"]["samples"]
+    assert hits + misses == over and 0 <= false_alarms <= n - over
     assert "sat" not in by["bw-uke4100-08901"] and "checks" not in by["bw-uke4100-08901"]   # a river: no lake readings
 
 
@@ -296,3 +299,42 @@ def test_the_forecast_record_says_its_seasons_were_seen(site):
     page = (site / "lab" / "forecasts" / "index.html").read_text()
     assert "These seasons were seen before." in page and "RIVER-UNSEEN-PROTOCOL-2026-11.md" in page and "RIVER-WINTER-READ-2026-11.md" in page
     assert "being tested on autumn data now" not in page   # a line that went stale
+
+
+def test_an_exhibits_opening_holds_back_what_would_move_until_its_answer_is_written(site):
+    """11 December 2026: filling the opening at 1,440 px moved the sections under it 200 to 450 px, a layout shift of
+    0.18 to 0.67 on eight exhibits. What sits under the answer is hidden until LAB.answer or LAB.failed marks the page
+    ready, with a 4 s fallback if no script runs; the front page, which has no answer, is untouched."""
+    lab = site / "lab"
+    css, js = (lab / "lab.css").read_text(), (lab / "lab.js").read_text()
+    assert "body.lab:has(#front-answer):not(.lab-ready) :is(main, .front .answer ~ *) { visibility: hidden; animation: lab-show 0s 4s forwards; }" in css
+    assert "@keyframes lab-show { to { visibility: visible; } }" in css
+    assert js.count("ready();") == 2 and "document.body.classList.add('lab-ready')" in js
+    assert 'id="front-answer"' not in (lab / "index.html").read_text()
+    pages = [lab / d / "index.html" for d in ("lake-from-space", "pollution", "forecasts", "workspace", "sampling",
+                                               "overflow-ledger", "rivers", "lakes", "algae-weather", "workspace/whatif")]
+    for p in pages:
+        s = p.read_text()
+        assert 'id="front-answer"' in s, p
+        assert "lab.css?v=15" in s and "lab.js?v=9" in s, p   # a cached old lab.js beside the new lab.css would hide for 4 s
+
+
+def test_exhibit_3_says_why_its_sample_count_is_not_the_models(site):
+    """Exhibit 3 counts 1,537 samples at 32 bathing waters; the Accuracy page's model was fitted on 1,502 at 31
+    (data/processed/ecoli_model.json). Both are right: the record was rebuilt from the files of 30 October 2026
+    (docs/CONCENTRATION-STUDY-2026-11.md). The page says so in one sentence, with the model's own counts."""
+    root = Path(build_site.__file__).resolve().parents[1]
+    meta = json.loads((root / "data" / "processed" / "ecoli_model.json").read_text())["meta"]
+    js = (site / "lab" / "forecasts" / "forecasts.js").read_text()
+    assert f"const FIT = {{ samples: {meta['n_samples']}, sites: {meta['n_sites']} }};" in js
+    assert "These estimates were rebuilt from the files as they stood on 30 October 2026, which held more samples." in js
+
+
+def test_exhibit_1_says_how_many_sites_have_no_reading(site):
+    # "2,097 clear readings at 49 sites" in the opening, "55 sites on 48 water bodies" over the picker: the six
+    # sites too small for 20 m pixels make the difference, and the picker now says so.
+    root = Path(build_site.__file__).resolve().parents[1]
+    cov = json.loads((root / "data" / "research" / "lake_observations.v1.json").read_text())["coverage"]
+    assert cov["lakes"] - cov["with_reading"] == len(cov["too_small"])
+    js = (site / "lab" / "lake-from-space" / "exhibit.js").read_text()
+    assert "const noReading = OBS.coverage.lakes - OBS.coverage.with_reading;" in js and "'too small for a reading'" in js

@@ -16,7 +16,7 @@ const vm = require('vm');
 const SRC = path.join(__dirname, '..', 'src', 'dipcast', 'site');
 // The page's scripts, in the page's order (preview/index.html), but for the two that only a browser can run: the
 // map and the alerts. Nothing drawn here calls them.
-const SCRIPTS = ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'seasonal.js', 'preview/model.js', 'preview/app.js'];   // seasonal.js: the record tile's months (9 Dec 2026)
+const SCRIPTS = ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'seasonal.js', 'outing.js', 'preview/model.js', 'preview/app.js'];   // seasonal.js: the record tile's months (9 Dec 2026)
 
 // What the page's code expects of a browser that has stored nothing and is asked for nothing: an element that
 // holds what is put in it, no saved places, no position, and the clock stopped at the time the forecast was issued.
@@ -64,4 +64,4 @@ if (require.main === module) {
   if (dst === '-') process.stdout.write(json); else fs.writeFileSync(dst, json);
 }
 
-module.exports = { prerender, ageless };
+module.exports = { prerender, ageless, context };

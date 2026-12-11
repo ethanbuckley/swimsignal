@@ -48,6 +48,15 @@ licences, so they never share a file:
 
 `index.json` carries each folder's credit and licence.
 
+## data/raw/amenities.json is under the Open Database Licence
+
+`scripts/make_amenities.py` writes the public toilets and car parks within 1 km of each forecast place and each
+bathing water. It is a database derived from OpenStreetMap, © OpenStreetMap contributors, under the
+[Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the file's own header says so. The
+build copies a place's share into the `amenities` field of that place's file (`data/spot/<id>.json`), with the credit
+and the licence beside it, and that field is under the ODbL too. If you use, share or adapt either, credit
+OpenStreetMap's contributors, keep the licence with it, and offer any database you make from it under the ODbL too.
+
 ## data/raw/lake_residence.csv is under CC BY 4.0
 
 `data/raw/lake_residence.csv` holds residence times, volumes, depths and flows of lakes from HydroLAKES v1.0

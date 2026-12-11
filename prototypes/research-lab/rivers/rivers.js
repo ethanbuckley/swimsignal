@@ -111,7 +111,9 @@
       <p class="note">Small streams were ordered least well in summer, and points in local investigations sat furthest above the range. These splits were reported beside each test or measured after it, and decide nothing; several rest on few points.</p>`;
   }
 
-  fetch('reads.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(D => {
+  // The outline is fetched with the file, so the opening's map is drawn in the same pass as its answer: drawn after it,
+  // it grew the opening and moved the page under it (11 December 2026). A missing outline still hides only the map.
+  Promise.all([fetch('reads.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), LAB.loadOutline('../').catch(() => null)]).then(([D]) => {
     if (D.schema !== 'swimsignal.lab-river-reads' || String(D.version).split('.')[0] !== '1') throw new Error('an unknown file version');
     front(D); overview(D); order(D); level(D); none(D); where(D);
   }).catch(err => LAB.failed($('front-answer'), err));
