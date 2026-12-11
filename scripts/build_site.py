@@ -2411,7 +2411,12 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
     model; lakes, and every water October to April, are provisional. A spot without all 30 days of air gets
     `water_temp_est_missing` with why, never an old estimate. Never part of the level. Returns the build's health entry
     (counts by route and by gap); nothing here can stop a build. `forecast(cells)`, `model` and `upstream(spot)` are
-    for the tests."""
+    for the tests.
+
+    At a river spot, October to December, the same estimate for the next four days as well (`water_temp_days`;
+    water_temp_ahead, which PR #902 tested and which holds the month gate): the forecast's air runs to the end of
+    day +4, so this costs no request. Its counts are the health entry's `days_ahead`."""
+    from dipcast import water_temp_ahead
     from dipcast.model import water_temp
     model = water_temp.load() if model is None else model
     out = {"estimated": 0, "routes": {}, "missing": {}}
@@ -2419,6 +2424,8 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
         out["missing"]["no model"] = sum(1 for r in results if r.get("kind") in ("river", "lake"))
         return out
     today = (now or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").normalize().tz_localize(None)
+    frozen = water_temp_ahead.frozen_ok()
+    ahead = out["days_ahead"] = {"spots": 0, "none": {}} if frozen else {"spots": 0, "off": "not the method PR #902 tested"}
     forecast = forecast or fetch_forecast
     upstream = upstream or (lambda r: water_temp.upstream_km(_net(), float(r["lon"]), float(r["lat"])))
     for r in results:
@@ -2431,11 +2438,20 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
             hourly = forecast(cell)
             elev = hourly["elevation_m"].dropna() if "elevation_m" in hourly else pd.Series(dtype=float)
             area = (r.get("location") or {}).get("lake_area_km2")
-            est = water_temp.estimate_any(model, hourly, today, kind, upstream=upstream(r) if kind == "river" else None,
-                                          elevation=float(elev.iloc[0]) if len(elev) else None,
-                                          lake_area_km2=float(area) if isinstance(area, (int, float)) else None)
+            kw = dict(upstream=upstream(r) if kind == "river" else None, elevation=float(elev.iloc[0]) if len(elev) else None,
+                      lake_area_km2=float(area) if isinstance(area, (int, float)) else None)
+            est = water_temp.estimate_any(model, hourly, today, kind, **kw)
             if est is None:
                 why = "air"   # not all 30 days of air temperature in this update's forecast
+            elif frozen:   # a lake comes back with none, "kind"
+                days, none = water_temp_ahead.ahead(water_temp.estimate_any, model, hourly, today, kind, **kw)
+                if days:
+                    r["water_temp_days"] = {"give_or_take_c": water_temp_ahead.GIVE_OR_TAKE_C,
+                                            "forecast_at": pd.to_datetime(hourly["issued_at"], utc=True).max().isoformat(),
+                                            "days": days}
+                    ahead["spots"] += 1
+                else:
+                    ahead["none"][none] = ahead["none"].get(none, 0) + 1
         except Exception as e:  # noqa: BLE001 - an estimate beside the forecast must not sink the build
             log.warning("water temperature estimate for %s: %s", r.get("name"), e)
             est, why = None, "error"
@@ -2446,7 +2462,8 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
         else:
             r["water_temp_est_missing"] = {"why": why, "date": today.date().isoformat()}
             out["missing"][why] = out["missing"].get(why, 0) + 1
-    log.info("water temperature estimate: %d spots %s, missing %s", out["estimated"], out["routes"], out["missing"])
+    log.info("water temperature estimate: %d spots %s, missing %s; days ahead at %d spots %s", out["estimated"],
+             out["routes"], out["missing"], ahead["spots"], ahead.get("none", ahead.get("off")))
     return out
 
 
@@ -6429,7 +6446,12 @@ def build(refresh: bool = True) -> dict:
             health["warnings"].append(f"EA sondes' usual turbidity not read this update: {sonde_doc['fetch']['usual_error']}")
     health["water_temperature_estimate"] = water_est   # counts by route and by gap (#492)
     if refresh:   # every estimate saved before its observations arrive, to be scored against the EA's sensors
-        health["water_temperature_estimate"]["logged"] = log_water_temp_estimates(results, pd.Timestamp.now(tz="UTC"))
+        issued = pd.Timestamp.now(tz="UTC")
+        health["water_temperature_estimate"]["logged"] = log_water_temp_estimates(results, issued)
+        # Every figure the days ahead issued, today's beside them, for the monitoring read (water_temp_ahead, PR #902)
+        if "days_ahead" in water_est:
+            from dipcast import water_temp_ahead
+            water_est["days_ahead"]["logged"] = water_temp_ahead.log_days(results, issued, __version__)
     health["guides"] = guides["guides"]
     health["warnings"] += guides["warnings"]
     health["openings"] = openings["openings"]

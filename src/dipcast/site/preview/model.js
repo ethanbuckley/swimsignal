@@ -187,7 +187,18 @@ function waterTemp(s, iso, nowMs) {
       : `A provisional estimate; typical error ${num(e.typical_c, 1)} °C at ${e.route.startsWith('river') ? 'rivers' : 'lakes'} in a summer test.`;
     return { value: `About ${e.temp_c} °C`, note: how };
   }
+  // A later day at a river spot, October to December: the same estimate from the forecast's air, with the error 9 times
+  // in 10 that PR #902 measured for days 1 to 4 ahead (docs/WATER-TEMP-DAYS-2026-12.md). The build holds the month
+  // gate (water_temp_ahead.py) and sends only the days it covers, so a day it did not send has no figure here.
+  const d = iso >= today() ? daysAhead(s, iso) : null;
+  if (d) return { value: `About ${d.temp_c} °C`, ahead: true,
+    note: `A provisional estimate: give or take ${num(s.water_temp_days.give_or_take_c)} °C, 9 times in 10, in a test on October to December 2026.` };
   return null;
+}
+function daysAhead(s, iso) {
+  const w = s.water_temp_days;
+  if (s.kind !== 'river' || !w || !Array.isArray(w.days) || typeof w.give_or_take_c !== 'number') return null;
+  return w.days.find(d => d.date === iso && typeof d.temp_c === 'number') || null;
 }
 // A day's rain in the 48 hours to midday, as the answer and the picture both say it.
 const rainSaid = mm => `${num(mm, mm < 1 ? 1 : 0)} mm`;
@@ -409,7 +420,8 @@ function figuresShown(s, iso, nowMs) {
     if (ecoliBand(s, x)) keys.push(!ecoliUntested(x) ? 'ecoli' : riverUsualWinter(x) ? 'ecoli-winter' : 'ecoli-off');
   }
   const e = s.water_temp_est, wt = waterTemp(s, iso, nowMs);
-  if (wt && e && !/^Measured/.test(wt.note))   // the same order of tests as waterTemp's wording
+  if (wt && wt.ahead) keys.push('water-temp-days');
+  else if (wt && e && !/^Measured/.test(wt.note))   // the same order of tests as waterTemp's wording
     keys.push(!e.route || e.route === 'river_model' ? 'water-temp-river' : e.test === 'winter' && typeof e.typical_c === 'number' ? 'water-temp-winter'
       : e.route.endsWith('_off_season') || typeof e.typical_c !== 'number' ? 'water-temp-untested' : 'water-temp-lake');
   return keys;

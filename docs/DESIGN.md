@@ -6337,3 +6337,51 @@ Checked: `tests/test_stretches.py` (a moved pin in order, in no paddle), `tests/
 branch's code on the shared network and overflow table, copied to a scratch root, their fingerprints the same before
 and after. Not checked: a full build, and the area pages in a browser. #901's river tile reads `downstream` and will
 need `riverBelow` once both are in.
+
+## The water temperature on the next four days (11 December 2026)
+
+Idea 5 in docs/USEFUL-IDEAS-2026-12.md, for rivers from October to December only. The evidence is #902
+([WATER-TEMP-DAYS-2026-12](WATER-TEMP-DAYS-2026-12.md)): the river estimate for each of the next four days, on the air
+forecast as it was issued, was within 2.3 to 2.4 °C 9 times in 10 from 1 October to 10 December 2026, data that played
+no part in the method, and closer than repeating today's figure.
+
+- **Reversing "today only" at river places, October to December.** The estimate was today's alone (#492; restated in
+  "The days near a town", 11 December). Why: #902 tested the days ahead and they held. A river place's Conditions for
+  a later day now include the water, as they include rain and air. Lakes, May to September and January to April keep
+  today only: lakes had too few readings, summer missed the bar, January to April was not tested (read about mid-May
+  2027).
+- **The line (new, needs Ethan).** In the day's Conditions: "Water", "About 7 °C", and under it "A provisional
+  estimate: give or take 3 °C, 9 times in 10, in a test on October to December 2026." Whole degrees, "About" and "A
+  provisional estimate", as today's line (**already decided**, #492), with the test said the way today's says its own.
+  The heading already names the day ("Conditions on Sunday"), so the line does not. #902 proposed "about 8 °C on
+  Saturday, give or take 3" and left the wording to Ethan. A first draft added "from the forecast air" and "on
+  rivers"; at 375 px that ran the Water tile to eight lines beside Daylight's two, so it was cut.
+  - **Why it needs Ethan:** today's line, one tab away, says "typically within 2 °C in a test on past winters". That is
+    the winter curve's typical error on past winters (1.63 °C). The later days' line gives the error 9 times in 10, the
+    measure #902 set its bar on. In #902's own rows today's figure had the same 9-in-10 error as the days ahead (2.3 °C),
+    so the step from 2 to 3 is the change of measure, not the forecast getting worse. Three ways to settle it: keep both
+    lines as built; say today's the same way ("give or take 3, 9 times in 10"); or say the later days as "typically
+    within 2 °C" (their RMSE was 1.46 to 1.53 °C, rounded up). Built as the first, which mirrors each test's own claim.
+- **Where it shows (new).** The place page's Conditions for the day picked, and the text for a group chat, which says
+  what the page says for the day (**already decided**, "A place's day as text for a group chat"). Compare, Plan, the
+  days near a town, the picture, an outing and the classic page still give today's water only.
+- **What each figure was tested on (already decided, 25 November).** A later day's figure has its own row, "Water
+  temperature estimate, the next four days, October to December", tested on data it never saw. December's 49 readings
+  are its Not known, a weakness of the pooled test, not a separate cut.
+- **No safety or cold-water words (already decided).** The note says nothing about whether to swim or what cold water
+  does. Idea 7, a cold-water line, stays Ethan's.
+- **The gate (new), in `water_temp_ahead.py`.** The build sends a later day only at a river spot, for a day in October,
+  November or December, from a forecast fetched that day (an older one would make day +4 a five-day lead), on the
+  winter curve, and while `water_temp.py` and both model files match the hashes #902 froze. A changed file turns the
+  days off and the build's health says why. Late December stops at the 31st; late September shows only its October
+  days.
+- **The log and the rollback (new).** Every figure a build issues at a river spot, today's and the days ahead, goes to
+  its own table `water_temp_days_v1` in the state database, with issue time, spot, lead, day and value. The state
+  release already carries that file, as it does the radar and coastal shadows. A lead comes off if its 9-in-10 error
+  in a monitoring read is more than 0.5 °C above 3 (`leads_kept`). The read: #902's script on October to December 2027
+  after 31 March 2028, with the logged figures scored against the same readings.
+
+Checked: node tests in local time and TZ=UTC, the water temperature and research pytest sets, and the 10 December
+live build (site.yml run 48668165614) with this branch's page and one river place's days filled in by this branch's
+code from that cell's forecast, at 375 px and 1,440 px in headless Chrome. Not checked: a live build on the runner,
+Safari, a screen reader.
