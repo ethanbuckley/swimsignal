@@ -49,6 +49,14 @@ function unfold(sec) {
   if (!sec || !sec.classList.contains('open')) return;
   for (const d of sec.querySelectorAll('.sec-body details')) { if (!d.open) d.open = true; const sm = d.querySelector(':scope > summary'); if (sm) sm.tabIndex = -1; }
 }
+// An area's waters as drawn (11 December 2026): the places alone on their water share one list after the named groups,
+// so they fill the card rows. Each had a list of its own, one card to a row: at 375 px a column of cards with the
+// right half empty, in Cumbria from Elter Water down.
+function areaWaters(ws) {
+  // Under the groups they are headed "Other places", so they do not read as more of the river above them.
+  const ones = ws.filter(w => w.rows.length === 1), many = ws.filter(w => w.rows.length > 1);
+  return ones.length < 2 ? ws : [...many, { name: many.length ? 'Other places' : '', ordered: false, rows: ones.flatMap(w => w.rows) }];
+}
 // Open the folded section an element is in, as a link or a button that goes there needs.
 function openSec(el) {
   const sec = el && el.closest && el.closest('section.sec[data-sec]'); if (!sec || sec.classList.contains('open')) return;
@@ -384,7 +392,7 @@ function resultsHtml(day) {
     // Its days (11 December 2026): the days-near tile over the area's own places, from its middle, with no distances.
     const mid = ps.length ? { lat: ps.reduce((a, p) => a + p.lat, 0) / ps.length, lon: ps.reduce((a, p) => a + p.lon, 0) / ps.length } : null;
     if (ps.length) return `${daysNearHtml(mid, route.area, day, { spots: ps, miles: Infinity, title: `In ${route.area}`, distances: false, dayHref: d => link({ area: route.area, day: d }) })}<section class="area-page">
-      ${P.waters(ps, day).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}${rows(w.rows.map(r => ({ ...r, area: '' })), day)}</div>`).join('')}</section>`;
+      ${areaWaters(P.waters(ps, day)).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 && w.name ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}${rows(w.rows.map(r => ({ ...r, area: '' })), day)}</div>`).join('')}</section>`;
   }
   const mine = knownSaved().map(spotOf);
   if (mine.length) out += `<section class="block"><h2>Your places</h2>${rows(mine.slice(0, 6).map(p => P.placeRow(p, day)), day)}<p class="meta"><a href="${link({ view: 'saved', day })}">${mine.length > 6 ? `All ${mine.length} saved places` : 'Saved places'} and alerts</a></p></section>`;
@@ -897,7 +905,9 @@ async function spotDetail(s) {
 function outWater(w, e, kind) {
   const t = P.waterTemp({ water_temp: w, water_temp_est: e, kind }, today(), now()); if (!t) return null;
   return /^Measured/.test(t.note) ? { live: true, fig: `${Math.round(w.temp_c)}°`, unit: 'C', say: esc(t.note) }
-    : { fig: `${e.temp_c}°`, unit: /provisional/i.test(t.note) ? 'C, provisional estimate' : 'C, estimated', say: esc(t.note) };
+    : { fig: `${e.temp_c}°`, unit: /provisional/i.test(t.note) ? 'C, provisional estimate' : 'C, estimated',
+      // After midnight the last build's figure is yesterday's (model.js, waterTemp: dated), and says so first.
+      say: esc(t.dated ? `Estimated for ${P.weekday(t.dated)}, the last update's day. ${t.note}` : t.note), ...(t.dated ? { forDay: P.weekday(t.dated) } : {}) };
 }
 function outLevel(rs) {
   if (!rs || (!rs.stale && P.isNil(rs.level_m))) return null;
@@ -1317,7 +1327,7 @@ function riverHtml(s, day) {
   const row = r => `<tr${r.here ? ' class="here"' : ''}><th scope="row">${r.here ? `<b>${esc(r.name)}</b> <span class="rs-here">this place</span>` : `<a href="${link({ id: r.id, day })}">${esc(r.name)}</a>`}</th>${r.cells.map(cell).join('')}</tr>`;
   return `<section class="riverdays" id="riverdays" aria-labelledby="riverdays-h"><h2 id="riverdays-h">${esc(R.river)} from the top down</h2>
     <p class="sec-lede">The risk from sewage spills at the ${R.rows.length} places on the ${esc(riverShort(R.river))} that the river's route links, from the top down, on each of the next ${R.days.length} days. A day's name shows that day on this page.</p>
-    <div class="rs-wrap"><table class="rs-table"><thead><tr><th scope="col"><span class="sr">Place</span></th>${head}</tr></thead><tbody>${R.rows.map(row).join('')}</tbody></table></div>
+    <div class="rs-wrap"><table class="rs-table" aria-labelledby="riverdays-h"><thead><tr><th scope="col"><span class="sr">Place</span></th>${head}</tr></thead><tbody>${R.rows.map(row).join('')}</tbody></table></div>
     <p class="meta">Each row is the forecast at that place, not along the water between them. Just below an overflow that is spilling, the water between two places can be worse than at either one.${R.left.length ? ` Not in this order, because the route data does not link ${R.left.length === 1 ? 'it' : 'them'} to these: ${R.left.map(esc).join('; ')}.` : ''} Low risk is the forecast for sewage pollution, not a safety check.</p></section>`;
 }
 function nearbyHtml(s, day) {
@@ -1545,7 +1555,7 @@ function amenitiesSaid(s) {
   return `<span class="fig-k">${t ? 'Toilets' : 'Car park'}</span><span class="fig">${v}<small>${u}</small></span><span class="say">${t ? park : `${p.name ? esc(p.name) + '. ' : ''}No toilets mapped within 1 km.`} As mapped, not checked.</span>`;
 }
 function amenitiesHtml(s) {
-  const a = amenitiesOf(s); if (!a || s.unlisted || guideHasAmenity(s)) return '';
+  const a = amenitiesOf(s); if (!a || s.unlisted || guideHasAmenity(s) || !((a.toilets || []).length || (a.parking || []).length)) return '';
   const rows = [['toilets', 'Toilets'], ['parking', 'Car parks']].filter(([k]) => (a[k] || []).length)
     .map(([k, head]) => `<div><dt>${head}</dt>${a[k].map(x => { const what = amenityWhat(k, x);
       return `<dd>${x.name ? esc(x.name) : k === 'parking' ? 'Car park' : 'Toilets'}, ${awaySaid(x.m)}${what ? `, ${what}` : ''}. ${mapLink(x)}</dd>`; }).join('')}</div>`).join('');
@@ -1553,6 +1563,35 @@ function amenitiesHtml(s) {
     <p class="sec-lede">Public toilets and car parks within 1 km, nearest first, in a straight line from where this place is marked.</p>
     <dl class="facts">${rows}</dl>
     <p class="meta">A mapped toilet may be closed in winter, or gone, and a car park may charge or close: check before you rely on one. A straight line is not a route.</p>
+    <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
+}
+// Accessible toilet and parking (docs/DESIGN.md, "Accessible toilets and disabled parking from OpenStreetMap",
+// 11 December 2026): the nearest toilet mapped as wheelchair accessible and the nearest disabled parking within 1 km
+// (amenities.wc, .badge), and any beach or slipway's wheelchair tag (.edge). As mapped, not checked; a gap is never
+// "not accessible". Shown whether or not the guide has a parking note: the guide holds nothing on access yet.
+const ACCESS_CAVEAT = 'As mapped by volunteers, not checked. Most toilets and car parks have no access mapped at all, so one missing here may still be there. Nothing here says whether the way from the road to the water’s edge is step-free.';
+const EDGE_SAID = { yes: 'mapped as wheelchair accessible', designated: 'mapped as wheelchair accessible', limited: 'mapped as partly wheelchair accessible', no: 'mapped as not wheelchair accessible' };
+const spacesSaid = x => { if (x.bay) return 'a disabled bay'; const v = String(x['capacity:disabled'] || '').trim();
+  return /^\d+$/.test(v) ? (v === '1' ? '1 disabled space' : `${Number(v)} disabled spaces`) : 'disabled spaces'; };
+function accessSaid(s) {
+  const a = amenitiesOf(s); const w = a && (a.wc || [])[0], b = a && (a.badge || [])[0]; if (!w && !b) return '';
+  const [v, u] = awayM((w || b).m);
+  const line = w ? (b ? `Disabled parking ${awaySaid(b.m)}: ${spacesSaid(b)}.` : 'No disabled parking mapped within 1 km.')
+    : `${capFirst(spacesSaid(b))}. No accessible toilet mapped within 1 km.`;
+  return `<span class="fig-k">${w ? 'Accessible toilet' : 'Disabled parking'}</span><span class="fig">${v}<small>${u}</small></span><span class="say">${line} As mapped, not checked.</span>`;
+}
+function accessHtml(s) {
+  const a = amenitiesOf(s); if (!a || s.unlisted || !((a.wc || []).length || (a.badge || []).length)) return '';
+  const named = x => x.name ? `${esc(x.name)}, ` : '';
+  const rows = [
+    ['Accessible toilet', (a.wc || []).map(x => `${named(x)}${awaySaid(x.m)}, mapped wheelchair ${x.wheelchair === 'designated' ? 'designated' : 'accessible'}. ${mapLink(x)}`)],
+    ['Disabled parking', (a.badge || []).map(x => `${named(x)}${awaySaid(x.m)}, ${spacesSaid(x)}. ${mapLink(x)}`)],
+    ['At the water', (a.edge || []).map(x => `${x.name ? `${esc(x.name)} (${esc(x.what)})` : esc(capFirst(x.what))}, ${awaySaid(x.m)}, ${EDGE_SAID[x.wheelchair] || `wheelchair: ${esc(x.wheelchair)}`}. ${mapLink(x)}`)],
+  ].filter(([, v]) => v.length);
+  return `<section class="theplace amenities" id="access" aria-labelledby="access-h"><h2 id="access-h">Accessible toilet and parking</h2>
+    <p class="sec-lede">The nearest public toilet mapped as wheelchair accessible and the nearest disabled parking within 1 km, in a straight line from where this place is marked.</p>
+    <dl class="facts">${rows.map(([k, v]) => `<div><dt>${k}</dt>${v.map(x => `<dd>${x}</dd>`).join('')}</div>`).join('')}</dl>
+    <p class="meta">${ACCESS_CAVEAT}</p>
     <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
 }
 // Your swims: how many this device has logged here, and the last. Read from the journal each time it is drawn.
@@ -1603,6 +1642,7 @@ function placeHtml() {
     ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s))}
     ${s.unlisted ? '' : foldSec(getThereHtml(s), 'getthere', getThereSaid(s))}
     ${s.unlisted || !amenitiesHtml(s) ? '' : foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s))}
+    ${s.unlisted || !accessHtml(s) ? '' : foldSec(accessHtml(s), 'access', accessSaid(s))}
     ${logHtml(s)}
     ${foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))}
     ${foot()}
@@ -1700,7 +1740,7 @@ function mountJournal() {
 // words and covers are the earlier page's tile's (index.html, labTile), word for word. Last before the foot, as the
 // 1 November order put it, never above the answer. A place no exhibit holds is told so, with the way to all five; a
 // point tapped on the map has no record in the Lab. Drawn once the place's own file has been read, which a built page has.
-const LAB_COVER = n => `lab/assets/covers/${['', 'lake-from-space', 'pollution', 'forecasts', 'workspace', 'sampling', 'overflow-ledger', 'rivers', 'lakes', 'algae-weather'][n]}.jpg`;
+const LAB_COVER = n => `lab/assets/covers/${['', 'lake-from-space', 'pollution', 'forecasts', 'workspace', 'sampling', 'overflow-ledger', 'rivers', 'lakes', 'algae-weather', 'beach-rain'][n]}.jpg`;
 // The Research Lab tile (11 December 2026, docs/DESIGN.md "The Research Lab on a place's page"): only where an exhibit
 // holds a reading this page does not show, the satellite's last clear pass (`sat`) or the sampler's algae checks
 // (`checks`), both from the place's own file (build_site.attach_lab_links). Its sheet is "Explore the evidence", which
@@ -1764,7 +1804,7 @@ function labHtml(s, tile = false) {
   return `<section class="labx" id="lab-exhibits" aria-labelledby="labx-h">${tile ? '<h2 id="labx-h">Research Lab</h2>' : '<h3 id="labx-h">Explore the evidence</h3>'}
     ${items.length ? `<ul class="routes">${items.map(([k, href, name, line]) => `<li><a href="${esc(href)}"><img src="${LAB_COVER(k)}" alt="" width="56" height="56" loading="lazy" decoding="async"><span><small>Exhibit ${k}</small><b>${esc(name)}</b>${esc(line)}</span></a></li>`).join('')}</ul>`
       : '<p class="sec-lede">No Research Lab exhibit holds a record for this spot yet.</p>'}
-    <p class="meta">Research Lab: exploratory, on data already read. It changes nothing in this forecast. <a href="lab/">All nine exhibits</a> · <a href="research.html">Research and data</a></p></section>`;
+    <p class="meta">Research Lab: exploratory, on data already read. It changes nothing in this forecast. <a href="lab/">All ten exhibits</a> · <a href="research.html">Research and data</a></p></section>`;
 }
 // From swimmers: notes on a visit, reviews and reports of illness, each the live site's own script (visits.js,
 // reviews.js, illness.js), which draws its own part and takes what a swimmer sends. They look for the place they
@@ -2023,6 +2063,15 @@ app.addEventListener('click', e => {
   if (a.dataset.day) { e.preventDefault(); setDay(a.dataset.day); return; }
   if (a.dataset.planNew !== undefined) planNew = true;   // "Plan a swim here": started here, not opened from a link
   e.preventDefault(); leftAt.set(location.pathname + location.search, { y: window.scrollY, href: a.getAttribute('href') }); history.pushState(null, '', a.getAttribute('href')); draw({ focus: true });
+});
+// Focus that leaves an open sheet shuts it, as a click on the dimmed page beside it does (11 December 2026). Without
+// this, Tab past the sheet's last control went on through the page under the sheet and its dimmed page, out of sight.
+// The section itself, focused by a link to it, keeps it open; so does a click on its own tile (not :focus-visible),
+// which the click handler then shuts.
+document.addEventListener('focusin', e => {
+  const sec = document.querySelector('section.sec[data-sec].open'), t = e.target; if (!sec || !t || t === sec) return;
+  const own = sec.querySelector('.sec-h');
+  if (t === own ? t.matches(':focus-visible') : !sec.contains(t)) shutSec(sec);
 });
 // A link to a part of this page ("#main", the skip link): with a <base> the browser would read it as a link to the
 // opening, so it is followed here.

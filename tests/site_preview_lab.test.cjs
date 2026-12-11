@@ -41,7 +41,7 @@ test('a place lists the exhibits that hold its record, each opened on it', () =>
   assert.match(sec, /href="lab\/workspace\/#c=windermere&amp;spot=bw-ukd1203-45625"/);
   assert.match(sec, /The rivers joining its 3 overflows to it/);
   assert.match(sec, /Not a toxin measurement\./);
-  assert.match(sec, /It changes nothing in this forecast\. <a href="lab\/">All nine exhibits<\/a> · <a href="research\.html">Research and data<\/a><\/p>/);
+  assert.match(sec, /It changes nothing in this forecast\. <a href="lab\/">All ten exhibits<\/a> · <a href="research\.html">Research and data<\/a><\/p>/);
   const rec = page.indexOf('id="record"');
   assert.ok(rec > page.indexOf('id="answer-h"') && page.indexOf('id="lab-exhibits"') > rec && page.indexOf('id="lab-exhibits"') < page.indexOf('id="place"'),
     'inside the record\'s sheet, never above the answer');

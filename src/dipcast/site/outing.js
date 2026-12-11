@@ -444,8 +444,9 @@ function outingCells(c, o) {
   const water = !w ? outCell('Water temperature', '–', [outTag('none', 'No reading')])
     : w.live ? outCell('Water temperature', w.fig, [outTag('measured', (w.say || '').split(/(?<=\.) /)[0].replace(/\.$/, ''))])   // "Measured at <where>, <age>"
     : w.fig === '–' ? outCell('Water temperature', '–', [outTag('none', 'Not known'), 'Not estimated today'])
-    : later ? outCell('Water temperature', '–', [outTag('none', `Not known for ${day}`), `Today's ${prov.toLowerCase()} is about ${w.fig}C`])
-    : outCell('Water temperature', w.fig, [outTag('estimate', `${prov} for today`)]);
+    // forDay: after midnight, the last build's estimate is yesterday's, and is named by its own day (model.js, waterTemp).
+    : later ? outCell('Water temperature', '–', [outTag('none', `Not known for ${day}`), `${w.forDay ? `${w.forDay}'s` : 'Today\'s'} ${prov.toLowerCase()} is about ${w.fig}C`])
+    : outCell('Water temperature', w.fig, [outTag('estimate', `${prov} for ${w.forDay || 'today'}`)]);
   const station = rs && rs.station ? outEsc(rs.station) : 'the gauge';
   const level = !lv ? outCell(lake ? 'Lake level' : 'River level', '–', [outTag('none', 'No gauge')])
     : lv.fig === '–' ? outCell(lv.label, '–', ['No current reading', rs && rs.observed_at ? outTag('stale', `Last reading at ${station} ${outAge(rs.observed_at, nowMs)}: too old to use`) : ''])

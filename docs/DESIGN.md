@@ -6444,6 +6444,235 @@ Checked: Porthmeor from the test fixture with the clock at 10:00 UTC on 11 Decem
 headless Chrome, face and sheet, no script errors. `tests/test_daylight.py`, `tests/test_water_tiles.py`. Not
 checked: Safari, a screen reader, all 906 pages from a live build.
 
+## Focus that leaves a sheet shuts it (11 December 2026)
+
+A keyboard check of a place's page and a water's page, at 375 px and 1,440 px in headless Chrome over the 11 December
+17:22 build. Opening a tile by Enter put focus on Close, and Escape shut the sheet and returned focus to the tile, as
+decided ("The app look", 8 December 2026). But Tab past the sheet's last control went on to the tiles and links of the
+page under it: 23 stops in a row on River Dart, Sharrah Pool and 24 on Weston-super-Mare Uphill Slipway, every one
+hidden by the sheet or its dimmed page. A keyboard user could not see where they were.
+
+- **New.** Focus that moves out of an open sheet shuts it, on a place's page (`preview/app.js`) and a water's page
+  (`water_tiles.SCRIPT`). It is the keyboard's "click outside", which already shut it. Shift+Tab from Close to the
+  sheet's own tile shuts it too. A click on the tile is left to the click handler, which shuts it as before.
+- **Already decided, kept.** A sheet is a section with a heading button, not a dialog. Focus is not held inside it.
+  Escape, Close and a click outside still shut it, and focus still goes back to the tile.
+
+Checked in headless Chrome at 375 px and 1,440 px, with this branch's script over the live pages: after the sheet's
+last control, the next Tab lands on the next tile with the sheet shut. Not checked: Safari, VoiceOver, a real phone.
+
+## The day picker's unselected days, darker for contrast (11 December 2026)
+
+A contrast check of the swimmer pages against WCAG AA, computed from the design tokens in headless Chrome over the
+11 December 17:22 build. One text failed: on the home page, Plan, an area and Saved, the day picker's unselected days
+("Sat", "12") were muted `#56666f` on the track, 12% ink over the page, which is 4.27:1. Body text needs 4.5:1.
+
+- **Fixed (new).** Those two words take the darker grey the site already uses for a missing level's words, `--k-na`
+  `#4f5a62`: 5.07:1 on the track. The selected day keeps ink on white. The track, the sizes and the weights are
+  unchanged.
+- **Already decided, kept.** Muted text is 5.4:1 on the page ("The app look", 8 December 2026). That figure was for
+  the page; the track is darker than the page, which is where it fell short.
+
+Everything else the check reached passed: the level words on tiles and in the river's top-down grid, the day strip,
+the conditions, the water pages' tiles and sheets, at 375 px and 1,440 px. Text over photos was not checked.
+`tests/site_preview.test.cjs` computes the ratio from the tokens.
+
+## A place's tiles keep their gap on a phone and a tablet (11 December 2026)
+
+At 375 px, Behind the level, Upstream and a river's new "from the top down" tile sat edge to edge on a place's page,
+while every other tile had 12 px between them (River Dart, Sharrah Pool, 11 December 17:22 build). From 620 to 959 px
+every tile on the page touched the next. The cause is the 5 December rule that set a section's top margin to 0 when
+sections were headings under rules; since tiles (8 December), that rule left them touching wherever the other gaps did
+not reach.
+
+- **Fixed (new).** Under 960 px each tile after the first has 12 px above it, the gap the phone already used between
+  the others. Elsewhere's sheet, which takes no room, is left out. From 960 px the tiles are a flex row with its own
+  16 px gap, unchanged.
+- **Already decided, kept.** Tiles at 18 px corners, no shadow ("The app look", 8 December 2026).
+
+Checked in headless Chrome over the live build with this stylesheet, at 375, 768 and 1,440 px, on River Dart, Sharrah
+Pool and Ribble at Stainforth Force: every gap under 960 px is 12 px, and 1,440 px is as before.
+
+## The river's top-down grid is a named table (11 December 2026)
+
+A screen reader check of "River Dart from the top down" through Chrome's accessibility tree (`Accessibility.getFullAXTree`)
+over the 11 December 17:22 build. The grid already reads well: a table, each place a row header, each day a column
+header ("Show Saturday 12 December"), and each cell the full words ("Saturday 12 December: moderate risk"), with the
+short word and the colour mark hidden from it (**already decided**, "A river from the top down"). One gap: the table had
+no name, so a reader moving by tables heard only "table".
+
+- **Fixed (new).** The table is named by its sheet's heading (`aria-labelledby="riverdays-h"`): "River Dart from the
+  top down, table". Nothing on screen changes.
+
+Also checked and passing, nothing changed: a place's day strip (each day a link named "Friday 11 December: moderate
+risk", the day shown marked current), the days near a town on an area page (each day "Show the list for ..."), and the
+water pages' tiles (each a heading holding a button that says whether it is open). Not checked: VoiceOver or NVDA
+themselves, Safari.
+
+## Accessible toilets and disabled parking from OpenStreetMap (11 December 2026)
+
+Idea 15 in [USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md), "Step-free and easy entry", for disabled swimmers and families
+with young children. It builds on "Toilets and car parks from OpenStreetMap" (11 December 2026): the same file, script
+and credit. Code: `scripts/make_amenities.py` (the `wc`, `badge` and `edge` keys), `src/dipcast/amenities.py`
+(`access_face`, `access_sheet`), `water_tiles.access_tile`, and `preview/app.js` (`accessSaid`, `accessHtml`).
+
+- **An "Accessible toilet and parking" tile** (**new**). On a place's page it follows "Toilets and parking"; on every
+  water's page it follows that tile too. It leads with the nearest public toilet mapped as wheelchair accessible, then
+  the nearest disabled parking: "Accessible toilet 430 m", "Disabled parking 350 m: 4 disabled spaces. As mapped, not
+  checked." With no accessible toilet mapped, the parking leads and the line says none is mapped. Neither mapped: no
+  tile.
+- **A gap is never "not accessible"** (**new**, following "a gap on the map is not a gap on the ground" in the toilets
+  section). Most toilets and car parks carry no access tag, so the sheet says: "As mapped by volunteers, not checked.
+  Most toilets and car parks have no access mapped at all, so one missing here may still be there. Nothing here says
+  whether the way from the road to the water's edge is step-free." The face never says a place lacks access.
+- **Kept apart from the nearest three** (**new**). The toilets tile keeps the three nearest of each kind. The nearest
+  accessible toilet is often a fourth or fifth, so the script keeps it on its own (`wc`), and the nearest disabled
+  parking (`badge`) the same way.
+- **What counts** (**new**). An accessible toilet: a public toilet (the toilets tile's rule) tagged wheelchair=yes or
+  designated. Disabled parking: a public car park with capacity:disabled above 0 or "yes", or a disabled bay
+  (parking_space=disabled) not mapped private. A bay drawn on its own says "a disabled bay"; a car park with a number
+  says "4 disabled spaces". "Disabled parking", not "Blue Badge": the Republic's permit has another name.
+- **At the water** (**new**, in the sheet only): a beach, slipway, bathing place or swimming area within 500 m that
+  carries a wheelchair tag (yes, limited or no), said as mapped ("mapped as partly wheelchair accessible"). A slipway
+  with no tag is not listed: a slipway is not step-free by being a slipway, and some are steep or weeded.
+- **No tile without the toilets tile's guide rule** (**new**). The toilets tile gives way to a verified guide note on
+  parking or toilets. This one does not: the guide holds nothing on access yet.
+- **No filter or search line yet** (**new**, a decision not to build). See the counts below.
+- **The query** (**new**). One polite cut through Overpass, 20 points a query (40 timed out), 53 queries, 12 s
+  apart. `--access-only` asks only for toilets with a wheelchair tag, car parks with capacity:disabled, disabled bays
+  and tagged beaches and slipways, and adds those keys to the file, leaving the morning's toilets and car parks as
+  they were. `--raw` keeps each answer, so a rerun after a timeout goes on from where it stopped.
+
+### Coverage: places only, so far
+
+On the evening of 11 December the public server (overpass-api.de) answered 502s and timeouts, then said this
+machine's queries are banned. The ban may come from all the sessions on this machine, not this cut alone. No
+further query was sent. The answers already saved cover the first 120 of the 141 places (6 queries), and no water.
+Those 120 places have the keys; the other 21 places and all 906 waters have none, so they show no tile, the same as
+a place where nothing is mapped. The water page's tile is built and tested but shows nowhere until the cut is
+finished. Finishing it needs another Overpass server or a local one (Ethan).
+
+What the 120 places have within reach:
+
+- An accessible toilet within 1 km: 44. Disabled parking within 1 km: 29. Either: 54 (45%). Both: 19.
+- A beach, slipway, bathing place or swimming area with a wheelchair tag within 500 m: 0. In an earlier wider pull
+  round the first 60 places there were 37 slipways, 21 beaches, 5 swimming areas and a bathing place within 500 m,
+  and not one carried a wheelchair tag. Three paths had ramp:wheelchair=yes. So "At the water" will almost never
+  show, and the map cannot answer "can I get in here step-free".
+- Of the 1,365 public toilets in the morning's cut, 577 are tagged wheelchair yes or designated, 99 no, 42 limited
+  and 645 carry no tag. About half have no tag at all, which is why a gap is never said as "not accessible".
+
+**No filter or search line** (**new**, a decision not to build yet). A filter "Accessible toilet within 1 km" would
+hide more than half the places, many of which will have one that nobody has tagged. That reads as "these are not
+accessible", the claim this tile is careful never to make. Waters have no data yet. Reconsider when the cut covers
+the waters, and only as a line that says what is mapped, not as a filter that hides places.
+
+Checked: `tests/test_amenities.py` and `tests/site_preview_amenities.test.cjs`; Wallingford Beach in a local preview
+(scripts/preview_redesign.py, the live forecast of 11 December 17:29 with this branch's file for that place) at
+375 px and 1,440 px, the tile and its sheet: "Accessible toilet 260 m. Disabled parking 250 m: 4 disabled spaces.
+As mapped, not checked." There the guide has a verified parking note, so "Toilets and parking" is not shown and this
+tile is. Not checked: a water page in a browser (no water has the keys yet), Safari, a screen reader.
+
+## An area's places alone on their water fill the card rows (11 December 2026)
+
+On an area's page each place alone on its water had a list of its own, so it took a row by itself: one card to a row,
+the rest of the row empty. In Cumbria and the Lake District, 13 places from Bassenthwaite Lake to Wastwater ran down the
+left half at 375 px and the left quarter at 1,440 px. And a place with no photo sat 16 px lower than the cards beside
+it: its grey square took the 16 px top margin of the page's "Nothing found" line (`.none`).
+
+- **Fixed (new).** The places alone on their water share one list after the named groups, so they are two to a row on
+  a phone and four at 1,120 px, as decided for an area's cards ("The app look", 8 December 2026). Where named groups
+  come before them, the list is headed "Other places" (**new words**), so the first of them does not read as one more
+  place on the river above. An area with no group has no heading, as before. A group of two or more is unchanged.
+- **Fixed (new).** The grey square of a place with no photo has no top margin, so it is level with its row.
+- **Already decided, kept.** The groups' order (most places first, then by name), a river's "from the top of the river
+  down", and every card's name, level word and five-day marks.
+
+Checked in headless Chrome at 375 px and 1,440 px over the 11 December 17:22 build with this branch's script and
+stylesheet: Cumbria's page has four named groups, one river and "Other places" with 13 cards, and Ullswater, Pooley
+Bridge (no photo) sits level with its row. Not checked: Safari, other areas by eye.
+
+## The Research Lab on a beach's page, exhibit 10, and where each result is used (11 December 2026)
+
+Follows "The Research Lab on a river place's page, and why not on a beach's" (11 December 2026, above), which found no
+exhibit with a per-beach result and left beach pages unchanged.
+
+- **Exhibit 10, "Rain at the beach"** (**new**), `lab/beach-rain/`. The coastal C1 test and its Welsh, Northern Irish
+  and Irish reads had no exhibit, though they are why every beach page carries "past samples here by rain". The page
+  answers "Is a beach's sample more often over 500 E. coli after rain?" from the pooled shares (England 5.7% after 10 mm
+  or more in 2 days, 0.6% after 2 dry days), lets a reader pick any of 769 beaches and see its own split, gives the
+  test in the file's own `tested` sentences, and says what it cannot tell: not a chance for today (Brier skill 2.9%),
+  not shown on forecast rain (#858), spills not shown to add (C2, C3). It reads `coastal_rain_history.v1.json`, the
+  file the beach pages already read, copied into `lab/data/`; nothing is typed. Beach names come from the site's
+  `water/index.json`, and the list of beaches sits in a fold, since 765 names would be a page of their own. Exhibit 9's
+  pager now leads to it, and every "All nine exhibits" says ten.
+- **A Research Lab tile on a beach's page** (**reverses** the same-day "no beach page changes", because exhibit 10 now
+  holds the beach's own figure). On every coast page whose past samples after rain are counted, England, Wales,
+  Northern Ireland and Ireland, the last tile is "Research Lab", led by the after-rain count: "0 of 17 over 500. Past E. coli
+  samples here after 10 mm or more of rain in the 2 days before, 2012 to 2026. After 2 dry days, 0 of 79." (Porthmeor).
+  Its sheet says what the figure is, that it is not a chance for today and not a water test, links the exhibit opened
+  on the beach, and names the tile that holds the full line. #907's pattern: the figure first, then the route.
+  The unit is "E. coli", as the Last sample tile beside it gives one, but in the line under the figure: "of 17 over
+  500 E. coli" beside the figure put "E. coli" alone on a second line at 375 px (checked in a screenshot).
+- **Exhibit 10 on the Research page's list of exhibits** (**new**), with a 320 px cover taken from the front page's
+  drawn cover by the Lab README's recipe. Not on Accuracy (**already decided**): Accuracy links one exhibit, 3, beside
+  the E. coli scores, and has no list of exhibits.
+- **The full line stays where it was** (**already decided**: "A beach's page as tiles" keeps every prose line, and a
+  test holds it). Moving it into the Lab tile would have broken the line under it, "as wet as the after-rain samples
+  above". The face's figure repeats a count from that line; the words are not repeated.
+- **No tile on an inland water** (**already decided**, rain_history: inland lines count over 900 and were not tested).
+- **No colour, no level, no "safe"**: a count of past samples. "None was over 500" is said as plainly as a count of 3.
+- **The Lab front says where each result is used** (**new**). Each exhibit tile ends with "On the site: ...": which
+  page or tile shows it, or, for exhibit 7, that it is on no place's page because its points are not joined to places,
+  and, for exhibit 9, that the weather model is not used yet. A test holds one such line per tile.
+- **Lake tiles unchanged** (**already decided**, "The Research Lab on a place's page"): they already lead with exhibit
+  9's own per-lake figure, the sampler's algae checks. Exhibit 9's per-lake result for the weather itself is a score
+  gain, and no score goes on a swimmer's page.
+
+Checked: node tests (1,358), pytest water_tiles, water_pages and lab_build (60); a scratch build of the Lab and ten water
+pages (Porthmeor from the live values of 10 December, the rest the test fixture) with the live `water/index.json`, in
+headless Chrome at 375 px and 1,440 px, clock fixed at 09:00 UTC 11 December, no script errors. Not checked: a full site
+build, Safari, a screen reader, the exhibit on a phone with the beach list open by touch.
+
+## The water temperature after midnight (11 December 2026)
+
+Idea 5's night gap (docs/USEFUL-IDEAS-2026-12.md). A place's estimate (`water_temp_est`) is dated the build's day. From
+midnight until the first build of the new day, the page takes the reader's day ("After midnight, every page takes the
+reader's day"), and `waterTemp` (preview/model.js) found no figure for it. Checked with the clock at 00:30 on 12
+December over the live build of 20:01 on 11 December (141 places):
+
+- **What went blank.** All 48 lakes: Conditions had no Water row, the text for a group chat had no water, Compare said
+  "No reading", and an outing's Water cell said "No reading". A river with no figure for the new day (a summer
+  estimate, or a day outside #906's gate) went blank too; none did in this build. The 93 rivers carrying
+  `water_temp_days` already had the new day's figure (#906) and still show it. A sensor's reading under a day old
+  was never affected.
+- **What did not.** A water's page (`water_tiles.sea_tile`, `coastal.water_line`): the air estimate is printed with its
+  date ("Fri 11 Dec", "Water about 9 °C on 11 Dec: ..."), and the sea model's five days move with the day script
+  (#892). Nothing goes blank there, so they are unchanged (**already decided**, "After midnight, every page takes the
+  reader's day", looked at and left alone).
+- **Now (new).** On the reader's day only, when the build's figure is the day before's, the page shows it with that
+  day in the figure's own words: "About 9 °C, estimated for Friday", with the line its test gave it ("A provisional
+  estimate, typically within 2 °C in a test on past winters"). That error was measured for the day it is dated, so
+  it stays true. The day goes wherever the figure goes: the text for a group chat ("Water about 9 °C, estimated for
+  Friday."), Compare, and an outing's cell ("Provisional estimate for Friday", not "for today"). What each figure was
+  tested on keeps the estimate's own row.
+- **Order.** A reading under a day old first, then an estimate dated the reader's day, then a river's figure for that
+  day from the days ahead (#906, tested for that lead), and only then yesterday's dated one. A figure two or more days
+  old shows nothing, and a later day never takes it.
+- **Not reversing** the rule that an older estimate is never shown as today's (index.html, "not estimated today";
+  #492 stage 4 for the other nations' directories, which is about the build's inputs). The figure is not today's and
+  says so, as a water's page already does.
+- **Left alone.** The outing has the place's estimate but not its days ahead, so at a river after midnight it shows
+  yesterday's dated figure, not the new day's. Plan's picture (`dayplan.js`) still lists the water as not known after
+  midnight, which is true. The classic page (`index.html`) is unchanged.
+- **Width.** At 375 px the figure runs to three lines in its tile beside Daylight's two. Kept: the day belongs in the
+  figure, which is the part the chat text and a quick look take.
+
+Checked: `tests/site_water_temp_night.test.cjs` with fixed clocks in TZ=UTC and TZ=Europe/London; all node tests in
+both; the live page for Rutland Water Whitwell Creek with this branch's three scripts in headless Chrome at 375 px and
+1,440 px, the clock at 00:30 on 12 December, no script errors and no sideways scroll. Not checked: Safari, a screen
+reader, a live build at night.
+
 ## A share picture for each water's page (11 December 2026)
 
 Each of the 906 water pages now has its own share picture, `cards/water/<id>.png` (1200 x 630), named in its
