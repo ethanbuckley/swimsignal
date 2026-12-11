@@ -6799,14 +6799,6 @@ data page's "about 26,000" places and "about 9,700" waters match `data/raw/place
   - For organisations, "On the coast": "The coverage page links the official results for each English beach." Since
     8 December the coverage page keeps one official link per nation ("The coverage page keeps its official links
     only"). Each beach's own page now does that.
-  - Privacy (**reverses** the standing rule that Terms and Privacy are not reworded, for facts only): opening the
-    Welsh list on the Coverage page and "Today's EA advice" under a Coverage row asked environment.data.gov.uk. Both
-    went with the list on 8 December. The bathing water's page sentence stays.
-  - Terms (**the same reversal**): the four nations' data are "shown on the Coverage page"; they are on each water's
-    own page. NRW's forecasts were shown only by the Coverage list's browser request, so they are dropped from what
-    is shown. "What SwimSignal is" says the Scottish trial, as the foot has since 4 December. The boundary credit
-    says the clicked-point forecast, not "the overflow data", does not cover Wales, Scotland and Northern Ireland:
-    the trial's overflow data includes Scottish Water's.
   - Data files: "the coverage page asks NRW for those in the reader's browser" is now "each water's own page links
     NRW's profile for those".
   - Testing this winter: "From October to April nothing tests it" (the winter test of 24 November, About's own
@@ -6824,7 +6816,12 @@ data page's "about 26,000" places and "about 9,700" waters match `data/raw/place
   records." Not "with no forecast": three Scottish bathing waters (Dores, Loch Morlich, Luss Bay) are also trial
   places.
 
+Terms and Privacy are not changed (**already decided**: they are not reworded, facts included). Their sentences
+that the 8 December cut made false (Privacy: the Welsh list and "Today's EA advice" on the Coverage page asking
+environment.data.gov.uk; Terms: the four nations' data "shown on the Coverage page", NRW's forecasts shown, "a
+river or lake in England" without the trial, and "the overflow data does not cover" Scotland) are listed in the PR
+for Ethan, each with a suggested sentence.
+
 Not changed, for Ethan: every water page says "SwimSignal makes no forecast for this water", which is false at those
-three Scottish waters while the trial forecasts them; a place's E. coli row says "Tested only for May to September"
-(`preview/model.js`) beside the winter test; and Privacy still describes the EA panel on a bathing water's page,
-which only the classic app, now off, has.
+three Scottish waters while the trial forecasts them; and a place's E. coli row says "Tested only for May to
+September" (`preview/model.js`) beside the winter test.
