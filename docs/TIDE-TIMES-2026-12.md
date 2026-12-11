@@ -465,3 +465,57 @@ tide-v2's (inconclusive) are unchanged, no bar is moved, and no beach's own time
 - **Check after shipping (monitoring, not a read):** the build's times against the measured tide from 5 to 8 December
   2026 at Leith, North Shields, Dover, Newlyn, Milford Haven and Galway Port: median errors of 3 to 11 minutes, 5 or 6
   tides a gauge.
+
+## Days 3 to 5, 12 December 2026: the same bar holds at every lead
+
+The pages showed two days because days 3 to 5 had not been checked (USEFUL-IDEAS, idea 8). This is that check.
+Code: `scripts/tide_times/leads.py`. Result: `docs/tide-times/leads.json`.
+
+**Why lead should not matter, and the check that it does not.** A page's times come from `tide_gauge.times`: tide-v1's
+turning points at the gauge, from the frozen coefficients and the date alone, moved by the gauge's own offset. Nothing
+in that sum depends on the day it is worked out. A time five days ahead is the same calculation as one for today. So a
+lead is only how far the shown day is from the build's day. `tests/test_tide_gauge.py` checks this: a day's times are
+the same whether the run starts on that day or four days earlier. Weather does not depend on lead either: a surge
+moves the sea on the day it happens, whenever the prediction was made.
+
+**What is not new.** The fit used the model's sea level from 5 December 2024 to 4 December 2025. The gauges' own
+offsets came from the twelve blocks (5th to 19th of each month, December 2025 to November 2026). Neither used a gauge
+reading from the days scored here. The gauges, matching, error and bar are tide-v1's, unchanged: `score.match` with
+`carry.shifted` and the gauge's own offset, then `score.stats`. A gauge passes when its median absolute time error is
+15 minutes or less, its 90th percentile 30 or less, over at least 100 tides. The 47 gauges are the ones the pages name
+(`data/raw/tide_gauges.json`); low water is judged at the 46 that show it.
+
+**Two sets of days.**
+
+- **The gap days** (tide-v2's unseen days, 20th of a month to 4th of the next, 183 EA days and every Irish one). A build
+  on each gap day shows that day and the four after it, inside the gap. Lead L is every tide at least L days into its
+  gap. The shown gauges were chosen on these days, so this is a like-for-like comparison with days 1 and 2. It is not a
+  new test of which gauges to show.
+- **Fresh days**, read by nothing before: 5 to 9 December 2026, after the last gap day. These are 5 EA archive files
+  (318 MB, one at a time) and one ERDDAP request a station for the 17 Irish gauges, a second apart. One build on
+  5 December, leads 0 to 4, about 2 tides a gauge a lead. That is too few for the per-gauge bar, so the fresh days are
+  pooled, as monitoring.
+
+Lead 0 is the build's day (page day 1); leads 2 to 4 are days 3 to 5.
+
+| Lead | Gap days: high water tides | median / 90th pct, min | low water median / 90th | gauges passing high | gauges passing low | median of gauge medians, high | Fresh: high water tides | median / 90th | low water median / 90th | median signed, high |
+|---:|---:|---|---|---|---|---:|---:|---|---|---:|
+| 0 | 15,942 | 6.1 / 18.5 | 6.1 / 20.1 | 47 of 47 | 46 of 46 | 5.9 | 71 | 10.3 / 19.1 | 10.5 / 17.6 | −10.1 |
+| 1 | 15,090 | 6.0 / 18.5 | 6.0 / 20.1 | 47 of 47 | 46 of 46 | 5.8 | 92 | 7.3 / 14.4 | 4.0 / 13.2 | −6.6 |
+| 2 | 14,041 | 6.0 / 18.5 | 5.9 / 19.9 | 47 of 47 | 46 of 46 | 5.8 | 91 | 3.6 / 7.9 | 2.5 / 10.5 | −2.7 |
+| 3 | 12,973 | 5.9 / 18.5 | 5.8 / 19.8 | 47 of 47 | 46 of 46 | 5.6 | 90 | 3.0 / 8.3 | 4.9 / 10.3 | 2.0 |
+| 4 | 11,913 | 5.8 / 18.5 | 5.7 / 19.7 | 47 of 47 | 46 of 46 | 5.5 | 75 | 4.8 / 11.3 | 5.2 / 12.2 | 3.8 |
+
+High water heights, from each block's mean, as tide-v1 reported them (not deciding; the pages give no height): median
+absolute error 0.135 m at lead 0 on the gap days and 0.148 m at lead 4; 0.20 m on the fresh 5 December and 0.11 m on
+9 December.
+
+**Read.** Days 3 to 5 meet the same bar as days 1 and 2: every shown gauge passes high water at every lead, and every
+gauge that shows low water passes it. The gap days hardly move with lead. The small shifts come from which days of a gap
+each lead includes, not from the lead. The fresh days move from day to day, worst on the build's own day: high water
+came about 10 minutes before the times worked out on 5 December and about 4 minutes after on 9 December. That is the
+weather of those days. The same days would score the same at any lead. All five fresh days are inside the bar, pooled.
+
+**What follows.** The pages show five days (DESIGN.md, "Tide times at the nearest gauge, five days"). Nothing else
+changes: the gauges, the withholding, the words, and the note giving each gauge's own error. The fresh-day check can be
+run again on any later days by changing `FRESH` in the script.

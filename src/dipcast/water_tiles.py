@@ -125,7 +125,7 @@ def waves_tile(chosen: dict | None, distance: str) -> str:
 
 def high_water_tile(chosen: dict | None, distance: str, nation: str, now: datetime) -> str:
     """The next high water at the nearest gauge that passed the check (tide_gauge.py), named as the gauge's. The script
-    picks the next one on the reader's clock from the page's two days."""
+    picks the next one on the reader's clock from the page's five days."""
     lines = tide_gauge.section(chosen, distance, nation, now)
     if not lines:
         return ""

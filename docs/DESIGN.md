@@ -6123,3 +6123,29 @@ Ideas 12 and 13 in docs/USEFUL-IDEAS-2026-12.md. Twelve is built; thirteen waits
 Checked: node tests in local time and TZ=UTC, pytest test_design_tokens and test_site_pages, and a copy of the 10
 December live build with this branch's page at 375 px and 1,440 px in headless Chrome, with the button clicked (the
 download caught in the page). Not checked: the file opened in Apple, Google or Outlook calendars, Safari.
+
+## Tide times at the nearest gauge, five days (12 December 2026)
+
+USEFUL-IDEAS idea 8. A beach's tide times now run for the build's day and the four after it, not two days.
+
+- **Five days** (**reversing** the two days in "Tide times at the nearest gauge", 8 December 2026). Why: those two
+  days were all that had been checked. The check is now done ([TIDE-TIMES](TIDE-TIMES-2026-12.md), "Days 3 to 5,
+  12 December 2026"). On tide-v2's unseen days, every one of the 47 named gauges passes high water at leads 0 to 4,
+  and every one of the 46 that show low water passes it. The median error is 6.1 minutes on the build's day and
+  5.8 minutes four days on. On the fresh days 5 to 9 December 2026, pooled, every day was inside the bar. The times
+  are an astronomical sum with no issue time in it, so a later day is the same calculation as today.
+- **Unchanged** (**already decided**, 8 December): the gauge named by name and distance, "These are the gauge's times,
+  not this beach's", "Not this beach's time" on the High water tile, the gauge's own error in the note, the
+  withholding within 15 km, low water only where it passed, local time rounded to 5 minutes with "about".
+- **The hidden next day** (**already decided**, 11 December, `water_pages.DAY_SCRIPT`): the page now writes six rows
+  and shows five. After midnight the script drops the passed day and shows the sixth. The High water tile's next high
+  water is picked from all six days.
+
+**Checked:** `tests/test_tide_gauge.py` covers the six days, five shown and one hidden, and checks that a day's times
+do not depend on the day they are worked out. A second test holds `docs/tide-times/leads.json` to the bar at every
+lead. The water page and tile tests pass. Sandwich Bay (tiles, Dover gauge) and An Trá Mór (Irish prose page, Galway
+Port gauge) were rebuilt from the live build of 10 December and seen at 375 px and 1,440 px in headless Chrome, with
+the clock at 23:10, 23:30 and 09:00 UTC and on 15 December at 16:00. Before midnight the sheet shows Thursday to
+Monday with Tuesday hidden. At 09:00 Thursday has gone and Tuesday shows. On the 15th only Tuesday is left and the
+tile says Passed. The tile read "00:00 tomorrow" at 23:30 and "12:15 today" at 09:00. No script errors, no sideways
+scroll. **Not checked:** Safari, an iPhone by eye, a screen reader.
