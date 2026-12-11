@@ -368,7 +368,7 @@ def test_each_nations_card_says_the_estimate():
     # a line of its own, not after a break in the sample's line, which shared one row on the water's page (11 Dec 2026)
     assert len(wales._water({"water_temp_est": est})) == 1 and wales._water({"water_temp_est": est})[0].startswith("Water about 12 °C on 31 Oct")
     assert wales._water({}) == []
-    assert scotland._water({}) == ""
+    assert scotland._water({}) == []   # a line of its own, as Wales's (11 December 2026)
     for mod in (ireland, northern_ireland):
         # the row's lines, which the coverage page and the water's own page both print (card_lines, 4 Dec 2026)
         assert "from dipcast.coastal import water_line" in __import__("inspect").getsource(mod.card_lines)
