@@ -361,3 +361,30 @@ def test_the_front_says_where_on_the_site_each_result_is_used(site):
     for folder, body in tiles:
         used = re.findall(r'<p class="used">(On the site: [^<]+)</p>', body)
         assert len(used) == 1 and used[0].endswith("."), folder
+
+
+# The pages where a reader has the question an exhibit answers, and the exhibits each links (docs/DESIGN.md, "The
+# Research Lab from the pages that ask its questions", 11 December 2026). Place, water and overflow pages are held by
+# their own tests.
+LAB_LINKS_FROM_PAGES = {
+    "src/dipcast/pages/verification.html": ("forecasts", "rivers", "lakes", "beach-rain"),
+    "src/dipcast/pages/methods.html": ("pollution", "overflow-ledger", "forecasts", "rivers", "lakes"),
+    "src/dipcast/pages/about.html": ("rivers",),
+    "src/dipcast/pages/partners.html": ("sampling",),
+    "src/dipcast/pages/clubs.html": ("pollution",),
+    "src/dipcast/site/organisers.html": ("pollution",),
+    "src/dipcast/site/samples.html": ("forecasts", "beach-rain"),
+    "src/dipcast/site/lakes.html": ("algae-weather",),
+    "src/dipcast/site/sampling-planner.html": ("sampling",),
+    "src/dipcast/ratings_page.py": ("beach-rain",),
+}
+
+
+def test_the_pages_that_ask_an_exhibits_question_link_it():
+    root = Path(__file__).resolve().parents[1]
+    lab = root / "prototypes" / "research-lab"
+    for page, exhibits in LAB_LINKS_FROM_PAGES.items():
+        s = (root / page).read_text()
+        for e in exhibits:
+            assert (lab / e / "index.html").is_file(), e
+            assert re.search(rf'href="/?lab/{e}/"', s) or f"route('{e}'" in s, (page, e)

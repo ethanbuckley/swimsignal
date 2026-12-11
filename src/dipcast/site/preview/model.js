@@ -198,6 +198,17 @@ function waterTemp(s, iso, nowMs) {
   if (est && e.date === dayBefore(iso)) return { value: `About ${e.temp_c} °C, estimated for ${weekday(e.date)}`, dated: e.date, note: how };
   return null;
 }
+// The cold-water line beside a water figure under 15 °C (idea 7, docs/USEFUL-IDEAS-2026-12.md; wording for Ethan to
+// sign off, docs/DESIGN.md "A cold-water line beside the water temperature"). The RNLI's page defines water below 15 °C
+// as cold and says the first effects pass in less than a minute, then "Relax and Float to Live". The same words are on
+// a water's page (water_tiles.py, COLD_LINE); a test holds them equal.
+const COLD_C = 15;
+const COLD_URL = 'https://rnli.org/water-safety/know-the-risks/cold-water-shock';
+const COLD_LINE = "Below 15 °C is cold water, the RNLI says. The shock can make you gasp and breathe fast. It passes in less than a minute: don't try to swim straight away, relax and float.";
+function coldSaid(wt) {
+  const t = wt ? parseFloat(String(wt.value).replace(/^About /, '')) : NaN;
+  return Number.isFinite(t) && t < COLD_C ? COLD_LINE : '';
+}
 const dayBefore = iso => { const d = noon(iso); d.setDate(d.getDate() - 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function daysAhead(s, iso) {
@@ -263,6 +274,7 @@ function answer(s, iso, data, nowMs) {
   out.shore = s.kind === 'lake' ? shoreSaid(w, s.lake_shore) : '';
   const wt = waterTemp(s, iso, nowMs);
   if (wt) out.conditions.push({ k: 'Water', v: wt.value, note: wt.note });
+  out.cold = coldSaid(wt);
   // The gauge's level, for today only and only while its reading is fresh: the swimmer's other question after
   // pollution is whether the river is up. It was four sections down, under The place. Not part of the level.
   const rs = s.river_state, RS = { low: 'Low', normal: 'Usual level', high: 'High', 'very high': 'Very high' };
@@ -806,7 +818,7 @@ function queryFor(r) {
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
-  savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows };
+  savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;
 })();
