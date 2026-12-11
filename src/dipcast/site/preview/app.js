@@ -347,7 +347,9 @@ function resultsHtml(day) {
     if (near.length) { const sec = `<section class="block outside"><h2>Bathing waters near you that SwimSignal does not forecast</h2>${outsideList(near, 'you')}</section>`;
       const first = P.nearest(DATA.spots, here, day, 1)[0]; out = first && near[0].km < first.km ? sec + out : out + sec; } }
   if (q.length >= 2) {
-    const hits = P.findSpots(DATA.spots, q).slice(0, 8).map(p => P.placeRow(p, day));
+    // Text that names a town whole matches place names by whole words (model.js, findSpots): "York" is the town, not
+    // the Yorkshire places. Until the towns file is read, word starts.
+    const hits = P.findSpots(DATA.spots, q, !!PLACES && P.townNamed(PLACES.places, q)).slice(0, 8).map(p => P.placeRow(p, day));
     if (hits.length) out += `<section class="block"><h2>${hits.length === 1 ? 'One place matches' : `${hits.length} places match`}</h2>${rows(hits, day)}</section>`;
     const pc = P.postcodeKeys(q); let points = [];
     if (pc && POSTCODES) { const at = (pc.sector && POSTCODES.sectors[pc.sector]) || POSTCODES.districts[pc.district];
