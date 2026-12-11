@@ -6443,3 +6443,20 @@ daylight on a beach's page. Code: `src/dipcast/daylight.py`, `water_tiles.daylig
 Checked: Porthmeor from the test fixture with the clock at 10:00 UTC on 11 December, at 375 px and 1,440 px in
 headless Chrome, face and sheet, no script errors. `tests/test_daylight.py`, `tests/test_water_tiles.py`. Not
 checked: Safari, a screen reader, all 906 pages from a live build.
+
+## Focus that leaves a sheet shuts it (11 December 2026)
+
+A keyboard check of a place's page and a water's page, at 375 px and 1,440 px in headless Chrome over the 11 December
+17:22 build. Opening a tile by Enter put focus on Close, and Escape shut the sheet and returned focus to the tile, as
+decided ("The app look", 8 December 2026). But Tab past the sheet's last control went on to the tiles and links of the
+page under it: 23 stops in a row on River Dart, Sharrah Pool and 24 on Weston-super-Mare Uphill Slipway, every one
+hidden by the sheet or its dimmed page. A keyboard user could not see where they were.
+
+- **New.** Focus that moves out of an open sheet shuts it, on a place's page (`preview/app.js`) and a water's page
+  (`water_tiles.SCRIPT`). It is the keyboard's "click outside", which already shut it. Shift+Tab from Close to the
+  sheet's own tile shuts it too. A click on the tile is left to the click handler, which shuts it as before.
+- **Already decided, kept.** A sheet is a section with a heading button, not a dialog. Focus is not held inside it.
+  Escape, Close and a click outside still shut it, and focus still goes back to the tile.
+
+Checked in headless Chrome at 375 px and 1,440 px, with this branch's script over the live pages: after the sheet's
+last control, the next Tab lands on the next tile with the sheet shut. Not checked: Safari, VoiceOver, a real phone.

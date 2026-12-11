@@ -2024,6 +2024,15 @@ app.addEventListener('click', e => {
   if (a.dataset.planNew !== undefined) planNew = true;   // "Plan a swim here": started here, not opened from a link
   e.preventDefault(); leftAt.set(location.pathname + location.search, { y: window.scrollY, href: a.getAttribute('href') }); history.pushState(null, '', a.getAttribute('href')); draw({ focus: true });
 });
+// Focus that leaves an open sheet shuts it, as a click on the dimmed page beside it does (11 December 2026). Without
+// this, Tab past the sheet's last control went on through the page under the sheet and its dimmed page, out of sight.
+// The section itself, focused by a link to it, keeps it open; so does a click on its own tile (not :focus-visible),
+// which the click handler then shuts.
+document.addEventListener('focusin', e => {
+  const sec = document.querySelector('section.sec[data-sec].open'), t = e.target; if (!sec || !t || t === sec) return;
+  const own = sec.querySelector('.sec-h');
+  if (t === own ? t.matches(':focus-visible') : !sec.contains(t)) shutSec(sec);
+});
 // A link to a part of this page ("#main", the skip link): with a <base> the browser would read it as a link to the
 // opening, so it is followed here.
 document.addEventListener('click', e => {
