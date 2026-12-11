@@ -1,0 +1,515 @@
+{
+ "settle": {
+  "south-tyne-featherstone": {
+   "spot": {
+    "id": "south-tyne-featherstone",
+    "name": "River South Tyne, Featherstone Castle",
+    "river": "River South Tyne",
+    "source": "curated",
+    "lat": 54.94305,
+    "lon": -2.51393,
+    "easting": 367175.3,
+    "northing": 561053.1
+   },
+   "point": {
+    "id": "NE-43200307",
+    "label": [
+     "SOUTH TYNE AT FEATHERSTONE GAUGING STATION"
+    ],
+    "type": [
+     "FRESHWATER - RIVERS"
+    ],
+    "status": [
+     "OPEN"
+    ],
+    "area": [
+     "NORTH EAST - NORTHUMBERLAND DURHAM AND TEES"
+    ],
+    "sub_area": [
+     "NORTHUMBERLAND & TYNE"
+    ],
+    "purposes": [
+     "ENVIRONMENTAL MONITORING STATUTORY (EU DIRECTIVES)",
+     "MONITORING  (NATIONAL AGENCY POLICY)",
+     "PLANNED INVESTIGATION (LOCAL MONITORING)"
+    ],
+    "grid_refs": [
+     [
+      367206,
+      561066
+     ]
+    ],
+    "grid_rounded_to_100_m": false,
+    "rows_cached": 91,
+    "first": "2012-05-10 08:15:00",
+    "last": "2026-09-08 12:15:00",
+    "rows_by_year": {
+     "2012": 5,
+     "2013": 5,
+     "2014": 2,
+     "2015": 4,
+     "2016": 5,
+     "2017": 5,
+     "2018": 5,
+     "2019": 10,
+     "2021": 5,
+     "2022": 10,
+     "2023": 10,
+     "2024": 9,
+     "2025": 10,
+     "2026": 6
+    },
+    "hour_median": 11.0,
+    "metres_from_pin": 33.3
+   },
+   "ea_points_within_1_km": [
+    {
+     "id": "NE-43200307",
+     "label": "SOUTH TYNE AT FEATHERSTONE GAUGING STATION",
+     "status": "OPEN",
+     "m": 33
+    },
+    {
+     "id": "NE-RSN0223",
+     "label": "RSN0223 SOUTH TYNE D/S FEATHERSTONE CASTLE",
+     "status": "OPEN",
+     "m": 339
+    },
+    {
+     "id": "NE-43200207",
+     "label": "HARTLEY BURN AT BURNFOOT",
+     "status": "OPEN",
+     "m": 612
+    }
+   ],
+   "network": {
+    "pin_link": {
+     "id": "C36207C5-F218-4692-9EE0-AED718C31E3B",
+     "name": "River South Tyne",
+     "form": "inlandRiver",
+     "dist_m": 0.0
+    },
+    "point_link": {
+     "id": "C36207C5-F218-4692-9EE0-AED718C31E3B",
+     "name": "River South Tyne",
+     "form": "inlandRiver",
+     "dist_m": 21.9
+    },
+    "same_link": true,
+    "along_link_m": {
+     "pin": 129.2,
+     "point": 154.2,
+     "link_length": 433.8,
+     "apart": 25.1
+    },
+    "ends": {
+     "upstream_end": {
+      "from_pin_m": 129.2,
+      "links": [
+       {
+        "name": "Hartley Burn",
+        "form": "inlandRiver",
+        "flows": "in"
+       },
+       {
+        "name": "River South Tyne",
+        "form": "inlandRiver",
+        "flows": "in"
+       }
+      ]
+     },
+     "downstream_end": {
+      "from_pin_m": 304.7,
+      "links": [
+       {
+        "name": "Glencune Burn",
+        "form": "inlandRiver",
+        "flows": "in"
+       },
+       {
+        "name": "River South Tyne",
+        "form": "inlandRiver",
+        "flows": "out"
+       }
+      ]
+     }
+    },
+    "other_links_within_150_m_of_pin": [
+     {
+      "name": "Hartley Burn",
+      "form": "inlandRiver",
+      "dist_m": 127.1
+     },
+     {
+      "name": "River South Tyne",
+      "form": "inlandRiver",
+      "dist_m": 127.1
+     }
+    ]
+   },
+   "same_day_with_NE-RSN0223": {
+    "days": 0
+   }
+  },
+  "osm-test-chilbolton": {
+   "spot": {
+    "id": "osm-test-chilbolton",
+    "name": "River Test, Chilbolton Cow Common",
+    "river": "River Test",
+    "source": "openstreetmap",
+    "lat": 51.15903,
+    "lon": -1.44483,
+    "easting": 438920.2,
+    "northing": 140121.7
+   },
+   "point": {
+    "id": "SO-G0003926",
+    "label": [
+     "RIVER TEST AT WHERWELL"
+    ],
+    "type": [
+     "FRESHWATER - RIVERS"
+    ],
+    "status": [
+     "CLOSED"
+    ],
+    "area": [
+     "SOUTHERN - SOLENT AND SOUTH DOWNS"
+    ],
+    "sub_area": [
+     "Multiple Values"
+    ],
+    "purposes": [
+     "ENVIRONMENTAL MONITORING STATUTORY (EU DIRECTIVES)",
+     "MONITORING  (UK GOVT POLICY - NOT GQA OR RE)",
+     "PLANNED INVESTIGATION (LOCAL MONITORING)",
+     "PLANNED INVESTIGATION (NATIONAL AGENCY POLICY)"
+    ],
+    "grid_refs": [
+     [
+      438945,
+      140131
+     ]
+    ],
+    "grid_rounded_to_100_m": false,
+    "rows_cached": 265,
+    "first": "2000-05-05 12:45:00",
+    "last": "2015-09-22 12:21:00",
+    "rows_by_year": {
+     "2000": 10,
+     "2001": 6,
+     "2002": 8,
+     "2003": 10,
+     "2004": 8,
+     "2005": 5,
+     "2006": 5,
+     "2007": 26,
+     "2008": 16,
+     "2009": 27,
+     "2010": 27,
+     "2011": 27,
+     "2012": 24,
+     "2013": 23,
+     "2014": 22,
+     "2015": 21
+    },
+    "hour_median": 11.0,
+    "metres_from_pin": 26.4
+   },
+   "ea_points_within_1_km": [
+    {
+     "id": "SO-G0003926",
+     "label": "RIVER TEST AT WHERWELL",
+     "status": "CLOSED",
+     "m": 26
+    }
+   ],
+   "network": {
+    "pin_link": {
+     "id": "FD4E2B07-A674-4218-A3E0-062DC68FC3BC",
+     "name": "River Test",
+     "form": "inlandRiver",
+     "dist_m": 8.9
+    },
+    "point_link": {
+     "id": "FD4E2B07-A674-4218-A3E0-062DC68FC3BC",
+     "name": "River Test",
+     "form": "inlandRiver",
+     "dist_m": 14.2
+    },
+    "same_link": true,
+    "along_link_m": {
+     "pin": 668.3,
+     "point": 655.3,
+     "link_length": 776.8,
+     "apart": 13.0
+    },
+    "ends": {
+     "upstream_end": {
+      "from_pin_m": 668.3,
+      "links": [
+       {
+        "name": "River Test",
+        "form": "inlandRiver",
+        "flows": "in"
+       },
+       {
+        "name": "River Test",
+        "form": "inlandRiver",
+        "flows": "in"
+       }
+      ]
+     },
+     "downstream_end": {
+      "from_pin_m": 108.5,
+      "links": [
+       {
+        "name": "River Test",
+        "form": "inlandRiver",
+        "flows": "out"
+       },
+       {
+        "name": null,
+        "form": "inlandRiver",
+        "flows": "in"
+       }
+      ]
+     }
+    },
+    "other_links_within_150_m_of_pin": [
+     {
+      "name": null,
+      "form": "inlandRiver",
+      "dist_m": 90.2
+     },
+     {
+      "name": "River Test",
+      "form": "inlandRiver",
+      "dist_m": 108.9
+     }
+    ]
+   }
+  }
+ },
+ "settle_inputs": {
+  "ea": "8bec676c953a9bd22e15325c0d864c497303e4d46488a6206b5266ad2c910f8f",
+  "ea-2026": "c0580fe73b819ee068d1b1f5e67d73cdaab0ac87cc8d593ae83e858443ad29fe",
+  "network": "fc66101dbf5fcdd113405c26a63dffd1e23e2e523b84725cda2cccf2381dec78",
+  "offsets": "464e6fd66e7659397d0bd2ee8d1626b29d2c1d3adce62ab66dc0a0cacd74c146",
+  "spots.csv": "efc8ae7756b38cc8536fd03eb85426f162e0201168e538c3d163126db823b8de",
+  "spots-osm.csv": "181cc6d998ed4bbaa45e069d167e48d8edd649ec3eaf7d14ab6042defa4d3153"
+ },
+ "export": {
+  "spots": 7,
+  "sha256": "b042ff70017c1384012e0ae36763bebe0329f158f8989fa91b300be73fe4f7cc"
+ },
+ "reproduce": {
+  "rows": 66577,
+  "groups": 3798,
+  "live": {
+   "n": 66577,
+   "bias": 0.268,
+   "rmse": 1.518
+  },
+  "c1": {
+   "n": 66577,
+   "bias": 0.18,
+   "rmse": 1.301
+  },
+  "matched_points_held_out": {
+   "barle-tarr-steps": {
+    "rows": 0
+   },
+   "bw-ukd4308-46501": {
+    "rows": 45,
+    "live": {
+     "n": 45,
+     "bias": -1.413,
+     "rmse": 2.122
+    },
+    "c1": {
+     "n": 45,
+     "bias": -1.093,
+     "rmse": 1.923
+    }
+   },
+   "bw-uke4100-08901": {
+    "rows": 63,
+    "live": {
+     "n": 63,
+     "bias": -1.799,
+     "rmse": 2.381
+    },
+    "c1": {
+     "n": 63,
+     "bias": -0.365,
+     "rmse": 1.602
+    }
+   },
+   "eden-armathwaite": {
+    "rows": 0
+   },
+   "fowey-respryn": {
+    "rows": 15,
+    "live": {
+     "n": 15,
+     "bias": 0.455,
+     "rmse": 1.0
+    },
+    "c1": {
+     "n": 15,
+     "bias": -0.083,
+     "rmse": 0.894
+    }
+   },
+   "osm-test-chilbolton": {
+    "rows": 0
+   },
+   "south-tyne-featherstone": {
+    "rows": 28,
+    "live": {
+     "n": 28,
+     "bias": -0.036,
+     "rmse": 1.447
+    },
+    "c1": {
+     "n": 28,
+     "bias": 0.102,
+     "rmse": 1.45
+    }
+   }
+  },
+  "ilkley_july": [
+   {
+    "date": "2023-07-03",
+    "a7": 13.4,
+    "live": 13.87,
+    "c1": 15.31,
+    "shown_live": 14,
+    "shown_c1": 15,
+    "reading": 14.6
+   },
+   {
+    "date": "2023-07-12",
+    "a7": 15.6,
+    "live": 15.3,
+    "c1": 16.73,
+    "shown_live": 15,
+    "shown_c1": 17,
+    "reading": 17.0
+   },
+   {
+    "date": "2023-07-18",
+    "a7": 13.2,
+    "live": 14.04,
+    "c1": 15.47,
+    "shown_live": 14,
+    "shown_c1": 15,
+    "reading": 14.5
+   },
+   {
+    "date": "2023-07-29",
+    "a7": 13.8,
+    "live": 14.77,
+    "c1": 16.2,
+    "shown_live": 15,
+    "shown_c1": 16,
+    "reading": 15.55
+   },
+   {
+    "date": "2024-07-03",
+    "a7": 12.4,
+    "live": 13.58,
+    "c1": 15.01,
+    "shown_live": 14,
+    "shown_c1": 15,
+    "reading": 14.4
+   },
+   {
+    "date": "2024-07-10",
+    "a7": 12.2,
+    "live": 14.22,
+    "c1": 15.66,
+    "shown_live": 14,
+    "shown_c1": 16,
+    "reading": 13.5
+   },
+   {
+    "date": "2024-07-18",
+    "a7": 13.8,
+    "live": 15.58,
+    "c1": 17.01,
+    "shown_live": 16,
+    "shown_c1": 17,
+    "reading": 17.0
+   },
+   {
+    "date": "2024-07-25",
+    "a7": 15.8,
+    "live": 16.08,
+    "c1": 17.51,
+    "shown_live": 16,
+    "shown_c1": 18,
+    "reading": 17.3
+   },
+   {
+    "date": "2024-07-30",
+    "a7": 15.2,
+    "live": 15.79,
+    "c1": 17.22,
+    "shown_live": 16,
+    "shown_c1": 17,
+    "reading": 17.9
+   },
+   {
+    "date": "2025-07-02",
+    "a7": 16.8,
+    "live": 16.05,
+    "c1": 17.48,
+    "shown_live": 16,
+    "shown_c1": 17,
+    "reading": 17.6
+   },
+   {
+    "date": "2025-07-12",
+    "a7": 15.8,
+    "live": 16.74,
+    "c1": 18.17,
+    "shown_live": 17,
+    "shown_c1": 18,
+    "reading": 22.3
+   },
+   {
+    "date": "2025-07-16",
+    "a7": 16.8,
+    "live": 16.54,
+    "c1": 17.97,
+    "shown_live": 17,
+    "shown_c1": 18,
+    "reading": 16.5
+   },
+   {
+    "date": "2025-07-21",
+    "a7": 15.7,
+    "live": 16.05,
+    "c1": 17.49,
+    "shown_live": 16,
+    "shown_c1": 17,
+    "reading": 18.1
+   },
+   {
+    "date": "2025-07-31",
+    "a7": 14.9,
+    "live": 15.33,
+    "c1": 16.77,
+    "shown_live": 15,
+    "shown_c1": 17,
+    "reading": 18.2
+   }
+  ],
+  "inputs": {
+   "held_out": "efd7012c1f6b82e653268d2d0be81a921661a7fae7cd53eb01a691c822587486",
+   "offsets": "464e6fd66e7659397d0bd2ee8d1626b29d2c1d3adce62ab66dc0a0cacd74c146"
+  }
+ }
+}

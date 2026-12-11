@@ -6850,3 +6850,71 @@ written into a link, so none goes stale. 17 links on 10 pages:
 Accuracy. Checked: a scratch copy of the nine changed pages (Accuracy with the live `verification.json` of 11
 December) and the Lab, every new link answering 200, Accuracy's routes at 375 px and 1,440 px with no sideways scroll.
 Not checked: a full site build, the ratings page as built, Safari, a screen reader.
+
+## An overflow's page in a search result (11 December 2026)
+
+The same change as "A water's page in a search result" for the 1,414 overflow pages (`overflow_record.title`,
+`description`, `structured_data`, `water_said`). Only the head changes: the title, the description, the share tags that
+repeat them, and new structured data. The page's body is unchanged (all 1,414 `<main>` blocks compared byte for byte).
+
+- **The title: the place and its water, then "storm overflow", then the id** (**new**; the 31 October section records
+  the body only). "Cuddington, River Thame: sewage works storm overflow (TWL00146)"; where the name and water would
+  pass 60 characters, the water goes: "Hope And Anchor Wye St. Ross-On-Wye: storm overflow (DCW00063)", which was
+  "Hope And Anchor Wye St. Ross-On-Wye storm overflow (DCW00063)". The place and kind come from the plain name the
+  page heads with (**already decided**, 31 October), with "storm" added where the kind lacks it: the annual returns
+  list every one as a storm overflow (asset types "SO on sewer network", "Storm tank at WwTW" and so on). The heading on
+  the page keeps the plain name. The water is named only when the words before the id stay within 60 characters; the id
+  may run past what a result shows, and a search for it still finds the page. An overflow with no name is its company's.
+- **The water only where the company names it plainly** (**new**). The receiving water in the feed's row, else the
+  return's, cleaned of "(S)", "VIA SWS" and Anglian's "NT", and named only when what is left is a plain name ("River
+  Rea", "Cockhaise Brook", "Grasmere Lake", or "a tributary of the River Tame" in the description). 782 distinct
+  spellings: "DITCH TRIB OF RIVER GREAT OUSE", "MEDWAY AT WEIR WOOD" and "Groundwater" give no water, and the page's own
+  row still shows them as written.
+- **The description leads with the latest year's count** (**new**). "2025 annual return: 56 spills, 274 hours, from
+  Dŵr Cymru Welsh Water's monitor. Storm overflow on the River Wye, upstream of River Wye, Symonds Yat." A spill count
+  and its hours are the monitor's, as the return gives them: not a measurement of pollution, never "safe" (**already
+  decided**, 31 October, "Words"). A monitor that worked under 90% of the year says so beside its count. Missing is
+  never none: no return under the id says "No Wessex Water annual return is filed under WSX10000, so no yearly spill
+  count."; a return with no count says so and gives the last year that has one where it fits. Within 155 characters,
+  the least wanted goes first: that earlier year, then the words "annual return", then the water, then the spot's name
+  for the number of spots. The count, its year and the company stay.
+- **Structured data** (**new**): a schema.org `Place` for the overflow (name, the EA id as `identifier`, "A Dŵr Cymru
+  Welsh Water storm overflow on the River Wye." and its position from the feed's row) and a `WebPage` about it with the
+  description and the build's time as `dateModified`. No count in the Place: the counts sit in the page's description,
+  each with its year.
+- **Unchanged:** the body, the canonical address, the shared preview picture, the sitemap.
+
+Counted over all 1,414 pages written from the committed returns and the live site's `data/upstream/` of 10 December:
+
+| | Before | After |
+| --- | --- | --- |
+| Description with the overflow's own count and year | 0 | 1,365 (1,363 the latest year, 2 an earlier one) |
+| Description saying no return is filed under the id | 0 | 36 |
+| Description saying the latest return has no count | 0 | 15 |
+| Description giving the monitor's uptime (under 90%) | 0 | 79 |
+| Description naming the water | 0 | 927 |
+| Description naming the nearest swim spot | 0 | 1,305 |
+| Description over 155 characters | 1,414 (longest 239) | 0 (longest 155) |
+| Title with "storm" and "overflow" | 584 | 1,413 (one emergency overflow) |
+| Title naming the water | 0 | 930 |
+| Title over 60 characters with the id | 64 | 698 |
+| Title over 60 characters before the id | 1 | 25 |
+| Structured data with position, description and date | 0 | 1,414 |
+
+`tests/test_overflow_pages.py`. Not checked: how Google shows them, which only a recrawl and Search Console can tell;
+that every cleaned water name is the water the overflow discharges to, beyond the company's own words.
+
+## The summer river figure at seven places, built switched off (11 December 2026)
+
+Candidate C1 ([WATER-TEMP-SUMMER-2026-12](WATER-TEMP-SUMMER-2026-12.md), section "C1 at the spots that are an EA
+point"): today's river water temperature from May to September, less the Environment Agency sampling point's own past
+error, at the 7 river places that are that sampling point. Built behind `DIPCAST_WATER_TEMP_C1=1`, which is off. **No
+page changes while it is off**; the build's output was checked equal to main's.
+
+- **If Ethan switches it on, the number changes and the words do not (already decided, #492, and "Water temperature").**
+  "About 17 °C" with "An estimate, typically within 2 °C." C1's own held-out test keeps that claim true (9 in 10 within
+  2.06 °C). At Ilkley the figure goes up by 1 or 2 °C. No new wording is proposed, and nothing says the figure was
+  corrected, since a swimmer reads the same kind of estimate.
+- **Where (new).** Wharfe at Ilkley, Ribble at Edisford Bridge, Eden at Armathwaite, Barle at Tarr Steps, Fowey at
+  Respryn Bridge, South Tyne at Featherstone, Test at Chilbolton. Today only, May to September; every other place, lakes,
+  winter and the days ahead are unchanged.
