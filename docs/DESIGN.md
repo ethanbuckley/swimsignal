@@ -5912,6 +5912,36 @@ on the preview server with the live build's data of 10 December and the stops ad
 errors. `tests/site_preview_getting_there.test.cjs`, `tests/test_getting_there.py`. Not checked: Safari, a screen
 reader, a place with transport notes in its guide by eye (the test holds the pointer's words).
 
+## A place's day as text for a group chat (11 December 2026)
+
+Idea 4 in docs/USEFUL-IDEAS-2026-12.md: most swims are arranged in a WhatsApp or Messenger group, and an organiser
+pastes one line more often than a picture.
+
+- **The button (new).** "Copy as text" sits after "Share as a picture" under the answer (already decided there, "Ported:
+  a place as a picture to share", 25 November). On a phone with a share sheet it reads "Share as text" and opens the
+  sheet with the text alone; the text ends with the place's page for the day, so no second link is passed. Elsewhere it
+  copies to the clipboard, the button reads "Copied" for a moment, and a line under the buttons says "Copied. Paste it
+  into the group chat:" with the text. Not on a point tapped on the map, as for the picture.
+- **Where it says what it did (new, differs from the picture).** The picture says so in the line under the place's
+  name. That line is a screen above the buttons on a phone, so the copied note sits under the buttons instead.
+- **What it says (new).** `chatTextOf` in model.js, from the page's own `answer()` for the day picked, so text and page
+  cannot disagree: "River Wharfe, Burnsall, Sat 12 Dec: Moderate risk from sewage spills (SwimSignal forecast, not a
+  water test). High 8°, wind 21 km/h, light 08:17 to 15:44." then the link. The level is the page's headline, so it
+  always carries "risk". The caveat is said once.
+- **Only figures the page shows that day (already decided: the page and its picture agree).** The weather line only
+  where the day has weather. The water temperature only where the page gives one (today, measured or estimated).
+  No rain, scores or E. coli figures.
+- **Official advice first (already decided, the picture's order).** "Official: EA advice against bathing (harmful
+  algae) · since 19 Jun · ... Follow it first. SwimSignal: ... (a forecast, not a water test)." in the compact form the
+  lists use (`eaTodayBrief`, `eaTodayFirst`).
+- **No monitored overflow (already decided, never low).** "No monitored overflow found upstream, so no sewage spill
+  level here". A standing level keeps its reason: "High risk, rated poor". A day with no forecast says "No forecast
+  for this day".
+
+Checked: node tests in local time and TZ=UTC, the preview pytest set, and a copy of the 10 December live build with
+this branch's page at 375 px and 1,440 px in headless Chrome, with the button clicked (clipboard stubbed). Not
+checked: a real phone's share sheet, WhatsApp's own preview of the link, Safari, a screen reader.
+
 ## A place's search by word starts, and a place with no photo at full width (11 December 2026)
 
 - **Search matches the start of a word** (**new**). Each word typed must start a word of a place's name, river or
