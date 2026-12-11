@@ -905,7 +905,9 @@ async function spotDetail(s) {
 function outWater(w, e, kind) {
   const t = P.waterTemp({ water_temp: w, water_temp_est: e, kind }, today(), now()); if (!t) return null;
   return /^Measured/.test(t.note) ? { live: true, fig: `${Math.round(w.temp_c)}°`, unit: 'C', say: esc(t.note) }
-    : { fig: `${e.temp_c}°`, unit: /provisional/i.test(t.note) ? 'C, provisional estimate' : 'C, estimated', say: esc(t.note) };
+    : { fig: `${e.temp_c}°`, unit: /provisional/i.test(t.note) ? 'C, provisional estimate' : 'C, estimated',
+      // After midnight the last build's figure is yesterday's (model.js, waterTemp: dated), and says so first.
+      say: esc(t.dated ? `Estimated for ${P.weekday(t.dated)}, the last update's day. ${t.note}` : t.note), ...(t.dated ? { forDay: P.weekday(t.dated) } : {}) };
 }
 function outLevel(rs) {
   if (!rs || (!rs.stale && P.isNil(rs.level_m))) return null;

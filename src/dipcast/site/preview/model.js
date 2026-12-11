@@ -180,21 +180,26 @@ function waterTemp(s, iso, nowMs) {
   const w = s.water_temp, e = s.water_temp_est;
   if (w && typeof w.temp_c === 'number' && w.observed_at && nowMs - Date.parse(w.observed_at) < 24 * 3600e3 && iso === today())
     return { value: `${num(w.temp_c, 1)} °C`, note: `Measured ${w.where || 'nearby'}, ${agoWords(Date.parse(w.observed_at), nowMs)} ago.` };
-  if (e && typeof e.temp_c === 'number' && e.date === iso && iso === today() && (WT_ROUTES.has(e.route) || (!e.route && s.kind === 'river' && typeof e.within_c === 'number'))) {
-    const how = !e.route || e.route === 'river_model' ? `An estimate, typically within ${num(e.within_c ?? 2)} °C.`
-      : e.test === 'winter' && typeof e.typical_c === 'number' ? `A provisional estimate, typically within ${num(e.within_c ?? 2)} °C in a test on past winters.`
-      : e.route.endsWith('_off_season') || typeof e.typical_c !== 'number' ? 'A provisional estimate, not yet checked in these months.'
-      : `A provisional estimate; typical error ${num(e.typical_c, 1)} °C at ${e.route.startsWith('river') ? 'rivers' : 'lakes'} in a summer test.`;
-    return { value: `About ${e.temp_c} °C`, note: how };
-  }
+  const est = e && typeof e.temp_c === 'number' && iso === today() && (WT_ROUTES.has(e.route) || (!e.route && s.kind === 'river' && typeof e.within_c === 'number'));
+  const how = !est ? '' : !e.route || e.route === 'river_model' ? `An estimate, typically within ${num(e.within_c ?? 2)} °C.`
+    : e.test === 'winter' && typeof e.typical_c === 'number' ? `A provisional estimate, typically within ${num(e.within_c ?? 2)} °C in a test on past winters.`
+    : e.route.endsWith('_off_season') || typeof e.typical_c !== 'number' ? 'A provisional estimate, not yet checked in these months.'
+    : `A provisional estimate; typical error ${num(e.typical_c, 1)} °C at ${e.route.startsWith('river') ? 'rivers' : 'lakes'} in a summer test.`;
+  if (est && e.date === iso) return { value: `About ${e.temp_c} °C`, note: how };
   // A later day at a river spot, October to December: the same estimate from the forecast's air, with the error 9 times
   // in 10 that PR #902 measured for days 1 to 4 ahead (docs/WATER-TEMP-DAYS-2026-12.md). The build holds the month
   // gate (water_temp_ahead.py) and sends only the days it covers, so a day it did not send has no figure here.
   const d = iso >= today() ? daysAhead(s, iso) : null;
   if (d) return { value: `About ${d.temp_c} °C`, ahead: true,
     note: `A provisional estimate: give or take ${num(s.water_temp_days.give_or_take_c)} °C, 9 times in 10, in a test on October to December 2026.` };
+  // After midnight, until the first build of the day (levels.js, readerDay): the last build's estimate is for
+  // yesterday. It is shown with its own day in the figure's words, so it is never read as today's, and with the error
+  // its own test measured, which was for that day's water. Only the day before: an older page shows none.
+  if (est && e.date === dayBefore(iso)) return { value: `About ${e.temp_c} °C, estimated for ${weekday(e.date)}`, dated: e.date, note: how };
   return null;
 }
+const dayBefore = iso => { const d = noon(iso); d.setDate(d.getDate() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function daysAhead(s, iso) {
   const w = s.water_temp_days;
   if (s.kind !== 'river' || !w || !Array.isArray(w.days) || typeof w.give_or_take_c !== 'number') return null;

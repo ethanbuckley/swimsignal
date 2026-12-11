@@ -6633,3 +6633,42 @@ Checked: node tests (1,358), pytest water_tiles, water_pages and lab_build (60);
 pages (Porthmeor from the live values of 10 December, the rest the test fixture) with the live `water/index.json`, in
 headless Chrome at 375 px and 1,440 px, clock fixed at 09:00 UTC 11 December, no script errors. Not checked: a full site
 build, Safari, a screen reader, the exhibit on a phone with the beach list open by touch.
+
+## The water temperature after midnight (11 December 2026)
+
+Idea 5's night gap (docs/USEFUL-IDEAS-2026-12.md). A place's estimate (`water_temp_est`) is dated the build's day. From
+midnight until the first build of the new day, the page takes the reader's day ("After midnight, every page takes the
+reader's day"), and `waterTemp` (preview/model.js) found no figure for it. Checked with the clock at 00:30 on 12
+December over the live build of 20:01 on 11 December (141 places):
+
+- **What went blank.** All 48 lakes: Conditions had no Water row, the text for a group chat had no water, Compare said
+  "No reading", and an outing's Water cell said "No reading". A river with no figure for the new day (a summer
+  estimate, or a day outside #906's gate) went blank too; none did in this build. The 93 rivers carrying
+  `water_temp_days` already had the new day's figure (#906) and still show it. A sensor's reading under a day old
+  was never affected.
+- **What did not.** A water's page (`water_tiles.sea_tile`, `coastal.water_line`): the air estimate is printed with its
+  date ("Fri 11 Dec", "Water about 9 °C on 11 Dec: ..."), and the sea model's five days move with the day script
+  (#892). Nothing goes blank there, so they are unchanged (**already decided**, "After midnight, every page takes the
+  reader's day", looked at and left alone).
+- **Now (new).** On the reader's day only, when the build's figure is the day before's, the page shows it with that
+  day in the figure's own words: "About 9 °C, estimated for Friday", with the line its test gave it ("A provisional
+  estimate, typically within 2 °C in a test on past winters"). That error was measured for the day it is dated, so
+  it stays true. The day goes wherever the figure goes: the text for a group chat ("Water about 9 °C, estimated for
+  Friday."), Compare, and an outing's cell ("Provisional estimate for Friday", not "for today"). What each figure was
+  tested on keeps the estimate's own row.
+- **Order.** A reading under a day old first, then an estimate dated the reader's day, then a river's figure for that
+  day from the days ahead (#906, tested for that lead), and only then yesterday's dated one. A figure two or more days
+  old shows nothing, and a later day never takes it.
+- **Not reversing** the rule that an older estimate is never shown as today's (index.html, "not estimated today";
+  #492 stage 4 for the other nations' directories, which is about the build's inputs). The figure is not today's and
+  says so, as a water's page already does.
+- **Left alone.** The outing has the place's estimate but not its days ahead, so at a river after midnight it shows
+  yesterday's dated figure, not the new day's. Plan's picture (`dayplan.js`) still lists the water as not known after
+  midnight, which is true. The classic page (`index.html`) is unchanged.
+- **Width.** At 375 px the figure runs to three lines in its tile beside Daylight's two. Kept: the day belongs in the
+  figure, which is the part the chat text and a quick look take.
+
+Checked: `tests/site_water_temp_night.test.cjs` with fixed clocks in TZ=UTC and TZ=Europe/London; all node tests in
+both; the live page for Rutland Water Whitwell Creek with this branch's three scripts in headless Chrome at 375 px and
+1,440 px, the clock at 00:30 on 12 December, no script errors and no sideways scroll. Not checked: Safari, a screen
+reader, a live build at night.
