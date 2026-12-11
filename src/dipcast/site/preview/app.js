@@ -306,10 +306,15 @@ const COVERAGE_LINE = '<p class="meta coverage-line">Beaches, and waters in Wale
 // row a day: the places within reach as a strip of their levels that day, how many are at low risk, and the nearest of
 // them with that day's weather there. A day's name shows the list for that day; a place's name opens it on that day.
 // The strip is a glance: the words beside it carry the count, and each place's own level is in the list under it.
+// The same tile on Plan and on an area's page (12 December 2026; DESIGN.md, "The days near a town, on Plan and an
+// area"), from the same P.daysNear: `o.spots` the places counted (Plan's kind of water, an area's places), `o.miles` the
+// reach (Infinity for Plan's "Any distance" and an area), `o.title` the tile's name, `o.dayHref` a day's link, and
+// `o.distances` false where a distance from the middle of an area would mean nothing.
 const runs = marks => marks.reduce((out, c) => { const last = out[out.length - 1]; if (last && last[0] === c) last[1]++; else out.push([c, 1]); return out; }, []);
-function daysNearHtml(from, name, day) {
-  const D = P.daysNear(DATA.spots, from, dates(), miles);
+function daysNearHtml(from, name, day, o = {}) {
+  const D = P.daysNear(o.spots || DATA.spots, from, dates(), o.miles || miles);
   if (!D) return '';
+  const dayHref = o.dayHref || (d => link({ q: route.q, day: d })), away = p => o.distances === false ? '' : `, ${esc(p.said)}`;
   // The figure (12 December 2026, review of #888): the day with the most places at low risk, and "more than any other
   // day" only when that is true; days that tie are named after "also". With none at low risk within reach on any day the
   // figure names no day: it says so, then the nearest place at low risk out to FAR_MILES with its day, or that there is none.
@@ -317,18 +322,18 @@ function daysNearHtml(from, name, day) {
   const places = n => `${n} place${n === 1 ? '' : 's'}`, f = D.farther;
   const fig = most ? `${esc(dayNm(most.date))}<small>${most.low} of ${places(most.n)} at low risk, ${D.also.length ? `also ${esc(P.list(D.also.map(dayNm)))}` : 'more than any other day'}</small>`
     : `None at low risk<small>on any of the next ${D.days.length} days</small>`;   // the tile's name above says within how many miles
-  const farther = most || D.miles >= D.far ? '' : f ? `<p class="dn-far">Nearest at low risk: <a href="${link({ id: f.place.id, day: f.date })}">${esc(f.place.name)}</a>, ${esc(f.place.said)}, ${esc(dayWord(f.date))}.</p>`
+  const farther = most || D.miles >= D.far ? '' : f ? `<p class="dn-far">Nearest at low risk: <a href="${link({ id: f.place.id, day: f.date })}">${esc(f.place.name)}</a>${away(f.place)}, ${esc(dayWord(f.date))}.</p>`
     : `<p class="dn-far">No listed place within ${D.far} miles is at low risk on any of these days either.</p>`;
   const row = d => { const on = d.date === day, p = d.place, isToday = P.headDay(d.date) === 'today';
-    return `<li class="dn-day${on ? ' on' : ''}${d.date === D.most ? ' most' : ''}"><a class="dn-when" href="${link({ q: route.q, day: d.date })}" data-day="${d.date}"${on ? ' aria-current="true"' : ''} aria-label="Show the list for ${esc(isToday ? 'today' : P.longDate(d.date))}">`
+    return `<li class="dn-day${on ? ' on' : ''}${d.date === D.most ? ' most' : ''}"><a class="dn-when" href="${dayHref(d.date)}" data-day="${d.date}"${on ? ' aria-current="true"' : ''} aria-label="Show the list for ${esc(isToday ? 'today' : P.longDate(d.date))}">`
       + `<b>${esc(P.tabName(d.date))}</b>${isToday ? '' : ` ${new Date(d.date + 'T12:00:00').getDate()}`}</a>`
       + `<span class="dn-bar" aria-hidden="true">${runs(d.marks).map(([c, k]) => `<i class="${c}" style="flex-grow:${k}"></i>`).join('')}</span>`
       + `<span class="dn-n">${d.low ? `<b>${d.low}</b> of ${d.n} at low risk` : `None of ${d.n} at low risk`}</span>`
-      + (p ? `<span class="dn-first">${d.beyond ? 'Nearest at low risk: ' : ''}<a href="${link({ id: p.id, day: d.date })}">${esc(p.name)}</a>, ${esc(p.said)}${d.weather ? `<span class="dn-wx">${esc(d.weather)}</span>` : ''}</span>` : '')
+      + (p ? `<span class="dn-first">${d.beyond ? 'Nearest at low risk: ' : ''}<a href="${link({ id: p.id, day: d.date })}">${esc(p.name)}</a>${away(p)}${d.weather ? `<span class="dn-wx">${esc(d.weather)}</span>` : ''}</span>` : '')
       + '</li>'; };
-  return `<section class="block daysnear" aria-labelledby="dn-h"><h2 id="dn-h" class="fig-k">Within ${D.miles} miles of ${esc(name)}</h2>
+  return `<section class="block daysnear" aria-labelledby="dn-h"><h2 id="dn-h" class="fig-k">${o.title ? esc(o.title) : `Within ${D.miles} miles of ${esc(name)}`}</h2>
     <p class="fig">${fig}</p>${farther}<ol class="dn-days">${D.days.map(row).join('')}</ol>
-    <p class="meta">Miles in a straight line. Low risk is the forecast for sewage pollution, not a safety check.${D.plain ? ` ${D.plain === 1 ? 'One of these has' : `${D.plain} of these have`} no monitored overflow upstream, so no daily level.` : ''}</p></section>`;
+    <p class="meta">${o.distances === false ? '' : 'Miles in a straight line. '}Low risk is the forecast for sewage pollution, not a safety check.${D.plain ? ` ${D.plain === 1 ? 'One of these has' : `${D.plain} of these have`} no monitored overflow upstream, so no daily level.` : ''}</p></section>`;
 }
 // Everything under the day control: what was searched for, or a picked area, or the first look.
 function resultsHtml(day) {
@@ -342,7 +347,9 @@ function resultsHtml(day) {
     if (near.length) { const sec = `<section class="block outside"><h2>Bathing waters near you that SwimSignal does not forecast</h2>${outsideList(near, 'you')}</section>`;
       const first = P.nearest(DATA.spots, here, day, 1)[0]; out = first && near[0].km < first.km ? sec + out : out + sec; } }
   if (q.length >= 2) {
-    const hits = P.findSpots(DATA.spots, q).slice(0, 8).map(p => P.placeRow(p, day));
+    // Text that names a town whole matches place names by whole words (model.js, findSpots): "York" is the town, not
+    // the Yorkshire places. Until the towns file is read, word starts.
+    const hits = P.findSpots(DATA.spots, q, !!PLACES && P.townNamed(PLACES.places, q)).slice(0, 8).map(p => P.placeRow(p, day));
     if (hits.length) out += `<section class="block"><h2>${hits.length === 1 ? 'One place matches' : `${hits.length} places match`}</h2>${rows(hits, day)}</section>`;
     const pc = P.postcodeKeys(q); let points = [];
     if (pc && POSTCODES) { const at = (pc.sector && POSTCODES.sectors[pc.sector]) || POSTCODES.districts[pc.district];
@@ -374,7 +381,9 @@ function resultsHtml(day) {
   }
   if (route.area) {
     const ps = DATA.spots.filter(p => p.area === route.area);
-    if (ps.length) return `<section class="area-page">
+    // Its days (12 December 2026): the days-near tile over the area's own places, from its middle, with no distances.
+    const mid = ps.length ? { lat: ps.reduce((a, p) => a + p.lat, 0) / ps.length, lon: ps.reduce((a, p) => a + p.lon, 0) / ps.length } : null;
+    if (ps.length) return `${daysNearHtml(mid, route.area, day, { spots: ps, miles: Infinity, title: `In ${route.area}`, distances: false, dayHref: d => link({ area: route.area, day: d }) })}<section class="area-page">
       ${P.waters(ps, day).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}${rows(w.rows.map(r => ({ ...r, area: '' })), day)}</div>`).join('')}</section>`;
   }
   const mine = knownSaved().map(spotOf);
@@ -799,11 +808,15 @@ function planResultsHtml() {
   if (!found.count) { const n = found.nearest, reach = n ? reachFor(n.miles) : 0;
     return `<section class="block"><h2>No listed ${one} ${esc(within)} ${esc(name)}</h2>${n ? `<p class="sec-lede">The nearest is <a href="${link({ id: n.s.id, day })}">${esc(n.s.name)}</a>, ${esc(milesAway(n.miles))}.</p>
       <p><button type="button" class="btn" data-do="plan-within" data-within="${reach}">${reach ? `Look within ${reach} miles` : 'Look at any distance'}</button></p>` : '<p class="sec-lede">No place of that kind is listed.</p>'}</section>`; }
-  const G = P.planRows(found, day, start), g = k => G.find(x => x.key === k), better = betterDay(found.groups.flat().map(o => o.s), day, dates());
+  const G = P.planRows(found, day, start), g = k => G.find(x => x.key === k), kinds = DATA.spots.filter(s => kindMatch(s, PLAN.kind));
   const low = g('low'), plain = g('plain'), raised = g('raised'), none = g('none');
-  return `<section class="block"><h2>${found.count === 1 ? `One ${one}` : `${found.count} ${some}`} ${esc(within)} ${esc(name)}</h2>
+  // Which day (12 December 2026): the days-near tile over the same places, in place of the one line naming a better
+  // day (betterDay). DESIGN.md, "The days near a town, on Plan and an area".
+  const kindWord = ({ river: 'Rivers', lake: 'Lakes', designated: 'Designated bathing waters' })[PLAN.kind];
+  const daysTile = daysNearHtml(start, name, day, { spots: kinds, miles: PLAN.within || Infinity, dayHref: planLink,
+    title: `${kindWord ? `${kindWord} ` : ''}${PLAN.within ? `${kindWord ? 'within' : 'Within'} ${PLAN.within} miles of` : `${kindWord ? 'at' : 'At'} any distance from`} ${name}` });
+  return `${daysTile}<section class="block"><h2>${found.count === 1 ? `One ${one}` : `${found.count} ${some}`} ${esc(within)} ${esc(name)}</h2>
     <p class="sec-lede">${esc(P.headDay(day) === 'today' ? 'Today' : P.longDate(day))}. Miles in a straight line.</p>
-    ${better ? `<p class="better">More of these are at low risk ${esc(dayWord(better.date))}: ${better.low}, against ${better.was} ${esc(when)}. <a href="${planLink(better.date)}" data-day="${better.date}">Show ${esc(P.weekday(better.date))}</a></p>` : ''}
     ${low ? `<h3>Low risk ${esc(when)}, nearest first</h3>${rows(low.rows, day)}` : `<p class="none">No place here is forecast at low risk ${esc(when)}.</p>`}
     ${plain ? `<h3>No daily level</h3><p class="meta">No monitored overflow was found upstream of these. That is not the same as low risk.</p>${rows(plain.rows, day)}` : ''}
     ${raised ? `<details class="raised"${low ? '' : ' open'}><summary>${raised.rows.length === 1 ? 'One place' : `${raised.rows.length} places`} at moderate risk or higher ${esc(when)}</summary>${rows(raised.rows, day)}</details>` : ''}
@@ -1962,7 +1975,9 @@ window.addEventListener('popstate', () => { const at = leftAt.get(location.pathn
 // its overflows upstream, which the page would otherwise fetch.
 window.PVBuilt = {
   load(data, hero, figs) { DATA = P.prepare(data, now()); HERO = hero || {}; FIGS = figs || null; },
-  home() { route = { screen: 'find', view: '', day: null, q: '', area: '' }; return homeHtml(); },
+  home(over) { route = { screen: 'find', view: '', day: null, q: '', area: '', ...over }; return homeHtml(); },
+  // Plan's results for a plan (the tests': tests/site_preview_days_near_plan_area.test.cjs); the build does not call it.
+  plan(p) { PLAN = { ...PLAN_DEFAULT, ...p }; route = { screen: 'find', view: 'plan', day: PLAN.day, q: '', area: '' }; return planResultsHtml(); },
   place(id, files) { route = { screen: 'place', id, day: null }; details.set(id, files || { detail: null, up: null }); return placeHtml(); },
 };
 

@@ -5971,6 +5971,61 @@ Checked: node tests in local time and TZ=UTC, the preview pytest set, and a copy
 this branch's page at 375 px and 1,440 px in headless Chrome, with the button clicked (clipboard stubbed). Not
 checked: a real phone's share sheet, WhatsApp's own preview of the link, Safari, a screen reader.
 
+## A place's search by word starts, and a place with no photo at full width (11 December 2026)
+
+- **Search matches the start of a word** (**new**). Each word typed must start a word of a place's name, river or
+  area (`findSpots`), or of a water's name (`findWaters`). Before, any part of a word counted: "Chester" listed
+  Grantchester Meadows beside Sandy Lane, Chester. "Wharf" still finds the Wharfe, and "devils" now finds Devil's
+  Bridge (an apostrophe no longer counts).
+- **A town's whole name matches whole words** (**new**). When what is typed is exactly a town's name (`townNamed`,
+  the same test as `findTowns`' exact hit), a place must hold each word whole. "York" listed eight Yorkshire places
+  above the places near York; it now lists none, then the places near York. "Yorkshire" still lists them. Until the
+  towns file has been read, the search uses word starts.
+- **A place with no photo puts its conditions beside the answer** from 960 px (**new**; the one 720 px column was
+  set with the app look, 8 December, without a reason recorded for leaving the frame's right side empty). The
+  conditions take the photo's 480 px column. With a photo, and on a phone, nothing changes (the shots of Ilkley at
+  1,440 px and Neidpath at 375 px are identical before and after).
+
+Checked on a copy of the live build of 10 December 23:08 with this branch's `preview/` files: Neidpath and Balmaha at
+1,440 px, Ilkley at 1,440 px, Neidpath at 375 px, and "York" and "Chester" typed in the search at 375 px; and the
+search over every place and water in that build ("Wharf", "Ilkley", "loch ness", "Windermere", "Tweed",
+"Grantchester" find what they found before).
+
+## The days near a town, on Plan and an area (12 December 2026)
+
+Idea 6 in [USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md). The tile from "The days near a town (11 December 2026)" now shows on
+Plan and on an area's page as well. `daysNearHtml` in `preview/app.js` takes options; the counting is still the one
+`P.daysNear` in `model.js`.
+
+- **On Plan, over the list** (**new**). It counts the places within the plan's distance of its start, of the kind of
+  water chosen. Its name says which: "Within 20 miles of Ambleside", "Lakes within 20 miles of Ambleside", "At any
+  distance from Ambleside". A day's name opens Plan on that day, as Plan's own day strip does. A place's name opens the
+  place on that day. Ambleside at 20 miles on the build of 10 December: "Saturday, 13 of 26 places at low risk, more
+  than any other day".
+- **It replaces Plan's better-day line** (**reversing** the line from "Plan a swim (3 October 2026)" and the live plan's
+  rules, `betterDay` in `plan.js`). That line said "More of these are at low risk Saturday: 15, against 11 today. Show
+  Saturday", and only when another day had at least two more, and a quarter more. The tile answers the same question
+  ("is another day better for these places?") on every day at once, with the count each day and the nearest place.
+  Two answers to one question, one above the other, would disagree whenever the margin rule hid the line. `betterDay`
+  stays in `plan.js` for the live plan; the preview no longer draws it. Its counts differ a little from the tile's:
+  `betterDay` leaves out places under official advice and ones with no daily forecast; the tile counts them in its
+  "of 26" and never counts them as low, the same rule as the home page's tile (**already decided**, "What counts as
+  low" in the 11 December section).
+- **On an area's page, over its waters**, titled "In Yorkshire" (**new**). It counts that area's places only, every one
+  of them. It gives no distances: the area has no start, and a distance from its middle would mean nothing to a reader.
+  Each day names one place at low risk, the one nearest the middle of the area, with its weather there. A day's name
+  shows the area on that day. The area's own count under its name stays ("14 places · 0 at low risk today"); the tile
+  is the five days, the count is the day shown.
+- **The reach.** Plan's distance as chosen; "Any distance" and an area have no limit, so the tile never names a place
+  farther out (**already decided**: "Where the reach is already 40 miles, nothing more is said").
+- **Not changed:** the tile's look, its words, the bar, and what counts as low, all as decided on 11 December.
+
+**Checked** on a copy of the live build of 10 December, 23:08, in headless Chrome at 375 x 812 and 1,440 x 900: Plan
+from Ambleside at 20 miles, all waters, and the Yorkshire area. No page was wider than the screen and there were no
+console errors. `tests/site_preview_days_near_plan_area.test.cjs` draws both with the page's own code (via `PVBuilt`):
+the counts, the kind of water, "Any distance", no distances on an area, the day links, the better-day line gone, and one
+`P.daysNear`. **Not checked:** Safari or an iPhone by eye, a screen reader, a plan started from "where I am".
+
 ## Add to calendar on a place's page (11 December 2026)
 
 Ideas 12 and 13 in docs/USEFUL-IDEAS-2026-12.md. Twelve is built; thirteen waits on a privacy notice change.

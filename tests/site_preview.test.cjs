@@ -215,6 +215,25 @@ test('search finds a place by name, river or area, and reads a postcode as its s
   const s = spot(ALL), all = [s, tarn()];
   assert.deepEqual(M.findSpots(all, 'aire some').map(p => p.id), ['a']);
   assert.deepEqual(M.findSpots(all, 'yorkshire').length, 2);
+  // Each word typed starts a word of the name, river or area; a word inside another does not count (11 December 2026).
+  const p = (id, name, river, area) => ({id, name, river, area});
+  const live = [p('cr', 'Wharfe at Cromwheel, Ilkley', 'River Wharfe', 'Yorkshire'), p('gm', 'River Cam, Grantchester Meadows', 'River Cam', 'East of England'),
+    p('sl', 'Sandy Lane, Chester', 'River Dee', 'Severn and the Welsh borders'), p('db', "River Lune, Devil's Bridge, Kirkby Lonsdale", 'River Lune', 'Lancashire'),
+    p('yk', 'River Ouse, York', 'River Ouse', 'Yorkshire')];
+  const ids = (q, whole) => M.findSpots(live, q, whole).map(x => x.id);
+  assert.deepEqual(ids('Chester'), ['sl']);                // not Grantchester Meadows
+  assert.deepEqual(ids('Wharf'), ['cr']);                  // the start of a word still finds it
+  assert.deepEqual(ids('devils'), ['db']);                 // an apostrophe does not count
+  assert.deepEqual(ids('York'), ['cr', 'yk']);             // word starts: Yorkshire too, until York is known as a town
+  const places = [['York', 53.96, -1.08], ['Yorkley', 51.75, -2.53], ['Leeds', 53.8, -1.55]];
+  assert.equal(M.townNamed(places, 'york'), true);
+  assert.equal(M.townNamed(places, 'Yor'), false);
+  assert.equal(M.townNamed(places, 'Yorkshire'), false);
+  assert.deepEqual(ids('York', M.townNamed(places, 'York')), ['yk']);   // a town named whole: whole words only
+  assert.deepEqual(ids('Yorkshire', M.townNamed(places, 'Yorkshire')), ['cr', 'yk']);
+  assert.deepEqual(M.findWaters([['Chichester Harbour', 'c', 'England'], ['Chester Beach', 'b', 'England']], 'chester').map(w => w.id), ['b']);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', 'app.js'), 'utf8'),
+    /P\.findSpots\(DATA\.spots, q, !!PLACES && P\.townNamed\(PLACES\.places, q\)\)/);
   assert.deepEqual(M.postcodeKeys('ls29 9bz'), {district: 'LS29', sector: 'LS29 9'});
   assert.equal(M.postcodeKeys('Ilkley'), null);
 });
@@ -286,7 +305,8 @@ test('a plan keeps the live site\'s groups: low risk is never mixed with no dail
   const thu = PLAN.planSpots(spots, {...plan, day: DAYS[2]}, s => M.kmBetween(from, s) / PLAN.MILE_KM);
   assert.ok(M.planRows(thu, DAYS[2], from).find(x => x.key === 'low').rows.some(r => r.id === 'raised'));
   // The page calls the live site's rules, not copies of them.
-  for (const name of ['planSpots', 'planHash', 'readPlan', 'planKept', 'betterDay', 'planAreas']) { assert.equal(typeof PLAN[name], 'function'); assert.match(JS, new RegExp(`\\b${name}\\(`)); }
+  // betterDay is no longer drawn: the days-near tile replaced its line (12 December 2026).
+  for (const name of ['planSpots', 'planHash', 'readPlan', 'planKept', 'planAreas']) { assert.equal(typeof PLAN[name], 'function'); assert.match(JS, new RegExp(`\\b${name}\\(`)); }
 });
 
 test('the map shows each place at its level for the day, and an overflow as the line shows it', () => {
@@ -1247,4 +1267,9 @@ test('the day control has as many columns as days, so four after midnight leave 
 test('the plan box hint fits a phone, and the score scale is capitalised as the answer card is', () => {
   assert.match(JS, /<input id="from" type="search" placeholder="Town, village or postcode"/);
   assert.match(JS, /\$\{capFirst\(n\)\}<\/span>`\)\.join\(''\)\}<\/span>`; \};/);
+});
+
+test('a place with no photo puts its conditions beside the answer on a wide screen, not under it in one column', () => {
+  const wide = CSS.slice(CSS.indexOf('.place > * { flex: 0 0 100%; min-width: 0; }'));
+  assert.match(wide, /\.place:not\(\.has-photo\) \.top \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 480px\); grid-template-areas: "tools tools" "head head" "first conds";/);
 });
