@@ -5581,6 +5581,43 @@ added by this branch's `attach_lab_links` (their existing keys matched the live 
 Safari, an iPhone by eye, a screen reader on the place lists, and a full site build. "Here" on an exhibit reloads the
 page with the place's hash, since the exhibits read their hash once.
 
+## After midnight, every page takes the reader's day (11 December 2026)
+
+The swimmer pages already move a spot's days to the device's date once it is later than the build's (levels.js,
+`readerDay` and `fromDay`; docs/RELIABILITY-CHECKS-2026-11.md, "Midnight": "a forecast seen after midnight must not
+call the day before Today"). Between midnight and the next build, other pages still used the build's day. Checked
+with the clock at 00:30 on 11 December against the build of 23:08 on 10 December.
+
+- **The embed and a venue's live screen** (`embed.js`) (**new**, following the Midnight rule). They called Thursday
+  "Today" on Friday and gave its level, then listed Friday under it. They now take the reader's day, and the heading
+  counts the days left: "Pollution risk, next four days".
+- **The organisers' page, the decision record and the sites view** (`organisers.js`, `record.js`, `sites.js`)
+  (**reversing** the note in levels.js that these "keep the build's day"). Why: the same Midnight rule. The record's
+  "today" was the day before, and the sites view gave Thursday's line ("expected to spill today") on Friday. The issue
+  id is unchanged, so a printed record still matches the forecast log.
+- **Find a window** (`findwindow.js`) (**new**) says how many days are left: "No day in the next four is at low risk
+  here". It counted five.
+- **A beach's tide times** (`tide_gauge.py`) (**new**). The build writes a third day, hidden. A short script on the
+  water page (`water_pages.DAY_SCRIPT`) drops the rows before the reader's day and shows the next, so two days from the
+  reader's own are listed. Without the script the page is as before. A page so old that every row has passed keeps its
+  dated rows.
+- **A beach's sea temperature** (`sea_temp.py`) (**new**). The same script says the line again from the reader's day:
+  "Sea about 11 °C on Fri 11 Dec ... Next days: Sat ...". Every word is the build's.
+
+Looked at and left alone:
+
+- The place page, lists, Plan, Saved, the map and the conditions (rain, air, daylight, water): already the reader's
+  day; conditions are found by date.
+- The provisional water temperature ("Water about 12 °C on 10 Dec: estimated ...") and the rain line on a water page:
+  one dated figure, with no later day to move to.
+- The sites view's opening sentence, "the next five days": a description of the page, not a count of rows.
+- Share pictures, printed signs and the push alerts: made by the build or the Worker, not by these pages. Not checked here.
+
+**"Moderate risk here on Sunday" at Chee Dale** (asked about on 11 December): right, by the decided rule. Today was
+very high from a spill at Buxton, whose water was due to pass by Sunday 03:26 (`now.clears_at`). The next lower day is
+never one before that (levels.js, `backToLow`, 5 November 2026), so Friday (moderate) and Saturday (low) are skipped,
+and the sentence above the pointer gives the time. A reading of the day labels alone gives Friday.
+
 ## The days near a town (11 December 2026)
 
 From a walk of the site as a Sunday dipper near Leeds ([USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md)). Every place near Leeds
@@ -5726,6 +5763,38 @@ Checked: three pages rebuilt from the live build of 10 December with the feed re
 (Bournemouth Pier and Poole Bay; Formby and Liverpool Bay; Bracelet Bay and Scarweather), at 375 px and 1,440 px in
 headless Chrome; the block gone with the browser's clock moved four hours on. Not checked: Safari, a screen reader,
 a reader with scripts off (they see the reading with its time and date).
+
+## The Lab's covers on a place's page, and exhibits 5 and 6 on it (11 December 2026)
+
+Follows "The Research Lab on a place's page, and the places on the Lab (11 December 2026)" above.
+
+- **The nine covers retaken (new).** The 320 px pictures in `lab/assets/covers/` were still the dark ones from 1 Nov and
+  25 Nov, so the route list under "Explore the evidence", the Research page and Accuracy showed a different Lab from
+  the one a click opens (light drawn covers since 8 December). All nine are retaken from the Lab front page as it is
+  now, each cover drawn square with its text hidden. How to retake them is in the Lab's README.
+- **No ink frame round a cover (new, follows 8 December).** A route's cover loses its 1 px ink border and dark fill and
+  takes the card's radius and fill, as the Lab's own covers do. The exhibit number under it is in the text face, not the
+  monospaced one (the same change #889 made on the place sheet, here on the Research and Accuracy pages too).
+- **Exhibit 5 on a place (new).** Every place the sampling-gaps export holds gets a route that leads with its own count:
+  "80 Environment Agency samples here, 2023 to 2026", "59 samples here from a local group, 2023 to 2026, none from the
+  Environment Agency", or "No lab samples held here, 2023 to 2026: one of the gaps". It opens the exhibit on that place.
+- **Exhibit 6 on a place (new).** Every place the overflow ledger traces gets a route that leads with the overflows the
+  forecast counts there and how much of their summed weight the largest carries: "The forecast counts 16 overflows
+  here; the largest carries 15% of their summed weight." One overflow reads "all of its weight rests on it". This is
+  the model's own accounting, so it says "the forecast counts", never a spill or a measurement. No national list or
+  table by company, as decided for exhibit 6.
+- **Their pages list their places (new).** Sampling gaps lists 106 places and the overflow ledger 89, with the same
+  "N places in this exhibit" block as the other exhibits, and the Lab home's saved-places list names both.
+- **Where the routes sit (already decided).** They join the place's Lab sheet or record sheet as #889 placed the other
+  exhibits; no tile of their own, since neither is a reading of the water.
+- **Exhibit 2's places from the spot lists (fix, committed on #889's branch).** #889 first took the places exhibit 2 traces from the repository's copy of
+  its index (106), but the build remakes that export from `spots.csv` and `spots-osm.csv` (118 on 10 December). It now
+  reads those lists, so twelve English places that are in the live exhibit get their link back; the 17 Scottish trial
+  places still get none.
+
+Checked: node tests and the Lab and site pytest set, and a copy of the 10 December live build with this branch's page
+code, Lab and place values, at 375 px and 1,440 px in headless Chrome. Not checked: Safari, an iPhone by eye, a screen
+reader.
 
 ## A place's search by word starts, and a place with no photo at full width (11 December 2026)
 

@@ -12,8 +12,13 @@
 // `Organisers`, so no name here can clash with one of levels.js's.
 const Organisers = (() => {
   const R = typeof module === 'object' && module.exports ? require('./levels.js')
-    : { ORDER, COVER, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, setToday, today, rank, risk, level, dayHeadline, daily, ecoliBand, ecoliUntested, ECOLI_OFF_SAID, poorAdvice,
+    : { ORDER, COVER, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, setToday, today, readerDay, fromDay, rank, risk, level, dayHeadline, daily, ecoliBand, ecoliUntested, ECOLI_OFF_SAID, poorAdvice,
       overflowNames, overflowWhere, companyName, allUpstream, tooFarSaid, WEIGHT_SAID };   // levels.js's globals
+  // The reader's day, as the swimmer pages take it (levels.js, readerDay and fromDay): with the build's date, between
+  // midnight and the next build this page called yesterday "Today" (docs/RELIABILITY-CHECKS-2026-11.md, "Midnight";
+  // these pages were left on the build's day then, and moved on 11 December 2026). Each row keeps its own date.
+  const readerSet = (data, now) => { const built = String(data.generated_at).slice(0, 10), day = R.readerDay(data.generated_at, now);
+    R.setToday(day); for (const x of data.spots || []) R.fromDay(x, day, built); };
   const PAGE_ID = /^[A-Za-z0-9_-]+$/;   // the app and build_site.py use the same rule
   // spotdate.js: the calendar file and the alerts for a date, shared with a plan's outing (outing.js). Asked
   // for when used, so the sites view and the decision record, which load this file for its words, need not load it.
@@ -317,7 +322,7 @@ const Organisers = (() => {
   // ------------------------------------------------------------------ the page
   // A spot and, if chosen, the event day (iso): the forecast for the day, then the overflows.
   function view(s, iso, data, base, now = Date.now(), full) {
-    R.setToday(String(data.generated_at).slice(0, 10));
+    readerSet(data, now);
     const loc = s.location || {}, page = spotHref(s.id), own = PAGE_ID.test(s.id);
     const meta = [cap(s.kind || 'river'), s.source === 'designated' ? 'Environment Agency designated bathing water' : s.source === 'sepa' ? 'SEPA designated bathing water' : null, loc.watercourse ? esc(loc.watercourse) : null].filter(Boolean);
     const links = [`<a href="${esc(page)}">The spot's forecast</a>`, ...(own ? [`<a href="spot/${esc(s.id)}/sign/">A sign to print</a>`] : []),
@@ -377,7 +382,7 @@ const Organisers = (() => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       data = await res.json();
     } catch (e) { sel.innerHTML = '<option value="">The spots could not be loaded</option>'; out.innerHTML = '<p class="notice">The forecasts could not be loaded. Try again later.</p>'; return; }
-    R.setToday(String(data.generated_at).slice(0, 10));
+    readerSet(data, Date.now());
     const spots = (data.spots || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'en-GB'));
     sel.innerHTML = '<option value="">Choose a spot</option>' + spots.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
     sel.disabled = false; date.min = R.today();
