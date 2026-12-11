@@ -5842,3 +5842,26 @@ Checked: Burnsall, Windermere Lakeside YMCA, Port Meadow and Dores (Loch Ness) a
 on the preview server with the live build's data of 10 December and the stops added to each place's file; no console
 errors. `tests/site_preview_getting_there.test.cjs`, `tests/test_getting_there.py`. Not checked: Safari, a screen
 reader, a place with transport notes in its guide by eye (the test holds the pointer's words).
+
+## The Lab's openings stop moving the page, and two counts explained (11 December 2026)
+
+Follows "The prose pages and the Lab, checked against each other" (11 December 2026), which listed these three.
+
+- **Nothing under an exhibit's answer moves when the answer arrives** (**new**). Each exhibit writes its opening
+  (the answer, the lines under it, the picture) from its data after the page has drawn. At 1,440 px that pushed the
+  lines under the answer, and every section after the opening, 200 to 450 px down: a layout shift (CLS) of 0.18 to
+  0.67 on eight of ten exhibits. On a phone the sections start below the screen, so nothing visible moved. Now
+  lab.css keeps those parts laid out but hidden until `LAB.answer` or `LAB.failed` marks the page ready, and they
+  then appear in place. If no script runs, a 4 s animation shows them anyway. The front page has no answer and is
+  unchanged. Exhibits 6 and 7 drew their opening's map after the answer, which grew the opening again. They now
+  fetch the map's outline with their file, so both are drawn in one pass. Rendering the openings in the build was
+  the other way. It was not chosen because each answer is worked out by the page's own script from its data file,
+  and the build would need to run ten exhibits' scripts in Node.
+- **Exhibit 3 says why it counts 1,537 samples at 32 bathing waters** (**new**). The Accuracy and Method pages give
+  the site's model as fitted on 1,502 samples at 31 (`data/processed/ecoli_model.json`). Both are right. Exhibit 3's
+  estimates are the concentration study's rebuild from the files as they stood on 30 October 2026, which held more
+  samples (`docs/CONCENTRATION-STUDY-2026-11.md`, "The study rows", where the cause, a larger archived-rain cache, is
+  marked inferred). The opening now says so in one sentence. A test checks its two figures against the model file.
+- **Exhibit 1 says which sites have no reading** (**new**). The opening counts 2,097 clear readings at 49 sites. The
+  picker counted 55 sites on 48 water bodies. The six others are too small for the satellite's 20 m pixels
+  (`coverage.too_small`), and the picker now says "6 too small for a reading".
