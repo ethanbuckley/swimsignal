@@ -5991,7 +5991,8 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
     ups = read("the upgrade notes", lambda: read_upgrades(upgrades or UPGRADES), {})
     drys = read("the dry-weather counts", lambda: read_dry_weather(dry or DRY_WEATHER), {})
     spill = orec.spill_lengths(lengths or SPILL_DURATIONS)
-    as_of = (generated or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").strftime("%-d %b %Y, %H:%M")
+    generated = generated if generated is not None else pd.Timestamp.now(tz="Europe/London")
+    as_of = generated.tz_convert("Europe/London").strftime("%-d %b %Y, %H:%M")
     template = orec.TEMPLATE.read_text()
     for oid, o in found.items():
         company = o["row"].get("company")
@@ -6001,7 +6002,7 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
         (site / "overflow" / oid / "index.html").write_text(with_counter(with_phone_nav(orec.site_page(
             oid, o, MARK, returns=returns_by.get(oid), record=record_by.get(oid), actions=None if actions is None else actions.get(oid, []),
             upgrade=u if u and u.get("company") == company else None, dry=d if d and d.get("company") == company else None,
-            lengths=spill, root=root, as_of=as_of, template=template)), token))
+            lengths=spill, root=root, as_of=as_of, template=template, generated=generated)), token))
     return sorted(found)
 
 
