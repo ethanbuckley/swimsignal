@@ -48,7 +48,13 @@ def near(group: str, key: str, doc: dict | None = None) -> dict | None:
     items = doc["items"]
     out = {kind: [{**{k: v for k, v in items[i].items() if k != "kind"}, "m": m} for i, m in got.get(kind) or []
                   if i in items] for kind in ("toilets", "parking")}
-    return out if out["toilets"] or out["parking"] else None
+    # Getting in (DESIGN.md, "Accessible toilets and disabled parking from OpenStreetMap"): only where mapped.
+    for kind in ("wc", "badge", "edge"):
+        got_k = [{**{k: v for k, v in items[i].items() if k != "kind"}, "m": m, **({"bay": True} if items[i]["kind"]
+                  == "bay" else {})} for i, m in got.get(kind) or [] if i in items]
+        if got_k:
+            out[kind] = got_k
+    return out if any(out.get(k) for k in ("toilets", "parking", "wc", "badge", "edge")) else None
 
 
 def attach(results: list[dict], path: Path = FILE) -> dict:
@@ -110,6 +116,68 @@ def rows(got: dict) -> list[str]:
             what = _what(kind, x)
             out.append(f'{name}, {distance(x["m"])}{", " + escape(what) if what else ""}. {map_link(x)}')
     return out
+
+
+# Getting in (DESIGN.md, "Accessible toilets and disabled parking from OpenStreetMap", 11 December 2026). What is
+# mapped is said as mapped; a gap is never said as "not accessible", since most toilets and car parks carry no tag.
+ACCESS_CAVEAT = ("As mapped by volunteers, not checked. Most toilets and car parks have no access mapped at all, so one "
+                 "missing here may still be there. Nothing here says whether the way from the road to the water's edge "
+                 "is step-free.")
+EDGE_SAID = {"yes": "mapped as wheelchair accessible", "designated": "mapped as wheelchair accessible",
+             "limited": "mapped as partly wheelchair accessible", "no": "mapped as not wheelchair accessible"}
+
+
+def spaces_said(x: dict) -> str:
+    """"4 disabled spaces" from a car park's capacity:disabled, "disabled spaces" for "yes", "a disabled bay" for a
+    bay mapped on its own."""
+    if x.get("bay"):
+        return "a disabled bay"
+    v = str(x.get("capacity:disabled") or "").strip()
+    return ("1 disabled space" if v == "1" else f"{int(v)} disabled spaces") if v.isdigit() else "disabled spaces"
+
+
+def access_face(got: dict) -> tuple[str, str, str] | None:
+    """(label, figure, line) for the getting-in tile's face: the nearest accessible toilet leads, then the nearest
+    disabled parking; None when neither is mapped (no tile)."""
+    w, b = (got.get("wc") or [None])[0], (got.get("badge") or [None])[0]
+    if not w and not b:
+        return None
+    park = (f"Disabled parking {distance(b['m'])}: {spaces_said(b)}." if b else
+            "No disabled parking mapped within 1 km.")
+    if w:
+        return "Accessible toilet", distance(w["m"]), f"{park} As mapped, not checked."
+    return "Disabled parking", distance(b["m"]), (f"{_cap(spaces_said(b))}. No accessible toilet mapped within 1 km. "
+                                                  "As mapped, not checked.")
+
+
+def _cap(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+
+def access_rows(got: dict) -> list[str]:
+    """The getting-in sheet's lines: the accessible toilet, the disabled parking, then any beach or slipway's tag."""
+    out = []
+    for x in got.get("wc") or []:
+        out.append(f'Accessible toilet: {escape(x["name"]) + ", " if x.get("name") else ""}{distance(x["m"])}, '
+                   f'mapped wheelchair {"designated" if x.get("wheelchair") == "designated" else "accessible"}. '
+                   f'{map_link(x)}')
+    for x in got.get("badge") or []:
+        out.append(f'Disabled parking: {escape(x["name"]) + ", " if x.get("name") else ""}{distance(x["m"])}, '
+                   f'{spaces_said(x)}. {map_link(x)}')
+    for x in got.get("edge") or []:
+        said = EDGE_SAID.get(x.get("wheelchair"), f'wheelchair: {escape(x.get("wheelchair", ""))}')
+        what = f'{escape(x["name"])} ({escape(x["what"])})' if x.get("name") else escape(_cap(x["what"]))
+        out.append(f'{what}, {distance(x["m"])}, {said}. {map_link(x)}')
+    return out
+
+
+def access_sheet(got: dict) -> list[str]:
+    """A water page's getting-in sheet: the lines, what the map does not say, and the credit."""
+    return ['<ul class="lines">' + "".join(f"<li>{x}</li>" for x in access_rows(got)) + "</ul>",
+            f"<p>The nearest public toilet mapped as wheelchair accessible and the nearest disabled parking within "
+            f"1 km, in a straight line. {escape(ACCESS_CAVEAT)}</p>",
+            f'<p class="small">Mapped by OpenStreetMap: <a href="{COPYRIGHT}">{escape(CREDIT)}</a>, '
+            f'<a href="{ODBL}">ODbL</a>.</p>']
 
 
 def sheet(got: dict) -> list[str]:

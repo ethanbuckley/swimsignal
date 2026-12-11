@@ -6444,6 +6444,135 @@ Checked: Porthmeor from the test fixture with the clock at 10:00 UTC on 11 Decem
 headless Chrome, face and sheet, no script errors. `tests/test_daylight.py`, `tests/test_water_tiles.py`. Not
 checked: Safari, a screen reader, all 906 pages from a live build.
 
+## Focus that leaves a sheet shuts it (11 December 2026)
+
+A keyboard check of a place's page and a water's page, at 375 px and 1,440 px in headless Chrome over the 11 December
+17:22 build. Opening a tile by Enter put focus on Close, and Escape shut the sheet and returned focus to the tile, as
+decided ("The app look", 8 December 2026). But Tab past the sheet's last control went on to the tiles and links of the
+page under it: 23 stops in a row on River Dart, Sharrah Pool and 24 on Weston-super-Mare Uphill Slipway, every one
+hidden by the sheet or its dimmed page. A keyboard user could not see where they were.
+
+- **New.** Focus that moves out of an open sheet shuts it, on a place's page (`preview/app.js`) and a water's page
+  (`water_tiles.SCRIPT`). It is the keyboard's "click outside", which already shut it. Shift+Tab from Close to the
+  sheet's own tile shuts it too. A click on the tile is left to the click handler, which shuts it as before.
+- **Already decided, kept.** A sheet is a section with a heading button, not a dialog. Focus is not held inside it.
+  Escape, Close and a click outside still shut it, and focus still goes back to the tile.
+
+Checked in headless Chrome at 375 px and 1,440 px, with this branch's script over the live pages: after the sheet's
+last control, the next Tab lands on the next tile with the sheet shut. Not checked: Safari, VoiceOver, a real phone.
+
+## The day picker's unselected days, darker for contrast (11 December 2026)
+
+A contrast check of the swimmer pages against WCAG AA, computed from the design tokens in headless Chrome over the
+11 December 17:22 build. One text failed: on the home page, Plan, an area and Saved, the day picker's unselected days
+("Sat", "12") were muted `#56666f` on the track, 12% ink over the page, which is 4.27:1. Body text needs 4.5:1.
+
+- **Fixed (new).** Those two words take the darker grey the site already uses for a missing level's words, `--k-na`
+  `#4f5a62`: 5.07:1 on the track. The selected day keeps ink on white. The track, the sizes and the weights are
+  unchanged.
+- **Already decided, kept.** Muted text is 5.4:1 on the page ("The app look", 8 December 2026). That figure was for
+  the page; the track is darker than the page, which is where it fell short.
+
+Everything else the check reached passed: the level words on tiles and in the river's top-down grid, the day strip,
+the conditions, the water pages' tiles and sheets, at 375 px and 1,440 px. Text over photos was not checked.
+`tests/site_preview.test.cjs` computes the ratio from the tokens.
+
+## A place's tiles keep their gap on a phone and a tablet (11 December 2026)
+
+At 375 px, Behind the level, Upstream and a river's new "from the top down" tile sat edge to edge on a place's page,
+while every other tile had 12 px between them (River Dart, Sharrah Pool, 11 December 17:22 build). From 620 to 959 px
+every tile on the page touched the next. The cause is the 5 December rule that set a section's top margin to 0 when
+sections were headings under rules; since tiles (8 December), that rule left them touching wherever the other gaps did
+not reach.
+
+- **Fixed (new).** Under 960 px each tile after the first has 12 px above it, the gap the phone already used between
+  the others. Elsewhere's sheet, which takes no room, is left out. From 960 px the tiles are a flex row with its own
+  16 px gap, unchanged.
+- **Already decided, kept.** Tiles at 18 px corners, no shadow ("The app look", 8 December 2026).
+
+Checked in headless Chrome over the live build with this stylesheet, at 375, 768 and 1,440 px, on River Dart, Sharrah
+Pool and Ribble at Stainforth Force: every gap under 960 px is 12 px, and 1,440 px is as before.
+
+## The river's top-down grid is a named table (11 December 2026)
+
+A screen reader check of "River Dart from the top down" through Chrome's accessibility tree (`Accessibility.getFullAXTree`)
+over the 11 December 17:22 build. The grid already reads well: a table, each place a row header, each day a column
+header ("Show Saturday 12 December"), and each cell the full words ("Saturday 12 December: moderate risk"), with the
+short word and the colour mark hidden from it (**already decided**, "A river from the top down"). One gap: the table had
+no name, so a reader moving by tables heard only "table".
+
+- **Fixed (new).** The table is named by its sheet's heading (`aria-labelledby="riverdays-h"`): "River Dart from the
+  top down, table". Nothing on screen changes.
+
+Also checked and passing, nothing changed: a place's day strip (each day a link named "Friday 11 December: moderate
+risk", the day shown marked current), the days near a town on an area page (each day "Show the list for ..."), and the
+water pages' tiles (each a heading holding a button that says whether it is open). Not checked: VoiceOver or NVDA
+themselves, Safari.
+
+## Accessible toilets and disabled parking from OpenStreetMap (11 December 2026)
+
+Idea 15 in [USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md), "Step-free and easy entry", for disabled swimmers and families
+with young children. It builds on "Toilets and car parks from OpenStreetMap" (11 December 2026): the same file, script
+and credit. Code: `scripts/make_amenities.py` (the `wc`, `badge` and `edge` keys), `src/dipcast/amenities.py`
+(`access_face`, `access_sheet`), `water_tiles.access_tile`, and `preview/app.js` (`accessSaid`, `accessHtml`).
+
+- **An "Accessible toilet and parking" tile** (**new**). On a place's page it follows "Toilets and parking"; on every
+  water's page it follows that tile too. It leads with the nearest public toilet mapped as wheelchair accessible, then
+  the nearest disabled parking: "Accessible toilet 430 m", "Disabled parking 350 m: 4 disabled spaces. As mapped, not
+  checked." With no accessible toilet mapped, the parking leads and the line says none is mapped. Neither mapped: no
+  tile.
+- **A gap is never "not accessible"** (**new**, following "a gap on the map is not a gap on the ground" in the toilets
+  section). Most toilets and car parks carry no access tag, so the sheet says: "As mapped by volunteers, not checked.
+  Most toilets and car parks have no access mapped at all, so one missing here may still be there. Nothing here says
+  whether the way from the road to the water's edge is step-free." The face never says a place lacks access.
+- **Kept apart from the nearest three** (**new**). The toilets tile keeps the three nearest of each kind. The nearest
+  accessible toilet is often a fourth or fifth, so the script keeps it on its own (`wc`), and the nearest disabled
+  parking (`badge`) the same way.
+- **What counts** (**new**). An accessible toilet: a public toilet (the toilets tile's rule) tagged wheelchair=yes or
+  designated. Disabled parking: a public car park with capacity:disabled above 0 or "yes", or a disabled bay
+  (parking_space=disabled) not mapped private. A bay drawn on its own says "a disabled bay"; a car park with a number
+  says "4 disabled spaces". "Disabled parking", not "Blue Badge": the Republic's permit has another name.
+- **At the water** (**new**, in the sheet only): a beach, slipway, bathing place or swimming area within 500 m that
+  carries a wheelchair tag (yes, limited or no), said as mapped ("mapped as partly wheelchair accessible"). A slipway
+  with no tag is not listed: a slipway is not step-free by being a slipway, and some are steep or weeded.
+- **No tile without the toilets tile's guide rule** (**new**). The toilets tile gives way to a verified guide note on
+  parking or toilets. This one does not: the guide holds nothing on access yet.
+- **No filter or search line yet** (**new**, a decision not to build). See the counts below.
+- **The query** (**new**). One polite cut through Overpass, 20 points a query (40 timed out), 53 queries, 12 s
+  apart. `--access-only` asks only for toilets with a wheelchair tag, car parks with capacity:disabled, disabled bays
+  and tagged beaches and slipways, and adds those keys to the file, leaving the morning's toilets and car parks as
+  they were. `--raw` keeps each answer, so a rerun after a timeout goes on from where it stopped.
+
+### Coverage: places only, so far
+
+On the evening of 11 December the public server (overpass-api.de) answered 502s and timeouts, then said this
+machine's queries are banned. The ban may come from all the sessions on this machine, not this cut alone. No
+further query was sent. The answers already saved cover the first 120 of the 141 places (6 queries), and no water.
+Those 120 places have the keys; the other 21 places and all 906 waters have none, so they show no tile, the same as
+a place where nothing is mapped. The water page's tile is built and tested but shows nowhere until the cut is
+finished. Finishing it needs another Overpass server or a local one (Ethan).
+
+What the 120 places have within reach:
+
+- An accessible toilet within 1 km: 44. Disabled parking within 1 km: 29. Either: 54 (45%). Both: 19.
+- A beach, slipway, bathing place or swimming area with a wheelchair tag within 500 m: 0. In an earlier wider pull
+  round the first 60 places there were 37 slipways, 21 beaches, 5 swimming areas and a bathing place within 500 m,
+  and not one carried a wheelchair tag. Three paths had ramp:wheelchair=yes. So "At the water" will almost never
+  show, and the map cannot answer "can I get in here step-free".
+- Of the 1,365 public toilets in the morning's cut, 577 are tagged wheelchair yes or designated, 99 no, 42 limited
+  and 645 carry no tag. About half have no tag at all, which is why a gap is never said as "not accessible".
+
+**No filter or search line** (**new**, a decision not to build yet). A filter "Accessible toilet within 1 km" would
+hide more than half the places, many of which will have one that nobody has tagged. That reads as "these are not
+accessible", the claim this tile is careful never to make. Waters have no data yet. Reconsider when the cut covers
+the waters, and only as a line that says what is mapped, not as a filter that hides places.
+
+Checked: `tests/test_amenities.py` and `tests/site_preview_amenities.test.cjs`; Wallingford Beach in a local preview
+(scripts/preview_redesign.py, the live forecast of 11 December 17:29 with this branch's file for that place) at
+375 px and 1,440 px, the tile and its sheet: "Accessible toilet 260 m. Disabled parking 250 m: 4 disabled spaces.
+As mapped, not checked." There the guide has a verified parking note, so "Toilets and parking" is not shown and this
+tile is. Not checked: a water page in a browser (no water has the keys yet), Safari, a screen reader.
+
 ## An area's places alone on their water fill the card rows (11 December 2026)
 
 On an area's page each place alone on its water had a list of its own, so it took a row by itself: one card to a row,

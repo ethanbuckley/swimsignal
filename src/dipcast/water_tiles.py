@@ -249,11 +249,23 @@ def amenities_tile(site_id: str) -> str:
     """Public toilets and car parks within 1 km, from OpenStreetMap (amenities.py): the nearest toilets lead, then the
     nearest car park. Nothing mapped: no tile, since a gap on the map is not a gap on the ground."""
     got = amenities.near("waters", site_id)
-    if not got:
+    if not got or not (got.get("toilets") or got.get("parking")):
         return ""
     label, value, line = amenities.face(got)
     face = _words(f'{escape(label)} {escape(value).replace(" ", "&nbsp;")}') + _say(escape(line))   # "150 m" on one line
     return tile("toilets", "Toilets and parking", face, amenities.sheet(got))
+
+
+def access_tile(site_id: str) -> str:
+    """The nearest accessible toilet and disabled parking within 1 km, as mapped in OpenStreetMap (amenities.py), with
+    any beach or slipway's wheelchair tag in the sheet. Neither mapped: no tile, since most places carry no tag."""
+    got = amenities.near("waters", site_id)
+    said = amenities.access_face(got) if got else None
+    if not said:
+        return ""
+    label, value, line = said
+    face = _words(f'{escape(label)} {escape(value).replace(" ", "&nbsp;")}') + _say(escape(line))
+    return tile("access", "Accessible toilet and parking", face, amenities.access_sheet(got))
 
 
 def rating_tile(site: dict, snapshot: dict, extra: list[str]) -> str:
@@ -453,7 +465,7 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
     out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), high_water_tile(gauge, gauge_far, nation, now),
            stream_tile(site["id"], now), daylight_tile(at, now), rain, spills,
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
-           amenities_tile(site["id"]),
+           amenities_tile(site["id"]), access_tile(site["id"]),
            record, latest]
     return view, '<div class="wt-grid">\n' + "\n".join(x for x in out if x) + "\n</div>"
 
@@ -501,14 +513,14 @@ def credits_seen(grid: str) -> list[str]:
     if 'id="lifeguards"' in grid:
         out.append('<p class="small">RNLI lifeguard units: contains Open Data licensed under the '
                    f'<a href="{lifeguards.LICENCE}">GIS Open Data Licence</a>.</p>')
-    if 'id="toilets"' in grid:
+    if 'id="toilets"' in grid or 'id="access"' in grid:
         out.append(f'<p class="small">Toilets and car parks: <a href="{amenities.COPYRIGHT}">{amenities.CREDIT}</a>, '
                    f'<a href="{amenities.ODBL}">ODbL</a>.</p>')
     return out
 
 
 # The tiles' script: a button for each tile's name, one sheet open at a time (Escape, Close and a tap outside shut it,
-# and focus goes back to the tile), the day's sea temperature, the next high water and the tide's stream on the
+# and focus goes back to the tile; focus that leaves the sheet, Tab past its last control, shuts it too), the day's sea temperature, the next high water and the tide's stream on the
 # reader's clock, and a tile named in the address opened. Times are UK time, as the page's are.
 SCRIPT = """<script>(() => {
   const tiles = [...document.querySelectorAll('section.wt')]; if (!tiles.length) return;
@@ -532,6 +544,8 @@ SCRIPT = """<script>(() => {
     if (open && (e.target.closest('.sheet-x') || !e.target.closest('.wt-body'))) { const r = shut(); if (r) r.focus(); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { const r = shut(); if (r) r.focus(); } });
+  document.addEventListener('focusin', e => { const t = e.target; if (!open || !t || t === open) return;
+    const own = open.querySelector('.wt-h'); if (t === own ? t.matches(':focus-visible') : !open.contains(t)) shut(); });
   const sea = document.getElementById('sea');
   if (sea && sea.dataset.seaDays) { const d = JSON.parse(sea.dataset.seaDays).find(x => x[0] === today);
     if (d) { sea.querySelector('.fig').textContent = d[1] + ' \\u00b0C'; sea.querySelector('[data-today]').textContent = 'Today'; } }

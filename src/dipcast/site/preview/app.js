@@ -1325,7 +1325,7 @@ function riverHtml(s, day) {
   const row = r => `<tr${r.here ? ' class="here"' : ''}><th scope="row">${r.here ? `<b>${esc(r.name)}</b> <span class="rs-here">this place</span>` : `<a href="${link({ id: r.id, day })}">${esc(r.name)}</a>`}</th>${r.cells.map(cell).join('')}</tr>`;
   return `<section class="riverdays" id="riverdays" aria-labelledby="riverdays-h"><h2 id="riverdays-h">${esc(R.river)} from the top down</h2>
     <p class="sec-lede">The risk from sewage spills at the ${R.rows.length} places on the ${esc(riverShort(R.river))} that the river's route links, from the top down, on each of the next ${R.days.length} days. A day's name shows that day on this page.</p>
-    <div class="rs-wrap"><table class="rs-table"><thead><tr><th scope="col"><span class="sr">Place</span></th>${head}</tr></thead><tbody>${R.rows.map(row).join('')}</tbody></table></div>
+    <div class="rs-wrap"><table class="rs-table" aria-labelledby="riverdays-h"><thead><tr><th scope="col"><span class="sr">Place</span></th>${head}</tr></thead><tbody>${R.rows.map(row).join('')}</tbody></table></div>
     <p class="meta">Each row is the forecast at that place, not along the water between them. Just below an overflow that is spilling, the water between two places can be worse than at either one.${R.left.length ? ` Not in this order, because the route data does not link ${R.left.length === 1 ? 'it' : 'them'} to these: ${R.left.map(esc).join('; ')}.` : ''} Low risk is the forecast for sewage pollution, not a safety check.</p></section>`;
 }
 function nearbyHtml(s, day) {
@@ -1553,7 +1553,7 @@ function amenitiesSaid(s) {
   return `<span class="fig-k">${t ? 'Toilets' : 'Car park'}</span><span class="fig">${v}<small>${u}</small></span><span class="say">${t ? park : `${p.name ? esc(p.name) + '. ' : ''}No toilets mapped within 1 km.`} As mapped, not checked.</span>`;
 }
 function amenitiesHtml(s) {
-  const a = amenitiesOf(s); if (!a || s.unlisted || guideHasAmenity(s)) return '';
+  const a = amenitiesOf(s); if (!a || s.unlisted || guideHasAmenity(s) || !((a.toilets || []).length || (a.parking || []).length)) return '';
   const rows = [['toilets', 'Toilets'], ['parking', 'Car parks']].filter(([k]) => (a[k] || []).length)
     .map(([k, head]) => `<div><dt>${head}</dt>${a[k].map(x => { const what = amenityWhat(k, x);
       return `<dd>${x.name ? esc(x.name) : k === 'parking' ? 'Car park' : 'Toilets'}, ${awaySaid(x.m)}${what ? `, ${what}` : ''}. ${mapLink(x)}</dd>`; }).join('')}</div>`).join('');
@@ -1561,6 +1561,35 @@ function amenitiesHtml(s) {
     <p class="sec-lede">Public toilets and car parks within 1 km, nearest first, in a straight line from where this place is marked.</p>
     <dl class="facts">${rows}</dl>
     <p class="meta">A mapped toilet may be closed in winter, or gone, and a car park may charge or close: check before you rely on one. A straight line is not a route.</p>
+    <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
+}
+// Accessible toilet and parking (docs/DESIGN.md, "Accessible toilets and disabled parking from OpenStreetMap",
+// 11 December 2026): the nearest toilet mapped as wheelchair accessible and the nearest disabled parking within 1 km
+// (amenities.wc, .badge), and any beach or slipway's wheelchair tag (.edge). As mapped, not checked; a gap is never
+// "not accessible". Shown whether or not the guide has a parking note: the guide holds nothing on access yet.
+const ACCESS_CAVEAT = 'As mapped by volunteers, not checked. Most toilets and car parks have no access mapped at all, so one missing here may still be there. Nothing here says whether the way from the road to the water’s edge is step-free.';
+const EDGE_SAID = { yes: 'mapped as wheelchair accessible', designated: 'mapped as wheelchair accessible', limited: 'mapped as partly wheelchair accessible', no: 'mapped as not wheelchair accessible' };
+const spacesSaid = x => { if (x.bay) return 'a disabled bay'; const v = String(x['capacity:disabled'] || '').trim();
+  return /^\d+$/.test(v) ? (v === '1' ? '1 disabled space' : `${Number(v)} disabled spaces`) : 'disabled spaces'; };
+function accessSaid(s) {
+  const a = amenitiesOf(s); const w = a && (a.wc || [])[0], b = a && (a.badge || [])[0]; if (!w && !b) return '';
+  const [v, u] = awayM((w || b).m);
+  const line = w ? (b ? `Disabled parking ${awaySaid(b.m)}: ${spacesSaid(b)}.` : 'No disabled parking mapped within 1 km.')
+    : `${capFirst(spacesSaid(b))}. No accessible toilet mapped within 1 km.`;
+  return `<span class="fig-k">${w ? 'Accessible toilet' : 'Disabled parking'}</span><span class="fig">${v}<small>${u}</small></span><span class="say">${line} As mapped, not checked.</span>`;
+}
+function accessHtml(s) {
+  const a = amenitiesOf(s); if (!a || s.unlisted || !((a.wc || []).length || (a.badge || []).length)) return '';
+  const named = x => x.name ? `${esc(x.name)}, ` : '';
+  const rows = [
+    ['Accessible toilet', (a.wc || []).map(x => `${named(x)}${awaySaid(x.m)}, mapped wheelchair ${x.wheelchair === 'designated' ? 'designated' : 'accessible'}. ${mapLink(x)}`)],
+    ['Disabled parking', (a.badge || []).map(x => `${named(x)}${awaySaid(x.m)}, ${spacesSaid(x)}. ${mapLink(x)}`)],
+    ['At the water', (a.edge || []).map(x => `${x.name ? `${esc(x.name)} (${esc(x.what)})` : esc(capFirst(x.what))}, ${awaySaid(x.m)}, ${EDGE_SAID[x.wheelchair] || `wheelchair: ${esc(x.wheelchair)}`}. ${mapLink(x)}`)],
+  ].filter(([, v]) => v.length);
+  return `<section class="theplace amenities" id="access" aria-labelledby="access-h"><h2 id="access-h">Accessible toilet and parking</h2>
+    <p class="sec-lede">The nearest public toilet mapped as wheelchair accessible and the nearest disabled parking within 1 km, in a straight line from where this place is marked.</p>
+    <dl class="facts">${rows.map(([k, v]) => `<div><dt>${k}</dt>${v.map(x => `<dd>${x}</dd>`).join('')}</div>`).join('')}</dl>
+    <p class="meta">${ACCESS_CAVEAT}</p>
     <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
 }
 // Your swims: how many this device has logged here, and the last. Read from the journal each time it is drawn.
@@ -1611,6 +1640,7 @@ function placeHtml() {
     ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s))}
     ${s.unlisted ? '' : foldSec(getThereHtml(s), 'getthere', getThereSaid(s))}
     ${s.unlisted || !amenitiesHtml(s) ? '' : foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s))}
+    ${s.unlisted || !accessHtml(s) ? '' : foldSec(accessHtml(s), 'access', accessSaid(s))}
     ${logHtml(s)}
     ${foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))}
     ${foot()}
@@ -2031,6 +2061,15 @@ app.addEventListener('click', e => {
   if (a.dataset.day) { e.preventDefault(); setDay(a.dataset.day); return; }
   if (a.dataset.planNew !== undefined) planNew = true;   // "Plan a swim here": started here, not opened from a link
   e.preventDefault(); leftAt.set(location.pathname + location.search, { y: window.scrollY, href: a.getAttribute('href') }); history.pushState(null, '', a.getAttribute('href')); draw({ focus: true });
+});
+// Focus that leaves an open sheet shuts it, as a click on the dimmed page beside it does (11 December 2026). Without
+// this, Tab past the sheet's last control went on through the page under the sheet and its dimmed page, out of sight.
+// The section itself, focused by a link to it, keeps it open; so does a click on its own tile (not :focus-visible),
+// which the click handler then shuts.
+document.addEventListener('focusin', e => {
+  const sec = document.querySelector('section.sec[data-sec].open'), t = e.target; if (!sec || !t || t === sec) return;
+  const own = sec.querySelector('.sec-h');
+  if (t === own ? t.matches(':focus-visible') : !sec.contains(t)) shutSec(sec);
 });
 // A link to a part of this page ("#main", the skip link): with a <base> the browser would read it as a link to the
 // opening, so it is followed here.
