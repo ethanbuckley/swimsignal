@@ -5961,5 +5961,9 @@ USEFUL-IDEAS idea 8. A beach's tide times now run for the build's day and the fo
 
 **Checked:** `tests/test_tide_gauge.py` covers the six days, five shown and one hidden, and checks that a day's times
 do not depend on the day they are worked out. A second test holds `docs/tide-times/leads.json` to the bar at every
-lead. The water page and tile tests pass. **Not checked:** a built water page in a browser. The sheet is a list, and
-five rows instead of two were not looked at on a phone.
+lead. The water page and tile tests pass. Sandwich Bay (tiles, Dover gauge) and An Trá Mór (Irish prose page, Galway
+Port gauge) were rebuilt from the live build of 10 December and seen at 375 px and 1,440 px in headless Chrome, with
+the clock at 23:10, 23:30 and 09:00 UTC and on 15 December at 16:00. Before midnight the sheet shows Thursday to
+Monday with Tuesday hidden. At 09:00 Thursday has gone and Tuesday shows. On the 15th only Tuesday is left and the
+tile says Passed. The tile read "00:00 tomorrow" at 23:30 and "12:15 today" at 09:00. No script errors, no sideways
+scroll. **Not checked:** Safari, an iPhone by eye, a screen reader.
