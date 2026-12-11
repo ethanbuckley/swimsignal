@@ -339,14 +339,14 @@ def cmd_build(out: Path, work: Path) -> dict:
                                                          "air": _folder_hash(out / "air")}
     rows, counts = all_rows(out, with_result=False)
     rows = rows[rows["cell"].isin(plan["cells"])].reset_index(drop=True)
-    recs = []
-    air_err = []
+    recs, air_err, elevs = [], [], {}
     for cell, g in rows.groupby("cell"):
         air = load_air(out, cell)
         if air is None:
             continue
         air = air.sort_values("time").reset_index(drop=True)
         elev = float(air["elevation_m"].iloc[0])
+        elevs[cell] = elev
         perfect = air[["time"]].assign(air_c=air["lead0"].to_numpy(float))
         perfect_daily = wt.daily_air(perfect)
         frames: dict = {}
@@ -391,7 +391,13 @@ def cmd_build(out: Path, work: Path) -> dict:
     assert after == shared, "a shared input changed"
     cols = [f"est{k}" for k in LEADS] + [f"pers{k}" for k in LEADS[1:]]
     full = est[cols].notna().all(axis=1)
-    meta = {"statement_commit": STATEMENT_COMMIT, "frozen": {str(p.relative_to(REPO)): h for p, h in FROZEN.items()},
+    # the cell elevation from these answers against the model test's, where the test had the cell
+    ft = pd.read_parquet(PRIVATE / "work" / "features.parquet", columns=["cell", "elevation"]).drop_duplicates("cell")
+    both = pd.Series(elevs, name="new").to_frame().join(ft.set_index("cell")["elevation"], how="inner")
+    meta_elev = {"cells_compared": int(len(both)), "max_abs_diff_m": float((both["new"] - both["elevation"]).abs().max())
+                 if len(both) else None}
+    meta = {"statement_commit": STATEMENT_COMMIT, "elevation_check": meta_elev,
+            "frozen": {str(p.relative_to(REPO)): h for p, h in FROZEN.items()},
             "inputs": shared, "inputs_unchanged": True, "rows_in_cells": int(len(est)), "rows_complete": int(full.sum()),
             "by_set": {f"{s}/{t}": [int(((est.season == s) & (est.type == t)).sum()),
                                     int((full & (est.season == s) & (est.type == t)).sum())]
