@@ -365,7 +365,9 @@ def test_each_nations_card_says_the_estimate():
     assert water_line({"water_temp_est": est}).endswith("at this water's square, not measured. Provisional: not yet checked in these months")
     summer = {**est, "date": "2026-07-14", "typical_c": 1.93}
     assert "typical error 1.9 °C at lakes in a summer test" in water_line({"water_temp_est": summer})
-    assert wales._water({"water_temp_est": est}).startswith("<br>Water about 12 °C on 31 Oct")
+    # a line of its own, not after a break in the sample's line, which shared one row on the water's page (11 Dec 2026)
+    assert len(wales._water({"water_temp_est": est})) == 1 and wales._water({"water_temp_est": est})[0].startswith("Water about 12 °C on 31 Oct")
+    assert wales._water({}) == []
     assert scotland._water({}) == ""
     for mod in (ireland, northern_ireland):
         # the row's lines, which the coverage page and the water's own page both print (card_lines, 4 Dec 2026)
