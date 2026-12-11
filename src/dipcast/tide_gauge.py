@@ -28,7 +28,10 @@ FILE = Path(__file__).resolve().parents[2] / "data" / "raw" / "tide_gauges.json"
 REACH_KM = 20 * 1.609344      # 20 miles, the reach Plan a swim and Nearby already use
 WITHHOLD_KM = 15.0            # tide-v1: a failing gauge withholds the item from beaches within 15 km
 ROUND_MIN = 5
-DAYS = 2
+SHOWN = 2   # days on the page: the build's day and the next
+# One day more than is shown, hidden: after midnight, until the next build, the page's script (water_pages.DAY_SCRIPT)
+# drops the build's day, which has passed, and shows this one, so the reader still sees two days from their own.
+DAYS = SHOWN + 1
 ZONES = {"ireland": ZoneInfo("Europe/Dublin")}
 UK = ZoneInfo("Europe/London")
 CREDIT = ('Sea model: generated using E.U. Copernicus Marine Service Information; '
@@ -121,7 +124,8 @@ def section(chosen: dict | None, distance: str, nation: str, now: datetime) -> l
     for d, found in times(g, items, now.astimezone(zone).date(), zone):
         parts = [f"{'high' if k == 'high' else 'low'} water about {_list(found[k])}" for k in items if found[k]]
         if parts:
-            rows.append(f"<li>{_day(d)}: {'; '.join(parts)}</li>")
+            hide = " hidden" if len(rows) >= SHOWN else ""
+            rows.append(f'<li data-day="{d.isoformat()}"{hide}>{_day(d)}: {"; ".join(parts)}</li>')
     if not rows:
         return []
     hi, lo = g["high"], g["low"]
@@ -139,5 +143,5 @@ def section(chosen: dict | None, distance: str, nation: str, now: datetime) -> l
     return ['<h2 id="tide-times">Tide times at the nearest gauge</h2>',
             f"<p>At the {escape(g['name'])} tide gauge, {distance} of this beach. These are the gauge's times, not this "
             "beach's.</p>",
-            '<ul class="lines">' + "".join(rows) + "</ul>",
+            f'<ul class="lines" data-days="{SHOWN}">' + "".join(rows) + "</ul>",
             f'<p class="small">{note} {READINGS[g["network"]]} {CREDIT}</p>']
