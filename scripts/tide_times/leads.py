@@ -1,5 +1,5 @@
 """Tide times for five days, not two: does high and low water hold as well three, four and five days ahead?
-(docs/TIDE-TIMES-2026-12.md, "Days 3 to 5, 12 December 2026"; DESIGN.md, "Tide times at the nearest gauge").
+(docs/TIDE-TIMES-2026-12.md, "Days 3 to 5, 11 December 2026"; DESIGN.md, "Tide times at the nearest gauge").
 
     python scripts/tide_times/leads.py fetch --out "$SCRATCH/tide-leads" --meta "$HOME/dipcast-scratch/tide-times/meta"
     python scripts/tide_times/leads.py score --gaps "$HOME/dipcast-scratch/tide-times/gauges-gaps" \

@@ -306,7 +306,7 @@ const COVERAGE_LINE = '<p class="meta coverage-line">Beaches, and waters in Wale
 // row a day: the places within reach as a strip of their levels that day, how many are at low risk, and the nearest of
 // them with that day's weather there. A day's name shows the list for that day; a place's name opens it on that day.
 // The strip is a glance: the words beside it carry the count, and each place's own level is in the list under it.
-// The same tile on Plan and on an area's page (12 December 2026; DESIGN.md, "The days near a town, on Plan and an
+// The same tile on Plan and on an area's page (11 December 2026; DESIGN.md, "The days near a town, on Plan and an
 // area"), from the same P.daysNear: `o.spots` the places counted (Plan's kind of water, an area's places), `o.miles` the
 // reach (Infinity for Plan's "Any distance" and an area), `o.title` the tile's name, `o.dayHref` a day's link, and
 // `o.distances` false where a distance from the middle of an area would mean nothing.
@@ -315,7 +315,7 @@ function daysNearHtml(from, name, day, o = {}) {
   const D = P.daysNear(o.spots || DATA.spots, from, dates(), o.miles || miles);
   if (!D) return '';
   const dayHref = o.dayHref || (d => link({ q: route.q, day: d })), away = p => o.distances === false ? '' : `, ${esc(p.said)}`;
-  // The figure (12 December 2026, review of #888): the day with the most places at low risk, and "more than any other
+  // The figure (11 December 2026, review of #888): the day with the most places at low risk, and "more than any other
   // day" only when that is true; days that tie are named after "also". With none at low risk within reach on any day the
   // figure names no day: it says so, then the nearest place at low risk out to FAR_MILES with its day, or that there is none.
   const most = D.days.find(d => d.date === D.most), dayNm = d => P.headDay(d) === 'today' ? 'Today' : P.weekday(d);
@@ -381,7 +381,7 @@ function resultsHtml(day) {
   }
   if (route.area) {
     const ps = DATA.spots.filter(p => p.area === route.area);
-    // Its days (12 December 2026): the days-near tile over the area's own places, from its middle, with no distances.
+    // Its days (11 December 2026): the days-near tile over the area's own places, from its middle, with no distances.
     const mid = ps.length ? { lat: ps.reduce((a, p) => a + p.lat, 0) / ps.length, lon: ps.reduce((a, p) => a + p.lon, 0) / ps.length } : null;
     if (ps.length) return `${daysNearHtml(mid, route.area, day, { spots: ps, miles: Infinity, title: `In ${route.area}`, distances: false, dayHref: d => link({ area: route.area, day: d }) })}<section class="area-page">
       ${P.waters(ps, day).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}${rows(w.rows.map(r => ({ ...r, area: '' })), day)}</div>`).join('')}</section>`;
@@ -810,7 +810,7 @@ function planResultsHtml() {
       <p><button type="button" class="btn" data-do="plan-within" data-within="${reach}">${reach ? `Look within ${reach} miles` : 'Look at any distance'}</button></p>` : '<p class="sec-lede">No place of that kind is listed.</p>'}</section>`; }
   const G = P.planRows(found, day, start), g = k => G.find(x => x.key === k), kinds = DATA.spots.filter(s => kindMatch(s, PLAN.kind));
   const low = g('low'), plain = g('plain'), raised = g('raised'), none = g('none');
-  // Which day (12 December 2026): the days-near tile over the same places, in place of the one line naming a better
+  // Which day (11 December 2026): the days-near tile over the same places, in place of the one line naming a better
   // day (betterDay). DESIGN.md, "The days near a town, on Plan and an area".
   const kindWord = ({ river: 'Rivers', lake: 'Lakes', designated: 'Designated bathing waters' })[PLAN.kind];
   const daysTile = daysNearHtml(start, name, day, { spots: kinds, miles: PLAN.within || Infinity, dayHref: planLink,
@@ -1296,7 +1296,7 @@ function outsideNear(s, day, from, name, cut, all) {
   const near = WATERS ? P.watersNear(WATERS.waters, from, miles, 5) : [];
   return near.length ? `<h3>Bathing waters SwimSignal does not forecast</h3>${outsideList(near, name).replace('<ul class="outside-list"', `<ul class="outside-list${cut('outside', near.length) ? ' cut' : ''}" data-near="outside"`)}${all('outside', near.length, 'bathing waters')}` : '';
 }
-// The river from the top down (12 December 2026; docs/DESIGN.md, "A river from the top down"), for a paddler choosing a
+// The river from the top down (11 December 2026; docs/DESIGN.md, "A river from the top down"), for a paddler choosing a
 // stretch: the places on this river that the build's route data links, a row each from the top of the river down, a
 // column a day. P.riverStretch with outing.js's outingSameRiver; nothing under three places or where the order is not
 // known. The face leads with the day that has the most of them at low risk, as the days-near tile does.

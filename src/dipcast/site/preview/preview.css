@@ -1212,7 +1212,7 @@ button.sec-h:focus-visible { outline: 0; } button.sec-h:focus-visible::before { 
 @media (max-width: 400px) { .dn-day { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 4px 8px; } }
 @media (min-width: 620px) { .dn-day { grid-template-columns: 72px 240px auto; justify-content: start; gap: 4px 14px; } }
 
-/* A river from the top down (12 December 2026; docs/DESIGN.md, "A river from the top down"): in its sheet, a row a
+/* A river from the top down (11 December 2026; docs/DESIGN.md, "A river from the top down"): in its sheet, a row a
    place from the top of the river down and a column a day, each cell the day strip's short word over its level's mark.
    The place's own row is tinted, and the day the page shows is underlined. On a phone the table scrolls sideways inside its
    box, the places' names staying put. */

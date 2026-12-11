@@ -405,7 +405,7 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
           at: tuple[float, float] | None) -> tuple[list[str], str]:
     """What stays in view, and the tiles in their order: the water now (sea, waves, tide, rain, overflows), then
     lifeguards, then the record."""
-    buoy = wavenet.pick(at, nation)
+    buoy = wavenet.pick(at, nation, now)
     buoy_far = water_pages.miles_said(at, (buoy["reading"]["lat"], buoy["reading"]["lon"])) if buoy else ""
     gauge = tide_gauge.pick(at) if at and site["id"] in tide_stream.read()["sites"] else None
     gauge_far = water_pages.miles_said(at, (gauge["gauge"]["lat"], gauge["gauge"]["lon"])) if gauge else ""
