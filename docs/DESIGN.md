@@ -5970,3 +5970,23 @@ pastes one line more often than a picture.
 Checked: node tests in local time and TZ=UTC, the preview pytest set, and a copy of the 10 December live build with
 this branch's page at 375 px and 1,440 px in headless Chrome, with the button clicked (clipboard stubbed). Not
 checked: a real phone's share sheet, WhatsApp's own preview of the link, Safari, a screen reader.
+
+## A place's search by word starts, and a place with no photo at full width (11 December 2026)
+
+- **Search matches the start of a word** (**new**). Each word typed must start a word of a place's name, river or
+  area (`findSpots`), or of a water's name (`findWaters`). Before, any part of a word counted: "Chester" listed
+  Grantchester Meadows beside Sandy Lane, Chester. "Wharf" still finds the Wharfe, and "devils" now finds Devil's
+  Bridge (an apostrophe no longer counts).
+- **A town's whole name matches whole words** (**new**). When what is typed is exactly a town's name (`townNamed`,
+  the same test as `findTowns`' exact hit), a place must hold each word whole. "York" listed eight Yorkshire places
+  above the places near York; it now lists none, then the places near York. "Yorkshire" still lists them. Until the
+  towns file has been read, the search uses word starts.
+- **A place with no photo puts its conditions beside the answer** from 960 px (**new**; the one 720 px column was
+  set with the app look, 8 December, without a reason recorded for leaving the frame's right side empty). The
+  conditions take the photo's 480 px column. With a photo, and on a phone, nothing changes (the shots of Ilkley at
+  1,440 px and Neidpath at 375 px are identical before and after).
+
+Checked on a copy of the live build of 10 December 23:08 with this branch's `preview/` files: Neidpath and Balmaha at
+1,440 px, Ilkley at 1,440 px, Neidpath at 375 px, and "York" and "Chester" typed in the search at 375 px; and the
+search over every place and water in that build ("Wharf", "Ilkley", "loch ness", "Windermere", "Tweed",
+"Grantchester" find what they found before).
