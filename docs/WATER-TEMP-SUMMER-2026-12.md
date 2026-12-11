@@ -159,3 +159,80 @@ it does not by itself put anything on a page.
 ---
 
 ## Results
+
+### Run log (11 December 2026)
+
+1. Diagnosis and freeze run offline before the statement; statement, script, tests and the offsets file pushed as
+   `bbe16183`.
+2. **Score:** one run at 19:32 UTC. No request sent. Input hashes before and after are equal (in the score file):
+   features `4e9ca630…`, held-out rows `efd7012c…`, offsets `464e6fd6…`, the 2026 EA pages, ERA5-Land and air caches.
+   Output: `docs/WATER-TEMP-SUMMER-2026-12-score.json`.
+
+### Result
+
+**Held out, May-September 2023-25 rivers: C1 passes both conditions.** 66,577 rows, 3,798 water groups; 83% of rows
+are at a point with an offset.
+
+| Rows | Live RMSE | Live G90 | C1 RMSE | C1 G90 | C1 − live RMSE | Condition |
+|---|---|---|---|---|---|---|
+| All | 1.52 [1.45, 1.60] | 2.44 [2.33, 2.56] | **1.30** [1.24, 1.36] | **2.06** [1.97, 2.17] | **−0.22** [−0.25, −0.19] | 1 passes (≤ −0.05); 2 passes (≤ 3.0) |
+| a7 over 18 °C | 1.84 [1.72, 1.95] | 2.96 [2.76, 3.17] | **1.52** [1.42, 1.62] | **2.41** [2.22, 2.57] | −0.32 [−0.36, −0.27] | 2 passes (11,485 rows, 2,410 groups) |
+| With an offset (reported) | 1.48 | 2.39 | 1.21 | 1.93 | −0.27 [−0.31, −0.23] | |
+
+- By year, live then C1 RMSE: 2023 1.51 and 1.27; 2024 1.43 and 1.23; 2025 1.62 and 1.41. By month C1 is better in
+  every month (May 1.54 to 1.41, July 1.55 to 1.29, September 1.33 to 1.18).
+- Bias: live +0.27, C1 +0.18 (hot rows +0.55 and +0.48). The offset does not remove the warm lean in heat.
+- The live model's RMSE here (1.52) is below the model test's 1.56 because that test used fold models that had never
+  seen the water; here the live model, fitted on all 2000-22 waters, predicts both arms.
+- Note: in 2023-25 the live estimate's own hot rows were already at the edge of the bar (G90 upper end 3.17).
+
+**Development, #902's summer 2026 rivers (seen; frozen offsets, rounded as shown):**
+
+| Lead | Live RMSE | Live G90 | C1 RMSE | C1 G90 | C1 − live |
+|---|---|---|---|---|---|
+| 0 | 1.82 | 2.9 [2.5, 3.2] | 1.58 [1.38, 1.80] | 2.5 [2.2, **2.8**] | −0.25 [−0.34, −0.16] |
+| 1 | 1.84 | 2.9 [2.5, 3.3] | 1.59 [1.39, 1.82] | 2.5 [2.2, **2.8**] | −0.25 [−0.35, −0.16] |
+| 2 | 1.87 | 2.9 [2.6, 3.3] | 1.63 [1.42, 1.89] | 2.5 [2.3, **2.9**] | −0.23 [−0.32, −0.14] |
+| 3 | 1.88 | 2.9 [2.6, 3.3] | 1.64 [1.44, 1.88] | 2.6 [2.3, **2.9**] | −0.23 [−0.32, −0.15] |
+| 4 | 1.88 | 3.0 [2.6, 3.4] | 1.65 [1.45, 1.88] | 2.6 [2.3, **2.9**] | −0.23 [−0.32, −0.15] |
+
+- Hot 2026 rows (a7 over 18, lead 0, 1,092 rows): live G90 3.5 [3.0, 4.0], C1 2.9 [2.5, 3.3]. In heat C1 is better
+  but does not clear the bar on 2026's hot rows alone.
+- July, lead 0: live RMSE 2.21 and G90 3.3; C1 1.88 and 2.9. Every month improves.
+- The live columns reproduce #902's table at leads 1 to 4. At lead 0 the upper end is 3.2 here against #902's 3.3:
+  the diagnosis rebuilt the unrounded estimate, and 3% of rows round differently from the shown value.
+- C1 was not compared with carrying today forward (#902's condition B). The offset is the same at every lead, so it
+  cannot change the lead-to-lead gaps; not run.
+
+### Read against the statement
+
+**C1 passes.** On 2023-25, which played no part in choosing it, C1 is better than the live estimate by 0.22 °C of RMSE
+(interval −0.25 to −0.19) and keeps 9 in 10 readings within 2.1 °C (upper end 2.17), within 2.4 °C on hot rows (upper
+end 2.57). On 2026 (development) its lead-1 to lead-4 G90 upper ends are 2.8 to 2.9, so the first row of the outcome
+table applies.
+
+### What it means
+
+- **Established (held out, 2023-25):** subtracting an EA point's own shrunken past error, learned on 2000-22, makes the
+  summer river estimate at that point better in every year and month, in hot weeks too.
+- **Development (2026, seen):** with the same frozen offsets, the days ahead at #902's rows would have cleared its
+  3 °C bar at every lead (upper ends 2.8 to 2.9). July's miss shrinks but does not vanish: hot 2026 rows alone still
+  reach 3.3 at the upper end.
+- **Inferred, not checked:** that a point's offset holds at a swim spot a few hundred metres away, or on the same
+  river further off. The test is at the EA points themselves.
+- **For a swimmer:** nothing changes yet. A river spot page could, from May 2027, show the next four days in summer
+  where an EA point with past readings sits beside the spot. That needs a page PR and Ethan's wording.
+
+### Next
+
+- **Page PR (separate, research may build it; Ethan decides the wording and the distance rule):** C1 at river spots with
+  an EA point that has past summer readings within a fixed distance (25 spots within 250 m, 35 within 500 m), for leads
+  0 to 4 from May to September, with the live figure logged beside it in `water_temp_days_v1` (a new column or a
+  `water_temp_days_v2` table). The offsets for a release should be refitted on 2000-25 by the same rule; that refit is
+  a new file with its own hash, and the 2023-25 result above is the evidence for the rule, not for that file.
+- **Before that PR, a distance check on seen data:** score each EA point's offset at a different EA point on the same
+  water group 250 m to 2 km away (2023-25, development), to set the distance rule on evidence.
+- **Monitoring:** summer 2027 EA readings scored by this script's method after 31 March 2028, with #902's rollback rule
+  (a lead comes off if its G90 is more than 0.5 °C above the figure shown).
+- **Heat-scaled offset** (slope 1.26 from 2000-22) as a second candidate if the 2027 read of hot weeks misses.
+- **Lakes:** the same mechanism is the register's next step for the 15 linked lakes (row LAKE-TEMP); not tested here.
