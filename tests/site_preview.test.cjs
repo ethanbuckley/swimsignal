@@ -1253,7 +1253,7 @@ test('a place on a wide screen: the opening\'s two columns all the way down, and
     '.conds > :only-child { grid-column: 1 / -1; }']) assert.ok(inside(rule, '@media (min-width: 620px) {'), `from 620 px only: ${rule}`);
   assert.match(CSS, /\.conds \{ margin-top: 16px; display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, 'a phone\'s two to a row');
   // Reading order is the page's order: each pair is left then right, and nothing in the markup moved.
-  const order = ['foldSec(behindHtml(s, day)', 'foldSec(upstreamHtml(s, day)', '<div id="plume-slot"></div>', '${nearbyHtml(s, day)}</div>',
+  const order = ['foldSec(behindHtml(s, day)', 'foldSec(upstreamHtml(s, day)', '<div id="plume-slot"></div>', '${nearbyHtml(s, day)}', 'foldSec(riverHtml(s, day)',
     'foldSec(recordHtml(s', 'placeSec(s, placeFactsHtml(s))', '${logHtml(s)}', 'foldSec(swimmersHtml(s)'].map(s => JS.indexOf(s, JS.indexOf('function placeHtml()')));
   assert.ok(order.every((v, i) => v > 0 && (!i || v > order[i - 1])), 'the page\'s own order, which a screen reader and the Tab key follow');
 });

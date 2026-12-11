@@ -6213,3 +6213,53 @@ Checked: node tests with TZ=UTC; pytest lab_build, water_tiles, water_pages, des
 preview_site, page_only; a copy of the 10 December live build with this branch's page and the place files' Lab values
 remade, at 375 px and 1,440 px: Ilkley (exhibit 3 lead), Burnsall (exhibit 5, none held), and two beaches unchanged.
 Not checked: Safari, a screen reader.
+
+## A river from the top down (12 December 2026)
+
+Idea 9 in [USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md), for paddlers choosing a stretch. A river place's page gets a tile after
+Elsewhere, "River Wharfe from the top down". Code: `riverStretch` in `preview/model.js`, and `riverSaid` and
+`riverHtml` in `preview/app.js`.
+
+- **Which places** (**already decided** rules, reused). The places on the same river are picked by outing.js's rule
+  for calling a plan's backup "same river" (both river places on a river of one name; "How an outing's backup is
+  joined to its spot", 30 October 2026). That rule is now one function, `outingSameRiver`, used by both. Of those places,
+  the tile keeps the ones the build's `downstream` lists link to this place, through each other. So a different
+  River Wharfe or River Wye elsewhere is never mixed in.
+- **The order** (**already decided**: the area page's, "from the top of the river down where each place's
+  `downstream` list links the next", from `waters` in `model.js`). Nothing is reordered here. Where those lists do not
+  put the places in one line (two arms below one place), there is no tile, because there is no top-down order to show.
+- **No tile under three places** (**new**). A place the lists do not link to the others is named in the sheet's foot
+  ("Not in this order, because the route data does not link it to these: River Wharfe, Burnsall"). That place's own
+  page has no tile. On the 10 December build Burnsall's list is empty and no other place lists it. On the Thames the
+  same is true of Ham and Kingston, Wolvercote Mill Stream, Buscot Weir and Hurley. Fixing that is a build question,
+  not a page one.
+- **The face** (**already decided**: "Every tile leads with a figure", and the days-near tile's wording, "The days near
+  a town", 11 December). It reads "Most at low risk", then the day with the most of these places at low risk as the
+  figure, then "2 of 6 places on the Wharfe at low risk, more than any other day". Tied days are named after "also".
+  With none at low risk on any day: "Down the river", "None at low risk", "of 6 places on the Wharfe, on any of the next
+  4 days". It is a count, never "best".
+- **The sheet** (**new**). A table with a row for each place from the top down and a column for each day. Each cell has
+  the day strip's short word ("Low", "Moderate", "Very high"; "No level" for a place with no monitored overflow
+  upstream) over a bar in its level's colour. For a screen reader the cell reads the full words, "Saturday 12 December:
+  low risk". This place's row is tinted and says "this place"; the day the page shows is underlined. A day's name sets
+  the page's day, as the day tabs do. A place's name opens it on the day shown. On a phone the table scrolls sideways
+  inside the sheet, with the names held at the left.
+- **What a row is** (**new** words, the outing's stretch note in substance, `outingStretch`): "Each row is the forecast
+  at that place, not along the water between them. Just below an overflow that is spilling, the water between two
+  places can be worse than at either one." Then "Low risk is the forecast for sewage pollution, not a safety check."
+- **Not built:** the overflows between two places. The outing's paddle finish already has them (`stretches.py`, Plan),
+  and this tile does not repeat them.
+
+On the build of 10 December, 23:08:
+- Wharfe from Bolton Abbey: Linton Falls, Appletreewick, Bolton Abbey, Ilkley, Greenholme, Wilderness Carpark. Saturday
+  is the figure, "2 of 6 places on the Wharfe at low risk".
+- Thames from Port Meadow: Lechlade, Port Meadow, Long Bridges, Clifton Hampden, Wallingford, Pangbourne, Henley.
+  Saturday is the figure, "7 of 7 ... also Sunday and Monday". Four Thames places are named as not linked.
+
+**Checked** on a copy of the 10 December live build, in headless Chrome at 375 x 812 and 1,440 x 900: Bolton Abbey and
+Port Meadow, tile and sheet; Burnsall has no tile. No page was wider than the screen and there were no console errors.
+`tests/site_preview_river_stretch.test.cjs` draws the page with `PVBuilt.place`. It checks the face, the empty week, the
+order, the cells and their words, that another catchment's river of the same name and a lake are left out, that there
+is no tile under three places, unlinked, or for a fork, and that the river rule is outing.js's. **Not checked:** Safari
+or an iPhone by eye, a screen reader reading the table, and how it looks on a river with ten or more linked places
+(none has that many yet).

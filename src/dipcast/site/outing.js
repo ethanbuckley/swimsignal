@@ -181,10 +181,12 @@ function outingJoined(m, b) {
 // reassuring word: it has overflows and runoff of its own (runoff alone where none is upstream). "Same river" where both
 // are river spots on a river of one name; the forecast's counting is said only where both have overflows upstream.
 const outingOver = s => (s.upstream_summary || {}).overflows || 0;
+// Both river spots on a river of one name. Also the preview's river-from-the-top-down tile (preview/model.js, riverStretch).
+const outingSameRiver = (m, b) => !!m && !!b && m.kind === 'river' && b.kind === 'river' && !!m.river && m.river === b.river;
 function outingJoin(m, b) {
   const j = outingJoined(m, b);
   if (!j) return '';
-  const river = m.kind === 'river' && b.kind === 'river' && !!m.river && m.river === b.river, out = [];
+  const river = outingSameRiver(m, b), out = [];
   if (j === 's') out.push(river ? 'same river, shares overflows with your spot' : 'shares overflows with your spot',
     'At least one overflow upstream counts in both levels');
   else if (j === 'd' || j === 'u') { const way = j === 'd' ? 'downstream' : 'upstream';
@@ -732,6 +734,6 @@ async function bindOutingAlert(byId) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { outingActLine, outingConditions, outingCells, outingTrend, outingDark, outingFresh, outingJoined, outingJoin, outingApart, OUTING_LICENCE, OUTING_ACCESS_PADDLE, outingAccessTopics, outingResumeSaid, outingReplaces, outingOff, outingFinishes, outingStretch, outingKm, OUTING_PARTS, OUTING_HOURS, OUTING_CHECK, OUTING_ASKED_KEY, OUTING_ACT_WORDS, OUTING_MEET_WORDS, outingChanged, outingSent, outingVerb, outingOfficial, outingAccess, OUTING_ACCESS, outingPractical, outingBoth, outingPoor, outingNeither, outingShared, outingSpan, outingWhen, outingTimeNote, outingForDay, outingOptions, outingPair, outingSection,
+  module.exports = { outingActLine, outingConditions, outingCells, outingTrend, outingDark, outingFresh, outingJoined, outingJoin, outingSameRiver, outingApart, OUTING_LICENCE, OUTING_ACCESS_PADDLE, outingAccessTopics, outingResumeSaid, outingReplaces, outingOff, outingFinishes, outingStretch, outingKm, OUTING_PARTS, OUTING_HOURS, OUTING_CHECK, OUTING_ASKED_KEY, OUTING_ACT_WORDS, OUTING_MEET_WORDS, outingChanged, outingSent, outingVerb, outingOfficial, outingAccess, OUTING_ACCESS, outingPractical, outingBoth, outingPoor, outingNeither, outingShared, outingSpan, outingWhen, outingTimeNote, outingForDay, outingOptions, outingPair, outingSection,
     outingPairs, outingAsk, outingList, outingEarlier, outingAlert, outingIcs };
 }
