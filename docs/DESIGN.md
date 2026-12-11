@@ -6003,8 +6003,11 @@ Overpass API), `src/dipcast/amenities.py`, `water_tiles.amenities_tile`, and `pr
   discourages serving a site from them). The build reads the committed file. Rerun the script when places are added,
   and once a year.
 
-Checked: `tests/test_amenities.py` and `tests/site_preview_amenities.test.cjs`, with fixtures. Not checked yet: the
-real extract (the fetch was still running when this PR opened), screenshots at 375 px, Safari, a screen reader.
+Coverage, from the cut of 11 December 2026 (3,714 toilets and car parks kept, 415 kB): 124 of 141 places have a toilet
+or car park within 1 km (93 toilets, 121 car parks), and 873 of 906 waters (734 toilets, 861 car parks).
+
+Checked: `tests/test_amenities.py` (including the committed file's licence header) and
+`tests/site_preview_amenities.test.cjs`. Not checked yet: screenshots at 375 px, Safari, a screen reader.
 
 ## A place's search by word starts, and a place with no photo at full width (11 December 2026)
 
