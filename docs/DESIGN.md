@@ -6750,3 +6750,37 @@ Counted over all 906 pages written from the live directories of 11 December (wav
 
 No description had to drop the nation. `tests/test_water_pages.py`. Not checked: how Google shows the new titles
 and descriptions, which only a recrawl and Search Console can tell.
+
+## The water pages' tiles together on a phone (11 December 2026)
+
+Daylight (#913), the Research Lab tile (#917), the share picture (#924) and the search head (#926) were each checked on
+their own. This looked at them together, on all 906 pages written from the live directories of the 11 December 17:22
+build (wave buoys off), in headless Chrome at 375 px and 768 px with the clock at 18:30 UTC: Porthmeor, Ayr (South
+Beach), Rhossili, Portrush Mill (West Strand), Llandeilo Swing Bridge (river) and Llyn Padarn (lake), every tile's
+sheet opened, and every distinct tile face of the 906 pages (4,683) measured in one page at 320, 375 and 768 px.
+
+- **Fixed (new): a figure's small word breaks whole, never inside.** Beside the next high water, "tomorrow" broke as
+  "tomor" and "row" at 375 px, on every high water tile each evening once the day's last high water had passed (762
+  faces, all of them). The small word is now an inline block, so it goes to the next line whole. Split words at 375
+  px: 767 to 5. At 320 px: 3,086 to 38. The words are unchanged.
+- **Fixed (new): a tile alone in the last row takes the row** on a phone (two columns) and a tablet (three). Porthmeor's
+  Research Lab tile sat in half a row with its line on 7 lines; across the row it is 158 px tall instead of 221. 438
+  of the 906 pages have an odd number of tiles. Four columns from 960 px are unchanged.
+- **Order: as decided.** Every page follows "A beach's page as tiles", Daylight after the tide's stream ("Daylight on
+  a water's page"), toilets after lifeguards ("Toilets and car parks from OpenStreetMap"), the Research Lab last.
+- **Dates: none missing.** Each figure that changes has its day or time on the face: Today or the date, the high
+  water's day, Now, Sunset today, the rain's 2 days to midday, the overflows' 48 hours, the rating's year, the
+  sample's date, the Lab's years. Lifeguards and toilets carry none, as decided.
+- **The same fact twice: only where decided.** The Lab tile's figure repeats a count from the past-samples-by-rain
+  line in the Rain tile's sheet ("The Research Lab on a beach's page": the figure, not the words). No face repeats
+  another face.
+- **Contrast and keyboard: no fault.** No text run under 4.5:1 on the 12 views or in the 90 open sheets (charts'
+  SVG text not counted). Every sheet opened by Enter with focus on Close, shut by Escape with focus back on its tile,
+  and shut by Tab past its last control.
+- **Left, with the decision that holds them.** The rows still stretch to their tallest tile. The tallest faces are
+  decided words: the air estimate's caveat on the face ("Every water's page as tiles", 6 to 7 lines at 375 px beside
+  3 to 4) and the Lab tile's line (4 to 7 lines). Five long lifeguard names still break inside at 375 px ("Nearest:
+  Tregonhawke", three pages; Challaborough; Littlehampton East (West)), 38 faces at 320 px. `hyphens: auto` made no
+  difference in Chrome; a smaller size for long names would be a new choice, not made here.
+
+Not checked: Safari, a real phone, a screen reader, the waves tile (buoys off), the faces after midnight.
