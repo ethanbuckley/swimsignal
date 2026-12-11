@@ -146,6 +146,10 @@ test('the other gaps are drawn: the rivers, the spot without lab samples; the ga
   assert.match(M.evmapSvg(placed, 375), /class="em-gauge"/);
   assert.doesNotMatch(placed.items.find(i => i.id === 'gauge').rel, /Not drawn/);
   assert.match(placed.items.find(i => i.id === 'gauge').say, /not part of the pollution level/);
+  assert.equal(placed.items.find(i => i.id === 'gauge').src, "The Environment Agency's real-time river levels");
+  // A Scottish trial spot's gauge is SEPA's (build_site.attach_sepa_levels): its source is named as SEPA.
+  const sepa = model(WYE, NOW, { river_state: { ...WYE.spot.river_state, source: 'SEPA' } });
+  assert.equal(sepa.items.find(i => i.id === 'gauge').src, "SEPA's river and loch levels");
 });
 
 test('the tile: the counts first, the weight explained in the notes, statuses as at the last poll, nothing reassuring or causal', () => {
