@@ -70,7 +70,7 @@ def test_the_section_says_the_gauge_not_the_beach_and_never_safe():
     assert "At the Dover tide gauge, under a mile north of this beach. These are the gauge's times, not this beach's." in html
     assert '<li data-day="2026-12-08">Tue 8 Dec: high water about ' in html and '<li data-day="2026-12-09">Wed 9 Dec: ' in html
     assert "low water about" in html
-    # Five days shown (days 3 to 5 checked 12 Dec 2026, docs/tide-times/leads.json), and a sixth, hidden: the page's
+    # Five days shown (days 3 to 5 checked 11 Dec 2026, docs/tide-times/leads.json), and a sixth, hidden: the page's
     # script shows it once the first has passed (water_pages.DAY_SCRIPT).
     assert '<li data-day="2026-12-12">Sat 12 Dec: ' in html and '<ul class="lines" data-days="5">' in html
     assert '<li data-day="2026-12-13" hidden>Sun 13 Dec: ' in html

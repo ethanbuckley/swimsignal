@@ -28,7 +28,7 @@ FILE = Path(__file__).resolve().parents[2] / "data" / "raw" / "tide_gauges.json"
 REACH_KM = 20 * 1.609344      # 20 miles, the reach Plan a swim and Nearby already use
 WITHHOLD_KM = 15.0            # tide-v1: a failing gauge withholds the item from beaches within 15 km
 ROUND_MIN = 5
-SHOWN = 5   # days on the page: the build's day and the four after it (days 3 to 5 checked 12 Dec 2026, TIDE-TIMES)
+SHOWN = 5   # days on the page: the build's day and the four after it (days 3 to 5 checked 11 Dec 2026, TIDE-TIMES)
 # One day more than is shown, hidden: after midnight, until the next build, the page's script (water_pages.DAY_SCRIPT)
 # drops the build's day, which has passed, and shows this one, so the reader still sees two days from their own.
 DAYS = SHOWN + 1

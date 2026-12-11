@@ -1,4 +1,4 @@
-// A river from the top down (docs/DESIGN.md, "A river from the top down", 12 December 2026): on a river place's page,
+// A river from the top down (docs/DESIGN.md, "A river from the top down", 11 December 2026): on a river place's page,
 // the places on the same river that the downstream lists link, in the area page's order, a row each and a column a
 // day; the face leads with the day that has the most at low risk. Drawn with the page's own code (PVBuilt.place).
 //   TZ=UTC node --test tests/site_preview_river_stretch.test.cjs
