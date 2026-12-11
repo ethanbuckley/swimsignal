@@ -1410,6 +1410,13 @@
    "branch": "research/water-temp-summer-diagnosis",
    "branch_exists": true,
    "date": "2026-12-11"
+  },
+  "937": {
+   "n": 937,
+   "state": "open",
+   "branch": "research/water-temp-offset-age",
+   "branch_exists": true,
+   "date": "2026-12-11"
   }
  },
  "entries": [
@@ -3290,7 +3297,8 @@
    "prs": [
     902,
     906,
-    916
+    916,
+    937
    ]
   },
   {
