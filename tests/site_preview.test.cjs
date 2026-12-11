@@ -1113,8 +1113,10 @@ test('on a phone a place\'s sections are headings that open, each with a line th
   assert.match(CSS, /@media print \{ \.sheet-top \{ display: none; \} \}/);
   assert.match(JS, /<button type="button" class="sec-h" data-do="sec" aria-expanded="\$\{on\}">\$\{t\}<\/button><\/h2>\$\{said \? `<p class="sec-said">\$\{said\}<\/p>` : ''\}/, 'the heading stays a heading and holds the button');
   for (const k of ['behind', 'upstream', 'record', 'swimmers', 'nearby', 'place']) assert.match(JS, new RegExp(`foldSec\\([^\\n]*'${k}'`), `${k} folds`);
-  // The Lab's exhibits and what each figure was tested on close the record's sheet (8 December 2026), not tiles of their own.
-  assert.match(JS, /s\.unlisted \? testedHtml\(s, day\) : foldSec\(recordHtml\(s, testedHtml\(s, day\) \+ labHtml\(s\)\), 'record',/);
+  // The Lab's exhibits and what each figure was tested on close the record's sheet (8 December 2026), except where an
+  // exhibit holds a lake reading the page does not show: then the exhibits are a tile of their own (11 December 2026).
+  assert.match(JS, /s\.unlisted \? testedHtml\(s, day\) : foldSec\(recordHtml\(s, testedHtml\(s, day\) \+ \(labTile\(s\) \? '' : labHtml\(s\)\)\), 'record',/);
+  assert.match(JS, /\$\{labTile\(s\) \? foldSec\(labHtml\(s, true\), 'lab', labSaid\(s\)\) : ''\}/);
   // The answer, the conditions and "Your swims" are never folded.
   assert.doesNotMatch(JS, /foldSec\((answerHtml|condsHtml|logHtml)/);
   // Shut, Upstream still says how many overflows are discharging, in the lede's colour, and never reads as none while reading.
