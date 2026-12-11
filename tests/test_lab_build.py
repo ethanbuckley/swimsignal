@@ -86,6 +86,23 @@ def test_exhibits_end_with_the_next_and_the_way_back(site):
         assert '<nav class="pager" aria-label="Exhibits">' in s and ">Back to the forecasts</a>" in s, d
 
 
+def test_the_pager_names_each_exhibit_by_its_own_title(site):
+    """11 December 2026: the pager called exhibits 6 to 9 "Overflow ledger", "River tests", "Lake tests" and "Algae
+    weather", names no page used, and exhibit 1 led back to "All seven exhibits" of nine."""
+    lab = site / "lab"
+    front = (lab / "index.html").read_text()
+    exhibits = re.findall(r'<a [^>]*href="([a-z-]+/)"', front)
+    titles = {d: re.search(r"<h1[^>]*>(.*?)</h1>", (lab / d / "index.html").read_text(), re.S)[1].strip() for d in exhibits}
+    assert len(titles) == 9
+    for d in titles:
+        pager = re.search(r'<nav class="pager".*?</nav>', (lab / d / "index.html").read_text(), re.S)[0]
+        for href, small, name in re.findall(r'href="\.\./([a-z-]*/?)"><small>(.*?)</small><b>(.*?)</b>', pager):
+            if href:
+                assert name == titles[href], (d, href, name)
+            else:
+                assert "All nine exhibits" in small and name == "Research Lab", (d, small)
+
+
 def test_covers_are_not_controls(site):
     s = (site / "lab" / "index.html").read_text()
     assert s.count("LAB.drawMap(") == 7 and s.count("inert: true") == 7

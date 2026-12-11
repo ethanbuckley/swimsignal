@@ -48,7 +48,7 @@
   function front() {
     const c = doc.coverage, t = traced(), one = t.filter(s => s.top_share >= 0.5).length, half = median(t.map(s => s.half));
     LAB.answer($('front-answer'),
-      `The model traces ${num(c.overflows, 0)} monitored overflows to ${c.spots_with_overflows} of the ${c.spots} listed spots. ` +
+      `The model traces ${num(c.overflows, 0)} monitored overflows to ${c.spots_with_overflows} of the ${c.spots} listed spots in England. ` +
       `At ${one} of those spots one overflow carries half or more of the spot's summed weight; at the middle spot, ${plural(half, 'overflow carries', 'overflows carry')} half. ` +
       `${c.spots_no_overflow} spots have no monitored overflow within ${doc.source_export.settings.max_upstream_km} km upstream, which does not make them clean.`,
       `${num(c.links, 0)} links from an overflow to a spot. ${num(c.overflows_reaching_one_spot, 0)} overflows reach one listed spot only; ` +

@@ -458,12 +458,13 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
 H2 = re.compile(r"<h2(?: id=\"([^\"]+)\")?>(.*?)</h2>", re.DOTALL)
 
 
-def framed(main: str, here: str) -> str:
+def framed(main: str, here: str, tiles: str = "") -> str:
     """The page on the prose pages' wide frame (docs/DESIGN.md, "The frame fills the screen", 7 December 2026): the
     name, its line and the opening words over the frame, then the sections as the text, with an "On this page" rail
     beside them from 1,100 px on a page of four sections or more, as on the other prose pages ("Six prose pages on the
     wide frame"). Every heading gets an id (one it has is kept: the coverage page links #tide), and the rail's links
-    carry the page's own address, since the page's <base> is the site's root. Nothing is reordered."""
+    carry the page's own address, since the page's <base> is the site's root. Nothing is reordered. tiles: an English
+    beach's tiles (water_tiles.py), across the frame between the opening and the sections."""
     at = main.find("<h2")
     if at < 0:
         return main
@@ -481,7 +482,8 @@ def framed(main: str, here: str) -> str:
 
     rest = H2.sub(named, rest)
     rail = f'<nav class="rail" aria-label="On this page"><p>On this page</p><ul>{"".join(links)}</ul></nav>\n' if len(links) >= 4 else ""
-    return f'<div class="opening"><div>{head}</div></div>\n<div class="wide-body">\n{rail}<div class="wide-text">\n{rest}\n</div>\n</div>'
+    return (f'<div class="opening"><div>{head}</div></div>\n{tiles + chr(10) if tiles else ""}'
+            f'<div class="wide-body">\n{rail}<div class="wide-text">\n{rest}\n</div>\n</div>')
 
 
 def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", template: str | None = None,
@@ -490,13 +492,18 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
     """water/<id>/index.html for one water."""
     url = f"{root}{path(site)}"
     t, desc = title(nation, site), description(nation, site, snapshot)
-    main = framed(body(nation, site, snapshot, near, history, now, at), path(site))
+    # An English beach's page is tiles (water_tiles.py, 11 December 2026); the other directories' stay prose.
+    from dipcast import water_tiles
+    tiled = nation == "england"
+    main = (water_tiles.main(site, snapshot, near, history, now or datetime.now(UTC), at) if tiled
+            else framed(body(nation, site, snapshot, near, history, now, at), path(site)))
     slots = {"title": escape(t), "mark": mark, "description": escape(desc), "body": main,
+             "head": water_tiles.HEAD if tiled else "",
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
              "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url)) if root else "",
              "script": (EXPIRY_SCRIPT if "data-advice-expires" in main else "")
              + (tide_stream.SCRIPT if "data-ts=" in main else "")
-             + (DAY_SCRIPT if "data-day=" in main or "data-sea=" in main else "")}
+             + (DAY_SCRIPT if "data-day=" in main or "data-sea=" in main else "") + (water_tiles.SCRIPT if tiled else "")}
     html = template if template is not None else TEMPLATE.read_text()
     missing = set(SLOT.findall(html)) - slots.keys()
     if missing:

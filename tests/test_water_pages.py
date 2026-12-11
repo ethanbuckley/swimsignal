@@ -189,6 +189,10 @@ def test_the_long_notes_fold_and_the_dated_ones_stay_in_view(tmp_path, directori
         notes, printed = water_pages.notes(nation, site, snapshot), water_pages.notes_html(nation, site, snapshot)
         assert all(n in main for n in notes), site["id"]   # every sentence is kept, in view or under the fold
         long = [n for n in notes if n not in printed]
+        if nation == "england":   # an English beach's tiles (water_tiles.py): each note in its tile's sheet, no fold
+            assert "<details" not in main and all(n in "".join(re.findall(r'<div class="wt-body".*?</section>', main, re.S))
+                                                  for n in notes), site["id"]
+            continue
         if not long:
             assert "<details" not in "".join(printed)
             continue
@@ -230,7 +234,10 @@ def test_a_page_with_a_history_has_the_figure_and_one_without_has_none(tmp_path,
         assert ('<figure class="wf">' in main) == has, site["id"]
         if has:
             seen += 1
-            assert main.index("<h2>On record for this water</h2>") < main.index('<figure class="wf">') < main.index("<h2>What these lines are</h2>")
+            if nation == "england":   # in the last sample's sheet (water_tiles.py)
+                assert main.index('<section class="wt" id="samples"') < main.index('<figure class="wf">') < main.index('<h2>More waters</h2>')
+            else:
+                assert main.index("<h2>On record for this water</h2>") < main.index('<figure class="wf">') < main.index("<h2>What these lines are</h2>")
             assert not LEVEL_WORDS.search(unescape(re.sub(r"<[^>]+>", " ", main.split('<figure class="wf">')[1].split("</figure>")[0])))
     assert seen >= 3   # the fixture has English, Welsh and Irish waters with a history
 

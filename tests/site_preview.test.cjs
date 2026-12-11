@@ -215,6 +215,25 @@ test('search finds a place by name, river or area, and reads a postcode as its s
   const s = spot(ALL), all = [s, tarn()];
   assert.deepEqual(M.findSpots(all, 'aire some').map(p => p.id), ['a']);
   assert.deepEqual(M.findSpots(all, 'yorkshire').length, 2);
+  // Each word typed starts a word of the name, river or area; a word inside another does not count (11 December 2026).
+  const p = (id, name, river, area) => ({id, name, river, area});
+  const live = [p('cr', 'Wharfe at Cromwheel, Ilkley', 'River Wharfe', 'Yorkshire'), p('gm', 'River Cam, Grantchester Meadows', 'River Cam', 'East of England'),
+    p('sl', 'Sandy Lane, Chester', 'River Dee', 'Severn and the Welsh borders'), p('db', "River Lune, Devil's Bridge, Kirkby Lonsdale", 'River Lune', 'Lancashire'),
+    p('yk', 'River Ouse, York', 'River Ouse', 'Yorkshire')];
+  const ids = (q, whole) => M.findSpots(live, q, whole).map(x => x.id);
+  assert.deepEqual(ids('Chester'), ['sl']);                // not Grantchester Meadows
+  assert.deepEqual(ids('Wharf'), ['cr']);                  // the start of a word still finds it
+  assert.deepEqual(ids('devils'), ['db']);                 // an apostrophe does not count
+  assert.deepEqual(ids('York'), ['cr', 'yk']);             // word starts: Yorkshire too, until York is known as a town
+  const places = [['York', 53.96, -1.08], ['Yorkley', 51.75, -2.53], ['Leeds', 53.8, -1.55]];
+  assert.equal(M.townNamed(places, 'york'), true);
+  assert.equal(M.townNamed(places, 'Yor'), false);
+  assert.equal(M.townNamed(places, 'Yorkshire'), false);
+  assert.deepEqual(ids('York', M.townNamed(places, 'York')), ['yk']);   // a town named whole: whole words only
+  assert.deepEqual(ids('Yorkshire', M.townNamed(places, 'Yorkshire')), ['cr', 'yk']);
+  assert.deepEqual(M.findWaters([['Chichester Harbour', 'c', 'England'], ['Chester Beach', 'b', 'England']], 'chester').map(w => w.id), ['b']);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', 'app.js'), 'utf8'),
+    /P\.findSpots\(DATA\.spots, q, !!PLACES && P\.townNamed\(PLACES\.places, q\)\)/);
   assert.deepEqual(M.postcodeKeys('ls29 9bz'), {district: 'LS29', sector: 'LS29 9'});
   assert.equal(M.postcodeKeys('Ilkley'), null);
 });
@@ -691,6 +710,44 @@ test('reviews, notes on a visit and reports of illness are the live site\'s own 
     assert.match(CSS, new RegExp(`\\.${c}\\b`), c);
 });
 
+test('a text for a group chat says the day, the level with "risk", the caveat once, and only the figures the page shows', () => {
+  const s = spot(['low', 'moderate', 'high', 'very high', null]), adv = spot(ALL, {id: 'adv', official: NOTICE}),
+    dry = spot(ALL, {id: 'dry', weather: {days: []}}), t = tarn(), poor = tarn({id: 'poor', name: 'A Poor Tarn', error: undefined, classification: {class: 'poor', year: 2025}}),
+    d = data([s, adv, dry, t, poor]), U = 'https://swimsignal.co.uk/spot/a/?day=';
+  const words = ['Low', 'Moderate', 'High', 'Very high'];
+  DAYS.slice(0, 4).forEach((day, i) => {
+    const x = M.chatTextOf(s, day, d, NOW, U + day);
+    assert.equal(x, `River Aire, Somewhere, ${['Tue 24 Nov', 'Wed 25 Nov', 'Thu 26 Nov', 'Fri 27 Nov'][i]}: ${words[i]} risk from sewage spills (SwimSignal forecast, not a water test). High 7°, wind 15 km/h, light 07:43 to 16:01. ${U + day}`);
+    assert.equal(x.match(/not a water test/g).length, 1);
+    assert.ok(x.includes(M.answer(s, day, d, NOW).head), "the page's own headline");
+  });
+  // A day with no forecast says so, never a level.
+  assert.match(M.chatTextOf(s, SAT, d, NOW, U), /, Sat 28 Nov: No forecast for this day \(SwimSignal forecast, not a water test\)\./);
+  // A day with no weather: no weather line, and nothing made up in its place.
+  assert.equal(M.chatTextOf(dry, DAYS[1], d, NOW, 'U'), 'River Aire, Somewhere, Wed 25 Nov: Moderate risk from sewage spills (SwimSignal forecast, not a water test). U');
+  // No monitored overflow upstream: never low, and no level made up.
+  const xt = M.chatTextOf(t, SAT, d, NOW, 'U');
+  assert.match(xt, /^A Tarn, Sat 28 Nov: No monitored overflow found upstream, so no sewage spill level here \(SwimSignal forecast, not a water test\)\./);
+  assert.doesNotMatch(xt, /\blow\b/i);
+  // A standing level keeps its reason, as the page puts it under the level.
+  assert.match(M.chatTextOf(poor, SAT, d, NOW, 'U'), /^A Poor Tarn, Sat 28 Nov: High risk, rated poor/);
+  // Official advice against swimming first, in the compact form every list uses, then SwimSignal's level, the caveat once.
+  const xa = M.chatTextOf(adv, DAYS[0], d, NOW, 'U');
+  assert.equal(xa.indexOf('Official: '), 'River Aire, Somewhere, Tue 24 Nov: '.length);
+  assert.ok(xa.includes(`Official: ${EA.eaTodayBrief(adv)}. Follow it first. SwimSignal: Moderate risk from sewage spills (a forecast, not a water test).`), xa);
+  assert.equal(xa.match(/not a water test/g).length, 1);
+  // Water temperature only where the page shows it: today's estimate, and not on a later day.
+  const warm = spot(ALL, {id: 'w', water_temp_est: {temp_c: 6, date: DAYS[0], within_c: 2}}), dw = data([warm]);
+  assert.match(M.chatTextOf(warm, DAYS[0], dw, NOW, 'U'), /light 07:43 to 16:01\. Water about 6 °C\. U$/);
+  assert.doesNotMatch(M.chatTextOf(warm, DAYS[1], dw, NOW, 'U'), /Water/);
+  // The button beside "Share as a picture": the share sheet with the text on a phone, else the clipboard and "Copied".
+  assert.ok(JS.includes(`data-do="share-picture">Share as a picture</button><button type="button" class="btn" data-do="chat-text">\${chatShares() ? 'Share as text' : 'Copy as text'}</button>`));
+  assert.ok(JS.includes('await navigator.share({ text })'));
+  assert.ok(JS.includes('await navigator.clipboard.writeText(text)'));
+  assert.ok(JS.includes('chatSaid(`Copied. Paste it into the group chat: ${text}`)'));
+  assert.ok(JS.includes('<p class="meta chat-said" id="chat-said" role="status"></p>'));
+});
+
 test('a place as a picture says what its page says that day, the official notice first, and nothing leaves the device before the share sheet', () => {
   const adv = spot(ALL, {id: 'adv', official: NOTICE}), s = spot(ALL), t = tarn(), d = data([adv, s, t]);
   // An official notice first, in the earlier picture's words (index.html, shareNotice), from the live rules.
@@ -734,7 +791,7 @@ test('a place as a picture says what its page says that day, the official notice
   assert.doesNotMatch(JS_DRAW, /fetch\(|XMLHttpRequest|sendBeacon/);
   assert.match(JS_DRAW, /navigator\.share\(\{ files: \[file\]/);
   // The button sits beside "Plan a swim here", not on a point tapped on the map, and is drawn on the page alone.
-  assert.match(JS, /s\.unlisted \? '' : '<button type="button" class="btn" data-do="share-picture">Share as a picture<\/button>'/);
+  assert.match(JS, /s\.unlisted \? '' : `<button type="button" class="btn" data-do="share-picture">Share as a picture<\/button>/);   // with "Copy as text" after it (11 December 2026)
   assert.match(JS, /if \(act === 'share-picture'\) \{ const s = spotOf\(route\.id\); if \(!s \|\| s\.unlisted\) return;/);
   assert.ok(['--bg', '--brand', '--muted', '--line', '--ink', '--notice-line', '--link', '--unknown', '--font-text', '--font-display',
     '--k-low', '--k-moderate', '--k-high', '--k-veryhigh', '--k-na', '--k-clear', '--low', '--moderate', '--high', '--veryhigh'].every(n => CSS.includes(`${n}:`)), 'every colour it reads is the page\'s');
@@ -1190,4 +1247,9 @@ test('the day control has as many columns as days, so four after midnight leave 
 test('the plan box hint fits a phone, and the score scale is capitalised as the answer card is', () => {
   assert.match(JS, /<input id="from" type="search" placeholder="Town, village or postcode"/);
   assert.match(JS, /\$\{capFirst\(n\)\}<\/span>`\)\.join\(''\)\}<\/span>`; \};/);
+});
+
+test('a place with no photo puts its conditions beside the answer on a wide screen, not under it in one column', () => {
+  const wide = CSS.slice(CSS.indexOf('.place > * { flex: 0 0 100%; min-width: 0; }'));
+  assert.match(wide, /\.place:not\(\.has-photo\) \.top \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 480px\); grid-template-areas: "tools tools" "head head" "first conds";/);
 });
