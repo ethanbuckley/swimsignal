@@ -1290,6 +1290,12 @@ test('a place with no photo puts its conditions beside the answer on a wide scre
   assert.match(wide, /\.place:not\(\.has-photo\) \.top \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 480px\); grid-template-areas: "tools tools" "head head" "first conds";/);
 });
 
+// 11 December 2026: under 960 px the tiles inside .more (Behind the level, Upstream, a river from the top down) touched,
+// and from 620 to 959 px every place tile did; each now has the phone's 12 px.
+test('a place\'s tiles keep a gap under 960 px', () => {
+  assert.match(CSS, /@media \(max-width: 959px\) \{\s*\.place \.more > section\.sec\[data-sec\] ~ section\.sec\[data-sec\]:not\(\.sheet-only\),\s*\.place > section\.sec\[data-sec\]:not\(\.sheet-only\) \{ margin-top: 12px; \}\s*\}/);
+});
+
 // 11 December 2026: the home, Plan, area and Saved day picker's unselected days were muted on the track, 4.27:1.
 test('the day picker\'s unselected days meet AA on the track', () => {
   const tok = n => CSS.match(new RegExp(`${n}: (#[0-9a-f]{6}|rgba\\([^)]*\\))`))[1];
