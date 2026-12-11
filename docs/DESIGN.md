@@ -5911,3 +5911,57 @@ Checked: Burnsall, Windermere Lakeside YMCA, Port Meadow and Dores (Loch Ness) a
 on the preview server with the live build's data of 10 December and the stops added to each place's file; no console
 errors. `tests/site_preview_getting_there.test.cjs`, `tests/test_getting_there.py`. Not checked: Safari, a screen
 reader, a place with transport notes in its guide by eye (the test holds the pointer's words).
+
+## Every water's page as tiles (11 December 2026)
+
+The water pages of Wales, Scotland, Northern Ireland and the Republic of Ireland are now tiles, as England's are since
+"A beach's page as tiles" (11 December 2026). Each is built from its own directory's lines (`water_pages.lines`),
+sorted by what each line says (`water_tiles.split`). No line is added that the prose page did not have, and every
+line and note of the prose page is still on the page (a test checks each water in the fixture).
+
+- **The opening is the prose page's, word for word** (**already decided**: "A page for each bathing water outside
+  the forecast", 4 December). "Bathing water in Wales · not forecast by SwimSignal" (or "Monitored water" for the
+  Republic's other monitored waters), the paragraph saying none of it is a forecast or a test of today's water, and
+  the official page as a link. Each directory's data stays official information, never part of a SwimSignal
+  forecast, as Terms says.
+- **Official advice stays in view, above the tiles** (**already decided**: "A beach's page as tiles"). Wales: "Current
+  NRW forecast: open the profile", and what a Poor rating means. Scotland: "Signs, samples and current advice: on
+  SEPA's page". Northern Ireland: DAERA's advice against bathing and its advice for the season. The Republic: a
+  restriction in force, and the line saying when the EPA's list of restrictions was read.
+- **The tiles** (**new**), each shown only when its line exists, in England's order:
+  - Wales: water temperature, waves, high water, the tide's stream, rain, lifeguards, the rating ("Excellent",
+    "2026, by Natural Resources Wales."), the last sample ("<10 E. coli", "Per 100 ml, 17 Sep 2026. Enterococci <10.").
+  - Scotland: water temperature, high water, the tide's stream, rain, lifeguards, the rating ("Poor", "2026, by
+    SEPA."; unrated: "Not rated", "Unclassified by SEPA in 2025."). No sample tile: SEPA's list holds no samples, and
+    the line in view sends the reader to SEPA's page for them.
+  - Northern Ireland: water temperature, high water, the tide's stream, rain, lifeguards, and "Water quality" led by
+    DAERA's indicator ("Excellent", "Sampled 19 Oct 2026, by DAERA."). No rating tile: DAERA lists an indicator,
+    not a rating. Where the indicator is advice against bathing, the line is in view and the tile leads with DAERA's
+    words.
+  - The Republic: water temperature, high water, the tide's stream, rain, the rating ("Excellent", "2025, by the
+    EPA."; another monitored water: "Not rated", "Not a designated bathing water."), the last sample, with "out of
+    season" on its line when it was. No lifeguards tile (**already decided**: "RNLI lifeguards on a beach's page", the
+    RNLI runs none there).
+- **Water temperature** (**already decided**: "Water temperature", the provisional estimate). Outside England's
+  coast there is no sea model, so the tile leads with the estimate and says "Estimated from the air, not measured."
+  The line with its typical error is in the sheet.
+- **Lifeguards say "Seasonal"** with "Not on duty all year." on the face, in every nation (**already decided**: the
+  change to "A beach's page as tiles" on #899).
+- **Notes go with the tile they explain** (**already decided**: "No folds inside a sheet", 8 December). Wales's and
+  the Republic's dated notes on samples, and DAERA's on its indicator, are in the last sample's sheet. SEPA's is in
+  the rating's.
+- **Irish times** (**new**). The page's script works in UK time. Irish time is the same all year, so the next high
+  water and the stream are right on an Irish page.
+- **Small pages** (**new**). From the build of 10 December: England 5 to 8 tiles a page, Wales 2 to 7, Scotland 1 to
+  6, the Republic 2 to 6, Northern Ireland 1 to 5. Two pages have one tile: Rea's Wood (Lough Neagh, DAERA's advice
+  against bathing in view) and Achmelvich (a rating only). That is all those pages had as prose.
+
+A fault fixed on the way (**new**): Scotland's row printed the pointer to SEPA's page, the water temperature and the
+rain as one row, the fault found in Wales on 11 December. Each is now a line of its own. The coverage page looks the
+same.
+
+Checked: all 906 pages written from the live build of 10 December with no failure. In headless Chrome at 375 px and
+1,440 px, Rhossili, Watch House Bay (Poor), Llandeilo Swing Bridge (river), Kinghorn (Harbour Beach) (Poor), Ayr
+(South Beach), Portrush Mill (West Strand), Rea's Wood, Dun Laoghaire Baths (restricted) and Salthill Beach: every
+tile opened and shut, focus went back to its button, no sideways scroll and no script errors. Not checked: Safari, an
+iPhone by eye, a screen reader, a Welsh page with waves on live buoy readings.

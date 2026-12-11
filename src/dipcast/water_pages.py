@@ -492,10 +492,10 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
     """water/<id>/index.html for one water."""
     url = f"{root}{path(site)}"
     t, desc = title(nation, site), description(nation, site, snapshot)
-    # An English beach's page is tiles (water_tiles.py, 11 December 2026); the other directories' stay prose.
+    # A water's page is tiles (water_tiles.py: England 11 December 2026, the other four directories the same day).
     from dipcast import water_tiles
-    tiled = nation == "england"
-    main = (water_tiles.main(site, snapshot, near, history, now or datetime.now(UTC), at) if tiled
+    tiled = nation in water_tiles.TILED
+    main = (water_tiles.main(nation, site, snapshot, near, history, now or datetime.now(UTC), at) if tiled
             else framed(body(nation, site, snapshot, near, history, now, at), path(site)))
     slots = {"title": escape(t), "mark": mark, "description": escape(desc), "body": main,
              "head": water_tiles.HEAD if tiled else "",
