@@ -1738,7 +1738,7 @@ function mountJournal() {
 // words and covers are the earlier page's tile's (index.html, labTile), word for word. Last before the foot, as the
 // 1 November order put it, never above the answer. A place no exhibit holds is told so, with the way to all five; a
 // point tapped on the map has no record in the Lab. Drawn once the place's own file has been read, which a built page has.
-const LAB_COVER = n => `lab/assets/covers/${['', 'lake-from-space', 'pollution', 'forecasts', 'workspace', 'sampling', 'overflow-ledger', 'rivers', 'lakes', 'algae-weather'][n]}.jpg`;
+const LAB_COVER = n => `lab/assets/covers/${['', 'lake-from-space', 'pollution', 'forecasts', 'workspace', 'sampling', 'overflow-ledger', 'rivers', 'lakes', 'algae-weather', 'beach-rain'][n]}.jpg`;
 // The Research Lab tile (11 December 2026, docs/DESIGN.md "The Research Lab on a place's page"): only where an exhibit
 // holds a reading this page does not show, the satellite's last clear pass (`sat`) or the sampler's algae checks
 // (`checks`), both from the place's own file (build_site.attach_lab_links). Its sheet is "Explore the evidence", which
@@ -1802,7 +1802,7 @@ function labHtml(s, tile = false) {
   return `<section class="labx" id="lab-exhibits" aria-labelledby="labx-h">${tile ? '<h2 id="labx-h">Research Lab</h2>' : '<h3 id="labx-h">Explore the evidence</h3>'}
     ${items.length ? `<ul class="routes">${items.map(([k, href, name, line]) => `<li><a href="${esc(href)}"><img src="${LAB_COVER(k)}" alt="" width="56" height="56" loading="lazy" decoding="async"><span><small>Exhibit ${k}</small><b>${esc(name)}</b>${esc(line)}</span></a></li>`).join('')}</ul>`
       : '<p class="sec-lede">No Research Lab exhibit holds a record for this spot yet.</p>'}
-    <p class="meta">Research Lab: exploratory, on data already read. It changes nothing in this forecast. <a href="lab/">All nine exhibits</a> · <a href="research.html">Research and data</a></p></section>`;
+    <p class="meta">Research Lab: exploratory, on data already read. It changes nothing in this forecast. <a href="lab/">All ten exhibits</a> · <a href="research.html">Research and data</a></p></section>`;
 }
 // From swimmers: notes on a visit, reviews and reports of illness, each the live site's own script (visits.js,
 // reviews.js, illness.js), which draws its own part and takes what a swimmer sends. They look for the place they

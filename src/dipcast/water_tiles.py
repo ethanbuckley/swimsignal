@@ -208,6 +208,45 @@ def rain_tile(site: dict, snapshot: dict) -> str:
     return tile("rain", "Rain", face, ['<ul class="lines">' + "".join(f"<li>{x}</li>" for x in said if x) + "</ul>", note])
 
 
+# The Research Lab on a beach's page (docs/DESIGN.md, "The Research Lab on a beach's page", 11 December 2026): exhibit
+# 10, rain at the beach, holds every beach's own samples split by the rain in the 2 days before each one, and the
+# coastal C1 test that supports reading them that way. The tile leads with this beach's after-rain count, as a river
+# place's tile leads with its own result (#907). Coast only: the inland lines count over 900 and were not tested.
+LAB_EXHIBIT = "lab/beach-rain/"
+
+
+def lab_has(site: dict) -> bool:
+    """A Research Lab tile here: the beach's past samples after rain are counted, on the coast's line of 500."""
+    h = site.get("rain_history") or {}
+    return h.get("line", 500) == 500 and bool((h.get("after_rain") or {}).get("samples"))
+
+
+def lab_tile(site: dict, snapshot: dict, where: str = "Rain") -> str:
+    """Its face: how many of this beach's past samples after rain were over 500, then the same for 2 dry days. Its
+    sheet: what the figure is, the way into exhibit 10 opened on this beach, and where on the page the full line is
+    (`where`, the tile that holds the past samples by rain): the line itself stays where it was, so it is on the page
+    once."""
+    if not lab_has(site):
+        return ""
+    h, rule = site["rain_history"], {**rain_history.RULE, **((snapshot.get("rain_history") or {}).get("rule") or {})}
+    wet, dry = h["after_rain"], h.get("dry") or {}
+    years = str(h["first_year"]) if h["first_year"] == h["last_year"] else f'{h["first_year"]} to {h["last_year"]}'
+    mm, n = f'{rule["after_rain_mm"]:g}', wet.get("over_500") or 0
+    said = (f'Past E. coli samples here after {mm} mm or more of rain in the 2 days before, {years}.'
+            + (f' After 2 dry days, {dry.get("over_500") or 0} of {dry["samples"]:,}.' if dry.get("samples") else ""))
+    face = _fig(f'{n:,}', f'of {wet["samples"]:,} over 500') + _say(escape(said))
+    what = (f'<p>Of {wet["samples"]:,} past samples here taken after {mm} mm or more of rain in the 2 days before, '
+            f'{"none was" if not n else f"{n:,} was" if n == 1 else f"{n:,} were"} over 500 E. coli per 100 ml. On seasons '
+            'it never saw, a model with rain put past samples in order better than the same model without. That supports '
+            'reading past samples by rain. It is not a chance for today, and not a water test.</p>')
+    href = escape(f'{LAB_EXHIBIT}#bw={site["id"]}', quote=True)
+    route = (f'<p><a href="{href}">Rain at the beach, Research Lab exhibit 10</a>: this beach\'s samples by rain beside '
+             'every other beach\'s, and the test. Exploratory, on data already read.</p>')
+    return tile("lab", "Research Lab", face, [what, route,
+                                              f'<p class="small">The full line, with today\'s rain beside it, is in the '
+                                              f'{escape(where)} tile.</p>'])
+
+
 def overflows_tile(site: dict) -> str:
     """How many of the overflows near the sampling point reported a spill in the 48 hours to the build
     (coastal_spills.py): a count in ink, never a level."""
@@ -462,11 +501,15 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
         record, latest = rating_tile(site, snapshot, extra), sample_tile(site, snapshot, history, bool(rain))
     else:
         (view, rain, record, latest), spills = other_tiles(nation, site, snapshot, history), ""
+    # The Research Lab tile names the tile that holds the beach's full past-samples-by-rain line: the rain tile, or
+    # without today's rain the last sample's.
+    held = re.search(r'<h2 class="wt-name">(.*?)</h2>', rain or latest or "")
+    lab = lab_tile(site, snapshot, held.group(1) if held else "Last sample")
     out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), high_water_tile(gauge, gauge_far, nation, now),
            stream_tile(site["id"], now), daylight_tile(at, now), rain, spills,
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
            amenities_tile(site["id"]), access_tile(site["id"]),
-           record, latest]
+           record, latest, lab]
     return view, '<div class="wt-grid">\n' + "\n".join(x for x in out if x) + "\n</div>"
 
 
