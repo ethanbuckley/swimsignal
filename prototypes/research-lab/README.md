@@ -15,6 +15,7 @@ research files it reads. Run from the repository root, as below, the exhibits re
 | 7. A river's bad days | `rivers/` | live from 25 Nov 2026, two frozen-model backtests, each read once | `docs/RIVER-UNSEEN-PROTOCOL-2026-11.md`, `docs/RIVER-WINTER-READ-2026-11.md` |
 | 8. A lake the model has never seen | `lakes/` | live, three dated reads | `docs/LAB-LAKES-EXHIBIT-2026-11.md` |
 | 9. Warm weeks and algae | `algae-weather/` | from 8 Dec 2026, one frozen-model read on two unseen summers | `docs/LAKE-ALGAE-WEATHER-2026-12.md` |
+| 10. Rain at the beach | `beach-rain/` | from 11 Dec 2026, every beach's samples by rain; coastal C1 read once on each set | `docs/COASTAL-C1-PROTOCOL-2026-11.md`, `docs/ANYWATER-UK-STATEMENT-2026-11.md`, `docs/ANYWATER-IE-STATEMENT-2026-11.md` |
 
 Exhibit 6 keeps Ethan's decisions of 19 Nov 2026: no national list of overflows (they are named one catchment at a
 time, as exhibit 2 and each spot page name them), no table by company, and no season figure (stage 2's reproduction
@@ -82,6 +83,9 @@ SwimSignal app means another server or an old service worker holds that port: pi
   from `scripts/export_overflow_ledger.py`. The build copies it to `lab/data/`.
 - `lakes/reads.json` (exhibit 8): the lake reads as committed (#584's scores, bench reads 1 and 2, the average-lake check)
   and the tested lakes' positions, from `scripts/lab_lake_reads.py` (`check` compares it with those files).
+- `../../data/research/coastal_rain_history.v1.json` (exhibit 10 and its cover on this front page): every beach's samples
+  split by the rain in the 2 days before, as committed by `scripts/coastal_c1/export_rain_history.py`; the same file
+  the beach pages' rain lines read. Names come from the site's `water/index.json`, so a repository preview shows ids.
 - `algae-weather/reads.json` (exhibit 9): every EA algae check at the 18 lake bathing waters, May to September 2020-26, with
   the frozen ALGAE-WEATHER model's chance with and without the week's weather, and the read's figures, from
   `scripts/lab_algae_weather.py`. `make` needs #377's checks file (swimsignal-private) and the model's weather table

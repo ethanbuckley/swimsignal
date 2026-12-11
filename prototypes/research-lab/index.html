@@ -6,7 +6,7 @@
 <!-- The Research Lab's front page. Built into the site at lab/ by scripts/build_site.py write_lab, which points the data reads at
      lab/data/ and the fonts at the site's own; served from the repository root, it reads data/research/ as committed. -->
 <title>Research Lab · SwimSignal</title>
-<meta name="description" content="SwimSignal's Research Lab: exploratory exhibits on satellite pictures of lakes, the rivers joining sewage overflows to swim spots, how past E. coli estimates did, where lab samples are thin, how many overflows the forecast model counts at each spot, two tests of the river estimate on samples no model had seen, the lake tests, and whether a warm week tells you when algae will be seen at a lake.">
+<meta name="description" content="SwimSignal's Research Lab: exploratory exhibits on satellite pictures of lakes, the rivers joining sewage overflows to swim spots, how past E. coli estimates did, where lab samples are thin, how many overflows the forecast model counts at each spot, two tests of the river estimate on samples no model had seen, the lake tests, whether a warm week tells you when algae will be seen at a lake, and every beach's samples by rain.">
 <link rel="stylesheet" href="../../src/dipcast/pages/page.css">
 <link rel="stylesheet" href="lab.css?v=15">
 <link rel="stylesheet" href="pollution/pollution.css?v=4">
@@ -25,6 +25,9 @@
   .ex .cover * { pointer-events: none; }   /* the whole card is the link: nothing drawn inside it is a control */
   .ex p { margin: 0; font-size: var(--fs-note); color: var(--muted); }
   .ex .kind { margin-top: 10px; font-size: var(--fs-meta); color: var(--muted); }
+  .ex .used { margin-top: 4px; font-size: var(--fs-meta); color: var(--ink); }   /* where its result is used on the site (11 December 2026) */
+  .ex .br-cover { position: absolute; inset: 0; display: grid; place-items: center; padding: 22px 28px 18px; }
+  .ex .br-cover svg { width: 100%; height: 100%; }
   .ex:focus-visible { outline-offset: 4px; border-radius: var(--tile); }
   .front.intro { padding: 32px 0 8px; }
   .front.intro .wrap { display: block; }
@@ -70,6 +73,7 @@
         <h2>The lake from space</h2>
         <p>Satellite pictures of five lakes each week, an index of how green the water looked, and lab chlorophyll beside it.</p>
         <p class="kind">Exhibit 1 · Satellite record · 2020 to now</p>
+        <p class="used">On the site: a lake's Research Lab tile gives its last clear pass, beside the sampler's algae checks.</p>
       </div>
     </a>
     <a class="ex" href="pollution/">
@@ -78,6 +82,7 @@
         <h2>Where does the pollution go?</h2>
         <p>Every monitored overflow upstream of a swim spot, the rivers joining them, and how strongly the model counts each.</p>
         <p class="kind">Exhibit 2 · Model settings · remade every build</p>
+        <p class="used">On the site: the same trace is the forecast's own, at every river place with an overflow upstream.</p>
       </div>
     </a>
     <a class="ex" href="forecasts/">
@@ -86,6 +91,7 @@
         <h2>How good are the forecasts?</h2>
         <p>Every E. coli sample against what the estimate, rebuilt afterwards, would have said: catches, misses and false alarms.</p>
         <p class="kind">Exhibit 3 · Past outcomes · to 30 Sept 2026</p>
+        <p class="used">On the site: it leads a river place's Research Lab tile where a past sample there was over 900, and the Accuracy page links it.</p>
       </div>
     </a>
     <a class="ex" href="workspace/">
@@ -94,6 +100,7 @@
         <h2>Catchment workspace</h2>
         <p>Rain, spills, samples, temperature and the satellite index on one timeline, for Windermere and the Wharfe at Ilkley.</p>
         <p class="kind">Exhibit 4 · Two catchments · 2024 to Sept 2026</p>
+        <p class="used">On the site: a link from the places on the Wharfe above Ilkley and at Windermere.</p>
       </div>
     </a>
     <a class="ex" href="sampling/">
@@ -102,6 +109,7 @@
         <h2>Sampling gaps</h2>
         <p>Where the lab samples behind the forecast are thin, and candidate sampling seasons compared by the gaps they fill and their cost.</p>
         <p class="kind">Exhibit 5 · Planning aid · samples to Sept 2026</p>
+        <p class="used">On the site: the samples held at a river place lead its Research Lab tile where exhibit 3 has no figure.</p>
       </div>
     </a>
     <a class="ex" href="overflow-ledger/">
@@ -110,6 +118,7 @@
         <h2>The overflow ledger</h2>
         <p>How many monitored overflows the forecast model counts at each listed spot, and how much of a spot's weight rests on one of them.</p>
         <p class="kind">Exhibit 6 · Model accounting · no test run</p>
+        <p class="used">On the site: the overflows the forecast counts lead a river place's tile where exhibits 3 and 5 have none.</p>
       </div>
     </a>
     <a class="ex" href="rivers/">
@@ -118,6 +127,7 @@
         <h2>A river's bad days</h2>
         <p>At rivers no model had seen, the estimate put bad days in order in summer and winter, and rain alone nearly matched it.</p>
         <p class="kind">Exhibit 7 · Tested · two reads, Nov 2026</p>
+        <p class="used">On the site: not on a place's page, since its points are not joined to places. The About page gives the winter result.</p>
       </div>
     </a>
     <a class="ex" href="lakes/">
@@ -126,6 +136,7 @@
         <h2>A lake the model has never seen</h2>
         <p>At lakes it knew nothing about, the model put the days in order, but a typical lake's level was wrong. Given each lake's own samples, its range held.</p>
         <p class="kind">Exhibit 8 · Tested · three reads, Nov 2026</p>
+        <p class="used">On the site: a link from the lakes it tested, in the list of exhibits on their page.</p>
       </div>
     </a>
     <a class="ex" href="algae-weather/">
@@ -134,15 +145,25 @@
         <h2>Warm weeks and algae</h2>
         <p>Whether last week's weather tells you when the sampler will see algae at a lake. A warm week adds a little to the lake's own record, on two summers the model never saw.</p>
         <p class="kind">Exhibit 9 · Tested · one read, Dec 2026</p>
+        <p class="used">On the site: the sampler's algae checks lead a lake's Research Lab tile. The weather model is not used yet: it has no live weather.</p>
+      </div>
+    </a>
+    <a class="ex" href="beach-rain/">
+      <div class="cover" aria-hidden="true"><div class="br-cover" id="br-cover"></div></div>
+      <div class="txt">
+        <h2>Rain at the beach</h2>
+        <p>Every bathing beach's own samples, split by the rain in the 2 days before, and the test on seasons the model never saw.</p>
+        <p class="kind">Exhibit 10 · Tested · read once on each set, Nov 2026</p>
+        <p class="used">On the site: a beach's own split leads the Research Lab tile on its page.</p>
       </div>
     </a>
   </div>
-  <p class="status" data-asof="satellite,paths,forecast-record,workspace,sampling,ledger,river-reads"></p>
+  <p class="status" data-asof="satellite,paths,forecast-record,workspace,sampling,ledger,river-reads,beach-rain"></p>
   <p class="back"><a href="https://swimsignal.co.uk/">Back to the forecasts</a> · <a href="https://swimsignal.co.uk/research.html">Research &amp; data</a>: every observation, test and record.</p>
 </div></section>
 </main>
 <footer class="foot"><div class="wrap">
-  <p>Covers: Contains modified Copernicus Sentinel data [2026]. <span id="map-credit"></span> Exhibit 2's cover: the mapped rivers joining every spot's overflows to it (OS Open Rivers). Exhibit 3's cover is one dot per sample over 900 and per false alarm, rivers and lakes, 2024–2026, in date order. Exhibit 5's: every spot, filled where it has lab samples, ringed where it has none. Exhibit 6's: every monitored overflow the model traces to a listed spot. Exhibit 7's: the river monitoring points of its summer test. Exhibit 8's: the lake bathing waters its tests read, filled where the model had their own level. Exhibit 9's: the lake bathing waters whose algae checks it shows, larger where algae is seen more often.</p>
+  <p>Covers: Contains modified Copernicus Sentinel data [2026]. <span id="map-credit"></span> Exhibit 2's cover: the mapped rivers joining every spot's overflows to it (OS Open Rivers). Exhibit 3's cover is one dot per sample over 900 and per false alarm, rivers and lakes, 2024–2026, in date order. Exhibit 5's: every spot, filled where it has lab samples, ringed where it has none. Exhibit 6's: every monitored overflow the model traces to a listed spot. Exhibit 7's: the river monitoring points of its summer test. Exhibit 8's: the lake bathing waters its tests read, filled where the model had their own level. Exhibit 9's: the lake bathing waters whose algae checks it shows, larger where algae is seen more often. Exhibit 10's: each nation's share of samples over 500 E. coli after rain (dark) and after 2 dry days (light): England, Wales, Northern Ireland, Ireland.</p>
   <p>Exploratory work on data already read. It changes nothing in the forecast. Each spot's own page gives the forecast and official advice.</p>
   <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
 </div></footer>
@@ -215,6 +236,14 @@
   Promise.all([LAB.loadOutline(''), fetch('algae-weather/reads.json').then(r => r.json())]).then(([, d]) => {
     LAB.drawMap(document.getElementById('aw-cover'), d.lakes.map(p => ({ id: p.id, lat: p.lat, lon: p.lon, name: '',
       mark: `<circle r="${(2.5 + 9 * p.own_rate).toFixed(1)}" fill="#2f9e5f" fill-opacity=".7" stroke="#fff" stroke-width="1"/>` })), { inert: true });
+  });
+  // exhibit 10's cover: each nation's share of samples over 500 after rain and after 2 dry days, from the exhibit's file
+  fetch('../../data/research/coastal_rain_history.v1.json').then(r => r.json()).then(d => {
+    const ks = ['england', 'wales', 'northern_ireland', 'ireland'].filter(k => d.nations[k]), W = 240, H = 150, bw = 18;
+    const max = Math.max(...ks.map(k => d.nations[k].after_rain.share_over_500)), y = v => H - 8 - v / max * (H - 16);
+    document.getElementById('br-cover').innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><line x1="0" x2="${W}" y1="${H - 8}" y2="${H - 8}" stroke="#98aab2"/>`
+      + ks.map((k, i) => { const x = 22 + i * (W - 40) / ks.length, a = d.nations[k].after_rain.share_over_500, b = d.nations[k].dry.share_over_500;
+        return `<rect x="${x}" y="${y(a)}" width="${bw}" height="${H - 8 - y(a)}" fill="#0b6e78"/><rect x="${x + bw + 4}" y="${y(b)}" width="${bw}" height="${H - 8 - y(b)}" fill="#9fc6cb"/>`; }).join('') + '</svg>';
   });
 </script>
 </body>

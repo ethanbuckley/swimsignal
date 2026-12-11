@@ -81,7 +81,7 @@ def pieces(html: str) -> list[str]:
 
 def test_each_tile_leads_with_its_figure_and_one_line():
     t = tiles_of(main_of(page()))
-    assert list(t) == ["sea", "tide-times", "tide", "rain", "overflows", "lifeguards", "toilets", "rating", "samples"]
+    assert list(t) == ["sea", "tide-times", "tide", "rain", "overflows", "lifeguards", "toilets", "rating", "samples", "lab"]
     for key, html in t.items():
         face = re.search(r'<p class="wt-face">(.*?)</p>', html, re.S).group(1)
         assert face.startswith('<span class="fig'), key
@@ -287,3 +287,50 @@ def test_an_air_estimate_keeps_its_provisional_clause_on_the_tiles_face():
     site["water_temp_est"].update(typical_c=1.4, test="winter")
     f = face(water_pages.page("scotland", site, fixture()["scotland"], "", now=NOW), "sea")
     assert "Provisional: typical error 1.4 °C at sea points in a test on past winters." in f
+
+
+def test_a_beachs_research_lab_tile_leads_with_its_own_samples_after_rain():
+    """11 December 2026: exhibit 10 (rain at the beach) on a beach's page, led by that beach's own after-rain count. The
+    full past-samples-by-rain line stays in the rain tile, beside today's rain, so it is on the page once; the Lab tile
+    names where it is. Past samples, never a chance or a level."""
+    site = copy.deepcopy(SITE)
+    site["rain_history"]["after_rain"].update(over_500=3, samples=32)
+    site["rain_history"]["dry"].update(over_500=2, samples=96)
+    site["rain_now"] = {"mm": 14.2, "date": "2026-12-10"}
+    html = main_of(page(site))
+    t = tiles_of(html)
+    assert face(page(site), "lab") == ("3 of 32 over 500 Past samples here after 10 mm or more of rain in the 2 days "
+                                        "before, 2012 to 2026. After 2 dry days, 2 of 96.")
+    assert 'href="lab/beach-rain/#bw=ukk3105-30800"' in t["lab"] and "Research Lab exhibit 10" in t["lab"]
+    by_rain = "Past samples here by rain, 2012–2026"
+    assert text(html).count(by_rain) == 1 and by_rain in text(t["rain"])
+    assert "Of 32 past samples here taken after 10 mm or more of rain in the 2 days before, 3 were over 500" in text(t["lab"])
+    assert "is in the Rain tile." in text(t["lab"]) and "not a chance for today" in text(t["lab"])
+    assert not LEVEL.search(text(t["lab"])) and " safe" not in text(t["lab"]).lower()
+    # Without today's rain the line is in the last sample's sheet, and the Lab tile says so.
+    site.pop("rain_now")
+    t = tiles_of(main_of(page(site)))
+    assert "rain" not in t and by_rain in text(t["samples"]) and "is in the Last sample tile." in text(t["lab"])
+
+
+def test_no_lab_tile_without_samples_after_rain_or_on_an_inland_line():
+    site = copy.deepcopy(SITE)
+    site["rain_history"].pop("after_rain")
+    assert "lab" not in tiles_of(main_of(page(site)))
+    site = copy.deepcopy(SITE)
+    site["rain_history"]["line"] = 900   # an inland water's lines count over 900 and were not tested
+    assert "lab" not in tiles_of(main_of(page(site)))
+    assert not water_tiles.lab_has({"id": "x"})
+
+
+def test_another_directorys_beach_has_its_lab_tile_and_the_rain_lines_once():
+    d, seen = fixture(), 0
+    for nation in OTHERS:
+        for site in d[nation]["sites"]:
+            html = water_pages.page(nation, site, d[nation], "", now=NOW)
+            t = tiles_of(main_of(html))
+            assert ("lab" in t) == water_tiles.lab_has(site), site["id"]
+            if "lab" in t:
+                seen += 1
+                assert text(main_of(html)).count("Past samples here by rain") == 1, site["id"]
+    assert seen   # the fixture holds at least one beach outside England with samples after rain

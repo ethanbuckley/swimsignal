@@ -1764,7 +1764,7 @@ function labHtml(s, tile = false) {
   return `<section class="labx" id="lab-exhibits" aria-labelledby="labx-h">${tile ? '<h2 id="labx-h">Research Lab</h2>' : '<h3 id="labx-h">Explore the evidence</h3>'}
     ${items.length ? `<ul class="routes">${items.map(([k, href, name, line]) => `<li><a href="${esc(href)}"><img src="${LAB_COVER(k)}" alt="" width="56" height="56" loading="lazy" decoding="async"><span><small>Exhibit ${k}</small><b>${esc(name)}</b>${esc(line)}</span></a></li>`).join('')}</ul>`
       : '<p class="sec-lede">No Research Lab exhibit holds a record for this spot yet.</p>'}
-    <p class="meta">Research Lab: exploratory, on data already read. It changes nothing in this forecast. <a href="lab/">All nine exhibits</a> · <a href="research.html">Research and data</a></p></section>`;
+    <p class="meta">Research Lab: exploratory, on data already read. It changes nothing in this forecast. <a href="lab/">All ten exhibits</a> · <a href="research.html">Research and data</a></p></section>`;
 }
 // From swimmers: notes on a visit, reviews and reports of illness, each the live site's own script (visits.js,
 // reviews.js, illness.js), which draws its own part and takes what a swimmer sends. They look for the place they

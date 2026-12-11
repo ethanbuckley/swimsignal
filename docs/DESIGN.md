@@ -6385,3 +6385,42 @@ Checked: node tests in local time and TZ=UTC, the water temperature and research
 live build (site.yml run 48668165614) with this branch's page and one river place's days filled in by this branch's
 code from that cell's forecast, at 375 px and 1,440 px in headless Chrome. Not checked: a live build on the runner,
 Safari, a screen reader.
+
+## The Research Lab on a beach's page, exhibit 10, and where each result is used (11 December 2026)
+
+Follows "The Research Lab on a river place's page, and why not on a beach's" (11 December 2026, above), which found no
+exhibit with a per-beach result and left beach pages unchanged.
+
+- **Exhibit 10, "Rain at the beach"** (**new**), `lab/beach-rain/`. The coastal C1 test and its Welsh, Northern Irish
+  and Irish reads had no exhibit, though they are why every beach page carries "past samples here by rain". The page
+  answers "Is a beach's sample more often over 500 E. coli after rain?" from the pooled shares (England 5.7% after 10 mm
+  or more in 2 days, 0.6% after 2 dry days), lets a reader pick any of 769 beaches and see its own split, gives the
+  test in the file's own `tested` sentences, and says what it cannot tell: not a chance for today (Brier skill 2.9%),
+  not shown on forecast rain (#858), spills not shown to add (C2, C3). It reads `coastal_rain_history.v1.json`, the
+  file the beach pages already read, copied into `lab/data/`; nothing is typed. Beach names come from the site's
+  `water/index.json`, and the list of beaches sits in a fold, since 765 names would be a page of their own. Exhibit 9's
+  pager now leads to it, and every "All nine exhibits" says ten.
+- **A Research Lab tile on a beach's page** (**reverses** the same-day "no beach page changes", because exhibit 10 now
+  holds the beach's own figure). On every coast page whose past samples after rain are counted, England, Wales,
+  Northern Ireland and Ireland, the last tile is "Research Lab", led by the after-rain count: "0 of 17 over 500. Past
+  samples here after 10 mm or more of rain in the 2 days before, 2012 to 2026. After 2 dry days, 0 of 79." (Porthmeor).
+  Its sheet says what the figure is, that it is not a chance for today and not a water test, links the exhibit opened
+  on the beach, and names the tile that holds the full line. #907's pattern: the figure first, then the route.
+- **The full line stays where it was** (**already decided**: "A beach's page as tiles" keeps every prose line, and a
+  test holds it). Moving it into the Lab tile would have broken the line under it, "as wet as the after-rain samples
+  above". The face's figure repeats a count from that line; the words are not repeated.
+- **No tile on an inland water** (**already decided**, rain_history: inland lines count over 900 and were not tested).
+- **No colour, no level, no "safe"**: a count of past samples. "None was over 500" is said as plainly as a count of 3.
+- **The Lab front says where each result is used** (**new**). Each exhibit tile ends with "On the site: ...": which
+  page or tile shows it, or, for exhibit 7, that it is on no place's page because its points are not joined to places,
+  and, for exhibit 9, that the weather model is not used yet. A test holds one such line per tile.
+- **Lake tiles unchanged** (**already decided**, "The Research Lab on a place's page"): they already lead with exhibit
+  9's own per-lake figure, the sampler's algae checks. Exhibit 9's per-lake result for the weather itself is a score
+  gain, and no score goes on a swimmer's page.
+- **Not done**: exhibit 10 is not in the Research page's or Accuracy's route lists, which need a 320 px cover picture
+  (the front draws its cover from the file). Retake the covers as the Lab's README says, then add it.
+
+Checked: node tests (1,358), pytest water_tiles, water_pages and lab_build (60); a scratch build of the Lab and ten water
+pages (Porthmeor from the live values of 10 December, the rest the test fixture) with the live `water/index.json`, in
+headless Chrome at 375 px and 1,440 px, clock fixed at 09:00 UTC 11 December, no script errors. Not checked: a full site
+build, Safari, a screen reader, the exhibit on a phone with the beach list open by touch.
