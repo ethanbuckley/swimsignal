@@ -181,10 +181,12 @@ function outingJoined(m, b) {
 // reassuring word: it has overflows and runoff of its own (runoff alone where none is upstream). "Same river" where both
 // are river spots on a river of one name; the forecast's counting is said only where both have overflows upstream.
 const outingOver = s => (s.upstream_summary || {}).overflows || 0;
+// Both river spots on a river of one name. Also the preview's river-from-the-top-down tile (preview/model.js, riverStretch).
+const outingSameRiver = (m, b) => !!m && !!b && m.kind === 'river' && b.kind === 'river' && !!m.river && m.river === b.river;
 function outingJoin(m, b) {
   const j = outingJoined(m, b);
   if (!j) return '';
-  const river = m.kind === 'river' && b.kind === 'river' && !!m.river && m.river === b.river, out = [];
+  const river = outingSameRiver(m, b), out = [];
   if (j === 's') out.push(river ? 'same river, shares overflows with your spot' : 'shares overflows with your spot',
     'At least one overflow upstream counts in both levels');
   else if (j === 'd' || j === 'u') { const way = j === 'd' ? 'downstream' : 'upstream';
@@ -276,7 +278,7 @@ function outingAlert(a) {
 // event is the whole day. It carries the spot's name and links back to the spot's page and the plan,
 // never a forecast level, which would be out of date by the time the calendar shows it. One UID per day
 // and spot, so importing the file again after changing the time updates the event rather than adding one.
-// c = { day, when, act, meet, main: {id, name, url, practical}, finish: {name, url} | null, backup: {name, url, practical} | null, plan (the plan's address), host }.
+// c = { day, when, act, meet, main: {id, name, url, practical}, finish: {name, url} | null, backup: {name, url, practical} | null, plan (the plan's address, or null from a place's page: no plan, no line), host }.
 // `practical` (outingPractical): the spot's guide's confirmed parking and getting-in facts, which help at the car park
 // with no signal. Only what the guide verified, with its checked date; never a swimmer's suggestion, and never a
 // meeting point or a put-in the guide does not give.
@@ -294,7 +296,7 @@ function outingIcs(c, now = Date.now()) {
     : [`DTSTART;VALUE=DATE:${D.icsDay(c.day)}`, `DTEND;VALUE=DATE:${D.icsDay(next)}`];
   const text = [OUTING_CHECK, `Your spot: ${c.main.name}, ${c.main.url}`, ...(OUTING_MEET_WORDS[c.meet] ? [`Meet ${OUTING_MEET_WORDS[c.meet]}.`] : []), ...(c.main.practical || []),
     ...(c.finish ? [`Finish: ${c.finish.name}, ${c.finish.url}`] : []),
-    ...(c.backup ? [`Backup: ${c.backup.name}, ${c.backup.url}`, ...(c.backup.practical || [])] : []), `Your plan: ${c.plan}`].join('\n');
+    ...(c.backup ? [`Backup: ${c.backup.name}, ${c.backup.url}`, ...(c.backup.practical || [])] : []), ...(c.plan ? [`Your plan: ${c.plan}`] : [])].join('\n');
   return D.icsCalendar('-//SwimSignal//Outing//EN', [['BEGIN:VEVENT', `UID:outing-${c.day}-${c.main.id}@${c.host}`, `DTSTAMP:${D.icsStamp(now)}`, ...when,
     `SUMMARY:${D.icsEsc(`${outingVerb(c.act)}: ${c.main.name}`)}`, `LOCATION:${D.icsEsc(c.main.name)}`, `DESCRIPTION:${D.icsEsc(text)}`, `URL:${c.main.url}`,
     ...(span ? [] : ['TRANSP:TRANSPARENT']), 'END:VEVENT']]);
@@ -732,6 +734,6 @@ async function bindOutingAlert(byId) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { outingActLine, outingConditions, outingCells, outingTrend, outingDark, outingFresh, outingJoined, outingJoin, outingApart, OUTING_LICENCE, OUTING_ACCESS_PADDLE, outingAccessTopics, outingResumeSaid, outingReplaces, outingOff, outingFinishes, outingStretch, outingKm, OUTING_PARTS, OUTING_HOURS, OUTING_CHECK, OUTING_ASKED_KEY, OUTING_ACT_WORDS, OUTING_MEET_WORDS, outingChanged, outingSent, outingVerb, outingOfficial, outingAccess, OUTING_ACCESS, outingPractical, outingBoth, outingPoor, outingNeither, outingShared, outingSpan, outingWhen, outingTimeNote, outingForDay, outingOptions, outingPair, outingSection,
+  module.exports = { outingActLine, outingConditions, outingCells, outingTrend, outingDark, outingFresh, outingJoined, outingJoin, outingSameRiver, outingApart, OUTING_LICENCE, OUTING_ACCESS_PADDLE, outingAccessTopics, outingResumeSaid, outingReplaces, outingOff, outingFinishes, outingStretch, outingKm, OUTING_PARTS, OUTING_HOURS, OUTING_CHECK, OUTING_ASKED_KEY, OUTING_ACT_WORDS, OUTING_MEET_WORDS, outingChanged, outingSent, outingVerb, outingOfficial, outingAccess, OUTING_ACCESS, outingPractical, outingBoth, outingPoor, outingNeither, outingShared, outingSpan, outingWhen, outingTimeNote, outingForDay, outingOptions, outingPair, outingSection,
     outingPairs, outingAsk, outingList, outingEarlier, outingAlert, outingIcs };
 }

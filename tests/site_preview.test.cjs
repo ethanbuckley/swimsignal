@@ -188,6 +188,20 @@ test("a river's places run from the top down only where each leads to the next",
   assert.equal(M.waters([mk('a', [['b', 5]]), mk('b', []), mk('z', [])], SAT)[0].ordered, false);
 });
 
+test("a place traced from a main channel takes its place in the river's order, though it is no paddle's end", () => {
+  // Burnsall, 11 Dec 2026: its pin sits on a side channel, so the build offers no paddle to or from it (`downstream`,
+  // Ethan's 29 Oct rule), but the river's order (`river_below`) has it, and the Wharfe runs top down with it in.
+  const mk = (id, down, below) => spot(ALL, {id, name: 'River Wharfe, ' + id, downstream: down, ...(below ? {river_below: below} : {})});
+  const ps = [mk('bolton', []), mk('linton', [], [['burnsall', 2.4], ['bolton', 13.3]]), mk('burnsall', undefined, [['bolton', 10.9]])];
+  const ws = M.waters(ps, SAT);
+  assert.deepEqual(ws[0].rows.map(r => r.id), ['linton', 'burnsall', 'bolton']); assert.ok(ws[0].ordered);
+  assert.equal(M.waters(ps.map(p => ({...p, river_below: undefined})), SAT)[0].ordered, false, 'by the paddles alone it is not');
+  assert.deepEqual(M.riverBelow({downstream: [['x', 1]]}), [['x', 1]], 'a file from before river_below still orders by its paddles');
+  const line = M.riverLine(ps[1], [], null, ps, NOW, SAT);
+  assert.deepEqual(line.below.map(b => b.id), ['burnsall', 'bolton']);
+  assert.deepEqual(M.riverLine(ps[2], [], null, ps, NOW, SAT).items.filter(i => i.kind === 'place').map(i => [i.id, i.km]), [['linton', 2.4]]);
+});
+
 test('search finds bathing waters outside the forecast by name, and shows them with no level', () => {
   const ws = [['Bude Summerleaze', 'ukk3105-34500', 'England'], ['Bude Crooklets', 'ukk3105-34600', 'England'], ['Trá Mór', 'IEX', 'Republic of Ireland'], ['Summerleaze Bude North', 'x1', 'England']];
   assert.deepEqual(M.findWaters(ws, 'bude').map(w => w.id), ['ukk3105-34600', 'ukk3105-34500', 'x1']);   // a name that starts with it first, then A to Z
@@ -305,7 +319,8 @@ test('a plan keeps the live site\'s groups: low risk is never mixed with no dail
   const thu = PLAN.planSpots(spots, {...plan, day: DAYS[2]}, s => M.kmBetween(from, s) / PLAN.MILE_KM);
   assert.ok(M.planRows(thu, DAYS[2], from).find(x => x.key === 'low').rows.some(r => r.id === 'raised'));
   // The page calls the live site's rules, not copies of them.
-  for (const name of ['planSpots', 'planHash', 'readPlan', 'planKept', 'betterDay', 'planAreas']) { assert.equal(typeof PLAN[name], 'function'); assert.match(JS, new RegExp(`\\b${name}\\(`)); }
+  // betterDay is no longer drawn: the days-near tile replaced its line (12 December 2026).
+  for (const name of ['planSpots', 'planHash', 'readPlan', 'planKept', 'planAreas']) { assert.equal(typeof PLAN[name], 'function'); assert.match(JS, new RegExp(`\\b${name}\\(`)); }
 });
 
 test('the map shows each place at its level for the day, and an overflow as the line shows it', () => {
@@ -746,6 +761,25 @@ test('a text for a group chat says the day, the level with "risk", the caveat on
   assert.ok(JS.includes('await navigator.clipboard.writeText(text)'));
   assert.ok(JS.includes('chatSaid(`Copied. Paste it into the group chat: ${text}`)'));
   assert.ok(JS.includes('<p class="meta chat-said" id="chat-said" role="status"></p>'));
+});
+
+test('"Add to calendar" on a place\'s page is the outing\'s file for the day shown: the place, the link back, no level, no plan', () => {
+  const OUT = require(path.join(SITE, 'outing.js'));
+  const guide = {checked: '2026-10-01', facts: [{topic: 'parking', status: 'confirmed', text: 'Car park by the bridge.'}, {topic: 'entry', status: 'suggested', text: 'Steps.'}]};
+  const ics = OUT.outingIcs({day: SAT, when: null, act: null, meet: null, finish: null, backup: null, plan: null, host: 'swimsignal.co.uk',
+    main: {id: 'a', name: 'River Aire, Somewhere', url: 'https://swimsignal.co.uk/spot/a/?day=' + SAT, practical: OUT.outingPractical({guide})}}, NOW);
+  const flat = ics.replace(/\r\n /g, '');
+  assert.match(flat, /SUMMARY:Swim: River Aire\\, Somewhere/);
+  assert.match(flat, /DTSTART;VALUE=DATE:20261128\r\nDTEND;VALUE=DATE:20261129/, 'the whole of the day shown');
+  assert.match(flat, /DESCRIPTION:Check SwimSignal and any official notice before you go\.\\nYour spot: River Aire\\, Somewhere\\, https:\/\/swimsignal\.co\.uk\/spot\/a\/\?day=2026-11-28\\nParking\\, from its guide \(checked 2026-10-01\): Car park by the bridge\./);
+  assert.doesNotMatch(flat, /Steps\./, 'only what the guide confirmed');
+  assert.doesNotMatch(flat, /Your plan/, 'no plan from a place\'s page');
+  assert.doesNotMatch(flat, /risk/i, 'no level in a calendar: it would be out of date');
+  // The button sits after the two share actions, only where outing.js is on the page, and says what it saved.
+  assert.ok(JS.includes(`\${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}`));
+  assert.ok(JS.indexOf('data-do="chat-text"') < JS.indexOf('data-do="place-ics">'));
+  assert.ok(JS.includes('plan: null, host: location.hostname'));
+  assert.ok(JS.includes('chatSaid(`Calendar file saved for ${P.longDate(day)}.'));
 });
 
 test('a place as a picture says what its page says that day, the official notice first, and nothing leaves the device before the share sheet', () => {
@@ -1233,7 +1267,7 @@ test('a place on a wide screen: the opening\'s two columns all the way down, and
     '.conds > :only-child { grid-column: 1 / -1; }']) assert.ok(inside(rule, '@media (min-width: 620px) {'), `from 620 px only: ${rule}`);
   assert.match(CSS, /\.conds \{ margin-top: 16px; display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, 'a phone\'s two to a row');
   // Reading order is the page's order: each pair is left then right, and nothing in the markup moved.
-  const order = ['foldSec(behindHtml(s, day)', 'foldSec(upstreamHtml(s, day)', '<div id="plume-slot"></div>', '${nearbyHtml(s, day)}</div>',
+  const order = ['foldSec(behindHtml(s, day)', 'foldSec(upstreamHtml(s, day)', '<div id="plume-slot"></div>', '${nearbyHtml(s, day)}', 'foldSec(riverHtml(s, day)',
     'foldSec(recordHtml(s', 'placeSec(s, placeFactsHtml(s))', '${logHtml(s)}', 'foldSec(swimmersHtml(s)'].map(s => JS.indexOf(s, JS.indexOf('function placeHtml()')));
   assert.ok(order.every((v, i) => v > 0 && (!i || v > order[i - 1])), 'the page\'s own order, which a screen reader and the Tab key follow');
 });

@@ -89,18 +89,19 @@ def fetch(now: datetime | None = None, client: httpx.Client | None = None) -> di
             client.close()
 
 
-def _water(site: dict) -> str:
-    """The site's provisional water temperature line (coastal.water_line), after a break, or nothing."""
+def _water(site: dict) -> list[str]:
+    """The site's provisional water temperature line (coastal.water_line) as a line of its own, or none. It shared the
+    pointer to SEPA's page's line until 11 December 2026, so a water's own page printed them in one row."""
     from dipcast.coastal import water_line
     line = water_line(site)
-    return f'<br>{escape(line)}' if line else ''
+    return [escape(line)] if line else []
 
 
-def _rain(site: dict) -> str:
-    """Today's rain at the water (rain_history.attach_cached, no samples to compare it with), after a break, or ''."""
+def _rain(site: dict) -> list[str]:
+    """Today's rain at the water (rain_history.attach_cached, no samples to compare it with) as a line, or none."""
     from dipcast.rain_history import now_line
     line = now_line(site, groups=False)
-    return f'<br>{escape(line)}' if line else ''
+    return [escape(line)] if line else []
 
 
 def card_lines(s: dict) -> list[str]:
@@ -108,7 +109,7 @@ def card_lines(s: dict) -> list[str]:
     and today's rain. The coverage page's row and the water's own page (water_pages.py) both print these."""
     rating = (f'{s["rating"]["year"]} rating: {s["rating"]["value"]}' if s["rating"]
               else f'Not yet rated (SEPA: unclassified, {s["unrated_year"]})' if s.get("unrated_year") else "No rating listed")
-    return [escape(rating), f'Signs, samples and current advice: on SEPA\'s page{_water(s)}{_rain(s)}']
+    return [escape(rating), 'Signs, samples and current advice: on SEPA\'s page', *_water(s), *_rain(s)]
 
 
 CREDIT_HTML = (f'<p class="small">{escape(CREDIT)} <a href="{SOURCE}">Source</a> · <a href="{LICENCE}">Licence</a>. '

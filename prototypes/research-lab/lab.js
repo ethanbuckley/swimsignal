@@ -130,12 +130,16 @@ const LAB = (() => {
   // A sentence or two that answers the question; the figures behind it folded under it, one tap away.
   function answer(el, say, more, label = 'The figures behind it') {
     el.innerHTML = `<p class="say">${say}</p>` + (more ? `<details><summary>${label}</summary><p>${more}</p></details>` : '');
+    ready();
   }
+  // The opening is written: show what lab.css held back under it (lab-ready), now that it no longer moves.
+  function ready() { document.body.classList.add('lab-ready'); }
 
   // A file that would not load: said in the opening, in place of the answer, never a blank page. From the repository the
   // usual cause is a server started in the wrong folder (README.md beside this page).
   function failed(el, err) {
     el.innerHTML = `<p class="say">This exhibit's data could not be loaded${err && err.message ? ` (${esc(err.message)})` : ''}.</p><p>Reload the page to try again. The parts below that need it stay empty.</p>`;
+    ready();
   }
 
   // The site's root, from the header's brand link: relative in a site build, the live site from the repository.
