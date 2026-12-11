@@ -1032,6 +1032,20 @@ async function shareChatText(s, day, b) {
   if (b) { b.textContent = 'Copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy as text'; }, 2500); }
 }
 
+// ------------------------------------------------------------------------------------------------ a calendar file
+// "Add to calendar" for the day shown (docs/USEFUL-IDEAS-2026-12.md, idea 12): the outing's own file (outing.js,
+// outingIcs, with spotdate.js's lines), made in this browser and sent nowhere. A whole-day event, "Swim: <place>",
+// with the outing's line to check before going, the place's page for that day, and its guide's confirmed parking and
+// getting-in facts where the place's own file has come. No level, as the outing's file (docs/DESIGN.md, "Ported: the
+// outing"): it would be out of date by the time the calendar shows it.
+function placeIcs(s, day) {
+  const got = details.get(s.id), full = got ? { ...s, ...(got.detail || {}) } : s;
+  const text = outingIcs({ day, when: null, act: null, meet: null, finish: null, backup: null, plan: null, host: location.hostname,
+    main: { id: s.id, name: s.name, url: new URL(link({ id: s.id, day }), document.baseURI).href, practical: typeof outingPractical === 'function' ? outingPractical(full) : [] } });
+  saveFile(new Blob([text], { type: 'text/calendar;charset=utf-8' }), `swimsignal-${s.id}-${day}.ics`);
+  chatSaid(`Calendar file saved for ${P.longDate(day)}. Open it to add the day. It has no level, which would go out of date: check here before you go.`);
+}
+
 // ------------------------------------------------------------------------------------------------ hearing when it changes
 // At a place at moderate risk or higher, under the answer and over "Plan a swim here", the earlier app's way to hear
 // about it (index.html, mountClear; docs/DESIGN.md, "The day it is forecast low" and "Back to low risk, asked for"):
@@ -1505,7 +1519,7 @@ function placeHtml() {
       <div class="first">${stale()}${missed}${officialHtml(o)}
         <i class="tabs-top" aria-hidden="true"></i>${dayTabsHtml(P.dayTabs(s, DATA), day, 'Day', d => link({ id: s.id, day: d }))}
         ${answerHtml(s, day)}${s.unlisted ? '' : '<div class="clear-line" id="clear-line"></div><p class="meta clear-msg" id="clear-msg" role="status"></p>'}${canPlanHere(s) || !s.unlisted ? `<p class="planhere">${canPlanHere(s) ? `<a class="btn" href="${esc(planHereLink(s, day))}" data-plan-new>${esc(planHereWords())}</a>` : ''}${
-          s.unlisted ? '' : `<button type="button" class="btn" data-do="share-picture">Share as a picture</button><button type="button" class="btn" data-do="chat-text">${chatShares() ? 'Share as text' : 'Copy as text'}</button>`}</p>${
+          s.unlisted ? '' : `<button type="button" class="btn" data-do="share-picture">Share as a picture</button><button type="button" class="btn" data-do="chat-text">${chatShares() ? 'Share as text' : 'Copy as text'}</button>${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}`}</p>${
           s.unlisted ? '' : '<p class="meta chat-said" id="chat-said" role="status"></p>'}` : ''}</div>
       ${condsHtml(s, day)}
     </div>
@@ -1903,6 +1917,7 @@ app.addEventListener('click', e => {
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => done(`Link copied. It opens this place on ${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}.`), () => done('Copy the address from the bar above.'));
       else done('Copy the address from the bar above.');
       return; }
+    if (act === 'place-ics') { const s = spotOf(route.id); if (!s || s.unlisted) return; placeIcs(s, placeDay(s)); return; }
     if (act === 'chat-text') { const s = spotOf(route.id); if (!s || s.unlisted) return; shareChatText(s, placeDay(s), b); return; }
     if (act === 'share-picture') { const s = spotOf(route.id); if (!s || s.unlisted) return;
       sharePicture(s, placeDay(s)).catch(e => toolSaid(`Could not make the picture: ${e.message}.`)); return; }

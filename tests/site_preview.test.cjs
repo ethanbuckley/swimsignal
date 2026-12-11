@@ -729,6 +729,25 @@ test('a text for a group chat says the day, the level with "risk", the caveat on
   assert.ok(JS.includes('<p class="meta chat-said" id="chat-said" role="status"></p>'));
 });
 
+test('"Add to calendar" on a place\'s page is the outing\'s file for the day shown: the place, the link back, no level, no plan', () => {
+  const OUT = require(path.join(SITE, 'outing.js'));
+  const guide = {checked: '2026-10-01', facts: [{topic: 'parking', status: 'confirmed', text: 'Car park by the bridge.'}, {topic: 'entry', status: 'suggested', text: 'Steps.'}]};
+  const ics = OUT.outingIcs({day: SAT, when: null, act: null, meet: null, finish: null, backup: null, plan: null, host: 'swimsignal.co.uk',
+    main: {id: 'a', name: 'River Aire, Somewhere', url: 'https://swimsignal.co.uk/spot/a/?day=' + SAT, practical: OUT.outingPractical({guide})}}, NOW);
+  const flat = ics.replace(/\r\n /g, '');
+  assert.match(flat, /SUMMARY:Swim: River Aire\\, Somewhere/);
+  assert.match(flat, /DTSTART;VALUE=DATE:20261128\r\nDTEND;VALUE=DATE:20261129/, 'the whole of the day shown');
+  assert.match(flat, /DESCRIPTION:Check SwimSignal and any official notice before you go\.\\nYour spot: River Aire\\, Somewhere\\, https:\/\/swimsignal\.co\.uk\/spot\/a\/\?day=2026-11-28\\nParking\\, from its guide \(checked 2026-10-01\): Car park by the bridge\./);
+  assert.doesNotMatch(flat, /Steps\./, 'only what the guide confirmed');
+  assert.doesNotMatch(flat, /Your plan/, 'no plan from a place\'s page');
+  assert.doesNotMatch(flat, /risk/i, 'no level in a calendar: it would be out of date');
+  // The button sits after the two share actions, only where outing.js is on the page, and says what it saved.
+  assert.ok(JS.includes(`\${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}`));
+  assert.ok(JS.indexOf('data-do="chat-text"') < JS.indexOf('data-do="place-ics">'));
+  assert.ok(JS.includes('plan: null, host: location.hostname'));
+  assert.ok(JS.includes('chatSaid(`Calendar file saved for ${P.longDate(day)}.'));
+});
+
 test('a place as a picture says what its page says that day, the official notice first, and nothing leaves the device before the share sheet', () => {
   const adv = spot(ALL, {id: 'adv', official: NOTICE}), s = spot(ALL), t = tarn(), d = data([adv, s, t]);
   // An official notice first, in the earlier picture's words (index.html, shareNotice), from the live rules.
