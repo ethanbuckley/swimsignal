@@ -6025,3 +6025,42 @@ from Ambleside at 20 miles, all waters, and the Yorkshire area. No page was wide
 console errors. `tests/site_preview_days_near_plan_area.test.cjs` draws both with the page's own code (via `PVBuilt`):
 the counts, the kind of water, "Any distance", no distances on an area, the day links, the better-day line gone, and one
 `P.daysNear`. **Not checked:** Safari or an iPhone by eye, a screen reader, a plan started from "where I am".
+
+## Add to calendar on a place's page (11 December 2026)
+
+Ideas 12 and 13 in docs/USEFUL-IDEAS-2026-12.md. Twelve is built; thirteen waits on a privacy notice change.
+
+- **"Add to calendar" (new).** After "Share as a picture" and "Copy as text" under the answer, as the outing has it
+  beside its share actions. It makes the outing's own file (`outing.js`, `outingIcs`, on spotdate.js's lines) for the
+  day shown, in this browser, sent nowhere: a whole-day event "Swim: <place>", the outing's line "Check SwimSignal and
+  any official notice before you go.", the place's page for that day, and the guide's confirmed parking and getting-in
+  facts once the place's own file has come. There is no plan, so no "Your plan" line (`plan: null`). What it did is
+  said in the line under the buttons, as "Copy as text" does.
+- **No level in the file (already decided).** "the calendar file with no level in it" ("Ported: the outing", 24
+  November, from 2 November), and the test that pins it. A level in a calendar is read days later, when it is out of
+  date. The brief for this change asked for the level word and "A forecast, not a water test."; the recorded decision
+  stands, and the note under the buttons says why. The outing's file has no light times, so neither does this.
+- **"Changed since yesterday" on any place (not built; waits on Ethan).** `since.js` keeps a note only for saved places
+  (`writeSeen` drops every other id, and `lookedAt` notes only saved ones). A line on any place's page needs a note for
+  places opened but not saved, which is new storage on the device. privacy.html says the note is kept "for each saved
+  spot", so it would no longer be true. The paragraph it would need, replacing the one that begins "So that a saved
+  spot's card can say":
+
+  > So that a place's page, and a saved place's card, can say what has changed since you last looked, your browser
+  > keeps a note of what a place showed you when you last looked: its level, each day's level and what it rested on,
+  > how many overflows upstream were discharging, its Environment Agency rating, any official notice it showed and
+  > whether its reviewer marked it as restricting swimming, which forecast that was and when you looked. It keeps a
+  > note for each saved place, and for the 30 other places you opened most recently; when you open another, the
+  > oldest of those is dropped. The notes are kept in your browser's local storage and sent nowhere. A saved place's
+  > note is removed when you remove the place, and clearing this site's data removes them all.
+
+  The current paragraph also leaves out the per-day figures a note has held since 30 October (`seenInputs`: each
+  day's level and cause, rain, spill score and expected spills, and the latest sample and algae check dates). The
+  wording above names them in short as "each day's level and what it rested on".
+- **The line it would show (proposed).** "Saturday was moderate risk when you looked on Wednesday, now low risk", from
+  the day's level in the two notes (`whyDay`), on the day shown, only where both notes have that day and the newer
+  forecast is newer. Nothing on a first visit.
+
+Checked: node tests in local time and TZ=UTC, pytest test_design_tokens and test_site_pages, and a copy of the 10
+December live build with this branch's page at 375 px and 1,440 px in headless Chrome, with the button clicked (the
+download caught in the page). Not checked: the file opened in Apple, Google or Outlook calendars, Safari.
