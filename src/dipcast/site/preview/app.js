@@ -1017,6 +1017,21 @@ async function sharePicture(s, day) {
   } else { saveFile(blob, file.name); toolSaid('The picture has been saved to your downloads.'); }
 }
 
+// ------------------------------------------------------------------------------------------------ a text for a group chat
+// The day shown as one short message (model.js, chatTextOf), for a swim group's WhatsApp or Messenger chat: a phone's
+// share sheet with the text alone (the place's page for that day is its last words, so no second link is added),
+// else the clipboard, with what happened said under the buttons where the reader is looking. Nothing is read back.
+const chatShares = () => TOUCH && typeof navigator !== 'undefined' && !!navigator.share;
+const chatSaid = msg => { const t = document.getElementById('chat-said'); if (t) t.textContent = msg; };
+async function shareChatText(s, day, b) {
+  const text = P.chatTextOf(s, day, DATA, now(), new URL(link({ id: s.id, day }), document.baseURI).href);
+  if (chatShares()) { try { await navigator.share({ text }); } catch (e) { if (e.name !== 'AbortError') chatSaid('The share sheet would not open.'); } return; }
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { chatSaid(`Could not copy. The text is: ${text}`); return; }
+  chatSaid(`Copied. Paste it into the group chat: ${text}`);
+  if (b) { b.textContent = 'Copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy as text'; }, 2500); }
+}
+
 // ------------------------------------------------------------------------------------------------ hearing when it changes
 // At a place at moderate risk or higher, under the answer and over "Plan a swim here", the earlier app's way to hear
 // about it (index.html, mountClear; docs/DESIGN.md, "The day it is forecast low" and "Back to low risk, asked for"):
@@ -1513,7 +1528,8 @@ function placeHtml() {
       <div class="first">${stale()}${missed}${officialHtml(o)}
         <i class="tabs-top" aria-hidden="true"></i>${dayTabsHtml(P.dayTabs(s, DATA), day, 'Day', d => link({ id: s.id, day: d }))}
         ${answerHtml(s, day)}${s.unlisted ? '' : '<div class="clear-line" id="clear-line"></div><p class="meta clear-msg" id="clear-msg" role="status"></p>'}${canPlanHere(s) || !s.unlisted ? `<p class="planhere">${canPlanHere(s) ? `<a class="btn" href="${esc(planHereLink(s, day))}" data-plan-new>${esc(planHereWords())}</a>` : ''}${
-          s.unlisted ? '' : '<button type="button" class="btn" data-do="share-picture">Share as a picture</button>'}</p>` : ''}</div>
+          s.unlisted ? '' : `<button type="button" class="btn" data-do="share-picture">Share as a picture</button><button type="button" class="btn" data-do="chat-text">${chatShares() ? 'Share as text' : 'Copy as text'}</button>`}</p>${
+          s.unlisted ? '' : '<p class="meta chat-said" id="chat-said" role="status"></p>'}` : ''}</div>
       ${condsHtml(s, day)}
     </div>
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
@@ -1910,6 +1926,7 @@ app.addEventListener('click', e => {
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => done(`Link copied. It opens this place on ${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}.`), () => done('Copy the address from the bar above.'));
       else done('Copy the address from the bar above.');
       return; }
+    if (act === 'chat-text') { const s = spotOf(route.id); if (!s || s.unlisted) return; shareChatText(s, placeDay(s), b); return; }
     if (act === 'share-picture') { const s = spotOf(route.id); if (!s || s.unlisted) return;
       sharePicture(s, placeDay(s)).catch(e => toolSaid(`Could not make the picture: ${e.message}.`)); return; }
   }
