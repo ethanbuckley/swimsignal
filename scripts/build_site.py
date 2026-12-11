@@ -8,6 +8,7 @@ forecasts, so one scheduled run of this script is the whole back end.
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
 import json
 import logging
@@ -4635,7 +4636,7 @@ def lab_ledger_copy(doc: dict) -> dict:
     return out
 
 
-def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT / "data" / "research") -> int:
+def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT / "data" / "research", listed: Path = ROOT) -> int:
     """On each spot whose record is in a Research Lab exhibit, `lab`: the key each exhibit opens it by, for the spot
     page's "Explore the evidence" (index.html labTile). `lake`: its satellite record (exhibit 1, #lake=); `bw`: its
     bathing water in the forecast record (exhibit 3, #bw=); `ws`: the workspace catchment it is in (exhibit 4, #c=);
@@ -4670,7 +4671,15 @@ def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT
     for c in read(lab / "workspace" / "data" / "index.json").get("catchments", []):
         for s in read(lab / "workspace" / "data" / f"{c['id']}.json").get("spots", []):
             ws.setdefault(s["id"], c["id"])
-    paths = {s["id"] for s in read(lab / "assets" / "paths" / "index.json").get("spots", []) if not s.get("note")}
+    # Exhibit 2's export is remade at every build from spots.csv and spots-osm.csv (lab_pollution_paths.spots_frame), so
+    # those are the places it traces, not the repository's older copy of its index (106 places against the live 118).
+    paths: set[str] = set()
+    for f in ("spots.csv", "spots-osm.csv"):
+        try:
+            with open(listed / f, newline="") as fh:
+                paths |= {row["id"] for row in csv.DictReader(fh)}
+        except OSError:
+            pass
     # Exhibit 5 (sampling gaps): every spot its export holds, `sg` = [EA samples, a local group's, first year, last year].
     gaps = read(lab / "sampling" / "gaps.json")
     gy = gaps.get("years") or [None]

@@ -5618,3 +5618,27 @@ Not fixed, and why:
 
 Checked: before and after shots from `scripts/preview_redesign.py` on the build of 10 December 23:00 UTC, at both
 sizes; `node --test tests/*.cjs`.
+
+## RNLI lifeguards on a beach's page (11 December 2026)
+
+A beach's water page in England, Wales, Scotland and Northern Ireland gets a "Lifeguards" section, from the RNLI's own
+list of its lifeguard units ([DATA-SOURCES-2026-12](DATA-SOURCES-2026-12.md)). `src/dipcast/lifeguards.py`.
+
+- **The section** (**new**), after "On record for this water" and before the tide times. It leads with the answer in
+  bold: "RNLI lifeguards in season." where a unit is within 0.5 km of the sampling point, or "No RNLI lifeguards
+  listed here." with the nearest unit within 5 miles, named, with its distance in miles and a compass point
+  (**already decided**: `miles_said`, as Nearby and the tide times say it). Further than 5 miles, no section.
+- **No dates of our own** (**new**). The RNLI's list has none, so the page links the RNLI's page for the unit for the
+  dates and hours, and says lifeguards are not on duty all year. "Swim between the red and yellow flags" is the RNLI's
+  standard advice for when they are.
+- **No claim past the list** (**already decided**: "a forecast, not a water test", and Official advice). The small line
+  says council and club lifeguards are not on the RNLI's list, and that a lifeguard is not a water test. Nothing is
+  called safe.
+- **Ireland gets no section** (**new**): the RNLI runs no lifeguards in the Republic. Galway County Council's hours
+  (CC BY 4.0) are the next step there.
+- **The licence line in the section** (**new**): "Contains Open Data licensed under the GIS Open Data Licence", linked,
+  as the licence asks, and the same line in Terms' data credits. The unit's name is shown as the RNLI gives it.
+
+Checked: three pages rebuilt from the live build of 10 December (Swanpool, nearest unit Gyllyngvase; Sennen and
+Exmouth, units at the beach), at 375 px and 1,440 px in headless Chrome. Not checked: Scottish and Northern Irish
+pages by eye, Safari, a screen reader.
