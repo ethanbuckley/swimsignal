@@ -1287,3 +1287,20 @@ test('a place with no photo puts its conditions beside the answer on a wide scre
   const wide = CSS.slice(CSS.indexOf('.place > * { flex: 0 0 100%; min-width: 0; }'));
   assert.match(wide, /\.place:not\(\.has-photo\) \.top \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 480px\); grid-template-areas: "tools tools" "head head" "first conds";/);
 });
+
+// 11 December 2026: an area's places alone on their water each had a list of their own, one card to a row.
+test('an area\'s single places share one list under "Other places"', () => {
+  const src = JS.match(/function areaWaters\(ws\) \{[\s\S]*?\n\}/)[0];
+  const areaWaters = new Function(`${src}; return areaWaters;`)();
+  const w = (name, n) => ({ name, ordered: false, rows: Array.from({ length: n }, (_, i) => ({ id: `${name}${i}` })) });
+  const out = areaWaters([w('Windermere', 3), w('Eden', 2), w('Elter Water', 1), w('Grasmere', 1), w('Loweswater', 1)]);
+  assert.deepEqual(out.map(x => [x.name, x.rows.length]), [['Windermere', 3], ['Eden', 2], ['Other places', 3]]);
+  assert.deepEqual(areaWaters([w('A', 1), w('B', 1)]).map(x => [x.name, x.rows.length]), [['', 2]], 'no groups: no heading');
+  assert.equal(areaWaters([w('A', 2), w('B', 1)]).length, 2, 'one single stays as it was');
+  assert.match(JS, /\$\{areaWaters\(P\.waters\(ps, day\)\)\.map\(w => `<div class="water\$\{w\.ordered \? ' ordered' : ''\}">\$\{w\.rows\.length > 1 && w\.name \? `<h3>/);
+});
+
+test('a place with no photo sits level with its row', () => {
+  assert.match(CSS, /\.none \{ margin-top: 16px; \}/);
+  assert.match(CSS, /\.thumb\.none \{ display: grid; place-items: center; margin-top: 0;/);
+});
