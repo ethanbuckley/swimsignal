@@ -117,3 +117,26 @@ test('exhibits 5 and 6 lead with the place\'s samples and the spread of its over
   assert.match(out.spots.b, /The forecast counts one overflow here, so all of its weight rests on it\./);
   assert.match(out.spots.c, /No lab samples held here, 2023 to 2026: one of the gaps\./);
 });
+
+test('a river place with its own Lab result gets the tile: the test on its past samples first, else the samples held, else the overflows counted', () => {
+  const out = built([place('t'), place('h'), place('z'), place('c'), place('q'), place('k', {kind: 'lake'})], {
+    t: {id: 't', lab: {bw: 'x', samples: [57, 17, 9, 8, 11], sg: [80, 0, '2023', '2026'], lg: [16, 0.15]}},
+    h: {id: 'h', lab: {bw: 'y', samples: [16, 0, 0, 0, 0], sg: [80, 12, '2023', '2026']}},
+    z: {id: 'z', lab: {sg: [0, 0, '2023', '2026']}},
+    c: {id: 'c', lab: {lg: [1, 1]}},
+    q: {id: 'q', lab: {ws: 'w'}},
+    k: {id: 'k', lab: {sg: [80, 0, '2023', '2026'], lg: [4, 0.5]}}});
+  const tile = id => { const p = out.spots[id]; return p.slice(p.indexOf('data-sec="lab"'), p.indexOf('id="place"')); };
+  // Exhibit 3: how the estimate did on this place's own samples, in hindsight, and never called today's water.
+  assert.match(tile('t'), /<span class="fig-k">Forecast checked here<\/span><span class="fig">9<small>of 17 flagged<\/small><\/span><span class="say">Of 17 past samples over 900 E\. coli here, the estimate rebuilt afterwards would have flagged 9 and missed 8\.<\/span><span class="say sub">11 false alarms in 40 samples under 900\. A test of the estimate on past days, not of today's water\.<\/span>/);
+  assert.equal(out.spots.t.split('id="lab-exhibits"').length, 2, 'the exhibits move into the tile\'s sheet');
+  assert.doesNotMatch(out.spots.t, /<h3 id="labx-h">/);
+  // No sample over 900 here: nothing to flag or miss, so the samples held lead instead.
+  assert.match(tile('h'), /<span class="fig-k">Lab samples here<\/span><span class="fig">80<\/span><span class="say">Environment Agency samples taken here, 2023 to 2026, and 12 from a local group\.<\/span>/);
+  assert.match(tile('z'), /<span class="fig words">None<\/span><span class="say">No lab samples held here, 2023 to 2026\. This place is one of the gaps the Research Lab maps\.<\/span>/);
+  assert.match(tile('c'), /<span class="fig-k">Overflows the forecast counts<\/span><span class="fig">1<\/span><span class="say">All of the weight rests on one overflow\. The model's own accounting, not a measurement\.<\/span>/);
+  // No per-place result: no tile, and the exhibits stay in the record. A lake keeps its own rule (a pass or checks).
+  assert.doesNotMatch(out.spots.q, /data-sec="lab"/);
+  assert.doesNotMatch(out.spots.k, /data-sec="lab"/);
+  for (const id of ['t', 'h', 'z', 'c']) assert.doesNotMatch(tile(id), /\b(safe|clean|clear to swim)\b/i);
+});

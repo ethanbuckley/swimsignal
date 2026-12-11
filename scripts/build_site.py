@@ -4709,7 +4709,11 @@ def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT
             if links.get("aw") and aw_vals.get(sid):
                 links["checks"] = aw_vals[sid]
             if links.get("bw") and sites.get(links["bw"], {}).get("samples"):
-                links["samples"] = [sites[links["bw"]]["samples"], sites[links["bw"]].get("over_900", 0)]
+                # [samples, over 900, then of those over 900 how many the estimate rebuilt afterwards would have flagged and
+                # missed, and its false alarms under 900]: exhibit 3's own per-site counts (11 December 2026), for a river
+                # place's tile. Hindsight, never the forecast issued on the day.
+                x = sites[links["bw"]]
+                links["samples"] = [x["samples"], x.get("over_900", 0), x.get("hits", 0), x.get("misses", 0), x.get("false_alarms", 0)]
             r["lab"] = links
             n += 1
     return n
