@@ -6149,3 +6149,44 @@ the clock at 23:10, 23:30 and 09:00 UTC and on 15 December at 16:00. Before midn
 Monday with Tuesday hidden. At 09:00 Thursday has gone and Tuesday shows. On the 15th only Tuesday is left and the
 tile says Passed. The tile read "00:00 tomorrow" at 23:30 and "12:15 today" at 09:00. No script errors, no sideways
 scroll. **Not checked:** Safari, an iPhone by eye, a screen reader.
+
+## The Research Lab on a river place's page, and why not on a beach's (11 December 2026)
+
+Follows "The Research Lab on a place's page, and the places on the Lab" and "The Lab's covers on a place's page" above
+(lakes, #889 and #894). The ask: a tile wherever an exhibit holds this place's own result, leading with it; nothing
+where none does.
+
+Which exhibits hold a result for which pages, read from their files on 11 December:
+
+| Exhibit | Per-place result | Beach water pages | River places |
+|---|---|---|---|
+| 1 The lake from space, 8 Lake tests, 9 Warm weeks and algae | lakes only | none | none |
+| 2 Where the pollution goes | the paths traced, by spot | none (no beach is a spot) | a route in the sheet; the count is already the Upstream tile's |
+| 3 How good the forecasts are | hits, misses and false alarms on past samples, 32 inland bathing waters (20 rivers) | none: no beach among them, and no inland bathing water has a water page | the tile's lead, where a sample here was over 900 (18 places) |
+| 4 Catchment workspace | Windermere and Ilkley | none | a route |
+| 5 Sampling gaps | samples held, 72 river and 37 lake spots | none | the lead where exhibit 3 has none (54) |
+| 6 The overflow ledger | weights, 84 river and 37 lake spots | none | the lead where neither has (8) |
+| 7 A river's bad days (summer and winter tests) | by EA sampling point, not by place | none | none: no point is joined to a place in the build |
+
+The coastal rain test, the tide stream, the sea temperature and the sample viewer are not Lab exhibits; they are the
+beach page's own tiles already (`water_tiles.py`). So no beach page changes, and no "see the Lab" link is added there.
+
+- **A river place's tile (new; reverses part of #889).** #889 kept a river's exhibits in the record's sheet, since
+  only lakes had a reading the page did not show. Exhibits 3, 5 and 6 now give a river place a figure of its own, so
+  80 of the 93 listed river places get the "Research Lab" tile, with "Explore the evidence" as its sheet, as lakes do.
+  The other 13 keep the routes in the record.
+- **Its face, one plain line of what was checked here (new).** Exhibit 3 first: "Forecast checked here, 9 of 17
+  flagged. Of 17 past samples over 900 E. coli here, the estimate rebuilt afterwards would have flagged 9 and missed
+  8." and smaller: "11 false alarms in 40 samples under 900. A test of the estimate on past days, not of today's
+  water." Misses are said as plainly as hits, as the exhibit does. Else exhibit 5: "Lab samples here, 80. Environment
+  Agency samples taken here, 2023 to 2026", or "None ... This place is one of the gaps the Research Lab maps." Else
+  exhibit 6: the overflows the forecast counts, "The model's own accounting, not a measurement."
+- **From the build, not recomputed (already decided, the Lab's rule).** `attach_lab_links` now copies exhibit 3's own
+  per-site counts into `samples` ([samples, over 900, flagged, missed, false alarms]). Nothing is worked out again.
+- **Wording (already decided, "Research Lab").** Rebuilt afterwards is never called the forecast issued; nothing says
+  safe, clean or clear; no score or Brier figure on a swimmer's page.
+
+Checked: node tests with TZ=UTC; pytest lab_build, water_tiles, water_pages, design_tokens, site_pages,
+preview_site, page_only; a copy of the 10 December live build with this branch's page and the place files' Lab values
+remade, at 375 px and 1,440 px: Ilkley (exhibit 3 lead), Burnsall (exhibit 5, none held), and two beaches unchanged.
+Not checked: Safari, a screen reader.

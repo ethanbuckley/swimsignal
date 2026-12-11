@@ -1644,13 +1644,28 @@ const LAB_COVER = n => `lab/assets/covers/${['', 'lake-from-space', 'pollution',
 // (`checks`), both from the place's own file (build_site.attach_lab_links). Its sheet is "Explore the evidence", which
 // then leaves the record's sheet. Elsewhere the exhibits stay in the record's sheet, as on 8 December.
 const labOf = s => { const got = details.get(s.id); return (got && got.detail && got.detail.lab) || {}; };
-const labTile = s => !s.unlisted && !!details.get(s.id) && !!(labOf(s).sat || labOf(s).checks);
+// At a river place (11 December 2026, docs/DESIGN.md "The Research Lab on a river place's page"): the tile where an
+// exhibit holds this place's own result, the test of the E. coli estimate on its past samples first (exhibit 3), else
+// the samples held here (exhibit 5), else the overflows the forecast counts here (exhibit 6).
+const riverLab = s => { const l = labOf(s); return s.kind !== 'river' ? '' : l.samples && l.samples.length >= 4 && l.samples[1] > 0 ? 'test' : l.sg ? 'held' : l.lg ? 'counted' : ''; };
+const labTile = s => !s.unlisted && !!details.get(s.id) && !!(labOf(s).sat || labOf(s).checks || riverLab(s));
 const algaeSeen = c => `The Environment Agency's sampler saw algae on ${num(c[0])} of ${num(c[1])} visits, ${c[2] === c[3] ? c[2] : `${c[2]} to ${c[3]}`}.`;   // escaped where it is drawn
 // The algae checks lead where exhibit 9 holds them (11 December 2026, on review: a pass's date alone, often months
 // old, is not a reading); the satellite pass is the smaller line. The lake observations contract gives no reading of a
 // pass against the lake's own earlier ones, so a pass is said by its date only.
 function labSaid(s) {
-  const l = labOf(s), c = l.checks;
+  const l = labOf(s), c = l.checks, r = riverLab(s);
+  // A river place: what was checked here and how it turned out, in the swimmer's words; the counts are the Lab's.
+  if (r === 'test') { const [n, over, hit, miss, fa] = l.samples;
+    return `<span class="fig-k">Forecast checked here</span><span class="fig">${num(hit)}<small>of ${num(over)} flagged</small></span>`
+      + `<span class="say">Of ${num(over)} past samples over 900 E. coli here, the estimate rebuilt afterwards would have flagged ${num(hit)} and missed ${num(miss)}.</span>`
+      + `<span class="say sub">${num(fa)} false alarm${fa === 1 ? '' : 's'} in ${num(n - over)} samples under 900. A test of the estimate on past days, not of today's water.</span>`; }
+  if (r === 'held') { const [ea, local, y0, y1] = l.sg, yrs = y0 === y1 ? esc(y0) : `${esc(y0)} to ${esc(y1)}`;
+    return ea ? `<span class="fig-k">Lab samples here</span><span class="fig">${num(ea)}</span><span class="say">Environment Agency samples taken here, ${yrs}${local ? `, and ${num(local)} from a local group` : ''}.</span>`
+      : local ? `<span class="fig-k">Lab samples here</span><span class="fig">${num(local)}</span><span class="say">Samples here from a local group, ${yrs}, none from the Environment Agency.</span>`
+        : `<span class="fig-k">Lab samples here</span><span class="fig words">None</span><span class="say">No lab samples held here, ${yrs}. This place is one of the gaps the Research Lab maps.</span>`; }
+  if (r === 'counted') return `<span class="fig-k">Overflows the forecast counts</span><span class="fig">${num(l.lg[0])}</span>`
+    + `<span class="say">${l.lg[0] === 1 ? 'All of the weight rests on one overflow.' : `The largest carries ${Math.round(100 * l.lg[1])}% of their summed weight.`} The model's own accounting, not a measurement.</span>`;
   const pass = l.sat ? `Last clear satellite pass: ${esc(P.shortDate(l.sat.date))}${l.sat.exp ? ', outside May to September, so experimental' : ''} (how green the water looked, not a toxin test).` : '';
   if (c) return `<span class="fig-k">Algae checks</span><span class="fig">${num(c[0])}<small>of ${num(c[1])}</small></span>`
     + `<span class="say">Visits when the Environment Agency's sampler saw algae, ${c[2] === c[3] ? esc(c[2]) : `${esc(c[2])} to ${esc(c[3])}`}.</span>`
