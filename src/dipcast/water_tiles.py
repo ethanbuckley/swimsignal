@@ -1,4 +1,6 @@
-"""An English beach's water page as tiles (docs/DESIGN.md, "A beach's page as tiles", 11 December 2026).
+"""A water's page as tiles (docs/DESIGN.md, "A beach's page as tiles" and "Every water's page as tiles", 11 December
+2026): England's coast and estuaries first, then Wales, Scotland, Northern Ireland and the Republic from their own
+lines (other_tiles), each directory's opening and official advice unchanged.
 
 The prose page (water_pages.body) put a beach's figures in one long list and its pictures and notes under it: on a
 phone the sea temperature sat about a screen and a half down, and the next high water about four. Here each kind of
@@ -94,7 +96,11 @@ def sea_tile(site: dict, snapshot: dict, now: datetime) -> str:
     e = site.get("water_temp_est")
     if e:
         d = date.fromisoformat(e["date"])
-        face = _fig(f'{e["temp_c"]} °C') + _say(f"{_day(d)}. Estimated from the air, not measured.")
+        # The face keeps the line's "Provisional: ..." clause (a tested error, or "not yet checked in these months"):
+        # without it a December figure no test has checked would stand as the tile's headline with no caveat.
+        how = coastal.water_line(site).partition("Provisional: ")[2].rstrip(".")
+        face = _fig(f'{e["temp_c"]} °C') + _say(f"{_day(d)}. Estimated from the air, not measured."
+                                                + (f" Provisional: {escape(how)}." if how else ""))
         return tile("sea", "Water temperature", face, [f"<p>{escape(coastal.water_line(site))}</p>"])
     return ""
 
@@ -268,45 +274,171 @@ def in_view(site: dict, snapshot: dict) -> list[str]:
     return [f'<p class="wt-advice">{x}</p>' for x in [*poor, *advice]]
 
 
-def tiles(site: dict, snapshot: dict, history: dict | None, now: datetime, at: tuple[float, float] | None) -> str:
-    """The tiles in their order: the water now (sea, tide, rain, overflows), then lifeguards, then the record."""
-    buoy = wavenet.pick(at, "england")
+# The other four directories (11 December 2026): the same tiles from each one's own lines (water_pages.lines), sorted
+# by what they say. The record's agency, as a tile's line names it.
+TILED = {"england", "wales", "scotland", "ireland", "northern_ireland"}
+BY = {"england": "the Environment Agency", "wales": "Natural Resources Wales", "scotland": "SEPA",
+      "ireland": "the EPA", "northern_ireland": "DAERA"}
+
+
+def _in_view(x: str) -> bool:
+    """Official advice and where to find it, which stays above the tiles: a Poor rating's meaning, NRW's forecast, the
+    pointer to SEPA's page, the EPA's restrictions, DAERA's advice against bathing."""
+    return (x.startswith(("<b>", "<strong>")) or 'class="wales-advice"' in x or "on SEPA's page" in x
+            or "DAERA's note" in x)
+
+
+def _latest(nation: str, x: str) -> bool:
+    """The line of the latest sample, or of DAERA's indicator."""
+    if nation == "wales":
+        return 'class="wales-sample"' in x
+    if nation == "ireland":
+        return x.startswith(("Latest sample", "No sample listed"))
+    return nation == "northern_ireland" and x.startswith(("DAERA's indicator", "No indicator"))
+
+
+def split(nation: str, site: dict, snapshot: dict) -> dict[str, list[str]]:
+    """The row's lines by the tile that holds them: "water" (the water temperature tile), "rain", "past" (the past
+    samples and every sample), "view" (above the tiles), "latest" (the last sample) and "record" (the rest). Every
+    line lands in one, so none is lost."""
+    water, rain = coastal.water_line(site), set(rain_history.card_lines(site, snapshot))
+    if nation == "scotland" and rain_history.now_line(site, groups=False):   # its rain line, with no samples to compare
+        rain.add(escape(rain_history.now_line(site, groups=False)))
+    past = escape(typical.line(site["typical"])) if site.get("typical") else None
+    out: dict[str, list[str]] = {k: [] for k in ("water", "rain", "past", "view", "latest", "record")}
+    for x in water_pages.lines(nation, site, snapshot):
+        key = ("water" if water and x == escape(water) else "rain" if x in rain
+               else "past" if x == past or 'href="samples.html#' in x else "view" if _in_view(x)
+               else "latest" if _latest(nation, x) else "record")
+        out[key].append(x)
+    return out
+
+
+def _ul(rows: list[str]) -> list[str]:
+    return ['<ul class="lines">' + "".join(f"<li>{x}</li>" for x in rows) + "</ul>"] if rows else []
+
+
+def record_tile(nation: str, site: dict, rows: list[str], notes: list[str]) -> str:
+    """The rating by Natural Resources Wales, SEPA or the EPA, with the record's other lines in the sheet. Northern
+    Ireland's DAERA lists no rating: its indicator is the last sample's tile."""
+    r = site.get("rating")
+    if nation == "ireland" and not site.get("designated"):
+        face = _words("Not rated") + _say("Not a designated bathing water.")
+    elif r:
+        face = _words(escape(str(r["value"]))) + _say(f'{r["year"]}, by {BY[nation]}.')
+    elif site.get("unrated_year"):
+        said = f'Unclassified by SEPA in {site["unrated_year"]}.' if nation == "scotland" else f'Not classified in {site["unrated_year"]}.'
+        face = _words("Not rated") + _say(said)
+    else:
+        face = _words("Not rated") + _say("No rating yet." if nation == "wales" else "No rating listed.")
+    link = (['<p><a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.</p>']
+            if nation == "wales" else [])
+    return tile("rating", "Bathing water rating", face, [*_ul(rows), *notes, *link])
+
+
+def _count(r: dict) -> str:
+    return escape(f'{"" if r["qualifier"] == "=" else r["qualifier"]}{r["value"]:,.0f}')
+
+
+def latest_tile(nation: str, site: dict, rows: list[str], history: dict | None, notes: list[str]) -> str:
+    """The last sample NRW or the EPA lists, or DAERA's water quality indicator with its sampling day, with the past
+    samples, the chart of the last five seasons and the notes in the sheet."""
+    figure = [x.replace("<h2>", "<h3>").replace("</h2>", "</h3>") for x in water_pages.history_html(nation, site, history)]
+    sheet = [*_ul(rows), *figure, *notes]
+    if nation == "northern_ireland":
+        ind, taken = site.get("indicator"), site.get("sampled_at")
+        word = (escape(ind["code"]) if ind and ind["code"] in ("Excellent", "Good", "Satisfactory", "Poor")
+                else escape(ind["words"]) if ind and ind.get("words") else "Not listed")
+        day = coastal.instant(taken).astimezone(UK) if taken else None
+        face = _words(word) + _say(f"Sampled {day.day} {day:%b %Y}, by DAERA." if day else "No sampling time listed.")
+        return tile("samples", "Water quality", face, sheet)
+    s = site.get("sample") or {}
+    if s.get("state") == "ok":
+        taken = (coastal.instant(s["taken_at"]).astimezone(UK).date() if nation == "wales"
+                 else date.fromisoformat(s["date"]))
+        out = ", out of season" if nation == "ireland" and s.get("season") != "in" else ""
+        ent = s.get("enterococci")
+        face = (_fig(_count(s["ecoli"]), "E. coli")
+                + _say(f"Per 100&nbsp;ml, {taken.day} {taken:%b %Y}{out}." + (f" Enterococci {_count(ent)}." if ent else "")))
+    elif s.get("state") == "unavailable":
+        face = _words("Unavailable") + _say("Not read for this build.")
+    else:
+        face = _words("None listed") + _say("No in-season sample listed." if nation == "wales" else "No sample listed.")
+    return tile("samples", "Last sample", face, sheet)
+
+
+def other_tiles(nation: str, site: dict, snapshot: dict, history: dict | None) -> tuple[list[str], str, str, str]:
+    """Wales, Scotland, Northern Ireland and the Republic: what stays in view, the rain tile, the rating tile and the
+    last sample's tile, each line and note of the prose page in the one that it explains."""
+    parts, notes = split(nation, site, snapshot), water_pages.notes(nation, site, snapshot)
+    typical_note = typical.note(snapshot, inland=True) if site.get("typical") else ""
+    rain_note = rain_history.note(snapshot) if rain_history.card_lines(site, snapshot) else ""
+    rain = rain_tile(site, snapshot)
+    dated = [x for x in notes if x not in (typical_note, rain_note)]
+    view = [f'<p class="wt-advice">{x}</p>' for x in parts["view"]]
+    if nation == "ireland":   # when the EPA's restrictions were read stays with them, above the tiles
+        view, dated = view + dated[:1], dated[1:]
+    water = [] if site.get("water_temp_est") else parts["water"]   # "No water temperature estimate ...": no figure
+    past = [*parts["past"], *([] if rain else parts["rain"])]
+    past_notes = [x for x in (typical_note, "" if rain else rain_note) if x]
+    if nation == "scotland":   # SEPA's list holds no samples: the rating's sheet holds the rest
+        return view, rain, record_tile(nation, site, [*parts["record"], *water, *past], [*dated, *past_notes]), ""
+    if nation == "northern_ireland":   # DAERA lists no rating: its indicator's sheet holds the record
+        return view, rain, "", latest_tile(nation, site, [*parts["latest"], *parts["record"], *past, *water], history,
+                                           [*dated, *past_notes])
+    return (view, rain, record_tile(nation, site, [*parts["record"], *water], []),
+            latest_tile(nation, site, [*parts["latest"], *past], history, [*dated, *past_notes]))
+
+
+def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: datetime,
+          at: tuple[float, float] | None) -> tuple[list[str], str]:
+    """What stays in view, and the tiles in their order: the water now (sea, waves, tide, rain, overflows), then
+    lifeguards, then the record."""
+    buoy = wavenet.pick(at, nation)
     buoy_far = water_pages.miles_said(at, (buoy["reading"]["lat"], buoy["reading"]["lon"])) if buoy else ""
     gauge = tide_gauge.pick(at) if at and site["id"] in tide_stream.read()["sites"] else None
     gauge_far = water_pages.miles_said(at, (gauge["gauge"]["lat"], gauge["gauge"]["lon"])) if gauge else ""
-    guard = lifeguards.pick(at, "england")
+    guard = lifeguards.pick(at, nation)
     guard_far = water_pages.miles_said(at, lifeguards.unit_place(guard)) if guard else ""
-    rain = rain_tile(site, snapshot)
-    water = coastal.water_line(site)
-    extra = [escape(water)] if water and not (site.get("sea_temp") or site.get("water_temp_est")) else []
-    out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), high_water_tile(gauge, gauge_far, "england", now), stream_tile(site["id"], now), rain,
-           overflows_tile(site),
+    if nation == "england":
+        rain = rain_tile(site, snapshot)
+        water = coastal.water_line(site)
+        extra = [escape(water)] if water and not (site.get("sea_temp") or site.get("water_temp_est")) else []
+        view, spills = in_view(site, snapshot), overflows_tile(site)
+        record, latest = rating_tile(site, snapshot, extra), sample_tile(site, snapshot, history, bool(rain))
+    else:
+        (view, rain, record, latest), spills = other_tiles(nation, site, snapshot, history), ""
+    out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), high_water_tile(gauge, gauge_far, nation, now),
+           stream_tile(site["id"], now), rain, spills,
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
-           rating_tile(site, snapshot, extra), sample_tile(site, snapshot, history, bool(rain))]
-    return '<div class="wt-grid">\n' + "\n".join(x for x in out if x) + "\n</div>"
+           record, latest]
+    return view, '<div class="wt-grid">\n' + "\n".join(x for x in out if x) + "\n</div>"
 
 
-def main(site: dict, snapshot: dict, near: dict | None, history: dict | None, now: datetime,
+def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: dict | None, now: datetime,
          at: tuple[float, float] | None) -> str:
-    """The page's main content: the opening as on every water's page, the advice in view, the tiles, then what is
-    nearby, the other waters and the sources, on the prose pages' frame."""
-    n = water_pages.NATIONS["england"]
-    href = escape(water_pages.official_href("england", site), quote=True)
+    """The page's main content: the opening as on every water's page (water_pages.body's own words, so each
+    directory's framing as official information is unchanged), the advice in view, the tiles, then what is nearby,
+    the other waters and the sources, on the prose pages' frame."""
+    n = water_pages.NATIONS[nation]
+    href = escape(water_pages.official_href(nation, site), quote=True)
+    view, grid = tiles(nation, site, snapshot, history, now, at)
     head = [f'<h1>{escape(site["name"])}</h1>',
-            f'<p class="dateline">Bathing water in {escape(n["place"])} · not forecast by SwimSignal</p>',
+            f'<p class="dateline">{"Bathing water" if water_pages.designated(nation, site) else "Monitored water"} in '
+            f'{escape(n["place"])} · not forecast by SwimSignal</p>',
             f'<p>SwimSignal makes no forecast for this water. Below is what {escape(n["agency"])} publishes for it, '
             'with dates, and any line SwimSignal has worked out itself, which says so. None of it is a forecast or a '
             'test of today\'s water: check the official page and the signs at the water before you swim.</p>',
             f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
             'today\'s advice, the signs and the full record.</p>',
-            *in_view(site, snapshot)]
-    grid = tiles(site, snapshot, history, now, at)
+            *view]
     rest = [*water_pages.near_html(near),
             '<h2>More waters</h2>',
             '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
-            '<a href="spots.html">The river and lake spots SwimSignal does forecast</a>. '
-            '<a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.</p>',
-            '<h2>Sources</h2>', water_pages.credit("england", snapshot), *credits_seen(grid)]
+            '<a href="spots.html">The river and lake spots SwimSignal does forecast</a>.'
+            + (' <a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.'
+               if nation in ("england", "wales") else "") + '</p>',
+            '<h2>Sources</h2>', water_pages.credit(nation, snapshot), *credits_seen(grid)]
     return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site), grid)
 
 

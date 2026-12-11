@@ -117,11 +117,11 @@ test('a town typed in full finds that town alone; two of a name not typed in ful
 });
 
 test('the page draws the tile over the places near a town and near you, with its words and the reach said', () => {
-  assert.match(JS, /function daysNearHtml\(from, name, day\)/);
+  assert.match(JS, /function daysNearHtml\(from, name, day, o = \{\}\)/);
   assert.match(JS, /if \(here && q\.length < 2\) out \+= daysNearHtml\(here, 'where you are', day\);/);
   assert.match(JS, /let nearOut = points\.length \? daysNearHtml\(points\[0\], points\[0\]\.name, day\) : '';/);
   const fn = JS.slice(JS.indexOf('function daysNearHtml'), JS.indexOf('// Everything under the day control'));
-  assert.match(fn, /Within \$\{D\.miles\} miles of/);
+  assert.match(fn, /`Within \$\{D\.miles\} miles of \$\{esc\(name\)\}`/);
   assert.match(fn, /Low risk is the forecast for sewage pollution, not a safety check\./);
   assert.match(fn, /no monitored overflow upstream, so no daily level/);
   assert.match(fn, /class="dn-bar" aria-hidden="true"/, 'the bar is a glance: the words carry the count');
@@ -129,7 +129,7 @@ test('the page draws the tile over the places near a town and near you, with its
   // The figure's line: "1 of 5 places at low risk, more than any other day"; on a tie "also Monday"; with none, no day.
   assert.match(fn, /\$\{most\.low\} of \$\{places\(most\.n\)\} at low risk, \$\{D\.also\.length \? `also \$\{esc\(P\.list\(D\.also\.map\(dayNm\)\)\)\}` : 'more than any other day'\}/);
   assert.match(fn, /: `None at low risk<small>on any of the next \$\{D\.days\.length\} days<\/small>`/);
-  assert.match(fn, /Nearest at low risk: <a href="\$\{link\(\{ id: f\.place\.id, day: f\.date \}\)\}">\$\{esc\(f\.place\.name\)\}<\/a>, \$\{esc\(f\.place\.said\)\}, \$\{esc\(dayWord\(f\.date\)\)\}\./);
+  assert.match(fn, /Nearest at low risk: <a href="\$\{link\(\{ id: f\.place\.id, day: f\.date \}\)\}">\$\{esc\(f\.place\.name\)\}<\/a>\$\{away\(f\.place\)\}, \$\{esc\(dayWord\(f\.date\)\)\}\./);
   assert.match(fn, /No listed place within \$\{D\.far\} miles is at low risk on any of these days either\./);
   assert.match(fn, /const farther = most \|\| D\.miles >= D\.far \? ''/, 'nothing farther is said while a day has one, or when the reach is already 40 miles');
   assert.doesNotMatch(fn, /the most</, 'the old line is gone');
