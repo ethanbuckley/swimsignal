@@ -6410,3 +6410,101 @@ busy night. No page changed.
   of one batch, and the cells all fall due together. A longer age (for example 48 hours: the file still holds the
   forecast air for the hours since) would have kept every figure overnight with no extra calls, but the estimate would
   then rest on forecast air for up to a day. That is a change to what the figure is, so it is his.
+
+## Daylight on a water's page (11 December 2026)
+
+Every water's page with a position (England, Wales, Scotland, Northern Ireland and the Republic) gets a Daylight tile
+after the tide's stream. The user walk "A sea swim in Cornwall" (docs/USEFUL-IDEAS-2026-12.md) found no wind and no
+daylight on a beach's page. Code: `src/dipcast/daylight.py`, `water_tiles.daylight_tile`.
+
+- **No wind, thunder or UV here** (**new**, a finding, not a choice of wording). The build asks Open-Meteo for wind,
+  gust, wind direction, thunder and UV only for the 141 forecast places (`attach_weather`). The 906 waters get only
+  the hourly rain and air of the cells cached for the click-anywhere file (`FORECAST_VARIABLES` is
+  "precipitation,temperature_2m"). Wind there would need new calls or a new variable, and Open-Meteo is near its
+  daily limit, so it is left out. Only 39 of 464 English bathing waters, and none of 114 Welsh, sit within 2 km of a
+  forecast place, and a river or lake place's wind is not the wind on an open beach, so none is borrowed. Idea 10 (wind and waves at beaches) stays
+  blocked on a source that adds no Open-Meteo calls.
+- **Daylight is worked out, not fetched** (**new**). NOAA's solar equations from the water's point and the date, no
+  request. Checked against the times Open-Meteo gave the 141 places in the live build of 11 December: same minute or
+  one minute apart on all 705 days. Seconds are dropped, as Open-Meteo drops them, so a place's page and a water's
+  page nearby say the same time.
+- **The face leads with sunset** (**new**): "16:18", then "Sunset today. Sunrise 08:11. Light until about 16:57." In
+  winter, sunset is the time a swimmer plans around. "Light until" is civil twilight (sun 6 degrees down). A small
+  "sunset" beside the figure broke in two in a 375 px tile, so the line names it. Follows "Every tile leads with a
+  figure" (**already decided**, 9 December) and a place's Daylight condition (**already decided**: "08:15 to 15:45").
+- **The sheet** (**new**): five days, each "Fri 11 Dec: sunrise 08:11, sunset 16:18, 8 h 08 min of daylight. First
+  light 07:32, last light 16:57.", and a note: worked out for a clear, flat horizon at sea level; cliffs, hills and
+  cloud make it darker sooner; UK time (Irish time is the same).
+- **After midnight** (**already decided**: "After midnight, every page takes the reader's day"). A sixth day is
+  written hidden; `DAY_SCRIPT` drops the passed rows, and the tiles' script moves the face to the reader's day from
+  `data-light`.
+- **No verdict** (**already decided**). The tile says when the sun is up. It says nothing about whether to swim.
+
+Checked: Porthmeor from the test fixture with the clock at 10:00 UTC on 11 December, at 375 px and 1,440 px in
+headless Chrome, face and sheet, no script errors. `tests/test_daylight.py`, `tests/test_water_tiles.py`. Not
+checked: Safari, a screen reader, all 906 pages from a live build.
+
+## Focus that leaves a sheet shuts it (11 December 2026)
+
+A keyboard check of a place's page and a water's page, at 375 px and 1,440 px in headless Chrome over the 11 December
+17:22 build. Opening a tile by Enter put focus on Close, and Escape shut the sheet and returned focus to the tile, as
+decided ("The app look", 8 December 2026). But Tab past the sheet's last control went on to the tiles and links of the
+page under it: 23 stops in a row on River Dart, Sharrah Pool and 24 on Weston-super-Mare Uphill Slipway, every one
+hidden by the sheet or its dimmed page. A keyboard user could not see where they were.
+
+- **New.** Focus that moves out of an open sheet shuts it, on a place's page (`preview/app.js`) and a water's page
+  (`water_tiles.SCRIPT`). It is the keyboard's "click outside", which already shut it. Shift+Tab from Close to the
+  sheet's own tile shuts it too. A click on the tile is left to the click handler, which shuts it as before.
+- **Already decided, kept.** A sheet is a section with a heading button, not a dialog. Focus is not held inside it.
+  Escape, Close and a click outside still shut it, and focus still goes back to the tile.
+
+Checked in headless Chrome at 375 px and 1,440 px, with this branch's script over the live pages: after the sheet's
+last control, the next Tab lands on the next tile with the sheet shut. Not checked: Safari, VoiceOver, a real phone.
+
+## The day picker's unselected days, darker for contrast (11 December 2026)
+
+A contrast check of the swimmer pages against WCAG AA, computed from the design tokens in headless Chrome over the
+11 December 17:22 build. One text failed: on the home page, Plan, an area and Saved, the day picker's unselected days
+("Sat", "12") were muted `#56666f` on the track, 12% ink over the page, which is 4.27:1. Body text needs 4.5:1.
+
+- **Fixed (new).** Those two words take the darker grey the site already uses for a missing level's words, `--k-na`
+  `#4f5a62`: 5.07:1 on the track. The selected day keeps ink on white. The track, the sizes and the weights are
+  unchanged.
+- **Already decided, kept.** Muted text is 5.4:1 on the page ("The app look", 8 December 2026). That figure was for
+  the page; the track is darker than the page, which is where it fell short.
+
+Everything else the check reached passed: the level words on tiles and in the river's top-down grid, the day strip,
+the conditions, the water pages' tiles and sheets, at 375 px and 1,440 px. Text over photos was not checked.
+`tests/site_preview.test.cjs` computes the ratio from the tokens.
+
+## A place's tiles keep their gap on a phone and a tablet (11 December 2026)
+
+At 375 px, Behind the level, Upstream and a river's new "from the top down" tile sat edge to edge on a place's page,
+while every other tile had 12 px between them (River Dart, Sharrah Pool, 11 December 17:22 build). From 620 to 959 px
+every tile on the page touched the next. The cause is the 5 December rule that set a section's top margin to 0 when
+sections were headings under rules; since tiles (8 December), that rule left them touching wherever the other gaps did
+not reach.
+
+- **Fixed (new).** Under 960 px each tile after the first has 12 px above it, the gap the phone already used between
+  the others. Elsewhere's sheet, which takes no room, is left out. From 960 px the tiles are a flex row with its own
+  16 px gap, unchanged.
+- **Already decided, kept.** Tiles at 18 px corners, no shadow ("The app look", 8 December 2026).
+
+Checked in headless Chrome over the live build with this stylesheet, at 375, 768 and 1,440 px, on River Dart, Sharrah
+Pool and Ribble at Stainforth Force: every gap under 960 px is 12 px, and 1,440 px is as before.
+
+## The river's top-down grid is a named table (11 December 2026)
+
+A screen reader check of "River Dart from the top down" through Chrome's accessibility tree (`Accessibility.getFullAXTree`)
+over the 11 December 17:22 build. The grid already reads well: a table, each place a row header, each day a column
+header ("Show Saturday 12 December"), and each cell the full words ("Saturday 12 December: moderate risk"), with the
+short word and the colour mark hidden from it (**already decided**, "A river from the top down"). One gap: the table had
+no name, so a reader moving by tables heard only "table".
+
+- **Fixed (new).** The table is named by its sheet's heading (`aria-labelledby="riverdays-h"`): "River Dart from the
+  top down, table". Nothing on screen changes.
+
+Also checked and passing, nothing changed: a place's day strip (each day a link named "Friday 11 December: moderate
+risk", the day shown marked current), the days near a town on an area page (each day "Show the list for ..."), and the
+water pages' tiles (each a heading holding a button that says whether it is open). Not checked: VoiceOver or NVDA
+themselves, Safari.

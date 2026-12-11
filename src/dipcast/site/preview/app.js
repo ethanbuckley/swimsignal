@@ -1317,7 +1317,7 @@ function riverHtml(s, day) {
   const row = r => `<tr${r.here ? ' class="here"' : ''}><th scope="row">${r.here ? `<b>${esc(r.name)}</b> <span class="rs-here">this place</span>` : `<a href="${link({ id: r.id, day })}">${esc(r.name)}</a>`}</th>${r.cells.map(cell).join('')}</tr>`;
   return `<section class="riverdays" id="riverdays" aria-labelledby="riverdays-h"><h2 id="riverdays-h">${esc(R.river)} from the top down</h2>
     <p class="sec-lede">The risk from sewage spills at the ${R.rows.length} places on the ${esc(riverShort(R.river))} that the river's route links, from the top down, on each of the next ${R.days.length} days. A day's name shows that day on this page.</p>
-    <div class="rs-wrap"><table class="rs-table"><thead><tr><th scope="col"><span class="sr">Place</span></th>${head}</tr></thead><tbody>${R.rows.map(row).join('')}</tbody></table></div>
+    <div class="rs-wrap"><table class="rs-table" aria-labelledby="riverdays-h"><thead><tr><th scope="col"><span class="sr">Place</span></th>${head}</tr></thead><tbody>${R.rows.map(row).join('')}</tbody></table></div>
     <p class="meta">Each row is the forecast at that place, not along the water between them. Just below an overflow that is spilling, the water between two places can be worse than at either one.${R.left.length ? ` Not in this order, because the route data does not link ${R.left.length === 1 ? 'it' : 'them'} to these: ${R.left.map(esc).join('; ')}.` : ''} Low risk is the forecast for sewage pollution, not a safety check.</p></section>`;
 }
 function nearbyHtml(s, day) {
@@ -2023,6 +2023,15 @@ app.addEventListener('click', e => {
   if (a.dataset.day) { e.preventDefault(); setDay(a.dataset.day); return; }
   if (a.dataset.planNew !== undefined) planNew = true;   // "Plan a swim here": started here, not opened from a link
   e.preventDefault(); leftAt.set(location.pathname + location.search, { y: window.scrollY, href: a.getAttribute('href') }); history.pushState(null, '', a.getAttribute('href')); draw({ focus: true });
+});
+// Focus that leaves an open sheet shuts it, as a click on the dimmed page beside it does (11 December 2026). Without
+// this, Tab past the sheet's last control went on through the page under the sheet and its dimmed page, out of sight.
+// The section itself, focused by a link to it, keeps it open; so does a click on its own tile (not :focus-visible),
+// which the click handler then shuts.
+document.addEventListener('focusin', e => {
+  const sec = document.querySelector('section.sec[data-sec].open'), t = e.target; if (!sec || !t || t === sec) return;
+  const own = sec.querySelector('.sec-h');
+  if (t === own ? t.matches(':focus-visible') : !sec.contains(t)) shutSec(sec);
 });
 // A link to a part of this page ("#main", the skip link): with a <base> the browser would read it as a link to the
 // opening, so it is followed here.

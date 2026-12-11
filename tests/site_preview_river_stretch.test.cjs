@@ -54,6 +54,8 @@ test('the sheet: a row a place from the top down, a column a day, the short word
   const names = [...s.matchAll(/<th scope="row">([\s\S]*?)<\/th>/g)].map(m => words(m[1]));
   assert.deepEqual(names, ['River Wharfe, linton', 'River Wharfe, apple', 'River Wharfe, bolton this place', 'River Wharfe, ilkley']);
   assert.equal((s.match(/<th scope="col"/g) || []).length, 1 + DAYS.length);
+  // 11 December 2026: the table is named by the sheet's heading, so a screen reader says which table it is in.
+  assert.match(s, /<h2 id="riverdays-h">/); assert.match(s, /<table class="rs-table" aria-labelledby="riverdays-h">/);
   assert.match(s, /<td class="lv-moderate"><i class="rs-mark" aria-hidden="true"><\/i><span aria-hidden="true">Moderate<\/span><span class="sr">[^<]*13 December[^<]*: moderate risk<\/span><\/td>/);
   assert.match(words(s), /Each row is the forecast at that place, not along the water between them\./);
   assert.match(words(s), /Not in this order, because the route data does not link it to these: River Wharfe, burnsall\./);
