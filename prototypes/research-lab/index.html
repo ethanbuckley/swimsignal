@@ -8,7 +8,7 @@
 <title>Research Lab · SwimSignal</title>
 <meta name="description" content="SwimSignal's Research Lab: exploratory exhibits on satellite pictures of lakes, the rivers joining sewage overflows to swim spots, how past E. coli estimates did, where lab samples are thin, how many overflows the forecast model counts at each spot, two tests of the river estimate on samples no model had seen, the lake tests, and whether a warm week tells you when algae will be seen at a lake.">
 <link rel="stylesheet" href="../../src/dipcast/pages/page.css">
-<link rel="stylesheet" href="lab.css?v=13">
+<link rel="stylesheet" href="lab.css?v=14">
 <link rel="stylesheet" href="pollution/pollution.css?v=4">
 <style>
   /* Each exhibit is a tile, as an area is on the home page: its picture, its name, a line on what it holds, and a line
@@ -62,6 +62,7 @@
   <p>Exploratory work on data already read: it changes no forecast. Missing data is drawn as missing.</p>
 </div></div>
 <main><section class="sec gal"><div class="wrap">
+  <div id="yours"></div>
   <div class="gallery">
     <a class="ex" href="lake-from-space/">
       <div class="cover" aria-hidden="true"><img src="assets/wide/wqa-SW-50900003.jpg" alt=""></div>
@@ -145,8 +146,36 @@
   <p>Exploratory work on data already read. It changes nothing in the forecast. Each spot's own page gives the forecast and official advice.</p>
   <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
 </div></footer>
-<script src="lab.js?v=7"></script>
+<script src="lab.js?v=8"></script>
 <script>
+  // The places each exhibit holds (places.json, a site build only; 11 December 2026). Each tile's line gains its count,
+  // and a visitor with saved places (the site's own list, kept in this browser: lists.js 'dipcast.lists', or the older
+  // 'dipcast.saved') sees first which of them the exhibits hold, each opened on that place. No saved place: nothing.
+  LAB.placesDoc(new URL('./', location.href).href).then(doc => {
+    const ex = doc && doc.exhibits; if (!ex) return;
+    const NUM = { 'lake-from-space': 1, pollution: 2, forecasts: 3, workspace: 4, sampling: 5, 'overflow-ledger': 6, lakes: 8, 'algae-weather': 9 };
+    const NAME = { 1: 'The lake from space', 2: 'Where the pollution goes', 3: 'How good the forecasts are', 4: 'Catchment workspace', 5: 'Sampling gaps', 6: 'The overflow ledger', 8: 'Lake tests', 9: 'Warm weeks and algae' };
+    for (const [folder, rows] of Object.entries(ex)) {
+      const k = document.querySelector(`a.ex[href="${folder}/"] .kind`);
+      if (k && rows.length) k.textContent += ` · ${rows.length} ${rows.length === 1 ? 'place' : 'places'}`;
+    }
+    let saved = [];
+    try {
+      const v = JSON.parse(localStorage.getItem('dipcast.lists') || 'null');
+      if (v && Array.isArray(v.lists)) saved = v.lists.flatMap(l => Array.isArray(l && l.spots) ? l.spots : []);
+      if (!saved.length) { const o = JSON.parse(localStorage.getItem('dipcast.saved') || '[]'); if (Array.isArray(o)) saved = o; }
+    } catch { saved = []; }
+    saved = [...new Set(saved.map(String))];
+    if (!saved.length) return;
+    const by = new Map();
+    for (const [folder, rows] of Object.entries(ex)) for (const [id, name, href] of rows)
+      if (saved.includes(id)) { if (!by.has(id)) by.set(id, { name, links: [] }); by.get(id).links.push([NUM[folder], href]); }
+    const n = by.size, esc = LAB.esc;
+    document.getElementById('yours').outerHTML = `<section class="yours" aria-labelledby="yours-h"><h2 id="yours-h">${n ? `${n} of your ${saved.length} saved ${saved.length === 1 ? 'place is' : 'places are'} in the Lab` : `None of your ${saved.length} saved ${saved.length === 1 ? 'place is' : 'places are'} in an exhibit yet`}</h2>`
+      + (n ? `<ul>${[...by.entries()].map(([id, p]) => `<li><b><a href="${esc(LAB.spotURL(id))}">${esc(p.name)}</a></b>${p.links.sort((a, b) => a[0] - b[0]).map(([k, h]) => `<a href="${esc(h)}">${esc(NAME[k])}</a>`).join(' · ')}</li>`).join('')}</ul>`
+        : '<p class="meta">The exhibits hold places with a monitored overflow upstream, and lakes and bathing waters with past samples or satellite readings.</p>')
+      + '</section>';
+  });
   // Covers from the exhibits' own files: exhibit 3's dot record, and the outline exhibit 2 will draw on.
   fetch('forecasts/exploration.json').then(r => r.json()).then(ex => {
     const rows = ex.ecoli.samples.filter(r => (r.y || r.model >= ex.warn_at)).sort((a, b) => a.t.localeCompare(b.t));

@@ -5521,6 +5521,66 @@ the current site's words unchanged, and the tile rules reaching only the tiles.
 Safari and an iPhone by eye, a screen reader, alerts turned on (the pane blocks notifications), and a place with
 reviews (the live service holds none).
 
+## The Research Lab on a place's page, and the places on the Lab (11 December 2026)
+
+The Lab sat apart from the swimmer pages. A place's page reached it only through a list at the foot of the record's
+sheet, and an exhibit linked back only to the one place it showed. This joins them where an exhibit holds something a
+swimmer can use at that place.
+
+### A place's page
+- **A "Research Lab" tile only where an exhibit holds a reading this page does not show** (**reversing**, in part,
+  "The foot, the menus and the pages, cut", 8 December 2026, which put "Explore the evidence" inside the record's
+  sheet because "three tiles about evidence were one subject"). Why: the 8 December list led with each exhibit's
+  description; this tile leads with a reading taken at the place, as "Every tile leads with a figure" (9 December)
+  asks. The readings are the satellite's last clear pass over the lake (exhibit 1) and the Environment Agency
+  sampler's algae checks (exhibit 9). 18 lake bathing waters get the tile on today's data.
+  - Face, with algae checks (all 18 today): "Algae checks", "21 of 125", "Visits when the Environment Agency's sampler
+    saw algae, 2020 to 2026.", then a smaller line, "Last clear satellite pass: 30 Sept (how green the water looked,
+    not a toxin test)." Changed on review the same day: the first version led with the pass's date, which is not a
+    reading and was two months old on 11 December. The checks are a count a swimmer can weigh.
+  - Face, with a pass and no checks (none today, kept for a lake that gains a pass first): "Satellite, last clear pass",
+    the date, then "How green the water looked from space. Not a test for algae toxins." Out of season the line says
+    "outside May to September, so experimental". No "greener or less green than usual": the lake observations contract
+    allows that comparison but its file holds no field for it, and the site does not work one out on its own.
+  - Its sheet is "Explore the evidence" as before, which then leaves the record's sheet, so the list is on the page once.
+  - No index value on the face: a number from −1 to 1 tells a swimmer nothing. It is in the sheet's line for exhibit 1.
+- **Everywhere else the exhibits stay in the record's sheet** (**already decided**, 8 December, kept). A river's
+  exhibit 2 count would repeat the Upstream tile's figure.
+- **Each exhibit's line in the sheet leads with its value for the place** where the place's file holds one (**new**):
+  "Last clear pass 30 Sept: index −0.04, on a scale from −1 to 1", "57 E. coli samples here, 0 over 900", the
+  sampler's algae checks. The other lines keep their words.
+- **No link to exhibit 2 for a place it never traced** (**new**, a fault found on the way). The 17 Scotland trial places
+  have overflows upstream but are not in exhibit 2's export, so "Where does the pollution go?" opened on another
+  place with a note. `attach_lab_links` now marks them (`op: false`) and they get no exhibit 2 link.
+- The routes' "Exhibit n" label is in the text face, not monospaced (**new**: the Lab dropped the monospaced face on
+  8 December, "The Research Lab on the app look").
+- No evidence panel or test statistic is added. The words keep the satellite rules: an index is not a toxin
+  measurement, missing passes are not a clear reading.
+
+### The Lab
+- **Each exhibit ends with "N places in this exhibit"** (**new**), before the pager: every listed place it holds, by
+  name, each linked to its forecast, with "Here" to show that place in the exhibit. The count leads. Written by the
+  build (`lab/places.json`, `build_site.write_lab_places`) from the same keys the place pages use. Exhibits 5 to 7 hold
+  no listed-place key, so they list none.
+- **The front page leads with the visitor's saved places** where they have any (**new**): "3 of your 3 saved places are
+  in the Lab", each place with the exhibits that hold it, opened on it. Read from this browser's saved list; nothing is
+  sent. No saved places: nothing is shown.
+- **Each exhibit tile's line gains its count of places** ("Exhibit 1 · Satellite record · 2020 to now · 16 places").
+  The tiles' descriptions are unchanged: rewording what each exhibit claims is not done here.
+- **Not done: ordering by nearness or newness.** Nearness needs the visitor's location, and asking for it on a page of
+  research is a prompt nobody came for; saved places say the same thing without asking. The exhibits keep their
+  numbered order because pages cite them by number ("exhibit 2").
+
+### Checked
+On a copy of the live build of 10 December (23:00 UTC) with this branch's `app.js`, `preview.css` and Lab, in headless
+Chrome at 375 and 1,440 px: Windermere, Lakeside YMCA (the tile shut and its sheet open); the Lab's front page with
+three saved places; exhibit 1 and exhibit 2's place lists. The place files were the live ones with the new values
+added by this branch's `attach_lab_links` (their existing keys matched the live files exactly).
+
+### Not checked
+Safari, an iPhone by eye, a screen reader on the place lists, and a full site build. "Here" on an exhibit reloads the
+page with the place's hash, since the exhibits read their hash once.
+
 ## The days near a town (11 December 2026)
 
 From a walk of the site as a Sunday dipper near Leeds ([USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md)). Every place near Leeds
@@ -5666,3 +5726,35 @@ Checked: three pages rebuilt from the live build of 10 December with the feed re
 (Bournemouth Pier and Poole Bay; Formby and Liverpool Bay; Bracelet Bay and Scarweather), at 375 px and 1,440 px in
 headless Chrome; the block gone with the browser's clock moved four hours on. Not checked: Safari, a screen reader,
 a reader with scripts off (they see the reading with its time and date).
+
+## The Lab's covers on a place's page, and exhibits 5 and 6 on it (11 December 2026)
+
+Follows "The Research Lab on a place's page, and the places on the Lab (11 December 2026)" above.
+
+- **The nine covers retaken (new).** The 320 px pictures in `lab/assets/covers/` were still the dark ones from 1 Nov and
+  25 Nov, so the route list under "Explore the evidence", the Research page and Accuracy showed a different Lab from
+  the one a click opens (light drawn covers since 8 December). All nine are retaken from the Lab front page as it is
+  now, each cover drawn square with its text hidden. How to retake them is in the Lab's README.
+- **No ink frame round a cover (new, follows 8 December).** A route's cover loses its 1 px ink border and dark fill and
+  takes the card's radius and fill, as the Lab's own covers do. The exhibit number under it is in the text face, not the
+  monospaced one (the same change #889 made on the place sheet, here on the Research and Accuracy pages too).
+- **Exhibit 5 on a place (new).** Every place the sampling-gaps export holds gets a route that leads with its own count:
+  "80 Environment Agency samples here, 2023 to 2026", "59 samples here from a local group, 2023 to 2026, none from the
+  Environment Agency", or "No lab samples held here, 2023 to 2026: one of the gaps". It opens the exhibit on that place.
+- **Exhibit 6 on a place (new).** Every place the overflow ledger traces gets a route that leads with the overflows the
+  forecast counts there and how much of their summed weight the largest carries: "The forecast counts 16 overflows
+  here; the largest carries 15% of their summed weight." One overflow reads "all of its weight rests on it". This is
+  the model's own accounting, so it says "the forecast counts", never a spill or a measurement. No national list or
+  table by company, as decided for exhibit 6.
+- **Their pages list their places (new).** Sampling gaps lists 106 places and the overflow ledger 89, with the same
+  "N places in this exhibit" block as the other exhibits, and the Lab home's saved-places list names both.
+- **Where the routes sit (already decided).** They join the place's Lab sheet or record sheet as #889 placed the other
+  exhibits; no tile of their own, since neither is a reading of the water.
+- **Exhibit 2's places from the spot lists (fix, committed on #889's branch).** #889 first took the places exhibit 2 traces from the repository's copy of
+  its index (106), but the build remakes that export from `spots.csv` and `spots-osm.csv` (118 on 10 December). It now
+  reads those lists, so twelve English places that are in the live exhibit get their link back; the 17 Scottish trial
+  places still get none.
+
+Checked: node tests and the Lab and site pytest set, and a copy of the 10 December live build with this branch's page
+code, Lab and place values, at 375 px and 1,440 px in headless Chrome. Not checked: Safari, an iPhone by eye, a screen
+reader.

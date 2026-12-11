@@ -295,3 +295,19 @@ footer.foot p { max-width: 90ch; }
 .strip button[aria-current=true] { outline: 2px solid var(--pick); outline-offset: 1px; }
 .strip button span { position: absolute; left: 2px; bottom: 1px; font: 10px/1 var(--font-text); color: var(--ink); }
 .strip button img + span { color: #fff; text-shadow: 0 0 2px #000; }
+
+/* The places an exhibit holds (lab.js, places; 11 December 2026): before the pager, each name to its forecast, "Here"
+   to the exhibit opened on it. Columns of short rows, under a hairline like the pager. */
+.places-in { margin: 48px 0 0; border-top: 1px solid var(--line); padding-top: 14px; }
+.places-in h2 { font: 700 var(--fs-head)/1.25 var(--font-display); margin: 0 0 4px; }
+.places-in ul { list-style: none; padding: 0; margin: 12px 0 0; columns: 3 220px; column-gap: 24px; }
+.places-in li { break-inside: avoid; padding: 6px 0; font-size: var(--fs-note); }
+.places-in .here { margin-left: 6px; color: var(--muted); font-size: var(--fs-meta); }
+.places-in + .pager { margin-top: 32px; }
+
+/* The Lab's front page: a visitor's saved places that exhibits hold (index.html, 11 December 2026). */
+.yours { margin: 0 0 24px; padding: 16px 18px 18px; background: var(--card); border-radius: var(--tile); }
+.yours h2 { font: 700 var(--fs-head)/1.25 var(--font-display); margin: 0 0 4px; }
+.yours ul { list-style: none; padding: 0; margin: 10px 0 0; }
+.yours li { padding: 8px 0; border-top: 1px solid var(--hair); font-size: var(--fs-note); }
+.yours li b { display: block; margin-bottom: 2px; font-weight: 600; font-size: var(--fs-body); }
