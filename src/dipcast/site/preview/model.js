@@ -293,6 +293,31 @@ function pictureOf(s, iso, data, nowMs) {
     issued: `${Number.isFinite(t) ? `Forecast issued ${new Date(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, ${hm(t)}. ` : ''}${PICTURE_NOT}` };
 }
 
+// ------------------------------------------------------------------------------------------------ a text for a group chat
+// Most swims are arranged in a WhatsApp or Messenger group (docs/USEFUL-IDEAS-2026-12.md, idea 4). One short message
+// for the day shown: the place and the day, an official notice first where there is one, the page's own headline
+// with the forecast caveat once, then the day's weather and the water temperature only where the page shows them,
+// and the place's page for that day. Every figure is answer()'s, so the text and the page cannot disagree.
+const CHAT_NOT = 'SwimSignal forecast, not a water test';
+function chatTextOf(s, iso, data, nowMs, url) {
+  const a = answer(s, iso, data, nowMs), o = official(s), on = daily(s), l = level(s);
+  const day = noon(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const lower = t => t.charAt(0).toLowerCase() + t.slice(1);
+  // The level as the page heads it. With no daily forecast: the plain level says there is none, never "low"; a
+  // standing level (a poor rating, algae at the last check) keeps its reason, as the page puts it under the level.
+  const head = !on && plainLevel(l) ? `${a.head}, so no sewage spill level here`
+    : !on && / risk$/.test(a.head) && a.why[0] ? `${a.head}, ${lower(a.why[0]).replace(/\.$/, '')}` : a.head;
+  const parts = [`${s.name}, ${day}:`];
+  if (o && o.brief) parts.push(`Official: ${o.brief}. ${eaTodayFirst(s)}. SwimSignal:`);
+  parts.push(`${a.lead ? `${a.lead.replace(/\.$/, '')}. ` : ''}${head} (${o && o.brief ? 'a forecast, not a water test' : CHAT_NOT}).`);
+  const w = ((s.weather || {}).days || []).find(d => d.date === iso);
+  if (w && !isNil(w.tmax) && !isNil(w.wind_kmh) && w.sunrise && w.sunset) parts.push(`High ${w.tmax}°, wind ${w.wind_kmh} km/h, light ${w.sunrise} to ${w.sunset}.`);
+  const wt = waterTemp(s, iso, nowMs);
+  if (wt) parts.push(`Water ${lower(wt.value)}.`);
+  if (url) parts.push(url);
+  return parts.join(' ');
+}
+
 // ------------------------------------------------------------------------------------------------ behind the level
 // Three things a level word alone runs together, kept apart: the level and what set it; the modelled sewage spill
 // risk, 0 to 100, with its own word; and what the forecast could not see (overflows with no live reading, water
@@ -726,7 +751,7 @@ function queryFor(r) {
 }
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
-  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
+  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, areas, tally, findSpots, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows };
 if (typeof module === 'object' && module.exports) module.exports = api;
