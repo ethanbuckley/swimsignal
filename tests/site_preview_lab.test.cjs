@@ -104,3 +104,16 @@ test('the opening no longer says where the places listed stop: the search and th
   const out = built([place('a')], {a: {id: 'a'}});
   assert.doesNotMatch(out.home, /coverage-line/);   // 8 December 2026; a search that finds nothing still links the official sources
 });
+
+test('exhibits 5 and 6 lead with the place\'s samples and the spread of its overflows\' weight', () => {
+  const out = built([place('a'), place('b'), place('c')], {
+    a: {id: 'a', lab: {sg: [80, 0, '2023', '2026'], lg: [16, 0.15]}},
+    b: {id: 'b', lab: {sg: [0, 59, '2023', '2026'], lg: [1, 1]}},
+    c: {id: 'c', lab: {sg: [0, 0, '2023', '2026']}}});
+  assert.deepEqual([...out.spots.a.matchAll(/<small>Exhibit (\d)<\/small>/g)].map(m => m[1]), ['2', '5', '6']);
+  assert.match(out.spots.a, /href="lab\/sampling\/#spot=a"[^]*?80 Environment Agency samples here, 2023 to 2026\./);
+  assert.match(out.spots.a, /href="lab\/overflow-ledger\/#spot=a"[^]*?The forecast counts 16 overflows here; the largest carries 15% of their summed weight\./);
+  assert.match(out.spots.b, /59 samples here from a local group, 2023 to 2026, none from the Environment Agency\./);
+  assert.match(out.spots.b, /The forecast counts one overflow here, so all of its weight rests on it\./);
+  assert.match(out.spots.c, /No lab samples held here, 2023 to 2026: one of the gaps\./);
+});

@@ -5581,6 +5581,43 @@ added by this branch's `attach_lab_links` (their existing keys matched the live 
 Safari, an iPhone by eye, a screen reader on the place lists, and a full site build. "Here" on an exhibit reloads the
 page with the place's hash, since the exhibits read their hash once.
 
+## After midnight, every page takes the reader's day (11 December 2026)
+
+The swimmer pages already move a spot's days to the device's date once it is later than the build's (levels.js,
+`readerDay` and `fromDay`; docs/RELIABILITY-CHECKS-2026-11.md, "Midnight": "a forecast seen after midnight must not
+call the day before Today"). Between midnight and the next build, other pages still used the build's day. Checked
+with the clock at 00:30 on 11 December against the build of 23:08 on 10 December.
+
+- **The embed and a venue's live screen** (`embed.js`) (**new**, following the Midnight rule). They called Thursday
+  "Today" on Friday and gave its level, then listed Friday under it. They now take the reader's day, and the heading
+  counts the days left: "Pollution risk, next four days".
+- **The organisers' page, the decision record and the sites view** (`organisers.js`, `record.js`, `sites.js`)
+  (**reversing** the note in levels.js that these "keep the build's day"). Why: the same Midnight rule. The record's
+  "today" was the day before, and the sites view gave Thursday's line ("expected to spill today") on Friday. The issue
+  id is unchanged, so a printed record still matches the forecast log.
+- **Find a window** (`findwindow.js`) (**new**) says how many days are left: "No day in the next four is at low risk
+  here". It counted five.
+- **A beach's tide times** (`tide_gauge.py`) (**new**). The build writes a third day, hidden. A short script on the
+  water page (`water_pages.DAY_SCRIPT`) drops the rows before the reader's day and shows the next, so two days from the
+  reader's own are listed. Without the script the page is as before. A page so old that every row has passed keeps its
+  dated rows.
+- **A beach's sea temperature** (`sea_temp.py`) (**new**). The same script says the line again from the reader's day:
+  "Sea about 11 °C on Fri 11 Dec ... Next days: Sat ...". Every word is the build's.
+
+Looked at and left alone:
+
+- The place page, lists, Plan, Saved, the map and the conditions (rain, air, daylight, water): already the reader's
+  day; conditions are found by date.
+- The provisional water temperature ("Water about 12 °C on 10 Dec: estimated ...") and the rain line on a water page:
+  one dated figure, with no later day to move to.
+- The sites view's opening sentence, "the next five days": a description of the page, not a count of rows.
+- Share pictures, printed signs and the push alerts: made by the build or the Worker, not by these pages. Not checked here.
+
+**"Moderate risk here on Sunday" at Chee Dale** (asked about on 11 December): right, by the decided rule. Today was
+very high from a spill at Buxton, whose water was due to pass by Sunday 03:26 (`now.clears_at`). The next lower day is
+never one before that (levels.js, `backToLow`, 5 November 2026), so Friday (moderate) and Saturday (low) are skipped,
+and the sentence above the pointer gives the time. A reading of the day labels alone gives Friday.
+
 ## The days near a town (11 December 2026)
 
 From a walk of the site as a Sunday dipper near Leeds ([USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md)). Every place near Leeds
@@ -5726,3 +5763,151 @@ Checked: three pages rebuilt from the live build of 10 December with the feed re
 (Bournemouth Pier and Poole Bay; Formby and Liverpool Bay; Bracelet Bay and Scarweather), at 375 px and 1,440 px in
 headless Chrome; the block gone with the browser's clock moved four hours on. Not checked: Safari, a screen reader,
 a reader with scripts off (they see the reading with its time and date).
+
+## The Lab's covers on a place's page, and exhibits 5 and 6 on it (11 December 2026)
+
+Follows "The Research Lab on a place's page, and the places on the Lab (11 December 2026)" above.
+
+- **The nine covers retaken (new).** The 320 px pictures in `lab/assets/covers/` were still the dark ones from 1 Nov and
+  25 Nov, so the route list under "Explore the evidence", the Research page and Accuracy showed a different Lab from
+  the one a click opens (light drawn covers since 8 December). All nine are retaken from the Lab front page as it is
+  now, each cover drawn square with its text hidden. How to retake them is in the Lab's README.
+- **No ink frame round a cover (new, follows 8 December).** A route's cover loses its 1 px ink border and dark fill and
+  takes the card's radius and fill, as the Lab's own covers do. The exhibit number under it is in the text face, not the
+  monospaced one (the same change #889 made on the place sheet, here on the Research and Accuracy pages too).
+- **Exhibit 5 on a place (new).** Every place the sampling-gaps export holds gets a route that leads with its own count:
+  "80 Environment Agency samples here, 2023 to 2026", "59 samples here from a local group, 2023 to 2026, none from the
+  Environment Agency", or "No lab samples held here, 2023 to 2026: one of the gaps". It opens the exhibit on that place.
+- **Exhibit 6 on a place (new).** Every place the overflow ledger traces gets a route that leads with the overflows the
+  forecast counts there and how much of their summed weight the largest carries: "The forecast counts 16 overflows
+  here; the largest carries 15% of their summed weight." One overflow reads "all of its weight rests on it". This is
+  the model's own accounting, so it says "the forecast counts", never a spill or a measurement. No national list or
+  table by company, as decided for exhibit 6.
+- **Their pages list their places (new).** Sampling gaps lists 106 places and the overflow ledger 89, with the same
+  "N places in this exhibit" block as the other exhibits, and the Lab home's saved-places list names both.
+- **Where the routes sit (already decided).** They join the place's Lab sheet or record sheet as #889 placed the other
+  exhibits; no tile of their own, since neither is a reading of the water.
+- **Exhibit 2's places from the spot lists (fix, committed on #889's branch).** #889 first took the places exhibit 2 traces from the repository's copy of
+  its index (106), but the build remakes that export from `spots.csv` and `spots-osm.csv` (118 on 10 December). It now
+  reads those lists, so twelve English places that are in the live exhibit get their link back; the 17 Scottish trial
+  places still get none.
+
+Checked: node tests and the Lab and site pytest set, and a copy of the 10 December live build with this branch's page
+code, Lab and place values, at 375 px and 1,440 px in headless Chrome. Not checked: Safari, an iPhone by eye, a screen
+reader.
+
+## A beach's page as tiles (11 December 2026)
+
+An English beach's water page (`water/<id>/`) now opens on tiles in the app look, each leading with a figure, with the
+prose and the pictures in sheets. Idea 1 in [USEFUL-IDEAS-2026-12](USEFUL-IDEAS-2026-12.md). `src/dipcast/water_tiles.py`;
+`water_pages.page` uses it for England's coast and estuaries. Wales, Scotland, Northern Ireland and the Republic keep
+the prose page for now.
+
+- **Reversing "Hairlines, not tiles"** ("The app look", 8 December) for an English beach's page. Why: that rule kept
+  tiles for a figure a reader acts on, and these pages are now mostly that: the sea's temperature, the next high
+  water, the tide's stream, the waves, the last sample. On Porthmeor at 375 px the sea temperature sat 1,434 px down
+  and the next high water 2,984 px; both now sit at 516 px, and the page is 2,979 px tall instead of 7,744
+  (measured). Tynemouth Long Sands South: 1,467 and 3,043 px before, 549 px after, 8,398 px tall before and 3,152 after.
+- **Reversing the fold** "How the past-sample, rain and overflow lines are worked out" (4 December) on these pages.
+  Each note goes into the sheet of the tile whose line it explains, as no fold sits inside a sheet (**already
+  decided**: "No folds inside a sheet", 8 December). Every line and note of the prose page is still on the page, and a
+  test holds that.
+- **The tiles, in this order** (**new**). A tile shows only when its line exists (Bournemouth Pier has no gauge in
+  reach, so no high water tile).
+  - Sea temperature: "12 °C", "Today. Modelled about 2 km off, typically within 1.6 °C." The error sits beside the
+    figure (**already decided**: "Sea temperature on an English beach", 7 December). The browser picks the reader's
+    day from the build's days. Without the sea model, the provisional estimate, "Estimated from the air, not measured."
+  - Waves at the nearest buoy: "1.3 m", "Every 7 seconds; sea 11.5 °C. At the Poole Bay buoy, 9 miles south-east, at
+    00:30 on Friday." (**already decided**: "Wave buoy readings on a beach's page" asked for this tile.) Its own
+    script still takes the tile off three hours after the reading.
+  - High water: "05:45 today", "About then at the Newlyn gauge, 8 miles south. Not this beach's time." (**already
+    decided**: "Tide times at the nearest gauge", the gauge's time and never the beach's, with "about".) The browser
+    moves on to the next high water once one has passed, and says "Passed" when the page's times have run out.
+  - The tide's stream: "0.5 mph", "Moving east now, 0.5 knots, about 2 km off." Miles an hour first, knots after
+    (**already decided**: "The tide's stream on an English beach's page", 5 December).
+  - Rain: "1.3 mm", "In the 2 days to midday on 10 Dec." (**new** as a tile).
+  - Sewage overflows: "15 of 289", "Reported a spill in the 48 hours to 23:08 on 10 Dec. 22 not reporting live." The
+    named overflows are in the sheet (**already decided**: 5 December).
+  - RNLI lifeguards: "Seasonal" where a unit is at the beach, with "Not on duty all year." on the face, else "Nearest:
+    Gyllyngvase" with its distance. Not "In season": as the tile's figure on a December page it reads as "on duty now",
+    and the prose section's next line, which says they are not, would sit in the sheet. The RNLI link and the dates are
+    in the sheet (**already decided**: "RNLI lifeguards on a beach's page").
+  - Bathing water rating: "Excellent", "2026, by the Environment Agency." Earlier years in the sheet. **New**: no
+    four-grade bar here yet, which a place's tile has (9 December). The word is the figure.
+  - Last sample: "<10 E. coli", "Per 100 ml, 22 Sep 2026. Enterococci <10." The samples chart is in the sheet. With
+    no sample the tile says "None this season", "Unavailable" or "On the profile".
+- **In view, not in a sheet** (**already decided**: official advice in view, and the expiry script of 4 December).
+  The poor-rating advice and the Environment Agency's own advice sit above the tiles. The opening paragraph is
+  unchanged.
+- **No level, no colour, no verdict** (**already decided**). "Safe" is kept out. A test refuses level words and
+  classes in the tiles.
+- **Sheets work as a place's do** (**already decided**: "The app look"): from the right at 520 px on a wide screen,
+  from the bottom under 620 px, shut by Escape, Close or a click outside, focus back to the tile, one open at a time.
+  **New**: a link to a tile (`#tide`, `#samples`) opens its sheet.
+- **Sizes** (**new**): the swimmer pages' tokens (`--radius-tile`, `--radius-big`, `--fs-fig`, `--fs-cond`,
+  `--fs-sheet`) are set on `.wt-grid`, since `page.css` must keep the classic page's token names
+  (`tests/test_design_tokens.py`). A test holds them equal to `preview.css`.
+- **Without scripts** (**new**): the tiles print open, one after another, so every line can still be read.
+- **Credits in Sources** (**new**): the Copernicus, RNLI and Cefas credits were only in sheets. Sources now carries
+  them too, so a licence's line shows without opening anything.
+- **After midnight** (#892): its day script finds the tide rows and the sea line inside the sheets, and the tiles use
+  their own attributes (`data-sea-days`, `data-today`, `data-hw`), so the two do not collide.
+
+Two faults fixed on the way (**new**):
+
+- A Welsh water's page printed the latest sample and the water temperature on one row, as the water line was joined
+  to the sample's line with a break. It is now a line of its own. The coverage page's row looks the same as before.
+- The rain line gave its day as "2026-12-10". It now says "10 Dec", as every other line does.
+
+Checked: Porthmeor and Tynemouth Long Sands South rebuilt from the live build of 10 December, and Bournemouth Pier
+with the WaveNet test readings, at 375 px and 1,440 px in headless Chrome; every sheet opened and shut by its button,
+Close, Escape and a click outside, with no script errors; #892 merged in, with the clock at 23:30 and 09:00
+UTC, the rows and the sea line following the reader's day. `tests/test_water_tiles.py` and the water page tests. Not
+checked: Safari, an iPhone by eye, a screen reader, a page with advice in force (none is issued in December).
+
+## Bus and train: the nearest bus stop and station (11 December 2026)
+
+A forecast place's page gets a "Bus and train" tile after The place: the nearest bus stop and railway station, from
+NaPTAN, the Department for Transport's list of every stop (Open Government Licence v3.0). Code:
+`scripts/make_getting_there.py` (cuts `data/raw/getting_there.json` once), `src/dipcast/getting_there.py` (into the
+place's own file), `preview/app.js` (`getThereSaid`, `getThereHtml`).
+
+What was already decided, and how this fits it:
+
+- **The practical guide's "Bus and train" topic** (**already decided**, "Bus and train", 30 October 2026, in the guide
+  section above): facts from an operator's or a council's own page, shown in The place under "Getting there and getting
+  in". They stay there. This tile does not repeat them; where a guide has them, its sheet says how many and where
+  (**new**). A guide's note says a bus runs; NaPTAN says only that a stop exists.
+- **The arrival guide** (prototype, `?arrive=1`, docs/ARRIVAL-GUIDE-2026-10.md) keeps "Getting there" as its first step
+  from the guide's facts. Not changed.
+- **The tile's name is "Bus and train"** (**already decided**, the guide topic's label, "Bus and train", 30 October
+  2026). The first draft called it "Getting there", but The place's tile just above already reads "Getting there and
+  getting in", so two neighbouring tiles said the same words. The tile and its sheet use the topic's own label. When no
+  stop is near, its face reads "Nearest bus stop or station: None near", so the label does not repeat the heading.
+- **A place's tiles lead with a figure** (**already decided**, "Every tile leads with a figure", 9 December 2026).
+
+New:
+
+- **The face**: "Nearest bus stop", the distance as the figure ("70 m", "1.3 miles"), then the stop and its place and
+  the nearest station: "Red Lion Hotel, Burnsall. Station 6.8 miles: Skipton." No bus stop within 3 km: the station
+  leads. Neither: "None near", with both reaches. Under a mile in metres to the nearest 10; from a mile, miles (one
+  decimal under 10), as the site says distances elsewhere.
+- **The sheet**: up to three bus stops (one per name: a road's two sides share one) and two stations, each with its
+  distance and an "On a map" link (OpenStreetMap, as the guide's facts have). A stop's direction is said where NaPTAN
+  gives one ("southbound"); "opp", "o/s" and "adj" are left out, since they need a landmark the list does not give.
+  Then: "A stop here is one that exists, not a bus or train that runs: check the times with Traveline (Traveline
+  Scotland in Scotland) or the operator before you go. A straight line is not a route: the way may cross private land,
+  a river or a road with no path." And the credit.
+- **Which stops**: active only. Bus: on-street stops and bus station bays, not flexible zones or hail-and-ride
+  sections. Rail: station entrances. Heritage railways' stations are in NaPTAN too and are not told apart.
+- **The reaches**: bus stops within 3 km (about 40 minutes' walk; 136 of 141 places have one, the other five are 3.3
+  to 6.1 km out), stations within 25 km (137 of 141; the other four 25.4 to 36.5 km). The reasons are in the script's
+  opening note.
+- **Distances are straight lines** from where the place is marked, said in the sheet's first line. Windermere's
+  Lakeside YMCA shows Windermere station 6.0 miles off, across the lake: the caveat is the answer to that.
+- **Not in the list every view loads**: in the place's own file, so the home list does not grow.
+
+Checked: Burnsall, Windermere Lakeside YMCA, Port Meadow and Dores (Loch Ness) at 375 px and 1,440 px, tile and sheet,
+on the preview server with the live build's data of 10 December and the stops added to each place's file; no console
+errors. `tests/site_preview_getting_there.test.cjs`, `tests/test_getting_there.py`. Not checked: Safari, a screen
+reader, a place with transport notes in its guide by eye (the test holds the pointer's words).

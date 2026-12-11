@@ -1,5 +1,6 @@
 // The embed (embed.html?spot=<id>, src/dipcast/site/embed.js): one spot's card for another site's
 // page. Its words come from levels.js, so it says what the spot's page and the alerts say.
+process.env.TZ = 'Europe/London';   // as the build runs them: the reader's day after midnight is a local date
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const Embed = require('../src/dipcast/site/embed.js');
@@ -108,4 +109,17 @@ test('overflows upstream that give no live reading are said on the card, as on t
   assert.match(Embed.card(part, DATA, NOW), /Live status from 4 of 5 overflows upstream: none spilling at the last poll; 1 does not report, so could be spilling unseen\./);
   const all = {...river, now: {label: 'low', monitored_upstream: 5, discharging_upstream: 0}};
   assert.doesNotMatch(Embed.card(all, DATA, NOW), /Live status from|spilling unseen/);   // all report: the card stays short
+});
+
+test("after midnight the card takes the reader's day, as the spot page does, and counts the days left", () => {
+  // 00:30 the night after a build at 09:00: Saturday has passed (levels.js, readerDay). On 11 December 2026 the card
+  // and a venue's screen called the day before "Today" and gave its level.
+  const late = Date.parse('2026-10-04T00:30:00+01:00'), s = structuredClone(river);
+  const h = Embed.card(s, DATA, late);
+  assert.equal(L.today(), '2026-10-04');
+  assert.ok(h.includes('Pollution risk, next four days'));
+  const rows = [...h.matchAll(/<span class="d">([^<]+)<\/span><span class="l">([^<]+)<\/span>/g)].map(m => m.slice(1));
+  assert.deepEqual(rows[0], ['Today', 'Moderate']);
+  assert.equal(rows.length, 4);
+  L.setToday('2026-10-03');
 });

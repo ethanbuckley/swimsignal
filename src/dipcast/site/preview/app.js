@@ -1415,6 +1415,43 @@ function placeSaid(s) {
   return '<span class="fig-k">Who can swim</span><span class="fig words">Not checked here</span><span class="say">A listing is not a right to swim or a check that it is allowed.</span>';
 }
 const placeSec = (s, html) => foldSec(html, 'place', placeSaid(s));
+// Bus and train (11 December 2026): the nearest bus stops and railway stations, from NaPTAN (the place's own file,
+// getting_there; src/dipcast/getting_there.py). Distances are in a straight line from where the place is marked. A stop
+// in NaPTAN is a stop that exists, not a bus that runs, and a straight line is not a way across land or water: the
+// sheet says both. The practical guide's own notes on buses and trains stay in The place; this tile points to them.
+const MILE_M = 1609.344;
+const awayM = m => m < MILE_M ? [num(Math.round(m / 10) * 10), 'm'] : [m < 10 * MILE_M ? (m / MILE_M).toFixed(1) : num(Math.round(m / MILE_M)), 'miles'];
+const awaySaid = m => awayM(m).join(' ');
+// NaPTAN's indicator, where it says which way the buses go; "opp", "o/s" and "adj" need the landmark they refer to.
+const STOP_SIDE = { 'N-bound': 'northbound', 'S-bound': 'southbound', 'E-bound': 'eastbound', 'W-bound': 'westbound', 'NE-bound': 'north-eastbound', 'NW-bound': 'north-westbound', 'SE-bound': 'south-eastbound', 'SW-bound': 'south-westbound' };
+const stopName = b => { const loc = String(b.locality || ''), n = String(b.name || '');
+  return loc && !n.toLowerCase().includes(loc.toLowerCase()) ? `${n}, ${loc}` : n; };
+const gtOf = s => { const got = details.get(s.id); return got === undefined ? undefined : (got && got.detail && got.detail.getting_there) || null; };
+const transportNotes = s => { const got = details.get(s.id), g = got && got.detail ? got.detail.guide : null;
+  return ((g && g.facts) || []).filter(f => f.topic === 'transport').length; };
+function getThereSaid(s) {
+  const gt = gtOf(s); if (gt === undefined) return 'Reading the nearest stops…'; if (!gt) return '';
+  const b = gt && gt.bus && gt.bus[0], r = gt && gt.rail && gt.rail[0];
+  const station = r ? `Station ${awaySaid(r.m)}: ${esc(r.name)}.` : `No station within ${esc(gt.rail_km)} km.`;
+  if (b) { const [v, u] = awayM(b.m);
+    return `<span class="fig-k">Nearest bus stop</span><span class="fig">${v}<small>${u}</small></span><span class="say">${esc(stopName(b))}. ${station}</span>`; }
+  if (r) { const [v, u] = awayM(r.m);
+    return `<span class="fig-k">Nearest railway station</span><span class="fig">${v}<small>${u}</small></span><span class="say">${esc(r.name)}. No bus stop within ${esc(gt.bus_km)} km.</span>`; }
+  return `<span class="fig-k">Nearest bus stop or station</span><span class="fig words">None near</span><span class="say">No bus stop within ${esc((gt && gt.bus_km) || 3)} km and no station within ${esc((gt && gt.rail_km) || 25)} km.</span>`;
+}
+function getThereHtml(s) {
+  const gt = gtOf(s); if (gt === null || s.unlisted) return '';
+  const onMap = x => `<a href="https://www.openstreetmap.org/?mlat=${esc(x.lat)}&amp;mlon=${esc(x.lon)}#map=17/${esc(x.lat)}/${esc(x.lon)}">On a map</a>`;
+  const rows = (gt && gt.bus || []).map(b => ['Bus stop', `${esc(stopName(b))}${STOP_SIDE[b.indicator] ? ` (${STOP_SIDE[b.indicator]})` : ''}, ${awaySaid(b.m)}. ${onMap(b)}`])
+    .concat((gt && gt.rail || []).map(r => ['Railway station', `${esc(r.name)}, ${awaySaid(r.m)}. ${onMap(r)}`]));
+  const notes = transportNotes(s), scot = !!s.sepa || /^sepa-/.test(s.id);
+  const times = scot ? '<a href="https://www.travelinescotland.com/">Traveline Scotland</a>' : '<a href="https://www.traveline.info/">Traveline</a>';
+  return `<section class="theplace getthere" id="getthere" aria-labelledby="getthere-h"><h2 id="getthere-h">Bus and train</h2>
+    ${gt === undefined ? '<p class="meta">Reading the nearest stops…</p>' : `<p class="sec-lede">The nearest bus stops within ${esc(gt.bus_km)} km and railway stations within ${esc(gt.rail_km)} km, in a straight line from where this place is marked.</p>
+    ${rows.length ? `<dl class="facts">${[...new Set(rows.map(x => x[0]))].map(k => `<div><dt>${k === 'Bus stop' ? 'Bus stops' : 'Railway stations'}</dt>${rows.filter(x => x[0] === k).map(x => `<dd>${x[1]}</dd>`).join('')}</div>`).join('')}</dl>` : '<p class="sec-lede">None that close.</p>'}
+    <p class="meta">A stop here is one that exists, not a bus or train that runs: check the times with ${times} or the operator before you go. A straight line is not a route: the way may cross private land, a river or a road with no path.${notes ? ` The practical guide has ${notes === 1 ? 'one note' : `${notes} notes`} on buses and trains, from the operators' own pages, in The place.` : ''}</p>
+    <p class="meta">Stops from NaPTAN, the Department for Transport's list of every bus stop and station, © Crown copyright. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>`}</section>`;
+}
 // Your swims: how many this device has logged here, and the last. Read from the journal each time it is drawn.
 function swimsSaid(s) {
   const mine = (typeof journalNow === 'function' ? journalNow() : []).filter(e => e.id === s.id).sort((a, b) => b.date.localeCompare(a.date));
@@ -1460,6 +1497,7 @@ function placeHtml() {
     ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s))}
     ${labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : ''}
     ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s))}
+    ${s.unlisted ? '' : foldSec(getThereHtml(s), 'getthere', getThereSaid(s))}
     ${logHtml(s)}
     ${foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))}
     ${foot()}
@@ -1590,6 +1628,15 @@ function labHtml(s, tile = false) {
     ? `${num(l.samples[0])} E. coli samples here, ${num(l.samples[1])} over 900, each against what the estimate would have said.`
     : 'Its E. coli samples against what the estimate, rebuilt afterwards, would have said.']);
   if (l.ws) items.push([4, `lab/workspace/#c=${enc(l.ws)}&spot=${enc(s.id)}`, 'Catchment workspace', 'Rain, spills and samples around it on one timeline, January 2024 to September 2026.']);
+  // Exhibits 5 and 6 (11 December 2026): the samples held here, and how the forecast's weight is spread over the
+  // overflows it counts here. Words only; the exhibit has the tables.
+  if (l.sg) { const [ea, local, y0, y1] = l.sg, yrs = y0 === y1 ? `${y0}` : `${y0} to ${y1}`;
+    items.push([5, `lab/sampling/#spot=${enc(s.id)}`, 'Sampling gaps', ea ? `${num(ea)} Environment Agency samples here, ${yrs}${local ? `, and ${num(local)} from a local group` : ''}. Where samples are thin, and what more would cost.`
+      : local ? `${num(local)} samples here from a local group, ${yrs}, none from the Environment Agency. Where samples are thin, and what more would cost.`
+        : `No lab samples held here, ${yrs}: one of the gaps. Where samples are thin, and what more would cost.`]); }
+  if (l.lg) items.push([6, `lab/overflow-ledger/#spot=${enc(s.id)}`, 'The overflow ledger', l.lg[0] === 1
+    ? 'The forecast counts one overflow here, so all of its weight rests on it.'
+    : `The forecast counts ${num(l.lg[0])} overflows here; the largest carries ${Math.round(100 * l.lg[1])}% of their summed weight.`]);
   if (l.lt) items.push([8, 'lab/lakes/', 'A lake the model has never seen', 'Its samples in the lake tests: whether the model put the days in order, and where its range held.']);
   if (l.aw) items.push([9, `lab/algae-weather/#lake=${enc(l.aw)}`, 'Warm weeks and algae', l.checks
     ? `${algaeSeen(l.checks)} Each beside the week's weather. Not a toxin measurement.`

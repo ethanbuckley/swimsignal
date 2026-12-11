@@ -33,8 +33,9 @@ const dayName = iso => dayWord(iso).replace(/^on /, '');
 // device's, if later, however old the forecast is; fromDay then moves the rows before it out of each
 // spot's five days, each row keeping its own date. Until 2 Nov 2026 a forecast over eight hours old
 // (the page's stale notice) kept the build's day, so at 07:45 the morning after a build at 23:20 the page
-// called Sunday "Today" on Monday (docs/RELIABILITY-CHECKS-2026-11.md). The alerts, the organisers'
-// record and the other pages keep the build's day (setToday with the build's date).
+// called Sunday "Today" on Monday (docs/RELIABILITY-CHECKS-2026-11.md). The embed, the organisers' page, the
+// decision record and the sites view take it too, from 11 December 2026 (each page's readerSet). The push alerts
+// are worked out by the Worker, not by this file's callers.
 function readerDay(generatedAt, nowMs) {
   const built = String(generatedAt).slice(0, 10), mine = localISO(new Date(nowMs));
   return mine > built ? mine : built;

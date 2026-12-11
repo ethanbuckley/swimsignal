@@ -74,9 +74,10 @@ SwimSignal app means another server or an old service worker holds that port: pi
   maps. Since 8 December 2026 on the site's own page, ink and typeface, with no grain, dark opening or monospaced face.
 - `sampling/gaps.json`: every spot's place and samples, the calendar and the fixed-day rain shares, from
   `scripts/lab_sampling_gaps.py` (committed files only; `check` matches it to the planner's file, which exhibit 5 also reads).
-- `assets/covers/`: the seven exhibits' covers as 320 px pictures, for the Research page, Accuracy, the home page and a
-  spot's "Explore the evidence". Taken on 1 Nov 2026 from this front page's own drawn covers (headless Chrome, the big
-  numbers and corner ticks hidden); exhibits 6 and 7 on 25 Nov 2026 the same way. Retake them if an exhibit's cover changes.
+- `assets/covers/`: the nine exhibits' covers as 320 px pictures, for the Research page, Accuracy and a place's
+  "Explore the evidence". All nine retaken on 11 Dec 2026 from this front page's light drawn covers of 8 Dec (a local
+  build, headless Chrome at 2x: each cover drawn square at 320 px with its corners and text hidden and the map widened
+  to fill the square, then scaled to 320 px, JPEG quality 85). Retake them if an exhibit's cover changes.
 - `../../data/research/overflow_ledger.v1.json` (exhibit 6 and its cover on this front page): ledger v1 as committed,
   from `scripts/export_overflow_ledger.py`. The build copies it to `lab/data/`.
 - `lakes/reads.json` (exhibit 8): the lake reads as committed (#584's scores, bench reads 1 and 2, the average-lake check)

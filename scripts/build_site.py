@@ -4335,7 +4335,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -4680,13 +4680,26 @@ def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT
                 paths |= {row["id"] for row in csv.DictReader(fh)}
         except OSError:
             pass
+    # Exhibit 5 (sampling gaps): every spot its export holds, `sg` = [EA samples, a local group's, first year, last year].
+    gaps = read(lab / "sampling" / "gaps.json")
+    gy = gaps.get("years") or [None]
+    sg = {s["id"]: [s.get("ea") or 0, s.get("local") or 0, gy[0], gy[-1]] for s in gaps.get("spots", [])}
+    # Exhibit 6 (the overflow ledger): each traced spot's own weights from the links, as the page adds them (ledger.js
+    # bySpot), `lg` = [overflows counted, the largest one's share of their summed weight]. Model accounting, not a test.
+    led = read(research / "overflow_ledger.v1.json")
+    per: dict[int, list] = {}
+    for links_ in (led.get("overflows") or {}).get("links", []):
+        for ln in links_ or []:
+            per.setdefault(ln[0], []).append(float(ln[1]))
+    lg = {s["id"]: [len(per[i]), round(max(per[i]) / sum(per[i]), 2)]
+          for i, s in enumerate(led.get("spots", [])) if per.get(i) and sum(per[i]) > 0}
     n = 0
     for r in results:
         sid = str(r["id"])
         links = {k: v for k, v in (("lake", sid if sid in lakes else None),
                                    ("bw", sid[3:] if sid.startswith("bw-") and sid[3:] in bws else None),
                                    ("ws", ws.get(sid)), ("lt", True if sid in lt else None),
-                                   ("aw", aw.get(sid))) if v}
+                                   ("aw", aw.get(sid)), ("sg", sg.get(sid)), ("lg", lg.get(sid))) if v}
         if paths and ((r.get("upstream_summary") or {}).get("overflows") or 0) > 0 and sid not in paths:
             links["op"] = False   # overflows upstream, but not in exhibit 2's export (the Scotland trial's places): no link to it
         if links:
@@ -4705,7 +4718,8 @@ def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT
 # Lab folders by the key attach_lab_links gives a place, and how each exhibit is opened on it. Exhibit 2 (no key)
 # holds every listed place with a monitored overflow upstream that its export traced (not `op: False`).
 LAB_PLACE_EXHIBITS = (("lake", "lake-from-space", "#lake={v}"), (None, "pollution", "#spot={id}"), ("bw", "forecasts", "#bw={v}"),
-                      ("ws", "workspace", "#c={v}&spot={id}"), ("lt", "lakes", ""), ("aw", "algae-weather", "#lake={v}"))
+                      ("ws", "workspace", "#c={v}&spot={id}"), ("sg", "sampling", "#spot={id}"), ("lg", "overflow-ledger", "#spot={id}"),
+                      ("lt", "lakes", ""), ("aw", "algae-weather", "#lake={v}"))
 
 
 def write_lab_places(site: Path, results: list[dict]) -> dict:
@@ -6300,6 +6314,11 @@ def build(refresh: bool = True) -> dict:
     attach_access(results)
     guides = attach_guides(results)   # practical guides from guides/: parking, paths, entry and exit
     openings = attach_openings(results)   # the place in two or three sentences, from guides/openings/openings.toml and the trace
+    from dipcast import getting_there
+    reach = getting_there.attach(results)   # nearest bus stops and stations, from data/raw/getting_there.json: no request
+    if reach["missing"]:
+        announce(f"{len(reach['missing'])} spot{'' if len(reach['missing']) == 1 else 's'} not in "
+                 f"data/raw/getting_there.json (rerun scripts/make_getting_there.py): {', '.join(reach['missing'][:10])}")
     n_algae = attach_algae(results, fetch=refresh)
     n_lab = attach_lab_samples(results)   # read from the samples refresh_all's scoring fetched: no request
     n_history = attach_sample_history(results)   # from the research export, a file: no request
