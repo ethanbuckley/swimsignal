@@ -81,7 +81,7 @@ def pieces(html: str) -> list[str]:
 
 def test_each_tile_leads_with_its_figure_and_one_line():
     t = tiles_of(main_of(page()))
-    assert list(t) == ["sea", "tide-times", "tide", "rain", "overflows", "lifeguards", "toilets", "rating", "samples"]
+    assert list(t) == ["sea", "tide-times", "tide", "daylight", "rain", "overflows", "lifeguards", "toilets", "rating", "samples"]
     for key, html in t.items():
         face = re.search(r'<p class="wt-face">(.*?)</p>', html, re.S).group(1)
         assert face.startswith('<span class="fig'), key
@@ -258,6 +258,13 @@ def test_the_rain_line_gives_its_day_as_every_other_line_does():
     assert "midday on 10 Dec:" in page() and "midday on 2026-" not in page()
 
 
+def test_focus_that_leaves_an_open_sheet_shuts_it():
+    # 11 December 2026: Tab past a sheet's last control went on to tiles and links under the sheet and its dimmed page.
+    js = water_tiles.SCRIPT
+    assert "document.addEventListener('focusin'" in js
+    assert "if (t === own ? t.matches(':focus-visible') : !open.contains(t)) shut();" in js
+
+
 def test_the_tiles_sizes_are_the_swimmer_pages_tokens_and_the_script_parses():
     css = re.search(r"<style>(.*?)</style>", (REPO / "src" / "dipcast" / "site" / "water.html").read_text(), re.S).group(1)
     preview = (REPO / "src" / "dipcast" / "site" / "preview" / "preview.css").read_text()
@@ -287,3 +294,25 @@ def test_an_air_estimate_keeps_its_provisional_clause_on_the_tiles_face():
     site["water_temp_est"].update(typical_c=1.4, test="winter")
     f = face(water_pages.page("scotland", site, fixture()["scotland"], "", now=NOW), "sea")
     assert "Provisional: typical error 1.4 °C at sea points in a test on past winters." in f
+
+
+def test_daylight_is_a_tile_led_by_sunset_with_five_days_in_its_sheet():
+    # Worked out from Porthmeor's point and the date, with no request (daylight.py; docs/DESIGN.md, "Daylight on a
+    # water's page", 11 December 2026).
+    html = page()
+    t = tiles_of(main_of(html))["daylight"]
+    assert face(html, "daylight") == "16:19 Sunset, Thu 10 Dec. Sunrise 08:10. Light until about 16:57."
+    rows = re.findall(r'<li data-day="([\d-]+)"( hidden)?>([^<]*)</li>', t)
+    assert [r[0] for r in rows] == [f"2026-12-{d}" for d in range(10, 16)]
+    assert [bool(r[1]) for r in rows] == [False] * 5 + [True]   # the sixth shows after midnight (DAY_SCRIPT)
+    assert rows[0][2] == ("Thu 10 Dec: sunrise 08:10, sunset 16:19, 8&nbsp;h 09&nbsp;min of daylight. First light 07:31, "
+                          "last light 16:57.")
+    light = json.loads(re.search(r"id=\"daylight\" data-light='([^']+)'", html).group(1))
+    assert light[0] == ["2026-12-10", "08:10", "16:19", "16:57"] and len(light) == 6
+    assert water_pages.DAY_SCRIPT in html   # its rows follow the reader's day after midnight
+    assert "safe" not in text(t).lower() and not LEVEL.search(t)
+
+
+def test_no_position_no_daylight_tile():
+    assert "daylight" not in tiles_of(main_of(page(at=None)))
+    assert water_tiles.daylight_tile(None, NOW) == ""
