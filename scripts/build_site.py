@@ -4335,7 +4335,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -6314,6 +6314,11 @@ def build(refresh: bool = True) -> dict:
     attach_access(results)
     guides = attach_guides(results)   # practical guides from guides/: parking, paths, entry and exit
     openings = attach_openings(results)   # the place in two or three sentences, from guides/openings/openings.toml and the trace
+    from dipcast import getting_there
+    reach = getting_there.attach(results)   # nearest bus stops and stations, from data/raw/getting_there.json: no request
+    if reach["missing"]:
+        announce(f"{len(reach['missing'])} spot{'' if len(reach['missing']) == 1 else 's'} not in "
+                 f"data/raw/getting_there.json (rerun scripts/make_getting_there.py): {', '.join(reach['missing'][:10])}")
     n_algae = attach_algae(results, fetch=refresh)
     n_lab = attach_lab_samples(results)   # read from the samples refresh_all's scoring fetched: no request
     n_history = attach_sample_history(results)   # from the research export, a file: no request

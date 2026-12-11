@@ -35,6 +35,9 @@ const fwEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 // "Tue 28 Oct", in the reader's calendar, whatever their clock's time of day.
 const fwNext = iso => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 const fwDay = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+// "the next five", or as many days as the page has: after midnight, until the next build, the forecast holds four of
+// the reader's days (levels.js, readerDay), and "the next five" counted one that had passed (11 December 2026).
+const fwNextN = n => n === 1 ? 'the one day left' : `the next ${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][n] || n}`;
 
 // One spot over the days given (the five, in order, each the next day of the one before): its Low ranges
 // [{from, to, n}], the days with no level at all, and the other days with the page's headline for each.
@@ -51,7 +54,7 @@ function fwFind(s, dates) {
     if (l !== 'low') { run = null; continue; }
     if (run) { run.to = iso; run.n += 1; } else ranges.push(run = { from: iso, to: iso, n: 1 });
   }
-  return { daily: true, ranges, unknown, not };
+  return { daily: true, ranges, unknown, not, n: dates.length };
 }
 
 // A range in words: "Tue 28 Oct", or "Tue 28 Oct to Thu 30 Oct".
@@ -60,7 +63,7 @@ const fwList = xs => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')
 // The sentences for one spot, plain text: the window, then what was left out and why.
 function fwWords(f) {
   if (!f.daily) return ['This spot has no day-by-day pollution forecast, so there is no window to find here.'];
-  const out = [f.ranges.length ? `Low risk: ${fwList(f.ranges.map(fwRange))}.` : 'No day in the next five is at low risk here.'];
+  const out = [f.ranges.length ? `Low risk: ${fwList(f.ranges.map(fwRange))}.` : (f.n === 1 ? 'The one day left is not at low risk here.' : `No day in ${fwNextN(f.n || 5)} is at low risk here.`)];
   if (f.not && f.not.length) {
     // Days in a row with the same headline as one range: "Thu 30 Oct to Fri 31 Oct, Moderate risk: sewage spills".
     const runs = [];
@@ -96,10 +99,10 @@ function fwSection(spots, dates, href, o = {}) {
   if (o.face) { const n = spots.filter(s => !fwRestricts()(s) && fwFind(s, dates).ranges.length).length;
     return '<section class="sec tile fw" aria-labelledby="fw-h"><h2 class="sec-h" id="fw-h">Find a window</h2>'
       + `<p class="face"><span class="fig">${n} of ${spots.length}<small>with a low-risk day in the forecast</small></span></p>`
-      + `<ul class="fw-list">${rows}</ul><details class="more"><summary>How these windows are found</summary><p>For each spot, the days in the next ${dates.length} `
+      + `<ul class="fw-list">${rows}</ul><details class="more"><summary>How these windows are found</summary><p>For each spot, the days in ${fwNextN(dates.length)} `
       + `when SwimSignal's pollution forecast is low risk, with days in a row as one range. ${FW_LIMITS}</p></details></section>`; }
   return '<section class="sec tile fw" aria-labelledby="fw-h"><h2 class="sec-h" id="fw-h">Find a window</h2>'
-    + '<p class="sub">For each spot, the days in the next five when SwimSignal\'s pollution forecast is low risk, with days in a row as one range. '
+    + `<p class="sub">For each spot, the days in ${fwNextN(dates.length)} when SwimSignal\'s pollution forecast is low risk, with days in a row as one range. `
     + FW_LIMITS + '</p>'
     + `<ul class="fw-list">${rows}</ul></section>`;
 }
@@ -116,7 +119,7 @@ function fwPlanSection(items, dates, href, what, meta) {
   const near = [...items].sort((a, b) => a.miles - b.miles || a.s.name.localeCompare(b.s.name)), shown = near.slice(0, FW_PLAN_MAX);
   const more = near.length - shown.length;
   return '<section class="sec tile fw" id="plan-fw" aria-labelledby="plan-fw-h"><h2 class="sec-h" id="plan-fw-h">Find a window</h2>'
-    + `<p class="sub">The days at low risk in the next five, nearest spot first.</p>`
+    + `<p class="sub">The days at low risk in ${fwNextN(dates.length)}, nearest spot first.</p>`
     + `<details class="more"><summary>How these windows are found</summary><p>For each of the ${fwEsc(what)}: an order by distance, not a ranking. `
     + 'Why the other days are not low risk is under each, in the forecast\'s words. ' + FW_LIMITS + '</p></details>'
     // Spots at low risk on every day are named once, together, rather than each with the same line: Thames Valley's 11

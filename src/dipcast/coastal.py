@@ -463,7 +463,10 @@ def card_lines(site, snapshot, none=False):
         lines.append(f'<a href="samples.html#coast={escape(site["id"], quote=True)}">'
                      f'{escape(sample_history.history_line(site["history"]))}</a>')
     water = water_line(site)
-    if water:
+    if water and site.get("sea_temp"):   # said again from the reader's day by the water page's script (sea_temp.day_data)
+        from dipcast import sea_temp
+        lines.append(f'<span data-sea="{escape(sea_temp.day_data(site["sea_temp"]), quote=True)}">{escape(water)}</span>')
+    elif water:
         lines.append(escape(water))
     spills = spills_line(site)   # carries its own <time> element, escaped inside
     if spills:
