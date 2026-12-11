@@ -1403,6 +1403,13 @@
    "branch": "research/water-temp-days-page",
    "branch_exists": true,
    "date": "2026-12-11"
+  },
+  "916": {
+   "n": 916,
+   "state": "open",
+   "branch": "research/water-temp-summer-diagnosis",
+   "branch_exists": true,
+   "date": "2026-12-11"
   }
  },
  "entries": [
@@ -3257,11 +3264,11 @@
     "rivers",
     "lakes"
    ],
-   "verdict": "The live estimate, unchanged, run for each of the next four days on air forecasts as issued and scored on EA readings it never saw. October to 10 December 2026 at rivers: leads 1 to 4 hold, RMSE 1.46 to 1.53 °C, 9 in 10 within 2.3 to 2.4 °C, and better than carrying today's figure forward at every lead (−0.15 to −0.43 °C). May to September 2026 at rivers: no lead holds. The days ahead are as good as today (RMSE 1.82 today, 1.88 at lead 4) and beat persistence, but today's own 9-in-10 spread (2.9 °C, upper end 3.3) misses the stated 3 °C bar. Summer lakes (development) miss it too; winter lakes are too few.",
+   "verdict": "The live estimate, unchanged, run for each of the next four days on air forecasts as issued and scored on EA readings it never saw. October to 10 December 2026 at rivers: leads 1 to 4 hold, RMSE 1.46 to 1.53 °C, 9 in 10 within 2.3 to 2.4 °C, and better than carrying today's figure forward at every lead (−0.15 to −0.43 °C). May to September 2026 at rivers: no lead holds. The days ahead are as good as today (RMSE 1.82 today, 1.88 at lead 4) and beat persistence, but today's own 9-in-10 spread (2.9 °C, upper end 3.3) misses the stated 3 °C bar. Summer lakes (development) miss it too; winter lakes are too few. Summer diagnosed (PR 916, development on the 2026 rows): the miss sits in weeks with the 7-day air above 18 °C, where each river point's own lasting offset grows; it is not the forecast air or the air source. A candidate that subtracts each EA point's shrunken 2000-22 error passed on held-out 2023-25 rivers: RMSE 1.30 against 1.52 (difference −0.22, interval −0.25 to −0.19), 9 in 10 within 2.06 °C (upper end 2.17).",
    "scope": "EA spot readings (determinand 0076) at 150 river and 50 lake cells, one summer and one autumn, two-way intervals by water group and ISO week. Air from Open-Meteo's previous-runs archive, issued at 06:00 London. A daily estimate against single readings at monitoring points, not swim spots; says nothing about safety or cold-water risk.",
    "stage": "live",
    "stage_note": "On river spot pages from October to December (PR 906): each of the next four days' figure, give or take 3 °C, with every issued figure logged. The wording is Ethan's to confirm. Summer, lakes and January to April show today only.",
-   "next": "The winter page change with a versioned log of issued figures; January to April 2027 read by the same script about mid-May 2027; summer reopens only with a model whose own spread clears 3 °C on a held-out summer.",
+   "next": "January to April 2027 read by the same script about mid-May 2027. Summer: a distance check of the point offsets between EA points, then a page PR for summer days ahead at river spots with an EA point nearby, wording and distance rule Ethan's, before May 2027.",
    "records": [
     {
      "doc": "docs/WATER-TEMP-DAYS-2026-12.md",
@@ -3270,11 +3277,16 @@
     {
      "doc": "docs/WATER-TEMP-DAYS-2026-12.md",
      "quote": "**Summer rivers, May to September 2026 (held out): no lead holds.** 2,953 rows, 459 water groups, 23 weeks."
+    },
+    {
+     "doc": "docs/WATER-TEMP-SUMMER-2026-12.md",
+     "quote": "**Held out, May-September 2023-25 rivers: C1 passes both conditions.** 66,577 rows, 3,798 water groups; 83% of rows"
     }
    ],
    "prs": [
     902,
-    906
+    906,
+    916
    ]
   },
   {

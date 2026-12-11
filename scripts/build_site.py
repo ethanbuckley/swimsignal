@@ -2605,7 +2605,8 @@ def directory_air(points: list[tuple[float, float]], now: pd.Timestamp | None = 
     # Spare after the planned users AND whatever of the ensemble's day it has not yet used: the D4 window is never short.
     spare = spare or (lambda w: rainfall.spare_for(
         w + max(0.0, rainfall.ENSEMBLE_DAILY_CALLS - float(rainfall.calls_today()["by"].get("ensemble", 0.0)))))
-    stats = {"points": len(points), "cells_needed": 0, "due": 0, "asked": 0, "calls": 0.0, "held": 0, "usable": 0}
+    stats = {"points": len(points), "cells_needed": 0, "due": 0, "asked": 0, "fetched": 0, "calls": 0.0, "held": 0,
+             "usable": 0}
     model = water_temp.load()
     if model is None or not points:
         return {"date": today.date().isoformat(), "cells": {}}, stats
@@ -2628,6 +2629,9 @@ def directory_air(points: list[tuple[float, float]], now: pd.Timestamp | None = 
                 stats.update(asked=len(take), calls=round(weight, 1))
             except Exception as e:  # noqa: BLE001 - what was cached stays usable
                 stats["error"] = str(e) or type(e).__name__
+            # fetch_forecast does not raise when Open-Meteo fails (it logs and leaves the cells out), so count what came
+            # back: on 10 Dec 2026 at 23:11 a handshake timeout left 40 cells unfetched while the health said asked 40.
+            stats["fetched"] = sum(age(c) < DIRECTORY_AIR_REFRESH_H * 3600 for c in take)
         else:
             stats["held"] = len(take)
     frames = []
