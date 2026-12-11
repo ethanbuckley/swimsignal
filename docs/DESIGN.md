@@ -5521,6 +5521,103 @@ the current site's words unchanged, and the tile rules reaching only the tiles.
 Safari and an iPhone by eye, a screen reader, alerts turned on (the pane blocks notifications), and a place with
 reviews (the live service holds none).
 
+## The Research Lab on a place's page, and the places on the Lab (11 December 2026)
+
+The Lab sat apart from the swimmer pages. A place's page reached it only through a list at the foot of the record's
+sheet, and an exhibit linked back only to the one place it showed. This joins them where an exhibit holds something a
+swimmer can use at that place.
+
+### A place's page
+- **A "Research Lab" tile only where an exhibit holds a reading this page does not show** (**reversing**, in part,
+  "The foot, the menus and the pages, cut", 8 December 2026, which put "Explore the evidence" inside the record's
+  sheet because "three tiles about evidence were one subject"). Why: the 8 December list led with each exhibit's
+  description; this tile leads with a reading taken at the place, as "Every tile leads with a figure" (9 December)
+  asks. The readings are the satellite's last clear pass over the lake (exhibit 1) and the Environment Agency
+  sampler's algae checks (exhibit 9). 18 lake bathing waters get the tile on today's data.
+  - Face, with algae checks (all 18 today): "Algae checks", "21 of 125", "Visits when the Environment Agency's sampler
+    saw algae, 2020 to 2026.", then a smaller line, "Last clear satellite pass: 30 Sept (how green the water looked,
+    not a toxin test)." Changed on review the same day: the first version led with the pass's date, which is not a
+    reading and was two months old on 11 December. The checks are a count a swimmer can weigh.
+  - Face, with a pass and no checks (none today, kept for a lake that gains a pass first): "Satellite, last clear pass",
+    the date, then "How green the water looked from space. Not a test for algae toxins." Out of season the line says
+    "outside May to September, so experimental". No "greener or less green than usual": the lake observations contract
+    allows that comparison but its file holds no field for it, and the site does not work one out on its own.
+  - Its sheet is "Explore the evidence" as before, which then leaves the record's sheet, so the list is on the page once.
+  - No index value on the face: a number from −1 to 1 tells a swimmer nothing. It is in the sheet's line for exhibit 1.
+- **Everywhere else the exhibits stay in the record's sheet** (**already decided**, 8 December, kept). A river's
+  exhibit 2 count would repeat the Upstream tile's figure.
+- **Each exhibit's line in the sheet leads with its value for the place** where the place's file holds one (**new**):
+  "Last clear pass 30 Sept: index −0.04, on a scale from −1 to 1", "57 E. coli samples here, 0 over 900", the
+  sampler's algae checks. The other lines keep their words.
+- **No link to exhibit 2 for a place it never traced** (**new**, a fault found on the way). The 17 Scotland trial places
+  have overflows upstream but are not in exhibit 2's export, so "Where does the pollution go?" opened on another
+  place with a note. `attach_lab_links` now marks them (`op: false`) and they get no exhibit 2 link.
+- The routes' "Exhibit n" label is in the text face, not monospaced (**new**: the Lab dropped the monospaced face on
+  8 December, "The Research Lab on the app look").
+- No evidence panel or test statistic is added. The words keep the satellite rules: an index is not a toxin
+  measurement, missing passes are not a clear reading.
+
+### The Lab
+- **Each exhibit ends with "N places in this exhibit"** (**new**), before the pager: every listed place it holds, by
+  name, each linked to its forecast, with "Here" to show that place in the exhibit. The count leads. Written by the
+  build (`lab/places.json`, `build_site.write_lab_places`) from the same keys the place pages use. Exhibits 5 to 7 hold
+  no listed-place key, so they list none.
+- **The front page leads with the visitor's saved places** where they have any (**new**): "3 of your 3 saved places are
+  in the Lab", each place with the exhibits that hold it, opened on it. Read from this browser's saved list; nothing is
+  sent. No saved places: nothing is shown.
+- **Each exhibit tile's line gains its count of places** ("Exhibit 1 · Satellite record · 2020 to now · 16 places").
+  The tiles' descriptions are unchanged: rewording what each exhibit claims is not done here.
+- **Not done: ordering by nearness or newness.** Nearness needs the visitor's location, and asking for it on a page of
+  research is a prompt nobody came for; saved places say the same thing without asking. The exhibits keep their
+  numbered order because pages cite them by number ("exhibit 2").
+
+### Checked
+On a copy of the live build of 10 December (23:00 UTC) with this branch's `app.js`, `preview.css` and Lab, in headless
+Chrome at 375 and 1,440 px: Windermere, Lakeside YMCA (the tile shut and its sheet open); the Lab's front page with
+three saved places; exhibit 1 and exhibit 2's place lists. The place files were the live ones with the new values
+added by this branch's `attach_lab_links` (their existing keys matched the live files exactly).
+
+### Not checked
+Safari, an iPhone by eye, a screen reader on the place lists, and a full site build. "Here" on an exhibit reloads the
+page with the place's hash, since the exhibits read their hash once.
+
+## After midnight, every page takes the reader's day (11 December 2026)
+
+The swimmer pages already move a spot's days to the device's date once it is later than the build's (levels.js,
+`readerDay` and `fromDay`; docs/RELIABILITY-CHECKS-2026-11.md, "Midnight": "a forecast seen after midnight must not
+call the day before Today"). Between midnight and the next build, other pages still used the build's day. Checked
+with the clock at 00:30 on 11 December against the build of 23:08 on 10 December.
+
+- **The embed and a venue's live screen** (`embed.js`) (**new**, following the Midnight rule). They called Thursday
+  "Today" on Friday and gave its level, then listed Friday under it. They now take the reader's day, and the heading
+  counts the days left: "Pollution risk, next four days".
+- **The organisers' page, the decision record and the sites view** (`organisers.js`, `record.js`, `sites.js`)
+  (**reversing** the note in levels.js that these "keep the build's day"). Why: the same Midnight rule. The record's
+  "today" was the day before, and the sites view gave Thursday's line ("expected to spill today") on Friday. The issue
+  id is unchanged, so a printed record still matches the forecast log.
+- **Find a window** (`findwindow.js`) (**new**) says how many days are left: "No day in the next four is at low risk
+  here". It counted five.
+- **A beach's tide times** (`tide_gauge.py`) (**new**). The build writes a third day, hidden. A short script on the
+  water page (`water_pages.DAY_SCRIPT`) drops the rows before the reader's day and shows the next, so two days from the
+  reader's own are listed. Without the script the page is as before. A page so old that every row has passed keeps its
+  dated rows.
+- **A beach's sea temperature** (`sea_temp.py`) (**new**). The same script says the line again from the reader's day:
+  "Sea about 11 °C on Fri 11 Dec ... Next days: Sat ...". Every word is the build's.
+
+Looked at and left alone:
+
+- The place page, lists, Plan, Saved, the map and the conditions (rain, air, daylight, water): already the reader's
+  day; conditions are found by date.
+- The provisional water temperature ("Water about 12 °C on 10 Dec: estimated ...") and the rain line on a water page:
+  one dated figure, with no later day to move to.
+- The sites view's opening sentence, "the next five days": a description of the page, not a count of rows.
+- Share pictures, printed signs and the push alerts: made by the build or the Worker, not by these pages. Not checked here.
+
+**"Moderate risk here on Sunday" at Chee Dale** (asked about on 11 December): right, by the decided rule. Today was
+very high from a spill at Buxton, whose water was due to pass by Sunday 03:26 (`now.clears_at`). The next lower day is
+never one before that (levels.js, `backToLow`, 5 November 2026), so Friday (moderate) and Saturday (low) are skipped,
+and the sentence above the pointer gives the time. A reading of the day labels alone gives Friday.
+
 ## The days near a town (11 December 2026)
 
 From a walk of the site as a Sunday dipper near Leeds ([USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md)). Every place near Leeds
@@ -5695,3 +5792,82 @@ reworded (standing rule). The rest is in the PR's ranked list.
 
 Checked: the build copy with these edits applied, at 375 px and 1,440 px in headless Chrome; both test suites.
 Not checked: Safari, a screen reader, the live site.
+
+## The Lab's covers on a place's page, and exhibits 5 and 6 on it (11 December 2026)
+
+Follows "The Research Lab on a place's page, and the places on the Lab (11 December 2026)" above.
+
+- **The nine covers retaken (new).** The 320 px pictures in `lab/assets/covers/` were still the dark ones from 1 Nov and
+  25 Nov, so the route list under "Explore the evidence", the Research page and Accuracy showed a different Lab from
+  the one a click opens (light drawn covers since 8 December). All nine are retaken from the Lab front page as it is
+  now, each cover drawn square with its text hidden. How to retake them is in the Lab's README.
+- **No ink frame round a cover (new, follows 8 December).** A route's cover loses its 1 px ink border and dark fill and
+  takes the card's radius and fill, as the Lab's own covers do. The exhibit number under it is in the text face, not the
+  monospaced one (the same change #889 made on the place sheet, here on the Research and Accuracy pages too).
+- **Exhibit 5 on a place (new).** Every place the sampling-gaps export holds gets a route that leads with its own count:
+  "80 Environment Agency samples here, 2023 to 2026", "59 samples here from a local group, 2023 to 2026, none from the
+  Environment Agency", or "No lab samples held here, 2023 to 2026: one of the gaps". It opens the exhibit on that place.
+- **Exhibit 6 on a place (new).** Every place the overflow ledger traces gets a route that leads with the overflows the
+  forecast counts there and how much of their summed weight the largest carries: "The forecast counts 16 overflows
+  here; the largest carries 15% of their summed weight." One overflow reads "all of its weight rests on it". This is
+  the model's own accounting, so it says "the forecast counts", never a spill or a measurement. No national list or
+  table by company, as decided for exhibit 6.
+- **Their pages list their places (new).** Sampling gaps lists 106 places and the overflow ledger 89, with the same
+  "N places in this exhibit" block as the other exhibits, and the Lab home's saved-places list names both.
+- **Where the routes sit (already decided).** They join the place's Lab sheet or record sheet as #889 placed the other
+  exhibits; no tile of their own, since neither is a reading of the water.
+- **Exhibit 2's places from the spot lists (fix, committed on #889's branch).** #889 first took the places exhibit 2 traces from the repository's copy of
+  its index (106), but the build remakes that export from `spots.csv` and `spots-osm.csv` (118 on 10 December). It now
+  reads those lists, so twelve English places that are in the live exhibit get their link back; the 17 Scottish trial
+  places still get none.
+
+Checked: node tests and the Lab and site pytest set, and a copy of the 10 December live build with this branch's page
+code, Lab and place values, at 375 px and 1,440 px in headless Chrome. Not checked: Safari, an iPhone by eye, a screen
+reader.
+
+## Bus and train: the nearest bus stop and station (11 December 2026)
+
+A forecast place's page gets a "Bus and train" tile after The place: the nearest bus stop and railway station, from
+NaPTAN, the Department for Transport's list of every stop (Open Government Licence v3.0). Code:
+`scripts/make_getting_there.py` (cuts `data/raw/getting_there.json` once), `src/dipcast/getting_there.py` (into the
+place's own file), `preview/app.js` (`getThereSaid`, `getThereHtml`).
+
+What was already decided, and how this fits it:
+
+- **The practical guide's "Bus and train" topic** (**already decided**, "Bus and train", 30 October 2026, in the guide
+  section above): facts from an operator's or a council's own page, shown in The place under "Getting there and getting
+  in". They stay there. This tile does not repeat them; where a guide has them, its sheet says how many and where
+  (**new**). A guide's note says a bus runs; NaPTAN says only that a stop exists.
+- **The arrival guide** (prototype, `?arrive=1`, docs/ARRIVAL-GUIDE-2026-10.md) keeps "Getting there" as its first step
+  from the guide's facts. Not changed.
+- **The tile's name is "Bus and train"** (**already decided**, the guide topic's label, "Bus and train", 30 October
+  2026). The first draft called it "Getting there", but The place's tile just above already reads "Getting there and
+  getting in", so two neighbouring tiles said the same words. The tile and its sheet use the topic's own label. When no
+  stop is near, its face reads "Nearest bus stop or station: None near", so the label does not repeat the heading.
+- **A place's tiles lead with a figure** (**already decided**, "Every tile leads with a figure", 9 December 2026).
+
+New:
+
+- **The face**: "Nearest bus stop", the distance as the figure ("70 m", "1.3 miles"), then the stop and its place and
+  the nearest station: "Red Lion Hotel, Burnsall. Station 6.8 miles: Skipton." No bus stop within 3 km: the station
+  leads. Neither: "None near", with both reaches. Under a mile in metres to the nearest 10; from a mile, miles (one
+  decimal under 10), as the site says distances elsewhere.
+- **The sheet**: up to three bus stops (one per name: a road's two sides share one) and two stations, each with its
+  distance and an "On a map" link (OpenStreetMap, as the guide's facts have). A stop's direction is said where NaPTAN
+  gives one ("southbound"); "opp", "o/s" and "adj" are left out, since they need a landmark the list does not give.
+  Then: "A stop here is one that exists, not a bus or train that runs: check the times with Traveline (Traveline
+  Scotland in Scotland) or the operator before you go. A straight line is not a route: the way may cross private land,
+  a river or a road with no path." And the credit.
+- **Which stops**: active only. Bus: on-street stops and bus station bays, not flexible zones or hail-and-ride
+  sections. Rail: station entrances. Heritage railways' stations are in NaPTAN too and are not told apart.
+- **The reaches**: bus stops within 3 km (about 40 minutes' walk; 136 of 141 places have one, the other five are 3.3
+  to 6.1 km out), stations within 25 km (137 of 141; the other four 25.4 to 36.5 km). The reasons are in the script's
+  opening note.
+- **Distances are straight lines** from where the place is marked, said in the sheet's first line. Windermere's
+  Lakeside YMCA shows Windermere station 6.0 miles off, across the lake: the caveat is the answer to that.
+- **Not in the list every view loads**: in the place's own file, so the home list does not grow.
+
+Checked: Burnsall, Windermere Lakeside YMCA, Port Meadow and Dores (Loch Ness) at 375 px and 1,440 px, tile and sheet,
+on the preview server with the live build's data of 10 December and the stops added to each place's file; no console
+errors. `tests/site_preview_getting_there.test.cjs`, `tests/test_getting_there.py`. Not checked: Safari, a screen
+reader, a place with transport notes in its guide by eye (the test holds the pointer's words).

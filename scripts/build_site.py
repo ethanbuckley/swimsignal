@@ -8,6 +8,7 @@ forecasts, so one scheduled run of this script is the whole back end.
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
 import json
 import logging
@@ -4106,6 +4107,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     (site / ".nojekyll").write_text("")
     write_lakes(site, token, root)   # the satellite lake observations (Research): before the data page, which lists data/research/
     write_lab(site, token)   # the Research Lab's exhibits at lab/, with their own frozen copy of what they read
+    write_lab_places(site, results)   # lab/places.json: the places each exhibit holds, for its links back to them
     write_samples(site, token, root, results)   # every EA E. coli sample at a bathing water, from the research export: before the data page lists data/research/
     write_waterhead(site, token, root, results=results)   # Ambleside Action for a Future's Waterhead samples: before the data page lists data/research/
     write_wessex_samples(site, token, root)   # Wessex Water's own river samples at three spots: after Waterhead, whose local-samples.json it adds to
@@ -4333,7 +4335,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -4634,7 +4636,7 @@ def lab_ledger_copy(doc: dict) -> dict:
     return out
 
 
-def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT / "data" / "research") -> int:
+def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT / "data" / "research", listed: Path = ROOT) -> int:
     """On each spot whose record is in a Research Lab exhibit, `lab`: the key each exhibit opens it by, for the spot
     page's "Explore the evidence" (index.html labTile). `lake`: its satellite record (exhibit 1, #lake=); `bw`: its
     bathing water in the forecast record (exhibit 3, #bw=); `ws`: the workspace catchment it is in (exhibit 4, #c=);
@@ -4647,25 +4649,100 @@ def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT
             return json.loads(path.read_text())
         except (OSError, ValueError):
             return {}
-    lakes = {x.get("lake_id") for x in read(research / "lake_observations.v1.json").get("lakes", [])}
-    bws = set((read(lab / "forecasts" / "exploration.json").get("ecoli") or {}).get("sites", {}))
+    obs = {x.get("lake_id"): x for x in read(research / "lake_observations.v1.json").get("lakes", [])}
+    lakes = set(obs)
+    sites = (read(lab / "forecasts" / "exploration.json").get("ecoli") or {}).get("sites", {})
+    bws = set(sites)
     lt = {f"bw-{x['id']}" for x in read(lab / "lakes" / "reads.json").get("lakes", [])}
-    aw = {x["spot"]: x["id"] for x in read(lab / "algae-weather" / "reads.json").get("lakes", []) if x.get("spot")}
+    awd = read(lab / "algae-weather" / "reads.json")
+    aw = {x["spot"]: x["id"] for x in awd.get("lakes", []) if x.get("spot")}
+    # What each exhibit shows at the place, for the Research Lab tile on its page (docs/DESIGN.md, "The Research Lab
+    # on a place's page", 11 December 2026): `sat`, the last clear satellite pass; `checks`, the EA sampler's algae
+    # checks [seen, checks, first year, last year]; `samples`, E. coli samples [held, over 900]. Readings, not test scores.
+    checks = awd.get("checks") or {}
+    seen: dict[int, list] = {}
+    for k, d, lv in zip(checks.get("lake", []), checks.get("date", []), checks.get("level", [])):
+        x = seen.setdefault(k, [0, 0, d[:4], d[:4]])
+        x[0] += lv >= 1
+        x[1] += 1
+        x[2], x[3] = min(x[2], d[:4]), max(x[3], d[:4])
+    aw_vals = {x["spot"]: seen.get(i) for i, x in enumerate(awd.get("lakes", [])) if x.get("spot")}
     ws = {}
     for c in read(lab / "workspace" / "data" / "index.json").get("catchments", []):
         for s in read(lab / "workspace" / "data" / f"{c['id']}.json").get("spots", []):
             ws.setdefault(s["id"], c["id"])
+    # Exhibit 2's export is remade at every build from spots.csv and spots-osm.csv (lab_pollution_paths.spots_frame), so
+    # those are the places it traces, not the repository's older copy of its index (106 places against the live 118).
+    paths: set[str] = set()
+    for f in ("spots.csv", "spots-osm.csv"):
+        try:
+            with open(listed / f, newline="") as fh:
+                paths |= {row["id"] for row in csv.DictReader(fh)}
+        except OSError:
+            pass
+    # Exhibit 5 (sampling gaps): every spot its export holds, `sg` = [EA samples, a local group's, first year, last year].
+    gaps = read(lab / "sampling" / "gaps.json")
+    gy = gaps.get("years") or [None]
+    sg = {s["id"]: [s.get("ea") or 0, s.get("local") or 0, gy[0], gy[-1]] for s in gaps.get("spots", [])}
+    # Exhibit 6 (the overflow ledger): each traced spot's own weights from the links, as the page adds them (ledger.js
+    # bySpot), `lg` = [overflows counted, the largest one's share of their summed weight]. Model accounting, not a test.
+    led = read(research / "overflow_ledger.v1.json")
+    per: dict[int, list] = {}
+    for links_ in (led.get("overflows") or {}).get("links", []):
+        for ln in links_ or []:
+            per.setdefault(ln[0], []).append(float(ln[1]))
+    lg = {s["id"]: [len(per[i]), round(max(per[i]) / sum(per[i]), 2)]
+          for i, s in enumerate(led.get("spots", [])) if per.get(i) and sum(per[i]) > 0}
     n = 0
     for r in results:
         sid = str(r["id"])
         links = {k: v for k, v in (("lake", sid if sid in lakes else None),
                                    ("bw", sid[3:] if sid.startswith("bw-") and sid[3:] in bws else None),
                                    ("ws", ws.get(sid)), ("lt", True if sid in lt else None),
-                                   ("aw", aw.get(sid))) if v}
+                                   ("aw", aw.get(sid)), ("sg", sg.get(sid)), ("lg", lg.get(sid))) if v}
+        if paths and ((r.get("upstream_summary") or {}).get("overflows") or 0) > 0 and sid not in paths:
+            links["op"] = False   # overflows upstream, but not in exhibit 2's export (the Scotland trial's places): no link to it
         if links:
+            last = (obs.get(links.get("lake")) or {}).get("latest") or {}
+            if last.get("date") and last.get("ndci") is not None:
+                links["sat"] = {"date": last["date"], "ndci": round(float(last["ndci"]), 2), "exp": last.get("season") == "out_of_season"}
+            if links.get("aw") and aw_vals.get(sid):
+                links["checks"] = aw_vals[sid]
+            if links.get("bw") and sites.get(links["bw"], {}).get("samples"):
+                links["samples"] = [sites[links["bw"]]["samples"], sites[links["bw"]].get("over_900", 0)]
             r["lab"] = links
             n += 1
     return n
+
+
+# Lab folders by the key attach_lab_links gives a place, and how each exhibit is opened on it. Exhibit 2 (no key)
+# holds every listed place with a monitored overflow upstream that its export traced (not `op: False`).
+LAB_PLACE_EXHIBITS = (("lake", "lake-from-space", "#lake={v}"), (None, "pollution", "#spot={id}"), ("bw", "forecasts", "#bw={v}"),
+                      ("ws", "workspace", "#c={v}&spot={id}"), ("sg", "sampling", "#spot={id}"), ("lg", "overflow-ledger", "#spot={id}"),
+                      ("lt", "lakes", ""), ("aw", "algae-weather", "#lake={v}"))
+
+
+def write_lab_places(site: Path, results: list[dict]) -> dict:
+    """lab/places.json: for each exhibit that holds places, every listed place it holds, as [id, name, the exhibit
+    opened on it (relative to lab/)], by name. Each exhibit lists them under "Places in this exhibit" (lab.js,
+    places), each linked to its forecast, and the Lab's front page finds a visitor's saved places in it.
+    Returns the counts by folder, {} when there is no Lab."""
+    out = site / "lab"
+    if not out.is_dir():
+        return {}
+    from urllib.parse import quote
+    q = lambda x: quote(str(x), safe="")  # noqa: E731
+    ex: dict[str, list] = {}
+    for r in sorted(results, key=lambda r: str(r.get("name") or r["id"]).lower()):
+        if r.get("source") == "unlisted" or r.get("error"):
+            continue
+        sid, links = str(r["id"]), r.get("lab") or {}
+        for key, folder, tail in LAB_PLACE_EXHIBITS:
+            v = (((r.get("upstream_summary") or {}).get("overflows") or 0) > 0 and links.get("op") is not False) if key is None else links.get(key)
+            if v:
+                ex.setdefault(folder, []).append([sid, str(r.get("name") or sid), f"{folder}/" + tail.format(v=q(v), id=q(sid))])
+    (out / "places.json").write_text(json.dumps({"exhibits": ex}, separators=(",", ":")))
+    return {k: len(v) for k, v in ex.items()}
 
 
 # How old each part of the Lab is (docs/RESEARCH-LAB-LIVE-2026-11.md, "Refresh"): lab/refresh.json, read by every
@@ -6237,6 +6314,11 @@ def build(refresh: bool = True) -> dict:
     attach_access(results)
     guides = attach_guides(results)   # practical guides from guides/: parking, paths, entry and exit
     openings = attach_openings(results)   # the place in two or three sentences, from guides/openings/openings.toml and the trace
+    from dipcast import getting_there
+    reach = getting_there.attach(results)   # nearest bus stops and stations, from data/raw/getting_there.json: no request
+    if reach["missing"]:
+        announce(f"{len(reach['missing'])} spot{'' if len(reach['missing']) == 1 else 's'} not in "
+                 f"data/raw/getting_there.json (rerun scripts/make_getting_there.py): {', '.join(reach['missing'][:10])}")
     n_algae = attach_algae(results, fetch=refresh)
     n_lab = attach_lab_samples(results)   # read from the samples refresh_all's scoring fetched: no request
     n_history = attach_sample_history(results)   # from the research export, a file: no request

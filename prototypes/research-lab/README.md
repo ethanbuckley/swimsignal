@@ -55,6 +55,9 @@ SwimSignal app means another server or an old service worker holds that port: pi
   before and after, unchanged). `wide.json` records each scene, its time and hash. Pictures, not readings.
 - `refresh.json` exists only in a site build (`build_site.write_lab_refresh`): each part's date, read by the
   "Data as of" line in `lab.js`. Run from the repository, that line stays empty.
+- `places.json` exists only in a site build too (`build_site.write_lab_places`, 11 Dec 2026): every listed place each
+  exhibit holds. `lab.js` lists them at the foot of an exhibit ("N places in this exhibit"), and the front page finds
+  the visitor's saved places in it. Run from the repository, neither shows.
 - `assets/paths/` (the site build remakes these every build from its own network): each spot's upstream overflows (the forecast's own distance, travel time and weight) and the mapped
   rivers joining them, from `scripts/lab_pollution_paths.py` (offline; scratch root linking the cached network).
 - `workspace/data/`: one file per catchment (Windermere, the Wharfe at Ilkley) with every layer the workspace draws, from
@@ -71,9 +74,10 @@ SwimSignal app means another server or an old service worker holds that port: pi
   maps. Since 8 December 2026 on the site's own page, ink and typeface, with no grain, dark opening or monospaced face.
 - `sampling/gaps.json`: every spot's place and samples, the calendar and the fixed-day rain shares, from
   `scripts/lab_sampling_gaps.py` (committed files only; `check` matches it to the planner's file, which exhibit 5 also reads).
-- `assets/covers/`: the seven exhibits' covers as 320 px pictures, for the Research page, Accuracy, the home page and a
-  spot's "Explore the evidence". Taken on 1 Nov 2026 from this front page's own drawn covers (headless Chrome, the big
-  numbers and corner ticks hidden); exhibits 6 and 7 on 25 Nov 2026 the same way. Retake them if an exhibit's cover changes.
+- `assets/covers/`: the nine exhibits' covers as 320 px pictures, for the Research page, Accuracy and a place's
+  "Explore the evidence". All nine retaken on 11 Dec 2026 from this front page's light drawn covers of 8 Dec (a local
+  build, headless Chrome at 2x: each cover drawn square at 320 px with its corners and text hidden and the map widened
+  to fill the square, then scaled to 320 px, JPEG quality 85). Retake them if an exhibit's cover changes.
 - `../../data/research/overflow_ledger.v1.json` (exhibit 6 and its cover on this front page): ledger v1 as committed,
   from `scripts/export_overflow_ledger.py`. The build copies it to `lab/data/`.
 - `lakes/reads.json` (exhibit 8): the lake reads as committed (#584's scores, bench reads 1 and 2, the average-lake check)

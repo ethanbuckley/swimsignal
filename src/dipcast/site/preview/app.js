@@ -1415,6 +1415,43 @@ function placeSaid(s) {
   return '<span class="fig-k">Who can swim</span><span class="fig words">Not checked here</span><span class="say">A listing is not a right to swim or a check that it is allowed.</span>';
 }
 const placeSec = (s, html) => foldSec(html, 'place', placeSaid(s));
+// Bus and train (11 December 2026): the nearest bus stops and railway stations, from NaPTAN (the place's own file,
+// getting_there; src/dipcast/getting_there.py). Distances are in a straight line from where the place is marked. A stop
+// in NaPTAN is a stop that exists, not a bus that runs, and a straight line is not a way across land or water: the
+// sheet says both. The practical guide's own notes on buses and trains stay in The place; this tile points to them.
+const MILE_M = 1609.344;
+const awayM = m => m < MILE_M ? [num(Math.round(m / 10) * 10), 'm'] : [m < 10 * MILE_M ? (m / MILE_M).toFixed(1) : num(Math.round(m / MILE_M)), 'miles'];
+const awaySaid = m => awayM(m).join(' ');
+// NaPTAN's indicator, where it says which way the buses go; "opp", "o/s" and "adj" need the landmark they refer to.
+const STOP_SIDE = { 'N-bound': 'northbound', 'S-bound': 'southbound', 'E-bound': 'eastbound', 'W-bound': 'westbound', 'NE-bound': 'north-eastbound', 'NW-bound': 'north-westbound', 'SE-bound': 'south-eastbound', 'SW-bound': 'south-westbound' };
+const stopName = b => { const loc = String(b.locality || ''), n = String(b.name || '');
+  return loc && !n.toLowerCase().includes(loc.toLowerCase()) ? `${n}, ${loc}` : n; };
+const gtOf = s => { const got = details.get(s.id); return got === undefined ? undefined : (got && got.detail && got.detail.getting_there) || null; };
+const transportNotes = s => { const got = details.get(s.id), g = got && got.detail ? got.detail.guide : null;
+  return ((g && g.facts) || []).filter(f => f.topic === 'transport').length; };
+function getThereSaid(s) {
+  const gt = gtOf(s); if (gt === undefined) return 'Reading the nearest stops…'; if (!gt) return '';
+  const b = gt && gt.bus && gt.bus[0], r = gt && gt.rail && gt.rail[0];
+  const station = r ? `Station ${awaySaid(r.m)}: ${esc(r.name)}.` : `No station within ${esc(gt.rail_km)} km.`;
+  if (b) { const [v, u] = awayM(b.m);
+    return `<span class="fig-k">Nearest bus stop</span><span class="fig">${v}<small>${u}</small></span><span class="say">${esc(stopName(b))}. ${station}</span>`; }
+  if (r) { const [v, u] = awayM(r.m);
+    return `<span class="fig-k">Nearest railway station</span><span class="fig">${v}<small>${u}</small></span><span class="say">${esc(r.name)}. No bus stop within ${esc(gt.bus_km)} km.</span>`; }
+  return `<span class="fig-k">Nearest bus stop or station</span><span class="fig words">None near</span><span class="say">No bus stop within ${esc((gt && gt.bus_km) || 3)} km and no station within ${esc((gt && gt.rail_km) || 25)} km.</span>`;
+}
+function getThereHtml(s) {
+  const gt = gtOf(s); if (gt === null || s.unlisted) return '';
+  const onMap = x => `<a href="https://www.openstreetmap.org/?mlat=${esc(x.lat)}&amp;mlon=${esc(x.lon)}#map=17/${esc(x.lat)}/${esc(x.lon)}">On a map</a>`;
+  const rows = (gt && gt.bus || []).map(b => ['Bus stop', `${esc(stopName(b))}${STOP_SIDE[b.indicator] ? ` (${STOP_SIDE[b.indicator]})` : ''}, ${awaySaid(b.m)}. ${onMap(b)}`])
+    .concat((gt && gt.rail || []).map(r => ['Railway station', `${esc(r.name)}, ${awaySaid(r.m)}. ${onMap(r)}`]));
+  const notes = transportNotes(s), scot = !!s.sepa || /^sepa-/.test(s.id);
+  const times = scot ? '<a href="https://www.travelinescotland.com/">Traveline Scotland</a>' : '<a href="https://www.traveline.info/">Traveline</a>';
+  return `<section class="theplace getthere" id="getthere" aria-labelledby="getthere-h"><h2 id="getthere-h">Bus and train</h2>
+    ${gt === undefined ? '<p class="meta">Reading the nearest stops…</p>' : `<p class="sec-lede">The nearest bus stops within ${esc(gt.bus_km)} km and railway stations within ${esc(gt.rail_km)} km, in a straight line from where this place is marked.</p>
+    ${rows.length ? `<dl class="facts">${[...new Set(rows.map(x => x[0]))].map(k => `<div><dt>${k === 'Bus stop' ? 'Bus stops' : 'Railway stations'}</dt>${rows.filter(x => x[0] === k).map(x => `<dd>${x[1]}</dd>`).join('')}</div>`).join('')}</dl>` : '<p class="sec-lede">None that close.</p>'}
+    <p class="meta">A stop here is one that exists, not a bus or train that runs: check the times with ${times} or the operator before you go. A straight line is not a route: the way may cross private land, a river or a road with no path.${notes ? ` The practical guide has ${notes === 1 ? 'one note' : `${notes} notes`} on buses and trains, from the operators' own pages, in The place.` : ''}</p>
+    <p class="meta">Stops from NaPTAN, the Department for Transport's list of every bus stop and station, © Crown copyright. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>`}</section>`;
+}
 // Your swims: how many this device has logged here, and the last. Read from the journal each time it is drawn.
 function swimsSaid(s) {
   const mine = (typeof journalNow === 'function' ? journalNow() : []).filter(e => e.id === s.id).sort((a, b) => b.date.localeCompare(a.date));
@@ -1457,8 +1494,10 @@ function placeHtml() {
       ${condsHtml(s, day)}
     </div>
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}</div>
-    ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + labHtml(s)), 'record', recordSaid(s))}
+    ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s))}
+    ${labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : ''}
     ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s))}
+    ${s.unlisted ? '' : foldSec(getThereHtml(s), 'getthere', getThereSaid(s))}
     ${logHtml(s)}
     ${foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))}
     ${foot()}
@@ -1557,17 +1596,52 @@ function mountJournal() {
 // 1 November order put it, never above the answer. A place no exhibit holds is told so, with the way to all five; a
 // point tapped on the map has no record in the Lab. Drawn once the place's own file has been read, which a built page has.
 const LAB_COVER = n => `lab/assets/covers/${['', 'lake-from-space', 'pollution', 'forecasts', 'workspace', 'sampling', 'overflow-ledger', 'rivers', 'lakes', 'algae-weather'][n]}.jpg`;
-function labHtml(s) {
+// The Research Lab tile (11 December 2026, docs/DESIGN.md "The Research Lab on a place's page"): only where an exhibit
+// holds a reading this page does not show, the satellite's last clear pass (`sat`) or the sampler's algae checks
+// (`checks`), both from the place's own file (build_site.attach_lab_links). Its sheet is "Explore the evidence", which
+// then leaves the record's sheet. Elsewhere the exhibits stay in the record's sheet, as on 8 December.
+const labOf = s => { const got = details.get(s.id); return (got && got.detail && got.detail.lab) || {}; };
+const labTile = s => !s.unlisted && !!details.get(s.id) && !!(labOf(s).sat || labOf(s).checks);
+const algaeSeen = c => `The Environment Agency's sampler saw algae on ${num(c[0])} of ${num(c[1])} visits, ${c[2] === c[3] ? c[2] : `${c[2]} to ${c[3]}`}.`;   // escaped where it is drawn
+// The algae checks lead where exhibit 9 holds them (11 December 2026, on review: a pass's date alone, often months
+// old, is not a reading); the satellite pass is the smaller line. The lake observations contract gives no reading of a
+// pass against the lake's own earlier ones, so a pass is said by its date only.
+function labSaid(s) {
+  const l = labOf(s), c = l.checks;
+  const pass = l.sat ? `Last clear satellite pass: ${esc(P.shortDate(l.sat.date))}${l.sat.exp ? ', outside May to September, so experimental' : ''} (how green the water looked, not a toxin test).` : '';
+  if (c) return `<span class="fig-k">Algae checks</span><span class="fig">${num(c[0])}<small>of ${num(c[1])}</small></span>`
+    + `<span class="say">Visits when the Environment Agency's sampler saw algae, ${c[2] === c[3] ? esc(c[2]) : `${esc(c[2])} to ${esc(c[3])}`}.</span>`
+    + (pass ? `<span class="say sub">${pass}</span>` : '');
+  return `<span class="fig-k">Satellite, last clear pass</span><span class="fig words">${esc(P.shortDate(l.sat.date))}</span>`
+    + `<span class="say">How green the water looked from space${l.sat.exp ? ', outside May to September, so experimental' : ''}. Not a test for algae toxins.</span>`;
+}
+function labHtml(s, tile = false) {
   const got = details.get(s.id);
   if (s.unlisted || !got) return '';
-  const l = (got.detail && got.detail.lab) || {}, enc = encodeURIComponent, n = (s.upstream_summary || {}).overflows || 0, items = [];
-  if (l.lake) items.push([1, `lab/lake-from-space/#lake=${enc(l.lake)}`, 'The lake from space', 'Its satellite pictures and readings, cloudy days left blank. Not a toxin measurement.']);
-  if (n) items.push([2, `lab/pollution/#spot=${enc(s.id)}`, 'Where does the pollution go?', `The rivers joining its ${n} overflow${n === 1 ? '' : 's'} to it, and how strongly the model counts each.`]);
-  if (l.bw) items.push([3, `lab/forecasts/#bw=${enc(l.bw)}`, 'How good are the forecasts?', 'Its E. coli samples against what the estimate, rebuilt afterwards, would have said.']);
+  const l = labOf(s), enc = encodeURIComponent, n = (s.upstream_summary || {}).overflows || 0, items = [];
+  // Each exhibit's line leads with what it shows here, where the place's file holds it.
+  if (l.lake) items.push([1, `lab/lake-from-space/#lake=${enc(l.lake)}`, 'The lake from space', l.sat
+    ? `Last clear pass ${P.shortDate(l.sat.date)}: index ${l.sat.ndci.toFixed(2).replace('-', '−')}, on a scale from −1 to 1${l.sat.exp ? ', experimental out of season' : ''}. Cloudy days left blank. Not a toxin measurement.`
+    : 'Its satellite pictures and readings, cloudy days left blank. Not a toxin measurement.']);
+  if (n && l.op !== false) items.push([2, `lab/pollution/#spot=${enc(s.id)}`, 'Where does the pollution go?', `The rivers joining its ${n} overflow${n === 1 ? '' : 's'} to it, and how strongly the model counts each.`]);
+  if (l.bw) items.push([3, `lab/forecasts/#bw=${enc(l.bw)}`, 'How good are the forecasts?', l.samples
+    ? `${num(l.samples[0])} E. coli samples here, ${num(l.samples[1])} over 900, each against what the estimate would have said.`
+    : 'Its E. coli samples against what the estimate, rebuilt afterwards, would have said.']);
   if (l.ws) items.push([4, `lab/workspace/#c=${enc(l.ws)}&spot=${enc(s.id)}`, 'Catchment workspace', 'Rain, spills and samples around it on one timeline, January 2024 to September 2026.']);
+  // Exhibits 5 and 6 (11 December 2026): the samples held here, and how the forecast's weight is spread over the
+  // overflows it counts here. Words only; the exhibit has the tables.
+  if (l.sg) { const [ea, local, y0, y1] = l.sg, yrs = y0 === y1 ? `${y0}` : `${y0} to ${y1}`;
+    items.push([5, `lab/sampling/#spot=${enc(s.id)}`, 'Sampling gaps', ea ? `${num(ea)} Environment Agency samples here, ${yrs}${local ? `, and ${num(local)} from a local group` : ''}. Where samples are thin, and what more would cost.`
+      : local ? `${num(local)} samples here from a local group, ${yrs}, none from the Environment Agency. Where samples are thin, and what more would cost.`
+        : `No lab samples held here, ${yrs}: one of the gaps. Where samples are thin, and what more would cost.`]); }
+  if (l.lg) items.push([6, `lab/overflow-ledger/#spot=${enc(s.id)}`, 'The overflow ledger', l.lg[0] === 1
+    ? 'The forecast counts one overflow here, so all of its weight rests on it.'
+    : `The forecast counts ${num(l.lg[0])} overflows here; the largest carries ${Math.round(100 * l.lg[1])}% of their summed weight.`]);
   if (l.lt) items.push([8, 'lab/lakes/', 'A lake the model has never seen', 'Its samples in the lake tests: whether the model put the days in order, and where its range held.']);
-  if (l.aw) items.push([9, `lab/algae-weather/#lake=${enc(l.aw)}`, 'Warm weeks and algae', 'Its algae checks since 2020 beside the week\'s weather. Not a toxin measurement.']);
-  return `<section class="labx" id="lab-exhibits" aria-labelledby="labx-h"><h3 id="labx-h">Explore the evidence</h3>
+  if (l.aw) items.push([9, `lab/algae-weather/#lake=${enc(l.aw)}`, 'Warm weeks and algae', l.checks
+    ? `${algaeSeen(l.checks)} Each beside the week's weather. Not a toxin measurement.`
+    : 'Its algae checks since 2020 beside the week\'s weather. Not a toxin measurement.']);
+  return `<section class="labx" id="lab-exhibits" aria-labelledby="labx-h">${tile ? '<h2 id="labx-h">Research Lab</h2>' : '<h3 id="labx-h">Explore the evidence</h3>'}
     ${items.length ? `<ul class="routes">${items.map(([k, href, name, line]) => `<li><a href="${esc(href)}"><img src="${LAB_COVER(k)}" alt="" width="56" height="56" loading="lazy" decoding="async"><span><small>Exhibit ${k}</small><b>${esc(name)}</b>${esc(line)}</span></a></li>`).join('')}</ul>`
       : '<p class="sec-lede">No Research Lab exhibit holds a record for this spot yet.</p>'}
     <p class="meta">Research Lab: exploratory, on data already read. It changes nothing in this forecast. <a href="lab/">All nine exhibits</a> · <a href="research.html">Research and data</a></p></section>`;

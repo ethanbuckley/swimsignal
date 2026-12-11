@@ -25,7 +25,12 @@
 const Record = (() => {
   const node = typeof module === 'object' && module.exports;
   const R = node ? require('./levels.js')
-    : { ORDER, COVER, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, setToday, today, rank, risk, level, dayHeadline, nowBecause, daily, ecoliBand, ecoliUntested, ECOLI_OFF_SAID, poorAdvice, walesShare };   // levels.js's globals
+    : { ORDER, COVER, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, setToday, today, readerDay, fromDay, rank, risk, level, dayHeadline, nowBecause, daily, ecoliBand, ecoliUntested, ECOLI_OFF_SAID, poorAdvice, walesShare };   // levels.js's globals
+  // The reader's day, as the swimmer pages take it (levels.js, readerDay and fromDay): with the build's date, between
+  // midnight and the next build this page called yesterday "Today" (docs/RELIABILITY-CHECKS-2026-11.md, "Midnight";
+  // these pages were left on the build's day then, and moved on 11 December 2026). Each row keeps its own date.
+  const readerSet = (data, now) => { const built = String(data.generated_at).slice(0, 10), day = R.readerDay(data.generated_at, now);
+    R.setToday(day); for (const x of data.spots || []) R.fromDay(x, day, built); };
   const E = node ? require('./evidence.js') : { evidenceAge, evidenceOverflows, evidenceSample };
   const O = node ? require('./organisers.js') : Organisers;
   const P = node ? require('./printed.js') : Printed;
@@ -233,7 +238,7 @@ const Record = (() => {
     + '<p class="r-line wide"><span>Notes</span></p><p class="r-line wide"></p></div>';
   // The whole record for a spot (s, or null when the id is not in the forecast) and a day.
   function view(s, iso, data, ver, base, now = Date.now(), id = '', org = '') {
-    R.setToday(String(data.generated_at).slice(0, 10));
+    readerSet(data, now);
     const first = opening(ver, base, org);
     if (!s) return first + `<p class="notice">${id ? `No spot with the id <b>${esc(id)}</b> is in this forecast: it may have been renamed or removed.` : 'Choose a spot.'}</p>`;
     iso = iso && ISO.test(iso) ? iso : R.today();
@@ -276,7 +281,7 @@ const Record = (() => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       data = await res.json(); ver = v;
     } catch (e) { sel.innerHTML = '<option value="">The spots could not be loaded</option>'; out.innerHTML = '<p class="notice">The forecasts could not be loaded. Try again later.</p>'; return; }
-    R.setToday(String(data.generated_at).slice(0, 10));
+    readerSet(data, Date.now());
     const spots = (data.spots || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'en-GB'));
     sel.innerHTML = '<option value="">Choose a spot</option>' + spots.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
     sel.disabled = false;
