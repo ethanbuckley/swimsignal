@@ -5521,6 +5521,58 @@ the current site's words unchanged, and the tile rules reaching only the tiles.
 Safari and an iPhone by eye, a screen reader, alerts turned on (the pane blocks notifications), and a place with
 reviews (the live service holds none).
 
+## The days near a town (11 December 2026)
+
+From a walk of the site as a Sunday dipper near Leeds ([USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md)). Every place near Leeds
+was high or very high today; Saturday had one at low risk and Sunday none, and the only way to see that was to tap each
+day and read the list again. The search also showed Leedstown's Cornish beaches first.
+
+- **A tile over the places near a town, a postcode or where you are** (**new**). Name small and grey, "Within 20 miles
+  of Leeds"; the figure is the day with the most places at low risk, "Saturday", with "1 of 5 places at low risk, more
+  than any other day". When days tie, the figure is the first and the line names the rest: "2 of 5 places at low risk,
+  also Sunday". With none at low risk within reach on any day, the figure names no day: "None at low risk", "on any of
+  the next 4 days" (the tile's name already says within how many miles), then "Nearest at low risk: River Wharfe, Bolton
+  Abbey (Cavendish Pavilion), 33 miles west, tomorrow." (the nearest place at low risk on any of the days, out to
+  40 miles, with its first such day), or "No listed place within 40 miles is at low risk on any of these days either."
+  Where the reach is already 40 miles, nothing more is said. (Changed the same night on review of #888: "the most" read
+  clumsily, and a tie or an empty week made the day the figure when it was not the answer.) Then a row a day: the
+  day, a bar of that day's levels, the count in words ("None of 5 at low risk"), and the nearest place at low risk with
+  its distance and that day's weather there ("High 8°, wind 24 km/h, light 08:17 to 15:45"). Leads with a figure
+  (**already decided**, "Every tile leads with a figure"). The count per day follows the classic list's strip, which
+  counted the places at low risk under each day (**already decided**, "The home page's opening, shorter", 29 October),
+  narrowed to the places near the reader.
+- **The reach.** Within the page's miles (20 unless a place's Elsewhere chips changed it). Where no listed place is
+  that near, 40 miles; past 40, no tile. A day with none at low risk within reach names the nearest that is, out to
+  40 miles, "Nearest at low risk: River Ure, Aysgarth Falls, 38 miles north-west" (**already decided**: a place's page
+  does the same, `nearestLower`, FAR_MILES).
+- **What counts as low.** `placeRow`'s group, so official advice restricting swimming is never counted low, and a place
+  with no monitored overflow upstream never is (**already decided**, "The app look", Kept). Those places are counted in
+  the foot: "One of these has no monitored overflow upstream, so no daily level."
+- **The bar** (**new**) is one part a level, as wide as its share of the places, low first, then moderate, high, very
+  high, no monitored overflow (teal) and no level (grey). It is `aria-hidden`: the words beside it carry the count, and
+  each place's own level is in the list under the tile, beside its word (**already decided**: a level is never colour
+  alone).
+- **A count, never "best"** (**already decided**: Find a window has no ranking and no best; the classic list counted
+  "the most this week", `mostWords`).
+- **A day's name shows the list for that day**, as the day tabs do; the day shown is tinted. A place's name opens it on
+  that day (**new**).
+- **The weather is the named place's**, from the same daily figures as its Conditions (**already decided**: "Air",
+  "Daylight" in the answer). No water temperature: the estimate is for today only. Weather and level sit side by side;
+  nothing joins them into one call (AGENTS.md).
+- **Where it shows**: over "Near <town>" for the first town or postcode found, and over "Nearest to you" after "Places
+  near me" when nothing is typed. After a search by a place's name ("Windermere") it comes under the matches. Not on
+  Plan or an area yet (USEFUL-IDEAS, idea 6).
+- **A town typed in full finds that town alone** (**new**). "Leeds" found Leeds and Leedstown, and the beaches 4 miles
+  from Leedstown came first because they were nearer to Leedstown than Leeds's nearest place was to Leeds. Now an exact
+  name wins alone; "St Ives", which no town is called exactly, still finds two. The beaches-first rule measures only the
+  first town's waters and those whose name matched.
+
+**Checked** on a local copy of the live build of 10 December, 23:08, with these three files in it: Leeds, Windermere,
+Oxford and "Places near me" (position set to Leeds) at 375 x 812 in headless Chrome and the browser pane, and Leeds and
+Windermere at 1,440 x 900; the day links set the list's day. `tests/site_preview_days_near.test.cjs` holds the counts,
+the reach, what is never low, the names and the words. **Not checked:** Safari or an iPhone by eye, a screen reader, a
+postcode search, and a day whose forecast failed at some places.
+
 ## A polish pass on the live site (11 December 2026)
 
 A check of the live site at 375 x 812 and 1,440 x 900 shortly after midnight on 11 December: home, a river place
@@ -5582,3 +5634,35 @@ list of its lifeguard units ([DATA-SOURCES-2026-12](DATA-SOURCES-2026-12.md)). `
 Checked: three pages rebuilt from the live build of 10 December (Swanpool, nearest unit Gyllyngvase; Sennen and
 Exmouth, units at the beach), at 375 px and 1,440 px in headless Chrome. Not checked: Scottish and Northern Irish
 pages by eye, Safari, a screen reader.
+
+## Wave buoy readings on a beach's page (11 December 2026)
+
+An English or Welsh beach's water page gets "Waves at the nearest buoy": the latest half hour measured at the nearest
+Cefas WaveNet buoy, when one is within 25 km. `src/dipcast/wavenet.py`; the reasons for each number are in its opening
+note and in [DATA-SOURCES-2026-12](DATA-SOURCES-2026-12.md).
+
+- **The block** (**new**), after Lifeguards and before the tide times. It leads with the figures in bold: "Waves about
+  1.3 m, every 7 seconds; sea 11.5 °C." Then the buoy by name, its distance in miles and a compass point (**already
+  decided**: `miles_said`, as the tide times and Lifeguards say it) and the half hour it measured, in UK time.
+- **The buoy's sea, not the beach's** (**new**, the rule the tide times set for a gauge: **already decided**, "Tide
+  times at the nearest gauge"). The note says a bay, a pier or a harbour can be much calmer and the shallows warmer or
+  colder, that the height is the significant wave height in plain words, that the readings are live and not fully
+  checked, and that it says nothing about whether to swim. No level, no colour, no verdict.
+- **25 km** (**new**): 66 English and Welsh sampling points, each in the buoy's own bay or channel (Poole Bay and
+  Christchurch Bay, Swansea Bay and Gower, Sefton and Wirral, Thanet, Hastings, Southwold). The next buoys out are
+  offshore stations in open sea, 38 km or more from any beach.
+- **Three hours, then nothing** (**new**). At the build, and again in the reader's browser by a two-line script, since
+  a page can wait hours for its next build. In the feed's 48 hours on 11 Dec 2026, wave height three hours on was
+  within 27% of a reading nine times in ten, and within 44% after six hours. A feed that is down shows nothing; an old
+  reading is never shown as the latest.
+- **One block** (**new**): one `<section id="waves">` holding its heading, figures, note and credit, so it can move
+  whole. **When beach pages become tiles in the app look, this should be a tile leading with the wave height**
+  ("1.3 m"), with the period, sea temperature, buoy and time as its line, and the note in its sheet (**already
+  decided**: "Every tile leads with a figure", 9 December 2026).
+- **Credit** in the block and in Terms' data credits: Cefas WaveNet, © Crown copyright, Open Government Licence v3.0,
+  as the holding's metadata asks.
+
+Checked: three pages rebuilt from the live build of 10 December with the feed read at 01:07 UTC on 11 December
+(Bournemouth Pier and Poole Bay; Formby and Liverpool Bay; Bracelet Bay and Scarweather), at 375 px and 1,440 px in
+headless Chrome; the block gone with the browser's clock moved four hours on. Not checked: Safari, a screen reader,
+a reader with scripts off (they see the reading with its time and date).

@@ -301,9 +301,39 @@ const AREA_PHOTO = { 'Cumbria and the Lake District': 'wastwater', Yorkshire: 'b
 // Ireland are on the coverage page (coverage.html). Under a search that found nothing, where a beach is missed; no
 // longer under the areas (8 December 2026), since the search and the map now find every bathing water.
 const COVERAGE_LINE = '<p class="meta coverage-line">Beaches, and waters in Wales, Scotland and Ireland that are not listed here: <a href="coverage.html">their official sources</a>.</p>';
+// When can I swim near here? (11 December 2026; docs/DESIGN.md, "The days near a town"): one tile over the places near
+// a town, a postcode or where you are. It leads with the day that has the most places at low risk within reach, then a
+// row a day: the places within reach as a strip of their levels that day, how many are at low risk, and the nearest of
+// them with that day's weather there. A day's name shows the list for that day; a place's name opens it on that day.
+// The strip is a glance: the words beside it carry the count, and each place's own level is in the list under it.
+const runs = marks => marks.reduce((out, c) => { const last = out[out.length - 1]; if (last && last[0] === c) last[1]++; else out.push([c, 1]); return out; }, []);
+function daysNearHtml(from, name, day) {
+  const D = P.daysNear(DATA.spots, from, dates(), miles);
+  if (!D) return '';
+  // The figure (12 December 2026, review of #888): the day with the most places at low risk, and "more than any other
+  // day" only when that is true; days that tie are named after "also". With none at low risk within reach on any day the
+  // figure names no day: it says so, then the nearest place at low risk out to FAR_MILES with its day, or that there is none.
+  const most = D.days.find(d => d.date === D.most), dayNm = d => P.headDay(d) === 'today' ? 'Today' : P.weekday(d);
+  const places = n => `${n} place${n === 1 ? '' : 's'}`, f = D.farther;
+  const fig = most ? `${esc(dayNm(most.date))}<small>${most.low} of ${places(most.n)} at low risk, ${D.also.length ? `also ${esc(P.list(D.also.map(dayNm)))}` : 'more than any other day'}</small>`
+    : `None at low risk<small>on any of the next ${D.days.length} days</small>`;   // the tile's name above says within how many miles
+  const farther = most || D.miles >= D.far ? '' : f ? `<p class="dn-far">Nearest at low risk: <a href="${link({ id: f.place.id, day: f.date })}">${esc(f.place.name)}</a>, ${esc(f.place.said)}, ${esc(dayWord(f.date))}.</p>`
+    : `<p class="dn-far">No listed place within ${D.far} miles is at low risk on any of these days either.</p>`;
+  const row = d => { const on = d.date === day, p = d.place, isToday = P.headDay(d.date) === 'today';
+    return `<li class="dn-day${on ? ' on' : ''}${d.date === D.most ? ' most' : ''}"><a class="dn-when" href="${link({ q: route.q, day: d.date })}" data-day="${d.date}"${on ? ' aria-current="true"' : ''} aria-label="Show the list for ${esc(isToday ? 'today' : P.longDate(d.date))}">`
+      + `<b>${esc(P.tabName(d.date))}</b>${isToday ? '' : ` ${new Date(d.date + 'T12:00:00').getDate()}`}</a>`
+      + `<span class="dn-bar" aria-hidden="true">${runs(d.marks).map(([c, k]) => `<i class="${c}" style="flex-grow:${k}"></i>`).join('')}</span>`
+      + `<span class="dn-n">${d.low ? `<b>${d.low}</b> of ${d.n} at low risk` : `None of ${d.n} at low risk`}</span>`
+      + (p ? `<span class="dn-first">${d.beyond ? 'Nearest at low risk: ' : ''}<a href="${link({ id: p.id, day: d.date })}">${esc(p.name)}</a>, ${esc(p.said)}${d.weather ? `<span class="dn-wx">${esc(d.weather)}</span>` : ''}</span>` : '')
+      + '</li>'; };
+  return `<section class="block daysnear" aria-labelledby="dn-h"><h2 id="dn-h" class="fig-k">Within ${D.miles} miles of ${esc(name)}</h2>
+    <p class="fig">${fig}</p>${farther}<ol class="dn-days">${D.days.map(row).join('')}</ol>
+    <p class="meta">Miles in a straight line. Low risk is the forecast for sewage pollution, not a safety check.${D.plain ? ` ${D.plain === 1 ? 'One of these has' : `${D.plain} of these have`} no monitored overflow upstream, so no daily level.` : ''}</p></section>`;
+}
 // Everything under the day control: what was searched for, or a picked area, or the first look.
 function resultsHtml(day) {
   const q = (route.q || '').trim(); let out = '';
+  if (here && q.length < 2) out += daysNearHtml(here, 'where you are', day);
   if (here) { out += `<section class="block"><h2>Nearest to you</h2>${rows(P.nearest(DATA.spots, here, day, 6), day)}<p class="meta">Miles in a straight line.</p></section>`;
     // And the bathing waters outside the forecast near you, as a search for a town lists them: above the forecast
     // places when one is the nearer. Read the first time a position is used.
@@ -319,7 +349,7 @@ function resultsHtml(day) {
       if (at) points.push({ name: pc.sector && POSTCODES.sectors[pc.sector] ? pc.sector : pc.district, lat: at[0], lon: at[1] }); }
     if (!points.length && PLACES) points = P.findTowns(PLACES.places, q);
     const shown = new Set(hits.map(p => p.id));
-    let nearOut = '';
+    let nearOut = points.length ? daysNearHtml(points[0], points[0].name, day) : '';
     for (const t of points) nearOut += `<section class="block"><h2>Near ${esc(t.name)}</h2>${rows(P.nearest(DATA.spots.filter(p => !shown.has(p.id)), t, day, 5), day)}<p class="meta">Miles in a straight line from ${esc(t.name)}.</p></section>`;
     // Bathing waters outside the forecast (water/<id>/, water_pages.py): the ones whose name matches, then the nearest
     // to each town or postcode found, within 15 miles. A beach typed here used to find nothing, and a seaside town
@@ -330,7 +360,9 @@ function resultsHtml(day) {
     // The waters go above the forecast places near a town when one of them is the nearer: Bude's beaches are under a
     // mile from Bude and the nearest forecast place is 24 miles inland.
     const km = l => Math.min(Infinity, ...l.map(x => x.km).filter(Number.isFinite));
-    const first = points.length && km(outside) < km(P.nearest(DATA.spots, points[0], day, 1));
+    // Only the waters by the first town, or whose name matched, are measured against it: another town's beaches are
+    // not nearer to this one.
+    const first = points.length && km(outside.filter(w => !w.from || w.from === points[0].name)) < km(P.nearest(DATA.spots, points[0], day, 1));
     const outsideOut = !outside.length ? '' : `<section class="block outside"><h2>Bathing waters SwimSignal does not forecast</h2><ul class="outside-list">${outside.map(w =>
       `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)}${w.from ? ` · ${esc(P.milesSaid(w.km, w.dir))} of ${esc(w.from)}` : ''}</span></li>`).join('')}</ul>
       <p class="meta">No level for these. Each page shows what the official source publishes, with dates.</p></section>`;

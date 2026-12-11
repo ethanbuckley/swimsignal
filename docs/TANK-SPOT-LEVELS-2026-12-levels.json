@@ -1,0 +1,90 @@
+{
+ "statement_commit": "7c8fb87b",
+ "part1": {
+  "spots": 20,
+  "spot_ids": [
+   "bw-ukj1102-11941",
+   "bw-uki2203-11942",
+   "bw-ukj1402-11946",
+   "bw-ukj1403-11947",
+   "bw-ukj3308-19001",
+   "bw-ukk1500-19002",
+   "bw-ukk2304-35201",
+   "bw-ukk2301-36051",
+   "avon-warleigh-weir",
+   "frome-tellisford-weir",
+   "thames-lechlade",
+   "thames-buscot-weir",
+   "thames-clifton-hampden",
+   "thames-henley",
+   "thames-hurley",
+   "thames-port-meadow",
+   "avon-barton-farm",
+   "windrush-minster-lovell",
+   "osm-thames-long-bridges",
+   "osm-wey-waverley"
+  ],
+  "factors": {
+   "C1": {
+    "tanks": 344,
+    "k_median_tanks": 1.0630226326155037,
+    "k_tw_tanks": {
+     "Thames Water": 1.1029411764705883,
+     "Wessex Water": 0.948938286851223
+    }
+   },
+   "H": {
+    "tanks": 344,
+    "k_median_tanks": 0.17652264413159585,
+    "k_tw_tanks": {
+     "Thames Water": 0.0,
+     "Wessex Water": 0.0
+    }
+   }
+  },
+  "H": {
+   "days": 2780,
+   "changed": 265,
+   "up": 0,
+   "down": 265,
+   "high_or_above": 169,
+   "high_or_above_to_below_high": 56,
+   "below_high_to_high_or_above": 0,
+   "moves": {
+    "high -> low": 2,
+    "high -> moderate": 54,
+    "moderate -> low": 189,
+    "very high -> high": 20
+   }
+  },
+  "C1": {
+   "days": 2780,
+   "changed": 51,
+   "up": 36,
+   "down": 15,
+   "high_or_above": 169,
+   "high_or_above_to_below_high": 3,
+   "below_high_to_high_or_above": 3,
+   "moves": {
+    "high -> moderate": 3,
+    "low -> moderate": 33,
+    "moderate -> high": 3,
+    "moderate -> low": 11,
+    "very high -> high": 1
+   }
+  },
+  "production_levels": {
+   "low": 2291,
+   "moderate": 320,
+   "high": 125,
+   "very high": 44
+  }
+ },
+ "agreement_with_bench_risk_model": {
+  "rows": 280,
+  "sites": 14,
+  "max_abs_diff": 0.07585214541333851,
+  "median_abs_diff": 0.004601773021296773,
+  "level_equal_share": 0.975
+ }
+}
