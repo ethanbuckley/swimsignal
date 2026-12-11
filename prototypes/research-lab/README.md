@@ -55,6 +55,9 @@ SwimSignal app means another server or an old service worker holds that port: pi
   before and after, unchanged). `wide.json` records each scene, its time and hash. Pictures, not readings.
 - `refresh.json` exists only in a site build (`build_site.write_lab_refresh`): each part's date, read by the
   "Data as of" line in `lab.js`. Run from the repository, that line stays empty.
+- `places.json` exists only in a site build too (`build_site.write_lab_places`, 11 Dec 2026): every listed place each
+  exhibit holds. `lab.js` lists them at the foot of an exhibit ("N places in this exhibit"), and the front page finds
+  the visitor's saved places in it. Run from the repository, neither shows.
 - `assets/paths/` (the site build remakes these every build from its own network): each spot's upstream overflows (the forecast's own distance, travel time and weight) and the mapped
   rivers joining them, from `scripts/lab_pollution_paths.py` (offline; scratch root linking the cached network).
 - `workspace/data/`: one file per catchment (Windermere, the Wharfe at Ilkley) with every layer the workspace draws, from
