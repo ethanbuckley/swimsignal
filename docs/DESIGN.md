@@ -5528,8 +5528,14 @@ was high or very high today; Saturday had one at low risk and Sunday none, and t
 day and read the list again. The search also showed Leedstown's Cornish beaches first.
 
 - **A tile over the places near a town, a postcode or where you are** (**new**). Name small and grey, "Within 20 miles
-  of Leeds"; the figure is the day with the most places at low risk, "Saturday", with "1 of 5 at low risk, the most"
-  (or "as on Sunday and Monday" when days tie, or "None at low risk on any of the next 4 days"). Then a row a day: the
+  of Leeds"; the figure is the day with the most places at low risk, "Saturday", with "1 of 5 places at low risk, more
+  than any other day". When days tie, the figure is the first and the line names the rest: "2 of 5 places at low risk,
+  also Sunday". With none at low risk within reach on any day, the figure names no day: "None at low risk", "on any of
+  the next 4 days" (the tile's name already says within how many miles), then "Nearest at low risk: River Wharfe, Bolton
+  Abbey (Cavendish Pavilion), 33 miles west, tomorrow." (the nearest place at low risk on any of the days, out to
+  40 miles, with its first such day), or "No listed place within 40 miles is at low risk on any of these days either."
+  Where the reach is already 40 miles, nothing more is said. (Changed the same night on review of #888: "the most" read
+  clumsily, and a tie or an empty week made the day the figure when it was not the answer.) Then a row a day: the
   day, a bar of that day's levels, the count in words ("None of 5 at low risk"), and the nearest place at low risk with
   its distance and that day's weather there ("High 8°, wind 24 km/h, light 08:17 to 15:45"). Leads with a figure
   (**already decided**, "Every tile leads with a figure"). The count per day follows the classic list's strip, which
@@ -5546,8 +5552,8 @@ day and read the list again. The search also showed Leedstown's Cornish beaches 
   high, no monitored overflow (teal) and no level (grey). It is `aria-hidden`: the words beside it carry the count, and
   each place's own level is in the list under the tile, beside its word (**already decided**: a level is never colour
   alone).
-- **"The most", not "best"** (**already decided**: Find a window has no ranking and no best; the classic list said "the
-  most this week", `mostWords`).
+- **A count, never "best"** (**already decided**: Find a window has no ranking and no best; the classic list counted
+  "the most this week", `mostWords`).
 - **A day's name shows the list for that day**, as the day tabs do; the day shown is tinted. A place's name opens it on
   that day (**new**).
 - **The weather is the named place's**, from the same daily figures as its Conditions (**already decided**: "Air",

@@ -310,10 +310,15 @@ const runs = marks => marks.reduce((out, c) => { const last = out[out.length - 1
 function daysNearHtml(from, name, day) {
   const D = P.daysNear(DATA.spots, from, dates(), miles);
   if (!D) return '';
+  // The figure (12 December 2026, review of #888): the day with the most places at low risk, and "more than any other
+  // day" only when that is true; days that tie are named after "also". With none at low risk within reach on any day the
+  // figure names no day: it says so, then the nearest place at low risk out to FAR_MILES with its day, or that there is none.
   const most = D.days.find(d => d.date === D.most), dayNm = d => P.headDay(d) === 'today' ? 'Today' : P.weekday(d);
-  const same = most ? D.days.filter(d => d.low === most.low && d !== most).map(d => dayNm(d.date)) : [];
-  const fig = most ? `${esc(dayNm(most.date))}<small>${most.low} of ${most.n} at low risk, ${same.length ? `as on ${esc(P.list(same))}` : 'the most'}</small>`
-    : `None at low risk<small>on any of the next ${D.days.length} days</small>`;
+  const places = n => `${n} place${n === 1 ? '' : 's'}`, f = D.farther;
+  const fig = most ? `${esc(dayNm(most.date))}<small>${most.low} of ${places(most.n)} at low risk, ${D.also.length ? `also ${esc(P.list(D.also.map(dayNm)))}` : 'more than any other day'}</small>`
+    : `None at low risk<small>on any of the next ${D.days.length} days</small>`;   // the tile's name above says within how many miles
+  const farther = most || D.miles >= D.far ? '' : f ? `<p class="dn-far">Nearest at low risk: <a href="${link({ id: f.place.id, day: f.date })}">${esc(f.place.name)}</a>, ${esc(f.place.said)}, ${esc(dayWord(f.date))}.</p>`
+    : `<p class="dn-far">No listed place within ${D.far} miles is at low risk on any of these days either.</p>`;
   const row = d => { const on = d.date === day, p = d.place, isToday = P.headDay(d.date) === 'today';
     return `<li class="dn-day${on ? ' on' : ''}${d.date === D.most ? ' most' : ''}"><a class="dn-when" href="${link({ q: route.q, day: d.date })}" data-day="${d.date}"${on ? ' aria-current="true"' : ''} aria-label="Show the list for ${esc(isToday ? 'today' : P.longDate(d.date))}">`
       + `<b>${esc(P.tabName(d.date))}</b>${isToday ? '' : ` ${new Date(d.date + 'T12:00:00').getDate()}`}</a>`
@@ -322,7 +327,7 @@ function daysNearHtml(from, name, day) {
       + (p ? `<span class="dn-first">${d.beyond ? 'Nearest at low risk: ' : ''}<a href="${link({ id: p.id, day: d.date })}">${esc(p.name)}</a>, ${esc(p.said)}${d.weather ? `<span class="dn-wx">${esc(d.weather)}</span>` : ''}</span>` : '')
       + '</li>'; };
   return `<section class="block daysnear" aria-labelledby="dn-h"><h2 id="dn-h" class="fig-k">Within ${D.miles} miles of ${esc(name)}</h2>
-    <p class="fig">${fig}</p><ol class="dn-days">${D.days.map(row).join('')}</ol>
+    <p class="fig">${fig}</p>${farther}<ol class="dn-days">${D.days.map(row).join('')}</ol>
     <p class="meta">Miles in a straight line. Low risk is the forecast for sewage pollution, not a safety check.${D.plain ? ` ${D.plain === 1 ? 'One of these has' : `${D.plain} of these have`} no monitored overflow upstream, so no daily level.` : ''}</p></section>`;
 }
 // Everything under the day control: what was searched for, or a picked area, or the first look.

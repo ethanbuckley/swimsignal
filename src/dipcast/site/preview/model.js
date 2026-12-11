@@ -541,7 +541,12 @@ function daysNear(spots, from, dates, miles = 20) {
       place, beyond: !low.length && !!place, weather: place ? dayWeather(byId.get(place.id), iso) : '' };
   });
   const most = days.reduce((b, d) => (d.low > (b ? b.low : 0) ? d : b), null);
-  return { miles: reach, n: near.length, plain: near.filter(o => placeRow(o.p, dates[0]).cls === 'lv-clear').length, days, most: most ? most.date : null };
+  // `also`: the later days with the same top count. `farther`: with no place at low risk within reach on any day, the
+  // nearest that is at low risk on one of them, out to FAR_MILES, with its first such day; null when there is none.
+  const also = most ? days.filter(d => d !== most && d.low === most.low).map(d => d.date) : [];
+  const farther = most ? null : days.filter(d => d.place).reduce((b, d) => (!b || d.place.km < b.place.km ? { place: d.place, date: d.date } : b), null);
+  return { miles: reach, n: near.length, plain: near.filter(o => placeRow(o.p, dates[0]).cls === 'lv-clear').length, days, most: most ? most.date : null,
+    also, farther, far: FAR_MILES };
 }
 
 // ------------------------------------------------------------------------------------------------ the waters, for browsing

@@ -44,11 +44,46 @@ test('each day counts the places within reach at low risk, names the nearest, an
   assert.equal(D.days[1].weather, 'High 7°, wind 11 km/h, light 08:17 to 15:45', "that place's own weather that day");
   // None within 20 miles: the nearest at low risk out to 40 miles is named, and said to be beyond the reach.
   assert.equal(D.days[0].place.id, 'far'); assert.equal(D.days[0].beyond, true); assert.equal(D.days[1].beyond, false);
-  // The first day with the most at low risk.
-  assert.equal(D.most, DAYS[1]);
+  // The first day with the most at low risk, alone: no other day ties it, and nothing farther is named.
+  assert.equal(D.most, DAYS[1]); assert.deepEqual(D.also, []); assert.equal(D.farther, null);
   // A day's marks are its places' levels, low first.
   assert.deepEqual(D.days[2].marks, ['lv-moderate', 'lv-high']);
   assert.deepEqual(D.days[3].marks, ['lv-low', 'lv-high']);
+});
+
+test('days that share the top count: the first is the figure, the rest are named after it', () => {
+  const spots = [spot('a', 0.1, ['high', 'low', 'high', 'low']), spot('b', 0.15, ['high', 'low', 'high', 'low']), spot('c', 0.2, ['low', 'high', 'high', 'high'])];
+  M.prepare({generated_at: GEN, build: {}, spots}, NOW);
+  const D = M.daysNear(spots, LEEDS, DAYS, 20);
+  assert.deepEqual(D.days.map(d => d.low), [1, 2, 0, 2]);
+  assert.equal(D.most, DAYS[1], 'Saturday, the first of the two with two');
+  assert.deepEqual(D.also, [DAYS[3]], 'Monday ties it');
+  assert.equal(D.farther, null);
+  // Three days on one count: the first, then the other two.
+  const flat = [spot('x', 0.1, ['low', 'low', 'low', 'high'])];
+  M.prepare({generated_at: GEN, build: {}, spots: flat}, NOW);
+  const F = M.daysNear(flat, LEEDS, DAYS, 20);
+  assert.equal(F.most, DAYS[0]); assert.deepEqual(F.also, [DAYS[1], DAYS[2]]);
+});
+
+test('no place at low risk within reach on any day: no day is the figure, and the nearest farther out is named with its day', () => {
+  // Within 20 miles, never low; at about 28 miles, low on Sunday; at about 35 miles, low on Saturday. The nearer is named.
+  const spots = [spot('raised', 0.1, ['high', 'high', 'moderate', 'high']), spot('sunday', 0.4, ['high', 'high', 'low', 'high']), spot('saturday', 0.5, ['high', 'low', 'high', 'high'])];
+  M.prepare({generated_at: GEN, build: {}, spots}, NOW);
+  const D = M.daysNear(spots, LEEDS, DAYS, 20);
+  assert.equal(D.most, null); assert.deepEqual(D.also, []);
+  assert.equal(D.farther.place.id, 'sunday'); assert.equal(D.farther.date, DAYS[2]);
+  assert.match(D.farther.place.said, /^2\d miles north$/);
+  // Nothing at low risk within 40 miles either: none named.
+  const none = [spot('raised', 0.1, ['high', 'high', 'high', 'high']), spot('beyond', 0.7, ['low', 'low', 'low', 'low'])];   // about 48 miles
+  M.prepare({generated_at: GEN, build: {}, spots: none}, NOW);
+  const N = M.daysNear(none, LEEDS, DAYS, 20);
+  assert.equal(N.most, null); assert.equal(N.farther, null); assert.equal(N.miles, 20); assert.equal(N.far, 40);
+  // The reach already at 40 miles: nothing farther is looked for.
+  const wide = [spot('thirty', 0.45, ['high', 'high', 'high', 'high'])];
+  M.prepare({generated_at: GEN, build: {}, spots: wide}, NOW);
+  const W = M.daysNear(wide, LEEDS, DAYS, 20);
+  assert.equal(W.miles, 40); assert.equal(W.most, null); assert.equal(W.farther, null);
 });
 
 test('a place with no daily level, or under official advice restricting swimming, is never counted low', () => {
@@ -91,6 +126,13 @@ test('the page draws the tile over the places near a town and near you, with its
   assert.match(fn, /no monitored overflow upstream, so no daily level/);
   assert.match(fn, /class="dn-bar" aria-hidden="true"/, 'the bar is a glance: the words carry the count');
   assert.match(fn, /data-day="\$\{d\.date\}"/, "a day's name shows the list for that day");
+  // The figure's line: "1 of 5 places at low risk, more than any other day"; on a tie "also Monday"; with none, no day.
+  assert.match(fn, /\$\{most\.low\} of \$\{places\(most\.n\)\} at low risk, \$\{D\.also\.length \? `also \$\{esc\(P\.list\(D\.also\.map\(dayNm\)\)\)\}` : 'more than any other day'\}/);
+  assert.match(fn, /: `None at low risk<small>on any of the next \$\{D\.days\.length\} days<\/small>`/);
+  assert.match(fn, /Nearest at low risk: <a href="\$\{link\(\{ id: f\.place\.id, day: f\.date \}\)\}">\$\{esc\(f\.place\.name\)\}<\/a>, \$\{esc\(f\.place\.said\)\}, \$\{esc\(dayWord\(f\.date\)\)\}\./);
+  assert.match(fn, /No listed place within \$\{D\.far\} miles is at low risk on any of these days either\./);
+  assert.match(fn, /const farther = most \|\| D\.miles >= D\.far \? ''/, 'nothing farther is said while a day has one, or when the reach is already 40 miles');
+  assert.doesNotMatch(fn, /the most</, 'the old line is gone');
   assert.doesNotMatch(fn, /\bsafe\b(?! check)|\bclean\b|\bbest\b/i);
   assert.doesNotMatch(fn, /—/);
   // Another town's beaches are not measured against the first town (Leeds found Leedstown's beaches first).
