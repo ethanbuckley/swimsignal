@@ -508,6 +508,42 @@ function nearestLower(spots, s, iso, miles, l) {
   return F.low.concat(F.lowerThan ? F.moderate : []).filter(r => r.km <= FAR_MILES * KM_PER_MILE).sort((a, b) => a.km - b.km)[0] || null;
 }
 
+// ------------------------------------------------------------------------------------------------ the days near a point
+// "When can I swim near here?" (11 December 2026; docs/USEFUL-IDEAS-2026-12.md): for each day the forecast covers, how
+// many of the listed places within reach of a town, a postcode or where you are are at low risk, the nearest of them,
+// and that place's weather on the day. Within `miles`; where no listed place is that near, within FAR_MILES. A day with
+// none at low risk within reach names the nearest place that is, out to FAR_MILES, as a place's page does (nextSteps,
+// nearestLower). Low is placeRow's group, so official advice restricting swimming is never low, and nor is a place with
+// no daily level. A day's marks are its places' levels, low first, so they read as a stack; the words carry the count.
+// `most` is the first day with the most places at low risk, or null when no day has one. Null with no place in reach.
+const DN_ORDER = ['lv-low', 'lv-moderate', 'lv-high', 'lv-veryhigh', 'lv-clear', 'lv-none'];
+const dnRank = c => { const i = DN_ORDER.indexOf(c); return i < 0 ? DN_ORDER.length : i; };
+function dayWeather(p, iso) {
+  const w = ((p && p.weather) || {}).days, d = Array.isArray(w) ? w.find(x => x.date === iso) : null;
+  if (!d) return '';
+  const parts = [];
+  if (!isNil(d.tmax)) parts.push(`High ${d.tmax}°`);
+  if (!isNil(d.wind_kmh)) parts.push(`wind ${d.wind_kmh} km/h`);
+  if (d.sunrise && d.sunset) parts.push(`light ${d.sunrise} to ${d.sunset}`);
+  return parts.join(', ');
+}
+function daysNear(spots, from, dates, miles = 20) {
+  if (!from || !Number.isFinite(from.lat) || !Number.isFinite(from.lon) || !Array.isArray(dates) || !dates.length) return null;
+  const at = spots.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon)).map(p => ({ p, km: kmBetween(from, p) })).sort((a, b) => a.km - b.km);
+  let reach = miles, near = at.filter(o => o.km <= reach * KM_PER_MILE);
+  if (!near.length && reach < FAR_MILES) { reach = FAR_MILES; near = at.filter(o => o.km <= reach * KM_PER_MILE); }
+  if (!near.length) return null;
+  const far = at.filter(o => o.km <= FAR_MILES * KM_PER_MILE), byId = new Map(at.map(o => [o.p.id, o.p]));
+  const days = dates.map(iso => {
+    const rows = near.map(o => placeRow(o.p, iso, from)), low = rows.filter(r => r.group === 'low');
+    const place = low[0] || (reach < FAR_MILES ? far.slice(near.length).map(o => placeRow(o.p, iso, from)).find(r => r.group === 'low') || null : null);
+    return { date: iso, n: rows.length, low: low.length, marks: rows.map(r => r.cls).sort((a, b) => dnRank(a) - dnRank(b)),
+      place, beyond: !low.length && !!place, weather: place ? dayWeather(byId.get(place.id), iso) : '' };
+  });
+  const most = days.reduce((b, d) => (d.low > (b ? b.low : 0) ? d : b), null);
+  return { miles: reach, n: near.length, plain: near.filter(o => placeRow(o.p, dates[0]).cls === 'lv-clear').length, days, most: most ? most.date : null };
+}
+
 // ------------------------------------------------------------------------------------------------ the waters, for browsing
 // The listed places of one area, grouped by their water: a river's places in order from the top of the river down
 // (from each place's `downstream` list), a lake's together, and the rest one by one.
@@ -556,7 +592,10 @@ function postcodeKeys(q) {
 function findTowns(places, q, max = 2) {
   const f = fold(q).trim();
   if (f.length < 3 || !Array.isArray(places)) return [];
-  const hit = places.filter(p => fold(p[0]).startsWith(f));
+  // A name typed in full finds that town alone: "Leeds" found Leedstown too, in Cornwall, and its beaches were listed
+  // above the places near Leeds (11 December 2026). Two towns of one name ("St Ives, Dorset", "St Ives, Cornwall") are
+  // not typed in full, so both are still found.
+  const exact = places.filter(p => fold(p[0]) === f), hit = exact.length ? exact : places.filter(p => fold(p[0]).startsWith(f));
   return hit.sort((a, b) => (fold(a[0]) === f ? 0 : 1) - (fold(b[0]) === f ? 0 : 1) || a[0].length - b[0].length).slice(0, max).map(p => ({ name: p[0], lat: p[1], lon: p[2] }));
 }
 // Bathing waters outside the forecast (water/index.json: [name, id, where]) whose name holds every word typed, a name
@@ -683,7 +722,7 @@ function queryFor(r) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, waters, areas, tally, findSpots, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, areas, tally, findSpots, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;
