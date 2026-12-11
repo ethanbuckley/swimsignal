@@ -1445,7 +1445,10 @@ function upstreamSaid(s, day) {
   const L = P.riverLine(s, got && got.up, got && got.detail, DATA.spots, now(), day);
   if (!L.items.length || (!got.up && !got.detail)) return 'The overflows upstream could not be read just now.';
   // The river as one line: this place at its right-hand end, each overflow a ring at its distance, a discharging one filled.
-  const ov = L.items.filter(i => i.kind === 'overflow'), far = Math.max(1, ...ov.map(o => o.km || 0));
+  // A discharging one is drawn last, so it is on top (11 December 2026): at Luss Bay three Strathblane overflows sit at
+  // one distance, and the two not discharging, drawn after it, hid the filled ring under "1 discharging now".
+  const ring = L.items.filter(i => i.kind === 'overflow'), ov = [...ring.filter(o => o.mark !== 'spilling'), ...ring.filter(o => o.mark === 'spilling')];
+  const far = Math.max(1, ...ov.map(o => o.km || 0));
   const dots = `<span class="mini-river" aria-hidden="true">${ov.map(o => `<i class="mr-${o.mark}" style="left:${(92 - (o.km || 0) / far * 90).toFixed(1)}%"></i>`).join('')}<i class="mr-here"></i></span>`;
   return `<span class="fig-k">${L.total === 1 ? 'One monitored storm overflow' : `${L.total} monitored storm overflows`} within ${L.reach} km</span>`
     + `<span class="fig${L.spilling ? ' lv-veryhigh' : ''}">${L.spilling ? `${L.spilling} discharging now` : 'None discharging now'}</span>${dots}`;
