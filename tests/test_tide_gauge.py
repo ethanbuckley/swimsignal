@@ -53,7 +53,7 @@ def test_low_water_only_where_it_passed():
 def test_times_move_by_the_gauges_own_offset_and_round_to_five_minutes():
     g = _gauge("Dover")
     days = tg.times(g, ("high", "low"), date(2026, 12, 8))
-    assert [d for d, _ in days] == [date(2026, 12, 8), date(2026, 12, 9), date(2026, 12, 10)]   # the third is hidden until needed
+    assert [d for d, _ in days] == [date(2026, 12, 8 + i) for i in range(6)]   # the sixth is hidden until needed
     for d, found in days:
         assert 1 <= len(found["high"]) <= 2 and 1 <= len(found["low"]) <= 2
         assert all(t.minute % 5 == 0 and t.date() == d for k in found for t in found[k])
@@ -70,8 +70,10 @@ def test_the_section_says_the_gauge_not_the_beach_and_never_safe():
     assert "At the Dover tide gauge, under a mile north of this beach. These are the gauge's times, not this beach's." in html
     assert '<li data-day="2026-12-08">Tue 8 Dec: high water about ' in html and '<li data-day="2026-12-09">Wed 9 Dec: ' in html
     assert "low water about" in html
-    # A third day, hidden: the page's script shows it once the first has passed (water_pages.DAY_SCRIPT).
-    assert '<li data-day="2026-12-10" hidden>Thu 10 Dec: ' in html and '<ul class="lines" data-days="2">' in html
+    # Five days shown (days 3 to 5 checked 12 Dec 2026, docs/tide-times/leads.json), and a sixth, hidden: the page's
+    # script shows it once the first has passed (water_pages.DAY_SCRIPT).
+    assert '<li data-day="2026-12-12">Sat 12 Dec: ' in html and '<ul class="lines" data-days="5">' in html
+    assert '<li data-day="2026-12-13" hidden>Sun 13 Dec: ' in html
     assert "held at only half of them" in html and "Tide only" in html and "says nothing about whether to swim" in html
     assert "Open Government Licence" in html and "10.48670/moi-00054" in html
     assert "safe" not in html.lower()
@@ -96,3 +98,22 @@ def test_the_water_page_puts_it_before_the_tides_stream_only_at_a_beach_with_a_s
         assert page.index('id="tide-times"') < page.index('id="tide"')
     assert "tide-times" not in water_pages.body("england", {**site, "id": "no-fit"}, snapshot, at=at, now=NOW)
     assert "tide-times" not in water_pages.body("england", site, snapshot, now=NOW)      # no position: no gauge
+
+
+def test_a_days_times_do_not_depend_on_the_day_they_are_worked_out():
+    """Why days 3 to 5 could be checked like days 1 and 2: the sum has no issue time in it, only the day shown."""
+    g = _gauge("Dover")
+    early = dict(tg.times(g, ("high", "low"), date(2026, 12, 8)))
+    late = dict(tg.times(g, ("high", "low"), date(2026, 12, 12)))
+    assert early[date(2026, 12, 12)] == late[date(2026, 12, 12)] and early[date(2026, 12, 13)] == late[date(2026, 12, 13)]
+
+
+def test_days_3_to_5_met_the_same_bar_as_days_1_and_2():
+    """docs/tide-times/leads.json (scripts/tide_times/leads.py): the shown gauges on tide-v2's unseen days, by lead."""
+    doc = json.loads((Path(__file__).resolve().parents[1] / "docs" / "tide-times" / "leads.json").read_text())
+    for lead in "01234":
+        r = doc["gap_days"][lead]
+        assert r["gauges_pass_high"] == [47, 47] and r["gauges_pass_low"] == [46, 46], lead
+        assert r["high"]["median_abs_min"] <= 15 and r["high"]["p90_abs_min"] <= 30, lead
+        f = doc["fresh_days"][lead]
+        assert f["high"]["median_abs_min"] <= 15 and f["high"]["p90_abs_min"] <= 30, lead
