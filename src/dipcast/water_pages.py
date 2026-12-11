@@ -36,6 +36,27 @@ EXPIRY_SCRIPT = ("<script>for (const a of document.querySelectorAll('[data-advic
                  "if (Date.now() >= Date.parse(a.dataset.adviceExpires)) "
                  "a.textContent = 'This EA advice has expired; check the official profile';</script>")
 
+# The tide rows (tide_gauge.section) and the sea temperature (sea_temp.day_data) are written from the build's day. From
+# midnight until the next build that day has passed: the rows before the reader's own day go, the hidden next row shows,
+# and the sea line is said again from the reader's day, as the swimmer pages move a spot's days (levels.js, readerDay).
+# Where every row has passed (a page many days old), the dated rows stay as written (11 December 2026).
+DAY_SCRIPT = """<script>(() => {
+  const n = new Date(), today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+  for (const ul of document.querySelectorAll('ul[data-days]')) {
+    const rows = [...ul.querySelectorAll('li[data-day]')], kept = rows.filter(li => li.dataset.day >= today);
+    if (!kept.length || kept.length === rows.length) continue;
+    rows.forEach(li => { if (li.dataset.day < today) li.remove(); });
+    kept.forEach((li, i) => { li.hidden = i >= +ul.dataset.days; });
+  }
+  const day = (iso, o) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', o);
+  for (const el of document.querySelectorAll('[data-sea]')) {
+    const s = JSON.parse(el.dataset.sea), days = s.days.filter(x => x[0] >= today);
+    if (!days.length || days.length === s.days.length) continue;
+    el.textContent = `Sea about ${days[0][1]} °C on ${day(days[0][0], { weekday: 'short', day: 'numeric', month: 'short' })} ${s.what}`
+      + (days.length > 1 ? ` Next days: ${days.slice(1).map(x => `${day(x[0], { weekday: 'short' })} ${x[1]} °C`).join(', ')}.` : '') + ` ${s.note}`;
+  }
+})();</script>"""
+
 # Each directory: its name on the page, the agency in short and in full, what its official page is called, the key
 # of that page's address in a site, and the coverage page's fold that lists it.
 NATIONS = {
@@ -481,7 +502,8 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
              "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url)) if root else "",
              "script": (EXPIRY_SCRIPT if "data-advice-expires" in main else "")
-             + (tide_stream.SCRIPT if "data-ts=" in main else "") + (water_tiles.SCRIPT if tiled else "")}
+             + (tide_stream.SCRIPT if "data-ts=" in main else "")
+             + (DAY_SCRIPT if "data-day=" in main or "data-sea=" in main else "") + (water_tiles.SCRIPT if tiled else "")}
     html = template if template is not None else TEMPLATE.read_text()
     missing = set(SLOT.findall(html)) - slots.keys()
     if missing:

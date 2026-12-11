@@ -53,7 +53,7 @@ def test_low_water_only_where_it_passed():
 def test_times_move_by_the_gauges_own_offset_and_round_to_five_minutes():
     g = _gauge("Dover")
     days = tg.times(g, ("high", "low"), date(2026, 12, 8))
-    assert [d for d, _ in days] == [date(2026, 12, 8), date(2026, 12, 9)]
+    assert [d for d, _ in days] == [date(2026, 12, 8), date(2026, 12, 9), date(2026, 12, 10)]   # the third is hidden until needed
     for d, found in days:
         assert 1 <= len(found["high"]) <= 2 and 1 <= len(found["low"]) <= 2
         assert all(t.minute % 5 == 0 and t.date() == d for k in found for t in found[k])
@@ -68,7 +68,10 @@ def test_the_section_says_the_gauge_not_the_beach_and_never_safe():
     html = "\n".join(tg.section(c, "under a mile north", "england", NOW))
     assert '<h2 id="tide-times">Tide times at the nearest gauge</h2>' in html
     assert "At the Dover tide gauge, under a mile north of this beach. These are the gauge's times, not this beach's." in html
-    assert "<li>Tue 8 Dec: high water about " in html and "<li>Wed 9 Dec: " in html and "low water about" in html
+    assert '<li data-day="2026-12-08">Tue 8 Dec: high water about ' in html and '<li data-day="2026-12-09">Wed 9 Dec: ' in html
+    assert "low water about" in html
+    # A third day, hidden: the page's script shows it once the first has passed (water_pages.DAY_SCRIPT).
+    assert '<li data-day="2026-12-10" hidden>Thu 10 Dec: ' in html and '<ul class="lines" data-days="2">' in html
     assert "held at only half of them" in html and "Tide only" in html and "says nothing about whether to swim" in html
     assert "Open Government Licence" in html and "10.48670/moi-00054" in html
     assert "safe" not in html.lower()
