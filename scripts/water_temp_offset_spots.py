@@ -1,6 +1,7 @@
 """WATER-TEMP-SUMMER spot identity check: the river spots within 50 m of a C1 offset point, with the EA point's label,
 type, purposes, grid reference and years, read from the cached EA pages (offline). Record: docs/WATER-TEMP-SUMMER-2026-12.md."""
-import glob, json, sys
+import glob
+import sys
 import numpy as np
 import pandas as pd
 W = str(__import__('pathlib').Path(__file__).resolve().parents[1]) + '/'
