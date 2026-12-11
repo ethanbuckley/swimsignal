@@ -5695,6 +5695,38 @@ Checked: three pages rebuilt from the live build of 10 December (Swanpool, neare
 Exmouth, units at the beach), at 375 px and 1,440 px in headless Chrome. Not checked: Scottish and Northern Irish
 pages by eye, Safari, a screen reader.
 
+## Wave buoy readings on a beach's page (11 December 2026)
+
+An English or Welsh beach's water page gets "Waves at the nearest buoy": the latest half hour measured at the nearest
+Cefas WaveNet buoy, when one is within 25 km. `src/dipcast/wavenet.py`; the reasons for each number are in its opening
+note and in [DATA-SOURCES-2026-12](DATA-SOURCES-2026-12.md).
+
+- **The block** (**new**), after Lifeguards and before the tide times. It leads with the figures in bold: "Waves about
+  1.3 m, every 7 seconds; sea 11.5 °C." Then the buoy by name, its distance in miles and a compass point (**already
+  decided**: `miles_said`, as the tide times and Lifeguards say it) and the half hour it measured, in UK time.
+- **The buoy's sea, not the beach's** (**new**, the rule the tide times set for a gauge: **already decided**, "Tide
+  times at the nearest gauge"). The note says a bay, a pier or a harbour can be much calmer and the shallows warmer or
+  colder, that the height is the significant wave height in plain words, that the readings are live and not fully
+  checked, and that it says nothing about whether to swim. No level, no colour, no verdict.
+- **25 km** (**new**): 66 English and Welsh sampling points, each in the buoy's own bay or channel (Poole Bay and
+  Christchurch Bay, Swansea Bay and Gower, Sefton and Wirral, Thanet, Hastings, Southwold). The next buoys out are
+  offshore stations in open sea, 38 km or more from any beach.
+- **Three hours, then nothing** (**new**). At the build, and again in the reader's browser by a two-line script, since
+  a page can wait hours for its next build. In the feed's 48 hours on 11 Dec 2026, wave height three hours on was
+  within 27% of a reading nine times in ten, and within 44% after six hours. A feed that is down shows nothing; an old
+  reading is never shown as the latest.
+- **One block** (**new**): one `<section id="waves">` holding its heading, figures, note and credit, so it can move
+  whole. **When beach pages become tiles in the app look, this should be a tile leading with the wave height**
+  ("1.3 m"), with the period, sea temperature, buoy and time as its line, and the note in its sheet (**already
+  decided**: "Every tile leads with a figure", 9 December 2026).
+- **Credit** in the block and in Terms' data credits: Cefas WaveNet, © Crown copyright, Open Government Licence v3.0,
+  as the holding's metadata asks.
+
+Checked: three pages rebuilt from the live build of 10 December with the feed read at 01:07 UTC on 11 December
+(Bournemouth Pier and Poole Bay; Formby and Liverpool Bay; Bracelet Bay and Scarweather), at 375 px and 1,440 px in
+headless Chrome; the block gone with the browser's clock moved four hours on. Not checked: Safari, a screen reader,
+a reader with scripts off (they see the reading with its time and date).
+
 ## The Lab's covers on a place's page, and exhibits 5 and 6 on it (11 December 2026)
 
 Follows "The Research Lab on a place's page, and the places on the Lab (11 December 2026)" above.

@@ -5994,6 +5994,11 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     where = {w["id"]: water_pages.position(n, w, points) for n, w, _ in water_pages.waters(directories)}
     placed = [(w["id"], w["name"], where[w["id"]]) for _, w, _ in water_pages.waters(directories) if where[w["id"]]]
     # Each water's samples figure, from the committed sample histories (sample_history.py): no request.
+    # The wave buoys' latest readings, one request for every page (wavenet.py); down or off: no section anywhere.
+    from dipcast import wavenet
+    buoys = wavenet.load()
+    if buoys["state"] != "shown":
+        announce(f"Wave buoys {buoys['state']}: no buoy readings on beach pages")
     from dipcast import sample_history as sh
     histories = {}
     for nation, (key, _) in water_pages.HISTORY_KEYS.items():
