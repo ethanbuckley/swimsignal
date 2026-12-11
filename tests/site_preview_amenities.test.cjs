@@ -75,3 +75,36 @@ test('a swimmer\'s unchecked suggestion on parking does not stop the tile', () =
   const f = face(place(spot(), {amenities: AM, guide: {checked: '2026-10-03', facts: [{...fact('parking', 'suggested'), from: 'Sam', on: '2026-09-12'}]}}), 'toilets');
   assert.ok(f, 'the tile is drawn');
 });
+
+// Accessible toilet and parking (docs/DESIGN.md, "Accessible toilets and disabled parking from OpenStreetMap",
+// 11 December 2026): only what is mapped, said as mapped; a gap is never "not accessible".
+const ACC = {...AM, wc: [{name: 'Bridge End', lat: 54.0491, lon: -1.9512, m: 432, wheelchair: 'yes'}],
+  badge: [{name: 'Burnsall Village Hall', lat: 54.0502, lon: -1.952, m: 347, 'capacity:disabled': '4'}],
+  edge: [{what: 'slipway', lat: 54.0499, lon: -1.9501, m: 60, wheelchair: 'limited'}]};
+const accSheet = html => { const m = html.match(/data-sec="access"[\s\S]*?<div class="sec-body">([\s\S]*?)<\/section>/); return m ? m[1] : null; };
+
+test('the access tile leads with the nearest accessible toilet, then disabled parking', () => {
+  assert.equal(words(face(place(spot(), {amenities: ACC}), 'access')),
+    'Accessible toilet 430 m Disabled parking 350 m: 4 disabled spaces. As mapped, not checked.');
+});
+
+test('with only disabled parking mapped, it leads and the face says no accessible toilet is mapped', () => {
+  const f = face(place(spot(), {amenities: {...ACC, wc: [], badge: [{lat: 54.05, lon: -1.95, m: 120, bay: true}]}}), 'access');
+  assert.equal(words(f), 'Disabled parking 120 m A disabled bay. No accessible toilet mapped within 1 km. As mapped, not checked.');
+});
+
+test('the access sheet lists each with a map link, a slipway\'s tag, the caveat and the credit', () => {
+  const s = words(accSheet(place(spot(), {amenities: ACC})));
+  assert.match(s, /Accessible toilet Bridge End, 430 m, mapped wheelchair accessible\. On a map/);
+  assert.match(s, /Disabled parking Burnsall Village Hall, 350 m, 4 disabled spaces\. On a map/);
+  assert.match(s, /At the water Slipway, 60 m, mapped as partly wheelchair accessible\. On a map/);
+  assert.match(s, /As mapped by volunteers, not checked\. Most toilets and car parks have no access mapped at all/);
+  assert.match(s, /Nothing here says whether the way from the road to the water’s edge is step-free/);
+  assert.match(s, /© OpenStreetMap contributors/);
+  assert.doesNotMatch(s, /\bsafe\b/i);
+});
+
+test('no access tile where none is mapped, even with toilets and parking; a verified guide note does not hide it', () => {
+  assert.equal(face(place(spot(), {amenities: AM}), 'access'), null);
+  assert.ok(face(place(spot(), {amenities: ACC, guide: {checked: '2026-10-03', facts: [fact('parking')]}}), 'access'));
+});
