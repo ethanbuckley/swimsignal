@@ -1,0 +1,34 @@
+{
+ "schema": "swimsignal.tank-spill-frozen",
+ "version": "1.0.0",
+ "model": "tank-v1",
+ "statement": "docs/TANK-SPILL-VARIANT-2026-12.md",
+ "statement_commit": "d67f8cc2",
+ "form": "logit(q) = logit(clip(p, 1e-4, 1-1e-4)) + T * (a + b * z); z = clip((log1p(rain_30d) - m) / s, -3, 3)",
+ "tank_rule": "asset_type in the return of the year before starts 'storm tank at wwtw' (any case)",
+ "comparator": "production spill_model.pkl md5 808da63d + lead_calibration.json md5 9b3cc24c, lead 0",
+ "params": {
+  "a": -0.6113043856537916,
+  "b": 0.693219582366907,
+  "m": 3.9669964202842847,
+  "s": 0.5285893324136162
+ },
+ "reference_tank_v0": {
+  "a": -0.15601375512581683
+ },
+ "training": {
+  "years": [
+   2024,
+   2025
+  ],
+  "companies": "nine, not United Utilities",
+  "rows": 312194,
+  "tank_rows": 84234,
+  "tank_overflows": 312,
+  "tank_spill_days": 3707
+ },
+ "code_sha256": "dc0832d3b992221b8fead156a0b5a83f45d471095acf656e6f4fb3844fbc5d9d",
+ "rows_sha256": "b1a4d6b3283c8994167585b363e3fa9d7489f000450e4453e3a9b2da73de75d5",
+ "inputs_sha256": "9f8604f9bbea29b993deadaf70ca92ae9a08050aaa717a731c58e8269db45065",
+ "rain_digest": "88d15809d95acc1952f39e0a2f8b9d4081c221b4d771da93bbd9268465e0cab5"
+}
