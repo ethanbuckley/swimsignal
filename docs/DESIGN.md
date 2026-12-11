@@ -5758,3 +5758,38 @@ Follows "The Research Lab on a place's page, and the places on the Lab (11 Decem
 Checked: node tests and the Lab and site pytest set, and a copy of the 10 December live build with this branch's page
 code, Lab and place values, at 375 px and 1,440 px in headless Chrome. Not checked: Safari, an iPhone by eye, a screen
 reader.
+
+## The days near a town, on Plan and an area (12 December 2026)
+
+Idea 6 in [USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md). The tile from "The days near a town (11 December 2026)" now shows on
+Plan and on an area's page as well. `daysNearHtml` in `preview/app.js` takes options; the counting is still the one
+`P.daysNear` in `model.js`.
+
+- **On Plan, over the list** (**new**). It counts the places within the plan's distance of its start, of the kind of
+  water chosen. Its name says which: "Within 20 miles of Ambleside", "Lakes within 20 miles of Ambleside", "At any
+  distance from Ambleside". A day's name opens Plan on that day, as Plan's own day strip does. A place's name opens the
+  place on that day. Ambleside at 20 miles on the build of 10 December: "Saturday, 13 of 26 places at low risk, more
+  than any other day".
+- **It replaces Plan's better-day line** (**reversing** the line from "Plan a swim (3 October 2026)" and the live plan's
+  rules, `betterDay` in `plan.js`). That line said "More of these are at low risk Saturday: 15, against 11 today. Show
+  Saturday", and only when another day had at least two more, and a quarter more. The tile answers the same question
+  ("is another day better for these places?") on every day at once, with the count each day and the nearest place.
+  Two answers to one question, one above the other, would disagree whenever the margin rule hid the line. `betterDay`
+  stays in `plan.js` for the live plan; the preview no longer draws it. Its counts differ a little from the tile's:
+  `betterDay` leaves out places under official advice and ones with no daily forecast; the tile counts them in its
+  "of 26" and never counts them as low, the same rule as the home page's tile (**already decided**, "What counts as
+  low" in the 11 December section).
+- **On an area's page, over its waters**, titled "In Yorkshire" (**new**). It counts that area's places only, every one
+  of them. It gives no distances: the area has no start, and a distance from its middle would mean nothing to a reader.
+  Each day names one place at low risk, the one nearest the middle of the area, with its weather there. A day's name
+  shows the area on that day. The area's own count under its name stays ("14 places · 0 at low risk today"); the tile
+  is the five days, the count is the day shown.
+- **The reach.** Plan's distance as chosen; "Any distance" and an area have no limit, so the tile never names a place
+  farther out (**already decided**: "Where the reach is already 40 miles, nothing more is said").
+- **Not changed:** the tile's look, its words, the bar, and what counts as low, all as decided on 11 December.
+
+**Checked** on a copy of the live build of 10 December, 23:08, in headless Chrome at 375 x 812 and 1,440 x 900: Plan
+from Ambleside at 20 miles, all waters, and the Yorkshire area. No page was wider than the screen and there were no
+console errors. `tests/site_preview_days_near_plan_area.test.cjs` draws both with the page's own code (via `PVBuilt`):
+the counts, the kind of water, "Any distance", no distances on an area, the day links, the better-day line gone, and one
+`P.daysNear`. **Not checked:** Safari or an iPhone by eye, a screen reader, a plan started from "where I am".

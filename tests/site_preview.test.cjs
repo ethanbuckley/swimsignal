@@ -286,7 +286,8 @@ test('a plan keeps the live site\'s groups: low risk is never mixed with no dail
   const thu = PLAN.planSpots(spots, {...plan, day: DAYS[2]}, s => M.kmBetween(from, s) / PLAN.MILE_KM);
   assert.ok(M.planRows(thu, DAYS[2], from).find(x => x.key === 'low').rows.some(r => r.id === 'raised'));
   // The page calls the live site's rules, not copies of them.
-  for (const name of ['planSpots', 'planHash', 'readPlan', 'planKept', 'betterDay', 'planAreas']) { assert.equal(typeof PLAN[name], 'function'); assert.match(JS, new RegExp(`\\b${name}\\(`)); }
+  // betterDay is no longer drawn: the days-near tile replaced its line (12 December 2026).
+  for (const name of ['planSpots', 'planHash', 'readPlan', 'planKept', 'planAreas']) { assert.equal(typeof PLAN[name], 'function'); assert.match(JS, new RegExp(`\\b${name}\\(`)); }
 });
 
 test('the map shows each place at its level for the day, and an overflow as the line shows it', () => {
