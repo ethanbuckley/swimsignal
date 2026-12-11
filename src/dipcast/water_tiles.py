@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, coastal, coastal_spills, lifeguards, rain_history, sea_temp, tide_gauge, tide_stream, typical,
+from dipcast import (amenities, coastal, coastal_spills, daylight, lifeguards, rain_history, sea_temp, tide_gauge, tide_stream, typical,
                      water_pages, wavenet)
 
 UK = ZoneInfo("Europe/London")
@@ -190,6 +190,37 @@ def stream_tile(site_id: str, now: datetime) -> str:
     return tile("tide", "The tide's stream", face, _no_head(lines), f' data-where="{escape(where, quote=True)}"')
 
 
+# Days of daylight on the page: the build's day and the four after it, as the tide times' (tide_gauge.SHOWN), and one
+# more, hidden, that the page's day script shows after midnight until the next build.
+LIGHT_SHOWN = 5
+
+
+def daylight_tile(at: tuple[float, float] | None, now: datetime) -> str:
+    """Sunset as the figure, with sunrise and last light, worked out from the water's position and the date (daylight.py):
+    no request. The rows in the sheet follow the reader's day after midnight (water_pages.DAY_SCRIPT), the face by the
+    tiles' script from data-light."""
+    if not at:
+        return ""
+    days = daylight.days(at[0], at[1], now, LIGHT_SHOWN + 1)
+    if not days:
+        return ""
+    d0 = days[0]
+    # No small word beside the figure: "sunset" broke in two beside it in a 375 px tile. The line names it first.
+    face = (_fig(d0["sunset"])
+            + _say(f'Sunset, <span data-today>{_day(date.fromisoformat(d0["date"]))}</span>. Sunrise {d0["sunrise"]}. '
+                   f'Light until about {d0["last"]}.'))
+    rows = "".join(f'<li data-day="{x["date"]}"{" hidden" if i >= LIGHT_SHOWN else ""}>{_day(date.fromisoformat(x["date"]))}: '
+                   f'sunrise {x["sunrise"]}, sunset {x["sunset"]}, {daylight.length_said(x["minutes"])} of daylight. '
+                   f'First light {x["first"]}, last light {x["last"]}.</li>' for i, x in enumerate(days))
+    sheet = [f'<ul class="lines" data-days="{LIGHT_SHOWN}">{rows}</ul>',
+             '<p class="small">Worked out by SwimSignal from where this water is and the date, for a clear, flat horizon '
+             'at sea level. First and last light are when the sun is 6 degrees below the horizon: the sky is light '
+             'enough to see without a torch. Cliffs, hills and cloud make it darker sooner. UK time.</p>']
+    data = " data-light='" + json.dumps([[x["date"], x["sunrise"], x["sunset"], x["last"]] for x in days],
+                                        separators=(",", ":")) + "'"
+    return tile("daylight", "Daylight", face, sheet, data)
+
+
 def rain_tile(site: dict, snapshot: dict) -> str:
     """The rain in the two days to midday at the beach's square, with the past samples by rain in the sheet."""
     r = site.get("rain_now")
@@ -202,6 +233,45 @@ def rain_tile(site: dict, snapshot: dict) -> str:
     said = rain_history.card_lines(site, snapshot) or [escape(rain_history.now_line(site, rule, groups=False) or "")]
     note = rain_history.note(snapshot) if rain_history.card_lines(site, snapshot) else ""
     return tile("rain", "Rain", face, ['<ul class="lines">' + "".join(f"<li>{x}</li>" for x in said if x) + "</ul>", note])
+
+
+# The Research Lab on a beach's page (docs/DESIGN.md, "The Research Lab on a beach's page", 11 December 2026): exhibit
+# 10, rain at the beach, holds every beach's own samples split by the rain in the 2 days before each one, and the
+# coastal C1 test that supports reading them that way. The tile leads with this beach's after-rain count, as a river
+# place's tile leads with its own result (#907). Coast only: the inland lines count over 900 and were not tested.
+LAB_EXHIBIT = "lab/beach-rain/"
+
+
+def lab_has(site: dict) -> bool:
+    """A Research Lab tile here: the beach's past samples after rain are counted, on the coast's line of 500."""
+    h = site.get("rain_history") or {}
+    return h.get("line", 500) == 500 and bool((h.get("after_rain") or {}).get("samples"))
+
+
+def lab_tile(site: dict, snapshot: dict, where: str = "Rain") -> str:
+    """Its face: how many of this beach's past samples after rain were over 500, then the same for 2 dry days. Its
+    sheet: what the figure is, the way into exhibit 10 opened on this beach, and where on the page the full line is
+    (`where`, the tile that holds the past samples by rain): the line itself stays where it was, so it is on the page
+    once."""
+    if not lab_has(site):
+        return ""
+    h, rule = site["rain_history"], {**rain_history.RULE, **((snapshot.get("rain_history") or {}).get("rule") or {})}
+    wet, dry = h["after_rain"], h.get("dry") or {}
+    years = str(h["first_year"]) if h["first_year"] == h["last_year"] else f'{h["first_year"]} to {h["last_year"]}'
+    mm, n = f'{rule["after_rain_mm"]:g}', wet.get("over_500") or 0
+    said = (f'Past E. coli samples here after {mm} mm or more of rain in the 2 days before, {years}.'
+            + (f' After 2 dry days, {dry.get("over_500") or 0} of {dry["samples"]:,}.' if dry.get("samples") else ""))
+    face = _fig(f'{n:,}', f'of {wet["samples"]:,} over 500') + _say(escape(said))
+    what = (f'<p>Of {wet["samples"]:,} past samples here taken after {mm} mm or more of rain in the 2 days before, '
+            f'{"none was" if not n else f"{n:,} was" if n == 1 else f"{n:,} were"} over 500 E. coli per 100 ml. On seasons '
+            'it never saw, a model with rain put past samples in order better than the same model without. That supports '
+            'reading past samples by rain. It is not a chance for today, and not a water test.</p>')
+    href = escape(f'{LAB_EXHIBIT}#bw={site["id"]}', quote=True)
+    route = (f'<p><a href="{href}">Rain at the beach, Research Lab exhibit 10</a>: this beach\'s samples by rain beside '
+             'every other beach\'s, and the test. Exploratory, on data already read.</p>')
+    return tile("lab", "Research Lab", face, [what, route,
+                                              f'<p class="small">The full line, with today\'s rain beside it, is in the '
+                                              f'{escape(where)} tile.</p>'])
 
 
 def overflows_tile(site: dict) -> str:
@@ -245,11 +315,23 @@ def amenities_tile(site_id: str) -> str:
     """Public toilets and car parks within 1 km, from OpenStreetMap (amenities.py): the nearest toilets lead, then the
     nearest car park. Nothing mapped: no tile, since a gap on the map is not a gap on the ground."""
     got = amenities.near("waters", site_id)
-    if not got:
+    if not got or not (got.get("toilets") or got.get("parking")):
         return ""
     label, value, line = amenities.face(got)
     face = _words(f'{escape(label)} {escape(value).replace(" ", "&nbsp;")}') + _say(escape(line))   # "150 m" on one line
     return tile("toilets", "Toilets and parking", face, amenities.sheet(got))
+
+
+def access_tile(site_id: str) -> str:
+    """The nearest accessible toilet and disabled parking within 1 km, as mapped in OpenStreetMap (amenities.py), with
+    any beach or slipway's wheelchair tag in the sheet. Neither mapped: no tile, since most places carry no tag."""
+    got = amenities.near("waters", site_id)
+    said = amenities.access_face(got) if got else None
+    if not said:
+        return ""
+    label, value, line = said
+    face = _words(f'{escape(label)} {escape(value).replace(" ", "&nbsp;")}') + _say(escape(line))
+    return tile("access", "Accessible toilet and parking", face, amenities.access_sheet(got))
 
 
 def rating_tile(site: dict, snapshot: dict, extra: list[str]) -> str:
@@ -446,11 +528,15 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
         record, latest = rating_tile(site, snapshot, extra), sample_tile(site, snapshot, history, bool(rain))
     else:
         (view, rain, record, latest), spills = other_tiles(nation, site, snapshot, history), ""
+    # The Research Lab tile names the tile that holds the beach's full past-samples-by-rain line: the rain tile, or
+    # without today's rain the last sample's.
+    held = re.search(r'<h2 class="wt-name">(.*?)</h2>', rain or latest or "")
+    lab = lab_tile(site, snapshot, held.group(1) if held else "Last sample")
     out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), high_water_tile(gauge, gauge_far, nation, now),
-           stream_tile(site["id"], now), rain, spills,
+           stream_tile(site["id"], now), daylight_tile(at, now), rain, spills,
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
-           amenities_tile(site["id"]),
-           record, latest]
+           amenities_tile(site["id"]), access_tile(site["id"]),
+           record, latest, lab]
     return view, '<div class="wt-grid">\n' + "\n".join(x for x in out if x) + "\n</div>"
 
 
@@ -497,14 +583,14 @@ def credits_seen(grid: str) -> list[str]:
     if 'id="lifeguards"' in grid:
         out.append('<p class="small">RNLI lifeguard units: contains Open Data licensed under the '
                    f'<a href="{lifeguards.LICENCE}">GIS Open Data Licence</a>.</p>')
-    if 'id="toilets"' in grid:
+    if 'id="toilets"' in grid or 'id="access"' in grid:
         out.append(f'<p class="small">Toilets and car parks: <a href="{amenities.COPYRIGHT}">{amenities.CREDIT}</a>, '
                    f'<a href="{amenities.ODBL}">ODbL</a>.</p>')
     return out
 
 
 # The tiles' script: a button for each tile's name, one sheet open at a time (Escape, Close and a tap outside shut it,
-# and focus goes back to the tile), the day's sea temperature, the next high water and the tide's stream on the
+# and focus goes back to the tile; focus that leaves the sheet, Tab past its last control, shuts it too), the day's sea temperature, the next high water and the tide's stream on the
 # reader's clock, and a tile named in the address opened. Times are UK time, as the page's are.
 SCRIPT = """<script>(() => {
   const tiles = [...document.querySelectorAll('section.wt')]; if (!tiles.length) return;
@@ -528,6 +614,8 @@ SCRIPT = """<script>(() => {
     if (open && (e.target.closest('.sheet-x') || !e.target.closest('.wt-body'))) { const r = shut(); if (r) r.focus(); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { const r = shut(); if (r) r.focus(); } });
+  document.addEventListener('focusin', e => { const t = e.target; if (!open || !t || t === open) return;
+    const own = open.querySelector('.wt-h'); if (t === own ? t.matches(':focus-visible') : !open.contains(t)) shut(); });
   const sea = document.getElementById('sea');
   if (sea && sea.dataset.seaDays) { const d = JSON.parse(sea.dataset.seaDays).find(x => x[0] === today);
     if (d) { sea.querySelector('.fig').textContent = d[1] + ' \\u00b0C'; sea.querySelector('[data-today]').textContent = 'Today';
@@ -544,6 +632,10 @@ SCRIPT = """<script>(() => {
       f.classList.toggle('words', still); f.innerHTML = still ? 'Hardly moving' : (s * 2.2369).toFixed(1) + '<small>mph</small>';
       tt.querySelector('.say').textContent = still ? 'Now, ' + tt.dataset.where + ' off this beach.'
         : 'Moving ' + P[Math.round(d.b[i] / 45) % 8] + ' now, ' + (s * 1.9438).toFixed(1) + ' knots, ' + tt.dataset.where + ' off.'; } }
+  const dl = document.getElementById('daylight');
+  if (dl && dl.dataset.light) { const d = JSON.parse(dl.dataset.light).find(x => x[0] === today);
+    if (d) { dl.querySelector('.fig').firstChild.textContent = d[2];
+      dl.querySelector('.say').textContent = 'Sunset today. Sunrise ' + d[1] + '. Light until about ' + d[3] + '.'; } }
   const byHash = () => { const named = location.hash && document.getElementById(location.hash.slice(1));
     if (named && named.matches('section.wt')) show(named); };
   byHash(); addEventListener('hashchange', byHash);

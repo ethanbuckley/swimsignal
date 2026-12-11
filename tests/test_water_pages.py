@@ -5,6 +5,7 @@ import copy
 import json
 import re
 import sys
+from datetime import UTC, datetime
 from html import unescape
 from pathlib import Path
 
@@ -25,9 +26,20 @@ LEVEL_WORDS = re.compile(r"\b(low|moderate|high|very high|higher|lower) risk\b|\
 
 
 @pytest.fixture(autouse=True)
-def no_buoy_feed(monkeypatch):
+def no_buoy_feed(monkeypatch, tmp_path_factory):
     # write_water_pages reads the wave buoy feed once (wavenet.load): never over the network in a test.
     monkeypatch.setenv("DIPCAST_WAVENET", "off")
+    # Its share cards are kept in the cache (water_cards.py): a test's, never the checkout's.
+    monkeypatch.setattr(bs.config, "CACHE", tmp_path_factory.mktemp("cache"))
+
+
+def test_each_page_names_its_own_share_card_and_the_card_exists(tmp_path, directories):
+    ids = bs.write_water_pages(tmp_path, directories, root=SITE)
+    for i in ids:
+        html = (tmp_path / "water" / i / "index.html").read_text()
+        src = re.search(rf'<meta property="og:image" content="{SITE}(cards/water/[^"?]+\.png)\?v=[0-9a-f]+">', html)
+        assert src and (tmp_path / src.group(1)).exists(), i
+        assert "icons/og.png" not in html, i
 
 
 @pytest.fixture
@@ -67,7 +79,7 @@ def test_no_page_reads_as_a_forecast(tmp_path, directories):
         assert not re.search(r'class="[^"]*\b(lv|level|risk)[-\w]*"', main), site["id"]   # no level colour either
         assert "does not endorse SwimSignal" in main                                    # the source's credit
         if nation == "ireland" and not site["designated"]:   # a water with no rating is not called a bathing water
-            assert "Monitored water in" in main and "<title>" + site["name"].replace("&", "&amp;") + ": water samples" in html
+            assert "Monitored water in" in main and "<title>" + site["name"].replace("&", "&amp;") + ": water quality samples" in html
         assert water_pages.NATIONS[nation]["place"] in main
 
 
@@ -122,15 +134,78 @@ def test_the_head_names_the_water_for_a_search_and_gives_no_level(tmp_path, dire
     bs.write_water_pages(tmp_path, directories, root=SITE)
     for nation, site, _ in water_pages.waters(directories):
         head = (tmp_path / "water" / site["id"] / "index.html").read_text().split("</head>")[0]
+        title = unescape(re.search(r"<title>(.*?)</title>", head).group(1))
         desc = unescape(re.search(r'<meta name="description" content="([^"]*)"', head).group(1))
-        assert desc.startswith(site["name"]) and desc.endswith("Not a forecast and not a water test.")
-        assert not LEVEL_WORDS.search(desc)
+        assert title.startswith(f'{site["name"]}: ') and "water quality" in title
+        assert desc.startswith(f'{site["name"]}: ') and len(desc) <= water_pages.DESCRIPTION_MAX
+        assert desc.endswith(" Not a forecast.")   # every one (4 December 2026)
+        assert not LEVEL_WORDS.search(title + desc) and not re.search(r"\bsafe", title + desc, re.I)
         ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', head, re.S).group(1))
-        assert ld["@type"] == "Place" and ld["name"] == site["name"] and ld["url"] == f"{SITE}water/{site['id']}/"
-        assert ld["sameAs"].startswith("https://") and ("geo" in ld) == ("lat" in site)
-        assert not re.search(r"rating|risk|excellent|good|poor", json.dumps(ld), re.I)   # the Place holds no rating and no level
+        place, page = ld["@graph"]
+        assert place["@type"] == water_pages.place_type(site) and place["name"] == site["name"]
+        assert place["url"] == page["url"] == page["@id"] == f"{SITE}water/{site['id']}/"
+        assert place["sameAs"].startswith("https://") and ("lat" not in site or "geo" in place)
+        assert page["@type"] == "WebPage" and page["about"] == {"@id": place["@id"]} and page["dateModified"]
+        # No rating, no level and no figure: nothing a reader could take for a measurement of today's water.
+        assert not re.search(r"rating|risk|excellent|good|poor|°C|safe", json.dumps(ld, ensure_ascii=False), re.I)
     aberdeen = (tmp_path / "water" / "sepa-233616" / "index.html").read_text()
-    assert "<title>Aberdeen bathing water: rating · SwimSignal</title>" in aberdeen
+    assert "<title>Aberdeen: bathing water quality · SwimSignal</title>" in aberdeen
+    assert '"@type":"Beach"' in aberdeen
+    assert '"@type":"LakeBodyOfWater"' in (tmp_path / "water" / "ukl2201-36040" / "index.html").read_text()
+
+
+NOW = datetime(2026, 12, 11, 20, 0, tzinfo=UTC)
+
+
+def test_the_description_leads_with_the_figures_a_searcher_wants(directories):
+    # Each fact with its date and whose it is, most wanted first, within 155 characters.
+    by_id = {s["id"]: (n, s, snap) for n, s, snap in water_pages.waters(directories)}
+    n, ainsdale, snap = by_id["ukd5300-41300"]
+    site = {**ainsdale, "sea_temp": {"days": [["2026-12-11", 9], ["2026-12-12", 8]]},
+            "water_temp_est": {"temp_c": 11, "date": "2026-12-11"}}
+    d = water_pages.description(n, site, snap, NOW)
+    assert d.startswith("Ainsdale: bathing water in England. 2025 rating: Sufficient (EA). Last sample ")
+    assert "Sea about 9 °C on 11 Dec (model)." in d and "11 °C" not in d   # the sea model before the air's estimate
+    assert water_pages.title(n, site) == "Ainsdale: bathing water quality and sea temperature"
+    # A figure for another day is left out: the build's own day only.
+    assert "°C" not in water_pages.description(n, site, snap, NOW.replace(day=20))
+    # Without a sea model, the estimate says it is one.
+    est = {**ainsdale, "water_temp_est": {"temp_c": 11, "date": "2026-12-11"}}
+    assert "Water about 11 °C on 11 Dec (estimated)." in water_pages.description(n, est, snap, NOW)
+    assert water_pages.title(n, est) == "Ainsdale: bathing water quality and water temperature"
+    # A long name keeps the title short. The description keeps "Not a forecast." and drops the temperature first,
+    # then the sample's day, then the nation, never the rating or the name.
+    long = {**site, "name": "Weston-super-Mare Uphill Slipway and the Long Beach"}
+    assert water_pages.title(n, long) == f'{long["name"]}: bathing water quality'
+    d = water_pages.description(n, long, snap, NOW)
+    assert len(d) <= 155 and d.endswith(" Not a forecast.") and "°C" not in d and "Last sample" in d
+    longer = {**site, "name": "Weston-super-Mare Uphill Slipway and the Long Sands Beach by the Grand Pier Hotel Car Park"}
+    d = water_pages.description(n, longer, snap, NOW)
+    assert d == f'{longer["name"]}: bathing water. 2025 rating: Sufficient (EA). Not a forecast.'
+    # The Republic names the county, and a restriction in force comes first.
+    n, aille, snap = by_id["IEWEBWC010_0000_0040"]
+    d = water_pages.description(n, {**aille, "season_restriction": True}, snap, NOW)
+    assert d.startswith("Aillebrack/Silverhill Beach: bathing water in Galway, Ireland. Bathing restricted for the whole "
+                        "season (EPA). 2025 rating: Excellent (EPA).")
+    n, tra, snap = by_id["BPNBF120000180001"]
+    assert water_pages.description(n, tra, snap, NOW).startswith("An Trá Mór, Gorumna Island: water the council monitors")
+    assert water_pages.title(n, tra).startswith("An Trá Mór, Gorumna Island: water quality samples")
+    # DAERA: its own words; SEPA: its rating, and no sample, as its list holds none.
+    n, rea, snap = by_id["daera-30203"]
+    assert "DAERA: " in water_pages.description(n, rea, snap, NOW)
+    n, abd, snap = by_id["sepa-233616"]
+    assert water_pages.description(n, abd, snap, NOW) == (
+        "Aberdeen: bathing water in Scotland. 2026 rating: Excellent (SEPA). Not a forecast.")
+
+
+def test_the_structured_data_places_england_and_wales_from_the_sampling_points(directories):
+    # England's and Wales's sites carry no position: the page's `at` (position(), from the sampling points) gives it.
+    n, site, _ = water_pages.waters(directories)[0]
+    url = f"{SITE}water/{site['id']}/"
+    script = water_pages.structured_data(n, site, url, (53.6, -3.05), "T", NOW, SITE)
+    place, page = json.loads(re.search(r">(.*)</script>", script).group(1))["@graph"]
+    assert place["geo"] == {"@type": "GeoCoordinates", "latitude": 53.6, "longitude": -3.05}
+    assert page["dateModified"] == "2026-12-11T20:00+00:00" and page["isPartOf"]["url"] == SITE
 
 
 def test_the_names_file_for_the_search_lists_the_pages_written(tmp_path, directories):

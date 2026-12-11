@@ -85,6 +85,78 @@ def test_a_water_page_tile_has_the_list_the_caveat_and_the_credit(monkeypatch):
     assert any("OpenStreetMap" in x for x in water_tiles.credits_seen(html))
 
 
+def test_the_fetch_keeps_disabled_bays_and_tagged_beaches_and_slipways_only():
+    bay = {"type": "node", "id": 3, "lat": 50.0, "lon": -5.0, "tags": {"amenity": "parking_space", "parking_space": "disabled"}}
+    assert ma.usable(bay)["kind"] == "bay"
+    assert ma.usable({**bay, "tags": {**bay["tags"], "access": "private"}}) is None
+    beach = {"type": "way", "id": 4, "center": {"lat": 50.1, "lon": -5.1}, "tags": {"natural": "beach", "wheelchair": "yes"}}
+    assert ma.usable(beach) == {"kind": "edge", "lat": 50.1, "lon": -5.1, "what": "beach", "wheelchair": "yes"}
+    assert ma.usable({**beach, "tags": {"natural": "beach"}}) is None   # no tag says nothing either way
+    slip = {"type": "node", "id": 5, "lat": 50.0, "lon": -5.0, "tags": {"leisure": "slipway", "wheelchair": "limited"}}
+    assert ma.usable(slip)["what"] == "slipway"
+    assert ma.usable(el("parking", **{"capacity:disabled": "4"}))["capacity:disabled"] == "4"
+    assert (ma.spaces({"capacity:disabled": "4"}), ma.spaces({"capacity:disabled": "yes"}),
+            ma.spaces({"capacity:disabled": "0"}), ma.spaces({})) == (4, True, 0, 0)
+
+
+def test_getting_in_keeps_the_nearest_accessible_toilet_and_disabled_parking_beyond_the_nearest_three():
+    items = {"t1": {"kind": "toilets", "lat": 50.0, "lon": -5.0},
+             "t2": {"kind": "toilets", "lat": 50.003, "lon": -5.0, "wheelchair": "no"},
+             "t3": {"kind": "toilets", "lat": 50.006, "lon": -5.0, "wheelchair": "designated"},
+             "p1": {"kind": "parking", "lat": 50.001, "lon": -5.0, "capacity:disabled": "0"},
+             "p2": {"kind": "parking", "lat": 50.004, "lon": -5.0, "capacity:disabled": "3"},
+             "b1": {"kind": "bay", "lat": 50.008, "lon": -5.0},
+             "e1": {"kind": "edge", "what": "slipway", "lat": 50.002, "lon": -5.0, "wheelchair": "yes"},
+             "e2": {"kind": "edge", "what": "beach", "lat": 50.01, "lon": -5.0, "wheelchair": "yes"}}
+    got = ma.found((50.0, -5.0), items)
+    assert [k for k, _ in got["wc"]] == ["t3"] and [k for k, _ in got["badge"]] == ["p2"]
+    assert [k for k, _ in got["edge"]] == ["e1"]   # the beach is 1.1 km off, past EDGE_M
+
+
+def test_access_only_adds_the_keys_and_leaves_the_toilets_and_car_parks_alone():
+    doc = json.loads(json.dumps(DOC))
+    items = {"n1": {"kind": "toilets", "lat": 50.21, "lon": -5.48, "fee": "no", "wheelchair": "yes"},
+             "w9": {"kind": "parking", "lat": 50.2101, "lon": -5.4801, "capacity:disabled": "2"}}
+    got = ma.merge_access(doc, {"spots": {"wharfe": (50.21, -5.48)}, "waters": {"new": (50.21, -5.48)}}, items)
+    assert got["spots"]["wharfe"]["toilets"] == [["n1", 204]] and got["spots"]["wharfe"]["parking"] == [["w2", 347]]
+    assert got["spots"]["wharfe"]["wc"] == [["n1", 0]] and got["spots"]["wharfe"]["badge"] == [["w9", 13]]
+    assert got["waters"]["new"]["toilets"] == [] and got["waters"]["new"]["wc"] == [["n1", 0]]
+    assert got["items"]["n1"]["wheelchair"] == "yes" and got["items"]["w9"]["capacity:disabled"] == "2"
+    assert got["items"]["w2"]["name"] == "Porthmeor"
+    assert 'nwr[amenity=toilets][wheelchair]' in ma.query(
+        [(50.0, -5.0)], True) and 'nwr[amenity~"^(toilets|parking)$"]' not in ma.query([(50.0, -5.0)], True)
+
+
+ACC = {**DOC, "items": {**DOC["items"],
+                        "n5": {"kind": "toilets", "lat": 50.211, "lon": -5.482, "name": "Harbour", "wheelchair": "yes"},
+                        "n6": {"kind": "bay", "lat": 50.2105, "lon": -5.4805}},
+       "waters": {"ukk3": {**DOC["waters"]["ukk3"], "wc": [["n5", 431]], "badge": [["n6", 118]]},
+                  "only": {"toilets": [], "parking": [], "badge": [["n6", 90]]}}}
+
+
+def test_the_access_face_leads_with_the_accessible_toilet_and_never_says_not_accessible():
+    got = amenities.near("waters", "ukk3", ACC)
+    assert amenities.access_face(got) == ("Accessible toilet", "430 m",
+                                          "Disabled parking 120 m: a disabled bay. As mapped, not checked.")
+    only = amenities.near("waters", "only", ACC)
+    assert amenities.access_face(only) == ("Disabled parking", "90 m", "A disabled bay. No accessible toilet mapped "
+                                           "within 1 km. As mapped, not checked.")
+    assert amenities.access_face(amenities.near("waters", "ukk3", DOC)) is None
+    assert "not accessible" not in " ".join(amenities.access_sheet(got)).replace("not wheelchair accessible", "")
+
+
+def test_a_water_page_gets_the_access_tile_only_where_mapped(monkeypatch):
+    monkeypatch.setattr(amenities, "_held", lambda: ACC)
+    html = water_tiles.access_tile("ukk3")
+    assert '<section class="wt" id="access"' in html and "Accessible toilet and parking" in html
+    assert "Harbour, 430 m, mapped wheelchair accessible." in html and "Disabled parking: 120 m, a disabled bay." in html
+    assert "step-free" in html and "© OpenStreetMap contributors" in html
+    assert water_tiles.access_tile("only").count('id="access"') == 1
+    assert water_tiles.amenities_tile("only") == ""   # no toilets or car park: no toilets tile
+    monkeypatch.setattr(amenities, "_held", lambda: DOC)
+    assert water_tiles.access_tile("ukk3") == ""
+
+
 def test_terms_and_the_data_licence_credit_openstreetmap():
     terms = (REPO / "src" / "dipcast" / "pages" / "terms.html").read_text()
     assert "<b>Public toilets and car parks near a place or a beach.</b>" in terms

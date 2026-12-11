@@ -81,7 +81,7 @@ def pieces(html: str) -> list[str]:
 
 def test_each_tile_leads_with_its_figure_and_one_line():
     t = tiles_of(main_of(page()))
-    assert list(t) == ["sea", "tide-times", "tide", "rain", "overflows", "lifeguards", "toilets", "rating", "samples"]
+    assert list(t) == ["sea", "tide-times", "tide", "daylight", "rain", "overflows", "lifeguards", "toilets", "rating", "samples", "lab"]
     for key, html in t.items():
         face = re.search(r'<p class="wt-face">(.*?)</p>', html, re.S).group(1)
         assert face.startswith('<span class="fig'), key
@@ -259,6 +259,13 @@ def test_the_rain_line_gives_its_day_as_every_other_line_does():
     assert "midday on 10 Dec:" in page() and "midday on 2026-" not in page()
 
 
+def test_focus_that_leaves_an_open_sheet_shuts_it():
+    # 11 December 2026: Tab past a sheet's last control went on to tiles and links under the sheet and its dimmed page.
+    js = water_tiles.SCRIPT
+    assert "document.addEventListener('focusin'" in js
+    assert "if (t === own ? t.matches(':focus-visible') : !open.contains(t)) shut();" in js
+
+
 def test_the_tiles_sizes_are_the_swimmer_pages_tokens_and_the_script_parses():
     css = re.search(r"<style>(.*?)</style>", (REPO / "src" / "dipcast" / "site" / "water.html").read_text(), re.S).group(1)
     preview = (REPO / "src" / "dipcast" / "site" / "preview" / "preview.css").read_text()
@@ -322,3 +329,72 @@ def test_the_cold_water_line_is_the_same_on_place_pages():
     assert re.search(r'const COLD_LINE = "([^"]+)";', js).group(1) == water_tiles.COLD_LINE
     assert f"const COLD_URL = '{water_tiles.COLD_URL}';" in js and "const COLD_C = 15;" in js
     assert "—" not in water_tiles.COLD_LINE and "safe" not in water_tiles.COLD_LINE.lower()
+
+
+def test_a_beachs_research_lab_tile_leads_with_its_own_samples_after_rain():
+    """11 December 2026: exhibit 10 (rain at the beach) on a beach's page, led by that beach's own after-rain count. The
+    full past-samples-by-rain line stays in the rain tile, beside today's rain, so it is on the page once; the Lab tile
+    names where it is. Past samples, never a chance or a level."""
+    site = copy.deepcopy(SITE)
+    site["rain_history"]["after_rain"].update(over_500=3, samples=32)
+    site["rain_history"]["dry"].update(over_500=2, samples=96)
+    site["rain_now"] = {"mm": 14.2, "date": "2026-12-10"}
+    html = main_of(page(site))
+    t = tiles_of(html)
+    assert face(page(site), "lab") == ("3 of 32 over 500 Past E. coli samples here after 10 mm or more of rain in the 2 days "
+                                        "before, 2012 to 2026. After 2 dry days, 2 of 96.")
+    assert 'href="lab/beach-rain/#bw=ukk3105-30800"' in t["lab"] and "Research Lab exhibit 10" in t["lab"]
+    by_rain = "Past samples here by rain, 2012–2026"
+    assert text(html).count(by_rain) == 1 and by_rain in text(t["rain"])
+    assert "Of 32 past samples here taken after 10 mm or more of rain in the 2 days before, 3 were over 500" in text(t["lab"])
+    assert "is in the Rain tile." in text(t["lab"]) and "not a chance for today" in text(t["lab"])
+    assert not LEVEL.search(text(t["lab"])) and " safe" not in text(t["lab"]).lower()
+    # Without today's rain the line is in the last sample's sheet, and the Lab tile says so.
+    site.pop("rain_now")
+    t = tiles_of(main_of(page(site)))
+    assert "rain" not in t and by_rain in text(t["samples"]) and "is in the Last sample tile." in text(t["lab"])
+
+
+def test_no_lab_tile_without_samples_after_rain_or_on_an_inland_line():
+    site = copy.deepcopy(SITE)
+    site["rain_history"].pop("after_rain")
+    assert "lab" not in tiles_of(main_of(page(site)))
+    site = copy.deepcopy(SITE)
+    site["rain_history"]["line"] = 900   # an inland water's lines count over 900 and were not tested
+    assert "lab" not in tiles_of(main_of(page(site)))
+    assert not water_tiles.lab_has({"id": "x"})
+
+
+def test_another_directorys_beach_has_its_lab_tile_and_the_rain_lines_once():
+    d, seen = fixture(), 0
+    for nation in OTHERS:
+        for site in d[nation]["sites"]:
+            html = water_pages.page(nation, site, d[nation], "", now=NOW)
+            t = tiles_of(main_of(html))
+            assert ("lab" in t) == water_tiles.lab_has(site), site["id"]
+            if "lab" in t:
+                seen += 1
+                assert text(main_of(html)).count("Past samples here by rain") == 1, site["id"]
+    assert seen   # the fixture holds at least one beach outside England with samples after rain
+
+
+def test_daylight_is_a_tile_led_by_sunset_with_five_days_in_its_sheet():
+    # Worked out from Porthmeor's point and the date, with no request (daylight.py; docs/DESIGN.md, "Daylight on a
+    # water's page", 11 December 2026).
+    html = page()
+    t = tiles_of(main_of(html))["daylight"]
+    assert face(html, "daylight") == "16:19 Sunset, Thu 10 Dec. Sunrise 08:10. Light until about 16:57."
+    rows = re.findall(r'<li data-day="([\d-]+)"( hidden)?>([^<]*)</li>', t)
+    assert [r[0] for r in rows] == [f"2026-12-{d}" for d in range(10, 16)]
+    assert [bool(r[1]) for r in rows] == [False] * 5 + [True]   # the sixth shows after midnight (DAY_SCRIPT)
+    assert rows[0][2] == ("Thu 10 Dec: sunrise 08:10, sunset 16:19, 8&nbsp;h 09&nbsp;min of daylight. First light 07:31, "
+                          "last light 16:57.")
+    light = json.loads(re.search(r"id=\"daylight\" data-light='([^']+)'", html).group(1))
+    assert light[0] == ["2026-12-10", "08:10", "16:19", "16:57"] and len(light) == 6
+    assert water_pages.DAY_SCRIPT in html   # its rows follow the reader's day after midnight
+    assert "safe" not in text(t).lower() and not LEVEL.search(t)
+
+
+def test_no_position_no_daylight_tile():
+    assert "daylight" not in tiles_of(main_of(page(at=None)))
+    assert water_tiles.daylight_tile(None, NOW) == ""
