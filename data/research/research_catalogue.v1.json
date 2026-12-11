@@ -1410,6 +1410,13 @@
    "branch": "research/water-temp-summer-diagnosis",
    "branch_exists": true,
    "date": "2026-12-11"
+  },
+  "929": {
+   "n": 929,
+   "state": "open",
+   "branch": "research/water-temp-c1-spots",
+   "branch_exists": true,
+   "date": "2026-12-11"
   }
  },
  "entries": [
@@ -3286,7 +3293,8 @@
    "prs": [
     902,
     906,
-    916
+    916,
+    929
    ]
   },
   {
