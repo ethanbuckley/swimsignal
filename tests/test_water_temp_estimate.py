@@ -330,7 +330,7 @@ def test_directory_air_reads_cached_cells_free_and_asks_only_for_the_fewest_miss
             _cache_cell(tmp_path, *c, age_h=0)
     air, h = build_site.directory_air(points, now=now, fetch=fetch, spare=lambda w: True)
     assert asked == [[(52.5, -4.1)]] and h["asked"] == h["cells_needed"] == 1   # one cell reaches all three Welsh sites
-    assert h["calls"] == 1.0 and h["held"] == 0 and "57.1,-2.1" in air["cells"]
+    assert h["calls"] == 1.0 and h["held"] == 0 and h["fetched"] == 1 and "57.1,-2.1" in air["cells"]
     sites = [{"id": str(i), "lat": a, "lon": b, "kind": "coast"} for i, (a, b) in enumerate(points)]
     assert build_site.attach_directory_water_temp(sites, air, nation="wales")["estimated"] == 4
     # The next build: everything is fresh, so nothing is asked for.
@@ -343,6 +343,16 @@ def test_directory_air_reads_cached_cells_free_and_asks_only_for_the_fewest_miss
     assert h["held"] == 1 and h["asked"] == 0 and len(asked) == 1
     s = [{"id": "w", "lat": 52.41, "lon": -4.09, "kind": "coast"}]
     assert build_site.attach_directory_water_temp(s, air, nation="wales")["missing"] == {"air": 1}
+
+
+def test_directory_air_counts_a_request_that_came_back_empty(tmp_path, monkeypatch):
+    import build_site
+    monkeypatch.setattr(rainfall, "CACHE", tmp_path)
+    now = pd.Timestamp("2026-12-10T23:11", tz="Europe/London")
+    old = _cache_cell(tmp_path, 53.3, -6.1, day="2026-12-10", age_h=31)   # past DIRECTORY_AIR_MAX_AGE_H: not used
+    # fetch_forecast logs a failed request and returns without raising: nothing is written.
+    air, h = build_site.directory_air([(53.29, -6.13)], now=now, fetch=lambda cells: None, spare=lambda w: True)
+    assert h["asked"] == 1 and h["fetched"] == 0 and h["usable"] == 0 and air["cells"] == {} and old.exists()
 
 
 def test_directory_air_keeps_the_ensembles_day_back():

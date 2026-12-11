@@ -6386,6 +6386,31 @@ live build (site.yml run 48668165614) with this branch's page and one river plac
 code from that cell's forecast, at 375 px and 1,440 px in headless Chrome. Not checked: a live build on the runner,
 Safari, a screen reader.
 
+## Why Irish and Welsh water pages lost their water temperature overnight (11 December 2026)
+
+Dun Laoghaire Baths showed "No water temperature estimate in this update" from the 01:30 UTC build of 11 December,
+though the 23:13 build of 10 December had a figure. It was the intended rule, made visible by a failed request and a
+busy night. No page changed.
+
+- **What happened.** The other nations' estimates read the 7-day air of cached forecast cells at most 30 hours old
+  (`DIRECTORY_AIR_MAX_AGE_H`). A cell is asked for again after 22 hours, at most 40 a build, and only when
+  `rainfall.spare_for` says the calls are spare with the ensemble's day held back. At 23:11 on 10 December the build
+  asked for 40 cells and Open-Meteo's handshake timed out (site.yml run 48668165614). From 01:28 the 40 cells fetched
+  about 30 hours before were too old, and every full build until 10:39 held its request (`held: 40`). That is
+  `spare_for` saying no; the likely reason, not checked against the ledger, is that a night of 26 merges spent the
+  day's calls faster than the even spread it allows. Ireland went from 236 sites with an estimate to 97
+  (`build.ireland.water_temperature_estimate.missing.air` 146), Wales 107 to 38, Northern Ireland 32 to 17. Batches
+  of 40 came back at 10:39, 10:47 and 14:00, the last 13 at 17:00; the 17:29 build had 243 in Ireland, none missing.
+- **Already decided, kept.** A site with no fresh air says it has no estimate rather than show an older figure
+  (#492 stage 4, "The other nations' directories" comment in `build_site.py`). The directories' cells come after the
+  users the ration was planned for. Both stand.
+- **Fixed (new).** The build's health said `asked: 40` for the failed request, because `fetch_forecast` logs a
+  failure and returns without raising. `build.directory_air` now also has `fetched`, the cells that came back.
+- **Needs Ethan.** The refresh window is 8 hours (22 to 30). Any 8 hours of held or failed requests empties the cells
+  of one batch, and the cells all fall due together. A longer age (for example 48 hours: the file still holds the
+  forecast air for the hours since) would have kept every figure overnight with no extra calls, but the estimate would
+  then rest on forecast air for up to a day. That is a change to what the figure is, so it is his.
+
 ## Daylight on a water's page (11 December 2026)
 
 Every water's page with a position (England, Wales, Scotland, Northern Ireland and the Republic) gets a Daylight tile
