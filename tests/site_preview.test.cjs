@@ -1287,3 +1287,9 @@ test('a place with no photo puts its conditions beside the answer on a wide scre
   const wide = CSS.slice(CSS.indexOf('.place > * { flex: 0 0 100%; min-width: 0; }'));
   assert.match(wide, /\.place:not\(\.has-photo\) \.top \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 480px\); grid-template-areas: "tools tools" "head head" "first conds";/);
 });
+
+// 11 December 2026: under 960 px the tiles inside .more (Behind the level, Upstream, a river from the top down) touched,
+// and from 620 to 959 px every place tile did; each now has the phone's 12 px.
+test('a place\'s tiles keep a gap under 960 px', () => {
+  assert.match(CSS, /@media \(max-width: 959px\) \{\s*\.place \.more > section\.sec\[data-sec\] ~ section\.sec\[data-sec\]:not\(\.sheet-only\),\s*\.place > section\.sec\[data-sec\]:not\(\.sheet-only\) \{ margin-top: 12px; \}\s*\}/);
+});
