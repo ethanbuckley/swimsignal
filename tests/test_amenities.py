@@ -77,7 +77,7 @@ def test_a_water_page_tile_has_the_list_the_caveat_and_the_credit(monkeypatch):
     monkeypatch.setattr(amenities, "_held", lambda: DOC)
     html = water_tiles.amenities_tile("ukk3")
     assert '<section class="wt" id="toilets"' in html and "Toilets and parking" in html
-    assert '<span class="fig words">Toilets 200 m</span>' in html
+    assert '<span class="fig words">Toilets 200&nbsp;m</span>' in html
     assert "Porthmeor, 350 m, pay." in html and "openstreetmap.org/?mlat=50.21" in html
     assert "may be closed in winter, or gone" in html and "check before you rely" in html
     assert "© OpenStreetMap contributors" in html and "odbl" in html

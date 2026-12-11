@@ -221,7 +221,7 @@ def amenities_tile(site_id: str) -> str:
     if not got:
         return ""
     label, value, line = amenities.face(got)
-    face = _words(escape(f"{label} {value}")) + _say(escape(line))
+    face = _words(f'{escape(label)} {escape(value).replace(" ", "&nbsp;")}') + _say(escape(line))   # "150 m" on one line
     return tile("toilets", "Toilets and parking", face, amenities.sheet(got))
 
 
