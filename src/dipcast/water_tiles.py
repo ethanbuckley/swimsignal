@@ -14,7 +14,7 @@ water and the tide's stream to the reader's clock, and opens a tile named in the
 
 Every line and note the prose page printed is kept, in the sheet of the tile it explains; official advice and what a
 Poor rating means stay in view above the tiles. No level, no chance, no colour: SwimSignal forecasts none of these
-waters. Without the script every tile is open, one under another; printed, every tile is whole.
+waters but the three the Scotland trial lists under their own ids, whose opening links that place (water_pages.opening). Without the script every tile is open, one under another; printed, every tile is whole.
 
 Another tile is one more entry in `tiles()`, with its face and its sheet.
 """
@@ -541,19 +541,15 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
 
 
 def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: dict | None, now: datetime,
-         at: tuple[float, float] | None) -> str:
-    """The page's main content: the opening as on every water's page (water_pages.body's own words, so each
-    directory's framing as official information is unchanged), the advice in view, the tiles, then what is nearby,
-    the other waters and the sources, on the prose pages' frame."""
+         at: tuple[float, float] | None, place: dict | None = None) -> str:
+    """The page's main content: the opening as on every water's page (water_pages.opening, so each directory's
+    framing as official information is unchanged), the advice in view, the tiles, then what is nearby, the other
+    waters and the sources, on the prose pages' frame. place: the forecast place that is this water, or None."""
     n = water_pages.NATIONS[nation]
     href = escape(water_pages.official_href(nation, site), quote=True)
     view, grid = tiles(nation, site, snapshot, history, now, at)
     head = [f'<h1>{escape(site["name"])}</h1>',
-            f'<p class="dateline">{"Bathing water" if water_pages.designated(nation, site) else "Monitored water"} in '
-            f'{escape(n["place"])} · not forecast by SwimSignal</p>',
-            f'<p>SwimSignal makes no forecast for this water. Below is what {escape(n["agency"])} publishes for it, '
-            'with dates, and any line SwimSignal has worked out itself, which says so. None of it is a forecast or a '
-            'test of today\'s water: check the official page and the signs at the water before you swim.</p>',
+            *water_pages.opening(nation, site, place),
             f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
             'today\'s advice, the signs and the full record.</p>',
             *view]
