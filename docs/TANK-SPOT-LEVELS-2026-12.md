@@ -105,6 +105,112 @@ Part 2 shows, and reported.
 
 Offline, nothing fetched, scratch `DIPCAST_ROOT` and `DIPCAST_STATE`; shared inputs hashed before and after each stage.
 
-## Results
+## Results (run 11 December 2026)
 
-Not yet run.
+The order of work, each step pushed before the next:
+1. The statement, `7c8fb87b`.
+2. The script and tests, `1279c425`.
+3. `prepare`, then `levels`, which reads only the bench's identity, day and risk columns.
+4. `read`.
+
+Offline, nothing fetched. `prepare` hashed its shared inputs (750 rain files, the annual returns, the ledger, the season
+file, the model and calibration) before and after: unchanged. `read` hashed the bench rows, the season file and the
+rebuilt chances before and after: unchanged. The bench rows match the manifest's SHA-256. Outputs:
+`docs/TANK-SPOT-LEVELS-2026-12-{prepare,levels,read}.json`.
+
+**Rebuild check.** At the 280 bench river samples of 2025 (14 sites), the rebuilt production risk differs from the
+bench's own `risk_model` by a median of 0.0046 (largest 0.076) and gives the same level on 97.5% of them. The small
+differences come from the ledger's weights and travel times against the bench's own trace at the pin.
+
+**The factors.** H sets the median Thames and Wessex tank to 0. In the 2025 season 84 of Thames's 122 tanks with a
+record recorded no spill day, and 26 of Wessex's 46. The median over all 344 tanks is 0.18. C1's median is 1.10 at
+Thames's tanks and 0.95 at Wessex's: the 2024 rates barely move 2025.
+
+### Part 1: what is at stake (20 Thames and Wessex river spots, 15 May to 30 September 2025, 2,780 spot-days)
+
+Production's rebuilt levels: low 2,291 (82.4%), moderate 320 (11.5%), high 125 (4.5%), very high 44 (1.6%).
+
+| Arm | Spot-days changed | Down | Up | High or very high days falling below high | Moves |
+|---|---|---|---|---|---|
+| H (hindsight bound) | 265 (9.5%) | 265 | 0 | 56 of 169 (33%) | moderate → low 189; high → moderate 54; very high → high 20; high → low 2 |
+| C1 (season before) | 51 (1.8%) | 15 | 36 | 3 of 169; 3 rise to high | low → moderate 33; moderate → low 11; high → moderate 3; moderate → high 3; very high → high 1 |
+
+The 20 spots are the eight bench bathing waters and twelve other listed river spots: the Avon at Warleigh Weir and at
+Barton Farm, the Frome at Tellisford Weir, the Thames at Lechlade, Buscot Weir, Clifton Hampden, Henley, Hurley, Port
+Meadow and Long Bridges, the Windrush at Minster Lovell and the Wey at Waverley.
+
+### Part 2: ordering the 2025 samples (development)
+
+Mean within-site Spearman correlation of the risk with log10 E. coli:
+
+| Rows | Production | H | C1 | H − production | C1 − production |
+|---|---|---|---|---|---|
+| Thames and Wessex, 5 sites, 99 samples (12 over 900) | 0.385 | 0.343 | 0.388 | −0.042 (−0.108 to +0.026) | +0.003 (−0.015 to +0.024) |
+| Every bench river, 14 sites, 280 samples (50 over 900), reported beside | 0.504 | 0.482 | 0.506 | −0.022 (−0.050 to +0.006) | +0.002 (−0.011 to +0.014) |
+
+- **Leave one site out, H − production at the five:** −0.007 without Wolvercote Mill Stream, and −0.049 to −0.053
+  without any one of the others. Most of H's loss is at Wolvercote.
+- **Within-site AUC for results over 900 at the five:** production 0.855, H 0.786, C1 0.841. Every river: 0.820,
+  0.795, 0.819.
+- **Samples whose level changes:** H 12.1% at the five (5.7% over every river); C1 2.0% (3.2%).
+
+### Part 3: C1 on 2026 (development)
+
+At the eight Thames and Wessex bathing waters, 128 samples to 31 August (14 over 900): production 0.213, C1 0.207,
+difference −0.006 (−0.026 to +0.010). AUC for results over 900: 0.695 and 0.683. C1 changes the level of 3.1% of these
+samples.
+
+### Read against the statement
+
+**Verdict: the tank gap changes how high the level reads in a dry summer, not which days it picks out.**
+
+- **H's interval includes zero, and its point is below.** As stated, correcting the tanks' season totals does not
+  improve how the risk orders samples at these spots. The point estimate is worse (−0.042), and the interval allows
+  anything from a loss of 0.108 to a gain of 0.026. So the stake is the level's height (Part 1), not its order. No
+  ordering candidate is built.
+- **C1's interval includes zero in 2025 and in 2026.** Archived as stated. A previous-season rate does not carry into
+  a dry summer that follows a wet one: it raised more 2025 spot-days (36) than it lowered (15), the wrong way for
+  2025.
+
+### Exploratory, not in the statement (counts too small to decide anything)
+
+Samples by production's level against H's, with how many were over 900:
+
+| Level | Five sites, production | Five sites, H | Every river, production | Every river, H |
+|---|---|---|---|---|
+| Low | 76 (4 over 900) | 85 (5) | 197 (13) | 207 (15) |
+| Moderate | 18 (5) | 11 (4) | 43 (15) | 38 (14) |
+| High | 4 (2) | 3 (3) | 34 (16) | 30 (16) |
+| Very high | 1 (1) | 0 | 6 (6) | 5 (5) |
+
+At the five, H moves 9 samples from moderate to low. One of them was over 900.
+
+### What it means
+
+- **Established, development (2025 is seen on every count):** in summer 2025 the tank over-expectation put about 1
+  in 10 Thames and Wessex river spot-days (265 of 2,780) a level higher than the tanks' own records would have. None
+  went the other way. 56 of the 169 high or very high spot-days were that high only because of it. Most of the moves
+  (189) are moderate days that would have been low.
+- **Established, development:** lowering the tanks to their recorded rate did not make the level better at telling the
+  sampled days with more E. coli from those with less. Five sites and 99 samples is a small base, and the interval
+  is wide.
+- **Inferred, not checked:** a tank's modelled chance rises with rain, and rain also brings E. coli from other sources
+  (runoff, small discharges). So the too-high tank chance still carries a rain signal that orders samples, and taking
+  it out loses some of that.
+- **For a swimmer:** in a dry summer a Thames or Wessex river spot reads "moderate" or "high" more often than the
+  overflows' own records support. The corrected version would not have picked out the dirtier sampled days any
+  better. So the days the level flags are no worse a guide. But part of a dry-summer "high" at these spots is the
+  model expecting tanks to spill when, in 2025, 110 of these companies' 168 tanks with a record (65%) recorded no spill day at all.
+  Nothing on the site changes from this record.
+
+## Next deliverable
+
+- **The level's height is a wording and calibration question for Ethan, not a model fix.** The page could say, at
+  spots where storm tanks at works carry much of the weight, that in dry spells those tanks often do not spill. That
+  is a product decision, and nothing is built for it here.
+- **The tank work continues as #887 names it:** tank-v2, a season-scale dryness term on the tank's level, statement
+  and frozen file by 31 January 2027. Any tank-v2 must now also pass this record's check: it must not order the
+  bench's river samples worse than production. That condition goes in tank-v2's statement.
+- **A data improvement that would help:** more samples at listed river spots below storm tanks in a dry summer. The
+  nearest planned source is DENSE (Yorkshire Water's four-a-week samples, waiting on Ethan's drafted email). Nothing
+  here waits on it.
