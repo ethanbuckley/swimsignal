@@ -119,8 +119,9 @@ rebuilt chances before and after: unchanged. The bench rows match the manifest's
 `docs/TANK-SPOT-LEVELS-2026-12-{prepare,levels,read}.json`.
 
 **Rebuild check.** At the 280 bench river samples of 2025 (14 sites), the rebuilt production risk differs from the
-bench's own `risk_model` by a median of 0.0046 (largest 0.076) and gives the same level on 97.5% of them. The small
-differences come from the ledger's weights and travel times against the bench's own trace at the pin.
+bench's own `risk_model` by a median of 0.0046 (largest 0.076) and gives the same level on 97.5% of them. I did not
+trace the small differences; one known source is the ledger's rounding of travel times to 0.1 hour (#727). No chance is
+missing in either season up to the last scored day (2025 to 30 September, 2026 to 31 August).
 
 **The factors.** H sets the median Thames and Wessex tank to 0. In the 2025 season 84 of Thames's 122 tanks with a
 record recorded no spill day, and 26 of Wessex's 46. The median over all 344 tanks is 0.18. C1's median is 1.10 at
