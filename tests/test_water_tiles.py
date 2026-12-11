@@ -275,3 +275,15 @@ def test_the_tiles_sizes_are_the_swimmer_pages_tokens_and_the_script_parses():
         subprocess.run([node, "-e", f"new Function({json.dumps(js)})"], check=True)
     # The head sets the class before the page is drawn, so a shut tile never shows its sheet first.
     assert water_tiles.HEAD in page() and page().index(water_tiles.HEAD) < page().index("<style>")
+
+
+def test_an_air_estimate_keeps_its_provisional_clause_on_the_tiles_face():
+    # A December figure from the air curve that no test has checked must not stand as a bare headline.
+    site = copy.deepcopy(fixture()["scotland"]["sites"][0])
+    site.pop("water_temp_est_missing", None)
+    site["water_temp_est"] = {"temp_c": 9, "date": "2026-12-10", "route": "sea_air_curve", "typical_c": None, "air_km": 0}
+    f = face(water_pages.page("scotland", site, fixture()["scotland"], "", now=NOW), "sea")
+    assert f.startswith("9 °C") and "Estimated from the air, not measured. Provisional: not yet checked in these months." in f
+    site["water_temp_est"].update(typical_c=1.4, test="winter")
+    f = face(water_pages.page("scotland", site, fixture()["scotland"], "", now=NOW), "sea")
+    assert "Provisional: typical error 1.4 °C at sea points in a test on past winters." in f

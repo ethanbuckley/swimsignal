@@ -96,7 +96,11 @@ def sea_tile(site: dict, snapshot: dict, now: datetime) -> str:
     e = site.get("water_temp_est")
     if e:
         d = date.fromisoformat(e["date"])
-        face = _fig(f'{e["temp_c"]} °C') + _say(f"{_day(d)}. Estimated from the air, not measured.")
+        # The face keeps the line's "Provisional: ..." clause (a tested error, or "not yet checked in these months"):
+        # without it a December figure no test has checked would stand as the tile's headline with no caveat.
+        how = coastal.water_line(site).partition("Provisional: ")[2].rstrip(".")
+        face = _fig(f'{e["temp_c"]} °C') + _say(f"{_day(d)}. Estimated from the air, not measured."
+                                                + (f" Provisional: {escape(how)}." if how else ""))
         return tile("sea", "Water temperature", face, [f"<p>{escape(coastal.water_line(site))}</p>"])
     return ""
 

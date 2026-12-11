@@ -5966,6 +5966,11 @@ Checked: all 906 pages written from the live build of 10 December with no failur
 tile opened and shut, focus went back to its button, no sideways scroll and no script errors. Not checked: Safari, an
 iPhone by eye, a screen reader, a Welsh page with waves on live buoy readings.
 
+- **The air estimate keeps its caveat on the face** (**new**, overnight review). Where a water has no sea-model
+  figure, the Water temperature tile leads with the air-curve estimate. Its face now ends with the line's own
+  "Provisional: ..." clause, "not yet checked in these months" or the tested error, as the prose line does. Without it
+  a December figure no test has checked (Dun Laoghaire, "13 °C") stood as the headline with no caveat.
+
 ## A place's day as text for a group chat (11 December 2026)
 
 Idea 4 in docs/USEFUL-IDEAS-2026-12.md: most swims are arranged in a WhatsApp or Messenger group, and an organiser
