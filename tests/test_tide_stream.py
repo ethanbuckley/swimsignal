@@ -106,8 +106,9 @@ def test_a_page_carries_it_only_when_its_water_is_on_file(doc):
     d["sites"][site["id"]] = d["sites"].pop("x")
     doc(d)
     page = water_pages.page("england", site, fixture["coastal"], "", now=NOW)
-    assert "The tide's stream off this beach" in page and "figure.ts[data-ts]" in page
-    assert page.index("The tide's stream") < page.index("What these lines are")
+    # An English beach's page is tiles (water_tiles.py): the picture is in the tide's stream tile's sheet.
+    assert '<section class="wt" id="tide"' in page and "figure.ts[data-ts]" in page
+    assert page.index('id="tide"') < page.index('<figure class="ts"') < page.index('<h2 id="sources">')
     wales = fixture["wales"]["sites"][0]
     d["sites"][wales["id"]] = d["sites"][site["id"]]
     assert "The tide's stream off this beach" in water_pages.page("wales", wales, fixture["wales"], "", now=NOW)

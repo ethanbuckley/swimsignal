@@ -8,6 +8,7 @@ what was tested (C1's frozen-model backtest, docs/COASTAL-C1-PROTOCOL-2026-11.md
 from __future__ import annotations
 
 import json
+from datetime import date
 from html import escape
 from pathlib import Path
 
@@ -198,7 +199,13 @@ def now_line(site: dict, rule: dict | None = None, groups: bool = True) -> str |
                                    else " That is as dry as the dry-day samples above." if mm < rule["dry_mm"] else "")
     where = f'at a point {r["km"]} km away' if r.get("km") else "here"
     source = f'forecast service, fetched {r["fetched"]}' if r.get("fetched") else "forecast service, this build"
-    return f'Rain {where} in the 2 days to midday on {r["date"]}: {mm:g} mm ({source}).{group}'
+    # "10 Dec", as every other line on the pages gives a day (11 December 2026: it said "2026-12-10").
+    try:
+        d = date.fromisoformat(str(r["date"]))
+        day = f"{d.day} {d:%b}"
+    except ValueError:
+        day = str(r["date"])
+    return f'Rain {where} in the 2 days to midday on {day}: {mm:g} mm ({source}).{group}'
 
 
 def card_lines(site: dict, snapshot: dict) -> list[str]:
