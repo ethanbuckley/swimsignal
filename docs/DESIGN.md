@@ -6781,3 +6781,50 @@ Checked: River Wharfe at Burnsall (About 7 °C, live data of 11 December, previe
 fixture, 12 °C) at 375 px and 1,440 px in headless Chrome, no script errors. `tests/site_cold_water.test.cjs`,
 `tests/test_water_tiles.py`. Not checked: Safari, a screen reader, the classic page (not changed), Compare, Plan and
 the text for a group chat (not changed).
+
+## Statements no longer true, corrected (11 December 2026)
+
+An audit of every count, nation list, "trial", "new" and dated claim in the home page's head, the prose pages, the
+site's own pages, the Lab's front page, the manifest and the share descriptions, against the code and the committed
+data. Words only. Most claims were still true: the forecast covers listed rivers and lakes in England (103 rows in
+`spots.csv`, 18 in `spots-osm.csv`) and 20 Scottish places as a trial (`spots-scotland.csv`; Gate B has not passed,
+`scotland_trial.py`); a tap on the map is England only (`DIPCAST_SCOTLAND_ANYPOINT` is not set in `site.yml`); the
+data page's "about 26,000" places and "about 9,700" waters match `data/raw/places.json` (26,211) and `waters.json`
+(9,696). Counts the build fills (About's figures, the home page's place count) were left to the build.
+
+- **Corrections of fact** (each keeps the decided wording around it):
+  - Coverage: each water's page "with its rating, its past samples" (**already decided**: "A page for each bathing
+    water outside the forecast", 4 December). SEPA's list has no samples and DAERA gives an indicator, not a rating.
+    It now says the page shows what the official source publishes, and says those two gaps.
+  - For organisations, "On the coast": "The coverage page links the official results for each English beach." Since
+    8 December the coverage page keeps one official link per nation ("The coverage page keeps its official links
+    only"). Each beach's own page now does that.
+  - Privacy (**reverses** the standing rule that Terms and Privacy are not reworded, for facts only): opening the
+    Welsh list on the Coverage page and "Today's EA advice" under a Coverage row asked environment.data.gov.uk. Both
+    went with the list on 8 December. The bathing water's page sentence stays.
+  - Terms (**the same reversal**): the four nations' data are "shown on the Coverage page"; they are on each water's
+    own page. NRW's forecasts were shown only by the Coverage list's browser request, so they are dropped from what
+    is shown. "What SwimSignal is" says the Scottish trial, as the foot has since 4 December. The boundary credit
+    says the clicked-point forecast, not "the overflow data", does not cover Wales, Scotland and Northern Ireland:
+    the trial's overflow data includes Scottish Water's.
+  - Data files: "the coverage page asks NRW for those in the reader's browser" is now "each water's own page links
+    NRW's profile for those".
+  - Testing this winter: "From October to April nothing tests it" (the winter test of 24 November, About's own
+    sentence since 11 December); "the steps are at the bottom of the home page" and "Copy link to this spot" (the
+    redesign has neither: the steps sit with Saved's alerts on an iPhone, and a place has a share button);
+    "opening Today's EA advice loads the Agency's own panel" (the redesign shows advice it has read above the
+    forecast and has no panel).
+  - The Lab's front page, the Research page and two exhibits' descriptions: exhibits 2 and 6 read the English spot
+    lists only, so "a swim spot" and "each listed spot" now say England (**already decided** for the exhibits' own
+    pages: "The prose pages and the Lab, checked against each other", 11 December). Exhibit 10 holds no Scottish
+    beach, so "every bathing beach" names the four nations it holds, as its own description does.
+  - The manifest's description said England alone. It now says the Scottish trial, as the foot does.
+- **New**: the home page's description adds one sentence after the forecast's own words: "Each bathing water on
+  England's coast and in Wales, Scotland, Northern Ireland and Ireland has its own page too, with its official
+  records." Not "with no forecast": three Scottish bathing waters (Dores, Loch Morlich, Luss Bay) are also trial
+  places.
+
+Not changed, for Ethan: every water page says "SwimSignal makes no forecast for this water", which is false at those
+three Scottish waters while the trial forecasts them; a place's E. coli row says "Tested only for May to September"
+(`preview/model.js`) beside the winter test; and Privacy still describes the EA panel on a bathing water's page,
+which only the classic app, now off, has.

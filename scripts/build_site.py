@@ -99,8 +99,11 @@ REWRITES = [('href="/feedback"', 'href="feedback.html"'), ('href="/feedback?type
 BRAND = "SwimSignal"
 # The home page leads with the name, for search; every other page is "Page · SwimSignal" (docs/DESIGN.md, Words).
 HOME_TITLE = f"{BRAND} · pollution risk forecasts for swim spots"
+# The second sentence (11 December 2026): the bathing water pages (water/<id>/), found by the home page's search and
+# map. Not "with no forecast": three of Scotland's are also places in the Scotland trial.
 DESCRIPTION = ("Five-day pollution risk forecasts for river and lake swim spots in England, and some in Scotland as a "
-               "trial, from live sewage-overflow data, rainfall forecasts and the river network.")
+               "trial, from live sewage-overflow data, rainfall forecasts and the river network. Each bathing water on "
+               "England's coast and in Wales, Scotland, Northern Ireland and Ireland has its own page too, with its official records.")
 SAVED_TITLE = f"Saved spots · {BRAND}"
 SAVED_DESCRIPTION = "A list of river and lake swim spots, each with its five-day pollution risk forecast."
 PLAN_TITLE = f"Plan a swim · {BRAND}"
