@@ -6808,3 +6808,45 @@ Not established: whether the retry would have run, or worked, at 23:11 on 10 Dec
 between the two, the directories' failure was the second in a row and the outage rule would have held the retry. Had
 it run and worked, those 40 cells would have stayed under 30 hours old through the held builds of 01:28 to 10:39.
 `tests/test_water_temp_estimate.py`.
+
+## The Research Lab from the pages that ask its questions (11 December 2026)
+
+Ethan asked for the Lab to be joined to the site much better. Before this, of the prose pages in the sitemap, only
+Research and data listed the exhibits, Accuracy linked exhibit 3 and the satellite lakes page linked exhibit 1 for a
+chosen lake. A place's page and a beach's water page already carry the exhibits that hold their own result
+("The Research Lab on a place's page", "The Research Lab on a beach's page", above); they are unchanged. So are the
+overflow pages and the Lab's exhibits.
+
+Each new link is one plain line, or one sentence added to a paragraph, saying what the exhibit shows. No figure is
+written into a link, so none goes stale. 17 links on 10 pages:
+
+- **Accuracy: exhibits 7, 8 and 10 beside exhibit 3** (**reversing** "Not on Accuracy" in "The Research Lab on a
+  beach's page, exhibit 10", earlier today, which kept Accuracy to one exhibit). Why: Ethan's ask, and Accuracy is
+  where a reader asks how the estimate did on samples it never saw. 7 is the river tests (summer and winter), 8 the
+  lake test, 10 the beach rain test. The four are routes, two to a row from 541 px, one on a phone, with the E. coli
+  scores where exhibit 3 already was (**already decided**, 5 November: the exhibit sits with the E. coli scores).
+- **Method** (**new**): exhibit 2 under "Which overflows reach the spot", exhibit 6 under "Each overflow's weight"
+  (said as the model's own accounting, not a measurement), and exhibits 3, 7 and 8 at the end of Test 3. Both
+  overflow lines say "in England", as exhibits 2 and 6 do ("The prose pages and the Lab, checked against each
+  other").
+- **E. coli samples** (**new**): exhibit 3 under "How the hindsight estimate was made" (both read the same
+  `ecoli_evidence` file), exhibit 10 under the coast, Wales and Ireland section.
+- **About** (**new**): one sentence after the winter test's, naming exhibit 7. The test's own sentence is unchanged
+  (`tests/test_prose_polish.py` holds it).
+- **Satellite lake observations** (**new**): exhibit 9 after "the Environment Agency's own checks are on each spot's
+  page", with "A check is what the sampler saw, not a toxin test."
+- **Sampling planner and Sampling partners** (**new**): exhibit 5, the same gaps on a map, place by place.
+- **For organisations and For event organisers** (**new**): exhibit 2 where each says the spot lists the overflows
+  upstream ("Are there CSOs upstream?" and the checklist's "Know what drains into the water"). For organisations links
+  each tool once ("For organisations and Sampling partners on the wide frame"); this is the page's only Lab link.
+- **Bathing water ratings** (**new**): exhibit 10 after "A rating describes past seasons", for a beach: how often its
+  past samples were over 500 E. coli after rain and after dry days.
+- **Not added.** Coverage keeps its official links only (**already decided**, "The foot, the menus and the pages,
+  cut", 8 December). Lake temperatures: exhibit 9 reads the week's weather, not the water's measured temperature, so
+  it does not answer that page's question. Spill durations and "Overflow records to check": no exhibit answers how long
+  a spill lasted or which record to check. Exhibit 4 covers two places and is on both places' pages.
+
+`tests/test_lab_build.py` holds each page's links; `tests/site_verification.test.cjs` holds the four routes on
+Accuracy. Checked: a scratch copy of the nine changed pages (Accuracy with the live `verification.json` of 11
+December) and the Lab, every new link answering 200, Accuracy's routes at 375 px and 1,440 px with no sideways scroll.
+Not checked: a full site build, the ratings page as built, Safari, a screen reader.
