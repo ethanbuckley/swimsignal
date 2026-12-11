@@ -6750,3 +6750,18 @@ Counted over all 906 pages written from the live directories of 11 December (wav
 
 No description had to drop the nation. `tests/test_water_pages.py`. Not checked: how Google shows the new titles
 and descriptions, which only a recrawl and Search Console can tell.
+
+## The summer river figure at seven places, built switched off (11 December 2026)
+
+Candidate C1 ([WATER-TEMP-SUMMER-2026-12](WATER-TEMP-SUMMER-2026-12.md), section "C1 at the spots that are an EA
+point"): today's river water temperature from May to September, less the Environment Agency sampling point's own past
+error, at the 7 river places that are that sampling point. Built behind `DIPCAST_WATER_TEMP_C1=1`, which is off. **No
+page changes while it is off**; the build's output was checked equal to main's.
+
+- **If Ethan switches it on, the number changes and the words do not (already decided, #492, and "Water temperature").**
+  "About 17 °C" with "An estimate, typically within 2 °C." C1's own held-out test keeps that claim true (9 in 10 within
+  2.06 °C). At Ilkley the figure goes up by 1 or 2 °C. No new wording is proposed, and nothing says the figure was
+  corrected, since a swimmer reads the same kind of estimate.
+- **Where (new).** Wharfe at Ilkley, Ribble at Edisford Bridge, Eden at Armathwaite, Barle at Tarr Steps, Fowey at
+  Respryn Bridge, South Tyne at Featherstone, Test at Chilbolton. Today only, May to September; every other place, lakes,
+  winter and the days ahead are unchanged.
