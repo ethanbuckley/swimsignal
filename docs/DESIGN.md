@@ -6751,6 +6751,64 @@ Counted over all 906 pages written from the live directories of 11 December (wav
 No description had to drop the nation. `tests/test_water_pages.py`. Not checked: how Google shows the new titles
 and descriptions, which only a recrawl and Search Console can tell.
 
+## A cold-water line beside the water temperature (11 December 2026)
+
+Idea 7 in [USEFUL-IDEAS-2026-12](USEFUL-IDEAS-2026-12.md). **New, and the wording needs Ethan's sign-off**: it is
+public safety wording. Code: `preview/model.js` (`coldSaid`, `COLD_LINE`), `preview/app.js` (`condsHtml`),
+`water_tiles.py` (`COLD_LINE`, `sea_tile`).
+
+- **The source.** The RNLI's page "Cold water shock"
+  (https://rnli.org/water-safety/know-the-risks/cold-water-shock, read 11 December 2026). It says anything below
+  15 °C is defined as cold water; that the sudden cooling causes a gasp and uncontrolled breathing; that the initial
+  effects pass in less than a minute, so don't try to swim straight away; and "Relax and Float to Live".
+- **The line**: "Cold water. Below 15 °C is cold water, the RNLI says. The shock can make you gasp and breathe fast.
+  It passes in less than a minute: don't try to swim straight away, relax and float." and a link, "RNLI: cold water
+  shock". The same words on both kinds of page; a test holds them equal.
+- **When it shows**: only when the water figure shown is under 15 °C, the RNLI's own line. At 15 °C or with no figure,
+  nothing. No figure is never read as warm water (**already decided**: missing data is never a negative observation).
+  An estimate of 15 or 16 °C can still be colder than 15, given its error of about 2 °C; the line follows the figure
+  shown and does not guess. Ethan may prefer a margin.
+- **Where**: a place's Conditions, under the tiles, in the style of the lake shore line, for the day picked (the water
+  figure is there for today, and for later days at a river from October to December). A water's page: first in the
+  sea or water temperature tile's sheet, and a short "Cold water, by the RNLI's measure." on the tile's face. The face's
+  pointer follows the reader's day with the sea figure.
+- **No verdict** (**already decided**: no swim or no-swim call, "Looked at and left" in USEFUL-IDEAS). The line says
+  what the RNLI says cold water does and what it advises. It does not say whether to swim, and never "safe".
+- **Reverses** "No safety or cold-water words" in "The water temperature on the next four days" (11 December), which
+  left idea 7 to Ethan. This is that idea, built for his decision; it should not merge without his word.
+
+Checked: River Wharfe at Burnsall (About 7 °C, live data of 11 December, preview server) and Porthmeor (test
+fixture, 12 °C) at 375 px and 1,440 px in headless Chrome, no script errors. `tests/site_cold_water.test.cjs`,
+`tests/test_water_tiles.py`. Not checked: Safari, a screen reader, the classic page (not changed), Compare, Plan and
+the text for a group chat (not changed).
+
+## The directories' air is asked for once more after a failed request (11 December 2026)
+
+Follows "Why Irish and Welsh water pages lost their water temperature overnight" above. At 23:11 on 10 December one
+40-cell request for the other nations' air timed out and nothing asked again until a later build. Now
+`build_site.directory_air` asks once more in the same build, for the cells that did not come back only. No page
+wording changes; a site still says it has no estimate when no cell is fresh enough.
+
+- **One retry, in halves** (**new**). When the request fails or comes back short, the missing cells are asked for
+  again in two smaller requests (`DIRECTORY_AIR_RETRY_PARTS`). The same fetch, the same two attempts a request and the
+  same timeouts. No other cell, no other Open-Meteo request. A half that brings nothing back ends the retry, so a
+  second failure costs one more request's wait, not two.
+- **The same gates as the first request** (**already decided**, kept). Each half goes only if `rainfall.spare_for`
+  still says the calls are spare with the ensemble's day held back, and not while Open-Meteo is taken as down
+  (`rainfall.OUTAGE_AFTER`: two failed forecast requests in a row stop requests for 10 minutes). A cell that failed
+  is let go from fetch_forecast's hold (`rainfall.forget_failed`), or the retry would send nothing.
+- **The 30-hour age is unchanged** (**already decided**, #492 stage 4; raising it is Ethan's, as the section above
+  says). A retry that also fails leaves exactly the cells and estimates a build with no request would have.
+- **Health** (**new**). `build.directory_air` gains `retried` (cells asked for again), `retry_fetched` (of those, the
+  cells that came back) and, when it happens, `retry_held` (cells the retry did not ask for). `fetched` now counts
+  cells that came back at either try. `calls` includes the retry's requests.
+
+Not established: whether the retry would have run, or worked, at 23:11 on 10 December. That build's log (site.yml run
+48668165614) has a failed click-anywhere request at 23:09:45, two minutes earlier. If no forecast request succeeded
+between the two, the directories' failure was the second in a row and the outage rule would have held the retry. Had
+it run and worked, those 40 cells would have stayed under 30 hours old through the held builds of 01:28 to 10:39.
+`tests/test_water_temp_estimate.py`.
+
 ## The Research Lab from the pages that ask its questions (11 December 2026)
 
 Ethan asked for the Lab to be joined to the site much better. Before this, of the prose pages in the sitemap, only

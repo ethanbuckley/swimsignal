@@ -1185,7 +1185,9 @@ function condsHtml(s, day) {
   if (!a.conditions.length && !a.shore) return '';
   return `<section class="condbox" aria-label="Conditions ${esc(dayWord(day))}"><h2 class="conds-h">Conditions ${esc(dayWord(day))}</h2>`
     + (a.conditions.length ? `<dl class="conds">${a.conditions.map(c => `<div><dt>${esc(c.k)}</dt><dd>${esc(c.v)}${c.note ? `<span>${esc(c.note)}</span>` : ''}</dd></div>`).join('')}</dl>` : '')
-    + (a.shore ? `<p class="shore"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '') + '</section>';
+    + (a.shore ? `<p class="shore"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '')
+    // Under the water figure when it is below 15 °C: the RNLI's advice, cited (model.js, coldSaid).
+    + (a.cold ? `<p class="shore cold"><b>Cold water.</b> ${esc(a.cold)} <a href="${esc(P.COLD_URL)}">RNLI: cold water shock</a></p>` : '') + '</section>';
 }
 // The score on its four bands (levels.js, SPILL_CUTS), for the section and for its tile: the band it falls in takes
 // its colour, a mark sits at the score, and on days 3 to 5 a line under the bands gives the range from the other rain runs.
