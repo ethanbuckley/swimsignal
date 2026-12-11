@@ -612,7 +612,7 @@ function waters(spots, iso) {
     return { name, river: !!ps[0].river, ordered, rows: sorted.map(p => placeRow(p, iso)) };
   }).sort((a, b) => b.rows.length - a.rows.length || a.name.localeCompare(b.name));
 }
-// A river from the top down over the days (12 December 2026; docs/DESIGN.md, "A river from the top down"): the places
+// A river from the top down over the days (11 December 2026; docs/DESIGN.md, "A river from the top down"): the places
 // on the same river as `s` that the `downstream` lists link to it, through each other, in the area page's order
 // (waters, above), each with its level on each day. `same` is outing.js's outingSameRiver, the rule a plan's backup is
 // called "same river" by. Null under three places, or where the lists do not put them in one line from the top down

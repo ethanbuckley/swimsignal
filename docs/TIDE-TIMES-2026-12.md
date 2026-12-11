@@ -466,7 +466,7 @@ tide-v2's (inconclusive) are unchanged, no bar is moved, and no beach's own time
   2026 at Leith, North Shields, Dover, Newlyn, Milford Haven and Galway Port: median errors of 3 to 11 minutes, 5 or 6
   tides a gauge.
 
-## Days 3 to 5, 12 December 2026: the same bar holds at every lead
+## Days 3 to 5, 11 December 2026: the same bar holds at every lead
 
 The pages showed two days because days 3 to 5 had not been checked (USEFUL-IDEAS, idea 8). This is that check.
 Code: `scripts/tide_times/leads.py`. Result: `docs/tide-times/leads.json`.

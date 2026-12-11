@@ -424,7 +424,7 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
     guards = lifeguards.section(guard, miles_said(at, lifeguards.unit_place(guard)) if guard else "",
                                 fetched_day(lifeguards.read().get("fetched_at")))
     # The nearest Cefas wave buoy's latest reading, named as the buoy's sea (wavenet.py); none when the feed is down.
-    buoy = wavenet.pick(at, nation)
+    buoy = wavenet.pick(at, nation, now)
     waves = wavenet.section(buoy, miles_said(at, (buoy["reading"]["lat"], buoy["reading"]["lon"])) if buoy else "")
     out = [f'<h1>{escape(site["name"])}</h1>',
            f'<p class="dateline">{"Bathing water" if designated(nation, site) else "Monitored water"} in '

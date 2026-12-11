@@ -1,5 +1,5 @@
 // The days-near tile on Plan and on an area's page (docs/DESIGN.md, "The days near a town, on Plan and an area",
-// 12 December 2026): the same P.daysNear over Plan's places (its start, its distance, its kind of water) in place of
+// 11 December 2026): the same P.daysNear over Plan's places (its start, its distance, its kind of water) in place of
 // the one line naming a better day, and over an area's own places, titled "In <area>", with no distances.
 //   TZ=UTC node --test tests/site_preview_days_near_plan_area.test.cjs
 'use strict';

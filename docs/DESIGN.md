@@ -6111,7 +6111,7 @@ Checked on a copy of the live build of 10 December 23:08 with this branch's `pre
 search over every place and water in that build ("Wharf", "Ilkley", "loch ness", "Windermere", "Tweed",
 "Grantchester" find what they found before).
 
-## The days near a town, on Plan and an area (12 December 2026)
+## The days near a town, on Plan and an area (11 December 2026)
 
 Idea 6 in [USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md). The tile from "The days near a town (11 December 2026)" now shows on
 Plan and on an area's page as well. `daysNearHtml` in `preview/app.js` takes options; the counting is still the one
@@ -6185,13 +6185,13 @@ Checked: node tests in local time and TZ=UTC, pytest test_design_tokens and test
 December live build with this branch's page at 375 px and 1,440 px in headless Chrome, with the button clicked (the
 download caught in the page). Not checked: the file opened in Apple, Google or Outlook calendars, Safari.
 
-## Tide times at the nearest gauge, five days (12 December 2026)
+## Tide times at the nearest gauge, five days (11 December 2026)
 
 USEFUL-IDEAS idea 8. A beach's tide times now run for the build's day and the four after it, not two days.
 
 - **Five days** (**reversing** the two days in "Tide times at the nearest gauge", 8 December 2026). Why: those two
   days were all that had been checked. The check is now done ([TIDE-TIMES](TIDE-TIMES-2026-12.md), "Days 3 to 5,
-  12 December 2026"). On tide-v2's unseen days, every one of the 47 named gauges passes high water at leads 0 to 4,
+  11 December 2026"). On tide-v2's unseen days, every one of the 47 named gauges passes high water at leads 0 to 4,
   and every one of the 46 that show low water passes it. The median error is 6.1 minutes on the build's day and
   5.8 minutes four days on. On the fresh days 5 to 9 December 2026, pooled, every day was inside the bar. The times
   are an astronomical sum with no issue time in it, so a later day is the same calculation as today.
@@ -6252,7 +6252,7 @@ preview_site, page_only; a copy of the 10 December live build with this branch's
 remade, at 375 px and 1,440 px: Ilkley (exhibit 3 lead), Burnsall (exhibit 5, none held), and two beaches unchanged.
 Not checked: Safari, a screen reader.
 
-## A river from the top down (12 December 2026)
+## A river from the top down (11 December 2026)
 
 Idea 9 in [USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md), for paddlers choosing a stretch. A river place's page gets a tile after
 Elsewhere, "River Wharfe from the top down". Code: `riverStretch` in `preview/model.js`, and `riverSaid` and
