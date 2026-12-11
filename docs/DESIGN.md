@@ -6476,3 +6476,19 @@ A contrast check of the swimmer pages against WCAG AA, computed from the design 
 Everything else the check reached passed: the level words on tiles and in the river's top-down grid, the day strip,
 the conditions, the water pages' tiles and sheets, at 375 px and 1,440 px. Text over photos was not checked.
 `tests/site_preview.test.cjs` computes the ratio from the tokens.
+
+## The river's top-down grid is a named table (11 December 2026)
+
+A screen reader check of "River Dart from the top down" through Chrome's accessibility tree (`Accessibility.getFullAXTree`)
+over the 11 December 17:22 build. The grid already reads well: a table, each place a row header, each day a column
+header ("Show Saturday 12 December"), and each cell the full words ("Saturday 12 December: moderate risk"), with the
+short word and the colour mark hidden from it (**already decided**, "A river from the top down"). One gap: the table had
+no name, so a reader moving by tables heard only "table".
+
+- **Fixed (new).** The table is named by its sheet's heading (`aria-labelledby="riverdays-h"`): "River Dart from the
+  top down, table". Nothing on screen changes.
+
+Also checked and passing, nothing changed: a place's day strip (each day a link named "Friday 11 December: moderate
+risk", the day shown marked current), the days near a town on an area page (each day "Show the list for ..."), and the
+water pages' tiles (each a heading holding a button that says whether it is open). Not checked: VoiceOver or NVDA
+themselves, Safari.
