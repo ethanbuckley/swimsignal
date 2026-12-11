@@ -1410,6 +1410,13 @@
    "branch": "research/water-temp-summer-diagnosis",
    "branch_exists": true,
    "date": "2026-12-11"
+  },
+  "936": {
+   "n": 936,
+   "state": "open",
+   "branch": "claude/lake-temp-offset",
+   "branch_exists": true,
+   "date": "2026-12-11"
   }
  },
  "entries": [
@@ -2017,6 +2024,31 @@
    ],
    "prs": [
     698
+   ]
+  },
+  {
+   "id": "lake-temp-offset",
+   "title": "Lake water temperature: each lake's own past offset (L1), development on seen years",
+   "section": "negative",
+   "project": "LAKE-TEMP",
+   "topics": [
+    "temperature",
+    "lakes"
+   ],
+   "verdict": "The summer lake estimate less each lake's own shrunken 2000-22 error (the lake version of the river point offset), scored on May-September 2023-26 lake rows, all seen before. Fails both conditions: RMSE difference −0.01 °C (interval −0.06 to +0.03, needed −0.05 or below); 9 in 10 within 2.7 °C, upper end 3.1 (needed 3.0). No better at the 13 linked lakes with rows (+0.05, interval −0.08 to +0.16). A lake's offset from its other sampling points is worse than none. Across 177 lakes the earlier and later halves of each lake's history agree at 0.78, but a lasting lake offset is only 22% of the error, and 6 of 13 linked lakes change sign between halves.",
+   "scope": "EA spot readings (determinand 0076) at English lakes, May-September; offsets from 2000-22 with HadUK air, scored on 2023-25 (HadUK air) and 2026 (bridged Open-Meteo air), two-way intervals by lake and ISO week. Development evidence on seen data, not a held-out confirmation. Says nothing about winter lakes.",
+   "stage": "archived",
+   "stage_note": "Nothing on the site changed; lake pages show today only.",
+   "next": "L2: a pooled lake drift term with or without a 10-season lake offset, stated first and scored forward-chained on seen rows (2013-26), by 31 January 2027; if it passes, frozen before May 2027 and judged on May-September 2027 lake rows.",
+   "reopen_when": "A dated lake input that explains the offsets (surface altitude, measured depth, a buoy record), or L2's forward-chained read showing that a drift-corrected offset helps.",
+   "records": [
+    {
+     "doc": "docs/WATER-TEMP-LAKES-OFFSET-2026-12.md",
+     "quote": "**Condition 1 fails:** the upper end is +0.03, against −0.05 or below."
+    }
+   ],
+   "prs": [
+    936
    ]
   },
   {
