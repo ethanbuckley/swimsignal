@@ -2415,7 +2415,11 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
 
     At a river spot, October to December, the same estimate for the next four days as well (`water_temp_days`;
     water_temp_ahead, which PR #902 tested and which holds the month gate): the forecast's air runs to the end of
-    day +4, so this costs no request. Its counts are the health entry's `days_ahead`."""
+    day +4, so this costs no request. Its counts are the health entry's `days_ahead`.
+
+    With DIPCAST_WATER_TEMP_C1=1 only (water_temp_c1, off by default; Ethan decides): today's summer river figure at the
+    spots that are an EA sampling point less that point's frozen past error, counted in the health entry's `c1`. Off,
+    nothing here calls it."""
     from dipcast import water_temp_ahead
     from dipcast.model import water_temp
     model = water_temp.load() if model is None else model
@@ -2423,6 +2427,11 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
     if model is None:
         out["missing"]["no model"] = sum(1 for r in results if r.get("kind") in ("river", "lake"))
         return out
+    c1 = None
+    if config.WATER_TEMP_C1:
+        from dipcast import water_temp_c1
+        c1 = water_temp_c1.load()
+        out["c1"] = {"spots": len(c1), "applied": 0}
     today = (now or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").normalize().tz_localize(None)
     frozen = water_temp_ahead.frozen_ok()
     ahead = out["days_ahead"] = {"spots": 0, "none": {}} if frozen else {"spots": 0, "off": "not the method PR #902 tested"}
@@ -2441,6 +2450,14 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
             kw = dict(upstream=upstream(r) if kind == "river" else None, elevation=float(elev.iloc[0]) if len(elev) else None,
                       lake_area_km2=float(area) if isinstance(area, (int, float)) else None)
             est = water_temp.estimate_any(model, hourly, today, kind, **kw)
+            if c1 and est:
+                try:
+                    got = water_temp_c1.apply(est, r["id"], c1, model, hourly, today, **kw)
+                except Exception as e:  # noqa: BLE001 - C1 failing leaves the live estimate
+                    log.warning("water temperature C1 at %s: %s", r.get("name"), e)
+                    got = est
+                out["c1"]["applied"] += int(got is not est)
+                est = got
             if est is None:
                 why = "air"   # not all 30 days of air temperature in this update's forecast
             elif frozen:   # a lake comes back with none, "kind"
@@ -2707,7 +2724,9 @@ def log_water_temp_estimates(results: list[dict], issued_at: pd.Timestamp, path:
         rows.append({"issued_at": issued_at, "spot": r["id"], "kind": r.get("kind"), "date": e["date"], "route": e["route"],
                      "temp_c": e["temp_c"], "air_7d_c": e.get("air_7d_c"),
                      "sensor_c": (w or {}).get("temp_c"), "sensor_at": (w or {}).get("observed_at"),
-                     "sensor_km": (w or {}).get("river_km"), "sensor_dir": (w or {}).get("direction")})
+                     "sensor_km": (w or {}).get("river_km"), "sensor_dir": (w or {}).get("direction"),
+                     # C1 (water_temp_c1, only with its switch on): the live figure beside the one shown
+                     **({"c1_live_temp_c": e["c1"]["live_temp_c"], "c1_offset_c": e["c1"]["offset_c"]} if e.get("c1") else {})})
     if not rows:
         return 0
     new = pd.DataFrame(rows)
