@@ -6572,3 +6572,22 @@ Checked: `tests/test_amenities.py` and `tests/site_preview_amenities.test.cjs`; 
 375 px and 1,440 px, the tile and its sheet: "Accessible toilet 260 m. Disabled parking 250 m: 4 disabled spaces.
 As mapped, not checked." There the guide has a verified parking note, so "Toilets and parking" is not shown and this
 tile is. Not checked: a water page in a browser (no water has the keys yet), Safari, a screen reader.
+
+## An area's places alone on their water fill the card rows (11 December 2026)
+
+On an area's page each place alone on its water had a list of its own, so it took a row by itself: one card to a row,
+the rest of the row empty. In Cumbria and the Lake District, 13 places from Bassenthwaite Lake to Wastwater ran down the
+left half at 375 px and the left quarter at 1,440 px. And a place with no photo sat 16 px lower than the cards beside
+it: its grey square took the 16 px top margin of the page's "Nothing found" line (`.none`).
+
+- **Fixed (new).** The places alone on their water share one list after the named groups, so they are two to a row on
+  a phone and four at 1,120 px, as decided for an area's cards ("The app look", 8 December 2026). Where named groups
+  come before them, the list is headed "Other places" (**new words**), so the first of them does not read as one more
+  place on the river above. An area with no group has no heading, as before. A group of two or more is unchanged.
+- **Fixed (new).** The grey square of a place with no photo has no top margin, so it is level with its row.
+- **Already decided, kept.** The groups' order (most places first, then by name), a river's "from the top of the river
+  down", and every card's name, level word and five-day marks.
+
+Checked in headless Chrome at 375 px and 1,440 px over the 11 December 17:22 build with this branch's script and
+stylesheet: Cumbria's page has four named groups, one river and "Other places" with 13 cards, and Ullswater, Pooley
+Bridge (no photo) sits level with its row. Not checked: Safari, other areas by eye.

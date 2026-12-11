@@ -49,6 +49,14 @@ function unfold(sec) {
   if (!sec || !sec.classList.contains('open')) return;
   for (const d of sec.querySelectorAll('.sec-body details')) { if (!d.open) d.open = true; const sm = d.querySelector(':scope > summary'); if (sm) sm.tabIndex = -1; }
 }
+// An area's waters as drawn (11 December 2026): the places alone on their water share one list after the named groups,
+// so they fill the card rows. Each had a list of its own, one card to a row: at 375 px a column of cards with the
+// right half empty, in Cumbria from Elter Water down.
+function areaWaters(ws) {
+  // Under the groups they are headed "Other places", so they do not read as more of the river above them.
+  const ones = ws.filter(w => w.rows.length === 1), many = ws.filter(w => w.rows.length > 1);
+  return ones.length < 2 ? ws : [...many, { name: many.length ? 'Other places' : '', ordered: false, rows: ones.flatMap(w => w.rows) }];
+}
 // Open the folded section an element is in, as a link or a button that goes there needs.
 function openSec(el) {
   const sec = el && el.closest && el.closest('section.sec[data-sec]'); if (!sec || sec.classList.contains('open')) return;
@@ -384,7 +392,7 @@ function resultsHtml(day) {
     // Its days (11 December 2026): the days-near tile over the area's own places, from its middle, with no distances.
     const mid = ps.length ? { lat: ps.reduce((a, p) => a + p.lat, 0) / ps.length, lon: ps.reduce((a, p) => a + p.lon, 0) / ps.length } : null;
     if (ps.length) return `${daysNearHtml(mid, route.area, day, { spots: ps, miles: Infinity, title: `In ${route.area}`, distances: false, dayHref: d => link({ area: route.area, day: d }) })}<section class="area-page">
-      ${P.waters(ps, day).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}${rows(w.rows.map(r => ({ ...r, area: '' })), day)}</div>`).join('')}</section>`;
+      ${areaWaters(P.waters(ps, day)).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 && w.name ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}${rows(w.rows.map(r => ({ ...r, area: '' })), day)}</div>`).join('')}</section>`;
   }
   const mine = knownSaved().map(spotOf);
   if (mine.length) out += `<section class="block"><h2>Your places</h2>${rows(mine.slice(0, 6).map(p => P.placeRow(p, day)), day)}<p class="meta"><a href="${link({ view: 'saved', day })}">${mine.length > 6 ? `All ${mine.length} saved places` : 'Saved places'} and alerts</a></p></section>`;
