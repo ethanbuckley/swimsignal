@@ -109,7 +109,8 @@ button { font: inherit; color: inherit; }
 
 /* The day control. On the opening it carries no level; on a place each day carries that place's. */
 .daytabs { margin-top: 16px; }
-.daytabs ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+/* As many columns as days: after midnight, until the next build, the forecast holds four, and a fifth column stood empty. */
+.daytabs ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .daytabs li + li { border-left: 1px solid var(--line); }
 .daytab { display: grid; gap: 3px; align-content: start; padding: 9px 4px 8px; min-height: 48px; text-align: center; text-decoration: none; color: var(--ink); line-height: 1.2; position: relative; }
 .daytab:hover { background: var(--hover); }
@@ -579,6 +580,8 @@ table.cmp td a { text-decoration: underline; text-underline-offset: 2px; }
 #offers > .none { margin-top: 8px; font-size: var(--fs-note); }
 .starts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
 .starts a { display: grid; gap: 4px; height: 100%; padding: 16px 18px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-tile); color: var(--ink); text-decoration: none; }
+/* In a narrow tile the words under the count take their own line at their own size, not two lines spaced for the count. */
+.starts .fig small { display: inline-block; margin-left: 0; line-height: 1.35; }
 .starts a:hover { border-color: rgba(15, 28, 35, .3); } .starts a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .better { margin-top: 12px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--fs-note); }
 .view-plan .block h3 { margin-top: 20px; font: 700 var(--fs-note)/1.3 var(--font-text); }

@@ -756,7 +756,7 @@ function planResultsHtml() {
     // No start yet: the areas with places at low risk, each with its count (docs/DESIGN.md, "Every tile leads with a
     // figure", 9 December 2026). The search box above says what to type; a sentence here repeated it.
     return as.length ? `<section class="block"><h2>Or start from an area</h2><ul class="starts">${as.map(a => `<li><a href="${HOME}?view=plan${planFromArea(a, PLAN)}">`
-      + `<span class="fig-k">${esc(a.area)}</span><span class="fig">${a.low} of ${a.total}<small>at low risk ${esc(when)}</small></span></a></li>`).join('')}</ul></section>`
+      + `<span class="fig-k">${esc(a.area)}</span><span class="fig">${a.low} of ${a.total} <small>at low risk ${esc(when)}</small></span></a></li>`).join('')}</ul></section>`
       : `<section class="block"><p class="meta">No area has a place at low risk ${esc(when)}. Start from a town or a postcode above.</p></section>`; }
   if (f.here && !here) return `<section class="block"><h2>This plan starts from where you are</h2><p class="sec-lede">Your position is never kept or put in a link, so this browser is asked for it again.</p>
     <p><button type="button" class="btn primary" data-do="plan-here">${IC.pin}Use my location</button></p></section>`;
@@ -786,7 +786,7 @@ function planHtml() {
       ${f ? '' : '<p class="lede">The listed places within reach of where you start, on one day, lowest pollution risk first.</p>'}
       <form class="ask" role="search" onsubmit="return false">
         <label class="sr" for="from">Where you start: a town, a village or a postcode</label>
-        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Start from a town, village or postcode" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
+        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, village or postcode" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
         <div id="offers">${offersHtml(typed)}</div>
         <p class="near"><button type="button" class="textbtn" data-do="plan-here">${IC.pin}Start from where I am</button><span class="meta" id="here-note">${esc(hereNote)}</span></p>
       </form>
@@ -1107,7 +1107,7 @@ function condsHtml(s, day) {
 const meter = (m, c) => { const edges = [0, ...m.cuts, 100], names = ['low', 'moderate', 'high', 'very high'];
   const at = names.findIndex((_, i) => m.score >= edges[i] && (m.score < edges[i + 1] || i === 3));
   return `<span class="meter" aria-hidden="true">${names.map((n, i) => `<i class="seg${i === at ? ' on ' + c : ''}" style="width:${edges[i + 1] - edges[i]}%"></i>`).join('')}<i class="at" style="left:${Math.min(99, Math.max(1, m.score))}%"></i>${m.band ? `<i class="band" style="left:${m.band[0]}%;width:${Math.max(2, m.band[1] - m.band[0])}%"></i>` : ''}</span>
-    <span class="meter-key" aria-hidden="true">${names.map((n, i) => `<span style="width:${edges[i + 1] - edges[i]}%">${n}</span>`).join('')}</span>`; };
+    <span class="meter-key" aria-hidden="true">${names.map((n, i) => `<span style="width:${edges[i + 1] - edges[i]}%">${capFirst(n)}</span>`).join('')}</span>`; };
 function behindHtml(s, day) {
   const L = P.ledger(s, day, DATA, now());
   // The score on each of the five days, the day shown marked: at a water rated poor every tab reads "High", and this
@@ -1126,11 +1126,12 @@ const gapPx = km => Math.round(Math.min(72, 6 + 16 * Math.sqrt(Math.max(0, km)))
 // upstream in the last 48 hours may be, moved at the forecast's travel time, with a slider from 48 hours before the
 // update to 48 after. A model estimate, said so on every line. After "Upstream" on a listed place with a daily
 // forecast. The script, the map's library and the place's three files (its routes, the replay and the trace) are
-// asked for when its place on the page comes within a screen of view, not before. A place with no routes file (a
-// lake, or one the build could not place) loses the section quietly. What is drawn is kept and put back when the
+// asked for when its place on the page comes within a screen of view, not before. A lake has no routes file (the
+// replay gives no travel times there; plume.py, write_plumes), so its files are not asked for: each was a 404 in the
+// console on every lake's page. A river place the build could not place loses the section quietly. What is drawn is kept and put back when the
 // page is drawn again, so the slider stays where it was left.
 let plume = null, plumeLib = null;   // plume: { id, el, map }
-const plumeWanted = s => !s.unlisted && !!s.detail_file && daily(s);
+const plumeWanted = s => !s.unlisted && s.kind !== 'lake' && !!s.detail_file && daily(s);
 const plumeGone = () => { if (plume && plume.map) plume.map.remove(); plume = null; };
 function mountPlume(s) {
   const slot = document.getElementById('plume-slot'); if (!slot) { plumeGone(); return; }

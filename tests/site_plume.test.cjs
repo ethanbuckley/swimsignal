@@ -76,6 +76,15 @@ test('the words say model estimate, count the gaps and never say clean or safe',
   assert.match(html, /<input type="range"[^>]*aria-label=/);
 });
 
+test('the foot says every counted overflow had a reading only where the map draws no grey ring', () => {
+  const quiet = { pin: [54, -2], overflows: [], gaps: [] }, live = { overflows: [], quiet: { live: { n: 7 } } };
+  assert.match(P.plumeTile({ id: 'x' }, quiet, live, GEN, GEN), /Every counted overflow upstream had a current reading at the update\. Spill status/);
+  // Ilkley, 11 December 2026: two grey rings on the map, and this sentence under them.
+  const ringed = P.plumeTile({ id: 'x' }, { ...quiet, gaps: [{ site_id: 'A', at: [54, -2], state: 'offline' }, { site_id: 'B', at: [54, -2], state: 'stale' }] }, live, GEN, GEN);
+  assert.doesNotMatch(ringed, /Every counted overflow/);
+  assert.match(ringed, /<p class="t-say pl-gaps">Spill status as of the update/);
+});
+
 test('an official notice comes first', () => {
   global.eaTodayBrief = () => 'Advice against bathing'; global.eaTodayFirst = () => 'Follow it first';
   try {

@@ -656,7 +656,8 @@ test('the spill map is the live site\'s own script, asked for only when its plac
   assert.match(JS, /const io = new IntersectionObserver\(es => \{ if \(es\.some\(e => e\.isIntersecting\)\) \{ io\.disconnect\(\); go\(\); \} \}, \{ rootMargin: '100% 0px' \}\);/);
   assert.match(JS, /Promise\.all\(\[plumeLib, window\.PVMap\.load\(\), get\('-plume\.json'\), get\('-replay\.json'\), get\('-trace\.json'\)\]\)/);
   // For a listed place with a daily forecast; a place with no routes file keeps an empty slot that takes no room.
-  assert.match(JS, /const plumeWanted = s => !s\.unlisted && !!s\.detail_file && daily\(s\);/);
+  // A lake has no routes file (plume.py), so its page asks for none: each was a 404 in the console.
+  assert.match(JS, /const plumeWanted = s => !s\.unlisted && s\.kind !== 'lake' && !!s\.detail_file && daily\(s\);/);
   assert.match(JS, /if \(!doc \|\| !replay\) return;/);
   assert.match(CSS, /\.spill\.on \{ margin: 12px 0 0; padding: 18px 20px 20px; border: 1px solid var\(--line\); border-radius: var\(--radius-tile\); background: var\(--card\); \}/);
   assert.doesNotMatch(CSS, /\.spill \{/, 'the empty slot has no room or rule of its own');
@@ -1178,4 +1179,15 @@ test('a place on a wide screen: the opening\'s two columns all the way down, and
   const order = ['foldSec(behindHtml(s, day)', 'foldSec(upstreamHtml(s, day)', '<div id="plume-slot"></div>', '${nearbyHtml(s, day)}</div>',
     'foldSec(recordHtml(s', 'placeSec(s, placeFactsHtml(s))', '${logHtml(s)}', 'foldSec(swimmersHtml(s)'].map(s => JS.indexOf(s, JS.indexOf('function placeHtml()')));
   assert.ok(order.every((v, i) => v > 0 && (!i || v > order[i - 1])), 'the page\'s own order, which a screen reader and the Tab key follow');
+});
+
+test('the day control has as many columns as days, so four after midnight leave no empty fifth', () => {
+  const rule = CSS.split('\n.daytabs ol {')[1].split('}')[0];
+  assert.match(rule, /grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\)/);
+  assert.doesNotMatch(rule, /repeat\(5/);
+});
+
+test('the plan box hint fits a phone, and the score scale is capitalised as the answer card is', () => {
+  assert.match(JS, /<input id="from" type="search" placeholder="Town, village or postcode"/);
+  assert.match(JS, /\$\{capFirst\(n\)\}<\/span>`\)\.join\(''\)\}<\/span>`; \};/);
 });
