@@ -15,9 +15,10 @@ from __future__ import annotations
 import json
 import math
 import re
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from html import escape, unescape
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from dipcast import (coastal, coastal_spills, ireland, lifeguards, northern_ireland, rain_history, scotland, sea_temp, tide_gauge,
                      tide_stream, typical, wales, wavenet)
@@ -191,33 +192,128 @@ def designated(nation: str, site: dict) -> bool:
     return nation != "ireland" or bool(site.get("designated"))
 
 
+# The head, for a search (docs/DESIGN.md, "A water's page in a search result", 11 December 2026). A search result
+# shows about 60 characters of a title and about 155 of a description: both lead with the water's name, then the
+# figures a searcher asks for, each with its date and whose it is. Never a SwimSignal level and never "safe".
+TITLE_MAX, DESCRIPTION_MAX = 60, 155
+UK_TIME = ZoneInfo("Europe/London")
+WHERE = {"england": "England", "wales": "Wales", "scotland": "Scotland", "northern_ireland": "Northern Ireland",
+         "ireland": "Ireland"}
+
+
+def _day(d: date, year: bool = True) -> str:
+    return f"{d.day} {d:%b %Y}" if year else f"{d.day} {d:%b}"
+
+
 def title(nation: str, site: dict) -> str:
-    if not designated(nation, site):
-        return f'{site["name"]}: water samples'
-    what = "rating" if nation == "scotland" else "rating and samples"
-    return f'{site["name"]} bathing water: {what}'
+    """"Exmouth: bathing water quality and sea temperature", the words a search for the water uses. The temperature
+    is named only where the page has one (the sea model's, or the estimate from the air) and the title stays within
+    TITLE_MAX; a long name keeps "bathing water quality" alone."""
+    what = "bathing water quality" if designated(nation, site) else "water quality samples"
+    temp = (" and sea temperature" if (site.get("sea_temp") or {}).get("days")
+            else " and water temperature" if site.get("water_temp_est") else "")
+    head = f'{site["name"]}: {what}'
+    return head + temp if len(head + temp) <= TITLE_MAX else head
 
 
-def description(nation: str, site: dict, snapshot: dict) -> str:
+def _sample_day(nation: str, site: dict) -> date | None:
+    s = site.get("sample") or {}
+    if s.get("state") != "ok":
+        return None
+    try:
+        return (date.fromisoformat(s["date"]) if nation == "ireland"
+                else coastal.instant(s["taken_at"]).astimezone(UK_TIME).date())
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def facts(nation: str, site: dict, now: datetime) -> list[str]:
+    """The description's sentences after the first, most wanted first: official advice in force for the season, the
+    rating with its year and agency (DAERA's indicator with its sampling day), the last sample's day, the temperature
+    for the build's day. Each says whose and when, so a result read weeks later still says what it was."""
+    n, out = NATIONS[nation], []
+    if nation == "ireland" and site.get("season_restriction"):
+        out.append("Bathing restricted for the whole season (EPA).")
+    for a in (site.get("alerts") if nation == "ireland" else None) or []:
+        try:
+            out.append(f'{a["type"]} since {_day(date.fromisoformat(str(a["since"])[:10]))} (EPA).')
+        except (KeyError, TypeError, ValueError):
+            continue
+    r = site.get("rating")
+    if nation == "northern_ireland":
+        ind, taken = site.get("indicator") or {}, site.get("sampled_at")
+        try:
+            day = f", sampled {_day(coastal.instant(taken).astimezone(UK_TIME).date())}" if taken else ""
+        except ValueError:
+            day = ""
+        if ind.get("code") in ("Excellent", "Good", "Satisfactory", "Poor"):
+            out.append(f'DAERA water quality: {ind["code"]}{day}.')
+        elif ind.get("words"):
+            out.append(f'DAERA: {ind["words"]}{day}.')
+    elif designated(nation, site) and r and r.get("value") and r.get("year"):
+        out.append(f'{r["year"]} rating: {r["value"]} ({n["short"]}).')
+    elif designated(nation, site) and site.get("unrated_year"):
+        out.append(f'Not rated by {n["short"]} in {site["unrated_year"]}.')
+    sampled = _sample_day(nation, site)
+    if sampled:
+        out.append(f"Last sample {_day(sampled)}.")
+    today = now.astimezone(UK_TIME).date().isoformat()
+    sea = next((x for x in (site.get("sea_temp") or {}).get("days") or [] if x[0] == today), None)
+    est = site.get("water_temp_est") or {}
+    if sea:
+        out.append(f"Sea about {sea[1]} °C on {_day(date.fromisoformat(sea[0]), False)} (model).")
+    elif est.get("date") == today and est.get("temp_c") is not None:
+        out.append(f'Water about {est["temp_c"]} °C on {_day(date.fromisoformat(today), False)} (estimated).')
+    return out
+
+
+def description(nation: str, site: dict, snapshot: dict, now: datetime | None = None) -> str:
+    """The search result's words: "Exmouth: bathing water in England. 2026 rating: Excellent (EA). Last sample 22 Sep
+    2026. Sea about 12 °C on 11 Dec (model). Not a forecast." Where there is no sea model, the estimate from the air
+    says "(estimated)", as its tile says it is not measured. Sentences are added in facts()' order while the whole
+    stays within DESCRIPTION_MAX; one that does not fit is skipped, and "Not a forecast." ends it where it fits."""
+    kind = "bathing water" if designated(nation, site) else "water the council monitors"
+    where = f'{site["county"]}, Ireland' if nation == "ireland" and site.get("county") else WHERE[nation]
+    text = f'{site["name"]}: {kind} in {where}.'
+    for x in [*facts(nation, site, now or datetime.now(UTC)), "Not a forecast."]:
+        if len(f"{text} {x}") <= DESCRIPTION_MAX:
+            text = f"{text} {x}"
+    return text
+
+
+def place_type(site: dict) -> str:
+    """The schema.org type of the water: a Beach on the coast or an estuary (where a bathing water is a beach), a
+    LakeBodyOfWater or RiverBodyOfWater inland, a Place where the source gives no kind."""
+    return {"coast": "Beach", "estuary": "Beach", "lake": "LakeBodyOfWater", "river": "RiverBodyOfWater"}.get(
+        site.get("kind"), "Place")
+
+
+def structured_data(nation: str, site: dict, url: str, at: tuple[float, float] | None = None, title_: str = "",
+                    now: datetime | None = None, root: str = "") -> str:
+    """The page's JSON-LD: the water (a Beach, a lake or a river: place_type) with its name, its official page, what
+    it is and, where known, its position (at: position(), which reads England's and Wales's from the sampling points),
+    and the WebPage about it, with the build's time as dateModified. No rating, no level, no temperature: no figure a
+    reader could take for a measurement of today's water. Written so that no "<" can close the script element early."""
     n = NATIONS[nation]
-    rain = ", and its own past samples after rain and after dry days" if rain_history.card_lines(site, snapshot) else ""
-    kind = "a bathing water" if designated(nation, site) else "a water the council monitors"
-    # The row's first line, in the source's words and dated by its year ("Estuary · 2025 rating: Poor"), where it
-    # holds a rating: what a search result should show. No level of ours, which would outlive its forecast there.
-    first = unescape(TAG.sub("", lines(nation, site, snapshot)[0])).strip()
-    fact = f" {first}." if "rating" in first.lower() and designated(nation, site) else ""
-    return (f'{site["name"]}, {kind} in {n["place"]}.{fact} What {n["agency"]} publishes for it, with dates{rain}. '
-            'Not a forecast and not a water test.')
-
-
-def structured_data(nation: str, site: dict, url: str) -> str:
-    """The page's JSON-LD: a schema.org Place with the water's name, its official page and, where the source gives
-    one, its position. No rating and no level. Written so that no "<" can close the script element early."""
-    place = {"@type": "Place", "@id": f"{url}#place", "name": site["name"], "url": url,
-             "sameAs": official_href(nation, site)}
-    if all(isinstance(site.get(k), (int, float)) and not isinstance(site.get(k), bool) for k in ("lat", "lon")):
-        place["geo"] = {"@type": "GeoCoordinates", "latitude": round(float(site["lat"]), 5), "longitude": round(float(site["lon"]), 5)}
-    data = json.dumps({"@context": "https://schema.org", **place}, ensure_ascii=False, separators=(",", ":"))
+    what = "A designated bathing water" if designated(nation, site) else "A water the council monitors"
+    kind = {"coast": " on the coast", "estuary": " on an estuary", "lake": " on a lake", "river": " on a river"}.get(
+        site.get("kind"), "")
+    place = {"@type": place_type(site), "@id": f"{url}#place", "name": site["name"], "url": url,
+             "description": f'{what}{kind} in {n["place"]}, listed by {n["agency"]}.',
+             "sameAs": official_href(nation, site),
+             "containedInPlace": {"@type": "AdministrativeArea", "name": WHERE[nation]}}
+    at = at or position(nation, site)
+    if at:
+        place["geo"] = {"@type": "GeoCoordinates", "latitude": round(at[0], 5), "longitude": round(at[1], 5)}
+    graph = [place]
+    if now is not None:
+        page_ = {"@type": "WebPage", "@id": url, "url": url, "name": f"{title_ or title(nation, site)} · SwimSignal",
+                 "about": {"@id": f"{url}#place"}, "inLanguage": "en-GB",
+                 "dateModified": now.astimezone(UTC).isoformat(timespec="minutes")}
+        if root:
+            page_["isPartOf"] = {"@type": "WebSite", "name": "SwimSignal", "url": root}
+        graph.append(page_)
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))
     return '<script type="application/ld+json">' + data.replace("<", "\\u003c") + "</script>"
 
 
@@ -490,17 +586,17 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
          near: dict | None = None, history: dict | None = None, now: datetime | None = None,
          at: tuple[float, float] | None = None) -> str:
     """water/<id>/index.html for one water."""
-    url = f"{root}{path(site)}"
-    t, desc = title(nation, site), description(nation, site, snapshot)
+    url, now = f"{root}{path(site)}", now or datetime.now(UTC)
+    t, desc = title(nation, site), description(nation, site, snapshot, now)
     # A water's page is tiles (water_tiles.py: England 11 December 2026, the other four directories the same day).
     from dipcast import water_tiles
     tiled = nation in water_tiles.TILED
-    main = (water_tiles.main(nation, site, snapshot, near, history, now or datetime.now(UTC), at) if tiled
+    main = (water_tiles.main(nation, site, snapshot, near, history, now, at) if tiled
             else framed(body(nation, site, snapshot, near, history, now, at), path(site)))
     slots = {"title": escape(t), "mark": mark, "description": escape(desc), "body": main,
              "head": water_tiles.HEAD if tiled else "",
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
-             "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url)) if root else "",
+             "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url, at, t, now, root)) if root else "",
              "script": (EXPIRY_SCRIPT if "data-advice-expires" in main else "")
              + (tide_stream.SCRIPT if "data-ts=" in main else "")
              + (DAY_SCRIPT if "data-day=" in main or "data-sea=" in main else "") + (water_tiles.SCRIPT if tiled else "")}
