@@ -1,4 +1,4 @@
-// Getting there (docs/DESIGN.md, "Getting there: the nearest bus stop and station", 11 December 2026): a place's tile
+// Bus and train (docs/DESIGN.md, "Bus and train: the nearest bus stop and station", 11 December 2026): a place's tile
 // leads with the nearest bus stop's distance, names it and the nearest station, and its sheet lists the stops from
 // NaPTAN with what a stop is not (a timetable, a route) and the licence. Drawn from the place's own file.
 'use strict';
@@ -46,7 +46,7 @@ test('with no bus stop near, the station leads; with neither, it says so', () =>
   const rail = face(place(spot(), {getting_there: {...GT, bus: []}}), 'getthere');
   assert.equal(words(rail), 'Nearest railway station 6.8 miles Skipton. No bus stop within 3 km.');
   const none = face(place(spot(), {getting_there: {...GT, bus: [], rail: []}}), 'getthere');
-  assert.equal(words(none), 'Bus and train None near No bus stop within 3 km and no station within 25 km.');
+  assert.equal(words(none), 'Nearest bus stop or station None near No bus stop within 3 km and no station within 25 km.');
 });
 
 test('the sheet lists the stops, says a stop is not a timetable or a route, and credits NaPTAN under the OGL', () => {
@@ -66,6 +66,13 @@ test('the guide\'s own bus and train notes are pointed to, not repeated; Scotlan
   assert.match(words(html), /The practical guide has one note on buses and trains, from the operators' own pages, in The place\./);
   assert.ok(!/Trains run to Ilkley/.test(html), 'the note itself stays in The place');
   assert.match(sheet(place(spot({id: 'sepa-1', sepa: {page: 'https://www2.sepa.org.uk/'}}), {getting_there: GT})), /travelinescotland\.com/);
+});
+
+test('the tile is called Bus and train, so it does not repeat The place\'s "Getting there and getting in"', () => {
+  const html = place(spot(), {getting_there: GT});
+  assert.match(html, /<h2 id="getthere-h"><button[^>]*>Bus and train<\/button><\/h2>/, 'the tile');
+  assert.match(html, /<b class="sheet-h" aria-hidden="true">Bus and train<\/b>/, 'its sheet');
+  assert.ok(!/>Getting there</.test(html));
 });
 
 test('a place whose file has no stops gets no tile', () => {

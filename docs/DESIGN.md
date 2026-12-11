@@ -5727,9 +5727,9 @@ Checked: three pages rebuilt from the live build of 10 December with the feed re
 headless Chrome; the block gone with the browser's clock moved four hours on. Not checked: Safari, a screen reader,
 a reader with scripts off (they see the reading with its time and date).
 
-## Getting there: the nearest bus stop and station (11 December 2026)
+## Bus and train: the nearest bus stop and station (11 December 2026)
 
-A forecast place's page gets a "Getting there" tile after The place: the nearest bus stop and railway station, from
+A forecast place's page gets a "Bus and train" tile after The place: the nearest bus stop and railway station, from
 NaPTAN, the Department for Transport's list of every stop (Open Government Licence v3.0). Code:
 `scripts/make_getting_there.py` (cuts `data/raw/getting_there.json` once), `src/dipcast/getting_there.py` (into the
 place's own file), `preview/app.js` (`getThereSaid`, `getThereHtml`).
@@ -5741,7 +5741,11 @@ What was already decided, and how this fits it:
   in". They stay there. This tile does not repeat them; where a guide has them, its sheet says how many and where
   (**new**). A guide's note says a bus runs; NaPTAN says only that a stop exists.
 - **The arrival guide** (prototype, `?arrive=1`, docs/ARRIVAL-GUIDE-2026-10.md) keeps "Getting there" as its first step
-  from the guide's facts. Not changed. The tile's name is the same words because it answers the same first question.
+  from the guide's facts. Not changed.
+- **The tile's name is "Bus and train"** (**already decided**, the guide topic's label, "Bus and train", 30 October
+  2026). The first draft called it "Getting there", but The place's tile just above already reads "Getting there and
+  getting in", so two neighbouring tiles said the same words. The tile and its sheet use the topic's own label. When no
+  stop is near, its face reads "Nearest bus stop or station: None near", so the label does not repeat the heading.
 - **A place's tiles lead with a figure** (**already decided**, "Every tile leads with a figure", 9 December 2026).
 
 New:

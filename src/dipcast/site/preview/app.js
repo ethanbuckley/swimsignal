@@ -1415,7 +1415,7 @@ function placeSaid(s) {
   return '<span class="fig-k">Who can swim</span><span class="fig words">Not checked here</span><span class="say">A listing is not a right to swim or a check that it is allowed.</span>';
 }
 const placeSec = (s, html) => foldSec(html, 'place', placeSaid(s));
-// Getting there (11 December 2026): the nearest bus stops and railway stations, from NaPTAN (the place's own file,
+// Bus and train (11 December 2026): the nearest bus stops and railway stations, from NaPTAN (the place's own file,
 // getting_there; src/dipcast/getting_there.py). Distances are in a straight line from where the place is marked. A stop
 // in NaPTAN is a stop that exists, not a bus that runs, and a straight line is not a way across land or water: the
 // sheet says both. The practical guide's own notes on buses and trains stay in The place; this tile points to them.
@@ -1437,7 +1437,7 @@ function getThereSaid(s) {
     return `<span class="fig-k">Nearest bus stop</span><span class="fig">${v}<small>${u}</small></span><span class="say">${esc(stopName(b))}. ${station}</span>`; }
   if (r) { const [v, u] = awayM(r.m);
     return `<span class="fig-k">Nearest railway station</span><span class="fig">${v}<small>${u}</small></span><span class="say">${esc(r.name)}. No bus stop within ${esc(gt.bus_km)} km.</span>`; }
-  return `<span class="fig-k">Bus and train</span><span class="fig words">None near</span><span class="say">No bus stop within ${esc((gt && gt.bus_km) || 3)} km and no station within ${esc((gt && gt.rail_km) || 25)} km.</span>`;
+  return `<span class="fig-k">Nearest bus stop or station</span><span class="fig words">None near</span><span class="say">No bus stop within ${esc((gt && gt.bus_km) || 3)} km and no station within ${esc((gt && gt.rail_km) || 25)} km.</span>`;
 }
 function getThereHtml(s) {
   const gt = gtOf(s); if (gt === null || s.unlisted) return '';
@@ -1446,7 +1446,7 @@ function getThereHtml(s) {
     .concat((gt && gt.rail || []).map(r => ['Railway station', `${esc(r.name)}, ${awaySaid(r.m)}. ${onMap(r)}`]));
   const notes = transportNotes(s), scot = !!s.sepa || /^sepa-/.test(s.id);
   const times = scot ? '<a href="https://www.travelinescotland.com/">Traveline Scotland</a>' : '<a href="https://www.traveline.info/">Traveline</a>';
-  return `<section class="theplace getthere" id="getthere" aria-labelledby="getthere-h"><h2 id="getthere-h">Getting there</h2>
+  return `<section class="theplace getthere" id="getthere" aria-labelledby="getthere-h"><h2 id="getthere-h">Bus and train</h2>
     ${gt === undefined ? '<p class="meta">Reading the nearest stops…</p>' : `<p class="sec-lede">The nearest bus stops within ${esc(gt.bus_km)} km and railway stations within ${esc(gt.rail_km)} km, in a straight line from where this place is marked.</p>
     ${rows.length ? `<dl class="facts">${[...new Set(rows.map(x => x[0]))].map(k => `<div><dt>${k === 'Bus stop' ? 'Bus stops' : 'Railway stations'}</dt>${rows.filter(x => x[0] === k).map(x => `<dd>${x[1]}</dd>`).join('')}</div>`).join('')}</dl>` : '<p class="sec-lede">None that close.</p>'}
     <p class="meta">A stop here is one that exists, not a bus or train that runs: check the times with ${times} or the operator before you go. A straight line is not a route: the way may cross private land, a river or a road with no path.${notes ? ` The practical guide has ${notes === 1 ? 'one note' : `${notes} notes`} on buses and trains, from the operators' own pages, in The place.` : ''}</p>

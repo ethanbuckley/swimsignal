@@ -1,4 +1,4 @@
-"""The nearest bus stops and railway stations to a forecast place, for its "Getting there" tile (preview/app.js).
+"""The nearest bus stops and railway stations to a forecast place, for its "Bus and train" tile (preview/app.js).
 
 Read from data/raw/getting_there.json (scripts/make_getting_there.py, from NaPTAN, Open Government Licence v3.0): no
 request in the build. Each place gets `getting_there`: {"bus": [...], "rail": [...], "bus_km", "rail_km"}, each stop
@@ -6,7 +6,7 @@ request in the build. Each place gets `getting_there`: {"bus": [...], "rail": [.
 place's own file (build_site.DETAIL_FIELDS), not in the list every view loads.
 
 A stop in NaPTAN is an active stop, not a timetable: the page says so, and says a straight line is not a route.
-DESIGN.md, "Getting there: the nearest bus stop and station".
+DESIGN.md, "Bus and train: the nearest bus stop and station".
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ def attach(results: list[dict], path: Path = FILE) -> dict:
     """Give each place in the file its `getting_there`. Returns {"placed": n, "missing": [ids not in the file]}."""
     doc = read(path)
     if doc is None:
-        log.warning("%s is missing or unreadable: no Getting there tile", path)
+        log.warning("%s is missing or unreadable: no Bus and train tile", path)
         return {"placed": 0, "missing": [r["id"] for r in results]}
     placed, missing = 0, []
     for r in results:
