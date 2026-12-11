@@ -127,6 +127,7 @@ def test_the_head_names_the_water_for_a_search_and_gives_no_level(tmp_path, dire
         desc = unescape(re.search(r'<meta name="description" content="([^"]*)"', head).group(1))
         assert title.startswith(f'{site["name"]}: ') and "water quality" in title
         assert desc.startswith(f'{site["name"]}: ') and len(desc) <= water_pages.DESCRIPTION_MAX
+        assert desc.endswith(" Not a forecast.")   # every one (4 December 2026)
         assert not LEVEL_WORDS.search(title + desc) and not re.search(r"\bsafe", title + desc, re.I)
         ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', head, re.S).group(1))
         place, page = ld["@graph"]
@@ -161,10 +162,15 @@ def test_the_description_leads_with_the_figures_a_searcher_wants(directories):
     est = {**ainsdale, "water_temp_est": {"temp_c": 11, "date": "2026-12-11"}}
     assert "Water about 11 °C on 11 Dec (estimated)." in water_pages.description(n, est, snap, NOW)
     assert water_pages.title(n, est) == "Ainsdale: bathing water quality and water temperature"
-    # A long name keeps the title short, and the description drops what does not fit, never the name.
+    # A long name keeps the title short. The description keeps "Not a forecast." and drops the temperature first,
+    # then the sample's day, then the nation, never the rating or the name.
     long = {**site, "name": "Weston-super-Mare Uphill Slipway and the Long Beach"}
     assert water_pages.title(n, long) == f'{long["name"]}: bathing water quality'
-    assert len(water_pages.description(n, long, snap, NOW)) <= 155
+    d = water_pages.description(n, long, snap, NOW)
+    assert len(d) <= 155 and d.endswith(" Not a forecast.") and "°C" not in d and "Last sample" in d
+    longer = {**site, "name": "Weston-super-Mare Uphill Slipway and the Long Sands Beach by the Grand Pier Hotel Car Park"}
+    d = water_pages.description(n, longer, snap, NOW)
+    assert d == f'{longer["name"]}: bathing water. 2025 rating: Sufficient (EA). Not a forecast.'
     # The Republic names the county, and a restriction in force comes first.
     n, aille, snap = by_id["IEWEBWC010_0000_0040"]
     d = water_pages.description(n, {**aille, "season_restriction": True}, snap, NOW)

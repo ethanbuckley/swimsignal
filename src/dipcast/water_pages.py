@@ -270,14 +270,23 @@ def facts(nation: str, site: dict, now: datetime) -> list[str]:
 def description(nation: str, site: dict, snapshot: dict, now: datetime | None = None) -> str:
     """The search result's words: "Exmouth: bathing water in England. 2026 rating: Excellent (EA). Last sample 22 Sep
     2026. Sea about 12 °C on 11 Dec (model). Not a forecast." Where there is no sea model, the estimate from the air
-    says "(estimated)", as its tile says it is not measured. Sentences are added in facts()' order while the whole
-    stays within DESCRIPTION_MAX; one that does not fit is skipped, and "Not a forecast." ends it where it fits."""
+    says "(estimated)", as its tile says it is not measured. "Not a forecast." ends every one (4 December 2026). Where
+    the whole would pass DESCRIPTION_MAX, the least wanted goes first: the temperature, then the last sample's day,
+    then the place's words (the county, then the nation); a restriction and the rating go last, and the name never."""
     kind = "bathing water" if designated(nation, site) else "water the council monitors"
-    where = f'{site["county"]}, Ireland' if nation == "ireland" and site.get("county") else WHERE[nation]
-    text = f'{site["name"]}: {kind} in {where}.'
-    for x in [*facts(nation, site, now or datetime.now(UTC)), "Not a forecast."]:
-        if len(f"{text} {x}") <= DESCRIPTION_MAX:
-            text = f"{text} {x}"
+    wheres = [f'{site["county"]}, Ireland'] if nation == "ireland" and site.get("county") else []
+    wheres += [WHERE[nation], ""]
+    every = facts(nation, site, now or datetime.now(UTC))
+    temp = [x for x in every if x.startswith(("Sea about", "Water about"))]
+    sample = [x for x in every if x.startswith("Last sample")]
+    kept = [x for x in every if x not in temp and x not in sample]
+    tries = [(wheres[0], every), (wheres[0], [x for x in every if x not in temp]), (wheres[0], kept)]
+    tries += [(w, kept) for w in wheres[1:]]
+    tries += [("", kept[:i]) for i in range(len(kept) - 1, -1, -1)]
+    for where, said in tries:
+        text = " ".join([f'{site["name"]}: {kind}{f" in {where}" if where else ""}.', *said, "Not a forecast."])
+        if len(text) <= DESCRIPTION_MAX:
+            return text
     return text
 
 

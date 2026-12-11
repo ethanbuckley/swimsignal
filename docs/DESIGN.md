@@ -6480,22 +6480,24 @@ the conditions, the water pages' tiles and sheets, at 375 px and 1,440 px. Text 
 ## A water's page in a search result (11 December 2026)
 
 Facebook referrals fell from 143 a week to 3, so a search for a beach's name is the other way in. This changes the
-head of the 906 water pages (`water_pages.title`, `description`, `structured_data`). It reverses part of "In the
-head" in "A page for each bathing water outside the forecast" (4 December), for the reasons given.
+head of the 906 water pages (`water_pages.title`, `description`, `structured_data`). It changes the title's words
+and the description's middle. It keeps the 4 December decision that a description ends with the caveat
+("In the head" in "A page for each bathing water outside the forecast").
 
 - **The title leads with the name and the words people search with** (**reverses** "Longniddry bathing water:
   rating"). "Exmouth: bathing water quality and water temperature", or "and sea temperature" where the sea model
   gives the page a figure. A name too long for 60 characters keeps "bathing water quality" alone. One of the
   Republic's monitored waters is "water quality samples": it is not a bathing water. Why: no title said "water
   quality", the words of a search, as the spot titles lacked "sewage" before 13 November.
-- **The description gives the figures, each dated and named** (**reverses** the long description ending "Not a
-  forecast and not a water test."). In order, while it fits in 155 characters: the name and where; a restriction
-  the EPA lists for the season or in force; the rating with its year and agency, or DAERA's words with its sampling
-  day; the last sample's day; the temperature on the build's day, "Sea about 9 °C on 11 Dec (model)." or "Water
-  about 13 °C on 11 Dec (estimated)."; then "Not a forecast." where it fits. A sentence that does not fit is left
-  out whole. Why: every one of the 906 was 162 to 279 characters, so a search result cut it before the caveat, and
-  none named a sample's day or a temperature. Each figure carries its day because a result can be shown for weeks.
-  No SwimSignal level and never "safe" (a test).
+- **The description gives the figures, each dated and named, and still ends with the caveat** (**new** middle;
+  the ending is **already decided**, 4 December, shortened to "Not a forecast."). In order: the name and where; a
+  restriction the EPA lists for the season or in force; the rating with its year and agency, or DAERA's words with
+  its sampling day; the last sample's day; the temperature on the build's day, "Sea about 9 °C on 11 Dec (model)."
+  or "Water about 13 °C on 11 Dec (estimated)."; then "Not a forecast.", on every page. Where the whole would pass
+  155 characters, the least wanted goes first: the temperature, then the sample's day, then the place's words (the
+  county, then the nation). The caveat, the rating and the name stay. Why: every one of the 906 was 162 to 279
+  characters, so a search result cut it before the caveat, and none named a sample's day or a temperature. Each
+  figure carries its day because a result can be shown for weeks. No SwimSignal level and never "safe" (a test).
 - **The structured data says what the water is** (**new**). A schema.org `Beach` on the coast or an estuary,
   `LakeBodyOfWater` or `RiverBodyOfWater` inland, `Place` where the source gives no kind (Rea's Wood, "inland").
   It now has a plain description ("A designated bathing water on the coast in England, listed by the Environment
@@ -6511,14 +6513,14 @@ Counted over all 906 pages written from the live directories of 11 December (wav
 | Title with "water quality" | 906 | 0 |
 | Title over 60 characters before " · SwimSignal" | 44 | 2 (the two longest names) |
 | Description over 155 characters | 906 | 0 |
+| Description ending "Not a forecast" | 0 | 0 |
 | Description with no figure or date | 125 | 0 |
-| Description with the last sample's day | 906 | 116 (no sample listed, or SEPA, which lists none) |
-| Description with a temperature | 906 | 24 |
+| Description with the last sample's day | 906 | 117 (116 list none, Scotland's 90 among them; 1 dropped for length) |
+| Description with a temperature | 906 | 200 (every page has one; dropped for length) |
 | Position in the structured data | 540 | 0 |
 | Description in the structured data | 906 | 0 |
 | Page date in the structured data | 906 | 0 |
 | Canonical link, sitemap entry | 0 | 0 |
 
-"Not a forecast." now ends 729 descriptions, not 906. The page itself still opens with "not forecast by SwimSignal".
-`tests/test_water_pages.py`. Not checked: how Google shows the new titles and descriptions, which only a recrawl and
-Search Console can tell.
+No description had to drop the nation. `tests/test_water_pages.py`. Not checked: how Google shows the new titles
+and descriptions, which only a recrawl and Search Console can tell.
