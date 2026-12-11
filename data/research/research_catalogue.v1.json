@@ -3268,7 +3268,7 @@
    "scope": "EA spot readings (determinand 0076) at 150 river and 50 lake cells, one summer and one autumn, two-way intervals by water group and ISO week. Air from Open-Meteo's previous-runs archive, issued at 06:00 London. A daily estimate against single readings at monitoring points, not swim spots; says nothing about safety or cold-water risk.",
    "stage": "live",
    "stage_note": "On river spot pages from October to December (PR 906): each of the next four days' figure, give or take 3 °C, with every issued figure logged. The wording is Ethan's to confirm. Summer, lakes and January to April show today only.",
-   "next": "January to April 2027 read by the same script about mid-May 2027. Summer: a distance check of the point offsets between EA points, then a page PR for summer days ahead at river spots with an EA point nearby, wording and distance rule Ethan's, before May 2027.",
+   "next": "January to April 2027 read by the same script about mid-May 2027. Summer: a neighbour's offset did not help at any distance (development), so only spots that are an EA sampling point could carry one; check the 8 river spots within 50 m, and look for a reach-level input for the rest.",
    "records": [
     {
      "doc": "docs/WATER-TEMP-DAYS-2026-12.md",

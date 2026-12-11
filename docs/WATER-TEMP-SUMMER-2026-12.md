@@ -236,3 +236,48 @@ table applies.
   (a lead comes off if its G90 is more than 0.5 °C above the figure shown).
 - **Heat-scaled offset** (slope 1.26 from 2000-22) as a second candidate if the 2027 read of hot weeks misses.
 - **Lakes:** the same mechanism is the register's next step for the 15 linked lakes (row LAKE-TEMP); not tested here.
+
+## Distance check (11 December 2026, development)
+
+Added after the results above; nothing in them changed. **Development:** the 2023-25 rows are the ones C1 was
+scored on, so this is seen data. Script `scripts/water_temp_offset_distance.py`, tests
+`tests/test_water_temp_offset_distance.py`, output `docs/WATER-TEMP-SUMMER-2026-12-distance.json`. Offline; offsets
+file as frozen (`464e6fd6…`); inputs hashed before and after, unchanged.
+
+**Question.** A swim spot is not an EA point. Does a point's frozen C1 offset help at another EA point on the same water
+group some distance away?
+
+**Method.** For each 2023-25 May-September river row, in each straight-line distance band, the nearest other EA point
+on the same water group that has an offset (the donor). The candidate is the live estimate less the donor's offset.
+Same rows for both arms; #902's two-way bootstrap (water group and ISO week), 2,000 draws. The 0 to 250 m band was
+added beside the three asked for. For scale, the row's own offset on the rows that have one.
+
+| Distance to donor | Rows | Groups | Live RMSE | Donor offset RMSE | Donor − live | Own offset − live (same band's rows) |
+|---|---|---|---|---|---|---|
+| 0 to 250 m | 5,971 | 456 | 1.69 | 1.74 | +0.05 [−0.07, +0.17] | −0.35 [−0.45, −0.25] |
+| 250 to 500 m | 6,411 | 452 | 1.55 | 1.55 | +0.00 [−0.08, +0.10] | −0.29 [−0.39, −0.20] |
+| 500 m to 1 km | 13,133 | 744 | 1.57 | 1.61 | +0.04 [−0.02, +0.10] | −0.29 [−0.34, −0.23] |
+| 1 to 2 km | 22,609 | 1,026 | 1.50 | 1.51 | +0.02 [−0.03, +0.07] | −0.31 [−0.36, −0.26] |
+
+**Result.** The gain does not fall off with distance. It is absent at every distance tested, including under 250 m.
+A neighbour's offset is no better than none (every interval spans zero, point estimates 0.00 to +0.05 worse). On the
+same rows, each point's own offset gains 0.29 to 0.35 °C.
+
+**What it means.**
+- **Established (development):** C1's offset belongs to the sampling point, not to the stretch of river. Two EA points a
+  few hundred metres apart on one water group carry unrelated offsets.
+- **Inferred, not checked:** that the offset reflects the exact sampling place and habit (a shaded bank, a spring, an
+  outfall, a fixed time of day) rather than the river. Nothing here identifies which.
+
+**Proposed rule (not adopted).** No distance rule is supported. An offset could go only to a spot that **is** the EA
+sampling point: the spot's position within 50 m of an offset point on the same named river, **and** the point
+confirmed as sampled at the spot (for example a bathing water's own sampling point). Of the 84 river spots, 8 have an
+offset point within 50 m (8 on the same named river), 13 within 100 m, 23 within 250 m. So at most 8 spots, before the
+identity check; the 0 to 250 m band says nearness alone is not enough. Counts use `spots.csv` and `spots-osm.csv`.
+
+**Next, replacing the page step in the record above.** Summer days ahead at most spots cannot come from point offsets.
+1. **Identity check of the 8 spots within 50 m** (research, by 31 January 2027): is each EA point the spot's own
+   sampling point? If some are, a page PR for those spots only, with Ethan's wording, before May 2027.
+2. **A reach-level input** for the other spots: what about a river makes its own offset (groundwater share, shade, a
+   reservoir upstream). Next step: test whether offsets in 2000-22 track a public, dated catchment property, stated
+   before any join, on seen data first. Which property and its licence are not yet checked.
