@@ -648,7 +648,7 @@ function summary(d) {
     // "an easy test here", as the page says, and its larger figure is given second.
     flat !== null
       ? tile(`${(100 * Math.abs(flat)).toFixed(1)}%`, flat < 0 ? 'Higher error, live' : 'Lower error, live',
-        `Read as a chance, against a flat forecast at this period's own rate. Against each overflow's long-run rate, an easier test, ${Math.abs(skill)}% ${skill < 0 ? 'higher' : 'lower'}.`)
+        `Against each overflow's long-run rate, an easier test, ${Math.abs(skill)}% ${skill < 0 ? 'higher' : 'lower'}.`)
       : tile(skill === null ? '–' : `${Math.abs(skill)}%`, skill !== null && skill < 0 ? 'Higher error, live' : 'Lower error, live', skill === null ? 'Nothing scored yet.'
         : `Read as a chance, against each overflow's long-run rate.`),
   ].join('');
