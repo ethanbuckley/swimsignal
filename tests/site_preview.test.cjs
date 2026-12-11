@@ -1290,6 +1290,29 @@ test('a place with no photo puts its conditions beside the answer on a wide scre
   assert.match(wide, /\.place:not\(\.has-photo\) \.top \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 480px\); grid-template-areas: "tools tools" "head head" "first conds";/);
 });
 
+// 11 December 2026: an area's places alone on their water each had a list of their own, one card to a row.
+test('an area\'s single places share one list under "Other places"', () => {
+  const src = JS.match(/function areaWaters\(ws\) \{[\s\S]*?\n\}/)[0];
+  const areaWaters = new Function(`${src}; return areaWaters;`)();
+  const w = (name, n) => ({ name, ordered: false, rows: Array.from({ length: n }, (_, i) => ({ id: `${name}${i}` })) });
+  const out = areaWaters([w('Windermere', 3), w('Eden', 2), w('Elter Water', 1), w('Grasmere', 1), w('Loweswater', 1)]);
+  assert.deepEqual(out.map(x => [x.name, x.rows.length]), [['Windermere', 3], ['Eden', 2], ['Other places', 3]]);
+  assert.deepEqual(areaWaters([w('A', 1), w('B', 1)]).map(x => [x.name, x.rows.length]), [['', 2]], 'no groups: no heading');
+  assert.equal(areaWaters([w('A', 2), w('B', 1)]).length, 2, 'one single stays as it was');
+  assert.match(JS, /\$\{areaWaters\(P\.waters\(ps, day\)\)\.map\(w => `<div class="water\$\{w\.ordered \? ' ordered' : ''\}">\$\{w\.rows\.length > 1 && w\.name \? `<h3>/);
+});
+
+test('a place with no photo sits level with its row', () => {
+  assert.match(CSS, /\.none \{ margin-top: 16px; \}/);
+  assert.match(CSS, /\.thumb\.none \{ display: grid; place-items: center; margin-top: 0;/);
+});
+
+// 11 December 2026: under 960 px the tiles inside .more (Behind the level, Upstream, a river from the top down) touched,
+// and from 620 to 959 px every place tile did; each now has the phone's 12 px.
+test('a place\'s tiles keep a gap under 960 px', () => {
+  assert.match(CSS, /@media \(max-width: 959px\) \{\s*\.place \.more > section\.sec\[data-sec\] ~ section\.sec\[data-sec\]:not\(\.sheet-only\),\s*\.place > section\.sec\[data-sec\]:not\(\.sheet-only\) \{ margin-top: 12px; \}\s*\}/);
+});
+
 // 11 December 2026: the home, Plan, area and Saved day picker's unselected days were muted on the track, 4.27:1.
 test('the day picker\'s unselected days meet AA on the track', () => {
   const tok = n => CSS.match(new RegExp(`${n}: (#[0-9a-f]{6}|rgba\\([^)]*\\))`))[1];

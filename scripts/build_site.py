@@ -4568,7 +4568,8 @@ def write_lakes(site: Path, token: str | None = None, root: str | None = None) -
 LAB = ROOT / "prototypes" / "research-lab"
 LAB_DATA = ("ecoli_evidence.v1.json", "lake_observations.v1.json", "lake_imagery.v1.json",
             "satellite/pilot_runs.json", "research_catalogue.v1.json", "sampling_planner.v1.json", "lake-img",
-            "overflow_ledger.v1.json")   # exhibit 6 (25 Nov 2026); the season file (stage 2) stays out: no page shows it
+            "overflow_ledger.v1.json",   # exhibit 6 (25 Nov 2026); the season file (stage 2) stays out: no page shows it
+            "coastal_rain_history.v1.json")   # exhibit 10 (11 Dec 2026): the beach pages' past samples by rain
 # The overflow ledger's public copy (exhibit 6, 25 Nov 2026): without its company dimension. Ethan decided on 19 Nov 2026
 # that the table by company is not shown, and the file's `company` block would be that table at a public URL; the page
 # draws no company, so `companies` and each overflow's company index go too. Everything the page reads stays.
@@ -4837,6 +4838,9 @@ def write_lab_refresh(site: Path, paths_from_build: bool = False) -> dict:
         "algae-weather": {"label": "Algae checks and the week's weather", "short": "algae checks", "as_of": _lab_date(out / "algae-weather" / "reads.json", "made"),
                           "outcomes_to": _lab_date(out / "algae-weather" / "reads.json", "outcomes_to"),
                           "refresh": "one dated read on past summers, by hand (scripts/lab_algae_weather.py)", "stale_days": None},
+        # exhibit 10: every beach's samples split by the rain before them; a new season's samples bring a new export
+        "beach-rain": {"label": "Beach samples by rain", "short": "beach samples", "as_of": _lab_date(out / "data" / "coastal_rain_history.v1.json", "generated_at"),
+                       "refresh": "by hand, after each bathing season (scripts/coastal_c1/export_rain_history.py)", "stale_days": None},
         "catalogue": {"label": "Research records", "short": "records", "as_of": _lab_date(out / "data" / "research_catalogue.v1.json", "written"),
                       "refresh": "with each research record", "stale_days": None},
     }
@@ -6029,6 +6033,11 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     for nation, (key, _) in water_pages.HISTORY_KEYS.items():
         doc, why = sh.read(key)
         histories[nation] = {} if why else {x["id"]: (key, x) for x in doc["sites"]}
+    # Each water's share card (water_cards.py, 11 December 2026): drawn only when its words changed since the card kept
+    # in the cache (which persists with the state), and for at most DRAW_BUDGET_S a build.
+    from dipcast import water_cards
+    shutil.rmtree(site / water_cards.FOLDER, ignore_errors=True)
+    card_cache, drawing, cards_s, n_cards = config.CACHE / "water_cards", 0.0, 0.0, {"drawn": 0, "kept": 0, "none": 0}
     for nation, water, snapshot in water_pages.waters(directories):
         try:
             near = water_pages.nearby(where[water["id"]], water["id"], spots or [], placed)
@@ -6039,11 +6048,25 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
         except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
             failed.append(f"{water.get('id')}: {e}")
             continue
+        t0 = time.perf_counter()
+        try:
+            card = water_cards.write(site, nation, water, html, card_cache, may_draw=drawing < water_cards.DRAW_BUDGET_S)
+        except Exception as e:  # noqa: BLE001 - a preview picture must never stop the page
+            log.warning("share card for water %s not made: %s", water.get("id"), e)
+            card = None
+        cards_s += time.perf_counter() - t0
+        if card and card[2]:
+            drawing += time.perf_counter() - t0
+        if card:
+            html = water_cards.with_card(html, root, card[0], card[1])
+        n_cards["drawn" if card and card[2] else "kept" if card else "none"] += 1
         (site / water_pages.FOLDER / water["id"]).mkdir(parents=True, exist_ok=True)
         (site / water_pages.FOLDER / water["id"] / "index.html").write_text(with_counter(with_phone_nav(html), token))
         ids.append(water["id"])
     if failed:
         announce(f"{len(failed)} bathing-water pages not written: {'; '.join(failed[:5])}")
+    log.info("water share cards: %d drawn, %d kept from the cache, %d left with the shared picture, %.1f s",
+             n_cards["drawn"], n_cards["kept"], n_cards["none"], cards_s)
     if ids:   # the names, for the home page's search (preview/app.js, findWaters): read only when someone searches
         (site / water_pages.FOLDER / "index.json").write_text(json.dumps(water_pages.index(directories, set(ids), points),
                                                                          ensure_ascii=False, separators=(",", ":")))
