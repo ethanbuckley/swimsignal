@@ -5520,3 +5520,40 @@ the current site's words unchanged, and the tile rules reaching only the tiles.
 ### Not checked
 Safari and an iPhone by eye, a screen reader, alerts turned on (the pane blocks notifications), and a place with
 reviews (the live service holds none).
+
+## After midnight, every page takes the reader's day (11 December 2026)
+
+The swimmer pages already move a spot's days to the device's date once it is later than the build's (levels.js,
+`readerDay` and `fromDay`; docs/RELIABILITY-CHECKS-2026-11.md, "Midnight": "a forecast seen after midnight must not
+call the day before Today"). Between midnight and the next build, other pages still used the build's day. Checked
+with the clock at 00:30 on 11 December against the build of 23:08 on 10 December.
+
+- **The embed and a venue's live screen** (`embed.js`) (**new**, following the Midnight rule). They called Thursday
+  "Today" on Friday and gave its level, then listed Friday under it. They now take the reader's day, and the heading
+  counts the days left: "Pollution risk, next four days".
+- **The organisers' page, the decision record and the sites view** (`organisers.js`, `record.js`, `sites.js`)
+  (**reversing** the note in levels.js that these "keep the build's day"). Why: the same Midnight rule. The record's
+  "today" was the day before, and the sites view gave Thursday's line ("expected to spill today") on Friday. The issue
+  id is unchanged, so a printed record still matches the forecast log.
+- **Find a window** (`findwindow.js`) (**new**) says how many days are left: "No day in the next four is at low risk
+  here". It counted five.
+- **A beach's tide times** (`tide_gauge.py`) (**new**). The build writes a third day, hidden. A short script on the
+  water page (`water_pages.DAY_SCRIPT`) drops the rows before the reader's day and shows the next, so two days from the
+  reader's own are listed. Without the script the page is as before. A page so old that every row has passed keeps its
+  dated rows.
+- **A beach's sea temperature** (`sea_temp.py`) (**new**). The same script says the line again from the reader's day:
+  "Sea about 11 °C on Fri 11 Dec ... Next days: Sat ...". Every word is the build's.
+
+Looked at and left alone:
+
+- The place page, lists, Plan, Saved, the map and the conditions (rain, air, daylight, water): already the reader's
+  day; conditions are found by date.
+- The provisional water temperature ("Water about 12 °C on 10 Dec: estimated ...") and the rain line on a water page:
+  one dated figure, with no later day to move to.
+- The sites view's opening sentence, "the next five days": a description of the page, not a count of rows.
+- Share pictures, printed signs and the push alerts: made by the build or the Worker, not by these pages. Not checked here.
+
+**"Moderate risk here on Sunday" at Chee Dale** (asked about on 11 December): right, by the decided rule. Today was
+very high from a spill at Buxton, whose water was due to pass by Sunday 03:26 (`now.clears_at`). The next lower day is
+never one before that (levels.js, `backToLow`, 5 November 2026), so Friday (moderate) and Saturday (low) are skipped,
+and the sentence above the pointer gives the time. A reading of the day labels alone gives Friday.

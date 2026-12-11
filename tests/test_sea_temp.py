@@ -1,6 +1,7 @@
 """The sea temperature line (src/dipcast/sea_temp.py): the day means, which waters get it, when the provisional line
 stays, and the words."""
 
+import html
 import json
 from datetime import UTC, datetime, timedelta
 
@@ -77,6 +78,19 @@ def test_the_line_says_model_error_and_never_safe():
     for t in (text, sea_temp.NOTE_HTML):
         assert "safe" not in t.lower()
     assert "doi.org/10.48670/moi-00054" in sea_temp.NOTE_HTML
+
+
+def test_the_line_carries_its_days_for_the_page_to_say_again_after_midnight():
+    s = {"id": CHECKED, "water_temp_est": {"temp_c": 12, "date": "2026-12-08", "route": "sea_air_curve"}}
+    _attach(_doc(), [s])
+    data = json.loads(sea_temp.day_data(s["sea_temp"]))
+    assert [d for d, _ in data["days"]] == ["2026-12-08", "2026-12-09", "2026-12-10"]
+    # The script rebuilds the line from these parts, so they must make the build's own line.
+    text = coastal.water_line(s)
+    assert text.startswith(f"Sea about 10 °C on Tue 8 Dec {data['what']} Next days:") and text.endswith(data["note"])
+    span = [x for x in coastal.card_lines({**s, "kind": "coast", "rating": None, "advice": {"state": "none"}}, {}, none=True)
+            if "data-sea=" in x]
+    assert len(span) == 1 and span[0].endswith(f"{html.escape(text)}</span>")
 
 
 def test_without_the_file_the_provisional_line_is_unchanged():

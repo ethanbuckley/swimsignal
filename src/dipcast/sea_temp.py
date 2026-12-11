@@ -147,13 +147,23 @@ def _day(iso: str) -> str:
     return f"{d:%a} {d.day} {d:%b}"
 
 
+def _what(st: dict) -> str:
+    km = st.get("km")
+    where = "under 1 km" if km is not None and km < 1 else f"about {round(km)} km" if km is not None else "just"
+    return f"(Copernicus sea model, its day average {where} off this beach; not measured at the beach)."
+
+
 def line(st: dict) -> str:
     """"Sea about 11 °C on Tue 8 Dec (...). Next days: Wed 11 °C, ... ERROR_NOTE" in plain text."""
     (d0, t0), rest = st["days"][0], st["days"][1:]
-    km = st.get("km")
-    where = "under 1 km" if km is not None and km < 1 else f"about {round(km)} km" if km is not None else "just"
-    out = (f"Sea about {t0} °C on {_day(d0)} (Copernicus sea model, its day average {where} off this beach; "
-           "not measured at the beach).")
+    out = f"Sea about {t0} °C on {_day(d0)} {_what(st)}"
     if rest:
         out += " Next days: " + ", ".join(f"{date.fromisoformat(d):%a} {t} °C" for d, t in rest) + "."
     return f"{out} {ERROR_NOTE}"
+
+
+def day_data(st: dict) -> str:
+    """The line's parts as JSON, for the water page's script (water_pages.DAY_SCRIPT): after midnight, until the next
+    build, it says the line again from the reader's day, so a page never gives a day that has passed as the first."""
+    return json.dumps({"days": st["days"], "what": _what(st), "note": ERROR_NOTE}, ensure_ascii=False,
+                      separators=(",", ":"))
