@@ -75,8 +75,8 @@ SwimSignal app means another server or an old service worker holds that port: pi
   maps. Since 8 December 2026 on the site's own page, ink and typeface, with no grain, dark opening or monospaced face.
 - `sampling/gaps.json`: every spot's place and samples, the calendar and the fixed-day rain shares, from
   `scripts/lab_sampling_gaps.py` (committed files only; `check` matches it to the planner's file, which exhibit 5 also reads).
-- `assets/covers/`: the nine exhibits' covers as 320 px pictures, for the Research page, Accuracy and a place's
-  "Explore the evidence". All nine retaken on 11 Dec 2026 from this front page's light drawn covers of 8 Dec (a local
+- `assets/covers/`: the ten exhibits' covers as 320 px pictures, for the Research page, Accuracy and a place's
+  "Explore the evidence". All nine retaken on 11 Dec 2026, and exhibit 10's taken the same way the same day, from this front page's light drawn covers of 8 Dec (a local
   build, headless Chrome at 2x: each cover drawn square at 320 px with its corners and text hidden and the map widened
   to fill the square, then scaled to 320 px, JPEG quality 85). Retake them if an exhibit's cover changes.
 - `../../data/research/overflow_ledger.v1.json` (exhibit 6 and its cover on this front page): ledger v1 as committed,

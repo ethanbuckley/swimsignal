@@ -108,7 +108,7 @@ def test_covers_are_not_controls(site):
     assert s.count("LAB.drawMap(") == 7 and s.count("inert: true") == 7
     assert s.count('<div class="cover" aria-hidden="true">') == 10 and ".ex .cover * { pointer-events: none; }" in s
     covers = site / "lab" / "assets" / "covers"
-    assert sorted(f.name for f in covers.iterdir()) == ["algae-weather.jpg", "forecasts.jpg", "lake-from-space.jpg", "lakes.jpg", "overflow-ledger.jpg", "pollution.jpg", "rivers.jpg", "sampling.jpg", "workspace.jpg"]
+    assert sorted(f.name for f in covers.iterdir()) == ["algae-weather.jpg", "beach-rain.jpg", "forecasts.jpg", "lake-from-space.jpg", "lakes.jpg", "overflow-ledger.jpg", "pollution.jpg", "rivers.jpg", "sampling.jpg", "workspace.jpg"]
 
 
 def test_lab_links_name_only_what_an_exhibit_holds(tmp_path):

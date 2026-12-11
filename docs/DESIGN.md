@@ -6402,10 +6402,15 @@ exhibit with a per-beach result and left beach pages unchanged.
   pager now leads to it, and every "All nine exhibits" says ten.
 - **A Research Lab tile on a beach's page** (**reverses** the same-day "no beach page changes", because exhibit 10 now
   holds the beach's own figure). On every coast page whose past samples after rain are counted, England, Wales,
-  Northern Ireland and Ireland, the last tile is "Research Lab", led by the after-rain count: "0 of 17 over 500. Past
+  Northern Ireland and Ireland, the last tile is "Research Lab", led by the after-rain count: "0 of 17 over 500. Past E. coli
   samples here after 10 mm or more of rain in the 2 days before, 2012 to 2026. After 2 dry days, 0 of 79." (Porthmeor).
   Its sheet says what the figure is, that it is not a chance for today and not a water test, links the exhibit opened
   on the beach, and names the tile that holds the full line. #907's pattern: the figure first, then the route.
+  The unit is "E. coli", as the Last sample tile beside it gives one, but in the line under the figure: "of 17 over
+  500 E. coli" beside the figure put "E. coli" alone on a second line at 375 px (checked in a screenshot).
+- **Exhibit 10 on the Research page's list of exhibits** (**new**), with a 320 px cover taken from the front page's
+  drawn cover by the Lab README's recipe. Not on Accuracy (**already decided**): Accuracy links one exhibit, 3, beside
+  the E. coli scores, and has no list of exhibits.
 - **The full line stays where it was** (**already decided**: "A beach's page as tiles" keeps every prose line, and a
   test holds it). Moving it into the Lab tile would have broken the line under it, "as wet as the after-rain samples
   above". The face's figure repeats a count from that line; the words are not repeated.
@@ -6417,8 +6422,6 @@ exhibit with a per-beach result and left beach pages unchanged.
 - **Lake tiles unchanged** (**already decided**, "The Research Lab on a place's page"): they already lead with exhibit
   9's own per-lake figure, the sampler's algae checks. Exhibit 9's per-lake result for the weather itself is a score
   gain, and no score goes on a swimmer's page.
-- **Not done**: exhibit 10 is not in the Research page's or Accuracy's route lists, which need a 320 px cover picture
-  (the front draws its cover from the file). Retake the covers as the Lab's README says, then add it.
 
 Checked: node tests (1,358), pytest water_tiles, water_pages and lab_build (60); a scratch build of the Lab and ten water
 pages (Porthmeor from the live values of 10 December, the rest the test fixture) with the live `water/index.json`, in

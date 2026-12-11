@@ -1700,7 +1700,7 @@ function mountJournal() {
 // words and covers are the earlier page's tile's (index.html, labTile), word for word. Last before the foot, as the
 // 1 November order put it, never above the answer. A place no exhibit holds is told so, with the way to all five; a
 // point tapped on the map has no record in the Lab. Drawn once the place's own file has been read, which a built page has.
-const LAB_COVER = n => `lab/assets/covers/${['', 'lake-from-space', 'pollution', 'forecasts', 'workspace', 'sampling', 'overflow-ledger', 'rivers', 'lakes', 'algae-weather'][n]}.jpg`;
+const LAB_COVER = n => `lab/assets/covers/${['', 'lake-from-space', 'pollution', 'forecasts', 'workspace', 'sampling', 'overflow-ledger', 'rivers', 'lakes', 'algae-weather', 'beach-rain'][n]}.jpg`;
 // The Research Lab tile (11 December 2026, docs/DESIGN.md "The Research Lab on a place's page"): only where an exhibit
 // holds a reading this page does not show, the satellite's last clear pass (`sat`) or the sampler's algae checks
 // (`checks`), both from the place's own file (build_site.attach_lab_links). Its sheet is "Explore the evidence", which

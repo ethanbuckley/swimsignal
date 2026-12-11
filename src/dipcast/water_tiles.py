@@ -201,7 +201,7 @@ def lab_tile(site: dict, snapshot: dict, where: str = "Rain") -> str:
     wet, dry = h["after_rain"], h.get("dry") or {}
     years = str(h["first_year"]) if h["first_year"] == h["last_year"] else f'{h["first_year"]} to {h["last_year"]}'
     mm, n = f'{rule["after_rain_mm"]:g}', wet.get("over_500") or 0
-    said = (f'Past samples here after {mm} mm or more of rain in the 2 days before, {years}.'
+    said = (f'Past E. coli samples here after {mm} mm or more of rain in the 2 days before, {years}.'
             + (f' After 2 dry days, {dry.get("over_500") or 0} of {dry["samples"]:,}.' if dry.get("samples") else ""))
     face = _fig(f'{n:,}', f'of {wet["samples"]:,} over 500') + _say(escape(said))
     what = (f'<p>Of {wet["samples"]:,} past samples here taken after {mm} mm or more of rain in the 2 days before, '

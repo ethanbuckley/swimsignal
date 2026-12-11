@@ -299,7 +299,7 @@ def test_a_beachs_research_lab_tile_leads_with_its_own_samples_after_rain():
     site["rain_now"] = {"mm": 14.2, "date": "2026-12-10"}
     html = main_of(page(site))
     t = tiles_of(html)
-    assert face(page(site), "lab") == ("3 of 32 over 500 Past samples here after 10 mm or more of rain in the 2 days "
+    assert face(page(site), "lab") == ("3 of 32 over 500 Past E. coli samples here after 10 mm or more of rain in the 2 days "
                                         "before, 2012 to 2026. After 2 dry days, 2 of 96.")
     assert 'href="lab/beach-rain/#bw=ukk3105-30800"' in t["lab"] and "Research Lab exhibit 10" in t["lab"]
     by_rain = "Past samples here by rain, 2012–2026"
