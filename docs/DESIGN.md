@@ -6477,6 +6477,22 @@ Everything else the check reached passed: the level words on tiles and in the ri
 the conditions, the water pages' tiles and sheets, at 375 px and 1,440 px. Text over photos was not checked.
 `tests/site_preview.test.cjs` computes the ratio from the tokens.
 
+## A place's tiles keep their gap on a phone and a tablet (11 December 2026)
+
+At 375 px, Behind the level, Upstream and a river's new "from the top down" tile sat edge to edge on a place's page,
+while every other tile had 12 px between them (River Dart, Sharrah Pool, 11 December 17:22 build). From 620 to 959 px
+every tile on the page touched the next. The cause is the 5 December rule that set a section's top margin to 0 when
+sections were headings under rules; since tiles (8 December), that rule left them touching wherever the other gaps did
+not reach.
+
+- **Fixed (new).** Under 960 px each tile after the first has 12 px above it, the gap the phone already used between
+  the others. Elsewhere's sheet, which takes no room, is left out. From 960 px the tiles are a flex row with its own
+  16 px gap, unchanged.
+- **Already decided, kept.** Tiles at 18 px corners, no shadow ("The app look", 8 December 2026).
+
+Checked in headless Chrome over the live build with this stylesheet, at 375, 768 and 1,440 px, on River Dart, Sharrah
+Pool and Ribble at Stainforth Force: every gap under 960 px is 12 px, and 1,440 px is as before.
+
 ## The river's top-down grid is a named table (11 December 2026)
 
 A screen reader check of "River Dart from the top down" through Chrome's accessibility tree (`Accessibility.getFullAXTree`)
