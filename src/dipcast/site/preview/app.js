@@ -1593,7 +1593,7 @@ function labHtml(s, tile = false) {
   // Exhibits 5 and 6 (11 December 2026): the samples held here, and how the forecast's weight is spread over the
   // overflows it counts here. Words only; the exhibit has the tables.
   if (l.sg) { const [ea, local, y0, y1] = l.sg, yrs = y0 === y1 ? `${y0}` : `${y0} to ${y1}`;
-    items.push([5, `lab/sampling/#spot=${enc(s.id)}`, 'Sampling gaps', ea ? `${num(ea)} Environment Agency samples here, ${yrs}${local ? `, and ${num(local)} from a local group` : ''}. Where samples are thin nearby, and what more would cost.`
+    items.push([5, `lab/sampling/#spot=${enc(s.id)}`, 'Sampling gaps', ea ? `${num(ea)} Environment Agency samples here, ${yrs}${local ? `, and ${num(local)} from a local group` : ''}. Where samples are thin, and what more would cost.`
       : local ? `${num(local)} samples here from a local group, ${yrs}, none from the Environment Agency. Where samples are thin, and what more would cost.`
         : `No lab samples held here, ${yrs}: one of the gaps. Where samples are thin, and what more would cost.`]); }
   if (l.lg) items.push([6, `lab/overflow-ledger/#spot=${enc(s.id)}`, 'The overflow ledger', l.lg[0] === 1
