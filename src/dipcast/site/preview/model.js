@@ -600,6 +600,28 @@ function waters(spots, iso) {
     return { name, river: !!ps[0].river, ordered, rows: sorted.map(p => placeRow(p, iso)) };
   }).sort((a, b) => b.rows.length - a.rows.length || a.name.localeCompare(b.name));
 }
+// A river from the top down over the days (12 December 2026; docs/DESIGN.md, "A river from the top down"): the places
+// on the same river as `s` that the `downstream` lists link to it, through each other, in the area page's order
+// (waters, above), each with its level on each day. `same` is outing.js's outingSameRiver, the rule a plan's backup is
+// called "same river" by. Null under three places, or where the lists do not put them in one line from the top down
+// (two arms of a river). `left`: places of the river's name in the same catchment that no list links to these.
+function riverStretch(spots, s, data, same) {
+  if (!s || typeof same !== 'function' || !same(s, s)) return null;
+  const on = spots.filter(p => same(s, p)), byId = new Map(on.map(p => [p.id, p])), next = new Map(on.map(p => [p.id, new Set()]));
+  for (const p of on) for (const [id] of p.downstream || []) if (byId.has(id) && id !== p.id) { next.get(p.id).add(id); next.get(id).add(p.id); }
+  const seen = new Set([s.id]), todo = [s.id];
+  while (todo.length) for (const id of next.get(todo.pop()) || []) if (!seen.has(id)) { seen.add(id); todo.push(id); }
+  const ds = dates(data);
+  if (seen.size < 3 || !ds.length) return null;
+  const w = waters(on.filter(p => seen.has(p.id)), ds[0])[0];
+  if (!w || !w.ordered) return null;
+  const rows = w.rows.map(r => { const p = byId.get(r.id);
+    return { id: p.id, name: p.name, here: p.id === s.id, cells: ds.map(d => { const x = placeRow(p, d); return { date: d, level: x.level, cls: x.cls, group: x.group }; }) }; });
+  const days = ds.map((d, i) => ({ date: d, low: rows.filter(r => r.cells[i].group === 'low').length, n: rows.length }));
+  const top = Math.max(...days.map(d => d.low)), most = top ? days.find(d => d.low === top).date : null;
+  return { river: s.river, rows, days, most, also: most ? days.filter(d => d.low === top && d.date !== most).map(d => d.date) : [],
+    left: on.filter(p => !seen.has(p.id) && (!s.catchment || p.catchment === s.catchment)).map(p => p.name) };
+}
 // How many places are at low risk on a day, of all of them: the one line the opening keeps of the earlier home page's
 // count. Low is a row's own group (placeRow), so a place under official advice, one with no monitored overflow
 // found upstream and one with no forecast for the day are never counted as low.
@@ -611,11 +633,20 @@ function areas(spots, iso) {
 }
 
 // ------------------------------------------------------------------------------------------------ finding a place
-function findSpots(spots, q) {
-  const words = fold(q).split(/[^a-z0-9']+/).filter(Boolean);
+// The words of a name or of what was typed, folded, with apostrophes dropped: "Devil's" and "devils" are one word.
+const wordsOf = s => fold(s).replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+// Every word typed starts a word of the name: "Wharf" finds the Wharfe and "aire some" River Aire, Somewhere. A word
+// inside another does not count: "Chester" found Grantchester Meadows (11 December 2026). whole: every word typed is a
+// whole word, for text that names a town exactly (townNamed), so "York" no longer lists the Yorkshire places first,
+// while "Yorkshire" still does.
+const wordsMatch = (typed, hay, whole) => typed.every(w => hay.some(h => whole ? h === w : h.startsWith(w)));
+function findSpots(spots, q, whole = false) {
+  const words = wordsOf(q);
   if (!words.length) return [];
-  return spots.filter(p => { const hay = fold(`${p.name} ${p.river || ''} ${p.area || ''}`); return words.every(w => hay.includes(w)); });
+  return spots.filter(p => wordsMatch(words, wordsOf(`${p.name} ${p.river || ''} ${p.area || ''}`), whole));
 }
+// Whether what was typed is a town's whole name (findTowns' exact hit): "York", not "Yor".
+const townNamed = (places, q) => Array.isArray(places) && fold(q).trim().length >= 3 && places.some(p => fold(p[0]) === fold(q).trim());
 // A postcode typed in full or in part, as the keys of data/postcodes.json: its sector ("LS29 9") and district ("LS29").
 function postcodeKeys(q) {
   const m = /^\s*([A-Za-z]{1,2}\d[A-Za-z\d]?)\s*(\d)?([A-Za-z]{0,2})\s*$/.exec(q || '');
@@ -632,12 +663,13 @@ function findTowns(places, q, max = 2) {
   const exact = places.filter(p => fold(p[0]) === f), hit = exact.length ? exact : places.filter(p => fold(p[0]).startsWith(f));
   return hit.sort((a, b) => (fold(a[0]) === f ? 0 : 1) - (fold(b[0]) === f ? 0 : 1) || a[0].length - b[0].length).slice(0, max).map(p => ({ name: p[0], lat: p[1], lon: p[2] }));
 }
-// Bathing waters outside the forecast (water/index.json: [name, id, where]) whose name holds every word typed, a name
-// that starts with what was typed first, then A to Z. Three letters at least: two would list half a coast.
+// Bathing waters outside the forecast (water/index.json: [name, id, where]) where every word typed starts a word of the
+// name ("chester" no longer finds Chichester), a name that starts with what was typed first, then A to Z. Three letters
+// at least: two would list half a coast.
 function findWaters(waters, q, max = 6) {
-  const f = fold(q).trim(), words = f.split(/[^a-z0-9']+/).filter(Boolean);
+  const f = fold(q).trim(), words = wordsOf(q);
   if (f.length < 3 || !Array.isArray(waters)) return [];
-  const hit = waters.filter(w => { const hay = fold(w[0]); return words.every(x => hay.includes(x)); });
+  const hit = waters.filter(w => wordsMatch(words, wordsOf(w[0]), false));
   return hit.sort((a, b) => (fold(a[0]).startsWith(f) ? 0 : 1) - (fold(b[0]).startsWith(f) ? 0 : 1) || fold(a[0]).localeCompare(fold(b[0])))
     .slice(0, max).map(w => ({ name: w[0], id: w[1], where: w[2] }));
 }
@@ -756,7 +788,7 @@ function queryFor(r) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, areas, tally, findSpots, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;

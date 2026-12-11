@@ -153,7 +153,9 @@
     $('group').onchange = () => { $('group-status').textContent = ''; grid(); };
   }
 
-  fetch(FILE).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
+  // The outline is fetched with the file, so the opening's map is drawn in the same pass as its answer: drawn after it,
+  // it grew the opening and moved the page under it (11 December 2026). A missing outline still hides only the map.
+  Promise.all([fetch(FILE).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), LAB.loadOutline('../').catch(() => null)]).then(([d]) => {
     if (d.schema !== 'swimsignal.overflow-ledger' || String(d.version).split('.')[0] !== '1') throw new Error('an unknown file version');
     doc = d; rows = build(d); spots = bySpot();
     front(); overview(); controls(); spotTable(); untraced(); shared(); grid();

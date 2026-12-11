@@ -306,10 +306,15 @@ const COVERAGE_LINE = '<p class="meta coverage-line">Beaches, and waters in Wale
 // row a day: the places within reach as a strip of their levels that day, how many are at low risk, and the nearest of
 // them with that day's weather there. A day's name shows the list for that day; a place's name opens it on that day.
 // The strip is a glance: the words beside it carry the count, and each place's own level is in the list under it.
+// The same tile on Plan and on an area's page (12 December 2026; DESIGN.md, "The days near a town, on Plan and an
+// area"), from the same P.daysNear: `o.spots` the places counted (Plan's kind of water, an area's places), `o.miles` the
+// reach (Infinity for Plan's "Any distance" and an area), `o.title` the tile's name, `o.dayHref` a day's link, and
+// `o.distances` false where a distance from the middle of an area would mean nothing.
 const runs = marks => marks.reduce((out, c) => { const last = out[out.length - 1]; if (last && last[0] === c) last[1]++; else out.push([c, 1]); return out; }, []);
-function daysNearHtml(from, name, day) {
-  const D = P.daysNear(DATA.spots, from, dates(), miles);
+function daysNearHtml(from, name, day, o = {}) {
+  const D = P.daysNear(o.spots || DATA.spots, from, dates(), o.miles || miles);
   if (!D) return '';
+  const dayHref = o.dayHref || (d => link({ q: route.q, day: d })), away = p => o.distances === false ? '' : `, ${esc(p.said)}`;
   // The figure (12 December 2026, review of #888): the day with the most places at low risk, and "more than any other
   // day" only when that is true; days that tie are named after "also". With none at low risk within reach on any day the
   // figure names no day: it says so, then the nearest place at low risk out to FAR_MILES with its day, or that there is none.
@@ -317,18 +322,18 @@ function daysNearHtml(from, name, day) {
   const places = n => `${n} place${n === 1 ? '' : 's'}`, f = D.farther;
   const fig = most ? `${esc(dayNm(most.date))}<small>${most.low} of ${places(most.n)} at low risk, ${D.also.length ? `also ${esc(P.list(D.also.map(dayNm)))}` : 'more than any other day'}</small>`
     : `None at low risk<small>on any of the next ${D.days.length} days</small>`;   // the tile's name above says within how many miles
-  const farther = most || D.miles >= D.far ? '' : f ? `<p class="dn-far">Nearest at low risk: <a href="${link({ id: f.place.id, day: f.date })}">${esc(f.place.name)}</a>, ${esc(f.place.said)}, ${esc(dayWord(f.date))}.</p>`
+  const farther = most || D.miles >= D.far ? '' : f ? `<p class="dn-far">Nearest at low risk: <a href="${link({ id: f.place.id, day: f.date })}">${esc(f.place.name)}</a>${away(f.place)}, ${esc(dayWord(f.date))}.</p>`
     : `<p class="dn-far">No listed place within ${D.far} miles is at low risk on any of these days either.</p>`;
   const row = d => { const on = d.date === day, p = d.place, isToday = P.headDay(d.date) === 'today';
-    return `<li class="dn-day${on ? ' on' : ''}${d.date === D.most ? ' most' : ''}"><a class="dn-when" href="${link({ q: route.q, day: d.date })}" data-day="${d.date}"${on ? ' aria-current="true"' : ''} aria-label="Show the list for ${esc(isToday ? 'today' : P.longDate(d.date))}">`
+    return `<li class="dn-day${on ? ' on' : ''}${d.date === D.most ? ' most' : ''}"><a class="dn-when" href="${dayHref(d.date)}" data-day="${d.date}"${on ? ' aria-current="true"' : ''} aria-label="Show the list for ${esc(isToday ? 'today' : P.longDate(d.date))}">`
       + `<b>${esc(P.tabName(d.date))}</b>${isToday ? '' : ` ${new Date(d.date + 'T12:00:00').getDate()}`}</a>`
       + `<span class="dn-bar" aria-hidden="true">${runs(d.marks).map(([c, k]) => `<i class="${c}" style="flex-grow:${k}"></i>`).join('')}</span>`
       + `<span class="dn-n">${d.low ? `<b>${d.low}</b> of ${d.n} at low risk` : `None of ${d.n} at low risk`}</span>`
-      + (p ? `<span class="dn-first">${d.beyond ? 'Nearest at low risk: ' : ''}<a href="${link({ id: p.id, day: d.date })}">${esc(p.name)}</a>, ${esc(p.said)}${d.weather ? `<span class="dn-wx">${esc(d.weather)}</span>` : ''}</span>` : '')
+      + (p ? `<span class="dn-first">${d.beyond ? 'Nearest at low risk: ' : ''}<a href="${link({ id: p.id, day: d.date })}">${esc(p.name)}</a>${away(p)}${d.weather ? `<span class="dn-wx">${esc(d.weather)}</span>` : ''}</span>` : '')
       + '</li>'; };
-  return `<section class="block daysnear" aria-labelledby="dn-h"><h2 id="dn-h" class="fig-k">Within ${D.miles} miles of ${esc(name)}</h2>
+  return `<section class="block daysnear" aria-labelledby="dn-h"><h2 id="dn-h" class="fig-k">${o.title ? esc(o.title) : `Within ${D.miles} miles of ${esc(name)}`}</h2>
     <p class="fig">${fig}</p>${farther}<ol class="dn-days">${D.days.map(row).join('')}</ol>
-    <p class="meta">Miles in a straight line. Low risk is the forecast for sewage pollution, not a safety check.${D.plain ? ` ${D.plain === 1 ? 'One of these has' : `${D.plain} of these have`} no monitored overflow upstream, so no daily level.` : ''}</p></section>`;
+    <p class="meta">${o.distances === false ? '' : 'Miles in a straight line. '}Low risk is the forecast for sewage pollution, not a safety check.${D.plain ? ` ${D.plain === 1 ? 'One of these has' : `${D.plain} of these have`} no monitored overflow upstream, so no daily level.` : ''}</p></section>`;
 }
 // Everything under the day control: what was searched for, or a picked area, or the first look.
 function resultsHtml(day) {
@@ -342,7 +347,9 @@ function resultsHtml(day) {
     if (near.length) { const sec = `<section class="block outside"><h2>Bathing waters near you that SwimSignal does not forecast</h2>${outsideList(near, 'you')}</section>`;
       const first = P.nearest(DATA.spots, here, day, 1)[0]; out = first && near[0].km < first.km ? sec + out : out + sec; } }
   if (q.length >= 2) {
-    const hits = P.findSpots(DATA.spots, q).slice(0, 8).map(p => P.placeRow(p, day));
+    // Text that names a town whole matches place names by whole words (model.js, findSpots): "York" is the town, not
+    // the Yorkshire places. Until the towns file is read, word starts.
+    const hits = P.findSpots(DATA.spots, q, !!PLACES && P.townNamed(PLACES.places, q)).slice(0, 8).map(p => P.placeRow(p, day));
     if (hits.length) out += `<section class="block"><h2>${hits.length === 1 ? 'One place matches' : `${hits.length} places match`}</h2>${rows(hits, day)}</section>`;
     const pc = P.postcodeKeys(q); let points = [];
     if (pc && POSTCODES) { const at = (pc.sector && POSTCODES.sectors[pc.sector]) || POSTCODES.districts[pc.district];
@@ -374,7 +381,9 @@ function resultsHtml(day) {
   }
   if (route.area) {
     const ps = DATA.spots.filter(p => p.area === route.area);
-    if (ps.length) return `<section class="area-page">
+    // Its days (12 December 2026): the days-near tile over the area's own places, from its middle, with no distances.
+    const mid = ps.length ? { lat: ps.reduce((a, p) => a + p.lat, 0) / ps.length, lon: ps.reduce((a, p) => a + p.lon, 0) / ps.length } : null;
+    if (ps.length) return `${daysNearHtml(mid, route.area, day, { spots: ps, miles: Infinity, title: `In ${route.area}`, distances: false, dayHref: d => link({ area: route.area, day: d }) })}<section class="area-page">
       ${P.waters(ps, day).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}${rows(w.rows.map(r => ({ ...r, area: '' })), day)}</div>`).join('')}</section>`;
   }
   const mine = knownSaved().map(spotOf);
@@ -799,11 +808,15 @@ function planResultsHtml() {
   if (!found.count) { const n = found.nearest, reach = n ? reachFor(n.miles) : 0;
     return `<section class="block"><h2>No listed ${one} ${esc(within)} ${esc(name)}</h2>${n ? `<p class="sec-lede">The nearest is <a href="${link({ id: n.s.id, day })}">${esc(n.s.name)}</a>, ${esc(milesAway(n.miles))}.</p>
       <p><button type="button" class="btn" data-do="plan-within" data-within="${reach}">${reach ? `Look within ${reach} miles` : 'Look at any distance'}</button></p>` : '<p class="sec-lede">No place of that kind is listed.</p>'}</section>`; }
-  const G = P.planRows(found, day, start), g = k => G.find(x => x.key === k), better = betterDay(found.groups.flat().map(o => o.s), day, dates());
+  const G = P.planRows(found, day, start), g = k => G.find(x => x.key === k), kinds = DATA.spots.filter(s => kindMatch(s, PLAN.kind));
   const low = g('low'), plain = g('plain'), raised = g('raised'), none = g('none');
-  return `<section class="block"><h2>${found.count === 1 ? `One ${one}` : `${found.count} ${some}`} ${esc(within)} ${esc(name)}</h2>
+  // Which day (12 December 2026): the days-near tile over the same places, in place of the one line naming a better
+  // day (betterDay). DESIGN.md, "The days near a town, on Plan and an area".
+  const kindWord = ({ river: 'Rivers', lake: 'Lakes', designated: 'Designated bathing waters' })[PLAN.kind];
+  const daysTile = daysNearHtml(start, name, day, { spots: kinds, miles: PLAN.within || Infinity, dayHref: planLink,
+    title: `${kindWord ? `${kindWord} ` : ''}${PLAN.within ? `${kindWord ? 'within' : 'Within'} ${PLAN.within} miles of` : `${kindWord ? 'at' : 'At'} any distance from`} ${name}` });
+  return `${daysTile}<section class="block"><h2>${found.count === 1 ? `One ${one}` : `${found.count} ${some}`} ${esc(within)} ${esc(name)}</h2>
     <p class="sec-lede">${esc(P.headDay(day) === 'today' ? 'Today' : P.longDate(day))}. Miles in a straight line.</p>
-    ${better ? `<p class="better">More of these are at low risk ${esc(dayWord(better.date))}: ${better.low}, against ${better.was} ${esc(when)}. <a href="${planLink(better.date)}" data-day="${better.date}">Show ${esc(P.weekday(better.date))}</a></p>` : ''}
     ${low ? `<h3>Low risk ${esc(when)}, nearest first</h3>${rows(low.rows, day)}` : `<p class="none">No place here is forecast at low risk ${esc(when)}.</p>`}
     ${plain ? `<h3>No daily level</h3><p class="meta">No monitored overflow was found upstream of these. That is not the same as low risk.</p>${rows(plain.rows, day)}` : ''}
     ${raised ? `<details class="raised"${low ? '' : ' open'}><summary>${raised.rows.length === 1 ? 'One place' : `${raised.rows.length} places`} at moderate risk or higher ${esc(when)}</summary>${rows(raised.rows, day)}</details>` : ''}
@@ -1030,6 +1043,20 @@ async function shareChatText(s, day, b) {
   catch (e) { chatSaid(`Could not copy. The text is: ${text}`); return; }
   chatSaid(`Copied. Paste it into the group chat: ${text}`);
   if (b) { b.textContent = 'Copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy as text'; }, 2500); }
+}
+
+// ------------------------------------------------------------------------------------------------ a calendar file
+// "Add to calendar" for the day shown (docs/USEFUL-IDEAS-2026-12.md, idea 12): the outing's own file (outing.js,
+// outingIcs, with spotdate.js's lines), made in this browser and sent nowhere. A whole-day event, "Swim: <place>",
+// with the outing's line to check before going, the place's page for that day, and its guide's confirmed parking and
+// getting-in facts where the place's own file has come. No level, as the outing's file (docs/DESIGN.md, "Ported: the
+// outing"): it would be out of date by the time the calendar shows it.
+function placeIcs(s, day) {
+  const got = details.get(s.id), full = got ? { ...s, ...(got.detail || {}) } : s;
+  const text = outingIcs({ day, when: null, act: null, meet: null, finish: null, backup: null, plan: null, host: location.hostname,
+    main: { id: s.id, name: s.name, url: new URL(link({ id: s.id, day }), document.baseURI).href, practical: typeof outingPractical === 'function' ? outingPractical(full) : [] } });
+  saveFile(new Blob([text], { type: 'text/calendar;charset=utf-8' }), `swimsignal-${s.id}-${day}.ics`);
+  chatSaid(`Calendar file saved for ${P.longDate(day)}. Open it to add the day. It has no level, which would go out of date: check here before you go.`);
 }
 
 // ------------------------------------------------------------------------------------------------ hearing when it changes
@@ -1269,6 +1296,29 @@ function outsideNear(s, day, from, name, cut, all) {
   const near = WATERS ? P.watersNear(WATERS.waters, from, miles, 5) : [];
   return near.length ? `<h3>Bathing waters SwimSignal does not forecast</h3>${outsideList(near, name).replace('<ul class="outside-list"', `<ul class="outside-list${cut('outside', near.length) ? ' cut' : ''}" data-near="outside"`)}${all('outside', near.length, 'bathing waters')}` : '';
 }
+// The river from the top down (12 December 2026; docs/DESIGN.md, "A river from the top down"), for a paddler choosing a
+// stretch: the places on this river that the build's route data links, a row each from the top of the river down, a
+// column a day. P.riverStretch with outing.js's outingSameRiver; nothing under three places or where the order is not
+// known. The face leads with the day that has the most of them at low risk, as the days-near tile does.
+const riverOf = s => typeof outingSameRiver === 'function' && !s.unlisted ? P.riverStretch(DATA.spots, s, DATA, outingSameRiver) : null;
+const riverShort = r => String(r || '').replace(/^River /, '');
+function riverSaid(s) {
+  const R = riverOf(s); if (!R) return '';
+  const most = R.days.find(d => d.date === R.most), dayNm = d => P.headDay(d) === 'today' ? 'Today' : P.weekday(d), on = `on the ${esc(riverShort(R.river))}`;
+  return most ? `<span class="fig-k">Most at low risk</span><span class="fig words">${esc(dayNm(most.date))}<small>${most.low} of ${R.rows.length} places ${on} at low risk, ${R.also.length ? `also ${esc(P.list(R.also.map(dayNm)))}` : 'more than any other day'}</small></span>`
+    : `<span class="fig-k">Down the river</span><span class="fig words">None at low risk<small>of ${R.rows.length} places ${on}, on any of the next ${R.days.length} days</small></span>`;
+}
+function riverHtml(s, day) {
+  const R = riverOf(s); if (!R) return '';
+  const head = R.days.map(d => { const on = d.date === day;
+    return `<th scope="col"${on ? ' class="on"' : ''}><a href="${link({ id: s.id, day: d.date })}" data-day="${d.date}" aria-label="Show ${esc(P.headDay(d.date) === 'today' ? 'today' : P.longDate(d.date))}"${on ? ' aria-current="true"' : ''}>${esc(P.tabName(d.date))}<span class="rs-dom">${new Date(d.date + 'T12:00:00').getDate()}</span></a></th>`; }).join('');
+  const cell = c => `<td class="${c.cls}${c.date === day ? ' on' : ''}"><i class="rs-mark" aria-hidden="true"></i><span aria-hidden="true">${esc(c.group === 'plain' ? 'No level' : P.shortLevel(c.level))}</span><span class="sr">${esc(P.longDate(c.date))}: ${esc(c.group === 'plain' ? 'no daily level, no monitored overflow upstream' : P.levelWords(c.level).toLowerCase())}</span></td>`;
+  const row = r => `<tr${r.here ? ' class="here"' : ''}><th scope="row">${r.here ? `<b>${esc(r.name)}</b> <span class="rs-here">this place</span>` : `<a href="${link({ id: r.id, day })}">${esc(r.name)}</a>`}</th>${r.cells.map(cell).join('')}</tr>`;
+  return `<section class="riverdays" id="riverdays" aria-labelledby="riverdays-h"><h2 id="riverdays-h">${esc(R.river)} from the top down</h2>
+    <p class="sec-lede">The risk from sewage spills at the ${R.rows.length} places on the ${esc(riverShort(R.river))} that the river's route links, from the top down, on each of the next ${R.days.length} days. A day's name shows that day on this page.</p>
+    <div class="rs-wrap"><table class="rs-table"><thead><tr><th scope="col"><span class="sr">Place</span></th>${head}</tr></thead><tbody>${R.rows.map(row).join('')}</tbody></table></div>
+    <p class="meta">Each row is the forecast at that place, not along the water between them. Just below an overflow that is spilling, the water between two places can be worse than at either one.${R.left.length ? ` Not in this order, because the route data does not link ${R.left.length === 1 ? 'it' : 'them'} to these: ${R.left.map(esc).join('; ')}.` : ''} Low risk is the forecast for sewage pollution, not a safety check.</p></section>`;
+}
 function nearbyHtml(s, day) {
   const from = here || s, E = P.elsewhere(DATA.spots, from, day, miles, here ? null : s.id, dayLevel(s, day)), when = dayWord(day);
   // On a phone a list past four shows its nearest three (preview.css hides the rest of a list marked "cut") and a
@@ -1505,11 +1555,11 @@ function placeHtml() {
       <div class="first">${stale()}${missed}${officialHtml(o)}
         <i class="tabs-top" aria-hidden="true"></i>${dayTabsHtml(P.dayTabs(s, DATA), day, 'Day', d => link({ id: s.id, day: d }))}
         ${answerHtml(s, day)}${s.unlisted ? '' : '<div class="clear-line" id="clear-line"></div><p class="meta clear-msg" id="clear-msg" role="status"></p>'}${canPlanHere(s) || !s.unlisted ? `<p class="planhere">${canPlanHere(s) ? `<a class="btn" href="${esc(planHereLink(s, day))}" data-plan-new>${esc(planHereWords())}</a>` : ''}${
-          s.unlisted ? '' : `<button type="button" class="btn" data-do="share-picture">Share as a picture</button><button type="button" class="btn" data-do="chat-text">${chatShares() ? 'Share as text' : 'Copy as text'}</button>`}</p>${
+          s.unlisted ? '' : `<button type="button" class="btn" data-do="share-picture">Share as a picture</button><button type="button" class="btn" data-do="chat-text">${chatShares() ? 'Share as text' : 'Copy as text'}</button>${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}`}</p>${
           s.unlisted ? '' : '<p class="meta chat-said" id="chat-said" role="status"></p>'}` : ''}</div>
       ${condsHtml(s, day)}
     </div>
-    <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}</div>
+    <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
     ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s))}
     ${labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : ''}
     ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s))}
@@ -1617,13 +1667,28 @@ const LAB_COVER = n => `lab/assets/covers/${['', 'lake-from-space', 'pollution',
 // (`checks`), both from the place's own file (build_site.attach_lab_links). Its sheet is "Explore the evidence", which
 // then leaves the record's sheet. Elsewhere the exhibits stay in the record's sheet, as on 8 December.
 const labOf = s => { const got = details.get(s.id); return (got && got.detail && got.detail.lab) || {}; };
-const labTile = s => !s.unlisted && !!details.get(s.id) && !!(labOf(s).sat || labOf(s).checks);
+// At a river place (11 December 2026, docs/DESIGN.md "The Research Lab on a river place's page"): the tile where an
+// exhibit holds this place's own result, the test of the E. coli estimate on its past samples first (exhibit 3), else
+// the samples held here (exhibit 5), else the overflows the forecast counts here (exhibit 6).
+const riverLab = s => { const l = labOf(s); return s.kind !== 'river' ? '' : l.samples && l.samples.length >= 4 && l.samples[1] > 0 ? 'test' : l.sg ? 'held' : l.lg ? 'counted' : ''; };
+const labTile = s => !s.unlisted && !!details.get(s.id) && !!(labOf(s).sat || labOf(s).checks || riverLab(s));
 const algaeSeen = c => `The Environment Agency's sampler saw algae on ${num(c[0])} of ${num(c[1])} visits, ${c[2] === c[3] ? c[2] : `${c[2]} to ${c[3]}`}.`;   // escaped where it is drawn
 // The algae checks lead where exhibit 9 holds them (11 December 2026, on review: a pass's date alone, often months
 // old, is not a reading); the satellite pass is the smaller line. The lake observations contract gives no reading of a
 // pass against the lake's own earlier ones, so a pass is said by its date only.
 function labSaid(s) {
-  const l = labOf(s), c = l.checks;
+  const l = labOf(s), c = l.checks, r = riverLab(s);
+  // A river place: what was checked here and how it turned out, in the swimmer's words; the counts are the Lab's.
+  if (r === 'test') { const [n, over, hit, miss, fa] = l.samples;
+    return `<span class="fig-k">Forecast checked here</span><span class="fig">${num(hit)}<small>of ${num(over)} flagged</small></span>`
+      + `<span class="say">Of ${num(over)} past samples over 900 E. coli here, the estimate rebuilt afterwards would have flagged ${num(hit)} and missed ${num(miss)}.</span>`
+      + `<span class="say sub">${num(fa)} false alarm${fa === 1 ? '' : 's'} in ${num(n - over)} samples under 900. A test of the estimate on past days, not of today's water.</span>`; }
+  if (r === 'held') { const [ea, local, y0, y1] = l.sg, yrs = y0 === y1 ? esc(y0) : `${esc(y0)} to ${esc(y1)}`;
+    return ea ? `<span class="fig-k">Lab samples here</span><span class="fig">${num(ea)}</span><span class="say">Environment Agency samples taken here, ${yrs}${local ? `, and ${num(local)} from a local group` : ''}.</span>`
+      : local ? `<span class="fig-k">Lab samples here</span><span class="fig">${num(local)}</span><span class="say">Samples here from a local group, ${yrs}, none from the Environment Agency.</span>`
+        : `<span class="fig-k">Lab samples here</span><span class="fig words">None</span><span class="say">No lab samples held here, ${yrs}. This place is one of the gaps the Research Lab maps.</span>`; }
+  if (r === 'counted') return `<span class="fig-k">Overflows the forecast counts</span><span class="fig">${num(l.lg[0])}</span>`
+    + `<span class="say">${l.lg[0] === 1 ? 'All of the weight rests on one overflow.' : `The largest carries ${Math.round(100 * l.lg[1])}% of their summed weight.`} The model's own accounting, not a measurement.</span>`;
   const pass = l.sat ? `Last clear satellite pass: ${esc(P.shortDate(l.sat.date))}${l.sat.exp ? ', outside May to September, so experimental' : ''} (how green the water looked, not a toxin test).` : '';
   if (c) return `<span class="fig-k">Algae checks</span><span class="fig">${num(c[0])}<small>of ${num(c[1])}</small></span>`
     + `<span class="say">Visits when the Environment Agency's sampler saw algae, ${c[2] === c[3] ? esc(c[2]) : `${esc(c[2])} to ${esc(c[3])}`}.</span>`
@@ -1903,6 +1968,7 @@ app.addEventListener('click', e => {
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => done(`Link copied. It opens this place on ${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}.`), () => done('Copy the address from the bar above.'));
       else done('Copy the address from the bar above.');
       return; }
+    if (act === 'place-ics') { const s = spotOf(route.id); if (!s || s.unlisted) return; placeIcs(s, placeDay(s)); return; }
     if (act === 'chat-text') { const s = spotOf(route.id); if (!s || s.unlisted) return; shareChatText(s, placeDay(s), b); return; }
     if (act === 'share-picture') { const s = spotOf(route.id); if (!s || s.unlisted) return;
       sharePicture(s, placeDay(s)).catch(e => toolSaid(`Could not make the picture: ${e.message}.`)); return; }
@@ -1947,7 +2013,9 @@ window.addEventListener('popstate', () => { const at = leftAt.get(location.pathn
 // its overflows upstream, which the page would otherwise fetch.
 window.PVBuilt = {
   load(data, hero, figs) { DATA = P.prepare(data, now()); HERO = hero || {}; FIGS = figs || null; },
-  home() { route = { screen: 'find', view: '', day: null, q: '', area: '' }; return homeHtml(); },
+  home(over) { route = { screen: 'find', view: '', day: null, q: '', area: '', ...over }; return homeHtml(); },
+  // Plan's results for a plan (the tests': tests/site_preview_days_near_plan_area.test.cjs); the build does not call it.
+  plan(p) { PLAN = { ...PLAN_DEFAULT, ...p }; route = { screen: 'find', view: 'plan', day: PLAN.day, q: '', area: '' }; return planResultsHtml(); },
   place(id, files) { route = { screen: 'place', id, day: null }; details.set(id, files || { detail: null, up: null }); return placeHtml(); },
 };
 
