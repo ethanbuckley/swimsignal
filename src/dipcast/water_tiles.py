@@ -199,7 +199,9 @@ def lifeguards_tile(chosen: dict | None, distance: str, fetched: str | None) -> 
     if not lines:
         return ""
     if chosen["here"]:
-        face = _words("In season") + _say("The RNLI lists a lifeguard unit at this beach.")
+        # "Seasonal", not "In season": on a December page "In season" as the figure reads as "on duty now". The
+        # caveat from lifeguards.section stays on the face, not only in the sheet.
+        face = _words("Seasonal") + _say("The RNLI lists a lifeguard unit at this beach. Not on duty all year.")
     else:
         name = escape(" ".join(chosen["unit"]["Name"].split()))
         face = _words(f"Nearest: {name}") + _say(f"{escape(_cap(distance))}. None listed at this beach.")

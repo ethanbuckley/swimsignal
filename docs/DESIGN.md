@@ -5828,8 +5828,10 @@ the prose page for now.
   - Rain: "1.3 mm", "In the 2 days to midday on 10 Dec." (**new** as a tile).
   - Sewage overflows: "15 of 289", "Reported a spill in the 48 hours to 23:08 on 10 Dec. 22 not reporting live." The
     named overflows are in the sheet (**already decided**: 5 December).
-  - RNLI lifeguards: "In season" where a unit is at the beach, else "Nearest: Gyllyngvase" with its distance. The RNLI
-    link and the caveats are in the sheet (**already decided**: "RNLI lifeguards on a beach's page").
+  - RNLI lifeguards: "Seasonal" where a unit is at the beach, with "Not on duty all year." on the face, else "Nearest:
+    Gyllyngvase" with its distance. Not "In season": as the tile's figure on a December page it reads as "on duty now",
+    and the prose section's next line, which says they are not, would sit in the sheet. The RNLI link and the dates are
+    in the sheet (**already decided**: "RNLI lifeguards on a beach's page").
   - Bathing water rating: "Excellent", "2026, by the Environment Agency." Earlier years in the sheet. **New**: no
     four-grade bar here yet, which a place's tile has (9 December). The word is the figure.
   - Last sample: "<10 E. coli", "Per 100 ml, 22 Sep 2026. Enterococci <10." The samples chart is in the sheet. With

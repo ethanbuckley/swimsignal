@@ -97,7 +97,8 @@ def test_each_tile_leads_with_its_figure_and_one_line():
                                  "last update. 22 not reporting live.")
     assert face("rating") == "Excellent 2026, by the Environment Agency."
     assert face("samples") == "<10 E. coli Per 100 ml, 22 Sep 2026. Enterococci 45."
-    assert face("lifeguards").startswith(("In season The RNLI lists", "Nearest: "))
+    assert face("lifeguards").startswith(("Seasonal The RNLI lists", "Nearest: "))
+    assert "In season" not in face("lifeguards")
 
 
 def test_the_next_high_water_is_the_first_after_the_build_and_the_script_has_every_one():
