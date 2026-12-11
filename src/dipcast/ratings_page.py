@@ -145,6 +145,9 @@ def body(all_rows: list[dict], by_year: dict | None = None) -> str:
            "is rated Poor, advice against bathing applies from 15 May to 30 September while it stays Poor, and should "
            "be shown on signs at the water. Each name below opens that "
            "water's page, with its samples and the official body's own page.</p>",
+           # Exhibit 10 holds every beach's samples split by rain (docs/DESIGN.md, 11 December 2026).
+           '<p>For a beach, how often its past samples were over 500 E. coli after rain, and after dry days: '
+           '<a href="lab/beach-rain/">Rain at the beach</a>, in the Research Lab.</p>',
            f'<h2>How many hold each rating</h2><p class="small">{year}, with {year - 1} in brackets. A water with '
            f"no rating in {year - 1} is counted only in {year}.</p>", *table,
            f"<h2>Rated Poor in {year} ({len(poor)})</h2>", *_by_group(poor, was),

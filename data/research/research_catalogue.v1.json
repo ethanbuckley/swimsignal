@@ -1411,6 +1411,13 @@
    "branch_exists": true,
    "date": "2026-12-11"
   },
+  "929": {
+   "n": 929,
+   "state": "open",
+   "branch": "research/water-temp-c1-spots",
+   "branch_exists": true,
+   "date": "2026-12-11"
+  },
   "931": {
    "n": 931,
    "state": "open",
@@ -2024,30 +2031,6 @@
    ],
    "prs": [
     698
-   ]
-  },
-  {
-   "id": "lake-temp-days",
-   "title": "Lake water temperature for the next four days: a frozen-model backtest on held-out winters",
-   "section": "promising",
-   "project": "LAKE-TEMP",
-   "topics": [
-    "temperature",
-    "lakes"
-   ],
-   "verdict": "The winter lake estimate (W2), unchanged, for each of the next four days on 900 held-out lake rows from winters 2020-22, with the last 24 hours of air repeated as a stand-in forecast (harsher than 2026's issued forecasts at every lead). Lead 1 misses the 3 °C bar: 9 in 10 within 2.9 °C, upper end 3.3. Perfect air misses too (2.7, upper end 3.1), so the cost is the estimate's own lake error, not the forecast. Lead 1 matches carrying today forward (difference −0.00, interval −0.09 to +0.09). Exploratory: April reads 1.9 °C cold and lakes of 1 km² and over 0.6 °C cold.",
-   "scope": "EA spot readings (determinand 0076) at English lakes, October to April 2020-22, two-way intervals by water group and ISO week. Historical Forecast API air from cache, no network request. Says nothing about summer lakes or about a lake model with an April or lake-size term.",
-   "stage": "development",
-   "stage_note": "Nothing on the site changed; lake pages show today only.",
-   "next": "A winter lake candidate for April and large lakes, judged on 2000-19 winters (needs a new winter air fetch); and the days-ahead script on October 2026 to March 2027 lake rows, April left out in advance, about mid-May 2027.",
-   "records": [
-    {
-     "doc": "docs/WATER-TEMP-LAKES-DAYS-2026-12.md",
-     "quote": "**Lead 1 fails A, so no days-ahead figure for lakes.**"
-    }
-   ],
-   "prs": [
-    931
    ]
   },
   {
@@ -3299,7 +3282,7 @@
    "scope": "EA spot readings (determinand 0076) at 150 river and 50 lake cells, one summer and one autumn, two-way intervals by water group and ISO week. Air from Open-Meteo's previous-runs archive, issued at 06:00 London. A daily estimate against single readings at monitoring points, not swim spots; says nothing about safety or cold-water risk.",
    "stage": "live",
    "stage_note": "On river spot pages from October to December (PR 906): each of the next four days' figure, give or take 3 °C, with every issued figure logged. The wording is Ethan's to confirm. Summer, lakes and January to April show today only.",
-   "next": "January to April 2027 read by the same script about mid-May 2027. Summer: point offsets do not carry to neighbouring points, and 5 of 84 river spots are an EA sampling point with an offset (6 with Featherstone); Ethan decides whether that is worth a page change. A reach-level input for the other spots.",
+   "next": "January to April 2027 read by the same script about mid-May 2027. Summer: point offsets do not carry to neighbouring points; 7 of 84 river spots are an EA sampling point with an offset (Featherstone and Chilbolton settled 11 Dec). C1 is built for those 7 behind DIPCAST_WATER_TEMP_C1, off; Ethan decides the switch for summer 2027. An offset-age check by 31 January 2027 decides whether Armathwaite and Chilbolton stay. A reach-level input for the other spots.",
    "records": [
     {
      "doc": "docs/WATER-TEMP-DAYS-2026-12.md",
@@ -3317,7 +3300,8 @@
    "prs": [
     902,
     906,
-    916
+    916,
+    929
    ]
   },
   {
@@ -4728,6 +4712,30 @@
    "prs": [
     880,
     881
+   ]
+  },
+  {
+   "id": "lake-temp-days",
+   "title": "Lake water temperature for the next four days: a frozen-model backtest on held-out winters",
+   "section": "promising",
+   "project": "LAKE-TEMP",
+   "topics": [
+    "temperature",
+    "lakes"
+   ],
+   "verdict": "The winter lake estimate (W2), unchanged, for each of the next four days on 900 held-out lake rows from winters 2020-22, with the last 24 hours of air repeated as a stand-in forecast (harsher than 2026's issued forecasts at every lead). Lead 1 misses the 3 °C bar: 9 in 10 within 2.9 °C, upper end 3.3. Perfect air misses too (2.7, upper end 3.1), so the cost is the estimate's own lake error, not the forecast. Lead 1 matches carrying today forward (difference −0.00, interval −0.09 to +0.09). Exploratory: April reads 1.9 °C cold and lakes of 1 km² and over 0.6 °C cold.",
+   "scope": "EA spot readings (determinand 0076) at English lakes, October to April 2020-22, two-way intervals by water group and ISO week. Historical Forecast API air from cache, no network request. Says nothing about summer lakes or about a lake model with an April or lake-size term.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed; lake pages show today only.",
+   "next": "A winter lake candidate for April and large lakes, judged on 2000-19 winters (needs a new winter air fetch); and the days-ahead script on October 2026 to March 2027 lake rows, April left out in advance, about mid-May 2027.",
+   "records": [
+    {
+     "doc": "docs/WATER-TEMP-LAKES-DAYS-2026-12.md",
+     "quote": "**Lead 1 fails A, so no days-ahead figure for lakes.**"
+    }
+   ],
+   "prs": [
+    931
    ]
   }
  ],

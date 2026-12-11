@@ -87,7 +87,8 @@ def test_each_tile_leads_with_its_figure_and_one_line():
         assert face.startswith('<span class="fig'), key
         assert face.count('class="say"') == 1, key
     face = lambda k: text(re.search(r'<p class="wt-face">(.*?)</p>', t[k], re.S).group(1)).strip()   # noqa: E731
-    assert face("sea") == "13 °C Thu 10 Dec. Modelled about 2 km off, typically within 1.6 °C."
+    assert face("sea") == ("13 °C Thu 10 Dec. Modelled about 2 km off, typically within 1.6 °C. "
+                           "Cold water, by the RNLI's measure.")
     assert re.fullmatch(r"\d\d:\d\d (Thu|Fri) About then at the Newlyn gauge, 8 miles south\. Not this beach's time\.",
                         face("tide-times")), face("tide-times")
     assert re.fullmatch(r"(\d\.\d mph Moving [a-z-]+ at 23:00 on Thursday, \d\.\d knots, about 2 km off\.|Hardly moving .*)",
@@ -284,6 +285,22 @@ def test_the_tiles_sizes_are_the_swimmer_pages_tokens_and_the_script_parses():
     assert water_tiles.HEAD in page() and page().index(water_tiles.HEAD) < page().index("<style>")
 
 
+def test_a_figures_small_word_moves_whole_and_a_lone_last_tile_takes_its_row():
+    # 11 December 2026, the tiles checked together at 375 px: inline, "tomorrow" beside the next high water broke as
+    # "tomor" / "row" on every high water tile each evening (762 faces of 4,683 over the 906 pages). An inline block
+    # gives a break before it and none inside. Porthmeor's Research Lab tile sat alone in half a row.
+    css = re.search(r"<style>(.*?)</style>", (REPO / "src" / "dipcast" / "site" / "water.html").read_text(), re.S).group(1)
+    small = re.search(r"\.wt-face \.fig small \{([^}]*)\}", css).group(1)
+    assert "display:inline-block" in small
+    phone = re.search(r"@media \(max-width: 619px\) \{([^\n]*)\}", css).group(1)
+    assert ".wt-grid > section.wt:last-child:nth-child(odd) { grid-column:1 / -1; }" in phone
+    tablet = re.search(r"@media \(min-width: 620px\) and \(max-width: 959px\) \{([^\n]*)\}", css).group(1)
+    assert ".wt-grid > section.wt:last-child:nth-child(3n+1) { grid-column:1 / -1; }" in tablet
+    # The rule counts tiles, so the grid holds nothing but tiles.
+    grid = re.search(r'<div class="wt-grid">(.*</section>)\n</div>', page(), re.S).group(1)
+    assert re.sub(r'<section class="wt" id="[^"]+".*?</section>', "", grid, flags=re.S).strip() == ""
+
+
 def test_an_air_estimate_keeps_its_provisional_clause_on_the_tiles_face():
     # A December figure from the air curve that no test has checked must not stand as a bare headline.
     site = copy.deepcopy(fixture()["scotland"]["sites"][0])
@@ -294,6 +311,40 @@ def test_an_air_estimate_keeps_its_provisional_clause_on_the_tiles_face():
     site["water_temp_est"].update(typical_c=1.4, test="winter")
     f = face(water_pages.page("scotland", site, fixture()["scotland"], "", now=NOW), "sea")
     assert "Provisional: typical error 1.4 °C at sea points in a test on past winters." in f
+
+
+def test_a_sea_under_15_c_gets_the_rnli_cold_water_line_and_one_at_15_does_not():
+    # Idea 7 (docs/DESIGN.md, "A cold-water line beside the water temperature", wording for Ethan). The RNLI defines
+    # water below 15 °C as cold.
+    sea = tiles_of(main_of(page()))["sea"]
+    assert water_tiles.COLD_URL in sea and "Cold water." in sea
+    assert text(sea).index("Below 15 °C is cold water") < text(sea).index("Sea about")   # first in the sheet
+    assert "safe" not in text(sea).lower() and not LEVEL.search(sea)
+    warm = copy.deepcopy(SITE)
+    warm["sea_temp"]["days"] = [["2026-12-10", 15], ["2026-12-11", 16]]
+    t = tiles_of(main_of(page(site=warm)))["sea"]
+    assert "Cold water" not in t and water_tiles.COLD_URL not in t
+    # One cold day among warm ones: the line is in the sheet, the face's pointer hidden on the warm day shown.
+    mixed = copy.deepcopy(SITE)
+    mixed["sea_temp"]["days"] = [["2026-12-10", 15], ["2026-12-11", 14]]
+    t = tiles_of(main_of(page(site=mixed)))["sea"]
+    assert "<span data-cold hidden>" in t and water_tiles.COLD_URL in t
+
+
+def test_an_air_estimate_under_15_c_gets_the_line_too():
+    site = copy.deepcopy(fixture()["scotland"]["sites"][0])
+    site.pop("water_temp_est_missing", None)
+    site["water_temp_est"] = {"temp_c": 9, "date": "2026-12-10", "route": "sea_air_curve", "typical_c": None, "air_km": 0}
+    html = water_pages.page("scotland", site, fixture()["scotland"], "", now=NOW)
+    assert face(html, "sea").endswith("Cold water, by the RNLI's measure.")
+    assert water_tiles.COLD_URL in tiles_of(main_of(html))["sea"]
+
+
+def test_the_cold_water_line_is_the_same_on_place_pages():
+    js = (REPO / "src" / "dipcast" / "site" / "preview" / "model.js").read_text()
+    assert re.search(r'const COLD_LINE = "([^"]+)";', js).group(1) == water_tiles.COLD_LINE
+    assert f"const COLD_URL = '{water_tiles.COLD_URL}';" in js and "const COLD_C = 15;" in js
+    assert "—" not in water_tiles.COLD_LINE and "safe" not in water_tiles.COLD_LINE.lower()
 
 
 def test_a_beachs_research_lab_tile_leads_with_its_own_samples_after_rain():
