@@ -5796,6 +5796,75 @@ Checked: node tests and the Lab and site pytest set, and a copy of the 10 Decemb
 code, Lab and place values, at 375 px and 1,440 px in headless Chrome. Not checked: Safari, an iPhone by eye, a screen
 reader.
 
+## A beach's page as tiles (11 December 2026)
+
+An English beach's water page (`water/<id>/`) now opens on tiles in the app look, each leading with a figure, with the
+prose and the pictures in sheets. Idea 1 in [USEFUL-IDEAS-2026-12](USEFUL-IDEAS-2026-12.md). `src/dipcast/water_tiles.py`;
+`water_pages.page` uses it for England's coast and estuaries. Wales, Scotland, Northern Ireland and the Republic keep
+the prose page for now.
+
+- **Reversing "Hairlines, not tiles"** ("The app look", 8 December) for an English beach's page. Why: that rule kept
+  tiles for a figure a reader acts on, and these pages are now mostly that: the sea's temperature, the next high
+  water, the tide's stream, the waves, the last sample. On Porthmeor at 375 px the sea temperature sat 1,434 px down
+  and the next high water 2,984 px; both now sit at 516 px, and the page is 2,979 px tall instead of 7,744
+  (measured). Tynemouth Long Sands South: 1,467 and 3,043 px before, 549 px after, 8,398 px tall before and 3,152 after.
+- **Reversing the fold** "How the past-sample, rain and overflow lines are worked out" (4 December) on these pages.
+  Each note goes into the sheet of the tile whose line it explains, as no fold sits inside a sheet (**already
+  decided**: "No folds inside a sheet", 8 December). Every line and note of the prose page is still on the page, and a
+  test holds that.
+- **The tiles, in this order** (**new**). A tile shows only when its line exists (Bournemouth Pier has no gauge in
+  reach, so no high water tile).
+  - Sea temperature: "12 °C", "Today. Modelled about 2 km off, typically within 1.6 °C." The error sits beside the
+    figure (**already decided**: "Sea temperature on an English beach", 7 December). The browser picks the reader's
+    day from the build's days. Without the sea model, the provisional estimate, "Estimated from the air, not measured."
+  - Waves at the nearest buoy: "1.3 m", "Every 7 seconds; sea 11.5 °C. At the Poole Bay buoy, 9 miles south-east, at
+    00:30 on Friday." (**already decided**: "Wave buoy readings on a beach's page" asked for this tile.) Its own
+    script still takes the tile off three hours after the reading.
+  - High water: "05:45 today", "About then at the Newlyn gauge, 8 miles south. Not this beach's time." (**already
+    decided**: "Tide times at the nearest gauge", the gauge's time and never the beach's, with "about".) The browser
+    moves on to the next high water once one has passed, and says "Passed" when the page's times have run out.
+  - The tide's stream: "0.5 mph", "Moving east now, 0.5 knots, about 2 km off." Miles an hour first, knots after
+    (**already decided**: "The tide's stream on an English beach's page", 5 December).
+  - Rain: "1.3 mm", "In the 2 days to midday on 10 Dec." (**new** as a tile).
+  - Sewage overflows: "15 of 289", "Reported a spill in the 48 hours to 23:08 on 10 Dec. 22 not reporting live." The
+    named overflows are in the sheet (**already decided**: 5 December).
+  - RNLI lifeguards: "Seasonal" where a unit is at the beach, with "Not on duty all year." on the face, else "Nearest:
+    Gyllyngvase" with its distance. Not "In season": as the tile's figure on a December page it reads as "on duty now",
+    and the prose section's next line, which says they are not, would sit in the sheet. The RNLI link and the dates are
+    in the sheet (**already decided**: "RNLI lifeguards on a beach's page").
+  - Bathing water rating: "Excellent", "2026, by the Environment Agency." Earlier years in the sheet. **New**: no
+    four-grade bar here yet, which a place's tile has (9 December). The word is the figure.
+  - Last sample: "<10 E. coli", "Per 100 ml, 22 Sep 2026. Enterococci <10." The samples chart is in the sheet. With
+    no sample the tile says "None this season", "Unavailable" or "On the profile".
+- **In view, not in a sheet** (**already decided**: official advice in view, and the expiry script of 4 December).
+  The poor-rating advice and the Environment Agency's own advice sit above the tiles. The opening paragraph is
+  unchanged.
+- **No level, no colour, no verdict** (**already decided**). "Safe" is kept out. A test refuses level words and
+  classes in the tiles.
+- **Sheets work as a place's do** (**already decided**: "The app look"): from the right at 520 px on a wide screen,
+  from the bottom under 620 px, shut by Escape, Close or a click outside, focus back to the tile, one open at a time.
+  **New**: a link to a tile (`#tide`, `#samples`) opens its sheet.
+- **Sizes** (**new**): the swimmer pages' tokens (`--radius-tile`, `--radius-big`, `--fs-fig`, `--fs-cond`,
+  `--fs-sheet`) are set on `.wt-grid`, since `page.css` must keep the classic page's token names
+  (`tests/test_design_tokens.py`). A test holds them equal to `preview.css`.
+- **Without scripts** (**new**): the tiles print open, one after another, so every line can still be read.
+- **Credits in Sources** (**new**): the Copernicus, RNLI and Cefas credits were only in sheets. Sources now carries
+  them too, so a licence's line shows without opening anything.
+- **After midnight** (#892): its day script finds the tide rows and the sea line inside the sheets, and the tiles use
+  their own attributes (`data-sea-days`, `data-today`, `data-hw`), so the two do not collide.
+
+Two faults fixed on the way (**new**):
+
+- A Welsh water's page printed the latest sample and the water temperature on one row, as the water line was joined
+  to the sample's line with a break. It is now a line of its own. The coverage page's row looks the same as before.
+- The rain line gave its day as "2026-12-10". It now says "10 Dec", as every other line does.
+
+Checked: Porthmeor and Tynemouth Long Sands South rebuilt from the live build of 10 December, and Bournemouth Pier
+with the WaveNet test readings, at 375 px and 1,440 px in headless Chrome; every sheet opened and shut by its button,
+Close, Escape and a click outside, with no script errors; #892 merged in, with the clock at 23:30 and 09:00
+UTC, the rows and the sea line following the reader's day. `tests/test_water_tiles.py` and the water page tests. Not
+checked: Safari, an iPhone by eye, a screen reader, a page with advice in force (none is issued in December).
+
 ## Bus and train: the nearest bus stop and station (11 December 2026)
 
 A forecast place's page gets a "Bus and train" tile after The place: the nearest bus stop and railway station, from
