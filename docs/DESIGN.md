@@ -6029,3 +6029,97 @@ pastes one line more often than a picture.
 Checked: node tests in local time and TZ=UTC, the preview pytest set, and a copy of the 10 December live build with
 this branch's page at 375 px and 1,440 px in headless Chrome, with the button clicked (clipboard stubbed). Not
 checked: a real phone's share sheet, WhatsApp's own preview of the link, Safari, a screen reader.
+
+## A place's search by word starts, and a place with no photo at full width (11 December 2026)
+
+- **Search matches the start of a word** (**new**). Each word typed must start a word of a place's name, river or
+  area (`findSpots`), or of a water's name (`findWaters`). Before, any part of a word counted: "Chester" listed
+  Grantchester Meadows beside Sandy Lane, Chester. "Wharf" still finds the Wharfe, and "devils" now finds Devil's
+  Bridge (an apostrophe no longer counts).
+- **A town's whole name matches whole words** (**new**). When what is typed is exactly a town's name (`townNamed`,
+  the same test as `findTowns`' exact hit), a place must hold each word whole. "York" listed eight Yorkshire places
+  above the places near York; it now lists none, then the places near York. "Yorkshire" still lists them. Until the
+  towns file has been read, the search uses word starts.
+- **A place with no photo puts its conditions beside the answer** from 960 px (**new**; the one 720 px column was
+  set with the app look, 8 December, without a reason recorded for leaving the frame's right side empty). The
+  conditions take the photo's 480 px column. With a photo, and on a phone, nothing changes (the shots of Ilkley at
+  1,440 px and Neidpath at 375 px are identical before and after).
+
+Checked on a copy of the live build of 10 December 23:08 with this branch's `preview/` files: Neidpath and Balmaha at
+1,440 px, Ilkley at 1,440 px, Neidpath at 375 px, and "York" and "Chester" typed in the search at 375 px; and the
+search over every place and water in that build ("Wharf", "Ilkley", "loch ness", "Windermere", "Tweed",
+"Grantchester" find what they found before).
+
+## The days near a town, on Plan and an area (12 December 2026)
+
+Idea 6 in [USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md). The tile from "The days near a town (11 December 2026)" now shows on
+Plan and on an area's page as well. `daysNearHtml` in `preview/app.js` takes options; the counting is still the one
+`P.daysNear` in `model.js`.
+
+- **On Plan, over the list** (**new**). It counts the places within the plan's distance of its start, of the kind of
+  water chosen. Its name says which: "Within 20 miles of Ambleside", "Lakes within 20 miles of Ambleside", "At any
+  distance from Ambleside". A day's name opens Plan on that day, as Plan's own day strip does. A place's name opens the
+  place on that day. Ambleside at 20 miles on the build of 10 December: "Saturday, 13 of 26 places at low risk, more
+  than any other day".
+- **It replaces Plan's better-day line** (**reversing** the line from "Plan a swim (3 October 2026)" and the live plan's
+  rules, `betterDay` in `plan.js`). That line said "More of these are at low risk Saturday: 15, against 11 today. Show
+  Saturday", and only when another day had at least two more, and a quarter more. The tile answers the same question
+  ("is another day better for these places?") on every day at once, with the count each day and the nearest place.
+  Two answers to one question, one above the other, would disagree whenever the margin rule hid the line. `betterDay`
+  stays in `plan.js` for the live plan; the preview no longer draws it. Its counts differ a little from the tile's:
+  `betterDay` leaves out places under official advice and ones with no daily forecast; the tile counts them in its
+  "of 26" and never counts them as low, the same rule as the home page's tile (**already decided**, "What counts as
+  low" in the 11 December section).
+- **On an area's page, over its waters**, titled "In Yorkshire" (**new**). It counts that area's places only, every one
+  of them. It gives no distances: the area has no start, and a distance from its middle would mean nothing to a reader.
+  Each day names one place at low risk, the one nearest the middle of the area, with its weather there. A day's name
+  shows the area on that day. The area's own count under its name stays ("14 places · 0 at low risk today"); the tile
+  is the five days, the count is the day shown.
+- **The reach.** Plan's distance as chosen; "Any distance" and an area have no limit, so the tile never names a place
+  farther out (**already decided**: "Where the reach is already 40 miles, nothing more is said").
+- **Not changed:** the tile's look, its words, the bar, and what counts as low, all as decided on 11 December.
+
+**Checked** on a copy of the live build of 10 December, 23:08, in headless Chrome at 375 x 812 and 1,440 x 900: Plan
+from Ambleside at 20 miles, all waters, and the Yorkshire area. No page was wider than the screen and there were no
+console errors. `tests/site_preview_days_near_plan_area.test.cjs` draws both with the page's own code (via `PVBuilt`):
+the counts, the kind of water, "Any distance", no distances on an area, the day links, the better-day line gone, and one
+`P.daysNear`. **Not checked:** Safari or an iPhone by eye, a screen reader, a plan started from "where I am".
+
+## Add to calendar on a place's page (11 December 2026)
+
+Ideas 12 and 13 in docs/USEFUL-IDEAS-2026-12.md. Twelve is built; thirteen waits on a privacy notice change.
+
+- **"Add to calendar" (new).** After "Share as a picture" and "Copy as text" under the answer, as the outing has it
+  beside its share actions. It makes the outing's own file (`outing.js`, `outingIcs`, on spotdate.js's lines) for the
+  day shown, in this browser, sent nowhere: a whole-day event "Swim: <place>", the outing's line "Check SwimSignal and
+  any official notice before you go.", the place's page for that day, and the guide's confirmed parking and getting-in
+  facts once the place's own file has come. There is no plan, so no "Your plan" line (`plan: null`). What it did is
+  said in the line under the buttons, as "Copy as text" does.
+- **No level in the file (already decided).** "the calendar file with no level in it" ("Ported: the outing", 24
+  November, from 2 November), and the test that pins it. A level in a calendar is read days later, when it is out of
+  date. The brief for this change asked for the level word and "A forecast, not a water test."; the recorded decision
+  stands, and the note under the buttons says why. The outing's file has no light times, so neither does this.
+- **"Changed since yesterday" on any place (not built; waits on Ethan).** `since.js` keeps a note only for saved places
+  (`writeSeen` drops every other id, and `lookedAt` notes only saved ones). A line on any place's page needs a note for
+  places opened but not saved, which is new storage on the device. privacy.html says the note is kept "for each saved
+  spot", so it would no longer be true. The paragraph it would need, replacing the one that begins "So that a saved
+  spot's card can say":
+
+  > So that a place's page, and a saved place's card, can say what has changed since you last looked, your browser
+  > keeps a note of what a place showed you when you last looked: its level, each day's level and what it rested on,
+  > how many overflows upstream were discharging, its Environment Agency rating, any official notice it showed and
+  > whether its reviewer marked it as restricting swimming, which forecast that was and when you looked. It keeps a
+  > note for each saved place, and for the 30 other places you opened most recently; when you open another, the
+  > oldest of those is dropped. The notes are kept in your browser's local storage and sent nowhere. A saved place's
+  > note is removed when you remove the place, and clearing this site's data removes them all.
+
+  The current paragraph also leaves out the per-day figures a note has held since 30 October (`seenInputs`: each
+  day's level and cause, rain, spill score and expected spills, and the latest sample and algae check dates). The
+  wording above names them in short as "each day's level and what it rested on".
+- **The line it would show (proposed).** "Saturday was moderate risk when you looked on Wednesday, now low risk", from
+  the day's level in the two notes (`whyDay`), on the day shown, only where both notes have that day and the newer
+  forecast is newer. Nothing on a first visit.
+
+Checked: node tests in local time and TZ=UTC, pytest test_design_tokens and test_site_pages, and a copy of the 10
+December live build with this branch's page at 375 px and 1,440 px in headless Chrome, with the button clicked (the
+download caught in the page). Not checked: the file opened in Apple, Google or Outlook calendars, Safari.
