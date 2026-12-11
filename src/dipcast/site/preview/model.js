@@ -192,7 +192,7 @@ function waterTemp(s, iso, nowMs) {
   // gate (water_temp_ahead.py) and sends only the days it covers, so a day it did not send has no figure here.
   const d = iso >= today() ? daysAhead(s, iso) : null;
   if (d) return { value: `About ${d.temp_c} °C`, ahead: true,
-    note: `A provisional estimate from the forecast air: give or take ${num(s.water_temp_days.give_or_take_c)} °C, 9 times in 10, in a test on rivers from October to December 2026.` };
+    note: `A provisional estimate: give or take ${num(s.water_temp_days.give_or_take_c)} °C, 9 times in 10, in a test on October to December 2026.` };
   return null;
 }
 function daysAhead(s, iso) {

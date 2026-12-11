@@ -270,7 +270,7 @@ Nine in ten readings fell within 2.3 to 2.4 °C, and the upper ends (2.7 to 2.9)
 - **Lakes:** a stated read on May to September 2027 lake rows. In winter, more lake rows: they reach the gate only
   with more months.
 
-## Release (11 December 2026, #PRNUM)
+## Release (11 December 2026, #906)
 
 Added after the results above; nothing in them changed.
 

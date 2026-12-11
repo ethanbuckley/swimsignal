@@ -28,7 +28,7 @@ const spot = (extra = {}) => ({id: 'a', name: 'River Aire, Somewhere', kind: 'ri
   days: DAYS.map(d => ({date: d, label: 'moderate', risk: 0.2, rain_48h_mm: 4, expected_spilling_overflows: 1, in_validated_season: false, p_ecoli_gt900: 0.3})),
   ...extra});
 const one = s => M.prepare({generated_at: GEN, spots: [s]}, NOW).spots[0];
-const SAID = 'A provisional estimate from the forecast air: give or take 3 °C, 9 times in 10, in a test on rivers from October to December 2026.';
+const SAID = 'A provisional estimate: give or take 3 °C, 9 times in 10, in a test on October to December 2026.';
 
 test('a later day the build sent shows its figure, with the error the test measured', () => {
   const s = one(spot());

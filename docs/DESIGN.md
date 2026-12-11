@@ -5955,10 +5955,11 @@ no part in the method, and closer than repeating today's figure.
   today only: lakes had too few readings, summer missed the bar, January to April was not tested (read about mid-May
   2027).
 - **The line (new, needs Ethan).** In the day's Conditions: "Water", "About 7 °C", and under it "A provisional
-  estimate from the forecast air: give or take 3 °C, 9 times in 10, in a test on rivers from October to December
-  2026." Whole degrees and "About", as today's line (**already decided**, #492). The heading already names the day
-  ("Conditions on Saturday"), so the line does not. #902 proposed "about 8 °C on Saturday, give or take 3" and left the
-  wording to Ethan.
+  estimate: give or take 3 °C, 9 times in 10, in a test on October to December 2026." Whole degrees, "About" and "A
+  provisional estimate", as today's line (**already decided**, #492), with the test said the way today's says its own.
+  The heading already names the day ("Conditions on Sunday"), so the line does not. #902 proposed "about 8 °C on
+  Saturday, give or take 3" and left the wording to Ethan. A first draft added "from the forecast air" and "on
+  rivers"; at 375 px that ran the Water tile to eight lines beside Daylight's two, so it was cut.
   - **Why it needs Ethan:** today's line, one tab away, says "typically within 2 °C in a test on past winters". That is
     the winter curve's typical error on past winters (1.63 °C). The later days' line gives the error 9 times in 10, the
     measure #902 set its bar on. In #902's own rows today's figure had the same 9-in-10 error as the days ahead (2.3 °C),
