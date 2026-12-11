@@ -6385,3 +6385,67 @@ Checked: node tests in local time and TZ=UTC, the water temperature and research
 live build (site.yml run 48668165614) with this branch's page and one river place's days filled in by this branch's
 code from that cell's forecast, at 375 px and 1,440 px in headless Chrome. Not checked: a live build on the runner,
 Safari, a screen reader.
+
+## Accessible toilets and disabled parking from OpenStreetMap (11 December 2026)
+
+Idea 15 in [USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md), "Step-free and easy entry", for disabled swimmers and families
+with young children. It builds on "Toilets and car parks from OpenStreetMap" (11 December 2026): the same file, script
+and credit. Code: `scripts/make_amenities.py` (the `wc`, `badge` and `edge` keys), `src/dipcast/amenities.py`
+(`access_face`, `access_sheet`), `water_tiles.access_tile`, and `preview/app.js` (`accessSaid`, `accessHtml`).
+
+- **An "Accessible toilet and parking" tile** (**new**). On a place's page it follows "Toilets and parking"; on every
+  water's page it follows that tile too. It leads with the nearest public toilet mapped as wheelchair accessible, then
+  the nearest disabled parking: "Accessible toilet 430 m", "Disabled parking 350 m: 4 disabled spaces. As mapped, not
+  checked." With no accessible toilet mapped, the parking leads and the line says none is mapped. Neither mapped: no
+  tile.
+- **A gap is never "not accessible"** (**new**, following "a gap on the map is not a gap on the ground" in the toilets
+  section). Most toilets and car parks carry no access tag, so the sheet says: "As mapped by volunteers, not checked.
+  Most toilets and car parks have no access mapped at all, so one missing here may still be there. Nothing here says
+  whether the way from the road to the water's edge is step-free." The face never says a place lacks access.
+- **Kept apart from the nearest three** (**new**). The toilets tile keeps the three nearest of each kind. The nearest
+  accessible toilet is often a fourth or fifth, so the script keeps it on its own (`wc`), and the nearest disabled
+  parking (`badge`) the same way.
+- **What counts** (**new**). An accessible toilet: a public toilet (the toilets tile's rule) tagged wheelchair=yes or
+  designated. Disabled parking: a public car park with capacity:disabled above 0 or "yes", or a disabled bay
+  (parking_space=disabled) not mapped private. A bay drawn on its own says "a disabled bay"; a car park with a number
+  says "4 disabled spaces". "Disabled parking", not "Blue Badge": the Republic's permit has another name.
+- **At the water** (**new**, in the sheet only): a beach, slipway, bathing place or swimming area within 500 m that
+  carries a wheelchair tag (yes, limited or no), said as mapped ("mapped as partly wheelchair accessible"). A slipway
+  with no tag is not listed: a slipway is not step-free by being a slipway, and some are steep or weeded.
+- **No tile without the toilets tile's guide rule** (**new**). The toilets tile gives way to a verified guide note on
+  parking or toilets. This one does not: the guide holds nothing on access yet.
+- **No filter or search line yet** (**new**, a decision not to build). See the counts below.
+- **The query** (**new**). One polite cut through Overpass, 20 points a query (40 timed out), 53 queries, 12 s
+  apart. `--access-only` asks only for toilets with a wheelchair tag, car parks with capacity:disabled, disabled bays
+  and tagged beaches and slipways, and adds those keys to the file, leaving the morning's toilets and car parks as
+  they were. `--raw` keeps each answer, so a rerun after a timeout goes on from where it stopped.
+
+### Coverage: places only, so far
+
+On the evening of 11 December the public server (overpass-api.de) answered 502s and timeouts, then said this
+machine's queries are banned. The ban may come from all the sessions on this machine, not this cut alone. No
+further query was sent. The answers already saved cover the first 120 of the 141 places (6 queries), and no water.
+Those 120 places have the keys; the other 21 places and all 906 waters have none, so they show no tile, the same as
+a place where nothing is mapped. The water page's tile is built and tested but shows nowhere until the cut is
+finished. Finishing it needs another Overpass server or a local one (Ethan).
+
+What the 120 places have within reach:
+
+- An accessible toilet within 1 km: 44. Disabled parking within 1 km: 29. Either: 54 (45%). Both: 19.
+- A beach, slipway, bathing place or swimming area with a wheelchair tag within 500 m: 0. In an earlier wider pull
+  round the first 60 places there were 37 slipways, 21 beaches, 5 swimming areas and a bathing place within 500 m,
+  and not one carried a wheelchair tag. Three paths had ramp:wheelchair=yes. So "At the water" will almost never
+  show, and the map cannot answer "can I get in here step-free".
+- Of the 1,365 public toilets in the morning's cut, 577 are tagged wheelchair yes or designated, 99 no, 42 limited
+  and 645 carry no tag. About half have no tag at all, which is why a gap is never said as "not accessible".
+
+**No filter or search line** (**new**, a decision not to build yet). A filter "Accessible toilet within 1 km" would
+hide more than half the places, many of which will have one that nobody has tagged. That reads as "these are not
+accessible", the claim this tile is careful never to make. Waters have no data yet. Reconsider when the cut covers
+the waters, and only as a line that says what is mapped, not as a filter that hides places.
+
+Checked: `tests/test_amenities.py` and `tests/site_preview_amenities.test.cjs`; Wallingford Beach in a local preview
+(scripts/preview_redesign.py, the live forecast of 11 December 17:29 with this branch's file for that place) at
+375 px and 1,440 px, the tile and its sheet: "Accessible toilet 260 m. Disabled parking 250 m: 4 disabled spaces.
+As mapped, not checked." There the guide has a verified parking note, so "Toilets and parking" is not shown and this
+tile is. Not checked: a water page in a browser (no water has the keys yet), Safari, a screen reader.

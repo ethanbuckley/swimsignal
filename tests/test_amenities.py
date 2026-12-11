@@ -113,6 +113,20 @@ def test_getting_in_keeps_the_nearest_accessible_toilet_and_disabled_parking_bey
     assert [k for k, _ in got["edge"]] == ["e1"]   # the beach is 1.1 km off, past EDGE_M
 
 
+def test_access_only_adds_the_keys_and_leaves_the_toilets_and_car_parks_alone():
+    doc = json.loads(json.dumps(DOC))
+    items = {"n1": {"kind": "toilets", "lat": 50.21, "lon": -5.48, "fee": "no", "wheelchair": "yes"},
+             "w9": {"kind": "parking", "lat": 50.2101, "lon": -5.4801, "capacity:disabled": "2"}}
+    got = ma.merge_access(doc, {"spots": {"wharfe": (50.21, -5.48)}, "waters": {"new": (50.21, -5.48)}}, items)
+    assert got["spots"]["wharfe"]["toilets"] == [["n1", 204]] and got["spots"]["wharfe"]["parking"] == [["w2", 347]]
+    assert got["spots"]["wharfe"]["wc"] == [["n1", 0]] and got["spots"]["wharfe"]["badge"] == [["w9", 13]]
+    assert got["waters"]["new"]["toilets"] == [] and got["waters"]["new"]["wc"] == [["n1", 0]]
+    assert got["items"]["n1"]["wheelchair"] == "yes" and got["items"]["w9"]["capacity:disabled"] == "2"
+    assert got["items"]["w2"]["name"] == "Porthmeor"
+    assert 'nwr[amenity=toilets][wheelchair]' in ma.query(
+        [(50.0, -5.0)], True) and 'nwr[amenity~"^(toilets|parking)$"]' not in ma.query([(50.0, -5.0)], True)
+
+
 ACC = {**DOC, "items": {**DOC["items"],
                         "n5": {"kind": "toilets", "lat": 50.211, "lon": -5.482, "name": "Harbour", "wheelchair": "yes"},
                         "n6": {"kind": "bay", "lat": 50.2105, "lon": -5.4805}},

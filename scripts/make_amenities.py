@@ -8,6 +8,12 @@ Run it once, and again when places are added or once a year:
 
     python scripts/make_amenities.py --site path/to/built/site --raw path/to/scratch/overpass
 
+--access-only adds the getting-in keys below to the file as it stands and leaves its toilets and car parks alone. Its
+query asks for toilets with a wheelchair tag and car parks with capacity:disabled, not every one, so it is lighter.
+On 11 December 2026 the getting-in keys were added for the first 120 places only: overpass-api.de then refused this
+machine (DESIGN.md, "Coverage: places only, so far"). Finish with --access-only and OVERPASS_URL set to another
+Overpass server.
+
 --site is a built copy of the site: the places from data/spots-lite.json and the waters from water/index.json, each
 with its position. Without it the two files are read from swimsignal.co.uk.
 
@@ -39,6 +45,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import time
 import urllib.parse
 import urllib.request
@@ -47,7 +54,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "data" / "raw" / "amenities.json"
-OVERPASS = "https://overpass-api.de/api/interpreter"
+OVERPASS = os.environ.get("OVERPASS_URL", "https://overpass-api.de/api/interpreter")   # another server, or a local one
 LIVE = "https://swimsignal.co.uk/"
 REACH_M, KEEP, MERGE_M, EDGE_M = 1000, 3, 60, 500
 BATCH, PACE = 20, 12
@@ -79,8 +86,13 @@ def points(site: str | None) -> tuple[dict, dict]:
     return spots, waters
 
 
-def query(batch: list[tuple[float, float]]) -> str:
-    each = "".join(f'nwr[amenity~"^(toilets|parking)$"](around:{REACH_M},{la:.5f},{lo:.5f});'
+def query(batch: list[tuple[float, float]], access_only: bool = False) -> str:
+    """The Overpass query for a batch of points. access_only asks only for what the getting-in keys use: toilets with
+    a wheelchair tag and car parks with capacity:disabled, not every toilet and car park (most of the answer)."""
+    first = ('nwr[amenity=toilets][wheelchair](around:{r},{la:.5f},{lo:.5f});'
+             'nwr[amenity=parking]["capacity:disabled"](around:{r},{la:.5f},{lo:.5f});' if access_only else
+             'nwr[amenity~"^(toilets|parking)$"](around:{r},{la:.5f},{lo:.5f});')
+    each = "".join(first.format(r=REACH_M, la=la, lo=lo) +
                    f'nwr[parking_space=disabled](around:{REACH_M},{la:.5f},{lo:.5f});'
                    f'nwr[natural=beach][wheelchair](around:{EDGE_M},{la:.5f},{lo:.5f});'
                    f'nwr[leisure~"^(slipway|bathing_place|swimming_area)$"][wheelchair](around:{EDGE_M},{la:.5f},{lo:.5f});'
@@ -163,9 +175,10 @@ def found(at: tuple[float, float], items: dict) -> dict:
     return {"toilets": nearest(at, items, "toilets"), "parking": nearest(at, items, "parking"), **access(at, items)}
 
 
-def elements(batches: list, raw: Path | None) -> list[dict]:
+def elements(batches: list, raw: Path | None, access_only: bool = False) -> list[dict]:
     """Every element Overpass returns for the batches. With --raw, each batch's answer is kept there (b000.json and so
-    on) and a folder that already holds answers is read instead of asking again, so a run that stopped can go on."""
+    on) and a folder that already holds answers is read instead of asking again, so a run that stopped can go on. A
+    whole query's answer holds an access-only one's, so either may be read for --access-only."""
     out: list[dict] = []
     asked = 0
     for i, b in enumerate(batches):
@@ -175,7 +188,7 @@ def elements(batches: list, raw: Path | None) -> list[dict]:
             continue
         if asked:
             time.sleep(PACE)
-        got = ask(query(b))
+        got = ask(query(b, access_only))
         asked += 1
         if f:
             f.write_text(json.dumps(got))
@@ -184,22 +197,52 @@ def elements(batches: list, raw: Path | None) -> list[dict]:
     return out
 
 
+def merge_access(doc: dict, where: dict[str, dict], items: dict) -> dict:
+    """The file with each point's getting-in keys set from items; its toilets and car parks as they were."""
+    for group, pts in where.items():
+        held = doc.setdefault(group, {})
+        for k, at in sorted(pts.items()):
+            held[k] = {**(held.get(k) or {"toilets": [], "parking": []}), **access(at, items)}
+    used = {i for g in where for v in doc[g].values() for kind in ("wc", "badge", "edge") for i, _ in v.get(kind) or []}
+    # A getting-in item takes its fresh tags (an older cut kept no capacity:disabled); its kind and place are the same.
+    doc["items"] = dict(sorted({**doc["items"], **{k: items[k] for k in used if k in items}}.items()))
+    return doc
+
+
+def add_access(spots: dict, waters: dict, items: dict) -> None:
+    doc = merge_access(json.loads(OUT.read_text()), {"spots": spots, "waters": waters}, items)
+    doc["access_made_at"] = datetime.now(UTC).isoformat(timespec="seconds")
+    OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
+    for group in ("spots", "waters"):
+        got = doc[group]
+        print(f"{group}: getting in: {sum(1 for v in got.values() if v.get('wc'))} of {len(got)} with an accessible "
+              f"toilet and {sum(1 for v in got.values() if v.get('badge'))} with disabled parking within {REACH_M} m, "
+              f"{sum(1 for v in got.values() if v.get('edge'))} with a beach or slipway's wheelchair tag within {EDGE_M} m, "
+              f"{sum(1 for v in got.values() if v.get('wc') or v.get('badge'))} with either")
+    print(f"-> {OUT.relative_to(REPO)} ({OUT.stat().st_size / 1e3:.0f} kB)")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", help="a built copy of the site, for the places' and waters' positions")
     ap.add_argument("--raw", type=Path, help="a folder to keep Overpass's answers in, and to read them from on a rerun")
+    ap.add_argument("--access-only", action="store_true",
+                    help="add the getting-in keys to the file as it is, leaving its toilets and car parks alone")
     args = ap.parse_args()
     if args.raw:
         args.raw.mkdir(parents=True, exist_ok=True)
     spots, waters = points(args.site)
     every = list(spots.values()) + list(waters.values())
     batches = [every[i:i + BATCH] for i in range(0, len(every), BATCH)]
-    print(f"{len(spots)} places, {len(waters)} waters: {len(batches)} queries, {PACE} s apart")
+    print(f"{len(spots)} places, {len(waters)} waters: {len(batches)} queries, {PACE} s apart", flush=True)
     items: dict[str, dict] = {}
-    for el in elements(batches, args.raw):
+    for el in elements(batches, args.raw, args.access_only):
         x = usable(el)
         if x:
             items[f'{el["type"][0]}{el["id"]}'] = x
+    if args.access_only:
+        add_access(spots, waters, items)
+        return
     near = {group: {k: found(at, items) for k, at in sorted(where.items())}
             for group, where in (("spots", spots), ("waters", waters))}
     used = {k for g in near.values() for v in g.values() for kind in v.values() for k, _ in kind}
