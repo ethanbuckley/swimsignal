@@ -3,8 +3,9 @@
 The prose page (water_pages.body) put a beach's figures in one long list and its pictures and notes under it: on a
 phone the sea temperature sat about a screen and a half down, and the next high water about four. Here each kind of
 figure is a tile that leads with its value, as a place's page does since "The app look" and "Every tile leads with a
-figure" (8 and 9 December 2026): the sea temperature, the next high water, the tide's stream, the rain, the overflows
-that spilled in 48 hours, the RNLI's lifeguards, the bathing water rating and the last sample. A tile's name, figure
+figure" (8 and 9 December 2026): the sea temperature, the waves at the nearest buoy, the next high water, the tide's
+stream, the rain, the overflows that spilled in 48 hours, the RNLI's lifeguards, the bathing water rating and the last
+sample. A tile's name, figure
 and one line are written by the build; what explains the figure (the lines, the pictures, the notes) is in the tile's
 sheet. The page's script turns each name into a button that opens the sheet, moves the sea temperature, the next high
 water and the tide's stream to the reader's clock, and opens a tile named in the address (#tide).
@@ -13,18 +14,19 @@ Every line and note the prose page printed is kept, in the sheet of the tile it 
 Poor rating means stay in view above the tiles. No level, no chance, no colour: SwimSignal forecasts none of these
 waters. Without the script every tile is open, one under another; printed, every tile is whole.
 
-Another tile is one more entry in `tiles()` (a buoy's measured waves and sea temperature, from WaveNet, is next).
+Another tile is one more entry in `tiles()`, with its face and its sheet.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
 from dipcast import (coastal, coastal_spills, lifeguards, rain_history, sea_temp, tide_gauge, tide_stream, typical,
-                     water_pages)
+                     water_pages, wavenet)
 
 UK = ZoneInfo("Europe/London")
 # The close button's cross: the swimmer pages' own (preview/app.js, IC.x).
@@ -69,7 +71,14 @@ def _no_head(lines: list[str]) -> list[str]:
     return lines[1:] if lines and lines[0].startswith("<h2") else lines
 
 
-def sea_tile(site: dict, now: datetime) -> str:
+def coastal_sea_line(site: dict, snapshot: dict) -> str:
+    """The sea line as the record prints it (coastal.card_lines), so the pages' day script can say it again from the
+    reader's day after midnight, as it does on the prose pages."""
+    return next((x for x in coastal.card_lines(site, snapshot, True) if "Sea about" in x),
+                escape(sea_temp.line(site["sea_temp"])))
+
+
+def sea_tile(site: dict, snapshot: dict, now: datetime) -> str:
     """The sea model's figure for the day (sea_temp.py), or the provisional estimate from the air where there is none.
     The script moves the figure to the reader's day while the page's five days last."""
     st = site.get("sea_temp")
@@ -78,16 +87,34 @@ def sea_tile(site: dict, now: datetime) -> str:
         d, t = next((x for x in days if x[0] == today), days[0])
         km = st.get("km")
         where = "under 1 km" if km is not None and km < 1 else f"about {round(km)} km" if km is not None else "just"
-        face = (_fig(f"{t} °C") + _say(f'<span data-day>{_day(date.fromisoformat(d))}</span>. Modelled {where} off, '
+        face = (_fig(f"{t} °C") + _say(f'<span data-today>{_day(date.fromisoformat(d))}</span>. Modelled {where} off, '
                                        'typically within 1.6&nbsp;°C.'))
-        data = f" data-sea='{json.dumps(days, separators=(',', ':'))}'"
-        return tile("sea", "Sea temperature", face, [f"<p>{escape(sea_temp.line(st))}</p>", sea_temp.NOTE_HTML], data)
+        data = f" data-sea-days='{json.dumps(days, separators=(',', ':'))}'"
+        return tile("sea", "Sea temperature", face, [f"<p>{coastal_sea_line(site, snapshot)}</p>", sea_temp.NOTE_HTML], data)
     e = site.get("water_temp_est")
     if e:
         d = date.fromisoformat(e["date"])
         face = _fig(f'{e["temp_c"]} °C') + _say(f"{_day(d)}. Estimated from the air, not measured.")
         return tile("sea", "Water temperature", face, [f"<p>{escape(coastal.water_line(site))}</p>"])
     return ""
+
+
+def waves_tile(chosen: dict | None, distance: str) -> str:
+    """The latest reading at the nearest Cefas wave buoy (wavenet.py), named as the buoy's sea: the wave height leads.
+    The block's own script removes the tile once the reading is too old in the reader's browser."""
+    lines = wavenet.section(chosen, distance)
+    if not lines:
+        return ""
+    r, start = chosen["reading"], chosen["reading"]["t"].astimezone(UK)
+    until = re.search(r'data-until="([^"]+)"', lines[0])
+    inner = [x for x in lines if not x.startswith(("<section", "<h2", "</section", "<script"))]
+    # The period and the buoy's sea temperature in wavenet.section's own words and checks, then where and when.
+    said = re.search(r"<strong>Waves about [\d.]+&nbsp;m[,;]? ?(.*?)\.</strong>", "".join(lines)).group(1)
+    face = (_fig(f"{r['Hm0']:.1f}", "m")
+            + _say(f"{_cap(said) + '. ' if said else ''}At the {escape(chosen['name'])} buoy, {escape(distance)}, "
+                   f"at {start:%H:%M} on {start:%A}."))
+    return (tile("waves", "Waves at the nearest buoy", face, inner, f' data-until="{until.group(1)}"' if until else "")
+            + "".join(x for x in lines if x.startswith("<script")))
 
 
 def high_water_tile(chosen: dict | None, distance: str, nation: str, now: datetime) -> str:
@@ -241,6 +268,8 @@ def in_view(site: dict, snapshot: dict) -> list[str]:
 
 def tiles(site: dict, snapshot: dict, history: dict | None, now: datetime, at: tuple[float, float] | None) -> str:
     """The tiles in their order: the water now (sea, tide, rain, overflows), then lifeguards, then the record."""
+    buoy = wavenet.pick(at, "england")
+    buoy_far = water_pages.miles_said(at, (buoy["reading"]["lat"], buoy["reading"]["lon"])) if buoy else ""
     gauge = tide_gauge.pick(at) if at and site["id"] in tide_stream.read()["sites"] else None
     gauge_far = water_pages.miles_said(at, (gauge["gauge"]["lat"], gauge["gauge"]["lon"])) if gauge else ""
     guard = lifeguards.pick(at, "england")
@@ -248,7 +277,7 @@ def tiles(site: dict, snapshot: dict, history: dict | None, now: datetime, at: t
     rain = rain_tile(site, snapshot)
     water = coastal.water_line(site)
     extra = [escape(water)] if water and not (site.get("sea_temp") or site.get("water_temp_est")) else []
-    out = [sea_tile(site, now), high_water_tile(gauge, gauge_far, "england", now), stream_tile(site["id"], now), rain,
+    out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), high_water_tile(gauge, gauge_far, "england", now), stream_tile(site["id"], now), rain,
            overflows_tile(site),
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
            rating_tile(site, snapshot, extra), sample_tile(site, snapshot, history, bool(rain))]
@@ -282,13 +311,16 @@ def main(site: dict, snapshot: dict, near: dict | None, history: dict | None, no
 def credits_seen(grid: str) -> list[str]:
     """The credits the licences ask for on a page that shows their data, said once where they are seen without opening
     a sheet: each sheet keeps its own, with its notes."""
-    marine = [name for name, there in (("Sea temperature", 'id="sea" data-sea='), ("tide times", 'id="tide-times"'),
+    marine = [name for name, there in (("Sea temperature", 'id="sea" data-sea-days='), ("tide times", 'id="tide-times"'),
                                        ("the tide's stream", 'id="tide"')) if there in grid]
     out = []
     if marine:
         said = marine[0] if len(marine) == 1 else ", ".join(marine[:-1]) + " and " + marine[-1]
         out.append(f'<p class="small">{escape(_cap(said))}: generated using E.U. Copernicus Marine Service Information; '
                    f'<a href="{sea_temp.DOI}">doi.org/10.48670/moi-00054</a>.</p>')
+    waves = re.search(r'id="waves" data-until="(\d{4})', grid)   # the reading's year, for "© Crown copyright"
+    if waves:
+        out.append(f'<p class="small">{wavenet.CREDIT.format(year=waves.group(1))}</p>')
     if 'id="lifeguards"' in grid:
         out.append('<p class="small">RNLI lifeguard units: contains Open Data licensed under the '
                    f'<a href="{lifeguards.LICENCE}">GIS Open Data Licence</a>.</p>')
@@ -321,8 +353,8 @@ SCRIPT = """<script>(() => {
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { const r = shut(); if (r) r.focus(); } });
   const sea = document.getElementById('sea');
-  if (sea && sea.dataset.sea) { const d = JSON.parse(sea.dataset.sea).find(x => x[0] === today);
-    if (d) { sea.querySelector('.fig').textContent = d[1] + ' \\u00b0C'; sea.querySelector('[data-day]').textContent = 'Today'; } }
+  if (sea && sea.dataset.seaDays) { const d = JSON.parse(sea.dataset.seaDays).find(x => x[0] === today);
+    if (d) { sea.querySelector('.fig').textContent = d[1] + ' \\u00b0C'; sea.querySelector('[data-today]').textContent = 'Today'; } }
   const hw = document.getElementById('tide-times');
   if (hw && hw.dataset.hw) { const t = JSON.parse(hw.dataset.hw).map(x => x * 1000).find(x => x > now), f = hw.querySelector('.fig');
     if (t) { f.firstChild.textContent = at({ hour: '2-digit', minute: '2-digit' }).format(t);
@@ -335,6 +367,7 @@ SCRIPT = """<script>(() => {
       f.classList.toggle('words', still); f.innerHTML = still ? 'Hardly moving' : (s * 2.2369).toFixed(1) + '<small>mph</small>';
       tt.querySelector('.say').textContent = still ? 'Now, ' + tt.dataset.where + ' off this beach.'
         : 'Moving ' + P[Math.round(d.b[i] / 45) % 8] + ' now, ' + (s * 1.9438).toFixed(1) + ' knots, ' + tt.dataset.where + ' off.'; } }
-  const named = location.hash && document.getElementById(location.hash.slice(1));
-  if (named && named.matches('section.wt')) show(named);
+  const byHash = () => { const named = location.hash && document.getElementById(location.hash.slice(1));
+    if (named && named.matches('section.wt')) show(named); };
+  byHash(); addEventListener('hashchange', byHash);
 })();</script>"""
