@@ -80,28 +80,55 @@ def coastal_sea_line(site: dict, snapshot: dict) -> str:
                 escape(sea_temp.line(site["sea_temp"])))
 
 
+# The cold-water line (idea 7, docs/USEFUL-IDEAS-2026-12.md; wording for Ethan to sign off, docs/DESIGN.md "A cold-water
+# line beside the water temperature"). The RNLI's page defines water below 15 °C as cold, says the first effects pass
+# in less than a minute, and says "Relax and Float to Live". The place pages say the same words (preview/model.js,
+# COLD_LINE); a test holds them equal.
+COLD_C = 15
+COLD_URL = "https://rnli.org/water-safety/know-the-risks/cold-water-shock"
+COLD_LINE = ("Below 15 °C is cold water, the RNLI says. The shock can make you gasp and breathe fast. It passes in less "
+             "than a minute: don't try to swim straight away, relax and float.")
+COLD_FACE = "Cold water, by the RNLI's measure."
+
+
+def cold_html() -> str:
+    """The line in full, with the RNLI's page, first in the water tile's sheet."""
+    return f'<p class="cold"><b>Cold water.</b> {escape(COLD_LINE)} <a href="{COLD_URL}">RNLI: cold water shock</a></p>'
+
+
+def _cold_face(cold: bool) -> str:
+    """The face's short pointer, hidden when the day shown is not under 15 °C (the script shows it again by the day)."""
+    return f' <span data-cold{"" if cold else " hidden"}>{COLD_FACE}</span>'
+
+
 def sea_tile(site: dict, snapshot: dict, now: datetime) -> str:
     """The sea model's figure for the day (sea_temp.py), or the provisional estimate from the air where there is none.
-    The script moves the figure to the reader's day while the page's five days last."""
+    The script moves the figure to the reader's day while the page's five days last. Under 15 °C on any of the page's
+    days, the cold-water line opens the sheet and the face says so on the days it applies."""
     st = site.get("sea_temp")
     if st and st.get("days"):
         days, today = st["days"], now.astimezone(UK).date().isoformat()
         d, t = next((x for x in days if x[0] == today), days[0])
         km = st.get("km")
         where = "under 1 km" if km is not None and km < 1 else f"about {round(km)} km" if km is not None else "just"
+        any_cold = any(isinstance(x[1], (int, float)) and x[1] < COLD_C for x in days)
         face = (_fig(f"{t} °C") + _say(f'<span data-today>{_day(date.fromisoformat(d))}</span>. Modelled {where} off, '
-                                       'typically within 1.6&nbsp;°C.'))
+                                       'typically within 1.6&nbsp;°C.' + (_cold_face(t < COLD_C) if any_cold else "")))
         data = f" data-sea-days='{json.dumps(days, separators=(',', ':'))}'"
-        return tile("sea", "Sea temperature", face, [f"<p>{coastal_sea_line(site, snapshot)}</p>", sea_temp.NOTE_HTML], data)
+        sheet = [*([cold_html()] if any_cold else []), f"<p>{coastal_sea_line(site, snapshot)}</p>", sea_temp.NOTE_HTML]
+        return tile("sea", "Sea temperature", face, sheet, data)
     e = site.get("water_temp_est")
     if e:
         d = date.fromisoformat(e["date"])
+        cold = isinstance(e["temp_c"], (int, float)) and e["temp_c"] < COLD_C
         # The face keeps the line's "Provisional: ..." clause (a tested error, or "not yet checked in these months"):
         # without it a December figure no test has checked would stand as the tile's headline with no caveat.
         how = coastal.water_line(site).partition("Provisional: ")[2].rstrip(".")
         face = _fig(f'{e["temp_c"]} °C') + _say(f"{_day(d)}. Estimated from the air, not measured."
-                                                + (f" Provisional: {escape(how)}." if how else ""))
-        return tile("sea", "Water temperature", face, [f"<p>{escape(coastal.water_line(site))}</p>"])
+                                                + (f" Provisional: {escape(how)}." if how else "")
+                                                + (_cold_face(True) if cold else ""))
+        return tile("sea", "Water temperature", face,
+                    [*([cold_html()] if cold else []), f"<p>{escape(coastal.water_line(site))}</p>"])
     return ""
 
 
@@ -503,7 +530,8 @@ SCRIPT = """<script>(() => {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { const r = shut(); if (r) r.focus(); } });
   const sea = document.getElementById('sea');
   if (sea && sea.dataset.seaDays) { const d = JSON.parse(sea.dataset.seaDays).find(x => x[0] === today);
-    if (d) { sea.querySelector('.fig').textContent = d[1] + ' \\u00b0C'; sea.querySelector('[data-today]').textContent = 'Today'; } }
+    if (d) { sea.querySelector('.fig').textContent = d[1] + ' \\u00b0C'; sea.querySelector('[data-today]').textContent = 'Today';
+      const c = sea.querySelector('[data-cold]'); if (c) c.hidden = !(d[1] < 15); } }
   const hw = document.getElementById('tide-times');
   if (hw && hw.dataset.hw) { const t = JSON.parse(hw.dataset.hw).map(x => x * 1000).find(x => x > now), f = hw.querySelector('.fig');
     if (t) { f.firstChild.textContent = at({ hour: '2-digit', minute: '2-digit' }).format(t);
