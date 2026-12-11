@@ -6750,3 +6750,30 @@ Counted over all 906 pages written from the live directories of 11 December (wav
 
 No description had to drop the nation. `tests/test_water_pages.py`. Not checked: how Google shows the new titles
 and descriptions, which only a recrawl and Search Console can tell.
+
+## The directories' air is asked for once more after a failed request (11 December 2026)
+
+Follows "Why Irish and Welsh water pages lost their water temperature overnight" above. At 23:11 on 10 December one
+40-cell request for the other nations' air timed out and nothing asked again until a later build. Now
+`build_site.directory_air` asks once more in the same build, for the cells that did not come back only. No page
+wording changes; a site still says it has no estimate when no cell is fresh enough.
+
+- **One retry, in halves** (**new**). When the request fails or comes back short, the missing cells are asked for
+  again in two smaller requests (`DIRECTORY_AIR_RETRY_PARTS`). The same fetch, the same two attempts a request and the
+  same timeouts. No other cell, no other Open-Meteo request. A half that brings nothing back ends the retry, so a
+  second failure costs one more request's wait, not two.
+- **The same gates as the first request** (**already decided**, kept). Each half goes only if `rainfall.spare_for`
+  still says the calls are spare with the ensemble's day held back, and not while Open-Meteo is taken as down
+  (`rainfall.OUTAGE_AFTER`: two failed forecast requests in a row stop requests for 10 minutes). A cell that failed
+  is let go from fetch_forecast's hold (`rainfall.forget_failed`), or the retry would send nothing.
+- **The 30-hour age is unchanged** (**already decided**, #492 stage 4; raising it is Ethan's, as the section above
+  says). A retry that also fails leaves exactly the cells and estimates a build with no request would have.
+- **Health** (**new**). `build.directory_air` gains `retried` (cells asked for again), `retry_fetched` (of those, the
+  cells that came back) and, when it happens, `retry_held` (cells the retry did not ask for). `fetched` now counts
+  cells that came back at either try. `calls` includes the retry's requests.
+
+Not established: whether the retry would have run, or worked, at 23:11 on 10 December. That build's log (site.yml run
+48668165614) has a failed click-anywhere request at 23:09:45, two minutes earlier. If no forecast request succeeded
+between the two, the directories' failure was the second in a row and the outage rule would have held the retry. Had
+it run and worked, those 40 cells would have stayed under 30 hours old through the held builds of 01:28 to 10:39.
+`tests/test_water_temp_estimate.py`.
