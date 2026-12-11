@@ -1039,6 +1039,7 @@ button.sec-h:focus-visible { outline: 0; } button.sec-h:focus-visible::before { 
 .fig-k { font-size: var(--fs-note); color: var(--muted); }
 .fig { font-size: var(--fs-fig); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .say { font-size: var(--fs-note); color: var(--muted); }
+.say.sub { font-size: var(--fs-meta); }   /* a second, lesser line on a tile: the satellite pass under the algae checks */
 .fig small { margin-left: 6px; font-size: var(--fs-note); font-weight: 600; letter-spacing: 0; color: var(--muted); }
 .fig.words { font-size: var(--fs-cond); letter-spacing: -.015em; line-height: 1.2; }   /* a figure in words, as a condition's is */
 /* Saved's sections lead with a figure too (9 December 2026): alerts on or off, swims logged, Water-wise answered. */

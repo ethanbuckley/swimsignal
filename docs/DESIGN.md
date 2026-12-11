@@ -5534,11 +5534,14 @@ swimmer can use at that place.
   description; this tile leads with a reading taken at the place, as "Every tile leads with a figure" (9 December)
   asks. The readings are the satellite's last clear pass over the lake (exhibit 1) and the Environment Agency
   sampler's algae checks (exhibit 9). 18 lake bathing waters get the tile on today's data.
-  - Face, with a satellite pass: "Satellite, last clear pass", the date, then "How green the water looked from space.
-    Not a test for algae toxins." and, where held, "The Environment Agency's sampler saw algae on 21 of 125 visits,
-    2020 to 2026." Out of season the line says "outside May to September, so experimental".
-  - Face, with checks and no pass: "Algae seen by the sampler", "21 of 125 visits", the years, "A check is not a toxin
-    test."
+  - Face, with algae checks (all 18 today): "Algae checks", "21 of 125", "Visits when the Environment Agency's sampler
+    saw algae, 2020 to 2026.", then a smaller line, "Last clear satellite pass: 30 Sept (how green the water looked,
+    not a toxin test)." Changed on review the same day: the first version led with the pass's date, which is not a
+    reading and was two months old on 11 December. The checks are a count a swimmer can weigh.
+  - Face, with a pass and no checks (none today, kept for a lake that gains a pass first): "Satellite, last clear pass",
+    the date, then "How green the water looked from space. Not a test for algae toxins." Out of season the line says
+    "outside May to September, so experimental". No "greener or less green than usual": the lake observations contract
+    allows that comparison but its file holds no field for it, and the site does not work one out on its own.
   - Its sheet is "Explore the evidence" as before, which then leaves the record's sheet, so the list is on the page once.
   - No index value on the face: a number from −1 to 1 tells a swimmer nothing. It is in the sheet's line for exhibit 1.
 - **Everywhere else the exhibits stay in the record's sheet** (**already decided**, 8 December, kept). A river's

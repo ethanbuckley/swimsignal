@@ -1532,13 +1532,17 @@ const LAB_COVER = n => `lab/assets/covers/${['', 'lake-from-space', 'pollution',
 const labOf = s => { const got = details.get(s.id); return (got && got.detail && got.detail.lab) || {}; };
 const labTile = s => !s.unlisted && !!details.get(s.id) && !!(labOf(s).sat || labOf(s).checks);
 const algaeSeen = c => `The Environment Agency's sampler saw algae on ${num(c[0])} of ${num(c[1])} visits, ${c[2] === c[3] ? c[2] : `${c[2]} to ${c[3]}`}.`;   // escaped where it is drawn
+// The algae checks lead where exhibit 9 holds them (11 December 2026, on review: a pass's date alone, often months
+// old, is not a reading); the satellite pass is the smaller line. The lake observations contract gives no reading of a
+// pass against the lake's own earlier ones, so a pass is said by its date only.
 function labSaid(s) {
-  const l = labOf(s);
-  if (l.sat) return `<span class="fig-k">Satellite, last clear pass</span><span class="fig words">${esc(P.shortDate(l.sat.date))}</span>`
-    + `<span class="say">How green the water looked from space${l.sat.exp ? ', outside May to September, so experimental' : ''}. Not a test for algae toxins.${l.checks ? ` ${esc(algaeSeen(l.checks))}` : ''}</span>`;
-  const c = l.checks;
-  return `<span class="fig-k">Algae seen by the sampler</span><span class="fig">${num(c[0])}<small>of ${num(c[1])} visits</small></span>`
-    + `<span class="say">Environment Agency checks, ${c[2] === c[3] ? esc(c[2]) : `${esc(c[2])} to ${esc(c[3])}`}. A check is not a toxin test.</span>`;
+  const l = labOf(s), c = l.checks;
+  const pass = l.sat ? `Last clear satellite pass: ${esc(P.shortDate(l.sat.date))}${l.sat.exp ? ', outside May to September, so experimental' : ''} (how green the water looked, not a toxin test).` : '';
+  if (c) return `<span class="fig-k">Algae checks</span><span class="fig">${num(c[0])}<small>of ${num(c[1])}</small></span>`
+    + `<span class="say">Visits when the Environment Agency's sampler saw algae, ${c[2] === c[3] ? esc(c[2]) : `${esc(c[2])} to ${esc(c[3])}`}.</span>`
+    + (pass ? `<span class="say sub">${pass}</span>` : '');
+  return `<span class="fig-k">Satellite, last clear pass</span><span class="fig words">${esc(P.shortDate(l.sat.date))}</span>`
+    + `<span class="say">How green the water looked from space${l.sat.exp ? ', outside May to September, so experimental' : ''}. Not a test for algae toxins.</span>`;
 }
 function labHtml(s, tile = false) {
   const got = details.get(s.id);

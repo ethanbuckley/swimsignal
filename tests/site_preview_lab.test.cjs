@@ -50,7 +50,7 @@ test('a place lists the exhibits that hold its record, each opened on it', () =>
   assert.equal(page.split('id="lab-exhibits"').length, 2);
 });
 
-test('a lake with a satellite pass gets a Research Lab tile that leads with it, and the exhibits move into its sheet', () => {
+test('a lake with algae checks gets a Research Lab tile that leads with them, the satellite pass under, and the exhibits move into its sheet', () => {
   const lab = {lake: 'bw-ukd1203-45625', bw: 'ukd1203-45625', ws: 'windermere', lt: true, aw: 'ukd1203-45625',
     sat: {date: '2026-09-30', ndci: -0.04, exp: false}, checks: [23, 125, '2020', '2026'], samples: [57, 3]};
   const out = built([place('bw-ukd1203-45625', {kind: 'lake', location: {mode: 'lake'}})],
@@ -58,8 +58,8 @@ test('a lake with a satellite pass gets a Research Lab tile that leads with it, 
   const page = out.spots['bw-ukd1203-45625'];
   const tile = page.slice(page.indexOf('data-sec="lab"'), page.indexOf('id="place"'));
   assert.match(tile, /<h2 id="labx-h"><button type="button" class="sec-h"[^>]*>Research Lab<\/button><\/h2>/);
-  assert.match(tile, /<span class="fig-k">Satellite, last clear pass<\/span><span class="fig words">30 Sept?<\/span>/);
-  assert.match(tile, /Not a test for algae toxins\./);
+  assert.match(tile, /<span class="fig-k">Algae checks<\/span><span class="fig">23<small>of 125<\/small><\/span><span class="say">Visits when the Environment Agency's sampler saw algae, 2020 to 2026\.<\/span>/);
+  assert.match(tile, /<span class="say sub">Last clear satellite pass: 30 Sept? \(how green the water looked, not a toxin test\)\.<\/span>/);
   assert.match(tile, /Last clear pass 30 Sept?: index −0\.04, on a scale from −1 to 1\./);
   assert.match(tile, /The Environment Agency&#39;s sampler saw algae on 23 of 125 visits, 2020 to 2026\./);
   assert.match(tile, /57 E\. coli samples here, 3 over 900/);
@@ -67,10 +67,13 @@ test('a lake with a satellite pass gets a Research Lab tile that leads with it, 
   assert.ok(page.indexOf('data-sec="record"') < page.indexOf('data-sec="lab"') && page.indexOf('data-sec="lab"') < page.indexOf('id="place"'));
 });
 
-test('a lake with algae checks and no clear pass leads with the checks; a river keeps the exhibits in the record', () => {
-  const out = built([place('l', {kind: 'lake'}), place('r')],
-    {l: {id: 'l', lab: {aw: 'x', checks: [0, 65, '2024', '2026']}}, r: {id: 'r', lab: {bw: 'x', samples: [10, 2]}}});
-  assert.match(out.spots.l, /<span class="fig-k">Algae seen by the sampler<\/span><span class="fig">0<small>of 65 visits<\/small><\/span>/);
+test('checks and no pass: no satellite line; a pass and no checks leads with its date; a river keeps the exhibits in the record', () => {
+  const out = built([place('l', {kind: 'lake'}), place('p', {kind: 'lake'}), place('r')],
+    {l: {id: 'l', lab: {aw: 'x', checks: [0, 65, '2024', '2026']}}, p: {id: 'p', lab: {lake: 'p', sat: {date: '2026-11-22', ndci: 0.1, exp: true}}},
+     r: {id: 'r', lab: {bw: 'x', samples: [10, 2]}}});
+  assert.match(out.spots.l, /<span class="fig-k">Algae checks<\/span><span class="fig">0<small>of 65<\/small><\/span>/);
+  assert.doesNotMatch(out.spots.l, /say sub/);
+  assert.match(out.spots.p, /<span class="fig-k">Satellite, last clear pass<\/span><span class="fig words">22 Nov<\/span><span class="say">How green the water looked from space, outside May to September, so experimental\. Not a test for algae toxins\.<\/span>/);
   assert.doesNotMatch(out.spots.r, /data-sec="lab"/);
   assert.match(out.spots.r, /<h3 id="labx-h">Explore the evidence<\/h3>/);
   assert.match(out.spots.r, /10 E\. coli samples here, 2 over 900/);
