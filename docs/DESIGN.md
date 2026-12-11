@@ -6053,6 +6053,44 @@ Checked: node tests in local time and TZ=UTC, the preview pytest set, and a copy
 this branch's page at 375 px and 1,440 px in headless Chrome, with the button clicked (clipboard stubbed). Not
 checked: a real phone's share sheet, WhatsApp's own preview of the link, Safari, a screen reader.
 
+## Toilets and car parks from OpenStreetMap (11 December 2026)
+
+Rank 5 in [DATA-SOURCES-2026-12](DATA-SOURCES-2026-12.md): public toilets and car parks within 1 km of each forecast
+place and each bathing water. Code: `scripts/make_amenities.py` (cuts `data/raw/amenities.json` once, through the
+Overpass API), `src/dipcast/amenities.py`, `water_tiles.amenities_tile`, and `preview/app.js` (`amenitiesSaid`,
+`amenitiesHtml`).
+
+- **A "Toilets and parking" tile** (**new**). On a place's page it follows "Bus and train"; on a beach's page it follows
+  RNLI lifeguards. The nearest toilets lead, then the nearest car park: "Toilets 200 m", "Car park 350 m: Burnsall
+  Village Hall. As mapped, not checked." With no toilets mapped, the car park leads and the line says none are mapped.
+  Nothing mapped within 1 km: no tile, since a gap on the map is not a gap on the ground.
+- **Every tile leads with a figure** (**already decided**, "Every tile leads with a figure", 9 December 2026).
+  Distances are said as on "Bus and train" (**already decided**, 11 December 2026): metres to the nearest 10.
+- **The practical guide comes first** (**already decided**, the guide's one rule: say who says so). Where the guide
+  has a verified parking or toilet note, there is no tile. The guide's notes stay first in The place, and the mapped
+  ones follow under the same heading as "Also mapped nearby", with a map link and the credit. They are not counted
+  as the guide's notes. A swimmer's unchecked suggestion does not count as a verified note.
+- **The sheet** (**new**): each toilet and car park with its distance, what the map says of it (free, pay or a charge,
+  wheelchair accessible, seasonal), and an "On a map" link (OpenStreetMap, as the guide's facts and "Bus and train"
+  have). Then: "A mapped toilet may be closed in winter, or gone, and a car park may charge or close: check before you
+  rely on one. A straight line is not a route." Then "© OpenStreetMap contributors, ODbL".
+- **What counts** (**new**): amenity=toilets and amenity=parking with access unset, yes, public or permissive. Private,
+  customers-only, permit and residents' ones are left out. Lay-bys, roadside bays and garages are not car parks. Two
+  within 60 m count once (a car park drawn in parts).
+- **Licence** (**new**, following `spots-osm.csv`): the extract is a database derived from OpenStreetMap, so it is
+  under the ODbL. Its own header says so, `LICENSE-DATA.md` has a section for it, and a place's file carries the
+  credit and licence beside the field. The terms page's "Data sources and credits" has one new line. A beach page's
+  Sources carries the credit too, so it shows without opening the sheet.
+- **No request in the build** (**already decided** for the public Overpass servers in DATA-SOURCES: their policy
+  discourages serving a site from them). The build reads the committed file. Rerun the script when places are added,
+  and once a year.
+
+Coverage, from the cut of 11 December 2026 (3,714 toilets and car parks kept, 415 kB): 124 of 141 places have a toilet
+or car park within 1 km (93 toilets, 121 car parks), and 873 of 906 waters (734 toilets, 861 car parks).
+
+Checked: `tests/test_amenities.py` (including the committed file's licence header) and
+`tests/site_preview_amenities.test.cjs`. Not checked yet: screenshots at 375 px, Safari, a screen reader.
+
 ## A place's search by word starts, and a place with no photo at full width (11 December 2026)
 
 - **Search matches the start of a word** (**new**). Each word typed must start a word of a place's name, river or

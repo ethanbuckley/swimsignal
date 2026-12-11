@@ -1,0 +1,77 @@
+// Toilets and parking (docs/DESIGN.md, "Toilets and car parks from OpenStreetMap", 11 December 2026): where the
+// practical guide has no verified parking or toilet note, a tile leads with the nearest toilets, then the nearest car
+// park; its sheet lists them with a map link, the caveat and the OSM credit. Where the guide has one, no tile: the
+// guide's notes stay first in The place and the mapped ones follow as "Also mapped nearby".
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {prerender} = require('../scripts/prerender_preview.js');
+
+const BUILT = '2026-12-10T22:45:00+00:00';
+const DAYS = ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14'];
+const spot = (extra = {}) => ({id: 'wharfe-test', name: 'River Wharfe, a test reach', kind: 'river', river: 'River Wharfe', source: 'curated',
+  lat: 54.05, lon: -1.95, upstream_summary: {overflows: 3}, location: {mode: 'river'}, now: {label: 'low', discharging_upstream: 0, monitored_upstream: 3},
+  contributors: [], assumptions: {max_upstream_km: 60, recent_spill_hours: 48}, flood_alerts: [], flow_state: null,
+  weather: {days: DAYS.map(date => ({date, tmax: 8, sunrise: '08:10', sunset: '15:50'}))},
+  days: DAYS.map(date => ({date, risk: 0.03, label: 'low', rain_48h_mm: 3})), ...extra});
+const AM = {reach_m: 1000, credit: '© OpenStreetMap contributors', licence: 'ODbL 1.0',
+  toilets: [{lat: 54.0496, lon: -1.9516, m: 204, fee: 'no', wheelchair: 'yes'}],
+  parking: [{name: 'Burnsall Village Hall', lat: 54.0502, lon: -1.952, m: 347, fee: 'yes'}]};
+
+function place(s, detail = {}) {
+  const site = fs.mkdtempSync(path.join(os.tmpdir(), 'pv-am-'));
+  try {
+    for (const d of ['data/upstream', 'data/spot', 'preview']) fs.mkdirSync(path.join(site, d), {recursive: true});
+    fs.writeFileSync(path.join(site, 'data', 'spots-lite.json'), JSON.stringify({generated_at: BUILT, build: {live_feeds: {polled_at: '2026-12-10 22:40:00+00:00'}}, spots: [{...s, detail_file: `spot/${s.id}.json`}]}));
+    fs.writeFileSync(path.join(site, 'data', 'spot', `${s.id}.json`), JSON.stringify({id: s.id, contributors: [], ...detail}));
+    fs.writeFileSync(path.join(site, 'data', 'upstream', `${s.id}.json`), JSON.stringify({id: s.id, overflows: []}));
+    fs.writeFileSync(path.join(site, 'preview', 'hero-photos.json'), '{}');
+    return prerender(site, '').spots[s.id];
+  } finally { fs.rmSync(site, {recursive: true, force: true}); }
+}
+const face = (html, k) => { const m = html.match(new RegExp(`data-sec="${k}"[^>]*>[\\s\\S]*?<p class="sec-said">([\\s\\S]*?)</p><div class="sec-body">`)); return m ? m[1] : null; };
+const sheet = html => { const m = html.match(/data-sec="toilets"[\s\S]*?<div class="sec-body">([\s\S]*?)<\/section>/); return m ? m[1] : null; };
+const words = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const fact = (topic, status = 'confirmed') => ({topic, text: `A ${topic} note.`, status, source: 'https://example.org/', source_name: 'A council'});
+
+test('the tile leads with the nearest toilets, then the nearest car park', () => {
+  const f = face(place(spot(), {amenities: AM}), 'toilets');
+  assert.equal(words(f), 'Toilets 200 m Car park 350 m: Burnsall Village Hall. As mapped, not checked.');
+});
+
+test('with no toilets mapped, the car park leads and the face says so', () => {
+  const f = face(place(spot(), {amenities: {...AM, toilets: []}}), 'toilets');
+  assert.equal(words(f), 'Car park 350 m Burnsall Village Hall. No toilets mapped within 1 km. As mapped, not checked.');
+});
+
+test('the sheet lists each with what is mapped of it and a map link, the caveat and the OSM credit', () => {
+  const s = sheet(place(spot(), {amenities: AM}));
+  assert.match(words(s), /Toilets Toilets, 200 m, free, wheelchair accessible\. On a map/);
+  assert.match(words(s), /Car parks Burnsall Village Hall, 350 m, pay\. On a map/);
+  assert.match(s, /openstreetmap\.org\/\?mlat=54\.0496&amp;mlon=-1\.9516/);
+  assert.match(words(s), /A mapped toilet may be closed in winter, or gone/);
+  assert.match(words(s), /check before you rely on one/);
+  assert.match(s, /© OpenStreetMap contributors/);
+  assert.match(s, /opendatacommons\.org\/licenses\/odbl/);
+});
+
+test('no tile when nothing is mapped near, or for a point that is not a listed place', () => {
+  assert.equal(face(place(spot(), {}), 'toilets'), null);
+});
+
+test('a verified guide note on parking keeps the guide first: no tile, the mapped ones follow it', () => {
+  const html = place(spot(), {amenities: AM, guide: {checked: '2026-10-03', how: 'desk', facts: [fact('parking'), fact('entry')]}});
+  assert.equal(face(html, 'toilets'), null);
+  const t = words(html);
+  assert.ok(t.indexOf('A parking note.') < t.indexOf('Also mapped nearby: Burnsall Village Hall, 350 m'), 'the guide note comes first');
+  assert.match(t, /Toilets Also mapped nearby: 200 m \( On a map \)/);
+  assert.match(t, /Getting there and getting in: 2 checked notes/, 'mapped lines are not counted as notes');
+});
+
+test('a swimmer\'s unchecked suggestion on parking does not stop the tile', () => {
+  const f = face(place(spot(), {amenities: AM, guide: {checked: '2026-10-03', facts: [{...fact('parking', 'suggested'), from: 'Sam', on: '2026-09-12'}]}}), 'toilets');
+  assert.ok(f, 'the tile is drawn');
+});

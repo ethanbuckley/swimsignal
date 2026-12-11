@@ -120,6 +120,7 @@ data/raw/*
 !data/raw/tide_gauges.json
 !data/raw/rnli_lifeguard_units.json
 !data/raw/getting_there.json
+!data/raw/amenities.json
 /site/
 .claude/
 /state/

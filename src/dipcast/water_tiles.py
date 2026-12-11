@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (coastal, coastal_spills, lifeguards, rain_history, sea_temp, tide_gauge, tide_stream, typical,
+from dipcast import (amenities, coastal, coastal_spills, lifeguards, rain_history, sea_temp, tide_gauge, tide_stream, typical,
                      water_pages, wavenet)
 
 UK = ZoneInfo("Europe/London")
@@ -212,6 +212,17 @@ def lifeguards_tile(chosen: dict | None, distance: str, fetched: str | None) -> 
         name = escape(" ".join(chosen["unit"]["Name"].split()))
         face = _words(f"Nearest: {name}") + _say(f"{escape(_cap(distance))}. None listed at this beach.")
     return tile("lifeguards", "RNLI lifeguards", face, _no_head(lines))
+
+
+def amenities_tile(site_id: str) -> str:
+    """Public toilets and car parks within 1 km, from OpenStreetMap (amenities.py): the nearest toilets lead, then the
+    nearest car park. Nothing mapped: no tile, since a gap on the map is not a gap on the ground."""
+    got = amenities.near("waters", site_id)
+    if not got:
+        return ""
+    label, value, line = amenities.face(got)
+    face = _words(f'{escape(label)} {escape(value).replace(" ", "&nbsp;")}') + _say(escape(line))   # "150 m" on one line
+    return tile("toilets", "Toilets and parking", face, amenities.sheet(got))
 
 
 def rating_tile(site: dict, snapshot: dict, extra: list[str]) -> str:
@@ -411,6 +422,7 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
     out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), high_water_tile(gauge, gauge_far, nation, now),
            stream_tile(site["id"], now), rain, spills,
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
+           amenities_tile(site["id"]),
            record, latest]
     return view, '<div class="wt-grid">\n' + "\n".join(x for x in out if x) + "\n</div>"
 
@@ -458,6 +470,9 @@ def credits_seen(grid: str) -> list[str]:
     if 'id="lifeguards"' in grid:
         out.append('<p class="small">RNLI lifeguard units: contains Open Data licensed under the '
                    f'<a href="{lifeguards.LICENCE}">GIS Open Data Licence</a>.</p>')
+    if 'id="toilets"' in grid:
+        out.append(f'<p class="small">Toilets and car parks: <a href="{amenities.COPYRIGHT}">{amenities.CREDIT}</a>, '
+                   f'<a href="{amenities.ODBL}">ODbL</a>.</p>')
     return out
 
 

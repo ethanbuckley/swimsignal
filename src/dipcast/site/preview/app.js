@@ -1376,13 +1376,21 @@ function placeFactsHtml(s) {
   if (thames) facts.push([thamesStream(s, now()).state === 'warning' ? 'Stream warning' : 'Stream warnings', thames]);
   if (s.access && s.access.text) facts.push(['Access', `${esc(s.access.text)} ${P.httpsLink(s.access.url) ? `<a href="${esc(s.access.url)}">Source</a>` : ''}`]);
   for (const f of (g && g.facts) || []) guide.push([TOPICS[f.topic] || esc(capFirst(f.topic)), `${esc(f.text)} ${f.status === 'confirmed' ? (P.httpsLink(f.source) ? `<a href="${esc(f.source)}">${esc(f.source_name || 'Source')}</a>` : esc(f.source_name || '')) : 'A swimmer’s suggestion, not checked.'}`]);
+  const notesCount = guide.length;
+  if (guideHasAmenity(s)) for (const [kind, key] of [['parking', 'Parking'], ['toilets', 'Toilets']]) {
+    const near = amenitiesOf(s) && amenitiesOf(s)[kind === 'parking' ? 'parking' : 'toilets'] || [];
+    if (!near.length) continue;
+    const line = `Also mapped nearby: ${near.map(x => `${x.name ? esc(x.name) + ', ' : ''}${awaySaid(x.m)} (${mapLink(x)})`).join('; ')}. ${AMEN_CREDIT}`;
+    const at = guide.map(x => x[0]).lastIndexOf(key);
+    if (at < 0) guide.push([key, line]); else guide.splice(at + 1, 0, [key, line]);
+  }
   const merge = list => { const out = []; for (const [k, v] of list) { const last = out[out.length - 1]; if (last && last[0] === k) last[1].push(v); else out.push([k, [v]]); } return out; };
   const dl = list => `<dl class="facts">${merge(list).map(([k, vs]) => `<div><dt>${k}</dt>${vs.map(v => `<dd>${v}</dd>`).join('')}</div>`).join('')}</dl>`;
   const photos = (g && Array.isArray(g.photos) ? g.photos : []).filter(p => !hero || p.file !== hero.file);
   return `<section class="theplace" id="place" aria-labelledby="place-h"><h2 id="place-h">The place</h2>
     ${got === undefined ? '<p class="meta">Reading what is known about this place…</p>' : ''}
     ${facts.length ? dl(facts) : got === undefined ? '' : '<p class="sec-lede">No rating, sample or gauge is recorded for this place.</p>'}
-    ${guide.length ? `<details class="guide"><summary>Getting there and getting in: ${guide.length} checked notes</summary>${dl(guide)}${g.checked ? `<p class="meta">Checked on ${esc(P.shortDate(g.checked))}${g.how === 'desk' ? ', from published sources, not on a visit' : ''}.</p>` : ''}</details>` : ''}
+    ${guide.length ? `<details class="guide"><summary>Getting there and getting in: ${notesCount} checked notes</summary>${dl(guide)}${g.checked ? `<p class="meta">Checked on ${esc(P.shortDate(g.checked))}${g.how === 'desk' ? ', from published sources, not on a visit' : ''}.</p>` : ''}</details>` : ''}
     ${photos.length ? `<div class="photos">${photos.map(p => `<figure><img src="guides/photos/${encodeURIComponent(p.file)}" width="${Number(p.w) || 640}" height="${Number(p.h) || 480}" alt="${esc(p.caption || s.name)}" loading="lazy" decoding="async"><figcaption>${esc(p.caption || '')} ${credit({ ...p, licence_name: p.licence && /by-sa\/2\.0/.test(p.licence) ? 'CC BY-SA 2.0' : '' })}</figcaption></figure>`).join('')}</div>` : ''}
     <p class="meta">${esc(s.source === 'openstreetmap' ? 'This place is from OpenStreetMap, © OpenStreetMap contributors.' : String(s.notes || '').replace(/([^.])$/, '$1.'))} A listing is not a right to swim or a check that it is allowed.</p>
     ${groupLinks(s)}</section>`;
@@ -1517,6 +1525,35 @@ function getThereHtml(s) {
     <p class="meta">A stop here is one that exists, not a bus or train that runs: check the times with ${times} or the operator before you go. A straight line is not a route: the way may cross private land, a river or a road with no path.${notes ? ` The practical guide has ${notes === 1 ? 'one note' : `${notes} notes`} on buses and trains, from the operators' own pages, in The place.` : ''}</p>
     <p class="meta">Stops from NaPTAN, the Department for Transport's list of every bus stop and station, © Crown copyright. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>`}</section>`;
 }
+// Toilets and parking (11 December 2026): public toilets and car parks within 1 km, from OpenStreetMap (the place's own
+// file, amenities; src/dipcast/amenities.py). A tile only where the practical guide has no verified parking or toilet
+// note; where it has one, the guide's note stays first and these follow it in The place as "Also mapped nearby".
+// A mapped toilet may be closed in winter or gone: the sheet says so, with the credit the ODbL asks for.
+const AMEN_CREDIT = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.';
+const amenitiesOf = s => { const got = details.get(s.id); return got === undefined ? undefined : (got && got.detail && got.detail.amenities) || null; };
+const guideHasAmenity = s => { const got = details.get(s.id), g = got && got.detail ? got.detail.guide : null;
+  return ((g && g.facts) || []).some(f => (f.topic === 'parking' || f.topic === 'toilets') && f.status === 'confirmed'); };
+const mapLink = x => `<a href="https://www.openstreetmap.org/?mlat=${esc(x.lat)}&amp;mlon=${esc(x.lon)}#map=18/${esc(x.lat)}/${esc(x.lon)}">On a map</a>`;
+const amenityWhat = (kind, x) => [x.fee === 'no' ? 'free' : x.fee === 'yes' ? (kind === 'parking' ? 'pay' : 'a charge') : '',
+  kind === 'toilets' && x.wheelchair === 'yes' ? 'wheelchair accessible' : '', x.seasonal && x.seasonal !== 'no' ? 'seasonal' : ''].filter(Boolean).join(', ');
+function amenitiesSaid(s) {
+  const a = amenitiesOf(s); if (!a) return '';
+  const t = (a.toilets || [])[0], p = (a.parking || [])[0];
+  const park = p ? `Car park ${awaySaid(p.m)}${p.name ? `: ${esc(p.name)}` : ''}.` : 'No car park mapped within 1 km.';
+  const [v, u] = awayM((t || p).m);
+  return `<span class="fig-k">${t ? 'Toilets' : 'Car park'}</span><span class="fig">${v}<small>${u}</small></span><span class="say">${t ? park : `${p.name ? esc(p.name) + '. ' : ''}No toilets mapped within 1 km.`} As mapped, not checked.</span>`;
+}
+function amenitiesHtml(s) {
+  const a = amenitiesOf(s); if (!a || s.unlisted || guideHasAmenity(s)) return '';
+  const rows = [['toilets', 'Toilets'], ['parking', 'Car parks']].filter(([k]) => (a[k] || []).length)
+    .map(([k, head]) => `<div><dt>${head}</dt>${a[k].map(x => { const what = amenityWhat(k, x);
+      return `<dd>${x.name ? esc(x.name) : k === 'parking' ? 'Car park' : 'Toilets'}, ${awaySaid(x.m)}${what ? `, ${what}` : ''}. ${mapLink(x)}</dd>`; }).join('')}</div>`).join('');
+  return `<section class="theplace amenities" id="toilets" aria-labelledby="toilets-h"><h2 id="toilets-h">Toilets and parking</h2>
+    <p class="sec-lede">Public toilets and car parks within 1 km, nearest first, in a straight line from where this place is marked.</p>
+    <dl class="facts">${rows}</dl>
+    <p class="meta">A mapped toilet may be closed in winter, or gone, and a car park may charge or close: check before you rely on one. A straight line is not a route.</p>
+    <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
+}
 // Your swims: how many this device has logged here, and the last. Read from the journal each time it is drawn.
 function swimsSaid(s) {
   const mine = (typeof journalNow === 'function' ? journalNow() : []).filter(e => e.id === s.id).sort((a, b) => b.date.localeCompare(a.date));
@@ -1564,6 +1601,7 @@ function placeHtml() {
     ${labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : ''}
     ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s))}
     ${s.unlisted ? '' : foldSec(getThereHtml(s), 'getthere', getThereSaid(s))}
+    ${s.unlisted || !amenitiesHtml(s) ? '' : foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s))}
     ${logHtml(s)}
     ${foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))}
     ${foot()}

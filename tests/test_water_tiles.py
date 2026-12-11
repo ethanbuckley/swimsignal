@@ -81,7 +81,7 @@ def pieces(html: str) -> list[str]:
 
 def test_each_tile_leads_with_its_figure_and_one_line():
     t = tiles_of(main_of(page()))
-    assert list(t) == ["sea", "tide-times", "tide", "rain", "overflows", "lifeguards", "rating", "samples"]
+    assert list(t) == ["sea", "tide-times", "tide", "rain", "overflows", "lifeguards", "toilets", "rating", "samples"]
     for key, html in t.items():
         face = re.search(r'<p class="wt-face">(.*?)</p>', html, re.S).group(1)
         assert face.startswith('<span class="fig'), key
