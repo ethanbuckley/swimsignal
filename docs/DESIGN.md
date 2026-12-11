@@ -5581,6 +5581,43 @@ added by this branch's `attach_lab_links` (their existing keys matched the live 
 Safari, an iPhone by eye, a screen reader on the place lists, and a full site build. "Here" on an exhibit reloads the
 page with the place's hash, since the exhibits read their hash once.
 
+## After midnight, every page takes the reader's day (11 December 2026)
+
+The swimmer pages already move a spot's days to the device's date once it is later than the build's (levels.js,
+`readerDay` and `fromDay`; docs/RELIABILITY-CHECKS-2026-11.md, "Midnight": "a forecast seen after midnight must not
+call the day before Today"). Between midnight and the next build, other pages still used the build's day. Checked
+with the clock at 00:30 on 11 December against the build of 23:08 on 10 December.
+
+- **The embed and a venue's live screen** (`embed.js`) (**new**, following the Midnight rule). They called Thursday
+  "Today" on Friday and gave its level, then listed Friday under it. They now take the reader's day, and the heading
+  counts the days left: "Pollution risk, next four days".
+- **The organisers' page, the decision record and the sites view** (`organisers.js`, `record.js`, `sites.js`)
+  (**reversing** the note in levels.js that these "keep the build's day"). Why: the same Midnight rule. The record's
+  "today" was the day before, and the sites view gave Thursday's line ("expected to spill today") on Friday. The issue
+  id is unchanged, so a printed record still matches the forecast log.
+- **Find a window** (`findwindow.js`) (**new**) says how many days are left: "No day in the next four is at low risk
+  here". It counted five.
+- **A beach's tide times** (`tide_gauge.py`) (**new**). The build writes a third day, hidden. A short script on the
+  water page (`water_pages.DAY_SCRIPT`) drops the rows before the reader's day and shows the next, so two days from the
+  reader's own are listed. Without the script the page is as before. A page so old that every row has passed keeps its
+  dated rows.
+- **A beach's sea temperature** (`sea_temp.py`) (**new**). The same script says the line again from the reader's day:
+  "Sea about 11 °C on Fri 11 Dec ... Next days: Sat ...". Every word is the build's.
+
+Looked at and left alone:
+
+- The place page, lists, Plan, Saved, the map and the conditions (rain, air, daylight, water): already the reader's
+  day; conditions are found by date.
+- The provisional water temperature ("Water about 12 °C on 10 Dec: estimated ...") and the rain line on a water page:
+  one dated figure, with no later day to move to.
+- The sites view's opening sentence, "the next five days": a description of the page, not a count of rows.
+- Share pictures, printed signs and the push alerts: made by the build or the Worker, not by these pages. Not checked here.
+
+**"Moderate risk here on Sunday" at Chee Dale** (asked about on 11 December): right, by the decided rule. Today was
+very high from a spill at Buxton, whose water was due to pass by Sunday 03:26 (`now.clears_at`). The next lower day is
+never one before that (levels.js, `backToLow`, 5 November 2026), so Friday (moderate) and Saturday (low) are skipped,
+and the sentence above the pointer gives the time. A reading of the day labels alone gives Friday.
+
 ## The days near a town (11 December 2026)
 
 From a walk of the site as a Sunday dipper near Leeds ([USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md)). Every place near Leeds
@@ -5758,6 +5795,53 @@ Follows "The Research Lab on a place's page, and the places on the Lab (11 Decem
 Checked: node tests and the Lab and site pytest set, and a copy of the 10 December live build with this branch's page
 code, Lab and place values, at 375 px and 1,440 px in headless Chrome. Not checked: Safari, an iPhone by eye, a screen
 reader.
+
+## Bus and train: the nearest bus stop and station (11 December 2026)
+
+A forecast place's page gets a "Bus and train" tile after The place: the nearest bus stop and railway station, from
+NaPTAN, the Department for Transport's list of every stop (Open Government Licence v3.0). Code:
+`scripts/make_getting_there.py` (cuts `data/raw/getting_there.json` once), `src/dipcast/getting_there.py` (into the
+place's own file), `preview/app.js` (`getThereSaid`, `getThereHtml`).
+
+What was already decided, and how this fits it:
+
+- **The practical guide's "Bus and train" topic** (**already decided**, "Bus and train", 30 October 2026, in the guide
+  section above): facts from an operator's or a council's own page, shown in The place under "Getting there and getting
+  in". They stay there. This tile does not repeat them; where a guide has them, its sheet says how many and where
+  (**new**). A guide's note says a bus runs; NaPTAN says only that a stop exists.
+- **The arrival guide** (prototype, `?arrive=1`, docs/ARRIVAL-GUIDE-2026-10.md) keeps "Getting there" as its first step
+  from the guide's facts. Not changed.
+- **The tile's name is "Bus and train"** (**already decided**, the guide topic's label, "Bus and train", 30 October
+  2026). The first draft called it "Getting there", but The place's tile just above already reads "Getting there and
+  getting in", so two neighbouring tiles said the same words. The tile and its sheet use the topic's own label. When no
+  stop is near, its face reads "Nearest bus stop or station: None near", so the label does not repeat the heading.
+- **A place's tiles lead with a figure** (**already decided**, "Every tile leads with a figure", 9 December 2026).
+
+New:
+
+- **The face**: "Nearest bus stop", the distance as the figure ("70 m", "1.3 miles"), then the stop and its place and
+  the nearest station: "Red Lion Hotel, Burnsall. Station 6.8 miles: Skipton." No bus stop within 3 km: the station
+  leads. Neither: "None near", with both reaches. Under a mile in metres to the nearest 10; from a mile, miles (one
+  decimal under 10), as the site says distances elsewhere.
+- **The sheet**: up to three bus stops (one per name: a road's two sides share one) and two stations, each with its
+  distance and an "On a map" link (OpenStreetMap, as the guide's facts have). A stop's direction is said where NaPTAN
+  gives one ("southbound"); "opp", "o/s" and "adj" are left out, since they need a landmark the list does not give.
+  Then: "A stop here is one that exists, not a bus or train that runs: check the times with Traveline (Traveline
+  Scotland in Scotland) or the operator before you go. A straight line is not a route: the way may cross private land,
+  a river or a road with no path." And the credit.
+- **Which stops**: active only. Bus: on-street stops and bus station bays, not flexible zones or hail-and-ride
+  sections. Rail: station entrances. Heritage railways' stations are in NaPTAN too and are not told apart.
+- **The reaches**: bus stops within 3 km (about 40 minutes' walk; 136 of 141 places have one, the other five are 3.3
+  to 6.1 km out), stations within 25 km (137 of 141; the other four 25.4 to 36.5 km). The reasons are in the script's
+  opening note.
+- **Distances are straight lines** from where the place is marked, said in the sheet's first line. Windermere's
+  Lakeside YMCA shows Windermere station 6.0 miles off, across the lake: the caveat is the answer to that.
+- **Not in the list every view loads**: in the place's own file, so the home list does not grow.
+
+Checked: Burnsall, Windermere Lakeside YMCA, Port Meadow and Dores (Loch Ness) at 375 px and 1,440 px, tile and sheet,
+on the preview server with the live build's data of 10 December and the stops added to each place's file; no console
+errors. `tests/site_preview_getting_there.test.cjs`, `tests/test_getting_there.py`. Not checked: Safari, a screen
+reader, a place with transport notes in its guide by eye (the test holds the pointer's words).
 
 ## The days near a town, on Plan and an area (12 December 2026)
 
