@@ -384,6 +384,11 @@ test('the checking tables are folded under their questions, the headings left ou
   const ecoli = els.live.innerHTML.slice(els.live.innerHTML.indexOf('<section id="ecoli-live">'));
   assert.ok(ecoli.includes('href="/lab/forecasts/"') && !els.top.innerHTML.includes('lab/forecasts'));
   assert.ok(!html.slice(0, html.indexOf('<script>')).includes('lab/forecasts'), 'not in the page above the results');
+  // With it, the tests on samples no model had seen: rivers (7), lakes (8) and beaches (10), once each (11 Dec 2026).
+  for (const [dir, n] of [['rivers', 7], ['lakes', 8], ['beach-rain', 10]]) {
+    assert.equal(ecoli.split(`href="/lab/${dir}/"`).length, 2, dir);
+    assert.ok(ecoli.includes(`Research Lab · Exhibit ${n}</small>`), dir);
+  }
   // With no live E. coli section, it still appears once, among the offline tests.
   const bare = await render({...live()});
   assert.equal((bare.live.innerHTML + bare.offline.innerHTML).split('href="/lab/forecasts/"').length, 2);

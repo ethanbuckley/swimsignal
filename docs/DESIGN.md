@@ -6751,6 +6751,159 @@ Counted over all 906 pages written from the live directories of 11 December (wav
 No description had to drop the nation. `tests/test_water_pages.py`. Not checked: how Google shows the new titles
 and descriptions, which only a recrawl and Search Console can tell.
 
+## A cold-water line beside the water temperature (11 December 2026)
+
+Idea 7 in [USEFUL-IDEAS-2026-12](USEFUL-IDEAS-2026-12.md). **New, and the wording needs Ethan's sign-off**: it is
+public safety wording. Code: `preview/model.js` (`coldSaid`, `COLD_LINE`), `preview/app.js` (`condsHtml`),
+`water_tiles.py` (`COLD_LINE`, `sea_tile`).
+
+- **The source.** The RNLI's page "Cold water shock"
+  (https://rnli.org/water-safety/know-the-risks/cold-water-shock, read 11 December 2026). It says anything below
+  15 °C is defined as cold water; that the sudden cooling causes a gasp and uncontrolled breathing; that the initial
+  effects pass in less than a minute, so don't try to swim straight away; and "Relax and Float to Live".
+- **The line**: "Cold water. Below 15 °C is cold water, the RNLI says. The shock can make you gasp and breathe fast.
+  It passes in less than a minute: don't try to swim straight away, relax and float." and a link, "RNLI: cold water
+  shock". The same words on both kinds of page; a test holds them equal.
+- **When it shows**: only when the water figure shown is under 15 °C, the RNLI's own line. At 15 °C or with no figure,
+  nothing. No figure is never read as warm water (**already decided**: missing data is never a negative observation).
+  An estimate of 15 or 16 °C can still be colder than 15, given its error of about 2 °C; the line follows the figure
+  shown and does not guess. Ethan may prefer a margin.
+- **Where**: a place's Conditions, under the tiles, in the style of the lake shore line, for the day picked (the water
+  figure is there for today, and for later days at a river from October to December). A water's page: first in the
+  sea or water temperature tile's sheet, and a short "Cold water, by the RNLI's measure." on the tile's face. The face's
+  pointer follows the reader's day with the sea figure.
+- **No verdict** (**already decided**: no swim or no-swim call, "Looked at and left" in USEFUL-IDEAS). The line says
+  what the RNLI says cold water does and what it advises. It does not say whether to swim, and never "safe".
+- **Reverses** "No safety or cold-water words" in "The water temperature on the next four days" (11 December), which
+  left idea 7 to Ethan. This is that idea, built for his decision; it should not merge without his word.
+
+Checked: River Wharfe at Burnsall (About 7 °C, live data of 11 December, preview server) and Porthmeor (test
+fixture, 12 °C) at 375 px and 1,440 px in headless Chrome, no script errors. `tests/site_cold_water.test.cjs`,
+`tests/test_water_tiles.py`. Not checked: Safari, a screen reader, the classic page (not changed), Compare, Plan and
+the text for a group chat (not changed).
+
+## The directories' air is asked for once more after a failed request (11 December 2026)
+
+Follows "Why Irish and Welsh water pages lost their water temperature overnight" above. At 23:11 on 10 December one
+40-cell request for the other nations' air timed out and nothing asked again until a later build. Now
+`build_site.directory_air` asks once more in the same build, for the cells that did not come back only. No page
+wording changes; a site still says it has no estimate when no cell is fresh enough.
+
+- **One retry, in halves** (**new**). When the request fails or comes back short, the missing cells are asked for
+  again in two smaller requests (`DIRECTORY_AIR_RETRY_PARTS`). The same fetch, the same two attempts a request and the
+  same timeouts. No other cell, no other Open-Meteo request. A half that brings nothing back ends the retry, so a
+  second failure costs one more request's wait, not two.
+- **The same gates as the first request** (**already decided**, kept). Each half goes only if `rainfall.spare_for`
+  still says the calls are spare with the ensemble's day held back, and not while Open-Meteo is taken as down
+  (`rainfall.OUTAGE_AFTER`: two failed forecast requests in a row stop requests for 10 minutes). A cell that failed
+  is let go from fetch_forecast's hold (`rainfall.forget_failed`), or the retry would send nothing.
+- **The 30-hour age is unchanged** (**already decided**, #492 stage 4; raising it is Ethan's, as the section above
+  says). A retry that also fails leaves exactly the cells and estimates a build with no request would have.
+- **Health** (**new**). `build.directory_air` gains `retried` (cells asked for again), `retry_fetched` (of those, the
+  cells that came back) and, when it happens, `retry_held` (cells the retry did not ask for). `fetched` now counts
+  cells that came back at either try. `calls` includes the retry's requests.
+
+Not established: whether the retry would have run, or worked, at 23:11 on 10 December. That build's log (site.yml run
+48668165614) has a failed click-anywhere request at 23:09:45, two minutes earlier. If no forecast request succeeded
+between the two, the directories' failure was the second in a row and the outage rule would have held the retry. Had
+it run and worked, those 40 cells would have stayed under 30 hours old through the held builds of 01:28 to 10:39.
+`tests/test_water_temp_estimate.py`.
+
+## The Research Lab from the pages that ask its questions (11 December 2026)
+
+Ethan asked for the Lab to be joined to the site much better. Before this, of the prose pages in the sitemap, only
+Research and data listed the exhibits, Accuracy linked exhibit 3 and the satellite lakes page linked exhibit 1 for a
+chosen lake. A place's page and a beach's water page already carry the exhibits that hold their own result
+("The Research Lab on a place's page", "The Research Lab on a beach's page", above); they are unchanged. So are the
+overflow pages and the Lab's exhibits.
+
+Each new link is one plain line, or one sentence added to a paragraph, saying what the exhibit shows. No figure is
+written into a link, so none goes stale. 17 links on 10 pages:
+
+- **Accuracy: exhibits 7, 8 and 10 beside exhibit 3** (**reversing** "Not on Accuracy" in "The Research Lab on a
+  beach's page, exhibit 10", earlier today, which kept Accuracy to one exhibit). Why: Ethan's ask, and Accuracy is
+  where a reader asks how the estimate did on samples it never saw. 7 is the river tests (summer and winter), 8 the
+  lake test, 10 the beach rain test. The four are routes, two to a row from 541 px, one on a phone, with the E. coli
+  scores where exhibit 3 already was (**already decided**, 5 November: the exhibit sits with the E. coli scores).
+- **Method** (**new**): exhibit 2 under "Which overflows reach the spot", exhibit 6 under "Each overflow's weight"
+  (said as the model's own accounting, not a measurement), and exhibits 3, 7 and 8 at the end of Test 3. Both
+  overflow lines say "in England", as exhibits 2 and 6 do ("The prose pages and the Lab, checked against each
+  other").
+- **E. coli samples** (**new**): exhibit 3 under "How the hindsight estimate was made" (both read the same
+  `ecoli_evidence` file), exhibit 10 under the coast, Wales and Ireland section.
+- **About** (**new**): one sentence after the winter test's, naming exhibit 7. The test's own sentence is unchanged
+  (`tests/test_prose_polish.py` holds it).
+- **Satellite lake observations** (**new**): exhibit 9 after "the Environment Agency's own checks are on each spot's
+  page", with "A check is what the sampler saw, not a toxin test."
+- **Sampling planner and Sampling partners** (**new**): exhibit 5, the same gaps on a map, place by place.
+- **For organisations and For event organisers** (**new**): exhibit 2 where each says the spot lists the overflows
+  upstream ("Are there CSOs upstream?" and the checklist's "Know what drains into the water"). For organisations links
+  each tool once ("For organisations and Sampling partners on the wide frame"); this is the page's only Lab link.
+- **Bathing water ratings** (**new**): exhibit 10 after "A rating describes past seasons", for a beach: how often its
+  past samples were over 500 E. coli after rain and after dry days.
+- **Not added.** Coverage keeps its official links only (**already decided**, "The foot, the menus and the pages,
+  cut", 8 December). Lake temperatures: exhibit 9 reads the week's weather, not the water's measured temperature, so
+  it does not answer that page's question. Spill durations and "Overflow records to check": no exhibit answers how long
+  a spill lasted or which record to check. Exhibit 4 covers two places and is on both places' pages.
+
+`tests/test_lab_build.py` holds each page's links; `tests/site_verification.test.cjs` holds the four routes on
+Accuracy. Checked: a scratch copy of the nine changed pages (Accuracy with the live `verification.json` of 11
+December) and the Lab, every new link answering 200, Accuracy's routes at 375 px and 1,440 px with no sideways scroll.
+Not checked: a full site build, the ratings page as built, Safari, a screen reader.
+
+## An overflow's page in a search result (11 December 2026)
+
+The same change as "A water's page in a search result" for the 1,414 overflow pages (`overflow_record.title`,
+`description`, `structured_data`, `water_said`). Only the head changes: the title, the description, the share tags that
+repeat them, and new structured data. The page's body is unchanged (all 1,414 `<main>` blocks compared byte for byte).
+
+- **The title: the place and its water, then "storm overflow", then the id** (**new**; the 31 October section records
+  the body only). "Cuddington, River Thame: sewage works storm overflow (TWL00146)"; where the name and water would
+  pass 60 characters, the water goes: "Hope And Anchor Wye St. Ross-On-Wye: storm overflow (DCW00063)", which was
+  "Hope And Anchor Wye St. Ross-On-Wye storm overflow (DCW00063)". The place and kind come from the plain name the
+  page heads with (**already decided**, 31 October), with "storm" added where the kind lacks it: the annual returns
+  list every one as a storm overflow (asset types "SO on sewer network", "Storm tank at WwTW" and so on). The heading on
+  the page keeps the plain name. The water is named only when the words before the id stay within 60 characters; the id
+  may run past what a result shows, and a search for it still finds the page. An overflow with no name is its company's.
+- **The water only where the company names it plainly** (**new**). The receiving water in the feed's row, else the
+  return's, cleaned of "(S)", "VIA SWS" and Anglian's "NT", and named only when what is left is a plain name ("River
+  Rea", "Cockhaise Brook", "Grasmere Lake", or "a tributary of the River Tame" in the description). 782 distinct
+  spellings: "DITCH TRIB OF RIVER GREAT OUSE", "MEDWAY AT WEIR WOOD" and "Groundwater" give no water, and the page's own
+  row still shows them as written.
+- **The description leads with the latest year's count** (**new**). "2025 annual return: 56 spills, 274 hours, from
+  Dŵr Cymru Welsh Water's monitor. Storm overflow on the River Wye, upstream of River Wye, Symonds Yat." A spill count
+  and its hours are the monitor's, as the return gives them: not a measurement of pollution, never "safe" (**already
+  decided**, 31 October, "Words"). A monitor that worked under 90% of the year says so beside its count. Missing is
+  never none: no return under the id says "No Wessex Water annual return is filed under WSX10000, so no yearly spill
+  count."; a return with no count says so and gives the last year that has one where it fits. Within 155 characters,
+  the least wanted goes first: that earlier year, then the words "annual return", then the water, then the spot's name
+  for the number of spots. The count, its year and the company stay.
+- **Structured data** (**new**): a schema.org `Place` for the overflow (name, the EA id as `identifier`, "A Dŵr Cymru
+  Welsh Water storm overflow on the River Wye." and its position from the feed's row) and a `WebPage` about it with the
+  description and the build's time as `dateModified`. No count in the Place: the counts sit in the page's description,
+  each with its year.
+- **Unchanged:** the body, the canonical address, the shared preview picture, the sitemap.
+
+Counted over all 1,414 pages written from the committed returns and the live site's `data/upstream/` of 10 December:
+
+| | Before | After |
+| --- | --- | --- |
+| Description with the overflow's own count and year | 0 | 1,365 (1,363 the latest year, 2 an earlier one) |
+| Description saying no return is filed under the id | 0 | 36 |
+| Description saying the latest return has no count | 0 | 15 |
+| Description giving the monitor's uptime (under 90%) | 0 | 79 |
+| Description naming the water | 0 | 927 |
+| Description naming the nearest swim spot | 0 | 1,305 |
+| Description over 155 characters | 1,414 (longest 239) | 0 (longest 155) |
+| Title with "storm" and "overflow" | 584 | 1,413 (one emergency overflow) |
+| Title naming the water | 0 | 930 |
+| Title over 60 characters with the id | 64 | 698 |
+| Title over 60 characters before the id | 1 | 25 |
+| Structured data with position, description and date | 0 | 1,414 |
+
+`tests/test_overflow_pages.py`. Not checked: how Google shows them, which only a recrawl and Search Console can tell;
+that every cleaned water name is the water the overflow discharges to, beyond the company's own words.
+
 ## The summer river figure at seven places, built switched off (11 December 2026)
 
 Candidate C1 ([WATER-TEMP-SUMMER-2026-12](WATER-TEMP-SUMMER-2026-12.md), section "C1 at the spots that are an EA

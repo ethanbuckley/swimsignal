@@ -294,7 +294,15 @@ async function main() {
   const ECOLI_H = 'Live scoring: E. coli forecasts against new lab samples';
   // The Research Lab's sample-by-sample exhibit sits with the E. coli scores (5 Nov 2026: it sat above every result).
   // Without a live E. coli section it goes to the offline E. coli test, or the end of the offline tests.
-  const exhibit = `<ul class="routes one"><li><a href="/lab/forecasts/"><img src="lab/assets/covers/forecasts.jpg" alt="" width="160" height="160" loading="lazy"><span><small>Research Lab · Exhibit 3</small><b>How good are the forecasts?</b>Every past E. coli sample, one by one, against what the estimate, rebuilt afterwards, would have said: catches, misses and false alarms.</span></a></li></ul>`;
+  // With it, the three exhibits that test the estimate, or the rain line, on samples no model had seen: rivers, lakes and
+  // beaches (11 Dec 2026, docs/DESIGN.md "The Research Lab from the pages that ask its questions"). Words, no figures.
+  const route = (dir, n, name, line) => `<li><a href="/lab/${dir}/"><img src="lab/assets/covers/${dir}.jpg" alt="" width="160" height="160" loading="lazy"><span><small>Research Lab · Exhibit ${n}</small><b>${name}</b>${line}</span></a></li>`;
+  const exhibit = `<ul class="routes">${[
+    route('forecasts', 3, 'How good are the forecasts?', 'Every past E. coli sample, one by one, against what the estimate, rebuilt afterwards, would have said: catches, misses and false alarms.'),
+    route('rivers', 7, "A river's bad days", 'River samples no model had seen, in summer and in winter: the estimate put the bad days in order, rain alone nearly matched it, and its chance of a result over 900 was too low.'),
+    route('lakes', 8, 'A lake the model has never seen', "Lakes it knew nothing about: it put the days in order, but a typical lake's level was wrong. Given each lake's own samples, its range held on years it never saw."),
+    route('beach-rain', 10, 'Rain at the beach', "Each beach's past samples, split by the rain in the 2 days before, and the test on seasons the model never saw. Past samples, not a chance for today."),
+  ].join('')}</ul>`;
   if (E && E.n_scored) {
     const eo = E.overall;
     let t = `${stalled}${via}${partial}<p class="small muted">The E. coli estimate (the Water quality tile on a spot's page), checked against Environment Agency samples taken on the forecast day at the designated bathing waters. For each sample and lead the forecast used is the latest one issued <em>before the sample was taken</em>${E.n_issued_after_sample ? ` (${E.n_issued_after_sample} later issues discarded)` : ''}. ${E.n_samples} samples at ${E.n_sites} sites so far; ${E.n_scored} forecast-sample pairs across lead times${E.in_advance ? `; forecasts made at least a day ahead: n = ${E.in_advance.n}, Brier ${f(E.in_advance.brier,3)} against climatology ${f(E.in_advance.climatology_brier,3)}` : ''}. Climatology is the training-period exceedance rate for rivers and lakes.</p>`;
