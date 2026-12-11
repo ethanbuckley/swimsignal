@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, coastal, coastal_spills, lifeguards, rain_history, sea_temp, tide_gauge, tide_stream, typical,
+from dipcast import (amenities, coastal, coastal_spills, daylight, lifeguards, rain_history, sea_temp, tide_gauge, tide_stream, typical,
                      water_pages, wavenet)
 
 UK = ZoneInfo("Europe/London")
@@ -161,6 +161,37 @@ def stream_tile(site_id: str, now: datetime) -> str:
         face = (_fig(f"{ms * tide_stream.MPH:.1f}", "mph")
                 + _say(f"Moving {tide_stream.towards(bearing)} {at}, {ms * tide_stream.KNOTS:.1f} knots, {where} off."))
     return tile("tide", "The tide's stream", face, _no_head(lines), f' data-where="{escape(where, quote=True)}"')
+
+
+# Days of daylight on the page: the build's day and the four after it, as the tide times' (tide_gauge.SHOWN), and one
+# more, hidden, that the page's day script shows after midnight until the next build.
+LIGHT_SHOWN = 5
+
+
+def daylight_tile(at: tuple[float, float] | None, now: datetime) -> str:
+    """Sunset as the figure, with sunrise and last light, worked out from the water's position and the date (daylight.py):
+    no request. The rows in the sheet follow the reader's day after midnight (water_pages.DAY_SCRIPT), the face by the
+    tiles' script from data-light."""
+    if not at:
+        return ""
+    days = daylight.days(at[0], at[1], now, LIGHT_SHOWN + 1)
+    if not days:
+        return ""
+    d0 = days[0]
+    # No small word beside the figure: "sunset" broke in two beside it in a 375 px tile. The line names it first.
+    face = (_fig(d0["sunset"])
+            + _say(f'Sunset, <span data-today>{_day(date.fromisoformat(d0["date"]))}</span>. Sunrise {d0["sunrise"]}. '
+                   f'Light until about {d0["last"]}.'))
+    rows = "".join(f'<li data-day="{x["date"]}"{" hidden" if i >= LIGHT_SHOWN else ""}>{_day(date.fromisoformat(x["date"]))}: '
+                   f'sunrise {x["sunrise"]}, sunset {x["sunset"]}, {daylight.length_said(x["minutes"])} of daylight. '
+                   f'First light {x["first"]}, last light {x["last"]}.</li>' for i, x in enumerate(days))
+    sheet = [f'<ul class="lines" data-days="{LIGHT_SHOWN}">{rows}</ul>',
+             '<p class="small">Worked out by SwimSignal from where this water is and the date, for a clear, flat horizon '
+             'at sea level. First and last light are when the sun is 6 degrees below the horizon: the sky is light '
+             'enough to see without a torch. Cliffs, hills and cloud make it darker sooner. UK time.</p>']
+    data = " data-light='" + json.dumps([[x["date"], x["sunrise"], x["sunset"], x["last"]] for x in days],
+                                        separators=(",", ":")) + "'"
+    return tile("daylight", "Daylight", face, sheet, data)
 
 
 def rain_tile(site: dict, snapshot: dict) -> str:
@@ -420,7 +451,7 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
     else:
         (view, rain, record, latest), spills = other_tiles(nation, site, snapshot, history), ""
     out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), high_water_tile(gauge, gauge_far, nation, now),
-           stream_tile(site["id"], now), rain, spills,
+           stream_tile(site["id"], now), daylight_tile(at, now), rain, spills,
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
            amenities_tile(site["id"]),
            record, latest]
@@ -516,6 +547,10 @@ SCRIPT = """<script>(() => {
       f.classList.toggle('words', still); f.innerHTML = still ? 'Hardly moving' : (s * 2.2369).toFixed(1) + '<small>mph</small>';
       tt.querySelector('.say').textContent = still ? 'Now, ' + tt.dataset.where + ' off this beach.'
         : 'Moving ' + P[Math.round(d.b[i] / 45) % 8] + ' now, ' + (s * 1.9438).toFixed(1) + ' knots, ' + tt.dataset.where + ' off.'; } }
+  const dl = document.getElementById('daylight');
+  if (dl && dl.dataset.light) { const d = JSON.parse(dl.dataset.light).find(x => x[0] === today);
+    if (d) { dl.querySelector('.fig').firstChild.textContent = d[2];
+      dl.querySelector('.say').textContent = 'Sunset today. Sunrise ' + d[1] + '. Light until about ' + d[3] + '.'; } }
   const byHash = () => { const named = location.hash && document.getElementById(location.hash.slice(1));
     if (named && named.matches('section.wt')) show(named); };
   byHash(); addEventListener('hashchange', byHash);
