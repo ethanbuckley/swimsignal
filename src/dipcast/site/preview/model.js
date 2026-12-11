@@ -608,7 +608,7 @@ function waters(spots, iso) {
 function riverStretch(spots, s, data, same) {
   if (!s || typeof same !== 'function' || !same(s, s)) return null;
   const on = spots.filter(p => same(s, p)), byId = new Map(on.map(p => [p.id, p])), next = new Map(on.map(p => [p.id, new Set()]));
-  for (const p of on) for (const [id] of p.downstream || []) if (byId.has(id) && id !== p.id) { next.get(p.id).add(id); next.get(id).add(p.id); }
+  for (const p of on) for (const [id] of riverBelow(p)) if (byId.has(id) && id !== p.id) { next.get(p.id).add(id); next.get(id).add(p.id); }
   const seen = new Set([s.id]), todo = [s.id];
   while (todo.length) for (const id of next.get(todo.pop()) || []) if (!seen.has(id)) { seen.add(id); todo.push(id); }
   const ds = dates(data);
