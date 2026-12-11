@@ -1115,7 +1115,10 @@ button.sec-h:focus-visible { outline: 0; } button.sec-h:focus-visible::before { 
   .place { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; padding: 0 var(--gutter) 8px; }
   .place > * { flex: 0 0 100%; min-width: 0; }
   .top, .has-photo .top { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); grid-template-areas: "head hero" "first hero" "conds conds"; grid-template-rows: auto 1fr auto; gap: 0 48px; padding: 32px 0 0; }
-  .place:not(.has-photo) .top { grid-template-columns: minmax(0, 720px); grid-template-areas: "tools" "head" "first" "conds"; grid-template-rows: none; }
+  /* Without a photo the conditions take the photo's column, beside the answer: in one 720 px column the right of the
+     frame stood empty beside the answer and under it (Neidpath on the Tweed at 1,440 px, 11 December 2026). */
+  .place:not(.has-photo) .top { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); grid-template-areas: "tools tools" "head head" "first conds"; grid-template-rows: none; }
+  .place:not(.has-photo) .condbox { margin-top: 0; padding-top: 4px; }
   .hero { align-self: center; }
   .hero img { border-radius: var(--radius-big); }
   .hero figcaption { text-align: right; }
