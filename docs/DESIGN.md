@@ -7112,3 +7112,22 @@ Loch Lubnaig have no gauge on their own loch within 15 km, so they get none, as 
 
 Not checked: the pages drawn from a full build (the tests run the parts on SEPA's saved answers and the row's code is
 unchanged); whether SEPA's 5,000 credits a day, counted by IP, are ever spent by others on a shared runner.
+
+## The summer river correction switched on (12 December 2026)
+
+Ethan asked for a plain account of C1 ("whats the summer riveer correction simply?") and then said "yep switch it on".
+C1 is described in "C1 at the spots that are an EA point" in docs/WATER-TEMP-SUMMER-2026-12.md: May to September, at
+the 7 river places that are an Environment Agency sampling point, today's river water temperature less that point's
+own frozen past error. It passed on 2023-25 rivers that played no part in choosing it (RMSE 1.30 against 1.52 °C).
+
+- **On in code** (**reversing** "off by default" in #929, on Ethan's word). `config.WATER_TEMP_C1` is on unless
+  `DIPCAST_WATER_TEMP_C1=0`. The site workflow passes no value, so no GitHub variable or workflow line was needed.
+  Rollback is that variable set to 0 and passed by the workflow, or this line changed back.
+- **What a swimmer sees.** Nothing until May 2027: from October to April the winter route is unchanged, and the days
+  ahead are untouched. From May, at Ilkley, Edisford Bridge, Tarr Steps, Respryn Bridge, Armathwaite, Featherstone
+  and Chilbolton, the river's "About N °C" moves by that point's offset (Ilkley about 1 °C warmer). The words are
+  unchanged (**already decided**, #492, the provisional estimate's line, as "The water temperature on the next
+  four days" keeps it).
+- **Logged.** Each build's water temperature log keeps the live figure beside the one shown (`c1_live_temp_c`,
+  `c1_offset_c`), so summer 2027 can be scored both ways. Monitoring as the register says, after 31 March 2028.
+

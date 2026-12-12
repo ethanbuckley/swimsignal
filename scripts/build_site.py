@@ -2464,9 +2464,9 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
     water_temp_ahead, which PR #902 tested and which holds the month gate): the forecast's air runs to the end of
     day +4, so this costs no request. Its counts are the health entry's `days_ahead`.
 
-    With DIPCAST_WATER_TEMP_C1=1 only (water_temp_c1, off by default; Ethan decides): today's summer river figure at the
-    spots that are an EA sampling point less that point's frozen past error, counted in the health entry's `c1`. Off,
-    nothing here calls it."""
+    With config.WATER_TEMP_C1 (water_temp_c1; on since 12 December 2026, DIPCAST_WATER_TEMP_C1=0 turns it off):
+    today's summer river figure at the spots that are an EA sampling point less that point's frozen past error, counted
+    in the health entry's `c1`. Off, nothing here calls it."""
     from dipcast import water_temp_ahead
     from dipcast.model import water_temp
     model = water_temp.load() if model is None else model
