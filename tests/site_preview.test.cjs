@@ -225,6 +225,25 @@ test('search finds bathing waters outside the forecast by name, and shows them w
   assert.doesNotMatch(block, /placeRow|rows\(|cls\(|low risk|high risk/i);
 });
 
+test('a bathing water that is a forecast place is not drawn or listed as outside the forecast', () => {
+  // Dores, Loch Morlich and Luss Bay are Scotland trial places under SEPA's own ids (water_pages.forecast_place).
+  const ws = [['Dores', 'sepa-200305', 'Scotland', 57.38, -4.336], ['Aberdeen', 'sepa-233616', 'Scotland', 57.155, -2.078],
+    ['Steamer Quay', 'ukk4305-24640', 'England', 50.43, -3.68]];
+  const spots = [{ id: 'sepa-200305', name: 'Dores, Loch Ness' }, { id: 'bw-ukk4305-24640', name: 'Steamer Quay' }, { id: 'scot-near', name: 'Elsewhere' }];
+  assert.deepEqual(M.outsideWaters(ws, spots).map(w => w[1]), ['sepa-233616']);
+  assert.deepEqual(M.outsideWaters(ws, null).map(w => w[1]), ws.map(w => w[1]));   // no forecast read yet: the file as it is
+  assert.deepEqual(M.outsideWaters(null, spots), []);
+  assert.deepEqual(M.findWaters(M.outsideWaters(ws, spots), 'dores'), []);
+  assert.deepEqual(M.watersNear(M.outsideWaters(ws, spots), { lat: 57.38, lon: -4.33 }), []);
+  // The search finds the place itself, which links its forecast.
+  assert.deepEqual(M.findSpots([{ id: 'sepa-200305', name: 'Dores, Loch Ness' }], 'dores').map(p => p.id), ['sepa-200305']);
+  // Every load of the file in the app goes through the filter: the map's rings, the search and the lists near a place.
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', 'app.js'), 'utf8');
+  assert.equal((src.match(/loadJson\('water\/index\.json'\)/g) || []).length, 3);
+  assert.equal((src.match(/loadJson\('water\/index\.json'\)\.then\((outsideDoc|d => \{ WATERS = outsideDoc\(d\))/g) || []).length, 3);
+  assert.doesNotMatch(src, /WATERS = d &&/);
+});
+
 test('search finds a place by name, river or area, and reads a postcode as its sector', () => {
   const s = spot(ALL), all = [s, tarn()];
   assert.deepEqual(M.findSpots(all, 'aire some').map(p => p.id), ['a']);

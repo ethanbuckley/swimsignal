@@ -414,7 +414,7 @@ async function loadNear(v) {
   if (String(v).trim().length < 2 || (pc ? POSTCODES : PLACES)) return;
   try {
     // With either, the bathing waters outside the forecast, read once. That file failing leaves the rest working.
-    const waters = WATERS ? Promise.resolve(WATERS) : loadJson('water/index.json').catch(() => ({ waters: [] }));
+    const waters = WATERS ? Promise.resolve(WATERS) : loadJson('water/index.json').then(outsideDoc).catch(() => ({ waters: [] }));
     if (pc) [POSTCODES, WATERS] = await Promise.all([loadJson('data/postcodes.json'), waters]);
     else [PLACES, WATERS] = await Promise.all([loadJson('data/places.json'), waters]);
   } catch (e) { PLACES = PLACES || { places: [] }; POSTCODES = POSTCODES || { sectors: {}, districts: {} }; }
@@ -441,10 +441,12 @@ function locate(after) {
 }
 
 // The bathing waters outside the forecast (water/index.json), asked for once when a position or a place needs them.
+// A water that is a forecast place (the Scotland trial's three SEPA waters) is left out: it is shown as that place.
+const outsideDoc = d => ({ waters: P.outsideWaters(d && Array.isArray(d.waters) ? d.waters : [], DATA && DATA.spots) });
 let watersAsked = false;
 function wantWaters(then) {
   if (WATERS || watersAsked) return; watersAsked = true;
-  loadJson('water/index.json').then(d => { WATERS = d && Array.isArray(d.waters) ? d : { waters: [] }; then(); }).catch(() => { watersAsked = false; });
+  loadJson('water/index.json').then(d => { WATERS = outsideDoc(d); then(); }).catch(() => { watersAsked = false; });
 }
 // Them as a list: plain links, the country and how far, with no level and no level's colour (docs/DESIGN.md, 4 Dec 2026).
 const outsideList = (ws, from) => `<ul class="outside-list">${ws.map(w => `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}${from ? ` of ${esc(from)}` : ''}</span></li>`).join('')}</ul>
@@ -517,7 +519,7 @@ function mountHomeMap() {
   const pick = id => { mapPick = id; mapSaid = ''; const card = document.getElementById('map-card'); if (card) card.innerHTML = mapCardHtml(day); show().catch(() => {}); };
   // A link that names a water ("#at=", model.js parseAddress) opens the map on it, once, close enough to see what is around it.
   show().then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove(); if (route.at && mapAt !== route.at.join()) { mapAt = route.at.join(); window.PVMap.homeTo({ lat: route.at[0], lon: route.at[1] }, 12); }
-    if (!WATERS) loadJson('water/index.json').then(d => { WATERS = d && Array.isArray(d.waters) ? d : { waters: [] }; if (route.view === 'map' && slot.isConnected) draw(); }).catch(() => {}); })
+    if (!WATERS) loadJson('water/index.json').then(d => { WATERS = outsideDoc(d); if (route.view === 'map' && slot.isConnected) draw(); }).catch(() => {}); })
     .catch(() => { slot.innerHTML = `<p class="none">The map could not be read just now. <a href="${link({ day })}">The same places as a list</a></p>`; });
 }
 
@@ -1443,7 +1445,10 @@ function upstreamSaid(s, day) {
   const L = P.riverLine(s, got && got.up, got && got.detail, DATA.spots, now(), day);
   if (!L.items.length || (!got.up && !got.detail)) return 'The overflows upstream could not be read just now.';
   // The river as one line: this place at its right-hand end, each overflow a ring at its distance, a discharging one filled.
-  const ov = L.items.filter(i => i.kind === 'overflow'), far = Math.max(1, ...ov.map(o => o.km || 0));
+  // A discharging one is drawn last, so it is on top (11 December 2026): at Luss Bay three Strathblane overflows sit at
+  // one distance, and the two not discharging, drawn after it, hid the filled ring under "1 discharging now".
+  const ring = L.items.filter(i => i.kind === 'overflow'), ov = [...ring.filter(o => o.mark !== 'spilling'), ...ring.filter(o => o.mark === 'spilling')];
+  const far = Math.max(1, ...ov.map(o => o.km || 0));
   const dots = `<span class="mini-river" aria-hidden="true">${ov.map(o => `<i class="mr-${o.mark}" style="left:${(92 - (o.km || 0) / far * 90).toFixed(1)}%"></i>`).join('')}<i class="mr-here"></i></span>`;
   return `<span class="fig-k">${L.total === 1 ? 'One monitored storm overflow' : `${L.total} monitored storm overflows`} within ${L.reach} km</span>`
     + `<span class="fig${L.spilling ? ' lv-veryhigh' : ''}">${L.spilling ? `${L.spilling} discharging now` : 'None discharging now'}</span>${dots}`;

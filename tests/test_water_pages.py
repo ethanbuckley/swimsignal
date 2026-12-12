@@ -247,6 +247,58 @@ def test_a_page_lists_what_is_near_with_no_level(tmp_path, directories):
     assert water_pages.near_html(water_pages.nearby(None, "x", spots, [])) == []
 
 
+def test_a_water_that_is_a_trial_place_links_its_forecast_and_no_level(tmp_path, directories):
+    # Dores, Loch Morlich and Luss Bay are Scotland trial places under SEPA's own ids (spots-scotland.csv): their pages
+    # said "SwimSignal makes no forecast for this water". The fixture's Scottish water stands in for one.
+    from dipcast import water_cards
+    sid = "sepa-233616"
+    spots = [{"id": sid, "name": "Aberdeen, the trial place", "lat": 57.1555, "lon": -2.0777, "trial": "scotland",
+              "days": [{"label": "high"}]},
+             {"id": "dee-near", "name": "River Dee, Somewhere", "lat": 57.17, "lon": -2.11}]
+    bs.write_water_pages(tmp_path, directories, root=SITE, spots=spots)
+    html = (tmp_path / "water" / sid / "index.html").read_text()
+    main = main_of(html)
+    head = main.split("<h2")[0]
+    assert "· trial forecast by SwimSignal</p>" in head and "makes no forecast" not in main and "not forecast by" not in main
+    assert f'<a href="spot/{sid}/">Aberdeen, the trial place</a>' in head
+    text = unescape(re.sub(r"<[^>]+>", " ", head))
+    assert water_pages.TRIAL_WORDS in text and "A forecast, not a water test." in text
+    assert "None of it is a forecast or a test of today's water" in text   # the lines below are still the source's
+    # No level, in words or colour: the place's page has it, and this page is written once a build.
+    assert not LEVEL_WORDS.search(re.sub(r"<[^>]+>", " ", main)) and not re.search(r"\bsafe\b", text, re.I)
+    assert not re.search(r'class="[^"]*\b(lv|level|risk)[-\w]*"', main)
+    # Nearby leaves out the place that is this water (the opening links it) and keeps the others.
+    near = main.split("<h2>Nearby</h2>")[1].split("<h2>More waters</h2>")[0]
+    assert f"spot/{sid}/" not in near and 'href="spot/dee-near/"' in near
+    # The share picture's foot says the same.
+    assert water_cards.foot(html) == water_cards.TRIAL_FOOT
+    alt = re.search(r'og:image:alt" content="([^"]*)"', html).group(1)
+    assert alt.endswith(water_cards.TRIAL_FOOT) and water_cards.FOOT not in html
+    # Every other water keeps the opening it had.
+    for nation, site, _ in water_pages.waters(directories):
+        if site["id"] != sid:
+            other = (tmp_path / "water" / site["id"] / "index.html").read_text()
+            assert "SwimSignal makes no forecast for this water" in main_of(other) and water_cards.FOOT in other, site["id"]
+
+
+def test_a_forecast_place_is_matched_by_the_waters_own_id_only():
+    dores = {"id": "sepa-200305", "name": "Dores"}
+    place = {"id": "sepa-200305", "name": "Dores, Loch Ness", "trial": "scotland", "lat": 57.38, "lon": -4.34}
+    near = {"id": "scot-near", "name": "Somewhere on Loch Ness", "lat": 57.38, "lon": -4.34, "trial": "scotland"}
+    assert water_pages.forecast_place(dores, [near, place]) is place
+    assert water_pages.forecast_place(dores, [near]) is None          # at the same point, but another place
+    assert water_pages.forecast_place(dores, None) is None
+    beach = {"id": "ukk4305-24640", "name": "Steamer Quay"}
+    assert water_pages.forecast_place(beach, [{"id": "bw-ukk4305-24640", "name": "Steamer Quay"}])["id"] == "bw-ukk4305-24640"
+    # England has no trial: a match there says SwimSignal forecasts it, without the trial's words.
+    said = water_pages.opening("england", beach, {"id": "bw-ukk4305-24640", "name": "Steamer Quay"})
+    assert said[0].endswith("· forecast by SwimSignal</p>") and water_pages.TRIAL_WORDS not in " ".join(said)
+    # The three trial places that carry SEPA's ids, in the committed list.
+    import csv
+    rows = list(csv.DictReader((ROOT / "spots-scotland.csv").open()))
+    assert sorted(r["id"] for r in rows if r["id"].startswith("sepa-")) == ["sepa-125079", "sepa-200305", "sepa-366986"]
+
+
 def test_the_distance_words_match_the_home_pages():
     from dipcast import water_pages as wp
     bude, summerleaze = (50.83, -4.54), (50.8305, -4.5537)

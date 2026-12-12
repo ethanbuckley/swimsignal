@@ -99,8 +99,11 @@ REWRITES = [('href="/feedback"', 'href="feedback.html"'), ('href="/feedback?type
 BRAND = "SwimSignal"
 # The home page leads with the name, for search; every other page is "Page · SwimSignal" (docs/DESIGN.md, Words).
 HOME_TITLE = f"{BRAND} · pollution risk forecasts for swim spots"
+# The second sentence (11 December 2026): the bathing water pages (water/<id>/), found by the home page's search and
+# map. Not "with no forecast": three of Scotland's are also places in the Scotland trial.
 DESCRIPTION = ("Five-day pollution risk forecasts for river and lake swim spots in England, and some in Scotland as a "
-               "trial, from live sewage-overflow data, rainfall forecasts and the river network.")
+               "trial, from live sewage-overflow data, rainfall forecasts and the river network. Each bathing water on "
+               "England's coast and in Wales, Scotland, Northern Ireland and Ireland has its own page too, with its official records.")
 SAVED_TITLE = f"Saved spots · {BRAND}"
 SAVED_DESCRIPTION = "A list of river and lake swim spots, each with its five-day pollution risk forecast."
 PLAN_TITLE = f"Plan a swim · {BRAND}"
@@ -6142,8 +6145,9 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
             near = water_pages.nearby(where[water["id"]], water["id"], spots or [], placed)
             key, held = histories.get(nation, {}).get(water["id"], (None, None))
             history = {"samples": sh.site_samples(key, held), "line": held.get("line")} if held else None
+            # A forecast place that is this water (the Scotland trial's three SEPA waters): the opening links it.
             html = water_pages.page(nation, water, snapshot, MARK, root=root, template=template, near=near, history=history,
-                                    at=where[water["id"]])
+                                    at=where[water["id"]], place=water_pages.forecast_place(water, spots))
         except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
             failed.append(f"{water.get('id')}: {e}")
             continue

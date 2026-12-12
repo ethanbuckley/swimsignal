@@ -4,7 +4,9 @@ megabyte: a row has no address, so it cannot be linked, shared or found by a sea
 
 A page prints the row's own lines (each directory's `card_lines`, which its row on the coverage page prints too, so
 the two cannot differ), the notes that say what those lines are, the official link and the source's credit. It adds
-no figure of its own. No level, no forecast, no chance, and no colour: SwimSignal forecasts none of these waters.
+no figure of its own. No level, no forecast, no chance, and no colour. SwimSignal forecasts none of these waters, except
+where a forecast place is the same water under the same id (forecast_place): the Scotland trial lists three of SEPA's
+bathing waters. Their pages link that place's page instead of saying there is no forecast (11 December 2026).
 
 Kill rule, stated before the pages went live: fewer than 50 visits to water/ in July 2027 and the pages fold back
 into the coverage page.
@@ -77,6 +79,44 @@ NATIONS = {
                          "official": "DAERA's bathing water profile", "href": "profile",
                          "fold": "ni-directory", "all": "Every bathing water in Northern Ireland"},
 }
+
+
+def forecast_place(site: dict, spots: list[dict] | None) -> dict | None:
+    """The forecast place that is this water, or None: a place with the water's own id (or 'bw-' and it, an English
+    bathing water's place id). The Scotland trial lists Dores, Loch Morlich and Luss Bay under SEPA's ids
+    (spots-scotland.csv, source "sepa"). England's directory holds only its coast and estuaries, and no place there is
+    one of them (11 December 2026). By id, not by distance: the nearest other place is 1.8 km from a water (the River
+    Dart at Dartington, above the Dart Estuary's Steamer Quay), a different water."""
+    own = {site.get("id"), f'bw-{site.get("id")}'}
+    return next((p for p in spots or [] if p.get("id") in own and p.get("name")), None)
+
+
+# The trial's own sentence, as the coverage page says it (docs/DESIGN.md, "The coverage and method pages agree with the
+# site", 1 December 2026).
+TRIAL_WORDS = ("SwimSignal's Scottish places are a trial: checked on Scottish Water's past records, not yet confirmed "
+               "on live data.")
+# The dateline's end: the share card reads it from the page (water_cards.foot).
+NOT_FORECAST, FORECAST, TRIAL_FORECAST = "not forecast by SwimSignal", "forecast by SwimSignal", "trial forecast by SwimSignal"
+
+
+def opening(nation: str, site: dict, place: dict | None = None) -> list[str]:
+    """The dateline and the opening words, on the prose page and the tiled one alike. With a forecast place that is
+    this water (forecast_place), they say SwimSignal forecasts it, link the place's page, and keep the trial's words;
+    no level is given, since a level changes by the day and this page is written once a build."""
+    n = NATIONS[nation]
+    kind = "Bathing water" if designated(nation, site) else "Monitored water"
+    below = (f'Below is what {escape(n["agency"])} publishes for it, with dates, and any line SwimSignal has worked out '
+             'itself, which says so. None of it is a forecast or a test of today\'s water: check the official page and '
+             'the signs at the water before you swim.')
+    if not place:
+        return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
+                f'<p>SwimSignal makes no forecast for this water. {below}</p>']
+    trial = place.get("trial") == "scotland"
+    return [f'<p class="dateline">{kind} in {escape(n["place"])} · {TRIAL_FORECAST if trial else FORECAST}</p>',
+            '<p>SwimSignal forecasts this water. The pollution risk for the next five days is on its page, '
+            f'<a href="spot/{escape(place["id"], quote=True)}/">{escape(place["name"])}</a>. '
+            + (f'{TRIAL_WORDS} ' if trial else '') + 'A forecast, not a water test.</p>',
+            f'<p>{below}</p>']
 
 
 def has_page(site: dict) -> bool:
@@ -366,10 +406,13 @@ def nearby(at: tuple[float, float] | None, own_id: str, spots: list[dict], place
     """What is near a water: up to 3 places SwimSignal forecasts within NEAR_SPOTS_MILES and up to 5 other bathing
     waters within NEAR_WATERS_MILES, nearest first. spots: the build's spots (id, name, lat, lon). placed: every water
     with a page and a position, as (id, name, (lat, lon)). Names, links and distances only: a level changes by the
-    day and this page is written once a build, so none is given."""
+    day and this page is written once a build, so none is given. A place that is this water (forecast_place) is left
+    out: the opening links it."""
     if at is None:
         return {"at": None, "spots": [], "waters": []}
-    s = sorted((km_between(at, (p["lat"], p["lon"])), p) for p in spots if _number(p.get("lat")) and _number(p.get("lon")))
+    own = {own_id, f"bw-{own_id}"}
+    s = sorted((km_between(at, (p["lat"], p["lon"])), p) for p in spots
+               if p.get("id") not in own and _number(p.get("lat")) and _number(p.get("lon")))
     w = sorted((km_between(at, pos), i, name, pos) for i, name, pos in placed if i != own_id)
     return {"at": at,
             "spots": [{"id": p["id"], "name": p["name"], "said": miles_said(at, (p["lat"], p["lon"]))}
@@ -509,10 +552,11 @@ def fetched_day(stamp: str | None) -> str | None:
 
 
 def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, history: dict | None = None,
-         now: datetime | None = None, at: tuple[float, float] | None = None) -> str:
+         now: datetime | None = None, at: tuple[float, float] | None = None, place: dict | None = None) -> str:
     """The page's main content: the name, the caveat, the official link, the lines, what they are, what is nearby,
     where the rest of the list is, the sources. now: the hour a beach's tide stream is drawn from (this
-    moment when not given). at: where the water is (position()), for the nearest tide gauge."""
+    moment when not given). at: where the water is (position()), for the nearest tide gauge. place: the forecast
+    place that is this water (forecast_place), for the opening."""
     n = NATIONS[nation]
     href = escape(official_href(nation, site), quote=True)
     # English coast: the overflows near the sampling point get their own section, so their line leaves the list.
@@ -532,11 +576,7 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
     buoy = wavenet.pick(at, nation, now)
     waves = wavenet.section(buoy, miles_said(at, (buoy["reading"]["lat"], buoy["reading"]["lon"])) if buoy else "")
     out = [f'<h1>{escape(site["name"])}</h1>',
-           f'<p class="dateline">{"Bathing water" if designated(nation, site) else "Monitored water"} in '
-           f'{escape(n["place"])} · not forecast by SwimSignal</p>',
-           f'<p>SwimSignal makes no forecast for this water. Below is what {escape(n["agency"])} publishes for it, '
-           'with dates, and any line SwimSignal has worked out itself, which says so. None of it is a forecast or a '
-           'test of today\'s water: check the official page and the signs at the water before you swim.</p>',
+           *opening(nation, site, place),
            f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
            'today\'s advice, the signs and the full record.</p>',
            '<h2>On record for this water</h2>',
@@ -593,15 +633,15 @@ def framed(main: str, here: str, tiles: str = "") -> str:
 
 def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", template: str | None = None,
          near: dict | None = None, history: dict | None = None, now: datetime | None = None,
-         at: tuple[float, float] | None = None) -> str:
-    """water/<id>/index.html for one water."""
+         at: tuple[float, float] | None = None, place: dict | None = None) -> str:
+    """water/<id>/index.html for one water. place: the forecast place that is this water (forecast_place), or None."""
     url, now = f"{root}{path(site)}", now or datetime.now(UTC)
     t, desc = title(nation, site), description(nation, site, snapshot, now)
     # A water's page is tiles (water_tiles.py: England 11 December 2026, the other four directories the same day).
     from dipcast import water_tiles
     tiled = nation in water_tiles.TILED
-    main = (water_tiles.main(nation, site, snapshot, near, history, now, at) if tiled
-            else framed(body(nation, site, snapshot, near, history, now, at), path(site)))
+    main = (water_tiles.main(nation, site, snapshot, near, history, now, at, place) if tiled
+            else framed(body(nation, site, snapshot, near, history, now, at, place), path(site)))
     slots = {"title": escape(t), "mark": mark, "description": escape(desc), "body": main,
              "head": water_tiles.HEAD if tiled else "",
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
