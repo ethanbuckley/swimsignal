@@ -32,8 +32,10 @@ def test_the_fetch_keeps_public_toilets_and_car_parks_only():
     assert ma.usable(el("parking", access="yes", fee="yes"))["fee"] == "yes"
     for access in ("private", "no", "customers", "permit", "residents"):
         assert ma.usable(el("toilets", access=access)) is None, access
-    for kind in ("street_side", "lane", "garage_boxes"):
+    for kind in ("street_side", "lane", "garage_boxes", "layby"):   # a lay-by is not a car park (DESIGN.md)
         assert ma.usable(el("parking", parking=kind)) is None, kind
+    assert ma.tagged({"amenity": "parking", "parking": "layby"}) is None
+    assert ma.tagged({"amenity": "parking", "parking": "surface"})["kind"] == "parking"
     assert ma.usable(el("cafe")) is None
     way = {"type": "way", "id": 2, "center": {"lat": 50.1, "lon": -5.1}, "tags": {"amenity": "parking"}}
     assert (ma.usable(way)["lat"], ma.usable(way)["lon"]) == (50.1, -5.1)

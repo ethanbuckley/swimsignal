@@ -15,8 +15,8 @@ Run it once, and again when places are added or once a year, from the two extrac
 
 pyosmium is not a project dependency: only this path imports it. Both files are read in one run, so a point near the
 Irish border takes the nearer feature from either. Each file is read in three passes (read_extract), so no index of
-every node's position is built. On 12 Dec 2026 the two files (2.2 GB and 0.4 GB) took 51 s on this Mac with a peak
-of 692 MB: 1.6 million node positions read, 217,000 public toilets, car parks, bays and edges found, 9,105 of them
+every node's position is built. On 12 Dec 2026 the two files (2.2 GB and 0.4 GB) took 62 s on this Mac with a peak
+of 648 MB: 1.6 million node positions read, 212,687 public toilets, car parks, bays and edges found, 9,057 of them
 within 1 km of a point.
 
 --site is a built copy of the site: the places from data/spots-lite.json and the waters from water/index.json, each
@@ -33,8 +33,8 @@ What counts:
   middle of its bounding box, as Overpass's `out center` gives).
 - access unset, yes, public or permissive only. private, no, customers, permit, residents and the rest are left out:
   a pub's toilet or a hotel's car park is not one a swimmer can use.
-- Car parks: not parking=street_side, lane, on_kerb, half_on_kerb, shoulder, garage_boxes or carports. A lay-by or a
-  row of garages is not a car park.
+- Car parks: not parking=street_side, layby, lane, on_kerb, half_on_kerb, shoulder, garage_boxes or carports. A
+  lay-by or a row of garages is not a car park (layby added 12 Dec 2026: 24 had been kept).
 - Within REACH_M of the point, in a straight line to the mapped position; the nearest KEEP of each kind. Two of a kind
   within MERGE_M of each other count once (a car park drawn in parts, or the two sides of a toilet block).
 
@@ -67,7 +67,7 @@ LIVE = "https://swimsignal.co.uk/"
 REACH_M, KEEP, MERGE_M, EDGE_M = 1000, 3, 60, 500
 BATCH, PACE = 20, 12
 OPEN = {"", "yes", "public", "permissive"}
-NOT_A_CAR_PARK = {"street_side", "lane", "on_kerb", "half_on_kerb", "shoulder", "garage_boxes", "carports"}
+NOT_A_CAR_PARK = {"street_side", "layby", "lane", "on_kerb", "half_on_kerb", "shoulder", "garage_boxes", "carports"}
 TAGS = ("name", "fee", "wheelchair", "seasonal", "capacity:disabled")
 EDGE = {"beach": ("natural", "beach"), "slipway": ("leisure", "slipway"), "bathing place": ("leisure", "bathing_place"),
         "swimming area": ("leisure", "swimming_area")}
