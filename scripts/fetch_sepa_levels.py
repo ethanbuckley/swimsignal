@@ -1,5 +1,6 @@
-"""SEPA river and loch levels at the Scottish trial spots. A scout for docs/DATA-SOURCES-2026-12.md's follow-up
-(docs/DATA-SCOUT-2026-12.md): not wired into the build, and nothing here writes under data/.
+"""SEPA river and loch levels at the Scottish trial spots. First a scout for docs/DATA-SOURCES-2026-12.md's follow-up
+(docs/DATA-SCOUT-2026-12.md); since 11 Dec 2026 the build reads it too (`build_levels`, below, called from
+build_site.attach_sepa_levels). The command line still writes nothing under data/.
 
 Why: an English river spot's Conditions box has a "River level" row from the Environment Agency's nearest gauge
 (build_site.attach_river_levels, flows.station_pick). That lookup asks the EA's flood-monitoring API, which covers
@@ -15,8 +16,12 @@ so a shared GitHub runner may find it spent [inferred from SEPA's "identified by
 What it returns for each spot: a `river_state` in the shape the site already reads (flows.reading_fields, plus
 `rise_6h_m`, `same_river`, `water` and the station's distance), and the Conditions row it would make, in the words
 DESIGN.md decided on 4 Dec 2026 ("Conditions gives the river level"). The usual range is new: SEPA gives no typical
-range, so it is the 5th to 95th percentile of the station's daily mean levels over the last five years. Whether that
-matches the EA's typicalRangeLow/High closely enough to share the same words is not yet checked.
+range, so it is the 5th to 95th percentile of the station's daily mean levels over the last five years. The EA's
+typical range is the same pair of points on other data: its API reference (read 11 Dec 2026) defines typicalRangeHigh
+as the level "exceeded ... for 5% of the relevant data on record" and typicalRangeLow as the one exceeded for 95%. Its
+record and its time step are not stated. At Sprouston on the Tweed, where both publish a gauge (their readings agreed
+within 6 mm on 11 Dec 2026), the EA's range was 0.38 to 1.63 m and this one 0.33 to 1.55 m: the same words, set a
+few centimetres lower. One gauge, so how far apart the two ranges sit elsewhere is not known.
 
 Gauge choice, as flows.station_pick does for England: within REACH_KM, the nearest station on the spot's own river,
 else the nearest on any river (marked a different watercourse). A loch takes only a gauge on the loch itself, as an
@@ -221,9 +226,9 @@ def conditions_row(rs: dict | None) -> str | None:
     return f"{head}: {ROW_WORDS[rs['label']]}{moving}. {where} (SEPA)"
 
 
-def fetch(u: str, pause: float = PAUSE_S):
+def fetch(u: str, pause: float = PAUSE_S, timeout: float = 60.0):
     req = urllib.request.Request(u, headers={"User-Agent": "swimsignal-build"})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         doc = json.load(r)
     time.sleep(pause)
     return doc
@@ -255,6 +260,150 @@ def run(spots: list[dict], get=fetch, now: datetime | None = None) -> list[dict]
             rs = river_state(pick, recent, usual, sp["kind"], now)
         out.append({"id": sp["id"], "name": sp["name"], "kind": sp["kind"], "river_state": rs, "row": conditions_row(rs)})
     return out
+
+
+# ------------------------------------------------------------------------------------------------ in the build
+# What the build asks, mirroring the EA's (flows.level_lookup): each spot's gauge and its usual range are kept for a
+# week, and each build asks once for every gauge's last six hours. A week's refresh is three requests: the station
+# list, one series list for every picked station and one five-year answer of daily means for all of them (about 20
+# credits on 11 Dec 2026). A build in between is one request of about 240 values (1 credit). Builds run every 30
+# minutes, as the EA's readings are asked, so under 100 credits a day of SEPA's 5,000.
+BUILD_TIMEOUT_S = 30.0        # flows.LATEST_TIMEOUT_S, the EA's one request for every reading
+BUILD_TTL_S = 7 * 86400       # flows.PICK_TTL_S
+BUILD_KEEP_S = 30 * 86400     # flows.PICK_KEEP_S: a pick past its week is used while the refresh fails
+HIGH_INDEX = 1.0              # flows.HIGH_INDEX: above the usual range, the EA path asks no rise
+
+
+def bulk_series_url(station_nos: list[str]) -> str:
+    """Every picked station's level series in one request (KiWIS takes a comma-separated list)."""
+    return url("getTimeseriesList", station_no=",".join(station_nos), stationparameter_name="Level",
+               ts_name="15minute,Day.Mean", returnfields="station_no,ts_id,ts_name,parametertype_name,stationparameter_name")
+
+
+def bulk_values_url(ts_ids: list[str], period: str) -> str:
+    """Several series' values in one request: the answer has one entry a series, each with its ts_id."""
+    return url("getTimeseriesValues", ts_id=",".join(ts_ids), period=period, returnfields="Timestamp,Value")
+
+
+def series_by_station(rows: list) -> dict[str, dict]:
+    """{station_no: {"recent": ts_id, "daily": ts_id}} from one series list for many stations (level_series' rule)."""
+    by: dict[str, list] = {}
+    head = rows[0] if rows else []
+    for r in table(rows):
+        by.setdefault(str(r.get("station_no") or ""), []).append([r.get(h) for h in head])
+    return {no: level_series([head, *rs]) for no, rs in by.items() if no}
+
+
+def values_by_ts(doc) -> dict[str, list[tuple[str, float]]]:
+    """{ts_id: [(time, metres)]} from one getTimeseriesValues answer for many series, each oldest first."""
+    out = {}
+    for entry in doc if isinstance(doc, list) else []:
+        if isinstance(entry, dict) and entry.get("ts_id"):
+            out[str(entry["ts_id"])] = values([entry])
+    return out
+
+
+def spot_key(sp: dict) -> str:
+    """A spot's place in the kept picks: moved, renamed to another water or made a lake, it is picked again."""
+    return f"{sp['id']}|{sp['lat']:.5f},{sp['lon']:.5f}|{sp['kind']}|{sp.get('river') or ''}"
+
+
+def refresh_picks(spots: list[dict], get) -> dict:
+    """The week's part: each spot's gauge and each gauge's series and usual range. Three requests at most (two when
+    no spot has a gauge in reach). Raises on a failed request, so a failed refresh never replaces a good one."""
+    stations = parse_stations(get(STATIONS_URL))
+    picks = {spot_key(sp): pick_station(sp["lat"], sp["lon"], sp["kind"], sp.get("river"), stations) for sp in spots}
+    nos = sorted({p["station"]["no"] for p in picks.values() if p})
+    series = series_by_station(get(bulk_series_url(nos))) if nos else {}
+    daily_ids = sorted({series[no]["daily"] for no in nos if (series.get(no) or {}).get("daily")})
+    daily = values_by_ts(get(bulk_values_url(daily_ids, USUAL_PERIOD))) if daily_ids else {}
+    kept_stations = {}
+    for no in nos:
+        st = next(p["station"] for p in picks.values() if p and p["station"]["no"] == no)
+        ts = series.get(no) or {}
+        usual = usual_range(daily.get(ts.get("daily") or "", []))
+        kept_stations[no] = {**st, "recent": ts.get("recent"), "usual": list(usual) if usual else None}
+    return {"spots": {k: (None if p is None else {"no": p["station"]["no"], "distance_km": p["distance_km"],
+                                                  "same_river": p["same_river"]}) for k, p in picks.items()},
+            "stations": kept_stations}
+
+
+def build_state(pick: dict, station: dict, recent: list[tuple[str, float]], kind: str, now: datetime) -> dict | None:
+    """A spot's `river_state` as the build publishes the EA's: river_state's fields, with the six-hour rise kept only
+    where the EA path would ask for it (build_site.attach_flow_state: a gauge on the spot's own river, not a lake's,
+    with a usual range, not above it). None with no reading."""
+    usual = tuple(station["usual"]) if station.get("usual") else None
+    rs = river_state({"station": station, "distance_km": pick["distance_km"], "same_river": pick["same_river"]},
+                     recent, usual, kind, now)
+    if rs is None:
+        return None
+    rs.pop("word", None)   # build_site.attach_flow_state sets the spot's flow_state, as for an EA gauge
+    rs["station_lat"], rs["station_lon"] = round(station["lat"], 5), round(station["lon"], 5)
+    rise = rise_over_window(recent, now)
+    lo, hi = rs["typical_low_m"], rs["typical_high_m"]
+    under = (rs["level_m"] is not None and lo is not None and hi is not None and hi > lo
+             and (rs["level_m"] - lo) / (hi - lo) <= HIGH_INDEX)
+    if rise and not rs["stale"] and pick["same_river"] is True and kind != "lake" and under:
+        rs.update(rise_6h_m=rise["rise_m"], rise_from=rise["from"], rise_to=rise["to"])
+    else:
+        rs.pop("rise_6h_m", None)
+    return rs
+
+
+def build_levels(spots: list[dict], path: Path, get=None, now: datetime | None = None,
+                 clock: float | None = None) -> dict:
+    """The build's SEPA levels for `spots` (dicts with id, lat, lon, kind, river): {"states": {spot id: river_state},
+    "state": "ok" or "error", "requests": n, "refreshed": bool, "error": text}. The picks are kept in the JSON file at
+    `path` for BUILD_TTL_S, and an older file is used, up to BUILD_KEEP_S, while a refresh fails. Nothing here
+    raises: a failed request leaves every spot without a SEPA reading, never with a guessed one."""
+    asked = 0
+
+    def counted(u: str):
+        nonlocal asked
+        asked += 1
+        return (get or (lambda x: fetch(x, timeout=BUILD_TIMEOUT_S)))(u)
+
+    now = now or datetime.now(UTC)
+    clock = now.timestamp() if clock is None else clock
+    try:
+        kept = json.loads(path.read_text())
+        kept = kept if isinstance(kept, dict) and isinstance(kept.get("at"), (int, float)) else None
+    except (OSError, ValueError):
+        kept = None
+    keys = {spot_key(sp) for sp in spots}
+    age = clock - kept["at"] if kept else None
+    out = {"states": {}, "state": "ok", "requests": 0, "refreshed": False}
+    if kept is None or age > BUILD_TTL_S or not keys <= set(kept.get("spots") or {}):
+        try:
+            kept = {"at": clock, **refresh_picks(spots, counted)}
+            out["refreshed"] = True
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                tmp = path.with_suffix(".tmp")
+                tmp.write_text(json.dumps(kept, sort_keys=True))
+                tmp.replace(path)
+            except OSError as e:
+                out["note"] = f"picks not kept for the next build: {e}"
+        except Exception as e:  # noqa: BLE001 - observations beside the forecast must not sink the build
+            if kept is None or age > BUILD_KEEP_S:
+                return {**out, "state": "error", "requests": asked, "error": f"station refresh: {e}"}
+            out["note"] = f"station refresh failed, using the picks of {age / 86400:.0f} days ago: {e}"
+    picks, stations = kept.get("spots") or {}, kept.get("stations") or {}
+    wanted = {sp["id"]: (picks.get(spot_key(sp)), sp["kind"]) for sp in spots}
+    ts_ids = sorted({stations[p["no"]]["recent"] for p, _ in wanted.values()
+                     if p and (stations.get(p["no"]) or {}).get("recent")})
+    if ts_ids:
+        try:
+            recent = values_by_ts(counted(bulk_values_url(ts_ids, "PT6H")))
+        except Exception as e:  # noqa: BLE001
+            return {**out, "state": "error", "requests": asked, "error": f"latest levels: {e}"}
+        for sid, (p, kind) in wanted.items():
+            st = stations.get(p["no"]) if p else None
+            if st and st.get("recent"):
+                rs = build_state(p, st, recent.get(st["recent"], []), kind, now)
+                if rs is not None:
+                    out["states"][sid] = rs
+    return {**out, "requests": asked}
 
 
 def main(argv: list[str] | None = None) -> None:

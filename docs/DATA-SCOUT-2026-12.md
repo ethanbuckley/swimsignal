@@ -5,7 +5,9 @@ Written 11 December 2026 against main `bc45529e`. A follow-up to [DATA-SOURCES-2
 Irish wave buoys, Copernicus, CCO buoys, EA algae notices, Scottish Water, Dŵr Cymru, Met Office DataHub, NRFA,
 SAS, CRoW, the EA consents register) and [RESEARCH-EXPANSION-2026-12](RESEARCH-EXPANSION-2026-12.md) (sea
 temperature, tides, waves, sondes, thunder, UV). Nothing below repeats those. The best one, SEPA's river and loch
-levels, has a fetch-and-parse script and a test in the PR that adds this file. It is not wired into the build.
+levels, has a fetch-and-parse script and a test in the PR that adds this file. Since the next PR (11 Dec 2026) the
+build reads it: one request a build, the range check below answered by the EA's own definition (DESIGN, "River and
+loch levels at the Scottish places, from SEPA").
 
 Marks: **[checked]** I opened the licence page, made the request or read the code today. **[search]** only a search
 result said it. **[not checked]** I could not open the page or did not try.

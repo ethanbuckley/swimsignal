@@ -7077,3 +7077,38 @@ the water as not forecast 3 before, 0 after; lists within 15 miles of each place
 `tests/test_water_pages.py`, `tests/site_preview.test.cjs`. **Not changed:** the description for search engines still
 ends "Not a forecast." (decided 4 December), about the facts it lists. **Not checked:** the pages and the map in a
 browser, Safari, a screen reader.
+
+## River and loch levels at the Scottish places, from SEPA (11 December 2026)
+
+The Scottish trial places now get the level row English places have, from SEPA's gauges
+([DATA-SCOUT-2026-12](DATA-SCOUT-2026-12.md), "Recommendation"). On 11 Dec 2026 at 23:40 UTC, 17 of the 20 places got
+a current level; before, 1 did (The Cobby at Kelso, from the EA's Sprouston gauge). Dores (Loch Ness), Loch Morlich and
+Loch Lubnaig have no gauge on their own loch within 15 km, so they get none, as an English lake does.
+
+- **The words are already decided** ("Conditions gives the river level", 4 December 2026; "River high and flood
+  alerts", 3 October 2026): "River level: Usual level, steady" with "0.43 m at Peebles" under it, "Lake level" at a
+  loch, the longer line under The place, and "River high" or "River rising fast" from a gauge on the place's own river.
+  The build writes SEPA's readings into the same `river_state` fields, so no page code chose new words for them.
+- **A loch gets no ", steady" (already decided, as at an English lake).** The build asks no six-hour change for a
+  lake's gauge, so the Loch Lomond row reads "Lake level: Usual level" with "8.24 m at Ross Priory".
+- **The usual range means what the EA's means.** The EA's API reference defines its typical range as the levels
+  exceeded for 5% and 95% of "the relevant data on record". SEPA gives none, so the build takes the same two points
+  of five years of the gauge's daily mean levels. Same definition, other data: at Sprouston, where both publish a
+  gauge, the EA's range is 0.38 to 1.63 m and SEPA's 0.33 to 1.55 m, so "High" there comes about 7 cm sooner. One
+  gauge; elsewhere not checked. A gauge with under a year of daily means gets no range, and then no word and no row,
+  as an EA gauge without a typical range.
+- **An EA gauge stays where it is (new).** At Kelso the EA's own Sprouston reading, with the EA's range and its link to
+  Check for flooding, is kept. SEPA's replaces an EA reading only where that is missing, over a day old, or on another
+  watercourse while SEPA's is on the place's own water.
+- **The source names SEPA (new).** The decision record's River level row says "Source: SEPA river and loch levels",
+  and the evidence map's gauge "SEPA's river and loch levels", where they said the Environment Agency.
+- **Credit (new).** While the trial is on, the data credits add "River and loch levels in Scotland from SEPA's Time
+  Series Data Service. Contains public sector information licensed under the Open Government Licence v3.0". SEPA's
+  page asks to be acknowledged in the attribution statement. Terms and Privacy text are unchanged.
+- **Requests.** One a build for every gauge's last six hours, and three more once a week for the station list, the
+  series and five years of daily means (`fetch_sepa_levels.build_levels`, kept in `sepa_level_stations.json` in the
+  build's cache). The build health gives `sepa_levels` with the requests made. A failed request leaves the places
+  without a SEPA level, never with an old or guessed one.
+
+Not checked: the pages drawn from a full build (the tests run the parts on SEPA's saved answers and the row's code is
+unchanged); whether SEPA's 5,000 credits a day, counted by IP, are ever spent by others on a shared runner.

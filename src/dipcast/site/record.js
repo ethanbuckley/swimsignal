@@ -207,7 +207,7 @@ const Record = (() => {
     const rs = s.river_state;
     if (rs && !nil(rs.level_m) && rs.observed_at) add(rs.water === 'lake' ? 'Lake level' : 'River level', `${rs.level_m.toFixed(2)} m at ${esc(rs.station)}${nil(rs.distance_km) ? '' : `, ${rs.distance_km} km away`}`
       + `${!nil(rs.typical_low_m) && !nil(rs.typical_high_m) ? `; its usual range is ${rs.typical_low_m.toFixed(2)} to ${rs.typical_high_m.toFixed(2)} m` : ''}. Not part of the pollution level.`,
-      when(rs.observed_at), 'Environment Agency real-time flood and river level data');
+      when(rs.observed_at), rs.source === 'SEPA' ? 'SEPA river and loch levels' : 'Environment Agency real-time flood and river level data');
     const wt = s.water_temp;
     if (wt && !nil(wt.temp_c) && wt.observed_at) add('Water temperature', `${Math.round(wt.temp_c)}°C, measured ${esc(wt.where || '')}${wt.river ? ` on the ${esc(wt.river)}` : ''}`
       + `${nil(wt.river_km) ? '' : `, ${wt.river_km} km ${esc(wt.direction || 'away')}`}. Not part of the pollution level.`, when(wt.observed_at), 'the Environment Agency\'s water-quality sensor');
