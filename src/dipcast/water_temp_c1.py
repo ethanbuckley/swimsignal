@@ -1,6 +1,7 @@
 """C1: today's summer river water temperature less the EA sampling point's own past error, at the river spots that are
-that EA point (docs/WATER-TEMP-SUMMER-2026-12.md). Off unless DIPCAST_WATER_TEMP_C1=1 (config.WATER_TEMP_C1); Ethan
-decides whether to set it. While it is off the build never calls this file, and no estimate, log, file or page differs.
+that EA point (docs/WATER-TEMP-SUMMER-2026-12.md). On since 12 December 2026, Ethan's decision (config.WATER_TEMP_C1);
+DIPCAST_WATER_TEMP_C1=0 turns it off. While it is off the build never calls this file, and no estimate, log, file or page
+differs.
 
 What was tested (#916): on May to September 2023-25 river rows that played no part in choosing it, the live estimate
 less the point's shrunken 2000-22 mean error had a typical error (RMSE) of 1.30 °C against 1.52 for the live estimate

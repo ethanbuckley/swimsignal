@@ -75,13 +75,14 @@ def test_switch_off_gives_todays_output_byte_for_byte(monkeypatch):
     assert as_json(r) == BEFORE_JULY and as_json(h) == BEFORE_JULY_HEALTH
 
 
-def test_the_switch_is_off_unless_set_to_1(monkeypatch):
+def test_the_switch_is_on_unless_set_to_0(monkeypatch):
+    # 12 December 2026: Ethan switched C1 on. The workflow passes no value, so unset means on; "0" is the way off.
     import importlib
-    for value, on in (("", False), ("0", False), ("true", False), ("1", True)):
+    for value, on in (("", True), ("1", True), ("true", True), ("0", False)):
         monkeypatch.setenv("DIPCAST_WATER_TEMP_C1", value)
         assert importlib.reload(config).WATER_TEMP_C1 is on
     monkeypatch.delenv("DIPCAST_WATER_TEMP_C1")
-    assert importlib.reload(config).WATER_TEMP_C1 is False
+    assert importlib.reload(config).WATER_TEMP_C1 is True
 
 
 def test_the_log_has_its_old_columns_with_the_switch_off(tmp_path, monkeypatch):

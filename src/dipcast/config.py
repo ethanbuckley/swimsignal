@@ -132,9 +132,10 @@ RADAR_SHADOW = os.environ.get("DIPCAST_RADAR_SHADOW", "") == "1"
 RIVER_WINTER_LINE = os.environ.get("DIPCAST_RIVER_WINTER_LINE", "") == "1"
 
 # C1, the summer river water temperature less the EA point's own past error, at the river spots that are that EA point
-# (water_temp_c1.py, docs/WATER-TEMP-SUMMER-2026-12.md). Off unless DIPCAST_WATER_TEMP_C1=1. Ethan decides whether to
-# set it. While it is off no estimate, file or page differs. The site workflow does not pass this variable yet.
-WATER_TEMP_C1 = os.environ.get("DIPCAST_WATER_TEMP_C1", "") == "1"
+# (water_temp_c1.py, docs/WATER-TEMP-SUMMER-2026-12.md). On since 12 December 2026, Ethan's decision ("yep switch it
+# on"); it moves only May to September figures. DIPCAST_WATER_TEMP_C1=0 turns it off, and then no estimate, file or
+# page differs from before C1. The site workflow passes no value, so the build runs with it on.
+WATER_TEMP_C1 = os.environ.get("DIPCAST_WATER_TEMP_C1", "1") != "0"
 
 # The Environment Agency's River Thames stream warnings (thames_stream.py, docs/THAMES-STREAM-WARNINGS-2026-11.md): one
 # request a build for a dated line at the listed Thames spots, beside the river state and never part of the level, and
