@@ -7137,6 +7137,116 @@ own frozen past error. It passed on 2023-25 rivers that played no part in choosi
 - **Logged.** Each build's water temperature log keeps the live figure beside the one shown (`c1_live_temp_c`,
   `c1_offset_c`), so summer 2027 can be scored both ways. Monitoring as the register says, after 31 March 2028.
 
+
+## Terms and Privacy corrected of fact (12 December 2026)
+
+Ethan approved these in chat on 12 December 2026 ("Yes, do those four", answering "the Terms and Privacy edits in
+#933's list"). This **reverses**, for these sentences only, the standing rule that Terms and Privacy are not reworded,
+facts included ("What was kept on purpose"; "Statements no longer true, corrected", 11 December). The reason: each
+sentence became false when the Coverage page lost its lists and their script on 8 December ("The coverage page keeps
+its official links only"), or when the Scotland trial began on 1 November. The new sentences are #933's suggestions,
+word for word. No other wording on either page changed.
+
+- **Privacy, "Who sees your IP address".** Old: "One more service is asked only when you choose to, on the Coverage
+  page or on a bathing water's page: the data service at environment.data.gov.uk. Opening the list of Welsh bathing
+  waters on the Coverage page asks it for Natural Resources Wales's current samples and forecasts. Opening "Today's EA
+  advice", under an English bathing water on the Coverage page or on a bathing water's page, loads the Environment
+  Agency's own panel for that site from it;" New: "One more service is asked only when you choose to, on a bathing
+  water's page: the data service at environment.data.gov.uk. Opening "Today's EA advice" on a bathing water's page
+  loads the Environment Agency's own panel for that site from it;". The closing sentence now names only "the
+  Environment Agency's personal information charter", without NRW's privacy notice. Why: the Coverage page has had no
+  Welsh list and no EA panel since 8 December, and no page asks NRW from the browser now (`wales.py`).
+- **Terms, "What SwimSignal is".** Old: "a spot on a river or lake in England, now and over the next few days." New:
+  "a spot on a river or lake in England, and some in Scotland as a trial, now and over the next few days." Why: 20
+  Scottish places have been forecast as a trial since 1 November; the foot has said so since 4 December.
+- **Terms, NRW credit.** Old: "Welsh bathing waters, their ratings, latest in-season samples and pollution-risk
+  forecasts, shown on the Coverage page as official information, never in a SwimSignal forecast;" New: "Welsh bathing
+  waters, their ratings and latest in-season samples, shown on each water's own page as official information, never
+  in a SwimSignal forecast;". Why: the snapshot never holds NRW's forecasts (`wales.py`); only the Coverage list's
+  browser request showed them. A Welsh water's page says "Current NRW forecast: open the profile".
+- **Terms, SEPA, EPA and DAERA credits.** Old: "shown on the Coverage page as official information" (once in each).
+  New: "shown on each water's own page as official information". Why: since 8 December these rows are printed only on
+  `water/<id>/` (`water_pages.lines`, which prints `scotland`, `ireland` and `northern_ireland`'s `card_lines`). The
+  Coverage page links beaches.ie for Ireland and nothing more. For the EPA this is the same sentence as the other
+  three: an Irish water's page shows its rating, its latest sample and the restrictions EPA lists (checked on the live
+  page for IEWEBWC010_0000_0040, 12 December).
+- **Terms, Country boundaries credit.** Old: "which the overflow data does not cover." New: "which the forecast for a
+  clicked point does not cover." Why: under the trial the overflow data includes Scottish Water's overflows. The
+  clicked-point forecast is still England only (`DIPCAST_SCOTLAND_ANYPOINT` is not set in `site.yml`).
+
+Not changed: the "Last updated" dates (Privacy's "17 November 2026" is also the build's anchor for the page-view
+counter's words, `NO_COUNTER` in `build_site.py`); the Republic of Ireland boundaries credit's "the overflow data does
+not cover", which is still true; "changed since you last looked" (a separate decision). The Privacy sentence on
+"Today's EA advice" describes the classic spot page: `eaTodayFold` is called only in the classic `index.html`, so on
+the redesign no page loads the panel. Deleting the paragraph was offered in #933 and was not approved.
+
+## The rain's window said one way (12 December 2026)
+
+The same rain figure was worded two ways. A beach's page said "In the 2 days to midday on 12 Dec." ("A beach's page as
+tiles", 11 December 2026). A place's page in the app said "6 mm, in the 48 hours to midday" (Neidpath, Peebles, Rain).
+Ethan's decision, 12 December 2026: "Yes, do those four", the first being "in the 2 days to midday" everywhere,
+keeping the date where a surface already shows one.
+
+- **Reversing** the "48 hours" and "48 h" wording, on Ethan's word. The words it reverses were recorded under
+  "Ported: a place as a picture to share" (25 November 2026), whose caption was "Pollution risk each day, and rain in
+  the 48 h to midday.", and under "Words", "Where the model has nothing to forecast" (3 October 2026), which described
+  the figure as "the rain in the 48 hours to midday". The figure and its window are unchanged: the forecast's rain
+  over the 48 hours to 12:00 UK time (`rain_48h_mm`).
+- **Followed** ("A beach's page as tiles", 11 December 2026): "in the 2 days to midday", with the day where the surface
+  already gave one ("today", a weekday, "on Monday, 5 October 2026"). No surface gained a date it did not have.
+- **Changed, 27 places in 11 files** (before: 27 lines said the window as 48 hours or 48 h; after: none). The app
+  (`preview/model.js`): the Rain tile's note, now "in the 2 days to midday", and the share picture's two captions.
+  The earlier app's page (`index.html`, built into `app.js`; 13): the wettest day ahead, the rain week's screen-reader
+  label, a list row's rain, two screen-reader lines on the day rows, the Rain here tile (twice), the picture's two
+  captions, the day detail's Rain here row, the day-by-day table's column ("Rain, 2 days"), the E. coli note and the
+  conditions cell. Elsewhere: the evidence row (`evidence.js`, twice), the record (`record.js`, twice), the sites list's
+  label (`sites.js`), what changed since (`since.js`), the organisers' day (`organisers.js`), the outing's Rain cell
+  (`outing.js`), Clubs, the data page's `rain_48h_mm`, and the accuracy page's recent-samples column ("Rain, 2 days").
+- **Left as they are, each a different thing:** the overflows' "Reported a spill in the 48 hours to 23:08" and every
+  other spill window (replay, spill map, upstream feed, Right now); the sampling planner's "48 hours before the sample"
+  (to a sample's own time); test rules and model inputs on Methods, Terms and Accuracy ("more than 10 mm of rain in 48
+  hours", "Rain, previous 48 h", "the 48 hours and the 24 hours before midday"); DAERA's advice on Coverage; the
+  Research Lab's rain-before-a-sample figures. Code comments and data field names (`rain_48h_mm`) keep "48 h".
+- **Not changed, flagged for Ethan:** "12 mm of rain in the last two days" (`index.html`, `rainSaid`), the rain word
+  "More rain than usual here in the last two days." (`levels.js`; "A rain word where no overflow is upstream", 25
+  November 2026), the journal's "in the last two days", and the same phrase on About and Methods. They never said 48
+  hours, and their wording was decided in those sections; making them "in the 2 days to midday" is a separate change.
+- A test (`tests/site_rain_words.test.cjs`) fails if a line about rain in the site's scripts, the earlier app's page or
+  the prose pages says its window as 48 hours again, except the lines above, each listed with its reason.
+
+## An area's five days in words for a screen reader (12 December 2026)
+
+Ethan, 12 December 2026, on the accessibility check's open items: "Yes, do those four". This is one of them. A place's
+card in a list (an area's page, the home page's lists, Saved, Plan, the map's picked place, Elsewhere) shows its level
+in words and its five days as colour marks, the day shown ringed. The marks were hidden from a screen reader
+(`aria-hidden`, since the preview of 24 November: "these are a glance"), so the other four days were colour alone:
+River Wharfe, Burnsall was read as "River Wharfe, Burnsall High risk" and nothing about the rest of the week.
+
+- **Reversing** "The app look" (8 December 2026), "An area's places are photo cards", which kept each card's five-day
+  marks with no words for them. Why: Ethan's decision above, and the rule kept in the same section that a level is
+  never colour alone.
+- **New.** After the marks, hidden text in the site's visually hidden class (`.sr`) reads each other day and its level:
+  "Tomorrow: moderate risk. Monday: moderate risk. Tuesday: high risk. Wednesday: high risk." A day with no forecast
+  is "Wednesday: no forecast", never a level. The words are the day strip's and the river grid's form, day then
+  level with "risk" (**already decided**, "The river's top-down grid is a named table", 11 December 2026), with the
+  day as the page says it elsewhere: today, tomorrow, then the weekday.
+- **New.** The day shown is left out of the hidden text. Its level is already the card's words, so it is not read
+  twice. With a later day picked, today is read with the others. The marks stay `aria-hidden`, so a mark and its words
+  are never both read.
+- **Already decided, kept.** The marks' look, the ring and the colours. Nothing on screen changes.
+
+Code: `placeRow` in `preview/model.js` gives each mark its words (`said`); `week` in `preview/app.js` draws them.
+Day names are worked out once a day: without that, `placeRow` over every place and day took 43 ms in Node, not 2 ms.
+
+Checked in headless Chrome at 375 px over a copy of main and of this branch, both on the forecast of 12 December
+00:59 with the clock at 09:00: Yorkshire's area page, the same with Monday picked, and Cumbria and the Lake District.
+Each before and after pair is pixel-identical when taken in the same rendering state (repeat shots of the same code
+alternate between two renderings of the bar and borders, main against itself as much as main against this branch). The
+card boxes are at the same places. Chrome's accessibility tree (`Accessibility.getFullAXTree`) reads the new words in
+11 of Yorkshire's 14 cards and 20 of Cumbria's 29; the rest have no daily level, so no marks. Before, none.
+`tests/site_preview_area_days_sr.test.cjs`. Not checked: VoiceOver or NVDA themselves, Safari, a real phone, and the
+other lists in the browser (they draw the same card).
+
 ## Getting in for every place and water, from OpenStreetMap's extracts (12 December 2026)
 
 Ethan said "Yes, do those four" on 12 December, one of them finishing the getting-in keys ("Accessible toilets and

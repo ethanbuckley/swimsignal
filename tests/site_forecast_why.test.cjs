@@ -69,7 +69,7 @@ const kinds = (was, now, d = '2026-10-31') => S.whyFacts(note(was), note(now, NE
 test('a revised rain and spill forecast is a change in conditions', () => {
   const now = spot([0.05, 0.45, 0.1, 0.1, 0.1], {day: {'2026-10-31': {rain_48h_mm: 14.2, expected_spilling_overflows: 2.1}}});
   assert.deepEqual(kinds(spot(BASE), now), ['forecast', 'forecast']);
-  assert.equal(why(spot(BASE), now), 'Reported or forecast: Rain here in the 48 hours to midday: 2 mm forecast then, 14 mm now.'
+  assert.equal(why(spot(BASE), now), 'Reported or forecast: Rain here in the 2 days to midday: 2 mm forecast then, 14 mm now.'
     + ' Overflows upstream expected to spill tomorrow: 0.4 then, 2.1 now. Sewage spill risk: 10 of 100 then, 45 now.');
   // Under the sizes the page shows (whole millimetres, one decimal place of spills): not said.
   const slight = spot([0.05, 0.16, 0.1, 0.1, 0.1], {day: {'2026-10-31': {rain_48h_mm: 3.4, expected_spilling_overflows: 0.7}}});
@@ -130,7 +130,7 @@ test('the outing day gets a line of its own when only it moved', () => {
   const now = spot([0.05, 0.1, 0.5, 0.1, 0.1], {day: {'2026-11-01': {rain_48h_mm: 20, expected_spilling_overflows: 3}}});
   const was = {...note(spot(BASE)), at: new Date(2026, 9, 30, 9, 5).getTime()};
   assert.equal(S.whyDayLine(was, note(now, NEW), '2026-11-01'), 'Sunday, the day of your outing, was low risk when you looked today at 09:05; now high risk.');
-  assert.match(S.whySaid(was, note(now, NEW), '2026-11-01'), /^Reported or forecast: Rain here in the 48 hours to midday: 2 mm forecast then, 20 mm now\./);
+  assert.match(S.whySaid(was, note(now, NEW), '2026-11-01'), /^Reported or forecast: Rain here in the 2 days to midday: 2 mm forecast then, 20 mm now\./);
 });
 
 test('no word says safe, clean or caused', () => {

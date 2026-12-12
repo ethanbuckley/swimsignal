@@ -2413,7 +2413,7 @@ function summary(d) {
   if (!total) {
     const wet = days.slice(1).filter(x => x.rain_48h_mm >= 10).reduce((a, b) => !a || b.rain_48h_mm > a.rain_48h_mm ? b : a, null);
     return [`No storm overflow is monitored within ${d.assumptions.max_upstream_km}&nbsp;km upstream, so the days show rain instead: rain washes in runoff from farms, roads and wildlife.`,
-      ...(wet ? [`The wettest day ahead is ${dayWord(wet.date).replace(/^on /, '')}, with about ${Math.round(wet.rain_48h_mm)}&nbsp;mm of rain in the 48 hours to midday.`] : [])];
+      ...(wet ? [`The wettest day ahead is ${dayWord(wet.date).replace(/^on /, '')}, with about ${Math.round(wet.rain_48h_mm)}&nbsp;mm of rain in the 2 days to midday.`] : [])];
   }
   if (n) out.push(`${n} upstream overflow${n === 1 ? ' is' : 's are'} discharging now: ${d.now.label} risk from ${n === 1 ? 'it' : 'them'} right now.`);
   if (!known.length) return out.concat('No rainfall forecast has arrived, so there is no forecast for the days ahead.');
@@ -2607,7 +2607,7 @@ const week = s => {
   const date = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'});
   const day = iso => `<span class="d1">${initial(iso)}</span><span class="d3">${new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', {weekday:'short'})}</span>`;
   if (!daily(s)) { if (!days.some(x => !nil(x.rain_48h_mm))) return '';
-    const summary = 'Rain in the 48 hours to midday: ' + days.map(x => `${date(x.date)}: ${nil(x.rain_48h_mm) ? 'unavailable' : Math.round(x.rain_48h_mm) + ' mm'}`).join('; ');
+    const summary = 'Rain in the 2 days to midday: ' + days.map(x => `${date(x.date)}: ${nil(x.rain_48h_mm) ? 'unavailable' : Math.round(x.rain_48h_mm) + ' mm'}`).join('; ');
     return `<span class="week-preview" role="img" aria-label="${esc(summary)}"><span class="week-label" aria-hidden="true">Rain mm</span><span class="week rain" aria-hidden="true">${days.map((x, i) =>
       `<span class="wk${i ? '' : ' first'}"><i style="--h:${nil(x.rain_48h_mm) ? 3 : Math.round(3 + 21 * Math.min(1, x.rain_48h_mm / 40))}px"></i><b>${day(x.date)}</b></span>`).join('')}</span></span>`; }
   if (ORDER[level(s)] === undefined) return '';
@@ -2619,7 +2619,7 @@ const week = s => {
 // A row's second line, where there is no level: the rain, which is what there is to go by.
 const rainMeta = s => { if (daily(s) || !s.days || !s.days.length) return '';
   const x = (VIEW.day && s.days.find(y => y.date === VIEW.day)) || s.days[0];
-  return x && !nil(x.rain_48h_mm) ? `${Math.round(x.rain_48h_mm)} mm of rain in 48 h` : ''; };
+  return x && !nil(x.rain_48h_mm) ? `${Math.round(x.rain_48h_mm)} mm of rain in the 2 days to midday` : ''; };
 // Under a plain level, the rain in the 48 hours to midday today as a sentence: with no overflow to
 // forecast, rain is what there is to go by (it washes in runoff). Empty without a figure.
 const rainSaid = s => { const x = (s.days || [])[0], v = x ? x.rain_48h_mm : null; if (nil(v)) return '';
@@ -2952,7 +2952,7 @@ const dayWx = (d, x, on) => { const w = ((d.weather || {}).days || []).find(y =>
   const rain = on && !nil(x.rain_48h_mm) ? fmt(x.rain_48h_mm, x.rain_48h_mm < 1 && x.rain_48h_mm > 0 ? 1 : 0) : null;
   if (rain === null && t === null) return '<span class="dx"></span>';
   return `<span class="dx">${on ? `<span aria-hidden="true">${rain === null ? '' : `${rain}&nbsp;mm`}</span>` : ''}<span aria-hidden="true">${t === null ? '' : `${t}°`}</span>`
-    + `<span class="sr">${[rain === null ? '' : `Rain ${rain} mm in the 48 hours to midday.`, t === null ? '' : `Air high ${t} °C.`].filter(Boolean).join(' ')}</span></span>`; };
+    + `<span class="sr">${[rain === null ? '' : `Rain ${rain} mm in the 2 days to midday.`, t === null ? '' : `Air high ${t} °C.`].filter(Boolean).join(' ')}</span></span>`; };
 // A key over the columns, since the bar and the figures carry no words of their own (outside review, 31 Oct 2026):
 // the bar's scale, ending over the bar (too narrow on a phone for its own words), and what the two figures are. Only the columns some row fills. Hidden from screen readers,
 // which hear each row as a sentence instead: the visible words are hidden and said in full ("Today, Saturday
@@ -2969,7 +2969,7 @@ const dayRows = d => { const on = daily(d), past = (d.past || []).slice(-1), sho
     // The row before today is Yesterday only when it was: a forecast days old greys its last row under its own date.
     const yday = gone && x.date === addDays(today(), -1);
     const when = yday ? 'Yesterday' : (x.date === today() ? 'Today, ' : '') + new Date(x.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-    const said = `${when}: ${on ? (lv ? `${band ? 'forecast ' : ''}${lv} risk.` : 'no forecast.') : rain === null ? 'no rain forecast.' : `${Math.round(rain)} mm of rain in the 48 hours to midday.`}${sub ? ` Sewage spills: ${esc(sub)}.` : ''}`;
+    const said = `${when}: ${on ? (lv ? `${band ? 'forecast ' : ''}${lv} risk.` : 'no forecast.') : rain === null ? 'no rain forecast.' : `${Math.round(rain)} mm of rain in the 2 days to midday.`}${sub ? ` Sewage spills: ${esc(sub)}.` : ''}`;
     return `<${tag} class="drow ${on ? (lv ? tone(lv) : 'na') : 'rain'}${gone ? ' past' : ''}"${attrs}><span class="sr">${said}</span><span class="d" aria-hidden="true">${yday ? 'Yesterday' : shortDay(x.date)}</span>`
       + `<span class="l" aria-hidden="true">${on ? (lv ? cap(lv) : 'No data') : rain === null ? '–' : Math.round(rain) + ' mm'}`
       // A poor rating keeps every day at high risk or more: the day's own sewage spill forecast under it, so it is seen apart.
@@ -3185,7 +3185,7 @@ function facts(d, iso = null) {
   const rt = riverTile(d.river_state); if (rt) out.push(rt);
   if (!d.error && total && x0 && !nil(x0.rain_48h_mm)) { const wet = d.days.slice(0, 5).reduce((p, q) => (q.rain_48h_mm || 0) > (p.rain_48h_mm || 0) ? q : p);
     out.push({ icon: ICON.rain, label: 'Rain here', fig: Math.round(x0.rain_48h_mm), unit: 'mm', vis: rainCols(d, x0.date),
-      say: `In the 48&nbsp;h to midday ${first ? 'today' : dayName(x0.date)}.${first && wet !== x0 && wet.rain_48h_mm >= 1 ? ` The most ahead: ${Math.round(wet.rain_48h_mm)}&nbsp;mm in the 48&nbsp;h to midday ${dayName(wet.date)}.` : ''}` }); }
+      say: `In the 2&nbsp;days to midday ${first ? 'today' : dayName(x0.date)}.${first && wet !== x0 && wet.rain_48h_mm >= 1 ? ` The most ahead: ${Math.round(wet.rain_48h_mm)}&nbsp;mm in the 2&nbsp;days to midday ${dayName(wet.date)}.` : ''}` }); }
   const wt = waterTile(d.water_temp, d.water_temp_est, d.kind, d.water_temp_est_missing); if (wt) out.push(wt);
   const sn = d.kind === 'river' && d.sonde ? sondeTile(d.sonde) : null; if (sn) out.push(sn);   // measured, under Latest readings
   const wx = weatherOn(d, first || !x0 ? today() : x0.date);
@@ -3537,7 +3537,7 @@ async function shareImage(d) {
     g.fillStyle = v('--muted'); g.font = `600 28px ${F}`; g.fillText(r, lx + cw / 2, y + 200); g.textAlign = 'left'; });
   if (days.length) y += 230 + 40;
   g.fillStyle = v('--muted'); g.font = `500 28px ${F}`;
-  if (days.length) y = wrapText(g, (pct ? 'Pollution risk each day, and the chance a water sample would show E. coli over 900 per 100 ml' : on ? 'Pollution risk each day, and rain in the 48 h to midday' : 'Rain in the 48 h to midday') + '.', 60, y, W - 120, 38);
+  if (days.length) y = wrapText(g, (pct ? 'Pollution risk each day, and the chance a water sample would show E. coli over 900 per 100 ml' : on ? 'Pollution risk each day, and rain in the 2 days to midday' : 'Rain in the 2 days to midday') + '.', 60, y, W - 120, 38);
   y = wrapText(g, `Forecast issued ${new Date(DATA.generated_at).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. A pollution risk forecast, not a water test: check the signs at the water.`, 60, y + 16, W - 120, 38);
   // Cut the canvas to its content, then the address along the bottom.
   const out = document.createElement('canvas'); out.width = W; out.height = Math.min(H, Math.max(900, Math.round(y + 120)));
@@ -3595,7 +3595,7 @@ function dayDetail(d, x) {
       + ` Sewage spill risk <b>${i > 0 && i < 0.5 ? 'under 1' : Math.round(i)}</b> of 100, after travel time, die-off and dilution. <a href="#about-exposure">What this counts</a>`
       + dayOverflows(d, j), tileLine(d, 'spill', x.date))); }
   rows.push(water(d, [x]));
-  if (!nil(x.rain_48h_mm)) rows.push(factorRow('Rain here', null, `${Math.round(x.rain_48h_mm)} mm`, 'In the 48 hours to midday.'));
+  if (!nil(x.rain_48h_mm)) rows.push(factorRow('Rain here', null, `${Math.round(x.rain_48h_mm)} mm`, 'In the 2 days to midday.'));
   rows.push(weatherRow(d, x.date));
   rows.push(howSure(d, j));
   return `<div class="dd-head"><h3 class="dd-t">${when}</h3><button type="button" class="linkbtn" id="day-close">Close<span class="sr"> ${when}</span></button></div>`
@@ -5899,7 +5899,7 @@ function tech(d) {
 // view has none (levels.js, ECOLI_OFF), and the note says they are experimental.
 function dayTable(d, total, isLake, scope) {
   let h = `<details class="tile fold" id="day-table"><summary><span class="t-lab">${ICON.table}<span>Day-by-day numbers</span></span></summary>`
-    + `<table><tr><th>Day</th><th class="num">Sewage spill risk</th><th>Risk</th><th class="num">E.&nbsp;coli estimate</th><th class="num">Rain 48&nbsp;h</th></tr>`;
+    + `<table><tr><th>Day</th><th class="num">Sewage spill risk</th><th>Risk</th><th class="num">E.&nbsp;coli estimate</th><th class="num">Rain, 2&nbsp;days</th></tr>`;
   let anyNoData = false, anyOffSeason = false;
   for (const day of d.days) {
     const noData = !hasData(day); anyNoData = anyNoData || noData;
@@ -5928,7 +5928,7 @@ function dayTable(d, total, isLake, scope) {
   if (!isLake && total) notes.push(ecoliNotes(d, ecoliCheck(), d.days[0]).slice(1).join(' '));   // how it has done on live samples, and in Wales
   if (anyNoData) notes.push(`<b>No data</b>: the rainfall forecast for that day did not arrive; no figure is shown rather than one computed as if it were dry.`);
   if (notes.length) h += `<div class="small muted msg">${notes.join(' ')}</div>`;
-  return h + `<p class="small muted msg"><b>Sewage spill risk</b>: a 0–100 score for sewage from upstream reaching the spot, from Open-Meteo rainfall through a spill model trained on 743,735 United Utilities discharge events (2023–25) and verified on a held-out year, then travel time, die-off and dilution. Not a probability. <b>E. coli estimate</b>: the estimated chance that a midday sample would show over 900 E. coli per 100 ml, from rain at the spot in the 48 h to midday, the sewage spill risk, and season. Daily resolution. <a href="#levels">What the levels mean</a> · <a href="verification.html">How accurate is it?</a></p></details>`;
+  return h + `<p class="small muted msg"><b>Sewage spill risk</b>: a 0–100 score for sewage from upstream reaching the spot, from Open-Meteo rainfall through a spill model trained on 743,735 United Utilities discharge events (2023–25) and verified on a held-out year, then travel time, die-off and dilution. Not a probability. <b>E. coli estimate</b>: the estimated chance that a midday sample would show over 900 E. coli per 100 ml, from rain at the spot in the 2 days to midday, the sewage spill risk, and season. Daily resolution. <a href="#levels">What the levels mean</a> · <a href="verification.html">How accurate is it?</a></p></details>`;
 }
 // Where the risk comes from, in words a swimmer reads before the list of overflows: the overflow it
 // comes from, or how many it is spread over; and, after a spill, when right now's risk should be
@@ -6294,7 +6294,7 @@ function conditionsSummary(d) {
   const level = !lv ? cell(lake ? 'Lake level' : 'River level', '–', 'No gauge here', '', '', past)
     : lv.fig === '–' ? cell(lv.label || 'River level', '–', 'No current reading', '', [lv.say, lv.more].filter(Boolean).join(' '), past)
     : cell(lv.label || 'River level', `${lv.fig}&nbsp;m`, [lv.word, rs && rs.station ? `${esc(rs.station)}, ${at}` : ''].filter(Boolean).join(' · '), lv.vis || '', [lv.say, lv.more].filter(Boolean).join(' '), past);
-  const rain = x0 && !nil(x0.rain_48h_mm) ? cell('Rain here', `${fmt(x0.rain_48h_mm, x0.rain_48h_mm < 1 && x0.rain_48h_mm > 0 ? 1 : 0)}&nbsp;mm`, 'In the 48 hours to midday today') : '';
+  const rain = x0 && !nil(x0.rain_48h_mm) ? cell('Rain here', `${fmt(x0.rain_48h_mm, x0.rain_48h_mm < 1 && x0.rain_48h_mm > 0 ? 1 : 0)}&nbsp;mm`, 'In the 2 days to midday today') : '';
   const air = wx && !nil(wx.tmax) ? cell('Air today', `${wx.tmax}°`, `High${wx.sunrise && wx.sunset ? ` · light ${esc(wx.sunrise)} to ${esc(wx.sunset)}` : ''}`) : '';
   return `<section class="cond" aria-labelledby="conditions-h"><h2 class="sr" id="conditions-h">Conditions at the spot</h2>${water}${level}${rain}${air}</section>`;
 }

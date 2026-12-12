@@ -115,7 +115,7 @@ const Organisers = (() => {
       if (band && R.ecoliUntested(x)) rows.push(row('Water quality', esc(R.ECOLI_OFF_SAID)));
       else if (band) rows.push(row('Water quality', `Chance a water sample would show E. coli over 900 per 100 ml: <b>${Math.round(x.p_ecoli_gt900 * 100)}%</b>. ${cap(band)} risk.`));
       else if ((s.location || {}).mode === 'lake') rows.push(row('Water quality', 'Not estimated: the E. coli model showed no skill on lakes.'));
-      if (!nil(x.rain_48h_mm)) rows.push(row('Rain here', `${Math.round(x.rain_48h_mm)} mm in the 48 hours to midday.`));
+      if (!nil(x.rain_48h_mm)) rows.push(row('Rain here', `${Math.round(x.rain_48h_mm)} mm in the 2 days to midday.`));
     } else if (R.daily(s)) rows.push(row('Sewage spills upstream', 'No forecast for this day in this update.'));
     if (s.algae && /algae/.test(head)) rows.push(row('Algae at the last check', `The Environment Agency's sampler saw ${esc(s.algae.phrase)} on ${esc(s.algae.date)}. Some algae are toxic; the check cannot tell which.`));
     rows.push(rating(s, iso));

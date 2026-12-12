@@ -216,7 +216,7 @@ function daysAhead(s, iso) {
   if (s.kind !== 'river' || !w || !Array.isArray(w.days) || typeof w.give_or_take_c !== 'number') return null;
   return w.days.find(d => d.date === iso && typeof d.temp_c === 'number') || null;
 }
-// A day's rain in the 48 hours to midday, as the answer and the picture both say it.
+// A day's rain in the 2 days to midday, as the answer and the picture both say it.
 const rainSaid = mm => `${num(mm, mm < 1 ? 1 : 0)} mm`;
 // The answer for one day at one place: every line the opening of a place's page shows. `iso` is a date the forecast
 // covers; a place with no daily forecast has one level for every day, and its date still sets the conditions.
@@ -267,7 +267,7 @@ function answer(s, iso, data, nowMs) {
     if (trialWords(s)) out.notes.push(trialWords(s));
   }
   const x = (s.days || []).find(d => d.date === iso), w = ((s.weather || {}).days || []).find(d => d.date === iso);
-  if (x && !isNil(x.rain_48h_mm)) out.conditions.push({ k: 'Rain', v: rainSaid(x.rain_48h_mm), note: 'in the 48 hours to midday' });
+  if (x && !isNil(x.rain_48h_mm)) out.conditions.push({ k: 'Rain', v: rainSaid(x.rain_48h_mm), note: 'in the 2 days to midday' });
   if (w) out.conditions.push({ k: 'Air', v: `${w.tmax}°`, note: `high; wind ${w.wind_kmh} km/h` }, { k: 'Daylight', v: `${w.sunrise} to ${w.sunset}`, note: '' });
   // Thunder and a high UV from the same daily figures, and at a lake which shore the day's wind falls on (levels.js).
   for (const c of [thunderSaid(w), uvSaid(w)]) if (c) out.conditions.push(c);
@@ -301,7 +301,7 @@ function answer(s, iso, data, nowMs) {
 // Under each day the rain, never the E. coli estimate: the earlier picture showed its percentage in the tested season
 // only, and that is not carried. A place with no daily forecast has no level on any day, only its rain. The site's
 // host and the place's address are added where it is drawn.
-const PICTURE_DAYS = 'Pollution risk each day, and rain in the 48 h to midday.', PICTURE_RAIN = 'Rain in the 48 h to midday.';
+const PICTURE_DAYS = 'Pollution risk each day, and rain in the 2 days to midday.', PICTURE_RAIN = 'Rain in the 2 days to midday.';
 const PICTURE_NOT = 'A pollution risk forecast, not a water test: check the signs at the water.';
 // Which of the page's colours a level takes: "--k-<tone>" for its words, "--<tone>" for its mark.
 const toneOf = l => ORDER[l] !== undefined ? l.replace(' ', '') : plainLevel(l) ? 'clear' : 'na';
@@ -517,11 +517,17 @@ function countedSaid(s, listed) {
 
 // ------------------------------------------------------------------------------------------------ elsewhere: other places on a day
 // One row for a place in a list, on one day: its level then, its five days as marks, and its distance from a point.
+// Each mark carries its day in words for a screen reader ("Sunday: moderate risk", "Monday: no forecast"), as a
+// place's day strip says them (dayTabs). A day's name is worked out once a day: toLocaleDateString makes a new
+// formatter on each call, and placeRow runs for every place on every day (705 rows took 43 ms, not 2 ms, without it).
+const markDays = new Map();
+const markDay = iso => { const k = `${today()} ${iso}`; if (!markDays.has(k)) markDays.set(k, capFirst(dayNm(iso))); return markDays.get(k); };
 function placeRow(p, iso, from = null, data = null) {
   const l = dayLevel(p, iso), o = official(p), km = from ? kmBetween(from, p) : null;
   return { id: p.id, name: p.name, water: p.river && !fold(p.name).includes(fold(p.river)) ? p.river : '', area: p.area || '', km,
     said: km === null ? '' : milesSaid(km, compass(from, p)), level: l, words: levelWords(l), cls: cls(l), notice: o ? o.brief : '', restricts: !!(o && o.restricts),
-    week: daily(p) ? dayRows(p).map(r => ({ date: r.date, cls: cls(r.level || NO_FORECAST), on: r.date === iso })) : [],
+    week: daily(p) ? dayRows(p).map(r => ({ date: r.date, cls: cls(r.level || NO_FORECAST), on: r.date === iso,
+      said: `${markDay(r.date)}: ${r.level ? `${r.level} risk` : 'no forecast'}` })) : [],
     group: o && o.restricts ? 'advice' : ORDER[l] === undefined ? 'plain' : l === 'low' ? 'low' : 'raised' };
 }
 // Other listed places from a point, on one day, in four groups that are never mixed: low risk that day (nearest
