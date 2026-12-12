@@ -7033,3 +7033,47 @@ for Ethan, each with a suggested sentence.
 Not changed, for Ethan: every water page says "SwimSignal makes no forecast for this water", which is false at those
 three Scottish waters while the trial forecasts them; and a place's E. coli row says "Tested only for May to
 September" (`preview/model.js`) beside the winter test.
+
+## A water's page that is a trial place links its forecast (11 December 2026)
+
+Three of the 906 water pages said "SwimSignal makes no forecast for this water" about a water the Scotland trial does
+forecast: Dores (`sepa-200305`), Loch Morlich (`sepa-366986`) and Luss Bay (`sepa-125079`). Each is a trial place under
+SEPA's own id (`spots-scotland.csv`, source "sepa"). The water pages never looked at the forecast places except to
+list the nearest by distance, so their opening was the same sentence everywhere, and Nearby listed the water's own
+place as "under a mile north". PR #933's audit found it. Code: `water_pages.forecast_place` and `water_pages.opening`,
+used by the prose page and the tiles; `water_cards.foot`.
+
+- **Matched by id, not by distance (new).** A place matches a water when its id is the water's (or `bw-` and it, an
+  English bathing water's place id). From the published directories and `spots.json` of 11 December 23:25, the next
+  nearest place to any water is 1.8 km away: the River Dart at Dartington, above the Dart Estuary's Steamer Quay, a
+  different water. England's directory holds only its coast and estuaries, and none is a forecast place, so no English
+  page changes.
+- **The opening (new words, the trial's decided sentence kept).** The dateline ends "trial forecast by SwimSignal" in
+  place of "not forecast by SwimSignal". Then: "SwimSignal forecasts this water. The pollution risk for the next five
+  days is on its page, Dores, Loch Ness [linked]. SwimSignal's Scottish places are a trial: checked on Scottish Water's
+  past records, not yet confirmed on live data. A forecast, not a water test." The trial sentence is the coverage
+  page's (**already decided**: "The coverage and method pages agree with the site", 1 December). The paragraph about
+  the source's lines follows unchanged, less its first sentence: they are still SEPA's, and none of them is a forecast.
+- **No level** (**already decided**: "A bathing water's page says what is nearby", 4 December). The page is written once a
+  build and a level changes by the day, so the place is named and linked, never given a level or a colour.
+- **Nearby leaves out the water's own place (new).** The opening links it. At Dores, with no other place within 25
+  miles, Nearby keeps the map link alone.
+- **The share picture's foot (new words).** "SwimSignal forecasts this water as a trial. Check the official page and
+  the signs." in place of "SwimSignal makes no forecast for this water. ...", read from the page's dateline, so the two
+  cannot differ. The usual foot is not part of a card's hash, so the other 903 cards keep their address and are not
+  drawn again.
+- **The map and the search show the three as their places (new).** The app reads `water/index.json` less any water
+  that is a forecast place (`model.js`, `outsideWaters`, the same rule). So no ring is drawn for them, and no ring card
+  can say "not forecast by SwimSignal". They are not in any list headed "Bathing waters SwimSignal does not forecast"
+  (the search, near you, near a town, near a place). The map's line says 903 bathing waters outside the forecast, not
+  906. A search for "Dores", "Loch Morlich" or "Luss Bay" still finds the place, linked to its page, which carries the
+  trial's words. The ring card's wording and the rows' wording are unchanged: rows carry no trial label anywhere.
+
+**Counted** from the published directories and `spots.json` (11 December 23:25), all 906 pages written by main and by
+this branch on the same clock: pages saying there is no forecast while a forecast place has the water's id, 3 before
+(Dores, Loch Morlich, Luss Bay) and 0 after. The other 903 pages and cards are byte-identical. In the app, on the
+published `water/index.json`: rings drawn for a forecast place 3 before, 0 after; searches by those three names listing
+the water as not forecast 3 before, 0 after; lists within 15 miles of each place listing it 3 before, 0 after.
+`tests/test_water_pages.py`, `tests/site_preview.test.cjs`. **Not changed:** the description for search engines still
+ends "Not a forecast." (decided 4 December), about the facts it lists. **Not checked:** the pages and the map in a
+browser, Safari, a screen reader.
