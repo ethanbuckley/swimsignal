@@ -173,7 +173,7 @@ function evmapModel(d, trace, up, nowMs, generatedAt) {
   const rs = d.river_state, gx = rs && Number.isFinite(rs.station_lat) && Number.isFinite(rs.station_lon) ? { lat: rs.station_lat, lon: rs.station_lon } : null;
   if (rs && rs.station) items.push({ id: 'gauge', kind: 'gauge', mark: rs.stale ? 'dark' : 'live', what: `River level at ${evmapEsc(rs.station)}`, ...(gx || {}),
     say: `${rs.stale ? 'No current reading.' : `${Number(rs.level_m).toFixed(2)}&nbsp;m${rs.label ? `, ${evmapEsc({ low: 'low water', normal: 'its usual level', high: 'high water', 'very high': 'very high water' }[rs.label] || rs.label)}` : ''}.`} A river level, not part of the pollution level.`,
-    src: 'The Environment Agency\'s real-time river levels', at: rs.observed_at || null, age: rs.observed_at ? E.evidenceAge(rs.observed_at, nowMs) : 'No reading',
+    src: rs.source === 'SEPA' ? 'SEPA\'s river and loch levels' : 'The Environment Agency\'s real-time river levels', at: rs.observed_at || null, age: rs.observed_at ? E.evidenceAge(rs.observed_at, nowMs) : 'No reading',
     rel: `${evmapKm(rs.distance_km)} away in a straight line${rs.same_river === false ? ', on a different watercourse' : rs.same_river ? ', on the same river' : ''}.`
       + (gx ? '' : ' Not drawn: this update gives its distance, not its place.'), gap: !!rs.stale });
   else gaps.push({ id: 'gauge', kind: 'gauge', mark: 'nofeed', what: 'No river gauge', say: 'No Environment Agency river gauge with a reading within 15&nbsp;km.', src: '', at: null, age: '', rel: '', gap: true });

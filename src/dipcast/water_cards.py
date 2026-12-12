@@ -5,7 +5,7 @@ The card says what the page's own tiles say, read from the page's HTML (water_ti
 water's name, where it is, and two tiles. For a beach, the sea or water temperature and the next high water where the
 page has them; else the bathing water rating and the last sample. Each figure keeps its date and its own caveat line,
 since a preview is kept for days. No level, no colour, no verdict: SwimSignal forecasts none of these waters, and the
-foot says so. Drawn with the place cards' faces, colours and header (cards.py, draw_spot).
+foot says so; at the three the Scotland trial forecasts under their own ids, the foot says that instead (foot). Drawn with the place cards' faces, colours and header (cards.py, draw_spot).
 
 Speed: drawing all 906 takes seconds, and a card is drawn only when its words change. Each card's words are hashed;
 a card already drawn for the same words, in `cache`, is copied, not drawn again. The hash goes on the picture's address
@@ -30,6 +30,10 @@ FOLDER = "cards/water"
 WANTED = ("sea", "tide-times", "rating", "samples")
 SHOWN = 2
 FOOT = "SwimSignal makes no forecast for this water. Check the official page and the signs."
+# A water that is a forecast place (water_pages.forecast_place: the Scotland trial's three SEPA waters, 11 December
+# 2026). No level: a preview is kept for days.
+TRIAL_FOOT = "SwimSignal forecasts this water as a trial. Check the official page and the signs."
+FORECAST_FOOT = "SwimSignal forecasts this water. Check the official page and the signs."
 TILE = re.compile(r'<section class="wt" id="([^"]+)"[^>]*><h2 class="wt-name">(.*?)</h2><p class="wt-face">(.*?)</p>', re.S)
 TAG = re.compile(r"<[^>]+>")
 VERSION = "1"   # drawn differently: change it, and every card is drawn again
@@ -44,16 +48,26 @@ def _text(html: str) -> str:
     return re.sub(r"\s+", " ", unescape(TAG.sub("", html))).strip()
 
 
-@lru_cache(maxsize=1)
-def _base():
-    """The paper, the header and the foot, the same on every card: drawn once a build, copied for each."""
+def foot(page_html: str) -> str:
+    """The card's foot, from the page's dateline (water_pages.opening): no forecast, or the forecast place that is
+    this water, a trial one in Scotland."""
+    if f"· {water_pages.TRIAL_FORECAST}</p>" in page_html:
+        return TRIAL_FOOT
+    if f"· {water_pages.FORECAST}</p>" in page_html:
+        return FORECAST_FOOT
+    return FOOT
+
+
+@lru_cache(maxsize=3)
+def _base(foot_: str = FOOT):
+    """The paper, the header and the foot, the same on every card with that foot: drawn once a build, copied for each."""
     from PIL import Image, ImageDraw
 
     w, h = cards.SHARE_SIZE
     img = Image.new("RGB", (w, h), cards.PAPER)
     d = ImageDraw.Draw(img)
     top = cards.header(img, d, w, 104) + 20
-    return img, top, cards.footer(d, w, h, [FOOT])
+    return img, top, cards.footer(d, w, h, [foot_])
 
 
 def facts(page_html: str) -> list[dict]:
@@ -77,14 +91,16 @@ def where_said(nation: str, site: dict) -> str:
     return f"{kind} in {water_pages.NATIONS[nation]['place']}"
 
 
-def alt(name: str, where: str, shown: list[dict]) -> str:
+def alt(name: str, where: str, shown: list[dict], foot_: str = FOOT) -> str:
     said = " ".join(f"{t['name']}: {t['fig']}{' ' + t['small'] if t['small'] else ''}. {t['say']}" for t in shown)
-    return f"{name}. {where}. {said} {FOOT}".replace("  ", " ").strip()
+    return f"{name}. {where}. {said} {foot_}".replace("  ", " ").strip()
 
 
-def key(name: str, where: str, shown: list[dict]) -> str:
-    """The hash of everything the card draws."""
-    return hashlib.sha256(json.dumps([VERSION, name, where, shown], ensure_ascii=False).encode()).hexdigest()[:12]
+def key(name: str, where: str, shown: list[dict], foot_: str = FOOT) -> str:
+    """The hash of everything the card draws. The usual foot is left out, so the cards that have it kept their hash
+    when the other feet came in (11 December 2026) and are not drawn again."""
+    words = [VERSION, name, where, shown, *([foot_] if foot_ != FOOT else [])]
+    return hashlib.sha256(json.dumps(words, ensure_ascii=False).encode()).hexdigest()[:12]
 
 
 def _say_lines(draw, say: str, f, width: int, most: int) -> list[str]:
@@ -103,13 +119,13 @@ def _say_lines(draw, say: str, f, width: int, most: int) -> list[str]:
     return [*lines[:-1], lines[-1].rstrip(".,;:") + "…"]
 
 
-def draw(name: str, where: str, shown: list[dict]):
+def draw(name: str, where: str, shown: list[dict], foot_: str = FOOT):
     """The card as a Pillow image: the header, the name (a size smaller before a third line), where it is, then the
     tiles side by side, each its name, its figure and its line, then the foot."""
     from PIL import ImageDraw
 
     m, width = cards.M, cards.SHARE_SIZE[0] - 2 * cards.M
-    base, top, foot_top = _base()
+    base, top, foot_top = _base(foot_)
     img = base.copy()
     d = ImageDraw.Draw(img)
     where_f = cards.font("sans", 30, 400)
@@ -167,8 +183,8 @@ def write(site: Path, nation: str, water: dict, page_html: str, cache: Path | No
     `may_draw` is False (the build's time for drawing is spent: the page keeps the shared picture until a later
     build draws it)."""
     name, where = water["name"], where_said(nation, water)
-    shown = facts(page_html)
-    k = key(name, where, shown)
+    shown, foot_ = facts(page_html), foot(page_html)
+    k = key(name, where, shown, foot_)
     out = site / FOLDER / f"{water['id']}.png"
     kept = cache / f"{water['id']}-{k}.png" if cache else None
     drawn = not (kept and kept.exists())
@@ -178,13 +194,13 @@ def write(site: Path, nation: str, water: dict, page_html: str, cache: Path | No
     if not drawn:
         shutil.copyfile(kept, out)
     else:
-        save(draw(name, where, shown), out)
+        save(draw(name, where, shown, foot_), out)
         if kept:
             kept.parent.mkdir(parents=True, exist_ok=True)
             for old in kept.parent.glob(f"{water['id']}-*.png"):   # one kept card a water
                 old.unlink()
             shutil.copyfile(out, kept)
-    return f"{FOLDER}/{water['id']}.png?v={k}", alt(name, where, shown), drawn
+    return f"{FOLDER}/{water['id']}.png?v={k}", alt(name, where, shown, foot_), drawn
 
 
 def with_card(page_html: str, root: str, src: str, alt_text: str) -> str:

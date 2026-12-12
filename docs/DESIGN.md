@@ -6808,3 +6808,307 @@ Not established: whether the retry would have run, or worked, at 23:11 on 10 Dec
 between the two, the directories' failure was the second in a row and the outage rule would have held the retry. Had
 it run and worked, those 40 cells would have stayed under 30 hours old through the held builds of 01:28 to 10:39.
 `tests/test_water_temp_estimate.py`.
+
+## The Research Lab from the pages that ask its questions (11 December 2026)
+
+Ethan asked for the Lab to be joined to the site much better. Before this, of the prose pages in the sitemap, only
+Research and data listed the exhibits, Accuracy linked exhibit 3 and the satellite lakes page linked exhibit 1 for a
+chosen lake. A place's page and a beach's water page already carry the exhibits that hold their own result
+("The Research Lab on a place's page", "The Research Lab on a beach's page", above); they are unchanged. So are the
+overflow pages and the Lab's exhibits.
+
+Each new link is one plain line, or one sentence added to a paragraph, saying what the exhibit shows. No figure is
+written into a link, so none goes stale. 17 links on 10 pages:
+
+- **Accuracy: exhibits 7, 8 and 10 beside exhibit 3** (**reversing** "Not on Accuracy" in "The Research Lab on a
+  beach's page, exhibit 10", earlier today, which kept Accuracy to one exhibit). Why: Ethan's ask, and Accuracy is
+  where a reader asks how the estimate did on samples it never saw. 7 is the river tests (summer and winter), 8 the
+  lake test, 10 the beach rain test. The four are routes, two to a row from 541 px, one on a phone, with the E. coli
+  scores where exhibit 3 already was (**already decided**, 5 November: the exhibit sits with the E. coli scores).
+- **Method** (**new**): exhibit 2 under "Which overflows reach the spot", exhibit 6 under "Each overflow's weight"
+  (said as the model's own accounting, not a measurement), and exhibits 3, 7 and 8 at the end of Test 3. Both
+  overflow lines say "in England", as exhibits 2 and 6 do ("The prose pages and the Lab, checked against each
+  other").
+- **E. coli samples** (**new**): exhibit 3 under "How the hindsight estimate was made" (both read the same
+  `ecoli_evidence` file), exhibit 10 under the coast, Wales and Ireland section.
+- **About** (**new**): one sentence after the winter test's, naming exhibit 7. The test's own sentence is unchanged
+  (`tests/test_prose_polish.py` holds it).
+- **Satellite lake observations** (**new**): exhibit 9 after "the Environment Agency's own checks are on each spot's
+  page", with "A check is what the sampler saw, not a toxin test."
+- **Sampling planner and Sampling partners** (**new**): exhibit 5, the same gaps on a map, place by place.
+- **For organisations and For event organisers** (**new**): exhibit 2 where each says the spot lists the overflows
+  upstream ("Are there CSOs upstream?" and the checklist's "Know what drains into the water"). For organisations links
+  each tool once ("For organisations and Sampling partners on the wide frame"); this is the page's only Lab link.
+- **Bathing water ratings** (**new**): exhibit 10 after "A rating describes past seasons", for a beach: how often its
+  past samples were over 500 E. coli after rain and after dry days.
+- **Not added.** Coverage keeps its official links only (**already decided**, "The foot, the menus and the pages,
+  cut", 8 December). Lake temperatures: exhibit 9 reads the week's weather, not the water's measured temperature, so
+  it does not answer that page's question. Spill durations and "Overflow records to check": no exhibit answers how long
+  a spill lasted or which record to check. Exhibit 4 covers two places and is on both places' pages.
+
+`tests/test_lab_build.py` holds each page's links; `tests/site_verification.test.cjs` holds the four routes on
+Accuracy. Checked: a scratch copy of the nine changed pages (Accuracy with the live `verification.json` of 11
+December) and the Lab, every new link answering 200, Accuracy's routes at 375 px and 1,440 px with no sideways scroll.
+Not checked: a full site build, the ratings page as built, Safari, a screen reader.
+
+## An overflow's page in a search result (11 December 2026)
+
+The same change as "A water's page in a search result" for the 1,414 overflow pages (`overflow_record.title`,
+`description`, `structured_data`, `water_said`). Only the head changes: the title, the description, the share tags that
+repeat them, and new structured data. The page's body is unchanged (all 1,414 `<main>` blocks compared byte for byte).
+
+- **The title: the place and its water, then "storm overflow", then the id** (**new**; the 31 October section records
+  the body only). "Cuddington, River Thame: sewage works storm overflow (TWL00146)"; where the name and water would
+  pass 60 characters, the water goes: "Hope And Anchor Wye St. Ross-On-Wye: storm overflow (DCW00063)", which was
+  "Hope And Anchor Wye St. Ross-On-Wye storm overflow (DCW00063)". The place and kind come from the plain name the
+  page heads with (**already decided**, 31 October), with "storm" added where the kind lacks it: the annual returns
+  list every one as a storm overflow (asset types "SO on sewer network", "Storm tank at WwTW" and so on). The heading on
+  the page keeps the plain name. The water is named only when the words before the id stay within 60 characters; the id
+  may run past what a result shows, and a search for it still finds the page. An overflow with no name is its company's.
+- **The water only where the company names it plainly** (**new**). The receiving water in the feed's row, else the
+  return's, cleaned of "(S)", "VIA SWS" and Anglian's "NT", and named only when what is left is a plain name ("River
+  Rea", "Cockhaise Brook", "Grasmere Lake", or "a tributary of the River Tame" in the description). 782 distinct
+  spellings: "DITCH TRIB OF RIVER GREAT OUSE", "MEDWAY AT WEIR WOOD" and "Groundwater" give no water, and the page's own
+  row still shows them as written.
+- **The description leads with the latest year's count** (**new**). "2025 annual return: 56 spills, 274 hours, from
+  Dŵr Cymru Welsh Water's monitor. Storm overflow on the River Wye, upstream of River Wye, Symonds Yat." A spill count
+  and its hours are the monitor's, as the return gives them: not a measurement of pollution, never "safe" (**already
+  decided**, 31 October, "Words"). A monitor that worked under 90% of the year says so beside its count. Missing is
+  never none: no return under the id says "No Wessex Water annual return is filed under WSX10000, so no yearly spill
+  count."; a return with no count says so and gives the last year that has one where it fits. Within 155 characters,
+  the least wanted goes first: that earlier year, then the words "annual return", then the water, then the spot's name
+  for the number of spots. The count, its year and the company stay.
+- **Structured data** (**new**): a schema.org `Place` for the overflow (name, the EA id as `identifier`, "A Dŵr Cymru
+  Welsh Water storm overflow on the River Wye." and its position from the feed's row) and a `WebPage` about it with the
+  description and the build's time as `dateModified`. No count in the Place: the counts sit in the page's description,
+  each with its year.
+- **Unchanged:** the body, the canonical address, the shared preview picture, the sitemap.
+
+Counted over all 1,414 pages written from the committed returns and the live site's `data/upstream/` of 10 December:
+
+| | Before | After |
+| --- | --- | --- |
+| Description with the overflow's own count and year | 0 | 1,365 (1,363 the latest year, 2 an earlier one) |
+| Description saying no return is filed under the id | 0 | 36 |
+| Description saying the latest return has no count | 0 | 15 |
+| Description giving the monitor's uptime (under 90%) | 0 | 79 |
+| Description naming the water | 0 | 927 |
+| Description naming the nearest swim spot | 0 | 1,305 |
+| Description over 155 characters | 1,414 (longest 239) | 0 (longest 155) |
+| Title with "storm" and "overflow" | 584 | 1,413 (one emergency overflow) |
+| Title naming the water | 0 | 930 |
+| Title over 60 characters with the id | 64 | 698 |
+| Title over 60 characters before the id | 1 | 25 |
+| Structured data with position, description and date | 0 | 1,414 |
+
+`tests/test_overflow_pages.py`. Not checked: how Google shows them, which only a recrawl and Search Console can tell;
+that every cleaned water name is the water the overflow discharges to, beyond the company's own words.
+
+## The summer river figure at seven places, built switched off (11 December 2026)
+
+Candidate C1 ([WATER-TEMP-SUMMER-2026-12](WATER-TEMP-SUMMER-2026-12.md), section "C1 at the spots that are an EA
+point"): today's river water temperature from May to September, less the Environment Agency sampling point's own past
+error, at the 7 river places that are that sampling point. Built behind `DIPCAST_WATER_TEMP_C1=1`, which is off. **No
+page changes while it is off**; the build's output was checked equal to main's.
+
+- **If Ethan switches it on, the number changes and the words do not (already decided, #492, and "Water temperature").**
+  "About 17 °C" with "An estimate, typically within 2 °C." C1's own held-out test keeps that claim true (9 in 10 within
+  2.06 °C). At Ilkley the figure goes up by 1 or 2 °C. No new wording is proposed, and nothing says the figure was
+  corrected, since a swimmer reads the same kind of estimate.
+- **Where (new).** Wharfe at Ilkley, Ribble at Edisford Bridge, Eden at Armathwaite, Barle at Tarr Steps, Fowey at
+  Respryn Bridge, South Tyne at Featherstone, Test at Chilbolton. Today only, May to September; every other place, lakes,
+  winter and the days ahead are unchanged.
+
+## The water pages' tiles together on a phone (11 December 2026)
+
+Daylight (#913), the Research Lab tile (#917), the share picture (#924) and the search head (#926) were each checked on
+their own. This looked at them together, on all 906 pages written from the live directories of the 11 December 17:22
+build (wave buoys off), in headless Chrome at 375 px and 768 px with the clock at 18:30 UTC: Porthmeor, Ayr (South
+Beach), Rhossili, Portrush Mill (West Strand), Llandeilo Swing Bridge (river) and Llyn Padarn (lake), every tile's
+sheet opened, and every distinct tile face of the 906 pages (4,683) measured in one page at 320, 375 and 768 px.
+
+- **Fixed (new): a figure's small word breaks whole, never inside.** Beside the next high water, "tomorrow" broke as
+  "tomor" and "row" at 375 px, on every high water tile each evening once the day's last high water had passed (762
+  faces, all of them). The small word is now an inline block, so it goes to the next line whole. Split words at 375
+  px: 767 to 5. At 320 px: 3,086 to 38. The words are unchanged.
+- **Fixed (new): a tile alone in the last row takes the row** on a phone (two columns) and a tablet (three). Porthmeor's
+  Research Lab tile sat in half a row with its line on 7 lines; across the row it is 158 px tall instead of 221. 438
+  of the 906 pages have an odd number of tiles. Four columns from 960 px are unchanged.
+- **Order: as decided.** Every page follows "A beach's page as tiles", Daylight after the tide's stream ("Daylight on
+  a water's page"), toilets after lifeguards ("Toilets and car parks from OpenStreetMap"), the Research Lab last.
+- **Dates: none missing.** Each figure that changes has its day or time on the face: Today or the date, the high
+  water's day, Now, Sunset today, the rain's 2 days to midday, the overflows' 48 hours, the rating's year, the
+  sample's date, the Lab's years. Lifeguards and toilets carry none, as decided.
+- **The same fact twice: only where decided.** The Lab tile's figure repeats a count from the past-samples-by-rain
+  line in the Rain tile's sheet ("The Research Lab on a beach's page": the figure, not the words). No face repeats
+  another face.
+- **Contrast and keyboard: no fault.** No text run under 4.5:1 on the 12 views or in the 90 open sheets (charts'
+  SVG text not counted). Every sheet opened by Enter with focus on Close, shut by Escape with focus back on its tile,
+  and shut by Tab past its last control.
+- **Left, with the decision that holds them.** The rows still stretch to their tallest tile. The tallest faces are
+  decided words: the air estimate's caveat on the face ("Every water's page as tiles", 6 to 7 lines at 375 px beside
+  3 to 4) and the Lab tile's line (4 to 7 lines). Five long lifeguard names still break inside at 375 px ("Nearest:
+  Tregonhawke", three pages; Challaborough; Littlehampton East (West)), 38 faces at 320 px. `hyphens: auto` made no
+  difference in Chrome; a smaller size for long names would be a new choice, not made here.
+
+Not checked: Safari, a real phone, a screen reader, the waves tile (buoys off), the faces after midnight.
+
+## A place's pages on a phone, checked together (11 December 2026)
+
+A week of separate changes to the app (the tide's stream, days near a town, a river from the top down, the water
+temperature after midnight, the cold-water line, accessible toilet and parking, tile gaps, an area's single places in
+one grid, focus leaving a sheet) had not been looked at together on a phone. Checked in headless Chrome at 375 x 812
+and 768 x 1,024, with this branch's app over the live data of 11 December 21:37 and the clock at 22:30: home, Plan,
+Cumbria and the Lake District, Saved, Wharfe at Cromwheel (Ilkley), Coniston Water (Monk Coniston), Luss Bay and
+Ullswater (Glenridding). Every tile's sheet was opened from the keyboard (Tab to the tile, Enter), shot and shut with
+Escape: 35 sheets at each width.
+
+- **Fixed (new): a discharging overflow hidden on the Upstream tile.** The tile's small line draws each overflow as a
+  ring at its distance, a discharging one filled red. Rings at one distance were drawn in the line's order, so a quiet
+  ring drawn after a discharging one covered it. At Luss Bay the face said "1 discharging now" in red over a line of
+  empty rings: three Strathblane overflows sit 32.9 km up and the one discharging came first. A discharging ring is
+  now drawn last (`upstreamSaid`, `preview/app.js`). On the 21:37 data, 20 places had an overflow discharging; at 8 of
+  them (Barcombe Mills and seven on Loch Lomond) the red ring was fully covered, and at 10 more a later ring sat
+  within 5% of the line's width of it. `tests/site_preview_upstream_face.test.cjs`.
+- **Passed, nothing changed.** No text overlapped or was cut off, and nothing but the two sideways tables below was
+  wider than the screen. No text under 4.5:1 (3:1 for large text) on its background. Every sheet opened on Enter
+  with focus on Close, shut on Escape and returned focus to its tile. No layout shift in the first five seconds,
+  here or on the live pages with the build's pre-drawn HTML.
+- **Seen, left as decided:**
+  - The cold-water line sits under the Conditions tiles, after River level or Lake level, not beside the Water tile:
+    "under the tiles, in the style of the lake shore line" ("A cold-water line beside the water temperature", above).
+    With a river or lake level shown, one tile stands between the figure and the line. Moving it is Ethan's call
+    with the wording.
+  - River level reads "0.35 m at Ilkley" with no time ("Conditions gives the river level", 4 December 2026). The
+    build shows a reading up to 24 hours old, and after midnight Friday's 21:00 reading is under Saturday's
+    "Conditions today". The measured water temperature and river cloudiness both give their age.
+  - The river's top-down table shows three days at 375 px and scrolls for the other two ("A river from the top
+    down"); Compare shows two places and scrolls for a third ("Compare these spots"). Both tables end on a column's
+    edge at 375 px, so nothing on screen shows there is more.
+  - "Disabled parking 330 m: disabled spaces." where the car park is tagged with no number ("Accessible toilets and
+    disabled parking").
+
+Not checked: Safari or a real phone, a screen reader, widths other than 375 and 768, the map view.
+
+## Statements no longer true, corrected (11 December 2026)
+
+An audit of every count, nation list, "trial", "new" and dated claim in the home page's head, the prose pages, the
+site's own pages, the Lab's front page, the manifest and the share descriptions, against the code and the committed
+data. Words only. Most claims were still true: the forecast covers listed rivers and lakes in England (103 rows in
+`spots.csv`, 18 in `spots-osm.csv`) and 20 Scottish places as a trial (`spots-scotland.csv`; Gate B has not passed,
+`scotland_trial.py`); a tap on the map is England only (`DIPCAST_SCOTLAND_ANYPOINT` is not set in `site.yml`); the
+data page's "about 26,000" places and "about 9,700" waters match `data/raw/places.json` (26,211) and `waters.json`
+(9,696). Counts the build fills (About's figures, the home page's place count) were left to the build.
+
+- **Corrections of fact** (each keeps the decided wording around it):
+  - Coverage: each water's page "with its rating, its past samples" (**already decided**: "A page for each bathing
+    water outside the forecast", 4 December). SEPA's list has no samples and DAERA gives an indicator, not a rating.
+    It now says the page shows what the official source publishes, and says those two gaps.
+  - For organisations, "On the coast": "The coverage page links the official results for each English beach." Since
+    8 December the coverage page keeps one official link per nation ("The coverage page keeps its official links
+    only"). Each beach's own page now does that.
+  - Data files: "the coverage page asks NRW for those in the reader's browser" is now "each water's own page links
+    NRW's profile for those".
+  - Testing this winter: "From October to April nothing tests it" (the winter test of 24 November, About's own
+    sentence since 11 December); "the steps are at the bottom of the home page" and "Copy link to this spot" (the
+    redesign has neither: the steps sit with Saved's alerts on an iPhone, and a place has a share button);
+    "opening Today's EA advice loads the Agency's own panel" (the redesign shows advice it has read above the
+    forecast and has no panel).
+  - The Lab's front page, the Research page and two exhibits' descriptions: exhibits 2 and 6 read the English spot
+    lists only, so "a swim spot" and "each listed spot" now say England (**already decided** for the exhibits' own
+    pages: "The prose pages and the Lab, checked against each other", 11 December). Exhibit 10 holds no Scottish
+    beach, so "every bathing beach" names the four nations it holds, as its own description does.
+  - The manifest's description said England alone. It now says the Scottish trial, as the foot does.
+- **New**: the home page's description adds one sentence after the forecast's own words: "Each bathing water on
+  England's coast and in Wales, Scotland, Northern Ireland and Ireland has its own page too, with its official
+  records." Not "with no forecast": three Scottish bathing waters (Dores, Loch Morlich, Luss Bay) are also trial
+  places.
+
+Terms and Privacy are not changed (**already decided**: they are not reworded, facts included). Their sentences
+that the 8 December cut made false (Privacy: the Welsh list and "Today's EA advice" on the Coverage page asking
+environment.data.gov.uk; Terms: the four nations' data "shown on the Coverage page", NRW's forecasts shown, "a
+river or lake in England" without the trial, and "the overflow data does not cover" Scotland) are listed in the PR
+for Ethan, each with a suggested sentence.
+
+Not changed, for Ethan: every water page says "SwimSignal makes no forecast for this water", which is false at those
+three Scottish waters while the trial forecasts them; and a place's E. coli row says "Tested only for May to
+September" (`preview/model.js`) beside the winter test.
+
+## A water's page that is a trial place links its forecast (11 December 2026)
+
+Three of the 906 water pages said "SwimSignal makes no forecast for this water" about a water the Scotland trial does
+forecast: Dores (`sepa-200305`), Loch Morlich (`sepa-366986`) and Luss Bay (`sepa-125079`). Each is a trial place under
+SEPA's own id (`spots-scotland.csv`, source "sepa"). The water pages never looked at the forecast places except to
+list the nearest by distance, so their opening was the same sentence everywhere, and Nearby listed the water's own
+place as "under a mile north". PR #933's audit found it. Code: `water_pages.forecast_place` and `water_pages.opening`,
+used by the prose page and the tiles; `water_cards.foot`.
+
+- **Matched by id, not by distance (new).** A place matches a water when its id is the water's (or `bw-` and it, an
+  English bathing water's place id). From the published directories and `spots.json` of 11 December 23:25, the next
+  nearest place to any water is 1.8 km away: the River Dart at Dartington, above the Dart Estuary's Steamer Quay, a
+  different water. England's directory holds only its coast and estuaries, and none is a forecast place, so no English
+  page changes.
+- **The opening (new words, the trial's decided sentence kept).** The dateline ends "trial forecast by SwimSignal" in
+  place of "not forecast by SwimSignal". Then: "SwimSignal forecasts this water. The pollution risk for the next five
+  days is on its page, Dores, Loch Ness [linked]. SwimSignal's Scottish places are a trial: checked on Scottish Water's
+  past records, not yet confirmed on live data. A forecast, not a water test." The trial sentence is the coverage
+  page's (**already decided**: "The coverage and method pages agree with the site", 1 December). The paragraph about
+  the source's lines follows unchanged, less its first sentence: they are still SEPA's, and none of them is a forecast.
+- **No level** (**already decided**: "A bathing water's page says what is nearby", 4 December). The page is written once a
+  build and a level changes by the day, so the place is named and linked, never given a level or a colour.
+- **Nearby leaves out the water's own place (new).** The opening links it. At Dores, with no other place within 25
+  miles, Nearby keeps the map link alone.
+- **The share picture's foot (new words).** "SwimSignal forecasts this water as a trial. Check the official page and
+  the signs." in place of "SwimSignal makes no forecast for this water. ...", read from the page's dateline, so the two
+  cannot differ. The usual foot is not part of a card's hash, so the other 903 cards keep their address and are not
+  drawn again.
+- **The map and the search show the three as their places (new).** The app reads `water/index.json` less any water
+  that is a forecast place (`model.js`, `outsideWaters`, the same rule). So no ring is drawn for them, and no ring card
+  can say "not forecast by SwimSignal". They are not in any list headed "Bathing waters SwimSignal does not forecast"
+  (the search, near you, near a town, near a place). The map's line says 903 bathing waters outside the forecast, not
+  906. A search for "Dores", "Loch Morlich" or "Luss Bay" still finds the place, linked to its page, which carries the
+  trial's words. The ring card's wording and the rows' wording are unchanged: rows carry no trial label anywhere.
+
+**Counted** from the published directories and `spots.json` (11 December 23:25), all 906 pages written by main and by
+this branch on the same clock: pages saying there is no forecast while a forecast place has the water's id, 3 before
+(Dores, Loch Morlich, Luss Bay) and 0 after. The other 903 pages and cards are byte-identical. In the app, on the
+published `water/index.json`: rings drawn for a forecast place 3 before, 0 after; searches by those three names listing
+the water as not forecast 3 before, 0 after; lists within 15 miles of each place listing it 3 before, 0 after.
+`tests/test_water_pages.py`, `tests/site_preview.test.cjs`. **Not changed:** the description for search engines still
+ends "Not a forecast." (decided 4 December), about the facts it lists. **Not checked:** the pages and the map in a
+browser, Safari, a screen reader.
+
+## River and loch levels at the Scottish places, from SEPA (11 December 2026)
+
+The Scottish trial places now get the level row English places have, from SEPA's gauges
+([DATA-SCOUT-2026-12](DATA-SCOUT-2026-12.md), "Recommendation"). On 11 Dec 2026 at 23:40 UTC, 17 of the 20 places got
+a current level; before, 1 did (The Cobby at Kelso, from the EA's Sprouston gauge). Dores (Loch Ness), Loch Morlich and
+Loch Lubnaig have no gauge on their own loch within 15 km, so they get none, as an English lake does.
+
+- **The words are already decided** ("Conditions gives the river level", 4 December 2026; "River high and flood
+  alerts", 3 October 2026): "River level: Usual level, steady" with "0.43 m at Peebles" under it, "Lake level" at a
+  loch, the longer line under The place, and "River high" or "River rising fast" from a gauge on the place's own river.
+  The build writes SEPA's readings into the same `river_state` fields, so no page code chose new words for them.
+- **A loch gets no ", steady" (already decided, as at an English lake).** The build asks no six-hour change for a
+  lake's gauge, so the Loch Lomond row reads "Lake level: Usual level" with "8.24 m at Ross Priory".
+- **The usual range means what the EA's means.** The EA's API reference defines its typical range as the levels
+  exceeded for 5% and 95% of "the relevant data on record". SEPA gives none, so the build takes the same two points
+  of five years of the gauge's daily mean levels. Same definition, other data: at Sprouston, where both publish a
+  gauge, the EA's range is 0.38 to 1.63 m and SEPA's 0.33 to 1.55 m, so "High" there comes about 7 cm sooner. One
+  gauge; elsewhere not checked. A gauge with under a year of daily means gets no range, and then no word and no row,
+  as an EA gauge without a typical range.
+- **An EA gauge stays where it is (new).** At Kelso the EA's own Sprouston reading, with the EA's range and its link to
+  Check for flooding, is kept. SEPA's replaces an EA reading only where that is missing, over a day old, or on another
+  watercourse while SEPA's is on the place's own water.
+- **The source names SEPA (new).** The decision record's River level row says "Source: SEPA river and loch levels",
+  and the evidence map's gauge "SEPA's river and loch levels", where they said the Environment Agency.
+- **Credit (new).** While the trial is on, the data credits add "River and loch levels in Scotland from SEPA's Time
+  Series Data Service. Contains public sector information licensed under the Open Government Licence v3.0". SEPA's
+  page asks to be acknowledged in the attribution statement. Terms and Privacy text are unchanged.
+- **Requests.** One a build for every gauge's last six hours, and three more once a week for the station list, the
+  series and five years of daily means (`fetch_sepa_levels.build_levels`, kept in `sepa_level_stations.json` in the
+  build's cache). The build health gives `sepa_levels` with the requests made. A failed request leaves the places
+  without a SEPA level, never with an old or guessed one.
+
+Not checked: the pages drawn from a full build (the tests run the parts on SEPA's saved answers and the row's code is
+unchanged); whether SEPA's 5,000 credits a day, counted by IP, are ever spent by others on a shared runner.

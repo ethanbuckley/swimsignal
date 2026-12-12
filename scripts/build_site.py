@@ -99,8 +99,11 @@ REWRITES = [('href="/feedback"', 'href="feedback.html"'), ('href="/feedback?type
 BRAND = "SwimSignal"
 # The home page leads with the name, for search; every other page is "Page · SwimSignal" (docs/DESIGN.md, Words).
 HOME_TITLE = f"{BRAND} · pollution risk forecasts for swim spots"
+# The second sentence (11 December 2026): the bathing water pages (water/<id>/), found by the home page's search and
+# map. Not "with no forecast": three of Scotland's are also places in the Scotland trial.
 DESCRIPTION = ("Five-day pollution risk forecasts for river and lake swim spots in England, and some in Scotland as a "
-               "trial, from live sewage-overflow data, rainfall forecasts and the river network.")
+               "trial, from live sewage-overflow data, rainfall forecasts and the river network. Each bathing water on "
+               "England's coast and in Wales, Scotland, Northern Ireland and Ireland has its own page too, with its official records.")
 SAVED_TITLE = f"Saved spots · {BRAND}"
 SAVED_DESCRIPTION = "A list of river and lake swim spots, each with its five-day pollution risk forecast."
 PLAN_TITLE = f"Plan a swim · {BRAND}"
@@ -1236,6 +1239,13 @@ CREDIT_SOURCES = [
 SCOTLAND_CREDIT = {"use": "always", "credit": "Contains Scottish Water data: overflow event history (OGL v3.0) and live "
                    "overflow status from Scottish Water's near-real-time API", "licence": "OGL v3.0; live status under "
                    "Scottish Water's stated open licence", "changed": "SwimSignal matched and modelled them (Scotland trial)."}
+# SEPA's river and loch levels at the trial's spots (attach_sepa_levels), credited while the trial is on. SEPA's Time
+# Series Data Service page (read 11 Dec 2026): "provided as open data under the Open Government Licence" and "please
+# acknowledge SEPA in the attribution statement"; the OGL v3.0's own attribution sentence follows.
+SEPA_LEVELS_CREDIT = {"use": "gauge", "credit": "River and loch levels in Scotland from SEPA's Time Series Data Service. "
+                      "Contains public sector information licensed under the Open Government Licence v3.0",
+                      "licence": "OGL v3.0", "changed": "SwimSignal picks the nearest gauge and works out its usual range "
+                      "from five years of its daily levels (Scotland trial)."}
 
 
 FOOTER_COMPANIES = "via the National Storm Overflow Hub"
@@ -1275,7 +1285,7 @@ def data_credits(root: str) -> dict:
     from dipcast import scotland_trial
     trial = scotland_trial.enabled()
     return {
-        "attribution": ((SCOTLAND_CREDIT["credit"] + ". " if trial else "") + 
+        "attribution": ((SCOTLAND_CREDIT["credit"] + ". " + SEPA_LEVELS_CREDIT["credit"] + ". " if trial else "") +
             "Storm overflow status from Anglian Water Services, Northumbrian Water, Severn Trent Water, South West Water, "
             "Southern Water (© 2026), Thames Water, United Utilities, Wessex Water (© 2024) and Yorkshire Water, via the "
             "National Storm Overflow Hub, CC BY 4.0; overflow identifiers matched with the Stream ID lookup, via Stream, "
@@ -1293,7 +1303,7 @@ def data_credits(root: str) -> dict:
         "modified": ("Combined, filtered and modelled by SwimSignal. The forecasts, levels and scores are SwimSignal's own "
                      "estimates, not the data providers'. None of the providers endorses SwimSignal."),
         "spot_locations": OSM_CREDIT,
-        "sources": CREDIT_SOURCES + ([SCOTLAND_CREDIT] if trial else []),   # one a line, each saying what SwimSignal changed, so the printed pages close with this alone:
+        "sources": CREDIT_SOURCES + ([SCOTLAND_CREDIT, SEPA_LEVELS_CREDIT] if trial else []),   # one a line, each saying what SwimSignal changed, so the printed pages close with this alone:
         "endorsement": "None of the providers endorses SwimSignal.",
         "companies": CREDITED_COMPANIES,
         "licences": LICENCES,
@@ -1749,6 +1759,40 @@ def attach_river_levels(results: list[dict], lookup=None, workers: int = 8, now=
     return n
 
 
+def attach_sepa_levels(results: list[dict], get=None, path=None, now=None) -> dict:
+    """SEPA's river and loch levels at the Scotland trial's spots (fetch_sepa_levels.build_levels), after the EA's
+    (attach_river_levels), in the same `river_state` fields, so the pages draw them in the words decided for England
+    (docs/DESIGN.md, "Conditions gives the river level"). The EA's flood-monitoring API covers England, so it gives
+    none of these spots a gauge but The Cobby at Kelso, where its Sprouston gauge is kept: a SEPA reading replaces an
+    EA one only where the EA's is missing, stale, or on another watercourse while SEPA's is on the spot's own water.
+    One request a build, three more once a week; a failure leaves the spot without a SEPA reading. Returns the build
+    health's counts: how many spots got a current SEPA reading, and the requests made."""
+    here = str(Path(__file__).resolve().parent)   # the script beside this one, however this file was loaded
+    if here not in sys.path:
+        sys.path.append(here)
+    import fetch_sepa_levels as sl
+    spots = [{"id": r["id"], "lat": r["lat"], "lon": r["lon"], "kind": r.get("kind") or "river",
+              "river": r.get("river") or (r.get("location") or {}).get("watercourse")}
+             for r in results if r.get("trial") == "scotland" and not str(r.get("error") or "").startswith("forecast failed")]
+    if not spots:
+        return {"state": "none", "spots": 0, "requests": 0}
+    got = sl.build_levels(spots, path or config.CACHE / "sepa_level_stations.json", get=get, now=now)
+    n = 0
+    for r in results:
+        new, old = got["states"].get(r.get("id")), r.get("river_state")
+        if new is None or r.get("trial") != "scotland":
+            continue
+        fresh = not new["stale"]
+        if old is None or (old.get("stale") and fresh) or (old.get("same_river") is not True and new["same_river"] is True and fresh):
+            r["river_state"] = new
+            n += fresh
+    out = {"state": got["state"], "spots": n, "requests": got["requests"], "refreshed": got["refreshed"]}
+    for k in ("error", "note"):
+        if got.get(k):
+            out[k] = got[k]
+    return out
+
+
 def asked_now(ask):
     """Ask now and answer later: a function returning ask()'s answer, or raising its error. The build
     asks for the national flood list before the river levels, whose requests the EA's gateway has
@@ -1840,6 +1884,9 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
                     rise = flows.rise_over_window(trend(rs["measure"]), now)
                 except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
                     log.warning("river trend for %s: %s", r["name"], e)
+            # A SEPA gauge's rise came with its reading, under the same rule (fetch_sepa_levels.build_state): no request.
+            elif own and rs.get("source") == "SEPA" and rng and index <= flows.HIGH_INDEX and rs.get("rise_to"):
+                rise = {"rise_m": rs["rise_6h_m"], "from": rs["rise_from"], "to": rs["rise_to"]}
         word = flows.flow_state(index, own, rise["rise_m"] / rng if rise and rng else None)
         found = None
         if alerts is not None:
@@ -2415,7 +2462,11 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
 
     At a river spot, October to December, the same estimate for the next four days as well (`water_temp_days`;
     water_temp_ahead, which PR #902 tested and which holds the month gate): the forecast's air runs to the end of
-    day +4, so this costs no request. Its counts are the health entry's `days_ahead`."""
+    day +4, so this costs no request. Its counts are the health entry's `days_ahead`.
+
+    With DIPCAST_WATER_TEMP_C1=1 only (water_temp_c1, off by default; Ethan decides): today's summer river figure at the
+    spots that are an EA sampling point less that point's frozen past error, counted in the health entry's `c1`. Off,
+    nothing here calls it."""
     from dipcast import water_temp_ahead
     from dipcast.model import water_temp
     model = water_temp.load() if model is None else model
@@ -2423,6 +2474,11 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
     if model is None:
         out["missing"]["no model"] = sum(1 for r in results if r.get("kind") in ("river", "lake"))
         return out
+    c1 = None
+    if config.WATER_TEMP_C1:
+        from dipcast import water_temp_c1
+        c1 = water_temp_c1.load()
+        out["c1"] = {"spots": len(c1), "applied": 0}
     today = (now or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").normalize().tz_localize(None)
     frozen = water_temp_ahead.frozen_ok()
     ahead = out["days_ahead"] = {"spots": 0, "none": {}} if frozen else {"spots": 0, "off": "not the method PR #902 tested"}
@@ -2441,6 +2497,14 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
             kw = dict(upstream=upstream(r) if kind == "river" else None, elevation=float(elev.iloc[0]) if len(elev) else None,
                       lake_area_km2=float(area) if isinstance(area, (int, float)) else None)
             est = water_temp.estimate_any(model, hourly, today, kind, **kw)
+            if c1 and est:
+                try:
+                    got = water_temp_c1.apply(est, r["id"], c1, model, hourly, today, **kw)
+                except Exception as e:  # noqa: BLE001 - C1 failing leaves the live estimate
+                    log.warning("water temperature C1 at %s: %s", r.get("name"), e)
+                    got = est
+                out["c1"]["applied"] += int(got is not est)
+                est = got
             if est is None:
                 why = "air"   # not all 30 days of air temperature in this update's forecast
             elif frozen:   # a lake comes back with none, "kind"
@@ -2707,7 +2771,9 @@ def log_water_temp_estimates(results: list[dict], issued_at: pd.Timestamp, path:
         rows.append({"issued_at": issued_at, "spot": r["id"], "kind": r.get("kind"), "date": e["date"], "route": e["route"],
                      "temp_c": e["temp_c"], "air_7d_c": e.get("air_7d_c"),
                      "sensor_c": (w or {}).get("temp_c"), "sensor_at": (w or {}).get("observed_at"),
-                     "sensor_km": (w or {}).get("river_km"), "sensor_dir": (w or {}).get("direction")})
+                     "sensor_km": (w or {}).get("river_km"), "sensor_dir": (w or {}).get("direction"),
+                     # C1 (water_temp_c1, only with its switch on): the live figure beside the one shown
+                     **({"c1_live_temp_c": e["c1"]["live_temp_c"], "c1_offset_c": e["c1"]["offset_c"]} if e.get("c1") else {})})
     if not rows:
         return 0
     new = pd.DataFrame(rows)
@@ -6026,7 +6092,8 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
     ups = read("the upgrade notes", lambda: read_upgrades(upgrades or UPGRADES), {})
     drys = read("the dry-weather counts", lambda: read_dry_weather(dry or DRY_WEATHER), {})
     spill = orec.spill_lengths(lengths or SPILL_DURATIONS)
-    as_of = (generated or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").strftime("%-d %b %Y, %H:%M")
+    generated = generated if generated is not None else pd.Timestamp.now(tz="Europe/London")
+    as_of = generated.tz_convert("Europe/London").strftime("%-d %b %Y, %H:%M")
     template = orec.TEMPLATE.read_text()
     for oid, o in found.items():
         company = o["row"].get("company")
@@ -6036,7 +6103,7 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
         (site / "overflow" / oid / "index.html").write_text(with_counter(with_phone_nav(orec.site_page(
             oid, o, MARK, returns=returns_by.get(oid), record=record_by.get(oid), actions=None if actions is None else actions.get(oid, []),
             upgrade=u if u and u.get("company") == company else None, dry=d if d and d.get("company") == company else None,
-            lengths=spill, root=root, as_of=as_of, template=template)), token))
+            lengths=spill, root=root, as_of=as_of, template=template, generated=generated)), token))
     return sorted(found)
 
 
@@ -6078,8 +6145,9 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
             near = water_pages.nearby(where[water["id"]], water["id"], spots or [], placed)
             key, held = histories.get(nation, {}).get(water["id"], (None, None))
             history = {"samples": sh.site_samples(key, held), "line": held.get("line")} if held else None
+            # A forecast place that is this water (the Scotland trial's three SEPA waters): the opening links it.
             html = water_pages.page(nation, water, snapshot, MARK, root=root, template=template, near=near, history=history,
-                                    at=where[water["id"]])
+                                    at=where[water["id"]], place=water_pages.forecast_place(water, spots))
         except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
             failed.append(f"{water.get('id')}: {e}")
             continue
@@ -6428,6 +6496,8 @@ def build(refresh: bool = True) -> dict:
     sonde_doc = attach_sondes(results) if refresh else None   # two or three more EA requests for the whole build, never one per spot
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
+    # SEPA's levels at the Scotland trial's spots, before the flow words read them: one request a build, network only.
+    sepa_levels = attach_sepa_levels(results) if refresh else None
     n_flows = attach_flow_state(results, any_alerts=any_floods) if refresh else {}   # river high or rising, flood alerts: not part of the level
     thames = attach_thames_stream(results) if refresh else None   # the EA's Thames stream boards, one request: not part of the level
     rise_history = attach_rise_history(results)   # past quick rises at the tile's gauge, from a file: history, never a level
@@ -6494,6 +6564,10 @@ def build(refresh: bool = True) -> dict:
         health["stretches"] = 0
         health["warnings"].append(f"Outing finishes not made this update: {e}")
     health["river_levels"], health["weather"], health["lake_shore"] = n_levels, n_weather, n_shore
+    if sepa_levels is not None:   # the Scotland trial's gauges, and the requests they took
+        health["sepa_levels"] = sepa_levels
+        if sepa_levels["state"] == "error":
+            health["warnings"].append(f"SEPA river levels not read this update: {sepa_levels['error']}")
     health.update(n_flows)
     health["warnings"] += flood_warnings(n_flows, len(results))
     if thames is not None:
