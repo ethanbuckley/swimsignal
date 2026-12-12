@@ -424,3 +424,125 @@ points with an offset. No new words are proposed.
   and C1 figures, and #902's rollback rule. Armathwaite and Chilbolton cannot be monitored while the EA does not sample them.
 - **Summer days ahead** at these spots stay off: `water_temp_ahead.py` shows October to December only. Reopening them
   with C1 is a separate change under #902's gate.
+
+## Offset age check (11 December 2026, development)
+
+Added after the sections above; nothing in them changed. Two of the river spots that are an EA point have old offsets
+(PR #929 settles Chilbolton as the same place): the Eden at Armathwaite (NW-88006301, 75 rows from 2000-17, 63 of them
+in 2000-12) and the Test at Chilbolton (SO-G0003926, 257 rows from 2000-15, 191 in 2000-12). In summer 2027 their
+offsets would be 10 and 12 years old. C1's held-out test mostly covered gaps of 1 to 3 years. Does an offset that old
+still help? Script `scripts/water_temp_offset_age.py`, tests `tests/test_water_temp_offset_age.py`, output
+`docs/WATER-TEMP-SUMMER-2026-12-age.json`. Offline; inputs hashed before and after.
+
+**Development, not held out.** The 2023-25 rows are the ones C1 was scored on, with its 2000-22 offsets. The 2000-12
+offsets are new, but the rows are seen. Before this rule was written, rows were counted by gap (no error read): 41,834
+of the 66,577 held-out rows, at 3,745 points, have a 2000-12 row at their point.
+
+### Rule (committed before scoring)
+
+- **Offsets.** O22 is C1's frozen file (`464e6fd6…`), unchanged. O12 is the same rule on the same residuals (the live
+  model `637674ae…` on its own 2000-22 HadUK features), kept to the rows from 2000-12, with C1's k = 1.3919 taken from
+  the frozen file, not estimated again. O12 is not a release candidate and is not written to `data/`. Both come from
+  one live model fitted on 2000-22, so O12's residuals come from a model that also saw 2013-22: this checks the age of
+  the offset, not of the model.
+- **Rows.** The May-September 2023-25 river rows C1 was scored on (`predictions_primary.parquet`, bridged ERA5-Land
+  air), at points with at least one 2000-12 row, so that both offsets exist. Unrounded estimates.
+- **Gap.** For a row: the scored year less the last year of the point's rows that the offset was fitted on. O12's gaps
+  run from 11 to 25 years, in bands 11-13, 14-16 and 17-25. O22's gaps, on every held-out row whose point has an O22
+  offset, in bands 1-3, 4-6, 7-10 and 11-25.
+- **Metric.** RMSE difference, by #902's two-way cluster bootstrap (water group and ISO week, drawn independently),
+  2,000 draws, seed 20261211. Gate: 30 groups and 300 rows, else "too few to judge".
+- **Still helps.** An offset still helps in a gap band when RMSE(O12) − RMSE(live) on that band's rows has its upper end
+  at **−0.05 °C or below** (C1's condition 1 margin). The decision band is O12's **11 to 13 years**.
+- **Age limit.** The top of the oldest band that still helps, counting up from 11-13 and stopping at the first band that
+  does not (or is too few): 13, 16 or 25 years. An offset younger than 11 years is taken to help when 11-13 does
+  (inferred from O22's gain at 1-3 years, not tested at 4 to 10 years except in O22's reported bands).
+- **Reported, deciding nothing.** O12 − O22 on the same rows (what the age costs), and the share of O22's gain O12
+  keeps. O22 by its own gap band. An equal-rows contrast: O_recent, each point's offset from its latest n rows in
+  2000-22, where n is its count of 2000-12 rows, so that O12 and O_recent differ in age but not in rows. By point, at
+  points with 5 or more held-out rows: the share whose mean squared error each offset lowers. The two spots' own mean
+  residuals in 2000-12 and in their later years (in-sample; one point each).
+
+### What each outcome leads to
+
+| Outcome | What follows |
+|---|---|
+| O12 still helps at 11-13 years | Armathwaite and Chilbolton stay among the spots C1 can apply to, each while its offset's age is within the age limit (Armathwaite is 10 in 2027, Chilbolton 12, one more each summer). The C1 spots file records the last sampled year so the limit can be applied |
+| O12 does not still help at 11-13 years | Both come off the C1 spot list and keep the live estimate: C1 would apply at 5 spots. Either returns if the EA samples it again and a fresh offset is fitted |
+| Too few to judge | No change; C1 stays switched off (#929) and the two stay listed with this check open |
+
+A result says how an EA point's offset ages at EA points. It says nothing of safety or cold-water risk and puts
+nothing on a page.
+
+### Age check results
+
+**Run log.** One run at 23:14 UTC on 11 December 2026, after the rule above was pushed as `673f5254`. No request sent.
+Input hashes before and after are equal (in the output file) and match C1's score record: features `4e9ca630…`,
+held-out rows `efd7012c…`, offsets `464e6fd6…`. The script first rebuilt C1's frozen offsets from the residuals (equal
+to 4 decimal places), so O12 differs from O22 only in the years kept. O12 covers 12,353 points.
+
+**Main comparison** (development). Rows at points with a 2000-12 row; RMSE in °C; intervals 95%, two-way.
+
+| O12's gap | Rows | Groups | Points | Live | O12 | O22 | O12 − live | O22 − live | O12 − O22 | O12 keeps of O22's gain |
+|---|---|---|---|---|---|---|---|---|---|---|
+| All | 41,834 | 2,217 | 3,745 | 1.43 | 1.24 | 1.18 | −0.20 [−0.23, −0.16] | −0.25 [−0.29, −0.22] | +0.05 [+0.04, +0.07] | 79% |
+| **11-13 years** (decision) | 29,452 | 1,549 | 2,526 | 1.42 | 1.22 | 1.17 | **−0.21 [−0.25, −0.17]** | −0.26 [−0.29, −0.22] | +0.05 [+0.04, +0.06] | 81% |
+| 14-16 years | 6,066 | 619 | 722 | 1.44 | 1.30 | 1.24 | −0.14 [−0.21, −0.07] | −0.20 [−0.27, −0.14] | +0.06 [+0.04, +0.08] | 71% |
+| 17-25 years | 6,316 | 613 | 727 | 1.48 | 1.26 | 1.18 | −0.22 [−0.31, −0.15] | −0.29 [−0.38, −0.22] | +0.07 [+0.05, +0.10] | 76% |
+
+- 9 in 10 within (point values, no interval), 11-13 years: live 2.30 °C, O12 1.96, O22 1.88.
+- **Equal rows.** O_recent (each point's latest n rows, n as for O12) has RMSE 1.18 on all these rows, O_recent − live
+  −0.26 [−0.29, −0.22], about the same as O22. O12 − O_recent is +0.06 [+0.05, +0.08]. With the row count held equal,
+  the older rows cost the same 0.05 to 0.06 °C, so what O12 loses against O22 is age, not fewer rows.
+- **By point** (3,103 points with 5 or more rows): O12 lowers the point's error at 63% of them, O22 at 66%. Median
+  change in a point's RMSE: −0.07 °C for O12, −0.09 for O22.
+
+**Gain by gap.** O22 on every held-out row whose point has an offset, by the gap since the point's last 2000-22 row.
+The longer gaps are points the EA stopped sampling and later sampled again, a different set from the 1-3 year rows.
+
+| O22's gap | Rows | Groups | Points | Live | O22 | O22 − live |
+|---|---|---|---|---|---|---|
+| 1-3 years | 39,777 | 1,896 | 3,218 | 1.49 | 1.21 | −0.28 [−0.32, −0.24] |
+| 4-6 | 10,598 | 1,180 | 1,634 | 1.45 | 1.20 | −0.25 [−0.30, −0.20] |
+| 7-10 | 3,600 | 518 | 606 | 1.49 | 1.25 | −0.24 [−0.33, −0.16] |
+| 11-25 | 1,576 | 240 | 286 | 1.68 | 1.40 | −0.28 [−0.44, −0.13] |
+
+By single year (point values in the output file), O22's gain is −0.24 to −0.29 °C at every gap from 1 to 9 years, and
+O12's is −0.13 to −0.27 at every gap from 11 to 21 years. Gaps past 21 rest on fewer than 140 rows each and swing both
+ways. Across points the gain shows no steady fall with the gap. The like-for-like figure is the same-rows one: about
+ten more years of age costs about 0.05 °C of the 0.25 °C gain.
+
+**Read against the rule.** O12 still helps at 11-13 years (upper end −0.17, margin −0.05), at 14-16 (−0.07) and at
+17-25 (−0.15). Age limit: **25 years**.
+
+**Armathwaite and Chilbolton.** Neither point has a 2023-25 row, so neither was scored itself. Their own residuals
+(in-sample: the live model saw these rows):
+
+| Spot | EA point | Rows (2000-12) | Last sampled | Age in 2027 | O22 | O12 | Mean residual 2000-12 | After 2012 |
+|---|---|---|---|---|---|---|---|---|
+| Eden at Armathwaite | NW-88006301 | 75 (63) | 2017 | 10 | +0.23 | +0.19 | +0.20 | +0.44 (12 rows) |
+| Test at Chilbolton | SO-G0003926 | 257 (191) | 2015 | 12 | +0.99 | +1.04 | +1.05 | +0.85 (66 rows) |
+
+By the outcome table, **both stay among the spots C1 can apply to**, up to the 25-year limit (Chilbolton to 2040,
+Armathwaite to 2042). Chilbolton's age in 2027 is inside the decision band. Armathwaite's 10 years is below the tested
+range and is taken to help, as the rule says (inferred). Each point's own offset kept its sign and rough size across its
+sampled years. Armathwaite's offset is small: it moves the unrounded figure by 0.23 °C, so the shown whole number
+changes only on some days.
+
+### What the age check means
+
+- **Established (development, seen rows):** an EA point's offset fitted on rows that ended 11 to 25 years earlier still
+  lowers the summer river error at that point, by 0.14 to 0.22 °C of RMSE by band. It keeps about four fifths of a
+  2000-22 offset's gain. Ten more years of age cost about 0.05 °C, the same at equal row counts.
+- **Inferred, not checked:** that Armathwaite's and Chilbolton's own offsets age like the average point. O12 helps at
+  63% of points, not all. No reading since 2017 and 2015 exists to check them. A river that changed at the point (a new
+  weir, an abstraction, tree cover cut or grown) would break its offset; no such change was looked for.
+- **For a swimmer:** nothing changes. C1 stays switched off (#929); Ethan decides whether to turn it on.
+
+### Next after the age check
+
+- The C1 spots file (#929) could carry each point's last sampled year, so the 25-year limit is applied in code. It
+  binds only from 2040. Research may add it in #929 or after it merges.
+- Armathwaite and Chilbolton cannot be monitored the way C1's other spots are: the EA no longer samples them. Their
+  evidence is this check, and a fresh offset if the EA samples either again.
+- Monitoring of the other 5 spots as stated in C1's Next: summer 2027 EA readings scored after 31 March 2028.
