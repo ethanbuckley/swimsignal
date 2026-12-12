@@ -7207,3 +7207,36 @@ keeping the date where a surface already shows one.
   hours, and their wording was decided in those sections; making them "in the 2 days to midday" is a separate change.
 - A test (`tests/site_rain_words.test.cjs`) fails if a line about rain in the site's scripts, the earlier app's page or
   the prose pages says its window as 48 hours again, except the lines above, each listed with its reason.
+
+## An area's five days in words for a screen reader (12 December 2026)
+
+Ethan, 12 December 2026, on the accessibility check's open items: "Yes, do those four". This is one of them. A place's
+card in a list (an area's page, the home page's lists, Saved, Plan, the map's picked place, Elsewhere) shows its level
+in words and its five days as colour marks, the day shown ringed. The marks were hidden from a screen reader
+(`aria-hidden`, since the preview of 24 November: "these are a glance"), so the other four days were colour alone:
+River Wharfe, Burnsall was read as "River Wharfe, Burnsall High risk" and nothing about the rest of the week.
+
+- **Reversing** "The app look" (8 December 2026), "An area's places are photo cards", which kept each card's five-day
+  marks with no words for them. Why: Ethan's decision above, and the rule kept in the same section that a level is
+  never colour alone.
+- **New.** After the marks, hidden text in the site's visually hidden class (`.sr`) reads each other day and its level:
+  "Tomorrow: moderate risk. Monday: moderate risk. Tuesday: high risk. Wednesday: high risk." A day with no forecast
+  is "Wednesday: no forecast", never a level. The words are the day strip's and the river grid's form, day then
+  level with "risk" (**already decided**, "The river's top-down grid is a named table", 11 December 2026), with the
+  day as the page says it elsewhere: today, tomorrow, then the weekday.
+- **New.** The day shown is left out of the hidden text. Its level is already the card's words, so it is not read
+  twice. With a later day picked, today is read with the others. The marks stay `aria-hidden`, so a mark and its words
+  are never both read.
+- **Already decided, kept.** The marks' look, the ring and the colours. Nothing on screen changes.
+
+Code: `placeRow` in `preview/model.js` gives each mark its words (`said`); `week` in `preview/app.js` draws them.
+Day names are worked out once a day: without that, `placeRow` over every place and day took 43 ms in Node, not 2 ms.
+
+Checked in headless Chrome at 375 px over a copy of main and of this branch, both on the forecast of 12 December
+00:59 with the clock at 09:00: Yorkshire's area page, the same with Monday picked, and Cumbria and the Lake District.
+Each before and after pair is pixel-identical when taken in the same rendering state (repeat shots of the same code
+alternate between two renderings of the bar and borders, main against itself as much as main against this branch). The
+card boxes are at the same places. Chrome's accessibility tree (`Accessibility.getFullAXTree`) reads the new words in
+11 of Yorkshire's 14 cards and 20 of Cumbria's 29; the rest have no daily level, so no marks. Before, none.
+`tests/site_preview_area_days_sr.test.cjs`. Not checked: VoiceOver or NVDA themselves, Safari, a real phone, and the
+other lists in the browser (they draw the same card).

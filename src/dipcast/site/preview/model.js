@@ -517,11 +517,17 @@ function countedSaid(s, listed) {
 
 // ------------------------------------------------------------------------------------------------ elsewhere: other places on a day
 // One row for a place in a list, on one day: its level then, its five days as marks, and its distance from a point.
+// Each mark carries its day in words for a screen reader ("Sunday: moderate risk", "Monday: no forecast"), as a
+// place's day strip says them (dayTabs). A day's name is worked out once a day: toLocaleDateString makes a new
+// formatter on each call, and placeRow runs for every place on every day (705 rows took 43 ms, not 2 ms, without it).
+const markDays = new Map();
+const markDay = iso => { const k = `${today()} ${iso}`; if (!markDays.has(k)) markDays.set(k, capFirst(dayNm(iso))); return markDays.get(k); };
 function placeRow(p, iso, from = null, data = null) {
   const l = dayLevel(p, iso), o = official(p), km = from ? kmBetween(from, p) : null;
   return { id: p.id, name: p.name, water: p.river && !fold(p.name).includes(fold(p.river)) ? p.river : '', area: p.area || '', km,
     said: km === null ? '' : milesSaid(km, compass(from, p)), level: l, words: levelWords(l), cls: cls(l), notice: o ? o.brief : '', restricts: !!(o && o.restricts),
-    week: daily(p) ? dayRows(p).map(r => ({ date: r.date, cls: cls(r.level || NO_FORECAST), on: r.date === iso })) : [],
+    week: daily(p) ? dayRows(p).map(r => ({ date: r.date, cls: cls(r.level || NO_FORECAST), on: r.date === iso,
+      said: `${markDay(r.date)}: ${r.level ? `${r.level} risk` : 'no forecast'}` })) : [],
     group: o && o.restricts ? 'advice' : ORDER[l] === undefined ? 'plain' : l === 'low' ? 'low' : 'raised' };
 }
 // Other listed places from a point, on one day, in four groups that are never mixed: low risk that day (nearest
