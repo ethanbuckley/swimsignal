@@ -174,8 +174,12 @@ const tabbar = () => { const n = knownSaved().length;
 const photoOf = id => HERO[id] || null;
 const thumb = id => { const p = photoOf(id);
   return p ? `<img class="thumb" src="guides/photos/${encodeURIComponent(p.file)}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">` : `<span class="thumb none">${IC.water}</span>`; };
-// A place's five days as five marks, the day shown ringed. The words beside it carry the level; these are a glance.
-const week = r => r.week.length ? `<span class="week" aria-hidden="true">${r.week.map(d => `<i class="${d.cls}${d.on ? ' on' : ''}"></i>`).join('')}</span>` : '';
+// A place's five days as five marks, the day shown ringed. The words beside it carry the shown day's level. The marks
+// are hidden from a screen reader, which reads the other days in words instead, so no level is read twice
+// (docs/DESIGN.md, "An area's five days in words for a screen reader", 12 December 2026).
+const weekSaid = r => r.week.filter(d => !d.on).map(d => `${d.said}.`).join(' ');
+const week = r => r.week.length ? `<span class="week" aria-hidden="true">${r.week.map(d => `<i class="${d.cls}${d.on ? ' on' : ''}"></i>`).join('')}</span>`
+  + (weekSaid(r) ? `<span class="sr">${esc(weekSaid(r))}</span>` : '') : '';
 const rowLink = (r, day) => `<a class="row" href="${link({ id: r.id, day })}">${thumb(r.id)}<span class="row-main"><b>${esc(r.name)}</b>`
   + `<span class="row-level ${r.cls}">${esc(r.words)}</span>`
   + (r.notice ? `<span class="row-notice">Official: ${esc(r.notice)}</span>` : '')
