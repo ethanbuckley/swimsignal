@@ -47,7 +47,7 @@ test('a day inside the forecast gives its level by the page rules, why, and how 
   // Out of season no figure (20 Oct 2026, levels.js ECOLI_OFF): the words the spot's page gives in its place.
   assert.ok(h.includes(`<dt>Water quality</dt><dd>${L.ECOLI_OFF_SAID}</dd>`) && !h.includes('41%'));
   assert.ok(h.includes('2 days. In tests on past years, spill forecasts this far ahead were about 80% as good as same-day ones, and water-quality ones about 70%.'));
-  assert.ok(h.includes('6\u00a0mm in the 48 hours to midday.'));
+  assert.ok(h.includes('6\u00a0mm in the 2 days to midday.'));
   assert.ok(h.includes('A forecast, not a water test: check the signs at the water before you swim.'));
   assert.ok(h.includes('Not a designated bathing water'));
   assert.ok(!h.includes('Stale'));
