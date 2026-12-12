@@ -602,7 +602,7 @@ test('miniature previews identify their metric and provide daily values without 
     days: greenholme.days.map((day, i) => ({...day, rain_48h_mm: i === 0 ? 12 : null}))};
   const rain = draw(rainSpot);
   assert.match(rain, /Rain mm/);
-  assert.match(rain, /Rain in the 48 hours to midday: Sun 11 Oct: 12 mm; Mon 12 Oct: unavailable/);
+  assert.match(rain, /Rain in the 2 days to midday: Sun 11 Oct: 12 mm; Mon 12 Oct: unavailable/);
   assert.doesNotMatch(rain, /Daily pollution risk/);
 });
 

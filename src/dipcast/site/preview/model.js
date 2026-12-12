@@ -216,7 +216,7 @@ function daysAhead(s, iso) {
   if (s.kind !== 'river' || !w || !Array.isArray(w.days) || typeof w.give_or_take_c !== 'number') return null;
   return w.days.find(d => d.date === iso && typeof d.temp_c === 'number') || null;
 }
-// A day's rain in the 48 hours to midday, as the answer and the picture both say it.
+// A day's rain in the 2 days to midday, as the answer and the picture both say it.
 const rainSaid = mm => `${num(mm, mm < 1 ? 1 : 0)} mm`;
 // The answer for one day at one place: every line the opening of a place's page shows. `iso` is a date the forecast
 // covers; a place with no daily forecast has one level for every day, and its date still sets the conditions.
@@ -267,7 +267,7 @@ function answer(s, iso, data, nowMs) {
     if (trialWords(s)) out.notes.push(trialWords(s));
   }
   const x = (s.days || []).find(d => d.date === iso), w = ((s.weather || {}).days || []).find(d => d.date === iso);
-  if (x && !isNil(x.rain_48h_mm)) out.conditions.push({ k: 'Rain', v: rainSaid(x.rain_48h_mm), note: 'in the 48 hours to midday' });
+  if (x && !isNil(x.rain_48h_mm)) out.conditions.push({ k: 'Rain', v: rainSaid(x.rain_48h_mm), note: 'in the 2 days to midday' });
   if (w) out.conditions.push({ k: 'Air', v: `${w.tmax}°`, note: `high; wind ${w.wind_kmh} km/h` }, { k: 'Daylight', v: `${w.sunrise} to ${w.sunset}`, note: '' });
   // Thunder and a high UV from the same daily figures, and at a lake which shore the day's wind falls on (levels.js).
   for (const c of [thunderSaid(w), uvSaid(w)]) if (c) out.conditions.push(c);
@@ -301,7 +301,7 @@ function answer(s, iso, data, nowMs) {
 // Under each day the rain, never the E. coli estimate: the earlier picture showed its percentage in the tested season
 // only, and that is not carried. A place with no daily forecast has no level on any day, only its rain. The site's
 // host and the place's address are added where it is drawn.
-const PICTURE_DAYS = 'Pollution risk each day, and rain in the 48 h to midday.', PICTURE_RAIN = 'Rain in the 48 h to midday.';
+const PICTURE_DAYS = 'Pollution risk each day, and rain in the 2 days to midday.', PICTURE_RAIN = 'Rain in the 2 days to midday.';
 const PICTURE_NOT = 'A pollution risk forecast, not a water test: check the signs at the water.';
 // Which of the page's colours a level takes: "--k-<tone>" for its words, "--<tone>" for its mark.
 const toneOf = l => ORDER[l] !== undefined ? l.replace(' ', '') : plainLevel(l) ? 'clear' : 'na';

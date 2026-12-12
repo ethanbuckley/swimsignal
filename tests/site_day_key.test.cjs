@@ -42,11 +42,11 @@ test('a key over the columns names the bar\'s scale and the two figures, out of 
   assert.doesNotMatch(rows, /<span class="(d|l)">/);
   assert.match(rows, /<span aria-hidden="true">4&nbsp;mm<\/span><span aria-hidden="true">11°<\/span>/);
   assert.deepEqual(said(rows), [
-    'Today, Saturday 31 October: low risk. Rain 0 mm in the 48 hours to midday. Air high 10 °C.',
-    'Sunday 1 November: low risk. Rain 4 mm in the 48 hours to midday. Air high 11 °C.',
-    'Monday 2 November: high risk. Rain 8 mm in the 48 hours to midday. Air high 12 °C.',
-    'Tuesday 3 November: low risk. Rain 12 mm in the 48 hours to midday. Air high 13 °C.',
-    'Wednesday 4 November: low risk. Rain 16 mm in the 48 hours to midday. Air high 14 °C.']);
+    'Today, Saturday 31 October: low risk. Rain 0 mm in the 2 days to midday. Air high 10 °C.',
+    'Sunday 1 November: low risk. Rain 4 mm in the 2 days to midday. Air high 11 °C.',
+    'Monday 2 November: high risk. Rain 8 mm in the 2 days to midday. Air high 12 °C.',
+    'Tuesday 3 November: low risk. Rain 12 mm in the 2 days to midday. Air high 13 °C.',
+    'Wednesday 4 November: low risk. Rain 16 mm in the 2 days to midday. Air high 14 °C.']);
 });
 
 test('the key names only the columns some row fills', () => {
@@ -58,5 +58,5 @@ test('the key names only the columns some row fills', () => {
 test('where nothing upstream can spill, the rain is the level: the key says so, and the row says it in words', () => {
   const rows = page([spot([0, 1, 2, 3, 4].map(i => day(i, null)), {upstream_summary: {overflows: 0}})])('dayRows(DATA.spots[0])');
   assert.ok(rows.startsWith('<div class="dkey rain" aria-hidden="true"><span></span><span>Rain</span><span></span><span class="dx"><span>Air</span></span></div>'), rows.slice(0, 300));
-  assert.equal(said(rows)[1], 'Sunday 1 November: 4 mm of rain in the 48 hours to midday. Air high 11 °C.');
+  assert.equal(said(rows)[1], 'Sunday 1 November: 4 mm of rain in the 2 days to midday. Air high 11 °C.');
 });

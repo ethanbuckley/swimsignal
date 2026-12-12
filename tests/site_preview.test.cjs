@@ -821,7 +821,7 @@ test('a place as a picture says what its page says that day, the official notice
   assert.deepEqual(sat.days.map(x => x.name), M.dayTabs(s, d).map(x => x.name));
   assert.deepEqual(sat.days.map(x => x.word), ['Moderate', 'Moderate', 'Low', 'High', 'Moderate']);
   assert.ok(sat.days.every(x => x.risk === 'risk' && x.rain === '4 mm'));
-  assert.equal(sat.caption, 'Pollution risk each day, and rain in the 48 h to midday.');
+  assert.equal(sat.caption, 'Pollution risk each day, and rain in the 2 days to midday.');
   assert.equal(sat.issued, 'Forecast issued Tuesday 24 November, 13:21. A pollution risk forecast, not a water test: check the signs at the water.');
   const gap = M.pictureOf(spot(['moderate', null, 'low', 'low', 'low']), DAYS[0], d, NOW);
   assert.deepEqual([gap.days[1].word, gap.days[1].risk, gap.days[1].rain], ['No data', '', '–']);
@@ -829,7 +829,7 @@ test('a place as a picture says what its page says that day, the official notice
   const pt = M.pictureOf(t, SAT, d, NOW);
   assert.equal(pt.on, false); assert.equal(pt.days.length, 5);
   assert.ok(pt.days.every(x => x.level === null && x.word === '–' && x.risk === ''));
-  assert.equal(pt.caption, 'Rain in the 48 h to midday.');
+  assert.equal(pt.caption, 'Rain in the 2 days to midday.');
   assert.equal(pt.head, M.answer(t, SAT, d, NOW).head);
   // Never the word low where there is no level, and no percentage anywhere: the E. coli estimate is not carried.
   for (const p of [pa, sat, pt, gap]) assert.doesNotMatch(JSON.stringify(p), /%/);
@@ -837,7 +837,7 @@ test('a place as a picture says what its page says that day, the official notice
   // The earlier picture's three messages and its fixed sentences, word for word on both.
   for (const said of ['The share sheet would not open, so the picture was saved instead.', 'The picture has been saved to your downloads.', 'Could not make the picture: ']) {
     assert.ok(LIVE.includes(said), `the live page says: ${said}`); assert.ok(JS.includes(said), `and so does this one: ${said}`); }
-  for (const said of ['Pollution risk each day, and rain in the 48 h to midday', 'A pollution risk forecast, not a water test: check the signs at the water.', 'Forecast issued ']) {
+  for (const said of ['Pollution risk each day, and rain in the 2 days to midday', 'A pollution risk forecast, not a water test: check the signs at the water.', 'Forecast issued ']) {
     assert.ok(LIVE.includes(said), `the live page says: ${said}`); assert.ok(MODEL.includes(said), `and so does this one: ${said}`); }
   assert.match(JS, /`swimsignal-\$\{s\.id\}\.png`/);
   // Nothing is sent anywhere: drawn on the device, then the share sheet or a saved file.

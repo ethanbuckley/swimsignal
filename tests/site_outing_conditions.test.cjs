@@ -30,7 +30,7 @@ test('today: the estimate, the reading with its gauge and age, a real trend, the
   assert.match(t, /Wind 11 mph Forecast strongest today Gusts to 22 mph/);
   assert.match(t, /strongest at 10 m above open ground/);
   assert.match(t, /Sunset 16:31 Sunrise 07:09 today/);
-  assert.match(t, /Rain 0\.2 mm In the 48 hours to midday today/);
+  assert.match(t, /Rain 0\.2 mm In the 2 days to midday today/);
   assert.match(t, /for the whole day, not an hour/);
   assert.match(t, /Weather data by Open-Meteo\.com/);
   assert.doesNotMatch(t, /not forecasts for/);   // today's readings need no caveat about a later day
@@ -43,7 +43,7 @@ test('a later day: no estimate offered as that day\'s, readings said as the late
   assert.match(t, /Air 12° Forecast high tomorrow/);
   assert.match(t, /Wind – Not known/);   // that day's answer had no wind
   assert.match(t, /Sunset 16:29 Sunrise 07:11 tomorrow/);
-  assert.match(t, /6 mm Forecast, in the 48 hours to midday tomorrow/);
+  assert.match(t, /6 mm Forecast, in the 2 days to midday tomorrow/);
 });
 
 test('daily figures never carry an hour they do not have', () => {
