@@ -167,7 +167,7 @@ const Record = (() => {
       if (band && R.ecoliUntested(x)) rows.push(row('Water quality', esc(R.ECOLI_OFF_SAID)));
       else if (band) rows.push(row('Water quality', `Chance a water sample would show E. coli over 900 per 100 ml: <b>${Math.round(x.p_ecoli_gt900 * 100)}%</b>. ${cap(band)} risk.`));
     } else if (R.daily(s)) rows.push(row('Sewage spills upstream', 'No forecast for this day in this update.'));
-    if (x && !nil(x.rain_48h_mm)) rows.push(row('Rain here', `${Math.round(x.rain_48h_mm)} mm in the 48 hours to midday on ${esc(longDate(iso))}.`));
+    if (x && !nil(x.rain_48h_mm)) rows.push(row('Rain here', `${Math.round(x.rain_48h_mm)} mm in the 2 days to midday on ${esc(longDate(iso))}.`));
     if (R.daily(s)) rows.push(row('How far ahead', j === 0 ? 'The day this forecast was issued for.'
       : `${j} day${j === 1 ? '' : 's'}. ${data.lead_skill ? O.howSure(data.lead_skill, j, x && !nil(R.ecoliBand(s, x))) + ' ' : ''}The rain forecast behind it can still change.`));
     return h + (rows.length ? `<dl class="fields">${rows.join('')}</dl>` : '');
@@ -192,7 +192,7 @@ const Record = (() => {
         'the water companies\' live feeds, via the National Storm Overflow Hub');
     }
     const x = (s.days || []).find(d => d.date === iso);
-    if (x && !nil(x.rain_48h_mm)) add('Rain forecast', `${Math.round(x.rain_48h_mm)} mm in the 48 hours to midday on ${esc(longDate(iso))}.`, `Read with the forecast, ${at(data.generated_at)}`,
+    if (x && !nil(x.rain_48h_mm)) add('Rain forecast', `${Math.round(x.rain_48h_mm)} mm in the 2 days to midday on ${esc(longDate(iso))}.`, `Read with the forecast, ${at(data.generated_at)}`,
       'Open-Meteo.com, from Met Office forecasts');
     const cl = s.classification, ea = cl && /^https:\/\//.test(cl.url || '') ? `the <a href="${esc(cl.url)}">Environment Agency</a>` : 'the Environment Agency';
     const sr = (s.sepa || {}).rating, sepaSrc = /^https:\/\//.test((s.sepa || {}).page || '') ? `<a href="${esc(s.sepa.page)}">SEPA</a>` : 'SEPA';

@@ -463,7 +463,7 @@ function outingCells(c, o) {
     : outCell('Sunset', outEsc(wx.sunset), [`Sunrise ${outEsc(wx.sunrise)} ${on}`, outingDark(o.when, wx.sunrise, wx.sunset)]);
   const x = (s.days || []).find(d => d && d.date === o.day), mm = x ? x.rain_48h_mm : null;
   const rain = typeof mm !== 'number' ? '' : outCell('Rain', `${mm > 0 && mm < 1 ? mm.toFixed(1) : Math.round(mm)}&nbsp;mm`,
-    [outTag('estimate', `${later ? 'Forecast, i' : 'I'}n the 48 hours to midday ${day}`)]);
+    [outTag('estimate', `${later ? 'Forecast, i' : 'I'}n the 2 days to midday ${day}`)]);
   return [water, level, air, wind, light, rain];
 }
 // The panel, as HTML. cols = [{ role ('Your spot', 'Backup', 'Finish'), ...outingCells's c }]; o = { day, when, nowMs }.

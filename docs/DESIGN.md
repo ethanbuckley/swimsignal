@@ -7131,3 +7131,37 @@ own frozen past error. It passed on 2023-25 rivers that played no part in choosi
 - **Logged.** Each build's water temperature log keeps the live figure beside the one shown (`c1_live_temp_c`,
   `c1_offset_c`), so summer 2027 can be scored both ways. Monitoring as the register says, after 31 March 2028.
 
+
+## The rain's window said one way (12 December 2026)
+
+The same rain figure was worded two ways. A beach's page said "In the 2 days to midday on 12 Dec." ("A beach's page as
+tiles", 11 December 2026). A place's page in the app said "6 mm, in the 48 hours to midday" (Neidpath, Peebles, Rain).
+Ethan's decision, 12 December 2026: "Yes, do those four", the first being "in the 2 days to midday" everywhere,
+keeping the date where a surface already shows one.
+
+- **Reversing** the "48 hours" and "48 h" wording, on Ethan's word. The words it reverses were recorded under
+  "Ported: a place as a picture to share" (25 November 2026), whose caption was "Pollution risk each day, and rain in
+  the 48 h to midday.", and under "Words", "Where the model has nothing to forecast" (3 October 2026), which described
+  the figure as "the rain in the 48 hours to midday". The figure and its window are unchanged: the forecast's rain
+  over the 48 hours to 12:00 UK time (`rain_48h_mm`).
+- **Followed** ("A beach's page as tiles", 11 December 2026): "in the 2 days to midday", with the day where the surface
+  already gave one ("today", a weekday, "on Monday, 5 October 2026"). No surface gained a date it did not have.
+- **Changed, 27 places in 11 files** (before: 27 lines said the window as 48 hours or 48 h; after: none). The app
+  (`preview/model.js`): the Rain tile's note, now "in the 2 days to midday", and the share picture's two captions.
+  The earlier app's page (`index.html`, built into `app.js`; 13): the wettest day ahead, the rain week's screen-reader
+  label, a list row's rain, two screen-reader lines on the day rows, the Rain here tile (twice), the picture's two
+  captions, the day detail's Rain here row, the day-by-day table's column ("Rain, 2 days"), the E. coli note and the
+  conditions cell. Elsewhere: the evidence row (`evidence.js`, twice), the record (`record.js`, twice), the sites list's
+  label (`sites.js`), what changed since (`since.js`), the organisers' day (`organisers.js`), the outing's Rain cell
+  (`outing.js`), Clubs, the data page's `rain_48h_mm`, and the accuracy page's recent-samples column ("Rain, 2 days").
+- **Left as they are, each a different thing:** the overflows' "Reported a spill in the 48 hours to 23:08" and every
+  other spill window (replay, spill map, upstream feed, Right now); the sampling planner's "48 hours before the sample"
+  (to a sample's own time); test rules and model inputs on Methods, Terms and Accuracy ("more than 10 mm of rain in 48
+  hours", "Rain, previous 48 h", "the 48 hours and the 24 hours before midday"); DAERA's advice on Coverage; the
+  Research Lab's rain-before-a-sample figures. Code comments and data field names (`rain_48h_mm`) keep "48 h".
+- **Not changed, flagged for Ethan:** "12 mm of rain in the last two days" (`index.html`, `rainSaid`), the rain word
+  "More rain than usual here in the last two days." (`levels.js`; "A rain word where no overflow is upstream", 25
+  November 2026), the journal's "in the last two days", and the same phrase on About and Methods. They never said 48
+  hours, and their wording was decided in those sections; making them "in the 2 days to midday" is a separate change.
+- A test (`tests/site_rain_words.test.cjs`) fails if a line about rain in the site's scripts, the earlier app's page or
+  the prose pages says its window as 48 hours again, except the lines above, each listed with its reason.
