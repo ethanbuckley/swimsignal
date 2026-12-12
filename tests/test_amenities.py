@@ -7,6 +7,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 
@@ -155,6 +157,48 @@ def test_a_water_page_gets_the_access_tile_only_where_mapped(monkeypatch):
     assert water_tiles.amenities_tile("only") == ""   # no toilets or car park: no toilets tile
     monkeypatch.setattr(amenities, "_held", lambda: DOC)
     assert water_tiles.access_tile("ukk3") == ""
+
+
+def test_the_cells_round_a_point_hold_everything_in_reach_as_far_north_as_shetland():
+    for at in ((49.9, -6.3), (54.0, -1.0), (54.69, -5.9999), (60.8, -0.8), (55.0, -8.0)):
+        items = {f"{i}.{j}": {"kind": "toilets", "lat": at[0] + i * 0.001, "lon": at[1] + j * 0.002}
+                 for i in range(-12, 13) for j in range(-12, 13)}
+        near = ma.around(at, ma.grid(items))
+        assert {k for k, x in items.items() if ma.metres(at, (x["lat"], x["lon"])) <= ma.REACH_M} <= set(near), at
+        assert ma.found(at, near) == ma.found(at, items)
+    items = {"a": {"kind": "toilets", "lat": 50.0, "lon": -5.0}, "b": {"kind": "toilets", "lat": 50.02, "lon": -5.0}}
+    assert set(ma.in_reach([(50.0, -5.009), (53.0, -1.0)], items)) == {"a"}
+
+
+def test_an_extract_is_read_in_passes_with_a_way_or_relation_at_the_middle_of_its_box(tmp_path):
+    osmium = pytest.importorskip("osmium")
+    from osmium.osm.mutable import Node, Relation, Way
+    f = tmp_path / "tiny.osm.pbf"
+    w = osmium.SimpleWriter(str(f))
+    w.add_node(Node(id=1, location=(-5.0, 50.0), tags={"amenity": "toilets", "wheelchair": "yes"}))
+    w.add_node(Node(id=2, location=(-5.0, 50.001), tags={"amenity": "parking", "access": "private"}))
+    for i, (lo, la) in enumerate([(-5.002, 50.002), (-5.0, 50.002), (-5.0, 50.004), (-5.002, 50.004)]):
+        w.add_node(Node(id=11 + i, location=(lo, la)))
+    for i, (lo, la) in enumerate([(-5.004, 49.998), (-5.003, 49.998), (-5.003, 49.996)]):
+        w.add_node(Node(id=21 + i, location=(lo, la)))
+    for i, (lo, la) in enumerate([(-4.9, 50.0), (-4.89, 50.0), (-5.001, 50.0), (-5.001, 50.001)]):
+        w.add_node(Node(id=31 + i, location=(lo, la)))
+    w.add_way(Way(id=100, nodes=[11, 12, 13, 14, 11], tags={"amenity": "parking", "name": "Quay"}))
+    w.add_way(Way(id=101, nodes=[21, 22, 23, 21]))
+    w.add_way(Way(id=102, nodes=[31, 32], tags={"amenity": "parking"}))   # 7 km off
+    w.add_way(Way(id=103, nodes=[33, 34], tags={"natural": "beach", "wheelchair": "limited"}))
+    w.add_way(Way(id=104, nodes=[33, 34], tags={"leisure": "slipway"}))   # no wheelchair tag
+    w.add_relation(Relation(id=200, members=[("w", 101, "outer")],
+                            tags={"type": "multipolygon", "amenity": "parking", "capacity:disabled": "3"}))
+    w.close()
+    items, facts = ma.read_extract(f, [(50.0, -5.0)], log=lambda s: None)
+    assert items == {"n1": {"kind": "toilets", "lat": 50.0, "lon": -5.0, "wheelchair": "yes"},
+                     "w100": {"kind": "parking", "lat": 50.003, "lon": -5.001, "name": "Quay"},
+                     "w103": {"kind": "edge", "lat": 50.0005, "lon": -5.001, "what": "beach", "wheelchair": "limited"},
+                     "r200": {"kind": "parking", "lat": 49.997, "lon": -5.0035, "capacity:disabled": "3"}}
+    assert facts["file"] == "tiny.osm.pbf"
+    got = ma.found((50.0, -5.0), items)
+    assert got["wc"] == [["n1", 0]] and got["badge"][0][0] == "r200" and got["edge"][0][0] == "w103"
 
 
 def test_terms_and_the_data_licence_credit_openstreetmap():

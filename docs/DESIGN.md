@@ -6086,7 +6086,9 @@ Overpass API), `src/dipcast/amenities.py`, `water_tiles.amenities_tile`, and `pr
   and once a year.
 
 Coverage, from the cut of 11 December 2026 (3,714 toilets and car parks kept, 415 kB): 124 of 141 places have a toilet
-or car park within 1 km (93 toilets, 121 car parks), and 873 of 906 waters (734 toilets, 861 car parks).
+or car park within 1 km (93 toilets, 121 car parks), and 873 of 906 waters (734 toilets, 861 car parks). The file was
+made again from Geofabrik's extracts on 12 December with the same counts ("Getting in for every place and water, from
+OpenStreetMap's extracts").
 
 Checked: `tests/test_amenities.py` (including the committed file's licence header) and
 `tests/site_preview_amenities.test.cjs`. Not checked yet: screenshots at 375 px, Safari, a screen reader.
@@ -6551,6 +6553,9 @@ further query was sent. The answers already saved cover the first 120 of the 141
 Those 120 places have the keys; the other 21 places and all 906 waters have none, so they show no tile, the same as
 a place where nothing is mapped. The water page's tile is built and tested but shows nowhere until the cut is
 finished. Finishing it needs another Overpass server or a local one (Ethan).
+
+Finished on 12 December 2026 from Geofabrik's extracts, with no Overpass server: see "Getting in for every place and
+water, from OpenStreetMap's extracts" (12 December 2026).
 
 What the 120 places have within reach:
 
@@ -7130,4 +7135,63 @@ own frozen past error. It passed on 2023-25 rivers that played no part in choosi
   four days" keeps it).
 - **Logged.** Each build's water temperature log keeps the live figure beside the one shown (`c1_live_temp_c`,
   `c1_offset_c`), so summer 2027 can be scored both ways. Monitoring as the register says, after 31 March 2028.
+
+## Getting in for every place and water, from OpenStreetMap's extracts (12 December 2026)
+
+Ethan said "Yes, do those four" on 12 December, one of them finishing the getting-in keys ("Accessible toilets and
+disabled parking from OpenStreetMap", 11 December 2026). overpass-api.de had banned this machine after 120 of the 141
+places. The file is now read from Geofabrik's extracts instead: `great-britain-latest.osm.pbf` (2.2 GB) and
+`ireland-and-northern-ireland-latest.osm.pbf` (0.4 GB), both holding OpenStreetMap as of 11 December 2026, 21:21 UTC,
+each checked against its MD5. No Overpass server was asked.
+
+- **Same file, same rules** (**already decided**, the two sections of 11 December). `make_amenities.py --pbf` writes
+  `data/raw/amenities.json` in the same shape by the same code: public access only, the car park kinds, 1 km, the
+  nearest three, 60 m merging, `wc`, `badge`, and `edge` within 500 m. A way's or relation's position is the middle of
+  its bounding box, as Overpass's `out center` gave. The whole file was made again, so its `source` names one source:
+  the two extracts and their date. Licence, credit and `LICENSE-DATA.md` are unchanged (the section there never named
+  Overpass).
+- **The water page's tile now shows** (**already decided**: "on every water's page it follows that tile too"). Its
+  words and place are unchanged; until now no water had the keys. Checked at 375 px on Saltburn's page (the test
+  record of Porthmeor with Saltburn's id, name and position) and on Balloch, Loch Lomond, one of the 21 places that had
+  no keys: "Accessible toilet 640 m. Disabled parking 990 m: a disabled bay. As mapped, not checked."
+- **How it reads an extract** (**new**, the script only). Three passes per file: the tagged toilets, car parks, bays
+  and edges; the member ways of their relations; then the positions of only the 1.6 million nodes those use. No
+  position index for all of Britain is built. Both files in 51 s on this Mac, peak memory 692 MB. pyosmium is
+  imported only on this path and is not a project dependency, so the build and CI do not need it.
+
+What has a key, within 1 km (`edge` within 500 m):
+
+| | Accessible toilet (`wc`) | Disabled parking (`badge`) | Either (shows the tile) | Both | A tagged beach or slipway (`edge`) |
+|---|---|---|---|---|---|
+| Places (141) | 52 | 33 | 64 | 21 | 0 |
+| Waters (906) | 435 | 274 | 521 | 188 | 5 |
+
+By nation, waters with either: England 299 of 426, Wales 65 of 114, Scotland 50 of 90, Northern Ireland 23 of 33,
+Republic of Ireland 84 of 243. Before this, 54 of 120 places had either and no water did. The five `edge` waters are
+Killiney, White Strand at Miltown Malbay and Spanish Point (beaches mapped wheelchair yes), Westbrook Bay at Margate
+(Margate Main Sands, limited) and Prestatyn Central (a slipway, yes). Each of the five also has an accessible toilet,
+so no water's tile rests on an edge alone.
+
+**Checked against the Overpass cut.** The 120 places done through Overpass on 11 December have the same `wc`, `badge`
+and `edge` as before, all 120 of each. Toilets are the same at all 141 places and 906 waters. Car parks differ at 7 of
+1,047 points: at 6 a car park is 1 m nearer or further, and at Bray South Promenade a car park first mapped at 19:27
+UTC on 11 December, after the morning's Overpass cut, is now the nearest (225 m). Of 3,737
+items in both files, 3,716 sit at the same position and 21 ways moved by 0.00001 or 0.00002 degrees (1 to 2 m). Each
+of those 21 has its centre within 0.0000001 degrees of a half-way point at the fifth decimal (51.34487495, for one),
+so Overpass's centre, given to 7 places, rounds the other way; their last edits run from 2013 to October 2026. 154
+car parks now carry their `capacity:disabled`, which the morning cut did not keep. No difference came from a bug.
+
+**Found, not changed.**
+
+- **The same toilet on two faces.** At 305 of the 435 waters with an accessible toilet (30 of 52 places) it is also
+  the nearest toilet, so "Toilets 100 m" and "Accessible toilet 100 m" sit side by side, as on Saltburn's page. This
+  follows the decision that the tile leads with the accessible toilet; whether the toilets tile should say "Toilets
+  100 m, wheelchair accessible" and the second tile lead with the parking is a choice for Ethan.
+- **Lay-bys.** The toilets section says lay-bys are not car parks, but the rule leaves out `parking=street_side`,
+  `lane` and the rest, not the older `parking=layby`. 24 of the 2,415 car parks kept are lay-bys; one leads the
+  Toilets and parking tile at 7 places and 4 waters. Adding "layby" to the list is one word and a rerun.
+- **No filter or search line** (**already decided**, 11 December: "reconsider when the cut covers the waters"). The
+  cut now covers them; this change does not revisit it.
+
+Not checked: Safari, a screen reader, a full build of all 906 water pages (the tile code is unchanged and tested).
 
