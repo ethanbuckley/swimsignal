@@ -7444,3 +7444,104 @@ seen at 1440 and 375 px.
 **Cost.** On this Mac, with the network already loaded: 15.3 s for the 48 pages, 1.12 GB peak for the whole process.
 Both builds load the network already (the overflow table needs it). The network and overflow table fingerprints were
 unchanged after the run.
+
+## Every river (14 December 2026)
+
+The binding problem is reach: 82 visits last week, 13 of them from Google. A river's name is something people search
+for, so a page per river is a way in. This widens the river pages ("River pages, a draft", above) from the 48 rivers
+with a listed place to every river in England with five or more monitored storm overflows on it: **496 pages** in the
+live build of 11:46 UTC on 14 December (48 with a listed place, 448 from their overflows alone). Each now has the
+sewage spill risk along the river for the next five days.
+
+Which rivers (`river_pages.plan_rivers`, all **new** unless marked):
+
+- **A river starts from its overflows too.** Each overflow's named link starts a river (`river_component`, then
+  `grow_river`), as a listed place's link does. Overflows on links of one river count together.
+- **The minimum is five overflows on the river's own links** (`MIN_OVERFLOWS`). Under five, most of a page is
+  empty lists, and a beck with three overflows is not what a swimmer searches for. At five the 496 rivers hold 7,203
+  overflows on their own links, about 63% of the 11,454 English overflows on a named link counted on 14 December; 106
+  of the rivers have exactly five. A
+  river with a listed place keeps its page whatever its count (**already decided**, 14 December).
+- **Pieces of one river are joined** (`join_pieces`). OS names some reaches otherwise for more than `grow_river`'s 6 km:
+  the Thames below Woolwich Reach, the Severn's estuary below Gloucester, the Great Ouse below the Hundred Foot, the
+  upper Derwent above Ladybower. Where the water leaving a piece reaches a piece of the same name within 40 km, they are
+  one river. Never by way of a canal: the Kennet and Avon would join the two Avons. The Mersey stays two pages (Sale,
+  and Liverpool below the Ship Canal) for that reason.
+- **Canals have no page.** OS names some canal links as rivers ("Birmingham Canal"); a name with "canal" is left out,
+  as the search's list of waters does (`scripts/make_waters.py`, **already decided**).
+- **The main stem follows the river** (**reverses** "taking at each fork the arm with the most network upstream", 14
+  December). At a fork the stem now takes the arm with most of the river itself above it, and only where two arms are
+  within 1 km of that, the one with most network. Why: a joined estuary carries other rivers' network, and the old rule
+  walked the Severn up a 27 km side reach. Two outlets into one node (the Blackwater, the Wheelock) go by the same
+  rule, then by link id, so every build picks the same river. Checked: the plan is identical under four hash seeds.
+
+What the 48 live pages become: 7 are longer, joined to the rest of the river (Thames 286 to 341 km, Severn 277 to 354,
+Great Ouse 187 to 250, Medway 89 to 113, Tees 134 to 158, Test 48 to 66, and the Derwent at Slippery Stones, 13 km with
+no overflow, is now the whole Derbyshire Derwent, 108 km and 341 overflows). The others are within 1 km.
+
+Two rivers, one name (**new**, replaces the hand list `QUALIFIER`):
+
+- **The city on the river nearest its end, else the town on it nearest its middle**, from OS Open Names
+  (`data/raw/places.json`, cities and towns; on it means within 3 km of the main stem). "River Avon (Bristol)",
+  "River Avon (Salisbury)", "River Avon (Warwick)", "River Derwent (Derby)", "River Derwent (Malton)", "River Ouse
+  (York)". With no city or town on it, "near" the nearest one: "River Esk (near Broughton in Furness)". A Welsh place
+  listed under both names takes the English one (Chepstow, not Cas-Gwent). 57 titles are qualified. A name used once
+  stays bare. Why not the county: places.json has no county, and a town is what people type after a river's name.
+- **First addresses are kept** (**new**). 12 of the 48 first pages change address under the rule (river-wye is now
+  river-wye-hereford, river-avon-hampshire river-avon-salisbury). Each old address gets a page that sends the reader on,
+  as `moved_page` does elsewhere (noindex, a canonical link, an instant redirect and a plain link). The mapping is from
+  the place each first page had (`FIRST_SLUGS`), so it holds whatever the new slug.
+
+The forecast along the river (**new**; closes "No forecast between places" above):
+
+- **Worked out at build time in Node, by anypoint.js's own `point()`** (`src/dipcast/river_page_forecast.cjs`), from the
+  files the build has just written under `data/anypoint/`, with levels.js's `dayLevel` for each day. The page needs no
+  script and is the same for a reader, a crawler and a phone without signal. In the browser every reader would first
+  download the squares of `data/anypoint/` the river crosses and work out up to 60 points. The build's time is the
+  script's "now", so right now's live weights are the build's.
+- **The arithmetic and words are the tap-any-river forecast's** (**already decided**, "A point off the list", 3 October,
+  and "Unlisted point: not hand-checked"). One point at the middle of each stretch: one every 2 km, at least 6 and at
+  most 60 a river. No overflow within 60 km upstream is the map's teal and its words, "No monitored overflow found
+  upstream"; Wales and Scotland are "Not covered by the forecast" in the map's grey. Missing data is never drawn as low
+  risk (**already decided**).
+- **Shown as five rows, a day each, the river from its top on the left**, to scale, the listed places marked across
+  them and named under them where there is room, a line of figures for today ("Monday 14 December: 51 km moderate risk,
+  33 km high risk, 22 km very high risk and 16 km with no monitored overflow found upstream."), and the same as a table
+  by stretch, folded. A phone gets its own drawing, as the river line does. Each level word carries "risk" (**already
+  decided**). It sits after the tiles, before "Down the river".
+- **It can differ from a place's own level, and the page says why.** Of 83 places today, 68 had the level of the stretch
+  they are on; 10 read high where the stretch reads low. A listed place's level also counts the E. coli estimate from
+  the rain at the place itself, which a tap does not get (**already decided**: "No E. coli estimate" for a point).
+
+Search (**new** unless marked):
+
+- **Title:** "River Wharfe: sewage spill risk for swimming", as a place's page has it; a name too long for 60
+  characters keeps "sewage spills". **Description:** the five days, the overflow counts with their time, and "A
+  forecast, not a water test."
+- **Structured data**, as a water's page has it (**already decided**, 11 December): a `RiverBodyOfWater` with its Welsh
+  name, a point halfway down it and the country, and a `WebPage` with the build's time. No level and no count.
+- **An index, `river/`**, every river by region, A to Z, with its length and overflows; no level, which would be a day
+  old in a search result (**already decided** for spots.html, 24 October). A region is the area of the company with most
+  overflows on the river: North West, North East, Yorkshire, Midlands, East of England, London and the Thames Valley,
+  South East, Wessex, Devon and Cornwall, and Wales and the border. In the sitemap with every river page.
+- **spots.html** links the index and keeps listing only the rivers with a listed place (**changes** "Listed on
+  spots.html", 14 December: 496 links there would bury the spots).
+
+**Build time** (**new**). Measured on this Mac under a load average of 21, from the live build's files in a scratch
+root: plan 1.6 s, the forecast along 7,637 points 6.1 to 6.5 s (Node, 220 MB), the 496 pages 11.4 to 12 s; 34 s for the
+whole script including loading the network, 1.1 GB peak. No cache was needed. Before two changes the pages took 77 s:
+the overflows on a river were found by a walk 60 km down from every overflow near it (973,000 walks); they are now found
+by one search up from the river's stem (`up_to_stem`), which gave the same overflows, km and distances on 62 rivers in
+0.8 s against 15.1 s. And an overflow's spills are worked out once, not once per river it is on.
+
+**Checked.** Pages written from the live build of 11:46 UTC on 14 December, the `state` release of 11:18 and an overflow
+table rebuilt in the scratch root on the current network (c259f640; the local copy was on an older one). The network,
+poll history and local table fingerprints were the same before and after. Seen in the in-app browser at 1440 and 375 px:
+River Lark, River Mole (South Molton), River Blyth (Cramlington) and the index; the River Wharfe at 1440 px.
+
+**Not done.**
+
+- The Mersey is two pages; a canal between pieces is never crossed.
+- A tributary's own forecast is not drawn; the strip is the main stem.
+- The stretch levels and the places' levels are compared for one day only.
+- Not seen in Safari or with a screen reader. Not seen live: Google's reading of the pages waits on the merge.
