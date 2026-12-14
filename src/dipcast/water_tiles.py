@@ -259,26 +259,29 @@ GAUGE_NOTE = ("Measured at the gauge, not at this beach. A gauge catches the rai
 
 def gauges_tile(site_id: str, at: tuple[float, float] | None, now: datetime) -> str:
     """Rain measured at the one or two Environment Agency gauges within 10 km (beach_gauges.py): the 24 hours to the
-    latest reading at the nearest gauge with a full day leads. With no such gauge the face says "No reading", never a
-    figure. The tile's script takes it away SHOW_H after that reading in the reader's browser."""
+    latest reading at the nearest gauge with a full day leads; with none, the last 3 hours at the nearest gauge with
+    those. With neither the face says "No reading", never a figure. The tile's script takes it away SHOW_H after that reading in the reader's browser."""
     found = beach_gauges.pick(site_id, now)
     if not found or not at:
         return ""
     far = {g["ref"]: water_pages.miles_said(at, (g["lat"], g["lon"])) for g in found}
-    lead = next((g for g in found if g["summary"]["state"] == "ok" and g["summary"]["mm"].get(24) is not None), None)
+    ok = [g for g in found if g["summary"]["state"] == "ok"]
+    day = next((g for g in ok if g["summary"]["mm"].get(24) is not None), None)
+    lead = day or next((g for g in ok if g["summary"]["mm"].get(3) is not None), None)
     if lead:
-        s = lead["summary"]
+        s, h = lead["summary"], 24 if day else 3
         h3 = s["mm"].get(3)
-        nearer = " The nearer gauge has no full day." if lead is not found[0] else ""
-        face = (_fig(beach_gauges.mm(s["mm"][24]), "mm")
-                + _say(f"In the 24 hours to {beach_gauges.when(s['latest'])}, at {escape(beach_gauges.said_name(lead))}, "
-                       f"{escape(far[lead['ref']])}." + (f" {beach_gauges.mm(h3)}&nbsp;mm in the last 3 hours." if h3 is not None else "")
-                       + nearer))
+        nearer = (" The nearer gauge has no full day." if day else " The nearer gauge has no reading.") if lead is not found[0] else ""
+        face = (_fig(beach_gauges.mm(s["mm"][h]), "mm")
+                + _say(f"In the {h} hours to {beach_gauges.when(s['latest'])}, at {escape(beach_gauges.said_name(lead))}, "
+                       f"{escape(far[lead['ref']])}."
+                       + (f" {beach_gauges.mm(h3)}&nbsp;mm in the last 3 hours." if day and h3 is not None else "")
+                       + ("" if day else " No full day of readings yet.") + nearer))
         until = (s["latest"] + timedelta(hours=beach_gauges.SHOW_H)).strftime("%Y-%m-%dT%H:%M:%SZ")
         data = f' data-until="{until}"'
     else:
         n = "gauge" if len(found) == 1 else f"{len(found)} gauges"
-        face = _words("No reading") + _say(f"No full day of readings from the {n} within 10 km. That is not a reading of no rain.")
+        face = _words("No reading") + _say(f"No recent readings from the {n} within 10 km. That is not a reading of no rain.")
         data = ""
     sheet = ['<ul class="lines">' + "".join(f"<li>{gauge_line(g, far[g['ref']])}</li>" for g in found) + "</ul>",
              f'<p class="small">{escape(GAUGE_NOTE)} {beach_gauges.CREDIT}</p>']

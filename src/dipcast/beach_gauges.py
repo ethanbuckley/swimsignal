@@ -150,10 +150,19 @@ def write_cache(held: dict[str, dict[datetime, float]], since: datetime | None =
 def _get(params: dict) -> list[dict]:
     import httpx
     r = httpx.get(f"{config.EA_FLOOD_MONITORING}/data/readings",
-                  params={"parameter": "rainfall", "_sorted": "", "_limit": PAGE, **params},
+                  params={"parameter": "rainfall", "_limit": PAGE, **params},   # `_sorted` only where the caller asks
                   headers=config.EA_HEADERS, timeout=TIMEOUT_S)
     r.raise_for_status()
     return r.json().get("items") or []
+
+
+def ask(fetch, params: dict) -> list[dict]:
+    """One page, asked again once if the first try fails: the API drops the odd request (14 Dec 2026)."""
+    try:
+        return fetch(params)
+    except Exception as e:  # noqa: BLE001
+        log.info("beach gauge page %s failed once (%s); asking again", params, e)
+        return fetch(params)
 
 
 def by_ref(held_by_measure: dict[str, dict[datetime, float]]) -> dict[str, dict[datetime, float]]:
@@ -205,7 +214,7 @@ def load(now: datetime | None = None, fetch=None, budget_s: float = BUDGET_S, so
                         done = False
                         break
                     base = {"today": ""} if day == now.date() else {"date": day.isoformat()}
-                    items = fetch(base | ({"_offset": offset} if offset else {}))
+                    items = ask(fetch, base | ({"_offset": offset} if offset else {}))
                     pages += 1
                     take(items)
                     if len(items) < PAGE:
@@ -226,7 +235,7 @@ def load(now: datetime | None = None, fetch=None, budget_s: float = BUDGET_S, so
                 offset = 0
                 while pages < MAX_PAGES and time.monotonic() - t0 < budget_s:
                     base = {"today": "", "_sorted": ""} if day == now.date() else {"date": day.isoformat(), "_sorted": ""}
-                    items = fetch(base | ({"_offset": offset} if offset else {}))
+                    items = ask(fetch, base | ({"_offset": offset} if offset else {}))
                     pages += 1
                     take(items)
                     low = oldest(items)

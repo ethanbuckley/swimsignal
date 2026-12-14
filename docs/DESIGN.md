@@ -7871,7 +7871,8 @@ Record and request sizing: [BEACH-GAUGES-2026-12](BEACH-GAUGES-2026-12.md). Code
 - **No reading is said as no reading** (**new**, from the brief's wording rule). A total needs readings for 90% of its
   15-minute slots, C1G's own cover rule. A gauge with gaps gets "readings missing, so no total"; one whose last reading
   is over 3 hours old at the build gets "no reading since 16:00 on Mon 14 Dec". With no gauge holding a full day, the
-  face is "No reading" and "That is not a reading of no rain", never "0 mm".
+  last 3 hours lead, with "No full day of readings yet."; with no recent reading at all, the face is "No reading" and
+  "That is not a reading of no rain", never "0 mm".
 - **Nearest first, and the next only when the nearest has no full day** (**new**; reverses nothing). The face says so:
   "The nearer gauge has no full day." Unlike the wave buoy, where an old reading does not hand the beach to a further
   buoy, both gauges here are within the 10 km the C1G test used, and both are listed in the sheet.

@@ -64,7 +64,22 @@ rows kept, gauges with a fresh reading, seconds.
 
 ## The live run
 
-[LIVE RUN]
+Four runs of `load` from this Mac into a scratch cache, the evening of 14 December 2026, against the live API:
+
+| Run | What happened |
+|---|---|
+| One request a gauge (the first design), 12 at once, 90 s | 103 of 206 answered, 30 failed, 73 not reached |
+| Newest-first pages, cold | 1 page in 151 s, then a timeout: 185 gauges fresh, a 3-hour total at 384 of 414 beaches |
+| A fill that was sent sorted by mistake (fixed) | 4 pages in 231 s, then the server dropped the connection: 3-hour totals at 405 of 414 beaches |
+| The fill, unsorted | the first page timed out at 150 s; nothing |
+
+So on that evening the API could not give a full day from a cold start, and the design was changed twice: a failed
+page is asked again once, and the tile leads with the last 3 hours when no gauge holds a full day ("No full day of
+readings yet."). Earlier the same evening the same unsorted page came back in 2.8 s. Whether CI sees the slow or the
+fast API is not known until the first builds; that is the check below.
+
+The screenshots in the PR are drawn from real pages fetched from the API that evening (00:00 to 21:00 UTC on
+14 December, and 21:15 to 23:45 on 13 December), written into a scratch cache, not from a full run of `load`.
 
 ## Limits
 

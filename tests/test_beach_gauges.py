@@ -190,6 +190,10 @@ def test_a_gauge_without_a_full_day_hands_the_face_to_the_next_and_says_so():
     t = page()
     assert f"at {bg.said_name(g[1])}" in text(t) and "The nearer gauge has no full day." in text(t)
     assert "readings missing, so no total" in text(t)
+    bg.use({g[0]["ref"]: slots(NOW, 3), g[1]["ref"]: slots(NOW, 2)})   # 3 hours, no full day anywhere: the 3 hours lead
+    t = page()
+    assert '<span class="fig">2.4<small>mm</small></span>' in t and "In the 3 hours to 21:00" in text(t)
+    assert "No full day of readings yet." in text(t)
     bg.use({g[0]["ref"]: slots(NOW, 3), g[1]["ref"]: slots(NOW, 24)})   # a full 3 hours, not a full day
     assert "Readings are missing in the last 24 hours, so no total for them." in text(page())
 
@@ -198,7 +202,7 @@ def test_no_reading_anywhere_says_no_reading_and_shows_no_figure():
     g = bg.near(HARTLEPOOL)
     bg.use({g[0]["ref"]: {}, g[1]["ref"]: slots(NOW - timedelta(hours=5), 24)})
     t = page()
-    assert '<span class="fig words">No reading</span>' in t and "not a reading of no rain" in text(t)
+    assert '<span class="fig words">No reading</span>' in t and "No recent readings" in text(t) and "not a reading of no rain" in text(t)
     assert "data-until" not in t and "<script>" not in t
     assert "no reading in the last 3 days" in text(t) and "no reading since 16:00 on Mon 14 Dec" in text(t)
     assert not re.search(r"\b0(\.0)?&nbsp;mm", t)
@@ -222,3 +226,15 @@ def test_the_english_page_puts_the_gauges_after_the_rain_and_credits_them():
     html = water_pages.page("england", site, {"sites": [site], "fetched_at": "2026-12-14T20:00:00+00:00"}, "", now=NOW, at=at)
     assert html.index('id="rain"') < html.index('id="gauges"')
     assert "this uses Environment Agency rainfall data from the real-time data API" in html.split('id="sources"')[1]
+
+
+def test_a_page_that_fails_once_is_asked_again():
+    tries = []
+
+    def flaky(params):
+        tries.append(params)
+        if len(tries) == 1:
+            raise OSError("dropped")
+        return network(NOW, 30)[: bg.PAGE // 4]
+    h = bg.load(NOW, fetch=flaky, source="")
+    assert tries[0] == tries[1] == {"today": ""} and h["pages"] >= 1 and h["state"] != "unavailable"
