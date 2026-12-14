@@ -95,6 +95,8 @@ def test_build_pages_writes_a_page_for_each_river_with_a_listed_place(tmp_path):
     page = (tmp_path / "river" / "river-test" / "index.html").read_text()
     assert "<!--river/river-test/-->" in page, "every page goes through the build's wrapper"
     assert "<!--river/-->" in (tmp_path / "river" / "index.html").read_text(), "and so does the index of rivers"
+    assert (tmp_path / "riverplay.js").read_bytes() == rp.PLAY_JS.read_bytes(), "the time control, beside page.css"
+    assert 'id="rp-data"' in page and 'src="riverplay.js?v=' in page, "TST001 is discharging: the page has the time control"
     assert 'href="overflow/TST001/"' in page and 'href="overflow/TST002/"' not in page, "only overflows with a page are linked"
     assert "Test Beck" in page and "Mill Lane" in page
     assert rp.index(rows) == {"places": {"test-mill": ["river-test", "River Test"]}}
