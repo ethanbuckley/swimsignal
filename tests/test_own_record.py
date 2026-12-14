@@ -1,5 +1,6 @@
 """scripts/own_record: the offset formulas (docs/OWN-RECORD-2026-12.md) and the scorer, on synthetic rows."""
 
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -8,9 +9,19 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-sys.path.insert(0, str(ROOT / "scripts" / "own_record"))
-import score  # noqa: E402
-from fit import offsets  # noqa: E402
+
+
+def _load(name: str):
+    """Load scripts/own_record/<name>.py under its own module name: other script folders also have fit.py and
+    score.py, and a bare import would pick up whichever the test session imported first."""
+    spec = importlib.util.spec_from_file_location(f"own_record_{name}", ROOT / "scripts" / "own_record" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+score = _load("score")
+offsets = _load("fit").offsets
 
 IDENTITY = {"leads": {str(k): {"iso_x": [0.0, 1.0], "iso_y": [0.0, 1.0]} for k in range(5)}}
 
