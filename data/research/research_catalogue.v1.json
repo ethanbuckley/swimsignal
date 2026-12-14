@@ -1529,6 +1529,20 @@
    "branch": "claude/sea-temp-leads",
    "branch_exists": true,
    "date": "2026-12-14"
+  },
+  "970": {
+   "n": 970,
+   "state": "open",
+   "branch": "claude/regional-routing-switch",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "971": {
+   "n": 971,
+   "state": "open",
+   "branch": "claude/lake-temp-l4-sat",
+   "branch_exists": true,
+   "date": "2026-12-14"
   }
  },
  "entries": [
@@ -1762,8 +1776,8 @@
    "verdict": "Scored once as a frozen-model backtest on Northumbrian and Wessex 2022, a year no model and no choice in these candidates had used. All three passed the bar at both companies: lower Brier score than today's model, same-day persistence and a 10 mm rain rule at leads 1 and 2, every interval below zero. Lead 1 against today's model: live status 0.0368 against 0.0404 at Northumbrian and 0.0288 against 0.0362 at Wessex; regional routing 0.0379 and 0.0338. The gains were 39% to 49% of those measured on 2026. The combined candidate was not shown better than live status alone. 2020 and 2021 were not scored: no annual return before 2021 is held, so those years have no inputs from the year before.",
    "scope": "Company event records (#258), 1,761 overflows, 642,765 overflow-days; status rebuilt from the complete record at 00:00 UTC; inputs from the 2021 annual return; known reanalysis rain at every lead, so it tests the status and routing, not forecast rain. Not tested on polled status, on forecast rain, or at any other company. 2023 (not unseen) is reported apart.",
    "stage": "waiting",
-   "stage_note": "Nothing switched; today's model stays everywhere. A pass supports a limited release of one candidate at Northumbrian and Wessex on Ethan's switch. Waits on Ethan naming the candidate. Live status and the combined candidate need a polled status, which has not been known since 27 October 2026; regional routing needs none.",
-   "next": "After Ethan names a candidate: a separate PR puts it behind a switch that is off by default and limited to Northumbrian and Wessex, with a stated rollback and the shadow kept as monitoring.",
+   "stage_note": "Ethan chose regional routing on 14 December 2026. The switch is built and off (DIPCAST_REGIONAL_ROUTING, PR #970): Northumbrian and Wessex, leads 0 to 2, production everywhere else, the regional shadow as monitoring. Today's model stays everywhere until it is switched on.",
+   "next": "The regional shadow's read on or after 26 December 2026. If it agrees, Ethan decides whether to switch on (a site.yml line and the variable).",
    "records": [
     {
      "doc": "docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md",
@@ -1773,7 +1787,8 @@
    "prs": [
     807,
     639,
-    666
+    666,
+    970
    ]
   },
   {
@@ -5087,7 +5102,7 @@
    "scope": "Landsat 8 and 9 Collection 2 surface temperature through Microsoft Planetary Computer, the median of clear water pixels at least 100 m inside the WFD outline, against EA lake readings (May-September 2013-26, October-April 2020-23) on the same day. Development evidence: the EA readings were seen by earlier lake work, though nothing was fitted to them. Clear days only; lakes from about 0.12 km².",
    "stage": "development",
    "stage_note": "Nothing on the site changed. No listed lake place had a clear reading within 14 days on 14 December 2026. Keeping a line fresh would cost about 94 requests and 1.6 MB a run, in the site build or a Mac job; nothing is set up.",
-   "next": "L4-sat, by 31 January 2027: the lake estimate corrected by the newest clear satellite reading available at issue time, stated first and scored with #936's conditions, sized before any fetch. The observation line comes back only if a corrected reading passes or more lake-days take the raw reading past the gate and the bar, then with Ethan's wording behind a switch.",
+   "next": "L4-sat was built and scored on 14 December 2026 (#971) and does not pass. The observation line comes back only if more lake-days take the raw reading past the gate and the bar, then with Ethan's wording behind a switch.",
    "records": [
     {
      "doc": "docs/LAKE-SATELLITE-TEMP-2026-12.md",
@@ -5095,7 +5110,34 @@
     }
    ],
    "prs": [
-    964
+    964,
+    971
+   ]
+  },
+  {
+   "id": "lake-temp-l4-sat",
+   "title": "Lake water temperature L4-sat: the estimate corrected by the newest satellite reading available on the day",
+   "section": "negative",
+   "project": "LAKE-TEMP",
+   "topics": [
+    "temperature",
+    "lakes",
+    "satellite"
+   ],
+   "verdict": "Does not pass. Where a Landsat reading was available (from 12 days after the image, up to 60 days old), the corrected estimate's RMSE was 1.53 °C against the live estimate's 1.58 on 1,863 rows at 91 lakes, 2015-26: a difference of −0.048 (interval −0.113 to +0.019), where the bar needed an upper end of −0.05. 9 in 10 within 2.4 °C (upper end 2.9) and the 2023-26 guard passed. The fits trusted a tenth of the satellite gap. Exploratory: with no catalogue delay at all it still fell short, because the satellite gap's link to the estimate's error fades within days.",
+   "scope": "EA lake readings May-September 2013-26 (#959's rows), Landsat 8 and 9 surface temperature through Planetary Computer with #964's reading rule, a fixed 12-day availability delay (the history has no true publication dates), forward-chained fits, two-way intervals by lake and ISO week. Development evidence on seen data. Says nothing about winter lakes or lakes under about 0.12 km².",
+   "stage": "archived",
+   "stage_note": "Nothing on the site changed; lake pages keep today's provisional estimate, with no days ahead. Nothing is frozen for 2027.",
+   "reopen_when": "A structure that passes on these rows with no delay first (this rule does not), and a lake surface reading usable within a few days of the image.",
+   "next": "If Ethan wants it, by 30 April 2027: a prospective May-September 2027 shadow read of the frozen rule at the linked lakes, the only group where it looked better (picked after looking). It needs a daily Landsat read, about 94 requests a run, in the site build or a Mac job.",
+   "records": [
+    {
+     "doc": "docs/WATER-TEMP-LAKES-L4-SAT-2026-12.md",
+     "quote": "**Condition 1 fails; conditions 2 and 3 pass.** Development evidence on seen data. Output:"
+    }
+   ],
+   "prs": [
+    971
    ]
   },
   {
