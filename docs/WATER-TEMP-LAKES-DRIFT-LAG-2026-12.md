@@ -253,3 +253,185 @@ into `docs/`. `src/dipcast/water_temp*` is not edited.
    50 draws; nothing copied to `docs/`): the whole pipeline ran. Row counts only, no result: 8,167 scored rows, every
    row with a complete air series from 1 April; L3 applies at 67% of scored rows; 441 days-ahead rows at 59 lakes with
    every lead, 278 of them at a lake with an L3 model. `dipcast` was imported from this worktree's `src`.
+4. **Score:** one run, 14 December 2026, 13:58 UTC, from `92f63859` (script SHA-256 `5441b2e9…`, in the score file).
+   Every input had the same SHA-256 before and after (the script asserts it; the hashes are in the score file). No
+   request was sent. Output `docs/WATER-TEMP-LAKES-DRIFT-LAG-2026-12-score.json`. No L2b window fell back to all
+   earlier seasons and none had a between-lake variance of zero or below.
+5. **After reading the score:** an `explore` stage was added to the script (exploratory, chosen after the result;
+   output `docs/WATER-TEMP-LAKES-DRIFT-LAG-2026-12-explore.json`), and for the satellite scope one download of the ESA
+   CCI Lakes v3.0 lake list (`lakescci_v3.0_metadata.csv`, 223,512 bytes, SHA-256 `3f9b97c5…`), a documentation file
+   the statement's scope allows. No lake data was downloaded.
+
+## Results
+
+**Development evidence on seen data, all of it.** Error is the shown estimate (whole degrees) minus the EA reading,
+°C. G90 = 9 in 10 within. Intervals 95%, two-way (lake group and ISO week). 8,167 rows, 548 lakes, May-September
+2013-26, each season scored by arms fitted on earlier seasons only.
+
+### No arm passes
+
+| Arm | RMSE | G90 | Bias | RMSE − live | G90, lakes of 1 km² and over | RMSE − live, 2023-26 |
+|---|---|---|---|---|---|---|
+| Live (reference) | 1.67 [1.55, 1.79] | 2.7 [2.5, 2.9] | −0.15 | | 2.8 [2.4, 3.2] | |
+| **L2a** drift only | 1.67 [1.56, 1.79] | 2.7 [2.5, 3.0] | +0.10 | **+0.005** [−0.025, +0.035] | 2.8 [2.4, **3.3**] | +0.009 [−0.031, +0.051] |
+| **L2b** drift and recent lake offset | 1.60 [1.49, 1.70] | 2.5 [2.4, 2.7] | +0.06 | **−0.070** [−0.137, **−0.015**] | 2.7 [2.3, **3.1**] | −0.062 [−0.121, −0.005] |
+| **L3** per-lake lag model | 1.59 [1.48, 1.70] | 2.5 [2.3, 2.8] | −0.22 | **−0.081** [−0.156, **−0.018**] | 2.7 [2.1, **3.2**] | −0.060 [−0.124, −0.003] |
+
+- **Condition 1 fails for all three.** L2a does nothing. L2b and L3 each make the estimate better, with intervals
+  that stay below zero, but the upper ends (−0.015 and −0.018) are short of −0.05.
+- **Condition 2 fails for all three, at the large lakes.** On all rows each arm clears 3.0 (L2b 2.7, L3 2.8 upper
+  ends; the live estimate itself 2.9 on these years). At the 30 lakes of 1 km² and over the upper ends are 3.1 to
+  3.3, as is the live estimate's (3.2).
+- **Condition 3 holds for all three:** on 2023-26 L2b and L3 are better with intervals below zero, and L2a ties.
+- Unrounded RMSE: live 1.65, L2a 1.64, L2b 1.57, L3 1.57.
+
+**At the linked lakes (15 lakes, 1,475 rows; few):** no arm passes. RMSE − live: L2a −0.04 [−0.10, +0.03], L2b −0.06
+[−0.13, +0.03], L3 −0.02 [−0.17, +0.16]. G90 upper ends 3.3 to 3.5 (live 2.9 [2.5, 3.3]).
+
+**Variants (named before scoring, deciding nothing):**
+- **L3-class**, the depth-class model without the lake's own part: −0.018 [−0.058, +0.022]. So L3's gain comes from
+  each lake's own fit, not from the lag classes.
+- **L3-mean**, the mean of L3 and the live estimate: −0.086 [−0.138, −0.045], G90 2.5 [2.3, 2.7], large lakes 2.6
+  [2.1, 3.1]. Short of condition 1 by 0.005 and of condition 2 at the large lakes.
+
+**Where the gains are (reported, deciding nothing):**
+- L3 applies at 67% of rows (163 lakes with 10 or more earlier rows). There: L3 −0.126 [−0.248, −0.029], L2b −0.093
+  [−0.197, −0.025].
+- By size: unknown size L3 −0.140 [−0.288, −0.048], L2b −0.132 [−0.264, −0.035]; under 1 km² neither helps (L3
+  +0.013, L2b +0.006); 1 km² and over L3 −0.119 [−0.247, +0.014], L2b −0.066 [−0.139, +0.006].
+- By depth: no depth L3 −0.115 [−0.235, −0.039]; 3 to 10 m L3 +0.052 [−0.095, +0.227]; under 3 m −0.035 [−0.145,
+  +0.062]; 10 m and over too few to judge (17 lakes).
+- 2013-22 (live in-sample) L3 −0.106 [−0.229, −0.011]; 2026 alone L3 −0.038 [−0.152, +0.072], L2b −0.105 [−0.205,
+  +0.001].
+- By year, L3 has a lower RMSE than live in 13 of 14 seasons (not 2020: 8 rows, 2.58 against 2.56), the smallest
+  gains in 2019 (1.46 against 1.48) and 2026 (1.81 against 1.84). L2b is lower in 13 of 14 (not 2019).
+
+**The linked lakes one by one** (rows; L3's own lag in the 2026 fit; RMSE and bias for live, L2b, L3):
+
+| Lake | Rows | L3 lag (days) | Live | L2b | L3 |
+|---|---|---|---|---|---|
+| Windermere (N Basin) | 274 | 7 | 1.71 (−0.62) | 1.64 (+0.01) | 1.53 (−0.58) |
+| Windermere (S Basin) | 240 | 10 | 1.79 (−0.43) | 1.76 (+0.07) | 1.65 (−0.26) |
+| Coniston Water | 237 | 10 | 2.21 (−0.93) | 2.09 (−0.60) | 2.22 (−1.06) |
+| Rutland Water | 210 | 5 | 1.39 (+0.58) | 1.32 (+0.31) | 1.36 (−0.25) |
+| Derwent Water | 123 | 5 | 1.33 (−0.18) | 1.32 (−0.10) | 1.14 (−0.21) |
+| Frensham Great Pond | 100 | 3 | 1.83 (−0.22) | 1.98 (+0.40) | 1.90 (+0.47) |
+| Loweswater | 85 | 7 | 1.46 (−0.49) | 1.41 (+0.13) | 1.29 (+0.00) |
+| Grasmere | 57 | 3 | 1.75 (−0.61) | 1.61 (−0.13) | 2.69 (−2.08) |
+| Bassenthwaite Lake | 48 | 7 | 1.38 (−0.54) | 1.34 (−0.06) | 1.60 (−0.98) |
+| Elter Water | 47 | 2 | 2.60 (+0.47) | 2.70 (+0.09) | 2.55 (−0.14) |
+| Rydal Water | 20 | 3 | 2.56 (−1.68) | 2.11 (−0.33) | 2.42 (−1.28) |
+| Hatch Mere | 18 | 1 | 1.32 (−0.61) | 1.40 (−0.27) | 1.66 (−0.99) |
+| Brothers Water | 14 | 3 | 2.58 (+1.24) | 2.30 (+0.81) | 2.30 (+0.81) |
+| Crummock Water, Wast Water | 1 each | | | | |
+
+L3 helps at Windermere's basins, Derwent Water and Loweswater, and does badly at Grasmere (2.08 °C too cold),
+Bassenthwaite and Hatch Mere, where the lake's earlier seasons read warm.
+
+### What the fits chose
+
+- **Lags are short.** The class lag was 3 days for lakes under 10 m and with no depth, and 7 days for lakes of 10 m
+  and over, in every season's fit. In the 2026 fit, 143 of the 218 lake models chose 3 days; 12 chose 7, 5 chose 10,
+  and 7 chose 14 days or more. Windermere and Coniston chose 7 to 10 days. This matches #419's inner choice of a 5-day
+  memory.
+- **The drift line keeps falling, the residual does not.** α ran from −0.12 (2013 fit) to −0.32 (2019) and −0.24
+  (2026), with a slope of −0.02 to −0.04 °C a year. So L2a raised the live estimate by 0.12 to 0.32 °C each season,
+  and its bias over all rows is +0.10 against the live estimate's −0.15: the warm years of 2000-05 tilt the line, and
+  it overshoots when carried a season ahead.
+- L2b's k ran from 2.6 to 5.1 (115 lakes in the 2026 window).
+
+### Days ahead (L3, 2026, issued forecasts; development)
+
+441 rows at 59 lakes (47 of #902's 50 lake cells), every lead complete; 278 rows at a lake with an L3 model, the live
+estimate elsewhere.
+
+| Lead | L3 RMSE | L3 G90 | A | L3 − own persistence | B | Live RMSE | L3 − live |
+|---|---|---|---|---|---|---|---|
+| 0 | 1.53 | 2.5 [1.9, 3.4] | | | | 1.64 | −0.11 [−0.25, +0.03] |
+| 1 | 1.54 | 2.5 [1.9, 3.4] | fails | −0.13 [−0.26, −0.02] | passes | 1.63 | −0.09 [−0.24, +0.04] |
+| 2 | 1.55 | 2.5 [2.0, 3.3] | fails | −0.40 [−0.59, −0.22] | passes | 1.64 | −0.09 [−0.21, +0.02] |
+| 3 | 1.57 | 2.6 [2.0, 3.4] | fails | −0.57 [−0.78, −0.37] | passes | 1.66 | −0.09 [−0.21, +0.02] |
+| 4 | 1.62 | 2.7 [2.1, 3.5] | fails | −0.74 [−1.05, −0.47] | passes | 1.72 | −0.11 [−0.25, +0.03] |
+
+- **No lead holds.** L3's error grows little with lead (1.53 to 1.62 °C by lead 4) and every lead beats carrying
+  today's figure forward. But A fails at every lead, lead 0 included: the 9-in-10 spread is 2.5 °C, and its interval
+  on one summer at 59 lakes reaches 3.3 to 3.5. The live estimate fails A the same way (as #902 found).
+- With the latest run's air for every day ("perfect air"): L3 1.50, live 1.62. The forecast air costs L3 at most
+  0.12 °C by lead 4.
+
+### The point-to-point floor
+
+On 771 lake-days with readings at two or more points of the same lake (2,018 rows, 27 lakes, mostly large), the
+readings spread about their lake-day mean by **0.93 °C RMS** (0.97 once shown as a whole degree); 9 in 10 within
+**1.25 °C**. No estimate for a whole lake gets closer than this to its EA points. The live estimate's RMSE is 1.67, so
+there is room, at least at these lakes: the floor is about a third of its squared error.
+
+### Diagnosis (exploratory: chosen after the tables above, on these seen rows; decides nothing)
+
+- **May at deep lakes is L3's worst place.** May bias: live +0.48 at lakes of 10 m and over, L3 −0.70; at the linked
+  lakes +0.09 and −0.74. L3's start state on 31 March is a lake constant, so it cannot know a cold or a mild spring.
+  July is the live estimate's worst month (bias −0.49 at all lakes, −0.93 at deep lakes); at deep lakes L2b and L3
+  bring it to −0.65 and −0.56. In August and September L3 is close to unbiased (−0.02, +0.02); L2b reads warm in
+  September (+0.51).
+- **A lake's error carries over within a season, weakly.** The live estimate's error at a reading correlates with
+  its error at the same lake's previous reading day in the same season at 0.39 (1 to 7 days before), 0.30 (8 to 14),
+  0.33 (15 to 28) and 0.33 (29 to 60). Split alternately within each lake-season (1,076 lake-seasons with 4 or more
+  rows), a lake-season's own error is 30% of the residual variance, against 22% for a lasting lake offset (#936).
+- **The 2026 cold reading is not the air source**, at least at the 441 days-ahead rows: there the ERA5-Land 7-day air
+  is 0.03 °C colder than the forecast runs' own, and the live estimate's bias is −0.15 with one and −0.12 with the
+  other.
+- **Inferred, not tested:** about a third of the live estimate's squared error is the spread between EA points on
+  the same lake and day, about a third is a lake-season offset (mostly lasting), and the rest is day-to-day lake
+  weather and sampling (time of day, wind) that air alone does not carry. L2b and L3 take some of the middle third.
+
+### Satellite lake surface temperature (scope)
+
+- **ESA CCI Lakes v3.0** (daily, 1/120° grid, about 1 km; 1992-2023): its list of 2,024 lakes has no lake in England.
+  The UK and Irish entries are Neagh, Erne (two), Lomond, Ness, Leven, Melvin, Macnean, Portmore, Mourne, Corrib, Derg
+  and Sheelin. The project notes say the method works best on open water at least 2 km from land, and these lakes'
+  `max_distance_to_land` runs from 0.2 to 6.6 km.
+- **Copernicus Land LSWT** (near real time, 1 km, 10-daily, from 2016): a search summary of its 2023 user manual's
+  revision notes says its lake list grew to the 2,024 CCI lakes. **Inferred, not checked:** the same list, so the same
+  answer. Its product page did not open (HTTP 503 twice) and the manual was not opened.
+- **So neither covers Windermere, Coniston Water or Bassenthwaite Lake** at 1 km; Windermere is about 1.5 km at its
+  widest. A product that resolves them would need finer thermal pixels: Landsat 8 and 9 surface temperature (100 m
+  thermal band, about 8 days between passes with both, cloud permitting). Not sized or checked here; latency unknown.
+- The other lake-level source is UKCEH's four Cumbrian buoys (`docs/LAKE-TEMPERATURE-SENSORS-2026-10.md`), which
+  wait on Ethan confirming reuse terms (register row 5).
+
+### What it means
+
+- **Established (development, seen data):** neither candidate passes. A pooled drift line carried one season ahead
+  does nothing (+0.005 °C of RMSE). A recent lake offset on top of it (L2b, −0.07 [−0.14, −0.02]) and each lake's own
+  lag model (L3, −0.08 [−0.16, −0.02]) make the estimate better, with intervals that exclude no gain, but by less than
+  the stated margin. All three miss the 3 °C bar at the large lakes (upper ends 3.1 to 3.3). At the linked lakes none
+  is shown better.
+- **Established (development):** a lake's own fitted lag is short, days not weeks (3 days at most lakes, 7 to 10 at
+  Windermere and Coniston). A longer air memory is not what the estimate lacks at EA sampling depth.
+- **Established (development):** L3 carries its error forward well: 1.53 °C today to 1.62 at lead 4. But one summer
+  at 59 lakes gives a 9-in-10 interval up to 3.3 to 3.5, so no days-ahead lead holds, for L3 or the live estimate.
+- **For a swimmer:** nothing changes. Lake pages keep today's figure; no days ahead.
+- **What would fix it, inferred:** not air memory and not a trend. What air and past readings can do, they now do: about
+  1.6 °C RMSE at EA points. The parts left are the lake's state this season (May after a cold spring, a lake reading
+  off its usual) and the spread between places on one lake. Both need an observation of the lake: a reading this
+  season, a buoy, or a fine-resolution satellite surface temperature.
+
+### Next
+
+Per the outcome table ("All fail 1"), with the part that failed named:
+
+- **L2a is archived:** the drift does not carry a season ahead. Reopen only with a dated cause for the drift (a change
+  in EA sampling, a lake input).
+- **L2b and L3 are not archived:** each improves the estimate with an interval clear of zero, on seen data. They stay
+  development candidates.
+- **Next deliverable (development, this research chat for LAKE-TEMP, by 31 January 2027): L4, stated before any
+  score:** L3 plus a shrunken share of the lake's latest in-season residual at least 28 days old (the EA archive's
+  usual delay, so a page could use it), scored forward-chained on 2013-26 as here. The carry-over above (0.33 at 29
+  to 60 days) puts an inferred ceiling of about 0.1 °C more on it. If L4, or L3 and L2b as they are, are to be judged
+  on May-September 2027, they are frozen by `freeze2027` (a new file and hash) before 1 May 2027; the stage refuses an
+  arm that did not pass, so freezing a non-passing arm for a 2027 read is a decision to record first.
+- **Observation route:** the linked lakes need a measurement of the lake. Landsat 8 and 9 surface temperature at
+  Windermere, Coniston and Bassenthwaite is the one free source found at a resolution that fits; sizing a fetch
+  (scenes, bytes, cloud share) comes before any download. UKCEH buoys wait on Ethan's reuse terms.
+- **March air** would only touch May at deep lakes (221 of 8,167 rows); it stays a named input (HadUK March files,
+  Ethan's CEDA download), not the next step.

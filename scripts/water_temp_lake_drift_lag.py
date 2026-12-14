@@ -636,9 +636,90 @@ def cmd_freeze2027(work: Path, arm: str) -> dict:
     return out
 
 
+# ------------------------------------------------------------------ exploratory (chosen after the score; seen rows)
+EXPLORE_OUT = REPO / "docs" / "WATER-TEMP-LAKES-DRIFT-LAG-2026-12-explore.json"
+GAP_BINS = ((1, 7), (8, 14), (15, 28), (29, 60), (61, 150))
+
+
+def previous_residual(group, season, date, res, min_gap: int) -> tuple[np.ndarray, np.ndarray]:
+    """For each row, the residual of the latest earlier reading day at the same lake in the same season at least
+    `min_gap` days before (the mean over that day's points), and the gap in days; NaN where there is none."""
+    d = pd.DataFrame({"g": np.asarray(group), "s": np.asarray(season), "t": pd.to_datetime(date),
+                      "r": np.asarray(res, float)})
+    day = d.groupby(["g", "s", "t"], as_index=False)["r"].mean().sort_values(["g", "s", "t"])
+    prev, gap = np.full(len(d), np.nan), np.full(len(d), np.nan)
+    by = {k: (v["t"].to_numpy(), v["r"].to_numpy()) for k, v in day.groupby(["g", "s"])}
+    for i, (g, s, t) in enumerate(zip(d["g"], d["s"], d["t"])):
+        ts, rs = by[(g, s)]
+        j = np.searchsorted(ts, np.datetime64(t - pd.Timedelta(days=min_gap)), side="right") - 1
+        if j >= 0:
+            prev[i] = rs[j]
+            gap[i] = (t - pd.Timestamp(ts[j])).days
+    return prev, gap
+
+
+def cmd_explore(work: Path) -> dict:
+    """Exploratory diagnostics on the scored rows, chosen after reading the score: by month; the 2026 air source at
+    the days-ahead rows; how far a lake's error in one reading carries to its next readings in the same season."""
+    before = input_hashes()
+    wt, m = model()
+    f = load_rows(m)
+    pr = pd.read_parquet(work / "predictions.parquet")
+    sc = f.iloc[pr["row"].to_numpy()].reset_index(drop=True)
+    t = sc["temp"].to_numpy(float)
+    e = {a: shown(pr[a].to_numpy(float)) - t for a in ("live", "L2b", "L3")}
+    out: dict = {"label": "exploratory: chosen after the score, on seen rows; decides nothing"}
+    deep = sc["cls"].eq("10 m and over").to_numpy()
+    linked = sc["group"].isin(list(linked_lakes())).to_numpy()
+    out["by_month"] = {}
+    for mo in range(5, 10):
+        mm = sc["date"].dt.month.eq(mo).to_numpy()
+        out["by_month"][mo] = {w: {a: c1.stats(e[a][mm & sel]) for a in e} for w, sel in
+                               (("all", np.ones(len(sc), bool)), ("depth 10 m and over", deep), ("linked", linked))
+                               if (mm & sel).any()}
+    # in-season carry-over of the live estimate's own error (unrounded residuals), same lake, same season
+    res = pr["live"].to_numpy(float) - t
+    prev, gap = previous_residual(sc["group"], sc["year"], sc["date"], res, 1)
+    out["carry_over"] = {}
+    for lo, hi in GAP_BINS:
+        mm = np.isfinite(prev) & (gap >= lo) & (gap <= hi)
+        if mm.sum() >= 30:
+            out["carry_over"][f"{lo}-{hi} days"] = {"rows": int(mm.sum()),
+                                                    "corr": float(np.corrcoef(res[mm], prev[mm])[0, 1])}
+    # a lake-season's own error: alternate readings in each lake-season (4+ rows), the covariance of the halves' means
+    d = pd.DataFrame({"k": sc["group"] + "|" + sc["year"].astype(str), "t": sc["date"], "r": res}).sort_values(["k", "t"])
+    d = d[d.groupby("k")["r"].transform("size") >= 4].copy()
+    d["h"] = d.groupby("k").cumcount() % 2
+    h = d.groupby(["k", "h"])["r"].mean().unstack().dropna()
+    out["lake_season_share"] = {"lake_seasons": int(len(h)), "rows": int(len(d)),
+                                "lake_season_var": float(np.cov(h[0], h[1])[0, 1]), "residual_var": float(d["r"].var()),
+                                "share": float(np.cov(h[0], h[1])[0, 1] / d["r"].var())}
+    # 2026: the same rows scored with ERA5-Land air (the main score) and with the forecast runs' own air (days ahead)
+    dd = pd.read_parquet(work / "days_ahead.parquet")
+    key = sc.assign(k=sc["point"] + sc["date"].dt.strftime("%Y-%m-%d"))[["k"]].assign(i=np.arange(len(sc)))
+    j = dd.assign(k=dd["point"] + pd.to_datetime(dd["date"]).dt.strftime("%Y-%m-%d")).merge(key, on="k")
+    ii = j["i"].to_numpy()
+    bc, bd = m.bridge
+    a7_lead0 = []
+    for cell, g in sc.iloc[ii].groupby("cell"):
+        air = wd.load_air(DAYS_OUT, cell).sort_values("time")
+        daily = bc + bd * wt.daily_air(air[["time"]].assign(air_c=air["lead0"].to_numpy(float)))
+        for i, T in zip(g.index, g["date"]):
+            a7_lead0.append((i, float(daily.reindex(pd.date_range(T - pd.Timedelta(days=6), T)).mean())))
+    a7 = pd.Series(dict(a7_lead0)).reindex(ii).to_numpy()
+    out["air_2026"] = {"rows": int(len(ii)),
+                       "a7_era5_minus_forecast_run": float(np.nanmean(sc["a7"].to_numpy()[ii] - a7)),
+                       "era5_air": {a: c1.stats(e[a][ii]) for a in ("live", "L3")},
+                       "forecast_run_air": {"live": c1.stats(j["live0"].to_numpy(float) - t[ii]),
+                                            "L3": c1.stats(j["L3_0"].to_numpy(float) - t[ii])}}
+    assert input_hashes() == before, "an input changed"
+    EXPLORE_OUT.write_text(json.dumps(jsonable(out), indent=1, default=float) + "\n")
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("stage", choices=("score", "freeze2027"))
+    ap.add_argument("stage", choices=("score", "freeze2027", "explore"))
     ap.add_argument("--work", type=Path, required=True)
     ap.add_argument("--arm", choices=JUDGED)
     ap.add_argument("--dry-run", action="store_true", help="made-up readings: checks the pipeline, reads no result")
@@ -653,6 +734,8 @@ def main(argv=None) -> int:
                               "days_ahead_rows": r["days_ahead"]["rows_complete"], "dipcast": r["dipcast_from"]}))
         else:
             print(json.dumps({"verdict": r["verdict"], "linked": r["linked_verdict"]}))
+    elif a.stage == "explore":
+        print(json.dumps(cmd_explore(a.work), indent=1, default=float))
     else:
         cmd_freeze2027(a.work, a.arm)
     return 0

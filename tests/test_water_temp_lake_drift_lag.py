@@ -187,3 +187,17 @@ def test_forward_chain_fits_never_see_the_scored_season(monkeypatch):
     # the drift arm removes the constant +0.5 the live estimate carries here
     assert np.allclose(pr["live"] - pr["L2a"], 0.5)
     assert pr["l3_applies"].all()
+
+
+def test_previous_residual_takes_the_latest_earlier_day_in_the_same_lake_season():
+    g = pd.Series(["a", "a", "a", "a", "b", "a"])
+    season = pd.Series([2020, 2020, 2020, 2020, 2020, 2021])
+    date = pd.to_datetime(pd.Series(["2020-05-01", "2020-05-01", "2020-05-10", "2020-06-20", "2020-05-11",
+                                     "2021-05-05"]))
+    res = pd.Series([1.0, 3.0, -1.0, 0.5, 9.0, 4.0])
+    prev, gap = t.previous_residual(g, season, date, res, 1)
+    assert np.isnan(prev[[0, 1, 4, 5]]).all()                 # first day, another lake, another season
+    assert prev[2] == pytest.approx(2.0) and gap[2] == 9      # the mean of 1 May's two points
+    assert prev[3] == pytest.approx(-1.0) and gap[3] == 41
+    prev28, _ = t.previous_residual(g, season, date, res, 28)
+    assert np.isnan(prev28[2]) and prev28[3] == pytest.approx(-1.0)   # 10 May is 41 days before 20 June
