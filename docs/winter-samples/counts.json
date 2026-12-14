@@ -1,0 +1,878 @@
+{
+ "written_by": "scripts/winter_samples/count.py",
+ "results_read": false,
+ "audit": {
+  "rows_fetched": 1849,
+  "by_type_material": {
+   "CA | ANY WATER": 1,
+   "CA | ESTUARINE WATER": 54,
+   "CA | RIVER / RUNNING SURFACE WATER": 4,
+   "CA | SEA WATER": 1124,
+   "FA | POND / LAKE / RESERVOIR WATER": 199,
+   "FA | RIVER / RUNNING SURFACE WATER": 285,
+   "FL | POND / LAKE / RESERVOIR WATER": 77,
+   "FL | RIVER / RUNNING SURFACE WATER": 105
+  },
+  "by_type_purpose": {
+   "CA | ENVIRONMENTAL MONITORING STATUTORY (EU DIRECTIVES)": 30,
+   "CA | MONITORING (BATHING WATER) ABNORMAL SITUATION ADDITIONAL": 2,
+   "CA | MONITORING (BATHING WATER) SHORT TERM POLLUTION END": 5,
+   "CA | PLANNED INVESTIGATION (LOCAL MONITORING)": 594,
+   "CA | PLANNED INVESTIGATION (NATIONAL AGENCY POLICY)": 52,
+   "CA | STATUTORY FAILURES (FOLLOW UPS AT DESIGNATED POINTS)": 245,
+   "CA | STATUTORY FAILURES (FOLLOW UPS AT NON-DESIGNATED POINTS)": 148,
+   "CA | UNPLANNED REACTIVE MONITORING (POLLUTION INCIDENTS)": 103,
+   "CA | UNPLANNED REACTIVE MONITORING FORMAL (POLLUTION INCIDENTS)": 4,
+   "FA | ENVIRONMENTAL MONITORING STATUTORY (EU DIRECTIVES)": 151,
+   "FA | PLANNED INVESTIGATION (LOCAL MONITORING)": 34,
+   "FA | STATUTORY FAILURES (FOLLOW UPS AT NON-DESIGNATED POINTS)": 294,
+   "FA | UNPLANNED REACTIVE MONITORING (POLLUTION INCIDENTS)": 4,
+   "FA | UNSPECIFIED AT TIME OF WIMS LOAD": 1,
+   "FL | ENVIRONMENTAL MONITORING STATUTORY (EU DIRECTIVES)": 20,
+   "FL | MONITORING (BATHING WATER) ABNORMAL SITUATION ADDITIONAL": 1,
+   "FL | PLANNED INVESTIGATION (LOCAL MONITORING)": 140,
+   "FL | STATUTORY FAILURES (FOLLOW UPS AT DESIGNATED POINTS)": 14,
+   "FL | STATUTORY FAILURES (FOLLOW UPS AT NON-DESIGNATED POINTS)": 6,
+   "FL | UNPLANNED REACTIVE MONITORING (POLLUTION INCIDENTS)": 1
+  },
+  "rows_kept": 844
+ },
+ "types": {
+  "CA": {
+   "rows": 647,
+   "points": 93,
+   "rows_by_winter": {
+    "2012": 34,
+    "2013": 66,
+    "2014": 62,
+    "2016": 4,
+    "2017": 44,
+    "2019": 1,
+    "2020": 24,
+    "2021": 23,
+    "2022": 30,
+    "2023": 8,
+    "2024": 127,
+    "2025": 18,
+    "2026": 14,
+    "2027": 192
+   },
+   "rows_by_month": {
+    "1": 35,
+    "2": 26,
+    "3": 36,
+    "4": 155,
+    "10": 192,
+    "11": 170,
+    "12": 33
+   },
+   "rows_by_purpose": {
+    "MS": 30,
+    "PI": 565,
+    "PN": 52
+   },
+   "rows_by_region": {
+    "Anglian": 30,
+    "NorthEast": 109,
+    "NorthWest": 41,
+    "SouthWest": 431,
+    "Southern": 36
+   },
+   "points_with_10_or_more": 12,
+   "rows_at_points_with_10_or_more": 372,
+   "points_with_15_or_more": 11,
+   "rows_at_points_with_15_or_more": 358,
+   "points_naming_a_bathing_water": 90,
+   "rows_at_points_naming_a_bathing_water": 597,
+   "rows_by_winter_at_points_naming_a_bathing_water": {
+    "2012": 33,
+    "2013": 66,
+    "2014": 62,
+    "2016": 4,
+    "2017": 44,
+    "2019": 1,
+    "2020": 24,
+    "2021": 23,
+    "2022": 30,
+    "2023": 7,
+    "2024": 100,
+    "2025": 14,
+    "2026": 9,
+    "2027": 180
+   },
+   "points_within_2000_m_of_a_listed_place": 0,
+   "rows_within_2000_m_of_a_listed_place": 0,
+   "listed_places_with_a_point_within": [],
+   "this_winter": {
+    "winter": 2027,
+    "rows": 192,
+    "points": 24,
+    "first": "2026-10-05",
+    "last": "2026-12-03",
+    "labels": [
+     "ALUM CHINE (19160)",
+     "BRANKSOME CHINE (19170)",
+     "DANES DYKE - FLAMBOROUGH BEACH (07950)",
+     "EXMOUTH BEACH (22300)",
+     "FIRESTONE BAY",
+     "FISTRAL NORTH (32200)",
+     "FLAMBOROUGH SOUTH LANDING BEACH (07900)",
+     "GYLLYNGVASE BEACH (28600)",
+     "HOLLICOMBE BEACH (23900)",
+     "LYME REGIS FRONT BEACH (21500)",
+     "MORETON AT PASTURE ROADWIRRAL MBC (40900)",
+     "MUDEFORD SANDBANK EAST - SEAWARD SIDE (18900)",
+     "NEW HUMBERSTON FITTIES BEACH TRANSECT (09020)",
+     "NEWBIGGIN NORTH BEACH (04400)",
+     "PLYMOUTH HOE (EAST) (26400)",
+     "PLYMOUTH HOE (WEST) (26500)",
+     "SALCOMBE NORTH SANDS (25200)",
+     "SCARBOROUGH SOUTH BAY BEACH (07400)",
+     "SHORE ROAD SANDBANKS (19200)",
+     "SUMMERLEAZE (33500)",
+     "SWANAGE CENTRAL OPPOSITE END OF WALROND ROAD (19800)",
+     "THE WASH OLD HUNSTANTON BEACH CLIFF PATH (09900)",
+     "WEYMOUTH CENTRAL OPPOSITE THE CLOCK TOWER (20700)",
+     "WOOLACOMBE (VILLAGE) BEACH (34400)"
+    ]
+   },
+   "top_points": [
+    {
+     "point": "NE-43500297",
+     "label": "TYNEMOUTH CULLERCOATS BEACH (04900)",
+     "region": "NorthEast",
+     "rows": 76,
+     "winters": 3,
+     "first": "2019-10-02",
+     "last": "2022-04-26",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-70510107",
+     "label": "EXMOUTH BEACH (22300)",
+     "region": "SouthWest",
+     "rows": 41,
+     "winters": 4,
+     "first": "2013-04-04",
+     "last": "2026-12-03",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-81210345",
+     "label": "FIRESTONE BAY",
+     "region": "SouthWest",
+     "rows": 35,
+     "winters": 2,
+     "first": "2023-10-19",
+     "last": "2026-12-02",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-70114448",
+     "label": "LYME REGIS FRONT BEACH (21500)",
+     "region": "SouthWest",
+     "rows": 33,
+     "winters": 2,
+     "first": "2023-10-05",
+     "last": "2026-11-30",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "NW-88020959",
+     "label": "BLACKPOOL NORTH AT TOWER (42500)",
+     "region": "NorthWest",
+     "rows": 33,
+     "winters": 1,
+     "first": "2016-11-21",
+     "last": "2016-11-21",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-73015038",
+     "label": "WOOLACOMBE (VILLAGE) BEACH (34400)",
+     "region": "SouthWest",
+     "rows": 27,
+     "winters": 3,
+     "first": "2017-04-11",
+     "last": "2026-12-03",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-81414820",
+     "label": "EAST LOOE BEACH (27000)",
+     "region": "SouthWest",
+     "rows": 26,
+     "winters": 3,
+     "first": "2012-04-11",
+     "last": "2014-01-16",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-82710102",
+     "label": "SUMMERLEAZE (33500)",
+     "region": "SouthWest",
+     "rows": 25,
+     "winters": 4,
+     "first": "2012-04-23",
+     "last": "2026-11-30",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-81814942",
+     "label": "PORTHLUNEY BEACH (28400)",
+     "region": "SouthWest",
+     "rows": 24,
+     "winters": 3,
+     "first": "2012-04-12",
+     "last": "2013-11-21",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-82514993",
+     "label": "FISTRAL NORTH (32200)",
+     "region": "SouthWest",
+     "rows": 23,
+     "winters": 2,
+     "first": "2023-10-18",
+     "last": "2026-11-30",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-H1314870",
+     "label": "SEATON BEACH     (CORNWALL) (26800)",
+     "region": "SouthWest",
+     "rows": 15,
+     "winters": 3,
+     "first": "2012-04-11",
+     "last": "2013-11-11",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SO-G0003491",
+     "label": "SOUTHSEA 50M EAST OF PIER",
+     "region": "Southern",
+     "rows": 14,
+     "winters": 4,
+     "first": "2023-04-04",
+     "last": "2025-10-28",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "AN-HUMBN003",
+     "label": "NEW HUMBERSTON FITTIES BEACH TRANSECT (09020)",
+     "region": "Anglian",
+     "rows": 9,
+     "winters": 1,
+     "first": "2026-10-05",
+     "last": "2026-11-30",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-81914840",
+     "label": "GYLLYNGVASE BEACH (28600)",
+     "region": "SouthWest",
+     "rows": 9,
+     "winters": 1,
+     "first": "2026-10-05",
+     "last": "2026-11-30",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "NE-42400052",
+     "label": "NEWBIGGIN NORTH BEACH (04400)",
+     "region": "NorthEast",
+     "rows": 9,
+     "winters": 1,
+     "first": "2026-10-05",
+     "last": "2026-12-01",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "NE-49000253",
+     "label": "SCARBOROUGH SOUTH BAY BEACH (07400)",
+     "region": "NorthEast",
+     "rows": 8,
+     "winters": 1,
+     "first": "2026-10-05",
+     "last": "2026-12-01",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-50024558",
+     "label": "SHORE ROAD SANDBANKS (19200)",
+     "region": "SouthWest",
+     "rows": 8,
+     "winters": 1,
+     "first": "2026-10-06",
+     "last": "2026-11-25",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-70811724",
+     "label": "SALCOMBE NORTH SANDS (25200)",
+     "region": "SouthWest",
+     "rows": 8,
+     "winters": 1,
+     "first": "2026-10-06",
+     "last": "2026-11-30",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-52800124",
+     "label": "MUDEFORD SANDBANK EAST - SEAWARD SIDE (18900)",
+     "region": "SouthWest",
+     "rows": 8,
+     "winters": 1,
+     "first": "2026-10-06",
+     "last": "2026-11-25",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-50604435",
+     "label": "WEYMOUTH CENTRAL OPPOSITE THE CLOCK TOWER (20700)",
+     "region": "SouthWest",
+     "rows": 8,
+     "winters": 1,
+     "first": "2026-10-06",
+     "last": "2026-12-01",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-50024527",
+     "label": "BRANKSOME CHINE (19170)",
+     "region": "SouthWest",
+     "rows": 8,
+     "winters": 1,
+     "first": "2026-10-06",
+     "last": "2026-11-25",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "NE-49000144",
+     "label": "FLAMBOROUGH SOUTH LANDING BEACH (07900)",
+     "region": "NorthEast",
+     "rows": 8,
+     "winters": 1,
+     "first": "2026-10-08",
+     "last": "2026-12-02",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SW-50024515",
+     "label": "ALUM CHINE (19160)",
+     "region": "SouthWest",
+     "rows": 8,
+     "winters": 1,
+     "first": "2026-10-06",
+     "last": "2026-11-25",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "SO-F0001925",
+     "label": "BOGNOR REGIS - ALDWICK (15700)",
+     "region": "Southern",
+     "rows": 8,
+     "winters": 4,
+     "first": "2023-04-04",
+     "last": "2025-10-30",
+     "nearest_listed_place": null,
+     "metres": null
+    },
+    {
+     "point": "NE-49000087",
+     "label": "DANES DYKE - FLAMBOROUGH BEACH (07950)",
+     "region": "NorthEast",
+     "rows": 8,
+     "winters": 1,
+     "first": "2026-10-08",
+     "last": "2026-12-02",
+     "nearest_listed_place": null,
+     "metres": null
+    }
+   ]
+  },
+  "FA": {
+   "rows": 136,
+   "points": 36,
+   "rows_by_winter": {
+    "2022": 17,
+    "2023": 30,
+    "2024": 76,
+    "2026": 3,
+    "2027": 10
+   },
+   "rows_by_month": {
+    "1": 14,
+    "2": 26,
+    "3": 14,
+    "4": 13,
+    "10": 35,
+    "11": 18,
+    "12": 16
+   },
+   "rows_by_purpose": {
+    "MS": 102,
+    "PI": 34
+   },
+   "rows_by_region": {
+    "NorthWest": 13,
+    "Southern": 25,
+    "Thames": 98
+   },
+   "points_with_10_or_more": 0,
+   "rows_at_points_with_10_or_more": 0,
+   "points_with_15_or_more": 0,
+   "rows_at_points_with_15_or_more": 0,
+   "points_naming_a_bathing_water": 0,
+   "rows_at_points_naming_a_bathing_water": 0,
+   "rows_by_winter_at_points_naming_a_bathing_water": {},
+   "points_within_2000_m_of_a_listed_place": 1,
+   "rows_within_2000_m_of_a_listed_place": 4,
+   "listed_places_with_a_point_within": [
+    "Windermere, Waterhead, Ambleside"
+   ],
+   "this_winter": {
+    "winter": 2027,
+    "rows": 10,
+    "points": 4,
+    "first": "2026-10-01",
+    "last": "2026-12-02",
+    "labels": [
+     "WINDERMERE - CUNSEY",
+     "WINDERMERE @ BEECH HILL HOTEL",
+     "WINDERMERE AT BROCKHOLE",
+     "WINDERMERE LOW WRAY BAY"
+    ]
+   },
+   "top_points": [
+    {
+     "point": "TH-PRTS0040",
+     "label": "LAKE SOUTH OF GREEN LANE",
+     "region": "Thames",
+     "rows": 9,
+     "winters": 3,
+     "first": "2021-10-04",
+     "last": "2024-02-15",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 26254
+    },
+    {
+     "point": "TH-PRTS0039",
+     "label": "ST ANNS LAKE",
+     "region": "Thames",
+     "rows": 9,
+     "winters": 3,
+     "first": "2021-10-04",
+     "last": "2024-02-15",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 26942
+    },
+    {
+     "point": "TH-PRTS0043",
+     "label": "FLEET LAKE",
+     "region": "Thames",
+     "rows": 8,
+     "winters": 3,
+     "first": "2021-10-04",
+     "last": "2024-01-22",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 26405
+    },
+    {
+     "point": "TH-PRTS0059",
+     "label": "LITTLETON NORTH",
+     "region": "Thames",
+     "rows": 8,
+     "winters": 3,
+     "first": "2021-10-04",
+     "last": "2024-01-22",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 25127
+    },
+    {
+     "point": "TH-PRTS0060",
+     "label": "LITTLETON EAST",
+     "region": "Thames",
+     "rows": 8,
+     "winters": 3,
+     "first": "2021-10-04",
+     "last": "2024-01-22",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 24452
+    },
+    {
+     "point": "TH-PRTS0048",
+     "label": "ABBEY LAKE",
+     "region": "Thames",
+     "rows": 8,
+     "winters": 3,
+     "first": "2021-10-04",
+     "last": "2024-01-22",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 26085
+    },
+    {
+     "point": "TH-PRTS0064",
+     "label": "FERRY LANE BRPS",
+     "region": "Thames",
+     "rows": 8,
+     "winters": 3,
+     "first": "2021-10-04",
+     "last": "2024-01-22",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 23938
+    },
+    {
+     "point": "TH-PRTS0042",
+     "label": "LAKE SOUTH OF NORLANDS LANE (1)",
+     "region": "Thames",
+     "rows": 8,
+     "winters": 3,
+     "first": "2021-10-04",
+     "last": "2024-01-22",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 26404
+    },
+    {
+     "point": "TH-PRTS0021",
+     "label": "SILVERWINGS",
+     "region": "Thames",
+     "rows": 7,
+     "winters": 2,
+     "first": "2023-02-20",
+     "last": "2024-02-15",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 27023
+    },
+    {
+     "point": "SO-E0004661",
+     "label": "LONG PIT, DUNGENESS BEACH, DUNGENESS, KENT",
+     "region": "Southern",
+     "rows": 7,
+     "winters": 2,
+     "first": "2023-04-25",
+     "last": "2024-03-04",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 101331
+    },
+    {
+     "point": "TH-PRTS0049",
+     "label": "ABBEY 1",
+     "region": "Thames",
+     "rows": 7,
+     "winters": 2,
+     "first": "2023-02-15",
+     "last": "2024-01-22",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 26113
+    },
+    {
+     "point": "SO-E0004740",
+     "label": "HOOKERS PIT (WFD LAKE)",
+     "region": "Southern",
+     "rows": 6,
+     "winters": 1,
+     "first": "2023-10-05",
+     "last": "2024-03-04",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 99702
+    },
+    {
+     "point": "SO-E0004662",
+     "label": "GREATSTONE LAKE, DUNGENESS BEACH, NEAR NEW ROMNEY, KENT",
+     "region": "Southern",
+     "rows": 6,
+     "winters": 1,
+     "first": "2023-10-05",
+     "last": "2024-03-04",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 99475
+    },
+    {
+     "point": "SO-E0004659",
+     "label": "DUNGENESS GRAVEL PIT, DUNGENESS BEACH, NEAR LYDD, KENT",
+     "region": "Southern",
+     "rows": 6,
+     "winters": 1,
+     "first": "2023-10-19",
+     "last": "2024-03-19",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 99789
+    },
+    {
+     "point": "NW-88024706",
+     "label": "WINDERMERE AT BROCKHOLE",
+     "region": "NorthWest",
+     "rows": 4,
+     "winters": 2,
+     "first": "2026-04-16",
+     "last": "2026-12-02",
+     "nearest_listed_place": "Windermere, Millerground Landing",
+     "metres": 2419
+    },
+    {
+     "point": "NW-88024700",
+     "label": "WINDERMERE LOW WRAY BAY",
+     "region": "NorthWest",
+     "rows": 4,
+     "winters": 2,
+     "first": "2026-04-16",
+     "last": "2026-12-02",
+     "nearest_listed_place": "Windermere, Waterhead, Ambleside",
+     "metres": 1781
+    },
+    {
+     "point": "NW-88024707",
+     "label": "WINDERMERE - CUNSEY",
+     "region": "NorthWest",
+     "rows": 3,
+     "winters": 2,
+     "first": "2026-04-14",
+     "last": "2026-11-16",
+     "nearest_listed_place": "Windermere, Lakeside YMCA",
+     "metres": 3089
+    },
+    {
+     "point": "NW-88010469",
+     "label": "WINDERMERE @ BEECH HILL HOTEL",
+     "region": "NorthWest",
+     "rows": 2,
+     "winters": 1,
+     "first": "2026-10-01",
+     "last": "2026-11-13",
+     "nearest_listed_place": "Windermere, Lakeside YMCA",
+     "metres": 2674
+    },
+    {
+     "point": "TH-PRTS0053",
+     "label": "ABBEY 2",
+     "region": "Thames",
+     "rows": 1,
+     "winters": 1,
+     "first": "2024-02-15",
+     "last": "2024-02-15",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 25943
+    },
+    {
+     "point": "TH-PRTS0058",
+     "label": "LITTLETON SOUTH",
+     "region": "Thames",
+     "rows": 1,
+     "winters": 1,
+     "first": "2024-02-15",
+     "last": "2024-02-15",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 25348
+    },
+    {
+     "point": "TH-PRTS0062",
+     "label": "SHEEPWALK EAST",
+     "region": "Thames",
+     "rows": 1,
+     "winters": 1,
+     "first": "2024-02-15",
+     "last": "2024-02-15",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 23787
+    },
+    {
+     "point": "TH-PRTS0067",
+     "label": "HALLIFORD MERE COMPLEX",
+     "region": "Thames",
+     "rows": 1,
+     "winters": 1,
+     "first": "2024-02-14",
+     "last": "2024-02-14",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 24004
+    },
+    {
+     "point": "TH-PRTS0068",
+     "label": "BLACK DICTH POND (FUNKY FOOTPRINTS)",
+     "region": "Thames",
+     "rows": 1,
+     "winters": 1,
+     "first": "2024-02-14",
+     "last": "2024-02-14",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 23334
+    },
+    {
+     "point": "TH-PRTS0061",
+     "label": "SHEEPWALK WEST",
+     "region": "Thames",
+     "rows": 1,
+     "winters": 1,
+     "first": "2024-02-15",
+     "last": "2024-02-15",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 23860
+    },
+    {
+     "point": "TH-PRTS0027",
+     "label": "WRAYSBURY 2 (N)",
+     "region": "Thames",
+     "rows": 1,
+     "winters": 1,
+     "first": "2024-02-15",
+     "last": "2024-02-15",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 27274
+    }
+   ]
+  },
+  "FL": {
+   "rows": 61,
+   "points": 6,
+   "rows_by_winter": {
+    "2013": 8,
+    "2027": 53
+   },
+   "rows_by_month": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 2,
+    "10": 24,
+    "11": 28,
+    "12": 4
+   },
+   "rows_by_purpose": {
+    "MS": 8,
+    "PI": 53
+   },
+   "rows_by_region": {
+    "Midlands": 9,
+    "NorthWest": 18,
+    "Thames": 34
+   },
+   "points_with_10_or_more": 1,
+   "rows_at_points_with_10_or_more": 16,
+   "points_with_15_or_more": 1,
+   "rows_at_points_with_15_or_more": 16,
+   "points_naming_a_bathing_water": 5,
+   "rows_at_points_naming_a_bathing_water": 52,
+   "rows_by_winter_at_points_naming_a_bathing_water": {
+    "2013": 8,
+    "2027": 44
+   },
+   "points_within_2000_m_of_a_listed_place": 6,
+   "rows_within_2000_m_of_a_listed_place": 61,
+   "listed_places_with_a_point_within": [
+    "Colwick Country Park (West Lake)",
+    "Cotswold Country Park and Beach",
+    "Derwent Water at Crow Park",
+    "Frensham Great Pond",
+    "The Serpentine - Hyde Park",
+    "Windermere, Rayrigg Meadow"
+   ],
+   "this_winter": {
+    "winter": 2027,
+    "rows": 53,
+    "points": 6,
+    "first": "2026-10-05",
+    "last": "2026-12-02",
+    "labels": [
+     "BATHING WATER - THE SERPENTINE (11940)",
+     "DERWENTWATER CROW PARK",
+     "FRENSHAM GREAT POND, BEACH (11945)",
+     "KEYNES COUNTRY PARK LAKE 32, SHORNCOTE (11760)",
+     "WEST LAKE BATHING WATER, COLWICK COUNTRY PARK (09750)",
+     "WINDERMERE RAYRIGG MEADOW (45675)"
+    ]
+   },
+   "top_points": [
+    {
+     "point": "TH-PGWL0034",
+     "label": "FRENSHAM GREAT POND, BEACH (11945)",
+     "region": "Thames",
+     "rows": 16,
+     "winters": 2,
+     "first": "2012-10-03",
+     "last": "2026-12-01",
+     "nearest_listed_place": "Frensham Great Pond",
+     "metres": 2
+    },
+    {
+     "point": "MD-36739550",
+     "label": "WEST LAKE BATHING WATER, COLWICK COUNTRY PARK (09750)",
+     "region": "Midlands",
+     "rows": 9,
+     "winters": 1,
+     "first": "2026-10-08",
+     "last": "2026-12-01",
+     "nearest_listed_place": "Colwick Country Park (West Lake)",
+     "metres": 2
+    },
+    {
+     "point": "NW-88010777",
+     "label": "DERWENTWATER CROW PARK",
+     "region": "NorthWest",
+     "rows": 9,
+     "winters": 1,
+     "first": "2026-10-05",
+     "last": "2026-12-02",
+     "nearest_listed_place": "Derwent Water at Crow Park",
+     "metres": 1
+    },
+    {
+     "point": "NW-88023689",
+     "label": "WINDERMERE RAYRIGG MEADOW (45675)",
+     "region": "NorthWest",
+     "rows": 9,
+     "winters": 1,
+     "first": "2026-10-05",
+     "last": "2026-12-02",
+     "nearest_listed_place": "Windermere, Rayrigg Meadow",
+     "metres": 1
+    },
+    {
+     "point": "TH-PGWB0004",
+     "label": "BATHING WATER - THE SERPENTINE (11940)",
+     "region": "Thames",
+     "rows": 9,
+     "winters": 1,
+     "first": "2026-10-06",
+     "last": "2026-11-30",
+     "nearest_listed_place": "The Serpentine - Hyde Park",
+     "metres": 2
+    },
+    {
+     "point": "TH-PGWL0118",
+     "label": "KEYNES COUNTRY PARK LAKE 32, SHORNCOTE (11760)",
+     "region": "Thames",
+     "rows": 9,
+     "winters": 1,
+     "first": "2026-10-07",
+     "last": "2026-11-30",
+     "nearest_listed_place": "Cotswold Country Park and Beach",
+     "metres": 1
+    }
+   ]
+  }
+ }
+}

@@ -276,3 +276,133 @@ Read 2's first part. October to December follow with the full-year file.
 
 **For option B and A8.** Both are still open. Neither is changed. A8's extended read (due on or after 9 Dec) has not
 been run; R_pooled's result here is not a substitute for it.
+
+---
+
+## Amendment 1, 14 December 2026: September 2026 is Read 2's first part
+
+Ethan approved this on 14 Dec ("Yes, do both", relayed by the session that started this one). Written and pushed
+**before** the EA's "2026 Year to Sept" zip was downloaded, before any September rain was fetched, and before any
+September score. It changes nothing above the line and nothing in Read 1. Read 2 as stated stays the rule; this names
+its first part and fixes the details Read 2 left open.
+
+**Rows.** The 11,723 overflows in the frozen offsets file, each with its 2025 annual return covariates as in the fit.
+UTC days **1 to 30 September 2026**. A row with no rain for the day is dropped and counted.
+
+**Labels.** The EA's "2026 Year to Sept Start-Stop Data.zip" (listed 20 Nov 2026), imported by
+`scripts/import_ea_events.py` in scratch; its SHA-256 is recorded with the result. Every event in it goes through
+`features.spill_days`, and only the September days are kept. A day with no event is a 0, as in the fit.
+
+**Rain.** The Open-Meteo archive with no model named, the same source and settings as the fitting rows
+(`archive_<cell>_2026a` from `fetch_rain_nine.py`, and the shared cache's `archive_<cell>_2026` files). Read 2's
+wording said "ERA5-Land", which is what the code comments call that rain; `ERA5-LAND-BULK-RAIN-2026-11.md` found the
+archive default is most likely not ERA5-Land from 2017. The Copernicus ERA5-Land file for September 2026 on this Mac
+(`~/dipcast-scratch/era5land/raw/2026/era5land_tp_2026-09.nc`) is **not** used: the offsets' e was computed on the
+archive default, and that record's rule is never to fit on one source and test on the other.
+- September is fetched for all 1,439 cells into a scratch folder, never into `data/cache`: 144 requests of up to 10
+  cells, 1 to 30 September, `precipitation` only. Weight by `rainfall.call_weight` (at least 1 a location): 1,439
+  calls, from this Mac, not from the build's runners. One request every 20 seconds (about 48 minutes, about 1,800
+  calls an hour against Open-Meteo's free 5,000 an hour and 10,000 a day). The first HTTP 429 or other error stops the
+  fetch, with no retry. Every request is logged.
+- August (the 7-day and 30-day windows) comes from the same files the fit read.
+
+**Forecasts.** Lead 0 only. **Current** is production's `predict` (layer 1 alone at these companies) through the
+lead-0 map of `lead_calibration.json` (SHA-256 `734202bc…`). Each arm adds its frozen offset on the log-odds scale
+before the same map. Arms: C1, C2, R_company, R_pooled, as in Read 1.
+
+**Score, conditions, interval.** As stated: Brier; A, C1 shown better than current pooled over the eight companies
+(interval wholly below 0); B, no company with at least 50 spill rows clearly worse (interval wholly above 0, or Brier
+more than 1% above current's); at least 1,000 spill rows pooled; two-way bootstrap over overflows and ISO weeks,
+2,000 draws, seed 20261214. **C1 decides**, C2 gets its own line.
+
+**Expected, stated now (not a condition).** September spans five ISO weeks (36 to 40, two of them partial), so the
+interval will be wide and a "not shown better" is likely even if the effect is real. September is drier than the
+fitting winter, and the offsets were fitted on the EA's own record, so this read is the closest match of labels to
+fit that is possible.
+
+**What follows.** Passes: evidence for switching C1 on at the companies with no clear loss, which stays Ethan's call.
+Not shown better or a company clearly worse: no switch now; October to December from the full-year file decide.
+Either way the switch stays off until Ethan decides.
+
+### Amendment 1a, 14 December 2026: the September rain fetch stopped twice; one further resume
+
+Written before any score. The September event file has been imported, and only its whole-file event counts per
+company (January to September together) were printed. No September spill-days, forecast or score has been computed.
+
+- **Stop 1**, 13:37 UTC, request 39 of 144: "Connection reset by peer". Not a rate limit. The fetch stopped as
+  stated.
+- **Resume**, about 5 minutes later. It fetched only the cells not yet saved (106 requests).
+- **Stop 2**, 14:15 UTC, request 91 of those 106: "nodename nor servname provided". That is a DNS outage on this Mac
+  (the same outage cut this session's own connection), not a rate limit and not an Open-Meteo error.
+- No HTTP 429 at any point. Every request is in the log.
+- 1,280 of the 1,439 cells are saved. 159 are missing (16 requests).
+
+**Deviation.** One further resume of the 16 missing requests only, decided now, before any score. If it fails for any
+reason, the fetch stops for good and September is not scored. Read 2 then rests on the full-year file. The scorer
+is not relaxed: it still refuses to run with any cell missing.
+
+**Why it cannot move the result.** The rain the archive returns for a past hour does not depend on when it is
+fetched. The 1,280 saved files are hashed before and after the resume and must be unchanged. No September
+spill-days, forecast or score has been computed or seen, so nothing tied to the outcome could have shaped the
+choice.
+
+## Read 2, September part, 14 December 2026: C1 passes again
+
+Scored once, as Amendment 1 states, after the resume in 1a. Output:
+[OWN-RECORD-2026-12-read2-sept.json](OWN-RECORD-2026-12-read2-sept.json). Script: `scripts/own_record/score_read2.py`
+(committed `880788e0` before the score).
+
+**Rows.** 351,690 overflow-days, the 11,723 overflows with offsets, 1 to 30 September 2026. None was dropped for
+missing rain: all 1,439 cells have every September hour. 5,100 spill-days from the EA's "2026 Year to Sept" file
+(SHA-256 `a6207715...`); 3,004 overflows spilled at least once. Spill rows by ISO week: 1,849, 1,807, 416, 267 and
+761 (weeks 36 to 40). Production's layer 1 expected 9,342 spill-days against 5,100 seen. The lead-0 map takes its
+mean chance to 2.51% against 1.45% observed, so the current forecast ran high this month.
+
+**Pooled.**
+
+| Arm | Brier change against current | Interval | |
+|---|---|---|---|
+| current (layer 1, lead-0 map) | Brier 0.01300 | | |
+| **C1, own record** | −0.00033 (−2.6%) | −0.00055 to −0.00016 | shown better |
+| C2, with neighbours | −0.00028 (−2.1%) | −0.00048 to −0.00013 | shown better |
+| R_company, company level alone | +0.00287 (+22.1%) | +0.00160 to +0.00431 | worse |
+| R_pooled, layer 2's own rule | +0.00070 (+5.4%) | +0.00027 to +0.00122 | worse |
+
+**By company, C1.** No company is clearly worse, and every point estimate is below zero.
+
+| Company | Spill rows | C1 change | Shown better alone |
+|---|---|---|---|
+| Anglian | 348 | −0.1% | no |
+| Northumbrian | 840 | −1.7% | yes |
+| Severn Trent | 1,047 | −2.8% | yes |
+| South West | 1,077 | −4.4% | yes |
+| Southern | 363 | −1.3% | yes (upper end −0.000005) |
+| Thames | 91 | −2.3% | no |
+| Wessex | 142 | −1.7% | no |
+| Yorkshire | 1,192 | −2.7% | yes |
+
+Every company has at least 50 spill rows, Thames the fewest (91), so all eight count for condition B.
+
+**Verdict: C1 passes** (A: interval wholly below zero; B: no company clearly worse; 5,100 spill rows). C2 also
+passes, but C1 decides, as stated.
+
+**Against Read 1.** Read 1 (live poll labels, 29 September to 12 December, forecast rain, leads 0 to 4) gave C1
+−1.1%. This read (EA labels, September, archive rain, lead 0) gives −2.6%. The two use different labels, months
+and rain, and both pass. Severn Trent, Southern and Yorkshire were shown better on their own in both, which is the
+set the switch covers (#957). Northumbrian and South West were shown better here but not in Read 1, where
+Northumbrian's point estimate was +0.27%. Both reads find layer 2's own rule and the company level alone worse than
+current, so the gain comes from the overflow's spread around its company, not from moving the company's level.
+
+**Limits.** Five ISO weeks, two of them partial, and 72% of spill rows in the first two weeks. Lead 0 with archive
+rain, which is closer to the fit's rain than a forecast is, so this read says how well the offsets match the
+overflows, not how much an issued forecast gains. Read 1 is the evidence for issued forecasts. One month of one year.
+
+**Checks.** The offsets, `spill_model.pkl`, `lead_calibration.json`, the Sept zip and the annual returns matched their
+stated SHA-256 before the run. Layer 2 changes nothing on these rows (largest change 1e-16: production has offsets for
+United Utilities only). The shared caches' and model files' fingerprints were the same before the fetch and after the
+score. The 1,280 cells saved before the last resume hashed the same after it.
+
+**What follows.** This is the evidence the switch was waiting for. Switching C1 on for Severn Trent, Southern and
+Yorkshire is Ethan's call ([switch note](OWN-RECORD-2026-12-switch.md)). Widening it to Northumbrian or South West
+would need a code change, and I'd wait for October to December from the full-year file first, since they pass in
+only one of the two reads.
