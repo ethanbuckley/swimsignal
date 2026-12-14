@@ -323,3 +323,25 @@ fit that is possible.
 **What follows.** Passes: evidence for switching C1 on at the companies with no clear loss, which stays Ethan's call.
 Not shown better or a company clearly worse: no switch now; October to December from the full-year file decide.
 Either way the switch stays off until Ethan decides.
+
+### Amendment 1a, 14 December 2026: the September rain fetch stopped twice; one further resume
+
+Written before any score. The September event file has been imported, and only its whole-file event counts per
+company (January to September together) were printed. No September spill-days, forecast or score has been computed.
+
+- **Stop 1**, 13:37 UTC, request 39 of 144: "Connection reset by peer". Not a rate limit. The fetch stopped as
+  stated.
+- **Resume**, about 5 minutes later. It fetched only the cells not yet saved (106 requests).
+- **Stop 2**, 14:15 UTC, request 91 of those 106: "nodename nor servname provided". That is a DNS outage on this Mac
+  (the same outage cut this session's own connection), not a rate limit and not an Open-Meteo error.
+- No HTTP 429 at any point. Every request is in the log.
+- 1,280 of the 1,439 cells are saved. 159 are missing (16 requests).
+
+**Deviation.** One further resume of the 16 missing requests only, decided now, before any score. If it fails for any
+reason, the fetch stops for good and September is not scored. Read 2 then rests on the full-year file. The scorer
+is not relaxed: it still refuses to run with any cell missing.
+
+**Why it cannot move the result.** The rain the archive returns for a past hour does not depend on when it is
+fetched. The 1,280 saved files are hashed before and after the resume and must be unchanged. No September
+spill-days, forecast or score has been computed or seen, so nothing tied to the outcome could have shaped the
+choice.
