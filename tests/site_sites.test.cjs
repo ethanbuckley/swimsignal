@@ -65,7 +65,7 @@ test('a row gives the headline and the five days by levels.js, and the reason in
   assert.ok(h.includes('<p class="s-why">A spill from one of the 51 overflows upstream is possible, not expected today.</p>'));
   // No overflow upstream: the plain level, the other risks, and the rain as bars.
   assert.ok(h.includes('<p class="s-head clear">No monitored overflow found upstream</p>') && h.includes(L.OTHER_RISKS));
-  assert.ok(h.includes('class="week rain"') && h.includes('Rain in the 48 hours to midday: Sun 0 mm'));
+  assert.ok(h.includes('class="week rain"') && h.includes('Rain in the 2 days to midday: Sun 0 mm'));
   // Each row links its spot and a decision record for today and tomorrow.
   assert.ok(h.includes('href="spot/eden-lazonby/"') && h.includes('href="record.html#spot=eden-lazonby&amp;day=2026-10-05">tomorrow</a>'));
   // Every level word in a headline or reason carries "risk".

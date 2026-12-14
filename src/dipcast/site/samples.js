@@ -20,8 +20,8 @@
 // build splits them into (build_site.write_sample_histories): data/research/history/<set>.json and
 // data/research/history/<set>/<id>.json. They are observations only: no estimate, no forecast and no SwimSignal spot
 // page beside them, the official body's rating and page first, and each source's methods and limits in its own words.
-// The address picks the set and the water: #spot=<id> (England, as before), #ireland=<id>, #wales=<id>; #ireland or
-// #wales alone opens that set's list.
+// The address picks the set and the water: #spot=<id> (England's inland waters, as before), #coast=<id> (England's
+// coast and estuaries), #ni=<id> (Northern Ireland), #ireland=<id>, #wales=<id>; the key alone opens that set's list.
 //
 // A plain script, like lakes.js: in the page its names are globals (each begins samples or SAMPLES), and in Node the
 // last lines export them (tests/site_samples.test.cjs).
@@ -237,28 +237,35 @@ function samplesSite(site, meta, doc, width) {
 // how a water is named in the counts. England's is the E. coli evidence export; the other two are sample histories.
 const SAMPLES_SETS = {
   england: { label: 'England: inland bathing waters', key: 'spot', index: 'data/research/ecoli.json', file: id => `data/research/ecoli/${id}.json`, noun: 'bathing water' },
+  england_coast: { label: 'England: coast and estuaries', key: 'coast', index: 'data/research/history/england_coast.json', file: id => `data/research/history/england_coast/${id}.json`, noun: 'bathing water', body: "the Environment Agency's" },
   wales: { label: 'Wales', key: 'wales', index: 'data/research/history/wales.json', file: id => `data/research/history/wales/${id}.json`, noun: 'bathing water', body: "Natural Resources Wales's" },
+  northern_ireland: { label: 'Northern Ireland', key: 'ni', index: 'data/research/history/northern_ireland.json', file: id => `data/research/history/northern_ireland/${id}.json`, noun: 'bathing water', body: "DAERA's" },
   ireland: { label: 'Republic of Ireland', key: 'ireland', index: 'data/research/history/ireland.json', file: id => `data/research/history/ireland/${id}.json`, noun: 'water', body: "the Environmental Protection Agency's" },
 };
 const samplesIdOf = (x, set) => (set === 'england' ? x.spot_id : x.id);
 // The set and the water an address names: "#ireland=IEWEBWC010_0000_0040" -> ['ireland', id]; "#wales" -> ['wales', ''];
 // anything else is England's, as before (#spot=<id>, or nothing).
 function samplesWhere(hash) {
-  const m = String(hash || '').match(/^#(spot|wales|ireland)(?:=([A-Za-z0-9_-]+))?$/);
+  const m = String(hash || '').match(/^#(spot|coast|wales|ni|ireland)(?:=([A-Za-z0-9_-]+))?$/);
   if (!m) return ['england', ''];
-  return [m[1] === 'spot' ? 'england' : m[1], m[2] ? decodeURIComponent(m[2]) : ''];
+  return [{ spot: 'england', coast: 'england_coast', ni: 'northern_ireland' }[m[1]] || m[1], m[2] ? decodeURIComponent(m[2]) : ''];
 }
 const samplesHash = (set, id) => (set === 'england' ? (id ? `spot=${encodeURIComponent(id)}` : '') : `${SAMPLES_SETS[set].key}${id ? `=${encodeURIComponent(id)}` : ''}`);
 function samplesSetPicker(set) {
   return `<label class="sm-pick">Where<select id="sm-set">${Object.entries(SAMPLES_SETS).map(([k, v]) => `<option value="${k}"${k === set ? ' selected' : ''}>${samplesEsc(v.label)}</option>`).join('')}</select></label>`;
 }
-// Ireland's waters by county, then by name, folding accents ("Trá" beside "Tra"); Wales's by kind of water.
+// Ireland's waters by county, then by name, folding accents ("Trá" beside "Tra"); Wales's by kind of water;
+// England's coast by council area.
 const samplesFold = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function samplesHistoryGroups(index) {
   const all = ((index && index.sites) || []).slice().sort((a, b) => samplesFold(a.name).localeCompare(samplesFold(b.name), 'en-GB'));
-  if (index && index.nation === 'wales') {
-    return [['coast', 'Coast'], ['estuary', 'Estuaries'], ['lake', 'Lakes'], ['river', 'Rivers']]
+  if (index && (index.nation === 'wales' || index.nation === 'northern_ireland')) {
+    return [['coast', 'Coast'], ['estuary', 'Estuaries'], ['lake', 'Lakes'], ['river', 'Rivers'], ['inland', 'Inland']]
       .map(([k, h]) => [h, all.filter(x => x.kind === k)]).filter(([, g]) => g.length);
+  }
+  if (index && index.nation === 'england_coast') {   // 407 waters: by the council area the EA files each under
+    const areas = [...new Set(all.map(x => x.district || 'Area not given'))].sort((a, b) => samplesFold(a).localeCompare(samplesFold(b), 'en-GB'));
+    return areas.map(a => [a, all.filter(x => (x.district || 'Area not given') === a)]);
   }
   const counties = [...new Set(all.map(x => x.county || 'County not given'))].sort((a, b) => samplesFold(a).localeCompare(samplesFold(b), 'en-GB'));
   return counties.map(c => [`County ${c.replace(/^County /, '')}`, all.filter(x => (x.county || 'County not given') === c)]);
@@ -292,6 +299,16 @@ function samplesHistoryOfficial(meta, index) {
         : `<p class="sm-rating"><b>${meta.unrated_year ? `Not classified in ${samplesEsc(meta.unrated_year)}` : 'No EPA rating listed'}</b>.</p>`;
     const page = link ? `<a href="${samplesEsc(meta.page)}">this water's page on beaches.ie</a>` : "this water's page on beaches.ie";
     return head + `<p class="sm-official">Any restriction in force, the rating and the EPA's own results are on ${page}, the EPA's site. Check it before you swim.</p>`;
+  }
+  if (nation === 'northern_ireland') {   // DAERA rates a water once a year on another page; its profile has the rating and the signs
+    const page = link ? `<a href="${samplesEsc(meta.page)}">DAERA's profile for this bathing water</a>` : "DAERA's profile for this bathing water";
+    return `<p class="sm-official">The rating, the season's advice and DAERA's own results are on ${page}. Check it before you swim. SwimSignal makes no forecast in Northern Ireland.</p>`;
+  }
+  if (nation === 'england_coast') {
+    const head = r && r.value ? `<p class="sm-rating"><b>Environment Agency rating: ${samplesEsc(r.value)}</b>${r.year ? ` (${samplesEsc(r.year)})` : ''}.</p>`
+      : '<p class="sm-rating"><b>No Environment Agency rating listed</b>.</p>';
+    const page = link ? `<a href="${samplesEsc(meta.page)}">the Environment Agency's profile for this bathing water</a>` : "the Environment Agency's profile for this bathing water";
+    return head + `<p class="sm-official">The rating, today's advice and the EA's own sample results are on ${page}. Check it before you swim. SwimSignal makes no forecast here.</p>`;
   }
   const head = r && r.value ? `<p class="sm-rating"><b>Natural Resources Wales rating: ${samplesEsc(r.value)}</b>${r.year ? ` (${samplesEsc(r.year)})` : ''}.</p>`
     : '<p class="sm-rating"><b>No Natural Resources Wales rating yet</b>: a rating needs more seasons of samples.</p>';
@@ -349,9 +366,9 @@ function samplesHistoryMethods(index) {
 // One water whole: the official word, the counts, the chart, every sample, then how they were measured.
 function samplesHistorySite(site, meta, index, width) {
   const ireland = index && index.nation === 'ireland';
-  const kind = { coast: 'Coastal water', estuary: 'Estuary water', lake: 'Lake', river: 'River' }[meta.kind] || 'Water';
+  const kind = { coast: 'Coastal water', estuary: 'Estuary water', lake: 'Lake', river: 'River', inland: 'Inland water' }[meta.kind] || 'Water';
   const where = ireland ? [meta.county ? `County ${String(meta.county).replace(/^County /, '')}` : '', meta.designated === false ? 'monitored by the council' : 'designated bathing water'].filter(Boolean).join(', ')
-    : meta.river ? `bathing water on the ${samplesEsc(meta.river)}` : 'designated bathing water';
+    : meta.river ? `bathing water on the ${samplesEsc(meta.river)}` : `${meta.candidate ? 'candidate' : 'designated'} bathing water${meta.district ? `, ${samplesEsc(meta.district)}` : ''}`;
   return `<article class="sm-site"><h2 id="sm-h">${samplesEsc(meta.name || site.name)}</h2>`
     + `<p class="sm-meta">${samplesEsc(kind)}, ${samplesEsc(where)}</p>`
     + samplesHistoryOfficial(meta, index) + samplesHistoryCounts(meta)

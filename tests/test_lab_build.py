@@ -15,7 +15,7 @@ import build_site  # noqa: E402
 @pytest.fixture(scope="module")
 def site(tmp_path_factory) -> Path:
     site = tmp_path_factory.mktemp("site")
-    assert build_site.write_lab(site) >= 9   # the front page and eight exhibits, at least
+    assert build_site.write_lab(site) >= 11   # the front page and ten exhibits, at least
     return site
 
 
@@ -65,40 +65,99 @@ def test_every_read_resolves(site):
 
 
 def test_the_sites_shell(site):
-    # The site's stylesheet, header and phone bar on every page (the header no longer lists the Lab, 6 Nov 2026: the
-    # labnav marks the page you are on); the stand-in header a repository preview shows is gone.
+    # The site's stylesheet, header and phone bar on every page; the stand-in header a repository preview shows is gone.
+    # Since 8 Dec 2026 no bar of every exhibit (nine did not fit the frame): an exhibit has one link back, over its title.
     for f in _files(site, ".html"):
         s, up = f.read_text(), "../" * (len(f.relative_to(site).parts) - 1)
         assert f'<link rel="stylesheet" href="{up}page.css">' in s, f
         assert build_site.site_header(up, "lab/") in s and s.count('<header class="top">') == 1, f
         assert s.count('<nav class="phone-nav" aria-label="Main">') == 1 and f'<a href="{up}clubs.html">For organisations</a>' in s, f   # the phone's More
-        nav = re.search(r'<nav class="labnav".*?</nav>', s, re.S).group(0)
-        assert nav.count('aria-current="page"') == 1 and nav.count("<a ") == 9, f
+        assert "labnav" not in s, f
+        crumb = re.findall(r'<nav class="crumb" aria-label="Research Lab"><div class="wrap">(.*?)</div></nav>', s, re.S)
+        if f == site / "lab" / "index.html":
+            assert crumb == [], f
+        else:
+            assert len(crumb) == 1 and crumb[0].count("<a ") == 1 and '<a href="../">' in crumb[0], f
 
 
 def test_exhibits_end_with_the_next_and_the_way_back(site):
-    for d in ("lake-from-space", "pollution", "forecasts", "workspace", "sampling", "overflow-ledger", "rivers", "lakes"):
+    for d in ("lake-from-space", "pollution", "forecasts", "workspace", "sampling", "overflow-ledger", "rivers", "lakes", "algae-weather", "beach-rain"):
         s = (site / "lab" / d / "index.html").read_text()
         assert '<nav class="pager" aria-label="Exhibits">' in s and ">Back to the forecasts</a>" in s, d
 
 
+def test_the_pager_names_each_exhibit_by_its_own_title(site):
+    """11 December 2026: the pager called exhibits 6 to 9 "Overflow ledger", "River tests", "Lake tests" and "Algae
+    weather", names no page used, and exhibit 1 led back to "All seven exhibits" of nine."""
+    lab = site / "lab"
+    front = (lab / "index.html").read_text()
+    exhibits = re.findall(r'<a [^>]*href="([a-z-]+/)"', front)
+    titles = {d: re.search(r"<h1[^>]*>(.*?)</h1>", (lab / d / "index.html").read_text(), re.S)[1].strip() for d in exhibits}
+    assert len(titles) == 10
+    for d in titles:
+        pager = re.search(r'<nav class="pager".*?</nav>', (lab / d / "index.html").read_text(), re.S)[0]
+        for href, small, name in re.findall(r'href="\.\./([a-z-]*/?)"><small>(.*?)</small><b>(.*?)</b>', pager):
+            if href:
+                assert name == titles[href], (d, href, name)
+            else:
+                assert "All ten exhibits" in small and name == "Research Lab", (d, small)
+
+
 def test_covers_are_not_controls(site):
     s = (site / "lab" / "index.html").read_text()
-    assert s.count("LAB.drawMap(") == 6 and s.count("inert: true") == 6
-    assert s.count('<div class="cover" aria-hidden="true">') == 8 and ".ex .cover * { pointer-events: none; }" in s
+    assert s.count("LAB.drawMap(") == 7 and s.count("inert: true") == 7
+    assert s.count('<div class="cover" aria-hidden="true">') == 10 and ".ex .cover * { pointer-events: none; }" in s
     covers = site / "lab" / "assets" / "covers"
-    assert sorted(f.name for f in covers.iterdir()) == ["forecasts.jpg", "lake-from-space.jpg", "lakes.jpg", "overflow-ledger.jpg", "pollution.jpg", "rivers.jpg", "sampling.jpg", "workspace.jpg"]
+    assert sorted(f.name for f in covers.iterdir()) == ["algae-weather.jpg", "beach-rain.jpg", "forecasts.jpg", "lake-from-space.jpg", "lakes.jpg", "overflow-ledger.jpg", "pollution.jpg", "rivers.jpg", "sampling.jpg", "workspace.jpg"]
 
 
 def test_lab_links_name_only_what_an_exhibit_holds(tmp_path):
-    spots = [{"id": i} for i in ("bw-uke4100-08901", "osm-windermere-waterhead", "bw-ukd1203-45675", "thames-henley")]
-    assert build_site.attach_lab_links(spots) == 3
+    spots = [{"id": i} for i in ("bw-uke4100-08901", "osm-windermere-waterhead", "bw-ukd1203-45675", "thames-henley", "nowhere")]
+    assert build_site.attach_lab_links(spots) == 4   # exhibits 5 and 6 hold thames-henley (11 December 2026)
     by = {s["id"]: s.get("lab") for s in spots}
-    assert by["bw-uke4100-08901"] == {"bw": "uke4100-08901", "ws": "wharfe-ilkley"}
-    assert by["osm-windermere-waterhead"] == {"ws": "windermere"}
-    assert by["bw-ukd1203-45675"] == {"lake": "bw-ukd1203-45675", "bw": "ukd1203-45675", "ws": "windermere", "lt": True}   # exhibit 8
-    assert by["thames-henley"] is None
+    keys = ("lake", "bw", "ws", "lt", "aw")
+    assert {k: v for k, v in by["bw-uke4100-08901"].items() if k in keys} == {"bw": "uke4100-08901", "ws": "wharfe-ilkley"}
+    assert {k: v for k, v in by["osm-windermere-waterhead"].items() if k in keys} == {"ws": "windermere"}
+    assert {k: v for k, v in by["bw-ukd1203-45675"].items() if k in keys} == {"lake": "bw-ukd1203-45675", "bw": "ukd1203-45675", "ws": "windermere", "lt": True, "aw": "ukd1203-45675"}   # exhibits 8 and 9
+    assert {k: v for k, v in by["thames-henley"].items() if k in keys} == {} and by["nowhere"] is None
+    # Exhibits 5 and 6: the samples held, and the overflows counted with the largest one's share of the summed weight.
+    ea, local, y0, y1 = by["thames-henley"]["sg"]
+    assert ea >= 0 and local >= 0 and y0 <= y1
+    n, top = by["thames-henley"]["lg"]
+    assert n > 1 and 0 < top <= 1
+    assert by["bw-uke4100-08901"]["sg"][0] > 0   # Ilkley's EA samples
     assert "lab" in build_site.DETAIL_FIELDS   # a spot's own file, not the list's
+    # What each exhibit shows there (11 December 2026), for the place's Research Lab tile: readings, not test scores.
+    w = by["bw-ukd1203-45675"]
+    assert set(w["sat"]) == {"date", "ndci", "exp"} and len(w["sat"]["date"]) == 10 and -1 <= w["sat"]["ndci"] <= 1
+    seen, n, y0, y1 = w["checks"]
+    assert 0 <= seen <= n and y0 <= y1
+    assert by["bw-uke4100-08901"]["samples"][0] >= by["bw-uke4100-08901"]["samples"][1] > 0
+    # Exhibit 3's own counts for the river place's tile (11 December 2026): of those over 900, flagged plus missed.
+    n, over, hits, misses, false_alarms = by["bw-uke4100-08901"]["samples"]
+    assert hits + misses == over and 0 <= false_alarms <= n - over
+    assert "sat" not in by["bw-uke4100-08901"] and "checks" not in by["bw-uke4100-08901"]   # a river: no lake readings
+
+
+def test_lab_places_lists_each_exhibits_places(tmp_path):
+    (tmp_path / "lab").mkdir()
+    spots = [{"id": "bw-ukd1203-45675", "name": "Windermere, Rayrigg Meadow", "upstream_summary": {"overflows": 4}},
+             {"id": "wharfe-burnsall", "name": "Wharfe at Burnsall", "upstream_summary": {"overflows": 2}},
+             {"id": "quiet", "name": "A quiet tarn", "upstream_summary": {"overflows": 0}},
+             {"id": "pt", "name": "A point", "source": "unlisted", "upstream_summary": {"overflows": 3}},
+             {"id": "scot-lomond-balloch", "name": "Balloch", "upstream_summary": {"overflows": 2}}]
+    build_site.attach_lab_links(spots)
+    assert spots[-1]["lab"] == {"op": False}   # overflows upstream, but exhibit 2's export never traced them: not linked to it
+    counts = build_site.write_lab_places(tmp_path, spots)
+    ex = json.loads((tmp_path / "lab" / "places.json").read_text())["exhibits"]
+    assert counts["pollution"] == 2 and [r[0] for r in ex["pollution"]] == ["wharfe-burnsall", "bw-ukd1203-45675"]   # by name; no point
+    assert ex["lake-from-space"] == [["bw-ukd1203-45675", "Windermere, Rayrigg Meadow", "lake-from-space/#lake=bw-ukd1203-45675"]]
+    assert ex["workspace"][0][2] == "workspace/#c=windermere&spot=bw-ukd1203-45675"
+    assert ex["lakes"][0][2] == "lakes/" and ex["algae-weather"][0][2] == "algae-weather/#lake=ukd1203-45675"
+    assert not any("quiet" == r[0] for rows in ex.values() for r in rows)
+    assert ["wharfe-burnsall", "sampling/#spot=wharfe-burnsall"] in [[r[0], r[2]] for r in ex["sampling"]]
+    assert ["wharfe-burnsall", "overflow-ledger/#spot=wharfe-burnsall"] in [[r[0], r[2]] for r in ex["overflow-ledger"]]
+    assert build_site.write_lab_places(tmp_path / "none", spots) == {}
 
 
 def test_no_fonts_of_its_own(site):
@@ -126,7 +185,7 @@ def test_left_out(site):
 def test_every_page_is_in_the_sitemap(site):
     pages = build_site.lab_pages()
     assert pages[0] == "lab/" and {"lab/lake-from-space/", "lab/pollution/", "lab/forecasts/", "lab/workspace/", "lab/sampling/",
-                                   "lab/overflow-ledger/", "lab/rivers/", "lab/lakes/", "lab/workspace/whatif/"} <= set(pages)
+                                   "lab/overflow-ledger/", "lab/rivers/", "lab/lakes/", "lab/algae-weather/", "lab/workspace/whatif/"} <= set(pages)
     assert all((site / p / "index.html").is_file() for p in pages)
     assert all(f"<loc>https://example.org/{p}</loc>" in build_site.sitemap("https://example.org/", [], "2026-11-01", extra=pages) for p in pages)
 
@@ -240,3 +299,92 @@ def test_the_forecast_record_says_its_seasons_were_seen(site):
     page = (site / "lab" / "forecasts" / "index.html").read_text()
     assert "These seasons were seen before." in page and "RIVER-UNSEEN-PROTOCOL-2026-11.md" in page and "RIVER-WINTER-READ-2026-11.md" in page
     assert "being tested on autumn data now" not in page   # a line that went stale
+
+
+def test_an_exhibits_opening_holds_back_what_would_move_until_its_answer_is_written(site):
+    """11 December 2026: filling the opening at 1,440 px moved the sections under it 200 to 450 px, a layout shift of
+    0.18 to 0.67 on eight exhibits. What sits under the answer is hidden until LAB.answer or LAB.failed marks the page
+    ready, with a 4 s fallback if no script runs; the front page, which has no answer, is untouched."""
+    lab = site / "lab"
+    css, js = (lab / "lab.css").read_text(), (lab / "lab.js").read_text()
+    assert "body.lab:has(#front-answer):not(.lab-ready) :is(main, .front .answer ~ *) { visibility: hidden; animation: lab-show 0s 4s forwards; }" in css
+    assert "@keyframes lab-show { to { visibility: visible; } }" in css
+    assert js.count("ready();") == 2 and "document.body.classList.add('lab-ready')" in js
+    assert 'id="front-answer"' not in (lab / "index.html").read_text()
+    pages = [lab / d / "index.html" for d in ("lake-from-space", "pollution", "forecasts", "workspace", "sampling",
+                                               "overflow-ledger", "rivers", "lakes", "algae-weather", "workspace/whatif")]
+    for p in pages:
+        s = p.read_text()
+        assert 'id="front-answer"' in s, p
+        assert "lab.css?v=15" in s and "lab.js?v=9" in s, p   # a cached old lab.js beside the new lab.css would hide for 4 s
+
+
+def test_exhibit_3_says_why_its_sample_count_is_not_the_models(site):
+    """Exhibit 3 counts 1,537 samples at 32 bathing waters; the Accuracy page's model was fitted on 1,502 at 31
+    (data/processed/ecoli_model.json). Both are right: the record was rebuilt from the files of 30 October 2026
+    (docs/CONCENTRATION-STUDY-2026-11.md). The page says so in one sentence, with the model's own counts."""
+    root = Path(build_site.__file__).resolve().parents[1]
+    meta = json.loads((root / "data" / "processed" / "ecoli_model.json").read_text())["meta"]
+    js = (site / "lab" / "forecasts" / "forecasts.js").read_text()
+    assert f"const FIT = {{ samples: {meta['n_samples']}, sites: {meta['n_sites']} }};" in js
+    assert "These estimates were rebuilt from the files as they stood on 30 October 2026, which held more samples." in js
+
+
+def test_exhibit_1_says_how_many_sites_have_no_reading(site):
+    # "2,097 clear readings at 49 sites" in the opening, "55 sites on 48 water bodies" over the picker: the six
+    # sites too small for 20 m pixels make the difference, and the picker now says so.
+    root = Path(build_site.__file__).resolve().parents[1]
+    cov = json.loads((root / "data" / "research" / "lake_observations.v1.json").read_text())["coverage"]
+    assert cov["lakes"] - cov["with_reading"] == len(cov["too_small"])
+    js = (site / "lab" / "lake-from-space" / "exhibit.js").read_text()
+    assert "const noReading = OBS.coverage.lakes - OBS.coverage.with_reading;" in js and "'too small for a reading'" in js
+
+
+def test_exhibit_10_reads_the_beach_pages_own_file_and_is_dated(site):
+    """11 December 2026: rain at the beach reads coastal_rain_history.v1.json, the file each beach page's rain lines
+    come from, copied whole into lab/data/, and says how old it is."""
+    lab = site / "lab"
+    assert (lab / "data" / "coastal_rain_history.v1.json").read_bytes() == (build_site.ROOT / "data" / "research" / "coastal_rain_history.v1.json").read_bytes()
+    js = (lab / "beach-rain" / "beach.js").read_text()
+    assert "fetch('../data/coastal_rain_history.v1.json')" in js and "data/research" not in js
+    part = json.loads((lab / "refresh.json").read_text())["parts"]["beach-rain"]
+    assert part["as_of"] == "2026-12-04" or part["as_of"] >= "2026-12-04"
+    assert 'data-asof="beach-rain"' in (lab / "beach-rain" / "index.html").read_text()
+
+
+def test_the_front_says_where_on_the_site_each_result_is_used(site):
+    """11 December 2026: each exhibit's tile on the Lab's front page ends with a line on where its result is used on
+    the site, or that it is not on a place's page."""
+    front = (site / "lab" / "index.html").read_text()
+    tiles = re.findall(r'<a class="ex" href="([a-z-]+)/">(.*?)</a>\n', front, re.S)
+    assert len(tiles) == 10
+    for folder, body in tiles:
+        used = re.findall(r'<p class="used">(On the site: [^<]+)</p>', body)
+        assert len(used) == 1 and used[0].endswith("."), folder
+
+
+# The pages where a reader has the question an exhibit answers, and the exhibits each links (docs/DESIGN.md, "The
+# Research Lab from the pages that ask its questions", 11 December 2026). Place, water and overflow pages are held by
+# their own tests.
+LAB_LINKS_FROM_PAGES = {
+    "src/dipcast/pages/verification.html": ("forecasts", "rivers", "lakes", "beach-rain"),
+    "src/dipcast/pages/methods.html": ("pollution", "overflow-ledger", "forecasts", "rivers", "lakes"),
+    "src/dipcast/pages/about.html": ("rivers",),
+    "src/dipcast/pages/partners.html": ("sampling",),
+    "src/dipcast/pages/clubs.html": ("pollution",),
+    "src/dipcast/site/organisers.html": ("pollution",),
+    "src/dipcast/site/samples.html": ("forecasts", "beach-rain"),
+    "src/dipcast/site/lakes.html": ("algae-weather",),
+    "src/dipcast/site/sampling-planner.html": ("sampling",),
+    "src/dipcast/ratings_page.py": ("beach-rain",),
+}
+
+
+def test_the_pages_that_ask_an_exhibits_question_link_it():
+    root = Path(__file__).resolve().parents[1]
+    lab = root / "prototypes" / "research-lab"
+    for page, exhibits in LAB_LINKS_FROM_PAGES.items():
+        s = (root / page).read_text()
+        for e in exhibits:
+            assert (lab / e / "index.html").is_file(), e
+            assert re.search(rf'href="/?lab/{e}/"', s) or f"route('{e}'" in s, (page, e)

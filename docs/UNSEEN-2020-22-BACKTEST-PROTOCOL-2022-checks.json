@@ -1,0 +1,192 @@
+{
+ "year": 2022,
+ "unseen": true,
+ "rows": {
+  "Northumbrian Water": 342735,
+  "Wessex Water": 300030
+ },
+ "covariates": {
+  "covariate_return": 2021,
+  "lta_held_in_return": 0,
+  "lta_stand_in": "counted spills of the same return",
+  "lta_spills_missing": {
+   "Northumbrian Water": 8,
+   "Wessex Water": 80
+  },
+  "spill_hours_missing": {
+   "Northumbrian Water": 8,
+   "Wessex Water": 80
+  },
+  "edm_operational_pct_missing": {
+   "Northumbrian Water": 0,
+   "Wessex Water": 80
+  }
+ },
+ "rain": {
+  "cells": 236,
+  "cells_with_rain": 236,
+  "cells_missing": [],
+  "files": 472,
+  "files_by_folder": {
+   "rain": 0,
+   "rain_nine": 0,
+   "rain_multi": 472
+  },
+  "hours_wanted_per_cell": 9504,
+  "cells_with_every_hour": 236,
+  "fewest_finite_hours_in_a_cell": 9504,
+  "hours_held_twice": 0,
+  "hours_held_twice_that_disagree": 0,
+  "file_list_sha256": "ecd4ce6d86c1e0644568a6cd22ca456040b96b1beb1ef4e976e4747696f5a3bf"
+ },
+ "events_read": 483767,
+ "merged_events": 466815,
+ "models": {
+  "candidates": {
+   "0": "deb5e1e5ee64df0e48e789b9b8eba9bb0be76fba4a23e6745f6a259cec436d00",
+   "1": "e0756b1e97485d458bafb868480d73b8c95c502f4136aa05937cb166d3909c3e",
+   "2": "ed5bb2b9a39ee222303e3c923b824deffde00e1c63eca89371a3800e51c894da",
+   "3": "5180de7086c682fcfebcc9b02e12e197bbd7fb09d5aeb7dfeb940350d8a1360f",
+   "4": "ecc835c96d707534d88dbecf6f286c59adb90839f31985926110b85ec4824066"
+  },
+  "d2": "1603678923ccdd1553830fa67c2069714c0a836c9df7e8c52578aabd729b5bcc",
+  "production": "faa7917e2be725a9441b277fc111091c5bdffe45c80ab4fd042682aa9de4210e",
+  "v2": "9e0fc54a9356e4cea528606422dc569691453fc3ab98ea31986f19437ba501f2"
+ },
+ "settings": {
+  "n_boot": 2000,
+  "seed": 20261201,
+  "warn_at": 0.4,
+  "rain_rule_mm": 10.0,
+  "fit_days": 28,
+  "min_fit_rows": 100,
+  "clip": 1e-06
+ },
+ "status_unknown": {
+  "lead 0": 917,
+  "lead 1": 1048,
+  "lead 2": 1179,
+  "lead 3": 1310,
+  "lead 4": 1441
+ },
+ "rule_rows": {
+  "lead 0": {
+   "P": 640873,
+   "R": 641004,
+   "common": 640873
+  },
+  "lead 1": {
+   "P": 639112,
+   "R": 639243,
+   "common": 639112
+  },
+  "lead 2": {
+   "P": 637351,
+   "R": 637482,
+   "common": 637351
+  },
+  "lead 3": {
+   "P": 635590,
+   "R": 635721,
+   "common": 635590
+  },
+  "lead 4": {
+   "P": 633829,
+   "R": 633960,
+   "common": 633829
+  }
+ },
+ "route_rows": {
+  "v2": 642765,
+  "production": 0
+ },
+ "bar": {
+  "regional-v1": {
+   "Northumbrian Water": {
+    "verdict": "pass",
+    "lead 1 vs production": "below",
+    "lead 1 vs persistence P": "below",
+    "lead 1 vs rain rule R": "below",
+    "lead 2 vs production": "below",
+    "lead 2 vs persistence P": "below",
+    "lead 2 vs rain rule R": "below"
+   },
+   "Wessex Water": {
+    "verdict": "pass",
+    "lead 1 vs production": "below",
+    "lead 1 vs persistence P": "below",
+    "lead 1 vs rain rule R": "below",
+    "lead 2 vs production": "below",
+    "lead 2 vs persistence P": "below",
+    "lead 2 vs rain rule R": "below"
+   },
+   "all": {
+    "verdict": "pass",
+    "lead 1 vs production": "below",
+    "lead 1 vs persistence P": "below",
+    "lead 1 vs rain rule R": "below",
+    "lead 2 vs production": "below",
+    "lead 2 vs persistence P": "below",
+    "lead 2 vs rain rule R": "below"
+   }
+  },
+  "live status": {
+   "Northumbrian Water": {
+    "verdict": "pass",
+    "lead 1 vs production": "below",
+    "lead 1 vs persistence P": "below",
+    "lead 1 vs rain rule R": "below",
+    "lead 2 vs production": "below",
+    "lead 2 vs persistence P": "below",
+    "lead 2 vs rain rule R": "below"
+   },
+   "Wessex Water": {
+    "verdict": "pass",
+    "lead 1 vs production": "below",
+    "lead 1 vs persistence P": "below",
+    "lead 1 vs rain rule R": "below",
+    "lead 2 vs production": "below",
+    "lead 2 vs persistence P": "below",
+    "lead 2 vs rain rule R": "below"
+   },
+   "all": {
+    "verdict": "pass",
+    "lead 1 vs production": "below",
+    "lead 1 vs persistence P": "below",
+    "lead 1 vs rain rule R": "below",
+    "lead 2 vs production": "below",
+    "lead 2 vs persistence P": "below",
+    "lead 2 vs rain rule R": "below"
+   }
+  },
+  "combined-v1": {
+   "Northumbrian Water": {
+    "verdict": "pass",
+    "lead 1 vs production": "below",
+    "lead 1 vs persistence P": "below",
+    "lead 1 vs rain rule R": "below",
+    "lead 2 vs production": "below",
+    "lead 2 vs persistence P": "below",
+    "lead 2 vs rain rule R": "below"
+   },
+   "Wessex Water": {
+    "verdict": "pass",
+    "lead 1 vs production": "below",
+    "lead 1 vs persistence P": "below",
+    "lead 1 vs rain rule R": "below",
+    "lead 2 vs production": "below",
+    "lead 2 vs persistence P": "below",
+    "lead 2 vs rain rule R": "below"
+   },
+   "all": {
+    "verdict": "pass",
+    "lead 1 vs production": "below",
+    "lead 1 vs persistence P": "below",
+    "lead 1 vs rain rule R": "below",
+    "lead 2 vs production": "below",
+    "lead 2 vs persistence P": "below",
+    "lead 2 vs rain rule R": "below"
+   }
+  }
+ }
+}

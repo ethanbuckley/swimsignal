@@ -32,14 +32,14 @@ function renderFront(ov) {
   $('#front-status').innerHTML = `<b>Model geometry, not tracking.</b> ${none.length} spots have no monitored overflow upstream within ${set.max_upstream_km} km; ${off.length} sit off the mapped river network. Network and overflows as the forecast uses them, exported ${new Date(IDX.made).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}.`;
   LAB.drawMap($('#overview'), sp.map(s => ({ id: s.id, lat: s.lat, lon: s.lon, name: s.name, kind: 'hist', mark: '<circle r="2.2" class="pt-hist"/>' })),
     { lines: ov.lines.map(c => ({ coords: c })), maxH: 560, aria: 'Every swim spot and the rivers joining its overflows', onPick: id => { selectSpot(id); $('#s-net').scrollIntoView({ behavior: 'smooth' }); } });
-  $('#overview-cap').textContent = `Every listed swim spot (white) and the ${ov.lines.length.toLocaleString('en-GB')} mapped river reaches that join its overflows to it. Click a spot to open it.`;
+  $('#overview-cap').textContent = `Every listed swim spot in England (white) and the ${ov.lines.length.toLocaleString('en-GB')} mapped river reaches that join its overflows to it. Click a spot to open it.`;
 }
 
 // ------------------------------------------------------------------ choosing a spot
 function renderPicker() {
   const by = {};
   for (const s of IDX.spots) (by[s.area || 'Elsewhere'] ||= []).push(s);
-  $('#pick-aside').textContent = `${IDX.spots.length} spots`;
+  $('#pick-aside').textContent = `${IDX.spots.length} spots in England`;
   $('#spot-select').innerHTML = Object.keys(by).sort().map(a => `<optgroup label="${esc(a)}">${by[a].sort((x, y) => x.name.localeCompare(y.name)).map(s =>
     `<option value="${s.id}">${esc(s.name)}${s.note ? ' (off the river network)' : s.overflows ? ` (${s.overflows} upstream)` : ' (none upstream)'}</option>`).join('')}</optgroup>`).join('');
   $('#spot-select').onchange = e => { $('#pick-note').textContent = ''; selectSpot(e.target.value); };

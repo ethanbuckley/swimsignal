@@ -166,6 +166,12 @@ def _conn(path: Path | None = None) -> duckdb.DuckDBPyConnection:
     con.execute("ALTER TABLE forecast_overflows ADD COLUMN IF NOT EXISTS rain_members FLOAT[]")
     con.execute("ALTER TABLE forecast_points ADD COLUMN IF NOT EXISTS risk_members FLOAT[]")
     con.execute("ALTER TABLE forecast_points ADD COLUMN IF NOT EXISTS ens_issued_at TIMESTAMPTZ")
+    # The single forecast's calibrated chance, beside the headline p_cal, from the D4 switch on (PR for
+    # docs/ENSEMBLE-RAIN-TEST-2026-11.md, "The read that decides"): at config.ENSEMBLE_HEADLINE_LEADS p_cal is the
+    # members' mean where all three members have a value, and p_cal_single keeps what p_cal would have been, so the
+    # monitoring read can compare the two. Equal to p_cal at other leads and where the row was not switched; NULL
+    # where the single forecast had no rain, and in every row logged before the switch (p_cal is the single forecast).
+    con.execute("ALTER TABLE forecast_overflows ADD COLUMN IF NOT EXISTS p_cal_single DOUBLE")
     # The live-status shadow (docs/LIVE-STATUS-SHADOW-TEST-2026-10.md, model.live_status; NULL before 20 Oct
     # 2026). p_status is the forecast the shadow would publish: the candidate for the lead where the overflow's
     # own status was known, else the production p_cal (the fallback). status_known says which. The three
@@ -188,7 +194,7 @@ POINT_COLUMNS = ("issued_at", "lat", "lon", "mode", "watercourse", "now_risk", "
                  "rain_48h", "version", "risk_members", "ens_issued_at")
 OVERFLOW_COLUMNS = ("issued_at", "issue_day", "lat", "lon", "site_id", "has_live", "target_day", "lead", "p_raw", "p_cal",
                     "weight", "rain_available", "version", "rain_mm", "travel_h", "p_cal_members", "rain_members",
-                    "p_status", "status_known", "spilling_at_issue", "spill_hours_24h", "spill_days_7d")
+                    "p_status", "status_known", "spilling_at_issue", "spill_hours_24h", "spill_days_7d", "p_cal_single")
 
 # The Arrow type append_rows gives a value for each DuckDB column type: the type executemany bound the same Python
 # value as, so DuckDB stores it exactly as before (a FLOAT column still gets a double and casts it itself).
@@ -223,7 +229,8 @@ def log_forecast(issued_at: pd.Timestamp, lat: float, lon: float, mode: str, wat
                  ov: pd.DataFrame, p_raw: np.ndarray, p_cal: np.ndarray,
                  p_ecoli: np.ndarray | None = None, rain_48h: np.ndarray | None = None,
                  available: np.ndarray | None = None, version: str | None = None,
-                 rain_mm: np.ndarray | None = None, members: dict | None = None, shadow: dict | None = None) -> None:
+                 rain_mm: np.ndarray | None = None, members: dict | None = None, shadow: dict | None = None,
+                 p_cal_single: np.ndarray | None = None) -> None:
     """Append one forecast. `days` may start before today (history for travel time);
     only leads >= 0 are logged. `p_ecoli` and `rain_48h` are aligned with `days` (NaN
     where unavailable); `available` is the (n_overflows, n_days) rain-data mask and
@@ -231,7 +238,9 @@ def log_forecast(issued_at: pd.Timestamp, lat: float, lon: float, mode: str, wat
     forecast.ensemble_members' result: its "p" and "rain" are (members, n_overflows, n_days),
     its "risk" (members, n_days), NaN logged as NULL inside the list. `shadow` is
     live_status.shadow_forecast's result: "p" (n_overflows, n_days), "known" (n_overflows,) and "inputs"
-    (n_overflows, 3); NaN logged as NULL, and every shadow column NULL without it."""
+    (n_overflows, 3); NaN logged as NULL, and every shadow column NULL without it. `p_cal` is the headline the
+    page publishes; `p_cal_single` the single forecast's calibrated chance, same shape, NaN logged as NULL, and the
+    column NULL without it."""
     issue_day = issued_at.tz_convert(LOCAL_TZ).date()
     pts, rows = [], []
 
@@ -267,7 +276,8 @@ def log_forecast(issued_at: pd.Timestamp, lat: float, lon: float, mode: str, wat
                 rows.append((issued_at, issue_day, lat, lon, str(sid), bool(ov["has_live"].iloc[i]),
                              d.date(), lead, float(p_raw[i, j]), float(p_cal[i, j]), float(ov["weight"].iloc[i]), ok, version, rain,
                              travel[i], _m(None if members is None else members["p"][:, i, j]),
-                             _m(None if members is None else members["rain"][:, i, j]), *_s(i, j)))
+                             _m(None if members is None else members["rain"][:, i, j]), *_s(i, j),
+                             None if p_cal_single is None else _f(p_cal_single[i], j)))
     with _LOCK:
         con = _conn()
         try:

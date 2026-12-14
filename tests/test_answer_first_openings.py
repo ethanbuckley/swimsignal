@@ -39,14 +39,21 @@ def test_organisations_opens_with_two_tasks_then_the_limit_then_the_full_limits(
                  '<span id="warn-figures">It misses most spills.',
                  "It sees monitored storm overflows only.",
                  "The level is about pollution only. Cold water, currents and high water stay in your own risk assessment.",
-                 "It covers rivers and lakes in England. Coasts are not forecast."):
+                 "It covers rivers and lakes in England, and some in Scotland as a trial. Coasts are not forecast."):
         assert said in body, said
     # Who the page is for is kept, under the tools' heading.
     assert at("<h2>Tools for planning a session</h2>") < at("One page for clubs, activity centres, Scouts and Guides leaders")
     assert "swimming, ghyll scrambling, gorge walking, paddling, sailing, windsurfing and rowing on rivers and lakes in England" in body
 
 
-def test_the_worked_example_does_not_name_the_briefing_script():
-    body = _main(SITE / "demo.html")
-    assert "briefing.py" not in body and "<code>" not in body
-    assert "This is the text a pilot briefing would carry, drawn here from the live forecast." in body
+def test_the_search_descriptions_say_the_scottish_trial():
+    """4 December 2026: 20 of the 141 places are Scottish, and five descriptions a search engine shows said England alone."""
+    import build_site
+    root = Path(build_site.__file__).resolve().parents[1]
+    assert "in England, and some in Scotland as a trial" in build_site.DESCRIPTION
+    assert "in England and on trial in Scotland" in build_site.EVERY_SPOT_DESCRIPTION
+    for page in ("src/dipcast/pages/about.html", "src/dipcast/pages/clubs.html"):
+        described = [line for line in (root / page).read_text().splitlines() if '<meta name="description"' in line]
+        assert len(described) == 1 and "in England, and some in Scotland as a trial" in described[0], page
+    home = (root / "src/dipcast/site/index.html").read_text()
+    assert home.count("swim spots in England, and some in Scotland as a trial") == 2   # the description and the share preview

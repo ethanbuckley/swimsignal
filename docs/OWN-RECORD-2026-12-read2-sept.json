@@ -1,0 +1,473 @@
+{
+ "read": "Read 2, September part (Amendment 1)",
+ "inputs": {
+  "offsets_sha256": "adee2ce25e464a0213c53e5c52e4c47cf83a9a38103be1d633f6502a91ffd956",
+  "spill_model_sha256": "faa7917e2be725a9441b277fc111091c5bdffe45c80ab4fd042682aa9de4210e",
+  "lead_calibration_sha256": "734202bc7f22af38fd72d65c4038bb51828b11f5436ed1de40ffa0f381ad0f09",
+  "zip_sept_sha256": "a6207715e0468e16fe4a0be7e2b239cf711721c2b1c964c47f3da4ca0afe323d",
+  "annual_returns_sha256": "9f8604f9bbea29b993deadaf70ca92ae9a08050aaa717a731c58e8269db45065",
+  "ea_events_anglian_water.parquet": "538cd69d019a3386540f0fcf158e2c3758d57377a68ba6569ab2126137a6309b",
+  "ea_events_northumbrian_water.parquet": "65ddfeae94f5f3d1a69dc877255ee627496e2679e6b205bc2c9ba6e44710e6b5",
+  "ea_events_severn_trent_water.parquet": "abb678b11b7e822569b3af39eab5dcd80af119836ac8105089adbc6025befcdf",
+  "ea_events_south_west_water.parquet": "75d229c3f84cf06d471cb2bc95b80d110be5105f1590e0b902580906f63b3a24",
+  "ea_events_southern_water.parquet": "3d14c890ac87ff746098b257c9fdda1974e9ca36608b5762420a215ca54b8889",
+  "ea_events_thames_water.parquet": "3e95ff7d0f64e17450ab7b401d779f9f64b71006e1c785517f72663a837eff0f",
+  "ea_events_wessex_water.parquet": "779615b11ba1c44ff8318f5e0b3fa0d97fe77d31807f3cabbf4028816b917c72",
+  "ea_events_yorkshire_water.parquet": "b2a249b03c614f0ed49818a961d0cd7fb62197734568e2796f217fc33e483fb5"
+ },
+ "events": {
+  "events": 928328,
+  "first_start": "2026-01-01 00:00:00+00:00",
+  "last_start": "2026-09-30 23:48:29+00:00",
+  "last_start_by_company": {
+   "Anglian Water": "2026-09-30 22:18:00+00:00",
+   "Northumbrian Water": "2026-09-30 10:53:59+00:00",
+   "Severn Trent Water": "2026-09-30 23:24:24+00:00",
+   "South West Water": "2026-09-30 23:48:29+00:00",
+   "Southern Water": "2026-09-30 23:21:00+00:00",
+   "Thames Water": "2026-09-30 23:26:00+00:00",
+   "Wessex Water": "2026-09-30 22:39:00+00:00",
+   "Yorkshire Water": "2026-09-30 10:00:00+00:00"
+  }
+ },
+ "rain": {
+  "cells": 1439,
+  "files": 2878,
+  "shared_2026": 186,
+  "fetched_2026a": 1253,
+  "file_list_sha256": "f82ad28eedaeae2a039812543760ce273d81dddd99a871e2b9aa46788804b171",
+  "september_files": 1439,
+  "september_hours": 1036080,
+  "september_null_hours": 0,
+  "september_file_list_sha256": "142e4010077e8fb69dd1a05b2f371aa6a494c96b8b70d9b73c4550fb389b9555"
+ },
+ "sites": 11723,
+ "rows": 351690,
+ "rows_dropped_no_rain": 0,
+ "layer2_max_abs_change_on_these_rows": 1.1102230246251565e-16,
+ "expected_spills_layer1": 9342.091367923796,
+ "pooled": {
+  "rows": 351690,
+  "spills": 5100,
+  "observed": 0.014501407489550457,
+  "brier_current": 0.013004116472540206,
+  "mean_current": 0.02512410793174132,
+  "brier_C1_own": 0.012669899863442493,
+  "mean_C1_own": 0.02485675148963751,
+  "brier_C2_neighbours": 0.01272623931380825,
+  "mean_C2_neighbours": 0.024895990345586486,
+  "brier_R_company": 0.015876616472745287,
+  "mean_R_company": 0.045278383202590027,
+  "brier_R_pooled": 0.013699951163960972,
+  "mean_R_pooled": 0.03288381986467518,
+  "brier_flat_hindsight": 0.014246805067465904,
+  "mean_flat_hindsight": 0.014501407489550457,
+  "diff_C1_own": -0.00033421660909771153,
+  "interval_C1_own": [
+   -0.0005485139100934107,
+   -0.0001604732446140622
+  ],
+  "diff_C2_neighbours": -0.00027787715873195406,
+  "interval_C2_neighbours": [
+   -0.0004816220333389818,
+   -0.00012626529735050023
+  ],
+  "diff_R_company": 0.002872500000205083,
+  "interval_R_company": [
+   0.0015998853889680692,
+   0.004309780396514904
+  ],
+  "diff_R_pooled": 0.0006958346914207664,
+  "interval_R_pooled": [
+   0.00026525503676383443,
+   0.001217136318319302
+  ],
+  "diff_flat_hindsight": 0.0012426885949257008,
+  "interval_flat_hindsight": [
+   -7.131576800582394e-05,
+   0.0032746750773358793
+  ],
+  "diff_C1_own_vs_R_company": -0.003206716609302794,
+  "diff_C2_neighbours_vs_R_company": -0.0031503771589370374
+ },
+ "by_company": {
+  "Anglian Water": {
+   "rows": 42210,
+   "spills": 348,
+   "observed": 0.00824449182658138,
+   "brier_current": 0.007781563642501339,
+   "mean_current": 0.015545080128691983,
+   "brier_C1_own": 0.007775067304891607,
+   "mean_C1_own": 0.01563527269512634,
+   "brier_C2_neighbours": 0.00785402343017518,
+   "mean_C2_neighbours": 0.015393726925817948,
+   "brier_R_company": 0.010482603036401606,
+   "mean_R_company": 0.03486290842489875,
+   "brier_R_pooled": 0.008659246513251815,
+   "mean_R_pooled": 0.021604659951625787,
+   "brier_flat_hindsight": 0.008176520181102813,
+   "mean_flat_hindsight": 0.00824449182658138,
+   "diff_C1_own": -6.49633760973214e-06,
+   "interval_C1_own": [
+    -0.00012666053259155613,
+    0.00014276203865857797
+   ],
+   "diff_C2_neighbours": 7.24597876738416e-05,
+   "interval_C2_neighbours": [
+    -6.012218795035724e-05,
+    0.000307746855857881
+   ],
+   "diff_R_company": 0.0027010393939002667,
+   "interval_R_company": [
+    0.0007373666402654178,
+    0.005739430262073924
+   ],
+   "diff_R_pooled": 0.000877682870750477,
+   "interval_R_pooled": [
+    0.00017031350493863236,
+    0.0020594908795251725
+   ],
+   "diff_flat_hindsight": 0.00039495653860147344,
+   "interval_flat_hindsight": [
+    -0.00047798910526682445,
+    0.0016450417742607212
+   ],
+   "diff_C1_own_vs_R_company": -0.0027075357315099993,
+   "diff_C2_neighbours_vs_R_company": -0.002628579606226426
+  },
+  "Northumbrian Water": {
+   "rows": 46320,
+   "spills": 840,
+   "observed": 0.018134715025906734,
+   "brier_current": 0.0172206249423064,
+   "mean_current": 0.019170099850794448,
+   "brier_C1_own": 0.016934095484555264,
+   "mean_C1_own": 0.018941654051788055,
+   "brier_C2_neighbours": 0.01695684190821731,
+   "mean_C2_neighbours": 0.019246360861961413,
+   "brier_R_company": 0.02021322376954339,
+   "mean_R_company": 0.043634446342735785,
+   "brier_R_pooled": 0.017734688020714224,
+   "mean_R_pooled": 0.028005793499232677,
+   "brier_flat_hindsight": 0.017805847136835886,
+   "mean_flat_hindsight": 0.018134715025906734,
+   "diff_C1_own": -0.0002865294577511347,
+   "interval_C1_own": [
+    -0.0005791384747758443,
+    -9.109629372887901e-05
+   ],
+   "diff_C2_neighbours": -0.0002637830340890879,
+   "interval_C2_neighbours": [
+    -0.0006015609134076061,
+    -4.143365773815482e-05
+   ],
+   "diff_R_company": 0.0029925988272369924,
+   "interval_R_company": [
+    0.0018159566002055839,
+    0.0047439525033291146
+   ],
+   "diff_R_pooled": 0.0005140630784078284,
+   "interval_R_pooled": [
+    0.00026599909205544535,
+    0.0008264485440315387
+   ],
+   "diff_flat_hindsight": 0.000585222194529492,
+   "interval_flat_hindsight": [
+    -0.00010645106640138759,
+    0.0014207449011134873
+   ],
+   "diff_C1_own_vs_R_company": -0.003279128284988127,
+   "diff_C2_neighbours_vs_R_company": -0.0032563818613260804
+  },
+  "Severn Trent Water": {
+   "rows": 72630,
+   "spills": 1047,
+   "observed": 0.014415530772408095,
+   "brier_current": 0.012014328514679288,
+   "mean_current": 0.023336821180663315,
+   "brier_C1_own": 0.01167440319008777,
+   "mean_C1_own": 0.023054049307335126,
+   "brier_C2_neighbours": 0.011679936789123888,
+   "mean_C2_neighbours": 0.02295240779603893,
+   "brier_R_company": 0.015338653561662167,
+   "mean_R_company": 0.048881535655453834,
+   "brier_R_pooled": 0.01274100638018405,
+   "mean_R_pooled": 0.03244555444404877,
+   "brier_flat_hindsight": 0.014207723244957848,
+   "mean_flat_hindsight": 0.014415530772408095,
+   "diff_C1_own": -0.00033992532459151733,
+   "interval_C1_own": [
+    -0.0006748352440078097,
+    -9.862328934030101e-05
+   ],
+   "diff_C2_neighbours": -0.00033439172555539996,
+   "interval_C2_neighbours": [
+    -0.0007240286148266475,
+    -6.440789796058006e-05
+   ],
+   "diff_R_company": 0.0033243250469828767,
+   "interval_R_company": [
+    0.0007720842808535894,
+    0.00626367393381861
+   ],
+   "diff_R_pooled": 0.000726677865504761,
+   "interval_R_pooled": [
+    -0.0007546321096545706,
+    0.0020073090340928914
+   ],
+   "diff_flat_hindsight": 0.0021933947302785624,
+   "interval_flat_hindsight": [
+    -0.0015843594360711334,
+    0.009005462325893871
+   ],
+   "diff_C1_own_vs_R_company": -0.0036642503715743945,
+   "diff_C2_neighbours_vs_R_company": -0.003658716772538277
+  },
+  "South West Water": {
+   "rows": 40590,
+   "spills": 1077,
+   "observed": 0.026533628972653364,
+   "brier_current": 0.02339286221993572,
+   "mean_current": 0.0520861241783329,
+   "brier_C1_own": 0.022369070178989932,
+   "mean_C1_own": 0.0512541142579705,
+   "brier_C2_neighbours": 0.02243991232730033,
+   "mean_C2_neighbours": 0.05141116132409167,
+   "brier_R_company": 0.025316229647426865,
+   "mean_R_company": 0.06188136938891732,
+   "brier_R_pooled": 0.023404584892980605,
+   "mean_R_pooled": 0.05707190105695136,
+   "brier_flat_hindsight": 0.025829595506194934,
+   "mean_flat_hindsight": 0.026533628972653375,
+   "diff_C1_own": -0.0010237920409457849,
+   "interval_C1_own": [
+    -0.0020761853890006836,
+    -0.0004051521680087188
+   ],
+   "diff_C2_neighbours": -0.0009529498926353912,
+   "interval_C2_neighbours": [
+    -0.0020315339610582927,
+    -0.00036375994968270906
+   ],
+   "diff_R_company": 0.0019233674274911476,
+   "interval_R_company": [
+    0.0007606957536506606,
+    0.0032815475946377953
+   ],
+   "diff_R_pooled": 1.172267304488643e-05,
+   "interval_R_pooled": [
+    -0.0011473476609443,
+    0.0008778638577138356
+   ],
+   "diff_flat_hindsight": 0.0024367332862592155,
+   "interval_flat_hindsight": [
+    -0.0026350002156777528,
+    0.01286792507984442
+   ],
+   "diff_C1_own_vs_R_company": -0.0029471594684369324,
+   "diff_C2_neighbours_vs_R_company": -0.0028763173201265388
+  },
+  "Southern Water": {
+   "rows": 28230,
+   "spills": 363,
+   "observed": 0.0128586609989373,
+   "brier_current": 0.008958964544426212,
+   "mean_current": 0.014670100460177212,
+   "brier_C1_own": 0.008844282225372535,
+   "mean_C1_own": 0.01456839201091925,
+   "brier_C2_neighbours": 0.008878288278058784,
+   "mean_C2_neighbours": 0.014678497511923115,
+   "brier_R_company": 0.009507730853650094,
+   "mean_R_company": 0.028985768104558114,
+   "brier_R_pooled": 0.008892299418558573,
+   "mean_R_pooled": 0.02040212505448249,
+   "brier_flat_hindsight": 0.012693315836251712,
+   "mean_flat_hindsight": 0.012858660998937297,
+   "diff_C1_own": -0.00011468231905367902,
+   "interval_C1_own": [
+    -0.0003243575301183892,
+    -4.9944633579345765e-06
+   ],
+   "diff_C2_neighbours": -8.067626636742895e-05,
+   "interval_C2_neighbours": [
+    -0.0002634937015694244,
+    5.7568601875322285e-06
+   ],
+   "diff_R_company": 0.000548766309223883,
+   "interval_R_company": [
+    -0.00012775075921822482,
+    0.001544548693867325
+   ],
+   "diff_R_pooled": -6.666512586763898e-05,
+   "interval_R_pooled": [
+    -0.0007314028155486725,
+    0.0005425079532955082
+   ],
+   "diff_flat_hindsight": 0.003734351291825498,
+   "interval_flat_hindsight": [
+    -0.00022399752901018722,
+    0.010492100091014462
+   ],
+   "diff_C1_own_vs_R_company": -0.000663448628277562,
+   "diff_C2_neighbours_vs_R_company": -0.0006294425755913118
+  },
+  "Thames Water": {
+   "rows": 17340,
+   "spills": 91,
+   "observed": 0.0052479815455594,
+   "brier_current": 0.0060921775858460096,
+   "mean_current": 0.016182054874320194,
+   "brier_C1_own": 0.005954755015963912,
+   "mean_C1_own": 0.016206134406988173,
+   "brier_C2_neighbours": 0.0060298232536256215,
+   "mean_C2_neighbours": 0.016084944015617015,
+   "brier_R_company": 0.010727625554437426,
+   "mean_R_company": 0.03780959391059871,
+   "brier_R_pooled": 0.00781382853508352,
+   "mean_R_pooled": 0.02487903991400947,
+   "brier_flat_hindsight": 0.00522044023525687,
+   "mean_flat_hindsight": 0.005247981545559402,
+   "diff_C1_own": -0.00013742256988209575,
+   "interval_C1_own": [
+    -0.0004257094026082228,
+    7.885443148510194e-06
+   ],
+   "diff_C2_neighbours": -6.235433222038719e-05,
+   "interval_C2_neighbours": [
+    -0.0003109877900022091,
+    8.687653798347347e-05
+   ],
+   "diff_R_company": 0.004635447968591418,
+   "interval_R_company": [
+    0.0014087320730722705,
+    0.009300408276975806
+   ],
+   "diff_R_pooled": 0.0017216509492375103,
+   "interval_R_pooled": [
+    0.000535686371708434,
+    0.0034373266505811073
+   ],
+   "diff_flat_hindsight": -0.0008717373505891398,
+   "interval_flat_hindsight": [
+    -0.0020897020795465106,
+    -0.0002628709050960004
+   ],
+   "diff_C1_own_vs_R_company": -0.004772870538473513,
+   "diff_C2_neighbours_vs_R_company": -0.004697802300811804
+  },
+  "Wessex Water": {
+   "rows": 40140,
+   "spills": 142,
+   "observed": 0.003537618335824614,
+   "brier_current": 0.0051815699541321375,
+   "mean_current": 0.021276830319947898,
+   "brier_C1_own": 0.005095276827366528,
+   "mean_C1_own": 0.021355488917247832,
+   "brier_C2_neighbours": 0.005131482035460714,
+   "mean_C2_neighbours": 0.021460882154611963,
+   "brier_R_company": 0.00841279309634965,
+   "mean_R_company": 0.036567554589682194,
+   "brier_R_pooled": 0.006660716480812535,
+   "mean_R_pooled": 0.028327153929573246,
+   "brier_flat_hindsight": 0.0035251035923346513,
+   "mean_flat_hindsight": 0.003537618335824613,
+   "diff_C1_own": -8.629312676560891e-05,
+   "interval_C1_own": [
+    -0.00026497387504532537,
+    1.938068497262379e-05
+   ],
+   "diff_C2_neighbours": -5.008791867142261e-05,
+   "interval_C2_neighbours": [
+    -0.00021659492895360004,
+    4.845399192051235e-05
+   ],
+   "diff_R_company": 0.003231223142217514,
+   "interval_R_company": [
+    0.001137324467632299,
+    0.0060963480450651275
+   ],
+   "diff_R_pooled": 0.0014791465266803983,
+   "interval_R_pooled": [
+    0.0005351083290618515,
+    0.002797262056375117
+   ],
+   "diff_flat_hindsight": -0.0016564663617974855,
+   "interval_flat_hindsight": [
+    -0.0037099603616791497,
+    -0.000252403957593577
+   ],
+   "diff_C1_own_vs_R_company": -0.0033175162689831226,
+   "diff_C2_neighbours_vs_R_company": -0.0032813110608889366
+  },
+  "Yorkshire Water": {
+   "rows": 64230,
+   "spills": 1192,
+   "observed": 0.018558306087498054,
+   "brier_current": 0.016482071767633777,
+   "mean_current": 0.03010845122044036,
+   "brier_C1_own": 0.01603577418463594,
+   "mean_C1_own": 0.02958460461005737,
+   "brier_C2_neighbours": 0.016167104242983874,
+   "mean_C2_neighbours": 0.02967259934492889,
+   "brier_R_company": 0.019790722319095237,
+   "mean_R_company": 0.05336298797953171,
+   "brier_R_pooled": 0.017155602168560945,
+   "mean_R_pooled": 0.039518511170202074,
+   "brier_flat_hindsight": 0.018213895362660784,
+   "mean_flat_hindsight": 0.018558306087498054,
+   "diff_C1_own": -0.00044629758299783687,
+   "interval_C1_own": [
+    -0.0008405148462895853,
+    -0.00012326302126173936
+   ],
+   "diff_C2_neighbours": -0.00031496752464989973,
+   "interval_C2_neighbours": [
+    -0.0006391916452588661,
+    -5.184988457498517e-05
+   ],
+   "diff_R_company": 0.003308650551461457,
+   "interval_R_company": [
+    0.001589878718778572,
+    0.005240795189189211
+   ],
+   "diff_R_pooled": 0.0006735304009271714,
+   "interval_R_pooled": [
+    0.0001368641385496214,
+    0.0012232129773629028
+   ],
+   "diff_flat_hindsight": 0.0017318235950270096,
+   "interval_flat_hindsight": [
+    -0.0008143160165034488,
+    0.00545411698407827
+   ],
+   "diff_C1_own_vs_R_company": -0.0037549481344592932,
+   "diff_C2_neighbours_vs_R_company": -0.0036236180761113563
+  }
+ },
+ "days_with_rows": 30,
+ "spill_rows_by_iso_week": {
+  "36": 1849,
+  "37": 1807,
+  "38": 416,
+  "39": 267,
+  "40": 761
+ },
+ "overflows": 11723,
+ "overflows_with_a_spill": 3004,
+ "verdicts": {
+  "C1_own": {
+   "A_shown_better_pooled": true,
+   "B_clearly_worse": [],
+   "companies_too_few_spills": [],
+   "verdict": "passes"
+  },
+  "C2_neighbours": {
+   "A_shown_better_pooled": true,
+   "B_clearly_worse": [],
+   "companies_too_few_spills": [],
+   "verdict": "passes"
+  }
+ },
+ "verdict": "passes",
+ "run_seconds": 11
+}

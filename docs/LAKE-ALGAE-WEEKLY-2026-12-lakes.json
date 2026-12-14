@@ -1,0 +1,4519 @@
+{
+ "description": "ALGAE-WEEK lakes: EA WFD lake water bodies (Cycle 3, England) and the site's listed lake places with at least 0.36 ha of water more than 45 m from the shore within 1 km (9 core pixels of 20 m). docs/LAKE-ALGAE-WEEKLY-2026-12.md, section 1.",
+ "credit": "Contains Environment Agency information © Environment Agency and/or database right 2026 (OGL v3.0)",
+ "inputs": {
+  "wfd_lakes_cycle3.geojson": "c355d810bc2a76669822aa9b240925dcc30b6d82da70838d229c01cd9f1bb287",
+  "spots.csv": "efc8ae7756b38cc8536fd03eb85426f162e0201168e538c3d163126db823b8de",
+  "spots-osm.csv": "181cc6d998ed4bbaa45e069d167e48d8edd649ec3eaf7d14ab6042defa4d3153"
+ },
+ "rule": {
+  "shore_m": 45.0,
+  "core_ha": 0.36,
+  "within_m": 1000.0
+ },
+ "counts": {
+  "wfd_lakes": 564,
+  "wfd_pass": 454,
+  "wfd_pass_named": 453,
+  "places": 37,
+  "places_pass": 31,
+  "places_wfd_lakes": 18
+ },
+ "wfd": [
+  {
+   "wb_id": "GB30228429",
+   "name": "Thurstonfield Lough",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.8,
+   "core_ha": 3.3,
+   "lat": 54.89654,
+   "lon": -3.06201
+  },
+  {
+   "wb_id": "GB30228476",
+   "name": "Castle Carrock Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 17.2,
+   "core_ha": 7.2,
+   "lat": 54.88456,
+   "lon": -2.71239
+  },
+  {
+   "wb_id": "GB30228955",
+   "name": "Ullswater",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 882.5,
+   "core_ha": 743.0,
+   "lat": 54.57514,
+   "lon": -2.89388
+  },
+  {
+   "wb_id": "GB30229073",
+   "name": "Haweswater Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 386.6,
+   "core_ha": 314.9,
+   "lat": 54.51315,
+   "lon": -2.81005
+  },
+  {
+   "wb_id": "GB30229083",
+   "name": "Red Tarn, Helvellyn",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 8.8,
+   "core_ha": 4.0,
+   "lat": 54.5283,
+   "lon": -3.00895
+  },
+  {
+   "wb_id": "GB30229116",
+   "name": "Brothers Water",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 19.7,
+   "core_ha": 11.6,
+   "lat": 54.50667,
+   "lon": -2.92353
+  },
+  {
+   "wb_id": "GB30229125",
+   "name": "Hayeswater",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 17.4,
+   "core_ha": 7.9,
+   "lat": 54.50209,
+   "lon": -2.88044
+  },
+  {
+   "wb_id": "GB30229129",
+   "name": "Grisedale Tarn",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 11.8,
+   "core_ha": 6.2,
+   "lat": 54.49944,
+   "lon": -3.0076
+  },
+  {
+   "wb_id": "GB30229133",
+   "name": "Wet Sleddale",
+   "hydromorph": "heavily modified",
+   "area_ha": 29.9,
+   "core_ha": 19.3,
+   "lat": 54.49699,
+   "lon": -2.69568
+  },
+  {
+   "wb_id": "GB30229146",
+   "name": "Blea Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 17.3,
+   "core_ha": 10.9,
+   "lat": 54.48886,
+   "lon": -2.85264
+  },
+  {
+   "wb_id": "GB30327568",
+   "name": "Catcleugh Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 97.3,
+   "core_ha": 71.3,
+   "lat": 55.3245,
+   "lon": -2.41992
+  },
+  {
+   "wb_id": "GB30327677",
+   "name": "Fontburn Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 35.6,
+   "core_ha": 16.3,
+   "lat": 55.23647,
+   "lon": -1.92694
+  },
+  {
+   "wb_id": "GB30327698",
+   "name": "Kielder Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 1025.1,
+   "core_ha": 855.5,
+   "lat": 55.18949,
+   "lon": -2.52787
+  },
+  {
+   "wb_id": "GB30327880",
+   "name": "Sweethope Loughs",
+   "hydromorph": "heavily modified",
+   "area_ha": 46.4,
+   "core_ha": 32.8,
+   "lat": 55.13673,
+   "lon": -2.0947
+  },
+  {
+   "wb_id": "GB30327908",
+   "name": "Bolam Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 9.7,
+   "core_ha": 2.4,
+   "lat": 55.13071,
+   "lon": -1.87355
+  },
+  {
+   "wb_id": "GB30327960",
+   "name": "Colt Crag Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 82.5,
+   "core_ha": 51.6,
+   "lat": 55.0986,
+   "lon": -2.10655
+  },
+  {
+   "wb_id": "GB30327979",
+   "name": "Hallington Reservoirs or West Hallington Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 101.1,
+   "core_ha": 72.3,
+   "lat": 55.08147,
+   "lon": -2.04424
+  },
+  {
+   "wb_id": "GB30328075",
+   "name": "Big Water Reservoir",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 10.5,
+   "core_ha": 4.0,
+   "lat": 55.05481,
+   "lon": -1.64581
+  },
+  {
+   "wb_id": "GB30328165",
+   "name": "Greenlee Lough",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 44.2,
+   "core_ha": 28.3,
+   "lat": 55.02126,
+   "lon": -2.36091
+  },
+  {
+   "wb_id": "GB30328172",
+   "name": "Broomlee Lough",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 27.2,
+   "core_ha": 17.5,
+   "lat": 55.02185,
+   "lon": -2.3288
+  },
+  {
+   "wb_id": "GB30328202",
+   "name": "Great Northern Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 16.3,
+   "core_ha": 8.9,
+   "lat": 55.01128,
+   "lon": -1.89519
+  },
+  {
+   "wb_id": "GB30328220",
+   "name": "Crag Lough",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 7.5,
+   "core_ha": 1.7,
+   "lat": 55.00625,
+   "lon": -2.36383
+  },
+  {
+   "wb_id": "GB30328222",
+   "name": "Harlow Hill Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.4,
+   "core_ha": 2.6,
+   "lat": 55.0054,
+   "lon": -1.90275
+  },
+  {
+   "wb_id": "GB30328225",
+   "name": "Low Reservoir to Henderson Filters",
+   "hydromorph": "artificial",
+   "area_ha": 9.8,
+   "core_ha": 2.6,
+   "lat": 55.00469,
+   "lon": -1.89695
+  },
+  {
+   "wb_id": "GB30328236",
+   "name": "Great Southern Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 16.6,
+   "core_ha": 9.8,
+   "lat": 55.00078,
+   "lon": -1.891
+  },
+  {
+   "wb_id": "GB30328314",
+   "name": "Sibdon Pond Nature Reserve, Blaydon",
+   "hydromorph": "artificial",
+   "area_ha": 4.7,
+   "core_ha": 1.3,
+   "lat": 54.95958,
+   "lon": -1.69739
+  },
+  {
+   "wb_id": "GB30328395",
+   "name": "Tindale Tarn",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 24.1,
+   "core_ha": 15.2,
+   "lat": 54.92167,
+   "lon": -2.61772
+  },
+  {
+   "wb_id": "GB30328504",
+   "name": "Airy Holm Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 6.5,
+   "core_ha": 1.6,
+   "lat": 54.88004,
+   "lon": -1.92831
+  },
+  {
+   "wb_id": "GB30328519",
+   "name": "Derwent Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 383.6,
+   "core_ha": 316.4,
+   "lat": 54.8657,
+   "lon": -1.97999
+  },
+  {
+   "wb_id": "GB30328671",
+   "name": "Hisehope Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 8.9,
+   "core_ha": 3.2,
+   "lat": 54.81319,
+   "lon": -1.96781
+  },
+  {
+   "wb_id": "GB30328674",
+   "name": "Smiddy Shaw Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 26.2,
+   "core_ha": 17.7,
+   "lat": 54.81067,
+   "lon": -1.93402
+  },
+  {
+   "wb_id": "GB30328686",
+   "name": "Brasside Pond",
+   "hydromorph": "artificial",
+   "area_ha": 9.2,
+   "core_ha": 2.1,
+   "lat": 54.80203,
+   "lon": -1.54748
+  },
+  {
+   "wb_id": "GB30328696",
+   "name": "Waskerley Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 24.7,
+   "core_ha": 13.1,
+   "lat": 54.79281,
+   "lon": -1.96685
+  },
+  {
+   "wb_id": "GB30328720",
+   "name": "Tunstall Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 24.3,
+   "core_ha": 11.7,
+   "lat": 54.7658,
+   "lon": -1.9001
+  },
+  {
+   "wb_id": "GB30328742",
+   "name": "Burnhope Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 42.3,
+   "core_ha": 25.0,
+   "lat": 54.74447,
+   "lon": -2.245
+  },
+  {
+   "wb_id": "GB30328825",
+   "name": "Hurworth Burn Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 21.2,
+   "core_ha": 8.0,
+   "lat": 54.69659,
+   "lon": -1.36772
+  },
+  {
+   "wb_id": "GB30328850",
+   "name": "Crookfoot Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 16.8,
+   "core_ha": 7.5,
+   "lat": 54.67346,
+   "lon": -1.33239
+  },
+  {
+   "wb_id": "GB30328860",
+   "name": "Cow Green Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 303.4,
+   "core_ha": 255.8,
+   "lat": 54.66582,
+   "lon": -2.30217
+  },
+  {
+   "wb_id": "GB30328862",
+   "name": "Whitton Castle East Lake",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 6.9,
+   "core_ha": 0.5,
+   "lat": 54.67555,
+   "lon": -1.76232
+  },
+  {
+   "wb_id": "GB30328976",
+   "name": "Grassholme Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 61.4,
+   "core_ha": 32.0,
+   "lat": 54.58829,
+   "lon": -2.1122
+  },
+  {
+   "wb_id": "GB30328995",
+   "name": "Selset Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 113.3,
+   "core_ha": 75.3,
+   "lat": 54.58515,
+   "lon": -2.13653
+  },
+  {
+   "wb_id": "GB30329011",
+   "name": "Hury Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 48.5,
+   "core_ha": 28.4,
+   "lat": 54.56849,
+   "lon": -2.06385
+  },
+  {
+   "wb_id": "GB30329025",
+   "name": "Balderhead Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 114.4,
+   "core_ha": 81.5,
+   "lat": 54.56045,
+   "lon": -2.12328
+  },
+  {
+   "wb_id": "GB30329027",
+   "name": "Blackton Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 26.2,
+   "core_ha": 11.8,
+   "lat": 54.56145,
+   "lon": -2.09272
+  },
+  {
+   "wb_id": "GB30329099",
+   "name": "Lockwood Beck Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 14.3,
+   "core_ha": 7.8,
+   "lat": 54.51518,
+   "lon": -0.9654
+  },
+  {
+   "wb_id": "GB30347036",
+   "name": "Bakethin",
+   "hydromorph": "heavily modified",
+   "area_ha": 58.0,
+   "core_ha": 37.7,
+   "lat": 55.21764,
+   "lon": -2.57524
+  },
+  {
+   "wb_id": "GB30429122",
+   "name": "Scaling Dam Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 45.8,
+   "core_ha": 28.5,
+   "lat": 54.50221,
+   "lon": -0.85313
+  },
+  {
+   "wb_id": "GB30429296",
+   "name": "Cod Beck Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 9.1,
+   "core_ha": 1.9,
+   "lat": 54.38151,
+   "lon": -1.28691
+  },
+  {
+   "wb_id": "GB30429479",
+   "name": "Semer Water",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 28.7,
+   "core_ha": 18.5,
+   "lat": 54.28072,
+   "lon": -2.12499
+  },
+  {
+   "wb_id": "GB30429545",
+   "name": "Gormire Lake",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 6.2,
+   "core_ha": 2.3,
+   "lat": 54.24236,
+   "lon": -1.23004
+  },
+  {
+   "wb_id": "GB30429612",
+   "name": "Leighton Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 39.6,
+   "core_ha": 19.9,
+   "lat": 54.2015,
+   "lon": -1.75906
+  },
+  {
+   "wb_id": "GB30429634",
+   "name": "Roundhill Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 23.7,
+   "core_ha": 8.8,
+   "lat": 54.18916,
+   "lon": -1.77161
+  },
+  {
+   "wb_id": "GB30429639",
+   "name": "Scar House Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 68.1,
+   "core_ha": 44.5,
+   "lat": 54.18786,
+   "lon": -1.90987
+  },
+  {
+   "wb_id": "GB30429658",
+   "name": "Angram Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 34.6,
+   "core_ha": 18.8,
+   "lat": 54.18051,
+   "lon": -1.94055
+  },
+  {
+   "wb_id": "GB30429769",
+   "name": "Lumley Moor Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 10.3,
+   "core_ha": 4.2,
+   "lat": 54.13231,
+   "lon": -1.66061
+  },
+  {
+   "wb_id": "GB30429770",
+   "name": "Gouthwaite Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 126.4,
+   "core_ha": 86.2,
+   "lat": 54.12046,
+   "lon": -1.80445
+  },
+  {
+   "wb_id": "GB30429844",
+   "name": "Malham Tarn",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 61.0,
+   "core_ha": 45.7,
+   "lat": 54.09606,
+   "lon": -2.16491
+  },
+  {
+   "wb_id": "GB30429866",
+   "name": "Grimwith Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 143.0,
+   "core_ha": 113.0,
+   "lat": 54.07966,
+   "lon": -1.91486
+  },
+  {
+   "wb_id": "GB30429990",
+   "name": "Thruscross Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 56.1,
+   "core_ha": 31.1,
+   "lat": 54.01906,
+   "lon": -1.77674
+  },
+  {
+   "wb_id": "GB30430012",
+   "name": "Upper Barden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 22.2,
+   "core_ha": 12.5,
+   "lat": 54.01693,
+   "lon": -1.98216
+  },
+  {
+   "wb_id": "GB30430033",
+   "name": "Lower Barden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 22.4,
+   "core_ha": 13.8,
+   "lat": 54.00631,
+   "lon": -1.9465
+  },
+  {
+   "wb_id": "GB30430068",
+   "name": "Fewston Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 59.7,
+   "core_ha": 36.4,
+   "lat": 53.9866,
+   "lon": -1.72367
+  },
+  {
+   "wb_id": "GB30430081",
+   "name": "Embsay Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 11.3,
+   "core_ha": 5.8,
+   "lat": 53.9874,
+   "lon": -2.00293
+  },
+  {
+   "wb_id": "GB30430091",
+   "name": "Swinsty Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 62.0,
+   "core_ha": 40.3,
+   "lat": 53.97598,
+   "lon": -1.70197
+  },
+  {
+   "wb_id": "GB30430099",
+   "name": "Scargill Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 11.3,
+   "core_ha": 5.0,
+   "lat": 53.97714,
+   "lon": -1.64774
+  },
+  {
+   "wb_id": "GB30430124",
+   "name": "Chelker Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 22.9,
+   "core_ha": 12.5,
+   "lat": 53.96027,
+   "lon": -1.91587
+  },
+  {
+   "wb_id": "GB30430244",
+   "name": "Hornsea Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 118.2,
+   "core_ha": 85.5,
+   "lat": 53.9053,
+   "lon": -0.18627
+  },
+  {
+   "wb_id": "GB30430357",
+   "name": "Reva Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.2,
+   "core_ha": 2.9,
+   "lat": 53.8799,
+   "lon": -1.77171
+  },
+  {
+   "wb_id": "GB30430370",
+   "name": "Graincliffe Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.8,
+   "core_ha": 2.4,
+   "lat": 53.87471,
+   "lon": -1.82189
+  },
+  {
+   "wb_id": "GB30430372",
+   "name": "Weecher Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 3.2,
+   "core_ha": 0.8,
+   "lat": 53.87483,
+   "lon": -1.7943
+  },
+  {
+   "wb_id": "GB30430374",
+   "name": "Eccup Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 78.0,
+   "core_ha": 54.9,
+   "lat": 53.87037,
+   "lon": -1.5438
+  },
+  {
+   "wb_id": "GB30430435",
+   "name": "Keighley Moor Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.4,
+   "core_ha": 2.2,
+   "lat": 53.85108,
+   "lon": -2.02088
+  },
+  {
+   "wb_id": "GB30430471",
+   "name": "Water Sheddles Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 11.9,
+   "core_ha": 4.5,
+   "lat": 53.83919,
+   "lon": -2.05222
+  },
+  {
+   "wb_id": "GB30430489",
+   "name": "Ponden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 11.7,
+   "core_ha": 2.4,
+   "lat": 53.83054,
+   "lon": -2.01035
+  },
+  {
+   "wb_id": "GB30430504",
+   "name": "Lower Laithe Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 12.5,
+   "core_ha": 4.5,
+   "lat": 53.82798,
+   "lon": -1.98168
+  },
+  {
+   "wb_id": "GB30430563",
+   "name": "Walshaw Dean Reservoir (upper)",
+   "hydromorph": "heavily modified",
+   "area_ha": 10.0,
+   "core_ha": 4.2,
+   "lat": 53.80659,
+   "lon": -2.05093
+  },
+  {
+   "wb_id": "GB30430571",
+   "name": "Leeming Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.7,
+   "core_ha": 2.4,
+   "lat": 53.80424,
+   "lon": -1.93996
+  },
+  {
+   "wb_id": "GB30430575",
+   "name": "Walshaw Dean Reservoirs (middle)",
+   "hydromorph": "heavily modified",
+   "area_ha": 15.2,
+   "core_ha": 6.2,
+   "lat": 53.80019,
+   "lon": -2.0507
+  },
+  {
+   "wb_id": "GB30430594",
+   "name": "Walshaw Dean Reservoirs (lower)",
+   "hydromorph": "heavily modified",
+   "area_ha": 9.1,
+   "core_ha": 2.3,
+   "lat": 53.79425,
+   "lon": -2.06259
+  },
+  {
+   "wb_id": "GB30430596",
+   "name": "Thornton Moor Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 18.5,
+   "core_ha": 10.0,
+   "lat": 53.79396,
+   "lon": -1.9221
+  },
+  {
+   "wb_id": "GB30430598",
+   "name": "Stubden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 4.5,
+   "core_ha": 1.2,
+   "lat": 53.79526,
+   "lon": -1.90714
+  },
+  {
+   "wb_id": "GB30430604",
+   "name": "Widdop Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 37.2,
+   "core_ha": 24.8,
+   "lat": 53.79215,
+   "lon": -2.10546
+  },
+  {
+   "wb_id": "GB30430621",
+   "name": "Warley Moor Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 29.8,
+   "core_ha": 18.2,
+   "lat": 53.78197,
+   "lon": -1.95447
+  },
+  {
+   "wb_id": "GB30430632",
+   "name": "Gorple Reservoirs (lower)",
+   "hydromorph": "heavily modified",
+   "area_ha": 18.2,
+   "core_ha": 9.6,
+   "lat": 53.77915,
+   "lon": -2.09075
+  },
+  {
+   "wb_id": "GB30430633",
+   "name": "Gorple Reservoirs (upper)",
+   "hydromorph": "heavily modified",
+   "area_ha": 21.5,
+   "core_ha": 13.0,
+   "lat": 53.77876,
+   "lon": -2.11989
+  },
+  {
+   "wb_id": "GB30430651",
+   "name": "Ogden Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 14.1,
+   "core_ha": 6.8,
+   "lat": 53.77446,
+   "lon": -1.90587
+  },
+  {
+   "wb_id": "GB30430670",
+   "name": "Dean Head Reservoirs (upper)",
+   "hydromorph": "heavily modified",
+   "area_ha": 4.1,
+   "core_ha": 0.9,
+   "lat": 53.77312,
+   "lon": -1.96865
+  },
+  {
+   "wb_id": "GB30430680",
+   "name": "Dean Head Reservoirs (lower)",
+   "hydromorph": "heavily modified",
+   "area_ha": 3.9,
+   "core_ha": 0.9,
+   "lat": 53.77065,
+   "lon": -1.96896
+  },
+  {
+   "wb_id": "GB30430722",
+   "name": "Barmby",
+   "hydromorph": "artificial",
+   "area_ha": 10.4,
+   "core_ha": 5.6,
+   "lat": 53.75563,
+   "lon": -0.93396
+  },
+  {
+   "wb_id": "GB30430735",
+   "name": "Mixenden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 9.2,
+   "core_ha": 4.5,
+   "lat": 53.75653,
+   "lon": -1.91033
+  },
+  {
+   "wb_id": "GB30430809",
+   "name": "Mickletown Ings",
+   "hydromorph": "artificial",
+   "area_ha": 7.9,
+   "core_ha": 1.6,
+   "lat": 53.7429,
+   "lon": -1.38652
+  },
+  {
+   "wb_id": "GB30430996",
+   "name": "Withens Clough Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 24.6,
+   "core_ha": 15.5,
+   "lat": 53.70273,
+   "lon": -2.02986
+  },
+  {
+   "wb_id": "GB30430999",
+   "name": "Gorpley Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.3,
+   "core_ha": 2.3,
+   "lat": 53.70306,
+   "lon": -2.13761
+  },
+  {
+   "wb_id": "GB30431070",
+   "name": "Warland Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 31.7,
+   "core_ha": 18.6,
+   "lat": 53.68476,
+   "lon": -2.06392
+  },
+  {
+   "wb_id": "GB30431071",
+   "name": "Ramsden Clough Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.0,
+   "core_ha": 1.4,
+   "lat": 53.68825,
+   "lon": -2.1294
+  },
+  {
+   "wb_id": "GB30431104",
+   "name": "White Holme Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 54.2,
+   "core_ha": 31.0,
+   "lat": 53.67491,
+   "lon": -2.04734
+  },
+  {
+   "wb_id": "GB30431150",
+   "name": "Baitings Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 24.4,
+   "core_ha": 13.4,
+   "lat": 53.66593,
+   "lon": -1.98991
+  },
+  {
+   "wb_id": "GB30431153",
+   "name": "Ryburn Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 10.5,
+   "core_ha": 1.6,
+   "lat": 53.66495,
+   "lon": -1.96822
+  },
+  {
+   "wb_id": "GB30431169",
+   "name": "Ringstone Edge Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 17.9,
+   "core_ha": 11.1,
+   "lat": 53.65962,
+   "lon": -1.92653
+  },
+  {
+   "wb_id": "GB30431243",
+   "name": "Scammonden Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 42.6,
+   "core_ha": 27.6,
+   "lat": 53.64198,
+   "lon": -1.92344
+  },
+  {
+   "wb_id": "GB30431247",
+   "name": "Green Withens Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 22.0,
+   "core_ha": 13.2,
+   "lat": 53.64336,
+   "lon": -2.01865
+  },
+  {
+   "wb_id": "GB30431248",
+   "name": "Booth Wood Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 19.4,
+   "core_ha": 6.1,
+   "lat": 53.64334,
+   "lon": -1.95766
+  },
+  {
+   "wb_id": "GB30431297",
+   "name": "Deanhead Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.9,
+   "core_ha": 2.1,
+   "lat": 53.63293,
+   "lon": -1.94393
+  },
+  {
+   "wb_id": "GB30431382",
+   "name": "Blackmoorfoot Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 41.2,
+   "core_ha": 30.6,
+   "lat": 53.61051,
+   "lon": -1.8523
+  },
+  {
+   "wb_id": "GB30431455",
+   "name": "Deer Hill Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 15.7,
+   "core_ha": 9.3,
+   "lat": 53.60007,
+   "lon": -1.89453
+  },
+  {
+   "wb_id": "GB30431517",
+   "name": "Butterley Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 16.7,
+   "core_ha": 6.5,
+   "lat": 53.58865,
+   "lon": -1.92654
+  },
+  {
+   "wb_id": "GB30431609",
+   "name": "Wessenden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.5,
+   "core_ha": 2.0,
+   "lat": 53.57422,
+   "lon": -1.91268
+  },
+  {
+   "wb_id": "GB30431667",
+   "name": "Wessend Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.7,
+   "core_ha": 1.8,
+   "lat": 53.56451,
+   "lon": -1.89609
+  },
+  {
+   "wb_id": "GB30431685",
+   "name": "Digley Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 17.6,
+   "core_ha": 9.2,
+   "lat": 53.55971,
+   "lon": -1.83785
+  },
+  {
+   "wb_id": "GB30431725",
+   "name": "Broadstone Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.6,
+   "core_ha": 2.8,
+   "lat": 53.55391,
+   "lon": -1.7083
+  },
+  {
+   "wb_id": "GB30431731",
+   "name": "Brownhill Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 10.1,
+   "core_ha": 2.4,
+   "lat": 53.55144,
+   "lon": -1.82894
+  },
+  {
+   "wb_id": "GB30431740",
+   "name": "Ingbirchworth Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 21.7,
+   "core_ha": 12.6,
+   "lat": 53.54949,
+   "lon": -1.67729
+  },
+  {
+   "wb_id": "GB30431796",
+   "name": "Riding Wood Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 3.8,
+   "core_ha": 0.5,
+   "lat": 53.5417,
+   "lon": -1.82531
+  },
+  {
+   "wb_id": "GB30431800",
+   "name": "Royd Moor Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 12.6,
+   "core_ha": 5.5,
+   "lat": 53.53955,
+   "lon": -1.66547
+  },
+  {
+   "wb_id": "GB30431809",
+   "name": "Cadney Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 12.2,
+   "core_ha": 6.0,
+   "lat": 53.52926,
+   "lon": -0.47328
+  },
+  {
+   "wb_id": "GB30431821",
+   "name": "Yateholme Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.6,
+   "core_ha": 2.0,
+   "lat": 53.53767,
+   "lon": -1.83291
+  },
+  {
+   "wb_id": "GB30431864",
+   "name": "Harden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.5,
+   "core_ha": 1.0,
+   "lat": 53.52934,
+   "lon": -1.77358
+  },
+  {
+   "wb_id": "GB30431876",
+   "name": "Winscar Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 49.7,
+   "core_ha": 26.6,
+   "lat": 53.52156,
+   "lon": -1.77028
+  },
+  {
+   "wb_id": "GB30431994",
+   "name": "Windleden Reservoirs (Upper)",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.9,
+   "core_ha": 3.1,
+   "lat": 53.50736,
+   "lon": -1.7726
+  },
+  {
+   "wb_id": "GB30432034",
+   "name": "Langsett Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 49.5,
+   "core_ha": 31.4,
+   "lat": 53.49668,
+   "lon": -1.68592
+  },
+  {
+   "wb_id": "GB30432078",
+   "name": "Midhope Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 20.7,
+   "core_ha": 10.9,
+   "lat": 53.49067,
+   "lon": -1.66531
+  },
+  {
+   "wb_id": "GB30432209",
+   "name": "Covenham Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 87.0,
+   "core_ha": 71.0,
+   "lat": 53.44342,
+   "lon": 0.02587
+  },
+  {
+   "wb_id": "GB30432223",
+   "name": "Broomhead Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 49.4,
+   "core_ha": 34.0,
+   "lat": 53.45992,
+   "lon": -1.6062
+  },
+  {
+   "wb_id": "GB30432299",
+   "name": "Howden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 62.3,
+   "core_ha": 31.2,
+   "lat": 53.43545,
+   "lon": -1.74729
+  },
+  {
+   "wb_id": "GB30432352",
+   "name": "Agden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 25.2,
+   "core_ha": 13.0,
+   "lat": 53.42866,
+   "lon": -1.61002
+  },
+  {
+   "wb_id": "GB30432359",
+   "name": "Derwent Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 70.1,
+   "core_ha": 40.6,
+   "lat": 53.41546,
+   "lon": -1.74414
+  },
+  {
+   "wb_id": "GB30432388",
+   "name": "Dale Dike Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 24.5,
+   "core_ha": 12.0,
+   "lat": 53.41784,
+   "lon": -1.64095
+  },
+  {
+   "wb_id": "GB30432418",
+   "name": "Strines Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 21.9,
+   "core_ha": 12.6,
+   "lat": 53.40903,
+   "lon": -1.65602
+  },
+  {
+   "wb_id": "GB30432459",
+   "name": "Ladybower Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 197.4,
+   "core_ha": 115.8,
+   "lat": 53.38281,
+   "lon": -1.71533
+  },
+  {
+   "wb_id": "GB30432565",
+   "name": "Upper Rivelin Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 4.5,
+   "core_ha": 1.1,
+   "lat": 53.37851,
+   "lon": -1.59539
+  },
+  {
+   "wb_id": "GB30432568",
+   "name": "Rivelin Dams",
+   "hydromorph": "heavily modified",
+   "area_ha": 11.7,
+   "core_ha": 5.4,
+   "lat": 53.3771,
+   "lon": -1.58812
+  },
+  {
+   "wb_id": "GB30432619",
+   "name": "Upper Redmires",
+   "hydromorph": "heavily modified",
+   "area_ha": 22.5,
+   "core_ha": 14.5,
+   "lat": 53.36538,
+   "lon": -1.61361
+  },
+  {
+   "wb_id": "GB30432621",
+   "name": "Middle Redmires",
+   "hydromorph": "heavily modified",
+   "area_ha": 17.7,
+   "core_ha": 10.1,
+   "lat": 53.36527,
+   "lon": -1.60744
+  },
+  {
+   "wb_id": "GB30432627",
+   "name": "Redmires Reservoirs",
+   "hydromorph": "heavily modified",
+   "area_ha": 11.7,
+   "core_ha": 5.7,
+   "lat": 53.36481,
+   "lon": -1.60031
+  },
+  {
+   "wb_id": "GB30433056",
+   "name": "Clumber Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 33.1,
+   "core_ha": 9.6,
+   "lat": 53.2696,
+   "lon": -1.04701
+  },
+  {
+   "wb_id": "GB30433100",
+   "name": "Great Lake or Welbeck",
+   "hydromorph": "heavily modified",
+   "area_ha": 58.3,
+   "core_ha": 14.0,
+   "lat": 53.24407,
+   "lon": -1.11949
+  },
+  {
+   "wb_id": "GB30433178",
+   "name": "Linacre Reservoirs",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.3,
+   "core_ha": 1.9,
+   "lat": 53.24974,
+   "lon": -1.51165
+  },
+  {
+   "wb_id": "GB30433316",
+   "name": "Thoresby Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 25.6,
+   "core_ha": 11.5,
+   "lat": 53.22762,
+   "lon": -1.05249
+  },
+  {
+   "wb_id": "GB30433781",
+   "name": "Ogston Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 76.0,
+   "core_ha": 51.9,
+   "lat": 53.13794,
+   "lon": -1.43857
+  },
+  {
+   "wb_id": "GB30433784",
+   "name": "Rudyard Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 64.1,
+   "core_ha": 34.5,
+   "lat": 53.13361,
+   "lon": -2.08312
+  },
+  {
+   "wb_id": "GB30433790",
+   "name": "Tittesworth Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 72.8,
+   "core_ha": 39.6,
+   "lat": 53.1346,
+   "lon": -2.01281
+  },
+  {
+   "wb_id": "GB30434977",
+   "name": "Attenborough NR",
+   "hydromorph": "artificial",
+   "area_ha": 23.5,
+   "core_ha": 4.9,
+   "lat": 52.91495,
+   "lon": -1.21423
+  },
+  {
+   "wb_id": "GB30434995",
+   "name": "Attenborough Nature Reserve - Main Pond",
+   "hydromorph": "artificial",
+   "area_ha": 80.4,
+   "core_ha": 30.5,
+   "lat": 52.89805,
+   "lon": -1.22523
+  },
+  {
+   "wb_id": "GB30435060",
+   "name": "Attenborough NR",
+   "hydromorph": "artificial",
+   "area_ha": 55.2,
+   "core_ha": 29.5,
+   "lat": 52.89714,
+   "lon": -1.23513
+  },
+  {
+   "wb_id": "GB30435122",
+   "name": "Church Wilne Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 33.6,
+   "core_ha": 24.3,
+   "lat": 52.88703,
+   "lon": -1.31434
+  },
+  {
+   "wb_id": "GB30435238",
+   "name": "Cop Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 16.8,
+   "core_ha": 10.4,
+   "lat": 52.8647,
+   "lon": -2.29478
+  },
+  {
+   "wb_id": "GB30435478",
+   "name": "Blithfield Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 303.7,
+   "core_ha": 238.8,
+   "lat": 52.80678,
+   "lon": -1.90441
+  },
+  {
+   "wb_id": "GB30435548",
+   "name": "Foremark Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 91.4,
+   "core_ha": 66.3,
+   "lat": 52.81059,
+   "lon": -1.51504
+  },
+  {
+   "wb_id": "GB30435554",
+   "name": "Staunton Harold Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 83.4,
+   "core_ha": 46.7,
+   "lat": 52.80541,
+   "lon": -1.4426
+  },
+  {
+   "wb_id": "GB30435928",
+   "name": "Blackbrook Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 31.1,
+   "core_ha": 15.5,
+   "lat": 52.75225,
+   "lon": -1.32262
+  },
+  {
+   "wb_id": "GB30436108",
+   "name": "Swithland Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 67.8,
+   "core_ha": 42.8,
+   "lat": 52.72294,
+   "lon": -1.17249
+  },
+  {
+   "wb_id": "GB30436331",
+   "name": "Cropston Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 51.3,
+   "core_ha": 33.8,
+   "lat": 52.69212,
+   "lon": -1.19568
+  },
+  {
+   "wb_id": "GB30436396",
+   "name": "Belvide Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 68.2,
+   "core_ha": 48.5,
+   "lat": 52.68997,
+   "lon": -2.20057
+  },
+  {
+   "wb_id": "GB30436433",
+   "name": "Stowe Pool, Lichfield",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.2,
+   "core_ha": 0.7,
+   "lat": 52.68779,
+   "lon": -1.82412
+  },
+  {
+   "wb_id": "GB30436523",
+   "name": "Chasewater",
+   "hydromorph": "heavily modified",
+   "area_ha": 85.8,
+   "core_ha": 63.2,
+   "lat": 52.66823,
+   "lon": -1.95168
+  },
+  {
+   "wb_id": "GB30436536",
+   "name": "Groby Pool",
+   "hydromorph": "heavily modified",
+   "area_ha": 12.1,
+   "core_ha": 6.2,
+   "lat": 52.66908,
+   "lon": -1.23032
+  },
+  {
+   "wb_id": "GB30437109",
+   "name": "Bracebridge Pool",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 6.2,
+   "core_ha": 1.7,
+   "lat": 52.58039,
+   "lon": -1.85536
+  },
+  {
+   "wb_id": "GB30437497",
+   "name": "Shustoke Reservoirs",
+   "hydromorph": "artificial",
+   "area_ha": 36.3,
+   "core_ha": 24.7,
+   "lat": 52.51896,
+   "lon": -1.6656
+  },
+  {
+   "wb_id": "GB30437758",
+   "name": "Edgbaston Pool",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 7.4,
+   "core_ha": 2.6,
+   "lat": 52.45529,
+   "lon": -1.92114
+  },
+  {
+   "wb_id": "GB30447001",
+   "name": "Moor Monkton Storage Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 3.8,
+   "core_ha": 0.5,
+   "lat": 54.0102,
+   "lon": -1.19465
+  },
+  {
+   "wb_id": "GB30447006",
+   "name": "Carsington Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 289.6,
+   "core_ha": 226.4,
+   "lat": 53.06039,
+   "lon": -1.62999
+  },
+  {
+   "wb_id": "GB30533426",
+   "name": "Swanholme Lakes",
+   "hydromorph": "artificial",
+   "area_ha": 16.3,
+   "core_ha": 2.9,
+   "lat": 53.20789,
+   "lon": -0.58807
+  },
+  {
+   "wb_id": "GB30535640",
+   "name": "Hickling Broad",
+   "hydromorph": "heavily modified",
+   "area_ha": 160.4,
+   "core_ha": 88.5,
+   "lat": 52.73854,
+   "lon": 1.57638
+  },
+  {
+   "wb_id": "GB30535645",
+   "name": "Horsey Mere",
+   "hydromorph": "heavily modified",
+   "area_ha": 33.1,
+   "core_ha": 18.2,
+   "lat": 52.74178,
+   "lon": 1.62687
+  },
+  {
+   "wb_id": "GB30535655",
+   "name": "Barton Broad",
+   "hydromorph": "heavily modified",
+   "area_ha": 71.4,
+   "core_ha": 41.9,
+   "lat": 52.7389,
+   "lon": 1.49726
+  },
+  {
+   "wb_id": "GB30535738",
+   "name": "Martham Broad or Martham Broad (North and South)",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 17.8,
+   "core_ha": 4.2,
+   "lat": 52.72246,
+   "lon": 1.64022
+  },
+  {
+   "wb_id": "GB30535953",
+   "name": "Wroxham Broad",
+   "hydromorph": "heavily modified",
+   "area_ha": 35.0,
+   "core_ha": 19.0,
+   "lat": 52.69923,
+   "lon": 1.41997
+  },
+  {
+   "wb_id": "GB30535959",
+   "name": "Decoy Broad",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 8.9,
+   "core_ha": 3.0,
+   "lat": 52.69906,
+   "lon": 1.44562
+  },
+  {
+   "wb_id": "GB30535977",
+   "name": "Hoveton Great Broad",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 37.6,
+   "core_ha": 14.9,
+   "lat": 52.6932,
+   "lon": 1.43249
+  },
+  {
+   "wb_id": "GB30536029",
+   "name": "Cockshoot Broad",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.3,
+   "core_ha": 0.6,
+   "lat": 52.68737,
+   "lon": 1.46669
+  },
+  {
+   "wb_id": "GB30536050",
+   "name": "Ranworth Broad",
+   "hydromorph": "heavily modified",
+   "area_ha": 41.8,
+   "core_ha": 19.3,
+   "lat": 52.68476,
+   "lon": 1.48104
+  },
+  {
+   "wb_id": "GB30536202",
+   "name": "Upton Broad",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 6.5,
+   "core_ha": 0.8,
+   "lat": 52.6655,
+   "lon": 1.53166
+  },
+  {
+   "wb_id": "GB30536219",
+   "name": "Costessey Pit No. 2",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 6.4,
+   "core_ha": 1.1,
+   "lat": 52.67087,
+   "lon": 1.19854
+  },
+  {
+   "wb_id": "GB30536344",
+   "name": "Langtoft Gravel Pits",
+   "hydromorph": "artificial",
+   "area_ha": 16.0,
+   "core_ha": 4.5,
+   "lat": 52.68677,
+   "lon": -0.35563
+  },
+  {
+   "wb_id": "GB30536422",
+   "name": "Tallington Lakes",
+   "hydromorph": "artificial",
+   "area_ha": 68.5,
+   "core_ha": 30.5,
+   "lat": 52.67576,
+   "lon": -0.37527
+  },
+  {
+   "wb_id": "GB30536479",
+   "name": "Rutland Water",
+   "hydromorph": "artificial",
+   "area_ha": 1192.8,
+   "core_ha": 1003.3,
+   "lat": 52.6549,
+   "lon": -0.62118
+  },
+  {
+   "wb_id": "GB30536730",
+   "name": "Rockland Broad",
+   "hydromorph": "heavily modified",
+   "area_ha": 24.9,
+   "core_ha": 10.8,
+   "lat": 52.59409,
+   "lon": 1.44191
+  },
+  {
+   "wb_id": "GB30536975",
+   "name": "Sea Mere or Hingham Sea Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 7.8,
+   "core_ha": 3.9,
+   "lat": 52.57067,
+   "lon": 1.00462
+  },
+  {
+   "wb_id": "GB30536989",
+   "name": "Fritton Decoy",
+   "hydromorph": "heavily modified",
+   "area_ha": 62.4,
+   "core_ha": 23.3,
+   "lat": 52.54463,
+   "lon": 1.65895
+  },
+  {
+   "wb_id": "GB30537182",
+   "name": "Eyebrook Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 159.4,
+   "core_ha": 124.6,
+   "lat": 52.55137,
+   "lon": -0.7408
+  },
+  {
+   "wb_id": "GB30537306",
+   "name": "Thompson Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.0,
+   "core_ha": 2.1,
+   "lat": 52.51849,
+   "lon": 0.8214
+  },
+  {
+   "wb_id": "GB30537913",
+   "name": "Thrapston Lake",
+   "hydromorph": "artificial",
+   "area_ha": 59.6,
+   "core_ha": 34.9,
+   "lat": 52.40483,
+   "lon": -0.53261
+  },
+  {
+   "wb_id": "GB30538132",
+   "name": "Hollowell Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 51.2,
+   "core_ha": 33.9,
+   "lat": 52.35099,
+   "lon": -0.99301
+  },
+  {
+   "wb_id": "GB30538199",
+   "name": "Pitsford Water",
+   "hydromorph": "artificial",
+   "area_ha": 275.4,
+   "core_ha": 196.3,
+   "lat": 52.31798,
+   "lon": -0.86523
+  },
+  {
+   "wb_id": "GB30538230",
+   "name": "Ravensthorpe Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 45.3,
+   "core_ha": 32.1,
+   "lat": 52.33069,
+   "lon": -1.00642
+  },
+  {
+   "wb_id": "GB30538310",
+   "name": "Grafham Water",
+   "hydromorph": "artificial",
+   "area_ha": 627.0,
+   "core_ha": 559.4,
+   "lat": 52.29792,
+   "lon": -0.31766
+  },
+  {
+   "wb_id": "GB30538826",
+   "name": "Felmersham Gravel Pits",
+   "hydromorph": "artificial",
+   "area_ha": 4.8,
+   "core_ha": 0.6,
+   "lat": 52.21733,
+   "lon": -0.54738
+  },
+  {
+   "wb_id": "GB30539264",
+   "name": "Glemsford pits",
+   "hydromorph": "artificial",
+   "area_ha": 5.0,
+   "core_ha": 0.5,
+   "lat": 52.08448,
+   "lon": 0.68664
+  },
+  {
+   "wb_id": "GB30539450",
+   "name": "Stewartby Lake",
+   "hydromorph": "artificial",
+   "area_ha": 83.1,
+   "core_ha": 64.9,
+   "lat": 52.07007,
+   "lon": -0.53173
+  },
+  {
+   "wb_id": "GB30539554",
+   "name": "Brogborough Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 72.8,
+   "core_ha": 54.6,
+   "lat": 52.04679,
+   "lon": -0.57548
+  },
+  {
+   "wb_id": "GB30539601",
+   "name": "Alton Water Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 156.7,
+   "core_ha": 91.2,
+   "lat": 51.98912,
+   "lon": 1.11864
+  },
+  {
+   "wb_id": "GB30539699",
+   "name": "Foxcote Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 20.3,
+   "core_ha": 10.6,
+   "lat": 52.02201,
+   "lon": -0.96284
+  },
+  {
+   "wb_id": "GB30539944",
+   "name": "Ardleigh Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 53.5,
+   "core_ha": 18.7,
+   "lat": 51.91854,
+   "lon": 0.96134
+  },
+  {
+   "wb_id": "GB30540418",
+   "name": "Abberton Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 473.4,
+   "core_ha": 371.7,
+   "lat": 51.8261,
+   "lon": 0.86312
+  },
+  {
+   "wb_id": "GB30541427",
+   "name": "Hanningfield Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 357.0,
+   "core_ha": 307.0,
+   "lat": 51.65692,
+   "lon": 0.50292
+  },
+  {
+   "wb_id": "GB30547009",
+   "name": "Ormesby Broad",
+   "hydromorph": "heavily modified",
+   "area_ha": 54.8,
+   "core_ha": 23.6,
+   "lat": 52.68553,
+   "lon": 1.64891
+  },
+  {
+   "wb_id": "GB30547010",
+   "name": "Rollesby Broad",
+   "hydromorph": "heavily modified",
+   "area_ha": 33.9,
+   "core_ha": 15.4,
+   "lat": 52.67561,
+   "lon": 1.63925
+  },
+  {
+   "wb_id": "GB30547011",
+   "name": "Ormesby Little Broad",
+   "hydromorph": "heavily modified",
+   "area_ha": 40.3,
+   "core_ha": 18.3,
+   "lat": 52.66877,
+   "lon": 1.64052
+  },
+  {
+   "wb_id": "GB30547012",
+   "name": "Filby Broad",
+   "hydromorph": "heavily modified",
+   "area_ha": 41.5,
+   "core_ha": 23.9,
+   "lat": 52.66254,
+   "lon": 1.63352
+  },
+  {
+   "wb_id": "GB30639472",
+   "name": "Grimsbury Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 7.1,
+   "core_ha": 2.3,
+   "lat": 52.07572,
+   "lon": -1.33135
+  },
+  {
+   "wb_id": "GB30640514",
+   "name": "Blenheim Lakes",
+   "hydromorph": "heavily modified",
+   "area_ha": 55.6,
+   "core_ha": 20.6,
+   "lat": 51.84704,
+   "lon": -1.36213
+  },
+  {
+   "wb_id": "GB30641011",
+   "name": "Farmoor Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 143.8,
+   "core_ha": 116.1,
+   "lat": 51.75023,
+   "lon": -1.35594
+  },
+  {
+   "wb_id": "GB30641193",
+   "name": "Seventy Acres",
+   "hydromorph": "artificial",
+   "area_ha": 32.0,
+   "core_ha": 7.4,
+   "lat": 51.70835,
+   "lon": -0.01258
+  },
+  {
+   "wb_id": "GB30641198",
+   "name": "North Metropolitan pit",
+   "hydromorph": "artificial",
+   "area_ha": 24.3,
+   "core_ha": 6.0,
+   "lat": 51.71038,
+   "lon": -0.02008
+  },
+  {
+   "wb_id": "GB30641274",
+   "name": "Cheshunt Lake",
+   "hydromorph": "artificial",
+   "area_ha": 9.0,
+   "core_ha": 1.3,
+   "lat": 51.70448,
+   "lon": -0.01774
+  },
+  {
+   "wb_id": "GB30641313",
+   "name": "Bowyers Water",
+   "hydromorph": "artificial",
+   "area_ha": 14.2,
+   "core_ha": 6.6,
+   "lat": 51.69518,
+   "lon": -0.02285
+  },
+  {
+   "wb_id": "GB30641523",
+   "name": "King Georges Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 173.8,
+   "core_ha": 144.3,
+   "lat": 51.65037,
+   "lon": -0.01617
+  },
+  {
+   "wb_id": "GB30641559",
+   "name": "Cotswold Water Park Lake 12",
+   "hydromorph": "artificial",
+   "area_ha": 18.1,
+   "core_ha": 9.3,
+   "lat": 51.67007,
+   "lon": -1.9071
+  },
+  {
+   "wb_id": "GB30641659",
+   "name": "William Girling Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 137.0,
+   "core_ha": 112.0,
+   "lat": 51.62972,
+   "lon": -0.02545
+  },
+  {
+   "wb_id": "GB30641690",
+   "name": "Welsh Harp",
+   "hydromorph": "artificial",
+   "area_ha": 46.7,
+   "core_ha": 23.4,
+   "lat": 51.57019,
+   "lon": -0.24627
+  },
+  {
+   "wb_id": "GB30641865",
+   "name": "Lockwood Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 30.9,
+   "core_ha": 19.5,
+   "lat": 51.59473,
+   "lon": -0.04798
+  },
+  {
+   "wb_id": "GB30641884",
+   "name": "Walthamstow Reservoirs",
+   "hydromorph": "artificial",
+   "area_ha": 15.6,
+   "core_ha": 5.6,
+   "lat": 51.58999,
+   "lon": -0.04575
+  },
+  {
+   "wb_id": "GB30641900",
+   "name": "Walthamstow Reservoirs",
+   "hydromorph": "artificial",
+   "area_ha": 10.5,
+   "core_ha": 4.0,
+   "lat": 51.58901,
+   "lon": -0.04987
+  },
+  {
+   "wb_id": "GB30641907",
+   "name": "Mid Colne Valley",
+   "hydromorph": "artificial",
+   "area_ha": 63.0,
+   "core_ha": 37.2,
+   "lat": 51.59578,
+   "lon": -0.49505
+  },
+  {
+   "wb_id": "GB30641922",
+   "name": "Reservoir No 4",
+   "hydromorph": "artificial",
+   "area_ha": 30.7,
+   "core_ha": 16.1,
+   "lat": 51.5803,
+   "lon": -0.04637
+  },
+  {
+   "wb_id": "GB30641924",
+   "name": "Reservoir no 1",
+   "hydromorph": "artificial",
+   "area_ha": 19.9,
+   "core_ha": 6.1,
+   "lat": 51.58253,
+   "lon": -0.05309
+  },
+  {
+   "wb_id": "GB30641939",
+   "name": "Warwick Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 17.8,
+   "core_ha": 8.6,
+   "lat": 51.57934,
+   "lon": -0.05594
+  },
+  {
+   "wb_id": "GB30641956",
+   "name": "Warwick Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 13.7,
+   "core_ha": 6.0,
+   "lat": 51.57714,
+   "lon": -0.05884
+  },
+  {
+   "wb_id": "GB30641975",
+   "name": "Stoke Newington East Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 8.2,
+   "core_ha": 4.1,
+   "lat": 51.57133,
+   "lon": -0.08543
+  },
+  {
+   "wb_id": "GB30642155",
+   "name": "Coate Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 27.0,
+   "core_ha": 8.4,
+   "lat": 51.53682,
+   "lon": -1.74879
+  },
+  {
+   "wb_id": "GB30642334",
+   "name": "The Queen Mother Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 192.7,
+   "core_ha": 169.6,
+   "lat": 51.48173,
+   "lon": -0.55177
+  },
+  {
+   "wb_id": "GB30642393",
+   "name": "Sonning Eye gravel pit",
+   "hydromorph": "artificial",
+   "area_ha": 101.7,
+   "core_ha": 44.7,
+   "lat": 51.46942,
+   "lon": -0.92763
+  },
+  {
+   "wb_id": "GB30642407",
+   "name": "unnamed",
+   "hydromorph": "artificial",
+   "area_ha": 23.8,
+   "core_ha": 13.9,
+   "lat": 51.4545,
+   "lon": 0.48423
+  },
+  {
+   "wb_id": "GB30642417",
+   "name": "Wraysbury Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 199.3,
+   "core_ha": 174.5,
+   "lat": 51.45992,
+   "lon": -0.5268
+  },
+  {
+   "wb_id": "GB30642424",
+   "name": "Cliffe Pools South Lake",
+   "hydromorph": "artificial",
+   "area_ha": 18.0,
+   "core_ha": 10.1,
+   "lat": 51.45096,
+   "lon": 0.48494
+  },
+  {
+   "wb_id": "GB30642430",
+   "name": "Wraysbury No1 Gravel Pit",
+   "hydromorph": "artificial",
+   "area_ha": 41.0,
+   "core_ha": 11.9,
+   "lat": 51.46621,
+   "lon": -0.55837
+  },
+  {
+   "wb_id": "GB30642488",
+   "name": "King George VI Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 142.1,
+   "core_ha": 119.2,
+   "lat": 51.44866,
+   "lon": -0.50256
+  },
+  {
+   "wb_id": "GB30642489",
+   "name": "Wraysbury II Gravel Pit/ Wellapool Lake",
+   "hydromorph": "artificial",
+   "area_ha": 71.6,
+   "core_ha": 37.6,
+   "lat": 51.44982,
+   "lon": -0.54987
+  },
+  {
+   "wb_id": "GB30642490",
+   "name": "Staines Reservoirs",
+   "hydromorph": "artificial",
+   "area_ha": 72.3,
+   "core_ha": 56.3,
+   "lat": 51.45363,
+   "lon": -0.4899
+  },
+  {
+   "wb_id": "GB30642525",
+   "name": "Staines Reservoir South",
+   "hydromorph": "artificial",
+   "area_ha": 99.6,
+   "core_ha": 82.1,
+   "lat": 51.44359,
+   "lon": -0.48621
+  },
+  {
+   "wb_id": "GB30642611",
+   "name": "Farnham Flint or Englefield Lagoon",
+   "hydromorph": "artificial",
+   "area_ha": 65.2,
+   "core_ha": 16.0,
+   "lat": 51.42504,
+   "lon": -1.01016
+  },
+  {
+   "wb_id": "GB30642622",
+   "name": "Ameys Lake or Theale Lakes",
+   "hydromorph": "artificial",
+   "area_ha": 85.6,
+   "core_ha": 56.2,
+   "lat": 51.42822,
+   "lon": -1.05998
+  },
+  {
+   "wb_id": "GB30642639",
+   "name": "Queen Mary Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 286.0,
+   "core_ha": 248.3,
+   "lat": 51.41606,
+   "lon": -0.46614
+  },
+  {
+   "wb_id": "GB30642691",
+   "name": "Virginia Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 54.7,
+   "core_ha": 19.7,
+   "lat": 51.41091,
+   "lon": -0.60133
+  },
+  {
+   "wb_id": "GB30642753",
+   "name": "Manor, Fleet, Abbey, St Ann's Lakes atThorpe Park",
+   "hydromorph": "artificial",
+   "area_ha": 79.5,
+   "core_ha": 31.2,
+   "lat": 51.40676,
+   "lon": -0.52219
+  },
+  {
+   "wb_id": "GB30642779",
+   "name": "Bessborough Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 30.0,
+   "core_ha": 21.1,
+   "lat": 51.40134,
+   "lon": -0.38906
+  },
+  {
+   "wb_id": "GB30642791",
+   "name": "Knight Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 20.9,
+   "core_ha": 13.0,
+   "lat": 51.40038,
+   "lon": -0.39489
+  },
+  {
+   "wb_id": "GB30642813",
+   "name": "Queen Elizabeth 2 Storage Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 128.2,
+   "core_ha": 107.8,
+   "lat": 51.39094,
+   "lon": -0.39394
+  },
+  {
+   "wb_id": "GB30642841",
+   "name": "Island Barn Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 49.5,
+   "core_ha": 38.1,
+   "lat": 51.39082,
+   "lon": -0.36466
+  },
+  {
+   "wb_id": "GB30642945",
+   "name": "Heath Lake",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 2.9,
+   "core_ha": 0.5,
+   "lat": 51.3802,
+   "lon": -0.8106
+  },
+  {
+   "wb_id": "GB30642956",
+   "name": "Murston Lakes, angling lakes",
+   "hydromorph": "artificial",
+   "area_ha": 9.5,
+   "core_ha": 0.8,
+   "lat": 51.35089,
+   "lon": 0.77213
+  },
+  {
+   "wb_id": "GB30643117",
+   "name": "Snodland Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 7.7,
+   "core_ha": 3.1,
+   "lat": 51.32212,
+   "lon": 0.47002
+  },
+  {
+   "wb_id": "GB30643126",
+   "name": "Milford Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 9.2,
+   "core_ha": 2.4,
+   "lat": 51.34473,
+   "lon": -1.35322
+  },
+  {
+   "wb_id": "GB30643218",
+   "name": "Boldermere",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.0,
+   "core_ha": 2.1,
+   "lat": 51.31447,
+   "lon": -0.45702
+  },
+  {
+   "wb_id": "GB30643315",
+   "name": "Fleet Pond",
+   "hydromorph": "heavily modified",
+   "area_ha": 27.9,
+   "core_ha": 17.5,
+   "lat": 51.2885,
+   "lon": -0.82385
+  },
+  {
+   "wb_id": "GB30643339",
+   "name": "Mytchett Lake",
+   "hydromorph": "artificial",
+   "area_ha": 6.0,
+   "core_ha": 1.5,
+   "lat": 51.28097,
+   "lon": -0.72003
+  },
+  {
+   "wb_id": "GB30643602",
+   "name": "Bough Beech Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 111.6,
+   "core_ha": 83.0,
+   "lat": 51.21417,
+   "lon": 0.13814
+  },
+  {
+   "wb_id": "GB30643758",
+   "name": "The Tarn",
+   "hydromorph": "heavily modified",
+   "area_ha": 3.8,
+   "core_ha": 0.5,
+   "lat": 51.20327,
+   "lon": -0.69877
+  },
+  {
+   "wb_id": "GB30643943",
+   "name": "Frensham Little Pond",
+   "hydromorph": "heavily modified",
+   "area_ha": 14.8,
+   "core_ha": 5.3,
+   "lat": 51.16655,
+   "lon": -0.77264
+  },
+  {
+   "wb_id": "GB30644023",
+   "name": "Hedgecourt Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 15.9,
+   "core_ha": 7.5,
+   "lat": 51.14632,
+   "lon": -0.06206
+  },
+  {
+   "wb_id": "GB30644031",
+   "name": "Frensham Great Pond",
+   "hydromorph": "heavily modified",
+   "area_ha": 29.3,
+   "core_ha": 18.1,
+   "lat": 51.15477,
+   "lon": -0.79171
+  },
+  {
+   "wb_id": "GB30644310",
+   "name": "Weir Wood Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 112.7,
+   "core_ha": 78.4,
+   "lat": 51.09564,
+   "lon": -0.00451
+  },
+  {
+   "wb_id": "GB30644398",
+   "name": "Bewl Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 302.7,
+   "core_ha": 201.0,
+   "lat": 51.06818,
+   "lon": 0.40367
+  },
+  {
+   "wb_id": "GB30644482",
+   "name": "Woolmer Pond",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 17.0,
+   "core_ha": 6.0,
+   "lat": 51.08188,
+   "lon": -0.87681
+  },
+  {
+   "wb_id": "GB30644576",
+   "name": "Forest Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 8.5,
+   "core_ha": 3.8,
+   "lat": 51.06295,
+   "lon": -0.83197
+  },
+  {
+   "wb_id": "GB30647003",
+   "name": "Banbury Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 37.7,
+   "core_ha": 28.1,
+   "lat": 51.60493,
+   "lon": -0.03514
+  },
+  {
+   "wb_id": "GB30743087",
+   "name": "Stodmarsh Nature Reserve Pool",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 18.5,
+   "core_ha": 7.3,
+   "lat": 51.31012,
+   "lon": 1.18507
+  },
+  {
+   "wb_id": "GB30743097",
+   "name": "Great Puckstone",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 30.1,
+   "core_ha": 18.3,
+   "lat": 51.30557,
+   "lon": 1.16881
+  },
+  {
+   "wb_id": "GB30743127",
+   "name": "Westbere Lakes",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 42.9,
+   "core_ha": 17.0,
+   "lat": 51.30288,
+   "lon": 1.14209
+  },
+  {
+   "wb_id": "GB30743156",
+   "name": "Fordwich Lake East",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 8.4,
+   "core_ha": 0.4,
+   "lat": 51.29886,
+   "lon": 1.14397
+  },
+  {
+   "wb_id": "GB30743164",
+   "name": "Fordwich Lake",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 14.0,
+   "core_ha": 3.8,
+   "lat": 51.29641,
+   "lon": 1.13514
+  },
+  {
+   "wb_id": "GB30744431",
+   "name": "Old Alresford Pond",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.8,
+   "core_ha": 2.4,
+   "lat": 51.0943,
+   "lon": -1.15897
+  },
+  {
+   "wb_id": "GB30744522",
+   "name": "The Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 12.5,
+   "core_ha": 4.1,
+   "lat": 51.06996,
+   "lon": -0.6186
+  },
+  {
+   "wb_id": "GB30744533",
+   "name": "Ardingly Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 77.5,
+   "core_ha": 39.5,
+   "lat": 51.04834,
+   "lon": -0.10415
+  },
+  {
+   "wb_id": "GB30744935",
+   "name": "Greatstone Lake",
+   "hydromorph": "artificial",
+   "area_ha": 20.3,
+   "core_ha": 10.5,
+   "lat": 50.9546,
+   "lon": 0.95536
+  },
+  {
+   "wb_id": "GB30744955",
+   "name": "Darwell Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 63.6,
+   "core_ha": 40.6,
+   "lat": 50.96371,
+   "lon": 0.43774
+  },
+  {
+   "wb_id": "GB30745009",
+   "name": "North Point Lake, Rye golf club",
+   "hydromorph": "artificial",
+   "area_ha": 29.0,
+   "core_ha": 15.8,
+   "lat": 50.94575,
+   "lon": 0.75491
+  },
+  {
+   "wb_id": "GB30745011",
+   "name": "Powdermill Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 19.1,
+   "core_ha": 6.1,
+   "lat": 50.94802,
+   "lon": 0.56111
+  },
+  {
+   "wb_id": "GB30745015",
+   "name": "Dungeness Gravel Pit",
+   "hydromorph": "artificial",
+   "area_ha": 32.8,
+   "core_ha": 17.7,
+   "lat": 50.93874,
+   "lon": 0.94457
+  },
+  {
+   "wb_id": "GB30745035",
+   "name": "Castle Water",
+   "hydromorph": "artificial",
+   "area_ha": 36.6,
+   "core_ha": 4.5,
+   "lat": 50.93776,
+   "lon": 0.73766
+  },
+  {
+   "wb_id": "GB30745055",
+   "name": "Nook Beach",
+   "hydromorph": "artificial",
+   "area_ha": 49.3,
+   "core_ha": 16.2,
+   "lat": 50.92548,
+   "lon": 0.74012
+  },
+  {
+   "wb_id": "GB30745060",
+   "name": "Burrows Pit",
+   "hydromorph": "artificial",
+   "area_ha": 37.2,
+   "core_ha": 10.3,
+   "lat": 50.92463,
+   "lon": 0.94509
+  },
+  {
+   "wb_id": "GB30745108",
+   "name": "Burton Mill Pond",
+   "hydromorph": "heavily modified",
+   "area_ha": 17.8,
+   "core_ha": 2.5,
+   "lat": 50.95199,
+   "lon": -0.60798
+  },
+  {
+   "wb_id": "GB30745429",
+   "name": "Arlington Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 48.5,
+   "core_ha": 36.5,
+   "lat": 50.84546,
+   "lon": 0.17767
+  },
+  {
+   "wb_id": "GB30745652",
+   "name": "Hatchet Pond",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.3,
+   "core_ha": 0.4,
+   "lat": 50.81109,
+   "lon": -1.4796
+  },
+  {
+   "wb_id": "GB30745790",
+   "name": "Sowley Pond",
+   "hydromorph": "heavily modified",
+   "area_ha": 16.5,
+   "core_ha": 5.1,
+   "lat": 50.76863,
+   "lon": -1.47089
+  },
+  {
+   "wb_id": "GB30843922",
+   "name": "Wistlandpound Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 16.9,
+   "core_ha": 7.2,
+   "lat": 51.1587,
+   "lon": -3.94052
+  },
+  {
+   "wb_id": "GB30844261",
+   "name": "Durleigh Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 28.4,
+   "core_ha": 18.0,
+   "lat": 51.12159,
+   "lon": -3.04395
+  },
+  {
+   "wb_id": "GB30844267",
+   "name": "Hawkridge Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 11.6,
+   "core_ha": 3.3,
+   "lat": 51.11957,
+   "lon": -3.13303
+  },
+  {
+   "wb_id": "GB30844471",
+   "name": "Wimbleball Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 158.0,
+   "core_ha": 95.7,
+   "lat": 51.06529,
+   "lon": -3.46769
+  },
+  {
+   "wb_id": "GB30844473",
+   "name": "Clatworthy Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 52.4,
+   "core_ha": 20.7,
+   "lat": 51.07356,
+   "lon": -3.36979
+  },
+  {
+   "wb_id": "GB30845115",
+   "name": "Luxhay Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 7.0,
+   "core_ha": 2.9,
+   "lat": 50.95276,
+   "lon": -3.13739
+  },
+  {
+   "wb_id": "GB30845143",
+   "name": "Sherborne Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 17.6,
+   "core_ha": 3.7,
+   "lat": 50.9487,
+   "lon": -2.49092
+  },
+  {
+   "wb_id": "GB30845277",
+   "name": "Upper Tamar Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 31.9,
+   "core_ha": 12.7,
+   "lat": 50.88301,
+   "lon": -4.43767
+  },
+  {
+   "wb_id": "GB30845316",
+   "name": "Sutton Bingham Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 52.3,
+   "core_ha": 22.8,
+   "lat": 50.8932,
+   "lon": -2.64348
+  },
+  {
+   "wb_id": "GB30845324",
+   "name": "Lower Tamar Lake",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 11.7,
+   "core_ha": 5.7,
+   "lat": 50.87364,
+   "lon": -4.42405
+  },
+  {
+   "wb_id": "GB30845377",
+   "name": "Mockbeggar Lake",
+   "hydromorph": "artificial",
+   "area_ha": 12.6,
+   "core_ha": 3.9,
+   "lat": 50.8811,
+   "lon": -1.77696
+  },
+  {
+   "wb_id": "GB30845412",
+   "name": "Ivy Lake",
+   "hydromorph": "artificial",
+   "area_ha": 13.3,
+   "core_ha": 6.4,
+   "lat": 50.86818,
+   "lon": -1.78371
+  },
+  {
+   "wb_id": "GB30845427",
+   "name": "Ellingham",
+   "hydromorph": "artificial",
+   "area_ha": 11.6,
+   "core_ha": 5.1,
+   "lat": 50.86871,
+   "lon": -1.78907
+  },
+  {
+   "wb_id": "GB30845428",
+   "name": "Blashford Lake",
+   "hydromorph": "artificial",
+   "area_ha": 21.2,
+   "core_ha": 9.7,
+   "lat": 50.86692,
+   "lon": -1.77823
+  },
+  {
+   "wb_id": "GB30845441",
+   "name": "Snails Lake",
+   "hydromorph": "artificial",
+   "area_ha": 9.1,
+   "core_ha": 2.3,
+   "lat": 50.86457,
+   "lon": -1.78216
+  },
+  {
+   "wb_id": "GB30845446",
+   "name": "Linbrook Lake",
+   "hydromorph": "artificial",
+   "area_ha": 8.7,
+   "core_ha": 2.0,
+   "lat": 50.86351,
+   "lon": -1.77391
+  },
+  {
+   "wb_id": "GB30845945",
+   "name": "Meldon Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 21.4,
+   "core_ha": 8.2,
+   "lat": 50.70292,
+   "lon": -4.03928
+  },
+  {
+   "wb_id": "GB30846102",
+   "name": "Little Sea",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 32.6,
+   "core_ha": 11.0,
+   "lat": 50.66038,
+   "lon": -1.95926
+  },
+  {
+   "wb_id": "GB30846114",
+   "name": "Kennick Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 21.7,
+   "core_ha": 8.0,
+   "lat": 50.64531,
+   "lon": -3.69226
+  },
+  {
+   "wb_id": "GB30846123",
+   "name": "Fernworthy Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 31.0,
+   "core_ha": 17.1,
+   "lat": 50.64105,
+   "lon": -3.88833
+  },
+  {
+   "wb_id": "GB30846131",
+   "name": "Crowdy Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 48.1,
+   "core_ha": 34.3,
+   "lat": 50.62304,
+   "lon": -4.62237
+  },
+  {
+   "wb_id": "GB30846138",
+   "name": "Tottiford Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 12.7,
+   "core_ha": 1.8,
+   "lat": 50.63305,
+   "lon": -3.68106
+  },
+  {
+   "wb_id": "GB30846161",
+   "name": "Trenchford Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 11.1,
+   "core_ha": 1.5,
+   "lat": 50.63059,
+   "lon": -3.69131
+  },
+  {
+   "wb_id": "GB30846165",
+   "name": "Stannon Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 30.9,
+   "core_ha": 20.5,
+   "lat": 50.59925,
+   "lon": -4.64799
+  },
+  {
+   "wb_id": "GB30846225",
+   "name": "Colliford Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 350.9,
+   "core_ha": 261.7,
+   "lat": 50.52816,
+   "lon": -4.5637
+  },
+  {
+   "wb_id": "GB30846232",
+   "name": "Dozmary Pool",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 14.1,
+   "core_ha": 8.1,
+   "lat": 50.54199,
+   "lon": -4.54994
+  },
+  {
+   "wb_id": "GB30846262",
+   "name": "Siblyback Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 58.2,
+   "core_ha": 39.4,
+   "lat": 50.51033,
+   "lon": -4.49201
+  },
+  {
+   "wb_id": "GB30846264",
+   "name": "Venford Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 12.7,
+   "core_ha": 6.6,
+   "lat": 50.52353,
+   "lon": -3.85545
+  },
+  {
+   "wb_id": "GB30846279",
+   "name": "Burrator Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 61.3,
+   "core_ha": 37.5,
+   "lat": 50.4985,
+   "lon": -4.04066
+  },
+  {
+   "wb_id": "GB30846291",
+   "name": "Avon Dam Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 14.9,
+   "core_ha": 4.4,
+   "lat": 50.47272,
+   "lon": -3.86498
+  },
+  {
+   "wb_id": "GB30846472",
+   "name": "Slapton Ley",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 70.9,
+   "core_ha": 45.3,
+   "lat": 50.27655,
+   "lon": -3.65205
+  },
+  {
+   "wb_id": "GB30846501",
+   "name": "Stithians Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 106.0,
+   "core_ha": 67.6,
+   "lat": 50.18057,
+   "lon": -5.20395
+  },
+  {
+   "wb_id": "GB30846516",
+   "name": "College Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 17.0,
+   "core_ha": 6.1,
+   "lat": 50.15917,
+   "lon": -5.12617
+  },
+  {
+   "wb_id": "GB30846526",
+   "name": "Argal Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 25.4,
+   "core_ha": 11.9,
+   "lat": 50.14812,
+   "lon": -5.13612
+  },
+  {
+   "wb_id": "GB30846547",
+   "name": "Drift Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 26.0,
+   "core_ha": 10.9,
+   "lat": 50.10892,
+   "lon": -5.59132
+  },
+  {
+   "wb_id": "GB30846556",
+   "name": "The Loe",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 55.9,
+   "core_ha": 28.7,
+   "lat": 50.07775,
+   "lon": -5.28922
+  },
+  {
+   "wb_id": "GB30847000",
+   "name": "Roadford Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 295.7,
+   "core_ha": 215.3,
+   "lat": 50.7041,
+   "lon": -4.22085
+  },
+  {
+   "wb_id": "GB30847016",
+   "name": "Ibsley Water",
+   "hydromorph": "artificial",
+   "area_ha": 52.9,
+   "core_ha": 34.2,
+   "lat": 50.87765,
+   "lon": -1.78681
+  },
+  {
+   "wb_id": "GB30847017",
+   "name": "Rockford Lake",
+   "hydromorph": "artificial",
+   "area_ha": 22.0,
+   "core_ha": 11.4,
+   "lat": 50.87082,
+   "lon": -1.77888
+  },
+  {
+   "wb_id": "GB30934859",
+   "name": "Maer Pool",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.0,
+   "core_ha": 1.8,
+   "lat": 52.94287,
+   "lon": -2.31475
+  },
+  {
+   "wb_id": "GB30935079",
+   "name": "Cole Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 27.1,
+   "core_ha": 16.3,
+   "lat": 52.89329,
+   "lon": -2.84292
+  },
+  {
+   "wb_id": "GB30935091",
+   "name": "White Mere",
+   "hydromorph": "heavily modified",
+   "area_ha": 24.3,
+   "core_ha": 15.9,
+   "lat": 52.89052,
+   "lon": -2.87133
+  },
+  {
+   "wb_id": "GB30935211",
+   "name": "Crose Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 15.4,
+   "core_ha": 8.0,
+   "lat": 52.86891,
+   "lon": -2.84614
+  },
+  {
+   "wb_id": "GB30935620",
+   "name": "Fenemere",
+   "hydromorph": "heavily modified",
+   "area_ha": 8.3,
+   "core_ha": 3.8,
+   "lat": 52.80099,
+   "lon": -2.82348
+  },
+  {
+   "wb_id": "GB30935724",
+   "name": "Aqualate Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 75.7,
+   "core_ha": 57.9,
+   "lat": 52.78079,
+   "lon": -2.33851
+  },
+  {
+   "wb_id": "GB30936544",
+   "name": "Bomere Pool",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 9.3,
+   "core_ha": 2.9,
+   "lat": 52.66802,
+   "lon": -2.74189
+  },
+  {
+   "wb_id": "GB30936566",
+   "name": "Betton Pool",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 6.4,
+   "core_ha": 2.3,
+   "lat": 52.66646,
+   "lon": -2.72531
+  },
+  {
+   "wb_id": "GB30936634",
+   "name": "Berrington Pool",
+   "hydromorph": "heavily modified",
+   "area_ha": 2.5,
+   "core_ha": 0.5,
+   "lat": 52.66049,
+   "lon": -2.70418
+  },
+  {
+   "wb_id": "GB30936881",
+   "name": "Marton Pool or Marton Pool, Chirbury",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 11.2,
+   "core_ha": 5.9,
+   "lat": 52.61772,
+   "lon": -3.04305
+  },
+  {
+   "wb_id": "GB30937599",
+   "name": "Fens Top Pool",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 4.7,
+   "core_ha": 1.3,
+   "lat": 52.49501,
+   "lon": -2.11985
+  },
+  {
+   "wb_id": "GB30937631",
+   "name": "Chelmarsh Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 39.9,
+   "core_ha": 25.5,
+   "lat": 52.48592,
+   "lon": -2.39301
+  },
+  {
+   "wb_id": "GB30937864",
+   "name": "Stanford Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 54.7,
+   "core_ha": 33.5,
+   "lat": 52.42016,
+   "lon": -1.11698
+  },
+  {
+   "wb_id": "GB30937926",
+   "name": "Coombe Pool",
+   "hydromorph": "heavily modified",
+   "area_ha": 30.1,
+   "core_ha": 8.3,
+   "lat": 52.4094,
+   "lon": -1.43444
+  },
+  {
+   "wb_id": "GB30937959",
+   "name": "Trimpley Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 10.5,
+   "core_ha": 4.9,
+   "lat": 52.40675,
+   "lon": -2.33962
+  },
+  {
+   "wb_id": "GB30938250",
+   "name": "Draycote Water",
+   "hydromorph": "artificial",
+   "area_ha": 244.1,
+   "core_ha": 210.9,
+   "lat": 52.32417,
+   "lon": -1.3275
+  },
+  {
+   "wb_id": "GB30938586",
+   "name": "Westwood Great Pool",
+   "hydromorph": "heavily modified",
+   "area_ha": 23.7,
+   "core_ha": 15.7,
+   "lat": 52.26794,
+   "lon": -2.17797
+  },
+  {
+   "wb_id": "GB30940411",
+   "name": "Dowdeswell Reservoir",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 8.2,
+   "core_ha": 1.8,
+   "lat": 51.87612,
+   "lon": -2.0168
+  },
+  {
+   "wb_id": "GB30940946",
+   "name": "Frampton Gravel Pits",
+   "hydromorph": "artificial",
+   "area_ha": 19.6,
+   "core_ha": 3.2,
+   "lat": 51.76646,
+   "lon": -2.35799
+  },
+  {
+   "wb_id": "GB30943096",
+   "name": "Chew Valley lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 460.8,
+   "core_ha": 386.4,
+   "lat": 51.33599,
+   "lon": -2.61781
+  },
+  {
+   "wb_id": "GB30943135",
+   "name": "Blagdon Lake",
+   "hydromorph": "heavily modified",
+   "area_ha": 178.0,
+   "core_ha": 135.7,
+   "lat": 51.33455,
+   "lon": -2.69914
+  },
+  {
+   "wb_id": "GB30943348",
+   "name": "Cheddar Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 95.4,
+   "core_ha": 80.0,
+   "lat": 51.28009,
+   "lon": -2.80194
+  },
+  {
+   "wb_id": "GB31228806",
+   "name": "Over Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 21.6,
+   "core_ha": 14.0,
+   "lat": 54.70502,
+   "lon": -3.16262
+  },
+  {
+   "wb_id": "GB31228847",
+   "name": "Bassenthwaite Lake",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 509.2,
+   "core_ha": 429.7,
+   "lat": 54.6531,
+   "lon": -3.21364
+  },
+  {
+   "wb_id": "GB31228873",
+   "name": "Siddick Pond",
+   "hydromorph": "heavily modified",
+   "area_ha": 13.7,
+   "core_ha": 4.2,
+   "lat": 54.65847,
+   "lon": -3.55017
+  },
+  {
+   "wb_id": "GB31228965",
+   "name": "Derwent Water",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 527.2,
+   "core_ha": 446.8,
+   "lat": 54.57921,
+   "lon": -3.14643
+  },
+  {
+   "wb_id": "GB31228986",
+   "name": "Loweswater",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 61.4,
+   "core_ha": 44.1,
+   "lat": 54.58331,
+   "lon": -3.35498
+  },
+  {
+   "wb_id": "GB31229000",
+   "name": "Crummock Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 258.7,
+   "core_ha": 213.4,
+   "lat": 54.55859,
+   "lon": -3.30339
+  },
+  {
+   "wb_id": "GB31229021",
+   "name": "Thirlmere",
+   "hydromorph": "heavily modified",
+   "area_ha": 324.4,
+   "core_ha": 253.0,
+   "lat": 54.53537,
+   "lon": -3.06374
+  },
+  {
+   "wb_id": "GB31229052",
+   "name": "Buttermere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 93.1,
+   "core_ha": 69.8,
+   "lat": 54.5301,
+   "lon": -3.26342
+  },
+  {
+   "wb_id": "GB31229062",
+   "name": "Ennerdale Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 301.9,
+   "core_ha": 257.1,
+   "lat": 54.52281,
+   "lon": -3.38198
+  },
+  {
+   "wb_id": "GB31229097",
+   "name": "Blea Tarn",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 7.7,
+   "core_ha": 2.8,
+   "lat": 54.51721,
+   "lon": -3.09623
+  },
+  {
+   "wb_id": "GB31229153",
+   "name": "Scoat Tarn",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 4.7,
+   "core_ha": 1.3,
+   "lat": 54.48167,
+   "lon": -3.29895
+  },
+  {
+   "wb_id": "GB31229183",
+   "name": "Wast Water",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 284.4,
+   "core_ha": 234.0,
+   "lat": 54.43912,
+   "lon": -3.2987
+  },
+  {
+   "wb_id": "GB31229184",
+   "name": "Grasmere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 60.3,
+   "core_ha": 40.1,
+   "lat": 54.4488,
+   "lon": -3.02031
+  },
+  {
+   "wb_id": "GB31229197",
+   "name": "Rydal Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 31.4,
+   "core_ha": 17.3,
+   "lat": 54.44724,
+   "lon": -2.99084
+  },
+  {
+   "wb_id": "GB31229215",
+   "name": "Burnmoor Tarn",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 23.5,
+   "core_ha": 14.3,
+   "lat": 54.42829,
+   "lon": -3.25965
+  },
+  {
+   "wb_id": "GB31229222",
+   "name": "Elter Water",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 14.8,
+   "core_ha": 3.7,
+   "lat": 54.42845,
+   "lon": -3.03013
+  },
+  {
+   "wb_id": "GB31229231",
+   "name": "Little Langdale Tarn",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 6.1,
+   "core_ha": 2.3,
+   "lat": 54.4197,
+   "lon": -3.06638
+  },
+  {
+   "wb_id": "GB31229254",
+   "name": "Dubbs Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 3.4,
+   "core_ha": 0.7,
+   "lat": 54.40775,
+   "lon": -2.89329
+  },
+  {
+   "wb_id": "GB31229270",
+   "name": "Blelham Tarn",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 10.2,
+   "core_ha": 3.6,
+   "lat": 54.39578,
+   "lon": -2.97754
+  },
+  {
+   "wb_id": "GB31229275",
+   "name": "Tarn Hows",
+   "hydromorph": "heavily modified",
+   "area_ha": 14.3,
+   "core_ha": 1.2,
+   "lat": 54.3892,
+   "lon": -3.03612
+  },
+  {
+   "wb_id": "GB31229285",
+   "name": "Levers Water",
+   "hydromorph": "heavily modified",
+   "area_ha": 15.1,
+   "core_ha": 9.0,
+   "lat": 54.38413,
+   "lon": -3.11154
+  },
+  {
+   "wb_id": "GB31229321",
+   "name": "Coniston Water",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 475.3,
+   "core_ha": 380.2,
+   "lat": 54.33545,
+   "lon": -3.07693
+  },
+  {
+   "wb_id": "GB31229328",
+   "name": "Esthwaite Water",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 94.4,
+   "core_ha": 60.6,
+   "lat": 54.35898,
+   "lon": -2.98438
+  },
+  {
+   "wb_id": "GB31229338",
+   "name": "Devoke Water",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 34.9,
+   "core_ha": 22.2,
+   "lat": 54.36118,
+   "lon": -3.29889
+  },
+  {
+   "wb_id": "GB31229430",
+   "name": "Killington Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 62.0,
+   "core_ha": 33.8,
+   "lat": 54.31368,
+   "lon": -2.62607
+  },
+  {
+   "wb_id": "GB31229599",
+   "name": "Harlock Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 14.1,
+   "core_ha": 7.3,
+   "lat": 54.20394,
+   "lon": -3.1527
+  },
+  {
+   "wb_id": "GB31229607",
+   "name": "Pennington Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 9.4,
+   "core_ha": 3.4,
+   "lat": 54.20073,
+   "lon": -3.13957
+  },
+  {
+   "wb_id": "GB31229615",
+   "name": "Poaka Beck Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 11.8,
+   "core_ha": 5.7,
+   "lat": 54.19529,
+   "lon": -3.16162
+  },
+  {
+   "wb_id": "GB31229647",
+   "name": "Hawes Water, Silverdale",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 6.0,
+   "core_ha": 2.2,
+   "lat": 54.1825,
+   "lon": -2.80142
+  },
+  {
+   "wb_id": "GB31230030",
+   "name": "Stocks Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 131.5,
+   "core_ha": 85.4,
+   "lat": 53.99768,
+   "lon": -2.40942
+  },
+  {
+   "wb_id": "GB31230377",
+   "name": "Laneshaw Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.7,
+   "core_ha": 1.1,
+   "lat": 53.87007,
+   "lon": -2.08372
+  },
+  {
+   "wb_id": "GB31230390",
+   "name": "Black Moss Reservoirs",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.1,
+   "core_ha": 2.8,
+   "lat": 53.86635,
+   "lon": -2.26892
+  },
+  {
+   "wb_id": "GB31230422",
+   "name": "Ogden Lower Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 8.0,
+   "core_ha": 2.5,
+   "lat": 53.85602,
+   "lon": -2.28075
+  },
+  {
+   "wb_id": "GB31230459",
+   "name": "Churn Clough Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.8,
+   "core_ha": 2.7,
+   "lat": 53.84096,
+   "lon": -2.32908
+  },
+  {
+   "wb_id": "GB31230523",
+   "name": "Coldwell Lower Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.2,
+   "core_ha": 1.1,
+   "lat": 53.82257,
+   "lon": -2.15025
+  },
+  {
+   "wb_id": "GB31230533",
+   "name": "Coldwell Reservoirs",
+   "hydromorph": "heavily modified",
+   "area_ha": 4.0,
+   "core_ha": 0.8,
+   "lat": 53.82031,
+   "lon": -2.14633
+  },
+  {
+   "wb_id": "GB31230591",
+   "name": "Swinden Reservoirs",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.5,
+   "core_ha": 1.9,
+   "lat": 53.79676,
+   "lon": -2.17092
+  },
+  {
+   "wb_id": "GB31230600",
+   "name": "Dean Clough Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 17.9,
+   "core_ha": 8.2,
+   "lat": 53.79327,
+   "lon": -2.43266
+  },
+  {
+   "wb_id": "GB31230625",
+   "name": "Hurstwood Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 14.4,
+   "core_ha": 7.6,
+   "lat": 53.78157,
+   "lon": -2.17023
+  },
+  {
+   "wb_id": "GB31230663",
+   "name": "Cant Clough Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 15.5,
+   "core_ha": 7.9,
+   "lat": 53.77415,
+   "lon": -2.15853
+  },
+  {
+   "wb_id": "GB31230769",
+   "name": "Clowbridge Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 29.5,
+   "core_ha": 18.9,
+   "lat": 53.74899,
+   "lon": -2.2635
+  },
+  {
+   "wb_id": "GB31230812",
+   "name": "Mitchells House Reservoirs",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.0,
+   "core_ha": 2.8,
+   "lat": 53.74447,
+   "lon": -2.32028
+  },
+  {
+   "wb_id": "GB31230833",
+   "name": "Mitchell's House Reservoir No 2",
+   "hydromorph": "artificial",
+   "area_ha": 4.6,
+   "core_ha": 1.3,
+   "lat": 53.74241,
+   "lon": -2.32019
+  },
+  {
+   "wb_id": "GB31230858",
+   "name": "Clough Bottom Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 13.3,
+   "core_ha": 6.7,
+   "lat": 53.73772,
+   "lon": -2.23138
+  },
+  {
+   "wb_id": "GB31231013",
+   "name": "Ogden Reservoir Lancashire",
+   "hydromorph": "heavily modified",
+   "area_ha": 21.8,
+   "core_ha": 11.6,
+   "lat": 53.69925,
+   "lon": -2.36347
+  },
+  {
+   "wb_id": "GB31231025",
+   "name": "Calf Hey Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 8.9,
+   "core_ha": 3.3,
+   "lat": 53.69787,
+   "lon": -2.37512
+  },
+  {
+   "wb_id": "GB31231027",
+   "name": "Holden Wood Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 8.1,
+   "core_ha": 1.2,
+   "lat": 53.69746,
+   "lon": -2.34786
+  },
+  {
+   "wb_id": "GB31231033",
+   "name": "Roddlesworth Reservoirs",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.3,
+   "core_ha": 1.2,
+   "lat": 53.69577,
+   "lon": -2.52884
+  },
+  {
+   "wb_id": "GB31231036",
+   "name": "Rake Brook Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.6,
+   "core_ha": 1.3,
+   "lat": 53.69508,
+   "lon": -2.53685
+  },
+  {
+   "wb_id": "GB31231039",
+   "name": "Earnsdale Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.3,
+   "core_ha": 2.7,
+   "lat": 53.69446,
+   "lon": -2.50113
+  },
+  {
+   "wb_id": "GB31231042",
+   "name": "Roddlesworth Upper Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 10.0,
+   "core_ha": 4.2,
+   "lat": 53.69304,
+   "lon": -2.51866
+  },
+  {
+   "wb_id": "GB31231115",
+   "name": "Cowpe Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.4,
+   "core_ha": 2.5,
+   "lat": 53.67758,
+   "lon": -2.24002
+  },
+  {
+   "wb_id": "GB31231141",
+   "name": "Cowm Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 16.3,
+   "core_ha": 8.4,
+   "lat": 53.66736,
+   "lon": -2.18208
+  },
+  {
+   "wb_id": "GB31231164",
+   "name": "Watergrove Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 37.0,
+   "core_ha": 22.7,
+   "lat": 53.6582,
+   "lon": -2.13832
+  },
+  {
+   "wb_id": "GB31231168",
+   "name": "Blackstone Edge Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 28.0,
+   "core_ha": 17.7,
+   "lat": 53.66032,
+   "lon": -2.04448
+  },
+  {
+   "wb_id": "GB31231190",
+   "name": "Anglezarke Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 76.2,
+   "core_ha": 46.1,
+   "lat": 53.64627,
+   "lon": -2.58507
+  },
+  {
+   "wb_id": "GB31231200",
+   "name": "Wayoh Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 45.6,
+   "core_ha": 24.8,
+   "lat": 53.64897,
+   "lon": -2.40625
+  },
+  {
+   "wb_id": "GB31231202",
+   "name": "Turton and Entwistle Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 37.3,
+   "core_ha": 21.6,
+   "lat": 53.65347,
+   "lon": -2.42605
+  },
+  {
+   "wb_id": "GB31231212",
+   "name": "Spring Mill Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 10.3,
+   "core_ha": 3.8,
+   "lat": 53.65092,
+   "lon": -2.19006
+  },
+  {
+   "wb_id": "GB31231214",
+   "name": "Upper Naden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.0,
+   "core_ha": 1.4,
+   "lat": 53.65158,
+   "lon": -2.22585
+  },
+  {
+   "wb_id": "GB31231229",
+   "name": "Middle Naden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 8.0,
+   "core_ha": 2.8,
+   "lat": 53.6475,
+   "lon": -2.22308
+  },
+  {
+   "wb_id": "GB31231260",
+   "name": "Greenbooth Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 22.9,
+   "core_ha": 11.2,
+   "lat": 53.63778,
+   "lon": -2.21807
+  },
+  {
+   "wb_id": "GB31231264",
+   "name": "Delph Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 29.1,
+   "core_ha": 18.4,
+   "lat": 53.63593,
+   "lon": -2.45436
+  },
+  {
+   "wb_id": "GB31231266",
+   "name": "Yarrow Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 25.0,
+   "core_ha": 15.3,
+   "lat": 53.63587,
+   "lon": -2.56773
+  },
+  {
+   "wb_id": "GB31231267",
+   "name": "Ashworth Moor Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 23.7,
+   "core_ha": 15.1,
+   "lat": 53.63761,
+   "lon": -2.26042
+  },
+  {
+   "wb_id": "GB31231288",
+   "name": "Rivington Reservoirs",
+   "hydromorph": "heavily modified",
+   "area_ha": 105.9,
+   "core_ha": 68.7,
+   "lat": 53.61523,
+   "lon": -2.56739
+  },
+  {
+   "wb_id": "GB31231312",
+   "name": "Springs Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 10.0,
+   "core_ha": 4.7,
+   "lat": 53.6279,
+   "lon": -2.47077
+  },
+  {
+   "wb_id": "GB31231314",
+   "name": "Dingle Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 7.2,
+   "core_ha": 2.8,
+   "lat": 53.62739,
+   "lon": -2.46538
+  },
+  {
+   "wb_id": "GB31231393",
+   "name": "Piethorne Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 16.1,
+   "core_ha": 8.3,
+   "lat": 53.60977,
+   "lon": -2.05504
+  },
+  {
+   "wb_id": "GB31231398",
+   "name": "Ogden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 12.5,
+   "core_ha": 6.1,
+   "lat": 53.60831,
+   "lon": -2.0735
+  },
+  {
+   "wb_id": "GB31231399",
+   "name": "Kitcliffe Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.1,
+   "core_ha": 1.4,
+   "lat": 53.60894,
+   "lon": -2.06206
+  },
+  {
+   "wb_id": "GB31231404",
+   "name": "Readycon Dean Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.9,
+   "core_ha": 1.0,
+   "lat": 53.60752,
+   "lon": -2.01984
+  },
+  {
+   "wb_id": "GB31231435",
+   "name": "Rooden Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 8.9,
+   "core_ha": 4.3,
+   "lat": 53.60297,
+   "lon": -2.04553
+  },
+  {
+   "wb_id": "GB31231482",
+   "name": "Dowry Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 8.8,
+   "core_ha": 2.6,
+   "lat": 53.59702,
+   "lon": -2.02436
+  },
+  {
+   "wb_id": "GB31231496",
+   "name": "Worthington Reservoir",
+   "hydromorph": "artificial",
+   "area_ha": 12.9,
+   "core_ha": 3.5,
+   "lat": 53.58975,
+   "lon": -2.63324
+  },
+  {
+   "wb_id": "GB31231508",
+   "name": "New Years Bridge Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.0,
+   "core_ha": 0.9,
+   "lat": 53.5921,
+   "lon": -2.02531
+  },
+  {
+   "wb_id": "GB31231531",
+   "name": "Upper and Lower Castleshaw Reservoirs",
+   "hydromorph": "heavily modified",
+   "area_ha": 12.5,
+   "core_ha": 6.0,
+   "lat": 53.58707,
+   "lon": -2.00561
+  },
+  {
+   "wb_id": "GB31231778",
+   "name": "Greenfield Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 4.9,
+   "core_ha": 1.2,
+   "lat": 53.54506,
+   "lon": -1.95772
+  },
+  {
+   "wb_id": "GB31231791",
+   "name": "Yeoman Hey Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 11.2,
+   "core_ha": 4.0,
+   "lat": 53.54064,
+   "lon": -1.96922
+  },
+  {
+   "wb_id": "GB31231829",
+   "name": "Dovestone Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 36.2,
+   "core_ha": 21.9,
+   "lat": 53.53098,
+   "lon": -1.9769
+  },
+  {
+   "wb_id": "GB31231942",
+   "name": "Chew Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 17.0,
+   "core_ha": 7.5,
+   "lat": 53.51465,
+   "lon": -1.9445
+  },
+  {
+   "wb_id": "GB31232065",
+   "name": "Woodhead Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 49.6,
+   "core_ha": 28.4,
+   "lat": 53.49376,
+   "lon": -1.8706
+  },
+  {
+   "wb_id": "GB31232066",
+   "name": "Higher Swineshaw Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 10.8,
+   "core_ha": 5.4,
+   "lat": 53.49436,
+   "lon": -1.99338
+  },
+  {
+   "wb_id": "GB31232085",
+   "name": "Pennington Flash",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 69.9,
+   "core_ha": 46.4,
+   "lat": 53.48714,
+   "lon": -2.54931
+  },
+  {
+   "wb_id": "GB31232094",
+   "name": "Lower Swineshaw Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.3,
+   "core_ha": 1.3,
+   "lat": 53.48914,
+   "lon": -1.99532
+  },
+  {
+   "wb_id": "GB31232111",
+   "name": "Torside Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 62.0,
+   "core_ha": 39.1,
+   "lat": 53.48446,
+   "lon": -1.90066
+  },
+  {
+   "wb_id": "GB31232112",
+   "name": "Walkerwood Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 10.9,
+   "core_ha": 4.6,
+   "lat": 53.48784,
+   "lon": -2.01873
+  },
+  {
+   "wb_id": "GB31232136",
+   "name": "Rhodeswood Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 22.1,
+   "core_ha": 9.7,
+   "lat": 53.48058,
+   "lon": -1.93237
+  },
+  {
+   "wb_id": "GB31232150",
+   "name": "Valehouse Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 46.8,
+   "core_ha": 23.4,
+   "lat": 53.4759,
+   "lon": -1.94667
+  },
+  {
+   "wb_id": "GB31232166",
+   "name": "Arnfield Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 16.9,
+   "core_ha": 9.0,
+   "lat": 53.47286,
+   "lon": -1.9813
+  },
+  {
+   "wb_id": "GB31232499",
+   "name": "Kinder Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 17.7,
+   "core_ha": 6.9,
+   "lat": 53.39053,
+   "lon": -1.91559
+  },
+  {
+   "wb_id": "GB31232650",
+   "name": "Rostherne Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 49.7,
+   "core_ha": 36.2,
+   "lat": 53.35493,
+   "lon": -2.38625
+  },
+  {
+   "wb_id": "GB31232665",
+   "name": "Appleton Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 6.9,
+   "core_ha": 2.5,
+   "lat": 53.35343,
+   "lon": -2.60039
+  },
+  {
+   "wb_id": "GB31232729",
+   "name": "Little Mere",
+   "hydromorph": "heavily modified",
+   "area_ha": 3.5,
+   "core_ha": 0.5,
+   "lat": 53.33752,
+   "lon": -2.40109
+  },
+  {
+   "wb_id": "GB31232744",
+   "name": "The Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 15.8,
+   "core_ha": 7.8,
+   "lat": 53.33259,
+   "lon": -2.40251
+  },
+  {
+   "wb_id": "GB31232787",
+   "name": "Melchett Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 9.7,
+   "core_ha": 4.1,
+   "lat": 53.32627,
+   "lon": -2.37729
+  },
+  {
+   "wb_id": "GB31232793",
+   "name": "Toddbrook Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 15.2,
+   "core_ha": 5.5,
+   "lat": 53.32507,
+   "lon": -1.9936
+  },
+  {
+   "wb_id": "GB31232804",
+   "name": "Tatton Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 34.4,
+   "core_ha": 18.4,
+   "lat": 53.31625,
+   "lon": -2.36855
+  },
+  {
+   "wb_id": "GB31232950",
+   "name": "Fernilee Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 33.6,
+   "core_ha": 16.1,
+   "lat": 53.28881,
+   "lon": -1.98005
+  },
+  {
+   "wb_id": "GB31232960",
+   "name": "Tabley Mere",
+   "hydromorph": "heavily modified",
+   "area_ha": 20.7,
+   "core_ha": 6.4,
+   "lat": 53.28727,
+   "lon": -2.4179
+  },
+  {
+   "wb_id": "GB31233043",
+   "name": "Errwood Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 31.7,
+   "core_ha": 18.2,
+   "lat": 53.27444,
+   "lon": -1.97959
+  },
+  {
+   "wb_id": "GB31233063",
+   "name": "Lamaload Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 17.0,
+   "core_ha": 6.6,
+   "lat": 53.27199,
+   "lon": -2.04245
+  },
+  {
+   "wb_id": "GB31233210",
+   "name": "Hatch Mere",
+   "hydromorph": "heavily modified",
+   "area_ha": 4.7,
+   "core_ha": 1.5,
+   "lat": 53.24447,
+   "lon": -2.67127
+  },
+  {
+   "wb_id": "GB31233247",
+   "name": "Trentabank Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 9.5,
+   "core_ha": 3.4,
+   "lat": 53.23894,
+   "lon": -2.05744
+  },
+  {
+   "wb_id": "GB31233250",
+   "name": "Ridgegate Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 9.8,
+   "core_ha": 3.3,
+   "lat": 53.23939,
+   "lon": -2.07012
+  },
+  {
+   "wb_id": "GB31233344",
+   "name": "Petty Pool",
+   "hydromorph": "heavily modified",
+   "area_ha": 11.5,
+   "core_ha": 5.0,
+   "lat": 53.22627,
+   "lon": -2.5729
+  },
+  {
+   "wb_id": "GB31233474",
+   "name": "Oakmere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 19.2,
+   "core_ha": 9.3,
+   "lat": 53.20526,
+   "lon": -2.63892
+  },
+  {
+   "wb_id": "GB31234162",
+   "name": "Chapel Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 6.4,
+   "core_ha": 2.6,
+   "lat": 53.06205,
+   "lon": -2.68763
+  },
+  {
+   "wb_id": "GB31234328",
+   "name": "Bar Mere",
+   "hydromorph": "heavily modified",
+   "area_ha": 9.5,
+   "core_ha": 4.1,
+   "lat": 53.026,
+   "lon": -2.69211
+  },
+  {
+   "wb_id": "GB31234330",
+   "name": "Betley Mere",
+   "hydromorph": "heavily modified",
+   "area_ha": 7.5,
+   "core_ha": 2.4,
+   "lat": 53.02811,
+   "lon": -2.37507
+  },
+  {
+   "wb_id": "GB31234438",
+   "name": "Quoisley Big Mere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 4.0,
+   "core_ha": 1.0,
+   "lat": 53.00523,
+   "lon": -2.67753
+  },
+  {
+   "wb_id": "GB31234480",
+   "name": "Combermere",
+   "hydromorph": "not designated artificial or heavily modified",
+   "area_ha": 43.7,
+   "core_ha": 22.4,
+   "lat": 52.9959,
+   "lon": -2.6174
+  },
+  {
+   "wb_id": "GB31234545",
+   "name": "Oss Mere",
+   "hydromorph": "heavily modified",
+   "area_ha": 10.3,
+   "core_ha": 4.4,
+   "lat": 52.99052,
+   "lon": -2.64811
+  },
+  {
+   "wb_id": "GB31247004",
+   "name": "Bollinhurst Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.8,
+   "core_ha": 1.5,
+   "lat": 53.34885,
+   "lon": -2.03944
+  },
+  {
+   "wb_id": "GB31247005",
+   "name": "Horse Coppice Reservoir",
+   "hydromorph": "heavily modified",
+   "area_ha": 5.1,
+   "core_ha": 0.4,
+   "lat": 53.34953,
+   "lon": -2.04788
+  },
+  {
+   "wb_id": "GB31247007",
+   "name": "Windermere (N Basin)",
+   "hydromorph": "heavily modified",
+   "area_ha": 866.6,
+   "core_ha": 734.9,
+   "lat": 54.38671,
+   "lon": -2.93845
+  },
+  {
+   "wb_id": "GB31247008",
+   "name": "Windermere (S Basin)",
+   "hydromorph": "heavily modified",
+   "area_ha": 607.8,
+   "core_ha": 490.3,
+   "lat": 54.31426,
+   "lon": -2.95236
+  }
+ ],
+ "places": [
+  {
+   "id": "bw-ukf2208-09701",
+   "name": "Rutland Water Whitwell Creek",
+   "lat": 52.66351,
+   "lon": -0.63186,
+   "wfd_lake": "GB30536479",
+   "wfd_name": "Rutland Water",
+   "core_ha_within_1km": 133.53,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-ukf2208-09702",
+   "name": "Rutland Water Sykes Lane",
+   "lat": 52.66321,
+   "lon": -0.61314,
+   "wfd_lake": "GB30536479",
+   "wfd_name": "Rutland Water",
+   "core_ha_within_1km": 99.9,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-ukf1400-09750",
+   "name": "Colwick Country Park (West Lake)",
+   "lat": 52.94516,
+   "lon": -1.09815,
+   "wfd_lake": null,
+   "wfd_name": null,
+   "core_ha_within_1km": 0.0,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-ukk1302-11760",
+   "name": "Cotswold Country Park and Beach",
+   "lat": 51.66098,
+   "lon": -1.96091,
+   "wfd_lake": null,
+   "wfd_name": null,
+   "core_ha_within_1km": 0.0,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-uki1101-11910",
+   "name": "Hampstead Heath (Ladies Pond)",
+   "lat": 51.56672,
+   "lon": -0.16009,
+   "wfd_lake": null,
+   "wfd_name": null,
+   "core_ha_within_1km": 0.0,
+   "image_size_rule": false,
+   "qualifies": false
+  },
+  {
+   "id": "bw-uki1101-11920",
+   "name": "Hampstead Heath (Mens Pond)",
+   "lat": 51.56334,
+   "lon": -0.15662,
+   "wfd_lake": null,
+   "wfd_name": null,
+   "core_ha_within_1km": 0.0,
+   "image_size_rule": false,
+   "qualifies": false
+  },
+  {
+   "id": "bw-uki1101-11930",
+   "name": "Hampstead Heath (Mixed Pond)",
+   "lat": 51.56071,
+   "lon": -0.16625,
+   "wfd_lake": null,
+   "wfd_name": null,
+   "core_ha_within_1km": 0.0,
+   "image_size_rule": false,
+   "qualifies": false
+  },
+  {
+   "id": "bw-uki1106-11940",
+   "name": "The Serpentine - Hyde Park",
+   "lat": 51.50491,
+   "lon": -0.16907,
+   "wfd_lake": null,
+   "wfd_name": null,
+   "core_ha_within_1km": 0.0,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-ukj2310-11945",
+   "name": "Frensham Great Pond",
+   "lat": 51.15731,
+   "lon": -0.7918,
+   "wfd_lake": "GB30644031",
+   "wfd_name": "Frensham Great Pond",
+   "core_ha_within_1km": 18.14,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-ukk1100-36050",
+   "name": "Henleaze Lake",
+   "lat": 51.49462,
+   "lon": -2.60571,
+   "wfd_lake": null,
+   "wfd_name": null,
+   "core_ha_within_1km": 0.0,
+   "image_size_rule": false,
+   "qualifies": false
+  },
+  {
+   "id": "bw-ukd1203-45625",
+   "name": "Windermere, Lakeside YMCA",
+   "lat": 54.3004,
+   "lon": -2.96146,
+   "wfd_lake": "GB31247008",
+   "wfd_name": "Windermere (S Basin)",
+   "core_ha_within_1km": 87.71,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-ukd1203-45650",
+   "name": "Windermere, Millerground Landing",
+   "lat": 54.38071,
+   "lon": -2.92254,
+   "wfd_lake": "GB31247007",
+   "wfd_name": "Windermere (N Basin)",
+   "core_ha_within_1km": 125.66,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-ukd1203-45675",
+   "name": "Windermere, Rayrigg Meadow",
+   "lat": 54.37816,
+   "lon": -2.9225,
+   "wfd_lake": "GB31247007",
+   "wfd_name": "Windermere (N Basin)",
+   "core_ha_within_1km": 138.43,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-ukd1203-45700",
+   "name": "Windermere, Fellfoot",
+   "lat": 54.27452,
+   "lon": -2.95377,
+   "wfd_lake": "GB31247008",
+   "wfd_name": "Windermere (S Basin)",
+   "core_ha_within_1km": 14.88,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-ukd1230-45725",
+   "name": "Coniston Water, Brown Howe",
+   "lat": 54.31134,
+   "lon": -3.09122,
+   "wfd_lake": "GB31229321",
+   "wfd_name": "Coniston Water",
+   "core_ha_within_1km": 62.15,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-ukd1230-45750",
+   "name": "Coniston Water, Boating Centre",
+   "lat": 54.36396,
+   "lon": -3.06608,
+   "wfd_lake": "GB31229321",
+   "wfd_name": "Coniston Water",
+   "core_ha_within_1km": 74.17,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-ukd1230-45775",
+   "name": "Coniston Water, Monk Coniston",
+   "lat": 54.37179,
+   "lon": -3.05435,
+   "wfd_lake": "GB31229321",
+   "wfd_name": "Coniston Water",
+   "core_ha_within_1km": 23.92,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "bw-ukd1101-45800",
+   "name": "Derwent Water at Crow Park",
+   "lat": 54.59499,
+   "lon": -3.14218,
+   "wfd_lake": "GB31228965",
+   "wfd_name": "Derwent Water",
+   "core_ha_within_1km": 82.26,
+   "image_size_rule": true,
+   "qualifies": true
+  },
+  {
+   "id": "semerwater",
+   "name": "Semerwater",
+   "lat": 54.279,
+   "lon": -2.133,
+   "wfd_lake": "GB30429479",
+   "wfd_name": "Semer Water",
+   "core_ha_within_1km": 18.46,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "ullswater-glenridding",
+   "name": "Ullswater, Glenridding",
+   "lat": 54.544,
+   "lon": -2.948,
+   "wfd_lake": "GB30228955",
+   "wfd_name": "Ullswater",
+   "core_ha_within_1km": 57.59,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "ullswater-pooley-bridge",
+   "name": "Ullswater, Pooley Bridge",
+   "lat": 54.61,
+   "lon": -2.816,
+   "wfd_lake": "GB30228955",
+   "wfd_name": "Ullswater",
+   "core_ha_within_1km": 12.8,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "brothers-water",
+   "name": "Brothers Water",
+   "lat": 54.50759,
+   "lon": -2.92391,
+   "wfd_lake": "GB30229116",
+   "wfd_name": "Brothers Water",
+   "core_ha_within_1km": 11.62,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "buttermere",
+   "name": "Buttermere",
+   "lat": 54.539,
+   "lon": -3.268,
+   "wfd_lake": "GB31229052",
+   "wfd_name": "Buttermere",
+   "core_ha_within_1km": 39.64,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "crummock-water",
+   "name": "Crummock Water",
+   "lat": 54.558,
+   "lon": -3.302,
+   "wfd_lake": "GB31229000",
+   "wfd_name": "Crummock Water",
+   "core_ha_within_1km": 120.7,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "loweswater",
+   "name": "Loweswater",
+   "lat": 54.58336,
+   "lon": -3.35492,
+   "wfd_lake": "GB31228986",
+   "wfd_name": "Loweswater",
+   "core_ha_within_1km": 44.07,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "bassenthwaite",
+   "name": "Bassenthwaite Lake",
+   "lat": 54.6531,
+   "lon": -3.21357,
+   "wfd_lake": "GB31228847",
+   "wfd_name": "Bassenthwaite Lake",
+   "core_ha_within_1km": 139.15,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "wastwater",
+   "name": "Wastwater",
+   "lat": 54.439,
+   "lon": -3.296,
+   "wfd_lake": "GB31229183",
+   "wfd_name": "Wast Water",
+   "core_ha_within_1km": 110.93,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "grasmere",
+   "name": "Grasmere (lake)",
+   "lat": 54.45,
+   "lon": -3.02,
+   "wfd_lake": "GB31229184",
+   "wfd_name": "Grasmere",
+   "core_ha_within_1km": 40.12,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "rydal-water",
+   "name": "Rydal Water",
+   "lat": 54.447,
+   "lon": -2.989,
+   "wfd_lake": "GB31229197",
+   "wfd_name": "Rydal Water",
+   "core_ha_within_1km": 17.34,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "loughrigg-tarn",
+   "name": "Loughrigg Tarn",
+   "lat": 54.4306,
+   "lon": -3.0117,
+   "wfd_lake": "GB31229222",
+   "wfd_name": "Elter Water",
+   "core_ha_within_1km": 1.74,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "derwent-water-calfclose",
+   "name": "Derwent Water, Calfclose Bay",
+   "lat": 54.586,
+   "lon": -3.133,
+   "wfd_lake": "GB31228965",
+   "wfd_name": "Derwent Water",
+   "core_ha_within_1km": 93.84,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "elter-water",
+   "name": "Elter Water",
+   "lat": 54.43,
+   "lon": -3.033,
+   "wfd_lake": "GB31229222",
+   "wfd_name": "Elter Water",
+   "core_ha_within_1km": 3.66,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "blea-tarn",
+   "name": "Blea Tarn, Langdale",
+   "lat": 54.4306,
+   "lon": -3.0914,
+   "wfd_lake": null,
+   "wfd_name": null,
+   "core_ha_within_1km": 0.0,
+   "image_size_rule": null,
+   "qualifies": false
+  },
+  {
+   "id": "hatchmere",
+   "name": "Hatchmere, Delamere",
+   "lat": 53.245,
+   "lon": -2.672,
+   "wfd_lake": "GB31233210",
+   "wfd_name": "Hatch Mere",
+   "core_ha_within_1km": 1.46,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "carding-mill-reservoir",
+   "name": "Carding Mill Valley Reservoir, Long Mynd",
+   "lat": 52.54602,
+   "lon": -2.83282,
+   "wfd_lake": null,
+   "wfd_name": null,
+   "core_ha_within_1km": 0.0,
+   "image_size_rule": null,
+   "qualifies": false
+  },
+  {
+   "id": "osm-ullswater-sandwick",
+   "name": "Ullswater, near Sandwick",
+   "lat": 54.57432,
+   "lon": -2.91114,
+   "wfd_lake": "GB30228955",
+   "wfd_name": "Ullswater",
+   "core_ha_within_1km": 122.55,
+   "image_size_rule": null,
+   "qualifies": true
+  },
+  {
+   "id": "osm-windermere-waterhead",
+   "name": "Windermere, Waterhead, Ambleside",
+   "lat": 54.41897,
+   "lon": -2.96235,
+   "wfd_lake": "GB31247007",
+   "wfd_name": "Windermere (N Basin)",
+   "core_ha_within_1km": 87.5,
+   "image_size_rule": null,
+   "qualifies": true
+  }
+ ]
+}

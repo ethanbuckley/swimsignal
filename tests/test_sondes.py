@@ -55,7 +55,7 @@ def test_parse_takes_each_property_latest_usable_reading_and_the_day_of_ammonium
     ]
     got, dropped = sd.parse(readings, [BOXTED, BURES, TURB_ONLY], NOW)
     by = {s.station_id: s for s in got}
-    assert set(by) == {"E06651A", "E02254A"}       # a station with no ammonium measure is not listed
+    assert set(by) == {"E06651A", "E02254A", "E99999A"}   # a turbidity-only station is listed (v1.1), for the cloudiness
     b = by["E06651A"]
     assert (b.river, b.place, b.where) == ("Stour", "Boxtedmill", "at Boxtedmill")
     assert b.readings["ammonium"].value == 1.89 and b.readings["ammonium"].quality == "Unchecked"
@@ -64,6 +64,7 @@ def test_parse_takes_each_property_latest_usable_reading_and_the_day_of_ammonium
     assert b.readings["turbidity"].value == 4.38              # the negative one is dropped, the older good one kept
     assert [v for _, v in b.series] == [1.95, 2.00, 1.89]     # oldest first, the suspect and the old one out
     assert by["E02254A"].readings == {}                       # listed, quiet: the page says so
+    assert "ammonium" not in by["E99999A"].measures            # and never the tile's: sondes.nearest_on_river(need=...)
     assert dropped == {"unknown measure": 1, "out of range": 1, "flagged by the EA": 1, "too old": 1}
     assert b.url == "https://environment.data.gov.uk/hydrology/station/E06651A"
 
@@ -163,3 +164,144 @@ def test_an_ea_that_does_not_answer_leaves_the_build_standing():
 @pytest.mark.parametrize("prop", sd.PROPS)
 def test_each_property_is_its_fifteen_minute_measure(prop):
     assert prop.suffix.split("-")[1:3] == ["i", "subdaily"] and prop.lo < prop.hi
+
+
+# ------------------------------------------------------------------------------------------- river cloudiness (v1.1)
+# docs/SONDE-READINGS-CONTRACT-v1.md, version 1.1; docs/BROWN-WATER-2026-12.md's observation after its forecast failed.
+
+def test_a_turbidity_only_station_is_listed_with_its_measures_and_its_day_of_turbidity():
+    readings = [_reading("E99999A", "turb-i-subdaily-ntu", h, v) for h, v in ((4.0, 3.0), (2.5, 40.0), (1.5, 5.0),
+                                                                                (0.5, 6.0))]
+    got, _ = sd.parse(readings, [BOXTED, TURB_ONLY], NOW)
+    by = {s.station_id: s for s in got}
+    assert by["E99999A"].measures == {"turbidity"} and by["E06651A"].measures == {"ammonium", "dissolved-oxygen",
+                                                                                  "turbidity"}
+    assert [v for _, v in by["E99999A"].turbidity] == [3.0, 40.0, 5.0, 6.0]
+    # now: the median of the readings in the 3 h to the latest (40, 5, 6), so one fouled reading does not decide it
+    now = sd.turbidity_now(by["E99999A"])
+    assert now.value == 6.0 and now.observed_at == "2026-11-13T14:50:00Z" and now.quality == "Unchecked"
+
+
+def test_the_tile_takes_only_ammonium_stations_and_the_cloudiness_any_turbidity_station():
+    amm = sd.Sonde("A", "A", "Stour", "A", "at A", 51.95, 0.89, measures=frozenset({"ammonium", "turbidity"}))
+    turb = sd.Sonde("T", "T", "Stour", "T", "at T", 51.95, 0.89, measures=frozenset({"turbidity"}))
+    rel = {"A": ("upstream", 9.0), "T": ("upstream", 3.0)}
+    pick = lambda need: sd.nearest_on_river([amm, turb], 51.95, 0.89, "River Stour", lambda s: rel[s.station_id],
+                                            need=need)
+    assert pick("ammonium")[0].station_id == "A"
+    assert pick("turbidity")[0].station_id == "T"
+    rel["T"] = ("downstream", 1.3)       # the tile's rule: never further downstream than at the spot
+    assert pick("turbidity")[0].station_id == "A"
+
+
+def test_a_makers_name_in_the_label_is_not_the_river():
+    ludlow = _station("E06567A", "TEME_LUDLOW_FLUIDION_K_202502", 52.37, -2.72)
+    got, _ = sd.parse([], [ludlow], NOW)
+    assert (got[0].river, got[0].place) == ("Teme", "Ludlow")
+
+
+def test_usual_is_one_request_of_daily_medians_before_the_readings_window():
+    calls = []
+
+    def day(d, vals, sid="E06141A", quality="Unchecked"):
+        return [{"measure": {"@id": HYD + f"measures/{sid}-turb-i-subdaily-ntu"}, "dateTime": f"2026-11-{d:02d}T{h:02d}:00:00",
+                 "value": v, "quality": quality} for h, v in enumerate(vals)]
+
+    items = [x for d in range(1, 13) for x in day(d, [2.0, 3.0, 100.0] if d == 1 else [3.0, 4.0, 5.0])]
+    items += day(13, [900.0, 900.0, 900.0], quality="Suspect")            # the EA's own word: not used
+    items += day(14, [-5.0])                                              # a fault, not the water
+    items += [x for d in range(1, 10) for x in day(d, [1.0], sid="E00001A")]   # nine days: too few for a usual
+
+    def get(url, params):
+        calls.append((url, params))
+        return items
+
+    usual, n = sd.fetch_usual(["E06141A", "E00001A", "E06141A"], "2026-12-06", get=get)
+    assert n == 1 and len(calls) == 1
+    url, params = calls[0]
+    assert url == sd.READINGS
+    assert [v for k, v in params if k == "measure"] == ["E00001A-turb-i-subdaily-ntu", "E06141A-turb-i-subdaily-ntu"]
+    assert ("mineq-date", "2026-11-06") in params and ("max-date", "2026-12-06") in params
+    assert usual == {"E06141A": (4.0, 12)}     # daily medians 3.0 once and 4.0 eleven times; E00001A has 9 days
+
+
+def test_usual_asks_once_per_thirty_sondes():
+    calls = []
+    sd.fetch_usual([f"S{i:03d}" for i in range(61)], "2026-12-06", get=lambda u, p: calls.append(p) or [])
+    assert [sum(1 for k, _ in p if k == "measure") for p in calls] == [30, 30, 1]
+
+
+@pytest.mark.parametrize("now,usual,word", [
+    (24.0, 4.0, "cloudier"),     # 6 times usual and 20 NTU above
+    (13.9, 4.0, "usual"),        # over twice usual but under 10 NTU above: small rivers swing in single figures
+    (14.0, 4.0, "cloudier"),
+    (60.0, 55.0, "usual"),       # 5 NTU above a cloudy river's usual is not twice it
+    (1.0, 4.0, "clearer"),
+    (1.5, 3.0, "usual"),         # half of usual but only 1.5 NTU below
+    (4.0, 4.0, "usual"),
+])
+def test_the_word_against_the_sensors_own_usual(now, usual, word):
+    assert sd.clarity_word(now, usual) == word
+
+
+def test_attach_gives_each_river_spot_its_turbidity_sonde_and_one_more_request():
+    bs = _build_site()
+    t = sd.Sonde("E99999A", "STOUR_SOMEWHERE_E_202601", "Stour", "Somewhere", "at Somewhere", 51.95, 0.89,
+                 readings={"turbidity": sd.Reading(30.0, "2026-11-13T15:00:00Z", 0.33, "Unchecked")},
+                 measures=frozenset({"turbidity"}), turbidity=(("2026-11-13T15:00:00Z", 30.0),))
+    quiet = sd.Sonde("E88888A", "COLNE_QUIET_E_202601", "Colne", "Quiet", "at Quiet", 51.95, 0.89,
+                     measures=frozenset({"turbidity"}))
+    asked = []
+
+    def usual(ids, since):
+        asked.append((ids, since))
+        return {"E99999A": (4.0, 30), "E88888A": (2.0, 12)}, 1
+
+    spots = [{"id": f"r{i}", "name": f"River {i}", "kind": "river", "river": "River Stour", "lat": 51.95, "lon": 0.89}
+             for i in range(5)]
+    spots += [{"id": "colne", "name": "Colne", "kind": "river", "river": "River Colne", "lat": 51.95, "lon": 0.89},
+              {"id": "lake", "name": "A lake", "kind": "lake", "river": "Stour", "lat": 51.95, "lon": 0.89}]
+    doc = bs.attach_sondes(spots, fetch=lambda now: sd.Fetched([t, quiet], 2, 1, "2026-11-12"),
+                           relate=lambda r, x: ("upstream", 3.04), now=NOW, usual=usual)
+    assert asked == [(["E88888A", "E99999A"], "2026-11-12")]            # one call for every sonde that serves a spot
+    assert doc["fetch"]["requests"] == 3 and doc["fetch"]["usual_requests"] == 1
+    assert "sonde" not in spots[0]                                      # no ammonium: no tile
+    c = spots[0]["clarity"]
+    assert c == {"station_id": "E99999A", "station": "Somewhere", "river": "Stour",
+                 "url": "https://environment.data.gov.uk/hydrology/station/E99999A", "direction": "upstream",
+                 "river_km": 3.0, "ntu": 30.0, "observed_at": "2026-11-13T15:00:00Z", "age_hours": 0.33,
+                 "quality": "Unchecked", "usual_ntu": 4.0, "usual_days": 30, "word": "cloudier"}
+    q = spots[5]["clarity"]
+    assert q["word"] is None and q["ntu"] is None and q["usual_ntu"] == 2.0   # quiet today: the page says so
+    assert "clarity" not in spots[-1]
+    assert doc["coverage"]["with_turbidity_sonde"] == 6 and doc["coverage"]["with_clarity_word"] == 5
+    assert doc["coverage"]["turbidity_only_sondes"] == 2
+    assert "not a bacteria test" in doc["claim"]["clarity_wording"] and "safe" not in doc["claim"]["clarity_wording"]
+    assert doc["version"] == "1.1.0" and doc["rules"]["clarity"]["usual_days"] == 30
+
+
+def test_no_usual_means_no_word_and_the_build_stands():
+    bs = _build_site()
+    t = sd.Sonde("E99999A", "X", "Stour", "Somewhere", "at Somewhere", 51.95, 0.89,
+                 readings={"turbidity": sd.Reading(30.0, "2026-11-13T15:00:00Z", 0.33, "Unchecked")},
+                 measures=frozenset({"turbidity"}))
+
+    def usual(ids, since):
+        raise httpx.ConnectError("refused")
+
+    spots = [{"id": "r", "name": "River", "kind": "river", "river": "River Stour", "lat": 51.95, "lon": 0.89}]
+    doc = bs.attach_sondes(spots, fetch=lambda now: sd.Fetched([t], 2, 1, "2026-11-12"),
+                           relate=lambda r, x: ("upstream", 3.0), now=NOW, usual=usual)
+    assert doc["status"] == "ok" and "refused" in doc["fetch"]["usual_error"]
+    assert spots[0]["clarity"]["word"] is None and spots[0]["clarity"]["ntu"] == 30.0
+
+
+def test_no_turbidity_sonde_no_extra_request():
+    bs = _build_site()
+    spots = [{"id": "r", "name": "River", "kind": "river", "river": "River Stour", "lat": 51.95, "lon": 0.89}]
+
+    def usual(ids, since):
+        raise AssertionError("asked with nothing to ask for")
+
+    doc = bs.attach_sondes(spots, fetch=lambda now: sd.Fetched([], 2, 0, "2026-11-12"), now=NOW, usual=usual)
+    assert doc["fetch"]["requests"] == 2 and doc["clarity"] == []

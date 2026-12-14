@@ -1,6 +1,9 @@
 """C1 at issue time on English beaches (docs/COASTAL-C1-SHADOW-2027.md): one logged row per coastal bathing water per
 local day, May to September, with C1's over-500 chance from the forecast service's rain, C0's and R's, and every input.
-A shadow: nothing here reaches the site. Written by the site's builds (build_site.py, after the coastal directory)."""
+A shadow: nothing here reaches the site. Written by the site's builds (build_site.py, after the coastal directory).
+
+C1E is the same log for the enterococci model (docs/COASTAL-C1E-SHADOW-2027.md): its own table, frozen file and line
+(over 185), from the same rain and the same day's rule. It fetches nothing of its own."""
 
 from __future__ import annotations
 
@@ -26,18 +29,28 @@ FIRST_HOUR = 6           # the first build of the day at or after 06:00 local wr
 MAX_AGE_H, MIN_COVER = 30.0, 0.9
 CELLS_PER_BUILD = 20     # English beaches' own budget in the directory fetch, May to September
 TZ = "Europe/London"
+C1 = {"table": TABLE, "rule": RULE, "file": FROZEN, "sha": FROZEN_SHA256, "line": "over_500", "count": "ecoli"}
+C1E = {"table": "shadow_coastal_c1e_v1", "rule": "coastal-c1e-shadow-2027",
+       "file": FROZEN.with_name("c1e_frozen.v1.json"),
+       "sha": "2a350fab5c789e0504e21355e47460726f8b4b0567bac184209cd0a2ad7a417c", "line": "over_185",
+       "count": "enterococci"}
 COLUMNS = ("issued_at", "issue_day", "site_id", "lat", "lon", "month", "rain_24h", "rain_72h", "rain_cell_lat",
            "rain_cell_lon", "rain_km", "rain_fetched_at", "last_ecoli", "last_taken_at", "site_rate", "p_c1",
            "p_c0", "p_r", "fallback", "rule", "model_sha", "version")
 
 
-def frozen() -> dict | None:
+def columns(spec: dict = C1) -> tuple:
+    """The table's columns: C1's, with the last count named for the spec's determinand."""
+    return tuple(f'last_{spec["count"]}' if c == "last_ecoli" else c for c in COLUMNS)
+
+
+def frozen(spec: dict = C1) -> dict | None:
     try:
-        raw = FROZEN.read_bytes()
+        raw = spec["file"].read_bytes()
     except OSError:
         return None
-    if hashlib.sha256(raw).hexdigest() != FROZEN_SHA256:
-        log.warning("C1 shadow off: %s is not the frozen file", FROZEN.name)
+    if hashlib.sha256(raw).hexdigest() != spec["sha"]:
+        log.warning("%s off: %s is not the frozen file", spec["rule"], spec["file"].name)
         return None
     return json.loads(raw)
 
@@ -90,9 +103,11 @@ def rain_at(cache_dir: Path, lat: float, lon: float, noon: pd.Timestamp, now: pd
     return best
 
 
-def figures(doc: dict, site_id: str, month: int, last: float | None, r24: float | None, r72: float | None) -> dict:
-    """C1, C0 and R's over-500 chance for one row, as C1's code (scripts/coastal_c1/c1.py, design and predict)."""
-    tab, mods = doc["site_tables"]["over_500"], doc["models"]["over_500"]
+def figures(doc: dict, site_id: str, month: int, last: float | None, r24: float | None, r72: float | None,
+            line: str = "over_500") -> dict:
+    """C1, C0 and R's chance of a count over the line for one row, as C1's code (scripts/coastal_c1/c1.py, design and
+    predict)."""
+    tab, mods = doc["site_tables"][line], doc["models"][line]
     s = tab["sites"].get(site_id) or {"k": 0, "n": 0}
     rate = (s["k"] + tab["m"] * tab["p0"]) / (s["n"] + tab["m"])
     p = min(max(rate, 1e-6), 1 - 1e-6)
@@ -109,7 +124,7 @@ def figures(doc: dict, site_id: str, month: int, last: float | None, r24: float 
 
 
 def rows_for(snapshot: dict, points: dict, now: pd.Timestamp, cache_dir: Path, done: set, version: str | None,
-             doc: dict) -> list[tuple]:
+             doc: dict, spec: dict = C1) -> list[tuple]:
     """The day's rows for sites with none yet today (`done`), or [] out of season or before FIRST_HOUR."""
     now = pd.Timestamp(now).tz_convert(TZ)
     if now.month not in MONTHS or now.hour < FIRST_HOUR:
@@ -125,25 +140,26 @@ def rows_for(snapshot: dict, points: dict, now: pd.Timestamp, cache_dir: Path, d
         last, last_t = None, None
         if smp.get("state") == "ok" and smp.get("taken_at"):
             t = pd.Timestamp(smp["taken_at"]).tz_convert(TZ)
-            v = (smp.get("ecoli") or {}).get("value")
+            v = (smp.get(spec["count"]) or {}).get("value")
             if t.year == now.year and t < now and v is not None:
                 last, last_t = float(v), t
         rain = rain_at(cache_dir, lat, lon, noon, now)
         r24, r72, ca, cb, km, fetched = rain if rain else (None, None, None, None, None, None)
-        f = figures(doc, sid, now.month, last, r24, r72)
+        f = figures(doc, sid, now.month, last, r24, r72, spec["line"])
         rows.append((now, day, sid, lat, lon, now.month, r24, r72, ca, cb, None if km is None else round(km, 2), fetched,
                      last, last_t, f["site_rate"], f["p_c1"], f["p_c0"], f["p_r"], None if f["p_c1"] is not None else "C0",
-                     RULE, FROZEN_SHA256[:16], version))
+                     spec["rule"], spec["sha"][:16], version))
     return rows
 
 
 def log_day(snapshot: dict | None, points: dict | None, now, cache_dir: Path | None = None, version: str | None = None,
-            path=None) -> dict:
-    """Append today's rows to TABLE (the state database) for sites not yet logged today. Returns the build's health
-    entry. Never raises."""
+            path=None, spec: dict = C1) -> dict:
+    """Append today's rows to the spec's table (the state database) for sites not yet logged today. Returns the
+    build's health entry. Never raises."""
+    table = spec["table"]
     from dipcast.forecast_log import _LOCK, _conn, append_rows
     out = {"rows": 0, "with_c1": 0}
-    doc = frozen()
+    doc = frozen(spec)
     if not snapshot or doc is None or not in_season(now):
         return {**out, "state": "off" if doc is None else "out of season" if snapshot else "no snapshot"}
     try:
@@ -151,19 +167,20 @@ def log_day(snapshot: dict | None, points: dict | None, now, cache_dir: Path | N
             con = _conn(path)
             try:
                 con.execute(f"""
-                    CREATE TABLE IF NOT EXISTS {TABLE} (
+                    CREATE TABLE IF NOT EXISTS {table} (
                         issued_at TIMESTAMPTZ, issue_day DATE, site_id VARCHAR, lat DOUBLE, lon DOUBLE, month INTEGER,
                         rain_24h DOUBLE, rain_72h DOUBLE, rain_cell_lat DOUBLE, rain_cell_lon DOUBLE, rain_km DOUBLE,
-                        rain_fetched_at TIMESTAMPTZ, last_ecoli DOUBLE, last_taken_at TIMESTAMPTZ, site_rate DOUBLE,
+                        rain_fetched_at TIMESTAMPTZ, last_{spec["count"]} DOUBLE, last_taken_at TIMESTAMPTZ, site_rate DOUBLE,
                         p_c1 DOUBLE, p_c0 DOUBLE, p_r DOUBLE, fallback VARCHAR, rule VARCHAR, model_sha VARCHAR,
                         version VARCHAR)""")
                 day = pd.Timestamp(now).tz_convert(TZ).date()
-                done = {r[0] for r in con.execute(f"SELECT DISTINCT site_id FROM {TABLE} WHERE issue_day = ?", [day]).fetchall()}
-                rows = rows_for(snapshot, points or {}, now, Path(cache_dir or config.CACHE / "rain"), done, version, doc)
-                append_rows(con, TABLE, COLUMNS, rows)
+                done = {r[0] for r in con.execute(f"SELECT DISTINCT site_id FROM {table} WHERE issue_day = ?", [day]).fetchall()}
+                rows = rows_for(snapshot, points or {}, now, Path(cache_dir or config.CACHE / "rain"), done, version, doc,
+                                spec)
+                append_rows(con, table, columns(spec), rows)
             finally:
                 con.close()
         return {"state": "ok", "rows": len(rows), "with_c1": sum(r[15] is not None for r in rows), "already": len(done)}
     except Exception as e:  # noqa: BLE001 - a shadow must never fail the build
-        log.warning("C1 shadow log failed: %s", e)
+        log.warning("%s log failed: %s", spec["rule"], e)
         return {**out, "state": "error", "error": str(e) or type(e).__name__}

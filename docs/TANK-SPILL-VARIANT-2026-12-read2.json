@@ -1,0 +1,282 @@
+{
+ "statement_commit": "b36cd0ff",
+ "frozen": {
+  "a_flat": -0.15601375512581683
+ },
+ "inputs": {
+  "Northumbrian Water": "5d9ca39aa228bdbe7764e8b5f707fb0dd68ad0f7d9f3ef3805e26807f2643c63",
+  "Wessex Water": "bb9a759dd789cc4d8dc1e52669cd613b05a5bd66045fd69ed9bdd17487635bf8",
+  "annual_returns": "9f8604f9bbea29b993deadaf70ca92ae9a08050aaa717a731c58e8269db45065",
+  "frozen": "974d5e97ffbac7f79e64abbf29ec7b1e9cf35a5534fc5b515eb5e9da4c53d323"
+ },
+ "summary": {
+  "tanks": {
+   "rows": 7367,
+   "overflows": 34,
+   "spill_days": 263,
+   "brier_production": 0.030997893278726707,
+   "brier_tank_v1": 0.0317594009188975,
+   "brier_tank_v0": 0.0308749244816057,
+   "log_production": 0.12430950552891554,
+   "log_tank_v1": 0.13438305725659497,
+   "ratio_production": 1.0611894510843343,
+   "ratio_tank_v1": 1.1410931469280012,
+   "ratio_tank_v0": 1.2015183488228807
+  },
+  "others": {
+   "rows": 34750,
+   "overflows": 141,
+   "spill_days": 1375,
+   "brier_production": 0.03270704140910125,
+   "brier_tank_v1": 0.03270704140910125,
+   "brier_tank_v0": 0.03270704140910125,
+   "log_production": 0.1223125820973615,
+   "log_tank_v1": 0.1223125820973615,
+   "ratio_production": 1.4330710525477754,
+   "ratio_tank_v1": 1.4330710525477754,
+   "ratio_tank_v0": 1.4330710525477754
+  },
+  "all": {
+   "rows": 42117,
+   "overflows": 174,
+   "spill_days": 1638,
+   "brier_production": 0.03240808150510834,
+   "brier_tank_v1": 0.03254128251147485,
+   "brier_tank_v0": 0.032386572111552527,
+   "log_production": 0.12266187893522408,
+   "log_tank_v1": 0.12442391933643533,
+   "ratio_production": 1.35673184651819,
+   "ratio_tank_v1": 1.37651842701041,
+   "ratio_tank_v0": 1.3900585805490986
+  }
+ },
+ "tank_v0_vs_production_overflows": {
+  "diff": -0.00012296879712100486,
+  "lo": -0.0004358180353759682,
+  "hi": 0.00022001676673686995,
+  "old": 0.0309978932787267,
+  "new": 0.030874924481605698,
+  "gain_share": 0.003967004983703074,
+  "clusters": 34
+ },
+ "tank_v0_vs_production_weeks": {
+  "diff": -0.000122968797121001,
+  "lo": -0.0004603014918069145,
+  "hi": 0.00028848684182937955,
+  "old": 0.0309978932787267,
+  "new": 0.0308749244816057,
+  "gain_share": 0.00396700498370295,
+  "clusters": 41
+ },
+ "tank_v1_vs_production_overflows": {
+  "diff": 0.0007615076401707987,
+  "lo": -0.0001346834308322617,
+  "hi": 0.0020496750125208094,
+  "old": 0.0309978932787267,
+  "new": 0.0317594009188975,
+  "gain_share": -0.02456643209019007,
+  "clusters": 34
+ },
+ "by_company_season": {
+  "Northumbrian Water|2022": {
+   "summary": {
+    "tanks": {
+     "rows": 139,
+     "overflows": 1,
+     "spill_days": 14,
+     "brier_production": 0.09636145775504523,
+     "brier_tank_v1": 0.09601900146985938,
+     "brier_tank_v0": 0.09690920767554882,
+     "log_production": 0.4763999844674063,
+     "log_tank_v1": 0.4931326665037277,
+     "ratio_production": 19.915907442343993,
+     "ratio_tank_v1": 20.487329283244367,
+     "ratio_tank_v0": 23.104520350743364
+    },
+    "others": {
+     "rows": 973,
+     "overflows": 7,
+     "spill_days": 64,
+     "brier_production": 0.0553319095148716,
+     "brier_tank_v1": 0.0553319095148716,
+     "brier_tank_v0": 0.0553319095148716,
+     "log_production": 0.20919632132053176,
+     "log_tank_v1": 0.20919632132053176,
+     "ratio_production": 2.7912158223116417,
+     "ratio_tank_v1": 2.7912158223116417,
+     "ratio_tank_v0": 2.7912158223116417
+    },
+    "all": {
+     "rows": 1112,
+     "overflows": 8,
+     "spill_days": 78,
+     "brier_production": 0.060460603044893306,
+     "brier_tank_v1": 0.060417796009245066,
+     "brier_tank_v0": 0.060529071784956257,
+     "log_production": 0.24259677921389106,
+     "log_tank_v1": 0.24468836446843123,
+     "ratio_production": 3.300604906535099,
+     "ratio_tank_v1": 3.303345548912175,
+     "ratio_tank_v0": 3.3142103212103127
+    }
+   }
+  },
+  "Northumbrian Water|2023": {
+   "summary": {
+    "tanks": {
+     "rows": 139,
+     "overflows": 1,
+     "spill_days": 5,
+     "brier_production": 0.029186126916924175,
+     "brier_tank_v1": 0.026880209290585495,
+     "brier_tank_v0": 0.02942977386080272,
+     "log_production": 0.1187008207346239,
+     "log_tank_v1": 0.11134809870207858,
+     "ratio_production": 1.095711503947527,
+     "ratio_tank_v1": 0.8727366970228662,
+     "ratio_tank_v0": 1.2506928479331394
+    },
+    "others": {
+     "rows": 834,
+     "overflows": 6,
+     "spill_days": 78,
+     "brier_production": 0.06544430572354878,
+     "brier_tank_v1": 0.06544430572354878,
+     "brier_tank_v0": 0.06544430572354878,
+     "log_production": 0.2155321441074373,
+     "log_tank_v1": 0.2155321441074373,
+     "ratio_production": 1.679945444653667,
+     "ratio_tank_v1": 1.679945444653667,
+     "ratio_tank_v0": 1.679945444653667
+    },
+    "all": {
+     "rows": 973,
+     "overflows": 7,
+     "spill_days": 83,
+     "brier_production": 0.06026456589403099,
+     "brier_tank_v1": 0.05993514909026832,
+     "brier_tank_v0": 0.06029937260029935,
+     "log_production": 0.2016990979113211,
+     "log_tank_v1": 0.2006487090495289,
+     "ratio_production": 1.6276640405339036,
+     "ratio_tank_v1": 1.5912825638637678,
+     "ratio_tank_v0": 1.645915463992843
+    }
+   }
+  },
+  "Wessex Water|2022": {
+   "summary": {
+    "tanks": {
+     "rows": 2919,
+     "overflows": 21,
+     "spill_days": 30,
+     "brier_production": 0.012005376997114176,
+     "brier_tank_v1": 0.011359040797873782,
+     "brier_tank_v0": 0.011599027797212919,
+     "log_production": 0.06642153186287046,
+     "log_tank_v1": 0.06795241687723327,
+     "ratio_production": 0.5800262123369947,
+     "ratio_tank_v1": 0.8122643126885218,
+     "ratio_tank_v0": 0.6650721098551322
+    },
+    "others": {
+     "rows": 14734,
+     "overflows": 106,
+     "spill_days": 425,
+     "brier_production": 0.02593060957296351,
+     "brier_tank_v1": 0.02593060957296351,
+     "brier_tank_v0": 0.02593060957296351,
+     "log_production": 0.10175796776024171,
+     "log_tank_v1": 0.10175796776024171,
+     "ratio_production": 1.7928688943308062,
+     "ratio_tank_v1": 1.7928688943308062,
+     "ratio_tank_v0": 1.7928688943308062
+    },
+    "all": {
+     "rows": 17653,
+     "overflows": 127,
+     "spill_days": 455,
+     "brier_production": 0.023628012060421495,
+     "brier_tank_v1": 0.023521137570783317,
+     "brier_tank_v0": 0.023560820460437823,
+     "log_production": 0.09591493505280237,
+     "log_tank_v1": 0.09616807351974425,
+     "ratio_production": 1.5756373117140094,
+     "ratio_tank_v1": 1.6606807361862674,
+     "ratio_tank_v0": 1.612570938450039
+    }
+   },
+   "tank_v0_vs_production_overflows": {
+    "diff": -0.0004063491999012577,
+    "lo": -0.0005695692942738851,
+    "hi": -0.0002516372512156319,
+    "old": 0.012005376997114176,
+    "new": 0.011599027797212919,
+    "gain_share": 0.0338472669370512,
+    "clusters": 21
+   }
+  },
+  "Wessex Water|2023": {
+   "summary": {
+    "tanks": {
+     "rows": 4170,
+     "overflows": 30,
+     "spill_days": 214,
+     "brier_production": 0.04217426140537161,
+     "brier_tank_v1": 0.04406030603952578,
+     "brier_tank_v0": 0.04221508107490931,
+     "log_production": 0.15328169395700714,
+     "log_tank_v1": 0.1696940171657276,
+     "ratio_production": 1.121316459945905,
+     "ratio_tank_v1": 1.1435625077256772,
+     "ratio_tank_v0": 1.2649392071110137
+    },
+    "others": {
+     "rows": 18209,
+     "overflows": 131,
+     "spill_days": 808,
+     "brier_production": 0.035481881958746464,
+     "brier_tank_v1": 0.035481881958746464,
+     "brier_tank_v0": 0.035481881958746464,
+     "log_production": 0.1300323192966901,
+     "log_tank_v1": 0.1300323192966901,
+     "ratio_production": 1.2372362110250272,
+     "ratio_tank_v1": 1.2372362110250272,
+     "ratio_tank_v0": 1.2372362110250272
+    },
+    "all": {
+     "rows": 22379,
+     "overflows": 161,
+     "spill_days": 1022,
+     "brier_production": 0.03672890918482569,
+     "brier_tank_v1": 0.037080346073177395,
+     "brier_tank_v0": 0.03673651533442898,
+     "log_production": 0.13436450091041377,
+     "log_tank_v1": 0.13742269778160393,
+     "ratio_production": 1.2110215650502998,
+     "ratio_tank_v1": 1.216372703406563,
+     "ratio_tank_v0": 1.242936131247067
+    }
+   },
+   "tank_v0_vs_production_overflows": {
+    "diff": 4.08196695377192e-05,
+    "lo": -0.0004769309011078538,
+    "hi": 0.0005715510959624978,
+    "old": 0.0421742614053716,
+    "new": 0.042215081074909316,
+    "gain_share": -0.0009678810766919592,
+    "clusters": 30
+   }
+  }
+ },
+ "minimum_data": true,
+ "conditions": {
+  "1_better_at_tanks": false,
+  "2_weeks": false,
+  "3_no_company_season_against": true,
+  "4_calibration": false
+ },
+ "verdict": "fail",
+ "inputs_unchanged": true,
+ "fetches": 0
+}

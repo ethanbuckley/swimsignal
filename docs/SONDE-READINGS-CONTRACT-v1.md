@@ -125,8 +125,107 @@ can say it has gone quiet.
   not the lake's water, so this version shows none. A version for lakes needs its own rule (an inflow whose mouth is
   near the spot, say) and its own words, which are Ethan's to decide.
 - **Turbidity-only stations** (11 active on 13 November) are not shown. They would need their own sentence: turbidity
-  rises with any rain.
+  rises with any rain. *Done in version 1.1, below.*
 - **No history is kept.** Each build writes the latest; nothing is logged for later scoring. A research use would need
   its own protocol (#403's gate stays as written).
 - **Not checked:** Safari, a screen reader, 320 px, and a build run on GitHub's runners (the EA gateway refused some
   runner requests before, `water_temperature._get`). Fail-soft covers a refusal; it was not seen here.
+
+## Version 1.1, 7 December 2026: the river's cloudiness
+
+The observation [BROWN-WATER](BROWN-WATER-2026-12.md) names after its forecast reads failed: today's turbidity at the
+sondes near river spots, dated, in the conditions, with no forecast. Register rows BROWN-WATER and research expansion
+rank 9 (`docs/RESEARCH-RECOVERY-2026-10.md`). Everything in version 1.0 stands unless this section changes it.
+
+**Which sonde a spot gets.** Version 1.0's rule, word for word, with one change to rule 6: for the cloudiness, any
+active station with a turbidity measure counts, turbidity-only stations included (`nearest_on_river(..., need=
+"turbidity")`). So: a river spot; the same river by name; joined along the network on the same side of the tidal limit;
+upstream at most 20 km along the river, or within 0.25 km either way; the nearest. The ammonium tile keeps rule 6 as it
+was. "A short distance downstream" stays 0.25 km: water further down has passed the spot.
+
+**A label fix that changes who gets the tile.** Two sondes' labels end with the instrument maker's name
+(`TEME_LUDLOW_FLUIDION_K_202502`, `SEVERN_SHREWSBURY_FLUIDION_K_202505`), which `parse_label` read as the river "Ludlow"
+at the place "Fluidion". They matched no spot. The word is now dropped before parsing (`sondes.MAKERS`). Both sit at a
+spot (River Teme in Ludlow, 0.1 km; River Severn in Shrewsbury, 0.0 km), so both pages now get the ammonium tile under
+version 1.0's rule, which on 7 December says the sensor sent nothing in the last day (neither has sent turbidity since
+at least 1 October). Neither gets a cloudiness line until it reads again (no usual, below).
+
+**Usual, and the word.**
+
+- *Now* is the median of the sonde's turbidity readings in the 3 hours to its latest, timed as the latest. One fouled
+  reading does not decide it.
+- *Usual* is the median of the sonde's daily medians over the 30 days before the readings request's first day (so the
+  two windows never overlap), from at least 10 days with a usable reading. The same plausible range and the same EA
+  quality labels are dropped as for the latest readings. It is this sonde's own recent water, not a season's: in
+  December it is a December usual.
+- *Cloudier than usual*: now at least 2 times usual and at least 10 NTU above it. This is the relative line
+  BROWN-WATER's diagnosis tried on development rows (twice the 30 days' median and 10 NTU above it). There it was
+  scored as a forecast target and found weak; here it only names a reading.
+- *Clearer than usual*: now at most half of usual and at least 2 NTU below it.
+- *About as cloudy as usual*: anything between.
+- The build gives the word (`clarity_word`). The page counts the reading's age again when it is read and shows the word
+  only while the reading is under 24 hours old (`flows.MAX_READING_AGE_H`, the river level's rule).
+
+**Requests: one more a build.**
+
+| Request | Parameters | 7 Dec 2026 |
+|---|---|---|
+| usual | `measure` once for each sonde that serves a spot (`<station>-turb-i-subdaily-ntu`), `mineq-date` 30 days before the readings' first day, `max-date` that day (exclusive), `_limit` 100,000 | 4 sondes, 1 request |
+
+- One request for up to 30 sondes (30 × 30 days × 96 readings = 86,400, inside the limit), so one a build in practice;
+  none when no sonde serves a spot. A refusal is tried once more, as before. The build's sonde requests go from 2
+  (at most 4) to 3 (at most 6). The EA Hydrology API takes `measure` more than once as "any of these" (checked
+  7 December 2026: two sondes' 30 days in one answer, 995 readings).
+- **Measured on a real run**, 7 December 2026 at about 23:20 UTC, the build's own function over the live site's 141
+  spots (93 river), scratch `DIPCAST_ROOT` and `DIPCAST_STATE`, the main checkout's river network read only (its hash
+  checked before and after): `fetch.requests` = **3**, `fetch.usual_requests` = 1. Building this sent 16 requests in
+  all: 3 by hand (the turbidity station list, two `measure` checks), four runs of the step (2, 3, 3 and 3: the first
+  without the river network on the path, the last two after the label fix and after the usual was asked for every
+  serving sonde) and one coverage check (2).
+- No Open-Meteo call.
+- **Fail soft.** If the usual request fails, `fetch.usual_error` says why, the health warns, every spot keeps its
+  sonde and reading but no word, and the page says nothing about cloudiness. Never a wrong word.
+
+**What it may and may not say.**
+
+- **May say:** one of the three words "for this river today", the sensor's place on the river ("EA sensor 7.5 km
+  upstream" or "at the spot") and the reading's time; or "no current reading" with when it last read.
+- **Says every time it gives a word:** "Not a bacteria test."
+- **May not say or do:** that the river will run muddy, or any word about a later day; a level, colour or advice from
+  the reading; that clear water is clean, low risk or fit to swim in; that cloudy water is sewage. No reading enters the
+  forecast, the level, the alerts or any other file.
+
+**Fields added.**
+
+| Field | Meaning |
+|---|---|
+| `version` | `"1.1.0"` |
+| `rules.clarity` | `usual_days` (30), `min_usual_days` (10), `now_window_h` (3), `cloudier` ([2, 10]: times and NTU), `clearer` ([0.5, 2]), and the rule in words |
+| `claim.clarity_wording` | the sentence for the page's fold and the data page |
+| `fetch.usual_requests`, `fetch.usual_error` | the usual request's count (retries included) and any error; `fetch.requests` includes them |
+| `coverage` | adds `with_turbidity_sonde`, `with_clarity_word`, `turbidity_sondes_listed`, `turbidity_only_sondes`. `sondes_listed` still counts stations with an ammonium measure |
+| `clarity[]` | `spot_id`, `name`, `clarity` |
+| `clarity` (also on the spot, in `spots-lite.json`) | `station_id`, `station`, `river`, `url`, `direction`, `river_km`, `ntu` (now, as above), `observed_at` (UTC), `age_hours` at the build, `quality`, `usual_ntu`, `usual_days`, `word` (`cloudier`, `usual`, `clearer`, or null with no reading or no usual) |
+
+**Coverage, 7 December 2026, the real run.**
+
+- 145 active stations measure turbidity; 11 of them measure no ammonium. 33 are within 10 km in a straight line of a
+  river spot on today's 93 (`docs/RESEARCH-EXPANSION-2026-12.md` counted 22; its method is not recorded there).
+- **4 of 93 river spots get a turbidity sonde**; the 11 turbidity-only stations add none.
+  - River Tame, Dosthill: Lea Marston (`E06141A`), 7.5 km upstream. 3.5 NTU at 22:01 UTC, usual 3.99 over 30 days:
+    "About as cloudy as usual".
+  - River Stour, Dedham: Boxted Mill (`E06651A`), 7.4 km upstream. No turbidity in the last day; usual 1.69 over 12
+    days: "No current reading".
+  - River Teme in Ludlow and River Severn in Shrewsbury: the Fluidion sondes at the spot, quiet; no usual, no line.
+- Why the other 29 near sondes do not: on another river by name (the Cherwell at Oxford's Thames spots, the Rhee by
+  the Cam, the Sheaf and Don by the Rivelin, the Gowy by Chester's Dee, and others); downstream (Respryn Bridge's
+  Restormel sonde 1.3 km, which reads turbidity; Friars Meadow's Bures Mill 10.9 km; Dedham's Cattawade 6.0 km;
+  Chilbolton's Houghton 11.4 km); tidal (Ham and Kingston's five Thames sondes).
+
+**Not done, and what would change it.**
+
+- **Respryn Bridge.** Its sonde is 1.3 km downstream and reads turbidity. Clarity changes less over a kilometre than
+  ammonium below an outfall, but a downstream allowance reverses version 1.0's rule and is Ethan's decision. A rule
+  for it would need the tributaries between the two checked on the network.
+- **No history is kept**, as before: the usual is asked for again each build.
+- **Not checked:** Safari, a screen reader, a build on GitHub's runners (fail-soft covers a refusal).

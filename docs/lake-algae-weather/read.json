@@ -1,0 +1,86 @@
+{
+ "rows": 672,
+ "dropped_no_weather": 0,
+ "events": 180,
+ "water_bodies_with_event": 10,
+ "enough": true,
+ "rate": 0.26785714285714285,
+ "B": 0.0037113756606078894,
+ "brier": {
+  "R1": 0.14394995845303665,
+  "R2": 0.13136896387198616,
+  "W1": 0.13352152789970137,
+  "W": 0.12569193641564325
+ },
+ "auc": {
+  "R1": 0.8397131887985546,
+  "R2": 0.8507113821138211,
+  "W1": 0.865548780487805,
+  "W": 0.8664916440831075
+ },
+ "mean_pred": {
+  "R1": 0.22025236967993966,
+  "R2": 0.23995598990099357,
+  "W1": 0.22331768525691967,
+  "W": 0.24158686550886777
+ },
+ "W_vs_R2": {
+  "gain": 0.005677027456342909,
+  "ci95": [
+   0.001369556291834094,
+   0.00991715268923019
+  ],
+  "by_season": {
+   "2025": 0.006063459537868965,
+   "2026": 0.005271745029376523
+  },
+  "by_water_body": {
+   "Colwick Country Park, West Lake": -0.009856954537004775,
+   "Coniston Water": 0.0007397489638095722,
+   "Cotswold Country Park lake": -0.0016941907991141203,
+   "Derwent Water": 0.0002865667894354439,
+   "Frensham Great Pond": 0.028799284086792776,
+   "Hampstead Heath Ladies Pond": 0.01496436667749279,
+   "Hampstead Heath Men's Pond": -0.006921657729980268,
+   "Hampstead Heath Mixed Pond": 0.015559516218110414,
+   "Henleaze Lake": -0.0006733649959455488,
+   "Rutland Water": 0.00767563670067925,
+   "The Serpentine": 0.014084854533671864,
+   "Windermere": 0.007355785297471565
+  },
+  "calibration_ratio": 0.901924297899773
+ },
+ "W1_vs_R1": {
+  "gain": 0.010428430553335283,
+  "ci95": [
+   0.004188648090720945,
+   0.017401149582508792
+  ],
+  "by_season": {
+   "2025": 0.009444950293705623,
+   "2026": 0.011459885459776165
+  },
+  "by_water_body": {
+   "Colwick Country Park, West Lake": -0.008746425403377889,
+   "Coniston Water": 0.0010853561443366008,
+   "Cotswold Country Park lake": 0.00047699442242624124,
+   "Derwent Water": 0.00025629311299402613,
+   "Frensham Great Pond": 0.05101925393111428,
+   "Hampstead Heath Ladies Pond": 0.028574591879038658,
+   "Hampstead Heath Men's Pond": -0.002835107959941685,
+   "Hampstead Heath Mixed Pond": 0.020620683161946762,
+   "Henleaze Lake": -0.0009745980961482453,
+   "Rutland Water": 0.016133029050368397,
+   "The Serpentine": 0.021559503684119463,
+   "Windermere": 0.01170592770769624
+  },
+  "calibration_ratio": 0.8337193582925001
+ },
+ "conditions": {
+  "C1_gain_at_least_B_and_lower_end_above_0": true,
+  "C2_gain_above_0_in_each_read_season": true,
+  "C3_calibration_ratio_0.75_to_1.33": true
+ },
+ "verdict": "passes",
+ "frozen_sha256": "ad14b6bee6d04c75d34a8ba8dc18aa27699f49f2352593af121069ece15408e1"
+}

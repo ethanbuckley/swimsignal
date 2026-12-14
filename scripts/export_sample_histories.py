@@ -6,6 +6,9 @@ Off CI, by hand, from a home connection (NRW's bathing-water service refuses Git
     uv run python scripts/export_sample_histories.py fetch ireland --raw <dir>
     uv run python scripts/export_sample_histories.py fetch wales --raw data/raw/nrw_sample_history \\
         --wqa <dir with NRW's Water Quality Archive zips: Wye and Carmarthen Bay and the Gower, 2020s and 2010s>
+    # Northern Ireland (4 Dec 2026): DAERA's list and its ten yearly results pages, 11 requests, cap 14
+    uv run python scripts/export_sample_histories.py fetch northern_ireland --raw data/raw/daera_sample_history
+    uv run python scripts/export_sample_histories.py export northern_ireland --raw data/raw/daera_sample_history
     # 2. export: the versioned file the site reads, from those raw answers only (no request)
     uv run python scripts/export_sample_histories.py export ireland --raw <dir>
     uv run python scripts/export_sample_histories.py export wales --raw data/raw/nrw_sample_history \\
@@ -49,7 +52,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("export_sample_histories")
 
-CAPS = {"ireland": 16, "wales": 6, "wales_all": 130}
+CAPS = {"ireland": 16, "wales": 6, "wales_all": 130, "northern_ireland": 14}
 PACE_S = 2.0
 EPA_PER_PAGE = 5000
 NRW_ALL_PAGE = 1000   # asked for; the service serves at most its own limit (wales.PAGE says 200)
@@ -95,6 +98,18 @@ def fetch_ireland(raw: Path) -> None:
             pages = -(-first["count"] // EPA_PER_PAGE)
             for p in range(2, pages + 1):
                 led.get(c, url, {"page": p, "per_page": EPA_PER_PAGE}, f"{kind}_p{p}.json")
+
+
+def fetch_northern_ireland(raw: Path) -> None:
+    """DAERA's list of bathing waters (its public layer) and its yearly results pages, 2017 to 2026: 11 requests.
+    Sized 4 Dec 2026: the pages for 2017 to 2026 answer 200 and those for 2014 to 2016 answer 404, so 2017 is the first."""
+    from dipcast import northern_ireland as ni
+    led = Ledger(raw, CAPS["northern_ireland"])
+    with httpx.Client(headers={"User-Agent": config.USER_AGENT}, follow_redirects=True) as c:
+        led.get(c, ni.LAYER, {"where": "1=1", "outFields": ni.FIELDS, "returnGeometry": "true", "outSR": "4326", "f": "json"},
+                "layer.json")
+        for year in sh.DAERA_YEARS:
+            led.get(c, sh.DAERA_RESULTS.format(year), {}, f"results_{year}.html.gz")
 
 
 def fetch_wales(raw: Path, wqa: Path) -> None:
@@ -163,7 +178,7 @@ def fetch_wales_all(raw: Path, first_year: int = 2012, last_year: int = 2026) ->
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("step", choices=("size", "fetch", "export"))
-    ap.add_argument("nation", choices=("ireland", "wales", "wales_all"))
+    ap.add_argument("nation", choices=("ireland", "wales", "wales_all", "northern_ireland"))
     ap.add_argument("--raw", type=Path, required=True)
     ap.add_argument("--wqa", type=Path)
     ap.add_argument("--raw-all", type=Path, help="Wales: the wales_all fetch (every water); without it, the two river waters only")
@@ -186,12 +201,16 @@ def main() -> None:
             return
         if any(a.raw.iterdir()):
             sys.exit(f"{a.raw} is not empty: fetch into a new directory")
-        fetch_ireland(a.raw) if a.nation == "ireland" else fetch_wales(a.raw, a.wqa)
+        if a.nation == "northern_ireland":
+            fetch_northern_ireland(a.raw)
+        else:
+            fetch_ireland(a.raw) if a.nation == "ireland" else fetch_wales(a.raw, a.wqa)
         return
     if a.nation == "wales_all":
         sys.exit("export wales reads both raw directories: export wales --raw data/raw/nrw_sample_history "
                  "--raw-all data/raw/nrw_sample_history_all")
-    doc = sh.export_ireland(a.raw) if a.nation == "ireland" else sh.export_wales(a.raw, a.raw_all)
+    doc = (sh.export_northern_ireland(a.raw) if a.nation == "northern_ireland"
+           else sh.export_ireland(a.raw) if a.nation == "ireland" else sh.export_wales(a.raw, a.raw_all))
     out = a.out or sh.FILES[a.nation]
     text = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     out.write_text(text + "\n")

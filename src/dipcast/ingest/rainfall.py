@@ -468,6 +468,19 @@ def reset_fallbacks() -> None:
     _ens.clear()
 
 
+def forget_failed(cells: list[tuple[float, float]]) -> None:
+    """Let fetch_forecast ask for these cells again in this process. A cell whose request failed is otherwise served
+    from the cache without a request for FORECAST_TTL_S (_failed_at), so a caller's one deliberate retry
+    (build_site.directory_air) would ask for nothing."""
+    for c in cells:
+        _failed_at.pop(c, None)
+
+
+def taken_as_down(now: float | None = None) -> bool:
+    """Whether fetch_forecast is making no requests because OUTAGE_AFTER requests in a row failed."""
+    return (time.time() if now is None else now) < _outage["until"]
+
+
 def fallback_summary() -> dict | None:
     """The forecast cells this process did not get from Open-Meteo, None when there were none.
     `stale`: served from a cached forecast up to STALE_MAX_AGE_S old (the oldest `oldest_stale_h`

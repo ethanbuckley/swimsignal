@@ -241,7 +241,7 @@ def _pages(tmp_path):
 
 def test_with_reports_on_the_counts_and_every_section_are_published(tmp_path):
     before = _pages(tmp_path)
-    for anchor in (rv.DATA_ROW_BEFORE, rv.DATA_SECTION_BEFORE):   # a rewrite of the data page cannot drop the sections unnoticed
+    for anchor in (rv.DATA_ROW_BEFORE, rv.DATA_SECTION_BEFORE, rv.DATA_RAIL_BEFORE):   # a rewrite of the data page cannot drop the sections unnoticed
         assert anchor in before["data.html"], anchor
     assert rv.ILLNESS_HOLDS_BEFORE in rv.with_reviews(before["privacy.html"], "privacy.html")
     out = rv.write_reviews(tmp_path, URL, spot_ids=["wharfe-burnsall"], get=Worker([], illness=ILLNESS), cache=tmp_path / "cache")
@@ -258,6 +258,7 @@ def test_with_reports_on_the_counts_and_every_section_are_published(tmp_path):
     assert page.count('data-file="illness.json"') == 1 and page.count('id="illness-json"') == 1
     assert page.index('data-file="illness.json"') < page.index("</tbody></table></div>") and page.index('id="illness-json"') < page.index('id="credits"')
     assert 'privacy.html#illness' in page and '<td class="num">1 kB</td>' in page.split('data-file="illness.json"')[1].split("</tr>")[0]
+    assert page.count('<li><a href="#illness-json">illness.json</a></li>') == 1   # in the contents rail, before the credits
     # Once only.
     for name, html in (("privacy.html", privacy), ("terms.html", terms), ("data.html", page)):
         assert rv.with_illness(html, name, size=500) == html

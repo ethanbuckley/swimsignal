@@ -1,0 +1,97 @@
+{
+ "code_commit": "be1d04bb18d11d242b3bf9aae3954f150747eb36",
+ "comparator": {
+  "file": "data/research/coastal/c1_frozen.v1.json",
+  "sha256": "90b390ba251c5ddb48ac9783902dfa1480cf822261f0edfd7e4736c3d99515e6",
+  "use": "C0, C1 and the site tables, unchanged"
+ },
+ "features": [
+  "logit(site rate)",
+  "month 6",
+  "month 7",
+  "month 8",
+  "month 9",
+  "x_last1",
+  "x_last2",
+  "log1p(rain 24 h)",
+  "log1p(rain 72 h)"
+ ],
+ "fit_rows": {
+  "covered": 26742,
+  "over_500_covered": 458,
+  "rows": 32868,
+  "rows_at_a_beach_with_a_gauge": 29652,
+  "sites_covered": 360
+ },
+ "fit_years": [
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "frozen_at": "2026-12-08T00:11:50+00:00",
+ "gauges": {
+  "file": "data/research/coastal/c1f_gauges.v1.csv",
+  "max_km": 10.0,
+  "min_cover": 0.9,
+  "sha256": "15fc50ec2d44fc320c3cd8521c6975a14c9dc0340bfb95810d864e38c139ab2c",
+  "source": "Environment Agency Hydrology API, 15-minute rainfall totals (qualified)"
+ },
+ "models": {
+  "over_250": {
+   "C1G": [
+    -1.6846879705107731,
+    0.8191406006532916,
+    -0.17697147149963208,
+    0.45239467779213227,
+    0.8390454432664477,
+    0.7372483024802611,
+    0.4464389791116745,
+    -0.37526766184801685,
+    0.36151496642364367,
+    0.2016553072571585
+   ]
+  },
+  "over_500": {
+   "C1G": [
+    -2.038641536285379,
+    0.7950592037322601,
+    -0.3269662867582063,
+    0.33273323942358557,
+    0.5871087399150267,
+    0.5229334463089096,
+    0.5569609025657304,
+    -0.12322942211242327,
+    0.33387144048192025,
+    0.3433477639406316
+   ]
+  }
+ },
+ "months": [
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "samples": {
+  "file": "data/research/coastal/samples.parquet",
+  "sha256": "b26f3af80e3fc0dafe115db8104c0916a57469448e24b5fcbde84fa25dc58660"
+ },
+ "schema": "coastal-c1f-gauge-frozen",
+ "stage": "B",
+ "stage_a": {
+  "file": "data/research/coastal/c1f_frozen.v1.json",
+  "sha256": "5efa86b447f416151a708b8fd91559ac8457fab84a5c2f22aa2e9ebca1f18067"
+ },
+ "statement": "docs/COASTAL-C1F-STATEMENT-2026-12.md",
+ "version": 1,
+ "window": {
+  "ends": "06:00 Europe/London on the sample's day",
+  "hours": [
+   24,
+   72
+  ]
+ }
+}

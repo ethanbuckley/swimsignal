@@ -18,8 +18,14 @@ one a finish, each overflow in one of three groups:
 - `above`: how many the start's forecast counts that the finish's counts too. They are in both levels.
 
 A pair is left out, rather than guessed, where either spot is not placed on a river link, where its pin was moved
-to a main channel (PinLocation.adopted_main_channel), where the route crosses a lake, or where no route down joins them
-within MAX_KM. Overflows are the monitored storm overflows the forecast knows; unmonitored outfalls, farm and road
+to a main channel (PinLocation.adopted_main_channel; Ethan, 29 Oct 2026: keep refusing them as a paddle's ends), where
+the route crosses a lake, or where no route down joins them within MAX_KM.
+
+`river_below` in the lite file is the same walk without that one refusal: the listed river spots below a spot, with
+the km, where a pin moved to a main channel stands where the forecast traces from. It is for putting a river's places
+in order (the preview's waters and the places among the overflows upstream), not a paddle: an outing's finish reads
+`downstream` alone. A pin moved to a main channel stands on it where the side arm leaves, or at the nearest main
+channel link, so its km is from there, as the forecast's km to each overflow is. Overflows are the monitored storm overflows the forecast knows; unmonitored outfalls, farm and road
 runoff are in no group, and the page says so.
 """
 
@@ -37,10 +43,11 @@ MAX_KM = 50.0
 
 
 def _place(net, r):
-    """The spot's pin as forecast_point places it, or None where a stretch cannot start or end there."""
+    """The spot's pin as forecast_point places it, or None where it is not on a river link. A pin moved to a main
+    channel is returned: `walk` keeps it out of the paddles and in the river's order."""
     kind_hint, river_hint = spot_hints(r.kind, r.river)
     pin = locate_pin(net, float(r.lon), float(r.lat), kind_hint=kind_hint, river_hint=river_hint, name=r.name)
-    if pin.mode != "river" or pin.snap is None or pin.adopted_main_channel:
+    if pin.mode != "river" or pin.snap is None:
         return None
     return pin
 
@@ -143,11 +150,13 @@ def between(net, rt: dict, where: dict[str, tuple[str, float]], counted_a: set[s
             "above": len(counted_a & counted_b)}
 
 
-def stretches(net, spots, upstream: dict[str, list[dict]], overflows, max_km: float = MAX_KM) -> dict[str, list[dict]]:
-    """For each river spot (spots: the build's frame), the listed river spots downstream within max_km, nearest
-    first, each { to, km, route: [[site_id, km below the start]], side: [[site_id, km below the start where it
-    joins, or None]], above }. upstream: spot id -> every overflow its forecast counts; overflows: the forecast's
-    table (site_id, link_id, frac)."""
+def walk(net, spots, upstream: dict[str, list[dict]], overflows,
+         max_km: float = MAX_KM) -> tuple[dict[str, list[dict]], dict[str, list[list]]]:
+    """For each river spot (spots: the build's frame), (1) the paddles: the listed river spots downstream within
+    max_km, nearest first, each { to, km, route: [[site_id, km below the start]], side: [[site_id, km below the start
+    where it joins, or None]], above }, from and to pins as placed, never one moved to a main channel; (2) the river's
+    order: [[id, km]] to every listed river spot below within max_km, any pin. upstream: spot id -> every overflow its
+    forecast counts; overflows: the forecast's table (site_id, link_id, frac)."""
     rivers = spots[spots["kind"].astype(str).str.lower() == "river"]
     pins = {}
     for r in rivers.itertuples(index=False):
@@ -156,33 +165,46 @@ def stretches(net, spots, upstream: dict[str, list[dict]], overflows, max_km: fl
         except Exception as e:  # noqa: BLE001 - a finish must never sink the site
             log.warning("%s: not placed for a finish (%s)", r.name, e)
             p = None
-        if p is not None and upstream.get(r.id) is not None:
+        if p is not None:
             pins[r.id] = p
+    paddle = {i for i, p in pins.items() if not getattr(p, "adopted_main_channel", False) and upstream.get(i) is not None}
     where = {o.site_id: (o.link_id, float(o.frac)) for o in overflows.itertuples(index=False)
              if isinstance(o.link_id, str) and o.frac == o.frac}
     counted = {sid: {o["site_id"] for o in rows if o.get("site_id")} for sid, rows in upstream.items()}
     out: dict[str, list[dict]] = {}
+    below: dict[str, list[list]] = {}
     for a, pa in pins.items():
-        found = []
+        found, down = [], []
         for b, pb in pins.items():
             if b == a:
                 continue
             rt = route(net, pa, pb, max_km)
             if rt is None:
                 continue
-            found.append({"to": b, **between(net, rt, where, counted[a], counted[b])})
+            down.append([b, round(rt["m"] / 1000, 1)])
+            if a in paddle and b in paddle:
+                found.append({"to": b, **between(net, rt, where, counted[a], counted[b])})
         if found:
             out[a] = sorted(found, key=lambda x: (x["km"], x["to"]))
-    return out
+        if down:
+            below[a] = sorted(down, key=lambda x: (x[1], x[0]))
+    return out, below
+
+
+def stretches(net, spots, upstream: dict[str, list[dict]], overflows, max_km: float = MAX_KM) -> dict[str, list[dict]]:
+    """The paddles alone (`walk`'s first part)."""
+    return walk(net, spots, upstream, overflows, max_km)[0]
 
 
 def attach(results: list[dict], spots, upstream: dict[str, list[dict]], net, overflows) -> int:
-    """Each river spot's `downstream` ([[id, km]]) and `stretches` (module doc) into its result. Returns how many
-    spots have a finish to offer."""
-    found = stretches(net, spots, upstream, overflows)
+    """Each river spot's `downstream` ([[id, km]]) and `stretches` (module doc), and `river_below` ([[id, km]], the
+    river's order), into its result. Returns how many spots have a finish to offer."""
+    found, below = walk(net, spots, upstream, overflows)
     for s in results:
         st = found.get(s["id"])
         if st:
             s["downstream"] = [[x["to"], x["km"]] for x in st]
             s["stretches"] = st
+        if below.get(s["id"]):
+            s["river_below"] = below[s["id"]]
     return len(found)

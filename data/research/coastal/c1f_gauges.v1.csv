@@ -1,0 +1,364 @@
+site_id,station,label,km,opened,measure
+ukc1101-06000,5281537a-e4d8-44a7-953f-4ed7a9de7184,Hartlepool,4.18,1999-09-12,5281537a-e4d8-44a7-953f-4ed7a9de7184-rainfall-t-900-mm-qualified
+ukc1101-06100,5281537a-e4d8-44a7-953f-4ed7a9de7184,Hartlepool,4.77,1999-09-12,5281537a-e4d8-44a7-953f-4ed7a9de7184-rainfall-t-900-mm-qualified
+ukc1101-06200,5281537a-e4d8-44a7-953f-4ed7a9de7184,Hartlepool,6.16,1999-09-12,5281537a-e4d8-44a7-953f-4ed7a9de7184-rainfall-t-900-mm-qualified
+ukc1202-06300,6b5a92c7-5a5d-432e-a11c-ec5886bb103e,Marske,3.96,1999-04-18,6b5a92c7-5a5d-432e-a11c-ec5886bb103e-rainfall-t-900-mm-qualified
+ukc1202-06400,6b5a92c7-5a5d-432e-a11c-ec5886bb103e,Marske,3.0,1999-04-18,6b5a92c7-5a5d-432e-a11c-ec5886bb103e-rainfall-t-900-mm-qualified
+ukc1202-06500,6b5a92c7-5a5d-432e-a11c-ec5886bb103e,Marske,2.52,1999-04-18,6b5a92c7-5a5d-432e-a11c-ec5886bb103e-rainfall-t-900-mm-qualified
+ukc1202-06600,6b5a92c7-5a5d-432e-a11c-ec5886bb103e,Marske,1.14,1999-04-18,6b5a92c7-5a5d-432e-a11c-ec5886bb103e-rainfall-t-900-mm-qualified
+ukc1202-06650,6b5a92c7-5a5d-432e-a11c-ec5886bb103e,Marske,1.55,1999-04-18,6b5a92c7-5a5d-432e-a11c-ec5886bb103e-rainfall-t-900-mm-qualified
+ukc1202-06700,6b5a92c7-5a5d-432e-a11c-ec5886bb103e,Marske,4.64,1999-04-18,6b5a92c7-5a5d-432e-a11c-ec5886bb103e-rainfall-t-900-mm-qualified
+ukc1404-05700,9fcbf8c6-b643-4f58-a2be-8beff3eda295,North Dalton,3.35,1999-04-26,9fcbf8c6-b643-4f58-a2be-8beff3eda295-rainfall-t-900-mm-qualified
+ukc1404-05800,9fcbf8c6-b643-4f58-a2be-8beff3eda295,North Dalton,3.18,1999-04-26,9fcbf8c6-b643-4f58-a2be-8beff3eda295-rainfall-t-900-mm-qualified
+ukc1404-05900,5281537a-e4d8-44a7-953f-4ed7a9de7184,Hartlepool,4.39,1999-09-12,5281537a-e4d8-44a7-953f-4ed7a9de7184-rainfall-t-900-mm-qualified
+ukc2100-04220,97b2dffa-5e5f-4f9f-9e21-99440c30896f,Warkworth,3.64,1999-04-27,97b2dffa-5e5f-4f9f-9e21-99440c30896f-rainfall-t-900-mm-qualified
+ukc2101-04000,89dccfc2-cdf8-42b0-bad3-a5f231f70638,Seahouses,7.71,1999-05-12,89dccfc2-cdf8-42b0-bad3-a5f231f70638-rainfall-t-900-mm-qualified
+ukc2101-04200,97b2dffa-5e5f-4f9f-9e21-99440c30896f,Warkworth,2.4,1999-04-27,97b2dffa-5e5f-4f9f-9e21-99440c30896f-rainfall-t-900-mm-qualified
+ukc2101-04250,97b2dffa-5e5f-4f9f-9e21-99440c30896f,Warkworth,5.42,1999-04-27,97b2dffa-5e5f-4f9f-9e21-99440c30896f-rainfall-t-900-mm-qualified
+ukc2102-03600,759b6804-e1a1-43ec-973a-14b7d113c356,Berwick,2.82,1999-04-28,759b6804-e1a1-43ec-973a-14b7d113c356-rainfall-t-900-mm-qualified
+ukc2102-03700,89dccfc2-cdf8-42b0-bad3-a5f231f70638,Seahouses,5.16,1999-05-12,89dccfc2-cdf8-42b0-bad3-a5f231f70638-rainfall-t-900-mm-qualified
+ukc2102-03800,89dccfc2-cdf8-42b0-bad3-a5f231f70638,Seahouses,1.7,1999-05-12,89dccfc2-cdf8-42b0-bad3-a5f231f70638-rainfall-t-900-mm-qualified
+ukc2102-03900,89dccfc2-cdf8-42b0-bad3-a5f231f70638,Seahouses,3.62,1999-05-12,89dccfc2-cdf8-42b0-bad3-a5f231f70638-rainfall-t-900-mm-qualified
+ukc2103-04600,7be6ddf7-b0e9-4434-bdfe-29a228853d01,Blyth No 2,3.8,2008-05-20,7be6ddf7-b0e9-4434-bdfe-29a228853d01-rainfall-t-900-mm-qualified
+ukc2103-04700,6058218a-017c-468d-946f-7d728ee87b4f,Whitley Bay Marine,4.92,2007-05-01,6058218a-017c-468d-946f-7d728ee87b4f-rainfall-t-900-mm-qualified
+ukc2104-04280,97b2dffa-5e5f-4f9f-9e21-99440c30896f,Warkworth,7.28,1999-04-27,97b2dffa-5e5f-4f9f-9e21-99440c30896f-rainfall-t-900-mm-qualified
+ukc2104-04300,6199bd90-858e-48da-8c63-754a3e5a82f6,Newbiggin,7.35,1999-04-25,6199bd90-858e-48da-8c63-754a3e5a82f6-rainfall-t-900-mm-qualified
+ukc2106-04400,6199bd90-858e-48da-8c63-754a3e5a82f6,Newbiggin,1.27,1999-04-25,6199bd90-858e-48da-8c63-754a3e5a82f6-rainfall-t-900-mm-qualified
+ukc2106-04500,6199bd90-858e-48da-8c63-754a3e5a82f6,Newbiggin,0.62,1999-04-25,6199bd90-858e-48da-8c63-754a3e5a82f6-rainfall-t-900-mm-qualified
+ukc2203-04800,6058218a-017c-468d-946f-7d728ee87b4f,Whitley Bay Marine,0.29,2007-05-01,6058218a-017c-468d-946f-7d728ee87b4f-rainfall-t-900-mm-qualified
+ukc2203-04900,6058218a-017c-468d-946f-7d728ee87b4f,Whitley Bay Marine,1.68,2007-05-01,6058218a-017c-468d-946f-7d728ee87b4f-rainfall-t-900-mm-qualified
+ukc2203-05000,6058218a-017c-468d-946f-7d728ee87b4f,Whitley Bay Marine,2.17,2007-05-01,6058218a-017c-468d-946f-7d728ee87b4f-rainfall-t-900-mm-qualified
+ukc2203-05100,6058218a-017c-468d-946f-7d728ee87b4f,Whitley Bay Marine,2.95,2007-05-01,6058218a-017c-468d-946f-7d728ee87b4f-rainfall-t-900-mm-qualified
+ukc2203-05200,6058218a-017c-468d-946f-7d728ee87b4f,Whitley Bay Marine,3.54,2007-05-01,6058218a-017c-468d-946f-7d728ee87b4f-rainfall-t-900-mm-qualified
+ukc2204-05300,9424b476-6ae6-4096-b013-3b98fd06ac7b,Howdon NO 2,4.44,1999-04-20,9424b476-6ae6-4096-b013-3b98fd06ac7b-rainfall-t-900-mm-qualified
+ukc2204-05400,513abf6b-b269-4400-8828-7e833fd93eb8,Fulwell,4.47,1999-04-22,513abf6b-b269-4400-8828-7e833fd93eb8-rainfall-t-900-mm-qualified
+ukc2300-05500,513abf6b-b269-4400-8828-7e833fd93eb8,Fulwell,1.76,1999-04-22,513abf6b-b269-4400-8828-7e833fd93eb8-rainfall-t-900-mm-qualified
+ukc2300-05600,513abf6b-b269-4400-8828-7e833fd93eb8,Fulwell,2.36,1999-04-22,513abf6b-b269-4400-8828-7e833fd93eb8-rainfall-t-900-mm-qualified
+ukd1101-46100,b4c27b4b-96d0-40a4-8886-e8190d543d8f,Dearham,5.92,1992-11-09,b4c27b4b-96d0-40a4-8886-e8190d543d8f-rainfall-t-900-mm-qualified
+ukd1102-44200,402e51a1-ed1f-498b-b63f-c96bbf871735,Palace Nook,4.66,1990-01-05,402e51a1-ed1f-498b-b63f-c96bbf871735-rainfall-t-900-mm-qualified
+ukd1102-44300,402e51a1-ed1f-498b-b63f-c96bbf871735,Palace Nook,4.02,1990-01-05,402e51a1-ed1f-498b-b63f-c96bbf871735-rainfall-t-900-mm-qualified
+ukd1102-44400,402e51a1-ed1f-498b-b63f-c96bbf871735,Palace Nook,2.66,1990-01-05,402e51a1-ed1f-498b-b63f-c96bbf871735-rainfall-t-900-mm-qualified
+ukd1103-44800,402e51a1-ed1f-498b-b63f-c96bbf871735,Palace Nook,6.78,1990-01-05,402e51a1-ed1f-498b-b63f-c96bbf871735-rainfall-t-900-mm-qualified
+ukd1103-45600,db1e783a-14f8-4dcc-9d66-e736f204a39d,Seascale,0.66,2006-04-05,db1e783a-14f8-4dcc-9d66-e736f204a39d-rainfall-t-900-mm-qualified
+ukd1103-45920,6135aa0c-6582-411c-99c4-57dff9b3ba84,St Bees,1.06,2002-05-31,6135aa0c-6582-411c-99c4-57dff9b3ba84-rainfall-t-900-mm-qualified
+ukd4200-42100,7b5ad88e-06b5-44af-af75-4df0411add81,Red Bridge,4.48,2014-07-14,7b5ad88e-06b5-44af-af75-4df0411add81-rainfall-t-900-mm-qualified
+ukd4200-42300,7b5ad88e-06b5-44af-af75-4df0411add81,Red Bridge,4.74,2014-07-14,7b5ad88e-06b5-44af-af75-4df0411add81-rainfall-t-900-mm-qualified
+ukd4200-42500,7b5ad88e-06b5-44af-af75-4df0411add81,Red Bridge,5.61,2014-07-14,7b5ad88e-06b5-44af-af75-4df0411add81-rainfall-t-900-mm-qualified
+ukd4200-42600,129df60a-82e8-4f4b-a59d-94dd9dcb384c,Fleetwood,6.75,1997-01-28,129df60a-82e8-4f4b-a59d-94dd9dcb384c-rainfall-t-900-mm-qualified
+ukd4303-41800,fa3b53f9-6d1c-4357-a6c0-7e1a0fd4fc37,Fairhaven,2.38,2002-05-14,fa3b53f9-6d1c-4357-a6c0-7e1a0fd4fc37-rainfall-t-900-mm-qualified
+ukd4303-41900,fa3b53f9-6d1c-4357-a6c0-7e1a0fd4fc37,Fairhaven,3.61,2002-05-14,fa3b53f9-6d1c-4357-a6c0-7e1a0fd4fc37-rainfall-t-900-mm-qualified
+ukd4305-43260,8c9a12fc-0628-48c5-97d9-d90d3a9d324b,Schola Green,1.22,2001-06-07,8c9a12fc-0628-48c5-97d9-d90d3a9d324b-rainfall-t-900-mm-qualified
+ukd4305-43550,8c9a12fc-0628-48c5-97d9-d90d3a9d324b,Schola Green,1.4,2001-06-07,8c9a12fc-0628-48c5-97d9-d90d3a9d324b-rainfall-t-900-mm-qualified
+ukd4312-42800,129df60a-82e8-4f4b-a59d-94dd9dcb384c,Fleetwood,3.29,1997-01-28,129df60a-82e8-4f4b-a59d-94dd9dcb384c-rainfall-t-900-mm-qualified
+ukd4312-43000,129df60a-82e8-4f4b-a59d-94dd9dcb384c,Fleetwood,2.27,1997-01-28,129df60a-82e8-4f4b-a59d-94dd9dcb384c-rainfall-t-900-mm-qualified
+ukd5300-41200,28b56abb-65bd-480a-b03f-0cdaf5d86e61,Formby,3.31,1990-11-25,28b56abb-65bd-480a-b03f-0cdaf5d86e61-rainfall-t-900-mm-qualified
+ukd5300-41300,a01e394e-a173-4512-8429-be2821ef0432,Southport Greenbank,2.83,2007-05-15,a01e394e-a173-4512-8429-be2821ef0432-rainfall-t-900-mm-qualified
+ukd5300-41500,a01e394e-a173-4512-8429-be2821ef0432,Southport Greenbank,3.5,2007-05-15,a01e394e-a173-4512-8429-be2821ef0432-rainfall-t-900-mm-qualified
+ukd5400-40750,24601f4b-c114-41a3-9d46-ae6b491bf75f,Moreton,6.71,1994-02-02,24601f4b-c114-41a3-9d46-ae6b491bf75f-rainfall-t-900-mm-qualified
+ukd5400-40800,24601f4b-c114-41a3-9d46-ae6b491bf75f,Moreton,3.0,1994-02-02,24601f4b-c114-41a3-9d46-ae6b491bf75f-rainfall-t-900-mm-qualified
+ukd5400-40900,24601f4b-c114-41a3-9d46-ae6b491bf75f,Moreton,1.08,1994-02-02,24601f4b-c114-41a3-9d46-ae6b491bf75f-rainfall-t-900-mm-qualified
+ukd5400-41000,24601f4b-c114-41a3-9d46-ae6b491bf75f,Moreton,3.73,1994-02-02,24601f4b-c114-41a3-9d46-ae6b491bf75f-rainfall-t-900-mm-qualified
+uke1200-07900,f33b86ef-da78-4676-8fdb-237bb208e913,Flamborough,0.77,2009-06-14,f33b86ef-da78-4676-8fdb-237bb208e913-rainfall-t-900-mm-qualified
+uke1200-07950,f33b86ef-da78-4676-8fdb-237bb208e913,Flamborough,0.89,2009-06-14,f33b86ef-da78-4676-8fdb-237bb208e913-rainfall-t-900-mm-qualified
+uke1200-08000,25e4ad4c-6d6d-4f33-830d-6d8937d80d79,Bridlington Mill Lane,2.23,2007-03-21,25e4ad4c-6d6d-4f33-830d-6d8937d80d79-rainfall-t-900-mm-qualified
+uke1200-08100,25e4ad4c-6d6d-4f33-830d-6d8937d80d79,Bridlington Mill Lane,2.61,2007-03-21,25e4ad4c-6d6d-4f33-830d-6d8937d80d79-rainfall-t-900-mm-qualified
+uke1200-08200,01eecc8f-dae3-4cc0-8e09-d475265f74ec,Fraisthorpe,3.58,2009-12-02,01eecc8f-dae3-4cc0-8e09-d475265f74ec-rainfall-t-900-mm-qualified
+uke1200-08300,01eecc8f-dae3-4cc0-8e09-d475265f74ec,Fraisthorpe,1.99,2009-12-02,01eecc8f-dae3-4cc0-8e09-d475265f74ec-rainfall-t-900-mm-qualified
+uke1200-08600,1fa202fe-8d91-44f5-89d7-dc1c493c3442,Skipsea No 2,3.44,2009-01-10,1fa202fe-8d91-44f5-89d7-dc1c493c3442-rainfall-t-900-mm-qualified
+uke1200-08700,1fa202fe-8d91-44f5-89d7-dc1c493c3442,Skipsea No 2,8.9,2009-01-10,1fa202fe-8d91-44f5-89d7-dc1c493c3442-rainfall-t-900-mm-qualified
+uke1200-08900,a7f3adf7-ce29-42de-bac2-aba614ec4c8c_040492,Winestead Booster,6.24,2001-10-10,a7f3adf7-ce29-42de-bac2-aba614ec4c8c_040492-rainfall-t-900-mm-qualified
+uke1301-09000,d140f62b-b08a-4a64-be9d-f808f4e06140_133946,Laceby Beck,9.14,2000-05-03,d140f62b-b08a-4a64-be9d-f808f4e06140_133946-rainfall-t-900-mm-qualified
+uke1301-09020,6eff86ad-ecd1-4ace-9f1f-e2419fcdc207,Covenham,9.72,1987-01-01,6eff86ad-ecd1-4ace-9f1f-e2419fcdc207-rainfall-t-900-mm-qualified
+uke2206-06900,fce731f4-c4f4-4a06-8c14-11416a1a746d,Runswick Bay,1.67,2008-04-22,fce731f4-c4f4-4a06-8c14-11416a1a746d-rainfall-t-900-mm-qualified
+uke2206-07000,4f9851c6-22a0-4e2a-84a8-eff585b04269,Sandsend,4.03,2009-12-10,4f9851c6-22a0-4e2a-84a8-eff585b04269-rainfall-t-900-mm-qualified
+uke2206-07100,b2b6c53b-f3e5-4fff-b70f-036c1efaa861,Ruswarp,2.7,2004-04-29,b2b6c53b-f3e5-4fff-b70f-036c1efaa861-rainfall-t-900-mm-qualified
+uke2206-07200,1ab54b87-7e30-496a-a8d8-ac26df675df9,Robin Hoods Bay,1.29,2009-04-23,1ab54b87-7e30-496a-a8d8-ac26df675df9-rainfall-t-900-mm-qualified
+uke2206-07300,afe7ae75-c792-48b8-8219-932be1723ccd,Scarborough,2.57,2006-09-28,afe7ae75-c792-48b8-8219-932be1723ccd-rainfall-t-900-mm-qualified
+uke2206-07400,afe7ae75-c792-48b8-8219-932be1723ccd,Scarborough,2.05,2006-09-28,afe7ae75-c792-48b8-8219-932be1723ccd-rainfall-t-900-mm-qualified
+uke2206-07500,afe7ae75-c792-48b8-8219-932be1723ccd,Scarborough,4.85,2006-09-28,afe7ae75-c792-48b8-8219-932be1723ccd-rainfall-t-900-mm-qualified
+uke2206-07600,8aa91605-9f60-445d-a6f7-d54d1ddb77bd,Filey No 2,1.31,2008-10-01,8aa91605-9f60-445d-a6f7-d54d1ddb77bd-rainfall-t-900-mm-qualified
+uke2206-07700,8aa91605-9f60-445d-a6f7-d54d1ddb77bd,Filey No 2,5.21,2008-10-01,8aa91605-9f60-445d-a6f7-d54d1ddb77bd-rainfall-t-900-mm-qualified
+ukf3102-09700,754efe1c-ac6d-4768-b84c-157baa3e4f04,Burgh Sluice,5.17,1986-01-01,754efe1c-ac6d-4768-b84c-157baa3e4f04-rainfall-t-900-mm-qualified
+ukh1304-09800,a8e1f821-33ce-4621-904e-395b6dd74df7,Heacham,1.25,1995-11-03,a8e1f821-33ce-4621-904e-395b6dd74df7-rainfall-t-900-mm-qualified
+ukh1304-09850,a8e1f821-33ce-4621-904e-395b6dd74df7,Heacham,4.22,1995-11-03,a8e1f821-33ce-4621-904e-395b6dd74df7-rainfall-t-900-mm-qualified
+ukh1304-09900,a8e1f821-33ce-4621-904e-395b6dd74df7,Heacham,6.19,1995-11-03,a8e1f821-33ce-4621-904e-395b6dd74df7-rainfall-t-900-mm-qualified
+ukh1305-10000,84c40b61-9bda-430d-b56e-d25e2280a46e,Burnham Overy Town,7.63,2007-05-02,84c40b61-9bda-430d-b56e-d25e2280a46e-rainfall-t-900-mm-qualified
+ukh1305-10300,f1be9f13-48b4-4c97-a53a-beb647e33bbb,North Walsham,6.25,1996-04-30,f1be9f13-48b4-4c97-a53a-beb647e33bbb-rainfall-t-900-mm-qualified
+ukh1407-10750,996032d9-c99e-4ffc-af17-4207a68570bb,Lowestoft,0.77,1991-09-30,996032d9-c99e-4ffc-af17-4207a68570bb-rainfall-t-900-mm-qualified
+ukh1407-10800,996032d9-c99e-4ffc-af17-4207a68570bb,Lowestoft,0.85,1991-09-30,996032d9-c99e-4ffc-af17-4207a68570bb-rainfall-t-900-mm-qualified
+ukh3100-11770,f7df1039-5131-41ac-aa0a-9e5817945f1f,Southchurch Park,4.57,2000-10-09,f7df1039-5131-41ac-aa0a-9e5817945f1f-rainfall-t-900-mm-qualified
+ukh3100-11780,f7df1039-5131-41ac-aa0a-9e5817945f1f,Southchurch Park,2.7,2000-10-09,f7df1039-5131-41ac-aa0a-9e5817945f1f-rainfall-t-900-mm-qualified
+ukh3100-11800,f7df1039-5131-41ac-aa0a-9e5817945f1f,Southchurch Park,1.14,2000-10-09,f7df1039-5131-41ac-aa0a-9e5817945f1f-rainfall-t-900-mm-qualified
+ukh3100-11830,f7df1039-5131-41ac-aa0a-9e5817945f1f,Southchurch Park,1.1,2000-10-09,f7df1039-5131-41ac-aa0a-9e5817945f1f-rainfall-t-900-mm-qualified
+ukh3100-11850,f7df1039-5131-41ac-aa0a-9e5817945f1f,Southchurch Park,1.79,2000-10-09,f7df1039-5131-41ac-aa0a-9e5817945f1f-rainfall-t-900-mm-qualified
+ukh3100-11900,f7df1039-5131-41ac-aa0a-9e5817945f1f,Southchurch Park,3.54,2000-10-09,f7df1039-5131-41ac-aa0a-9e5817945f1f-rainfall-t-900-mm-qualified
+ukh3100-11902,863a5b08-ced2-4c4b-8a8e-74735b04c3f2,Croppenburg,4.27,2014-09-08,863a5b08-ced2-4c4b-8a8e-74735b04c3f2-rainfall-t-900-mm-qualified
+ukh3100-11904,863a5b08-ced2-4c4b-8a8e-74735b04c3f2,Croppenburg,3.19,2014-09-08,863a5b08-ced2-4c4b-8a8e-74735b04c3f2-rainfall-t-900-mm-qualified
+ukh3306-11750,627e3b0a-46d4-424b-a978-1e9a1fa96523,Mersea,0.74,2000-07-03,627e3b0a-46d4-424b-a978-1e9a1fa96523-rainfall-t-900-mm-qualified
+ukh3311-11100,b20ae79e-c68d-4421-ace5-39f18a3b5874,Great Oakley,5.41,2000-07-02,b20ae79e-c68d-4421-ace5-39f18a3b5874-rainfall-t-900-mm-qualified
+ukh3311-11250,b20ae79e-c68d-4421-ace5-39f18a3b5874,Great Oakley,7.14,2000-07-02,b20ae79e-c68d-4421-ace5-39f18a3b5874-rainfall-t-900-mm-qualified
+ukh3311-11300,b20ae79e-c68d-4421-ace5-39f18a3b5874,Great Oakley,8.28,2000-07-02,b20ae79e-c68d-4421-ace5-39f18a3b5874-rainfall-t-900-mm-qualified
+ukh3311-11350,b20ae79e-c68d-4421-ace5-39f18a3b5874,Great Oakley,9.56,2000-07-02,b20ae79e-c68d-4421-ace5-39f18a3b5874-rainfall-t-900-mm-qualified
+ukh3311-11600,4db44fd1-9e86-4165-8123-b0ce573a76a9,Brightlingsea,9.11,2000-07-02,4db44fd1-9e86-4165-8123-b0ce573a76a9-rainfall-t-900-mm-qualified
+ukh3311-11700,4db44fd1-9e86-4165-8123-b0ce573a76a9,Brightlingsea,1.61,2000-07-02,4db44fd1-9e86-4165-8123-b0ce573a76a9-rainfall-t-900-mm-qualified
+ukj2100-14800,09ecd73f-a856-4acc-bf7d-9fd81a65b083,Denton,7.26,1999-07-12,09ecd73f-a856-4acc-bf7d-9fd81a65b083-rainfall-t-900-mm-qualified
+ukj2100-14900,07fef0a9-1e76-414e-943b-4aa7092ff848,Ditchling Road,4.24,1991-01-01,07fef0a9-1e76-414e-943b-4aa7092ff848-rainfall-t-900-mm-qualified
+ukj2100-14950,07fef0a9-1e76-414e-943b-4aa7092ff848,Ditchling Road,3.79,1991-01-01,07fef0a9-1e76-414e-943b-4aa7092ff848-rainfall-t-900-mm-qualified
+ukj2100-15000,07fef0a9-1e76-414e-943b-4aa7092ff848,Ditchling Road,4.09,1991-01-01,07fef0a9-1e76-414e-943b-4aa7092ff848-rainfall-t-900-mm-qualified
+ukj2201-14400,53252b42-d77a-47ba-9001-6def0b761af0,Pevensey,0.71,1991-01-12,53252b42-d77a-47ba-9001-6def0b761af0-rainfall-t-900-mm-qualified
+ukj2201-14550,6da7786a-c0d6-495c-b342-1f764945543a,Folkington,7.56,1999-07-15,6da7786a-c0d6-495c-b342-1f764945543a-rainfall-t-900-mm-qualified
+ukj2202-14100,b9ea9b99-979d-47b3-bc86-5f8320c7180e,Hastings Newgate,1.76,1994-11-04,b9ea9b99-979d-47b3-bc86-5f8320c7180e-rainfall-t-900-mm-qualified
+ukj2202-14150,b9ea9b99-979d-47b3-bc86-5f8320c7180e,Hastings Newgate,1.84,1994-11-04,b9ea9b99-979d-47b3-bc86-5f8320c7180e-rainfall-t-900-mm-qualified
+ukj2203-14600,09ecd73f-a856-4acc-bf7d-9fd81a65b083,Denton,3.06,1999-07-12,09ecd73f-a856-4acc-bf7d-9fd81a65b083-rainfall-t-900-mm-qualified
+ukj2204-14000,82ae369b-b054-4414-9baf-bfc8e3030eea,Pett,4.03,2004-01-15,82ae369b-b054-4414-9baf-bfc8e3030eea-rainfall-t-900-mm-qualified
+ukj2205-14200,b9ea9b99-979d-47b3-bc86-5f8320c7180e,Hastings Newgate,7.38,1994-11-04,b9ea9b99-979d-47b3-bc86-5f8320c7180e-rainfall-t-900-mm-qualified
+ukj2205-14300,53252b42-d77a-47ba-9001-6def0b761af0,Pevensey,2.26,1991-01-12,53252b42-d77a-47ba-9001-6def0b761af0-rainfall-t-900-mm-qualified
+ukj2401-15100,07fef0a9-1e76-414e-943b-4aa7092ff848,Ditchling Road,7.68,1991-01-01,07fef0a9-1e76-414e-943b-4aa7092ff848-rainfall-t-900-mm-qualified
+ukj2401-15200,e99b9749-8dd0-476c-a359-1cd3ed6c5173,Broadwater,7.57,1998-01-29,e99b9749-8dd0-476c-a359-1cd3ed6c5173-rainfall-t-900-mm-qualified
+ukj2401-15300,e99b9749-8dd0-476c-a359-1cd3ed6c5173,Broadwater,4.36,1998-01-29,e99b9749-8dd0-476c-a359-1cd3ed6c5173-rainfall-t-900-mm-qualified
+ukj2402-15500,20c4b68f-e376-4329-8d07-7f9580220c4a,Angmering,7.0,1994-02-14,20c4b68f-e376-4329-8d07-7f9580220c4a-rainfall-t-900-mm-qualified
+ukj2402-15600,2bf72adf-85b8-4d00-ba38-dd6fbdc43459,Bognor,6.47,2009-07-02,2bf72adf-85b8-4d00-ba38-dd6fbdc43459-rainfall-t-900-mm-qualified
+ukj2402-15650,2bf72adf-85b8-4d00-ba38-dd6fbdc43459,Bognor,3.02,2009-07-02,2bf72adf-85b8-4d00-ba38-dd6fbdc43459-rainfall-t-900-mm-qualified
+ukj2402-15680,2bf72adf-85b8-4d00-ba38-dd6fbdc43459,Bognor,1.8,2009-07-02,2bf72adf-85b8-4d00-ba38-dd6fbdc43459-rainfall-t-900-mm-qualified
+ukj2402-15700,2bf72adf-85b8-4d00-ba38-dd6fbdc43459,Bognor,0.39,2009-07-02,2bf72adf-85b8-4d00-ba38-dd6fbdc43459-rainfall-t-900-mm-qualified
+ukj2402-15800,2bf72adf-85b8-4d00-ba38-dd6fbdc43459,Bognor,3.33,2009-07-02,2bf72adf-85b8-4d00-ba38-dd6fbdc43459-rainfall-t-900-mm-qualified
+ukj2403-15900,c2d47572-9106-4d39-80c9-8a4cd59eaf5d,Ferry,2.86,2015-09-08,c2d47572-9106-4d39-80c9-8a4cd59eaf5d-rainfall-t-900-mm-qualified
+ukj2403-16000,c2d47572-9106-4d39-80c9-8a4cd59eaf5d,Ferry,5.15,2015-09-08,c2d47572-9106-4d39-80c9-8a4cd59eaf5d-rainfall-t-900-mm-qualified
+ukj2403-16100,c2d47572-9106-4d39-80c9-8a4cd59eaf5d,Ferry,8.97,2015-09-08,c2d47572-9106-4d39-80c9-8a4cd59eaf5d-rainfall-t-900-mm-qualified
+ukj2407-15400,e99b9749-8dd0-476c-a359-1cd3ed6c5173,Broadwater,3.36,1998-01-29,e99b9749-8dd0-476c-a359-1cd3ed6c5173-rainfall-t-900-mm-qualified
+ukj3100-16500,aa34fab9-6eea-4cb0-8e5f-73e648043134,Eastney,0.56,1986-08-01,aa34fab9-6eea-4cb0-8e5f-73e648043134-rainfall-t-900-mm-qualified
+ukj3100-16600,aa34fab9-6eea-4cb0-8e5f-73e648043134,Eastney,2.66,1986-08-01,aa34fab9-6eea-4cb0-8e5f-73e648043134-rainfall-t-900-mm-qualified
+ukj3304-16850,abb0cc5e-1e99-408b-aca4-d026aef724de,Peel Common,2.49,1986-07-04,abb0cc5e-1e99-408b-aca4-d026aef724de-rainfall-t-900-mm-qualified
+ukj3305-16700,abb0cc5e-1e99-408b-aca4-d026aef724de,Peel Common,6.54,1986-07-04,abb0cc5e-1e99-408b-aca4-d026aef724de-rainfall-t-900-mm-qualified
+ukj3305-16800,abb0cc5e-1e99-408b-aca4-d026aef724de,Peel Common,3.03,1986-07-04,abb0cc5e-1e99-408b-aca4-d026aef724de-rainfall-t-900-mm-qualified
+ukj3307-16300,aa34fab9-6eea-4cb0-8e5f-73e648043134,Eastney,5.61,1986-08-01,aa34fab9-6eea-4cb0-8e5f-73e648043134-rainfall-t-900-mm-qualified
+ukj3307-16350,aa34fab9-6eea-4cb0-8e5f-73e648043134,Eastney,4.03,1986-08-01,aa34fab9-6eea-4cb0-8e5f-73e648043134-rainfall-t-900-mm-qualified
+ukj3307-16400,aa34fab9-6eea-4cb0-8e5f-73e648043134,Eastney,3.2,1986-08-01,aa34fab9-6eea-4cb0-8e5f-73e648043134-rainfall-t-900-mm-qualified
+ukj3308-16900,1bc17e8e-1962-43d1-8618-278efe8838d1,Cowes,6.19,1988-03-23,1bc17e8e-1962-43d1-8618-278efe8838d1-rainfall-t-900-mm-qualified
+ukj3308-17000,1bc17e8e-1962-43d1-8618-278efe8838d1,Cowes,4.81,1988-03-23,1bc17e8e-1962-43d1-8618-278efe8838d1-rainfall-t-900-mm-qualified
+ukj3308-17100,a53240b8-f458-4d19-b168-1f3dc4ae8523,Efford,3.71,2004-02-03,a53240b8-f458-4d19-b168-1f3dc4ae8523-rainfall-t-900-mm-qualified
+ukj3400-17400,5e45b2c5-20ea-4e7f-b37a-a9b220ba3946_334156,Afton,3.51,2001-03-30,5e45b2c5-20ea-4e7f-b37a-a9b220ba3946_334156-rainfall-t-900-mm-qualified
+ukj3400-17500,5e45b2c5-20ea-4e7f-b37a-a9b220ba3946_334158,Afton Park,0.72,2019-12-05,5e45b2c5-20ea-4e7f-b37a-a9b220ba3946_334158-rainfall-t-900-mm-qualified
+ukj3400-17600,5e45b2c5-20ea-4e7f-b37a-a9b220ba3946_334158,Afton Park,1.81,2019-12-05,5e45b2c5-20ea-4e7f-b37a-a9b220ba3946_334158-rainfall-t-900-mm-qualified
+ukj3400-17700,1bc17e8e-1962-43d1-8618-278efe8838d1,Cowes,1.57,1988-03-23,1bc17e8e-1962-43d1-8618-278efe8838d1-rainfall-t-900-mm-qualified
+ukj3400-17800,1bc17e8e-1962-43d1-8618-278efe8838d1,Cowes,1.54,1988-03-23,1bc17e8e-1962-43d1-8618-278efe8838d1-rainfall-t-900-mm-qualified
+ukj3400-17850,1bc17e8e-1962-43d1-8618-278efe8838d1,Cowes,1.94,1988-03-23,1bc17e8e-1962-43d1-8618-278efe8838d1-rainfall-t-900-mm-qualified
+ukj3400-17900,eca2f09e-3951-48f1-b303-1e66c3097fde,Ryde Vineyard,1.89,2004-05-20,eca2f09e-3951-48f1-b303-1e66c3097fde-rainfall-t-900-mm-qualified
+ukj3400-18000,eca2f09e-3951-48f1-b303-1e66c3097fde,Ryde Vineyard,3.96,2004-05-20,eca2f09e-3951-48f1-b303-1e66c3097fde-rainfall-t-900-mm-qualified
+ukj3400-18100,eca2f09e-3951-48f1-b303-1e66c3097fde,Ryde Vineyard,4.94,2004-05-20,eca2f09e-3951-48f1-b303-1e66c3097fde-rainfall-t-900-mm-qualified
+ukj3400-18200,eca2f09e-3951-48f1-b303-1e66c3097fde,Ryde Vineyard,7.38,2004-05-20,eca2f09e-3951-48f1-b303-1e66c3097fde-rainfall-t-900-mm-qualified
+ukj3400-18300,eca2f09e-3951-48f1-b303-1e66c3097fde,Ryde Vineyard,6.9,2004-05-20,eca2f09e-3951-48f1-b303-1e66c3097fde-rainfall-t-900-mm-qualified
+ukj3400-18350,33de9856-f15e-4281-941e-590fae2d35f3,Knighton,5.08,1997-01-06,33de9856-f15e-4281-941e-590fae2d35f3-rainfall-t-900-mm-qualified
+ukj3400-18400,33de9856-f15e-4281-941e-590fae2d35f3,Knighton,4.43,1997-01-06,33de9856-f15e-4281-941e-590fae2d35f3-rainfall-t-900-mm-qualified
+ukj3400-18500,aea18ea6-28e6-41cd-b23a-6e0e64dd240b,Wroxall,3.74,1988-03-23,aea18ea6-28e6-41cd-b23a-6e0e64dd240b-rainfall-t-900-mm-qualified
+ukj3400-18600,aea18ea6-28e6-41cd-b23a-6e0e64dd240b,Wroxall,3.86,1988-03-23,aea18ea6-28e6-41cd-b23a-6e0e64dd240b-rainfall-t-900-mm-qualified
+ukj4202-12100,ff45977a-d2d0-4eeb-9b59-3ee36b61ad2f,Canterbury Uni,7.0,2001-10-11,ff45977a-d2d0-4eeb-9b59-3ee36b61ad2f-rainfall-t-900-mm-qualified
+ukj4202-12120,ff45977a-d2d0-4eeb-9b59-3ee36b61ad2f,Canterbury Uni,7.64,2001-10-11,ff45977a-d2d0-4eeb-9b59-3ee36b61ad2f-rainfall-t-900-mm-qualified
+ukj4202-12150,104ee43f-431f-40cf-8a70-508ef079a71b,Herne Bay,3.91,1991-01-01,104ee43f-431f-40cf-8a70-508ef079a71b-rainfall-t-900-mm-qualified
+ukj4202-12200,104ee43f-431f-40cf-8a70-508ef079a71b,Herne Bay,2.66,1991-01-01,104ee43f-431f-40cf-8a70-508ef079a71b-rainfall-t-900-mm-qualified
+ukj4204-13000,349a104c-a145-4192-963a-35266a622c0b,Eastry,5.33,1993-04-19,349a104c-a145-4192-963a-35266a622c0b-rainfall-t-900-mm-qualified
+ukj4204-13100,4afec576-72d8-4a5f-a33b-10a702f29ace,Deal,2.44,1991-02-21,4afec576-72d8-4a5f-a33b-10a702f29ace-rainfall-t-900-mm-qualified
+ukj4204-13200,499def0b-7c12-47da-ae35-e94dfb710b7c,Dover,5.18,1998-03-16,499def0b-7c12-47da-ae35-e94dfb710b7c-rainfall-t-900-mm-qualified
+ukj4208-13300,45104b8e-6f22-40bf-b6dd-612621db7204,Cherry Gardens,3.09,1998-03-10,45104b8e-6f22-40bf-b6dd-612621db7204-rainfall-t-900-mm-qualified
+ukj4208-13400,45104b8e-6f22-40bf-b6dd-612621db7204,Cherry Gardens,3.79,1998-03-10,45104b8e-6f22-40bf-b6dd-612621db7204-rainfall-t-900-mm-qualified
+ukj4208-13500,0fe265dd-c27d-4261-8889-11ae33e8279c_305737,Willop,5.08,2001-03-14,0fe265dd-c27d-4261-8889-11ae33e8279c_305737-rainfall-t-900-mm-qualified
+ukj4208-13600,0fe265dd-c27d-4261-8889-11ae33e8279c_305737,Willop,2.38,2001-03-14,0fe265dd-c27d-4261-8889-11ae33e8279c_305737-rainfall-t-900-mm-qualified
+ukj4208-13700,0fe265dd-c27d-4261-8889-11ae33e8279c_305737,Willop,4.21,2001-03-14,0fe265dd-c27d-4261-8889-11ae33e8279c_305737-rainfall-t-900-mm-qualified
+ukj4208-13800,2752409e-2ea3-4318-bfa3-2e0707b75374,Denge Beach,4.07,1998-01-08,2752409e-2ea3-4318-bfa3-2e0707b75374-rainfall-t-900-mm-qualified
+ukj4209-11950,0bd852ee-96e3-486a-9b2a-1449e60b2e57,Eastchurch,8.29,2003-04-30,0bd852ee-96e3-486a-9b2a-1449e60b2e57-rainfall-t-900-mm-qualified
+ukj4209-11975,0bd852ee-96e3-486a-9b2a-1449e60b2e57,Eastchurch,5.52,2003-04-30,0bd852ee-96e3-486a-9b2a-1449e60b2e57-rainfall-t-900-mm-qualified
+ukj4209-12000,0bd852ee-96e3-486a-9b2a-1449e60b2e57,Eastchurch,5.68,2003-04-30,0bd852ee-96e3-486a-9b2a-1449e60b2e57-rainfall-t-900-mm-qualified
+ukj4210-12300,2df719bf-0e40-4725-a3be-e674e76d669e,West Stourmouth,7.62,2001-10-06,2df719bf-0e40-4725-a3be-e674e76d669e-rainfall-t-900-mm-qualified
+ukj4210-12350,3d8ef8a2-b199-4e08-80b9-ac7640234e2e,Broadstairs,6.2,1999-07-23,3d8ef8a2-b199-4e08-80b9-ac7640234e2e-rainfall-t-900-mm-qualified
+ukj4210-12400,3d8ef8a2-b199-4e08-80b9-ac7640234e2e,Broadstairs,5.65,1999-07-23,3d8ef8a2-b199-4e08-80b9-ac7640234e2e-rainfall-t-900-mm-qualified
+ukj4210-12450,3d8ef8a2-b199-4e08-80b9-ac7640234e2e,Broadstairs,4.57,1999-07-23,3d8ef8a2-b199-4e08-80b9-ac7640234e2e-rainfall-t-900-mm-qualified
+ukj4210-12500,3d8ef8a2-b199-4e08-80b9-ac7640234e2e,Broadstairs,4.09,1999-07-23,3d8ef8a2-b199-4e08-80b9-ac7640234e2e-rainfall-t-900-mm-qualified
+ukj4210-12600,3d8ef8a2-b199-4e08-80b9-ac7640234e2e,Broadstairs,4.15,1999-07-23,3d8ef8a2-b199-4e08-80b9-ac7640234e2e-rainfall-t-900-mm-qualified
+ukj4210-12630,3d8ef8a2-b199-4e08-80b9-ac7640234e2e,Broadstairs,3.8,1999-07-23,3d8ef8a2-b199-4e08-80b9-ac7640234e2e-rainfall-t-900-mm-qualified
+ukj4210-12660,3d8ef8a2-b199-4e08-80b9-ac7640234e2e,Broadstairs,3.7,1999-07-23,3d8ef8a2-b199-4e08-80b9-ac7640234e2e-rainfall-t-900-mm-qualified
+ukj4210-12700,3d8ef8a2-b199-4e08-80b9-ac7640234e2e,Broadstairs,3.2,1999-07-23,3d8ef8a2-b199-4e08-80b9-ac7640234e2e-rainfall-t-900-mm-qualified
+ukj4210-12750,3d8ef8a2-b199-4e08-80b9-ac7640234e2e,Broadstairs,2.38,1999-07-23,3d8ef8a2-b199-4e08-80b9-ac7640234e2e-rainfall-t-900-mm-qualified
+ukj4210-12800,3d8ef8a2-b199-4e08-80b9-ac7640234e2e,Broadstairs,2.09,1999-07-23,3d8ef8a2-b199-4e08-80b9-ac7640234e2e-rainfall-t-900-mm-qualified
+ukj4210-12850,3d8ef8a2-b199-4e08-80b9-ac7640234e2e,Broadstairs,3.11,1999-07-23,3d8ef8a2-b199-4e08-80b9-ac7640234e2e-rainfall-t-900-mm-qualified
+ukj4210-12900,3d8ef8a2-b199-4e08-80b9-ac7640234e2e,Broadstairs,3.66,1999-07-23,3d8ef8a2-b199-4e08-80b9-ac7640234e2e-rainfall-t-900-mm-qualified
+ukk1202-35700,ec5cad4f-165a-4b89-a49d-6aa36fd9c940,Wick St Lawrence,9.19,2008-04-09,ec5cad4f-165a-4b89-a49d-6aa36fd9c940-rainfall-t-900-mm-qualified
+ukk1202-35800,ec5cad4f-165a-4b89-a49d-6aa36fd9c940,Wick St Lawrence,7.42,2008-04-09,ec5cad4f-165a-4b89-a49d-6aa36fd9c940-rainfall-t-900-mm-qualified
+ukk1202-35900,ec5cad4f-165a-4b89-a49d-6aa36fd9c940,Wick St Lawrence,4.71,2008-04-09,ec5cad4f-165a-4b89-a49d-6aa36fd9c940-rainfall-t-900-mm-qualified
+ukk1202-36000,9122f734-9a1c-460b-acc9-b871908a9a9c,Clevedon,2.76,2010-12-31,9122f734-9a1c-460b-acc9-b871908a9a9c-rainfall-t-900-mm-qualified
+ukk2101-19000,ea79c66d-88d9-409c-b57f-78a40c9ff45e,Holdenhurst,5.31,1999-06-22,ea79c66d-88d9-409c-b57f-78a40c9ff45e-rainfall-t-900-mm-qualified
+ukk2101-19020,ea79c66d-88d9-409c-b57f-78a40c9ff45e,Holdenhurst,4.4,1999-06-22,ea79c66d-88d9-409c-b57f-78a40c9ff45e-rainfall-t-900-mm-qualified
+ukk2101-19030,ea79c66d-88d9-409c-b57f-78a40c9ff45e,Holdenhurst,3.89,1999-06-22,ea79c66d-88d9-409c-b57f-78a40c9ff45e-rainfall-t-900-mm-qualified
+ukk2101-19050,ea79c66d-88d9-409c-b57f-78a40c9ff45e,Holdenhurst,4.13,1999-06-22,ea79c66d-88d9-409c-b57f-78a40c9ff45e-rainfall-t-900-mm-qualified
+ukk2101-19060,ea79c66d-88d9-409c-b57f-78a40c9ff45e,Holdenhurst,4.52,1999-06-22,ea79c66d-88d9-409c-b57f-78a40c9ff45e-rainfall-t-900-mm-qualified
+ukk2101-19100,ea79c66d-88d9-409c-b57f-78a40c9ff45e,Holdenhurst,6.2,1999-06-22,ea79c66d-88d9-409c-b57f-78a40c9ff45e-rainfall-t-900-mm-qualified
+ukk2101-19150,e01eaf91-3a94-47d2-a987-d24706fec3bd,Alderney,5.84,1999-08-09,e01eaf91-3a94-47d2-a987-d24706fec3bd-rainfall-t-900-mm-qualified
+ukk2101-19160,e01eaf91-3a94-47d2-a987-d24706fec3bd,Alderney,5.76,1999-08-09,e01eaf91-3a94-47d2-a987-d24706fec3bd-rainfall-t-900-mm-qualified
+ukk2102-19170,e01eaf91-3a94-47d2-a987-d24706fec3bd,Alderney,5.84,1999-08-09,e01eaf91-3a94-47d2-a987-d24706fec3bd-rainfall-t-900-mm-qualified
+ukk2102-19190,e01eaf91-3a94-47d2-a987-d24706fec3bd,Alderney,6.22,1999-08-09,e01eaf91-3a94-47d2-a987-d24706fec3bd-rainfall-t-900-mm-qualified
+ukk2102-19200,e01eaf91-3a94-47d2-a987-d24706fec3bd,Alderney,6.77,1999-08-09,e01eaf91-3a94-47d2-a987-d24706fec3bd-rainfall-t-900-mm-qualified
+ukk2102-19350,e01eaf91-3a94-47d2-a987-d24706fec3bd,Alderney,7.4,1999-08-09,e01eaf91-3a94-47d2-a987-d24706fec3bd-rainfall-t-900-mm-qualified
+ukk2102-19400,e01eaf91-3a94-47d2-a987-d24706fec3bd,Alderney,7.67,1999-08-09,e01eaf91-3a94-47d2-a987-d24706fec3bd-rainfall-t-900-mm-qualified
+ukk2102-19450,e01eaf91-3a94-47d2-a987-d24706fec3bd,Alderney,8.21,1999-08-09,e01eaf91-3a94-47d2-a987-d24706fec3bd-rainfall-t-900-mm-qualified
+ukk2201-17200,fda2fe2b-9ebe-426e-a1e4-78f6925ebf6f,Stem Lane,2.99,2011-01-01,fda2fe2b-9ebe-426e-a1e4-78f6925ebf6f-rainfall-t-900-mm-qualified
+ukk2201-17300,fda2fe2b-9ebe-426e-a1e4-78f6925ebf6f,Stem Lane,3.31,2011-01-01,fda2fe2b-9ebe-426e-a1e4-78f6925ebf6f-rainfall-t-900-mm-qualified
+ukk2201-18700,fda2fe2b-9ebe-426e-a1e4-78f6925ebf6f,Stem Lane,4.19,2011-01-01,fda2fe2b-9ebe-426e-a1e4-78f6925ebf6f-rainfall-t-900-mm-qualified
+ukk2201-18750,fda2fe2b-9ebe-426e-a1e4-78f6925ebf6f,Stem Lane,5.25,2011-01-01,fda2fe2b-9ebe-426e-a1e4-78f6925ebf6f-rainfall-t-900-mm-qualified
+ukk2201-18800,fda2fe2b-9ebe-426e-a1e4-78f6925ebf6f,Stem Lane,5.68,2011-01-01,fda2fe2b-9ebe-426e-a1e4-78f6925ebf6f-rainfall-t-900-mm-qualified
+ukk2201-18900,ea79c66d-88d9-409c-b57f-78a40c9ff45e,Holdenhurst,6.54,1999-06-22,ea79c66d-88d9-409c-b57f-78a40c9ff45e-rainfall-t-900-mm-qualified
+ukk2204-19600,f7f930bb-d6b3-4e82-8eb4-8486a8fd8397,Swanage,7.25,1995-04-21,f7f930bb-d6b3-4e82-8eb4-8486a8fd8397-rainfall-t-900-mm-qualified
+ukk2204-19700,f7f930bb-d6b3-4e82-8eb4-8486a8fd8397,Swanage,4.31,1995-04-21,f7f930bb-d6b3-4e82-8eb4-8486a8fd8397-rainfall-t-900-mm-qualified
+ukk2204-19800,f7f930bb-d6b3-4e82-8eb4-8486a8fd8397,Swanage,0.09,1995-04-21,f7f930bb-d6b3-4e82-8eb4-8486a8fd8397-rainfall-t-900-mm-qualified
+ukk2205-20970,d3d52f3d-cdd5-4c79-965c-d90cc0716996,Bredy Farm,2.1,1995-04-21,d3d52f3d-cdd5-4c79-965c-d90cc0716996-rainfall-t-900-mm-qualified
+ukk2205-21000,d3d52f3d-cdd5-4c79-965c-d90cc0716996,Bredy Farm,4.76,1995-04-21,d3d52f3d-cdd5-4c79-965c-d90cc0716996-rainfall-t-900-mm-qualified
+ukk2205-21100,d3d52f3d-cdd5-4c79-965c-d90cc0716996,Bredy Farm,6.11,1995-04-21,d3d52f3d-cdd5-4c79-965c-d90cc0716996-rainfall-t-900-mm-qualified
+ukk2205-21200,f8aa2ccd-8180-437c-a419-0a789b5855c5,Marshwood Lodgehouse Farm,6.43,2010-04-30,f8aa2ccd-8180-437c-a419-0a789b5855c5-rainfall-t-900-mm-qualified
+ukk2205-21300,9cbfd7c3-d11f-4a5e-ac4c-99575bf18c86,Raymonds Hill,5.63,2008-02-21,9cbfd7c3-d11f-4a5e-ac4c-99575bf18c86-rainfall-t-900-mm-qualified
+ukk2205-21500,9cbfd7c3-d11f-4a5e-ac4c-99575bf18c86,Raymonds Hill,5.33,2008-02-21,9cbfd7c3-d11f-4a5e-ac4c-99575bf18c86-rainfall-t-900-mm-qualified
+ukk2206-20300,93daf755-8bd4-4ae4-b9d0-bcfbef4453c7_350533,Sutton Poyntz,5.47,2007-07-13,93daf755-8bd4-4ae4-b9d0-bcfbef4453c7_350533-rainfall-t-900-mm-qualified
+ukk2206-20400,93daf755-8bd4-4ae4-b9d0-bcfbef4453c7_350533,Sutton Poyntz,2.55,2007-07-13,93daf755-8bd4-4ae4-b9d0-bcfbef4453c7_350533-rainfall-t-900-mm-qualified
+ukk2206-20600,93daf755-8bd4-4ae4-b9d0-bcfbef4453c7_350533,Sutton Poyntz,4.11,2007-07-13,93daf755-8bd4-4ae4-b9d0-bcfbef4453c7_350533-rainfall-t-900-mm-qualified
+ukk2206-20700,93daf755-8bd4-4ae4-b9d0-bcfbef4453c7_350533,Sutton Poyntz,5.57,2007-07-13,93daf755-8bd4-4ae4-b9d0-bcfbef4453c7_350533-rainfall-t-900-mm-qualified
+ukk2206-20800,93daf755-8bd4-4ae4-b9d0-bcfbef4453c7_350533,Sutton Poyntz,7.61,2007-07-13,93daf755-8bd4-4ae4-b9d0-bcfbef4453c7_350533-rainfall-t-900-mm-qualified
+ukk2206-20900,93daf755-8bd4-4ae4-b9d0-bcfbef4453c7_350533,Sutton Poyntz,7.93,2007-07-13,93daf755-8bd4-4ae4-b9d0-bcfbef4453c7_350533-rainfall-t-900-mm-qualified
+ukk2305-34900,9cd31b89-fa6a-46c6-857e-95d77eaf22ef,Lucott Farm,3.04,2008-08-19,9cd31b89-fa6a-46c6-857e-95d77eaf22ef-rainfall-t-900-mm-qualified
+ukk2305-35000,2dc0c0d3-501e-4e69-8a48-d72837fbd195,Selworthy East Lynch,4.87,2008-03-27,2dc0c0d3-501e-4e69-8a48-d72837fbd195-rainfall-t-900-mm-qualified
+ukk2305-35100,2dc0c0d3-501e-4e69-8a48-d72837fbd195,Selworthy East Lynch,7.87,2008-03-27,2dc0c0d3-501e-4e69-8a48-d72837fbd195-rainfall-t-900-mm-qualified
+ukk2305-35200,e7d9bc1c-3332-4c41-b10f-7bc6351c762c,Birds Hill,8.04,2002-02-28,e7d9bc1c-3332-4c41-b10f-7bc6351c762c-rainfall-t-900-mm-qualified
+ukk3008-27080,14aadf3c-3d4d-44b3-b26b-cf705827d00e_377323,Luxulyan,6.4,1998-05-31,14aadf3c-3d4d-44b3-b26b-cf705827d00e_377323-rainfall-t-900-mm-qualified
+ukk3101-26520,c89cc787-ab14-4a15-8b22-e5ad8bc83429,Torpoint,4.29,2002-05-30,c89cc787-ab14-4a15-8b22-e5ad8bc83429-rainfall-t-900-mm-qualified
+ukk3101-26530,c89cc787-ab14-4a15-8b22-e5ad8bc83429,Torpoint,4.49,2002-05-30,c89cc787-ab14-4a15-8b22-e5ad8bc83429-rainfall-t-900-mm-qualified
+ukk3101-26560,c89cc787-ab14-4a15-8b22-e5ad8bc83429,Torpoint,3.03,2002-05-30,c89cc787-ab14-4a15-8b22-e5ad8bc83429-rainfall-t-900-mm-qualified
+ukk3101-26570,c89cc787-ab14-4a15-8b22-e5ad8bc83429,Torpoint,3.0,2002-05-30,c89cc787-ab14-4a15-8b22-e5ad8bc83429-rainfall-t-900-mm-qualified
+ukk3101-26600,c89cc787-ab14-4a15-8b22-e5ad8bc83429,Torpoint,5.54,2002-05-30,c89cc787-ab14-4a15-8b22-e5ad8bc83429-rainfall-t-900-mm-qualified
+ukk3101-26700,a848e077-dd77-47d0-938c-015a993677a9,Trebrownbridge Blackadon,7.09,2013-03-20,a848e077-dd77-47d0-938c-015a993677a9-rainfall-t-900-mm-qualified
+ukk3101-26800,a848e077-dd77-47d0-938c-015a993677a9,Trebrownbridge Blackadon,6.38,2013-03-20,a848e077-dd77-47d0-938c-015a993677a9-rainfall-t-900-mm-qualified
+ukk3101-26900,a848e077-dd77-47d0-938c-015a993677a9,Trebrownbridge Blackadon,6.81,2013-03-20,a848e077-dd77-47d0-938c-015a993677a9-rainfall-t-900-mm-qualified
+ukk3101-27000,a848e077-dd77-47d0-938c-015a993677a9,Trebrownbridge Blackadon,8.06,2013-03-20,a848e077-dd77-47d0-938c-015a993677a9-rainfall-t-900-mm-qualified
+ukk3102-28500,0eb77beb-d98e-48f1-9e2d-e494be9b5354,Truro,8.19,2012-03-27,0eb77beb-d98e-48f1-9e2d-e494be9b5354-rainfall-t-900-mm-qualified
+ukk3102-28550,0eb77beb-d98e-48f1-9e2d-e494be9b5354,Truro,8.53,2012-03-27,0eb77beb-d98e-48f1-9e2d-e494be9b5354-rainfall-t-900-mm-qualified
+ukk3102-28600,a085d57a-b72f-4ddc-ac54-e139195cd693,Penryn,3.75,2001-11-14,a085d57a-b72f-4ddc-ac54-e139195cd693-rainfall-t-900-mm-qualified
+ukk3102-28700,a085d57a-b72f-4ddc-ac54-e139195cd693,Penryn,3.5,2001-11-14,a085d57a-b72f-4ddc-ac54-e139195cd693-rainfall-t-900-mm-qualified
+ukk3102-28800,a085d57a-b72f-4ddc-ac54-e139195cd693,Penryn,4.22,2001-11-14,a085d57a-b72f-4ddc-ac54-e139195cd693-rainfall-t-900-mm-qualified
+ukk3102-31600,eddde829-2f2a-46df-998c-ba11cb760750,Tolgus,5.46,2013-05-21,eddde829-2f2a-46df-998c-ba11cb760750-rainfall-t-900-mm-qualified
+ukk3102-31650,eddde829-2f2a-46df-998c-ba11cb760750,Tolgus,6.94,2013-05-21,eddde829-2f2a-46df-998c-ba11cb760750-rainfall-t-900-mm-qualified
+ukk3102-31700,83757084-4978-4f15-ac9d-d231f7f2e72a,Allet Nanteague Farm,7.54,2012-03-08,83757084-4978-4f15-ac9d-d231f7f2e72a-rainfall-t-900-mm-qualified
+ukk3102-31800,83757084-4978-4f15-ac9d-d231f7f2e72a,Allet Nanteague Farm,6.48,2012-03-08,83757084-4978-4f15-ac9d-d231f7f2e72a-rainfall-t-900-mm-qualified
+ukk3102-31900,f14b1e6e-4307-4cef-853c-bf980b55a941,Newquay,6.68,2007-04-12,f14b1e6e-4307-4cef-853c-bf980b55a941-rainfall-t-900-mm-qualified
+ukk3102-32000,f14b1e6e-4307-4cef-853c-bf980b55a941,Newquay,5.24,2007-04-12,f14b1e6e-4307-4cef-853c-bf980b55a941-rainfall-t-900-mm-qualified
+ukk3103-28900,9b0e4557-3a6b-4cdf-a7f7-fdcf86bf165c,Goonhilly,9.94,2010-02-09,9b0e4557-3a6b-4cdf-a7f7-fdcf86bf165c-rainfall-t-900-mm-qualified
+ukk3103-29100,9b0e4557-3a6b-4cdf-a7f7-fdcf86bf165c,Goonhilly,8.08,2010-02-09,9b0e4557-3a6b-4cdf-a7f7-fdcf86bf165c-rainfall-t-900-mm-qualified
+ukk3103-29200,9b0e4557-3a6b-4cdf-a7f7-fdcf86bf165c,Goonhilly,4.69,2010-02-09,9b0e4557-3a6b-4cdf-a7f7-fdcf86bf165c-rainfall-t-900-mm-qualified
+ukk3103-29400,9b0e4557-3a6b-4cdf-a7f7-fdcf86bf165c,Goonhilly,3.65,2010-02-09,9b0e4557-3a6b-4cdf-a7f7-fdcf86bf165c-rainfall-t-900-mm-qualified
+ukk3103-29500,9b0e4557-3a6b-4cdf-a7f7-fdcf86bf165c,Goonhilly,3.75,2010-02-09,9b0e4557-3a6b-4cdf-a7f7-fdcf86bf165c-rainfall-t-900-mm-qualified
+ukk3103-29501,9b0e4557-3a6b-4cdf-a7f7-fdcf86bf165c,Goonhilly,4.23,2010-02-09,9b0e4557-3a6b-4cdf-a7f7-fdcf86bf165c-rainfall-t-900-mm-qualified
+ukk3103-29800,322a215f-fd23-4b66-a44f-57c21b456d07,Wendron,7.2,2009-04-22,322a215f-fd23-4b66-a44f-57c21b456d07-rainfall-t-900-mm-qualified
+ukk3103-29900,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133,St Erth,9.08,2005-07-03,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133-rainfall-t-900-mm-qualified
+ukk3103-30000,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133,St Erth,8.3,2005-07-03,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133-rainfall-t-900-mm-qualified
+ukk3103-31500,eddde829-2f2a-46df-998c-ba11cb760750,Tolgus,4.05,2013-05-21,eddde829-2f2a-46df-998c-ba11cb760750-rainfall-t-900-mm-qualified
+ukk3104-32550,d5bd28a2-93f3-4685-a786-87963127fa21,St Columb,9.53,2009-04-01,d5bd28a2-93f3-4685-a786-87963127fa21-rainfall-t-900-mm-qualified
+ukk3104-33200,8578948f-c994-4b0b-8ae2-4e6d07bfdb88_385441,Port Issac,7.48,2006-07-02,8578948f-c994-4b0b-8ae2-4e6d07bfdb88_385441-rainfall-t-900-mm-qualified
+ukk3104-33300,8578948f-c994-4b0b-8ae2-4e6d07bfdb88_385441,Port Issac,6.32,2006-07-02,8578948f-c994-4b0b-8ae2-4e6d07bfdb88_385441-rainfall-t-900-mm-qualified
+ukk3104-33350,9a9ed23d-2bdb-4bba-9e01-e29b389be85e,St Teath,5.95,2006-04-07,9a9ed23d-2bdb-4bba-9e01-e29b389be85e-rainfall-t-900-mm-qualified
+ukk3104-33360,77c04b44-389d-4ff6-acae-4748b76d8190,Trefrida,6.0,2006-08-18,77c04b44-389d-4ff6-acae-4748b76d8190-rainfall-t-900-mm-qualified
+ukk3104-33400,77c04b44-389d-4ff6-acae-4748b76d8190,Trefrida,6.61,2006-08-18,77c04b44-389d-4ff6-acae-4748b76d8190-rainfall-t-900-mm-qualified
+ukk3104-33500,ac48d74a-377d-4c82-b667-73d7d8d24e67,Kilkhampton,6.85,2006-09-14,ac48d74a-377d-4c82-b667-73d7d8d24e67-rainfall-t-900-mm-qualified
+ukk3104-33600,ac48d74a-377d-4c82-b667-73d7d8d24e67,Kilkhampton,6.57,2006-09-14,ac48d74a-377d-4c82-b667-73d7d8d24e67-rainfall-t-900-mm-qualified
+ukk3104-33650,ac48d74a-377d-4c82-b667-73d7d8d24e67,Kilkhampton,5.85,2006-09-14,ac48d74a-377d-4c82-b667-73d7d8d24e67-rainfall-t-900-mm-qualified
+ukk3104-33700,ac48d74a-377d-4c82-b667-73d7d8d24e67,Kilkhampton,5.16,2006-09-14,ac48d74a-377d-4c82-b667-73d7d8d24e67-rainfall-t-900-mm-qualified
+ukk3105-30100,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133,St Erth,6.61,2005-07-03,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133-rainfall-t-900-mm-qualified
+ukk3105-30200,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133,St Erth,5.87,2005-07-03,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133-rainfall-t-900-mm-qualified
+ukk3105-30400,9bd58397-e67c-4007-aaf5-fd9dfa5d929b,Trengwainton,2.76,1998-05-31,9bd58397-e67c-4007-aaf5-fd9dfa5d929b-rainfall-t-900-mm-qualified
+ukk3105-30500,9bd58397-e67c-4007-aaf5-fd9dfa5d929b,Trengwainton,2.66,1998-05-31,9bd58397-e67c-4007-aaf5-fd9dfa5d929b-rainfall-t-900-mm-qualified
+ukk3105-30750,9bd58397-e67c-4007-aaf5-fd9dfa5d929b,Trengwainton,9.54,1998-05-31,9bd58397-e67c-4007-aaf5-fd9dfa5d929b-rainfall-t-900-mm-qualified
+ukk3105-30800,26cd5df2-d1c3-438a-bcc2-4a2126f5b9d2,St Ives Towednack,3.43,2008-12-08,26cd5df2-d1c3-438a-bcc2-4a2126f5b9d2-rainfall-t-900-mm-qualified
+ukk3105-30900,26cd5df2-d1c3-438a-bcc2-4a2126f5b9d2,St Ives Towednack,3.9,2008-12-08,26cd5df2-d1c3-438a-bcc2-4a2126f5b9d2-rainfall-t-900-mm-qualified
+ukk3105-31000,26cd5df2-d1c3-438a-bcc2-4a2126f5b9d2,St Ives Towednack,3.29,2008-12-08,26cd5df2-d1c3-438a-bcc2-4a2126f5b9d2-rainfall-t-900-mm-qualified
+ukk3105-31100,26cd5df2-d1c3-438a-bcc2-4a2126f5b9d2,St Ives Towednack,3.58,2008-12-08,26cd5df2-d1c3-438a-bcc2-4a2126f5b9d2-rainfall-t-900-mm-qualified
+ukk3105-31200,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133,St Erth,2.51,2005-07-03,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133-rainfall-t-900-mm-qualified
+ukk3105-31250,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133,St Erth,3.43,2005-07-03,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133-rainfall-t-900-mm-qualified
+ukk3105-31300,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133,St Erth,3.97,2005-07-03,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133-rainfall-t-900-mm-qualified
+ukk3105-31350,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133,St Erth,5.45,2005-07-03,eb6c1930-b131-4d71-9ce2-3616abd6ea39_382133-rainfall-t-900-mm-qualified
+ukk3105-31400,17ebc87b-9980-472a-92bd-715a1b50f053,Rosewarne,6.16,2001-11-14,17ebc87b-9980-472a-92bd-715a1b50f053-rainfall-t-900-mm-qualified
+ukk3105-31450,17ebc87b-9980-472a-92bd-715a1b50f053,Rosewarne,6.23,2001-11-14,17ebc87b-9980-472a-92bd-715a1b50f053-rainfall-t-900-mm-qualified
+ukk3106-27100,21a6664c-9625-46be-bc33-176bb5419e64,St Blazey,6.81,2016-04-11,21a6664c-9625-46be-bc33-176bb5419e64-rainfall-t-900-mm-qualified
+ukk3106-27200,21a6664c-9625-46be-bc33-176bb5419e64,St Blazey,4.1,2016-04-11,21a6664c-9625-46be-bc33-176bb5419e64-rainfall-t-900-mm-qualified
+ukk3106-27300,21a6664c-9625-46be-bc33-176bb5419e64,St Blazey,2.92,2016-04-11,21a6664c-9625-46be-bc33-176bb5419e64-rainfall-t-900-mm-qualified
+ukk3106-27400,21a6664c-9625-46be-bc33-176bb5419e64,St Blazey,2.22,2016-04-11,21a6664c-9625-46be-bc33-176bb5419e64-rainfall-t-900-mm-qualified
+ukk3106-27500,21a6664c-9625-46be-bc33-176bb5419e64,St Blazey,2.32,2016-04-11,21a6664c-9625-46be-bc33-176bb5419e64-rainfall-t-900-mm-qualified
+ukk3106-27600,21a6664c-9625-46be-bc33-176bb5419e64,St Blazey,3.34,2016-04-11,21a6664c-9625-46be-bc33-176bb5419e64-rainfall-t-900-mm-qualified
+ukk3106-27700,21a6664c-9625-46be-bc33-176bb5419e64,St Blazey,3.94,2016-04-11,21a6664c-9625-46be-bc33-176bb5419e64-rainfall-t-900-mm-qualified
+ukk3106-27800,21a6664c-9625-46be-bc33-176bb5419e64,St Blazey,4.45,2016-04-11,21a6664c-9625-46be-bc33-176bb5419e64-rainfall-t-900-mm-qualified
+ukk3106-27900,bc8e8bbd-cf14-4f46-8513-31926cf2a5cf,Heligan Gardens,2.06,2006-10-02,bc8e8bbd-cf14-4f46-8513-31926cf2a5cf-rainfall-t-900-mm-qualified
+ukk3106-28000,bc8e8bbd-cf14-4f46-8513-31926cf2a5cf,Heligan Gardens,2.39,2006-10-02,bc8e8bbd-cf14-4f46-8513-31926cf2a5cf-rainfall-t-900-mm-qualified
+ukk3106-28100,bc8e8bbd-cf14-4f46-8513-31926cf2a5cf,Heligan Gardens,3.35,2006-10-02,bc8e8bbd-cf14-4f46-8513-31926cf2a5cf-rainfall-t-900-mm-qualified
+ukk3106-28200,bc8e8bbd-cf14-4f46-8513-31926cf2a5cf,Heligan Gardens,5.4,2006-10-02,bc8e8bbd-cf14-4f46-8513-31926cf2a5cf-rainfall-t-900-mm-qualified
+ukk3106-28300,bc8e8bbd-cf14-4f46-8513-31926cf2a5cf,Heligan Gardens,6.03,2006-10-02,bc8e8bbd-cf14-4f46-8513-31926cf2a5cf-rainfall-t-900-mm-qualified
+ukk3106-28400,bc8e8bbd-cf14-4f46-8513-31926cf2a5cf,Heligan Gardens,6.02,2006-10-02,bc8e8bbd-cf14-4f46-8513-31926cf2a5cf-rainfall-t-900-mm-qualified
+ukk3106-32100,f14b1e6e-4307-4cef-853c-bf980b55a941,Newquay,3.79,2007-04-12,f14b1e6e-4307-4cef-853c-bf980b55a941-rainfall-t-900-mm-qualified
+ukk3106-32150,f14b1e6e-4307-4cef-853c-bf980b55a941,Newquay,3.31,2007-04-12,f14b1e6e-4307-4cef-853c-bf980b55a941-rainfall-t-900-mm-qualified
+ukk3106-32200,f14b1e6e-4307-4cef-853c-bf980b55a941,Newquay,3.5,2007-04-12,f14b1e6e-4307-4cef-853c-bf980b55a941-rainfall-t-900-mm-qualified
+ukk3106-32300,f14b1e6e-4307-4cef-853c-bf980b55a941,Newquay,2.79,2007-04-12,f14b1e6e-4307-4cef-853c-bf980b55a941-rainfall-t-900-mm-qualified
+ukk3106-32310,f14b1e6e-4307-4cef-853c-bf980b55a941,Newquay,2.77,2007-04-12,f14b1e6e-4307-4cef-853c-bf980b55a941-rainfall-t-900-mm-qualified
+ukk3106-32320,f14b1e6e-4307-4cef-853c-bf980b55a941,Newquay,2.94,2007-04-12,f14b1e6e-4307-4cef-853c-bf980b55a941-rainfall-t-900-mm-qualified
+ukk3106-32330,f14b1e6e-4307-4cef-853c-bf980b55a941,Newquay,3.42,2007-04-12,f14b1e6e-4307-4cef-853c-bf980b55a941-rainfall-t-900-mm-qualified
+ukk3106-32340,f14b1e6e-4307-4cef-853c-bf980b55a941,Newquay,3.86,2007-04-12,f14b1e6e-4307-4cef-853c-bf980b55a941-rainfall-t-900-mm-qualified
+ukk3106-32400,f14b1e6e-4307-4cef-853c-bf980b55a941,Newquay,6.19,2007-04-12,f14b1e6e-4307-4cef-853c-bf980b55a941-rainfall-t-900-mm-qualified
+ukk3106-32500,d5bd28a2-93f3-4685-a786-87963127fa21,St Columb,6.86,2009-04-01,d5bd28a2-93f3-4685-a786-87963127fa21-rainfall-t-900-mm-qualified
+ukk4100-26400,62dab114-8bf5-497c-b2f6-9c699062004e,Crownhill,5.97,2005-11-21,62dab114-8bf5-497c-b2f6-9c699062004e-rainfall-t-900-mm-qualified
+ukk4100-26500,c89cc787-ab14-4a15-8b22-e5ad8bc83429,Torpoint,6.01,2002-05-30,c89cc787-ab14-4a15-8b22-e5ad8bc83429-rainfall-t-900-mm-qualified
+ukk4200-23100,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa,Torbay Compton,5.9,2021-12-10,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa-rainfall-t-900-mm-qualified
+ukk4200-23200,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa,Torbay Compton,5.17,2021-12-10,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa-rainfall-t-900-mm-qualified
+ukk4200-23300,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa,Torbay Compton,4.75,2021-12-10,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa-rainfall-t-900-mm-qualified
+ukk4200-23400,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa,Torbay Compton,5.09,2021-12-10,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa-rainfall-t-900-mm-qualified
+ukk4200-23501,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa,Torbay Compton,5.68,2021-12-10,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa-rainfall-t-900-mm-qualified
+ukk4200-23600,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa,Torbay Compton,5.49,2021-12-10,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa-rainfall-t-900-mm-qualified
+ukk4200-23700,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa,Torbay Compton,4.55,2021-12-10,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa-rainfall-t-900-mm-qualified
+ukk4200-23800,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa,Torbay Compton,3.52,2021-12-10,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa-rainfall-t-900-mm-qualified
+ukk4200-23900,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa,Torbay Compton,3.56,2021-12-10,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa-rainfall-t-900-mm-qualified
+ukk4200-24000,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa,Torbay Compton,3.89,2021-12-10,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa-rainfall-t-900-mm-qualified
+ukk4200-24100,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa,Torbay Compton,4.78,2021-12-10,e7e2f7d4-f497-4adc-b077-c20bc2dcedfa-rainfall-t-900-mm-qualified
+ukk4200-24200,9dba2bf3-f5ea-4616-ac8e-dce16dbc0dc8,Brixham,4.98,2011-01-01,9dba2bf3-f5ea-4616-ac8e-dce16dbc0dc8-rainfall-t-900-mm-qualified
+ukk4200-24300,9dba2bf3-f5ea-4616-ac8e-dce16dbc0dc8,Brixham,3.18,2011-01-01,9dba2bf3-f5ea-4616-ac8e-dce16dbc0dc8-rainfall-t-900-mm-qualified
+ukk4200-24500,9dba2bf3-f5ea-4616-ac8e-dce16dbc0dc8,Brixham,2.19,2011-01-01,9dba2bf3-f5ea-4616-ac8e-dce16dbc0dc8-rainfall-t-900-mm-qualified
+ukk4200-24600,9dba2bf3-f5ea-4616-ac8e-dce16dbc0dc8,Brixham,1.45,2011-01-01,9dba2bf3-f5ea-4616-ac8e-dce16dbc0dc8-rainfall-t-900-mm-qualified
+ukk4301-21600,4105d4aa-f7bd-4a61-a98d-3b40f7624380,Beer Quarry Lane,3.32,2020-05-12,4105d4aa-f7bd-4a61-a98d-3b40f7624380-rainfall-t-900-mm-qualified
+ukk4301-21700,4105d4aa-f7bd-4a61-a98d-3b40f7624380,Beer Quarry Lane,2.0,2020-05-12,4105d4aa-f7bd-4a61-a98d-3b40f7624380-rainfall-t-900-mm-qualified
+ukk4301-21800,ea25bd59-acfa-48ee-81c4-0dc4ac8eca75,Colaton Raleigh,4.17,2021-11-24,ea25bd59-acfa-48ee-81c4-0dc4ac8eca75-rainfall-t-900-mm-qualified
+ukk4301-21900,ea25bd59-acfa-48ee-81c4-0dc4ac8eca75,Colaton Raleigh,3.87,2021-11-24,ea25bd59-acfa-48ee-81c4-0dc4ac8eca75-rainfall-t-900-mm-qualified
+ukk4301-22000,ea25bd59-acfa-48ee-81c4-0dc4ac8eca75,Colaton Raleigh,3.45,2021-11-24,ea25bd59-acfa-48ee-81c4-0dc4ac8eca75-rainfall-t-900-mm-qualified
+ukk4301-22100,92c2130e-641a-452a-a6ce-b0aba496e680,Exmouth Maer Lane,4.68,2009-02-20,92c2130e-641a-452a-a6ce-b0aba496e680-rainfall-t-900-mm-qualified
+ukk4301-22200,92c2130e-641a-452a-a6ce-b0aba496e680,Exmouth Maer Lane,1.06,2009-02-20,92c2130e-641a-452a-a6ce-b0aba496e680-rainfall-t-900-mm-qualified
+ukk4301-22300,92c2130e-641a-452a-a6ce-b0aba496e680,Exmouth Maer Lane,1.55,2009-02-20,92c2130e-641a-452a-a6ce-b0aba496e680-rainfall-t-900-mm-qualified
+ukk4304-34100,942504a9-7141-4001-a7e9-a9415a343b50,Croyde Bay Moor Lane,2.35,2022-03-22,942504a9-7141-4001-a7e9-a9415a343b50-rainfall-t-900-mm-qualified
+ukk4304-34200,942504a9-7141-4001-a7e9-a9415a343b50,Croyde Bay Moor Lane,0.36,2022-03-22,942504a9-7141-4001-a7e9-a9415a343b50-rainfall-t-900-mm-qualified
+ukk4304-34300,942504a9-7141-4001-a7e9-a9415a343b50,Croyde Bay Moor Lane,1.81,2022-03-22,942504a9-7141-4001-a7e9-a9415a343b50-rainfall-t-900-mm-qualified
+ukk4304-34400,942504a9-7141-4001-a7e9-a9415a343b50,Croyde Bay Moor Lane,4.62,2022-03-22,942504a9-7141-4001-a7e9-a9415a343b50-rainfall-t-900-mm-qualified
+ukk4304-34410,942504a9-7141-4001-a7e9-a9415a343b50,Croyde Bay Moor Lane,5.21,2022-03-22,942504a9-7141-4001-a7e9-a9415a343b50-rainfall-t-900-mm-qualified
+ukk4304-34450,cbe2256f-7547-4867-85b2-23d200548cdd,Ilfracombe Hore Down,3.87,2009-05-25,cbe2256f-7547-4867-85b2-23d200548cdd-rainfall-t-900-mm-qualified
+ukk4304-34600,cbe2256f-7547-4867-85b2-23d200548cdd,Ilfracombe Hore Down,3.7,2009-05-25,cbe2256f-7547-4867-85b2-23d200548cdd-rainfall-t-900-mm-qualified
+ukk4304-34700,d02f8fa1-030e-4f35-bb86-922f1e570ecc,Combe Martin Coulsworthy,4.39,2022-03-16,d02f8fa1-030e-4f35-bb86-922f1e570ecc-rainfall-t-900-mm-qualified
+ukk4304-34800,f1152bc8-d4cf-411c-92ae-6bf9b2586027_396165,Brendon,5.26,1999-04-02,f1152bc8-d4cf-411c-92ae-6bf9b2586027_396165-rainfall-t-900-mm-qualified
+ukk4305-24700,9dba2bf3-f5ea-4616-ac8e-dce16dbc0dc8,Brixham,5.59,2011-01-01,9dba2bf3-f5ea-4616-ac8e-dce16dbc0dc8-rainfall-t-900-mm-qualified
+ukk4305-24800,9dba2bf3-f5ea-4616-ac8e-dce16dbc0dc8,Brixham,9.48,2011-01-01,9dba2bf3-f5ea-4616-ac8e-dce16dbc0dc8-rainfall-t-900-mm-qualified
+ukk4305-25100,f37a0c9e-b91e-4ace-90bb-7d35af3855b5,Davey Park Farm,4.93,2009-03-02,f37a0c9e-b91e-4ace-90bb-7d35af3855b5-rainfall-t-900-mm-qualified
+ukk4305-25200,f37a0c9e-b91e-4ace-90bb-7d35af3855b5,Davey Park Farm,4.35,2009-03-02,f37a0c9e-b91e-4ace-90bb-7d35af3855b5-rainfall-t-900-mm-qualified
+ukk4305-25300,f37a0c9e-b91e-4ace-90bb-7d35af3855b5,Davey Park Farm,4.64,2009-03-02,f37a0c9e-b91e-4ace-90bb-7d35af3855b5-rainfall-t-900-mm-qualified
+ukk4305-25400,f37a0c9e-b91e-4ace-90bb-7d35af3855b5,Davey Park Farm,4.08,2009-03-02,f37a0c9e-b91e-4ace-90bb-7d35af3855b5-rainfall-t-900-mm-qualified
+ukk4305-25500,f37a0c9e-b91e-4ace-90bb-7d35af3855b5,Davey Park Farm,3.3,2009-03-02,f37a0c9e-b91e-4ace-90bb-7d35af3855b5-rainfall-t-900-mm-qualified
+ukk4305-25600,f37a0c9e-b91e-4ace-90bb-7d35af3855b5,Davey Park Farm,3.53,2009-03-02,f37a0c9e-b91e-4ace-90bb-7d35af3855b5-rainfall-t-900-mm-qualified
+ukk4305-25700,f37a0c9e-b91e-4ace-90bb-7d35af3855b5,Davey Park Farm,5.04,2009-03-02,f37a0c9e-b91e-4ace-90bb-7d35af3855b5-rainfall-t-900-mm-qualified
+ukk4305-25800,f37a0c9e-b91e-4ace-90bb-7d35af3855b5,Davey Park Farm,6.23,2009-03-02,f37a0c9e-b91e-4ace-90bb-7d35af3855b5-rainfall-t-900-mm-qualified
+ukk4305-25900,f37a0c9e-b91e-4ace-90bb-7d35af3855b5,Davey Park Farm,6.41,2009-03-02,f37a0c9e-b91e-4ace-90bb-7d35af3855b5-rainfall-t-900-mm-qualified
+ukk4305-26000,f37a0c9e-b91e-4ace-90bb-7d35af3855b5,Davey Park Farm,6.63,2009-03-02,f37a0c9e-b91e-4ace-90bb-7d35af3855b5-rainfall-t-900-mm-qualified
+ukk4305-26100,b779beab-751f-439d-bd30-0f79b866a399,Plympton,8.0,2008-12-30,b779beab-751f-439d-bd30-0f79b866a399-rainfall-t-900-mm-qualified
+ukk4305-26150,b779beab-751f-439d-bd30-0f79b866a399,Plympton,8.11,2008-12-30,b779beab-751f-439d-bd30-0f79b866a399-rainfall-t-900-mm-qualified
+ukk4305-26200,b779beab-751f-439d-bd30-0f79b866a399,Plympton,9.43,2008-12-30,b779beab-751f-439d-bd30-0f79b866a399-rainfall-t-900-mm-qualified
+ukk4305-26300,c89cc787-ab14-4a15-8b22-e5ad8bc83429,Torpoint,8.59,2002-05-30,c89cc787-ab14-4a15-8b22-e5ad8bc83429-rainfall-t-900-mm-qualified
+ukk4306-22400,11a89f6e-a1ea-4386-92b7-db3e1f32d0da,Dawlish Warren,1.54,2014-10-29,11a89f6e-a1ea-4386-92b7-db3e1f32d0da-rainfall-t-900-mm-qualified
+ukk4306-22500,11a89f6e-a1ea-4386-92b7-db3e1f32d0da,Dawlish Warren,1.94,2014-10-29,11a89f6e-a1ea-4386-92b7-db3e1f32d0da-rainfall-t-900-mm-qualified
+ukk4306-22600,11a89f6e-a1ea-4386-92b7-db3e1f32d0da,Dawlish Warren,2.66,2014-10-29,11a89f6e-a1ea-4386-92b7-db3e1f32d0da-rainfall-t-900-mm-qualified
+ukk4306-22700,11a89f6e-a1ea-4386-92b7-db3e1f32d0da,Dawlish Warren,4.16,2014-10-29,11a89f6e-a1ea-4386-92b7-db3e1f32d0da-rainfall-t-900-mm-qualified
+ukk4306-22800,11a89f6e-a1ea-4386-92b7-db3e1f32d0da,Dawlish Warren,6.32,2014-10-29,11a89f6e-a1ea-4386-92b7-db3e1f32d0da-rainfall-t-900-mm-qualified
+ukk4306-22900,11a89f6e-a1ea-4386-92b7-db3e1f32d0da,Dawlish Warren,7.13,2014-10-29,11a89f6e-a1ea-4386-92b7-db3e1f32d0da-rainfall-t-900-mm-qualified
+ukk4306-23000,11a89f6e-a1ea-4386-92b7-db3e1f32d0da,Dawlish Warren,7.4,2014-10-29,11a89f6e-a1ea-4386-92b7-db3e1f32d0da-rainfall-t-900-mm-qualified
+ukk4307-33900,c21f6669-06ec-44b9-864e-ff939c22aaa2_390523,Kenwith Castle,2.22,2011-10-18,c21f6669-06ec-44b9-864e-ff939c22aaa2_390523-rainfall-t-900-mm-qualified

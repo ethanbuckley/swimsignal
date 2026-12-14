@@ -58,4 +58,4 @@ def test_the_forecast_shows_what_lake_range_shown_gives_and_logs_the_unchanged_r
     assert "shown = lake_range.shown(lat, lon, X, ranges)" in src
     assert 'row["ecoli_range"] = ({**{k: lake_range.sig2(shown[k][j])' in src
     assert 'out["ecoli_range_withheld"]' in src
-    assert "lake_range.log_shadow(now, lat, lon, days, r48, r24, risk, ranges, model_version())" in src
+    assert "lake_range.log_shadow(now, lat, lon, days, r48, r24, risk, ranges, version)" in src   # the forecast's own stamp (D4 head=)

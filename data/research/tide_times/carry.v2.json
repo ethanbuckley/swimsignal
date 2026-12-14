@@ -1,0 +1,1348 @@
+{
+ "method": "tide-v2",
+ "statement": "docs/TIDE-TIMES-2026-12.md",
+ "made_at": "2026-12-07T23:09:32+00:00",
+ "base": {
+  "frozen_v1_sha256": "0a91c0aab03b14eade2f7f56af32bfb46f4280a4e81c87c855bf5f1fff83e2a5",
+  "tide_times_py_sha256": "93035f33d88ab846fdfab867addca06dd62780f25b0b5502a4ab45454edfeae6"
+ },
+ "carry_py_sha256": "d5d7e4ed4db6f8d12dd713b07cfdb09b9770aa6f2cd3fb346a82b907de73b9a7",
+ "events_sha256": "b14400a30e691ce27c38fab15a370ac637bce5f2514013e1f7e2b7bc40a95ac1",
+ "rule": {
+  "variant": "A",
+  "max_km": 50.0,
+  "min_km": 1.0,
+  "coast_settings": [
+   "harbour",
+   "open coast"
+  ],
+  "withhold_km": 15.0
+ },
+ "what": "offset: a gauge's median signed time error (tide-v1 predicted minus measured, minutes) over tide-v1's twelve blocks, Dec 2025 to Nov 2026, 5th to 19th of each month. Corrected time = tide-v1's time minus the offset carried to the place by the rule.",
+ "donors": {
+  "high": {
+   "0019": {
+    "offset": -17.55,
+    "n": 339,
+    "lat": 51.51446,
+    "lon": 0.72333,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "021999": {
+    "offset": -24.93,
+    "n": 344,
+    "lat": 55.76709,
+    "lon": -2.00508,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "022999": {
+    "offset": -21.4,
+    "n": 343,
+    "lat": 55.12861,
+    "lon": -1.49499,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "43106": {
+    "offset": -56.84,
+    "n": 361,
+    "lat": 50.73034,
+    "lon": -1.7734,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "44105": {
+    "offset": -4.57,
+    "n": 330,
+    "lat": 50.71162,
+    "lon": -2.76284,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "44106": {
+    "offset": -18.34,
+    "n": 339,
+    "lat": 50.56988,
+    "lon": -2.44103,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "44111": {
+    "offset": -144.39,
+    "n": 122,
+    "lat": 50.56237,
+    "lon": -2.45095,
+    "setting": "open coast",
+    "network": "ea"
+   },
+   "44134": {
+    "offset": 45.96,
+    "n": 116,
+    "lat": 50.56449,
+    "lon": -2.45247,
+    "setting": "open coast",
+    "network": "ea"
+   },
+   "45127": {
+    "offset": -19.85,
+    "n": 338,
+    "lat": 50.61678,
+    "lon": -3.42425,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "46121": {
+    "offset": -13.84,
+    "n": 336,
+    "lat": 50.54431,
+    "lon": -3.49905,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "46154": {
+    "offset": -11.4,
+    "n": 322,
+    "lat": 50.35115,
+    "lon": -3.57722,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "46163": {
+    "offset": -7.2,
+    "n": 144,
+    "lat": 50.23547,
+    "lon": -3.76755,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "48112": {
+    "offset": -8.54,
+    "n": 193,
+    "lat": 50.18834,
+    "lon": -5.42244,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "48146": {
+    "offset": -19.41,
+    "n": 266,
+    "lat": 50.29063,
+    "lon": -4.78205,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "48160": {
+    "offset": -6.88,
+    "n": 334,
+    "lat": 50.21523,
+    "lon": -5.47642,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "48184": {
+    "offset": -34.96,
+    "n": 341,
+    "lat": 50.33612,
+    "lon": -4.63357,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "49116": {
+    "offset": -20.33,
+    "n": 340,
+    "lat": 50.54174,
+    "lon": -4.93694,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "53118": {
+    "offset": 5.11,
+    "n": 337,
+    "lat": 51.50818,
+    "lon": -2.71807,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "531191": {
+    "offset": -11.3,
+    "n": 335,
+    "lat": 51.63144,
+    "lon": -2.57529,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "AN-BOYG": {
+    "offset": -4.98,
+    "n": 338,
+    "lat": 53.29301,
+    "lon": 0.29705,
+    "setting": "open coast",
+    "network": "ea"
+   },
+   "AN-BURG": {
+    "offset": -2.67,
+    "n": 271,
+    "lat": 53.10202,
+    "lon": 0.31674,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "AN-CLAC": {
+    "offset": -2.6,
+    "n": 336,
+    "lat": 51.784,
+    "lon": 1.15775,
+    "setting": "open coast",
+    "network": "ea"
+   },
+   "AN-YARM": {
+    "offset": -39.39,
+    "n": 308,
+    "lat": 52.57207,
+    "lon": 1.73781,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "Aranmore Island - Leabgarrow": {
+    "offset": -6.51,
+    "n": 340,
+    "lat": 54.9905,
+    "lon": -8.4955,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Ballycotton Harbour": {
+    "offset": -9.46,
+    "n": 344,
+    "lat": 51.8278,
+    "lon": -8.0007,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Ballyglass Harbour": {
+    "offset": -6.81,
+    "n": 332,
+    "lat": 54.2536,
+    "lon": -9.8928,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Buncranna": {
+    "offset": -5.59,
+    "n": 339,
+    "lat": 55.12662,
+    "lon": -7.46413,
+    "setting": "estuary",
+    "network": "ie"
+   },
+   "Dublin Port": {
+    "offset": -4.24,
+    "n": 340,
+    "lat": 53.3457,
+    "lon": -6.2217,
+    "setting": "river mouth",
+    "network": "ie"
+   },
+   "Dunmore East Harbour": {
+    "offset": -13.3,
+    "n": 342,
+    "lat": 52.14767,
+    "lon": -6.99188,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "E12672": {
+    "offset": 35.39,
+    "n": 336,
+    "lat": 50.84871,
+    "lon": -1.30733,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "E14980": {
+    "offset": 50.75,
+    "n": 336,
+    "lat": 50.70526,
+    "lon": -1.50302,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "E14993": {
+    "offset": 10.21,
+    "n": 337,
+    "lat": 50.69363,
+    "lon": -1.108,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "E15040": {
+    "offset": 39.38,
+    "n": 337,
+    "lat": 50.76327,
+    "lon": -1.29667,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "E1631": {
+    "offset": -4.94,
+    "n": 338,
+    "lat": 53.19204,
+    "lon": 0.35518,
+    "setting": "open coast",
+    "network": "ea"
+   },
+   "E2081": {
+    "offset": -4.37,
+    "n": 290,
+    "lat": 52.8901,
+    "lon": 0.09085,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "E24816": {
+    "offset": -89.6,
+    "n": 282,
+    "lat": 52.60667,
+    "lon": 1.72338,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "E24826": {
+    "offset": -73.26,
+    "n": 338,
+    "lat": 52.08954,
+    "lon": 1.54069,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "E42196": {
+    "offset": -44.64,
+    "n": 332,
+    "lat": 52.31582,
+    "lon": 1.67005,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "E43214": {
+    "offset": -6.97,
+    "n": 231,
+    "lat": 51.80936,
+    "lon": 1.21756,
+    "setting": "open coast",
+    "network": "ea"
+   },
+   "E70039": {
+    "offset": -19.26,
+    "n": 336,
+    "lat": 52.47308,
+    "lon": 1.75008,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E70339": {
+    "offset": -10.91,
+    "n": 341,
+    "lat": 58.45673,
+    "lon": -5.05018,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E70539": {
+    "offset": -5.51,
+    "n": 319,
+    "lat": 53.31394,
+    "lon": -4.62043,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E70639": {
+    "offset": -30.24,
+    "n": 336,
+    "lat": 58.44098,
+    "lon": -3.08631,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E70739": {
+    "offset": -19.26,
+    "n": 340,
+    "lat": 57.14406,
+    "lon": -2.08013,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E70839": {
+    "offset": -20.74,
+    "n": 344,
+    "lat": 55.98983,
+    "lon": -3.18168,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E70939": {
+    "offset": -22.3,
+    "n": 343,
+    "lat": 55.00742,
+    "lon": -1.43977,
+    "setting": "river mouth",
+    "network": "national"
+   },
+   "E71039": {
+    "offset": -19.66,
+    "n": 337,
+    "lat": 54.48997,
+    "lon": -0.6146,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E71139": {
+    "offset": -40.19,
+    "n": 335,
+    "lat": 53.63018,
+    "lon": -0.18742,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E71239": {
+    "offset": -6.17,
+    "n": 339,
+    "lat": 52.93432,
+    "lon": 1.30162,
+    "setting": "open coast",
+    "network": "national"
+   },
+   "E71439": {
+    "offset": -15.12,
+    "n": 338,
+    "lat": 51.94798,
+    "lon": 1.29211,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E71539": {
+    "offset": -19.13,
+    "n": 331,
+    "lat": 51.44563,
+    "lon": 0.74342,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E71639": {
+    "offset": -1.44,
+    "n": 275,
+    "lat": 51.11437,
+    "lon": 1.32264,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E71739": {
+    "offset": -3.01,
+    "n": 270,
+    "lat": 50.78178,
+    "lon": 0.057,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E71839": {
+    "offset": 19.73,
+    "n": 337,
+    "lat": 50.80229,
+    "lon": -1.11119,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E71939": {
+    "offset": -14.93,
+    "n": 378,
+    "lat": 50.71433,
+    "lon": -1.87487,
+    "setting": "open coast",
+    "network": "national"
+   },
+   "E72039": {
+    "offset": -1.99,
+    "n": 335,
+    "lat": 50.6085,
+    "lon": -2.44794,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E72239": {
+    "offset": -6.06,
+    "n": 341,
+    "lat": 50.10301,
+    "lon": -5.54278,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E72339": {
+    "offset": -3.66,
+    "n": 342,
+    "lat": 49.91786,
+    "lon": -6.31722,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E72439": {
+    "offset": -9.59,
+    "n": 340,
+    "lat": 51.21113,
+    "lon": -4.11236,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E72539": {
+    "offset": 3.93,
+    "n": 336,
+    "lat": 51.21061,
+    "lon": -3.13133,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E72639": {
+    "offset": 6.02,
+    "n": 325,
+    "lat": 51.49999,
+    "lon": -2.72847,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E72839": {
+    "offset": 4.73,
+    "n": 331,
+    "lat": 51.55001,
+    "lon": -2.98743,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E7290": {
+    "offset": -1.95,
+    "n": 335,
+    "lat": 50.81474,
+    "lon": 0.35712,
+    "setting": "open coast",
+    "network": "ea"
+   },
+   "E73039": {
+    "offset": -9.74,
+    "n": 339,
+    "lat": 51.70738,
+    "lon": -5.05184,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E73139": {
+    "offset": -5.52,
+    "n": 336,
+    "lat": 52.01321,
+    "lon": -4.98371,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E73339": {
+    "offset": 2.49,
+    "n": 336,
+    "lat": 53.33164,
+    "lon": -3.82521,
+    "setting": "open coast",
+    "network": "national"
+   },
+   "E73424": {
+    "offset": 0.13,
+    "n": 335,
+    "lat": 54.03183,
+    "lon": -2.92026,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E73539": {
+    "offset": -2.2,
+    "n": 337,
+    "lat": 54.08538,
+    "lon": -4.76807,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E73624": {
+    "offset": 5.5,
+    "n": 337,
+    "lat": 54.65071,
+    "lon": -3.56718,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E73739": {
+    "offset": -2.7,
+    "n": 338,
+    "lat": 54.84254,
+    "lon": -5.12004,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E73839": {
+    "offset": -15.29,
+    "n": 336,
+    "lat": 54.66518,
+    "lon": -5.67045,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E73939": {
+    "offset": 10.39,
+    "n": 326,
+    "lat": 55.20108,
+    "lon": -6.65123,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E74039": {
+    "offset": -7.83,
+    "n": 338,
+    "lat": 55.7498,
+    "lon": -4.90634,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E74239": {
+    "offset": -10.86,
+    "n": 340,
+    "lat": 56.62314,
+    "lon": -6.06424,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E74439": {
+    "offset": -10.2,
+    "n": 335,
+    "lat": 60.15402,
+    "lon": -1.1403,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E8980": {
+    "offset": -1.39,
+    "n": 335,
+    "lat": 50.82885,
+    "lon": -0.24883,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "Galway Port": {
+    "offset": -4.02,
+    "n": 344,
+    "lat": 53.269,
+    "lon": -9.048,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Howth Water Level 1": {
+    "offset": -4.44,
+    "n": 340,
+    "lat": 53.39133,
+    "lon": -6.06809,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Inishmore": {
+    "offset": -1.72,
+    "n": 342,
+    "lat": 53.1178,
+    "lon": -9.6669,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Killybegs Port": {
+    "offset": -10.84,
+    "n": 340,
+    "lat": 54.6364,
+    "lon": -8.3949,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Kilrush Lough": {
+    "offset": -23.38,
+    "n": 344,
+    "lat": 52.63191,
+    "lon": -9.50208,
+    "setting": "estuary",
+    "network": "ie"
+   },
+   "L3370": {
+    "offset": -20.71,
+    "n": 341,
+    "lat": 53.57791,
+    "lon": 0.10703,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "Malin Head - Portmore Pier": {
+    "offset": -4.75,
+    "n": 335,
+    "lat": 55.3717,
+    "lon": -7.3344,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Roonagh Pier": {
+    "offset": 0.31,
+    "n": 218,
+    "lat": 53.76235,
+    "lon": -9.90442,
+    "setting": "open coast",
+    "network": "ie"
+   },
+   "Rosslare": {
+    "offset": -10.7,
+    "n": 341,
+    "lat": 52.2546,
+    "lon": -6.33486,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Skerries Harbour": {
+    "offset": -4.72,
+    "n": 337,
+    "lat": 53.585,
+    "lon": -6.1081,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Sligo": {
+    "offset": -16.88,
+    "n": 298,
+    "lat": 54.3099,
+    "lon": -8.582,
+    "setting": "river mouth",
+    "network": "ie"
+   },
+   "TORQ": {
+    "offset": -17.83,
+    "n": 339,
+    "lat": 50.45818,
+    "lon": -3.52507,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "Wexford Harbour": {
+    "offset": -33.68,
+    "n": 341,
+    "lat": 52.3385,
+    "lon": -6.4589,
+    "setting": "estuary",
+    "network": "ie"
+   }
+  },
+  "low": {
+   "0019": {
+    "offset": -0.34,
+    "n": 338,
+    "lat": 51.51446,
+    "lon": 0.72333,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "021999": {
+    "offset": -14.25,
+    "n": 334,
+    "lat": 55.76709,
+    "lon": -2.00508,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "022999": {
+    "offset": -13.23,
+    "n": 335,
+    "lat": 55.12861,
+    "lon": -1.49499,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "43106": {
+    "offset": -84.49,
+    "n": 380,
+    "lat": 50.73034,
+    "lon": -1.7734,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "44106": {
+    "offset": 3.02,
+    "n": 289,
+    "lat": 50.56988,
+    "lon": -2.44103,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "46154": {
+    "offset": -21.35,
+    "n": 319,
+    "lat": 50.35115,
+    "lon": -3.57722,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "46163": {
+    "offset": -67.81,
+    "n": 144,
+    "lat": 50.23547,
+    "lon": -3.76755,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "48184": {
+    "offset": -38.91,
+    "n": 334,
+    "lat": 50.33612,
+    "lon": -4.63357,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "49116": {
+    "offset": 22.96,
+    "n": 124,
+    "lat": 50.54174,
+    "lon": -4.93694,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "531191": {
+    "offset": 37.53,
+    "n": 153,
+    "lat": 51.63144,
+    "lon": -2.57529,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "AN-BOYG": {
+    "offset": 2.54,
+    "n": 161,
+    "lat": 53.29301,
+    "lon": 0.29705,
+    "setting": "open coast",
+    "network": "ea"
+   },
+   "AN-BURG": {
+    "offset": 9.98,
+    "n": 155,
+    "lat": 53.10202,
+    "lon": 0.31674,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "AN-CLAC": {
+    "offset": -7.62,
+    "n": 337,
+    "lat": 51.784,
+    "lon": 1.15775,
+    "setting": "open coast",
+    "network": "ea"
+   },
+   "AN-YARM": {
+    "offset": -15.44,
+    "n": 313,
+    "lat": 52.57207,
+    "lon": 1.73781,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "Aranmore Island - Leabgarrow": {
+    "offset": -2.64,
+    "n": 332,
+    "lat": 54.9905,
+    "lon": -8.4955,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Ballycotton Harbour": {
+    "offset": -6.03,
+    "n": 340,
+    "lat": 51.8278,
+    "lon": -8.0007,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Ballyglass Harbour": {
+    "offset": -4.37,
+    "n": 328,
+    "lat": 54.2536,
+    "lon": -9.8928,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Buncranna": {
+    "offset": 0.19,
+    "n": 334,
+    "lat": 55.12662,
+    "lon": -7.46413,
+    "setting": "estuary",
+    "network": "ie"
+   },
+   "Dublin Port": {
+    "offset": -7.86,
+    "n": 344,
+    "lat": 53.3457,
+    "lon": -6.2217,
+    "setting": "river mouth",
+    "network": "ie"
+   },
+   "Dunmore East Harbour": {
+    "offset": -4.78,
+    "n": 340,
+    "lat": 52.14767,
+    "lon": -6.99188,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "E12672": {
+    "offset": 16.76,
+    "n": 341,
+    "lat": 50.84871,
+    "lon": -1.30733,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "E14980": {
+    "offset": 7.42,
+    "n": 341,
+    "lat": 50.70526,
+    "lon": -1.50302,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "E14993": {
+    "offset": -4.29,
+    "n": 333,
+    "lat": 50.69363,
+    "lon": -1.108,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "E15040": {
+    "offset": 16.73,
+    "n": 341,
+    "lat": 50.76327,
+    "lon": -1.29667,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "E24816": {
+    "offset": -38.03,
+    "n": 342,
+    "lat": 52.60667,
+    "lon": 1.72338,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "E24826": {
+    "offset": -118.13,
+    "n": 308,
+    "lat": 52.08954,
+    "lon": 1.54069,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "E42196": {
+    "offset": -36.96,
+    "n": 343,
+    "lat": 52.31582,
+    "lon": 1.67005,
+    "setting": "river mouth",
+    "network": "ea"
+   },
+   "E43214": {
+    "offset": -15.46,
+    "n": 179,
+    "lat": 51.80936,
+    "lon": 1.21756,
+    "setting": "open coast",
+    "network": "ea"
+   },
+   "E70039": {
+    "offset": -10.48,
+    "n": 344,
+    "lat": 52.47308,
+    "lon": 1.75008,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E70339": {
+    "offset": -2.52,
+    "n": 341,
+    "lat": 58.45673,
+    "lon": -5.05018,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E70539": {
+    "offset": -5.0,
+    "n": 325,
+    "lat": 53.31394,
+    "lon": -4.62043,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E70639": {
+    "offset": -14.31,
+    "n": 341,
+    "lat": 58.44098,
+    "lon": -3.08631,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E70739": {
+    "offset": -16.11,
+    "n": 340,
+    "lat": 57.14406,
+    "lon": -2.08013,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E70839": {
+    "offset": -0.71,
+    "n": 335,
+    "lat": 55.98983,
+    "lon": -3.18168,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E70939": {
+    "offset": -12.93,
+    "n": 335,
+    "lat": 55.00742,
+    "lon": -1.43977,
+    "setting": "river mouth",
+    "network": "national"
+   },
+   "E71039": {
+    "offset": -8.19,
+    "n": 330,
+    "lat": 54.48997,
+    "lon": -0.6146,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E71139": {
+    "offset": -10.78,
+    "n": 333,
+    "lat": 53.63018,
+    "lon": -0.18742,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E71239": {
+    "offset": 3.9,
+    "n": 341,
+    "lat": 52.93432,
+    "lon": 1.30162,
+    "setting": "open coast",
+    "network": "national"
+   },
+   "E71439": {
+    "offset": -17.94,
+    "n": 341,
+    "lat": 51.94798,
+    "lon": 1.29211,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E71539": {
+    "offset": 1.21,
+    "n": 330,
+    "lat": 51.44563,
+    "lon": 0.74342,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E71639": {
+    "offset": -2.27,
+    "n": 263,
+    "lat": 51.11437,
+    "lon": 1.32264,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E71739": {
+    "offset": -5.98,
+    "n": 272,
+    "lat": 50.78178,
+    "lon": 0.057,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E71839": {
+    "offset": 9.34,
+    "n": 341,
+    "lat": 50.80229,
+    "lon": -1.11119,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E71939": {
+    "offset": -5.18,
+    "n": 389,
+    "lat": 50.71433,
+    "lon": -1.87487,
+    "setting": "open coast",
+    "network": "national"
+   },
+   "E72039": {
+    "offset": -7.93,
+    "n": 332,
+    "lat": 50.6085,
+    "lon": -2.44794,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E72239": {
+    "offset": -5.47,
+    "n": 335,
+    "lat": 50.10301,
+    "lon": -5.54278,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E72339": {
+    "offset": -4.66,
+    "n": 336,
+    "lat": 49.91786,
+    "lon": -6.31722,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E72439": {
+    "offset": -8.08,
+    "n": 336,
+    "lat": 51.21113,
+    "lon": -4.11236,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E72539": {
+    "offset": 6.32,
+    "n": 337,
+    "lat": 51.21061,
+    "lon": -3.13133,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E72639": {
+    "offset": 28.56,
+    "n": 266,
+    "lat": 51.49999,
+    "lon": -2.72847,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E72839": {
+    "offset": 14.76,
+    "n": 333,
+    "lat": 51.55001,
+    "lon": -2.98743,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E73039": {
+    "offset": -9.18,
+    "n": 339,
+    "lat": 51.70738,
+    "lon": -5.05184,
+    "setting": "estuary",
+    "network": "national"
+   },
+   "E73139": {
+    "offset": -6.39,
+    "n": 337,
+    "lat": 52.01321,
+    "lon": -4.98371,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E73339": {
+    "offset": -2.08,
+    "n": 342,
+    "lat": 53.33164,
+    "lon": -3.82521,
+    "setting": "open coast",
+    "network": "national"
+   },
+   "E73424": {
+    "offset": 39.59,
+    "n": 339,
+    "lat": 54.03183,
+    "lon": -2.92026,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E73539": {
+    "offset": -8.79,
+    "n": 341,
+    "lat": 54.08538,
+    "lon": -4.76807,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E73624": {
+    "offset": 4.19,
+    "n": 340,
+    "lat": 54.65071,
+    "lon": -3.56718,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E73739": {
+    "offset": -15.22,
+    "n": 341,
+    "lat": 54.84254,
+    "lon": -5.12004,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E73839": {
+    "offset": -13.96,
+    "n": 342,
+    "lat": 54.66518,
+    "lon": -5.67045,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E73939": {
+    "offset": -2.86,
+    "n": 327,
+    "lat": 55.20108,
+    "lon": -6.65123,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E74039": {
+    "offset": -15.28,
+    "n": 340,
+    "lat": 55.7498,
+    "lon": -4.90634,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E74239": {
+    "offset": 0.57,
+    "n": 338,
+    "lat": 56.62314,
+    "lon": -6.06424,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "E74439": {
+    "offset": -9.95,
+    "n": 342,
+    "lat": 60.15402,
+    "lon": -1.1403,
+    "setting": "harbour",
+    "network": "national"
+   },
+   "Galway Port": {
+    "offset": 3.54,
+    "n": 339,
+    "lat": 53.269,
+    "lon": -9.048,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Howth Water Level 1": {
+    "offset": -8.24,
+    "n": 343,
+    "lat": 53.39133,
+    "lon": -6.06809,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Inishmore": {
+    "offset": 0.62,
+    "n": 339,
+    "lat": 53.1178,
+    "lon": -9.6669,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Killybegs Port": {
+    "offset": -8.8,
+    "n": 340,
+    "lat": 54.6364,
+    "lon": -8.3949,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Kilrush Lough": {
+    "offset": -24.73,
+    "n": 338,
+    "lat": 52.63191,
+    "lon": -9.50208,
+    "setting": "estuary",
+    "network": "ie"
+   },
+   "L3370": {
+    "offset": -11.65,
+    "n": 337,
+    "lat": 53.57791,
+    "lon": 0.10703,
+    "setting": "estuary",
+    "network": "ea"
+   },
+   "Malin Head - Portmore Pier": {
+    "offset": -1.14,
+    "n": 330,
+    "lat": 55.3717,
+    "lon": -7.3344,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Roonagh Pier": {
+    "offset": -0.72,
+    "n": 215,
+    "lat": 53.76235,
+    "lon": -9.90442,
+    "setting": "open coast",
+    "network": "ie"
+   },
+   "Rosslare": {
+    "offset": -6.01,
+    "n": 338,
+    "lat": 52.2546,
+    "lon": -6.33486,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Skerries Harbour": {
+    "offset": -9.9,
+    "n": 342,
+    "lat": 53.585,
+    "lon": -6.1081,
+    "setting": "harbour",
+    "network": "ie"
+   },
+   "Sligo": {
+    "offset": -12.46,
+    "n": 296,
+    "lat": 54.3099,
+    "lon": -8.582,
+    "setting": "river mouth",
+    "network": "ie"
+   },
+   "TORQ": {
+    "offset": -28.56,
+    "n": 337,
+    "lat": 50.45818,
+    "lon": -3.52507,
+    "setting": "harbour",
+    "network": "ea"
+   },
+   "Wexford Harbour": {
+    "offset": -78.34,
+    "n": 337,
+    "lat": 52.3385,
+    "lon": -6.4589,
+    "setting": "estuary",
+    "network": "ie"
+   }
+  }
+ }
+}

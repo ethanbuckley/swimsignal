@@ -1,0 +1,107 @@
+site,label,network,setting,square_km,square_depth,m2,kind,hw_n,hw_median,hw_p90,hw_signed,hw_pass,lw_n,lw_median,lw_p90,lw_drying,lw_pass,rise_m,rise_median_rel,rise_p90_rel,rise_pass,model_day_hw_median,own_tide_hw_median
+E74439,Lerwick,national,harbour,2.19,11.5,0.637,mean,335,10.8,20.6,-10.2,1,342,10.1,22.7,0,1,1.17,0.068,0.142,1,10.9,4.7
+E70339,Kinlochbervie,national,harbour,2.39,9.8,1.47,mean,341,11.4,22.3,-10.9,1,341,4.8,15.1,0,1,2.73,0.059,0.123,1,10.8,2.7
+E70639,Wick,national,harbour,1.59,3.4,1.196,mean,336,30.2,40.4,-30.2,0,341,14.7,31.0,0,0,2.03,0.163,0.237,0,28.8,4.3
+E74339,Stornoway,national,harbour,2.55,21.5,1.411,mean,0,,,,0,0,,,0,0,,,,0,,
+E70739,Aberdeen,national,harbour,1.28,7.2,1.451,mean,340,19.3,29.8,-19.3,0,340,16.2,26.2,0,0,2.59,0.102,0.166,0,20.1,3.4
+E74239,Tobermory,national,harbour,1.35,22.3,1.327,mean,340,12.7,27.5,-10.9,1,338,6.0,19.6,0,1,2.44,0.055,0.196,1,11.5,5.8
+E70839,Leith,national,estuary,1.13,9.7,1.984,mean,344,20.7,35.6,-20.7,0,335,8.2,23.9,0,1,3.52,0.083,0.154,1,21.1,4.6
+021999,Berwick,ea,river mouth,1.88,8.0,1.709,instantaneous,344,24.9,34.9,-24.9,0,334,18.5,43.8,0,0,3.01,0.131,0.323,0,24.8,3.8
+E74039,Millport,national,harbour,0.75,28.6,1.039,mean,338,10.9,34.2,-7.8,0,340,15.7,29.2,0,0,2.42,0.078,0.178,1,9.0,6.7
+Malin Head - Portmore Pier,Malin Head - Portmore Pier,ie,harbour,0.75,17.2,1.132,instantaneous,335,9.4,24.4,-4.8,1,330,6.0,22.4,0,1,1.98,0.065,0.173,1,7.8,9.3
+E73939,Portrush,national,harbour,0.96,4.5,0.571,mean,326,13.3,40.6,10.4,0,327,10.9,47.2,0,0,0.89,0.131,0.894,0,13.2,14.3
+022999,Blyth,ea,harbour,0.97,14.6,1.739,instantaneous,343,21.4,31.4,-21.4,0,335,13.4,26.4,0,1,3.14,0.082,0.147,1,21.7,2.8
+Buncranna,Buncranna,ie,estuary,1.43,7.4,1.294,instantaneous,339,8.0,24.7,-5.6,1,334,5.8,18.4,0,1,2.57,0.043,0.089,1,7.3,3.9
+E70939,North Shields,national,river mouth,2.4,4.7,1.753,mean,343,22.3,31.8,-22.3,0,335,13.1,25.4,0,1,3.19,0.075,0.139,1,22.3,2.7
+Aranmore Island - Leabgarrow,Aranmore Island - Leabgarrow,ie,harbour,0.81,3.7,1.207,instantaneous,340,9.6,22.4,-6.5,1,332,6.7,18.0,0,1,2.4,0.037,0.086,1,8.8,4.4
+755900B,Silloth Docks,ea,estuary,1.15,6.1,3.056,mean,6,4.2,5.3,4.2,0,6,25.9,29.3,0,0,6.88,0.038,0.067,0,3.6,
+E73739,Portpatrick,national,harbour,0.53,3.5,1.303,mean,338,6.2,16.1,-2.7,1,341,15.7,26.2,0,0,2.71,0.057,0.13,1,6.1,3.5
+E73839,Bangor,national,harbour,0.41,3.6,1.177,mean,336,16.1,28.6,-15.3,0,342,14.2,26.2,0,1,2.36,0.044,0.123,1,14.4,4.5
+E73624,Workington,national,harbour,1.39,7.2,2.838,mean,337,6.2,17.2,5.5,1,340,7.1,18.3,0,1,5.54,0.04,0.087,1,7.9,2.5
+Killybegs Port,Killybegs Port,ie,harbour,1.64,5.7,1.238,instantaneous,340,11.1,24.8,-10.8,1,340,11.0,23.0,0,1,2.42,0.038,0.093,1,12.2,4.9
+E71039,Whitby,national,harbour,1.24,17.5,1.833,mean,337,19.7,29.8,-19.7,0,330,9.1,21.3,0,1,3.35,0.085,0.151,1,18.7,3.5
+Sligo,Sligo,ie,river mouth,1.56,6.3,1.234,instantaneous,298,17.0,31.7,-16.9,0,296,13.4,27.2,0,1,2.4,0.036,0.092,1,17.8,7.5
+Ballyglass Harbour,Ballyglass Harbour,ie,harbour,0.98,3.8,1.134,instantaneous,332,8.4,17.5,-6.8,1,328,7.0,16.9,0,1,2.24,0.035,0.084,1,8.1,2.6
+E73539,Port Erin,national,harbour,1.38,24.6,1.856,mean,337,5.4,14.5,-2.2,1,341,9.4,17.4,0,1,3.7,0.034,0.09,1,5.3,2.4
+L3001,Bridlington,ea,harbour,1.42,7.7,2.035,instantaneous,0,,,,0,0,,,0,0,,,,0,,
+E73424,Heysham,national,harbour,1.36,8.6,3.211,mean,335,6.2,17.3,0.1,1,339,39.6,54.0,0,0,6.33,0.053,0.131,1,6.4,2.9
+720763,Fleetwood,ea,estuary,2.18,7.5,3.176,instantaneous,0,,,,0,0,,,0,0,,,,0,,
+Roonagh Pier,Roonagh Pier,ie,open coast,0.93,16.1,1.319,instantaneous,218,9.5,31.8,0.3,0,215,8.4,31.3,0,0,2.57,0.042,0.112,1,9.0,6.0
+L3203,Hull Barrier Victoria Pier,ea,estuary,2.14,7.2,2.553,instantaneous,0,,,,0,0,,,0,0,,,,0,,
+AN-GOX,GOXHILL OUTFALL SLUICE,ea,estuary,0.28,6.1,2.553,instantaneous,0,,,,0,0,,,0,0,,,,0,,
+E1555,New Holland,ea,estuary,2.47,5.6,2.561,instantaneous,4,53.6,92.6,-22.1,0,1,62.9,62.9,1,0,,,,0,59.9,
+E71139,Immingham,national,estuary,0.66,15.4,2.453,mean,335,40.2,55.7,-40.2,0,333,12.1,27.3,0,1,4.59,0.105,0.188,0,38.9,4.4
+Skerries Harbour,Skerries Harbour,ie,harbour,1.22,5.1,1.628,instantaneous,337,7.2,16.8,-4.7,1,342,10.3,20.1,0,1,3.25,0.035,0.082,1,7.4,3.8
+L3370,Spurn Point,ea,estuary,1.0,5.6,2.307,instantaneous,341,20.8,33.9,-20.7,0,337,12.5,23.7,0,1,4.23,0.097,0.171,1,19.0,4.5
+E5310,TETNEY OUTFALL GSM,ea,estuary,1.47,5.6,2.32,instantaneous,0,,,,0,18,89.0,133.6,1,0,,,,0,189.3,
+Howth Water Level 1,Howth Water Level 1,ie,harbour,0.5,10.3,1.452,instantaneous,340,6.5,16.8,-4.4,1,343,8.6,17.6,0,1,2.83,0.039,0.096,1,6.9,3.9
+Dublin Port,Dublin Port,ie,river mouth,2.72,4.2,1.378,instantaneous,340,6.4,17.0,-4.2,1,344,8.5,19.1,0,1,2.67,0.047,0.107,1,6.9,4.1
+E73339,Llandudno,national,open coast,0.83,14.1,2.797,mean,336,6.0,14.4,2.5,1,342,5.8,17.9,0,1,5.38,0.052,0.112,1,5.2,3.4
+E70539,Holyhead,national,harbour,1.02,4.6,1.832,mean,319,7.3,18.1,-5.5,1,325,6.5,15.9,0,1,3.64,0.035,0.082,1,7.8,23.4
+AN-BOYG,BOYGRIFT TS SUTTON ON SEA,ea,open coast,0.62,17.5,2.29,instantaneous,338,7.1,26.1,-5.0,1,161,94.7,145.1,0,0,1.85,1.49,2.047,0,6.0,7.1
+Galway Port,Galway Port,ie,harbour,1.6,5.5,1.555,instantaneous,344,7.4,19.3,-4.0,1,339,7.9,21.1,0,1,3.08,0.046,0.092,1,8.9,5.2
+E1631,INGOLDMELLS OUTFALL WITS,ea,open coast,0.65,5.1,2.312,instantaneous,338,7.1,23.2,-4.9,1,230,71.8,143.2,1,0,1.66,1.749,2.345,0,5.8,9.7
+Inishmore,Inishmore,ie,harbour,0.42,4.5,1.47,instantaneous,342,5.4,14.6,-1.7,1,339,5.6,16.3,0,1,2.89,0.039,0.082,1,5.6,3.0
+AN-BURG,BURGH SLUICE DOORS GIBRALTAR,ea,river mouth,1.38,6.4,2.42,instantaneous,271,8.3,32.2,-2.7,0,155,75.5,135.1,0,0,1.36,2.659,3.558,0,5.6,11.3
+E71239,Cromer,national,open coast,0.23,5.3,1.729,mean,339,7.5,19.8,-6.2,1,341,8.3,23.1,0,1,3.15,0.099,0.18,1,6.0,5.5
+E2081,LAWYERS SLUICE TS GSM HOLBEACH ST MATTHEW,ea,estuary,0.2,5.4,2.605,instantaneous,290,10.1,57.1,-4.4,0,16,55.1,109.1,1,0,0.87,5.211,6.527,0,7.3,17.1
+E71339,Washpile,national,estuary,0.51,8.6,2.593,mean,84,8.1,23.4,5.9,0,83,29.5,47.3,0,0,4.67,0.082,0.175,0,6.8,5.9
+AN-WLHS,WEST LIGHTHOUSE TS GUYS HEAD,ea,river mouth,1.79,8.7,2.601,instantaneous,0,,,,0,0,,,0,0,,,,0,,
+Kilrush Lough,Kilrush Lough,ie,estuary,1.44,5.3,1.519,instantaneous,344,23.4,30.9,-23.4,0,338,24.9,34.2,0,0,3.14,0.042,0.114,1,22.7,2.5
+T341507,BREYDON BRIDGE,ea,river mouth,2.89,19.0,0.89,instantaneous,50,98.2,134.4,-98.2,0,62,56.7,79.2,0,0,1.16,0.508,0.726,0,103.8,61.1
+E24816,HAVEN BRIDGE TS WITS,ea,river mouth,2.31,19.0,0.89,instantaneous,282,89.6,133.2,-89.6,0,342,38.0,62.0,0,0,1.26,0.356,0.561,0,97.0,13.2
+AN-YARM,GREAT YARMOUTH TS GSM,ea,river mouth,1.43,14.8,0.838,instantaneous,308,39.4,98.0,-39.4,0,313,16.6,38.0,0,0,1.5,0.11,0.243,0,39.5,10.9
+E70039,Lowestoft,national,harbour,0.51,4.6,0.755,mean,336,19.9,45.8,-19.3,0,344,13.2,31.8,0,0,1.46,0.089,0.228,0,16.1,9.9
+Wexford Harbour,Wexford Harbour,ie,estuary,2.36,3.7,0.537,instantaneous,341,35.6,65.2,-33.7,0,337,78.3,117.8,0,0,1.11,0.074,0.211,0,31.8,11.5
+E42196,Southwold,ea,river mouth,0.6,3.5,0.826,instantaneous,332,44.6,75.6,-44.6,0,343,37.2,54.4,0,0,1.54,0.129,0.248,0,44.3,14.1
+Rosslare,Rosslare,ie,harbour,0.26,9.2,0.587,instantaneous,341,15.9,40.8,-10.7,0,338,13.2,27.7,0,1,1.21,0.058,0.159,1,10.1,8.6
+Dunmore East Harbour,Dunmore East Harbour,ie,harbour,1.5,9.3,1.368,instantaneous,342,13.7,25.0,-13.3,1,340,7.4,19.8,0,1,2.76,0.04,0.097,1,12.3,5.1
+E24826,Orford Ness,ea,river mouth,2.46,6.5,1.114,instantaneous,338,73.3,92.1,-73.3,0,308,118.1,140.1,0,0,1.89,0.207,0.421,0,68.5,7.2
+E73139,Fishguard,national,harbour,0.96,14.4,1.329,mean,336,7.6,15.5,-5.5,1,337,8.4,24.7,0,1,2.73,0.037,0.092,1,6.9,4.3
+E71439,Harwich,national,estuary,0.78,7.9,1.394,mean,338,15.5,30.4,-15.1,0,341,18.1,33.8,0,0,2.95,0.049,0.128,1,16.1,8.6
+Ballycotton Harbour,Ballycotton Harbour,ie,harbour,0.39,7.6,1.42,instantaneous,344,10.5,19.0,-9.5,1,340,8.4,20.5,0,1,2.81,0.039,0.09,1,9.2,3.9
+E43214,HOLLAND SLUICE CLACTON WITS,ea,open coast,1.39,6.5,1.608,instantaneous,231,11.8,69.3,-7.0,0,179,55.8,101.6,0,0,2.75,0.182,0.397,0,9.9,13.5
+AN-CLAC,CLACTON PIER TS,ea,open coast,1.59,6.5,1.685,instantaneous,336,8.4,21.2,-2.6,1,337,10.8,23.8,0,1,3.4,0.045,0.119,1,7.2,6.9
+E73039,Milford Haven,national,estuary,2.74,13.7,2.142,mean,339,10.5,17.3,-9.7,1,339,10.0,19.2,0,1,4.47,0.038,0.107,1,9.9,2.7
+531191,Oldbury,ea,estuary,2.16,7.8,4.194,instantaneous,335,15.1,33.3,-11.3,0,153,94.5,138.7,0,0,3.1,1.798,2.415,0,17.4,19.1
+E72939,Mumbles,national,open coast,0.48,11.3,3.087,mean,0,,,,0,0,,,0,0,,,,0,,
+E72839,Newport,national,estuary,2.83,6.4,3.959,mean,331,7.8,23.7,4.7,1,333,15.1,42.0,0,0,9.25,0.084,0.175,1,7.0,6.5
+0019,Southend,ea,estuary,0.29,12.4,1.998,instantaneous,339,17.7,34.5,-17.5,0,338,9.6,26.8,0,1,4.31,0.045,0.123,1,17.4,6.2
+53118,AVONMOUTH TIDAL,ea,estuary,0.87,7.0,4.05,instantaneous,337,8.5,25.8,5.1,1,344,26.0,45.9,1,0,9.55,0.075,0.174,1,5.5,6.7
+E72639,Avonmouth Portbury,national,estuary,1.51,7.0,4.05,mean,325,8.8,26.1,6.0,1,266,29.0,50.6,0,0,9.41,0.082,0.181,1,5.7,7.4
+E71539,Sheerness,national,estuary,0.98,7.0,1.994,mean,331,19.5,34.6,-19.1,0,330,9.0,26.9,0,1,4.29,0.05,0.127,1,19.1,7.4
+51103,Minehead,ea,harbour,1.41,11.9,3.646,instantaneous,0,,,,0,0,,,0,0,,,,0,,
+E72439,Ilfracombe,national,harbour,0.84,23.3,2.994,mean,340,10.4,17.7,-9.6,1,336,9.4,17.6,0,1,6.16,0.033,0.093,1,9.8,2.0
+E72539,Hinkley Point,national,estuary,0.94,8.5,3.859,mean,336,6.2,21.9,3.9,1,337,8.4,27.2,0,1,8.11,0.044,0.113,1,5.1,4.3
+E71639,Dover,national,harbour,1.02,13.7,2.46,mean,275,7.0,24.2,-1.4,1,263,6.7,26.0,0,1,4.54,0.076,0.209,0,4.7,11.7
+E12672,Hamble,ea,estuary,1.25,5.4,1.471,instantaneous,336,45.0,81.8,35.4,0,341,17.5,49.7,0,0,2.76,0.073,0.137,1,43.5,26.4
+E8980,Shoreham Harbour,ea,river mouth,2.06,9.6,2.197,instantaneous,335,5.8,16.0,-1.4,1,341,10.3,21.9,1,0,4.43,0.043,0.12,1,5.7,3.9
+E7290,Pevensey,ea,open coast,1.99,9.1,2.618,instantaneous,335,6.7,16.3,-1.9,1,340,51.1,83.7,1,0,4.42,0.179,0.416,0,5.5,6.5
+E71839,Portsmouth,national,harbour,2.18,4.2,1.509,mean,337,20.6,37.0,19.7,0,341,9.8,33.5,0,0,2.99,0.045,0.092,1,17.1,11.1
+E11560,PORTSMOUTH HARBOUR TL,ea,harbour,1.8,4.2,1.509,instantaneous,0,,,,0,0,,,0,0,,,,0,,
+E11360,LANGSTONE,ea,harbour,1.43,4.0,1.547,instantaneous,0,,,,0,0,,,0,0,,,,0,,
+E71739,Newhaven,national,harbour,1.3,11.2,2.321,mean,270,5.3,14.6,-3.0,1,272,7.8,17.5,0,1,4.53,0.041,0.1,1,5.3,4.1
+E15040,Cowes,ea,river mouth,0.9,12.9,1.386,instantaneous,337,43.0,79.2,39.4,0,341,17.2,45.0,0,0,2.6,0.069,0.153,1,42.8,21.4
+E15100,Ryde,ea,open coast,0.77,6.4,1.48,instantaneous,0,,,,0,0,,,0,0,,,,0,,
+43106,Christchurch,ea,harbour,1.87,9.5,0.388,instantaneous,361,58.8,104.5,-56.8,0,380,85.7,111.6,0,0,0.81,0.291,0.733,0,53.5,16.9
+E71939,Bournemouth,national,open coast,0.35,4.5,0.365,mean,378,22.5,55.0,-14.9,0,389,12.6,34.7,0,0,0.98,0.095,0.198,1,14.3,16.5
+44105,West Bay,ea,harbour,1.06,11.1,1.125,instantaneous,330,8.3,27.1,-4.6,1,330,16.3,48.9,1,0,2.2,0.12,0.358,0,9.3,5.4
+E14980,Yarmouth,ea,harbour,0.9,6.4,0.787,instantaneous,336,58.5,129.2,50.7,0,341,8.6,38.2,0,0,1.75,0.075,0.173,1,25.5,28.2
+E14993,Bembridge,ea,harbour,2.79,5.2,1.49,instantaneous,337,13.1,25.7,10.2,1,333,11.0,28.7,0,1,2.93,0.047,0.109,1,8.1,7.8
+45127,Exmouth,ea,river mouth,0.96,4.3,1.288,instantaneous,338,19.9,33.4,-19.9,0,337,43.6,68.9,1,0,2.73,0.058,0.165,1,21.6,7.2
+E72039,Weymouth,national,harbour,1.62,6.2,0.575,mean,335,10.6,36.9,-2.0,0,332,13.4,31.7,0,0,1.28,0.071,0.208,0,7.5,8.1
+44106,Portland,ea,harbour,0.99,6.2,0.934,instantaneous,339,18.7,36.9,-18.3,0,289,9.2,30.4,0,0,1.19,0.553,0.873,0,18.8,8.9
+44134,CHISWELL,ea,open coast,0.37,6.2,0.934,instantaneous,116,87.6,140.4,46.0,0,112,78.1,135.3,1,0,0.0,2692.416,3836.485,0,89.7,95.3
+44111,Chiswell,ea,open coast,0.63,6.2,0.934,instantaneous,122,144.4,154.6,-144.4,0,8,138.1,171.5,1,0,0.71,0.605,0.605,0,144.1,10.8
+46121,Teignmouth,ea,river mouth,1.09,5.7,1.295,instantaneous,336,14.6,26.9,-13.8,1,334,29.8,49.6,1,0,2.76,0.062,0.179,1,15.6,6.3
+49116,Padstow,ea,estuary,2.88,8.1,2.362,instantaneous,340,20.3,28.7,-20.3,0,124,97.9,153.0,0,0,1.82,1.597,2.133,0,21.2,8.7
+TORQ,Torquay Outer,ea,harbour,0.72,6.1,1.317,instantaneous,339,17.9,34.9,-17.8,0,337,28.6,42.1,0,0,3.04,0.114,0.202,0,19.1,4.4
+46154,Dartmouth,ea,estuary,2.7,10.3,1.389,instantaneous,322,12.4,29.5,-11.4,1,319,21.3,32.9,0,0,2.9,0.045,0.118,1,13.8,4.1
+48184,Fowey,ea,estuary,1.33,7.6,1.72,instantaneous,341,35.0,74.4,-35.0,0,334,38.9,89.0,0,0,3.38,0.061,0.135,1,33.7,15.6
+48146,PENTEWAN INLET,ea,river mouth,1.9,17.1,1.722,instantaneous,266,22.2,60.9,-19.4,0,171,90.3,149.4,1,0,0.23,13.604,17.045,0,20.6,15.1
+46163,Salcombe,ea,estuary,2.25,10.0,1.576,instantaneous,144,9.7,17.9,-7.2,1,144,67.8,102.6,0,0,2.72,0.273,0.544,0,14.2,11.2
+48160,St Ives,ea,harbour,1.56,17.7,2.182,instantaneous,334,9.3,18.6,-6.9,1,326,23.1,71.0,1,0,4.02,0.092,0.324,0,8.8,5.2
+48112,COPPERHOUSE,ea,estuary,2.79,4.9,2.184,instantaneous,193,9.0,16.1,-8.5,1,112,113.7,125.1,1,0,2.34,0.566,0.994,0,9.8,3.7
+E72239,Newlyn,national,harbour,2.05,17.4,1.737,mean,341,7.8,15.3,-6.1,1,335,7.3,16.3,0,1,3.44,0.035,0.075,1,5.7,3.7
+E72339,St Marys,national,harbour,1.16,9.5,1.75,mean,342,6.0,14.0,-3.7,1,336,6.6,15.1,0,1,3.46,0.032,0.078,1,5.7,2.9
+E70239,Jersey,national,harbour,2.38,14.4,3.364,mean,89,10.8,18.8,-10.8,0,86,9.2,17.7,0,0,6.33,0.04,0.086,0,15.4,4.8

@@ -3,16 +3,7 @@
 :root { --ov: #a32d2d; --river: #2b6f78; }
 
 .overview { margin: 0; }
-.drawn-map.dark svg { border-color: rgba(233, 228, 214, .3); }
-.drawn-map.dark rect:first-child { fill: #0e1c21; }
-.drawn-map.dark .grat { stroke: rgba(233, 228, 214, .08); }
-.drawn-map.dark .land { fill: #1d3036; stroke: rgba(233, 228, 214, .45); }
-.drawn-map.dark .land.other { fill: #182a2f; stroke: rgba(233, 228, 214, .2); }
-.drawn-map.dark .gl { fill: rgba(233, 228, 214, .5); }
-.drawn-map.dark .ln { stroke: #7fc4c9; stroke-width: .7; fill: none; opacity: .85; }
-.drawn-map.dark g[transform] line, .drawn-map.dark g[transform] path { stroke: var(--deep-ink); fill: var(--deep-ink); }
-.drawn-map.dark .pt-hist { fill: #fbf7ec; stroke: none; }
-.overview figcaption { font-size: 12px; color: var(--deep-muted); margin-top: 8px; }
+.overview .drawn-map .ln { stroke-width: .7; opacity: .75; }   /* 4,101 reaches on a map of England: hairlines */
 
 .picker.always { display: block; max-width: 480px; margin-bottom: 4px; }
 .picker.always label { display: block; font-size: var(--fs-note); font-weight: 600; margin-bottom: 6px; }
@@ -40,8 +31,8 @@
 .clock .ctl { display: flex; gap: 10px; align-items: center; margin: 14px 0; }
 .clock .ctl button { border: 1px solid var(--rule); background: var(--card); border-radius: var(--radius); min-height: 40px; padding: 6px 14px; cursor: pointer; font-size: var(--fs-note); }
 .clock .ctl input { flex: 1; accent-color: var(--ov); min-height: 40px; }
-.clock .illus { border-left: 2px solid var(--pick); padding-left: 12px; font-size: var(--fs-note); color: var(--ink); margin: 14px 0; }
-.clock .illus b { color: var(--pick); }
+.clock .illus { font-size: var(--fs-note); color: var(--muted); margin: 14px 0; }
+.clock .illus b { color: var(--ink); }
 
 .ovtable { overflow-x: auto; }
 .ovtable table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 640px; }

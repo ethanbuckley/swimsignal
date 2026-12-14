@@ -11,7 +11,7 @@
 // A plain script, as plan.js: globals in the page, exports in Node.
 // A check's date as people write it, "3 Oct 2026", not "2026-10-03"; anything else as given.
 const outWhen = (d => /^\d{4}-\d{2}-\d{2}$/.test(String(d)) ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }) : d);
-const outingRules = () => typeof dayLevel === 'function' ? { dayWord, today } : require('./levels.js');
+const outingRules = () => typeof dayLevel === 'function' ? { dayWord, today, thunderSaid, uvSaid, shoreSaid } : require('./levels.js');
 // eatoday.js's compact official-advice line (eaTodayTag, #379), the one every list, card and row uses.
 const outingTag = () => typeof eaTodayTag === 'function' ? eaTodayTag : require('./eatoday.js').eaTodayTag;
 // spotdate.js: the calendar file and the alerts for a date, as the organisers' page makes and sends them.
@@ -181,10 +181,12 @@ function outingJoined(m, b) {
 // reassuring word: it has overflows and runoff of its own (runoff alone where none is upstream). "Same river" where both
 // are river spots on a river of one name; the forecast's counting is said only where both have overflows upstream.
 const outingOver = s => (s.upstream_summary || {}).overflows || 0;
+// Both river spots on a river of one name. Also the preview's river-from-the-top-down tile (preview/model.js, riverStretch).
+const outingSameRiver = (m, b) => !!m && !!b && m.kind === 'river' && b.kind === 'river' && !!m.river && m.river === b.river;
 function outingJoin(m, b) {
   const j = outingJoined(m, b);
   if (!j) return '';
-  const river = m.kind === 'river' && b.kind === 'river' && !!m.river && m.river === b.river, out = [];
+  const river = outingSameRiver(m, b), out = [];
   if (j === 's') out.push(river ? 'same river, shares overflows with your spot' : 'shares overflows with your spot',
     'At least one overflow upstream counts in both levels');
   else if (j === 'd' || j === 'u') { const way = j === 'd' ? 'downstream' : 'upstream';
@@ -276,7 +278,7 @@ function outingAlert(a) {
 // event is the whole day. It carries the spot's name and links back to the spot's page and the plan,
 // never a forecast level, which would be out of date by the time the calendar shows it. One UID per day
 // and spot, so importing the file again after changing the time updates the event rather than adding one.
-// c = { day, when, act, meet, main: {id, name, url, practical}, finish: {name, url} | null, backup: {name, url, practical} | null, plan (the plan's address), host }.
+// c = { day, when, act, meet, main: {id, name, url, practical}, finish: {name, url} | null, backup: {name, url, practical} | null, plan (the plan's address, or null from a place's page: no plan, no line), host }.
 // `practical` (outingPractical): the spot's guide's confirmed parking and getting-in facts, which help at the car park
 // with no signal. Only what the guide verified, with its checked date; never a swimmer's suggestion, and never a
 // meeting point or a put-in the guide does not give.
@@ -294,7 +296,7 @@ function outingIcs(c, now = Date.now()) {
     : [`DTSTART;VALUE=DATE:${D.icsDay(c.day)}`, `DTEND;VALUE=DATE:${D.icsDay(next)}`];
   const text = [OUTING_CHECK, `Your spot: ${c.main.name}, ${c.main.url}`, ...(OUTING_MEET_WORDS[c.meet] ? [`Meet ${OUTING_MEET_WORDS[c.meet]}.`] : []), ...(c.main.practical || []),
     ...(c.finish ? [`Finish: ${c.finish.name}, ${c.finish.url}`] : []),
-    ...(c.backup ? [`Backup: ${c.backup.name}, ${c.backup.url}`, ...(c.backup.practical || [])] : []), `Your plan: ${c.plan}`].join('\n');
+    ...(c.backup ? [`Backup: ${c.backup.name}, ${c.backup.url}`, ...(c.backup.practical || [])] : []), ...(c.plan ? [`Your plan: ${c.plan}`] : [])].join('\n');
   return D.icsCalendar('-//SwimSignal//Outing//EN', [['BEGIN:VEVENT', `UID:outing-${c.day}-${c.main.id}@${c.host}`, `DTSTAMP:${D.icsStamp(now)}`, ...when,
     `SUMMARY:${D.icsEsc(`${outingVerb(c.act)}: ${c.main.name}`)}`, `LOCATION:${D.icsEsc(c.main.name)}`, `DESCRIPTION:${D.icsEsc(text)}`, `URL:${c.main.url}`,
     ...(span ? [] : ['TRANSP:TRANSPARENT']), 'END:VEVENT']]);
@@ -442,23 +444,26 @@ function outingCells(c, o) {
   const water = !w ? outCell('Water temperature', '–', [outTag('none', 'No reading')])
     : w.live ? outCell('Water temperature', w.fig, [outTag('measured', (w.say || '').split(/(?<=\.) /)[0].replace(/\.$/, ''))])   // "Measured at <where>, <age>"
     : w.fig === '–' ? outCell('Water temperature', '–', [outTag('none', 'Not known'), 'Not estimated today'])
-    : later ? outCell('Water temperature', '–', [outTag('none', `Not known for ${day}`), `Today's ${prov.toLowerCase()} is about ${w.fig}C`])
-    : outCell('Water temperature', w.fig, [outTag('estimate', `${prov} for today`)]);
+    // forDay: after midnight, the last build's estimate is yesterday's, and is named by its own day (model.js, waterTemp).
+    : later ? outCell('Water temperature', '–', [outTag('none', `Not known for ${day}`), `${w.forDay ? `${w.forDay}'s` : 'Today\'s'} ${prov.toLowerCase()} is about ${w.fig}C`])
+    : outCell('Water temperature', w.fig, [outTag('estimate', `${prov} for ${w.forDay || 'today'}`)]);
   const station = rs && rs.station ? outEsc(rs.station) : 'the gauge';
   const level = !lv ? outCell(lake ? 'Lake level' : 'River level', '–', [outTag('none', 'No gauge')])
     : lv.fig === '–' ? outCell(lv.label, '–', ['No current reading', rs && rs.observed_at ? outTag('stale', `Last reading at ${station} ${outAge(rs.observed_at, nowMs)}: too old to use`) : ''])
     : outCell(lv.label, `${lv.fig}&nbsp;m`, [`${lv.word || 'Read'} at ${station}`, outTag('measured', `Measured ${outAge(rs.observed_at, nowMs)}`),
       outingTrend(rs) || (lake ? 'No trend is read for a lake' : 'No recent trend from this gauge')], lv.vis || '');
   const wx = ((s.weather || {}).days || []).find(x => x && x.date === o.day), has = k => wx && typeof wx[k] === 'number';
+  // Thunder and a high UV under the high, and at a lake the sheltered shore under the wind (levels.js): forecasts too.
+  const thunder = R.thunderSaid(wx), uv = R.uvSaid(wx), shore = lake ? R.shoreSaid(wx, s.lake_shore, true) : '';
   const air = !has('tmax') ? outCell('Air', '–', [outTag('none', 'Not known')])
-    : outCell('Air', `${wx.tmax}°`, [outTag('estimate', `Forecast high ${on}`)]);
+    : outCell('Air', `${wx.tmax}°`, [outTag('estimate', `Forecast high ${on}`), thunder ? 'Thunder possible' : '', uv ? `UV ${uv.v.toLowerCase()} (${wx.uv})` : '']);
   const wind = !has('wind_kmh') ? outCell('Wind', '–', [outTag('none', 'Not known')])
-    : outCell('Wind', `${outMph(wx.wind_kmh)}&nbsp;mph`, [outTag('estimate', `Forecast strongest ${on}`), has('gust_kmh') ? `Gusts to ${outMph(wx.gust_kmh)}&nbsp;mph` : '']);
+    : outCell('Wind', `${outMph(wx.wind_kmh)}&nbsp;mph`, [outTag('estimate', `Forecast strongest ${on}`), has('gust_kmh') ? `Gusts to ${outMph(wx.gust_kmh)}&nbsp;mph` : '', shore]);
   const light = !wx || !wx.sunset ? outCell('Sunset', '–', [outTag('none', 'Not known')])
     : outCell('Sunset', outEsc(wx.sunset), [`Sunrise ${outEsc(wx.sunrise)} ${on}`, outingDark(o.when, wx.sunrise, wx.sunset)]);
   const x = (s.days || []).find(d => d && d.date === o.day), mm = x ? x.rain_48h_mm : null;
   const rain = typeof mm !== 'number' ? '' : outCell('Rain', `${mm > 0 && mm < 1 ? mm.toFixed(1) : Math.round(mm)}&nbsp;mm`,
-    [outTag('estimate', `${later ? 'Forecast, i' : 'I'}n the 48 hours to midday ${day}`)]);
+    [outTag('estimate', `${later ? 'Forecast, i' : 'I'}n the 2 days to midday ${day}`)]);
   return [water, level, air, wind, light, rain];
 }
 // The panel, as HTML. cols = [{ role ('Your spot', 'Backup', 'Finish'), ...outingCells's c }]; o = { day, when, nowMs }.
@@ -730,6 +735,6 @@ async function bindOutingAlert(byId) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { outingActLine, outingConditions, outingCells, outingTrend, outingDark, outingFresh, outingJoined, outingJoin, outingApart, OUTING_LICENCE, OUTING_ACCESS_PADDLE, outingAccessTopics, outingResumeSaid, outingReplaces, outingOff, outingFinishes, outingStretch, outingKm, OUTING_PARTS, OUTING_HOURS, OUTING_CHECK, OUTING_ASKED_KEY, OUTING_ACT_WORDS, OUTING_MEET_WORDS, outingChanged, outingSent, outingVerb, outingOfficial, outingAccess, OUTING_ACCESS, outingPractical, outingBoth, outingPoor, outingNeither, outingShared, outingSpan, outingWhen, outingTimeNote, outingForDay, outingOptions, outingPair, outingSection,
+  module.exports = { outingActLine, outingConditions, outingCells, outingTrend, outingDark, outingFresh, outingJoined, outingJoin, outingSameRiver, outingApart, OUTING_LICENCE, OUTING_ACCESS_PADDLE, outingAccessTopics, outingResumeSaid, outingReplaces, outingOff, outingFinishes, outingStretch, outingKm, OUTING_PARTS, OUTING_HOURS, OUTING_CHECK, OUTING_ASKED_KEY, OUTING_ACT_WORDS, OUTING_MEET_WORDS, outingChanged, outingSent, outingVerb, outingOfficial, outingAccess, OUTING_ACCESS, outingPractical, outingBoth, outingPoor, outingNeither, outingShared, outingSpan, outingWhen, outingTimeNote, outingForDay, outingOptions, outingPair, outingSection,
     outingPairs, outingAsk, outingList, outingEarlier, outingAlert, outingIcs };
 }

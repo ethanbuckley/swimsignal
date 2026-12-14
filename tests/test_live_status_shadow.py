@@ -233,7 +233,12 @@ def _point(tmp_path, monkeypatch):
 
 
 def test_the_published_forecast_and_the_rain_requests_do_not_change(tmp_path, monkeypatch):
+    from dipcast.model import forecast
     run = _point(tmp_path, monkeypatch)
+    # One clock for both runs: forecast_point reads its own, and a minute passing between them moved clears_at
+    # (16:22 against 16:23 on #849's run, 5 Dec 2026). Only here: the switch test below tells its runs apart by issue time.
+    issued = pd.Timestamp.now(tz=forecast.LOCAL_TZ)
+    monkeypatch.setattr(forecast, "_now", lambda: issued)
     off, n_off = run({})
     on, n_on = run({k: _ByStatus() for k in ls.LEADS})
     assert n_on == n_off                     # the shadow asks for no rain of its own
@@ -336,6 +341,31 @@ def test_the_check_stops_when_the_join_or_the_fallback_is_wrong():
     assert chk.check(r, n_boot=50)["verdict"].startswith("not enough data")
 
 
+def test_window_2_amendment_sets_a_single_forecast_fallback_to_the_published_one():
+    # From 7 Dec 2026 the page's chance at leads 2 to 4 is the ensemble mean; the shadow fell back to the single
+    # forecast until the fix of 14 Dec (docs/LIVE-FORECAST-2026-12.md). Only an unknown row whose shadow is exactly
+    # its single forecast takes the published figure; any other mismatch still stops the check.
+    chk = _check_module()
+    r = _rows(better=True, n_days=3)
+    r["p_single"] = r["p_db"]
+    fb = r.index[(~r["status_known"]) & (r["lead"] >= 2)]
+    r.loc[fb, "p_db"] = r.loc[fb, "p_db"] + 0.05            # published: the members' mean
+    r.loc[fb, "forecast_calibrated"] = r.loc[fb, "p_db"].round(4)
+    assert chk.check(r, n_boot=50)["verdict"].startswith("stopped")   # as the statement's check reads it
+    fixed, n = chk.published_fallback(r)
+    assert n == {"rows_set_to_published": len(fb), "by_lead": {k: int((r.loc[fb, "lead"] == k).sum()) for k in (2, 3, 4)},
+                 "other_mismatches_left": 0}
+    assert chk.check(fixed, n_boot=50)["sane"]
+    known = r["status_known"]
+    assert fixed.loc[known, "p_status"].tolist() == r.loc[known, "p_status"].tolist()   # the candidate's rows untouched
+    other = fb[:3]
+    r.loc[other, "p_status"] += 0.01                         # a fallback that is neither: left, and the check stops
+    fixed, n = chk.published_fallback(r)
+    assert n["other_mismatches_left"] == 3 and chk.check(fixed, n_boot=50)["verdict"].startswith("stopped")
+    no_col = _rows(better=True, n_days=1)                    # rows logged before p_cal_single: nothing set
+    assert chk.published_fallback(no_col)[1]["rows_set_to_published"] == 0
+
+
 def test_coverage_readings_across_the_hour_the_clocks_go_back():
     """The fixture's readings carry their offset, so the repeated 01:00-02:00 on 25 Oct 2026 is no longer ambiguous:
     00:30 and 01:30 UTC are 01:30 BST and 01:30 GMT, the same local slot on the same day."""
@@ -357,3 +387,37 @@ def test_the_build_passes_the_switch_and_it_is_off_unless_set(monkeypatch):
         assert importlib.reload(config).LIVE_STATUS is on
     monkeypatch.delenv("DIPCAST_LIVE_STATUS")
     importlib.reload(config)
+
+
+def test_the_switch_can_name_its_companies_and_a_typo_publishes_nothing_new(monkeypatch, caplog):
+    # "1" is every English company, as before; a list names fewer (the unseen 2022 backtest passed at Northumbrian and
+    # Wessex, docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md); a name that matches none is left out, never guessed.
+    import importlib
+    from dipcast.model import forecast
+    for value, want in (("", ()), ("0", ()), ("1", ls.ENGLISH_NINE),
+                        ("Northumbrian Water,Wessex Water", ("Northumbrian Water", "Wessex Water")),
+                        ("wessex, northumbrian", ("Northumbrian Water", "Wessex Water")),
+                        ("Anglian,Northumbrian,Severn,South West,Southern,Thames,Wessex,Yorkshire",
+                         tuple(c for c in ls.ENGLISH_NINE if c != "United Utilities")),
+                        ("Northumbrain", ())):
+        monkeypatch.setenv("DIPCAST_LIVE_STATUS", value)
+        importlib.reload(config)
+        assert ls.switch_companies() == want, value
+    assert "Northumbrain" in caplog.text
+    monkeypatch.setenv("DIPCAST_LIVE_STATUS", "Northumbrian Water,Wessex Water")
+    importlib.reload(config)
+    assert forecast.live_status_stamp() == ";status=live-status-v1:Northumbrian+Wessex"
+    monkeypatch.setenv("DIPCAST_LIVE_STATUS", "1")
+    importlib.reload(config)
+    assert forecast.live_status_stamp() == ";status=live-status-v1", "all nine: the stamp is as it was"
+    monkeypatch.setenv("DIPCAST_LIVE_STATUS", "Northumbrain")
+    importlib.reload(config)
+    assert forecast.live_status_stamp() == "", "a switch that covers no company stamps nothing"
+    monkeypatch.delenv("DIPCAST_LIVE_STATUS")
+    importlib.reload(config)
+    # Only the named companies take the candidate.
+    ov = pd.DataFrame({"site_id": ["A", "B", "C"], "company": ["Wessex Water", "Thames Water", "United Utilities"]})
+    p_cal = np.array([[0.2], [0.3], [0.4]])
+    shadow = {"p": np.array([[0.9], [0.8], [0.7]]), "known": np.array([True, True, True]), "inputs": np.zeros((3, 3))}
+    assert ls.adopted(p_cal, shadow, ov, ("Northumbrian Water", "Wessex Water"))[:, 0].tolist() == [0.9, 0.3, 0.4]
+    assert ls.adopted(p_cal, shadow, ov, ()) is p_cal

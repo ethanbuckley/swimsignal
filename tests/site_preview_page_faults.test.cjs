@@ -74,6 +74,6 @@ test('a place keeps the build\'s search title after the script runs', () => {
   const LIVE = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
   const spotTitle = new Function('BRAND', LIVE.slice(LIVE.indexOf('function spotTitle(d) {'), LIVE.indexOf('function render(d) {')) + '; return spotTitle;')('SwimSignal');
   for (const s of [river, none, lake, scot]) assert.equal(M.placeTitle(s), spotTitle(s), s.name);
-  // The page's script writes it for a place; the other screens keep their short names.
-  assert.match(JS, /document\.title = `\$\{s \? P\.placeTitle\(s\) : `\$\{\(\{ map: 'Map', plan: 'Plan a swim', saved: 'Saved' \}\)\[route\.view\] \|\| 'Where do you swim\?'\} · SwimSignal`\}\$\{PREVIEW \? ' preview' : ''\}`;/);
+  // The page's script writes it for a place; the other screens keep their short names, and a picked area has its own.
+  assert.match(JS, /document\.title = `\$\{s \? P\.placeTitle\(s\) : `\$\{\(\{ map: 'Map', plan: 'Plan a swim', saved: 'Saved' \}\)\[route\.view\] \|\| \(route\.screen === 'find' && pickedArea\(homeDay\(\)\) \? route\.area : 'Where do you swim\?'\)\} · SwimSignal`\}\$\{PREVIEW \? ' preview' : ''\}`;/);
 });

@@ -8,6 +8,7 @@ forecasts, so one scheduled run of this script is the whole back end.
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
 import json
 import logging
@@ -30,7 +31,7 @@ from dipcast import __version__, config
 from dipcast.access import attach_access
 from dipcast.algae import by_site, refresh_algae
 from dipcast.forecast_log import describe_fetch, latest_samples, load_poll_log, load_verification, samples_status
-from dipcast.guides import attach_guides, boat_note, copy_photos
+from dipcast.guides import GUIDES, attach_guides, boat_note, copy_photos
 from dipcast.openings import attach_openings
 from dipcast import hero_photos, official_advice, shadow_radar
 from dipcast.samples import attach_measured
@@ -47,6 +48,7 @@ from dipcast.model.forecast import (
     overflows_geojson,
     reload_caches,
 )
+from dipcast.model import live_status
 from dipcast.model.spill_model import MODEL_PATH
 from dipcast.model.transport import locate_pin, river_velocity, spot_hints, upstream_overflows
 from dipcast.overflows import duplicate_site_ids
@@ -88,8 +90,7 @@ REWRITES = [('href="/feedback"', 'href="feedback.html"'), ('href="/feedback?type
             ('href="/privacy"', 'href="privacy.html"'), ('href="/terms#data"', 'href="terms.html#data"'), ('href="/"', 'href="index.html"'),
             ('href="/static/page.css"', 'href="page.css"'), ('href="/static/fonts/LICENSE.txt"', 'href="fonts/LICENSE.txt"'),
             ('href="/static/icons/icon.svg"', 'href="icons/icon.svg"'), ('href="/static/icons/apple-touch-icon.png"', 'href="icons/apple-touch-icon.png"'),
-            ('href="/static/fonts/SourceSans3-latin.woff2"', 'href="fonts/SourceSans3-latin.woff2"'),
-            ('href="/static/fonts/SourceSerif4-latin.woff2"', 'href="fonts/SourceSerif4-latin.woff2"'),
+            ('href="/static/fonts/Figtree-latin.woff2"', 'href="fonts/Figtree-latin.woff2"'),
             ("fetch('/api/verification')", "fetch('data/verification.json')"),
             ('href="/methods"', 'href="methods.html"'), ('href="/methods#', 'href="methods.html#'),
             ('href="/verification#', 'href="verification.html#'), ('href="/coverage"', 'href="coverage.html"'),
@@ -99,8 +100,11 @@ REWRITES = [('href="/feedback"', 'href="feedback.html"'), ('href="/feedback?type
 BRAND = "SwimSignal"
 # The home page leads with the name, for search; every other page is "Page · SwimSignal" (docs/DESIGN.md, Words).
 HOME_TITLE = f"{BRAND} · pollution risk forecasts for swim spots"
-DESCRIPTION = ("Five-day pollution risk forecasts for river and lake swim spots in England, from live sewage-overflow "
-               "data, rainfall forecasts and the river network.")
+# The second sentence (11 December 2026): the bathing water pages (water/<id>/), found by the home page's search and
+# map. Not "with no forecast": three of Scotland's are also places in the Scotland trial.
+DESCRIPTION = ("Five-day pollution risk forecasts for river and lake swim spots in England, and some in Scotland as a "
+               "trial, from live sewage-overflow data, rainfall forecasts and the river network. Each bathing water on "
+               "England's coast and in Wales, Scotland, Northern Ireland and Ireland has its own page too, with its official records.")
 SAVED_TITLE = f"Saved spots · {BRAND}"
 SAVED_DESCRIPTION = "A list of river and lake swim spots, each with its five-day pollution risk forecast."
 PLAN_TITLE = f"Plan a swim · {BRAND}"
@@ -159,6 +163,9 @@ SITE_URL_ENV = "DIPCAST_SITE_URL"
 # string is the privacy notice's own lead, so the terms page's date is not touched.
 COUNTER_TOKEN_ENV = "DIPCAST_CF_BEACON_TOKEN"
 COUNTER_JS = TEMPLATE.parent / "counter.js"
+# A long prose page whose <main> says data-sections="fold" gets this script: its sections fold on a phone.
+SECTIONS_JS = STATIC / "sections.js"
+SECTIONS_MARK = 'data-sections="fold"'
 NO_COUNTER = ("and what it does not. Last updated 17 November 2026.", "There is no analytics script and no third-party tracking.")
 WITH_COUNTER = ("and what it does not. Last updated 17 November 2026 (page-view counter).",
                 ("Page views are counted with Cloudflare Web Analytics. Cloudflare states that it sets no cookies, "
@@ -178,9 +185,10 @@ WITH_COUNTER = ("and what it does not. Last updated 17 November 2026 (page-view 
 SUPPORT_URL_ENV = "DIPCAST_KOFI_URL"
 SUPPORT_URL = re.compile(r"https://ko-fi\.com/[A-Za-z0-9_]{1,50}/?")
 SUPPORT_LINK = re.compile(r'(<footer\b(?:(?!</footer>).)*?<a href="([^"]*?)feedback\.html">Feedback</a>)', re.DOTALL)
-SUPPORT_ABOUT = ('<h2>Support SwimSignal</h2>\n<p>SwimSignal is free, with no adverts. If it has helped you, you can '
+SUPPORT_ABOUT = ('<section><h2>Support SwimSignal</h2>\n<p>SwimSignal is free, with no adverts. If it has helped you, you can '
                  'leave a one-off tip towards what it costs to run. A tip changes no forecast and buys nothing extra. '
-                 '<a href="support.html">How to tip, and other ways to help</a>.</p>\n\n')
+                 '<a href="support.html">How to tip, and other ways to help</a>.</p></section>\n')
+SUPPORT_ABOUT_AT = "<section><h2>Help test it this winter</h2>"   # About's first tile (5 Dec 2026: the tiles are sections)
 SUPPORT_PRIVACY = (
     '<h2 id="tips">If you leave a tip</h2>\n<p>Tips are made on Ko-fi, a separate website run by Ko-fi Labs Limited, '
     "and paid through Stripe or PayPal. What you give them is covered by Ko-fi's "
@@ -766,7 +774,9 @@ def with_support(html: str, name: str) -> str:
     """With tips on: About gains its short section and the privacy notice says what Ko-fi passes
     on, with "(tips)" after its date. Every page's foot is done separately (add_support_links)."""
     if name == "about.html":
-        html = html.replace("<h2>Help test it this winter</h2>", SUPPORT_ABOUT + "<h2>Help test it this winter</h2>", 1)
+        if SUPPORT_ABOUT_AT not in html:
+            raise ValueError("about.html has lost its testing tile, which tips go before")
+        html = html.replace(SUPPORT_ABOUT_AT, SUPPORT_ABOUT + SUPPORT_ABOUT_AT, 1)
     if name == "privacy.html":
         html = html.replace("<h2>The server version</h2>", SUPPORT_PRIVACY + "<h2>The server version</h2>", 1)
         html = html.replace(*SUPPORT_RIGHTS)
@@ -1230,6 +1240,13 @@ CREDIT_SOURCES = [
 SCOTLAND_CREDIT = {"use": "always", "credit": "Contains Scottish Water data: overflow event history (OGL v3.0) and live "
                    "overflow status from Scottish Water's near-real-time API", "licence": "OGL v3.0; live status under "
                    "Scottish Water's stated open licence", "changed": "SwimSignal matched and modelled them (Scotland trial)."}
+# SEPA's river and loch levels at the trial's spots (attach_sepa_levels), credited while the trial is on. SEPA's Time
+# Series Data Service page (read 11 Dec 2026): "provided as open data under the Open Government Licence" and "please
+# acknowledge SEPA in the attribution statement"; the OGL v3.0's own attribution sentence follows.
+SEPA_LEVELS_CREDIT = {"use": "gauge", "credit": "River and loch levels in Scotland from SEPA's Time Series Data Service. "
+                      "Contains public sector information licensed under the Open Government Licence v3.0",
+                      "licence": "OGL v3.0", "changed": "SwimSignal picks the nearest gauge and works out its usual range "
+                      "from five years of its daily levels (Scotland trial)."}
 
 
 FOOTER_COMPANIES = "via the National Storm Overflow Hub"
@@ -1255,6 +1272,44 @@ def with_river_winter(html: str) -> str:
     return html.replace(RIVER_WINTER_MARK, RIVER_WINTER_METHOD if river_usual.winter_on() else "")
 
 
+# The live-status switch's paragraph on the method page (docs/LIVE-FORECAST-2026-12.md, "What a swimmer would read"),
+# after the list of the spill model's inputs. Off, the marker goes and the page is as it was.
+LIVE_STATUS_MARK = "<!-- LIVE_STATUS_INPUTS -->\n"
+_DOCS = "https://github.com/ethanbuckley/swimsignal/blob/main/docs/"
+
+
+def live_status_method(companies: list[str]) -> str:
+    """The paragraph for the companies the switch covers (live_status.switch_doc): who it applies to, the three
+    readings, the 8-hour rule and the fallback, and what the two backtests showed, United Utilities' caveat included
+    when it is covered."""
+    if not companies:
+        return ""
+    names = [c for c in live_status.ENGLISH_NINE if c in companies]
+    whose = ("the nine English water companies' overflows" if len(names) == len(live_status.ENGLISH_NINE)
+             else (" and ".join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else names[0]) + "'s overflows")
+    uu = ", except at United Utilities after today, where it was no better" if "United Utilities" in names else ""
+    return (f'<p id="live-status-inputs">For {whose}, the chance for today and the next four days also uses each '
+            "overflow's own readings, as SwimSignal polls them: whether it was spilling at the last poll, how many hours "
+            "it spilled the day before, and on how many of the last seven days it spilled. It uses them only where that "
+            "overflow's readings have come no more than 8 hours apart over the last seven days. Anywhere else, and wherever "
+            "a reading is missing, the chance is worked out as above. So a spill running now can raise the next days as "
+            "well as today. In a test on January to August 2026, with the model fixed beforehand, this was closer to what "
+            f"the overflows did than the forecast without the readings on every day ahead{uu}. On 2022, which played no part "
+            "in making it, it was also closer at Northumbrian Water and Wessex Water one and two days ahead. Both tests "
+            "used the Environment Agency's complete record of each spill, not polls, which can miss a short one. "
+            f'<a href="{_DOCS}LIVE-STATUS-BACKTEST-2026-11.md">The 2026 test</a>, '
+            f'<a href="{_DOCS}UNSEEN-2020-22-BACKTEST-PROTOCOL.md">the 2022 test</a>.</p>\n')
+
+
+def with_live_status(html: str) -> str:
+    """methods.html with the live-status paragraph while the switch covers any company, and without its marker either
+    way."""
+    if html.count(LIVE_STATUS_MARK) != 1:
+        raise ValueError("methods.html has lost its LIVE_STATUS_INPUTS marker")
+    doc = live_status.switch_doc()
+    return html.replace(LIVE_STATUS_MARK, live_status_method(doc["companies"]) if doc else "")
+
+
 def with_scotland_credit(html: str) -> str:
     """The page's footer credit with Scottish Water's data added while the Scotland trial is on."""
     from dipcast import scotland_trial
@@ -1269,7 +1324,7 @@ def data_credits(root: str) -> dict:
     from dipcast import scotland_trial
     trial = scotland_trial.enabled()
     return {
-        "attribution": ((SCOTLAND_CREDIT["credit"] + ". " if trial else "") + 
+        "attribution": ((SCOTLAND_CREDIT["credit"] + ". " + SEPA_LEVELS_CREDIT["credit"] + ". " if trial else "") +
             "Storm overflow status from Anglian Water Services, Northumbrian Water, Severn Trent Water, South West Water, "
             "Southern Water (© 2026), Thames Water, United Utilities, Wessex Water (© 2024) and Yorkshire Water, via the "
             "National Storm Overflow Hub, CC BY 4.0; overflow identifiers matched with the Stream ID lookup, via Stream, "
@@ -1287,7 +1342,7 @@ def data_credits(root: str) -> dict:
         "modified": ("Combined, filtered and modelled by SwimSignal. The forecasts, levels and scores are SwimSignal's own "
                      "estimates, not the data providers'. None of the providers endorses SwimSignal."),
         "spot_locations": OSM_CREDIT,
-        "sources": CREDIT_SOURCES + ([SCOTLAND_CREDIT] if trial else []),   # one a line, each saying what SwimSignal changed, so the printed pages close with this alone:
+        "sources": CREDIT_SOURCES + ([SCOTLAND_CREDIT, SEPA_LEVELS_CREDIT] if trial else []),   # one a line, each saying what SwimSignal changed, so the printed pages close with this alone:
         "endorsement": "None of the providers endorses SwimSignal.",
         "companies": CREDITED_COMPANIES,
         "licences": LICENCES,
@@ -1743,6 +1798,40 @@ def attach_river_levels(results: list[dict], lookup=None, workers: int = 8, now=
     return n
 
 
+def attach_sepa_levels(results: list[dict], get=None, path=None, now=None) -> dict:
+    """SEPA's river and loch levels at the Scotland trial's spots (fetch_sepa_levels.build_levels), after the EA's
+    (attach_river_levels), in the same `river_state` fields, so the pages draw them in the words decided for England
+    (docs/DESIGN.md, "Conditions gives the river level"). The EA's flood-monitoring API covers England, so it gives
+    none of these spots a gauge but The Cobby at Kelso, where its Sprouston gauge is kept: a SEPA reading replaces an
+    EA one only where the EA's is missing, stale, or on another watercourse while SEPA's is on the spot's own water.
+    One request a build, three more once a week; a failure leaves the spot without a SEPA reading. Returns the build
+    health's counts: how many spots got a current SEPA reading, and the requests made."""
+    here = str(Path(__file__).resolve().parent)   # the script beside this one, however this file was loaded
+    if here not in sys.path:
+        sys.path.append(here)
+    import fetch_sepa_levels as sl
+    spots = [{"id": r["id"], "lat": r["lat"], "lon": r["lon"], "kind": r.get("kind") or "river",
+              "river": r.get("river") or (r.get("location") or {}).get("watercourse")}
+             for r in results if r.get("trial") == "scotland" and not str(r.get("error") or "").startswith("forecast failed")]
+    if not spots:
+        return {"state": "none", "spots": 0, "requests": 0}
+    got = sl.build_levels(spots, path or config.CACHE / "sepa_level_stations.json", get=get, now=now)
+    n = 0
+    for r in results:
+        new, old = got["states"].get(r.get("id")), r.get("river_state")
+        if new is None or r.get("trial") != "scotland":
+            continue
+        fresh = not new["stale"]
+        if old is None or (old.get("stale") and fresh) or (old.get("same_river") is not True and new["same_river"] is True and fresh):
+            r["river_state"] = new
+            n += fresh
+    out = {"state": got["state"], "spots": n, "requests": got["requests"], "refreshed": got["refreshed"]}
+    for k in ("error", "note"):
+        if got.get(k):
+            out[k] = got[k]
+    return out
+
+
 def asked_now(ask):
     """Ask now and answer later: a function returning ask()'s answer, or raising its error. The build
     asks for the national flood list before the river levels, whose requests the EA's gateway has
@@ -1834,6 +1923,9 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
                     rise = flows.rise_over_window(trend(rs["measure"]), now)
                 except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
                     log.warning("river trend for %s: %s", r["name"], e)
+            # A SEPA gauge's rise came with its reading, under the same rule (fetch_sepa_levels.build_state): no request.
+            elif own and rs.get("source") == "SEPA" and rng and index <= flows.HIGH_INDEX and rs.get("rise_to"):
+                rise = {"rise_m": rs["rise_6h_m"], "from": rs["rise_from"], "to": rs["rise_to"]}
         word = flows.flow_state(index, own, rise["rise_m"] / rng if rise and rng else None)
         found = None
         if alerts is not None:
@@ -2056,7 +2148,12 @@ WEATHER_REFRESH_H = 3.0
 WEATHER_CACHE = "weather.json"
 # Daily figures only: the day's high, its daylight, and its strongest wind and gust at 10 m (km/h), each a figure for
 # the whole day, never an hour's. Adding the wind (2 Nov 2026) kept the weight at one call a location (attach_weather).
-WEATHER_DAILY = "temperature_2m_max,sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max"
+# The day's weather code (WMO 4677; 95, 96 and 99 are thunderstorms), its highest UV index and the wind's dominant
+# direction (degrees it blows from) came on 7 Dec 2026: eight variables over five days are max(1, 0.8, 0.8 x 5/14) = 1
+# a location, so the ration does not change (docs/RESEARCH-EXPANSION-2026-12.md, ranks 4 and 6).
+WEATHER_DAILY = ("temperature_2m_max,sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max,"
+                 "weather_code,uv_index_max,wind_direction_10m_dominant")
+THUNDER_CODES = frozenset({95, 96, 99})   # WMO 4677 as Open-Meteo gives it: thunderstorm, with slight or heavy hail
 
 
 def _weather_key(r: dict) -> str:
@@ -2127,11 +2224,96 @@ def attach_weather(results: list[dict], request=None, batch: int = 50, cache: Pa
             days = [{"date": t, "tmax": None if x is None else round(float(x)), "sunrise": str(sr)[11:16], "sunset": str(ss)[11:16],
                      **({"wind_kmh": round(float(w))} if w is not None else {}), **({"gust_kmh": round(float(g))} if g is not None else {})}
                     for t, x, sr, ss, w, g in zip(d["time"], d["temperature_2m_max"], d["sunrise"], d["sunset"], wind, gust, strict=True)]
+            # Thunder, UV and the wind's direction are optional in the same way (an answer cached before 7 Dec 2026).
+            for day, code, uv, wdir in zip(days, d.get("weather_code") or [None] * n_days, d.get("uv_index_max") or [None] * n_days,
+                                            d.get("wind_direction_10m_dominant") or [None] * n_days, strict=True):
+                if code is not None and int(code) in THUNDER_CODES:
+                    day["thunder"] = True
+                if uv is not None:
+                    day["uv"] = round(float(uv))   # the UV index is said as a whole number (WHO, Global Solar UV Index, 2002)
+                if wdir is not None:
+                    day["wind_from"] = round(float(wdir)) % 360
         except (KeyError, TypeError, ValueError) as e:
             log.warning("weather for %s: %s", r["name"], e)
             continue
         r["weather"] = {"days": days, "credit": WEATHER_CREDIT}
         n += 1
+    return n
+
+
+# Which shore of a lake takes the wind (7 Dec 2026). Eight directions the wind can come from, in the order the page
+# names them (levels.js, SHORE_FROM); for each, how far the water runs upwind of the spot.
+SHORE_DIRECTIONS = ("north", "north east", "east", "south east", "south", "south west", "west", "north west")
+# How far a lake spot's pin may sit from its lake's outline: about the width of a car park and a beach. Windermere's
+# Fellfoot pin is 120 m from it; a pin further than this may belong to another water.
+LAKE_SHORE_REACH_M = 300.0
+
+
+def lake_outline_near(x: float, y: float, reach_m: float = LAKE_SHORE_REACH_M):
+    """The lake outline the point is in (lake_outline_at), else the nearest within `reach_m`, else None. Files only."""
+    hit = lake_outline_at(x, y)
+    if hit is not None or _LAKES is None or _LAKES is False or _LAKES.empty:
+        return hit
+    from shapely.geometry import Point
+    pt = Point(x, y)
+    near = _LAKES.iloc[_LAKES.sindex.query(pt.buffer(reach_m), predicate="intersects")]
+    if not len(near):
+        return None
+    return min(near.geometry, key=pt.distance)
+
+
+def lake_fetch(outline, x: float, y: float, step_m: float = 10.0) -> dict | None:
+    """For a lake spot's point (x, y, British National Grid) in or beside `outline` (its WFD lake polygon): for each of
+    SHORE_DIRECTIONS, `fetch_m`, the open water from the point towards where a wind from that direction comes from,
+    to the first shore or island, rounded to `step_m`. Geometry only: no waves are worked out from it. None if the point is over
+    LAKE_SHORE_REACH_M from the outline."""
+    import math
+
+    from shapely.geometry import LineString, Point
+    from shapely.ops import nearest_points
+    if outline is None or outline.is_empty:
+        return None
+    pt = Point(x, y)
+    # A pin on the beach, or on the outline's own line, is moved to the nearest water 5 m in from the shore, where a
+    # swimmer gets in; a pin further out on the water stays where it is.
+    inner = outline.buffer(-5)
+    if not inner.contains(pt):
+        if inner.is_empty or pt.distance(outline) > LAKE_SHORE_REACH_M:
+            return None
+        pt = nearest_points(inner, pt)[0]
+        x, y = pt.x, pt.y
+    minx, miny, maxx, maxy = outline.bounds
+    reach = math.hypot(maxx - minx, maxy - miny) + 1.0
+    fetch = []
+    for i in range(len(SHORE_DIRECTIONS)):
+        a = math.radians(i * 45)
+        dx, dy = math.sin(a), math.cos(a)   # towards where the wind comes from: north is +y
+        ray = LineString([(x, y), (x + dx * reach, y + dy * reach)])
+        hit = ray.intersection(outline.boundary)
+        d = pt.distance(hit) if not hit.is_empty else 0.0
+        fetch.append(int(round(d / step_m) * step_m))
+    return {"fetch_m": fetch}
+
+
+def attach_lake_shore(results: list[dict], lake_at=None) -> int:
+    """Each lake spot's `lake_shore` (lake_fetch), from the lake outline its point lies in (own_water, lake_outline_at:
+    the outlines the map's clicks use), so the page can say which shore a day's wind falls on and whether the spot is
+    on it. The point may be on the beach beside the water (lake_outline_near). Read from files only: no request. A spot
+    with no outline within LAKE_SHORE_REACH_M gets none. Returns how many got one."""
+    lake_at = lake_at or lake_outline_near
+    n = 0
+    for r in results:
+        if r.get("kind") != "lake" or r.get("lat") is None or r.get("lon") is None:
+            continue
+        try:
+            water = own_water(r, lake_at)
+            shore = lake_fetch(water.lake_outline, *water.point) if water.lake_outline is not None and water.point else None
+        except Exception as e:  # noqa: BLE001 - context beside the forecast must not sink the build
+            log.warning("lake shore for %s: %s", r.get("name"), e)
+            shore = None
+        if shore:
+            r["lake_shore"] = shore
+            n += 1
     return n
 
 
@@ -2191,7 +2373,7 @@ SONDE_WORDS = ("Ammonium is a marker that can come from sewage. It is not a coun
                "no level, colour or advice.")
 
 
-def attach_sondes(results: list[dict], fetch=None, relate=None, now=None) -> dict:
+def attach_sondes(results: list[dict], fetch=None, relate=None, now=None, usual=None) -> dict:
     """Beside the water temperature: the latest readings of an Environment Agency water-quality sonde on a river
     spot's own river, upstream of it at most sondes.UP_KM along the river or at it (sondes.nearest_on_river), as
     `sonde` (sondes.spot_block): ammonium, and the same sonde's dissolved oxygen and turbidity, each with its time and
@@ -2202,7 +2384,7 @@ def attach_sondes(results: list[dict], fetch=None, relate=None, now=None) -> dic
     from dipcast.ingest import sondes as sd
     from dipcast.ingest.water_temperature import river_relation
     now = now or pd.Timestamp.now(tz="UTC").to_pydatetime()
-    doc = {"schema": "swimsignal.sonde-readings", "version": "1.0.0",
+    doc = {"schema": "swimsignal.sonde-readings", "version": "1.1.0",
            "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": "ok",
            "source": {"readings": sd.READINGS, "stations": sd.STATIONS, "licence": "Open Government Licence v3.0",
                       "attribution": "Contains Environment Agency data licensed under the Open Government Licence v3.0."},
@@ -2216,10 +2398,11 @@ def attach_sondes(results: list[dict], fetch=None, relate=None, now=None) -> dic
            "claim": {"public_wording": SONDE_WORDS,
                      "not_claimed": ["a bacteria count", "a swimming clearance", "a level, colour or advice",
                                      "that no reading means clean water", "a measurement at the spot itself"]},
-           "fetch": {"requests": 0, "readings": 0, "since": None, "dropped": {}, "error": None},
+           "fetch": {"requests": 0, "readings": 0, "since": None, "dropped": {}, "error": None, "usual_requests": 0,
+                     "usual_error": None},
            "coverage": {"river_spots": 0, "with_sonde": 0, "with_ammonium_reading": 0, "sondes_listed": 0,
                         "sondes_with_ammonium_reading": 0},
-           "spots": []}
+           "spots": [], "clarity": []}
     try:
         got = (fetch or sd.fetch_sondes)(now)
     except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
@@ -2238,12 +2421,70 @@ def attach_sondes(results: list[dict], fetch=None, relate=None, now=None) -> dic
         doc["spots"].append({"spot_id": r.get("id"), "name": r.get("name"), "sonde": r["sonde"]})
     doc["coverage"] = {"river_spots": len(rivers), "with_sonde": len(doc["spots"]),
                        "with_ammonium_reading": sum(1 for x in doc["spots"] if "ammonium" in x["sonde"]["readings"]),
-                       "sondes_listed": len(got.sondes),
+                       "sondes_listed": sum(1 for s in got.sondes if "ammonium" in s.measures),
                        "sondes_with_ammonium_reading": sum(1 for s in got.sondes if "ammonium" in s.readings)}
+    attach_clarity(doc, rivers, got, relate, usual)
     log.info("sondes: %d of %d river spots have an EA sonde on their river, upstream or at the spot (%d requests, "
              "%d readings, %d sondes with ammonium read in the last day)", len(doc["spots"]), len(rivers),
              got.requests, got.readings, doc["coverage"]["sondes_with_ammonium_reading"])
     return doc
+
+
+CLARITY_WORDS = ("River cloudiness is turbidity, how much silt and other matter the water carries, measured by an "
+                 "Environment Agency sensor upstream or at the spot and compared with the same sensor's usual. It is not "
+                 "a bacteria test: clear water can carry sewage bacteria and cloudy water is not proof of sewage. It is "
+                 "today's reading, not a forecast, and it is not part of the pollution level.")
+
+
+def attach_clarity(doc: dict, rivers: list[dict], got, relate, fetch_usual=None) -> None:
+    """The river's cloudiness today at a river spot (docs/SONDE-READINGS-CONTRACT-v1.md, version 1.1;
+    docs/BROWN-WATER-2026-12.md's observation): the nearest sonde with a turbidity measure by attach_sondes' own rule
+    (sondes.nearest_on_river, need "turbidity"; turbidity-only stations included), its turbidity now against its own
+    usual (sondes.clarity_word), as `clarity`. One more Hydrology request for the whole build, for the usual of the
+    sondes that serve a spot (sondes.fetch_usual), two with a retry, none when no sonde does. A sonde with no usual
+    has sent too little in the last 30 days to be worth a line; the page shows none. A failure leaves every word out,
+    never a wrong one. Never an input to the forecast and never a level."""
+    from dipcast.ingest import sondes as sd
+    doc["claim"]["clarity_wording"] = CLARITY_WORDS
+    doc["claim"]["not_claimed"] = sorted(set(doc["claim"]["not_claimed"]) | {"a forecast of muddy water"})
+    doc["rules"]["clarity"] = {"usual_days": sd.USUAL_DAYS, "min_usual_days": sd.MIN_USUAL_DAYS,
+                               "now_window_h": sd.NOW_WINDOW_H, "cloudier": [sd.CLOUDIER_X, sd.CLOUDIER_NTU],
+                               "clearer": [sd.CLEARER_X, sd.CLEARER_NTU],
+                               "words": f"Now: the median of the sonde's turbidity in the {sd.NOW_WINDOW_H:g} h to its "
+                                        f"latest reading. Usual: the median of its daily medians over the {sd.USUAL_DAYS} "
+                                        f"days before the readings' first day, with at least {sd.MIN_USUAL_DAYS} days. "
+                                        f"Cloudier: at least {sd.CLOUDIER_X:g} times usual and {sd.CLOUDIER_NTU:g} NTU "
+                                        f"above it. Clearer: at most {sd.CLEARER_X:g} of usual and {sd.CLEARER_NTU:g} NTU "
+                                        "below it. Otherwise usual."}
+    hits = {}
+    for r in rivers:
+        river = r.get("river") or (r.get("location") or {}).get("watercourse")
+        hit = sd.nearest_on_river(got.sondes, r["lat"], r["lon"], river, lambda s, r=r: relate(r, s), need="turbidity")
+        if hit is not None:
+            hits[id(r)] = (r, hit)
+    serving = sorted({h[0].station_id for _, h in hits.values()})
+    usual: dict = {}
+    if serving:
+        try:
+            usual, n = (fetch_usual or sd.fetch_usual)(serving, got.since)
+            doc["fetch"]["usual_requests"] = n
+        except Exception as e:  # noqa: BLE001 - no usual means no word, and the build carries on
+            log.warning("sondes: usual turbidity not read: %s", e)
+            doc["fetch"]["usual_requests"] = 2
+            doc["fetch"]["usual_error"] = str(e)[:300]
+    doc["fetch"]["requests"] += doc["fetch"]["usual_requests"]
+    doc["clarity"] = []
+    for r, (s, way, km) in hits.values():
+        r["clarity"] = sd.clarity_block(s, way, km, usual.get(s.station_id))
+        doc["clarity"].append({"spot_id": r.get("id"), "name": r.get("name"), "clarity": r["clarity"]})
+    doc["coverage"].update(with_turbidity_sonde=len(doc["clarity"]),
+                           with_clarity_word=sum(1 for x in doc["clarity"] if x["clarity"]["word"]),
+                           turbidity_sondes_listed=sum(1 for s in got.sondes if "turbidity" in s.measures),
+                           turbidity_only_sondes=sum(1 for s in got.sondes
+                                                     if "turbidity" in s.measures and "ammonium" not in s.measures))
+    log.info("sondes: %d of %d river spots have a turbidity sonde on their river, %d with a word today (%d more "
+             "requests)", len(doc["clarity"]), len(rivers), doc["coverage"]["with_clarity_word"],
+             doc["fetch"]["usual_requests"])
 
 
 def attach_water_temperature_estimate(results: list[dict], forecast=None, model=None, upstream=None, now=None) -> dict:
@@ -2256,14 +2497,30 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
     model; lakes, and every water October to April, are provisional. A spot without all 30 days of air gets
     `water_temp_est_missing` with why, never an old estimate. Never part of the level. Returns the build's health entry
     (counts by route and by gap); nothing here can stop a build. `forecast(cells)`, `model` and `upstream(spot)` are
-    for the tests."""
+    for the tests.
+
+    At a river spot, October to December, the same estimate for the next four days as well (`water_temp_days`;
+    water_temp_ahead, which PR #902 tested and which holds the month gate): the forecast's air runs to the end of
+    day +4, so this costs no request. Its counts are the health entry's `days_ahead`.
+
+    With config.WATER_TEMP_C1 (water_temp_c1; on since 12 December 2026, DIPCAST_WATER_TEMP_C1=0 turns it off):
+    today's summer river figure at the spots that are an EA sampling point less that point's frozen past error, counted
+    in the health entry's `c1`. Off, nothing here calls it."""
+    from dipcast import water_temp_ahead
     from dipcast.model import water_temp
     model = water_temp.load() if model is None else model
     out = {"estimated": 0, "routes": {}, "missing": {}}
     if model is None:
         out["missing"]["no model"] = sum(1 for r in results if r.get("kind") in ("river", "lake"))
         return out
+    c1 = None
+    if config.WATER_TEMP_C1:
+        from dipcast import water_temp_c1
+        c1 = water_temp_c1.load()
+        out["c1"] = {"spots": len(c1), "applied": 0}
     today = (now or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").normalize().tz_localize(None)
+    frozen = water_temp_ahead.frozen_ok()
+    ahead = out["days_ahead"] = {"spots": 0, "none": {}} if frozen else {"spots": 0, "off": "not the method PR #902 tested"}
     forecast = forecast or fetch_forecast
     upstream = upstream or (lambda r: water_temp.upstream_km(_net(), float(r["lon"]), float(r["lat"])))
     for r in results:
@@ -2276,11 +2533,28 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
             hourly = forecast(cell)
             elev = hourly["elevation_m"].dropna() if "elevation_m" in hourly else pd.Series(dtype=float)
             area = (r.get("location") or {}).get("lake_area_km2")
-            est = water_temp.estimate_any(model, hourly, today, kind, upstream=upstream(r) if kind == "river" else None,
-                                          elevation=float(elev.iloc[0]) if len(elev) else None,
-                                          lake_area_km2=float(area) if isinstance(area, (int, float)) else None)
+            kw = dict(upstream=upstream(r) if kind == "river" else None, elevation=float(elev.iloc[0]) if len(elev) else None,
+                      lake_area_km2=float(area) if isinstance(area, (int, float)) else None)
+            est = water_temp.estimate_any(model, hourly, today, kind, **kw)
+            if c1 and est:
+                try:
+                    got = water_temp_c1.apply(est, r["id"], c1, model, hourly, today, **kw)
+                except Exception as e:  # noqa: BLE001 - C1 failing leaves the live estimate
+                    log.warning("water temperature C1 at %s: %s", r.get("name"), e)
+                    got = est
+                out["c1"]["applied"] += int(got is not est)
+                est = got
             if est is None:
                 why = "air"   # not all 30 days of air temperature in this update's forecast
+            elif frozen:   # a lake comes back with none, "kind"
+                days, none = water_temp_ahead.ahead(water_temp.estimate_any, model, hourly, today, kind, **kw)
+                if days:
+                    r["water_temp_days"] = {"give_or_take_c": water_temp_ahead.GIVE_OR_TAKE_C,
+                                            "forecast_at": pd.to_datetime(hourly["issued_at"], utc=True).max().isoformat(),
+                                            "days": days}
+                    ahead["spots"] += 1
+                else:
+                    ahead["none"][none] = ahead["none"].get(none, 0) + 1
         except Exception as e:  # noqa: BLE001 - an estimate beside the forecast must not sink the build
             log.warning("water temperature estimate for %s: %s", r.get("name"), e)
             est, why = None, "error"
@@ -2291,7 +2565,8 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
         else:
             r["water_temp_est_missing"] = {"why": why, "date": today.date().isoformat()}
             out["missing"][why] = out["missing"].get(why, 0) + 1
-    log.info("water temperature estimate: %d spots %s, missing %s", out["estimated"], out["routes"], out["missing"])
+    log.info("water temperature estimate: %d spots %s, missing %s; days ahead at %d spots %s", out["estimated"],
+             out["routes"], out["missing"], ahead["spots"], ahead.get("none", ahead.get("off")))
     return out
 
 
@@ -2386,9 +2661,14 @@ def attach_directory_water_temp(sites: list[dict], water_air: dict | None, model
 # a build, and only when rainfall.spare_for says the calls are spare with the rest of the ensemble's day held back:
 # so the users the ration was planned for, and the D4 ensemble window, are never short. 31 Oct 2026: Wales 25 cells, Ireland 56, Northern Ireland
 # 10, so about 91 Open-Meteo calls a day (one a cell: forecast_weight); docs/WATER-TEMPERATURE-BASELINE-2026-10.md.
+# One retry (11 Dec 2026, docs/DESIGN.md): the cells a build asked for that did not come back are asked for once more in
+# the same build, in DIRECTORY_AIR_RETRY_PARTS smaller requests. Each part goes only if spare_for still says so and
+# Open-Meteo is not taken as down (rainfall.OUTAGE_AFTER); a part that brings nothing back ends the retry. No other cell
+# is asked for, and the fetch, its attempts and its timeouts are the first request's.
 DIRECTORY_AIR_REFRESH_H = 22.0
 DIRECTORY_AIR_MAX_AGE_H = 30.0
 DIRECTORY_AIR_CELLS_PER_BUILD = int(os.environ.get("DIPCAST_DIRECTORY_AIR_CELLS", "40"))
+DIRECTORY_AIR_RETRY_PARTS = 2
 
 
 def ring_cells(lat: float, lon: float, ring: int = 1) -> list[tuple[float, float]]:
@@ -2424,8 +2704,14 @@ def directory_air(points: list[tuple[float, float]], now: pd.Timestamp | None = 
     """({"date", "cells"}: each cached cell's 7-day air around `points`, as water_temp.cell_air_7d), and the build's
     health entry. Reads the rain cache for every cell a point reaches (up to DIRECTORY_AIR_MAX_AGE_H old); then for
     the points no cell fresher than DIRECTORY_AIR_REFRESH_H reaches, picks greedy_cells and asks Open-Meteo for those
-    that are due, oldest first, up to `budget`, if `spare(weight)` (rainfall.spare_for). `fetch(cells)` is
-    rainfall.fetch_forecast unless given. Never raises."""
+    that are due, oldest first, up to `budget`, if `spare(weight)` (rainfall.spare_for). Those of them that did not
+    come back are asked for once more, in DIRECTORY_AIR_RETRY_PARTS parts (the comment above the constants).
+    `fetch(cells)` is rainfall.fetch_forecast unless given. Never raises.
+
+    Health, in cells: `asked`, the first request's; `fetched`, those of them that came back, at either try;
+    `retried`, those asked for again, and `retry_fetched`, those that came back then; `retry_held`, those the retry
+    did not ask for because the calls were no longer spare or Open-Meteo was taken as down. `calls` is the weight of
+    every request made, the retry's too."""
     from dipcast.model import water_temp
     now = now or pd.Timestamp.now(tz="Europe/London")
     today = now.tz_convert("Europe/London").normalize().tz_localize(None)
@@ -2433,7 +2719,8 @@ def directory_air(points: list[tuple[float, float]], now: pd.Timestamp | None = 
     # Spare after the planned users AND whatever of the ensemble's day it has not yet used: the D4 window is never short.
     spare = spare or (lambda w: rainfall.spare_for(
         w + max(0.0, rainfall.ENSEMBLE_DAILY_CALLS - float(rainfall.calls_today()["by"].get("ensemble", 0.0)))))
-    stats = {"points": len(points), "cells_needed": 0, "due": 0, "asked": 0, "calls": 0.0, "held": 0, "usable": 0}
+    stats = {"points": len(points), "cells_needed": 0, "due": 0, "asked": 0, "fetched": 0, "retried": 0,
+             "retry_fetched": 0, "calls": 0.0, "held": 0, "usable": 0}
     model = water_temp.load()
     if model is None or not points:
         return {"date": today.date().isoformat(), "cells": {}}, stats
@@ -2442,6 +2729,9 @@ def directory_air(points: list[tuple[float, float]], now: pd.Timestamp | None = 
 
     def age(c) -> float:
         return time.time() - path[c].stat().st_mtime if path[c].exists() else math.inf
+
+    def came_back(cells) -> list:
+        return [c for c in cells if age(c) < DIRECTORY_AIR_REFRESH_H * 3600]
     fresh = {c for c in path if age(c) < DIRECTORY_AIR_REFRESH_H * 3600}
     unreached = [p for p in points if not fresh.intersection(ring_cells(*p))]
     want = greedy_cells(unreached, prefer={c for c in path if age(c) <= DIRECTORY_AIR_MAX_AGE_H * 3600})
@@ -2456,6 +2746,30 @@ def directory_air(points: list[tuple[float, float]], now: pd.Timestamp | None = 
                 stats.update(asked=len(take), calls=round(weight, 1))
             except Exception as e:  # noqa: BLE001 - what was cached stays usable
                 stats["error"] = str(e) or type(e).__name__
+            # fetch_forecast does not raise when Open-Meteo fails (it logs and leaves the cells out), so count what came
+            # back: on 10 Dec 2026 at 23:11 a handshake timeout left 40 cells unfetched while the health said asked 40.
+            got = set(came_back(take))
+            left = [c for c in take if c not in got]
+            if left:
+                # Once more, for the cells that did not come back only, in smaller requests. fetch_forecast serves a
+                # cell that failed in this process from the cache without asking, so each part is let go first.
+                size = math.ceil(len(left) / DIRECTORY_AIR_RETRY_PARTS)
+                for part in (left[i:i + size] for i in range(0, len(left), size)):
+                    w = rainfall.forecast_weight(len(part))
+                    if rainfall.taken_as_down() or not spare(w):
+                        stats["retry_held"] = len(left) - stats["retried"]
+                        break
+                    rainfall.forget_failed(part)
+                    try:
+                        fetch(part)
+                    except Exception as e:  # noqa: BLE001 - what was cached stays usable
+                        stats["retry_error"] = str(e) or type(e).__name__
+                    n = len(came_back(part))
+                    stats.update(retried=stats["retried"] + len(part), retry_fetched=stats["retry_fetched"] + n,
+                                 calls=round(stats["calls"] + w, 1))
+                    if not n:
+                        break
+            stats["fetched"] = len(got) + stats["retry_fetched"]
         else:
             stats["held"] = len(take)
     frames = []
@@ -2496,7 +2810,9 @@ def log_water_temp_estimates(results: list[dict], issued_at: pd.Timestamp, path:
         rows.append({"issued_at": issued_at, "spot": r["id"], "kind": r.get("kind"), "date": e["date"], "route": e["route"],
                      "temp_c": e["temp_c"], "air_7d_c": e.get("air_7d_c"),
                      "sensor_c": (w or {}).get("temp_c"), "sensor_at": (w or {}).get("observed_at"),
-                     "sensor_km": (w or {}).get("river_km"), "sensor_dir": (w or {}).get("direction")})
+                     "sensor_km": (w or {}).get("river_km"), "sensor_dir": (w or {}).get("direction"),
+                     # C1 (water_temp_c1, only with its switch on): the live figure beside the one shown
+                     **({"c1_live_temp_c": e["c1"]["live_temp_c"], "c1_offset_c": e["c1"]["offset_c"]} if e.get("c1") else {})})
     if not rows:
         return 0
     new = pd.DataFrame(rows)
@@ -2852,6 +3168,40 @@ PREVIEW_MOVED = ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="u
 CLASSIC_NOTE = ('<p class="classic-note" style="margin:0;padding:10px 16px;background:#fff6e8;border-bottom:1px solid #e5a53a;font:400 15px/1.4 system-ui,sans-serif;color:#1b2328">'
                 f'This is the earlier version of {BRAND}, kept for what the new one does not have yet. <a href="./" style="color:#0f5a61;font-weight:600">Open the new {BRAND}</a></p>')
 CLASSIC_BASE = re.compile(r'<base href="([^"]*)">')
+# The earlier version is no longer published (8 December 2026, Ethan: "all twelve"). Its two remaining features, an
+# outing kept for offline use and a plan sent as a picture, went with it; the foot's sentence about them was on every
+# page. An address under classic/ that someone kept opens the same page at the site's own address.
+CLASSIC_MOVED = ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex">\n'
+                 f'<title>{BRAND}</title>\n<script>location.replace(location.pathname.replace(/\\/classic(\\/|$)/, "/") + location.search + location.hash);</script>\n'
+                 f'</head>\n<body><p><a href="/">{BRAND}</a> has one version now.</p></body>\n</html>\n')
+
+
+# Pages folded into others on 8 December 2026 (Ethan: "all twelve"): the organisers' worked example into For
+# organisations, the data feed into Data files, the research catalogue into Research and data. A link kept to one
+# opens the page that holds it now.
+MOVED = {"demo.html": "clubs.html", "data-feed.html": "data.html", "research-catalogue.html": "research.html"}
+
+
+def moved_page(to: str) -> str:
+    """A page whose only job is to open `to`, a page beside it, at once, with a link for a reader without scripts."""
+    return ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex">\n'
+            f'<link rel="canonical" href="{to}">\n<meta http-equiv="refresh" content="0; url={to}">\n<title>{BRAND}</title>\n'
+            f'<script>location.replace("{to}" + location.hash);</script>\n'
+            f'</head>\n<body><p>This page is now part of <a href="{to}">another page</a>.</p></body>\n</html>\n')
+
+
+def write_moved(site: Path) -> None:
+    for old, new in MOVED.items():
+        (site / old).write_text(moved_page(new))
+
+
+def write_classic_moved(site: Path, ids: list[str]) -> None:
+    """classic/ as pages that send a reader to the same page at the site's own address: its opening, Plan a swim,
+    Saved and each place's page, in place of the earlier version written there."""
+    shutil.rmtree(site / "classic", ignore_errors=True)
+    for rel in ["", "plan", "saved", *(f"spot/{i}" for i in ids)]:
+        (site / "classic" / rel).mkdir(parents=True, exist_ok=True)
+        (site / "classic" / rel / "index.html").write_text(CLASSIC_MOVED)
 
 
 def classic_page(page: str) -> str:
@@ -2871,17 +3221,41 @@ def classic_page(page: str) -> str:
     return re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + CLASSIC_NOTE, page, count=1)
 
 
+# The redesign's first large paint is a picture its stylesheet names (the opening's sky) or its built page holds (a
+# place's photo), so the browser asked for it only after the stylesheet, alongside 30 scripts. Measured 1 Dec 2026 on a
+# throttled phone (4x CPU, 150 ms, 1.6 Mbit/s): home LCP 2.84 s on the sky, a place with a photo 3.19 s on the photo,
+# whose text painted at 1.04 s. Each page's head now asks for its picture first, as the app's spot page does
+# (with_hero_first). The sky is asked for by width, as the stylesheet draws it: the narrow one under 960 px.
+PREVIEW_CSS_LINK = re.compile(r'<link rel="stylesheet" href="preview/preview\.css[^"]*">')
+SKY_PRELOADS = ('<link rel="preload" href="icons/fells.webp" as="image" media="(max-width: 959px)" fetchpriority="high">\n'
+                '<link rel="preload" href="icons/fells-wide.webp" as="image" media="(min-width: 960px)" fetchpriority="high">')
+
+
+def with_first_picture(page: str, home: bool = False) -> str:
+    """A redesign page whose head asks for its first large picture before anything else it loads: the sky on the
+    opening (home), or the photo a built place page opens with. Unchanged where there is neither."""
+    hero = None if home else HERO_SRC.search(page)
+    if not home and not hero:
+        return page
+    ask = SKY_PRELOADS if home else f'<link rel="preload" href="{hero.group(1)}" as="image" fetchpriority="high">'
+    if len(PREVIEW_CSS_LINK.findall(page)) != 1:
+        raise ValueError("preview/index.html should link preview/preview.css once, before which its picture is asked for")
+    return PREVIEW_CSS_LINK.sub(lambda m: ask + "\n" + m.group(0), page, count=1)
+
+
 def write_redesign(site: Path, results: list[dict], root: str, spot_cards: dict[str, str] | None = None, cards_v: str = "",
-                   token: str | None = None, feeds: bool = False) -> int:
+                   token: str | None = None, feeds: bool = False, actions: str | None = None) -> int:
     """The redesign as the site (redesign_on): its opening at index.html, a page for each place at spot/<id>/, and
     its Plan a swim and Saved at plan/ and saved/, the app's own addresses, each with the app's page's <head> and
     the page-view counter, and the opening and the places with what the script would draw already in the HTML.
-    Called after the app's pages are written (under classic/) and after spot/ is cleared. Returns the place pages."""
-    page = (PREVIEW / "index.html").read_text()
+    Called after the app's pages are written (under classic/) and after spot/ is cleared. Returns the place pages.
+    actions: the action counter's address (actions_url), put in every page's head as the earlier app's was, for
+    preview/app.js's countAction (from 8 December 2026: the redesign went live without it on 24 November)."""
+    page = with_actions((PREVIEW / "index.html").read_text(), "index.html", actions)
     built, issued = prerender_preview(site, home=""), built_issue_time(site)
     head = page_meta(HOME_TITLE, DESCRIPTION, root, root, feed=("feed.xml", f"{BRAND} · every spot") if feeds else None)
     home = PREVIEW_TITLE.sub(lambda _: head, redesign_shell(page, "./", live=True), count=1)
-    (site / "index.html").write_text(with_counter(preview_built(home, built.get("home"), issued, home=True), token))
+    (site / "index.html").write_text(with_counter(with_first_picture(preview_built(home, built.get("home"), issued, home=True), home=True), token))
     for folder, title, blurb, noindex in (("plan", PLAN_TITLE, PLAN_DESCRIPTION, False), ("saved", SAVED_TITLE, SAVED_DESCRIPTION, True)):
         head = page_meta(title, blurb, f"{root}{folder}/", root, noindex=noindex)
         (site / folder).mkdir(exist_ok=True)
@@ -2892,8 +3266,8 @@ def write_redesign(site: Path, results: list[dict], root: str, spot_cards: dict[
             continue
         card = (f"cards/spot/{r['id']}.png?v={cards_v}", spot_cards[r["id"]]) if r["id"] in (spot_cards or {}) else None
         (site / "spot" / r["id"]).mkdir(parents=True, exist_ok=True)
-        (site / "spot" / r["id"] / "index.html").write_text(with_counter(
-            preview_place_page(page, r, root, (built.get("spots") or {}).get(r["id"]), card, issued, live=True), token))
+        (site / "spot" / r["id"] / "index.html").write_text(with_counter(with_first_picture(
+            preview_place_page(page, r, root, (built.get("spots") or {}).get(r["id"]), card, issued, live=True)), token))
         n += 1
     return n
 
@@ -2949,37 +3323,65 @@ PAGE_TITLE = re.compile(r"<title>(.*?)</title>")
 PAGE_DESCRIPTION = re.compile(r'<meta name="description" content="([^"]*)">\n?')
 
 
-# The prose pages share the app's phone navigation. Links are relative to the built site root, or start
-# with r on a page that has no <base> at the root (404.html). More holds the header's links that a phone
-# hides (Accuracy, About, For organisations, Feedback): a popover, so a tap outside or Escape closes it with no
-# script. A browser without popovers (iOS before 17) ignores popovertarget, so MORE_FALLBACK opens the list as a plain
-# toggle there instead of leaving a button that does nothing (found on the live site, 31 Oct 2026). index.html's bar
-# has the same.
-MORE_LINKS = (("verification.html", "Accuracy"), ("about.html", "About"), ("clubs.html", "For organisations"), ("feedback.html", "Feedback"))
-MORE_FALLBACK = "if(!('popover' in this)){this.setAttribute('aria-expanded',this.nextElementSibling.classList.toggle('open'))}"
-MORE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>'
+# One header and one phone bar for every page (1 December 2026): the redesign's (preview/app.js NAV, SITE_MORE) and the
+# prose pages' were two sets with different heights, labels and items. These are the one set;
+# tests/test_site_nav.py holds app.js to them. Links are relative to the built site root, or start with r on a page
+# that has no <base> at the root (404.html). From 960 px the header carries SITE_LINKS; below it the header is the
+# mark alone and the bar at the foot carries Today, Map, Plan, Saved and About.
+# Cut on 8 December 2026 (Ethan: "a lot of menu clutter and drop down clutter"): the header lost Accuracy and For
+# organisations, and the bar's More menu, a popover of four pages, became one link to About, whose opening links
+# Accuracy, For organisations and Feedback. ABOUT_PAGES are the pages reached that way: on one of them the bar's About
+# is marked, since below 960 px nothing else says where the reader is.
+SITE_LINKS = (("index.html?map=1", "Map"), ("plan/", "Plan a swim"), ("saved/", "Saved places"), ("about.html", "About"))
+ABOUT_PAGES = ("about.html", "verification.html", "clubs.html", "feedback.html")
+ABOUT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
 
 
-def phone_nav(r: str = "") -> str:
-    """The phone's bar at the foot of a page: Today, Map, Plan, Saved and More."""
-    more = "".join(f'<li><a href="{r}{href}">{label}</a></li>' for href, label in MORE_LINKS)
+def phone_nav(r: str = "", current: str = "") -> str:
+    """The phone's bar at the foot of a page: Today, Map, Plan, Saved and About. On About or a page reached from it
+    (ABOUT_PAGES) About is marked as where the reader is: below 960 px the header is the mark alone, so nothing else
+    on the page says which page this is."""
+    here = ' aria-current="page"' if current in ABOUT_PAGES else ""
     return (
         '<nav class="phone-nav" aria-label="Main">'
         f'<a href="{r}index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Today</a>'
         f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
         f'<a href="{r}plan/" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>'
-        f'<a href="{r}saved/" aria-label="Saved spots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a>'
-        f'<button type="button" popovertarget="more-menu" aria-label="More pages" onclick="{MORE_FALLBACK}">{MORE_ICON}More</button>'
-        f'<ul class="more-menu" id="more-menu" popover>{more}</ul></nav>'
+        f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a>'
+        f'<a href="{r}about.html"{here}>{ABOUT_ICON}About</a></nav>'
     )
 
 
 PHONE_NAV = phone_nav()
 
 
+TOP_HEADER = re.compile(r'<header class="top">.*?</header>', re.S)
+LINK_TAG = re.compile(r"<a\b[^>]*>")
+CURRENT_HREF = re.compile(r'href="([^"]*)"')
+
+
+def header_current(header: str, r: str = "") -> str:
+    """The href, as SITE_LINKS writes it, of the link a page's own header marks as current: "about.html" for a page
+    that wrote "/about" or "about.html". Empty where none is marked."""
+    tag = next((t for t in LINK_TAG.findall(header) if 'aria-current="page"' in t), "")
+    m = CURRENT_HREF.search(tag)
+    href = m.group(1) if m else ""
+    if r and href.startswith(r):
+        href = href[len(r):]
+    href = href.lstrip("/")
+    return href if not href or href.endswith("/") or "." in href.rsplit("/", 1)[-1] else href + ".html"
+
+
 def with_phone_nav(page: str, r: str = "") -> str:
-    """The page with the phone's bar just before </body>."""
-    return page.replace("</body>", phone_nav(r) + "</body>", 1)
+    """The page with the one header (site_header, in place of the header the page wrote, keeping the link it marked
+    as current) and the phone's bar just before </body>. A page that asks for its sections to fold on a phone
+    (SECTIONS_MARK on its <main>) gets the script that does it, after the bar."""
+    m = TOP_HEADER.search(page)
+    current = header_current(m.group(0), r) if m else ""
+    if m:
+        page = page[:m.start()] + site_header(r, current) + page[m.end():]
+    folds = f'<script id="sections">{SECTIONS_JS.read_text()}</script>' if SECTIONS_MARK in page else ""
+    return page.replace("</body>", phone_nav(r, current) + folds + "</body>", 1)
 
 
 def with_share_meta(page: str, path: str, root: str) -> str:
@@ -3277,10 +3679,14 @@ def plan_page(template: str, root: str) -> str:
                                  + f'<p class="muted">{escape(PLAN_DESCRIPTION)} <span data-wait>Loading the forecasts…</span></p></div>', 1)
 
 
-# The Accuracy page's five boxes, which its script fills from data/verification.json.
+# The Accuracy page's six boxes, which its script fills from data/verification.json (the rail from 5 December 2026).
 VERIFICATION_BOXES = {"top": '<div id="top"><p class="muted">Loading the scores…</p></div>', "answer": '<div id="answer"></div>',
                       "short": '<div id="short"></div>',
-                      "live": '<div id="live"></div>', "offline": '<div id="offline"></div>'}
+                      "live": '<div id="live"></div>', "offline": '<div id="offline"></div>', "rail": '<div id="rail"></div>'}
+
+
+# The Accuracy page's <main> as its file writes it; the build adds data-built to it.
+VERIFICATION_MAIN = '<main class="doc wide" id="main" data-sections="fold">'
 
 
 def with_verification_figures(html: str, verification: Path) -> str:
@@ -3297,12 +3703,12 @@ def with_verification_figures(html: str, verification: Path) -> str:
     except (OSError, ValueError, subprocess.SubprocessError) as e:
         log.warning("Accuracy page without its figures in the HTML (%s)", getattr(e, "stderr", "") or e)
         return html
-    if not all(box in html for box in VERIFICATION_BOXES.values()) or '<main class="doc" id="main">' not in html:
+    if not all(box in html for box in VERIFICATION_BOXES.values()) or VERIFICATION_MAIN not in html:
         log.warning("Accuracy page without its figures in the HTML: its boxes have changed")
         return html
     for key, box in VERIFICATION_BOXES.items():
         html = html.replace(box, f'<div id="{key}">{out[key]}</div>', 1)
-    return html.replace('<main class="doc" id="main">', f'<main class="doc" id="main" data-built="{escape(out["built"])}">' if out["built"] else '<main class="doc" id="main">', 1)
+    return html.replace(VERIFICATION_MAIN, VERIFICATION_MAIN[:-1] + f' data-built="{escape(out["built"])}">' if out["built"] else VERIFICATION_MAIN, 1)
 
 
 def with_counts(html: str, results: list[dict]) -> str:
@@ -3312,6 +3718,64 @@ def with_counts(html: str, results: list[dict]) -> str:
     html = re.sub(r'(<span id="n-spots">)\d+(</span>)', rf"\g<1>{len(results)}\g<2>", html, count=1)
     html = re.sub(r'(<span id="max-km">)\d+(</span>)', rf"\g<1>{config.MAX_UPSTREAM_KM:g}\g<2>", html, count=1)
     return re.sub(r'(<span id="n-bw">)\d+(</span>)', rf"\g<1>{n_bw}\g<2>", html, count=1)
+
+
+# The place About opens on (docs/DESIGN.md, "About on the wide frame", 5 December 2026): its photo, and its headline and
+# five days as its own page drew them when the forecast was issued, read from that page's prerendered opening
+# (prerender_spots), so the two cannot differ. A place with spills upstream, a photo and a name a reader may know.
+ABOUT_PLACE = "avon-warleigh-weir"
+ABOUT_SLOT = re.compile(r"<!-- ABOUT_PLACE -->.*?<!-- END_ABOUT_PLACE -->", re.DOTALL)
+TOP_HEADLINE = re.compile(r'<h2 class="big(?:-head)? ([a-z]+)" id="risk-headline">(.*?)</h2>', re.DOTALL)
+TOP_DAY = re.compile(r'<button class="drow ([a-z]+)[^"]*"[^>]*\bdata-day="(\d{4}-\d\d-\d\d)"')
+# index.html tone()'s classes: what a day's row shows, and what a screen reader hears (dayRows' own words).
+TONE_WORDS = {"low": ("Low", "low risk"), "moderate": ("Moderate", "moderate risk"), "high": ("High", "high risk"),
+              "veryhigh": ("Very high", "very high risk"), "clear": ("None upstream", "no monitored overflow found upstream"),
+              "na": ("No data", "no forecast")}
+TONES = set(TONE_WORDS)
+
+
+def about_place(r: dict | None, top: str | None, issued: pd.Timestamp | None) -> str:
+    """The figure for About's opening, or "" without the place or its photo. Its five days and headline need the
+    prerendered opening and the issue time; without them the photo and the link stay."""
+    photo = hero_photos.hero(((r or {}).get("guide") or {}).get("photos"))
+    if not r or not photo:
+        return ""
+    href = f"spot/{r['id']}/"
+    head = TOP_HEADLINE.search(top or "")
+    days = [(t, d) for t, d in TOP_DAY.findall(top or "") if t in TONES][:5]
+    week = ""
+    if head and head.group(1) in TONES and days and issued is not None:
+        cells = "".join(
+            f'<li class="{t}"><span class="sr">{pd.Timestamp(d):%A} {pd.Timestamp(d).day} {pd.Timestamp(d):%B}: '
+            f'{TONE_WORDS[t][1]}.</span><span aria-hidden="true">{pd.Timestamp(d):%a}</span>'
+            f'<i aria-hidden="true"></i><b aria-hidden="true">{TONE_WORDS[t][0]}</b></li>'
+            for t, d in days)
+        t = issued.tz_convert("Europe/London") if issued.tzinfo else issued
+        week = (f'<ol class="wk5" aria-label="The next five days">{cells}</ol>'
+                f'<p class="place-head {head.group(1)}">{re.sub(r"<[^>]+>", "", head.group(2)).strip()}</p>')
+        said = (f"What its page said when the forecast was issued, at {t:%H:%M} on {t:%A} {t.day} {t:%B %Y}. "
+                "It changes with each forecast.")
+    else:
+        said = "Its page has the five-day forecast."
+    credit = escape(photo["credit"])
+    licence = (f'<a href="{escape(photo["licence"])}">{escape(photo["licence_name"])}</a>' if photo.get("licence") and photo.get("licence_name")
+               else escape(photo.get("licence_name") or ""))
+    source = f', <a href="{escape(photo["source"])}">Geograph</a>' if "geograph.org.uk" in str(photo.get("source")) else ""
+    taken = pd.Timestamp(photo["taken"])
+    return (f'<figure class="place"><div class="place-card"><a href="{href}"><img src="guides/photos/{escape(photo["file"])}" '
+            f'width="{int(photo["w"])}" height="{int(photo["h"])}" alt="{escape(photo.get("caption") or photo.get("title") or r["name"])}"></a>'
+            f'<p class="place-name"><a href="{href}">{escape(r["name"])}</a></p>{week}</div>'
+            f'<figcaption>{said} Photo {taken.day} {taken:%b %Y}, {credit}{", " + licence if licence else ""}{source}.</figcaption></figure>')
+
+
+def with_about_place(site: Path, results: list[dict], tops: dict[str, str], issued: pd.Timestamp | None) -> None:
+    """Fill About's opening figure (about_place) in the written page, after the spot pages are prerendered."""
+    page = site / "about.html"
+    if not page.exists():
+        return
+    html = page.read_text()
+    r = next((x for x in results if x.get("id") == ABOUT_PLACE), None)
+    page.write_text(ABOUT_SLOT.sub(lambda _: about_place(r, tops.get(ABOUT_PLACE), issued), html, count=1))
 
 
 # The warning figures on clubs.html, in words, from the live warning table (verification.json's
@@ -3342,21 +3806,35 @@ def day_words(a: pd.Timestamp, b: pd.Timestamp) -> str:
     return f"{first} to {b.day} {b:%B %Y}"
 
 
+# About shows the two shares as figures over its words (5 Dec 2026, docs/DESIGN.md "About on the wide frame"), and its
+# words then leave them out, so each is said once. Without the table the slot goes and the hand-written words stay.
+WARN_FIGS = re.compile(r"<!-- WARN_FIGS -->.*?<!-- END_WARN_FIGS -->", re.DOTALL)
+
+
+def percent(p: float) -> str:
+    """0.3147 as "31%": halves round up, as a reader would."""
+    return f"{int(p * 100 + 0.5)}%"
+
+
 def with_warning_words(html: str, verification: Path) -> str:
     try:
         w = json.loads(verification.read_text())["live"]["warning_table"]
         hit, true = float(w["hit_rate"]), float(w["warnings_true"])
         a, b = pd.Timestamp(w["first_day"]), pd.Timestamp(w["last_day"])
     except (OSError, ValueError, KeyError, TypeError):
-        return html   # the hand-written figures stay
+        return WARN_FIGS.sub("", html)   # the hand-written figures stay
+    figures = bool(WARN_FIGS.search(html))
     lead = "It misses most spills." if hit < 0.45 else "It misses about half of all spills." if hit <= 0.55 else "It misses some spills."
     # A count of days where the scorer gives one: "ran from 29 September to 10 October" read as an
     # unbroken run, and 8 and 9 October had nothing scored.
     n = w.get("n_days")
     when = (f"cover {n} day{'' if n == 1 else 's'} between {day_words(a, b).replace(' to ', ' and ', 1)}"
             if isinstance(n, int) and n > 0 else f"ran from {day_words(a, b)}")
-    said = (f"{lead} Its live scores {when}. At the {escape(str(w.get('level') or 'high'))} risk line, "
-            f"it warned of {share_words(hit)} spills. {share_words(true).capitalize()} of its warnings were followed by a spill.")
+    line = escape(str(w.get('level') or 'high'))
+    said = f"{lead} Its live scores {when}."
+    if not figures:
+        said += (f" At the {line} risk line, it warned of {share_words(hit)} spills. "
+                 f"{share_words(true).capitalize()} of its warnings were followed by a spill.")
     # Whose spills: on 11 Oct 2026, 208 of the 223 hits were at United Utilities, the one company the
     # spill model learned from; elsewhere it warned of 15 of 638 (forecast_log: warning_table.by_company).
     rows = w.get("by_company") or []
@@ -3368,16 +3846,19 @@ def with_warning_words(html: str, verification: Path) -> str:
         said += (f" {int(own['hits']):,} of the {int(w['hits']):,} warnings that came true were at {escape(own['company'])}, the one company "
                  f"the spill model learned from. At the other companies, so far, it warned of "
                  f"{share_words(sum(r['hits'] for r in rest) / spills)} spills.")
+    if figures:
+        html = WARN_FIGS.sub(lambda _: (f'<dl class="figs two"><div><dt>{percent(hit)}</dt><dd>of spills warned of, at the {line} risk line</dd></div>'
+                                        f'<div><dt>{percent(true)}</dt><dd>of its warnings followed by a spill</dd></div></dl>'), html, count=1)
     return WARN_FIGURES.sub(lambda m: m.group(1) + said + m.group(2), html, count=1)
 
 
 # The foot's links, the same on every page (12 Nov 2026: the app had 12, the prose pages 7 and the Lab 4). The prose
 # pages, the templates in site/ and the Lab write them by hand, word for word (tests/test_one_footer.py); the app's foot
-# has the same but for Data credits, which its own credit line under them links.
-FOOT_LINKS = (("about.html", "About SwimSignal"), ("verification.html", "How accurate is it?"), ("methods.html", "Method"), ("spots.html", "Every spot"),
-              ("research.html", "Research and data"), ("coverage.html", "Coasts, Wales, Scotland, Ireland and algae"), ("clubs.html", "For organisations"),
-              ("feedback.html", "Feedback"), ("feedback.html?type=spot", "Request a spot"), ("terms.html", "Terms of use"), ("privacy.html", "Privacy"),
-              ("terms.html#data", "Data credits"))
+# has the same but for Data credits, which its own credit line under them links. Cut from 12 to 7 on 8 December 2026
+# (Ethan: "a lot of menu clutter"): Method is linked from Accuracy; Research and data, Every spot and Request a spot
+# from About; the coverage page from the search and the map, where a beach or a water outside England is looked for.
+FOOT_LINKS = (("about.html", "About SwimSignal"), ("verification.html", "How accurate is it?"), ("clubs.html", "For organisations"),
+              ("feedback.html", "Feedback"), ("terms.html", "Terms of use"), ("privacy.html", "Privacy"), ("terms.html#data", "Data credits"))
 SOURCE_LINK = '<a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)'
 
 
@@ -3387,12 +3868,13 @@ def foot_links(r: str = "") -> str:
 
 
 def site_header(r: str, current: str = "") -> str:
-    """The header every page shares (page.css .top): the mark and the main links, `current` (a link's href, such as
-    "lab/") marked as the page you are on. The prose pages and the app write the same links by hand."""
-    links = (("plan/", "Plan a swim", ""), ("saved/", "Saved", ""), ("verification.html", "Accuracy", ""), ("about.html", "About", ""),
-             ("clubs.html", "For organisations", "desk-only"))   # Research, the Lab and Feedback: About, the foot and the More menu (6 Nov 2026)
-    nav = "".join(f'<a{f' class="{c}"' if c else ""}{' aria-current="page"' if h == current else ""} href="{r}{h}">{t}</a>' for h, t, c in links)
-    return f'<header class="top"><a class="brand" href="{r}">{MARK}{BRAND}</a><nav aria-label="Site">{nav}</nav></header>'
+    """The header every page shares (page.css .top): the mark and SITE_LINKS, `current` (a link's href, such as
+    "about.html") marked as the page you are on. The mark goes to the opening: "./" where r is empty, which a page at
+    the root and a page with a <base> both read as the site's root. with_phone_nav puts it in place of the header a page wrote, so the
+    prose pages' own headers are only a fallback. The Research Lab and Feedback are reached from About, the foot and
+    the More menu (6 Nov 2026)."""
+    nav = "".join(f'<a{' aria-current="page"' if h == current else ""} href="{r}{h}">{t}</a>' for h, t in SITE_LINKS)
+    return f'<header class="top"><a class="brand" href="{r or "./"}">{MARK}{BRAND}</a><nav aria-label="Site">{nav}</nav></header>'
 
 
 def not_found_page(root: str) -> str:
@@ -3402,17 +3884,16 @@ def not_found_page(root: str) -> str:
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f'<title>Page not found · {BRAND}</title><meta name="robots" content="noindex">\n'
-        '<meta name="theme-color" content="#3d5b5d">\n'
+        '<meta name="theme-color" content="#f2f5f6">\n'
         f'<link rel="icon" href="{r}icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{r}icons/apple-touch-icon.png">\n'
         f'<link rel="stylesheet" href="{r}page.css">\n'
-        f'<link rel="preload" href="{r}fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>'
-        f'<link rel="preload" href="{r}fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
-        f'</head><body>\n{site_header(r)}\n'
-        '<main class="doc"><h1>No page at this address</h1>\n'
-        '<p class="lead">A spot changes address when it is renamed or removed, and a link can be copied or typed wrongly.</p>\n'
+        f'<link rel="preload" href="{r}fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+        f'</head><body class="wide">\n{site_header(r)}\n'   # the frame the header and the other prose pages use (11 Dec 2026)
+        '<main class="doc wide" id="main"><div class="opening"><div><h1>No page at this address</h1>\n'
+        '<p class="lead">A spot changes address when it is renamed or removed, and a link can be copied or typed wrongly.</p>\n</div></div>\n'
         f'<ul><li><a href="{r}">All spots</a>, each with its five-day forecast</li><li><a href="{r}saved/">Your saved spots</a></li>'
         f'<li><a href="{r}feedback.html?type=spot">Ask for a spot to be added</a></li></ul></main>\n'
-        f'<footer class="site-foot"><div class="rule"><p>{BRAND} is a free, non-commercial pollution risk forecast for river and lake swim spots in England, run by Ethan Buckley. A forecast, not a water test.</p>'
+        f'<footer class="site-foot"><div class="rule"><p>{BRAND} is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test.</p>'
         f'<p>{foot_links(r)}</p></div></footer></body></html>\n')
 
 
@@ -3425,8 +3906,9 @@ def robots(root: str) -> str:
     return f"User-agent: *\nAllow: /\nSitemap: {root}sitemap.xml\n"
 
 
-def sitemap(root: str, spot_ids: list[str], day: str, extra: list[str] | None = None, overflow_ids: list[str] | None = None) -> str:
-    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}sites.html", f"{root}record.html", f"{root}demo.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}research-catalogue.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html", f"{root}data-feed.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []]
+def sitemap(root: str, spot_ids: list[str], day: str, extra: list[str] | None = None, overflow_ids: list[str] | None = None,
+            water_ids: list[str] | None = None, river_ids: list[str] | None = None) -> str:
+    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []] + ([f"{root}river/"] if river_ids else []) + [f"{root}river/{i}/" for i in river_ids or []]
     body = "".join(f"<url><loc>{escape(u)}</loc><lastmod>{day}</lastmod></url>" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
 
@@ -3653,13 +4135,27 @@ def split_app_script(html: str, stamp: str) -> tuple[str, str]:
     return SCRIPT_TAG.sub(lambda t: t[0].replace("></script>", " defer></script>"), html), m.group(1)
 
 
+PAGE_PHOTO = re.compile(r'<img src="guides/photos/([\w.-]+)"')
+
+
+def copy_page_photos(site: Path, page: str) -> int:
+    """The guide photos a prose page shows by name (For organisations, Sampling partners), into site/guides/photos/.
+    copy_photos, which runs first and empties that folder, copies only the published guides' photos, and a page's
+    picture should not vanish because its place's guide is not published this build."""
+    names = set(PAGE_PHOTO.findall(page))
+    for name in names:
+        (site / "guides" / "photos").mkdir(parents=True, exist_ok=True)
+        shutil.copy(GUIDES / "photos" / name, site / "guides" / "photos" / name)
+    return len(names)
+
+
 def write_pages(site: Path, results: list[dict], token: str | None = None, root: str | None = None,
                 day: str | None = None, push: bool = False, coastal: dict | None = None, wales: dict | None = None,
                 scotland: dict | None = None, email: bool = False, ireland: dict | None = None,
                 northern_ireland: dict | None = None, support: str | None = None, tiles: dict | None = None,
                 push_dates: bool = False, spot_cards: dict[str, str] | None = None, cards_v: str = "",
                 overflows: pd.DataFrame | None = None, generated: pd.Timestamp | None = None, ask: bool = False,
-                push_advice: bool = False, actions: str | None = None, push_clears: bool = False) -> int:
+                push_advice: bool = False, actions: str | None = None, push_clears: bool = False, rivers: bool = False) -> int:
     """Every HTML page, the sitemap and the app files. Returns the number of spot pages. A spot
     whose id is not letters, digits and hyphens gets no page of its own and keeps ?spot=.
     support is the Ko-fi page tips go to (support_url), or None for no tips; tiles the map tile
@@ -3668,7 +4164,8 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     gets this build's card rather than a cached one. overflows: this build's overflow table, for the
     data-quality page (write_quality_page); generated: the forecast's issue time, which that page gives.
     ask: Ask SwimSignal is on (ask_config), which adds its section to the privacy notice. actions: the action
-    counter's address (actions_url), or None for no action counts."""
+    counter's address (actions_url), or None for no action counts. rivers: write the river pages (write_river_pages),
+    which read the river network; only a real build asks for them."""
     root = root or site_url()
     stamp = shell_stamp()
     template = with_tiles(with_build(TEMPLATE.read_text(), stamp), "index.html", tiles)
@@ -3688,33 +4185,21 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
             s = s.replace(a, b)
         if name == "methods.html":
             s = with_river_winter(s)   # the winter river line's paragraph, only while its switch is on
+            s = with_live_status(s)   # the live-status paragraph, only while DIPCAST_LIVE_STATUS covers a company
             s = with_figures(s, figures_doc())   # what each figure was tested on: the catalogue's rows, as a place's page reads them
         if name == "about.html":
             s = with_counts(s, results)
         if name in ("clubs.html", "about.html"):   # about.html since 5 Nov 2026: its "How good it is" gave no figure
             s = with_warning_words(s, site / "data" / "verification.json")   # build() writes it before the pages
-        if name == "coverage.html":
-            from dipcast.coastal import render
-            s = re.sub(r'<!-- COASTAL_DIRECTORY -->.*?<!-- END_COASTAL_DIRECTORY -->',
-                       lambda _: render(coastal), s, flags=re.S)
-            from dipcast.wales import render as render_wales
-            s = re.sub(r'<!-- WALES_DIRECTORY -->.*?<!-- END_WALES_DIRECTORY -->',
-                       lambda _: render_wales(wales), s, flags=re.S)
-            from dipcast.scotland import render as render_scotland
-            s = re.sub(r'<!-- SCOTLAND_DIRECTORY -->.*?<!-- END_SCOTLAND_DIRECTORY -->',
-                       lambda _: render_scotland(scotland), s, flags=re.S)
-            from dipcast.ireland import render as render_ireland
-            s = re.sub(r'<!-- IRELAND_DIRECTORY -->.*?<!-- END_IRELAND_DIRECTORY -->',
-                       lambda _: render_ireland(ireland), s, flags=re.S)
-            from dipcast.northern_ireland import render as render_ni
-            s = re.sub(r'<!-- NI_DIRECTORY -->.*?<!-- END_NI_DIRECTORY -->',
-                       lambda _: render_ni(northern_ireland), s, flags=re.S)
+        # coverage.html no longer holds the five directories (8 December 2026): 213,000 words in one 1.6 MB page, when
+        # each water has its own page (water/<id>/), found by the search and on the map. It keeps the official links.
         if name == "privacy.html" and ask:
             s = with_ask(s)
         s = with_counter(with_push(s, push, email, push_dates, push_advice, push_clears) if name == "privacy.html" else s, token)
         s = with_actions(s, name, actions)   # after the counter, whose sentence it changes
         s = with_share_meta(with_tiles(s, name, tiles), name, root)
         (site / name).write_text(with_support(s, name) if support else s)
+        copy_page_photos(site, s)
     if support:
         s = (STATIC / "support.html").read_text().replace("__KOFI_URL__", escape(support))
         for a, b in REWRITES:
@@ -3751,6 +4236,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     shutil.rmtree(site / "spot", ignore_errors=True)   # a spot dropped from spots.csv loses its page
     tops = prerender_spots(site, root)
     issued = built_issue_time(site)   # the time the built answers are as at (the note without scripts)
+    with_about_place(site, results, tops, issued)   # About's opening: a place's photo and five days, from its prerendered page
     ids = []
     for r in results:
         if not SPOT_ID.fullmatch(str(r["id"])):
@@ -3763,22 +4249,30 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
             issued=issued), token)))
         write_sign(site, r, root, token)   # spot/<id>/sign/, and the QR code the live sign shows
         ids.append(r["id"])
-    if redesign:
-        write_redesign(site, results, root, spot_cards, cards_v, token, feeds)
     paged = [r for r in results if r["id"] in set(ids)]
+    # river/<slug>/ and river/index.json, before the place pages are drawn with their link to their river
+    river_rows = write_river_pages(site, token, root, generated, overflow_page_ids(site, paged)) if rivers else []
+    if redesign:
+        write_redesign(site, results, root, spot_cards, cards_v, token, feeds, actions)
+        write_classic_moved(site, ids)
     write_spill_durations(site, paged)   # data/research/spill_durations*, before the profiles that show them and the data page
     write_profiles(site, paged, token, root=root)   # spot/<id>/profile/, from data/upstream/
     overflow_ids = write_overflow_pages(site, paged, token, root=root, generated=generated)   # overflow/<id>/, from the same files
-    write_every_spot(site, paged, root, token)   # spots.html, the spots' pages as plain links
+    water_ids = write_water_pages(site, {"england": coastal, "wales": wales, "scotland": scotland, "ireland": ireland,
+                                         "northern_ireland": northern_ireland}, token, root=root, spots=paged)   # water/<id>/, the coverage page's rows
+    write_every_spot(site, paged, root, token, river_rows)   # spots.html, the spots' pages as plain links
+    n_ratings = write_ratings(site, coastal, wales, paged, root, token, water_ids)   # ratings.html, this year's ratings against last year's
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
-                                              extra=(["support.html"] if support else []) + lab_pages(), overflow_ids=overflow_ids))
+                                              extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else []) + lab_pages(), overflow_ids=overflow_ids,
+                                              water_ids=water_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
     (site / GOOGLE_VERIFY).write_text(f"google-site-verification: {GOOGLE_VERIFY}")
     (site / ".nojekyll").write_text("")
     write_lakes(site, token, root)   # the satellite lake observations (Research): before the data page, which lists data/research/
     write_lab(site, token)   # the Research Lab's exhibits at lab/, with their own frozen copy of what they read
+    write_lab_places(site, results)   # lab/places.json: the places each exhibit holds, for its links back to them
     write_samples(site, token, root, results)   # every EA E. coli sample at a bathing water, from the research export: before the data page lists data/research/
     write_waterhead(site, token, root, results=results)   # Ambleside Action for a Future's Waterhead samples: before the data page lists data/research/
     write_wessex_samples(site, token, root)   # Wessex Water's own river samples at three spots: after Waterhead, whose local-samples.json it adds to
@@ -3788,13 +4282,14 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_lake_temperatures(site)   # data/research/lake-temperatures/, before the data page lists data/
     write_rise_history(site)   # data/research/river_rise_history.json, before the data page lists data/research/
     write_data_page(site, token, root)   # lists what is in data/, so build() writes the data files first
-    write_feed_page(site, token, root)   # one record from each file it shows: after them, and after the profiles' CSVs
     write_quality_page(site, overflows, generated, token, root=root)
     write_embed(site)
     write_organisers(site, token, root)
     write_sites(site, token, root)
     write_record(site, token, root)
-    write_demo(site, token, root)
+    if event_pack_on():
+        write_event(site, token, root)   # unlisted, and only with the setting on
+    write_moved(site)   # the pages folded into others on 8 December 2026: their addresses open the page that holds them
     write_lake_temperatures_page(site, token, root)   # measured lake temperatures (research): the viewer
     write_durations(site, token, root)   # the spill durations viewer, from the files written before the profiles
     if support:
@@ -3904,21 +4399,44 @@ def overflow_tile(lon: float, lat: float, z: int = OVERFLOW_TILE_Z) -> tuple[int
     return min(n - 1, max(0, math.floor((lon + 180) / 360 * n))), min(n - 1, max(0, math.floor(y)))
 
 
-def write_overflow_tiles(site: Path, geo: dict) -> int:
-    """data/overflows/: geo's features by tile, and index.json with the zoom, the tiles and the credits.
-    Returns the number of tiles."""
+def overflow_spots(upstream: dict[str, list[dict]], results: list[dict]) -> dict[str, list[str]]:
+    """{overflow id: [spot ids, nearest first]} for every overflow with a record page, overflow/<id>/: the ones
+    write_overflow_pages finds (overflow_reach.gather) in the upstream rows write_upstream writes, at the spots with
+    a page. The map's words for an overflow name these spots and link its record (preview/app.js, mountHomeMap)."""
+    from dipcast.overflow_reach import gather
+    paged = {str(r["id"]): str(r["name"]) for r in results if SPOT_ID.fullmatch(str(r["id"]))}
+    found = gather({sid: rows for sid, rows in upstream.items() if rows and str(sid) in paged}, paged)
+    return {oid: [s["id"] for s in o["spots"]] for oid, o in found.items()}
+
+
+def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | None = None) -> int:
+    """data/overflows/: geo's features by tile, and index.json with the zoom, the tiles and the credits. spots:
+    overflow_spots, put on each overflow's feature on its tile as "spots" (the whole file, overflows.geojson, is
+    written before and does not carry them). Returns the number of tiles."""
     out = site / "data" / "overflows"
     shutil.rmtree(out, ignore_errors=True)   # a tile that has lost its overflows goes
     out.mkdir(parents=True)
     tiles: dict[tuple[int, int], list] = {}
+    spots = spots or {}
     for f in geo["features"]:
         lon, lat = f["geometry"]["coordinates"][:2]
         if not (math.isfinite(lon) and math.isfinite(lat)):   # nowhere on the map
             continue
+        at = spots.get(str(f["properties"].get("site_id") or ""))
+        if at:   # a copy, so the feature the whole file was written from is left as it was
+            f = {**f, "properties": {**f["properties"], "spots": at}}
         tiles.setdefault(overflow_tile(lon, lat), []).append(f)
     for (x, y), feats in tiles.items():
         (out / f"{x}-{y}.json").write_text(json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":"), default=str))
+    # The overflows discharging at the poll, as [lat, lon] to three places (about 100 m), and how many have a live
+    # reading at all: the map draws these at any zoom, so the country's spills show without reading a tile
+    # (preview/map.js, homeOverflows). Only a current discharge counts: status 1 on a feed that is not stale.
+    placed = [f for fs in tiles.values() for f in fs]
+    live = [f for f in placed if f["properties"].get("has_live") and f["properties"].get("data_state", "live") == "live"]
+    now = sorted([round(f["geometry"]["coordinates"][1], 3), round(f["geometry"]["coordinates"][0], 3)]
+                 for f in live if f["properties"].get("status") == 1)
     (out / "index.json").write_text(json.dumps({"z": OVERFLOW_TILE_Z, "tiles": [f"{x}-{y}" for x, y in sorted(tiles)],
+                                                "live": len(live), "discharging": now,
                                                 **({"credits": geo["credits"]} if geo.get("credits") else {})}))
     return len(tiles)
 
@@ -3984,7 +4502,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -4037,125 +4555,6 @@ def write_data_page(site: Path, token: str | None = None, root: str | None = Non
                  "Add a row and a section for each to src/dipcast/pages/data.html")
     (site / "data.html").write_text(with_counter(with_share_meta(page, "data.html", root or site_url()), token))
     return extra
-
-
-# The data feed, data-feed.html: one page for an app, a charity or a group that already reaches swimmers, linked from
-# For organisations. It says what the files hold, how often they change, the sources' licences, the credit to show
-# and what the feed is not, with no prices. Each example is one record from this build's own file (feed_examples),
-# so it cannot drift from the fields; the live warning figures and the credit are this build's too.
-REWRITES += [('href="/data-feed"', 'href="data-feed.html"')]   # For organisations links it
-FEED_SPOT = "bw-uke4100-08901"   # Wharfe at Cromwheel, Ilkley, the clubs page's example spot: the examples' spot where it is listed
-FEED_EXAMPLE = re.compile(r'(<pre class="example" data-example="([a-z-]+)">).*?(</pre>)', re.DOTALL)
-FEED_CREDIT = re.compile(r'(<blockquote id="feed-credit">).*?(</blockquote>)', re.DOTALL)
-
-
-def _keep(d: dict, keys: tuple[str, ...]) -> dict:
-    """d with only these keys, in this order, where it has them."""
-    return {k: d[k] for k in keys if k in d}
-
-
-def _pretty(x, pad: str = "") -> str:
-    """JSON indented by two spaces, with a list of plain values on one line: an example's 19 dates take one line, not 19."""
-    one = lambda v: json.dumps(v, ensure_ascii=False, default=str)
-    if isinstance(x, dict) and x:
-        return "{\n" + ",\n".join(f"{pad}  {one(k)}: {_pretty(v, pad + '  ')}" for k, v in x.items()) + f"\n{pad}}}"
-    if isinstance(x, list) and any(isinstance(v, (dict, list)) for v in x):
-        return "[\n" + ",\n".join(f"{pad}  {_pretty(v, pad + '  ')}" for v in x) + f"\n{pad}]"
-    return json.dumps(x, ensure_ascii=False, default=str, separators=(", ", ": "))
-
-
-def _csv_head(path: Path) -> str:
-    """A CSV's header and first row, without its # comment lines and its byte-order mark."""
-    rows = [x for x in path.read_text(encoding="utf-8-sig").splitlines() if x and not x.startswith("#")]
-    return "\n".join(rows[:2])
-
-
-def feed_examples(data: Path) -> dict[str, str]:
-    """One record from each file data-feed.html shows, as text, from a build's data/ folder (and the spot's overflow
-    history CSV beside it, ../spot/<id>/profile/), by the name in the page's data-example. The spot is FEED_SPOT where
-    it is listed, else the first spot with an overflow upstream; lists are cut to their first entry and some fields are
-    left out, as the page says. A file missing or not as expected gives no example, and the page keeps its words."""
-    out: dict[str, str] = {}
-    try:
-        doc = json.loads((data / "spots.json").read_text())
-        spots = doc["spots"]
-        s = next((x for x in spots if x.get("id") == FEED_SPOT), None) or next(x for x in spots if x.get("contributors"))
-    except (OSError, ValueError, KeyError, TypeError, StopIteration):
-        return out
-    sid = s["id"]
-    dump = _pretty
-
-    def put(name: str, make) -> None:
-        try:
-            out[name] = make()
-        except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
-            pass
-
-    first_upstream = lambda: json.loads((data / "upstream" / f"{sid}.json").read_text())["overflows"][0]
-    put("spots", lambda: dump({**_keep(doc, ("generated_at", "n")), "spots": [{
-        **_keep(s, ("id", "name", "kind", "river", "source", "lat", "lon")),
-        "now": _keep(s["now"], ("risk", "label", "discharging_upstream", "recent_upstream", "monitored_upstream", "no_feed_upstream")),
-        "days": [_keep(s["days"][0], ("date", "risk", "label", "expected_spilling_overflows", "p_ecoli_gt900",
-                                      "in_validated_season", "rain_48h_mm", "data_status"))],
-        "upstream_summary": _keep(s["upstream_summary"], ("overflows", "with_live_feed", "without_live_feed", "companies")),
-        "contributors": [_keep(s["contributors"][0], ("site_id", "company", "site_name", "distance_km", "travel_h", "weight",
-                                                      "status", "data_state", "feed_updated_at", "p_spill_days"))]}]}))
-    put("alerts", lambda: dump((lambda a: {"generated_at": a["generated_at"],
-                                           "spots": {sid: {k: v for k, v in a["spots"][sid].items() if k != "days"}}})(
-        json.loads((data / "alerts.json").read_text()))))
-    put("upstream", lambda: dump({"id": sid, "generated_at": doc["generated_at"], "overflows": [first_upstream()]}))
-
-    def overflow_feature() -> str:
-        features = json.loads((data / "overflows.geojson").read_text())["features"]
-        try:
-            want = first_upstream()["site_id"]
-        except (OSError, ValueError, KeyError, IndexError):
-            want = None
-        f = next((x for x in features if x["properties"].get("site_id") == want), features[0])
-        return dump({"type": "FeatureCollection", "features": [f]})
-    put("overflows", overflow_feature)
-
-    def anypoint() -> str:
-        ids = json.loads((data / "anypoint" / "overflow_ids.json").read_text())
-        days = json.loads((data / "anypoint" / "overflow_days.json").read_text())
-        try:
-            i = ids["ids"].index(first_upstream()["site_id"])
-        except (OSError, ValueError, KeyError, IndexError):
-            i = 0
-        return dump({"overflow_ids.json": {"ids_version": ids.get("ids_version"), **{k: ids[k][i] for k in ("ids", "name", "lat", "lon")}},
-                     "overflow_days.json": {**_keep(days, ("generated_at", "ids", "days", "today", "scale")),
-                                            **{k: days[k][i] for k in ("p", "status", "ended_h") if k in days}}})
-    put("anypoint", anypoint)
-    put("history", lambda: _csv_head(data.parent / "spot" / sid / "profile" / "monitored-storm-overflows.csv"))
-    put("seasonal", lambda: dump({"id": sid, "seasonal": s["seasonal"]}))
-    put("durations", lambda: (lambda d: dump({**_keep(d, ("id", "name", "period")), "overflows": d["overflows"][:1]}))(
-        json.loads((data / "research" / "spill_durations" / f"{sid}.json").read_text())))
-    put("spot-scores", lambda: (lambda d: dump({**_keep(d, ("generated_at", "warn_at", "unit", "first_day", "last_day")),
-                                                 "spots": {sid: d["spots"][sid]}}))(json.loads((data / "spot_scores.json").read_text())))
-    put("scored-csv", lambda: _csv_head(data / "verification_live.csv"))
-    put("warning-table", lambda: dump({"live": {"warning_table": _keep(
-        json.loads((data / "verification.json").read_text())["live"]["warning_table"],
-        ("warn_at", "level", "unit", "n", "hits", "misses", "false_alarms", "hit_rate", "warnings_true", "base_rate",
-         "n_days", "first_day", "last_day"))}}))
-    return out
-
-
-def write_feed_page(site: Path, token: str | None = None, root: str | None = None) -> list[str]:
-    """data-feed.html, from this build's files: write after everything it shows (data/, the overflow history CSVs).
-    Returns the examples it could not fill, which are announced: the page then keeps its own words there."""
-    root = root or site_url()
-    page = with_warning_words((STATIC / "data-feed.html").read_text(), site / "data" / "verification.json")
-    for a, b in REWRITES:
-        page = page.replace(a, b)
-    examples = feed_examples(site / "data")
-    missing = [m[2] for m in FEED_EXAMPLE.finditer(page) if m[2] not in examples]
-    page = FEED_EXAMPLE.sub(lambda m: m[1] + escape(examples[m[2]], quote=False) + m[3] if m[2] in examples else m[0], page)
-    c = data_credits(root)
-    page = FEED_CREDIT.sub(lambda m: m[1] + escape(f'{c["attribution"]} {c["modified"]}', quote=False) + m[2], page, count=1)
-    if missing:
-        announce(f"data-feed.html has no example from this build for {', '.join(missing)}: it keeps its placeholder words there")
-    (site / "data-feed.html").write_text(with_counter(with_share_meta(page, "data-feed.html", root), token))
-    return missing
 
 
 # The embed, embed.html?spot=<id>: one spot's card for a club's or a council's page (embed.js says
@@ -4239,17 +4638,6 @@ def write_sites(site: Path, token: str | None = None, root: str | None = None) -
     return write_scripted_page(site, "sites.html", SITES_SCRIPTS, ("organisers.js", "printed.js", "sites.js"), token, root)
 
 
-# The organisers' demonstration, demo.html: one worked example, on the live forecast for four Wharfe spots, of the
-# briefing, the sites view, what changed since the last update, the decision record and the signs (demo.js). It
-# reuses the sites view's and the spot page's own rules, so it loads their scripts. Not in the offline copy, for the
-# organisers' page's reasons; in the sitemap, as that page is.
-DEMO_SCRIPTS = ("levels.js", "experience.js", "lists.js", "organisers.js", "printed.js", "eatoday.js", "since.js", "sites.js", "demo.js")
-
-
-def write_demo(site: Path, token: str | None = None, root: str | None = None) -> str:
-    return write_scripted_page(site, "demo.html", DEMO_SCRIPTS, ("organisers.js", "printed.js", "sites.js", "demo.js"), token, root)
-
-
 # Satellite lake observations (docs/LAKE-OBSERVATIONS-CONTRACT-v1.md; the Research page links to the viewer). The
 # research side exports one file, data/research/lake_observations.v1.json (scripts/export_lake_observations.py, from
 # the satellite tests' caches: no imagery is fetched by the build). The site splits it: data/research/lakes.json, every
@@ -4326,7 +4714,8 @@ def write_lakes(site: Path, token: str | None = None, root: str | None = None) -
 LAB = ROOT / "prototypes" / "research-lab"
 LAB_DATA = ("ecoli_evidence.v1.json", "lake_observations.v1.json", "lake_imagery.v1.json",
             "satellite/pilot_runs.json", "research_catalogue.v1.json", "sampling_planner.v1.json", "lake-img",
-            "overflow_ledger.v1.json")   # exhibit 6 (25 Nov 2026); the season file (stage 2) stays out: no page shows it
+            "overflow_ledger.v1.json",   # exhibit 6 (25 Nov 2026); the season file (stage 2) stays out: no page shows it
+            "coastal_rain_history.v1.json")   # exhibit 10 (11 Dec 2026): the beach pages' past samples by rain
 # The overflow ledger's public copy (exhibit 6, 25 Nov 2026): without its company dimension. Ethan decided on 19 Nov 2026
 # that the table by company is not shown, and the file's `company` block would be that table at a public URL; the page
 # draws no company, so `companies` and each overflow's company index go too. Everything the page reads stays.
@@ -4395,7 +4784,7 @@ def write_lab(site: Path, token: str | None = None, lab: Path = LAB, research: P
             # Its published address, as every other page gives (page_meta); the Lab's pages had none (5 Nov 2026).
             rel = f.relative_to(site).as_posix()
             canon = '' if 'rel="canonical"' in s else f'<link rel="canonical" href="{escape(site_url() + (rel[:-len("index.html")] if rel.endswith("index.html") else rel))}">\n'
-            s = s.replace("</head>", f'{canon}<meta name="theme-color" content="#3d5b5d">\n<link rel="icon" href="{up}icons/icon.svg" type="image/svg+xml">\n'
+            s = s.replace("</head>", f'{canon}<meta name="theme-color" content="#f2f5f6">\n<link rel="icon" href="{up}icons/icon.svg" type="image/svg+xml">\n'
                                      f'<link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">\n</head>', 1)
             s = with_counter(with_phone_nav(s, up), token)
             pages += 1
@@ -4415,11 +4804,12 @@ def lab_ledger_copy(doc: dict) -> dict:
     return out
 
 
-def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT / "data" / "research") -> int:
+def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT / "data" / "research", listed: Path = ROOT) -> int:
     """On each spot whose record is in a Research Lab exhibit, `lab`: the key each exhibit opens it by, for the spot
     page's "Explore the evidence" (index.html labTile). `lake`: its satellite record (exhibit 1, #lake=); `bw`: its
     bathing water in the forecast record (exhibit 3, #bw=); `ws`: the workspace catchment it is in (exhibit 4, #c=);
-    `lt`: a lake bathing water the lake tests read (exhibit 8, lakes/reads.json).
+    `lt`: a lake bathing water the lake tests read (exhibit 8, lakes/reads.json); `aw`: a lake bathing water whose algae
+    checks exhibit 9 shows (algae-weather/reads.json, #lake=).
     Exhibit 2 needs no key: every spot with an overflow upstream is in it. A spot's own file only (DETAIL_FIELDS).
     Returns how many spots got one."""
     def read(path: Path) -> dict:
@@ -4427,23 +4817,104 @@ def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT
             return json.loads(path.read_text())
         except (OSError, ValueError):
             return {}
-    lakes = {x.get("lake_id") for x in read(research / "lake_observations.v1.json").get("lakes", [])}
-    bws = set((read(lab / "forecasts" / "exploration.json").get("ecoli") or {}).get("sites", {}))
+    obs = {x.get("lake_id"): x for x in read(research / "lake_observations.v1.json").get("lakes", [])}
+    lakes = set(obs)
+    sites = (read(lab / "forecasts" / "exploration.json").get("ecoli") or {}).get("sites", {})
+    bws = set(sites)
     lt = {f"bw-{x['id']}" for x in read(lab / "lakes" / "reads.json").get("lakes", [])}
+    awd = read(lab / "algae-weather" / "reads.json")
+    aw = {x["spot"]: x["id"] for x in awd.get("lakes", []) if x.get("spot")}
+    # What each exhibit shows at the place, for the Research Lab tile on its page (docs/DESIGN.md, "The Research Lab
+    # on a place's page", 11 December 2026): `sat`, the last clear satellite pass; `checks`, the EA sampler's algae
+    # checks [seen, checks, first year, last year]; `samples`, E. coli samples [held, over 900]. Readings, not test scores.
+    checks = awd.get("checks") or {}
+    seen: dict[int, list] = {}
+    for k, d, lv in zip(checks.get("lake", []), checks.get("date", []), checks.get("level", [])):
+        x = seen.setdefault(k, [0, 0, d[:4], d[:4]])
+        x[0] += lv >= 1
+        x[1] += 1
+        x[2], x[3] = min(x[2], d[:4]), max(x[3], d[:4])
+    aw_vals = {x["spot"]: seen.get(i) for i, x in enumerate(awd.get("lakes", [])) if x.get("spot")}
     ws = {}
     for c in read(lab / "workspace" / "data" / "index.json").get("catchments", []):
         for s in read(lab / "workspace" / "data" / f"{c['id']}.json").get("spots", []):
             ws.setdefault(s["id"], c["id"])
+    # Exhibit 2's export is remade at every build from spots.csv and spots-osm.csv (lab_pollution_paths.spots_frame), so
+    # those are the places it traces, not the repository's older copy of its index (106 places against the live 118).
+    paths: set[str] = set()
+    for f in ("spots.csv", "spots-osm.csv"):
+        try:
+            with open(listed / f, newline="") as fh:
+                paths |= {row["id"] for row in csv.DictReader(fh)}
+        except OSError:
+            pass
+    # Exhibit 5 (sampling gaps): every spot its export holds, `sg` = [EA samples, a local group's, first year, last year].
+    gaps = read(lab / "sampling" / "gaps.json")
+    gy = gaps.get("years") or [None]
+    sg = {s["id"]: [s.get("ea") or 0, s.get("local") or 0, gy[0], gy[-1]] for s in gaps.get("spots", [])}
+    # Exhibit 6 (the overflow ledger): each traced spot's own weights from the links, as the page adds them (ledger.js
+    # bySpot), `lg` = [overflows counted, the largest one's share of their summed weight]. Model accounting, not a test.
+    led = read(research / "overflow_ledger.v1.json")
+    per: dict[int, list] = {}
+    for links_ in (led.get("overflows") or {}).get("links", []):
+        for ln in links_ or []:
+            per.setdefault(ln[0], []).append(float(ln[1]))
+    lg = {s["id"]: [len(per[i]), round(max(per[i]) / sum(per[i]), 2)]
+          for i, s in enumerate(led.get("spots", [])) if per.get(i) and sum(per[i]) > 0}
     n = 0
     for r in results:
         sid = str(r["id"])
         links = {k: v for k, v in (("lake", sid if sid in lakes else None),
                                    ("bw", sid[3:] if sid.startswith("bw-") and sid[3:] in bws else None),
-                                   ("ws", ws.get(sid)), ("lt", True if sid in lt else None)) if v}
+                                   ("ws", ws.get(sid)), ("lt", True if sid in lt else None),
+                                   ("aw", aw.get(sid)), ("sg", sg.get(sid)), ("lg", lg.get(sid))) if v}
+        if paths and ((r.get("upstream_summary") or {}).get("overflows") or 0) > 0 and sid not in paths:
+            links["op"] = False   # overflows upstream, but not in exhibit 2's export (the Scotland trial's places): no link to it
         if links:
+            last = (obs.get(links.get("lake")) or {}).get("latest") or {}
+            if last.get("date") and last.get("ndci") is not None:
+                links["sat"] = {"date": last["date"], "ndci": round(float(last["ndci"]), 2), "exp": last.get("season") == "out_of_season"}
+            if links.get("aw") and aw_vals.get(sid):
+                links["checks"] = aw_vals[sid]
+            if links.get("bw") and sites.get(links["bw"], {}).get("samples"):
+                # [samples, over 900, then of those over 900 how many the estimate rebuilt afterwards would have flagged and
+                # missed, and its false alarms under 900]: exhibit 3's own per-site counts (11 December 2026), for a river
+                # place's tile. Hindsight, never the forecast issued on the day.
+                x = sites[links["bw"]]
+                links["samples"] = [x["samples"], x.get("over_900", 0), x.get("hits", 0), x.get("misses", 0), x.get("false_alarms", 0)]
             r["lab"] = links
             n += 1
     return n
+
+
+# Lab folders by the key attach_lab_links gives a place, and how each exhibit is opened on it. Exhibit 2 (no key)
+# holds every listed place with a monitored overflow upstream that its export traced (not `op: False`).
+LAB_PLACE_EXHIBITS = (("lake", "lake-from-space", "#lake={v}"), (None, "pollution", "#spot={id}"), ("bw", "forecasts", "#bw={v}"),
+                      ("ws", "workspace", "#c={v}&spot={id}"), ("sg", "sampling", "#spot={id}"), ("lg", "overflow-ledger", "#spot={id}"),
+                      ("lt", "lakes", ""), ("aw", "algae-weather", "#lake={v}"))
+
+
+def write_lab_places(site: Path, results: list[dict]) -> dict:
+    """lab/places.json: for each exhibit that holds places, every listed place it holds, as [id, name, the exhibit
+    opened on it (relative to lab/)], by name. Each exhibit lists them under "Places in this exhibit" (lab.js,
+    places), each linked to its forecast, and the Lab's front page finds a visitor's saved places in it.
+    Returns the counts by folder, {} when there is no Lab."""
+    out = site / "lab"
+    if not out.is_dir():
+        return {}
+    from urllib.parse import quote
+    q = lambda x: quote(str(x), safe="")  # noqa: E731
+    ex: dict[str, list] = {}
+    for r in sorted(results, key=lambda r: str(r.get("name") or r["id"]).lower()):
+        if r.get("source") == "unlisted" or r.get("error"):
+            continue
+        sid, links = str(r["id"]), r.get("lab") or {}
+        for key, folder, tail in LAB_PLACE_EXHIBITS:
+            v = (((r.get("upstream_summary") or {}).get("overflows") or 0) > 0 and links.get("op") is not False) if key is None else links.get(key)
+            if v:
+                ex.setdefault(folder, []).append([sid, str(r.get("name") or sid), f"{folder}/" + tail.format(v=q(v), id=q(sid))])
+    (out / "places.json").write_text(json.dumps({"exhibits": ex}, separators=(",", ":")))
+    return {k: len(v) for k, v in ex.items()}
 
 
 # How old each part of the Lab is (docs/RESEARCH-LAB-LIVE-2026-11.md, "Refresh"): lab/refresh.json, read by every
@@ -4509,6 +4980,13 @@ def write_lab_refresh(site: Path, paths_from_build: bool = False) -> dict:
         # exhibit 8: dated lake reads (#584, bench reads 1 and 2) and one development check, each made once
         "lake-reads": {"label": "Lake tests on unseen samples", "short": "lake tests", "as_of": _lab_date(out / "lakes" / "reads.json", "last_read"),
                        "refresh": "dated reads, each made once", "stale_days": None},
+        # exhibit 9: the frozen ALGAE-WEATHER model on every algae check to Sept 2026, read once (#880); a new read is a new version
+        "algae-weather": {"label": "Algae checks and the week's weather", "short": "algae checks", "as_of": _lab_date(out / "algae-weather" / "reads.json", "made"),
+                          "outcomes_to": _lab_date(out / "algae-weather" / "reads.json", "outcomes_to"),
+                          "refresh": "one dated read on past summers, by hand (scripts/lab_algae_weather.py)", "stale_days": None},
+        # exhibit 10: every beach's samples split by the rain before them; a new season's samples bring a new export
+        "beach-rain": {"label": "Beach samples by rain", "short": "beach samples", "as_of": _lab_date(out / "data" / "coastal_rain_history.v1.json", "generated_at"),
+                       "refresh": "by hand, after each bathing season (scripts/coastal_c1/export_rain_history.py)", "stale_days": None},
         "catalogue": {"label": "Research records", "short": "records", "as_of": _lab_date(out / "data" / "research_catalogue.v1.json", "written"),
                       "refresh": "with each research record", "stale_days": None},
     }
@@ -4548,6 +5026,26 @@ def write_lab_paths(site: Path, net, ov) -> dict:
 
 def write_record(site: Path, token: str | None = None, root: str | None = None) -> str:
     return write_scripted_page(site, "record.html", RECORD_SCRIPTS, ("organisers.js", "printed.js", "brief.js", "record.js"), token, root)
+
+
+# The event-day pack, event.html#spot=<id>&day=YYYY-MM-DD&start=HH:MM: one venue on one event day for an organiser,
+# with a plain summary to email (event.js). A prototype for the organiser interviews (docs/MARKETS-2026-10.md §6a),
+# written only when DIPCAST_EVENT_PACK is "1". Unlisted: the page asks search engines to leave it out, the sitemap
+# does not list it and no page links to it, so nothing changes for swimmers. Not in the offline copy. It reads
+# spots.json, verification.json, since-last.json, data/research/local-samples.json, and for its venue
+# data/spot/<id>-replay.json and data/research/ecoli/<id>.json, all written by this build. preview/model.js is the
+# app's own (written with the preview), loaded for the water temperature's and the weather's words.
+EVENT_PACK_ENV = "DIPCAST_EVENT_PACK"
+EVENT_SCRIPTS = ("levels.js", "evidence.js", "organisers.js", "printed.js", "eatoday.js", "experience.js", "since.js", "plume.js",
+                 "record.js", "preview/model.js", "event.js")
+
+
+def event_pack_on() -> bool:
+    return os.environ.get(EVENT_PACK_ENV, "").strip() == "1"
+
+
+def write_event(site: Path, token: str | None = None, root: str | None = None) -> str:
+    return write_scripted_page(site, "event.html", EVENT_SCRIPTS, ("organisers.js", "printed.js", "since.js", "plume.js", "record.js", "event.js"), token, root)
 
 
 # Measured lake temperatures (docs/LAKE-TEMPERATURE-OBS-CONTRACT-v1.md): the Environment Agency's water temperature
@@ -4912,7 +5410,7 @@ def write_samples(site: Path, token: str | None = None, root: str | None = None,
 # data/research/history/<nation>.json, every water without its samples, and data/research/history/<nation>/<id>.json,
 # one water whole. Observations only: no estimate beside them. A file of another schema or major version is not
 # published, and the index says why. Only data/research/history/ is cleared.
-HISTORY_NATIONS = ("ireland", "wales")
+HISTORY_NATIONS = ("ireland", "wales", "england_coast", "northern_ireland")   # england_coast: the EA's coastal and estuary waters, 2012 on (scripts/export_sample_history_england.py)
 HISTORY_ID = re.compile(r"[A-Za-z0-9_-]{4,40}")
 
 
@@ -5172,68 +5670,12 @@ def write_wessex_samples(site: Path, token: str | None = None, root: str | None 
 # The research catalogue (docs/RESEARCH-CATALOGUE-CONTRACT-v1.md): one entry per record in the recovery register
 # (docs/RESEARCH-RECOVERY-2026-10.md), each with its original verdict kept apart from its current stage, its scope, its
 # records and PRs (closed ones with their branch), and, for an archived version, what would reopen it. Edited by hand;
-# tests/test_research_catalogue.py checks every quote against its record. Every entry is written into the page, so it
-# reads with scripts off; the page's own few lines only hide entries a search or a stage leaves out.
+# tests/test_research_catalogue.py checks every quote against its record. Published as a file only (8 December 2026).
 CATALOGUE = config.ROOT / "data" / "research" / "research_catalogue.v1.json"
 CATALOGUE_SCHEMA, CATALOGUE_MAJOR = "swimsignal.research-catalogue", "1"
-REWRITES += [('href="/research-catalogue"', 'href="research-catalogue.html"')]   # Research links the page
-REPO_BLOB = "https://github.com/ethanbuckley/swimsignal/blob/"
-
-
-def catalogue_entry(x: dict, doc: dict) -> str:
-    """One record: where it stands now, what its test found, its scope, what would reopen it, then its records and PRs.
-    data-text is what the search reads: every word shown, with the topics, PR numbers and branch names."""
-    prs = [doc["prs"][str(n)] for n in x["prs"]]
-    when = lambda iso: pd.Timestamp(iso).strftime("%-d %b %Y")
-    read = f' Next date: {escape(when(x["read_on"]))}.' if x.get("read_on") else ""
-    now = f'<b>Now: {escape(doc["stages"][x["stage"]].lower())}.</b> {escape(x["stage_note"])}{read}'
-    rows = [f'<p>{now}</p>', f'<p><b>What the test found when it was run:</b> {escape(x["verdict"])}</p>',
-            f'<p><b>What it covers:</b> {escape(x["scope"])}</p>']
-    if x.get("next"):
-        rows.append(f'<p><b>Next:</b> {escape(x["next"])}</p>')
-    if x.get("reopen_when"):
-        rows.append(f'<p><b>Reopen when:</b> {escape(x["reopen_when"])}</p>')
-    rows += [f'<p class="rc-links"><a href="{escape(a["href"])}">{escape(a["label"])}</a></p>' for a in x.get("links", [])]
-    seen, docs = set(), []
-    for r in x["records"]:
-        if r["doc"] in seen:
-            continue
-        seen.add(r["doc"])
-        where = r.get("branch", "main")
-        docs.append(f'<a href="{REPO_BLOB}{escape(where)}/{escape(r["doc"])}">{escape(r["doc"].rsplit("/", 1)[-1])}</a>'
-                    + (f' (on branch <code>{escape(where)}</code>)' if "branch" in r else ""))
-    words = {"merged": "merged", "closed": "closed, not merged", "open": "open"}
-    pr_links = [f'<a href="https://github.com/ethanbuckley/swimsignal/pull/{p["n"]}">#{p["n"]}</a> ({words.get(p["state"], escape(p["state"]))}'
-                + (f', branch <code>{escape(p["branch"])}</code>' if p["state"] != "merged" and p["branch_exists"] else "") + ")"
-                for p in prs]
-    rows.append(f'<p class="rc-links">Records: {", ".join(docs)}. Pull requests: {", ".join(pr_links)}.</p>')
-    if x.get("register_note"):
-        rows.append(f'<p class="rc-note">Where our summaries differ: {escape(x["register_note"])}</p>')
-    text = " ".join([x["id"], x["title"], x["verdict"], x["scope"], x["stage_note"], x.get("next", ""), x.get("reopen_when", ""),
-                     x.get("register_note", ""), x.get("project", ""), " ".join(x["topics"]), doc["stages"][x["stage"]],
-                     " ".join(f'#{p["n"]} {p["branch"]}' for p in prs), " ".join(r["doc"] for r in x["records"])])
-    return (f'<section class="rc-entry" id="{escape(x["id"])}" data-stage="{escape(x["stage"])}" data-text="{escape(text.lower())}">'
-            f'<h3>{escape(x["title"])}</h3>' + "".join(rows) + "</section>")
-
-
-def catalogue_body(doc: dict) -> str:
-    """The search and the stage choice, then the entries by the register's sections, in its order."""
-    stages = "".join(f'<option value="{escape(k)}">{escape(v)}</option>' for k, v in doc["stages"].items())
-    parts = ['<form class="rc-find" role="search" onsubmit="return false"><label for="rc-q">Search the records'
-             '<input id="rc-q" type="search" autocomplete="off" placeholder="satellite, #187, lakes"></label>'
-             f'<label for="rc-stage">Where it stands now<select id="rc-stage"><option value="">Every stage</option>{stages}</select></label></form>',
-             f'<p class="rc-count" id="rc-count" aria-live="polite">{len(doc["entries"])} records.</p>']
-    for key, name in doc["sections"].items():
-        items = [x for x in doc["entries"] if x["section"] == key]
-        if items:
-            parts.append(f'<div class="rc-section" data-section="{escape(key)}"><h2>{escape(name)}</h2>'
-                         + "".join(catalogue_entry(x, doc) for x in items) + "</div>")
-    return "\n".join(parts)
-
-
 def write_research_catalogue(site: Path, token: str | None = None, root: str | None = None, path: Path | None = None) -> dict:
-    """research-catalogue.html, and data/research/research_catalogue.json, from the catalogue (CATALOGUE unless path), or
-    the page saying none are shown. Returns the build's health entry."""
+    """data/research/research_catalogue.json, from the catalogue (CATALOGUE unless path). Returns the build's health
+    entry."""
     path = path or CATALOGUE
     out = site / "data" / "research" / "research_catalogue.json"
     out.unlink(missing_ok=True)
@@ -5244,17 +5686,11 @@ def write_research_catalogue(site: Path, token: str | None = None, root: str | N
         doc = json.loads(path.read_text())
         if doc.get("schema") != CATALOGUE_SCHEMA or str(doc.get("version", "")).split(".")[0] != CATALOGUE_MAJOR:
             why = f"catalogue is {doc.get('schema')} {doc.get('version')}, not {CATALOGUE_SCHEMA} {CATALOGUE_MAJOR}.x"
-    page = (TEMPLATE.parent / "research-catalogue.html").read_text()
-    if why:
-        body = '<p class="notice">No records are published in this build.</p>'
-    else:
+    # No page of its own since 8 December 2026: it repeated the register kept in docs/, for no reader of the forecast.
+    # The file stays, for anyone reusing it; Data files lists it.
+    if not why:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
-        body = catalogue_body(doc)
-    if "<!-- CATALOGUE -->" not in page:
-        raise ValueError("research-catalogue.html has lost <!-- CATALOGUE -->, which write_research_catalogue fills")
-    page = page.replace("<!-- CATALOGUE -->", body, 1)
-    (site / "research-catalogue.html").write_text(with_counter(with_share_meta(page, "research-catalogue.html", root or site_url()), token))
     return {"available": False, "why": why} if why else {"available": True, "entries": len(doc["entries"]), "version": doc["version"]}
 # What each figure was tested on (docs/RESEARCH-ON-THE-SITE-2026-11.md, items 2, 3 and 9): the catalogue's `figures`, one
 # row for each figure a place's page can show (the sewage spill risk, the E. coli estimate, the winter word, the water
@@ -5689,6 +6125,22 @@ def write_profiles(site: Path, spots: list[dict], token: str | None = None, retu
 # with no script, in the sitemap; not in the offline copy, and not on the data page.
 
 
+def upstream_rows(site: Path, spots: list[dict]) -> dict[str, list[dict]]:
+    """{spot id: the overflows in its data/upstream/<id>.json}, for the spots whose id can be a folder name."""
+    upstream = {}
+    for r in spots:
+        f = site / "data" / "upstream" / f"{r['id']}.json"
+        if SPOT_ID.fullmatch(str(r["id"])) and f.is_file():
+            upstream[r["id"]] = json.loads(f.read_text()).get("overflows") or []
+    return upstream
+
+
+def overflow_page_ids(site: Path, spots: list[dict]) -> set[str]:
+    """The overflows write_overflow_pages gives a page, known before it runs: for the river pages' links."""
+    from dipcast.overflow_reach import gather
+    return set(gather(upstream_rows(site, spots), {r["id"]: str(r["name"]) for r in spots}))
+
+
 def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None, root: str | None = None,
                          generated: pd.Timestamp | None = None, returns: Path | None = None, record: Path | None = None,
                          winep: Path | None = None, upgrades: Path | None = None, dry: Path | None = None,
@@ -5697,14 +6149,10 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
     A missing or unreadable source leaves its part of each page saying so; nothing here stops the build. Returns the
     ids written, sorted, for the sitemap."""
     from dipcast import overflow_record as orec
+    from dipcast.overflow_reach import gather
     root = root or site_url()
     shutil.rmtree(site / "overflow", ignore_errors=True)   # an overflow no longer upstream of any spot loses its page
-    upstream = {}
-    for r in spots:
-        f = site / "data" / "upstream" / f"{r['id']}.json"
-        if SPOT_ID.fullmatch(str(r["id"])) and f.is_file():
-            upstream[r["id"]] = json.loads(f.read_text()).get("overflows") or []
-    found = orec.gather(upstream, {r["id"]: str(r["name"]) for r in spots})
+    found = gather(upstream_rows(site, spots), {r["id"]: str(r["name"]) for r in spots})
     if not found:
         return []
 
@@ -5720,7 +6168,8 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
     ups = read("the upgrade notes", lambda: read_upgrades(upgrades or UPGRADES), {})
     drys = read("the dry-weather counts", lambda: read_dry_weather(dry or DRY_WEATHER), {})
     spill = orec.spill_lengths(lengths or SPILL_DURATIONS)
-    as_of = (generated or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").strftime("%-d %b %Y, %H:%M")
+    generated = generated if generated is not None else pd.Timestamp.now(tz="Europe/London")
+    as_of = generated.tz_convert("Europe/London").strftime("%-d %b %Y, %H:%M")
     template = orec.TEMPLATE.read_text()
     for oid, o in found.items():
         company = o["row"].get("company")
@@ -5730,8 +6179,77 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
         (site / "overflow" / oid / "index.html").write_text(with_counter(with_phone_nav(orec.site_page(
             oid, o, MARK, returns=returns_by.get(oid), record=record_by.get(oid), actions=None if actions is None else actions.get(oid, []),
             upgrade=u if u and u.get("company") == company else None, dry=d if d and d.get("company") == company else None,
-            lengths=spill, root=root, as_of=as_of, template=template)), token))
+            lengths=spill, root=root, as_of=as_of, template=template, generated=generated)), token))
     return sorted(found)
+
+
+def write_water_pages(site: Path, directories: dict, token: str | None = None, root: str | None = None,
+                      spots: list[dict] | None = None) -> list[str]:
+    """water/<id>/index.html for every bathing water in the coverage page's five directories (water_pages.py): the
+    row's own lines on a page with an address, so a beach can be linked and found by its name. directories:
+    {nation: snapshot or None}. A water whose page cannot be written is announced and left out; nothing here stops
+    the build. Returns the ids written, in the directories' order, for the sitemap."""
+    from dipcast import water_pages
+    root = root or site_url()
+    shutil.rmtree(site / water_pages.FOLDER, ignore_errors=True)   # a water a source drops loses its page
+    template, ids, failed = water_pages.TEMPLATE.read_text(), [], []
+    try:
+        points = json.loads(BATHING_WATER_POINTS.read_text())
+    except (OSError, ValueError):
+        points = {}   # England and Wales then have no position: found by name only, and no Nearby section
+    # Each water's Nearby section: the forecast places and the other waters near it (spots: those with a page).
+    where = {w["id"]: water_pages.position(n, w, points) for n, w, _ in water_pages.waters(directories)}
+    placed = [(w["id"], w["name"], where[w["id"]]) for _, w, _ in water_pages.waters(directories) if where[w["id"]]]
+    # Each water's samples figure, from the committed sample histories (sample_history.py): no request.
+    # The wave buoys' latest readings, one request for every page (wavenet.py); down or off: no section anywhere.
+    from dipcast import wavenet
+    buoys = wavenet.load()
+    if buoys["state"] != "shown":
+        announce(f"Wave buoys {buoys['state']}: no buoy readings on beach pages")
+    from dipcast import sample_history as sh
+    histories = {}
+    for nation, (key, _) in water_pages.HISTORY_KEYS.items():
+        doc, why = sh.read(key)
+        histories[nation] = {} if why else {x["id"]: (key, x) for x in doc["sites"]}
+    # Each water's share card (water_cards.py, 11 December 2026): drawn only when its words changed since the card kept
+    # in the cache (which persists with the state), and for at most DRAW_BUDGET_S a build.
+    from dipcast import water_cards
+    shutil.rmtree(site / water_cards.FOLDER, ignore_errors=True)
+    card_cache, drawing, cards_s, n_cards = config.CACHE / "water_cards", 0.0, 0.0, {"drawn": 0, "kept": 0, "none": 0}
+    for nation, water, snapshot in water_pages.waters(directories):
+        try:
+            near = water_pages.nearby(where[water["id"]], water["id"], spots or [], placed)
+            key, held = histories.get(nation, {}).get(water["id"], (None, None))
+            history = {"samples": sh.site_samples(key, held), "line": held.get("line")} if held else None
+            # A forecast place that is this water (the Scotland trial's three SEPA waters): the opening links it.
+            html = water_pages.page(nation, water, snapshot, MARK, root=root, template=template, near=near, history=history,
+                                    at=where[water["id"]], place=water_pages.forecast_place(water, spots))
+        except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+            failed.append(f"{water.get('id')}: {e}")
+            continue
+        t0 = time.perf_counter()
+        try:
+            card = water_cards.write(site, nation, water, html, card_cache, may_draw=drawing < water_cards.DRAW_BUDGET_S)
+        except Exception as e:  # noqa: BLE001 - a preview picture must never stop the page
+            log.warning("share card for water %s not made: %s", water.get("id"), e)
+            card = None
+        cards_s += time.perf_counter() - t0
+        if card and card[2]:
+            drawing += time.perf_counter() - t0
+        if card:
+            html = water_cards.with_card(html, root, card[0], card[1])
+        n_cards["drawn" if card and card[2] else "kept" if card else "none"] += 1
+        (site / water_pages.FOLDER / water["id"]).mkdir(parents=True, exist_ok=True)
+        (site / water_pages.FOLDER / water["id"] / "index.html").write_text(with_counter(with_phone_nav(html), token))
+        ids.append(water["id"])
+    if failed:
+        announce(f"{len(failed)} bathing-water pages not written: {'; '.join(failed[:5])}")
+    log.info("water share cards: %d drawn, %d kept from the cache, %d left with the shared picture, %.1f s",
+             n_cards["drawn"], n_cards["kept"], n_cards["none"], cards_s)
+    if ids:   # the names, for the home page's search (preview/app.js, findWaters): read only when someone searches
+        (site / water_pages.FOLDER / "index.json").write_text(json.dumps(water_pages.index(directories, set(ids), points),
+                                                                         ensure_ascii=False, separators=(",", ":")))
+    return ids
 
 
 # Every spot, spots.html: the spots with a page of their own, each an ordinary link to it, by area
@@ -5741,13 +6259,67 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
 # prose page with no script, in the sitemap; not in the offline copy. It gives no counts or levels, which
 # would go stale between builds.
 EVERY_SPOT = TEMPLATE.parent / "spots.html"
-EVERY_SPOT_DESCRIPTION = ("Every river and lake swim spot in England that SwimSignal forecasts, by area, each linked "
-                          "to its five-day pollution risk forecast.")
+EVERY_SPOT_DESCRIPTION = ("Every river and lake swim spot that SwimSignal forecasts, in England and on trial in "
+                          "Scotland, by area, each linked to its five-day pollution risk forecast.")
 NO_AREA = "Other spots"   # a spot with no area in spots.csv: last, so no group is without a name
 
 
-def every_spot_body(spots: list[dict]) -> str:
-    """The page's <main>: the opening, the areas as a contents list, then each area's spots."""
+def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Timestamp | None,
+                      overflow_ids: set[str] | None = None) -> list[dict]:
+    """river/<slug>/index.html for every river with a listed place or at least river_pages.MIN_OVERFLOWS monitored
+    overflows on it (src/dipcast/river_pages.py, docs/DESIGN.md "River pages" and "Every river"), river/index.html (the
+    rivers by region), river/index.json (each place's river page, for the place page's link), and a page that sends a
+    reader on from each first page's address whose river is now named otherwise (river_pages.moved). From what the build
+    has already written or holds: data/spots-lite.json (the places' levels, by levels.js in Node: river_pages.LEVELS_JS),
+    data/anypoint/ (the forecast along each river, by anypoint.js in Node: river_pages.ALONG_JS), data/overflows.geojson
+    (each overflow's live state), the river network and overflow table the forecast loaded, and the poll history in the
+    state (every spill of the last 48 hours; without it, each overflow's latest event). So it makes no request, and a
+    page-only build writes the same pages from the published data. Returns a row for each page written; on any failure
+    no river page is written, the build says why, and the site publishes without them."""
+    from dipcast import river_pages as rp
+    out = site / rp.FOLDER
+    shutil.rmtree(out, ignore_errors=True)   # a river that loses its last listed place loses its page
+    lite, geo = site / "data" / "spots-lite.json", site / "data" / "overflows.geojson"
+    if not (lite.is_file() and geo.is_file()):
+        announce("river pages not written: data/spots-lite.json or data/overflows.geojson is missing")
+        return []
+    t0 = time.perf_counter()
+    try:
+        from dipcast.scotland_trial import england_only
+        ov = england_only(_overflows())   # the forecast's table: loading it loaded the network, so _net() costs nothing
+        if ov is None or not len(ov):
+            announce("river pages not written: no overflow table")
+            return []
+        net = _net()
+        table = rp.with_live(ov, rp.live_table(json.loads(geo.read_text())))
+        now = (generated if generated is not None else pd.Timestamp.now(tz="UTC")).tz_convert("UTC")
+        today = now.tz_convert("Europe/London").date().isoformat()
+        run = subprocess.run(["node", str(rp.LEVELS_JS), str(lite), today], check=True,
+                             capture_output=True, text=True, timeout=120)
+        levels = json.loads(run.stdout)
+        spills = rp.Spills.read(config.state_read("live_history.parquet"), config.state_read("live_latest.parquet"),
+                                config.state_read("poll_log.parquet"), set(table["site_id"]), now)
+        if spills is None:
+            announce("river pages: no poll history in the state, so each overflow's latest spill alone is drawn")
+        foot = re.search(r'<footer class="site-foot">.*?</footer>', (TEMPLATE.parent / "water.html").read_text(), re.S).group(0)
+        rows = rp.build_pages(site, net, table, levels, now, set(overflow_ids or []), foot,
+                              wrap=lambda html, path: with_counter(with_share_meta(html, path, root), token),
+                              spills=spills, anypoint=site, root=root, say=log.info)
+        (out / "index.json").write_text(json.dumps(rp.index(rows), ensure_ascii=False, separators=(",", ":")))
+        for old, new in rp.moved(rows).items():   # a first page's address whose river is now named otherwise
+            (out / old).mkdir(parents=True, exist_ok=True)
+            (out / old / "index.html").write_text(moved_page(f"{root}{rp.FOLDER}/{new}/"))
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        shutil.rmtree(out, ignore_errors=True)
+        announce(f"river pages not written: {e}")
+        return []
+    log.info("river pages: %d written in %.1f s", len(rows), time.perf_counter() - t0)
+    return rows
+
+
+def every_spot_body(spots: list[dict], rivers: list[dict] | None = None) -> str:
+    """The page's <main>: the opening, the areas as a contents list, then each area's spots, then the river pages
+    (write_river_pages' rows), when there are any."""
     by: dict[str, list[dict]] = {}
     for s in spots:
         by.setdefault(str(s.get("area") or "").strip() or NO_AREA, []).append(s)
@@ -5762,19 +6334,48 @@ def every_spot_body(spots: list[dict]) -> str:
         out.append(f'<h2 id="{area_slug(a)}">{escape(a)}</h2>')
         out.append('<ul class="spots">' + "".join(f'<li><a href="spot/{escape(str(s["id"]))}/">{escape(str(s["name"]))}</a></li>'
                                                    for s in rows) + '</ul>')
+    if rivers:   # the rivers with a listed place here; every river, by region, on river/ (river_pages.index_page)
+        placed = [r for r in rivers if r.get("places")]
+        out.append(f'<h2 id="rivers">Rivers</h2><p><a href="river/">Every river: {len(rivers)} rivers, by region</a>. '
+                   'Each page has the sewage spill risk along the river for the next five days, every storm overflow on it '
+                   'and up the streams that feed it, and which spilled in the last 48 hours. The rivers with a listed place:</p>')
+        out.append('<ul class="spots">' + "".join(f'<li><a href="river/{escape(r["slug"])}/">{escape(r["title"])}</a></li>'
+                                                   for r in sorted(placed, key=lambda r: r["title"].casefold())) + '</ul>')
     out.append('<p>A spot missing? <a href="feedback.html?type=spot">Ask for it to be added</a>.</p>')
     return "\n".join(out)
 
 
-def write_every_spot(site: Path, spots: list[dict], root: str, token: str | None = None) -> None:
-    """spots.html, from the spots with a page of their own (write_pages passes the ones it wrote)."""
-    slots = {"mark": MARK, "body": every_spot_body(spots), "description": escape(EVERY_SPOT_DESCRIPTION)}
+def write_every_spot(site: Path, spots: list[dict], root: str, token: str | None = None, rivers: list[dict] | None = None) -> None:
+    """spots.html, from the spots with a page of their own (write_pages passes the ones it wrote) and the river pages."""
+    slots = {"mark": MARK, "body": every_spot_body(spots, rivers), "description": escape(EVERY_SPOT_DESCRIPTION)}
     page = EVERY_SPOT.read_text()
     missing = set(re.findall(r"\{\{(\w+)\}\}", page)) - slots.keys()
     if missing:
         raise ValueError(f"spots.html has slots this build does not fill: {sorted(missing)}")
     page = re.sub(r"\{\{(\w+)\}\}", lambda m: slots[m.group(1)], page)
     (site / "spots.html").write_text(with_counter(with_share_meta(page, "spots.html", root), token))
+
+
+def write_ratings(site: Path, coastal: dict | None, wales: dict | None, spots: list[dict], root: str,
+                  token: str | None = None, water_ids: list[str] | None = None) -> int:
+    """ratings.html: this year's bathing water ratings in England and Wales against last year's (ratings_page.py),
+    from the rating histories the directories already carry. Returns how many waters it lists; with none, or on any
+    failure, no page is written and the build goes on."""
+    from dipcast import ratings_page
+    (site / "ratings.html").unlink(missing_ok=True)
+    try:
+        rows = ratings_page.rows(coastal, wales, spots, set(water_ids or []), {s["id"] for s in spots})
+        if not rows:
+            return 0
+        slots = {"mark": MARK, "body": ratings_page.body(rows, ratings_page.years(coastal, wales, spots)), "description": escape(ratings_page.description(rows)),
+                 "title": f'Bathing water ratings, {rows[0]["year"]}: what changed'}
+        page = ratings_page.TEMPLATE.read_text()
+        page = re.sub(r"\{\{(\w+)\}\}", lambda m: slots[m.group(1)], page)
+        (site / "ratings.html").write_text(with_counter(with_share_meta(page, "ratings.html", root), token))
+        return len(rows)
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        announce(f"ratings.html not written: {e}")
+        return 0
 
 
 def write_cards(site: Path, results: list[dict], generated_at: str, root: str, alerts_ok: bool = True) -> dict:
@@ -5860,7 +6461,7 @@ def write_site_pages(site: Path, results: list[dict], generated: pd.Timestamp, s
                        push_dates=bool(push and push.get("dates")), ask=ask is not None,
                        push_advice=bool(push and push.get("advice")), push_clears=bool(push and push.get("clears")),
                        actions=actions_url(), spot_cards=spot_cards, cards_v=generated.strftime("%Y%m%d%H%M"),
-                       overflows=_overflows(), generated=generated)
+                       overflows=_overflows(), generated=generated, rivers=True)
 
 
 # A page-only build (docs/PAGE-ONLY-BUILDS-2026-11.md). A push to main that changes only what the pages are made from
@@ -6001,6 +6602,16 @@ def build(refresh: bool = True) -> dict:
     attach_access(results)
     guides = attach_guides(results)   # practical guides from guides/: parking, paths, entry and exit
     openings = attach_openings(results)   # the place in two or three sentences, from guides/openings/openings.toml and the trace
+    from dipcast import getting_there
+    reach = getting_there.attach(results)   # nearest bus stops and stations, from data/raw/getting_there.json: no request
+    if reach["missing"]:
+        announce(f"{len(reach['missing'])} spot{'' if len(reach['missing']) == 1 else 's'} not in "
+                 f"data/raw/getting_there.json (rerun scripts/make_getting_there.py): {', '.join(reach['missing'][:10])}")
+    from dipcast import amenities
+    mapped = amenities.attach(results)   # toilets and car parks within 1 km, from data/raw/amenities.json (OSM): no request
+    if mapped["missing"]:
+        announce(f"{len(mapped['missing'])} spot{'' if len(mapped['missing']) == 1 else 's'} not in "
+                 f"data/raw/amenities.json (rerun scripts/make_amenities.py): {', '.join(mapped['missing'][:10])}")
     n_algae = attach_algae(results, fetch=refresh)
     n_lab = attach_lab_samples(results)   # read from the samples refresh_all's scoring fetched: no request
     n_history = attach_sample_history(results)   # from the research export, a file: no request
@@ -6008,6 +6619,11 @@ def build(refresh: bool = True) -> dict:
     n_typical = attach_typical_readings(results)   # the same export: typical readings where no daily figure is
     n_after_rain = attach_after_rain(results)   # past samples split by the rain before them, from a file: no request
     measured = attach_measured(results)   # lab results organisations sent, from samples/: not part of the level
+    from dipcast import group_samples   # river-testing groups' published results, data/group-samples/: not part of the level
+    groups = group_samples.attach_group_samples(results)
+    (SITE / "data" / "research").mkdir(parents=True, exist_ok=True)
+    (SITE / "data" / "research" / "group-samples.json").write_text(json.dumps({k: v for k, v in groups.items() if k != "warnings"},
+                                                                              ensure_ascii=False, separators=(",", ":")))
     n_classified = attach_classifications(results)
     water_body = attach_water_body(results)   # the EA's reasons for not reaching good status, from a file: no request
     upgrades = attach_upgrades(results)   # notes on announced upgrades, after the forecasts: the model never reads them
@@ -6016,16 +6632,19 @@ def build(refresh: bool = True) -> dict:
     past = seasonal.attach(results, upstream, SEASONAL)
     official = attach_official_advice(results)   # reviewed official advice, from two files: no request, never a level
     # Network only, like the levels, and before their EA requests: one request for the national flood
-    # list, two for the water temperatures, two for the sondes' readings.
+    # list, two for the water temperatures, two for the sondes' readings and one for their usual turbidity.
     any_floods = asked_now(ask_flood_list) if refresh else None
     n_water_temp = attach_water_temperature(results) if refresh else 0
-    sonde_doc = attach_sondes(results) if refresh else None   # two more EA requests for the whole build, never one per spot
+    sonde_doc = attach_sondes(results) if refresh else None   # two or three more EA requests for the whole build, never one per spot
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
+    # SEPA's levels at the Scotland trial's spots, before the flow words read them: one request a build, network only.
+    sepa_levels = attach_sepa_levels(results) if refresh else None
     n_flows = attach_flow_state(results, any_alerts=any_floods) if refresh else {}   # river high or rising, flood alerts: not part of the level
     thames = attach_thames_stream(results) if refresh else None   # the EA's Thames stream boards, one request: not part of the level
     rise_history = attach_rise_history(results)   # past quick rises at the tile's gauge, from a file: history, never a level
     n_weather = attach_weather(results) if refresh else 0
+    n_shore = attach_lake_shore(results)   # lake outlines from a file: which shore a day's wind falls on, no request
     generated = pd.Timestamp.now(tz="Europe/London")
     # Raises before anything is written if the build is bad. The live check needs this run's poll.
     poll_log = load_poll_log() if refresh else None
@@ -6086,7 +6705,11 @@ def build(refresh: bool = True) -> dict:
     except Exception as e:  # noqa: BLE001
         health["stretches"] = 0
         health["warnings"].append(f"Outing finishes not made this update: {e}")
-    health["river_levels"], health["weather"] = n_levels, n_weather
+    health["river_levels"], health["weather"], health["lake_shore"] = n_levels, n_weather, n_shore
+    if sepa_levels is not None:   # the Scotland trial's gauges, and the requests they took
+        health["sepa_levels"] = sepa_levels
+        if sepa_levels["state"] == "error":
+            health["warnings"].append(f"SEPA river levels not read this update: {sepa_levels['error']}")
     health.update(n_flows)
     health["warnings"] += flood_warnings(n_flows, len(results))
     if thames is not None:
@@ -6097,14 +6720,23 @@ def build(refresh: bool = True) -> dict:
         health["sondes"] = {"status": sonde_doc["status"], **sonde_doc["coverage"], "requests": sonde_doc["fetch"]["requests"]}
         if sonde_doc["status"] != "ok":
             health["warnings"].append(f"EA sonde readings not read this update: {sonde_doc['fetch']['error']}")
+        elif sonde_doc["fetch"].get("usual_error"):
+            health["warnings"].append(f"EA sondes' usual turbidity not read this update: {sonde_doc['fetch']['usual_error']}")
     health["water_temperature_estimate"] = water_est   # counts by route and by gap (#492)
     if refresh:   # every estimate saved before its observations arrive, to be scored against the EA's sensors
-        health["water_temperature_estimate"]["logged"] = log_water_temp_estimates(results, pd.Timestamp.now(tz="UTC"))
+        issued = pd.Timestamp.now(tz="UTC")
+        health["water_temperature_estimate"]["logged"] = log_water_temp_estimates(results, issued)
+        # Every figure the days ahead issued, today's beside them, for the monitoring read (water_temp_ahead, PR #902)
+        if "days_ahead" in water_est:
+            from dipcast import water_temp_ahead
+            water_est["days_ahead"]["logged"] = water_temp_ahead.log_days(results, issued, __version__)
     health["guides"] = guides["guides"]
     health["warnings"] += guides["warnings"]
     health["openings"] = openings["openings"]
     health["warnings"] += openings["warnings"]
     health["measured"] = {"spots": measured["spots"], "samples": measured["samples"]}
+    health["group_samples"] = {"groups": len(groups["groups"]), "results": groups["results"], "places": len({m["spot_id"] for m in groups["matched"]}),
+                               "unmatched_points": sum(len(v) for v in groups["unmatched_by_river"].values()), "left_out": len(groups["warnings"])}
     health["warnings"] += measured["warnings"]
     for w in health["warnings"]:
         announce(w)
@@ -6119,6 +6751,10 @@ def build(refresh: bool = True) -> dict:
     from dipcast.coastal import fetch as fetch_coastal
     # The latest statutory sample at each site from the EA's archive, kept six hours in the cache.
     coastal = attach_samples(fetch_coastal(), cache=config.CACHE / "coastal_samples.json")
+    from dipcast import coastal as coastal_module
+    from dipcast.coastal import attach_rating_history
+    attach_rating_history(coastal)   # each beach's rating in every year since 2015, a committed file: no request
+    attach_history(coastal, "england_coast")   # the link to every sample since 2012 at each coastal water (sample_history.py): no request
     n_coastal_typical = attach_coastal_typical(coastal)   # a committed export: no request
     from dipcast import rain_history
     n_coastal_rain = rain_history.attach(coastal, "england")   # a committed export: no request
@@ -6130,6 +6766,15 @@ def build(refresh: bool = True) -> dict:
         log.warning("coastal rain now: %s", e)
         _days, n_coastal_rain_now = None, 0
     coastal_water = attach_directory_water_temp(coastal["sites"], anypoint_water_air(SITE))
+    # The Copernicus sea model's day average at the 368 checked coastal waters (sea_temp.py), in place of the provisional
+    # line, from the daily file the Mac uploads to the sea-temp release (DIPCAST_SEA_TEMP overrides; "off" reads nothing).
+    # Missing or over 48 h old: the provisional line stays.
+    from dipcast import sea_temp
+    try:
+        coastal_sea = sea_temp.attach(coastal["sites"])
+    except Exception as e:  # noqa: BLE001 - a line beside the directory must not sink the build
+        log.warning("sea temperature: %s", e)
+        coastal_sea = {"state": "error", "shown": 0}
     coastal_spills = attach_coastal_spills(coastal["sites"], generated)
     # C1 at issue time (docs/COASTAL-C1-SHADOW-2027.md): from May to September, English beaches' forecast cells join the
     # directory fetch on their own budget (spare-capacity gated), then the day's shadow rows. Nothing reaches the site.
@@ -6142,11 +6787,18 @@ def build(refresh: bool = True) -> dict:
         _, health["coastal_c1_air"] = directory_air([(float(p[0]), float(p[1])) for p in _eng.values()],
                                                     budget=coastal_c1_shadow.CELLS_PER_BUILD)
     health["coastal_c1_shadow"] = coastal_c1_shadow.log_day(coastal, _eng, generated, rainfall.CACHE, __version__)
+    health["coastal_c1e_shadow"] = coastal_c1_shadow.log_day(coastal, _eng, generated, rainfall.CACHE, __version__,
+                                                             spec=coastal_c1_shadow.C1E)
+    # How late the EA's live rain gauges are at the first build after 06:00 (docs/COASTAL-C1F-STATEMENT-2026-12.md): one
+    # request a day, one row a gauge, to 30 September 2027. A log: nothing reaches the site.
+    from dipcast import gauge_feed_delay
+    health["gauge_feed_delay"] = gauge_feed_delay.log_day(generated, __version__)
     (SITE / "data" / "coastal.json").write_text(json.dumps(coastal))
     health["coastal"] = {"status": coastal["status"], "sites": len(coastal["sites"]),
                          "samples": coastal.get("samples", {}).get("state"),
                          "with_sample": sum((s.get("sample") or {}).get("state") == "ok" for s in coastal["sites"]),
-                         "water_temperature_estimate": coastal_water, "typical_readings": n_coastal_typical,
+                         "water_temperature_estimate": coastal_water, "sea_temperature": coastal_sea,
+                         "typical_readings": n_coastal_typical,
                          "rain_history": n_coastal_rain, "rain_now": n_coastal_rain_now,
                          "spills_nearby": coastal_spills}
     # Welsh bathing waters: NRW's sites and latest samples, live or from the dated snapshot (wales.py).
@@ -6154,6 +6806,12 @@ def build(refresh: bool = True) -> dict:
     wales = fetch_wales()
     attach_typical(wales, "wales")   # committed past samples (scripts/export_typical_readings.py): no request
     rain_history.attach(wales, "wales")   # past samples by rain (scripts/coastal_c1/export_rain_history.py): no request
+    for label, snap in (("English", coastal), ("Welsh", wales)):
+        behind = coastal_module.stale_ratings(snap, pd.Timestamp.now(tz="Europe/London").date())
+        if behind:
+            announce(f"{label} bathing water ratings are {behind}'s: this year's are usually out by late November. "
+                     "Run scripts/refresh_coastal_catalogue.py, fetch_classifications.py and fetch_wales.py, and commit.")
+    attach_rating_history(wales, coastal_module.WALES_RATINGS)   # each Welsh water's rating in every year since 2015: no request
     attach_history(wales, "wales")   # the link to every sample at each Welsh bathing water (sample_history.py): no request
     health["wales"] = {"state": wales["state"], "sites": len(wales["sites"]), "fetched_at": wales["fetched_at"],
                        **({"error": wales["error"]} if wales.get("error") else {})}
@@ -6175,6 +6833,7 @@ def build(refresh: bool = True) -> dict:
     # Northern Ireland's bathing waters: DAERA's monitoring points layer (northern_ireland.py).
     from dipcast.northern_ireland import fetch as fetch_ni
     northern_ireland = fetch_ni()
+    attach_history(northern_ireland, "northern_ireland")   # the link to every sample since 2017 (sample_history.py): no request
     attach_typical(northern_ireland, "northern_ireland")
     rain_history.attach(northern_ireland, "northern_ireland")   # past samples by rain: no request
     health["northern_ireland"] = {"state": northern_ireland["state"], "sites": len(northern_ireland["sites"]),
@@ -6208,8 +6867,10 @@ def build(refresh: bool = True) -> dict:
                                                               require_history=name != "scotland")
         (SITE / "data" / f"{name}.json").write_text(json.dumps(snap))
     push, email, ask = push_config(), email_config(), ask_config()
+    status_switch = live_status.switch_doc()   # None while DIPCAST_LIVE_STATUS is off: then the data says nothing new
     doc = {"generated_at": generated.isoformat(), "version": __version__, "n": len(results), "build": health,
            "lead_skill": lead_skill(), "ecoli_check": ecoli_check(),
+           **({"live_status": status_switch} if status_switch else {}),
            **({"push": push} if push else {}), **({"email": email} if email else {}), **({"ask": ask} if ask else {}),
            "commit": code_commit(), "credits": credits, "spots": results}
     (SITE / "data" / "spots.json").write_text(json.dumps(doc, default=str))
@@ -6224,7 +6885,7 @@ def build(refresh: bool = True) -> dict:
     # GeoJSON allows extra top-level members, so the credits sit beside the features.
     geo = {**overflows_geojson(limit=20000), "credits": credits}
     (SITE / "data" / "overflows.geojson").write_text(json.dumps(geo, default=str))
-    health["overflow_tiles"] = write_overflow_tiles(SITE, geo)   # what the map loads, a few tiles at a time
+    health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results))   # what the map loads, a few tiles at a time
     if refresh:   # the run log, before verification.json reads it (forecast_log.service_record)
         from dipcast.forecast_log import log_build
         log_build(health, generated)

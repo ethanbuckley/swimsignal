@@ -1,0 +1,37 @@
+{
+ "listing_turbidity_stations": 1737,
+ "turbidity_15min_sondes": 1737,
+ "closed_with_unusable_dates": 15,
+ "active": 145,
+ "flow_gauges_15min": 1104,
+ "poll_first": "2026-09-11 20:18:31.919427+00:00",
+ "poll_last": "2026-12-14 11:08:07.862899+00:00",
+ "poll_spills": 94600,
+ "poll_spill_end_kinds": {
+  "reported": 92396,
+  "bound": 2114,
+  "assumed": 43,
+  "running": 47
+ },
+ "poll_overflows": 13580,
+ "poll_overflows_in_overflow_table": 13572,
+ "ea_spills_2024_25": 2952154,
+ "ea_overflows": 12908,
+ "sondes_deployed_in_a_window": 321,
+ "placement": {
+  "tidal": 20,
+  "eligible": 162,
+  "no timing overflow upstream": 104,
+  "over 250 m from the link": 29,
+  "not on a river": 6
+ },
+ "ea_sondes_with_tier_a": 94,
+ "ea_tier_a_events": 637,
+ "ea_tier_b_events": 687,
+ "ea_tier_a_events_with_gauge": 342,
+ "poll_sondes_with_tier_a": 43,
+ "poll_tier_a_events": 157,
+ "poll_tier_b_events": 125,
+ "poll_tier_a_events_with_gauge": 84,
+ "eligible_with_gauge": 97
+}

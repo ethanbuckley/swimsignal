@@ -48,7 +48,7 @@
   function front() {
     const c = doc.coverage, t = traced(), one = t.filter(s => s.top_share >= 0.5).length, half = median(t.map(s => s.half));
     LAB.answer($('front-answer'),
-      `The model traces ${num(c.overflows, 0)} monitored overflows to ${c.spots_with_overflows} of the ${c.spots} listed spots. ` +
+      `The model traces ${num(c.overflows, 0)} monitored overflows to ${c.spots_with_overflows} of the ${c.spots} listed spots in England. ` +
       `At ${one} of those spots one overflow carries half or more of the spot's summed weight; at the middle spot, ${plural(half, 'overflow carries', 'overflows carry')} half. ` +
       `${c.spots_no_overflow} spots have no monitored overflow within ${doc.source_export.settings.max_upstream_km} km upstream, which does not make them clean.`,
       `${num(c.links, 0)} links from an overflow to a spot. ${num(c.overflows_reaching_one_spot, 0)} overflows reach one listed spot only; ` +
@@ -153,7 +153,9 @@
     $('group').onchange = () => { $('group-status').textContent = ''; grid(); };
   }
 
-  fetch(FILE).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
+  // The outline is fetched with the file, so the opening's map is drawn in the same pass as its answer: drawn after it,
+  // it grew the opening and moved the page under it (11 December 2026). A missing outline still hides only the map.
+  Promise.all([fetch(FILE).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), LAB.loadOutline('../').catch(() => null)]).then(([d]) => {
     if (d.schema !== 'swimsignal.overflow-ledger' || String(d.version).split('.')[0] !== '1') throw new Error('an unknown file version');
     doc = d; rows = build(d); spots = bySpot();
     front(); overview(); controls(); spotTable(); untraced(); shared(); grid();

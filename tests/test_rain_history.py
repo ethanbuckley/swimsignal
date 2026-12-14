@@ -69,7 +69,7 @@ def test_rain_now_from_the_click_anywhere_squares(tmp_path):
     pts = {"a": [54.66467, -1.18604], "b": [50.11, -5.52], "c": [52.0, 1.0]}
     assert rain_history.attach_live(snap, days, pts) == 2
     a = rain_history.now_line(snap["sites"][0], snap["rain_history"]["rule"])
-    assert a == ("Rain here in the 2 days to midday on 2026-11-25: 14.2 mm (forecast service, this build). "
+    assert a == ("Rain here in the 2 days to midday on 25 Nov: 14.2 mm (forecast service, this build). "
                  "That is as wet as the after-rain samples above.")
     assert "as dry as the dry-day samples" in rain_history.now_line(snap["sites"][1])
     assert rain_history.now_line(snap["sites"][2]) is None
@@ -162,7 +162,7 @@ def test_directory_cards_take_todays_rain_from_the_nearest_cached_cell(tmp_path)
     near = snap["sites"][4]["rain_now"]
     assert 1 <= near["km"] <= 10, "a neighbouring square within 10 km is named as a point away"
     assert "rain_now" not in snap["sites"][3], "no past samples by rain, no line"
-    assert rain_history.now_line(snap["sites"][0]) == ("Rain here in the 2 days to midday on 2026-11-28: 12 mm "
+    assert rain_history.now_line(snap["sites"][0]) == ("Rain here in the 2 days to midday on 28 Nov: 12 mm "
                                                        "(forecast service, fetched 28 Nov 06:00). That is as wet as the after-rain samples above.")
     assert rain_history.now_line(snap["sites"][4]).startswith(f"Rain at a point {near['km']} km away in the 2 days")
     assert "samples above" not in rain_history.now_line(snap["sites"][0], groups=False), "no groups without samples"
@@ -179,7 +179,7 @@ def test_scottish_and_missing_english_cards(tmp_path):
     from dipcast import scotland
     html = scotland.render({"fetched_at": "2026-11-28T10:00:00+00:00", "sites": [{**scot["sites"][0], "name": "Luss Bay",
                             "page": "https://bathingwaters.sepa.org.uk/x", "rating": None}]})
-    assert "Rain here in the 2 days to midday on 2026-11-28: 12 mm" in html and "samples above" not in html
+    assert "Rain here in the 2 days to midday on 28 Nov: 12 mm" in html and "samples above" not in html
     eng = {"sites": [{"id": "a", "rain_history": DOC["sites"]["a"], "rain_now": {"mm": 1.0, "date": "2026-11-28"}},
                      {"id": "b", "rain_history": DOC["sites"]["a"]}]}
     pts = {"a": [56.1, -4.6], "b": [56.1, -4.6]}
@@ -188,24 +188,80 @@ def test_scottish_and_missing_english_cards(tmp_path):
     assert eng["sites"][1]["rain_now"]["mm"] == 12.0
 
 
-def test_the_coverage_opening_names_the_lines_the_cards_print():
-    """The coverage page's opening names the two lines its cards print, by the words they start with, and keeps what
-    they are not: a forecast, a chance or a level (docs/FORECAST-MAP-2026-11.md, rank 1), and tested inland (note's
-    "they were not tested"). docs/OPPORTUNITIES-2026-12.md, item 5."""
+def test_the_coverage_page_no_longer_describes_cards_it_does_not_print():
+    """Since 8 December 2026 the coverage page keeps the official links only, and each water's lines are on its own page
+    (water_pages.notes_html says what they are there). Its opening must not point at cards below that are gone."""
     from pathlib import Path
 
     page = (Path(__file__).resolve().parents[1] / "src" / "dipcast" / "pages" / "coverage.html").read_text()
-    opening = page.split("<h1>", 1)[1].split("<h2", 1)[0]
-    site = {"rain_history": DOC["sites"]["a"], "rain_now": {"mm": 12.0, "date": "2026-11-30"}}
-    by_rain = rain_history.line(site["rain_history"], DOC["rule"])
-    now = rain_history.now_line(site, DOC["rule"])
-    scottish = rain_history.now_line(site, groups=False)
-    assert f'"{by_rain.split(",")[0]}"' in opening   # "Past samples here by rain"
-    assert now.startswith("Rain here in the 2 days to midday on 2026-11-30: 12 mm") and scottish.startswith(now.split(" on ")[0])
-    assert f'"{now.split(" on ")[0]}"' in opening   # "Rain here in the 2 days to midday", English, Welsh, Irish and Scottish cards
-    assert by_rain.endswith("Not a forecast") and "not a forecast" in opening
-    assert "never a chance or a level" in opening
-    inland = rain_history.note({"rain_history": {"inland": {"waters": 1}, "tested": ""}})
-    assert "they were not tested" in inland and "not tested at lakes and rivers" in opening
-    for word in ("safe", "clean", "\u2014"):   # no em dash
-        assert word not in opening.lower()
+    assert "cards below" not in page and "Past samples here by rain" not in page and "<details" not in page
+
+
+def test_enterococci_lines_follow_where_the_file_gives_them(tmp_path):
+    """1.3.0: the same two groups' intestinal enterococci, against 185 on the coast and 330 inland; an older file, or
+    a group with too few counts, adds nothing."""
+    doc = json.loads(json.dumps(DOC))
+    doc["sites"]["a"]["after_rain"]["ie"] = {"samples": 40, "median": 60.0, "over_185": 7}
+    doc["sites"]["a"]["dry"]["ie"] = {"samples": 149, "median": "<10", "over_185": 0}
+    doc["sites"]["b"] |= {"line": 900}
+    doc["sites"]["b"]["dry"] = {"samples": 30, "median": 18.0, "over_900": 1, "ie": {"samples": 30, "median": 12.0, "over_330": 2}}
+    doc["nations"]["england"]["after_rain"]["ie"] = {"samples": 9000, "median": 18.0, "over_185": 900, "share_over_185": 0.1002}
+    doc["nations"]["england"]["dry"]["ie"] = {"samples": 30000, "median": "<10", "over_185": 600, "share_over_185": 0.0211}
+    f = tmp_path / "h.json"
+    f.write_text(json.dumps(doc))
+    snap = {"sites": [{"id": "a"}, {"id": "b"}, {"id": "c"}]}
+    rain_history.attach(snap, "england", f)
+    a, b, c = snap["sites"]
+    assert rain_history.ie_line(a["rain_history"]) == (
+        "Intestinal enterococci in the same samples: after rain, the middle of 40 read 60 (7 over 185); after 2 dry days, "
+        "the middle of 149 read under 10 (none over 185). Per 100 ml. Not a forecast")
+    assert rain_history.ie_line(b["rain_history"]) == (
+        "Intestinal enterococci in the same samples: after 2 dry days, the middle of 30 read 12 (2 over 330). Per 100 ml. "
+        "Not a forecast")
+    lines = rain_history.card_lines(a, snap)
+    assert len(lines) == 2 and lines[0].startswith("Past samples here by rain") and lines[1].startswith("Intestinal enterococci")
+    assert rain_history.card_lines(c, snap) == []
+    note = rain_history.note(snap)
+    assert ("For intestinal enterococci, the other bacterium a rating counts, 10.0% were over 185 after rain, against "
+            "2.1% after 2 dry days. A second frozen model, for enterococci over 185, also did better with rain than "
+            "without on the 2012 to 2021 samples (9 of 10 seasons); those counts had been looked at with rain before "
+            "that test, so it is weaker evidence than the E. coli test that follows.") in note
+    wales = {"sites": [{"id": "a"}]}
+    doc["nations"]["wales"] = doc["nations"]["england"]
+    doc["sites"]["a"]["nation"] = "wales"
+    f.write_text(json.dumps(doc))
+    rain_history.attach(wales, "wales", f)
+    assert "2.1% after 2 dry days; the test below was on E. coli alone." in rain_history.note(wales)   # no enterococci test there
+    old = {"sites": [{"id": "a"}]}
+    f.write_text(json.dumps(DOC))
+    rain_history.attach(old, "england", f)
+    assert rain_history.ie_line(old["sites"][0]["rain_history"]) is None and "enterococci" not in rain_history.note(old)
+
+
+def test_the_committed_file_holds_enterococci_for_most_beaches_and_the_same_e_coli_figures():
+    doc = json.loads(rain_history.PATH.read_text())
+    assert doc["version"] == "1.3.0"
+    eng = doc["nations"]["england"]
+    assert (eng["after_rain"]["share_over_500"], eng["dry"]["share_over_500"]) == (0.0568, 0.0059)   # as in 1.2.0
+    assert (eng["after_rain"]["ie"]["share_over_185"], eng["dry"]["ie"]["share_over_185"]) == (0.1002, 0.0211)
+    with_ie = sum(1 for s in doc["sites"].values() if "ie" in s["after_rain"] or "ie" in s["dry"])
+    assert with_ie == 768 and len(doc["sites"]) == 794
+    for s in doc["sites"].values():
+        for g in (s["after_rain"], s["dry"]):
+            if "ie" in g:
+                assert g["ie"]["samples"] <= g["samples"] and f'over_{rain_history.IE_LINES[s.get("line", 500)]}' in g["ie"]
+
+
+def test_the_enterococci_model_is_the_frozen_file_the_statement_names():
+    """docs/COASTAL-C1E-STATEMENT-2026-12.md: frozen once, scored once. The file, its hash and the logged read agree."""
+    import hashlib
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sha = hashlib.sha256((root / "data" / "research" / "coastal" / "c1e_frozen.v1.json").read_bytes()).hexdigest()
+    assert sha == "2a350fab5c789e0504e21355e47460726f8b4b0567bac184209cd0a2ad7a417c"
+    assert sha in (root / "docs" / "COASTAL-C1E-STATEMENT-2026-12.md").read_text()
+    reads = [json.loads(x) for x in (root / "docs" / "coastal-c1e" / "reads.jsonl").read_text().splitlines() if x.strip()]
+    assert len(reads) == 1 and reads[0]["frozen_sha256"] == sha
+    res = json.loads((root / "docs" / "coastal-c1e" / "result.json").read_text())
+    assert res["verdict"] == "supported on unseen seasons" and res["main"]["seasons_below_zero"] == 9
+    assert res["main"]["interval_two_way"][1] < 0 and res["main"]["exceedances"] == 2557

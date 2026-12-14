@@ -155,8 +155,13 @@ function passportLessonCard(kept = {}) {
   const invite = kept.learned
     ? 'Water-wise will be on your swim passport from your first swim logged in the journal. The passport is private, on this device.'
     : 'Log a swim in your journal and your swim passport starts here: private, on this device. Get all four right first and Water-wise is on it from the start.';
+  // PP_FACE, on the redesign's Saved page only: how far along as the figure (docs/DESIGN.md, "Every tile leads with a
+  // figure", 9 December 2026). The current site's words are unchanged.
+  const face = !PP_FACE ? '' : kept.learned
+    ? `<p class="pp-face"><span class="fig">4 of 4<small>right</small></span><span class="say">On ${ppEsc(ppDay(kept.learned))}. Kept in this browser only.</span></p>`
+    : '<p class="pp-face"><span class="fig">4<small>questions</small></span><span class="say">Each answered in the site\'s own words. No points, and nothing sent.</span></p>';
   return '<section class="sec tile pp pp-learn" id="passport" aria-labelledby="pp-h"><h2 class="sec-h" id="pp-h">Water-wise: reading the forecast</h2>'
-    + '<p class="sub">Four questions, each answered in the site\'s own words. No points, and nothing sent: this browser keeps only the day you get all four right.</p>'
+    + (face || '<p class="sub">Four questions, each answered in the site\'s own words. No points, and nothing sent: this browser keeps only the day you get all four right.</p>')
     + ppLesson(kept.learned, 'Answer the four questions', 'The four answers, to read again')
     + `<p class="small muted">${invite}</p>`
     + '<p class="small muted msg" id="pp-msg" aria-live="polite"></p></section>';
@@ -184,7 +189,7 @@ function passportCard(p, kept = {}) {
 
 // ------------------------------------------------------------------------------ in the page
 // The card from the journal and the listed spots (the page's DATA.spots), and what its buttons and forms do.
-let PP_SPOTS = [];
+let PP_SPOTS = [], PP_FACE = false;   // PP_FACE: the redesign sets it (preview/app.js, mountJournal)
 function passportSection(spots) {
   PP_SPOTS = spots || [];
   const kind = new Map(PP_SPOTS.map(s => [s.id, s.kind === 'lake' ? 'lake' : s.kind === 'river' ? 'river' : null]));

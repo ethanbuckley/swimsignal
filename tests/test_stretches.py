@@ -59,6 +59,22 @@ def test_stretches_group_the_finish_s_overflows(monkeypatch):
     assert list(out) == ["a"]   # nothing is downstream of b, and a lake is never a start
     assert out["a"] == [{"to": "b", "km": 3.0, "route": [["start-link", 0.3], ["route", 1.0]], "side": [["side", 1.5]], "above": 1}]
     results = [{"id": "a"}, {"id": "b"}]
-    monkeypatch.setattr(ST, "stretches", lambda *a, **k: out)
     assert ST.attach(results, spots, up, net(), OVERFLOWS) == 1
     assert results[0]["downstream"] == [["b", 3.0]] and "downstream" not in results[1]
+    assert results[0]["river_below"] == [["b", 3.0]] and "river_below" not in results[1]
+
+
+def test_a_pin_moved_to_a_main_channel_is_in_the_river_s_order_but_no_paddle_s_end(monkeypatch):
+    """Burnsall, Hurley, Buscot Weir and Wolvercote Mill Stream, 11 Dec 2026: their pins were moved from a side channel
+    to the main river, so the forecast traces from there. They stay out of every paddle (Ethan, 29 Oct 2026) and
+    stand in the river's order where the forecast puts them."""
+    spots = pd.DataFrame([{"id": i, "name": i.upper(), "kind": "river"} for i in ("a", "m", "b")])
+    moved = SimpleNamespace(snap=SimpleNamespace(link_id="L12", frac=0.5), adopted_main_channel=True)
+    monkeypatch.setattr(ST, "_place", lambda n, r: {"a": A, "m": moved, "b": B}.get(r.id))
+    up = {"a": [], "m": [], "b": []}
+    paddles, below = ST.walk(net(), spots, up, OVERFLOWS)
+    assert [x["to"] for x in paddles["a"]] == ["b"] and "m" not in paddles   # never to or from the moved pin
+    assert below == {"a": [["m", 1.0], ["b", 3.0]], "m": [["b", 2.0]]}
+    assert ST.stretches(net(), spots, up, OVERFLOWS) == paddles
+    paddles, below = ST.walk(net(), spots, {"a": []}, OVERFLOWS)   # a spot with no forecast: no paddle, still in order
+    assert paddles == {} and below["a"] == [["m", 1.0], ["b", 3.0]]

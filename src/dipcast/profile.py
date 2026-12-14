@@ -20,6 +20,7 @@ import pandas as pd
 
 from dipcast import config
 from dipcast.overflow_names import overflow_names
+from dipcast.overflow_reach import OVERFLOW_PAGE  # an id with a page of its own, overflow/<id>/
 
 YEARS = [2021, 2022, 2023, 2024, 2025]
 NEAR_KM = 10
@@ -165,7 +166,6 @@ def uptime(v) -> str:
 
 # ------------------------------------------------------------------ the site's page, spot/<id>/profile/
 TEMPLATE = Path(__file__).parent / "site" / "profile.html"
-OVERFLOW_PAGE = re.compile(r"[A-Z]{3}\d{5}")   # an id with a page of its own, overflow/<id>/ (overflow_record.py)
 SLOT = re.compile(r"\{\{(\w+)\}\}")
 SITE_CAVEAT = ("This page lists the monitored storm overflows upstream of this spot and how often each spilled in "
                "each year. It is not a water test, and it does not say whether the water is fit to swim in. It does "

@@ -197,7 +197,9 @@ test('11 Oct 2026: the climatology row has its own AUC, and the error is said ag
   assert.match(a, /Read as a chance, its error is 29% lower than each overflow's long-run rate\. That rate is an easy test here: it averaged 9\.7% a day, against 2\.8% observed\. A flat forecast at the period's own rate, 2\.8% every day, is harder to beat\. Against it the error is 7\.6% lower\./);
   assert.match(a, /At 5 of the 9 companies, that flat forecast scored better than SwimSignal\./);
   // The tile's figure is against the harder baseline, the flat forecast; the long-run rate's second (5 Nov 2026).
-  assert.match(text(els.top.innerHTML), /Lower error, live 7\.6% Read as a chance, against a flat forecast at this period's own rate\. Against each overflow's long-run rate, an easier test, 29% lower\./);
+  assert.match(text(els.top.innerHTML), /Error read as a chance, against a flat forecast at this period's own rate A different measure from the warnings above\. Lower error, live 7\.6% Against each overflow's long-run rate, an easier test, 29% lower\./);
+  // The heading names the flat forecast, so the tile's words do not say it again (11 December 2026).
+  assert.ok(!/Lower error, live 7\.6% Read as a chance/.test(text(els.top.innerHTML)));
   assert.match(s, /which ran high: 9\.7% a day against 2\.8% observed\. It is 7\.6% lower than a flat forecast at this period's own rate\./);
 });
 
@@ -211,8 +213,9 @@ test('11 Oct 2026: the warnings by company, and plainly that outside United Util
   const els = await render({live: OCT11});
   const a = text(els.answer.innerHTML), s = text(els.short.innerHTML);
   assert.match(a, /208 of the 223 warnings that came true were at United Utilities, the one company the spill model learned from\. At the other 8 companies, 638 forecasts were for a day with a spill, and 15 of them were warnings\. So outside United Utilities, the High risk line has caught few spills so far\. At 5 of them, every warning it gave was a false alarm\./);
-  assert.match(a, /Company Spill days Warned of Warnings False alarms United Utilities 697 208 474 266 Yorkshire Water 220 8 23 15 Anglian Water 127 0 8 8/);
-  assert.match(a, /Southern Water 10 0 16 16/);
+  // Each company's share of its spill days warned of (5 Dec 2026), then the counts it comes from: 208 of 697 is 30%.
+  assert.match(a, /Company Spills warned of Spill days Warned of Warnings False alarms United Utilities 30% 697 208 474 266 Yorkshire Water 4% 220 8 23 15 Anglian Water 0% 127 0 8 8/);
+  assert.match(a, /Southern Water 0% 10 0 16 16/);
   assert.match(s, /Live warnings, mostly at one company: 208 of the 223 warnings that came true were at United Utilities, where the spill model was trained\. At the other companies, 15 of 638 forecasts for a day with a spill were warnings\./);
   // The summary's one line: shares warned of, and the range among companies with 100 or more spill forecasts.
   assert.match(text(els.top.innerHTML), /By company, it warned of 30% of spills at United Utilities, the one company the spill model learned from, and 2% at the other 8 companies, from 0% at Anglian Water to 4% at Yorkshire Water\./);
@@ -318,7 +321,7 @@ test('24 Oct 2026: by company says what the data says, and the row with no compa
 
 test('a live error above the long-run rate is said as higher, never as a negative lower', async () => {
   const top = text((await render({live: {...OCT11, overall: {...OCT11.overall, calibrated: {...OCT11.overall.calibrated, brier: 0.05}}}})).top.innerHTML);
-  assert.match(top, /Higher error, live 85\.3% Read as a chance, against a flat forecast at this period.s own rate\. Against each overflow.s long-run rate, an easier test, 43% higher\./);
+  assert.match(top, /Higher error, live 85\.3% Against each overflow.s long-run rate, an easier test, 43% higher\./);
   assert.ok(!/-\d+%/.test(top), top);
 });
 
@@ -381,6 +384,11 @@ test('the checking tables are folded under their questions, the headings left ou
   const ecoli = els.live.innerHTML.slice(els.live.innerHTML.indexOf('<section id="ecoli-live">'));
   assert.ok(ecoli.includes('href="/lab/forecasts/"') && !els.top.innerHTML.includes('lab/forecasts'));
   assert.ok(!html.slice(0, html.indexOf('<script>')).includes('lab/forecasts'), 'not in the page above the results');
+  // With it, the tests on samples no model had seen: rivers (7), lakes (8) and beaches (10), once each (11 Dec 2026).
+  for (const [dir, n] of [['rivers', 7], ['lakes', 8], ['beach-rain', 10]]) {
+    assert.equal(ecoli.split(`href="/lab/${dir}/"`).length, 2, dir);
+    assert.ok(ecoli.includes(`Research Lab · Exhibit ${n}</small>`), dir);
+  }
   // With no live E. coli section, it still appears once, among the offline tests.
   const bare = await render({...live()});
   assert.equal((bare.live.innerHTML + bare.offline.innerHTML).split('href="/lab/forecasts/"').length, 2);
@@ -451,4 +459,29 @@ test('17 Nov 2026: the lede keeps one sentence above the figures, and the rest o
   for (const s of ['This page updates itself. It also shows the offline tests the model was built on.', 'href="models.html">model scorecard</a>',
     'A warning can miss a spill, and a warning does not always precede one. These scores describe monitored overflows, not whether the water at a particular spot is safe. An older ranking test measures how well days were ordered; it is not a percentage of forecasts correct.'])
     assert.ok(body.indexOf(s) > top, s);
+});
+
+// 5 Dec 2026, the wide frame: each warning figure as 100 dots, as many filled as its whole per cent and hidden from a
+// screen reader, which has the figure; the warnings by lead from the scorer's own rows, only the leads with a spill;
+// the contents again in the rail, In short first, drawn by the page and written in by the build.
+test('the warning figures as dots, the warnings by lead, and the contents in the rail', async () => {
+  const byLead = [{lead: 0, n: 1000, hits: 43, misses: 57, false_alarms: 45, quiet_correct: 855, hit_rate: 0.43, warnings_true: 43 / 88},
+    {lead: 2, n: 500, hits: 0, misses: 0, false_alarms: 3, quiet_correct: 497, hit_rate: null, warnings_true: 0},
+    {lead: 4, n: 1000, hits: 14, misses: 86, false_alarms: 0, quiet_correct: 900, hit_rate: 0.14, warnings_true: null}];
+  const data = {live: {...OCT24, warning_table: {...OCT24.warning_table, by_lead: byLead}}};
+  const els = await render(data);
+  const dots = [...els.top.innerHTML.matchAll(/<dd class="dots" aria-hidden="true">([\s\S]*?)<\/dd>/g)].map(m => m[1]);
+  assert.equal(dots.length, 2);
+  assert.deepEqual(dots.map(d => [(d.match(/<i class="on"><\/i>/g) || []).length, (d.match(/<i( class="on")?><\/i>/g) || []).length]), [[29, 100], [42, 100]]);   // 1,602 of 5,504; 1,602 of 3,840
+  assert.match(text(els.top.innerHTML), /Spills warned of 29% Since 29 Sept 2026, 1,602 of 5,504 .* Each dot is 1 in 100 spills\. Filled: warned of\./);
+  assert.equal([...els.top.innerHTML.matchAll(/<div class="stat">/g)].length, 4);
+  const a = text(els.answer.innerHTML);
+  assert.match(a, /How far ahead it warns .* Made Spills warned of Warnings that came true Same day, as of 08:00 43% 49% 4 days ahead 14% – $/);
+  assert.ok(!/2 days ahead/.test(a), a);
+  assert.equal(els.rail.innerHTML, '<p>On this page</p><ul><li><a href="#in-short">In short</a></li><li><a href="#warnings">Warnings, misses and false alarms</a></li></ul>');
+  const out = await require('../scripts/prerender_verification.js').prerender(html, data);
+  assert.match(out.rail, /^<p>On this page<\/p><ul><li><a href="#in-short">In short<\/a><\/li><li><a href="#warnings">Warnings, misses and false alarms<\/a><\/li><li><a href="#live-scoring">Live scoring of issued forecasts<\/a><\/li>/);
+  // Nothing to warn of yet: no dots, and the figure's dash.
+  const none = await render({live: {...OCT24, warning_table: {...OCT24.warning_table, n: 0}}});
+  assert.ok(!none.top.innerHTML.includes('class="dots"'), none.top.innerHTML);
 });

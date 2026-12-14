@@ -16,6 +16,14 @@ const dayMs = iso => Date.parse(iso.slice(0, 10) + 'T12:00:00Z');
 let EV, EX, SITES = {}, REFS = {}, WARN;
 const S = { bw: null, year: null, t: null };
 
+// The site's E. coli model was fitted on fewer samples than this record holds (data/processed/ecoli_model.json meta,
+// shown on the Accuracy page). The record was rebuilt on 30 October 2026 from the cached files of that day
+// (docs/CONCENTRATION-STUDY-2026-11.md, "The study rows"), which held more samples (that study infers the archived-rain cache had grown).
+// One sentence says why the two counts differ (11 December 2026); tests/test_lab_build.py checks FIT against the file.
+const FIT = { samples: 1502, sites: 31 };
+const fitSaid = a => a.samples === FIT.samples && a.sites === FIT.sites ? '' :
+  `The site's model was fitted earlier on ${FIT.samples.toLocaleString('en-GB')} samples at ${FIT.sites} (the Accuracy page). These estimates were rebuilt from the files as they stood on 30 October 2026, which held more samples.`;
+
 // ------------------------------------------------------------------ outcome of one sample at the warning line
 function outcome(x) {
   if (x.hindsight == null) return 'none';
@@ -37,7 +45,7 @@ function renderFront() {
     `<b>Rebuilt afterwards</b>, not issued at the time: of ${r.over_900} river samples over 900, the estimate would have flagged ${m.hits} and missed ${m.misses}, ` +
     `with ${m.false_alarms} false alarms. At lakes it would have flagged none of ${l.over_900}. ` +
     `Spill forecasts beat the usual rate by ${pct(lead0.brier_skill_vs_clim)} on the day, falling to ${pct(lead4.brier_skill_vs_clim)} four days ahead.`);
-  $('#front-status').innerHTML = `<b>Exploratory, on outcomes already read.</b> E. coli: ${plural(EX.ecoli.all.samples, 'sample')} at ${EX.ecoli.all.sites} bathing waters, 2024–2026, against estimates rebuilt in hindsight. Spills: one held-out year. Nothing after ${fmt(EX.cutoff)}.`;
+  $('#front-status').innerHTML = `<b>Exploratory, on outcomes already read.</b> E. coli: ${plural(EX.ecoli.all.samples, 'sample')} at ${EX.ecoli.all.sites} bathing waters, 2024–2026, against estimates rebuilt in hindsight. ${fitSaid(EX.ecoli.all)} Spills: one held-out year. Nothing after ${fmt(EX.cutoff)}.`;
   // One dot per sample, in date order within each block, so "play" can fill them as the summers went.
   const kindOf = r => SITES[r.bw_id].kind, warned = r => r.model >= WARN;
   const blocks = [

@@ -69,7 +69,7 @@ test('the level and why follow levels.js, with the overflows that matter most, h
   assert.match(h, /<b>Rivadale View storm overflow<\/b> \(Rivadale View\/CSO\): 0\.5\skm upstream, sewage arrives in under an hour\. Spill chance 2%, model weight 98%\./);
   assert.match(h, /<b>Burnsall CAR PK storm overflow<\/b> \(Burnsall CAR PK\/CSO\): 21\.8\skm upstream, sewage arrives in about 12 h\. Spill chance 7%, model weight 21%\./);
   assert.ok(h.includes('<dt>Discharging when the forecast was issued</dt><dd>0 of 15 discharging. All 15 report live.</dd>'));
-  assert.ok(h.includes('6 mm in the 48 hours to midday on Monday, 5 October 2026.'));
+  assert.ok(h.includes('6 mm in the 2 days to midday on Monday, 5 October 2026.'));
   assert.ok(h.includes('1 day. In tests on past years, spill forecasts this far ahead were about 85% as good as same-day ones'));
   // A plain level: the words of the spot's page, and the other risks.
   const b = Rec.view(lake, DAYS[0], DATA, VER, BASE, NOW);
@@ -90,6 +90,11 @@ test('every input has its time, its age when the page was opened, and its source
   assert.ok(inputs.includes("the feeds' latest updates are from 3 Oct 2026, 23:19"));
   assert.ok(inputs.includes('<dt>Environment Agency rating</dt><dd>Poor, for 2025.'));
   assert.ok(inputs.includes('0.20 m at Ilkley, 1 km away; its usual range is 0.09 to 1.80 m. Not part of the pollution level.'));
+  assert.match(inputs.split('<dt>River level</dt>')[1].split('</dd>')[0], /Environment Agency real-time flood and river level data/);
+  // A Scottish trial spot's gauge is SEPA's (build_site.attach_sepa_levels), and its source says so.
+  const sepa = Rec.view({...ilkley, river_state: {...ilkley.river_state, station: 'Peebles', source: 'SEPA'}}, DAYS[1], DATA, VER, BASE, NOW);
+  const sepaRow = sepa.split('<dt>River level</dt>')[1].split('</dd>')[0];
+  assert.match(sepaRow, /SEPA river and loch levels/); assert.doesNotMatch(sepaRow, /Environment Agency/);
   assert.ok(inputs.includes('16°C, measured at Bures Mill on the Stour, 10.9 km downstream. Not part of the pollution level.'));
   assert.ok(inputs.includes('The Environment Agency listed no flood alerts or warnings in force within 10 km when the forecast was made.'));   // a build before flood_alerts_search
   assert.ok(Rec.view(lake, DAYS[0], DATA, VER, BASE, NOW).includes('Not checked: the Environment Agency did not answer'));   // null is never "none"

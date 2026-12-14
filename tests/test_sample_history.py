@@ -16,10 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 IE_SAMPLE = ROOT / "tests" / "fixtures" / "sample_history_ireland_v1_sample.json"
 NRW_RAW = ROOT / "data" / "raw" / "nrw_sample_history"
 NRW_ALL = ROOT / "data" / "raw" / "nrw_sample_history_all"
-# SHA-256 of each river water's entry in sample_history_wales 1.0.0 (main 3cd3007a), compact JSON: 1.1.0 keeps both
-# byte for byte.
-WALES_1_0_0 = {"ukl2400-38620": "847206c09382fcfea811b67eade6a835e130acaa101c44799a9ae0bae68535d4",
-               "ukl1401-37650": "a699e606894883395ebdc7c768e47e639cfc3b56c98cda6d75d74d06b2ff84cf"}
+# SHA-256 of each river water's entry in sample_history_wales 1.0.0 (main 3cd3007a), compact JSON, without its
+# `rating`: 1.1.0 kept both byte for byte, and 1.1.1 changes only the rating (NRW's 2026 ratings, 4 December 2026).
+WALES_1_0_0 = {"ukl2400-38620": "4d4c9cb4ddcd90e2870febafb736ccf03a55ca8a716ae471a16451bd45423f64",
+               "ukl1401-37650": "c96b41ded11ae4290ccc01fd3ce8cd613d7a25e5bba6bd5bd95d96be40f4bcb3"}
 
 
 def _build_site():
@@ -150,7 +150,7 @@ def test_wales_export_from_the_committed_snapshot():
     lt = [x for x in hay["samples"] if x["q"] == "<"]
     assert [(x["t"], x["ecoli"]) for x in lt] == [("2026-05-27T13:20", 10)]
     assert not any(x["deviating"] for s in doc["sites"] for x in s["samples"] if "deviating" in x)
-    assert hay["rating"]["value"] == "Sufficient" and llandeilo["rating"] is None
+    assert (hay["rating"]["value"], hay["rating"]["year"]) == ("Sufficient", 2026) and llandeilo["rating"]["value"] == "Poor"
 
 
 def _row(wid, t, ec, ie_, rec, q="=", discounted=False, as_uri=False):
@@ -196,7 +196,8 @@ def test_wales_1_1_keeps_the_two_river_waters_byte_for_byte_and_adds_every_liste
     doc = sh.export_wales(NRW_RAW, NRW_ALL)
     by = {s["id"]: s for s in doc["sites"]}
     for k, sha in WALES_1_0_0.items():
-        assert hashlib.sha256(json.dumps(by[k], ensure_ascii=False, separators=(",", ":")).encode()).hexdigest() == sha
+        entry = {a: b for a, b in by[k].items() if a != "rating"}
+        assert hashlib.sha256(json.dumps(entry, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest() == sha
     snap = json.loads((ROOT / "data" / "raw" / "wales_bathing_waters.json").read_text())
     listed = {s["id"]: s for s in wales.parse_sites(snap["site_items"])}
     assert set(by) == set(listed) and len(by) == 114
@@ -205,7 +206,7 @@ def test_wales_1_1_keeps_the_two_river_waters_byte_for_byte_and_adds_every_liste
         assert ("rows" in s) == (k not in WALES_1_0_0)
         assert len(sh.wales_site_samples(s)) == s["summary"]["samples"]
     assert doc["coverage"] == {"waters": 114, "with_samples": 114, "samples": 19746}
-    assert doc["period"] == {"first": "2012-05-07", "last": "2026-09-18"} and doc["version"] == "1.1.0"
+    assert doc["period"] == {"first": "2012-05-07", "last": "2026-09-18"} and doc["version"] == "1.1.1"
     assert doc["service_fetch"]["not_listed"]["samples"] == 100 and doc["service_fetch"]["years"] == list(range(2012, 2027))
     assert doc["fetched_at"] == "2026-11-29T13:08:00+00:00" and len(doc["requests"]) == 33
 
@@ -234,7 +235,7 @@ def test_the_committed_files_are_this_contract_and_carry_their_credit():
     assert ie_doc["epa_counts"] == {"in": 25895, "out": 1034} and ie_doc["coverage"]["samples"] == 26929
     assert ie_doc["period"] == {"first": "2014-05-22", "last": "2026-11-04"}
     w_doc, _ = sh.read("wales")
-    assert w_doc["version"] == "1.1.0" and w_doc["coverage"]["waters"] == 114
+    assert w_doc["version"] == "1.1.1" and w_doc["coverage"]["waters"] == 114
     assert "two waters" not in json.dumps(w_doc) and w_doc["source"]["name"].startswith("NRW bathing water quality")
 
 
@@ -302,3 +303,124 @@ def test_cards_link_to_every_sample(tmp_path):
     assert 'href="samples.html#wales=ukl2400-38620">Every lab sample, 2023 to 2026 (37)</a>' in html
     assert 'href="samples.html#wales=ukl1401-37650">Every lab sample, 2023 to 2026 (24)</a>' in html
     assert html.count('class="wales-history"') == 114
+
+
+# ------------------------------------------------------------------ England's coast and estuaries
+def test_englands_coast_export_keeps_each_count_as_given_and_leaves_out_a_water_with_no_sample():
+    sites = [{"id": "ukd5300-41300", "name": "Ainsdale", "kind": "coast", "rating": {"value": "Sufficient", "year": 2025}},
+             {"id": "ukk4307-33900", "name": "No samples here", "kind": "estuary", "rating": None}]
+    samples = {"ukd5300-41300": [{"t": "2022-06-01T10:00", "ecoli": 600.0, "q": None, "ie": 110.0, "ie_q": None},
+                                 {"t": "2012-05-04T11:40", "ecoli": 10.0, "q": "<", "ie": None, "ie_q": None},
+                                 {"t": "2014-07-01T09:30", "ecoli": 10000.0, "q": ">", "ie": None, "ie_q": None}]}
+    doc = sh.export_england_coast(sites, samples, {"months": "May to September"}, "2026-11-13T15:19:09+00:00", "2026-10-03")
+    assert (doc["schema"], doc["version"], doc["nation"]) == (sh.SCHEMA, "1.1.1", "england_coast")
+    assert doc["coverage"] == {"waters": 2, "with_samples": 1, "samples": 3} and [s["id"] for s in doc["sites"]] == ["ukd5300-41300"]
+    one = doc["sites"][0]
+    assert one["rows"] == [["2012-05-04T11:40", "<10", ""], ["2014-07-01T09:30", ">10000", ""], ["2022-06-01T10:00", "600", "110"]]
+    assert one["line"] == 500 and one["page"].endswith("profile.html?site=ukd5300-41300")
+    assert one["district"] is None
+    assert one["summary"] == {"samples": 3, "first": "2012-05-04", "last": "2022-06-01", "over_line": 2, "below_limit": 1,
+                              "above_limit": 1, "seasons": 3}
+    a, b, c = sh.site_samples("england_coast", one)
+    assert (a["ecoli"], a["q"], a["ie"], a["over"], a["reason"], a["src"]) == (10, "<", None, False, "statutory", ["archive"])
+    assert (b["q"], b["over"]) == (">", True) and (c["ecoli"], c["ie"], c["over"]) == (600, 110, True)
+    assert doc["credit"] == sh.CREDITS["england_coast"] and doc["claim"] == sh.CLAIM
+
+
+def test_the_committed_coast_file_is_this_contract_under_a_megabyte():
+    doc, why = sh.read("england_coast")
+    assert why is None, why
+    assert sh.FILES["england_coast"].stat().st_size < 1_000_000   # files over 1 MB stay out of git: it is gzipped
+    assert doc["coverage"]["samples"] == sum(s["summary"]["samples"] for s in doc["sites"]) == 98_218
+    assert doc["coverage"]["with_samples"] == len(doc["sites"]) == 407
+    assert doc["period"] == {"first": "2012-05-01", "last": "2026-09-26"}
+    assert {s["kind"] for s in doc["sites"]} == {"coast", "estuary"} and all(s["line"] == 500 for s in doc["sites"])
+    assert all(s["district"] for s in doc["sites"]) and next(s for s in doc["sites"] if s["name"] == "Ainsdale")["district"] == "Sefton"
+    for s in doc["sites"]:
+        ts = [r[0] for r in s["rows"]]
+        assert ts == sorted(ts) and len(set(ts)) == len(ts) and all(t[5:7] in ("05", "06", "07", "08", "09") for t in ts)
+        assert all(sh.count(r[1]) for r in s["rows"]) and len(sh.site_samples("england_coast", s)) == s["summary"]["samples"]
+        # 1.1.0: every sample before 2026 has its enterococci count, each a count as the archive gives it.
+        assert all(r[2] and sh.count(r[2]) for r in s["rows"] if r[0] < "2026")
+    assert doc["inputs"]["2012_2021"]["samples"] + doc["inputs"]["2022_2026"]["samples"] == 98_218
+    ie = doc["inputs"]["2012_2021"]["enterococci"]
+    assert ie["joined"] == doc["inputs"]["2012_2021"]["samples"] == 65_350 and ie["ecoli_samples_without"] == 0
+    assert sum(1 for s in doc["sites"] for r in s["rows"] if not r[2]) == 57
+
+
+def test_the_build_writes_the_coasts_index_and_a_file_a_water_and_the_card_links_them(tmp_path):
+    bs = _build_site()
+    h = bs.write_sample_histories(tmp_path)
+    assert h["england_coast"] == {"available": True, "waters": 407, "samples": 98_218, "last": "2026-09-26", "version": "1.1.1"}
+    out = tmp_path / "data" / "research" / "history"
+    index = json.loads((out / "england_coast.json").read_text())
+    assert index["nation"] == "england_coast" and not any("rows" in x for x in index["sites"]) and "inputs" in index
+    one = json.loads((out / "england_coast" / "ukd5300-41300.json").read_text())
+    assert one["name"] == "Ainsdale" and "rows" not in one and len(one["samples"]) == one["summary"]["samples"] == 274
+    from dipcast import coastal
+    snap = {"sites": [{"id": "ukd5300-41300", "name": "Ainsdale", "kind": "coast", "rating": None, "advice": {"state": "unavailable"}},
+                      {"id": "ukx0000-00000", "name": "Nowhere", "kind": "coast", "rating": None, "advice": {"state": "unavailable"}}]}
+    assert sh.attach(snap, "england_coast") == 1
+    lines = coastal.card_lines(snap["sites"][0], snap)
+    assert '<a href="samples.html#coast=ukd5300-41300">Every lab sample, 2012 to 2026 (274)</a>' in lines
+    assert not any("samples.html" in x for x in coastal.card_lines(snap["sites"][1], snap))
+
+
+# ------------------------------------------------------------------ Northern Ireland
+NI_RAW = ROOT / "data" / "raw" / "daera_sample_history"
+
+
+def test_daeras_dates_are_read_in_each_form_and_a_year_slip_takes_the_pages_year():
+    assert sh.daera_day("26/05/2026", 2026) == ("2026-05-26", False)
+    assert sh.daera_day("30 May 2017", 2017) == ("2017-05-30", False)
+    assert sh.daera_day("4 Sept 2017", 2017) == ("2017-09-04", False) and sh.daera_day("8 Aug 2017", 2017) == ("2017-08-08", False)
+    assert sh.daera_day("03/09/0219", 2019) == ("2019-09-03", True) and sh.daera_day("25/05/202", 2021) == ("2021-05-25", True)
+    assert sh.daera_day("26 June 2016", 2017) == ("2017-06-26", True)
+    assert sh.daera_day("Date", 2026) is None and sh.daera_day("31/02/2026", 2026) is None and sh.daera_day("3 Smarch 2020", 2020) is None
+    page = ('<h3>Ballygalley</h3><table><tr><th>Date</th><th>E</th><th>IE</th></tr><tr><td>30 May 2017</td><td>10</td><td>10</td></tr>'
+            '<tr><td>5 June 2017</td><td>10000</td><td>3300</td></tr><tr><td>soon</td><td>1</td><td>1</td></tr></table>')
+    got, odd, fixed = sh.parse_daera(page, 2017)
+    assert got == {"Ballygalley": [("2017-05-30", "10", "10"), ("2017-06-05", "10000", "3300")]} and odd == 1 and fixed == []
+    assert sh.daera_site("Ballygalley", {"ballygally": "daera-1"}) == "daera-1"
+    assert sh.daera_site("Murlough (Co Down)", {"murlough": "daera-2"}) == "daera-2" and sh.daera_site("Nowhere", {}) is None
+
+
+def test_northern_irelands_file_is_every_row_of_daeras_pages():
+    doc = sh.export_northern_ireland(NI_RAW)   # from the committed raw answers: no request
+    held, why = sh.read("northern_ireland")
+    assert why is None, why
+    strip = lambda d: {k: v for k, v in d.items() if k != "generated_at"}   # noqa: E731
+    assert strip(doc) == strip(held)
+    assert sh.FILES["northern_ireland"].stat().st_size < 1_000_000
+    assert doc["coverage"] == {"waters": 33, "with_samples": 33, "samples": 5072}
+    assert doc["period"] == {"first": "2017-05-30", "last": "2026-09-16"}
+    assert doc["rows_not_read"] == 0 and doc["not_listed"]["samples"] == 0 and doc["same_water_and_day_twice"] == 0
+    assert [r[2:] for r in doc["dates_read_in_the_pages_year"]["rows"]] == [["25/05/202", "2021-05-25"], ["03/09/0219", "2019-09-03"],
+                                                                         ["26 June 2016", "2017-06-26"]]
+    assert all(r["status"] == 200 for r in doc["requests"]) and len(doc["requests"]) == 11
+    assert doc["credit"] == sh.CREDITS["northern_ireland"] and doc["claim"] == sh.CLAIM and doc["methods"]
+    for s in doc["sites"]:
+        assert s["line"] == (900 if s["kind"] == "inland" else 500) and s["page"].startswith("https://www.daera-ni.gov.uk/")
+        days = [r[0] for r in s["rows"]]
+        assert days == sorted(days) and len(set(days)) == len(days) and all(2017 <= int(d[:4]) <= 2026 for d in days)
+        a = sh.site_samples("northern_ireland", s)
+        assert len(a) == s["summary"]["samples"] and all(x["reason"] == "in_season" and x["src"] == ["daera"] for x in a)
+
+
+def test_the_build_writes_northern_irelands_index_and_the_card_links_it(tmp_path):
+    bs = _build_site()
+    h = bs.write_sample_histories(tmp_path)
+    assert h["northern_ireland"] == {"available": True, "waters": 33, "samples": 5072, "last": "2026-09-16", "version": "1.0.0"}
+    out = tmp_path / "data" / "research" / "history"
+    index = json.loads((out / "northern_ireland.json").read_text())
+    assert not any("rows" in x for x in index["sites"]) and len(index["sites"]) == 33
+    first = index["sites"][0]
+    one = json.loads((out / "northern_ireland" / f"{first['id']}.json").read_text())
+    assert len(one["samples"]) == first["summary"]["samples"] and len(one["samples"][0]["t"]) == 10   # a date, no time
+    from dipcast import northern_ireland as ni
+    snap = {"fetched_at": "2026-12-04T12:00:00+00:00", "sites": [{"id": first["id"], "code": 1, "name": first["name"], "kind": first["kind"],
+            "candidate": False, "inactive": False, "profile": first["page"], "indicator": None, "sampled_at": None}]}
+    assert sh.attach(snap, "northern_ireland") == 1
+    lines = ni.card_lines(snap["sites"][0], snap)
+    n = first["summary"]["samples"]
+    assert f'<a href="samples.html#ni={first["id"]}">Every lab sample, 2017 to 2026 ({n})</a>' in lines

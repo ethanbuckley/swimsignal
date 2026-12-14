@@ -1791,7 +1791,7 @@ size are gone.
 **Navigation.** The header's desktop links gained "Research Lab" (`lab/`) and renamed "Research" to "Research &amp;
 data" (`research.html`, now titled "Research and data"). The phone's More menu has both. The four primary phone
 destinations are unchanged. Under the header each Lab page has its own bar: "Research Lab", then the exhibits
-numbered (five from 2 November 2026, when sampling gaps was added; six from 25 November 2026, the overflow ledger; seven the same day, the river tests, with the bar's link padding 10 px to 8 px so seven fit at 1,440 px). The page you are on is in white with a rule under it, so colour is not the only sign. On a phone the bar
+numbered (five from 2 November 2026, when sampling gaps was added; six from 25 November 2026, the overflow ledger; seven the same day, the river tests, with the bar's link padding 10 px to 8 px so seven fit at 1,440 px; eight with the lake tests; nine from 8 December 2026, warm weeks and algae. With eight the bar was already 1,305 px in the 1,180 px frame, so at 1,440 px the last links sit past the edge and are reached by scrolling the bar, as on a phone; not yet decided). The page you are on is in white with a rule under it, so colour is not the only sign. On a phone the bar
 scrolls sideways, and the current one is scrolled into view. Each exhibit ends with the previous and next exhibit by
 name, the overview at either end, and "Back to the forecasts".
 
@@ -2141,8 +2141,8 @@ has one wording:
 The first build step of the strategy review (`docs/STRATEGY-REVIEW-2026-11.md`, section 9): the site reads as one
 thing, the forecast, and everything else is reached from About, the foot or the organisations page.
 
-- **Navigation.** The desktop header has five links: Plan a swim, Saved, Accuracy, About, For organisations
-  (`clubs.html`). Research Lab left the header and the phone's More; the Lab is reached from Research & data, from
+- **Navigation.** (Replaced on 1 December 2026 by one header and one bar for every page: "Five reversals from the design review, decided".) The desktop
+  header has five links: Plan a swim, Saved, Accuracy, About, For organisations (`clubs.html`). Research Lab left the header and the phone's More; the Lab is reached from Research & data, from
   About, from the accuracy page's exhibit and from each spot's "Explore the evidence". The More menu is Accuracy,
   About, For organisations, Feedback (`build_site.MORE_LINKS`; the app's bar lists the same). A Lab page's header
   marks nothing current; the labnav does.
@@ -2318,7 +2318,7 @@ fells as every other spot's.
   day only"). Each part keeps to one line with its dot after it, so a 320 px phone's second line never starts with a
   dot. (The first build's line was two lines, "Historical photo by ..., CC BY-SA 2.0. It shows that day only. About
   this photo"; Ethan liked the photo and asked for the opening to be more polished.)
-- A phone: from the header down, edge to edge, square, 212 px tall. **The back link and Save sit on the photo**, as
+- A phone: from the header down, edge to edge, square, 212 px tall. (140 px from 1 December 2026: "Five reversals from the design review, decided".) **The back link and Save sit on the photo**, as
   white buttons with the map controls' lift, 16 px in from its top and sides (`.top-row:has(+ [data-notices]:empty +
   .answer > .hero)`). With a notice to read first (stale, offline) they stay above it, on the paper, and the photo
   follows the notice.
@@ -3091,7 +3091,8 @@ it is off no day carries `ecoli_usual_winter`, so the row reads as before.
   soil moisture. The sentences are `levels.js`'s own (`riverUsualWinter`, `RIVER_USUAL_WINTER_SAID`, as
   `ecoliOffSaid` puts them together for the earlier page's tile).
 - **Already decided** ("The E. coli estimate out of season", 20 October 2026): switching it on reverses part of that
-  rule, here as at `classic/`. What the rule keeps is kept: the row's value still reads "Out of season".
+  rule, here as at `classic/`. What the rule keeps is kept: the row's value still reads "Out of season". (From 1
+  December 2026 the value is the word itself: "Five reversals from the design review, decided".)
 - **New:** the redesign's "E. coli estimate, experimental" row in "Behind the level" reads the word too. Where the day
   shown carries one, the row's line is the earlier page's two sentences. Otherwise it is the row's own sentence, as
   before. The row reads the day shown, so a later day never borrows today's word. Until now the word would have shown
@@ -3627,7 +3628,8 @@ send a test subscription to the alert service); a real phone; Safari.
 
 ### What each figure was tested on (25 November 2026)
 
-Ethan, 25 November 2026: results lived in documents a swimmer never sees. Proposal:
+Folded under its heading from 1 December 2026 ("Five reversals from the design review, decided"). Ethan, 25 November 2026: results lived in documents a
+swimmer never sees. Proposal:
 `docs/RESEARCH-ON-THE-SITE-2026-11.md`, items 2, 3, 9 and 10. All new; none reverses a decision here.
 
 - **A section on a place's page**, "What each figure was tested on", after Behind the level, Upstream and Elsewhere
@@ -3692,6 +3694,7 @@ off (the line to Saved) and with a stubbed subscription (the button, a press, th
 Friday 4 December here", focus on Stop); Saved opened at Alerts from the link; the email form's empty-field message
 and a stubbed sign-up's request and reply. `tests/site_preview_alerts_port.test.cjs`, `tests/site_day_alert.test.cjs`,
 `tests/test_email_alerts.py`. **Not checked:** a real subscription or notification, Safari, a phone, dark mode.
+
 ## The nearest at lower risk, where nothing within reach is (1 December 2026)
 
 New. `docs/ALTERNATIVES-NEARBY-2026-12.md`: in November 2026, on its 08:00 issues, 325 of 1,348 raised place-days showed
@@ -3714,3 +3717,4136 @@ read, as it did when the line was empty.
 **Checked:** a local build of the forecast of 1 Dec 2026, 11:03, in the browser pane: Wharfe at Wilderness Carpark
 (very high today; nothing lower within 20 miles) names Bolton Abbey, 21 miles west, at moderate risk.
 `tests/site_preview.test.cjs`. **Not checked:** a phone, Safari, dark mode.
+
+## Polish from a design review (1 December 2026)
+
+A review of the live site at 320, 390 and 1,440 px, light and dark, with a throttled phone for speed (issue of 1 Dec
+2026, 11:32). Text contrast passed everywhere (lowest 5.61:1), nothing scrolled sideways and nothing shifted on load.
+These are its fixes that needed no new decision.
+
+- **Gutters below 960 px** (new). `.first` is `display: contents` on a phone, so "Plan a swim here", "Share as a
+  picture" and the date-alert line touched the screen's left edge. They take the gutter.
+- **44 px targets** (already decided, "What was kept on purpose"). `.textbtn` was 32 px tall ("Details", "Show all"),
+  `.chip` 40 px ("As a line", the distance chips), the photo credits' summary 32 px. All 44 px now.
+- **Focus never under the tab bar** (new). `scroll-padding-bottom: 72px` below 960 px; focused controls had landed
+  under the 57 px bar.
+- **The map in the site's dress** (already decided, Type, and the map's look). `leaflet.css` loads after the page's
+  stylesheet and won at equal specificity: Helvetica Neue, Leaflet's blue links, 30 px zoom buttons on touch. Each
+  rule now carries the map's own class too. At 1,440 px the map is fitted in quarter steps of zoom, as the earlier
+  map's tile is (`snapMap`); at whole steps it showed Norway to France.
+- **Photo credits look tappable** (already decided, Icons): the link colour and the folds' chevron, not grey text with
+  the browser's triangle.
+- **"Places near me" off the hills at under 360 px** (already decided, rule 3: no words on the picture without a tile
+  under them). The words wrap to more lines there and the cover-scaled hills rose behind the link (2.2:1 to 3.2:1).
+  Under 360 px the picture is drawn full width from the bottom, so the link sits on the pale water and the hills
+  behind the search field.
+- **The first picture asked for first** (new for the redesign; the earlier app's spot pages have done it since 12
+  November, `with_hero_first`). The home page's head asks for the sky by width, and a place page with a photo for its
+  photo, before the stylesheet's other requests and the 30 scripts (`with_first_picture` in `build_site.py`). The
+  review measured LCP 2.84 s on the home page's sky and 3.19 s on a place's photo, both asked for late. The gain after
+  this change was not measured; on the earlier app the same change took a spot page's phone LCP from 2.79 s to 2.63 s.
+
+**For Ethan, not done here** (all three decided later that day: "Five reversals from the design review, decided"): the answer sits low on a phone place page (the level at 526 to 595 px of an 844 px
+screen; the action button under the tab bar), which a shorter photo would fix but reverses "A spot's page: the place
+first" (11 November); one header and tab bar for the redesign and the prose pages (two sets of labels, each decided
+separately); the pinned day tabs keeping their level word.
+
+**Checked:** a local build of the forecast of 1 Dec 2026, 11:32, in the browser pane at 320 and 390 px: the gutters,
+the targets' heights, the map's font, the opening at 320 px; the head of the home page and 109 place pages.
+`tests/test_preview_site.py`, the site's Node tests. **Not checked:** the LCP after the change, a real phone, Safari.
+
+## Three rules the redesign dropped, put back (1 December 2026)
+
+A review of the live place pages at 390 px (issue of 1 Dec 2026, 11:32) found three rules the earlier app keeps that
+the redesign's own code never carried over. Marked: all three **already decided**; this restores them.
+
+- **A high river, a flood alert or warning, or a Thames stream warning in force, in the answer** ("River high and
+  flood alerts", 3 October 2026; the Thames line, 30 November). Under the action card, before the issue line, in ink,
+  ending "A separate hazard, not part of the pollution level." The facts and words are `experience.js`'s, as the
+  earlier app's `flowLine` (`flowHtml` in `app.js`). Until now the redesign showed them only in "The place": Derwent
+  Water at Crow Park's "Flood warning / Keswick Campsite" sat at 7,490 px, its level at 526 px; now 599 px at 1,024 px
+  wide. The 30 November entry's "moving both into the answer is not done here" is done here for a warning in force;
+  "none" and "reading unavailable" stay in "The place".
+- **No lower day before right now's spills have passed** (`backToLow` in `levels.js`, 5 November 2026). `lowerDay`
+  now skips a day before `now.clears_at`'s UK date. On the forecast of 1 Dec 2026, 15 offers at 7 places changed,
+  among them Plankey Mill's "Low risk here tomorrow" under "should have passed and died off by Thursday 00:39".
+- **"Know this spot?" has its rules** (the earlier app's `.know-list`): each way to add something on its own line, a
+  44 px target, its sentence muted under it. Without them "Say what it's like today" and "A note on the day" ran into
+  one line.
+
+**Checked:** a local build of the forecast of 1 Dec 2026, 11:32, in the browser pane (Derwent Water at Crow Park);
+the 15 changed offers listed from the page's own `lowerDay` with and without the rule. `tests/site_preview.test.cjs`.
+**Not checked:** a phone, Safari, dark mode.
+
+## Counts that agree on a place's page (1 December 2026)
+
+A review of the live pages (1 Dec 2026, 11:32 issue). Marked **new**; the counts' rules are unchanged.
+
+- **The overflows the forecast counts.** Where some overflows upstream weigh too little here to count (`too_far`,
+  19 places that day), the answer said "All 2 overflows upstream are expected to spill today" while Upstream listed 6
+  and added "4 more overflows are upstream", counting them twice (Windermere at Lakeside YMCA). Now the answer says
+  "Both overflows the forecast counts here are expected to spill today" (`spillingSaid`, its `some` case), and Upstream
+  says of its own list "The forecast counts 2 of them. The other 4 are far enough upstream that their model weight here
+  is too small to count." (`countedSaid`). Where the list does not add up to the two counts, the old sentence stays.
+  "Both" replaces "All 2" everywhere.
+- **No chance of a spill today beside "Discharging now".** An overflow spilling at the last poll showed "Chance of a
+  spill today: 39%" (St Boswells, above Kelso). On today's view its chance is left out; the status says it. Later days
+  keep their chances.
+- **An area's places with no monitored overflow.** "London 5 places · 0 at low risk today", where 4 have no monitored
+  overflow found upstream, now ends "· 4 with no monitored overflow upstream". They are still never counted as low
+  ("Already decided", 25 November, reversal 1).
+- **The 40% dated.** "Live, its chances run too high: 388 of 963 high warnings came true (40%)" sat beside the Accuracy
+  page's running "48% of its warnings came true". It now says the figure is from the live check of 29 September to 23
+  October 2026 (the research catalogue's `spill-risk` figure).
+
+**Not changed, and worth a look:** at a lake a counted overflow can be expected to spill while the level stays low,
+since the lake's dilution weighs it down ("Low risk" beside "Both overflows the forecast counts here are expected to
+spill today" at Lakeside YMCA). That is the model's output, not a wording fault.
+
+## The coverage and method pages agree with the site (1 December 2026)
+
+Marked **new**: two prose pages said what the site no longer does. Words only.
+
+- **Coverage page.** "SwimSignal forecasts listed rivers and lakes in England." while the home page lists Scottish
+  places, and "SwimSignal has not validated a Scottish pollution forecast." Now: "...in England, and some Scottish rivers
+  and lochs as a trial, not yet confirmed on live data." and "SwimSignal's Scottish places are a trial: checked on
+  Scottish Water's past records, not yet confirmed on live data." (the trial's own words, `levels.js`, `trialWords`).
+  No count is written in, so the page does not go stale as places are added.
+- **Method page, the E. coli estimate.** "From October to April nothing tests it ... It is not shown on lakes." sat above
+  the page's own winter paragraph (a tested order word) and lake paragraphs (a likely reading and a range). Now the
+  chance itself is said to be untested in winter and marked experimental; the winter word and the lake figures are
+  pointed to below.
+
+## The map's "Near me" taken off again (1 December 2026)
+
+**Already decided:** "The map never moves to where you are" (restated 17 November 2026, Ethan's decision to keep it).
+The redesign's map had a "Near me" button over its corner, added with the map itself (commit 91a4377e) and not recorded
+here. It centred the map on the visitor at zoom 10, so the tiles around them were fetched from the map's provider, and
+the privacy page's "Neither choice moves the map" was false. The button and its handler are gone. A position already
+given to the list's Near me still shows as a dot, which moves nothing. "What is near me" stays with the list's Near
+me and Plan a swim. `tests/site_preview.test.cjs` holds the rule.
+
+## Five reversals from the design review, decided (1 December 2026)
+
+Ethan, 1 December 2026: "take all your recommendations on the design changes". The five below were left for him under
+"Polish from a design review" and in that day's summary, because each reverses something decided here. All five are
+**reversing**; the decision each one turns round is named, with the reason.
+
+1. **A shorter photo on a phone place page.** Reverses part of "A spot's page: the place first" (11 November), which
+   made the photo 212 px tall (216 px as built) and accepted the level at about 390 px. The tabs and the credit line
+   added since pushed the level to 526 to 595 px at 390 x 844 (the review's figures), and the action button under the
+   tab bar. Below 620 px the photo is now 140 px tall; 300 px from 620 px and beside the words from 960 px are
+   unchanged. Measured on a local build at 390 x 844 (River Wharfe, Burnsall, the stale-forecast notice taken out): the
+   level at 450 to 519 px, the first action button at 727 to 775 px, above the bar at 787 px. The back link and Save
+   still sit on the photo.
+2. **One header and one phone bar on every page.** Reverses the redesign's own header and bar (24 November) and the
+   prose pages' header (6 November, "One product in the bar"), which had drifted apart: 52 px against 42 px on a phone
+   and 64 px at 1,440; "Saved places" against "Saved"; four places in the bar against five. The one set:
+   - From 960 px the header holds Map, Plan a swim, Saved places, Accuracy, About and For organisations (on a place,
+     "Find a place" first). It is 52 px tall at every width, with the redesign's gutter.
+   - Below 960 px the header is the mark alone and the bar at the foot holds Today, Map, Plan, Saved and More. More is
+     Accuracy, About, For organisations and Feedback, as `build_site.MORE_LINKS` already had it. The prose pages' bar
+     moved from 800 px to 960 px, so a tablet has the same bar on both.
+   - The bar is drawn as the redesign drew it: 56 px, 22 px icons, muted labels, a hairline over it.
+   - "Earlier version" leaves the redesign's header; the foot's sentence still links it.
+   - `build_site.SITE_LINKS` and `MORE_LINKS` are the one list. The build puts `site_header` in place of the header a
+     prose page wrote (`with_phone_nav`), keeping the link it marked as current, so a page's own header is only a
+     fallback. `tests/test_site_nav.py` holds `app.js` to the same links, labels, heights and width.
+   - The earlier version at `classic/` keeps its own header and bar.
+3. **Pinned day tabs keep the level word.** Reverses the pinned state of "The five days as tabs" (25 November), which
+   kept only a 4 px coloured bar. Under simulated red-green colour blindness moderate and high differ by ΔE 8.5. Pinned,
+   a tab now shows the day, the bar and the word, and drops the date. The pinned strip is 70 px tall at 390 px. The review's
+   "Pollution risk" caption over the tabs was not added.
+4. **"What each figure was tested on" folded.** Reverses the open section of 25 November. Open, it made a place's page
+   as long as the one the redesign replaced (Ilkley 9,440 px, about 1,900 words). It is a fold under its own heading, in
+   the folds' chevron, as the record's are; Burnsall at 390 px is 1,472 px shorter with it shut. It stays as the visitor
+   left it when the day changes, and an address ending `#tested` opens it. The method page's section is unchanged.
+5. **The winter E. coli row's value is the word.** Reverses what "The winter word in the redesign's E. coli row" (25
+   November) kept from 20 October: "Out of season" as the value. With the winter switch on, the value read "Out of
+   season" over a sentence saying the estimate is higher than usual. Where today carries the word, the value is now
+   "Higher than usual", "Lower than usual" or "About usual", in ink: the word is not a level, so it takes no level's
+   colour. Its sentence is unchanged. Any other day out of season reads "Out of season", as before. The earlier
+   version's tile, the organisers' page, the shared picture and the day-by-day table are unchanged.
+
+**Checked:** a local build of the forecast of 1 Dec 2026, 13:11, in the browser pane at 375 x 812, 390 x 844, 960 and
+1,280 px: the photo's and the level's positions, the pinned tabs, the fold shut, open and kept open across a day
+change, the winter row at Burnsall, More opened and its Accuracy link followed, the prose header and bar on Accuracy and
+About, no sideways scroll at 960 px. `tests/test_site_nav.py`, `tests/site_preview.test.cjs`, the site's Python page
+tests. **Not checked:** a real phone, Safari's popover, a screen reader, the photo itself (the local build has no
+photos).
+
+## A page for each bathing water outside the forecast (4 December 2026)
+
+From `docs/OPPORTUNITIES-2026-12.md`, item 3. Ethan's yes to its decision E8, 4 December.
+
+- **New: `water/<id>/`**, one prose page for each row of the coverage page's five directories (`src/dipcast/water_pages.py`,
+  template `src/dipcast/site/water.html`, written by `write_water_pages` in `scripts/build_site.py`). 906 pages on the
+  snapshots of 4 December: England's coast and estuaries 426, Wales 114, Scotland 90, the Republic 243, Northern
+  Ireland 33. The id is the source's own (`ukk1202-35700`, `sepa-344047`, `daera-30061`, the EPA's code). A row sat
+  folded inside a page of over a megabyte and had no address, so a beach could not be linked, shared or found by its
+  name.
+- **In order:** the water's name; a dateline, "Bathing water in England · not forecast by SwimSignal"; one paragraph
+  saying SwimSignal makes no forecast here and that nothing below is a forecast or a test of today's water; the
+  official page as a link in a sentence (one of the Republic's "other monitored waters", which has no rating, is
+  called a monitored water, not a bathing water); "On record for this water", the row's own lines, one a row under a hairline;
+  "What these lines are", the notes the coverage page gives once above each list, kept to the ones this water's
+  lines need; "More waters", back to the list and to Every spot; "Sources", the source's credit and licence.
+- **The lines are the row's.** Each directory has a `card_lines` function that its row on the coverage page and the
+  water's page both print, so the two cannot differ. The page adds no figure of its own. The refactor left the five
+  lists byte-identical on the live snapshots before the row's link was added.
+- **No level, no chance, no colour.** Extends "The coverage page" (3 October): "nothing on the page is coloured by a
+  SwimSignal level". A test refuses SwimSignal's level words and level classes in every page's main. "EA: increased
+  pollution risk" is the Environment Agency's own advice and stays in its words. The "by rain" lines keep "Not a
+  forecast" and their tested-on note; at lakes and rivers the note says they were not tested, as on the coverage page.
+- **Scotland** has the rating and the sentence sending the reader to SEPA's page, as its row does.
+- **Wales** prints the snapshot's sample with its date. The coverage page asks Natural Resources Wales for current
+  samples from the reader's browser; a water's page asks no one, so rule 8 is unchanged.
+- **One script, on English pages with dated advice only:** official advice past its expiry is replaced by "This EA
+  advice has expired; check the official profile", the coverage page's own two lines. A page can be read long after
+  the build that wrote it. Every other water's page has no script.
+- **In the head:** the title is the name and what the page holds ("Longniddry bathing water: rating"); the
+  description gives the source's rating with its year where the row's first line has one, and ends "Not a forecast
+  and not a water test."; a schema.org Place with the name, the official page and, where the source gives one, the
+  position. The Place holds no rating and no level, as a spot's does not (`spot_structured_data`, 10 November).
+- **Reached from** the row's last line on the coverage page, "This water's own page" (new; the row's name stays the
+  link to the official page, as decided 3 October), and the sitemap. Not in the offline copy, not on the data page.
+- **Kill rule, stated before the pages went live:** fewer than 50 visits to `water/` in July 2027 and the pages fold
+  back into the coverage page.
+
+**Checked:** all 906 pages written from the live snapshots of 4 Dec 2026, 13:57; Weston-super-Mare Uphill Slipway and
+Longniddry in the browser pane at 320 px, Llanishen Reservoir at 375 px and Ballyallia Lake at 1,440 px (no sideways
+scroll at any, measured; the text column 720 px at 1,440);
+`tests/test_water_pages.py`. **Not checked:** a real phone, Safari, a screen reader, the expiry script against live
+advice (none is issued in December), search engines' treatment of the pages.
+
+## The search finds bathing waters outside the forecast (4 December 2026)
+
+Follows "A page for each bathing water outside the forecast" (4 December). New; it extends the line "Beaches, and
+waters in Wales, Scotland and Ireland that are not listed here" (25 November) and reverses nothing.
+
+- **The fault.** A beach's name typed into the home page's search found nothing, or found the river places near a
+  town of that name. About 61 readers came from one post in a surfing group in the week of 15 November and landed on
+  a page that lists rivers and lakes.
+- **Now** a search of three letters or more also lists the bathing waters outside the forecast whose name holds
+  every word typed, six at most, a name that starts with what was typed first, then A to Z (`findWaters` in
+  `preview/model.js`). Accents do not count. A postcode matches no name.
+- **Near a town or a postcode.** A name search alone failed the commonest case: "bude" matches no water, because the
+  beaches there are called Summerleaze and Crooklets. So for each town or postcode found, the four nearest waters
+  within 15 miles in a straight line are listed too, eight rows at most, each with "1 mile north of Bude" after its
+  country (`watersNear`). The positions ride in `water/index.json`: the site's own, or the sampling point's in
+  England and Wales (`data/raw/bathing_water_points.json`).
+- **Order.** The section sits under the forecast places near the town, unless a listed water is nearer the town than
+  the nearest forecast place. Then it goes above them: Bude's beaches are under a mile away and its nearest forecast
+  place is 24 miles inland.
+- **How it is shown.** Under the places and towns that match, a section headed "Bathing waters SwimSignal does not
+  forecast": each a plain link to its page (`water/<id>/`) with its country in the muted grey, a row under a hairline.
+  One line under them: "No level for these. Each page shows what the official source publishes, with dates." No
+  level word, no dot, no bar, no colour: these are not `placeRow` rows. A test holds that.
+- **"Nothing found"** is said only when no place, no town and no bathing water matches.
+- **The names** are `water/index.json`, written by `write_water_pages`: name, id and country for each page written,
+  about 50 kB. It is read with the towns, the first time someone searches, and never at page load. If it cannot be
+  read the towns still work. It is on SwimSignal's own site, so rule 8 is unchanged.
+- The earlier version at `classic/` is unchanged.
+
+## The map shows bathing waters outside the forecast (4 December 2026)
+
+Follows "A page for each bathing water outside the forecast" and "The search finds bathing waters outside the
+forecast" (both 4 December). New. It reverses nothing: "The map, alerts, Plan and Saved" keeps its dots, its 26 px
+tap and its key in words, and the map still never moves to where you are.
+
+- **The fault.** The map showed 141 rivers and lakes and an empty coast. A reader looking at Cornwall saw nothing
+  within 20 miles of the sea, though the site holds a page for 906 bathing waters.
+- **Now** each of those waters with a position is a small hollow ring, ink on paper, drawn under the places' dots
+  (`PVMap.home`, `preview/map.js`). 4 px radius from zoom 8, 2.5 px further out, where full rings drew the coast as a
+  black line. All of them on one canvas.
+- **No level.** A ring is not a level dot: no fill from the level colours, and not the grey of "No level", which the
+  key gives a meaning. The key says "Small ring: a bathing water SwimSignal does not forecast". A test holds it.
+- **A tap.** A listed place within 26 px wins, as before. Otherwise the nearest ring within 20 px opens a card: the
+  water's name as a link to its page, its country, and "not forecast by SwimSignal. Its page shows what the official
+  source publishes, with dates." Otherwise the tap is a river or lake to forecast, as before.
+- **Clustering stays rejected** ("The map's dots, the list's key and the folds"). The rings carry no level, so
+  nothing is hidden by drawing them small.
+- **The file.** `water/index.json` (60 kB with positions; the 50 kB above was before them) is read once the map is
+  up, never at page load. Without it the map is as it was. It is SwimSignal's own file, so rule 8 is unchanged, and
+  the tiles asked for are the same ones.
+
+## Conditions gives the river level (4 December 2026)
+
+Already decided for the earlier page ("The spot page on a desktop": water temperature, river level, rain, air) and
+for Plan ("Conditions for your outing": level is one of six cells). The redesign's Conditions box left it out and
+showed it only under The place, four sections down. Ported, not new. "No score and no overall verdict" stands.
+
+- **The row.** "River level" (or "Lake level"): Low, Usual level, High or Very high, then ", rising", ", falling" or
+  ", steady" where the gauge gives a six-hour change (5 cm either way is the line). Under it the reading and the
+  gauge: "0.73 m at Cambridge Jesus Lock", with ", a different watercourse" where that is so.
+- **Today only**, and only while the build marks the reading fresh. A gauge reading says nothing about Saturday.
+- **Not part of the pollution level.** The box sits apart from the answer, and The place keeps its longer line, with
+  the distance to the gauge and "Not part of the level."
+
+## Bathing waters near you and near a place (4 December 2026)
+
+Follows "The search finds bathing waters outside the forecast" (4 December). New; reverses nothing.
+
+- **Places near me** lists, with the nearest forecast places, up to five bathing waters outside the forecast within
+  15 miles of the reader, each a plain link with its country and "2 miles north of you". As in the search, the
+  section goes above the forecast places only when one of the waters is the nearer.
+- **A place's Elsewhere section** ends with "Bathing waters SwimSignal does not forecast": up to five within the
+  miles chosen (10, 20 or 40), measured from the place or from the reader, as the rest of the section is. A reader
+  of a river page near the coast is told the beaches exist.
+- Both use the search's list: no level, no dot, no colour, and the line "No level for these. Each page shows what
+  the official source publishes, with dates."
+- `water/index.json` is asked for once, when a position or a place page first needs it, after the page is up. On a
+  place page only the Elsewhere section is drawn again when it arrives.
+
+## An area opens on the area, and a search above the keyboard (4 December 2026)
+
+A review of the redesign on the forecast of 4 Dec 2026, 17:07, at 320, 390 and 1,440 px. Four changes, all **new**;
+none reverses a decision.
+
+- **A picked area opens on the area.** An area's page (`?area=Yorkshire`) kept the home page's opening: "Where do you
+  swim?", the sentence, the search and "Places near me". At 390 x 844 the area's name began at 560 px and its first
+  place at about 640 px, and the browser's title stayed "Where do you swim?". Now the opening is the slim one Saved
+  and Plan have: "All areas" as the way back, the area's name as the page's `h1`, and its count under it, the same
+  sentence as its card on the home page (`areaCount`, so the two cannot differ). The first place is at 347 px.
+  The title is "Yorkshire · SwimSignal". The search is the header's "Find a place", as on a place's page. Under 360 px
+  the area's opening has no picture: a long name wraps onto the hills (rule 3). "An area's page lists its places by
+  river" (24 November) is unchanged.
+- **A focused search field goes to the top of a phone's screen.** At 390 x 844 a search for "ilkley" put its first
+  heading at about 426 px and its first place at about 470 px, where a phone's keyboard is. Below 620 px, when the
+  home page's search or Plan's start field takes focus, the page scrolls so the field is 12 px from the top
+  (measured). Where the results are shorter than the screen the page cannot scroll that far: for "ilkley" the field
+  rests at 69 px, the heading at 291 px and the first place at 323 px.
+- **The count of every place is not shown over a search.** "50 of the 141 places are at low risk today" was meant
+  to be left out over a search (25 November), but typing redraws only the results, so it stayed. Typing now hides it
+  and clearing the field shows it.
+- **No day tabs on Saved with nothing saved.** Five days to pick, and nothing on the page that a day changes.
+
+**Seen and left for Ethan** (each needs a decision or more than a quick fix):
+- A place's page is long on a phone: Wharfe at Cromwheel is 8,824 px at 390 px. Upstream is 1,290 px and "The place"
+  about 1,500 px. Folding either reverses what was decided open on 24 and 25 November.
+- The home page's day tabs change only the count line and the areas' counts. On a first visit they are the largest
+  control under the search and do the least. Decided 25 November (reversal 1), so left.
+- An area card's caption runs to three lines on a phone ("29 places · 14 at low risk today · 9 with no monitored
+  overflow upstream"). Decided 1 December, so left.
+- At 1,440 px the home page's opening uses the left 560 px; the right half is sky.
+
+**Checked:** `scripts/preview_redesign.py` on the forecast of 4 Dec 2026, 17:07, in the browser pane: Yorkshire at
+390 and 1,440 px (today and Sunday; its first place at 347 px at 390 x 844), Cumbria and the Lake District at 320 px
+(no sideways scroll, measured), the search field clicked and "ilkley" typed at 390 px, Saved with nothing saved. `tests/site_preview.test.cjs`,
+`tests/site_preview_page_faults.test.cjs`. **Not checked:** a real phone or its keyboard, Safari, a screen reader,
+the built (prerendered) pages, the prose pages (About, Accuracy and the rest were not part of this review).
+
+## Ported: the overflows on the map (4 December 2026)
+
+Already decided on the earlier app: every monitored overflow in view once the map is zoomed in, by tile, with a key
+that "shows only while overflows are on the map" ("A grey map, then blue water"). The redesign's map had lost the
+layer. Ported, with two changes that are new.
+
+- **When.** From zoom 10, the tiles' own zoom (the earlier app began at 9). Only the tiles in view are read
+  (`data/overflows/<x>-<y>.json`, a few kB each), never the 6 MB file.
+- **The marks** are worked out by Upstream's `markOf`: discharging (a 7 px red dot), not discharging on a current
+  reading, or no current reading (a dashed ring). A reading over six hours old is never drawn as not discharging.
+- **New: a quiet overflow is a small solid grey dot**, not Upstream's white ring. Beside a bathing water's ink ring
+  the white ring read as the same thing.
+- **New: a tap within 16 px opens the overflow's words** (its plain name, its status in Upstream's words, its
+  company). A listed place within 26 px and a bathing water within 20 px still win. The tap is not also read as a
+  river or lake to forecast.
+- **The key** "Sewage overflows" and a count ("42 monitored overflows in view, 0 discharging.") sit under the map
+  only while any are drawn.
+- Not a level and not part of one. The dots sit under the places and the bathing waters.
+
+## The overflows discharging now, across the whole map (4 December 2026)
+
+Follows "Ported: the overflows on the map" (4 December). New; reverses nothing.
+
+- **The fault.** The overflow layer starts at zoom 10. The map opens on the whole country, so a reader saw no sign
+  that it exists, or of where sewage was being discharged.
+- **Now** the tiles' index (`data/overflows/index.json`) also lists the overflows discharging at the build's poll, by
+  position to three decimal places, and how many have a live reading. Further out than zoom 10 the map draws each
+  as a 7 px red dot with no words of its own, under the places and the bathing waters.
+- **Only a current discharge counts:** status 1 on a feed that is not stale. One the feed last reported hours ago is
+  left out here and still drawn, in Upstream's words, once zoomed in.
+- **Under the map**, while further out: "Sewage overflows" with the one mark and "312 overflows discharging, of
+  14,213 with a live reading, when the companies' feeds were read at 17:01. Zoom in for each one's name and
+  status." The time is the build's poll, in UK time.
+- Not a level. No tile is read until zoom 10, and the index grows by about 16 bytes a discharging overflow.
+
+## The foot and the About page say the Scottish trial (4 December 2026)
+
+Marked **new**; words only. It follows "The coverage and method pages agree with the site" (1 December).
+
+The foot of 34 pages said "for river and lake swim spots in England", the About page opened the same way, and the
+organisations page said "It covers rivers and lakes in England." The forecast of 4 December lists 141 places, 20 of
+them in Scotland. Now:
+
+- **The foot:** "...for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley."
+- **About, its opening:** "...in England, and some Scottish rivers and lochs as a trial, not yet confirmed on live
+  data." The coverage page's own words.
+- **For organisations, "What it cannot do":** "It covers rivers and lakes in England, and some in Scotland as a trial.
+  Coasts are not forecast."
+
+No count of Scottish places is written in, so the pages do not go stale. The pages' descriptions for search engines
+still say England; they were left as they are.
+
+**Checked:** `tests/test_answer_first_openings.py` and the page tests. **Not checked:** the built pages in a browser
+(the change is one sentence in each).
+
+- **The search descriptions say it too (4 December 2026, later).** Five descriptions a search engine or a share
+  preview shows still said England alone: the home page's two, About's, For organisations' and Every spot's. Each now
+  says "in England, and some in Scotland as a trial" (Every spot: "in England and on trial in Scotland"). The home
+  page's is 182 characters, so a search engine may cut it after "trial". The sample page's description names
+  England for the Environment Agency's samples, which is accurate, and is unchanged.
+
+## More is marked on its own pages (4 December 2026)
+
+Marked **new**. It extends "One header and one phone bar on every page" (1 December) and reverses nothing.
+
+Below 960 px the header is the mark alone, so on Accuracy, About, For organisations and Feedback nothing said which
+page this was: no item in the bar was marked. On those four pages More now carries the bar's mark for the current
+place (the brand colour and the 3 px line, as the redesign's `.tabbar a[aria-current]`), and the page's own row in
+More's list is in the brand colour with `aria-current="page"`. `build_site.phone_nav(r, current)` takes the page from
+the header the page wrote, as `site_header` does. Feedback's own header gained a link marked current for this; the
+build replaces that header, so nothing else shows it.
+
+**Checked:** the About page written by `with_phone_nav` with the branch's `page.css`, in the browser pane at 390 px,
+More opened. `tests/test_site_nav.py`. **Not checked:** the other three pages in a browser, Safari's popover, a screen
+reader.
+
+## A bathing water's page says what is nearby (4 December 2026)
+
+Follows "A page for each bathing water outside the forecast" (4 December). New; reverses nothing.
+
+- **The fault.** A beach's page ended at the official record and a link to the whole list. A reader who wanted
+  somewhere SwimSignal does forecast, or the next beach along, had to go back and search.
+- **Now** a Nearby section sits after "What these lines are": up to three places SwimSignal forecasts within 25
+  miles, then up to five other bathing waters within 10 miles, nearest first, each a link with "5 miles north-east".
+- **No level.** A level changes by the day and this page is written once a build, so a forecast place is given by
+  name and distance only. Its own page has the level. A test holds it.
+- A water with no position, or with nothing in reach, has no Nearby section. In a build from the live files 890 of
+  906 pages have one.
+- The distances are from the sampling point, in a straight line, in the home page's words (`miles_said`).
+
+## A link opens the map on a named water (4 December 2026)
+
+New. A bathing water's page (`water/<id>/`) starts its Nearby section with "See this water on the map". The link is
+`?view=map#at=<lat>,<lon>`, and the map opens centred there at zoom 12, once.
+
+- The map still never moves to where the reader is ("The map's 'Near me' taken off again", 1 December). This link
+  carries the water's position, which the page already publishes, and nothing about the reader.
+- The position sits after the `#`, so it is not sent to the server and is not in the page's address for the counts.
+- A water with no known position has no link. A water with a position and nothing in reach has the link alone.
+- The map draws nothing extra for the link: the water is the small ring in the middle, and a tap on it opens its card.
+
+## A bathing water's page folds its long notes (4 December 2026)
+
+Changes one line of "A page for each bathing water outside the forecast" (4 December): "What these lines are" printed
+every note in view. Now the dated notes stay in view (when the lines were read, what could not be fetched, what a
+sample is) and the long ones on how a kind of line is worked out go under one fold, `details.fold`, named for the
+lines it covers: "How the past-sample, rain and overflow lines are worked out".
+
+- Why: on Ainsdale at 375 px the notes ran to about three screens of small print between the water's lines and
+  Nearby. The page is 3,004 px tall folded and 3,856 px open (measured).
+- Every sentence is kept. This follows "A row says one sentence and folds the rest" and the fold's own rule: one name
+  per fold, said in full.
+- A page whose lines need no long note (Scotland's) has no fold.
+
+**Checked:** Ainsdale at 375 px in the browser pane; `tests/test_water_pages.py`. **Not checked:** print (a closed
+fold prints closed), a screen reader.
+
+## Every lab sample at England's beaches, on the sample page (4 December 2026)
+
+New data on a page already decided (`samples.html`, "Ported: what the level rests on, lab results and the evidence
+timeline"). Nothing about the page's layout changes.
+
+- **A fourth choice in "Where":** "England: coast and estuaries", after England's inland waters. 407 waters, 98,218 of
+  the Environment Agency's statutory samples, May to September, 2012 to 2026. Its list is grouped by the council area the EA files each water under (Cornwall, Sefton), as
+  Ireland's is by county.
+- **The EA's rating and profile come first** for each water, then the counts, a chart a season and every sample, the
+  order Wales and Ireland already have. "SwimSignal makes no forecast here."
+- **One new line on each coastal card** on the coverage page, and so on each water's own page: "Every lab sample, 2012
+  to 2026 (274)", after the "by rain" lines. It links to `samples.html#coast=<id>`. Extends "A page for each bathing
+  water outside the forecast" (4 December): the line is the row's, printed by `coastal.card_lines`.
+- **No level, no colour, no estimate**, as for Wales and Ireland. Dots over the line are filled; the line is the
+  coastal "sufficient" line, 500.
+- Intestinal enterococci are given for every year (added for 2012 to 2021 on 4 December, the file's 1.1.0).
+
+**Checked:** Ainsdale at 375 px in the browser pane (15 season charts, 274 rows, no sideways scroll, measured);
+`tests/test_sample_history.py`, `tests/site_samples.test.cjs`. **Not checked:** a real phone, a screen reader, the
+picker with 361 coast names on iOS.
+
+## A bathing water's page draws its recent samples (4 December 2026)
+
+Changes one line of "A page for each bathing water outside the forecast" (4 December): "The page adds no figure of
+its own". It now adds one drawing, of the source's own samples.
+
+- **New:** "Samples, 2022 to 2026", after the water's lines and before "What these lines are". One panel a season,
+  the last five seasons with a sample, May to September. 761 of the 906 pages have one: England's coast and
+  estuaries, Wales and the Republic of Ireland, the three sets with a sample history. Scotland and Northern Ireland
+  have none, so no figure.
+- **The sample page's own marks, smaller** (`samples.js`, `samplesChart`): a scale from 10 to 10,000, a decade a step;
+  the "sufficient" line dashed (500 coastal, 900 inland, none where the kind of water is not settled); a hollow dot
+  for a count given only as a limit. Drawn at build time as SVG, so the page still has no script for it.
+- **Brand ink only.** No level colour: a dot over the line is the same ink as one under it. A test refuses level words
+  and level classes inside the figure.
+- **The caption** says what a dot, a panel, the scale, the line and a hollow dot are, ends "Past samples, not today's
+  water", and links to every sample on the sample page.
+- No dot has a tooltip: the dates are one tap away on the sample page, and 100 titles would add about 6 kB a page.
+
+**Checked:** Ainsdale at 375 px in the browser pane (100 dots, no sideways scroll, measured);
+`tests/test_water_pages.py`. **Not checked:** a real phone, a screen reader, dark mode, a water whose lab counts from 1
+(drawn at the foot of the scale, as 10).
+
+## Northern Ireland's samples on the sample page and the water pages (4 December 2026)
+
+New data on pages already decided, as "Every lab sample at England's beaches" above.
+
+- **A fifth choice in "Where":** "Northern Ireland", 33 waters, 5,072 samples from DAERA's yearly results pages, 2017
+  to 2026, grouped Coast, Inland. DAERA's profile comes first. No rating is printed there: the directory holds an
+  indicator for the latest sample, not the yearly classification.
+- **One new line on each Northern Irish card and water page:** "Every lab sample, 2017 to 2026 (174)", linking to
+  `samples.html#ni=<id>`.
+- **The water page's five-season chart** now draws for Northern Ireland too: 794 of the 906 pages have one. Scotland's
+  90 have none, since no sample history is held for Scotland.
+- A sample has a date and no time, and the table shows the date alone. 10 is DAERA's lowest value and is drawn as a
+  filled dot at the foot of the scale, because DAERA gives no sign that it is a limit.
+
+**Checked:** `tests/test_sample_history.py`, `tests/site_samples.test.cjs`, Ballycastle in the browser pane at 375 px.
+**Not checked:** a real phone, a screen reader.
+
+## The water page's chart draws enterococci too (4 December 2026)
+
+**New.** A rating counts two bacteria, and a beach fails more often on intestinal enterococci than on E. coli. The
+chart drew only E. coli.
+
+- **A second chart under the first**, on the same seasons and the same scale, wherever the sample history gives an
+  enterococci count. Each chart has its bacterium's name above it. Ainsdale: 6 of 100 samples over 500 E. coli, 7 of
+  100 over 185 enterococci.
+- **Its dashed line** is the "sufficient" standard's enterococci line: 185 at a coastal water, 330 at an inland one.
+  At 185 the grey 100 line is left out, because the two labels would touch.
+- **One caption for both.** A water with no enterococci count keeps the single chart and its old caption.
+- Brand ink, no level colour, as before.
+
+**Checked:** `tests/test_water_pages.py`, Ainsdale in the browser pane at 375 px.
+**Not checked:** a real phone, a screen reader.
+
+## Enterococci by rain, under the E. coli line (4 December 2026)
+
+**New.** The "past samples here by rain" line counted E. coli alone.
+
+- **One more line under it:** "Intestinal enterococci in the same samples: after rain, the middle of 75 read 27 (11
+  over 185); after 2 dry days, the middle of 79 read under 10 (4 over 185). Per 100 ml. Not a forecast". 768 of the
+  794 waters with a rain line have it. The line is 185 on the coast and 330 inland.
+- **One more sentence in the folded note:** the pooled shares (English beaches: 10.0% over 185 after rain, 2.1% after
+  2 dry days), and that the model test was on E. coli alone.
+- **Already decided, followed:** past samples are said to be past samples, with "Not a forecast"; no level and no
+  colour. The record is in `docs/INLAND-RAIN-HISTORY-2026-11.md`.
+
+**Checked:** `tests/test_rain_history.py`, Ainsdale in the browser pane at 375 px.
+**Not checked:** a real phone, a screen reader.
+
+## The 2026 ratings, and each beach's earlier ones (4 December 2026)
+
+**New data, one new line.** The Environment Agency and NRW have published 2026's ratings. Their services refuse
+GitHub's runners, so the build reads dated copies in the repository, and those were from 3 October: every English and
+Welsh bathing water still said "2025 rating".
+
+- **Refreshed copies**, fetched 4 December: England's 426 coastal waters (`scripts/refresh_coastal_catalogue.py`, new),
+  the 38 inland ones (`scripts/fetch_classifications.py`) and Wales's 114 (`scripts/fetch_wales.py`). 55 English beaches
+  and 15 Welsh waters changed rating. Robin Hoods Bay and Cemaes are now Poor. Six inland waters have their first
+  rating, four of them Poor.
+- **One new line under an English or Welsh water's rating**, on its card and its own page: "Earlier ratings: Sufficient
+  2023–2025, Good 2021–2022, Good 2015–2019. None for 2020". Years run together when the rating stayed the same.
+  It starts at 2015, the first season rated under the present rules; the Agency marks earlier years as projected.
+- **Already decided, followed:** the rating is the official body's word with its year, no level colour is added, and
+  the card and the water's page print the same lines.
+- The sample page's files carry the 2026 ratings too (Wales 1.1.1, England's coast 1.1.1; samples unchanged).
+
+**Checked:** `tests/test_coastal.py`, `tests/test_sample_history.py`, Ainsdale in a local build.
+**Not checked:** a real phone. Scotland, Ireland and Northern Ireland have no such line: their rating years are not
+held here.
+
+## A page for the year's ratings and what changed (4 December 2026)
+
+**New.** `ratings.html`, "Bathing water ratings, 2026: what changed". The 2026 ratings came out and no page said which
+waters had moved.
+
+- **What it lists:** how many waters hold each rating in England (coast, and lakes and rivers) and Wales, this year
+  with last year in brackets; every water rated Poor; every water rated lower, and higher, than the year before; the
+  waters with no rating the year before. 577 waters, 37 Poor, 21 lower, 43 higher.
+- **Each name is a link** to the water's own page (a forecast spot's page for an inland English water).
+- **The ratings are the official bodies' own.** The page adds no level, no colour and no verdict. It says a rating
+  describes past seasons and is not a forecast. The counts and the year-on-year comparison are SwimSignal's, and the
+  sources line says so.
+- **Where it is linked:** each English and Welsh water's page, under "More waters"; the coverage page's England
+  section, after "A four-season rating is not today's water test"; and the sitemap. Not in the footer or the app's
+  foot.
+- **Not on it:** Scotland, the Republic of Ireland and Northern Ireland, whose rating years are not held here.
+- A prose page with no script, written each build from the committed ratings (`dipcast/ratings_page.py`). The year in
+  the title comes from the data, so next year's refresh changes it.
+- **Already decided, followed:** overflows are never named as a national list (19 November 2026); this page names
+  bathing waters by their official rating, which the Agency and NRW publish as national lists themselves.
+
+**Checked:** `tests/test_ratings_page.py`, the page in the browser pane at 375 px.
+**Not checked:** a real phone, a screen reader.
+
+## A closed water says "Closed", and the build says when ratings are behind (4 December 2026)
+
+- **New wording, one water:** Ilfracombe Tunnels Beach read "Historical rating unavailable". The Agency's catalogue
+  gives its 2026 classification as "Closed", so the card and page now say "2026 rating: Closed", the Agency's word.
+- **New build warning, no page change:** from 10 December, if no English (or Welsh) water has this year's rating, the
+  build log says so and names the three scripts to run. The 2026 ratings went unnoticed here until 4 December.
+
+## A beach rated Poor says what that means (4 December 2026)
+
+**Ported, not new.** A river or lake spot rated poor has said "Advice against bathing applies here while the rating
+is poor, and should be shown on signs at the water" since the winter rule (`levels.js`). A beach rated Poor said only
+"2026 rating: Poor".
+
+- **One line under the rating**, on the card and the water's page, at the 16 English and 4 Welsh waters rated Poor:
+  "Advice against bathing applies here while the rating is Poor, from 15 May to 30 September, and should be shown on
+  signs at the water". Semibold, as official advice against bathing is elsewhere ("in semibold before the sample").
+- No level and no colour. The words are the rule's, not a SwimSignal verdict.
+- The ratings page uses the same sentence.
+
+## The enterococci note says what was tested (4 December 2026)
+
+**Wording, one sentence, English beaches only.** The folded note under the rain lines said the model test "was on
+E. coli alone". A second frozen model, for enterococci over 185, has since been scored on the 2012 to 2021 samples
+(`docs/COASTAL-C1E-STATEMENT-2026-12.md`: supported, 9 of 10 seasons). The note now says so, and says why it is weaker
+evidence than the E. coli test: those counts had been looked at with rain first. Wales, Northern Ireland and the
+Republic keep "the test below was on E. coli alone". No probability is shown, and no beach has a forecast.
+
+## Ratings page: each year since 2015 (4 December 2026)
+
+**New, one section on `ratings.html`, before the sources.** Two plain tables, England and Wales, one row a year: how
+many waters held each rating and the share rated Poor. From the rating histories already committed
+(`ratings_page.years`). No colour, no level, no chart. The note says three things a reader could trip on: compare
+shares not counts, only waters designated today are counted, and England has no 2020 ratings. A nation with fewer
+than three years held gets no table.
+
+## A shorter place page on a phone: the nearest three (4 December 2026)
+
+Measured first, over all 141 places at 390 px wide (each page loaded by `scripts/preview_redesign.py` on the forecast
+of 4 Dec 2026, its sections measured once the page stopped growing): the median page was about 6,800 px tall and the
+longest 9,219 px (Windermere, Lakeside YMCA). "Elsewhere" ran from 467 px to 2,854 px, and Upstream to 1,960 px.
+
+- **New:** below 620 px the line upstream is cut after the nearest three overflows, where it was cut after six. The
+  rule is otherwise the line's own ("Upstream is the river as a line", 24 November): the rest is counted by status
+  under "more further upstream", an overflow discharging further up is still drawn, "Show all" opens it, and a line
+  with one or two more is shown whole. From 620 px it is cut after six, as before.
+- **New:** below 620 px each list under "Elsewhere" shows its nearest three places, with "Show all 11 at low risk"
+  under it. A list of four is shown whole. The button opens the list in place, focus goes to the first row that was
+  hidden, and the list stays open through a change of day or distance. The order of the lists, their headings and
+  their notes are unchanged ("Elsewhere is on the place's page", 24 November), and nothing is left off the page: the
+  rows are in the page and the phone's stylesheet hides those past the third. From 620 px every row shows.
+- **After:** over the 141 places the median is 6,448 px, nine in ten are under 7,207 px and the longest is 7,967 px.
+  "Elsewhere" has a median of 966 px and runs to 1,611 px.
+- **Not done here:** "Behind the level" (median 1,006 px) is unchanged, since each of its rows was placed by the
+  decision of 24 November. With the record, the reviews, the journal, the exhibits and the foot, a place's page
+  cannot come under about 5,000 px on a phone without folding a whole section.
+
+**Checked:** the browser pane at 390, 320 and 1,440 px on Windermere, Lakeside YMCA: three rows and the button at 390
+px, the button pressed (eleven rows, focus on the fourth), every row and no button at 1,440 px, no sideways scroll at
+320 px (measured). All 141 pages measured before and after. `tests/site_preview.test.cjs`. **Not checked:** a real
+phone, Safari, a screen reader, the built (prerendered) pages.
+
+## Method and Accuracy fold their sections on a phone (4 December 2026)
+
+At 390 px wide the Method page was 29,540 px tall and the Accuracy page 29,325 px (the live pages of 4 December,
+measured on a copy without the counter). Both are reference pages that a reader arrives at for one section: a place's
+page links to `methods.html#tested`, and "On this page" lists the rest.
+
+- **New:** below 620 px each section of these two pages shows its heading alone, and the heading opens it. Shut, Method
+  is 2,460 px and Accuracy 6,711 px. From 620 px the pages are as they were.
+- **The answer is never folded** ("The answer first on Accuracy, Research and For organisations", 17 November):
+  "In short", the contents list, and on Accuracy the live results that open the page stay open. That is why Accuracy is
+  still 6,711 px.
+- **A link opens its section.** An address ending in a section's name (`#tested`, `#live-scoring`) or naming
+  anything inside one opens that section and lands on it, 16 px from the top (measured). So does a link pressed on
+  the page, the contents list included.
+- **"Open every section"** sits above the first heading. A search of the page cannot see inside a closed section in
+  every browser, so this is the way to search the whole page.
+- **Without the script nothing folds.** `src/dipcast/pages/sections.js` adds the buttons and the classes; `page.css`
+  folds only what the script marked. The build puts the script in a page whose `<main>` says `data-sections="fold"`
+  (`build_site.with_phone_nav`). Accuracy draws itself again when its figures arrive, and what was opened stays open.
+- A heading stays a heading. The button is inside it and says whether its section is open (`aria-expanded`). It is 48
+  px tall at least.
+- **Not folded:** the other prose pages. About, For organisations, Privacy and the rest are read through, not looked
+  up, and none was measured as long.
+
+**Checked:** the browser pane on copies of the two live pages with the script and the styles added, at 390, 320 and
+1,440 px: every section shut at 390 px, a heading pressed, a contents link pressed, `methods.html#tested` and
+`verification.html#live-scoring` opened directly, "Open every section" and a heading pressed after it, Accuracy after
+its figures were drawn again, nothing folded at 1,440 px, no sideways scroll at 320 px (measured).
+`tests/site_sections.test.cjs`, `tests/test_site_nav.py`, `tests/test_site_pages.py`. **Not checked:** a real phone,
+Safari, a screen reader, a built site (the script was added to the copies by hand, as the build does), printing from
+a phone.
+
+## A phone's place page as headings (5 December 2026)
+
+Ethan, 5 December 2026, asked whether to fold whole sections on a phone's place page: "Yes, fold them". Cutting the
+lists to three ("A shorter place page on a phone: the nearest three") left the median page at 6,448 px at 390 px,
+because the sections themselves are long.
+
+- **Reversing** the open sections of 24 November ("Behind the level", "Upstream is the river as a line", "Elsewhere
+  is on the place's page") and the open record, place, reviews and exhibits, below 620 px only. The reason is the
+  one that folded "What each figure was tested on" on 1 December: open, the page is as long as the one the redesign
+  replaced. From 620 px every section is open, as before, and its markup is untouched.
+- **What folds:** Behind the level, Upstream, Elsewhere, The record here, The place, From swimmers and Explore the
+  evidence. Each is its heading, which opens it, and one line under it.
+- **What never folds:** the photo, the day tabs, the answer and what to do, the conditions, and "Your swims" (one
+  button). On a point with no forecast, "Elsewhere" stays open, since it is most of that page.
+- **The line under a heading says what is inside**, so the facts that matter are read without opening anything:
+  - Behind the level: "Sewage spill risk, modelled: 1 of 100 · Live readings upstream: 1 of 2 report".
+  - Upstream: "6 monitored storm overflows within 60 km: 1 discharging now", the count discharging in the very high
+    colour, as the section's own first line has it. While the list is being read it says so, never "none".
+  - Elsewhere: "11 at low risk today within 20 miles".
+  - The place: the facts it holds, such as "Rating, last sample, algae, lake level".
+  - The record, the reviews and the exhibits: one fixed sentence each. (Reversed for the record, the place and the
+    reviews on 9 December 2026: "Every tile leads with a figure", below.)
+- **What goes to a section opens it.** The answer's "Compare places nearby" and its button for places at lower risk
+  open "Elsewhere" and land on it. So does any link to a part of the page.
+- **What a reader opens stays open** from day to day and place to place, until the page is loaded again.
+- The map of where spill water may be sits after Upstream and is hidden with it. It is still asked for only when it
+  comes near the screen.
+- A heading stays a heading; the button inside it says whether the section is open and is 52 px tall at least.
+  Printed, every section is whole.
+- **Measured, all 141 places at 390 px:** median 2,388 px, nine in ten under 2,612 px, longest 2,754 px (River
+  Thames, Port Meadow). Before the two changes the median was about 6,800 px and the longest 9,219 px. The first
+  folded heading is at a median of 1,045 px, a little over one screen down.
+
+**Checked:** the browser pane at 390, 320 and 1,440 px: Windermere, Lakeside YMCA shut (2,478 px), Upstream opened and
+shut, its map opened inside it, a day changed with two sections open, "Compare places nearby" pressed (Elsewhere
+opened, at 84 px under the pinned tabs, focus on its heading), every section opened at 320 px with no sideways scroll
+(measured), no folds at 1,440 px. All 141 pages measured: seven folded sections on each, none wider than the screen.
+`tests/site_preview.test.cjs`, `tests/browser_smoke.mjs`. **Not checked:** a real phone, Safari, a screen reader,
+printing, the built (prerendered) pages, which are drawn open and fold when the script first draws.
+
+## A phone's first screen: searching, and a place's level, reason and action (5 December 2026)
+
+Ethan, 5 December 2026: "Yes, both" to checking the day's changes in iPhone Safari and then fitting a place's level,
+reason and action on a phone's first screen. Checked in the iOS simulator's Safari (402 x 874 points; the page gets
+about 715 of them while Safari's bar shows, and the site's own bar takes 57).
+
+**What Safari showed.** The folds of 5 December open on a tap and a link into a folded section of Method opens it.
+Two faults:
+
+1. On the home page the keyboard opened with the search field left about 255 points down, and the one result for
+   "ilkley" was behind the keyboard. "A phone moves a focused search field to the top" (the rule already here) moved
+   it once, before the keyboard had settled, and Safari moved it back.
+2. On a place's page the action was under the bars: at 59 of 141 places the whole action sentence was on the first
+   screen (stale notice taken out).
+
+**The home page while it is searched (new).** Below 620 px, a focused search field puts the page in a searching state
+(`.home.searching`): the heading and its sentence are kept for a screen reader and not drawn, the sky picture is not
+drawn, and the field is moved to the top again 400 ms later, after the keyboard. With something typed (`.has-q`) "Places near me"
+goes too, so the results start under the day tabs. Left empty and unfocused, the opening comes back. From 620 px
+nothing changes.
+
+**A place's first screen (new, and one part reversing).**
+
+- One reason sits between the level and the action. Where there is a reason for the day (`a.why`), the line on how the
+  level was made ("From the rain forecast and each overflow's past spills..."), the line on when a spill clears, and
+  "This level is SwimSignal's forecast..." are drawn under the action on a phone (class `after`, CSS `order`). The
+  page's own order is unchanged, so a screen reader and a wider screen have them as before. Nothing is removed.
+- The photo is `min(140px, 17svh)` tall below 620 px. This **reverses part of** "A shorter photo on a phone place
+  page" (1 December), which set 140 px at every phone height: that entry measured 390 x 844 with no browser bar, and in
+  Safari the page has about 130 px less. From about 824 px of height the photo is 140 px as decided; at 715 it is 121;
+  on a 375 x 553 screen (an iPhone SE in Safari) 94. `svh` is the small viewport, which does not change as Safari's
+  bars fold away, so the photo does not resize while the page is scrolled. A browser without `svh` keeps 140 px.
+- Not changed: the photo's credit line, the date line over the level, the day tabs, the stale notice above the tabs.
+
+**Measured** on a local copy at the live forecast, all 141 places, stale notice taken out. The count is places whose
+whole action sentence ends above the site's bar:
+
+| Screen | Before | After |
+| --- | --- | --- |
+| 390 x 844 (no browser bar) | 123 | 140 |
+| 402 x 715 (Safari, bar showing) | 59 | 111 |
+| 375 x 553 (iPhone SE in Safari) | 0 | 0 |
+
+The level word is on the first screen at 140 of 141 at 402 x 715 (before and after), and at 115 of 141 at 375 x 553
+(42 before). The one place where it is not, Frensham Great Pond, opens on the Environment Agency's advice against
+bathing, which is the thing to read first there. At 402 x 715 the first action button is on the first screen at 14 of
+52 places that have one (5 before): the button is under the sentence, and the 30 places still short have a two-line
+level or a three-line reason. On an iPhone SE the action is a scroll away at every place; closing that would take the
+photo or the title off, which is not done here.
+
+`tests/site_preview.test.cjs` holds the searching state, the `after` class and both CSS rules.
+
+
+## An English beach's page names the overflows that spilled, and says what was tested (5 December 2026)
+
+Ethan's call, 5 December: show spills on beach pages as live facts, with a note on what the tests found. Spills stay
+out of any forecast or level.
+
+- **New.** A section "Sewage overflows near this water" on every English bathing water page that has matched
+  overflows. It holds the count line the page already had, then up to three overflows that reported a spill in the
+  last 48 hours, nearest first: plain name, straight-line distance from the sampling point, and either "spilling at
+  the last update, since <time>" or "spilled for <how long>, ending <time>". If more spilled, one line says how many.
+- **New.** A paragraph "What we tested" closes the section, shown, not folded. It says the three December 2026 tests
+  (C2, C2 read on 2026, C3) found spill records added nothing measurable on top of rain, links both statements, and
+  says what that does not show.
+- **Moved.** The count line leaves the page's list of lines and sits in the section, so it is said once. Coverage
+  cards and search rows are unchanged.
+- **Already decided, followed.** Plain overflow names; no level and no colour on a water with no forecast; overflows
+  named only beside the water they sit near, never as a national list.
+- Wales, Scotland and both parts of Ireland get no section: no live spill feed is matched to their beaches.
+
+`tests/test_coastal_spills.py` holds the order, the duration words, and the section's place on the page.
+
+## The tide's stream on an English beach's page (5 December 2026)
+
+Ethan asked for a sea current picture on 5 December, and for features a swimmer or paddler can read at a glance
+rather than more evidence panels.
+
+- **New.** A section "The tide's stream off this beach" on coastal bathing water pages in all five directories, after the samples
+  and before the overflows. It holds a compass (north up, one arrow the way the water is moving, longer nearer the
+  stream's fastest), a sentence in the display face ("Moving north at 1.1 mph (0.9 knots)"), and the next 30 hours as
+  a filled curve with a small arrow every three hours and clock times beneath. Under it, the next four slowest and
+  fastest moments as lines, then a note.
+- **New.** Speeds are in miles an hour first and knots in brackets: mph for a swimmer, knots for a paddler or sailor.
+  Under 0.2 mph the words are "hardly moving" and no direction is named.
+- **New.** The page's script reads the clock and moves the sentence, the arrow and the upright line; the build draws
+  the same thing for the minute it ran, with that time stated, so the page is true without the script.
+- **Already decided, followed.** Brand ink only, no level colour, hairlines, the two typefaces, no card, no pill, no
+  shadow. No SwimSignal level on a water with no forecast.
+- **Wording that must stay.** "Tide only: wind, waves and rivers move the water too. It does not show rip currents or
+  the water at the shore, and it says nothing about whether to swim." The Copernicus Marine credit with its DOI sits
+  on the page, as the licence asks. **Reversing**, 8 December 2026 (Ethan), the last clause as first written: "and it
+  is not advice that the sea is safe". Why: the sea temperature note on the same page ("Sea temperature on an English
+  beach", below) ends "It says nothing about whether to swim" and keeps the word "safe" out, so the two notes now say
+  it the same way. The word is still used in a negative on About, Terms, Clubs and Testing; this changes only the tide.
+- Who gets what: 355 beaches the picture; 18 where the stream stays under 0.2 mph, one line; 37 where the tide did
+  not explain the sea model's current in the months kept back (under 70%), nothing; 16 with no sea square within
+  3 km, nothing. Wales joined the same day (93 pictures, 8 with one line, of 114 waters), then Scotland (57 and 12
+  of 90), the Republic of Ireland (103 and 53 of 243) and Northern Ireland (25 and 7 of 33). Outside England and
+  Wales the distance is from the water's listed position, so the note says "off this beach" everywhere.
+
+Checked at 375 px and 1,024 px on Amble Links, Porlock Weir and Porthleven Sands. `tests/test_tide_stream.py` holds
+the sums, the words, the section and its place on the page.
+
+## About on the wide frame (5 December 2026)
+
+Ethan, 5 December: About, Accuracy and For organisations "read like PDFs". The review measured why: one 720 px column at
+every width, so half a 1,440 px screen was empty; section headings at 20 px, the lede's size and 3 px over the body, so a
+page read as one run of text; no picture on 10 of the 12 prose pages, and About never showed the product; "How it works"
+one 233-word paragraph. Mock-ups of all three pages were drawn on a canvas; Ethan chose to build About first, with the
+30 px headings. The other pages follow one at a time.
+
+- **Reverses "Type" (1 October): a prose h2 at 20 px.** On a page with `main.doc.wide` (About alone so far) a section
+  heading is 30 px (`--fs-level`, the figure's size: no new size) under an ink rule, and an h3 20 px. At 20 px an h2 could
+  not be told from the lede. The other prose pages keep 20 px until each moves to the wide frame.
+- **Already decided, followed ("Layout": About and the foot share the 1,180 px frame, About's text at 720 px).** The
+  opening runs across the frame; the text stays 720 px; About's foot takes the frame too.
+- **New.** A contents rail beside the text from 1,100 px ("On this page"), sticky, between hairlines. Hidden on phones
+  and on paper.
+- **New.** The opening shows a real place: Warleigh Weir's photo, and its headline and five days as its own page drew
+  them when the forecast was issued, read from that page's prerendered opening (`build_site.about_place`), so About and
+  the place cannot differ. The caption gives the issue time and says it changes with each forecast; days are named, never
+  "Today", because the page is read after it was built. Without the prerender, the photo and its link alone. It is the
+  page's one white surface.
+- **Already decided on Accuracy, extended.** Facts a reader looks for are figures, 30 px over a line: the spot count, the
+  designated bathing waters, 5 days, Free. "How good it is" gives the share of spills warned of and of warnings that came
+  true as two figures from the live table, and its words then leave those two shares out, so each is said once.
+- **New for prose pages.** "How it works" is four numbered steps, two to a row from 620 px, then "A day's level" as four
+  rows, the sewage spill risk's bands drawn (levels.js `SPILL_CUTS`: under 15, 15 to 40, 40 to 70, 70 and over), and the
+  "No monitored overflow found upstream" note with its teal dot. No sentence was dropped; the old paragraph's facts are
+  all in the steps and rows.
+- **New.** "What it cannot see" is two columns between hairlines, the line on what "low" means across both at 20 px. Its
+  items are unchanged, word for word (`tests/site_record.test.cjs`).
+- **New.** Testing, contact and, with tips on, support sit side by side as short sections with 20 px headings.
+- Not built from the mock-up: a photo of Ethan in "Who runs it" (none given), and a "Counted" column beside "What it
+  cannot see", which would have said How it works again.
+
+`tests/test_site_pages.py` holds the figure and its fallbacks; `tests/test_profile_pages.py` the two figures and the
+words without them. Checked at 320, 375 and 1,440 px.
+
+## Six prose pages on the wide frame (5 December 2026)
+
+Coverage, Testing, Feedback, Support, Terms and Privacy move onto the frame About took today ("About on the wide
+frame", above). Accuracy is being moved separately. Each page opts in with `body.wide` and
+`main.doc.wide`; its own rules sit in its own `<style>`, and `page.css` is unchanged.
+
+- **Reverses "Type" (1 October) for these six pages, as About did.** A section heading is 30 px under an ink rule, an
+  h3 20 px. Why: at 20 px an h2 could not be told from the lede (the reason About gave).
+- **Already decided, followed ("About on the wide frame").** The opening runs across the 1,180 px frame, the text stays
+  720 px, and a contents rail sits beside it from 1,100 px on a page of four sections or more: Coverage (7), Testing
+  (7), Support (4), Terms and Privacy. Feedback has none: it is one form.
+- **New.** Terms and Privacy build their rail in the browser from the page's own headings. The build adds sections to
+  both as features are switched on (reviews, tips, Ask, alerts, action counts), so a written list would go out of
+  date. A heading keeps its id (`#data`, `#responsibility`, `#tips` and the rest, which other pages link to); one
+  without gets an id from its words. Without the script the rail stays hidden and the page reads as before. Not one
+  word of either changed: their body text, with the script, styles, comments and rail left out, is the same as on
+  main, node for node, in the source and in a build with tips on.
+- **New.** An opening with nothing beside it (Coverage, Support, Terms, Privacy) takes the text's 720 px rather than
+  seven twelfths of the frame, so it lines up with the text under it.
+- **New.** Testing's "In short" sits beside its opening from 960 px, its heading at 20 px. "What to do" is About's
+  numbered steps (`.steps`); its bold words stay in their sentences. "What happens after" and "Contact" are short
+  sections side by side with 20 px headings, as About's testing and contact are.
+- **New.** Support's "What tips pay for" and "What a tip does not do" sit side by side the same way. With tips off the
+  page is not written, as before.
+- **New.** Feedback's form sits beside what sending does from 960 px, with the emergency note under those words. Below
+  960 px it is one column, as before (1,632 px tall at 375 px, before and after). Every field, name, limit, the
+  address and `?type=` are unchanged; the prepared email's heading stays 20 px inside its panel.
+- **New.** Coverage's opening paragraph is split after its second sentence, so those two are the lede and the rest
+  follows as a paragraph. No word changed.
+- **Already decided, followed ("A bathing water's page folds its long notes", 4 December: `details.fold`).** Coverage's
+  five directories fold under the shared style (hairlines, the chevron, a semibold name) instead of the browser's
+  triangle. Each still folds under its own summary ("The coverage page", 3 October).
+- **Fixed in passing.** On main the file name `data/verification_spots_live.csv` pushed Terms 11 px wider than a 320 px
+  screen. A file name in Terms or Privacy may now break.
+
+The pages are longer, not shorter: the 30 px headings bring 64 px above each. At 375 and 1,440 px, before and after:
+Coverage 3,319/2,198 to 4,033/2,793, Testing 4,708/2,936 to 5,230/3,221, Feedback 1,632/1,292 to 1,632/1,011, Support
+1,639/1,154 to 1,725/1,255, Terms 13,245/7,334 to 13,925/7,792, Privacy 11,854/6,970 to 12,669/7,617.
+
+`tests/test_wide_prose_pages.py` holds the frame, the rails' targets, Coverage's folds, the headings the build adds
+sections before, and Feedback's form; `tests/site_rail.test.cjs` the rail script; `tests/test_design_tokens.py` now
+reads the six pages' own rules. **Checked:** 320, 375 and 1,440 px with no sideways scroll; tips on and off; Coverage's
+`?q=` search; Feedback's `?type=spot`. **Not checked:** print, a screen reader, Safari.
+
+## A place's page on a wide screen: the opening's two columns all the way down (5 December 2026)
+
+Ethan, 5 December 2026, with a screenshot of Windermere, Fellfoot at about 1,440 px: the place page "still is[n't]
+formatted well / designed well". Reproduced on the forecast of 5 Dec 2026, 02:49, through `scripts/preview_redesign.py`
+at 1,440 x 900:
+
+- The part under the opening (`.more`) was three equal columns, 347 px each, from the redesign's first build (24
+  November) and never recorded here. Behind the level and Upstream took two. The third was the spill map's slot
+  (`#plume-host`), which every listed place with a daily forecast gets and which stays empty where no map is drawn (a
+  lake, or no file). Empty, it still held the column. So the right third was blank, and Elsewhere fell to a second row
+  under Behind the level: one 347 px column, 2,363 px tall, beside two empty ones. At a river with a map, the map took
+  the third column and Elsewhere fell the same way.
+- Upstream's words were 257 px wide, so most overflow names took two lines.
+- Five conditions under the photo, two to a row, left Lake level alone on a third row.
+- Under those, the record, the place, your swims, swimmers' notes and the exhibits were a 760 px column with 360 px
+  empty beside it, for about 2,000 px.
+- **Not reproduced:** the empty teal band at the top of the screenshot. The live page's header draws its mark and
+  links at 1,440 px in Chrome.
+
+What changed. All of it is from 960 px, except the conditions, which change from 620 px. A phone is unchanged:
+320 and 375 px are pixel for pixel the same before and after on all six places checked. The markup and its order are
+unchanged, so a screen reader, the Tab key and the built pages read as before. No word, level or advice changes.
+
+1. **Behind the level beside Upstream, on the opening's two columns (5 to 6).** New. Upstream is 589 px wide at
+   1,440 px, the answer's width, and its words 499 px (257 before). Two rules from the earlier page are
+   **already decided** ("The spot page on a desktop", 1 November 2026): two halves sit side by side where they are of
+   similar height or the shorter is a section's natural end, and the page's order is the reading order. The order is
+   kept. The heights are close at Fellfoot (916 and 1,105 px). At Warleigh Weir Upstream also draws the four overflows
+   discharging further up and is 1,485 px beside 912, so about 570 px of it has nothing beside it; before, all three
+   columns ran to 1,657 px with Upstream 347 px wide. With nothing upstream (Tarr Steps, Buttermere) Upstream is
+   180 px beside 431.
+2. **The spill map across the frame**, 1,120 x 400 px at 1,440. New. Empty, its slot now takes no column. Its words
+   keep their 44em, and its slider now does too.
+3. **Elsewhere across the frame, two places to a row**, nearest first along each row. New. Its lists, headings,
+   notes and order are unchanged (**already decided**: "Elsewhere is on the place's page", 24 November), and a phone
+   still shows the nearest three. At Fellfoot it starts at 1,826 px (2,056 before) and is 1,385 px tall (2,363).
+4. **No condition beside an empty cell.** **Already decided** for the earlier page ("The spot page on a desktop",
+   item 3: "three or two in a row of three or two, so no cell sits beside an empty one"); the redesign did not carry it
+   over. Extended to five conditions, which the earlier page never had: a row of three, then a row of two (Rain, Air,
+   Daylight; then Water and the lake or river level, which have the longest notes). From 620 px: four in a row, three
+   or six in rows of three, five as three and two. Under the photo, from 960 px: two to a row, and rows of three where
+   there are three, five or six. A phone keeps two to a row, so its fifth condition still sits alone. That is not
+   changed here: phones are most visits, and a row of three at 375 px would be about 105 px a cell.
+5. **The record beside the place, and your swims beside what swimmers say**, on the same two columns. New. Each pair
+   is of similar height (555 and 684 px at Fellfoot), or the shorter one is a section's natural end (Your swims is
+   one button). Beside the record, the place's own photos sit two to a row (one alone keeps the column): one under the
+   other, Ilkley's two ran about 800 px past the record; now 414 (555 and 969 px). One of a pair without the other
+   keeps the 760 px column it had.
+6. **The exhibits' two columns are the page's two** (491 and 589 px at 1,440), so they line up with the sections
+   above. New. They were two equal columns in 760 px. Two columns from 620 px is **already decided** ("Ported:
+   Explore the evidence", 25 November) and kept.
+
+Nothing here reverses a recorded decision. The three columns, the 760 px column and the two conditions to a row
+beside the photo were in the redesign's stylesheet but not in this file.
+
+**Page height at 1,440 px, before and after:** Fellfoot 6,976 and 5,098 px; Ilkley 6,672 and 5,371; Tarr Steps 3,432
+and 3,105; Shrewsbury 5,436 and 5,019; Buttermere 5,014 and 3,968; Warleigh Weir 5,208 and 5,318, taller because its
+spill map now has a row of its own instead of a 347 px column. At 768 px the conditions' row of three and row of two
+make each page 16 or 17 px shorter, and nothing else moves: at Warleigh Weir all 615 elements below the opening,
+outside the spill map, have the same left edge, width and height before and after.
+
+**Checked:** headless Chrome, `main` and this change side by side, on the same downloaded forecast (5 Dec 2026, 02:49)
+with the clock fixed at 02:57, at 320, 375, 768, 1,100 and 1,440 px, whole pages: Windermere, Fellfoot (a lake and a
+designated bathing water), Wharfe at Cromwheel, Ilkley (a river, a designated bathing water, the spill map), River
+Barle, Tarr Steps (no monitored overflow upstream), River Avon, Warleigh Weir (185 overflows upstream), River Severn
+in Shrewsbury (no photo) and Buttermere (a lake with no overflow upstream). At 960 px, Fellfoot's five conditions
+keep each value on one line. `tests/site_preview.test.cjs` holds the rules. **Not checked:** Safari, a screen reader, the built
+(prerendered) pages and the live host. At 960 px the local preview's header is 43 px wider than the screen, from the
+"Current site" link only the preview adds; not changed here.
+
+## Method on the wide frame (5 December 2026)
+
+Method moves onto the frame About took ("About on the wide frame", 5 December), after the six pages above. Its words
+are the same except where a list had been written as a sentence: "X is Y" became a term and its definition, "It uses A, B and
+C" became "It uses:" over the same items, and the sources' labels became terms. Long paragraphs were split where they
+change subject. No claim and no number changed; the text was compared with main's line by line.
+
+- **Already decided, followed ("About on the wide frame").** `<body class="wide">` and `main.doc.wide`: the opening
+  across the 1,180 px frame, the text at 720 px and section headings at 30 px. With nothing beside it, the opening takes
+  the text's 720 px, as on the six pages ("Six prose pages on the wide frame"). That entry reversed "Type" (a prose h2 at
+  20 px) for pages on the wide frame; Method follows it.
+- **Already decided, redrawn ("Four picks from mock-ups", 29 October: from 1,100 px "On this page" sits beside the
+  text and stays in view, Method only).** Method's own contents column (`.toc`) gives way to About's rail, which does
+  the same: it now starts level with the first section, between hairlines, and its twelve links lose the numbers 1 to
+  12, as About's have none. The links and their words are unchanged.
+- **Already decided, kept ("Method and Accuracy fold their sections on a phone": the contents are never folded).**
+  About hides its rail below 1,100 px. Method shows it there as the list under In short, in two columns from 481 px.
+  Below 1,100 px the text is held to the screen's width (`.wide-body` gets one `minmax(0, 1fr)` column): without it the
+  column took the widest table's width and a 320 px phone scrolled the whole page sideways, 444 px (measured). On
+  paper the contents are hidden, as About's are.
+- **New.** Below 620 px, where the sections fold, their headings are 20 px, not 30. At 30 px nine of the twelve
+  wrapped at 375 px and the shut page grew from 2,372 to 3,059 px. At 20 px it is 2,501 px. The rule is one line in
+  `page.css`'s fold block, for any folding page on the wide frame, the same line as Accuracy's.
+- **New.** In short runs across the frame, in two columns from 960 px, each point between hairlines.
+- **Already decided ("Colour": a level word in a table is the word in its text colour, not a filled label).** The level
+  table's first column and the four headings of "What to do at each risk level" are in the level's text colour.
+- **New for Method, using About's parts.** Lists in the text are set as About's rows and steps: the four parts of a
+  level, what to do at each level, the two factors of an overflow's weight and where the data comes from as rows; the
+  right-now example as four numbered steps; the spill model's six inputs and the E. coli estimate's four as lists, two
+  columns from 620 px. Method's rows are one column with the definition at 17 px, where About's are two columns at
+  15 px: the four parts of a level run to 150 words, and at 15 px in half the column they read as footnotes.
+- **New.** One drawing: the right-now example to scale, how much the spill counts hour by hour, from its start at 06:00
+  to 48 hours after its water has passed. Its points are the example run through the code's own rule
+  (`transport._contributions`) with the constants in `config`, and `tests/test_methods_csv_prf.py` works them out again,
+  so the test fails if the page and the code differ. The four steps above it say the same in words; the drawing is
+  hidden from screen readers and its caption says what it shows. Its last time reads "48 hours later", not "13:00 two
+  days later": after "13:00 next day" on an axis, "two days later" would read as a day early.
+- **New.** In "What the forecast does not count", each "What you can do:" starts its own line, and the definitions are
+  17 px, not 15: they are the section's text, not notes.
+- **New.** Known failures and corrections are entries between hairlines, without bullets.
+- **Kept.** Every table as it was, scrolling sideways in its own box on a phone ("Layout", Accuracy's tables); the
+  build's two slots (the winter river line, the figures tested); every anchor.
+- **Not built.** Figures (`.figs`). Method's numbers are test results stated with their conditions and pinned to the
+  committed CSVs by tests, and Accuracy already shows the headline ones as figures. As figures here they would be said
+  twice.
+
+**Measured** on a local build: at 1,440 px the page is 20,319 px tall (17,262 before), from the 30 px headings, the
+rows and the drawing. At 375 px, shut, 2,501 px (2,372); every section open, 33,431 px (30,219). **Checked** in the
+browser pane at 320, 375 and 1,440 px: no sideways scroll at 320 px, a contents link opening its section, every
+section shut and open, the drawing's times apart at 320 px. `tests/test_design_tokens.py` now reads Method's own
+styles. **Not checked:** a real phone, Safari, a screen reader, printing.
+
+## For organisations and Sampling partners on the wide frame (5 December 2026)
+
+For organisations (`clubs.html`) and Sampling partners (`partners.html`) move to About's frame, from the canvas mock-ups
+of 5 December (desktop and phone). The review of 5 December also found For organisations linked one tool twice ("Brief a
+session" and "The organisers' page", both the organisers' page) and another under two names ("Compare your venues" and
+"A sites view"). Every sentence keeps its meaning; no claim, figure or tool changed.
+
+- **Already decided, extended ("About on the wide frame", 5 December: "The other pages follow one at a time").** Both
+  pages take `body.wide` and `main.doc.wide`: the 1,180 px frame, 30 px section headings under an ink rule, the text at
+  720 px with the contents rail from 1,100 px. Sampling partners was not one of the three pages named; it follows
+  because For organisations links it and the two read as one route.
+- **Already decided, kept ("The answer first", 17 November; "Overflow history and the page for groups", 6 October).**
+  For organisations still opens on its two tasks and the one line on the limit, and "What it cannot do" follows at once,
+  word for word with its build-time figures. The mock-up moved the limits below the tools and levels; not followed.
+- **Reverses "Overflow history and the page for groups" (6 October): "Its limits come first, in a summary box."** They
+  still come first, but as About's "What it cannot see" draws its limits: two columns between hairlines, the first line
+  ("It is a forecast, not a water test. Nothing on the site says the water is safe.") across both at 20 px. The box was
+  there to make the limits stand out; on the wide frame the two pages' limits now look alike and the first line is
+  larger than before.
+- **New: each tool linked once, under one name.** The opening's "Brief a session" is the organisers' page's one link
+  and "Compare your venues" the sites view's (`organisers.html#sites-maker`, where the sites link is made). The tools
+  list loses "The organisers' page" and "A sites view" (`sites.html`); the sign, the live sign and the answer to Paddle
+  UK's second question now say "Brief a session", unlinked, where they said "the organisers' page". No tool was
+  removed. The only words lost are "in one table": Compare your venues' line describes the same page ("One page
+  shows each with its five days"), which draws its spots as rows.
+- **New.** The other five tools, two to a row from 620 px, each with a 24 px stroke drawing in the brand colour (the
+  phone mock-up's), at every width. Not the desktop mock-up's sketches: they drew levels in place of screenshots, and a
+  level in a picture goes out of date, the reason the printed sign shows none.
+- **New.** Each opening has a photo from a guide, credited as About's: Millerground Landing (Anthony Parkes, Geograph,
+  CC BY-SA 2.0), one of the worked example's four Windermere bathing waters, with the worked example's line as its
+  caption ("shows them together" became "shows the tools together"); and Waterhead (Malc McDonald, Geograph, CC BY-SA
+  2.0), where the first partner's samples are from, on Sampling partners. A picture, not a card, so neither page has a
+  white surface. `build_site.copy_page_photos` copies a prose page's guide photos into the site whether or not the
+  guide is published, since `copy_photos` copies only published guides'.
+- **New.** "The same level, different exposure" as rows, each with an ink dot as large as its words say: full
+  immersion (swimming, ghyll scrambling) 20 px, heads under at times (paddling, sailing) 14 px, splashes (rowing) 8 px.
+  The mock-up ranked all five on one scale, which the words do not.
+- **New.** The levels for a group as four rows, each with its level's 4 px bar and its word in the level's colour
+  (level colours on a level's text and bars only). Low risk's line is new to the page: `levels.js` `ACTION.low` word for
+  word, as the mock-up had it; the page gave three of the four. A test checks it with the others.
+- **New.** Ghylls and upland becks carries About's teal dot. "A launch point or a ghyll that is not listed", "If you see
+  pollution" and "On the coast" sit side by side as short sections with 20 px headings, as About's testing and contact.
+- **New.** "Governing bodies" holds Paddle UK's two questions (the two as rows side by side), the Scouts' rule and the
+  RYA as h3s, as the mock-up's "What your governing body asks" grouped them. "The RYA" is a new heading, a label only.
+  "None of the bodies named on this page endorses SwimSignal" closes the section as its own line, since it is about
+  all three. The ways on (sampling partners, the data feed, feedback) sit apart under a hairline.
+- **New.** Sampling partners: "What we do with a file" as three numbered steps on one row from 620 px, the two
+  permissions as rows, the rules for a file and "How your results are shown" between hairlines (the second two to a
+  row). Every sentence is as it was.
+- Not built from the mock-up: a lede for For organisations (no words of the page's own, and the 17 November order
+  opens on the tasks); the data feed as an eighth tool (it is linked once, in the closing lines); "What it cannot do"
+  beside "What a group can do" further down. About's two warning figures (`WARN_FIGS`) are not used: For organisations
+  keeps its limits' words, figures and all, word for word.
+
+`tests/test_wide_frame_pages.py` holds the frame, the rail's targets and the photos; `tests/test_profile_pages.py` each
+tool linked once and the four action lines; `tests/test_design_tokens.py` now reads both pages' `<style>` blocks.
+Checked at 320, 375 and 1,440 px.
+
+## Research, Data files and the data feed on the wide frame (5 December 2026)
+
+The next three prose pages after About, built on About's frame and parts. No sentence, link or licence line changed; the
+rail is new text, and on the data feed the two warning shares moved from words to figures.
+
+- **Already decided ("About on the wide frame", 5 December), followed.** All three take `main.doc.wide`: the 1,180 px
+  frame, the opening across it, the text at 720 px with an "On this page" rail beside it from 1,100 px, section headings
+  at 30 px under an ink rule and h3 at 20 px.
+- **Already decided ("The spot page on a desktop", 1 November: Research opens each section under an ink rule), kept.**
+  The wide frame draws that rule, so Research drops `body.report`, whose 44 px and 10 px spacing would override the
+  frame's 64 px and 14 px.
+- **Already decided ("The answer first", 17 November), kept.** Research opens with its lead, then the Lab; all 12 status
+  lines stay. **New:** the "On this page" line stays on phones and tablets and hides from 1,100 px, where the rail lists the
+  same five sections.
+- **Already decided ("The Research Lab", 1 November: the covers in `.routes`), extended.** The Lab runs across the frame,
+  four exhibits to a row from 1,100 px, two below.
+- **New.** Research's four prototypes sit two to a row between hairlines. The observations stay one column: they run from 66 to
+  143 words, and two to a row would set the 143-word satellite entry beside the 66-word lake temperatures. "How a prototype becomes part of the forecast pages"
+  is About's numbered steps.
+- **Already decided ("The embed and the data page", 3 October: a field's name over what it holds, not a two-column
+  table), kept.** Every field list on Data files is unchanged, in its Fields fold.
+- **Already decided ("Four picks from mock-ups", 29 October: `.summary` shared and unboxed), kept. New:** on Data files
+  and the data feed, "In short" sits beside the opening words from 960 px, its heading at 20 px.
+- **New.** The table of files runs across the frame. Its "What it holds" column is about 800 px, so the research/ row
+  takes 4 lines, not 12. The rail lists all 24 sections and scrolls on its own when it is taller than the window. When
+  illness reports are on, `reviews.with_illness` adds illness.json to the rail with its section.
+- **Reverses About's 30 px heading, on Data files below 540 px only.** Its headings are file names, and at 30 px
+  "verification_spots_live.csv" is 348 px, wider than a 375 px phone's column; it broke inside the name. Below 540 px they
+  take the 20 px heading size, under the same ink rule.
+- **Already decided ("The data feed page", 10 November: licences as source over licence and "In a paid product", not a
+  three-column table), followed.** The eight sources are About's `.rows`: still source over licence, two to a row from
+  620 px.
+- **New.** "What it is not" on the data feed is About's two columns between hairlines, none of the four set larger; About's
+  larger last line is about "low", which this list does not have.
+- **Already decided on About and Accuracy, extended.** The data feed shows the share of spills warned of and of warnings
+  followed by a spill as two figures from the live table (`with_warning_words`, as About), and its words leave those two
+  out. Without the table the figures go and the hand-written words stay.
+- **A fix to About's frame.** Below 1,100 px `.wide-body` had one grid column as wide as its longest unbroken word, so a
+  long code path pushed the whole text 3 to 8 px past a 320 px screen. It is now as wide as the window. On Data files and
+  the data feed a long path in a paragraph breaks; on main those two pages already ran 3 px and 8 px past a 320 px screen.
+- Not done: no figures in these openings. A count of files or exhibits would need a new build slot, and a number typed
+  into the page would drift. The data feed's cadence stays in words: it is a dated reading, said once.
+
+`tests/test_data_feed_page.py` holds the two figures and the words without them; `tests/test_reviews.py` the illness
+line in the rail; `tests/test_design_tokens.py` now reads these three pages' own style blocks. Checked at 320, 375, 1,024,
+1,100 and 1,440 px.
+
+## Accuracy on the wide frame (5 December 2026)
+
+Ethan, 5 December, after About: "now do the Accuracy page the same way". Built from the canvas mock-up drawn that day.
+No sentence of the page changed and no figure was written in: every number is from `verification.json`.
+
+- **Already decided, followed ("About on the wide frame", above).** Accuracy takes the 1,180 px frame (`main.doc.wide`)
+  and its 30 px section headings under an ink rule, the rest of the text at 720 px with a contents rail beside it from
+  1,100 px. That rule already opened each section under an ink rule, so the page leaves `body.report` ("The rest of the
+  product, in the same pass"), which Research and data still has.
+- **New.** The live results run across the frame. From 960 px their words (what was scored, by company, the two simple
+  rules) sit in one column and the two warning figures beside them. On a phone the order is the one "The answer first
+  on Accuracy" (17 November) set: the paragraph, the figures, the company line, the rules line.
+- **New.** Each warning figure is drawn as 100 dots, as many filled as its whole per cent (31% fills 31), in the link's
+  teal, not a level's colour, with a line under them: "Each dot is 1 in 100 spills. Filled: warned of." The dots are round,
+  as dots are ("Shape and surface"), and hidden from a screen reader, which has the figure and its sentence. The two
+  figures line up row by row, so a label on two lines does not push one picture below the other.
+- **New.** A figure on its own (the live error, the held-out ranking) takes the row. On a phone it had half of it, five
+  words to a line; from 620 px its number sits beside its words.
+- **New, the contents in the rail.** The rail lists In short and every section, from the same list as the contents list
+  under In short, which gives way to it from 1,100 px. Phones keep the list. The build writes the rail in with the other
+  boxes (`scripts/prerender_verification.js`, a sixth box, `rail`).
+- **New on the page, from the file it already had.** "How far ahead it warns": the share of spills warned of at each lead,
+  as a figure over a bar, and the share of the warnings at that lead that came true (`live.warning_table.by_lead`, the
+  scorer's own counts; 43% the same day to 14% four days ahead on 5 December). Only the leads with a spill. It comes
+  last in the warnings, under its own h3, because the company lines before it have no heading of their own.
+- **Already decided, extended (the reliability tables' bars, "Accuracy page" above).** The warnings by company gain
+  "Spills warned of", each company's share of its spill days warned of, as a figure over a bar, from the two counts
+  beside it.
+- **Already decided, kept ("Method and Accuracy fold their sections on a phone", 4 December).** Below 620 px the
+  sections fold as before. On the wide frame a folded heading stays at the heading size, 20 px (`page.css`), as a row
+  to press, not a 30 px title.
+- **Not built from the mock-up.** Its "Every test, in full" index in place of the sections: folding them on a desktop
+  would reverse the 4 December decision that from 620 px every section is open, and the rail now does the index's work.
+  That is Ethan's call. Its sentence "Warnings that came true stay near half at every lead": the table gives the five
+  figures, and a sentence would need its own rule for when it stopped being true. Its longer lede: the opening
+  paragraph already gives both shares.
+
+Page height at 1,440 px: 20,400 px before, 20,565 after. At 375 px, 6,874 before and 6,905 after: the dots add height
+and the figures on their own, now a full row, give most of it back. No sideways scroll at 320 or 375 px (measured). `tests/site_verification.test.cjs` holds the dots, the lead table, the company shares and the rail, drawn and
+built; `tests/test_site_nav.py` and `tests/test_site_pages.py` the fold and the built page. Checked in headless Chrome at
+320, 375 and 1,440 px over the live `verification.json` of 5 December. Not checked: Safari, a screen reader, a real phone.
+
+## The tide now, on a beach's row of the coverage page (5 December 2026)
+
+Ethan's yes on 5 December to showing the tide in the beach lists, after "The tide's stream on an English beach's
+page" the same day. A row said nothing about the tide, so the picture was found only by opening a beach's page.
+
+- **New.** One line on a beach's row, above "This water's own page": "Tide now: moving north at 0.6 mph (0.5 knots) ·
+  the next 30 hours". The link goes to the picture on the water's own page (`#tide`, an id the section's heading now
+  has). A search of a directory shows the same rows, so the line is in search results too.
+- **Who gets it.** The rows whose page has the picture get the line (633 on the file of 5 December). The rows whose
+  page says "Hardly any" get "Tide: hardly any stream off this beach", with no script (98). Every other row is
+  unchanged. `tide_stream.row_line` decides it with the same two thresholds as the page's section.
+- **New: one same-origin request.** The numbers are `data/tide_now.json` (197 kB, 36 kB gzipped), asked for when a
+  directory is first opened, never on a visit that opens none. No other site is asked, so rule 8 is unchanged.
+  Without the script, or if the file fails, the line reads "The tide's stream off this beach · the next 30 hours".
+- **Outside `card_lines`.** The line sits with the row's link (`water_pages.row_link`), as "This water's own page"
+  does: the water's page has the section itself, so its "On record" lines do not repeat it.
+- **Already decided, followed.** No level, no colour, the row's plain small text. Speeds in mph first, knots in
+  brackets; under 0.2 mph "hardly moving" with no direction ("The tide's stream", 5 December).
+- **New: three sentences in the page's opening**, after the sentence on the two lines of ours: what the tide line is,
+  "not rip currents and not the water at the shore, and it says nothing about whether to swim", and the Copernicus
+  Marine credit with its DOI, which the licence asks to be on a page that shows the product. The opening keeps the
+  word "safe" out, as `tests/test_rain_history.py` already required, so the page's own sentence is not repeated here.
+
+**Checked:** the coverage page rendered from the live snapshots of 5 December (Wales left out) in the browser pane:
+540 rows carry the line and all 540 were filled; a search for "aber" showed Aberdeen "moving north at 0.6 mph (0.5
+knots)", as its own live page said. `tests/test_tide_stream.py` runs the row's script in Node against the build's
+own sum. Not checked: the built page's styling (the preview had no stylesheet), Safari, a real phone.
+
+## Days 3 to 5 from the ensemble's average (7 December 2026, following the D4 protocol)
+
+Not a design choice: the pre-registered D4 test (`docs/ENSEMBLE-RAIN-TEST-2026-11.md`, "What follows") said the
+headline at leads 2 to 4 switches to the members' mean if M1 to M3 pass, and the read of 7 December 2026 passed all
+three. Ethan approved the switch on those terms on 1 December.
+
+- **Changed.** On a listed spot's page, the bar and level of days 3 to 5 come from each overflow's spill chance
+  averaged over the three MOGREPS-UK members, where all three have one; the main forecast's chance elsewhere. The
+  spot's risk is built from those chances by the same rule as before. Days 1 and 2, and a point clicked anywhere
+  else on the map, are unchanged. Alerts, the planner and the Accuracy page follow the published figure.
+- **Already decided, kept.** The thin line across the bar (the members' lowest to highest spot risk) stays, as the
+  same read passed S1 and S2. No new words on the page: the "forecast confidence" words remain their own task, with
+  Ethan's wording.
+- **Seen in the scratch run (7 December, 121 listed spots, one night's rain).** The bar can sit outside the line.
+  The bar is the risk of the averaged chances, and on day 3 it also carries day 2's single-forecast chances through
+  travel time; the line's ends are each member's own risk. Before the switch the bar was outside the line on 160 of
+  267 spot-days at days 3 to 5 with a line; after it, on 35 (26 of them on day 3). Left as it is: the line is the
+  statement's, and the page says nothing about where the bar sits on it.
+- **Method page.** A paragraph after the rain sentence (`#ensemble-days`) says where days 3 to 5 get their rain and
+  what the test found; the line's paragraph (`#band`) no longer says the level uses the main forecast.
+- **Rollback.** `config.ENSEMBLE_HEADLINE_LEADS = ()`.
+
+## Thunder, UV and the sheltered shore on a day's conditions (7 December 2026, new)
+
+New. A place's Conditions for the day shown (`preview/model.js`, `answer`; `app.js`, `condsHtml`) and the Plan
+outing's tiles (`outing.js`, `outingCells`) gain three things, all from the daily weather call the build already makes
+(`build_site.attach_weather`). The wording lives once, in `levels.js` (`thunderSaid`, `uvSaid`, `shoreSaid`).
+
+**What it costs.** `WEATHER_DAILY` goes from five daily variables to eight: `weather_code`, `uv_index_max` and
+`wind_direction_10m_dominant` added. Over five days that is max(1, 0.8, 0.8 x 5/14) = 1 call a location by
+`rainfall.call_weight`, as before, so the ration does not change. Ten variables would still be one; an eleventh would
+not. The lake geometry is read from `data/processed/lakes.parquet`, with no request.
+
+**Thunder.** "Thunder: Possible, forecast, some time in the day" on a day whose Open-Meteo daily weather code is a
+thunderstorm (WMO 95, 96 or 99). Said as a forecast, as the wind is ("Conditions for your outing", "Wind"). The daily
+code gives no hour, so the line never says "this afternoon". On the outing, "Thunder possible" under the air's high.
+
+**UV.** The day's highest UV index, from WHO's high band up (Global Solar UV Index, 2002): 6-7 "High", 8-10 "Very
+high", 11 and over "Extreme", with the figure ("forecast peak 7"). Low (0-2) and moderate (3-5) are not shown:
+moderate is most UK summer days, and a word on every one of them would stop being read. On the outing, "UV high (7)".
+
+**The sheltered shore, at lake spots only.** The build works out, for each lake spot and each of eight directions, how
+much open water lies upwind of the spot to the first shore or island (`build_site.lake_fetch`, `lake_shore.fetch_m`),
+from the WFD lake outline the map's clicks use. A pin on the beach is moved to the water 5 m in from the nearest shore;
+over 300 m from any outline, a spot gets none (27 of the 48 lake spots had one on 7 December: the Hampstead ponds, the
+Serpentine and some tarns have no outline). The page takes the day's dominant wind direction to the nearest of the
+eight and says one line under the cells: "Lake shore. Forecast wind from the north, across 5.2 km of water to here.
+The north shore is sheltered." or, under 100 m of water upwind, "Forecast wind from the south, off the land here. The
+north shore takes it." The outing's wind tile says only the part about the spot ("5.2 km of water upwind",
+"Sheltered shore here"), since its tiles are three to a row on a phone. Not said under 20 km/h (Beaufort 4) for the
+day's strongest wind: below that the wind is light and its averaged direction says little. Geometry only: no wave
+height or "chop", since no lake wave measurement exists to check one against.
+
+**What it is not.** No score and no overall verdict, as "Conditions for your outing" says. None of the three is part of
+the pollution level, and none is a verdict on the swim: no "safe", no "calm", no "rough".
+
+**Layout.** Thunder and UV take two more cells, so a river spot can now have seven. From 620 px seven run three then
+four; under the photo on a wide screen, three then two and two (`preview.css`). The shore line is a sentence, not a
+cell, so it never leaves one cell beside an empty space. The redesign is light only ("Light only", above), so a dark
+preference changes nothing here.
+
+**Checked:** headless Chrome at 320 and 390 px, light and dark preference, on the live forecast of 7 December with the
+lake shores from the outlines and thunder, UV and direction set by hand on three places (the live file predates them).
+No sideways scroll at either width. `tests/site_weather_lines.test.cjs`, `tests/test_weather_day_lines.py`. Not
+checked: Safari, a real phone, a day where Open-Meteo itself returned a thunderstorm code.
+
+## River cloudiness in the conditions (7 December 2026)
+
+**New.** The observation BROWN-WATER names after its forecast reads failed (`docs/BROWN-WATER-2026-12.md`): how cloudy
+the river is today, from an Environment Agency turbidity sensor on the spot's own river, against that sensor's own
+usual. Data: `build_site.attach_clarity`, `clarity` on the spot (`docs/SONDE-READINGS-CONTRACT-v1.md`, version 1.1).
+Words: `experience.js`, `clarityNow` and `clarityLine`, shared by both pages.
+
+- **The line.** "Cloudier than usual for this river today (EA sensor 7.5 km upstream, 08:15). Not a bacteria test."
+  The other two words are "Clearer than usual" and "About as cloudy as usual". The time is the reading's, in UK time,
+  with the weekday when it is not today's. "At the spot" for a sensor within 0.25 km along the river.
+- **Where.** The classic page: under the River level cell in its small type, after the Thames stream line (`.csub`),
+  as that line is (**already decided** for readings beside the level: "Conditions gives the river level", 4 December,
+  and the Thames stream line). The redesign: a "River cloudiness" row in today's Conditions after River level, the
+  word as the value and the sensor and time as the note. Today only.
+- **Old or missing.** Over a day old when the page is read, or no reading: "River cloudiness: no current reading (EA
+  sensor 7.4 km upstream, last read Sun 14:05)", as the river level says it has none (**already decided**). A sensor
+  with no usual, because it sent too little in the last 30 days, gets no line: a dead sensor is not news to a swimmer.
+- **Never a forecast.** No word about a later day, and nothing like "will run muddy": BROWN-WATER's rain-only reads
+  failed as a forecast. The redesign's later days have no row.
+- **Never part of the level, and never about bacteria** beyond saying it is not a bacteria test. No colour, band or
+  advice. "Clearer" is not "clean", and nothing says the water is fit to swim in.
+- **The rule for "usual" and the words** is the contract's: the sensor's median daily median over the 30 days before
+  yesterday, cloudier at twice usual and 10 NTU above it, clearer at half and 2 NTU below.
+- **Who gets it, 7 December.** 4 of 93 river spots have a sensor under the ammonium tile's rule: Dosthill (a word
+  today), Dedham (no current reading), Ludlow and Shrewsbury (quiet, no line). The 11 turbidity-only stations add none.
+  Respryn Bridge's sensor is 1.3 km downstream; letting it count would reverse the tile's rule (**reversing**, so
+  left to Ethan).
+
+**Checked:** headless Chrome on the live place pages of 7 December with this branch's `experience.js` and
+`preview/model.js` and the real run's `clarity` blocks (`docs/screenshots/river-cloudiness-2026-12/`): River Tame,
+Dosthill at 320 and 390 px, as run ("About as cloudy as usual") and with the word set to "cloudier" in a copy of the
+data; River Stour, Dedham ("No current reading"). No sideways scroll at either width. Six conditions sit three rows of
+two on a phone. A dark preference changes nothing: the site is light only (**already decided**, "Light only").
+`tests/site_clarity.test.cjs` (the words, the age rule, both pages, the level unchanged) and `tests/test_sondes.py`.
+Not checked: Safari, a screen reader, a real phone, the classic page in a browser (its line is checked in Node).
+
+## The frame fills the screen (7 December 2026)
+
+Ethan, 7 December 2026: the design "doesn't even fit the full screen". Measured on the live site the same day in
+headless Chrome at 1,280 x 800, 1,440 x 900, 1,920 x 1,080, 2,560 x 1,440, 768 x 1,024 and 390 x 844, on the home page,
+the map, Wharfe at Burnsall, Ainsdale's bathing water page, Coverage, Method and Accuracy:
+
+- Every page was a fixed column in the middle of the screen, under a header that ran edge to edge. The home page, the
+  map, a place's page and the foot were 1,184 px at most (`.home-body`, `.place`, `.foot` in `preview.css`), the prose
+  pages 1,180 px (`main.doc.wide` in `page.css`), and a bathing water's page 720 px (`main.doc`). At 1,920 px that is
+  62%, 62% and 37% of the screen; at 2,560 px, 46%, 46% and 28%.
+- The map was two thirds of the 1,184 px column and 640 px tall at most (`.map-slot`, `min(66vh, 640px)`): 725 x 640 px
+  on a 1,920 x 1,080 screen and on a 2,560 x 1,440 one.
+- Nothing scrolled sideways at any size, and at 768 and 390 px every page used 88% to 96% of the width. The fault is a
+  wide screen's.
+
+What changed. All of it is from 960 px unless it says otherwise. At 768 and 390 px every page measured is the same
+height and width as before, except a bathing water's page (item 10).
+
+1. **One frame, 1,600 px, for the redesign and the prose pages.** Reverses the 1,180 px frame "Layout" gave About and
+   the foot, which "About on the wide frame" and each wide-frame entry after it followed, and the redesign's 1,184 px, which
+   was never recorded here (the earlier app's was 1,320 px: "The spot page on a desktop", 1 November). Why: measured,
+   the old frame was 62% of a 1,920 px screen. The frame is the screen less its 32 px gutters up to 1,664 px, and
+   1,600 px past that: 83% of 1,920 px, and 62.5% of 2,560 px on purpose. A row of places or a section's rule across
+   2,500 px is hard to read along, and the text's 720 px measure does not change. `preview.css` names it `--frame`;
+   `page.css` writes the number, since its tokens must match the classic app's (`tests/test_design_tokens.py`);
+   `tests/test_site_frame.py` holds the two equal.
+2. **The header's mark and links on the frame's edges.** New. Before, at 1,920 px the mark sat 368 px left of the page
+   under it. Over the map, which runs to the gutters, the header keeps the gutters too.
+3. **The map fills the window.** Restores a rule the earlier app had ("Layout", 20 October: the map "the screen's height
+   less the header and two 24 px gaps, never under 480 px"), which the redesign did not carry over. The map takes the
+   width less the gutters and its key's 320 px column, and the height to the screen's foot less a 24 px gap, never under
+   480 px. The key's column scrolls on its own when it is longer. 864 x 646 px at 1,280 x 800, 1,024 x 746 at 1,440 x
+   900, 1,504 x 926 at 1,920 x 1,080 and 2,144 x 1,286 at 2,560 x 1,440 (725 px wide and 528, 594, 640 and 640 tall
+   before). The foot is under the first screen.
+4. **The home page's areas fill their row**, each at least 240 px: four at 1,280 px, five at 1,440, six on the full
+   frame. New. They were four at every width.
+5. **The home page's places two to a row from 1,100 px and three from 1,400**, nearest first along each row, the hairline
+   under each column's last place. Extends "Elsewhere across the frame" ("A place's page on a wide screen", 5 December,
+   item 3). Saved and Plan a swim keep their 720 and 560 px columns, at the frame's left edge: they are forms, read down.
+6. **Elsewhere three to a row from 1,400 px.** Extends the same item 3.
+7. **A place's conditions under its answer from 1,400 px, beside the photo.** Reverses part of item 4 of "A place's page
+   on a wide screen" (5 December: "Under the photo, from 960 px"). Why: at 1,920 px, with the conditions under the
+   photo, the answer's column ended 350 px above the photo's. Under the answer they take the rows they have without a
+   photo: four in a row, three or six in rows of three, five as three and two, seven ("Thunder, UV and the sheltered
+   shore", above) as three and four. From 960 to 1,399 px nothing changes.
+8. **On a prose page from 1,400 px, the rail at the frame's right edge, 280 px, and the text column the rest.** Partly
+   reverses "the text at 720 px with an 'On this page' rail beside it" ("About on the wide frame"). The 720 px measure
+   is kept: paragraphs, lists, h3s, notes and captions are 720 px at most, while a section's ink rule, its tables,
+   figures and rows run across. Before, the text and its rail were 1,116 px in the middle, 58% of a 1,920 px screen.
+   From 1,100 to 1,399 px, as before.
+9. **"In short" (Method, Testing, the data feed) puts its points side by side from 1,400 px**, each at least 300 px.
+   New. Across 1,600 px each point was two lines of about 100 characters.
+10. **A bathing water's page on the wide frame.** Already decided, extended: "About on the wide frame" said the other
+    prose pages would follow, and thirteen have. The name, its line and the opening words are the opening, at 720 px; the
+    sections are the text, with an "On this page" rail from 1,100 px on a page of four sections or more, as on the
+    other prose pages ("Six prose pages on the wide frame"). The build writes the rail (`water_pages.framed`), from the
+    page's own headings, since the page is written once a build; Terms and Privacy build theirs in the browser because
+    switches add sections to them. A heading gets an id from its words, and `#tide`, which Coverage links to, is kept.
+    The page's `<base href="../../">` would send a bare `#id` to the home page, so each rail link carries the page's own
+    path. Section headings are 30 px under an ink rule at every width, as on every wide prose page ("About on the wide
+    frame", reversing "Type"). That makes the page longer: 4,831 to 5,285 px at 390 px, 3,904 to 4,227 at 768, and 3,846
+    to 4,087 at 1,920. The words and their order are unchanged.
+
+**Page height at 1,920 x 1,080, before and after:** home 1,998 and 1,698 px; Wharfe at Burnsall 4,761 and 4,596;
+Coverage 2,895 and 2,856; Method 20,511 and 20,304; Accuracy 20,582 and 19,410; Ainsdale 3,846 and 4,087 (item 10).
+
+**Checked:** headless Chrome on the live pages of 7 December 2026 with this change's `preview.css` and `page.css` served
+in place of the live ones, and Ainsdale's live page put through `water_pages.framed` and the template's new rule; the
+seven pages at the six sizes above, with a light and a dark preference. The site is light only ("Light only"), so a
+dark preference draws the same page. No page scrolls sideways at any size, before or after. Not checked: Safari,
+Firefox, a screen reader, a real phone, a full local build. `tests/test_site_frame.py` holds the frame, the header, the
+map's fill and the bathing water page's rail. The first screens before and after, one sheet a size in light and
+dark: `docs/frame-2026-12/`.
+
+## Sea temperature on an English beach (7 December 2026)
+
+Ethan, 7 December, after the SEA-TEMP check failed (1.60 °C against a bar of 1.5): "i want to add the sea temp/ even if
+error is a tiny bit above our arbiturary cut off value".
+
+- **Reversing** the statement's fail path ([SEA-TEMPERATURE-CHECK-2026-12](SEA-TEMPERATURE-CHECK-2026-12.md), "What
+  ships": "On a fail: no page code"). Why: the owner judged a figure typically within 1.6 °C useful to a swimmer
+  choosing a wetsuit, provided the error is said beside it. The verdict stays a fail and the bar is not moved.
+- **Reversing at 368 waters** the provisional air-curve line (#541) on English coastal rows and pages. The sea model's
+  figure takes its place there. Estuaries and the other four directories keep the provisional line (**already
+  decided** by the check: estuaries 1.76 °C, and the EA archive covers England only).
+- **The line.** "Sea about 10 °C on Tue 8 Dec (Copernicus sea model, its day average under 1 km off this beach; not
+  measured at the beach). Next days: Wed 11 °C, Thu 11 °C. In a check against EA beach samples it was typically
+  within 1.6 °C, and often about 1.5 °C colder than the shore in May and June." Whole degrees, the day named and
+  dated, as the water temperature line already is (**already decided**, "Water temperature"). Up to five days. "Sea",
+  not "Water": it is the sea a square out, not the water at the shore (**new**).
+- **The error sits in the line itself** (**new**): the check found the model colder than the shore in spring
+  and early summer, which a swimmer acting on the figure needs to know. The page's notes give the check's numbers,
+  that it missed the bar, and the Copernicus credit with its DOI, as the licence asks. The coverage page's opening
+  says the same in one sentence beside the tide's credit.
+- **No level, no colour, no verdict** (**already decided**). The word "safe" is kept out, and the note says the figure
+  says nothing about whether to swim.
+- **Old or missing.** The build reads a daily file that a job on Ethan's Mac uploads to the repository's `sea-temp`
+  release (`docs/SEA-TEMP-DAILY-FETCH.md`; `DIPCAST_SEA_TEMP` points elsewhere, `off` reads nothing). Missing, over
+  48 hours old or without today: the provisional line shows, as it did before (**new**). No stale sea figure is shown.
+
+## The map's overflow popup links its record and the places it is counted at (7 December 2026)
+
+From the review of Surfers Against Sewage's "Is it safe to swim?" map on 7 December. Their map is where most
+people look first, and an overflow there is a dot with a status. Ours was the same: name, status, company. The
+record page (31 October) was reached only from a spot's page.
+
+- **New.** On the home map, an overflow with a record page (an id like `UUP00804`) gets two more lines under the
+  company: "Counted in the forecast at Windermere, Rayrigg Meadow; Windermere, Millerground Landing; Windermere,
+  Lakeside YMCA and 2 more." and "This overflow's record". Each place links to its page for the day the map shows.
+  At most three places are named, nearest first, then "and N more". On a place's own map the popup gets the record
+  link only, since the reader is already on the place.
+- **New: "Counted in the forecast at", not "downstream".** A lake overflow reaches places across the lake, which
+  "downstream" misdescribes. The places are the ones whose forecast includes the overflow, as on the record page's
+  list.
+- **New: data.** The overflow tiles (`data/overflows/<x>-<y>.json`) carry a `spots` list on the 1,413 overflows that
+  have one (56 kB across all tiles before compression, on the build of 7 December). `overflow_spots` in
+  `scripts/build_site.py` takes it from `overflow_reach.gather`, which the record pages also use, so the two cannot
+  disagree. `gather` and the id pattern moved out of `overflow_record` and `profile` into that small module because
+  the tiles are written in the forecast half of the build, which may not import a module that reads page sources
+  (`tests/test_page_only.py`). An overflow with no record page gets no new lines.
+- **Already decided, kept.** The plain name first and the company's name on its own line (6 October); neutral words
+  (31 October); links in the popup in the body face, underlined, as every other link.
+
+**Checked:** the redesign's map served over the live site's data with the new tiles, in the browser pane at phone
+and desktop widths: the Glebe Road popup reads as above and its record link opens `overflow/UUP00804/`.
+`tests/site_preview.test.cjs` covers the wording (one place, three, "and 2 more", none) and the record link;
+`tests/test_site_pages.py` covers the tile's list. Not checked: Safari, a real phone.
+
+## The app look (8 December 2026)
+
+Ethan on the site as it stood, on his Mac: "very zoomed out", "unintuitive", "information / wording overload", "not
+that friendly to engage with", and "looks like ai slop, with ai font and ai writing", "reads like a slop pdf". What he
+asked for: "a clean site with clear friendly information", "like apple weather or instagram". He saw a mockup first
+("defintely the right direction lets polish further and then build it") and picked the typeface (Figtree).
+
+This section covers the swimmer pages (`src/dipcast/site/preview/`: home, an area, a place, Saved, Plan, Map) and,
+under "The prose pages", every page that reads `page.css`. The older app at `classic/` is not changed.
+
+What a page says is the same. No level, action sentence, figure or caveat is reworded, and none is removed. What
+changes is how much is on the page before a reader asks for it.
+
+### Reversed
+
+Each of these was decided earlier in this file. Ethan's words above are the reason for all of them.
+
+- **One typeface, Figtree** (reverses "Type": Source Serif 4 headings over Source Sans 3). Served from this site
+  (`fonts/Figtree-latin.woff2`, 20 KB, SIL Open Font License, the Latin subset Google Fonts serves). A heading is the
+  text face at 700. The page loads one font file where it loaded two.
+- **A cool grey-white page, `#f2f5f6`, with white tiles** (reverses "Colour": the warm paper `#f6f4ee` and "at most
+  one white surface"). Ink `#0f1c23`, muted `#56666f`, teal `#0b6e78`.
+- **A light bar** (reverses the slate bar `#3d5b5d`): white at 78% over the page with a blur, the page's own ink on
+  it. From 960 px it stays at the top of the window.
+- **Brighter level colours** (reverses moss, ochre, rust and brick): `#2f9e5f`, `#d8980a`, `#e2622b`, `#c2302f`, and
+  teal `#2c9f9a` for no monitored overflow upstream. The words use darker shades. Computed contrast of the word shades:
+  5.3:1 or more on the page and 5.8:1 or more on a tile. Muted text is 5.4:1 on the page, links 5.5:1.
+- **Three corner sizes** (reverses "one corner radius", 8 px): 12 px for a control, 18 px for a tile, 24 px for a
+  photo and a sheet. Still no pills, no shadows, no gradients, no capitals for labels: the test that bans them stands.
+- **A 1,120 px frame** (reverses "The frame fills the screen", 7 December 2026, 1,600 px, for these pages). The wide
+  frame is what read as zoomed out: 15 px text across 1,600 px. The map view still fills the window.
+- **Larger type.** The six sizes stay (the level is 40 px, a title 44 px) and five are added as tokens: 12 px for a
+  day's word on a phone's strip, 22 px for a condition's figure, 24 px for a sheet's title, 30 px for a tile's figure,
+  52 px for the home page's question.
+- **A place's sections are tiles, and their contents open in a sheet** (reverses the open two-column page of
+  "A place's page on a wide screen", 5 December 2026, and extends the phone's folded headings to every width). Shut, a
+  tile shows its name, one figure and one line: "Behind the level" shows the modelled score on its scale, "Upstream"
+  shows how many overflows are discharging and a small line of them. Opened, the same contents as before are in a
+  panel on the right (520 px), or from the bottom on a phone. One sheet at a time. Escape, the close button and a
+  click outside shut it, and focus goes back to the tile. Printed, every section is whole.
+- **An area's places are photo cards** (reverses the rows of the list; the home page's areas were cards already):
+  two to a row on a phone, four at 1,120 px. A place's card keeps its name, its level in words and its five-day
+  marks. In a sheet a list is rows, as before.
+- **The conditions are tiles** in one row on a wide screen, two to a row on a phone.
+- **The spill map is a tile**, 380 px tall on a wide screen.
+
+### Kept
+
+- **already decided:** the level always with the word "risk"; nothing called safe or clean; "No monitored overflow
+  upstream" in teal and never counted as low; the action sentences are `levels.js`'s; a level is never colour alone
+  (every dot has its word beside or under it); one date through the page; the order of a place's sections.
+- **already decided:** "What each figure was tested on" opens in place. "Your swims" is never folded.
+
+### Checked
+
+In the built-in browser against `scripts/preview_redesign.py` with the live site's data of 8 December 2026:
+
+- 1,440 x 900: home, Yorkshire, River Wharfe at Burnsall (low risk, with a photo), "Behind the level" and "Upstream"
+  open; Wharfe at Cromwheel (rated poor, high risk); Janet's Foss (no monitored overflow upstream); Plan, Saved and
+  the map view, each as it opens. The Elsewhere, record, place and swimmers sheets open, and Escape shuts a sheet
+  and returns focus to its tile. No console errors.
+- 375 x 812: the same place and both lists, "Behind the level" open as a bottom sheet, the day strip stuck to the top.
+- `node --test tests/*.cjs`: 1,318 pass. The Python tests for the site's pages: 762 pass.
+
+### Not checked
+
+- A place with no photo, a point picked on the map, a plan with results, a Saved page with places on it, and the
+  "Explore the evidence" sheet.
+- A real iPhone, and Safari on a Mac. The bar's blur needs `backdrop-filter`.
+- Lighthouse. One font file is smaller than two, but the home page now shows a photo per area.
+- A screen reader on the sheets. The markup is a section with a heading button (`aria-expanded`), not a dialog.
+
+### The prose pages (8 December 2026, the same day)
+
+Ethan, on being told the prose pages still had the old look: "yes prose pages, ensure everything we build is
+intentional and useful". So each change here has a reason, and what had none was left out.
+
+Changed, in `page.css` and the pages that read it (About, Accuracy, Method, For organisations, Research, Feedback,
+Terms, Privacy, the beach pages, the tools, 404):
+
+- **The same look, held by a test.** The typeface, page, ink, teal, bar, level colours, corner and the four text sizes
+  are the swimmer pages' values. `tests/test_design_tokens.py` compares the two stylesheets token by token (it compared
+  `page.css` with the older app before). Reason: a reader who follows "Accuracy" from a place should not land on
+  another site.
+- **The header** is the swimmer pages' bar: ink on glass, the current page on a tint. Reverses the slate bar and the
+  white underline.
+- **A 1,120 px frame** for the wide pages (reverses 1,600 px, "The frame fills the screen"; they were drawn at
+  1,180 px until 7 December, so their rails and columns fit).
+- **One font file per page.** Each page preloaded two (Source Sans 3, Source Serif 4) and now preloads Figtree alone.
+- **The browser's bar** (`theme-color`, and the installed app's manifest) takes the page's colour, since the header no
+  longer has one of its own.
+- **The map's dots** (`preview/map.js`) take the new level colours. They were left on the old ones by the first
+  commit, so the map and its key disagreed.
+- **Terms** names Figtree in its line on the typefaces. `fonts/LICENSE.txt` holds all three licences.
+
+Left as it was, on purpose:
+
+- **The header scrolls away on these pages** and stays put on the swimmer pages. These are pages to read, several keep
+  a contents rail stuck to the top of the window, and a second stuck bar would take 52 px from the text.
+- **Hairlines, not tiles.** A report's sections stay under rules. Tiles are for a figure a reader acts on; a page of
+  prose in boxes is the look this file set out to remove ("Rules for changes", 3).
+- **Title and figure sizes** (36 px and 30 px). The 40 px level is the swimmer pages' answer, and these pages have
+  none.
+- **No italic file.** Three phrases on the site are italic (two titles, one emphasis). The browser slants them.
+- **The Research Lab's own dark pages** and **the older app at `classic/`**. The older app keeps the Source typefaces
+  and its slate bar; it holds the same token names with its own values.
+- **The words.** Accuracy and Method are long. Shortening them is an edit of what the site claims, not a restyle, and
+  is not done here.
+
+Checked in the browser, on the live site's built pages served with this stylesheet: About, Accuracy, Method, Coasts,
+For organisations, Feedback, Research, the Lab's opening and one beach page (Ainsdale) at 1,440 x 900; About and
+Accuracy at 375 x 812; the map view's dots. Not checked: Terms, Privacy, the tools (sign, embed, organisers, sampling
+planner), 404, print.
+
+### Not done
+
+- **A reader with scripts off** sees each tile's name and line on a built page, and cannot open it. Before this the
+  built page had every section open from 620 px.
+- **Share cards** (`src/dipcast/cards.py`) still draw with the Source typefaces.
+
+### The answer is one card (8 December 2026, after the merge)
+
+Ethan, with a screenshot of a place's answer on the live site: "this area doesnt look polished". What was wrong
+(**new**, my reading of the screenshot): the dot was a brighter green than the words beside it, so the level read as
+two marks; five lines in four sizes sat loose on the page with nothing holding them; the link to places nearby ran on
+from the end of a sentence; and the issue line floated between the answer and the buttons.
+
+- **One card.** The date, the level, the reason, what to do and the issue line are on one tile, 24 px corners.
+- **Tinted with the level's colour**, 6 to 8% over white, with a border of the same colour at about a quarter. The
+  level can be read from the card before the words. The words keep their own shade. Computed contrast on the tints:
+  5.4:1 or more for the level's words (5.8:1 or more on white), 5.4:1 or more for muted text and links. A browser without `:has()` or `color-mix()` shows a white tile.
+- **The dot is the words' colour** and smaller (0.4 em), so the level is one mark.
+- **"Compare places nearby" is on its own line**, in the link colour at 600, under the sentence it followed.
+- **The issue line is the card's foot**, under a hairline.
+- **already decided, kept:** every word, the order, a raised level's white action box, and on a phone the action
+  sentence on the first screen (measured at 390 x 844 on River Lune at Devil's Bridge, a three-line title: the
+  sentence ends at 735 px and the tab bar starts at 787 px).
+
+Checked at 1,440 x 900 and on a phone: low (Lune at Devil's Bridge), moderate (Eden at Lazonby), rated poor
+(Cromwheel), no monitored overflow (Janet's Foss). Not checked: very high, a point picked on the map, Safari.
+
+**The level is two lines and a scale (8 December 2026, Ethan's pick from four mockups).** The level word is 28 px
+(26 px on a phone), down from 40 px, and "from sewage spills" sits under it at 15 px. The tint already says which
+level it is, so the words did not need to be the biggest thing on the page. The heading's words and order are the
+model's and unchanged: a screen reader still hears "Low risk from sewage spills".
+
+Under the heading, four steps (Low, Moderate, High, Very high) are filled up to the day's level, in that level's
+colour, with the day's own word in ink. The steps follow the level, not the score, because a poor rating can set
+the level whatever the score. A place with no monitored overflow has no level, so it gets no scale: an empty scale
+would read as "below low". The scale is `aria-hidden` because the heading says the same thing in words.
+
+## Tide times at the nearest gauge (8 December 2026)
+
+Ethan, 8 December 2026, on tide-v2's read ([TIDE-TIMES](TIDE-TIMES-2026-12.md)): "Yes, build it", to showing a beach
+page the nearest tide gauge's high and low water, by name and distance. The read supports times at a gauge (the model's
+tide moved by the gauge's own offset passed on unseen days at 31 of 35 national gauges and 16 of 17 Irish ones), not at
+a beach (a correction carried to another gauge 10 km away held at half of them).
+
+- **Reversing** tide-v1's and tide-v2's "nothing goes on the pages". Why: the owner judged a gauge's times, named as
+  the gauge's, useful to a swimmer planning around the tide. The verdicts stand: tide-v1 fails, tide-v2 is
+  inconclusive, and no beach's own time is shown.
+- **The section** (**new**), `<h2 id="tide-times">Tide times at the nearest gauge</h2>`, just before the tide's stream:
+  "At the Dover tide gauge, under a mile north of this beach. These are the gauge's times, not this beach's." Then one
+  row a day for the build's day and the next, dated: "Tue 8 Dec: high water about 02:10 and 14:30; low water about
+  08:20 and 20:45". Local time (Irish time in Ireland), rounded to 5 minutes, "about" before each.
+- **The note** (**new**) gives that gauge's own error on the unseen days ("typically within 6 minutes ... 9 times in 10
+  within 17"), that the correction did not carry 10 km, "Tide only: wind and air pressure move the sea too", and "It
+  says nothing about whether to swim" (**already decided**: the tide's stream note, 8 December). The readings' licence
+  (Environment Agency, Open Government Licence; Marine Institute, CC BY 4.0) and the Copernicus credit with its DOI.
+- **Distance in miles and a compass point** from the beach (**already decided**: `miles_said`, as Nearby says it).
+- **Which beaches.** A beach with a sea square within 3 km (a tide-stream fit; tide-v1's beach rule), a national or
+  Irish gauge that passed high water within 20 miles (**already decided** as a reach: Plan a swim's 20 miles; **new**
+  here), and no scored gauge of any network that failed high water within 15 km (**already decided**: tide-v1's
+  withholding rule). Low water only where the named gauge passed it and none within 15 km failed it. EA local gauges
+  are not named: their own-offset share, 24 of 37, missed the 80% bar.
+- **Gauge names.** A few network labels are changed for the page: "Howth Water Level 1" is Howth, "Bangor" is
+  "Bangor, County Down", "Newport" is "Newport, South Wales", "St Marys" is "St Mary's, Isles of Scilly" (**new**).
+- **No level, no colour, no verdict** (**already decided**).
+
+**Reach on 8 December:** 440 of the 853 beaches with a sea square: England 181 (141 with low water), Republic of
+Ireland 154, Wales 62, Scotland 30, Northern Ireland 13. 95 get nothing because a gauge within 15 km failed (Bournemouth,
+the Solent, Weymouth's harbours, south Cornwall's inlets, East Anglia's sluices, Wexford, Portrush, Millport).
+
+**Checked:** the build's times against the measured tide at six gauges from 5 to 8 December 2026, after the read's last
+day: median errors of 3 to 11 minutes at high water and 3 to 10 at low water, 5 or 6 tides each (Leith, North Shields,
+Dover, Newlyn, Milford Haven, Galway Port). `tests/test_tide_gauge.py` remakes the gauge file from the frozen files and
+checks the code's hash, the gauges, the withholding, the times and the words.
+
+## The foot, the menus and the pages, cut (8 December 2026)
+
+Ethan on the redesign: "still a lot of useless stuff on the site", "lots of pages with no clear use case", "a lot of
+menu clutter and drop down clutter". He approved all twelve cuts proposed that evening ("all twelve"). Each item below
+is marked **new**, or **reversing** with the section it reverses and why. The Research Lab's restyle is its own PR.
+
+### The bar and the header
+
+- **More is gone; About takes its place** (**reversing** "One product in the bar" of 6 November, which made More a list
+  of Accuracy, About, For organisations and Feedback, and "More is marked on its own pages" of 4 December). Why: a menu
+  of four links behind a button was the clutter Ethan named, and About already links all four. The phone bar on every
+  page is Today, Map, Plan, Saved and About (`build_site.phone_nav`, app.js `tabbar`), with About marked on About,
+  Accuracy, For organisations and Feedback (`ABOUT_PAGES`). The header is Map, Plan a swim, Saved places and About
+  (`SITE_LINKS`, app.js `SITE_ABOUT`). `MORE_LINKS`, `MORE_FALLBACK` and every `.more-menu` rule are deleted.
+- **About lists the rest** (**new**): one line under its opening, How accurate is it?, How it is made, For
+  organisations, Research and data, Every spot, Beaches, Wales, Scotland and Ireland, and Feedback.
+
+### The foot
+
+- **13 links to 8** (**reversing** "One foot, one opening" of 12 November). Why: a foot of 13 links was the menu clutter
+  again. Kept: About SwimSignal, How accurate is it?, For organisations, Feedback, Terms of use, Privacy, Data credits,
+  Source code (the swimmer pages leave out Data credits, as before: their credits fold is below). Gone: Method (linked
+  from Accuracy and About), Every spot and Research and data (from About), Coasts, Wales, Scotland, Ireland and algae
+  (from About, from a search that finds nothing and from a map tap outside the forecast), Request a spot (from
+  Feedback's own form).
+- **No sentence about the earlier version** in any foot (**reversing** "The switch" of 24 November, which said
+  so on every page until classic/ could go).
+
+### Pages
+
+- **classic/ is gone** (**reversing** "The switch", which kept the app whole at `classic/` "until each thing only it has
+  is in the redesign"). Why: Ethan asked for it in the twelve. Two things only it had go with it: keeping an outing for
+  offline use and sending a plan as a picture. Its addresses (`classic/`, `classic/plan/`, `classic/saved/`,
+  `classic/spot/<id>/`) are now noindex pages that open the same address without `classic/` (`write_classic_moved`).
+- **The organisers' worked example** (`demo.html`) is folded into For organisations, **the data feed**
+  (`data-feed.html`) into Data files and **the research catalogue** (`research-catalogue.html`) into Research and data
+  (**reversing** "The organisers' worked example" of 2 November and "The data feed page" of 10 November, and the
+  catalogue page of 31 October). Why: none had a reader of its own. The example repeated the tools For organisations
+  links. The feed's facts that Data files lacked (builds a median 4.6 to 5.8 hours apart, Open-Meteo's free plan is
+  non-commercial, who to email about a licence) are now one item in Data files' "In short". The catalogue repeated
+  the register kept in `docs/`. Each old address is a noindex page that opens the new one (`MOVED`, `write_moved`),
+  and none is in the sitemap. The catalogue file, `data/research/research_catalogue.json`, is still written and listed.
+- **The coverage page keeps its official links only** (**reversing** "The coverage page" of 3 October and "The tide
+  now, on a beach's row" of 5 December). Why: its five folded lists, about 900 rows, each repeated what the water's own
+  page shows, and the search and the map find every water by name. A water's page now links the map for "More waters".
+- **Overflow history stays** (**new**, and not what the twelve proposed). Item 10 was to delete `spot/<id>/profile/`
+  once the record covered it. It does not: For organisations, the organisers' page and the spill durations viewer link
+  its table of each overflow's spill days by year, and its CSV, which the record sheet does not have. Kept until the
+  record carries them.
+- **testing.html stays until 28 February 2027** (**already decided**: its own date).
+
+### A place's page
+
+- **The place's tile line drops "River level"** when that is all it would name (**new**). It says "How it is listed,
+  and tools for groups." instead.
+- **Elsewhere has no tile** (**reversing** "The app look" of 8 December, which made it one). Why: the answer card's
+  "Compare places nearby" and "One lower-risk place nearby" already open it, and a tile below repeated them. It is
+  now a sheet those buttons open (`sheet-only`). Escape and Close return focus to the button.
+- **"What each figure was tested on" and "Explore the evidence" close the record's sheet** as two h3 sections
+  (**reversing** their tiles in "The app look"). Why: three tiles about evidence were one subject.
+- **No folds inside a sheet** (**new**). Why: the record's sheet held five folds inside a sheet, which is the
+  "drop down clutter". A sheet opens every `<details>` in it (`unfold`), and on screen its summaries read as headings.
+- **The home page loses the research line and the beaches line** (**new**). The beaches line still shows under a
+  search that finds nothing.
+
+### Checked
+
+Both test suites (`node --test tests/*.cjs`, `pytest`). In the browser at 390 px and 1,440 px: the home page, Warleigh
+Weir's page (every tile, the record sheet with no fold left shut, Elsewhere opened from the answer and closed with
+Escape), About with its bar marked, coverage, and `demo.html#x` opening `clubs.html#x`.
+
+## The Research Lab on the app look (8 December 2026)
+
+Ethan, 8 December 2026: "the resrerach lab looks like ai slop we need to refine that". The same day the rest of the
+site moved to the app look ("The app look", above). The Lab was the one part still on its own warm paper with grain,
+a dark band behind every opening, corner ticks on every picture, a monospaced face for labels and a second bar of
+nine links under the header. It read as a different site, and the tells were the ones in "Design taste": decoration
+standing in for content.
+
+What a page says is unchanged. No claim, figure, caveat or "exploratory" line is reworded or removed. The charts, the
+maps and their data colours are unchanged, and every one still draws.
+
+**Reversing "The Research Lab, and its manner on the rest of the site" (1 November 2026).** On 1 November Ethan chose
+the Lab's look (paper, ink, serif headings, plates) as the reference for the deeper evidence. His words above are the
+reason for each of these:
+
+- **The site's page, not the Lab's paper.** `body.lab` is `--bg`. The warm `--paper`, `--card`, `--line` and `--rule`
+  and the grain are gone. `--paper` is now white, the stroke that parts a mark from the land.
+- **No dark opening.** An exhibit's title, question and answer sit on the page in ink. The title is the site's
+  `--fs-title` (36 px, 30 on a phone), not 44. The question is muted at 20 px; the answer is the one bold line (500 on
+  a phone, where some answers run to six lines). The picture or map beside it is a white tile with 18 px corners, as a
+  place's map is. The order (title, question, answer, the figures behind it, the scope line, "Data as of") is
+  **already decided** there and kept.
+- **No corner ticks or ink frames.** Satellite plates and pictures have 18 px corners and no border. The front page's
+  covers lost their ticks and the 56 px numeral printed over each.
+- **No monospaced face.** `--font-mono` is the text face inside `body.lab`, so labels, log lines, legends and years are
+  Figtree, with tabular digits where figures line up.
+- **No bar of every exhibit.** The nine-link `labnav` is gone. The 1 November section recorded it as 1,305 px in a
+  1,180 px frame with eight links, the last ones past the edge ("not yet decided"); at nine the first link was cut to
+  "ace" at 1,440 px. An exhibit now has one link back over its title, "Research Lab" with a chevron. The what-if view's
+  link is "Catchment workspace", the exhibit it opens from. The front page lists every exhibit and each exhibit's pager
+  leads to the previous and next, so none is harder to reach.
+- **Maps without a graticule or north arrow.** Grey land on white water, the marks carrying the colour. Degree labels
+  and a north arrow on a map of England told a reader nothing they used. A map a reader works with keeps its scale
+  bar, muted; a cover has none.
+- **Hairlines, not ink rules.** Section heads, the pager and the foot sit under `--line`, as the prose pages do. A
+  section keeps its number, in the text face, because pages cite sections ("section 3").
+- **No callouts.** The bordered "Illustration" note on exhibit 2, the limit note on exhibit 5 and the claim under a
+  satellite reading are plain muted paragraphs. The "May to September" and "weekly check" badges are words joined by a
+  dot; "experimental" keeps its amber.
+- **A chosen row is a teal tint**, not a rust bar down its left edge (the lake index, the bathing-water list).
+
+**New:**
+
+- **The front page's exhibits are tiles**, as an area is on the home page: a 4:3 cover, the name, one line and a meta
+  line that now starts "Exhibit n", since pages cite exhibits by number. Three to a row at 1,440 px, two below 860 px,
+  one on a phone.
+- **The front page's "Data as of"** moved from the opening to under the exhibits, where seven dates no longer stand
+  between a reader and the exhibits. A part past its refresh is still said, in amber, outside the fold (**already
+  decided**, kept).
+- **Cover colours drawn for white:** teal for the river and lake tests, ink filled or a dashed ring for samples or
+  none, the forecast record's own red and amber, green for algae. The workspace cover shows its river and overflows
+  without a land fill, since at that zoom the whole frame was land.
+- The Lab's frame is the site's 1,120 px.
+
+**Kept:** `--pick`, the rust for a selection and a flagged day on charts; the hatching for missing data; the overflow
+red and river teal of exhibits 2 and 4; section numbers; the pager and "Back to the forecasts"; the foot and its links,
+word for word.
+
+**Checked**, on a local build of the Lab (`build_site.write_lab` with the site's `page.css`): all eleven pages at
+1,440 x 900 in the browser pane, with maps and charts drawn and no console errors; all eleven at 390 x 844 in headless
+Chrome with phone emulation, none wider than the screen; by eye on a phone, the front page and exhibits 1 to 7.
+`tests/test_lab_build.py` now holds one link back on each exhibit and none on the front page. **Not checked:**
+exhibits 8, 9 and the what-if view on a phone by eye, Safari, a screen reader, and the live build's own data (the
+local build reads the committed files, so some counts differ from the live pages).
+
+## Every tile leads with a figure (9 December 2026)
+
+Ethan, 9 December 2026, on a screenshot of a place's tiles: "this is the kind of thing that just looks like bad
+design, literlaly nonthingness". The record, the place, your swims and the reviews each showed a name and a sentence
+about what was inside, such as "What people who have been here say." This reverses "one fixed sentence each" in "A
+phone's place page as headings" (5 December 2026). It carries the rule of "The app look" (a tile is its name, one
+figure and one line) to the tiles that had no figure, and to Saved and Plan.
+
+### A place's tiles
+- **The record here:** this month's spill days upstream ("28 of 93 days" in December), the twelve months as small
+  columns with this month marked, the years counted and the month with the fewest. Each column is its share against
+  the highest month's, so the year's shape shows even where every share is small. The sheet's own chart keeps its
+  absolute scale.
+  - Without a seasonal record: E. coli at the last sample and how many samples were over 900; then algae at the last
+    check; then "Spill history upstream: Not held for this place", naming SEPA's samples where SEPA holds them.
+  - "No samples, algae checks or spill history" only where the place has no daily forecast at all, so a SEPA place
+    is never told it has no samples.
+- **The place:** the bathing water rating on the four grades, Poor to Excellent, by the Environment Agency or SEPA.
+  Else who can swim: the first sentence of a confirmed rules note or the access note, only when it is a whole
+  sentence about swimming of 90 characters or fewer. Else the count of guide notes and their topics. Else "Who can
+  swim: Not checked here", with "A listing is not a right to swim or a check that it is allowed." A swimmer's
+  unconfirmed suggestion is never the headline.
+- **Your swims:** the count logged here and the last date, or "None logged here yet", and always "Kept on this device
+  only". It changes as soon as a swim is logged.
+- **From swimmers:** the share who would swim here again, on a bar, with the count of reviews; else the count; else
+  "None yet" and the invitation. While the reviews are being read it says so.
+
+### Saved and Plan
+- **Saved's sections are tiles** like a place's: the name small and grey, the figure, one line, then the controls.
+  - Your places: how many are at low risk on the day shown, or "None saved yet" with a Find a place button.
+  - Alerts: On, Off, or why not here (blocked in this browser, the Home Screen app only, not in an app's own
+    browser, the offline copy turned off, not in this browser). With alerts on, how many places they cover.
+  - Find a window: how many saved places have a low-risk day, with how the windows are found folded under the rows.
+  - Share this list: how many places it holds. Swim journal: swims logged and the last one. Water-wise: four
+    questions, or "4 of 4 right" and the day.
+  - Compare keeps its sentence as a caption, since the table under it is the content.
+- The journal, Water-wise and Find a window are the current site's own scripts. The figure is drawn only when the
+  redesign asks (`JN_FACE`, `PP_FACE`, `fwSection(..., { face: true })`), so the current site's words do not change.
+- **Plan with no start** said "Where do you start? Type a town, a village or the first half of a postcode above.",
+  which repeated the search box. The areas with places at low risk are now tiles with their counts ("14 of 20 at low
+  risk today"), under "Or start from an area".
+- Home already led with figures (each area's places and how many are at low risk), so it is unchanged.
+
+### Two faults found on the way
+- **The tile rules caught the journal.** The rules for a shut tile (`section.sec`) and the layer that makes a whole
+  tile its button (`.sec-h::before`) also matched the journal's form, the journal and Water-wise headings, and Find a
+  window, which carry the class `sec` from the current site. On a place's page, "Log a swim" opened a heading with no
+  fields under it: the rule that hides a shut tile's contents came on 5 December (49cb0b51), and the fault was seen in
+  the local preview on 9 December. On Saved, the heading's layer covered "Find a place" and "What turning alerts on
+  sends". Every tile rule and script selector now names `section.sec[data-sec]`, which only `foldSec` gives, and the
+  layer belongs to `button.sec-h`.
+- **No lookbehind.** The first-sentence pick was first written with a lookbehind, which Safari before 16.4 refuses,
+  stopping the whole script. The existing test caught it before it shipped.
+
+### Checked
+In the browser pane at 375 px and 1,280 px: Ullswater, Ilkley, Loch Ness (SEPA), Buttermere, Frensham and Low Force;
+Saved empty and with two places; Plan with no start; logging a swim on a place's page and the count changing.
+`tests/site_preview_tile_faces.test.cjs` and `tests/site_preview_saved_faces.test.cjs` hold the faces, the fallbacks,
+the current site's words unchanged, and the tile rules reaching only the tiles.
+
+### Not checked
+Safari and an iPhone by eye, a screen reader, alerts turned on (the pane blocks notifications), and a place with
+reviews (the live service holds none).
+
+## The Research Lab on a place's page, and the places on the Lab (11 December 2026)
+
+The Lab sat apart from the swimmer pages. A place's page reached it only through a list at the foot of the record's
+sheet, and an exhibit linked back only to the one place it showed. This joins them where an exhibit holds something a
+swimmer can use at that place.
+
+### A place's page
+- **A "Research Lab" tile only where an exhibit holds a reading this page does not show** (**reversing**, in part,
+  "The foot, the menus and the pages, cut", 8 December 2026, which put "Explore the evidence" inside the record's
+  sheet because "three tiles about evidence were one subject"). Why: the 8 December list led with each exhibit's
+  description; this tile leads with a reading taken at the place, as "Every tile leads with a figure" (9 December)
+  asks. The readings are the satellite's last clear pass over the lake (exhibit 1) and the Environment Agency
+  sampler's algae checks (exhibit 9). 18 lake bathing waters get the tile on today's data.
+  - Face, with algae checks (all 18 today): "Algae checks", "21 of 125", "Visits when the Environment Agency's sampler
+    saw algae, 2020 to 2026.", then a smaller line, "Last clear satellite pass: 30 Sept (how green the water looked,
+    not a toxin test)." Changed on review the same day: the first version led with the pass's date, which is not a
+    reading and was two months old on 11 December. The checks are a count a swimmer can weigh.
+  - Face, with a pass and no checks (none today, kept for a lake that gains a pass first): "Satellite, last clear pass",
+    the date, then "How green the water looked from space. Not a test for algae toxins." Out of season the line says
+    "outside May to September, so experimental". No "greener or less green than usual": the lake observations contract
+    allows that comparison but its file holds no field for it, and the site does not work one out on its own.
+  - Its sheet is "Explore the evidence" as before, which then leaves the record's sheet, so the list is on the page once.
+  - No index value on the face: a number from −1 to 1 tells a swimmer nothing. It is in the sheet's line for exhibit 1.
+- **Everywhere else the exhibits stay in the record's sheet** (**already decided**, 8 December, kept). A river's
+  exhibit 2 count would repeat the Upstream tile's figure.
+- **Each exhibit's line in the sheet leads with its value for the place** where the place's file holds one (**new**):
+  "Last clear pass 30 Sept: index −0.04, on a scale from −1 to 1", "57 E. coli samples here, 0 over 900", the
+  sampler's algae checks. The other lines keep their words.
+- **No link to exhibit 2 for a place it never traced** (**new**, a fault found on the way). The 17 Scotland trial places
+  have overflows upstream but are not in exhibit 2's export, so "Where does the pollution go?" opened on another
+  place with a note. `attach_lab_links` now marks them (`op: false`) and they get no exhibit 2 link.
+- The routes' "Exhibit n" label is in the text face, not monospaced (**new**: the Lab dropped the monospaced face on
+  8 December, "The Research Lab on the app look").
+- No evidence panel or test statistic is added. The words keep the satellite rules: an index is not a toxin
+  measurement, missing passes are not a clear reading.
+
+### The Lab
+- **Each exhibit ends with "N places in this exhibit"** (**new**), before the pager: every listed place it holds, by
+  name, each linked to its forecast, with "Here" to show that place in the exhibit. The count leads. Written by the
+  build (`lab/places.json`, `build_site.write_lab_places`) from the same keys the place pages use. Exhibits 5 to 7 hold
+  no listed-place key, so they list none.
+- **The front page leads with the visitor's saved places** where they have any (**new**): "3 of your 3 saved places are
+  in the Lab", each place with the exhibits that hold it, opened on it. Read from this browser's saved list; nothing is
+  sent. No saved places: nothing is shown.
+- **Each exhibit tile's line gains its count of places** ("Exhibit 1 · Satellite record · 2020 to now · 16 places").
+  The tiles' descriptions are unchanged: rewording what each exhibit claims is not done here.
+- **Not done: ordering by nearness or newness.** Nearness needs the visitor's location, and asking for it on a page of
+  research is a prompt nobody came for; saved places say the same thing without asking. The exhibits keep their
+  numbered order because pages cite them by number ("exhibit 2").
+
+### Checked
+On a copy of the live build of 10 December (23:00 UTC) with this branch's `app.js`, `preview.css` and Lab, in headless
+Chrome at 375 and 1,440 px: Windermere, Lakeside YMCA (the tile shut and its sheet open); the Lab's front page with
+three saved places; exhibit 1 and exhibit 2's place lists. The place files were the live ones with the new values
+added by this branch's `attach_lab_links` (their existing keys matched the live files exactly).
+
+### Not checked
+Safari, an iPhone by eye, a screen reader on the place lists, and a full site build. "Here" on an exhibit reloads the
+page with the place's hash, since the exhibits read their hash once.
+
+## After midnight, every page takes the reader's day (11 December 2026)
+
+The swimmer pages already move a spot's days to the device's date once it is later than the build's (levels.js,
+`readerDay` and `fromDay`; docs/RELIABILITY-CHECKS-2026-11.md, "Midnight": "a forecast seen after midnight must not
+call the day before Today"). Between midnight and the next build, other pages still used the build's day. Checked
+with the clock at 00:30 on 11 December against the build of 23:08 on 10 December.
+
+- **The embed and a venue's live screen** (`embed.js`) (**new**, following the Midnight rule). They called Thursday
+  "Today" on Friday and gave its level, then listed Friday under it. They now take the reader's day, and the heading
+  counts the days left: "Pollution risk, next four days".
+- **The organisers' page, the decision record and the sites view** (`organisers.js`, `record.js`, `sites.js`)
+  (**reversing** the note in levels.js that these "keep the build's day"). Why: the same Midnight rule. The record's
+  "today" was the day before, and the sites view gave Thursday's line ("expected to spill today") on Friday. The issue
+  id is unchanged, so a printed record still matches the forecast log.
+- **Find a window** (`findwindow.js`) (**new**) says how many days are left: "No day in the next four is at low risk
+  here". It counted five.
+- **A beach's tide times** (`tide_gauge.py`) (**new**). The build writes a third day, hidden. A short script on the
+  water page (`water_pages.DAY_SCRIPT`) drops the rows before the reader's day and shows the next, so two days from the
+  reader's own are listed. Without the script the page is as before. A page so old that every row has passed keeps its
+  dated rows.
+- **A beach's sea temperature** (`sea_temp.py`) (**new**). The same script says the line again from the reader's day:
+  "Sea about 11 °C on Fri 11 Dec ... Next days: Sat ...". Every word is the build's.
+
+Looked at and left alone:
+
+- The place page, lists, Plan, Saved, the map and the conditions (rain, air, daylight, water): already the reader's
+  day; conditions are found by date.
+- The provisional water temperature ("Water about 12 °C on 10 Dec: estimated ...") and the rain line on a water page:
+  one dated figure, with no later day to move to.
+- The sites view's opening sentence, "the next five days": a description of the page, not a count of rows.
+- Share pictures, printed signs and the push alerts: made by the build or the Worker, not by these pages. Not checked here.
+
+**"Moderate risk here on Sunday" at Chee Dale** (asked about on 11 December): right, by the decided rule. Today was
+very high from a spill at Buxton, whose water was due to pass by Sunday 03:26 (`now.clears_at`). The next lower day is
+never one before that (levels.js, `backToLow`, 5 November 2026), so Friday (moderate) and Saturday (low) are skipped,
+and the sentence above the pointer gives the time. A reading of the day labels alone gives Friday.
+
+## The days near a town (11 December 2026)
+
+From a walk of the site as a Sunday dipper near Leeds ([USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md)). Every place near Leeds
+was high or very high today; Saturday had one at low risk and Sunday none, and the only way to see that was to tap each
+day and read the list again. The search also showed Leedstown's Cornish beaches first.
+
+- **A tile over the places near a town, a postcode or where you are** (**new**). Name small and grey, "Within 20 miles
+  of Leeds"; the figure is the day with the most places at low risk, "Saturday", with "1 of 5 places at low risk, more
+  than any other day". When days tie, the figure is the first and the line names the rest: "2 of 5 places at low risk,
+  also Sunday". With none at low risk within reach on any day, the figure names no day: "None at low risk", "on any of
+  the next 4 days" (the tile's name already says within how many miles), then "Nearest at low risk: River Wharfe, Bolton
+  Abbey (Cavendish Pavilion), 33 miles west, tomorrow." (the nearest place at low risk on any of the days, out to
+  40 miles, with its first such day), or "No listed place within 40 miles is at low risk on any of these days either."
+  Where the reach is already 40 miles, nothing more is said. (Changed the same night on review of #888: "the most" read
+  clumsily, and a tie or an empty week made the day the figure when it was not the answer.) Then a row a day: the
+  day, a bar of that day's levels, the count in words ("None of 5 at low risk"), and the nearest place at low risk with
+  its distance and that day's weather there ("High 8°, wind 24 km/h, light 08:17 to 15:45"). Leads with a figure
+  (**already decided**, "Every tile leads with a figure"). The count per day follows the classic list's strip, which
+  counted the places at low risk under each day (**already decided**, "The home page's opening, shorter", 29 October),
+  narrowed to the places near the reader.
+- **The reach.** Within the page's miles (20 unless a place's Elsewhere chips changed it). Where no listed place is
+  that near, 40 miles; past 40, no tile. A day with none at low risk within reach names the nearest that is, out to
+  40 miles, "Nearest at low risk: River Ure, Aysgarth Falls, 38 miles north-west" (**already decided**: a place's page
+  does the same, `nearestLower`, FAR_MILES).
+- **What counts as low.** `placeRow`'s group, so official advice restricting swimming is never counted low, and a place
+  with no monitored overflow upstream never is (**already decided**, "The app look", Kept). Those places are counted in
+  the foot: "One of these has no monitored overflow upstream, so no daily level."
+- **The bar** (**new**) is one part a level, as wide as its share of the places, low first, then moderate, high, very
+  high, no monitored overflow (teal) and no level (grey). It is `aria-hidden`: the words beside it carry the count, and
+  each place's own level is in the list under the tile, beside its word (**already decided**: a level is never colour
+  alone).
+- **A count, never "best"** (**already decided**: Find a window has no ranking and no best; the classic list counted
+  "the most this week", `mostWords`).
+- **A day's name shows the list for that day**, as the day tabs do; the day shown is tinted. A place's name opens it on
+  that day (**new**).
+- **The weather is the named place's**, from the same daily figures as its Conditions (**already decided**: "Air",
+  "Daylight" in the answer). No water temperature: the estimate is for today only. Weather and level sit side by side;
+  nothing joins them into one call (AGENTS.md).
+- **Where it shows**: over "Near <town>" for the first town or postcode found, and over "Nearest to you" after "Places
+  near me" when nothing is typed. After a search by a place's name ("Windermere") it comes under the matches. Not on
+  Plan or an area yet (USEFUL-IDEAS, idea 6).
+- **A town typed in full finds that town alone** (**new**). "Leeds" found Leeds and Leedstown, and the beaches 4 miles
+  from Leedstown came first because they were nearer to Leedstown than Leeds's nearest place was to Leeds. Now an exact
+  name wins alone; "St Ives", which no town is called exactly, still finds two. The beaches-first rule measures only the
+  first town's waters and those whose name matched.
+
+**Checked** on a local copy of the live build of 10 December, 23:08, with these three files in it: Leeds, Windermere,
+Oxford and "Places near me" (position set to Leeds) at 375 x 812 in headless Chrome and the browser pane, and Leeds and
+Windermere at 1,440 x 900; the day links set the list's day. `tests/site_preview_days_near.test.cjs` holds the counts,
+the reach, what is never low, the names and the words. **Not checked:** Safari or an iPhone by eye, a screen reader, a
+postcode search, and a day whose forecast failed at some places.
+
+## A polish pass on the live site (11 December 2026)
+
+A check of the live site at 375 x 812 and 1,440 x 900 shortly after midnight on 11 December: home, a river place
+(Wharfe at Cromwheel, Ilkley), a lake place (Windermere, Waterhead), a beach's water page (Brighton Central), the
+map, Plan, Saved (empty and with two places), About and the Lab. No page was wider than the screen, no load moved
+the layout, and the 122 internal links on those pages answered. Five small faults are fixed; nothing is restyled.
+
+- **The day control has as many columns as days** (**new**). From midnight until the next build the forecast holds
+  four days, and the strip kept a fifth, empty column on home, a place, the map, Plan and Saved. It now shares its
+  width between the days it has. Five days look as before.
+- **Plan's box says "Town, village or postcode"** (**new**). "Start from a town, village or postcode" was cut to
+  "postc" on a phone. The label a screen reader hears is unchanged ("Where you start: a town, a village or a
+  postcode"), and "Start from where I am" sits under it.
+- **A Plan area tile's words wrap as one line under the count** (**new**). At three tiles to a row "at low risk
+  today" broke over two lines spaced for the 30 px figure. The figure and words are the same (**already decided**:
+  "Every tile leads with a figure", 9 December 2026).
+- **"Behind the level"'s scale reads Low, Moderate, High, Very high** (**new**), capitalised as the answer card's
+  scale and the place tile's rating scale are. It was the only lower-case scale on the page.
+- **A lake's page asks for no spill map files** (**new**). The build writes none for a lake (`plume.py`), so each of
+  the 48 lake pages logged a 404 in the console. The section was already absent there (**already decided**: "The
+  spill map", PLUME-MAP-2026-10).
+- **The spill map's foot no longer says "Every counted overflow upstream had a current reading" beside grey rings**
+  (**new**). On Ilkley the map drew two overflows with no current reading and said so over the map, then this sentence
+  under it. The sentence now shows only where no ring is drawn. No other word of the map changes.
+
+Not fixed, and why:
+
+- **The beach page lists yesterday's tide times after midnight** ("Thu 10 Dec: high water about 11:45" on Friday). The
+  rows are written by the build; hiding past rows needs a script on a prose page. Next build corrects it.
+- **Saved's "Find a window" says "No day in the next five"** when four remain after midnight. Those are the current
+  site's own script (`findwindow.js`), which this pass leaves alone.
+- **The Lab marks no tab in the phone bar.** About is marked on About's pages only (**already decided**: "The foot,
+  the menus and the pages, cut").
+- **Saved and Plan use about two thirds of the 1,120 px frame at 1,440 px.** A layout question, not a fault.
+
+Checked: before and after shots from `scripts/preview_redesign.py` on the build of 10 December 23:00 UTC, at both
+sizes; `node --test tests/*.cjs`.
+
+## RNLI lifeguards on a beach's page (11 December 2026)
+
+A beach's water page in England, Wales, Scotland and Northern Ireland gets a "Lifeguards" section, from the RNLI's own
+list of its lifeguard units ([DATA-SOURCES-2026-12](DATA-SOURCES-2026-12.md)). `src/dipcast/lifeguards.py`.
+
+- **The section** (**new**), after "On record for this water" and before the tide times. It leads with the answer in
+  bold: "RNLI lifeguards in season." where a unit is within 0.5 km of the sampling point, or "No RNLI lifeguards
+  listed here." with the nearest unit within 5 miles, named, with its distance in miles and a compass point
+  (**already decided**: `miles_said`, as Nearby and the tide times say it). Further than 5 miles, no section.
+- **No dates of our own** (**new**). The RNLI's list has none, so the page links the RNLI's page for the unit for the
+  dates and hours, and says lifeguards are not on duty all year. "Swim between the red and yellow flags" is the RNLI's
+  standard advice for when they are.
+- **No claim past the list** (**already decided**: "a forecast, not a water test", and Official advice). The small line
+  says council and club lifeguards are not on the RNLI's list, and that a lifeguard is not a water test. Nothing is
+  called safe.
+- **Ireland gets no section** (**new**): the RNLI runs no lifeguards in the Republic. Galway County Council's hours
+  (CC BY 4.0) are the next step there.
+- **The licence line in the section** (**new**): "Contains Open Data licensed under the GIS Open Data Licence", linked,
+  as the licence asks, and the same line in Terms' data credits. The unit's name is shown as the RNLI gives it.
+
+Checked: three pages rebuilt from the live build of 10 December (Swanpool, nearest unit Gyllyngvase; Sennen and
+Exmouth, units at the beach), at 375 px and 1,440 px in headless Chrome. Not checked: Scottish and Northern Irish
+pages by eye, Safari, a screen reader.
+
+## Wave buoy readings on a beach's page (11 December 2026)
+
+An English or Welsh beach's water page gets "Waves at the nearest buoy": the latest half hour measured at the nearest
+Cefas WaveNet buoy, when one is within 25 km. `src/dipcast/wavenet.py`; the reasons for each number are in its opening
+note and in [DATA-SOURCES-2026-12](DATA-SOURCES-2026-12.md).
+
+- **The block** (**new**), after Lifeguards and before the tide times. It leads with the figures in bold: "Waves about
+  1.3 m, every 7 seconds; sea 11.5 °C." Then the buoy by name, its distance in miles and a compass point (**already
+  decided**: `miles_said`, as the tide times and Lifeguards say it) and the half hour it measured, in UK time.
+- **The buoy's sea, not the beach's** (**new**, the rule the tide times set for a gauge: **already decided**, "Tide
+  times at the nearest gauge"). The note says a bay, a pier or a harbour can be much calmer and the shallows warmer or
+  colder, that the height is the significant wave height in plain words, that the readings are live and not fully
+  checked, and that it says nothing about whether to swim. No level, no colour, no verdict.
+- **25 km** (**new**): 66 English and Welsh sampling points, each in the buoy's own bay or channel (Poole Bay and
+  Christchurch Bay, Swansea Bay and Gower, Sefton and Wirral, Thanet, Hastings, Southwold). The next buoys out are
+  offshore stations in open sea, 38 km or more from any beach.
+- **Three hours, then nothing** (**new**). At the build, and again in the reader's browser by a two-line script, since
+  a page can wait hours for its next build. In the feed's 48 hours on 11 Dec 2026, wave height three hours on was
+  within 27% of a reading nine times in ten, and within 44% after six hours. A feed that is down shows nothing; an old
+  reading is never shown as the latest.
+- **One block** (**new**): one `<section id="waves">` holding its heading, figures, note and credit, so it can move
+  whole. **When beach pages become tiles in the app look, this should be a tile leading with the wave height**
+  ("1.3 m"), with the period, sea temperature, buoy and time as its line, and the note in its sheet (**already
+  decided**: "Every tile leads with a figure", 9 December 2026).
+- **Credit** in the block and in Terms' data credits: Cefas WaveNet, © Crown copyright, Open Government Licence v3.0,
+  as the holding's metadata asks.
+
+Checked: three pages rebuilt from the live build of 10 December with the feed read at 01:07 UTC on 11 December
+(Bournemouth Pier and Poole Bay; Formby and Liverpool Bay; Bracelet Bay and Scarweather), at 375 px and 1,440 px in
+headless Chrome; the block gone with the browser's clock moved four hours on. Not checked: Safari, a screen reader,
+a reader with scripts off (they see the reading with its time and date).
+
+## The prose pages and the Lab, checked against each other (11 December 2026)
+
+An audit of About, Accuracy, For organisations, Coverage, Terms, Privacy, Data credits, Feedback, Support, the 404
+page and the Research Lab's front page and nine exhibits, at 375 px and 1,440 px, on the site.yml build of 11
+December 01:06 UTC. Only sentences that were plainly wrong or plainly repeated changed. Terms and Privacy are not
+reworded (standing rule). The rest is in the PR's ranked list.
+
+- **Coverage names no directory and no list it no longer has** (**already decided**: "The coverage page keeps its
+  official links only", 8 December). Two sentences still said to open "Today's EA advice" under a site "in the
+  directory" and that "the list below" asks Natural Resources Wales for samples. Both are gone.
+- **About says the winter test** (**new**). "The E. coli estimate is tested on rivers in the May to September
+  sampling season only" was true until the winter backtest of 24 November (Lab exhibit 7). It now adds that a winter
+  test at river monitoring points found its chance there too low.
+- **For organisations says the Scottish trial where it lists the activities** (**new**). Its list of limits said
+  "and some in Scotland as a trial"; the paragraph under "Tools for planning a session" said England alone. The
+  paragraph stays where the 17 November audit put it.
+- **The Accuracy page's error tile no longer repeats its heading** (**new**). Since 17 November the h3 names the
+  flat forecast; the tile under it said "Read as a chance, against a flat forecast at this period's own rate" again.
+  It now gives only the second figure, against each overflow's long-run rate.
+- **The Lab's pager uses each exhibit's own title** (**new**). It said "Overflow ledger", "River tests", "Lake
+  tests" and "Algae weather", names no page used, and exhibit 1 led back to "All seven exhibits" of nine.
+- **Exhibits 2 and 6 say England** (**new**). They read the English spot lists only: 121 spots, beside the 141 the
+  home page and About count. "Every listed swim spot", "121 spots" and "of the 121 listed spots" now say "in England".
+- **The 404 page sits on the header's frame** (**new**). Its text was a 720 px column centred under a 1,120 px
+  header, 220 px right of the logo. It now uses the frame and opening the other prose pages use.
+
+Checked: the build copy with these edits applied, at 375 px and 1,440 px in headless Chrome; both test suites.
+Not checked: Safari, a screen reader, the live site.
+
+## The Lab's covers on a place's page, and exhibits 5 and 6 on it (11 December 2026)
+
+Follows "The Research Lab on a place's page, and the places on the Lab (11 December 2026)" above.
+
+- **The nine covers retaken (new).** The 320 px pictures in `lab/assets/covers/` were still the dark ones from 1 Nov and
+  25 Nov, so the route list under "Explore the evidence", the Research page and Accuracy showed a different Lab from
+  the one a click opens (light drawn covers since 8 December). All nine are retaken from the Lab front page as it is
+  now, each cover drawn square with its text hidden. How to retake them is in the Lab's README.
+- **No ink frame round a cover (new, follows 8 December).** A route's cover loses its 1 px ink border and dark fill and
+  takes the card's radius and fill, as the Lab's own covers do. The exhibit number under it is in the text face, not the
+  monospaced one (the same change #889 made on the place sheet, here on the Research and Accuracy pages too).
+- **Exhibit 5 on a place (new).** Every place the sampling-gaps export holds gets a route that leads with its own count:
+  "80 Environment Agency samples here, 2023 to 2026", "59 samples here from a local group, 2023 to 2026, none from the
+  Environment Agency", or "No lab samples held here, 2023 to 2026: one of the gaps". It opens the exhibit on that place.
+- **Exhibit 6 on a place (new).** Every place the overflow ledger traces gets a route that leads with the overflows the
+  forecast counts there and how much of their summed weight the largest carries: "The forecast counts 16 overflows
+  here; the largest carries 15% of their summed weight." One overflow reads "all of its weight rests on it". This is
+  the model's own accounting, so it says "the forecast counts", never a spill or a measurement. No national list or
+  table by company, as decided for exhibit 6.
+- **Their pages list their places (new).** Sampling gaps lists 106 places and the overflow ledger 89, with the same
+  "N places in this exhibit" block as the other exhibits, and the Lab home's saved-places list names both.
+- **Where the routes sit (already decided).** They join the place's Lab sheet or record sheet as #889 placed the other
+  exhibits; no tile of their own, since neither is a reading of the water.
+- **Exhibit 2's places from the spot lists (fix, committed on #889's branch).** #889 first took the places exhibit 2 traces from the repository's copy of
+  its index (106), but the build remakes that export from `spots.csv` and `spots-osm.csv` (118 on 10 December). It now
+  reads those lists, so twelve English places that are in the live exhibit get their link back; the 17 Scottish trial
+  places still get none.
+
+Checked: node tests and the Lab and site pytest set, and a copy of the 10 December live build with this branch's page
+code, Lab and place values, at 375 px and 1,440 px in headless Chrome. Not checked: Safari, an iPhone by eye, a screen
+reader.
+
+## A beach's page as tiles (11 December 2026)
+
+An English beach's water page (`water/<id>/`) now opens on tiles in the app look, each leading with a figure, with the
+prose and the pictures in sheets. Idea 1 in [USEFUL-IDEAS-2026-12](USEFUL-IDEAS-2026-12.md). `src/dipcast/water_tiles.py`;
+`water_pages.page` uses it for England's coast and estuaries. Wales, Scotland, Northern Ireland and the Republic keep
+the prose page for now.
+
+- **Reversing "Hairlines, not tiles"** ("The app look", 8 December) for an English beach's page. Why: that rule kept
+  tiles for a figure a reader acts on, and these pages are now mostly that: the sea's temperature, the next high
+  water, the tide's stream, the waves, the last sample. On Porthmeor at 375 px the sea temperature sat 1,434 px down
+  and the next high water 2,984 px; both now sit at 516 px, and the page is 2,979 px tall instead of 7,744
+  (measured). Tynemouth Long Sands South: 1,467 and 3,043 px before, 549 px after, 8,398 px tall before and 3,152 after.
+- **Reversing the fold** "How the past-sample, rain and overflow lines are worked out" (4 December) on these pages.
+  Each note goes into the sheet of the tile whose line it explains, as no fold sits inside a sheet (**already
+  decided**: "No folds inside a sheet", 8 December). Every line and note of the prose page is still on the page, and a
+  test holds that.
+- **The tiles, in this order** (**new**). A tile shows only when its line exists (Bournemouth Pier has no gauge in
+  reach, so no high water tile).
+  - Sea temperature: "12 °C", "Today. Modelled about 2 km off, typically within 1.6 °C." The error sits beside the
+    figure (**already decided**: "Sea temperature on an English beach", 7 December). The browser picks the reader's
+    day from the build's days. Without the sea model, the provisional estimate, "Estimated from the air, not measured."
+  - Waves at the nearest buoy: "1.3 m", "Every 7 seconds; sea 11.5 °C. At the Poole Bay buoy, 9 miles south-east, at
+    00:30 on Friday." (**already decided**: "Wave buoy readings on a beach's page" asked for this tile.) Its own
+    script still takes the tile off three hours after the reading.
+  - High water: "05:45 today", "About then at the Newlyn gauge, 8 miles south. Not this beach's time." (**already
+    decided**: "Tide times at the nearest gauge", the gauge's time and never the beach's, with "about".) The browser
+    moves on to the next high water once one has passed, and says "Passed" when the page's times have run out.
+  - The tide's stream: "0.5 mph", "Moving east now, 0.5 knots, about 2 km off." Miles an hour first, knots after
+    (**already decided**: "The tide's stream on an English beach's page", 5 December).
+  - Rain: "1.3 mm", "In the 2 days to midday on 10 Dec." (**new** as a tile).
+  - Sewage overflows: "15 of 289", "Reported a spill in the 48 hours to 23:08 on 10 Dec. 22 not reporting live." The
+    named overflows are in the sheet (**already decided**: 5 December).
+  - RNLI lifeguards: "Seasonal" where a unit is at the beach, with "Not on duty all year." on the face, else "Nearest:
+    Gyllyngvase" with its distance. Not "In season": as the tile's figure on a December page it reads as "on duty now",
+    and the prose section's next line, which says they are not, would sit in the sheet. The RNLI link and the dates are
+    in the sheet (**already decided**: "RNLI lifeguards on a beach's page").
+  - Bathing water rating: "Excellent", "2026, by the Environment Agency." Earlier years in the sheet. **New**: no
+    four-grade bar here yet, which a place's tile has (9 December). The word is the figure.
+  - Last sample: "<10 E. coli", "Per 100 ml, 22 Sep 2026. Enterococci <10." The samples chart is in the sheet. With
+    no sample the tile says "None this season", "Unavailable" or "On the profile".
+- **In view, not in a sheet** (**already decided**: official advice in view, and the expiry script of 4 December).
+  The poor-rating advice and the Environment Agency's own advice sit above the tiles. The opening paragraph is
+  unchanged.
+- **No level, no colour, no verdict** (**already decided**). "Safe" is kept out. A test refuses level words and
+  classes in the tiles.
+- **Sheets work as a place's do** (**already decided**: "The app look"): from the right at 520 px on a wide screen,
+  from the bottom under 620 px, shut by Escape, Close or a click outside, focus back to the tile, one open at a time.
+  **New**: a link to a tile (`#tide`, `#samples`) opens its sheet.
+- **Sizes** (**new**): the swimmer pages' tokens (`--radius-tile`, `--radius-big`, `--fs-fig`, `--fs-cond`,
+  `--fs-sheet`) are set on `.wt-grid`, since `page.css` must keep the classic page's token names
+  (`tests/test_design_tokens.py`). A test holds them equal to `preview.css`.
+- **Without scripts** (**new**): the tiles print open, one after another, so every line can still be read.
+- **Credits in Sources** (**new**): the Copernicus, RNLI and Cefas credits were only in sheets. Sources now carries
+  them too, so a licence's line shows without opening anything.
+- **After midnight** (#892): its day script finds the tide rows and the sea line inside the sheets, and the tiles use
+  their own attributes (`data-sea-days`, `data-today`, `data-hw`), so the two do not collide.
+
+Two faults fixed on the way (**new**):
+
+- A Welsh water's page printed the latest sample and the water temperature on one row, as the water line was joined
+  to the sample's line with a break. It is now a line of its own. The coverage page's row looks the same as before.
+- The rain line gave its day as "2026-12-10". It now says "10 Dec", as every other line does.
+
+Checked: Porthmeor and Tynemouth Long Sands South rebuilt from the live build of 10 December, and Bournemouth Pier
+with the WaveNet test readings, at 375 px and 1,440 px in headless Chrome; every sheet opened and shut by its button,
+Close, Escape and a click outside, with no script errors; #892 merged in, with the clock at 23:30 and 09:00
+UTC, the rows and the sea line following the reader's day. `tests/test_water_tiles.py` and the water page tests. Not
+checked: Safari, an iPhone by eye, a screen reader, a page with advice in force (none is issued in December).
+
+## Bus and train: the nearest bus stop and station (11 December 2026)
+
+A forecast place's page gets a "Bus and train" tile after The place: the nearest bus stop and railway station, from
+NaPTAN, the Department for Transport's list of every stop (Open Government Licence v3.0). Code:
+`scripts/make_getting_there.py` (cuts `data/raw/getting_there.json` once), `src/dipcast/getting_there.py` (into the
+place's own file), `preview/app.js` (`getThereSaid`, `getThereHtml`).
+
+What was already decided, and how this fits it:
+
+- **The practical guide's "Bus and train" topic** (**already decided**, "Bus and train", 30 October 2026, in the guide
+  section above): facts from an operator's or a council's own page, shown in The place under "Getting there and getting
+  in". They stay there. This tile does not repeat them; where a guide has them, its sheet says how many and where
+  (**new**). A guide's note says a bus runs; NaPTAN says only that a stop exists.
+- **The arrival guide** (prototype, `?arrive=1`, docs/ARRIVAL-GUIDE-2026-10.md) keeps "Getting there" as its first step
+  from the guide's facts. Not changed.
+- **The tile's name is "Bus and train"** (**already decided**, the guide topic's label, "Bus and train", 30 October
+  2026). The first draft called it "Getting there", but The place's tile just above already reads "Getting there and
+  getting in", so two neighbouring tiles said the same words. The tile and its sheet use the topic's own label. When no
+  stop is near, its face reads "Nearest bus stop or station: None near", so the label does not repeat the heading.
+- **A place's tiles lead with a figure** (**already decided**, "Every tile leads with a figure", 9 December 2026).
+
+New:
+
+- **The face**: "Nearest bus stop", the distance as the figure ("70 m", "1.3 miles"), then the stop and its place and
+  the nearest station: "Red Lion Hotel, Burnsall. Station 6.8 miles: Skipton." No bus stop within 3 km: the station
+  leads. Neither: "None near", with both reaches. Under a mile in metres to the nearest 10; from a mile, miles (one
+  decimal under 10), as the site says distances elsewhere.
+- **The sheet**: up to three bus stops (one per name: a road's two sides share one) and two stations, each with its
+  distance and an "On a map" link (OpenStreetMap, as the guide's facts have). A stop's direction is said where NaPTAN
+  gives one ("southbound"); "opp", "o/s" and "adj" are left out, since they need a landmark the list does not give.
+  Then: "A stop here is one that exists, not a bus or train that runs: check the times with Traveline (Traveline
+  Scotland in Scotland) or the operator before you go. A straight line is not a route: the way may cross private land,
+  a river or a road with no path." And the credit.
+- **Which stops**: active only. Bus: on-street stops and bus station bays, not flexible zones or hail-and-ride
+  sections. Rail: station entrances. Heritage railways' stations are in NaPTAN too and are not told apart.
+- **The reaches**: bus stops within 3 km (about 40 minutes' walk; 136 of 141 places have one, the other five are 3.3
+  to 6.1 km out), stations within 25 km (137 of 141; the other four 25.4 to 36.5 km). The reasons are in the script's
+  opening note.
+- **Distances are straight lines** from where the place is marked, said in the sheet's first line. Windermere's
+  Lakeside YMCA shows Windermere station 6.0 miles off, across the lake: the caveat is the answer to that.
+- **Not in the list every view loads**: in the place's own file, so the home list does not grow.
+
+Checked: Burnsall, Windermere Lakeside YMCA, Port Meadow and Dores (Loch Ness) at 375 px and 1,440 px, tile and sheet,
+on the preview server with the live build's data of 10 December and the stops added to each place's file; no console
+errors. `tests/site_preview_getting_there.test.cjs`, `tests/test_getting_there.py`. Not checked: Safari, a screen
+reader, a place with transport notes in its guide by eye (the test holds the pointer's words).
+
+## Every water's page as tiles (11 December 2026)
+
+The water pages of Wales, Scotland, Northern Ireland and the Republic of Ireland are now tiles, as England's are since
+"A beach's page as tiles" (11 December 2026). Each is built from its own directory's lines (`water_pages.lines`),
+sorted by what each line says (`water_tiles.split`). No line is added that the prose page did not have, and every
+line and note of the prose page is still on the page (a test checks each water in the fixture).
+
+- **The opening is the prose page's, word for word** (**already decided**: "A page for each bathing water outside
+  the forecast", 4 December). "Bathing water in Wales · not forecast by SwimSignal" (or "Monitored water" for the
+  Republic's other monitored waters), the paragraph saying none of it is a forecast or a test of today's water, and
+  the official page as a link. Each directory's data stays official information, never part of a SwimSignal
+  forecast, as Terms says.
+- **Official advice stays in view, above the tiles** (**already decided**: "A beach's page as tiles"). Wales: "Current
+  NRW forecast: open the profile", and what a Poor rating means. Scotland: "Signs, samples and current advice: on
+  SEPA's page". Northern Ireland: DAERA's advice against bathing and its advice for the season. The Republic: a
+  restriction in force, and the line saying when the EPA's list of restrictions was read.
+- **The tiles** (**new**), each shown only when its line exists, in England's order:
+  - Wales: water temperature, waves, high water, the tide's stream, rain, lifeguards, the rating ("Excellent",
+    "2026, by Natural Resources Wales."), the last sample ("<10 E. coli", "Per 100 ml, 17 Sep 2026. Enterococci <10.").
+  - Scotland: water temperature, high water, the tide's stream, rain, lifeguards, the rating ("Poor", "2026, by
+    SEPA."; unrated: "Not rated", "Unclassified by SEPA in 2025."). No sample tile: SEPA's list holds no samples, and
+    the line in view sends the reader to SEPA's page for them.
+  - Northern Ireland: water temperature, high water, the tide's stream, rain, lifeguards, and "Water quality" led by
+    DAERA's indicator ("Excellent", "Sampled 19 Oct 2026, by DAERA."). No rating tile: DAERA lists an indicator,
+    not a rating. Where the indicator is advice against bathing, the line is in view and the tile leads with DAERA's
+    words.
+  - The Republic: water temperature, high water, the tide's stream, rain, the rating ("Excellent", "2025, by the
+    EPA."; another monitored water: "Not rated", "Not a designated bathing water."), the last sample, with "out of
+    season" on its line when it was. No lifeguards tile (**already decided**: "RNLI lifeguards on a beach's page", the
+    RNLI runs none there).
+- **Water temperature** (**already decided**: "Water temperature", the provisional estimate). Outside England's
+  coast there is no sea model, so the tile leads with the estimate and says "Estimated from the air, not measured."
+  The line with its typical error is in the sheet.
+- **Lifeguards say "Seasonal"** with "Not on duty all year." on the face, in every nation (**already decided**: the
+  change to "A beach's page as tiles" on #899).
+- **Notes go with the tile they explain** (**already decided**: "No folds inside a sheet", 8 December). Wales's and
+  the Republic's dated notes on samples, and DAERA's on its indicator, are in the last sample's sheet. SEPA's is in
+  the rating's.
+- **Irish times** (**new**). The page's script works in UK time. Irish time is the same all year, so the next high
+  water and the stream are right on an Irish page.
+- **Small pages** (**new**). From the build of 10 December: England 5 to 8 tiles a page, Wales 2 to 7, Scotland 1 to
+  6, the Republic 2 to 6, Northern Ireland 1 to 5. Two pages have one tile: Rea's Wood (Lough Neagh, DAERA's advice
+  against bathing in view) and Achmelvich (a rating only). That is all those pages had as prose.
+
+A fault fixed on the way (**new**): Scotland's row printed the pointer to SEPA's page, the water temperature and the
+rain as one row, the fault found in Wales on 11 December. Each is now a line of its own. The coverage page looks the
+same.
+
+Checked: all 906 pages written from the live build of 10 December with no failure. In headless Chrome at 375 px and
+1,440 px, Rhossili, Watch House Bay (Poor), Llandeilo Swing Bridge (river), Kinghorn (Harbour Beach) (Poor), Ayr
+(South Beach), Portrush Mill (West Strand), Rea's Wood, Dun Laoghaire Baths (restricted) and Salthill Beach: every
+tile opened and shut, focus went back to its button, no sideways scroll and no script errors. Not checked: Safari, an
+iPhone by eye, a screen reader, a Welsh page with waves on live buoy readings.
+
+- **The air estimate keeps its caveat on the face** (**new**, overnight review). Where a water has no sea-model
+  figure, the Water temperature tile leads with the air-curve estimate. Its face now ends with the line's own
+  "Provisional: ..." clause, "not yet checked in these months" or the tested error, as the prose line does. Without it
+  a December figure no test has checked (Dun Laoghaire, "13 °C") stood as the headline with no caveat.
+
+
+## The Lab's openings stop moving the page, and two counts explained (11 December 2026)
+
+Follows "The prose pages and the Lab, checked against each other" (11 December 2026), which listed these three.
+
+- **Nothing under an exhibit's answer moves when the answer arrives** (**new**). Each exhibit writes its opening
+  (the answer, the lines under it, the picture) from its data after the page has drawn. At 1,440 px that pushed the
+  lines under the answer, and every section after the opening, 200 to 450 px down: a layout shift (CLS) of 0.18 to
+  0.67 on eight of ten exhibits. On a phone the sections start below the screen, so nothing visible moved. Now
+  lab.css keeps those parts laid out but hidden until `LAB.answer` or `LAB.failed` marks the page ready, and they
+  then appear in place. If no script runs, a 4 s animation shows them anyway. The front page has no answer and is
+  unchanged. Exhibits 6 and 7 drew their opening's map after the answer, which grew the opening again. They now
+  fetch the map's outline with their file, so both are drawn in one pass. Rendering the openings in the build was
+  the other way. It was not chosen because each answer is worked out by the page's own script from its data file,
+  and the build would need to run ten exhibits' scripts in Node.
+- **Exhibit 3 says why it counts 1,537 samples at 32 bathing waters** (**new**). The Accuracy and Method pages give
+  the site's model as fitted on 1,502 samples at 31 (`data/processed/ecoli_model.json`). Both are right. Exhibit 3's
+  estimates are the concentration study's rebuild from the files as they stood on 30 October 2026, which held more
+  samples (`docs/CONCENTRATION-STUDY-2026-11.md`, "The study rows", where the cause, a larger archived-rain cache, is
+  marked inferred). The opening now says so in one sentence. A test checks its two figures against the model file.
+- **Exhibit 1 says which sites have no reading** (**new**). The opening counts 2,097 clear readings at 49 sites. The
+  picker counted 55 sites on 48 water bodies. The six others are too small for the satellite's 20 m pixels
+  (`coverage.too_small`), and the picker now says "6 too small for a reading".
+## A place's day as text for a group chat (11 December 2026)
+
+Idea 4 in docs/USEFUL-IDEAS-2026-12.md: most swims are arranged in a WhatsApp or Messenger group, and an organiser
+pastes one line more often than a picture.
+
+- **The button (new).** "Copy as text" sits after "Share as a picture" under the answer (already decided there, "Ported:
+  a place as a picture to share", 25 November). On a phone with a share sheet it reads "Share as text" and opens the
+  sheet with the text alone; the text ends with the place's page for the day, so no second link is passed. Elsewhere it
+  copies to the clipboard, the button reads "Copied" for a moment, and a line under the buttons says "Copied. Paste it
+  into the group chat:" with the text. Not on a point tapped on the map, as for the picture.
+- **Where it says what it did (new, differs from the picture).** The picture says so in the line under the place's
+  name. That line is a screen above the buttons on a phone, so the copied note sits under the buttons instead.
+- **What it says (new).** `chatTextOf` in model.js, from the page's own `answer()` for the day picked, so text and page
+  cannot disagree: "River Wharfe, Burnsall, Sat 12 Dec: Moderate risk from sewage spills (SwimSignal forecast, not a
+  water test). High 8°, wind 21 km/h, light 08:17 to 15:44." then the link. The level is the page's headline, so it
+  always carries "risk". The caveat is said once.
+- **Only figures the page shows that day (already decided: the page and its picture agree).** The weather line only
+  where the day has weather. The water temperature only where the page gives one (today, measured or estimated).
+  No rain, scores or E. coli figures.
+- **Official advice first (already decided, the picture's order).** "Official: EA advice against bathing (harmful
+  algae) · since 19 Jun · ... Follow it first. SwimSignal: ... (a forecast, not a water test)." in the compact form the
+  lists use (`eaTodayBrief`, `eaTodayFirst`).
+- **No monitored overflow (already decided, never low).** "No monitored overflow found upstream, so no sewage spill
+  level here". A standing level keeps its reason: "High risk, rated poor". A day with no forecast says "No forecast
+  for this day".
+
+Checked: node tests in local time and TZ=UTC, the preview pytest set, and a copy of the 10 December live build with
+this branch's page at 375 px and 1,440 px in headless Chrome, with the button clicked (clipboard stubbed). Not
+checked: a real phone's share sheet, WhatsApp's own preview of the link, Safari, a screen reader.
+
+## Toilets and car parks from OpenStreetMap (11 December 2026)
+
+Rank 5 in [DATA-SOURCES-2026-12](DATA-SOURCES-2026-12.md): public toilets and car parks within 1 km of each forecast
+place and each bathing water. Code: `scripts/make_amenities.py` (cuts `data/raw/amenities.json` once, through the
+Overpass API), `src/dipcast/amenities.py`, `water_tiles.amenities_tile`, and `preview/app.js` (`amenitiesSaid`,
+`amenitiesHtml`).
+
+- **A "Toilets and parking" tile** (**new**). On a place's page it follows "Bus and train"; on a beach's page it follows
+  RNLI lifeguards. The nearest toilets lead, then the nearest car park: "Toilets 200 m", "Car park 350 m: Burnsall
+  Village Hall. As mapped, not checked." With no toilets mapped, the car park leads and the line says none are mapped.
+  Nothing mapped within 1 km: no tile, since a gap on the map is not a gap on the ground.
+- **Every tile leads with a figure** (**already decided**, "Every tile leads with a figure", 9 December 2026).
+  Distances are said as on "Bus and train" (**already decided**, 11 December 2026): metres to the nearest 10.
+- **The practical guide comes first** (**already decided**, the guide's one rule: say who says so). Where the guide
+  has a verified parking or toilet note, there is no tile. The guide's notes stay first in The place, and the mapped
+  ones follow under the same heading as "Also mapped nearby", with a map link and the credit. They are not counted
+  as the guide's notes. A swimmer's unchecked suggestion does not count as a verified note.
+- **The sheet** (**new**): each toilet and car park with its distance, what the map says of it (free, pay or a charge,
+  wheelchair accessible, seasonal), and an "On a map" link (OpenStreetMap, as the guide's facts and "Bus and train"
+  have). Then: "A mapped toilet may be closed in winter, or gone, and a car park may charge or close: check before you
+  rely on one. A straight line is not a route." Then "© OpenStreetMap contributors, ODbL".
+- **What counts** (**new**): amenity=toilets and amenity=parking with access unset, yes, public or permissive. Private,
+  customers-only, permit and residents' ones are left out. Lay-bys, roadside bays and garages are not car parks. Two
+  within 60 m count once (a car park drawn in parts).
+- **Licence** (**new**, following `spots-osm.csv`): the extract is a database derived from OpenStreetMap, so it is
+  under the ODbL. Its own header says so, `LICENSE-DATA.md` has a section for it, and a place's file carries the
+  credit and licence beside the field. The terms page's "Data sources and credits" has one new line. A beach page's
+  Sources carries the credit too, so it shows without opening the sheet.
+- **No request in the build** (**already decided** for the public Overpass servers in DATA-SOURCES: their policy
+  discourages serving a site from them). The build reads the committed file. Rerun the script when places are added,
+  and once a year.
+
+Coverage, from the cut of 11 December 2026 (3,714 toilets and car parks kept, 415 kB): 124 of 141 places have a toilet
+or car park within 1 km (93 toilets, 121 car parks), and 873 of 906 waters (734 toilets, 861 car parks). The file was
+made again from Geofabrik's extracts on 12 December, with lay-bys left out as this section says: 122 of 141 places
+(93 toilets, 119 car parks) and 872 of 906 waters (734 toilets, 859 car parks) ("Getting in for every place and
+water, from OpenStreetMap's extracts").
+
+Checked: `tests/test_amenities.py` (including the committed file's licence header) and
+`tests/site_preview_amenities.test.cjs`. Not checked yet: screenshots at 375 px, Safari, a screen reader.
+
+## A place's search by word starts, and a place with no photo at full width (11 December 2026)
+
+- **Search matches the start of a word** (**new**). Each word typed must start a word of a place's name, river or
+  area (`findSpots`), or of a water's name (`findWaters`). Before, any part of a word counted: "Chester" listed
+  Grantchester Meadows beside Sandy Lane, Chester. "Wharf" still finds the Wharfe, and "devils" now finds Devil's
+  Bridge (an apostrophe no longer counts).
+- **A town's whole name matches whole words** (**new**). When what is typed is exactly a town's name (`townNamed`,
+  the same test as `findTowns`' exact hit), a place must hold each word whole. "York" listed eight Yorkshire places
+  above the places near York; it now lists none, then the places near York. "Yorkshire" still lists them. Until the
+  towns file has been read, the search uses word starts.
+- **A place with no photo puts its conditions beside the answer** from 960 px (**new**; the one 720 px column was
+  set with the app look, 8 December, without a reason recorded for leaving the frame's right side empty). The
+  conditions take the photo's 480 px column. With a photo, and on a phone, nothing changes (the shots of Ilkley at
+  1,440 px and Neidpath at 375 px are identical before and after).
+
+Checked on a copy of the live build of 10 December 23:08 with this branch's `preview/` files: Neidpath and Balmaha at
+1,440 px, Ilkley at 1,440 px, Neidpath at 375 px, and "York" and "Chester" typed in the search at 375 px; and the
+search over every place and water in that build ("Wharf", "Ilkley", "loch ness", "Windermere", "Tweed",
+"Grantchester" find what they found before).
+
+## The days near a town, on Plan and an area (11 December 2026)
+
+Idea 6 in [USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md). The tile from "The days near a town (11 December 2026)" now shows on
+Plan and on an area's page as well. `daysNearHtml` in `preview/app.js` takes options; the counting is still the one
+`P.daysNear` in `model.js`.
+
+- **On Plan, over the list** (**new**). It counts the places within the plan's distance of its start, of the kind of
+  water chosen. Its name says which: "Within 20 miles of Ambleside", "Lakes within 20 miles of Ambleside", "At any
+  distance from Ambleside". A day's name opens Plan on that day, as Plan's own day strip does. A place's name opens the
+  place on that day. Ambleside at 20 miles on the build of 10 December: "Saturday, 13 of 26 places at low risk, more
+  than any other day".
+- **It replaces Plan's better-day line** (**reversing** the line from "Plan a swim (3 October 2026)" and the live plan's
+  rules, `betterDay` in `plan.js`). That line said "More of these are at low risk Saturday: 15, against 11 today. Show
+  Saturday", and only when another day had at least two more, and a quarter more. The tile answers the same question
+  ("is another day better for these places?") on every day at once, with the count each day and the nearest place.
+  Two answers to one question, one above the other, would disagree whenever the margin rule hid the line. `betterDay`
+  stays in `plan.js` for the live plan; the preview no longer draws it. Its counts differ a little from the tile's:
+  `betterDay` leaves out places under official advice and ones with no daily forecast; the tile counts them in its
+  "of 26" and never counts them as low, the same rule as the home page's tile (**already decided**, "What counts as
+  low" in the 11 December section).
+- **On an area's page, over its waters**, titled "In Yorkshire" (**new**). It counts that area's places only, every one
+  of them. It gives no distances: the area has no start, and a distance from its middle would mean nothing to a reader.
+  Each day names one place at low risk, the one nearest the middle of the area, with its weather there. A day's name
+  shows the area on that day. The area's own count under its name stays ("14 places · 0 at low risk today"); the tile
+  is the five days, the count is the day shown.
+- **The reach.** Plan's distance as chosen; "Any distance" and an area have no limit, so the tile never names a place
+  farther out (**already decided**: "Where the reach is already 40 miles, nothing more is said").
+- **Not changed:** the tile's look, its words, the bar, and what counts as low, all as decided on 11 December.
+
+**Checked** on a copy of the live build of 10 December, 23:08, in headless Chrome at 375 x 812 and 1,440 x 900: Plan
+from Ambleside at 20 miles, all waters, and the Yorkshire area. No page was wider than the screen and there were no
+console errors. `tests/site_preview_days_near_plan_area.test.cjs` draws both with the page's own code (via `PVBuilt`):
+the counts, the kind of water, "Any distance", no distances on an area, the day links, the better-day line gone, and one
+`P.daysNear`. **Not checked:** Safari or an iPhone by eye, a screen reader, a plan started from "where I am".
+
+## Add to calendar on a place's page (11 December 2026)
+
+Ideas 12 and 13 in docs/USEFUL-IDEAS-2026-12.md. Twelve is built; thirteen waits on a privacy notice change.
+
+- **"Add to calendar" (new).** After "Share as a picture" and "Copy as text" under the answer, as the outing has it
+  beside its share actions. It makes the outing's own file (`outing.js`, `outingIcs`, on spotdate.js's lines) for the
+  day shown, in this browser, sent nowhere: a whole-day event "Swim: <place>", the outing's line "Check SwimSignal and
+  any official notice before you go.", the place's page for that day, and the guide's confirmed parking and getting-in
+  facts once the place's own file has come. There is no plan, so no "Your plan" line (`plan: null`). What it did is
+  said in the line under the buttons, as "Copy as text" does.
+- **No level in the file (already decided).** "the calendar file with no level in it" ("Ported: the outing", 24
+  November, from 2 November), and the test that pins it. A level in a calendar is read days later, when it is out of
+  date. The brief for this change asked for the level word and "A forecast, not a water test."; the recorded decision
+  stands, and the note under the buttons says why. The outing's file has no light times, so neither does this.
+- **"Changed since yesterday" on any place (not built; waits on Ethan).** `since.js` keeps a note only for saved places
+  (`writeSeen` drops every other id, and `lookedAt` notes only saved ones). A line on any place's page needs a note for
+  places opened but not saved, which is new storage on the device. privacy.html says the note is kept "for each saved
+  spot", so it would no longer be true. The paragraph it would need, replacing the one that begins "So that a saved
+  spot's card can say":
+
+  > So that a place's page, and a saved place's card, can say what has changed since you last looked, your browser
+  > keeps a note of what a place showed you when you last looked: its level, each day's level and what it rested on,
+  > how many overflows upstream were discharging, its Environment Agency rating, any official notice it showed and
+  > whether its reviewer marked it as restricting swimming, which forecast that was and when you looked. It keeps a
+  > note for each saved place, and for the 30 other places you opened most recently; when you open another, the
+  > oldest of those is dropped. The notes are kept in your browser's local storage and sent nowhere. A saved place's
+  > note is removed when you remove the place, and clearing this site's data removes them all.
+
+  The current paragraph also leaves out the per-day figures a note has held since 30 October (`seenInputs`: each
+  day's level and cause, rain, spill score and expected spills, and the latest sample and algae check dates). The
+  wording above names them in short as "each day's level and what it rested on".
+- **The line it would show (proposed).** "Saturday was moderate risk when you looked on Wednesday, now low risk", from
+  the day's level in the two notes (`whyDay`), on the day shown, only where both notes have that day and the newer
+  forecast is newer. Nothing on a first visit.
+
+Checked: node tests in local time and TZ=UTC, pytest test_design_tokens and test_site_pages, and a copy of the 10
+December live build with this branch's page at 375 px and 1,440 px in headless Chrome, with the button clicked (the
+download caught in the page). Not checked: the file opened in Apple, Google or Outlook calendars, Safari.
+
+## Tide times at the nearest gauge, five days (11 December 2026)
+
+USEFUL-IDEAS idea 8. A beach's tide times now run for the build's day and the four after it, not two days.
+
+- **Five days** (**reversing** the two days in "Tide times at the nearest gauge", 8 December 2026). Why: those two
+  days were all that had been checked. The check is now done ([TIDE-TIMES](TIDE-TIMES-2026-12.md), "Days 3 to 5,
+  11 December 2026"). On tide-v2's unseen days, every one of the 47 named gauges passes high water at leads 0 to 4,
+  and every one of the 46 that show low water passes it. The median error is 6.1 minutes on the build's day and
+  5.8 minutes four days on. On the fresh days 5 to 9 December 2026, pooled, every day was inside the bar. The times
+  are an astronomical sum with no issue time in it, so a later day is the same calculation as today.
+- **Unchanged** (**already decided**, 8 December): the gauge named by name and distance, "These are the gauge's times,
+  not this beach's", "Not this beach's time" on the High water tile, the gauge's own error in the note, the
+  withholding within 15 km, low water only where it passed, local time rounded to 5 minutes with "about".
+- **The hidden next day** (**already decided**, 11 December, `water_pages.DAY_SCRIPT`): the page now writes six rows
+  and shows five. After midnight the script drops the passed day and shows the sixth. The High water tile's next high
+  water is picked from all six days.
+
+**Checked:** `tests/test_tide_gauge.py` covers the six days, five shown and one hidden, and checks that a day's times
+do not depend on the day they are worked out. A second test holds `docs/tide-times/leads.json` to the bar at every
+lead. The water page and tile tests pass. Sandwich Bay (tiles, Dover gauge) and An Trá Mór (Irish prose page, Galway
+Port gauge) were rebuilt from the live build of 10 December and seen at 375 px and 1,440 px in headless Chrome, with
+the clock at 23:10, 23:30 and 09:00 UTC and on 15 December at 16:00. Before midnight the sheet shows Thursday to
+Monday with Tuesday hidden. At 09:00 Thursday has gone and Tuesday shows. On the 15th only Tuesday is left and the
+tile says Passed. The tile read "00:00 tomorrow" at 23:30 and "12:15 today" at 09:00. No script errors, no sideways
+scroll. **Not checked:** Safari, an iPhone by eye, a screen reader.
+
+## The Research Lab on a river place's page, and why not on a beach's (11 December 2026)
+
+Follows "The Research Lab on a place's page, and the places on the Lab" and "The Lab's covers on a place's page" above
+(lakes, #889 and #894). The ask: a tile wherever an exhibit holds this place's own result, leading with it; nothing
+where none does.
+
+Which exhibits hold a result for which pages, read from their files on 11 December:
+
+| Exhibit | Per-place result | Beach water pages | River places |
+|---|---|---|---|
+| 1 The lake from space, 8 Lake tests, 9 Warm weeks and algae | lakes only | none | none |
+| 2 Where the pollution goes | the paths traced, by spot | none (no beach is a spot) | a route in the sheet; the count is already the Upstream tile's |
+| 3 How good the forecasts are | hits, misses and false alarms on past samples, 32 inland bathing waters (20 rivers) | none: no beach among them, and no inland bathing water has a water page | the tile's lead, where a sample here was over 900 (18 places) |
+| 4 Catchment workspace | Windermere and Ilkley | none | a route |
+| 5 Sampling gaps | samples held, 72 river and 37 lake spots | none | the lead where exhibit 3 has none (54) |
+| 6 The overflow ledger | weights, 84 river and 37 lake spots | none | the lead where neither has (8) |
+| 7 A river's bad days (summer and winter tests) | by EA sampling point, not by place | none | none: no point is joined to a place in the build |
+
+The coastal rain test, the tide stream, the sea temperature and the sample viewer are not Lab exhibits; they are the
+beach page's own tiles already (`water_tiles.py`). So no beach page changes, and no "see the Lab" link is added there.
+
+- **A river place's tile (new; reverses part of #889).** #889 kept a river's exhibits in the record's sheet, since
+  only lakes had a reading the page did not show. Exhibits 3, 5 and 6 now give a river place a figure of its own, so
+  80 of the 93 listed river places get the "Research Lab" tile, with "Explore the evidence" as its sheet, as lakes do.
+  The other 13 keep the routes in the record.
+- **Its face, one plain line of what was checked here (new).** Exhibit 3 first: "Forecast checked here, 9 of 17
+  flagged. Of 17 past samples over 900 E. coli here, the estimate rebuilt afterwards would have flagged 9 and missed
+  8." and smaller: "11 false alarms in 40 samples under 900. A test of the estimate on past days, not of today's
+  water." Misses are said as plainly as hits, as the exhibit does. Else exhibit 5: "Lab samples here, 80. Environment
+  Agency samples taken here, 2023 to 2026", or "None ... This place is one of the gaps the Research Lab maps." Else
+  exhibit 6: the overflows the forecast counts, "The model's own accounting, not a measurement."
+- **From the build, not recomputed (already decided, the Lab's rule).** `attach_lab_links` now copies exhibit 3's own
+  per-site counts into `samples` ([samples, over 900, flagged, missed, false alarms]). Nothing is worked out again.
+- **Wording (already decided, "Research Lab").** Rebuilt afterwards is never called the forecast issued; nothing says
+  safe, clean or clear; no score or Brier figure on a swimmer's page.
+
+Checked: node tests with TZ=UTC; pytest lab_build, water_tiles, water_pages, design_tokens, site_pages,
+preview_site, page_only; a copy of the 10 December live build with this branch's page and the place files' Lab values
+remade, at 375 px and 1,440 px: Ilkley (exhibit 3 lead), Burnsall (exhibit 5, none held), and two beaches unchanged.
+Not checked: Safari, a screen reader.
+
+## A river from the top down (11 December 2026)
+
+Idea 9 in [USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md), for paddlers choosing a stretch. A river place's page gets a tile after
+Elsewhere, "River Wharfe from the top down". Code: `riverStretch` in `preview/model.js`, and `riverSaid` and
+`riverHtml` in `preview/app.js`.
+
+- **Which places** (**already decided** rules, reused). The places on the same river are picked by outing.js's rule
+  for calling a plan's backup "same river" (both river places on a river of one name; "How an outing's backup is
+  joined to its spot", 30 October 2026). That rule is now one function, `outingSameRiver`, used by both. Of those places,
+  the tile keeps the ones the build's `downstream` lists link to this place, through each other. So a different
+  River Wharfe or River Wye elsewhere is never mixed in.
+- **The order** (**already decided**: the area page's, "from the top of the river down where each place's
+  `downstream` list links the next", from `waters` in `model.js`). Nothing is reordered here. Where those lists do not
+  put the places in one line (two arms below one place), there is no tile, because there is no top-down order to show.
+- **No tile under three places** (**new**). A place the lists do not link to the others is named in the sheet's foot
+  ("Not in this order, because the route data does not link it to these: River Wharfe, Burnsall"). That place's own
+  page has no tile. On the 10 December build Burnsall's list is empty and no other place lists it. On the Thames the
+  same is true of Ham and Kingston, Wolvercote Mill Stream, Buscot Weir and Hurley. Fixing that is a build question,
+  not a page one.
+- **The face** (**already decided**: "Every tile leads with a figure", and the days-near tile's wording, "The days near
+  a town", 11 December). It reads "Most at low risk", then the day with the most of these places at low risk as the
+  figure, then "2 of 6 places on the Wharfe at low risk, more than any other day". Tied days are named after "also".
+  With none at low risk on any day: "Down the river", "None at low risk", "of 6 places on the Wharfe, on any of the next
+  4 days". It is a count, never "best".
+- **The sheet** (**new**). A table with a row for each place from the top down and a column for each day. Each cell has
+  the day strip's short word ("Low", "Moderate", "Very high"; "No level" for a place with no monitored overflow
+  upstream) over a bar in its level's colour. For a screen reader the cell reads the full words, "Saturday 12 December:
+  low risk". This place's row is tinted and says "this place"; the day the page shows is underlined. A day's name sets
+  the page's day, as the day tabs do. A place's name opens it on the day shown. On a phone the table scrolls sideways
+  inside the sheet, with the names held at the left.
+- **What a row is** (**new** words, the outing's stretch note in substance, `outingStretch`): "Each row is the forecast
+  at that place, not along the water between them. Just below an overflow that is spilling, the water between two
+  places can be worse than at either one." Then "Low risk is the forecast for sewage pollution, not a safety check."
+- **Not built:** the overflows between two places. The outing's paddle finish already has them (`stretches.py`, Plan),
+  and this tile does not repeat them.
+
+On the build of 10 December, 23:08:
+- Wharfe from Bolton Abbey: Linton Falls, Appletreewick, Bolton Abbey, Ilkley, Greenholme, Wilderness Carpark. Saturday
+  is the figure, "2 of 6 places on the Wharfe at low risk".
+- Thames from Port Meadow: Lechlade, Port Meadow, Long Bridges, Clifton Hampden, Wallingford, Pangbourne, Henley.
+  Saturday is the figure, "7 of 7 ... also Sunday and Monday". Four Thames places are named as not linked.
+
+**Checked** on a copy of the 10 December live build, in headless Chrome at 375 x 812 and 1,440 x 900: Bolton Abbey and
+Port Meadow, tile and sheet; Burnsall has no tile. No page was wider than the screen and there were no console errors.
+`tests/site_preview_river_stretch.test.cjs` draws the page with `PVBuilt.place`. It checks the face, the empty week, the
+order, the cells and their words, that another catchment's river of the same name and a lake are left out, that there
+is no tile under three places, unlinked, or for a fork, and that the river rule is outing.js's. **Not checked:** Safari
+or an iPhone by eye, a screen reader reading the table, and how it looks on a river with ten or more linked places
+(none has that many yet).
+
+## A river's order keeps places traced from a main channel (11 December 2026)
+
+#901 found river places with no `downstream` list, so an area's page could not put their river in order: Burnsall on
+the Wharfe, and Buscot Weir, Henley, Hurley, Wolvercote Mill Stream and Ham and Kingston on the Thames.
+
+- **Why they dropped out (diagnosis).** `downstream` is a paddle's finishes (`stretches.py`, Swim Together S4). It
+  leaves out every spot whose pin `locate_pin` moved from a side channel to the main river (`adopted_main_channel`).
+  That is Ethan's rule of 29 October for a paddle's two ends ("keep refusing them", docs/SWIM-TOGETHER-2026-10.md).
+  Burnsall, Buscot Weir, Hurley and Wolvercote Mill Stream are such pins. Henley had nothing to list because the next
+  place down, Hurley, was one. Ham and Kingston is different: no listed place on the Thames is within the 60 km the
+  forecast traces (with an 80 km cap it would join), so it stays out on purpose.
+- **The fix (new).** The build walks the same routes once and writes two lists. `downstream` and `stretches` are as
+  before, for a paddle. `river_below` ([[id, km]] in the lite file) has every listed river place below within 50 km,
+  any pin, with a moved pin standing where the forecast traces from. It is for order only: an area's places from the
+  top of the river down ("A redesign kept as a preview", 24 November, which named `downstream` for this; now
+  `river_below`), and the places among the overflows on a place's Upstream list and "Downstream of here". No hand-made
+  links.
+- **A paddle is unchanged (already decided, 29 October).** No finish is offered to or from a moved pin. Rebuilt with
+  the old code and the new from the same inputs, all 93 river places' `downstream` and `stretches` are identical.
+- **The forecast is unchanged.** Nothing in placement, tracing or the overflow table changed. The forecast's upstream
+  overflow set, the spill counts and `above` (overflows both ends count) are read, not written.
+- **A moved pin's km (new).** It is measured from where the forecast traces, the arm's head or the nearest main
+  channel, as the forecast's km to each overflow already is. It can differ from the pin by the arm's length.
+
+Counts, on the 93 river places in the 10 December live build: 62 had no list of their own and 47 were in no link at
+all (neither listing nor listed). With `river_below`: 55 and 37. Joined: Burnsall, Buscot Weir, Hurley, Wolvercote
+Mill Stream, three more bathing waters (`bw-ukh1401-11051`, `bw-ukj3308-19001`, `bw-ukk1500-19002`), Great Ouse at
+Houghton and Overcote, and Stour at Dedham. A cap of 60 km instead of 50 joins none more. The 37 left are mostly one
+listed place on their river.
+
+Checked: `tests/test_stretches.py` (a moved pin in order, in no paddle), `tests/test_spot_links.py`,
+`tests/test_placement.py`, the page and preview pytest sets, node tests with TZ=UTC. The counts were made with the
+branch's code on the shared network and overflow table, copied to a scratch root, their fingerprints the same before
+and after. Not checked: a full build, and the area pages in a browser. #901's river tile reads `downstream` and will
+need `riverBelow` once both are in.
+
+## The water temperature on the next four days (11 December 2026)
+
+Idea 5 in docs/USEFUL-IDEAS-2026-12.md, for rivers from October to December only. The evidence is #902
+([WATER-TEMP-DAYS-2026-12](WATER-TEMP-DAYS-2026-12.md)): the river estimate for each of the next four days, on the air
+forecast as it was issued, was within 2.3 to 2.4 °C 9 times in 10 from 1 October to 10 December 2026, data that played
+no part in the method, and closer than repeating today's figure.
+
+- **Reversing "today only" at river places, October to December.** The estimate was today's alone (#492; restated in
+  "The days near a town", 11 December). Why: #902 tested the days ahead and they held. A river place's Conditions for
+  a later day now include the water, as they include rain and air. Lakes, May to September and January to April keep
+  today only: lakes had too few readings, summer missed the bar, January to April was not tested (read about mid-May
+  2027).
+- **The line (new, needs Ethan).** In the day's Conditions: "Water", "About 7 °C", and under it "A provisional
+  estimate: give or take 3 °C, 9 times in 10, in a test on October to December 2026." Whole degrees, "About" and "A
+  provisional estimate", as today's line (**already decided**, #492), with the test said the way today's says its own.
+  The heading already names the day ("Conditions on Sunday"), so the line does not. #902 proposed "about 8 °C on
+  Saturday, give or take 3" and left the wording to Ethan. A first draft added "from the forecast air" and "on
+  rivers"; at 375 px that ran the Water tile to eight lines beside Daylight's two, so it was cut.
+  - **Why it needs Ethan:** today's line, one tab away, says "typically within 2 °C in a test on past winters". That is
+    the winter curve's typical error on past winters (1.63 °C). The later days' line gives the error 9 times in 10, the
+    measure #902 set its bar on. In #902's own rows today's figure had the same 9-in-10 error as the days ahead (2.3 °C),
+    so the step from 2 to 3 is the change of measure, not the forecast getting worse. Three ways to settle it: keep both
+    lines as built; say today's the same way ("give or take 3, 9 times in 10"); or say the later days as "typically
+    within 2 °C" (their RMSE was 1.46 to 1.53 °C, rounded up). Built as the first, which mirrors each test's own claim.
+- **Where it shows (new).** The place page's Conditions for the day picked, and the text for a group chat, which says
+  what the page says for the day (**already decided**, "A place's day as text for a group chat"). Compare, Plan, the
+  days near a town, the picture, an outing and the classic page still give today's water only.
+- **What each figure was tested on (already decided, 25 November).** A later day's figure has its own row, "Water
+  temperature estimate, the next four days, October to December", tested on data it never saw. December's 49 readings
+  are its Not known, a weakness of the pooled test, not a separate cut.
+- **No safety or cold-water words (already decided).** The note says nothing about whether to swim or what cold water
+  does. Idea 7, a cold-water line, stays Ethan's.
+- **The gate (new), in `water_temp_ahead.py`.** The build sends a later day only at a river spot, for a day in October,
+  November or December, from a forecast fetched that day (an older one would make day +4 a five-day lead), on the
+  winter curve, and while `water_temp.py` and both model files match the hashes #902 froze. A changed file turns the
+  days off and the build's health says why. Late December stops at the 31st; late September shows only its October
+  days.
+- **The log and the rollback (new).** Every figure a build issues at a river spot, today's and the days ahead, goes to
+  its own table `water_temp_days_v1` in the state database, with issue time, spot, lead, day and value. The state
+  release already carries that file, as it does the radar and coastal shadows. A lead comes off if its 9-in-10 error
+  in a monitoring read is more than 0.5 °C above 3 (`leads_kept`). The read: #902's script on October to December 2027
+  after 31 March 2028, with the logged figures scored against the same readings.
+
+Checked: node tests in local time and TZ=UTC, the water temperature and research pytest sets, and the 10 December
+live build (site.yml run 48668165614) with this branch's page and one river place's days filled in by this branch's
+code from that cell's forecast, at 375 px and 1,440 px in headless Chrome. Not checked: a live build on the runner,
+Safari, a screen reader.
+
+## Why Irish and Welsh water pages lost their water temperature overnight (11 December 2026)
+
+Dun Laoghaire Baths showed "No water temperature estimate in this update" from the 01:30 UTC build of 11 December,
+though the 23:13 build of 10 December had a figure. It was the intended rule, made visible by a failed request and a
+busy night. No page changed.
+
+- **What happened.** The other nations' estimates read the 7-day air of cached forecast cells at most 30 hours old
+  (`DIRECTORY_AIR_MAX_AGE_H`). A cell is asked for again after 22 hours, at most 40 a build, and only when
+  `rainfall.spare_for` says the calls are spare with the ensemble's day held back. At 23:11 on 10 December the build
+  asked for 40 cells and Open-Meteo's handshake timed out (site.yml run 48668165614). From 01:28 the 40 cells fetched
+  about 30 hours before were too old, and every full build until 10:39 held its request (`held: 40`). That is
+  `spare_for` saying no; the likely reason, not checked against the ledger, is that a night of 26 merges spent the
+  day's calls faster than the even spread it allows. Ireland went from 236 sites with an estimate to 97
+  (`build.ireland.water_temperature_estimate.missing.air` 146), Wales 107 to 38, Northern Ireland 32 to 17. Batches
+  of 40 came back at 10:39, 10:47 and 14:00, the last 13 at 17:00; the 17:29 build had 243 in Ireland, none missing.
+- **Already decided, kept.** A site with no fresh air says it has no estimate rather than show an older figure
+  (#492 stage 4, "The other nations' directories" comment in `build_site.py`). The directories' cells come after the
+  users the ration was planned for. Both stand.
+- **Fixed (new).** The build's health said `asked: 40` for the failed request, because `fetch_forecast` logs a
+  failure and returns without raising. `build.directory_air` now also has `fetched`, the cells that came back.
+- **Needs Ethan.** The refresh window is 8 hours (22 to 30). Any 8 hours of held or failed requests empties the cells
+  of one batch, and the cells all fall due together. A longer age (for example 48 hours: the file still holds the
+  forecast air for the hours since) would have kept every figure overnight with no extra calls, but the estimate would
+  then rest on forecast air for up to a day. That is a change to what the figure is, so it is his.
+
+## Daylight on a water's page (11 December 2026)
+
+Every water's page with a position (England, Wales, Scotland, Northern Ireland and the Republic) gets a Daylight tile
+after the tide's stream. The user walk "A sea swim in Cornwall" (docs/USEFUL-IDEAS-2026-12.md) found no wind and no
+daylight on a beach's page. Code: `src/dipcast/daylight.py`, `water_tiles.daylight_tile`.
+
+- **No wind, thunder or UV here** (**new**, a finding, not a choice of wording). The build asks Open-Meteo for wind,
+  gust, wind direction, thunder and UV only for the 141 forecast places (`attach_weather`). The 906 waters get only
+  the hourly rain and air of the cells cached for the click-anywhere file (`FORECAST_VARIABLES` is
+  "precipitation,temperature_2m"). Wind there would need new calls or a new variable, and Open-Meteo is near its
+  daily limit, so it is left out. Only 39 of 464 English bathing waters, and none of 114 Welsh, sit within 2 km of a
+  forecast place, and a river or lake place's wind is not the wind on an open beach, so none is borrowed. Idea 10 (wind and waves at beaches) stays
+  blocked on a source that adds no Open-Meteo calls.
+- **Daylight is worked out, not fetched** (**new**). NOAA's solar equations from the water's point and the date, no
+  request. Checked against the times Open-Meteo gave the 141 places in the live build of 11 December: same minute or
+  one minute apart on all 705 days. Seconds are dropped, as Open-Meteo drops them, so a place's page and a water's
+  page nearby say the same time.
+- **The face leads with sunset** (**new**): "16:18", then "Sunset today. Sunrise 08:11. Light until about 16:57." In
+  winter, sunset is the time a swimmer plans around. "Light until" is civil twilight (sun 6 degrees down). A small
+  "sunset" beside the figure broke in two in a 375 px tile, so the line names it. Follows "Every tile leads with a
+  figure" (**already decided**, 9 December) and a place's Daylight condition (**already decided**: "08:15 to 15:45").
+- **The sheet** (**new**): five days, each "Fri 11 Dec: sunrise 08:11, sunset 16:18, 8 h 08 min of daylight. First
+  light 07:32, last light 16:57.", and a note: worked out for a clear, flat horizon at sea level; cliffs, hills and
+  cloud make it darker sooner; UK time (Irish time is the same).
+- **After midnight** (**already decided**: "After midnight, every page takes the reader's day"). A sixth day is
+  written hidden; `DAY_SCRIPT` drops the passed rows, and the tiles' script moves the face to the reader's day from
+  `data-light`.
+- **No verdict** (**already decided**). The tile says when the sun is up. It says nothing about whether to swim.
+
+Checked: Porthmeor from the test fixture with the clock at 10:00 UTC on 11 December, at 375 px and 1,440 px in
+headless Chrome, face and sheet, no script errors. `tests/test_daylight.py`, `tests/test_water_tiles.py`. Not
+checked: Safari, a screen reader, all 906 pages from a live build.
+
+## Focus that leaves a sheet shuts it (11 December 2026)
+
+A keyboard check of a place's page and a water's page, at 375 px and 1,440 px in headless Chrome over the 11 December
+17:22 build. Opening a tile by Enter put focus on Close, and Escape shut the sheet and returned focus to the tile, as
+decided ("The app look", 8 December 2026). But Tab past the sheet's last control went on to the tiles and links of the
+page under it: 23 stops in a row on River Dart, Sharrah Pool and 24 on Weston-super-Mare Uphill Slipway, every one
+hidden by the sheet or its dimmed page. A keyboard user could not see where they were.
+
+- **New.** Focus that moves out of an open sheet shuts it, on a place's page (`preview/app.js`) and a water's page
+  (`water_tiles.SCRIPT`). It is the keyboard's "click outside", which already shut it. Shift+Tab from Close to the
+  sheet's own tile shuts it too. A click on the tile is left to the click handler, which shuts it as before.
+- **Already decided, kept.** A sheet is a section with a heading button, not a dialog. Focus is not held inside it.
+  Escape, Close and a click outside still shut it, and focus still goes back to the tile.
+
+Checked in headless Chrome at 375 px and 1,440 px, with this branch's script over the live pages: after the sheet's
+last control, the next Tab lands on the next tile with the sheet shut. Not checked: Safari, VoiceOver, a real phone.
+
+## The day picker's unselected days, darker for contrast (11 December 2026)
+
+A contrast check of the swimmer pages against WCAG AA, computed from the design tokens in headless Chrome over the
+11 December 17:22 build. One text failed: on the home page, Plan, an area and Saved, the day picker's unselected days
+("Sat", "12") were muted `#56666f` on the track, 12% ink over the page, which is 4.27:1. Body text needs 4.5:1.
+
+- **Fixed (new).** Those two words take the darker grey the site already uses for a missing level's words, `--k-na`
+  `#4f5a62`: 5.07:1 on the track. The selected day keeps ink on white. The track, the sizes and the weights are
+  unchanged.
+- **Already decided, kept.** Muted text is 5.4:1 on the page ("The app look", 8 December 2026). That figure was for
+  the page; the track is darker than the page, which is where it fell short.
+
+Everything else the check reached passed: the level words on tiles and in the river's top-down grid, the day strip,
+the conditions, the water pages' tiles and sheets, at 375 px and 1,440 px. Text over photos was not checked.
+`tests/site_preview.test.cjs` computes the ratio from the tokens.
+
+## A place's tiles keep their gap on a phone and a tablet (11 December 2026)
+
+At 375 px, Behind the level, Upstream and a river's new "from the top down" tile sat edge to edge on a place's page,
+while every other tile had 12 px between them (River Dart, Sharrah Pool, 11 December 17:22 build). From 620 to 959 px
+every tile on the page touched the next. The cause is the 5 December rule that set a section's top margin to 0 when
+sections were headings under rules; since tiles (8 December), that rule left them touching wherever the other gaps did
+not reach.
+
+- **Fixed (new).** Under 960 px each tile after the first has 12 px above it, the gap the phone already used between
+  the others. Elsewhere's sheet, which takes no room, is left out. From 960 px the tiles are a flex row with its own
+  16 px gap, unchanged.
+- **Already decided, kept.** Tiles at 18 px corners, no shadow ("The app look", 8 December 2026).
+
+Checked in headless Chrome over the live build with this stylesheet, at 375, 768 and 1,440 px, on River Dart, Sharrah
+Pool and Ribble at Stainforth Force: every gap under 960 px is 12 px, and 1,440 px is as before.
+
+## The river's top-down grid is a named table (11 December 2026)
+
+A screen reader check of "River Dart from the top down" through Chrome's accessibility tree (`Accessibility.getFullAXTree`)
+over the 11 December 17:22 build. The grid already reads well: a table, each place a row header, each day a column
+header ("Show Saturday 12 December"), and each cell the full words ("Saturday 12 December: moderate risk"), with the
+short word and the colour mark hidden from it (**already decided**, "A river from the top down"). One gap: the table had
+no name, so a reader moving by tables heard only "table".
+
+- **Fixed (new).** The table is named by its sheet's heading (`aria-labelledby="riverdays-h"`): "River Dart from the
+  top down, table". Nothing on screen changes.
+
+Also checked and passing, nothing changed: a place's day strip (each day a link named "Friday 11 December: moderate
+risk", the day shown marked current), the days near a town on an area page (each day "Show the list for ..."), and the
+water pages' tiles (each a heading holding a button that says whether it is open). Not checked: VoiceOver or NVDA
+themselves, Safari.
+
+## Accessible toilets and disabled parking from OpenStreetMap (11 December 2026)
+
+Idea 15 in [USEFUL-IDEAS](USEFUL-IDEAS-2026-12.md), "Step-free and easy entry", for disabled swimmers and families
+with young children. It builds on "Toilets and car parks from OpenStreetMap" (11 December 2026): the same file, script
+and credit. Code: `scripts/make_amenities.py` (the `wc`, `badge` and `edge` keys), `src/dipcast/amenities.py`
+(`access_face`, `access_sheet`), `water_tiles.access_tile`, and `preview/app.js` (`accessSaid`, `accessHtml`).
+
+- **An "Accessible toilet and parking" tile** (**new**). On a place's page it follows "Toilets and parking"; on every
+  water's page it follows that tile too. It leads with the nearest public toilet mapped as wheelchair accessible, then
+  the nearest disabled parking: "Accessible toilet 430 m", "Disabled parking 350 m: 4 disabled spaces. As mapped, not
+  checked." With no accessible toilet mapped, the parking leads and the line says none is mapped. Neither mapped: no
+  tile.
+- **A gap is never "not accessible"** (**new**, following "a gap on the map is not a gap on the ground" in the toilets
+  section). Most toilets and car parks carry no access tag, so the sheet says: "As mapped by volunteers, not checked.
+  Most toilets and car parks have no access mapped at all, so one missing here may still be there. Nothing here says
+  whether the way from the road to the water's edge is step-free." The face never says a place lacks access.
+- **Kept apart from the nearest three** (**new**). The toilets tile keeps the three nearest of each kind. The nearest
+  accessible toilet is often a fourth or fifth, so the script keeps it on its own (`wc`), and the nearest disabled
+  parking (`badge`) the same way.
+- **What counts** (**new**). An accessible toilet: a public toilet (the toilets tile's rule) tagged wheelchair=yes or
+  designated. Disabled parking: a public car park with capacity:disabled above 0 or "yes", or a disabled bay
+  (parking_space=disabled) not mapped private. A bay drawn on its own says "a disabled bay"; a car park with a number
+  says "4 disabled spaces". "Disabled parking", not "Blue Badge": the Republic's permit has another name.
+- **At the water** (**new**, in the sheet only): a beach, slipway, bathing place or swimming area within 500 m that
+  carries a wheelchair tag (yes, limited or no), said as mapped ("mapped as partly wheelchair accessible"). A slipway
+  with no tag is not listed: a slipway is not step-free by being a slipway, and some are steep or weeded.
+- **No tile without the toilets tile's guide rule** (**new**). The toilets tile gives way to a verified guide note on
+  parking or toilets. This one does not: the guide holds nothing on access yet.
+- **No filter or search line yet** (**new**, a decision not to build). See the counts below.
+- **The query** (**new**). One polite cut through Overpass, 20 points a query (40 timed out), 53 queries, 12 s
+  apart. `--access-only` asks only for toilets with a wheelchair tag, car parks with capacity:disabled, disabled bays
+  and tagged beaches and slipways, and adds those keys to the file, leaving the morning's toilets and car parks as
+  they were. `--raw` keeps each answer, so a rerun after a timeout goes on from where it stopped.
+
+### Coverage: places only, so far
+
+On the evening of 11 December the public server (overpass-api.de) answered 502s and timeouts, then said this
+machine's queries are banned. The ban may come from all the sessions on this machine, not this cut alone. No
+further query was sent. The answers already saved cover the first 120 of the 141 places (6 queries), and no water.
+Those 120 places have the keys; the other 21 places and all 906 waters have none, so they show no tile, the same as
+a place where nothing is mapped. The water page's tile is built and tested but shows nowhere until the cut is
+finished. Finishing it needs another Overpass server or a local one (Ethan).
+
+Finished on 12 December 2026 from Geofabrik's extracts, with no Overpass server: see "Getting in for every place and
+water, from OpenStreetMap's extracts" (12 December 2026).
+
+What the 120 places have within reach:
+
+- An accessible toilet within 1 km: 44. Disabled parking within 1 km: 29. Either: 54 (45%). Both: 19.
+- A beach, slipway, bathing place or swimming area with a wheelchair tag within 500 m: 0. In an earlier wider pull
+  round the first 60 places there were 37 slipways, 21 beaches, 5 swimming areas and a bathing place within 500 m,
+  and not one carried a wheelchair tag. Three paths had ramp:wheelchair=yes. So "At the water" will almost never
+  show, and the map cannot answer "can I get in here step-free".
+- Of the 1,365 public toilets in the morning's cut, 577 are tagged wheelchair yes or designated, 99 no, 42 limited
+  and 645 carry no tag. About half have no tag at all, which is why a gap is never said as "not accessible".
+
+**No filter or search line** (**new**, a decision not to build yet). A filter "Accessible toilet within 1 km" would
+hide more than half the places, many of which will have one that nobody has tagged. That reads as "these are not
+accessible", the claim this tile is careful never to make. Waters have no data yet. Reconsider when the cut covers
+the waters, and only as a line that says what is mapped, not as a filter that hides places.
+
+Checked: `tests/test_amenities.py` and `tests/site_preview_amenities.test.cjs`; Wallingford Beach in a local preview
+(scripts/preview_redesign.py, the live forecast of 11 December 17:29 with this branch's file for that place) at
+375 px and 1,440 px, the tile and its sheet: "Accessible toilet 260 m. Disabled parking 250 m: 4 disabled spaces.
+As mapped, not checked." There the guide has a verified parking note, so "Toilets and parking" is not shown and this
+tile is. Not checked: a water page in a browser (no water has the keys yet), Safari, a screen reader.
+
+## An area's places alone on their water fill the card rows (11 December 2026)
+
+On an area's page each place alone on its water had a list of its own, so it took a row by itself: one card to a row,
+the rest of the row empty. In Cumbria and the Lake District, 13 places from Bassenthwaite Lake to Wastwater ran down the
+left half at 375 px and the left quarter at 1,440 px. And a place with no photo sat 16 px lower than the cards beside
+it: its grey square took the 16 px top margin of the page's "Nothing found" line (`.none`).
+
+- **Fixed (new).** The places alone on their water share one list after the named groups, so they are two to a row on
+  a phone and four at 1,120 px, as decided for an area's cards ("The app look", 8 December 2026). Where named groups
+  come before them, the list is headed "Other places" (**new words**), so the first of them does not read as one more
+  place on the river above. An area with no group has no heading, as before. A group of two or more is unchanged.
+- **Fixed (new).** The grey square of a place with no photo has no top margin, so it is level with its row.
+- **Already decided, kept.** The groups' order (most places first, then by name), a river's "from the top of the river
+  down", and every card's name, level word and five-day marks.
+
+Checked in headless Chrome at 375 px and 1,440 px over the 11 December 17:22 build with this branch's script and
+stylesheet: Cumbria's page has four named groups, one river and "Other places" with 13 cards, and Ullswater, Pooley
+Bridge (no photo) sits level with its row. Not checked: Safari, other areas by eye.
+
+## The Research Lab on a beach's page, exhibit 10, and where each result is used (11 December 2026)
+
+Follows "The Research Lab on a river place's page, and why not on a beach's" (11 December 2026, above), which found no
+exhibit with a per-beach result and left beach pages unchanged.
+
+- **Exhibit 10, "Rain at the beach"** (**new**), `lab/beach-rain/`. The coastal C1 test and its Welsh, Northern Irish
+  and Irish reads had no exhibit, though they are why every beach page carries "past samples here by rain". The page
+  answers "Is a beach's sample more often over 500 E. coli after rain?" from the pooled shares (England 5.7% after 10 mm
+  or more in 2 days, 0.6% after 2 dry days), lets a reader pick any of 769 beaches and see its own split, gives the
+  test in the file's own `tested` sentences, and says what it cannot tell: not a chance for today (Brier skill 2.9%),
+  not shown on forecast rain (#858), spills not shown to add (C2, C3). It reads `coastal_rain_history.v1.json`, the
+  file the beach pages already read, copied into `lab/data/`; nothing is typed. Beach names come from the site's
+  `water/index.json`, and the list of beaches sits in a fold, since 765 names would be a page of their own. Exhibit 9's
+  pager now leads to it, and every "All nine exhibits" says ten.
+- **A Research Lab tile on a beach's page** (**reverses** the same-day "no beach page changes", because exhibit 10 now
+  holds the beach's own figure). On every coast page whose past samples after rain are counted, England, Wales,
+  Northern Ireland and Ireland, the last tile is "Research Lab", led by the after-rain count: "0 of 17 over 500. Past E. coli
+  samples here after 10 mm or more of rain in the 2 days before, 2012 to 2026. After 2 dry days, 0 of 79." (Porthmeor).
+  Its sheet says what the figure is, that it is not a chance for today and not a water test, links the exhibit opened
+  on the beach, and names the tile that holds the full line. #907's pattern: the figure first, then the route.
+  The unit is "E. coli", as the Last sample tile beside it gives one, but in the line under the figure: "of 17 over
+  500 E. coli" beside the figure put "E. coli" alone on a second line at 375 px (checked in a screenshot).
+- **Exhibit 10 on the Research page's list of exhibits** (**new**), with a 320 px cover taken from the front page's
+  drawn cover by the Lab README's recipe. Not on Accuracy (**already decided**): Accuracy links one exhibit, 3, beside
+  the E. coli scores, and has no list of exhibits.
+- **The full line stays where it was** (**already decided**: "A beach's page as tiles" keeps every prose line, and a
+  test holds it). Moving it into the Lab tile would have broken the line under it, "as wet as the after-rain samples
+  above". The face's figure repeats a count from that line; the words are not repeated.
+- **No tile on an inland water** (**already decided**, rain_history: inland lines count over 900 and were not tested).
+- **No colour, no level, no "safe"**: a count of past samples. "None was over 500" is said as plainly as a count of 3.
+- **The Lab front says where each result is used** (**new**). Each exhibit tile ends with "On the site: ...": which
+  page or tile shows it, or, for exhibit 7, that it is on no place's page because its points are not joined to places,
+  and, for exhibit 9, that the weather model is not used yet. A test holds one such line per tile.
+- **Lake tiles unchanged** (**already decided**, "The Research Lab on a place's page"): they already lead with exhibit
+  9's own per-lake figure, the sampler's algae checks. Exhibit 9's per-lake result for the weather itself is a score
+  gain, and no score goes on a swimmer's page.
+
+Checked: node tests (1,358), pytest water_tiles, water_pages and lab_build (60); a scratch build of the Lab and ten water
+pages (Porthmeor from the live values of 10 December, the rest the test fixture) with the live `water/index.json`, in
+headless Chrome at 375 px and 1,440 px, clock fixed at 09:00 UTC 11 December, no script errors. Not checked: a full site
+build, Safari, a screen reader, the exhibit on a phone with the beach list open by touch.
+
+## The water temperature after midnight (11 December 2026)
+
+Idea 5's night gap (docs/USEFUL-IDEAS-2026-12.md). A place's estimate (`water_temp_est`) is dated the build's day. From
+midnight until the first build of the new day, the page takes the reader's day ("After midnight, every page takes the
+reader's day"), and `waterTemp` (preview/model.js) found no figure for it. Checked with the clock at 00:30 on 12
+December over the live build of 20:01 on 11 December (141 places):
+
+- **What went blank.** All 48 lakes: Conditions had no Water row, the text for a group chat had no water, Compare said
+  "No reading", and an outing's Water cell said "No reading". A river with no figure for the new day (a summer
+  estimate, or a day outside #906's gate) went blank too; none did in this build. The 93 rivers carrying
+  `water_temp_days` already had the new day's figure (#906) and still show it. A sensor's reading under a day old
+  was never affected.
+- **What did not.** A water's page (`water_tiles.sea_tile`, `coastal.water_line`): the air estimate is printed with its
+  date ("Fri 11 Dec", "Water about 9 °C on 11 Dec: ..."), and the sea model's five days move with the day script
+  (#892). Nothing goes blank there, so they are unchanged (**already decided**, "After midnight, every page takes the
+  reader's day", looked at and left alone).
+- **Now (new).** On the reader's day only, when the build's figure is the day before's, the page shows it with that
+  day in the figure's own words: "About 9 °C, estimated for Friday", with the line its test gave it ("A provisional
+  estimate, typically within 2 °C in a test on past winters"). That error was measured for the day it is dated, so
+  it stays true. The day goes wherever the figure goes: the text for a group chat ("Water about 9 °C, estimated for
+  Friday."), Compare, and an outing's cell ("Provisional estimate for Friday", not "for today"). What each figure was
+  tested on keeps the estimate's own row.
+- **Order.** A reading under a day old first, then an estimate dated the reader's day, then a river's figure for that
+  day from the days ahead (#906, tested for that lead), and only then yesterday's dated one. A figure two or more days
+  old shows nothing, and a later day never takes it.
+- **Not reversing** the rule that an older estimate is never shown as today's (index.html, "not estimated today";
+  #492 stage 4 for the other nations' directories, which is about the build's inputs). The figure is not today's and
+  says so, as a water's page already does.
+- **Left alone.** The outing has the place's estimate but not its days ahead, so at a river after midnight it shows
+  yesterday's dated figure, not the new day's. Plan's picture (`dayplan.js`) still lists the water as not known after
+  midnight, which is true. The classic page (`index.html`) is unchanged.
+- **Width.** At 375 px the figure runs to three lines in its tile beside Daylight's two. Kept: the day belongs in the
+  figure, which is the part the chat text and a quick look take.
+
+Checked: `tests/site_water_temp_night.test.cjs` with fixed clocks in TZ=UTC and TZ=Europe/London; all node tests in
+both; the live page for Rutland Water Whitwell Creek with this branch's three scripts in headless Chrome at 375 px and
+1,440 px, the clock at 00:30 on 12 December, no script errors and no sideways scroll. Not checked: Safari, a screen
+reader, a live build at night.
+
+## A share picture for each water's page (11 December 2026)
+
+Each of the 906 water pages now has its own share picture, `cards/water/<id>.png` (1200 x 630), named in its
+`og:image` in place of the shared `icons/og.png`. A link to a beach on Facebook or WhatsApp then shows that beach.
+Code: `src/dipcast/water_cards.py`, `build_site.write_water_pages`.
+
+- **The look** (**already decided**: a place's share card, `cards.draw_spot`). The same slate header, mark and
+  wordmark, the same faces and paper, the same 28 px floor. **New**: two white tiles side by side, as on the page.
+- **What it says** (**new**). The water's name, "Bathing water in England" (the page's dateline), then the first two
+  of the page's own tiles that exist, in this order: sea or water temperature, high water, the rating, the last
+  sample. Each tile is read from the page as written, so the card and page cannot differ. Each keeps its date and
+  caveat ("Fri 11 Dec. Modelled about 2 km off, typically within 1.6 °C."; "Not this beach's time."), because an app
+  keeps a preview for days. Where a line does not fit, its first and last sentences are kept, since the last is often
+  the caveat. The foot: "SwimSignal makes no forecast for this water. Check the official page and the signs."
+- **No level, no colour, no verdict** (**already decided**: "A beach's page as tiles"). A test refuses level words
+  and "safe" in every card's text.
+- **Its address changes only when its words do** (**new**). The words are hashed. The hash goes on the address
+  (`?v=`), so an app fetches the new picture once and not before. A card already drawn for the same words is kept in
+  the cache (`DIPCAST_CACHE/water_cards`, which persists with the state) and copied, not drawn again.
+- **Build time** (**new**, measured 11 December on this Mac under a load average of 9 to 13). From an empty
+  cache: 906 drawn in 8.7 s. With the cache: 906 copied in 0.8 s. Drawing is capped at 20 s of drawing a build
+  (`DRAW_BUDGET_S`): past that, a water with no kept card keeps `og.png`, and a later build draws it. Saved in 32
+  colours: 18 KB a card, 19 MB for all 906, instead of 52 KB in full colour. In steady state, a card is drawn again
+  when the next high water or the day's sea figure changes.
+
+Checked: all 906 pages and cards written from the live directories of 11 December. The cards were looked at for
+Porthmeor, Belmullet (the longest name), Aberafan, Aberdeen and Ballycastle. `tests/test_water_cards.py`,
+`tests/test_water_pages.py`. Not checked: how Facebook and WhatsApp show it (it needs a live link and their
+debuggers), a build on the runner.
+
+## A water's page in a search result (11 December 2026)
+
+Facebook referrals fell from 143 a week to 3, so a search for a beach's name is the other way in. This changes the
+head of the 906 water pages (`water_pages.title`, `description`, `structured_data`). It changes the title's words
+and the description's middle. It keeps the 4 December decision that a description ends with the caveat
+("In the head" in "A page for each bathing water outside the forecast").
+
+- **The title leads with the name and the words people search with** (**reverses** "Longniddry bathing water:
+  rating"). "Exmouth: bathing water quality and water temperature", or "and sea temperature" where the sea model
+  gives the page a figure. A name too long for 60 characters keeps "bathing water quality" alone. One of the
+  Republic's monitored waters is "water quality samples": it is not a bathing water. Why: no title said "water
+  quality", the words of a search, as the spot titles lacked "sewage" before 13 November.
+- **The description gives the figures, each dated and named, and still ends with the caveat** (**new** middle;
+  the ending is **already decided**, 4 December, shortened to "Not a forecast."). In order: the name and where; a
+  restriction the EPA lists for the season or in force; the rating with its year and agency, or DAERA's words with
+  its sampling day; the last sample's day; the temperature on the build's day, "Sea about 9 °C on 11 Dec (model)."
+  or "Water about 13 °C on 11 Dec (estimated)."; then "Not a forecast.", on every page. Where the whole would pass
+  155 characters, the least wanted goes first: the temperature, then the sample's day, then the place's words (the
+  county, then the nation). The caveat, the rating and the name stay. Why: every one of the 906 was 162 to 279
+  characters, so a search result cut it before the caveat, and none named a sample's day or a temperature. Each
+  figure carries its day because a result can be shown for weeks. No SwimSignal level and never "safe" (a test).
+- **The structured data says what the water is** (**new**). A schema.org `Beach` on the coast or an estuary,
+  `LakeBodyOfWater` or `RiverBodyOfWater` inland, `Place` where the source gives no kind (Rea's Wood, "inland").
+  It now has a plain description ("A designated bathing water on the coast in England, listed by the Environment
+  Agency."), the nation as `containedInPlace`, and a position for England and Wales too, from the sampling points
+  the page already uses. A `WebPage` about it gives the build's time as `dateModified`. Still no rating, no level
+  and no temperature in it (**already decided**, 4 December: the Place holds no rating, as a spot's does not).
+- **Unchanged:** the canonical address, the share tags, the sitemap (every page written is in it) and robots.txt.
+
+Counted over all 906 pages written from the live directories of 11 December (wave buoys off):
+
+| Missing | Before | After |
+| --- | --- | --- |
+| Title with "water quality" | 906 | 0 |
+| Title over 60 characters before " · SwimSignal" | 44 | 2 (the two longest names) |
+| Description over 155 characters | 906 | 0 |
+| Description ending "Not a forecast" | 0 | 0 |
+| Description with no figure or date | 125 | 0 |
+| Description with the last sample's day | 906 | 117 (116 list none, Scotland's 90 among them; 1 dropped for length) |
+| Description with a temperature | 906 | 200 (every page has one; dropped for length) |
+| Position in the structured data | 540 | 0 |
+| Description in the structured data | 906 | 0 |
+| Page date in the structured data | 906 | 0 |
+| Canonical link, sitemap entry | 0 | 0 |
+
+No description had to drop the nation. `tests/test_water_pages.py`. Not checked: how Google shows the new titles
+and descriptions, which only a recrawl and Search Console can tell.
+
+## A cold-water line beside the water temperature (11 December 2026)
+
+Idea 7 in [USEFUL-IDEAS-2026-12](USEFUL-IDEAS-2026-12.md). **New, and the wording needs Ethan's sign-off**: it is
+public safety wording. Code: `preview/model.js` (`coldSaid`, `COLD_LINE`), `preview/app.js` (`condsHtml`),
+`water_tiles.py` (`COLD_LINE`, `sea_tile`).
+
+- **The source.** The RNLI's page "Cold water shock"
+  (https://rnli.org/water-safety/know-the-risks/cold-water-shock, read 11 December 2026). It says anything below
+  15 °C is defined as cold water; that the sudden cooling causes a gasp and uncontrolled breathing; that the initial
+  effects pass in less than a minute, so don't try to swim straight away; and "Relax and Float to Live".
+- **The line**: "Cold water. Below 15 °C is cold water, the RNLI says. The shock can make you gasp and breathe fast.
+  It passes in less than a minute: don't try to swim straight away, relax and float." and a link, "RNLI: cold water
+  shock". The same words on both kinds of page; a test holds them equal.
+- **When it shows**: only when the water figure shown is under 15 °C, the RNLI's own line. At 15 °C or with no figure,
+  nothing. No figure is never read as warm water (**already decided**: missing data is never a negative observation).
+  An estimate of 15 or 16 °C can still be colder than 15, given its error of about 2 °C; the line follows the figure
+  shown and does not guess. Ethan may prefer a margin.
+- **Where**: a place's Conditions, under the tiles, in the style of the lake shore line, for the day picked (the water
+  figure is there for today, and for later days at a river from October to December). A water's page: first in the
+  sea or water temperature tile's sheet, and a short "Cold water, by the RNLI's measure." on the tile's face. The face's
+  pointer follows the reader's day with the sea figure.
+- **No verdict** (**already decided**: no swim or no-swim call, "Looked at and left" in USEFUL-IDEAS). The line says
+  what the RNLI says cold water does and what it advises. It does not say whether to swim, and never "safe".
+- **Reverses** "No safety or cold-water words" in "The water temperature on the next four days" (11 December), which
+  left idea 7 to Ethan. This is that idea, built for his decision; it should not merge without his word.
+
+Checked: River Wharfe at Burnsall (About 7 °C, live data of 11 December, preview server) and Porthmeor (test
+fixture, 12 °C) at 375 px and 1,440 px in headless Chrome, no script errors. `tests/site_cold_water.test.cjs`,
+`tests/test_water_tiles.py`. Not checked: Safari, a screen reader, the classic page (not changed), Compare, Plan and
+the text for a group chat (not changed).
+
+## The directories' air is asked for once more after a failed request (11 December 2026)
+
+Follows "Why Irish and Welsh water pages lost their water temperature overnight" above. At 23:11 on 10 December one
+40-cell request for the other nations' air timed out and nothing asked again until a later build. Now
+`build_site.directory_air` asks once more in the same build, for the cells that did not come back only. No page
+wording changes; a site still says it has no estimate when no cell is fresh enough.
+
+- **One retry, in halves** (**new**). When the request fails or comes back short, the missing cells are asked for
+  again in two smaller requests (`DIRECTORY_AIR_RETRY_PARTS`). The same fetch, the same two attempts a request and the
+  same timeouts. No other cell, no other Open-Meteo request. A half that brings nothing back ends the retry, so a
+  second failure costs one more request's wait, not two.
+- **The same gates as the first request** (**already decided**, kept). Each half goes only if `rainfall.spare_for`
+  still says the calls are spare with the ensemble's day held back, and not while Open-Meteo is taken as down
+  (`rainfall.OUTAGE_AFTER`: two failed forecast requests in a row stop requests for 10 minutes). A cell that failed
+  is let go from fetch_forecast's hold (`rainfall.forget_failed`), or the retry would send nothing.
+- **The 30-hour age is unchanged** (**already decided**, #492 stage 4; raising it is Ethan's, as the section above
+  says). A retry that also fails leaves exactly the cells and estimates a build with no request would have.
+- **Health** (**new**). `build.directory_air` gains `retried` (cells asked for again), `retry_fetched` (of those, the
+  cells that came back) and, when it happens, `retry_held` (cells the retry did not ask for). `fetched` now counts
+  cells that came back at either try. `calls` includes the retry's requests.
+
+Not established: whether the retry would have run, or worked, at 23:11 on 10 December. That build's log (site.yml run
+48668165614) has a failed click-anywhere request at 23:09:45, two minutes earlier. If no forecast request succeeded
+between the two, the directories' failure was the second in a row and the outage rule would have held the retry. Had
+it run and worked, those 40 cells would have stayed under 30 hours old through the held builds of 01:28 to 10:39.
+`tests/test_water_temp_estimate.py`.
+
+## The Research Lab from the pages that ask its questions (11 December 2026)
+
+Ethan asked for the Lab to be joined to the site much better. Before this, of the prose pages in the sitemap, only
+Research and data listed the exhibits, Accuracy linked exhibit 3 and the satellite lakes page linked exhibit 1 for a
+chosen lake. A place's page and a beach's water page already carry the exhibits that hold their own result
+("The Research Lab on a place's page", "The Research Lab on a beach's page", above); they are unchanged. So are the
+overflow pages and the Lab's exhibits.
+
+Each new link is one plain line, or one sentence added to a paragraph, saying what the exhibit shows. No figure is
+written into a link, so none goes stale. 17 links on 10 pages:
+
+- **Accuracy: exhibits 7, 8 and 10 beside exhibit 3** (**reversing** "Not on Accuracy" in "The Research Lab on a
+  beach's page, exhibit 10", earlier today, which kept Accuracy to one exhibit). Why: Ethan's ask, and Accuracy is
+  where a reader asks how the estimate did on samples it never saw. 7 is the river tests (summer and winter), 8 the
+  lake test, 10 the beach rain test. The four are routes, two to a row from 541 px, one on a phone, with the E. coli
+  scores where exhibit 3 already was (**already decided**, 5 November: the exhibit sits with the E. coli scores).
+- **Method** (**new**): exhibit 2 under "Which overflows reach the spot", exhibit 6 under "Each overflow's weight"
+  (said as the model's own accounting, not a measurement), and exhibits 3, 7 and 8 at the end of Test 3. Both
+  overflow lines say "in England", as exhibits 2 and 6 do ("The prose pages and the Lab, checked against each
+  other").
+- **E. coli samples** (**new**): exhibit 3 under "How the hindsight estimate was made" (both read the same
+  `ecoli_evidence` file), exhibit 10 under the coast, Wales and Ireland section.
+- **About** (**new**): one sentence after the winter test's, naming exhibit 7. The test's own sentence is unchanged
+  (`tests/test_prose_polish.py` holds it).
+- **Satellite lake observations** (**new**): exhibit 9 after "the Environment Agency's own checks are on each spot's
+  page", with "A check is what the sampler saw, not a toxin test."
+- **Sampling planner and Sampling partners** (**new**): exhibit 5, the same gaps on a map, place by place.
+- **For organisations and For event organisers** (**new**): exhibit 2 where each says the spot lists the overflows
+  upstream ("Are there CSOs upstream?" and the checklist's "Know what drains into the water"). For organisations links
+  each tool once ("For organisations and Sampling partners on the wide frame"); this is the page's only Lab link.
+- **Bathing water ratings** (**new**): exhibit 10 after "A rating describes past seasons", for a beach: how often its
+  past samples were over 500 E. coli after rain and after dry days.
+- **Not added.** Coverage keeps its official links only (**already decided**, "The foot, the menus and the pages,
+  cut", 8 December). Lake temperatures: exhibit 9 reads the week's weather, not the water's measured temperature, so
+  it does not answer that page's question. Spill durations and "Overflow records to check": no exhibit answers how long
+  a spill lasted or which record to check. Exhibit 4 covers two places and is on both places' pages.
+
+`tests/test_lab_build.py` holds each page's links; `tests/site_verification.test.cjs` holds the four routes on
+Accuracy. Checked: a scratch copy of the nine changed pages (Accuracy with the live `verification.json` of 11
+December) and the Lab, every new link answering 200, Accuracy's routes at 375 px and 1,440 px with no sideways scroll.
+Not checked: a full site build, the ratings page as built, Safari, a screen reader.
+
+## An overflow's page in a search result (11 December 2026)
+
+The same change as "A water's page in a search result" for the 1,414 overflow pages (`overflow_record.title`,
+`description`, `structured_data`, `water_said`). Only the head changes: the title, the description, the share tags that
+repeat them, and new structured data. The page's body is unchanged (all 1,414 `<main>` blocks compared byte for byte).
+
+- **The title: the place and its water, then "storm overflow", then the id** (**new**; the 31 October section records
+  the body only). "Cuddington, River Thame: sewage works storm overflow (TWL00146)"; where the name and water would
+  pass 60 characters, the water goes: "Hope And Anchor Wye St. Ross-On-Wye: storm overflow (DCW00063)", which was
+  "Hope And Anchor Wye St. Ross-On-Wye storm overflow (DCW00063)". The place and kind come from the plain name the
+  page heads with (**already decided**, 31 October), with "storm" added where the kind lacks it: the annual returns
+  list every one as a storm overflow (asset types "SO on sewer network", "Storm tank at WwTW" and so on). The heading on
+  the page keeps the plain name. The water is named only when the words before the id stay within 60 characters; the id
+  may run past what a result shows, and a search for it still finds the page. An overflow with no name is its company's.
+- **The water only where the company names it plainly** (**new**). The receiving water in the feed's row, else the
+  return's, cleaned of "(S)", "VIA SWS" and Anglian's "NT", and named only when what is left is a plain name ("River
+  Rea", "Cockhaise Brook", "Grasmere Lake", or "a tributary of the River Tame" in the description). 782 distinct
+  spellings: "DITCH TRIB OF RIVER GREAT OUSE", "MEDWAY AT WEIR WOOD" and "Groundwater" give no water, and the page's own
+  row still shows them as written.
+- **The description leads with the latest year's count** (**new**). "2025 annual return: 56 spills, 274 hours, from
+  Dŵr Cymru Welsh Water's monitor. Storm overflow on the River Wye, upstream of River Wye, Symonds Yat." A spill count
+  and its hours are the monitor's, as the return gives them: not a measurement of pollution, never "safe" (**already
+  decided**, 31 October, "Words"). A monitor that worked under 90% of the year says so beside its count. Missing is
+  never none: no return under the id says "No Wessex Water annual return is filed under WSX10000, so no yearly spill
+  count."; a return with no count says so and gives the last year that has one where it fits. Within 155 characters,
+  the least wanted goes first: that earlier year, then the words "annual return", then the water, then the spot's name
+  for the number of spots. The count, its year and the company stay.
+- **Structured data** (**new**): a schema.org `Place` for the overflow (name, the EA id as `identifier`, "A Dŵr Cymru
+  Welsh Water storm overflow on the River Wye." and its position from the feed's row) and a `WebPage` about it with the
+  description and the build's time as `dateModified`. No count in the Place: the counts sit in the page's description,
+  each with its year.
+- **Unchanged:** the body, the canonical address, the shared preview picture, the sitemap.
+
+Counted over all 1,414 pages written from the committed returns and the live site's `data/upstream/` of 10 December:
+
+| | Before | After |
+| --- | --- | --- |
+| Description with the overflow's own count and year | 0 | 1,365 (1,363 the latest year, 2 an earlier one) |
+| Description saying no return is filed under the id | 0 | 36 |
+| Description saying the latest return has no count | 0 | 15 |
+| Description giving the monitor's uptime (under 90%) | 0 | 79 |
+| Description naming the water | 0 | 927 |
+| Description naming the nearest swim spot | 0 | 1,305 |
+| Description over 155 characters | 1,414 (longest 239) | 0 (longest 155) |
+| Title with "storm" and "overflow" | 584 | 1,413 (one emergency overflow) |
+| Title naming the water | 0 | 930 |
+| Title over 60 characters with the id | 64 | 698 |
+| Title over 60 characters before the id | 1 | 25 |
+| Structured data with position, description and date | 0 | 1,414 |
+
+`tests/test_overflow_pages.py`. Not checked: how Google shows them, which only a recrawl and Search Console can tell;
+that every cleaned water name is the water the overflow discharges to, beyond the company's own words.
+
+## The summer river figure at seven places, built switched off (11 December 2026)
+
+Candidate C1 ([WATER-TEMP-SUMMER-2026-12](WATER-TEMP-SUMMER-2026-12.md), section "C1 at the spots that are an EA
+point"): today's river water temperature from May to September, less the Environment Agency sampling point's own past
+error, at the 7 river places that are that sampling point. Built behind `DIPCAST_WATER_TEMP_C1=1`, which is off. **No
+page changes while it is off**; the build's output was checked equal to main's.
+
+- **If Ethan switches it on, the number changes and the words do not (already decided, #492, and "Water temperature").**
+  "About 17 °C" with "An estimate, typically within 2 °C." C1's own held-out test keeps that claim true (9 in 10 within
+  2.06 °C). At Ilkley the figure goes up by 1 or 2 °C. No new wording is proposed, and nothing says the figure was
+  corrected, since a swimmer reads the same kind of estimate.
+- **Where (new).** Wharfe at Ilkley, Ribble at Edisford Bridge, Eden at Armathwaite, Barle at Tarr Steps, Fowey at
+  Respryn Bridge, South Tyne at Featherstone, Test at Chilbolton. Today only, May to September; every other place, lakes,
+  winter and the days ahead are unchanged.
+
+## The water pages' tiles together on a phone (11 December 2026)
+
+Daylight (#913), the Research Lab tile (#917), the share picture (#924) and the search head (#926) were each checked on
+their own. This looked at them together, on all 906 pages written from the live directories of the 11 December 17:22
+build (wave buoys off), in headless Chrome at 375 px and 768 px with the clock at 18:30 UTC: Porthmeor, Ayr (South
+Beach), Rhossili, Portrush Mill (West Strand), Llandeilo Swing Bridge (river) and Llyn Padarn (lake), every tile's
+sheet opened, and every distinct tile face of the 906 pages (4,683) measured in one page at 320, 375 and 768 px.
+
+- **Fixed (new): a figure's small word breaks whole, never inside.** Beside the next high water, "tomorrow" broke as
+  "tomor" and "row" at 375 px, on every high water tile each evening once the day's last high water had passed (762
+  faces, all of them). The small word is now an inline block, so it goes to the next line whole. Split words at 375
+  px: 767 to 5. At 320 px: 3,086 to 38. The words are unchanged.
+- **Fixed (new): a tile alone in the last row takes the row** on a phone (two columns) and a tablet (three). Porthmeor's
+  Research Lab tile sat in half a row with its line on 7 lines; across the row it is 158 px tall instead of 221. 438
+  of the 906 pages have an odd number of tiles. Four columns from 960 px are unchanged.
+- **Order: as decided.** Every page follows "A beach's page as tiles", Daylight after the tide's stream ("Daylight on
+  a water's page"), toilets after lifeguards ("Toilets and car parks from OpenStreetMap"), the Research Lab last.
+- **Dates: none missing.** Each figure that changes has its day or time on the face: Today or the date, the high
+  water's day, Now, Sunset today, the rain's 2 days to midday, the overflows' 48 hours, the rating's year, the
+  sample's date, the Lab's years. Lifeguards and toilets carry none, as decided.
+- **The same fact twice: only where decided.** The Lab tile's figure repeats a count from the past-samples-by-rain
+  line in the Rain tile's sheet ("The Research Lab on a beach's page": the figure, not the words). No face repeats
+  another face.
+- **Contrast and keyboard: no fault.** No text run under 4.5:1 on the 12 views or in the 90 open sheets (charts'
+  SVG text not counted). Every sheet opened by Enter with focus on Close, shut by Escape with focus back on its tile,
+  and shut by Tab past its last control.
+- **Left, with the decision that holds them.** The rows still stretch to their tallest tile. The tallest faces are
+  decided words: the air estimate's caveat on the face ("Every water's page as tiles", 6 to 7 lines at 375 px beside
+  3 to 4) and the Lab tile's line (4 to 7 lines). Five long lifeguard names still break inside at 375 px ("Nearest:
+  Tregonhawke", three pages; Challaborough; Littlehampton East (West)), 38 faces at 320 px. `hyphens: auto` made no
+  difference in Chrome; a smaller size for long names would be a new choice, not made here.
+
+Not checked: Safari, a real phone, a screen reader, the waves tile (buoys off), the faces after midnight.
+
+## A place's pages on a phone, checked together (11 December 2026)
+
+A week of separate changes to the app (the tide's stream, days near a town, a river from the top down, the water
+temperature after midnight, the cold-water line, accessible toilet and parking, tile gaps, an area's single places in
+one grid, focus leaving a sheet) had not been looked at together on a phone. Checked in headless Chrome at 375 x 812
+and 768 x 1,024, with this branch's app over the live data of 11 December 21:37 and the clock at 22:30: home, Plan,
+Cumbria and the Lake District, Saved, Wharfe at Cromwheel (Ilkley), Coniston Water (Monk Coniston), Luss Bay and
+Ullswater (Glenridding). Every tile's sheet was opened from the keyboard (Tab to the tile, Enter), shot and shut with
+Escape: 35 sheets at each width.
+
+- **Fixed (new): a discharging overflow hidden on the Upstream tile.** The tile's small line draws each overflow as a
+  ring at its distance, a discharging one filled red. Rings at one distance were drawn in the line's order, so a quiet
+  ring drawn after a discharging one covered it. At Luss Bay the face said "1 discharging now" in red over a line of
+  empty rings: three Strathblane overflows sit 32.9 km up and the one discharging came first. A discharging ring is
+  now drawn last (`upstreamSaid`, `preview/app.js`). On the 21:37 data, 20 places had an overflow discharging; at 8 of
+  them (Barcombe Mills and seven on Loch Lomond) the red ring was fully covered, and at 10 more a later ring sat
+  within 5% of the line's width of it. `tests/site_preview_upstream_face.test.cjs`.
+- **Passed, nothing changed.** No text overlapped or was cut off, and nothing but the two sideways tables below was
+  wider than the screen. No text under 4.5:1 (3:1 for large text) on its background. Every sheet opened on Enter
+  with focus on Close, shut on Escape and returned focus to its tile. No layout shift in the first five seconds,
+  here or on the live pages with the build's pre-drawn HTML.
+- **Seen, left as decided:**
+  - The cold-water line sits under the Conditions tiles, after River level or Lake level, not beside the Water tile:
+    "under the tiles, in the style of the lake shore line" ("A cold-water line beside the water temperature", above).
+    With a river or lake level shown, one tile stands between the figure and the line. Moving it is Ethan's call
+    with the wording.
+  - River level reads "0.35 m at Ilkley" with no time ("Conditions gives the river level", 4 December 2026). The
+    build shows a reading up to 24 hours old, and after midnight Friday's 21:00 reading is under Saturday's
+    "Conditions today". The measured water temperature and river cloudiness both give their age.
+  - The river's top-down table shows three days at 375 px and scrolls for the other two ("A river from the top
+    down"); Compare shows two places and scrolls for a third ("Compare these spots"). Both tables end on a column's
+    edge at 375 px, so nothing on screen shows there is more.
+  - "Disabled parking 330 m: disabled spaces." where the car park is tagged with no number ("Accessible toilets and
+    disabled parking").
+
+Not checked: Safari or a real phone, a screen reader, widths other than 375 and 768, the map view.
+
+## Statements no longer true, corrected (11 December 2026)
+
+An audit of every count, nation list, "trial", "new" and dated claim in the home page's head, the prose pages, the
+site's own pages, the Lab's front page, the manifest and the share descriptions, against the code and the committed
+data. Words only. Most claims were still true: the forecast covers listed rivers and lakes in England (103 rows in
+`spots.csv`, 18 in `spots-osm.csv`) and 20 Scottish places as a trial (`spots-scotland.csv`; Gate B has not passed,
+`scotland_trial.py`); a tap on the map is England only (`DIPCAST_SCOTLAND_ANYPOINT` is not set in `site.yml`); the
+data page's "about 26,000" places and "about 9,700" waters match `data/raw/places.json` (26,211) and `waters.json`
+(9,696). Counts the build fills (About's figures, the home page's place count) were left to the build.
+
+- **Corrections of fact** (each keeps the decided wording around it):
+  - Coverage: each water's page "with its rating, its past samples" (**already decided**: "A page for each bathing
+    water outside the forecast", 4 December). SEPA's list has no samples and DAERA gives an indicator, not a rating.
+    It now says the page shows what the official source publishes, and says those two gaps.
+  - For organisations, "On the coast": "The coverage page links the official results for each English beach." Since
+    8 December the coverage page keeps one official link per nation ("The coverage page keeps its official links
+    only"). Each beach's own page now does that.
+  - Data files: "the coverage page asks NRW for those in the reader's browser" is now "each water's own page links
+    NRW's profile for those".
+  - Testing this winter: "From October to April nothing tests it" (the winter test of 24 November, About's own
+    sentence since 11 December); "the steps are at the bottom of the home page" and "Copy link to this spot" (the
+    redesign has neither: the steps sit with Saved's alerts on an iPhone, and a place has a share button);
+    "opening Today's EA advice loads the Agency's own panel" (the redesign shows advice it has read above the
+    forecast and has no panel).
+  - The Lab's front page, the Research page and two exhibits' descriptions: exhibits 2 and 6 read the English spot
+    lists only, so "a swim spot" and "each listed spot" now say England (**already decided** for the exhibits' own
+    pages: "The prose pages and the Lab, checked against each other", 11 December). Exhibit 10 holds no Scottish
+    beach, so "every bathing beach" names the four nations it holds, as its own description does.
+  - The manifest's description said England alone. It now says the Scottish trial, as the foot does.
+- **New**: the home page's description adds one sentence after the forecast's own words: "Each bathing water on
+  England's coast and in Wales, Scotland, Northern Ireland and Ireland has its own page too, with its official
+  records." Not "with no forecast": three Scottish bathing waters (Dores, Loch Morlich, Luss Bay) are also trial
+  places.
+
+Terms and Privacy are not changed (**already decided**: they are not reworded, facts included). Their sentences
+that the 8 December cut made false (Privacy: the Welsh list and "Today's EA advice" on the Coverage page asking
+environment.data.gov.uk; Terms: the four nations' data "shown on the Coverage page", NRW's forecasts shown, "a
+river or lake in England" without the trial, and "the overflow data does not cover" Scotland) are listed in the PR
+for Ethan, each with a suggested sentence.
+
+Not changed, for Ethan: every water page says "SwimSignal makes no forecast for this water", which is false at those
+three Scottish waters while the trial forecasts them; and a place's E. coli row says "Tested only for May to
+September" (`preview/model.js`) beside the winter test.
+
+## A water's page that is a trial place links its forecast (11 December 2026)
+
+Three of the 906 water pages said "SwimSignal makes no forecast for this water" about a water the Scotland trial does
+forecast: Dores (`sepa-200305`), Loch Morlich (`sepa-366986`) and Luss Bay (`sepa-125079`). Each is a trial place under
+SEPA's own id (`spots-scotland.csv`, source "sepa"). The water pages never looked at the forecast places except to
+list the nearest by distance, so their opening was the same sentence everywhere, and Nearby listed the water's own
+place as "under a mile north". PR #933's audit found it. Code: `water_pages.forecast_place` and `water_pages.opening`,
+used by the prose page and the tiles; `water_cards.foot`.
+
+- **Matched by id, not by distance (new).** A place matches a water when its id is the water's (or `bw-` and it, an
+  English bathing water's place id). From the published directories and `spots.json` of 11 December 23:25, the next
+  nearest place to any water is 1.8 km away: the River Dart at Dartington, above the Dart Estuary's Steamer Quay, a
+  different water. England's directory holds only its coast and estuaries, and none is a forecast place, so no English
+  page changes.
+- **The opening (new words, the trial's decided sentence kept).** The dateline ends "trial forecast by SwimSignal" in
+  place of "not forecast by SwimSignal". Then: "SwimSignal forecasts this water. The pollution risk for the next five
+  days is on its page, Dores, Loch Ness [linked]. SwimSignal's Scottish places are a trial: checked on Scottish Water's
+  past records, not yet confirmed on live data. A forecast, not a water test." The trial sentence is the coverage
+  page's (**already decided**: "The coverage and method pages agree with the site", 1 December). The paragraph about
+  the source's lines follows unchanged, less its first sentence: they are still SEPA's, and none of them is a forecast.
+- **No level** (**already decided**: "A bathing water's page says what is nearby", 4 December). The page is written once a
+  build and a level changes by the day, so the place is named and linked, never given a level or a colour.
+- **Nearby leaves out the water's own place (new).** The opening links it. At Dores, with no other place within 25
+  miles, Nearby keeps the map link alone.
+- **The share picture's foot (new words).** "SwimSignal forecasts this water as a trial. Check the official page and
+  the signs." in place of "SwimSignal makes no forecast for this water. ...", read from the page's dateline, so the two
+  cannot differ. The usual foot is not part of a card's hash, so the other 903 cards keep their address and are not
+  drawn again.
+- **The map and the search show the three as their places (new).** The app reads `water/index.json` less any water
+  that is a forecast place (`model.js`, `outsideWaters`, the same rule). So no ring is drawn for them, and no ring card
+  can say "not forecast by SwimSignal". They are not in any list headed "Bathing waters SwimSignal does not forecast"
+  (the search, near you, near a town, near a place). The map's line says 903 bathing waters outside the forecast, not
+  906. A search for "Dores", "Loch Morlich" or "Luss Bay" still finds the place, linked to its page, which carries the
+  trial's words. The ring card's wording and the rows' wording are unchanged: rows carry no trial label anywhere.
+
+**Counted** from the published directories and `spots.json` (11 December 23:25), all 906 pages written by main and by
+this branch on the same clock: pages saying there is no forecast while a forecast place has the water's id, 3 before
+(Dores, Loch Morlich, Luss Bay) and 0 after. The other 903 pages and cards are byte-identical. In the app, on the
+published `water/index.json`: rings drawn for a forecast place 3 before, 0 after; searches by those three names listing
+the water as not forecast 3 before, 0 after; lists within 15 miles of each place listing it 3 before, 0 after.
+`tests/test_water_pages.py`, `tests/site_preview.test.cjs`. **Not changed:** the description for search engines still
+ends "Not a forecast." (decided 4 December), about the facts it lists. **Not checked:** the pages and the map in a
+browser, Safari, a screen reader.
+
+## River and loch levels at the Scottish places, from SEPA (11 December 2026)
+
+The Scottish trial places now get the level row English places have, from SEPA's gauges
+([DATA-SCOUT-2026-12](DATA-SCOUT-2026-12.md), "Recommendation"). On 11 Dec 2026 at 23:40 UTC, 17 of the 20 places got
+a current level; before, 1 did (The Cobby at Kelso, from the EA's Sprouston gauge). Dores (Loch Ness), Loch Morlich and
+Loch Lubnaig have no gauge on their own loch within 15 km, so they get none, as an English lake does.
+
+- **The words are already decided** ("Conditions gives the river level", 4 December 2026; "River high and flood
+  alerts", 3 October 2026): "River level: Usual level, steady" with "0.43 m at Peebles" under it, "Lake level" at a
+  loch, the longer line under The place, and "River high" or "River rising fast" from a gauge on the place's own river.
+  The build writes SEPA's readings into the same `river_state` fields, so no page code chose new words for them.
+- **A loch gets no ", steady" (already decided, as at an English lake).** The build asks no six-hour change for a
+  lake's gauge, so the Loch Lomond row reads "Lake level: Usual level" with "8.24 m at Ross Priory".
+- **The usual range means what the EA's means.** The EA's API reference defines its typical range as the levels
+  exceeded for 5% and 95% of "the relevant data on record". SEPA gives none, so the build takes the same two points
+  of five years of the gauge's daily mean levels. Same definition, other data: at Sprouston, where both publish a
+  gauge, the EA's range is 0.38 to 1.63 m and SEPA's 0.33 to 1.55 m, so "High" there comes about 7 cm sooner. One
+  gauge; elsewhere not checked. A gauge with under a year of daily means gets no range, and then no word and no row,
+  as an EA gauge without a typical range.
+- **An EA gauge stays where it is (new).** At Kelso the EA's own Sprouston reading, with the EA's range and its link to
+  Check for flooding, is kept. SEPA's replaces an EA reading only where that is missing, over a day old, or on another
+  watercourse while SEPA's is on the place's own water.
+- **The source names SEPA (new).** The decision record's River level row says "Source: SEPA river and loch levels",
+  and the evidence map's gauge "SEPA's river and loch levels", where they said the Environment Agency.
+- **Credit (new).** While the trial is on, the data credits add "River and loch levels in Scotland from SEPA's Time
+  Series Data Service. Contains public sector information licensed under the Open Government Licence v3.0". SEPA's
+  page asks to be acknowledged in the attribution statement. Terms and Privacy text are unchanged.
+- **Requests.** One a build for every gauge's last six hours, and three more once a week for the station list, the
+  series and five years of daily means (`fetch_sepa_levels.build_levels`, kept in `sepa_level_stations.json` in the
+  build's cache). The build health gives `sepa_levels` with the requests made. A failed request leaves the places
+  without a SEPA level, never with an old or guessed one.
+
+Not checked: the pages drawn from a full build (the tests run the parts on SEPA's saved answers and the row's code is
+unchanged); whether SEPA's 5,000 credits a day, counted by IP, are ever spent by others on a shared runner.
+
+## The summer river correction switched on (12 December 2026)
+
+Ethan asked for a plain account of C1 ("whats the summer riveer correction simply?") and then said "yep switch it on".
+C1 is described in "C1 at the spots that are an EA point" in docs/WATER-TEMP-SUMMER-2026-12.md: May to September, at
+the 7 river places that are an Environment Agency sampling point, today's river water temperature less that point's
+own frozen past error. It passed on 2023-25 rivers that played no part in choosing it (RMSE 1.30 against 1.52 °C).
+
+- **On in code** (**reversing** "off by default" in #929, on Ethan's word). `config.WATER_TEMP_C1` is on unless
+  `DIPCAST_WATER_TEMP_C1=0`. The site workflow passes no value, so no GitHub variable or workflow line was needed.
+  Rollback is that variable set to 0 and passed by the workflow, or this line changed back.
+- **What a swimmer sees.** Nothing until May 2027: from October to April the winter route is unchanged, and the days
+  ahead are untouched. From May, at Ilkley, Edisford Bridge, Tarr Steps, Respryn Bridge, Armathwaite, Featherstone
+  and Chilbolton, the river's "About N °C" moves by that point's offset (Ilkley about 1 °C warmer). The words are
+  unchanged (**already decided**, #492, the provisional estimate's line, as "The water temperature on the next
+  four days" keeps it).
+- **Logged.** Each build's water temperature log keeps the live figure beside the one shown (`c1_live_temp_c`,
+  `c1_offset_c`), so summer 2027 can be scored both ways. Monitoring as the register says, after 31 March 2028.
+
+
+## Terms and Privacy corrected of fact (12 December 2026)
+
+Ethan approved these in chat on 12 December 2026 ("Yes, do those four", answering "the Terms and Privacy edits in
+#933's list"). This **reverses**, for these sentences only, the standing rule that Terms and Privacy are not reworded,
+facts included ("What was kept on purpose"; "Statements no longer true, corrected", 11 December). The reason: each
+sentence became false when the Coverage page lost its lists and their script on 8 December ("The coverage page keeps
+its official links only"), or when the Scotland trial began on 1 November. The new sentences are #933's suggestions,
+word for word. No other wording on either page changed.
+
+- **Privacy, "Who sees your IP address".** Old: "One more service is asked only when you choose to, on the Coverage
+  page or on a bathing water's page: the data service at environment.data.gov.uk. Opening the list of Welsh bathing
+  waters on the Coverage page asks it for Natural Resources Wales's current samples and forecasts. Opening "Today's EA
+  advice", under an English bathing water on the Coverage page or on a bathing water's page, loads the Environment
+  Agency's own panel for that site from it;" New: "One more service is asked only when you choose to, on a bathing
+  water's page: the data service at environment.data.gov.uk. Opening "Today's EA advice" on a bathing water's page
+  loads the Environment Agency's own panel for that site from it;". The closing sentence now names only "the
+  Environment Agency's personal information charter", without NRW's privacy notice. Why: the Coverage page has had no
+  Welsh list and no EA panel since 8 December, and no page asks NRW from the browser now (`wales.py`).
+- **Terms, "What SwimSignal is".** Old: "a spot on a river or lake in England, now and over the next few days." New:
+  "a spot on a river or lake in England, and some in Scotland as a trial, now and over the next few days." Why: 20
+  Scottish places have been forecast as a trial since 1 November; the foot has said so since 4 December.
+- **Terms, NRW credit.** Old: "Welsh bathing waters, their ratings, latest in-season samples and pollution-risk
+  forecasts, shown on the Coverage page as official information, never in a SwimSignal forecast;" New: "Welsh bathing
+  waters, their ratings and latest in-season samples, shown on each water's own page as official information, never
+  in a SwimSignal forecast;". Why: the snapshot never holds NRW's forecasts (`wales.py`); only the Coverage list's
+  browser request showed them. A Welsh water's page says "Current NRW forecast: open the profile".
+- **Terms, SEPA, EPA and DAERA credits.** Old: "shown on the Coverage page as official information" (once in each).
+  New: "shown on each water's own page as official information". Why: since 8 December these rows are printed only on
+  `water/<id>/` (`water_pages.lines`, which prints `scotland`, `ireland` and `northern_ireland`'s `card_lines`). The
+  Coverage page links beaches.ie for Ireland and nothing more. For the EPA this is the same sentence as the other
+  three: an Irish water's page shows its rating, its latest sample and the restrictions EPA lists (checked on the live
+  page for IEWEBWC010_0000_0040, 12 December).
+- **Terms, Country boundaries credit.** Old: "which the overflow data does not cover." New: "which the forecast for a
+  clicked point does not cover." Why: under the trial the overflow data includes Scottish Water's overflows. The
+  clicked-point forecast is still England only (`DIPCAST_SCOTLAND_ANYPOINT` is not set in `site.yml`).
+
+Not changed: the "Last updated" dates (Privacy's "17 November 2026" is also the build's anchor for the page-view
+counter's words, `NO_COUNTER` in `build_site.py`); the Republic of Ireland boundaries credit's "the overflow data does
+not cover", which is still true; "changed since you last looked" (a separate decision). The Privacy sentence on
+"Today's EA advice" describes the classic spot page: `eaTodayFold` is called only in the classic `index.html`, so on
+the redesign no page loads the panel. Deleting the paragraph was offered in #933 and was not approved.
+
+## The rain's window said one way (12 December 2026)
+
+The same rain figure was worded two ways. A beach's page said "In the 2 days to midday on 12 Dec." ("A beach's page as
+tiles", 11 December 2026). A place's page in the app said "6 mm, in the 48 hours to midday" (Neidpath, Peebles, Rain).
+Ethan's decision, 12 December 2026: "Yes, do those four", the first being "in the 2 days to midday" everywhere,
+keeping the date where a surface already shows one.
+
+- **Reversing** the "48 hours" and "48 h" wording, on Ethan's word. The words it reverses were recorded under
+  "Ported: a place as a picture to share" (25 November 2026), whose caption was "Pollution risk each day, and rain in
+  the 48 h to midday.", and under "Words", "Where the model has nothing to forecast" (3 October 2026), which described
+  the figure as "the rain in the 48 hours to midday". The figure and its window are unchanged: the forecast's rain
+  over the 48 hours to 12:00 UK time (`rain_48h_mm`).
+- **Followed** ("A beach's page as tiles", 11 December 2026): "in the 2 days to midday", with the day where the surface
+  already gave one ("today", a weekday, "on Monday, 5 October 2026"). No surface gained a date it did not have.
+- **Changed, 27 places in 11 files** (before: 27 lines said the window as 48 hours or 48 h; after: none). The app
+  (`preview/model.js`): the Rain tile's note, now "in the 2 days to midday", and the share picture's two captions.
+  The earlier app's page (`index.html`, built into `app.js`; 13): the wettest day ahead, the rain week's screen-reader
+  label, a list row's rain, two screen-reader lines on the day rows, the Rain here tile (twice), the picture's two
+  captions, the day detail's Rain here row, the day-by-day table's column ("Rain, 2 days"), the E. coli note and the
+  conditions cell. Elsewhere: the evidence row (`evidence.js`, twice), the record (`record.js`, twice), the sites list's
+  label (`sites.js`), what changed since (`since.js`), the organisers' day (`organisers.js`), the outing's Rain cell
+  (`outing.js`), Clubs, the data page's `rain_48h_mm`, and the accuracy page's recent-samples column ("Rain, 2 days").
+- **Left as they are, each a different thing:** the overflows' "Reported a spill in the 48 hours to 23:08" and every
+  other spill window (replay, spill map, upstream feed, Right now); the sampling planner's "48 hours before the sample"
+  (to a sample's own time); test rules and model inputs on Methods, Terms and Accuracy ("more than 10 mm of rain in 48
+  hours", "Rain, previous 48 h", "the 48 hours and the 24 hours before midday"); DAERA's advice on Coverage; the
+  Research Lab's rain-before-a-sample figures. Code comments and data field names (`rain_48h_mm`) keep "48 h".
+- **Not changed, flagged for Ethan:** "12 mm of rain in the last two days" (`index.html`, `rainSaid`), the rain word
+  "More rain than usual here in the last two days." (`levels.js`; "A rain word where no overflow is upstream", 25
+  November 2026), the journal's "in the last two days", and the same phrase on About and Methods. They never said 48
+  hours, and their wording was decided in those sections; making them "in the 2 days to midday" is a separate change.
+- A test (`tests/site_rain_words.test.cjs`) fails if a line about rain in the site's scripts, the earlier app's page or
+  the prose pages says its window as 48 hours again, except the lines above, each listed with its reason.
+
+## An area's five days in words for a screen reader (12 December 2026)
+
+Ethan, 12 December 2026, on the accessibility check's open items: "Yes, do those four". This is one of them. A place's
+card in a list (an area's page, the home page's lists, Saved, Plan, the map's picked place, Elsewhere) shows its level
+in words and its five days as colour marks, the day shown ringed. The marks were hidden from a screen reader
+(`aria-hidden`, since the preview of 24 November: "these are a glance"), so the other four days were colour alone:
+River Wharfe, Burnsall was read as "River Wharfe, Burnsall High risk" and nothing about the rest of the week.
+
+- **Reversing** "The app look" (8 December 2026), "An area's places are photo cards", which kept each card's five-day
+  marks with no words for them. Why: Ethan's decision above, and the rule kept in the same section that a level is
+  never colour alone.
+- **New.** After the marks, hidden text in the site's visually hidden class (`.sr`) reads each other day and its level:
+  "Tomorrow: moderate risk. Monday: moderate risk. Tuesday: high risk. Wednesday: high risk." A day with no forecast
+  is "Wednesday: no forecast", never a level. The words are the day strip's and the river grid's form, day then
+  level with "risk" (**already decided**, "The river's top-down grid is a named table", 11 December 2026), with the
+  day as the page says it elsewhere: today, tomorrow, then the weekday.
+- **New.** The day shown is left out of the hidden text. Its level is already the card's words, so it is not read
+  twice. With a later day picked, today is read with the others. The marks stay `aria-hidden`, so a mark and its words
+  are never both read.
+- **Already decided, kept.** The marks' look, the ring and the colours. Nothing on screen changes.
+
+Code: `placeRow` in `preview/model.js` gives each mark its words (`said`); `week` in `preview/app.js` draws them.
+Day names are worked out once a day: without that, `placeRow` over every place and day took 43 ms in Node, not 2 ms.
+
+Checked in headless Chrome at 375 px over a copy of main and of this branch, both on the forecast of 12 December
+00:59 with the clock at 09:00: Yorkshire's area page, the same with Monday picked, and Cumbria and the Lake District.
+Each before and after pair is pixel-identical when taken in the same rendering state (repeat shots of the same code
+alternate between two renderings of the bar and borders, main against itself as much as main against this branch). The
+card boxes are at the same places. Chrome's accessibility tree (`Accessibility.getFullAXTree`) reads the new words in
+11 of Yorkshire's 14 cards and 20 of Cumbria's 29; the rest have no daily level, so no marks. Before, none.
+`tests/site_preview_area_days_sr.test.cjs`. Not checked: VoiceOver or NVDA themselves, Safari, a real phone, and the
+other lists in the browser (they draw the same card).
+
+## Getting in for every place and water, from OpenStreetMap's extracts (12 December 2026)
+
+Ethan said "Yes, do those four" on 12 December, one of them finishing the getting-in keys ("Accessible toilets and
+disabled parking from OpenStreetMap", 11 December 2026). overpass-api.de had banned this machine after 120 of the 141
+places. The file is now read from Geofabrik's extracts instead: `great-britain-latest.osm.pbf` (2.2 GB) and
+`ireland-and-northern-ireland-latest.osm.pbf` (0.4 GB), both holding OpenStreetMap as of 11 December 2026, 21:21 UTC,
+each checked against its MD5. No Overpass server was asked.
+
+- **Same file, same rules** (**already decided**, the two sections of 11 December). `make_amenities.py --pbf` writes
+  `data/raw/amenities.json` in the same shape by the same code: public access only, the car park kinds, 1 km, the
+  nearest three, 60 m merging, `wc`, `badge`, and `edge` within 500 m. A way's or relation's position is the middle of
+  its bounding box, as Overpass's `out center` gave. The whole file was made again, so its `source` names one source:
+  the two extracts and their date. Licence, credit and `LICENSE-DATA.md` are unchanged (the section there never named
+  Overpass). One rule was mended, below: lay-bys.
+- **Lay-bys are left out** (**already decided**: "Lay-bys, roadside bays and garages are not car parks", in "Toilets
+  and car parks from OpenStreetMap"). The code left out `parking=street_side`, `lane` and the rest but not the older
+  `parking=layby`, so 24 of the 2,415 car parks the first run kept were lay-bys. With `layby` added, the car park list
+  changes at 14 places and 7 waters, and the nearest car park at 7 places and 4 waters. Bassenthwaite Lake, Hatchmere
+  (Delamere) and Seahouses North had only a lay-by and no toilet within 1 km, so they lose the Toilets and parking
+  tile. No getting-in key changed.
+- **The water page's tile now shows** (**already decided**: "on every water's page it follows that tile too"). Its
+  words and place are unchanged; until now no water had the keys. Checked at 375 px on Saltburn's page (the test
+  record of Porthmeor with Saltburn's id, name and position) and on Balloch, Loch Lomond, one of the 21 places that had
+  no keys: "Accessible toilet 640 m. Disabled parking 990 m: a disabled bay. As mapped, not checked."
+- **How it reads an extract** (**new**, the script only). Three passes per file: the tagged toilets, car parks, bays
+  and edges; the member ways of their relations; then the positions of only the 1.6 million nodes those use. No
+  position index for all of Britain is built. Both files in 62 s on this Mac, peak memory 648 MB. pyosmium is
+  imported only on this path and is not a project dependency, so the build and CI do not need it.
+
+What has a key, within 1 km (`edge` within 500 m):
+
+| | Accessible toilet (`wc`) | Disabled parking (`badge`) | Either (shows the tile) | Both | A tagged beach or slipway (`edge`) |
+|---|---|---|---|---|---|
+| Places (141) | 52 | 33 | 64 | 21 | 0 |
+| Waters (906) | 435 | 274 | 521 | 188 | 5 |
+
+By nation, waters with either: England 299 of 426, Wales 65 of 114, Scotland 50 of 90, Northern Ireland 23 of 33,
+Republic of Ireland 84 of 243. Before this, 54 of 120 places had either and no water did. The five `edge` waters are
+Killiney, White Strand at Miltown Malbay and Spanish Point (beaches mapped wheelchair yes), Westbrook Bay at Margate
+(Margate Main Sands, limited) and Prestatyn Central (a slipway, yes). Each of the five also has an accessible toilet,
+so no water's tile rests on an edge alone.
+
+**Checked against the Overpass cut**, on a first run with the rules of 11 December unchanged (lay-bys still in). The
+120 places done through Overpass on 11 December have the same `wc`, `badge` and `edge` as before, all 120 of each. Toilets are the same at all 141 places and 906 waters. Car parks differ at 7 of
+1,047 points: at 6 a car park is 1 m nearer or further, and at Bray South Promenade a car park first mapped at 19:27
+UTC on 11 December, after the morning's Overpass cut, is now the nearest (225 m). Of 3,737
+items in both files, 3,716 sit at the same position and 21 ways moved by 0.00001 or 0.00002 degrees (1 to 2 m). Each
+of those 21 has its centre within 0.0000001 degrees of a half-way point at the fifth decimal (51.34487495, for one),
+so Overpass's centre, given to 7 places, rounds the other way; their last edits run from 2013 to October 2026. 154
+car parks now carry their `capacity:disabled`, which the morning cut did not keep. No difference came from a bug.
+
+**Found, not changed.**
+
+- **The same toilet on two faces.** At 305 of the 435 waters with an accessible toilet (30 of 52 places) it is also
+  the nearest toilet, so "Toilets 100 m" and "Accessible toilet 100 m" sit side by side, as on Saltburn's page. This
+  follows the decision that the tile leads with the accessible toilet; whether the toilets tile should say "Toilets
+  100 m, wheelchair accessible" and the second tile lead with the parking is a choice for Ethan.
+- **No filter or search line** (**already decided**, 11 December: "reconsider when the cut covers the waters"). The
+  cut now covers them; this change does not revisit it.
+
+Not checked: Safari, a screen reader, a full build of all 906 water pages (the tile code is unchanged and tested).
+
+## River pages, a draft (14 December 2026)
+
+Ethan asked on 14 December for the next large piece of work. Pages for every inland swim spot came first, but
+OpenStreetMap holds only about 181 natural-water swim places in Great Britain, about 50 of them in England away from
+the listed places, so on "Yes, river pages" this was built instead: one page per river, from its top to where it
+ends. Twenty rivers that have listed places were built as samples (22 pages: two Avons and two Wyes). The samples
+were not published. The site build now writes the pages ("In the build", below), so they go live when that PR is
+merged, which is Ethan's call.
+
+What a page holds, at `river/<slug>/`, written by `scripts/make_river_pages.py` with `src/dipcast/river_pages.py`:
+
+- **Four tiles, each a figure** (**already decided**: "every tile leads with a figure", 9 December; the tile itself is
+  water.html's, "A beach's page as tiles", 11 December). Spilling now; spilled in the last 48 hours; storm overflows
+  (on the river itself and up the streams that feed it); no current reading.
+- **Down the river** (**new**). The river drawn as one line from the top down, to scale in km: listed places on the
+  right with today's level word, overflows that spilled on the left, small dots for the rest, the named streams with
+  at least 15 km of network above them, and the brick band where spill water may be now. A phone gets a second
+  drawing with the line at the left and every label to its right, because the wide one scaled to 375 px had 6 px text.
+  A label goes only where there is room within two slots of its point; the list below names every spill.
+- **Overflows that spilled in the last 48 hours** (**new**), discharging first, each with when it stopped, where it is
+  (on the river, or on a stream and how far up), its company, and where its water may be. Ten show; the rest fold.
+- **Places on the river**, each with its level for the days the forecast covers (**already decided**: a level word
+  carries "risk"; "low risk is the forecast for sewage pollution, not a safety check").
+
+How a river is found (**new**, all in `river_pages.py`):
+
+- **The network's own river.** Links carrying the same name that touch, from a listed place's nearest link of that
+  name within 1.5 km. A reach named otherwise for up to 6 km (a pool, "Tough Bank Deep" on the Wharfe; a cut) is
+  bridged when the name starts again. The main stem runs from the mouth up, taking at each fork the arm with the most
+  network above it. A river of the same name elsewhere is never joined in.
+- **Welsh names.** OS Open Rivers names the Wye and the Severn in Welsh first ("Afon Gwy", "Afon Hafren") with the
+  English as the alternative. The English name is used and the Welsh shown in the dateline.
+- **Side channels.** A braided river carries its name on a parallel channel too (the Hampshire Avon at Fordingbridge).
+  A group whose places all lie within 1.5 km of a longer group's main stem is that river.
+- **Two rivers, one name.** The samples use a hand list (Hampshire and Bristol Avon, Derbyshire Wye). All rivers
+  would need a rule, for instance the county of the river's end from OS Open Names. Not built.
+- **The end.** "Meets the River Ouse" when the next water also comes in from above; "Then Woolwich Reach" when the
+  channel only takes another name; "Reaches the sea" at a sea outlet or a tidal end with no name below.
+
+Which overflows, and what they show:
+
+- **On the river and up its streams within 60 km** (**already decided**: `config.MAX_UPSTREAM_KM`, the distance a
+  place's forecast traces). Each overflow from the build's own table (its link and place on it, network
+  `b5724303`) is walked down the network; it counts if its water reaches the main stem within 60 km.
+- **Live state as an overflow's page reads it** (**already decided**: `overflow_record.live_said`). Discharging only
+  when the feed is live and says so. Offline, out-of-date and no-feed overflows are counted under "No current
+  reading", never as quiet (**already decided**: missing data is not a negative).
+- **Where spill water may be** (**already decided**: the spill map's arithmetic and words, docs/PLUME-MAP-2026-10.md).
+  0.2 m/s and a 72-hour T90, "A model estimate of where water from reported spills may be, not a measurement of
+  pollution." The colours are the map's: brick for discharging, grey for quiet, a dashed ring for no reading. A
+  stopped spill is a brick ring (**new**).
+
+Not the same as "A river from the top down" (8 December), which is a tile on a place's page listing the river's other
+places below it. That stays as it is.
+
+**The samples**, from the live build of 23:11 UTC on 13 December: 3,628 overflow entries across the 22 pages (an
+overflow on two rivers counts on both), 13 discharging, 220 stopped within 48 hours, 208 with no current reading.
+The Ribble had 95 stopped within 48 hours, after rain on the evening of 12 December. United Utilities' end times
+spread over Saturday evening, no more than 8 at any one minute, so the figure is the feed's and not a default time.
+The Wye has 56 of 96 with no reading: Dŵr Cymru's overflows are not in a live feed.
+
+**Checked.** On the Wharfe page, every overflow whose receiving water the companies name as the Wharfe and that
+spilled in the last 48 hours is listed (7 of 7); the page lists 2 more, Draughton and Beamsley, which reach the Wharfe
+by Ings Beck and Kex Beck. The network and overflow table were read from a scratch `DIPCAST_ROOT`; their SHA-256
+fingerprints were the same before and after. Seen at 1440 and 375 px in Chrome.
+
+**Not done.**
+
+- Water still on a stream shows on the stem only once it reaches it; the list says "may reach the river in about 3
+  hours".
+- No forecast between places. The five days are the listed places' own. The tap-any-river forecast (anypoint.js) could
+  give points between them; not used here.
+- No structured data; Safari and a screen reader not tried.
+
+**Every spill in the window** (later on 14 December, on Ethan's "All spills in the band"). The band and the list now
+show every spill of the last 48 hours, not each overflow's latest event:
+
+- **The spills are the catchment replay's** (**already decided**: `replay.spill_intervals`, from the poll history
+  `live_history.parquet`, the latest poll and the poll log, which the site build keeps in the `state` release). The
+  river pages call the same code. Each spill is released as the spill map releases it (**already decided**:
+  `plumeReleases` in plume.js): solid where the feed reported it discharging, dashed from the last poll that saw it
+  to the stop the feed gave, where the feed gave no exact end. The key names the dashed line only on a page that has
+  one (**new**).
+- **One rule differs from the replay's** (**new**). The replay keeps a spill the feed never closed, with no stop at
+  all, as last known now, so it stays in every window. In the 08:11 build of 14 December that was 34 spills at 23
+  live overflows last seen discharging before the window: Southern Water's SWS00699 was last seen discharging on 21
+  September, Wessex Water's WXW00007 in early October. On a river page such a spill counts from the last poll that
+  saw it discharging, and its dashed part ends at the first sign in the feed that it had stopped: the stop the feed
+  gave, the overflow's next reported spill, or a poll that found it not discharging (`close_spills`). The spill map
+  still uses the replay's rule. That it draws these old spills as dashed water on a spot's page is read from the code,
+  not checked on a live page.
+- **The list counts the spills** (**new**): "Spilled 8 times in the last 48 hours. The last stopped at 23:26 on
+  Sunday after less than an hour." A discharging overflow says how often it spilled before. Where older water is on
+  the river but the latest spill's is still on its stream, the line adds "Water from its latest spill may reach the
+  river in about 7 hours". Water modelled past the end of the river is said, not left out (18 overflows in the
+  samples).
+
+**Rebuilt** from the live build of 08:11 UTC on 14 December and the `state` release of the same poll (08:06):
+3,628 overflow entries, 11 discharging, 259 stopped within 48 hours, 213 with no current reading. 337 spills drawn;
+39 overflows had two or more (Ravenstonedale on the Eden had 8); 31 stretches are dashed. Every one of the 40
+overflow rows in five live replay files (Burnsall, Bolton Abbey, Brungerley, Lazonby, Crook o' Lune) has the same
+spills, start to end, as the river pages' code gives. The network and overflow table fingerprints were unchanged;
+seen at 1440 and 375 px.
+
+**In the build** (later on 14 December, on Ethan's "Wire into the build"):
+
+- **Written by the site build** (**new**): `build_site.write_river_pages`, in a full build and a page-only build
+  alike, from what the build already has: `data/spots-lite.json` (the places' levels, by levels.js in Node,
+  `src/dipcast/river_page_levels.cjs`, under src/ so that site.yml's push paths rebuild the site when it changes),
+  `data/overflows.geojson` (each overflow's live state), the network and overflow
+  table the forecast loaded, and the poll history in the state. It makes no request. Without the poll history only
+  each overflow's latest spill is drawn, and the build log says so. On any failure no river page is written, the log
+  says why, and the site publishes without them, as the ratings and cards pages do. `scripts/make_river_pages.py` is
+  now a thin wrapper over the same code, for a preview from a live build's files.
+- **Every river with a listed place, in England and Wales** (**new**). Places in the Scotland trial are left out, and
+  so are Scottish Water's overflows: the build's overflow table holds them only with the trial on, and the poll
+  history has none of their rows (checked in the `state` release of 08:06 on 14 December: nine English companies,
+  no Scottish Water, while the build's overflows.geojson had 1,272 live Scottish Water rows). In that build this is 48
+  pages; the six rivers whose places are all in the trial (the Almond, Tummel, Tweed, Garry, Spey and Aberdeenshire
+  Dee) have none. A river that loses its last listed place loses its page.
+- **The site's head** (**already decided**: the one header and phone bar of every prose page, `with_share_meta` and
+  `with_phone_nav`). The page's own canonical link is dropped for the build's, with share tags and the page-view
+  counter.
+- **In the sitemap** (**already decided**: overflow and water pages are listed there).
+- **Linked from a river place's Upstream section** (**new**): "The whole River Wharfe: every storm overflow on it and
+  the streams that feed it, which spilled in the last 48 hours, and where that water may be now." It sits after the
+  line or map and before the note on live readings. The pages are written before the place pages are drawn, so the
+  link is in the built HTML for a reader or crawler without scripts. In the browser `river/index.json` (place id to
+  river page) is asked for once, with the place's own files, and only for a river place.
+- **Listed on spots.html** (**new**) under a "Rivers" heading after the areas, as plain links.
+
+**Cost.** On this Mac, with the network already loaded: 15.3 s for the 48 pages, 1.12 GB peak for the whole process.
+Both builds load the network already (the overflow table needs it). The network and overflow table fingerprints were
+unchanged after the run.
+
+## Posts on the Page on their own (14 December 2026, off)
+
+A post for the SwimSignal Facebook Page, chosen and written by code from one forecast issue, at most one a day, so
+the Page says something when a region's forecast changes without anyone writing it. Off until Ethan stores a Page
+token and sets `DIPCAST_AUTOPOST` (`docs/AUTOPOST.md`). Code: `src/dipcast/autopost.py`, `scripts/autopost.py`.
+
+- **The picture** (**already decided** by Ethan on 13 December for the group posts, `swimsignal-private/outreach/
+  posts-2026-12-14/build/make.py`: "the real photo just makes the post look more real"). The place's photo over a
+  white panel: its name, the river or the rest of its name, one level line in its level's colour, one sentence, the
+  five days as bars, the address with the mark, the photo's credit. Where there is no photo, the big-figure card on
+  the pale ground. No dark backgrounds, no maps, no screenshots.
+- **Type and colour** (**already decided**: "App look redesign", 8 December; `site/preview/app.css`, the level marks
+  `--low` to `--veryhigh` and the words `--k-low` to `--k-veryhigh`). Figtree, drawn with Pillow from the site's own
+  font file.
+- **No text under 28 px** (**already decided**: "Cards to share", 11 October). The photo credit keeps it too, on its
+  own line under the address. The 13 December group pictures put it at 19 px beside the address; that is not carried.
+- **The overflow credit on a picture that counts overflows running** (**already decided**: "Cards to share", the storm
+  card).
+- **Level words carry "risk"; never "safe", "clean" or "all clear"** (**already decided**: "Words"). A check refuses
+  a caption that breaks it, and the post is not made.
+- **"Back to low risk" with "if nothing new spills"** (**already decided**: the "Right now" tile's clearSentence, and
+  "Back to low risk, asked for", 11 November). Said only where every forecast day from then on is low too, so the
+  caption and the five bars cannot disagree (**new**).
+- **The caption** (**new** for the Page; it follows Ethan's rules for group posts, 12 November and 13 December). The
+  useful fact first, since three lines show before "See more". Then the detail, a line naming other places, the link
+  to the place's page with one caveat, and a question about the reader. No name, no sign-off, no "free site called
+  SwimSignal" template. 61 to 94 words in the dry run.
+- **Never the same sentence twice in 90 days** (**new**). Each sentence has several wordings; a post with a needed
+  sentence that has run out of wordings is held, not repeated.
+- **Scotland left out** (**new**) while its forecast is a trial: the pages say so, a post in a Page's feed would not.
+- **When** (**new**). From the first issue between 17:00 and 22:00 UK time, since Ethan's own posts went out between
+  7 and 8.30pm. A region at most every 2 days, a place pictured at most every 7.
+
+**Checked:** a dry run over the issued history of 1 to 14 December (8 posts; pictures looked at for Crook o' Lune,
+Dartington Pontoon and Coniston Water), and `tests/test_autopost.py`. **Not checked:** a real post, how Facebook
+crops the 1080 x 1350 picture in the feed, and whether readers find a post from code worth following.
+
+### The second version, in the hand-made style (14 December 2026)
+
+Ethan, the same day: "can the automatic posts be the new style they seem much better". The pictures now follow
+`make.py` layouts A and C, and the captions follow `swimsignal-private/outreach/posts-2026-12-14/CAPTIONS.md`.
+
+- **The name and its river on one line**, the river right-aligned on the name's baseline (**already decided**: make.py,
+  13 December). It replaces the river on its own line under the name.
+- **The photo credit on the address line**, right-aligned and wrapped to two lines when long (**already decided**:
+  make.py). It stays at 28 px (**already decided**: "Cards to share"), not make.py's 19 px. This **reverses** this
+  section's "on its own line under the address", which was there only to keep 28 px; at 28 px it still fits beside
+  the address.
+- **Four days, under "Sewage spill risk this week"** (**already decided**: make.py's heading and four bars). When the
+  four days run into the next week the heading says "Sewage spill risk, Friday to Monday" instead (**new**), so it is
+  never wrong about which week. This **reverses** the first version's five days.
+- **Larger photos** (**new**). The guides' photos are 640 px. For 77 of the 109 places a 1,024 px or larger copy of
+  the same Geograph photo was found (65 from Geograph, 12 from Wikimedia Commons), with the same credit and licence.
+  The other 32 keep the guide's copy.
+- **The caption** (**already decided**: CAPTIONS.md and Ethan's notes of 12 and 13 December). 80 to 120 words. The
+  useful fact first, one small human line (a sunset time worked out for the place, the driest day, or a plain line
+  like "Bring the flask."), the site named once as "the site I've been building" or close to it, one caveat, a
+  question about the reader's own swimming, then the link on its own line last. This **reverses** the first
+  version's "no 'free site' template": Ethan's own captions name the site once, and these do too, in 14 wordings.
+- **Enough wordings for four weeks** (**new**). A test makes 28 daily storm posts across five regions: none is held
+  and no sentence repeats.
+
+**Checked:** the same dry run over 1 to 14 December (8 posts, 83 to 111 words), slopcheck on all 8 captions, pictures
+looked at for Lazonby and Coniston Water. **Not checked:** the evening issue of 14 December, which had not run.
+
+## A spill the feed never closed, on the spill map (14 December 2026)
+
+Found while drawing every spill on the river pages (draft PR #945). The catchment replay counted a spill the feed never
+closed as last known at the update, so it stayed in every 48-hour window. The spill map then drew it as dashed water
+from the last poll that saw it discharging up to the update.
+
+**Seen on the live site**, the build of 08:11 UTC on 14 December. On the page for River Test, Chilbolton Cow Common, the
+spill map said "Water from one overflow is modelled to be reaching the spot" at 3 hours after the update, with dashed
+water along the whole 14 km route. Run in Node on the same file, it says so at every step of the slider from 48 hours
+before the update to 19.5 hours after it, and "passed the spot" for the rest. Its only spills were Southern Water's SWS90060 on 1, 7 and 11
+October, listed under "Spills reported upstream in the last 48 hours". The feed last showed SWS90060 discharging on 12
+October. After that it gave only "not discharging" with a status start from January 2026, so no stop was ever matched to
+those spills. River Ribble at Edisford Bridge listed United Utilities' UUP02003 spill of 8 December beside the one
+running at the update.
+
+- **Reversing** the replay's window for such a spill (`replay.spot_replay`, in code since the replay's first data step
+  on 26 October, b4a24556; not written in docs/CATCHMENT-REPLAY-2026-10.md). A spill with no end and no stop from the
+  feed counted as last known at the update. It now counts from the last poll that saw it discharging, else its start
+  (`replay.last_known`). A spill whose feed gave a stop after a poll gap (`end_by`) still counts to that stop.
+  Why: a 48-hour list and a map that show October's spills as reaching the spot today say something the feed never
+  said.
+- **Reversing** where the spill map's unconfirmed water ends (docs/PLUME-MAP-2026-10.md, "What it draws": "from the
+  last poll that saw it to the stop the feed gave, or to the update"). It now ends at the first sign in the feed that
+  the spill had stopped: the stop the feed gave, else `stop_by`, else the update (`plumeReleases`). Why: Crook o'
+  Lune's UUP00160 was drawn as dashed water for 39 hours after the overflow had started a new spill.
+- **New: `stop_by`** in the replay file, for a spill with no end and no stop from the feed. It is the earliest of the
+  overflow's next reported spill's start and a poll that found it not discharging. For that poll it takes the first
+  poll that saw the state (`first_fetched_at`) when the history knows it and it is after the last sighting, else the
+  last poll that saw the state. Never after the update. `replay.load_history` now reads `first_fetched_at` where the
+  file has it.
+- **Already decided** (river pages, draft PR #945, "Every spill in the window"): this is the river pages' rule
+  (`close_spills` and `last_known` in `river_pages.py`), moved into `replay.py` so both can use one rule.
+- `stop_by` bounds the dashed water only. It is not when the spill was last seen. Used for the window it would have
+  kept SWS90060's 11 October spill: its only sign of stopping is the last poll that saw the old "not discharging", at
+  08:05 on 14 December.
+
+**Before and after**, the 08:11 build reproduced from the `state` release (polls to 08:05) and the live
+`data/upstream/<id>.json` files: 106 spots with counted overflows. With the old code the reproduction matched the live
+replay files at 104 spots. The other 2 are Scottish places with no poll history, where my inputs lacked some running
+spills; their live files list every row, and none has such a spill.
+
+| | before | after |
+|---|---|---|
+| spot rows with a spill last seen before the window and no end or stop | 2 (Chilbolton, Edisford Bridge) | 0 |
+| such spills listed | 4 | 0 |
+| Chilbolton's listed overflows | 1 (SWS90060, 3 spills) | 0; SWS90060 is counted with the quiet live ones |
+| UUP02003's spills at Edisford Bridge | 2 | 1, the one running at the update |
+| other spots whose rows, counts or quiet overflows changed | | none of 104 |
+
+Chilbolton's map now says "no reported spill's water is modelled to be on these rivers" at every time on the slider.
+Edisford Bridge's words are unchanged, since UUP02003's running spill is still drawn. Two spills in the window now stop
+sooner: Crook o' Lune's UUP00160, last seen at 15:31 on 12 December, is dashed to 17:10, when its next spill began,
+instead of to the update; Barcombe Mills' SWS00920 is dashed from 05:11 to 06:37 on 14 December. Their words are
+unchanged.
+
+Over all live overflows, counted at a spot or not, 34 such spills at 23 overflows were last seen before the
+window and now drop out. 29 more were last seen in it and stay. All 63 get a `stop_by`: 47 from the next spill, 2 from
+the first poll that found the overflow not discharging, 14 from the last such poll.
+
+**Not changed.** A listed spill still says "the feed did not report when it stopped", which stays true. The replay page
+(`replay.js`, `?replay=1`) and the arrival states read the same fields and ignore `stop_by`. Nothing in the forecast
+reads the replay. The river pages keep their own copy of the rule until PR #945 calls this one.
+
+Not checked: the map drawn in a browser after the change. The words were run in Node against the reproduced files, and
+`tests/site_plume.test.cjs` covers where the dashed water ends.
+
+## The event-day pack, a prototype for organiser interviews (14 December 2026, off until Ethan switches it on)
+
+Ethan picked a paid product for event organisers as one of nine ideas on 14 December. The order set on 24 October holds
+(docs/MARKETS-2026-10.md §6a): interviews first, no pitch, no price, nothing bought until a written commitment. This
+page is something to show in an interview if the organiser asks what SwimSignal could do, and to test whether one
+page for one event day is worth anything to them. It sells nothing.
+
+`event.html#spot=<id>&day=YYYY-MM-DD&start=HH:MM&org=<name>` (`event.js`), written by `build_site.write_event`.
+
+- **Off unless `DIPCAST_EVENT_PACK` is "1" (new).** The build writes the page and its script only then. site.yml does
+  not pass the variable yet, so merging this changes nothing on the live site. Switching it on needs one line in
+  site.yml's build step and the repository variable, both Ethan's.
+- **Unlisted (new).** `noindex`, not in the sitemap, not linked from any page, not in the offline copy. A test fails if
+  any built page links to it or the sitemap changes with it on. Swimmers never meet it.
+- **A prose page with the record's look (already decided: "The sites view and the decision record", 6 October).** The
+  record's head, header, foot, ruled lists (`dl.fields`), level word with its 4 px rule, and data credits with the
+  issue id (`printed.js`). Three pickers: venue, day and start time (**new**: the start time).
+- **The answer first, then one line (already decided: "The answer first on Accuracy, Research and For organisations",
+  17 November).** After the venue, day and issue line: official advice, then the level and why, then "It is a
+  forecast, not a water test. It misses many spills, and your organisation makes the decision.", word for word from
+  For organisations. The full limits and the live warning-table figures follow later, under "What it is and is not".
+  This differs from the decision record, which opens with its limits because it is attached to a signed decision.
+  The pack links to the record for that.
+- **Official advice first (already decided: "A place's day as text for a group chat", 11 December, and the record).**
+  `eaTodayBrief`, "Not part of the level below", in the record's notice line.
+- **The level and why are the record's own (already decided).** `Record.levelBlock`, so the pack, the record and the
+  spot's page cannot disagree.
+- **The five days as a ruled list (new).** One line a day: the date, the level word in its text shade (rule 5: colour
+  on words only), and the rain in the two days to midday. The event day is in bold and marked "(event)".
+- **Storm overflows, the last 48 hours (already decided: the spill map's words, "Ported: the spill map", 24
+  November).** The counts, then `plumeSaid` at the start time, then each spill in `plumeRowSaid`'s words, then
+  `plumeGapsSaid`. **New:** a start more than 48 hours after the update says the map cannot place any water there
+  yet, since it draws only reported spills. A replay file that does not load says the spills are not known here,
+  never "no spills" (already decided: missing data is not a negative).
+- **Past lab samples (new layout; words already decided).** The Environment Agency rating with its year, the latest
+  five samples from the sample page's file, a limit said in words ("below 10", as `samples.js`), the season counts,
+  another group's samples nearby from `local-samples.json`, and "Past samples, not the water on the day". No level
+  colour on a count (already decided: "A bathing water's page draws its recent samples"). None at all: "That is not a
+  sign the water is clean".
+- **Conditions on the day, not part of the level (already decided words).** Rain; the water temperature from the
+  app's own `waterTemp` (preview/model.js), so lakes keep today only and river days ahead keep their tested wording
+  ("The water temperature on the next four days", 11 December); the river or lake level, said as today's reading,
+  not a forecast for the day (**new** wording); weather from `dayWeather` with gusts added (**new**); flood alerts;
+  algae at the last check, "by eye, not a lab test". No cold-water line: that wording still waits for Ethan. No tide:
+  none of the forecast's inland places carries one.
+- **What changed since the last update (already decided: `lastSaid`, since.js).** Only when since-last.json is for
+  the same issue as the page.
+- **For an email (new).** The same facts as plain text, about 20 lines, in the page's order with official advice
+  first, ending with the limits and the live address. Shown under a hairline above and below, not in a box (rule 3),
+  with "Copy the summary" and "Print this page". The level line always carries "risk".
+- **Updates through the day (already decided: the live sign's pace, "Organisers, signs and the live sign").** While
+  open it asks for spots.json every 20 minutes and when it comes back into view, and redraws only when a newer
+  forecast was issued. A line under the pickers says when it last checked. The 8-hour stale notice is the record's.
+- **Printed (already decided: the record's A4 rules).** No controls, no site foot.
+
+**Checked.** Node tests in local time and TZ=UTC (`tests/site_event.test.cjs`), the build tests with the setting off
+and on, the design-token test, the record, organisers and spill map tests. The live build of 11:46 UTC on 14
+December served from a scratch folder with this branch's page: Henley (river), Rutland Water Sykes Lane (lake centre)
+and Windermere Rayrigg Meadow, no console errors, no sideways scroll at 320 and 375 px, seen at 1,280 px, printed to
+PDF (three A4 pages each).
+
+**Not checked.** Safari, a real phone, a screen reader, dark mode. The page on the live site (it is off). Whether an
+organiser finds it useful: that is what the interviews are for.
+
+## Every river (14 December 2026)
+
+The binding problem is reach: 82 visits last week, 13 of them from Google. A river's name is something people search
+for, so a page per river is a way in. This widens the river pages ("River pages, a draft", above) from the 48 rivers
+with a listed place to every river in England with five or more monitored storm overflows on it: **496 pages** in the
+live build of 11:46 UTC on 14 December (48 with a listed place, 448 from their overflows alone). Each now has the
+sewage spill risk along the river for the next five days.
+
+Which rivers (`river_pages.plan_rivers`, all **new** unless marked):
+
+- **A river starts from its overflows too.** Each overflow's named link starts a river (`river_component`, then
+  `grow_river`), as a listed place's link does. Overflows on links of one river count together.
+- **The minimum is five overflows on the river's own links** (`MIN_OVERFLOWS`). Under five, most of a page is
+  empty lists, and a beck with three overflows is not what a swimmer searches for. At five the 496 rivers hold 7,203
+  overflows on their own links, about 63% of the 11,454 English overflows on a named link counted on 14 December; 106
+  of the rivers have exactly five. A
+  river with a listed place keeps its page whatever its count (**already decided**, 14 December).
+- **Pieces of one river are joined** (`join_pieces`). OS names some reaches otherwise for more than `grow_river`'s 6 km:
+  the Thames below Woolwich Reach, the Severn's estuary below Gloucester, the Great Ouse below the Hundred Foot, the
+  upper Derwent above Ladybower. Where the water leaving a piece reaches a piece of the same name within 40 km, they are
+  one river. Never by way of a canal: the Kennet and Avon would join the two Avons. The Mersey stays two pages (Sale,
+  and Liverpool below the Ship Canal) for that reason.
+- **Canals have no page.** OS names some canal links as rivers ("Birmingham Canal"); a name with "canal" is left out,
+  as the search's list of waters does (`scripts/make_waters.py`, **already decided**).
+- **The main stem follows the river** (**reverses** "taking at each fork the arm with the most network upstream", 14
+  December). At a fork the stem now takes the arm with most of the river itself above it, and only where two arms are
+  within 1 km of that, the one with most network. Why: a joined estuary carries other rivers' network, and the old rule
+  walked the Severn up a 27 km side reach. Two outlets into one node (the Blackwater, the Wheelock) go by the same
+  rule, then by link id, so every build picks the same river. Checked: the plan is identical under four hash seeds.
+
+What the 48 live pages become: 7 are longer, joined to the rest of the river (Thames 286 to 341 km, Severn 277 to 354,
+Great Ouse 187 to 250, Medway 89 to 113, Tees 134 to 158, Test 48 to 66, and the Derwent at Slippery Stones, 13 km with
+no overflow, is now the whole Derbyshire Derwent, 108 km and 341 overflows). The others are within 1 km.
+
+Two rivers, one name (**new**, replaces the hand list `QUALIFIER`):
+
+- **The city on the river nearest its end, else the town on it nearest its middle**, from OS Open Names
+  (`data/raw/places.json`, cities and towns; on it means within 3 km of the main stem). "River Avon (Bristol)",
+  "River Avon (Salisbury)", "River Avon (Warwick)", "River Derwent (Derby)", "River Derwent (Malton)", "River Ouse
+  (York)". With no city or town on it, "near" the nearest one: "River Esk (near Broughton in Furness)". A Welsh place
+  listed under both names takes the English one (Chepstow, not Cas-Gwent). 57 titles are qualified. A name used once
+  stays bare. Why not the county: places.json has no county, and a town is what people type after a river's name.
+- **First addresses are kept** (**new**). 12 of the 48 first pages change address under the rule (river-wye is now
+  river-wye-hereford, river-avon-hampshire river-avon-salisbury). Each old address gets a page that sends the reader on,
+  as `moved_page` does elsewhere (noindex, a canonical link, an instant redirect and a plain link). The mapping is from
+  the place each first page had (`FIRST_SLUGS`), so it holds whatever the new slug.
+
+The forecast along the river (**new**; closes "No forecast between places" above):
+
+- **Worked out at build time in Node, by anypoint.js's own `point()`** (`src/dipcast/river_page_forecast.cjs`), from the
+  files the build has just written under `data/anypoint/`, with levels.js's `dayLevel` for each day. The page needs no
+  script and is the same for a reader, a crawler and a phone without signal. In the browser every reader would first
+  download the squares of `data/anypoint/` the river crosses and work out up to 60 points. The build's time is the
+  script's "now", so right now's live weights are the build's.
+- **The arithmetic and words are the tap-any-river forecast's** (**already decided**, "A point off the list", 3 October,
+  and "Unlisted point: not hand-checked"). One point at the middle of each stretch: one every 2 km, at least 6 and at
+  most 60 a river. No overflow within 60 km upstream is the map's teal and its words, "No monitored overflow found
+  upstream"; Wales and Scotland are "Not covered by the forecast" in the map's grey. Missing data is never drawn as low
+  risk (**already decided**).
+- **Shown as five rows, a day each, the river from its top on the left**, to scale, the listed places marked across
+  them and named under them where there is room, a line of figures for today ("Monday 14 December: 51 km moderate risk,
+  33 km high risk, 22 km very high risk and 16 km with no monitored overflow found upstream."), and the same as a table
+  by stretch, folded. A phone gets its own drawing, as the river line does. Each level word carries "risk" (**already
+  decided**). It sits after the tiles, before "Down the river".
+- **It can differ from a place's own level, and the page says why.** Of 83 places today, 68 had the level of the stretch
+  they are on; 10 read high where the stretch reads low. A listed place's level also counts the E. coli estimate from
+  the rain at the place itself, which a tap does not get (**already decided**: "No E. coli estimate" for a point).
+
+Search (**new** unless marked):
+
+- **Title:** "River Wharfe: sewage spill risk for swimming", as a place's page has it; a name too long for 60
+  characters keeps "sewage spills". **Description:** the five days, the overflow counts with their time, and "A
+  forecast, not a water test."
+- **Structured data**, as a water's page has it (**already decided**, 11 December): a `RiverBodyOfWater` with its Welsh
+  name, a point halfway down it and the country, and a `WebPage` with the build's time. No level and no count.
+- **An index, `river/`**, every river by region, A to Z, with its length and overflows; no level, which would be a day
+  old in a search result (**already decided** for spots.html, 24 October). A region is the area of the company with most
+  overflows on the river: North West, North East, Yorkshire, Midlands, East of England, London and the Thames Valley,
+  South East, Wessex, Devon and Cornwall, and Wales and the border. In the sitemap with every river page.
+- **spots.html** links the index and keeps listing only the rivers with a listed place (**changes** "Listed on
+  spots.html", 14 December: 496 links there would bury the spots).
+
+**Build time** (**new**). Measured on this Mac under a load average of 21, from the live build's files in a scratch
+root: plan 1.6 s, the forecast along 7,637 points 6.1 to 6.5 s (Node, 220 MB), the 496 pages 11.4 to 12 s; 34 s for the
+whole script including loading the network, 1.1 GB peak. No cache was needed. Before two changes the pages took 77 s:
+the overflows on a river were found by a walk 60 km down from every overflow near it (973,000 walks); they are now found
+by one search up from the river's stem (`up_to_stem`), which gave the same overflows, km and distances on 62 rivers in
+0.8 s against 15.1 s. And an overflow's spills are worked out once, not once per river it is on.
+
+**Checked.** Pages written from the live build of 11:46 UTC on 14 December, the `state` release of 11:18 and an overflow
+table rebuilt in the scratch root on the current network (c259f640; the local copy was on an older one). The network,
+poll history and local table fingerprints were the same before and after. Seen in the in-app browser at 1440 and 375 px:
+River Lark, River Mole (South Molton), River Blyth (Cramlington) and the index; the River Wharfe at 1440 px.
+
+**Not done.**
+
+- The Mersey is two pages; a canal between pieces is never crossed.
+- A tributary's own forecast is not drawn; the strip is the main stem.
+- The stretch levels and the places' levels are compared for one day only.
+- Not seen in Safari or with a screen reader. Not seen live: Google's reading of the pages waits on the merge.
+
+## Samples here by river groups (14 December 2026)
+
+River-testing groups publish E. coli and enterococci counts where people swim. A listed place whose water a group has
+sampled now shows those results in a tile of its own. The format is `docs/GROUP-SAMPLES-CONTRACT-v1.md`; the code is
+`src/dipcast/group_samples.py` (build) and `groupsHtml` in `preview/app.js` (page). Marked:
+
+- **The tile, "Samples here by river groups"** (**new**). After the record and the Research Lab tile, before The place.
+  Only where a group's point is matched to the place: no tile elsewhere, as for lab results an organisation sent
+  (**already decided**, `measured.js`: "a tile saying so on every page would be noise"). A point tapped on the map has
+  none.
+- **Its face leads with a figure** (**already decided**: "Every tile leads with a figure", 9 December): the latest
+  count with its date and year, "E. coli at the latest sample, 20 Aug 2026 / 350 per 100 ml", then who, how many, how
+  many over 900, and "Past samples, not today's water."
+- **No level colour** (**already decided** three times: "History takes no level's colour", the record's port, 24
+  November; "Brand ink only", a bathing water's samples, 4 December; `measured.js`, "a count is not one"). An E. coli
+  count over 900 is said in a column, "Yes", "No" or "Not known" (a limit that does not settle it), as the Wessex page
+  does (**already decided**, 13 November). A test refuses level classes and level words inside the tile and sheet.
+- **The 900 line in `measured.js`'s words** (**already decided**, lab results an organisation sent): the threshold in
+  the inland "sufficient" rating, worked out over four seasons, not a pass or fail for one sample.
+- **Not a 30-day window** (**new**; `measured.js`'s 30 days stay for its own tile). A group's results are a record of
+  the place, mostly seasonal and published in batches, so the latest ten occasions show whatever their age, each with
+  its full date, and the tile and the sheet both say they are past samples. With 30 days, most of these tiles would be
+  empty all winter.
+- **The group credited and linked** (**new**): its name as the heading, linked to where it publishes; the credit in
+  its words and the licence once under the table, with "The group's own results" linking the result page where one is
+  given.
+- **How it was tested, in words** (**new**): "Tested by a laboratory" with the lab and method, or "Counted by the group
+  with a field test kit, not by a laboratory" with the kit. A kit count is never called a lab result.
+- **Where, in words** (**new**; the sentence after it is **already decided**, the Wessex page, 13 November): "Taken
+  at Linton Recreational, about 70 m downstream of this place along the river, on the River Wharfe." then "The same
+  monitored storm overflows are upstream of both, and none discharges between them." A point belongs to a place only
+  on the same named river, within 1 km of its pin, and once a network check (the Wessex points' checks) finds no
+  overflow between them. A straight kilometre alone put points below Ilkley's sewage works on the bathing water above
+  it. Points that fail are kept for the river pages, not shown on a place.
+- **A published 0** (**new**): "A count of 0 is as published: the lowest count the test can detect is not given, so 0
+  does not mean no bacteria." Only where a shown count is 0.
+- **What it never says**: verified, safe, a pass, or that it changes the forecast. "SwimSignal did not take or check
+  the samples, and they do not change the forecast" is `measured.js`'s sentence (**already decided**).
+
+**On the site from this PR** (from committed files; nothing is fetched at build time): the Wharfe 2019 to 2021
+samples (EIDC, OGL v3) at six places (Cromwheel, Burnsall, Appletreewick, Bolton Abbey, Linton Falls, Greenholme), and
+Friends of the Dart's at Dartington Pontoon (Clear Rivers, CC BY 4.0). The Wharfe results are five to seven years old,
+which the dates and "Past samples, not today's water" say.
+
+**Checked:** `tests/site_preview_group_samples.test.cjs` (prerendered face and sheet, no tile without data, no level
+class or word, the along-river words, the 0 note) and `tests/test_group_samples.py`; the tile and sheet drawn from the
+real Linton Falls and Cromwheel entries at 375 px in the in-app browser, with no sideways scroll (the four-column table
+fits once "Over 900" may wrap). **Not checked:** a full site build, a real phone, a screen reader.
+
+## Algae from space, week by week, on Research Lab exhibit 9 (14 December 2026)
+
+The weekly "algae likely" line passed its frozen-model backtest on 2018-19 (`docs/LAKE-ALGAE-WEEKLY-2026-12.md`, PR
+#952). Its pre-stated next step was the Research Lab first and a place-page line only as a proposal. This is that.
+
+- **Where: a new section 3 of exhibit 9, "Algae from space, week by week"** (**new**). Exhibit 9 is already the Lab's
+  algae exhibit; a new exhibit would add an eleventh link to a bar that already runs past the frame at 1,440 px (the
+  open item in "The Research Lab, and its manner"). Sections 3 to 6 become 4 to 7. The section opens by saying it asks
+  a different question from the weather model above it.
+- **What it shows: one cell a week of the 2026 summer** (Sundays 3 May to 27 September), at the 28 listed lake places
+  on a WFD lake that passes the size cut (**new**). The three places off WFD lakes that #377's image rule passes
+  (Colwick, Cotswold Country Park, the Serpentine) are left out: the test's transfer check covers WFD lakes only.
+- **Three states, and never a fourth** (**new** wording; the rule that missing imagery is not a negative is
+  **already decided**, AGENTS.md and contract 1.1):
+  - "Satellite image of 6 Jun: algae is likely here. The water looked green from space." A filled cell in the brand
+    colour, as exhibit 9's "algae seen".
+  - "Satellite image of 6 Jun: no call. The water was not green enough from space to say algae is likely. That does not
+    mean there is none." An outlined cell. It is not drawn pale or green, so it cannot read as "clear".
+  - "No clear satellite image this week." The Lab's hatched gap (`--gap`, **already decided**).
+- **A plain list behind a fold**, "The weeks as sentences", says each week in words; each cell also carries its
+  sentence for a screen reader and as a tooltip (**new**).
+- **The test, in words, from space.json**: how it was fixed, 22 right of 25 calls, 22 of 52 high-chlorophyll weeks
+  caught, 19 of the 25 calls at the Norfolk Broads, and that deep lakes such as the Lake District's had 5 high weeks
+  in the test. The Lake District places are most of the list, so this is said on the page, not only in the record
+  (**new**). Then what it cannot tell: chlorophyll, not blue-green algae or toxins; open water, not the shore; a gap is
+  missing, not clear; official notices first.
+- **Not done:** the section is not in `lab/places.json` or a place page's "Explore the evidence" (its hash is
+  `#space=<place id>`, read once). Wiring it there is part of the place-page decision below.
+
+**Proposal for Ethan, not built: a line on a lake place's page.** In season only (May to September), under the
+place's official advice and the algae check, one dated line: "Satellite image of 6 June: algae is likely here (the
+water looked green from space)." with a link to the Lab section. Shown only for a call; no line in a week with an image
+and no call, and none in winter, so the page never states a negative. "No clear satellite image this week" only if
+Ethan wants the gap said on the page as well. It needs a weekly in-season run (about 5,000 requests and 1.3 GB a week
+at the 453 lakes, far less at the 28 places) on a runner Ethan chooses.
+
+## What a swimmer reads when the live-status switch is on (14 December 2026)
+
+Record: `docs/LIVE-FORECAST-2026-12.md`, section 8. Built switched off: with `DIPCAST_LIVE_STATUS` unset nothing on any
+page or in any file changes. Ethan decides whether and where to switch on.
+
+- **A later day's live readings** (**new**). On a place's page, "Behind the level", "Live readings upstream" on any day
+  but today ends, as before, "These are readings from now. Saturday's level comes from the rain forecast and each
+  overflow's past spills." With the switch covering every company upstream: "…comes from the rain forecast, each
+  overflow's past spills and, where an overflow's readings have been current all week, these readings too. A spill
+  running now can raise Saturday as well as today." With only some covered, it names them: "…and, for Yorkshire
+  Water's overflows whose readings have been current all week, these readings too." The old sentence would have been
+  untrue with the switch on: the day's level would count today's poll. "Can raise", not "raises": the candidate only
+  lifts a chance where the status is known. `laterFrom` in `preview/model.js`, from the data's `live_status`.
+- **Today's view unchanged** (**already decided**: "The live status before the level", 30 October, and "Behind the
+  level" in the redesign's accepted reversals, 25 November). Right now already lifts today for a running spill.
+  `MODELLED_FROM` stays true where nothing reports, since those overflows fall back to the forecast without status.
+- **The method page** (**new**): a paragraph after the spill model's list of inputs, only while the switch is on
+  (`build_site.with_live_status`, marker `LIVE_STATUS_INPUTS`, the winter river line's pattern). It names the companies
+  covered, the three readings, the 8-hour rule and the fallback, what the 2026 and unseen 2022 backtests showed, that
+  both used the EA's complete records and not polls, and the United Utilities caveat only where United Utilities is
+  covered. No level word, no "safe".
+- **The data** (**new**): `spots.json` and `spots-lite.json` gain `live_status: {"model", "companies"}` only while the
+  switch covers a company. The model stamp already says the same (`;status=live-status-v1`), but pages do not read the
+  stamp.
+- **The classic page** (**not changed**): its later days do not carry the sentence above.

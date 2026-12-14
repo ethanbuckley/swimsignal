@@ -159,10 +159,12 @@ def test_static_build_includes_directory_and_api_template_keeps_official_link(tm
     import build_site
     snapshot = {"sites": coastal.parse([SITE], [PRED], NOW), "fetched_at": NOW.isoformat()}
     build_site.write_pages(tmp_path, [], coastal=snapshot)
+    # The list on the coverage page went on 8 December 2026: each water is its own page (water_pages), escaped there.
     page = (tmp_path / "coverage.html").read_text()
-    assert "Spittal &lt;script&gt;" in page and "<!-- COASTAL_DIRECTORY -->" not in page
-    assert "data-advice-expires" in page
-    assert "coastal-count" in page and "profile.html?site=" + KEY in page
+    assert "Spittal" not in page and "COASTAL_DIRECTORY" not in page
+    waters = "".join(p.read_text() for p in (tmp_path / "water").rglob("index.html"))
+    assert "Spittal &lt;script&gt;" in waters and "Spittal <script>" not in waters
+    assert "data-advice-expires" in waters and "profile.html?site=" + KEY in waters
 
 
 def test_refused_live_catalogue_uses_dated_names_and_never_cached_advice(tmp_path, monkeypatch):
@@ -290,3 +292,91 @@ def test_an_archive_point_matches_only_its_own_bathing_water_number():
               {"notation": "NW-2", "prefLabel": "PONTINS OUTFALL AT AINSDALE BEACH"},
               {"notation": "NW-3", "prefLabel": "AINSDALE (41300) INVESTIGATION"}]
     assert labelled(points, "41300") == ["NW-88009847"]
+
+
+def test_rating_history_reads_as_runs_of_years_under_the_newest_rating(tmp_path):
+    from dipcast import coastal
+    rows = [[2026, "Sufficient"], [2025, "Sufficient"], [2024, "Sufficient"], [2023, "Sufficient"], [2022, "Good"],
+            [2021, "Good"], [2019, "Good"], [2018, "Good"], [2017, "Excellent"], [2016, "Good"], [2015, "Good"]]
+    assert coastal.rating_history_line(rows) == (
+        "Earlier ratings: Sufficient 2023–2025, Good 2021–2022, Good 2018–2019, Excellent 2017, Good 2015–2016. None for 2020")
+    assert coastal.rating_history_line([[2026, "Poor"], [2025, "Good"]]) == "Earlier ratings: Good 2025"
+    assert coastal.rating_history_line([[2026, "Poor"]]) is None and coastal.rating_history_line(None) is None
+    f = tmp_path / "r.json"
+    f.write_text(json.dumps({"sites": {"a": rows, "b": [[2026, "Closed"], ["x", "Good"]], "c": []}}))
+    snap = {"sites": [{"id": "a"}, {"id": "b"}, {"id": "c"}, {"id": "z"}]}
+    assert coastal.attach_rating_history(snap, f) == 1 and snap["sites"][0]["rating_history"][0] == [2026, "Sufficient"]
+    assert all("rating_history" not in s for s in snap["sites"][1:])
+    assert coastal.attach_rating_history(snap, tmp_path / "none.json") == 0
+    # The card prints the line under the rating only when the two agree on the newest year.
+    site = {"id": "a", "kind": "coast", "advice": {"state": "unavailable"}, "rating_history": rows,
+            "rating": {"value": "Sufficient", "year": 2026, "source": "x"}}
+    lines = coastal.card_lines(site, {}, none=True)
+    assert lines[0] == "Coast · 2026 rating: Sufficient" and lines[1].startswith("Earlier ratings: Sufficient 2023–2025")
+    stale = coastal.card_lines({**site, "rating": {"value": "Sufficient", "year": 2025, "source": "x"}}, {}, none=True)
+    assert not any("Earlier ratings" in x for x in stale)
+
+
+def test_the_committed_catalogue_and_rating_history_agree_and_hold_the_2026_ratings():
+    from dipcast import coastal
+    cat = json.loads(coastal.FALLBACK.read_text())
+    hist = json.loads(coastal.RATINGS.read_text())["sites"]
+    sites = coastal.parse(cat["items"], [], coastal.instant(cat["fetched_at"]))
+    assert len(sites) == 426 and set(hist) == {s["id"] for s in sites}
+    rated = [s for s in sites if s["rating"]]
+    rated = [s for s in rated if s["rating"]["value"] != "Closed"]   # one water is "Closed": no entry in the history
+    assert len(rated) == 425 and {s["rating"]["year"] for s in rated} == {2026}
+    for s in rated:
+        assert hist[s["id"]][0] == [2026, s["rating"]["value"]]
+    assert all(y >= 2015 for rows in hist.values() for y, _ in rows)
+
+
+def test_a_welsh_card_prints_its_earlier_ratings_from_nrws_history():
+    from dipcast import coastal, wales
+    hist = json.loads(coastal.WALES_RATINGS.read_text())["sites"]
+    snap = json.loads(wales.SNAPSHOT.read_text())
+    sites = wales.parse_sites(snap["site_items"])
+    assert set(hist) == {s["id"] for s in sites} and len(hist) == 114
+    for s in sites:
+        assert hist[s["id"]][0] == [2026, s["rating"]["value"]]
+    doc = {"sites": [dict(s, sample=None) for s in sites]}
+    assert coastal.attach_rating_history(doc, coastal.WALES_RATINGS) == 114
+    one = next(s for s in doc["sites"] if s["id"] == "ukl1702-36800")
+    assert coastal.earlier_ratings(one) == ["Earlier ratings: Excellent 2024–2025, Good 2022–2023, Sufficient 2020–2021, Good 2015–2019"]
+    assert coastal.earlier_ratings({"rating": None, "rating_history": hist["ukl1702-36800"]}) == []
+
+
+def test_the_build_is_told_when_the_ratings_are_a_year_behind():
+    from datetime import date
+    from dipcast import coastal
+    snap = {"sites": [{"rating": {"value": "Good", "year": 2025}}, {"rating": None}]}
+    assert coastal.stale_ratings(snap, date(2026, 12, 10)) == 2025
+    assert coastal.stale_ratings(snap, date(2026, 12, 9)) is None and coastal.stale_ratings(snap, date(2025, 12, 31)) is None
+    snap["sites"].append({"rating": {"value": "Poor", "year": 2026}})
+    assert coastal.stale_ratings(snap, date(2026, 12, 31)) is None
+    assert coastal.stale_ratings({"sites": [{"rating": None}]}, date(2026, 12, 31)) is None and coastal.stale_ratings(None, date(2026, 12, 31)) is None
+
+
+def test_a_water_the_agency_marks_closed_says_so_with_its_year():
+    from dipcast import coastal
+    cat = json.loads(coastal.FALLBACK.read_text())
+    sites = coastal.parse(cat["items"], [], coastal.instant(cat["fetched_at"]))
+    closed = [s for s in sites if s["rating"] and s["rating"]["value"] == "Closed"]
+    assert [s["name"] for s in closed] == ["Ilfracombe Tunnels Beach"]
+    assert coastal.card_lines({**closed[0], "advice": {"state": "unavailable"}}, {}, none=True)[0].endswith("2026 rating: Closed")
+
+
+def test_a_poor_rating_says_what_it_means_for_a_swimmer_in_the_words_the_river_spots_use():
+    from dipcast import coastal, wales
+    site = {"id": "a", "kind": "coast", "advice": {"state": "unavailable"}, "rating": {"value": "Poor", "year": 2026, "source": "x"},
+            "rating_history": [[2026, "Poor"], [2025, "Sufficient"]]}
+    lines = coastal.card_lines(site, {}, none=True)
+    assert lines[1] == ("<b>Advice against bathing applies here while the rating is Poor, from 15 May to 30 September, "
+                        "and should be shown on signs at the water</b>")
+    assert lines[2] == "Earlier ratings: Sufficient 2025"
+    good = coastal.card_lines({**site, "rating": {"value": "Good", "year": 2026, "source": "x"}}, {}, none=True)
+    assert not any("Advice against bathing" in x for x in good)
+    w = {"id": "w", "name": "Cemaes", "kind": "coast", "rating": {"value": "Poor", "year": 2026}, "sample": {"state": "none"}}
+    assert wales.card_lines(w, {})[1].startswith("<b>Advice against bathing applies here while the rating is Poor")
+    js = (coastal.Path(__file__).resolve().parents[1] / "src" / "dipcast" / "site" / "levels.js").read_text()
+    assert "Advice against bathing applies here while the rating is poor, and should be shown on signs at the water." in js

@@ -22,7 +22,12 @@
 const Sites = (() => {
   const node = typeof module === 'object' && module.exports;
   const R = node ? require('./levels.js')
-    : { ORDER, COVER, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, setToday, today, rank, risk, level, dayLevel, headParts, dayHeadline, weekNext, daily, walesWords, trialWords, eaUnchecked };   // levels.js's globals
+    : { ORDER, COVER, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, setToday, today, readerDay, fromDay, rank, risk, level, dayLevel, headParts, dayHeadline, weekNext, daily, walesWords, trialWords, eaUnchecked };   // levels.js's globals
+  // The reader's day, as the swimmer pages take it (levels.js, readerDay and fromDay): with the build's date, between
+  // midnight and the next build this page called yesterday "Today" (docs/RELIABILITY-CHECKS-2026-11.md, "Midnight";
+  // these pages were left on the build's day then, and moved on 11 December 2026). Each row keeps its own date.
+  const readerSet = (data, now) => { const built = String(data.generated_at).slice(0, 10), day = R.readerDay(data.generated_at, now);
+    R.setToday(day); for (const x of data.spots || []) R.fromDay(x, day, built); };
   const Li = node ? require('./lists.js') : { listName, listIds, sitesHash, LINK_SPOTS_MAX };
   const O = node ? require('./organisers.js') : Organisers;
   const P = node ? require('./printed.js') : typeof Printed === 'undefined' ? null : Printed;
@@ -78,7 +83,7 @@ const Sites = (() => {
     if (!R.daily(s)) {
       if (!days.some(x => !nil(x.rain_48h_mm))) return '';
       const said = days.map(x => `${shortDay(x.date)} ${nil(x.rain_48h_mm) ? 'no figure' : Math.round(x.rain_48h_mm) + ' mm'}`).join(', ');
-      return `<span class="week rain" role="img" aria-label="Rain in the 48 hours to midday: ${esc(said)}">${days.map((x, i) =>
+      return `<span class="week rain" role="img" aria-label="Rain in the 2 days to midday: ${esc(said)}">${days.map((x, i) =>
         `<span class="wk${mark(x, i)}"><i style="--h:${nil(x.rain_48h_mm) ? 3 : Math.round(3 + 21 * Math.min(1, x.rain_48h_mm / 40))}px"></i><b>${initial(x.date)}</b></span>`).join('')}</span>`;
     }
     if (R.ORDER[R.level(s)] === undefined) return '';
@@ -147,7 +152,7 @@ const Sites = (() => {
   }
   // print: false leaves out the print button, where the rows sit inside another page (the organisers' demo, demo.js).
   function view(data, st, now = Date.now(), base = '', { print = true } = {}) {
-    R.setToday(String(data.generated_at).slice(0, 10));
+    readerSet(data, now);
     DAY = st.day && (data.spots || []).some(s => (s.days || []).slice(0, 5).some(x => x.date === st.day)) ? st.day : null;
     if (!st.ids.length) return '<p>This link has no spots in it. Make one from a named list on the <a href="saved/">Saved page</a>, or pick several spots on the <a href="organisers.html#sites-maker">organisers\' page</a>.</p>';
     const { found, missing } = pick(data, st.ids);

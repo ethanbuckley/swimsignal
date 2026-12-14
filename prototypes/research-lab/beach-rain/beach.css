@@ -1,0 +1,12 @@
+/* Research Lab exhibit 10, rain at the beach, only; the rest is ../lab.css over the site's page.css. */
+.br-read { columns: 2; column-gap: 40px; font-size: var(--fs-note); max-width: 1100px; }
+.br-read p { margin: 0 0 12px; break-inside: avoid; }
+@media (max-width: 760px) { .br-read { columns: 1; } }
+.br-pick { display: grid; gap: 4px; font-size: var(--fs-note); font-weight: 600; max-width: 420px; margin-bottom: 12px; }
+.br-pick select { min-height: 44px; border-color: var(--rule); width: 100%; }
+.br-fig { max-width: 640px; min-height: 96px; }
+.br-fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.br-fig text { font: 12px var(--font-text); fill: var(--muted); }
+.br-cap { font-size: var(--fs-note); font-weight: 600; margin: 0 0 6px; }
+.br-page { font-size: var(--fs-note); margin: 0; }
+.places-in details > summary { cursor: pointer; font-size: var(--fs-note); font-weight: 600; min-height: 44px; display: flex; align-items: center; }

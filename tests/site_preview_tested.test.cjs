@@ -58,7 +58,7 @@ test('a measured temperature, an untested route and a place with no daily level'
   assert.deepEqual(M.testedRows(FIGS, spot(), ['no-such-figure']), []);   // a key with no row is left out
 });
 
-test('the built page holds the section, after the figures and before the record, with each row\'s lines', () => {
+test('the built page holds the section in the record\'s sheet, with each row\'s lines', () => {
   const site = fs.mkdtempSync(path.join(os.tmpdir(), 'pv-tested-'));
   let out;
   try {
@@ -69,11 +69,11 @@ test('the built page holds the section, after the figures and before the record,
     out = prerender(site, '');
   } finally { fs.rmSync(site, {recursive: true, force: true}); }
   const page = out.spots.a, sec = page.slice(page.indexOf('id="tested"'), page.indexOf('</section>', page.indexOf('id="tested"')));
-  assert.match(page, /<h2 id="tested-h">What each figure was tested on<\/h2>/);
+  assert.match(page, /<h3 id="tested-h">What each figure was tested on<\/h3>/);   // in the record's sheet since 8 December 2026
   assert.deepEqual([...sec.matchAll(/<div class="tr" id="tested-([a-z-]+)">/g)].map(m => m[1]), ['spill-risk', 'travel-river', 'ecoli-river-winter', 'water-temp-winter']);
   assert.match(sec, /<span class="tr-basis">Tested on data it never saw<\/span>/);
   assert.match(sec, /<dd>Tested on: United Utilities&#39; overflows in 2025/);
   assert.match(sec, /<dd class="tr-gap">Not known: How much higher or lower/);
   assert.match(sec, /href="methods\.html#tested">Every figure, on the method page<\/a>/);
-  assert.ok(page.indexOf('id="behind-h"') < page.indexOf('id="tested"') && page.indexOf('id="tested"') < page.indexOf('id="place"'));
+  assert.ok(page.indexOf('id="behind-h"') < page.indexOf('id="record"') && page.indexOf('id="record"') < page.indexOf('id="tested"') && page.indexOf('id="tested"') < page.indexOf('id="place"'));
 });

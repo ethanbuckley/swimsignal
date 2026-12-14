@@ -1,0 +1,187 @@
+station,label,lat,lon,network,measure,unit,value,sea_km,scored,same_place
+E74439,Lerwick,60.15402,-1.14030,national,E74439-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,2.19,1,E74424
+E70339,Kinlochbervie,58.45673,-5.05018,national,E70339-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.68,1,E70324
+E70639,Wick,58.44098,-3.08631,national,E70639-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,1.59,1,E70624
+E74339,Stornoway,58.20781,-6.38897,national,E74339-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,1.59,1,E74324
+E70439,Ullapool,57.89527,-5.15789,national,E70439-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,4.15,0,E70424
+E70739,Aberdeen,57.14406,-2.08013,national,E70739-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.83,1,E70724
+E74239,Tobermory,56.62314,-6.06424,national,E74239-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.28,1,E74224
+E70839,Leith,55.98983,-3.18168,national,E70839-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.37,1,E70824
+021999,Berwick,55.76709,-2.00508,ea,021999-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.48,1,
+E74039,Millport,55.74980,-4.90634,national,E74039-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.75,1,E74024
+Malin Head - Portmore Pier,Malin Head - Portmore Pier,55.37170,-7.33440,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.75,1,
+E73939,Portrush,55.20108,-6.65123,national,E73939-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.96,1,E73924
+022999,Blyth,55.12861,-1.49499,ea,022999-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.97,1,
+Buncranna,Buncranna,55.12662,-7.46413,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.82,1,
+E70939,North Shields,55.00742,-1.43977,national,E70939-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,1.2,1,E70924 LN23999
+Aranmore Island - Leabgarrow,Aranmore Island - Leabgarrow,54.99050,-8.49550,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.81,1,
+755900B,Silloth Docks,54.86801,-3.39436,ea,755900B-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.35,1,
+E73739,Portpatrick,54.84254,-5.12004,national,E73739-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.53,1,E73724
+E73839,Bangor,54.66518,-5.67045,national,E73839-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.41,1,E73824
+E73624,Workington,54.65071,-3.56718,national,E73624-level-tidal_level-Mean-15_min-m,m,mean,0.6,1,
+Killybegs Port,Killybegs Port,54.63640,-8.39490,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,1.64,1,
+L3901,Tees Dock,54.60382,-1.16076,ea,L3901-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,2.07,1,
+E71039,Whitby,54.48997,-0.61460,national,E71039-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.67,1,E71024
+Sligo,Sligo,54.30990,-8.58200,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.42,1,
+Ballyglass Harbour,Ballyglass Harbour,54.25360,-9.89280,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.98,1,
+E73539,Port Erin,54.08538,-4.76807,national,E73539-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,1.38,1,E73524
+L3001,Bridlington,54.07984,-0.18789,ea,L3001-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.42,1,
+E73424,Heysham,54.03183,-2.92026,national,E73424-level-tidal_level-Mean-15_min-m,m,mean,0.9,1,
+720763,Fleetwood,53.92652,-3.00474,ea,720763-level-tidal_level-i-15_min-mASD,mASD,instantaneous,0.73,1,
+Roonagh Pier,Roonagh Pier,53.76235,-9.90442,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.69,1,
+L3203,Hull Barrier Victoria Pier,53.73988,-0.33068,ea,L3203-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.41,1,
+L3491,Brough,53.72708,-0.58584,ea,L3491-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+AN-GOX,GOXHILL OUTFALL SLUICE,53.71389,-0.30443,ea,AN-GOX-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.27,1,E1152
+E1555,New Holland,53.70426,-0.36504,ea,E1555-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.2,1,
+AN-SFRB,FERRIBY SLUICE AUTOMATION,53.67727,-0.52543,ea,AN-SFRB-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,E1442
+E71139,Immingham,53.63018,-0.18742,national,E71139-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.66,1,E71124 L3360
+Skerries Harbour,Skerries Harbour,53.58500,-6.10810,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.97,1,
+L3370,Spurn Point,53.57791,0.10703,ea,L3370-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.0,1,
+E5310,TETNEY OUTFALL GSM,53.50792,0.04055,ea,E5310-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.92,1,
+E70124,Liverpool,53.44967,-3.01815,national,E70124-level-tidal_level-Mean-15_min-m,m,mean,0.9,1,
+Howth Water Level 1,Howth Water Level 1,53.39133,-6.06809,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.5,1,Howth Water Level 2
+Dublin Port,Dublin Port,53.34570,-6.22170,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,1.08,1,
+E73339,Llandudno,53.33164,-3.82521,national,E73339-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.83,1,E73324
+E70539,Holyhead,53.31394,-4.62043,national,E70539-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,1.02,1,E70524
+AN-BOYG,BOYGRIFT TS SUTTON ON SEA,53.29301,0.29705,ea,AN-BOYG-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.62,1,E1538
+Galway Port,Galway Port,53.26900,-9.04800,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.85,1,Galway Port 2
+E1631,INGOLDMELLS OUTFALL WITS,53.19204,0.35518,ea,E1631-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.65,1,
+Kinvara - Unreferenced,Kinvara - Unreferenced,53.14052,-8.93758,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,3.22,0,
+Inishmore,Inishmore,53.11780,-9.66690,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.42,1,
+AN-BURG,BURGH SLUICE DOORS GIBRALTAR,53.10202,0.31674,ea,AN-BURG-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.23,1,E1030
+AN-BOST,BOSTON GRAND SLUICE AUTOMATION,52.98104,-0.02997,ea,AN-BOST-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,E1460
+E10101,MAUD FOSTER SLUICE BOSTON AUTOMATION,52.96845,-0.01331,ea,E10101-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,7.41,0,
+E68651,BOSTON BARRIER WITS,52.96650,-0.02323,ea,E68651-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,7.71,0,
+E23327,Wells,52.95828,0.84957,ea,E23327-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.63,1,
+E4804,Hobhole Sluice,52.93913,0.02972,ea,E4804-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,3.06,0,
+E71239,Cromer,52.93432,1.30162,national,E71239-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.23,1,E71224 E5755
+E2081,LAWYERS SLUICE TS GSM HOLBEACH ST MATTHEW,52.89010,0.09085,ea,E2081-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.2,1,
+E71339,Washpile,52.87586,0.21840,national,E71339-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.51,1,E71324
+AN-FOSD,FOSDYKE BRIDGE TS,52.87205,-0.04473,ea,AN-FOSD-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,E2080
+E2044,SURFLEET SLUICE WITS,52.84599,-0.10085,ea,E2044-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+AN-WLHS,WEST LIGHTHOUSE TS GUYS HEAD,52.80823,0.21057,ea,AN-WLHS-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.79,1,E2085
+E65506,MARSH ROAD SLUICE AUTOMATION SPALDING DUAL COMMS,52.79907,-0.13269,ea,E65506-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E42895,Wayford Bridge,52.77011,1.47956,ea,E42895-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,6.34,0,
+E47901,King's Lynn,52.75137,0.39331,ea,E47901-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,6.91,0,E47907
+E21150,Hickling Broad,52.74592,1.57023,ea,E21150-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,4.85,0,
+AN-KLYN_BACKUP,FREEBRIDGE TS KINGS LYNN,52.74049,0.38720,ea,AN-KLYN_BACKUP-level-tidal_level-i-15_min-m,m,instantaneous,,0,E22184 E87030
+E21563,Barton Broad,52.73528,1.48046,ea,E21563-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E73239,Barmouth,52.71931,-4.04503,national,E73239-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,1.1,1,E73224
+E24064,Repps,52.70167,1.57112,ea,E24064-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,7.93,0,
+E22129,Hoveton Broad,52.69991,1.42677,ea,E22129-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E21226,Ranworth Broad,52.67833,1.48790,ea,E21226-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E23745,Magdalen Bridge,52.67663,0.36647,ea,E23745-level-tidal_level-i-15_min-m,m,instantaneous,,0,
+E4835,WISBECH TIDAL WITS,52.66721,0.15911,ea,E4835-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E23931,Acle Bridge,52.64919,1.56762,ea,E23931-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+Kilrush Lough,Kilrush Lough,52.63191,-9.50208,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.95,1,
+E37212,CARROW BRIDGE TS NORWICH,52.62086,1.30635,ea,E37212-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E24835,Brundall,52.61227,1.43441,ea,E24835-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+T341507,BREYDON BRIDGE,52.61168,1.71512,ea,T341507-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,2.89,1,
+E24816,HAVEN BRIDGE TS WITS,52.60667,1.72338,ea,E24816-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,2.31,1,
+E1466,RINGS END SLUICE AUTO WITS,52.60546,0.06274,ea,E1466-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E21238,Rockland St Mary,52.59038,1.43689,ea,E21238-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E24812,Burgh Castle,52.57819,1.65024,ea,E24812-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,7.71,0,
+E1960,DOG IN A DOUBLET SLUICE AUTOMATION,52.57681,-0.12455,ea,E1960-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,E65302
+E23060,Cantley,52.57649,1.51603,ea,E23060-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+AN-YARM,GREAT YARMOUTH TS GSM,52.57207,1.73781,ea,AN-YARM-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.43,1,E41137
+E23917,Haddiscoe,52.53082,1.62284,ea,E23917-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E23052,Burgh St Peter,52.48199,1.67054,ea,E23052-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,4.59,0,
+E70039,Lowestoft,52.47308,1.75008,national,E70039-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.51,1,E70024
+E27431,Beccles Quay,52.46457,1.56423,ea,E27431-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+Wexford Harbour,Wexford Harbour,52.33850,-6.45890,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.3,1,
+E42196,Southwold,52.31582,1.67005,ea,E42196-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.6,1,
+Rosslare,Rosslare,52.25460,-6.33486,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.26,1,
+E41694,Snape,52.16515,1.49461,ea,E41694-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+Dunmore East Harbour,Dunmore East Harbour,52.14767,-6.99188,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.56,1,
+Dingle Harbour,Dingle Harbour,52.13924,-10.27732,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,3.48,0,
+E24826,Orford Ness,52.08954,1.54069,ea,E24826-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,2.46,1,
+E23343,Woodbridge,52.08706,1.31658,ea,E23343-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E73139,Fishguard,52.01321,-4.98371,national,E73139-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.96,1,E73124
+E71439,Harwich,51.94798,1.29211,national,E71439-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.78,1,E71424
+E24093,EAST MILL SLUICE COLCHESTER WITS,51.89134,0.91523,ea,E24093-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+AN-COLN,COLNE TIDE BARRIER WIVENHOE,51.85292,0.96361,ea,AN-COLN-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,5.31,0,E24323
+Ballycotton Harbour,Ballycotton Harbour,51.82780,-8.00070,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,0.39,1,
+E43214,HOLLAND SLUICE CLACTON WITS,51.80936,1.21756,ea,E43214-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.41,1,
+AN-CLAC,CLACTON PIER TS,51.78400,1.15775,ea,AN-CLAC-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.43,1,E24861
+E24872,HEYBRIDGE,51.72865,0.70926,ea,E24872-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,3.33,0,
+E73039,Milford Haven,51.70738,-5.05184,national,E73039-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,2.74,1,E73024
+Castletownbere Port,Castletownbere Port,51.64960,-9.90340,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,3.14,0,
+531191,Oldbury,51.63144,-2.57529,ea,531191-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.41,1,
+E72939,Mumbles,51.57000,-3.97544,national,E72939-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.48,1,E72924
+Union Hall Harbor,Union Hall Harbor,51.55896,-9.13349,ie,Water_Level_OD_Malin,m OD Malin,instantaneous,3.59,0,Union Hall Harbor 2
+E72839,Newport,51.55001,-2.98743,national,E72839-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,1.37,1,E72824 E72825
+BB_EAST_DR,Barking Barrierr,51.51559,0.09704,ea,BB_EAST_DR-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,BB_EAST_UR BB_WEST_DR BB_WEST_UR
+0019,Southend,51.51446,0.72333,ea,0019-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.29,1,E22944 T374401
+5559TH,Beam Tidal PS FD,51.51283,0.15942,ea,5559TH-level-tidal_level-i-15_min-m,m,instantaneous,,0,
+53118,AVONMOUTH TIDAL,51.50818,-2.71807,ea,53118-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.87,1,
+0007,Tower Pier,51.50675,-0.07871,ea,0007-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+0006,Westminster,51.50122,-0.12385,ea,0006-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E72639,Avonmouth Portbury,51.49999,-2.72847,national,E72639-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.08,1,E72624 E72623
+0001,Silvertown,51.49750,0.05262,ea,0001-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+0003,Charlton,51.49695,0.02043,ea,0003-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+4410TH,Charlton TL,51.49435,0.02633,ea,4410TH-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+0010,Hammersmith,51.48999,-0.23471,ea,0010-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E26233,MARDYKE SLUICE PURFLEET,51.48625,0.22852,ea,E26233-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+4230TH,Chelsea TL,51.48402,-0.14973,ea,4230TH-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+0018,Erith Deep Wharf,51.48180,0.18671,ea,0018-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+DCB_DR,Dartford Creek Barrier DR,51.47841,0.21660,ea,DCB_DR-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,DCB_UR
+0009,Richmond,51.46226,-0.31619,ea,0009-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+0020,Tilbury,51.45674,0.33496,ea,0020-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+53189,BRISTOL HARBOUR,51.44625,-2.61683,ea,53189-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E71539,Sheerness,51.44563,0.74342,national,E71539-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.98,1,E71524 0004
+3401TH_AOD,Teddington Lock Head(AOD),51.42957,-0.31833,ea,3401TH_AOD-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,3401TH_TAOD
+E170,SMURFIT RL,51.32915,0.45235,ea,E170-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E2500,GroveFerry,51.32396,1.20642,ea,E2500-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,6.06,0,
+51103,Minehead,51.21387,-3.47438,ea,51103-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.77,1,
+E72439,Ilfracombe,51.21113,-4.11236,national,E72439-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.84,1,E72424
+E72539,Hinkley Point,51.21061,-3.13133,national,E72539-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.94,1,E72524 52106
+52163,Dunball Tidal,51.16225,-2.98956,ea,52163-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,6.64,0,
+52124,West Quay,51.12989,-3.00162,ea,52124-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E71639,Dover,51.11437,1.32264,national,E71639-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,1.02,1,E71624
+50198,Barnstaple,51.08005,-4.06454,ea,50198-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E6415,Rye Harbour,50.94739,0.73475,ea,E6415-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,2.31,1,
+E14111,Eling,50.91105,-1.48202,ea,E14111-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,6.53,0,
+E12660,Woolston,50.89013,-1.38803,ea,E12660-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.46,1,
+E8970,Lewes Corporation Yard,50.87717,0.01288,ea,E8970-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+E12672,Hamble,50.84871,-1.30733,ea,E12672-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.42,1,
+E8980,Shoreham Harbour,50.82885,-0.24883,ea,E8980-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.67,1,
+E14330,Beaulieu,50.81905,-1.45082,ea,E14330-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,5.37,0,
+E7290,Pevensey,50.81474,0.35712,ea,E7290-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.63,1,
+E71839,Portsmouth,50.80229,-1.11119,national,E71839-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.9,1,E71824
+E11560,PORTSMOUTH HARBOUR TL,50.79860,-1.11082,ea,E11560-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.74,1,
+E11360,LANGSTONE,50.79627,-1.02529,ea,E11360-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.37,1,
+E71739,Newhaven,50.78178,0.05700,national,E71739-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,1.3,1,E71724 SE71739
+Not_Specified,Rainfall station,50.77803,-2.84881,ea,Not_Specified-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,5.77,0,
+E14521,Lymington,50.76357,-1.53771,ea,E14521-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.76,1,
+E15040,Cowes,50.76327,-1.29667,ea,E15040-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.9,1,
+E15100,Ryde,50.73896,-1.16014,ea,E15100-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.77,1,
+43106,Christchurch,50.73034,-1.77340,ea,43106-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.87,1,
+E71939,Bournemouth,50.71433,-1.87487,national,E71939-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.35,1,E71924
+44105,West Bay,50.71162,-2.76284,ea,44105-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.06,1,
+E14980,Yarmouth,50.70526,-1.50302,ea,E14980-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.9,1,
+E15110,Newport,50.70200,-1.29178,ea,E15110-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,5.75,0,
+E14993,Bembridge,50.69363,-1.10800,ea,E14993-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.57,1,
+44202,Wareham,50.68350,-2.10893,ea,44202-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+50180,Lympstone,50.64804,-3.43191,ea,50180-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.53,1,
+45127,Exmouth,50.61678,-3.42425,ea,45127-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.54,1,
+E72039,Weymouth,50.60850,-2.44794,national,E72039-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,1.62,1,E72024
+44106,Portland,50.56988,-2.44103,ea,44106-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.99,1,
+44134,CHISWELL,50.56449,-2.45247,ea,44134-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.37,1,44137
+44111,Chiswell,50.56237,-2.45095,ea,44111-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.63,1,
+46121,Teignmouth,50.54431,-3.49905,ea,46121-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.09,1,
+49116,Padstow,50.54174,-4.93694,ea,49116-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.38,1,
+46110,Coombe Cellars,50.54105,-3.55084,ea,46110-level-tidal_level-i-15_min-m,m,instantaneous,3.97,0,
+49122,Wadebridge,50.51669,-4.83499,ea,49122-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,,0,
+TORQ,Torquay Outer,50.45818,-3.52507,ea,TORQ-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.72,1,
+E72139,Plymouth,50.36840,-4.18522,national,E72139-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,1.91,1,E72124
+46154,Dartmouth,50.35115,-3.57722,ea,46154-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,2.7,1,
+48184,Fowey,50.33612,-4.63357,ea,48184-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.33,1,
+48146,PENTEWAN INLET,50.29063,-4.78205,ea,48146-level-tidal_level-i-15_min-m,m,instantaneous,0.85,1,
+46164,Kingsbridge,50.27695,-3.77230,ea,46164-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,6.59,0,
+46163,Salcombe,50.23547,-3.76755,ea,46163-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,2.26,1,
+48160,St Ives,50.21523,-5.47642,ea,48160-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,0.61,1,
+48112,COPPERHOUSE,50.18834,-5.42244,ea,48112-level-tidal_level-i-15_min-m,m,instantaneous,1.6,1,
+48113,Hayle Tideflap,50.17582,-5.43654,ea,48113-level-tidal_level-i-15_min-mAOD,mAOD,instantaneous,1.96,1,
+E72239,Newlyn,50.10301,-5.54278,national,E72239-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.6,1,E72224
+E72339,St Marys,49.91786,-6.31722,national,E72339-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,1.02,1,E72324
+E70239,Jersey,49.18333,-2.11667,national,E70239-level-tidal_level-Mean-15_min-mAOD,mAOD,mean,0.73,1,E70224

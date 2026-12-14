@@ -167,3 +167,14 @@ test('a restricting notice suppresses the suggested window while retaining the f
   assert.match(first, /<details><summary>Show the separate pollution forecast<\/summary>.*Low risk:/s);
   assert.doesNotMatch(h.slice(h.indexOf('data-id="n"')), /no swimming window is suggested/);
 });
+
+test('after midnight it counts the days the page has, not five', () => {
+  const four = DATES.slice(1), none = spot(['moderate', 'high', 'moderate', 'high', 'moderate']);
+  L.setToday(four[0]);
+  try {
+    assert.equal(W.fwWords(W.fwFind(none, four))[0], 'No day in the next four is at low risk here.');
+    assert.equal(W.fwWords(W.fwFind(none, four.slice(3)))[0], 'The one day left is not at low risk here.');
+    assert.match(W.fwPlanSection([{ s: spot(['low', 'high', 'low', 'high', 'low']), miles: 1 }], four, () => '#', 'spots', () => ''),
+      /The days at low risk in the next four, nearest spot first\./);
+  } finally { L.setToday(DATES[0]); }
+});

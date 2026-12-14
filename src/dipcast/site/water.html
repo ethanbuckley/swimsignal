@@ -1,0 +1,140 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- One bathing water outside the forecast, water/<id>/: src/dipcast/water_pages.py fills the slots in double
+     braces and scripts/build_site.py (write_water_pages) writes one for each row of the coverage page's five
+     directories. A prose page: what the official source publishes, with dates, and no SwimSignal level. Its scripts mark
+     official advice past its expiry, as the coverage page's does, and move a beach's tide stream to the clock. An
+     English beach's page is tiles that open sheets (water_tiles.py), and its own script draws them. -->
+<base href="../../">
+<title>{{title}} · SwimSignal</title>
+<meta name="description" content="{{description}}">
+{{canonical}}
+{{share}}
+<meta name="theme-color" content="#f2f5f6">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="page.css">
+<link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+{{head}}
+<style>
+  /* On the prose pages' wide frame (docs/DESIGN.md, "The frame fills the screen", 7 December 2026; water_pages.framed):
+     the opening over the frame at the text's 720 px, as on Coverage, the sections as the text with the rail beside. */
+  @media (min-width: 960px) { .opening > :only-child { grid-column: 1 / -1; max-width: 720px; } }
+  /* The water's lines: one a row under a hairline, as the coverage page's rows are. No colour: nothing here is a
+     SwimSignal level. */
+  ul.lines { list-style:none; padding:0; margin:0 0 24px; }
+  ul.lines li { padding:10px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  ul.lines li:first-child { border-top:1px solid var(--line); }
+  p.official { margin:0 0 24px; }
+  /* The samples figure: the sample page's own marks (samples.html), smaller. Brand ink, never a level's colour. */
+  figure.wf { margin:0 0 24px; }
+  figure.wf svg { display:block; width:100%; max-width:560px; height:auto; }
+  figure.wf .wf-name { font-size:var(--fs-note); font-weight:600; margin:0 0 4px; }
+  figure.wf svg + .wf-name { margin-top:12px; }
+  figure.wf figcaption { font-size:var(--fs-note); color:var(--muted); margin-top:8px; }
+  .wf-band { fill:var(--hover); }
+  .wf-grid { stroke:var(--line); stroke-width:1; }
+  .wf-line { stroke:var(--ink); stroke-width:1; stroke-dasharray:4 3; }
+  .wf-dot { fill:var(--brand); }
+  .wf-lim { fill:var(--card); stroke:var(--brand); stroke-width:1.2; }
+  .wf-ax, .wf-yr { font:400 11px/1 var(--font-text); fill:var(--muted); }
+  .wf-ax { text-anchor:end; } .wf-yr { text-anchor:middle; }
+  .wf-ax-line { font-weight:600; fill:var(--ink); }
+  /* The tide's stream (tide_stream.py): a compass and a sentence, then the next hours as a curve. Brand ink only. */
+  figure.ts { margin:0 0 16px; }
+  .ts-now { display:flex; align-items:center; gap:16px; margin:0 0 12px; }
+  .ts-now p { margin:0; }
+  .ts-dial { width:96px; height:96px; flex:none; }
+  .ts-say { display:block; font:600 var(--fs-head)/1.25 var(--font-display); }
+  .ts-at { display:block; color:var(--muted); font-size:var(--fs-note); margin-top:2px; }
+  .ts-strip { display:block; width:100%; max-width:560px; height:auto; }
+  figure.ts figcaption { font-size:var(--fs-note); color:var(--muted); margin-top:8px; }
+  .ts-ring { fill:var(--card); stroke:var(--line); stroke-width:1.5; }
+  .ts-tick, .ts-base, .ts-grid { stroke:var(--line); stroke-width:1; fill:none; }
+  .ts-grid { stroke-dasharray:2 3; }
+  .ts-arrow path { stroke:var(--brand); stroke-width:3.5; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .ts-way path { stroke:var(--brand); stroke-width:1.5; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .ts-still { fill:var(--muted); }
+  .ts-area { fill:var(--brand); opacity:.14; }
+  .ts-curve { fill:none; stroke:var(--brand); stroke-width:1.5; stroke-linejoin:round; }
+  .ts-mark { stroke:var(--ink); stroke-width:1.5; }
+  .ts-n, .ts-hr, .ts-top { font:400 11px/1 var(--font-text); fill:var(--muted); }
+  .ts-n, .ts-hr { text-anchor:middle; } .ts-top { text-anchor:end; } .ts-day { font-weight:600; fill:var(--ink); }
+  /* An English beach's tiles (water_tiles.py; docs/DESIGN.md, "A beach's page as tiles", 11 December 2026): the
+     swimmer pages' tile and sheet (preview.css), with their sizes held equal to preview.css's tokens by
+     tests/test_water_tiles.py. A tile is its name, one figure and one line; its sheet comes from the right on a wide
+     screen and from the foot on a phone. Ink only: nothing here is a SwimSignal level. */
+  .wt-grid { --radius-tile:18px; --radius-big:24px; --fs-fig:30px; --fs-cond:22px; --fs-sheet:24px;
+    display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin:0 0 8px; }
+  @media (min-width: 620px) { .wt-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+  /* A tile alone in the last row takes the row, on a phone and a tablet (docs/DESIGN.md, "The water pages' tiles
+     together on a phone", 11 December 2026): Porthmeor's Research Lab tile sat in half a row at 375 px, its line on 7
+     lines beside an empty half. */
+  @media (max-width: 619px) { .wt-grid > section.wt:last-child:nth-child(odd) { grid-column:1 / -1; } }
+  @media (min-width: 620px) and (max-width: 959px) { .wt-grid > section.wt:last-child:nth-child(3n+1) { grid-column:1 / -1; } }
+  @media (min-width: 960px) { .wt-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); margin-top:8px; } }
+  p.wt-advice { margin:0 0 12px; }
+  section.wt { position:relative; display:flex; flex-direction:column; gap:6px; min-width:0; padding:14px 16px 16px;
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius-tile); }
+  main.doc.wide section.wt > h2.wt-name { margin:0; padding:0; border:0; font:400 var(--fs-note)/1.3 var(--font-text);
+    letter-spacing:0; color:var(--muted); }
+  button.wt-h { display:flex; align-items:baseline; justify-content:space-between; gap:8px; width:100%; padding:0; margin:0;
+    border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+  button.wt-h::before { content:""; position:absolute; inset:0; border-radius:var(--radius-tile); }   /* the whole tile opens it */
+  button.wt-h::after { content:""; flex:none; width:7px; height:7px; margin:0 3px 2px 0; border-right:1.75px solid var(--brand);
+    border-bottom:1.75px solid var(--brand); transform:rotate(-45deg); }
+  button.wt-h:focus-visible { outline:0; } button.wt-h:focus-visible::before { outline:2px solid var(--focus); outline-offset:2px; }
+  p.wt-face { display:grid; gap:4px; margin:0; }
+  .wt-face .fig { font-size:var(--fs-fig); font-weight:700; letter-spacing:-.02em; line-height:1.1; font-variant-numeric:tabular-nums;
+    overflow-wrap:anywhere; }
+  /* The small word beside a figure goes to the next line whole: inline, "tomorrow" beside "06:20" broke as "tomor" and
+     "row" in a 375 px tile, on every high water tile each evening. An inline block can break before it, not inside. */
+  .wt-face .fig small { display:inline-block; margin-left:5px; font-size:var(--fs-note); font-weight:600; letter-spacing:0;
+    color:var(--muted); }
+  .wt-face .fig.words { font-size:var(--fs-cond); letter-spacing:-.015em; line-height:1.2; }
+  .wt-face .say { font-size:var(--fs-note); line-height:1.4; color:var(--muted); }
+  .wt-body h3 { margin:20px 0 8px; }
+  .wt-body > :last-child { margin-bottom:0; }
+  html:not(.wt-js) .wt-grid { display:block; }
+  html:not(.wt-js) section.wt { margin-bottom:12px; }
+  html:not(.wt-js) .wt .sheet-top { display:none; }
+  @media screen {
+    html.wt-js section.wt:not(.open) > .wt-body { display:none; }
+    html:has(section.wt.open) { overflow:hidden; }
+    section.wt.open::after { content:""; position:fixed; inset:0; z-index:1300; background:var(--scrim); }
+    section.wt.open > .wt-body { position:fixed; z-index:1301; top:0; right:0; bottom:0; width:min(520px, 100%); padding:0 24px 40px;
+      overflow-y:auto; overscroll-behavior:contain; background:var(--card); }
+    .wt .sheet-top { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin:0 0 4px; padding:18px 0 12px; background:var(--card); }
+    .wt .sheet-h { font-size:var(--fs-sheet); font-weight:700; letter-spacing:-.015em; line-height:1.15; color:var(--ink); }
+    .wt .sheet-x { flex:none; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%;
+      background:var(--hover); color:var(--ink); cursor:pointer; }
+    .wt .sheet-x:hover { background:var(--active); }
+    .wt .sheet-x svg { width:22px; height:22px; }
+  }
+  @media screen and (max-width: 619px) {
+    section.wt.open > .wt-body { top:auto; left:0; width:100%; max-height:86vh; max-height:86dvh;
+      padding:0 16px calc(28px + env(safe-area-inset-bottom)); border-radius:var(--radius-big) var(--radius-big) 0 0; }
+  }
+  @media print {
+    .wt-grid { display:block; } section.wt { margin-bottom:12px; } .wt .sheet-top { display:none; }
+    html.wt-js section.wt > .wt-body { display:block; }
+  }
+  @media print {
+    body { background:var(--card); }
+    .top nav, .site-foot p + p { display:none; }
+    .top { padding:0 0 8px; background:var(--card); color:var(--ink); }
+    .top .brand { color:var(--ink); }
+    main.doc { max-width:none; padding:16px 0 0; }
+    a { color:var(--ink); text-decoration:none; }
+  }
+</style>
+</head><body class="wide">
+<header class="top"><a class="brand" href="./">{{mark}}SwimSignal</a>
+<nav aria-label="Site"><a href="plan/">Plan a swim</a><a href="saved/">Saved</a><a href="verification.html">Accuracy</a><a href="about.html">About</a><a class="desk-only" href="clubs.html">For organisations</a></nav></header>
+<main class="doc wide">
+{{body}}
+</main>
+{{script}}
+<footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
+<p><a href="about.html">About SwimSignal</a> · <a href="verification.html">How accurate is it?</a> · <a href="clubs.html">For organisations</a> · <a href="feedback.html">Feedback</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>
+</body></html>

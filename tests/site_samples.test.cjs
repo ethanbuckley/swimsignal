@@ -275,3 +275,64 @@ test("the list says the file's dates first, and Ireland's picker is by county", 
   assert.ok(html.indexOf('label="County Donegal"') < html.indexOf('label="County Dublin"') && html.indexOf('label="County Dublin"') < html.indexOf('label="County Wexford"'));
   assert.match(html, /value="BPNBF070000020002" selected>Merrion Strand/);
 });
+
+// England's coast and estuaries (sample_history "england_coast", 4 Dec 2026): the EA's statutory samples from 2012,
+// enterococci from 2022 only. Ainsdale's own summary, with three of its samples.
+const EC = { nation: 'england_coast', available: true, fetched_at: '2026-11-13T15:19:09+00:00', claim: IE.index.claim, qualifiers: IE.index.qualifiers,
+  methods: ["Intestinal enterococci are given from 2022."], period: { first: '2012-05-01', last: '2026-09-26' },
+  sites: [{ id: 'ukd5300-41300', name: 'Ainsdale', kind: 'coast', district: 'Sefton', line: 500, rating: { value: 'Sufficient', year: 2025 },
+    page: 'https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd5300-41300',
+    summary: { samples: 274, first: '2012-05-04', last: '2026-09-11', over_line: 14, below_limit: 79, above_limit: 0, seasons: 15 } },
+  { id: 'ukk4307-33900', name: 'An estuary water', kind: 'estuary', line: 500, rating: null, page: '', summary: { samples: 1, first: '2022-05-04', last: '2022-05-04' } }] };
+const EC_SITE = { samples: [{ t: '2012-05-04T11:40', ecoli: 10, q: '<', ie: null, ie_q: null, reason: 'statutory', src: ['archive'], over: false },
+  { t: '2022-06-01T10:00', ecoli: 600, q: null, ie: 110, ie_q: null, reason: 'statutory', src: ['archive'], over: true },
+  { t: '2026-09-11T10:53', ecoli: 140, q: null, ie: 110, ie_q: null, reason: 'statutory', src: ['archive'], over: false }] };
+
+test("England's coast is a set of its own: #coast=<id>, grouped by council area, the EA's rating and profile first", () => {
+  assert.deepEqual(K.samplesWhere('#coast=ukd5300-41300'), ['england_coast', 'ukd5300-41300']);
+  assert.deepEqual(K.samplesWhere('#coast'), ['england_coast', '']);
+  assert.equal(K.samplesHash('england_coast', 'ukd5300-41300'), 'coast=ukd5300-41300');
+  assert.match(K.samplesSetPicker('england_coast'), /<option value="england_coast" selected>England: coast and estuaries<\/option>/);
+  assert.deepEqual(K.samplesHistoryGroups(EC).map(([h, g]) => [h, g.length]), [['Area not given', 1], ['Sefton', 1]]);
+  assert.match(plain(K.samplesHistorySummary(EC)), /275 samples at 2 bathing waters\..*Copied from the Environment Agency's published data on 13 Nov(ember)? 2026/);
+  const t = plain(K.samplesHistorySite(EC_SITE, EC.sites[0], EC, 320));
+  assert.ok(t.indexOf('Environment Agency rating: Sufficient (2025).') >= 0 && t.indexOf('Environment Agency rating') < t.indexOf('274 samples'));
+  assert.match(t, /Coastal water, designated bathing water, Sefton/);
+  assert.match(t, /14 were over 500 E\.\s?coli per 100\s?ml\./);
+  assert.match(t, /SwimSignal makes no forecast here\./);
+  assert.match(K.samplesHistorySite(EC_SITE, EC.sites[0], EC, 320), /href="https:\/\/environment\.data\.gov\.uk\/bwq\/profiles\/profile\.html\?site=ukd5300-41300"/);
+  // 2012's sample has no enterococci in the file, and the table says so; every sample is statutory monitoring.
+  const table = K.samplesHistoryTable(EC_SITE, EC.sites[0], EC);
+  assert.match(table, /<td>4 May<\/td><td>below 10<\/td><td><span class="sm-dash">not given<\/span><\/td><td>Statutory monitoring/);
+  assert.match(table, /<b>600<\/b>, over 500/);
+  assert.doesNotMatch(table, /NRW|EPA/);
+  // No rating in the file: said plainly, and never NRW's or the EPA's words.
+  const none = plain(K.samplesHistoryOfficial(EC.sites[1], EC));
+  assert.match(none, /No Environment Agency rating listed/);
+  assert.doesNotMatch(none + t, /Natural Resources Wales|beaches\.ie|hindsight|\d+%/);
+});
+
+// Northern Ireland (sample_history "northern_ireland", 4 Dec 2026): DAERA's yearly results pages, a date and no time.
+const NI = { nation: 'northern_ireland', available: true, fetched_at: '2026-12-04T19:20:00+00:00', claim: IE.index.claim, qualifiers: IE.index.qualifiers, methods: [],
+  sites: [{ id: 'daera-30003', name: 'Ballycastle', kind: 'coast', line: 500, candidate: false, page: 'https://www.daera-ni.gov.uk/articles/ballycastle',
+    summary: { samples: 3, first: '2017-05-30', last: '2026-06-04', over_line: 1, below_limit: 0, above_limit: 0, seasons: 2 } },
+  { id: 'daera-30100', name: 'A lough', kind: 'inland', line: 900, candidate: true, page: '', summary: { samples: 1, first: '2026-06-01', last: '2026-06-01' } }] };
+const NI_SITE = { samples: [{ t: '2017-05-30', ecoli: 10, q: null, ie: 10, ie_q: null, reason: 'in_season', src: ['daera'], over: false },
+  { t: '2026-06-01', ecoli: 10, q: null, ie: 10, ie_q: null, reason: 'in_season', src: ['daera'], over: false },
+  { t: '2026-06-04', ecoli: 900, q: null, ie: 400, ie_q: null, reason: 'in_season', src: ['daera'], over: true }] };
+
+test("Northern Ireland is a set of its own: #ni=<id>, coast then inland, DAERA's profile first and no rating claimed", () => {
+  assert.deepEqual(K.samplesWhere('#ni=daera-30003'), ['northern_ireland', 'daera-30003']);
+  assert.equal(K.samplesHash('northern_ireland', 'daera-30003'), 'ni=daera-30003');
+  assert.match(K.samplesSetPicker('northern_ireland'), /<option value="northern_ireland" selected>Northern Ireland<\/option>/);
+  assert.deepEqual(K.samplesHistoryGroups(NI).map(([h, g]) => [h, g.length]), [['Coast', 1], ['Inland', 1]]);
+  assert.match(plain(K.samplesHistorySummary(NI)), /4 samples at 2 bathing waters\..*Copied from DAERA's published data on 4 Dec(ember)? 2026/);
+  const html = K.samplesHistorySite(NI_SITE, NI.sites[0], NI, 320), t = plain(html);
+  assert.ok(t.indexOf("DAERA's profile for this bathing water") >= 0 && t.indexOf("DAERA's profile") < t.indexOf('3 samples'));
+  assert.match(html, /href="https:\/\/www\.daera-ni\.gov\.uk\/articles\/ballycastle"/);
+  assert.match(t, /Coastal water, designated bathing water/);
+  assert.match(t, /SwimSignal makes no forecast in Northern Ireland\./);
+  assert.match(K.samplesHistoryTable(NI_SITE, NI.sites[0], NI), /<td>4 Jun<\/td><td><b>900<\/b>, over 500<\/td><td>400<\/td><td>In-season sample<\/td>/);
+  assert.match(plain(K.samplesHistorySite(NI_SITE, NI.sites[1], NI, 320)), /Inland water, candidate bathing water/);
+  assert.doesNotMatch(t, /rating:|Natural Resources Wales|Environment Agency|EPA|beaches\.ie|hindsight|\d+%/);
+});

@@ -378,7 +378,7 @@ test('a spot with days but nothing upstream reads "No monitored overflow found u
   // A clicked point off the list is not checked against the bathing waters, so nothing is said about them.
   assert.equal(text(run('check', {...clearRiver, source: 'unlisted'})), 'A forecast, not a water test.');
   assert.equal(text(run('daysSentence', clearRiver)), 'No storm overflow is monitored within 60 km upstream, so the days show rain instead: rain washes in runoff from farms, roads and wildlife. '
-    + 'The wettest day ahead is Saturday, with about 18 mm of rain in the 48 hours to midday.');
+    + 'The wettest day ahead is Saturday, with about 18 mm of rain in the 2 days to midday.');
   // Today's rain is in the answer already, so the wettest day named is a later one, or none.
   const wetToday = {...clearRiver, days: clearRiver.days.map((x, i) => ({...x, rain_48h_mm: [30, 12, 0, 5, 1][i]}))};
   assert.match(text(run('daysSentence', wetToday)), /The wettest day ahead is tomorrow, with about 12 mm/);

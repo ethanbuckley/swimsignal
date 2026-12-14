@@ -89,3 +89,20 @@ def test_every_sentence_it_swaps_is_in_the_notice_or_the_counters_text():
 
 def test_the_build_workflow_passes_the_variable():
     assert "DIPCAST_ACTIONS_URL: ${{ vars.DIPCAST_ACTIONS_URL }}" in (ROOT / ".github" / "workflows" / "site.yml").read_text()
+
+
+def test_the_redesign_names_the_worker_on_every_page_it_writes(tmp_path, monkeypatch):
+    """The redesign went live on 24 November 2026 without the counter's address, so from then until 8 December nothing
+    but page views was counted. With the redesign as the site, its opening, Plan, Saved and each place's page name the
+    Worker once; with the address unset, none does."""
+    bs = _build_site()
+    monkeypatch.setenv(bs.REDESIGN_ENV, "1")
+    meta = f'<meta name="swimsignal-actions" content="{URL}">'
+    for actions, want in ((URL, 1), (None, 0)):
+        out = tmp_path / ("on" if actions else "off")
+        out.mkdir()
+        bs.write_pages(out, SPOTS, root="https://example.org/", actions=actions)
+        for page in ("index.html", "plan/index.html", "saved/index.html", "spot/a/index.html"):
+            text = (out / page).read_text()
+            assert 'data-home=""' in text, page   # the redesign's page, not the earlier app's
+            assert text.split("</head>")[0].count(meta) == want and text.count('name="swimsignal-actions"') == want, page

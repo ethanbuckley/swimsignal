@@ -1,12 +1,12 @@
 {
   "name": "SwimSignal",
   "short_name": "SwimSignal",
-  "description": "Pollution risk forecasts for river and lake swim spots in England.",
+  "description": "Pollution risk forecasts for river and lake swim spots in England, and some in Scotland as a trial.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f4ee",
-  "theme_color": "#3d5b5d",
+  "background_color": "#f2f5f6",
+  "theme_color": "#f2f5f6",
   "icons": [
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},

@@ -148,11 +148,30 @@ def _rain_lines(site: dict, snapshot: dict) -> str:
     return "".join(f"<br>{x}" for x in rain_history.card_lines(site, snapshot))
 
 
-def _water(site: dict) -> str:
-    """The site's provisional water temperature line (coastal.water_line), after a break, or nothing."""
+def _water(site: dict) -> list[str]:
+    """The site's provisional water temperature line (coastal.water_line) as a line of its own, or none. It shared the
+    sample's line until 11 December 2026, so a water's own page printed the two in one row."""
     from dipcast.coastal import water_line
     line = water_line(site)
-    return f'<br>{escape(line)}' if line else ''
+    return [escape(line)] if line else []
+
+
+def card_lines(s: dict, snapshot: dict) -> list[str]:
+    """One water's lines, as HTML, in the card's order. The coverage page's row and the water's own page
+    (water_pages.py) both print these. The two spans are what the coverage page's script fills from NRW."""
+    rating = f'{s["rating"]["year"]} rating: {s["rating"]["value"]}' if s["rating"] else "No rating yet"
+    from dipcast import coastal
+    return ([f'{escape(s["kind"].title())} · {escape(rating)}'] + coastal.earlier_ratings(s) + [
+             '<span class="wales-advice">Current NRW forecast: open the profile</span>',
+             f'<span class="wales-sample">{_sample_text(s["sample"])}</span>', *_water(s)]
+            + ([escape(typical.line(s["typical"]))] if s.get("typical") else [])
+            + rain_history.card_lines(s, snapshot)
+            + ([f'<a class="wales-history" href="samples.html#wales={escape(s["id"], quote=True)}">'
+                f'{escape(sample_history.history_line(s["history"]))}</a>'] if s.get("history") else []))
+
+
+CREDIT_HTML = (f'<p class="small">{escape(CREDIT)} <a href="{LICENCE}">Source and licence</a>. '
+               'NRW does not endorse SwimSignal.</p>')
 
 
 def render(snapshot: dict) -> str:
@@ -161,21 +180,14 @@ def render(snapshot: dict) -> str:
     forecast line when the list is opened; without it, the forecast line points to the profile."""
     if not snapshot or not snapshot.get("sites"):
         return '<p>The Welsh list could not be loaded for this build. Use the NRW link above.</p>'
+    from dipcast.coastal import own_page
     cards = []
     for s in snapshot["sites"]:
-        rating = f'{s["rating"]["year"]} rating: {s["rating"]["value"]}' if s["rating"] else "No rating yet"
         sample = s["sample"]
         cards.append(f'<li class="wales-site" data-site="{escape(s["id"], quote=True)}"'
                      + (f' data-sample-at="{escape(sample["taken_at"], quote=True)}"' if sample.get("state") == "ok" else '') + '>'
                      f'<a href="{escape(s["profile"], quote=True)}">{escape(s["name"])}</a>'
-                     f'<p class="small">{escape(s["kind"].title())} · {escape(rating)}<br>'
-                     f'<span class="wales-advice">Current NRW forecast: open the profile</span><br>'
-                     f'<span class="wales-sample">{_sample_text(sample)}</span>{_water(s)}'
-                     + (f'<br>{escape(typical.line(s["typical"]))}' if s.get("typical") else '')
-                     + _rain_lines(s, snapshot)
-                     + (f'<br><a class="wales-history" href="samples.html#wales={escape(s["id"], quote=True)}">'
-                        f'{escape(sample_history.history_line(s["history"]))}</a>' if s.get("history") else '')
-                     + '</p></li>')
+                     f'<p class="small">{"<br>".join(card_lines(s, snapshot) + own_page(s))}</p></li>')
     inland = sum(s["kind"] in ("lake", "river") for s in snapshot["sites"])
     dated = (f'Snapshot of sites and samples {when(snapshot["fetched_at"])}.' if snapshot.get("state") != "live"
              else f'Sites and samples as published {when(snapshot["fetched_at"])}.')
@@ -188,5 +200,4 @@ def render(snapshot: dict) -> str:
             '<input type="search" id="wales-search" placeholder="Bathing-water name">'
             f'<p id="wales-count" class="small" aria-live="polite">{len(cards)} sites</p>'
             '<ul id="wales-sites">' + ''.join(cards) + '</ul>'
-            f'<p class="small">{escape(CREDIT)} <a href="{LICENCE}">Source and licence</a>. '
-            'NRW does not endorse SwimSignal.</p>')
+            + CREDIT_HTML)

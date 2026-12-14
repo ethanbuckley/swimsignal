@@ -1,0 +1,216 @@
+{
+ "commit": "753e1ad0505fe05f014a9f71acc4e645302d3277",
+ "ecoli": {
+  "c3_against_base": {
+   "auc_base": 0.8445698960212358,
+   "auc_c2": 0.811553155293531,
+   "auc_difference": -0.033016740727704774,
+   "auc_interval": [
+    -0.06531429486281459,
+    -0.0067686276134324395
+   ],
+   "brier_base": 0.011985420735872804,
+   "brier_c2": 0.012334781065746033,
+   "brier_difference": 0.0003493603298732294,
+   "brier_interval": [
+    5.3569000646887425e-06,
+    0.0007645056365876517
+   ],
+   "exceedances": 84,
+   "rank_within_base": 0.2318314850841373,
+   "rank_within_c2": 0.20306990163451527,
+   "rows": 6578,
+   "rows_with_near_spill": 852,
+   "rows_with_ring_spill": 1531,
+   "sites": 399,
+   "weeks": 22
+  },
+  "c3_against_undirected": {
+   "auc_base": 0.8379914793142387,
+   "auc_c2": 0.811553155293531,
+   "auc_difference": -0.02643832402070767,
+   "auc_interval": [
+    -0.045365818269889197,
+    -0.012448986007185888
+   ],
+   "brier_base": 0.012190906820518136,
+   "brier_c2": 0.012334781065746033,
+   "brier_difference": 0.00014387424522789745,
+   "brier_interval": [
+    3.4254540538440886e-05,
+    0.00029273413722111707
+   ],
+   "exceedances": 84,
+   "rank_within_base": 0.2174768322709004,
+   "rank_within_c2": 0.20306990163451527,
+   "rows": 6578,
+   "rows_with_near_spill": 852,
+   "rows_with_ring_spill": 1531,
+   "sites": 399,
+   "weeks": 22
+  },
+  "rows_with_arriving": 834,
+  "rows_with_missing": 1589,
+  "undirected_against_base": {
+   "auc_base": 0.8445698960212358,
+   "auc_c2": 0.8379914793142387,
+   "auc_difference": -0.006578416706997103,
+   "auc_interval": [
+    -0.026152939048601633,
+    0.008141984037240464
+   ],
+   "brier_base": 0.011985420735872804,
+   "brier_c2": 0.012190906820518136,
+   "brier_difference": 0.00020548608464533193,
+   "brier_interval": [
+    -3.439455853772502e-05,
+    0.0005149522121558999
+   ],
+   "exceedances": 84,
+   "rank_within_base": 0.2318314850841373,
+   "rank_within_c2": 0.2174768322709004,
+   "rows": 6578,
+   "rows_with_near_spill": 852,
+   "rows_with_ring_spill": 1531,
+   "sites": 399,
+   "weeks": 22
+  }
+ },
+ "enterococci": {
+  "c3_against_base": {
+   "auc_base": 0.8030831416073155,
+   "auc_c2": 0.8029193065564448,
+   "auc_difference": -0.0001638350508706976,
+   "auc_interval": [
+    -0.0016987400851714823,
+    0.0014252654172335177
+   ],
+   "brier_base": 0.0281218297852424,
+   "brier_c2": 0.028099187398340397,
+   "brier_difference": -2.2642386902003292e-05,
+   "brier_interval": [
+    -0.00014714547309561572,
+    0.00012463030984922078
+   ],
+   "exceedances": 201,
+   "rank_within_base": 0.26210394490246947,
+   "rank_within_c2": 0.25982156878330764,
+   "rows": 6578,
+   "rows_with_near_spill": 852,
+   "rows_with_ring_spill": 1531,
+   "sites": 399,
+   "weeks": 22
+  },
+  "c3_against_undirected": {
+   "auc_base": 0.8029809397422485,
+   "auc_c2": 0.8029193065564448,
+   "auc_difference": -6.163318580365562e-05,
+   "auc_interval": [
+    -0.0013449788134594382,
+    0.0011879972944898115
+   ],
+   "brier_base": 0.028089842508571463,
+   "brier_c2": 0.028099187398340397,
+   "brier_difference": 9.34488976893355e-06,
+   "brier_interval": [
+    -9.06117705141993e-06,
+    3.11704189292921e-05
+   ],
+   "exceedances": 201,
+   "rank_within_base": 0.2619447226414325,
+   "rank_within_c2": 0.25982156878330764,
+   "rows": 6578,
+   "rows_with_near_spill": 852,
+   "rows_with_ring_spill": 1531,
+   "sites": 399,
+   "weeks": 22
+  },
+  "rows_with_arriving": 834,
+  "rows_with_missing": 1589,
+  "undirected_against_base": {
+   "auc_base": 0.8030831416073155,
+   "auc_c2": 0.8029809397422485,
+   "auc_difference": -0.00010220186506704199,
+   "auc_interval": [
+    -0.0007280821227610174,
+    0.0004145215342878064
+   ],
+   "brier_base": 0.0281218297852424,
+   "brier_c2": 0.028089842508571463,
+   "brier_difference": -3.198727667093684e-05,
+   "brier_interval": [
+    -0.00015391268144906894,
+    0.00012010633954005883
+   ],
+   "exceedances": 201,
+   "rank_within_base": 0.26210394490246947,
+   "rank_within_c2": 0.2619447226414325,
+   "rows": 6578,
+   "rows_with_near_spill": 852,
+   "rows_with_ring_spill": 1531,
+   "sites": 399,
+   "weeks": 22
+  }
+ },
+ "features": {
+  "2024": {
+   "no_wet_cell": 26,
+   "outfalls": 461,
+   "outfalls_with_events": 258
+  },
+  "2025": {
+   "no_wet_cell": 26,
+   "outfalls": 461,
+   "outfalls_with_events": 305
+  },
+  "arriving_share_of_spill_hours": 0.22717980877900285,
+  "event_files": [
+   "ea_events_anglian_water.parquet",
+   "ea_events_northumbrian_water.parquet",
+   "ea_events_severn_trent_water.parquet",
+   "ea_events_south_west_water.parquet",
+   "ea_events_southern_water.parquet",
+   "ea_events_thames_water.parquet",
+   "ea_events_united_utilities.parquet",
+   "ea_events_wessex_water.parquet",
+   "ea_events_yorkshire_water.parquet"
+  ],
+  "events": 123544,
+  "rows": 13042,
+  "rows_with_arriving": 1065,
+  "rows_with_missing": 2039,
+  "rows_without_hours": 4368,
+  "sites_with_an_outfall": 391
+ },
+ "frozen_sha256": "70a9a67d27c73adc94b9dd6a6b61da47ea0b9bc9c359fea7cf730445ab400c8c",
+ "models": {
+  "ecoli": {
+   "C3": [
+    -0.609976792678169,
+    0.826522701358373,
+    0.6164174477405997,
+    -0.5862769583929965
+   ],
+   "S": [
+    -0.6937318869670008,
+    0.7958599586898077,
+    -0.25727961089536316
+   ]
+  },
+  "enterococci": {
+   "C3": [
+    -0.25895256119051874,
+    0.9243166984644826,
+    0.02897122239208296,
+    -0.04687816792947017
+   ],
+   "S": [
+    -0.2759414950015922,
+    0.9208537809711544,
+    -0.013057744354001656
+   ]
+  }
+ },
+ "read_at": "2026-12-05T01:29:54+00:00",
+ "verdict": "not shown"
+}

@@ -55,11 +55,11 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     # The page asks from the site's root, where its <base> points; its stylesheet asks from where it is, preview/.
     assert '<base href="../">' in page and 'data-home="preview/"' in page
     for src in ("levels.js", "eatoday.js", "experience.js", "lists.js", "plan.js", "reviews.js", "visits.js", "illness.js", "spotscores.js", "seasonal.js", "evidence.js", "measured.js", "timeline.js", "since.js", "findwindow.js", "journal.js", "passport.js", "anypoint.js", "guide.js", "spotdate.js", "outing.js", "outingwatch.js",
-                "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "icons/icon.svg", "preview/preview.css", "preview/host.js",
+                "fonts/Figtree-latin.woff2", "icons/icon.svg", "preview/preview.css", "preview/host.js",
                 "preview/app.js", "preview/model.js", "preview/map.js", "preview/alerts.js"):
         assert f'"{src}"' in page, src
         assert (tmp_path / src).is_file(), src
-    for src in ("../icons/fells.webp", "../icons/fells-wide.webp", "../fonts/SourceSerif4-latin.woff2"):
+    for src in ("../icons/fells.webp", "../icons/fells-wide.webp", "../fonts/Figtree-latin.woff2"):
         assert src in css and (out / src).resolve().is_file(), src
     for asked in ("'data/spots-lite.json'", "'preview/hero-photos.json'", "'data/postcodes.json'", "'data/places.json'", "guides/photos/"):
         assert asked in js, asked
@@ -199,7 +199,7 @@ def test_the_built_pages_hold_what_the_script_would_draw(tmp_path):
     place = (tmp_path / "preview" / "spot" / "a" / "index.html").read_text()
     assert '<div id="app" data-built>' in place
     assert '<h1 id="title" tabindex="-1">River Aire, Somewhere</h1>' in place
-    assert "Moderate risk from sewage spills" in place and "Issued 13:21 ·" in place and " ago" not in place.split('<div id="app"')[1].split("<script")[0]
+    assert '<span class="lv-word">Moderate risk</span> <span class="lv-of">from sewage spills</span>' in place and "Issued 13:21 ·" in place and " ago" not in place.split('<div id="app"')[1].split("<script")[0]
     # A reader without scripts is told when the forecast was issued, and is not told the page needs JavaScript.
     assert "<p class=\"notice\">This forecast was issued on Tuesday 24 November 2026 at 13:21 UK time." in place
     assert "With JavaScript on, the page updates it and shows the other days, the map and your saved places.</p></noscript>" in place
@@ -271,7 +271,7 @@ def test_switched_off_the_app_has_the_sites_addresses_and_there_is_no_classic(tm
     assert (site / "preview" / "spot" / "a" / "index.html").is_file()
 
 
-def test_switched_on_the_redesign_has_the_sites_addresses_and_the_app_is_under_classic(tmp_path, monkeypatch):
+def test_switched_on_the_redesign_has_the_sites_addresses_and_classic_addresses_open_them(tmp_path, monkeypatch):
     bs, site = _site(tmp_path, monkeypatch, True)
     home = (site / "index.html").read_text()
     place = (site / "spot" / "a" / "index.html").read_text()
@@ -289,15 +289,12 @@ def test_switched_on_the_redesign_has_the_sites_addresses_and_the_app_is_under_c
     # The same addresses are in the sitemap as before, and the place still has its sign beside its page.
     assert "<loc>https://example.org/spot/a/</loc>" in (site / "sitemap.xml").read_text()
     assert (site / "spot" / "a" / "sign" / "index.html").is_file()
-    # The app, whole, one folder down: its files asked for from the site's root, its own pages under classic/.
-    for page, base in (("index.html", "../"), ("spot/a/index.html", "../../../"), ("plan/index.html", "../../"), ("saved/index.html", "../../")):
+    # The earlier app went on 8 December 2026: each of its addresses opens the same page at the site's own address.
+    for page in ("index.html", "spot/a/index.html", "plan/index.html", "saved/index.html"):
         text = (site / "classic" / page).read_text()
-        head = text.split("</head>")[0]
-        assert f'<base href="{base}">' in head and head.count("<base ") == 1, page
-        assert '<html lang="en" data-home="classic/">' in text and '<meta name="robots" content="noindex">' in head, page
-        assert "This is the earlier version of SwimSignal" in text and 'href="classic/plan/"' in text and 'href="classic/saved/"' in text, page
-        assert 'href="plan/"' not in text and 'href="saved/"' not in text and 'href="./" id="nav-list"' not in text, page
-    assert '<link rel="canonical" href="https://example.org/spot/a/">' in (site / "classic" / "spot" / "a" / "index.html").read_text()
+        assert '<meta name="robots" content="noindex">' in text and "location.replace(" in text and "/classic" in text, page
+        assert "app.js" not in text, page
+    assert not (site / "classic" / "app.js").exists()
     # An address kept from the preview opens the same page at the site's own address; its files stay where they were.
     moved = (site / "preview" / "index.html").read_text()
     assert 'location.replace("../"' in moved and "noindex" in moved
@@ -318,3 +315,17 @@ def test_the_app_makes_its_own_addresses_from_one_root_and_asks_the_site_from_an
         assert line in app, line
     assert "new URL('sw.js', ROOT)" not in app
     assert "fetch(new URL(p, SITE_ROOT).href" in (ROOT / "src/dipcast/site/outingpack.js").read_text()
+
+
+def test_each_redesign_page_asks_for_its_first_picture_before_anything_else():
+    # The home page's sky by width, as the stylesheet draws it; a place's photo where its built page opens with one;
+    # nothing where there is neither (measured 1 Dec 2026: the picture was the largest paint, asked for late).
+    bs = _build_site()
+    shell = (bs.PREVIEW / "index.html").read_text()
+    home = bs.with_first_picture(shell, home=True)
+    assert home.index('href="icons/fells.webp" as="image" media="(max-width: 959px)" fetchpriority="high"') < home.index('href="preview/preview.css')
+    assert 'href="icons/fells-wide.webp" as="image" media="(min-width: 960px)"' in home
+    place = shell.replace('<div id="app">', '<div id="app"><figure class="hero"><img src="guides/photos/geograph-8120688.jpg" width="640" height="480" alt="">', 1)
+    out = bs.with_first_picture(place)
+    assert '<link rel="preload" href="guides/photos/geograph-8120688.jpg" as="image" fetchpriority="high">\n<link rel="stylesheet" href="preview/preview.css' in out
+    assert bs.with_first_picture(shell) == shell, "a place without a photo is unchanged"

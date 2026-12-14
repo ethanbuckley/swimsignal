@@ -17,6 +17,8 @@ upstream, from what the build already holds.
 
 What is not held is marked unavailable and never filled: a spill whose end the feed never reported has
 no end, an hour of rain missing at any cell has no value, and a monitor with no reading is listed as such.
+Such a spill is in the 48 hours only if it was last seen discharging in them (last_known), and the part
+the feed did not confirm ends at the first sign that it had stopped (stop_by), not at the update.
 Nothing here says a spill caused anything; the words are the page's (replay.js).
 
 No requests: this reads the poll history, the rain cache and the build's results. It never calls
@@ -31,6 +33,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 from dipcast import config
 
@@ -140,7 +143,14 @@ def spill_intervals(history: pd.DataFrame, current: dict, now: pd.Timestamp,
     An end rebuilt from the feed's next "not discharging" is exact only when nothing stood between the last
     poll that saw the spill and that one: no poll gap (`gaps`, the company's, from poll_coverage) and no
     span with the monitor offline. Otherwise the spill has no end, but bounds: `end_after`, the last poll
-    that saw it discharging, and `end_by`, the stop the feed gave. A spill never closed keeps `end_after`."""
+    that saw it discharging, and `end_by`, the stop the feed gave. A spill never closed keeps `end_after`.
+
+    A spill with neither an end nor `end_by` gets `stop_by` where the feed shows it had stopped some other way:
+    the overflow's next reported spill began, or a later poll found it not discharging (status 0; the first poll
+    that saw that state, `first_fetched_at`, when the history knows it and it is after `end_after`, else the last
+    poll that saw it). The earliest of those, never after `now`; None when there is none. It bounds the part of
+    the spill the feed did not confirm (plume.js, plumeReleases), and is not when it was last seen spilling
+    (last_known)."""
     events: dict[pd.Timestamp, pd.Timestamp | None] = {}
 
     def put(s, e) -> None:
@@ -202,6 +212,11 @@ def spill_intervals(history: pd.DataFrame, current: dict, now: pd.Timestamp,
         covered = any(until(a, b) is not None and a <= k + minute and (end or k) <= until(a, b) + minute for a, b in kept)
         if not covered:
             kept.append((k, e))
+    # Polls that found it not discharging, for stop_by: (the first poll that saw that state, or None where the
+    # history does not know it; the last). The history keeps one row per state (ingest.live.merge_history), so a
+    # status 0 with the same old status start before and after a spill is one row, first seen before the spill.
+    quiet_polls = [(_ts(r.get("first_fetched_at")), t) for r in [*rows, current]
+                   if r.get("status") == 0 and (t := _ts(r.get("fetched_at"))) is not None]
     out = []
     for i, (k, e) in enumerate(kept):
         if k == running_from:
@@ -211,10 +226,36 @@ def spill_intervals(history: pd.DataFrame, current: dict, now: pd.Timestamp,
             nxt = kept[i + 1][0] if i + 1 < len(kept) else None
             if after is not None and nxt is not None and after > nxt:
                 after = nxt   # a feed still giving the old start after a new one began: seen no later than that
-            out.append({"start": k, "end": None, "running": False, "end_known": False, "end_after": after, "end_by": by})
+            stop = None
+            if by is None:
+                seen = after or k
+                signs = [nxt] if nxt is not None else []
+                for first, last in quiet_polls:
+                    t = first if first is not None and first > seen else last if last > seen else None
+                    if t is not None and t <= now:
+                        signs.append(t)
+                stop = min(signs, default=None)
+            out.append({"start": k, "end": None, "running": False, "end_known": False, "end_after": after, "end_by": by,
+                        "stop_by": stop})
         else:
             out.append({"start": k, "end": e, "running": False, "end_known": True})
     return out
+
+
+def last_known(spill: dict, now: pd.Timestamp) -> pd.Timestamp:
+    """When a spill from spill_intervals was last known to be spilling, for the window: now while it runs; its end;
+    the stop the feed gave (`end_by`) where it gave no exact end; else the last poll that saw it discharging
+    (`end_after`), else its start. A spill the feed never closed used to count as last known now, so it stayed in
+    every window: 4 spills at 2 of the 141 spots' replays on 14 Dec 2026, Chilbolton's from 1, 7 and 11 October."""
+    if spill["running"]:
+        return now
+    return spill["end"] or spill.get("end_by") or spill.get("end_after") or spill["start"]
+
+
+def in_window(spill: dict, travel_h: float | None, since: pd.Timestamp, now: pd.Timestamp) -> bool:
+    """A spill the replay keeps: last known spilling since `since`, or its water modelled to reach the spot since then."""
+    last = last_known(spill, now)
+    return last >= since or (travel_h is not None and last + pd.Timedelta(hours=float(travel_h)) >= since)
 
 
 def offline_spans(history: pd.DataFrame, current: dict, now: pd.Timestamp) -> list[dict]:
@@ -345,8 +386,7 @@ def spot_replay(spot: dict, upstream: list[dict], history: pd.DataFrame | None, 
         known_from = None if not begins else min(begins)
         history_note = "none" if h is None else "late" if known_from > since else None
         spills = [s for s in spill_intervals(h, c, now, _gap_spans(coverage.get(c.get("company"))))
-                  if (s["end"] or s.get("end_by") or now) >= since
-                  or (travel is not None and (s["end"] or s.get("end_by") or now) + pd.Timedelta(hours=float(travel)) >= since)]
+                  if in_window(s, travel, since, now)]
         offline = [o for o in offline_spans(h, c, now) if (o["to"] or now) >= since]
         state = _state(c)
         if not spills and not offline:
@@ -406,6 +446,7 @@ def _spill_out(s: dict, travel, now) -> dict:
     return {"start": _iso(s["start"]), "end": _iso(s["end"]), "running": s["running"], "end_known": s["end_known"],
             **({"end_after": _iso(s["end_after"])} if s.get("end_after") is not None else {}),
             **({"end_by": _iso(s["end_by"])} if s.get("end_by") is not None else {}),
+            **({"stop_by": _iso(s["stop_by"])} if s.get("stop_by") is not None else {}),
             "arrival": _arr(arrival(s, travel, now))}
 
 
@@ -418,11 +459,17 @@ def _cells(rows: list[dict]) -> tuple[np.ndarray, np.ndarray]:
     return (np.round(np.round(lat / d) * d, 3) + 0.0, np.round(np.round(lon / d) * d, 3) + 0.0)
 
 
+HISTORY_COLUMNS = ["site_id", "status", "status_start", "latest_event_start", "latest_event_end", "fetched_at"]
+
+
 def load_history(path: Path | None = None) -> pd.DataFrame | None:
+    """The poll history's columns the replay reads, and `first_fetched_at` (the first poll that saw a state, for
+    stop_by in spill_intervals) where the file has it: a file from before ingest.live kept it has not."""
     p = path or config.state_read("live_history.parquet")
     if not p.exists():
         return None
-    return pd.read_parquet(p, columns=["site_id", "status", "status_start", "latest_event_start", "latest_event_end", "fetched_at"])
+    first = ["first_fetched_at"] if "first_fetched_at" in pq.read_schema(p).names else []
+    return pd.read_parquet(p, columns=HISTORY_COLUMNS + first)
 
 
 def load_poll_log(path: Path | None = None) -> pd.DataFrame | None:

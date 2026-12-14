@@ -113,17 +113,35 @@ SCOTLAND_ANYPOINT = os.environ.get("DIPCAST_SCOTLAND_ANYPOINT", "") == "1"
 # spill chance at leads 0 to 4 is the live-status candidate wherever an English overflow's polled status is known,
 # and production's everywhere else. Off unless DIPCAST_LIVE_STATUS=1. Ethan decides whether to set it, after the
 # shadow read on or after 23 Nov 2026. Switching it on changes model_version, so live scores split at that date.
-LIVE_STATUS = os.environ.get("DIPCAST_LIVE_STATUS", "") == "1"
+# The same variable can name the companies instead of "1" (live_status.switch_companies), for a release limited to
+# where the evidence is: "Northumbrian Water,Wessex Water" (the unseen 2022 backtest, docs/UNSEEN-2020-22-BACKTEST-
+# PROTOCOL.md), or every English company but United Utilities. No new workflow variable is needed for that.
+LIVE_STATUS_SETTING = os.environ.get("DIPCAST_LIVE_STATUS", "").strip()
+LIVE_STATUS = LIVE_STATUS_SETTING == "1" or any(ch.isalpha() for ch in LIVE_STATUS_SETTING)
+LIVE_STATUS_COMPANIES = (None if LIVE_STATUS_SETTING == "1" or not LIVE_STATUS else
+                         tuple(x.strip() for x in LIVE_STATUS_SETTING.split(",") if x.strip()))
 # The radar shadow (shadow_radar.py, docs/RADAR-SHADOW-2026-11.md): with this on, a build fetches the Met Office radar
 # composites for its rain cells and logs #697's frozen candidate and reference to shadow_radar_v1. Logs only; changes
 # no forecast. Off unless DIPCAST_RADAR_SHADOW=1, which Ethan sets to start it.
 RADAR_SHADOW = os.environ.get("DIPCAST_RADAR_SHADOW", "") == "1"
+# Each overflow's own spill record (model/own_record.py, docs/OWN-RECORD-2026-12.md): with this on, the spill model
+# adds the frozen C1 offsets (fitted on January to August 2026) to the overflows of the companies it covers. Off unless
+# DIPCAST_OWN_RECORD is set. "1" covers every company the read supports (own_record.SUPPORTED); a list of names covers
+# those of them it names. Ethan decides whether to set it, after Read 2's September part. Switching it on changes
+# model_version, so live scores split at that date. Rollback: delete the variable; the next build is as before.
+OWN_RECORD_SETTING = os.environ.get("DIPCAST_OWN_RECORD", "").strip()
 
 # The river line from October to April (river_usual.winter_direction, docs/RIVER-WINTER-LINE-2026-11.md): one word
 # on today's day at a listed river spot, from the river model without soil moisture. Off unless
 # DIPCAST_RIVER_WINTER_LINE=1. Ethan decides whether to set it; setting it reverses part of DESIGN's 20 October 2026
 # out-of-season rule. While it is off no forecast, file or page differs.
 RIVER_WINTER_LINE = os.environ.get("DIPCAST_RIVER_WINTER_LINE", "") == "1"
+
+# C1, the summer river water temperature less the EA point's own past error, at the river spots that are that EA point
+# (water_temp_c1.py, docs/WATER-TEMP-SUMMER-2026-12.md). On since 12 December 2026, Ethan's decision ("yep switch it
+# on"); it moves only May to September figures. DIPCAST_WATER_TEMP_C1=0 turns it off, and then no estimate, file or
+# page differs from before C1. The site workflow passes no value, so the build runs with it on.
+WATER_TEMP_C1 = os.environ.get("DIPCAST_WATER_TEMP_C1", "1") != "0"
 
 # The Environment Agency's River Thames stream warnings (thames_stream.py, docs/THAMES-STREAM-WARNINGS-2026-11.md): one
 # request a build for a dated line at the listed Thames spots, beside the river state and never part of the level, and
@@ -146,6 +164,12 @@ FORECAST_PAST_DAYS = 31   # enough history for the 30-day and API features
 OPEN_METEO_ENSEMBLE = "https://ensemble-api.open-meteo.com/v1/ensemble"
 ENSEMBLE_MODEL = "ukmo_uk_ensemble_2km"
 ENSEMBLE_MEMBERS = 3
+# The headline at these leads (days after the issue day; day 1 on the page is lead 0) is the members' mean: each
+# overflow's calibrated chance is the mean of the ENSEMBLE_MEMBERS members' chances, where the build has members and
+# the row has all of them finite, and the single forecast's elsewhere. The D4 read of 7 Dec 2026 passed M1 to M3
+# (docs/ENSEMBLE-RAIN-TEST-2026-11.md, "The read that decides"). To roll back, set it to (): the headline is the
+# single forecast at every lead again, and the version stamp loses its "head=" part.
+ENSEMBLE_HEADLINE_LEADS: tuple[int, ...] = (2, 3, 4)
 
 # ---------------------------------------------------------------------------
 # River flow: Environment Agency hydrology API (qualified, lagged) and

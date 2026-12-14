@@ -3,17 +3,8 @@
 :root { --ov: #a32d2d; --river: #2b6f78; --rain: #4f6f86; --temp: #855817; --sat: #3d6b2f; }
 
 .overview { margin: 0; }
-.drawn-map.dark svg { border-color: rgba(233, 228, 214, .3); }
-.drawn-map.dark rect:first-child { fill: #0e1c21; }
-.drawn-map.dark .grat { stroke: rgba(233, 228, 214, .08); }
-.drawn-map.dark .land { fill: #1d3036; stroke: rgba(233, 228, 214, .45); }
-.drawn-map.dark .land.other { fill: #182a2f; stroke: rgba(233, 228, 214, .2); }
-.drawn-map.dark .gl { fill: rgba(233, 228, 214, .5); }
-.drawn-map.dark .pt-label { fill: #fbf7ec; stroke: #1d3036; }
-.drawn-map.dark g[transform] line, .drawn-map.dark g[transform] path { stroke: var(--deep-ink); fill: var(--deep-ink); }
-.drawn-map.dark .cm { fill: none; stroke: #fbf7ec; stroke-width: 1.5; }
-.drawn-map.dark .pt.on .cm { fill: #fbf7ec; }
-.overview figcaption { font-size: 12px; color: var(--deep-muted); margin-top: 8px; }
+.drawn-map .cm { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; }
+.drawn-map .pt.on .cm { fill: var(--ink); }
 
 /* ------------------------------------------------------------------ controls */
 .ws-controls { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 20px 36px; align-items: start; }

@@ -4,12 +4,11 @@
      organisers.js fills #event; the checklist is here so that it works and prints without a script. -->
 <title>Event organisers · SwimSignal</title>
 <meta name="description" content="For open water events and club swims at a listed spot: the pollution risk forecast for the day, the storm overflows upstream as a table and a CSV file, a checklist and a sign to print.">
-<meta name="theme-color" content="#3d5b5d">
+<meta name="theme-color" content="#f2f5f6">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="page.css">
-<link rel="preload" href="fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* The tokens and the prose page are page.css's (docs/DESIGN.md, "Organisers, signs and the live sign"). */
   .pick { display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:16px; margin:24px 0 0; }
@@ -77,7 +76,6 @@
 <h1>For event organisers</h1>
 <p class="lead">For triathlons, open water swims and club sessions at a listed spot: the forecast for the day, the storm overflows upstream of the venue, a checklist and a sign to print.</p>
 <p>British Triathlon's water quality guidance says that testing a river before an event is likely to be of limited value, and that organisers should understand the overflows upstream and be told when they discharge. SwimSignal forecasts each listed spot from those overflows and the rain, for the day it is issued and the four after it.</p>
-<p class="screen-only"><a href="demo.html">A worked example</a> shows this page with the sites view, the decision record and the signs, on one planned session at four bathing waters on Windermere.</p>
 <form class="pick screen-only" id="pick">
 <div><label for="spot">Spot</label>
 <select id="spot" disabled><option value="">Loading the spots…</option></select></div>
@@ -117,7 +115,7 @@
 <h2 id="checklist">Before the event: a checklist</h2>
 <p>Drawn from <a href="https://events.britishtriathlon.org/uploads/content/Water%20Quality%20Guidance.pdf">British Triathlon's water quality guidance</a> (2025) and <a href="https://www.swimming.org/swimengland/running-your-club/">Swim England's outdoor swimming guidance for clubs</a> (June 2025). Read both: they cover much more than water quality.</p>
 <ol class="checklist">
-<li><b>Know what drains into the water.</b> Early in planning, find the streams, drains and sewage outlets that feed the venue, and the farmland, livestock and birds near it. A spot picked above lists the monitored storm overflows upstream; the landowner, the council or the Environment Agency may know of other outlets.</li>
+<li><b>Know what drains into the water.</b> Early in planning, find the streams, drains and sewage outlets that feed the venue, and the farmland, livestock and birds near it. A spot picked above lists the monitored storm overflows upstream, and the Research Lab's <a href="lab/pollution/">Where does the pollution go?</a> maps them with the rivers that join them to the spot; the landowner, the council or the Environment Agency may know of other outlets.</li>
 <li><b>Be told when the overflows discharge.</b> Ask the water company how to be notified when the overflows that matter to your venue spill, and watch its live map in the days before.</li>
 <li><b>At a bathing water, read the Environment Agency's page.</b> From May to September the Agency samples designated bathing waters and publishes the results and any warnings there.</li>
 <li><b>Plan any testing with a laboratory.</b> A sample shows the water when it was taken, and the result takes at least 48 hours. On a river, testing before the event tells you little, because the water changes with flow and rain; ask a UKAS-accredited laboratory what is worth doing. For a one-off event British Triathlon suggests tests a month, two weeks and a week before, the last in time to change plans.</li>
@@ -130,8 +128,8 @@
 </ol>
 <p class="small muted">The <a href="terms.html">terms of use</a> say what reuse they allow, and <a href="terms.html#responsibility">what SwimSignal takes responsibility for</a> when it is used to run an event.</p>
 </main>
-<footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
-<p><a href="about.html">About SwimSignal</a> · <a href="verification.html">How accurate is it?</a> · <a href="methods.html">Method</a> · <a href="spots.html">Every spot</a> · <a href="research.html">Research and data</a> · <a href="coverage.html">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="clubs.html">For organisations</a> · <a href="feedback.html">Feedback</a> · <a href="feedback.html?type=spot">Request a spot</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>
+<footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
+<p><a href="about.html">About SwimSignal</a> · <a href="verification.html">How accurate is it?</a> · <a href="clubs.html">For organisations</a> · <a href="feedback.html">Feedback</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>
 <script src="levels.js"></script>
 <script src="lists.js"></script>
 <script src="eatoday.js"></script>

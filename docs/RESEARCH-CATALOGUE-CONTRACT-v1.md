@@ -2,8 +2,9 @@
 
 Written 31 October 2026 for issue #489. The file is `data/research/research_catalogue.v1.json`, schema
 `swimsignal.research-catalogue`. It is edited by hand; there is no exporter. The site copies it to
-`data/research/research_catalogue.json` and shows it on `research-catalogue.html` (`build_site.write_research_catalogue`),
-linked from the Research page. `tests/test_research_catalogue.py` checks it.
+`data/research/research_catalogue.json` (`build_site.write_research_catalogue`), listed on Data files. Its page,
+`research-catalogue.html`, went on 8 December 2026 (docs/DESIGN.md, "The foot, the menus and the pages, cut"): its
+address now opens Research and data. `tests/test_research_catalogue.py` checks it.
 
 ## What it is for
 

@@ -1,0 +1,381 @@
+{
+ "commit": "4e7234b310fd87922f4ec4dbebb5c77b0408fe11",
+ "frozen_sha256": "5efa86b447f416151a708b8fd91559ac8457fab84a5c2f22aa2e9ebca1f18067",
+ "main": {
+  "auc": {
+   "C0": {
+    "interval": [
+     0.6255286945511397,
+     0.7005677558848445
+    ],
+    "value": 0.664623380828021
+   },
+   "C1": {
+    "interval": [
+     0.7428168655756916,
+     0.8192241213939025
+    ],
+    "value": 0.7860124593551949
+   },
+   "C1F": {
+    "interval": [
+     0.7267627926056318,
+     0.8044122710611993
+    ],
+    "value": 0.7695793176419483
+   }
+  },
+  "brier": {
+   "C0": 0.017955608433722143,
+   "C1": 0.017547615716125755,
+   "C1F": 0.017624308947644954
+  },
+  "by_season": {
+   "2012": {
+    "difference": -0.0014404699093255274,
+    "exceedances": 324,
+    "rows": 7668
+   },
+   "2013": {
+    "difference": -0.00023213593626386221,
+    "exceedances": 103,
+    "rows": 7665
+   },
+   "2014": {
+    "difference": -0.00011098469397905584,
+    "exceedances": 109,
+    "rows": 7740
+   },
+   "2015": {
+    "difference": -0.0004241163254840082,
+    "exceedances": 124,
+    "rows": 7637
+   },
+   "2016": {
+    "difference": 6.176529988465418e-05,
+    "exceedances": 96,
+    "rows": 7700
+   },
+   "2017": {
+    "difference": 1.4206959176062131e-05,
+    "exceedances": 133,
+    "rows": 6123
+   },
+   "2018": {
+    "difference": -0.00022127441019985134,
+    "exceedances": 56,
+    "rows": 6344
+   },
+   "2019": {
+    "difference": -0.0003198195755345813,
+    "exceedances": 100,
+    "rows": 6544
+   },
+   "2020": {
+    "difference": -0.0016222597456470869,
+    "exceedances": 51,
+    "rows": 1320
+   },
+   "2021": {
+    "difference": 5.2638328772754836e-05,
+    "exceedances": 107,
+    "rows": 6609
+   }
+  },
+  "c1_minus_c0_same_rows": {
+   "difference": -0.0004079927175963858,
+   "interval_two_way": [
+    -0.000828235858643184,
+    -0.000107985582246077
+   ]
+  },
+  "c1f_minus_c1": {
+   "difference": 7.669323151919808e-05,
+   "interval_two_way": [
+    1.0711314940673292e-05,
+    0.00015060859030219628
+   ]
+  },
+  "calibration_c1f": {
+   "in_the_large": -0.002593855940231163,
+   "mean_predicted": 0.015814713302309005,
+   "observed_rate": 0.018408569242540168,
+   "slope": 0.9043333431489964
+  },
+  "difference_c1f_minus_c0": -0.0003312994860771878,
+  "exceedances": 1203,
+  "interval_sites_only": [
+   -0.000432965823246742,
+   -0.00023483664802929682
+  ],
+  "interval_two_way": [
+   -0.0007422980353137578,
+   -7.218874689330802e-05
+  ],
+  "rows": 65350,
+  "seasons": 10,
+  "seasons_below_zero": 7,
+  "sites": 403
+ },
+ "read_at": "2026-12-07T23:33:17+00:00",
+ "reported": {
+  "over_250": {
+   "auc": {
+    "C0": {
+     "interval": [
+      0.6499255700159923,
+      0.7090893771297485
+     ],
+     "value": 0.6789515299630942
+    },
+    "C1": {
+     "interval": [
+      0.7354863481204045,
+      0.7876243237759449
+     ],
+     "value": 0.7626124357991159
+    },
+    "C1F": {
+     "interval": [
+      0.71822855578583,
+      0.7744190221663609
+     ],
+     "value": 0.7493339361666832
+    }
+   },
+   "brier": {
+    "C0": 0.037328352890467285,
+    "C1": 0.03625979916262034,
+    "C1F": 0.03646780914497877
+   },
+   "by_season": {
+    "2012": {
+     "difference": -0.0034066940096602553,
+     "exceedances": 611,
+     "rows": 7668
+    },
+    "2013": {
+     "difference": -0.00039755208137816367,
+     "exceedances": 232,
+     "rows": 7665
+    },
+    "2014": {
+     "difference": -0.0006122210050478784,
+     "exceedances": 246,
+     "rows": 7740
+    },
+    "2015": {
+     "difference": -0.000992119417466254,
+     "exceedances": 282,
+     "rows": 7637
+    },
+    "2016": {
+     "difference": -3.066097083418655e-05,
+     "exceedances": 251,
+     "rows": 7700
+    },
+    "2017": {
+     "difference": -9.994156793516397e-05,
+     "exceedances": 274,
+     "rows": 6123
+    },
+    "2018": {
+     "difference": -0.0003564719443228323,
+     "exceedances": 138,
+     "rows": 6344
+    },
+    "2019": {
+     "difference": -0.0008324752907456141,
+     "exceedances": 207,
+     "rows": 6544
+    },
+    "2020": {
+     "difference": -0.0036838738896975277,
+     "exceedances": 108,
+     "rows": 1320
+    },
+    "2021": {
+     "difference": -0.0002014585080740353,
+     "exceedances": 250,
+     "rows": 6609
+    }
+   },
+   "c1_minus_c0_same_rows": {
+    "difference": -0.0010685537278469434,
+    "interval_two_way": [
+     -0.0020183578355200413,
+     -0.00039751353942246747
+    ]
+   },
+   "c1f_minus_c1": {
+    "difference": 0.0002080099823584284,
+    "interval_two_way": [
+     7.076362604141459e-05,
+     0.0003486276534472163
+    ]
+   },
+   "calibration_c1f": {
+    "in_the_large": -0.004869298565964061,
+    "mean_predicted": 0.03490116815171,
+    "observed_rate": 0.03977046671767406,
+    "slope": 0.8736546970131113
+   },
+   "difference_c1f_minus_c0": -0.000860543745488515,
+   "exceedances": 2599,
+   "interval_sites_only": [
+    -0.001085453611830915,
+    -0.0006471417762265537
+   ],
+   "interval_two_way": [
+    -0.0016334971393450034,
+    -0.00028511228737318337
+   ],
+   "rows": 65350,
+   "seasons": 10,
+   "seasons_below_zero": 10,
+   "sites": 403
+  },
+  "rain_to_0600_against_rain_to_sample_log1p_r": {
+   "24": 0.8719398844387709,
+   "72": 0.9660458469089217
+  },
+  "seasons_2015_to_2021": {
+   "auc": {
+    "C0": {
+     "interval": [
+      0.6245563659443303,
+      0.7099977511932678
+     ],
+     "value": 0.6635902488553849
+    },
+    "C1": {
+     "interval": [
+      0.7285391890513816,
+      0.8104357085891559
+     ],
+     "value": 0.7714472251977833
+    },
+    "C1F": {
+     "interval": [
+      0.7076588350305397,
+      0.7987229377299129
+     ],
+     "value": 0.7565308729917666
+    }
+   },
+   "brier": {
+    "C0": 0.01547991397513228,
+    "C1": 0.01524362639817506,
+    "C1F": 0.015291476889540218
+   },
+   "by_season": {
+    "2015": {
+     "difference": -0.0004241163254840082,
+     "exceedances": 124,
+     "rows": 7637
+    },
+    "2016": {
+     "difference": 6.176529988465418e-05,
+     "exceedances": 96,
+     "rows": 7700
+    },
+    "2017": {
+     "difference": 1.4206959176062131e-05,
+     "exceedances": 133,
+     "rows": 6123
+    },
+    "2018": {
+     "difference": -0.00022127441019985134,
+     "exceedances": 56,
+     "rows": 6344
+    },
+    "2019": {
+     "difference": -0.0003198195755345813,
+     "exceedances": 100,
+     "rows": 6544
+    },
+    "2020": {
+     "difference": -0.0016222597456470869,
+     "exceedances": 51,
+     "rows": 1320
+    },
+    "2021": {
+     "difference": 5.2638328772754836e-05,
+     "exceedances": 107,
+     "rows": 6609
+    }
+   },
+   "c1_minus_c0_same_rows": {
+    "difference": -0.00023628757695722,
+    "interval_two_way": [
+     -0.0005061687186385932,
+     -1.3400097962289765e-05
+    ]
+   },
+   "c1f_minus_c1": {
+    "difference": 4.785049136515621e-05,
+    "interval_two_way": [
+     -2.9379189827336204e-05,
+     0.00012259934299568005
+    ]
+   },
+   "calibration_c1f": {
+    "in_the_large": 0.00011932514315801668,
+    "mean_predicted": 0.015896225112408437,
+    "observed_rate": 0.01577689996925042,
+    "slope": 0.8515251436526912
+   },
+   "difference_c1f_minus_c0": -0.00018843708559206375,
+   "exceedances": 667,
+   "interval_sites_only": [
+    -0.0002906262145162414,
+    -8.058534490839262e-05
+   ],
+   "interval_two_way": [
+    -0.0004711705529127734,
+    1.603883379333324e-05
+   ],
+   "rows": 42277,
+   "seasons": 7,
+   "seasons_below_zero": 4,
+   "sites": 403
+  }
+ },
+ "rows": {
+  "covered_rows": 65350,
+  "groups_short_of_total": [],
+  "materials": {
+   "2AZZ": 41,
+   "2HZZ": 2309,
+   "2IZZ": 63023
+  },
+  "median_hours_issue_to_sample": 6.066666666666666,
+  "minutes_with_different_results": 0,
+  "minutes_with_equal_results": 0,
+  "no_number": 0,
+  "no_time": 0,
+  "purposes": {
+   "MS": 65373
+  },
+  "request_groups": 170,
+  "results": 65373,
+  "rows": 65350,
+  "rows_at_unmapped_points": 0,
+  "rows_in_season": 65350,
+  "samples_before_0600": 0,
+  "sites": 403,
+  "uncovered_by_0600_window": 0,
+  "units": {
+   "NO/100ml": 65373
+  }
+ },
+ "stage": "A",
+ "verdict": "supported",
+ "window": {
+  "ends": "06:00 Europe/London on the sample's day",
+  "hours": [
+   24,
+   72
+  ]
+ }
+}

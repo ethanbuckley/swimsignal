@@ -85,3 +85,33 @@ def test_log_day_writes_once_a_day_to_its_own_table(tmp_path):
     assert con.execute(f"SELECT count(*) FROM {sh.TABLE}").fetchone()[0] == 1
     con.close()
     assert sh.log_day(snap(), {SITE: PT}, pd.Timestamp("2026-11-28T08:00:00+00:00"), tmp_path, "t", path=db)["state"] == "out of season"
+
+
+def test_the_enterococci_log_is_c1es_frozen_file_at_its_own_line_in_its_own_table(tmp_path):
+    """docs/COASTAL-C1E-SHADOW-2027.md."""
+    doc = sh.frozen(sh.C1E)
+    assert doc is not None and doc["determinand"] == "intestinal enterococci"
+    tab, mods = doc["site_tables"]["over_185"], doc["models"]["over_185"]
+    s = tab["sites"][SITE]
+    rate = np.array([(s["k"] + tab["m"] * tab["p0"]) / (s["n"] + tab["m"])])
+    f = sh.figures(doc, SITE, 7, 60.0, 6.0, 20.0, "over_185")
+    x = c1.design(rate, np.array([7]), np.array([[np.log10(60) - 1, 0.0]]), np.array([[6.0, 20.0]]))
+    assert f["p_c1"] == pytest.approx(c1.predict(mods["C1"], x)[0])
+    cache(tmp_path, 54.7, -1.2, 0.25)
+    smp = {"state": "ok", "taken_at": "2027-07-07T10:53:00+01:00", "ecoli": {"value": 140.0, "qualifier": "="},
+           "enterococci": {"value": 60.0, "qualifier": "="}}
+    cols = sh.columns(sh.C1E)
+    r = dict(zip(cols, sh.rows_for(snap(smp), {SITE: PT}, NOW, tmp_path, set(), "t", doc, sh.C1E)[0]))
+    assert "last_enterococci" in cols and "last_ecoli" not in cols and sh.columns() == sh.COLUMNS
+    assert r["last_enterococci"] == 60.0 and r["p_c1"] is not None and r["rule"] == "coastal-c1e-shadow-2027"
+    smp["enterococci"] = None                                   # the last sample had no enterococci count
+    r = dict(zip(cols, sh.rows_for(snap(smp), {SITE: PT}, NOW, tmp_path, set(), "t", doc, sh.C1E)[0]))
+    assert r["last_enterococci"] is None and r["last_taken_at"] is None
+    db = tmp_path / "state.duckdb"
+    assert sh.log_day(snap(smp), {SITE: PT}, NOW, tmp_path, "t", path=db)["rows"] == 1
+    assert sh.log_day(snap(smp), {SITE: PT}, NOW, tmp_path, "t", path=db, spec=sh.C1E)["rows"] == 1, "its own once-a-day rule"
+    assert sh.log_day(snap(smp), {SITE: PT}, NOW, tmp_path, "t", path=db, spec=sh.C1E)["rows"] == 0
+    con = duckdb.connect(str(db))
+    assert con.execute("SELECT count(*), max(model_sha) FROM shadow_coastal_c1e_v1").fetchone() == (1, sh.C1E["sha"][:16])
+    assert con.execute(f"SELECT count(*) FROM {sh.TABLE}").fetchone()[0] == 1
+    con.close()

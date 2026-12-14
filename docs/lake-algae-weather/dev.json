@@ -1,0 +1,46 @@
+{
+ "rows": 1174,
+ "events": 289,
+ "by_season": [
+  {
+   "season": 2020,
+   "sum": 6,
+   "count": 41
+  },
+  {
+   "season": 2021,
+   "sum": 59,
+   "count": 249
+  },
+  {
+   "season": 2022,
+   "sum": 90,
+   "count": 245
+  },
+  {
+   "season": 2023,
+   "sum": 74,
+   "count": 298
+  },
+  {
+   "season": 2024,
+   "sum": 60,
+   "count": 341
+  }
+ ],
+ "loso_brier": {
+  "R1": 0.17056321021568527,
+  "R2": 0.14717925148890576,
+  "W1": 0.16613809038281183,
+  "W": 0.14480813617260943
+ },
+ "loso_auc": {
+  "R1": 0.6861572146306179,
+  "R2": 0.7745664965886654,
+  "W1": 0.7241745352178758,
+  "W": 0.7937814008953532
+ },
+ "loso_gain_W_vs_R2": 0.0023711153162963294,
+ "loso_gain_W1_vs_R1": 0.004425119832873442,
+ "note": "Development, fit seasons only, leave one season out. Changes nothing (statement)."
+}

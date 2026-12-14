@@ -13,6 +13,9 @@ research files it reads. Run from the repository root, as below, the exhibits re
 | 5. Sampling gaps | `sampling/` | exploratory planning aid | `docs/SAMPLING-GAPS-EXHIBIT-2026-11.md` |
 | 6. The overflow ledger | `overflow-ledger/` | live from 25 Nov 2026, model accounting, no test | `docs/OVERFLOW-LEDGER-2026-11.md` |
 | 7. A river's bad days | `rivers/` | live from 25 Nov 2026, two frozen-model backtests, each read once | `docs/RIVER-UNSEEN-PROTOCOL-2026-11.md`, `docs/RIVER-WINTER-READ-2026-11.md` |
+| 8. A lake the model has never seen | `lakes/` | live, three dated reads | `docs/LAB-LAKES-EXHIBIT-2026-11.md` |
+| 9. Warm weeks and algae | `algae-weather/` | from 8 Dec 2026, one frozen-model read on two unseen summers | `docs/LAKE-ALGAE-WEATHER-2026-12.md` |
+| 10. Rain at the beach | `beach-rain/` | from 11 Dec 2026, every beach's samples by rain; coastal C1 read once on each set | `docs/COASTAL-C1-PROTOCOL-2026-11.md`, `docs/ANYWATER-UK-STATEMENT-2026-11.md`, `docs/ANYWATER-IE-STATEMENT-2026-11.md` |
 
 Exhibit 6 keeps Ethan's decisions of 19 Nov 2026: no national list of overflows (they are named one catchment at a
 time, as exhibit 2 and each spot page name them), no table by company, and no season figure (stage 2's reproduction
@@ -41,7 +44,7 @@ largest first; equal weights by the company's id, not shown). `scripts/lab_catch
 
 2. Open http://localhost:8823/prototypes/research-lab/
 
-It worked if the front page lists eight exhibits and each one opens with its answer and "The figures behind it".
+It worked if the front page lists nine exhibits and each one opens with its answer and "The figures behind it".
 "This exhibit's data could not be loaded" means the server was started in the wrong folder. From the repository the
 header is a stand-in with the name only; the site build puts the site's own header and phone bar there. A page showing the main
 SwimSignal app means another server or an old service worker holds that port: pick another.
@@ -53,6 +56,9 @@ SwimSignal app means another server or an old service worker holds that port: pi
   before and after, unchanged). `wide.json` records each scene, its time and hash. Pictures, not readings.
 - `refresh.json` exists only in a site build (`build_site.write_lab_refresh`): each part's date, read by the
   "Data as of" line in `lab.js`. Run from the repository, that line stays empty.
+- `places.json` exists only in a site build too (`build_site.write_lab_places`, 11 Dec 2026): every listed place each
+  exhibit holds. `lab.js` lists them at the foot of an exhibit ("N places in this exhibit"), and the front page finds
+  the visitor's saved places in it. Run from the repository, neither shows.
 - `assets/paths/` (the site build remakes these every build from its own network): each spot's upstream overflows (the forecast's own distance, travel time and weight) and the mapped
   rivers joining them, from `scripts/lab_pollution_paths.py` (offline; scratch root linking the cached network).
 - `workspace/data/`: one file per catchment (Windermere, the Wharfe at Ilkley) with every layer the workspace draws, from
@@ -63,18 +69,28 @@ SwimSignal app means another server or an old service worker holds that port: pi
 
 - The shell: every page links the site's `src/dipcast/pages/page.css` before `lab.css`, so the fonts, header, phone bar,
   fields and tables are the site's. The build swaps the stand-in header for `build_site.site_header` and adds the phone
-  bar. Each page has the Lab's own bar (`.labnav`) and each exhibit ends with the previous and next one
-  (docs/DESIGN.md, "The Research Lab").
-- `lab.css`: the Lab's editorial variant over `page.css`: the warmer paper, the deep frontispiece, plates and captions.
+  bar. Each exhibit has one link back to the Lab over its title (`.crumb`) and ends with the previous and next one
+  (docs/DESIGN.md, "The Research Lab on the app look", 8 December 2026).
+- `lab.css`: what the Lab adds to `page.css`: an exhibit's opening, the figure tiles, plates and captions, the drawn
+  maps. Since 8 December 2026 on the site's own page, ink and typeface, with no grain, dark opening or monospaced face.
 - `sampling/gaps.json`: every spot's place and samples, the calendar and the fixed-day rain shares, from
   `scripts/lab_sampling_gaps.py` (committed files only; `check` matches it to the planner's file, which exhibit 5 also reads).
-- `assets/covers/`: the seven exhibits' covers as 320 px pictures, for the Research page, Accuracy, the home page and a
-  spot's "Explore the evidence". Taken on 1 Nov 2026 from this front page's own drawn covers (headless Chrome, the big
-  numbers and corner ticks hidden); exhibits 6 and 7 on 25 Nov 2026 the same way. Retake them if an exhibit's cover changes.
+- `assets/covers/`: the ten exhibits' covers as 320 px pictures, for the Research page, Accuracy and a place's
+  "Explore the evidence". All nine retaken on 11 Dec 2026, and exhibit 10's taken the same way the same day, from this front page's light drawn covers of 8 Dec (a local
+  build, headless Chrome at 2x: each cover drawn square at 320 px with its corners and text hidden and the map widened
+  to fill the square, then scaled to 320 px, JPEG quality 85). Retake them if an exhibit's cover changes.
 - `../../data/research/overflow_ledger.v1.json` (exhibit 6 and its cover on this front page): ledger v1 as committed,
   from `scripts/export_overflow_ledger.py`. The build copies it to `lab/data/`.
 - `lakes/reads.json` (exhibit 8): the lake reads as committed (#584's scores, bench reads 1 and 2, the average-lake check)
   and the tested lakes' positions, from `scripts/lab_lake_reads.py` (`check` compares it with those files).
+- `../../data/research/coastal_rain_history.v1.json` (exhibit 10 and its cover on this front page): every beach's samples
+  split by the rain in the 2 days before, as committed by `scripts/coastal_c1/export_rain_history.py`; the same file
+  the beach pages' rain lines read. Names come from the site's `water/index.json`, so a repository preview shows ids.
+- `algae-weather/reads.json` (exhibit 9): every EA algae check at the 18 lake bathing waters, May to September 2020-26, with
+  the frozen ALGAE-WEATHER model's chance with and without the week's weather, and the read's figures, from
+  `scripts/lab_algae_weather.py`. `make` needs #377's checks file (swimsignal-private) and the model's weather table
+  (scratch), both hash-checked, and refuses unless the 2025-26 Brier scores equal `read.json`'s; `check` needs neither.
+  2020-24 chances are in-sample and the page says so.
 - `rivers/reads.json` (exhibit 7): the two river read results as committed (`docs/river-unseen/result.json`,
   `docs/river-winter/result.json`) and the summer read's 59 points, from `scripts/lab_river_reads.py` (committed files
   only; `check` compares the file with the results, and a test runs it). Figures the winter result reports on summer

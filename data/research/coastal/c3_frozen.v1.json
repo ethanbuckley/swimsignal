@@ -1,0 +1,69 @@
+{
+ "arrive_km": 2.0,
+ "cell_km": 3.0,
+ "code_commit": "6c57d4d67bccd9a8b30dd393e9dcdaab6b715091",
+ "currents": "cmems_mod_nws_phy-cur_anfc_1.5km-2D_PT1H-i",
+ "features": {
+  "C3": [
+   "logit(base chance)",
+   "log1p(arrive_h)",
+   "log1p(miss_h)"
+  ],
+  "S": [
+   "logit(base chance)",
+   "log1p(arrive_h + miss_h)"
+  ]
+ },
+ "features_sha256": "12672105e2a0e978043a2970ce7f208f9cb77b6b55cee81d56fa3897d503672d",
+ "fit": {
+  "ecoli": {
+   "exceedances": 41,
+   "rows": 2096,
+   "rows_with_arriving": 231,
+   "rows_with_missing": 450,
+   "sites": 400
+  },
+  "enterococci": {
+   "exceedances": 117,
+   "rows": 2096,
+   "rows_with_arriving": 231,
+   "rows_with_missing": 450,
+   "sites": 400
+  }
+ },
+ "fit_year": 2024,
+ "frozen_at": "2026-12-05T01:29:43+00:00",
+ "models": {
+  "ecoli": {
+   "C3": [
+    -0.609976792678169,
+    0.826522701358373,
+    0.6164174477405997,
+    -0.5862769583929965
+   ],
+   "S": [
+    -0.6937318869670008,
+    0.7958599586898077,
+    -0.25727961089536316
+   ]
+  },
+  "enterococci": {
+   "C3": [
+    -0.25895256119051874,
+    0.9243166984644826,
+    0.02897122239208296,
+    -0.04687816792947017
+   ],
+   "S": [
+    -0.2759414950015922,
+    0.9208537809711544,
+    -0.013057744354001656
+   ]
+  }
+ },
+ "range_km": 15.0,
+ "schema": "coastal-c3-frozen",
+ "statement": "docs/COASTAL-C3-CURRENTS-STATEMENT-2026-12.md",
+ "version": 1,
+ "window_h": 72
+}

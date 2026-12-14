@@ -10,7 +10,7 @@
 // `Embed`, so no name here can clash with one of levels.js's.
 const Embed = (() => {
   const R = typeof module === 'object' && module.exports ? require('./levels.js')
-    : { ORDER, NO_OVERFLOWS, NO_RIVER, setToday, today, rank, risk, level, headline, weekNext, daily, levelAction, walesWords, trialWords, eaUnchecked, EA_UNCHECKED, liveCover, liveLine };   // levels.js's globals
+    : { ORDER, NO_OVERFLOWS, NO_RIVER, setToday, today, readerDay, fromDay, rank, risk, level, headline, weekNext, daily, levelAction, walesWords, trialWords, eaUnchecked, EA_UNCHECKED, liveCover, liveLine };   // levels.js's globals
   // Reviewed official advice, in the compact form the app's rows use (eatoday.js, eaTodayBrief), which
   // embed.html loads before this file. Without it (a page cached from before), none.
   const brief = typeof module === 'object' && module.exports ? require('./eatoday.js').eaTodayBrief
@@ -49,6 +49,7 @@ const Embed = (() => {
   // fills the day's band, one quarter for low to four for very high. The spot's page also places a
   // day within its band (levelPlace in index.html); the card leaves that out rather than keep a
   // second copy of the rule.
+  const DAYS_SAID = ['', 'day', 'two days', 'three days', 'four days', 'five days'];
   const rows = s => s.days.slice(0, 5).map(x => {
     const lv = R.risk(s, x).level;
     return `<li class="drow ${lv ? tone(lv) : 'na'}"><span class="d">${shortDay(x.date)}</span><span class="l">${lv ? cap(lv) : 'No data'}</span>`
@@ -76,7 +77,10 @@ const Embed = (() => {
   // The card's HTML for spot s from spots.json (data); now is a time in ms, for the age. offline: the
   // live sign (screen, below) could not fetch a newer forecast, so its age is not the build's fault.
   function card(s, data, now = Date.now(), { offline = false } = {}) {
-    R.setToday(String(data.generated_at).slice(0, 10));
+    // The reader's day, as the site's pages take it (levels.js, readerDay and fromDay): with the build's date, a card or
+    // a venue's screen between midnight and the next build called yesterday "Today" and gave its level (11 Dec 2026).
+    const built = String(data.generated_at).slice(0, 10), day = R.readerDay(data.generated_at, now);
+    R.setToday(day); R.fromDay(s, day, built);
     const page = spotHref(s.id), next = R.weekNext(s), age = (now - Date.parse(data.generated_at)) / 60000;
     const issued = new Date(data.generated_at).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
     let h = `<h1 class="name">${out(page, esc(s.name))}</h1>`;
@@ -90,7 +94,7 @@ const Embed = (() => {
     h += `<p class="hl ${tone(R.level(s))}">${esc(head)}</p>` + (next && !head.includes(next) ? `<p class="next">${esc(next)}</p>` : '');
     // While a reviewed notice shows, it comes first, in place of the level's line (eatoday.js, eaTodayAct).
     h += `<p class="act">${esc(o ? act(s) : R.levelAction(s))}</p>` + gaps(s);   // what to do, as under the spot page's answer
-    if (R.daily(s) && s.days.length) h += `<h2 class="lab" id="days-h">Pollution risk, next five days</h2><ul class="drows" aria-labelledby="days-h">${rows(s)}</ul>`;
+    if (R.daily(s) && s.days.length) h += `<h2 class="lab" id="days-h">Pollution risk, next ${DAYS_SAID[Math.min(5, s.days.length)]}</h2><ul class="drows" aria-labelledby="days-h">${rows(s)}</ul>`;
     return h + `<p class="check">${check()}</p>`
       + `<p class="foot">Issued ${esc(issued)}, ${ago(age)} ago · ${out(page, 'Full forecast on SwimSignal', 'back')}</p>`
       + `<p class="credit">${s.source === 'openstreetmap' ? OSM : ''}${CREDIT}</p>`;

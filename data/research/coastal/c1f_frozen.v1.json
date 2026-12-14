@@ -1,0 +1,88 @@
+{
+ "code_commit": "834432c7c7de6754d909b677e1d49138e54690c5",
+ "comparator": {
+  "file": "data/research/coastal/c1_frozen.v1.json",
+  "sha256": "90b390ba251c5ddb48ac9783902dfa1480cf822261f0edfd7e4736c3d99515e6",
+  "use": "C0, C1 and the site tables, unchanged"
+ },
+ "features": [
+  "logit(site rate)",
+  "month 6",
+  "month 7",
+  "month 8",
+  "month 9",
+  "x_last1",
+  "x_last2",
+  "log1p(rain 24 h)",
+  "log1p(rain 72 h)"
+ ],
+ "fit_rows": {
+  "covered": 32868,
+  "over_500_covered": 499,
+  "rows": 32868
+ },
+ "fit_years": [
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "frozen_at": "2026-12-07T23:32:44+00:00",
+ "models": {
+  "over_250": {
+   "C1F": [
+    -1.9991574490297284,
+    0.7757476139005378,
+    -0.13384540313655144,
+    0.5027863345487149,
+    0.8544694530978002,
+    0.7916724696074481,
+    0.389096272415174,
+    -0.38979231088788147,
+    0.3928556489789922,
+    0.20138254905400735
+   ]
+  },
+  "over_500": {
+   "C1F": [
+    -2.2448810013996994,
+    0.7526678008191064,
+    -0.5511294798135452,
+    0.12425004643692199,
+    0.38195893822152105,
+    0.3021145651502918,
+    0.5242502856217424,
+    -0.42156479972814986,
+    0.4279222667538889,
+    0.31288486366629514
+   ]
+  }
+ },
+ "months": [
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "rain": {
+  "min_cover": 0.9,
+  "source": "ERA5-Land, Copernicus CDS reanalysis-era5-land total_precipitation, de-accumulated hourly by scripts/era5land/to_cells.py, 0.1 mm"
+ },
+ "samples": {
+  "file": "data/research/coastal/samples.parquet",
+  "sha256": "b26f3af80e3fc0dafe115db8104c0916a57469448e24b5fcbde84fa25dc58660"
+ },
+ "schema": "coastal-c1f-frozen",
+ "stage": "A",
+ "statement": "docs/COASTAL-C1F-STATEMENT-2026-12.md",
+ "version": 1,
+ "window": {
+  "ends": "06:00 Europe/London on the sample's day",
+  "hours": [
+   24,
+   72
+  ]
+ }
+}

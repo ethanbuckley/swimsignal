@@ -6,12 +6,11 @@
      #lk-not; the words here are the fallback for a page without them. -->
 <title>Satellite lake observations · SwimSignal</title>
 <meta name="description" content="Dated Sentinel-2 satellite readings of an index of how green the water looks at English lakes: how many images were clear enough to read, and how old the latest is. Research, not a test for harmful algae.">
-<meta name="theme-color" content="#3d5b5d">
+<meta name="theme-color" content="#f2f5f6">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="page.css">
-<link rel="preload" href="fonts/SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* The tokens and the prose page are page.css's. One lake: the latest reading, the seasons, the dots, the lab values. */
   .lk-pick { display:flex; flex-direction:column; gap:4px; margin:12px 0 16px; font-size:var(--fs-note); color:var(--muted); }
@@ -54,6 +53,7 @@
 <li>a forecast</li>
 </ul>
 <p>For algae at a bathing water, the Environment Agency's own checks are on each spot's page. Look at the water and the signs before you swim.</p>
+<p>Those checks at the lake bathing waters since 2020, beside the weather in the week before, are in the Research Lab: <a href="lab/algae-weather/">Warm weeks and algae</a>. A check is what the sampler saw, not a toxin test.</p>
 
 <h2>How the readings are made</h2>
 <p>From Sentinel-2 images (Collection 1, Level-2A surface reflectance), May to September of each year read; at a location read again later, newer images too, each outside May to September labelled experimental. Around each site, the water within 300 m is found from the images' own scene classification; a reading is made only where at least 9 of its 20 m pixels are open water with open water all round them, and only from an image in which at least 80% of those pixels are clear of cloud, haze and shadow. The reading is the median of the normalised difference chlorophyll index, NDCI = (B5 − B4) ÷ (B5 + B4), over those clear pixels. Each reading keeps its image's own date and time.</p>
@@ -68,7 +68,7 @@
 <h2>Sources</h2>
 <p><span id="lk-attrib">Contains modified Copernicus Sentinel data [2020-2026]. Lab chlorophyll: Environment Agency Water Quality Archive, Open Government Licence v3.0.</span> Images read from Earth Search's Sentinel-2 Collection 1 Level-2A archive and processed by SwimSignal. <a href="terms.html#data">Data credits</a>.</p>
 </main>
-<footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
-<p><a href="about.html">About SwimSignal</a> · <a href="verification.html">How accurate is it?</a> · <a href="methods.html">Method</a> · <a href="spots.html">Every spot</a> · <a href="research.html">Research and data</a> · <a href="coverage.html">Coasts, Wales, Scotland, Ireland and algae</a> · <a href="clubs.html">For organisations</a> · <a href="feedback.html">Feedback</a> · <a href="feedback.html?type=spot">Request a spot</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>
+<footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
+<p><a href="about.html">About SwimSignal</a> · <a href="verification.html">How accurate is it?</a> · <a href="clubs.html">For organisations</a> · <a href="feedback.html">Feedback</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>
 <script src="lakes.js"></script>
 </body></html>

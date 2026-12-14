@@ -55,7 +55,7 @@ def test_every_spot_gets_its_own_page_and_preview(tmp_path):
     assert '<base href="./">' in home.split("</head>")[0]   # pushState to spot/<id>/ must not move its links
     assert "Loading forecasts…" in home
     for f in ["sw.js", "manifest.webmanifest", "icons/og.png", "icons/fells.webp", "verification.html", "methods.html", "privacy.html", "page.css", ".nojekyll", "404.html", "robots.txt",
-              "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "fonts/LICENSE.txt"]:   # the typefaces page.css declares
+              "fonts/Figtree-latin.woff2", "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "fonts/LICENSE.txt"]:   # Figtree for the pages; the Source pair for the older app
         assert (tmp_path / f).exists(), f
     # GitHub Pages serves 404.html at any depth, so its links must be absolute; search engines may not keep it.
     lost = (tmp_path / "404.html").read_text()
@@ -65,7 +65,9 @@ def test_every_spot_gets_its_own_page_and_preview(tmp_path):
     assert (tmp_path / "robots.txt").read_text() == "User-agent: *\nAllow: /\nSitemap: https://example.org/swim/sitemap.xml\n"
     assert (tmp_path / "google9a051ccd2b65d2d2.html").read_text() == "google-site-verification: google9a051ccd2b65d2d2.html"   # Search Console fetches it to prove ownership
     sm = (tmp_path / "sitemap.xml").read_text()
-    assert sm.count("<url>") == 31 + len(_build_site().lab_pages()) and "<loc>https://example.org/swim/spot/tarn/</loc>" in sm   # the Research Lab's pages, and sites.html, record.html, demo.html, clubs.html, quality.html, spots.html, research.html, lakes.html, lake-temperatures.html, durations.html (spill durations), samples.html, waterhead.html, wessex-river-samples.html, research-catalogue.html, sampling-planner.html, partners.html, models.html, data-feed.html and two profiles
+    assert sm.count("<url>") == 28 + len(_build_site().lab_pages()) and "<loc>https://example.org/swim/spot/tarn/</loc>" in sm   # the Research Lab's pages, and sites.html, record.html, clubs.html, quality.html, spots.html, research.html, lakes.html, lake-temperatures.html, durations.html (spill durations), samples.html, waterhead.html, wessex-river-samples.html, sampling-planner.html, partners.html, models.html and two profiles
+    for gone, to in (("demo.html", "clubs.html"), ("data-feed.html", "data.html"), ("research-catalogue.html", "research.html")):   # folded in, 8 December 2026
+        assert f"/{gone}</loc>" not in sm and f'content="0; url={to}"' in (tmp_path / gone).read_text() and "noindex" in (tmp_path / gone).read_text()
     assert (tmp_path / "quality.html").exists()   # without an overflow table its lists say so (tests/test_quality.py)
     assert "<loc>https://example.org/swim/methods.html</loc>" in sm
     assert "<loc>https://example.org/swim/coverage.html</loc>" in sm
@@ -268,7 +270,7 @@ def test_the_accuracy_page_carries_its_figures_and_draws_them_again_only_from_ne
     (tmp_path / "data" / "verification.json").write_text(json.dumps(ver))
     bs.write_pages(tmp_path, SPOTS, root="https://example.org/swim/")
     page = (tmp_path / "verification.html").read_text()
-    assert '<main class="doc" id="main" data-built="2026-10-04T00:15:52+01:00">' in page
+    assert '<main class="doc wide" id="main" data-sections="fold" data-built="2026-10-04T00:15:52+01:00">' in page
     assert "the spill forecast warned of 21% of spills." in page and "Loading the scores…" not in page
     assert '<dl class="stats">' in page and '<h2 id="short-h">In short</h2>' in page   # the figure tiles and the list
     assert 'href="/' not in page.split("<script>")[0]   # the links in the figures are the static site's too
@@ -278,7 +280,7 @@ def test_the_accuracy_page_carries_its_figures_and_draws_them_again_only_from_ne
     (tmp_path / "data" / "verification.json").unlink()
     bs.write_pages(tmp_path, SPOTS, root="https://example.org/swim/")
     page = (tmp_path / "verification.html").read_text()
-    assert '<main class="doc" id="main">' in page and "Loading the scores…" in page
+    assert '<main class="doc wide" id="main" data-sections="fold">' in page and "Loading the scores…" in page
 
 
 def test_a_spot_with_a_share_card_previews_it_and_the_rest_keep_the_shared_picture(tmp_path):
@@ -297,7 +299,7 @@ def test_a_spot_with_a_share_card_previews_it_and_the_rest_keep_the_shared_pictu
 
 
 PROSE_PAGES = ["organisers.html", "verification.html", "spots.html", "about.html", "methods.html", "clubs.html", "coverage.html",
-               "privacy.html", "terms.html", "testing.html", "feedback.html", "data.html", "sites.html", "record.html", "demo.html",
+               "privacy.html", "terms.html", "testing.html", "feedback.html", "data.html", "sites.html", "record.html",
                "quality.html", "support.html", "durations.html", "samples.html", "sampling-planner.html"]
 
 
@@ -335,12 +337,55 @@ def test_the_build_draws_the_share_cards_from_this_runs_levels(tmp_path):
     assert bs.write_spot_cards(tmp_path, None, gen) == {}   # nonsense in: nothing, no exception
 
 
+# About's opening place (5 Dec 2026): a river spot as levels.js reads one, low but for a high Thursday.
+ABOUT_SPOT = {"id": "avon-warleigh-weir", "name": "River Avon, Warleigh Weir, Bath", "kind": "river", "source": "curated",
+              "upstream_summary": {"overflows": 3}, "location": {"mode": "river"}, "now": {"label": "low", "discharging_upstream": 0},
+              "contributors": [], "days": [{"date": d, "risk": 0.5 if i == 2 else 0.01, "label": "high" if i == 2 else "low"}
+                                           for i, d in enumerate(["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"])]}
+ABOUT_PHOTO = {"file": "geograph-7215142.jpg", "w": 640, "h": 480, "topic": "overview", "status": "historical",
+               "caption": "Warleigh Weir on the River Avon, looking south-south-east.", "credit": "Rod Allday", "taken": "2022-06-21",
+               "source": "https://www.geograph.org.uk/photo/7215142", "licence": "https://creativecommons.org/licenses/by-sa/2.0/"}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="the prerender runs the page's own scripts in Node")
+def test_about_opens_on_a_place_as_its_own_page_drew_it(tmp_path):
+    """The figure beside About's opening: the place's photo, with its headline and five days read from its own page's
+    prerendered opening, so the two cannot say different things. Without that opening, the photo and its link alone;
+    without the place or its photo, nothing."""
+    bs = _build_site()
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "spots.json").write_text(json.dumps({"generated_at": "2026-09-29T08:00:00+01:00", "spots": [ABOUT_SPOT]}))
+    tops, issued = bs.prerender_spots(tmp_path, "https://example.org/"), bs.built_issue_time(tmp_path)
+    r = {**ABOUT_SPOT, "guide": {"photos": [ABOUT_PHOTO]}}
+    fig = bs.about_place(r, tops[bs.ABOUT_PLACE], issued)
+    assert fig.startswith('<figure class="place"><div class="place-card"><a href="spot/avon-warleigh-weir/"><img src="guides/photos/geograph-7215142.jpg" '
+                          'width="640" height="480" alt="Warleigh Weir on the River Avon, looking south-south-east."></a>')
+    assert re.findall(r'<li class="([a-z]+)">', fig) == ["low", "low", "high", "low", "low"]
+    assert '<span class="sr">Thursday 1 October: high risk.</span><span aria-hidden="true">Thu</span>' in fig
+    assert '<p class="place-head low">Low risk from sewage spills</p>' in fig   # the page's own headline, word for word
+    assert "What its page said when the forecast was issued, at 08:00 on Tuesday 29 September 2026." in fig
+    assert ('Photo 21 Jun 2022, Rod Allday, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, '
+            '<a href="https://www.geograph.org.uk/photo/7215142">Geograph</a>.</figcaption>') in fig
+    bare = bs.about_place(r, None, None)
+    assert "wk5" not in bare and "place-head" not in bare and "Its page has the five-day forecast." in bare
+    assert bs.about_place(None, None, issued) == "" and bs.about_place(ABOUT_SPOT, tops[bs.ABOUT_PLACE], issued) == ""
+    # In the build: the slot is filled once, or goes.
+    bs.write_pages(tmp_path, [r], root="https://example.org/")
+    about = (tmp_path / "about.html").read_text()
+    assert about.count('<figure class="place">') == 1 and "ABOUT_PLACE" not in about
+    bs.write_pages(tmp_path, SPOTS[:1], root="https://example.org/")
+    about = (tmp_path / "about.html").read_text()
+    assert '<figure class="place">' not in about and "ABOUT_PLACE" not in about
+
+
 def test_about_page_counts_this_builds_spots_and_links_work_on_the_static_site(tmp_path):
     bs = _build_site()
     spots = [{**SPOTS[0], "source": "designated"}, {**SPOTS[1], "source": "curated"}]
     bs.write_pages(tmp_path, spots, root="https://example.org/")
     about = (tmp_path / "about.html").read_text()
-    assert '<span id="n-spots">2</span> spots, <span id="n-bw">1</span> of them designated' in about
+    # The counts as About's opening figures (5 Dec 2026): the spots, then how many are designated bathing waters.
+    assert ('<dt><span id="n-spots">2</span></dt><dd>river and lake spots</dd></div>\n'
+            '<div><dt><span id="n-bw">1</span></dt><dd>of them designated bathing waters</dd>') in about
     # The pages' absolute links (written for the FastAPI server, removed 20 Oct 2026) become the static
     # site's relative files, on every page.
     for name in ["about.html", "verification.html", "terms.html", "privacy.html", "testing.html", "feedback.html", "methods.html", "coverage.html", "clubs.html"]:
@@ -349,7 +394,7 @@ def test_about_page_counts_this_builds_spots_and_links_work_on_the_static_site(t
         assert 'href="/' not in page, name
         # A page that declares an icon has its icons and preloaded typefaces at files the static site has.
         if 'rel="icon"' in (bs.STATIC / name).read_text():
-            for ref in ("icons/icon.svg", "icons/apple-touch-icon.png", "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2"):
+            for ref in ("icons/icon.svg", "icons/apple-touch-icon.png", "fonts/Figtree-latin.woff2"):
                 assert f'href="{ref}"' in page and (tmp_path / ref).exists(), (name, ref)
     home = (tmp_path / "index.html").read_text()
     assert '<a href="about.html">About SwimSignal</a>' in home and '<a href="about.html" class="desk-only">About</a>' in home
@@ -806,7 +851,8 @@ def test_weather_context_is_attached_per_spot_and_a_failed_call_leaves_none(tmp_
     spots = [{"id": "a", "name": "A", "lat": 54.0, "lon": -2.0}, {"id": "b", "name": "B", "lat": 54.1, "lon": -2.1},
              {"id": "d", "name": "Broken", "lat": 54.5, "lon": -3.1, "error": "forecast failed: boom"}]
     assert bs.attach_weather(spots, request=request, cache=tmp_path / "weather.json") == 2
-    assert seen[0]["daily"] == "temperature_2m_max,sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max" and seen[0]["latitude"] == "54.000,54.100"
+    assert seen[0]["daily"] == ("temperature_2m_max,sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max,"
+                                "weather_code,uv_index_max,wind_direction_10m_dominant") and seen[0]["latitude"] == "54.000,54.100"
     assert spots[0]["weather"]["days"] == [{"date": "2026-10-01", "tmax": 11, "sunrise": "07:12", "sunset": "18:40"},
                                            {"date": "2026-10-02", "tmax": None, "sunrise": "07:14", "sunset": "18:38"}]
     assert spots[0]["weather"]["credit"] == "Weather data by Open-Meteo.com" and "weather" not in spots[2]
@@ -879,7 +925,7 @@ def test_the_embed_is_written_beside_the_app_with_its_scripts_versioned(tmp_path
     page = (tmp_path / "embed.html").read_text()
     v = re.search(r'<script src="levels\.js\?v=([0-9a-f]{8})"></script>', page).group(1)
     assert f'<script src="embed.js?v={v}"></script>' in page and v == bs.write_embed(tmp_path)
-    for f in ("embed.js", "levels.js", "page.css", "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "icons/icon.svg"):
+    for f in ("embed.js", "levels.js", "page.css", "fonts/Figtree-latin.woff2", "icons/icon.svg"):
         assert (tmp_path / f).exists(), f
     assert '<meta name="robots" content="noindex">' in page and 'name="viewport" content="width=device-width, initial-scale=1"' in page
     # No page-view counter in someone else's page: it could not see a visitor's choice not to be counted.
@@ -996,8 +1042,7 @@ def test_write_pages_writes_the_sites_view_and_the_decision_record(tmp_path):
     bs = _build_site()
     bs.write_pages(tmp_path, SPOTS, token="abcdefghij0123456789", root="https://example.org/swim/", day="2026-10-04")
     sitemap = (tmp_path / "sitemap.xml").read_text()
-    for name, scripts, title in [("sites.html", bs.SITES_SCRIPTS, "Sites view · SwimSignal"), ("record.html", bs.RECORD_SCRIPTS, "Decision record · SwimSignal"),
-                                 ("demo.html", bs.DEMO_SCRIPTS, "A worked example for organisers · SwimSignal")]:
+    for name, scripts, title in [("sites.html", bs.SITES_SCRIPTS, "Sites view · SwimSignal"), ("record.html", bs.RECORD_SCRIPTS, "Decision record · SwimSignal")]:
         page = (tmp_path / name).read_text()
         v = re.search(r'<script src="levels\.js\?v=([0-9a-f]{8})"></script>', page).group(1)
         for f in scripts:   # every script at one version, a hash of the scripts, and beside the page
@@ -1017,9 +1062,41 @@ def test_write_pages_writes_the_sites_view_and_the_decision_record(tmp_path):
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node")
 def test_the_sites_view_and_decision_record_rules():
     # sites.js and record.js run in a browser, so their tests are JavaScript.
-    for f in ("site_sites.test.cjs", "site_record.test.cjs", "site_demo.test.cjs"):
+    for f in ("site_sites.test.cjs", "site_record.test.cjs"):
         r = subprocess.run(["node", "--test", str(ROOT / "tests" / f)], capture_output=True, text=True, timeout=60, check=False)
         assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_the_event_day_pack_is_off_by_default_and_unlisted_when_on(tmp_path, monkeypatch):
+    # The event-day pack (event.js) is a prototype for the organiser interviews: written only with DIPCAST_EVENT_PACK=1,
+    # noindex, in no sitemap and linked from no page, so a swimmer never meets it.
+    bs = _build_site()
+    monkeypatch.delenv(bs.EVENT_PACK_ENV, raising=False)
+    off, on = tmp_path / "off", tmp_path / "on"
+    off.mkdir(); on.mkdir()
+    bs.write_pages(off, SPOTS, token="abcdefghij0123456789", root="https://example.org/swim/", day="2026-10-04")
+    assert not (off / "event.html").exists() and not (off / "event.js").exists()
+    monkeypatch.setenv(bs.EVENT_PACK_ENV, "1")
+    bs.write_pages(on, SPOTS, token="abcdefghij0123456789", root="https://example.org/swim/", day="2026-10-04")
+    page = (on / "event.html").read_text()
+    v = re.search(r'<script src="levels\.js\?v=([0-9a-f]{8})"></script>', page).group(1)
+    for f in bs.EVENT_SCRIPTS:   # every script at one version, and beside the page
+        assert f'<script src="{f}?v={v}"></script>' in page, f
+        assert (on / f).exists(), f
+    assert '<meta name="robots" content="noindex">' in page and "<title>Event day · SwimSignal</title>" in page
+    assert '<header class="top">' in page and 'class="site-foot"' in page and 'href="/' not in page
+    assert "event.html" not in (on / "sitemap.xml").read_text()
+    linked = [p.relative_to(on) for p in on.rglob("*.html") if p.name != "event.html" and "event.html" in p.read_text()]
+    assert not linked, linked
+    assert (off / "sitemap.xml").read_text() == (on / "sitemap.xml").read_text()
+    monkeypatch.setenv(bs.EVENT_PACK_ENV, "yes")   # only "1" turns it on
+    assert not bs.event_pack_on()
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node")
+def test_the_event_day_pack_rules():
+    r = subprocess.run(["node", "--test", str(ROOT / "tests" / "site_event.test.cjs")], capture_output=True, text=True, timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
 
 
 def test_every_spot_with_a_page_gets_a_sign_to_print_that_shows_no_level(tmp_path):
@@ -1247,8 +1324,12 @@ def test_the_overflow_layer_is_cut_into_the_tiles_the_map_asks_for(tmp_path):
     bs = _build_site()
     for lat, lon, x, y in OVERFLOW_TILES:
         assert bs.overflow_tile(lon, lat) == (x, y), (lat, lon)
-    pt = lambda i, lat, lon: {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]}, "properties": {"site_id": i}}
-    feats = [pt("A", 51.5074, -0.1278), pt("B", 51.5075, -0.1279), pt("C", 54.05, -1.95), pt("nowhere", float("nan"), 0.0)]
+    pt = lambda i, lat, lon, **p: {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]}, "properties": {"site_id": i, **p}}
+    # A discharges on a live feed; B says so on a stale one; C is quiet; the one with no place is on no tile.
+    feats = [pt("A", 51.5074, -0.1278, status=1, has_live=True, data_state="live"),
+             pt("B", 51.5075, -0.1279, status=1, has_live=True, data_state="stale"),
+             pt("C", 54.05, -1.95, status=0, has_live=True, data_state="live"),
+             pt("nowhere", float("nan"), 0.0, status=1, has_live=True, data_state="live")]
     old = tmp_path / "data" / "overflows" / "1-1.json"
     old.parent.mkdir(parents=True)
     old.write_text("{}")   # a tile from an earlier build whose overflows have gone
@@ -1256,10 +1337,31 @@ def test_the_overflow_layer_is_cut_into_the_tiles_the_map_asks_for(tmp_path):
     assert bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": feats, "credits": credits}) == 2
     out = tmp_path / "data" / "overflows"
     assert sorted(p.name for p in out.iterdir()) == ["506-328.json", "511-340.json", "index.json"]
-    assert json.loads((out / "index.json").read_text()) == {"z": 10, "tiles": ["506-328", "511-340"], "credits": credits}
+    # The index also gives the overflows discharging on a current reading, by position, and how many read live at all.
+    assert json.loads((out / "index.json").read_text()) == {"z": 10, "tiles": ["506-328", "511-340"], "live": 2,
+                                                            "discharging": [[51.507, -0.128]], "credits": credits}
     london = json.loads((out / "511-340.json").read_text())
     assert london["type"] == "FeatureCollection" and [f["properties"]["site_id"] for f in london["features"]] == ["A", "B"]
     assert london["features"][0] == feats[0]   # each overflow as the whole file has it
+
+
+def test_an_overflow_with_a_record_names_on_its_tile_the_spots_it_is_counted_at(tmp_path):
+    # The map's words for an overflow name the places it is counted at and link its record (preview/model.js,
+    # overflowLinks): the same overflows and spots as its record page, overflow/<id>/ (overflow_reach.gather).
+    bs = _build_site()
+    row = lambda oid, km, lake=0.0: {"site_id": oid, "distance_km": km, "lake_distance_km": lake, "weight": 0.1, "travel_h": 2}
+    upstream = {"far": [row("YWS00001", 9.0)], "near": [row("YWS00001", 1.5), row("unpaged-id", 1.0)],
+                "bad id!": [row("YWS00002", 0.5)], "empty": []}
+    results = [{"id": "far", "name": "Far"}, {"id": "near", "name": "Near"}, {"id": "bad id!", "name": "No page"},
+               {"id": "empty", "name": "Nothing upstream"}]
+    spots = bs.overflow_spots(upstream, results)
+    assert spots == {"YWS00001": ["near", "far"]}   # nearest first; no page for a spot or an id that cannot be a folder
+    pt = lambda i, lat, lon: {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]}, "properties": {"site_id": i}}
+    feats = [pt("YWS00001", 51.5074, -0.1278), pt("unpaged-id", 51.5075, -0.1279)]
+    bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": feats}, spots)
+    tile = json.loads((tmp_path / "data" / "overflows" / "511-340.json").read_text())
+    assert [f["properties"] for f in tile["features"]] == [{"site_id": "YWS00001", "spots": ["near", "far"]}, {"site_id": "unpaged-id"}]
+    assert feats[0]["properties"] == {"site_id": "YWS00001"}   # the whole file's feature is not changed
 
 
 def test_every_spot_with_a_page_is_linked_from_a_page_search_engines_can_read(tmp_path):
@@ -1288,9 +1390,10 @@ def test_every_spot_with_a_page_is_linked_from_a_page_search_engines_can_read(tm
     assert '<a href="#yorkshire">Yorkshire</a>' in main and 'href="feedback.html?type=spot"' in main
     words = re.sub(r"<[^>]+>", " ", main).lower()
     assert "forecast, not a water test" in words and not re.search(r"\b(safe|clean)\b", words) and not re.search(r"\d", words)
-    # Linked from the app's foot, which the home page and every spot's page carry; in the sitemap.
+    # Linked from About (8 December 2026, out of the foot), which every page's header, bar and foot link; in the sitemap.
+    assert '<a href="spots.html">Every spot</a>' in (tmp_path / "about.html").read_text()
     for f in ("index.html", "spot/wharfe-ilkley/index.html", "spot/no-area/index.html"):
-        assert '<a href="methods.html">Method</a> · <a href="spots.html">Every spot</a> · ' in (tmp_path / f).read_text(), f
+        assert 'href="about.html"' in (tmp_path / f).read_text(), f
     assert "<loc>https://example.org/swim/spots.html</loc>" in (tmp_path / "sitemap.xml").read_text()
     # Each spot's overflow history names its own address as canonical.
     prof = (tmp_path / "spot" / "tarn" / "profile" / "index.html").read_text().split("</head>")[0]
@@ -1332,23 +1435,18 @@ def test_information_pages_offer_mobile_navigation_and_map_handoff(tmp_path):
         for href in ('index.html', 'index.html?map=1', 'plan/', 'saved/'):
             assert f'href="{href}"' in page
     app = (ROOT / "src/dipcast/site/index.html").read_text()
-    # More holds the header's links a phone hides (Research was only in the foot, 31 Oct 2026), and the app's bar
-    # lists the same ones as the prose pages'.
-    more = "".join(f'<li><a href="{h}">{label}</a></li>' for h, label in bs.MORE_LINKS)
-    assert [h for h, _ in bs.MORE_LINKS] == ["verification.html", "about.html", "clubs.html", "feedback.html"]   # the Research Lab and Research and data left the bar for About and the foot (6 Nov 2026)
-    assert f'<ul class="more-menu" id="more-menu" popover>{more}</ul>' in app
-    assert 'popovertarget="more-menu"' in app and 'popovertarget="more-menu"' in page
-    # Without popovers (iOS before 17) the button toggles the list itself, the same way in both bars.
-    assert f'onclick="{bs.MORE_FALLBACK}"' in app and f'onclick="{bs.MORE_FALLBACK}"' in page
-    assert ".more-menu.open { display:block; }" in app and ".more-menu.open { display:block; }" in (ROOT / "src/dipcast/pages/page.css").read_text()
-    assert f'<ul class="more-menu" id="more-menu" popover>{more}</ul></nav>' in page
+    # About in place of More (8 December 2026): one link, in both bars, and no menu. On About it is marked.
+    assert 'More' not in page.split('<nav class="phone-nav"')[1] and 'popover' not in page and 'popover' not in app
+    assert '<a href="about.html">' in app.split('<nav class="bottom-nav"')[1].split('</nav>')[0]
+    about = (tmp_path / "about.html").read_text().split('<nav class="phone-nav"')[1]
+    assert '<a href="about.html" aria-current="page">' in about
     # The pages that had no bar on a phone, since page.css hides their header's links there.
     spot = SPOTS[0]["id"]
     for path in (f"spot/{spot}/profile/index.html", f"spot/{spot}/sign/index.html", "404.html"):
         page = (tmp_path / path).read_text()
         assert page.count('<nav class="phone-nav" aria-label="Main">') == 1, path
     lost = (tmp_path / "404.html").read_text()   # at any depth, so its bar's links are absolute
-    assert '<a href="https://example.org/swim/research.html">Research and data</a>' in lost and 'href="index.html"' not in lost
+    assert '<a href="https://example.org/swim/about.html">' in lost and 'href="index.html"' not in lost
     assert "url.searchParams.get('map') === '1'" in app
     assert "url.searchParams.delete('map'); history.replaceState(history.state, '', url); setMapMode(true);" in app
 

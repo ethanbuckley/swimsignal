@@ -94,7 +94,7 @@ function evidenceRain(d, nowMs, generatedAt) {
     .reduce((a, b) => !a || b.rain_48h_mm > a.rain_48h_mm ? b : a, null);
   const when = x0.date === evidenceISO(nowMs) ? 'today' : evidenceDayName(x0.date);
   return { what: 'Rain here', at: generatedAt,
-    say: `${amount} in the 48&nbsp;h to midday ${when}.${wet ? ` The most ahead is ${Math.round(wet.rain_48h_mm)}&nbsp;mm in the 48&nbsp;h to midday ${evidenceDayName(wet.date)}.` : ''}`,
+    say: `${amount} in the 2&nbsp;days to midday ${when}.${wet ? ` The most ahead is ${Math.round(wet.rain_48h_mm)}&nbsp;mm in the 2&nbsp;days to midday ${evidenceDayName(wet.date)}.` : ''}`,
     src: `<a href="https://open-meteo.com/">Open-Meteo.com</a>'s forecast` };
 }
 
