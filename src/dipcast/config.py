@@ -158,6 +158,13 @@ RIVER_WINTER_LINE = os.environ.get("DIPCAST_RIVER_WINTER_LINE", "") == "1"
 # DIPCAST_LAKE_SAT=1; Ethan decides whether to set it. Off, the build reads nothing from Landsat and no page differs.
 LAKE_SAT = os.environ.get("DIPCAST_LAKE_SAT", "") == "1"
 
+# The same word on the next four days as well (river_usual.winter_lead_ok, docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md,
+# read 14 December 2026: leads 1 to 4 pass). Off unless DIPCAST_RIVER_WINTER_DAYS=1, and only does anything while
+# RIVER_WINTER_LINE is on too. Ethan decides whether to set it; setting it reverses "Today's day only" in DESIGN's "The
+# same word in winter, built and switched off" (24 November 2026) for days 1 to 4. Rollback: delete the variable.
+RIVER_WINTER_DAYS = os.environ.get("DIPCAST_RIVER_WINTER_DAYS", "") == "1"
+RIVER_WINTER_DAYS_AHEAD = 4   # the read's longest lead that passed; the forecast's later days keep no word
+
 # C1, the summer river water temperature less the EA point's own past error, at the river spots that are that EA point
 # (water_temp_c1.py, docs/WATER-TEMP-SUMMER-2026-12.md). On since 12 December 2026, Ethan's decision ("yep switch it
 # on"); it moves only May to September figures. DIPCAST_WATER_TEMP_C1=0 turns it off, and then no estimate, file or

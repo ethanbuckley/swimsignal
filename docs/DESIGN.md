@@ -2618,6 +2618,34 @@ repository variable `DIPCAST_RIVER_WINTER_LINE` is 1. Not decided: whether to sw
   paragraph only while the switch is on (`build_site.with_river_winter`).
 - Switched off, which is now: the page's words are as before, and no day carries the field.
 
+### The same word on the next four days, built and switched off (14 December 2026)
+
+From the single read of `docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md` (14 December 2026): the figure the winter word
+is made from, given the rain and spills a 06:00 build held one to four days before, still put a point's winter days in
+order at every lead from 1 to 4 (month removed 0.605 at lead 1 to 0.535 at lead 4; bar 0.15). Development evidence: 9
+river monitoring points, 2 winters, none a swim spot. **Off unless the repository variable
+`DIPCAST_RIVER_WINTER_DAYS` is 1, and it does nothing unless `DIPCAST_RIVER_WINTER_LINE` is 1 too. Not decided:
+whether to switch it on (Ethan).** Rollback: delete the variable.
+
+- **Reversing, only when switched on:** "Today's day only" in "The same word in winter, built and switched off"
+  (24 November 2026), for days 1 to 4. The reason for that rule was that the winter read scored the day's measured
+  rain; the forecast's rain has now been scored at each of those days ahead. Day 5 and later keep no word: lead 5
+  was not tested (`config.RIVER_WINTER_DAYS_AHEAD`).
+- **Already decided** (24 November 2026 and 20 October 2026): no figure, no percentage, no band, no colour; the
+  level is unchanged; the word comes from the river model without soil moisture against the spot's own October to
+  April days; the redesign's row reads the day shown, so a day carries only its own word.
+- **Already decided** (left at `classic/`, 24 November 2026): the earlier page's tile reads today's day only, so it
+  shows no word for a later day. It is not changed.
+- **New:** a later day's sentence does not say "Today": "On this day the estimate is higher than usual here for
+  October to April." (or lower, or about usual), then one sentence saying the order held with the forecast rain up to
+  four days ahead (`RIVER_USUAL_WINTER_AHEAD`, `RIVER_USUAL_WINTER_AHEAD_SAID`, `riverUsualWinterSaid` in
+  `levels.js`). The build marks such a day with `ecoli_usual_winter_lead`; today's sentences are unchanged.
+- **New:** while both switches are on, the method page's winter paragraph says the word is on today and the next
+  four days and links the second test (`RIVER_WINTER_METHOD_DAYS` in `build_site.py`).
+- **New, not on any page:** every build logs the figure without soil moisture at every lead in `forecast_points`
+  (`p_ecoli_plain`), switch or not, so this winter's river bathing-water samples can check the days ahead after April
+  2027.
+
 ## Share at the top of a spot's page (17 November 2026)
 
 A first-visit review on 17 November 2026 found "Share this spot" only at the foot of a phone page some eleven

@@ -161,7 +161,15 @@ const riverUsual = x => RIVER_USUAL[(x || {}).ecoli_usual] || '';
 const RIVER_USUAL_WINTER = { higher: 'Today the estimate is higher than usual here for October to April.',
   lower: 'Today the estimate is lower than usual here for October to April.', about: 'Today the estimate is about usual here for October to April.' };
 const RIVER_USUAL_WINTER_SAID = 'In winter only its order is tested: on past winter samples at river monitoring points it put the days at a place in the right order. Its size is untested, so no figure is given and it is not part of the level.';
-const riverUsualWinter = x => ecoliUntested(x) ? (RIVER_USUAL_WINTER[(x || {}).ecoli_usual_winter] || '') : '';
+// Behind a second switch that is off (DIPCAST_RIVER_WINTER_DAYS; docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md) the
+// build can put the word on days 1 to 4 too, with `ecoli_usual_winter_lead`, the day's lead. That day's sentence does
+// not say "Today", and what it rests on names the forecast test. Without the lead field, these are today's sentences.
+const RIVER_USUAL_WINTER_AHEAD = { higher: 'On this day the estimate is higher than usual here for October to April.',
+  lower: 'On this day the estimate is lower than usual here for October to April.', about: 'On this day the estimate is about usual here for October to April.' };
+const RIVER_USUAL_WINTER_AHEAD_SAID = 'In winter only its order is tested: on past winter samples at river monitoring points it put the days at a place in the right order, and it still did with the forecast rain up to four days ahead. Its size is untested, so no figure is given and it is not part of the level.';
+const winterAhead = x => Number((x || {}).ecoli_usual_winter_lead) > 0;
+const riverUsualWinter = x => ecoliUntested(x) ? ((winterAhead(x) ? RIVER_USUAL_WINTER_AHEAD : RIVER_USUAL_WINTER)[(x || {}).ecoli_usual_winter] || '') : '';
+const riverUsualWinterSaid = x => winterAhead(x) ? RIVER_USUAL_WINTER_AHEAD_SAID : RIVER_USUAL_WINTER_SAID;
 // At a river spot with no monitored overflow upstream, whether today's rain in the 48 hours to midday is more or less
 // than usual there (rain_usual.py: `rain_usual` on today's day only; docs/RAIN-WORD-NO-OVERFLOW-2026-11.md). A word
 // about rain, under the plain level: it sets no level, colour or chance, and the plain level and its line stay.
@@ -223,7 +231,7 @@ const lakeRangeRow = (s, x, when) => {
 };
 // The out-of-season tile's sentence in view: the winter word and what it rests on where today's day carries one,
 // else the first of ecoliNotes, as before.
-const ecoliOffSaid = (s, check, x) => riverUsualWinter(x) ? `${riverUsualWinter(x)} ${RIVER_USUAL_WINTER_SAID}` : ecoliNotes(s, check, x)[0];
+const ecoliOffSaid = (s, check, x) => riverUsualWinter(x) ? `${riverUsualWinter(x)} ${riverUsualWinterSaid(x)}` : ecoliNotes(s, check, x)[0];
 const ECOLI_EXPERIMENTAL = 'Experimental E. coli estimate', ECOLI_FOLD = 'Experimental estimate';
 const ECOLI_OFF_SAID = 'Out of season. The E. coli estimate is tested only for May to September, when the Environment Agency takes samples. From October to April it is experimental, so it is not given here and does not set the level.';
 const algaeAge = a => (Date.parse(today()) - Date.parse(a.date)) / 864e5;
@@ -983,7 +991,7 @@ if (typeof module === 'object' && module.exports) {
   module.exports = { nameCase, plainName, overflowNames, ORDER, NOT_COVERED, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, SPILL_CUTS, ECOLI_CUTS, spillLevel, shownRisk, tooFar, allUpstream, tooFarSaid, WEIGHT_SAID, setToday, today, dayWord, readerDay, fromDay, rank, risk, nowUnknown, nowUnknownWhy, nowFew, nowWatched, NOW_WATCHED_SHARE, LIVE_NONE, liveCover, liveHead, liveLine, liveParts, MODELLED_FROM, level, dayLevel, headParts, headline, levelScope, nowBecause, dayBecause, dayHeadline, tileLine, weekNext, laterWords, coverage, COVER, FOUND_NONE, ISOLATED_WHY, plainLevel, inBathingSeason, poorReason, poorAdvice, daily, ecoliBand, ecoliLevel, ecoliUntested, bestDay, weekendWords, yoursLevelled, lowAnswerDay, lowAnswerWords, mostWords, clockWords, clearWords, RAIN_OLD_H, rainAgeLine, backToLow,
     ACTION, POOR_ACTION, ALGAE_ACTION, PLAIN_ACTION, actionFor, levelAction, dayAction, HEAD_SCOPE, spillSet, worstNear,
     SAMPLE_LINE, SAMPLE_DAYS, sampleLevel, standingLevel, eaUnchecked, EA_UNCHECKED, walesShare, walesWords, trialWords, ecoliNotes,
-    ECOLI_OFF, ECOLI_EXPERIMENTAL, ECOLI_FOLD, ECOLI_OFF_SAID, RIVER_USUAL, riverUsual, RIVER_USUAL_WINTER, RIVER_USUAL_WINTER_SAID, riverUsualWinter, ecoliOffSaid, RAIN_USUAL, RAIN_USUAL_SAID, rainUsual, LAKE_ORDER, LAKE_ORDER_SAID, LAKE_ORDER_UP_SAID, lakeOrder, afterRainLine, lakeRange, LAKE_RANGE_BASIS, LAKE_RANGE_OFF, LAKE_RANGE_WITHHELD, lakeRangeRow,
+    ECOLI_OFF, ECOLI_EXPERIMENTAL, ECOLI_FOLD, ECOLI_OFF_SAID, RIVER_USUAL, riverUsual, RIVER_USUAL_WINTER, RIVER_USUAL_WINTER_SAID, RIVER_USUAL_WINTER_AHEAD, RIVER_USUAL_WINTER_AHEAD_SAID, riverUsualWinter, riverUsualWinterSaid, ecoliOffSaid, RAIN_USUAL, RAIN_USUAL_SAID, rainUsual, LAKE_ORDER, LAKE_ORDER_SAID, LAKE_ORDER_UP_SAID, lakeOrder, afterRainLine, lakeRange, LAKE_RANGE_BASIS, LAKE_RANGE_OFF, LAKE_RANGE_WITHHELD, lakeRangeRow,
     companyName, atSpot, overflowWhere, travelSaid, SPILL_LONG_H, spillStart, longSpill, LONG_SPILL, isolated,
     thunderSaid, UV_BANDS, uvSaid, SHORE_FROM, SHORE_WIND_KMH, SHORE_LEE_M, shoreSaid };
 }

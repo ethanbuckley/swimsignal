@@ -620,7 +620,7 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
 
     # E. coli exceedance: rain at the spot itself (not at the overflows) plus the day's exposure.
     em = ecoli.load()
-    p_ec = r48 = spot_rain = ranges = shown = None
+    p_ec = p_plain = r48 = spot_rain = ranges = shown = None
     if em is not None:
         try:
             spot_rain = fetch_forecast(cells_for_sites(pd.Series([lat]), pd.Series([lon])))
@@ -661,12 +661,18 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
                     word = river_usual.direction(lat, lon, row["p_ecoli_gt900"], days[j].month)
                     if word:
                         row["ecoli_usual"] = word
-                    # From October to April, behind a switch that is off (config.RIVER_WINTER_LINE): the same kind
-                    # of word for today only, from the figure without soil moisture. It moves no level and no figure.
-                    if days[j] == now.floor("D") and not (np.isnan(r48[j]) or np.isnan(p_plain[j])):
+                    # From October to April, behind a switch (config.RIVER_WINTER_LINE): the same kind of word for
+                    # today, from the figure without soil moisture. With a second switch that is off
+                    # (config.RIVER_WINTER_DAYS) days 1 to 4 too, marked with their lead so the page does not say
+                    # "Today". It moves no level and no figure.
+                    lead = (days[j].date() - now.date()).days   # calendar days: a clock change makes one 23 or 25 h
+                    if (lead >= 0 and river_usual.winter_lead_ok(lead)
+                            and not (np.isnan(r48[j]) or np.isnan(p_plain[j]))):
                         winter = river_usual.winter_direction(lat, lon, round(float(p_plain[j]), 3), days[j].month)
                         if winter:
                             row["ecoli_usual_winter"] = winter
+                            if lead:
+                                row["ecoli_usual_winter_lead"] = lead
                 # At a listed river spot with no monitored overflow upstream, whether today's rain in the 48 hours to
                 # midday is more or less than usual there (rain_usual.py; docs/RAIN-WORD-NO-OVERFLOW-2026-11.md). Today
                 # only, as the read was at lead 0. A word about rain: no level, figure or colour.
@@ -784,7 +790,8 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
         try:
             from dipcast.forecast_log import log_forecast
             log_forecast(now, lat, lon, pin.mode, pin.watercourse, now_risk, days, risk, ov,
-                         np.nan_to_num(p_raw, nan=0.0), np.nan_to_num(p, nan=0.0), p_ecoli=p_ec, rain_48h=r48,
+                         np.nan_to_num(p_raw, nan=0.0), np.nan_to_num(p, nan=0.0), p_ecoli=p_ec, p_ecoli_plain=p_plain,
+                         rain_48h=r48,
                          available=avail, rain_mm=rain_mm, version=version, members=members, shadow=shadow,
                          p_cal_single=np.where(avail_single, np.nan_to_num(p_prod, nan=0.0), np.nan))
         except Exception as e:  # noqa: BLE001 - logging must never fail a forecast
