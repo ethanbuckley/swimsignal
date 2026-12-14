@@ -120,3 +120,116 @@ the reads for scenes not read before (a cache keyed by scene and lake), about 20
 ## Run log
 
 1. 14 December: sources checked with 10 probe requests (above). Statement written before the script.
+2. 14 December, 15:23 UTC: search, 17 requests, 7.6 MB, 7,939 scenes (estimate: about 20 requests, 6 MB, 6,600
+   scenes). The first read then stopped before any image request: 133 scenes from 2026 give their projection as
+   `proj:code`, not `proj:epsg`. Fixed in `scripts/lake_satellite_temp.py` (`epsg_of`, with a test; a scene with no
+   known grid is never read), and the search run again: 17 requests, 7.6 MB, the same 7,939 scenes.
+3. Read: 3,885 lake-days with an outline (not the 2,800 estimated), 682 lake-scene candidates in 441 scenes (not 340).
+   1,318 requests, 25.0 MB, 8 seconds; no cap reached and nothing stopped. 103 candidates had no pixel left after the
+   100 m shrink. One quality file could not be parsed (`LC08_L2SP_205022_20221026_02_T1`, Derwent Water): no reading
+   from it. 102 readings.
+4. Score, offline. Input hashes before and after: unchanged.
+5. `latest`, once, to measure what keeping a line fresh costs (section 5); it changes nothing anywhere: 30 scenes in
+   the last 30 days, 51 lake-scene reads, 94 requests, 1.6 MB.
+
+All runs together: 1,446 requests and 41.8 MB (caps 6,000 and 400 MB), plus the 10 probes.
+
+---
+
+## Results (14 December 2026): too few to judge, so no line
+
+**92 lake-days at 47 lakes**, under the gate of 100 at 15. By the statement, the verdict is "too few to judge" and no
+line is built. Development evidence: the EA readings have been seen by earlier lake work, though nothing here was
+fitted to them. Full output: `docs/LAKE-SATELLITE-TEMP-2026-12-score.json`.
+
+| Lake-days | n | Mean gap, °C | SD | RMSE | 9 in 10 shown within |
+|---|---|---|---|---|---|
+| All | 92 | **+0.65** [+0.35, +0.94] | 1.74 | 1.84 | **3.1** [2.6, 3.7] |
+| Summer, May to September 2013-26 | 79 | +0.85 | 1.74 | 1.93 | 3.1 |
+| Winter, October to April 2020-23 | 13 | −0.59 | 1.12 | 1.22 | 2.4 |
+| Linked lakes | 16 | +0.81 | 1.72 | 1.85 | 2.8 |
+| Context: the live estimate on the same 92 days | 92 | −0.18 | 2.00 | 2.00 | 3.2 |
+
+The gap is satellite minus EA. Had the gate passed, condition 1 would have failed (upper end 3.7, against 3.0) and
+condition 2 would have passed (+0.35 to +0.94, inside ±1.0). Read plainly: the satellite reads **warmer than the EA
+sample in summer, by about 0.9 °C**, and the spread around that is about 1.7 °C. That the summer gap is a sunlit
+late-morning surface warming above the sampled water, and the winter one a cool skin, is inferred, not tested.
+
+Per lake, the 10 with 3 or more lake-days (no lake with 5 or more is beyond ±2.0 °C):
+
+| Lake | Linked | Lake-days | Mean gap | SD | Median |
+|---|---|---|---|---|---|
+| North Point Lake, Rye golf club | no | 6 | −0.10 | 2.35 | −0.31 |
+| Ormesby Broad | no | 5 | +1.71 | 1.29 | +1.68 |
+| Rollesby Broad | no | 5 | +1.28 | 0.75 | +1.30 |
+| Ormesby Little Broad | no | 5 | +0.98 | 0.91 | +1.00 |
+| Filby Broad | no | 5 | +1.01 | 0.81 | +1.45 |
+| Wraysbury II Gravel Pit / Wellapool Lake | no | 5 | −0.32 | 2.02 | −0.14 |
+| Derwent Water | yes | 4 | −0.32 | 2.20 | −0.66 |
+| Hickling Broad | no | 3 | +0.35 | 2.20 | +0.58 |
+| Horsey Mere | no | 3 | +0.34 | 1.82 | +0.02 |
+| Manor, Fleet, Abbey, St Ann's Lakes at Thorpe Park | no | 3 | +0.03 | 2.21 | +0.10 |
+
+26 of the 47 lakes have one lake-day. Ormesby, Rollesby, Ormesby Little and Filby are one joined water (the Trinity
+Broads), sampled on the same days, so the lake bootstrap counts them as four when they are close to one; the
+intervals above are a little narrow for that.
+
+**Why so few.** 579 lake-scene reads had pixels after the shrink; 102 (18%) passed the cloud rule. A lake needs about
+0.12 km² to keep 10 pixels 100 m from its shore (the smallest with a reading was 0.12 km²).
+
+**Exploratory, chosen after looking:**
+
+- Against the live estimate on the same days: RMSE difference (satellite minus live) −0.16 [−0.49, +0.19]; 9 in 10
+  difference −0.12 [−1.2, +0.67]. A raw satellite figure is not shown to be closer to the EA readings than the
+  estimate, nor further.
+- **Their errors are unrelated** (correlation 0.0 between the satellite gap and the estimate's gap). The plain mean of
+  the two on the same day: RMSE 1.34, 9 in 10 within 2.2 °C, bias +0.23; RMSE minus live −0.66 [−0.87, −0.43]. That
+  uses the reading of the day itself. In use it reaches the catalogue a median 10 to 12 days later, so this is not
+  yet a candidate result: it says where to look (Next).
+- Summer with its own mean gap taken off (fitted on the same rows): 9 in 10 within 2.9 °C.
+- By month, May to September: +0.68, +1.20, +1.05, +0.52 (SD 2.7), +0.63. By lake area: similar in every band.
+  Landsat 8 (73 lake-days): +0.57, RMSE 1.67; Landsat 9 (19): +0.92, RMSE 2.39.
+- A 200 m shrink keeps only 22 lake-days, no closer (9 in 10 within 3.0 °C).
+
+**At the listed places today.** 25 of the 37 lake places map to 17 outlines; 12 have none (the Hampstead Heath ponds,
+the Serpentine, Henleaze Lake, Colwick, Cotswold Country Park, Carding Mill Valley, Blea Tarn, Loughrigg Tarn, and
+the Buttermere and Ullswater, Pooley Bridge pins, more than 300 m from an outline). The `latest` run of 14 December
+found clear readings at 6 lakes in the last 30 days: Ullswater 6.7 °C, Brothers Water 4.6, Bassenthwaite Lake 4.3
+and Loweswater 4.0 (23 November), Frensham Great Pond 5.7 (18 November), Semer Water 3.5 (16 November). All are over
+14 days old, so with the rule no listed place would show a line today.
+
+## What it needs to stay fresh (not set up)
+
+Measured on the one `latest` run: from an empty cache, 94 requests and 1.6 MB in under a minute for every listed
+lake. A daily run with the cache (each scene and lake read once) would read only scenes new since the day before:
+inferred, 10 to 40 requests and under 1 MB a day. No account, no key and no charge: Planetary Computer serves the
+token anonymously. Two ways, either Ethan's to choose:
+
+- **The site build** (`site.yml`): one more step, under a minute, with the cache kept between builds the way the poll
+  history is kept in the state release. No new scheduler.
+- **A Mac launchd job** like `uk.swimsignal.sea-temp`, writing a release asset the build reads. Runs only while the
+  Mac is on.
+
+Either way the build would need a reader behind a switch, off by default, and the line wording approved first.
+
+## What it means
+
+- A satellite reading of a lake's surface is available, free and without an account, for lakes from about 0.12 km²,
+  on clear days only: 18% of the reads here.
+- Shown alone in whole degrees, it is no closer to the EA's readings than the estimate already on the page, and its
+  summer reading is about 0.9 °C warmer than the sampled water. With 92 lake-days the observation line cannot be
+  judged, and on these numbers it would most likely miss the 3.0 °C bar anyway. **No line is built.**
+- Its errors and the estimate's are unrelated, so the reading is most useful as an input to the estimate, not as a
+  line of its own.
+
+## Next
+
+- **Owner: the lake temperature work (Research chat, LAKE-TEMP). By 31 January 2027.** L4-sat: the lake estimate
+  corrected by the newest clear satellite reading **available at issue time** (usable only from its catalogue date,
+  which the search must then return), the offset shrunk with its age. Stated first, forward-chained on the EA
+  lake-days 2013-26, against the live estimate, with #936's conditions; this is #959's L4 (an in-season reading) with
+  a satellite reading in place of the EA one, which a lake without an EA sample can still have. Size before any
+  fetch: it needs every clear scene of the scored lakes, where this run read the EA days alone.
+- The observation line comes back only if a corrected reading passes, or if more lake-days (EA readings for the
+  winters outside 2020-23) take the raw reading past the gate and the bar. A line would still need Ethan's wording
+  and the switch.
