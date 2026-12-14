@@ -22,8 +22,10 @@ decision, after Read 2's September part.
 
 ## Fail-safe and rollback
 
-- The build checks the offsets file's SHA-256 against the frozen one (`adee2ce2...`). If the file is missing or
-  different, the switch stays off for that build and the log says so.
+- The build reads `data/processed/own_record/c1_offsets.csv`: site id, company and C1 offset copied as text from
+  the frozen `OWN-RECORD-2026-12-offsets.csv` (`adee2ce2...`). A test checks the two match, and the build checks the
+  copy's SHA-256 (`b5983c07...`). If the copy is missing or different, the switch stays off for that build and the
+  log says so. The build reads no file under `docs/`, which page-only builds treat as page source.
 - With the switch on, the forecast log's version stamp gains `;own=c1-v1:Severn+Southern+Yorkshire`. Live scores
   split at that date, as they did for the live-status switch.
 - Rollback: delete the repository variable (or set it to empty). The next build is exactly as before.

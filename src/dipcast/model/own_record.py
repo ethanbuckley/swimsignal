@@ -1,8 +1,7 @@
 """Each overflow's own spill record in the published spill chance (docs/OWN-RECORD-2026-12.md): the switch.
 
-Off by default. With config.OWN_RECORD_SETTING set, forecast._model() adds the frozen C1 offsets
-(docs/OWN-RECORD-2026-12-offsets.csv, column off_c1_own) to production's layer 2 for the overflows of the companies
-the switch covers, and only those. C1 moves an overflow's log odds by how far its January to August 2026 spill-days
+Off by default. With config.OWN_RECORD_SETTING set, forecast._model() adds the frozen C1 offsets to production's
+layer 2 for the overflows of the companies the switch covers, and only those. C1 moves an overflow's log odds by how far its January to August 2026 spill-days
 ran above or below production's expected count, measured against its company's own ratio, so it leaves each
 company's overall level where production puts it.
 
@@ -10,6 +9,10 @@ Which companies: Read 1 passed pooled over the eight English companies other tha
 clearly worse. On their own, three were shown better (interval below zero): Severn Trent (-2.7%), Southern (-1.8%)
 and Yorkshire (-2.5%). The other five sat inside the noise, three with the point estimate the wrong way (Anglian
 +0.15%, Northumbrian +0.27%, Thames +0.51%). SUPPORTED is the three. Widening it is a code change, with the evidence.
+
+The build reads data/processed/own_record/c1_offsets.csv: site_id, company and off_c1_own copied as text from the
+frozen docs/OWN-RECORD-2026-12-offsets.csv (tests/test_own_record_switch.py checks they match), so the forecast reads
+no page source (docs/ is one: tests/test_page_only.py).
 
 Fail-safe: a name that is not supported is logged and left out; an offsets file that is not the frozen one turns the
 switch off for the build (logged as an error) rather than applying something untested. Production's own offsets
@@ -30,8 +33,8 @@ from dipcast import config
 log = logging.getLogger(__name__)
 
 SUPPORTED = ("Severn Trent Water", "Southern Water", "Yorkshire Water")
-OFFSETS = config.ROOT / "docs" / "OWN-RECORD-2026-12-offsets.csv"
-OFFSETS_SHA = "adee2ce25e464a0213c53e5c52e4c47cf83a9a38103be1d633f6502a91ffd956"
+OFFSETS = config.PROCESSED / "own_record" / "c1_offsets.csv"
+OFFSETS_SHA = "b5983c0737cc738836e5ad9e1fd25013d191404c36fe66a5024604ef28ff12d7"
 COLUMN = "off_c1_own"
 VERSION = "c1-v1"
 
@@ -65,7 +68,7 @@ def offsets(companies: tuple[str, ...]) -> dict[str, float]:
     if not OFFSETS.exists() or hashlib.sha256(OFFSETS.read_bytes()).hexdigest() != OFFSETS_SHA:
         log.error("own record: %s is missing or not the frozen file; switch left off for this build", OFFSETS.name)
         return {}
-    f = pd.read_csv(OFFSETS, dtype={"site_id": str}, usecols=["site_id", "company", COLUMN])
+    f = pd.read_csv(OFFSETS, dtype={"site_id": str})
     f = f[f["company"].isin(companies)]
     return dict(zip(f["site_id"], f[COLUMN].astype(float), strict=True))
 

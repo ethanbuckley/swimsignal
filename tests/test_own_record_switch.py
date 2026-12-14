@@ -1,6 +1,7 @@
 """The own-record switch (model/own_record.py): off by default, limited to the companies the read supports, nothing in
 the repository sets it, and an untested offsets file is never applied."""
 
+import csv
 import hashlib
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,6 +12,7 @@ from dipcast import config
 from dipcast.model import own_record as o
 
 ROOT = Path(__file__).resolve().parents[1]
+FROZEN_SHA = "adee2ce25e464a0213c53e5c52e4c47cf83a9a38103be1d633f6502a91ffd956"   # #948's offsets
 
 
 @pytest.fixture(autouse=True)
@@ -47,8 +49,15 @@ def test_limited_to_the_supported_companies(setting, want):
     assert o.switch_companies(setting) == want
 
 
-def test_the_build_reads_the_frozen_file():
+def test_the_build_reads_the_frozen_offsets():
     assert hashlib.sha256(o.OFFSETS.read_bytes()).hexdigest() == o.OFFSETS_SHA
+    frozen = ROOT / "docs" / "OWN-RECORD-2026-12-offsets.csv"
+    assert hashlib.sha256(frozen.read_bytes()).hexdigest() == FROZEN_SHA
+    with frozen.open(newline="") as f:
+        want = [[r["site_id"], r["company"], r["off_c1_own"]] for r in csv.DictReader(f)]
+    with o.OFFSETS.open(newline="") as f:
+        got = list(csv.reader(f))
+    assert got[0] == ["site_id", "company", "off_c1_own"] and got[1:] == want
 
 
 def test_on_adds_c1_for_covered_overflows_only(monkeypatch):
