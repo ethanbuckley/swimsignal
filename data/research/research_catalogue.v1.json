@@ -1473,6 +1473,13 @@
    "branch": "claude/own-record-switch",
    "branch_exists": true,
    "date": "2026-12-14"
+  },
+  "964": {
+   "n": 964,
+   "state": "open",
+   "branch": "claude/lake-satellite-temp",
+   "branch_exists": true,
+   "date": "2026-12-14"
   }
  },
  "entries": [
@@ -4904,6 +4911,31 @@
    ],
    "prs": [
     952
+   ]
+  },
+  {
+   "id": "lake-sat-temp",
+   "title": "Satellite lake surface temperature (Landsat 8 and 9) against Environment Agency lake samples on the same day",
+   "section": "satellite",
+   "project": "LAKE-TEMP",
+   "topics": [
+    "temperature",
+    "lakes",
+    "satellite"
+   ],
+   "verdict": "Too few to judge, so no line was built: 92 same-day lake-days at 47 lakes, against a gate of 100. The satellite read warmer than the EA sample, +0.65 °C overall (interval +0.35 to +0.94) and about +0.9 in summer, with a spread of about 1.7 °C; 9 in 10 shown readings were within 3.1 °C (2.6 to 3.7), so the 3.0 bar would most likely be missed. On the same days it was no closer to the samples than the live estimate, and no further. Exploratory: the two errors were unrelated, and their same-day mean was typically 1.34 °C out against the estimate's 2.00.",
+   "scope": "Landsat 8 and 9 Collection 2 surface temperature through Microsoft Planetary Computer, the median of clear water pixels at least 100 m inside the WFD outline, against EA lake readings (May-September 2013-26, October-April 2020-23) on the same day. Development evidence: the EA readings were seen by earlier lake work, though nothing was fitted to them. Clear days only; lakes from about 0.12 km².",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed. No listed lake place had a clear reading within 14 days on 14 December 2026. Keeping a line fresh would cost about 94 requests and 1.6 MB a run, in the site build or a Mac job; nothing is set up.",
+   "next": "L4-sat, by 31 January 2027: the lake estimate corrected by the newest clear satellite reading available at issue time, stated first and scored with #936's conditions, sized before any fetch. The observation line comes back only if a corrected reading passes or more lake-days take the raw reading past the gate and the bar, then with Ethan's wording behind a switch.",
+   "records": [
+    {
+     "doc": "docs/LAKE-SATELLITE-TEMP-2026-12.md",
+     "quote": "**92 lake-days at 47 lakes**, under the gate of 100 at 15. By the statement, the verdict is \"too few to judge\" and no"
+    }
+   ],
+   "prs": [
+    964
    ]
   }
  ],
