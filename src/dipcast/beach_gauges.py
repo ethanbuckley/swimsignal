@@ -73,6 +73,11 @@ def held(measure: str) -> dict[datetime, float]:
 
 
 @lru_cache(maxsize=1)
+def off() -> bool:
+    """DIPCAST_BEACH_GAUGES=off: no fetch and no tile."""
+    return os.environ.get(ENV, "").lower() == "off"
+
+
 def table() -> dict:
     """The gauge file, or {} when missing or of another schema."""
     try:

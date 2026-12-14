@@ -22,6 +22,7 @@ HARTLEPOOL = "ukc1202-06700"   # a beach with two named gauges within 10 km in t
 @pytest.fixture(autouse=True)
 def cache(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "CACHE", tmp_path)
+    monkeypatch.delenv(bg.ENV, raising=False)   # tests/conftest.py turns the gauges off for every other test
     bg.use({})
     yield tmp_path
     bg.use({})
