@@ -5105,6 +5105,22 @@ error is a tiny bit above our arbiturary cut off value".
   release (`docs/SEA-TEMP-DAILY-FETCH.md`; `DIPCAST_SEA_TEMP` points elsewhere, `off` reads nothing). Missing, over
   48 hours old or without today: the provisional line shows, as it did before (**new**). No stale sea figure is shown.
 
+## Sea temperature on the next days (14 December 2026)
+
+SEA-LEADS ([check](SEA-TEMP-LEADS-2026-12.md)) scored the days after today on the sea line: days 1 and 2 pass, days 3
+to 5 fail (a figure read 3 or more days early adds more than a quarter degree, mostly in spring).
+
+- **New: a switch, `DIPCAST_SEA_TEMP_AHEAD`, off by default.** On, the line gives today and the next 2 days, and ends
+  "The days after today are the model's forecast; a check found figures read 1 or 2 days early typically within 1.7
+  to 1.8 °C." The same words go to the page's after-midnight script. Off, nothing changes.
+- **Reversing, when switched on:** "Up to five days" in "Sea temperature on an English beach" (7 December). Why: days
+  3 and 4 were shown without a check, and the check now says they add error a reader would notice. Today's figure
+  and its error sentence are unchanged (**already decided**, 7 December).
+- **Already decided:** whole degrees, the day named, no level, colour or verdict, the word "safe" kept out (7
+  December). The tile ("Today. Modelled about 2 km off ...") is unchanged; it shows only today.
+- **Not new:** no five-day row or chart. The two days stay in the sentence, as the line already lists its days. A
+  separate day row would be a layout change for the beach page, which another session is changing now.
+
 ## The map's overflow popup links its record and the places it is counted at (7 December 2026)
 
 From the review of Surfers Against Sewage's "Is it safe to swim?" map on 7 December. Their map is where most

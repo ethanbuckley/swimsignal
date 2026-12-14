@@ -9,7 +9,10 @@ When the file is missing, over 48 hours old or without today, the provisional li
 `scripts/make_sea_temp.py` makes the file: one Copernicus request over England (about 36 MB, 7 s on 8 Dec 2026), today
 and the next five UK days. It needs the Copernicus Marine login. It makes no Open-Meteo call.
 
-A is the one in use, from 8 December 2026. It needs no change to `.github/workflows/site.yml`. B would, and only Ethan
+A is the one in use, from 8 December 2026. Since 14 December 2026 the job's script also keeps a dated copy of each day's file in
+`~/swimsignal-jobs/sea-temp-issues/` (for the SEA-LEADS checks, [SEA-TEMP-LEADS-2026-12](SEA-TEMP-LEADS-2026-12.md)) and
+retries the upload three times, because `--clobber` deletes the old file first and a dropped connection left the site
+without one on 14 December. The Mac's sparse clone needs `git -C ~/swimsignal-jobs/sea-temp pull` to pick this up. It needs no change to `.github/workflows/site.yml`. B would, and only Ethan
 can push that file (the `gh` token here has no workflow scope).
 
 ## A. A daily job on the Mac, uploading to a release

@@ -119,4 +119,72 @@ The read is run once. The script refuses a second read.
 
 ## Result
 
-(Not yet run.)
+### The read, 14 December 2026: days 1 and 2 pass, days 3 to 5 fail
+
+Run once on 14 December 2026 (`scripts/sea_temp_check/leads.py score`), after this statement was pushed in
+`c9e56bcd`. Numbers from [`docs/sea-temp/leads.json`](sea-temp/leads.json). One download: the best estimate for 8 to
+13 Dec, 36 MB, one request.
+
+**Rows.** 14,576 coastal water-days in, 265 lost because the day 1 to 5 days earlier is before the archive's first
+whole day, **14,311 scored** at all 368 waters. Today's figure on these rows equals the 7 Dec check's in every row.
+On them today's figure has typical error 1.61 °C, mean error −0.73 °C, 83.3% within 2 °C.
+
+| Day after today | Typical error (RMSE) | Extra over today's figure (95% interval) | Mean error | Within 2 °C | Link: forecast vs today carried | Verdict |
+|---|---|---|---|---|---|---|
+| 1 | 1.73 °C | +0.12 (0.11 to 0.13) | −0.75 | 80.6% | 0.10 vs 0.52 °C | **pass** |
+| 2 | 1.84 °C | +0.23 (0.21 to 0.24) | −0.77 | 78.1% | 0.13 vs 0.68 °C | **pass** |
+| 3 | 1.93 °C | +0.32 (0.31 to 0.34) | −0.78 | 76.2% | 0.24 vs 0.68 °C | fail (condition 3) |
+| 4 | 2.01 °C | +0.40 (0.38 to 0.43) | −0.79 | 75.0% | 0.36 vs 0.72 °C | fail (condition 3) |
+| 5 | 2.08 °C | +0.47 (0.45 to 0.50) | −0.81 | 73.7% | 0.23 vs 0.66 °C | fail (conditions 1 and 3) |
+
+The "extra" column and the first four columns are the k-day-old figure (Part A). The link column is Part B: on the
+one held issue (7 Dec bulletin, page today 8 Dec, 368 squares), the root mean square distance of the model's forecast
+from the later best estimate, against its today figure carried forward. Condition 4 holds at every day.
+
+**Verdict: today and the next 2 days.** Days 3, 4 and 5 fail condition 3: a figure read 3 or more days early adds more
+than a quarter degree of error. The intervals lie wholly on one side of the bar at every day, so no day is a near
+miss.
+
+**Seasons.** May to September (14,137 rows) is 1.73 and 1.84 °C on days 1 and 2, under the 2.0 °C season rule.
+October to April has 174 rows (1.64 and 1.68 °C), "not checked in these months" in the line's sense: winter is barely
+measured at beaches.
+
+**Reported, deciding nothing.**
+- By month, day 2: May 2.43 °C (mean −1.70), June 2.26 (−1.45), July 1.92, August 1.41, September 1.20. Today's
+  figure in May is 2.14 (−1.50). The extra error is mostly spring warming, which "no change" misses.
+- The share of rows where the k-day-old figure equals today's: 79%, 67%, 59%, 54%, 49% for days 1 to 5.
+- Unrounded: today 1.58 °C; days 1 to 5: 1.70, 1.81, 1.91, 1.99, 2.06 °C.
+
+**What this says.** Part A scores a figure that assumes the sea does not change, and it fails from day 3 mostly in
+spring. Part B, on one December issue, found the model's own forecast 2 to 5 times closer to the later best estimate
+than "no change". So the model's days 3 to 5 may well be good enough, but this check cannot show it: one winter issue
+says nothing about spring, which is where Part A fails. That is inferred, not shown.
+
+### What ships
+
+- **`DIPCAST_SEA_TEMP_AHEAD`, off by default** (`src/dipcast/sea_temp.py`). On: the line gives today and the next 2
+  days and ends "The days after today are the model's forecast; a check found figures read 1 or 2 days early
+  typically within 1.7 to 1.8 °C." Off: the line as shipped on 7 December (today and up to four more days).
+- **Turning it on removes days 3 and 4** that the page shows now without a check. That reverses part of the
+  7 December line; the recommendation is to turn it on. Ethan decides (see DESIGN.md, "Sea temperature on the next
+  days").
+- **Keeping it fresh needs nothing new.** The Mac job's file already holds six days. The job's script now keeps a
+  dated copy each day (`~/swimsignal-jobs/sea-temp-issues/`, about 48 kB) and retries the upload three times: on
+  14 Dec the upload's delete of the old file went through, the connection then reset, and the site had no file until
+  the next run. The Mac's sparse clone picks this up with `git -C ~/swimsignal-jobs/sea-temp pull` after merge.
+
+### Next deliverable: days 3 to 5 on issued forecasts (SEA-LEADS-2), frozen here
+
+The question Part A could not answer is whether the model's own day 3 to 5 forecasts are close enough in spring.
+Only issued forecasts against beach samples can answer it, and Copernicus keeps none, so the dated copies are the
+data.
+
+- **Data:** the job's dated daily files from 15 Dec 2026 on, and EA beach samples from 15 May to 15 July 2027 at the
+  368 waters, fetched as in SEA-TEMP.
+- **Read once on or after 1 August 2027.** For each measured row on day t and each day k = 0 to 5, the whole-degree
+  figure the page showed for t in the file dated t − k (k = 0 is today's figure from the file dated t).
+- **Bar, per day 3 to 5:** this statement's conditions 1 to 3, with the issued figure in place of the k-day-old one,
+  intervals resampling whole waters. A day passes only with every earlier day passing. A pass adds that day to the
+  switch's days; a fail leaves two.
+- **Monitoring of days 1 and 2 meanwhile:** on or after **1 February 2027**, condition 4 on every dated issue kept by
+  then (at least 30), intervals resampling whole issues. Rollback: a day whose point difference is over 0.10 °C goes.
