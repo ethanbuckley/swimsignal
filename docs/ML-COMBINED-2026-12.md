@@ -167,6 +167,18 @@ Pooled Brier for over 900, leaving one season out (2,153 rows, 219 over 900):
 
 What each group adds to P alone (dev Brier, all rows): P alone 0.0663; with S 0.0640; with L 0.0652; with W 0.0660.
 
+**`bench.py dev` on the frozen candidate** (run once, as stated; finished during the read because the machine was
+loaded; [`docs/ml-combined/bench_dev.json`](ml-combined/bench_dev.json)). Differences from production refitted, with
+the intervals over water bodies and over water-body seasons:
+
+| Rows | Brier for over 900 | Within-site order (`rho_site`) |
+|---|---|---|
+| All (2,153) | −0.0061 (−0.0143 to +0.0008; −0.0121 to −0.0005) | +0.048 (−0.015 to +0.109; −0.012 to +0.096) |
+| Lakes (1,210) | +0.0009 (−0.0003 to +0.0034; −0.0012 to +0.0042) | +0.115 (+0.027 to +0.208; +0.031 to +0.214) |
+| Rivers (943) | −0.0152 (−0.0294 to −0.0003; −0.0278 to −0.0033) | −0.013 (−0.088 to +0.059; −0.080 to +0.016) |
+
+At lakes the model orders a lake's own days better than production refitted, while its chance over 900 is no better.
+
 **What dev says about the read, before it.** The model's dev gain is at rivers. At lakes it is slightly worse than
 production refitted (+0.0009) and the site's own rate (+0.0014). The held-out rows are 97.5% lakes. So on dev
 evidence the read is more likely to fail than pass. The procedure above was followed as written; it was not changed

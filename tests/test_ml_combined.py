@@ -154,3 +154,42 @@ def test_training_site_figures_leave_out_their_own_season():
     assert got.unique().tolist() == [pytest.approx(want)]
     tab, pooled = C.site_table(d)
     assert tab.loc["bw0", "site_rate900"] == pytest.approx((10 + C.SHRINK_M * pooled[0]) / (20 + C.SHRINK_M))
+
+
+def _shadow():
+    spec = importlib.util.spec_from_file_location("ml_combined_shadow", ROOT / "scripts" / "ml_combined" / "shadow.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_exported_trees_give_sklearns_chance(tmp_path):
+    S = _shadow()
+    root = era5(tmp_path / "a")
+    d = rows()
+    m = C.fit(d[d["season"] == 2024], root=root)
+    te = d[d["season"] == 2025].reset_index(drop=True)
+    te.loc[te.index[::5], "logit_risk"] = np.nan   # missing values take the learned branch in both
+    blind = te.drop(columns=["ecoli", "log_ecoli", "over", "ecoli_qual"])
+    want = C.predict(m, blind)["p900"]
+    got = S.chance(S.export_model(m), te, C.wet_weeks(te, root))
+    np.testing.assert_allclose(got, want, rtol=0, atol=1e-12)
+
+
+def test_shadow_falls_back_to_production_when_an_input_is_missing(tmp_path):
+    S = _shadow()
+    root = era5(tmp_path / "a")
+    d = rows()
+    exp = S.export_model(C.fit(d[d["season"] == 2024], root=root))
+    te = d[d["season"] == 2025].head(4).reset_index(drop=True)
+    wet = C.wet_weeks(te, root)
+    wet.loc[1, "wet30"] = np.nan
+    te.loc[2, "lrain48"] = np.nan
+    end = C.window_bounds(pd.to_datetime(te["sample_time"]), 7)[1]
+    recs = S.records(exp, te, wet, np.full(4, 0.2), "2027-05-01T05:00:00Z", end)
+    assert [r["used"] for r in recs] == ["model", "production", "production", "model"]
+    assert recs[1]["p_model"] is None and recs[1]["fallback_reason"] == ["wet30"]
+    assert recs[2]["fallback_reason"] == ["lrain48"]
+    assert all(r["p_production"] == 0.2 and r["version"] == "ml-combined-v1" for r in recs)
+    path = S.append(tmp_path / "state", recs)
+    assert path.parent == tmp_path / "state" and len(path.read_text().splitlines()) == 4
