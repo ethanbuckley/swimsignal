@@ -216,3 +216,68 @@ Pushed before the fetch, the build and the read. It changes no row, figure, cond
 ---
 
 *Results go below this line.*
+
+## Result, read once on 14 December 2026
+
+Read at 18:40 UTC by `days_read.py read` at commit `9173261d`, logged in
+[`docs/river-winter-days/reads.jsonl`](river-winter-days/reads.jsonl); the full output is
+[`result.json`](river-winter-days/result.json). Rows file SHA-256 `8e8f61e4…`. The fetch made 8 requests, all
+answered, 257.9 weighted calls. The shared rain cache, the sealed table, the river network, the overflow and lake
+files and the three frozen model files have the same fingerprints before and after
+([`shared_inputs_fingerprint.txt`](river-winter-days/shared_inputs_fingerprint.txt)).
+
+**Outcome: leads 1 to 4 pass.** All 364 rows were covered at every lead. Nine points had 15 or more rows at every
+lead.
+
+| Lead | Condition 1, raw | Condition 2, month removed | Moves (rank corr. with lead 0) |
+|---|---|---|---|
+| 0 (archive's latest) | 0.596 (0.459 to 0.811) | 0.609 (0.291 to 0.746) | |
+| **1** | **0.603 (0.452 to 0.820)** | **0.605 (0.231 to 0.765)** | 0.965 |
+| **2** | **0.592 (0.453 to 0.820)** | **0.613 (0.292 to 0.802)** | 0.933 |
+| **3** | **0.561 (0.473 to 0.779)** | **0.576 (0.329 to 0.757)** | 0.891 |
+| **4** | **0.522 (0.449 to 0.782)** | **0.535 (0.287 to 0.765)** | 0.807 |
+| 0 (ERA5-Land, the winter read's source) | 0.592 (0.472 to 0.800) | 0.592 (0.240 to 0.700) | |
+
+Reported, deciding nothing (month removed, with intervals):
+
+| Lead | Rain in 48 h alone | Exposure alone | Today's figure carried forward | Lead k less carried forward |
+|---|---|---|---|---|
+| 1 | 0.570 (0.224 to 0.732) | 0.563 (0.279 to 0.730) | 0.542 (0.340 to 0.750) | +0.063 (−0.125 to +0.175) |
+| 2 | 0.569 (0.305 to 0.783) | 0.588 (0.358 to 0.713) | 0.390 (0.134 to 0.553) | +0.223 (+0.137 to +0.333) |
+| 3 | 0.511 (0.309 to 0.734) | 0.570 (0.356 to 0.662) | 0.237 (−0.142 to 0.274) | +0.339 (+0.285 to +0.609) |
+| 4 | 0.453 (0.205 to 0.702) | 0.525 (0.339 to 0.666) | 0.217 (−0.218 to 0.283) | +0.318 (+0.209 to +0.559) |
+
+With each river system left out in turn, condition 2 stays between 0.50 (lead 4, S35 out) and 0.64. 45.9% of
+results were over 900; the mean figure was 29.1% at lead 0 and 29.1% to 30.8% at leads 1 to 4 (no claim on size). 0.5% of results sat
+at a lab limit.
+
+### What this supports
+
+Established, on these rows:
+
+- The frozen river figure, built from the rain and spills a 06:00 build held one to four days before, put each
+  point's winter days in order at every lead, both raw and with each point's month means removed. Both intervals sit
+  wholly above 0.15 at every lead.
+- The order fades with lead, as the forecast does: condition 1 falls from 0.60 at lead 1 to 0.52 at lead 4, and the
+  lead-4 figure's rank agreement with lead 0 is 0.81.
+- From lead 2, the forecast figure beats carrying today's figure forward: the paired difference is above zero at
+  leads 2, 3 and 4. At lead 1 it is not shown to: +0.063, with an interval that includes zero.
+
+Inferred, not shown:
+
+- That this holds at swim places. These are 9 routine monitoring points in 5 river systems, not bathing waters.
+- That it holds in other winters. The intervals rest on 10 system-winters, and the lower ends of condition 2
+  (0.23 to 0.33) are much nearer the bar than the central values. The central values rest on 9 points.
+- That the word adds much on day 1 beyond today's word. On these rows tomorrow's figure and today's carried forward
+  were close.
+
+This is development evidence (see "What kind of evidence this is"). It supports an order word on days 1 to 4. It
+does not support a figure, a range, a colour, a level or "safe".
+
+### What follows, as fixed above
+
+A PR: the winter word on days 1 to 4 behind a new switch that is off (`DIPCAST_RIVER_WINTER_DAYS`), with the method
+page saying it rests on forecast rain at 9 monitoring points in 2 winters, and in the same PR the plain figure logged
+at every lead in `forecast_points`, so this winter's river bathing-water samples (Friars Meadow, Sheep's Green,
+Salisbury) can check it after April 2027. Ethan decides on the switch. Switching it on reverses "Today's day only" in
+DESIGN's "The same word in winter, built and switched off" (24 November 2026), for days 1 to 4 only.

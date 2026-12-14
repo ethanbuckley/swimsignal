@@ -5015,15 +5015,15 @@
     "winter",
     "forecast"
    ],
-   "verdict": "Statement only, pushed on 14 December 2026 before any forecast rain was fetched for these rows or any result read. The frozen river estimate without soil moisture, with the rain and upstream spills a 06:00 build would have held one to four days before, is to be scored once at each lead on 364 October to April samples from 14 February 2024 to 23 April 2025 at 12 river monitoring points, against the winter read's two conditions and bar of 0.15.",
-   "scope": "Nine points with 40 rows each decide it, in 5 river systems and 2 winters; not swim spots. Development evidence: 2024-25 are years the river model's samples came from. No unseen archive set exists to confirm a pass, because routine river monitoring in the sealed table has no October to April row after April 2025.",
+   "verdict": "Read once on 14 December 2026: leads 1 to 4 pass. The frozen river estimate without soil moisture, with the rain and upstream spills a 06:00 build would have held one to four days before, put each point's winter days in order at every lead on 364 samples from February 2024 to April 2025: month removed 0.605 (0.231 to 0.765) at lead 1 and 0.535 (0.287 to 0.765) at lead 4, every interval above the bar of 0.15. From lead 2 it beats today's figure carried forward; at lead 1 it is not shown to.",
+   "scope": "Nine points with 15 or more rows decide it, in 5 river systems and 2 winters (10 system-winters); not swim spots. Development evidence: 2024-25 are years the river model's samples came from. No unseen archive set exists to confirm it; the check is prospective, at this winter's river bathing waters.",
    "stage": "development",
-   "stage_note": "Statement in PR #962. Nothing fetched, built or read.",
-   "next": "The fetch, the row build and the single read in one PR, by 21 December 2026. A pass leads to the word on days 1 to k behind a switch that is off, for Ethan's decision.",
+   "stage_note": "Statement in PR #962; fetch, build and single read in the read PR, 14 December 2026. Nothing on the site changed.",
+   "next": "The word on days 1 to 4 behind a switch that is off (DIPCAST_RIVER_WINTER_DAYS) and the plain figure logged at every lead, one PR, by 31 December 2026. Ethan decides on the switch.",
    "records": [
     {
      "doc": "docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md",
-     "quote": "# The river winter word on the next four days: the statement"
+     "quote": "**Outcome: leads 1 to 4 pass.**"
     }
    ],
    "prs": [
