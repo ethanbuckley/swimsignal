@@ -225,4 +225,62 @@ Counts only; no 2018 or 2019 result or band value has been read.
 
 ## Results
 
-Not run yet.
+Scored once on 14 December 2026, after amendment 2 (`ec7bd14f`). `labels`: 52 requests, 0.4 MB, 893 rows, SHA-256
+`2c0c78764da54d7d92c75dbf1e6d38c668f10e5d4e93652462cec15e199557eb`. The first `score` run stopped on a bug in the
+description-only visual-check code (the levels map gives pairs, not numbers) before it wrote or printed anything; I
+fixed that line and ran it again. Nothing about the candidate, the label, the pairing or the bars changed. Full
+output: [`LAKE-ALGAE-WEEKLY-2026-12-score.json`](LAKE-ALGAE-WEEKLY-2026-12-score.json), every pair included.
+
+**Verdict: passes as stated.** Gate met; all four conditions hold; the transfer check holds.
+
+| Measure | 2018-19, held out | Bar |
+|---|---|---|
+| Samples / with a week's image | 309 / **85** (coverage 28%) at 30 water bodies | gate 60 pairs, 10 water bodies |
+| Flagged "algae likely" / at 20 µg/l or more | 25 / 52 | gate 15 / 15 |
+| Base rate | 0.61 | |
+| **Precision** | **0.88** (22 of 25), interval 0.67 to 1.00 | at least 0.60 |
+| **Lift** | **+0.27**, interval +0.09 to +0.41 | at least +0.15, lower end above 0 |
+| **Sensitivity** | **0.42** (22 of 52), interval 0.19 to 0.68 | at least 0.40 |
+| Leaving out each water body | lift +0.25 to +0.31 | above 0 every time |
+| Transfer (threshold refitted without the lake) | lift +0.27 (thresholds 0.112 to 0.127) | at least +0.10 |
+
+The transfer figures equal the primary ones. That is real, not a fault: I checked the five scored readings between
+0.105 and 0.135, and none falls on the other side of its own lake's refitted threshold.
+
+### What weakens it (description; decides nothing, and the verdict above stands)
+
+- **It leans on the Norfolk Broads.** 19 of the 25 flagged pairs are at Broads. Four of the flagged water bodies,
+  Ormesby, Ormesby Little, Rollesby and Filby Broads, are the connected Trinity Broads, which the pre-stated cluster
+  rule (WFD lake id) counts as four lakes. Counted as one cluster, a check I chose after seeing the result, the lift
+  interval is −0.03 to +0.41. Leaving those four out: precision 0.77 (10 of 13), lift +0.21, sensitivity 0.28.
+  Outside all Broads: precision 0.67 (4 of 6), sensitivity 0.17.
+- **Deeper lakes barely tested.** 25 pairs, 5 at 20 µg/l or more, 2 flagged (1 right). The Lake District places sit in
+  this group, so at them the line rests on the shallow-lake evidence.
+- **Most weeks have no clear image.** 72% of samples had no usable, unmarked scene in the 7 days before.
+- **Image age.** Images 0-2 days old: lift +0.10 (40 pairs); 3-6 days: +0.43 (45 pairs). No sign that older images
+  are worse here, which I did not expect; with these counts it says little.
+- **By year.** 2018: precision 0.87 (15 flagged), sensitivity 0.52. 2019: precision 0.90 (10 flagged), sensitivity 0.33.
+- **The lake's own history** (likely when half its 2021-26 samples reached 20 µg/l) does nearly as well where it
+  exists: precision 0.80, lift +0.18, sensitivity 0.67. It exists only at the 38 sampled points.
+- **The sampler's visual check** (14 bathing waters, 90 pairs at 5 of them): 3 flagged, 1 with algae at "some" or
+  more. As in #377, NDCI says little about what the sampler sees at the shore.
+- Spearman of the week's reading with chlorophyll: 0.60. No harmful-algae incident in 2018-19 in #385's history.
+
+### What this supports
+
+On two summers it never saw, at EA-sampled English lakes, when the latest clear image of the week was at NDCI 0.1203 or
+more, the lab found 20 µg/l of chlorophyll or more 22 times in 25. It said so in about 4 of every 10 high-chlorophyll
+weeks that had an image, and most weeks had none. The evidence is strongest at shallow lowland lakes, the Broads
+above all, and thin at deep lakes. It supports a dated, positive-only line, "algae likely", never a negative one. It
+is chlorophyll, not blue-green algae and not toxins.
+
+### What happens next (section 5, pass)
+
+- **Built in this PR:** the Research Lab line, on exhibit 9, for the 2026 season at the listed lake places on WFD
+  lakes (see "The Lab line" below).
+- **A proposal for Ethan, not built:** a place-page line (below).
+- **Named blocker:** a weekly in-season refresh needs a runner (about 5,000 requests and 1.3 GB a week at the 453
+  lakes; less at the listed places). The code reads one season on demand; a scheduled job is Ethan's decision.
+- **Monitoring in 2027:** the frozen candidate runs at the 38 points and 14 bathing waters; if precision on 2027 pairs
+  falls below 0.50, the line comes off the Lab. Because of the Broads, the 2027 read also reports precision outside the
+  Broads, as description.

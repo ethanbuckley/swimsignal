@@ -436,7 +436,7 @@ def visual_samples(lab: pd.DataFrame) -> pd.DataFrame:
     v["day"] = v["sample_time"].astype(str).str[:10]
     v = v[v["day"].str[5:7].isin([f"{m:02d}" for m in SEASON])]
     v = v.sort_values(["wqa_point", "sample_time"]).drop_duplicates(["wqa_point", "day"], keep="first")
-    v["level"] = v["result"].map(lambda r: pr.LEVELS.get(str(r).strip()))
+    v["level"] = v["result"].map(lambda r: (pr.LEVELS.get(str(r).strip()) or (None,))[0])
     v["y"] = v["level"].map(lambda lv: None if lv is None else float(lv >= 2))
     return v
 
