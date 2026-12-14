@@ -250,4 +250,104 @@ and the sondes are on small rivers in spells with some flow [inferred]. D3 no di
 
 # Results
 
-Not yet run.
+Run once, 14 December 2026 at 12:20:50 UTC (`read.py`, code at `73e55538`). Order of events: statement and plan pushed
+at 12:13 UTC (`4773cab4`); readings fetched 12:13 to 12:20 UTC; the read code and its tests committed at 12:18 UTC
+(`73e55538`, tested only on synthetic series); the read run after that. No reading was opened before the read.
+**Development evidence**, as section 5 says.
+
+- **Requests:** 145 of 300, all answered 200 ([ledger](spill-map-check/ledger.jsonl)). 20 came back empty (no readings
+  in the range). No Open-Meteo call. The 15 shared input files hash the same after the run as before
+  (`inputs-sha256-before.txt`, `inputs-sha256-after.txt`); the three state files hash as on download.
+- **Files:** [read.json](spill-map-check/read.json) (every figure below and the sensitivities),
+  [events-read.csv](spill-map-check/events-read.csv) (each Tier A event: outcome, lag, the three speeds, dry or not;
+  baseline and threshold in NTU, no raw series).
+
+## What the events came to
+
+426 Tier A starts at 64 gauged sondes were fetched. The flow rule called 127 dry, 218 wet and 81 unknown (gauge
+readings missing). Of the 127 dry: **17 rises**, 57 no rise, 37 outside the readings, 9 no baseline, 3 too near for
+the sonde's interval, 2 gaps, 2 raised before. 74 dry events have a verdict, at 26 sondes. Reading intervals across all
+fetched events: 177 hourly, 70 every 30 minutes, 36 every 15 minutes.
+
+## The decisions (section 8)
+
+| | Figure (95% interval) | Outcome |
+|---|---|---|
+| **D1**, rise share of dry Tier A events minus chance | 0.230 − 0.124 = **0.106 (0.007 to 0.217)** | **Seen**, narrowly |
+| Enough to read D2 and D3 (20 rises, 5 sondes, 3 rivers) | 17 rises at 11 sondes on 9 rivers | **Too few** |
+| D2, median lag ÷ d / 0.2 m/s | 0.76 (0.30 to 1.10) | Not read (too few); as a figure, not settled |
+| D3, flow speed's mean abs log error minus 0.2 m/s's | +0.05 (−0.14 to +0.19) | Not read (too few); as a figure, no difference shown |
+
+**Verdict under section 8: spill water shows up above chance in dry spells, narrowly. Too few dry rises to say
+whether 0.2 m/s is within a factor of two, or whether a speed from flow does better.** By section 12 this is the
+"too few" outcome. The map's figures stay as they are.
+
+## Reported, deciding nothing
+
+- **Lags.** Dry rises came 7.2, 14.3 and 40.5 h after the start (quartiles), where d / 0.2 m/s gives 18.1, 24.7 and
+  30.7 h. Mean absolute log error: 0.88 for 0.2 m/s, 0.94 for the flow speed, 0.88 for Jobson at median flow. 0.88
+  means a typical miss of a factor of about 2.4 either way.
+- **The flow speed barely moves in dry spells.** Its median at the dry rises is 0.19 m/s. In a flat-flow spell the
+  day's flow is near the median, so Jobson's speed sits near 0.2 m/s and the two rules can hardly differ. A flow
+  speed can only matter in wet weather, which is where rain confounds the sondes [inferred from the 0.19 median and
+  the rule's form].
+- **One sonde carries a third of the rises.** The Tame (E06141A, hourly) gave 6 of the 17. Each other sonde gave 1
+  or 2.
+- **Chance alone** (the D2 figure on pseudo-start rises): median ratio 1.44. Chance rises sit later than the spill
+  rises.
+- **Lag against distance** (Theil-Sen): 1.03 h per km (−0.17 to 3.12). The model's line is 1.39 h per km. The interval
+  holds both the model and zero.
+- **The drawn band.** 1 of 72 dry events had its onset inside the band the map draws at 0.2 m/s; chance at the same
+  sondes gives 0.9%. Difference 0.004 (−0.010 to +0.030). The flow speed: 0 of 72 (−0.008, −0.014 to −0.003); Jobson
+  at median flow: 2 of 72 (+0.018, −0.006 to +0.047). The band is a spill's duration plus a reading either side, and
+  half the dry spills with a verdict lasted 15 minutes or less, so the drawn band is a pulse of an hour or two. Measured onsets
+  spread over days. Even a right median speed would put few onsets inside so narrow a band.
+- **By source.** EA 2024-25: 13 rises in 53, chance 0.12, D1 0.124 (−0.008 to 0.252). Poll, Sep to Dec 2026: 4 rises
+  in 21, chance 0.18, D1 0.013 (−0.117 to 0.153). The poll window on its own shows nothing yet.
+- **Dry rule at 1.5 ×** (looser): 30 rises at 19 sondes on 13 rivers; D1 0.136 (0.047 to 0.240); median lag ratio
+  0.83 (0.62 to 1.17), inside a factor of two; flow speed minus 0.2 m/s +0.14 (−0.04 to +0.34); lag on distance
+  0.73 h per km (0.11 to 1.85). **At 1.1 ×:** 11 rises; D1 0.094 (−0.022 to 0.233). These do not decide anything.
+  The 1.5 × figures are the closest this read comes to an answer, and they lean towards 0.2 m/s being within a
+  factor of two, with the flow speed no better.
+- **Thresholds.** Looser: 24 rises, D1 0.071 (−0.062 to 0.183). Stricter: 9 rises, D1 0.063 (−0.018 to 0.149).
+  The D1 result depends on the threshold.
+- **All events, wet or dry:** 95 rises in 217, chance 0.16; D1 0.273 (0.165 to 0.389); median lag ratio 0.53 (0.31
+  to 0.75); lag on distance 0.92 h per km (0.57 to 1.36). In wet weather sondes rise sooner than 0.2 m/s says. That
+  fits rain and spill water arriving together, or faster water in a storm; these data cannot tell which.
+- **By spill length (dry):** under 1 h, 12 rises in 55; 1 to 6 h, 4 in 11; 6 h or more, 1 in 8.
+- Peak lag median 18.6 h. Per-sonde counts are in `read.json`.
+
+## What this establishes, and what it does not
+
+- **Established (development):** in dry spells, turbidity sondes below an overflow rise after a spill starts more often
+  than they do by chance, by about 10 percentage points. The lower end of the interval is just above zero, and the
+  result does not hold at the stricter threshold or the 1.1 × dry rule.
+- **Not established:** whether 0.2 m/s is right within a factor of two (17 rises, the minimum was 20), and whether a
+  speed from flow does better. In dry spells the flow speed sits near 0.2 m/s, so this design can hardly tell them
+  apart.
+- **T90 is untested** (section 10).
+- **Found about the map, as description:** the drawn band for a short spill is much narrower than the spread of
+  measured onsets. That is a statement about how precise the drawn timing looks, not about the speed.
+- Small rivers only: the gauged sondes sit on rivers like the Tame, Fowey, Rhee, Avon, Stour and Till.
+
+## Found on the way
+
+- The Esk below Lealholm works (E04471A) has a baseline of about 2,100 NTU, out of any river's normal range. Its one
+  dry "rise" is probably a fouled or failing probe [inferred]. It stays in, as no rule excluded it.
+- The Esk has sondes above and below Lealholm works (E03731A, E04471A), 2023 to 2024. Paired sondes like these are the
+  design that removes rain best (downstream minus upstream). This check did not use pairs.
+
+## Next step
+
+- **Stage: development, waiting on events, with a dated rerun.** Rerun these rules unchanged on the poll history to
+  **31 May 2027** (section 12), at most 150 EA requests under this ledger. The poll window gave 84 gauged Tier A starts
+  in three months, so May adds about 230 [inferred from the rate].
+- **A data step that can be done now:** re-import the EA's 2026 January-to-August start/stop file (published 20 October
+  2026; the earlier import was in a cleared scratch folder) and run these rules unchanged on it as an extension,
+  stated before any 2026 turbidity reading. On the 2024-25 rate (342 gauged Tier A starts in two years) it adds about
+  110 [inferred]. That could take dry rises past 20 before May.
+- **Paired sondes** above and below a works (the Esk at Lealholm and any others in the listing): a separate design,
+  stated before any reading.
+- **T90** needs E. coli taken at timed distances below one spill (section 10). Not reachable from open data now.
+- **Nothing changes on the site.** 0.2 m/s and 72 h stay as PLUME-MAP-2026-10.md decided. A change needs a pass on D2
+  or D3 and Ethan's word.
