@@ -242,3 +242,14 @@ into `docs/`. `src/dipcast/water_temp*` is not edited.
 ---
 
 ## Run log
+
+1. Statement pushed as `de473ae2` before the script existed.
+2. **Script and tests** written after it, with two points the statement left open, settled before any score:
+   - L2b: if C1's between-lake variance on the window is zero or below, every offset is zero (k infinite) instead of
+     dividing by a negative k. Counted in the score file (`l2b_k`) if it happens.
+   - Days ahead: the live estimate loads the W2 winter file as #902 did, so its persistence figure for an issue day in
+     late April uses the winter curve, as a page would have. L3 runs on its own state for every day.
+3. **Dry run on made-up readings** (each reading replaced by the live estimate plus random noise before anything else;
+   50 draws; nothing copied to `docs/`): the whole pipeline ran. Row counts only, no result: 8,167 scored rows, every
+   row with a complete air series from 1 April; L3 applies at 67% of scored rows; 441 days-ahead rows at 59 lakes with
+   every lead, 278 of them at a lake with an L3 model. `dipcast` was imported from this worktree's `src`.
