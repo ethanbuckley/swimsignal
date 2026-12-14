@@ -1502,6 +1502,13 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
+  "968": {
+   "n": 968,
+   "state": "open",
+   "branch": "claude/beach-winter-statement",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
   "959": {
    "n": 959,
    "state": "open",
@@ -5042,6 +5049,32 @@
    ],
    "prs": [
     951
+   ]
+  },
+  {
+   "id": "beach-winter",
+   "title": "A rain word at beaches in winter: more or less rain than usual, against past winter samples",
+   "section": "data",
+   "topics": [
+    "e. coli",
+    "coast",
+    "winter",
+    "rain",
+    "evaluation"
+   ],
+   "verdict": "Statement only, pushed on 14 December 2026 before any winter beach result was read. A word saying whether the 48-hour rain was more or less than usual for a beach, cut at thirds of its own October to April rain from rain alone, is to be scored once on 264 past winter sample days at 10 English beaches, against RAIN-WORD's two conditions and bar of 0.15.",
+   "scope": "Ten beaches, 9 in the South West; 118 of 264 rows from one winter (October 2023 to April 2024); most rows are planned investigations, which the EA may start after a problem. Condition 2 can score 7 beaches. Confirmation-kind evidence: no model here has used these rows, but the set is small.",
+   "stage": "development",
+   "stage_note": "Statement, script and frozen cut-points in PR #968. Nothing read. Nothing on the site changes.",
+   "next": "The single read in its own PR by 31 December 2026; a check on this winter's beach rows after April 2027, by 30 June 2027. A pass leads to the word on beach pages behind a switch that is off, for Ethan's decision.",
+   "records": [
+    {
+     "doc": "docs/BEACH-WINTER-STATEMENT-2026-12.md",
+     "quote": "# A rain word at beaches in winter: the statement"
+    }
+   ],
+   "prs": [
+    968
    ]
   },
   {
