@@ -390,3 +390,40 @@ def do_read(a) -> int:
     print(json.dumps({"verdict": res["verdict"], "primary": main, "C4_minus_S": res[PRIMARY]["C4_minus_S"],
                       "gap": res[PRIMARY]["gap"], "ecoli": res["ecoli"]["all"]}, indent=1))
     return 0
+
+
+def do_diagnose(a) -> int:
+    """After the read: where the plume reached samples, and what those samples showed against C1e. Writes
+    docs/coastal-c4/diagnosis.json. Refuses to run before the read is logged."""
+    reads = sp.OUT / "reads.jsonl"
+    if not (reads.exists() and reads.read_text().strip()):
+        print("No read is logged. The diagnosis follows the read.", file=sys.stderr)
+        return 2
+    frozen = json.loads(FROZEN().read_text())
+    feats = pd.read_parquet(a.out / "features.parquet")
+    b = spills.BASES[PRIMARY]
+    df = held_rows(a, PRIMARY)
+    df = joined(df, feats, tuple(df["part"].unique()))
+    p1 = bt.predictions(df, spills.base(PRIMARY), b["target"])["C1"]
+    df["c1e"], df["y"] = p1, df[b["target"]].to_numpy()
+    df["c4e"] = c1.predict(frozen["models"][PRIMARY]["C4"], design(p1, df[DOSE].to_numpy()))
+    hit = df[df[DOSE] > 0]
+    names = english_sites().set_index("site_id")["name"]
+    by_beach = (hit.groupby("site_id").agg(rows=("y", "size"), over=("y", "sum"), expected=("c1e", "sum"),
+                                           mean_dose=(DOSE, "mean"))
+                .sort_values("rows", ascending=False).reset_index())
+    by_beach["name"] = by_beach["site_id"].map(names)
+    bands = pd.cut(df[DOSE], [-1, 0, 0.1, 0.5, 2, np.inf], labels=["0", "0-0.1", "0.1-0.5", "0.5-2", "over 2"])
+    tab = df.groupby(bands, observed=True).agg(rows=("y", "size"), over=("y", "sum"), expected=("c1e", "sum")).reset_index()
+    top = df.sort_values(DOSE, ascending=False).head(25)
+    out = {"rows": int(len(df)), "rows_reached": int(len(hit)), "over_185_reached": int(hit["y"].sum()),
+           "expected_by_c1e_reached": float(hit["c1e"].sum()),
+           "by_dose_band": tab.astype({"rows": int, "over": int}).to_dict("records"),
+           "beaches_reached": by_beach.head(30).to_dict("records"),
+           "highest_doses": [{"site": names.get(r.site_id, r.site_id), "time": str(r.time), "part": r.part,
+                              "dose": round(float(r[DOSE]), 3),
+                              "enterococci": r.ecoli, "over_185": int(r.y), "c1e": round(float(r.c1e), 4)}
+                             for _, r in top.iterrows()]}
+    (sp.OUT / "diagnosis.json").write_bytes(c1.canonical(out))
+    print(json.dumps({k: v for k, v in out.items() if k != "beaches_reached"}, indent=1, default=str))
+    return 0

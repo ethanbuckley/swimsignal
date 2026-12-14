@@ -131,3 +131,42 @@ The pooled held-out set is the only one large enough. It was counted from C2's r
 - Die-off is one number. Real T90 swings with sunlight, depth and turbidity by a factor of ten.
 - The tide's fit uses about 7 months of 2024-25 hours and leaves out the 18.6-year nodal change (a few per cent of M2).
 - Unmonitored overflows count as no spill. Before 2023 not every overflow had a monitor.
+
+## The checks before any join, 14 December 2026
+
+From currents and positions only (`sea_plume.py check`, `docs/coastal-c4/check.json`). 1,048 overflows are counted
+across England's coast.
+
+1. **The tide against the sea model on hours it did not see.** At the 276 counted overflows' squares inside a box with
+   August and September 2025 hours, the tide fitted before 1 August 2025 explains a median 94% of the sea model's
+   current variance; 94% of squares are over 70% and 1% under 50%.
+2. **Paths.** 615 overflow-hours followed for 48 hours on the tide and on the sea model's hourly current: median
+   distance apart 1.1 km after 6 hours, 1.5 km after 12, 2.9 km after 24 and 5.0 km after 48 (three in four within
+   2.3, 2.8, 4.7 and 7.4 km). Of the outfall-beach pairs where the full current brought the water within 2 km, the tide
+   alone did too in 85% (703 of 828); of those where the tide brought it, the full current did too in 85% (703 of 829).
+   35 paths ended near the edge of a box, where the full current's path was cut short.
+
+So over a day the tide alone stays within a few kilometres of the sea model, and it agrees with it about which beaches
+the water came near in about 85% of pairs. It is a fair stand-in for the sea model; whether either matters at the
+beach is the read.
+
+**Doses, no count read** (`docs/coastal-c4/features.json`, dose file SHA-256 `9a93aad6…`). Samples with a dose above
+zero: 1,275 of 13,042 in 2024-25; Northumbrian 2020-23 273 of 1,852; Wessex 2020-23 107 of 2,077; United Utilities 2023
+64 of 472; South West Water 2026 66 of 2,307; Wessex 2026 18 of 620; Yorkshire 2026 15 of 325 (sample times of both
+counts). One limit found here and left as stated: South West Water's 2026 file holds 773 overflows (58 counted) where
+its 2024-25 EA files hold 1,236 (132 counted), and 2026 was dry (465 spilling hours at counted overflows). The 2026 rows
+add little to the read.
+
+## Freeze, 14 December 2026
+
+`data/research/coastal/c4_frozen.v1.json`, SHA-256 `29f239981f4e3a5f3a41d6c705855d48819b9e7c0c56e04537c5718d134635e3`,
+fitted by `sea_plume.py fit` with the doses from commit `f86577c4`. 13,042 rows at 400 beaches in 2024 and 2025; 486
+over 185 and 216 over 500; 1,275 with a dose and 1,780 with a decayed spill within 5 km; 289 at beaches with no sea
+square within 3 km. Coefficients (intercept, base logit, `log1p` feature):
+
+| | C4 (T90 24 h) | S (no tide) | T90 11.5 h | T90 51 h |
+|---|---|---|---|---|
+| Enterococci | −0.062, 1.027, 1.181 | −0.118, 1.014, 0.605 | −0.031, 1.032, 1.418 | −0.073, 1.027, 0.929 |
+| E. coli | 0.223, 1.072, 1.050 | 0.005, 1.026, 0.671 | 0.279, 1.079, 1.093 | 0.168, 1.063, 0.892 |
+
+No held-out sample had been joined to a dose when this was pushed.

@@ -447,7 +447,7 @@ def do_field(a) -> int:
 def main(argv: list[str] | None = None) -> int:
     import sea_plume_steps as steps   # the steps that read samples and models, kept apart from the model
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=("field", "check", "features", "fit", "read"))
+    ap.add_argument("step", choices=("field", "check", "features", "fit", "read", "diagnose"))
     ap.add_argument("--currents", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--main", type=Path)
@@ -459,7 +459,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sha")
     a = ap.parse_args(argv)
     return {"field": do_field, "check": steps.do_check, "features": steps.do_features, "fit": steps.do_fit,
-            "read": steps.do_read}[a.step](a)
+            "read": steps.do_read, "diagnose": steps.do_diagnose}[a.step](a)
 
 
 if __name__ == "__main__":

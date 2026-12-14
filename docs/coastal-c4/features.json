@@ -1,0 +1,108 @@
+{
+ "fit": {
+  "overflows_with_positions": 12908,
+  "overflows_counted": 1048,
+  "overflows_counted_with_spills": 1048,
+  "spilling_hours": 320263.99722222215,
+  "releases_simulated": 24355,
+  "samples": 13042,
+  "samples_without_sea_square": 289,
+  "samples_with_dose": 1275,
+  "samples_with_straight": 1780,
+  "seconds": 75.5
+ },
+ "Northumbrian": {
+  "overflows_with_positions": 1486,
+  "overflows_counted": 182,
+  "overflows_counted_with_spills": 182,
+  "spilling_hours": 110736.09305555555,
+  "releases_simulated": 7189,
+  "samples": 1852,
+  "samples_without_sea_square": 0,
+  "samples_with_dose": 273,
+  "samples_with_straight": 510,
+  "seconds": 60.7
+ },
+ "Wessex": {
+  "overflows_with_positions": 1171,
+  "overflows_counted": 180,
+  "overflows_counted_with_spills": 180,
+  "spilling_hours": 54230.74194444445,
+  "releases_simulated": 2161,
+  "samples": 2077,
+  "samples_without_sea_square": 111,
+  "samples_with_dose": 107,
+  "samples_with_straight": 190,
+  "seconds": 39.3
+ },
+ "United Utilities": {
+  "overflows_with_positions": 1943,
+  "overflows_counted": 178,
+  "overflows_counted_with_spills": 178,
+  "spilling_hours": 58968.52805555556,
+  "releases_simulated": 6363,
+  "samples": 472,
+  "samples_without_sea_square": 0,
+  "samples_with_dose": 64,
+  "samples_with_straight": 97,
+  "seconds": 31.6
+ },
+ "South West 2026": {
+  "overflows_with_positions": 773,
+  "overflows_counted": 58,
+  "overflows_counted_with_spills": 58,
+  "spilling_hours": 464.8033333333333,
+  "releases_simulated": 296,
+  "samples": 2307,
+  "samples_without_sea_square": 130,
+  "samples_with_dose": 66,
+  "samples_with_straight": 124,
+  "seconds": 9.4
+ },
+ "Wessex 2026": {
+  "overflows_with_positions": 765,
+  "overflows_counted": 107,
+  "overflows_counted_with_spills": 107,
+  "spilling_hours": 399.1641666666667,
+  "releases_simulated": 99,
+  "samples": 620,
+  "samples_without_sea_square": 35,
+  "samples_with_dose": 18,
+  "samples_with_straight": 24,
+  "seconds": 4.8
+ },
+ "Yorkshire 2026": {
+  "overflows_with_positions": 1633,
+  "overflows_counted": 37,
+  "overflows_counted_with_spills": 37,
+  "spilling_hours": 377.06666666666666,
+  "releases_simulated": 100,
+  "samples": 325,
+  "samples_without_sea_square": 0,
+  "samples_with_dose": 15,
+  "samples_with_straight": 24,
+  "seconds": 4.5
+ },
+ "inputs_sha256": {
+  "ea_events": {
+   "ea_events_anglian_water.parquet": "9d6b7f9d245e8ef7c0158d8c7a76bc67fa7369c9c71263f4d82a2f3ab8e96505",
+   "ea_events_northumbrian_water.parquet": "db27541813d2798672113a73a0703c87cd1309550f13cc697a162dc4ef0cd237",
+   "ea_events_severn_trent_water.parquet": "750c3482b16bb320c5b9b655ae3dd3ff96535d8e06397f9a514726889f96e504",
+   "ea_events_south_west_water.parquet": "b6452a8038c70d96c2b27adf6821c442553542b75dfda5547afd0a5ecc12ce51",
+   "ea_events_southern_water.parquet": "0dc7648a1f1736a2c168749ffaa05c8edf41751fe9df7f0f2de2d5a81b0ea525",
+   "ea_events_thames_water.parquet": "4c8afc5a013c943034b9ee916911154eadd826514eb621e6a9fb012478e6ef2e",
+   "ea_events_united_utilities.parquet": "c245fb7cd382d3f42c4603f7d8b7f98ce6cf119422f13b4ba6b09f56c5809d9c",
+   "ea_events_wessex_water.parquet": "26ca5cd0a0060d0e85b1314cea8509cf6037fea4d85ecccafdb68a17c35a02e3",
+   "ea_events_yorkshire_water.parquet": "dca57cf63abca6781224c608b85f509b715b150b57b5aa5f0e901da1c8cbbe78"
+  },
+  "Northumbrian_Water_2020-2024.parquet": "e433c7dabc4182d9edb74568e01cbbfb4c05b392642a371bd8d0524eefd9c3f5",
+  "Wessex_Water_2020-2023.parquet": "a4d04cd4ffa77e904857e58db7dd2540f2b98d8f7f6e0b1fd680c5b0cc067c7c",
+  "United_Utilities_2023.parquet": "79763bda931dd470740d9c9c39177fbbb937041b01549d13113a7082d62ca262",
+  "South_West_2026.parquet": "3d34254f776a691d8fc4356be9765cacb09ae521155efd81f86f495e57c5bc60",
+  "Wessex_2026.parquet": "d6ea38f2f603cea3ada3774c5d88911d0b17d8a5cbe9a550f601840d15264b5f",
+  "Yorkshire_2026.parquet": "4b25ef2cd0f6e08db71d96c517b505b05cc2590dc92942be646eedf76a2b876f",
+  "field.npz": "8af4e3be6867802486a172cf8f860ad16f6b65c4abc024f218d953d89b19c205",
+  "samples.parquet": "b26f3af80e3fc0dafe115db8104c0916a57469448e24b5fcbde84fa25dc58660"
+ },
+ "features_sha256": "9a93aad6ba5ddf723d40e9788cfaadbe9956b7377ec7cf3211e3e777e28090c8"
+}
