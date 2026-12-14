@@ -1,0 +1,134 @@
+{
+ "written": "2026-12-14T12:10:38+00:00",
+ "inputs": {
+  "spill_model_sha256": "faa7917e2be725a9441b277fc111091c5bdffe45c80ab4fd042682aa9de4210e",
+  "zip2026_sha256": "d0dbf32fb8622f98fe072466598d706590e5f8e667619cba7d0639c6555a1a8f",
+  "annual_returns_sha256": "9f8604f9bbea29b993deadaf70ca92ae9a08050aaa717a731c58e8269db45065",
+  "ea_events_anglian_water.parquet": "f760ed1abcf053a223d40feef4ad4a6f1c17c01d3c31267a71ed85276e190d80",
+  "ea_events_northumbrian_water.parquet": "81ef070791beb5ec7f8677d7aa4de08886805f4c48218c17586b3536ff498c41",
+  "ea_events_severn_trent_water.parquet": "9ae15d877240424c7c191eabda3ef7d5d85d40c466b72e6c667ed393f6ff6d92",
+  "ea_events_south_west_water.parquet": "1ea65a88e632c76886b79c99a5a0940156e3f0943f2b3aa7c5b5957b4aab389e",
+  "ea_events_southern_water.parquet": "3cf669e9e8e471723ff73e611fa9b0356339c93fdb114840c04a1e556ebbe66c",
+  "ea_events_thames_water.parquet": "9fc0f12038d27143db297332f9658d01dc8b2de322b618616b99153683d8bdc3",
+  "ea_events_wessex_water.parquet": "babde477dd116d014fd35ec97c8a5457052b56665f48d20b026682ac6f4f7447",
+  "ea_events_yorkshire_water.parquet": "ba328569e90c3899e4611ecdd9272cda77a4bbbd82b98b8fe7a1be9acabd60c2"
+ },
+ "rain_2026": {
+  "cells": 1439,
+  "files": 2878,
+  "shared_2026": 186,
+  "fetched_2026a": 1253,
+  "file_list_sha256": "f82ad28eedaeae2a039812543760ce273d81dddd99a871e2b9aa46788804b171"
+ },
+ "prior_strength": 15.0,
+ "neighbour_km": 10.0,
+ "first_day": "2026-01-01",
+ "last_day": "2026-08-31",
+ "rows": 2848689,
+ "overflows": 11723,
+ "by_company": {
+  "Anglian Water": {
+   "overflows": 1407,
+   "n": 14219.0,
+   "e": 5950.080761763858,
+   "r_company": 2.3897154625822052
+  },
+  "Northumbrian Water": {
+   "overflows": 1544,
+   "n": 19859.0,
+   "e": 7993.415038045038,
+   "r_company": 2.4844199763780748
+  },
+  "Severn Trent Water": {
+   "overflows": 2421,
+   "n": 31122.0,
+   "e": 13413.507507049488,
+   "r_company": 2.3201985001793
+  },
+  "South West Water": {
+   "overflows": 1353,
+   "n": 30666.0,
+   "e": 24051.239758574833,
+   "r_company": 1.2750278284123315
+  },
+  "Southern Water": {
+   "overflows": 941,
+   "n": 14038.0,
+   "e": 6469.990571358629,
+   "r_company": 2.1697094988273173
+  },
+  "Thames Water": {
+   "overflows": 578,
+   "n": 9042.0,
+   "e": 3480.0290349283255,
+   "r_company": 2.5982541838724136
+  },
+  "Wessex Water": {
+   "overflows": 1338,
+   "n": 20837.0,
+   "e": 11380.837575236023,
+   "r_company": 1.8308845778925786
+  },
+  "Yorkshire Water": {
+   "overflows": 2141,
+   "n": 30962.0,
+   "e": 15969.0911639451,
+   "r_company": 1.9388705144288851
+  }
+ },
+ "offset_quantiles": {
+  "off_c1_own": {
+   "0.05": -0.2809,
+   "0.25": -0.0984,
+   "0.5": -0.0299,
+   "0.75": 0.0595,
+   "0.95": 0.2997
+  },
+  "off_c2_neighbours": {
+   "0.05": -0.4727,
+   "0.25": -0.188,
+   "0.5": -0.0191,
+   "0.75": 0.1399,
+   "0.95": 0.4055
+  },
+  "off_ref_company": {
+   "0.05": 0.243,
+   "0.25": 0.6621,
+   "0.5": 0.8417,
+   "0.75": 0.8712,
+   "0.95": 0.91
+  },
+  "off_ref_pooled": {
+   "0.05": -0.1991,
+   "0.25": -0.037,
+   "0.5": 0.1076,
+   "0.75": 0.3815,
+   "0.95": 0.7679
+  }
+ },
+ "offset_bands_abs": {
+  "off_c1_own": {
+   "under_0.05": 3811,
+   "0.05_to_0.2": 5604,
+   "0.2_and_over": 2308
+  },
+  "off_c2_neighbours": {
+   "under_0.05": 1963,
+   "0.05_to_0.2": 4930,
+   "0.2_and_over": 4830
+  },
+  "off_ref_company": {
+   "under_0.05": 0,
+   "0.05_to_0.2": 0,
+   "0.2_and_over": 11723
+  },
+  "off_ref_pooled": {
+   "under_0.05": 2548,
+   "0.05_to_0.2": 3866,
+   "0.2_and_over": 5309
+  }
+ },
+ "offsets_csv": "OWN-RECORD-2026-12-offsets.csv",
+ "offsets_csv_sha256": "adee2ce25e464a0213c53e5c52e4c47cf83a9a38103be1d633f6502a91ffd956",
+ "run_seconds": 13
+}
