@@ -147,4 +147,43 @@ modified time of every file) are fingerprinted before and after the runs. No dow
 
 ## Dev results
 
-(Added after tuning, before the read.)
+Added 14 December 2026 after tuning, before the read. Seen rows only: development evidence. `production_deployed` is
+in-sample on these rows (it was fitted on them), so the fair comparison here is production refitted the same way.
+Every run is in [`docs/ml-combined/dev.json`](ml-combined/dev.json); `dev_tune.py` took 25 seconds.
+
+**Setting chosen:** tree depth 3, 100 trees, at least 30 rows a leaf, constraints on. No other setting tied (the next
+was 0.000145 behind). **Groups chosen:** P, S and W. With every group in, dropping L lowered the dev Brier from
+0.063834 to 0.063676; then dropping S (0.066037) or W (0.064024) raised it, so both stay.
+
+Pooled Brier for over 900, leaving one season out (2,153 rows, 219 over 900):
+
+| Figure | All | Lakes (1,210) | Rivers (943) |
+|---|---|---|---|
+| ml-combined-v1 (P, S, W) | 0.0637 | 0.0172 | 0.1233 |
+| Production refitted (same folds) | 0.0698 | 0.0163 | 0.1384 |
+| Production as deployed (in-sample) | 0.0623 | 0.0162 | 0.1214 |
+| Site's own rate | 0.0809 | 0.0158 | 0.1644 |
+| Month rate | 0.0929 | 0.0240 | 0.1813 |
+
+What each group adds to P alone (dev Brier, all rows): P alone 0.0663; with S 0.0640; with L 0.0652; with W 0.0660.
+
+**What dev says about the read, before it.** The model's dev gain is at rivers. At lakes it is slightly worse than
+production refitted (+0.0009) and the site's own rate (+0.0014). The held-out rows are 97.5% lakes. So on dev
+evidence the read is more likely to fail than pass. The procedure above was followed as written; it was not changed
+after seeing this.
+
+## Amendment 1, frozen before the read (14 December 2026, 21:30 UTC)
+
+The candidate is frozen: `scripts/backtest_bench/candidates/ml_combined_v1.py`, SHA-256
+`94d25fc41824bfdc8e5ac6481df1c1a5251b20cd8c99de0bbc7d1cd915f0bcf1`, commit `c4aa935a`. Setting and groups as
+"Dev results" chose them. No held-out outcome had been read when this was pushed. Nothing about the metric, the
+reference, the pass rule or what each outcome leads to has changed since the first push (`8ccafb89`); the one edit
+before any dev run was the last tie-break, recorded where it applies.
+
+`tests/test_ml_combined.py` (7 tests, synthetic rows) checks that rain after a window's end cannot change a feature,
+that a window under 90% covered is missing and never zero, that outcome and post-season columns cannot change a
+prediction, that a training row's site figures leave out its own season, and that one row's prediction does not depend
+on the other rows scored with it.
+
+`scripts/ml_combined/diagnose.py` breaks the result down by water type, water body, company, month and season band.
+It refuses to run until the ledger holds this candidate's read.
