@@ -1,0 +1,392 @@
+{
+ "rows": 2153,
+ "over_900": 219,
+ "split": "leave one season out, seen rows 2023-26 only",
+ "references": {
+  "production_deployed": {
+   "brier900": 0.062285,
+   "brier900_lake": 0.016195,
+   "brier900_river": 0.121424,
+   "by_season": {
+    "2023": 0.027824,
+    "2024": 0.082649,
+    "2025": 0.06268,
+    "2026": 0.059348
+   },
+   "note": "in-sample: deployed production was fitted on these rows"
+  },
+  "production_refit": {
+   "brier900": 0.069791,
+   "brier900_lake": 0.01631,
+   "brier900_river": 0.138415,
+   "by_season": {
+    "2023": 0.020033,
+    "2024": 0.102109,
+    "2025": 0.069042,
+    "2026": 0.063896
+   }
+  },
+  "month_rate": {
+   "brier900": 0.092935,
+   "brier900_lake": 0.024031,
+   "brier900_river": 0.181347,
+   "by_season": {
+    "2023": 0.034069,
+    "2024": 0.145387,
+    "2025": 0.087938,
+    "2026": 0.075563
+   }
+  },
+  "site_rate": {
+   "brier900": 0.080891,
+   "brier900_lake": 0.015835,
+   "brier900_river": 0.164366,
+   "by_season": {
+    "2023": 0.02398,
+    "2024": 0.118312,
+    "2025": 0.082139,
+    "2026": 0.071579
+   }
+  }
+ },
+ "grid": [
+  {
+   "config": {
+    "max_depth": 2,
+    "max_iter": 100,
+    "min_samples_leaf": 30,
+    "monotonic": true
+   },
+   "brier900": 0.064226,
+   "brier900_lake": 0.016982,
+   "brier900_river": 0.124848,
+   "by_season": {
+    "2023": 0.021601,
+    "2024": 0.09295,
+    "2025": 0.062782,
+    "2026": 0.058918
+   }
+  },
+  {
+   "config": {
+    "max_depth": 2,
+    "max_iter": 100,
+    "min_samples_leaf": 30,
+    "monotonic": false
+   },
+   "brier900": 0.064012,
+   "brier900_lake": 0.016814,
+   "brier900_river": 0.124574,
+   "by_season": {
+    "2023": 0.02139,
+    "2024": 0.092724,
+    "2025": 0.06309,
+    "2026": 0.058194
+   }
+  },
+  {
+   "config": {
+    "max_depth": 2,
+    "max_iter": 100,
+    "min_samples_leaf": 80,
+    "monotonic": true
+   },
+   "brier900": 0.064347,
+   "brier900_lake": 0.017034,
+   "brier900_river": 0.125056,
+   "by_season": {
+    "2023": 0.022285,
+    "2024": 0.09294,
+    "2025": 0.062596,
+    "2026": 0.05918
+   }
+  },
+  {
+   "config": {
+    "max_depth": 2,
+    "max_iter": 100,
+    "min_samples_leaf": 80,
+    "monotonic": false
+   },
+   "brier900": 0.06481,
+   "brier900_lake": 0.016942,
+   "brier900_river": 0.126232,
+   "by_season": {
+    "2023": 0.0224,
+    "2024": 0.094111,
+    "2025": 0.063546,
+    "2026": 0.058621
+   }
+  },
+  {
+   "config": {
+    "max_depth": 2,
+    "max_iter": 250,
+    "min_samples_leaf": 30,
+    "monotonic": true
+   },
+   "brier900": 0.064288,
+   "brier900_lake": 0.017767,
+   "brier900_river": 0.123982,
+   "by_season": {
+    "2023": 0.022411,
+    "2024": 0.091591,
+    "2025": 0.06389,
+    "2026": 0.05899
+   }
+  },
+  {
+   "config": {
+    "max_depth": 2,
+    "max_iter": 250,
+    "min_samples_leaf": 30,
+    "monotonic": false
+   },
+   "brier900": 0.064261,
+   "brier900_lake": 0.016878,
+   "brier900_river": 0.12506,
+   "by_season": {
+    "2023": 0.020566,
+    "2024": 0.093201,
+    "2025": 0.062939,
+    "2026": 0.059174
+   }
+  },
+  {
+   "config": {
+    "max_depth": 2,
+    "max_iter": 250,
+    "min_samples_leaf": 80,
+    "monotonic": true
+   },
+   "brier900": 0.064514,
+   "brier900_lake": 0.017837,
+   "brier900_river": 0.124406,
+   "by_season": {
+    "2023": 0.024362,
+    "2024": 0.090316,
+    "2025": 0.064541,
+    "2026": 0.059408
+   }
+  },
+  {
+   "config": {
+    "max_depth": 2,
+    "max_iter": 250,
+    "min_samples_leaf": 80,
+    "monotonic": false
+   },
+   "brier900": 0.065023,
+   "brier900_lake": 0.016915,
+   "brier900_river": 0.126753,
+   "by_season": {
+    "2023": 0.022141,
+    "2024": 0.094666,
+    "2025": 0.064588,
+    "2026": 0.057906
+   }
+  },
+  {
+   "config": {
+    "max_depth": 3,
+    "max_iter": 100,
+    "min_samples_leaf": 30,
+    "monotonic": true
+   },
+   "brier900": 0.063834,
+   "brier900_lake": 0.017184,
+   "brier900_river": 0.123691,
+   "by_season": {
+    "2023": 0.022455,
+    "2024": 0.091286,
+    "2025": 0.063505,
+    "2026": 0.058048
+   }
+  },
+  {
+   "config": {
+    "max_depth": 3,
+    "max_iter": 100,
+    "min_samples_leaf": 30,
+    "monotonic": false
+   },
+   "brier900": 0.064262,
+   "brier900_lake": 0.016838,
+   "brier900_river": 0.125114,
+   "by_season": {
+    "2023": 0.0205,
+    "2024": 0.094245,
+    "2025": 0.062632,
+    "2026": 0.058458
+   }
+  },
+  {
+   "config": {
+    "max_depth": 3,
+    "max_iter": 100,
+    "min_samples_leaf": 80,
+    "monotonic": true
+   },
+   "brier900": 0.063979,
+   "brier900_lake": 0.017393,
+   "brier900_river": 0.123756,
+   "by_season": {
+    "2023": 0.02354,
+    "2024": 0.092314,
+    "2025": 0.062161,
+    "2026": 0.058285
+   }
+  },
+  {
+   "config": {
+    "max_depth": 3,
+    "max_iter": 100,
+    "min_samples_leaf": 80,
+    "monotonic": false
+   },
+   "brier900": 0.064366,
+   "brier900_lake": 0.016936,
+   "brier900_river": 0.125224,
+   "by_season": {
+    "2023": 0.023901,
+    "2024": 0.092554,
+    "2025": 0.063183,
+    "2026": 0.058199
+   }
+  },
+  {
+   "config": {
+    "max_depth": 3,
+    "max_iter": 250,
+    "min_samples_leaf": 30,
+    "monotonic": true
+   },
+   "brier900": 0.065111,
+   "brier900_lake": 0.018149,
+   "brier900_river": 0.12537,
+   "by_season": {
+    "2023": 0.023513,
+    "2024": 0.08954,
+    "2025": 0.068021,
+    "2026": 0.059293
+   }
+  },
+  {
+   "config": {
+    "max_depth": 3,
+    "max_iter": 250,
+    "min_samples_leaf": 30,
+    "monotonic": false
+   },
+   "brier900": 0.065822,
+   "brier900_lake": 0.016726,
+   "brier900_river": 0.12882,
+   "by_season": {
+    "2023": 0.020173,
+    "2024": 0.096049,
+    "2025": 0.065257,
+    "2026": 0.059703
+   }
+  },
+  {
+   "config": {
+    "max_depth": 3,
+    "max_iter": 250,
+    "min_samples_leaf": 80,
+    "monotonic": true
+   },
+   "brier900": 0.064908,
+   "brier900_lake": 0.018272,
+   "brier900_river": 0.124747,
+   "by_season": {
+    "2023": 0.024959,
+    "2024": 0.089458,
+    "2025": 0.065888,
+    "2026": 0.060019
+   }
+  },
+  {
+   "config": {
+    "max_depth": 3,
+    "max_iter": 250,
+    "min_samples_leaf": 80,
+    "monotonic": false
+   },
+   "brier900": 0.066051,
+   "brier900_lake": 0.016898,
+   "brier900_river": 0.129121,
+   "by_season": {
+    "2023": 0.023064,
+    "2024": 0.095949,
+    "2025": 0.064731,
+    "2026": 0.059614
+   }
+  }
+ ],
+ "grid_best_brier900": 0.063834,
+ "grid_tied": [
+  {
+   "max_depth": 3,
+   "max_iter": 100,
+   "min_samples_leaf": 30,
+   "monotonic": true
+  }
+ ],
+ "chosen_config": {
+  "max_depth": 3,
+  "max_iter": 100,
+  "min_samples_leaf": 30,
+  "monotonic": true
+ },
+ "group_steps": [
+  {
+   "groups": [
+    "P",
+    "S",
+    "L",
+    "W"
+   ],
+   "brier900": 0.063834,
+   "drop_one": {
+    "S": 0.065471,
+    "L": 0.063676,
+    "W": 0.064041
+   }
+  },
+  {
+   "groups": [
+    "P",
+    "S",
+    "W"
+   ],
+   "brier900": 0.063676,
+   "drop_one": {
+    "S": 0.066037,
+    "W": 0.064024
+   }
+  }
+ ],
+ "chosen_groups": [
+  "P",
+  "S",
+  "W"
+ ],
+ "chosen": {
+  "brier900": 0.063676,
+  "brier900_lake": 0.017237,
+  "brier900_river": 0.123265,
+  "by_season": {
+   "2023": 0.022107,
+   "2024": 0.091286,
+   "2025": 0.063891,
+   "2026": 0.057289
+  }
+ },
+ "each_group_with_P": {
+  "S": 0.064024,
+  "L": 0.065227,
+  "W": 0.066037
+ },
+ "P_only": 0.066298,
+ "seconds": 22.3
+}

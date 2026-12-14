@@ -305,3 +305,84 @@ test('an empty Saved page shows the journal once a swim exists, or once asked; w
   const h = j.journalSection([{ key: 'k1', id: 'stour-dedham', name: 'River Stour, Dedham', date: TODAY, time: '07:00', note: '', photos: 0 }]);
   for (const id of ['jn-export', 'jn-import', 'jn-clear', 'jn-file']) assert.ok(h.includes(`id="${id}"`), id);
 });
+
+// 14 December 2026: the water as the page shows it, a spreadsheet of the swims, and the signal a kept swim sends.
+test('the water as the redesign shows it: measured or estimated, said which, and kept through a reload', () => {
+  try {
+    global.journalWaterShown = () => ({ c: 7.2, est: true });
+    const est = j.journalSeen(spot({ water_temp: undefined }), TODAY, TODAY, ISSUED, LATER);
+    assert.deepEqual(est.temp, { c: 7.2, est: true });
+    assert.ok(j.journalSeenWords(est).includes('water about 7°C, estimated'));
+    global.journalWaterShown = () => ({ c: 14.9, est: false });
+    const measured = j.journalSeen(spot(), TODAY, TODAY, ISSUED, LATER);
+    assert.deepEqual(measured.temp, { c: 14.9 });
+    assert.ok(j.journalSeenWords(measured).includes('water 15°C'));
+    global.journalWaterShown = () => null;
+    assert.equal(j.journalSeen(spot(), TODAY, TODAY, ISSUED, LATER).temp, null, 'no figure on the page: none kept, whatever the file holds');
+  } finally { delete global.journalWaterShown; }
+  // Without the page's name (the earlier page): the measured river figure, as before.
+  assert.deepEqual(j.journalSeen(spot(), TODAY, TODAY, ISSUED, LATER).temp, { c: 14.9 });
+  const read = temp => j.journalEntries([{ id: 'a', date: TODAY, seen: { head: 'Low risk', temp } }])[0].seen.temp;
+  assert.deepEqual(read({ c: 7.2, est: true }), { c: 7.2, est: true });
+  assert.deepEqual(read({ c: 7.2, est: 'yes' }), { c: 7.2 }, 'only true marks an estimate');
+});
+
+test('the redesign tells the journal the water its tile shows today, and nothing for a later day or yesterday', () => {
+  const vm = require('node:vm');
+  const app = fs.readFileSync(path.join(__dirname, '../src/dipcast/site/preview/app.js'), 'utf8');
+  const fn = app.slice(app.indexOf('function journalWaterShown'), app.indexOf('\n}\n', app.indexOf('function journalWaterShown')) + 3);
+  const shown = (t, s) => JSON.parse(vm.runInNewContext(`${fn}; JSON.stringify(journalWaterShown(s, '${TODAY}'))`, { P: { waterTemp: () => t }, now: () => 0, s, JSON }));
+  const s = { water_temp: { temp_c: 9.4 }, water_temp_est: { temp_c: 8 } };
+  assert.deepEqual(shown({ value: '9.4 °C', note: 'Measured at Langham, 2 hours ago.' }, s), { c: 9.4, est: false });
+  assert.deepEqual(shown({ value: 'About 8 °C', note: 'A provisional estimate, not yet checked in these months.' }, s), { c: 8, est: true });
+  assert.equal(shown({ value: 'About 8 °C', ahead: true, note: '' }, s), null);
+  assert.equal(shown({ value: 'About 8 °C, estimated for Sunday', dated: '2026-10-03', note: '' }, s), null);
+  assert.equal(shown(null, s), null);
+});
+
+// A cell of the spreadsheet's text, read back as a spreadsheet would: quoted, "" for a quote.
+const csvRows = csv => csv.replace(/^﻿/, '').split('\r\n').filter(Boolean)
+  .map(line => [...line.matchAll(/"((?:[^"]|"")*)"(?:,|$)/g)].map(m => m[1].replace(/""/g, '"')));
+
+test('the spreadsheet: a row a swim, oldest first, what SwimSignal said with its figures, and the note kept as text', () => {
+  const swims = j.journalEntries([
+    { id: 'stour-dedham', name: 'River Stour, Dedham', key: 'k-0001', date: TODAY, time: '17:00', minutes: 25, photos: 2, at: '2026-10-04T16:05:00.000Z',
+      note: '=HYPERLINK("x") "cold", lovely', seen: j.journalSeen(spot(), TODAY, TODAY, ISSUED, LATER) },
+    { id: 'wharfe-burnsall', date: '2026-09-30', level: 'moderate' },   // the one-tap log's
+    { id: 'gone-place', name: 'Old place', key: 'k-0002', date: '2026-10-01', note: '-5 on the bank, @ dawn', at: '2026-10-01T08:00:00.000Z' },
+  ]);
+  const csv = j.journalCsv(swims, new Map([['stour-dedham', { id: 'stour-dedham', name: 'Stour at Dedham' }]]));
+  assert.ok(csv.startsWith('﻿"Date","Time","Place","Place id"') && csv.endsWith('\r\n'));
+  const [head, ...rows] = csvRows(csv);
+  assert.deepEqual(head, j.JOURNAL_CSV_HEAD);
+  for (const r of rows) assert.equal(r.length, head.length);
+  const col = (r, name) => r[head.indexOf(name)];
+  assert.deepEqual(rows.map(r => r[0]), ['2026-09-30', '2026-10-01', TODAY], 'oldest first');
+  const [tap, gone, kept] = rows;
+  assert.equal(col(tap, 'SwimSignal said'), 'Moderate risk');
+  assert.equal(col(tap, 'Place'), 'wharfe-burnsall', 'no name kept: the id');
+  assert.equal(col(gone, 'Place'), 'Old place');
+  assert.equal(col(gone, 'SwimSignal said'), '', 'no forecast kept: an empty cell, not a level');
+  assert.equal(col(gone, 'Note'), "'-5 on the bank, @ dawn", 'a note a spreadsheet would run as a formula stays text');
+  assert.deepEqual(
+    ['Place', 'Place id', 'Time', 'Minutes in the water', 'SwimSignal said', 'Forecast issued', 'Rain in the last two days (mm)', 'Overflows upstream',
+      'Overflows reporting live', 'Overflows discharging', 'River level (m)', 'Water temperature (°C)', 'Water temperature was', 'Photos', 'Note'].map(n => col(kept, n)),
+    ['Stour at Dedham', 'stour-dedham', '17:00', '25', 'Low risk', ISSUED, '0', '21', '21', '0', '0.197', '14.9', 'measured', '2', `'=HYPERLINK("x") "cold", lovely`]);
+  assert.doesNotMatch(csv, /\bsafe\b|\bclean\b|harm/i, 'no word that reads as a verdict on the swim');
+  assert.equal(csvRows(j.journalCsv([])).length, 1, 'no swims: the heading row alone');
+});
+
+test('Save as a spreadsheet sits beside Save a copy, and only once there are swims', () => {
+  const h = j.journalSection([{ key: 'k1', id: 'stour-dedham', name: 'River Stour, Dedham', date: TODAY, time: '07:00', note: '', photos: 0 }]);
+  const at = s => h.indexOf(s);
+  assert.ok(at('id="jn-export"') < at('id="jn-csv"') && at('id="jn-csv"') < at('id="jn-import"'));
+  assert.match(h, /id="jn-csv">Save as a spreadsheet<\/button>/);
+  assert.match(h, /The spreadsheet is a CSV file of the swims and notes, without photos, for any spreadsheet app\./);
+  const none = j.journalSection([]);
+  assert.ok(!none.includes('jn-csv') && !none.includes('spreadsheet'));
+  // Made on the device: the file is built in the page and handed to the browser, as the copy is.
+  const src = fs.readFileSync(path.join(__dirname, '../src/dipcast/site/journal.js'), 'utf8');
+  const save = src.slice(src.indexOf('async function journalSaveCsv'), src.indexOf('// Add swims from a copy'));
+  assert.match(save, /new File\(\[journalCsv\(list, jnSpots\(\)\)\], name, \{ type: 'text\/csv' \}\)/);
+  assert.match(save, /await jnDeliver\(file\)/);
+});

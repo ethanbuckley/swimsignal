@@ -20,6 +20,13 @@ const Embed = (() => {
     : typeof eaTodayAct === 'function' ? eaTodayAct : () => 'Read the official notice above first.';
   const restricts = typeof module === 'object' && module.exports ? require('./eatoday.js').eaTodayRestricts
     : typeof eaTodayRestricts === 'function' ? eaTodayRestricts : () => false;
+  // The water temperature's figure and words, as a place's page gives them (preview/model.js, waterTemp), which
+  // embed.html loads before this file. model.js reads levels.js's and eatoday.js's names as globals, as they are in the
+  // page. In Node it is loaded only where a test has put them there (site_embed.test.cjs): this file never changes
+  // globalThis itself, which other tests' pages read; without them the card has no temperature line.
+  const PV = typeof module === 'object' && module.exports
+    ? (typeof globalThis.today === 'function' ? require('./preview/model.js') : null)
+    : typeof window === 'object' && window.PV ? window.PV : null;
   const PAGE_ID = /^[A-Za-z0-9_-]+$/;   // the page and build_site.py use the same rule
   const STALE_MIN = 8 * 60;   // the app's "Stale" notice waits as long (index.html, STALE_MIN)
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -45,14 +52,15 @@ const Embed = (() => {
   // wherever it is shown; the spot's page has it in the line over the name (its notes).
   const OSM = `Location © ${out('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors')} (ODbL 1.0). `;
 
-  // The five days as the spot's page shows them, a row each: the day, its level and a bar. The bar
+  // The five days as the spot's page shows them, a row each: the day, its level with its noun ("High risk", never a
+  // bare "High": a level word always says what it is a level of) and a bar. The bar
   // fills the day's band, one quarter for low to four for very high. The spot's page also places a
   // day within its band (levelPlace in index.html); the card leaves that out rather than keep a
   // second copy of the rule.
   const DAYS_SAID = ['', 'day', 'two days', 'three days', 'four days', 'five days'];
   const rows = s => s.days.slice(0, 5).map(x => {
     const lv = R.risk(s, x).level;
-    return `<li class="drow ${lv ? tone(lv) : 'na'}"><span class="d">${shortDay(x.date)}</span><span class="l">${lv ? cap(lv) : 'No data'}</span>`
+    return `<li class="drow ${lv ? tone(lv) : 'na'}"><span class="d">${shortDay(x.date)}</span><span class="l">${lv ? `${cap(lv)} risk` : 'No data'}</span>`
       + `<span class="dbar" aria-hidden="true"><i style="width:${lv ? (R.rank(lv) + 1) * 25 : 0}%"></i></span></li>`;
   }).join('');
 
@@ -74,9 +82,22 @@ const Embed = (() => {
     return said.length ? `<p class="act">${said.join(' ')}</p>` : '';
   };
 
+  // Today's water temperature, as the place's page shows it (figure and how sure). Where the page shows no figure, the
+  // card says there is none rather than leave the line out, so its absence is not read as an oversight or as warm
+  // water. The cold-water line the place's page adds under 15 °C is left to that page, one link away: at 87 px on a
+  // 320 px card it was the largest single addition (docs/DESIGN.md, "The widget and its page"). Nothing at all if
+  // model.js did not load.
+  const water = (s, now) => {
+    if (!PV || typeof PV.waterTemp !== 'function') return '';
+    const t = PV.waterTemp(s, R.today(), now);
+    if (!t) return '<p class="wt">Water temperature: no figure for this place today.</p>';
+    return `<p class="wt">Water temperature: <b>${esc(t.value)}</b>. ${esc(t.note)}</p>`;
+  };
+
   // The card's HTML for spot s from spots.json (data); now is a time in ms, for the age. offline: the
   // live sign (screen, below) could not fetch a newer forecast, so its age is not the build's fault.
-  function card(s, data, now = Date.now(), { offline = false } = {}) {
+  // temp: the water temperature line, left off the live sign, whose two columns have no place for it.
+  function card(s, data, now = Date.now(), { offline = false, temp = true } = {}) {
     // The reader's day, as the site's pages take it (levels.js, readerDay and fromDay): with the build's date, a card or
     // a venue's screen between midnight and the next build called yesterday "Today" and gave its level (11 Dec 2026).
     const built = String(data.generated_at).slice(0, 10), day = R.readerDay(data.generated_at, now);
@@ -95,7 +116,7 @@ const Embed = (() => {
     // While a reviewed notice shows, it comes first, in place of the level's line (eatoday.js, eaTodayAct).
     h += `<p class="act">${esc(o ? act(s) : R.levelAction(s))}</p>` + gaps(s);   // what to do, as under the spot page's answer
     if (R.daily(s) && s.days.length) h += `<h2 class="lab" id="days-h">Pollution risk, next ${DAYS_SAID[Math.min(5, s.days.length)]}</h2><ul class="drows" aria-labelledby="days-h">${rows(s)}</ul>`;
-    return h + `<p class="check">${check()}</p>`
+    return h + (temp ? water(s, now) : '') + `<p class="check">${check()}</p>`
       + `<p class="foot">Issued ${esc(issued)}, ${ago(age)} ago · ${out(page, 'Full forecast on SwimSignal', 'back')}</p>`
       + `<p class="credit">${s.source === 'openstreetmap' ? OSM : ''}${CREDIT}</p>`;
   }
@@ -145,7 +166,7 @@ const Embed = (() => {
     const draw = () => {
       const s = data && (data.spots || []).find(x => x.id === id);
       if (s) document.title = `${s.name}: live sign · SwimSignal`;
-      el.innerHTML = !id ? missing(null) : s ? card(s, data, Date.now(), { offline: !!failedAt }) + screenParts(s, location.href, checked, failedAt)
+      el.innerHTML = !id ? missing(null) : s ? card(s, data, Date.now(), { offline: !!failedAt, temp: false }) + screenParts(s, location.href, checked, failedAt)
         : data ? missing(id) : failed() + `<p class="status">Could not reach SwimSignal at ${clock(failedAt)}. Trying again every ${REFRESH_MIN} minutes.</p>`;
       fit(el);
     };
@@ -157,10 +178,42 @@ const Embed = (() => {
     setInterval(draw, 60e3);
   }
 
+  // ---------------------------------------------------------------- counting, off unless the build turns it on
+  // One count each time a card is shown on another site, with which place, so SwimSignal can tell whether the card is
+  // used and where (actions/, the Worker's "embed"). On only when the build put the counter's address in
+  // <meta name="swimsignal-actions"> on this page (DIPCAST_EMBED_COUNT, scripts/build_site.py). Not counted: the live
+  // sign (a screen, not a web page), the builder's own preview (&preview), a frame on SwimSignal itself, or where the
+  // reader's browser has objected (SwimSignal's "Don't count my visits", Global Privacy Control, Do Not Track). The
+  // request holds the action's name and the place's id, nothing else; it never throws and never waits.
+  function countable(q, loc, ref, nav, stored) {
+    if (q.has('screen') || q.has('preview')) return false;
+    if (stored === 'off' || nav.globalPrivacyControl === true || nav.doNotTrack === '1') return false;
+    try { if (ref && new URL(ref).origin === loc.origin) return false; } catch (e) { /* no referrer to read */ }
+    return true;
+  }
+  function countShown(id) {
+    const meta = document.querySelector('meta[name="swimsignal-actions"]'), url = meta && meta.content;
+    if (!url || !PAGE_ID.test(id)) return;
+    let stored = null; try { stored = localStorage.getItem('dipcast.count'); } catch (e) { /* storage blocked in a frame */ }
+    if (!countable(new URLSearchParams(location.search), location, document.referrer, navigator, stored)) return;
+    const body = JSON.stringify({ event: 'embed', spot_id: id });
+    try { if (navigator.sendBeacon && navigator.sendBeacon(url, body)) return; } catch (e) { /* try fetch */ }
+    try { fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(() => {}); } catch (e) { /* not counted */ }
+  }
+
+  // &theme=auto follows the reader's device while the card is open; embed.html set the first theme before drawing.
+  function followTheme() {
+    if (new URLSearchParams(location.search).get('theme') !== 'auto' || !window.matchMedia) return;
+    const m = matchMedia('(prefers-color-scheme: dark)');
+    const set = () => document.documentElement.classList.toggle('dark', m.matches);
+    if (m.addEventListener) m.addEventListener('change', set);
+  }
+
   // In the page: read the id from the address, fetch the forecast and fill the card, or start the live sign.
   async function start(el) {
     const q = new URLSearchParams(location.search), id = q.get('spot');
     if (q.has('screen')) return screen(el, id);
+    followTheme();
     if (!id) { el.innerHTML = missing(null); return; }
     let data;
     try { data = await load(); } catch (e) { el.innerHTML = failed(); return; }
@@ -168,9 +221,10 @@ const Embed = (() => {
     if (!s) { el.innerHTML = missing(id); return; }
     document.title = `${s.name}: sewage spill risk for swimming · SwimSignal`;
     el.innerHTML = card(s, data);
+    countShown(id);
   }
 
-  return { card, missing, failed, screenParts, start, STALE_MIN, REFRESH_MIN, CREDIT, OSM };
+  return { card, missing, failed, screenParts, start, countable, STALE_MIN, REFRESH_MIN, CREDIT, OSM };
 })();
 
 if (typeof module === 'object' && module.exports) module.exports = Embed;

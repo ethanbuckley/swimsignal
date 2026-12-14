@@ -91,6 +91,11 @@ function countAction(event, spotId) {
   try { if (navigator.sendBeacon && navigator.sendBeacon(ACTIONS_URL, body)) return; } catch (e) { /* try fetch */ }
   try { fetch(ACTIONS_URL, { method: 'POST', body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(() => {}); } catch (e) { /* not counted */ }
 }
+// A swim kept in the journal (keptswim): off until the action counter's Worker takes the name. The Worker answers 400
+// to a name it does not know, so the switch and the privacy notice's list change together, after the Worker is deployed
+// (actions/README.md, "A swim kept: switched off"; actions/patches/count-kept-swims.patch). The count is the name alone:
+// no place, no day, no level, no note (tests/site_preview_action_counts.test.cjs).
+const COUNT_KEPT_SWIMS = false;
 // A listed place, not a point tapped on the map: only these were counted as a spot's page on the earlier page.
 const listed = id => !!(DATA && id && DATA.spots.some(p => p.id === id));
 let planCounted = '';   // where the last plan counted started from: a new day or distance is the same plan
@@ -536,7 +541,9 @@ function alertsHtml() {
   // Email (DATA.email, DIPCAST_EMAIL_URL) is offered beside push, for browsers that cannot take push, as on the earlier
   // app (index.html, alertsCard), word for word; ported 1 Dec 2026. Email sends no alert for official advice.
   const what = `${push && email ? 'A notification or an email' : push ? 'A notification' : 'An email'} when one of your saved spots reaches high or very high risk, at most once a day for each.`
-    + (push && push.advice ? ` ${email ? 'A notification also' : 'Another'} when official advice is newly shown at one of them, also at most once a day for each.` : '');
+    + (push && push.advice ? ` ${email ? 'A notification also' : 'Another'} when official advice is newly shown at one of them, also at most once a day for each.` : '')
+    // Days that suit you (lists.js, suitAlert), once the build turns it on.
+    + (push && push.suits === true ? ' And, where you set it on a saved place\'s page, one when a coming day there matches what suits you.' : '');
   return `<section class="alerts" id="alerts" aria-labelledby="alerts-h"><h2 id="alerts-h">Alerts</h2><p class="face">${alertsFig(push)}<span class="say">${what}</span></p>${push ? pushAlertsHtml(push, !!email) : ''}${email ? emailAlertsHtml(!!push) : ''}</section>`;
 }
 // Whether alerts are on in this browser, as the section's figure (docs/DESIGN.md, "Every tile leads with a figure",
@@ -551,7 +558,7 @@ function alertsFig(push) {
 }
 function pushAlertsHtml(push, email) {
   const A = window.PVAlerts, w = A.where, can = A.can(), orEmail = email ? ' Or have them by email.' : '';
-  const sends = 'Turning alerts on sends your browser\'s push address and the list of your saved spots, and nothing else about you, to SwimSignal\'s alert service. Ticking the weekly note adds only that you want it. ' + (push.clears === true ? 'Asking, on a spot\'s page, to hear when it is back to low risk adds only that spot. ' : '') + 'Alerts reach you through your browser maker\'s push service (Google, Apple, Mozilla or Microsoft), encrypted so it cannot read them. '
+  const sends = 'Turning alerts on sends your browser\'s push address and the list of your saved spots, and nothing else about you, to SwimSignal\'s alert service. Ticking the weekly note adds only that you want it. ' + (push.clears === true ? 'Asking, on a spot\'s page, to hear when it is back to low risk adds only that spot. ' : '') + (push.suits === true ? 'Setting, on a saved place\'s page, the days that suit you adds only those choices. ' : '') + 'Alerts reach you through your browser maker\'s push service (Google, Apple, Mozilla or Microsoft), encrypted so it cannot read them. '
     + 'You can turn them off here at any time, which deletes what the alert service holds. An alert can be late or not come at all, so no alert does not mean the water is clean. <a href="privacy.html">Privacy notice</a>.';
   const body = can === 'offline' ? '<p class="meta">Alerts need the offline copy, which is turned off in this browser. <a href="' + (PREVIEW ? classic('#your-data') : '#your-data') + '" data-do="to-data">Turn it back on</a> to use them.</p>'
     : can === 'blocked' ? `<p class="meta" id="alerts-blocked" tabindex="-1">Notifications are blocked for this site in your browser settings, so alerts cannot be turned on. ${esc(unblockHow(w))}${orEmail}</p>`
@@ -1113,6 +1120,38 @@ async function mountClear(s) {
   };
   paint();
 }
+// At a saved place with a daily forecast, once the build turns it on (DATA.push.suits, DIPCAST_PUSH_SUITS): the days that
+// suit you (docs/DESIGN.md, "Days that suit you"; the Worker's suits.js). Under the place's other alert, over "Plan a
+// swim here". The words, the form and what is kept are lists.js's (suitAlert, keptSuits, withSuit, sendSuits).
+const suitMem = { list: null, editing: null };   // the list as last sent, where this browser cannot keep it; the place being edited
+async function mountSuits(s) {
+  const el = document.getElementById('suit-line'); if (!el || !s || s.unlisted || !DATA.push || DATA.push.suits !== true) return;
+  if (!savedIds().includes(s.id) || !daily(s) || typeof outingPushState !== 'function' || typeof suitAlert !== 'function') return;
+  const st = await outingPushState();
+  if (!el.isConnected || !route || route.id !== s.id) return;   // the page moved on meanwhile
+  const endpoint = st.sub && st.sub.endpoint, msg = document.getElementById('suit-msg');
+  const read = () => suitMem.list || (() => { try { return keptSuits(localStorage.getItem(SUITS_KEY), endpoint); } catch (e) { return []; } })();
+  const water = s.kind === 'river' && !!s.water_temp_days && Array.isArray(s.water_temp_days.days) && s.water_temp_days.days.length > 0;
+  const paint = () => {
+    const list = read(), pick = list.find(p => p.spot === s.id) || null, editing = suitMem.editing === s.id;
+    el.innerHTML = suitAlert({ state: st.state, pick, editing, water, full: !pick && list.length >= SUITS_MAX, saved: link({ view: 'saved' }) + '#alerts' });
+    el.querySelectorAll('[data-suit]').forEach(b => b.addEventListener('click', async () => {
+      const act = b.dataset.suit; msg.textContent = '';
+      if (act === 'edit' || act === 'cancel') { suitMem.editing = act === 'edit' ? s.id : null; paint();
+        const f = el.querySelector(act === 'edit' ? 'select' : '[data-suit]'); if (f) f.focus({ preventScroll: true }); return; }
+      const next = withSuit(read(), s.id, act === 'save' ? suitPicked(el) : null);
+      b.disabled = true;
+      try {
+        await sendSuits(DATA.push.url, st.sub, next); suitMem.list = next; suitMem.editing = null;
+        try { localStorage.setItem(SUITS_KEY, JSON.stringify({ endpoint, suits: next })); } catch (e) { /* kept in memory for the page */ }
+        paint();   // not counted: the action counter (actions/) takes a fixed list of events, and this is not on it yet
+        msg.textContent = act === 'save' ? 'Alert on. You will get a message when a coming day here matches.' : 'This alert is off.';
+        const again = el.querySelector('[data-suit]'); if (again) again.focus({ preventScroll: true });
+      } catch (e) { b.disabled = false; msg.textContent = `Could not change this alert: ${e.message}.`; }
+    }));
+  };
+  paint();
+}
 // ------------------------------------------------------------------------------------------------ one place
 const placeDay = s => { const ds = P.dates(DATA); return ds.includes(route.day) ? route.day : ds[0] || today(); };
 function kindLine(s) {
@@ -1188,9 +1227,12 @@ function flowHtml(s) {
 // phone; under the photo on a wide screen, where they describe the place as the photo does.
 function condsHtml(s, day) {
   const a = P.answer(s, day, DATA, now());
-  if (!a.conditions.length && !a.shore) return '';
+  if (!a.conditions.length && !a.shore && !a.lakeSat) return '';
   return `<section class="condbox" aria-label="Conditions ${esc(dayWord(day))}"><h2 class="conds-h">Conditions ${esc(dayWord(day))}</h2>`
     + (a.conditions.length ? `<dl class="conds">${a.conditions.map(c => `<div><dt>${esc(c.k)}</dt><dd>${esc(c.v)}${c.note ? `<span>${esc(c.note)}</span>` : ''}</dd></div>`).join('')}</dl>` : '')
+    // A dated Landsat reading of the lake's surface, behind DIPCAST_LAKE_SAT (model.js, lakeSatSaid): its own line, as
+    // the shore's is, and never part of the water figure.
+    + (a.lakeSat ? `<p class="shore sat"><b>Satellite reading.</b> ${esc(a.lakeSat)}</p>` : '')
     + (a.shore ? `<p class="shore"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '')
     // Under the water figure when it is below 15 °C: the RNLI's advice, cited (model.js, coldSaid).
     + (a.cold ? `<p class="shore cold"><b>Cold water.</b> ${esc(a.cold)} <a href="${esc(P.COLD_URL)}">RNLI: cold water shock</a></p>` : '') + '</section>';
@@ -1659,12 +1701,22 @@ function accessHtml(s) {
     <p class="meta">${ACCESS_CAVEAT}</p>
     <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
 }
-// Your swims: how many this device has logged here, and the last. Read from the journal each time it is drawn.
+// Your swims: how many this device has logged here, and the last. Read from the journal each time it is drawn. With
+// any logged, a link to the whole journal on Saved (14 December 2026), so a swimmer finds the log from where they log.
 function swimsSaid(s) {
   const mine = (typeof journalNow === 'function' ? journalNow() : []).filter(e => e.id === s.id).sort((a, b) => b.date.localeCompare(a.date));
   return `<span class="fig${mine.length ? '' : ' words'}">${mine.length ? `${mine.length}<small>${mine.length === 1 ? 'swim' : 'swims'} logged</small>` : 'None logged here yet'}</span>`
-    + `<span class="say">${mine.length ? `The last on ${esc(P.shortDate(mine[0].date))}. ` : ''}Kept on this device only.</span>`;
+    + `<span class="say">${mine.length ? `The last on ${esc(P.shortDate(mine[0].date))}. <a href="${esc(link({ view: 'saved' }))}#journal">Your swim journal</a> is on Saved, kept on this device only.` : 'Kept on this device only.'}</span>`;
 }
+// The water temperature this page shows today, for the journal to keep with a swim (journal.js, journalSeen): the
+// figure, and whether it was measured or estimated, as the Water temperature tile says it (model.js, waterTemp). Not a
+// later day's, nor the last build's figure for yesterday shown after midnight: those are not the water of the swim.
+function journalWaterShown(s, iso) {
+  const t = P.waterTemp(s, iso, now()); if (!t || t.ahead || t.dated) return null;
+  const measured = /^Measured/.test(t.note), c = measured ? (s.water_temp || {}).temp_c : (s.water_temp_est || {}).temp_c;
+  return typeof c === 'number' ? { c, est: !measured } : null;
+}
+window.journalWaterShown = journalWaterShown;   // journal.js asks for it by this name, outside this file's closure
 // From swimmers: the share who would swim here again once three have reviewed it, as the reviews tile has it
 // (reviews.js), else how many reviews; and the notes on a visit still current. Until the list is read, it says so.
 let swimRead = false;
@@ -1696,7 +1748,7 @@ function placeHtml() {
       <div class="head"><h1 id="title" tabindex="-1">${esc(s.name)}</h1><p class="kind">${esc(kindLine(s))}</p><p class="meta" id="tool-said" role="status"></p></div>
       <div class="first">${stale()}${missed}${officialHtml(o)}
         <i class="tabs-top" aria-hidden="true"></i>${dayTabsHtml(P.dayTabs(s, DATA), day, 'Day', d => link({ id: s.id, day: d }))}
-        ${answerHtml(s, day)}${s.unlisted ? '' : '<div class="clear-line" id="clear-line"></div><p class="meta clear-msg" id="clear-msg" role="status"></p>'}${canPlanHere(s) || !s.unlisted ? `<p class="planhere">${canPlanHere(s) ? `<a class="btn" href="${esc(planHereLink(s, day))}" data-plan-new>${esc(planHereWords())}</a>` : ''}${
+        ${answerHtml(s, day)}${s.unlisted ? '' : '<div class="clear-line" id="clear-line"></div><p class="meta clear-msg" id="clear-msg" role="status"></p><div class="clear-line suit-line" id="suit-line"></div><p class="meta clear-msg" id="suit-msg" role="status"></p>'}${canPlanHere(s) || !s.unlisted ? `<p class="planhere">${canPlanHere(s) ? `<a class="btn" href="${esc(planHereLink(s, day))}" data-plan-new>${esc(planHereWords())}</a>` : ''}${
           s.unlisted ? '' : `<button type="button" class="btn" data-do="share-picture">Share as a picture</button><button type="button" class="btn" data-do="chat-text">${chatShares() ? 'Share as text' : 'Copy as text'}</button>${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}`}</p>${
           s.unlisted ? '' : '<p class="meta chat-said" id="chat-said" role="status"></p>'}` : ''}</div>
       ${condsHtml(s, day)}
@@ -1782,6 +1834,8 @@ function mountLog(s) {
   slot.replaceWith(el); jlog = { id: s.id, el };
   journalLogBind(s, DATA.generated_at);
   el.querySelector('#swam').addEventListener('click', () => countAction('logswim'));
+  // A swim kept (journal.js says so with a bare event): counted only while the switch is on (COUNT_KEPT_SWIMS).
+  el.querySelector('#swam').addEventListener('jn-kept', () => { if (COUNT_KEPT_SWIMS) countAction('keptswim'); });
   // A swim kept: the journal says so under the button, and the count above it is drawn again.
   new MutationObserver(() => { const f = document.getElementById('swims-said'); if (f) f.innerHTML = swimsSaid(s); })
     .observe(el.querySelector('#swam-msg'), { childList: true });
@@ -1939,7 +1993,7 @@ function draw(opts = {}) {
     else if (route.view === 'saved' && homeDay() === today() && !readShared(location.hash, dates())) lookedAt(shownList(LISTS).spots.map(spotOf).filter(Boolean), DATA.generated_at, saved); }
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
-    mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
+    mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
   unfold(app.querySelector('section.sec[data-sec].open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); } else jsaved = null;
   if (route.view === 'plan') mountOuting();

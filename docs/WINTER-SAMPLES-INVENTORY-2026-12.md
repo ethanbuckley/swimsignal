@@ -49,6 +49,10 @@ with the most past winter rows is Tynemouth Cullercoats (76 rows, winters 2020 t
   (`shadow_lake_range_v1`, `in_season` false in winter), and five of the six carry one (the live `spots.json` of
   14 December: all but Cotswold, which has no range). So the read can use what a build actually issued, the cleanest
   form of the test. Why the EA started is not known: the archive does not say.
+  **Corrected 14 December 2026 (LAKE-WINTER statement):** the sentence above is wrong in one part. Five of the six
+  lakes show a range, but `shadow_lake_range_v1` logs it only at lakes with a monitored overflow upstream
+  (`forecast.py`), which is three: Windermere at Rayrigg Meadow, Derwent Water at Crow Park and Frensham. The
+  Serpentine and Colwick show a range made from their own level, which no table logs. The original sentence is kept.
 - **Beaches have a thin history and a new season of rows.** 455 past winter rows, 11 beaches with 15 or more. C1, the
   beach model that passed in summer, has month terms for May to September only, so it cannot be scored in winter as it
   stands. The question that fits is the one the rivers answered: does the rain in the last day or three put a beach's

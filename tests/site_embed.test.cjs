@@ -3,8 +3,11 @@
 process.env.TZ = 'Europe/London';   // as the build runs them: the reader's day after midnight is a local date
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const Embed = require('../src/dipcast/site/embed.js');
 const L = require('../src/dipcast/site/levels.js');
+// In the page levels.js's and eatoday.js's names are globals, which preview/model.js (the water temperature's words,
+// loaded by the card) reads; Node needs them put there before embed.js requires it.
+Object.assign(globalThis, L, require('../src/dipcast/site/eatoday.js'));
+const Embed = require('../src/dipcast/site/embed.js');
 
 const GEN = '2026-10-03T09:00:00+01:00', NOW = Date.parse(GEN) + 2 * 3600e3;   // two hours after the forecast
 const DATA = {generated_at: GEN};
@@ -22,8 +25,8 @@ test('the card gives the headline, the five days and where they go, by the page 
   assert.ok(h.includes(`<p class="next">${L.weekNext(river)}</p>`));
   assert.ok(h.includes('Pollution risk, next five days'));   // the bare level words need the heading that names them
   const rows = [...h.matchAll(/<li class="drow (\w+)"><span class="d">([^<]+)<\/span><span class="l">([^<]+)<\/span>.*?width:(\d+)%/g)].map(m => m.slice(1));
-  assert.deepEqual(rows, [['high', 'Today', 'High', '75'], ['moderate', 'Sun', 'Moderate', '50'], ['low', 'Mon', 'Low', '25'],
-                          ['low', 'Tue', 'Low', '25'], ['na', 'Wed', 'No data', '0']]);
+  assert.deepEqual(rows, [['high', 'Today', 'High risk', '75'], ['moderate', 'Sun', 'Moderate risk', '50'], ['low', 'Mon', 'Low risk', '25'],
+                          ['low', 'Tue', 'Low risk', '25'], ['na', 'Wed', 'No data', '0']]);
 });
 
 test('where the week goes is left out when the headline already says it', () => {
@@ -75,7 +78,7 @@ test('a bathing water links the Environment Agency page, and a poor one says so 
   assert.ok(h.includes('<p class="act">The Environment Agency&#39;s advice for today could not be checked. <a href="https://environment.data.gov.uk/bwq/profiles/x" target="_blank" rel="noopener">The Environment Agency’s page</a> says when bathing is not advised.</p>'));
   assert.ok(h.indexOf('could not be checked') < h.indexOf('class="check"'));
   assert.ok(h.includes('High risk: rated poor') && !h.includes('from 15 May') && h.includes('At least high risk every day'));
-  assert.equal((h.match(/<span class="l">High<\/span>/g) || []).length, 5);   // the rating holds every day at high, even one without rain data
+  assert.equal((h.match(/<span class="l">High risk<\/span>/g) || []).length, 5);   // the rating holds every day at high, even one without rain data
   assert.ok(!Embed.card(river, DATA, NOW).includes('Environment Agency’s page'));   // not a bathing water
 });
 
@@ -119,7 +122,45 @@ test("after midnight the card takes the reader's day, as the spot page does, and
   assert.equal(L.today(), '2026-10-04');
   assert.ok(h.includes('Pollution risk, next four days'));
   const rows = [...h.matchAll(/<span class="d">([^<]+)<\/span><span class="l">([^<]+)<\/span>/g)].map(m => m.slice(1));
-  assert.deepEqual(rows[0], ['Today', 'Moderate']);
+  assert.deepEqual(rows[0], ['Today', 'Moderate risk']);
   assert.equal(rows.length, 4);
   L.setToday('2026-10-03');
+});
+
+test('every day says what its level is of: "High risk", never a bare "High"; a day with no level says so', () => {
+  L.setToday('2026-10-03');
+  const h = Embed.card(river, DATA, NOW);
+  const words = [...h.matchAll(/<span class="l">([^<]+)<\/span>/g)].map(m => m[1]);
+  assert.equal(words.length, 5);
+  for (const w of words) assert.ok(/ risk$/.test(w) || w === 'No data', w);
+  assert.ok(!/\b(safe|clean)\b/i.test(h.replace(/<[^>]+>/g, ' ')), 'never "safe" or "clean"');
+});
+
+test('the water temperature is the place page\'s figure and words, or says there is none', () => {
+  L.setToday('2026-10-03');
+  const est = {temp_c: 12, date: '2026-10-03', route: 'river_model', within_c: 2};
+  const h = Embed.card({...river, water_temp_est: est}, DATA, NOW);
+  assert.match(h, /<p class="wt">Water temperature: <b>About 12 °C<\/b>\. An estimate, typically within 2 °C\.<\/p>/);
+  // The cold-water line is the place page's, one link away: the card stays short (docs/DESIGN.md, "The widget and its page").
+  assert.ok(!h.includes('RNLI'));
+  const none = Embed.card(river, DATA, NOW);
+  assert.ok(none.includes('<p class="wt">Water temperature: no figure for this place today.</p>'));
+  // Yesterday's estimate is never shown as today's figure without its day.
+  const old = Embed.card({...river, water_temp_est: {...est, date: '2026-09-30'}}, DATA, NOW);
+  assert.ok(old.includes('no figure for this place today'));
+  // The live sign has no place for the line in its two columns.
+  assert.ok(!Embed.card({...river, water_temp_est: est}, DATA, NOW, {temp: false}).includes('class="wt"'));
+});
+
+test('the card counts itself only on another site, never in a preview, on a screen or where the reader objected', () => {
+  const loc = {origin: 'https://swimsignal.co.uk'}, nav = {};
+  const q = s => new URLSearchParams(s);
+  assert.equal(Embed.countable(q('spot=a'), loc, 'https://club.example/', nav, null), true);
+  assert.equal(Embed.countable(q('spot=a'), loc, '', nav, null), true);   // a referrer withheld: still another site
+  assert.equal(Embed.countable(q('spot=a&preview'), loc, 'https://club.example/', nav, null), false);
+  assert.equal(Embed.countable(q('spot=a&screen'), loc, 'https://club.example/', nav, null), false);
+  assert.equal(Embed.countable(q('spot=a'), loc, 'https://swimsignal.co.uk/widget.html', nav, null), false);
+  assert.equal(Embed.countable(q('spot=a'), loc, 'https://club.example/', {globalPrivacyControl: true}, null), false);
+  assert.equal(Embed.countable(q('spot=a'), loc, 'https://club.example/', {doNotTrack: '1'}, null), false);
+  assert.equal(Embed.countable(q('spot=a'), loc, 'https://club.example/', nav, 'off'), false);
 });

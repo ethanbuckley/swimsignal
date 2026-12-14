@@ -1,0 +1,28 @@
+cell_lat,cell_lon,used_for,points
+50.3,-4.0,overflow+point,SW-81020105
+50.4,-4.0,overflow+point,SW-81020105 SW-81020165 SW-81020802
+50.9,-1.0,overflow+point,SO-G0003625
+51.4,-0.8,overflow,TH-PRTS0046
+51.4,-0.7,overflow,TH-PRTS0046
+51.4,-0.5,point,TH-PRTS0046
+51.5,-0.9,overflow,TH-PRTS0046
+51.5,-0.8,overflow,TH-PRTS0046
+51.5,-0.7,overflow,TH-PRTS0046
+51.5,-0.6,overflow,TH-PRTS0046
+51.5,-0.5,overflow,TH-PRTS0046
+51.6,-0.9,overflow,TH-PRTS0046
+51.6,-0.7,overflow,TH-PRTS0046
+51.6,-0.6,overflow,TH-PRTS0046
+51.6,-0.5,overflow,TH-PRTS0046
+51.6,-0.4,overflow,TH-PRTS0046
+51.7,-0.6,overflow,TH-PRTS0046
+52.1,1.4,point,AN-DEB085
+52.2,1.2,overflow+point,AN-DEB020 AN-DEB085
+52.2,1.3,overflow,AN-ORE040
+52.2,1.4,overflow+point,AN-DEB085 AN-ORE040
+52.7,1.0,overflow,AN-TUD070
+52.7,1.2,point,AN-TUD070
+53.8,-2.8,overflow+point,NW-88003867 NW-88003872
+53.8,-2.7,overflow,NW-88003867 NW-88003872
+53.9,-2.8,overflow+point,NW-88003840 NW-88003872
+53.9,-2.7,overflow,NW-88003840 NW-88003872

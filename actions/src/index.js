@@ -13,8 +13,10 @@
 // with a spot: an alert for a date asked for (dayalert), an alert for back to low risk asked for (lowalert), "Log a swim
 // here" pressed (logswim), a row of the home page's spill feed opened (feed), the phone's search opened (search), and a
 // day picked on the phone map's five-day strip (mapday). README, "What it counts".
-export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday'];
-const WITH_SPOT = new Set(['spot', 'day', 'save']);
+// The twelfth (14 Dec 2026): SwimSignal's forecast card shown on another website (embed), with the place's id, sent only
+// once the build switches it on (DIPCAST_EMBED_COUNT); README, "What it counts".
+export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'embed'];
+const WITH_SPOT = new Set(['spot', 'day', 'save', 'embed']);
 const SPOT_ID = /^[A-Za-z0-9_-]{1,80}$/;
 export const WRITE_CAP = 300;     // KV writes a UTC day for this Worker (README, "Writes")
 export const MAX_SPOTS = 1000;    // distinct spots a day's record keeps counts for; the totals go on past it

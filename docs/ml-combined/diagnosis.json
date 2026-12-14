@@ -1,0 +1,637 @@
+{
+ "read": {
+  "at": "2026-12-14T21:30:54.803666+00:00",
+  "read_number": 3,
+  "candidate": "scripts/backtest_bench/candidates/ml_combined_v1.py",
+  "candidate_sha256": "94d25fc41824bfdc8e5ac6481df1c1a5251b20cd8c99de0bbc7d1cd915f0bcf1",
+  "statement": "docs/ML-COMBINED-2026-12.md",
+  "rows_sha256": "b3a30b5e0685251e8bf6cbf3a7d3bff6a37b0c56d820ff9a82c817da990c67ad",
+  "result": "docs/backtest-bench/results/ml_combined_v1-20261214T213054Z.json",
+  "brier900_vs_deployed": {
+   "mean": -0.0001,
+   "ci95": [
+    -0.0005,
+    0.00011
+   ],
+   "ci95_season": [
+    -0.0004,
+    0.00015
+   ]
+  },
+  "rho_site_vs_deployed": {
+   "mean": 0.1983,
+   "ci95": [
+    0.08989,
+    0.30885
+   ],
+   "ci95_season": [
+    0.14049,
+    0.2729
+   ]
+  }
+ },
+ "note": "exploratory: computed after the read, on rows now seen",
+ "rows": 2395,
+ "over_900": 53,
+ "check_brier_model": 0.02001,
+ "check_brier_production": 0.02011,
+ "by": {
+  "kind": [
+   {
+    "kind": "river",
+    "rows": 60,
+    "over_900": 12,
+    "share_over": 0.2,
+    "mean_p_model": 0.2561,
+    "mean_p_production": 0.2958,
+    "brier_model": 0.12555,
+    "brier_production": 0.12915,
+    "difference": -0.00361,
+    "difference_sum": -0.216
+   },
+   {
+    "kind": "lake",
+    "rows": 2335,
+    "over_900": 41,
+    "share_over": 0.0176,
+    "mean_p_model": 0.0072,
+    "mean_p_production": 0.0167,
+    "brier_model": 0.0173,
+    "brier_production": 0.0173,
+    "difference": -0.0,
+    "difference_sum": -0.01
+   }
+  ],
+  "cluster": [
+   {
+    "cluster": "Wolvercote Mill Stream",
+    "rows": 20,
+    "over_900": 3,
+    "share_over": 0.15,
+    "mean_p_model": 0.0415,
+    "mean_p_production": 0.1663,
+    "brier_model": 0.15013,
+    "brier_production": 0.16216,
+    "difference": -0.01204,
+    "difference_sum": -0.241
+   },
+   {
+    "cluster": "Windermere",
+    "rows": 753,
+    "over_900": 8,
+    "share_over": 0.0106,
+    "mean_p_model": 0.0032,
+    "mean_p_production": 0.0216,
+    "brier_model": 0.01057,
+    "brier_production": 0.01072,
+    "difference": -0.00015,
+    "difference_sum": -0.113
+   },
+   {
+    "cluster": "Frensham Great Pond",
+    "rows": 209,
+    "over_900": 1,
+    "share_over": 0.0048,
+    "mean_p_model": 0.0026,
+    "mean_p_production": 0.0192,
+    "brier_model": 0.00477,
+    "brier_production": 0.00506,
+    "difference": -0.00029,
+    "difference_sum": -0.06
+   },
+   {
+    "cluster": "Henleaze Lake",
+    "rows": 163,
+    "over_900": 1,
+    "share_over": 0.0061,
+    "mean_p_model": 0.0132,
+    "mean_p_production": 0.0132,
+    "brier_model": 0.00621,
+    "brier_production": 0.00622,
+    "difference": -2e-05,
+    "difference_sum": -0.003
+   },
+   {
+    "cluster": "Colwick Country Park (West Lake)",
+    "rows": 182,
+    "over_900": 2,
+    "share_over": 0.011,
+    "mean_p_model": 0.0025,
+    "mean_p_production": 0.0143,
+    "brier_model": 0.01093,
+    "brier_production": 0.01093,
+    "difference": -0.0,
+    "difference_sum": -0.001
+   },
+   {
+    "cluster": "Wharfe at Cromwheel, Ilkley",
+    "rows": 40,
+    "over_900": 9,
+    "share_over": 0.225,
+    "mean_p_model": 0.3633,
+    "mean_p_production": 0.3605,
+    "brier_model": 0.11325,
+    "brier_production": 0.11264,
+    "difference": 0.00061,
+    "difference_sum": 0.024
+   },
+   {
+    "cluster": "The Serpentine - Hyde Park",
+    "rows": 209,
+    "over_900": 18,
+    "share_over": 0.0861,
+    "mean_p_model": 0.0171,
+    "mean_p_production": 0.0139,
+    "brier_model": 0.08354,
+    "brier_production": 0.08339,
+    "difference": 0.00015,
+    "difference_sum": 0.03
+   },
+   {
+    "cluster": "Cotswold Country Park and Beach",
+    "rows": 207,
+    "over_900": 4,
+    "share_over": 0.0193,
+    "mean_p_model": 0.0026,
+    "mean_p_production": 0.0131,
+    "brier_model": 0.01923,
+    "brier_production": 0.01895,
+    "difference": 0.00028,
+    "difference_sum": 0.057
+   },
+   {
+    "cluster": "Hampstead Heath",
+    "rows": 612,
+    "over_900": 7,
+    "share_over": 0.0114,
+    "mean_p_model": 0.0117,
+    "mean_p_production": 0.0137,
+    "brier_model": 0.01144,
+    "brier_production": 0.01131,
+    "difference": 0.00013,
+    "difference_sum": 0.079
+   }
+  ],
+  "undertaker": [
+   {
+    "undertaker": "Thames Water Utilities Limited",
+    "rows": 1257,
+    "over_900": 33,
+    "share_over": 0.0263,
+    "mean_p_model": 0.0101,
+    "mean_p_production": 0.017,
+    "brier_model": 0.02581,
+    "brier_production": 0.02591,
+    "difference": -0.00011,
+    "difference_sum": -0.134
+   },
+   {
+    "undertaker": "United Utilities Water Limited",
+    "rows": 753,
+    "over_900": 8,
+    "share_over": 0.0106,
+    "mean_p_model": 0.0032,
+    "mean_p_production": 0.0216,
+    "brier_model": 0.01057,
+    "brier_production": 0.01072,
+    "difference": -0.00015,
+    "difference_sum": -0.113
+   },
+   {
+    "undertaker": "Wessex Water Services Limited",
+    "rows": 163,
+    "over_900": 1,
+    "share_over": 0.0061,
+    "mean_p_model": 0.0132,
+    "mean_p_production": 0.0132,
+    "brier_model": 0.00621,
+    "brier_production": 0.00622,
+    "difference": -2e-05,
+    "difference_sum": -0.003
+   },
+   {
+    "undertaker": "Severn Trent Water Limited",
+    "rows": 182,
+    "over_900": 2,
+    "share_over": 0.011,
+    "mean_p_model": 0.0025,
+    "mean_p_production": 0.0143,
+    "brier_model": 0.01093,
+    "brier_production": 0.01093,
+    "difference": -0.0,
+    "difference_sum": -0.001
+   },
+   {
+    "undertaker": "Yorkshire Water Services Limited",
+    "rows": 40,
+    "over_900": 9,
+    "share_over": 0.225,
+    "mean_p_model": 0.3633,
+    "mean_p_production": 0.3605,
+    "brier_model": 0.11325,
+    "brier_production": 0.11264,
+    "difference": 0.00061,
+    "difference_sum": 0.024
+   }
+  ],
+  "month": [
+   {
+    "month": "9",
+    "rows": 377,
+    "over_900": 12,
+    "share_over": 0.0318,
+    "mean_p_model": 0.0164,
+    "mean_p_production": 0.03,
+    "brier_model": 0.0272,
+    "brier_production": 0.02805,
+    "difference": -0.00085,
+    "difference_sum": -0.32
+   },
+   {
+    "month": "6",
+    "rows": 523,
+    "over_900": 4,
+    "share_over": 0.0076,
+    "mean_p_model": 0.0108,
+    "mean_p_production": 0.0194,
+    "brier_model": 0.00726,
+    "brier_production": 0.00777,
+    "difference": -0.00051,
+    "difference_sum": -0.268
+   },
+   {
+    "month": "5",
+    "rows": 420,
+    "over_900": 4,
+    "share_over": 0.0095,
+    "mean_p_model": 0.0148,
+    "mean_p_production": 0.023,
+    "brier_model": 0.00779,
+    "brier_production": 0.00841,
+    "difference": -0.00062,
+    "difference_sum": -0.259
+   },
+   {
+    "month": "8",
+    "rows": 526,
+    "over_900": 18,
+    "share_over": 0.0342,
+    "mean_p_model": 0.0142,
+    "mean_p_production": 0.0266,
+    "brier_model": 0.03237,
+    "brier_production": 0.03188,
+    "difference": 0.00049,
+    "difference_sum": 0.258
+   },
+   {
+    "month": "7",
+    "rows": 549,
+    "over_900": 15,
+    "share_over": 0.0273,
+    "mean_p_model": 0.0123,
+    "mean_p_production": 0.0214,
+    "brier_model": 0.02473,
+    "brier_production": 0.02407,
+    "difference": 0.00066,
+    "difference_sum": 0.363
+   }
+  ],
+  "band": [
+   {
+    "band": "from 2017",
+    "rows": 1306,
+    "over_900": 37,
+    "share_over": 0.0283,
+    "mean_p_model": 0.0187,
+    "mean_p_production": 0.0299,
+    "brier_model": 0.02457,
+    "brier_production": 0.0248,
+    "difference": -0.00023,
+    "difference_sum": -0.295
+   },
+   {
+    "band": "to 2016",
+    "rows": 1089,
+    "over_900": 16,
+    "share_over": 0.0147,
+    "mean_p_model": 0.0072,
+    "mean_p_production": 0.0163,
+    "brier_model": 0.01455,
+    "brier_production": 0.01448,
+    "difference": 6e-05,
+    "difference_sum": 0.069
+   }
+  ],
+  "season": [
+   {
+    "season": "2022",
+    "rows": 280,
+    "over_900": 11,
+    "share_over": 0.0393,
+    "mean_p_model": 0.0329,
+    "mean_p_production": 0.0501,
+    "brier_model": 0.03766,
+    "brier_production": 0.03864,
+    "difference": -0.00098,
+    "difference_sum": -0.273
+   },
+   {
+    "season": "2019",
+    "rows": 240,
+    "over_900": 1,
+    "share_over": 0.0042,
+    "mean_p_model": 0.0068,
+    "mean_p_production": 0.0179,
+    "brier_model": 0.00413,
+    "brier_production": 0.00438,
+    "difference": -0.00024,
+    "difference_sum": -0.058
+   },
+   {
+    "season": "2017",
+    "rows": 240,
+    "over_900": 2,
+    "share_over": 0.0083,
+    "mean_p_model": 0.0074,
+    "mean_p_production": 0.016,
+    "brier_model": 0.00825,
+    "brier_production": 0.00841,
+    "difference": -0.00015,
+    "difference_sum": -0.037
+   },
+   {
+    "season": "2015",
+    "rows": 240,
+    "over_900": 0,
+    "share_over": 0.0,
+    "mean_p_model": 0.0075,
+    "mean_p_production": 0.0156,
+    "brier_model": 0.00015,
+    "brier_production": 0.0003,
+    "difference": -0.00015,
+    "difference_sum": -0.036
+   },
+   {
+    "season": "2013",
+    "rows": 203,
+    "over_900": 4,
+    "share_over": 0.0197,
+    "mean_p_model": 0.0059,
+    "mean_p_production": 0.0174,
+    "brier_model": 0.01919,
+    "brier_production": 0.01928,
+    "difference": -9e-05,
+    "difference_sum": -0.019
+   },
+   {
+    "season": "2014",
+    "rows": 221,
+    "over_900": 3,
+    "share_over": 0.0136,
+    "mean_p_model": 0.007,
+    "mean_p_production": 0.0165,
+    "brier_model": 0.01344,
+    "brier_production": 0.01352,
+    "difference": -8e-05,
+    "difference_sum": -0.018
+   },
+   {
+    "season": "2021",
+    "rows": 262,
+    "over_900": 13,
+    "share_over": 0.0496,
+    "mean_p_model": 0.0371,
+    "mean_p_production": 0.0442,
+    "brier_model": 0.03322,
+    "brier_production": 0.03329,
+    "difference": -7e-05,
+    "difference_sum": -0.018
+   },
+   {
+    "season": "2016",
+    "rows": 240,
+    "over_900": 4,
+    "share_over": 0.0167,
+    "mean_p_model": 0.0069,
+    "mean_p_production": 0.0173,
+    "brier_model": 0.01636,
+    "brier_production": 0.01639,
+    "difference": -3e-05,
+    "difference_sum": -0.006
+   },
+   {
+    "season": "2020",
+    "rows": 43,
+    "over_900": 3,
+    "share_over": 0.0698,
+    "mean_p_model": 0.0093,
+    "mean_p_production": 0.0226,
+    "brier_model": 0.06778,
+    "brier_production": 0.06779,
+    "difference": -1e-05,
+    "difference_sum": -0.0
+   },
+   {
+    "season": "2018",
+    "rows": 241,
+    "over_900": 7,
+    "share_over": 0.029,
+    "mean_p_model": 0.0071,
+    "mean_p_production": 0.0178,
+    "brier_model": 0.02884,
+    "brier_production": 0.02846,
+    "difference": 0.00038,
+    "difference_sum": 0.092
+   },
+   {
+    "season": "2012",
+    "rows": 185,
+    "over_900": 5,
+    "share_over": 0.027,
+    "mean_p_model": 0.0087,
+    "mean_p_production": 0.0147,
+    "brier_model": 0.0271,
+    "brier_production": 0.0263,
+    "difference": 0.0008,
+    "difference_sum": 0.148
+   }
+  ],
+  "outcome": [
+   {
+    "outcome": "900 or under",
+    "rows": 2342,
+    "over_900": 0,
+    "share_over": 0.0,
+    "mean_p_model": 0.011,
+    "mean_p_production": 0.0213,
+    "brier_model": 0.00159,
+    "brier_production": 0.00206,
+    "difference": -0.00046,
+    "difference_sum": -1.085
+   },
+   {
+    "outcome": "over 900",
+    "rows": 53,
+    "over_900": 53,
+    "share_over": 1.0,
+    "mean_p_model": 0.1245,
+    "mean_p_production": 0.1298,
+    "brier_model": 0.83385,
+    "brier_production": 0.81764,
+    "difference": 0.01621,
+    "difference_sum": 0.859
+   }
+  ],
+  "read_before": [
+   {
+    "read_before": "read before",
+    "rows": 962,
+    "over_900": 9,
+    "share_over": 0.0094,
+    "mean_p_model": 0.0031,
+    "mean_p_production": 0.0211,
+    "brier_model": 0.00931,
+    "brier_production": 0.00949,
+    "difference": -0.00018,
+    "difference_sum": -0.173
+   },
+   {
+    "read_before": "not read before",
+    "rows": 1433,
+    "over_900": 44,
+    "share_over": 0.0307,
+    "mean_p_model": 0.0204,
+    "mean_p_production": 0.0255,
+    "brier_model": 0.0272,
+    "brier_production": 0.02723,
+    "difference": -4e-05,
+    "difference_sum": -0.053
+   }
+  ]
+ },
+ "brier_site_rate": 0.02072,
+ "calibration_model": [
+  {
+   "bin": "(0.0009699999999999999, 0.00204]",
+   "rows": 315,
+   "mean_p": 0.002,
+   "share_over": 0.0063
+  },
+  {
+   "bin": "(0.00204, 0.00213]",
+   "rows": 170,
+   "mean_p": 0.0021,
+   "share_over": 0.0118
+  },
+  {
+   "bin": "(0.00213, 0.00282]",
+   "rows": 371,
+   "mean_p": 0.0025,
+   "share_over": 0.0135
+  },
+  {
+   "bin": "(0.00282, 0.00313]",
+   "rows": 104,
+   "mean_p": 0.003,
+   "share_over": 0.0192
+  },
+  {
+   "bin": "(0.00313, 0.00401]",
+   "rows": 238,
+   "mean_p": 0.0034,
+   "share_over": 0.0126
+  },
+  {
+   "bin": "(0.00401, 0.00602]",
+   "rows": 240,
+   "mean_p": 0.0049,
+   "share_over": 0.0042
+  },
+  {
+   "bin": "(0.00602, 0.00925]",
+   "rows": 238,
+   "mean_p": 0.0079,
+   "share_over": 0.0126
+  },
+  {
+   "bin": "(0.00925, 0.0118]",
+   "rows": 240,
+   "mean_p": 0.0104,
+   "share_over": 0.0167
+  },
+  {
+   "bin": "(0.0118, 0.0177]",
+   "rows": 239,
+   "mean_p": 0.0136,
+   "share_over": 0.0544
+  },
+  {
+   "bin": "(0.0177, 0.872]",
+   "rows": 240,
+   "mean_p": 0.085,
+   "share_over": 0.075
+  }
+ ],
+ "calibration_production": [
+  {
+   "bin": "(0.00264, 0.00742]",
+   "rows": 240,
+   "mean_p": 0.0059,
+   "share_over": 0.0125
+  },
+  {
+   "bin": "(0.00742, 0.00971]",
+   "rows": 239,
+   "mean_p": 0.0087,
+   "share_over": 0.0167
+  },
+  {
+   "bin": "(0.00971, 0.0122]",
+   "rows": 241,
+   "mean_p": 0.0109,
+   "share_over": 0.0166
+  },
+  {
+   "bin": "(0.0122, 0.0144]",
+   "rows": 238,
+   "mean_p": 0.0133,
+   "share_over": 0.0294
+  },
+  {
+   "bin": "(0.0144, 0.0163]",
+   "rows": 240,
+   "mean_p": 0.0154,
+   "share_over": 0.0208
+  },
+  {
+   "bin": "(0.0163, 0.0173]",
+   "rows": 243,
+   "mean_p": 0.0169,
+   "share_over": 0.0041
+  },
+  {
+   "bin": "(0.0173, 0.0192]",
+   "rows": 235,
+   "mean_p": 0.0182,
+   "share_over": 0.0043
+  },
+  {
+   "bin": "(0.0192, 0.0233]",
+   "rows": 240,
+   "mean_p": 0.0211,
+   "share_over": 0.0292
+  },
+  {
+   "bin": "(0.0233, 0.0286]",
+   "rows": 239,
+   "mean_p": 0.0258,
+   "share_over": 0.0251
+  },
+  {
+   "bin": "(0.0286, 0.869]",
+   "rows": 240,
+   "mean_p": 0.101,
+   "share_over": 0.0625
+  }
+ ]
+}

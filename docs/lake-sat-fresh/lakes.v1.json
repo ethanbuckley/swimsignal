@@ -1,0 +1,1357 @@
+{
+ "schema": "lake-sat-fresh-lakes",
+ "version": 1,
+ "rule": "every WFD lake outline (data/processed/lakes.parquet, made valid) with an EA lake temperature row May to September 2013-26 (#959's rows) and something left after #964's 100 m shrink; lat and lon are a point inside the outline, for the air cell",
+ "lakes": [
+  {
+   "wb_id": "GB30228429",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.0781,
+   "lat": 54.89661,
+   "lon": -3.0619,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB30228955",
+   "name": "",
+   "linked": false,
+   "area_km2": 8.8249,
+   "lat": 54.57511,
+   "lon": -2.89322,
+   "ea_rows_2013_26": 52
+  },
+  {
+   "wb_id": "GB30229073",
+   "name": "",
+   "linked": false,
+   "area_km2": 3.8662,
+   "lat": 54.51323,
+   "lon": -2.81,
+   "ea_rows_2013_26": 1
+  },
+  {
+   "wb_id": "GB30229116",
+   "name": "",
+   "linked": true,
+   "area_km2": 0.1975,
+   "lat": 54.50754,
+   "lon": -2.92387,
+   "ea_rows_2013_26": 14
+  },
+  {
+   "wb_id": "GB30229146",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1733,
+   "lat": 54.48883,
+   "lon": -2.85266,
+   "ea_rows_2013_26": 2
+  },
+  {
+   "wb_id": "GB30327880",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.4638,
+   "lat": 55.13677,
+   "lon": -2.09441,
+   "ea_rows_2013_26": 6
+  },
+  {
+   "wb_id": "GB30327960",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.825,
+   "lat": 55.1007,
+   "lon": -2.09854,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30327979",
+   "name": "",
+   "linked": false,
+   "area_km2": 1.0115,
+   "lat": 55.08259,
+   "lon": -2.04212,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30328075",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1055,
+   "lat": 55.05473,
+   "lon": -1.64581,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30328172",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2718,
+   "lat": 55.02189,
+   "lon": -2.32878,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30328236",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1664,
+   "lat": 55.00084,
+   "lon": -1.89079,
+   "ea_rows_2013_26": 7
+  },
+  {
+   "wb_id": "GB30328395",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2407,
+   "lat": 54.92164,
+   "lon": -2.61746,
+   "ea_rows_2013_26": 25
+  },
+  {
+   "wb_id": "GB30328674",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2616,
+   "lat": 54.81066,
+   "lon": -1.93391,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30328696",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2469,
+   "lat": 54.79272,
+   "lon": -1.96775,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30328720",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2431,
+   "lat": 54.7667,
+   "lon": -1.89954,
+   "ea_rows_2013_26": 56
+  },
+  {
+   "wb_id": "GB30328860",
+   "name": "",
+   "linked": false,
+   "area_km2": 3.0344,
+   "lat": 54.66585,
+   "lon": -2.30216,
+   "ea_rows_2013_26": 16
+  },
+  {
+   "wb_id": "GB30328976",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.614,
+   "lat": 54.59343,
+   "lon": -2.10315,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30328995",
+   "name": "",
+   "linked": false,
+   "area_km2": 1.1325,
+   "lat": 54.58498,
+   "lon": -2.1365,
+   "ea_rows_2013_26": 2
+  },
+  {
+   "wb_id": "GB30329011",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.4855,
+   "lat": 54.56846,
+   "lon": -2.06488,
+   "ea_rows_2013_26": 2
+  },
+  {
+   "wb_id": "GB30329027",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2624,
+   "lat": 54.56147,
+   "lon": -2.09266,
+   "ea_rows_2013_26": 2
+  },
+  {
+   "wb_id": "GB30329099",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1431,
+   "lat": 54.51503,
+   "lon": -0.96535,
+   "ea_rows_2013_26": 2
+  },
+  {
+   "wb_id": "GB30429769",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1031,
+   "lat": 54.13289,
+   "lon": -1.66189,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30429770",
+   "name": "",
+   "linked": false,
+   "area_km2": 1.2642,
+   "lat": 54.12169,
+   "lon": -1.80576,
+   "ea_rows_2013_26": 8
+  },
+  {
+   "wb_id": "GB30429844",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.6103,
+   "lat": 54.09598,
+   "lon": -2.16503,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB30430081",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1134,
+   "lat": 53.98737,
+   "lon": -2.00273,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30430563",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1001,
+   "lat": 53.8068,
+   "lon": -2.05096,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30431517",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1665,
+   "lat": 53.58797,
+   "lon": -1.92581,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30432459",
+   "name": "",
+   "linked": false,
+   "area_km2": 1.9739,
+   "lat": 53.38397,
+   "lon": -1.71627,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB30433056",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.3307,
+   "lat": 53.26618,
+   "lon": -1.05549,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30433100",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.5832,
+   "lat": 53.25511,
+   "lon": -1.14301,
+   "ea_rows_2013_26": 1
+  },
+  {
+   "wb_id": "GB30433784",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.6408,
+   "lat": 53.13407,
+   "lon": -2.08424,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30434995",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.8036,
+   "lat": 52.90293,
+   "lon": -1.22432,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30435060",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.552,
+   "lat": 52.89643,
+   "lon": -1.23426,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30435478",
+   "name": "",
+   "linked": false,
+   "area_km2": 3.0369,
+   "lat": 52.81522,
+   "lon": -1.92067,
+   "ea_rows_2013_26": 14
+  },
+  {
+   "wb_id": "GB30435554",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.8339,
+   "lat": 52.80461,
+   "lon": -1.44266,
+   "ea_rows_2013_26": 47
+  },
+  {
+   "wb_id": "GB30436108",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.6782,
+   "lat": 52.72113,
+   "lon": -1.1745,
+   "ea_rows_2013_26": 6
+  },
+  {
+   "wb_id": "GB30436331",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.5133,
+   "lat": 52.69176,
+   "lon": -1.19629,
+   "ea_rows_2013_26": 51
+  },
+  {
+   "wb_id": "GB30436396",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.6825,
+   "lat": 52.69001,
+   "lon": -2.20467,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB30436536",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1213,
+   "lat": 52.66926,
+   "lon": -1.23079,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30533426",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1629,
+   "lat": 53.20565,
+   "lon": -0.58548,
+   "ea_rows_2013_26": 43
+  },
+  {
+   "wb_id": "GB30535640",
+   "name": "",
+   "linked": false,
+   "area_km2": 1.6039,
+   "lat": 52.73439,
+   "lon": 1.58399,
+   "ea_rows_2013_26": 129
+  },
+  {
+   "wb_id": "GB30535645",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.3314,
+   "lat": 52.74171,
+   "lon": 1.6275,
+   "ea_rows_2013_26": 63
+  },
+  {
+   "wb_id": "GB30535655",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.7139,
+   "lat": 52.73906,
+   "lon": 1.49754,
+   "ea_rows_2013_26": 165
+  },
+  {
+   "wb_id": "GB30535738",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1779,
+   "lat": 52.72406,
+   "lon": 1.64206,
+   "ea_rows_2013_26": 62
+  },
+  {
+   "wb_id": "GB30535953",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.3503,
+   "lat": 52.69939,
+   "lon": 1.42003,
+   "ea_rows_2013_26": 62
+  },
+  {
+   "wb_id": "GB30535959",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.0893,
+   "lat": 52.69895,
+   "lon": 1.44563,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30535977",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.3764,
+   "lat": 52.69535,
+   "lon": 1.42829,
+   "ea_rows_2013_26": 11
+  },
+  {
+   "wb_id": "GB30536050",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.4184,
+   "lat": 52.68266,
+   "lon": 1.48531,
+   "ea_rows_2013_26": 63
+  },
+  {
+   "wb_id": "GB30536422",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.6845,
+   "lat": 52.67381,
+   "lon": -0.36932,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30536479",
+   "name": "",
+   "linked": true,
+   "area_km2": 11.9281,
+   "lat": 52.65566,
+   "lon": -0.62223,
+   "ea_rows_2013_26": 210
+  },
+  {
+   "wb_id": "GB30536730",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2485,
+   "lat": 52.59419,
+   "lon": 1.44132,
+   "ea_rows_2013_26": 14
+  },
+  {
+   "wb_id": "GB30536989",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.624,
+   "lat": 52.54374,
+   "lon": 1.65902,
+   "ea_rows_2013_26": 17
+  },
+  {
+   "wb_id": "GB30537182",
+   "name": "",
+   "linked": false,
+   "area_km2": 1.5937,
+   "lat": 52.55177,
+   "lon": -0.74066,
+   "ea_rows_2013_26": 6
+  },
+  {
+   "wb_id": "GB30537913",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.5958,
+   "lat": 52.40518,
+   "lon": -0.53137,
+   "ea_rows_2013_26": 14
+  },
+  {
+   "wb_id": "GB30538132",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.5119,
+   "lat": 52.35149,
+   "lon": -0.9932,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30538230",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.4528,
+   "lat": 52.3307,
+   "lon": -1.00641,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30538310",
+   "name": "",
+   "linked": false,
+   "area_km2": 6.27,
+   "lat": 52.29843,
+   "lon": -0.3191,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30539554",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.7278,
+   "lat": 52.04678,
+   "lon": -0.57547,
+   "ea_rows_2013_26": 6
+  },
+  {
+   "wb_id": "GB30539944",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.5347,
+   "lat": 51.92139,
+   "lon": 0.96393,
+   "ea_rows_2013_26": 15
+  },
+  {
+   "wb_id": "GB30540418",
+   "name": "",
+   "linked": false,
+   "area_km2": 4.7345,
+   "lat": 51.82599,
+   "lon": 0.86359,
+   "ea_rows_2013_26": 15
+  },
+  {
+   "wb_id": "GB30541427",
+   "name": "",
+   "linked": false,
+   "area_km2": 3.5699,
+   "lat": 51.65706,
+   "lon": 0.5038,
+   "ea_rows_2013_26": 49
+  },
+  {
+   "wb_id": "GB30547009",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.5477,
+   "lat": 52.68597,
+   "lon": 1.64858,
+   "ea_rows_2013_26": 63
+  },
+  {
+   "wb_id": "GB30547010",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.339,
+   "lat": 52.67566,
+   "lon": 1.63932,
+   "ea_rows_2013_26": 66
+  },
+  {
+   "wb_id": "GB30547011",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.4026,
+   "lat": 52.66859,
+   "lon": 1.64021,
+   "ea_rows_2013_26": 63
+  },
+  {
+   "wb_id": "GB30547012",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.4152,
+   "lat": 52.66112,
+   "lon": 1.62782,
+   "ea_rows_2013_26": 63
+  },
+  {
+   "wb_id": "GB30641198",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2427,
+   "lat": 51.7134,
+   "lon": -0.01725,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30641313",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1416,
+   "lat": 51.6953,
+   "lon": -0.02271,
+   "ea_rows_2013_26": 11
+  },
+  {
+   "wb_id": "GB30641559",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1807,
+   "lat": 51.67006,
+   "lon": -1.90913,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB30641865",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.3086,
+   "lat": 51.59468,
+   "lon": -0.04803,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30642393",
+   "name": "",
+   "linked": false,
+   "area_km2": 1.0171,
+   "lat": 51.46977,
+   "lon": -0.92756,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30642407",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2382,
+   "lat": 51.45443,
+   "lon": 0.48421,
+   "ea_rows_2013_26": 19
+  },
+  {
+   "wb_id": "GB30642424",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1796,
+   "lat": 51.45106,
+   "lon": 0.48525,
+   "ea_rows_2013_26": 11
+  },
+  {
+   "wb_id": "GB30642430",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.4098,
+   "lat": 51.46355,
+   "lon": -0.55186,
+   "ea_rows_2013_26": 156
+  },
+  {
+   "wb_id": "GB30642489",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.7156,
+   "lat": 51.44986,
+   "lon": -0.54992,
+   "ea_rows_2013_26": 68
+  },
+  {
+   "wb_id": "GB30642611",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.6516,
+   "lat": 51.42846,
+   "lon": -1.01649,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30642622",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.8556,
+   "lat": 51.42817,
+   "lon": -1.05551,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30642691",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.5467,
+   "lat": 51.41177,
+   "lon": -0.60276,
+   "ea_rows_2013_26": 14
+  },
+  {
+   "wb_id": "GB30642753",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.795,
+   "lat": 51.40673,
+   "lon": -0.52208,
+   "ea_rows_2013_26": 230
+  },
+  {
+   "wb_id": "GB30643315",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2789,
+   "lat": 51.28821,
+   "lon": -0.82369,
+   "ea_rows_2013_26": 6
+  },
+  {
+   "wb_id": "GB30644023",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1591,
+   "lat": 51.14629,
+   "lon": -0.0625,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30644031",
+   "name": "",
+   "linked": true,
+   "area_km2": 0.2926,
+   "lat": 51.15474,
+   "lon": -0.79222,
+   "ea_rows_2013_26": 100
+  },
+  {
+   "wb_id": "GB30644310",
+   "name": "",
+   "linked": false,
+   "area_km2": 1.1269,
+   "lat": 51.0958,
+   "lon": -0.00664,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30644398",
+   "name": "",
+   "linked": false,
+   "area_km2": 3.0271,
+   "lat": 51.06699,
+   "lon": 0.4059,
+   "ea_rows_2013_26": 9
+  },
+  {
+   "wb_id": "GB30743087",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1852,
+   "lat": 51.30945,
+   "lon": 1.18458,
+   "ea_rows_2013_26": 8
+  },
+  {
+   "wb_id": "GB30743097",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.3008,
+   "lat": 51.30558,
+   "lon": 1.16888,
+   "ea_rows_2013_26": 11
+  },
+  {
+   "wb_id": "GB30743127",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.4292,
+   "lat": 51.30174,
+   "lon": 1.14193,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30743164",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1404,
+   "lat": 51.29642,
+   "lon": 1.13473,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30744533",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.7747,
+   "lat": 51.05324,
+   "lon": -0.10058,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30744935",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2031,
+   "lat": 50.95458,
+   "lon": 0.95532,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30745009",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2903,
+   "lat": 50.94578,
+   "lon": 0.75494,
+   "ea_rows_2013_26": 49
+  },
+  {
+   "wb_id": "GB30745015",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.3283,
+   "lat": 50.93894,
+   "lon": 0.94401,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30745035",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.3658,
+   "lat": 50.93538,
+   "lon": 0.73912,
+   "ea_rows_2013_26": 12
+  },
+  {
+   "wb_id": "GB30745055",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.4932,
+   "lat": 50.92555,
+   "lon": 0.74021,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30745060",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.3719,
+   "lat": 50.92769,
+   "lon": 0.94407,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30843922",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1691,
+   "lat": 51.15923,
+   "lon": -3.9379,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30845115",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.0699,
+   "lat": 50.95272,
+   "lon": -3.13736,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30845277",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.3189,
+   "lat": 50.88542,
+   "lon": -4.43914,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB30845324",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1171,
+   "lat": 50.8736,
+   "lon": -4.42402,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB30845428",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2117,
+   "lat": 50.86689,
+   "lon": -1.77737,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30845945",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.214,
+   "lat": 50.70205,
+   "lon": -4.03934,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30846102",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.3261,
+   "lat": 50.66265,
+   "lon": -1.95912,
+   "ea_rows_2013_26": 20
+  },
+  {
+   "wb_id": "GB30846114",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.217,
+   "lat": 50.64703,
+   "lon": -3.69329,
+   "ea_rows_2013_26": 3
+  },
+  {
+   "wb_id": "GB30846232",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1415,
+   "lat": 50.54194,
+   "lon": -4.5499,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30846264",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1274,
+   "lat": 50.5234,
+   "lon": -3.856,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30846291",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1487,
+   "lat": 50.47383,
+   "lon": -3.86905,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB30846472",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.7092,
+   "lat": 50.27711,
+   "lon": -3.65205,
+   "ea_rows_2013_26": 9
+  },
+  {
+   "wb_id": "GB30846501",
+   "name": "",
+   "linked": false,
+   "area_km2": 1.0596,
+   "lat": 50.18043,
+   "lon": -5.20398,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB30846547",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2596,
+   "lat": 50.10998,
+   "lon": -5.59399,
+   "ea_rows_2013_26": 8
+  },
+  {
+   "wb_id": "GB30846556",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.5588,
+   "lat": 50.07787,
+   "lon": -5.28934,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30847000",
+   "name": "",
+   "linked": false,
+   "area_km2": 2.957,
+   "lat": 50.70447,
+   "lon": -4.22024,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB30935724",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.7567,
+   "lat": 52.78078,
+   "lon": -2.33866,
+   "ea_rows_2013_26": 6
+  },
+  {
+   "wb_id": "GB30936566",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.0639,
+   "lat": 52.66643,
+   "lon": -2.72546,
+   "ea_rows_2013_26": 1
+  },
+  {
+   "wb_id": "GB30938586",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2374,
+   "lat": 52.26767,
+   "lon": -2.17805,
+   "ea_rows_2013_26": 3
+  },
+  {
+   "wb_id": "GB30943135",
+   "name": "",
+   "linked": false,
+   "area_km2": 1.7796,
+   "lat": 51.33488,
+   "lon": -2.70011,
+   "ea_rows_2013_26": 9
+  },
+  {
+   "wb_id": "GB31228806",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2164,
+   "lat": 54.70494,
+   "lon": -3.16273,
+   "ea_rows_2013_26": 3
+  },
+  {
+   "wb_id": "GB31228847",
+   "name": "",
+   "linked": true,
+   "area_km2": 5.0916,
+   "lat": 54.65296,
+   "lon": -3.21366,
+   "ea_rows_2013_26": 48
+  },
+  {
+   "wb_id": "GB31228965",
+   "name": "",
+   "linked": true,
+   "area_km2": 5.2724,
+   "lat": 54.57901,
+   "lon": -3.14658,
+   "ea_rows_2013_26": 123
+  },
+  {
+   "wb_id": "GB31228986",
+   "name": "",
+   "linked": true,
+   "area_km2": 0.6141,
+   "lat": 54.58331,
+   "lon": -3.35483,
+   "ea_rows_2013_26": 85
+  },
+  {
+   "wb_id": "GB31229000",
+   "name": "",
+   "linked": true,
+   "area_km2": 2.5866,
+   "lat": 54.5586,
+   "lon": -3.30343,
+   "ea_rows_2013_26": 1
+  },
+  {
+   "wb_id": "GB31229021",
+   "name": "",
+   "linked": false,
+   "area_km2": 3.2436,
+   "lat": 54.53416,
+   "lon": -3.06251,
+   "ea_rows_2013_26": 1
+  },
+  {
+   "wb_id": "GB31229052",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.9306,
+   "lat": 54.53005,
+   "lon": -3.2641,
+   "ea_rows_2013_26": 1
+  },
+  {
+   "wb_id": "GB31229062",
+   "name": "",
+   "linked": false,
+   "area_km2": 3.0191,
+   "lat": 54.52289,
+   "lon": -3.38107,
+   "ea_rows_2013_26": 47
+  },
+  {
+   "wb_id": "GB31229183",
+   "name": "",
+   "linked": true,
+   "area_km2": 2.8437,
+   "lat": 54.43926,
+   "lon": -3.29856,
+   "ea_rows_2013_26": 1
+  },
+  {
+   "wb_id": "GB31229184",
+   "name": "",
+   "linked": true,
+   "area_km2": 0.6031,
+   "lat": 54.44954,
+   "lon": -3.02173,
+   "ea_rows_2013_26": 57
+  },
+  {
+   "wb_id": "GB31229197",
+   "name": "",
+   "linked": true,
+   "area_km2": 0.314,
+   "lat": 54.44724,
+   "lon": -2.99013,
+   "ea_rows_2013_26": 20
+  },
+  {
+   "wb_id": "GB31229222",
+   "name": "",
+   "linked": true,
+   "area_km2": 0.1484,
+   "lat": 54.42774,
+   "lon": -3.02444,
+   "ea_rows_2013_26": 47
+  },
+  {
+   "wb_id": "GB31229231",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.0612,
+   "lat": 54.41968,
+   "lon": -3.06633,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB31229270",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.102,
+   "lat": 54.39588,
+   "lon": -2.9771,
+   "ea_rows_2013_26": 6
+  },
+  {
+   "wb_id": "GB31229321",
+   "name": "",
+   "linked": true,
+   "area_km2": 4.7532,
+   "lat": 54.33513,
+   "lon": -3.07728,
+   "ea_rows_2013_26": 237
+  },
+  {
+   "wb_id": "GB31229328",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.944,
+   "lat": 54.35897,
+   "lon": -2.98436,
+   "ea_rows_2013_26": 9
+  },
+  {
+   "wb_id": "GB31229338",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.3491,
+   "lat": 54.36138,
+   "lon": -3.29787,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB31229599",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.141,
+   "lat": 54.20445,
+   "lon": -3.15231,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB31229647",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.0601,
+   "lat": 54.18253,
+   "lon": -2.80145,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB31231013",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.218,
+   "lat": 53.69963,
+   "lon": -2.36318,
+   "ea_rows_2013_26": 15
+  },
+  {
+   "wb_id": "GB31231141",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1632,
+   "lat": 53.66755,
+   "lon": -2.18219,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB31231168",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2799,
+   "lat": 53.66043,
+   "lon": -2.04542,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB31231229",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.0805,
+   "lat": 53.64748,
+   "lon": -2.22299,
+   "ea_rows_2013_26": 10
+  },
+  {
+   "wb_id": "GB31231264",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2912,
+   "lat": 53.63645,
+   "lon": -2.45544,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB31231288",
+   "name": "",
+   "linked": false,
+   "area_km2": 1.0588,
+   "lat": 53.62036,
+   "lon": -2.56926,
+   "ea_rows_2013_26": 32
+  },
+  {
+   "wb_id": "GB31232744",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1577,
+   "lat": 53.33263,
+   "lon": -2.40259,
+   "ea_rows_2013_26": 70
+  },
+  {
+   "wb_id": "GB31232787",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.0967,
+   "lat": 53.32604,
+   "lon": -2.37724,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB31232804",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.344,
+   "lat": 53.31704,
+   "lon": -2.36874,
+   "ea_rows_2013_26": 35
+  },
+  {
+   "wb_id": "GB31232960",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.2074,
+   "lat": 53.28808,
+   "lon": -2.41776,
+   "ea_rows_2013_26": 44
+  },
+  {
+   "wb_id": "GB31233344",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1153,
+   "lat": 53.22652,
+   "lon": -2.57308,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB31233474",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.1922,
+   "lat": 53.20543,
+   "lon": -2.63897,
+   "ea_rows_2013_26": 53
+  },
+  {
+   "wb_id": "GB31234162",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.0644,
+   "lat": 53.06195,
+   "lon": -2.68764,
+   "ea_rows_2013_26": 4
+  },
+  {
+   "wb_id": "GB31234328",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.0948,
+   "lat": 53.02657,
+   "lon": -2.69245,
+   "ea_rows_2013_26": 5
+  },
+  {
+   "wb_id": "GB31234480",
+   "name": "",
+   "linked": false,
+   "area_km2": 0.437,
+   "lat": 52.99446,
+   "lon": -2.61896,
+   "ea_rows_2013_26": 25
+  },
+  {
+   "wb_id": "GB31247007",
+   "name": "",
+   "linked": true,
+   "area_km2": 8.6657,
+   "lat": 54.38664,
+   "lon": -2.93814,
+   "ea_rows_2013_26": 274
+  },
+  {
+   "wb_id": "GB31247008",
+   "name": "",
+   "linked": true,
+   "area_km2": 6.0776,
+   "lat": 54.31106,
+   "lon": -2.9542,
+   "ea_rows_2013_26": 240
+  }
+ ]
+}

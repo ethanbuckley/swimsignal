@@ -208,7 +208,7 @@ def test_the_clubs_page_uses_the_sites_own_words_and_says_its_limits_first(tmp_p
                  "https://www.scouts.org.uk/volunteers/running-your-section/programme-guidance/information-for-volunteers/general-activity-guidance-a-z/water-safety-waterborne-diseases-and-immersion",
                  "https://www.rya.org.uk/making-a-difference/water-quality-our-position/"):
         assert f'href="{href}"' in page, href
-    for href in ("methods.html#level", "methods.html#actions", "organisers.html", "about.html#embed", "terms.html",
+    for href in ("methods.html#level", "methods.html#actions", "organisers.html", "widget.html", "terms.html",
                  "organisers.html#sites-maker", "record.html", "coverage.html", "verification.html", "spot/bw-uke4100-08901/profile/"):
         assert f'href="{href}"' in page, href
     # Each tool linked once, under one name (review of 5 Dec 2026): the organisers' page is "Brief a session", and the

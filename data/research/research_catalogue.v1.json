@@ -1411,6 +1411,13 @@
    "branch_exists": true,
    "date": "2026-12-11"
   },
+  "936": {
+   "n": 936,
+   "state": "open",
+   "branch": "claude/lake-temp-offset",
+   "branch_exists": true,
+   "date": "2026-12-11"
+  },
   "929": {
    "n": 929,
    "state": "open",
@@ -1431,6 +1438,13 @@
    "branch": "research/water-temp-offset-age",
    "branch_exists": true,
    "date": "2026-12-11"
+  },
+  "981": {
+   "n": 981,
+   "state": "open",
+   "branch": "claude/river-winter-size",
+   "branch_exists": true,
+   "date": "2026-12-14"
   },
   "953": {
    "n": 953,
@@ -1488,10 +1502,24 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
+  "968": {
+   "n": 968,
+   "state": "open",
+   "branch": "claude/beach-winter-statement",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
   "959": {
    "n": 959,
    "state": "open",
    "branch": "claude/lake-temp-drift-lag",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "966": {
+   "n": 966,
+   "state": "open",
+   "branch": "claude/river-winter-days-read",
    "branch_exists": true,
    "date": "2026-12-14"
   },
@@ -1509,10 +1537,59 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
+  "967": {
+   "n": 967,
+   "state": "open",
+   "branch": "claude/lake-winter-statement",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
   "960": {
    "n": 960,
    "state": "open",
    "branch": "claude/winter-samples-inventory",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "982": {
+   "n": 982,
+   "state": "open",
+   "branch": "claude/lake-sat-fresh-2027",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "971": {
+   "n": 971,
+   "state": "open",
+   "branch": "claude/lake-temp-l4-sat",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "980": {
+   "n": 980,
+   "state": "open",
+   "branch": "claude/lake-sat-reading",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "972": {
+   "n": 972,
+   "state": "open",
+   "branch": "claude/sea-temp-leads",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "970": {
+   "n": 970,
+   "state": "open",
+   "branch": "claude/regional-routing-switch",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "977": {
+   "n": 977,
+   "state": "open",
+   "branch": "claude/ml-combined-ecoli",
    "branch_exists": true,
    "date": "2026-12-14"
   }
@@ -1748,8 +1825,8 @@
    "verdict": "Scored once as a frozen-model backtest on Northumbrian and Wessex 2022, a year no model and no choice in these candidates had used. All three passed the bar at both companies: lower Brier score than today's model, same-day persistence and a 10 mm rain rule at leads 1 and 2, every interval below zero. Lead 1 against today's model: live status 0.0368 against 0.0404 at Northumbrian and 0.0288 against 0.0362 at Wessex; regional routing 0.0379 and 0.0338. The gains were 39% to 49% of those measured on 2026. The combined candidate was not shown better than live status alone. 2020 and 2021 were not scored: no annual return before 2021 is held, so those years have no inputs from the year before.",
    "scope": "Company event records (#258), 1,761 overflows, 642,765 overflow-days; status rebuilt from the complete record at 00:00 UTC; inputs from the 2021 annual return; known reanalysis rain at every lead, so it tests the status and routing, not forecast rain. Not tested on polled status, on forecast rain, or at any other company. 2023 (not unseen) is reported apart.",
    "stage": "waiting",
-   "stage_note": "Nothing switched; today's model stays everywhere. A pass supports a limited release of one candidate at Northumbrian and Wessex on Ethan's switch. Waits on Ethan naming the candidate. Live status and the combined candidate need a polled status, which has not been known since 27 October 2026; regional routing needs none.",
-   "next": "After Ethan names a candidate: a separate PR puts it behind a switch that is off by default and limited to Northumbrian and Wessex, with a stated rollback and the shadow kept as monitoring.",
+   "stage_note": "Ethan chose regional routing on 14 December 2026. The switch is built and off (DIPCAST_REGIONAL_ROUTING, PR #970): Northumbrian and Wessex, leads 0 to 2, production everywhere else, the regional shadow as monitoring. Today's model stays everywhere until it is switched on.",
+   "next": "The regional shadow's read on or after 26 December 2026. If it agrees, Ethan decides whether to switch on (a site.yml line and the variable).",
    "records": [
     {
      "doc": "docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md",
@@ -1759,7 +1836,8 @@
    "prs": [
     807,
     639,
-    666
+    666,
+    970
    ]
   },
   {
@@ -4392,6 +4470,32 @@
    ]
   },
   {
+   "id": "river-winter-size",
+   "title": "A size for winter river E. coli: a refit scored once on held-back winters",
+   "section": "promising",
+   "topics": [
+    "e. coli",
+    "rivers",
+    "evaluation",
+    "winter"
+   ],
+   "verdict": "Read once on 14 December 2026: three of four conditions pass, and the size condition fails, so no winter band is proposed. A refit of the river E. coli chance, fitted on 2,754 results from the even winters 2012 to 2022 and frozen before the rest were opened, was scored on 2,560 results from the odd winters at 41 monitoring points. It told days apart better than a fixed rate and than the rate for the month (Brier score 0.201 against 0.250 and 0.248), and in each band it used the share over 900 fell in range (moderate 25.5%, high 38.2%, very high 73.3%). Its mean chance was 3.6 points below the share over 900, with an interval from 12.3 points low to 4.1 points high, outside the 7.5-point limit. The miss is by place: a point's gap in one half matched its gap in the other (correlation 0.95).",
+   "scope": "41 monitoring points with overflows upstream, in 20 river systems; not swim spots. Lead 0, reanalysis rain. Supports that the refit orders winter days and that its bands are not badly off on average at these points. Does not support a size at any one place, or at a swim spot. No day got a chance under 10%.",
+   "stage": "waiting",
+   "stage_note": "Step 7 of the year-round plan (PR #961). Nothing on the site changes; the winter word is unaffected. The reserve's rows at points with overflows upstream are spent for this question; the 1,028 rows at points with no overflow upstream stay sealed.",
+   "next": "Check 3 by 31 May 2027: the refit's chance against this winter's results at the three river bathing waters the Environment Agency samples (Friars Meadow, Sheep's Green, Salisbury), as a description. A size at a swim spot needs that place's own winter samples.",
+   "records": [
+    {
+     "doc": "docs/RIVER-WINTER-SIZE-STATEMENT-2026-12.md",
+     "quote": "## Result, read once on 14 December 2026"
+    }
+   ],
+   "prs": [
+    961,
+    981
+   ]
+  },
+  {
    "id": "rain-word-no-overflow",
    "title": "A rain word where no overflow is upstream",
    "section": "promising",
@@ -4529,6 +4633,42 @@
    "read_on": "2027-10-15"
   },
   {
+   "id": "ml-combined",
+   "title": "ML-COMBINED: one gradient-boosted tree model from every signal held at issue time, against production's chance over 900",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "lakes",
+    "evaluation"
+   ],
+   "verdict": "Does not pass at bathing waters, as stated before the read. Bench read 3 (2,395 held-out samples 2012-22, 53 over 900): Brier over 900 0.0200 against production's 0.0201, difference −0.0001 (interval over water-body seasons −0.0004 to +0.00015); at lakes 0.0173 each. It ordered a lake's own samples better (within-site rho 0.261 against 0.062), about as well as lake-range-v1 on the lakes not read before (0.296 against 0.289). The same form refitted on ERA5-Land river rows passed its river read: 6,322 samples at 59 EA river points, 0.2684 against 0.3003, −0.0319 (−0.0417 to −0.0224), 10.6% lower. After the reads (development): that gain comes from a higher average chance where production runs low; with levels matched in hindsight it is −0.0014 (−0.0084 to +0.0053), and its order within a point is worse (0.327 against 0.376).",
+   "scope": "Chance of E. coli over 900 at lead 0 on archive rain, inland bathing waters (bench #700) and RIVER-UNSEEN's 59 river monitoring points, which are mostly not swimming spots. No satellite, live spill status, flow or temperature input: none covers the held-out years. 60 held-out rows at bathing-water rivers, too few to judge there. Beaches not included.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed. The model export and a shadow logger are built and tested, not wired into any build. A 2027 shadow at river bathing waters waits on Ethan: a live ERA5-Land source for the wet weeks and one line in the build. The 2027 read is fixed in the record.",
+   "next": "ml-combined-v2 with a place's running level (issue-time), fitted on rows already read and scored once on RIVER-UNSEEN's 2023-26 rows, which no model has scored; statement by 31 January 2027.",
+   "records": [
+    {
+     "doc": "docs/ML-COMBINED-2026-12.md",
+     "quote": "The interval includes zero, so it does not pass."
+    },
+    {
+     "doc": "docs/ML-COMBINED-2026-12.md",
+     "quote": "Wholly below zero, so it passes: a Brier score 10.6% lower."
+    },
+    {
+     "doc": "docs/ML-COMBINED-2026-12.md",
+     "quote": "**At river points the gain is the average level.**"
+    }
+   ],
+   "prs": [
+    977,
+    700,
+    705
+   ]
+  },
+  {
    "id": "coastal-c1",
    "title": "Coastal C1: rain at the beach, tested on unseen seasons, England, Wales, Northern Ireland and the Republic of Ireland",
    "section": "promising",
@@ -4579,6 +4719,10 @@
     {
      "doc": "docs/COASTAL-C1F-STATEMENT-2026-12.md",
      "quote": "**8 December 2026: stage B scored once. Verdict: supported.**"
+    },
+    {
+     "doc": "docs/BEACH-RAIN-WORD-2026-12.md",
+     "quote": "Nothing a swimmer sees changes until Ethan switches it on."
     },
     {
      "doc": "docs/COASTAL-C1E-STATEMENT-2026-12.md",
@@ -4729,7 +4873,7 @@
    "scope": "English coastal and estuary bathing waters with an EA sea sample within 500 m of the sampling point. The model's analysis for past days, not the forecast as issued. Winter barely measured (174 coastal rows). A sea temperature, not advice about swimming.",
    "stage": "live",
    "stage_note": "On the page since #870 merged on 8 Dec 2026, by Ethan's decision of 7 Dec though the read failed (#862; verdict and bar unchanged): the raw figure with its measured error in the line, at the 368 checked coastal waters. The file is made daily at 06:30 by a launchd job on Ethan's Mac and uploaded to the repository's sea-temp release, which the build reads by default. Estuaries and other nations keep the provisional line. sea-temp-offset-v1 stays frozen (development: in-sample 1.32 °C; fitted on 2024-25 alone it gave 1.49 °C on 2026).",
-   "next": "Read sea-temp-offset-v1 once on May to September 2027 beach samples on or after 1 Nov 2027; a pass replaces the raw figure. Meanwhile health.json's coastal sea_temperature says 'stale' if the Mac's job stops. The CCO buoy API key (Ethan's form) would add winter rows and a wave check.",
+   "next": "Days ahead (SEA-LEADS, 14 Dec 2026, #972): days 1 and 2 pass, 3 to 5 fail; DIPCAST_SEA_TEMP_AHEAD (off) shows today and 2 checked days. Link monitoring on dated daily files on or after 1 Feb 2027; SEA-LEADS-2 (issued days 3 to 5 against May to July 2027 samples) on or after 1 Aug 2027. Read sea-temp-offset-v1 once on May to September 2027 beach samples on or after 1 Nov 2027; a pass replaces the raw figure. Meanwhile health.json's coastal sea_temperature says 'stale' if the Mac's job stops. The CCO buoy API key (Ethan's form) would add winter rows and a wave check.",
    "records": [
     {
      "doc": "docs/SEA-TEMPERATURE-CHECK-2026-12.md",
@@ -4742,12 +4886,17 @@
     {
      "doc": "docs/SEA-TEMP-DAILY-FETCH.md",
      "quote": "## A. A daily job on the Mac, uploading to a release"
+    },
+    {
+     "doc": "docs/SEA-TEMP-LEADS-2026-12.md",
+     "quote": "### The read, 14 December 2026: days 1 and 2 pass, days 3 to 5 fail"
     }
    ],
    "prs": [
     862,
     870,
-    872
+    872,
+    972
    ]
   },
   {
@@ -4903,6 +5052,32 @@
    ]
   },
   {
+   "id": "beach-winter",
+   "title": "A rain word at beaches in winter: more or less rain than usual, against past winter samples",
+   "section": "data",
+   "topics": [
+    "e. coli",
+    "coast",
+    "winter",
+    "rain",
+    "evaluation"
+   ],
+   "verdict": "Statement only, pushed on 14 December 2026 before any winter beach result was read. A word saying whether the 48-hour rain was more or less than usual for a beach, cut at thirds of its own October to April rain from rain alone, is to be scored once on 264 past winter sample days at 10 English beaches, against RAIN-WORD's two conditions and bar of 0.15.",
+   "scope": "Ten beaches, 9 in the South West; 118 of 264 rows from one winter (October 2023 to April 2024); most rows are planned investigations, which the EA may start after a problem. Condition 2 can score 7 beaches. Confirmation-kind evidence: no model here has used these rows, but the set is small.",
+   "stage": "development",
+   "stage_note": "Statement, script and frozen cut-points in PR #968. Nothing read. Nothing on the site changes.",
+   "next": "The single read in its own PR by 31 December 2026; a check on this winter's beach rows after April 2027, by 30 June 2027. A pass leads to the word on beach pages behind a switch that is off, for Ethan's decision.",
+   "records": [
+    {
+     "doc": "docs/BEACH-WINTER-STATEMENT-2026-12.md",
+     "quote": "# A rain word at beaches in winter: the statement"
+    }
+   ],
+   "prs": [
+    968
+   ]
+  },
+  {
    "id": "spill-map-check",
    "title": "Spill map travel speed against EA turbidity sondes",
    "section": "data",
@@ -4966,7 +5141,7 @@
    "verdict": "An inventory, not a test: rows counted, no result read. In winters 2012 to 2026 the EA archive holds 126 kept lake rows at 35 points, none with 10, 8 at lake bathing waters and 455 at 78 coastal bathing water points, 11 with 15 or more. This winter, 5 October to 3 December 2026, it holds 53 rows at six listed lake bathing waters, 10 at four Windermere points and 192 at 24 beaches.",
    "scope": "Determinand 2348 at EA point types FA, FL and CA; October to April; routine and planned-investigation purposes only. Rivers are counted in RIVER-UNSEEN. Why the EA began winter sampling at these lakes and beaches is not known, and it may stop.",
    "stage": "development",
-   "stage_note": "History cannot test lake E. coli in winter. This winter's samples can, against lake-range-v1's figures as the builds issued them (shadow_lake_range_v1), at the five of the six lakes that carry a range. Nothing on the site changes.",
+   "stage_note": "History cannot test lake E. coli in winter. This winter's samples can, against lake-range-v1's figures as the builds issued them (shadow_lake_range_v1), at the three of the six lakes that the shadow table logs, those with a monitored overflow upstream (corrected 14 December 2026; the inventory first said five). Nothing on the site changes.",
    "next": "A lake winter statement pushed before any of this winter's lake result is read, by 21 Dec 2026, read after 30 Apr 2027; a beach winter rain statement by 31 Dec 2026; a recount of this winter on 15 Jan 2027. Owner: research sessions.",
    "records": [
     {
@@ -4976,6 +5151,31 @@
    ],
    "prs": [
     960
+   ]
+  },
+  {
+   "id": "lake-winter",
+   "title": "Lake E. coli in winter: the issued range against this winter's samples",
+   "section": "data",
+   "topics": [
+    "e. coli",
+    "lakes",
+    "winter",
+    "evaluation"
+   ],
+   "verdict": "Statement only, pushed on 14 December 2026 before any of this winter's lake result was read. Lake-range-v1's 8-in-10 range and likely reading, as the builds issued them in shadow_lake_range_v1, are to be scored once against the EA's samples from 1 November 2026 to 30 April 2027 at Windermere (Rayrigg Meadow), Derwent Water (Crow Park) and Frensham: 70% to 90% inside, 60% or more at each lake, and for a word only, order above 0.15.",
+   "scope": "Three lakes, the ones with a monitored overflow upstream, because the shadow table logs only those. The Serpentine and Colwick show a range made from their own level that no table logs; they are rebuilt and reported only. Prospective: no lake point holds 10 winter results in 2012 to 2026.",
+   "stage": "development",
+   "stage_note": "Statement in PR #967. Nothing read. The range stays hidden in winter on the site.",
+   "next": "Check by 15 January 2027 that the shadow table holds the three lakes' rows; a logger for the own-level lakes by 31 January 2027; the single read on or after 1 June 2027, by 30 June 2027. A pass leads to the winter range behind a switch that is off, for Ethan's decision.",
+   "records": [
+    {
+     "doc": "docs/LAKE-WINTER-STATEMENT-2026-12.md",
+     "quote": "# Lake E. coli in winter: the statement"
+    }
+   ],
+   "prs": [
+    967
    ]
   },
   {
@@ -5015,19 +5215,20 @@
     "winter",
     "forecast"
    ],
-   "verdict": "Statement only, pushed on 14 December 2026 before any forecast rain was fetched for these rows or any result read. The frozen river estimate without soil moisture, with the rain and upstream spills a 06:00 build would have held one to four days before, is to be scored once at each lead on 364 October to April samples from 14 February 2024 to 23 April 2025 at 12 river monitoring points, against the winter read's two conditions and bar of 0.15.",
-   "scope": "Nine points with 40 rows each decide it, in 5 river systems and 2 winters; not swim spots. Development evidence: 2024-25 are years the river model's samples came from. No unseen archive set exists to confirm a pass, because routine river monitoring in the sealed table has no October to April row after April 2025.",
+   "verdict": "Read once on 14 December 2026: leads 1 to 4 pass. The frozen river estimate without soil moisture, with the rain and upstream spills a 06:00 build would have held one to four days before, put each point's winter days in order at every lead on 364 samples from February 2024 to April 2025: month removed 0.605 (0.231 to 0.765) at lead 1 and 0.535 (0.287 to 0.765) at lead 4, every interval above the bar of 0.15. From lead 2 it beats today's figure carried forward; at lead 1 it is not shown to.",
+   "scope": "Nine points with 15 or more rows decide it, in 5 river systems and 2 winters (10 system-winters); not swim spots. Development evidence: 2024-25 are years the river model's samples came from. No unseen archive set exists to confirm it; the check is prospective, at this winter's river bathing waters.",
    "stage": "development",
-   "stage_note": "Statement in PR #962. Nothing fetched, built or read.",
-   "next": "The fetch, the row build and the single read in one PR, by 21 December 2026. A pass leads to the word on days 1 to k behind a switch that is off, for Ethan's decision.",
+   "stage_note": "Statement in PR #962; fetch, build and single read in PR #966, 14 December 2026. Nothing on the site changed.",
+   "next": "The word on days 1 to 4 behind a switch that is off (DIPCAST_RIVER_WINTER_DAYS) and the plain figure logged at every lead, one PR, by 31 December 2026. Ethan decides on the switch.",
    "records": [
     {
      "doc": "docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md",
-     "quote": "# The river winter word on the next four days: the statement"
+     "quote": "**Outcome: leads 1 to 4 pass.**"
     }
    ],
    "prs": [
-    962
+    962,
+    966
    ]
   },
   {
@@ -5067,16 +5268,103 @@
    "verdict": "Too few to judge, so no line was built: 92 same-day lake-days at 47 lakes, against a gate of 100. The satellite read warmer than the EA sample, +0.65 °C overall (interval +0.35 to +0.94) and about +0.9 in summer, with a spread of about 1.7 °C; 9 in 10 shown readings were within 3.1 °C (2.6 to 3.7), so the 3.0 bar would most likely be missed. On the same days it was no closer to the samples than the live estimate, and no further. Exploratory: the two errors were unrelated, and their same-day mean was typically 1.34 °C out against the estimate's 2.00.",
    "scope": "Landsat 8 and 9 Collection 2 surface temperature through Microsoft Planetary Computer, the median of clear water pixels at least 100 m inside the WFD outline, against EA lake readings (May-September 2013-26, October-April 2020-23) on the same day. Development evidence: the EA readings were seen by earlier lake work, though nothing was fitted to them. Clear days only; lakes from about 0.12 km².",
    "stage": "development",
-   "stage_note": "Nothing on the site changed. No listed lake place had a clear reading within 14 days on 14 December 2026. Keeping a line fresh would cost about 94 requests and 1.6 MB a run, in the site build or a Mac job; nothing is set up.",
-   "next": "L4-sat, by 31 January 2027: the lake estimate corrected by the newest clear satellite reading available at issue time, stated first and scored with #936's conditions, sized before any fetch. The observation line comes back only if a corrected reading passes or more lake-days take the raw reading past the gate and the bar, then with Ethan's wording behind a switch.",
+   "stage_note": "Built as an observation, not a forecast, behind DIPCAST_LAKE_SAT (#980, off until Ethan switches it on): a dated line on a lake place when its outline had a clear Landsat image in the last 14 days, with this check's summer or winter gap beside it. The build reads it once a day. The verdict above is unchanged.",
+   "next": "Ethan decides whether to switch the line on (one line in site.yml and a repository variable). The fresh-reading correction gets its first real test in 2027 (its own entry).",
    "records": [
     {
      "doc": "docs/LAKE-SATELLITE-TEMP-2026-12.md",
      "quote": "**92 lake-days at 47 lakes**, under the gate of 100 at 15. By the statement, the verdict is \"too few to judge\" and no"
+    },
+    {
+     "doc": "docs/LAKE-SAT-READING-2026-12.md",
+     "quote": "Missing imagery is not a reading."
     }
    ],
    "prs": [
-    964
+    964,
+    971,
+    980
+   ]
+  },
+  {
+   "id": "lake-temp-l4-sat",
+   "title": "Lake water temperature L4-sat: the estimate corrected by the newest satellite reading available on the day",
+   "section": "negative",
+   "project": "LAKE-TEMP",
+   "topics": [
+    "temperature",
+    "lakes",
+    "satellite"
+   ],
+   "verdict": "Does not pass. Where a Landsat reading was available (from 12 days after the image, up to 60 days old), the corrected estimate's RMSE was 1.53 °C against the live estimate's 1.58 on 1,863 rows at 91 lakes, 2015-26: a difference of −0.048 (interval −0.113 to +0.019), where the bar needed an upper end of −0.05. 9 in 10 within 2.4 °C (upper end 2.9) and the 2023-26 guard passed. The fits trusted a tenth of the satellite gap. Exploratory: with no catalogue delay at all it still fell short, because the satellite gap's link to the estimate's error fades within days.",
+   "scope": "EA lake readings May-September 2013-26 (#959's rows), Landsat 8 and 9 surface temperature through Planetary Computer with #964's reading rule, a fixed 12-day availability delay (the history has no true publication dates), forward-chained fits, two-way intervals by lake and ISO week. Development evidence on seen data. Says nothing about winter lakes or lakes under about 0.12 km².",
+   "stage": "archived",
+   "stage_note": "Nothing on the site changed; lake pages keep today's provisional estimate, with no days ahead. Nothing is frozen for 2027.",
+   "reopen_when": "A structure that passes on these rows with no delay first (this rule does not), and a lake surface reading usable within a few days of the image.",
+   "next": "If Ethan wants it, by 30 April 2027: a prospective May-September 2027 shadow read of the frozen rule at the linked lakes, the only group where it looked better (picked after looking). It needs a daily Landsat read, about 94 requests a run, in the site build or a Mac job.",
+   "records": [
+    {
+     "doc": "docs/WATER-TEMP-LAKES-L4-SAT-2026-12.md",
+     "quote": "**Condition 1 fails; conditions 2 and 3 pass.** Development evidence on seen data. Output:"
+    }
+   ],
+   "prs": [
+    971
+   ]
+  },
+  {
+   "id": "lake-sat-fresh-2027",
+   "title": "The lake estimate corrected by a satellite reading 0 to 5 days old, tested on summer 2027",
+   "section": "satellite",
+   "project": "LAKE-TEMP",
+   "topics": [
+    "temperature",
+    "lakes",
+    "satellite"
+   ],
+   "verdict": "No result yet. The candidate, rows and pass rule were frozen on 15 December 2026, before any 2027 row: the live lake estimate plus exp(-age/10) x (0.3 x (reading - live on the image day) + 0.3738), with a clear Landsat reading 0 to 5 days old available at issue. Development on seen data, chosen after looking: 349 rows at 66 lakes, RMSE 1.71 to 1.55, difference -0.16 (interval -0.38 to +0.06, including zero).",
+   "scope": "May to September 2027 EA lake temperature rows at 150 outlined lakes, on days the shadow log holds a fresh reading at that lake; the 14 linked lakes reported apart. Gate 300 rows at 30 lakes. At Landsat Level-2's catalogue delays about 6 rows a season are expected, so the first read will most likely be too few to judge.",
+   "stage": "development",
+   "stage_note": "Shadow log built and tested (#982), off until Ethan adds DIPCAST_LAKE_SAT_SHADOW to site.yml and sets the variable to 1, before 1 May 2027. Nothing reaches the site. Counts are reported each 31 January; the verdict is read at the first one with 300 rows at 30 lakes.",
+   "next": "First read on or after 31 January 2028: counts, the summer catalogue delays and an exploratory read of every 2027 row with a reading 0 to 5 days old. A faster thermal source (each needs an account, Ethan's step) or UKCEH's daily buoys would make the gate reachable.",
+   "read_on": "2028-01-31",
+   "records": [
+    {
+     "doc": "docs/LAKE-SAT-FRESH-2027.md",
+     "quote": "So **the expected result of the 2027 read is \"too few to judge\"**"
+    },
+    {
+     "doc": "docs/LAKE-SAT-FRESH-2027.md",
+     "quote": "**349 rows at 66 lakes, RMSE 1.71 to 1.55"
+    }
+   ],
+   "prs": [
+    982
+   ]
+  },
+  {
+   "id": "lake-temp-offset",
+   "title": "Lake water temperature: each lake's own past offset (L1), development on seen years",
+   "section": "negative",
+   "project": "LAKE-TEMP",
+   "topics": [
+    "temperature",
+    "lakes"
+   ],
+   "verdict": "The summer lake estimate less each lake's own shrunken 2000-22 error (the lake version of the river point offset), scored on May-September 2023-26 lake rows, all seen before. Fails both conditions: RMSE difference −0.01 °C (interval −0.06 to +0.03, needed −0.05 or below); 9 in 10 within 2.7 °C, upper end 3.1 (needed 3.0). No better at the 13 linked lakes with rows (+0.05, interval −0.08 to +0.16). A lake's offset from its other sampling points is worse than none. Across 177 lakes the earlier and later halves of each lake's history agree at 0.78, but a lasting lake offset is only 22% of the error, and 6 of 13 linked lakes change sign between halves.",
+   "scope": "EA spot readings (determinand 0076) at English lakes, May-September; offsets from 2000-22 with HadUK air, scored on 2023-25 (HadUK air) and 2026 (bridged Open-Meteo air), two-way intervals by lake and ISO week. Development evidence on seen data, not a held-out confirmation. Says nothing about winter lakes.",
+   "stage": "archived",
+   "stage_note": "Nothing on the site changed; lake pages show today only.",
+   "next": "L2: a pooled lake drift term with or without a 10-season lake offset, stated first and scored forward-chained on seen rows (2013-26), by 31 January 2027; if it passes, frozen before May 2027 and judged on May-September 2027 lake rows.",
+   "reopen_when": "A dated lake input that explains the offsets (surface altitude, measured depth, a buoy record), or L2's forward-chained read showing that a drift-corrected offset helps.",
+   "records": [
+    {
+     "doc": "docs/WATER-TEMP-LAKES-OFFSET-2026-12.md",
+     "quote": "**Condition 1 fails:** the upper end is +0.03, against −0.05 or below."
+    }
+   ],
+   "prs": [
+    936
    ]
   }
  ],

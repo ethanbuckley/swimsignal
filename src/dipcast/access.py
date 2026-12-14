@@ -30,6 +30,12 @@ BARTON_FARM = ("https://bradfordonavontowncouncil.gov.uk/your-community/places-a
                "barton-farm-country-park/wild-or-open-swimming-in-bradford-on-avon/")
 SANTON = "https://www.forestryengland.uk/st-helens-picnic-site/important-historic-site"
 GOLITHA = "https://www.gov.uk/government/publications/cornwalls-national-nature-reserves/cornwalls-nature-reserves"
+# Listed on 1 Dec 2026 (docs/SPOT-ADDITIONS-2026-12.md) as a lower-risk alternative for the Cam and the Great Ouse:
+# a public body's own page says people swim there (the Brecks Fen Edge & Rivers Landscape Partnership, hosted by
+# Suffolk County Council, held swims in the river by Jubilee Fields), and no owner page saying no was found.
+DEC_SPOTS = {"lark-mildenhall"}
+DEC_CHECKED = "2026-12-01"
+LARK_MILDENHALL = "https://brecks.org/events/guided-river-history-walk-with-a-twist/"
 
 
 # Scotland: the statutory right of responsible access (Land Reform (Scotland) Act 2003, Part 1) and the Scottish
@@ -46,9 +52,10 @@ def access_note(spot: dict) -> dict | None:
                         "byelaws, and asks swimmers to keep away from water intakes, abstraction points and spillways. "
                         "That is not a check of this entry point, its currents or the cold: follow the Code and any "
                         "signs at the water."}
-    if spot.get("source") != "openstreetmap" and spot.get("id") not in PEAK_SPOTS | NOV10_SPOTS:
+    if spot.get("source") != "openstreetmap" and spot.get("id") not in PEAK_SPOTS | NOV10_SPOTS | DEC_SPOTS:
         return None
-    checked = NOV_CHECKED if spot["id"] in NOV_SPOTS else NOV10_CHECKED if spot["id"] in NOV10_SPOTS else CHECKED
+    checked = (NOV_CHECKED if spot["id"] in NOV_SPOTS else NOV10_CHECKED if spot["id"] in NOV10_SPOTS
+               else DEC_CHECKED if spot["id"] in DEC_SPOTS else CHECKED)
     note = {"status": "unconfirmed", "checked_at": checked,
             "text": "Permission to enter the water at this point has not been confirmed. A mapped swimming place or public footpath does not establish swimming permission. Check current signs and the landowner's rules."}
     if spot["id"] in PEAK_SPOTS:
@@ -78,6 +85,9 @@ def access_note(spot: dict) -> dict | None:
     elif spot["id"] == "esk-tongue-pot":
         note.update(url=LAKES_SWIM,
                     text="The Lake District National Park Authority says you can swim in most of the lakes, tarns and rivers in the park; the Esk is not on its list of waters where swimming is not allowed. The pool sits beneath a waterfall. Permission at this particular point has not been confirmed: check the bank and any signs.")
+    elif spot["id"] == "lark-mildenhall":
+        note.update(url=LARK_MILDENHALL,
+                    text="The Brecks Fen Edge and Rivers Landscape Partnership, hosted by Suffolk County Council, held an outdoor swimming event at Jubilee Fields in June 2021 and a swim in the river there in August 2025. In 2025 swimmers took part at their own risk, with no lifeguard and no water testing. Permission at other times has not been confirmed: check current signs.")
     return note
 
 

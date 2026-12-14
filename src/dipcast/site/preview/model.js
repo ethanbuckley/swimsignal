@@ -198,6 +198,23 @@ function waterTemp(s, iso, nowMs) {
   if (est && e.date === dayBefore(iso)) return { value: `About ${e.temp_c} °C, estimated for ${weekday(e.date)}`, dated: e.date, note: how };
   return null;
 }
+// A dated satellite reading of a lake's surface (docs/LAKE-SAT-READING-2026-12.md; build_site.attach_lake_sat, behind
+// DIPCAST_LAKE_SAT): an observation under today's Conditions, a full-width line as the lake shore's is, never part of
+// the water figure, so the Water row, the cold-water line, the picture, the text to copy and the journal never read
+// it. The page checks the image's age again with its own date, so a page read days after its build shows nothing
+// stale. The gap sentence is PR #964's measured gap, by the months the image was taken in; its pooled figure mixes the
+// seasons, so it is not used.
+const LAKE_SAT_MAX_AGE_DAYS = 14;
+const LAKE_SAT_SUMMER = 'In May to September it reads about 0.9 °C warmer than EA water samples taken the same day, and within about 3 °C of them 9 times in 10.';
+const LAKE_SAT_WINTER = 'In October to April it has been checked against EA water samples on only 13 days, when it read about 0.6 °C colder.';
+const LAKE_SAT_CREDIT = 'Landsat Collection 2 Level-2 image courtesy of the U.S. Geological Survey.';   // USGS's own wording
+function lakeSatSaid(s, iso) {
+  const x = s && s.lake_sat;
+  if (!x || s.kind !== 'lake' || typeof x.temp_c !== 'number' || !/^\d{4}-\d{2}-\d{2}$/.test(x.date || '') || iso !== today()) return '';
+  const age = Math.round((noon(iso) - noon(x.date)) / 864e5), m = +x.date.slice(5, 7);
+  if (!(age >= 0 && age <= LAKE_SAT_MAX_AGE_DAYS)) return '';
+  return `${x.temp_c} °C at the lake surface on ${longDate(x.date)} (Landsat). ${m >= 5 && m <= 9 ? LAKE_SAT_SUMMER : LAKE_SAT_WINTER} Not part of the estimate. ${LAKE_SAT_CREDIT}`;
+}
 // The cold-water line beside a water figure under 15 °C (idea 7, docs/USEFUL-IDEAS-2026-12.md; wording for Ethan to
 // sign off, docs/DESIGN.md "A cold-water line beside the water temperature"). The RNLI's page defines water below 15 °C
 // as cold and says the first effects pass in less than a minute, then "Relax and Float to Live". The same words are on
@@ -274,6 +291,7 @@ function answer(s, iso, data, nowMs) {
   out.shore = s.kind === 'lake' ? shoreSaid(w, s.lake_shore) : '';
   const wt = waterTemp(s, iso, nowMs);
   if (wt) out.conditions.push({ k: 'Water', v: wt.value, note: wt.note });
+  out.lakeSat = lakeSatSaid(s, iso);   // its own line under the grid, never mixed into the water figure
   out.cold = coldSaid(wt);
   // The gauge's level, for today only and only while its reading is fresh: the swimmer's other question after
   // pollution is whether the river is up. It was four sections down, under The place. Not part of the level.
@@ -845,7 +863,8 @@ function queryFor(r) {
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
-  savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE };
+  savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
+  lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;
 })();

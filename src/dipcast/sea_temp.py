@@ -10,6 +10,10 @@ repository's `sea-temp` release (scripts/sea_temp_upload.sh). The build reads it
 https URL in DIPCAST_SEA_TEMP when that is set; DIPCAST_SEA_TEMP=off reads nothing. Missing, unreadable, older than
 MAX_AGE_H or without today: no figure, and the provisional line shows.
 
+The next days. SEA-LEADS (docs/SEA-TEMP-LEADS-2026-12.md, read 14 Dec 2026) checked the days after today: days 1 and
+2 passed, days 3 to 5 did not. With DIPCAST_SEA_TEMP_AHEAD=1 the line gives today and the CHECKED_AHEAD checked days,
+and says so. Unset (the default), it gives today and up to four more days, as shipped on 7 Dec.
+
 Standard library only, so the fetch script can use daily_means without the build's dependencies.
 """
 
@@ -27,6 +31,8 @@ WATERS = Path(__file__).resolve().parents[2] / "data" / "raw" / "sea_temp_waters
 UK = ZoneInfo("Europe/London")
 MAX_AGE_H = 48.0
 DAYS = 5
+AHEAD_ENV = "DIPCAST_SEA_TEMP_AHEAD"
+CHECKED_AHEAD = 2          # SEA-LEADS: days after today that passed (docs/SEA-TEMP-LEADS-2026-12.md)
 DATASET = "cmems_mod_nws_phy-sst_anfc_1.5km-2D_PT1H-i"
 DOI = "https://doi.org/10.48670/moi-00054"
 CREDIT = f"Generated using E.U. Copernicus Marine Service Information; {DOI}"
@@ -42,6 +48,17 @@ NOTE_HTML = ('<p class="small">The sea temperature is the Copernicus Marine sea 
              f'Information; <a href="{DOI}">doi.org/10.48670/moi-00054</a>.</p>')
 ERROR_NOTE = ("In a check against EA beach samples it was typically within 1.6 °C, and often about 1.5 °C colder "
               "than the shore in May and June.")
+AHEAD_NOTE = ("The days after today are the model's forecast; a check found figures read 1 or 2 days early typically within "
+              "1.7 to 1.8 °C.")
+
+
+def ahead_on() -> bool:
+    """DIPCAST_SEA_TEMP_AHEAD=1: only the days after today that SEA-LEADS passed, said in the line."""
+    return os.environ.get(AHEAD_ENV, "").strip().lower() in ("1", "on", "true")
+
+
+def note(st: dict) -> str:
+    return f"{ERROR_NOTE} {AHEAD_NOTE}" if st.get("checked_ahead") and len(st["days"]) > 1 else ERROR_NOTE
 
 
 def round_half_up(x: float) -> int:
@@ -129,17 +146,21 @@ def attach(sites: list[dict], now: datetime | None = None, source: str | None = 
     if age is None or age > MAX_AGE_H or age < -1:
         return {"state": "stale", "age_h": None if age is None else round(age, 1), "shown": 0}
     today = now.astimezone(UK).date().isoformat()
+    checked = ahead_on()
+    n_days = 1 + CHECKED_AHEAD if checked else DAYS
     ok = waters()
     shown = 0
     for s in sites:
         w = ok.get(s.get("id"))
         vals = (doc["sites"].get(s.get("id")) or {}) if w else {}
-        days = [[d, round_half_up(v)] for d, v in sorted(vals.items()) if d >= today and isinstance(v, int | float)][:DAYS]
+        days = [[d, round_half_up(v)] for d, v in sorted(vals.items()) if d >= today and isinstance(v, int | float)][:n_days]
         if not days or days[0][0] != today:
             continue
         s["sea_temp"] = {"days": days, "fetched_at": doc["fetched_at"], "km": w.get("km")}
+        if checked:
+            s["sea_temp"]["checked_ahead"] = True
         shown += 1
-    return {"state": "shown", "age_h": round(age, 1), "shown": shown}
+    return {"state": "shown", "age_h": round(age, 1), "shown": shown, "days": n_days, "checked_ahead": checked}
 
 
 def _day(iso: str) -> str:
@@ -159,11 +180,11 @@ def line(st: dict) -> str:
     out = f"Sea about {t0} °C on {_day(d0)} {_what(st)}"
     if rest:
         out += " Next days: " + ", ".join(f"{date.fromisoformat(d):%a} {t} °C" for d, t in rest) + "."
-    return f"{out} {ERROR_NOTE}"
+    return f"{out} {note(st)}"
 
 
 def day_data(st: dict) -> str:
     """The line's parts as JSON, for the water page's script (water_pages.DAY_SCRIPT): after midnight, until the next
     build, it says the line again from the reader's day, so a page never gives a day that has passed as the first."""
-    return json.dumps({"days": st["days"], "what": _what(st), "note": ERROR_NOTE}, ensure_ascii=False,
+    return json.dumps({"days": st["days"], "what": _what(st), "note": note(st)}, ensure_ascii=False,
                       separators=(",", ":"))
