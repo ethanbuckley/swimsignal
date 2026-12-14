@@ -136,6 +136,10 @@ REGIONAL_ROUTING_LEADS: tuple[int, ...] = (0, 1, 2)
 # composites for its rain cells and logs #697's frozen candidate and reference to shadow_radar_v1. Logs only; changes
 # no forecast. Off unless DIPCAST_RADAR_SHADOW=1, which Ethan sets to start it.
 RADAR_SHADOW = os.environ.get("DIPCAST_RADAR_SHADOW", "") == "1"
+# LAKE-SAT-FRESH's shadow log (scripts/lake_sat_shadow.py, docs/LAKE-SAT-FRESH-2027.md): once a UK day, May to
+# September, the newest Landsat scenes over 150 lakes, their readings and the frozen candidate beside the live lake
+# estimate, in the state database. Logs only. Off unless DIPCAST_LAKE_SAT_SHADOW=1, which Ethan sets to start it.
+LAKE_SAT_SHADOW = os.environ.get("DIPCAST_LAKE_SAT_SHADOW", "") == "1"
 # Each overflow's own spill record (model/own_record.py, docs/OWN-RECORD-2026-12.md): with this on, the spill model
 # adds the frozen C1 offsets (fitted on January to August 2026) to the overflows of the companies it covers. Off unless
 # DIPCAST_OWN_RECORD is set. "1" covers every company the read supports (own_record.SUPPORTED); a list of names covers
