@@ -352,6 +352,19 @@ function chatTextOf(s, iso, data, nowMs, url) {
 // across a border, overflows too far up). Each row: { key, label, value, cls, lines, meter }.
 // The E. coli row's value out of season, where today carries the winter word (levels.js RIVER_USUAL_WINTER).
 const WINTER_VALUE = { higher: 'Higher than usual', lower: 'Lower than usual', about: 'About usual' };
+// The companies upstream whose forecasts count their overflows' polled status: the build's `live_status`, written only
+// while DIPCAST_LIVE_STATUS is on (docs/LIVE-FORECAST-2026-12.md). Empty while it is off.
+const statusCompanies = (s, data) => { const on = (((data || {}).live_status || {}).companies) || [];
+  return ((s.upstream_summary || {}).companies || []).filter(c => on.includes(c)); };
+// Under a later day's live readings: what that day's level comes from. With the switch off, the rain and past spills,
+// as before. With it on, these readings too, where they are current, so a spill running now can raise the day.
+function laterFrom(s, iso, data) {
+  const day = capFirst(weekday(iso)), cos = statusCompanies(s, data);
+  if (!cos.length) return `These are readings from now. ${day}'s level comes from the rain forecast and each overflow's past spills.`;
+  const all = (s.upstream_summary || {}).companies || [];
+  const where = cos.length < all.length ? `for ${list(cos)}'s overflows whose readings have been current all week` : "where an overflow's readings have been current all week";
+  return `These are readings from now. ${day}'s level comes from the rain forecast, each overflow's past spills and, ${where}, these readings too. A spill running now can raise ${day} as well as today.`;
+}
 function ledger(s, iso, data, nowMs) {
   const rows = [], isToday = iso === today(), when = dayWord(iso), o = official(s);
   if (!daily(s)) {
@@ -409,7 +422,7 @@ function ledger(s, iso, data, nowMs) {
     const lines = [];
     if (cover.kind === 'none') lines.push(`${cover.total === 1 ? 'The overflow upstream does not report live' : `None of the ${cover.total} overflows upstream reports live`}, so a spill would not be seen. The level is modelled from rain and past spills.`);
     else lines.push(`${k ? `${k} spilling` : cover.total === 1 ? 'Not spilling' : 'None spilling'} at the last poll${at ? ` (${at})` : ''}.${rest ? ` ${rest} ${rest === 1 ? 'does' : 'do'} not report, so could be spilling unseen.` : ''}`);
-    if (!isToday) lines.push(`These are readings from now. ${capFirst(weekday(iso))}'s level comes from the rain forecast and each overflow's past spills.`);
+    if (!isToday) lines.push(laterFrom(s, iso, data));
     if (n.aged && n.aged.length) lines.push(`${list(n.aged)}'s feed is over six hours old, so its readings are not counted as current.`);
     rows.push({ key: 'cover', label: 'Live readings upstream', value, cls: cover.kind === 'full' ? 'lv-ink' : 'lv-gap', lines });
   }

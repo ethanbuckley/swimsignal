@@ -7796,3 +7796,29 @@ water looked green from space)." with a link to the Lab section. Shown only for 
 and no call, and none in winter, so the page never states a negative. "No clear satellite image this week" only if
 Ethan wants the gap said on the page as well. It needs a weekly in-season run (about 5,000 requests and 1.3 GB a week
 at the 453 lakes, far less at the 28 places) on a runner Ethan chooses.
+
+## What a swimmer reads when the live-status switch is on (14 December 2026)
+
+Record: `docs/LIVE-FORECAST-2026-12.md`, section 8. Built switched off: with `DIPCAST_LIVE_STATUS` unset nothing on any
+page or in any file changes. Ethan decides whether and where to switch on.
+
+- **A later day's live readings** (**new**). On a place's page, "Behind the level", "Live readings upstream" on any day
+  but today ends, as before, "These are readings from now. Saturday's level comes from the rain forecast and each
+  overflow's past spills." With the switch covering every company upstream: "…comes from the rain forecast, each
+  overflow's past spills and, where an overflow's readings have been current all week, these readings too. A spill
+  running now can raise Saturday as well as today." With only some covered, it names them: "…and, for Yorkshire
+  Water's overflows whose readings have been current all week, these readings too." The old sentence would have been
+  untrue with the switch on: the day's level would count today's poll. "Can raise", not "raises": the candidate only
+  lifts a chance where the status is known. `laterFrom` in `preview/model.js`, from the data's `live_status`.
+- **Today's view unchanged** (**already decided**: "The live status before the level", 30 October, and "Behind the
+  level" in the redesign's accepted reversals, 25 November). Right now already lifts today for a running spill.
+  `MODELLED_FROM` stays true where nothing reports, since those overflows fall back to the forecast without status.
+- **The method page** (**new**): a paragraph after the spill model's list of inputs, only while the switch is on
+  (`build_site.with_live_status`, marker `LIVE_STATUS_INPUTS`, the winter river line's pattern). It names the companies
+  covered, the three readings, the 8-hour rule and the fallback, what the 2026 and unseen 2022 backtests showed, that
+  both used the EA's complete records and not polls, and the United Utilities caveat only where United Utilities is
+  covered. No level word, no "safe".
+- **The data** (**new**): `spots.json` and `spots-lite.json` gain `live_status: {"model", "companies"}` only while the
+  switch covers a company. The model stamp already says the same (`;status=live-status-v1`), but pages do not read the
+  stamp.
+- **The classic page** (**not changed**): its later days do not carry the sentence above.

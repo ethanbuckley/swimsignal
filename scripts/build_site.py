@@ -48,6 +48,7 @@ from dipcast.model.forecast import (
     overflows_geojson,
     reload_caches,
 )
+from dipcast.model import live_status
 from dipcast.model.spill_model import MODEL_PATH
 from dipcast.model.transport import locate_pin, river_velocity, spot_hints, upstream_overflows
 from dipcast.overflows import duplicate_site_ids
@@ -1269,6 +1270,44 @@ def with_river_winter(html: str) -> str:
     if html.count(RIVER_WINTER_MARK) != 1:
         raise ValueError("methods.html has lost its RIVER_WINTER_LINE marker")
     return html.replace(RIVER_WINTER_MARK, RIVER_WINTER_METHOD if river_usual.winter_on() else "")
+
+
+# The live-status switch's paragraph on the method page (docs/LIVE-FORECAST-2026-12.md, "What a swimmer would read"),
+# after the list of the spill model's inputs. Off, the marker goes and the page is as it was.
+LIVE_STATUS_MARK = "<!-- LIVE_STATUS_INPUTS -->\n"
+_DOCS = "https://github.com/ethanbuckley/swimsignal/blob/main/docs/"
+
+
+def live_status_method(companies: list[str]) -> str:
+    """The paragraph for the companies the switch covers (live_status.switch_doc): who it applies to, the three
+    readings, the 8-hour rule and the fallback, and what the two backtests showed, United Utilities' caveat included
+    when it is covered."""
+    if not companies:
+        return ""
+    names = [c for c in live_status.ENGLISH_NINE if c in companies]
+    whose = ("the nine English water companies' overflows" if len(names) == len(live_status.ENGLISH_NINE)
+             else (" and ".join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else names[0]) + "'s overflows")
+    uu = ", except at United Utilities after today, where it was no better" if "United Utilities" in names else ""
+    return (f'<p id="live-status-inputs">For {whose}, the chance for today and the next four days also uses each '
+            "overflow's own readings, as SwimSignal polls them: whether it was spilling at the last poll, how many hours "
+            "it spilled the day before, and on how many of the last seven days it spilled. It uses them only where that "
+            "overflow's readings have come no more than 8 hours apart over the last seven days. Anywhere else, and wherever "
+            "a reading is missing, the chance is worked out as above. So a spill running now can raise the next days as "
+            "well as today. In a test on January to August 2026, with the model fixed beforehand, this was closer to what "
+            f"the overflows did than the forecast without the readings on every day ahead{uu}. On 2022, which played no part "
+            "in making it, it was also closer at Northumbrian Water and Wessex Water one and two days ahead. Both tests "
+            "used the Environment Agency's complete record of each spill, not polls, which can miss a short one. "
+            f'<a href="{_DOCS}LIVE-STATUS-BACKTEST-2026-11.md">The 2026 test</a>, '
+            f'<a href="{_DOCS}UNSEEN-2020-22-BACKTEST-PROTOCOL.md">the 2022 test</a>.</p>\n')
+
+
+def with_live_status(html: str) -> str:
+    """methods.html with the live-status paragraph while the switch covers any company, and without its marker either
+    way."""
+    if html.count(LIVE_STATUS_MARK) != 1:
+        raise ValueError("methods.html has lost its LIVE_STATUS_INPUTS marker")
+    doc = live_status.switch_doc()
+    return html.replace(LIVE_STATUS_MARK, live_status_method(doc["companies"]) if doc else "")
 
 
 def with_scotland_credit(html: str) -> str:
@@ -4146,6 +4185,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
             s = s.replace(a, b)
         if name == "methods.html":
             s = with_river_winter(s)   # the winter river line's paragraph, only while its switch is on
+            s = with_live_status(s)   # the live-status paragraph, only while DIPCAST_LIVE_STATUS covers a company
             s = with_figures(s, figures_doc())   # what each figure was tested on: the catalogue's rows, as a place's page reads them
         if name == "about.html":
             s = with_counts(s, results)
@@ -6827,8 +6867,10 @@ def build(refresh: bool = True) -> dict:
                                                               require_history=name != "scotland")
         (SITE / "data" / f"{name}.json").write_text(json.dumps(snap))
     push, email, ask = push_config(), email_config(), ask_config()
+    status_switch = live_status.switch_doc()   # None while DIPCAST_LIVE_STATUS is off: then the data says nothing new
     doc = {"generated_at": generated.isoformat(), "version": __version__, "n": len(results), "build": health,
            "lead_skill": lead_skill(), "ecoli_check": ecoli_check(),
+           **({"live_status": status_switch} if status_switch else {}),
            **({"push": push} if push else {}), **({"email": email} if email else {}), **({"ask": ask} if ask else {}),
            "commit": code_commit(), "credits": credits, "spots": results}
     (SITE / "data" / "spots.json").write_text(json.dumps(doc, default=str))

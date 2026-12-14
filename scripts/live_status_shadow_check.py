@@ -43,12 +43,13 @@ MIN_SHADOW_SHARE = 0.99    # scored rows in the window with a logged shadow
 # DECISION_HOUR local time on the issue day, live-fed overflows, rain present), with the shadow.
 SQL = f"""
     WITH f AS (
-        SELECT site_id, issue_day, target_day, lead, p_cal, p_status, status_known,
+        SELECT site_id, issue_day, target_day, lead, p_cal, p_cal_single, p_status, status_known,
                spilling_at_issue, spill_hours_24h, spill_days_7d, issued_at,
                (issued_at AT TIME ZONE '{LOCAL_TZ}') <= (issue_day::TIMESTAMP + INTERVAL {int(DECISION_HOUR)} HOUR) AS before_cutoff
         FROM forecast_overflows
         WHERE has_live AND coalesce(rain_available, TRUE) AND target_day BETWEEN ? AND ?)
-    SELECT site_id, target_day, lead, p_cal, p_status, status_known, spilling_at_issue, spill_hours_24h, spill_days_7d
+    SELECT site_id, target_day, lead, p_cal, p_cal_single, p_status, status_known, spilling_at_issue, spill_hours_24h,
+           spill_days_7d
     FROM f WHERE before_cutoff
     QUALIFY row_number() OVER (PARTITION BY site_id, issue_day, target_day ORDER BY issued_at DESC) = 1
 """
@@ -74,9 +75,28 @@ def load_rows(db: str, scored: pd.DataFrame, start: str, end: str) -> pd.DataFra
     finally:
         con.close()
     fc["day"] = pd.to_datetime(fc["target_day"]).dt.strftime("%Y-%m-%d")
-    fc = fc.assign(overflow_id=fc["site_id"].astype(str), p_db=fc["p_cal"].astype(float))
-    keep = ["overflow_id", "day", "lead", "p_db", "p_status", "status_known", *STATUS]
+    fc = fc.assign(overflow_id=fc["site_id"].astype(str), p_db=fc["p_cal"].astype(float),
+                   p_single=fc["p_cal_single"].astype(float))
+    keep = ["overflow_id", "day", "lead", "p_db", "p_single", "p_status", "status_known", *STATUS]
     return sc.merge(fc[keep], on=["overflow_id", "day", "lead"], how="left")
+
+
+def published_fallback(rows: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Window 2's amendment 1 (docs/LIVE-STATUS-SHADOW-WINDOW-2-2026-11.md, 14 Dec 2026): from 7 Dec 2026 the page's
+    chance at leads 2 to 4 is the ensemble members' mean (p_cal), but until the fix in docs/LIVE-FORECAST-2026-12.md
+    the shadow fell back to the single forecast (p_cal_single) where the status was unknown. The statement's fallback
+    is production as published, so such a row's p_status becomes its p_cal. Only a row whose p_status is exactly its
+    p_cal_single is changed; any other fallback mismatch still stops the check. Returns the rows and the counts."""
+    r = rows.copy()
+    if "p_single" not in r:   # rows from before p_cal_single was logged: nothing to set
+        r["p_single"] = np.nan
+    unknown = r["p_status"].notna() & ~r["status_known"].fillna(False).astype(bool)
+    wrong = unknown & r["p_single"].notna() & ((r["p_status"] - r["p_db"]).abs() >= 1e-9)
+    was_single = wrong & ((r["p_status"] - r["p_single"]).abs() < 1e-9)
+    r.loc[was_single, "p_status"] = r.loc[was_single, "p_db"]
+    by_lead = r.loc[was_single].groupby("lead").size()
+    return r, {"rows_set_to_published": int(was_single.sum()), "by_lead": {int(k): int(v) for k, v in by_lead.items()},
+               "other_mismatches_left": int((wrong & ~was_single).sum())}
 
 
 def brier(p: np.ndarray, y: np.ndarray) -> float:
@@ -195,8 +215,8 @@ def main() -> None:
     ap.add_argument("--end", required=True)
     ap.add_argument("--out", default="shadow-check.json")
     a = ap.parse_args()
-    rows = load_rows(a.db, read_scored(a.scored), a.start, a.end)
-    res = check(rows)
+    rows, fixed = published_fallback(load_rows(a.db, read_scored(a.scored), a.start, a.end))
+    res = {**check(rows), "amendment_1_fallback": fixed}
     Path(a.out).write_text(json.dumps(res, indent=1, default=str))
     print(json.dumps({k: res.get(k) for k in ("rows_in_window", "shadow_share", "sanity_mae", "sane", "enough_data", "verdict")},
                      indent=1, default=str))

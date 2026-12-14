@@ -460,6 +460,8 @@ The second most likely is deploying from a checkout without this change: wrangle
 - `gh run list -R ethanbuckley/swimsignal -w site.yml -e workflow_dispatch -L 5` lists runs started by the dispatch. The Actions page shows them as "Manually run by ethanbuckley", since the token is yours.
 - On the Accuracy page (https://swimsignal.co.uk/verification.html), section "Did the forecast run on time?", the **Runs** row should climb towards "a median of 48 a day" and **Longest wait between runs** should fall under 1 h. The record covers whole days from 17 Sep 2026, so it moves slowly. The median gap, task B1's test, is in https://swimsignal.co.uk/data/verification.json as `service.runs.median_gap_h`, and the page does not show it. It was 1.98 h on 16 Oct. With 48 runs a day, one week adds about 336 short gaps to the 289 gaps so far, so it should drop under 1 h about a week after the token is set. That is an estimate, not a measurement.
 
+At `DISPATCH_FRESH_MIN = "150"` (below) expect a dispatched run about every 3 hours, not 48 a day, and a longest wait near 3 hours. Live since 5 December 2026. `PYTHONPATH=src python scripts/build_cadence.py <first day>` prints each day's builds and longest gap and how long ago the last dispatched build was; over 4 hours means the dispatch has stopped (`docs/LIVE-FORECAST-2026-12.md`, section 7).
+
 ### What it costs
 
 GitHub: nothing. The repository is public, and Actions minutes on GitHub's standard runners are free for public repositories.

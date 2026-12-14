@@ -251,3 +251,28 @@ def test_a_log_from_before_the_switch_reads_as_before(tmp_path):
                            "climatology": 0.05, "observed": 1})
     got = load_rows(str(db), scored, "2026-10-25", "2026-11-21")
     assert not got["head"].iloc[0] and np.isnan(got["p_single"].iloc[0])
+
+
+def test_the_live_status_shadow_and_switch_fall_back_to_the_members_mean(point, tmp_path, monkeypatch):
+    # No status is known here (the state folder has no polls), so the live-status shadow is production everywhere, and
+    # production at leads 2 to 4 is the members' mean the page shows. Before 14 Dec 2026 the shadow was computed
+    # before the headline switch: it logged the single forecast there, and DIPCAST_LIVE_STATUS=1 would have published
+    # it (docs/LIVE-FORECAST-2026-12.md).
+    on = point(ensemble=True)
+    log = _log(tmp_path)
+    con = duckdb.connect(str(tmp_path / "t.duckdb"))
+    try:
+        st = con.execute("SELECT lead, p_cal, p_status, status_known FROM forecast_overflows ORDER BY site_id, lead").df()
+    finally:
+        con.close()
+    assert not st["status_known"].fillna(False).any()
+    assert st["p_status"].tolist() == pytest.approx(st["p_cal"].tolist())   # the fallback is what was published
+    assert st.loc[st["lead"].isin([2, 3, 4]), "p_status"].tolist() == pytest.approx([0.6] * 6)
+    assert log["p_cal_single"].tolist() == pytest.approx([0.2] * len(log))
+    monkeypatch.setattr(config, "LIVE_STATUS", True)
+    fc.model_version.cache_clear()
+    try:
+        switched = point(ensemble=True)
+    finally:
+        fc.model_version.cache_clear()
+    assert [d["risk"] for d in switched["days"]] == [d["risk"] for d in on["days"]], "unknown status: the headline stays"
