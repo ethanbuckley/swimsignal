@@ -182,6 +182,18 @@ def guarded(out: Path, step: str, body) -> None:
 
 
 # ------------------------------------------------------------------ 2. dates (outcome-blind)
+def csv_page(c, u: str) -> bytes:
+    """One CSV page. The service answers HTTP 204 (no content) for a point with no sample in the range: an empty page,
+    counted in the ledger like any request. Any other status outside 200 and 206 still stops the step."""
+    import net
+    try:
+        return c.request("POST", u, headers={"Accept": "text/csv"})[1]
+    except net.Stop as e:
+        if str(e).startswith("HTTP 204 "):
+            return b""
+        raise
+
+
 def dates(out: Path) -> None:
     import wqa_meta as w
     target = out / "dates.json"
@@ -197,7 +209,7 @@ def dates(out: Path) -> None:
         while True:
             u = w.url("/data/observation", pointNotation=point, determinand=det,
                       dateFrom=f"{YEARS[0]}-{START}", dateTo=f"{YEARS[-1]}-{END}", limit=w.CSV_LIMIT, skip=skip)
-            _, body = c.request("POST", u, headers={"Accept": "text/csv"})
+            body = csv_page(c, u)
             page = w.keep_only(body.decode("utf-8", errors="replace"))
             w.assert_no_values(page)
             ds = page["sample_time"].astype(str).str[:10]
@@ -259,8 +271,14 @@ def items(out: Path) -> None:
     print("selected scenes:", len(sel), "at", len({x["site"] for x in sel}), "sites", net.summary())
 
 
+_ITEMS: dict[str, dict] = {}
+
+
 def _items(out: Path, site: str) -> dict[str, dict]:
-    return {i["id"]: i for i in json.loads((out / "items" / f"{site}.json").read_text())}
+    """A site's items by id, read once per run."""
+    if site not in _ITEMS:
+        _ITEMS[site] = {i["id"]: i for i in json.loads((out / "items" / f"{site}.json").read_text())}
+    return _ITEMS[site]
 
 
 def scl(out: Path) -> None:
@@ -270,17 +288,16 @@ def scl(out: Path) -> None:
     by = {s["site"]: s for s in sites()}
     sel = json.loads((out / "selection.json").read_text())
     todo = [x for x in sel if not (out / "scl" / x["site"] / f"{x['item_id']}.npz").exists()]
-    cache: dict[str, dict] = {}
+    for x in todo:
+        _items(out, x["site"])
 
     def one(x):
         s = by[x["site"]]
-        it = cache.setdefault(x["site"], _items(out, x["site"]))[x["item_id"]]
+        it = _items(out, x["site"])[x["item_id"]]
         w, centre = once_more(stac.site_scl)(net, it, s["lon"], s["lat"])
         (out / "scl" / x["site"]).mkdir(parents=True, exist_ok=True)
         np.savez_compressed(out / "scl" / x["site"] / f"{x['item_id']}.npz", scl=w, centre=np.array(centre))
         return 1
-    for x in todo:
-        cache.setdefault(x["site"], _items(out, x["site"]))
     done = sum(pmap(one, todo))
     print("SCL windows read:", done, "of", len(todo), net.summary())
 
@@ -303,7 +320,7 @@ def bands(out: Path) -> None:
     by = {s["site"]: s for s in sites()}
     todo = [x for x in usable(out) if x["usable"]
             and not (out / "bands" / x["site"] / f"{x['item_id']}.npz").exists()]
-    cache = {x["site"]: _items(out, x["site"]) for x in todo}
+    cache = {site: _items(out, site) for site in {x["site"] for x in todo}}
 
     def one(x):
         s = by[x["site"]]
@@ -376,7 +393,7 @@ def labels(out: Path, readings_sha: str) -> None:
         while True:
             u = w.url("/data/observation", pointNotation=point, determinand=det,
                       dateFrom=f"{YEARS[0]}-05-01", dateTo=f"{YEARS[-1]}-{END}", limit=w.CSV_LIMIT, skip=skip)
-            _, body = c.request("POST", u, headers={"Accept": "text/csv"})
+            body = csv_page(c, u)
             page = chl_stage2.parse_values(body.decode("utf-8", errors="replace"))
             frames.append(page)
             if len(page) < w.CSV_LIMIT:

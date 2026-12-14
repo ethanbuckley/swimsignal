@@ -198,6 +198,21 @@ Order: statement pushed; `dates`, `items`, `scl`, `bands`; readings computed and
 `labels` and `score`, once. The cached #386 and #377 masks, items and features are read only, fingerprinted before
 and after each step.
 
+### Amendment 1 (14 December 2026, after `dates`, `items` and `scl`, before any band read or label)
+
+Counts only; no 2018 or 2019 result or band value has been read.
+- `dates`: 57 requests, 0.4 MB. **309 lab chlorophyll sample dates at 33 of the 38 points**, and 324 visual checks at
+  8 of the 14 bathing waters, May to September 2018-19. The service answers HTTP 204 for a point with no sample in the
+  range; the script now reads that as an empty page (it is counted in the ledger), where the shared client would have
+  stopped. Nothing else about the stop rules changed.
+- `items`: 82 requests, 79 MB. 1,757 scenes dated in the 7 days to a sample date, on a tile with a core, at 41 sites.
+  Every window lines up with the cached 2020-26 mask on its tile (the step stops otherwise).
+- `scl`: 3,708 requests, 55 MB, no retry needed. **371 of the 1,757 scenes are usable** (182 in 2018, 189 in 2019).
+- `bands`, estimate: 371 scenes at about 5 requests and 2.6 MB each, about 1,900 requests and 1 GB, inside the caps.
+- The read-only inputs' fingerprint (`f00df04b…dd675529`) was the same before and after each step.
+- A fix to my own code, not to any rule: the SCL step first reloaded each site's item list once per scene, which made
+  it crawl; I stopped my run before any window was read and now load each list once.
+
 ---
 
 ## Results
