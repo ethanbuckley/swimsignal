@@ -1,0 +1,1387 @@
+{
+ "run_utc": "2026-12-14T12:20:50Z",
+ "tier_a_events_fetched": 426,
+ "pseudo_starts": 25161,
+ "dry_rule_counts": {
+  "False": 218,
+  "True": 127,
+  "None": 81
+ },
+ "deciding": {
+  "events_by_outcome": {
+   "no rise": 57,
+   "outside": 37,
+   "rise": 17,
+   "no baseline": 9,
+   "too near": 3,
+   "gap": 2,
+   "raised before": 2
+  },
+  "with_verdict": 74,
+  "rises": 17,
+  "sondes_with_rise": 11,
+  "rivers_with_rise": 9,
+  "sondes_with_verdict": 26,
+  "pseudo_with_verdict": 13016,
+  "pseudo_rises": 1611,
+  "share_events": 0.22972972972972974,
+  "share_pseudo": 0.12377074370006147,
+  "D1_diff": [
+   0.10595898602966827,
+   0.006895966273687598,
+   0.21656643194516947
+  ],
+  "D1_seen": true,
+  "enough": false,
+  "D2_median_ln_ratio": [
+   -0.27842298641237384,
+   -1.1983919384964057,
+   0.09738592281755638
+  ],
+  "D2_median_ratio": [
+   0.756976562985979,
+   0.30167894036160975,
+   1.102285688745079
+  ],
+  "D2": "not settled",
+  "D3_rises_with_tq": 17,
+  "D3_mean_abs_log_err_diff": [
+   0.05111210271342214,
+   -0.1429561988296149,
+   0.19178272181435171
+  ],
+  "D3": "no difference shown",
+  "abs_log_err_mean": {
+   "r02": 0.8839229062645663,
+   "rq": 0.9350350089779884,
+   "rj50": 0.8841545198399229
+  },
+  "v_q_median_ms": 0.1879227775283295,
+  "lag_h_quartiles": [
+   7.233333333333333,
+   14.3,
+   40.516666666666666
+  ],
+  "t02_h_quartiles": [
+   18.139940145252517,
+   24.710084564055173,
+   30.653803808296853
+  ],
+  "lag_on_distance_h_per_km": [
+   1.0280181293778325,
+   -0.1712046204620462,
+   3.1222639149468416
+  ],
+  "peak_lag_h_median": 18.583333333333332,
+  "D2_on_pseudo_rises_median_ratio": 1.4386116309471229
+ },
+ "by_source": {
+  "ea": {
+   "events_by_outcome": {
+    "no rise": 40,
+    "outside": 28,
+    "rise": 13,
+    "no baseline": 8,
+    "too near": 3,
+    "gap": 2,
+    "raised before": 2
+   },
+   "with_verdict": 53,
+   "rises": 13,
+   "sondes_with_rise": 8,
+   "rivers_with_rise": 8,
+   "sondes_with_verdict": 20,
+   "pseudo_with_verdict": 12036,
+   "pseudo_rises": 1458,
+   "share_events": 0.24528301886792453,
+   "share_pseudo": 0.12113659022931206,
+   "D1_diff": [
+    0.12414642863861247,
+    -0.008237123549639139,
+    0.2518438008967977
+   ],
+   "D1_seen": false,
+   "enough": false,
+   "D2_median_ln_ratio": [
+    -0.09173004325828289,
+    -1.511967725026845,
+    0.5327356276989075
+   ],
+   "D2_median_ratio": [
+    0.9123514117179363,
+    0.22047571526197668,
+    1.703586317816395
+   ],
+   "D2": "not settled",
+   "D3_rises_with_tq": 13,
+   "D3_mean_abs_log_err_diff": [
+    0.03480772978476594,
+    -0.218837506447441,
+    0.15459352577641705
+   ],
+   "D3": "no difference shown",
+   "abs_log_err_mean": {
+    "r02": 0.916525841458382,
+    "rq": 0.951333571243148,
+    "rj50": 0.945614045975685
+   },
+   "v_q_median_ms": 0.1897372860697339,
+   "lag_h_quartiles": [
+    7.233333333333333,
+    14.3,
+    40.516666666666666
+   ],
+   "t02_h_quartiles": [
+    18.139940145252517,
+    24.710084564055173,
+    28.770520047368237
+   ],
+   "lag_on_distance_h_per_km": [
+    0.12854030501089325,
+    -2.091589608102157,
+    3.3701738874152665
+   ],
+   "peak_lag_h_median": 17.3,
+   "D2_on_pseudo_rises_median_ratio": 1.4386116309471229
+  },
+  "poll": {
+   "events_by_outcome": {
+    "no rise": 17,
+    "outside": 9,
+    "rise": 4,
+    "no baseline": 1
+   },
+   "with_verdict": 21,
+   "rises": 4,
+   "sondes_with_rise": 4,
+   "rivers_with_rise": 4,
+   "sondes_with_verdict": 11,
+   "pseudo_with_verdict": 744,
+   "pseudo_rises": 132,
+   "share_events": 0.19047619047619047,
+   "share_pseudo": 0.1774193548387097,
+   "D1_diff": [
+    0.01305683563748078,
+    -0.116676944971537,
+    0.15269352303080536
+   ],
+   "D1_seen": false,
+   "enough": false,
+   "D2_median_ln_ratio": [
+    -0.4708576157615277,
+    -1.513338263549005,
+    0.6567999724666008
+   ],
+   "D2_median_ratio": [
+    0.624466486266821,
+    0.22017375177457202,
+    1.9286108414093863
+   ],
+   "D2": "not settled",
+   "D3_rises_with_tq": 4,
+   "D3_mean_abs_log_err_diff": [
+    0.10410131473155479,
+    -0.3251580502873034,
+    0.46838279514401004
+   ],
+   "D3": "no difference shown",
+   "abs_log_err_mean": {
+    "r02": 0.7779633668846653,
+    "rq": 0.8820646816162201,
+    "rj50": 0.6844110598986956
+   },
+   "v_q_median_ms": 0.12926107785591098,
+   "lag_h_quartiles": [
+    9.25,
+    15.216666666666665,
+    31.583333333333332
+   ],
+   "t02_h_quartiles": [
+    13.387213176908947,
+    25.86391994572707,
+    36.20459807415421
+   ],
+   "lag_on_distance_h_per_km": [
+    2.395892756624169,
+    0.4580498866213152,
+    136.84210526315698
+   ],
+   "peak_lag_h_median": 26.71666666666667,
+   "D2_on_pseudo_rises_median_ratio": 1.0020941637583514
+  }
+ },
+ "bands": {
+  "t_02_h": {
+   "events": 72,
+   "hit_share": 0.013888888888888888,
+   "chance_share": 0.009399484280196414,
+   "difference": [
+    0.004489404608692474,
+    -0.009911783038981445,
+    0.02995228232854008
+   ]
+  },
+  "t_q_h": {
+   "events": 72,
+   "hit_share": 0.0,
+   "chance_share": 0.007753581872094527,
+   "difference": [
+    -0.007753581872094527,
+    -0.013747433208756949,
+    -0.002638812664452998
+   ]
+  },
+  "t_j50_h": {
+   "events": 72,
+   "hit_share": 0.027777777777777776,
+   "chance_share": 0.009492355988195303,
+   "difference": [
+    0.018285421789582472,
+    -0.006281250857997269,
+    0.0466940032748076
+   ]
+  }
+ },
+ "sensitivity": {
+  "dry_1.1": {
+   "events_by_outcome": {
+    "no rise": 41,
+    "outside": 31,
+    "rise": 11,
+    "no baseline": 6,
+    "too near": 3
+   },
+   "with_verdict": 52,
+   "rises": 11,
+   "sondes_with_rise": 8,
+   "rivers_with_rise": 7,
+   "sondes_with_verdict": 24,
+   "pseudo_with_verdict": 10588,
+   "pseudo_rises": 1242,
+   "share_events": 0.21153846153846154,
+   "share_pseudo": 0.11730260672459387,
+   "D1_diff": [
+    0.09423585481386766,
+    -0.022303014752236932,
+    0.23343645410643804
+   ],
+   "D1_seen": false,
+   "enough": false,
+   "D2_median_ln_ratio": [
+    -0.6632922451106815,
+    -1.8269140500794443,
+    0.1797501349593041
+   ],
+   "D2_median_ratio": [
+    0.5151525311856354,
+    0.16090936061438454,
+    1.196918257726199
+   ],
+   "D2": "not settled",
+   "D3_rises_with_tq": 11,
+   "D3_mean_abs_log_err_diff": [
+    0.02606257031633652,
+    -0.2164340366167654,
+    0.2165199358549437
+   ],
+   "D3": "no difference shown",
+   "abs_log_err_mean": {
+    "r02": 1.0110137934388888,
+    "rq": 1.0370763637552254,
+    "rj50": 1.0167182731255244
+   },
+   "v_q_median_ms": 0.19491590667514258,
+   "lag_h_quartiles": [
+    5.308333333333334,
+    11.85,
+    41.19166666666666
+   ],
+   "t02_h_quartiles": [
+    17.47241367927252,
+    28.770520047368237,
+    32.55935260231756
+   ],
+   "lag_on_distance_h_per_km": [
+    1.0280181293778325,
+    -0.55,
+    4.431599229287094
+   ],
+   "peak_lag_h_median": 21.25,
+   "D2_on_pseudo_rises_median_ratio": 1.346799152136503
+  },
+  "dry_1.5": {
+   "events_by_outcome": {
+    "no rise": 84,
+    "outside": 56,
+    "rise": 30,
+    "no baseline": 14,
+    "raised before": 7,
+    "too near": 5,
+    "gap": 3
+   },
+   "with_verdict": 114,
+   "rises": 30,
+   "sondes_with_rise": 19,
+   "rivers_with_rise": 13,
+   "sondes_with_verdict": 34,
+   "pseudo_with_verdict": 14953,
+   "pseudo_rises": 1899,
+   "share_events": 0.2631578947368421,
+   "share_pseudo": 0.12699792683742392,
+   "D1_diff": [
+    0.13615996789941817,
+    0.04653609658020081,
+    0.24010791358454533
+   ],
+   "D1_seen": true,
+   "enough": true,
+   "D2_median_ln_ratio": [
+    -0.18507651483532836,
+    -0.4837810251650927,
+    0.15611900408615734
+   ],
+   "D2_median_ratio": [
+    0.8310406944775023,
+    0.6164481737711105,
+    1.1689653064608152
+   ],
+   "D2": "within a factor of two",
+   "D3_rises_with_tq": 30,
+   "D3_mean_abs_log_err_diff": [
+    0.13960515606514284,
+    -0.036602143775514545,
+    0.343805897629404
+   ],
+   "D3": "no difference shown",
+   "abs_log_err_mean": {
+    "r02": 0.8663029290784262,
+    "rq": 1.0059080851435689,
+    "rj50": 0.8652422876998738
+   },
+   "v_q_median_ms": 0.1793483808510053,
+   "lag_h_quartiles": [
+    4.2875,
+    13.258333333333333,
+    18.34583333333333
+   ],
+   "t02_h_quartiles": [
+    13.44081448448026,
+    18.22471436366559,
+    25.395371562699395
+   ],
+   "lag_on_distance_h_per_km": [
+    0.7274180655475625,
+    0.1141826923076923,
+    1.8462867012089812
+   ],
+   "peak_lag_h_median": 17.941666666666666,
+   "D2_on_pseudo_rises_median_ratio": 1.6455680707846525
+  },
+  "looser": {
+   "events_by_outcome": {
+    "no rise": 51,
+    "outside": 37,
+    "rise": 24,
+    "no baseline": 9,
+    "raised before": 4,
+    "gap": 2
+   },
+   "with_verdict": 75,
+   "rises": 24,
+   "sondes_with_rise": 11,
+   "rivers_with_rise": 8,
+   "sondes_with_verdict": 26,
+   "pseudo_with_verdict": 12479,
+   "pseudo_rises": 3103,
+   "share_events": 0.32,
+   "share_pseudo": 0.24865774501161952,
+   "D1_diff": [
+    0.07134225498838048,
+    -0.06191856406713974,
+    0.182964326857873
+   ],
+   "D1_seen": false,
+   "enough": false,
+   "D2_median_ln_ratio": [
+    -0.6914104043839435,
+    -1.2480050378729757,
+    0.6820834016180813
+   ],
+   "D2_median_ratio": [
+    0.5008691426226283,
+    0.28707693358493297,
+    1.9779943991378652
+   ],
+   "D2": "not settled",
+   "D3_rises_with_tq": 24,
+   "D3_mean_abs_log_err_diff": [
+    0.011777622257001763,
+    -0.12541970899937058,
+    0.13433913174112058
+   ],
+   "D3": "no difference shown",
+   "abs_log_err_mean": {
+    "r02": 1.15317524536973,
+    "rq": 1.1649528676267318,
+    "rj50": 1.0916439864361809
+   },
+   "v_q_median_ms": 0.1735892625558273,
+   "lag_h_quartiles": [
+    4.641666666666667,
+    11.625,
+    31.116666666666667
+   ],
+   "t02_h_quartiles": [
+    15.874306886717337,
+    20.643218043784202,
+    30.653803808296853
+   ],
+   "lag_on_distance_h_per_km": [
+    0.20455432140821972,
+    -0.587188612099644,
+    1.0624284077892319
+   ],
+   "peak_lag_h_median": 18.583333333333332,
+   "D2_on_pseudo_rises_median_ratio": NaN
+  },
+  "stricter": {
+   "events_by_outcome": {
+    "no rise": 68,
+    "outside": 37,
+    "rise": 9,
+    "no baseline": 9,
+    "gap": 2,
+    "raised before": 2
+   },
+   "with_verdict": 77,
+   "rises": 9,
+   "sondes_with_rise": 6,
+   "rivers_with_rise": 4,
+   "sondes_with_verdict": 26,
+   "pseudo_with_verdict": 13264,
+   "pseudo_rises": 709,
+   "share_events": 0.11688311688311688,
+   "share_pseudo": 0.05345295536791315,
+   "D1_diff": [
+    0.06343016151520373,
+    -0.018095917337822388,
+    0.1494187116062522
+   ],
+   "D1_seen": false,
+   "enough": false,
+   "D2_median_ln_ratio": [
+    0.012418646329775535,
+    -1.513338263549005,
+    0.9630648249340242
+   ],
+   "D2_median_ratio": [
+    1.012496077917955,
+    0.22017375177457202,
+    2.619713144466469
+   ],
+   "D2": "not settled",
+   "D3_rises_with_tq": 9,
+   "D3_mean_abs_log_err_diff": [
+    0.10561567261032222,
+    -0.09436842819242058,
+    0.3381732783383593
+   ],
+   "D3": "no difference shown",
+   "abs_log_err_mean": {
+    "r02": 0.8224529954852104,
+    "rq": 0.9280686680955328,
+    "rj50": 0.8782129777009856
+   },
+   "v_q_median_ms": 0.1879227775283295,
+   "lag_h_quartiles": [
+    15.3,
+    20.083333333333332,
+    52.4
+   ],
+   "t02_h_quartiles": [
+    18.139940145252517,
+    20.748869682899546,
+    27.31108322891701
+   ],
+   "lag_on_distance_h_per_km": [
+    0.6233814280429153,
+    -4.883597883597883,
+    5.060776063581112
+   ],
+   "peak_lag_h_median": 21.083333333333332,
+   "D2_on_pseudo_rises_median_ratio": 1.0062417756343616
+  }
+ },
+ "all_weather": {
+  "events_by_outcome": {
+   "outside": 124,
+   "no rise": 122,
+   "rise": 95,
+   "raised before": 52,
+   "no baseline": 19,
+   "too near": 11,
+   "gap": 3
+  },
+  "with_verdict": 217,
+  "rises": 95,
+  "sondes_with_rise": 34,
+  "rivers_with_rise": 22,
+  "sondes_with_verdict": 42,
+  "pseudo_with_verdict": 18139,
+  "pseudo_rises": 2983,
+  "share_events": 0.4377880184331797,
+  "share_pseudo": 0.16445228513148466,
+  "D1_diff": [
+   0.273335733301695,
+   0.16524674435300515,
+   0.3886398086152371
+  ],
+  "D1_seen": true,
+  "enough": true,
+  "D2_median_ln_ratio": [
+   -0.6411839991322648,
+   -1.1752664850625225,
+   -0.2896748443433192
+  ],
+  "D2_median_ratio": [
+   0.5266684797181913,
+   0.3087366950072157,
+   0.7485069092700714
+  ],
+  "D2": "not settled",
+  "D3_rises_with_tq": 85,
+  "D3_mean_abs_log_err_diff": [
+   0.10626519647708742,
+   -0.01597091122557312,
+   0.2375671579498037
+  ],
+  "D3": "no difference shown",
+  "abs_log_err_mean": {
+   "r02": 1.1452243584409298,
+   "rq": 1.2514895549180174,
+   "rj50": 1.2247321935388518
+  },
+  "v_q_median_ms": 0.18773993068173597,
+  "lag_h_quartiles": [
+   1.9916666666666667,
+   6.633333333333334,
+   16.058333333333334
+  ],
+  "t02_h_quartiles": [
+   6.665477502673225,
+   12.06844345084513,
+   18.974655191944237
+  ],
+  "lag_on_distance_h_per_km": [
+   0.920962001085317,
+   0.5667789001122335,
+   1.3555555555555554
+  ],
+  "peak_lag_h_median": 14.083333333333334,
+  "D2_on_pseudo_rises_median_ratio": 1.5541057384932835
+ },
+ "by_spill_length": {
+  "under 1 h": {
+   "rises": 12,
+   "with_verdict": 55
+  },
+  "1 to 6 h": {
+   "rises": 4,
+   "with_verdict": 11
+  },
+  "6 h or more": {
+   "rises": 1,
+   "with_verdict": 8
+  }
+ },
+ "per_sonde": [
+  {
+   "sonde": "E00385",
+   "river": "fowey",
+   "events": 13,
+   "dry": 6,
+   "dry_rises": 1,
+   "dry_verdicts": 6,
+   "interval_min": 15.0
+  },
+  {
+   "sonde": "E01429",
+   "river": "axe",
+   "events": 1,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E01495",
+   "river": "sheppey",
+   "events": 1,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E01591",
+   "river": "wey",
+   "events": 2,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E01658",
+   "river": "severn",
+   "events": 1,
+   "dry": 1,
+   "dry_rises": 1,
+   "dry_verdicts": 1,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E01723",
+   "river": "brett",
+   "events": 20,
+   "dry": 9,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E01725",
+   "river": "wey",
+   "events": 2,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E01774",
+   "river": "weaver",
+   "events": 2,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E01800",
+   "river": "stour",
+   "events": 2,
+   "dry": 2,
+   "dry_rises": 1,
+   "dry_verdicts": 2,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E01804",
+   "river": "bolingey",
+   "events": 10,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E01835",
+   "river": "tas",
+   "events": 4,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E02254",
+   "river": "stour",
+   "events": 8,
+   "dry": 5,
+   "dry_rises": 1,
+   "dry_verdicts": 5,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E02476",
+   "river": "frome",
+   "events": 12,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E02561",
+   "river": "don",
+   "events": 3,
+   "dry": 2,
+   "dry_rises": 0,
+   "dry_verdicts": 2,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E02569",
+   "river": "till",
+   "events": 30,
+   "dry": 6,
+   "dry_rises": 1,
+   "dry_verdicts": 5,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E02764",
+   "river": "axe",
+   "events": 1,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E03360",
+   "river": "witham",
+   "events": 23,
+   "dry": 4,
+   "dry_rises": 0,
+   "dry_verdicts": 2,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E03430",
+   "river": "witham",
+   "events": 23,
+   "dry": 3,
+   "dry_rises": 0,
+   "dry_verdicts": 1,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E03473",
+   "river": "lowther",
+   "events": 12,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E03590",
+   "river": "brent",
+   "events": 1,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E03624",
+   "river": "cunsey beck",
+   "events": 4,
+   "dry": 4,
+   "dry_rises": 0,
+   "dry_verdicts": 3,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E03650",
+   "river": "wey",
+   "events": 2,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E03700",
+   "river": "nidd",
+   "events": 5,
+   "dry": 3,
+   "dry_rises": 0,
+   "dry_verdicts": 3,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E03709",
+   "river": "brain",
+   "events": 1,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E03731",
+   "river": "esk",
+   "events": 5,
+   "dry": 2,
+   "dry_rises": 0,
+   "dry_verdicts": 1,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E03763",
+   "river": "dearne",
+   "events": 5,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E04441",
+   "river": "wey",
+   "events": 2,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 45.0
+  },
+  {
+   "sonde": "E04471",
+   "river": "esk",
+   "events": 5,
+   "dry": 2,
+   "dry_rises": 1,
+   "dry_verdicts": 1,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E04612",
+   "river": "rye",
+   "events": 4,
+   "dry": 4,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E04623",
+   "river": "mersey",
+   "events": 1,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 1,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E04666",
+   "river": "weaver",
+   "events": 3,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E04705",
+   "river": "frome",
+   "events": 1,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E04765",
+   "river": "tas",
+   "events": 4,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E04798",
+   "river": "calder",
+   "events": 28,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E05360",
+   "river": "test",
+   "events": 8,
+   "dry": 5,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E05439",
+   "river": "frome",
+   "events": 2,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E05581",
+   "river": "deben",
+   "events": 1,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E05588",
+   "river": "yare",
+   "events": 6,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E05603",
+   "river": "nidd",
+   "events": 3,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E05687",
+   "river": "dearne",
+   "events": 5,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E05705",
+   "river": "nidd",
+   "events": 7,
+   "dry": 2,
+   "dry_rises": 0,
+   "dry_verdicts": 1,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E05773",
+   "river": "weaver",
+   "events": 2,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E05962",
+   "river": "stour",
+   "events": 22,
+   "dry": 5,
+   "dry_rises": 0,
+   "dry_verdicts": 2,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E06141",
+   "river": "tame",
+   "events": 13,
+   "dry": 9,
+   "dry_rises": 6,
+   "dry_verdicts": 8,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E06349",
+   "river": "colne",
+   "events": 3,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E06616",
+   "river": "gowy",
+   "events": 14,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E07602",
+   "river": "derwent",
+   "events": 7,
+   "dry": 6,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E07691",
+   "river": "gipping",
+   "events": 3,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E08368",
+   "river": "nidd",
+   "events": 7,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E08380",
+   "river": "brent",
+   "events": 2,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E08559",
+   "river": "nidd",
+   "events": 6,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 1,
+   "interval_min": 45.0
+  },
+  {
+   "sonde": "E08602",
+   "river": "stour",
+   "events": 3,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E08665",
+   "river": "rhee",
+   "events": 15,
+   "dry": 8,
+   "dry_rises": 1,
+   "dry_verdicts": 8,
+   "interval_min": 15.0
+  },
+  {
+   "sonde": "E09333",
+   "river": "brett",
+   "events": 8,
+   "dry": 4,
+   "dry_rises": 1,
+   "dry_verdicts": 4,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E09386",
+   "river": "rhee",
+   "events": 6,
+   "dry": 4,
+   "dry_rises": 1,
+   "dry_verdicts": 3,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E09409",
+   "river": "don",
+   "events": 4,
+   "dry": 2,
+   "dry_rises": 0,
+   "dry_verdicts": 2,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E10053",
+   "river": "gaywood",
+   "events": 9,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 1,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E10618",
+   "river": "rhee",
+   "events": 7,
+   "dry": 4,
+   "dry_rises": 0,
+   "dry_verdicts": 4,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E11145",
+   "river": "avon",
+   "events": 6,
+   "dry": 4,
+   "dry_rises": 2,
+   "dry_verdicts": 4,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E14390",
+   "river": "weaver",
+   "events": 2,
+   "dry": 2,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  },
+  {
+   "sonde": "E17107",
+   "river": "tamar",
+   "events": 6,
+   "dry": 2,
+   "dry_rises": 0,
+   "dry_verdicts": 1,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E18560",
+   "river": "don",
+   "events": 4,
+   "dry": 2,
+   "dry_rises": 0,
+   "dry_verdicts": 2,
+   "interval_min": 60.0
+  },
+  {
+   "sonde": "E29998",
+   "river": "deben",
+   "events": 3,
+   "dry": 0,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": 30.0
+  },
+  {
+   "sonde": "E81999",
+   "river": "erewash",
+   "events": 1,
+   "dry": 1,
+   "dry_rises": 0,
+   "dry_verdicts": 0,
+   "interval_min": null
+  }
+ ],
+ "flow_gauges": {
+  "a91dfed0-9614-4cf3-ba5a-d1a17c8c7282-flow-i-900-m3s-qualified": {
+   "q50": 3.099,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "65e90cf2-5420-4521-a180-4d8750786e04-flow-i-900-m3s-qualified": {
+   "q50": 4.051,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "d33ce11e-590d-4d44-af55-6a9b0c27e829-flow-i-900-m3s-qualified": {
+   "q50": 0.834,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "2629abeb-e504-49f7-9996-080f37e15930-flow-i-900-m3s-qualified": {
+   "q50": 7.406,
+   "days_2024_25": 730,
+   "interval_min": 15.0
+  },
+  "7237e282-1104-4e3a-bb60-795c90646313-flow-i-900-m3s-qualified": {
+   "q50": 25.4135,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "5ec01a0f-6e08-4589-8b88-b6bd3f6457b5-flow-i-900-m3s-qualified": {
+   "q50": 0.155,
+   "days_2024_25": 429,
+   "interval_min": 15.0
+  },
+  "9cee5ed4-ddd7-4903-8f74-00f52a78c05c-flow-i-900-m3s-qualified": {
+   "q50": 3.073,
+   "days_2024_25": 543,
+   "interval_min": 15.0
+  },
+  "1aa8057c-7be4-4c7c-8a7d-0616effaea2b-flow-i-900-m3s-qualified": {
+   "q50": 1.86,
+   "days_2024_25": 631,
+   "interval_min": 15.0
+  },
+  "694320fe-4c8d-4aad-8d25-277cd44bf6de-flow-i-900-m3s-qualified": {
+   "q50": 0.261,
+   "days_2024_25": 574,
+   "interval_min": 15.0
+  },
+  "b697f85e-18a0-4758-b4c5-d49dd976890f-flow-i-900-m3s-qualified": {
+   "q50": 0.426,
+   "days_2024_25": 708,
+   "interval_min": 15.0
+  },
+  "4e87c615-767d-4b34-94c1-ca47926f6a70-flow-i-900-m3s-qualified": {
+   "q50": 1.5,
+   "days_2024_25": 702,
+   "interval_min": 15.0
+  },
+  "48f022f0-31d1-4e13-98f0-f70aacd05ca3-flow-i-900-m3s-qualified": {
+   "q50": 0.745,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "a9b52c38-242c-4ab0-8121-1eae51c274d3-flow-i-900-m3s-qualified": {
+   "q50": 2.709,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "205a2b96-d9cb-4e0a-9b45-32b2fbf6192c-flow-i-900-m3s-qualified": {
+   "q50": 2.78,
+   "days_2024_25": 703,
+   "interval_min": 15.0
+  },
+  "52814202-3a6e-475d-a6ee-ee5050b9342d-flow-i-900-m3s-qualified": {
+   "q50": 0.093,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "029d4a8c-45f6-4c66-8a23-1785a26aa017-flow-i-900-m3s-qualified": {
+   "q50": null,
+   "days_2024_25": 0,
+   "interval_min": NaN
+  },
+  "77d381c3-f098-4b67-b0d5-0e08a548fe0e-flow-i-900-m3s-qualified": {
+   "q50": 0.332,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "e8f318af-7c16-40c2-a2a2-c723e1c21eee-flow-i-900-m3s-qualified": {
+   "q50": 0.753,
+   "days_2024_25": 717,
+   "interval_min": 15.0
+  },
+  "fc82d49c-8b70-4e21-b1e3-0b648bf5b835-flow-i-900-m3s-qualified": {
+   "q50": 0.027,
+   "days_2024_25": 714,
+   "interval_min": 15.0
+  },
+  "7fec3a84-082c-45c3-a379-1949f2e5b15d-flow-i-900-m3s-qualified": {
+   "q50": 4.675,
+   "days_2024_25": 561,
+   "interval_min": 15.0
+  },
+  "9318c925-3c1f-4127-9308-7c2b205c2f04-flow-i-900-m3s-qualified": {
+   "q50": 0.33,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "20940d11-3691-429d-b9e1-62646f8e3e71-flow-i-900-m3s-qualified": {
+   "q50": 2.656,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "397596af-decc-4bd6-9566-65abdad18f10-flow-i-900-m3s-qualified": {
+   "q50": 0.862,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "af5d4468-4d94-49ce-bca2-8b4f73648d71-flow-i-900-m3s-qualified": {
+   "q50": 2.478,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "ed2d0622-1e92-4886-a748-df6b7586d52c-flow-i-900-m3s-qualified": {
+   "q50": 8.27,
+   "days_2024_25": 600,
+   "interval_min": 15.0
+  },
+  "73a68029-540a-4d62-9c2b-2a5ffba8c0eb-flow-i-900-m3s-qualified": {
+   "q50": 0.812,
+   "days_2024_25": 481,
+   "interval_min": 15.0
+  },
+  "d96cf58d-21f6-49bd-85e1-8db63a693645_151805002-flow-i-900-m3s-qualified": {
+   "q50": 0.554,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "bd2496a3-6740-41be-b251-6d2b231a55ab-flow-i-900-m3s-qualified": {
+   "q50": 0.318,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "efc7f52a-ca89-4d56-bea1-7758811ee22d-flow-i-900-m3s-qualified": {
+   "q50": 0.9245000000000001,
+   "days_2024_25": 696,
+   "interval_min": 15.0
+  },
+  "117e5055-a68d-4cbb-8824-cc0caf0889b0-flow-i-900-m3s-qualified": {
+   "q50": 3.025,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "2ec6d59e-e3c9-453d-9c1b-2ea1fcf4d6d9-flow-i-900-m3s-qualified": {
+   "q50": 0.14,
+   "days_2024_25": 729,
+   "interval_min": 15.0
+  },
+  "6b62b651-1922-40b1-b2dc-b487a77c55b4-flow-i-900-m3s-qualified": {
+   "q50": 11.038,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "c126ae2b-2a89-4867-ad78-2a0685b93678-flow-i-900-m3s-qualified": {
+   "q50": 0.571,
+   "days_2024_25": 590,
+   "interval_min": 15.0
+  },
+  "9c7f4e0b-e8e9-44a7-8f3e-d3005900c383-flow-i-900-m3s-qualified": {
+   "q50": 0.452,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "37630f14-38e0-4e6a-a420-c1c0cc0d7ef5-flow-i-900-m3s-qualified": {
+   "q50": 4.235,
+   "days_2024_25": 722,
+   "interval_min": 15.0
+  },
+  "67939ee9-af59-4da1-931c-60acf5d5f6d3-flow-i-900-m3s-qualified": {
+   "q50": null,
+   "days_2024_25": 58,
+   "interval_min": 15.0
+  },
+  "0daf6ff9-34de-454a-acd9-69f7a681231a-flow-i-900-m3s-qualified": {
+   "q50": 0.677,
+   "days_2024_25": 307,
+   "interval_min": 15.0
+  },
+  "cd8c5956-30bd-4242-9d18-ce24ce0a3f30-flow-i-900-m3s-qualified": {
+   "q50": 0.335,
+   "days_2024_25": 396,
+   "interval_min": 15.0
+  },
+  "a91edb17-a1da-42c6-9182-f6f90f5e51dc-flow-i-900-m3s-qualified": {
+   "q50": 0.28,
+   "days_2024_25": 447,
+   "interval_min": 15.0
+  },
+  "9468508c-aff1-4004-8e71-62ab2884a8fa-flow-i-900-m3s-qualified": {
+   "q50": 5.9635,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  },
+  "575d64ff-3205-4213-abe9-ed455d9bc49f-flow-i-900-m3s-qualified": {
+   "q50": 16.163,
+   "days_2024_25": 625,
+   "interval_min": 15.0
+  },
+  "977e3ab5-ec6e-4040-acf2-8a178818a5c8-flow-i-900-m3s-qualified": {
+   "q50": 0.158,
+   "days_2024_25": 731,
+   "interval_min": 15.0
+  }
+ }
+}

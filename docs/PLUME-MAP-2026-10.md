@@ -17,8 +17,9 @@ update to 48 hours after it, and Play moves through it. It is shown by default, 
   words then say it "passed the spot in the last 48 hours" (`config.RECENT_SPILL_HOURS`), as long as the model still
   counts it.
 - **Water the feed did not confirm, dashed.** This covers two cases. One is a spill whose end the feed never gave
-  (from the last poll that saw it to the stop the feed gave, or to the update). The other is a spill running at the
-  update, after the update, "as if it kept spilling".
+  (from the last poll that saw it to the first sign in the feed that it had stopped, or to the update; until 14
+  December 2026 it ran to the update, see DESIGN.md, "A spill the feed never closed, on the spill map"). The other is
+  a spill running at the update, after the update, "as if it kept spilling".
 - **Gaps, as marks of their own.** A counted overflow with no current reading or no live feed gets a grey dashed ring.
   The words give the counts and say a spill there would not show. A route through a lake has no moving water,
   because the replay gives it no travel time. The words say so.

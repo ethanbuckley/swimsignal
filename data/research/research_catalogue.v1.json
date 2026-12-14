@@ -1432,6 +1432,20 @@
    "branch_exists": true,
    "date": "2026-12-11"
   },
+  "947": {
+   "n": 947,
+   "state": "open",
+   "branch": "claude/spill-map-test-3c132d",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "951": {
+   "n": 951,
+   "state": "open",
+   "branch": "claude/coast-plume-530537",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
   "948": {
    "n": 948,
    "state": "open",
@@ -4783,6 +4797,55 @@
    ],
    "prs": [
     948
+   ]
+  },
+  {
+   "id": "coastal-c4-plume",
+   "title": "Coastal C4: spill water followed on the tide's stream, with die-off, against beach samples",
+   "section": "data",
+   "topics": [
+    "coast",
+    "currents",
+    "spills",
+    "evaluation"
+   ],
+   "verdict": "Not shown. Fitted on 2024-25 and read once on 7,614 held-out samples (Northumbrian and Wessex 2020-23, United Utilities 2023, South West, Wessex and Yorkshire 2026): enterococci over 185, AUC of C4e minus C1e +0.0030 (-0.0018 to +0.0093) on 280 over the line; no better than the same spills within 5 km without the tide (-0.0004, -0.0031 to +0.0019). E. coli over 500 -0.0021 (-0.0044 to +0.0011). Samples the plume reached were over 185 at 8.5% against 6.2% expected; that gap's interval includes zero (+0.027, -0.003 to +0.057).",
+   "scope": "English coastal bathing waters, statutory samples May to September. Tide and a mean drift only, from the Copernicus 1.5 km model: no wind, no surf zone. Overflow positions as the event files give them, not long sea outfalls' ends. One T90 (24 h). The held-out seasons were read before for spills by distance, so the read is not blind.",
+   "stage": "waiting",
+   "stage_note": "Nothing on the site uses it; no beach-page line. Model, frozen fit, checks and diagnosis are in #951. One more read is stated: the frozen file's gap on the other coastal companies' 2026 samples, which waits on the EA's 2026 event files.",
+   "next": "When the EA publishes 2026 event files for every company: read the frozen C4 gap once on Northumbrian, United Utilities, Southern, Anglian and Thames 2026 samples (seed 20261215). Stands: a C1e calibration statement on reached samples. Does not stand: archive C4. Owner: research sessions.",
+   "records": [
+    {
+     "doc": "docs/COASTAL-C4-PLUME-STATEMENT-2026-12.md",
+     "quote": "**Verdict: not shown.** 280 samples over the line against a floor of 150, and the interval includes zero."
+    }
+   ],
+   "prs": [
+    951
+   ]
+  },
+  {
+   "id": "spill-map-check",
+   "title": "Spill map travel speed against EA turbidity sondes",
+   "section": "data",
+   "topics": [
+    "sensors",
+    "transport",
+    "rivers"
+   ],
+   "verdict": "Development, read once on 14 Dec 2026. In dry spells (flat gauged flow), turbidity sondes below an overflow rose after a single-source spill start more often than by chance: 0.230 against 0.124, difference 0.106 (95% interval 0.007 to 0.217), 17 rises at 11 sondes on 9 rivers. That is under the stated minimum of 20 rises, so whether 0.2 m/s is within a factor of two (median lag 0.76 of the model's, 0.30 to 1.10) and whether a speed from gauged flow does better (+0.05, -0.14 to +0.19 in mean absolute log error) were not read. Too few.",
+   "scope": "Travel time from overflow to sonde on small rivers, dry spells only, EA 2024-25 and poll history Sep to Dec 2026. Turbidity is a proxy, not E. coli; T90 is not tested. In dry spells the flow speed sits near 0.2 m/s, so this design can hardly separate the two. Changes no transport setting, forecast or page.",
+   "stage": "waiting",
+   "stage_note": "Waits on more dry events: 17 rises against a minimum of 20. 145 of 300 EA requests used.",
+   "next": "Re-import the EA 2026 January-August start/stop file and run the same rules on it as a stated extension; then the same rules on the poll history to 31 May 2027 (at most 150 EA requests). A speed change needs a pass and Ethan's word.",
+   "records": [
+    {
+     "doc": "docs/SPILL-MAP-CHECK-2026-12.md",
+     "quote": "**Verdict under section 8: spill water shows up above chance in dry spells, narrowly."
+    }
+   ],
+   "prs": [
+    947
    ]
   }
  ],
