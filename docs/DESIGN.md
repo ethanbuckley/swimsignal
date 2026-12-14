@@ -5079,6 +5079,47 @@ Firefox, a screen reader, a real phone, a full local build. `tests/test_site_fra
 map's fill and the bathing water page's rail. The first screens before and after, one sheet a size in light and
 dark: `docs/frame-2026-12/`.
 
+## A dated satellite reading of a lake's surface (15 December 2026, off until Ethan switches it on)
+
+Ethan, 14 December, relayed: "Yes, do both" (the dated satellite reading, and a 2027 test of a fresh-reading
+correction). An observation, not a forecast: #964's verdict ("too few to judge") and #971's (L4-sat does not pass)
+stand. Rules and the reasons for them: [LAKE-SAT-READING-2026-12](LAKE-SAT-READING-2026-12.md). Data:
+`build_site.attach_lake_sat`, `lake_sat` on a lake spot. Words: `model.js`, `lakeSatSaid`. Switch: `DIPCAST_LAKE_SAT=1`
+(**new**), which Ethan adds to `site.yml` and sets.
+
+- **The line.** "Satellite reading. 7 °C at the lake surface on Sunday 23 November (Landsat). In October to April it
+  has been checked against EA water samples on only 13 days, when it read about 0.6 °C colder. Not part of the
+  estimate. Landsat Collection 2 Level-2 image courtesy of the U.S. Geological Survey." From May to September the
+  middle sentence is "In May to September it reads about 0.9 °C warmer than EA water samples taken the same day, and
+  within about 3 °C of them 9 times in 10."
+- **Where.** A full-width line under today's Conditions grid, before the Lake shore line, in the same form (**already
+  decided** for a lake's own line under the cells: "Thunder, UV and the sheltered shore", 7 December). A tile after
+  Water was tried first and dropped: at 375 px the half-width tile ran to 15 lines beside a nearly empty Lake level
+  tile.
+- **Whole degrees and the day named** (**already decided**: "Water temperature", 3 October, and #964's statement).
+  **Today only**, like the other readings in Conditions (**already decided**: "Conditions gives the river level", 4
+  December; "River cloudiness in the conditions", 7 December).
+- **At most 14 days old**, the image date to the page's own day; the page checks again, so an old page shows none
+  (**already decided** in #964's statement, section 4; kept with the measurements in the rules file).
+- **Missing imagery is not a reading** (**already decided**, AGENTS.md and #964). No line, and nothing said about
+  why: never "cloudy", "no reading" or a guess.
+- **The gap in the line itself, by season** (**new**): #964's summer figure for an image taken May to September, its
+  13 winter days for one taken October to April. The pooled figure is not used, since it would call a winter reading
+  warmer. The sea temperature line puts its check's error beside the figure the same way (**already decided**, "Sea
+  temperature on an English beach").
+- **Never mixed in** (**new**): the Water row, the cold-water line, the picture, the text to copy and the swim journal
+  read only the estimate or the sensor, as before. A satellite reading under 15 °C does not bring the cold-water line.
+- **No colour, band, verdict or "safe"** (**already decided** for every figure beside the level).
+- **The credit in the line**, in USGS's own words (**new**).
+- **Who can get it.** 25 of the 37 lake places map to one of 17 WFD outlines (#964); the other 12 never show it. On 14
+  December none would: the newest clear readings were of 16 to 23 November.
+
+**Checked:** the in-app browser at 375 × 812 and at desktop width, on a copy of the live site of 14 December 21:57
+with this branch's `model.js` and `app.js` and a made-up reading at Ullswater, Glenridding (5 °C on 8 December),
+since no real reading was under 14 days old. The line sits under the tiles, five lines on a phone; Tuesday's view has
+none; no script errors (the copy's 404s are files it did not copy). Node tests (`site_lake_sat.test.cjs`) and the
+build's (`test_lake_sat_build.py`). Not checked: a full build with the switch on, Safari, a screen reader.
+
 ## Sea temperature on an English beach (7 December 2026)
 
 Ethan, 7 December, after the SEA-TEMP check failed (1.60 °C against a bar of 1.5): "i want to add the sea temp/ even if

@@ -10,16 +10,15 @@ new version with its reason.
 
 ## What the line says
 
-On a lake place's page, in today's Conditions, after the Water row, when the lake's newest clear Landsat reading is
-at most 14 days old:
+On a lake place's page, under the Conditions for today, when the lake's newest clear Landsat reading is at most 14
+days old:
 
-> **Satellite reading** 7 °C
-> Lake surface on Sunday 23 November, from Landsat. In May to September it read about 0.9 °C warmer than EA water
-> samples taken the same day, and within about 3 °C of them 9 times in 10 (79 days, 2013-26). Not part of the
-> estimate. Landsat image courtesy of the U.S. Geological Survey.
+> **Satellite reading.** 7 °C at the lake surface on Sunday 23 November (Landsat). In October to April it has been
+> checked against EA water samples on only 13 days, when it read about 0.6 °C colder. Not part of the estimate.
+> Landsat Collection 2 Level-2 image courtesy of the U.S. Geological Survey.
 
-For a reading taken October to April the middle sentence is: "In October to April it has been checked on only 13
-days, when it read about 0.6 °C colder than EA water samples."
+For an image taken May to September the middle sentence is: "In May to September it reads about 0.9 °C warmer than
+EA water samples taken the same day, and within about 3 °C of them 9 times in 10."
 
 - **The figures are #964's exactly** (`docs/LAKE-SATELLITE-TEMP-2026-12.md`, results table): summer +0.85 °C over 79
   lake-days, 9 in 10 within 3.1 °C shown; winter −0.59 °C over 13 lake-days, October to April 2020-23. The pooled
@@ -31,8 +30,7 @@ days, when it read about 0.6 °C colder than EA water samples."
 - **No depth claim.** The EA cache has no sampling depth, so the line does not say the samples were taken below the
   surface. It says the satellite reads the surface.
 - **Credit.** USGS asks for "Landsat Collection 2 Level-2 image courtesy of the U.S. Geological Survey" (its
-  Level-2 and data citation pages, checked for #964). The row carries the short form above; the method page carries
-  the full credit.
+  Level-2 and data citation pages, checked for #964). The line carries it in those words.
 
 ## When there is no line
 
@@ -42,7 +40,7 @@ days, when it read about 0.6 °C colder than EA water samples."
   page says nothing about why. It never says the lake is cold, warm or unknown because of a missing image.
 - **Not a later day.** Today's Conditions only.
 - **Never mixed in.** The Water row, the cold-water line, the picture to share, the text to copy, the swim journal,
-  the estimate and the forecast all stay exactly as they are. The satellite figure is its own row.
+  the estimate and the forecast all stay exactly as they are. The satellite figure is its own line.
 - **The switch is off.** `DIPCAST_LAKE_SAT=1` turns it on. Unset, the build reads nothing and writes nothing new.
 
 ## Why 14 days
@@ -100,3 +98,11 @@ variable.
 ## Run log
 
 1. 15 December 2026: this statement, before any code.
+2. Built: `build_site.attach_lake_sat` and `lake_sat_read` (#964's reading code, unchanged), `model.js` `lakeSatSaid`,
+   the line in `app.js` `condsHtml`. One real read into a scratch state folder, dated 15 December: 154 requests,
+   2.0 MB, 8 seconds, 57 scenes, 89 scene and lake pairs; clear readings at 6 of the 17 outlines, the newest of 23
+   November, so no place had a line. A second call the same day read nothing.
+3. Placement changed after the rendered check: first a Conditions tile after Water, as section one said. At 375 px
+   that half-width tile ran to 15 lines and left the Lake level tile beside it mostly empty, so the reading is a
+   full-width line under the grid, as the Lake shore line is, and the wording became one sentence that starts with
+   the figure. The credit is USGS's own words, in full. The rules and figures are unchanged.
