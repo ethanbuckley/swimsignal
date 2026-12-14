@@ -1,7 +1,8 @@
 # Posts on the Facebook Page on their own
 
-Code: `src/dipcast/autopost.py`, `scripts/autopost.py`, `tests/test_autopost.py`. Posting is off. Nothing in the
-repository sets `DIPCAST_AUTOPOST`, and a test checks the workflows and scripts for it.
+Code: `src/dipcast/autopost.py`, `scripts/autopost.py`, `scripts/fetch_post_photos.py`, `tests/test_autopost.py`.
+Posting is off. Nothing in the repository sets `DIPCAST_AUTOPOST`, and a test checks the workflows and scripts for it.
+The job that would post is a patch Ethan applies himself (`docs/autopost-page-post.patch`, below).
 
 ## What it does
 
@@ -20,16 +21,51 @@ Then it picks at most one post a UK day, from the first issue between 17:00 and 
 after these limits read from the post log: a region at most every 2 days, the same kind in a region every 5, a place
 pictured every 7. Scotland is left out while its forecast is a trial.
 
-No sentence of a caption may repeat one used in the last 90 days. Each sentence has several wordings, and most carry
-a place's name or a number. If a sentence the post needs has no unused wording left, the post is held, never
-repeated. A test makes the same storm post again and again: the first three share no sentence, and it is held within 20 tries.
+The caption follows Ethan's hand-made posts of 13 and 14 December (`swimsignal-private/outreach/posts-2026-12-14/
+CAPTIONS.md`): 80 to 120 words, the useful fact first, one small human line (the sunset there that day, the driest
+day, or a plain line like "Bring the flask."), the site named once ("the site I've been building" or close to it),
+one caveat, a question about the reader's own swimming, and the link on its own line last. No name, no "safe" or
+"clean", and every level word followed by "risk": a check refuses a caption that breaks that, and the next candidate
+is tried. Place names are left out of that check, so "Low Force" is not read as a level.
 
-The picture is 1080 x 1350: the place's Geograph photo (its guide's opening photo) over a white panel with its name,
-one coloured level line, a sentence, and the five days as bars. A place without a photo gets the big-figure card on
-the pale ground. 109 of the 141 forecast places have a photo. The guide photos are 640 px wide, so they are scaled up
-about 1.7 times and look a little soft.
+No sentence of a caption may repeat one used in the last 90 days. Each sentence has several wordings (14 for the line
+naming the site, about 20 questions, 10 explanations of what an overflow is), and most carry a place's name or a
+number. If a sentence the post needs has no unused wording left, the post is held, never repeated. A test makes 28
+daily storm posts across five regions, the four-week trial at the most repetitive: none is held and no sentence
+repeats.
 
-## The dry run, 1 to 14 December 2026
+The picture is 1080 x 1350, laid out as `swimsignal-private/outreach/posts-2026-12-14/build/make.py` does: the
+place's Geograph photo (its guide's opening photo) over a white panel. The panel has the name with its river on the
+same line, one coloured level line, a sentence, four days as bars under "Sewage spill risk this week" (or "Sewage
+spill risk, Friday to Monday" when the days run into the next week), and the address with the photo's credit
+beside it. A place without a photo gets the big-figure card on the pale ground. 109 of the 141 forecast places have
+a photo. DESIGN.md, "Posts on the Page on their own", marks each choice.
+
+## Larger photos
+
+The guides keep each photo at 640 px, which looks soft across a 1,080 px picture. `scripts/fetch_post_photos.py` asks
+Geograph for the 1,024 px copy the photographer uploaded (its address comes from Geograph's oEmbed answer), then
+Wikimedia Commons' copy of the same Geograph photo, and keeps the larger, at most 1,600 px wide. The credit and
+licence are the guide's own (CC BY-SA 2.0), written to `manifest.json` beside the photos.
+
+Sized first: two to five requests a place, one a second to each host. Run on 14 December for all 109 places: about
+four minutes, 17 MB. 77 got a larger copy (65 from Geograph, 12 from Commons); 32 have none over 640 px and keep the
+guide's. The copy for local runs is `swimsignal-private/post-photos/` (pass `--photos` to `scripts/autopost.py`).
+
+The posting job does not need that folder. With `--fetch-photo` it asks for the larger copy of the one photo it is
+about to use: two requests a day. If Geograph does not answer, the picture uses the guide's copy and the post still
+goes. Nothing is published to a release for this.
+
+## The dry run, 1 to 14 December 2026 (second version)
+
+Run again on 14 December after the change to the hand-made style, over the same file (SHA-256 beb15090..., unchanged
+after the run) and with the larger photos. The same 8 posts on the same days: 4 December storm in the South West,
+5 storm Thames Valley, 6 week Lake District, 9 rise Lancashire, 10 weekend Lake District, 11 weekend East of
+England, 12 storm Lake District, 13 clearing East of England. Captions run 83 to 111 words with the link. No sentence
+repeats, and slopcheck flags nothing. 14 December's evening issue had not run by 13:30 UTC. The posts are in
+`swimsignal-private/outreach/autopost-dry-run-2026-12-14-v2/`, and a sheet puts each next to the first version's.
+
+## The first dry run, 1 to 14 December 2026
 
 ```
 PYTHONPATH=src DIPCAST_ROOT=$PWD DIPCAST_STATE=<scratch> DIPCAST_CACHE=<scratch> \
@@ -49,32 +85,16 @@ In the site workflow, as its own job after the deploy, so a post never links to 
 yet, and a failed post never fails the site. Not on the Mac: launchd misses runs while it sleeps. Not in the push
 Worker: it cannot draw the picture, and it would need the issued history it does not have.
 
-The build job would hand the new job its issued history as a small artifact. The job, not added in this PR:
+The job is `docs/autopost-page-post.patch`, for Ethan to apply (the GitHub token the sessions use cannot change
+workflow files). It adds two things to `.github/workflows/site.yml`:
 
-```yaml
-  page-post:
-    needs: [build, deploy]
-    if: vars.DIPCAST_AUTOPOST == 'page' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write          # the post log in the state release
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - uses: actions/download-artifact@v4
-        with: { name: autopost-input, path: state }
-      - name: Post to the Page
-        env:
-          DIPCAST_AUTOPOST: ${{ vars.DIPCAST_AUTOPOST }}
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download state -p autopost-log.json -D state --clobber || true
-          uv run python scripts/autopost.py today --issued state --log state/autopost-log.json \
-            --out "$RUNNER_TEMP/post" --post
-          gh release upload state state/autopost-log.json --clobber
-```
+- a step at the end of the build job that hands the month's issued-forecast files to the new job as an artifact,
+  only while the repository variable `DIPCAST_AUTOPOST` is `page`;
+- a job `page-post` after the deploy (GitHub Pages or Cloudflare, whichever ran). It reads the post log from the
+  state release, runs `scripts/autopost.py today --post --fetch-photo`, writes the log back, and keeps the picture
+  with the run for 30 days. A run that cannot read the log stops, rather than risk a second post that day.
+
+The site's tests pass with the patch applied and without it.
 
 The log goes back to the state release after every run, so a lost cache cannot mean a second post the same day
 (`--also-log` reads another copy too). The log is public with the release. It holds only the posts' own captions.
@@ -122,15 +142,21 @@ Checked on Meta's developer pages on 14 December 2026 (Graph API v27.0, released
    paste the token into a chat, an issue, a commit or a file in the repository: the repository is public.
 4. **Test it unpublished, on your Mac.** In Terminal, in the repository, with the token in your shell only for that
    command:
-   `DIPCAST_AUTOPOST=page FB_PAGE_ID=<id> FB_PAGE_TOKEN=<token> PYTHONPATH=src .venv/bin/python scripts/autopost.py today --issued <folder with this month's issued-*.parquet> --log /tmp/autopost-test.json --out /tmp/autopost-test --post --unpublished`
+   `DIPCAST_AUTOPOST=page FB_PAGE_ID=<id> FB_PAGE_TOKEN=<token> PYTHONPATH=src .venv/bin/python scripts/autopost.py today --issued <folder with this month's issued-*.parquet> --log /tmp/autopost-test.json --out /tmp/autopost-test --photos ../swimsignal-private/post-photos --post --unpublished`
    It prints a line with `"status": "unpublished-test"` and a post id. The photo shows in the Page's Meta Business
    Suite content list as unpublished, and nowhere public. If it prints "post refused", Meta's message follows. If it
    prints "no post today", nothing met a trigger that evening: try again after 17:00 UK another day.
-5. **Say yes to standing posts.** That is two things: a PR adding the `page-post` job above to site.yml (I cannot push
-   workflow files; the GitHub token here lacks the workflow scope), and the repository variable `DIPCAST_AUTOPOST`
-   set to `page` (Settings, Secrets and variables, Actions, Variables). You'll know it is on when an evening run of
-   the site workflow has a "Post to the Page" step that prints `"status": "posted"`, and the post is on the Page.
-   To stop it, delete the variable.
+5. **Add the job.** In Terminal, in your checkout of main, after this PR is merged:
+   `git pull && git checkout -b page-post-job && git apply docs/autopost-page-post.patch && git commit -am "Add the Page post job" && git push -u origin page-post-job`,
+   then open the PR on GitHub and merge it once its checks pass. You'll know it worked when `git apply` prints
+   nothing and `git diff main --stat` shows only `.github/workflows/site.yml`. The likely mistake: running it in a
+   worktree whose branch is behind main, where the patch does not apply ("patch does not apply"). Pull first.
+   Nothing posts yet: the job does not run until step 6.
+6. **Switch it on.** Settings, Secrets and variables, Actions, Variables, New repository variable: `DIPCAST_AUTOPOST`,
+   value `page`. You'll know it is on when an evening run of the site workflow (after 17:00 UK) has a `page-post` job
+   whose "Post to the Page" step prints `"status": "posted"`, and the post is on the Page. Most runs print "no post
+   today": one post a UK day at most. To stop it, delete the variable.
+   For the four-week trial, put a reminder in your calendar for four weeks on to decide whether to keep it.
 
 ## WhatsApp Channels
 

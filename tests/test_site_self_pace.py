@@ -65,7 +65,9 @@ def test_the_chain_step_cannot_fail_the_job_or_the_run():
 
 def test_the_build_and_deploy_do_not_wait_for_it():
     needs = re.findall(r"^    needs: (.+)$", WF, re.M)
-    assert needs == ["build", "build", "build"]   # deploy, deploy-cloudflare, next-build
+    # deploy, deploy-cloudflare, next-build; and page-post once docs/autopost-page-post.patch is applied, which
+    # waits for the deploy but nothing waits for it
+    assert needs in (["build"] * 3, ["build", "build", "[build, deploy, deploy-cloudflare]", "build"])
 
 
 def test_one_group_one_running_and_the_schedule_stays():
