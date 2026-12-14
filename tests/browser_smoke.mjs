@@ -50,6 +50,11 @@ const PAGES = [
   // The swim journal's form, opened and cancelled: focus and the screen go back to the control that opened it. On a
   // phone that is "Log a swim here" over the five days (Henley is low in the fixture), about 6,000 px over the form.
   ['index.html?spot=thames-henley', '#result h1', 'log-cancel'],
+  // The redesign's swim journal (14 Dec 2026): a swim logged on a place's page keeps what the page showed (the level
+  // with "risk", the forecast's issue time, the water as the tile shows it), shows on Saved by the place's link to the
+  // journal, comes out as a spreadsheet, and is deleted. Every request the page makes meanwhile is recorded: none may
+  // be anything but a GET, and none may carry the swim.
+  ['preview/?spot=thames-henley', '#swam', 'journal'],
 ];
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
@@ -59,6 +64,7 @@ const server = http.createServer((req, res) => {
   // The app's own views, which a build writes as copies of the page with a <base> at the site's root: here the view is
   // the page itself, and what it asks for below the view's folder is the site's.
   if (/^(plan|saved)\/?$/.test(p)) p = 'index.html'; else p = p.replace(/^(plan|saved)\//, '');
+  if (p.endsWith('/')) p += 'index.html';   // preview/: the redesign's page, which reads the site's files through its <base>
   const file = p.startsWith('data/') ? path.join(DATA, p.slice(5)) : path.join(SITE, p);
   if (!file.startsWith(SITE) && !file.startsWith(DATA)) { res.writeHead(403).end(); return; }
   fs.readFile(file, (err, body) => {
@@ -93,12 +99,13 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
   for (const [page, drawn, saved] of PAGES) {
     const { result: { targetId } } = await send('Target.createTarget', { url: 'about:blank' });
     const { result: { sessionId: s } } = await send('Target.attachToTarget', { targetId, flatten: true });
-    const errors = [];
+    const errors = [], requests = [];
     const on = m => {
       if (m.sessionId !== s) return;
       if (m.method === 'Runtime.exceptionThrown') { const d = m.params.exceptionDetails;
         errors.push(((d.exception && d.exception.description) || d.text || '').split('\n').slice(0, 3).join(' | ')); }
       if (m.method === 'Fetch.requestPaused') { const u = new URL(m.params.request.url);
+        requests.push({ url: m.params.request.url, method: m.params.request.method, body: m.params.request.postData || '' });
         send(u.origin + '/' === BASE ? 'Fetch.continueRequest' : 'Fetch.failRequest',
           u.origin + '/' === BASE ? { requestId: m.params.requestId } : { requestId: m.params.requestId, errorReason: 'BlockedByClient' }, s); }
     };
@@ -126,7 +133,7 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
       const r = await send('Runtime.evaluate', { expression: `!!document.querySelector(${JSON.stringify(drawn)})`, returnByValue: true }, s);
       shown = !!(r.result && r.result.result && r.result.result.value); }
     // A spot: open each day and close it again, as a reader would, and every fold.
-    if (shown && page.includes('?spot=')) {
+    if (shown && page.includes('?spot=') && saved !== 'journal') {
       await send('Runtime.evaluate', { awaitPromise: true, expression: `(async () => {
         for (const b of [...document.querySelectorAll('button.drow')]) { b.click(); await new Promise(r => setTimeout(r, 120)); }
         const c = document.getElementById('day-close'); if (c) c.click();
@@ -233,6 +240,59 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         const top = opener.getBoundingClientRect().top;
         return (top >= 0 && top < innerHeight) || 'after Cancel the opener is out of view (' + Math.round(top) + ' px)'; })()` }, s);
       const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
+    }
+    if (shown && saved === 'journal') {
+      const NOTE = 'Cold and still, note 7f3a';
+      await send('Browser.setDownloadBehavior', { behavior: 'deny' });   // the spreadsheet is read in the page, not written to disk
+      const from = requests.length;
+      const r = await send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+        const until = async (f, what) => { for (let t = 0; t < 40; t++) { const v = f(); if (v) return v; await wait(100); } throw new Error(what); };
+        const stored = () => JSON.parse(localStorage.getItem('dipcast.swims') || '[]');
+        try {
+          document.getElementById('swam').click();
+          const box = await until(() => document.getElementById('jn-box'), 'Log a swim did not open the form');
+          const kept = box.querySelector('#jn-kept').textContent;
+          if (!/Kept with the swim\\s*Low risk.* in the forecast issued /.test(kept)) return 'the form keeps: ' + kept;
+          if (!/water about 11°C, estimated/.test(kept)) return 'the form does not keep the water the tile shows: ' + kept;
+          box.querySelector('#jn-note').value = ${JSON.stringify(NOTE)};
+          box.querySelector('[type=submit]').click();
+          await until(() => /^Logged in your swim journal/.test(document.getElementById('swam-msg').textContent), 'no "Logged" line after saving');
+          const [swim, more] = stored();
+          if (!swim || more) return 'kept ' + stored().length + ' swims, not 1';
+          if (swim.id !== 'thames-henley' || swim.note !== ${JSON.stringify(NOTE)} || !/ risk/.test(swim.seen.head) || !swim.seen.issued || !swim.seen.temp || swim.seen.temp.est !== true)
+            return 'the swim kept: ' + JSON.stringify(swim);
+          const said = document.getElementById('swims-said');
+          if (!/^1\\s*swim logged/.test(said.textContent)) return 'Your swims says: ' + said.textContent;
+          // The place's link to the journal opens Saved at the journal.
+          said.querySelector('a[href$="#journal"]').click();
+          const row = await until(() => document.querySelector('#journal li.jn'), 'Saved shows no swim');
+          await wait(300);
+          const text = row.textContent.replace(/\\s+/g, ' ');
+          if (!text.includes(${JSON.stringify(NOTE)}) || !/Low risk.* in the forecast issued /.test(text) || !/water about 11°C, estimated/.test(text)) return 'the row: ' + text;
+          if (/\\bsafe\\b|\\bclean\\b/i.test(document.getElementById('journal').textContent)) return 'the journal says safe or clean';
+          // The spreadsheet, as the page makes it.
+          let blob = null; const make = URL.createObjectURL; URL.createObjectURL = b => { blob = b; return make.call(URL, b); };
+          document.getElementById('jn-csv').click();
+          await until(() => blob && /^Saved swimsignal-swims-\\d{4}-\\d{2}-\\d{2}\\.csv: one swim, without photos\\./.test(document.getElementById('jn-said').textContent), 'Save as a spreadsheet said: ' + document.getElementById('jn-said').textContent);
+          URL.createObjectURL = make;
+          const csv = await blob.text(), lines = csv.split('\\r\\n').filter(Boolean);
+          if (blob.type !== 'text/csv' || lines.length !== 2 || !lines[0].includes('"SwimSignal said"') || !lines[1].includes('"thames-henley"') || !lines[1].includes(${JSON.stringify(JSON.stringify(NOTE))})
+            || !/"Low risk[^"]*"/.test(lines[1]) || !lines[1].includes('"estimated"')) return 'the spreadsheet: ' + csv;
+          // Deleted, after asking.
+          row.querySelector('[data-jn-delete]').click();
+          (await until(() => document.querySelector('#journal [data-jn-sure]'), 'Delete asked nothing')).click();
+          await until(() => /^Deleted the swim of /.test((document.getElementById('jn-said') || {}).textContent || ''), 'no "Deleted" line');
+          if (document.querySelector('#journal li.jn') || stored().length) return 'the swim is still there after Delete';
+          return true;
+        } catch (e) { return e.message; } })()` }, s);
+      const v = r.result?.result?.value; if (v !== true) errors.push(String(v === undefined ? JSON.stringify(r.result?.exceptionDetails || r.result || r.error).slice(0, 400) : v));
+      // Nothing personal sent: while the swim was logged, shown, exported and deleted, the page asked only for files.
+      const during = requests.slice(from);
+      for (const q of during) {
+        if (q.method !== 'GET') errors.push(`the journal sent a ${q.method} to ${q.url}`);
+        if ([q.url, q.body].some(x => x.includes('7f3a') || /keptswim|dipcast\.swims/.test(x))) errors.push(`a request carried the swim: ${q.url}`);
+      }
     }
     // "Marlow" names no spot; Henley-on-Thames is 5.6 miles away, so it is listed under "1 spot near Marlow" (the count
     // first since 17 Nov 2026, plan.js nearHead) with its own level.

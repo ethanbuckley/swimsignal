@@ -91,6 +91,11 @@ function countAction(event, spotId) {
   try { if (navigator.sendBeacon && navigator.sendBeacon(ACTIONS_URL, body)) return; } catch (e) { /* try fetch */ }
   try { fetch(ACTIONS_URL, { method: 'POST', body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(() => {}); } catch (e) { /* not counted */ }
 }
+// A swim kept in the journal (keptswim): off until the action counter's Worker takes the name. The Worker answers 400
+// to a name it does not know, so the switch and the privacy notice's list change together, after the Worker is deployed
+// (actions/README.md, "A swim kept: switched off"; actions/patches/count-kept-swims.patch). The count is the name alone:
+// no place, no day, no level, no note (tests/site_preview_action_counts.test.cjs).
+const COUNT_KEPT_SWIMS = false;
 // A listed place, not a point tapped on the map: only these were counted as a spot's page on the earlier page.
 const listed = id => !!(DATA && id && DATA.spots.some(p => p.id === id));
 let planCounted = '';   // where the last plan counted started from: a new day or distance is the same plan
@@ -1659,12 +1664,22 @@ function accessHtml(s) {
     <p class="meta">${ACCESS_CAVEAT}</p>
     <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
 }
-// Your swims: how many this device has logged here, and the last. Read from the journal each time it is drawn.
+// Your swims: how many this device has logged here, and the last. Read from the journal each time it is drawn. With
+// any logged, a link to the whole journal on Saved (14 December 2026), so a swimmer finds the log from where they log.
 function swimsSaid(s) {
   const mine = (typeof journalNow === 'function' ? journalNow() : []).filter(e => e.id === s.id).sort((a, b) => b.date.localeCompare(a.date));
   return `<span class="fig${mine.length ? '' : ' words'}">${mine.length ? `${mine.length}<small>${mine.length === 1 ? 'swim' : 'swims'} logged</small>` : 'None logged here yet'}</span>`
-    + `<span class="say">${mine.length ? `The last on ${esc(P.shortDate(mine[0].date))}. ` : ''}Kept on this device only.</span>`;
+    + `<span class="say">${mine.length ? `The last on ${esc(P.shortDate(mine[0].date))}. <a href="${esc(link({ view: 'saved' }))}#journal">Your swim journal</a> is on Saved, kept on this device only.` : 'Kept on this device only.'}</span>`;
 }
+// The water temperature this page shows today, for the journal to keep with a swim (journal.js, journalSeen): the
+// figure, and whether it was measured or estimated, as the Water temperature tile says it (model.js, waterTemp). Not a
+// later day's, nor the last build's figure for yesterday shown after midnight: those are not the water of the swim.
+function journalWaterShown(s, iso) {
+  const t = P.waterTemp(s, iso, now()); if (!t || t.ahead || t.dated) return null;
+  const measured = /^Measured/.test(t.note), c = measured ? (s.water_temp || {}).temp_c : (s.water_temp_est || {}).temp_c;
+  return typeof c === 'number' ? { c, est: !measured } : null;
+}
+window.journalWaterShown = journalWaterShown;   // journal.js asks for it by this name, outside this file's closure
 // From swimmers: the share who would swim here again once three have reviewed it, as the reviews tile has it
 // (reviews.js), else how many reviews; and the notes on a visit still current. Until the list is read, it says so.
 let swimRead = false;
@@ -1782,6 +1797,8 @@ function mountLog(s) {
   slot.replaceWith(el); jlog = { id: s.id, el };
   journalLogBind(s, DATA.generated_at);
   el.querySelector('#swam').addEventListener('click', () => countAction('logswim'));
+  // A swim kept (journal.js says so with a bare event): counted only while the switch is on (COUNT_KEPT_SWIMS).
+  el.querySelector('#swam').addEventListener('jn-kept', () => { if (COUNT_KEPT_SWIMS) countAction('keptswim'); });
   // A swim kept: the journal says so under the button, and the count above it is drawn again.
   new MutationObserver(() => { const f = document.getElementById('swims-said'); if (f) f.innerHTML = swimsSaid(s); })
     .observe(el.querySelector('#swam-msg'), { childList: true });
