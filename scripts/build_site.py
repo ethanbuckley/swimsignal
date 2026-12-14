@@ -2878,6 +2878,126 @@ def anypoint_water_air(site: Path) -> dict | None:
         return None
 
 
+# ------------------------------------------------------------------ a dated satellite reading of a lake's surface
+# docs/LAKE-SAT-READING-2026-12.md: an observation beside the estimate, never part of it, #964's reading rule
+# (scripts/lake_satellite_temp.py) unchanged. Off unless DIPCAST_LAKE_SAT=1 (config.LAKE_SAT).
+LAKE_SAT_DIR = "lake_sat"            # in the state folder: every scene and lake read, the day's file, a ledger a day
+LAKE_SAT_MAX_AGE_DAYS = 14           # no line from a reading over 14 days old, image date to the page's day
+LAKE_SAT_SEARCH_DAYS = 45            # scenes taken in the last 45 days are looked for
+LAKE_SAT_KEEP_DAYS = 60              # each scene and lake read is kept this long, so none is read twice
+LAKE_SAT_LEDGER_DAYS = 14            # the daily ledgers kept
+LAKE_SAT_MAX_REQUESTS, LAKE_SAT_MAX_BYTES = 600, 60 * 1024**2   # a day's caps
+
+
+def lake_sat_line(rec: dict | None, today: date) -> dict | None:
+    """The line's figures from a lake's newest reading (#964: median of the clear water pixels, °C), or None: no
+    reading, one dated after `today`, or one over LAKE_SAT_MAX_AGE_DAYS old. Whole degrees, half up, as the page shows
+    every water figure."""
+    if not rec or not isinstance(rec.get("reading"), (int, float)) or not rec.get("date"):
+        return None
+    age = (today - date.fromisoformat(rec["date"])).days
+    if age < 0 or age > LAKE_SAT_MAX_AGE_DAYS:
+        return None
+    return {"date": rec["date"], "temp_c": int(math.floor(rec["reading"] + 0.5)), "platform": rec.get("platform")}
+
+
+def lake_sat_pairs(items: list[dict], outlines_ll, wbs: list[str], cache: dict, full_cloud: float) -> list[tuple[str, str]]:
+    """(scene id, wb_id) still to read: a scene whose footprint holds the whole outline (in lon and lat), with a grid
+    and cloud cover under `full_cloud`, and a pair not in `cache` (#964's cmd_latest rule)."""
+    from shapely.geometry import shape
+    out = []
+    for it in items:
+        if (it.get("cc") is not None and float(it["cc"]) >= full_cloud) or it.get("epsg") is None or not it.get("transform"):
+            continue
+        fp = shape(it["footprint"])
+        out += [(it["id"], wb) for wb in wbs if f"{it['id']}|{wb}" not in cache and fp.contains(outlines_ll[wb])]
+    return out
+
+
+def lake_sat_newest(cache: dict) -> dict:
+    """Each lake's newest read with a reading, from the cache ({"scene|wb": record}); a later image wins, then more
+    pixels."""
+    newest: dict[str, dict] = {}
+    for key, rec in cache.items():
+        if not isinstance(rec.get("reading"), (int, float)):
+            continue
+        wb = key.split("|", 1)[1]
+        old = newest.get(wb)
+        if old is None or (rec["date"], rec.get("n") or 0) > (old["date"], old.get("n") or 0):
+            newest[wb] = rec | {"scene": key.split("|", 1)[0]}
+    return dict(sorted(newest.items()))
+
+
+def lake_sat_read(today: date, folder: Path, sat=None, net=None, now_utc=None) -> dict:
+    """The newest clear reading at each listed lake's outline, read at most once a UK day: the first build of the day
+    searches the last LAKE_SAT_SEARCH_DAYS of scenes and reads each new scene and lake pair once; later builds reuse
+    the day's file. Every pair read is kept (cache.json, LAKE_SAT_KEEP_DAYS) with when it was first seen, so nothing
+    is read twice. Caps a day on a ledger a day; a cap, a 429 or a server error stops the read and keeps what was
+    read. `sat` (#964's harness) and `net` are for the tests."""
+    from datetime import datetime, timedelta, timezone
+    day_file, cache_file = folder / "day.json", folder / "cache.json"
+    if day_file.is_file():
+        d = json.loads(day_file.read_text())
+        if d.get("day") == today.isoformat():
+            return d | {"read": False}
+    if sat is None:
+        import lake_satellite_temp as sat   # scripts/, beside this file
+    folder.mkdir(parents=True, exist_ok=True)
+    polys = sat.outlines()
+    spots = sat.spot_lakes(polys)
+    wbs = sorted(set(spots.values()))
+    cache = json.loads(cache_file.read_text()) if cache_file.is_file() else {}
+    keep = (today - timedelta(days=LAKE_SAT_KEEP_DAYS)).isoformat()
+    cache = {k: v for k, v in cache.items() if str(v.get("date", "")) >= keep}
+    old_ledger = (today - timedelta(days=LAKE_SAT_LEDGER_DAYS)).isoformat()
+    for f in folder.glob("ledger-*.jsonl"):
+        if f.stem.removeprefix("ledger-") < old_ledger:
+            f.unlink()
+    net = net or sat.Net(folder / f"ledger-{today.isoformat()}.jsonl", max_requests=LAKE_SAT_MAX_REQUESTS,
+                         max_bytes=LAKE_SAT_MAX_BYTES, max_requests_total=LAKE_SAT_MAX_REQUESTS,
+                         max_bytes_total=LAKE_SAT_MAX_BYTES)
+    sub = polys.loc[wbs]
+    items = sat.search(net, (today - timedelta(days=LAKE_SAT_SEARCH_DAYS)).isoformat(), today.isoformat(), sat.lake_box(sub))
+    pairs = lake_sat_pairs(items, sub.to_crs(4326).geometry, wbs, cache, sat.FULL_CLOUD)
+    rows, stopped = sat.run_reads(net, {x["id"]: x for x in items}, pairs, polys, wbs) if pairs else ([], None)
+    seen = (now_utc or datetime.now(timezone.utc)).isoformat(timespec="seconds")
+    for r in rows:
+        cache[f"{r['scene']}|{r['wb_id']}"] = {k: r.get(k) for k in ("date", "reading", "n", "n_in", "platform", "why")} | {"first_seen": seen}
+    newest = lake_sat_newest(cache)
+    doc = {"day": today.isoformat(), "spots": spots, "newest": newest, "lakes": len(wbs), "with_reading": len(newest),
+           "scenes": len(items), "pairs": len(pairs), "read_pairs": len(rows), "stopped": stopped, **net.summary()}
+    for f, body in ((cache_file, cache), (day_file, doc)):
+        tmp = f.with_suffix(".tmp")
+        tmp.write_text(json.dumps(body, indent=0, sort_keys=True))
+        os.replace(tmp, f)
+    return doc | {"read": True}
+
+
+def attach_lake_sat(results: list[dict], now=None, read=None) -> dict:
+    """With config.LAKE_SAT on: `lake_sat` ({date, temp_c, platform}) on each lake spot whose outline has a clear
+    Landsat reading at most LAKE_SAT_MAX_AGE_DAYS old today (docs/LAKE-SAT-READING-2026-12.md). The page checks the
+    age again with its own date. Off: nothing read, nothing written. Nothing here can stop a build. Returns the build's
+    health entry. `read` is for the tests."""
+    if not config.LAKE_SAT:
+        return {"on": False}
+    today = (now or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").date()
+    out = {"on": True, "places": 0}
+    try:
+        got = (read or lake_sat_read)(today, config.STATE / LAKE_SAT_DIR)
+    except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
+        log.warning("lake satellite reading: %s", e)
+        return out | {"error": str(e)[:300]}
+    spots, newest = got.get("spots") or {}, got.get("newest") or {}
+    for r in results:
+        if r.get("kind") != "lake" or r.get("id") not in spots:
+            continue
+        line = lake_sat_line(newest.get(spots[r["id"]]), today)
+        if line:
+            r["lake_sat"] = line
+            out["places"] += 1
+    return out | {k: got.get(k) for k in ("day", "read", "lakes", "with_reading", "scenes", "read_pairs", "stopped", "requests", "bytes")}
+
+
 WATER_TEMP_LOG = "water_temp_estimates.parquet"   # in the state directory; the state release carries it (site.yml)
 
 
@@ -6740,6 +6860,7 @@ def build(refresh: bool = True) -> dict:
     n_water_temp = attach_water_temperature(results) if refresh else 0
     sonde_doc = attach_sondes(results) if refresh else None   # two or three more EA requests for the whole build, never one per spot
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
+    lake_sat = attach_lake_sat(results) if refresh else {"on": config.LAKE_SAT, "no refresh": True}   # a dated Landsat reading at lakes; off unless DIPCAST_LAKE_SAT=1
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
     # SEPA's levels at the Scotland trial's spots, before the flow words read them: one request a build, network only.
     sepa_levels = attach_sepa_levels(results) if refresh else None
@@ -6826,6 +6947,9 @@ def build(refresh: bool = True) -> dict:
         elif sonde_doc["fetch"].get("usual_error"):
             health["warnings"].append(f"EA sondes' usual turbidity not read this update: {sonde_doc['fetch']['usual_error']}")
     health["water_temperature_estimate"] = water_est   # counts by route and by gap (#492)
+    health["lake_sat"] = lake_sat   # docs/LAKE-SAT-READING-2026-12.md; {"on": False} while the switch is off
+    if lake_sat.get("error") or lake_sat.get("stopped"):
+        health["warnings"].append(f"Lake satellite readings not read this update: {lake_sat.get('error') or lake_sat.get('stopped')}")
     if refresh:   # every estimate saved before its observations arrive, to be scored against the EA's sensors
         issued = pd.Timestamp.now(tz="UTC")
         health["water_temperature_estimate"]["logged"] = log_water_temp_estimates(results, issued)
