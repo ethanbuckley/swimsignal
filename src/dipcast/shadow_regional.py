@@ -10,6 +10,11 @@ and its missing-rain rule), so the shadow costs no rain request.
 Nothing here changes a forecast: it returns new arrays, never alters its inputs, and is called only inside guards
 that log and carry on if it fails. No page, alert, level or published score reads the table, and it is not the
 issued-forecast history (forecast_overflows). Without the model file, or with a file of another hash, it is off.
+
+The switch (config.REGIONAL_ROUTING, off by default) is the one exception: `adopted` then publishes the same routed
+chance for Northumbrian Water's and Wessex Water's overflows at config.REGIONAL_ROUTING_LEADS, where the unseen 2022
+backtest confirmed it (docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md). The table keeps production's chance as its
+comparator, so the shadow goes on as the switch's monitoring.
 """
 
 from __future__ import annotations
@@ -52,6 +57,39 @@ def v2_model():
 
 def clear_cache() -> None:
     v2_model.cache_clear()
+
+
+def switch_on() -> bool:
+    """The switch (DIPCAST_REGIONAL_ROUTING=1), and the frozen v2 file present. Off by default; with the file missing
+    or of another hash the switch does nothing and production is published, as with it off."""
+    return bool(config.REGIONAL_ROUTING) and v2_model() is not None
+
+
+def stamp() -> str:
+    """The model stamp's part for the switch: nothing while it is off, else the rule, the companies and the leads
+    (";route=regional-v1:Northumbrian+Wessex:0-2"), so live scores split where it starts."""
+    if not switch_on():
+        return ""
+    leads = config.REGIONAL_ROUTING_LEADS
+    return (f";route={RULE}:" + "+".join(c.split()[0] for c in config.REGIONAL_ROUTING_COMPANIES)
+            + f":{min(leads)}-{max(leads)}")
+
+
+def adopted(p: np.ndarray, shadow: dict | None, ov: pd.DataFrame, first_lead: int,
+            keep: np.ndarray | None = None) -> np.ndarray:
+    """The published chance with the switch on: `shadow`'s routed chance (routed's "p") for the overflows of
+    config.REGIONAL_ROUTING_COMPANIES on the days at config.REGIONAL_ROUTING_LEADS, and `p` unchanged everywhere else:
+    other companies, other days, wherever either chance is missing (no rain stays unknown), and for an overflow `keep`
+    marks (one whose published chance already uses its own polled status, live_status.adopted). Column j of `p` is lead
+    first_lead + j. A new array; the inputs are not altered."""
+    if shadow is None or ov.empty or "company" not in ov:
+        return p
+    rows = ov["company"].isin(config.REGIONAL_ROUTING_COMPANIES).to_numpy()
+    if keep is not None:
+        rows = rows & ~np.asarray(keep, dtype=bool)
+    cols = np.isin(first_lead + np.arange(p.shape[1]), config.REGIONAL_ROUTING_LEADS)
+    use = rows[:, None] & cols[None, :] & np.isfinite(shadow["p"]) & np.isfinite(p)
+    return np.where(use, shadow["p"], p)
 
 
 def routed(sd: pd.DataFrame, ov: pd.DataFrame, days: pd.DatetimeIndex, p_raw: np.ndarray, model=None) -> dict | None:
