@@ -82,14 +82,18 @@ function plumeSlice(pts, cum, f0, f1) {
 }
 
 // What a spill released, as stretches of time: `sure` where the feed reported it discharging, unsure where it
-// did not say (an end it never gave: from the last poll that saw it to the stop the feed gave, or to the update;
-// and, while it was running at the update, on after it, as if it kept spilling: `b` Infinity).
+// did not say (an end it never gave: from the last poll that saw it to the first sign in the feed that it had
+// stopped, else to the update; and, while it was running at the update, on after it, as if it kept spilling:
+// `b` Infinity). The first sign is the stop the feed gave (`end_by`), else `stop_by` (replay.spill_intervals: its
+// next spill's start, or a poll that found it not discharging). Ending at the update drew Chilbolton's spills of
+// 1, 7 and 11 October as water reaching the spot on 14 December 2026.
 function plumeReleases(sp, gen) {
   const a = plumeMs(sp.start);
   if (!Number.isFinite(a)) return [];
   if (sp.end_known && Number.isFinite(plumeMs(sp.end))) return [{ a, b: plumeMs(sp.end), sure: true }];
   if (sp.running) return [{ a, b: gen, sure: true }, { a: gen, b: Infinity, sure: false, kept: true }];
-  const seen = Number.isFinite(plumeMs(sp.end_after)) ? plumeMs(sp.end_after) : a, by = Number.isFinite(plumeMs(sp.end_by)) ? plumeMs(sp.end_by) : gen;
+  const seen = Number.isFinite(plumeMs(sp.end_after)) ? plumeMs(sp.end_after) : a;
+  const by = Math.min([sp.end_by, sp.stop_by].map(plumeMs).find(Number.isFinite) ?? gen, gen);
   return [...(seen > a ? [{ a, b: seen, sure: true }] : []), ...(by > seen ? [{ a: seen, b: by, sure: false }] : [])];
 }
 // Where water released over [rel.a, rel.b] is at time t along a route travel_h long: fractions of the route,

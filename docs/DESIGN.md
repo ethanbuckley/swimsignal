@@ -7309,7 +7309,6 @@ car parks now carry their `capacity:disabled`, which the morning cut did not kee
 
 Not checked: Safari, a screen reader, a full build of all 906 water pages (the tile code is unchanged and tested).
 
-
 ## River pages, a draft (14 December 2026)
 
 Ethan asked on 14 December for the next large piece of work. Pages for every inland swim spot came first, but
@@ -7481,3 +7480,69 @@ token and sets `DIPCAST_AUTOPOST` (`docs/AUTOPOST.md`). Code: `src/dipcast/autop
 **Checked:** a dry run over the issued history of 1 to 14 December (8 posts; pictures looked at for Crook o' Lune,
 Dartington Pontoon and Coniston Water), and `tests/test_autopost.py`. **Not checked:** a real post, how Facebook
 crops the 1080 x 1350 picture in the feed, and whether readers find a post from code worth following.
+
+## A spill the feed never closed, on the spill map (14 December 2026)
+
+Found while drawing every spill on the river pages (draft PR #945). The catchment replay counted a spill the feed never
+closed as last known at the update, so it stayed in every 48-hour window. The spill map then drew it as dashed water
+from the last poll that saw it discharging up to the update.
+
+**Seen on the live site**, the build of 08:11 UTC on 14 December. On the page for River Test, Chilbolton Cow Common, the
+spill map said "Water from one overflow is modelled to be reaching the spot" at 3 hours after the update, with dashed
+water along the whole 14 km route. Run in Node on the same file, it says so at every step of the slider from 48 hours
+before the update to 19.5 hours after it, and "passed the spot" for the rest. Its only spills were Southern Water's SWS90060 on 1, 7 and 11
+October, listed under "Spills reported upstream in the last 48 hours". The feed last showed SWS90060 discharging on 12
+October. After that it gave only "not discharging" with a status start from January 2026, so no stop was ever matched to
+those spills. River Ribble at Edisford Bridge listed United Utilities' UUP02003 spill of 8 December beside the one
+running at the update.
+
+- **Reversing** the replay's window for such a spill (`replay.spot_replay`, in code since the replay's first data step
+  on 26 October, b4a24556; not written in docs/CATCHMENT-REPLAY-2026-10.md). A spill with no end and no stop from the
+  feed counted as last known at the update. It now counts from the last poll that saw it discharging, else its start
+  (`replay.last_known`). A spill whose feed gave a stop after a poll gap (`end_by`) still counts to that stop.
+  Why: a 48-hour list and a map that show October's spills as reaching the spot today say something the feed never
+  said.
+- **Reversing** where the spill map's unconfirmed water ends (docs/PLUME-MAP-2026-10.md, "What it draws": "from the
+  last poll that saw it to the stop the feed gave, or to the update"). It now ends at the first sign in the feed that
+  the spill had stopped: the stop the feed gave, else `stop_by`, else the update (`plumeReleases`). Why: Crook o'
+  Lune's UUP00160 was drawn as dashed water for 39 hours after the overflow had started a new spill.
+- **New: `stop_by`** in the replay file, for a spill with no end and no stop from the feed. It is the earliest of the
+  overflow's next reported spill's start and a poll that found it not discharging. For that poll it takes the first
+  poll that saw the state (`first_fetched_at`) when the history knows it and it is after the last sighting, else the
+  last poll that saw the state. Never after the update. `replay.load_history` now reads `first_fetched_at` where the
+  file has it.
+- **Already decided** (river pages, draft PR #945, "Every spill in the window"): this is the river pages' rule
+  (`close_spills` and `last_known` in `river_pages.py`), moved into `replay.py` so both can use one rule.
+- `stop_by` bounds the dashed water only. It is not when the spill was last seen. Used for the window it would have
+  kept SWS90060's 11 October spill: its only sign of stopping is the last poll that saw the old "not discharging", at
+  08:05 on 14 December.
+
+**Before and after**, the 08:11 build reproduced from the `state` release (polls to 08:05) and the live
+`data/upstream/<id>.json` files: 106 spots with counted overflows. With the old code the reproduction matched the live
+replay files at 104 spots. The other 2 are Scottish places with no poll history, where my inputs lacked some running
+spills; their live files list every row, and none has such a spill.
+
+| | before | after |
+|---|---|---|
+| spot rows with a spill last seen before the window and no end or stop | 2 (Chilbolton, Edisford Bridge) | 0 |
+| such spills listed | 4 | 0 |
+| Chilbolton's listed overflows | 1 (SWS90060, 3 spills) | 0; SWS90060 is counted with the quiet live ones |
+| UUP02003's spills at Edisford Bridge | 2 | 1, the one running at the update |
+| other spots whose rows, counts or quiet overflows changed | | none of 104 |
+
+Chilbolton's map now says "no reported spill's water is modelled to be on these rivers" at every time on the slider.
+Edisford Bridge's words are unchanged, since UUP02003's running spill is still drawn. Two spills in the window now stop
+sooner: Crook o' Lune's UUP00160, last seen at 15:31 on 12 December, is dashed to 17:10, when its next spill began,
+instead of to the update; Barcombe Mills' SWS00920 is dashed from 05:11 to 06:37 on 14 December. Their words are
+unchanged.
+
+Over all live overflows, counted at a spot or not, 34 such spills at 23 overflows were last seen before the
+window and now drop out. 29 more were last seen in it and stay. All 63 get a `stop_by`: 47 from the next spill, 2 from
+the first poll that found the overflow not discharging, 14 from the last such poll.
+
+**Not changed.** A listed spill still says "the feed did not report when it stopped", which stays true. The replay page
+(`replay.js`, `?replay=1`) and the arrival states read the same fields and ignore `stop_by`. Nothing in the forecast
+reads the replay. The river pages keep their own copy of the rule until PR #945 calls this one.
+
+Not checked: the map drawn in a browser after the change. The words were run in Node against the reproduced files, and
+`tests/site_plume.test.cjs` covers where the dashed water ends.
