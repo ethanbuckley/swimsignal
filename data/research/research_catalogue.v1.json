@@ -1439,6 +1439,13 @@
    "branch_exists": true,
    "date": "2026-12-11"
   },
+  "981": {
+   "n": 981,
+   "state": "open",
+   "branch": "claude/river-winter-size",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
   "953": {
    "n": 953,
    "state": "open",
@@ -4420,7 +4427,8 @@
     }
    ],
    "prs": [
-    961
+    961,
+    981
    ]
   },
   {
