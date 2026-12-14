@@ -1,0 +1,454 @@
+{
+ "inputs_before": {
+  "Documents/GitHub/swimsignal-private/water-temperature/lake-test/work/features.parquet": "fe42bd203ed50251909bab23220547843224177eccd6f03171cfd1befb436dc3",
+  "Documents/GitHub/swimsignal-private/water-temperature/winter-2026-11/score-lakes/rows.parquet": "65bb2074cc7ca730d701874cd9d418ccfd14f69367ab021979b5c2cc28478e6f",
+  "Documents/GitHub/dipcast/.claude/worktrees/interesting-rhodes-3d11a3/data/processed/lakes.parquet": "f54113b7c26b56fd8d4bc2b6e7b9fe6817fc7eda6c975d119ef0b07d5658307c",
+  "Documents/GitHub/dipcast/.claude/worktrees/interesting-rhodes-3d11a3/data/research/lake_temperature_obs.v1.json": "267d1a53a7e263ae672206324e51f5672096ab8bc154f2812a07e4527c7ce00f"
+ },
+ "readings_rows": 682,
+ "readings": 102,
+ "lake_days_compared": 92,
+ "lakes": 47,
+ "pooled": {
+  "n": 92,
+  "mean_gap": 0.645,
+  "sd_gap": 1.736,
+  "median_gap": 0.646,
+  "rmse": 1.843,
+  "mae": 1.471,
+  "g90_shown": 3.06,
+  "within_1": 0.413,
+  "within_2": 0.728
+ },
+ "ci90": {
+  "g90": [
+   2.600000000000001,
+   3.6999999999999993
+  ],
+  "mean_gap": [
+   0.35216711997255806,
+   0.9435566336127227
+  ]
+ },
+ "verdict": "too few to judge",
+ "gate": false,
+ "c1": null,
+ "c2": null,
+ "by_season": {
+  "summer": {
+   "n": 79,
+   "mean_gap": 0.848,
+   "sd_gap": 1.741,
+   "median_gap": 0.964,
+   "rmse": 1.927,
+   "mae": 1.578,
+   "g90_shown": 3.093,
+   "within_1": 0.367,
+   "within_2": 0.709
+  },
+  "winter": {
+   "n": 13,
+   "mean_gap": -0.587,
+   "sd_gap": 1.115,
+   "median_gap": -0.13,
+   "rmse": 1.221,
+   "mae": 0.82,
+   "g90_shown": 2.36,
+   "within_1": 0.692,
+   "within_2": 0.846
+  }
+ },
+ "per_lake": {
+  "GB30745009": {
+   "n": 6,
+   "mean_gap": -0.105,
+   "sd_gap": 2.347,
+   "median_gap": -0.31,
+   "rmse": 2.145,
+   "mae": 1.793,
+   "g90_shown": 3.5,
+   "within_1": 0.333,
+   "within_2": 0.667,
+   "name": "North Point Lake, Rye golf club",
+   "linked": false
+  },
+  "GB30547009": {
+   "n": 5,
+   "mean_gap": 1.714,
+   "sd_gap": 1.289,
+   "median_gap": 1.675,
+   "rmse": 2.065,
+   "mae": 1.753,
+   "g90_shown": 2.92,
+   "within_1": 0.2,
+   "within_2": 0.6,
+   "name": "Ormesby Broad",
+   "linked": false
+  },
+  "GB30547010": {
+   "n": 5,
+   "mean_gap": 1.278,
+   "sd_gap": 0.751,
+   "median_gap": 1.299,
+   "rmse": 1.444,
+   "mae": 1.278,
+   "g90_shown": 1.78,
+   "within_1": 0.2,
+   "within_2": 1.0,
+   "name": "Rollesby Broad",
+   "linked": false
+  },
+  "GB30547011": {
+   "n": 5,
+   "mean_gap": 0.982,
+   "sd_gap": 0.907,
+   "median_gap": 0.997,
+   "rmse": 1.274,
+   "mae": 1.156,
+   "g90_shown": 2.0,
+   "within_1": 0.6,
+   "within_2": 1.0,
+   "name": "Ormesby Little Broad",
+   "linked": false
+  },
+  "GB30547012": {
+   "n": 5,
+   "mean_gap": 1.014,
+   "sd_gap": 0.812,
+   "median_gap": 1.449,
+   "rmse": 1.247,
+   "mae": 1.066,
+   "g90_shown": 1.92,
+   "within_1": 0.4,
+   "within_2": 1.0,
+   "name": "Filby Broad",
+   "linked": false
+  },
+  "GB30642489": {
+   "n": 5,
+   "mean_gap": -0.323,
+   "sd_gap": 2.015,
+   "median_gap": -0.138,
+   "rmse": 1.831,
+   "mae": 1.553,
+   "g90_shown": 2.86,
+   "within_1": 0.4,
+   "within_2": 0.6,
+   "name": "Wraysbury II Gravel Pit/ Wellapool Lake",
+   "linked": false
+  },
+  "GB31228965": {
+   "n": 4,
+   "mean_gap": -0.322,
+   "sd_gap": 2.199,
+   "median_gap": -0.655,
+   "rmse": 1.931,
+   "mae": 1.653,
+   "g90_shown": 2.805,
+   "within_1": 0.25,
+   "within_2": 0.5,
+   "name": "Derwent Water",
+   "linked": true
+  },
+  "GB30535640": {
+   "n": 3,
+   "mean_gap": 0.35,
+   "sd_gap": 2.202,
+   "median_gap": 0.576,
+   "rmse": 1.832,
+   "mae": 1.654,
+   "g90_shown": 2.68,
+   "within_1": 0.333,
+   "within_2": 0.667,
+   "name": "Hickling Broad",
+   "linked": false
+  },
+  "GB30535645": {
+   "n": 3,
+   "mean_gap": 0.339,
+   "sd_gap": 1.821,
+   "median_gap": 0.018,
+   "rmse": 1.525,
+   "mae": 1.205,
+   "g90_shown": 1.84,
+   "within_1": 0.333,
+   "within_2": 0.667,
+   "name": "Horsey Mere",
+   "linked": false
+  },
+  "GB30642753": {
+   "n": 3,
+   "mean_gap": 0.033,
+   "sd_gap": 2.206,
+   "median_gap": 0.103,
+   "rmse": 1.802,
+   "mae": 1.505,
+   "g90_shown": 2.6,
+   "within_1": 0.333,
+   "within_2": 0.333,
+   "name": "Manor, Fleet, Abbey, St Ann's Lakes atThorpe Park",
+   "linked": false
+  }
+ },
+ "lakes_without_line": [],
+ "linked": {
+  "n": 16,
+  "mean_gap": 0.812,
+  "sd_gap": 1.717,
+  "median_gap": 1.013,
+  "rmse": 1.85,
+  "mae": 1.602,
+  "g90_shown": 2.8,
+  "within_1": 0.312,
+  "within_2": 0.562
+ },
+ "context_live": {
+  "lake_days": 92,
+  "live": {
+   "n": 92,
+   "mean_gap": -0.184,
+   "sd_gap": 2.004,
+   "median_gap": -0.598,
+   "rmse": 2.001,
+   "mae": 1.57,
+   "g90_shown": 3.18,
+   "within_1": 0.424,
+   "within_2": 0.728
+  },
+  "satellite_same_days": {
+   "n": 92,
+   "mean_gap": 0.645,
+   "sd_gap": 1.736,
+   "median_gap": 0.646,
+   "rmse": 1.843,
+   "mae": 1.471,
+   "g90_shown": 3.06,
+   "within_1": 0.413,
+   "within_2": 0.728
+  }
+ },
+ "explore": {
+  "by_month": {
+   "1": {
+    "n": 1,
+    "mean_gap": -1.586,
+    "sd_gap": null,
+    "median_gap": -1.586,
+    "rmse": 1.586,
+    "mae": 1.586,
+    "g90_shown": 1.4,
+    "within_1": 0.0,
+    "within_2": 1.0
+   },
+   "2": {
+    "n": 4,
+    "mean_gap": -0.149,
+    "sd_gap": 0.209,
+    "median_gap": -0.114,
+    "rmse": 0.235,
+    "mae": 0.183,
+    "g90_shown": 0.78,
+    "within_1": 1.0,
+    "within_2": 1.0
+   },
+   "3": {
+    "n": 1,
+    "mean_gap": -2.967,
+    "sd_gap": null,
+    "median_gap": -2.967,
+    "rmse": 2.967,
+    "mae": 2.967,
+    "g90_shown": 3.1,
+    "within_1": 0.0,
+    "within_2": 0.0
+   },
+   "4": {
+    "n": 3,
+    "mean_gap": 0.118,
+    "sd_gap": 0.458,
+    "median_gap": 0.113,
+    "rmse": 0.392,
+    "mae": 0.343,
+    "g90_shown": 0.68,
+    "within_1": 1.0,
+    "within_2": 1.0
+   },
+   "5": {
+    "n": 14,
+    "mean_gap": 0.681,
+    "sd_gap": 1.495,
+    "median_gap": 0.752,
+    "rmse": 1.593,
+    "mae": 1.273,
+    "g90_shown": 2.36,
+    "within_1": 0.571,
+    "within_2": 0.857
+   },
+   "6": {
+    "n": 20,
+    "mean_gap": 1.204,
+    "sd_gap": 1.403,
+    "median_gap": 1.581,
+    "rmse": 1.821,
+    "mae": 1.603,
+    "g90_shown": 2.31,
+    "within_1": 0.3,
+    "within_2": 0.75
+   },
+   "7": {
+    "n": 16,
+    "mean_gap": 1.054,
+    "sd_gap": 1.732,
+    "median_gap": 1.468,
+    "rmse": 1.98,
+    "mae": 1.808,
+    "g90_shown": 3.033,
+    "within_1": 0.188,
+    "within_2": 0.562
+   },
+   "8": {
+    "n": 15,
+    "mean_gap": 0.517,
+    "sd_gap": 2.685,
+    "median_gap": 0.435,
+    "rmse": 2.645,
+    "mae": 2.082,
+    "g90_shown": 4.42,
+    "within_1": 0.333,
+    "within_2": 0.467
+   },
+   "9": {
+    "n": 14,
+    "mean_gap": 0.628,
+    "sd_gap": 1.181,
+    "median_gap": 0.6,
+    "rmse": 1.3,
+    "mae": 1.045,
+    "g90_shown": 2.18,
+    "within_1": 0.5,
+    "within_2": 0.929
+   },
+   "10": {
+    "n": 2,
+    "mean_gap": -0.424,
+    "sd_gap": 1.13,
+    "median_gap": -0.424,
+    "rmse": 0.904,
+    "mae": 0.799,
+    "g90_shown": 1.16,
+    "within_1": 0.5,
+    "within_2": 1.0
+   },
+   "11": {
+    "n": 1,
+    "mean_gap": -2.366,
+    "sd_gap": null,
+    "median_gap": -2.366,
+    "rmse": 2.366,
+    "mae": 2.366,
+    "g90_shown": 2.6,
+    "within_1": 0.0,
+    "within_2": 0.0
+   },
+   "12": {
+    "n": 1,
+    "mean_gap": 0.385,
+    "sd_gap": null,
+    "median_gap": 0.385,
+    "rmse": 0.385,
+    "mae": 0.385,
+    "g90_shown": 0.1,
+    "within_1": 1.0,
+    "within_2": 1.0
+   }
+  },
+  "by_area": {
+   "under 0.5 km2": {
+    "n": 54,
+    "mean_gap": 0.67,
+    "sd_gap": 1.661,
+    "median_gap": 0.752,
+    "rmse": 1.777,
+    "mae": 1.378,
+    "g90_shown": 2.957,
+    "within_1": 0.444,
+    "within_2": 0.815
+   },
+   "0.5 to 1": {
+    "n": 22,
+    "mean_gap": 0.59,
+    "sd_gap": 1.977,
+    "median_gap": 0.414,
+    "rmse": 2.02,
+    "mae": 1.624,
+    "g90_shown": 3.29,
+    "within_1": 0.364,
+    "within_2": 0.591
+   },
+   "1 to 5": {
+    "n": 6,
+    "mean_gap": 0.475,
+    "sd_gap": 1.899,
+    "median_gap": 0.768,
+    "rmse": 1.798,
+    "mae": 1.656,
+    "g90_shown": 2.65,
+    "within_1": 0.333,
+    "within_2": 0.667
+   },
+   "5 and over": {
+    "n": 10,
+    "mean_gap": 0.736,
+    "sd_gap": 1.75,
+    "median_gap": 0.701,
+    "rmse": 1.816,
+    "mae": 1.526,
+    "g90_shown": 2.415,
+    "within_1": 0.4,
+    "within_2": 0.6
+   }
+  },
+  "by_platform": {
+   "landsat-8": {
+    "n": 73,
+    "mean_gap": 0.573,
+    "sd_gap": 1.581,
+    "median_gap": 0.576,
+    "rmse": 1.671,
+    "mae": 1.326,
+    "g90_shown": 2.86,
+    "within_1": 0.466,
+    "within_2": 0.753
+   },
+   "landsat-9": {
+    "n": 19,
+    "mean_gap": 0.924,
+    "sd_gap": 2.268,
+    "median_gap": 1.636,
+    "rmse": 2.393,
+    "mae": 2.027,
+    "g90_shown": 3.5,
+    "within_1": 0.211,
+    "within_2": 0.632
+   }
+  },
+  "shrink_200": {
+   "n": 22,
+   "mean_gap": 0.708,
+   "sd_gap": 1.844,
+   "median_gap": 0.686,
+   "rmse": 1.936,
+   "mae": 1.632,
+   "g90_shown": 2.98,
+   "within_1": 0.364,
+   "within_2": 0.545
+  }
+ },
+ "qa_pass_without_reading": 0,
+ "inputs_after": {
+  "Documents/GitHub/swimsignal-private/water-temperature/lake-test/work/features.parquet": "fe42bd203ed50251909bab23220547843224177eccd6f03171cfd1befb436dc3",
+  "Documents/GitHub/swimsignal-private/water-temperature/winter-2026-11/score-lakes/rows.parquet": "65bb2074cc7ca730d701874cd9d418ccfd14f69367ab021979b5c2cc28478e6f",
+  "Documents/GitHub/dipcast/.claude/worktrees/interesting-rhodes-3d11a3/data/processed/lakes.parquet": "f54113b7c26b56fd8d4bc2b6e7b9fe6817fc7eda6c975d119ef0b07d5658307c",
+  "Documents/GitHub/dipcast/.claude/worktrees/interesting-rhodes-3d11a3/data/research/lake_temperature_obs.v1.json": "267d1a53a7e263ae672206324e51f5672096ab8bc154f2812a07e4527c7ce00f"
+ }
+}
