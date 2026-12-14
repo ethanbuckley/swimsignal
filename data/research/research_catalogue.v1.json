@@ -4408,15 +4408,15 @@
     "evaluation",
     "winter"
    ],
-   "verdict": "Not read yet. The rules were pushed on 14 December 2026, before the refit was fitted and before any held-back winter row was built.",
-   "scope": "A refit of production's river E. coli chance on 2,754 October to April results from the even winters 2012 to 2022, to be scored once on 2,561 results from the odd winters 2013 to 2023 at 41 monitoring points with overflows upstream, in 20 river systems. Monitoring points, not swim spots; lead 0, reanalysis rain. A pass would support a chance of a sample over 900 at these points, not at a swim spot, and not a count or 'safe'.",
-   "stage": "development",
-   "stage_note": "Step 7 of the year-round plan (PR #961). Ethan approved the test on 14 December 2026; whether a winter band is ever shown is his decision after the result. The statement also fixes a check of how a band would read at the 69 river places, with and without the summer gap between monitoring points and bathing waters.",
-   "next": "Rebuild the read half (it must match the winter read's rows), fit and freeze the refit, then read the reserve once, by 21 December 2026.",
+   "verdict": "Read once on 14 December 2026: three of four conditions pass, and the size condition fails, so no winter band is proposed. A refit of the river E. coli chance, fitted on 2,754 results from the even winters 2012 to 2022 and frozen before the rest were opened, was scored on 2,560 results from the odd winters at 41 monitoring points. It told days apart better than a fixed rate and than the rate for the month (Brier score 0.201 against 0.250 and 0.248), and in each band it used the share over 900 fell in range (moderate 25.5%, high 38.2%, very high 73.3%). Its mean chance was 3.6 points below the share over 900, with an interval from 12.3 points low to 4.1 points high, outside the 7.5-point limit. The miss is by place: a point's gap in one half matched its gap in the other (correlation 0.95).",
+   "scope": "41 monitoring points with overflows upstream, in 20 river systems; not swim spots. Lead 0, reanalysis rain. Supports that the refit orders winter days and that its bands are not badly off on average at these points. Does not support a size at any one place, or at a swim spot. No day got a chance under 10%.",
+   "stage": "waiting",
+   "stage_note": "Step 7 of the year-round plan (PR #961). Nothing on the site changes; the winter word is unaffected. The reserve's rows at points with overflows upstream are spent for this question; the 1,028 rows at points with no overflow upstream stay sealed.",
+   "next": "Check 3 by 31 May 2027: the refit's chance against this winter's results at the three river bathing waters the Environment Agency samples (Friars Meadow, Sheep's Green, Salisbury), as a description. A size at a swim spot needs that place's own winter samples.",
    "records": [
     {
      "doc": "docs/RIVER-WINTER-SIZE-STATEMENT-2026-12.md",
-     "quote": "## Conditions, all four needed for a pass"
+     "quote": "## Result, read once on 14 December 2026"
     }
    ],
    "prs": [

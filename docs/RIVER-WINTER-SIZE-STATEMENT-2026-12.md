@@ -213,3 +213,103 @@ the same root, code and rain cache, so the fit and the score use one builder. No
 ---
 
 Results go below this line.
+
+## Result, read once on 14 December 2026
+
+Read at 22:14:56 UTC at commit `de8b834a`, logged in `docs/river-winter-size/reads.jsonl`; every figure is in
+`docs/river-winter-size/result.json`. The builder took 2,561 reserve rows and built 2,560 (one sample time could not be
+placed; `reserve_rows.audit.json`), at 41 points in 20 river systems, 50 system-winters. 1,232 results (48.1%) were
+over 900. Reserve rows SHA-256 `c75b9ff6…`, in the session's scratch folder. The shared inputs had the same fingerprints
+before and after (`shared_inputs_fingerprint.txt`).
+
+| Condition | Result | Pass rule | Verdict |
+|---|---|---|---|
+| 1. Brier score, refit less the usual rate (0.4829) | −0.0483 (−0.0636 to −0.0296) | interval wholly below zero | pass |
+| 2. Brier score, refit less the usual rate for the month | −0.0462 (−0.0602 to −0.0276) | interval wholly below zero | pass |
+| 3. Mean chance less the share over 900 | −0.0355 (−0.1225 to +0.0412) | interval wholly within ±0.075 | **fail** |
+| 4. Share over 900 in each band with 100 rows or more | moderate 25.5% (652 rows), high 38.2% (947), very high 73.3% (961); no row low | 5 to 30%, 20 to 55%, 45 to 100% | pass |
+
+**Outcome, by the statement: conditions 1 and 2 pass and condition 3 fails. The refit beats the usual rates, but its
+size is not shown to hold from one set of winters to the other. No band is proposed. The winter word stays as it is.**
+
+**What is supported** (at these monitoring points, lead 0, reanalysis rain):
+
+- The refit tells winter days apart better than a fixed rate and better than the rate for the month. Brier score 0.201,
+  against 0.250 and 0.248. Production as deployed scored 0.229.
+- Where it puts a day in a band, the share of results over 900 falls inside that band's range for moderate, high and
+  very high. Its calibration slope is 0.98 (0.81 to 1.15): the spread of its chances is about right.
+- On average it is 3.6 points low (44.6% against 48.1%), but the interval runs from 12.3 points low to 4.1 points high.
+
+**What is not supported:**
+
+- A size that holds wherever and whenever it is used. In winters 2013 and 2015 (1,856 rows, 39 points) the mean chance
+  was 0.3 points below the share over 900. In 2017 to 2023 (704 rows, 12 points) it was 12.1 points below (37.8%
+  against 49.9%). With each river system left out in turn the gap runs from 9.8 points low to 2.0 points high.
+- A low band. No reserve row got a chance under 10%. At these points, in winter, a band would read moderate, high or
+  very high every day.
+- Anything at a swim spot.
+
+### Reported, deciding nothing
+
+- **Order.** The refit's within-point correlation is 0.491 raw (0.414 to 0.521) and 0.398 with month means removed
+  (0.357 to 0.505). Production scores 0.517 and 0.404. Refit less production, month means removed: −0.007 (−0.026 to
+  +0.034). The refit neither loses nor adds order.
+- **By month.** October and November: 57.2% over 900, mean chance 53.2%. December to February: 50.9% and 46.2%. March
+  and April: 33.1% and 32.0%. The Brier differences of conditions 1 and 2 are below zero in each group (point
+  values; no intervals were drawn for groups).
+- **Production as deployed** on the same rows: mean chance 31.2% against 48.1%. In its bands the share over 900 was
+  25.9% in low (733 rows), 35.0% in moderate (651), 53.5% in high (531) and 82.2% in very high (645). A band made from
+  production would understate in winter at these points.
+- **The refit's weights** (standardised) against production's: 48-hour rain 0.11 (production 0.64), 24-hour rain 0.48
+  (−0.09), exposure 0.62 (0.79), day-of-year terms −0.50 and −0.43 (−0.10 and 0.09). In winter the last day's rain and
+  the calendar carry more of it.
+
+### The bathing-water check (stated in advance, reported, deciding nothing)
+
+`docs/river-winter-size/swim_check.json`. No reserve row and no winter result was read for it.
+
+1. **What a swimmer would read.** The frozen refit at the 69 river places with winter cut-points, on 52,642 October to
+   April place-days from 1 February 2023 to 11 November 2026, from the site's inputs (Open-Meteo archive rain, lead-0
+   hindcast). Mean chance 45.7%. No day low; 18.6% of days moderate, 42.0% high, 39.3% very high. The band most days
+   would show: high at 38 places, very high at 27, moderate at 4. Production on the same days: mean 33.4%.
+2. **The summer gap at monitoring points**, from 6,322 May to September rows at 59 points read on 16 November: 48.3%
+   over 900 against production's mean chance of 20.3%, a gap of 1.30 in log-odds. Production was fitted at bathing
+   waters, where its mean chance equals the share it was fitted on. So in summer the monitoring points read far higher
+   than the bathing waters. With the refit lowered by that gap: mean 22.2%; 27.8% of days low, 39.0% moderate, 25.2%
+   high, 8.0% very high; the most common band moderate at 51 places, low at 12, high at 6.
+3. **This winter's bathing-water samples:** by 31 May 2027, as the statement says.
+
+The two versions disagree by at least one band on 92% of days, at every one of the 69 places (by two bands at most). By
+the statement's rule this would have been said plainly in any proposal: a band sized at monitoring points would read
+high at swim spots, if winter keeps the summer gap. With condition 3 failed there is no proposal, and this stands as the
+second reason a winter band is not supported now.
+
+### Diagnosis, after the read (development: rows now read)
+
+The miss is a place effect, not a drift over time.
+
+- At the 10 points sampled in both 2013 to 2015 and 2017 to 2023, the refit is 12 points low in both (−0.124 and
+  −0.123).
+- Each point keeps its own gap. At the 27 points with 15 or more rows in both halves, a point's gap in the reserve
+  correlates 0.95 with its gap in the read half. The gaps spread widely (standard deviation 0.24 across points), and 16
+  of the 27 points are off by more than 10 points.
+- The average looked right in 2013 and 2015 because places the refit reads high (system S07: 11 points, 16 points high)
+  balanced places it reads low (system S25: 16 to 27 points low). The later winters sample fewer places, mostly ones
+  it reads low.
+
+So a winter size from rain and spills alone is off by place, by amounts that persist. A place's own record would fix
+much of it where there is one. Swim spots mostly have none in winter.
+
+### What follows
+
+1. **No band.** Nothing on the site changes. The winter word (on since 25 November) is unaffected: it uses the order,
+   which this read does not question.
+2. **The reserve's rows at points with overflows upstream are spent** for this question. The 1,028 rows at points with
+   no overflow upstream stay sealed.
+3. **Next deliverable** (owner: the research sessions): check 3, by 31 May 2027. It sets the refit's chance against this
+   winter's results at the three river bathing waters the Environment Agency samples (Friars Meadow, Sheep's Green,
+   Salisbury). It is a description of whether a swim spot reads like the points the refit reads high or the ones it
+   reads low, and of whether winter keeps the summer gap between monitoring points and bathing waters. A size at a swim spot needs that place's own winter samples. A per-place winter offset could be tried on
+   the 2024 and 2025 winter rows at monitoring points (development; those rows' order was read in #966).
+4. The record is not archived. Three of four conditions pass. What failed is specific (the level by place), and it
+   says what would settle it.

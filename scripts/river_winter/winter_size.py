@@ -324,7 +324,8 @@ def swim(hindcast_dir: Path, summer_rows: Path) -> dict:
     from dipcast.model import ecoli
     model, prod = json.loads(REFIT.read_text()), json.loads(w.PRODUCTION.read_text())
     days = pd.read_parquet(hindcast_dir / "river_usual_winter_days.parquet")
-    days = days[days["p"].notna()].copy()
+    places = json.loads((REPO / "data" / "processed" / "river_usual_winter.v1.json").read_text())["spots"]
+    days = days[days["p"].notna() & days["key"].isin(places)].copy()   # the 69 places with winter cut-points
     X = ecoli.features(days["rain_48h"], days["rain_24h"], days["risk"], np.zeros(len(days)), days["sample_time"])
     z = np.log(predict(model, X) / (1 - predict(model, X)))
     summer = pd.read_parquet(summer_rows)
