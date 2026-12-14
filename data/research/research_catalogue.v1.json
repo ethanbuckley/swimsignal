@@ -1495,6 +1495,13 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
+  "966": {
+   "n": 966,
+   "state": "open",
+   "branch": "claude/river-winter-days-read",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
   "962": {
    "n": 962,
    "state": "open",
