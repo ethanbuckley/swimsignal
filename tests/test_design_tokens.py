@@ -88,9 +88,10 @@ def norm(value: str) -> str:
 
 
 def rules(css: str) -> str:
-    """The stylesheet without its comments and its :root token blocks."""
+    """The stylesheet without its comments and its :root token blocks (and :root.dark, the embed's dark palette, which
+    a site that shows the card may choose: docs/DESIGN.md, "The widget and its page")."""
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
-    return re.sub(r":root\s*\{[^}]*\}", "", css)
+    return re.sub(r":root(?:\.dark)?\s*\{[^}]*\}", "", css)
 
 
 def test_the_prose_pages_and_the_swimmer_pages_share_one_look():
@@ -112,7 +113,7 @@ def test_the_older_app_keeps_the_same_token_names():
 
 def test_rules_use_the_tokens():
     sheets = {"index.html": app_css(), "page.css": CSS.read_text(), "verification.html": styles(STATIC / "verification.html"),
-              "embed.html": styles(APP.parent / "embed.html"), "organisers.html": styles(APP.parent / "organisers.html"),
+              "embed.html": styles(APP.parent / "embed.html"), "organisers.html": styles(APP.parent / "organisers.html"), "widget.html": styles(APP.parent / "widget.html"),
               "sign.html": styles(APP.parent / "sign.html"), "sites.html": styles(APP.parent / "sites.html"),
               "record.html": styles(APP.parent / "record.html"),
               "event.html": styles(APP.parent / "event.html"),

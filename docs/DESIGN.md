@@ -5105,6 +5105,22 @@ error is a tiny bit above our arbiturary cut off value".
   release (`docs/SEA-TEMP-DAILY-FETCH.md`; `DIPCAST_SEA_TEMP` points elsewhere, `off` reads nothing). Missing, over
   48 hours old or without today: the provisional line shows, as it did before (**new**). No stale sea figure is shown.
 
+## Sea temperature on the next days (14 December 2026)
+
+SEA-LEADS ([check](SEA-TEMP-LEADS-2026-12.md)) scored the days after today on the sea line: days 1 and 2 pass, days 3
+to 5 fail (a figure read 3 or more days early adds more than a quarter degree, mostly in spring).
+
+- **New: a switch, `DIPCAST_SEA_TEMP_AHEAD`, off by default.** On, the line gives today and the next 2 days, and ends
+  "The days after today are the model's forecast; a check found figures read 1 or 2 days early typically within 1.7
+  to 1.8 °C." The same words go to the page's after-midnight script. Off, nothing changes.
+- **Reversing, when switched on:** "Up to five days" in "Sea temperature on an English beach" (7 December). Why: days
+  3 and 4 were shown without a check, and the check now says they add error a reader would notice. Today's figure
+  and its error sentence are unchanged (**already decided**, 7 December).
+- **Already decided:** whole degrees, the day named, no level, colour or verdict, the word "safe" kept out (7
+  December). The tile ("Today. Modelled about 2 km off ...") is unchanged; it shows only today.
+- **Not new:** no five-day row or chart. The two days stay in the sentence, as the line already lists its days. A
+  separate day row would be a layout change for the beach page, which another session is changing now.
+
 ## The map's overflow popup links its record and the places it is counted at (7 December 2026)
 
 From the review of Surfers Against Sewage's "Is it safe to swim?" map on 7 December. Their map is where most
@@ -7851,6 +7867,62 @@ page or in any file changes. Ethan decides whether and where to switch on.
   stamp.
 - **The classic page** (**not changed**): its later days do not carry the sentence above.
 
+## Days that suit you, on a saved place (14 December 2026, off until Ethan switches it on)
+
+Built from the ambition brief of 14 December ("a high-end app that swimmers come back to"; alerts that match a swimmer's
+own preferences give a reason to subscribe). Off until Ethan deploys the push Worker and sets `DIPCAST_PUSH_SUITS`
+(`push/README.md`, "Days that suit you"). With the variable unset no page, file or message changes: `alerts.json` is
+byte for byte as before (a test checks).
+
+- **Where** (**new**, in a decided place): on a saved place's page, under the place's other alert (`clear-line`: the
+  date alert, or back to low risk) and over "Plan a swim here", with the same hairline and 560 px width ("Alerts on the
+  redesign", 1 December). Only at a saved place, only with a daily level, only in the redesign. Nothing on the Saved
+  list itself, which the swim-log work is changing at the same time; the classic page does not offer it.
+- **The button** (**new** words, **already decided** form): "Tell me when a day here suits me", a plain button with
+  the bell, as the date alert's is. Under it: "Pick a level of risk, the water and the time of day. One message when a
+  coming day in the forecast matches, at most one a day."
+- **The form** (**already decided** form: Plan's menus, `.picks`, "The map, alerts, Plan and Saved", 24 November): a
+  line "Tell me when a coming day here has", then four menus, one a row (**new**: two a row, as on Plan, cut
+  "Evenings, sunset 6 pm or later" to "Evenings, su" at 320 px): Spill risk ("Low risk", "Low or moderate
+  risk"), Water ("Any temperature", "At least 8 °C" to "At least 16 °C"), Days ("Any day", "Weekends", "Weekdays"),
+  Time of day ("Any time", "Mornings, sunrise by 7:30", "Evenings, sunset 6 pm or later"). The defaults are low risk,
+  any temperature, weekends, any time. Then one grey line: the level and the water are the forecast's, not a test of the
+  water; today never counts; messages come between 7 am and 9 pm; a day with no water figure does not count. Then "Turn
+  on this alert" (primary) and "Cancel". **New:** the daylight rule is said inside the menu option, so nobody has to
+  guess what "morning" means.
+- **The water menu only where the page shows a water figure for the days ahead** (**new**; follows "What each figure
+  was tested on", 25 November): the river estimates of `water_temp_days`, October to December. Lakes and summer rivers
+  have no figure for the days ahead, so they get no water choice. A choice already set keeps its menu, so it can be
+  seen and changed.
+- **On** (**new** words; leads with its value, **already decided**: "Every tile leads with a figure", 9 December): "Alert
+  on: Low risk, water at least 10 °C, weekend mornings. One message when a coming day here matches, at most one a day."
+  with "Change" and "Stop this alert" ("Stop this alert" is back to low risk's, **already decided**).
+- **Alerts not on in this browser** (**already decided**, "Back to low risk, asked for", 11 November): one line to the
+  Saved page, "Go to alerts". Nothing is turned on from a place. Where notifications cannot be had, nothing is said.
+- **The message** (**new**; its words **already decided**): the place's name and "Saturday matches your alert", then
+  each day's headline in the page's words ("Moderate risk: sewage spills", the level always with "risk"), the water as
+  "about 11 °C, give or take 3 °C", the sunrise or sunset the choice was about, what to do for a single day, and back
+  to low risk's caveat: "A forecast, not a water test: check the signs at the water before you swim." Never "safe",
+  "clean" or an instruction to swim (tests check the words).
+- **When** (**new** rules): never about today; never while a notice restricting swimming shows; between 07:00 and 21:00
+  UK time; at most one message a place a day; never twice about the same day.
+- **A message about a low day** (**reverses, in part**, the Worker's old rule that saved-spot alerts are warnings only,
+  `push/src/index.js`, `newAdvice`): Ethan already chose one such message in "Back to low risk, asked for". This one is
+  asked for place by place with explicit choices, says it is the forecast and not a test, and is never sent while a
+  restricting notice shows. Saved-spot alerts themselves are unchanged.
+- **Said where consent is given** (**new**, a draft for Ethan): the Alerts section's "What turning alerts on sends"
+  gains "Setting, on a saved place's page, the days that suit you adds only those choices." (both apps, word for word).
+  Its opening line gains "And, where you set it on a saved place's page, one when a coming day there matches what suits
+  you." The privacy notice gains two swaps (`PUSH_SUITS_SWAPS` in `build_site.py`) and "(alerts for days that suit
+  you)" after its date. All only with the switch on.
+
+**Checked:** the Worker's tests (`push/test/suits.test.js`: the level, weekends, sunrise and sunset edges, the water,
+one a day, the hours in winter and summer, the words, the record), the page's (`tests/site_suit_alert.test.cjs`, which
+holds the page's choices equal to the Worker's), the build's (`tests/test_site_pages.py`). The matcher on the real
+issue of 14 December 2026 20:06 UTC: "low risk, any day" matches at 69 places, "weekends" and "mornings" at none (the
+five days are Monday to Friday, and every sunrise is after 07:30). **Not checked:** a real subscription or
+notification, the deployed Worker, a real phone, a screen reader.
+
 ## The swim journal: the water as shown, a spreadsheet, a count built off (14 December 2026)
 
 Asked for as "a swim log": tap on a place's page, keep what SwimSignal said that day, a personal log, a note, delete,
@@ -7922,6 +7994,56 @@ delete the variable.
   2022 test and the live comparison. No "safe".
 - **The data and the classic page** (**not changed**): nothing new in `spots.json`; the model stamp gains
   `;route=regional-v1:Northumbrian+Wessex:0-2`, so live scores split where it starts.
+
+## The widget and its page (14 December 2026)
+
+A free card for a club's, a centre's or an event's own website, and a page to make the code: "Put SwimSignal on your
+website", `widget.html` (`widget.js`). The card is the embed of 3 October (`embed.html`, `embed.js`), extended rather
+than copied, so there is still one card and one set of rules. It costs nothing to host: static files on Pages.
+
+- **One card, not a second widget** (**already decided**, "The embed and the data page"): the place's name linked
+  back, the headline, what to do, the five days, the caveat, the issue time and the credits in full. The credits stay
+  in the card at the meta size; the terms ask for the card "whole, with its credits intact" and the OS and Copernicus
+  notices are word for word. Not folded away to save height.
+- **Every day's level says "risk"** (**new** for the card, following the rule already decided in levels.js and
+  "a level word always needs its noun"): "High risk", "Very high risk", or "No data" where the forecast has none. The
+  level column grew from 76 to 112 px; at 320 px the bar keeps 110 px. Measured over all 141 places at 320, 375 and
+  480 px: no level word clipped, nothing scrolls sideways. The live sign's columns grew to match (176 px of 380).
+- **The water temperature** (**new**): one line under the five days, "Water temperature: About 7 °C." with the place
+  page's own words for how sure it is (`preview/model.js`, `waterTemp`, loaded as the event pack loads it). Where the
+  place's page shows no figure, the card says "no figure for this place today": missing shows as missing, never as
+  warm water. The cold-water line the place's page adds under 15 °C is not on the card: it added 87 px at 320 px, the
+  largest single line, and it is one link away. Not on the live sign, whose two columns have no place for it.
+- **Dark, chosen by the site** (**reversing** "Light only" for the card alone; the site stays light only). Why: the card
+  sits on someone else's page, and a white tile on a dark site is the failure "Light only" did not have to consider.
+  It follows that decision's own exception, "a deliberate toggle with its own palette": `&theme=dark`, or
+  `&theme=auto` to follow the visitor's device. Default light. The palette is its own (the Research Lab's deep ink for
+  the card, lighter level shades), every text shade 6.2:1 or more on the card, held by a test. The theme is set in the
+  head before the card is drawn, so a dark page never flashes a white card. The frame's root keeps `color-scheme:
+  normal`: a frame whose scheme differs from the page round it is drawn on an opaque backdrop, seen as a grey block
+  under a dark card on a dark page.
+- **The frame's height, per place** (**new**). A frame cannot grow to fit its card without a script on the host's
+  page, which the card does without. The builder measures the chosen place's card at 320 px and asks for that plus
+  120 px, rounded up to 20, capped at 1,140 (the tallest card over all places at 320 px on 14 December was 1,128,
+  Loch Lomond at Balmaha; median 879; at 480 px the tallest was 815). A taller day scrolls inside the frame. About's
+  snippet keeps the tallest, as decided on 3 October; its figures are updated from 4 October's (783 and 578), since
+  the card has grown with the live-status and official lines.
+- **The page** (**new**) is a prose page in the organisers' page's pattern: a place select grouped by area, the colours
+  as three radios, the card in a frame on a plain backing of the chosen colour, the code in a read-only box with
+  "Copy the code", then what the card shows and what we ask. No price, no sales words: it is a free tool. What we ask
+  is the terms' own condition (non-commercial website, card whole, ask first about any other use); the terms are not
+  changed. The choice is kept after the # so a link opens on it. Linked from About's embed section and from For
+  organisations ("The embed card"); in the sitemap; not in the offline copy.
+- **Counting** (**new**, built off). The action counter's Worker takes a twelfth action, `embed`, with the place's id.
+  The card sends it once per showing only when the build sets `DIPCAST_EMBED_COUNT=1` (with the counter on); never for
+  the builder's own preview (`&preview`), the live sign, a frame on SwimSignal itself, or a browser that sends Global
+  Privacy Control or Do Not Track. The privacy notice's added sentences (`EMBED_PRIVACY`) say so, including that a
+  "Don't count my visits" choice made on SwimSignal may not reach a card on another site. Steps in `actions/README.md`.
+
+Checked: all 141 places' cards at 320, 375 and 480 px in Chrome on the live forecast of 14 December (20:06 issue);
+the page and plain host pages (light, dark, a phone) in headless Chrome. Not checked: Safari, a real club's website
+builder (WordPress, Wix, Squarespace), a screen reader, a dark host page that declares `color-scheme: dark` (Chrome
+would then draw the light card's frame on an opaque backdrop).
 
 ## Spill water down the river, hour by hour (14 December 2026)
 

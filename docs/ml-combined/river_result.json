@@ -1,0 +1,632 @@
+{
+ "read": "ML-COMBINED read 2, river points 2012-22",
+ "at": "2026-12-14T21:33:13.267298+00:00",
+ "commit": "66ef4664a8104c8db31b745254081fb3141923fb",
+ "frozen": {
+  "candidate": "94d25fc41824bfdc8e5ac6481df1c1a5251b20cd8c99de0bbc7d1cd915f0bcf1",
+  "heldout_rows_era5land.parquet": "382a335e0d6b010e8611bedf7d7fa409cab0c8ba56bb8a8bc9d9ad3ae20b3678",
+  "seen_river_rows_era5land.parquet": "7fac233ddea292fae7a0e036ebb2c05f1b3d66af9e1df5b079118959fe927629",
+  "ecoli_model.json": "7daf7c8e407a82ba1344ab1b925092953791c138d690d5dc18093221d49ca09c"
+ },
+ "all": {
+  "rows": 6322,
+  "points": 59,
+  "over_900": 3055,
+  "system_seasons": 192,
+  "brier900": {
+   "candidate": 0.26841,
+   "production_deployed": 0.30032,
+   "production_refit": 0.30491,
+   "rain_rule": 0.28629,
+   "month_rate": 0.31864
+  },
+  "mean_chance": {
+   "candidate": 0.2788,
+   "production_deployed": 0.2033,
+   "production_refit": 0.1948,
+   "rain_rule": 0.2425,
+   "month_rate": 0.229
+  },
+  "share_over": 0.4832,
+  "rho_points": {
+   "candidate": 0.3273,
+   "production_deployed": 0.3763,
+   "rain_rule": 0.3267
+  },
+  "differences": {
+   "candidate-production_deployed": {
+    "mean": -0.03191,
+    "ci95": [
+     -0.04169,
+     -0.02238
+    ]
+   },
+   "candidate-production_refit": {
+    "mean": -0.0365,
+    "ci95": [
+     -0.04711,
+     -0.02561
+    ]
+   },
+   "candidate-rain_rule": {
+    "mean": -0.01788,
+    "ci95": [
+     -0.03014,
+     -0.00649
+    ]
+   },
+   "candidate-month_rate": {
+    "mean": -0.05023,
+    "ci95": [
+     -0.07869,
+     -0.02496
+    ]
+   }
+  }
+ },
+ "passes": true,
+ "seasons_to_2016": {
+  "rows": 3895,
+  "points": 57,
+  "over_900": 1848,
+  "system_seasons": 87,
+  "brier900": {
+   "candidate": 0.24627,
+   "production_deployed": 0.27227,
+   "production_refit": 0.27732,
+   "rain_rule": 0.27063,
+   "month_rate": 0.31297
+  },
+  "mean_chance": {
+   "candidate": 0.3081,
+   "production_deployed": 0.2291,
+   "production_refit": 0.2191,
+   "rain_rule": 0.253,
+   "month_rate": 0.2307
+  },
+  "share_over": 0.4745,
+  "rho_points": {
+   "candidate": 0.3382,
+   "production_deployed": 0.3956,
+   "rain_rule": 0.3683
+  },
+  "differences": {
+   "candidate-production_deployed": {
+    "mean": -0.026,
+    "ci95": [
+     -0.04016,
+     -0.01253
+    ]
+   },
+   "candidate-production_refit": {
+    "mean": -0.03105,
+    "ci95": [
+     -0.04696,
+     -0.01588
+    ]
+   },
+   "candidate-rain_rule": {
+    "mean": -0.02436,
+    "ci95": [
+     -0.04349,
+     -0.00604
+    ]
+   },
+   "candidate-month_rate": {
+    "mean": -0.0667,
+    "ci95": [
+     -0.11493,
+     -0.0274
+    ]
+   }
+  }
+ },
+ "seasons_from_2017": {
+  "rows": 2427,
+  "points": 39,
+  "over_900": 1207,
+  "system_seasons": 105,
+  "brier900": {
+   "candidate": 0.30393,
+   "production_deployed": 0.34535,
+   "production_refit": 0.3492,
+   "rain_rule": 0.31142,
+   "month_rate": 0.32775
+  },
+  "mean_chance": {
+   "candidate": 0.2319,
+   "production_deployed": 0.1617,
+   "production_refit": 0.1558,
+   "rain_rule": 0.2255,
+   "month_rate": 0.2263
+  },
+  "share_over": 0.4973,
+  "rho_points": {
+   "candidate": 0.2989,
+   "production_deployed": 0.3444,
+   "rain_rule": 0.2898
+  },
+  "differences": {
+   "candidate-production_deployed": {
+    "mean": -0.04142,
+    "ci95": [
+     -0.05285,
+     -0.03128
+    ]
+   },
+   "candidate-production_refit": {
+    "mean": -0.04527,
+    "ci95": [
+     -0.05573,
+     -0.03551
+    ]
+   },
+   "candidate-rain_rule": {
+    "mean": -0.00749,
+    "ci95": [
+     -0.01697,
+     0.00255
+    ]
+   },
+   "candidate-month_rate": {
+    "mean": -0.02382,
+    "ci95": [
+     -0.04127,
+     -0.00663
+    ]
+   }
+  }
+ },
+ "by_band": {
+  "large": {
+   "rows": 1154,
+   "points": 10,
+   "over_900": 469,
+   "system_seasons": 20,
+   "brier900": {
+    "candidate": 0.12099,
+    "production_deployed": 0.11648,
+    "production_refit": 0.1187,
+    "rain_rule": 0.16287,
+    "month_rate": 0.26817
+   },
+   "mean_chance": {
+    "candidate": 0.4398,
+    "production_deployed": 0.3685,
+    "production_refit": 0.3497,
+    "rain_rule": 0.312,
+    "month_rate": 0.2347
+   },
+   "share_over": 0.4064,
+   "rho_points": {
+    "candidate": 0.4501,
+    "production_deployed": 0.4529,
+    "rain_rule": 0.4332
+   },
+   "differences": {
+    "candidate-production_deployed": {
+     "mean": 0.00451,
+     "ci95": [
+      -0.01544,
+      0.02296
+     ]
+    },
+    "candidate-production_refit": {
+     "mean": 0.00229,
+     "ci95": [
+      -0.02217,
+      0.02515
+     ]
+    },
+    "candidate-rain_rule": {
+     "mean": -0.04188,
+     "ci95": [
+      -0.08729,
+      -0.00227
+     ]
+    },
+    "candidate-month_rate": {
+     "mean": -0.14718,
+     "ci95": [
+      -0.25865,
+      -0.04526
+     ]
+    }
+   }
+  },
+  "medium": {
+   "rows": 3614,
+   "points": 29,
+   "over_900": 1844,
+   "system_seasons": 115,
+   "brier900": {
+    "candidate": 0.29476,
+    "production_deployed": 0.33287,
+    "production_refit": 0.33894,
+    "rain_rule": 0.31346,
+    "month_rate": 0.33315
+   },
+   "mean_chance": {
+    "candidate": 0.2587,
+    "production_deployed": 0.1867,
+    "production_refit": 0.1786,
+    "rain_rule": 0.2323,
+    "month_rate": 0.2287
+   },
+   "share_over": 0.5102,
+   "rho_points": {
+    "candidate": 0.3461,
+    "production_deployed": 0.388,
+    "rain_rule": 0.3507
+   },
+   "differences": {
+    "candidate-production_deployed": {
+     "mean": -0.03811,
+     "ci95": [
+      -0.0496,
+      -0.02683
+     ]
+    },
+    "candidate-production_refit": {
+     "mean": -0.04418,
+     "ci95": [
+      -0.05503,
+      -0.03337
+     ]
+    },
+    "candidate-rain_rule": {
+     "mean": -0.0187,
+     "ci95": [
+      -0.02893,
+      -0.00887
+     ]
+    },
+    "candidate-month_rate": {
+     "mean": -0.03839,
+     "ci95": [
+      -0.05762,
+      -0.02084
+     ]
+    }
+   }
+  },
+  "small": {
+   "rows": 1554,
+   "points": 20,
+   "over_900": 742,
+   "system_seasons": 79,
+   "brier900": {
+    "candidate": 0.31659,
+    "production_deployed": 0.36116,
+    "production_refit": 0.36406,
+    "rain_rule": 0.31476,
+    "month_rate": 0.32238
+   },
+   "mean_chance": {
+    "candidate": 0.2061,
+    "production_deployed": 0.119,
+    "production_refit": 0.1175,
+    "rain_rule": 0.2144,
+    "month_rate": 0.2253
+   },
+   "share_over": 0.4775,
+   "rho_points": {
+    "candidate": 0.2387,
+    "production_deployed": 0.3209,
+    "rain_rule": 0.2387
+   },
+   "differences": {
+    "candidate-production_deployed": {
+     "mean": -0.04457,
+     "ci95": [
+      -0.05429,
+      -0.03465
+     ]
+    },
+    "candidate-production_refit": {
+     "mean": -0.04747,
+     "ci95": [
+      -0.05721,
+      -0.03794
+     ]
+    },
+    "candidate-rain_rule": {
+     "mean": 0.00183,
+     "ci95": [
+      -0.00773,
+      0.01108
+     ]
+    },
+    "candidate-month_rate": {
+     "mean": -0.00579,
+     "ci95": [
+      -0.01894,
+      0.00712
+     ]
+    }
+   }
+  }
+ },
+ "by_purpose": {
+  "MN": {
+   "rows": 1,
+   "points": 1,
+   "over_900": 1,
+   "system_seasons": 1,
+   "brier900": {
+    "candidate": 0.67446,
+    "production_deployed": 0.76283,
+    "production_refit": 0.78864,
+    "rain_rule": 0.71904,
+    "month_rate": 0.3844
+   },
+   "mean_chance": {
+    "candidate": 0.1787,
+    "production_deployed": 0.1266,
+    "production_refit": 0.1119,
+    "rain_rule": 0.152,
+    "month_rate": 0.38
+   },
+   "share_over": 1.0,
+   "rho_points": {
+    "candidate": NaN,
+    "production_deployed": NaN,
+    "rain_rule": NaN
+   },
+   "differences": {
+    "candidate-production_deployed": {
+     "mean": -0.08837,
+     "ci95": [
+      -0.08836,
+      -0.08836
+     ]
+    },
+    "candidate-production_refit": {
+     "mean": -0.11418,
+     "ci95": [
+      -0.11418,
+      -0.11418
+     ]
+    },
+    "candidate-rain_rule": {
+     "mean": -0.04458,
+     "ci95": [
+      -0.04458,
+      -0.04458
+     ]
+    },
+    "candidate-month_rate": {
+     "mean": 0.29006,
+     "ci95": [
+      0.29006,
+      0.29006
+     ]
+    }
+   }
+  },
+  "MS": {
+   "rows": 313,
+   "points": 29,
+   "over_900": 106,
+   "system_seasons": 42,
+   "brier900": {
+    "candidate": 0.24309,
+    "production_deployed": 0.25732,
+    "production_refit": 0.25514,
+    "rain_rule": 0.2426,
+    "month_rate": 0.23698
+   },
+   "mean_chance": {
+    "candidate": 0.2606,
+    "production_deployed": 0.1803,
+    "production_refit": 0.1709,
+    "rain_rule": 0.2057,
+    "month_rate": 0.2392
+   },
+   "share_over": 0.3387,
+   "rho_points": {
+    "candidate": 0.3427,
+    "production_deployed": 0.2952,
+    "rain_rule": 0.2104
+   },
+   "differences": {
+    "candidate-production_deployed": {
+     "mean": -0.01423,
+     "ci95": [
+      -0.0438,
+      0.00729
+     ]
+    },
+    "candidate-production_refit": {
+     "mean": -0.01205,
+     "ci95": [
+      -0.04237,
+      0.0094
+     ]
+    },
+    "candidate-rain_rule": {
+     "mean": 0.00049,
+     "ci95": [
+      -0.01398,
+      0.01482
+     ]
+    },
+    "candidate-month_rate": {
+     "mean": 0.00611,
+     "ci95": [
+      -0.02314,
+      0.0332
+     ]
+    }
+   }
+  },
+  "MU": {
+   "rows": 3063,
+   "points": 30,
+   "over_900": 1407,
+   "system_seasons": 56,
+   "brier900": {
+    "candidate": 0.21386,
+    "production_deployed": 0.23059,
+    "production_refit": 0.23557,
+    "rain_rule": 0.24811,
+    "month_rate": 0.29933
+   },
+   "mean_chance": {
+    "candidate": 0.3287,
+    "production_deployed": 0.2614,
+    "production_refit": 0.2497,
+    "rain_rule": 0.2626,
+    "month_rate": 0.2323
+   },
+   "share_over": 0.4594,
+   "rho_points": {
+    "candidate": 0.4186,
+    "production_deployed": 0.4203,
+    "rain_rule": 0.3858
+   },
+   "differences": {
+    "candidate-production_deployed": {
+     "mean": -0.01673,
+     "ci95": [
+      -0.03082,
+      -0.00393
+     ]
+    },
+    "candidate-production_refit": {
+     "mean": -0.02171,
+     "ci95": [
+      -0.03693,
+      -0.00703
+     ]
+    },
+    "candidate-rain_rule": {
+     "mean": -0.03425,
+     "ci95": [
+      -0.05751,
+      -0.01206
+     ]
+    },
+    "candidate-month_rate": {
+     "mean": -0.08547,
+     "ci95": [
+      -0.14037,
+      -0.03689
+     ]
+    }
+   }
+  },
+  "PI": {
+   "rows": 2290,
+   "points": 29,
+   "over_900": 1258,
+   "system_seasons": 104,
+   "brier900": {
+    "candidate": 0.34845,
+    "production_deployed": 0.40443,
+    "production_refit": 0.40932,
+    "rain_rule": 0.34996,
+    "month_rate": 0.36074
+   },
+   "mean_chance": {
+    "candidate": 0.2153,
+    "production_deployed": 0.138,
+    "production_refit": 0.1334,
+    "rain_rule": 0.2186,
+    "month_rate": 0.2246
+   },
+   "share_over": 0.5493,
+   "rho_points": {
+    "candidate": 0.2526,
+    "production_deployed": 0.3409,
+    "rain_rule": 0.2625
+   },
+   "differences": {
+    "candidate-production_deployed": {
+     "mean": -0.05598,
+     "ci95": [
+      -0.0675,
+      -0.04455
+     ]
+    },
+    "candidate-production_refit": {
+     "mean": -0.06087,
+     "ci95": [
+      -0.07155,
+      -0.04976
+     ]
+    },
+    "candidate-rain_rule": {
+     "mean": -0.00151,
+     "ci95": [
+      -0.01145,
+      0.00858
+     ]
+    },
+    "candidate-month_rate": {
+     "mean": -0.01229,
+     "ci95": [
+      -0.02963,
+      0.00444
+     ]
+    }
+   }
+  },
+  "PN": {
+   "rows": 655,
+   "points": 20,
+   "over_900": 283,
+   "system_seasons": 36,
+   "brier900": {
+    "candidate": 0.25512,
+    "production_deployed": 0.28231,
+    "production_refit": 0.28722,
+    "rain_rule": 0.26246,
+    "month_rate": 0.30066
+   },
+   "mean_chance": {
+    "candidate": 0.2766,
+    "production_deployed": 0.1705,
+    "production_refit": 0.1646,
+    "rain_rule": 0.2494,
+    "month_rate": 0.2241
+   },
+   "share_over": 0.4321,
+   "rho_points": {
+    "candidate": 0.2259,
+    "production_deployed": 0.3407,
+    "rain_rule": 0.3484
+   },
+   "differences": {
+    "candidate-production_deployed": {
+     "mean": -0.02719,
+     "ci95": [
+      -0.04692,
+      -0.00662
+     ]
+    },
+    "candidate-production_refit": {
+     "mean": -0.0321,
+     "ci95": [
+      -0.05368,
+      -0.00955
+     ]
+    },
+    "candidate-rain_rule": {
+     "mean": -0.00734,
+     "ci95": [
+      -0.0235,
+      0.00993
+     ]
+    },
+    "candidate-month_rate": {
+     "mean": -0.04554,
+     "ci95": [
+      -0.08106,
+      -0.01495
+     ]
+    }
+   }
+  }
+ }
+}
