@@ -1473,6 +1473,13 @@
    "branch": "claude/own-record-switch",
    "branch_exists": true,
    "date": "2026-12-14"
+  },
+  "960": {
+   "n": 960,
+   "state": "open",
+   "branch": "claude/winter-samples-inventory",
+   "branch_exists": true,
+   "date": "2026-12-14"
   }
  },
  "entries": [
@@ -4904,6 +4911,31 @@
    ],
    "prs": [
     952
+   ]
+  },
+  {
+   "id": "winter-samples",
+   "title": "Winter E. coli samples at lakes and beaches: what the archive holds",
+   "section": "data",
+   "topics": [
+    "lakes",
+    "coast",
+    "winter",
+    "data"
+   ],
+   "verdict": "An inventory, not a test: rows counted, no result read. In winters 2012 to 2026 the EA archive holds 126 kept lake rows at 35 points, none with 10, 8 at lake bathing waters and 455 at 78 coastal bathing water points, 11 with 15 or more. This winter, 5 October to 3 December 2026, it holds 53 rows at six listed lake bathing waters, 10 at four Windermere points and 192 at 24 beaches.",
+   "scope": "Determinand 2348 at EA point types FA, FL and CA; October to April; routine and planned-investigation purposes only. Rivers are counted in RIVER-UNSEEN. Why the EA began winter sampling at these lakes and beaches is not known, and it may stop.",
+   "stage": "development",
+   "stage_note": "History cannot test lake E. coli in winter. This winter's samples can, against lake-range-v1's figures as the builds issued them (shadow_lake_range_v1), at the five of the six lakes that carry a range. Nothing on the site changes.",
+   "next": "A lake winter statement pushed before any of this winter's lake result is read, by 21 Dec 2026, read after 30 Apr 2027; a beach winter rain statement by 31 Dec 2026; a recount of this winter on 15 Jan 2027. Owner: research sessions.",
+   "records": [
+    {
+     "doc": "docs/WINTER-SAMPLES-INVENTORY-2026-12.md",
+     "quote": "**History cannot test lake E. coli in winter** (established)."
+    }
+   ],
+   "prs": [
+    960
    ]
   }
  ],
