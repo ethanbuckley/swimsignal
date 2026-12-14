@@ -7377,10 +7377,38 @@ fingerprints were the same before and after. Seen at 1440 and 375 px in Chrome.
 
 **Not done.**
 
-- Only each overflow's latest spill is drawn. The spill map replays every spill of the last 48 hours; an overflow that
-  spilled twice shows its last.
 - Water still on a stream shows on the stem only once it reaches it; the list says "may reach the river in about 3
   hours".
 - No forecast between places. The five days are the listed places' own. The tap-any-river forecast (anypoint.js) could
   give points between them; not used here.
 - Not in `build_site`, the sitemap or any link; no structured data; Safari and a screen reader not tried.
+
+**Every spill in the window** (later on 14 December, on Ethan's "All spills in the band"). The band and the list now
+show every spill of the last 48 hours, not each overflow's latest event:
+
+- **The spills are the catchment replay's** (**already decided**: `replay.spill_intervals`, from the poll history
+  `live_history.parquet`, the latest poll and the poll log, which the site build keeps in the `state` release). The
+  river pages call the same code. Each spill is released as the spill map releases it (**already decided**:
+  `plumeReleases` in plume.js): solid where the feed reported it discharging, dashed from the last poll that saw it
+  to the stop the feed gave, where the feed gave no exact end. The key names the dashed line only on a page that has
+  one (**new**).
+- **One rule differs from the replay's** (**new**). The replay keeps a spill the feed never closed, with no stop at
+  all, as last known now, so it stays in every window. In the 08:11 build of 14 December that was 34 spills at 23
+  live overflows last seen discharging before the window: Southern Water's SWS00699 was last seen discharging on 21
+  September, Wessex Water's WXW00007 in early October. On a river page such a spill counts from the last poll that
+  saw it discharging, and its dashed part ends at the first sign in the feed that it had stopped: the stop the feed
+  gave, the overflow's next reported spill, or a poll that found it not discharging (`close_spills`). The spill map
+  still uses the replay's rule. That it draws these old spills as dashed water on a spot's page is read from the code,
+  not checked on a live page.
+- **The list counts the spills** (**new**): "Spilled 8 times in the last 48 hours. The last stopped at 23:26 on
+  Sunday after less than an hour." A discharging overflow says how often it spilled before. Where older water is on
+  the river but the latest spill's is still on its stream, the line adds "Water from its latest spill may reach the
+  river in about 7 hours". Water modelled past the end of the river is said, not left out (18 overflows in the
+  samples).
+
+**Rebuilt** from the live build of 08:11 UTC on 14 December and the `state` release of the same poll (08:06):
+3,628 overflow entries, 11 discharging, 259 stopped within 48 hours, 213 with no current reading. 337 spills drawn;
+39 overflows had two or more (Ravenstonedale on the Eden had 8); 31 stretches are dashed. Every one of the 40
+overflow rows in five live replay files (Burnsall, Bolton Abbey, Brungerley, Lazonby, Crook o' Lune) has the same
+spills, start to end, as the river pages' code gives. The network and overflow table fingerprints were unchanged;
+seen at 1440 and 375 px.

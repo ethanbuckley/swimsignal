@@ -13,6 +13,14 @@ in km from the top.
 Where spill water may be is the spill map's arithmetic (docs/PLUME-MAP-2026-10.md), at the forecast's fixed speed
 config.RIVER_VELOCITY_MS and die-off config.T90_HOURS: water released at time t is (now - t) x speed downstream of the
 overflow. It is a model estimate, not a measurement, and the page says so in the spill map's words.
+
+Every spill in the window is drawn, as the spill map draws them: the spills are the catchment replay's
+(replay.spill_intervals, from the poll history live_history.parquet), kept when last known spilling within
+config.RECENT_SPILL_HOURS, and each is released as plume.js's plumeReleases says: solid where the feed reported it
+discharging, dashed where it did not say when it stopped. One rule differs from the replay's: a spill the feed never
+closed counts from the last poll that saw it discharging, not from now, and its dashed part ends where the feed shows it
+had stopped (close_spills). Without the poll history only each
+overflow's latest event is known, and only that is drawn.
 """
 from __future__ import annotations
 
@@ -58,6 +66,7 @@ class Join:
     to_stem_m: float                 # from the overflow to that point (0 on the stem)
     via: str | None                  # the stream it is on, when not the river itself
     row: dict = field(default_factory=dict)
+    spills: list[dict] | None = None   # its reported spills (replay.spill_intervals); None without the poll history
 
 
 def edge_index(net: RiverNetwork) -> dict[str, tuple[str, str, float]]:
@@ -297,42 +306,113 @@ def live_state(j: Join) -> str:
     return "quiet" if r.get("data_state") == "live" else "stale"
 
 
+def _t(x) -> pd.Timestamp | None:
+    if x is None or x == "" or (not isinstance(x, pd.Timestamp) and pd.isna(x)):
+        return None
+    t = pd.Timestamp(x)
+    return None if pd.isna(t) else (t.tz_localize("UTC") if t.tzinfo is None else t)
+
+
+def latest_spill(row: dict, now: pd.Timestamp) -> list[dict]:
+    """The one spill the live feed's row gives (its latest event), as replay.spill_intervals would give it: what is
+    drawn when there is no poll history."""
+    s, e = _t(row.get("latest_event_start")), _t(row.get("latest_event_end"))
+    if row.get("status") == 1 and row.get("data_state") == "live" and s is not None:
+        return [{"start": s, "end": None, "running": True, "end_known": False}]
+    if s is None or e is None or e < s:
+        return []
+    return [{"start": s, "end": e, "running": False, "end_known": True}]
+
+
+def close_spills(spills: list[dict], rows: list[dict]) -> list[dict]:
+    """Each spill the feed never closed (not running, no end), with `stop_by`: the earliest time the feed itself shows it
+    had stopped, when it shows one. That is the stop the feed gave (`end_by`), the start of the overflow's next reported
+    spill, or a later poll that found it not discharging (status 0; the first poll that saw that state when the history
+    knows it, else the last). `rows` are the overflow's poll history rows and its current poll. Without any of them
+    there is no `stop_by`, and the spill is last known when it was last seen discharging."""
+    out = []
+    for i, sp in enumerate(spills):
+        sp = dict(sp)
+        if not sp.get("running") and not sp.get("end_known"):
+            seen = sp.get("end_after") or sp["start"]
+            cands = [sp["end_by"]] if sp.get("end_by") is not None else []
+            if i + 1 < len(spills):
+                cands.append(spills[i + 1]["start"])
+            for r in rows:
+                if r.get("status") != 0:
+                    continue
+                first, last = _t(r.get("first_fetched_at")), _t(r.get("fetched_at"))
+                t = first if first is not None and first > seen else last if last is not None and last > seen else None
+                if t is not None:
+                    cands.append(t)
+            sp["stop_by"] = min(cands) if cands else None
+        out.append(sp)
+    return out
+
+
+def last_known(sp: dict, now: pd.Timestamp) -> pd.Timestamp:
+    """When a spill was last known to be spilling, for the window: its end; now while it runs; for one the feed never
+    closed, the stop the feed gave, or else the last poll that saw it discharging. The replay counts an unclosed spill
+    with no stop as last known now (replay.spot_replay), so a spill last seen in September stays in its window."""
+    if sp.get("running"):
+        return now
+    return sp.get("end") or sp.get("end_by") or sp.get("end_after") or sp["start"]
+
+
+def window_spills(j: Join, now: pd.Timestamp, hours: float = config.RECENT_SPILL_HOURS) -> list[dict]:
+    """An overflow's spills in the window, oldest first: those last known spilling (last_known) within `hours` of now."""
+    spills = j.spills if j.spills is not None else latest_spill(j.row, now)
+    since = now - pd.Timedelta(hours=hours)
+    return [s for s in spills if last_known(s, now) >= since]
+
+
 def mark_recent(joins: list[Join], now: pd.Timestamp, hours: float = config.RECENT_SPILL_HOURS) -> None:
     for j in joins:
-        end = j.row.get("latest_event_end")
-        end = pd.Timestamp(end) if end not in (None, "") and pd.notna(end) else None
-        j.row["_recent"] = bool(end is not None and now - end <= pd.Timedelta(hours=hours))
+        j.row["_recent"] = bool(window_spills(j, now, hours))
+
+
+def releases(sp: dict, now: pd.Timestamp) -> list[tuple[pd.Timestamp, pd.Timestamp, bool]]:
+    """What a spill released up to now, as (from, to, sure): plume.js's plumeReleases at the update. Sure where the
+    feed reported it discharging; not sure from the last poll that saw it to the stop the feed gave (or to now), when
+    the feed never gave its end. Nothing after now: a running spill's water is drawn as far as it was released. The
+    not-sure part ends where the feed shows the spill had stopped (close_spills), else now, as on the spill map."""
+    a = sp["start"]
+    if sp.get("end_known") and sp.get("end") is not None:
+        return [(a, sp["end"], True)]
+    if sp.get("running"):
+        return [(a, now, True)]
+    seen = sp.get("end_after") or a
+    by = min(sp.get("end_by") or sp.get("stop_by") or now, now)
+    return ([(a, seen, True)] if seen > a else []) + ([(seen, by, False)] if by > seen else [])
 
 
 def spill_water(joins: list[Join], stem: Stem, now: pd.Timestamp, v_ms: float = config.RIVER_VELOCITY_MS,
-                t90_h: float = config.T90_HOURS) -> list[dict]:
-    """Where water from each recent or running spill may be on the stem now: {from_km, to_km, age_h, site_id}.
-    Water released at t is (now - t) x v below the overflow; the band runs from the end of the spill (now, if it is
-    running) to its start. Water still on its way down a stream shows nothing on the stem yet."""
+                t90_h: float = config.T90_HOURS, hours: float = config.RECENT_SPILL_HOURS) -> list[dict]:
+    """Where water from every spill in the window may be on the stem now, one entry for each stretch a spill released:
+    {site_id, from_km, to_km, age_h, strength, sure, past}. Water released at t is (now - t) x v below the overflow, so
+    a stretch released from a to b lies from (now - b) x v to (now - a) x v below it. Water still on its way down a
+    stream is an entry with `eta_h` and no km; a stretch all past the river's end is an entry with `past` True."""
     out = []
     for j in joins:
-        st = live_state(j)
-        if st not in ("discharging", "recent"):
+        if live_state(j) not in ("discharging", "recent"):
             continue
-        start = j.row.get("latest_event_start")
-        if start in (None, "") or pd.isna(start):
-            continue
-        start = pd.Timestamp(start)
-        end = now if st == "discharging" else pd.Timestamp(j.row["latest_event_end"])
-        if end < start:
-            continue
-        lead = (now - start).total_seconds() * v_ms - j.to_stem_m
-        tail = (now - end).total_seconds() * v_ms - j.to_stem_m
-        if lead <= 0:
-            out.append(dict(site_id=j.site_id, from_km=None, to_km=None, eta_h=-lead / v_ms / 3600, age_h=0.0))
-            continue
-        a = j.km + max(0.0, tail) / 1000
-        b = min(stem.length_km, j.km + lead / 1000)
-        if a >= stem.length_km:
-            continue
-        age = (now - end).total_seconds() / 3600
-        out.append(dict(site_id=j.site_id, from_km=a, to_km=b, eta_h=None, age_h=age,
-                        strength=10 ** (-max(age, 0) / t90_h)))
+        for sp in window_spills(j, now, hours):
+            for a, b, sure in releases(sp, now):
+                if b < a:
+                    continue
+                lead = (now - a).total_seconds() * v_ms - j.to_stem_m
+                tail = (now - b).total_seconds() * v_ms - j.to_stem_m
+                age = (now - b).total_seconds() / 3600
+                base = dict(site_id=j.site_id, start=sp["start"], sure=sure, age_h=age,
+                            strength=10 ** (-max(age, 0) / t90_h), past=False)
+                if lead <= 0:
+                    out.append(dict(base, from_km=None, to_km=None, eta_h=-lead / v_ms / 3600))
+                    continue
+                lo = j.km + max(0.0, tail) / 1000
+                if lo >= stem.length_km:
+                    out.append(dict(base, from_km=None, to_km=None, eta_h=None, past=True))
+                    continue
+                out.append(dict(base, from_km=lo, to_km=min(stem.length_km, j.km + lead / 1000), eta_h=None))
     return out
 
 
@@ -372,14 +452,55 @@ def overflow_said(j: Join, now: pd.Timestamp) -> tuple[str, str]:
             "the top of the river" if top else f"the river at {km_said(j.km)} from the top")
     else:
         where = "On the river at its top" if top else f"On the river at {km_said(j.km)} from the top"
+    spills = window_spills(j, now)
     if st == "discharging":
-        s = j.row.get("latest_event_start")
-        said = f"Discharging when the page was updated, since {when(s, now)}" if s else "Discharging when the page was updated"
+        run = next((s for s in spills if s.get("running")), None)
+        s = run["start"] if run else _t(j.row.get("latest_event_start"))
+        said = f"Discharging when the page was updated, since {when(s, now)}." if s else "Discharging when the page was updated."
+        before = len(spills) - (run is not None)
+        if before:
+            said += f" It also spilled {times(before)} before that in the last {config.RECENT_SPILL_HOURS:.0f} hours."
+    elif spills:
+        last = spills[-1]
+        stop = stopped(last, now)
+        said = (stop[0].upper() + stop[1:] + "." if len(spills) == 1 else
+                f"Spilled {times(len(spills))} in the last {config.RECENT_SPILL_HOURS:.0f} hours. The last {stop}.")
     else:
-        s, e = j.row.get("latest_event_start"), j.row.get("latest_event_end")
-        dur = (pd.Timestamp(e) - pd.Timestamp(s)).total_seconds() / 3600 if s and e else None
-        said = f"Stopped at {when(e, now)}" + (f" after {hours(dur)}" if dur is not None else "")
-    return plain, f"{said}. {where}. {j.row.get('company', '')}."
+        said = f"Spilled in the last {config.RECENT_SPILL_HOURS:.0f} hours."
+    return plain, f"{said} {where}. {j.row.get('company', '')}."
+
+
+def times(n: int) -> str:
+    return "once" if n == 1 else "twice" if n == 2 else f"{n} times"
+
+
+def stopped(sp: dict, now: pd.Timestamp) -> str:
+    """How a spill ended, lower case: its stop and how long it ran, or the bounds the feed gave when it gave no end."""
+    if sp.get("end_known") and sp.get("end") is not None:
+        return f"stopped at {when(sp['end'], now)} after {hours((sp['end'] - sp['start']).total_seconds() / 3600)}"
+    by = sp.get("end_by") or sp.get("stop_by")
+    if by is not None:
+        return f"started at {when(sp['start'], now)} and had stopped by {when(by, now)}; the feed did not give the exact time"
+    return f"started at {when(sp['start'], now)}; the feed did not say when it stopped"
+
+
+def water_said(ws: list[dict], stem: Stem) -> str:
+    """Where one overflow's spill water may be now, in words, from its entries of spill_water."""
+    on = [w for w in ws if w["from_km"] is not None]
+    eta = [w["eta_h"] for w in ws if w["eta_h"] is not None]
+    if on:
+        a, b = km_said(min(w["from_km"] for w in on)), km_said(max(w["to_km"] for w in on))
+        one = len({w["start"] for w in on}) == 1
+        whose = "Its water" if one else "Water from these spills"
+        where = f"about {a}" if a == b else (f"{a} to {b}" if len(on) == 1 else f"between {a} and {b}")
+        later = (f" Water from its latest spill may reach the river in about {hours(min(eta))}."
+                 if eta and not any(w["start"] == max(x["start"] for x in ws) for w in on) else "")
+        return f"{whose} may now be {where} down the river (model estimate).{later}"
+    if eta:
+        return f"Its water may reach the river in about {hours(min(eta))} (model estimate)."
+    if any(w["past"] for w in ws):
+        return "Its water is modelled to have run past the end of the river (model estimate)."
+    return ""
 
 
 # --------------------------------------------------------------------------- the page
@@ -440,12 +561,11 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
     if tidal is not None:
         parts.append(f'<line x1="{X}" x2="{X}" y1="{y(tidal):.1f}" y2="{y(L):.1f}" class="tidal"/>')
     parts.append(f'<line x1="{X}" x2="{X}" y1="{y(0):.1f}" y2="{y(tidal if tidal is not None else L):.1f}" class="river"/>')
-    for w in water:
-        if w["from_km"] is None:
-            continue
+    # oldest (faintest) first, so fresher water is drawn over it; not-sure water dashed, as on the spill map
+    for w in sorted((w for w in water if w["from_km"] is not None), key=lambda w: (w["sure"], w["strength"])):
         op = 0.25 + 0.6 * w["strength"]
         parts.append(f'<line x1="{X}" x2="{X}" y1="{y(w["from_km"]):.1f}" y2="{y(max(w["to_km"], w["from_km"] + L / H)):.1f}" '
-                     f'class="water" style="opacity:{op:.2f}"/>')
+                     f'class="water{"" if w["sure"] else " unsure"}" style="opacity:{op:.2f}"/>')
     side = (lambda j: X if not j.via else X + 12) if narrow else (lambda j: X if not j.via else X - 14)
     for j in joins:
         st = live_state(j)
@@ -519,13 +639,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     items = []
     for j in spilled:
         plain, said = overflow_said(j, now)
-        w = next((w for w in water if w["site_id"] == j.site_id), None)
-        if w and w["from_km"] is not None:
-            a_, b_ = km_said(w["from_km"]), km_said(w["to_km"])
-            said += (f" Its water may now be about {a_} down the river (model estimate)." if a_ == b_ else
-                     f" Its water may now be {a_} to {b_} down the river (model estimate).")
-        elif w and w["eta_h"] is not None:
-            said += f" Its water may reach the river in about {hours(w['eta_h'])} (model estimate)."
+        said = f'{said} {water_said([w for w in water if w["site_id"] == j.site_id], stem)}'.rstrip()
         name = (f'<a href="overflow/{e(j.site_id)}/">{e(plain)}</a>' if j.site_id in overflow_pages else e(plain))
         dot = "dis" if live_state(j) == "discharging" else "rec"
         items.append(f'<li><span class="dot dot-{dot}" aria-hidden="true"></span><b>{name}</b> {e(said)}</li>')
@@ -546,6 +660,8 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
                    f'Low risk is the forecast for sewage pollution, not a safety check.</p><ul class="pls">{"".join(pl_items)}</ul>'
                    if pl_items else "<p>No listed place on this river yet.</p>")
     svg = river_line_svg(stem, joins, water, places, tribs, now) + river_line_svg(stem, joins, water, places, tribs, now, narrow=True)
+    unsure_key = ('<span><i class="k-wu"></i>Where it may be, if the feed gave no stop time</span>'
+                  if any(w["from_km"] is not None and not w["sure"] for w in water) else "")
     head = stem.title or stem.name
     title = f"{head}: sewage overflows and spills today"
     desc = (f"{head}: {len(joins)} storm overflows on the river and the streams that feed it, "
@@ -566,7 +682,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <section class="rv"><h2>Down the river</h2>
 <p class="rl-note">{e(NOTICE)} It moves at the forecast's {config.RIVER_VELOCITY_MS * 3.6:.2f} km an hour and fades as bacteria die off.</p>
 <div class="rl-sec">{svg}
-<p class="key"><span><i class="k-dis"></i>Discharging</span><span><i class="k-rec"></i>Spilled in the last 48 hours</span><span><i class="k-q"></i>No spill in 48 hours</span><span><i class="k-u"></i>No current reading</span><span><i class="k-w"></i>Where spill water may be now</span></p>
+<p class="key"><span><i class="k-dis"></i>Discharging</span><span><i class="k-rec"></i>Spilled in the last 48 hours</span><span><i class="k-q"></i>No spill in 48 hours</span><span><i class="k-u"></i>No current reading</span><span><i class="k-w"></i>Where spill water may be now</span>{unsure_key}</p>
 </div></section>
 <section class="rv"><h2>Overflows that spilled in the last 48 hours</h2>{spill_list}</section>
 <section class="rv"><h2>Places on the {e(stem.name)}</h2>{places_html}</section>
@@ -612,7 +728,10 @@ p.wt-face { display:grid; gap:4px; margin:0; }
 .key span { display:inline-flex; align-items:center; gap:6px; }
 .key i { display:inline-block; width:11px; height:11px; border-radius:50%; box-sizing:border-box; }
 .k-dis { background:var(--veryhigh); } .k-rec { border:2.4px solid var(--veryhigh); } .k-q { background:var(--ov-quiet); width:7px !important; height:7px !important; }
+.rl .water.unsure { stroke-dasharray:6 5; }
 .k-u { border:1.3px dashed var(--ov-none); } .k-w { background:var(--veryhigh); border-radius:2px !important; width:18px !important; height:6px !important; opacity:.7; }
+.k-wu { width:18px !important; height:6px !important; border-radius:0 !important; opacity:.7;
+  background:repeating-linear-gradient(90deg, var(--veryhigh) 0 6px, transparent 6px 10px); }
 details.more summary { cursor:pointer; color:var(--brand); font-weight:600; padding:8px 0; }
 .ovs, .pls { list-style:none; padding:0; margin:8px 0; }
 .ovs li { padding:10px 0; border-top:1px solid var(--line); font-size:var(--fs-note); line-height:1.45; }
