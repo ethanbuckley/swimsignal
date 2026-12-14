@@ -40,6 +40,8 @@ MIN_TRAIN = 100
 SCORE_FROM = 2015
 SHOWN_FIRST, SHOWN_LAST = 2013, 2026
 SCORE_OUT = REPO / "docs" / "WATER-TEMP-LAKES-L4-SAT-2026-12-score.json"
+EXPLORE_OUT = REPO / "docs" / "WATER-TEMP-LAKES-L4-SAT-2026-12-explore.json"
+EXPLORE_DELAYS = (0, 3, 6, 12)
 AGE_BINS = ((12, 20), (21, 30), (31, 45), (46, 60))
 # caps for this run's reads, written in the statement before any request
 MAX_REQUESTS_PER_RUN, MAX_BYTES_PER_RUN = 25_000, 600 * 1024**2
@@ -98,7 +100,7 @@ def correct(live_d: np.ndarray, x: np.ndarray, age: np.ndarray, fit: dict) -> np
 
 
 def chain(year: np.ndarray, applies: np.ndarray, r: np.ndarray, x: np.ndarray, age: np.ndarray,
-          live_d: np.ndarray) -> tuple[np.ndarray, np.ndarray, dict]:
+          live_d: np.ndarray, ws=WS) -> tuple[np.ndarray, np.ndarray, dict]:
     """Each season from SCORE_FROM from a fit on the applying rows of the seasons before it. Returns (L4, whether a fit
     was applied, the fits)."""
     l4 = live_d.astype(float).copy()
@@ -110,7 +112,7 @@ def chain(year: np.ndarray, applies: np.ndarray, r: np.ndarray, x: np.ndarray, a
         if tr.sum() < MIN_TRAIN:
             fits[Y] = {"rows": int(tr.sum()), "fitted": False}
             continue
-        fit = fit_correction(r[tr], x[tr], age[tr])
+        fit = fit_correction(r[tr], x[tr], age[tr], ws=ws)
         fits[Y] = fit | {"fitted": True, "train_years": [int(year[tr].min()), int(year[tr].max())]}
         l4[sc] = correct(live_d[sc], x[sc], age[sc], fit)
         used[sc] = True
@@ -293,9 +295,47 @@ def cmd_score(prior: list[Path], out: Path, draws: int) -> dict:
     return res
 
 
+def cmd_explore(prior: list[Path], draws: int) -> dict:
+    """Exploratory, chosen after the score was seen: the constant alone (w = 0), the rule with shorter delays than any
+    the catalogue gives, and how the satellite gap relates to the estimate's error by the reading's age."""
+    wt, m, f, air, key = rows_and_air()
+    rd = lake_readings(prior)
+    year = f["year"].to_numpy()
+    r = f["temp"].to_numpy(float) - f["live"].to_numpy(float)
+    live = f["live"].to_numpy(float)
+    t = f["temp"].to_numpy(float)
+    out: dict = {"label": "exploratory, chosen after the score was seen; development evidence"}
+
+    def summary(l4v, used):
+        mm = used & (year >= SCORE_FROM)
+        e_l, e_4 = dl.shown(live[mm]) - t[mm], dl.shown(l4v[mm]) - t[mm]
+        st = dl.wd.two_way(f.loc[mm, "group"], dl.c1.blocks_of(f.loc[mm, "date"]), {"live": e_l, "L4": e_4},
+                           {"L4": "live"}, draws=draws, seed=dl.SEED)
+        return {"rows": int(mm.sum()), "lakes": int(f.loc[mm, "group"].nunique()), "diff": st["L4-live"],
+                "rmse_live": st["live"]["rmse"], "rmse_L4": st["L4"]["rmse"]}
+
+    for dly in EXPLORE_DELAYS:
+        p = prepare(f, rd, air, key, m, dly)
+        ap, x, age = p["applies"].to_numpy(), p["x"].to_numpy(float), p["age"].to_numpy(float)
+        l4v, used, fits = chain(year, ap, r, x, age, live)
+        row = {"rule": summary(l4v, used), "fits_2026": fits.get(SHOWN_LAST)}
+        if dly == DELAY:
+            l0, u0, _ = chain(year, ap, r, x, age, live, ws=(0.0,))
+            row["constant_only"] = summary(l0, u0)
+        mm = ap & (year >= SHOWN_FIRST)
+        row["corr_x_residual_by_age"] = {
+            f"{lo}-{hi}": {"rows": int(k.sum()), "corr": float(np.corrcoef(x[k], r[k])[0, 1])}
+            for lo, hi in ((0, 5), (6, 11), (12, 20), (21, 30), (31, 45), (46, 60))
+            if (k := mm & (age >= lo) & (age <= hi)).sum() > 20}
+        out[f"delay_{dly}"] = row
+    EXPLORE_OUT.write_text(json.dumps(dl.jsonable(out), indent=1) + "\n")
+    print(json.dumps(dl.jsonable(out))[:3000])
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["read", "score"])
+    ap.add_argument("stage", choices=["read", "score", "explore"])
     ap.add_argument("--items", type=Path)
     ap.add_argument("--prior", type=Path, action="append", default=[])
     ap.add_argument("--out", type=Path, required=True)
@@ -304,6 +344,8 @@ def main(argv=None) -> int:
     a.out.mkdir(parents=True, exist_ok=True)
     if a.stage == "read":
         cmd_read(a.items, a.prior[0], a.out)
+    elif a.stage == "explore":
+        cmd_explore(a.prior, a.draws)
     else:
         cmd_score(a.prior, a.out, a.draws)
     return 0
