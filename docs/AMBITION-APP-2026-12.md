@@ -193,6 +193,9 @@ and around the clock. "Ethan" lists only what nobody else can do.
   (`shadow_lake_range_v1`). So the test is a prospective read on what the builds actually issued: statement by 21
   December 2026, pushed before any of these results is read; read after 30 April 2027, about 180 samples if the
   sampling goes on. A pass lets lake places carry a winter figure from October 2027.
+  *Corrected 14 December 2026:* the shadow table logs the issued range at three of the six lakes, not five: those
+  with a monitored overflow upstream (Windermere, Derwent Water, Frensham). See
+  [the lake winter statement](LAKE-WINTER-STATEMENT-2026-12.md).
 - **Ethan:** optional, and only his to send: ask the EA whether this winter's lake and beach sampling continues to
   April. Nothing waits on the answer.
 

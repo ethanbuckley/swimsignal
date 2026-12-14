@@ -4966,7 +4966,7 @@
    "verdict": "An inventory, not a test: rows counted, no result read. In winters 2012 to 2026 the EA archive holds 126 kept lake rows at 35 points, none with 10, 8 at lake bathing waters and 455 at 78 coastal bathing water points, 11 with 15 or more. This winter, 5 October to 3 December 2026, it holds 53 rows at six listed lake bathing waters, 10 at four Windermere points and 192 at 24 beaches.",
    "scope": "Determinand 2348 at EA point types FA, FL and CA; October to April; routine and planned-investigation purposes only. Rivers are counted in RIVER-UNSEEN. Why the EA began winter sampling at these lakes and beaches is not known, and it may stop.",
    "stage": "development",
-   "stage_note": "History cannot test lake E. coli in winter. This winter's samples can, against lake-range-v1's figures as the builds issued them (shadow_lake_range_v1), at the five of the six lakes that carry a range. Nothing on the site changes.",
+   "stage_note": "History cannot test lake E. coli in winter. This winter's samples can, against lake-range-v1's figures as the builds issued them (shadow_lake_range_v1), at the three of the six lakes that the shadow table logs, those with a monitored overflow upstream (corrected 14 December 2026; the inventory first said five). Nothing on the site changes.",
    "next": "A lake winter statement pushed before any of this winter's lake result is read, by 21 Dec 2026, read after 30 Apr 2027; a beach winter rain statement by 31 Dec 2026; a recount of this winter on 15 Jan 2027. Owner: research sessions.",
    "records": [
     {
@@ -4977,6 +4977,29 @@
    "prs": [
     960
    ]
+  },
+  {
+   "id": "lake-winter",
+   "title": "Lake E. coli in winter: the issued range against this winter's samples",
+   "section": "data",
+   "topics": [
+    "e. coli",
+    "lakes",
+    "winter",
+    "evaluation"
+   ],
+   "verdict": "Statement only, pushed on 14 December 2026 before any of this winter's lake result was read. Lake-range-v1's 8-in-10 range and likely reading, as the builds issued them in shadow_lake_range_v1, are to be scored once against the EA's samples from 1 November 2026 to 30 April 2027 at Windermere (Rayrigg Meadow), Derwent Water (Crow Park) and Frensham: 70% to 90% inside, 60% or more at each lake, and for a word only, order above 0.15.",
+   "scope": "Three lakes, the ones with a monitored overflow upstream, because the shadow table logs only those. The Serpentine and Colwick show a range made from their own level that no table logs; they are rebuilt and reported only. Prospective: no lake point holds 10 winter results in 2012 to 2026.",
+   "stage": "development",
+   "stage_note": "Statement in PRNUM. Nothing read. The range stays hidden in winter on the site.",
+   "next": "Check by 15 January 2027 that the shadow table holds the three lakes' rows; a logger for the own-level lakes by 31 January 2027; the single read on or after 1 June 2027, by 30 June 2027. A pass leads to the winter range behind a switch that is off, for Ethan's decision.",
+   "records": [
+    {
+     "doc": "docs/LAKE-WINTER-STATEMENT-2026-12.md",
+     "quote": "# Lake E. coli in winter: the statement"
+    }
+   ],
+   "prs": []
   },
   {
    "id": "ambition-app-2026-12",
