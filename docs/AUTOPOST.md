@@ -1,0 +1,147 @@
+# Posts on the Facebook Page on their own
+
+Code: `src/dipcast/autopost.py`, `scripts/autopost.py`, `tests/test_autopost.py`. Posting is off. Nothing in the
+repository sets `DIPCAST_AUTOPOST`, and a test checks the workflows and scripts for it.
+
+## What it does
+
+From one forecast issue (the issued-forecast history, `issued-YYYY-MM.parquet` in the state, so a post says what
+each place's page said at that issue), it looks for something worth a post in a region:
+
+| Kind | When |
+|---|---|
+| rise | A place low or moderate now goes to high risk or above tomorrow or the day after, and the issue about 18 hours earlier did not have it high on that date. Two places in a region, or one where a region has three or fewer. A level held by a "poor" rating or official advice never counts. |
+| storm | Overflows discharging upstream now at 30% or more of a region's places: three or more of them (or half), and one place with two or more running. |
+| clearing | A place at high risk now that the model has back to low within 36 hours if nothing new spills, and low every day after. |
+| weekend | Thursday or Friday: places low risk on both days, with the ones at high risk named. |
+| week | Sunday: places low risk on all five days. |
+
+Then it picks at most one post a UK day, from the first issue between 17:00 and 22:00 UK time, best score first,
+after these limits read from the post log: a region at most every 2 days, the same kind in a region every 5, a place
+pictured every 7. Scotland is left out while its forecast is a trial.
+
+No sentence of a caption may repeat one used in the last 90 days. Each sentence has several wordings, and most carry
+a place's name or a number. If a sentence the post needs has no unused wording left, the post is held, never
+repeated. A test makes the same storm post again and again: the first three share no sentence, and it is held within 20 tries.
+
+The picture is 1080 x 1350: the place's Geograph photo (its guide's opening photo) over a white panel with its name,
+one coloured level line, a sentence, and the five days as bars. A place without a photo gets the big-figure card on
+the pale ground. 109 of the 141 forecast places have a photo. The guide photos are 640 px wide, so they are scaled up
+about 1.7 times and look a little soft.
+
+## The dry run, 1 to 14 December 2026
+
+```
+PYTHONPATH=src DIPCAST_ROOT=$PWD DIPCAST_STATE=<scratch> DIPCAST_CACHE=<scratch> \
+  python scripts/autopost.py dry-run --issued <folder with issued-2026-12.parquet> \
+  --from 2026-12-01 --to 2026-12-14 --out <folder>
+```
+
+Run on 14 December from a copy of the state release's `issued-2026-12.parquet` (SHA-256 beb15090..., unchanged
+after the run). Result: 8 posts on 10 days that had an evening issue. 1 to 3 December have none kept (one or two
+issues a day, none in the evening), and 14 December's evening issue had not run. 7 and 8 December met no trigger.
+No sentence repeated across the 8. Captions run 61 to 94 words. The posts, pictures, log and a contact sheet are in
+`swimsignal-private/outreach/autopost-dry-run-2026-12-14/`.
+
+## Where posting would run
+
+In the site workflow, as its own job after the deploy, so a post never links to a forecast the site is not showing
+yet, and a failed post never fails the site. Not on the Mac: launchd misses runs while it sleeps. Not in the push
+Worker: it cannot draw the picture, and it would need the issued history it does not have.
+
+The build job would hand the new job its issued history as a small artifact. The job, not added in this PR:
+
+```yaml
+  page-post:
+    needs: [build, deploy]
+    if: vars.DIPCAST_AUTOPOST == 'page' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write          # the post log in the state release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/download-artifact@v4
+        with: { name: autopost-input, path: state }
+      - name: Post to the Page
+        env:
+          DIPCAST_AUTOPOST: ${{ vars.DIPCAST_AUTOPOST }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download state -p autopost-log.json -D state --clobber || true
+          uv run python scripts/autopost.py today --issued state --log state/autopost-log.json \
+            --out "$RUNNER_TEMP/post" --post
+          gh release upload state state/autopost-log.json --clobber
+```
+
+The log goes back to the state release after every run, so a lost cache cannot mean a second post the same day
+(`--also-log` reads another copy too). The log is public with the release. It holds only the posts' own captions.
+
+## What Meta needs
+
+Checked on Meta's developer pages on 14 December 2026 (Graph API v27.0, released 4 November 2026):
+
+- **The call.** `POST https://graph.facebook.com/v27.0/{page-id}/photos` with the picture as a multipart file,
+  `caption` and `published=true`, and a Page access token. The reference page marks `message` as deprecated in
+  favour of `caption`; the posts guide still shows `message`. The code sends `caption`. A first test settles it.
+  Files up to 10 MB; the pictures are about 1 MB.
+- **Permissions.** `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`, and the CREATE_CONTENT task on
+  the Page (an admin has it).
+- **App Review.** Not needed for this. Meta gives every app Standard Access, which works for people with a role on
+  the app. You would be the app's admin and the Page's admin. Business Verification and Live mode are for Advanced
+  Access, which is for other people's Pages. That this works in Development mode is my reading of Meta's access-level
+  page, not something Meta states for this exact case. The unpublished test in step 4 settles it.
+- **Expiry.** A user token from the Graph API Explorer lasts an hour or two; a long-lived one about 60 days. A Page
+  token got with a long-lived user token has no expiry date. It stops working if you change your Facebook password,
+  lose your admin role on the Page, or remove the app (error subcodes 460, 492, 458). Then the post fails, the job
+  prints Meta's message, and nothing posts until a new token is stored. A system user token in Business Manager also
+  never expires, but needs App Review and Business Verification. Not worth it for one Page.
+- **Rate limits.** No posts-a-day limit is documented. One a day is far below the call limits.
+- **Groups.** An app cannot post into Facebook groups. Meta removed the Groups API and `publish_to_groups` on
+  22 April 2024. Group posts stay by hand.
+- **AI label.** The captions and pictures are written by code from data, not made by an AI model, so the label does
+  not apply. Since v27.0 a Page post can be labelled after it is made (`is_ai_generated` on the post), if that ever
+  changes.
+
+## Steps only Ethan can take
+
+1. **Make the app.** At developers.facebook.com, My Apps, Create app. Pick the use case for managing a Page (its
+   exact name on the form is not checked). You'll know it worked when the app's dashboard shows an App ID and
+   "Development" mode.
+2. **Get a Page token that does not expire.** In the Graph API Explorer (developers.facebook.com/tools/explorer),
+   pick the app, add `pages_manage_posts`, `pages_read_engagement` and `pages_show_list`, press Generate Access Token
+   and tick the SwimSignal Page. Paste that token into the Access Token Debugger
+   (developers.facebook.com/tools/debug/accesstoken) and press "Extend Access Token". Back in the Explorer, with the
+   extended token, run `GET me/accounts`. Copy the SwimSignal row's `access_token` and `id`. You'll know it worked
+   when the Debugger shows that token as Type "Page" and Expires "Never". The likely mistake: copying the user token
+   from the Explorer's box instead of the Page token from `me/accounts`. The Debugger then says Type "User".
+3. **Store it.** github.com/ethanbuckley/swimsignal, Settings, Secrets and variables, Actions, New repository secret:
+   `FB_PAGE_TOKEN` (the token) and `FB_PAGE_ID` (the id). You'll know it worked when both names are listed. Never
+   paste the token into a chat, an issue, a commit or a file in the repository: the repository is public.
+4. **Test it unpublished, on your Mac.** In Terminal, in the repository, with the token in your shell only for that
+   command:
+   `DIPCAST_AUTOPOST=page FB_PAGE_ID=<id> FB_PAGE_TOKEN=<token> PYTHONPATH=src .venv/bin/python scripts/autopost.py today --issued <folder with this month's issued-*.parquet> --log /tmp/autopost-test.json --out /tmp/autopost-test --post --unpublished`
+   It prints a line with `"status": "unpublished-test"` and a post id. The photo shows in the Page's Meta Business
+   Suite content list as unpublished, and nowhere public. If it prints "post refused", Meta's message follows. If it
+   prints "no post today", nothing met a trigger that evening: try again after 17:00 UK another day.
+5. **Say yes to standing posts.** That is two things: a PR adding the `page-post` job above to site.yml (I cannot push
+   workflow files; the GitHub token here lacks the workflow scope), and the repository variable `DIPCAST_AUTOPOST`
+   set to `page` (Settings, Secrets and variables, Actions, Variables). You'll know it is on when an evening run of
+   the site workflow has a "Post to the Page" step that prints `"status": "posted"`, and the post is on the Page.
+   To stop it, delete the variable.
+
+## WhatsApp Channels
+
+There is no API to post to a WhatsApp Channel. Meta's Cloud API feature table lists Channels as "Not supported", and
+the WhatsApp platform changelog has no Channels entry. Some third-party gateways claim to do it; they work outside
+Meta's API and put the WhatsApp account at risk of a ban. A Channel would stay by hand: the Page post's picture and
+caption can be pasted into it.
+
+## What it cannot do
+
+- Page posts reach the Page's followers. The visits in November came from posts in groups, which this cannot make.
+  A Page post can be shared into a group by hand in two taps, so this saves writing, not posting.
+- A post has no opinion or story of yours. It has one useful line drawn from the data instead.
+- It does not know about events (a swim, a festival) or the sea: the triggers read the river and lake forecast only.
