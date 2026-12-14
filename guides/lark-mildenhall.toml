@@ -1,0 +1,29 @@
+# River Lark, Jubilee Fields, Mildenhall. Desk check of the Brecks Fen Edge & Rivers Landscape Partnership's event page
+# (hosted by Suffolk County Council), 1 December 2026, read in a browser. The page is for a walk and swim on 24 August
+# 2025, so every fact here is dated to that listing (docs/SPOT-ADDITIONS-2026-12.md).
+checked = 2026-12-01
+how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The partnership's August 2025 event page gave free parking in the Jubilee Fields car park. This is an August 2025 listing, not a current check."
+status = "confirmed"
+source = "https://brecks.org/events/guided-river-history-walk-with-a-twist/"
+source_name = "Brecks Fen Edge & Rivers Landscape Partnership"
+source_date = "2025-08"
+
+[[fact]]
+topic = "toilets"
+text = "The same page said toilets and a café are a short walk away, in Mildenhall town centre and at Sainsbury's. This is an August 2025 listing, not a current check."
+status = "confirmed"
+source = "https://brecks.org/events/guided-river-history-walk-with-a-twist/"
+source_name = "Brecks Fen Edge & Rivers Landscape Partnership"
+source_date = "2025-08"
+
+[[fact]]
+topic = "rules"
+text = "The swim after the partnership's August 2025 walk was at swimmers' own risk, with no water quality testing, lifeguard or supervision, for people who can swim and have swum outdoors before. This is an August 2025 listing, not a current check."
+status = "confirmed"
+source = "https://brecks.org/events/guided-river-history-walk-with-a-twist/"
+source_name = "Brecks Fen Edge & Rivers Landscape Partnership"
+source_date = "2025-08"
