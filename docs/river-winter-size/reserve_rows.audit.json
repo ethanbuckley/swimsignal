@@ -16,7 +16,7 @@
   "rain_window": 0,
   "exposure_missing": 0
  },
- "rain_cache": "/Users/ethanbuckley/dipcast-scratch/river-winter-size/cache",
+ "rain_cache": "<scratch>/cache (clones of the ERA5-Land cell files for 93 cells, 2012-22)",
  "rows_in": 2561,
  "rows_built": 2560,
  "rows_by_winter": {
