@@ -1,0 +1,131 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The event-day pack: a prose page, with the shared head, header and foot, written by scripts/build_site.py
+     (write_event) only when DIPCAST_EVENT_PACK is "1". Unlisted: noindex, in no sitemap, linked from no page.
+     event.js fills #pack from the venue, the day and the start time after the #, with record.js's, plume.js's,
+     since.js's and preview/model.js's words. A prototype for the organiser interviews (docs/MARKETS-2026-10.md §6a):
+     its wording awaits Ethan's approval. -->
+<title>Event day · SwimSignal</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="One venue on one event day: official advice, the pollution risk level, storm overflow spills of the last 48 hours, past lab samples and the conditions, with a plain summary to email.">
+<meta name="theme-color" content="#f2f5f6">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="page.css">
+<link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* The tokens and the prose page are page.css's. */
+  .pick { display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:16px; margin:0 0 24px; }
+  .pick label { margin-top:0; }
+  @media (max-width: 540px) { .pick { grid-template-columns:minmax(0, 1fr); } }
+  main.doc .r-first { margin:0 0 10px; }
+  main.doc .r-note, .r-foot { font-size:var(--fs-note); color:var(--muted); }
+  main.doc .r-spot { margin:28px 0 2px; }
+  main.doc .r-meta { font-size:var(--fs-note); color:var(--muted); margin:0; overflow-wrap:anywhere; }
+  /* Official advice (eatoday.js), apart from the level: the notice's box, as on a spot's page. */
+  main.doc .r-official { margin:12px 0 0; padding:8px 12px; border:1px solid var(--notice-line); border-radius:var(--radius); background:var(--notice-bg); }
+  main.doc .r-day { font-weight:600; margin:4px 0 0; }
+  /* A level's colour on its words and on a 4 px rule beside them, never on a surface (as organisers.html). */
+  main.doc .r-level { margin:12px 0 2px; padding-left:12px; border-left:4px solid var(--unknown); font:700 var(--fs-head)/1.3 var(--font-text); color:var(--k-na); }
+  main.doc .r-level.low { color:var(--k-low); border-color:var(--low); } main.doc .r-level.moderate { color:var(--k-moderate); border-color:var(--moderate); }
+  main.doc .r-level.high { color:var(--k-high); border-color:var(--high); } main.doc .r-level.veryhigh { color:var(--k-veryhigh); border-color:var(--veryhigh); }
+  main.doc .r-level.clear { color:var(--k-clear); border-color:var(--clear); }
+  main.doc .r-why { margin:0 0 0 16px; }
+  main.doc ul.r-ovs { margin:4px 0 0; }
+  main.doc ul.r-ovs li { margin:2px 0; }
+  .r-age { color:var(--muted); }
+  .r-src { display:block; font-size:var(--fs-meta); color:var(--muted); }
+  main.doc ul.r-cannot { font-size:var(--fs-note); }
+  /* The data credits (printed.js): one source a line, at the meta size. */
+  main.doc .credits { font-size:var(--fs-meta); color:var(--muted); }
+  main.doc .credits ul { margin:0 0 6px; }
+  main.doc .credits li { margin:2px 0; }
+  .credits-run { display:none; }
+  .print-only { display:none; }
+  /* The event-day pack (event.js): the record's rows and rules, plus the five days as a ruled list, the lab list and
+     the email text. A level colours its words only (rule 5). */
+  main.doc ul.e-days, main.doc ul.e-lab { list-style:none; padding:0; margin:4px 0 0; border-top:1px solid var(--line); }
+  main.doc ul.e-days li, main.doc ul.e-lab li { display:flex; flex-wrap:wrap; gap:4px 16px; padding:6px 0; margin:0; border-bottom:1px solid var(--line); }
+  .e-d { flex:0 0 152px; }
+  .e-w { flex:0 0 112px; }
+  .e-on .e-d { font-weight:600; }
+  .e-w { font-weight:700; color:var(--k-na); }
+  .e-w.low { color:var(--k-low); } .e-w.moderate { color:var(--k-moderate); } .e-w.high { color:var(--k-high); } .e-w.veryhigh { color:var(--k-veryhigh); }
+  .e-rain { color:var(--muted); font-size:var(--fs-note); }
+  .e-status { font-size:var(--fs-note); color:var(--muted); margin:0 0 16px; }
+  pre.e-mail { white-space:pre-wrap; overflow-wrap:anywhere; font:var(--fs-note)/1.45 var(--font-text); border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:12px 0; margin:8px 0; }   /* hairlines, not a box (rule 3) */
+  .pick3 { grid-template-columns:minmax(0, 3fr) minmax(0, 2fr) minmax(0, 1.4fr); }
+  @media (max-width: 540px) { .pick3 { grid-template-columns:minmax(0, 1fr); } }
+  /* Printed: A4 at reading size, no controls. */
+  @page { size:A4 portrait; margin:7mm 10mm; }
+  @media print {
+    body { background:var(--card); font-size:var(--fs-note); line-height:1.35; }
+    .top nav, .pick, .screen-only, .site-foot, noscript { display:none; }   /* the opening says what the foot's line says */
+    .top { padding:0 0 4px; background:var(--card); color:var(--ink); }
+    .top .brand { color:var(--ink); }
+    main.doc { max-width:none; padding:4px 0 0; }
+    main.doc h1 { font-size:var(--fs-head); margin:0 0 4px; }
+    main.doc h2 { font-size:var(--fs-body); margin:10px 0 2px; }
+    main.doc h3 { font-size:var(--fs-note); margin:10px 0 2px; }
+    main.doc .r-note, .r-foot, main.doc ul.r-cannot, main.doc .r-meta { font-size:var(--fs-meta); }
+    main.doc .r-level { font-size:var(--fs-body); margin-top:6px; }
+    main.doc .r-first { margin-bottom:4px; }
+    :where(main.doc) p, :where(main.doc) ul { margin-bottom:4px; }
+    :where(main.doc) li { margin:1px 0; }
+    dl.fields { margin:4px 0; }
+    dl.fields dt { padding-top:2px; }
+    dl.fields dd { font-size:var(--fs-note); padding-bottom:2px; }
+    /* The rows: what on the left, the rest beside it. */
+    dl.fields { display:grid; grid-template-columns:136px minmax(0, 1fr); border-top:1px solid var(--line); }
+    dl.fields dt, dl.fields dd { border-bottom:1px solid var(--line); padding:2px 0; margin:0; }
+    dl.fields dt { padding-right:8px; }
+    main.doc ul.r-ovs { margin:0; padding-left:16px; }
+    main.doc ul.r-ovs li { margin:0; }
+    .r-src { display:inline; }
+    code { font-size:var(--fs-meta); overflow-wrap:anywhere; }
+    main.doc ul.r-cannot { columns:2; column-gap:24px; margin-top:2px; }
+    main.doc ul.r-cannot li { break-inside:avoid; margin:0 0 2px; }
+    /* The credits run on as text in two columns, set close: a list's items leave the foot of each column short. */
+    main.doc .credits { columns:2; column-gap:24px; margin:0 0 4px; line-height:1.3; }
+    main.doc .credits ul, main.doc .credits li { display:inline; margin:0; padding:0; }
+    main.doc .credits p { margin:2px 0 0; }
+    main.doc h3.credits-h { display:none; }
+    .credits-run { display:inline; font-weight:600; color:var(--ink); }
+    main.doc .r-spot { margin-top:8px; }
+    /* No break-after:avoid on the rows' labels: a label shares its grid row with its text, so it would forbid
+       every break in the list and leave a third of page 1 empty. */
+    .e-status { display:none; }
+    .print-only { display:block; }
+    a { color:var(--ink); text-decoration:none; }
+  }
+</style>
+</head><body>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
+<nav aria-label="Site"><a href="plan/">Plan a swim</a><a href="saved/">Saved</a><a href="verification.html">Accuracy</a><a href="about.html">About</a><a class="desk-only" href="clubs.html">For organisations</a></nav></header>
+<main class="doc">
+<h1>Event day</h1>
+<form class="pick pick3" id="pick">
+<div><label for="spot">Venue</label>
+<select id="spot" disabled><option value="">Loading the venues…</option></select></div>
+<div><label for="day">Day</label>
+<input type="date" id="day"></div>
+<div><label for="start">Start time</label>
+<input type="time" id="start"></div>
+</form>
+<p class="e-status" id="checked" aria-live="polite"></p>
+<noscript><p class="notice">This page needs JavaScript to read the forecast.</p></noscript>
+<div id="pack"></div>
+</main>
+<footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
+<p><a href="about.html">About SwimSignal</a> · <a href="verification.html">How accurate is it?</a> · <a href="clubs.html">For organisations</a> · <a href="feedback.html">Feedback</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>
+<script src="levels.js"></script>
+<script src="evidence.js"></script>
+<script src="organisers.js"></script>
+<script src="printed.js"></script>
+<script src="eatoday.js"></script>
+<script src="experience.js"></script>
+<script src="since.js"></script>
+<script src="plume.js"></script>
+<script src="record.js"></script>
+<script src="preview/model.js"></script>
+<script src="event.js"></script>
+</body></html>
