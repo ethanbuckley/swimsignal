@@ -7850,3 +7850,53 @@ page or in any file changes. Ethan decides whether and where to switch on.
   switch covers a company. The model stamp already says the same (`;status=live-status-v1`), but pages do not read the
   stamp.
 - **The classic page** (**not changed**): its later days do not carry the sentence above.
+
+## The widget and its page (14 December 2026)
+
+A free card for a club's, a centre's or an event's own website, and a page to make the code: "Put SwimSignal on your
+website", `widget.html` (`widget.js`). The card is the embed of 3 October (`embed.html`, `embed.js`), extended rather
+than copied, so there is still one card and one set of rules. It costs nothing to host: static files on Pages.
+
+- **One card, not a second widget** (**already decided**, "The embed and the data page"): the place's name linked
+  back, the headline, what to do, the five days, the caveat, the issue time and the credits in full. The credits stay
+  in the card at the meta size; the terms ask for the card "whole, with its credits intact" and the OS and Copernicus
+  notices are word for word. Not folded away to save height.
+- **Every day's level says "risk"** (**new** for the card, following the rule already decided in levels.js and
+  "a level word always needs its noun"): "High risk", "Very high risk", or "No data" where the forecast has none. The
+  level column grew from 76 to 112 px; at 320 px the bar keeps 110 px. Measured over all 141 places at 320, 375 and
+  480 px: no level word clipped, nothing scrolls sideways. The live sign's columns grew to match (176 px of 380).
+- **The water temperature** (**new**): one line under the five days, "Water temperature: About 7 °C." with the place
+  page's own words for how sure it is (`preview/model.js`, `waterTemp`, loaded as the event pack loads it). Where the
+  place's page shows no figure, the card says "no figure for this place today": missing shows as missing, never as
+  warm water. The cold-water line the place's page adds under 15 °C is not on the card: it added 87 px at 320 px, the
+  largest single line, and it is one link away. Not on the live sign, whose two columns have no place for it.
+- **Dark, chosen by the site** (**reversing** "Light only" for the card alone; the site stays light only). Why: the card
+  sits on someone else's page, and a white tile on a dark site is the failure "Light only" did not have to consider.
+  It follows that decision's own exception, "a deliberate toggle with its own palette": `&theme=dark`, or
+  `&theme=auto` to follow the visitor's device. Default light. The palette is its own (the Research Lab's deep ink for
+  the card, lighter level shades), every text shade 6.2:1 or more on the card, held by a test. The theme is set in the
+  head before the card is drawn, so a dark page never flashes a white card. The frame's root keeps `color-scheme:
+  normal`: a frame whose scheme differs from the page round it is drawn on an opaque backdrop, seen as a grey block
+  under a dark card on a dark page.
+- **The frame's height, per place** (**new**). A frame cannot grow to fit its card without a script on the host's
+  page, which the card does without. The builder measures the chosen place's card at 320 px and asks for that plus
+  120 px, rounded up to 20, capped at 1,140 (the tallest card over all places at 320 px on 14 December was 1,128,
+  Loch Lomond at Balmaha; median 879; at 480 px the tallest was 815). A taller day scrolls inside the frame. About's
+  snippet keeps the tallest, as decided on 3 October; its figures are updated from 4 October's (783 and 578), since
+  the card has grown with the live-status and official lines.
+- **The page** (**new**) is a prose page in the organisers' page's pattern: a place select grouped by area, the colours
+  as three radios, the card in a frame on a plain backing of the chosen colour, the code in a read-only box with
+  "Copy the code", then what the card shows and what we ask. No price, no sales words: it is a free tool. What we ask
+  is the terms' own condition (non-commercial website, card whole, ask first about any other use); the terms are not
+  changed. The choice is kept after the # so a link opens on it. Linked from About's embed section and from For
+  organisations ("The embed card"); in the sitemap; not in the offline copy.
+- **Counting** (**new**, built off). The action counter's Worker takes a twelfth action, `embed`, with the place's id.
+  The card sends it once per showing only when the build sets `DIPCAST_EMBED_COUNT=1` (with the counter on); never for
+  the builder's own preview (`&preview`), the live sign, a frame on SwimSignal itself, or a browser that sends Global
+  Privacy Control or Do Not Track. The privacy notice's added sentences (`EMBED_PRIVACY`) say so, including that a
+  "Don't count my visits" choice made on SwimSignal may not reach a card on another site. Steps in `actions/README.md`.
+
+Checked: all 141 places' cards at 320, 375 and 480 px in Chrome on the live forecast of 14 December (20:06 issue);
+the page and plain host pages (light, dark, a phone) in headless Chrome. Not checked: Safari, a real club's website
+builder (WordPress, Wix, Squarespace), a screen reader, a dark host page that declares `color-scheme: dark` (Chrome
+would then draw the light card's frame on an opaque backdrop).

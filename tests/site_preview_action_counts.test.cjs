@@ -47,7 +47,7 @@ test('ten of the eleven actions, each a name the Worker takes; the spill feed ha
   const calls = [...app.matchAll(/countAction\('(\w+)'/g)].map(m => m[1]);
   const either = /countAction\(kind === 'low' \? 'lowalert' : 'dayalert'\)/.test(app) ? ['dayalert', 'lowalert'] : [];
   const used = [...new Set([...calls, ...either])].sort();
-  assert.deepEqual(used, events.filter(e => e !== 'feed').sort());
+  assert.deepEqual(used, events.filter(e => e !== 'feed' && e !== 'embed').sort());   // embed: sent by the card (embed.js), not the app
   assert.deepEqual(calls.filter(c => c === 'alerts').length, 2);   // in the browser, and by email
 });
 

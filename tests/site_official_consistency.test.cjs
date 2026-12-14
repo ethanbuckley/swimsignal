@@ -124,7 +124,7 @@ test('the embed and the live sign: the advice above the level, apart from it', (
   assert.match(bare, /could not be checked/);
   assert.doesNotMatch(card, /could not be checked/);
   const html = fs.readFileSync(join(SITE, 'embed.html'), 'utf8');
-  assert.match(html, /<script src="levels\.js"><\/script>\s*<script src="eatoday\.js"><\/script>\s*<script src="embed\.js"><\/script>/);
+  assert.match(html, /<script src="levels\.js"><\/script>\s*<script src="eatoday\.js"><\/script>\s*<script src="preview\/model\.js"><\/script>\s*<script src="embed\.js"><\/script>/);
   assert.match(html, /"name lab" "official days" "hl days" "next days" "act days"/);
   assert.match(html, /\.screen \.card \.act \{ grid-area:act;/);
 });
