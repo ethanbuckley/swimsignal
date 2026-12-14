@@ -19,7 +19,7 @@ import hashlib
 import json
 import os
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -583,12 +583,224 @@ def score(out: Path, readings_sha: str, labels_sha: str) -> None:
           json.dumps({k: round(v, 3) if isinstance(v, float) else v for k, v in m.items()}))
 
 
+# ------------------------------------------------------------------ 7. the Lab line: one season at the listed places
+# docs/LAKE-ALGAE-WEEKLY-2026-12.md, "The Lab line". Not part of the test. The listed lake places on a WFD lake that
+# passes the size cut; masks from #377's cache at a lake bathing water, otherwise #377's rule on this season's SCL.
+LAB_SEASON = 2026
+LAB_OUT = ROOT / "prototypes" / "research-lab" / "algae-weather" / "space.json"
+SEASON_CAPS = {"season-items": (200, 300 * 1024**2), "season-scl": (8_000, 200 * 1024**2),
+               "season-bands": (5_000, 2560 * 1024**2)}
+
+
+def lab_places() -> list[dict]:
+    doc = json.loads(LAKES_OUT.read_text())
+    sat_sizes = json.loads((SAT / "sizes.json").read_text())
+    out = []
+    for p in doc["places"]:
+        if not p["wfd_lake"]:
+            continue
+        bw = p["id"].removeprefix("bw-")
+        cached = bw in sat_sizes and sat_sizes[bw]["in_test"]
+        out.append({**p, "site": bw if cached else p["id"], "cached": cached})
+    return out
+
+
+def sundays(year: int = LAB_SEASON) -> list[date]:
+    d = date(year, 5, 1)
+    d += timedelta(days=(6 - d.weekday()) % 7)
+    res = []
+    while d <= date(year, 9, 30):
+        res.append(d)
+        d += timedelta(days=7)
+    return res
+
+
+def season_capped(out: Path, step: str):
+    from net import Capped
+    n, b = SEASON_CAPS[step]
+    return Capped(ledger=out / f"ledger-{step}.jsonl", max_requests=n, max_bytes=b, max_requests_total=n,
+                  max_bytes_total=b)
+
+
+def season_items(out: Path) -> None:
+    import stac
+    from stage1 import ITEM_FIELDS, check_items
+    net = season_capped(out, "season-items")
+    lo = (sundays()[0] - timedelta(days=6)).isoformat()
+    (out / "items").mkdir(parents=True, exist_ok=True)
+    for p in lab_places():
+        f = out / "items" / f"{p['site']}.json"
+        if f.exists():
+            continue
+        if p["cached"]:
+            its = [i for i in json.loads((SAT / "items" / f"{p['site']}.json").read_text())
+                   if i["properties"]["datetime"][:4] == str(LAB_SEASON)]
+        else:
+            its = once_more(stac.search)(net, p["lon"], p["lat"], lo, f"{LAB_SEASON}-09-30", fields=ITEM_FIELDS)
+            its = sorted({i["id"]: i for i in its}.values(), key=lambda i: (i["properties"]["datetime"], i["id"]))
+        check_items(its)
+        f.write_text(json.dumps(its))
+    print("season items:", net.summary())
+
+
+def _scl_path(out: Path, p: dict, item_id: str) -> Path:
+    return (SAT if p["cached"] else out) / "scl" / p["site"] / f"{item_id}.npz"
+
+
+def season_scl(out: Path) -> None:
+    import stac
+    from stage1 import pmap
+    net = season_capped(out, "season-scl")
+    todo = []
+    for p in lab_places():
+        for it in _items(out, p["site"]).values():
+            if not _scl_path(out, p, it["id"]).exists():
+                if p["cached"]:
+                    raise SystemExit(f"{p['site']} {it['id']}: no cached SCL window")
+                todo.append((p, it))
+
+    def one(x):
+        p, it = x
+        w, centre = once_more(stac.site_scl)(net, it, p["lon"], p["lat"])
+        f = _scl_path(out, p, it["id"])
+        f.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(f, scl=w, centre=np.array(centre))
+        return 1
+    print("season SCL windows read:", sum(pmap(one, todo)), "of", len(todo), net.summary())
+
+
+def season_geometry(out: Path, p: dict) -> dict[str, dict]:
+    """Per tile: {"core", "passes"}. #377's cached cores at a lake bathing water; otherwise #377's rule
+    (stage1.site_geometry) on this season's SCL stack."""
+    if p["cached"]:
+        sizes = json.loads((SAT / "sizes.json").read_text())[p["site"]]["tiles"]
+        return {t: {"core": core({"cache": str(SAT), "site": p["site"]}, t), "passes": g["passes"]}
+                for t, g in sizes.items()}
+    from stage1 import site_geometry
+    its = list(_items(out, p["site"]).values())
+    scl_w = {}
+    for it in its:
+        with np.load(_scl_path(out, p, it["id"])) as z:
+            scl_w[it["id"]] = (z["scl"], tuple(z["centre"]))
+    return site_geometry(its, scl_w)
+
+
+def season_scenes(out: Path, p: dict, geom: dict) -> list[dict]:
+    rows = []
+    for it in _items(out, p["site"]).values():
+        t = it["properties"]["grid:code"]
+        if t not in geom or not geom[t]["passes"]:
+            continue
+        with np.load(_scl_path(out, p, it["id"])) as z:
+            w = z["scl"]
+        clear, ok = pr.scene_clear(w, geom[t]["core"])
+        rows.append({"item_id": it["id"], "tile": t, "scene_date": it["properties"]["datetime"][:10],
+                     "clear_core": clear, "usable": bool(ok)})
+    return rows
+
+
+def _season_values(out: Path, p: dict, geom: dict, r: dict) -> dict:
+    f = out / "bands" / p["site"] / f"{r['item_id']}.npz"
+    if not f.exists():
+        return {**r, "reading": None, "core_brightness": None, "index_iqr": None, "read": False}
+    it = _items(out, p["site"])[r["item_id"]]
+    with np.load(f) as z:
+        b4 = pr.b4_to_20m(pr.reflectance(z["b4"], it["assets"]["red"]["raster:bands"][0]))
+        b5 = pr.reflectance(z["b5"], it["assets"]["rededge1"]["raster:bands"][0])
+    with np.load(_scl_path(out, p, r["item_id"])) as z:
+        w = z["scl"]
+    return {**r, **scene_values(w, geom[r["tile"]]["core"], b4, b5), "read": True}
+
+
+def season_bands(out: Path) -> None:
+    """Rounds: for each place and week, the newest usable scene not yet read, until the week has an unmarked reading
+    or no usable scene is left. Only what the line can show is read."""
+    import stac
+    from stage1 import pmap
+    net = season_capped(out, "season-bands")
+    params = cand.load()
+    places = lab_places()
+    geoms = {p["site"]: season_geometry(out, p) for p in places}
+    rounds = 0
+    while True:
+        todo = []
+        for p in places:
+            sc = [_season_values(out, p, geoms[p["site"]], r) for r in season_scenes(out, p, geoms[p["site"]])]
+            for d in sundays():
+                lo = d - timedelta(days=6)
+                week = sorted((r for r in sc if r["usable"] and lo <= date.fromisoformat(r["scene_date"]) <= d),
+                              key=lambda r: (r["scene_date"], r["clear_core"]), reverse=True)
+                if cand.week_image([r for r in week if r["read"]], d, params) is not None:
+                    continue
+                nxt = next((r for r in week if not r["read"]), None)
+                if nxt and (p, nxt["item_id"]) not in [(q, i) for q, i in todo]:
+                    todo.append((p, nxt["item_id"]))
+        todo = list({(p["site"], i): (p, i) for p, i in todo}.values())
+        if not todo:
+            break
+        rounds += 1
+
+        def one(x):
+            p, item_id = x
+            b4, b5 = once_more(stac.site_bands)(net, _items(out, p["site"])[item_id], p["lon"], p["lat"])
+            (out / "bands" / p["site"]).mkdir(parents=True, exist_ok=True)
+            np.savez_compressed(out / "bands" / p["site"] / f"{item_id}.npz", b4=b4, b5=b5)
+            return 1
+        print(f"round {rounds}: {sum(pmap(one, todo))} scenes", net.summary(), flush=True)
+    print("season bands complete after", rounds, "rounds", net.summary())
+
+
+def lab(out: Path) -> None:
+    """prototypes/research-lab/algae-weather/space.json: each place's weekly line for the season, offline."""
+    params = cand.load()
+    score = json.loads(SCORE_OUT.read_text())
+    places = []
+    for p in lab_places():
+        geom = season_geometry(out, p)
+        if not any(g["passes"] for g in geom.values()):
+            places.append({"id": p["id"], "name": p["name"], "lake": p["wfd_name"], "weeks": [],
+                           "why": "too little open water away from the shore near this place for 20 m pixels"})
+            continue
+        sc = [_season_values(out, p, geom, r) for r in season_scenes(out, p, geom)]
+        weeks = []
+        for d in sundays():
+            img = cand.week_image([r for r in sc if r["read"]], d, params)
+            weeks.append({"week_to": d.isoformat(), "image": img["scene_date"] if img else None,
+                          "likely": cand.flag(img, params),
+                          "ndci": round(img["reading"], 3) if img else None})
+        places.append({"id": p["id"], "name": p["name"], "lake": p["wfd_name"], "weeks": weeks})
+    pm = score["primary"]
+    deep = score["description"]["by_lake_type"]["deeper"]
+    doc = {"schema": "swimsignal.lab-algae-space", "version": "1.0.0",
+           "made": date.today().isoformat(), "season": LAB_SEASON,
+           "protocol": "docs/LAKE-ALGAE-WEEKLY-2026-12.md",
+           "candidate": {"code": CANDIDATE_CODE_SHA, "params": CANDIDATE_PARAMS_SHA,
+                         "threshold_ndci": round(params["threshold_ndci"], 4), "label_ugl": params["label_ugl"]},
+           "test": {"years": list(YEARS), "pairs": pm["pairs"], "water_bodies": pm["water_bodies"],
+                    "flagged": pm["flagged"], "right": round(pm["precision"] * pm["flagged"]),
+                    "positive": pm["positive"], "caught": round(pm["sensitivity"] * pm["positive"]),
+                    "samples": score["samples"]["chl_samples"], "verdict": score["verdict"],
+                    "flagged_broads": sum(1 for q in score["pairs"] if q["flag"] is True and "Broad" in q["lake"]),
+                    "deep": {"positive": deep["positive"], "caught": round(deep["sensitivity"] * deep["positive"])}},
+           "credit": "Contains modified Copernicus Sentinel data 2026, processed by SwimSignal",
+           "places": places}
+    LAB_OUT.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    n = sum(len(p["weeks"]) for p in places)
+    print("lab line:", len(places), "places,", n, "weeks,", sum(w["likely"] is True for p in places for w in p["weeks"]),
+          "likely,", sum(w["image"] is None for p in places for w in p["weeks"]), "with no clear image")
+
+
 def main() -> None:
     a = sys.argv[1:]
     if not a:
         raise SystemExit(__doc__)
     if a[0] == "lakes":
         return lakes()
+    if a[0] in ("season-items", "season-scl", "season-bands", "lab"):
+        out = Path(a[1])
+        out.mkdir(parents=True, exist_ok=True)
+        fn = {"season-items": season_items, "season-scl": season_scl, "season-bands": season_bands, "lab": lab}[a[0]]
+        return guarded(out, a[0], lambda: fn(out))
     out = Path(a[1])
     out.mkdir(parents=True, exist_ok=True)
     step = a[0]

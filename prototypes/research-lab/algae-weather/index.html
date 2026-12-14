@@ -11,7 +11,7 @@
 <meta name="description" content="Does last week's weather tell you when the sampler will see algae at a lake? On two summers the model never saw, a warm week added a little to the month, the lake's usual rate and the last check. Every check at 18 lakes, 2020 to 2026.">
 <link rel="stylesheet" href="../../../src/dipcast/pages/page.css">
 <link rel="stylesheet" href="../lab.css?v=15">
-<link rel="stylesheet" href="algae.css?v=1">
+<link rel="stylesheet" href="algae.css?v=2">
 </head>
 <body class="lab">
 <!-- A stand-in for a repository preview: the site build puts the site's own header here (build_site.site_header). -->
@@ -65,18 +65,38 @@
     <details class="aw-table"><summary>The checks as a table</summary><div id="table"></div></details>
   </div></section>
 
+  <section class="sec" id="s-space"><div class="wrap">
+    <div class="sec-head"><span class="no">3</span><h2>Algae from space, week by week</h2><span class="aside">the 2026 summer; tested on 2018 and 2019</span></div>
+    <p class="note">A different question from the rest of this page: not the weather, but whether a satellite picture of the
+      lake that week shows water green enough to say algae is likely. Each week below is the latest clear image in the seven
+      days to that Sunday.</p>
+    <div class="aw-controls">
+      <label class="aw-pick"><span>Place</span><select id="space-place"></select></label>
+    </div>
+    <p class="aw-status" id="space-now" role="status">Loading the images…</p>
+    <ol class="sp-strip" id="space-strip" aria-label="Each week of the summer"></ol>
+    <p class="sp-key">
+      <span><i class="sp-cell sp-k-likely"></i>algae likely</span>
+      <span><i class="sp-cell sp-k-nocall"></i>an image, no call</span>
+      <span><i class="sp-cell sp-k-gap"></i>no clear image</span>
+    </p>
+    <details class="aw-table"><summary>The weeks as sentences</summary><div id="space-list"></div></details>
+    <div class="notes"><div class="fnote" id="space-test"></div></div>
+    <p class="note" id="space-credit"></p>
+  </div></section>
+
   <section class="sec" id="s-test"><div class="wrap">
-    <div class="sec-head"><span class="no">3</span><h2>The test</h2><span class="aside">2025 and 2026, read once</span></div>
+    <div class="sec-head"><span class="no">4</span><h2>The test</h2><span class="aside">2025 and 2026, read once</span></div>
     <div class="notes" id="test"></div>
   </div></section>
 
   <section class="sec" id="s-which"><div class="wrap">
-    <div class="sec-head"><span class="no">4</span><h2>Which part of the weather</h2><span class="aside">checks chosen after the read</span></div>
+    <div class="sec-head"><span class="no">5</span><h2>Which part of the weather</h2><span class="aside">checks chosen after the read</span></div>
     <div class="notes" id="which"></div>
   </div></section>
 
   <section class="sec" id="s-not"><div class="wrap">
-    <div class="sec-head"><span class="no">5</span><h2>What it cannot tell you</h2></div>
+    <div class="sec-head"><span class="no">6</span><h2>What it cannot tell you</h2></div>
     <ul class="lim">
       <li><b>Not blue-green algae, and not toxins.</b> The check records any algae the sampler can see. A warm week makes that more likely. It says nothing about toxins.</li>
       <li><b>Not "clear".</b> A low chance is still a chance, and algae can appear between checks.</li>
@@ -88,7 +108,7 @@
   </div></section>
 
   <section class="sec" id="s-next"><div class="wrap">
-    <div class="sec-head"><span class="no">6</span><h2>Questions worth asking next</h2><span class="aside">set, not yet read</span></div>
+    <div class="sec-head"><span class="no">7</span><h2>Questions worth asking next</h2><span class="aside">set, not yet read</span></div>
     <ol class="qs">
       <li><div><h3>Does it hold in 2027 on weather known at the time?</h3>
         <p class="k">A shadow log: both chances issued before each 2027 check from a live weather source, read after the season. Choosing the source and its cost comes first.</p></div></li>
@@ -112,11 +132,14 @@
   <p id="attrib"></p>
   <p>Method: <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/LAKE-ALGAE-WEATHER-2026-12.md">the statement and its read</a>,
      <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/RESEARCH-RECOVERY-2026-10.md">the research register</a>.
-     Data: <a href="reads.json">reads.json</a>, made by <code>scripts/lab_algae_weather.py</code> from the frozen model and its committed results.</p>
+     Data: <a href="reads.json">reads.json</a>, made by <code>scripts/lab_algae_weather.py</code> from the frozen model and its committed results.
+     Section 3: <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/LAKE-ALGAE-WEEKLY-2026-12.md">its statement and read</a>;
+     <a href="space.json">space.json</a>, made by <code>scripts/lake_algae_weekly.py lab</code>.</p>
   <p>Each spot's own page gives the forecast and official advice.</p>
   <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
 </div></footer>
 <script src="../lab.js?v=9"></script>
 <script src="algae.js?v=1"></script>
+<script src="space.js?v=1"></script>
 </body>
 </html>
