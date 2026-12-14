@@ -213,6 +213,14 @@ Counts only; no 2018 or 2019 result or band value has been read.
 - A fix to my own code, not to any rule: the SCL step first reloaded each site's item list once per scene, which made
   it crawl; I stopped my run before any window was read and now load each list once.
 
+### Amendment 2 (14 December 2026, after `bands` and `readings`, before any label)
+
+- `bands`: 1,604 requests, 864,301,830 bytes (824 MiB), no retry needed. The private cache is 116 MB.
+- `readings`: 1,757 scenes, 371 usable, 371 with a reading; 88 of them marked low-signal by contract 1.4.
+  **`readings.parquet` SHA-256 `f1c1e9ef4bf5d2204b724c7361bf4910868569812b6c588542a0a83f4cbae045`**, committed here
+  before `labels` runs. `labels` and `score` refuse to run if it, or either candidate hash, differs.
+- Fingerprint of the read-only inputs unchanged.
+
 ---
 
 ## Results
