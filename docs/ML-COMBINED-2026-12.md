@@ -283,7 +283,8 @@ Reported, deciding nothing (difference from production as deployed; intervals ov
   Brier: +0.0003 (+0.0001 to +0.0005) in its favour.
 - Against production refitted: +0.0000 on Brier; `rho_site` +0.077 (+0.035 to +0.136).
 - On the 1,373 lake rows never read before, the model's `rho_site` is 0.296. lake-range-v1 scored 0.289 on the same
-  rows in bench read 1. The model orders a lake's days about as well as the lake model already on the site, no better.
+  rows in bench read 1. The model orders a lake's days about as well as lake-range-v1, which is already built, and
+  no better.
 
 ### Read 2, river points: passes as stated
 
@@ -350,8 +351,8 @@ measurement.
 **Did it beat the current forecast?** Not where swimmers swim, on this evidence. At bathing-water lakes it ties (Brier
 0.0173 each; all rows 0.0200 against 0.0201). At bathing-water rivers there are 60 held-out rows, too few to say. At
 river monitoring points the same form refitted on river rows is 10.6% better by Brier, from a higher average chance,
-not better ordering. Its one clear strength, the order of a
-lake's own days, is already on the site through lake-range-v1.
+not better ordering. Its one clear strength, the order of a lake's own days, is already covered by lake-range-v1,
+whose lake word is built to show from 1 May 2027 at the 5 lake spots with daily inputs.
 
 **Nothing changes for swimmers.** No forecast, frozen file, active window or the 2027 primary evaluation was touched.
 
