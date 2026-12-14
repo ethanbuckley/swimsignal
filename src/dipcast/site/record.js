@@ -306,4 +306,4 @@ const Record = (() => {
 })();
 
 if (typeof module === 'object' && module.exports) module.exports = Record;
-else Record.start();
+else if (document.getElementById('record')) Record.start();   // the event-day pack (event.js) loads it for its words

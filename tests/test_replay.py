@@ -294,6 +294,93 @@ def test_a_spill_never_closed_keeps_the_last_poll_that_saw_it():
              ("A", -1, "2026-10-25T08:00", "2026-10-25T06:00", None, "2026-10-25T21:30"))
     [s] = replay.spill_intervals(h, {"status": -1, "status_start": "2026-10-25T08:00Z"}, NOW, [])
     assert s["end_after"] == T("2026-10-25T07:40") and s["end_by"] is None
+    assert s["stop_by"] is None   # offline since: nothing in the feed says it stopped
+
+
+def first_seen(h: pd.DataFrame, *firsts) -> pd.DataFrame:
+    """The history with first_fetched_at (ingest.live.merge_history), one value a row; None where it is not known."""
+    return h.assign(first_fetched_at=pd.to_datetime(list(firsts), utc=True))
+
+
+def test_a_spill_the_feed_never_closed_counts_from_the_last_poll_that_saw_it_not_from_now():
+    # SWS90060 upstream of Chilbolton on the Test, 14 Dec 2026: seen discharging on 1 October, then only a status 0
+    # with an old status start, first seen before the spill. It was in the 48 hours as last known "now", and the
+    # spill map drew its water reaching the spot.
+    h = first_seen(hist(("S1", 1, "2026-10-01T18:02", "2026-10-01T18:02", None, "2026-10-01T20:27"),
+                        ("S1", 0, "2026-01-30T19:26", "2026-01-30T19:21", "2026-01-30T19:26", "2026-10-25T21:30")),
+                   None, "2026-02-01T00:00")
+    cur = {"status": 0, "latest_event_start": "2026-01-30T19:21Z", "latest_event_end": "2026-01-30T19:26Z"}
+    january, s = replay.spill_intervals(h, cur, NOW, [])
+    assert january["end_known"] and replay.last_known(january, NOW) == T("2026-01-30T19:26")
+    assert (s["end"], s["end_by"], s["end_after"]) == (None, None, T("2026-10-01T20:27"))
+    assert s["stop_by"] == T("2026-10-25T21:30")   # the state was first seen before it: the last poll is the bound
+    assert replay.last_known(s, NOW) == T("2026-10-01T20:27")
+    r = replay.spot_replay({"id": "x"}, [contributor(1, travel_h=19.8, weight=0.5, **cur)], h, NOW)
+    assert r["overflows"] == [] and r["quiet"] == {"live": {"n": 1, "weight": 0.5}}
+
+
+def test_a_spill_never_closed_but_seen_in_the_window_or_its_water_still_due_is_kept():
+    h = first_seen(hist(("S1", 1, "2026-10-25T06:00", "2026-10-25T06:00", None, "2026-10-25T07:40"),
+                        ("S1", -1, "2026-10-25T08:00", "2026-10-25T06:00", None, "2026-10-25T21:30")), None, None)
+    r = replay.spot_replay({"id": "x"}, [contributor(1, status=-1, weight=0.5)], h, NOW)
+    [sp] = r["overflows"][0]["spills"]
+    assert sp["end_after"] == "2026-10-25T07:40Z" and "stop_by" not in sp and "end_by" not in sp
+    # Last seen 26 h before the window, 30 h of travel: its water reaches the spot inside it.
+    h = first_seen(hist(("S1", 1, "2026-10-22T18:00", "2026-10-22T18:00", None, "2026-10-22T20:00"),
+                        ("S1", 0, "2026-01-30T19:26", None, None, "2026-10-25T21:30")), None, "2026-10-23T02:00")
+    r = replay.spot_replay({"id": "x"}, [contributor(1, travel_h=30.0, weight=0.5)], h, NOW)
+    [sp] = r["overflows"][0]["spills"]
+    assert sp["stop_by"] == "2026-10-23T02:00Z" and sp["arrival"]["state"] == "unknown_end"
+    r = replay.spot_replay({"id": "x"}, [contributor(1, travel_h=20.0, weight=0.5)], h, NOW)
+    assert r["overflows"] == []
+
+
+def test_stop_by_is_the_next_spills_start():
+    # UUP02003 above Edisford Bridge, 14 Dec 2026: last seen discharging at 11:01, a new spill from 12:46.
+    h = hist(("A", 1, "2026-10-24T16:09", "2026-10-24T16:09", None, "2026-10-25T11:01"),
+             ("A", 1, "2026-10-25T12:46", "2026-10-25T12:46", None, "2026-10-25T21:30"))
+    cur = {"status": 1, "status_start": "2026-10-25T12:46Z", "latest_event_start": "2026-10-25T12:46Z"}
+    first, run = replay.spill_intervals(h, cur, NOW, [])
+    assert first["end_after"] == T("2026-10-25T11:01") and first["stop_by"] == T("2026-10-25T12:46") and run["running"]
+    assert "stop_by" not in run and replay.last_known(run, NOW) == NOW
+
+
+@pytest.mark.parametrize("first, stop", [
+    ("2026-10-25T09:00", "2026-10-25T09:00"),   # the first poll that found it not discharging
+    (None, "2026-10-25T21:30"),                 # not known (a row from before the column): the last poll
+    ("2026-10-20T00:00", "2026-10-25T21:30"),   # first seen before the spill: the same state again, so the last
+])
+def test_stop_by_is_a_poll_that_found_it_not_discharging(first, stop):
+    # A status 0 with no status start (Wessex Water's, WXW00007): the feed gives no stop time, only the poll.
+    h = first_seen(hist(("A", 1, "2026-10-25T07:00", "2026-10-25T07:00", None, "2026-10-25T08:00"),
+                        ("A", 0, None, None, None, "2026-10-25T21:30")), None, first)
+    [s] = replay.spill_intervals(h, {"status": 0}, NOW, [])
+    assert s["end"] is None and s["end_by"] is None and s["stop_by"] == T(stop)
+
+
+def test_stop_by_never_uses_a_poll_after_now():
+    h = first_seen(hist(("A", 1, "2026-10-25T07:00", "2026-10-25T07:00", None, "2026-10-25T08:00"),
+                        ("A", 0, None, None, None, "2026-10-25T21:30")), None, "2026-10-25T20:00")
+    [s] = replay.spill_intervals(h, {"status": 0}, T("2026-10-25T19:00"), [])
+    assert s["stop_by"] is None
+
+
+def test_a_stop_the_feed_gave_is_end_by_and_no_stop_by_is_added():
+    h = first_seen(hist(("A", 1, "2026-10-25T10:00", "2026-10-25T10:00", None, "2026-10-25T10:20"),
+                        ("A", 0, "2026-10-25T12:00", "2026-10-25T10:00", None, "2026-10-25T21:30")), None, "2026-10-25T13:00")
+    [s] = replay.spill_intervals(h, {"status": 0}, NOW, [(T("2026-10-25T10:30"), T("2026-10-25T13:00"))])
+    assert (s["end_after"], s["end_by"], s["stop_by"]) == (T("2026-10-25T10:20"), T("2026-10-25T12:00"), None)
+    assert replay.last_known(s, NOW) == T("2026-10-25T12:00")
+
+
+def test_load_history_keeps_first_fetched_at_where_the_file_has_it(tmp_path):
+    h = hist(("A", 0, "2026-10-25T12:00", None, None, "2026-10-25T21:30"))
+    h.to_parquet(tmp_path / "old.parquet")
+    assert list(replay.load_history(tmp_path / "old.parquet").columns) == replay.HISTORY_COLUMNS
+    first_seen(h.assign(company="X"), "2026-10-25T12:10").to_parquet(tmp_path / "new.parquet")
+    got = replay.load_history(tmp_path / "new.parquet")
+    assert list(got.columns) == [*replay.HISTORY_COLUMNS, "first_fetched_at"]
+    assert got["first_fetched_at"].iloc[0] == T("2026-10-25T12:10")
 
 
 def test_write_replays_writes_beside_the_spot_files_changes_no_result_and_asks_nothing(tmp_path, monkeypatch):

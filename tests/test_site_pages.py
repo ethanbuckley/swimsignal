@@ -1067,6 +1067,38 @@ def test_the_sites_view_and_decision_record_rules():
         assert r.returncode == 0, r.stdout + r.stderr
 
 
+def test_the_event_day_pack_is_off_by_default_and_unlisted_when_on(tmp_path, monkeypatch):
+    # The event-day pack (event.js) is a prototype for the organiser interviews: written only with DIPCAST_EVENT_PACK=1,
+    # noindex, in no sitemap and linked from no page, so a swimmer never meets it.
+    bs = _build_site()
+    monkeypatch.delenv(bs.EVENT_PACK_ENV, raising=False)
+    off, on = tmp_path / "off", tmp_path / "on"
+    off.mkdir(); on.mkdir()
+    bs.write_pages(off, SPOTS, token="abcdefghij0123456789", root="https://example.org/swim/", day="2026-10-04")
+    assert not (off / "event.html").exists() and not (off / "event.js").exists()
+    monkeypatch.setenv(bs.EVENT_PACK_ENV, "1")
+    bs.write_pages(on, SPOTS, token="abcdefghij0123456789", root="https://example.org/swim/", day="2026-10-04")
+    page = (on / "event.html").read_text()
+    v = re.search(r'<script src="levels\.js\?v=([0-9a-f]{8})"></script>', page).group(1)
+    for f in bs.EVENT_SCRIPTS:   # every script at one version, and beside the page
+        assert f'<script src="{f}?v={v}"></script>' in page, f
+        assert (on / f).exists(), f
+    assert '<meta name="robots" content="noindex">' in page and "<title>Event day · SwimSignal</title>" in page
+    assert '<header class="top">' in page and 'class="site-foot"' in page and 'href="/' not in page
+    assert "event.html" not in (on / "sitemap.xml").read_text()
+    linked = [p.relative_to(on) for p in on.rglob("*.html") if p.name != "event.html" and "event.html" in p.read_text()]
+    assert not linked, linked
+    assert (off / "sitemap.xml").read_text() == (on / "sitemap.xml").read_text()
+    monkeypatch.setenv(bs.EVENT_PACK_ENV, "yes")   # only "1" turns it on
+    assert not bs.event_pack_on()
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node")
+def test_the_event_day_pack_rules():
+    r = subprocess.run(["node", "--test", str(ROOT / "tests" / "site_event.test.cjs")], capture_output=True, text=True, timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
 def test_every_spot_with_a_page_gets_a_sign_to_print_that_shows_no_level(tmp_path):
     import segno
     bs = _build_site()

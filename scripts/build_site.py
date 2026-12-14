@@ -3869,7 +3869,7 @@ def robots(root: str) -> str:
 
 def sitemap(root: str, spot_ids: list[str], day: str, extra: list[str] | None = None, overflow_ids: list[str] | None = None,
             water_ids: list[str] | None = None, river_ids: list[str] | None = None) -> str:
-    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []] + [f"{root}river/{i}/" for i in river_ids or []]
+    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []] + ([f"{root}river/"] if river_ids else []) + [f"{root}river/{i}/" for i in river_ids or []]
     body = "".join(f"<url><loc>{escape(u)}</loc><lastmod>{day}</lastmod></url>" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
 
@@ -4247,6 +4247,8 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_organisers(site, token, root)
     write_sites(site, token, root)
     write_record(site, token, root)
+    if event_pack_on():
+        write_event(site, token, root)   # unlisted, and only with the setting on
     write_moved(site)   # the pages folded into others on 8 December 2026: their addresses open the page that holds them
     write_lake_temperatures_page(site, token, root)   # measured lake temperatures (research): the viewer
     write_durations(site, token, root)   # the spill durations viewer, from the files written before the profiles
@@ -4460,7 +4462,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -4984,6 +4986,26 @@ def write_lab_paths(site: Path, net, ov) -> dict:
 
 def write_record(site: Path, token: str | None = None, root: str | None = None) -> str:
     return write_scripted_page(site, "record.html", RECORD_SCRIPTS, ("organisers.js", "printed.js", "brief.js", "record.js"), token, root)
+
+
+# The event-day pack, event.html#spot=<id>&day=YYYY-MM-DD&start=HH:MM: one venue on one event day for an organiser,
+# with a plain summary to email (event.js). A prototype for the organiser interviews (docs/MARKETS-2026-10.md §6a),
+# written only when DIPCAST_EVENT_PACK is "1". Unlisted: the page asks search engines to leave it out, the sitemap
+# does not list it and no page links to it, so nothing changes for swimmers. Not in the offline copy. It reads
+# spots.json, verification.json, since-last.json, data/research/local-samples.json, and for its venue
+# data/spot/<id>-replay.json and data/research/ecoli/<id>.json, all written by this build. preview/model.js is the
+# app's own (written with the preview), loaded for the water temperature's and the weather's words.
+EVENT_PACK_ENV = "DIPCAST_EVENT_PACK"
+EVENT_SCRIPTS = ("levels.js", "evidence.js", "organisers.js", "printed.js", "eatoday.js", "experience.js", "since.js", "plume.js",
+                 "record.js", "preview/model.js", "event.js")
+
+
+def event_pack_on() -> bool:
+    return os.environ.get(EVENT_PACK_ENV, "").strip() == "1"
+
+
+def write_event(site: Path, token: str | None = None, root: str | None = None) -> str:
+    return write_scripted_page(site, "event.html", EVENT_SCRIPTS, ("organisers.js", "printed.js", "since.js", "plume.js", "record.js", "event.js"), token, root)
 
 
 # Measured lake temperatures (docs/LAKE-TEMPERATURE-OBS-CONTRACT-v1.md): the Environment Agency's water temperature
@@ -6204,13 +6226,16 @@ NO_AREA = "Other spots"   # a spot with no area in spots.csv: last, so no group 
 
 def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Timestamp | None,
                       overflow_ids: set[str] | None = None) -> list[dict]:
-    """river/<slug>/index.html for every river with a listed place (src/dipcast/river_pages.py, docs/DESIGN.md "River
-    pages"), and river/index.json, each place's river page, for the place page's link. From what the build has already
-    written or holds: data/spots-lite.json (the places' levels, by levels.js in Node: river_pages.LEVELS_JS),
-    data/overflows.geojson (each overflow's live state), the river network and overflow table the forecast loaded, and
-    the poll history in the state (every spill of the last 48 hours; without it, each overflow's latest event). So it
-    makes no request, and a page-only build writes the same pages from the published data. Returns a row for each page
-    written; on any failure no river page is written, the build says why, and the site publishes without them."""
+    """river/<slug>/index.html for every river with a listed place or at least river_pages.MIN_OVERFLOWS monitored
+    overflows on it (src/dipcast/river_pages.py, docs/DESIGN.md "River pages" and "Every river"), river/index.html (the
+    rivers by region), river/index.json (each place's river page, for the place page's link), and a page that sends a
+    reader on from each first page's address whose river is now named otherwise (river_pages.moved). From what the build
+    has already written or holds: data/spots-lite.json (the places' levels, by levels.js in Node: river_pages.LEVELS_JS),
+    data/anypoint/ (the forecast along each river, by anypoint.js in Node: river_pages.ALONG_JS), data/overflows.geojson
+    (each overflow's live state), the river network and overflow table the forecast loaded, and the poll history in the
+    state (every spill of the last 48 hours; without it, each overflow's latest event). So it makes no request, and a
+    page-only build writes the same pages from the published data. Returns a row for each page written; on any failure
+    no river page is written, the build says why, and the site publishes without them."""
     from dipcast import river_pages as rp
     out = site / rp.FOLDER
     shutil.rmtree(out, ignore_errors=True)   # a river that loses its last listed place loses its page
@@ -6238,9 +6263,12 @@ def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Ti
             announce("river pages: no poll history in the state, so each overflow's latest spill alone is drawn")
         foot = re.search(r'<footer class="site-foot">.*?</footer>', (TEMPLATE.parent / "water.html").read_text(), re.S).group(0)
         rows = rp.build_pages(site, net, table, levels, now, set(overflow_ids or []), foot,
-                              wrap=lambda html, slug: with_counter(with_share_meta(html, f"{rp.FOLDER}/{slug}/", root), token),
-                              spills=spills, say=log.info)
+                              wrap=lambda html, path: with_counter(with_share_meta(html, path, root), token),
+                              spills=spills, anypoint=site, root=root, say=log.info)
         (out / "index.json").write_text(json.dumps(rp.index(rows), ensure_ascii=False, separators=(",", ":")))
+        for old, new in rp.moved(rows).items():   # a first page's address whose river is now named otherwise
+            (out / old).mkdir(parents=True, exist_ok=True)
+            (out / old / "index.html").write_text(moved_page(f"{root}{rp.FOLDER}/{new}/"))
     except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
         shutil.rmtree(out, ignore_errors=True)
         announce(f"river pages not written: {e}")
@@ -6266,11 +6294,13 @@ def every_spot_body(spots: list[dict], rivers: list[dict] | None = None) -> str:
         out.append(f'<h2 id="{area_slug(a)}">{escape(a)}</h2>')
         out.append('<ul class="spots">' + "".join(f'<li><a href="spot/{escape(str(s["id"]))}/">{escape(str(s["name"]))}</a></li>'
                                                    for s in rows) + '</ul>')
-    if rivers:
-        out.append('<h2 id="rivers">Rivers</h2><p>A page for each river with a listed place: every storm overflow on it and up '
-                   'the streams that feed it, which spilled in the last 48 hours, and where that water may be.</p>')
+    if rivers:   # the rivers with a listed place here; every river, by region, on river/ (river_pages.index_page)
+        placed = [r for r in rivers if r.get("places")]
+        out.append(f'<h2 id="rivers">Rivers</h2><p><a href="river/">Every river: {len(rivers)} rivers, by region</a>. '
+                   'Each page has the sewage spill risk along the river for the next five days, every storm overflow on it '
+                   'and up the streams that feed it, and which spilled in the last 48 hours. The rivers with a listed place:</p>')
         out.append('<ul class="spots">' + "".join(f'<li><a href="river/{escape(r["slug"])}/">{escape(r["title"])}</a></li>'
-                                                   for r in sorted(rivers, key=lambda r: r["title"].casefold())) + '</ul>')
+                                                   for r in sorted(placed, key=lambda r: r["title"].casefold())) + '</ul>')
     out.append('<p>A spot missing? <a href="feedback.html?type=spot">Ask for it to be added</a>.</p>')
     return "\n".join(out)
 
@@ -6549,6 +6579,11 @@ def build(refresh: bool = True) -> dict:
     n_typical = attach_typical_readings(results)   # the same export: typical readings where no daily figure is
     n_after_rain = attach_after_rain(results)   # past samples split by the rain before them, from a file: no request
     measured = attach_measured(results)   # lab results organisations sent, from samples/: not part of the level
+    from dipcast import group_samples   # river-testing groups' published results, data/group-samples/: not part of the level
+    groups = group_samples.attach_group_samples(results)
+    (SITE / "data" / "research").mkdir(parents=True, exist_ok=True)
+    (SITE / "data" / "research" / "group-samples.json").write_text(json.dumps({k: v for k, v in groups.items() if k != "warnings"},
+                                                                              ensure_ascii=False, separators=(",", ":")))
     n_classified = attach_classifications(results)
     water_body = attach_water_body(results)   # the EA's reasons for not reaching good status, from a file: no request
     upgrades = attach_upgrades(results)   # notes on announced upgrades, after the forecasts: the model never reads them
@@ -6660,6 +6695,8 @@ def build(refresh: bool = True) -> dict:
     health["openings"] = openings["openings"]
     health["warnings"] += openings["warnings"]
     health["measured"] = {"spots": measured["spots"], "samples": measured["samples"]}
+    health["group_samples"] = {"groups": len(groups["groups"]), "results": groups["results"], "places": len({m["spot_id"] for m in groups["matched"]}),
+                               "unmatched_points": sum(len(v) for v in groups["unmatched_by_river"].values()), "left_out": len(groups["warnings"])}
     health["warnings"] += measured["warnings"]
     for w in health["warnings"]:
         announce(w)

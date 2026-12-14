@@ -270,6 +270,12 @@ main.doc.wide p code { overflow-wrap: anywhere; }   /* a long path breaks on a 3
 <dt><code>wessex_river_samples.json</code></dt><dd>The whole export: what the samples may and may not say (<code>claim</code>), the credit and the changes SwimSignal made (<code>attribution</code>, <code>changes</code>), the source layer, the day its licence was read and each input's SHA-256 (<code>source</code>), and for each spot (<code>sites</code>) its sampling point, the point's distance from the spot in a straight line and along the river and which way (<code>straight_m</code>, <code>along_m</code>, <code>direction</code>), the placement checks, the counts by year, and every sample (<code>t</code> the time as published, <code>ecoli</code> per 100 ml, <code>q</code> <code>"&lt;"</code> or <code>"&gt;"</code> for the lab's limit, <code>over</code> over 900 or null where a limit leaves it unknown, <code>id</code> the layer's OBJECTID, <code>same_time</code> where two results share a time)</dd>
 </dl>
 </details>
+<p>River-testing groups' published E. coli and intestinal enterococci results, matched to the listed places they belong to (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/GROUP-SAMPLES-CONTRACT-v1.md">its contract, version 1</a>). Each group's results are in <a href="https://github.com/ethanbuckley/swimsignal/tree/main/data/group-samples">data/group-samples/</a> under the group's own licence; a place's page shows its latest ones, and its own file (<code>spot/&lt;id&gt;.json</code>, <code>group_samples</code>) holds them. Not Environment Agency samples, and not part of any level.</p>
+<details class="fold"><summary>Fields</summary>
+<dl class="fields">
+<dt><code>group-samples.json</code></dt><dd>Each group with its page, licence, credit and how many points and results it published (<code>groups</code>); each sampling point matched to a place, with its distance in metres from the place's pin (<code>matched</code>); and each point with no listed place on the same river within 1 km, by river, with its position, how many samples and their first and last dates (<code>unmatched_by_river</code>)</dd>
+</dl>
+</details>
 <p>Every research record SwimSignal keeps, from the project's research register (<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/RESEARCH-CATALOGUE-CONTRACT-v1.md">its contract, version 1</a>). Edited by hand; not data from a measurement.</p>
 <details class="fold"><summary>Fields</summary>
 <dl class="fields">

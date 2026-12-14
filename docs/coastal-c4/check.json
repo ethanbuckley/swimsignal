@@ -1,0 +1,42 @@
+{
+ "outfalls": 1048,
+ "skill_held_back": {
+  "squares": 276,
+  "median_r2": 0.943465,
+  "share_r2_over_0.7": 0.9384057971014492,
+  "share_r2_under_0.5": 0.010869565217391304
+ },
+ "paths": {
+  "separation": {
+   "6h": {
+    "median_km": 1.091791274618749,
+    "p75_km": 2.3291574323601383,
+    "n": 615
+   },
+   "12h": {
+    "median_km": 1.5123842615228076,
+    "p75_km": 2.8374179643999957,
+    "n": 615
+   },
+   "24h": {
+    "median_km": 2.9035422693849884,
+    "p75_km": 4.736731775914162,
+    "n": 615
+   },
+   "48h": {
+    "median_km": 4.974650203264432,
+    "p75_km": 7.366322735850792,
+    "n": 615
+   }
+  },
+  "ended_near_box_edge": 35,
+  "outfall_beach_pairs": {
+   "both_near": 703,
+   "tide_only_near": 126,
+   "model_only_near": 125,
+   "neither": 3936
+  },
+  "of_model_near_tide_also": 0.8490338164251208,
+  "of_tide_near_model_also": 0.8480096501809409
+ }
+}

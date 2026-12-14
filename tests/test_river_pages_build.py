@@ -85,7 +85,7 @@ def test_build_pages_writes_a_page_for_each_river_with_a_listed_place(tmp_path):
     table = rp.with_live(overflow_table()[lambda d: d["company"] != "Scottish Water"], rp.live_table(overflows_geojson()))
     said: list[str] = []
     rows = rp.build_pages(tmp_path, net, table, levels(), NOW, {"TST001"}, "<footer class=\"site-foot\"></footer>",
-                          wrap=lambda html, slug: html.replace("</title>", f"</title><!--{slug}-->"), say=said.append)
+                          wrap=lambda html, path: html.replace("</title>", f"</title><!--{path}-->"), say=said.append)
     assert [r["slug"] for r in rows] == ["river-test"]
     [r] = rows
     assert r["places"] == ["test-mill"], "the Scotland trial's place is left out"
@@ -93,7 +93,8 @@ def test_build_pages_writes_a_page_for_each_river_with_a_listed_place(tmp_path):
     assert r["into"] == "River Big" and r["km"] == pytest.approx(40.0)
     assert any("River Gone" in s and "not within" in s for s in said), "a place whose river is not drawn is said, not written"
     page = (tmp_path / "river" / "river-test" / "index.html").read_text()
-    assert "<!--river-test-->" in page, "every page goes through the build's wrapper"
+    assert "<!--river/river-test/-->" in page, "every page goes through the build's wrapper"
+    assert "<!--river/-->" in (tmp_path / "river" / "index.html").read_text(), "and so does the index of rivers"
     assert 'href="overflow/TST001/"' in page and 'href="overflow/TST002/"' not in page, "only overflows with a page are linked"
     assert "Test Beck" in page and "Mill Lane" in page
     assert rp.index(rows) == {"places": {"test-mill": ["river-test", "River Test"]}}
@@ -114,9 +115,14 @@ def test_the_build_writes_river_pages_from_its_own_files(tmp_path, monkeypatch):
     monkeypatch.setattr(bs, "_net", network)
     monkeypatch.setattr(bs, "_overflows", overflow_table)
     monkeypatch.setattr(bs.config, "state_read", lambda name: tmp_path / "no-state" / name)
+    monkeypatch.setattr(rp, "FIRST_SLUGS", {"river-test-first": "test-mill"})   # a first page's address, since renamed
     warned: list[str] = []
     monkeypatch.setattr(bs, "announce", warned.append)
     rows = bs.write_river_pages(site, "abcdef0123456789", "https://example.test/", NOW, {"TST001"})
+    first = (site / "river" / "river-test-first" / "index.html").read_text()
+    assert '<link rel="canonical" href="https://example.test/river/river-test/">' in first and 'content="noindex"' in first
+    index = (site / "river" / "index.html").read_text()
+    assert index.count('<link rel="canonical" href="https://example.test/river/">') == 1 and "abcdef0123456789" in index
     assert [r["slug"] for r in rows] == ["river-test"] and rows[0]["places"] == ["test-mill"]
     assert rows[0]["states"] == {"discharging": 1, "quiet": 1}, "Scottish Water's overflow is not on the page"
     assert not (site / "river" / "old-river").exists(), "a river with no listed place left loses its page"
@@ -166,7 +172,140 @@ def test_without_the_data_files_no_network_is_read(tmp_path, monkeypatch):
 def test_the_sitemap_and_every_spot_list_the_river_pages():
     xml = bs.sitemap("https://example.test/", ["test-mill"], "2026-12-14", river_ids=["river-test"])
     assert "<loc>https://example.test/river/river-test/</loc>" in xml
+    assert "<loc>https://example.test/river/</loc>" in xml, "the index of rivers"
     body = bs.every_spot_body([{"id": "test-mill", "name": "River Test at Mill Lane", "area": "Testshire"}],
-                              [{"slug": "river-test", "title": "River Test"}])
+                              [{"slug": "river-test", "title": "River Test", "places": ["test-mill"]},
+                               {"slug": "river-big", "title": "River Big", "places": []}])
     assert '<h2 id="rivers">Rivers</h2>' in body and '<a href="river/river-test/">River Test</a>' in body
+    assert '<a href="river/">Every river: 2 rivers, by region</a>' in body
+    assert 'href="river/river-big/"' not in body, "a river with no listed place is on the index of rivers, not here"
     assert "Rivers" not in bs.every_spot_body([{"id": "test-mill", "name": "River Test at Mill Lane", "area": "Testshire"}])
+
+
+def big_overflows(n: int) -> pd.DataFrame:
+    """n overflows on the River Big's lower link, B1, which has no listed place."""
+    return pd.DataFrame([dict(site_id=f"BIG{i:03d}", link_id="B1", frac=(i + 1) / (n + 1), company="Test Water",
+                              **ll(X + 30_000 * (i + 1) / (n + 1), 460_000)) for i in range(n)])
+
+
+@pytest.mark.parametrize("n,pages", [(4, ["river-test"]), (5, ["river-big", "river-test"])])
+def test_a_river_with_no_listed_place_has_a_page_from_five_overflows_on_it(tmp_path, n, pages):
+    net = network()
+    ov = pd.concat([overflow_table()[lambda d: d["company"] != "Scottish Water"], big_overflows(n)], ignore_index=True)
+    table = rp.with_live(ov, rp.live_table(overflows_geojson()) if n == 0 else
+                         pd.concat([rp.live_table(overflows_geojson()), rp.live_table({"features": [
+                             {"properties": dict(site_id=f"BIG{i:03d}", site_name=f"BIG {i}", company="Test Water", status=0,
+                                                 data_state="live", has_live=True)} for i in range(n)]})]))
+    rows = rp.build_pages(tmp_path, net, table, levels(), NOW, set(), "", wrap=lambda html, path: html)
+    assert sorted(r["slug"] for r in rows) == pages
+    big = [r for r in rows if r["slug"] == "river-big"]
+    if big:
+        assert big[0]["places"] == [] and big[0]["on_links"] == 5
+        assert big[0]["overflows"] == 5 + 2, "the Test's two overflows reach the Big too"
+        index = (tmp_path / "river" / "index.html").read_text()
+        assert '<a href="river/river-big/">River Big</a>' in index and '<a href="river/river-test/">River Test</a>' in index
+
+
+def test_the_forecast_along_the_river_is_drawn_from_the_builds_anypoint_files(tmp_path, monkeypatch):
+    """build_pages asks run_along (anypoint.js in Node) for each point on the stem and draws the five days."""
+    site = tmp_path / "site"
+    (site / "data" / "anypoint").mkdir(parents=True)
+    (site / "data" / "anypoint" / "overflow_days.json").write_text("{}")
+    asked = {}
+
+    def fake(where, points, today, now):
+        asked.update(where=where, today=today, n={k: len(v) for k, v in points.items()})
+        dates = ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"]
+        got = lambda p: ({"days": [{"date": d, "level": "no overflows"} for d in dates], "why": "no overflows"} if p[0] < 10
+                         else {"days": [{"date": d, "level": "very high" if p[0] < 20 else "low"} for d in dates]})
+        return {k: [got(p) for p in v] for k, v in points.items()}
+    monkeypatch.setattr(rp, "run_along", fake)
+    table = rp.with_live(overflow_table()[lambda d: d["company"] != "Scottish Water"], rp.live_table(overflows_geojson()))
+    rows = rp.build_pages(tmp_path / "out", network(), table, levels(), NOW, set(), "", wrap=lambda html, path: html, anypoint=site)
+    assert asked["where"] == site and asked["today"] == "2026-12-14"
+    assert asked["n"] == {"river-test": 20}, "a 40 km river: a point every 2 km"
+    [r] = rows
+    assert r["along"] == {"no overflows": 10.0, "very high": 10.0, "low": 20.0}
+    page = (tmp_path / "out" / "river" / "river-test" / "index.html").read_text()
+    assert "<b>Monday 14 December:</b> 20 km low risk, 10 km with no monitored overflow found upstream and 10 km very high risk." in page
+    assert page.count('class="fa fa-') == 2, "a wide drawing and a phone's"
+    assert "Top to 10 km" in page and "No overflow upstream" in page and "Very high risk" in page
+    assert '"@type":"RiverBodyOfWater"' in page and "very high" not in page.split("application/ld+json")[1].split("</script>")[0]
+
+
+def test_without_anypoint_files_the_pages_have_no_forecast_along_the_river(tmp_path):
+    said: list[str] = []
+    table = rp.with_live(overflow_table()[lambda d: d["company"] != "Scottish Water"], rp.live_table(overflows_geojson()))
+    rows = rp.build_pages(tmp_path, network(), table, levels(), NOW, set(), "", wrap=lambda html, path: html,
+                          anypoint=tmp_path / "nothing", say=said.append)
+    assert rows[0]["along"] is None
+    assert 'id="along"' not in (tmp_path / "river" / "river-test" / "index.html").read_text()
+    assert any("no forecast along the rivers" in s for s in said)
+
+
+def test_a_first_page_whose_river_is_renamed_sends_the_reader_on(tmp_path, monkeypatch):
+    monkeypatch.setattr(rp, "FIRST_SLUGS", {"river-test": "test-mill", "gone": "nowhere"})
+    rows = [{"slug": "river-test", "places": ["test-mill"]}, {"slug": "river-test-2", "places": []}]
+    assert rp.moved(rows) == {}, "a page still written, or a place no longer on any river, moves nowhere"
+    monkeypatch.setattr(rp, "FIRST_SLUGS", {"river-test-old": "test-mill"})
+    assert rp.moved(rows) == {"river-test-old": "river-test"}
+
+
+def net_of(links) -> RiverNetwork:
+    frame = gpd.GeoDataFrame(
+        [{"id": i, "flow_direction": "in direction", "form": f, "fictitious": False, "watercourse_name": n,
+          "watercourse_name_alternative": None, "start_node": s, "end_node": e, "geometry": LineString(xy)}
+         for i, n, f, s, e, xy in links], crs=27700)
+    return RiverNetwork(*RiverNetwork.oriented(frame), repairs={})
+
+
+@pytest.mark.parametrize("between,joined", [("Weir Reach", True), ("Long Canal", False)])
+def test_pieces_of_one_river_are_joined_across_a_reach_named_otherwise_but_never_by_a_canal(between, joined):
+    """The Thames below Woolwich Reach: a river named otherwise for 10 km (more than grow_river's 6 km) then the name
+    again. Through a canal it stays two rivers (the Kennet and Avon would join the two Avons)."""
+    net = net_of([("A1", "River Long", "inlandRiver", "a0", "a1", [(X, 500_000), (X, 480_000)]),
+                  ("W1", between, "canal" if "Canal" in between else "inlandRiver", "a1", "a2", [(X, 480_000), (X, 470_000)]),
+                  ("A2", "River Long", "tidalRiver", "a2", "a3", [(X, 470_000), (X, 465_000)])])
+    eidx, names = rp.edge_index(net), rp._names(net)
+    parts = [("River Long", rp.grow_river(net, eidx, names, rp.river_component(net, eidx, names, lid))) for lid in ("A1", "A2")]
+    assert all(len(c) == 1 for _, c in parts), "beyond grow_river's reach"
+    out = rp.join_pieces(net, eidx, names, parts)
+    assert len(out) == (1 if joined else 2)
+    if joined:
+        stem = rp.main_stem(net, eidx, names, out[0][1], "River Long")
+        assert stem.links == ["A1", "W1", "A2"] and stem.length_km == pytest.approx(35.0) and stem.tidal_from_km == pytest.approx(30.0)
+
+
+def test_the_main_stem_follows_the_river_not_the_most_network():
+    """At a fork the stem takes the arm with most of the river itself above it: here a big other river (the Wye into the
+    Severn's estuary) carries more network than the river's own arm, and is not followed."""
+    net = net_of([("S1", "River Long", "inlandRiver", "s0", "s1", [(X, 500_000), (X, 470_000)]),
+                  ("E1", "River Long", "tidalRiver", "s1", "s2", [(X, 470_000), (X, 460_000)]),
+                  ("Y0", "River Wide", "inlandRiver", "y0", "y1", [(X + 90_000, 470_000), (X + 1000, 470_000)]),
+                  ("Y1", "River Long", "inlandRiver", "y1", "s1", [(X + 1000, 470_000), (X, 470_000)])])
+    eidx, names = rp.edge_index(net), rp._names(net)
+    comp = rp.river_component(net, eidx, names, "E1")
+    assert comp == {"S1", "E1", "Y1"}
+    stem = rp.main_stem(net, eidx, names, comp, "River Long")
+    assert stem.links == ["S1", "E1"], "30 km of its own above, not 1 km of its own and 89 km of another river"
+
+
+def test_two_rivers_of_one_name_are_told_apart_by_the_city_or_town_on_them():
+    cities = [["Bristol", 51.45, -2.6], ["Bath", 51.38, -2.36], ["Salisbury", 51.07, -1.8]]
+    towns = [["Chippenham", 51.46, -2.12], ["Cas-Gwent", 51.64, -2.68], ["Chepstow", 51.64, -2.68], ["Ringwood", 50.85, -1.79]]
+    bristol_avon = [(-2.1, 51.46), (-2.36, 51.38), (-2.6, 51.45), (-2.69, 51.49)]
+    assert rp.place_name((cities, towns), bristol_avon) == "Bristol", "of two cities on it, the one nearest its end"
+    assert rp.place_name((cities, towns), [(-1.8, 51.2), (-1.79, 50.85), (-1.78, 50.75)]) == "Ringwood", (
+        "no city within 3 km: the town on it nearest its middle")
+    assert rp.place_name((cities, towns), [(-2.7, 51.7), (-2.68, 51.64), (-2.67, 51.6)]) == "Chepstow", "the English of a Welsh pair"
+    assert rp.place_name((cities, towns), [(-3.3, 54.4), (-3.3, 54.38)]) == "near Chepstow", "none on it: near the nearest"
+    a, b = rp.Stem("River Avon", [], {}, 1.0, set(), None, near="Bristol"), rp.Stem("River Avon", [], {}, 1.0, set(), None, near="Salisbury")
+    c = rp.Stem("River Lark", [], {}, 1.0, set(), None)
+    rp.qualify([a, b, c])
+    assert [s.title for s in (a, b, c)] == ["River Avon (Bristol)", "River Avon (Salisbury)", "River Lark"]
+
+
+def test_page_titles_carry_what_a_swimmer_searches_for():
+    assert rp.page_title("River Wharfe") == "River Wharfe: sewage spill risk for swimming"
+    long = rp.page_title("River Great Ouse (King's Lynn and the Long Name)")
+    assert long == "River Great Ouse (King's Lynn and the Long Name): sewage spills"
