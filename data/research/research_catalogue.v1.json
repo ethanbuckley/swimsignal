@@ -1515,6 +1515,13 @@
    "branch": "claude/winter-samples-inventory",
    "branch_exists": true,
    "date": "2026-12-14"
+  },
+  "971": {
+   "n": 971,
+   "state": "open",
+   "branch": "claude/lake-temp-l4-sat",
+   "branch_exists": true,
+   "date": "2026-12-14"
   }
  },
  "entries": [
@@ -5068,7 +5075,7 @@
    "scope": "Landsat 8 and 9 Collection 2 surface temperature through Microsoft Planetary Computer, the median of clear water pixels at least 100 m inside the WFD outline, against EA lake readings (May-September 2013-26, October-April 2020-23) on the same day. Development evidence: the EA readings were seen by earlier lake work, though nothing was fitted to them. Clear days only; lakes from about 0.12 km².",
    "stage": "development",
    "stage_note": "Nothing on the site changed. No listed lake place had a clear reading within 14 days on 14 December 2026. Keeping a line fresh would cost about 94 requests and 1.6 MB a run, in the site build or a Mac job; nothing is set up.",
-   "next": "L4-sat, by 31 January 2027: the lake estimate corrected by the newest clear satellite reading available at issue time, stated first and scored with #936's conditions, sized before any fetch. The observation line comes back only if a corrected reading passes or more lake-days take the raw reading past the gate and the bar, then with Ethan's wording behind a switch.",
+   "next": "L4-sat was built and scored on 14 December 2026 (#971) and does not pass. The observation line comes back only if more lake-days take the raw reading past the gate and the bar, then with Ethan's wording behind a switch.",
    "records": [
     {
      "doc": "docs/LAKE-SATELLITE-TEMP-2026-12.md",
@@ -5076,7 +5083,34 @@
     }
    ],
    "prs": [
-    964
+    964,
+    971
+   ]
+  },
+  {
+   "id": "lake-temp-l4-sat",
+   "title": "Lake water temperature L4-sat: the estimate corrected by the newest satellite reading available on the day",
+   "section": "negative",
+   "project": "LAKE-TEMP",
+   "topics": [
+    "temperature",
+    "lakes",
+    "satellite"
+   ],
+   "verdict": "Does not pass. Where a Landsat reading was available (from 12 days after the image, up to 60 days old), the corrected estimate's RMSE was 1.53 °C against the live estimate's 1.58 on 1,863 rows at 91 lakes, 2015-26: a difference of −0.048 (interval −0.113 to +0.019), where the bar needed an upper end of −0.05. 9 in 10 within 2.4 °C (upper end 2.9) and the 2023-26 guard passed. The fits trusted a tenth of the satellite gap. Exploratory: with no catalogue delay at all it still fell short, because the satellite gap's link to the estimate's error fades within days.",
+   "scope": "EA lake readings May-September 2013-26 (#959's rows), Landsat 8 and 9 surface temperature through Planetary Computer with #964's reading rule, a fixed 12-day availability delay (the history has no true publication dates), forward-chained fits, two-way intervals by lake and ISO week. Development evidence on seen data. Says nothing about winter lakes or lakes under about 0.12 km².",
+   "stage": "archived",
+   "stage_note": "Nothing on the site changed; lake pages keep today's provisional estimate, with no days ahead. Nothing is frozen for 2027.",
+   "reopen_when": "A structure that passes on these rows with no delay first (this rule does not), and a lake surface reading usable within a few days of the image.",
+   "next": "If Ethan wants it, by 30 April 2027: a prospective May-September 2027 shadow read of the frozen rule at the linked lakes, the only group where it looked better (picked after looking). It needs a daily Landsat read, about 94 requests a run, in the site build or a Mac job.",
+   "records": [
+    {
+     "doc": "docs/WATER-TEMP-LAKES-L4-SAT-2026-12.md",
+     "quote": "**Condition 1 fails; conditions 2 and 3 pass.** Development evidence on seen data. Output:"
+    }
+   ],
+   "prs": [
+    971
    ]
   }
  ],
