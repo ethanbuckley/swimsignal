@@ -64,7 +64,7 @@ test('what is kept in this browser and what is sent', async () => {
   let sent;
   await L.sendSuits('https://w.example/', { toJSON: () => ({ endpoint: 'E' }) }, [{ spot: 'a', ...p }], async (url, init) => { sent = [url, JSON.parse(init.body)]; return { ok: true }; });
   assert.deepEqual(sent, ['https://w.example/subscribe', { subscription: { endpoint: 'E' }, suits: [{ spot: 'a', ...p }] }]);
-  await assert.rejects(L.sendSuits('https://w.example/', { toJSON: () => ({}) }, [], async () => ({ ok: false, status: 400, text: async () => 'max must be low or moderate' })), /max must be low or moderate/);
+  await assert.rejects(L.sendSuits('https://w.example/', { toJSON: () => ({}) }, [], async () => ({ ok: false, status: 400, text: async () => 'max must be low risk or moderate risk' })), /max must be low risk or moderate risk/);
   const root = { querySelector: sel => ({ '[data-suit-pick="max"]': { value: 'moderate' }, '[data-suit-pick="days"]': { value: 'weekday' }, '[data-suit-pick="time"]': { value: 'evening' } })[sel] || null };
   assert.deepEqual(L.suitPicked(root), { max: 'moderate', min_c: 0, days: 'weekday', time: 'evening' });
 });

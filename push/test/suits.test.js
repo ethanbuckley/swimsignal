@@ -32,7 +32,7 @@ test('what a page may send: one set of choices a place, from the fixed lists', (
   assert.throws(() => cleanSuits('a'), /suits must be an array/);
   assert.throws(() => cleanSuits([pick('a'), pick('a')]), /the same place twice/);
   assert.throws(() => cleanSuits([pick('a b')]), /bad spot id/);
-  assert.throws(() => cleanSuits([pick('a', { max: 'high' })]), /max must be low or moderate/);
+  assert.throws(() => cleanSuits([pick('a', { max: 'high' })]), /max must be low risk or moderate risk/);
   assert.throws(() => cleanSuits([pick('a', { min_c: 11 })]), /min_c must be one of/);
   assert.throws(() => cleanSuits([pick('a', { days: 'saturday' })]), /days must be/);
   assert.throws(() => cleanSuits([pick('a', { time: 'night' })]), /time must be/);
@@ -171,7 +171,7 @@ test('the choices are kept beside the saved spots, in the record and its metadat
   assert.deepEqual([r.spots, r.suits.length], [[], 1], 'a record with choices left is kept');
   await t.post('ann', { suits: [] });
   assert.equal(await t.record('ann'), null, 'nothing left: deleted');
-  assert.equal(await (await t.post('bob', { suits: [pick('a', { max: 'high' })] })).text(), 'max must be low or moderate');
+  assert.equal(await (await t.post('bob', { suits: [pick('a', { max: 'high' })] })).text(), 'max must be low risk or moderate risk');
 });
 
 test('one message when a coming day matches, then nothing more that day; the next day only days not named before', async () => {

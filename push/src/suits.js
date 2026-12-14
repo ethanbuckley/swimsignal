@@ -47,7 +47,7 @@ export function cleanSuits(list) {
   check(list.length <= MAX_SUITS, `at most ${MAX_SUITS} places with days that suit you`);
   const out = list.map((p) => {
     check(isObject(p) && typeof p.spot === 'string' && SPOT_ID.test(p.spot), 'bad spot id in suits');
-    check(LEVELS.includes(p.max), 'max must be low or moderate');
+    check(LEVELS.includes(p.max), 'max must be low risk or moderate risk');
     check(WATER_C.includes(p.min_c), `min_c must be one of ${WATER_C.join(', ')}`);
     check(DAYS.includes(p.days), 'days must be any, weekend or weekday');
     check(TIMES.includes(p.time), 'time must be any, morning or evening');
