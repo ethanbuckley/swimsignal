@@ -90,41 +90,59 @@ helps when the reading arrives in time. It is labelled not issue-time.
 
 ## The shadow log
 
-A step in the site build, behind `DIPCAST_LAKE_SAT_SHADOW=1` (off), on UK dates 1 May to 30 September, once a UK day:
+`scripts/lake_sat_shadow.py`, a step in the site build behind `DIPCAST_LAKE_SAT_SHADOW=1` (off). It runs once a UK
+day, 1 May to 30 September, at the first build at or after 06:00. It writes four tables in the state database
+(`state/dipcast.duckdb`), which the build already keeps and publishes to the `state` release. Rows are only added.
 
 1. **Catalogue.** Search the Landsat 8 and 9 Level-2 scenes of the last 30 days over the 150 lakes (Planetary
-   Computer, anonymous, 1 or 2 requests). Every scene not seen before is added to `lake_sat_scenes_v1.parquet` with its
-   image time and the time it was first seen: the issue-time availability, and the summer delays.
-2. **Read.** Each scene first seen today whose image is at most 5 days old is read for every shadow lake its footprint
-   holds, with #964's code unchanged. Each scene and lake pair is read once.
-3. **Issue.** For each lake with a clear reading 0 to 5 days old: one Open-Meteo request for all such lakes (the
-   build's forecast endpoint and variables, 40 past days so the 30-day air to the image day is there, booked in the
-   build's daily allowance; 40 days cost Open-Meteo's count the same as 31). live(d), live(a), x, the candidate, both
-   shown, the reading, its scene and first-seen time, and the candidate file's sha256 are added to
-   `lake_sat_shadow_v1.parquet` with the issue time. Never rewritten, only added to.
-4. **Fallback and failures.** No fresh reading: no row, and the page and estimate are untouched either way (the
-   shadow publishes nothing). A cap, a 429, a server error or a missing air series stops that day's step with one
-   warning in the build's health; it never stops a build.
+   Computer, anonymous; 1 request, 48 KB in a real run on 14 December). Every scene not seen before goes into
+   `lake_sat_scenes_v1` with its image time and the time the log first saw it. Those times give the summer delays.
+2. **Read.** Each scene and lake pair not read before, whose image is 0 to 5 days old and whose footprint holds the
+   whole outline, is read with #964's code unchanged (`lake_sat_reads_v1`, with the time of the read). A scene at
+   full cloud or without a grid is skipped, as in #964.
+3. **Issue.** At each lake with a clear reading 0 to 5 days old, from 1 May, read by the log before now: one
+   Open-Meteo request for all such lakes. It uses the build's forecast endpoint and variables, with 40 past days so
+   the 30 days of air to the image day are there, booked in the build's daily allowance as `lake_sat_shadow`.
+   live(d) and live(a) come from the live lake estimate's own code before rounding, at the Open-Meteo cell of a point
+   inside the lake, with the cell's elevation, as the build does for a lake place. The row in
+   `shadow_lake_sat_fresh_v1` holds live(d), live(a), x, the candidate, both shown, the reading, its scene, when the
+   scene was first seen and read, the candidate file's and the model file's sha256, and the issue time.
+4. **Days.** One row in `lake_sat_days_v1` for each attempt: counts, requests, any stop or failure.
+5. **Failures.** No fresh reading: no row. The page and the estimate are untouched either way: the shadow publishes
+   nothing. A cap, a 429 or a server error stops the reads and keeps what was read. A failed air request is recorded,
+   and the day is tried again at a later build, three times at most. Nothing here can stop a build.
 
-**Size.** In summer about 4 new scenes a day, each about 30 requests for the lakes it holds: about 130 requests and
-2 MB a day, 20,000 requests and 350 MB a season (inferred from #964's 17 KB a request and #971's reads). Open-Meteo: 0
-to 10 location calls a day. Caps: 2,000 requests and 100 MB a day on a ledger a day.
+**Available at issue** is checked as "read by the log before the issue". That can only be later than the catalogue
+time, so it never lets in a reading the live site couldn't have had.
+
+**Size.** About 3.5 scenes a day reach the catalogue over England in summer, and about a quarter of them within 5 days
+(#964's delays), so about one scene a day is read, at about 30 lakes. At #964's 1.7 requests a lake that is about 50
+requests and 1 MB a day (inferred, not measured). Caps: 2,000 requests and 100 MB a day, on a ledger a day.
+Open-Meteo: 0 to 10 location calls a day.
 
 ## What Ethan does, before 1 May 2027
 
 1. In `.github/workflows/site.yml`, add `DIPCAST_LAKE_SAT_SHADOW: ${{ vars.DIPCAST_LAKE_SAT_SHADOW }}` to the build
-   step's env, and add `state/lake_sat_shadow_v1.parquet` and `state/lake_sat_scenes_v1.parquet` to the state files
-   the publish step copies to the release (the loop over optional files). Claude cannot push workflow files.
+   step's env. Claude cannot push workflow files. Nothing else is needed: the tables live in the state database the
+   publish step already copies.
 2. Set the repository variable `DIPCAST_LAKE_SAT_SHADOW` to `1`.
 
-You will know it worked when a build's health shows `lake_sat_shadow` with `"on": true` and, from 1 May, a scene
-count. Rollback: delete the variable.
+You will know it worked when a build's health shows `lake_sat_shadow` with `"on": true`. Before 1 May it says "out of
+season"; from 1 May it shows a scene count each day. Rollback: delete the variable. The counts at any time:
+`python scripts/lake_sat_shadow.py counts --db state/dipcast.duckdb`.
 
 ## Read
 
 **Owner:** LAKE-TEMP. **First read: 31 January 2028**, counts, the summer delays and the secondary readout; the verdict
-only if the gate is reached. The scorer is `scripts/lake_sat_shadow.py` (`judge`), fixed with this statement.
+only if the gate is reached. The scorer is `judge` in `scripts/lake_sat_shadow.py`, fixed with the shadow code.
 
 ## Run log
 
 1. 15 December 2026: this statement and the two frozen files, before any shadow code or 2027 row.
+2. 15 December 2026: the shadow code and its scorer. Changes to this statement's shadow section, none to the
+   candidate, the rows or the pass rule: the tables went into the state database in place of two parquet files, so
+   Ethan's step is the switch line alone. "Available at issue" is checked as read by the log before the issue. A failed
+   air request is tried again, three times a day at most. The delay report counts only scenes imaged after the log's
+   first search. A real run into a scratch database (season gate opened for the test) searched 52 scenes in 1
+   request, read none (none was 5 days old when first seen), and the air request returned 42 days of hours at the
+   cell. The model file was the pinned one. The shared inputs' hashes matched before and after.
