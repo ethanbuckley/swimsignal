@@ -52,7 +52,8 @@ test('ten of the eleven actions, each a name the Worker takes; the spill feed ha
   // A swim kept (keptswim) waits behind its switch until the Worker takes the name; then it is one of them.
   const waiting = used.filter(c => !EVENTS.includes(c));
   assert.deepEqual(waiting, KEPT_ON ? [] : ['keptswim'], 'a name the Worker does not take is sent only behind a switch that is off');
-  assert.deepEqual(used.filter(c => EVENTS.includes(c)), EVENTS.filter(e => e !== 'feed').sort());
+  // embed: sent by the card on other sites (embed.js), never by the app.
+  assert.deepEqual(used.filter(c => EVENTS.includes(c)), EVENTS.filter(e => e !== 'feed' && e !== 'embed').sort());
   assert.deepEqual(calls.filter(c => c === 'alerts').length, 2);   // in the browser, and by email
 });
 

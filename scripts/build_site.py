@@ -459,6 +459,28 @@ ACTIONS_SWAPS = [
 ]
 
 
+# Counting the forecast card on other sites (embed.html, embed.js countShown): one count, with the place's id, each time
+# a card is shown on another website. Off unless DIPCAST_EMBED_COUNT is "1" and the action counter is on: it needs the
+# Worker to accept "embed" (actions/src/index.js, deployed after this change) and Ethan's word on the privacy notice's
+# added sentences (EMBED_PRIVACY). With it on, embed.html gets the counter's address. The card is not one of the things
+# "done on" the site, so the notice's count of actions is left as it is (it moves with other switches, such as the kept
+# swim's, actions/patches/count-kept-swims.patch): the card gets sentences of its own, anchored on words no switch changes.
+EMBED_COUNT_ENV = "DIPCAST_EMBED_COUNT"
+EMBED_PRIVACY = [
+    (" When you do one, your browser sends", " SwimSignal also counts how often its forecast card is shown on another "
+     "website (the card a club or a centre can put on its own pages), with which spot; the card sends that itself, never "
+     "the rest of the page it is on, and holds nothing about that page. When you do one, your browser sends"),
+    ("or if your browser sends Global Privacy Control or Do Not Track.</p>", "or if your browser sends Global Privacy Control or "
+     "Do Not Track. Browsers keep a card on another website apart from this one, so there only Global Privacy Control and "
+     "Do Not Track are sure to stop the card's count.</p>"),
+]
+EMBED_SHORT = ("(see Action counts).", "(see Action counts), and so are SwimSignal's forecast cards shown on other websites.")
+
+
+def embed_count_on() -> bool:
+    return os.environ.get(EMBED_COUNT_ENV, "").strip() == "1"
+
+
 def actions_url() -> str | None:
     url = os.environ.get(ACTIONS_URL_ENV, "").strip()
     if not url:
@@ -484,8 +506,18 @@ def with_actions(html: str, name: str, url: str | None) -> str:
         swapped = [a for a, _ in ACTIONS_SWAPS if a in html]
         if len(swapped) != 1:
             raise ValueError("privacy.html: the short version's analytics sentence no longer matches ACTIONS_SWAPS")
-        html = html.replace(swapped[0], dict(ACTIONS_SWAPS)[swapped[0]], 1)
-        html = html.replace("<h2>The server version</h2>", ACTIONS_PRIVACY + "<h2>The server version</h2>", 1)
+        said = dict(ACTIONS_SWAPS)[swapped[0]]
+        section = ACTIONS_PRIVACY
+        if embed_count_on():   # the card on other sites is counted too (EMBED_PRIVACY)
+            if EMBED_SHORT[0] not in said:
+                raise ValueError("ACTIONS_SWAPS has lost '(see Action counts).', which EMBED_SHORT extends")
+            said = said.replace(*EMBED_SHORT, 1)
+            for a, b in EMBED_PRIVACY:
+                if a not in section:
+                    raise ValueError(f"ACTIONS_PRIVACY has lost {a!r}, which EMBED_PRIVACY changes")
+                section = section.replace(a, b, 1)
+        html = html.replace(swapped[0], said, 1)
+        html = html.replace("<h2>The server version</h2>", section + "<h2>The server version</h2>", 1)
         return privacy_updated(html, "action counts")
     return html
 
@@ -3960,7 +3992,7 @@ def robots(root: str) -> str:
 
 def sitemap(root: str, spot_ids: list[str], day: str, extra: list[str] | None = None, overflow_ids: list[str] | None = None,
             water_ids: list[str] | None = None, river_ids: list[str] | None = None) -> str:
-    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []] + ([f"{root}river/"] if river_ids else []) + [f"{root}river/{i}/" for i in river_ids or []]
+    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}widget.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []] + ([f"{root}river/"] if river_ids else []) + [f"{root}river/{i}/" for i in river_ids or []]
     body = "".join(f"<url><loc>{escape(u)}</loc><lastmod>{day}</lastmod></url>" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
 
@@ -4337,7 +4369,8 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_rise_history(site)   # data/research/river_rise_history.json, before the data page lists data/research/
     write_data_page(site, token, root)   # lists what is in data/, so build() writes the data files first
     write_quality_page(site, overflows, generated, token, root=root)
-    write_embed(site)
+    write_embed(site, actions)
+    write_widget(site, token, root)   # "Put SwimSignal on your website": the place picker, preview and code for the card
     write_organisers(site, token, root)
     write_sites(site, token, root)
     write_record(site, token, root)
@@ -4612,18 +4645,21 @@ def write_data_page(site: Path, token: str | None = None, root: str | None = Non
 
 
 # The embed, embed.html?spot=<id>: one spot's card for a club's or a council's page (embed.js says
-# what is on it). Its two scripts are asked for at ?v=<a hash of both>, so that a card and its level
+# what is on it). Its scripts are asked for at ?v=<a hash of them>, so that a card and its level
 # rules come from one build, as the app's do (VERSIONED_SCRIPTS). It has no page-view counter: inside
 # another site's page it could not see a visitor's choice not to be counted, which is kept on this one.
+# It may count itself being shown, by the action counter's own rules (embed_count_on, off unless switched on).
 EMBED = TEMPLATE.parent / "embed.html"
-EMBED_SCRIPTS = ('<script src="levels.js"></script>', '<script src="eatoday.js"></script>', '<script src="embed.js"></script>')   # eatoday.js: official advice
+EMBED_FILES = ("levels.js", "eatoday.js", "preview/model.js", "embed.js")   # eatoday.js: official advice; model.js: the water temperature's words
+EMBED_SCRIPTS = tuple(f'<script src="{f}"></script>' for f in EMBED_FILES)
 
 
-def write_embed(site: Path) -> str:
-    """embed.html and embed.js beside the app (which has levels.js, page.css and the fonts). Returns
-    the scripts' version."""
+def write_embed(site: Path, actions: str | None = None) -> str:
+    """embed.html and embed.js beside the app (which has levels.js, page.css, the fonts and preview/model.js).
+    actions: the action counter's address, put in the card's head only with embed_count_on(). Returns the scripts'
+    version."""
     h = hashlib.sha256()
-    for f in ("levels.js", "eatoday.js", "embed.js"):
+    for f in EMBED_FILES:
         h.update((TEMPLATE.parent / f).read_bytes())
     v = h.hexdigest()[:8]
     page = EMBED.read_text()
@@ -4631,6 +4667,8 @@ def write_embed(site: Path) -> str:
         if tag not in page:
             raise ValueError(f"embed.html has lost {tag}, which the build versions")
         page = page.replace(tag, tag.replace('.js"', f'.js?v={v}"'), 1)
+    if actions and embed_count_on():
+        page = page.replace("</head>", ACTIONS_META.format(url=escape(actions)) + "</head>", 1)
     shutil.copy(TEMPLATE.parent / "embed.js", site / "embed.js")
     (site / "embed.html").write_text(page)
     return v
@@ -4645,6 +4683,7 @@ def write_embed(site: Path) -> str:
 # copy larger. A sign asks search engines to leave it out, and the sitemap lists only the organisers' page.
 ORGANISERS = TEMPLATE.parent / "organisers.html"
 REWRITES += [('href="/organisers.html"', 'href="organisers.html"')]   # About links it
+REWRITES += [('href="/widget.html"', 'href="widget.html"')]   # About and For organisations link it
 REWRITES += [('href="/privacy#tips"', 'href="privacy.html#tips"')]   # the support page links it
 # The organisers' page loads lists.js and sites.js too, for "Make a sites link" (sites.js, maker).
 ORGANISERS_SCRIPTS = ("levels.js", "lists.js", "eatoday.js", "spotdate.js", "organisers.js", "sites.js")   # eatoday.js: official advice; spotdate.js: the calendar file and date alerts
@@ -4670,6 +4709,16 @@ def write_scripted_page(site: Path, name: str, scripts: tuple[str, ...], own: tu
         shutil.copy(TEMPLATE.parent / f, site / f)
     (site / name).write_text(with_counter(with_share_meta(page, name, root or site_url()), token))
     return v
+
+
+# "Put SwimSignal on your website", widget.html: a prose page where a club, a centre or an event picks a place, sees the
+# card as it will look (in an iframe with &preview, so the builder's own preview is never counted) and copies the code
+# (widget.js). It reads spots-lite.json, which the card itself reads. In the sitemap; not in the offline copy.
+WIDGET_SCRIPTS = ("widget.js",)
+
+
+def write_widget(site: Path, token: str | None = None, root: str | None = None) -> str:
+    return write_scripted_page(site, "widget.html", WIDGET_SCRIPTS, WIDGET_SCRIPTS, token, root)
 
 
 def write_organisers(site: Path, token: str | None = None, root: str | None = None) -> str:
