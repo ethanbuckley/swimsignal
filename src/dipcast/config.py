@@ -153,6 +153,11 @@ OWN_RECORD_SETTING = os.environ.get("DIPCAST_OWN_RECORD", "").strip()
 # out-of-season rule. While it is off no forecast, file or page differs.
 RIVER_WINTER_LINE = os.environ.get("DIPCAST_RIVER_WINTER_LINE", "") == "1"
 
+# A dated satellite reading of a lake's surface on lake places (build_site.attach_lake_sat,
+# docs/LAKE-SAT-READING-2026-12.md): an observation beside the estimate, never part of it. Off unless
+# DIPCAST_LAKE_SAT=1; Ethan decides whether to set it. Off, the build reads nothing from Landsat and no page differs.
+LAKE_SAT = os.environ.get("DIPCAST_LAKE_SAT", "") == "1"
+
 # C1, the summer river water temperature less the EA point's own past error, at the river spots that are that EA point
 # (water_temp_c1.py, docs/WATER-TEMP-SUMMER-2026-12.md). On since 12 December 2026, Ethan's decision ("yep switch it
 # on"); it moves only May to September figures. DIPCAST_WATER_TEMP_C1=0 turns it off, and then no estimate, file or

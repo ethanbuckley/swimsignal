@@ -200,7 +200,7 @@ and around the clock. "Ethan" lists only what nobody else can do.
 
 - **A swimmer sees,** if it passes and Ethan wants it: a band on winter days, as in summer.
 - **Evidence needed:** a winter refit, frozen on the read half of past winters, scored once on the sealed reserve's
-  rows at points with overflows upstream (about 1,540 rows, odd winters 2013-23). The reserve was kept for exactly this
+  rows at points with overflows upstream (2,561 rows at 41 points, odd winters 2013-23; corrected 14 Dec 2026 from "about 1,540", which took the 1,028 rows at no-overflow points out of a set they were never in; [statement](RIVER-WINTER-SIZE-STATEMENT-2026-12.md)). The reserve was kept for exactly this
   kind of change. The limit is stated in advance: EA monitoring points read higher than bathing waters (in the winter
   read, production's mean chance was 35.5% where 48.3% of results were over 900), so a size calibrated there may not
   hold at a swim spot.

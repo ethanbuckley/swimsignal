@@ -1250,3 +1250,10 @@ button.sec-h:focus-visible { outline: 0; } button.sec-h:focus-visible::before { 
 .rs-table .lv-low .rs-mark { background: var(--low); } .rs-table .lv-moderate .rs-mark { background: var(--moderate); } .rs-table .lv-high .rs-mark { background: var(--high); }
 .rs-table .lv-veryhigh .rs-mark { background: var(--veryhigh); } .rs-table .lv-clear .rs-mark { background: var(--clear); }
 .riverdays .sec-said .fig small, .riverdays .fig small { display: block; margin: 4px 0 0; }
+/* Days that suit you on a saved place (lists.js suitAlert; app.js mountSuits): the place's other alert's line and
+   hairline, the plan's menus for the choices, one a row (two a row cut "Evenings, sunset 6 pm or later" to "Evenings, su"
+   at 320 px), two buttons side by side that wrap when they do not fit. */
+.suit-line .suit-h { margin: 0; font-size: var(--fs-note); font-weight: 600; color: var(--ink); }
+.suit-line .suit-picks { margin-top: 8px; grid-template-columns: minmax(0, 1fr); }
+.suit-line .suit-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.suit-line .suit-do .btn { width: auto; flex: 1 1 auto; white-space: nowrap; }
