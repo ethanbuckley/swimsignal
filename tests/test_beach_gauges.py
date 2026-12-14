@@ -204,7 +204,7 @@ def test_no_reading_anywhere_says_no_reading_and_shows_no_figure():
     t = page()
     assert '<span class="fig words">No reading</span>' in t and "No recent readings" in text(t) and "not a reading of no rain" in text(t)
     assert "data-until" not in t and "<script>" not in t
-    assert "no reading in the last 3 days" in text(t) and "no reading since 16:00 on Mon 14 Dec" in text(t)
+    assert "no reading in the last 4 days" in text(t) and "no reading since 16:00 on Mon 14 Dec" in text(t)
     assert not re.search(r"\b0(\.0)?&nbsp;mm", t)
 
 

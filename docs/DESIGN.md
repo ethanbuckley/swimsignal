@@ -7953,3 +7953,27 @@ Record and request sizing: [BEACH-GAUGES-2026-12](BEACH-GAUGES-2026-12.md). Code
 - **England only** (**new**): the EA's gauges. Welsh, Scottish and Irish beaches keep the Rain tile alone.
 - **Credit** in the sheet, in Sources and in Terms' data credits: the EA's real-time data API (Beta), Open Government
   Licence v3.0, and the Hydrology API for the gauge names (**already decided**: credits in Sources, 11 December).
+
+## Today's rain against usual on an English beach's page (14 December 2026)
+
+Step 8 of [AMBITION-APP-2026-12](AMBITION-APP-2026-12.md). Built behind `DIPCAST_BEACH_RAIN_WORD`, off; nothing here
+shows until Ethan switches it on. Record: [BEACH-RAIN-WORD-2026-12](BEACH-RAIN-WORD-2026-12.md). Code:
+`src/dipcast/beach_rain_word.py`, `water_tiles.word_tile`.
+
+- **A tile, "Rain against usual"** (**new**), after Rain and before "Rain at the nearest gauge". It leads with a word:
+  "More rain than usual", "About the usual rain" or "Less rain than usual", then the gauge, its distance and "in the 3
+  days to 6am today, against May to September here". A word leads where the figure would mislead (**already
+  decided**: the river rain word, "More rain than usual here", and "Every tile leads with a figure", 9 December, which
+  lets a word lead when it is the reading).
+- **Its own tile, not a line in the gauge tile** (**new**). The gauge tile moves every build and counts to the last
+  reading. The word is fixed at 06:00 and compares with the gauge's own past. Two windows in one tile would be read as
+  one figure. Ethan may move it into the gauge tile instead; the record lists that choice.
+- **No level, no colour, no chance** (**already decided**: C1's skill over the base rate was 2.9%, so the statement
+  allowed an order word only). Its note gives the past shares over 500 for each word, says it is rain at one gauge and
+  not a test of the water, and that no word on a day is not a sign of dry weather. "Safe" and "clean" are not used; a
+  test refuses level words in the tile.
+- **May to September, today only, gone at midnight** (**new**, from C1G's months and 06:00 window). Its script removes
+  it at midnight UK time, as the word is that day's. No word outside those months; winter is step 9.
+- **No word without full readings, and nothing in its place** (**new**). The gauge tile beside it already says when a
+  gauge has no reading; a second "no reading" would repeat it.
+

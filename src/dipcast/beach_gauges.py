@@ -46,7 +46,7 @@ ENV = "DIPCAST_BEACH_GAUGES"
 UK = ZoneInfo("Europe/London")
 SLOT = timedelta(minutes=15)
 WINDOWS_H = (3, 24)          # the face's two totals
-KEEP_H = 80                  # held in the cache: 72 hours to 06:00 for the beach rain word, with room
+KEEP_H = 96                  # held in the cache: the beach rain word's 72 hours to 06:00, read as late as 23:59
 COLD_H = 27                  # asked for on a gauge the cache does not hold
 COVER = 0.9                  # C1G's own rule for a covered window (data/research/coastal/c1f_gauge_frozen.v1.json)
 STALE_H = 3.0
@@ -189,7 +189,8 @@ def load(now: datetime | None = None, fetch=None, budget_s: float = BUDGET_S, so
         _readings = {}
         return {"state": "no table", "gauges": 0}
     now, fetch = now or datetime.now(UTC), fetch or _get
-    keep = {g["measure"] for g in gauges.values()}
+    from dipcast import beach_rain_word   # imported here: it imports this module
+    keep = {g["measure"] for g in gauges.values()} | beach_rain_word.measures()
     cut, need = now - timedelta(hours=KEEP_H), now - timedelta(hours=COLD_H)
     held = {m: {t: v for t, v in rows.items() if t > cut} for m, rows in read_cache().items() if m in keep}
     since = read_since()

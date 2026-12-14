@@ -217,6 +217,12 @@ and around the clock. "Ethan" lists only what nobody else can do.
   reading (one probe, 8 Dec).
 - **Ethan:** the wording, after the shadow protocol.
 
+**Built behind a switch that is off, 14 December 2026** ([record](BEACH-RAIN-WORD-2026-12.md)): a "Rain against usual"
+tile, May to September, leading with "More rain than usual", "About the usual rain" or "Less rain than usual". It is
+C1G's rain part with its frozen weights, cut into thirds at each beach's own C1G gauge (342 beaches). It keeps to what
+C1G covered: today only, from 06:00, that gauge, those months. `DIPCAST_BEACH_RAIN_WORD=1` shows it. Ethan decides the
+wording and the switch, after the delay read (11 Jan 2027).
+
 ### 9. Beaches in winter
 
 - **A swimmer sees,** if it passes: a beach's rain word in winter ("more rain than usual here in the last two days"),
@@ -284,7 +290,8 @@ Marked as AGENTS.md asks, against [DESIGN.md](DESIGN.md). None is built by this 
 | 4 | An algae line from space on a lake's page | New. Proposed, not decided ("Algae from space, week by week, on Research Lab exhibit 9", 14 Dec, said the Lab first and a place-page line only as a proposal) |
 | 5 | The winter word on days 1 to 4 | Reversing "today's day only" ("The same word in winter", #736), and only after a pass. Why: that rule was set because the read was at lead 0; the new test is at leads 1 to 4 |
 | 6 | A lake E. coli figure or word from October to April | Reversing "Out of season" at lakes (`LAKE_RANGE_OFF`, #585), and only after a pass. Why: that line exists because no winter lake sample had tested the range |
-| 8, 9 | A rain word on a beach's page | New |
+| 8 | A rain word on an English beach's page, May to September | New, built off 14 Dec ("Today's rain against usual on an English beach's page") |
+| 9 | A rain word on a beach's page in winter | New |
 | 15 | Rain at the nearest gauges, a tile on an English beach's page | New, built 14 Dec ("Rain at the nearest gauges on an English beach's page") |
 | 11 | The satellite reading as a line on a lake's page | New. The Lab's cover on a place's page is already decided ("The Research Lab on a place's page", 11 Dec) |
 | 14 | One water-quality row on each day | New, and a ground-up change to what a place's page does |

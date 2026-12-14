@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, beach_gauges, coastal, coastal_spills, daylight, lifeguards, rain_history, sea_temp, tide_gauge,
+from dipcast import (amenities, beach_gauges, beach_rain_word, coastal, coastal_spills, daylight, lifeguards, rain_history, sea_temp, tide_gauge,
                      tide_stream, typical, water_pages, wavenet)
 
 UK = ZoneInfo("Europe/London")
@@ -255,6 +255,35 @@ GAUGE_NOTE = ("Measured at the gauge, not at this beach. A gauge catches the rai
               "readings missing gets no total, and one that has stopped reading is shown as no reading, never as a "
               "dry spell. This is the rain itself, not a test of the water, and it says nothing about whether to swim. "
               f"Shown for {beach_gauges.SHOW_H:.0f} hours after the gauge last read.")
+
+
+BEACH_WORD_NOTE = ("Rain at one gauge, not a test of the water. In the samples taken here and at 341 other English beaches "
+                   "from May to September since 2012, 3.4 in 100 on days this word would have said more rain than usual "
+                   "were over 500 E. coli per 100 ml, against 1.2 on usual days and 0.6 on drier ones. No word on a day "
+                   "means the gauge's readings were not full, not that it was dry.")
+
+
+def word_tile(site_id: str, at: tuple[float, float] | None, now: datetime) -> str:
+    """Today's rain against usual at the beach's C1G gauge (beach_rain_word.py), behind DIPCAST_BEACH_RAIN_WORD, May to
+    September only. The word leads; the sheet gives the two totals, the gauge and what the word rests on. Its script
+    takes it away at midnight, as the word is today's."""
+    w = beach_rain_word.today(site_id, now)
+    if not w:
+        return ""
+    b = (beach_rain_word.rules().get("beaches") or {}).get(site_id, {})
+    who = f"the {escape(w['name'])} gauge" if w.get("name") else "the Environment Agency gauge"
+    far = f", {escape(water_pages.miles_said(at, (b['lat'], b['lon'])))}" if at and "lat" in b else ""
+    face = (_words(escape(w["said"]))
+            + _say(f"At {who}{far}, in the 3 days to 6am today, against May to September here."))
+    sheet = [f"<p>{beach_gauges.mm(w['mm24'])}&nbsp;mm in the 24 hours and {beach_gauges.mm(w['mm72'])}&nbsp;mm in the "
+             f"72 hours to 06:00 today at {who}. The word weighs the two as the tested beach model does, and compares them with this gauge's "
+             f"May to September days since {escape(str(w.get('first') or 2012))}: the wettest third is more than usual, "
+             "the driest third less.</p>",
+             f'<p class="small">{escape(BEACH_WORD_NOTE)}</p>']
+    until = w["until"].strftime("%Y-%m-%dT%H:%M:%SZ")
+    return (tile("rain-word", "Rain against usual", face, sheet, f' data-until="{until}"')
+            + "<script>(function(){var s=document.getElementById('rain-word');"
+              "if(s&&Date.now()>Date.parse(s.dataset.until))s.remove();})();</script>")
 
 
 def gauges_tile(site_id: str, at: tuple[float, float] | None, now: datetime) -> str:
@@ -589,6 +618,7 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
     lab = lab_tile(site, snapshot, held.group(1) if held else "Last sample")
     out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), high_water_tile(gauge, gauge_far, nation, now),
            stream_tile(site["id"], now), daylight_tile(at, now), rain,
+           word_tile(site["id"], at, now) if nation == "england" else "",
            gauges_tile(site["id"], at, now) if nation == "england" else "", spills,
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
            amenities_tile(site["id"]), access_tile(site["id"]),
