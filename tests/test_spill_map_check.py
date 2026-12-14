@@ -1,14 +1,19 @@
 """docs/SPILL-MAP-CHECK-2026-12.md: the dry rule, the flow speed and the bootstrap of scripts/spill_map_check/read.py,
 on synthetic numbers. No file from the run and no request."""
 
+import importlib.util
 import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "spill_map_check"))
-import read  # noqa: E402
+HERE = Path(__file__).resolve().parents[1] / "scripts" / "spill_map_check"
+sys.path.insert(0, str(HERE))
+# By path, under its own name: scripts/river_unseen/read.py is also imported as `read` in the same test run.
+_spec = importlib.util.spec_from_file_location("spill_map_check_read", HERE / "read.py")
+read = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(read)
 
 from dipcast.model import transport as tr  # noqa: E402
 
