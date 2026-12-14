@@ -90,6 +90,9 @@ not, nothing is fitted and the difference is recorded as an amendment before any
 - **Saved** as `docs/river-winter-size/winter_refit.json` with the usual rates inside it. Its SHA-256 is written into
   this statement in the commit that adds it, which is pushed before `build-reserve` runs. The script refuses to build
   the reserve unless that file, this statement and the scripts are committed and the hash matches.
+- **Frozen, 14 December 2026:** `docs/river-winter-size/winter_refit.json`, SHA-256
+  `464df783e07e6b375deccd01d66c3d4ba3a62b9a17932edf552d7326feae0c78`, fitted on the rebuilt read half `b2d76141…`
+  (amendment 1). Pushed before `build-reserve` ran.
 
 ## Conditions, all four needed for a pass
 

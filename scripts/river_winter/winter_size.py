@@ -37,7 +37,7 @@ REFIT = OUT / "winter_refit.json"
 WINTER_READ_ROWS_SHA = "6b8e0af34fc5e94f67e7742698edc5c6430a1ef25d62f53a6c6de98519eafae4"   # the winter read's winter_rows_kept
 # Amendment 1: the rebuild reproduces every recorded figure to the fourth decimal but not the bytes; fit on this file.
 READ_ROWS_SHA = "b2d7614139f871cb202a029d2e3658e3de480e4113eb0d1dbdd0791f6876951e"
-REFIT_SHA = ""   # set in the commit that adds the refit, before build-reserve runs
+REFIT_SHA = "464df783e07e6b375deccd01d66c3d4ba3a62b9a17932edf552d7326feae0c78"   # frozen 14 Dec 2026, before build-reserve
 FEATURES = ["lrain48", "lrain24", "logit_risk", "doy_sin", "doy_cos"]   # production's river form
 CUTS = (0.10, 0.25, 0.50)                         # levels.js ECOLI_CUTS
 BANDS = ("low", "moderate", "high", "very high")
