@@ -1480,6 +1480,34 @@
    "branch": "claude/own-record-read2-sept",
    "branch_exists": true,
    "date": "2026-12-14"
+  },
+  "959": {
+   "n": 959,
+   "state": "open",
+   "branch": "claude/lake-temp-drift-lag",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "962": {
+   "n": 962,
+   "state": "open",
+   "branch": "claude/river-winter-days",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "961": {
+   "n": 961,
+   "state": "open",
+   "branch": "claude/ambition-app-plan",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "960": {
+   "n": 960,
+   "state": "open",
+   "branch": "claude/winter-samples-inventory",
+   "branch_exists": true,
+   "date": "2026-12-14"
   }
  },
  "entries": [
@@ -4916,6 +4944,107 @@
    ],
    "prs": [
     952
+   ]
+  },
+  {
+   "id": "winter-samples",
+   "title": "Winter E. coli samples at lakes and beaches: what the archive holds",
+   "section": "data",
+   "topics": [
+    "lakes",
+    "coast",
+    "winter",
+    "data"
+   ],
+   "verdict": "An inventory, not a test: rows counted, no result read. In winters 2012 to 2026 the EA archive holds 126 kept lake rows at 35 points, none with 10, 8 at lake bathing waters and 455 at 78 coastal bathing water points, 11 with 15 or more. This winter, 5 October to 3 December 2026, it holds 53 rows at six listed lake bathing waters, 10 at four Windermere points and 192 at 24 beaches.",
+   "scope": "Determinand 2348 at EA point types FA, FL and CA; October to April; routine and planned-investigation purposes only. Rivers are counted in RIVER-UNSEEN. Why the EA began winter sampling at these lakes and beaches is not known, and it may stop.",
+   "stage": "development",
+   "stage_note": "History cannot test lake E. coli in winter. This winter's samples can, against lake-range-v1's figures as the builds issued them (shadow_lake_range_v1), at the five of the six lakes that carry a range. Nothing on the site changes.",
+   "next": "A lake winter statement pushed before any of this winter's lake result is read, by 21 Dec 2026, read after 30 Apr 2027; a beach winter rain statement by 31 Dec 2026; a recount of this winter on 15 Jan 2027. Owner: research sessions.",
+   "records": [
+    {
+     "doc": "docs/WINTER-SAMPLES-INVENTORY-2026-12.md",
+     "quote": "**History cannot test lake E. coli in winter** (established)."
+    }
+   ],
+   "prs": [
+    960
+   ]
+  },
+  {
+   "id": "ambition-app-2026-12",
+   "title": "SwimSignal all year: from the Research Lab to the forecast (December 2026)",
+   "section": "data",
+   "topics": [
+    "rivers",
+    "lakes",
+    "coast",
+    "winter",
+    "satellite"
+   ],
+   "verdict": "A ranked plan, not a test. Every Lab and research result listed by evidence status and the months a swimmer sees it; what river places, lake places and beaches show in each part of the year, from the live site of 14 December 2026; fifteen steps ranked, first those resting on tests that already passed.",
+   "scope": "Read from the register, the catalogue, the Lab, DESIGN.md and the live spots.json of 14 December 2026. The largest gaps named: no E. coli at lakes from October to April, E. coli for today only at rivers in winter, nothing forward-looking at beaches.",
+   "stage": "waiting",
+   "stage_note": "Steps 1 to 4 wait on Ethan: live status, the Northumbrian and Wessex candidate, the own-record switch after Read 2, and the algae line on a lake's page. Steps 5, 6 and 9 are research steps that need no decision.",
+   "next": "The winter word on days 1 to 4 at river places (step 5), statement first; the lake winter statement by 21 Dec 2026 (step 6); the beach winter rain statement by 31 Dec 2026 (step 9). Owner: research sessions.",
+   "records": [
+    {
+     "doc": "docs/AMBITION-APP-2026-12.md",
+     "quote": "# SwimSignal all year: from the Research Lab to the forecast"
+    }
+   ],
+   "prs": [
+    961
+   ]
+  },
+  {
+   "id": "river-winter-days",
+   "title": "The river winter word on the next four days: a frozen-model backtest on archived forecast rain",
+   "section": "data",
+   "topics": [
+    "e. coli",
+    "rivers",
+    "evaluation",
+    "winter",
+    "forecast"
+   ],
+   "verdict": "Statement only, pushed on 14 December 2026 before any forecast rain was fetched for these rows or any result read. The frozen river estimate without soil moisture, with the rain and upstream spills a 06:00 build would have held one to four days before, is to be scored once at each lead on 364 October to April samples from 14 February 2024 to 23 April 2025 at 12 river monitoring points, against the winter read's two conditions and bar of 0.15.",
+   "scope": "Nine points with 40 rows each decide it, in 5 river systems and 2 winters; not swim spots. Development evidence: 2024-25 are years the river model's samples came from. No unseen archive set exists to confirm a pass, because routine river monitoring in the sealed table has no October to April row after April 2025.",
+   "stage": "development",
+   "stage_note": "Statement in PR #962. Nothing fetched, built or read.",
+   "next": "The fetch, the row build and the single read in one PR, by 21 December 2026. A pass leads to the word on days 1 to k behind a switch that is off, for Ethan's decision.",
+   "records": [
+    {
+     "doc": "docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md",
+     "quote": "# The river winter word on the next four days: the statement"
+    }
+   ],
+   "prs": [
+    962
+   ]
+  },
+  {
+   "id": "lake-temp-drift-lag",
+   "title": "Lake water temperature: a drift term (L2) and a per-lake lag model (L3), forward-chained on seen years",
+   "section": "promising",
+   "project": "LAKE-TEMP",
+   "topics": [
+    "temperature",
+    "lakes"
+   ],
+   "verdict": "Neither passes. Each May-September season 2013-26 was scored by arms fitted on earlier seasons only (8,167 rows, 548 lakes). RMSE against the live estimate: a pooled drift line +0.005 °C (interval −0.025 to +0.035); the drift line plus a 10-season lake offset −0.070 (−0.137 to −0.015); each lake's own lag model (air2water's linear form) −0.081 (−0.156 to −0.018); the margin needed an upper end of −0.05. All miss 9 in 10 within 3.0 °C at lakes of 1 km² and over (upper ends 3.1 to 3.3), and none is shown better at the 15 linked lakes. Lakes' fitted lags were short: 3 days at most lakes, 7 to 10 at Windermere and Coniston. Days ahead with 2026 issued forecasts: the lag model's error grew from 1.53 °C to 1.62 by lead 4, but no lead held (upper ends 3.3 to 3.5).",
+   "scope": "EA spot readings (determinand 0076) at English lakes, May-September, HadUK air to 2025 and bridged ERA5-Land air in 2026, two-way intervals by lake and ISO week. Development evidence on seen data, not a held-out confirmation. The live model is in-sample on 2013-22. Says nothing about winter lakes or about a lake measurement used in season.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed; lake pages show today only. The drift line alone is archived; the lake offset and lag model stay development candidates.",
+   "next": "L4, by 31 January 2027: the lag model plus a shrunken share of the lake's latest in-season reading at least 28 days old, stated first and scored the same way. Freezing any arm for a May-September 2027 read is a decision recorded first. For the linked lakes, a lake measurement: Landsat surface temperature (sized before any fetch) or UKCEH buoys once reuse terms are confirmed.",
+   "records": [
+    {
+     "doc": "docs/WATER-TEMP-LAKES-DRIFT-LAG-2026-12.md",
+     "quote": "- **Condition 1 fails for all three.** L2a does nothing."
+    }
+   ],
+   "prs": [
+    959
    ]
   }
  ],
