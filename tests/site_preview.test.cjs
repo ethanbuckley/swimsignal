@@ -440,6 +440,25 @@ test('the build draws each page with the page\'s own script, as at the moment th
   assert.match(JS, /if \(!DATA \|\| e\.metaKey/);
 });
 
+test('a river place links to its river page when the build wrote one, and in the built page too', () => {
+  const os = require('node:os');
+  const {prerender} = require(path.join(__dirname, '../scripts/prerender_preview.js'));
+  const site = fs.mkdtempSync(path.join(os.tmpdir(), 'pv-river-'));
+  fs.mkdirSync(path.join(site, 'data', 'upstream'), {recursive: true}); fs.mkdirSync(path.join(site, 'river'));
+  const a = spot(ALL, {id: 'a'}), b = spot(ALL, {id: 'b', name: 'River Aire, Elsewhere'}), lake = tarn({id: 'tarn'});
+  fs.writeFileSync(path.join(site, 'data', 'spots-lite.json'), JSON.stringify({generated_at: GEN, build: {live_feeds: {polled_at: '2026-11-24 13:15:08+00:00'}}, spots: [a, b, lake]}));
+  for (const id of ['a', 'b']) fs.writeFileSync(path.join(site, 'data', 'upstream', `${id}.json`), JSON.stringify({id, overflows: [
+    {site_id: 'X1', site_name: 'NEAR CSO', company: 'Yorkshire Water', distance_km: 2, lat: 53.95, lon: -1.9, status: 0, data_state: 'live', feed_updated_at: '2026-11-24T13:10:00+00:00'}]}));
+  fs.writeFileSync(path.join(site, 'river', 'index.json'), JSON.stringify({places: {a: ['river-aire', 'River Aire'], tarn: ['nope', 'Nope']}}));
+  const tz = process.env.TZ; let built;
+  try { built = prerender(site, ''); } finally { process.env.TZ = tz; fs.rmSync(site, {recursive: true, force: true}); }
+  assert.match(built.spots.a, /<p class="meta river-page"><a href="river\/river-aire\/">The whole River Aire<\/a>: every storm overflow on it/);
+  assert.doesNotMatch(built.spots.b, /river-page/, 'a place with no river page has no link');
+  assert.doesNotMatch(built.spots.tarn, /river-page/, 'a lake is not a river place');
+  // In the browser the index is asked for once, with the place's own files, and only for a river place.
+  assert.match(JS, /const rivers = s\.kind === 'river' && !RIVERS \? get\('river\/index\.json'\)/);
+});
+
 test('as the site\'s own pages: the app is "the earlier version" at classic/, and nothing sent to these pages is passed on to it', () => {
   assert.match(JS, /const classic = \(path = ''\) => \(\(PREVIEW \? '' : 'classic\/'\) \+ path\) \|\| '\.\/';/);
   assert.match(JS, /const link = r => \{ const a = P\.queryFor\(r\); return a === '\.\/' \? HOME \|\| '\.\/' : HOME \+ a; \};/);

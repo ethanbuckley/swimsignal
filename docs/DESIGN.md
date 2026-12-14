@@ -7315,8 +7315,9 @@ Not checked: Safari, a screen reader, a full build of all 906 water pages (the t
 Ethan asked on 14 December for the next large piece of work. Pages for every inland swim spot came first, but
 OpenStreetMap holds only about 181 natural-water swim places in Great Britain, about 50 of them in England away from
 the listed places, so on "Yes, river pages" this was built instead: one page per river, from its top to where it
-ends. Twenty rivers that have listed places were built as samples (22 pages: two Avons and two Wyes). Nothing is
-published: the pages are not in the build, the sitemap or any link. Whether they go live is Ethan's call.
+ends. Twenty rivers that have listed places were built as samples (22 pages: two Avons and two Wyes). The samples
+were not published. The site build now writes the pages ("In the build", below), so they go live when that PR is
+merged, which is Ethan's call.
 
 What a page holds, at `river/<slug>/`, written by `scripts/make_river_pages.py` with `src/dipcast/river_pages.py`:
 
@@ -7381,7 +7382,7 @@ fingerprints were the same before and after. Seen at 1440 and 375 px in Chrome.
   hours".
 - No forecast between places. The five days are the listed places' own. The tap-any-river forecast (anypoint.js) could
   give points between them; not used here.
-- Not in `build_site`, the sitemap or any link; no structured data; Safari and a screen reader not tried.
+- No structured data; Safari and a screen reader not tried.
 
 **Every spill in the window** (later on 14 December, on Ethan's "All spills in the band"). The band and the list now
 show every spill of the last 48 hours, not each overflow's latest event:
@@ -7412,3 +7413,34 @@ show every spill of the last 48 hours, not each overflow's latest event:
 overflow rows in five live replay files (Burnsall, Bolton Abbey, Brungerley, Lazonby, Crook o' Lune) has the same
 spills, start to end, as the river pages' code gives. The network and overflow table fingerprints were unchanged;
 seen at 1440 and 375 px.
+
+**In the build** (later on 14 December, on Ethan's "Wire into the build"):
+
+- **Written by the site build** (**new**): `build_site.write_river_pages`, in a full build and a page-only build
+  alike, from what the build already has: `data/spots-lite.json` (the places' levels, by levels.js in Node,
+  `src/dipcast/river_page_levels.cjs`, under src/ so that site.yml's push paths rebuild the site when it changes),
+  `data/overflows.geojson` (each overflow's live state), the network and overflow
+  table the forecast loaded, and the poll history in the state. It makes no request. Without the poll history only
+  each overflow's latest spill is drawn, and the build log says so. On any failure no river page is written, the log
+  says why, and the site publishes without them, as the ratings and cards pages do. `scripts/make_river_pages.py` is
+  now a thin wrapper over the same code, for a preview from a live build's files.
+- **Every river with a listed place, in England and Wales** (**new**). Places in the Scotland trial are left out, and
+  so are Scottish Water's overflows: the build's overflow table holds them only with the trial on, and the poll
+  history has none of their rows (checked in the `state` release of 08:06 on 14 December: nine English companies,
+  no Scottish Water, while the build's overflows.geojson had 1,272 live Scottish Water rows). In that build this is 48
+  pages; the six rivers whose places are all in the trial (the Almond, Tummel, Tweed, Garry, Spey and Aberdeenshire
+  Dee) have none. A river that loses its last listed place loses its page.
+- **The site's head** (**already decided**: the one header and phone bar of every prose page, `with_share_meta` and
+  `with_phone_nav`). The page's own canonical link is dropped for the build's, with share tags and the page-view
+  counter.
+- **In the sitemap** (**already decided**: overflow and water pages are listed there).
+- **Linked from a river place's Upstream section** (**new**): "The whole River Wharfe: every storm overflow on it and
+  the streams that feed it, which spilled in the last 48 hours, and where that water may be now." It sits after the
+  line or map and before the note on live readings. The pages are written before the place pages are drawn, so the
+  link is in the built HTML for a reader or crawler without scripts. In the browser `river/index.json` (place id to
+  river page) is asked for once, with the place's own files, and only for a river place.
+- **Listed on spots.html** (**new**) under a "Rivers" heading after the areas, as plain links.
+
+**Cost.** On this Mac, with the network already loaded: 15.3 s for the 48 pages, 1.12 GB peak for the whole process.
+Both builds load the network already (the overflow table needs it). The network and overflow table fingerprints were
+unchanged after the run.
