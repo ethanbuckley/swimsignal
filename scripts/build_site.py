@@ -1340,6 +1340,28 @@ def with_live_status(html: str) -> str:
     return html.replace(LIVE_STATUS_MARK, live_status_method(doc["companies"]) if doc else "")
 
 
+# The regional routing switch's paragraph (shadow_regional.switch_on; DIPCAST_REGIONAL_ROUTING), after the live-status
+# one. Off, the marker goes and the page is as it was. The days it names are config.REGIONAL_ROUTING_LEADS (0 to 2).
+REGIONAL_ROUTING_MARK = "<!-- REGIONAL_ROUTING -->\n"
+REGIONAL_ROUTING_METHOD = (
+    '<p id="regional-routing">For Northumbrian Water\'s and Wessex Water\'s overflows, the chance for today and the next '
+    "two days comes from a second version of the model. It takes the same inputs, but it was fitted on the spills of all "
+    "nine English water companies in 2024 and 2025, with an allowance for each overflow's own record. On 2022, which "
+    "played no part in making it, it was closer to what those two companies' overflows did one and two days ahead. From "
+    "the third day on, and at every other company, the chance is worked out as described here. SwimSignal keeps "
+    "comparing the two versions on live spills. "
+    f'<a href="{_DOCS}UNSEEN-2020-22-BACKTEST-PROTOCOL.md">The 2022 test</a>, '
+    f'<a href="{_DOCS}REGIONAL-ROUTING-2026-11.md">the live comparison</a>.</p>\n')
+
+
+def with_regional_routing(html: str) -> str:
+    """methods.html with the regional routing paragraph while its switch is on, and without its marker either way."""
+    from dipcast import shadow_regional
+    if html.count(REGIONAL_ROUTING_MARK) != 1:
+        raise ValueError("methods.html has lost its REGIONAL_ROUTING marker")
+    return html.replace(REGIONAL_ROUTING_MARK, REGIONAL_ROUTING_METHOD if shadow_regional.switch_on() else "")
+
+
 def with_scotland_credit(html: str) -> str:
     """The page's footer credit with Scottish Water's data added while the Scotland trial is on."""
     from dipcast import scotland_trial
@@ -4216,6 +4238,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         if name == "methods.html":
             s = with_river_winter(s)   # the winter river line's paragraph, only while its switch is on
             s = with_live_status(s)   # the live-status paragraph, only while DIPCAST_LIVE_STATUS covers a company
+            s = with_regional_routing(s)   # the regional routing paragraph, only while DIPCAST_REGIONAL_ROUTING is on
             s = with_figures(s, figures_doc())   # what each figure was tested on: the catalogue's rows, as a place's page reads them
         if name == "about.html":
             s = with_counts(s, results)

@@ -43,6 +43,41 @@ that name rather than report a total of 0 for a control nobody can press. When t
 (`ACTIONS_PRIVACY` and `ACTIONS_SWAPS` in `scripts/build_site.py`, which say how many; `tests/test_action_counts.py`
 checks the number against `EVENTS`).
 
+## A swim kept: switched off (14 December 2026)
+
+A swim saved in the swim journal ("Save to journal" on a place's page, the swim kept on the device) is not counted yet.
+The page side is built and off: `COUNT_KEPT_SWIMS` in `src/dipcast/site/preview/app.js` is `false`, and journal.js
+tells the page a swim was kept with a bare event that carries nothing about the swim. Counting it needs a new name,
+`keptswim`, which the deployed Worker would refuse with 400, so the Worker must be deployed first.
+`logswim`, above, is different: it counts the button pressed, whether or not a swim is then saved.
+
+What would be sent: `{"event":"keptswim"}`, nothing else. No place, day, time, level, note or photo. Like the other six
+redesign events it has no per-spot total (`WITH_SPOT` stays the first three).
+
+The whole switch-on is one patch, `patches/count-kept-swims.patch`: the Worker takes `keptswim`, its tests, this
+README's table, the privacy notice's list (eleven things become twelve, in `ACTIONS_PRIVACY` and `ACTIONS_SWAPS`), the
+test that holds that count to `EVENTS`, and `COUNT_KEPT_SWIMS = true`. The privacy notice's "Last updated" date is
+not in the patch: whoever applies it should move it to the day it goes live (`src/dipcast/pages/privacy.html`,
+`NO_COUNTER` and `WITH_COUNTER` in `scripts/build_site.py`, and the tests that read them).
+
+Steps, in this order:
+
+1. (A session, or Ethan) On a branch from main: `git apply actions/patches/count-kept-swims.patch`, move the
+   privacy date, run `node --test actions/test/*.test.js`, `node --test tests/site_*.test.cjs` and
+   `pytest tests/test_action_counts.py` (in a worktree, with `PYTHONPATH=src`), and open a PR. Do not merge it yet.
+2. (Ethan) From that branch, inside `actions/`: `npx wrangler deploy`. Only the Worker changes: it takes one more
+   name. You will know it worked when it prints the address,
+   `https://swimsignal-actions.swimsignal-push.workers.dev`.
+3. (Ethan) Check the deployed Worker knows the name without counting anything: the GET under "Reading the totals",
+   for today only. Its `"events"` list ends `"mapday", "keptswim"`. Do not post a test `keptswim` event: deleting a
+   test count means deleting the whole day's key, which now holds real counts.
+4. Merge the PR once its checks are green. The next site build sends `keptswim` when a swim is kept.
+5. After running `wrangler`, check `git status` shows no `actions/.wrangler/` before any commit: its cache holds the
+   account's email address.
+
+The most likely mistake is merging before step 2. Nothing breaks (the page never reads the 400), but every kept swim
+until the deploy is lost from the count.
+
 **Adding an event: deploy the Worker first.** A Worker that does not know a name answers 400. The page never reads
 that answer (a beacon), so nothing breaks, but those counts are lost until the Worker is deployed.
 

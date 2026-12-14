@@ -42,13 +42,41 @@ test('a page with no document.querySelector (the build drawing it in Node) reads
   assert.equal(sent.length, 0);
 });
 
+const EVENTS = JSON.parse(worker.match(/export const EVENTS = (\[[^\]]+\])/)[1].replace(/'/g, '"'));
+const KEPT_ON = /const COUNT_KEPT_SWIMS = true;/.test(app);
+
 test('ten of the eleven actions, each a name the Worker takes; the spill feed has no place here', () => {
-  const events = JSON.parse(worker.match(/export const EVENTS = (\[[^\]]+\])/)[1].replace(/'/g, '"'));
   const calls = [...app.matchAll(/countAction\('(\w+)'/g)].map(m => m[1]);
   const either = /countAction\(kind === 'low' \? 'lowalert' : 'dayalert'\)/.test(app) ? ['dayalert', 'lowalert'] : [];
   const used = [...new Set([...calls, ...either])].sort();
-  assert.deepEqual(used, events.filter(e => e !== 'feed' && e !== 'embed').sort());   // embed: sent by the card (embed.js), not the app
+  // A swim kept (keptswim) waits behind its switch until the Worker takes the name; then it is one of them.
+  const waiting = used.filter(c => !EVENTS.includes(c));
+  assert.deepEqual(waiting, KEPT_ON ? [] : ['keptswim'], 'a name the Worker does not take is sent only behind a switch that is off');
+  // embed: sent by the card on other sites (embed.js), never by the app.
+  assert.deepEqual(used.filter(c => EVENTS.includes(c)), EVENTS.filter(e => e !== 'feed' && e !== 'embed').sort());
   assert.deepEqual(calls.filter(c => c === 'alerts').length, 2);   // in the browser, and by email
+});
+
+// A swim kept in the journal: the name alone, nothing personal (no place, day, time, level or note), and only while the
+// switch is on, which it may be only once the Worker takes the name (actions/patches/count-kept-swims.patch).
+test('a kept swim is counted by its name alone, only while its switch is on', () => {
+  assert.match(app, /^const COUNT_KEPT_SWIMS = (true|false);$/m);
+  if (KEPT_ON) assert.ok(EVENTS.includes('keptswim'), 'switched on before the Worker takes keptswim');
+  else assert.ok(!EVENTS.includes('keptswim'), 'the Worker takes keptswim: turn the switch on with the privacy notice (the patch)');
+  const line = app.match(/^ {2}el\.querySelector\('#swam'\)\.addEventListener\('jn-kept', [^\n]+\n/m);
+  assert.ok(line, 'mountLog listens for a kept swim on the Log a swim button');
+  for (const on of [false, true]) {
+    const heard = {}, el = { querySelector: q => (q === '#swam' ? { addEventListener: (t, f) => { heard[t] = f; } } : null) };
+    const sent = [];
+    vm.runInNewContext(`${helper}\nconst COUNT_KEPT_SWIMS = ${on};\n${line[0]}\nheard['jn-kept']({ detail: { note: 'Cold, lovely', date: '2026-12-14' } });`, {
+      document: { querySelector: q => (q === 'meta[name="swimsignal-actions"]' ? { content: 'https://swimsignal-actions.example.workers.dev/' } : null) },
+      localStorage: { getItem: () => null }, navigator: { sendBeacon: (u, b) => { sent.push(b); return true; } }, fetch: () => Promise.resolve(), JSON, el, heard });
+    assert.deepEqual(sent, on ? ['{"event":"keptswim"}'] : [], `switch ${on ? 'on' : 'off'}`);
+  }
+  // journal.js says a swim was kept with a bare event, after the journal kept it, never with the swim in it.
+  const jn = fs.readFileSync(path.join(__dirname, '../src/dipcast/site/journal.js'), 'utf8');
+  assert.match(jn, /const ok = journalKeep\(\[\.\.\.journalNow\(\), entry\]\);[\s\S]{0,400}if \(ok\) b\.dispatchEvent\(new Event\('jn-kept'\)\);/);
+  assert.doesNotMatch(jn, /CustomEvent|dispatchEvent\(new Event\('jn-kept', /, 'no detail travels with the event');
 });
 
 test('each is counted where it happens, and only once', () => {

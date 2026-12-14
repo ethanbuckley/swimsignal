@@ -54,7 +54,7 @@ function jnSeenOk(s) {
   return { head, level: JN_LEVELS.includes(s.level) || JN_PLAIN.includes(s.level) ? s.level : null, issued: jnWhen(s.issued),
     rain: jnNum(s.rain, 0, 2000), dis, of: dis === null ? null : of, mon,
     river: jnObj(s.river) && jnNum(s.river.m, -50, 100) !== null ? { m: s.river.m, word: jnText(s.river.word, 40) } : null,
-    temp: jnObj(s.temp) && jnNum(s.temp.c, -5, 45) !== null ? { c: s.temp.c } : null };
+    temp: jnObj(s.temp) && jnNum(s.temp.c, -5, 45) !== null ? { c: s.temp.c, ...(s.temp.est === true ? { est: true } : {}) } : null };
 }
 
 // One swim, or null. The one-tap log kept { id, date, level }: those three stay, so an older copy of the
@@ -102,15 +102,23 @@ function journalSeenWhy(d, date, time, today, issued) {
 // instead, where they are worse than the day's forecast, since that is what the answer showed. The rain
 // in the 48 h to midday, the overflows upstream discharging, and the river level and the water
 // temperature where the page shows a figure for them (index.html, riverTile and waterTile).
+// The water: a page that draws its own figure says which with journalWaterShown(d, date), { c, est } or null (the
+// redesign, preview/app.js: measured, or its estimate, as its Water temperature tile shows it). Before 14 Dec 2026 the
+// journal kept only a measured river figure, so on the redesign a winter swim kept no water at all where the tile said
+// "About 7 °C". Without that name (index.html), the measured river figure, as before.
+const jnWater = (d, date) => {
+  if (typeof journalWaterShown === 'function') { const w = journalWaterShown(d, date); return w && typeof w.c === 'number' ? { c: w.c, ...(w.est ? { est: true } : {}) } : null; }
+  const wt = d.water_temp || {};
+  return typeof wt.temp_c === 'number' && !Number.isNaN(Date.parse(wt.observed_at)) && typeof wt.river_km === 'number'
+    && ['upstream', 'downstream'].includes(wt.direction) ? { c: wt.temp_c } : null;
+};
 function journalSeen(d, date, today, issued, time) {
   if (journalSeenWhy(d, date, time, today, issued)) return null;
   const R = jnRules(), x = (Array.isArray(d.days) ? d.days.slice(0, 5) : []).find(y => y && y.date === date);
   let level = R.dayLevel(d, date), head = R.dayHeadline(d, date);
   const total = (d.upstream_summary || {}).overflows || 0, now = d.now || {};
   if (R.daily(d) && R.rank(now.label) >= 1 && R.rank(now.label) > R.rank(level)) { level = now.label; head = `${jnCap(level)} risk: ${R.nowBecause(d, { level, by: 'spill' })}`; }   // "recent sewage spills" with none discharging
-  const rs = d.river_state || {}, wt = d.water_temp || {};
-  const temp = typeof wt.temp_c === 'number' && !Number.isNaN(Date.parse(wt.observed_at)) && typeof wt.river_km === 'number'
-    && ['upstream', 'downstream'].includes(wt.direction) ? { c: wt.temp_c } : null;
+  const rs = d.river_state || {}, temp = jnWater(d, date);
   // The overflows only where some report live: "none of the 14 discharging" is not known at Hereford,
   // whose 14 have no live feed. A lake's own gauge (river_state.water "lake") is not a river
   // level, and its words are not these: kept out.
@@ -136,7 +144,7 @@ function journalSeenWords(s) {
     : s.dis ? `${s.dis} of ${s.of} overflows upstream discharging`
     : s.mon === s.of ? `none of the ${s.of} overflows upstream discharging` : 'no overflow upstream reported discharging');
   if (s.river) out.push(`river ${s.river.m.toFixed(2)} m${s.river.word ? ', ' + s.river.word : ''}`);
-  if (s.temp) out.push(`water ${Math.round(s.temp.c)}°C`);
+  if (s.temp) out.push(s.temp.est ? `water about ${Math.round(s.temp.c)}°C, estimated` : `water ${Math.round(s.temp.c)}°C`);
   return out;
 }
 // A level in its text colour, never a filled label (docs/DESIGN.md): the plain one with no overflows in its teal.
@@ -211,6 +219,31 @@ function journalMerge(have, incoming, limit = JOURNAL_LIMITS.swims, allPhotos = 
   return { list: [...have, ...added], added, same, over, photosLeft };
 }
 
+// The journal as a spreadsheet (CSV), for the swimmer to keep or open in any spreadsheet app: one row a swim, oldest
+// first, with the day, the time, the place, the minutes, what SwimSignal said and the figures kept with it, and the
+// note. No photos: those go in a copy (journalFile). Every cell is quoted; a text cell that a spreadsheet would run as a
+// formula (=, +, -, @, a tab or a return first) starts with an apostrophe, so a note stays text. A byte-order mark
+// first, so Excel reads the degree sign and accents as UTF-8. spots: a Map of the listed spots by id, for today's names.
+const JOURNAL_CSV_HEAD = ['Date', 'Time', 'Place', 'Place id', 'Minutes in the water', 'SwimSignal said', 'Forecast issued',
+  'Rain in the last two days (mm)', 'Overflows upstream', 'Overflows reporting live', 'Overflows discharging', 'River level (m)',
+  'Water temperature (°C)', 'Water temperature was', 'Photos', 'Note'];
+const jnCell = v => {
+  if (v === null || v === undefined) return '""';
+  if (typeof v === 'number') return `"${v}"`;
+  const t = /^[=+\-@\t\r]/.test(String(v)) ? `'${v}` : String(v);
+  return `"${t.replace(/"/g, '""')}"`;
+};
+function journalCsv(list, spots = new Map()) {
+  const rows = journalSort(list).reverse().map(e => {
+    const s = e.seen || {}, spot = spots.get(e.id);
+    const said = e.seen ? e.seen.head : e.level ? `${jnCap(e.level)} risk` : '';
+    return [e.date, e.time, (spot && spot.name) || e.name || e.id, e.id, e.minutes, said, s.issued || '', s.rain, s.of,
+      s.of ? s.mon : null, s.of ? s.dis : null, s.river ? s.river.m : null, s.temp ? s.temp.c : null,
+      s.temp ? (s.temp.est ? 'estimated' : 'measured') : '', e.photos || null, e.note];
+  });
+  return '\ufeff' + [JOURNAL_CSV_HEAD, ...rows].map(r => r.map(jnCell).join(',')).join('\r\n') + '\r\n';
+}
+
 // ------------------------------------------------------------------------------ what the page shows
 
 const jnDay = (iso, now = new Date()) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB',
@@ -250,11 +283,11 @@ function journalSection(list, o = {}) {
   let h = '<section class="sec tile" id="journal" tabindex="-1" aria-labelledby="jn-h"><h2 class="sec-h" id="jn-h">Swim journal</h2>'
     + (face || `<p class="sub"><b>Only on this device.</b> ${n ? `${n === 1 ? 'One swim' : `${n} swims`}, newest first, each with what the forecast showed when you logged it.`
       : 'Log a swim from a spot\'s page: the day, a note, photos and what the forecast showed are kept here.'} Nothing in it is sent anywhere.</p>`);
-  h += `<div class="jn-file" id="jn-file-row">${n ? '<button type="button" class="linkbtn" id="jn-export">Save a copy</button>' : ''}`
+  h += `<div class="jn-file" id="jn-file-row">${n ? '<button type="button" class="linkbtn" id="jn-export">Save a copy</button><button type="button" class="linkbtn" id="jn-csv">Save as a spreadsheet</button>' : ''}`
     + '<button type="button" class="linkbtn" id="jn-import">Add swims from a copy</button>'
     + '<input type="file" id="jn-file" accept=".json,application/json" hidden></div>'
     + `<p class="small muted msg">${n ? 'Clearing this browser\'s data deletes the journal, so a copy is its backup. A copy is a file of your swims, notes and photos: keep it private. Adding it on another phone or browser moves the journal there'
-      : 'A copy saved on another phone or browser brings that journal here'}; on an iPhone, Safari and the Home Screen app keep separate journals.</p>`
+      : 'A copy saved on another phone or browser brings that journal here'}; on an iPhone, Safari and the Home Screen app keep separate journals.${n ? ' The spreadsheet is a CSV file of the swims and notes, without photos, for any spreadsheet app.' : ''}</p>`
     + (o.say ? `<p class="rv-said jn-said" id="jn-said" tabindex="-1" role="status">${o.say}</p>` : '<p class="rv-said jn-said" id="jn-said" tabindex="-1" role="status" hidden></p>');
   if (n) h += `<ol class="rv-list" id="jn-list">${swims.map((e, i) => journalItem(e, { hidden: !o.all && i >= JOURNAL_SHOW, spot: spots.get(e.id),
       href: o.href ? o.href(e.id) : '', now: o.now })).join('')}</ol>`
@@ -409,6 +442,9 @@ function journalOpenForm(d, issued, b, from = b) {
     }
     const ok = journalKeep([...journalNow(), entry]);
     if (!ok && entry.photos) jnPhotoDel([entry.key]).catch(() => {});
+    // A swim kept: the button hears "jn-kept", a bare event with nothing about the swim in it (the redesign counts it
+    // there, preview/app.js, mountLog, while its switch is on).
+    if (ok) b.dispatchEvent(new Event('jn-kept'));
     if (typeof draftForget === 'function') draftForget(f, d.id);
     close();
     const m = document.getElementById('swam-msg'), saved = typeof savedPath === 'function' ? savedPath() : 'saved/';
@@ -466,6 +502,7 @@ function journalClick(e, sec) {
     if (typeof showRest === 'function') showRest(rows, t); else { rows.forEach(x => { x.hidden = false; }); t.remove(); } return; }
   if (t.dataset.jnPhoto) return jnShow(t);
   if (t.id === 'jn-export') return journalSave(t, said);
+  if (t.id === 'jn-csv') return journalSaveCsv(t, said);
   if (t.id === 'jn-import') return sec.querySelector('#jn-file').click();
   if (t.id === 'jn-clear') {
     const n = journalNow().length, row = sec.querySelector('#jn-clear-row');
@@ -523,17 +560,34 @@ async function journalSave(t, said) {
     for (const [k, r] of Object.entries(got)) photos[k] = { type: r.type, full: `data:${r.type};base64,${jnB64(r.full)}`, thumb: `data:${r.type};base64,${jnB64(r.thumb)}` };
   } catch (e) { /* the swims without their photos */ }
   const name = `${JOURNAL_FILE}-${jnLocal()}.json`, file = new File([journalFile(list, photos)], name, { type: 'application/json' });
-  let how = 'saved';
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Swim journal' }); how = 'shared'; } catch (e) { how = e.name === 'AbortError' ? '' : 'saved'; }
-  }
-  if (how === 'saved') { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+  const how = await jnDeliver(file);
   t.disabled = false;
   if (!how) return;
   const p = Object.keys(photos).length;
   said.hidden = false;
   said.textContent = `${how === 'saved' ? 'Saved' : 'Made'} ${name}: ${list.length === 1 ? 'one swim' : `${list.length} swims`}${p ? ` and ${p} photo${p === 1 ? '' : 's'}` : ''}. It holds your notes, so keep it somewhere private.`;
+}
+// A file to the device: a phone offers its share sheet (from which it can go to Files), anything else downloads it.
+// 'saved', 'shared', or '' when the share sheet was closed.
+async function jnDeliver(file) {
+  let how = 'saved';
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Swim journal' }); how = 'shared'; } catch (e) { how = e.name === 'AbortError' ? '' : 'saved'; }
+  }
+  if (how === 'saved') { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+  return how;
+}
+// Save as a spreadsheet: the swims and notes as a CSV file (journalCsv), made on the device and sent nowhere.
+async function journalSaveCsv(t, said) {
+  const list = journalNow(); if (!list.length) return;
+  t.disabled = true;
+  const name = `swimsignal-swims-${jnLocal()}.csv`, file = new File([journalCsv(list, jnSpots())], name, { type: 'text/csv' });
+  const how = await jnDeliver(file);
+  t.disabled = false;
+  if (!how) return;
+  said.hidden = false;
+  said.textContent = `${how === 'saved' ? 'Saved' : 'Made'} ${name}: ${list.length === 1 ? 'one swim' : `${list.length} swims`}, without photos. It holds your notes, so keep it somewhere private.`;
 }
 // Add swims from a copy: read on the device; the swims not already here are added with their photos.
 async function journalAdd(input) {
@@ -565,5 +619,6 @@ if (typeof window !== 'undefined' && window.addEventListener) {
 
 if (typeof module === 'object' && module.exports) {
   module.exports = { JOURNAL_KEY, JOURNAL_LIMITS, JOURNAL_SHOW, journalEntry, journalEntries, journalSort, journalPhotoCount, journalSeen, journalSeenWords,
-    journalSeenWhy, journalProblem, journalNew, jnPhotoOk, journalFile, journalRead, journalMerge, journalItem, journalSection, journalKeptHtml, journalFormHtml, jnBackTo };
+    journalSeenWhy, journalProblem, journalNew, jnPhotoOk, journalFile, journalRead, journalMerge, journalItem, journalSection, journalKeptHtml, journalFormHtml, jnBackTo,
+    JOURNAL_CSV_HEAD, journalCsv };
 }
