@@ -112,11 +112,12 @@ def test_the_gauge_fetch_keeps_the_word_s_gauges_only_when_on(monkeypatch, tmp_p
     assert bg.held(extra[0]) == {datetime(2026, 6, 15, 8, 45, tzinfo=UTC): 0.4}
 
 
-def test_the_word_sits_between_the_rain_and_the_gauges(monkeypatch):
+def test_the_tile_is_one_section_with_its_script_in_season_only(monkeypatch):
     monkeypatch.setenv(w.ENV, "1")
     sid, b = a_beach()
     hold(b["measure"], JUNE, 80, 1.0)
     points = json.loads((REPO / "data" / "raw" / "bathing_water_points.json").read_text())["england"]
     at = tuple(points[sid])
     html = water_tiles.word_tile(sid, at, JUNE)
-    assert html and water_tiles.word_tile(sid, at, JUNE.replace(month=12)) == ""
+    assert html.startswith('<section class="wt" id="rain-word"') and html.endswith("</script></section>")
+    assert water_tiles.word_tile(sid, at, JUNE.replace(month=12)) == ""

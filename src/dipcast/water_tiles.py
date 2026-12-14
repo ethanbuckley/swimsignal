@@ -286,9 +286,9 @@ def word_tile(site_id: str, at: tuple[float, float] | None, now: datetime) -> st
              "the driest third less.</p>",
              f'<p class="small">{escape(BEACH_WORD_NOTE)}</p>']
     until = w["until"].strftime("%Y-%m-%dT%H:%M:%SZ")
-    return (tile("rain-word", "Rain against usual", face, sheet, f' data-until="{until}"')
-            + "<script>(function(){var s=document.getElementById('rain-word');"
-              "if(s&&Date.now()>Date.parse(s.dataset.until))s.remove();})();</script>")
+    return inside(tile("rain-word", "Rain against usual", face, sheet, f' data-until="{until}"'),
+                  "<script>(function(){var s=document.getElementById('rain-word');"
+                  "if(s&&Date.now()>Date.parse(s.dataset.until))s.remove();})();</script>")
 
 
 def gauges_tile(site_id: str, at: tuple[float, float] | None, now: datetime) -> str:
