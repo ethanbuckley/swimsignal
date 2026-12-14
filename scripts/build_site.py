@@ -452,19 +452,19 @@ ACTIONS_SWAPS = [
 # Counting the forecast card on other sites (embed.html, embed.js countShown): one count, with the place's id, each time
 # a card is shown on another website. Off unless DIPCAST_EMBED_COUNT is "1" and the action counter is on: it needs the
 # Worker to accept "embed" (actions/src/index.js, deployed after this change) and Ethan's word on the privacy notice's
-# added sentence (EMBED_PRIVACY). With it on, embed.html gets the counter's address and the notice says twelve.
+# added sentences (EMBED_PRIVACY). With it on, embed.html gets the counter's address. The card is not one of the things
+# "done on" the site, so the notice's count of actions is left as it is (it moves with other switches, such as the kept
+# swim's, actions/patches/count-kept-swims.patch): the card gets sentences of its own, anchored on words no switch changes.
 EMBED_COUNT_ENV = "DIPCAST_EMBED_COUNT"
 EMBED_PRIVACY = [
-    ("how often eleven things are done on it", "how often twelve things are done on it"),
-    ("and a day picked on a phone's map.", "a day picked on a phone's map, and SwimSignal's forecast card shown on another "
-     "website (the card a club or a centre can put on its own pages)."),
-    ("the name of the action and, for the first three, which spot.", "the name of the action and, for the first three and "
-     "the card, which spot. The card's count is sent from the card itself, never from the rest of the page it is on, and "
-     "holds nothing about that page either."),
+    (" When you do one, your browser sends", " SwimSignal also counts how often its forecast card is shown on another "
+     "website (the card a club or a centre can put on its own pages), with which spot; the card sends that itself, never "
+     "the rest of the page it is on, and holds nothing about that page. When you do one, your browser sends"),
     ("or if your browser sends Global Privacy Control or Do Not Track.</p>", "or if your browser sends Global Privacy Control or "
      "Do Not Track. Browsers keep a card on another website apart from this one, so there only Global Privacy Control and "
      "Do Not Track are sure to stop the card's count.</p>"),
 ]
+EMBED_SHORT = ("(see Action counts).", "(see Action counts), and so are SwimSignal's forecast cards shown on other websites.")
 
 
 def embed_count_on() -> bool:
@@ -499,7 +499,9 @@ def with_actions(html: str, name: str, url: str | None) -> str:
         said = dict(ACTIONS_SWAPS)[swapped[0]]
         section = ACTIONS_PRIVACY
         if embed_count_on():   # the card on other sites is counted too (EMBED_PRIVACY)
-            said = said.replace("Eleven actions", "Twelve actions")
+            if EMBED_SHORT[0] not in said:
+                raise ValueError("ACTIONS_SWAPS has lost '(see Action counts).', which EMBED_SHORT extends")
+            said = said.replace(*EMBED_SHORT, 1)
             for a, b in EMBED_PRIVACY:
                 if a not in section:
                     raise ValueError(f"ACTIONS_PRIVACY has lost {a!r}, which EMBED_PRIVACY changes")
