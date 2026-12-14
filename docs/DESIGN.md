@@ -7309,7 +7309,6 @@ car parks now carry their `capacity:disabled`, which the morning cut did not kee
 
 Not checked: Safari, a screen reader, a full build of all 906 water pages (the tile code is unchanged and tested).
 
-
 ## River pages, a draft (14 December 2026)
 
 Ethan asked on 14 December for the next large piece of work. Pages for every inland swim spot came first, but
@@ -7444,6 +7443,173 @@ seen at 1440 and 375 px.
 **Cost.** On this Mac, with the network already loaded: 15.3 s for the 48 pages, 1.12 GB peak for the whole process.
 Both builds load the network already (the overflow table needs it). The network and overflow table fingerprints were
 unchanged after the run.
+
+## Posts on the Page on their own (14 December 2026, off)
+
+A post for the SwimSignal Facebook Page, chosen and written by code from one forecast issue, at most one a day, so
+the Page says something when a region's forecast changes without anyone writing it. Off until Ethan stores a Page
+token and sets `DIPCAST_AUTOPOST` (`docs/AUTOPOST.md`). Code: `src/dipcast/autopost.py`, `scripts/autopost.py`.
+
+- **The picture** (**already decided** by Ethan on 13 December for the group posts, `swimsignal-private/outreach/
+  posts-2026-12-14/build/make.py`: "the real photo just makes the post look more real"). The place's photo over a
+  white panel: its name, the river or the rest of its name, one level line in its level's colour, one sentence, the
+  five days as bars, the address with the mark, the photo's credit. Where there is no photo, the big-figure card on
+  the pale ground. No dark backgrounds, no maps, no screenshots.
+- **Type and colour** (**already decided**: "App look redesign", 8 December; `site/preview/app.css`, the level marks
+  `--low` to `--veryhigh` and the words `--k-low` to `--k-veryhigh`). Figtree, drawn with Pillow from the site's own
+  font file.
+- **No text under 28 px** (**already decided**: "Cards to share", 11 October). The photo credit keeps it too, on its
+  own line under the address. The 13 December group pictures put it at 19 px beside the address; that is not carried.
+- **The overflow credit on a picture that counts overflows running** (**already decided**: "Cards to share", the storm
+  card).
+- **Level words carry "risk"; never "safe", "clean" or "all clear"** (**already decided**: "Words"). A check refuses
+  a caption that breaks it, and the post is not made.
+- **"Back to low risk" with "if nothing new spills"** (**already decided**: the "Right now" tile's clearSentence, and
+  "Back to low risk, asked for", 11 November). Said only where every forecast day from then on is low too, so the
+  caption and the five bars cannot disagree (**new**).
+- **The caption** (**new** for the Page; it follows Ethan's rules for group posts, 12 November and 13 December). The
+  useful fact first, since three lines show before "See more". Then the detail, a line naming other places, the link
+  to the place's page with one caveat, and a question about the reader. No name, no sign-off, no "free site called
+  SwimSignal" template. 61 to 94 words in the dry run.
+- **Never the same sentence twice in 90 days** (**new**). Each sentence has several wordings; a post with a needed
+  sentence that has run out of wordings is held, not repeated.
+- **Scotland left out** (**new**) while its forecast is a trial: the pages say so, a post in a Page's feed would not.
+- **When** (**new**). From the first issue between 17:00 and 22:00 UK time, since Ethan's own posts went out between
+  7 and 8.30pm. A region at most every 2 days, a place pictured at most every 7.
+
+**Checked:** a dry run over the issued history of 1 to 14 December (8 posts; pictures looked at for Crook o' Lune,
+Dartington Pontoon and Coniston Water), and `tests/test_autopost.py`. **Not checked:** a real post, how Facebook
+crops the 1080 x 1350 picture in the feed, and whether readers find a post from code worth following.
+
+## A spill the feed never closed, on the spill map (14 December 2026)
+
+Found while drawing every spill on the river pages (draft PR #945). The catchment replay counted a spill the feed never
+closed as last known at the update, so it stayed in every 48-hour window. The spill map then drew it as dashed water
+from the last poll that saw it discharging up to the update.
+
+**Seen on the live site**, the build of 08:11 UTC on 14 December. On the page for River Test, Chilbolton Cow Common, the
+spill map said "Water from one overflow is modelled to be reaching the spot" at 3 hours after the update, with dashed
+water along the whole 14 km route. Run in Node on the same file, it says so at every step of the slider from 48 hours
+before the update to 19.5 hours after it, and "passed the spot" for the rest. Its only spills were Southern Water's SWS90060 on 1, 7 and 11
+October, listed under "Spills reported upstream in the last 48 hours". The feed last showed SWS90060 discharging on 12
+October. After that it gave only "not discharging" with a status start from January 2026, so no stop was ever matched to
+those spills. River Ribble at Edisford Bridge listed United Utilities' UUP02003 spill of 8 December beside the one
+running at the update.
+
+- **Reversing** the replay's window for such a spill (`replay.spot_replay`, in code since the replay's first data step
+  on 26 October, b4a24556; not written in docs/CATCHMENT-REPLAY-2026-10.md). A spill with no end and no stop from the
+  feed counted as last known at the update. It now counts from the last poll that saw it discharging, else its start
+  (`replay.last_known`). A spill whose feed gave a stop after a poll gap (`end_by`) still counts to that stop.
+  Why: a 48-hour list and a map that show October's spills as reaching the spot today say something the feed never
+  said.
+- **Reversing** where the spill map's unconfirmed water ends (docs/PLUME-MAP-2026-10.md, "What it draws": "from the
+  last poll that saw it to the stop the feed gave, or to the update"). It now ends at the first sign in the feed that
+  the spill had stopped: the stop the feed gave, else `stop_by`, else the update (`plumeReleases`). Why: Crook o'
+  Lune's UUP00160 was drawn as dashed water for 39 hours after the overflow had started a new spill.
+- **New: `stop_by`** in the replay file, for a spill with no end and no stop from the feed. It is the earliest of the
+  overflow's next reported spill's start and a poll that found it not discharging. For that poll it takes the first
+  poll that saw the state (`first_fetched_at`) when the history knows it and it is after the last sighting, else the
+  last poll that saw the state. Never after the update. `replay.load_history` now reads `first_fetched_at` where the
+  file has it.
+- **Already decided** (river pages, draft PR #945, "Every spill in the window"): this is the river pages' rule
+  (`close_spills` and `last_known` in `river_pages.py`), moved into `replay.py` so both can use one rule.
+- `stop_by` bounds the dashed water only. It is not when the spill was last seen. Used for the window it would have
+  kept SWS90060's 11 October spill: its only sign of stopping is the last poll that saw the old "not discharging", at
+  08:05 on 14 December.
+
+**Before and after**, the 08:11 build reproduced from the `state` release (polls to 08:05) and the live
+`data/upstream/<id>.json` files: 106 spots with counted overflows. With the old code the reproduction matched the live
+replay files at 104 spots. The other 2 are Scottish places with no poll history, where my inputs lacked some running
+spills; their live files list every row, and none has such a spill.
+
+| | before | after |
+|---|---|---|
+| spot rows with a spill last seen before the window and no end or stop | 2 (Chilbolton, Edisford Bridge) | 0 |
+| such spills listed | 4 | 0 |
+| Chilbolton's listed overflows | 1 (SWS90060, 3 spills) | 0; SWS90060 is counted with the quiet live ones |
+| UUP02003's spills at Edisford Bridge | 2 | 1, the one running at the update |
+| other spots whose rows, counts or quiet overflows changed | | none of 104 |
+
+Chilbolton's map now says "no reported spill's water is modelled to be on these rivers" at every time on the slider.
+Edisford Bridge's words are unchanged, since UUP02003's running spill is still drawn. Two spills in the window now stop
+sooner: Crook o' Lune's UUP00160, last seen at 15:31 on 12 December, is dashed to 17:10, when its next spill began,
+instead of to the update; Barcombe Mills' SWS00920 is dashed from 05:11 to 06:37 on 14 December. Their words are
+unchanged.
+
+Over all live overflows, counted at a spot or not, 34 such spills at 23 overflows were last seen before the
+window and now drop out. 29 more were last seen in it and stay. All 63 get a `stop_by`: 47 from the next spill, 2 from
+the first poll that found the overflow not discharging, 14 from the last such poll.
+
+**Not changed.** A listed spill still says "the feed did not report when it stopped", which stays true. The replay page
+(`replay.js`, `?replay=1`) and the arrival states read the same fields and ignore `stop_by`. Nothing in the forecast
+reads the replay. The river pages keep their own copy of the rule until PR #945 calls this one.
+
+Not checked: the map drawn in a browser after the change. The words were run in Node against the reproduced files, and
+`tests/site_plume.test.cjs` covers where the dashed water ends.
+
+## The event-day pack, a prototype for organiser interviews (14 December 2026, off until Ethan switches it on)
+
+Ethan picked a paid product for event organisers as one of nine ideas on 14 December. The order set on 24 October holds
+(docs/MARKETS-2026-10.md §6a): interviews first, no pitch, no price, nothing bought until a written commitment. This
+page is something to show in an interview if the organiser asks what SwimSignal could do, and to test whether one
+page for one event day is worth anything to them. It sells nothing.
+
+`event.html#spot=<id>&day=YYYY-MM-DD&start=HH:MM&org=<name>` (`event.js`), written by `build_site.write_event`.
+
+- **Off unless `DIPCAST_EVENT_PACK` is "1" (new).** The build writes the page and its script only then. site.yml does
+  not pass the variable yet, so merging this changes nothing on the live site. Switching it on needs one line in
+  site.yml's build step and the repository variable, both Ethan's.
+- **Unlisted (new).** `noindex`, not in the sitemap, not linked from any page, not in the offline copy. A test fails if
+  any built page links to it or the sitemap changes with it on. Swimmers never meet it.
+- **A prose page with the record's look (already decided: "The sites view and the decision record", 6 October).** The
+  record's head, header, foot, ruled lists (`dl.fields`), level word with its 4 px rule, and data credits with the
+  issue id (`printed.js`). Three pickers: venue, day and start time (**new**: the start time).
+- **The answer first, then one line (already decided: "The answer first on Accuracy, Research and For organisations",
+  17 November).** After the venue, day and issue line: official advice, then the level and why, then "It is a
+  forecast, not a water test. It misses many spills, and your organisation makes the decision.", word for word from
+  For organisations. The full limits and the live warning-table figures follow later, under "What it is and is not".
+  This differs from the decision record, which opens with its limits because it is attached to a signed decision.
+  The pack links to the record for that.
+- **Official advice first (already decided: "A place's day as text for a group chat", 11 December, and the record).**
+  `eaTodayBrief`, "Not part of the level below", in the record's notice line.
+- **The level and why are the record's own (already decided).** `Record.levelBlock`, so the pack, the record and the
+  spot's page cannot disagree.
+- **The five days as a ruled list (new).** One line a day: the date, the level word in its text shade (rule 5: colour
+  on words only), and the rain in the two days to midday. The event day is in bold and marked "(event)".
+- **Storm overflows, the last 48 hours (already decided: the spill map's words, "Ported: the spill map", 24
+  November).** The counts, then `plumeSaid` at the start time, then each spill in `plumeRowSaid`'s words, then
+  `plumeGapsSaid`. **New:** a start more than 48 hours after the update says the map cannot place any water there
+  yet, since it draws only reported spills. A replay file that does not load says the spills are not known here,
+  never "no spills" (already decided: missing data is not a negative).
+- **Past lab samples (new layout; words already decided).** The Environment Agency rating with its year, the latest
+  five samples from the sample page's file, a limit said in words ("below 10", as `samples.js`), the season counts,
+  another group's samples nearby from `local-samples.json`, and "Past samples, not the water on the day". No level
+  colour on a count (already decided: "A bathing water's page draws its recent samples"). None at all: "That is not a
+  sign the water is clean".
+- **Conditions on the day, not part of the level (already decided words).** Rain; the water temperature from the
+  app's own `waterTemp` (preview/model.js), so lakes keep today only and river days ahead keep their tested wording
+  ("The water temperature on the next four days", 11 December); the river or lake level, said as today's reading,
+  not a forecast for the day (**new** wording); weather from `dayWeather` with gusts added (**new**); flood alerts;
+  algae at the last check, "by eye, not a lab test". No cold-water line: that wording still waits for Ethan. No tide:
+  none of the forecast's inland places carries one.
+- **What changed since the last update (already decided: `lastSaid`, since.js).** Only when since-last.json is for
+  the same issue as the page.
+- **For an email (new).** The same facts as plain text, about 20 lines, in the page's order with official advice
+  first, ending with the limits and the live address. Shown under a hairline above and below, not in a box (rule 3),
+  with "Copy the summary" and "Print this page". The level line always carries "risk".
+- **Updates through the day (already decided: the live sign's pace, "Organisers, signs and the live sign").** While
+  open it asks for spots.json every 20 minutes and when it comes back into view, and redraws only when a newer
+  forecast was issued. A line under the pickers says when it last checked. The 8-hour stale notice is the record's.
+- **Printed (already decided: the record's A4 rules).** No controls, no site foot.
+
+**Checked.** Node tests in local time and TZ=UTC (`tests/site_event.test.cjs`), the build tests with the setting off
+and on, the design-token test, the record, organisers and spill map tests. The live build of 11:46 UTC on 14
+December served from a scratch folder with this branch's page: Henley (river), Rutland Water Sykes Lane (lake centre)
+and Windermere Rayrigg Meadow, no console errors, no sideways scroll at 320 and 375 px, seen at 1,280 px, printed to
+PDF (three A4 pages each).
+
+**Not checked.** Safari, a real phone, a screen reader, dark mode. The page on the live site (it is off). Whether an
+organiser finds it useful: that is what the interviews are for.
 
 ## Every river (14 December 2026)
 

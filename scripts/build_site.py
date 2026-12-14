@@ -4247,6 +4247,8 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_organisers(site, token, root)
     write_sites(site, token, root)
     write_record(site, token, root)
+    if event_pack_on():
+        write_event(site, token, root)   # unlisted, and only with the setting on
     write_moved(site)   # the pages folded into others on 8 December 2026: their addresses open the page that holds them
     write_lake_temperatures_page(site, token, root)   # measured lake temperatures (research): the viewer
     write_durations(site, token, root)   # the spill durations viewer, from the files written before the profiles
@@ -4984,6 +4986,26 @@ def write_lab_paths(site: Path, net, ov) -> dict:
 
 def write_record(site: Path, token: str | None = None, root: str | None = None) -> str:
     return write_scripted_page(site, "record.html", RECORD_SCRIPTS, ("organisers.js", "printed.js", "brief.js", "record.js"), token, root)
+
+
+# The event-day pack, event.html#spot=<id>&day=YYYY-MM-DD&start=HH:MM: one venue on one event day for an organiser,
+# with a plain summary to email (event.js). A prototype for the organiser interviews (docs/MARKETS-2026-10.md §6a),
+# written only when DIPCAST_EVENT_PACK is "1". Unlisted: the page asks search engines to leave it out, the sitemap
+# does not list it and no page links to it, so nothing changes for swimmers. Not in the offline copy. It reads
+# spots.json, verification.json, since-last.json, data/research/local-samples.json, and for its venue
+# data/spot/<id>-replay.json and data/research/ecoli/<id>.json, all written by this build. preview/model.js is the
+# app's own (written with the preview), loaded for the water temperature's and the weather's words.
+EVENT_PACK_ENV = "DIPCAST_EVENT_PACK"
+EVENT_SCRIPTS = ("levels.js", "evidence.js", "organisers.js", "printed.js", "eatoday.js", "experience.js", "since.js", "plume.js",
+                 "record.js", "preview/model.js", "event.js")
+
+
+def event_pack_on() -> bool:
+    return os.environ.get(EVENT_PACK_ENV, "").strip() == "1"
+
+
+def write_event(site: Path, token: str | None = None, root: str | None = None) -> str:
+    return write_scripted_page(site, "event.html", EVENT_SCRIPTS, ("organisers.js", "printed.js", "since.js", "plume.js", "record.js", "event.js"), token, root)
 
 
 # Measured lake temperatures (docs/LAKE-TEMPERATURE-OBS-CONTRACT-v1.md): the Environment Agency's water temperature

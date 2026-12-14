@@ -1,0 +1,116 @@
+{
+ "bases": {
+  "ecoli": {
+   "file": "c1_frozen.v1.json",
+   "sha256": "90b390ba251c5ddb48ac9783902dfa1480cf822261f0edfd7e4736c3d99515e6",
+   "target": "over_500"
+  },
+  "enterococci": {
+   "file": "c1e_frozen.v1.json",
+   "sha256": "2a350fab5c789e0504e21355e47460726f8b4b0567bac184209cd0a2ad7a417c",
+   "target": "over_185"
+  }
+ },
+ "code_commit": "f86577c4943acc59a7c672adb0386e17f082eb2e",
+ "features": [
+  "logit(base chance)",
+  "log1p(feature)"
+ ],
+ "features_file": {
+  "sha256": "9a93aad6ba5ddf723d40e9788cfaadbe9956b7377ec7cf3211e3e777e28090c8"
+ },
+ "fit": {
+  "ecoli": {
+   "exceedances": 216,
+   "rows": 13042,
+   "rows_with_dose": 1275,
+   "rows_with_straight": 1780,
+   "rows_without_sea_square": 289,
+   "sites": 400
+  },
+  "enterococci": {
+   "exceedances": 486,
+   "rows": 13042,
+   "rows_with_dose": 1275,
+   "rows_with_straight": 1780,
+   "rows_without_sea_square": 289,
+   "sites": 400
+  }
+ },
+ "fit_years": [
+  2024,
+  2025
+ ],
+ "frozen_at": "2026-12-14T12:18:01+00:00",
+ "model": {
+  "arrive_km": 2.0,
+  "beach_km": 3.0,
+  "diffusion_m2s": 1.0,
+  "outfall_km": 1.5,
+  "particles": 16,
+  "range_km": 20.0,
+  "step_min": 15,
+  "straight_km": 5.0,
+  "t90_h": 24.0,
+  "window_h": 48
+ },
+ "models": {
+  "ecoli": {
+   "C4": [
+    0.22313389479573942,
+    1.0723523180524406,
+    1.0497012965090993
+   ],
+   "C4_t11.5": [
+    0.2792382121521863,
+    1.0794940744461012,
+    1.0926297277651003
+   ],
+   "C4_t51": [
+    0.16806003739221992,
+    1.0633097397295581,
+    0.8922096890047296
+   ],
+   "S": [
+    0.005043327158653915,
+    1.026328025602067,
+    0.6709804881221945
+   ]
+  },
+  "enterococci": {
+   "C4": [
+    -0.06177194609186064,
+    1.0274312116448343,
+    1.1808792277774005
+   ],
+   "C4_t11.5": [
+    -0.030979436915720457,
+    1.0316179984933345,
+    1.4183105826413906
+   ],
+   "C4_t51": [
+    -0.07260562304574077,
+    1.027406896333153,
+    0.9288320354132215
+   ],
+   "S": [
+    -0.11809073118423276,
+    1.0136798573962862,
+    0.6049024955476519
+   ]
+  }
+ },
+ "samples": {
+  "file": "data/research/coastal/samples.parquet",
+  "sha256": "b26f3af80e3fc0dafe115db8104c0916a57469448e24b5fcbde84fa25dc58660"
+ },
+ "schema": "coastal-c4-frozen",
+ "statement": "docs/COASTAL-C4-PLUME-STATEMENT-2026-12.md",
+ "variants": {
+  "C4": "dose_t24",
+  "C4_t11.5": "dose_t11.5",
+  "C4_t51": "dose_t51",
+  "S": "straight"
+ },
+ "version": 1
+}
