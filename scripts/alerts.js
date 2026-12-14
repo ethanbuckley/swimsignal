@@ -50,6 +50,20 @@ const dates = [0, 1, 2, 3, 4].map(n => addDays(L.today(), n)), words = [], at = 
 const word = w => { if (!at.has(w)) { at.set(w, words.length); words.push(w); } return at.get(w); };
 const daysOf = s => dates.map(iso => { const l = L.dayLevel(s, iso);
   return L.ORDER[l] === undefined ? null : [l, word(L.dayHeadline(s, iso)), word(officialAction(s) || L.dayAction(s, iso))]; });
+// Days that suit you (push/src/suits.js), only in a build that turned it on (spots.json push.suits, DIPCAST_PUSH_SUITS), so
+// the file is unchanged until then: each day's sunrise and sunset (`light`, [sunrise, sunset] in UK time, Open-Meteo's,
+// as the page shows them) and, where the page shows one for the days ahead, the water estimate (`water`: {pm, c}, the
+// river figures of water_temp_days with their give-or-take, preview/model.js waterTemp). Both follow `dates`; null
+// where the day has none. Today's water figure is left out: the alert never names today.
+const suitsOn = !!(data.push && data.push.suits === true);
+const lightOf = s => { const ds = (s.weather && Array.isArray(s.weather.days)) ? s.weather.days : [];
+  const out = dates.map(iso => { const d = ds.find(x => x && x.date === iso);
+    return d && /^\d\d:\d\d$/.test(d.sunrise) && /^\d\d:\d\d$/.test(d.sunset) ? [d.sunrise, d.sunset] : null; });
+  return out.some(Boolean) ? out : null; };
+const waterOf = s => { const w = s.water_temp_days;
+  if (s.kind !== 'river' || !w || !Array.isArray(w.days) || typeof w.give_or_take_c !== 'number') return null;
+  const c = dates.map((iso, j) => { const d = j > 0 && w.days.find(x => x && x.date === iso); return d && typeof d.temp_c === 'number' ? d.temp_c : null; });
+  return c.some(x => x !== null) ? { pm: w.give_or_take_c, c } : null; };
 const spots = {};
 for (const s of data.spots) {
   const level = L.level(s), b = best(s);
@@ -59,6 +73,9 @@ for (const s of data.spots) {
     ...(official ? { official } : {}), ...(official && EA.eaTodayRestricts(s) ? { official_restricts: true } : {}),
     url: PAGE_ID.test(s.id) ? `${root}spot/${s.id}/` : `${root}?spot=${encodeURIComponent(s.id)}`, ...(b ? { best: b } : {}),
     ...(L.daily(s) ? { days: daysOf(s) } : {}) };
+  if (suitsOn && L.daily(s)) { const light = lightOf(s), water = waterOf(s);
+    if (light) spots[s.id].light = light;
+    if (water) spots[s.id].water = water; }
 }
 // The data credits travel with every published data file (build_site.data_credits). advice_alerts: the build
 // turned on saved-spot alerts for official advice (spots.json push.advice, DIPCAST_PUSH_ADVICE), so the Worker
@@ -67,4 +84,6 @@ fs.writeFileSync(out, JSON.stringify({ generated_at: data.generated_at, ...(data
   ...(data.push && data.push.advice === true ? { advice_alerts: true } : {}),
   // clear_alerts: the build turned on "back to low risk" (spots.json push.clears, DIPCAST_PUSH_CLEARS), so the Worker
   // sends one only in the same build that offers it on the page and says it in the privacy notice (push/src/clears.js).
-  ...(data.push && data.push.clears === true ? { clear_alerts: true } : {}), dates, words, spots }));
+  ...(data.push && data.push.clears === true ? { clear_alerts: true } : {}),
+  // suit_alerts: the build turned on days that suit you (spots.json push.suits, DIPCAST_PUSH_SUITS), with the same rule.
+  ...(suitsOn ? { suit_alerts: true } : {}), dates, words, spots }));

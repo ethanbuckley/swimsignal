@@ -1521,3 +1521,60 @@ def test_a_spot_page_describes_itself_in_the_words_people_search_with():
     # The page's script writes the same title when it opens a spot.
     page = (bs.TEMPLATE).read_text()
     assert "'swimming and sewage overflows' : 'sewage spill risk for swimming'" in page and "document.title = spotTitle(d)" in page
+
+
+def test_days_that_suit_you_are_in_the_privacy_notice_only_once_the_build_turns_them_on(tmp_path, monkeypatch):
+    # DIPCAST_PUSH_SUITS (push/README.md, "Days that suit you"): the notice says what the choices store and send, beside
+    # every other switch or none. Each swap's words are in the notice once, before and after every swap that runs first.
+    bs = _build_site()
+    for before, _ in bs.PUSH_SUITS_SWAPS:
+        text = bs.PUSH_PRIVACY
+        assert text.count(before) == 1, before
+        for a, b in bs.PUSH_ADVICE_SWAPS + bs.PUSH_DATES_SWAPS + bs.PUSH_CLEARS_SWAPS:
+            text = text.replace(a, b)
+        assert text.count(before) == 1, before
+    for others in (False, True):
+        kw = dict(push=True, push_dates=others, push_advice=others, push_clears=others)
+        bs.write_pages(tmp_path, SPOTS[:1], root="https://example.org/", **kw)
+        off = (tmp_path / "privacy.html").read_text()
+        bs.write_pages(tmp_path, SPOTS[:1], root="https://example.org/", push_suits=True, **kw)
+        on = (tmp_path / "privacy.html").read_text()
+        for _, after in bs.PUSH_SUITS_SWAPS:
+            assert after in on and after not in off, after
+        assert "days that suit you" not in off
+        assert "at most one a day for each place and only between 7 am and 9 pm" in on
+        assert "alerts for days that suit you)." in on   # after the notice's date, beside any other switch's
+        assert ("back to low risk" in on) is others
+    # Off without browser alerts, whatever the switch says.
+    bs.write_pages(tmp_path, SPOTS[:1], root="https://example.org/", push=False, push_suits=True)
+    assert "days that suit you" not in (tmp_path / "privacy.html").read_text()
+    # The switch: 1 turns it on in spots.json's push settings; anything else leaves it off.
+    monkeypatch.setenv(bs.PUSH_URL_ENV, "https://push.example/")
+    monkeypatch.setenv(bs.PUSH_KEY_ENV, "B" * 87)
+    for value, want in (("1", True), ("true", True), ("", None), ("0", None), ("yes", None)):
+        monkeypatch.setenv(bs.PUSH_SUITS_ENV, value)
+        assert bs.push_config().get("suits") is want, value
+    assert bs.PUSH_SUITS_ENV == "DIPCAST_PUSH_SUITS"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node")
+def test_the_alerts_file_carries_daylight_and_water_for_days_that_suit_you_only_when_the_build_says(tmp_path):
+    # scripts/alerts.js: with spots.json push.suits, alerts.json has suit_alerts and, at a place with a daily level, each
+    # day's sunrise and sunset and the river's water estimate for the days ahead (never today's), which push/src/suits.js
+    # matches. Without it the file is as it was. The place is Wharfe at Cromwheel from the issue of 14 Dec 2026 20:06 UTC.
+    doc = json.loads((ROOT / "tests" / "fixtures" / "suits_spots.json").read_text())
+    out = {}
+    for name, push in (("none", None), ("off", {"url": "https://p.example/", "key": "k"}), ("on", {"url": "https://p.example/", "key": "k", "suits": True})):
+        src = tmp_path / "spots.json"
+        src.write_text(json.dumps({**doc, **({"push": push} if push else {})}))
+        subprocess.run(["node", str(ROOT / "scripts" / "alerts.js"), str(src), str(tmp_path / f"{name}.json"), "https://example.org/"], check=True, timeout=60)
+        out[name] = json.loads((tmp_path / f"{name}.json").read_text())
+    assert (tmp_path / "none.json").read_bytes() == (tmp_path / "off.json").read_bytes()
+    assert "suit_alerts" not in out["off"] and "light" not in out["off"]["spots"]["bw-uke4100-08901"]
+    on = out["on"]
+    spot = on["spots"]["bw-uke4100-08901"]
+    assert on["suit_alerts"] is True
+    assert on["dates"] == ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"]
+    assert spot["light"] == [["08:18", "15:45"], ["08:19", "15:45"], ["08:20", "15:45"], ["08:21", "15:45"], ["08:21", "15:45"]]
+    assert spot["water"] == {"pm": 3, "c": [None, 8, 7, 7, 7]}
+    assert {k: v for k, v in spot.items() if k not in ("light", "water")} == out["off"]["spots"]["bw-uke4100-08901"]
