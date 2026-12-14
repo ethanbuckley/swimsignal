@@ -1467,6 +1467,13 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
+  "957": {
+   "n": 957,
+   "state": "open",
+   "branch": "claude/own-record-switch",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
   "959": {
    "n": 959,
    "state": "open",
@@ -4833,8 +4840,8 @@
    "verdict": "C1 passes, C2 fails, read once 14 Dec 2026. Offsets per overflow from the EA's January-August 2026 file against production's layer 1, company level taken out, frozen and pushed before the window was read. On 193,329 unseen live overflow-days (29 Sep-12 Dec 2026, eight companies, leads 0-4) C1 lowered the issued forecast's Brier by 0.00040 (1.1%), interval 0.00009 to 0.00086, no company clearly worse. C2 (adds neighbours within 10 km) was over the 1% allowance at Northumbrian and Thames. Layer 2's own rule (prior mean 1) was 3.1% worse and the company level alone 11.3% worse, both intervals above zero.",
    "scope": "The eight English companies outside United Utilities, poll-based live labels in one autumn (half the spill rows in one week), forecast rain. Not tested on the EA's own labels, in other seasons or years.",
    "stage": "development",
-   "stage_note": "Read once 14 Dec 2026 (#948). Nothing wired: no offset reaches an issued forecast.",
-   "next": "A separate PR with C1 behind a switch, off by default (switching on is Ethan's call); Read 2 on the EA's labels, September 2026 first, after the rain call count is approved.",
+   "stage_note": "Read once 14 Dec 2026 (#948). C1 switch built, off by default (#957): Severn Trent, Southern and Yorkshire only; nothing in the repository sets it, so no offset reaches an issued forecast.",
+   "next": "Read 2 on the EA's labels, September 2026 first; then Ethan decides whether to switch C1 on (docs/OWN-RECORD-2026-12-switch.md).",
    "records": [
     {
      "doc": "docs/OWN-RECORD-2026-12.md",
@@ -4843,10 +4850,15 @@
     {
      "doc": "docs/SPILL-EVENT-DATA-2026-12.md",
      "quote": "**Only the EA's start/stop files cover every English company, and only from 2024.**"
+    },
+    {
+     "doc": "docs/OWN-RECORD-2026-12-switch.md",
+     "quote": "# OWN-RECORD switch: C1 in the issued spill forecast, off by default (14 December 2026)"
     }
    ],
    "prs": [
-    948
+    948,
+    957
    ]
   },
   {
