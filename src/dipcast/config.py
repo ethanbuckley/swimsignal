@@ -120,6 +120,18 @@ LIVE_STATUS_SETTING = os.environ.get("DIPCAST_LIVE_STATUS", "").strip()
 LIVE_STATUS = LIVE_STATUS_SETTING == "1" or any(ch.isalpha() for ch in LIVE_STATUS_SETTING)
 LIVE_STATUS_COMPANIES = (None if LIVE_STATUS_SETTING == "1" or not LIVE_STATUS else
                          tuple(x.strip() for x in LIVE_STATUS_SETTING.split(",") if x.strip()))
+# Regional routing at two companies (shadow_regional.adopted): with this on, the published spill chance of Northumbrian
+# Water's and Wessex Water's overflows at REGIONAL_ROUTING_LEADS is regional-v1's (the nine-company v2 model, arm (b)),
+# wherever it has one; production everywhere else. The unseen 2022 backtest confirmed it at those two companies, leads 1
+# and 2 (docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md). Off unless DIPCAST_REGIONAL_ROUTING=1. Ethan decides, after the
+# regional shadow's read on or after 26 Dec 2026 (docs/REGIONAL-ROUTING-2026-11.md), which stays its monitoring.
+# Switching it on changes model_version, so live scores split at that date. Rollback: delete the variable.
+REGIONAL_ROUTING = os.environ.get("DIPCAST_REGIONAL_ROUTING", "") == "1"
+REGIONAL_ROUTING_COMPANIES = ("Northumbrian Water", "Wessex Water")
+# Leads 0 to 2: 2022 confirmed leads 1 and 2. At leads 3 and 4 the first shadow read (1 Dec 2026) found the routed
+# chance, which has no lead map, above production as shown (Wessex's interval wholly above zero at lead 4), so those
+# leads keep production. At lead 2 the routed chance replaces the ensemble members' mean (ENSEMBLE_HEADLINE_LEADS).
+REGIONAL_ROUTING_LEADS: tuple[int, ...] = (0, 1, 2)
 # The radar shadow (shadow_radar.py, docs/RADAR-SHADOW-2026-11.md): with this on, a build fetches the Met Office radar
 # composites for its rain cells and logs #697's frozen candidate and reference to shadow_radar_v1. Logs only; changes
 # no forecast. Off unless DIPCAST_RADAR_SHADOW=1, which Ethan sets to start it.
