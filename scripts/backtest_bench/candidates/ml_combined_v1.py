@@ -27,8 +27,8 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 
 # ------------------------------------------------------------------ settings (chosen on dev; frozen in the record)
-CONFIG = {"max_depth": 2, "max_iter": 100, "min_samples_leaf": 80, "monotonic": True}   # placeholder until dev
-GROUPS = ("P", "S", "L", "W")
+CONFIG = {"max_depth": 3, "max_iter": 100, "min_samples_leaf": 30, "monotonic": True}   # dev.json, 14 Dec 2026
+GROUPS = ("P", "S", "W")   # L dropped on dev: with S and W in, it did not lower the dev Brier
 LEARNING_RATE, L2, MAX_BINS, SEED = 0.05, 1.0, 64, 20261214
 SHRINK_M = 10
 WET_LAG_DAYS = 7            # a window ends at the local midnight that starts day D-(WET_LAG_DAYS-1)
