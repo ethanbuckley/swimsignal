@@ -80,3 +80,26 @@ def test_scorer_drops_other_spill_models_and_says_too_few():
     res = score.run(rows, [IDENTITY], {arm: {} for arm in score.ARMS})
     assert res["stamps"]["deadbeef"] == 4 * 5
     assert res["verdict"].startswith("inconclusive")
+
+
+def test_read2_scorer_maps_layer1_and_says_too_few():
+    read2 = _load("score_read2")
+    rng = np.random.default_rng(1)
+    rows = []
+    for c, ids in {"Thames Water": ["T1", "T2"], "Wessex Water": ["W1", "W2"]}.items():
+        for sid in ids:
+            for i in range(30):
+                d = (pd.Timestamp("2026-09-01") + pd.Timedelta(days=i)).strftime("%Y-%m-%d")
+                rows.append({"overflow_id": sid, "company": c, "day": d, "lead": 0, "forecast_raw": 0.1,
+                             "observed": float(rng.random() < (0.3 if sid.endswith("1") else 0.02))})
+    w = pd.DataFrame(rows)
+    up, down = np.log(3.0), np.log(0.2)
+    offs = {arm: {"T1": up, "W1": up, "T2": down, "W2": down} for arm in read2.ARMS}
+    offs["R_company"] = {k: 0.0 for k in ("T1", "T2", "W1", "W2")}
+    out = read2.run(w, [IDENTITY], offs)
+    p = out["pooled"]
+    # Every offset 0 and an identity map: current is production's layer-1 chance as it stands.
+    assert np.isclose(p["mean_current"], 0.1) and np.isclose(p["brier_R_company"], p["brier_current"])
+    assert p["brier_C1_own"] < p["brier_current"]
+    assert out["verdict"] == "inconclusive: fewer than 1,000 spill rows"
+    assert set(out["spill_rows_by_iso_week"]) == {36, 37, 38, 39, 40}
