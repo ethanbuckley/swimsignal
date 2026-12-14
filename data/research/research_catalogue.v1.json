@@ -5094,6 +5094,10 @@
     {
      "doc": "docs/LAKE-SATELLITE-TEMP-2026-12.md",
      "quote": "**92 lake-days at 47 lakes**, under the gate of 100 at 15. By the statement, the verdict is \"too few to judge\" and no"
+    },
+    {
+     "doc": "docs/LAKE-SAT-READING-2026-12.md",
+     "quote": "Missing imagery is not a reading."
     }
    ],
    "prs": [
