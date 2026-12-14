@@ -71,21 +71,35 @@ On every build and in the tests. A bad row is left out with its reason in the bu
 
 ## Matching to a listed place
 
-A sampling point belongs to a listed place when it is on the same river (names compared without "River" or "Afon")
-and at most 1 km from the place's pin in a straight line. The nearest such place wins. The page gives the distance.
+Two steps. The first finds candidates; the second, on the river network, decides.
 
-- **Why the river must match.** Position alone can put a side stream's sample on the river it joins, and a stream can
-  read far higher than the main river.
-- **Why 1 km.** The Wessex points ([contract](WESSEX-RIVER-SAMPLES-CONTRACT-v1.md)) were 51 m to 2.3 km away and each was
-  checked along the network by hand for overflows between. Within a straight kilometre on the same named river, "here"
-  is a fair plain word; further needs that check, which this version does not make.
-- **Unmatched points are kept** in `data/research/group-samples.json`, under `unmatched_by_river`, for the river pages
-  to take up.
+1. **Candidates.** A listed river or lake place on the same named river (names compared without "River" or "Afon"),
+   within 1 km of the sampling point in a straight line. A point with no river, or a place with none, has no
+   candidates: position alone can put a side stream's sample on the river it joins.
+2. **The network check** (`scripts/group_samples/place_points.py`, run offline after a group's file is added or
+   changed). The checks the Wessex points passed ([contract](WESSEX-RIVER-SAMPLES-CONTRACT-v1.md)): both pins land on
+   the same watercourse, the distance along the river is known and at most 1.5 km, and the same monitored storm
+   overflows are upstream of both, with none between. The result is committed as `data/group-samples/placements.json`
+   (each candidate, its checks, the network key and the overflow table's SHA-256), and the build reads only that.
+
+A point shows on a place only when the check linked it; of several linked places, the nearest along the river. The
+straight kilometre alone was not enough: on the Wharfe it put four points below Ilkley's sewage works (Beanlands
+Island read over 900 in 12 of 12) on the Cromwheel bathing water above it. The check found two or three overflows
+between each and left them out.
+
+What the check cannot see: a treated-effluent outfall with no storm overflow in the overflow table, and a tidal reach
+where water moves both ways. A group that classes its point as coastal or estuary has its river left blank by the
+converter, so it is never matched to a river place.
+
+Unmatched points are kept in `data/research/group-samples.json`, under `unmatched_by_river`, each with why: no river
+given, no place on its river within 1 km, not checked yet, or not linked by the check. The river pages can take them up.
+`tests/test_group_samples.py` fails if a committed point has a candidate the check has not seen.
 
 ## What a place's page is given
 
 `group_samples` in the place's own file (`data/spot/<id>.json`), a list with one entry per group's point, nearest first:
-`group`, `url`, `licence`, `licence_name`, `credit`, `site`, `river`, `lat`, `lon`, `m` (metres from the pin, to 10),
+`group`, `url`, `licence`, `licence_name`, `credit`, `site`, `river`, `lat`, `lon`, `m` (metres from the pin in a straight
+line, to 10), `along_m` and `direction` (along the river, from the check),
 `method_kind`, `method`, `lab` (lists), `samples` (sampling occasions in all), `first`, `last`, `ecoli` (`n` counts,
 `over` over 900, `unknown` given only as a limit that does not settle it), `recent` (the latest 10 occasions, newest
 first: `t` the time or the day, `time` whether a time was given, `ecoli` and `enterococci` as `[value, qualifier, basis]`),

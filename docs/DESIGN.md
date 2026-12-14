@@ -7473,11 +7473,23 @@ sampled now shows those results in a tile of its own. The format is `docs/GROUP-
   given.
 - **How it was tested, in words** (**new**): "Tested by a laboratory" with the lab and method, or "Counted by the group
   with a field test kit, not by a laboratory" with the kit. A kit count is never called a lab result.
-- **Where, in words** (**new**): "Taken at Old Bridge, 120 m in a straight line from where this place is marked, on the
-  River Wharfe." A point belongs to a place only on the same named river and within 1 km of its pin; points further
-  away are kept for the river pages, not shown on a place.
+- **Where, in words** (**new**; the sentence after it is **already decided**, the Wessex page, 13 November): "Taken
+  at Linton Recreational, about 70 m downstream of this place along the river, on the River Wharfe." then "The same
+  monitored storm overflows are upstream of both, and none discharges between them." A point belongs to a place only
+  on the same named river, within 1 km of its pin, and once a network check (the Wessex points' checks) finds no
+  overflow between them. A straight kilometre alone put points below Ilkley's sewage works on the bathing water above
+  it. Points that fail are kept for the river pages, not shown on a place.
+- **A published 0** (**new**): "A count of 0 is as published: the lowest count the test can detect is not given, so 0
+  does not mean no bacteria." Only where a shown count is 0.
 - **What it never says**: verified, safe, a pass, or that it changes the forecast. "SwimSignal did not take or check
   the samples, and they do not change the forecast" is `measured.js`'s sentence (**already decided**).
 
+**On the site from this PR** (from committed files; nothing is fetched at build time): the Wharfe 2019 to 2021
+samples (EIDC, OGL v3) at six places (Cromwheel, Burnsall, Appletreewick, Bolton Abbey, Linton Falls, Greenholme), and
+Friends of the Dart's at Dartington Pontoon (Clear Rivers, CC BY 4.0). The Wharfe results are five to seven years old,
+which the dates and "Past samples, not today's water" say.
+
 **Checked:** `tests/site_preview_group_samples.test.cjs` (prerendered face and sheet, no tile without data, no level
-class or word) and `tests/test_group_samples.py`. **Not checked:** a real phone, a screen reader.
+class or word, the along-river words, the 0 note) and `tests/test_group_samples.py`; the tile and sheet drawn from the
+real Linton Falls and Cromwheel entries at 375 px in the in-app browser, with no sideways scroll (the four-column table
+fits once "Over 900" may wrap). **Not checked:** a full site build, a real phone, a screen reader.

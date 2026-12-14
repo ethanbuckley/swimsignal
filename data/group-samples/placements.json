@@ -8,6 +8,24 @@
  "match_m": 1000,
  "points": [
   {
+   "group": "Friends of the Dart",
+   "site": "Dartington Pontoon",
+   "lat": 50.43937,
+   "lon": -3.69168,
+   "spot_id": "osm-dart-dartington",
+   "straight_m": 23,
+   "along_m": 0,
+   "direction": "downstream",
+   "between": [],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": true
+   },
+   "linked": true
+  },
+  {
    "group": "iWharfe citizen science",
    "site": "Appletreewick 1",
    "lat": 54.03724,

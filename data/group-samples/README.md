@@ -1,7 +1,8 @@
 # River groups' published samples
 
 One file per group, in the format of [the contract](../../docs/GROUP-SAMPLES-CONTRACT-v1.md). The build matches each
-sampling point to a listed place on the same river within 1 km and shows the results on that place's page under
+sampling point to a listed place on the same river within 1 km, once a network check has found the same storm
+overflows upstream of both and none between, and shows the results on that place's page under
 "Samples here by river groups". Points with no place are kept for the river pages.
 
 Only files whose licence allows republishing the numbers go here. A group with no stated licence gets a request first
@@ -21,8 +22,16 @@ Only files whose licence allows republishing the numbers go here. A group with n
    ```
 
    It prints how many results read and the reason for each row left out. Fix the rows, not the checks.
-4. Run `pytest tests/test_group_samples.py`. `test_the_committed_group_files_all_read` fails if any row here is left out.
-5. Open a pull request. The results show from the first scheduled site build after it merges (a change here alone
+4. Place the points on the river network (reads a scratch copy of the network and overflow table; see the script's
+   docstring), which rewrites `placements.json`:
+
+   ```
+   DIPCAST_ROOT=<scratch> DIPCAST_STATE=<scratch>/state PYTHONPATH=src python scripts/group_samples/place_points.py data/group-samples spots.csv spots-osm.csv
+   ```
+
+   It prints each candidate place with LINK or the check that failed.
+5. Run `pytest tests/test_group_samples.py`. `test_the_committed_group_files_all_read` fails if any row here is left out.
+6. Open a pull request. The results show from the first scheduled site build after it merges (a change here alone
    does not start a build: `site.yml`'s push paths do not list this folder).
 
 The mistake most likely here is placing a point by its name rather than its published position: two groups can call
