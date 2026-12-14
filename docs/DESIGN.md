@@ -7850,3 +7850,33 @@ page or in any file changes. Ethan decides whether and where to switch on.
   switch covers a company. The model stamp already says the same (`;status=live-status-v1`), but pages do not read the
   stamp.
 - **The classic page** (**not changed**): its later days do not carry the sentence above.
+
+## Rain at the nearest gauges on an English beach's page (14 December 2026)
+
+Step 15 of [AMBITION-APP-2026-12](AMBITION-APP-2026-12.md): something on a beach's page that changes during the day.
+Record and request sizing: [BEACH-GAUGES-2026-12](BEACH-GAUGES-2026-12.md). Code: `src/dipcast/beach_gauges.py`,
+`water_tiles.gauges_tile`, the table `data/processed/beach_rain_gauges.v1.json` (`scripts/beach_rain_gauges.py`).
+
+- **A tile, "Rain at the nearest gauge"** (**new**), after Rain and before Sewage overflows. It leads with a figure, as
+  every tile does (**already decided**: "Every tile leads with a figure", 9 December): "4.2 mm", "In the 24 hours to
+  20:45 on Mon 14 Dec, at the Marske gauge, 3 miles west. 0.6 mm in the last 3 hours." The sheet lists the one or two
+  gauges within 10 km, each with its 3-hour and 24-hour totals and the time it last read, then the note and credit.
+- **Beside the Rain tile, not inside it** (**new**). The Rain tile's figure is the modelled rain at the beach's square
+  in the 2 days to midday (**already decided**: "The rain's window said one way", 12 December). The gauge figure is a
+  measurement at a point, over another window, and moves every build. One tile, one figure.
+- **The gauge's rain, not the beach's** (**already decided**, the rule "Tide times at the nearest gauge" and "Wave buoy
+  readings on a beach's page" set for a gauge and a buoy): named, with its distance and compass point (`miles_said`),
+  and the note says a shower can miss the gauge or the beach. No level, no colour, no verdict (**already decided**,
+  "A beach's page as tiles"). "Safe" and "clean" are not used; a test refuses level words in the tile.
+- **No reading is said as no reading** (**new**, from the brief's wording rule). A total needs readings for 90% of its
+  15-minute slots, C1G's own cover rule. A gauge with gaps gets "readings missing, so no total"; one whose last reading
+  is over 3 hours old at the build gets "no reading since 16:00 on Mon 14 Dec". With no gauge holding a full day, the
+  face is "No reading" and "That is not a reading of no rain", never "0 mm".
+- **Nearest first, and the next only when the nearest has no full day** (**new**; reverses nothing). The face says so:
+  "The nearer gauge has no full day." Unlike the wave buoy, where an old reading does not hand the beach to a further
+  buoy, both gauges here are within the 10 km the C1G test used, and both are listed in the sheet.
+- **Six hours, then gone** (**new**, the wave tile's pattern, **already decided** there): the tile's own script removes
+  it 6 hours after the gauge's last reading, two builds, since a page can wait for its next build.
+- **England only** (**new**): the EA's gauges. Welsh, Scottish and Irish beaches keep the Rain tile alone.
+- **Credit** in the sheet, in Sources and in Terms' data credits: the EA's real-time data API (Beta), Open Government
+  Licence v3.0, and the Hydrology API for the gauge names (**already decided**: credits in Sources, 11 December).

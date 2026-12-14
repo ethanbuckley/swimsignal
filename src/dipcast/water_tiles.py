@@ -27,8 +27,8 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, coastal, coastal_spills, daylight, lifeguards, rain_history, sea_temp, tide_gauge, tide_stream, typical,
-                     water_pages, wavenet)
+from dipcast import (amenities, beach_gauges, coastal, coastal_spills, daylight, lifeguards, rain_history, sea_temp, tide_gauge,
+                     tide_stream, typical, water_pages, wavenet)
 
 UK = ZoneInfo("Europe/London")
 # The close button's cross: the swimmer pages' own (preview/app.js, IC.x).
@@ -233,6 +233,58 @@ def rain_tile(site: dict, snapshot: dict) -> str:
     said = rain_history.card_lines(site, snapshot) or [escape(rain_history.now_line(site, rule, groups=False) or "")]
     note = rain_history.note(snapshot) if rain_history.card_lines(site, snapshot) else ""
     return tile("rain", "Rain", face, ['<ul class="lines">' + "".join(f"<li>{x}</li>" for x in said if x) + "</ul>", note])
+
+
+def gauge_line(g: dict, distance: str) -> str:
+    """One gauge's line in the sheet: its totals and when it last read, or that it has none."""
+    s, who = g["summary"], escape(_cap(beach_gauges.said_name(g)))
+    where = f"{who}, {escape(distance)}"
+    if s["state"] == "no reading":
+        return f"{where}: no reading in the last {beach_gauges.KEEP_H // 24} days."
+    if s["state"] == "no recent reading":
+        return f"{where}: no reading since {beach_gauges.when(s['latest'])}."
+    h3, h24 = s["mm"].get(3), s["mm"].get(24)
+    parts = [f"{beach_gauges.mm(x)}&nbsp;mm in the last {h} hours" for h, x in ((3, h3), (24, h24)) if x is not None]
+    said = " and ".join(parts) if parts else "readings missing, so no total"
+    gap = "" if h24 is not None or not parts else " Readings are missing in the last 24 hours, so no total for them."
+    return f"{where}: {said}, to {beach_gauges.when(s['latest'])}.{gap}"
+
+
+GAUGE_NOTE = ("Measured at the gauge, not at this beach. A gauge catches the rain over one spot: a shower can miss it or "
+              "miss the beach, and wind lowers what it catches. The readings are live and not checked. A gauge with "
+              "readings missing gets no total, and one that has stopped reading is shown as no reading, never as a "
+              "dry spell. This is the rain itself, not a test of the water, and it says nothing about whether to swim. "
+              f"Shown for {beach_gauges.SHOW_H:.0f} hours after the gauge last read.")
+
+
+def gauges_tile(site_id: str, at: tuple[float, float] | None, now: datetime) -> str:
+    """Rain measured at the one or two Environment Agency gauges within 10 km (beach_gauges.py): the 24 hours to the
+    latest reading at the nearest gauge with a full day leads. With no such gauge the face says "No reading", never a
+    figure. The tile's script takes it away SHOW_H after that reading in the reader's browser."""
+    found = beach_gauges.pick(site_id, now)
+    if not found or not at:
+        return ""
+    far = {g["ref"]: water_pages.miles_said(at, (g["lat"], g["lon"])) for g in found}
+    lead = next((g for g in found if g["summary"]["state"] == "ok" and g["summary"]["mm"].get(24) is not None), None)
+    if lead:
+        s = lead["summary"]
+        h3 = s["mm"].get(3)
+        nearer = " The nearer gauge has no full day." if lead is not found[0] else ""
+        face = (_fig(beach_gauges.mm(s["mm"][24]), "mm")
+                + _say(f"In the 24 hours to {beach_gauges.when(s['latest'])}, at {escape(beach_gauges.said_name(lead))}, "
+                       f"{escape(far[lead['ref']])}." + (f" {beach_gauges.mm(h3)}&nbsp;mm in the last 3 hours." if h3 is not None else "")
+                       + nearer))
+        until = (s["latest"] + timedelta(hours=beach_gauges.SHOW_H)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        data = f' data-until="{until}"'
+    else:
+        n = "gauge" if len(found) == 1 else f"{len(found)} gauges"
+        face = _words("No reading") + _say(f"No full day of readings from the {n} within 10 km. That is not a reading of no rain.")
+        data = ""
+    sheet = ['<ul class="lines">' + "".join(f"<li>{gauge_line(g, far[g['ref']])}</li>" for g in found) + "</ul>",
+             f'<p class="small">{escape(GAUGE_NOTE)} {beach_gauges.CREDIT}</p>']
+    script = ("<script>(function(){var s=document.getElementById('gauges');"
+              "if(s&&s.dataset.until&&Date.now()>Date.parse(s.dataset.until))s.remove();})();</script>") if data else ""
+    return tile("gauges", "Rain at the nearest gauge", face, sheet, data) + script
 
 
 # The Research Lab on a beach's page (docs/DESIGN.md, "The Research Lab on a beach's page", 11 December 2026): exhibit
@@ -533,7 +585,8 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
     held = re.search(r'<h2 class="wt-name">(.*?)</h2>', rain or latest or "")
     lab = lab_tile(site, snapshot, held.group(1) if held else "Last sample")
     out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), high_water_tile(gauge, gauge_far, nation, now),
-           stream_tile(site["id"], now), daylight_tile(at, now), rain, spills,
+           stream_tile(site["id"], now), daylight_tile(at, now), rain,
+           gauges_tile(site["id"], at, now) if nation == "england" else "", spills,
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
            amenities_tile(site["id"]), access_tile(site["id"]),
            record, latest, lab]
@@ -576,6 +629,8 @@ def credits_seen(grid: str) -> list[str]:
     waves = re.search(r'id="waves" data-until="(\d{4})', grid)   # the reading's year, for "© Crown copyright"
     if waves:
         out.append(f'<p class="small">{wavenet.CREDIT.format(year=waves.group(1))}</p>')
+    if 'id="gauges"' in grid:
+        out.append(f'<p class="small">{beach_gauges.CREDIT}</p>')
     if 'id="lifeguards"' in grid:
         out.append('<p class="small">RNLI lifeguard units: contains Open Data licensed under the '
                    f'<a href="{lifeguards.LICENCE}">GIS Open Data Licence</a>.</p>')

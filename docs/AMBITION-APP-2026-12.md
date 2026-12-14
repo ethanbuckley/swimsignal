@@ -269,6 +269,11 @@ Builds run every three hours (#953: every UK day from 5 to 13 Dec passed its cad
 Push alerts are live. Live readings already cover levels, spills, sondes, buoys and tides. The next addition is gauge
 rain now at beaches, from step 8's feed. Nothing here waits on Ethan until the readiness and delay reads.
 
+**Built, 14 December 2026** ([record](BEACH-GAUGES-2026-12.md)): "Rain at the nearest gauge" on English beach pages,
+the last 3 and 24 hours at the one or two EA gauges within 10 km (414 of 464 beaches, 206 gauges), with the time each
+last read. On by default, as an observation; `DIPCAST_BEACH_GAUGES=off` turns it off. Next check: the first day's build
+logs after merge.
+
 ### Design status of the page changes
 
 Marked as AGENTS.md asks, against [DESIGN.md](DESIGN.md). None is built by this plan.
@@ -280,6 +285,7 @@ Marked as AGENTS.md asks, against [DESIGN.md](DESIGN.md). None is built by this 
 | 5 | The winter word on days 1 to 4 | Reversing "today's day only" ("The same word in winter", #736), and only after a pass. Why: that rule was set because the read was at lead 0; the new test is at leads 1 to 4 |
 | 6 | A lake E. coli figure or word from October to April | Reversing "Out of season" at lakes (`LAKE_RANGE_OFF`, #585), and only after a pass. Why: that line exists because no winter lake sample had tested the range |
 | 8, 9 | A rain word on a beach's page | New |
+| 15 | Rain at the nearest gauges, a tile on an English beach's page | New, built 14 Dec ("Rain at the nearest gauges on an English beach's page") |
 | 11 | The satellite reading as a line on a lake's page | New. The Lab's cover on a place's page is already decided ("The Research Lab on a place's page", 11 Dec) |
 | 14 | One water-quality row on each day | New, and a ground-up change to what a place's page does |
 
