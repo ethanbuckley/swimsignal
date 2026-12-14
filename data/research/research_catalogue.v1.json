@@ -1536,6 +1536,13 @@
    "branch": "claude/lake-temp-l4-sat",
    "branch_exists": true,
    "date": "2026-12-14"
+  },
+  "977": {
+   "n": 977,
+   "state": "open",
+   "branch": "claude/ml-combined-ecoli",
+   "branch_exists": true,
+   "date": "2026-12-14"
   }
  },
  "entries": [
@@ -4549,6 +4556,42 @@
     778
    ],
    "read_on": "2027-10-15"
+  },
+  {
+   "id": "ml-combined",
+   "title": "ML-COMBINED: one gradient-boosted tree model from every signal held at issue time, against production's chance over 900",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "lakes",
+    "evaluation"
+   ],
+   "verdict": "Does not pass at bathing waters, as stated before the read. Bench read 3 (2,395 held-out samples 2012-22, 53 over 900): Brier over 900 0.0200 against production's 0.0201, difference −0.0001 (interval over water-body seasons −0.0004 to +0.00015); at lakes 0.0173 each. It ordered a lake's own samples better (within-site rho 0.261 against 0.062), about as well as lake-range-v1 on the lakes not read before (0.296 against 0.289). The same form refitted on ERA5-Land river rows passed its river read: 6,322 samples at 59 EA river points, 0.2684 against 0.3003, −0.0319 (−0.0417 to −0.0224), 10.6% lower. After the reads (development): that gain comes from a higher average chance where production runs low; with levels matched in hindsight it is −0.0014 (−0.0084 to +0.0053), and its order within a point is worse (0.327 against 0.376).",
+   "scope": "Chance of E. coli over 900 at lead 0 on archive rain, inland bathing waters (bench #700) and RIVER-UNSEEN's 59 river monitoring points, which are mostly not swimming spots. No satellite, live spill status, flow or temperature input: none covers the held-out years. 60 held-out rows at bathing-water rivers, too few to judge there. Beaches not included.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed. The model export and a shadow logger are built and tested, not wired into any build. A 2027 shadow at river bathing waters waits on Ethan: a live ERA5-Land source for the wet weeks and one line in the build. The 2027 read is fixed in the record.",
+   "next": "ml-combined-v2 with a place's running level (issue-time), fitted on rows already read and scored once on RIVER-UNSEEN's 2023-26 rows, which no model has scored; statement by 31 January 2027.",
+   "records": [
+    {
+     "doc": "docs/ML-COMBINED-2026-12.md",
+     "quote": "The interval includes zero, so it does not pass."
+    },
+    {
+     "doc": "docs/ML-COMBINED-2026-12.md",
+     "quote": "Wholly below zero, so it passes: a Brier score 10.6% lower."
+    },
+    {
+     "doc": "docs/ML-COMBINED-2026-12.md",
+     "quote": "**At river points the gain is the average level.**"
+    }
+   ],
+   "prs": [
+    977,
+    700,
+    705
+   ]
   },
   {
    "id": "coastal-c1",
