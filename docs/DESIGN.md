@@ -7711,3 +7711,52 @@ River Lark, River Mole (South Molton), River Blyth (Cramlington) and the index; 
 - A tributary's own forecast is not drawn; the strip is the main stem.
 - The stretch levels and the places' levels are compared for one day only.
 - Not seen in Safari or with a screen reader. Not seen live: Google's reading of the pages waits on the merge.
+
+## Samples here by river groups (14 December 2026)
+
+River-testing groups publish E. coli and enterococci counts where people swim. A listed place whose water a group has
+sampled now shows those results in a tile of its own. The format is `docs/GROUP-SAMPLES-CONTRACT-v1.md`; the code is
+`src/dipcast/group_samples.py` (build) and `groupsHtml` in `preview/app.js` (page). Marked:
+
+- **The tile, "Samples here by river groups"** (**new**). After the record and the Research Lab tile, before The place.
+  Only where a group's point is matched to the place: no tile elsewhere, as for lab results an organisation sent
+  (**already decided**, `measured.js`: "a tile saying so on every page would be noise"). A point tapped on the map has
+  none.
+- **Its face leads with a figure** (**already decided**: "Every tile leads with a figure", 9 December): the latest
+  count with its date and year, "E. coli at the latest sample, 20 Aug 2026 / 350 per 100 ml", then who, how many, how
+  many over 900, and "Past samples, not today's water."
+- **No level colour** (**already decided** three times: "History takes no level's colour", the record's port, 24
+  November; "Brand ink only", a bathing water's samples, 4 December; `measured.js`, "a count is not one"). An E. coli
+  count over 900 is said in a column, "Yes", "No" or "Not known" (a limit that does not settle it), as the Wessex page
+  does (**already decided**, 13 November). A test refuses level classes and level words inside the tile and sheet.
+- **The 900 line in `measured.js`'s words** (**already decided**, lab results an organisation sent): the threshold in
+  the inland "sufficient" rating, worked out over four seasons, not a pass or fail for one sample.
+- **Not a 30-day window** (**new**; `measured.js`'s 30 days stay for its own tile). A group's results are a record of
+  the place, mostly seasonal and published in batches, so the latest ten occasions show whatever their age, each with
+  its full date, and the tile and the sheet both say they are past samples. With 30 days, most of these tiles would be
+  empty all winter.
+- **The group credited and linked** (**new**): its name as the heading, linked to where it publishes; the credit in
+  its words and the licence once under the table, with "The group's own results" linking the result page where one is
+  given.
+- **How it was tested, in words** (**new**): "Tested by a laboratory" with the lab and method, or "Counted by the group
+  with a field test kit, not by a laboratory" with the kit. A kit count is never called a lab result.
+- **Where, in words** (**new**; the sentence after it is **already decided**, the Wessex page, 13 November): "Taken
+  at Linton Recreational, about 70 m downstream of this place along the river, on the River Wharfe." then "The same
+  monitored storm overflows are upstream of both, and none discharges between them." A point belongs to a place only
+  on the same named river, within 1 km of its pin, and once a network check (the Wessex points' checks) finds no
+  overflow between them. A straight kilometre alone put points below Ilkley's sewage works on the bathing water above
+  it. Points that fail are kept for the river pages, not shown on a place.
+- **A published 0** (**new**): "A count of 0 is as published: the lowest count the test can detect is not given, so 0
+  does not mean no bacteria." Only where a shown count is 0.
+- **What it never says**: verified, safe, a pass, or that it changes the forecast. "SwimSignal did not take or check
+  the samples, and they do not change the forecast" is `measured.js`'s sentence (**already decided**).
+
+**On the site from this PR** (from committed files; nothing is fetched at build time): the Wharfe 2019 to 2021
+samples (EIDC, OGL v3) at six places (Cromwheel, Burnsall, Appletreewick, Bolton Abbey, Linton Falls, Greenholme), and
+Friends of the Dart's at Dartington Pontoon (Clear Rivers, CC BY 4.0). The Wharfe results are five to seven years old,
+which the dates and "Past samples, not today's water" say.
+
+**Checked:** `tests/site_preview_group_samples.test.cjs` (prerendered face and sheet, no tile without data, no level
+class or word, the along-river words, the 0 note) and `tests/test_group_samples.py`; the tile and sheet drawn from the
+real Linton Falls and Cromwheel entries at 375 px in the in-app browser, with no sideways scroll (the four-column table
+fits once "Over 900" may wrap). **Not checked:** a full site build, a real phone, a screen reader.

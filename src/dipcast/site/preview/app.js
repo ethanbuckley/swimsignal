@@ -1583,6 +1583,53 @@ function amenitiesHtml(s) {
     <p class="meta">A mapped toilet may be closed in winter, or gone, and a car park may charge or close: check before you rely on one. A straight line is not a route.</p>
     <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
 }
+// Samples here by river groups (docs/DESIGN.md, "Samples here by river groups", 14 December 2026): results that
+// river-testing groups have published for the water at this place, from the place's own file (group_samples,
+// src/dipcast/group_samples.py): one entry per group's sampling point on the same river within 1 km, nearest first. An
+// observation, never part of the level, so no level colour (a colour on this page means a risk level, and a count is not
+// one, as measured.js says). Past samples with their dates, not today's water; the group credited and linked, the
+// method said, and an E. coli count set against 900 in measured.js's words. No entry: no tile, as for lab results sent.
+const groupsOf = s => { const got = details.get(s.id); return got === undefined ? undefined : ((got && got.detail && got.detail.group_samples) || []).filter(g => g && Array.isArray(g.recent) && g.recent.length); };
+const gsDay = t => new Date(String(t).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const gsCount = c => { const k = num(c[0], c[0] % 1 ? 1 : 0); return c[1] === '<' ? `under ${k}` : c[1] === '>' ? `over ${k}` : k; };
+// Against 900 only where the count settles it, as measured.js's measuredVs: "under 10" is under, "over 500" is not known.
+const gsOver = c => !c ? '' : c[1] === '<' ? (c[0] <= 900 ? 'No' : 'Not known') : c[1] === '>' ? (c[0] >= 900 ? 'Yes' : 'Not known') : c[0] > 900 ? 'Yes' : 'No';
+const gsYears = g => { const a = String(g.first).slice(0, 4), b = String(g.last).slice(0, 4); return a === b ? `in ${a}` : `${a} to ${b}`; };
+const gsHow = g => { const lab = (g.method_kind || []).includes('lab'), kit = (g.method_kind || []).includes('kit'), m = (g.method || []).map(esc).join('; ');
+  const labs = (g.lab || []).map(esc).join(', ');
+  return (lab && !kit ? `Tested by a laboratory${labs ? `, ${labs}` : ''}.`
+    : kit && !lab ? 'Counted by the group with a field test kit, not by a laboratory.'
+      : `Some tested by a laboratory${labs ? ` (${labs})` : ''}, some counted by the group with a field test kit.`) + (m ? ` Method: ${m}.` : ''); };
+function groupsSaid(s) {
+  const gs = groupsOf(s); if (gs === undefined) return 'Reading the samples…'; if (!gs.length) return '';
+  const latest = gs.map(g => [g, g.recent[0]]).reduce((a, b) => String(b[1].t) > String(a[1].t) ? b : a), [g, o] = latest;
+  const [k, c] = o.ecoli ? ['E. coli', o.ecoli] : ['Intestinal enterococci', o.enterococci];
+  const n = gs.reduce((t, x) => t + (x.samples || 0), 0), e = gs.reduce((t, x) => t + ((x.ecoli || {}).over || 0), 0), en = gs.reduce((t, x) => t + ((x.ecoli || {}).n || 0), 0);
+  return `<span class="fig-k">${k} at the latest sample, ${esc(gsDay(o.t))}</span><span class="fig">${esc(gsCount(c))}<small>per 100 ml</small></span>`
+    + `<span class="say">By ${esc(g.group)}${gs.length > 1 ? ' and others' : ''}. ${num(n)} ${n === 1 ? 'sample' : 'samples'} here${en ? `, ${num(e)} of ${num(en)} over 900 E.&nbsp;coli` : ''}. Past samples, not today's water.</span>`;
+}
+function groupsHtml(s) {
+  const gs = groupsOf(s); if (!gs || !gs.length || s.unlisted) return '';
+  const one = g => { const ie = g.recent.some(o => o.enterococci), ec = g.recent.some(o => o.ecoli);
+    // Along the river where the network check placed it (scripts/group_samples/place_points.py), in the Wessex page's
+    // words; else the straight line.
+    const along = Number.isFinite(g.along_m) && /^(up|down)stream$/.test(g.direction || '')
+      ? (g.along_m < 20 ? 'where this place is marked' : `about ${g.along_m < 1000 ? `${num(g.along_m)} m` : `${num(g.along_m / 1000, 1)} km`} ${g.direction} of this place along the river`) : '';
+    const away = along || (Number.isFinite(g.m) ? (g.m < 20 ? 'where this place is marked' : `${num(g.m)} m in a straight line from where this place is marked`) : '');
+    const zero = g.recent.some(o => [o.ecoli, o.enterococci].some(c => c && c[0] === 0 && !c[1]));
+    const src = P.httpsLink(g.link) ? g.link : P.httpsLink(g.url) ? g.url : '';
+    return `<h3>${P.httpsLink(g.url) ? `<a href="${esc(g.url)}">${esc(g.group)}</a>` : esc(g.group)}</h3>
+      <p>Taken at ${esc(g.site)}${away ? `, ${away}` : ''}${g.river ? `, on the ${esc(g.river.replace(/^river /i, 'River '))}` : ''}. ${num(g.samples)} ${g.samples === 1 ? 'sample' : 'samples'}, ${esc(gsYears(g))}${g.ecoli && g.ecoli.n ? `; ${num(g.ecoli.over)} of ${num(g.ecoli.n)} E.&nbsp;coli counts were over 900${g.ecoli.unknown ? `, and ${num(g.ecoli.unknown)} ${g.ecoli.unknown === 1 ? 'is' : 'are'} given only as a limit` : ''}` : ''}.</p>
+      <p>${along ? 'The same monitored storm overflows are upstream of both, and none discharges between them. ' : ''}${gsHow(g)}${zero ? ' A count of 0 is as published: the lowest count the test can detect is not given, so 0 does not mean no bacteria.' : ''}</p>
+      <div class="gs-wrap"><table class="seasonal gs-table"><caption class="meta">${g.recent.length < g.samples ? `The latest ${num(g.recent.length)}` : g.samples === 1 ? 'The sample' : `All ${num(g.samples)}`}, newest first, per 100 ml.</caption>
+      <thead><tr><th scope="col">Taken</th>${ec ? '<th scope="col" class="num">E. coli</th><th scope="col" class="num">Over 900</th>' : ''}${ie ? '<th scope="col" class="num">Enterococci</th>' : ''}</tr></thead><tbody>
+      ${g.recent.map(o => `<tr><th scope="row">${esc(gsDay(o.t))}</th>${ec ? `<td class="num">${o.ecoli ? esc(gsCount(o.ecoli)) : '<span class="sr">Not tested</span>'}</td><td class="num o9">${o.ecoli ? gsOver(o.ecoli) : ''}</td>` : ''}${ie ? `<td class="num">${o.enterococci ? esc(gsCount(o.enterococci)) : '<span class="sr">Not tested</span>'}</td>` : ''}</tr>`).join('')}</tbody></table></div>
+      <p class="meta">Results: ${esc(String(g.credit).replace(/\.$/, ''))}${String(g.credit).includes(g.licence_name) ? '' : `, ${esc(g.licence_name)}`}.${src ? ` <a href="${esc(src)}">The group's own results</a>.` : ''}</p>`; };
+  return `<section class="theplace gsamples" id="groupsamples" aria-labelledby="groupsamples-h"><h2 id="groupsamples-h">Samples here by river groups</h2>
+    <p class="sec-lede">Results that river-testing groups have published for the water here, with the dates they were taken. Past samples, not today's water: after rain a count can change within hours. SwimSignal did not take or check the samples, and they do not change the forecast.</p>
+    ${gs.map(one).join('')}
+    ${gs.some(g => g.ecoli && g.ecoli.n) ? '<p class="meta">900 per 100&nbsp;ml is the line the E.&nbsp;coli estimate uses: the threshold in the inland "sufficient" rating, which is worked out over four seasons, not a pass or fail for one sample.</p>' : ''}</section>`;
+}
 // Accessible toilet and parking (docs/DESIGN.md, "Accessible toilets and disabled parking from OpenStreetMap",
 // 11 December 2026): the nearest toilet mapped as wheelchair accessible and the nearest disabled parking within 1 km
 // (amenities.wc, .badge), and any beach or slipway's wheelchair tag (.edge). As mapped, not checked; a gap is never
@@ -1657,6 +1704,7 @@ function placeHtml() {
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
     ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s))}
     ${labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : ''}
+    ${s.unlisted ? '' : foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))}
     ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s))}
     ${s.unlisted ? '' : foldSec(getThereHtml(s), 'getthere', getThereSaid(s))}
     ${s.unlisted || !amenitiesHtml(s) ? '' : foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s))}

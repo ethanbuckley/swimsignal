@@ -4462,7 +4462,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -6579,6 +6579,11 @@ def build(refresh: bool = True) -> dict:
     n_typical = attach_typical_readings(results)   # the same export: typical readings where no daily figure is
     n_after_rain = attach_after_rain(results)   # past samples split by the rain before them, from a file: no request
     measured = attach_measured(results)   # lab results organisations sent, from samples/: not part of the level
+    from dipcast import group_samples   # river-testing groups' published results, data/group-samples/: not part of the level
+    groups = group_samples.attach_group_samples(results)
+    (SITE / "data" / "research").mkdir(parents=True, exist_ok=True)
+    (SITE / "data" / "research" / "group-samples.json").write_text(json.dumps({k: v for k, v in groups.items() if k != "warnings"},
+                                                                              ensure_ascii=False, separators=(",", ":")))
     n_classified = attach_classifications(results)
     water_body = attach_water_body(results)   # the EA's reasons for not reaching good status, from a file: no request
     upgrades = attach_upgrades(results)   # notes on announced upgrades, after the forecasts: the model never reads them
@@ -6690,6 +6695,8 @@ def build(refresh: bool = True) -> dict:
     health["openings"] = openings["openings"]
     health["warnings"] += openings["warnings"]
     health["measured"] = {"spots": measured["spots"], "samples": measured["samples"]}
+    health["group_samples"] = {"groups": len(groups["groups"]), "results": groups["results"], "places": len({m["spot_id"] for m in groups["matched"]}),
+                               "unmatched_points": sum(len(v) for v in groups["unmatched_by_river"].values()), "left_out": len(groups["warnings"])}
     health["warnings"] += measured["warnings"]
     for w in health["warnings"]:
         announce(w)
