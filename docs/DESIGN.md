@@ -7899,3 +7899,78 @@ the spreadsheet as the page made it; the swim deleted. Every request the page ma
 none carried the swim (a journal made to post its note fails this). With the patch applied, the Worker's tests, the
 site tests and `tests/test_action_counts.py` pass. **Not checked:** a phone's share sheet for the spreadsheet; Excel or
 Numbers opening the file (only its bytes were read); the deployed Worker taking `keptswim` (not deployed).
+
+## Spill water down the river, hour by hour (14 December 2026)
+
+Part of the high-end, year-round app Ethan asked for on 14 December: on a river's page, the spills of the last 48
+hours shown moving down the river, so a swimmer can see when water from a spill upstream may reach their place. The
+script is `src/dipcast/site/riverplay.js`; its data and the page as at the update come from `river_pages.play_*`.
+
+- **Play and a slider above "Down the river"** (**already decided**: the spill map's, "Ported: the spill map" (24
+  November) and docs/PLUME-MAP-2026-10.md). From 48 hours before the update to 48 hours after, on the clock's quarter
+  hours. Play moves 8 hours a second and reads Pause while it runs. The time reads "Mon 14 Dec 11:46, at the update".
+- **48 hours after the update as well as the 48 before** (**widening the brief**, which asked for the last 48 hours).
+  Water released before the update is still on its way after it, and when it reaches a place is what a swimmer plans
+  by. The range is the spill map's.
+- **The river line is the map** (**new**). The drawing from "River pages, a draft" moves with the slider. Each spill's
+  water appears at its overflow when the spill started and moves down at 0.2 m/s, fading by the 72-hour T90, dashed
+  where the feed gave no stop (**already decided**: the spill map's arithmetic and `plumeReleases`). A spill running at
+  the update is drawn on after it as dashed water, as if it kept spilling (**already decided**, the spill map's). Water
+  spilled up a stream is a short brick stretch from the overflow's mark to the river until it gets there (**new**; the
+  page without the script draws the same at the update).
+- **An overflow's mark follows the slider** (**new**): filled brick while it is spilling at the time shown, the brick
+  ring of a stopped spill otherwise (the colours **already decided**, "River pages, a draft").
+- **Places light up** (**new**). A listed place is filled brick while spill water may be at it. It keeps a brick ring
+  for 48 hours after the water has passed, because the forecast counts a spill until 48 hours after its water has
+  passed (**already decided**, "Water on its way", 4 October). Brick is the colour of spill water and of a
+  discharging overflow on this drawing, not a level colour. The key names each mark only on a page whose slider can
+  show it (as the dashed line's, **already decided**).
+- **The words under the drawing follow the slider** (**new**). One sentence for the river, "Mon 14 Dec 11:46 (at the
+  update): Water from 3 overflows may be on the river. Model estimate.", then one line for each listed place that spill
+  water may be at, may reach or may have passed, top first: "Spill water may be reaching it.", "Spill water may reach
+  it in about 6 hours.", "Spill water may have passed it in the last 48 hours." A pass is never hidden by more water on
+  its way: "…passed it in the last 48 hours, and more may reach it in about 5 hours." A place with none is left out,
+  never called clear. With no water on the river the sentence says "No reported spill's water is modelled to be on the
+  river" and "That is what the feeds reported, not a measurement of the water." The words sit under the drawing and
+  its key, so a change in their length never moves the drawing. They are `aria-live="polite"`, and Play sets
+  `aria-busy` so a screen reader hears where Play stops, not every step (the spill map's rule, PLUME-MAP-2026-10.md).
+- **Approximate, said once** (**new** wording; one caveat per view is **already decided**, "Decisions"). The note
+  above the drawing ends: "It moves down at the forecast's one speed for every river, 0.72 km an hour, so its times
+  are approximate. It fades as bacteria die off." The spill map's timing check (#947) found 17 rises too few to judge
+  the speed, and a flow-based speed of about 0.19 m/s in dry spells; the words claim no more than that. The key's
+  "Where spill water may be now" is now "Where spill water may be", since the slider moves it off now.
+- **The control stays at the top of the screen** (**new**) while a long river line scrolls under it. On a phone the
+  time has room for two lines at every time, so dragging the slider never moves the drawing. Play is a `.btn`.
+- **The first Play runs from 48 hours before the update** (**new**). After the reader has moved the slider, Play goes on
+  from there; at the end it starts again. Play keeps its own position between frames, so it moves 8 hours a second at
+  60, 90 or 120 frames a second (a slider's value snaps to whole steps; adding a frame's fraction to it ran Play at
+  twice the speed at 60 Hz in a test of this control).
+- **Reduced motion** (**already decided**: the spill map hides Play, and "a redrawn view rises … not at all for anyone
+  who asked for less motion", "Decisions"). No Play button, and the marks change without a fade. The slider works.
+- **Without the script** (**new**): the control is hidden by a `noscript` style, so nothing moves, and the page is as
+  it was at the update. The build draws the update with the same arithmetic as the script (`river_pages.play_*`), and
+  a test runs the script against the build at every step of the slider. The forecast along the river still needs no
+  script (**already decided**, "Every river").
+- **A river with no spill in the 48 hours** (**new**) gets no control and no script, and a line in their place: "Nothing
+  to play: no monitored overflow on the river or the streams that feed it reported a spill in the last 48 hours." Where
+  some overflows have no reading it adds "3 of its 12 overflows have no current reading, so a spill there would not
+  show." (**already decided**: missing data is not a negative). A river with no monitored overflow says that instead.
+- **The small marks in "Down the river"'s key are round again** (a fix). A rule for the forecast-along-the-river key
+  (`.key span i { border-radius:2px }`) had leaked onto it; it is now scoped to `#along`.
+
+**Costs**, all 496 pages built from the inputs of the 11:46 UTC build on 14 December, against main on the same inputs:
+316 pages have the control and 180 the empty line. A page with the control gains a median of 1.2 KB gzipped (3.8 KB
+raw); the most is the Ribble's 4.4 KB gzipped, with 4.6 KB of data. The empty line adds about 0.2 KB. `riverplay.js`
+is 14.4 KB raw and 5.6 KB gzipped, loaded with `defer` once for every river page and cached (`?v=` a hash of it). No
+library. Play on the Ribble, the page with the most data, at 375 px with Chrome's CPU slowed four times: 60 frames a
+second through the 12 seconds of Play; drawing a frame took 2.3 ms at the median and 3.8 ms at the 95th percentile,
+and no frame took over 33 ms. Without the slowdown, 0.5 ms. The build wrote the 496 pages in 20 to 27 seconds over
+five runs on a busy machine, against 20 seconds in one run of main.
+
+**Checked:** `tests/test_river_play.py` (the timing maths, place states, words, the page with and without spills, and
+the script against the build at all 385 steps of a test river); `tests/site_river_play.test.cjs` (the script: range
+and times as the spill map's, speed and stream lag, Play at 8 hours a second at 60, 90 and 120 Hz, reduced motion with
+no Play and no frame asked for, no wiring without spills); the script's words at the update the same bytes as the
+built page's on all 316 pages; headless Chrome at 1,440 and 375 px with a fixed clock, reduced motion and an empty
+river; a recording of Play on the Wharfe. **Not checked:** Safari, Firefox or a real phone; a screen reader by ear;
+the live build.
