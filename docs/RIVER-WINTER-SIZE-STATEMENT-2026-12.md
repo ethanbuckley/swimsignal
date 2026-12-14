@@ -181,6 +181,32 @@ whatever it shows; a second read is refused. `swim` reads no result from the res
 out of git, in the session's scratch folder. Shared inputs are fingerprinted before and after
 (`docs/river-winter-size/shared_inputs_fingerprint.txt`).
 
+## Amendment 1, 14 December 2026: the read half rebuilds to the same figures, not the same bytes
+
+Written before the refit is fitted and before any reserve row is built. The rule above ("must match the winter read's
+file byte for byte") stays as written; this amendment says what was found and what the test does instead.
+
+**Found.** The read half rebuilt at 22:11 UTC gives 2,754 rows with no drops, SHA-256
+`b2d7614139f871cb202a029d2e3658e3de480e4113eb0d1dbdd0791f6876951e`, not `6b8e0af3…`. The same run's rows at points
+with no overflow upstream match the winter read's file byte for byte (`b340a642…`). The rebuilt rows reproduce every
+figure the winter read recorded, to the fourth decimal: 1,330 results over 900 (48.29%), production's mean chance
+0.3549, its Brier score 0.2187, the median count 838, and all ten within-point correlations (production 0.4853 raw and
+0.4840 with month means removed; rain 0.4561 and 0.4726; exposure 0.4727 and 0.4713; the candidate and production
+without season terms likewise).
+
+**Ruled out:** the scripts (no change since the read's commit `89ba609d` except a lint commit), the spill, transport,
+feature, calibration and E. coli modules (no change since), the numeric libraries (installed 13 November), the parquet
+writer (the no-overflow file matches) and the frozen files (same hashes). A rebuild with RIVER-UNSEEN's own 85-cell rain
+list matched neither file, so the rain cache used here (93 cells: every kept and no-overflow point's cell and every
+upstream overflow's cell, 2012 to 2022, cloned from the shared cache) is the closer one.
+
+**Not found:** the cause. Inferred: a difference in the exposure below the fourth decimal of every derived figure, from
+an input in the scratch root that the winter read did not fingerprint.
+
+**What the test does instead.** The refit is fitted on the rebuilt rows, `b2d76141…`, and `fit` refuses unless they
+reproduce the winter read's recorded level figures and correlations to the fourth decimal. The reserve is built with
+the same root, code and rain cache, so the fit and the score use one builder. Nothing else changes.
+
 ---
 
 Results go below this line.

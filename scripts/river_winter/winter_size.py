@@ -34,7 +34,9 @@ import winter_read as w  # noqa: E402
 STATEMENT = REPO / "docs" / "RIVER-WINTER-SIZE-STATEMENT-2026-12.md"
 OUT = REPO / "docs" / "river-winter-size"
 REFIT = OUT / "winter_refit.json"
-READ_ROWS_SHA = "6b8e0af34fc5e94f67e7742698edc5c6430a1ef25d62f53a6c6de98519eafae4"   # the winter read's winter_rows_kept
+WINTER_READ_ROWS_SHA = "6b8e0af34fc5e94f67e7742698edc5c6430a1ef25d62f53a6c6de98519eafae4"   # the winter read's winter_rows_kept
+# Amendment 1: the rebuild reproduces every recorded figure to the fourth decimal but not the bytes; fit on this file.
+READ_ROWS_SHA = "b2d7614139f871cb202a029d2e3658e3de480e4113eb0d1dbdd0791f6876951e"
 REFIT_SHA = ""   # set in the commit that adds the refit, before build-reserve runs
 FEATURES = ["lrain48", "lrain24", "logit_risk", "doy_sin", "doy_cos"]   # production's river form
 CUTS = (0.10, 0.25, 0.50)                         # levels.js ECOLI_CUTS
@@ -76,6 +78,14 @@ def fit_refit(d: pd.DataFrame) -> dict:
             "usual_rate_by_month": {str(int(k)): float(v) for k, v in by_month.items()}}
 
 
+def same_figures(d: pd.DataFrame) -> None:
+    """Amendment 1's check: the rows reproduce the winter read's recorded level and correlations to the fourth decimal."""
+    rec = json.loads((w.OUT / "result.json").read_text())
+    x = w.add_figures(d, json.loads(w.CANDIDATE.read_text()), json.loads(w.PRODUCTION.read_text()))
+    if w.level(x) != rec["reported"]["level"] or w.figures(x) != rec["reported"]["rho_by_figure"]:
+        raise SystemExit("the rebuilt rows do not reproduce the winter read's recorded figures: nothing is fitted")
+
+
 def predict(model: dict, d: pd.DataFrame) -> np.ndarray:
     z = np.full(len(d), model["intercept"], dtype=float)
     for f, b in model["coef"].items():
@@ -87,9 +97,10 @@ def fit(rows_dir: Path) -> dict:
     f = rows_dir / "winter_rows_kept.parquet"
     got = sha(f)
     if got != READ_ROWS_SHA:
-        raise SystemExit(f"the rebuilt read-half rows are {got[:16]}, not the winter read's {READ_ROWS_SHA[:16]}: "
+        raise SystemExit(f"the rebuilt read-half rows are {got[:16]}, not {READ_ROWS_SHA[:16]} (amendment 1): "
                          "nothing is fitted; record the difference as an amendment first")
     d = pd.read_parquet(f)
+    same_figures(d)
     model = fit_refit(d)
     OUT.mkdir(parents=True, exist_ok=True)
     REFIT.write_text(json.dumps(model, indent=1) + "\n")
@@ -109,7 +120,7 @@ def check_committed() -> None:
     if not REFIT_SHA or not REFIT.exists() or sha(REFIT) != REFIT_SHA:
         raise SystemExit("the refit is missing or is not the file whose hash this script names")
     text = STATEMENT.read_text()
-    for h in (REFIT_SHA, w.SEALED_SHA, READ_ROWS_SHA, w.PRODUCTION_SHA):
+    for h in (REFIT_SHA, w.SEALED_SHA, READ_ROWS_SHA, WINTER_READ_ROWS_SHA, w.PRODUCTION_SHA):
         if h[:8] not in text:
             raise SystemExit(f"{h[:8]} is not named in the statement")
     assert sha(w.PRODUCTION) == w.PRODUCTION_SHA, "production's file has changed"
