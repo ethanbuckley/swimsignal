@@ -5079,6 +5079,47 @@ Firefox, a screen reader, a real phone, a full local build. `tests/test_site_fra
 map's fill and the bathing water page's rail. The first screens before and after, one sheet a size in light and
 dark: `docs/frame-2026-12/`.
 
+## A dated satellite reading of a lake's surface (15 December 2026, off until Ethan switches it on)
+
+Ethan, 14 December, relayed: "Yes, do both" (the dated satellite reading, and a 2027 test of a fresh-reading
+correction). An observation, not a forecast: #964's verdict ("too few to judge") and #971's (L4-sat does not pass)
+stand. Rules and the reasons for them: [LAKE-SAT-READING-2026-12](LAKE-SAT-READING-2026-12.md). Data:
+`build_site.attach_lake_sat`, `lake_sat` on a lake spot. Words: `model.js`, `lakeSatSaid`. Switch: `DIPCAST_LAKE_SAT=1`
+(**new**), which Ethan adds to `site.yml` and sets.
+
+- **The line.** "Satellite reading. 7 °C at the lake surface on Sunday 23 November (Landsat). In October to April it
+  has been checked against EA water samples on only 13 days, when it read about 0.6 °C colder. Not part of the
+  estimate. Landsat Collection 2 Level-2 image courtesy of the U.S. Geological Survey." From May to September the
+  middle sentence is "In May to September it reads about 0.9 °C warmer than EA water samples taken the same day, and
+  within about 3 °C of them 9 times in 10."
+- **Where.** A full-width line under today's Conditions grid, before the Lake shore line, in the same form (**already
+  decided** for a lake's own line under the cells: "Thunder, UV and the sheltered shore", 7 December). A tile after
+  Water was tried first and dropped: at 375 px the half-width tile ran to 15 lines beside a nearly empty Lake level
+  tile.
+- **Whole degrees and the day named** (**already decided**: "Water temperature", 3 October, and #964's statement).
+  **Today only**, like the other readings in Conditions (**already decided**: "Conditions gives the river level", 4
+  December; "River cloudiness in the conditions", 7 December).
+- **At most 14 days old**, the image date to the page's own day; the page checks again, so an old page shows none
+  (**already decided** in #964's statement, section 4; kept with the measurements in the rules file).
+- **Missing imagery is not a reading** (**already decided**, AGENTS.md and #964). No line, and nothing said about
+  why: never "cloudy", "no reading" or a guess.
+- **The gap in the line itself, by season** (**new**): #964's summer figure for an image taken May to September, its
+  13 winter days for one taken October to April. The pooled figure is not used, since it would call a winter reading
+  warmer. The sea temperature line puts its check's error beside the figure the same way (**already decided**, "Sea
+  temperature on an English beach").
+- **Never mixed in** (**new**): the Water row, the cold-water line, the picture, the text to copy and the swim journal
+  read only the estimate or the sensor, as before. A satellite reading under 15 °C does not bring the cold-water line.
+- **No colour, band, verdict or "safe"** (**already decided** for every figure beside the level).
+- **The credit in the line**, in USGS's own words (**new**).
+- **Who can get it.** 25 of the 37 lake places map to one of 17 WFD outlines (#964); the other 12 never show it. On 14
+  December none would: the newest clear readings were of 16 to 23 November.
+
+**Checked:** the in-app browser at 375 × 812 and at desktop width, on a copy of the live site of 14 December 21:57
+with this branch's `model.js` and `app.js` and a made-up reading at Ullswater, Glenridding (5 °C on 8 December),
+since no real reading was under 14 days old. The line sits under the tiles, five lines on a phone; Tuesday's view has
+none; no script errors (the copy's 404s are files it did not copy). Node tests (`site_lake_sat.test.cjs`) and the
+build's (`test_lake_sat_build.py`). Not checked: a full build with the switch on, Safari, a screen reader.
+
 ## Sea temperature on an English beach (7 December 2026)
 
 Ethan, 7 December, after the SEA-TEMP check failed (1.60 °C against a bar of 1.5): "i want to add the sea temp/ even if
@@ -5104,6 +5145,22 @@ error is a tiny bit above our arbiturary cut off value".
 - **Old or missing.** The build reads a daily file that a job on Ethan's Mac uploads to the repository's `sea-temp`
   release (`docs/SEA-TEMP-DAILY-FETCH.md`; `DIPCAST_SEA_TEMP` points elsewhere, `off` reads nothing). Missing, over
   48 hours old or without today: the provisional line shows, as it did before (**new**). No stale sea figure is shown.
+
+## Sea temperature on the next days (14 December 2026)
+
+SEA-LEADS ([check](SEA-TEMP-LEADS-2026-12.md)) scored the days after today on the sea line: days 1 and 2 pass, days 3
+to 5 fail (a figure read 3 or more days early adds more than a quarter degree, mostly in spring).
+
+- **New: a switch, `DIPCAST_SEA_TEMP_AHEAD`, off by default.** On, the line gives today and the next 2 days, and ends
+  "The days after today are the model's forecast; a check found figures read 1 or 2 days early typically within 1.7
+  to 1.8 °C." The same words go to the page's after-midnight script. Off, nothing changes.
+- **Reversing, when switched on:** "Up to five days" in "Sea temperature on an English beach" (7 December). Why: days
+  3 and 4 were shown without a check, and the check now says they add error a reader would notice. Today's figure
+  and its error sentence are unchanged (**already decided**, 7 December).
+- **Already decided:** whole degrees, the day named, no level, colour or verdict, the word "safe" kept out (7
+  December). The tile ("Today. Modelled about 2 km off ...") is unchanged; it shows only today.
+- **Not new:** no five-day row or chart. The two days stay in the sentence, as the line already lists its days. A
+  separate day row would be a layout change for the beach page, which another session is changing now.
 
 ## The map's overflow popup links its record and the places it is counted at (7 December 2026)
 
@@ -7851,6 +7908,62 @@ page or in any file changes. Ethan decides whether and where to switch on.
   stamp.
 - **The classic page** (**not changed**): its later days do not carry the sentence above.
 
+## Days that suit you, on a saved place (14 December 2026, off until Ethan switches it on)
+
+Built from the ambition brief of 14 December ("a high-end app that swimmers come back to"; alerts that match a swimmer's
+own preferences give a reason to subscribe). Off until Ethan deploys the push Worker and sets `DIPCAST_PUSH_SUITS`
+(`push/README.md`, "Days that suit you"). With the variable unset no page, file or message changes: `alerts.json` is
+byte for byte as before (a test checks).
+
+- **Where** (**new**, in a decided place): on a saved place's page, under the place's other alert (`clear-line`: the
+  date alert, or back to low risk) and over "Plan a swim here", with the same hairline and 560 px width ("Alerts on the
+  redesign", 1 December). Only at a saved place, only with a daily level, only in the redesign. Nothing on the Saved
+  list itself, which the swim-log work is changing at the same time; the classic page does not offer it.
+- **The button** (**new** words, **already decided** form): "Tell me when a day here suits me", a plain button with
+  the bell, as the date alert's is. Under it: "Pick a level of risk, the water and the time of day. One message when a
+  coming day in the forecast matches, at most one a day."
+- **The form** (**already decided** form: Plan's menus, `.picks`, "The map, alerts, Plan and Saved", 24 November): a
+  line "Tell me when a coming day here has", then four menus, one a row (**new**: two a row, as on Plan, cut
+  "Evenings, sunset 6 pm or later" to "Evenings, su" at 320 px): Spill risk ("Low risk", "Low or moderate
+  risk"), Water ("Any temperature", "At least 8 °C" to "At least 16 °C"), Days ("Any day", "Weekends", "Weekdays"),
+  Time of day ("Any time", "Mornings, sunrise by 7:30", "Evenings, sunset 6 pm or later"). The defaults are low risk,
+  any temperature, weekends, any time. Then one grey line: the level and the water are the forecast's, not a test of the
+  water; today never counts; messages come between 7 am and 9 pm; a day with no water figure does not count. Then "Turn
+  on this alert" (primary) and "Cancel". **New:** the daylight rule is said inside the menu option, so nobody has to
+  guess what "morning" means.
+- **The water menu only where the page shows a water figure for the days ahead** (**new**; follows "What each figure
+  was tested on", 25 November): the river estimates of `water_temp_days`, October to December. Lakes and summer rivers
+  have no figure for the days ahead, so they get no water choice. A choice already set keeps its menu, so it can be
+  seen and changed.
+- **On** (**new** words; leads with its value, **already decided**: "Every tile leads with a figure", 9 December): "Alert
+  on: Low risk, water at least 10 °C, weekend mornings. One message when a coming day here matches, at most one a day."
+  with "Change" and "Stop this alert" ("Stop this alert" is back to low risk's, **already decided**).
+- **Alerts not on in this browser** (**already decided**, "Back to low risk, asked for", 11 November): one line to the
+  Saved page, "Go to alerts". Nothing is turned on from a place. Where notifications cannot be had, nothing is said.
+- **The message** (**new**; its words **already decided**): the place's name and "Saturday matches your alert", then
+  each day's headline in the page's words ("Moderate risk: sewage spills", the level always with "risk"), the water as
+  "about 11 °C, give or take 3 °C", the sunrise or sunset the choice was about, what to do for a single day, and back
+  to low risk's caveat: "A forecast, not a water test: check the signs at the water before you swim." Never "safe",
+  "clean" or an instruction to swim (tests check the words).
+- **When** (**new** rules): never about today; never while a notice restricting swimming shows; between 07:00 and 21:00
+  UK time; at most one message a place a day; never twice about the same day.
+- **A message about a low day** (**reverses, in part**, the Worker's old rule that saved-spot alerts are warnings only,
+  `push/src/index.js`, `newAdvice`): Ethan already chose one such message in "Back to low risk, asked for". This one is
+  asked for place by place with explicit choices, says it is the forecast and not a test, and is never sent while a
+  restricting notice shows. Saved-spot alerts themselves are unchanged.
+- **Said where consent is given** (**new**, a draft for Ethan): the Alerts section's "What turning alerts on sends"
+  gains "Setting, on a saved place's page, the days that suit you adds only those choices." (both apps, word for word).
+  Its opening line gains "And, where you set it on a saved place's page, one when a coming day there matches what suits
+  you." The privacy notice gains two swaps (`PUSH_SUITS_SWAPS` in `build_site.py`) and "(alerts for days that suit
+  you)" after its date. All only with the switch on.
+
+**Checked:** the Worker's tests (`push/test/suits.test.js`: the level, weekends, sunrise and sunset edges, the water,
+one a day, the hours in winter and summer, the words, the record), the page's (`tests/site_suit_alert.test.cjs`, which
+holds the page's choices equal to the Worker's), the build's (`tests/test_site_pages.py`). The matcher on the real
+issue of 14 December 2026 20:06 UTC: "low risk, any day" matches at 69 places, "weekends" and "mornings" at none (the
+five days are Monday to Friday, and every sunrise is after 07:30). **Not checked:** a real subscription or
+notification, the deployed Worker, a real phone, a screen reader.
+
 ## The swim journal: the water as shown, a spreadsheet, a count built off (14 December 2026)
 
 Asked for as "a swim log": tap on a place's page, keep what SwimSignal said that day, a personal log, a note, delete,
@@ -7923,6 +8036,131 @@ delete the variable.
 - **The data and the classic page** (**not changed**): nothing new in `spots.json`; the model stamp gains
   `;route=regional-v1:Northumbrian+Wessex:0-2`, so live scores split where it starts.
 
+## The widget and its page (14 December 2026)
+
+A free card for a club's, a centre's or an event's own website, and a page to make the code: "Put SwimSignal on your
+website", `widget.html` (`widget.js`). The card is the embed of 3 October (`embed.html`, `embed.js`), extended rather
+than copied, so there is still one card and one set of rules. It costs nothing to host: static files on Pages.
+
+- **One card, not a second widget** (**already decided**, "The embed and the data page"): the place's name linked
+  back, the headline, what to do, the five days, the caveat, the issue time and the credits in full. The credits stay
+  in the card at the meta size; the terms ask for the card "whole, with its credits intact" and the OS and Copernicus
+  notices are word for word. Not folded away to save height.
+- **Every day's level says "risk"** (**new** for the card, following the rule already decided in levels.js and
+  "a level word always needs its noun"): "High risk", "Very high risk", or "No data" where the forecast has none. The
+  level column grew from 76 to 112 px; at 320 px the bar keeps 110 px. Measured over all 141 places at 320, 375 and
+  480 px: no level word clipped, nothing scrolls sideways. The live sign's columns grew to match (176 px of 380).
+- **The water temperature** (**new**): one line under the five days, "Water temperature: About 7 °C." with the place
+  page's own words for how sure it is (`preview/model.js`, `waterTemp`, loaded as the event pack loads it). Where the
+  place's page shows no figure, the card says "no figure for this place today": missing shows as missing, never as
+  warm water. The cold-water line the place's page adds under 15 °C is not on the card: it added 87 px at 320 px, the
+  largest single line, and it is one link away. Not on the live sign, whose two columns have no place for it.
+- **Dark, chosen by the site** (**reversing** "Light only" for the card alone; the site stays light only). Why: the card
+  sits on someone else's page, and a white tile on a dark site is the failure "Light only" did not have to consider.
+  It follows that decision's own exception, "a deliberate toggle with its own palette": `&theme=dark`, or
+  `&theme=auto` to follow the visitor's device. Default light. The palette is its own (the Research Lab's deep ink for
+  the card, lighter level shades), every text shade 6.2:1 or more on the card, held by a test. The theme is set in the
+  head before the card is drawn, so a dark page never flashes a white card. The frame's root keeps `color-scheme:
+  normal`: a frame whose scheme differs from the page round it is drawn on an opaque backdrop, seen as a grey block
+  under a dark card on a dark page.
+- **The frame's height, per place** (**new**). A frame cannot grow to fit its card without a script on the host's
+  page, which the card does without. The builder measures the chosen place's card at 320 px and asks for that plus
+  120 px, rounded up to 20, capped at 1,140 (the tallest card over all places at 320 px on 14 December was 1,128,
+  Loch Lomond at Balmaha; median 879; at 480 px the tallest was 815). A taller day scrolls inside the frame. About's
+  snippet keeps the tallest, as decided on 3 October; its figures are updated from 4 October's (783 and 578), since
+  the card has grown with the live-status and official lines.
+- **The page** (**new**) is a prose page in the organisers' page's pattern: a place select grouped by area, the colours
+  as three radios, the card in a frame on a plain backing of the chosen colour, the code in a read-only box with
+  "Copy the code", then what the card shows and what we ask. No price, no sales words: it is a free tool. What we ask
+  is the terms' own condition (non-commercial website, card whole, ask first about any other use); the terms are not
+  changed. The choice is kept after the # so a link opens on it. Linked from About's embed section and from For
+  organisations ("The embed card"); in the sitemap; not in the offline copy.
+- **Counting** (**new**, built off). The action counter's Worker takes a twelfth action, `embed`, with the place's id.
+  The card sends it once per showing only when the build sets `DIPCAST_EMBED_COUNT=1` (with the counter on); never for
+  the builder's own preview (`&preview`), the live sign, a frame on SwimSignal itself, or a browser that sends Global
+  Privacy Control or Do Not Track. The privacy notice's added sentences (`EMBED_PRIVACY`) say so, including that a
+  "Don't count my visits" choice made on SwimSignal may not reach a card on another site. Steps in `actions/README.md`.
+
+Checked: all 141 places' cards at 320, 375 and 480 px in Chrome on the live forecast of 14 December (20:06 issue);
+the page and plain host pages (light, dark, a phone) in headless Chrome. Not checked: Safari, a real club's website
+builder (WordPress, Wix, Squarespace), a screen reader, a dark host page that declares `color-scheme: dark` (Chrome
+would then draw the light card's frame on an opaque backdrop).
+
+## Spill water down the river, hour by hour (14 December 2026)
+
+Part of the high-end, year-round app Ethan asked for on 14 December: on a river's page, the spills of the last 48
+hours shown moving down the river, so a swimmer can see when water from a spill upstream may reach their place. The
+script is `src/dipcast/site/riverplay.js`; its data and the page as at the update come from `river_pages.play_*`.
+
+- **Play and a slider above "Down the river"** (**already decided**: the spill map's, "Ported: the spill map" (24
+  November) and docs/PLUME-MAP-2026-10.md). From 48 hours before the update to 48 hours after, on the clock's quarter
+  hours. Play moves 8 hours a second and reads Pause while it runs. The time reads "Mon 14 Dec 11:46, at the update".
+- **48 hours after the update as well as the 48 before** (**widening the brief**, which asked for the last 48 hours).
+  Water released before the update is still on its way after it, and when it reaches a place is what a swimmer plans
+  by. The range is the spill map's.
+- **The river line is the map** (**new**). The drawing from "River pages, a draft" moves with the slider. Each spill's
+  water appears at its overflow when the spill started and moves down at 0.2 m/s, fading by the 72-hour T90, dashed
+  where the feed gave no stop (**already decided**: the spill map's arithmetic and `plumeReleases`). A spill running at
+  the update is drawn on after it as dashed water, as if it kept spilling (**already decided**, the spill map's). Water
+  spilled up a stream is a short brick stretch from the overflow's mark to the river until it gets there (**new**; the
+  page without the script draws the same at the update).
+- **An overflow's mark follows the slider** (**new**): filled brick while it is spilling at the time shown, the brick
+  ring of a stopped spill otherwise (the colours **already decided**, "River pages, a draft").
+- **Places light up** (**new**). A listed place is filled brick while spill water may be at it. It keeps a brick ring
+  for 48 hours after the water has passed, because the forecast counts a spill until 48 hours after its water has
+  passed (**already decided**, "Water on its way", 4 October). Brick is the colour of spill water and of a
+  discharging overflow on this drawing, not a level colour. The key names each mark only on a page whose slider can
+  show it (as the dashed line's, **already decided**).
+- **The words under the drawing follow the slider** (**new**). One sentence for the river, "Mon 14 Dec 11:46 (at the
+  update): Water from 3 overflows may be on the river. Model estimate.", then one line for each listed place that spill
+  water may be at, may reach or may have passed, top first: "Spill water may be reaching it.", "Spill water may reach
+  it in about 6 hours.", "Spill water may have passed it in the last 48 hours." A pass is never hidden by more water on
+  its way: "…passed it in the last 48 hours, and more may reach it in about 5 hours." A place with none is left out,
+  never called clear. With no water on the river the sentence says "No reported spill's water is modelled to be on the
+  river" and "That is what the feeds reported, not a measurement of the water." The words sit under the drawing and
+  its key, so a change in their length never moves the drawing. They are `aria-live="polite"`, and Play sets
+  `aria-busy` so a screen reader hears where Play stops, not every step (the spill map's rule, PLUME-MAP-2026-10.md).
+- **Approximate, said once** (**new** wording; one caveat per view is **already decided**, "Decisions"). The note
+  above the drawing ends: "It moves down at the forecast's one speed for every river, 0.72 km an hour, so its times
+  are approximate. It fades as bacteria die off." The spill map's timing check (#947) found 17 rises too few to judge
+  the speed, and a flow-based speed of about 0.19 m/s in dry spells; the words claim no more than that. The key's
+  "Where spill water may be now" is now "Where spill water may be", since the slider moves it off now.
+- **The control stays at the top of the screen** (**new**) while a long river line scrolls under it. On a phone the
+  time has room for two lines at every time, so dragging the slider never moves the drawing. Play is a `.btn`.
+- **The first Play runs from 48 hours before the update** (**new**). After the reader has moved the slider, Play goes on
+  from there; at the end it starts again. Play keeps its own position between frames, so it moves 8 hours a second at
+  60, 90 or 120 frames a second (a slider's value snaps to whole steps; adding a frame's fraction to it ran Play at
+  twice the speed at 60 Hz in a test of this control).
+- **Reduced motion** (**already decided**: the spill map hides Play, and "a redrawn view rises … not at all for anyone
+  who asked for less motion", "Decisions"). No Play button, and the marks change without a fade. The slider works.
+- **Without the script** (**new**): the control is hidden by a `noscript` style, so nothing moves, and the page is as
+  it was at the update. The build draws the update with the same arithmetic as the script (`river_pages.play_*`), and
+  a test runs the script against the build at every step of the slider. The forecast along the river still needs no
+  script (**already decided**, "Every river").
+- **A river with no spill in the 48 hours** (**new**) gets no control and no script, and a line in their place: "Nothing
+  to play: no monitored overflow on the river or the streams that feed it reported a spill in the last 48 hours." Where
+  some overflows have no reading it adds "3 of its 12 overflows have no current reading, so a spill there would not
+  show." (**already decided**: missing data is not a negative). A river with no monitored overflow says that instead.
+- **The small marks in "Down the river"'s key are round again** (a fix). A rule for the forecast-along-the-river key
+  (`.key span i { border-radius:2px }`) had leaked onto it; it is now scoped to `#along`.
+
+**Costs**, all 496 pages built from the inputs of the 11:46 UTC build on 14 December, against main on the same inputs:
+316 pages have the control and 180 the empty line. A page with the control gains a median of 1.2 KB gzipped (3.8 KB
+raw); the most is the Ribble's 4.4 KB gzipped, with 4.6 KB of data. The empty line adds about 0.2 KB. `riverplay.js`
+is 14.4 KB raw and 5.6 KB gzipped, loaded with `defer` once for every river page and cached (`?v=` a hash of it). No
+library. Play on the Ribble, the page with the most data, at 375 px with Chrome's CPU slowed four times: 60 frames a
+second through the 12 seconds of Play; drawing a frame took 2.3 ms at the median and 3.8 ms at the 95th percentile,
+and no frame took over 33 ms. Without the slowdown, 0.5 ms. The build wrote the 496 pages in 20 to 27 seconds over
+five runs on a busy machine, against 20 seconds in one run of main.
+
+**Checked:** `tests/test_river_play.py` (the timing maths, place states, words, the page with and without spills, and
+the script against the build at all 385 steps of a test river); `tests/site_river_play.test.cjs` (the script: range
+and times as the spill map's, speed and stream lag, Play at 8 hours a second at 60, 90 and 120 Hz, reduced motion with
+no Play and no frame asked for, no wiring without spills); the script's words at the update the same bytes as the
+built page's on all 316 pages; headless Chrome at 1,440 and 375 px with a fixed clock, reduced motion and an empty
+river; a recording of Play on the Wharfe. **Not checked:** Safari, Firefox or a real phone; a screen reader by ear;
+the live build.
+
 ## Rain at the nearest gauges on an English beach's page (14 December 2026)
 
 Step 15 of [AMBITION-APP-2026-12](AMBITION-APP-2026-12.md): something on a beach's page that changes during the day.
@@ -7976,4 +8214,3 @@ shows until Ethan switches it on. Record: [BEACH-RAIN-WORD-2026-12](BEACH-RAIN-W
   it at midnight UK time, as the word is that day's. No word outside those months; winter is step 9.
 - **No word without full readings, and nothing in its place** (**new**). The gauge tile beside it already says when a
   gauge has no reading; a second "no reading" would repeat it.
-

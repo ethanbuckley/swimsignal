@@ -451,7 +451,8 @@ def spill_water(joins: list[Join], stem: Stem, now: pd.Timestamp, v_ms: float = 
                 tail = (now - b).total_seconds() * v_ms - j.to_stem_m
                 age = (now - b).total_seconds() / 3600
                 base = dict(site_id=j.site_id, start=sp["start"], sure=sure, age_h=age,
-                            strength=10 ** (-max(age, 0) / t90_h), past=False)
+                            strength=10 ** (-max(age, 0) / t90_h), past=False,
+                            stream=j.to_stem_m > 0 and tail < 0)   # some of it still on the stream it spilled into
                 if lead <= 0:
                     out.append(dict(base, from_km=None, to_km=None, eta_h=-lead / v_ms / 3600))
                     continue
@@ -461,6 +462,248 @@ def spill_water(joins: list[Join], stem: Stem, now: pd.Timestamp, v_ms: float = 
                     continue
                 out.append(dict(base, from_km=lo, to_km=min(stem.length_km, j.km + lead / 1000), eta_h=None))
     return out
+
+
+# --------------------------------------------------------------------------- the time control (riverplay.js)
+#
+# docs/DESIGN.md, "Spill water down the river, hour by hour" (14 December 2026). Play and a slider move the river line
+# from PLAY_BACK_H before the update to PLAY_AHEAD_H after it, as the spill map's slider does (plume.js). The page carries
+# its spills as play_data; riverplay.js draws from it, and the build draws the update from the same functions here, so
+# the page with no script and the page with one say the same at the update (tests/test_river_play.py runs both).
+
+PLAY_BACK_H, PLAY_AHEAD_H = 48, 48    # the slider's reach either side of the update: the spill map's (PLUME_BACK_H, PLUME_AHEAD_H)
+PLAY_STEP_S = 900                     # its step, 15 minutes on the clock's quarter hours (PLUME_STEP_H)
+PLAY_JS = Path(__file__).with_name("site") / "riverplay.js"
+
+
+def _half_up(x: float) -> int:
+    """JavaScript's Math.round: Python's round() takes 2.5 to 2, which would put the page's words and the build's apart."""
+    return math.floor(x + 0.5)
+
+
+def spilled_joins(joins: list[Join]) -> list[Join]:
+    """The overflows drawn as having spilled, top first: the river line's order, and play_data's."""
+    return sorted((j for j in joins if live_state(j) in ("discharging", "recent")), key=lambda j: j.km)
+
+
+def play_releases(sp: dict, now: pd.Timestamp) -> list[tuple[pd.Timestamp, pd.Timestamp | None, bool]]:
+    """What a spill released, as the slider sees it: releases() up to the update, and for a spill running at the update
+    on after it, not sure and with no end, as if it kept spilling (plume.js, plumeReleases)."""
+    out: list[tuple[pd.Timestamp, pd.Timestamp | None, bool]] = list(releases(sp, now))
+    if sp.get("running"):
+        out.append((now, None, False))
+    return out
+
+
+def play_data(joins: list[Join], places: list[dict], stem: Stem, now: pd.Timestamp, v_ms: float = config.RIVER_VELOCITY_MS,
+              t90_h: float = config.T90_HOURS, hours: float = config.RECENT_SPILL_HOURS) -> dict:
+    """The page's data for riverplay.js: each spilled overflow (spilled_joins' order) as [km, metres up its stream to the
+    river, [[from, to, sure], ...]] with times in whole seconds from the update (to None: as if it kept spilling), and each
+    listed place (places' order) as [km, name]."""
+    sec = lambda t: _half_up((t - now).total_seconds())
+    o = []
+    for j in spilled_joins(joins):
+        rel = [[sec(a), None if b is None else sec(b), int(sure)]
+               for sp in window_spills(j, now, hours) for a, b, sure in play_releases(sp, now) if b is None or b >= a]
+        o.append([round(j.km, 3), round(j.to_stem_m, 1), rel])
+    return dict(gen=int(now.value // 10**6), v=v_ms, t90=t90_h, len=round(stem.length_km, 3), back=PLAY_BACK_H,
+                ahead=PLAY_AHEAD_H, recent=int(hours), o=o, p=[[round(p["km"], 3), p["name"]] for p in places])
+
+
+def play_water(d: dict, t: float) -> list[dict]:
+    """Where spill water may be at t (seconds from the update): {o, from_km, to_km, sure, age_h, stream}, as riverplay.js's
+    rpWater. from_km None while all of it is still on its stream; water all past the river's end left out."""
+    out = []
+    for o, (km, to_m, rel) in enumerate(d["o"]):
+        for a, b, sure in rel:
+            if t <= a:
+                continue
+            last = t if b is None else min(b, t)
+            head, tail = (t - a) * d["v"] - to_m, (t - last) * d["v"] - to_m
+            base = dict(o=o, sure=bool(sure), age_h=(t - last) / 3600, stream=to_m > 0 and tail < 0)
+            if head <= 0:
+                out.append(dict(base, from_km=None, to_km=None))
+                continue
+            lo = km + max(0.0, tail) / 1000
+            if lo >= d["len"]:
+                continue
+            out.append(dict(base, from_km=lo, to_km=min(d["len"], km + head / 1000)))
+    return out
+
+
+def play_places(d: dict, t: float) -> list[dict]:
+    """Each listed place at t, as riverplay.js's rpPlaces: {state, eta}. 'at' while water from a spill upstream may be at
+    it; else 'past' (water may have passed it in the last d["recent"] hours: the forecast counts a spill until 48 hours
+    after its water has passed); else 'coming' (released and on its way, arriving by the slider's end); else None. eta,
+    in seconds, is when the next water released may arrive, for 'past' and 'coming': a pass is never hidden by more on
+    its way, nor more on its way by a pass."""
+    out = []
+    for pkm, _ in d["p"]:
+        at = past = False
+        eta = None
+        for km, to_m, rel in d["o"]:
+            if km > pkm:
+                continue
+            lag = (to_m + (pkm - km) * 1000) / d["v"]
+            for a, b, _s in rel:
+                if t <= a:
+                    continue
+                arrive = a + lag
+                if t < arrive:
+                    if arrive <= d["ahead"] * 3600:
+                        eta = arrive - t if eta is None else min(eta, arrive - t)
+                    continue
+                if b is None or t < b + lag:
+                    at = True
+                elif t - (b + lag) <= d["recent"] * 3600:
+                    past = True
+        out.append(dict(state="at", eta=None) if at else
+                   dict(state="past" if past else "coming" if eta is not None else None, eta=eta))
+    return out
+
+
+def play_clock(ms: float, with_date: bool = False) -> str:
+    """ "Sat 14:00" in UK time, as plume.js's plumeTime; with the date, "Sat 12 Dec 14:00". """
+    t = pd.Timestamp(int(ms), unit="ms", tz="UTC").tz_convert(LONDON)
+    return t.strftime("%a %-d %b %H:%M") if with_date else t.strftime("%a %H:%M")
+
+
+def play_from_update(s: float) -> str:
+    """ "6 h after the update", "45 min before the update", "at the update", as plume.js's plumeFromUpdate. """
+    m = _half_up(s / 60)
+    a = abs(m)
+    if a < 8:
+        return "at the update"
+    d = a // 1440
+    h = _half_up((a - d * 1440) / 60)
+    said = f"{a} min" if a < 60 else " ".join(x for x in (f"{d} day{'' if d == 1 else 's'}" if d else "", f"{h} h" if h else "") if x)
+    return f"{said} {'after' if m > 0 else 'before'} the update"
+
+
+def play_hours(s: float) -> str:
+    h = s / 3600
+    if h < 1:
+        return "less than an hour"
+    n = _half_up(h)
+    return f"{n} hour{'s' if n != 1 else ''}" if n < 48 else f"{_half_up(n / 24)} days"
+
+
+def play_said(d: dict, t: float) -> str:
+    """The sentence under the river line for the time shown, as riverplay.js's rpSaid: where spill water may be on the
+    river and up the streams that feed it. With none drawn it says what the feeds reported, never that the water is
+    clean."""
+    count = lambda n: "one overflow" if n == 1 else f"{n} overflows"
+    ws = play_water(d, t)
+    on = {w["o"] for w in ws if w["from_km"] is not None}
+    stream = {w["o"] for w in ws if w["from_km"] is None} - on
+    s = f"{play_clock(d['gen'] + t * 1000)} ({play_from_update(t)}): " + (
+        f"Water from {count(len(on))} may be on the river" if on else "No reported spill's water is modelled to be on the river")
+    if stream:
+        s += f"{', and' if on else '; but'} water from {count(len(stream))} may be on its way down the streams that feed it"
+    return s + (". Model estimate." if on or stream else ". That is what the feeds reported, not a measurement of the water.")
+
+
+def play_place_lines(d: dict, t: float) -> list[tuple[str, str]]:
+    """Each listed place that spill water may be at, be on its way to or have passed at t, down the river: (name,
+    sentence), as riverplay.js's rpPlaceLines. A place with none is left out, not called clear."""
+    st = play_places(d, t)
+    out = []
+    for i in sorted(range(len(st)), key=lambda i: (d["p"][i][0], i)):
+        x, name = st[i], d["p"][i][1]
+        soon = "" if x["eta"] is None else "in less than an hour" if x["eta"] < 3600 else f"in about {play_hours(x['eta'])}"
+        if x["state"] == "at":
+            out.append((name, "Spill water may be reaching it."))
+        elif x["state"] == "coming":
+            out.append((name, f"Spill water may reach it {soon}."))
+        elif x["state"] == "past":
+            out.append((name, f"Spill water may have passed it in the last {d['recent']} hours" + (f", and more may reach it {soon}." if soon else ".")))
+    return out
+
+
+def play_words(d: dict, t: float) -> str:
+    """The words for the time shown, as HTML (riverplay.js's rpWords): the sentence, then the places' lines."""
+    e = lambda x: html.escape(x, quote=True)
+    lines = "".join(f"<li><b>{e(n)}</b> {e(x)}</li>" for n, x in play_place_lines(d, t))
+    return f"<p>{e(play_said(d, t))}</p>" + (f'<ul class="rp-pl">{lines}</ul>' if lines else "")
+
+
+def play_keys(d: dict) -> set[str]:
+    """The place marks the slider can show anywhere on its range ('at', 'past'), for the key: a key names only what the
+    page can draw (as the dashed line's, "Every spill in the window")."""
+    r = range(-(d["back"] * 3600), d["ahead"] * 3600 + 1, PLAY_STEP_S)
+    return {x["state"] for t in r for x in play_places(d, t)} & {"at", "past"}
+
+
+def play_range(d: dict) -> dict:
+    """The slider's ends in seconds from the update, on the clock's quarter hours, its steps and the update's step
+    (riverplay.js's rpRange)."""
+    g = d["gen"] / 1000
+    lo = math.floor((g - d["back"] * 3600) / PLAY_STEP_S) * PLAY_STEP_S - g
+    hi = math.ceil((g + d["ahead"] * 3600) / PLAY_STEP_S) * PLAY_STEP_S - g
+    return dict(min=lo, max=hi, steps=_half_up((hi - lo) / PLAY_STEP_S), now=_half_up(-lo / PLAY_STEP_S))
+
+
+def play_control(d: dict, n_none: int, n_all: int) -> str:
+    """Play, the slider, the time it shows and the words for that time, as at the update (riverplay.js moves them). With
+    no spill in the window, a line in their place that says so, and that a spill where there is no reading would not show."""
+    if not d["o"]:
+        if not n_all:
+            return '<p class="rp-none">Nothing to play: no monitored storm overflow on this river or the streams that feed it.</p>'
+        gap = (f" {n_none} of its {n_all} overflows {'has' if n_none == 1 else 'have'} no current reading, so a spill there "
+               "would not show." if n_none else "")
+        return ('<p class="rp-none">Nothing to play: no monitored overflow on the river or the streams that feed it reported '
+                f'a spill in the last {d["recent"]} hours.{gap}</p>')
+    r = play_range(d)
+    when = f"{play_clock(d['gen'], True)}, {play_from_update(0)}"
+    e = html.escape
+    return (f'<div class="rp-ctl"><button type="button" class="btn rp-play" aria-pressed="false">Play</button>'
+            f'<label class="rp-range"><span class="rp-when" aria-hidden="true">{e(when)}</span>'
+            f'<input type="range" min="0" max="{r["steps"]}" step="1" value="{r["now"]}" '
+            f'aria-label="Time, from {d["back"]} hours before the update to {d["ahead"]} hours after" aria-valuetext="{e(when)}"></label></div>'
+            )
+
+
+_PLAY_V: list[str] = []
+
+
+def play_script(d: dict) -> str:
+    """The page's spills for riverplay.js, and the script at ?v=<a hash of it>, so a page never runs an older copy.
+    Nothing on a page with no spill to play."""
+    if not d["o"]:
+        return ""
+    if not _PLAY_V:
+        import hashlib
+        _PLAY_V.append(hashlib.sha256(PLAY_JS.read_bytes()).hexdigest()[:8])
+    data = json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return f'<script type="application/json" id="rp-data">{data}</script><script src="riverplay.js?v={_PLAY_V[0]}" defer></script>'
+
+
+NONE_CSS = "\n.rp-none { margin:4px 0 0; font-size:var(--fs-note); line-height:1.4; max-width:640px; }\n"   # a page with nothing to play
+PLAY_NOSCRIPT = "<noscript><style>.rp-ctl{display:none}</style></noscript>"   # without a script the page is as at the update
+PLAY_CSS = """
+/* The time control (riverplay.js): the spill map's Play and slider (plume.js, PLUME_CSS), held at the top of the screen
+   while a long river line scrolls under it. A place spill water may be at is filled brick, the colour of the water and of
+   an overflow discharging; one it may have passed keeps a brick ring. Under reduced motion there is no Play and nothing
+   fades: the slider alone, moved by the reader. */
+.rp-ctl { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:10px; margin:-6px 0 0; padding:6px 0 8px; background:var(--card); }
+.rp-play { flex:none; min-width:76px; }
+.rp-range { flex:1; display:flex; flex-direction:column; gap:2px; min-width:0; }
+.rp-when { font-size:var(--fs-meta); color:var(--ink); font-variant-numeric:tabular-nums; }
+.rp-range input { width:100%; min-height:32px; margin:0; padding:0; border:0; background:none; accent-color:var(--brand); }
+.rp-said { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); font-size:var(--fs-note); line-height:1.45; }
+.rp-said p { margin:0; max-width:640px; } .rp-pl { list-style:none; padding:0; margin:8px 0 0; }
+.rp-pl li { padding:6px 0; border-top:1px solid var(--line); } .rp-pl li b { font-weight:600; }
+.rp-live .rl-w0 { display:none; }
+.rl .pl-halo { fill:none; stroke:none; }
+.rl .plg.at .place { fill:var(--veryhigh); } .rl .plg.at .pl-halo { fill:var(--veryhigh); opacity:.22; }
+.rl .plg.past .pl-halo { stroke:var(--veryhigh); stroke-width:2; }
+.rl .place, .rl .pl-halo { transition:fill .22s, opacity .22s; }
+.k-at { background:var(--veryhigh); border:3px solid var(--brand); width:13px !important; height:13px !important; }
+.k-past { border:3px solid var(--brand); outline:2px solid var(--veryhigh); outline-offset:1px; width:13px !important; height:13px !important; margin:3px; }
+/* the time takes two lines on a phone at most times, so it always has room for two: dragging never moves the drawing */
+@media (max-width: 619px) { .rp-when { min-height:2.6em; } }
+@media (prefers-reduced-motion: reduce) { .rp-play { display:none; } .rl .place, .rl .pl-halo { transition:none; } }
+"""
 
 
 # --------------------------------------------------------------------------- words
@@ -586,17 +829,22 @@ class _Column:
 
 
 def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], tribs: list[tuple[float, str]],
-                   now: pd.Timestamp, narrow: bool = False) -> str:
+                   now: pd.Timestamp, narrow: bool = False, place_states: list[str | None] | None = None) -> str:
     """The river drawn as one line from the top down, to scale in km. Wide: streams and the overflows that spilled on the
     left, listed places on the right. Narrow (a phone): the line at the left and every label to its right. Grey dots are
-    overflows with no spill in the last 48 hours; a label goes only where there is room near its point."""
+    overflows with no spill in the last 48 hours; a label goes only where there is room near its point.
+
+    For the time control (riverplay.js): the svg carries where its line runs (data-y0, data-y1, data-x); the water drawn
+    here, at the update, is in g.rl-w0 and the script's in g.rl-wt; each spilled overflow's mark has its place in
+    play_data (data-o) and each listed place its own (data-p), lit ('at') or ringed ('past') as `place_states` says."""
     L = stem.length_km
     H = max(520, min(1500, L * 9))
     top = 28
     W, X = (340, 16) if narrow else (720, 340)
     y = lambda km: top + (km / L) * H if L else top
     e = html.escape
-    parts = [f'<svg class="rl {"rl-n" if narrow else "rl-w"}" viewBox="0 0 {W} {H + top + 40}" role="img" aria-labelledby="rl-t{int(narrow)}">',
+    parts = [f'<svg class="rl {"rl-n" if narrow else "rl-w"}" viewBox="0 0 {W} {H + top + 40}" role="img" aria-labelledby="rl-t{int(narrow)}" '
+             f'data-y0="{top}" data-y1="{top + H:.1f}" data-x="{X}">',
              f'<title id="rl-t{int(narrow)}">{e(stem.title or stem.name)} from the top down, {km_said(L)}, with its overflows and places</title>']
     step = 10 if L <= 120 else 25
     if not narrow:
@@ -608,21 +856,32 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
     if tidal is not None:
         parts.append(f'<line x1="{X}" x2="{X}" y1="{y(tidal):.1f}" y2="{y(L):.1f}" class="tidal"/>')
     parts.append(f'<line x1="{X}" x2="{X}" y1="{y(0):.1f}" y2="{y(tidal if tidal is not None else L):.1f}" class="river"/>')
-    # oldest (faintest) first, so fresher water is drawn over it; not-sure water dashed, as on the spill map
-    for w in sorted((w for w in water if w["from_km"] is not None), key=lambda w: (w["sure"], w["strength"])):
-        op = 0.25 + 0.6 * w["strength"]
-        parts.append(f'<line x1="{X}" x2="{X}" y1="{y(w["from_km"]):.1f}" y2="{y(max(w["to_km"], w["from_km"] + L / H)):.1f}" '
-                     f'class="water{"" if w["sure"] else " unsure"}" style="opacity:{op:.2f}"/>')
     side = (lambda j: X if not j.via else X + 12) if narrow else (lambda j: X if not j.via else X - 14)
+    by_id = {j.site_id: j for j in joins}
+    # oldest (faintest) first, so fresher water is drawn over it; not-sure water dashed, as on the spill map. Water still
+    # on the stream it spilled into is a short stretch from the overflow's mark to the river (riverplay.js draws the same).
+    parts.append('<g class="rl-w0">')
+    for w in sorted(water, key=lambda w: (w["sure"], w["strength"])):
+        op = 0.25 + 0.6 * w["strength"]
+        cls = f'water{"" if w["sure"] else " unsure"}'
+        j = by_id.get(w["site_id"])
+        if w.get("stream") and j is not None and side(j) != X and not w.get("past"):
+            parts.append(f'<line x1="{side(j)}" x2="{X}" y1="{y(j.km):.1f}" y2="{y(j.km):.1f}" class="{cls}" style="opacity:{op:.2f}"/>')
+        if w["from_km"] is not None:
+            parts.append(f'<line x1="{X}" x2="{X}" y1="{y(w["from_km"]):.1f}" y2="{y(max(w["to_km"], w["from_km"] + L / H)):.1f}" '
+                         f'class="{cls}" style="opacity:{op:.2f}"/>')
+    parts.append('</g><g class="rl-wt"></g>')
     for j in joins:
         st = live_state(j)
         if st not in ("discharging", "recent"):
             parts.append(f'<circle cx="{side(j)}" cy="{y(j.km):.1f}" r="2.6" class="{"ov-q" if st == "quiet" else "ov-u"}"/>')
-    spilled = sorted((j for j in joins if live_state(j) in ("discharging", "recent")), key=lambda j: j.km)
-    for j in spilled:
-        parts.append(f'<circle cx="{side(j)}" cy="{y(j.km):.1f}" r="5" class="ov-{"dis" if live_state(j) == "discharging" else "rec"}"/>')
-    for p in places:
-        parts.append(f'<circle cx="{X}" cy="{y(p["km"]):.1f}" r="6.5" class="place"/>')
+    spilled = spilled_joins(joins)
+    for i, j in enumerate(spilled):
+        parts.append(f'<circle cx="{side(j)}" cy="{y(j.km):.1f}" r="5" class="ov-{"dis" if live_state(j) == "discharging" else "rec"}" data-o="{i}"/>')
+    for i, p in enumerate(places):
+        s = (place_states or [None] * len(places))[i]
+        parts.append(f'<g class="plg{" " + s if s in ("at", "past") else ""}" data-p="{i}"><circle cx="{X}" cy="{y(p["km"]):.1f}" r="11" class="pl-halo"/>'
+                     f'<circle cx="{X}" cy="{y(p["km"]):.1f}" r="6.5" class="place"/></g>')
     left, right = _Column(), _Column()
     ovcol, tx_ov, anchor = (right, X + 40, "start") if narrow else (left, X - 50, "end")
     lead_x = X + 34 if narrow else X - 46
@@ -707,9 +966,17 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     places_html = ('<p class="rl-note">Sewage spill risk by day at each listed place, checked by hand and forecast with the rain at the place itself. '
                    f'Low risk is the forecast for sewage pollution, not a safety check.</p><ul class="pls">{"".join(pl_items)}</ul>'
                    if pl_items else "<p>No listed place on this river yet.</p>")
-    svg = river_line_svg(stem, joins, water, places, tribs, now) + river_line_svg(stem, joins, water, places, tribs, now, narrow=True)
-    unsure_key = ('<span><i class="k-wu"></i>Where it may be, if the feed gave no stop time</span>'
-                  if any(w["from_km"] is not None and not w["sure"] for w in water) else "")
+    play = play_data(joins, places, stem, now)
+    states = [x["state"] for x in play_places(play, 0)]
+    svg = (river_line_svg(stem, joins, water, places, tribs, now, place_states=states)
+           + river_line_svg(stem, joins, water, places, tribs, now, narrow=True, place_states=states))
+    unsure = (any(w["from_km"] is not None and not w["sure"] for w in water)
+              or any(not r[2] for o in play["o"] for r in o[2]))   # a spill running at the update, on after it
+    unsure_key = '<span><i class="k-wu"></i>Where it may be, if the feed gave no stop time</span>' if unsure else ""
+    marks = play_keys(play) if play["o"] else set()
+    place_key = (('<span><i class="k-at"></i>Place it may be reaching</span>' if "at" in marks else "")
+                 + ('<span><i class="k-past"></i>Place it may have passed, in the last 48 hours</span>' if "past" in marks else ""))
+    control = play_control(play, n_none, len(joins))
     head = stem.title or stem.name
     title = page_title(head)
     desc = description(stem, joins, n_dis, n_rec, as_of, bool(along))
@@ -719,7 +986,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <base href="../../"><title>{e(title)} · SwimSignal</title><meta name="description" content="{e(desc)}">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="page.css"><link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>{RIVER_CSS}{ALONG_CSS}</style>{structured_data(stem, url, now, root, title)}</head>
+<style>{RIVER_CSS}{ALONG_CSS}{PLAY_CSS if play["o"] else NONE_CSS}</style>{PLAY_NOSCRIPT if play["o"] else ""}{structured_data(stem, url, now, root, title)}</head>
 <body class="wide"><header class="top"><a class="brand" href="./">{BRAND_SVG}SwimSignal</a><nav aria-label="Site"><a href="index.html?map=1">Map</a><a href="plan/">Plan a swim</a><a href="saved/">Saved places</a><a href="about.html">About</a></nav></header>
 <main class="doc wide">
 <div class="opening"><div><h1>{e(head)}</h1>
@@ -729,10 +996,10 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <div class="wt-grid">{tile_html}</div>
 {along_section(stem, along, places)}
 <section class="rv"><h2>Down the river</h2>
-<p class="rl-note">{e(NOTICE)} It moves at the forecast's {config.RIVER_VELOCITY_MS * 3.6:.2f} km an hour and fades as bacteria die off.</p>
-<div class="rl-sec">{svg}
-<p class="key"><span><i class="k-dis"></i>Discharging</span><span><i class="k-rec"></i>Spilled in the last 48 hours</span><span><i class="k-q"></i>No spill in 48 hours</span><span><i class="k-u"></i>No current reading</span><span><i class="k-w"></i>Where spill water may be now</span>{unsure_key}</p>
-</div></section>
+<p class="rl-note">{e(NOTICE)} It moves down at the forecast's one speed for every river, {config.RIVER_VELOCITY_MS * 3.6:.2f} km an hour, so its times are approximate. It fades as bacteria die off.</p>
+<div class="rl-sec"{' id="rp"' if play["o"] else ""}>{control}{svg}
+<p class="key"><span><i class="k-dis"></i>Discharging</span><span><i class="k-rec"></i>Spilled in the last 48 hours</span><span><i class="k-q"></i>No spill in 48 hours</span><span><i class="k-u"></i>No current reading</span><span><i class="k-w"></i>Where spill water may be</span>{unsure_key}{place_key}</p>
+{('<div class="rp-said" aria-live="polite">' + play_words(play, 0) + '</div>') if play["o"] else ""}</div>{play_script(play)}</section>
 <section class="rv"><h2>Overflows that spilled in the last 48 hours</h2>{spill_list}</section>
 <section class="rv"><h2>Places on the {e(stem.name)}</h2>{places_html}</section>
 <p class="small">River network: OS Open Rivers, contains OS data © Crown copyright and database right. Overflow spills: the water companies' live feeds via the National Storm Overflow Hub. A spill not in a feed, or at an overflow with no current reading, does not show. Farm runoff and other sources are not counted. This page is not a test of the water.</p>
@@ -1011,7 +1278,7 @@ ALONG_CSS = """
 .fa a:hover .fa-pl, .fa a:focus .fa-pl { fill:var(--brand); text-decoration:underline; }
 .fa .fa-nc { opacity:.55; }
 .fa-lead { margin:6px 0 0; max-width:640px; }
-.key span i { border-radius:2px; }
+#along .key span i { border-radius:2px; }   /* the along key's level swatches only: the river line's marks are round */
 table.fa-t { border-collapse:collapse; width:100%; max-width:720px; font-size:13px; margin:8px 0; }
 .fa-t caption { text-align:left; color:var(--muted); padding:4px 0; }
 .fa-t th, .fa-t td { text-align:left; padding:6px 6px 6px 0; border-top:1px solid var(--line); vertical-align:top; }
@@ -1442,6 +1709,8 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
         f"({sum(len(v) for v in points.values())} points), written in {t3 - t2:.1f} s")
     (out / FOLDER).mkdir(parents=True, exist_ok=True)
     (out / FOLDER / "index.html").write_text(wrap(index_page(rows, now, foot), f"{FOLDER}/"))
+    import shutil
+    shutil.copy(PLAY_JS, out / PLAY_JS.name)   # the time control, beside page.css (a page's base is the site's root)
     return rows
 
 

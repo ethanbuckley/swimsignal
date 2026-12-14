@@ -25,9 +25,16 @@ cannot say whether anyone comes back: it keeps nothing that could tell two visit
 | `feed`   | a row of the home page's spill feed is opened (`#home-feed`); the spot it opens counts as `spot` too | no |
 | `search` | the phone's search button opens the search field (`#searchbtn`); not when it closes it | no |
 | `mapday` | a day is picked in the five-day strip on the phone's full map (`#mapdays`); not the select on Saved and Plan a swim's maps | no |
+| `embed` | SwimSignal's forecast card (`embed.html?spot=<id>`) is shown on another website (`embed.js`, `countShown`); not the live sign, not the builder's own preview (`&preview`), not a frame on SwimSignal itself. Sent only when the build sets `DIPCAST_EMBED_COUNT=1` | yes |
 
-The last six came with the redesign of 11 Nov 2026 (PRs #673 to #676). None carries a spot's id: per-spot totals stay
-for the first three events only, as the privacy notice says.
+The six after `alerts` came with the redesign of 11 Nov 2026 (PRs #673 to #676). None carries a spot's id. `embed` (14 Dec
+2026) does, so the count says which places' cards are on other sites; the privacy notice says so once it is on
+(`EMBED_PRIVACY` in `scripts/build_site.py`).
+
+**Switching on the card's count** (Ethan): deploy this Worker first (step 4 of Deploying, from `actions/`), then approve
+the privacy notice's added sentences (`EMBED_PRIVACY`), then add `DIPCAST_EMBED_COUNT: ${{ vars.DIPCAST_EMBED_COUNT }}`
+to the build step's `env` in `.github/workflows/site.yml` and run `gh variable set DIPCAST_EMBED_COUNT --body 1`. The
+next build puts the counter's address in `embed.html` and the twelfth action in the privacy notice.
 
 "Changed my plans" was asked for as a sixth. **No such control exists on the site** (searched 10 Nov 2026: no
 button, form or text in `src/dipcast/site/`, `src/dipcast/pages/` or any open PR). The Worker refuses an event of

@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- "Put SwimSignal on your website": a prose page, with the shared head, header and foot, written by
+     scripts/build_site.py (write_widget) beside the card it makes the code for (embed.html). widget.js fills the
+     place list from spots-lite.json, shows the card in a frame with &preview (never counted) and writes the code.
+     docs/DESIGN.md, "The widget and its page". -->
+<title>Put SwimSignal on your website · SwimSignal</title>
+<meta name="description" content="Show the five-day sewage spill forecast for your swim spot on your club's, centre's or event's own website. Free, with nothing to install: pick the place and copy the code.">
+<meta name="theme-color" content="#f2f5f6">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="page.css">
+<link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* The tokens and the prose page are page.css's. The choices sit over the card, the card over the code. */
+  .pick { display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:16px; margin:24px 0 0; }
+  .pick label, .pick legend { margin-top:0; }
+  @media (max-width: 540px) { .pick { grid-template-columns:minmax(0, 1fr); } }
+  .pick fieldset { margin:0; padding:0; border:0; min-width:0; }
+  .pick legend { padding:0; font-weight:600; }
+  .pick .opt { display:flex; align-items:center; gap:10px; min-height:44px; margin:0; font-weight:400; }
+  .pick .opt input { width:auto; flex:none; margin:0; }
+  /* The card as a visitor will see it, on a plain page of the chosen colour: white for light, a dark page for dark. */
+  .stage { margin:12px 0 0; padding:16px; border:1px solid var(--line); border-radius:var(--radius); background:var(--card); }
+  .stage.dark { background:var(--deep); border-color:var(--deep); }
+  .stage iframe { display:block; width:100%; max-width:480px; height:var(--h, 1140px); border:0; }
+  .code-box { font:var(--fs-meta)/1.5 var(--font-mono); min-height:120px; overflow-wrap:anywhere; }
+  #copy-said { margin:0; align-self:center; font-size:var(--fs-note); color:var(--muted); }
+  ul.shows li { margin:6px 0; }
+</style>
+</head><body>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
+<nav aria-label="Site"><a href="plan/">Plan a swim</a><a href="saved/">Saved</a><a href="verification.html">Accuracy</a><a href="about.html">About</a><a class="desk-only" href="clubs.html">For organisations</a></nav></header>
+<main class="doc">
+<h1>Put SwimSignal on your website</h1>
+<p class="lead">Show the five-day sewage spill forecast for your swim spot on your club's, centre's or event's own website. It's free, and it updates itself each time the forecast does.</p>
+<p>Pick the place and the colours, check the card, then copy the code into your page. Most website builders take it in a block for embedded or custom HTML.</p>
+<form class="pick" id="pick">
+<div><label for="place">Place</label>
+<select id="place" disabled><option value="">Loading the places…</option></select></div>
+<fieldset><legend>Colours</legend>
+<label class="opt"><input type="radio" name="theme" value="light" checked> Light</label>
+<label class="opt"><input type="radio" name="theme" value="dark"> Dark</label>
+<label class="opt"><input type="radio" name="theme" value="auto"> Follow the visitor's device</label>
+</fieldset>
+</form>
+<noscript><p class="notice">This page needs JavaScript to list the places. The <a href="about.html#embed">About page</a> gives the code to copy by hand.</p></noscript>
+
+<h2 id="preview-h">How it will look</h2>
+<div class="stage" id="stage"><iframe id="preview" title="The card as it will look on your page" loading="lazy"></iframe></div>
+
+<h2 id="code-h">The code to copy</h2>
+<textarea id="code" class="code-box" readonly spellcheck="false" aria-labelledby="code-h">Pick a place first.</textarea>
+<p class="actions"><button type="button" class="btn primary" id="copy" disabled>Copy the code</button> <span id="copy-said" role="status"></span></p>
+
+<h2 id="shows">What the card shows</h2>
+<ul class="shows">
+<li>The place's name, linked to its page on SwimSignal.</li>
+<li>Today's level and what it means for a swim.</li>
+<li>The five days, each as a level of risk, such as "Moderate risk", or "No data" where the forecast has none.</li>
+<li>The water temperature where the place's page gives one, or that there is no figure today.</li>
+<li>When the forecast was issued, and a warning if it is more than eight hours old.</li>
+<li>That it is a forecast, not a water test, and the data credits.</li>
+</ul>
+<p>The card fits a column from 320 pixels wide. Its height depends on the place and the day. The code asks for <span id="height-said">1140</span> pixels: the chosen place's card as it is now in a column 320 pixels wide, with room for a day with more to say. In a wider column it is shorter. If a day's card is taller than its frame, it scrolls inside it.</p>
+
+<h2 id="terms">What we ask</h2>
+<p>Show the card whole, with its credits, the reminder to check the water and the link back to SwimSignal in view, and don't cover or change what it says. The <a href="terms.html">terms of use</a> allow it on a non-commercial website. Ask first about any other use: email <a href="mailto:hello@swimsignal.co.uk">hello@swimsignal.co.uk</a>.</p>
+<p>The card comes from swimsignal.co.uk and loads nothing from anyone else. It sets no cookies and stores nothing in your visitors' browsers. As with any web page, their browsers fetch it from GitHub, which hosts SwimSignal and sees their IP address. The <a href="privacy.html">privacy notice</a> says what SwimSignal collects.</p>
+<p class="small muted">For a screen at your venue there is a <a href="clubs.html">live sign</a>, and for an event day the <a href="organisers.html">organisers' page</a>.</p>
+</main>
+<footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
+<p><a href="about.html">About SwimSignal</a> · <a href="verification.html">How accurate is it?</a> · <a href="clubs.html">For organisations</a> · <a href="feedback.html">Feedback</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>
+<script src="widget.js"></script>
+</body></html>

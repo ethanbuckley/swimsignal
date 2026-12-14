@@ -1,0 +1,61 @@
+{
+ "days": 52642,
+ "places": 69,
+ "first_day": "2023-02-01",
+ "last_day": "2026-11-11",
+ "summer_gap": {
+  "rows": 6322,
+  "points": 59,
+  "share_over_900": 0.4832,
+  "production_mean_chance": 0.2033,
+  "gap_log_odds": 1.299
+ },
+ "refit": {
+  "mean_chance": 0.4573,
+  "share_of_days": {
+   "low": 0.0,
+   "moderate": 0.1862,
+   "high": 0.4204,
+   "very high": 0.3934
+  },
+  "places_by_most_common_band": {
+   "low": 0,
+   "moderate": 4,
+   "high": 38,
+   "very high": 27
+  }
+ },
+ "refit_less_summer_gap": {
+  "mean_chance": 0.2222,
+  "share_of_days": {
+   "low": 0.2779,
+   "moderate": 0.3901,
+   "high": 0.2516,
+   "very high": 0.0804
+  },
+  "places_by_most_common_band": {
+   "low": 12,
+   "moderate": 51,
+   "high": 6,
+   "very high": 0
+  }
+ },
+ "production": {
+  "mean_chance": 0.3344,
+  "share_of_days": {
+   "low": 0.204,
+   "moderate": 0.2746,
+   "high": 0.2521,
+   "very high": 0.2693
+  },
+  "places_by_most_common_band": {
+   "low": 13,
+   "moderate": 18,
+   "high": 5,
+   "very high": 33
+  }
+ },
+ "share_of_days_moved_by_the_gap": 0.9196,
+ "max_band_steps_moved": 2,
+ "places_with_most_days_moved": 69
+}

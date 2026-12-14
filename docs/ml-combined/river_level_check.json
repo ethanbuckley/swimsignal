@@ -1,0 +1,87 @@
+{
+ "note": "exploratory, hindsight: each model's level matched to the held-out share using the outcomes",
+ "all": {
+  "rows": 6322,
+  "share_over": 0.4832,
+  "brier_as_issued": {
+   "candidate": 0.26841,
+   "production_deployed": 0.30032,
+   "rain_rule": 0.28629
+  },
+  "brier_level_matched": {
+   "candidate": 0.23096,
+   "production_deployed": 0.23233,
+   "rain_rule": 0.22798
+  },
+  "difference_level_matched_vs_deployed": {
+   "mean": -0.00137,
+   "ci95": [
+    -0.00837,
+    0.00529
+   ]
+  }
+ },
+ "band large": {
+  "rows": 1154,
+  "share_over": 0.4064,
+  "brier_as_issued": {
+   "candidate": 0.12099,
+   "production_deployed": 0.11648,
+   "rain_rule": 0.16287
+  },
+  "brier_level_matched": {
+   "candidate": 0.11961,
+   "production_deployed": 0.11403,
+   "rain_rule": 0.15181
+  },
+  "difference_level_matched_vs_deployed": {
+   "mean": 0.00558,
+   "ci95": [
+    -0.00157,
+    0.01355
+   ]
+  }
+ },
+ "band medium": {
+  "rows": 3614,
+  "share_over": 0.5102,
+  "brier_as_issued": {
+   "candidate": 0.29476,
+   "production_deployed": 0.33287,
+   "rain_rule": 0.31346
+  },
+  "brier_level_matched": {
+   "candidate": 0.23396,
+   "production_deployed": 0.23511,
+   "rain_rule": 0.23506
+  },
+  "difference_level_matched_vs_deployed": {
+   "mean": -0.00115,
+   "ci95": [
+    -0.01076,
+    0.00895
+   ]
+  }
+ },
+ "band small": {
+  "rows": 1554,
+  "share_over": 0.4775,
+  "brier_as_issued": {
+   "candidate": 0.31659,
+   "production_deployed": 0.36116,
+   "rain_rule": 0.31476
+  },
+  "brier_level_matched": {
+   "candidate": 0.25252,
+   "production_deployed": 0.23985,
+   "rain_rule": 0.24446
+  },
+  "difference_level_matched_vs_deployed": {
+   "mean": 0.01267,
+   "ci95": [
+    0.00614,
+    0.01977
+   ]
+  }
+ }
+}

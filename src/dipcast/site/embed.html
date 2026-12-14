@@ -7,10 +7,25 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="page.css">
 <link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- The theme the site that shows the card chose (&theme=dark, or &theme=auto to follow the reader's device), set
+     before the card is drawn, so a dark page never flashes a white card. embed.js follows a change while auto. -->
+<script>(function () { var t = new URLSearchParams(location.search).get('theme'); document.documentElement.className = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : ''; })();</script>
 <style>
   /* The tokens are page.css's (docs/DESIGN.md). The frame shows the host page behind it, so only the
      card is white: a hairline round it and the one radius, as a tile on the paper. From 320 px wide. */
+  /* The frame's own colour scheme is left as a host page's usually is (normal): a frame whose scheme differs from the
+     page round it is drawn on an opaque backdrop, which showed as a grey block under a dark card on a dark page. */
   html, body { background:transparent; }
+  :root { color-scheme:normal; }
+  /* Dark, only when the site that shows the card asks for it (&theme=dark or auto; docs/DESIGN.md, "The widget"):
+     the site itself stays light only. Its own palette, not the light one inverted: the deep ink of the Research Lab's
+     covers for the card, and every word shade 6:1 or more on it (the level words 6.2 to 8.4, muted 7.5). */
+  :root.dark { --card:#16242b; --ink:#e8eef0; --muted:#a7b5bb; --line:#2f3f46; --hair:rgba(232, 238, 240, .12);
+              --link:#6cc9c0; --track:rgba(232, 238, 240, .2); --notice-bg:#3a3020;
+              --k-low:#6fcf95; --k-moderate:#e6b54a; --k-high:#f39467; --k-veryhigh:#f4807c; --k-na:#b3bdc2; --k-clear:#62c6bd; }
+  .dark .card { color-scheme:dark; }   /* the card's own scroll bar, in the card only (above) */
+  html.dark .card a { color:var(--link); }
+  html.dark .card .name a, html.dark .credit a { color:inherit; }
   body { margin:0; font:400 var(--fs-note)/1.45 var(--font-text); }
   .card { max-width:480px; padding:12px 14px; border:1px solid var(--line); border-radius:var(--radius); background:var(--card); }
   .card p { margin:0; }
@@ -29,7 +44,7 @@
   .lab { margin:12px 0 2px; font:600 var(--fs-meta)/1.3 var(--font-text); color:var(--muted); }
   /* The five days: the spot's page's rows, shorter, since nothing here is a button. */
   .drows { list-style:none; margin:0; padding:0; }
-  .drow { display:grid; grid-template-columns:52px 76px minmax(0, 1fr); align-items:center; gap:8px; min-height:32px; border-top:1px solid var(--hair); }
+  .drow { display:grid; grid-template-columns:52px 112px minmax(0, 1fr); align-items:center; gap:8px; min-height:32px; border-top:1px solid var(--hair); }
   .drow:first-child { border-top:0; }
   .drow .d { font-weight:600; }
   .drow .l { font-weight:700; white-space:nowrap; color:var(--k-na); }
@@ -39,6 +54,9 @@
                   mask:linear-gradient(90deg, #000 calc(25% - 1px), transparent 0 calc(25% + 1px), #000 0 calc(50% - 1px), transparent 0 calc(50% + 1px), #000 0 calc(75% - 1px), transparent 0 calc(75% + 1px), #000 0); }
   .dbar i { position:absolute; left:0; top:0; bottom:0; background:var(--unknown); }
   .drow.low .dbar i { background:var(--low); } .drow.moderate .dbar i { background:var(--moderate); } .drow.high .dbar i { background:var(--high); } .drow.veryhigh .dbar i { background:var(--veryhigh); }
+  /* The water temperature, as the place's page words it (preview/model.js, waterTemp), or that there is none. */
+  .card .wt { margin:10px 0 0; }
+  .wt b { font-weight:600; }
   .card .check { margin:10px 0 0; padding-top:8px; border-top:1px solid var(--hair); }
   .card .say { margin:6px 0 0; }
   .card code { font-size:var(--fs-meta); }   /* the monospaced face looks larger than the text round it at the same size */
@@ -53,7 +71,7 @@
   html.screen, html.screen body { background:var(--bg); }
   html.screen body { display:flex; align-items:center; justify-content:center; min-height:100vh; overflow:hidden; }
   .screen .card { width:960px; max-width:none; min-height:540px; padding:28px 40px 22px; border:0; border-radius:0;
-                  display:grid; grid-template-columns:minmax(0, 1fr) 330px; grid-template-rows:auto auto auto auto auto auto auto 1fr auto auto; column-gap:48px;
+                  display:grid; grid-template-columns:minmax(0, 1fr) 380px; grid-template-rows:auto auto auto auto auto auto auto 1fr auto auto; column-gap:48px;
                   grid-template-areas:"notice notice" "name lab" "official days" "hl days" "next days" "act days" "check days" "scan days" "foot status" "credit credit"; }
   /* What to do, under the level: without an area of its own it would sit above the name. */
   .screen .card .act { grid-area:act; margin:10px 0 0; font-size:var(--fs-body); }
@@ -64,7 +82,7 @@
   .screen .card .hl { grid-area:hl; margin:16px 0 0; font-size:var(--fs-title); line-height:1.15; }
   .screen .card .next { grid-area:next; margin:6px 0 0; font-size:var(--fs-head); }
   .screen .card .drows { grid-area:days; align-self:start; }
-  .screen .card .drow { grid-template-columns:96px 136px minmax(0, 1fr); min-height:52px; font-size:var(--fs-head); }
+  .screen .card .drow { grid-template-columns:96px 176px minmax(0, 1fr); min-height:52px; font-size:var(--fs-head); }
   .screen .card .dbar { height:10px; }
   .screen .card .check { grid-area:check; margin:20px 0 0; padding-top:12px; font-size:var(--fs-body); }
   .screen .card .scan { grid-area:scan; align-self:end; display:flex; align-items:center; gap:16px; margin:20px 0 0; }
@@ -80,5 +98,6 @@
 <noscript><p class="card say">This forecast needs JavaScript. <a href="./" target="_blank" rel="noopener">Open SwimSignal</a>.</p></noscript>
 <script src="levels.js"></script>
 <script src="eatoday.js"></script>
+<script src="preview/model.js"></script>
 <script src="embed.js"></script>
 </body></html>
