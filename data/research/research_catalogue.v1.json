@@ -1536,6 +1536,27 @@
    "branch": "claude/lake-sat-reading",
    "branch_exists": true,
    "date": "2026-12-15"
+  },
+  "972": {
+   "n": 972,
+   "state": "open",
+   "branch": "claude/sea-temp-leads",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "970": {
+   "n": 970,
+   "state": "open",
+   "branch": "claude/regional-routing-switch",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "977": {
+   "n": 977,
+   "state": "open",
+   "branch": "claude/ml-combined-ecoli",
+   "branch_exists": true,
+   "date": "2026-12-14"
   }
  },
  "entries": [
@@ -1769,8 +1790,8 @@
    "verdict": "Scored once as a frozen-model backtest on Northumbrian and Wessex 2022, a year no model and no choice in these candidates had used. All three passed the bar at both companies: lower Brier score than today's model, same-day persistence and a 10 mm rain rule at leads 1 and 2, every interval below zero. Lead 1 against today's model: live status 0.0368 against 0.0404 at Northumbrian and 0.0288 against 0.0362 at Wessex; regional routing 0.0379 and 0.0338. The gains were 39% to 49% of those measured on 2026. The combined candidate was not shown better than live status alone. 2020 and 2021 were not scored: no annual return before 2021 is held, so those years have no inputs from the year before.",
    "scope": "Company event records (#258), 1,761 overflows, 642,765 overflow-days; status rebuilt from the complete record at 00:00 UTC; inputs from the 2021 annual return; known reanalysis rain at every lead, so it tests the status and routing, not forecast rain. Not tested on polled status, on forecast rain, or at any other company. 2023 (not unseen) is reported apart.",
    "stage": "waiting",
-   "stage_note": "Nothing switched; today's model stays everywhere. A pass supports a limited release of one candidate at Northumbrian and Wessex on Ethan's switch. Waits on Ethan naming the candidate. Live status and the combined candidate need a polled status, which has not been known since 27 October 2026; regional routing needs none.",
-   "next": "After Ethan names a candidate: a separate PR puts it behind a switch that is off by default and limited to Northumbrian and Wessex, with a stated rollback and the shadow kept as monitoring.",
+   "stage_note": "Ethan chose regional routing on 14 December 2026. The switch is built and off (DIPCAST_REGIONAL_ROUTING, PR #970): Northumbrian and Wessex, leads 0 to 2, production everywhere else, the regional shadow as monitoring. Today's model stays everywhere until it is switched on.",
+   "next": "The regional shadow's read on or after 26 December 2026. If it agrees, Ethan decides whether to switch on (a site.yml line and the variable).",
    "records": [
     {
      "doc": "docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md",
@@ -1780,7 +1801,8 @@
    "prs": [
     807,
     639,
-    666
+    666,
+    970
    ]
   },
   {
@@ -4550,6 +4572,42 @@
    "read_on": "2027-10-15"
   },
   {
+   "id": "ml-combined",
+   "title": "ML-COMBINED: one gradient-boosted tree model from every signal held at issue time, against production's chance over 900",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "lakes",
+    "evaluation"
+   ],
+   "verdict": "Does not pass at bathing waters, as stated before the read. Bench read 3 (2,395 held-out samples 2012-22, 53 over 900): Brier over 900 0.0200 against production's 0.0201, difference −0.0001 (interval over water-body seasons −0.0004 to +0.00015); at lakes 0.0173 each. It ordered a lake's own samples better (within-site rho 0.261 against 0.062), about as well as lake-range-v1 on the lakes not read before (0.296 against 0.289). The same form refitted on ERA5-Land river rows passed its river read: 6,322 samples at 59 EA river points, 0.2684 against 0.3003, −0.0319 (−0.0417 to −0.0224), 10.6% lower. After the reads (development): that gain comes from a higher average chance where production runs low; with levels matched in hindsight it is −0.0014 (−0.0084 to +0.0053), and its order within a point is worse (0.327 against 0.376).",
+   "scope": "Chance of E. coli over 900 at lead 0 on archive rain, inland bathing waters (bench #700) and RIVER-UNSEEN's 59 river monitoring points, which are mostly not swimming spots. No satellite, live spill status, flow or temperature input: none covers the held-out years. 60 held-out rows at bathing-water rivers, too few to judge there. Beaches not included.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed. The model export and a shadow logger are built and tested, not wired into any build. A 2027 shadow at river bathing waters waits on Ethan: a live ERA5-Land source for the wet weeks and one line in the build. The 2027 read is fixed in the record.",
+   "next": "ml-combined-v2 with a place's running level (issue-time), fitted on rows already read and scored once on RIVER-UNSEEN's 2023-26 rows, which no model has scored; statement by 31 January 2027.",
+   "records": [
+    {
+     "doc": "docs/ML-COMBINED-2026-12.md",
+     "quote": "The interval includes zero, so it does not pass."
+    },
+    {
+     "doc": "docs/ML-COMBINED-2026-12.md",
+     "quote": "Wholly below zero, so it passes: a Brier score 10.6% lower."
+    },
+    {
+     "doc": "docs/ML-COMBINED-2026-12.md",
+     "quote": "**At river points the gain is the average level.**"
+    }
+   ],
+   "prs": [
+    977,
+    700,
+    705
+   ]
+  },
+  {
    "id": "coastal-c1",
    "title": "Coastal C1: rain at the beach, tested on unseen seasons, England, Wales, Northern Ireland and the Republic of Ireland",
    "section": "promising",
@@ -4750,7 +4808,7 @@
    "scope": "English coastal and estuary bathing waters with an EA sea sample within 500 m of the sampling point. The model's analysis for past days, not the forecast as issued. Winter barely measured (174 coastal rows). A sea temperature, not advice about swimming.",
    "stage": "live",
    "stage_note": "On the page since #870 merged on 8 Dec 2026, by Ethan's decision of 7 Dec though the read failed (#862; verdict and bar unchanged): the raw figure with its measured error in the line, at the 368 checked coastal waters. The file is made daily at 06:30 by a launchd job on Ethan's Mac and uploaded to the repository's sea-temp release, which the build reads by default. Estuaries and other nations keep the provisional line. sea-temp-offset-v1 stays frozen (development: in-sample 1.32 °C; fitted on 2024-25 alone it gave 1.49 °C on 2026).",
-   "next": "Read sea-temp-offset-v1 once on May to September 2027 beach samples on or after 1 Nov 2027; a pass replaces the raw figure. Meanwhile health.json's coastal sea_temperature says 'stale' if the Mac's job stops. The CCO buoy API key (Ethan's form) would add winter rows and a wave check.",
+   "next": "Days ahead (SEA-LEADS, 14 Dec 2026, #972): days 1 and 2 pass, 3 to 5 fail; DIPCAST_SEA_TEMP_AHEAD (off) shows today and 2 checked days. Link monitoring on dated daily files on or after 1 Feb 2027; SEA-LEADS-2 (issued days 3 to 5 against May to July 2027 samples) on or after 1 Aug 2027. Read sea-temp-offset-v1 once on May to September 2027 beach samples on or after 1 Nov 2027; a pass replaces the raw figure. Meanwhile health.json's coastal sea_temperature says 'stale' if the Mac's job stops. The CCO buoy API key (Ethan's form) would add winter rows and a wave check.",
    "records": [
     {
      "doc": "docs/SEA-TEMPERATURE-CHECK-2026-12.md",
@@ -4763,12 +4821,17 @@
     {
      "doc": "docs/SEA-TEMP-DAILY-FETCH.md",
      "quote": "## A. A daily job on the Mac, uploading to a release"
+    },
+    {
+     "doc": "docs/SEA-TEMP-LEADS-2026-12.md",
+     "quote": "### The read, 14 December 2026: days 1 and 2 pass, days 3 to 5 fail"
     }
    ],
    "prs": [
     862,
     870,
-    872
+    872,
+    972
    ]
   },
   {

@@ -1,5 +1,5 @@
 diff --git a/actions/README.md b/actions/README.md
-index b1525f86..db4ecafb 100644
+index 0b60090c..bc18c9ca 100644
 --- a/actions/README.md
 +++ b/actions/README.md
 @@ -6,7 +6,7 @@ is set (since 10 Nov 01:09 UTC), and the live pages carry `<meta name="swimsigna
@@ -16,10 +16,10 @@ index b1525f86..db4ecafb 100644
  | `search` | the phone's search button opens the search field (`#searchbtn`); not when it closes it | no |
  | `mapday` | a day is picked in the five-day strip on the phone's full map (`#mapdays`); not the select on Saved and Plan a swim's maps | no |
 +| `keptswim` | a swim is saved in the swim journal on a place's page and kept on the device (journal.js says so with a bare event; `mountLog`); not the press of "Log a swim" alone, not a swim added from a copy | no |
+ | `embed` | SwimSignal's forecast card (`embed.html?spot=<id>`) is shown on another website (`embed.js`, `countShown`); not the live sign, not the builder's own preview (`&preview`), not a frame on SwimSignal itself. Sent only when the build sets `DIPCAST_EMBED_COUNT=1` | yes |
  
- The last six came with the redesign of 11 Nov 2026 (PRs #673 to #676). None carries a spot's id: per-spot totals stay
- for the first three events only, as the privacy notice says.
-@@ -36,12 +37,12 @@ that name rather than report a total of 0 for a control nobody can press. When t
+ The six after `alerts` came with the redesign of 11 Nov 2026 (PRs #673 to #676). None carries a spot's id. `embed` (14 Dec
+@@ -43,12 +44,12 @@ that name rather than report a total of 0 for a control nobody can press. When t
  (`ACTIONS_PRIVACY` and `ACTIONS_SWAPS` in `scripts/build_site.py`, which say how many; `tests/test_action_counts.py`
  checks the number against `EVENTS`).
  
@@ -38,39 +38,41 @@ index b1525f86..db4ecafb 100644
  
  What would be sent: `{"event":"keptswim"}`, nothing else. No place, day, time, level, note or photo. Like the other six
 diff --git a/actions/src/index.js b/actions/src/index.js
-index f025fce1..478c7c91 100644
+index 1ea1e13a..59d234c5 100644
 --- a/actions/src/index.js
 +++ b/actions/src/index.js
-@@ -12,8 +12,9 @@
+@@ -12,10 +12,12 @@
  // The first five since 10 Nov 2026 (PR #661); the other six count the redesign of 11 Nov 2026 (PRs #673-#676), none
  // with a spot: an alert for a date asked for (dayalert), an alert for back to low risk asked for (lowalert), "Log a swim
  // here" pressed (logswim), a row of the home page's spill feed opened (feed), the phone's search opened (search), and a
 -// day picked on the phone map's five-day strip (mapday). README, "What it counts".
--export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday'];
+-// The twelfth (14 Dec 2026): SwimSignal's forecast card shown on another website (embed), with the place's id, sent only
+-// once the build switches it on (DIPCAST_EMBED_COUNT); README, "What it counts".
+-export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'embed'];
 +// day picked on the phone map's five-day strip (mapday). README, "What it counts". The twelfth: a swim kept in the swim
 +// journal (keptswim), not only "Log a swim here" pressed; no spot, as the six before it.
-+export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'keptswim'];
- const WITH_SPOT = new Set(['spot', 'day', 'save']);
++// And SwimSignal's forecast card shown on another website (embed), with the place's id, sent only once the build
++// switches it on (DIPCAST_EMBED_COUNT); README, "What it counts". It is not one of the things done on the site, so the
++// privacy notice gives it sentences of its own rather than a place in the count.
++export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'keptswim', 'embed'];
+ const WITH_SPOT = new Set(['spot', 'day', 'save', 'embed']);
  const SPOT_ID = /^[A-Za-z0-9_-]{1,80}$/;
  export const WRITE_CAP = 300;     // KV writes a UTC day for this Worker (README, "Writes")
 diff --git a/actions/test/index.test.js b/actions/test/index.test.js
-index 55cba215..ba01d422 100644
+index 09bac676..fa1c8055 100644
 --- a/actions/test/index.test.js
 +++ b/actions/test/index.test.js
-@@ -30,9 +30,9 @@ const get = (q = '', token = env.READ_TOKEN) => handle(new Request('https://w.ex
+@@ -30,7 +30,7 @@ const get = (q = '', token = env.READ_TOKEN) => handle(new Request('https://w.ex
    { headers: token ? { Authorization: `Bearer ${token}` } : {} }), env, ctx, { now: NOW });
  const settle = () => Promise.all(waits);
  
 -const NEW = ['dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday'];   // the redesign's, 11 Nov 2026
 +const NEW = ['dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'keptswim'];   // the redesign's, 11 Nov 2026, and a kept swim
  
--test('parseEvent takes the eleven actions and a spot id only where one belongs', () => {
-+test('parseEvent takes the twelve actions and a spot id only where one belongs', () => {
+ test('parseEvent takes the twelve actions and a spot id only where one belongs', () => {
    assert.deepEqual(parseEvent('{"event":"spot","spot_id":"ilkley-lido"}'), { event: 'spot', spot: 'ilkley-lido' });
-   assert.deepEqual(parseEvent('{"event":"plan","spot_id":"ilkley-lido"}'), { event: 'plan', spot: null });
-   assert.deepEqual(parseEvent('{"event":"day","spot_id":"../x"}'), { event: 'day', spot: null });
-@@ -42,28 +42,28 @@ test('parseEvent takes the eleven actions and a spot id only where one belongs',
-   assert.deepEqual(EVENTS, ['spot', 'day', 'save', 'plan', 'alerts', ...NEW]);
+@@ -54,28 +54,28 @@ test('a card shown on another site (embed) is counted with its place, and a bad
+   assert.deepEqual(day.spots['wharfe-burnsall'], { embed: 2 });
  });
  
 -test("the redesign's six are taken, and never with a spot, whatever the page sends", () => {
@@ -91,20 +93,20 @@ index 55cba215..ba01d422 100644
 -  assert.deepEqual(env.COUNTS.json('d/2026-11-10'), { counts: { dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1 }, spots: {}, writes: 1 });
 +  assert.deepEqual(env.COUNTS.json('d/2026-11-10'), { counts: { dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1, keptswim: 1 }, spots: {}, writes: 1 });
    const day = (await (await get('?from=2026-11-10&to=2026-11-10')).json()).days[0];
--  assert.deepEqual(day.counts, { spot: 0, day: 0, save: 0, plan: 0, alerts: 0, dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1 });
-+  assert.deepEqual(day.counts, { spot: 0, day: 0, save: 0, plan: 0, alerts: 0, dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1, keptswim: 1 });
+-  assert.deepEqual(day.counts, { spot: 0, day: 0, save: 0, plan: 0, alerts: 0, dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1, embed: 0 });
++  assert.deepEqual(day.counts, { spot: 0, day: 0, save: 0, plan: 0, alerts: 0, dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1, keptswim: 1, embed: 0 });
  });
  
  test('a day written before the six existed reads back with zeros for them', async () => {
    env.COUNTS.map.set('d/2026-11-10', JSON.stringify({ counts: { spot: 4, plan: 1 }, spots: {}, writes: 2 }));
    const day = (await (await get('?from=2026-11-10&to=2026-11-10')).json()).days[0];
--  assert.deepEqual(day.counts, { spot: 4, day: 0, save: 0, plan: 1, alerts: 0, dayalert: 0, lowalert: 0, logswim: 0, feed: 0, search: 0, mapday: 0 });
-+  assert.deepEqual(day.counts, { spot: 4, day: 0, save: 0, plan: 1, alerts: 0, dayalert: 0, lowalert: 0, logswim: 0, feed: 0, search: 0, mapday: 0, keptswim: 0 });
+-  assert.deepEqual(day.counts, { spot: 4, day: 0, save: 0, plan: 1, alerts: 0, dayalert: 0, lowalert: 0, logswim: 0, feed: 0, search: 0, mapday: 0, embed: 0 });
++  assert.deepEqual(day.counts, { spot: 4, day: 0, save: 0, plan: 1, alerts: 0, dayalert: 0, lowalert: 0, logswim: 0, feed: 0, search: 0, mapday: 0, keptswim: 0, embed: 0 });
  });
  
  test('a post is counted under its UTC day, with nothing about who sent it', async () => {
 diff --git a/scripts/build_site.py b/scripts/build_site.py
-index 1c284639..1381437f 100644
+index 20770622..3d0e00d8 100644
 --- a/scripts/build_site.py
 +++ b/scripts/build_site.py
 @@ -427,11 +427,12 @@ def ask_config() -> dict | None:
@@ -135,7 +137,7 @@ index 1c284639..1381437f 100644
  ]
  
 diff --git a/src/dipcast/site/preview/app.js b/src/dipcast/site/preview/app.js
-index a38845b4..6779dc94 100644
+index 04e2225d..61dce1fc 100644
 --- a/src/dipcast/site/preview/app.js
 +++ b/src/dipcast/site/preview/app.js
 @@ -95,7 +95,7 @@ function countAction(event, spotId) {
@@ -148,10 +150,10 @@ index a38845b4..6779dc94 100644
  const listed = id => !!(DATA && id && DATA.spots.some(p => p.id === id));
  let planCounted = '';   // where the last plan counted started from: a new day or distance is the same plan
 diff --git a/tests/test_action_counts.py b/tests/test_action_counts.py
-index b46da44a..d532e3e2 100644
+index ba59476b..b29e2b28 100644
 --- a/tests/test_action_counts.py
 +++ b/tests/test_action_counts.py
-@@ -47,9 +47,10 @@ def test_on_the_app_names_the_worker_and_the_notice_says_what_is_counted(tmp_pat
+@@ -48,9 +48,10 @@ def test_on_the_app_names_the_worker_and_the_notice_says_what_is_counted(tmp_pat
      assert privacy.index('<h2 id="action-counts">Action counts</h2>') < privacy.index("<h2>The server version</h2>")
      assert "Last updated 17 November 2026 (action counts)." in privacy
      assert "There is no analytics script" not in privacy
@@ -164,12 +166,3 @@ index b46da44a..d532e3e2 100644
                    "for a date", "back to low risk", '"Log a swim here" pressed', "spill feed on the home page",
                    "search opened on a phone", "a day picked on a phone's map", "for the first three, which spot"):
          assert words in privacy, words
-@@ -72,7 +73,7 @@ def test_the_notice_names_as_many_actions_as_the_worker_takes():
-     worker = (ROOT / "actions" / "src" / "index.js").read_text()
-     events = re.findall(r"'(\w+)'", re.search(r"export const EVENTS = \[([^\]]*)\]", worker)[1])
-     with_spot = re.findall(r"'(\w+)'", re.search(r"const WITH_SPOT = new Set\(\[([^\]]*)\]\)", worker)[1])
--    words = {5: "five", 11: "eleven"}
-+    words = {5: "five", 11: "eleven", 12: "twelve"}
-     assert len(events) in words, "say the new number in ACTIONS_PRIVACY and ACTIONS_SWAPS, then add it here"
-     assert f"how often {words[len(events)]} things" in bs.ACTIONS_PRIVACY
-     assert all(f"{words[len(events)].capitalize()} actions" in new for _, new in bs.ACTIONS_SWAPS)

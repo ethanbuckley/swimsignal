@@ -65,7 +65,7 @@ def test_every_spot_gets_its_own_page_and_preview(tmp_path):
     assert (tmp_path / "robots.txt").read_text() == "User-agent: *\nAllow: /\nSitemap: https://example.org/swim/sitemap.xml\n"
     assert (tmp_path / "google9a051ccd2b65d2d2.html").read_text() == "google-site-verification: google9a051ccd2b65d2d2.html"   # Search Console fetches it to prove ownership
     sm = (tmp_path / "sitemap.xml").read_text()
-    assert sm.count("<url>") == 28 + len(_build_site().lab_pages()) and "<loc>https://example.org/swim/spot/tarn/</loc>" in sm   # the Research Lab's pages, and sites.html, record.html, clubs.html, quality.html, spots.html, research.html, lakes.html, lake-temperatures.html, durations.html (spill durations), samples.html, waterhead.html, wessex-river-samples.html, sampling-planner.html, partners.html, models.html and two profiles
+    assert sm.count("<url>") == 29 + len(_build_site().lab_pages()) and "<loc>https://example.org/swim/spot/tarn/</loc>" in sm   # the Research Lab's pages, and widget.html, sites.html, record.html, clubs.html, quality.html, spots.html, research.html, lakes.html, lake-temperatures.html, durations.html (spill durations), samples.html, waterhead.html, wessex-river-samples.html, sampling-planner.html, partners.html, models.html and two profiles
     for gone, to in (("demo.html", "clubs.html"), ("data-feed.html", "data.html"), ("research-catalogue.html", "research.html")):   # folded in, 8 December 2026
         assert f"/{gone}</loc>" not in sm and f'content="0; url={to}"' in (tmp_path / gone).read_text() and "noindex" in (tmp_path / gone).read_text()
     assert (tmp_path / "quality.html").exists()   # without an overflow table its lists say so (tests/test_quality.py)
@@ -298,7 +298,7 @@ def test_a_spot_with_a_share_card_previews_it_and_the_rest_keep_the_shared_pictu
         assert '<meta property="og:image" content="https://example.org/swim/icons/og.png">' in (tmp_path / page).read_text(), page
 
 
-PROSE_PAGES = ["organisers.html", "verification.html", "spots.html", "about.html", "methods.html", "clubs.html", "coverage.html",
+PROSE_PAGES = ["organisers.html", "widget.html", "verification.html", "spots.html", "about.html", "methods.html", "clubs.html", "coverage.html",
                "privacy.html", "terms.html", "testing.html", "feedback.html", "data.html", "sites.html", "record.html",
                "quality.html", "support.html", "durations.html", "samples.html", "sampling-planner.html"]
 
@@ -940,7 +940,7 @@ def test_the_embed_fits_a_column_320_px_wide():
     # at 320, 375 or 480 px).
     css = "\n".join(re.findall(r"<style>(.*?)</style>", (ROOT / "src" / "dipcast" / "site" / "embed.html").read_text(), re.DOTALL))
     css = re.sub(r"[^{}]*\.screen[^{}]*\{[^}]*\}", "", css)   # the live sign's rules: a screen, not a frame (below)
-    card = re.search(r"\.card \{([^}]*)\}", css).group(1)
+    card = re.search(r"(?m)^\s*\.card \{([^}]*)\}", css).group(1)   # the card's own rule, not .dark .card
     pad = [int(x) for x in re.search(r"padding:(\d+)px (\d+)px", card).groups()]
     border = int(re.search(r"border:(\d+)px", card).group(1))
     drow = re.search(r"\.drow \{([^}]*)\}", css).group(1)
@@ -972,6 +972,57 @@ def test_the_embed_card_carries_the_data_files_notices_word_for_word():
                re.search(r"contains modified Copernicus .*? it contains\.", attribution).group(0)]
     for n in notices:
         assert n in credit, n
+
+
+def test_the_widget_page_is_a_prose_page_linked_from_about_and_for_organisations(tmp_path):
+    """"Put SwimSignal on your website": the place picker, preview and code for the card (widget.js). A free tool, so
+    no price, and it says what the terms allow, word for word as About does."""
+    bs = _build_site()
+    bs.write_pages(tmp_path, SPOTS, token="abcdefghij0123456789", root="https://example.org/swim/")
+    page = (tmp_path / "widget.html").read_text()
+    v = re.search(r'<script src="widget\.js\?v=([0-9a-f]{8})"></script>', page).group(1)
+    assert v == bs.write_widget(tmp_path) and (tmp_path / "widget.js").exists()
+    assert "<title>Put SwimSignal on your website · SwimSignal</title>" in page and '<header class="top">' in page
+    assert 'href="/' not in page   # flat links, as on every page beside the app
+    assert "<loc>https://example.org/swim/widget.html</loc>" in (tmp_path / "sitemap.xml").read_text()
+    assert 'href="widget.html"' in (tmp_path / "about.html").read_text() and 'href="widget.html"' in (tmp_path / "clubs.html").read_text()
+    for need in ('id="place"', 'name="theme" value="dark"', 'name="theme" value="auto"', 'id="preview"', 'id="code"', 'id="copy"',
+                 "non-commercial website", "Ask first about any other use", 'href="mailto:hello@swimsignal.co.uk"',
+                 "credits", "link back to SwimSignal", "no cookies"):
+        assert need in page, need
+    text = re.sub(r"<[^>]+>", " ", page.split("<main", 1)[1].split("</main>")[0])
+    assert not re.search(r"£|\bprice|\bpay\b|\bsubscri|\bpremium|\bplan(s)? from|\bsafe\b|\bclean\b", text, re.I), "a free tool: no price, never safe or clean"
+    # The frame's height: widget.js's tallest is About's, and About's is the tallest measured (the test below).
+    tallest = int(re.search(r"const HEIGHT = (\d+)", (bs.TEMPLATE.parent / "widget.js").read_text())[1])
+    about = (tmp_path / "about.html").read_text()
+    assert f'height="{tallest}"' in re.search(r'<h2 id="embed">.*?<pre><code>(.*?)</code></pre>', about, re.DOTALL)[1]
+    assert re.search(r"id=\"height-said\">(\d+)<", page)[1] == str(tallest)
+
+
+def test_the_embed_dark_palette_is_its_own_and_every_word_shade_reads(tmp_path):
+    """&theme=dark: a palette of its own (the site stays light only), with every text shade at 4.5:1 or more on the card."""
+    css = (ROOT / "src" / "dipcast" / "site" / "embed.html").read_text()
+    block = re.search(r":root\.dark \{([^}]*)\}", css)[1]
+    tok = dict(re.findall(r"--([\w-]+):(#[0-9a-f]{6})", block))
+
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+    for k in ("ink", "muted", "link", "k-low", "k-moderate", "k-high", "k-veryhigh", "k-na", "k-clear"):
+        a, b = sorted((lum(tok[k]), lum(tok["card"])))
+        assert (b + 0.05) / (a + 0.05) >= 4.5, k
+    assert ".dark .card { color-scheme:dark; }" in css and "color-scheme" not in block   # never on the frame's root (embed.html says why)
+    # Set in the head, before the card is drawn, so a dark page never flashes a white card.
+    assert "get('theme')" in css.split("<style>")[0]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node")
+def test_the_widget_page_rules():
+    # widget.js runs in a browser, so its tests are JavaScript; here so that the build's test step runs them.
+    r = subprocess.run(["node", "--test", str(ROOT / "tests" / "site_widget.test.cjs")], capture_output=True, text=True, timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
 
 
 def test_about_documents_the_data_page_and_the_embed_and_the_terms_allow_it(tmp_path):
@@ -1521,3 +1572,60 @@ def test_a_spot_page_describes_itself_in_the_words_people_search_with():
     # The page's script writes the same title when it opens a spot.
     page = (bs.TEMPLATE).read_text()
     assert "'swimming and sewage overflows' : 'sewage spill risk for swimming'" in page and "document.title = spotTitle(d)" in page
+
+
+def test_days_that_suit_you_are_in_the_privacy_notice_only_once_the_build_turns_them_on(tmp_path, monkeypatch):
+    # DIPCAST_PUSH_SUITS (push/README.md, "Days that suit you"): the notice says what the choices store and send, beside
+    # every other switch or none. Each swap's words are in the notice once, before and after every swap that runs first.
+    bs = _build_site()
+    for before, _ in bs.PUSH_SUITS_SWAPS:
+        text = bs.PUSH_PRIVACY
+        assert text.count(before) == 1, before
+        for a, b in bs.PUSH_ADVICE_SWAPS + bs.PUSH_DATES_SWAPS + bs.PUSH_CLEARS_SWAPS:
+            text = text.replace(a, b)
+        assert text.count(before) == 1, before
+    for others in (False, True):
+        kw = dict(push=True, push_dates=others, push_advice=others, push_clears=others)
+        bs.write_pages(tmp_path, SPOTS[:1], root="https://example.org/", **kw)
+        off = (tmp_path / "privacy.html").read_text()
+        bs.write_pages(tmp_path, SPOTS[:1], root="https://example.org/", push_suits=True, **kw)
+        on = (tmp_path / "privacy.html").read_text()
+        for _, after in bs.PUSH_SUITS_SWAPS:
+            assert after in on and after not in off, after
+        assert "days that suit you" not in off
+        assert "at most one a day for each place and only between 7 am and 9 pm" in on
+        assert "alerts for days that suit you)." in on   # after the notice's date, beside any other switch's
+        assert ("back to low risk" in on) is others
+    # Off without browser alerts, whatever the switch says.
+    bs.write_pages(tmp_path, SPOTS[:1], root="https://example.org/", push=False, push_suits=True)
+    assert "days that suit you" not in (tmp_path / "privacy.html").read_text()
+    # The switch: 1 turns it on in spots.json's push settings; anything else leaves it off.
+    monkeypatch.setenv(bs.PUSH_URL_ENV, "https://push.example/")
+    monkeypatch.setenv(bs.PUSH_KEY_ENV, "B" * 87)
+    for value, want in (("1", True), ("true", True), ("", None), ("0", None), ("yes", None)):
+        monkeypatch.setenv(bs.PUSH_SUITS_ENV, value)
+        assert bs.push_config().get("suits") is want, value
+    assert bs.PUSH_SUITS_ENV == "DIPCAST_PUSH_SUITS"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node")
+def test_the_alerts_file_carries_daylight_and_water_for_days_that_suit_you_only_when_the_build_says(tmp_path):
+    # scripts/alerts.js: with spots.json push.suits, alerts.json has suit_alerts and, at a place with a daily level, each
+    # day's sunrise and sunset and the river's water estimate for the days ahead (never today's), which push/src/suits.js
+    # matches. Without it the file is as it was. The place is Wharfe at Cromwheel from the issue of 14 Dec 2026 20:06 UTC.
+    doc = json.loads((ROOT / "tests" / "fixtures" / "suits_spots.json").read_text())
+    out = {}
+    for name, push in (("none", None), ("off", {"url": "https://p.example/", "key": "k"}), ("on", {"url": "https://p.example/", "key": "k", "suits": True})):
+        src = tmp_path / "spots.json"
+        src.write_text(json.dumps({**doc, **({"push": push} if push else {})}))
+        subprocess.run(["node", str(ROOT / "scripts" / "alerts.js"), str(src), str(tmp_path / f"{name}.json"), "https://example.org/"], check=True, timeout=60)
+        out[name] = json.loads((tmp_path / f"{name}.json").read_text())
+    assert (tmp_path / "none.json").read_bytes() == (tmp_path / "off.json").read_bytes()
+    assert "suit_alerts" not in out["off"] and "light" not in out["off"]["spots"]["bw-uke4100-08901"]
+    on = out["on"]
+    spot = on["spots"]["bw-uke4100-08901"]
+    assert on["suit_alerts"] is True
+    assert on["dates"] == ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"]
+    assert spot["light"] == [["08:18", "15:45"], ["08:19", "15:45"], ["08:20", "15:45"], ["08:21", "15:45"], ["08:21", "15:45"]]
+    assert spot["water"] == {"pm": 3, "c": [None, 8, 7, 7, 7]}
+    assert {k: v for k, v in spot.items() if k not in ("light", "water")} == out["off"]["spots"]["bw-uke4100-08901"]

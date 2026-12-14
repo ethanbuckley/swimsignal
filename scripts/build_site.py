@@ -351,6 +351,12 @@ PUSH_ADVICE_ENV = "DIPCAST_PUSH_ADVICE"
 # put "clear_alerts": true in alerts.json, which is what lets the Worker send them. An older Worker would refuse
 # the request, so the Worker goes first.
 PUSH_CLEARS_ENV = "DIPCAST_PUSH_CLEARS"
+# Days that suit you (push/README.md, "Days that suit you"): "1" once the Worker that takes the choices is deployed. It
+# adds "suits": true to the push settings in spots.json, which shows the choices on a saved place's page and changes the
+# Alerts tile's and the privacy notice's words, and makes scripts/alerts.js put "suit_alerts": true (with each day's
+# daylight and water figures) in alerts.json, which is what lets the Worker send them. An older Worker would refuse the
+# request, so the Worker goes first. The workflow must pass the variable to the build (.github/workflows/site.yml).
+PUSH_SUITS_ENV = "DIPCAST_PUSH_SUITS"
 # With alerts on, the privacy notice's sentences that say nothing leaves the device, and that
 # SwimSignal holds no personal data, would be untrue: each is swapped for one that is not. A test
 # checks that every one is still in the notice, so a rewrite cannot leave one behind unswapped.
@@ -389,8 +395,12 @@ def push_config() -> dict | None:
     clears = os.environ.get(PUSH_CLEARS_ENV, "").strip().lower()
     if clears not in ("", "0", "1", "true"):
         log.warning("%s must be 1 or unset: back to low risk left off", PUSH_CLEARS_ENV)
+    suits = os.environ.get(PUSH_SUITS_ENV, "").strip().lower()
+    if suits not in ("", "0", "1", "true"):
+        log.warning("%s must be 1 or unset: days that suit you left off", PUSH_SUITS_ENV)
     return {"url": url, "key": key, **({"dates": True} if dates in ("1", "true") else {}),
-            **({"advice": True} if advice in ("1", "true") else {}), **({"clears": True} if clears in ("1", "true") else {})}
+            **({"advice": True} if advice in ("1", "true") else {}), **({"clears": True} if clears in ("1", "true") else {}),
+            **({"suits": True} if suits in ("1", "true") else {})}
 
 
 def email_config() -> dict | None:
@@ -449,6 +459,28 @@ ACTIONS_SWAPS = [
 ]
 
 
+# Counting the forecast card on other sites (embed.html, embed.js countShown): one count, with the place's id, each time
+# a card is shown on another website. Off unless DIPCAST_EMBED_COUNT is "1" and the action counter is on: it needs the
+# Worker to accept "embed" (actions/src/index.js, deployed after this change) and Ethan's word on the privacy notice's
+# added sentences (EMBED_PRIVACY). With it on, embed.html gets the counter's address. The card is not one of the things
+# "done on" the site, so the notice's count of actions is left as it is (it moves with other switches, such as the kept
+# swim's, actions/patches/count-kept-swims.patch): the card gets sentences of its own, anchored on words no switch changes.
+EMBED_COUNT_ENV = "DIPCAST_EMBED_COUNT"
+EMBED_PRIVACY = [
+    (" When you do one, your browser sends", " SwimSignal also counts how often its forecast card is shown on another "
+     "website (the card a club or a centre can put on its own pages), with which spot; the card sends that itself, never "
+     "the rest of the page it is on, and holds nothing about that page. When you do one, your browser sends"),
+    ("or if your browser sends Global Privacy Control or Do Not Track.</p>", "or if your browser sends Global Privacy Control or "
+     "Do Not Track. Browsers keep a card on another website apart from this one, so there only Global Privacy Control and "
+     "Do Not Track are sure to stop the card's count.</p>"),
+]
+EMBED_SHORT = ("(see Action counts).", "(see Action counts), and so are SwimSignal's forecast cards shown on other websites.")
+
+
+def embed_count_on() -> bool:
+    return os.environ.get(EMBED_COUNT_ENV, "").strip() == "1"
+
+
 def actions_url() -> str | None:
     url = os.environ.get(ACTIONS_URL_ENV, "").strip()
     if not url:
@@ -474,8 +506,18 @@ def with_actions(html: str, name: str, url: str | None) -> str:
         swapped = [a for a, _ in ACTIONS_SWAPS if a in html]
         if len(swapped) != 1:
             raise ValueError("privacy.html: the short version's analytics sentence no longer matches ACTIONS_SWAPS")
-        html = html.replace(swapped[0], dict(ACTIONS_SWAPS)[swapped[0]], 1)
-        html = html.replace("<h2>The server version</h2>", ACTIONS_PRIVACY + "<h2>The server version</h2>", 1)
+        said = dict(ACTIONS_SWAPS)[swapped[0]]
+        section = ACTIONS_PRIVACY
+        if embed_count_on():   # the card on other sites is counted too (EMBED_PRIVACY)
+            if EMBED_SHORT[0] not in said:
+                raise ValueError("ACTIONS_SWAPS has lost '(see Action counts).', which EMBED_SHORT extends")
+            said = said.replace(*EMBED_SHORT, 1)
+            for a, b in EMBED_PRIVACY:
+                if a not in section:
+                    raise ValueError(f"ACTIONS_PRIVACY has lost {a!r}, which EMBED_PRIVACY changes")
+                section = section.replace(a, b, 1)
+        html = html.replace(swapped[0], said, 1)
+        html = html.replace("<h2>The server version</h2>", section + "<h2>The server version</h2>", 1)
         return privacy_updated(html, "action counts")
     return html
 
@@ -509,11 +551,13 @@ def with_ask(html: str) -> str:
     return privacy_updated(html, "Ask SwimSignal")
 
 
-def with_push(html: str, on: bool, email: bool = False, dates: bool = False, advice: bool = False, clears: bool = False) -> str:
+def with_push(html: str, on: bool, email: bool = False, dates: bool = False, advice: bool = False, clears: bool = False,
+              suits: bool = False) -> str:
     """The privacy page: the alerts section when alerts are on (in the browser, by email or both),
     else the planned-feature note. dates: alerts for a date are on too (DIPCAST_PUSH_DATES). advice:
     saved-spot alerts for official advice are on too (DIPCAST_PUSH_ADVICE). clears: a spot's "back to low
-    risk" message can be asked for too (DIPCAST_PUSH_CLEARS)."""
+    risk" message can be asked for too (DIPCAST_PUSH_CLEARS). suits: days that suit you can be set too
+    (DIPCAST_PUSH_SUITS)."""
     if not (on or email):
         return html
     # An email sign-up sends the saved spots too, and its record is described under Alerts, so the
@@ -531,11 +575,13 @@ def with_push(html: str, on: bool, email: bool = False, dates: bool = False, adv
         html = html.replace(a, b)
     for a, b in PUSH_CLEARS_SWAPS if on and clears else []:   # after the dates': one of them ends where a dates swap ends
         push_section = push_section.replace(a, b)
+    for a, b in PUSH_SUITS_SWAPS if on and suits else []:   # last: its "befores" are untouched by the swaps above
+        push_section = push_section.replace(a, b)
     section = (push_section + "\n" if on else "<h2>Alerts</h2>\n") + (EMAIL_PRIVACY if email else "")
     html = re.sub(r"<h2>If alerts are added</h2>\s*<p>.*?</p>", lambda _: section.rstrip("\n"), html, count=1, flags=re.DOTALL)
     # A section a switch adds is named after the notice's date, as the counter, tips and map images are, so a reader
     # does not find new text under an old date (docs/OPPORTUNITIES-2026-12.md, item 1).
-    for named, said in ((email, "email alerts"), (on and clears, "back to low risk alerts")):
+    for named, said in ((email, "email alerts"), (on and clears, "back to low risk alerts"), (on and suits, "alerts for days that suit you")):
         if named:
             html = privacy_updated(html, said)
     return html
@@ -584,6 +630,22 @@ PUSH_CLEARS_SWAPS = [
      "the water. The request is deleted once that notification is sent, when you stop it on the spot's page, or "
      "after 14 days if the spot has not returned to low risk. Your browser keeps a note of the spots you asked "
      "about, so that the page can show which are on. "),
+]
+
+# Days that suit you (push/README.md, "Days that suit you"), once DIPCAST_PUSH_SUITS is set: the record can also hold, for
+# up to 10 places, the choices set on a saved place's page and the days it was told about. A draft for Ethan to read
+# before he sets the variable. Each "before" is in PUSH_PRIVACY and untouched by every other swap (a test checks).
+PUSH_SUITS_SWAPS = [
+    ("SwimSignal's alert service stores that address, with the identifiers of your ",
+     "SwimSignal's alert service stores that address, with the choices you set for days that suit you (described "
+     "below), the identifiers of your "),
+    ("Each notification passes through your browser maker's push ",
+     "If you set, on a saved place's page, what suits you there (a level of risk, a water temperature, which days, and "
+     "mornings or evenings), the record holds those choices for that place, with the day you were last sent a message "
+     "about it and the days it named. The alert service sends a notification when a coming day in the forecast matches "
+     "them, at most one a day for each place and only between 7 am and 9 pm. It gives the forecast, not a test of the "
+     "water. The choices are deleted when you stop them on the place's page. "
+     "Each notification passes through your browser maker's push "),
 ]
 
 # Alerts for a date (push/README.md, "Alerts for a date"), once DIPCAST_PUSH_DATES is set: the record
@@ -1308,6 +1370,28 @@ def with_live_status(html: str) -> str:
         raise ValueError("methods.html has lost its LIVE_STATUS_INPUTS marker")
     doc = live_status.switch_doc()
     return html.replace(LIVE_STATUS_MARK, live_status_method(doc["companies"]) if doc else "")
+
+
+# The regional routing switch's paragraph (shadow_regional.switch_on; DIPCAST_REGIONAL_ROUTING), after the live-status
+# one. Off, the marker goes and the page is as it was. The days it names are config.REGIONAL_ROUTING_LEADS (0 to 2).
+REGIONAL_ROUTING_MARK = "<!-- REGIONAL_ROUTING -->\n"
+REGIONAL_ROUTING_METHOD = (
+    '<p id="regional-routing">For Northumbrian Water\'s and Wessex Water\'s overflows, the chance for today and the next '
+    "two days comes from a second version of the model. It takes the same inputs, but it was fitted on the spills of all "
+    "nine English water companies in 2024 and 2025, with an allowance for each overflow's own record. On 2022, which "
+    "played no part in making it, it was closer to what those two companies' overflows did one and two days ahead. From "
+    "the third day on, and at every other company, the chance is worked out as described here. SwimSignal keeps "
+    "comparing the two versions on live spills. "
+    f'<a href="{_DOCS}UNSEEN-2020-22-BACKTEST-PROTOCOL.md">The 2022 test</a>, '
+    f'<a href="{_DOCS}REGIONAL-ROUTING-2026-11.md">the live comparison</a>.</p>\n')
+
+
+def with_regional_routing(html: str) -> str:
+    """methods.html with the regional routing paragraph while its switch is on, and without its marker either way."""
+    from dipcast import shadow_regional
+    if html.count(REGIONAL_ROUTING_MARK) != 1:
+        raise ValueError("methods.html has lost its REGIONAL_ROUTING marker")
+    return html.replace(REGIONAL_ROUTING_MARK, REGIONAL_ROUTING_METHOD if shadow_regional.switch_on() else "")
 
 
 def with_scotland_credit(html: str) -> str:
@@ -4028,7 +4112,7 @@ def robots(root: str) -> str:
 
 def sitemap(root: str, spot_ids: list[str], day: str, extra: list[str] | None = None, overflow_ids: list[str] | None = None,
             water_ids: list[str] | None = None, river_ids: list[str] | None = None) -> str:
-    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []] + ([f"{root}river/"] if river_ids else []) + [f"{root}river/{i}/" for i in river_ids or []]
+    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}widget.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []] + ([f"{root}river/"] if river_ids else []) + [f"{root}river/{i}/" for i in river_ids or []]
     body = "".join(f"<url><loc>{escape(u)}</loc><lastmod>{day}</lastmod></url>" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
 
@@ -4275,7 +4359,8 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
                 northern_ireland: dict | None = None, support: str | None = None, tiles: dict | None = None,
                 push_dates: bool = False, spot_cards: dict[str, str] | None = None, cards_v: str = "",
                 overflows: pd.DataFrame | None = None, generated: pd.Timestamp | None = None, ask: bool = False,
-                push_advice: bool = False, actions: str | None = None, push_clears: bool = False, rivers: bool = False) -> int:
+                push_advice: bool = False, actions: str | None = None, push_clears: bool = False, rivers: bool = False,
+                push_suits: bool = False) -> int:
     """Every HTML page, the sitemap and the app files. Returns the number of spot pages. A spot
     whose id is not letters, digits and hyphens gets no page of its own and keeps ?spot=.
     support is the Ko-fi page tips go to (support_url), or None for no tips; tiles the map tile
@@ -4306,6 +4391,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         if name == "methods.html":
             s = with_river_winter(s)   # the winter river line's paragraph, only while its switch is on
             s = with_live_status(s)   # the live-status paragraph, only while DIPCAST_LIVE_STATUS covers a company
+            s = with_regional_routing(s)   # the regional routing paragraph, only while DIPCAST_REGIONAL_ROUTING is on
             s = with_figures(s, figures_doc())   # what each figure was tested on: the catalogue's rows, as a place's page reads them
         if name == "about.html":
             s = with_counts(s, results)
@@ -4315,7 +4401,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         # each water has its own page (water/<id>/), found by the search and on the map. It keeps the official links.
         if name == "privacy.html" and ask:
             s = with_ask(s)
-        s = with_counter(with_push(s, push, email, push_dates, push_advice, push_clears) if name == "privacy.html" else s, token)
+        s = with_counter(with_push(s, push, email, push_dates, push_advice, push_clears, push_suits) if name == "privacy.html" else s, token)
         s = with_actions(s, name, actions)   # after the counter, whose sentence it changes
         s = with_share_meta(with_tiles(s, name, tiles), name, root)
         (site / name).write_text(with_support(s, name) if support else s)
@@ -4403,7 +4489,8 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_rise_history(site)   # data/research/river_rise_history.json, before the data page lists data/research/
     write_data_page(site, token, root)   # lists what is in data/, so build() writes the data files first
     write_quality_page(site, overflows, generated, token, root=root)
-    write_embed(site)
+    write_embed(site, actions)
+    write_widget(site, token, root)   # "Put SwimSignal on your website": the place picker, preview and code for the card
     write_organisers(site, token, root)
     write_sites(site, token, root)
     write_record(site, token, root)
@@ -4678,18 +4765,21 @@ def write_data_page(site: Path, token: str | None = None, root: str | None = Non
 
 
 # The embed, embed.html?spot=<id>: one spot's card for a club's or a council's page (embed.js says
-# what is on it). Its two scripts are asked for at ?v=<a hash of both>, so that a card and its level
+# what is on it). Its scripts are asked for at ?v=<a hash of them>, so that a card and its level
 # rules come from one build, as the app's do (VERSIONED_SCRIPTS). It has no page-view counter: inside
 # another site's page it could not see a visitor's choice not to be counted, which is kept on this one.
+# It may count itself being shown, by the action counter's own rules (embed_count_on, off unless switched on).
 EMBED = TEMPLATE.parent / "embed.html"
-EMBED_SCRIPTS = ('<script src="levels.js"></script>', '<script src="eatoday.js"></script>', '<script src="embed.js"></script>')   # eatoday.js: official advice
+EMBED_FILES = ("levels.js", "eatoday.js", "preview/model.js", "embed.js")   # eatoday.js: official advice; model.js: the water temperature's words
+EMBED_SCRIPTS = tuple(f'<script src="{f}"></script>' for f in EMBED_FILES)
 
 
-def write_embed(site: Path) -> str:
-    """embed.html and embed.js beside the app (which has levels.js, page.css and the fonts). Returns
-    the scripts' version."""
+def write_embed(site: Path, actions: str | None = None) -> str:
+    """embed.html and embed.js beside the app (which has levels.js, page.css, the fonts and preview/model.js).
+    actions: the action counter's address, put in the card's head only with embed_count_on(). Returns the scripts'
+    version."""
     h = hashlib.sha256()
-    for f in ("levels.js", "eatoday.js", "embed.js"):
+    for f in EMBED_FILES:
         h.update((TEMPLATE.parent / f).read_bytes())
     v = h.hexdigest()[:8]
     page = EMBED.read_text()
@@ -4697,6 +4787,8 @@ def write_embed(site: Path) -> str:
         if tag not in page:
             raise ValueError(f"embed.html has lost {tag}, which the build versions")
         page = page.replace(tag, tag.replace('.js"', f'.js?v={v}"'), 1)
+    if actions and embed_count_on():
+        page = page.replace("</head>", ACTIONS_META.format(url=escape(actions)) + "</head>", 1)
     shutil.copy(TEMPLATE.parent / "embed.js", site / "embed.js")
     (site / "embed.html").write_text(page)
     return v
@@ -4711,6 +4803,7 @@ def write_embed(site: Path) -> str:
 # copy larger. A sign asks search engines to leave it out, and the sitemap lists only the organisers' page.
 ORGANISERS = TEMPLATE.parent / "organisers.html"
 REWRITES += [('href="/organisers.html"', 'href="organisers.html"')]   # About links it
+REWRITES += [('href="/widget.html"', 'href="widget.html"')]   # About and For organisations link it
 REWRITES += [('href="/privacy#tips"', 'href="privacy.html#tips"')]   # the support page links it
 # The organisers' page loads lists.js and sites.js too, for "Make a sites link" (sites.js, maker).
 ORGANISERS_SCRIPTS = ("levels.js", "lists.js", "eatoday.js", "spotdate.js", "organisers.js", "sites.js")   # eatoday.js: official advice; spotdate.js: the calendar file and date alerts
@@ -4736,6 +4829,16 @@ def write_scripted_page(site: Path, name: str, scripts: tuple[str, ...], own: tu
         shutil.copy(TEMPLATE.parent / f, site / f)
     (site / name).write_text(with_counter(with_share_meta(page, name, root or site_url()), token))
     return v
+
+
+# "Put SwimSignal on your website", widget.html: a prose page where a club, a centre or an event picks a place, sees the
+# card as it will look (in an iframe with &preview, so the builder's own preview is never counted) and copies the code
+# (widget.js). It reads spots-lite.json, which the card itself reads. In the sitemap; not in the offline copy.
+WIDGET_SCRIPTS = ("widget.js",)
+
+
+def write_widget(site: Path, token: str | None = None, root: str | None = None) -> str:
+    return write_scripted_page(site, "widget.html", WIDGET_SCRIPTS, WIDGET_SCRIPTS, token, root)
 
 
 def write_organisers(site: Path, token: str | None = None, root: str | None = None) -> str:
@@ -6580,7 +6683,7 @@ def write_site_pages(site: Path, results: list[dict], generated: pd.Timestamp, s
                        ireland=ireland, northern_ireland=northern_ireland, support=support_url(), tiles=tile_config(),
                        push_dates=bool(push and push.get("dates")), ask=ask is not None,
                        push_advice=bool(push and push.get("advice")), push_clears=bool(push and push.get("clears")),
-                       actions=actions_url(), spot_cards=spot_cards, cards_v=generated.strftime("%Y%m%d%H%M"),
+                       push_suits=bool(push and push.get("suits")), actions=actions_url(), spot_cards=spot_cards, cards_v=generated.strftime("%Y%m%d%H%M"),
                        overflows=_overflows(), generated=generated, rivers=True)
 
 

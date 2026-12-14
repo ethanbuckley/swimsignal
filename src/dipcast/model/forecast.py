@@ -159,7 +159,7 @@ def model_version() -> str:
     from dipcast import __version__
     return (f"spill={h(MODEL_PATH)};cal={h(config.PROCESSED / 'lead_calibration.json')};"
             f"ecoli={h_ecoli()};code={__version__}+{code_commit()};rain=open-meteo-forecast"
-            + live_status_stamp() + own_record.stamp())
+            + live_status_stamp() + own_record.stamp() + shadow_regional.stamp())
 
 
 def live_status_stamp() -> str:
@@ -541,13 +541,22 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
     if config.LIVE_STATUS:
         p = live_status.adopted(p, shadow, ov, live_status.switch_companies())
     # The regional routing shadow (docs/REGIONAL-ROUTING-2026-11.md): regional-v1's chance from the same frame, for
-    # its own table only. Nothing below reads it but its logger.
+    # its own table, and the combined shadow. With DIPCAST_REGIONAL_ROUTING=1 (off by default) it becomes the published
+    # chance at Northumbrian and Wessex for the leads config.REGIONAL_ROUTING_LEADS names (shadow_regional.adopted),
+    # except where the live-status switch already uses an overflow's own polled status. The shadow table keeps
+    # `p_shown`, the chance as it would have been published without it, as its comparator: the switch's monitoring.
     regional = None
-    if log_to_store and frame is not None:
+    if (log_to_store or shadow_regional.switch_on()) and frame is not None:
         try:
             regional = shadow_regional.routed(frame, ov, days, p_raw)
         except Exception as e:  # noqa: BLE001 - a shadow must never fail the forecast
             log.warning("regional shadow skipped: %s", e)
+    p_shown = p
+    if shadow_regional.switch_on() and regional is not None:
+        status_used = None
+        if config.LIVE_STATUS and shadow is not None:
+            status_used = ov["company"].isin(live_status.switch_companies()).to_numpy() & np.asarray(shadow["known"], bool)
+        p = shadow_regional.adopted(p, regional, ov, -hist, keep=status_used)
     # The combined-v1 shadow (docs/COMBINED-SHADOW-2026-11.md): regional-v1's chance plus the live-status uplift, from
     # the same frame and the same poll, for its own table only. Nothing below reads it but its logger.
     combined = None
@@ -782,7 +791,7 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
             log.warning("forecast log failed: %s", e)
         if regional is not None:
             try:
-                shadow_regional.log_shadow(now, lat, lon, days, ov, p_raw, p, regional, version)
+                shadow_regional.log_shadow(now, lat, lon, days, ov, p_raw, p_shown, regional, version)
             except Exception as e:  # noqa: BLE001 - a shadow must never fail a forecast
                 log.warning("regional shadow log failed: %s", e)
         if combined is not None:
