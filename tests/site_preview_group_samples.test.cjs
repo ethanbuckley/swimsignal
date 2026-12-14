@@ -57,7 +57,7 @@ test('the sheet credits and links the group, says where, how and when, and lists
   const w = words(s);
   assert.match(s, /<h3><a href="https:\/\/example\.org\/results">Example River Group<\/a><\/h3>/);
   assert.match(w, /Taken at Old Bridge, 120 m in a straight line from where this place is marked, on the River Wharfe\. 14 samples, 2025 to 2026; 5 of 14 E\. coli counts were over 900, and 1 is given only as a limit\./);
-  assert.match(w, /Counted by the group with a field test kit, not by a laboratory: IDEXX Colilert-18 Quanti-Tray\/2000\./);
+  assert.match(w, /Counted by the group with a field test kit, not by a laboratory\. Method: IDEXX Colilert-18 Quanti-Tray\/2000\./);
   assert.match(w, /The latest 3, newest first, per 100 ml\./);
   assert.match(w, /20 Aug 2026 350 No Not tested/);   // "Not tested" for a screen reader; the cell looks empty
   assert.match(w, /2 Aug 2026 over 2,419\.6 Yes 40/);
@@ -74,7 +74,7 @@ test('the licence is named once, after a credit that does not name it', () => {
 
 test('a laboratory method is said as a laboratory test', () => {
   const s = words(sheet(place(spot(), {group_samples: [{...ENTRY, method_kind: ['lab'], lab: ['ALS'], method: ['Membrane filtration']}]})));
-  assert.match(s, /Tested by a laboratory, ALS: Membrane filtration\./);
+  assert.match(s, /Tested by a laboratory, ALS\. Method: Membrane filtration\./);
 });
 
 test('no level colour or level word in the tile or the sheet', () => {
@@ -86,4 +86,17 @@ test('no level colour or level word in the tile or the sheet', () => {
 
 test('a point tapped on the map has no such section', () => {
   assert.equal(place(spot({unlisted: true}), {group_samples: [ENTRY]}).includes('data-sec="groupsamples"'), false);
+});
+
+test('a point the network check placed is said along the river, with the overflows sentence', () => {
+  const s = words(sheet(place(spot(), {group_samples: [{...ENTRY, along_m: 90, direction: 'upstream'}]})));
+  assert.match(s, /Taken at Old Bridge, about 90 m upstream of this place along the river, on the River Wharfe\./);
+  assert.match(s, /The same monitored storm overflows are upstream of both, and none discharges between them\./);
+  assert.match(words(sheet(place(spot(), {group_samples: [{...ENTRY, along_m: 1270, direction: 'downstream'}]}))), /about 1\.3 km downstream of this place/);
+});
+
+test('a count published as 0 is said not to mean no bacteria', () => {
+  const zero = {...ENTRY, recent: [{t: '2021-08-23', time: false, ecoli: [0, '', 'cfu']}]};
+  assert.match(words(sheet(place(spot(), {group_samples: [zero]}))), /A count of 0 is as published: .* 0 does not mean no bacteria\./);
+  assert.doesNotMatch(words(sheet(place(spot(), {group_samples: [ENTRY]}))), /A count of 0/);
 });

@@ -58,10 +58,10 @@ EARLIEST = date(2000, 1, 1)
 MAX_TEXT, MAX_URL = 120, 300
 URL = re.compile(r"https?://[^\s<>\"']{3,}")
 
-# A sampling point belongs to a listed place when it is on the same river and at most MATCH_M from the place's pin, in a
-# straight line; the nearest such place wins. 1 km: the Wessex points (docs/WESSEX-RIVER-SAMPLES-CONTRACT-v1.md) were
-# 51 m to 2.3 km away and each was checked along the network by hand; a straight kilometre on the same named river
-# needs no such check to be "here" in plain words, and the page gives the distance. Further away is kept unmatched.
+# A listed place on the same river within MATCH_M of a sampling point, in a straight line, is a candidate. It is shown
+# only once scripts/group_samples/place_points.py has linked it on the river network, by the checks the Wessex points
+# passed (docs/WESSEX-RIVER-SAMPLES-CONTRACT-v1.md): the same monitored storm overflows upstream of both and none
+# between. A straight kilometre alone put points below Ilkley's sewage works on the Cromwheel bathing water above it.
 MATCH_M = 1000
 RECENT = 10   # sampling occasions shown on a place's page, newest first; the count says how many there are in all
 LINE = 900    # E. coli per 100 ml: the E. coli estimate's line (levels.js, SAMPLE_LINE), as measured.js uses it
@@ -194,7 +194,7 @@ def key(row: dict) -> tuple:
 def load(folder: Path = FOLDER, now: datetime | None = None) -> tuple[list[dict], list[str]]:
     """Every result in the folder's group files, checked, and a warning for each row or file left out."""
     rows, warnings, seen = [], [], set()
-    paths = sorted(p for p in folder.glob("*") if p.suffix in (".csv", ".json")) if folder.is_dir() else []
+    paths = sorted(p for p in folder.glob("*") if p.suffix in (".csv", ".json") and p.name != "placements.json") if folder.is_dir() else []
     for path in paths:
         try:
             raws = _raw_rows(path)
@@ -233,17 +233,46 @@ def sites(rows: list[dict]) -> list[dict]:
     return list(by.values())
 
 
-def match(site: dict, places: list[dict]) -> tuple[dict, float] | None:
-    """The listed place this sampling point belongs to, and how far it is in metres: the nearest place on the same river
-    within MATCH_M. A point or a place with no river is never matched: position alone can put a stream's sample on the
-    river it joins."""
+def candidates(site: dict, places: list[dict]) -> list[tuple[dict, float]]:
+    """The listed places a sampling point might belong to, nearest first, with how far each is in metres: places on the
+    same river within MATCH_M in a straight line. A point or a place with no river has none: position alone can put a
+    side stream's sample on the river it joins. A candidate is shown only once the network check has linked it
+    (load_placements)."""
     rk = river_key(site["river"])
     if not rk:
-        return None
+        return []
     near = [(p, metres(site["lat"], site["lon"], float(p["lat"]), float(p["lon"]))) for p in places
             if river_key(p.get("river")) == rk and p.get("lat") is not None and p.get("lon") is not None]
-    near = [(p, m) for p, m in near if m <= MATCH_M]
-    return min(near, key=lambda pm: pm[1]) if near else None
+    return sorted([(p, m) for p, m in near if m <= MATCH_M], key=lambda pm: pm[1])
+
+
+PLACEMENTS = FOLDER / "placements.json"
+PLACEMENTS_SCHEMA = "swimsignal.group-placements"
+
+
+def load_placements(path: Path = PLACEMENTS) -> dict[tuple, dict]:
+    """The network check's verdict on each (group, site, lat, lon, spot id) candidate
+    (scripts/group_samples/place_points.py): the same river at both pins, the distance along it known and at most
+    1.5 km, and the same monitored storm overflows upstream of both, none between. {} with no file, so nothing is
+    matched until the check has run."""
+    try:
+        doc = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    if doc.get("schema") != PLACEMENTS_SCHEMA:
+        return {}
+    return {(x["group"], x["site"], round(x["lat"], 6), round(x["lon"], 6), x["spot_id"]): x for x in doc.get("points", [])}
+
+
+def match(site: dict, places: list[dict], placements: dict[tuple, dict]) -> tuple[dict, dict] | None:
+    """The listed place this sampling point belongs to, and its placement: of the candidates the network check linked,
+    the nearest along the river."""
+    linked = []
+    for p, _ in candidates(site, places):
+        x = placements.get((site["group"], site["site_name"], round(site["lat"], 6), round(site["lon"], 6), p["id"]))
+        if x and x.get("linked"):
+            linked.append((p, x))
+    return min(linked, key=lambda px: abs(px[1].get("along_m") or 0)) if linked else None
 
 
 def _iso(r: dict) -> str:
@@ -272,7 +301,7 @@ def over_line(c: list | None) -> bool | None:
     return v > LINE
 
 
-def entry(site: dict, metres_away: float | None = None) -> dict:
+def entry(site: dict, placement: dict | None = None) -> dict:
     """What a place's page shows of one group's point: who, where, how, how many, when, and the latest occasions."""
     rows, first = site["rows"], site["rows"][0]
     occ = occasions(rows)
@@ -285,8 +314,11 @@ def entry(site: dict, metres_away: float | None = None) -> dict:
            "samples": len(occ), "first": occ[-1]["t"][:10], "last": occ[0]["t"][:10],
            "ecoli": {"n": len(e), "over": sum(over_line(c) is True for c in e), "unknown": sum(over_line(c) is None for c in e)},
            "recent": occ[:RECENT]}
-    if metres_away is not None:
-        out["m"] = int(round(metres_away, -1))
+    if placement:
+        out["m"] = int(round(placement["straight_m"], -1))
+        if placement.get("along_m") is not None:
+            out["along_m"] = int(round(abs(placement["along_m"]), -1))
+            out["direction"] = placement["direction"]
     links = sorted({r["link"] for r in rows if r["link"]})
     if len(links) == 1:
         out["link"] = links[0]
@@ -294,11 +326,12 @@ def entry(site: dict, metres_away: float | None = None) -> dict:
 
 
 def attach_group_samples(results: list[dict], folder: Path = FOLDER, now: datetime | None = None,
-                         places: list[dict] | None = None) -> dict:
+                         places: list[dict] | None = None, placements: dict[tuple, dict] | None = None) -> dict:
     """Each listed place's group samples onto its forecast as `group_samples` (a list: one entry per group's point, the
     nearest first), and the build's summary: groups, matched points, and the unmatched points by river, which the river
     pages can take up later. places: the listed places to match against (this build's results unless given)."""
     rows, warnings = load(folder, now)
+    placements = load_placements(folder / "placements.json") if placements is None else placements
     places = places if places is not None else [
         {**r, "river": r.get("river") or (r.get("location") or {}).get("watercourse")} for r in results
         if r.get("kind") in ("river", "lake") and r.get("lat") is not None]
@@ -310,18 +343,24 @@ def attach_group_samples(results: list[dict], folder: Path = FOLDER, now: dateti
                                        "credit": g["attribution"] or g["group"], "points": 0, "results": 0})
         groups[g["group"]]["points"] += 1
         groups[g["group"]]["results"] += len(s["rows"])
-        hit = match(s, places)
+        hit = match(s, places, placements)
         if hit and hit[0]["id"] in by_id:
-            place, m = hit
-            by_id[place["id"]].setdefault("group_samples", []).append(entry(s, m))
-            matched.append({"spot_id": place["id"], "group": g["group"], "site": s["site_name"], "m": int(round(m, -1))})
+            place, x = hit
+            by_id[place["id"]].setdefault("group_samples", []).append(entry(s, x))
+            matched.append({"spot_id": place["id"], "group": g["group"], "site": s["site_name"],
+                            "m": int(round(x["straight_m"], -1)), "along_m": x.get("along_m")})
         else:
             e = entry(s)
+            near = candidates(s, places)
+            why = ("no river given" if not river_key(s["river"]) else "no listed place on this river within 1 km"
+                   if not near else "not checked on the network yet" if not any(
+                       (s["group"], s["site_name"], round(s["lat"], 6), round(s["lon"], 6), p["id"]) in placements for p, _ in near)
+                   else "the network check did not link it to " + ", ".join(p["id"] for p, _ in near))
             unmatched.setdefault(river_key(s["river"]) or "", []).append(
-                {k: e[k] for k in ("group", "site", "river", "lat", "lon", "samples", "first", "last")})
+                {**{k: e[k] for k in ("group", "site", "river", "lat", "lon", "samples", "first", "last")}, "why": why})
     for r in results:
         if r.get("group_samples"):
-            r["group_samples"].sort(key=lambda e: e.get("m", 0))
+            r["group_samples"].sort(key=lambda e: e.get("along_m", e.get("m", 0)))
     for w in warnings:
         log.warning("%s", w)
     return {"schema": SCHEMA, "version": VERSION, "groups": sorted(groups.values(), key=lambda g: g["group"]),

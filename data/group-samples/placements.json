@@ -1,0 +1,438 @@
+{
+ "schema": "swimsignal.group-placements",
+ "version": "1.0",
+ "checked": "2026-12-14",
+ "network_key": "b5724303",
+ "overflow_table_sha256": "3e5727263c91f7fa7593baa5ce063687a4b336d6aa7bc8d1aa74611ba2722fee",
+ "along_max_m": 1500.0,
+ "match_m": 1000,
+ "points": [
+  {
+   "group": "iWharfe citizen science",
+   "site": "Appletreewick 1",
+   "lat": 54.03724,
+   "lon": -1.93126,
+   "spot_id": "wharfe-appletreewick",
+   "straight_m": 829,
+   "along_m": -880,
+   "direction": "upstream",
+   "between": [],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": true
+   },
+   "linked": true
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Appletreewick 2",
+   "lat": 54.03218,
+   "lon": -1.91488,
+   "spot_id": "wharfe-appletreewick",
+   "straight_m": 394,
+   "along_m": 764,
+   "direction": "downstream",
+   "between": [],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": true
+   },
+   "linked": true
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Bolton Abbey Stepping Stones",
+   "lat": 53.98327,
+   "lon": -1.88626,
+   "spot_id": "wharfe-bolton-abbey",
+   "straight_m": 452,
+   "along_m": 325,
+   "direction": "downstream",
+   "between": [],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": true
+   },
+   "linked": true
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Burley Weir Stepping Stones",
+   "lat": 53.92267,
+   "lon": -1.74934,
+   "spot_id": "osm-wharfe-greenholme",
+   "straight_m": 30,
+   "along_m": -30,
+   "direction": "upstream",
+   "between": [],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": true
+   },
+   "linked": true
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Burnsall",
+   "lat": 54.04538,
+   "lon": -1.94772,
+   "spot_id": "wharfe-burnsall",
+   "straight_m": 389,
+   "along_m": 524,
+   "direction": "downstream",
+   "between": [
+    "YWS00177"
+   ],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": false
+   },
+   "linked": false
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Burnsall Bridge",
+   "lat": 54.04641,
+   "lon": -1.95163,
+   "spot_id": "wharfe-burnsall",
+   "straight_m": 111,
+   "along_m": -89,
+   "direction": "upstream",
+   "between": [],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": true
+   },
+   "linked": true
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Cavendish Pavillion",
+   "lat": 53.99366,
+   "lon": -1.88319,
+   "spot_id": "wharfe-bolton-abbey",
+   "straight_m": 832,
+   "along_m": -1274,
+   "direction": "upstream",
+   "between": [],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": true
+   },
+   "linked": true
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Grassington Bridge",
+   "lat": 54.07065,
+   "lon": -2.00447,
+   "spot_id": "wharfe-linton-falls",
+   "straight_m": 415,
+   "along_m": -505,
+   "direction": "upstream",
+   "between": [],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": true
+   },
+   "linked": true
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Ilkley Ashlands Beanlands Island",
+   "lat": 53.93106,
+   "lon": -1.8085,
+   "spot_id": "bw-uke4100-08901",
+   "straight_m": 511,
+   "along_m": 553,
+   "direction": "downstream",
+   "between": [
+    "YWS00174",
+    "YWS00175"
+   ],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": false
+   },
+   "linked": false
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Ilkley Ashlands Below Storm Overflow",
+   "lat": 53.93193,
+   "lon": -1.81201,
+   "spot_id": "bw-uke4100-08901",
+   "straight_m": 273,
+   "along_m": 302,
+   "direction": "downstream",
+   "between": [
+    "YWS00174",
+    "YWS00175"
+   ],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": false
+   },
+   "linked": false
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Ilkley New Bridge",
+   "lat": 53.92806,
+   "lon": -1.82349,
+   "spot_id": "bw-uke4100-08901",
+   "straight_m": 641,
+   "along_m": -705,
+   "direction": "upstream",
+   "between": [
+    "YWS00176",
+    "YWS00674"
+   ],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": false
+   },
+   "linked": false
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Ilkley Old Bridge",
+   "lat": 53.92906,
+   "lon": -1.83043,
+   "spot_id": "bw-uke4100-08901",
+   "straight_m": 985,
+   "along_m": -1178,
+   "direction": "upstream",
+   "between": [
+    "YWS00176",
+    "YWS00179",
+    "YWS00674"
+   ],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": false
+   },
+   "linked": false
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Ilkley Suspension Bridge",
+   "lat": 53.93234,
+   "lon": -1.81494,
+   "spot_id": "bw-uke4100-08901",
+   "straight_m": 95,
+   "along_m": 105,
+   "direction": "downstream",
+   "between": [],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": true
+   },
+   "linked": true
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Linton Falls Footbridge",
+   "lat": 54.06591,
+   "lon": -1.99985,
+   "spot_id": "wharfe-linton-falls",
+   "straight_m": 233,
+   "along_m": 173,
+   "direction": "downstream",
+   "between": [],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": true
+   },
+   "linked": true
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Linton Recreational",
+   "lat": 54.06641,
+   "lon": -2.00103,
+   "spot_id": "wharfe-linton-falls",
+   "straight_m": 189,
+   "along_m": 71,
+   "direction": "downstream",
+   "between": [],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": true
+   },
+   "linked": true
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Linton below the falls",
+   "lat": 54.06541,
+   "lon": -1.99851,
+   "spot_id": "wharfe-linton-falls",
+   "straight_m": 304,
+   "along_m": 281,
+   "direction": "downstream",
+   "between": [],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": true
+   },
+   "linked": true
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Wetherby 1",
+   "lat": 53.9275,
+   "lon": -1.39523,
+   "spot_id": "bw-uke4200-08904",
+   "straight_m": 651,
+   "along_m": -1080,
+   "direction": "upstream",
+   "between": [
+    "YWS00033",
+    "YWS01175"
+   ],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": false
+   },
+   "linked": false
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Wetherby 2",
+   "lat": 53.92661,
+   "lon": -1.38566,
+   "spot_id": "bw-uke4200-08904",
+   "straight_m": 17,
+   "along_m": -10,
+   "direction": "upstream",
+   "between": [
+    "YWS00033"
+   ],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": false
+   },
+   "linked": false
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Wetherby Bridge",
+   "lat": 53.92654,
+   "lon": -1.38607,
+   "spot_id": "bw-uke4200-08904",
+   "straight_m": 43,
+   "along_m": -33,
+   "direction": "upstream",
+   "between": [
+    "YWS00033"
+   ],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": false
+   },
+   "linked": false
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "Wetherby Footbridge",
+   "lat": 53.9286,
+   "lon": -1.39503,
+   "spot_id": "bw-uke4200-08904",
+   "straight_m": 669,
+   "along_m": -957,
+   "direction": "upstream",
+   "between": [
+    "YWS00033",
+    "YWS01175"
+   ],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": false
+   },
+   "linked": false
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "YW Grassington u/s works",
+   "lat": 54.06336,
+   "lon": -1.99098,
+   "spot_id": "wharfe-linton-falls",
+   "straight_m": 783,
+   "along_m": 981,
+   "direction": "downstream",
+   "between": [
+    "YWS01311"
+   ],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": false
+   },
+   "linked": false
+  },
+  {
+   "group": "iWharfe citizen science",
+   "site": "YW Sonde downstream of Ilkley WWTW",
+   "lat": 53.93025,
+   "lon": -1.80217,
+   "spot_id": "bw-uke4100-08901",
+   "straight_m": 935,
+   "along_m": 990,
+   "direction": "downstream",
+   "between": [
+    "YWS00172",
+    "YWS00174",
+    "YWS00175"
+   ],
+   "checks": {
+    "same_river": true,
+    "along_known": true,
+    "within_along": true,
+    "no_overflow_between": false
+   },
+   "linked": false
+  }
+ ]
+}

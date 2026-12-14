@@ -1597,9 +1597,9 @@ const gsOver = c => !c ? '' : c[1] === '<' ? (c[0] <= 900 ? 'No' : 'Not known') 
 const gsYears = g => { const a = String(g.first).slice(0, 4), b = String(g.last).slice(0, 4); return a === b ? `in ${a}` : `${a} to ${b}`; };
 const gsHow = g => { const lab = (g.method_kind || []).includes('lab'), kit = (g.method_kind || []).includes('kit'), m = (g.method || []).map(esc).join('; ');
   const labs = (g.lab || []).map(esc).join(', ');
-  return lab && !kit ? `Tested by a laboratory${labs ? `, ${labs}` : ''}${m ? `: ${m}` : ''}.`
-    : kit && !lab ? `Counted by the group with a field test kit, not by a laboratory${m ? `: ${m}` : ''}.`
-      : `Some tested by a laboratory${labs ? ` (${labs})` : ''}, some counted by the group with a field test kit${m ? `: ${m}` : ''}.`; };
+  return (lab && !kit ? `Tested by a laboratory${labs ? `, ${labs}` : ''}.`
+    : kit && !lab ? 'Counted by the group with a field test kit, not by a laboratory.'
+      : `Some tested by a laboratory${labs ? ` (${labs})` : ''}, some counted by the group with a field test kit.`) + (m ? ` Method: ${m}.` : ''); };
 function groupsSaid(s) {
   const gs = groupsOf(s); if (gs === undefined) return 'Reading the samples…'; if (!gs.length) return '';
   const latest = gs.map(g => [g, g.recent[0]]).reduce((a, b) => String(b[1].t) > String(a[1].t) ? b : a), [g, o] = latest;
@@ -1611,11 +1611,16 @@ function groupsSaid(s) {
 function groupsHtml(s) {
   const gs = groupsOf(s); if (!gs || !gs.length || s.unlisted) return '';
   const one = g => { const ie = g.recent.some(o => o.enterococci), ec = g.recent.some(o => o.ecoli);
-    const away = Number.isFinite(g.m) ? (g.m < 20 ? 'where this place is marked' : `${num(g.m)} m in a straight line from where this place is marked`) : '';
+    // Along the river where the network check placed it (scripts/group_samples/place_points.py), in the Wessex page's
+    // words; else the straight line.
+    const along = Number.isFinite(g.along_m) && /^(up|down)stream$/.test(g.direction || '')
+      ? (g.along_m < 20 ? 'where this place is marked' : `about ${g.along_m < 1000 ? `${num(g.along_m)} m` : `${num(g.along_m / 1000, 1)} km`} ${g.direction} of this place along the river`) : '';
+    const away = along || (Number.isFinite(g.m) ? (g.m < 20 ? 'where this place is marked' : `${num(g.m)} m in a straight line from where this place is marked`) : '');
+    const zero = g.recent.some(o => [o.ecoli, o.enterococci].some(c => c && c[0] === 0 && !c[1]));
     const src = P.httpsLink(g.link) ? g.link : P.httpsLink(g.url) ? g.url : '';
     return `<h3>${P.httpsLink(g.url) ? `<a href="${esc(g.url)}">${esc(g.group)}</a>` : esc(g.group)}</h3>
       <p>Taken at ${esc(g.site)}${away ? `, ${away}` : ''}${g.river ? `, on the ${esc(g.river.replace(/^river /i, 'River '))}` : ''}. ${num(g.samples)} ${g.samples === 1 ? 'sample' : 'samples'}, ${esc(gsYears(g))}${g.ecoli && g.ecoli.n ? `; ${num(g.ecoli.over)} of ${num(g.ecoli.n)} E.&nbsp;coli counts were over 900${g.ecoli.unknown ? `, and ${num(g.ecoli.unknown)} ${g.ecoli.unknown === 1 ? 'is' : 'are'} given only as a limit` : ''}` : ''}.</p>
-      <p>${gsHow(g)}</p>
+      <p>${along ? 'The same monitored storm overflows are upstream of both, and none discharges between them. ' : ''}${gsHow(g)}${zero ? ' A count of 0 is as published: the lowest count the test can detect is not given, so 0 does not mean no bacteria.' : ''}</p>
       <div class="gs-wrap"><table class="seasonal gs-table"><caption class="meta">${g.recent.length < g.samples ? `The latest ${num(g.recent.length)}` : g.samples === 1 ? 'The sample' : `All ${num(g.samples)}`}, newest first, per 100 ml.</caption>
       <thead><tr><th scope="col">Taken</th>${ec ? '<th scope="col" class="num">E. coli</th><th scope="col" class="num">Over 900</th>' : ''}${ie ? '<th scope="col" class="num">Enterococci</th>' : ''}</tr></thead><tbody>
       ${g.recent.map(o => `<tr><th scope="row">${esc(gsDay(o.t))}</th>${ec ? `<td class="num">${o.ecoli ? esc(gsCount(o.ecoli)) : '<span class="sr">Not tested</span>'}</td><td class="num o9">${o.ecoli ? gsOver(o.ecoli) : ''}</td>` : ''}${ie ? `<td class="num">${o.enterococci ? esc(gsCount(o.enterococci)) : '<span class="sr">Not tested</span>'}</td>` : ''}</tr>`).join('')}</tbody></table></div>

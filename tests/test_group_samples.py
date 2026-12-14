@@ -111,16 +111,35 @@ def test_river_names_compare_without_river_or_afon():
     assert gs.river_key("Afon Teifi") == "teifi" and gs.river_key("") == ""
 
 
-def test_a_point_matches_the_nearest_place_on_the_same_river_within_a_kilometre():
-    site = {"river": "Wharfe", "lat": 54.0472, "lon": -1.9531}
-    place, m = gs.match(site, PLACES)
-    assert place["id"] == "wharfe-burnsall" and m < 50
+def placed(site="Old Bridge", lat=54.0472, lon=-1.9531, spot="wharfe-burnsall", linked=True, along=-20, group="Example River Group"):
+    return {(group, site, lat, lon, spot): {"group": group, "site": site, "lat": lat, "lon": lon, "spot_id": spot,
+                                            "straight_m": 22, "along_m": along, "direction": "upstream" if along < 0 else "downstream",
+                                            "between": [] if linked else ["YWS0001"], "linked": linked}}
 
 
-def test_a_point_on_another_river_or_too_far_is_not_matched():
-    assert gs.match({"river": "River Aire", "lat": 54.0472, "lon": -1.9531}, PLACES) is None
-    assert gs.match({"river": "River Wharfe", "lat": 54.06, "lon": -1.953}, PLACES) is None   # about 1.4 km north
-    assert gs.match({"river": "", "lat": 54.0472, "lon": -1.9531}, PLACES) is None
+def test_candidates_are_places_on_the_same_river_within_a_kilometre_nearest_first():
+    near = gs.candidates({"river": "Wharfe", "lat": 54.0472, "lon": -1.9531}, PLACES)
+    assert [p["id"] for p, _ in near] == ["wharfe-burnsall"] and near[0][1] < 50
+    assert gs.candidates({"river": "River Aire", "lat": 54.0472, "lon": -1.9531}, PLACES) == []
+    assert gs.candidates({"river": "River Wharfe", "lat": 54.06, "lon": -1.953}, PLACES) == []   # about 1.4 km north
+    assert gs.candidates({"river": "", "lat": 54.0472, "lon": -1.9531}, PLACES) == []
+
+
+def test_a_candidate_is_matched_only_when_the_network_check_linked_it():
+    site = {"group": "Example River Group", "site_name": "Old Bridge", "river": "Wharfe", "lat": 54.0472, "lon": -1.9531}
+    assert gs.match(site, PLACES, {}) is None
+    assert gs.match(site, PLACES, placed(linked=False)) is None
+    place, x = gs.match(site, PLACES, placed())
+    assert place["id"] == "wharfe-burnsall" and x["along_m"] == -20
+
+
+def test_placements_read_only_their_own_schema(tmp_path):
+    p = tmp_path / "placements.json"
+    p.write_text(json.dumps({"schema": "something else", "points": [{}]}))
+    assert gs.load_placements(p) == {} and gs.load_placements(tmp_path / "none.json") == {}
+    x = next(iter(placed().values()))
+    p.write_text(json.dumps({"schema": gs.PLACEMENTS_SCHEMA, "points": [x]}))
+    assert gs.load_placements(p) == placed()
 
 
 def test_attach_gives_the_place_its_entry_and_keeps_unmatched_points_by_river(tmp_path):
@@ -131,18 +150,19 @@ def test_attach_gives_the_place_its_entry_and_keeps_unmatched_points_by_river(tm
         row(site_name="A beck", river="Hebden Beck", lat="54.048", lon="-1.954", sampled_at="2026-07-14 11:00"),
     ])
     results = [dict(p) for p in PLACES]
-    doc = gs.attach_group_samples(results, tmp_path, NOW, places=PLACES)
+    doc = gs.attach_group_samples(results, tmp_path, NOW, places=PLACES, placements=placed())
     e = results[0]["group_samples"][0]
     assert "group_samples" not in results[1]
     assert (e["group"], e["site"], e["samples"], e["first"], e["last"]) == ("Example River Group", "Old Bridge", 3, "2026-07-14", "2026-08-20")
     assert e["ecoli"] == {"n": 3, "over": 2, "unknown": 0}   # 1200 and >2419.6 over; 350 under
     assert [o["t"] for o in e["recent"]] == ["2026-08-20T09:00+01:00", "2026-08-02", "2026-07-14T08:30+01:00"]
     assert e["recent"][2] == {"t": "2026-07-14T08:30+01:00", "time": True, "ecoli": [1200, "", "mpn"], "enterococci": [10, "<", "mpn"]}
-    assert e["recent"][1]["time"] is False and e["m"] == 20
+    assert e["recent"][1]["time"] is False and (e["m"], e["along_m"], e["direction"]) == (20, 20, "upstream")
     assert (e["licence_name"], e["credit"], e["method_kind"]) == ("CC BY 4.0", "Example River Group, CC BY 4.0", ["kit"])
-    assert doc["matched"] == [{"spot_id": "wharfe-burnsall", "group": "Example River Group", "site": "Old Bridge", "m": 20}]
+    assert doc["matched"] == [{"spot_id": "wharfe-burnsall", "group": "Example River Group", "site": "Old Bridge", "m": 20, "along_m": -20}]
     assert sorted(doc["unmatched_by_river"]) == ["hebden beck", "wharfe"]
     assert doc["unmatched_by_river"]["wharfe"][0]["site"] == "Far Weir"
+    assert doc["unmatched_by_river"]["wharfe"][0]["why"] == "no listed place on this river within 1 km"
     assert doc["groups"][0]["results"] == 6 and doc["results"] == 6 and doc["warnings"] == []
 
 
@@ -155,7 +175,7 @@ def test_over_line_says_unknown_where_a_limit_does_not_settle_it():
 def test_only_recent_occasions_go_on_the_page(tmp_path):
     write(tmp_path, [row(sampled_at=f"2026-06-{d:02d} 08:30") for d in range(1, 16)])
     results = [dict(PLACES[0])]
-    gs.attach_group_samples(results, tmp_path, NOW, places=PLACES)
+    gs.attach_group_samples(results, tmp_path, NOW, places=PLACES, placements=placed())
     e = results[0]["group_samples"][0]
     assert e["samples"] == 15 and len(e["recent"]) == gs.RECENT and e["recent"][0]["t"].startswith("2026-06-15")
 
@@ -164,6 +184,28 @@ def test_the_committed_group_files_all_read():
     """Every file in data/group-samples/ reads with no row left out: a bad row there is fixed, not shipped."""
     rows, warnings = gs.load(gs.FOLDER, NOW)
     assert warnings == []
+
+
+def test_without_a_placement_nothing_is_matched_and_the_reason_is_kept(tmp_path):
+    write(tmp_path, [row()])
+    results = [dict(p) for p in PLACES]
+    doc = gs.attach_group_samples(results, tmp_path, NOW, places=PLACES, placements={})
+    assert not any("group_samples" in r for r in results)
+    assert doc["unmatched_by_river"]["wharfe"][0]["why"] == "not checked on the network yet"
+    doc = gs.attach_group_samples([dict(p) for p in PLACES], tmp_path, NOW, places=PLACES, placements=placed(linked=False))
+    assert doc["unmatched_by_river"]["wharfe"][0]["why"] == "the network check did not link it to wharfe-burnsall"
+
+
+def test_every_committed_point_with_a_candidate_has_been_checked():
+    """A group file added without rerunning scripts/group_samples/place_points.py would show nothing at its places."""
+    import csv as _csv
+    rows, _ = gs.load(gs.FOLDER, NOW)
+    placements = gs.load_placements()
+    places = [r | {"lat": float(r["lat"]), "lon": float(r["lon"])} for f in ("spots.csv", "spots-osm.csv")
+              for r in _csv.DictReader((ROOT / f).open()) if r["kind"] in ("river", "lake")]
+    for s in gs.sites(rows):
+        for p, _ in gs.candidates(s, places):
+            assert (s["group"], s["site_name"], round(s["lat"], 6), round(s["lon"], 6), p["id"]) in placements, (s["site_name"], p["id"])
 
 
 def test_the_template_has_the_columns():
