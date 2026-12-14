@@ -258,6 +258,10 @@ at 12:13 UTC (`4773cab4`); readings fetched 12:13 to 12:20 UTC; the read code an
 - **Requests:** 145 of 300, all answered 200 ([ledger](spill-map-check/ledger.jsonl)). 20 came back empty (no readings
   in the range). No Open-Meteo call. The 15 shared input files hash the same after the run as before
   (`inputs-sha256-before.txt`, `inputs-sha256-after.txt`); the three state files hash as on download.
+- **A later code change, checked.** After the read, CI showed that setting turbidity's thresholds on `core` at import
+  leaked into the ammonium check's tests, and that `read` clashed with another script's module name. The thresholds are
+  now set inside `main()` only. Run again into a scratch folder with the same readings, the new code gives a
+  `read.json` and `events-read.csv` identical to the logged ones (apart from the run time).
 - **Files:** [read.json](spill-map-check/read.json) (every figure below and the sensitivities),
   [events-read.csv](spill-map-check/events-read.csv) (each Tier A event: outcome, lag, the three speeds, dry or not;
   baseline and threshold in NTU, no raw series).

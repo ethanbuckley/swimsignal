@@ -9,11 +9,14 @@ import numpy as np
 import pytest
 
 HERE = Path(__file__).resolve().parents[1] / "scripts" / "spill_map_check"
+# By path, under its own name, and sys.path put back afterwards: scripts/river_unseen/read.py is also imported as
+# `read` in the same test run, and read.py puts its script folders at the front of sys.path.
+_path = list(sys.path)
 sys.path.insert(0, str(HERE))
-# By path, under its own name: scripts/river_unseen/read.py is also imported as `read` in the same test run.
 _spec = importlib.util.spec_from_file_location("spill_map_check_read", HERE / "read.py")
 read = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(read)
+sys.path[:] = _path
 
 from dipcast.model import transport as tr  # noqa: E402
 

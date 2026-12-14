@@ -31,9 +31,10 @@ from dipcast import config  # noqa: E402
 from dipcast.model import transport as tr  # noqa: E402
 from dipcast.network.rivers import RiverNetwork  # noqa: E402
 
-# Section 4: core's interval-aware rule with turbidity's range and thresholds.
-core.VALUE_MAX = 4000.0
-core.RULES = {"main": (2.0, 0.5, 3.0), "looser": (1.0, 0.25, 2.0), "stricter": (5.0, 1.0, 5.0)}
+# Section 4: core's interval-aware rule with turbidity's range and thresholds, set on core by main() only (so an
+# import, as the tests make, leaves the ammonium check's values alone).
+TURB_MAX = 4000.0
+TURB_RULES = {"main": (2.0, 0.5, 3.0), "looser": (1.0, 0.25, 2.0), "stricter": (5.0, 1.0, 5.0)}
 DRY_K, DRY_K_SENS = 1.2, (1.1, 1.5)
 Q_AT_T0_H = 2.0
 Q50_MIN_DAYS = 200
@@ -147,6 +148,7 @@ def main(listings: str, readings: str, out_dir: str) -> None:
     from scipy.stats import theilslopes   # with scikit-learn
 
     assert os.environ.get("DIPCAST_ROOT") and os.environ.get("DIPCAST_STATE"), "set scratch DIPCAST_ROOT and DIPCAST_STATE"
+    core.VALUE_MAX, core.RULES = TURB_MAX, TURB_RULES
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     if (out / "read.json").exists():
         raise SystemExit("read.json exists: the read runs once")
