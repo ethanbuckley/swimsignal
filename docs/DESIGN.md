@@ -7444,3 +7444,67 @@ seen at 1440 and 375 px.
 **Cost.** On this Mac, with the network already loaded: 15.3 s for the 48 pages, 1.12 GB peak for the whole process.
 Both builds load the network already (the overflow table needs it). The network and overflow table fingerprints were
 unchanged after the run.
+
+## The event-day pack, a prototype for organiser interviews (14 December 2026, off until Ethan switches it on)
+
+Ethan picked a paid product for event organisers as one of nine ideas on 14 December. The order set on 24 October holds
+(docs/MARKETS-2026-10.md §6a): interviews first, no pitch, no price, nothing bought until a written commitment. This
+page is something to show in an interview if the organiser asks what SwimSignal could do, and to test whether one
+page for one event day is worth anything to them. It sells nothing.
+
+`event.html#spot=<id>&day=YYYY-MM-DD&start=HH:MM&org=<name>` (`event.js`), written by `build_site.write_event`.
+
+- **Off unless `DIPCAST_EVENT_PACK` is "1" (new).** The build writes the page and its script only then. site.yml does
+  not pass the variable yet, so merging this changes nothing on the live site. Switching it on needs one line in
+  site.yml's build step and the repository variable, both Ethan's.
+- **Unlisted (new).** `noindex`, not in the sitemap, not linked from any page, not in the offline copy. A test fails if
+  any built page links to it or the sitemap changes with it on. Swimmers never meet it.
+- **A prose page with the record's look (already decided: "The sites view and the decision record", 6 October).** The
+  record's head, header, foot, ruled lists (`dl.fields`), level word with its 4 px rule, and data credits with the
+  issue id (`printed.js`). Three pickers: venue, day and start time (**new**: the start time).
+- **The answer first, then one line (already decided: "The answer first on Accuracy, Research and For organisations",
+  17 November).** After the venue, day and issue line: official advice, then the level and why, then "It is a
+  forecast, not a water test. It misses many spills, and your organisation makes the decision.", word for word from
+  For organisations. The full limits and the live warning-table figures follow later, under "What it is and is not".
+  This differs from the decision record, which opens with its limits because it is attached to a signed decision.
+  The pack links to the record for that.
+- **Official advice first (already decided: "A place's day as text for a group chat", 11 December, and the record).**
+  `eaTodayBrief`, "Not part of the level below", in the record's notice line.
+- **The level and why are the record's own (already decided).** `Record.levelBlock`, so the pack, the record and the
+  spot's page cannot disagree.
+- **The five days as a ruled list (new).** One line a day: the date, the level word in its text shade (rule 5: colour
+  on words only), and the rain in the two days to midday. The event day is in bold and marked "(event)".
+- **Storm overflows, the last 48 hours (already decided: the spill map's words, "Ported: the spill map", 24
+  November).** The counts, then `plumeSaid` at the start time, then each spill in `plumeRowSaid`'s words, then
+  `plumeGapsSaid`. **New:** a start more than 48 hours after the update says the map cannot place any water there
+  yet, since it draws only reported spills. A replay file that does not load says the spills are not known here,
+  never "no spills" (already decided: missing data is not a negative).
+- **Past lab samples (new layout; words already decided).** The Environment Agency rating with its year, the latest
+  five samples from the sample page's file, a limit said in words ("below 10", as `samples.js`), the season counts,
+  another group's samples nearby from `local-samples.json`, and "Past samples, not the water on the day". No level
+  colour on a count (already decided: "A bathing water's page draws its recent samples"). None at all: "That is not a
+  sign the water is clean".
+- **Conditions on the day, not part of the level (already decided words).** Rain; the water temperature from the
+  app's own `waterTemp` (preview/model.js), so lakes keep today only and river days ahead keep their tested wording
+  ("The water temperature on the next four days", 11 December); the river or lake level, said as today's reading,
+  not a forecast for the day (**new** wording); weather from `dayWeather` with gusts added (**new**); flood alerts;
+  algae at the last check, "by eye, not a lab test". No cold-water line: that wording still waits for Ethan. No tide:
+  none of the forecast's inland places carries one.
+- **What changed since the last update (already decided: `lastSaid`, since.js).** Only when since-last.json is for
+  the same issue as the page.
+- **For an email (new).** The same facts as plain text, about 20 lines, in the page's order with official advice
+  first, ending with the limits and the live address. Shown under a hairline above and below, not in a box (rule 3),
+  with "Copy the summary" and "Print this page". The level line always carries "risk".
+- **Updates through the day (already decided: the live sign's pace, "Organisers, signs and the live sign").** While
+  open it asks for spots.json every 20 minutes and when it comes back into view, and redraws only when a newer
+  forecast was issued. A line under the pickers says when it last checked. The 8-hour stale notice is the record's.
+- **Printed (already decided: the record's A4 rules).** No controls, no site foot.
+
+**Checked.** Node tests in local time and TZ=UTC (`tests/site_event.test.cjs`), the build tests with the setting off
+and on, the design-token test, the record, organisers and spill map tests. The live build of 11:46 UTC on 14
+December served from a scratch folder with this branch's page: Henley (river), Rutland Water Sykes Lane (lake centre)
+and Windermere Rayrigg Meadow, no console errors, no sideways scroll at 320 and 375 px, seen at 1,280 px, printed to
+PDF (three A4 pages each).
+
+**Not checked.** Safari, a real phone, a screen reader, dark mode. The page on the live site (it is off). Whether an
+organiser finds it useful: that is what the interviews are for.
