@@ -27,8 +27,8 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, coastal, coastal_spills, daylight, lifeguards, rain_history, sea_temp, tide_gauge, tide_stream, typical,
-                     water_pages, wavenet)
+from dipcast import (amenities, beach_gauges, beach_rain_word, coastal, coastal_spills, daylight, lifeguards, rain_history, sea_temp, tide_gauge,
+                     tide_stream, typical, water_pages, wavenet)
 
 UK = ZoneInfo("Europe/London")
 # The close button's cross: the swimmer pages' own (preview/app.js, IC.x).
@@ -66,6 +66,11 @@ def tile(key: str, name: str, face: str, sheet: list[str], data: str = "") -> st
             f'<div class="wt-body" id="{k}-body"><p class="sheet-top"><b class="sheet-h" aria-hidden="true">{escape(name)}</b>'
             f'<button type="button" class="sheet-x" aria-label="Close">{CROSS}</button></p>\n' + "\n".join(sheet)
             + '\n</div></section>')
+
+
+def inside(section: str, script: str) -> str:
+    """A tile's own script goes inside its section: the grid's CSS counts its children, so it must hold only tiles."""
+    return section[: -len("</section>")] + script + "</section>" if script else section
 
 
 def _no_head(lines: list[str]) -> list[str]:
@@ -233,6 +238,92 @@ def rain_tile(site: dict, snapshot: dict) -> str:
     said = rain_history.card_lines(site, snapshot) or [escape(rain_history.now_line(site, rule, groups=False) or "")]
     note = rain_history.note(snapshot) if rain_history.card_lines(site, snapshot) else ""
     return tile("rain", "Rain", face, ['<ul class="lines">' + "".join(f"<li>{x}</li>" for x in said if x) + "</ul>", note])
+
+
+def gauge_line(g: dict, distance: str) -> str:
+    """One gauge's line in the sheet: its totals and when it last read, or that it has none."""
+    s, who = g["summary"], escape(_cap(beach_gauges.said_name(g)))
+    where = f"{who}, {escape(distance)}"
+    if s["state"] == "no reading":
+        return f"{where}: no reading in the last {beach_gauges.KEEP_H // 24} days."
+    if s["state"] == "no recent reading":
+        return f"{where}: no reading since {beach_gauges.when(s['latest'])}."
+    h3, h24 = s["mm"].get(3), s["mm"].get(24)
+    parts = [f"{beach_gauges.mm(x)}&nbsp;mm in the last {h} hours" for h, x in ((3, h3), (24, h24)) if x is not None]
+    said = " and ".join(parts) if parts else "readings missing, so no total"
+    gap = "" if h24 is not None or not parts else " Readings are missing in the last 24 hours, so no total for them."
+    return f"{where}: {said}, to {beach_gauges.when(s['latest'])}.{gap}"
+
+
+GAUGE_NOTE = ("Measured at the gauge, not at this beach. A gauge catches the rain over one spot: a shower can miss it or "
+              "miss the beach, and wind lowers what it catches. The readings are live and not checked. A gauge with "
+              "readings missing gets no total, and one that has stopped reading is shown as no reading, never as a "
+              "dry spell. This is the rain itself, not a test of the water, and it says nothing about whether to swim. "
+              f"Shown for {beach_gauges.SHOW_H:.0f} hours after the gauge last read.")
+
+
+BEACH_WORD_NOTE = ("Rain at one gauge, not a test of the water. In the samples taken here and at 341 other English beaches "
+                   "from May to September since 2012, 3.4 in 100 on days this word would have said more rain than usual "
+                   "were over 500 E. coli per 100 ml, against 1.2 on usual days and 0.6 on drier ones. No word on a day "
+                   "means the gauge's readings were not full, not that it was dry.")
+
+
+def word_tile(site_id: str, at: tuple[float, float] | None, now: datetime) -> str:
+    """Today's rain against usual at the beach's C1G gauge (beach_rain_word.py), behind DIPCAST_BEACH_RAIN_WORD, May to
+    September only. The word leads; the sheet gives the two totals, the gauge and what the word rests on. Its script
+    takes it away at midnight, as the word is today's."""
+    w = beach_rain_word.today(site_id, now)
+    if not w:
+        return ""
+    b = (beach_rain_word.rules().get("beaches") or {}).get(site_id, {})
+    who = f"the {escape(w['name'])} gauge" if w.get("name") else "the Environment Agency gauge"
+    far = f", {escape(water_pages.miles_said(at, (b['lat'], b['lon'])))}" if at and "lat" in b else ""
+    face = (_words(escape(w["said"]))
+            + _say(f"At {who}{far}, in the 3 days to 6am today, against May to September here."))
+    sheet = [f"<p>{beach_gauges.mm(w['mm24'])}&nbsp;mm in the 24 hours and {beach_gauges.mm(w['mm72'])}&nbsp;mm in the "
+             f"72 hours to 06:00 today at {who}. The word weighs the two as the tested beach model does, and compares them with this gauge's "
+             f"May to September days since {escape(str(w.get('first') or 2012))}: the wettest third is more than usual, "
+             "the driest third less.</p>",
+             f'<p class="small">{escape(BEACH_WORD_NOTE)}</p>']
+    until = w["until"].strftime("%Y-%m-%dT%H:%M:%SZ")
+    return inside(tile("rain-word", "Rain against usual", face, sheet, f' data-until="{until}"'),
+                  "<script>(function(){var s=document.getElementById('rain-word');"
+                  "if(s&&Date.now()>Date.parse(s.dataset.until))s.remove();})();</script>")
+
+
+def gauges_tile(site_id: str, at: tuple[float, float] | None, now: datetime) -> str:
+    """Rain measured at the one or two Environment Agency gauges within 10 km (beach_gauges.py): the 24 hours to the
+    latest reading at the nearest gauge with a full day leads; with none, the last 3 hours at the nearest gauge with
+    those. With neither the face says "No reading", never a figure. The tile's script takes it away SHOW_H after that reading in the reader's browser."""
+    if beach_gauges.off():
+        return ""
+    found = beach_gauges.pick(site_id, now)
+    if not found or not at:
+        return ""
+    far = {g["ref"]: water_pages.miles_said(at, (g["lat"], g["lon"])) for g in found}
+    ok = [g for g in found if g["summary"]["state"] == "ok"]
+    day = next((g for g in ok if g["summary"]["mm"].get(24) is not None), None)
+    lead = day or next((g for g in ok if g["summary"]["mm"].get(3) is not None), None)
+    if lead:
+        s, h = lead["summary"], 24 if day else 3
+        h3 = s["mm"].get(3)
+        nearer = (" The nearer gauge has no full day." if day else " The nearer gauge has no reading.") if lead is not found[0] else ""
+        face = (_fig(beach_gauges.mm(s["mm"][h]), "mm")
+                + _say(f"In the {h} hours to {beach_gauges.when(s['latest'])}, at {escape(beach_gauges.said_name(lead))}, "
+                       f"{escape(far[lead['ref']])}."
+                       + (f" {beach_gauges.mm(h3)}&nbsp;mm in the last 3 hours." if day and h3 is not None else "")
+                       + ("" if day else " No full day of readings yet.") + nearer))
+        until = (s["latest"] + timedelta(hours=beach_gauges.SHOW_H)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        data = f' data-until="{until}"'
+    else:
+        n = "gauge" if len(found) == 1 else f"{len(found)} gauges"
+        face = _words("No reading") + _say(f"No recent readings from the {n} within 10 km. That is not a reading of no rain.")
+        data = ""
+    sheet = ['<ul class="lines">' + "".join(f"<li>{gauge_line(g, far[g['ref']])}</li>" for g in found) + "</ul>",
+             f'<p class="small">{escape(GAUGE_NOTE)} {beach_gauges.CREDIT}</p>']
+    script = ("<script>(function(){var s=document.getElementById('gauges');"
+              "if(s&&s.dataset.until&&Date.now()>Date.parse(s.dataset.until))s.remove();})();</script>") if data else ""
+    return inside(tile("gauges", "Rain at the nearest gauge", face, sheet, data), script)
 
 
 # The Research Lab on a beach's page (docs/DESIGN.md, "The Research Lab on a beach's page", 11 December 2026): exhibit
@@ -533,7 +624,9 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
     held = re.search(r'<h2 class="wt-name">(.*?)</h2>', rain or latest or "")
     lab = lab_tile(site, snapshot, held.group(1) if held else "Last sample")
     out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), high_water_tile(gauge, gauge_far, nation, now),
-           stream_tile(site["id"], now), daylight_tile(at, now), rain, spills,
+           stream_tile(site["id"], now), daylight_tile(at, now), rain,
+           word_tile(site["id"], at, now) if nation == "england" else "",
+           gauges_tile(site["id"], at, now) if nation == "england" else "", spills,
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
            amenities_tile(site["id"]), access_tile(site["id"]),
            record, latest, lab]
@@ -576,6 +669,8 @@ def credits_seen(grid: str) -> list[str]:
     waves = re.search(r'id="waves" data-until="(\d{4})', grid)   # the reading's year, for "© Crown copyright"
     if waves:
         out.append(f'<p class="small">{wavenet.CREDIT.format(year=waves.group(1))}</p>')
+    if 'id="gauges"' in grid:
+        out.append(f'<p class="small">{beach_gauges.CREDIT}</p>')
     if 'id="lifeguards"' in grid:
         out.append('<p class="small">RNLI lifeguard units: contains Open Data licensed under the '
                    f'<a href="{lifeguards.LICENCE}">GIS Open Data Licence</a>.</p>')

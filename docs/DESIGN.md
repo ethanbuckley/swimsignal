@@ -8160,3 +8160,57 @@ no Play and no frame asked for, no wiring without spills); the script's words at
 built page's on all 316 pages; headless Chrome at 1,440 and 375 px with a fixed clock, reduced motion and an empty
 river; a recording of Play on the Wharfe. **Not checked:** Safari, Firefox or a real phone; a screen reader by ear;
 the live build.
+
+## Rain at the nearest gauges on an English beach's page (14 December 2026)
+
+Step 15 of [AMBITION-APP-2026-12](AMBITION-APP-2026-12.md): something on a beach's page that changes during the day.
+Record and request sizing: [BEACH-GAUGES-2026-12](BEACH-GAUGES-2026-12.md). Code: `src/dipcast/beach_gauges.py`,
+`water_tiles.gauges_tile`, the table `data/processed/beach_rain_gauges.v1.json` (`scripts/beach_rain_gauges.py`).
+
+- **A tile, "Rain at the nearest gauge"** (**new**), after Rain and before Sewage overflows. It leads with a figure, as
+  every tile does (**already decided**: "Every tile leads with a figure", 9 December): "4.2 mm", "In the 24 hours to
+  20:45 on Mon 14 Dec, at the Marske gauge, 3 miles west. 0.6 mm in the last 3 hours." The sheet lists the one or two
+  gauges within 10 km, each with its 3-hour and 24-hour totals and the time it last read, then the note and credit.
+- **Beside the Rain tile, not inside it** (**new**). The Rain tile's figure is the modelled rain at the beach's square
+  in the 2 days to midday (**already decided**: "The rain's window said one way", 12 December). The gauge figure is a
+  measurement at a point, over another window, and moves every build. One tile, one figure.
+- **The gauge's rain, not the beach's** (**already decided**, the rule "Tide times at the nearest gauge" and "Wave buoy
+  readings on a beach's page" set for a gauge and a buoy): named, with its distance and compass point (`miles_said`),
+  and the note says a shower can miss the gauge or the beach. No level, no colour, no verdict (**already decided**,
+  "A beach's page as tiles"). "Safe" and "clean" are not used; a test refuses level words in the tile.
+- **No reading is said as no reading** (**new**, from the brief's wording rule). A total needs readings for 90% of its
+  15-minute slots, C1G's own cover rule. A gauge with gaps gets "readings missing, so no total"; one whose last reading
+  is over 3 hours old at the build gets "no reading since 16:00 on Mon 14 Dec". With no gauge holding a full day, the
+  last 3 hours lead, with "No full day of readings yet."; with no recent reading at all, the face is "No reading" and
+  "That is not a reading of no rain", never "0 mm".
+- **Nearest first, and the next only when the nearest has no full day** (**new**; reverses nothing). The face says so:
+  "The nearer gauge has no full day." Unlike the wave buoy, where an old reading does not hand the beach to a further
+  buoy, both gauges here are within the 10 km the C1G test used, and both are listed in the sheet.
+- **Six hours, then gone** (**new**, the wave tile's pattern, **already decided** there): the tile's own script removes
+  it 6 hours after the gauge's last reading, two builds, since a page can wait for its next build.
+- **England only** (**new**): the EA's gauges. Welsh, Scottish and Irish beaches keep the Rain tile alone.
+- **Credit** in the sheet, in Sources and in Terms' data credits: the EA's real-time data API (Beta), Open Government
+  Licence v3.0, and the Hydrology API for the gauge names (**already decided**: credits in Sources, 11 December).
+
+## Today's rain against usual on an English beach's page (14 December 2026)
+
+Step 8 of [AMBITION-APP-2026-12](AMBITION-APP-2026-12.md). Built behind `DIPCAST_BEACH_RAIN_WORD`, off; nothing here
+shows until Ethan switches it on. Record: [BEACH-RAIN-WORD-2026-12](BEACH-RAIN-WORD-2026-12.md). Code:
+`src/dipcast/beach_rain_word.py`, `water_tiles.word_tile`.
+
+- **A tile, "Rain against usual"** (**new**), after Rain and before "Rain at the nearest gauge". It leads with a word:
+  "More rain than usual", "About the usual rain" or "Less rain than usual", then the gauge, its distance and "in the 3
+  days to 6am today, against May to September here". A word leads where the figure would mislead (**already
+  decided**: the river rain word, "More rain than usual here", and "Every tile leads with a figure", 9 December, which
+  lets a word lead when it is the reading).
+- **Its own tile, not a line in the gauge tile** (**new**). The gauge tile moves every build and counts to the last
+  reading. The word is fixed at 06:00 and compares with the gauge's own past. Two windows in one tile would be read as
+  one figure. Ethan may move it into the gauge tile instead; the record lists that choice.
+- **No level, no colour, no chance** (**already decided**: C1's skill over the base rate was 2.9%, so the statement
+  allowed an order word only). Its note gives the past shares over 500 for each word, says it is rain at one gauge and
+  not a test of the water, and that no word on a day is not a sign of dry weather. "Safe" and "clean" are not used; a
+  test refuses level words in the tile.
+- **May to September, today only, gone at midnight** (**new**, from C1G's months and 06:00 window). Its script removes
+  it at midnight UK time, as the word is that day's. No word outside those months; winter is step 9.
+- **No word without full readings, and nothing in its place** (**new**). The gauge tile beside it already says when a
+  gauge has no reading; a second "no reading" would repeat it.

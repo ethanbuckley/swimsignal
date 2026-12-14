@@ -6429,6 +6429,15 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     buoys = wavenet.load()
     if buoys["state"] != "shown":
         announce(f"Wave buoys {buoys['state']}: no buoy readings on beach pages")
+    # Rain at the EA gauges nearest each English beach (beach_gauges.py): fetched in a thread from the start of the
+    # build (build() starts it), taken here after at most COLLECT_S; off or down: no gauge tile anywhere.
+    from dipcast import beach_gauges
+    rain_gauges = beach_gauges.collect()
+    log.info("beach rain gauges: %s", rain_gauges)
+    if rain_gauges["state"] in ("unavailable", "no table"):
+        announce(f"Beach rain gauges {rain_gauges['state']}: no gauge readings on beach pages")
+    elif rain_gauges["state"] != "shown":
+        announce(f"Beach rain gauges {rain_gauges['state']}: some readings are from earlier builds")
     from dipcast import sample_history as sh
     histories = {}
     for nation, (key, _) in water_pages.HISTORY_KEYS.items():
@@ -6785,6 +6794,8 @@ def rebuild_pages(site: Path = SITE, built: Path | None = None) -> dict:
 def build(refresh: bool = True) -> dict:
     t0 = time.time()
     require_spill_model()
+    from dipcast import beach_gauges
+    beach_gauges.start()   # the EA's slow rain readings for the beach pages, while the forecast runs
     if refresh:
         refresh_all(_net())
         reload_caches()

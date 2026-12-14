@@ -29,6 +29,7 @@ LEVEL_WORDS = re.compile(r"\b(low|moderate|high|very high|higher|lower) risk\b|\
 def no_buoy_feed(monkeypatch, tmp_path_factory):
     # write_water_pages reads the wave buoy feed once (wavenet.load): never over the network in a test.
     monkeypatch.setenv("DIPCAST_WAVENET", "off")
+    monkeypatch.setenv("DIPCAST_BEACH_GAUGES", "off")   # and the beach rain gauges (beach_gauges.load)
     # Its share cards are kept in the cache (water_cards.py): a test's, never the checkout's.
     monkeypatch.setattr(bs.config, "CACHE", tmp_path_factory.mktemp("cache"))
 

@@ -39,6 +39,8 @@ data/processed/*
 !data/processed/river_usual.v1.json
 !data/processed/river_usual_winter.v1.json
 !data/processed/rain_usual.v1.json
+!data/processed/beach_rain_gauges.v1.json
+!data/processed/beach_rain_word.v1.json
 !data/processed/lake_order.v1.json
 !data/processed/lake_order_overflow.v1.json
 !data/processed/lake_range_levels.v1.json

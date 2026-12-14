@@ -1,0 +1,66 @@
+{
+ "beaches": 342,
+ "by_period": {
+  "2012-21": {
+   "about": {
+    "over_500": 194,
+    "samples": 16489,
+    "share": 0.0118
+   },
+   "less": {
+    "over_500": 65,
+    "samples": 11924,
+    "share": 0.0055
+   },
+   "more": {
+    "over_500": 521,
+    "samples": 14505,
+    "share": 0.0359
+   }
+  },
+  "2022-26": {
+   "about": {
+    "over_500": 110,
+    "samples": 9689,
+    "share": 0.0114
+   },
+   "less": {
+    "over_500": 57,
+    "samples": 7550,
+    "share": 0.0075
+   },
+   "more": {
+    "over_500": 234,
+    "samples": 7931,
+    "share": 0.0295
+   }
+  }
+ },
+ "kind": "development evidence: every row here was read before (C1G's fit rows 2022-26, its scored rows 2012-21)",
+ "pooled": {
+  "about": {
+   "over_500": 304,
+   "samples": 26178,
+   "share": 0.0116
+  },
+  "less": {
+   "over_500": 122,
+   "samples": 19474,
+   "share": 0.0063
+  },
+  "more": {
+   "over_500": 755,
+   "samples": 22436,
+   "share": 0.0337
+  }
+ },
+ "rows": 68088,
+ "rule_file_sha256": "44a28f7b59e0ff5c25bd81703b440683d093568d0bf6b0178c9f4344a1e914ed",
+ "within_beach_more_minus_rest": {
+  "estimate": 0.02417,
+  "interval_95_beach_bootstrap": [
+   0.02079,
+   0.02781
+  ]
+ }
+}
