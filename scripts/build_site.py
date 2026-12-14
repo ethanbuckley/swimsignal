@@ -3868,8 +3868,8 @@ def robots(root: str) -> str:
 
 
 def sitemap(root: str, spot_ids: list[str], day: str, extra: list[str] | None = None, overflow_ids: list[str] | None = None,
-            water_ids: list[str] | None = None) -> str:
-    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []]
+            water_ids: list[str] | None = None, river_ids: list[str] | None = None) -> str:
+    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []] + [f"{root}river/{i}/" for i in river_ids or []]
     body = "".join(f"<url><loc>{escape(u)}</loc><lastmod>{day}</lastmod></url>" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
 
@@ -4116,7 +4116,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
                 northern_ireland: dict | None = None, support: str | None = None, tiles: dict | None = None,
                 push_dates: bool = False, spot_cards: dict[str, str] | None = None, cards_v: str = "",
                 overflows: pd.DataFrame | None = None, generated: pd.Timestamp | None = None, ask: bool = False,
-                push_advice: bool = False, actions: str | None = None, push_clears: bool = False) -> int:
+                push_advice: bool = False, actions: str | None = None, push_clears: bool = False, rivers: bool = False) -> int:
     """Every HTML page, the sitemap and the app files. Returns the number of spot pages. A spot
     whose id is not letters, digits and hyphens gets no page of its own and keeps ?spot=.
     support is the Ko-fi page tips go to (support_url), or None for no tips; tiles the map tile
@@ -4125,7 +4125,8 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     gets this build's card rather than a cached one. overflows: this build's overflow table, for the
     data-quality page (write_quality_page); generated: the forecast's issue time, which that page gives.
     ask: Ask SwimSignal is on (ask_config), which adds its section to the privacy notice. actions: the action
-    counter's address (actions_url), or None for no action counts."""
+    counter's address (actions_url), or None for no action counts. rivers: write the river pages (write_river_pages),
+    which read the river network; only a real build asks for them."""
     root = root or site_url()
     stamp = shell_stamp()
     template = with_tiles(with_build(TEMPLATE.read_text(), stamp), "index.html", tiles)
@@ -4208,21 +4209,23 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
             issued=issued), token)))
         write_sign(site, r, root, token)   # spot/<id>/sign/, and the QR code the live sign shows
         ids.append(r["id"])
+    paged = [r for r in results if r["id"] in set(ids)]
+    # river/<slug>/ and river/index.json, before the place pages are drawn with their link to their river
+    river_rows = write_river_pages(site, token, root, generated, overflow_page_ids(site, paged)) if rivers else []
     if redesign:
         write_redesign(site, results, root, spot_cards, cards_v, token, feeds, actions)
         write_classic_moved(site, ids)
-    paged = [r for r in results if r["id"] in set(ids)]
     write_spill_durations(site, paged)   # data/research/spill_durations*, before the profiles that show them and the data page
     write_profiles(site, paged, token, root=root)   # spot/<id>/profile/, from data/upstream/
     overflow_ids = write_overflow_pages(site, paged, token, root=root, generated=generated)   # overflow/<id>/, from the same files
     water_ids = write_water_pages(site, {"england": coastal, "wales": wales, "scotland": scotland, "ireland": ireland,
                                          "northern_ireland": northern_ireland}, token, root=root, spots=paged)   # water/<id>/, the coverage page's rows
-    write_every_spot(site, paged, root, token)   # spots.html, the spots' pages as plain links
+    write_every_spot(site, paged, root, token, river_rows)   # spots.html, the spots' pages as plain links
     n_ratings = write_ratings(site, coastal, wales, paged, root, token, water_ids)   # ratings.html, this year's ratings against last year's
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
                                               extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else []) + lab_pages(), overflow_ids=overflow_ids,
-                                              water_ids=water_ids))
+                                              water_ids=water_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
     (site / GOOGLE_VERIFY).write_text(f"google-site-verification: {GOOGLE_VERIFY}")
@@ -6060,6 +6063,22 @@ def write_profiles(site: Path, spots: list[dict], token: str | None = None, retu
 # with no script, in the sitemap; not in the offline copy, and not on the data page.
 
 
+def upstream_rows(site: Path, spots: list[dict]) -> dict[str, list[dict]]:
+    """{spot id: the overflows in its data/upstream/<id>.json}, for the spots whose id can be a folder name."""
+    upstream = {}
+    for r in spots:
+        f = site / "data" / "upstream" / f"{r['id']}.json"
+        if SPOT_ID.fullmatch(str(r["id"])) and f.is_file():
+            upstream[r["id"]] = json.loads(f.read_text()).get("overflows") or []
+    return upstream
+
+
+def overflow_page_ids(site: Path, spots: list[dict]) -> set[str]:
+    """The overflows write_overflow_pages gives a page, known before it runs: for the river pages' links."""
+    from dipcast.overflow_reach import gather
+    return set(gather(upstream_rows(site, spots), {r["id"]: str(r["name"]) for r in spots}))
+
+
 def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None, root: str | None = None,
                          generated: pd.Timestamp | None = None, returns: Path | None = None, record: Path | None = None,
                          winep: Path | None = None, upgrades: Path | None = None, dry: Path | None = None,
@@ -6071,12 +6090,7 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
     from dipcast.overflow_reach import gather
     root = root or site_url()
     shutil.rmtree(site / "overflow", ignore_errors=True)   # an overflow no longer upstream of any spot loses its page
-    upstream = {}
-    for r in spots:
-        f = site / "data" / "upstream" / f"{r['id']}.json"
-        if SPOT_ID.fullmatch(str(r["id"])) and f.is_file():
-            upstream[r["id"]] = json.loads(f.read_text()).get("overflows") or []
-    found = gather(upstream, {r["id"]: str(r["name"]) for r in spots})
+    found = gather(upstream_rows(site, spots), {r["id"]: str(r["name"]) for r in spots})
     if not found:
         return []
 
@@ -6188,8 +6202,56 @@ EVERY_SPOT_DESCRIPTION = ("Every river and lake swim spot that SwimSignal foreca
 NO_AREA = "Other spots"   # a spot with no area in spots.csv: last, so no group is without a name
 
 
-def every_spot_body(spots: list[dict]) -> str:
-    """The page's <main>: the opening, the areas as a contents list, then each area's spots."""
+def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Timestamp | None,
+                      overflow_ids: set[str] | None = None) -> list[dict]:
+    """river/<slug>/index.html for every river with a listed place (src/dipcast/river_pages.py, docs/DESIGN.md "River
+    pages"), and river/index.json, each place's river page, for the place page's link. From what the build has already
+    written or holds: data/spots-lite.json (the places' levels, by levels.js in Node: river_pages.LEVELS_JS),
+    data/overflows.geojson (each overflow's live state), the river network and overflow table the forecast loaded, and
+    the poll history in the state (every spill of the last 48 hours; without it, each overflow's latest event). So it
+    makes no request, and a page-only build writes the same pages from the published data. Returns a row for each page
+    written; on any failure no river page is written, the build says why, and the site publishes without them."""
+    from dipcast import river_pages as rp
+    out = site / rp.FOLDER
+    shutil.rmtree(out, ignore_errors=True)   # a river that loses its last listed place loses its page
+    lite, geo = site / "data" / "spots-lite.json", site / "data" / "overflows.geojson"
+    if not (lite.is_file() and geo.is_file()):
+        announce("river pages not written: data/spots-lite.json or data/overflows.geojson is missing")
+        return []
+    t0 = time.perf_counter()
+    try:
+        from dipcast.scotland_trial import england_only
+        ov = england_only(_overflows())   # the forecast's table: loading it loaded the network, so _net() costs nothing
+        if ov is None or not len(ov):
+            announce("river pages not written: no overflow table")
+            return []
+        net = _net()
+        table = rp.with_live(ov, rp.live_table(json.loads(geo.read_text())))
+        now = (generated if generated is not None else pd.Timestamp.now(tz="UTC")).tz_convert("UTC")
+        today = now.tz_convert("Europe/London").date().isoformat()
+        run = subprocess.run(["node", str(rp.LEVELS_JS), str(lite), today], check=True,
+                             capture_output=True, text=True, timeout=120)
+        levels = json.loads(run.stdout)
+        spills = rp.Spills.read(config.state_read("live_history.parquet"), config.state_read("live_latest.parquet"),
+                                config.state_read("poll_log.parquet"), set(table["site_id"]), now)
+        if spills is None:
+            announce("river pages: no poll history in the state, so each overflow's latest spill alone is drawn")
+        foot = re.search(r'<footer class="site-foot">.*?</footer>', (TEMPLATE.parent / "water.html").read_text(), re.S).group(0)
+        rows = rp.build_pages(site, net, table, levels, now, set(overflow_ids or []), foot,
+                              wrap=lambda html, slug: with_counter(with_share_meta(html, f"{rp.FOLDER}/{slug}/", root), token),
+                              spills=spills, say=log.info)
+        (out / "index.json").write_text(json.dumps(rp.index(rows), ensure_ascii=False, separators=(",", ":")))
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        shutil.rmtree(out, ignore_errors=True)
+        announce(f"river pages not written: {e}")
+        return []
+    log.info("river pages: %d written in %.1f s", len(rows), time.perf_counter() - t0)
+    return rows
+
+
+def every_spot_body(spots: list[dict], rivers: list[dict] | None = None) -> str:
+    """The page's <main>: the opening, the areas as a contents list, then each area's spots, then the river pages
+    (write_river_pages' rows), when there are any."""
     by: dict[str, list[dict]] = {}
     for s in spots:
         by.setdefault(str(s.get("area") or "").strip() or NO_AREA, []).append(s)
@@ -6204,13 +6266,18 @@ def every_spot_body(spots: list[dict]) -> str:
         out.append(f'<h2 id="{area_slug(a)}">{escape(a)}</h2>')
         out.append('<ul class="spots">' + "".join(f'<li><a href="spot/{escape(str(s["id"]))}/">{escape(str(s["name"]))}</a></li>'
                                                    for s in rows) + '</ul>')
+    if rivers:
+        out.append('<h2 id="rivers">Rivers</h2><p>A page for each river with a listed place: every storm overflow on it and up '
+                   'the streams that feed it, which spilled in the last 48 hours, and where that water may be.</p>')
+        out.append('<ul class="spots">' + "".join(f'<li><a href="river/{escape(r["slug"])}/">{escape(r["title"])}</a></li>'
+                                                   for r in sorted(rivers, key=lambda r: r["title"].casefold())) + '</ul>')
     out.append('<p>A spot missing? <a href="feedback.html?type=spot">Ask for it to be added</a>.</p>')
     return "\n".join(out)
 
 
-def write_every_spot(site: Path, spots: list[dict], root: str, token: str | None = None) -> None:
-    """spots.html, from the spots with a page of their own (write_pages passes the ones it wrote)."""
-    slots = {"mark": MARK, "body": every_spot_body(spots), "description": escape(EVERY_SPOT_DESCRIPTION)}
+def write_every_spot(site: Path, spots: list[dict], root: str, token: str | None = None, rivers: list[dict] | None = None) -> None:
+    """spots.html, from the spots with a page of their own (write_pages passes the ones it wrote) and the river pages."""
+    slots = {"mark": MARK, "body": every_spot_body(spots, rivers), "description": escape(EVERY_SPOT_DESCRIPTION)}
     page = EVERY_SPOT.read_text()
     missing = set(re.findall(r"\{\{(\w+)\}\}", page)) - slots.keys()
     if missing:
@@ -6324,7 +6391,7 @@ def write_site_pages(site: Path, results: list[dict], generated: pd.Timestamp, s
                        push_dates=bool(push and push.get("dates")), ask=ask is not None,
                        push_advice=bool(push and push.get("advice")), push_clears=bool(push and push.get("clears")),
                        actions=actions_url(), spot_cards=spot_cards, cards_v=generated.strftime("%Y%m%d%H%M"),
-                       overflows=_overflows(), generated=generated)
+                       overflows=_overflows(), generated=generated, rivers=True)
 
 
 # A page-only build (docs/PAGE-ONLY-BUILDS-2026-11.md). A push to main that changes only what the pages are made from

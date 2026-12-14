@@ -7309,6 +7309,177 @@ car parks now carry their `capacity:disabled`, which the morning cut did not kee
 
 Not checked: Safari, a screen reader, a full build of all 906 water pages (the tile code is unchanged and tested).
 
+## River pages, a draft (14 December 2026)
+
+Ethan asked on 14 December for the next large piece of work. Pages for every inland swim spot came first, but
+OpenStreetMap holds only about 181 natural-water swim places in Great Britain, about 50 of them in England away from
+the listed places, so on "Yes, river pages" this was built instead: one page per river, from its top to where it
+ends. Twenty rivers that have listed places were built as samples (22 pages: two Avons and two Wyes). The samples
+were not published. The site build now writes the pages ("In the build", below), so they go live when that PR is
+merged, which is Ethan's call.
+
+What a page holds, at `river/<slug>/`, written by `scripts/make_river_pages.py` with `src/dipcast/river_pages.py`:
+
+- **Four tiles, each a figure** (**already decided**: "every tile leads with a figure", 9 December; the tile itself is
+  water.html's, "A beach's page as tiles", 11 December). Spilling now; spilled in the last 48 hours; storm overflows
+  (on the river itself and up the streams that feed it); no current reading.
+- **Down the river** (**new**). The river drawn as one line from the top down, to scale in km: listed places on the
+  right with today's level word, overflows that spilled on the left, small dots for the rest, the named streams with
+  at least 15 km of network above them, and the brick band where spill water may be now. A phone gets a second
+  drawing with the line at the left and every label to its right, because the wide one scaled to 375 px had 6 px text.
+  A label goes only where there is room within two slots of its point; the list below names every spill.
+- **Overflows that spilled in the last 48 hours** (**new**), discharging first, each with when it stopped, where it is
+  (on the river, or on a stream and how far up), its company, and where its water may be. Ten show; the rest fold.
+- **Places on the river**, each with its level for the days the forecast covers (**already decided**: a level word
+  carries "risk"; "low risk is the forecast for sewage pollution, not a safety check").
+
+How a river is found (**new**, all in `river_pages.py`):
+
+- **The network's own river.** Links carrying the same name that touch, from a listed place's nearest link of that
+  name within 1.5 km. A reach named otherwise for up to 6 km (a pool, "Tough Bank Deep" on the Wharfe; a cut) is
+  bridged when the name starts again. The main stem runs from the mouth up, taking at each fork the arm with the most
+  network above it. A river of the same name elsewhere is never joined in.
+- **Welsh names.** OS Open Rivers names the Wye and the Severn in Welsh first ("Afon Gwy", "Afon Hafren") with the
+  English as the alternative. The English name is used and the Welsh shown in the dateline.
+- **Side channels.** A braided river carries its name on a parallel channel too (the Hampshire Avon at Fordingbridge).
+  A group whose places all lie within 1.5 km of a longer group's main stem is that river.
+- **Two rivers, one name.** The samples use a hand list (Hampshire and Bristol Avon, Derbyshire Wye). All rivers
+  would need a rule, for instance the county of the river's end from OS Open Names. Not built.
+- **The end.** "Meets the River Ouse" when the next water also comes in from above; "Then Woolwich Reach" when the
+  channel only takes another name; "Reaches the sea" at a sea outlet or a tidal end with no name below.
+
+Which overflows, and what they show:
+
+- **On the river and up its streams within 60 km** (**already decided**: `config.MAX_UPSTREAM_KM`, the distance a
+  place's forecast traces). Each overflow from the build's own table (its link and place on it, network
+  `b5724303`) is walked down the network; it counts if its water reaches the main stem within 60 km.
+- **Live state as an overflow's page reads it** (**already decided**: `overflow_record.live_said`). Discharging only
+  when the feed is live and says so. Offline, out-of-date and no-feed overflows are counted under "No current
+  reading", never as quiet (**already decided**: missing data is not a negative).
+- **Where spill water may be** (**already decided**: the spill map's arithmetic and words, docs/PLUME-MAP-2026-10.md).
+  0.2 m/s and a 72-hour T90, "A model estimate of where water from reported spills may be, not a measurement of
+  pollution." The colours are the map's: brick for discharging, grey for quiet, a dashed ring for no reading. A
+  stopped spill is a brick ring (**new**).
+
+Not the same as "A river from the top down" (8 December), which is a tile on a place's page listing the river's other
+places below it. That stays as it is.
+
+**The samples**, from the live build of 23:11 UTC on 13 December: 3,628 overflow entries across the 22 pages (an
+overflow on two rivers counts on both), 13 discharging, 220 stopped within 48 hours, 208 with no current reading.
+The Ribble had 95 stopped within 48 hours, after rain on the evening of 12 December. United Utilities' end times
+spread over Saturday evening, no more than 8 at any one minute, so the figure is the feed's and not a default time.
+The Wye has 56 of 96 with no reading: Dŵr Cymru's overflows are not in a live feed.
+
+**Checked.** On the Wharfe page, every overflow whose receiving water the companies name as the Wharfe and that
+spilled in the last 48 hours is listed (7 of 7); the page lists 2 more, Draughton and Beamsley, which reach the Wharfe
+by Ings Beck and Kex Beck. The network and overflow table were read from a scratch `DIPCAST_ROOT`; their SHA-256
+fingerprints were the same before and after. Seen at 1440 and 375 px in Chrome.
+
+**Not done.**
+
+- Water still on a stream shows on the stem only once it reaches it; the list says "may reach the river in about 3
+  hours".
+- No forecast between places. The five days are the listed places' own. The tap-any-river forecast (anypoint.js) could
+  give points between them; not used here.
+- No structured data; Safari and a screen reader not tried.
+
+**Every spill in the window** (later on 14 December, on Ethan's "All spills in the band"). The band and the list now
+show every spill of the last 48 hours, not each overflow's latest event:
+
+- **The spills are the catchment replay's** (**already decided**: `replay.spill_intervals`, from the poll history
+  `live_history.parquet`, the latest poll and the poll log, which the site build keeps in the `state` release). The
+  river pages call the same code. Each spill is released as the spill map releases it (**already decided**:
+  `plumeReleases` in plume.js): solid where the feed reported it discharging, dashed from the last poll that saw it
+  to the stop the feed gave, where the feed gave no exact end. The key names the dashed line only on a page that has
+  one (**new**).
+- **One rule differs from the replay's** (**new**). The replay keeps a spill the feed never closed, with no stop at
+  all, as last known now, so it stays in every window. In the 08:11 build of 14 December that was 34 spills at 23
+  live overflows last seen discharging before the window: Southern Water's SWS00699 was last seen discharging on 21
+  September, Wessex Water's WXW00007 in early October. On a river page such a spill counts from the last poll that
+  saw it discharging, and its dashed part ends at the first sign in the feed that it had stopped: the stop the feed
+  gave, the overflow's next reported spill, or a poll that found it not discharging (`close_spills`). The spill map
+  still uses the replay's rule. That it draws these old spills as dashed water on a spot's page is read from the code,
+  not checked on a live page.
+- **The list counts the spills** (**new**): "Spilled 8 times in the last 48 hours. The last stopped at 23:26 on
+  Sunday after less than an hour." A discharging overflow says how often it spilled before. Where older water is on
+  the river but the latest spill's is still on its stream, the line adds "Water from its latest spill may reach the
+  river in about 7 hours". Water modelled past the end of the river is said, not left out (18 overflows in the
+  samples).
+
+**Rebuilt** from the live build of 08:11 UTC on 14 December and the `state` release of the same poll (08:06):
+3,628 overflow entries, 11 discharging, 259 stopped within 48 hours, 213 with no current reading. 337 spills drawn;
+39 overflows had two or more (Ravenstonedale on the Eden had 8); 31 stretches are dashed. Every one of the 40
+overflow rows in five live replay files (Burnsall, Bolton Abbey, Brungerley, Lazonby, Crook o' Lune) has the same
+spills, start to end, as the river pages' code gives. The network and overflow table fingerprints were unchanged;
+seen at 1440 and 375 px.
+
+**In the build** (later on 14 December, on Ethan's "Wire into the build"):
+
+- **Written by the site build** (**new**): `build_site.write_river_pages`, in a full build and a page-only build
+  alike, from what the build already has: `data/spots-lite.json` (the places' levels, by levels.js in Node,
+  `src/dipcast/river_page_levels.cjs`, under src/ so that site.yml's push paths rebuild the site when it changes),
+  `data/overflows.geojson` (each overflow's live state), the network and overflow
+  table the forecast loaded, and the poll history in the state. It makes no request. Without the poll history only
+  each overflow's latest spill is drawn, and the build log says so. On any failure no river page is written, the log
+  says why, and the site publishes without them, as the ratings and cards pages do. `scripts/make_river_pages.py` is
+  now a thin wrapper over the same code, for a preview from a live build's files.
+- **Every river with a listed place, in England and Wales** (**new**). Places in the Scotland trial are left out, and
+  so are Scottish Water's overflows: the build's overflow table holds them only with the trial on, and the poll
+  history has none of their rows (checked in the `state` release of 08:06 on 14 December: nine English companies,
+  no Scottish Water, while the build's overflows.geojson had 1,272 live Scottish Water rows). In that build this is 48
+  pages; the six rivers whose places are all in the trial (the Almond, Tummel, Tweed, Garry, Spey and Aberdeenshire
+  Dee) have none. A river that loses its last listed place loses its page.
+- **The site's head** (**already decided**: the one header and phone bar of every prose page, `with_share_meta` and
+  `with_phone_nav`). The page's own canonical link is dropped for the build's, with share tags and the page-view
+  counter.
+- **In the sitemap** (**already decided**: overflow and water pages are listed there).
+- **Linked from a river place's Upstream section** (**new**): "The whole River Wharfe: every storm overflow on it and
+  the streams that feed it, which spilled in the last 48 hours, and where that water may be now." It sits after the
+  line or map and before the note on live readings. The pages are written before the place pages are drawn, so the
+  link is in the built HTML for a reader or crawler without scripts. In the browser `river/index.json` (place id to
+  river page) is asked for once, with the place's own files, and only for a river place.
+- **Listed on spots.html** (**new**) under a "Rivers" heading after the areas, as plain links.
+
+**Cost.** On this Mac, with the network already loaded: 15.3 s for the 48 pages, 1.12 GB peak for the whole process.
+Both builds load the network already (the overflow table needs it). The network and overflow table fingerprints were
+unchanged after the run.
+
+## Posts on the Page on their own (14 December 2026, off)
+
+A post for the SwimSignal Facebook Page, chosen and written by code from one forecast issue, at most one a day, so
+the Page says something when a region's forecast changes without anyone writing it. Off until Ethan stores a Page
+token and sets `DIPCAST_AUTOPOST` (`docs/AUTOPOST.md`). Code: `src/dipcast/autopost.py`, `scripts/autopost.py`.
+
+- **The picture** (**already decided** by Ethan on 13 December for the group posts, `swimsignal-private/outreach/
+  posts-2026-12-14/build/make.py`: "the real photo just makes the post look more real"). The place's photo over a
+  white panel: its name, the river or the rest of its name, one level line in its level's colour, one sentence, the
+  five days as bars, the address with the mark, the photo's credit. Where there is no photo, the big-figure card on
+  the pale ground. No dark backgrounds, no maps, no screenshots.
+- **Type and colour** (**already decided**: "App look redesign", 8 December; `site/preview/app.css`, the level marks
+  `--low` to `--veryhigh` and the words `--k-low` to `--k-veryhigh`). Figtree, drawn with Pillow from the site's own
+  font file.
+- **No text under 28 px** (**already decided**: "Cards to share", 11 October). The photo credit keeps it too, on its
+  own line under the address. The 13 December group pictures put it at 19 px beside the address; that is not carried.
+- **The overflow credit on a picture that counts overflows running** (**already decided**: "Cards to share", the storm
+  card).
+- **Level words carry "risk"; never "safe", "clean" or "all clear"** (**already decided**: "Words"). A check refuses
+  a caption that breaks it, and the post is not made.
+- **"Back to low risk" with "if nothing new spills"** (**already decided**: the "Right now" tile's clearSentence, and
+  "Back to low risk, asked for", 11 November). Said only where every forecast day from then on is low too, so the
+  caption and the five bars cannot disagree (**new**).
+- **The caption** (**new** for the Page; it follows Ethan's rules for group posts, 12 November and 13 December). The
+  useful fact first, since three lines show before "See more". Then the detail, a line naming other places, the link
+  to the place's page with one caveat, and a question about the reader. No name, no sign-off, no "free site called
+  SwimSignal" template. 61 to 94 words in the dry run.
+- **Never the same sentence twice in 90 days** (**new**). Each sentence has several wordings; a post with a needed
+  sentence that has run out of wordings is held, not repeated.
+- **Scotland left out** (**new**) while its forecast is a trial: the pages say so, a post in a Page's feed would not.
+- **When** (**new**). From the first issue between 17:00 and 22:00 UK time, since Ethan's own posts went out between
+  7 and 8.30pm. A region at most every 2 days, a place pictured at most every 7.
+
+**Checked:** a dry run over the issued history of 1 to 14 December (8 posts; pictures looked at for Crook o' Lune,
+Dartington Pontoon and Coniston Water), and `tests/test_autopost.py`. **Not checked:** a real post, how Facebook
+crops the 1080 x 1350 picture in the feed, and whether readers find a post from code worth following.
 
 ## A spill the feed never closed, on the spill map (14 December 2026)
 

@@ -8,7 +8,7 @@
 'use strict';
 const P = window.PV, app = document.getElementById('app'), saidEl = document.getElementById('said');
 const { esc, capFirst, num } = P;
-let DATA = null, HERO = {}, FIGS = null, PLACES = null, POSTCODES = null, WATERS = null, here = null, hereNote = '', route = null;
+let DATA = null, HERO = {}, FIGS = null, PLACES = null, POSTCODES = null, WATERS = null, RIVERS = null, here = null, hereNote = '', route = null;
 let miles = 20, upView = 'line', mapPick = null, PLAN = null, planPreview = false, planOff = null, planNew = false, planFresh = false, planSeen = null, planTyped = null, listForm = null, alertsOn = null, alertsSaid = '', alertsRefused = 0;
 const expanded = new Set(), LINE_FIRST = 6;   // the places whose line upstream is shown whole
 // A phone's shorter page (4 December 2026): at 390 px a place's page had a median height of 6,808 px over the 141
@@ -1249,11 +1249,17 @@ function mountPlume(s) {
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '100% 0px' });
   io.observe(el);
 }
+// The place's river page, when the build wrote one (river/index.json; docs/DESIGN.md, "River pages"): the whole river,
+// where the line above is only what is upstream of here.
+function riverLink(s) {
+  const r = s.kind === 'river' && RIVERS && RIVERS[s.id];
+  return r ? `<p class="meta river-page"><a href="river/${encodeURIComponent(r[0])}/">The whole ${esc(r[1])}</a>: every storm overflow on it and the streams that feed it, which spilled in the last 48 hours, and where that water may be now.</p>` : '';
+}
 function upstreamHtml(s, day) {
   const got = details.get(s.id), head = '<h2 id="upstream-h">Upstream</h2>';
   if (!daily(s)) return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}<p class="sec-lede">${isolated(s) ? 'No river or beck is drawn into this lake, so no monitored overflow can be traced to it.' : 'The trace found no monitored storm overflow on the river network upstream of here.'}</p>
     <ol class="line"><li class="stop is-here"><span class="km"></span><span class="node" aria-hidden="true"></span><span class="stop-body"><b>${esc(s.name)}</b><span class="st">This place.</span></span></li>
-    <li class="stop is-end" style="margin-top:28px"><span class="km"></span><span class="node" aria-hidden="true"></span><span class="stop-body"><span class="st">Nothing monitored upstream within ${(s.assumptions || {}).max_upstream_km ?? 60} km. Unmonitored outfalls and runoff are not traced.</span></span></li></ol></section>`;
+    <li class="stop is-end" style="margin-top:28px"><span class="km"></span><span class="node" aria-hidden="true"></span><span class="stop-body"><span class="st">Nothing monitored upstream within ${(s.assumptions || {}).max_upstream_km ?? 60} km. Unmonitored outfalls and runoff are not traced.</span></span></li></ol>${riverLink(s)}</section>`;
   if (got === undefined) return `<section class="upstream loading" id="upstream" aria-labelledby="upstream-h">${head}<p class="meta">Reading the overflows upstream…</p></section>`;
   const L = P.riverLine(s, got && got.up, got && got.detail, DATA.spots, now(), day);
   // Neither file read (offline, or a failed request): the line would hold only other listed places and say "0 monitored
@@ -1281,7 +1287,7 @@ function upstreamHtml(s, day) {
   const note = `<p class="meta">A monitor reports when an overflow spills, not how much or what is in it. Live readings are from the last poll${P.pollAt(DATA) ? ` (${esc(P.pollAt(DATA))})` : ''}, whichever day is shown.</p>`;
   if (upView === 'map') return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}${lede}
     <div class="map-slot place-map" id="up-map"><p class="meta map-wait">Reading the map…</p></div>
-    ${key}<p class="meta">${TOUCH ? 'Tap' : 'Click'} an overflow for its name and what it is doing. Each one is listed under As a line, with its distance upstream.</p>${below}${note}</section>`;
+    ${key}<p class="meta">${TOUCH ? 'Tap' : 'Click'} an overflow for its name and what it is doing. Each one is listed under As a line, with its distance upstream.</p>${below}${riverLink(s)}${note}</section>`;
   return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}${lede}
     <ol class="line" aria-label="The water upstream of here, nearest first">
       <li class="stop is-here"><span class="km"></span><span class="node" aria-hidden="true"></span><span class="stop-body"><b>${esc(s.name)}</b><span class="st">This place. Each step down the line is further upstream.</span></span></li>
@@ -1292,6 +1298,7 @@ function upstreamHtml(s, day) {
     </ol>
     ${key}
     ${below}
+    ${riverLink(s)}
     ${note}</section>`;
 }
 // The place's map: the water the forecast traced upstream (data/spot/<id>-trace.json, asked for when the map is first
@@ -1924,7 +1931,9 @@ async function loadDetail(id) {
   const s = spotOf(id); if (!s) return;
   details.set(id, undefined);
   const get = p => loadJson(p).catch(() => null);
-  const [detail, up] = await Promise.all([s.detail_file ? get(`data/${s.detail_file}`) : null, daily(s) ? get(`data/upstream/${encodeURIComponent(id)}.json`) : null]);
+  // The river pages' index (river/index.json, build_site.write_river_pages), once, for a river place's link to its river.
+  const rivers = s.kind === 'river' && !RIVERS ? get('river/index.json').then(d => { if (d && d.places) RIVERS = d.places; }) : null;
+  const [detail, up] = await Promise.all([s.detail_file ? get(`data/${s.detail_file}`) : null, daily(s) ? get(`data/upstream/${encodeURIComponent(id)}.json`) : null, rivers]);
   details.set(id, { detail, up: up && Array.isArray(up.overflows) ? up.overflows : null });
   if (route && route.id === id) draw();
 }
@@ -2111,7 +2120,7 @@ window.addEventListener('popstate', () => { const at = leftAt.get(location.pathn
 // answer before this script runs, and for a reader or a crawler without scripts. files: the place's own file and
 // its overflows upstream, which the page would otherwise fetch.
 window.PVBuilt = {
-  load(data, hero, figs) { DATA = P.prepare(data, now()); HERO = hero || {}; FIGS = figs || null; },
+  load(data, hero, figs, rivers) { DATA = P.prepare(data, now()); HERO = hero || {}; FIGS = figs || null; RIVERS = rivers || null; },
   home(over) { route = { screen: 'find', view: '', day: null, q: '', area: '', ...over }; return homeHtml(); },
   // Plan's results for a plan (the tests': tests/site_preview_days_near_plan_area.test.cjs); the build does not call it.
   plan(p) { PLAN = { ...PLAN_DEFAULT, ...p }; route = { screen: 'find', view: 'plan', day: PLAN.day, q: '', area: '' }; return planResultsHtml(); },
