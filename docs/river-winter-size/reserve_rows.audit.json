@@ -1,0 +1,31 @@
+{
+ "rows": 2561,
+ "unparsed_results": 0,
+ "same_point_and_time": {
+  "groups_equal": 0,
+  "groups_unequal": 0,
+  "rows_dropped": 0
+ },
+ "times_not_placeable": 1,
+ "samples_in": 2560,
+ "rows_out": 2560,
+ "sites_out": 41,
+ "drops": {
+  "no_upstream": 0,
+  "no_site_rain": 0,
+  "rain_window": 0,
+  "exposure_missing": 0
+ },
+ "rain_cache": "<scratch>/cache (clones of the ERA5-Land cell files for 93 cells, 2012-22)",
+ "rows_in": 2561,
+ "rows_built": 2560,
+ "rows_by_winter": {
+  "2013": 909,
+  "2015": 947,
+  "2017": 262,
+  "2019": 256,
+  "2021": 90,
+  "2023": 96
+ },
+ "systems": 20
+}
