@@ -1431,6 +1431,13 @@
    "branch": "research/water-temp-offset-age",
    "branch_exists": true,
    "date": "2026-12-11"
+  },
+  "953": {
+   "n": 953,
+   "state": "open",
+   "branch": "claude/live-forecast-4b82dc",
+   "branch_exists": true,
+   "date": "2026-12-14"
   }
  },
  "entries": [
@@ -2260,7 +2267,8 @@
     262,
     639,
     800,
-    859
+    859,
+    953
    ]
   },
   {

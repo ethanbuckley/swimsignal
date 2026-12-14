@@ -54,7 +54,7 @@ sanity check ("every fallback row's `p_status` equals its `p_cal`") fails: mean 
 (11,779, all at leads 2 to 4) exactly its `p_cal_single`, none other. The read as written would stop. `check()` was run
 on those days for its sanity flags only; no score or condition was printed or read.
 
-**The fix.** From PR #(this PR)'s merge the shadow is computed after the ensemble switch
+**The fix.** From PR #953's merge the shadow is computed after the ensemble switch
 (`docs/LIVE-FORECAST-2026-12.md`), so new rows fall back to `p_cal`. For rows logged before the merge, the read applies
 `published_fallback` (`scripts/live_status_shadow_check.py`) before `check()`: an unknown row whose `p_status` is
 exactly its `p_cal_single` takes its `p_cal`. Any other mismatch is left, and the sanity check stops the read as
