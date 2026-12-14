@@ -7444,3 +7444,40 @@ seen at 1440 and 375 px.
 **Cost.** On this Mac, with the network already loaded: 15.3 s for the 48 pages, 1.12 GB peak for the whole process.
 Both builds load the network already (the overflow table needs it). The network and overflow table fingerprints were
 unchanged after the run.
+
+## Samples here by river groups (14 December 2026)
+
+River-testing groups publish E. coli and enterococci counts where people swim. A listed place whose water a group has
+sampled now shows those results in a tile of its own. The format is `docs/GROUP-SAMPLES-CONTRACT-v1.md`; the code is
+`src/dipcast/group_samples.py` (build) and `groupsHtml` in `preview/app.js` (page). Marked:
+
+- **The tile, "Samples here by river groups"** (**new**). After the record and the Research Lab tile, before The place.
+  Only where a group's point is matched to the place: no tile elsewhere, as for lab results an organisation sent
+  (**already decided**, `measured.js`: "a tile saying so on every page would be noise"). A point tapped on the map has
+  none.
+- **Its face leads with a figure** (**already decided**: "Every tile leads with a figure", 9 December): the latest
+  count with its date and year, "E. coli at the latest sample, 20 Aug 2026 / 350 per 100 ml", then who, how many, how
+  many over 900, and "Past samples, not today's water."
+- **No level colour** (**already decided** three times: "History takes no level's colour", the record's port, 24
+  November; "Brand ink only", a bathing water's samples, 4 December; `measured.js`, "a count is not one"). An E. coli
+  count over 900 is said in a column, "Yes", "No" or "Not known" (a limit that does not settle it), as the Wessex page
+  does (**already decided**, 13 November). A test refuses level classes and level words inside the tile and sheet.
+- **The 900 line in `measured.js`'s words** (**already decided**, lab results an organisation sent): the threshold in
+  the inland "sufficient" rating, worked out over four seasons, not a pass or fail for one sample.
+- **Not a 30-day window** (**new**; `measured.js`'s 30 days stay for its own tile). A group's results are a record of
+  the place, mostly seasonal and published in batches, so the latest ten occasions show whatever their age, each with
+  its full date, and the tile and the sheet both say they are past samples. With 30 days, most of these tiles would be
+  empty all winter.
+- **The group credited and linked** (**new**): its name as the heading, linked to where it publishes; the credit in
+  its words and the licence once under the table, with "The group's own results" linking the result page where one is
+  given.
+- **How it was tested, in words** (**new**): "Tested by a laboratory" with the lab and method, or "Counted by the group
+  with a field test kit, not by a laboratory" with the kit. A kit count is never called a lab result.
+- **Where, in words** (**new**): "Taken at Old Bridge, 120 m in a straight line from where this place is marked, on the
+  River Wharfe." A point belongs to a place only on the same named river and within 1 km of its pin; points further
+  away are kept for the river pages, not shown on a place.
+- **What it never says**: verified, safe, a pass, or that it changes the forecast. "SwimSignal did not take or check
+  the samples, and they do not change the forecast" is `measured.js`'s sentence (**already decided**).
+
+**Checked:** `tests/site_preview_group_samples.test.cjs` (prerendered face and sheet, no tile without data, no level
+class or word) and `tests/test_group_samples.py`. **Not checked:** a real phone, a screen reader.
