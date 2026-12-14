@@ -175,4 +175,104 @@ unseen label set on the same route as the fitting labels, so it tells the label 
 
 ## Results
 
-Not yet run.
+## The read, 14 December 2026: C1 passes, C2 fails
+
+Everything above the line is as pushed in `99acaaea` (14 Dec 2026, 12:12 UTC). The scored file and the forecast log
+were downloaded at 12:13 UTC, after the push, and `score.py` ran once. Its output is
+[`OWN-RECORD-2026-12-read.json`](OWN-RECORD-2026-12-read.json), byte for byte.
+
+**C1 (own record, company level taken out) passes both conditions.** Eight companies pooled, Brier 0.03585 against
+the issued forecast's 0.03625: **−0.00040 (−1.1%), interval −0.00086 to −0.00009**. No company is clearly worse. The
+point gain is just over the 1% line in "What follows", but the interval runs from about 0.25% to 2.4%, so a gain under
+1% is not ruled out.
+
+**C2 (own record and neighbours) fails condition B.** Pooled it is also shown better (−0.00032, −0.9%, interval
+−0.00075 to −0.00005), but its Brier is more than 1% above current's at Northumbrian (+1.1%) and Thames (+2.0%). Both
+intervals include zero, so this is the 1% allowance, not a clear loss.
+
+**The references say which part does the work.** The company's January to August level alone (R_company) is 11.3%
+worse than current (interval +0.00176 to +0.00701). Layer 2's own rule with prior mean 1 (R_pooled, the rule A8 and
+option B use) is 3.1% worse (+0.00015 to +0.00212). Both lie wholly above zero. So an offset fitted on these months
+helps only once the company's level is taken out.
+
+### How it ran
+
+- `scripts/own_record/score.py` from this branch at `99acaaea`, main checkout's `.venv`, `DIPCAST_ROOT`,
+  `DIPCAST_STATE` and `DIPCAST_CACHE` in scratch. 5 seconds.
+- **Scored file:** `https://swimsignal.co.uk/data/verification_live.csv`, last modified 14 Dec 2026 11:51 UTC,
+  20,939,995 bytes, SHA-256 `c4cd74f8cc76ef605828ece0cf992a4efd372647b3f94b47fb3f0f1acfdda39c`. Target days
+  29 Sep to 13 Dec 2026.
+- **Forecast log:** the `state` release's `dipcast.duckdb`, asset updated 14 Dec 2026 11:19 UTC, 677,392,384 bytes,
+  SHA-256 `81139bb2b792d33db9c1301416cd0e5a802447c15e1dd7d80d4059d5db1ce80c`. Opened read-only, for the stamps.
+- **Unchanged after the run:** both downloads, the offsets file (`adee2ce2…`), the 2026 zip, and in the main
+  checkout `spill_model.pkl`, `annual_returns.parquet` and the nine `ea_events_<company>.parquet` (SHA-256 before and
+  after, identical). The rain cache was only read; its file list hashed the same before and after.
+
+### Face checks
+
+- 245,382 window rows at nine companies; 29,753 United Utilities rows left out; none without a company.
+- Stamps at the eight companies: 207,121 rows `spill=808da63d`, 8,508 rows whose log entry has no `spill=` part
+  ("unstamped"). The unstamped rows were dropped, as the rule says (only `808da63d`). No row carried another model.
+- Lead maps: today's map matched 193,329 rows; B's map matched none; 13,792 rows (6.7%) were on issue days no map
+  matched, under the 10% stop, and were dropped from every arm.
+- With every offset 0 the transform rebuilt the published forecast to a mean absolute difference of 0.000034.
+- Scored: **193,329 rows, 8,664 spill rows, 1,208 overflows**, 1,157 of them with an offset (185,603 rows). 47 of the
+  75 target days have scored rows.
+
+### By company, all leads (Brier difference against the issued forecast; two-way 95% interval)
+
+| Company | Rows | Spill rows | Observed | Mean issued | Issued Brier | C1 | C2 | R_company | R_pooled |
+|---|---|---|---|---|---|---|---|---|---|
+| Anglian | 30,635 | 1,025 | 0.034 | 0.023 | 0.03137 | +0.1% (−0.00031 to +0.00043) | +1.0% (−0.00020 to +0.00110) | +7.1% | +2.9% |
+| Northumbrian | 3,011 | 187 | 0.062 | 0.036 | 0.04728 | +0.3% (−0.00141 to +0.00241) | +1.1% (−0.00117 to +0.00385) | −1.5% | −3.5% |
+| Severn Trent | 29,761 | 798 | 0.027 | 0.035 | 0.02411 | **−2.7%** (−0.00166 to −0.00007) | −3.4% (−0.00194 to −0.00014) | +17.2% | +0.6% |
+| South West | 5,335 | 906 | 0.170 | 0.132 | 0.10397 | −1.8% (−0.00555 to +0.00122) | −1.9% (−0.00594 to +0.00137) | −0.6% | −2.7% |
+| Southern | 14,678 | 1,123 | 0.077 | 0.065 | 0.05485 | **−1.8%** (−0.00250 to −0.00007) | −1.8% (−0.00252 to −0.00008) | +5.3% | −1.6% |
+| Thames | 37,280 | 1,108 | 0.030 | 0.051 | 0.02929 | +0.5% (−0.00026 to +0.00078) | +2.0% (−0.00009 to +0.00171) | +35.0% | +18.3% |
+| Wessex | 49,165 | 2,085 | 0.042 | 0.053 | 0.03161 | −0.7% (−0.00086 to +0.00010) | −0.5% (−0.00080 to +0.00019) | +7.6% | +2.6% |
+| Yorkshire | 23,464 | 1,432 | 0.061 | 0.053 | 0.05037 | **−2.5%** (−0.00269 to −0.00037) | −3.2% (−0.00338 to −0.00049) | +5.5% | −1.7% |
+| **Eight pooled** | 193,329 | 8,664 | 0.045 | 0.048 | 0.03625 | **−1.1%** (−0.00086 to −0.00009) | −0.9% (−0.00075 to −0.00005) | +11.3% (+0.00176 to +0.00701) | +3.1% (+0.00015 to +0.00212) |
+
+Every company has at least 50 spill rows, so condition B applied to all eight.
+
+**By lead, C1 against issued:** −1.3%, −1.3%, −1.3%, −0.9%, −0.8% at leads 0 to 4. Every lead's interval lies below
+zero (upper ends −0.00009 to −0.00005). C1 moves the mean forecast little: by company it changes by −0.004 to +0.001.
+It reorders overflows within a company; it does not fix a company's level. Where the issued level is off (Thames
+issues 0.051 against 0.030 observed, Northumbrian 0.036 against 0.062), C1 leaves it off.
+
+### What the window holds, and what that means
+
+- **One week carries half the spills.** Spill rows by ISO week of the target day: 170, 328, 619, **4,575**, 454, 88,
+  150, 1,080, 532, 288, 380. The week of 19 Oct holds 53%. The two-way bootstrap resamples weeks, so the interval
+  allows for this, but with 11 weeks it rests on few storms.
+- **Labels from polls.** Builds were sparse on some days (A8's read found 3 to 8 builds a day in mid-November), so 28
+  of 75 target days have no scored row. Missing days are not dry days; they are simply not scored.
+- **Seen elsewhere.** These days were already scored for other models (lead calibration B, D4, A8's first read). That
+  does not touch C1, which was fixed from January to August and frozen before this file was downloaded.
+
+### Verdict in the workflow's terms
+
+- **Established:** on 193,329 unseen overflow-days at eight companies, adding each overflow's January to August
+  record, with its company's level taken out, lowered the issued spill forecast's error by about 1% (0.25% to 2.4%),
+  at every lead, and made no company clearly worse. Severn Trent, Southern and Yorkshire gained on their own.
+- **Established:** the same record fitted as layer 2 fits it today (towards 1, so carrying the company's level)
+  made the forecast worse here, with the interval above zero. That is evidence for option B's condition 5 and for A8:
+  an offset fitted over a wet winter should not carry the company's level into another season.
+- **Not shown:** that neighbours add anything (C2 is no better than C1 and slightly worse at two companies).
+- **Not shown:** that the gain holds in other seasons, on the EA's labels, or in a dry autumn. Read 2 covers labels.
+
+### What follows (as stated, plus one change of date)
+
+The point gain is at least 1%, so the stated next deliverable is **a separate PR that puts C1's offsets behind a
+switch, off by default**, limited to the companies the read supports, with rollback; switching on is Ethan's call.
+Given the interval reaches down to 0.25%, I'd keep that PR small and say plainly in it that the gain could be under
+1%. It is not built here: this PR changes nothing in the build.
+
+**Read 2 can start earlier than stated.** On 14 Dec the EA's catalogue (`ckan.publishing.service.gov.uk`
+`package_show`, checked) lists "2026 Year to Sept Start-Stop Data.zip", added 20 Nov 2026. So September 2026 EA
+labels exist now. Scoring C1 on them, as Read 2 states but for September alone, needs September ERA5-Land rain for
+about 1,440 cells (one archive call each, sized and approved first) and a short dated amendment naming September as
+Read 2's first part. October to December follow with the full-year file.
+
+**For option B and A8.** Both are still open. Neither is changed. A8's extended read (due on or after 9 Dec) has not
+been run; R_pooled's result here is not a substitute for it.
