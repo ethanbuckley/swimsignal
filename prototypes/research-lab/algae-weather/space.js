@@ -6,6 +6,7 @@
   const $ = id => document.getElementById(id), esc = LAB.esc;
   const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   let S = null;
+  const WANT = new URLSearchParams(location.hash.slice(1)).get('space');   // read now: section 2 rewrites the hash on load
 
   const line = w => w.image === null
     ? 'No clear satellite image this week.'
@@ -31,7 +32,9 @@
       + `<span class="sp-cell" aria-hidden="true"></span><span class="sp-day">${esc(day(w.week_to))}</span>`
       + `<span class="sr">${esc(`Week to ${day(w.week_to)}: ${line(w)}`)}</span></li>`).join('');
     $('space-list').innerHTML = `<ul>${p.weeks.map(w => `<li><b>Week to ${esc(day(w.week_to))}.</b> ${esc(line(w))}</li>`).join('')}</ul>`;
-    history.replaceState(null, '', location.hash.includes('lake=') ? location.hash : `#space=${encodeURIComponent(p.id)}`);
+    const h = new URLSearchParams(location.hash.slice(1));   // keep section 2's lake and season
+    h.set('space', p.id);
+    history.replaceState(null, '', `#${h}`);
   }
 
   function test() {
@@ -55,8 +58,7 @@
     S = d;
     $('space-place').innerHTML = S.places.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('');
     $('space-place').onchange = e => show(+e.target.value);
-    const want = new URLSearchParams(location.hash.slice(1)).get('space');
-    const i = S.places.findIndex(p => p.id === want);
+    const i = S.places.findIndex(p => p.id === WANT);
     show(i < 0 ? 0 : i);
     test();
     $('space-credit').textContent = S.credit;

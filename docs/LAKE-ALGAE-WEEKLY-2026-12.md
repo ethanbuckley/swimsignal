@@ -284,3 +284,28 @@ is chlorophyll, not blue-green algae and not toxins.
 - **Monitoring in 2027:** the frozen candidate runs at the 38 points and 14 bathing waters; if precision on 2027 pairs
   falls below 0.50, the line comes off the Lab. Because of the Broads, the 2027 read also reports precision outside the
   Broads, as description.
+
+## The Lab line
+
+Built 14 December 2026, after the read; not part of the test. Research Lab exhibit 9, section 3 (DESIGN.md, "Algae
+from space, week by week"), from `prototypes/research-lab/algae-weather/space.json`, made by
+`scripts/lake_algae_weekly.py season-items`, `season-scl`, `season-bands` and `lab`.
+
+- **Places:** the 28 listed lake places on a WFD lake that passes the size cut. Masks: #377's cached cores at the 11
+  lake bathing waters; at the other 17, #377's rule on the 2026 season's SCL stack alone (one season, not seven).
+- **Weeks:** each Sunday from 3 May to 27 September 2026 (22), with the frozen candidate's rule.
+- **Fetch:** 17 searches (29 MB), 4,292 SCL requests (62 MB), 1,818 band requests (1,013,255,805 bytes, 966 MiB),
+  inside the caps written in the script (200 / 300 MB, 8,000 / 200 MB, 5,000 / 2.5 GiB). Bands are read newest first
+  within each week and stop at the first unmarked reading, in 5 rounds. Read-only fingerprint unchanged.
+- **What it shows:** 23 of the 28 places have readings; 506 place-weeks; 251 with a clear image, 255 with none; **12
+  "algae likely"**: Frensham Great Pond 7 (every image from 9 July to 22 September), and one each at Crummock Water,
+  Bassenthwaite Lake, Rydal Water, Derwent Water (Calfclose Bay) and Hatchmere.
+- **No reading at 5 places:** Ullswater at Glenridding and at Pooley Bridge, Buttermere, Semerwater and Elter Water.
+  The image rule reads open water within 300 m of the place's map point; these points sit up to 600 m from the water,
+  or the water there is narrow. The page says so for each.
+- **Frensham, description only:** the EA's harmful-algae incident there opened on 19 June 2026 (#385). The line's
+  first "likely" is the image of 9 July; the images of 19 and 24 June were under the threshold. A seen 2026 case,
+  not evidence for the test.
+- **Checked** in a local preview (Chrome, 1,440 and 375 px): Frensham opened from `#space=`, both sections keep their
+  own hash keys, no sideways scroll on the phone, no console error from these files (the two 404s are `refresh.json`
+  and `places.json`, which only a site build writes). **Not checked:** a full site build, Safari, a screen reader.

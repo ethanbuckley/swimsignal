@@ -82,3 +82,20 @@ def test_measures_and_lift():
     m = W.measures(p)
     assert m["pairs"] == 4 and m["flagged"] == 2 and m["positive"] == 2
     assert m["base_rate"] == 0.5 and m["precision"] == 0.5 and m["lift"] == 0.0 and m["sensitivity"] == 0.5
+
+
+def test_lab_file_says_missing_as_missing_and_never_clear():
+    d = json.loads((ROOT / "prototypes" / "research-lab" / "algae-weather" / "space.json").read_text())
+    assert d["candidate"]["code"] == W.CANDIDATE_CODE_SHA and d["candidate"]["params"] == W.CANDIDATE_PARAMS_SHA
+    for p in d["places"]:
+        assert p["weeks"] or p["why"]
+        for w in p["weeks"]:
+            assert (w["image"] is None) == (w["likely"] is None) == (w["ndci"] is None)
+            if w["image"] is not None:
+                assert w["image"] <= w["week_to"] and (date.fromisoformat(w["week_to"]) - date.fromisoformat(w["image"])).days <= 6
+                t = C.load()["threshold_ndci"]   # ndci is rounded to 3 places: skip the rounding band
+                if abs(w["ndci"] - t) > 0.0006:
+                    assert w["likely"] == (w["ndci"] > t)
+    js = (ROOT / "prototypes" / "research-lab" / "algae-weather" / "space.js").read_text().lower()
+    for word in ("safe", "clear of algae", "no algae", "algae-free"):
+        assert word not in js

@@ -759,7 +759,8 @@ def lab(out: Path) -> None:
         geom = season_geometry(out, p)
         if not any(g["passes"] for g in geom.values()):
             places.append({"id": p["id"], "name": p["name"], "lake": p["wfd_name"], "weeks": [],
-                           "why": "too little open water away from the shore near this place for 20 m pixels"})
+                           "why": ("no reading here: the image rule reads open water within 300 m of the place's map point, "
+                                  "and here too little of it lies a pixel clear of the shore")})
             continue
         sc = [_season_values(out, p, geom, r) for r in season_scenes(out, p, geom)]
         weeks = []

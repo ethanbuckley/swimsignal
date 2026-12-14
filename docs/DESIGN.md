@@ -7444,3 +7444,39 @@ seen at 1440 and 375 px.
 **Cost.** On this Mac, with the network already loaded: 15.3 s for the 48 pages, 1.12 GB peak for the whole process.
 Both builds load the network already (the overflow table needs it). The network and overflow table fingerprints were
 unchanged after the run.
+
+## Algae from space, week by week, on Research Lab exhibit 9 (14 December 2026)
+
+The weekly "algae likely" line passed its frozen-model backtest on 2018-19 (`docs/LAKE-ALGAE-WEEKLY-2026-12.md`, PR
+#952). Its pre-stated next step was the Research Lab first and a place-page line only as a proposal. This is that.
+
+- **Where: a new section 3 of exhibit 9, "Algae from space, week by week"** (**new**). Exhibit 9 is already the Lab's
+  algae exhibit; a new exhibit would add an eleventh link to a bar that already runs past the frame at 1,440 px (the
+  open item in "The Research Lab, and its manner"). Sections 3 to 6 become 4 to 7. The section opens by saying it asks
+  a different question from the weather model above it.
+- **What it shows: one cell a week of the 2026 summer** (Sundays 3 May to 27 September), at the 28 listed lake places
+  on a WFD lake that passes the size cut (**new**). The three places off WFD lakes that #377's image rule passes
+  (Colwick, Cotswold Country Park, the Serpentine) are left out: the test's transfer check covers WFD lakes only.
+- **Three states, and never a fourth** (**new** wording; the rule that missing imagery is not a negative is
+  **already decided**, AGENTS.md and contract 1.1):
+  - "Satellite image of 6 Jun: algae is likely here. The water looked green from space." A filled cell in the brand
+    colour, as exhibit 9's "algae seen".
+  - "Satellite image of 6 Jun: no call. The water was not green enough from space to say algae is likely. That does not
+    mean there is none." An outlined cell. It is not drawn pale or green, so it cannot read as "clear".
+  - "No clear satellite image this week." The Lab's hatched gap (`--gap`, **already decided**).
+- **A plain list behind a fold**, "The weeks as sentences", says each week in words; each cell also carries its
+  sentence for a screen reader and as a tooltip (**new**).
+- **The test, in words, from space.json**: how it was fixed, 22 right of 25 calls, 22 of 52 high-chlorophyll weeks
+  caught, 19 of the 25 calls at the Norfolk Broads, and that deep lakes such as the Lake District's had 5 high weeks
+  in the test. The Lake District places are most of the list, so this is said on the page, not only in the record
+  (**new**). Then what it cannot tell: chlorophyll, not blue-green algae or toxins; open water, not the shore; a gap is
+  missing, not clear; official notices first.
+- **Not done:** the section is not in `lab/places.json` or a place page's "Explore the evidence" (its hash is
+  `#space=<place id>`, read once). Wiring it there is part of the place-page decision below.
+
+**Proposal for Ethan, not built: a line on a lake place's page.** In season only (May to September), under the
+place's official advice and the algae check, one dated line: "Satellite image of 6 June: algae is likely here (the
+water looked green from space)." with a link to the Lab section. Shown only for a call; no line in a week with an image
+and no call, and none in winter, so the page never states a negative. "No clear satellite image this week" only if
+Ethan wants the gap said on the page as well. It needs a weekly in-season run (about 5,000 requests and 1.3 GB a week
+at the 453 lakes, far less at the 28 places) on a runner Ethan chooses.
