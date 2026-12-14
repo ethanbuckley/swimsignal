@@ -14,7 +14,11 @@ From October to April there is a second word, behind a switch that is off (confi
 docs/RIVER-WINTER-LINE-2026-11.md): `winter_direction`, for today's day only, from the river model WITHOUT soil
 moisture, against the spot's own figures on winter days (WINTER_FILE, scripts/river_usual_winter.py). That figure's
 order was tested on winter samples it never saw (docs/RIVER-WINTER-READ-2026-11.md); the soil-moisture model's was
-not. With the switch off it returns None and nothing differs."""
+not. With the switch off it returns None and nothing differs.
+
+A second switch, also off (config.RIVER_WINTER_DAYS, docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md), lets the caller
+give the word to days 1 to 4 as well (`winter_lead_ok`): the same frozen figure, with the forecast's rain and spills,
+kept the winter days in order at every lead from 1 to 4 on 2024-25 samples."""
 
 from __future__ import annotations
 
@@ -74,11 +78,22 @@ def winter_on() -> bool:
     return bool(config.RIVER_WINTER_LINE)
 
 
+def winter_days_on() -> bool:
+    """The second switch (DIPCAST_RIVER_WINTER_DAYS=1): the word on days 1 to 4 too. Off by default; nothing without
+    the first switch."""
+    return winter_on() and bool(config.RIVER_WINTER_DAYS)
+
+
+def winter_lead_ok(lead: int) -> bool:
+    """Whether the day `lead` days after today may carry the winter word: today always (the first switch still
+    decides whether there is a word at all), days 1 to config.RIVER_WINTER_DAYS_AHEAD only with the second switch."""
+    return lead == 0 or (winter_days_on() and 1 <= lead <= config.RIVER_WINTER_DAYS_AHEAD)
+
+
 def winter_direction(lat: float, lon: float, p_plain: float | None, month: int) -> str | None:
     """"higher", "lower" or "about" from October to April for the river model's figure WITHOUT soil moisture, as
     published figures are rounded (three decimal places), or None: switch off, in season, no figure, not a listed
-    spot, no cut-points, or the file is not the frozen one. The caller gives it today's day only (the read was at
-    lead 0)."""
+    spot, no cut-points, or the file is not the frozen one. The caller gives it the days `winter_lead_ok` allows."""
     if not winter_on() or p_plain is None or month not in WINTER:
         return None
     c = winter_cuts().get(key(lat, lon))

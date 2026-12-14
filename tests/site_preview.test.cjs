@@ -622,6 +622,14 @@ test('out of season, the E. coli row reads the winter word on the day that carri
   assert.deepEqual(row(without, DAYS[0]), {...r, value: 'Out of season', cls: 'lv-none', lines: [OLD]});
   const lv = (s, iso) => [M.answer(s, iso, data([s]), NOW).level, M.ledger(s, iso, data([s]), NOW)[0].value];
   for (const iso of [DAYS[0], DAYS[1]]) assert.deepEqual(lv(withWord, iso), lv(without, iso));
+  // Behind the second switch (DIPCAST_RIVER_WINTER_DAYS, off) a later day can carry its own word, marked with its lead.
+  const ahead = make('higher'); Object.assign(ahead.days[1], { ecoli_usual_winter: 'lower', ecoli_usual_winter_lead: 1 });
+  const a = row(ahead, DAYS[1]);
+  assert.deepEqual([a.value, a.cls], ['Lower than usual', 'lv-ink']);
+  assert.deepEqual(a.lines, [`${L.RIVER_USUAL_WINTER_AHEAD.lower} ${L.RIVER_USUAL_WINTER_AHEAD_SAID}`]);
+  assert.doesNotMatch(a.lines[0], /Today/);
+  assert.deepEqual(row(ahead, DAYS[0]).lines, r.lines, 'today keeps today\'s sentence');
+  assert.deepEqual(lv(ahead, DAYS[1]), lv(without, DAYS[1]));
 });
 
 test('a river place with no overflow upstream reads the rain word today, under its plain level, and nothing else changes', () => {

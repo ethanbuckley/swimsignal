@@ -147,6 +147,9 @@ def _conn(path: Path | None = None) -> duckdb.DuckDBPyConnection:
     # The E. coli exceedance forecast and the rain it used (NULL before 15 Sep 2026).
     con.execute("ALTER TABLE forecast_points ADD COLUMN IF NOT EXISTS p_ecoli DOUBLE")
     con.execute("ALTER TABLE forecast_points ADD COLUMN IF NOT EXISTS rain_48h DOUBLE")
+    # The same model's figure without soil moisture, the one the winter word is made from, at every lead (NULL before
+    # this column; docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md: what this winter's river bathing-water samples check).
+    con.execute("ALTER TABLE forecast_points ADD COLUMN IF NOT EXISTS p_ecoli_plain DOUBLE")
     # Whether the overflow's cell had rainfall data for the day (TRUE before 16 Sep 2026).
     con.execute("ALTER TABLE forecast_overflows ADD COLUMN IF NOT EXISTS rain_available BOOLEAN DEFAULT TRUE")
     # Which models and code produced the forecast (NULL before 17 Sep 2026).
@@ -191,7 +194,7 @@ def _conn(path: Path | None = None) -> duckdb.DuckDBPyConnection:
 
 
 POINT_COLUMNS = ("issued_at", "lat", "lon", "mode", "watercourse", "now_risk", "target_day", "lead", "risk", "p_ecoli",
-                 "rain_48h", "version", "risk_members", "ens_issued_at")
+                 "rain_48h", "version", "risk_members", "ens_issued_at", "p_ecoli_plain")
 OVERFLOW_COLUMNS = ("issued_at", "issue_day", "lat", "lon", "site_id", "has_live", "target_day", "lead", "p_raw", "p_cal",
                     "weight", "rain_available", "version", "rain_mm", "travel_h", "p_cal_members", "rain_members",
                     "p_status", "status_known", "spilling_at_issue", "spill_hours_24h", "spill_days_7d", "p_cal_single")
@@ -228,12 +231,12 @@ def log_forecast(issued_at: pd.Timestamp, lat: float, lon: float, mode: str, wat
                  now_risk: float, days: pd.DatetimeIndex, risk: np.ndarray,
                  ov: pd.DataFrame, p_raw: np.ndarray, p_cal: np.ndarray,
                  p_ecoli: np.ndarray | None = None, rain_48h: np.ndarray | None = None,
-                 available: np.ndarray | None = None, version: str | None = None,
+                 p_ecoli_plain: np.ndarray | None = None, available: np.ndarray | None = None, version: str | None = None,
                  rain_mm: np.ndarray | None = None, members: dict | None = None, shadow: dict | None = None,
                  p_cal_single: np.ndarray | None = None) -> None:
     """Append one forecast. `days` may start before today (history for travel time);
-    only leads >= 0 are logged. `p_ecoli` and `rain_48h` are aligned with `days` (NaN
-    where unavailable); `available` is the (n_overflows, n_days) rain-data mask and
+    only leads >= 0 are logged. `p_ecoli`, `p_ecoli_plain` (the figure without soil moisture) and `rain_48h` are
+    aligned with `days` (NaN where unavailable); `available` is the (n_overflows, n_days) rain-data mask and
     `rain_mm` the day's rain at each overflow's cell, same shape. `members` is
     forecast.ensemble_members' result: its "p" and "rain" are (members, n_overflows, n_days),
     its "risk" (members, n_days), NaN logged as NULL inside the list. `shadow` is
@@ -268,7 +271,7 @@ def log_forecast(issued_at: pd.Timestamp, lat: float, lon: float, mode: str, wat
             continue
         pts.append((issued_at, lat, lon, mode, watercourse, float(now_risk), d.date(), lead,
                     None if np.isnan(risk[j]) else float(risk[j]), _f(p_ecoli, j), _f(rain_48h, j), version,
-                    _m(None if members is None else members["risk"][:, j]), ens_at))
+                    _m(None if members is None else members["risk"][:, j]), ens_at, _f(p_ecoli_plain, j)))
         if len(ov):
             for i, sid in enumerate(ov["site_id"].to_numpy()):
                 ok = True if available is None else bool(available[i, j])

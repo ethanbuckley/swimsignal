@@ -1263,13 +1263,28 @@ RIVER_WINTER_METHOD = (
     '<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/RIVER-WINTER-READ-2026-11.md">The test</a>.</p>\n')
 
 
+# The same paragraph while the second switch is on too (river_usual.winter_days_on; DIPCAST_RIVER_WINTER_DAYS): the word
+# is on the next four days as well (docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md).
+RIVER_WINTER_METHOD_DAYS = RIVER_WINTER_METHOD.replace(
+    "The test used the rain measured on the day, so the word is given for today only, and its size was not tested. ",
+    "The test used the rain measured on the day. A second test gave the estimate the forecast rain and spills a build "
+    "would have held one to four days before: on 364 winter samples from 2024 and 2025 at 9 river monitoring points, it "
+    "still put the days in order at each of those days ahead (a correlation of 0.52 to 0.60; none of the 9 is a swim spot). "
+    "So the word is given for today and the next "
+    "four days. Its size was not tested. "
+    '<a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md">The second '
+    "test</a>. ")
+
+
 def with_river_winter(html: str) -> str:
     """methods.html with the winter river line's paragraph while its switch is on (river_usual.winter_on), and without
-    its marker either way. With the switch off the page is as it was before the marker was added."""
+    its marker either way. With the switch off the page is as it was before the marker was added. With the second
+    switch on as well, the paragraph says the word is on the next four days too."""
     from dipcast import river_usual
     if html.count(RIVER_WINTER_MARK) != 1:
         raise ValueError("methods.html has lost its RIVER_WINTER_LINE marker")
-    return html.replace(RIVER_WINTER_MARK, RIVER_WINTER_METHOD if river_usual.winter_on() else "")
+    text = (RIVER_WINTER_METHOD_DAYS if river_usual.winter_days_on() else RIVER_WINTER_METHOD) if river_usual.winter_on() else ""
+    return html.replace(RIVER_WINTER_MARK, text)
 
 
 # The live-status switch's paragraph on the method page (docs/LIVE-FORECAST-2026-12.md, "What a swimmer would read"),

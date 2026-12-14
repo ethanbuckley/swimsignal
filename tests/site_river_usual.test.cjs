@@ -87,3 +87,16 @@ test('winter: with the field the tile says the word and what it rests on, with n
   const levelOf = d => vm.runInContext('level', ctx)(d, d.days[0]);
   assert.equal(levelOf(winterRiver('higher')), levelOf(winterRiver(null)));
 });
+
+test('winter, days ahead: a day the build marks with its lead does not say "Today" and names the forecast test', () => {
+  const ctx = page(OCT), line = vm.runInContext('riverUsualWinter', ctx), said = vm.runInContext('riverUsualWinterSaid', ctx);
+  const x = (w, lead) => ({ in_validated_season: false, ecoli_usual_winter: w, ...(lead === undefined ? {} : { ecoli_usual_winter_lead: lead }) });
+  assert.equal(line(x('higher', 2)), 'On this day the estimate is higher than usual here for October to April.');
+  assert.equal(line(x('lower', 1)), 'On this day the estimate is lower than usual here for October to April.');
+  assert.equal(line(x('about', 4)), 'On this day the estimate is about usual here for October to April.');
+  assert.equal(line(x('higher', 0)), line(x('higher')), 'lead 0, or no lead, is today');
+  assert.match(said(x('higher', 3)), /up to four days ahead\. Its size is untested, so no figure is given and it is not part of the level\.$/);
+  assert.equal(said(x('higher')), vm.runInContext('RIVER_USUAL_WINTER_SAID', ctx));
+  assert.equal(line({ in_validated_season: true, ecoli_usual_winter: 'higher', ecoli_usual_winter_lead: 2 }), '', 'in season, nothing');
+  assert.doesNotMatch(line(x('higher', 2)) + said(x('higher', 2)), /Today|%/);
+});

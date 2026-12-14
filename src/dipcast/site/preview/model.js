@@ -402,13 +402,14 @@ function ledger(s, iso, data, nowMs) {
       'A score for sewage from upstream reaching here, after travel time, die-off and dilution. Not a probability.',
       x.rain_missing_share > 0 ? 'Part of the rain data for this day is missing.' : ''].filter(Boolean) });
   // The E. coli estimate, where the model gives one: in season it can set the level; out of season it is not counted.
-  // Out of season, where the day shown carries the winter word (today's day only), the row says what the earlier
+  // Out of season, where the day shown carries the winter word (today's day; days 1 to 4 too behind a second switch that
+  // is off, DIPCAST_RIVER_WINTER_DAYS, worded for that day by levels.js), the row says what the earlier
   // page's tile says (ecoliOffSaid in levels.js), and its value is the word: "Out of season" over a sentence saying
   // the estimate is higher than usual read as a contradiction (1 December 2026). In ink: the word is not a level, so it
   // takes no level's colour. Any other day out of season reads "Out of season", as before.
   if (ecoliBand(s, x)) rows.push(ecoliUntested(x)
     ? { key: 'ecoli', label: 'E. coli estimate, experimental', ...(WINTER_VALUE[riverUsualWinter(x) ? x.ecoli_usual_winter : ''] ? { value: WINTER_VALUE[x.ecoli_usual_winter], cls: 'lv-ink' } : { value: 'Out of season', cls: 'lv-none' }),
-        lines: [riverUsualWinter(x) ? `${riverUsualWinter(x)} ${RIVER_USUAL_WINTER_SAID}` : 'Tested only for May to September, so it is not counted in the level now.'] }
+        lines: [riverUsualWinter(x) ? `${riverUsualWinter(x)} ${riverUsualWinterSaid(x)}` : 'Tested only for May to September, so it is not counted in the level now.'] }
     : { key: 'ecoli', label: 'E. coli estimate, experimental', value: `${Math.round(x.p_ecoli_gt900 * 100)}%`, word: ecoliBand(s, x), cls: cls(ecoliBand(s, x)),
         lines: [`Chance a water sample would show over 900 E. coli per 100 ml ${when}. ${riverUsual(x)}`.trim(), tileLine(s, 'water', iso)].filter(Boolean) });
   // At a lake the chance stays unshown (no skill there); the likely reading and its 8-in-10 range instead (levels.js).
