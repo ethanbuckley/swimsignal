@@ -1474,6 +1474,13 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
+  "959": {
+   "n": 959,
+   "state": "open",
+   "branch": "claude/lake-temp-drift-lag",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
   "962": {
    "n": 962,
    "state": "open",
@@ -5002,6 +5009,30 @@
    ],
    "prs": [
     962
+   ]
+  },
+  {
+   "id": "lake-temp-drift-lag",
+   "title": "Lake water temperature: a drift term (L2) and a per-lake lag model (L3), forward-chained on seen years",
+   "section": "promising",
+   "project": "LAKE-TEMP",
+   "topics": [
+    "temperature",
+    "lakes"
+   ],
+   "verdict": "Neither passes. Each May-September season 2013-26 was scored by arms fitted on earlier seasons only (8,167 rows, 548 lakes). RMSE against the live estimate: a pooled drift line +0.005 °C (interval −0.025 to +0.035); the drift line plus a 10-season lake offset −0.070 (−0.137 to −0.015); each lake's own lag model (air2water's linear form) −0.081 (−0.156 to −0.018); the margin needed an upper end of −0.05. All miss 9 in 10 within 3.0 °C at lakes of 1 km² and over (upper ends 3.1 to 3.3), and none is shown better at the 15 linked lakes. Lakes' fitted lags were short: 3 days at most lakes, 7 to 10 at Windermere and Coniston. Days ahead with 2026 issued forecasts: the lag model's error grew from 1.53 °C to 1.62 by lead 4, but no lead held (upper ends 3.3 to 3.5).",
+   "scope": "EA spot readings (determinand 0076) at English lakes, May-September, HadUK air to 2025 and bridged ERA5-Land air in 2026, two-way intervals by lake and ISO week. Development evidence on seen data, not a held-out confirmation. The live model is in-sample on 2013-22. Says nothing about winter lakes or about a lake measurement used in season.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed; lake pages show today only. The drift line alone is archived; the lake offset and lag model stay development candidates.",
+   "next": "L4, by 31 January 2027: the lag model plus a shrunken share of the lake's latest in-season reading at least 28 days old, stated first and scored the same way. Freezing any arm for a May-September 2027 read is a decision recorded first. For the linked lakes, a lake measurement: Landsat surface temperature (sized before any fetch) or UKCEH buoys once reuse terms are confirmed.",
+   "records": [
+    {
+     "doc": "docs/WATER-TEMP-LAKES-DRIFT-LAG-2026-12.md",
+     "quote": "- **Condition 1 fails for all three.** L2a does nothing."
+    }
+   ],
+   "prs": [
+    959
    ]
   }
  ],
