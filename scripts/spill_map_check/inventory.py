@@ -23,11 +23,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path[:0] = [str(REPO / "src"), str(HERE), str(REPO / "scripts" / "arrival_sonde_check"),
                 str(REPO / "scripts" / "sonde_signal_eval")]
-assert os.environ.get("DIPCAST_ROOT") and os.environ.get("DIPCAST_STATE"), "set scratch DIPCAST_ROOT and DIPCAST_STATE"
 
 import pandas as pd  # noqa: E402
 from core import find_events, horizon_h, others_in_window  # noqa: E402
-from relate import upstream_tables  # noqa: E402
 from sondes import km_between, parse_stations  # noqa: E402
 
 from dipcast import config, replay  # noqa: E402
@@ -46,6 +44,12 @@ NO_END_H = 24.0                                       # a poll spill with no end
 def _min(t) -> int:
     return int(pd.Timestamp(t).tz_convert("UTC").timestamp() // 60) if pd.Timestamp(t).tzinfo else \
         int(pd.Timestamp(t, tz="UTC").timestamp() // 60)
+
+
+def upstream_tables(*args, **kwargs):
+    """relate.upstream_tables of the arrival check, imported when first used (relate checks the scratch env on import)."""
+    from relate import upstream_tables as f
+    return f(*args, **kwargs)
 
 
 def ea_spills() -> pd.DataFrame:
@@ -135,6 +139,7 @@ def events_for(sp: pd.DataFrame, timing_ids: set, lo: int, hi: int, source: str)
 
 
 def main(listings: str, out_dir: str) -> None:
+    assert os.environ.get("DIPCAST_ROOT") and os.environ.get("DIPCAST_STATE"), "set scratch DIPCAST_ROOT and DIPCAST_STATE"
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     items = json.loads((Path(listings) / "stations_turbidity.json").read_text())["items"]
     active = {str(s.get("notation")) for s in items
