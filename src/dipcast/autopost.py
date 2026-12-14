@@ -32,7 +32,7 @@ import re
 import urllib.request
 import uuid
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from dipcast import cards
@@ -54,7 +54,7 @@ SPOT_GAP_DAYS = 7
 KIND_GAP_DAYS = 5
 LINE_MEMORY_DAYS = 90
 MADE = {"posted", "dry-run"}          # log statuses that count: not "held", not an unpublished test
-MAX_WORDS = 125
+MIN_WORDS, MAX_WORDS = 80, 120      # the hand-made posts ran 80 to 120 words (memory: post voice, 13 Dec)
 GRAPH_VERSION = "v27.0"                    # Graph API, introduced 4 Nov 2026 (developers.facebook.com changelog)
 
 # A region's name inside a sentence ("in the Lake District").
@@ -87,6 +87,8 @@ class Place:
     kind: str
     river: str
     photo: dict | None = None   # hero_photos.hero: file, credit, licence_name, taken
+    lat: float | None = None
+    lon: float | None = None
 
 
 def short_name(sid: str, name: str, river: str, dup: set[str]) -> tuple[str, str]:
@@ -100,6 +102,13 @@ def short_name(sid: str, name: str, river: str, dup: set[str]) -> tuple[str, str
     if len(parts) > 1:
         return (f"{parts[0]} ({parts[1]})" if parts[0] in dup else parts[0]), ", ".join(parts[1:])
     return name, river
+
+
+def _num(v) -> float | None:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
 
 
 def load_places(root: Path = ROOT, guides_root: Path | None = None) -> dict[str, Place]:
@@ -120,7 +129,8 @@ def load_places(root: Path = ROOT, guides_root: Path | None = None) -> dict[str,
         river = (r.get("river") or "").strip()
         short, sub = short_name(r["id"], r["name"], river, dup)
         out[r["id"]] = Place(r["id"], r["name"], short, sub or r.get("area", ""), r.get("area", ""), r.get("kind", ""),
-                             river, hero_photos.hero((got.get(r["id"]) or {}).get("photos")))
+                             river, hero_photos.hero((got.get(r["id"]) or {}).get("photos")),
+                             _num(r.get("lat")), _num(r.get("lon")))
     return out
 
 
@@ -455,9 +465,143 @@ def picture_name(p: Place) -> tuple[str, str]:
     return p.short, p.sub
 
 
+def sunset(lat: float, lon: float, day: date) -> datetime | None:
+    """Sunset at a place on a day, in UTC, to a minute or two (NOAA's simple solar position)."""
+    import math
+
+    g = 2 * math.pi / 365 * (day.timetuple().tm_yday - 1)
+    eq = 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g) - 0.014615 * math.cos(2 * g)
+                   - 0.040849 * math.sin(2 * g))
+    decl = (0.006918 - 0.399912 * math.cos(g) + 0.070257 * math.sin(g) - 0.006758 * math.cos(2 * g)
+            + 0.000907 * math.sin(2 * g) - 0.002697 * math.cos(3 * g) + 0.00148 * math.sin(3 * g))
+    la = math.radians(lat)
+    c = math.cos(math.radians(90.833)) / (math.cos(la) * math.cos(decl)) - math.tan(la) * math.tan(decl)
+    if not -1 <= c <= 1:
+        return None
+    minutes = 720 - 4 * (lon - math.degrees(math.acos(c))) - eq
+    return datetime(day.year, day.month, day.day, tzinfo=timezone.utc) + timedelta(minutes=round(minutes))
+
+
+def hm(t: datetime) -> str:
+    t = t.astimezone(LONDON)
+    return f"{t.hour % 12 or 12}:{t.minute:02d}{'am' if t.hour < 12 else 'pm'}"
+
+
+def water_word(p: Place) -> str:
+    return "the river" if p.river else ("the lake" if p.kind == "lake" else "the water")
+
+
+def possessive(name: str) -> str:
+    return "" if name.endswith(")") else (f"{name}'" if name.endswith("s") else f"{name}'s")
+
+
+def human_lines(p: Place, rec: dict, today: date) -> list[str]:
+    """The small human line, in the hand-made posts' manner (14 December): daylight, the drier day, or a word to the
+    people still getting in. Most carry the place, a time or a day, so they rarely come round again."""
+    out = []
+    if p.lat is not None and p.lon is not None:
+        s = sunset(p.lat, p.lon, today)
+        if s:
+            t = hm(s)
+            out += [f"Sunset's about {t} at {p.short} today, so an after-work dip means a head torch.",
+                    f"It's dark by {t} at {p.short} at the moment, if anyone's still getting in.",
+                    f"You've got until about {t} before the light goes at {p.short}.",
+                    f"Light's gone by {t} there this week, so it's a lunchtime dip or a torch."]
+    days = forecast_days(rec)[1:]
+    dry = [x for x in days if x.get("rain") is not None and x["rain"] < 1.5]
+    if dry:
+        d = date.fromisoformat(dry[0]["date"])
+        out += [f"{d:%A} looks like the driest day there, if you can pick your day.",
+                f"If you can wait, {d:%A} is the driest day in the forecast at {p.short}."]
+    out += ["Fair play to anyone still swimming in this.", "Hats and gloves weather, if you're still going in.",
+            "Not one for a long swim at this time of year anyway.", "Hope a few of you are still getting in.",
+            "Respect to the winter dippers.", "Bring the flask.",
+            f"Not long to the shortest day, if you're counting the light at {p.short}."]
+    return out
+
+
+def site_lines(p: Place, reg: str, n_reg: int, n_all: int) -> list[str]:
+    """The site, once, as the hand-made posts say it: "the site I've been building" or "a free site I've been
+    building". The address itself goes last, on its own."""
+    own = possessive(p.short)
+    return [
+        f"{own} five days are on the site I've been building, free." if own else "",
+        f"The site I've been building has the full five days for {p.short}.",
+        f"There's a free site I've been building that does this for {n_all} swim spots.",
+        f"If it's any use, the site I've been building has every {reg} spot I cover on it, {n_reg} so far.",
+        f"All of {reg} is on the free site I've been building.",
+        f"The day-by-day for {p.short} is on the site I've been building.",
+        "It comes from a free site I've been building for river and lake swimmers.",
+        f"{p.short} has its own page on the site I've been building, with the overflows upstream on a map.",
+        "This is from the free site I've been building, which updates a few times a day.",
+        f"I've put {reg} on a free site I've been building, {n_reg} spots so far.",
+        f"I've been putting {p.short} and spots like it on a free site I've been building.",
+        f"The free site I've been building shows where the water from each overflow above {p.short} could be.",
+        "It's on a free site I've been building, if you want the other days.",
+        f"I keep {p.short} on a free site I've been building, with the forecast for the next five days.",
+    ]
+
+
+def caveat_lines(p: Place, rec: dict, extra: list[str]) -> list[str]:
+    rep, up = rec.get("reporting"), rec.get("upstream")
+    w = water_word(p)
+    return [*extra,
+            f"Only {rep} of the {up} overflows upstream report live, so it can miss a spill." if rep and up and rep < up else "",
+            f"It's worked out from the rain forecast and the overflows' own data, so nobody's actually tested {w} this week.",
+            "Farm runoff isn't in it, so no overflow doesn't mean spotless.",
+            "It's a forecast, so check the signs at the water too.",
+            "Rain forecasts move about, so it's worth a look again on the day.",
+            "It's an estimate from a model, not a water test.",
+            "It only counts sewage overflows that are monitored.",
+            "Treat it as a rough guide rather than gospel.",
+            "It doesn't know about farm runoff or what washes off the roads.",
+            "Nobody's sampled the water, it's all worked out from rain and overflow data.",
+            "A model can be wrong, so use your own eyes at the water too.",
+            f"Nobody's tested {p.short} this week, it's a model working from rain and overflow data.",
+            f"It can't see what's coming off the fields around {p.short}, only the sewage overflows."]
+
+
+def question_lines(p: Place, reg: str, extra: list[str]) -> list[str]:
+    return [*extra,
+            f"Anyone still getting in at {p.short}?", "How long do you usually give it after heavy rain?",
+            "What's your rule after a wet spell?", "Are you still swimming, or waiting for spring?",
+            f"Where do you swim in {reg}?", f"Is there a spot in {reg} you'd want on there?",
+            "Do you go by the weather, or just whenever you can get in?", "How often are you getting in at the moment?",
+            "Do you check anything before you get in, or go by look and smell?",
+            f"When did you last swim at {p.short}?", "Does that match what you've seen at the water?",
+            "What's the coldest you've swum in so far this winter?",
+            "Do you swim the same spot every time, or move about?",
+            f"Which spot near {p.short} should I add next?", "How long are you staying in at the moment?",
+            "Morning swims or after work?", "Anyone braving it this week?",
+            f"Who else swims at {p.short}?", "Do you swim through the winter, or call it a day in October?"]
+
+
+EXPLAIN = ["An overflow is a pipe that lets untreated sewage into the river when the sewers fill up.",
+           "Overflows are the pipes that let sewage out into rivers when the sewers can't cope with the rain.",
+           "That's sewage overflows, the pipes that spill when heavy rain fills the sewers.",
+           "When the sewers fill with rain, those overflows let untreated sewage out into the water.",
+           "Overflows spill when rain fills the sewers, which is why the forecast follows the rain.",
+           "The overflows are there to stop sewers backing up into houses, so they open into the river instead.",
+           "Sewage overflows only run when the sewers are full, which mostly means heavy rain.",
+           "It's the sewage overflows that do it: when the sewers fill, the extra goes straight into the water.",
+           "Each overflow is a relief pipe on the sewer that spills into the water when it rains hard.",
+           "Overflows are meant for heavy rain only, but a wet week keeps them busy."]
+
+
+def picture_head(days: list[str]) -> str:
+    """'Sewage spill risk this week' while the days are in one week (make.py's heading); else the days named."""
+    if not days:
+        return "Sewage spill risk this week"
+    d = [date.fromisoformat(x) for x in days]
+    if d[0].isocalendar()[:2] == d[-1].isocalendar()[:2]:
+        return "Sewage spill risk this week"
+    return f"Sewage spill risk, {d[0]:%A} to {d[-1]:%A}"
+
+
 def compose(c: Candidate, issue: Issue, places: dict[str, Place], posts: list[dict]) -> Post:
-    """The caption and the picture's words for a candidate. Raises Held when a needed sentence has no wording that a
-    post within LINE_MEMORY_DAYS has not used."""
+    """The caption and the picture's words for a candidate, in the hand-made posts' voice (14 December): the useful
+    fact first, a small human line, the site once, one caveat, a question about the reader's own swimming, and the
+    link last. Raises Held when a needed sentence has no wording a post within LINE_MEMORY_DAYS has not used."""
     today = issue.day
     used = set(used_lines(posts, today))
     seed = today.toordinal() + len(posts)
@@ -465,197 +609,193 @@ def compose(c: Candidate, issue: Issue, places: dict[str, Place], posts: list[di
     rec = issue.records[c.spot]
     names = lambda sids: and_list([places[s].short for s in sids])  # noqa: E731
     reg = REGION_WORDS.get(c.region, c.region)
-    link = url(c.spot)
-    big = ""
-    extra = ""
+    region_ids = [s for s in issue.records if places.get(s) and places[s].area == c.region]
+    n_all = len(issue.records)   # every place the site forecasts, the Scottish trial's too
+    big, extra, explain = "", "", []
+    caveat_extra: list[str] = []
+    question_extra: list[str] = []
 
     if c.kind == "rise":
         x = c.facts["days"][c.spot]
         now = rec.get("nowLevel") or forecast_days(rec)[0]["level"]
-        d = when(x["date"], today)
-        dfrom = when(x["date"], today, "from")
-        lv = x["level"]
+        d, dfrom, day = when(x["date"], today), when(x["date"], today, "from"), date.fromisoformat(x["date"])
+        lv, rain, up = x["level"], x.get("rain") or 0, rec.get("upstream") or 0
         exp = max(1, round(x.get("expect") or 0))
-        up = rec.get("upstream") or 0
         opener = _pick([
-            f"{p.short} is {risk(now)} {'today' if now == 'low' else 'at the moment'}, but the forecast has it at {risk(lv)} {d}.",
-            f"Heads up if you swim at {p.short}: the forecast goes up to {risk(lv)} {d}.",
-            f"{p.short} is {risk(now)} {'today' if now == 'low' else 'for now'}. By {date.fromisoformat(x['date']):%A} the forecast has it at {risk(lv)}.",
+            f"Heads up if you're swimming at {p.short} this week: it's {risk(now)} today, but the forecast has it at {risk(lv)} {d}.",
+            f"{p.short} goes up to {risk(lv)} {d}, with {rain:.0f} mm of rain forecast up {('the ' + p.river) if p.river else 'there'}." if rain >= 2 else "",
+            f"If you were planning a dip at {p.short} {d}, the forecast has it at {risk(lv)} by then.",
+            f"{p.short} is {risk(now)} at the moment, but that changes {d}: the forecast has it at {risk(lv)}.",
+            f"Looks like {p.short} is in for a rough patch, {risk(lv)} {d} after {risk(now)} today.",
         ], used, seed)
-        rain = x.get("rain")
         detail = _pick([
-            (f"About {rain:.0f} mm of rain is forecast there in the two days to {date.fromisoformat(x['date']):%A} midday, "
-             f"and the model expects {number_word(exp)} of the {up} monitored overflows upstream to spill.") if rain and up else "",
-            (f"It's the rain: {rain:.0f} mm forecast by {date.fromisoformat(x['date']):%A} midday, with "
-             f"{plural(up, 'monitored sewage overflow')} upstream.") if rain and up else "",
-            f"Rain is forecast and {plural(up, 'sewage overflow')} upstream {'is' if up == 1 else 'are'} monitored." if up else "",
+            f"There are {up} monitored sewage overflows upstream, and the model expects {number_word(exp)} of them to spill with the rain." if up else "",
+            f"About {rain:.0f} mm of rain is forecast there in the two days to {day:%A} midday, and {number_word(exp)} of the {up} overflows upstream are expected to spill." if up and rain >= 2 else "",
+            f"It's the rain: {rain:.0f} mm by {day:%A} midday, with {up} sewage overflows upstream." if up and rain >= 2 else "",
         ], used, seed, required=False)
-        others = [s for s in c.spots[1:4]]
-        useful = _pick([
-            f"{names(others)} {'goes' if len(others) == 1 else 'go'} up too." if others else "",
-            f"It's not only {p.short}: {names(others)} {'rises' if len(others) == 1 else 'rise'} as well." if others else "",
-        ], used, seed, required=False)
+        others = c.spots[1:4]
+        more = _pick([f"{names(others)} {'goes' if len(others) == 1 else 'go'} up around the same time." if others else "",
+                      f"It's not only {p.short}: {names(others)} {'rises' if len(others) == 1 else 'rise'} too." if others else "",
+                      f"Same for {names(others)}." if others else ""], used, seed, required=False)
+        explain = EXPLAIN
         lead, lead_level = f"{cards.cap(risk(lv))} {dfrom}", lv
-        body = (f"About {rain:.0f} mm of rain is forecast, with {plural(up, 'monitored overflow')} upstream."
-                if rain and up else "Rain is forecast upstream.")
+        body = (f"About {rain:.0f} mm of rain is forecast, with {plural(up, 'sewage overflow')} upstream."
+                if rain >= 2 and up else f"{plural(up, 'sewage overflow')} upstream, and rain on the way.")
         big = cards.cap(risk(lv))
-        question = [f"Anyone planning to get in at {p.short} this week?", "What's your rule after a wet spell?",
-                    "How long do you usually leave it after heavy rain?", f"Who's still swimming in {reg}?",
-                    "Does this match what you see at the water after rain?"]
-        caveats = ["Rain forecasts shift, so it's worth checking again on the day.",
-                   "It's a forecast from the rain and the overflows' own data, so nobody has tested the water.",
-                   f"That's a model, not a sample of the {('river' if p.river else 'water')}.",
-                   "It works from the rain forecast, so a day or two out it can still move."]
+        question_extra = [f"Anyone planning to get in at {p.short} before {day:%A}?"]
 
     elif c.kind == "storm":
         k, up = c.facts["k"][c.spot], c.facts["upstream"][c.spot] or c.facts["k"][c.spot]
         n, of = len(c.spots), c.facts["of"]
-        t = issue.uk
-        opener = _pick([
-            f"Sewage overflows were discharging upstream of {n} of the {of} places I forecast in {reg} at {clock(issue.issued_at.isoformat())} {t:%A}.",
-            f"It's a wet one in {reg}: at {n} of {of} swim spots there, an overflow upstream was discharging this {'evening' if t.hour >= 17 else 'afternoon'}.",
-            f"{cards.cap(number_word(n))} of the {of} swim spots I cover in {reg} had a sewage overflow running upstream at {clock(issue.issued_at.isoformat())}.",
-        ], used, seed)
+        t, at = issue.uk, clock(issue.issued_at.isoformat())
+        top = max(c.facts["k"].values()) == k
         cl = c.facts["clears"][c.spot]
-        clear = ""
-        # Said only where the days from then on are low too: the clear time is right now's spills alone, and a
-        # day's level after it can still be up from rain to come; the strip would then say otherwise.
-        if cl and datetime.fromisoformat(cl) > issue.issued_at and all(
-                x["level"] == "low" for x in forecast_days(rec)
-                if x["date"] >= datetime.fromisoformat(cl).astimezone(LONDON).date().isoformat()):
-            clear = f" If {'it stops' if k == 1 else 'they stop'} now, the model expects {p.short} back to low risk {cards.part_of_day(cl)}."
+        ok = bool(cl) and datetime.fromisoformat(cl) > issue.issued_at and all(
+            x["level"] == "low" for x in forecast_days(rec)
+            if x["date"] >= datetime.fromisoformat(cl).astimezone(LONDON).date().isoformat())
+        opener = _pick([
+            f"It's been a wet one in {reg}: sewage overflows were running upstream of {n} of the {of} spots I forecast there at {at}.",
+            f"{k} of the {up} sewage overflows above {p.short} were spilling at {at} on {t:%A}.",
+            f"If you're swimming in {reg} this week, the overflows are busy: {n} of {of} spots had one running upstream at {at}.",
+            f"{p.short} had {k} of the {up} overflows upstream spilling at {at}, the most of any spot in {reg}." if top else "",
+            f"Sewage overflows were running above {n} of {of} swim spots in {reg} at {at} on {t:%A}, {p.short} among them.",
+        ], used, seed)
         detail = _pick([
-            f"At {p.short}, {k} of the {up} monitored overflows upstream {'was' if k == 1 else 'were'} running.{clear}",
-            f"{p.short} has the most: {k} of {up} upstream.{clear}",
+            f"If they stop now, the model expects {p.short} back to low risk {cards.part_of_day(cl)}." if ok and k > 1 else "",
+            f"If it stops now, the model expects {p.short} back to low risk {cards.part_of_day(cl)}." if ok and k == 1 else "",
+            f"At {p.short} it was {k} of the {up} upstream." if f"{k} of the {up}" not in opener else "",
         ], used, seed, required=False)
         others = c.spots[1:4]
-        useful = _pick([f"The others: {names(others)}." if others else "",
-                        f"Also {names(others)}." if others else ""], used, seed, required=False)
-        lead, lead_level = f"{k} of {up} overflows upstream running", "very high"
-        body = (f"Water from them should have passed {cards.part_of_day(cl)}, if they stop now." if clear else
-                f"At {clock(issue.issued_at.isoformat())} on {t:%A}.")
+        more = _pick([f"The others: {names(others)}." if others else "",
+                      f"{names(others)} had overflows running upstream too." if others else ""], used, seed, required=False)
+        explain = EXPLAIN
+        lead, lead_level = f"{k} of {up} overflows upstream spilling", "very high"
+        body = (f"If they stop now, low risk {cards.part_of_day(cl)}." if ok else f"At {at} on {t:%A}.")
         big = f"{n} of {of}"
-        extra = cards.OVERFLOW_CREDIT.split(". ")[0] + "."
-        question = ["How long do you usually leave it after heavy rain?", f"Anyone been in at {p.short} lately?",
-                    "Do you check before you go in, or go by how the water looks?", f"Who's still dipping in {reg}?"]
-        caveats = ["Not every overflow has a live monitor, so a quiet one isn't always a dry one.",
-                   "It counts monitored overflows only, so farm runoff and the like aren't in it.",
-                   "The overflow data comes from the water companies, a few minutes behind at best."]
+        extra = "Overflows: water companies via the National Storm Overflow Hub, CC BY 4.0."
+        caveat_extra = ["Not every overflow has a live monitor, so a quiet one isn't always a dry one."]
 
     elif c.kind == "clearing":
-        at = c.facts["clears"][c.spot]
-        after = c.facts["after"][c.spot]
-        now = c.facts["now"][c.spot]
-        last = date.fromisoformat(after[-1]["date"])
+        at, after, now = c.facts["clears"][c.spot], c.facts["after"][c.spot], c.facts["now"][c.spot]
+        part, last = cards.part_of_day(at), date.fromisoformat(after[-1]["date"])
         opener = _pick([
-            f"Good news for {p.short}: the spills upstream should have washed through {cards.part_of_day(at)}, and the forecast stays low risk after that.",
-            f"{p.short} is at {risk(now)} right now after spills upstream. If nothing new spills, it should be back to low risk {cards.part_of_day(at)}.",
-            f"If you've been waiting for {p.short}, the model has it back to low risk {cards.part_of_day(at)}.",
+            f"Good news for {p.short}: the spills upstream should have washed through {part}, and it's low risk every day after that.",
+            f"If you've been waiting for {p.short}, the model has it back to low risk {part}.",
+            f"{p.short} is at {risk(now)} right now, but if nothing new spills it should be back to low risk {part}.",
+            f"{p.short} should be back to low risk {part}, and the forecast keeps it there through {last:%A}.",
+            f"The spills above {p.short} should have cleared {part}, if nothing new starts.",
         ], used, seed)
-        detail = _pick([
-            f"Then it's low risk every day through {last:%A}.",
-            f"The rest of the forecast, to {last:%A}, is low risk.",
-        ], used, seed, required=False)
+        said = "every day after that" in opener or "keeps it there" in opener
+        detail = "" if said else _pick([f"After that it's low risk every day through {last:%A}.",
+                        f"The rest of the forecast, to {last:%A}, is low risk.",
+                        f"Then low risk right through to {last:%A}."], used, seed, required=False)
         others = c.spots[1:4]
-        useful = _pick([f"{names(others)} {'is' if len(others) == 1 else 'are'} on the way down too." if others else "",
-                        f"Same story at {names(others)}." if others else ""], used, seed, required=False)
-        lead, lead_level = f"Back to low risk {cards.part_of_day(at)}", "low"
+        more = _pick([f"{names(others)} {'is' if len(others) == 1 else 'are'} on the way down too." if others else "",
+                      f"Same story at {names(others)}." if others else ""], used, seed, required=False)
+        explain = EXPLAIN
+        lead, lead_level = f"Back to low risk {part}", "low"
         body = f"If nothing new spills upstream, then low risk through {last:%A}."
         big = "Low risk"
-        question = [f"Anyone heading to {p.short} this week?", "Who's been waiting for the water to settle?",
-                    "How long do you usually give it after a wet spell?", "What's your rule after rain?"]
-        caveats = ["That time assumes nothing new spills, which in December is a big if.",
-                   "The clear-by time is a model's, and it assumes no new spill.",
-                   "A new spill would reset it, so check again on the day."]
+        caveat_extra = ["That clear-by time assumes nothing new spills, which this week is a big if.",
+                        "The clear-by time assumes no new spill, so check again on the day.",
+                        "A new spill would reset it, so have a look again on the morning you go."]
 
     elif c.kind == "weekend":
         f = c.facts
         lows, highs, plain = f["lows"], f["highs"], [s for s in f["plain"] if s in places]
-        show_lows = _pictured_first(lows, places, lambda s: 0)[:4]
-        more = len(lows) - len(show_lows)
-        lw = (", ".join(places[s].short for s in show_lows[:3]) + f" and {number_word(len(lows) - 3)} more") if more else names(show_lows)
+        show = _pictured_first(lows, places, lambda s: 0)[:4]
         one = len(lows) == 1
+        lw = (", ".join(places[s].short for s in show[:3]) + f" and {number_word(len(lows) - 3)} more") if len(lows) > 4 else names(show)
         opener = _pick([
-            f"{cards.cap(reg)} this weekend: {lw} {'looks' if one else 'look'} low risk on both Saturday and Sunday.",
-            f"Planning a weekend dip in {reg}? {lw} {'is' if one else 'are'} forecast low risk both days.",
-            f"Low risk on Saturday and Sunday at {lw}, if you're swimming in {reg} this weekend.",
+            f"Planning a weekend dip in {reg}? {lw} {'is' if one else 'are'} forecast low risk on both Saturday and Sunday.",
+            f"{lw} {'looks' if one else 'look'} low risk for the weekend, if you're swimming in {reg}.",
+            f"Good weekend for it in {reg}: {lw} {'is' if one else 'are'} low risk on Saturday and Sunday.",
+            f"Low risk on Saturday and Sunday at {lw}.",
+            f"The weekend looks low risk at {lw}, of the {len(f['worst'])} spots I forecast in {reg}.",
         ], used, seed)
         hi = highs[:3]
-        hl = lambda s: next(x for x in f["worst"][s] if x in HIGH)  # noqa: E731
+        hl = (lambda s: next(x for x in f["worst"][s] if x in HIGH)) if hi else None
         detail = _pick([
             f"{names(hi)} {'is' if len(hi) == 1 else 'are'} the {'one' if len(hi) == 1 else 'ones'} to watch, at {risk(hl(hi[0]))} on at least one day." if hi else "",
             f"Not {names(hi)} though: {'it goes' if len(hi) == 1 else 'they go'} up to {risk(hl(hi[0]))}." if hi else "",
+            f"I'd give {names(hi)} a miss, {'it has' if len(hi) == 1 else 'they have'} {risk(hl(hi[0]))} on at least one of the days." if hi else "",
             f"That's every one of the {len(lows)} places I forecast there." if not hi else "",
         ], used, seed, required=False)
-        useful = _pick([
+        more = _pick([
             f"{names(plain[:3])} {'has' if len(plain[:3]) == 1 else 'have'} no monitored sewage overflow upstream at all." if plain else "",
+            f"There's no monitored overflow at all above {names(plain[:3])}." if plain else "",
         ], used, seed, required=False)
         lead, lead_level = "Low risk on Saturday and Sunday", "low"
-        body = (f"{len(lows)} of the {len(f['worst'])} places with a daily forecast in {reg}."
-                if len(lows) > 1 else f"The only one of {len(f['worst'])} in {reg}.")
+        body = (f"{len(lows)} of the {len(f['worst'])} spots with a daily forecast in {reg}." if len(lows) > 1
+                else f"The only one of {len(f['worst'])} in {reg}.")
         big = f"{len(lows)} of {len(f['worst'])}"
-        link = url(c.spot)
-        question = ["Where are you swimming this weekend?", f"Anyone getting in at {p.short} on Saturday?",
-                    "Getting in this weekend, or waiting for warmer days?", f"Which spot in {reg} should I add next?"]
-        caveats = ["It's a forecast two days out, so check again on the morning.",
-                   "It's a model from rain and overflow data, not a water test.",
-                   "No monitored overflow doesn't mean spotless; farm runoff isn't in it."]
+        caveat_extra = ["It's a forecast two days out, so check again on the morning."]
+        question_extra = ["Where are you swimming this weekend?", f"Anyone getting in at {p.short} on Saturday?"]
 
     elif c.kind == "week":
         f = c.facts
         lows = _pictured_first(f["lows"], places, lambda s: 0)
         last = date.fromisoformat(forecast_days(rec)[-1]["date"])
+        lw, one = names(lows[:4]), len(lows[:4]) == 1
         opener = _pick([
-            f"The week ahead in {reg}: {names(lows[:4])} {'stays' if len(lows[:4]) == 1 else 'stay'} low risk every day through {last:%A}.",
-            f"A quiet week in the forecast for {names(lows[:4])}: low risk every day to {last:%A}.",
+            f"A quiet week ahead for {lw}: low risk every day through {last:%A}.",
+            f"If you're after a low-risk week in {reg}, {lw} {'stays' if one else 'stay'} low risk every day to {last:%A}.",
+            f"The week in {reg}: {lw} {'stays' if one else 'stay'} low risk all five days.",
+            f"{lw} {'has' if one else 'have'} low risk on every day of the forecast, through {last:%A}.",
         ], used, seed)
         ups = f["ups"][:3]
         detail = _pick([
             f"{names(ups)} {'has' if len(ups) == 1 else 'have'} at least one day at high risk or above." if ups else "",
             f"{len(lows)} of the {f['of']} places I forecast in {reg} are low risk all week." if len(lows) > 1 else "",
         ], used, seed, required=False)
-        useful = ""
+        more = ""
         lead, lead_level = f"Low risk every day to {last:%A}", "low"
         body = f"{len(lows)} of {f['of']} places in {reg}."
         big = f"{len(lows)} of {f['of']}"
-        question = [f"Who's swimming in {reg} this week?", "Do you swim through winter, or wait for spring?",
-                    f"Is there a spot in {reg} I'm missing?"]
-        caveats = ["Five days out, the rain forecast can still change it.",
-                   "It's a model from rain and overflow data, not a water test."]
+        caveat_extra = ["Five days out, the rain forecast can still change it."]
     else:
         raise ValueError(c.kind)
 
-    site = _pick([
-        f"Five days for {p.short} on the free site I've been building: {link}",
-        f"{p.short}'s page has the full five days, free: {link}" if not p.short.endswith(")") else "",
-        f"If you want to check your bit of {p.river} first: {link}" if p.river else "",
-        f"Free to look at, no sign-up: {link}",
-        f"The day-by-day is here: {link}",
-        f"I keep a free forecast for it, updated a few times a day: {link}",
-        f"More on {p.short} here: {link}",
-    ], used, seed)
-    caveat = _pick(caveats, used, seed)
-    ask = _pick(question, used, seed)
-    paras = [" ".join(x for x in (opener, detail) if x), useful, f"{site} {caveat}", ask]
+    human = _pick(human_lines(p, rec, today), used, seed, required=False)
+    site = _pick(site_lines(p, reg, len([s for s in region_ids if daily(issue.records[s])]), n_all), used, seed)
+    caveat = _pick(caveat_lines(p, rec, caveat_extra), used, seed)
+    ask = _pick(question_lines(p, reg, question_extra), used, seed)
+    link = url(c.spot)
+    paras = [" ".join(x for x in (opener, detail) if x), " ".join(x for x in (more, human) if x), f"{site} {caveat}", ask]
     caption = "\n\n".join(x for x in paras if x)
-    if len(caption.split()) > MAX_WORDS and useful:
-        caption = "\n\n".join(x for x in paras if x and x != useful)
-    check_words(caption)
-    return Post(c.kind, c.region, c.spot, today.isoformat(), issue.issue_id, caption, sentences(caption),
-                *picture_name(p), lead, lead_level, body, strip_of(rec),
-                f"Sewage spill risk at {p.short}", p.photo, big, extra)
+    if len(caption.split()) < MIN_WORDS and explain:   # short: say what an overflow is
+        ex = _pick(explain, used, seed, required=False)
+        paras[0] = " ".join(x for x in (paras[0], ex) if x)
+        caption = "\n\n".join(x for x in paras if x)
+    if len(caption.split()) < MIN_WORDS and human:     # still short: one more human line, of the other sort
+        placed = lambda ln: p.short in ln or any(ch.isdigit() for ch in ln)  # noqa: E731
+        other = [ln for ln in human_lines(p, rec, today) if placed(ln) != placed(human)]
+        paras[1] = " ".join(x for x in (paras[1], _pick(other, used, seed + 3, required=False)) if x)
+        caption = "\n\n".join(x for x in paras if x)
+    if len(caption.split()) > MAX_WORDS and more:
+        caption = "\n\n".join(x for x in [paras[0], human, paras[2], ask] if x)
+    check_words(caption, tuple(pl.short for pl in places.values()))
+    lines = sentences(caption)   # the prose only: the address goes after, and may come round again
+    caption = f"{caption}\n\n{link}"
+    title, sub = picture_name(p)
+    strip = strip_of(rec)[:4]
+    return Post(c.kind, c.region, c.spot, today.isoformat(), issue.issue_id, caption, lines,
+                title, sub, lead, lead_level, body, strip,
+                picture_head([x["date"] for x in forecast_days(rec)[:4]]), p.photo, big, extra)
 
 
 BANNED = re.compile(r"\b(safe|clean|all clear|raw sewage|water quality|everything you need)\b", re.I)
 
 
-def check_words(text: str) -> None:
+def check_words(text: str, names: tuple[str, ...] = ()) -> None:
     """The rules every post keeps (docs/DESIGN.md, "Words"; feedback on posts): no "safe" or "clean", no dashes
     for punctuation, and every level word with "risk" after it."""
     if BANNED.search(text):
         raise ValueError(f"a post may not say {BANNED.search(text)[0]!r}")
     if "—" in text or "–" in text:
         raise ValueError("no dashes in a post")
+    for n in sorted(names, key=len, reverse=True):   # a place's own name ("Low Force") is not a level word
+        text = text.replace(n, "Place")
     for m in re.finditer(r"\b(very high|low|moderate|high)\b", text, re.I):
         if not re.match(r"\s+(risk|or above)\b", text[m.end():]):
             raise ValueError(f"level word without risk: {text[max(0, m.start() - 30):m.end() + 12]!r}")
@@ -674,6 +814,9 @@ def make_post(issue: Issue, prev: Issue | None, places: dict[str, Place], posts:
             return compose(c, issue, places, posts), seen
         except Held as e:
             seen.append({"kind": c.kind, "region": c.region, "spot": c.spot, "why": f"held: no unused wording ({e})"})
+        except ValueError as e:   # a caption the word rules refuse is never posted; the next candidate is tried
+            log.warning("autopost: %s %s refused: %s", c.kind, c.spot, e)
+            seen.append({"kind": c.kind, "region": c.region, "spot": c.spot, "why": f"refused by the word rules ({e})"})
     return None, seen
 
 
@@ -683,13 +826,15 @@ def log_entry(post: Post, status: str, image: str = "", post_id: str = "") -> di
 
 
 # ------------------------------------------------------------------------------ the picture
+# make.py's layout A and C (swimsignal-private/outreach/posts-2026-12-14/build/make.py, 13 December), drawn with
+# Pillow, with the 28 px floor the cards keep (docs/DESIGN.md, "Cards to share").
 W, H = 1080, 1350
 FIGTREE = cards.FONTS / "Figtree-latin.woff2"
 # The redesign's level colours (src/dipcast/site/preview/app.css, --low ... and --k-low ...): mark, then word.
 COLOURS = {"low": ("#2f9e5f", "#1d7341"), "moderate": ("#d8980a", "#855a00"), "high": ("#e2622b", "#ad4311"),
            "very high": ("#c2302f", "#a12322"), None: ("#98a2aa", "#4f5a62")}
 INK, MUTED, RULE, PALE, TEAL = "#0f1c23", "#56666f", "#dde4e7", "#f2f5f6", "#0b6e78"
-PHOTO_HEIGHTS = (640, 600, 560, 520)
+PHOTO_HEIGHTS = (700, 660, 620, 580)
 PAD = 72
 
 
@@ -705,50 +850,67 @@ def figtree(size: int, weight: int = 500):
 
 def _fit(draw, text: str, size: int, weight: int, width: int, floor: int = 56):
     while size > floor and draw.textlength(text, font=figtree(size, weight)) > width:
-        size -= 4
+        size -= 2
     return figtree(size, weight)
 
 
-def _foot(img, draw, y_bottom: int, credit: str) -> int:
-    """The address with the mark, then the credit under it, drawn up from y_bottom. Returns the top."""
+def _brand(img, d, x: int, cy: int, colour: str, text: str = SITE) -> int:
+    """The mark and the address, centred on cy. Returns the right edge."""
     from PIL import Image
 
+    cards.paste_round(img, Image.open(cards.ICON_PNG), x, cy - 22, 44, 10)
+    f = figtree(34, 700)
+    d.text((x + 58, cy), text, font=f, fill=colour, anchor="lm")
+    return x + 58 + round(d.textlength(text, font=f))
+
+
+def _foot(img, d, bottom: int, credit: str, colour: str = INK) -> int:
+    """make.py's foot: the mark and the address on the left, the credit on the right of the same line (wrapped there,
+    right-aligned). Returns the foot's top."""
     fc = figtree(28, 500)
-    lines = cards.wrap(draw, credit, fc, W - 2 * PAD) if credit else []
-    y = y_bottom - len(lines) * 36
+    left = PAD + 58 + round(d.textlength(SITE, font=figtree(34, 700)))
+    lines = cards.wrap(d, credit, fc, W - PAD - left - 28) if credit else []
+    lh = 36
+    top = bottom - max(44, len(lines) * lh)
+    _brand(img, d, PAD, top + max(44, len(lines) * lh) // 2, colour)
     for i, ln in enumerate(lines):
-        draw.text((PAD, y + i * 36), ln, font=fc, fill=MUTED)
-    top = y - 14 - 56
-    cards.paste_round(img, Image.open(cards.ICON_PNG), PAD, top, 52, 12)
-    draw.text((PAD + 68, top + 26), SITE, font=figtree(36, 700), fill=TEAL, anchor="lm")
+        d.text((W - PAD, top + i * lh), ln, font=fc, fill=MUTED, anchor="ra")
     return top
 
 
-def _strip(draw, img, y: int, head: str, strip: list[tuple[str, str | None]]) -> int:
-    draw.text((PAD, y), head, font=_fit(draw, head, 32, 700, W - 2 * PAD, 28), fill=INK)
+def _strip(d, y: int, head: str, strip: list[tuple[str, str | None]], x0: int = PAD, x1: int = W - PAD) -> int:
+    """make.py's strip: its heading, then a column a day with the day, a bar in the level's colour and the word."""
+    d.text((x0, y), head, font=_fit(d, head, 30, 700, x1 - x0, 28), fill=INK)
     y += 50
-    n = max(len(strip), 1)
-    gap = 14
-    cw = (W - 2 * PAD - gap * (n - 1)) // n
-    for i, (d, lv) in enumerate(strip):
-        x = PAD + i * (cw + gap)
-        draw.text((x, y), d, font=figtree(28, 600), fill=MUTED)
-        draw.rounded_rectangle((x, y + 42, x + cw, y + 54), radius=6, fill=COLOURS[lv][0])
+    n, gap = max(len(strip), 1), 14
+    cw = (x1 - x0 - gap * (n - 1)) // n
+    for i, (day, lv) in enumerate(strip):
+        x = x0 + i * (cw + gap)
+        d.text((x, y), day, font=figtree(28, 600), fill=MUTED)
+        d.rounded_rectangle((x, y + 42, x + cw, y + 54), radius=6, fill=COLOURS[lv][0])
         word = cards.cap(lv) if lv else "None"
-        draw.text((x, y + 64), word, font=_fit(draw, word, 30, 600, cw, 28), fill=COLOURS[lv][1])
+        d.text((x, y + 64), word, font=_fit(d, word, 30, 600, cw, 28), fill=COLOURS[lv][1])
     return y + 104
 
 
-def draw(post: Post, photos_dir: Path | None = None):
-    """The picture: the place's photo over a white panel, or the big-figure card where it has no photo. The photo
-    gives up height (PHOTO_HEIGHTS) before the panel's words are cut."""
+def photo_file(photo: dict, photos_dir: Path, large_dir: Path | None) -> Path | None:
+    """The larger copy (scripts/fetch_post_photos.py) where there is one, else the guide's own."""
+    for folder in (large_dir, photos_dir):
+        if folder and (folder / photo["file"]).exists():
+            return folder / photo["file"]
+    return None
+
+
+def draw(post: Post, photos_dir: Path | None = None, large_dir: Path | None = None):
+    """The picture: the place's photo over a white panel (make.py's A), or the big-figure card where it has no photo
+    (make.py's C). The photo gives up height (PHOTO_HEIGHTS) before the panel's words are cut."""
     photos_dir = photos_dir or ROOT / "guides" / "photos"
-    photo = post.photo if post.photo and (photos_dir / post.photo["file"]).exists() else None
-    if not photo:
+    path = photo_file(post.photo, photos_dir, large_dir) if post.photo else None
+    if not path:
         return _figure_card(post)
     for h in PHOTO_HEIGHTS:
         try:
-            return _photo_card(post, photos_dir / photo["file"], photo, h)
+            return _photo_card(post, path, post.photo, h)
         except cards.Overflow:
             continue
     raise cards.Overflow(f"{post.spot}: the panel does not fit under the smallest photo")
@@ -759,51 +921,52 @@ def _photo_card(post: Post, path: Path, photo: dict, photo_h: int):
 
     img = Image.new("RGB", (W, H), "#ffffff")
     d = ImageDraw.Draw(img)
-    src = Image.open(path).convert("RGB")
-    img.paste(ImageOps.fit(src, (W, photo_h), Image.LANCZOS, centering=(0.5, 0.55)), (0, 0))
-    credit = f"Photo: {photo['credit']}, Geograph, {photo.get('licence_name') or 'CC BY-SA 2.0'}."
+    img.paste(ImageOps.fit(Image.open(path).convert("RGB"), (W, photo_h), Image.LANCZOS, centering=(0.5, 0.55)), (0, 0))
+    credit = f"Photo: {photo['credit']}, {photo.get('licence_name') or 'CC BY-SA 2.0'}"
     if post.credit_extra:
-        credit += " " + post.credit_extra
-    y = photo_h + 44
-    d.text((PAD, y), post.title, font=_fit(d, post.title, 80, 800, W - 2 * PAD), fill=INK)
-    y += 92
+        credit += ". " + post.credit_extra
+    y = photo_h + 48
+    # the name and, on the same line, the river or the rest of the name (make.py's .top)
+    fs = figtree(29, 500)
+    sub_w = round(d.textlength(post.sub, font=fs)) if post.sub else 0
+    tf = _fit(d, post.title, 84, 700, W - 2 * PAD - (sub_w + 24 if sub_w else 0))
+    d.text((PAD, y + 84), post.title, font=tf, fill=INK, anchor="ls")
     if post.sub:
-        d.text((PAD, y), post.sub, font=_fit(d, post.sub, 30, 500, W - 2 * PAD, 28), fill=MUTED)
-        y += 46
+        d.text((W - PAD, y + 84), post.sub, font=fs, fill=MUTED, anchor="rs")
+    y += 84 + 24
     lf = _fit(d, post.lead, 46, 700, W - 2 * PAD, 34)
-    d.text((PAD, y + 6), post.lead, font=lf, fill=COLOURS.get(post.lead_level, COLOURS[None])[1])
-    y += 66
-    y = cards.text_block(d, PAD, y, post.body, figtree(30, 500), INK, W - 2 * PAD, gap=4)
-    y += 18
-    d.rectangle((PAD, y, W - PAD, y + 1), fill=RULE)
-    y = _strip(d, img, y + 26, post.strip_head, post.strip)
-    top = _foot(img, d, H - 44, credit)
+    d.text((PAD, y), post.lead, font=lf, fill=COLOURS.get(post.lead_level, COLOURS[None])[1])
+    y += 58
+    y = cards.text_block(d, PAD, y + 14, post.body, figtree(30, 500), INK, W - 2 * PAD, gap=3)
+    y += 22
+    d.rectangle((PAD, y, W - PAD, y), fill=RULE)
+    y = _strip(d, y + 28, post.strip_head, post.strip)
+    top = _foot(img, d, H - 46, credit)
     if y > top - 20:
         raise cards.Overflow(f"{post.spot}: the panel runs into the foot ({y} > {top - 20})")
     return img
 
 
 def _figure_card(post: Post):
+    """make.py's C: the mark and name over the region, one big figure, a sentence, the days in a white tile."""
     from PIL import Image, ImageDraw
 
     img = Image.new("RGB", (W, H), PALE)
     d = ImageDraw.Draw(img)
-    cards.paste_round(img, Image.open(cards.ICON_PNG), PAD, 64, 52, 12)
-    d.text((PAD + 68, 90), "SwimSignal", font=figtree(36, 700), fill=INK, anchor="lm")
+    _brand(img, d, PAD, 86, INK, "SwimSignal")
     where = cards.cap(REGION_WORDS.get(post.region, post.region).removeprefix("the "))
-    d.text((W - PAD, 90), where, font=_fit(d, where, 30, 600, 480, 28), fill=MUTED, anchor="rm")
-    y = 190
-    d.text((PAD, y), post.big, font=_fit(d, post.big, 200, 800, W - 2 * PAD, 96),
+    d.text((W - PAD, 86), where, font=_fit(d, where, 30, 600, 480, 28), fill=MUTED, anchor="rm")
+    y = 200
+    d.text((PAD, y), post.big, font=_fit(d, post.big, 240, 800, W - 2 * PAD, 96),
            fill=COLOURS.get(post.lead_level, COLOURS[None])[1])
-    y += 230
-    y = cards.text_block(d, PAD, y, f"{post.title}: {post.lead[:1].lower() + post.lead[1:]}.", figtree(44, 600), INK,
-                         W - 2 * PAD, gap=6)
-    y = cards.text_block(d, PAD, y + 8, post.body, figtree(32, 500), MUTED, W - 2 * PAD, gap=4)
-    tile_top = y + 30
-    d.rounded_rectangle((PAD - 24, tile_top, W - PAD + 24, tile_top + 240), radius=24, fill="#ffffff")
-    _strip(d, img, tile_top + 32, post.strip_head, post.strip)
-    y = tile_top + 240
-    top = _foot(img, d, H - 52, post.credit_extra)
+    y += 270
+    y = cards.text_block(d, PAD, y, f"{post.title}: {post.lead[:1].lower() + post.lead[1:]}.", figtree(46, 500), INK,
+                         W - 2 * PAD, gap=8)
+    tile = y + 40
+    d.rounded_rectangle((PAD, tile, W - PAD, tile + 260), radius=24, fill="#ffffff")
+    _strip(d, tile + 36, post.strip_head, post.strip, PAD + 40, W - PAD - 40)
+    y = tile + 260
+    top = _foot(img, d, H - 56, post.credit_extra, TEAL)
     if y > top - 20:
         raise cards.Overflow(f"{post.spot}: the card runs into the foot ({y} > {top - 20})")
     return img

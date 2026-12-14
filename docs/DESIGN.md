@@ -7481,6 +7481,34 @@ token and sets `DIPCAST_AUTOPOST` (`docs/AUTOPOST.md`). Code: `src/dipcast/autop
 Dartington Pontoon and Coniston Water), and `tests/test_autopost.py`. **Not checked:** a real post, how Facebook
 crops the 1080 x 1350 picture in the feed, and whether readers find a post from code worth following.
 
+### The second version, in the hand-made style (14 December 2026)
+
+Ethan, the same day: "can the automatic posts be the new style they seem much better". The pictures now follow
+`make.py` layouts A and C, and the captions follow `swimsignal-private/outreach/posts-2026-12-14/CAPTIONS.md`.
+
+- **The name and its river on one line**, the river right-aligned on the name's baseline (**already decided**: make.py,
+  13 December). It replaces the river on its own line under the name.
+- **The photo credit on the address line**, right-aligned and wrapped to two lines when long (**already decided**:
+  make.py). It stays at 28 px (**already decided**: "Cards to share"), not make.py's 19 px. This **reverses** this
+  section's "on its own line under the address", which was there only to keep 28 px; at 28 px it still fits beside
+  the address.
+- **Four days, under "Sewage spill risk this week"** (**already decided**: make.py's heading and four bars). When the
+  four days run into the next week the heading says "Sewage spill risk, Friday to Monday" instead (**new**), so it is
+  never wrong about which week. This **reverses** the first version's five days.
+- **Larger photos** (**new**). The guides' photos are 640 px. For 77 of the 109 places a 1,024 px or larger copy of
+  the same Geograph photo was found (65 from Geograph, 12 from Wikimedia Commons), with the same credit and licence.
+  The other 32 keep the guide's copy.
+- **The caption** (**already decided**: CAPTIONS.md and Ethan's notes of 12 and 13 December). 80 to 120 words. The
+  useful fact first, one small human line (a sunset time worked out for the place, the driest day, or a plain line
+  like "Bring the flask."), the site named once as "the site I've been building" or close to it, one caveat, a
+  question about the reader's own swimming, then the link on its own line last. This **reverses** the first
+  version's "no 'free site' template": Ethan's own captions name the site once, and these do too, in 14 wordings.
+- **Enough wordings for four weeks** (**new**). A test makes 28 daily storm posts across five regions: none is held
+  and no sentence repeats.
+
+**Checked:** the same dry run over 1 to 14 December (8 posts, 83 to 111 words), slopcheck on all 8 captions, pictures
+looked at for Lazonby and Coniston Water. **Not checked:** the evening issue of 14 December, which had not run.
+
 ## A spill the feed never closed, on the spill map (14 December 2026)
 
 Found while drawing every spill on the river pages (draft PR #945). The catchment replay counted a spill the feed never

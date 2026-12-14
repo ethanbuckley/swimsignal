@@ -1,0 +1,91 @@
+--- a/.github/workflows/site.yml	2026-12-14 13:34:16
++++ b/.github/workflows/site.yml	2026-12-14 13:35:24
+@@ -273,6 +273,16 @@
+         with:
+           path: state
+           key: dipcast-state-${{ github.run_id }}
++
++      # The Page posts (docs/AUTOPOST.md): the issued-forecast history, handed to page-post below. Only while the
++      # repository variable is "page" (vars.DIPCAST_AUTOPOST); delete the variable and nothing here runs.
++      - name: Hand the issued forecasts to page-post
++        if: vars.DIPCAST_AUTOPOST == 'page' && github.ref == 'refs/heads/main'
++        uses: actions/upload-artifact@v4
++        with:
++          name: autopost-input
++          path: state/issued-*.parquet
++          retention-days: 2
+ 
+       - name: Publish state to the rolling release (durable copy, when over 12 hours old)
+         if: steps.build.outputs.pages_only != 'true'
+@@ -434,7 +444,71 @@
+           # --branch=main is the project's production branch, so this replaces what swimsignal.co.uk serves.
+           npx --yes wrangler@4.146.0 pages deploy site --project-name="$PROJECT" --branch=main \
+             --commit-hash="$GITHUB_SHA" --commit-message="site.yml run $GITHUB_RUN_ID" --commit-dirty=true
++
++  # One Facebook Page post a day from the evening forecast (docs/AUTOPOST.md), after the site is live so a post
++  # never links to a forecast the site is not showing yet. Its own job, so a failed post never fails the site.
++  # Off unless the repository variable is "page" (vars.DIPCAST_AUTOPOST) and the secrets FB_PAGE_ID and
++  # FB_PAGE_TOKEN are set. Most runs post nothing: the script posts once a UK day at most, from the first issue after 17:00.
++  page-post:
++    needs: [build, deploy, deploy-cloudflare]
++    if: >-
++      ${{ !cancelled() && vars.DIPCAST_AUTOPOST == 'page' && github.ref == 'refs/heads/main'
++      && needs.build.result == 'success'
++      && (needs.deploy.result == 'success' || needs.deploy-cloudflare.result == 'success') }}
++    runs-on: ubuntu-latest
++    timeout-minutes: 15
++    permissions:
++      contents: write     # the post log in the state release
++    steps:
++      - uses: actions/checkout@v7
++        with:
++          persist-credentials: false
++
++      - uses: astral-sh/setup-uv@v7
++        with:
++          enable-cache: true
++
++      - name: Install
++        run: uv sync --frozen
++
++      - uses: actions/download-artifact@v8
++        with:
++          name: autopost-input
++          path: issued
+ 
++      - name: Post to the Page
++        env:
++          DIPCAST_AUTOPOST: ${{ vars.DIPCAST_AUTOPOST }}
++          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
++          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
++          GH_TOKEN: ${{ github.token }}
++          PYTHONPATH: src
++        run: |
++          # The post log lives in the state release, so a new runner knows what was posted (one post a UK day,
++          # no repeated sentence for 90 days). A missing log on the first run is fine; any other failure stops here
++          # rather than risk a second post the same day.
++          mkdir -p log
++          if ! out=$(gh release download state -p autopost-log.json -D log --clobber 2>&1); then
++            case "$out" in
++              *"no assets match"*) echo "no post log yet" ;;
++              *) echo "::error title=page-post::could not read the post log: $out"; exit 1 ;;
++            esac
++          fi
++          uv run python scripts/autopost.py today --issued issued --log log/autopost-log.json \
++            --out "$RUNNER_TEMP/post" --photos "$RUNNER_TEMP/photos" --fetch-photo --post
++          if [ -f log/autopost-log.json ]; then
++            gh release upload state log/autopost-log.json --clobber
++          fi
++
++      - name: Keep the picture with the run
++        if: always()
++        uses: actions/upload-artifact@v4
++        with:
++          name: page-post
++          path: ${{ runner.temp }}/post
++          if-no-files-found: ignore
++          retention-days: 30
++
+   # A build about every 30 minutes without a token: off unless the repository variable SELF_PACE is 1.
+   # Each run on main asks GitHub for the next run, GAP_MIN minutes after its own build started, with the
+   # workflow's own token. GitHub starts a run from a workflow_dispatch sent with GITHUB_TOKEN: tested 6 Nov 2026
