@@ -48,6 +48,22 @@ test('an end the feed never gave is unconfirmed, from the last poll that saw it'
   assert.equal(rels[1].a, Date.parse('2026-10-31T11:00Z')); assert.equal(rels[1].b, GEN);
 });
 
+test('an unconfirmed part ends at the first sign in the feed that the spill had stopped, not at the update', () => {
+  // stop_by (replay.spill_intervals): its next spill's start, or a poll that found it not discharging.
+  const stopped = { ...unclosed, stop_by: '2026-10-31T13:00Z' };
+  const rels = P.plumeReleases(stopped, GEN);
+  assert.deepEqual(rels.map(r => [r.a, r.b, r.sure]), [[Date.parse('2026-10-31T10:00Z'), Date.parse('2026-10-31T11:00Z'), true],
+    [Date.parse('2026-10-31T11:00Z'), Date.parse('2026-10-31T13:00Z'), false]]);
+  assert.equal(P.plumeWater(rels[1], 10, Date.parse('2026-10-31T23:00Z')), null);   // its last water past the spot
+  assert.equal(P.plumeStand(row([stopped]), GEN, Date.parse('2026-10-31T23:00Z')), 'passed');
+  assert.equal(P.plumeStand(row([unclosed]), GEN, Date.parse('2026-10-31T23:00Z')), 'at');   // to the update: still arriving
+  // The stop the feed gave comes first; neither after the update.
+  assert.equal(P.plumeReleases({ ...stopped, end_by: '2026-10-31T12:00Z' }, GEN)[1].b, Date.parse('2026-10-31T12:00Z'));
+  assert.equal(P.plumeReleases({ ...unclosed, stop_by: '2026-11-01T02:00Z' }, GEN)[1].b, GEN);
+  // Seen no later than it stopped (a new spill began at the last sighting): nothing unconfirmed to draw.
+  assert.deepEqual(P.plumeReleases({ ...unclosed, stop_by: unclosed.end_after }, GEN).map(r => r.sure), [true]);
+});
+
 test('a lake route or a row with no travel time has no water drawn', () => {
   assert.equal(P.plumeStand(row([ended], { travel_h: null, lake_route: true }), GEN, GEN), null);
   assert.equal(P.plumeWater(P.plumeReleases(ended, GEN)[0], null, GEN), null);
