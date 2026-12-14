@@ -4399,6 +4399,31 @@
    ]
   },
   {
+   "id": "river-winter-size",
+   "title": "A size for winter river E. coli: a refit scored once on held-back winters",
+   "section": "promising",
+   "topics": [
+    "e. coli",
+    "rivers",
+    "evaluation",
+    "winter"
+   ],
+   "verdict": "Not read yet. The rules were pushed on 14 December 2026, before the refit was fitted and before any held-back winter row was built.",
+   "scope": "A refit of production's river E. coli chance on 2,754 October to April results from the even winters 2012 to 2022, to be scored once on 2,561 results from the odd winters 2013 to 2023 at 41 monitoring points with overflows upstream, in 20 river systems. Monitoring points, not swim spots; lead 0, reanalysis rain. A pass would support a chance of a sample over 900 at these points, not at a swim spot, and not a count or 'safe'.",
+   "stage": "development",
+   "stage_note": "Step 7 of the year-round plan (PR #961). Ethan approved the test on 14 December 2026; whether a winter band is ever shown is his decision after the result. The statement also fixes a check of how a band would read at the 69 river places, with and without the summer gap between monitoring points and bathing waters.",
+   "next": "Rebuild the read half (it must match the winter read's rows), fit and freeze the refit, then read the reserve once, by 21 December 2026.",
+   "records": [
+    {
+     "doc": "docs/RIVER-WINTER-SIZE-STATEMENT-2026-12.md",
+     "quote": "## Conditions, all four needed for a pass"
+    }
+   ],
+   "prs": [
+    961
+   ]
+  },
+  {
    "id": "rain-word-no-overflow",
    "title": "A rain word where no overflow is upstream",
    "section": "promising",

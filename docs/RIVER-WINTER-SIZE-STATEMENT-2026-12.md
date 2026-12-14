@@ -1,0 +1,186 @@
+# A size for winter river E. coli: the statement
+
+Written 14 December 2026 against main `3a180a93`. Pushed **before the refit is fitted, before any reserve row is built and before any
+reserve result is loaded**. Project ID: RIVER-WINTER-SIZE. Owner: the research sessions. It is step 7 of the
+year-round plan (#961). Ethan approved the test on 14 December 2026 ("go with all your recommendations", relayed),
+with two conditions: a pass at points with overflows upstream, and a stated check of how a band would read at
+bathing waters. It uses the reserve that [RIVER-WINTER-READ](RIVER-WINTER-READ-2026-11.md) kept sealed for "a frozen
+change to the winter figure", and changes none of that record's rules, results or files.
+
+Nothing above the results line changes after a result is seen. A change is a dated amendment with both versions kept.
+**Nothing on the site changes from this test, whatever the result.** Whether a winter band is ever shown is Ethan's
+decision, after the result.
+
+## Why
+
+- From October to April a river place shows one E. coli word for today: higher, lower or about usual for the time
+  of year (`DIPCAST_RIVER_WINTER_LINE`, on since 25 November). It gives an order, not a size. The summer band (low,
+  moderate, high, very high: a chance under 10%, 10 to 25%, 25 to 50%, 50% or more of a sample over 900 per 100 ml,
+  `levels.js` `ECOLI_CUTS`) is hidden out of season.
+- The winter read found the order holds in winter but the size does not: at the read half's monitoring points,
+  production's mean chance was 35.5% where 48.3% of results were over 900. A band made from production would read
+  too low there.
+- A refit on winter rows could fix the size. It needs testing on winters it was not fitted on. The reserve holds
+  six such winters.
+
+## The question
+
+**At river monitoring points with overflows upstream, does a refit of the river E. coli chance, fitted on the even
+winters only, give a chance of a sample over 900 that matches the share of odd-winter samples over 900, well enough
+for the summer band's four words to mean what they say?**
+
+## What kind of evidence this is
+
+Confirmation for the size at these points, if the conditions pass: the refit is frozen before any reserve row is
+built, and no script has loaded a reserve result. `scripts/river_winter/winter_read.py` refuses the reserve
+(`load_half`). The counts below read every column except the result.
+
+Its limits, stated now:
+
+- **These are monitoring points, not swim spots.** EA monitoring points read higher than bathing waters (the winter
+  read's figures above; the summer gap is measured below). A size that holds here may read high at a swim spot. The
+  bathing-water check below is there for this.
+- **The same places, other winters.** 37 of the reserve's 41 points also have read-half rows. A pass shows the size
+  holds across winters at these places. It says little about other rivers.
+- **Few independent rivers.** 20 river systems; four of them hold 2,191 of the 2,561 rows. Winters 2013 and 2015
+  hold 1,857.
+- **Lead 0 and reanalysis rain** (ERA5-Land), as in the winter read. The site's rain is a forecast.
+- **Written knowing** the read half's results, including the level figures above.
+- **The reserve is spent** for this question by this read. Its rows at points with no overflow upstream (1,028 rows at
+  13 points) are not loaded and stay sealed, for a rain-only word.
+
+## Rows
+
+From the sealed table `swimsignal-private/river-unseen/samples.parquet`, SHA-256
+`95ca8c9f5e371ff0dd99defaa542a2a1a869b75910fa7900f4293054669cae9b`, the winter read's mask unchanged: river water,
+purposes MS, MP, MU, MN, PI or PN, October to April, calendar years 2012 to 2022, at RIVER-UNSEEN's kept points
+(`docs/river-unseen/points.csv`, `kept_point`: all have a monitored overflow upstream). Winter W is the year of its
+January.
+
+| Half | Winters | Rows | Points | With 15 or more rows | River systems | System-winters |
+|---|---|---|---|---|---|---|
+| Read: fits the refit | 2012, 2014, 2016, 2018, 2020, 2022 | 2,855 (2,754 built) | 39 | 28 | 18 | 50 |
+| Reserve: scores it once | 2013, 2015, 2017, 2019, 2021, 2023 | 2,561 | 41 | 27 | 20 | 50 |
+
+Reserve rows by winter: 2013 910, 2015 947, 2017 262, 2019 256, 2021 90, 2023 96 (October to December 2022 only). By
+region: South West 1,215, Anglian 667, North West 649, Southern 30. Every month from October to April has 319 to 411
+rows.
+
+**Correction to the plan (#961, step 7).** The plan said "about 1,540 rows". That was wrong: I took the 1,028 rows at
+points with no overflow upstream away from 2,561, but they were never in it. The reserve at points with overflows
+upstream is 2,561 rows at 41 points.
+
+Both halves are built with the winter read's builder, unchanged (`winter_read.build_set`: calendar-day steps, ERA5-Land
+rain at the point's cell, the lead-0 hindcast through the committed spill model). The reserve has no row before
+2012-10-01, so the winter read's `FIRST_DAY` rule removes none.
+
+The read half's rows are rebuilt first. **They must match the winter read's file byte for byte**
+(`winter_rows_kept.parquet`, SHA-256 `6b8e0af34fc5e94f67e7742698edc5c6430a1ef25d62f53a6c6de98519eafae4`). If they do
+not, nothing is fitted and the difference is recorded as an amendment before anything else.
+
+## The refit, frozen before the reserve is built
+
+- **Form:** production's river form. A logistic regression of "result over 900" on the log rain in the last 48 hours
+  and 24 hours, the upstream exposure's log-odds and the two day-of-year terms (`lrain48`, `lrain24`, `logit_risk`,
+  `doy_sin`, `doy_cos`). No lake terms, no soil moisture.
+- **Fit:** `dipcast.model.ecoli.fit` with `C = 1.0`, the routine and setting that made `ecoli_model.json`, on all
+  2,754 read-half rows. Nothing is tuned, selected or compared on the read half to choose it.
+- **The usual rates** the conditions compare it with, from the same rows: the read half's share over 900 (1,330 of
+  2,754, 0.4829, from the winter read's record), and its share over 900 in each calendar month.
+- **Saved** as `docs/river-winter-size/winter_refit.json` with the usual rates inside it. Its SHA-256 is written into
+  this statement in the commit that adds it, which is pushed before `build-reserve` runs. The script refuses to build
+  the reserve unless that file, this statement and the scripts are committed and the hash matches.
+
+## Conditions, all four needed for a pass
+
+On the reserve rows built at points with overflows upstream, every row counted. Seed 20261214. Intervals: 2,000
+resamples of river-system winters drawn with replacement, the winter read's method; a drawn system-winter brings
+every row of that system in that winter.
+
+1. **Better than the usual rate.** The refit's Brier score minus the Brier score of the read half's share over 900
+   (0.4829 on every row). Pass: the 95% interval lies wholly below zero.
+2. **Better than the usual rate for the month.** The refit's Brier score minus that of the read half's share over 900
+   for the row's calendar month. Pass: the 95% interval lies wholly below zero. Without this, a band could be telling
+   a reader only what month it is.
+3. **The right size on average.** The refit's mean chance minus the share of reserve results over 900. Pass: the 95%
+   interval lies wholly between −0.075 and +0.075. The margin is half the width of the moderate band (10% to 25%).
+4. **Each band means what it says.** The reserve rows are put in the summer bands by the refit's chance. In each band
+   holding 100 rows or more, the share of results over 900 lies inside the band's range widened by 5 points each
+   side: low 0 to 15%, moderate 5 to 30%, high 20 to 55%, very high 45 to 100%. This condition is on the shares
+   themselves; their intervals are reported. A band with fewer than 100 rows is reported and not judged.
+
+**Not run** if fewer than 1,500 reserve rows are built or they sit in fewer than 10 river systems. The reserve is not
+opened again to make up numbers.
+
+## Reported, deciding nothing
+
+- Production as deployed (`ecoli_model.json`, SHA-256 `7daf7c8e…`) on the same rows: Brier score, mean chance, rows
+  and share over 900 in each band.
+- The refit's calibration slope and intercept (a logistic regression of the result on the refit's log-odds), with
+  intervals.
+- Order: the mean within-point Spearman correlation at points with 15 or more rows, raw and with month means removed,
+  for the refit and production, and the refit less production. The winter read's metric.
+- The four conditions by month group (October and November; December to February; March and April), by era (winters
+  2013 and 2015; 2017 to 2023), and with each river system left out in turn.
+- The refit's coefficients beside production's.
+
+## The bathing-water check
+
+Stated now and reported with the result. It decides no pass. Any proposal to show a winter band must carry it.
+
+1. **What a swimmer would read.** The frozen refit on every October to April day from 1 February 2023 to 11 November
+   2026 at the 69 river places with winter cut-points (`data/processed/river_usual_winter.v1.json`). The inputs are
+   the site's: `scripts/river_usual_winter.py hindcast` with the Open-Meteo archive rain already on disk
+   (`dipcast-scratch/river-usual/cache`), no request. For each place and overall: the share of days in each band,
+   and the same for production. No result is read. The refit is fitted on ERA5-Land rain and this runs on Open-Meteo
+   rain; the difference is reported as a limit, not corrected.
+2. **The monitoring-point gap, in summer.** From rows already read (RIVER-UNSEEN's held-out summer rows,
+   `swimsignal-private/river-unseen/heldout_rows_era5land.parquet`, read 16 November): production's mean chance
+   against the share over 900. Production was fitted on bathing-water samples, and a logistic fit's mean chance equals
+   the share over 900 in the rows it was fitted on. So in summer the gap at monitoring points is a measure of how much
+   higher they read than bathing waters. Then item 1 is repeated with the refit's log-odds lowered by that gap
+   (the log-odds of the share less the log-odds of the mean chance). This assumes winter keeps the summer gap. It is
+   an assumption, and the report says so.
+3. **Bathing waters sampled this winter.** The Environment Agency samples three river bathing waters this winter
+   (Friars Meadow, Sheep's Green and Salisbury; 23 rows to 3 December). By 31 May 2027 the refit's chance is set
+   against their October to April results, with the inputs the builds logged. Too few rows to test anything; it is
+   reported as counts. Owner: the research sessions.
+
+## What each outcome leads to
+
+- **All four pass.** The refit gives a size at monitoring points with overflows upstream. A proposal goes to Ethan
+  with the bathing-water check beside it: per place, how many winter days would read each band, with and without the
+  summer gap. If the two disagree by a band or more on most days at most places, the proposal says so plainly: a band
+  sized at monitoring points would read high at swim spots, and showing one waits for check 3 or other winter samples
+  at swim spots. Nothing is shown until Ethan decides.
+- **Conditions 1 and 2 pass, 3 or 4 fails.** The refit beats the usual rates but its size does not hold from one set
+  of winters to the other. No band is proposed. The winter word stays as it is. Next: check 3 at the end of this
+  winter, as a description, and the record says what a size would need (winter samples at swim spots).
+- **Condition 1 or 2 fails.** A winter size from rain and spills is not supported at these points. No band. The size
+  question is archived with its reason and reopens with winter samples at swim spots.
+- **Not run.** Recorded with the counts. No band.
+
+In every case the register (`docs/RESEARCH-RECOVERY-2026-10.md`, row RIVER-WINTER-SIZE) and the catalogue entry
+`river-winter-size` are updated in the same PR.
+
+## How to run
+
+```
+export DIPCAST_ROOT=<scratch copy of data/> DIPCAST_STATE=<scratch>/state DIPCAST_CACHE=<scratch clone of the ERA5-Land cells>
+export PYTHONPATH=src
+python scripts/river_winter/winter_read.py build <sealed samples.parquet> <rows dir>    # read half, must match 6b8e0af3…
+python scripts/river_winter/winter_size.py fit <rows dir>                               # writes docs/river-winter-size/winter_refit.json
+python scripts/river_winter/winter_size.py build-reserve <sealed samples.parquet> <rows dir>
+python scripts/river_winter/winter_size.py read <rows dir>
+python scripts/river_winter/winter_size.py swim <winter hindcast dir> <summer held-out rows>
+```
+
+`build-reserve` refuses unless this statement, the scripts and the refit are committed and the refit's hash is named
+here. `read` writes `docs/river-winter-size/result.json` and appends one line to `docs/river-winter-size/reads.jsonl`
+whatever it shows; a second read is refused. `swim` reads no result from the reserve. Built rows hold results and stay
+out of git, in the session's scratch folder. Shared inputs are fingerprinted before and after
+(`docs/river-winter-size/shared_inputs_fingerprint.txt`).
+
+---
+
+Results go below this line.
