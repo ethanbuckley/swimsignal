@@ -7850,3 +7850,19 @@ page or in any file changes. Ethan decides whether and where to switch on.
   switch covers a company. The model stamp already says the same (`;status=live-status-v1`), but pages do not read the
   stamp.
 - **The classic page** (**not changed**): its later days do not carry the sentence above.
+
+## The own-record switch on the method page (14 December 2026)
+
+Ethan switched C1 on for Severn Trent, Southern and Yorkshire on 14 December 2026 (`docs/OWN-RECORD-2026-12-switch.md`,
+the switch-on PR). Words only, on the method page.
+
+- **The method page** (**new**, using the pattern **already decided** for the live-status switch above and the winter
+  river line: `build_site.with_live_status`, `with_river_winter`). The sentence "For United Utilities' overflows the
+  forecast is also moved towards each one's own record." is now built from the switch (`build_site.with_own_record`,
+  marker `OWN_RECORD`). With the variable unset, the page reads exactly as before. With it set, the sentence names
+  United Utilities and the companies covered, says what their record is (January to August 2026 spills, against the
+  company's other overflows on the same rain) and says the two tests found it closer to what the overflows did. So the
+  page never says more than the build does, and deleting the variable takes the words back too. No level word, no
+  "safe", no figure.
+- **Nothing else changes** (**not changed**): the place pages, the five days and the alerts read the chance, not how
+  it was made. The model stamp says the rest (`;own=c1-v1:...`).

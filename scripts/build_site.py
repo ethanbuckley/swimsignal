@@ -1310,6 +1310,40 @@ def with_live_status(html: str) -> str:
     return html.replace(LIVE_STATUS_MARK, live_status_method(doc["companies"]) if doc else "")
 
 
+# The own-record switch's sentence on the method page (docs/OWN-RECORD-2026-12-switch.md), in place of the sentence that
+# named United Utilities alone. Off, the marker becomes that sentence again and the page is as it was.
+OWN_RECORD_MARK = "<!-- OWN_RECORD -->"
+OWN_RECORD_UU = "For United Utilities' overflows the forecast is also moved towards each one's own record."
+
+
+def _and(names: list[str]) -> str:
+    return " and ".join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else names[0]
+
+
+def own_record_method(companies: tuple[str, ...]) -> str:
+    """The sentence for the companies the switch covers (own_record.switch_companies): United Utilities' alone while it
+    covers none; else who else, what their record is, and what the two tests showed."""
+    if not companies:
+        return OWN_RECORD_UU
+    names = list(companies)
+    return (f"For the overflows of {_and(['United Utilities', *names])} the forecast is also moved towards each one's own "
+            f"record. For {_and(names)}, that record is each overflow's spills from January to August 2026, against its "
+            "company's other overflows on the same rain, so it moves an overflow without moving its company as a whole. In "
+            "two tests stated before any forecast was scored, on SwimSignal's polls of live spills from late September to "
+            "mid-December 2026 and on the Environment Agency's record for September 2026, this was closer to what those "
+            "overflows did than the forecast without it, at each of these companies. "
+            f'<a href="{_DOCS}OWN-RECORD-2026-12.md">The tests</a>.')
+
+
+def with_own_record(html: str) -> str:
+    """methods.html with the own-record sentence for the companies DIPCAST_OWN_RECORD covers, United Utilities' alone
+    while it covers none."""
+    from dipcast.model import own_record
+    if html.count(OWN_RECORD_MARK) != 1:
+        raise ValueError("methods.html has lost its OWN_RECORD marker")
+    return html.replace(OWN_RECORD_MARK, own_record_method(own_record.switch_companies()))
+
+
 def with_scotland_credit(html: str) -> str:
     """The page's footer credit with Scottish Water's data added while the Scotland trial is on."""
     from dipcast import scotland_trial
@@ -4186,6 +4220,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         if name == "methods.html":
             s = with_river_winter(s)   # the winter river line's paragraph, only while its switch is on
             s = with_live_status(s)   # the live-status paragraph, only while DIPCAST_LIVE_STATUS covers a company
+            s = with_own_record(s)   # the own-record sentence names the companies DIPCAST_OWN_RECORD covers
             s = with_figures(s, figures_doc())   # what each figure was tested on: the catalogue's rows, as a place's page reads them
         if name == "about.html":
             s = with_counts(s, results)

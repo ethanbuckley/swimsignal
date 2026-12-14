@@ -5,9 +5,11 @@ spill model (`forecast._model()`) adds C1's frozen offsets ([the read](OWN-RECOR
 `OWN-RECORD-2026-12-offsets.csv`) to the overflows of the companies the switch covers. Everything downstream (the
 lead calibration maps, the ensemble, the live-status switch, the pages) reads the same model, so nothing else changes.
 
-Off by default. Nothing in the repository sets the variable: no workflow passes it to the build, and
-`tests/test_own_record_switch.py` fails if a workflow, script or Worker config names it. Switching it on is Ethan's
-decision, after Read 2's September part.
+Off by default. **Switched on 14 December 2026** (Ethan, after Read 2's September part passed): the repository
+variable `DIPCAST_OWN_RECORD` reaches the build through one line in `.github/workflows/site.yml`, in the "Build
+forecasts and site" step's `env:`. `tests/test_own_record_switch.py` checks that this line is there and that nothing
+else in the repository names the variable. The method page's sentence about each overflow's own record is built from
+the same variable (`build_site.with_own_record`), so it names the three companies only while the build uses them.
 
 ## Which companies
 
@@ -26,7 +28,8 @@ decision, after Read 2's September part.
   the frozen `OWN-RECORD-2026-12-offsets.csv` (`adee2ce2...`). A test checks the two match, and the build checks the
   copy's SHA-256 (`b5983c07...`). If the copy is missing or different, the switch stays off for that build and the
   log says so. The build reads no file under `docs/`, which page-only builds treat as page source.
-- With the switch on, the forecast log's version stamp gains `;own=c1-v1:Severn+Southern+Yorkshire`. Live scores
+- With the switch on, the version stamp (forecast log, and each spot's `assumptions.version`) gains
+  `;own=c1-v1:Severn+Southern+Yorkshire`. Live scores
   split at that date, as they did for the live-status switch.
 - Rollback: delete the repository variable (or set it to empty). The next build is exactly as before.
 
@@ -59,14 +62,17 @@ the chances changed only for the three companies:
 The changed overflows are exactly the 5,503 with a C1 offset. The other 112 of the three companies had under 50%
 EDM operation in their 2025 return (89) or none recorded (23), so the fit gave them no offset.
 
-## Switching it on (Ethan)
+## Switching it on (Ethan, 14 December 2026)
 
-1. In `.github/workflows/site.yml`, in the build step's `env:` beside `DIPCAST_LIVE_STATUS`, add
-   `DIPCAST_OWN_RECORD: ${{ vars.DIPCAST_OWN_RECORD }}`. In the same commit, delete
-   `test_nothing_in_the_repository_switches_it_on` from `tests/test_own_record_switch.py`, or the tests fail. (The
-   session's GitHub token has no workflow scope, so this edit is yours.)
+1. In `.github/workflows/site.yml`, in the "Build forecasts and site" step's `env:`, directly under the
+   `DIPCAST_LIVE_STATUS` line, add `DIPCAST_OWN_RECORD: ${{ vars.DIPCAST_OWN_RECORD }}`, indented 10 spaces like the
+   lines around it. The session's GitHub token has no workflow scope, so this edit is yours.
 2. Set the repository variable `DIPCAST_OWN_RECORD` to `1` (Settings, Secrets and variables, Actions, Variables).
-3. How you'll know it worked: the next build's `spots.json` `model_version`, and the forecast log's version, end in
-   `;own=c1-v1:Severn+Southern+Yorkshire`. The build log has the line "own record: C1 offsets on for 5,503 overflows".
+3. How you'll know it worked: after the next full build, each spot's `assumptions.version` in `data/spots.json` (and
+   the forecast log's version) contains `;own=c1-v1:Severn+Southern+Yorkshire`. To check:
+   `curl -s https://swimsignal.co.uk/data/spots.json | grep -o 'own=c1-v1[^;"]*' | head -1` prints
+   `own=c1-v1:Severn+Southern+Yorkshire`; before, it prints nothing. The build log has the line "own record: C1
+   offsets on for 5,503 overflows", and the method page names Severn Trent, Southern and Yorkshire beside United Utilities.
 
-The likely mistake is doing step 2 without step 1. The variable then never reaches the build, and nothing changes.
+Rollback: delete the repository variable. The next build is as it was before, page included. The workflow line can
+stay: with the variable unset it passes an empty value, which is off.
