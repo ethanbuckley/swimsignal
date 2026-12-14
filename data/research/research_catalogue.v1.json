@@ -1509,13 +1509,6 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
-  "970": {
-   "n": 970,
-   "state": "open",
-   "branch": "claude/regional-routing-switch",
-   "branch_exists": true,
-   "date": "2026-12-14"
-  },
   "961": {
    "n": 961,
    "state": "open",
@@ -1527,6 +1520,20 @@
    "n": 960,
    "state": "open",
    "branch": "claude/winter-samples-inventory",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "972": {
+   "n": 972,
+   "state": "open",
+   "branch": "claude/sea-temp-leads",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "970": {
+   "n": 970,
+   "state": "open",
+   "branch": "claude/regional-routing-switch",
    "branch_exists": true,
    "date": "2026-12-14"
   },
@@ -4794,7 +4801,7 @@
    "scope": "English coastal and estuary bathing waters with an EA sea sample within 500 m of the sampling point. The model's analysis for past days, not the forecast as issued. Winter barely measured (174 coastal rows). A sea temperature, not advice about swimming.",
    "stage": "live",
    "stage_note": "On the page since #870 merged on 8 Dec 2026, by Ethan's decision of 7 Dec though the read failed (#862; verdict and bar unchanged): the raw figure with its measured error in the line, at the 368 checked coastal waters. The file is made daily at 06:30 by a launchd job on Ethan's Mac and uploaded to the repository's sea-temp release, which the build reads by default. Estuaries and other nations keep the provisional line. sea-temp-offset-v1 stays frozen (development: in-sample 1.32 °C; fitted on 2024-25 alone it gave 1.49 °C on 2026).",
-   "next": "Read sea-temp-offset-v1 once on May to September 2027 beach samples on or after 1 Nov 2027; a pass replaces the raw figure. Meanwhile health.json's coastal sea_temperature says 'stale' if the Mac's job stops. The CCO buoy API key (Ethan's form) would add winter rows and a wave check.",
+   "next": "Days ahead (SEA-LEADS, 14 Dec 2026, #972): days 1 and 2 pass, 3 to 5 fail; DIPCAST_SEA_TEMP_AHEAD (off) shows today and 2 checked days. Link monitoring on dated daily files on or after 1 Feb 2027; SEA-LEADS-2 (issued days 3 to 5 against May to July 2027 samples) on or after 1 Aug 2027. Read sea-temp-offset-v1 once on May to September 2027 beach samples on or after 1 Nov 2027; a pass replaces the raw figure. Meanwhile health.json's coastal sea_temperature says 'stale' if the Mac's job stops. The CCO buoy API key (Ethan's form) would add winter rows and a wave check.",
    "records": [
     {
      "doc": "docs/SEA-TEMPERATURE-CHECK-2026-12.md",
@@ -4807,12 +4814,17 @@
     {
      "doc": "docs/SEA-TEMP-DAILY-FETCH.md",
      "quote": "## A. A daily job on the Mac, uploading to a release"
+    },
+    {
+     "doc": "docs/SEA-TEMP-LEADS-2026-12.md",
+     "quote": "### The read, 14 December 2026: days 1 and 2 pass, days 3 to 5 fail"
     }
    ],
    "prs": [
     862,
     870,
-    872
+    872,
+    972
    ]
   },
   {

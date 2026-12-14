@@ -6,5 +6,15 @@ REPO="${0:A:h:h}"
 OUT="$(mktemp -d)/sea_temp.json"
 cd "$REPO"
 uvx --with xarray --with netCDF4 python scripts/make_sea_temp.py --out "$OUT"
-gh release upload sea-temp "$OUT" --clobber --repo ethanbuckley/swimsignal
-echo "uploaded $(date -u +%FT%TZ)"
+# A dated copy of each day's file, for SEA-LEADS monitoring (docs/SEA-TEMP-LEADS-2026-12.md): about 48 kB a day.
+KEEP="${SEA_TEMP_KEEP:-$HOME/swimsignal-jobs/sea-temp-issues}"
+mkdir -p "$KEEP" && cp "$OUT" "$KEEP/sea_temp_$(date +%F).json"
+# --clobber deletes the old file before uploading; a dropped connection then leaves no file (14 Dec 2026), so retry.
+for try in 1 2 3; do
+  if gh release upload sea-temp "$OUT" --clobber --repo ethanbuckley/swimsignal; then
+    echo "uploaded $(date -u +%FT%TZ)"
+    exit 0
+  fi
+  echo "upload failed (try $try)"; sleep 60
+done
+exit 1
