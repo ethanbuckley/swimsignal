@@ -1438,6 +1438,34 @@
    "branch": "claude/live-forecast-4b82dc",
    "branch_exists": true,
    "date": "2026-12-14"
+  },
+  "952": {
+   "n": 952,
+   "state": "open",
+   "branch": "claude/lake-algae-49a9b0",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "947": {
+   "n": 947,
+   "state": "open",
+   "branch": "claude/spill-map-test-3c132d",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "951": {
+   "n": 951,
+   "state": "open",
+   "branch": "claude/coast-plume-530537",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "948": {
+   "n": 948,
+   "state": "open",
+   "branch": "claude/overflow-model-2bb4ad",
+   "branch_exists": true,
+   "date": "2026-12-14"
   }
  },
  "entries": [
@@ -4760,6 +4788,110 @@
    ],
    "prs": [
     931
+   ]
+  },
+  {
+   "id": "own-record",
+   "title": "Each overflow's own spill record as an offset on the issued spill forecast",
+   "section": "promising",
+   "topics": [
+    "spills",
+    "evaluation",
+    "data"
+   ],
+   "verdict": "C1 passes, C2 fails, read once 14 Dec 2026. Offsets per overflow from the EA's January-August 2026 file against production's layer 1, company level taken out, frozen and pushed before the window was read. On 193,329 unseen live overflow-days (29 Sep-12 Dec 2026, eight companies, leads 0-4) C1 lowered the issued forecast's Brier by 0.00040 (1.1%), interval 0.00009 to 0.00086, no company clearly worse. C2 (adds neighbours within 10 km) was over the 1% allowance at Northumbrian and Thames. Layer 2's own rule (prior mean 1) was 3.1% worse and the company level alone 11.3% worse, both intervals above zero.",
+   "scope": "The eight English companies outside United Utilities, poll-based live labels in one autumn (half the spill rows in one week), forecast rain. Not tested on the EA's own labels, in other seasons or years.",
+   "stage": "development",
+   "stage_note": "Read once 14 Dec 2026 (#948). Nothing wired: no offset reaches an issued forecast.",
+   "next": "A separate PR with C1 behind a switch, off by default (switching on is Ethan's call); Read 2 on the EA's labels, September 2026 first, after the rain call count is approved.",
+   "records": [
+    {
+     "doc": "docs/OWN-RECORD-2026-12.md",
+     "quote": "## The read, 14 December 2026: C1 passes, C2 fails"
+    },
+    {
+     "doc": "docs/SPILL-EVENT-DATA-2026-12.md",
+     "quote": "**Only the EA's start/stop files cover every English company, and only from 2024.**"
+    }
+   ],
+   "prs": [
+    948
+   ]
+  },
+  {
+   "id": "coastal-c4-plume",
+   "title": "Coastal C4: spill water followed on the tide's stream, with die-off, against beach samples",
+   "section": "data",
+   "topics": [
+    "coast",
+    "currents",
+    "spills",
+    "evaluation"
+   ],
+   "verdict": "Not shown. Fitted on 2024-25 and read once on 7,614 held-out samples (Northumbrian and Wessex 2020-23, United Utilities 2023, South West, Wessex and Yorkshire 2026): enterococci over 185, AUC of C4e minus C1e +0.0030 (-0.0018 to +0.0093) on 280 over the line; no better than the same spills within 5 km without the tide (-0.0004, -0.0031 to +0.0019). E. coli over 500 -0.0021 (-0.0044 to +0.0011). Samples the plume reached were over 185 at 8.5% against 6.2% expected; that gap's interval includes zero (+0.027, -0.003 to +0.057).",
+   "scope": "English coastal bathing waters, statutory samples May to September. Tide and a mean drift only, from the Copernicus 1.5 km model: no wind, no surf zone. Overflow positions as the event files give them, not long sea outfalls' ends. One T90 (24 h). The held-out seasons were read before for spills by distance, so the read is not blind.",
+   "stage": "waiting",
+   "stage_note": "Nothing on the site uses it; no beach-page line. Model, frozen fit, checks and diagnosis are in #951. One more read is stated: the frozen file's gap on the other coastal companies' 2026 samples, which waits on the EA's 2026 event files.",
+   "next": "When the EA publishes 2026 event files for every company: read the frozen C4 gap once on Northumbrian, United Utilities, Southern, Anglian and Thames 2026 samples (seed 20261215). Stands: a C1e calibration statement on reached samples. Does not stand: archive C4. Owner: research sessions.",
+   "records": [
+    {
+     "doc": "docs/COASTAL-C4-PLUME-STATEMENT-2026-12.md",
+     "quote": "**Verdict: not shown.** 280 samples over the line against a floor of 150, and the interval includes zero."
+    }
+   ],
+   "prs": [
+    951
+   ]
+  },
+  {
+   "id": "spill-map-check",
+   "title": "Spill map travel speed against EA turbidity sondes",
+   "section": "data",
+   "topics": [
+    "sensors",
+    "transport",
+    "rivers"
+   ],
+   "verdict": "Development, read once on 14 Dec 2026. In dry spells (flat gauged flow), turbidity sondes below an overflow rose after a single-source spill start more often than by chance: 0.230 against 0.124, difference 0.106 (95% interval 0.007 to 0.217), 17 rises at 11 sondes on 9 rivers. That is under the stated minimum of 20 rises, so whether 0.2 m/s is within a factor of two (median lag 0.76 of the model's, 0.30 to 1.10) and whether a speed from gauged flow does better (+0.05, -0.14 to +0.19 in mean absolute log error) were not read. Too few.",
+   "scope": "Travel time from overflow to sonde on small rivers, dry spells only, EA 2024-25 and poll history Sep to Dec 2026. Turbidity is a proxy, not E. coli; T90 is not tested. In dry spells the flow speed sits near 0.2 m/s, so this design can hardly separate the two. Changes no transport setting, forecast or page.",
+   "stage": "waiting",
+   "stage_note": "Waits on more dry events: 17 rises against a minimum of 20. 145 of 300 EA requests used.",
+   "next": "Re-import the EA 2026 January-August start/stop file and run the same rules on it as a stated extension; then the same rules on the poll history to 31 May 2027 (at most 150 EA requests). A speed change needs a pass and Ethan's word.",
+   "records": [
+    {
+     "doc": "docs/SPILL-MAP-CHECK-2026-12.md",
+     "quote": "**Verdict under section 8: spill water shows up above chance in dry spells, narrowly."
+    }
+   ],
+   "prs": [
+    947
+   ]
+  },
+  {
+   "id": "sat-algae-weekly",
+   "title": "A weekly \"algae likely\" line from satellite images",
+   "section": "satellite",
+   "project": "SAT-OBS",
+   "topics": [
+    "lakes",
+    "satellite",
+    "algae",
+    "chlorophyll"
+   ],
+   "verdict": "Passes as stated, on May to September 2018 and 2019, which played no part in building it: when the latest clear image of the week was at NDCI 0.1203 or more, the lab found 20 µg/l of chlorophyll or more 22 times in 25 (base rate 0.61, lift +0.27, interval +0.09 to +0.41); it flagged 22 of the 52 high-chlorophyll weeks that had an image (sensitivity 0.42, bar 0.40).",
+   "scope": "85 EA lab chlorophyll samples with a usable image in the 7 days before, at 30 English WFD lakes; 72% of samples had no clear image. 19 of the 25 calls were at Norfolk Broads; with the four connected Trinity Broads counted as one cluster (chosen after the result) the lift interval is −0.03 to +0.41. Deep lakes had 5 high-chlorophyll weeks. Chlorophyll only: not blue-green algae, not toxins, not the shore.",
+   "stage": "development",
+   "stage_note": "A Research Lab line (exhibit 9, section 3) for the 2026 summer at 28 listed lake places is built in its PR, not yet merged. Not on place pages: that is a proposal for Ethan. No weekly in-season refresh runs yet.",
+   "next": "Monitor the frozen candidate on 2027 pairs at the 38 chlorophyll points and 14 lake bathing waters; off the Lab if precision falls below 0.50.",
+   "read_on": "2027-10-01",
+   "records": [
+    {
+     "doc": "docs/LAKE-ALGAE-WEEKLY-2026-12.md",
+     "quote": "**Verdict: passes as stated.** Gate met; all four conditions hold; the transfer check holds."
+    }
+   ],
+   "prs": [
+    952
    ]
   }
  ],

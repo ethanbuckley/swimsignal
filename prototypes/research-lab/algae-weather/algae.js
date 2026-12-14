@@ -90,7 +90,10 @@
     $('lake-summary').innerHTML = `${esc(lake.name)}, ${season}: ${idx.length} check${idx.length === 1 ? '' : 's'}, algae seen at ${seen}. `
       + `With the week's weather the chance moved towards what the sampler found at ${closer} of them. Algae is seen at ${pct(lake.own_rate)} of this lake's checks in the fitted summers. `
       + (lake.spot ? `<a href="${esc(LAB.spotURL(lake.spot))}">Today's forecast for ${esc(lake.name)}</a>` : '');
-    history.replaceState(null, '', `#lake=${encodeURIComponent(lake.id)}&season=${season}`);
+    const h = new URLSearchParams(location.hash.slice(1));   // keep section 3's place (space.js)
+    h.set('lake', lake.id);
+    h.set('season', season);
+    history.replaceState(null, '', `#${h}`);
   }
 
   function pickers() {

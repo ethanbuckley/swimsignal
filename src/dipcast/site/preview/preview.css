@@ -634,6 +634,15 @@ table.seasonal { width: 100%; max-width: 420px; border-collapse: collapse; font-
 table.seasonal th, table.seasonal td { padding: 6px 0; border-top: 1px solid var(--hair); text-align: left; font-weight: 400; }
 table.seasonal tr:first-child th { border-top: 0; font-size: var(--fs-meta); color: var(--muted); }
 table.seasonal .num { text-align: right; white-space: nowrap; }
+/* Samples here by river groups (14 December 2026): the seasonal table's look, with its caption above in the meta size.
+   Ink only: a count over 900 is said in words, never in a level's colour. */
+.gsamples h3 { margin-top: 20px; }
+.gs-wrap { overflow-x: auto; margin: 8px 0; }
+table.gs-table { max-width: 520px; }
+table.gs-table caption { text-align: left; padding-bottom: 4px; }
+table.gs-table th[scope="row"] { white-space: nowrap; }
+table.gs-table thead th, table.gs-table td.o9 { white-space: normal; vertical-align: bottom; }
+table.gs-table th + th, table.gs-table th + td, table.gs-table td + td { padding-left: 12px; }
 .s-bar { display: inline-block; width: 56px; height: 6px; margin-right: 8px; vertical-align: middle; background: var(--line); }
 .s-bar > span { display: block; height: 100%; background: var(--muted); }
 .record .small { margin-top: 8px; font-size: var(--fs-meta); } .record .muted { color: var(--muted); }
