@@ -68,6 +68,11 @@ def tile(key: str, name: str, face: str, sheet: list[str], data: str = "") -> st
             + '\n</div></section>')
 
 
+def inside(section: str, script: str) -> str:
+    """A tile's own script goes inside its section: the grid's CSS counts its children, so it must hold only tiles."""
+    return section[: -len("</section>")] + script + "</section>" if script else section
+
+
 def _no_head(lines: list[str]) -> list[str]:
     """A section's lines without its own heading: the tile's name is the sheet's."""
     return lines[1:] if lines and lines[0].startswith("<h2") else lines
@@ -261,6 +266,8 @@ def gauges_tile(site_id: str, at: tuple[float, float] | None, now: datetime) -> 
     """Rain measured at the one or two Environment Agency gauges within 10 km (beach_gauges.py): the 24 hours to the
     latest reading at the nearest gauge with a full day leads; with none, the last 3 hours at the nearest gauge with
     those. With neither the face says "No reading", never a figure. The tile's script takes it away SHOW_H after that reading in the reader's browser."""
+    if beach_gauges.off():
+        return ""
     found = beach_gauges.pick(site_id, now)
     if not found or not at:
         return ""
@@ -287,7 +294,7 @@ def gauges_tile(site_id: str, at: tuple[float, float] | None, now: datetime) -> 
              f'<p class="small">{escape(GAUGE_NOTE)} {beach_gauges.CREDIT}</p>']
     script = ("<script>(function(){var s=document.getElementById('gauges');"
               "if(s&&s.dataset.until&&Date.now()>Date.parse(s.dataset.until))s.remove();})();</script>") if data else ""
-    return tile("gauges", "Rain at the nearest gauge", face, sheet, data) + script
+    return inside(tile("gauges", "Rain at the nearest gauge", face, sheet, data), script)
 
 
 # The Research Lab on a beach's page (docs/DESIGN.md, "The Research Lab on a beach's page", 11 December 2026): exhibit
