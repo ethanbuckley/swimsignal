@@ -7851,6 +7851,55 @@ page or in any file changes. Ethan decides whether and where to switch on.
   stamp.
 - **The classic page** (**not changed**): its later days do not carry the sentence above.
 
+## The swim journal: the water as shown, a spreadsheet, a count built off (14 December 2026)
+
+Asked for as "a swim log": tap on a place's page, keep what SwimSignal said that day, a personal log, a note, delete,
+an export and an anonymous count. Most of it was built already, as the swim journal ("The swim journal", 4 October;
+"Ported: the swim journal and the passport", 24 November), so this adds only what was missing. Nothing stored before
+changes, and the privacy notice is untouched.
+
+- **"Log a swim", not "I swam here"** (**already decided**, 4 October: the journal replaced the one-tap "I swam here
+  today", and logging became two taps, the button and "Save to journal").
+- **Its home is Saved** (**already decided**, 4 October and 24 November: a fourth tab or a page of its own was
+  considered and turned down). New: a place's "Your swims", once a swim is logged there, says where the rest are:
+  "The last on 5 Nov. Your swim journal is on Saved, kept on this device only.", the link opening Saved at the journal
+  (`swimsSaid` in `preview/app.js`). Before, the only way there from a place was the line under the button just after
+  saving.
+- **The water as the page shows it** (**new**, closing a gap in a decided rule). "What is kept" (4 October) says the
+  water temperature is kept "where the page showed a figure". The journal only knew the earlier page's measured river
+  figure, so on the redesign a swim in winter kept no water at all while the Water temperature tile said "About 11 °C".
+  The redesign now tells the journal what its tile shows today (`journalWaterShown`): measured, or the estimate, kept
+  with `est: true` and said "water about 11°C, estimated" in the row. Not a later day's figure, and not the last
+  build's figure for yesterday that shows after midnight. The measured figure keeps its words, "water 15°C".
+- **Save as a spreadsheet** (**new**). Beside "Save a copy", only once there are swims: a CSV file of the swims, oldest
+  first, one row a swim, with the day, the time, the place and its id, the minutes, what SwimSignal said ("Low risk",
+  "Moderate risk: sewage spills", the head kept with the swim; "Moderate risk" for a one-tap entry), the forecast's issue
+  time, the rain, the overflows (upstream, reporting live, discharging), the river level, the water and whether it was
+  measured or estimated, the number of photos, and the note. No photos in it: those go in the copy. Every cell is quoted;
+  a note a spreadsheet would run as a formula (one starting =, +, -, @) starts with an apostrophe. A byte-order mark
+  first, so Excel reads "°C" right. The sentence under the copy gains one: "The spreadsheet is a CSV file of the swims
+  and notes, without photos, for any spreadsheet app." The copy stays the way to move a journal: a spreadsheet is not
+  read back. Made in the page; a phone offers its share sheet, as for the copy.
+- **A kept swim counted, built switched off** (**new**). `logswim` counts "Log a swim" pressed, not a swim saved. A swim
+  saved would be `keptswim`, the name alone, with no place, day, level or note. The deployed action counter refuses a
+  name it does not know, so `COUNT_KEPT_SWIMS` in `preview/app.js` is false, and the switch-on (the Worker, the
+  privacy notice's list, the switch) is `actions/patches/count-kept-swims.patch`, with Ethan's deploy steps in
+  `actions/README.md`, "A swim kept: switched off". journal.js tells the page a swim was kept with a bare event; the
+  journal itself still makes no request.
+- **Words** (**already decided**): the row says what the forecast said, "Low risk in the forecast issued Thu 5 Nov,
+  20:48", the level always with "risk", in its text colour. No line says a swim was or was not harmful, nothing says
+  "safe" or "clean", and a swim with no forecast says so ("No forecast was kept with this swim"), never a level.
+
+**Checked:** `tests/site_journal.test.cjs` (the water kept and read back, the spreadsheet's rows, quoting and formula
+guard, the button only with swims); `tests/site_preview_action_counts.test.cjs` (the switch off sends nothing, on sends
+`{"event":"keptswim"}` only; a name the Worker does not take may be sent only behind a switch that is off);
+`tests/browser_smoke.mjs`, the redesign in headless Chrome at 375 and 1,440 px: a swim logged at Henley, kept with "Low
+risk", the issue time and "water about 11°C, estimated"; "1 swim logged" on the place; its link to Saved; the row there;
+the spreadsheet as the page made it; the swim deleted. Every request the page made meanwhile was a GET of a file, and
+none carried the swim (a journal made to post its note fails this). With the patch applied, the Worker's tests, the
+site tests and `tests/test_action_counts.py` pass. **Not checked:** a phone's share sheet for the spreadsheet; Excel or
+Numbers opening the file (only its bytes were read); the deployed Worker taking `keptswim` (not deployed).
+
 ## Regional routing at Northumbrian and Wessex, built switched off (14 December 2026)
 
 Record: `docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md` (2022, unseen: regional-v1 passed at both companies, leads 1 and
