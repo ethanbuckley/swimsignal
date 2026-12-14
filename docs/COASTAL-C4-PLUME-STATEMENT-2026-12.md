@@ -170,3 +170,81 @@ square within 3 km. Coefficients (intercept, base logit, `log1p` feature):
 | E. coli | 0.223, 1.072, 1.050 | 0.005, 1.026, 0.671 | 0.279, 1.079, 1.093 | 0.168, 1.063, 0.892 |
 
 No held-out sample had been joined to a dose when this was pushed.
+
+## The held-out read, 14 December 2026: not shown
+
+Scored once (`docs/coastal-c4/result.json`, `reads.jsonl`) at the frozen file above: 7,614 samples with an
+enterococci count at 273 beaches, 96 ISO weeks; 541 with a dose above zero, 967 with a decayed spill within 5 km, 275
+at beaches with no sea square within 3 km.
+
+| | Over the line | AUC, rain model | AUC, C4 | C4 minus rain model (95%) | C4 minus S, no tide (95%) | Brier, C4 minus rain model (95%) |
+|---|---|---|---|---|---|---|
+| **Enterococci over 185 (primary)** | 280 | 0.8439 | 0.8469 | **+0.0030 (−0.0018 to +0.0093)** | −0.0004 (−0.0031 to +0.0019) | +0.00019 (−0.00030 to +0.00071) |
+| E. coli over 500 | 92 | 0.8834 | 0.8813 | −0.0021 (−0.0044 to +0.0011) | −0.0024 (−0.0070 to +0.0012) | −0.00002 (−0.00023 to +0.00015) |
+
+**Verdict: not shown.** 280 samples over the line against a floor of 150, and the interval includes zero. Following
+spill water on the tide with die-off moved the order of the enterococci samples by a few thousandths at most, and the
+tide added nothing to the same spills and die-off counted within 5 km in a straight line.
+
+Reported, deciding nothing:
+
+- **Without the tide (S minus rain model):** +0.0033 (−0.0025 to +0.0109). The same size as C4's, also across zero.
+- **T90:** 11.5 hours +0.0027 (−0.0011 to +0.0076); 51 hours +0.0026 (−0.0032 to +0.0095). The die-off rate does not
+  change the answer.
+- **By part, enterococci:** Northumbrian 2020-23 +0.0025 (−0.0080 to +0.0154) on 85 over the line; Wessex 2020-23
+  +0.0081 (−0.0023 to +0.0240) on 89; United Utilities 2023 −0.0062 (−0.0135 to −0.0009) on 34; South West Water 2026
+  +0.0035 (−0.0024 to +0.0131) on 39; Wessex 2026 −0.0019 on 22; Yorkshire 2026 0.0000 on 11.
+- **The gap.** Where the plume reached the sample, 8.5% of 541 samples were over 185 against 6.2% that the rain model
+  expected; where it did not, 3.3% of 7,073 against 3.7%. The difference of the two gaps is +0.027 (−0.003 to +0.057):
+  the interval just includes zero. For E. coli it is +0.004 (−0.009 to +0.018).
+- **Brier got slightly worse** for enterococci (+0.00019, interval across zero). The fitted coefficient on the dose
+  (1.18 on `log1p`) says more than the held-out seasons bear out: at a dose over 2, C4e multiplies the odds about four
+  times, and those 34 samples came in at 4 over the line against 2.7 expected.
+
+## Diagnosis, 14 December 2026 (after the read)
+
+`sea_plume.py diagnose`, `docs/coastal-c4/diagnosis.json`. Held-out enterococci rows by dose:
+
+| Dose (spilling hours still present) | Samples | Over 185, seen | Over 185, rain model expected |
+|---|---|---|---|
+| 0 | 7,073 | 234 | 262.5 |
+| above 0 to 0.1 | 321 | 20 | 19.3 |
+| 0.1 to 0.5 | 109 | 10 | 5.6 |
+| 0.5 to 2 | 77 | 12 | 5.8 |
+| over 2 | 34 | 4 | 2.7 |
+
+- **Where the dose was above 0.1, samples were dirty about twice as often as rain predicts** (26 seen against 14.2
+  expected, 220 samples). Below that the plume says nothing the rain model does not.
+- **The highest doses were mostly clean.** Of the 25 highest, 3 were over 185 against 1.7 expected. 18 of the 25 are on
+  the Tees and Northumberland coast (Redcar, Saltburn, Marske, Blyth, Newbiggin), where many outfalls sit close
+  together and the model fills the water near every beach with something; 5 are Wessex beaches in Dorset. Of the 15
+  beaches with the most reached samples, 12 are Northumbrian.
+- **Why the order did not move.** Only 7% of samples were reached, and among them the rain model already gave higher
+  chances (6.2% against 3.7%): rain both causes the spills and predicts the samples. The extra the plume carries is
+  in a few hundred samples, too few to shift an AUC over 7,614.
+
+**What it means.** On seasons no spill coefficient was fitted on, a tide-only plume with die-off does not order beach
+samples better than rain. It also does no better than spills counted within 5 km by distance, so the tide's direction
+is not what is missing. That matches C2 and C3. One thing is new: samples the plume reached at a dose above 0.1 were
+dirty more often than rain explains, on held-out seasons, though the interval for the whole reached group includes
+zero and the dose bands were looked at after the read. That is a lead for calibration, not a result.
+
+**What it does not mean.** It does not show that spill water does not reach beaches. The limits above stand: positions
+that may not be the outfall's end, squares that do not see the surf zone, no wind, one T90.
+
+## What follows (the statement's "not shown" row)
+
+- **No beach-page line.** The product step was conditional on a pass. Beach pages keep the spill list they have
+  (#730, "overflows near or upstream of its sampling point and how many reported a spill in the last 48 hours"), which
+  makes no claim about where the water went.
+- **C4 as an order input is not built further.** Four reads now (C2 twice, C3, C4) find spills near a beach add no
+  order to rain.
+- **The next check, stated here before any of its data exists:** when the EA publishes its 2026 event files for every
+  company (I have not checked when), the frozen C4 file above (SHA-256 `29f23998…`) is read once on the 2026 samples
+  of the coastal companies this read left out (Northumbrian, United Utilities, Southern, Anglian, Thames). One rule:
+  the gap as defined above (seen minus C1e's chance where the dose is above zero, minus the same where it is zero),
+  2,000 resamples of whole ISO weeks, seed 20261215. **The lead stands** if the interval lies wholly above 0. If it
+  stands, a calibration statement for C1e on reached samples follows (Brier, not order); if not, C4 is archived with
+  the reopen conditions in the register. The dose bands in the diagnosis are not a rule there: they were seen.
+- **What would reopen C4 for order:** where long sea outfalls actually discharge (their end positions, not the
+  monitor's), or currents that resolve the water within a few hundred metres of the shore.
