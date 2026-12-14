@@ -243,3 +243,178 @@ justified. Fail: no river shadow on this evidence, and a diagnosis.
 committed and unchanged and every input matches its hash; it writes `docs/ml-combined/river_result.json` and appends to
 `docs/ml-combined/reads.jsonl` whatever the result. `--dev` scores the seen rows on themselves and logs nothing (a test
 of the script, in-sample, no evidence).
+
+---
+
+## Result (14 December 2026)
+
+**In one line: at bathing-water lakes the model ties the current forecast on the chance of a result over 900; at 59
+river monitoring points the same form refitted on river rows (v1e) beats it by its stated rule, but only by pitching
+its average chance higher where results run high, not by telling days apart better.**
+
+### Read 1, the bench (bench read 3): fails as stated
+
+`bench.py final` at commit `57860503`, predictions made at 21:30:54 UTC, scores written at 21:38:22 UTC; ledger line 3,
+[result file](backtest-bench/results/ml_combined_v1-20261214T213054Z.json). 2,395 held-out samples, 53 over 900.
+
+| Figure | Brier for over 900 | Within-site order (`rho_site`) |
+|---|---|---|
+| ml-combined-v1 | 0.0200 | 0.261 |
+| Production as deployed | 0.0201 | 0.062 |
+| Production refitted | 0.0200 | 0.184 |
+| Site's own rate | 0.0207 | (one figure a site) |
+| Month rate | 0.0290 | −0.016 |
+
+**Primary:** candidate minus production as deployed, −0.0001; interval over water-body seasons −0.0004 to +0.0001
+(over water bodies −0.0005 to +0.0001). The interval includes zero, so it does not pass. This is not evidence that the
+two are equal: the read had 53 results over 900.
+
+Reported, deciding nothing (difference from production as deployed; intervals over water-body seasons):
+
+| Rows | Brier | `rho_site` |
+|---|---|---|
+| Lakes (2,335; 41 over 900) | +0.0000 (−0.0002 to +0.0002) | +0.235 (+0.159 to +0.306) |
+| Rivers (60; 2 sites) | −0.0036 (−0.0120 to +0.0031) | −0.021 |
+| Seasons to 2016 | +0.0001 (−0.0001 to +0.0003) | +0.270 (+0.179 to +0.373) |
+| Seasons from 2017 | −0.0002 (−0.00075 to +0.00018) | +0.197 (+0.089 to +0.303) |
+| Lakes never read before (1,373) | +0.0001 (−0.0001 to +0.0003) | +0.311 (+0.215 to +0.397) |
+
+- Against the site's own rate, all rows: −0.0007 (−0.0032 to +0.0005). At lakes the site's own rate has the lower
+  Brier: +0.0003 (+0.0001 to +0.0005) in its favour.
+- Against production refitted: +0.0000 on Brier; `rho_site` +0.077 (+0.035 to +0.136).
+- On the 1,373 lake rows never read before, the model's `rho_site` is 0.296. lake-range-v1 scored 0.289 on the same
+  rows in bench read 1. The model orders a lake's days about as well as the lake model already on the site, no better.
+
+### Read 2, river points: passes as stated
+
+`river_read.py` at commit `66ef4664`, 21:33:07 to 21:33:14 UTC; [`reads.jsonl`](ml-combined/reads.jsonl),
+[`river_result.json`](ml-combined/river_result.json). 6,322 samples at 59 points in 33 river systems (192 river-system
+seasons), 3,055 over 900 (48.3%). The references reproduce RIVER-UNSEEN's published scores exactly (0.300, 0.305,
+0.286, 0.319), which checks that these are the same rows and the same production figure.
+
+| Figure | Brier for over 900 | Mean chance | Within-point order |
+|---|---|---|---|
+| ml-combined-v1e | 0.2684 | 0.279 | 0.327 |
+| Production as deployed | 0.3003 | 0.203 | 0.376 |
+| Production refitted | 0.3049 | 0.195 | |
+| Rain rule (over 10 mm in 48 hours) | 0.2863 | 0.243 | 0.327 |
+| Month rate | 0.3186 | 0.229 | |
+
+**Primary:** candidate minus production as deployed, −0.0319; interval over river-system seasons −0.0417 to −0.0224.
+Wholly below zero, so it passes: a Brier score 10.6% lower. Against the rain rule: −0.0179 (−0.0301 to −0.0065).
+
+| Rows | Difference from production as deployed |
+|---|---|
+| Seasons to 2016 (3,895) | −0.0260 (−0.0402 to −0.0125) |
+| Seasons from 2017 (2,427) | −0.0414 (−0.0529 to −0.0313) |
+| Large catchments (1,154; 10 points) | +0.0045 (−0.0154 to +0.0230) |
+| Medium (3,614; 29 points) | −0.0381 (−0.0496 to −0.0268) |
+| Small (1,554; 20 points) | −0.0446 (−0.0543 to −0.0347) |
+
+## Diagnosis (after the reads, exploratory)
+
+These figures were computed after both reads, on rows now seen. They explain the results; they are not evidence for
+a new claim. [`diagnosis.json`](ml-combined/diagnosis.json), [`river_level_check.json`](ml-combined/river_level_check.json).
+
+**At lakes the model's chance is too low.** Its mean chance at held-out lakes is 0.72%, where 1.76% of results were
+over 900; production's is 1.67%. So it scores better on the 2,342 days at or under 900 (−0.00046 a row) and worse on
+the 53 days over (+0.0162 a row), and the two cancel. It learned lakes from 20 seen results over 900.
+The low level helped where production ran high and hurt where it did not. At Windermere 1.1% of held-out results were
+over 900; production's mean chance was 2.2%, the model's 0.3%. At Cotswold Country Park 1.9% were over; production's
+mean was 1.3%, the model's 0.3%. At the Serpentine both were far too low (8.6% over; production 1.4%, model 1.7%).
+
+| Grouping | Where the model did better than production (Brier sum) | Where it did worse |
+|---|---|---|
+| Water type | Rivers (−0.216 over 60 rows); lakes level (−0.010 over 2,335) | |
+| Company | Thames (−0.134), United Utilities (−0.113) | Yorkshire, one river, 40 rows (+0.024) |
+| Water body | Wolvercote Mill Stream, Windermere, Frensham | Hampstead Heath, Cotswold, the Serpentine, the Wharfe |
+| Month | May, June, September | July, August |
+| Season band | From 2017 (−0.295) | To 2016 (+0.069) |
+
+Every one of these differences is small against its noise; none was tested.
+
+**At river points the gain is the average level.** Production's chance runs low at these points (mean 0.20 where 0.48
+of results were over 900); the model's runs less low (0.28). The gain is largest where production is lowest: small
+streams (production's mean 0.12). Where the points look most like bathing-water rivers (large catchments, 40.6% over
+900, production's mean 0.37) there is no gain. With each model's chances moved by one constant so their mean matches
+the share over 900 (hindsight: it uses the results), the difference is −0.0014 (−0.0084 to +0.0053) on all rows and
++0.0127 (+0.0061 to +0.0198) against the model at small streams. And the model orders a point's days worse than
+production (0.327 against 0.376), no better than rain in the last 48 hours alone.
+
+**Why the model is higher at those points is not traced.** The likely inputs are the overflow count (S) and the wet
+weeks (W), whose values at monitoring points differ from the bathing waters it was fitted on. That is a guess, not a
+measurement.
+
+## What this leads to
+
+**Did it beat the current forecast?** Not where swimmers swim, on this evidence. At bathing-water lakes it ties (Brier
+0.0173 each; all rows 0.0200 against 0.0201). At bathing-water rivers there are 60 held-out rows, too few to say. At
+river monitoring points the same form refitted on river rows is 10.6% better by Brier, from a higher average chance,
+not better ordering. Its one clear strength, the order of a
+lake's own days, is already on the site through lake-range-v1.
+
+**Nothing changes for swimmers.** No forecast, frozen file, active window or the 2027 primary evaluation was touched.
+
+**Shadow.** Amendment 2 says a pass on read 2 justifies a shadow log at river places. It is built and tested, and not
+running. Which model it logs needs saying:
+
+- Read 2 scored v1e, the same form refitted on river rows whose 48-hour rain is ERA5-Land. ERA5-Land runs about five
+  days behind, so v1e's 48-hour rain does not exist at issue time and v1e cannot run live as fitted.
+- The logger therefore logs v1 as frozen and scored on the bench: its 48-hour rain is production's own `best_match`
+  input, and its wet weeks end seven days before the sample, inside ERA5-Land's delay. Its evidence at bathing-water
+  rivers is thin. On the seen rows it beat production refitted out of season (−0.0152, −0.0278 to −0.0033) but not
+  production as deployed, which was fitted on those rows (+0.0018, −0.0115 to +0.0192). On the 60 held-out river rows
+  it was −0.0036 (−0.0120 to +0.0031). The shadow is the test of it there.
+- `docs/ml-combined/ml_combined_v1.model.json` (SHA-256 `8999fed5…`) holds v1 fitted on the bench's 2,153 seen rows:
+  trees, site figures and settings. `scripts/ml_combined/shadow.py` evaluates it with numpy. On the 2,153 rows it
+  matches scikit-learn's chance exactly (largest difference 0.0), and a test checks the same on synthetic rows.
+- `shadow.records` makes one log line a spot and issue: the model's chance, production's chance on the same issue, the
+  inputs and the wet-week window's end. It falls back to production's figure when a wet week or one of production's
+  inputs is missing, and says why. `shadow.append` writes `shadow_ml_combined_v1.jsonl` under `DIPCAST_STATE`, never
+  the issued forecast. Tested on synthetic rows.
+- **What it waits on (Ethan):** a live ERA5-Land source for the wet weeks, and one line in the build. The source is
+  either Open-Meteo's archive API with `models=era5_land` (its delay was not checked, and the calls are to be sized
+  here before it starts) or the CDS bulk route from a Mac job, as the sea-temperature job runs. Without it every row
+  falls back to production.
+- **Read, fixed now, before any window opens:** May to September 2027 EA samples at river bathing waters, lead 0.
+  Brier for over 900 of the model's logged chance against production's logged chance on the same issue, fallback rows
+  scored as production. Pass when the 95% interval from resampling water bodies lies wholly below zero. Read after
+  31 October 2027.
+- **What the shadow answers:** read 2's gain came from the average level at points that are mostly not swimming spots.
+  Whether v1's level is better at bathing-water rivers is the open question, and the bench had 60 rows to answer it.
+
+**How it could reach a page later (proposal, new, not decided).** No new words or layout: at river places only, the
+existing chance over 900 and its band would come from the model, behind a repository variable (`DIPCAST_ML_COMBINED`),
+off, with production's figure as the fallback on any missing input. Only after the 2027 shadow read passes, and only
+by Ethan.
+
+**Next candidate: `ml-combined-v2`, a place's running level.** Both reads point at level. v1's site figures come only
+from the seasons it was fitted on: at the 59 river points it had none and used the pooled figure, and at lakes its
+level came from 20 results over 900. v2 replaces them with a place's own record up to the issue date (share over 900
+and mean log10 count over its earlier samples, shrunk toward the pooled figure), which every live place with a sample
+history has. PLACE-LEVEL (register) found a running level the best of its forms for the log10 range, at archive points
+and at bathing-water rivers; v2 asks whether it also lowers the Brier score for over 900.
+
+- **Fit:** the bench's seen rows and RIVER-UNSEEN's 2012-22 rows. Those rows have been read, and RIVER-UNSEEN's record
+  says no further form is scored on them, so they are used for fitting and development only.
+- **Read once:** RIVER-UNSEEN's 2023-26 samples at the same 59 points, which no model has scored (register). Its
+  statement called them development rows; v2's statement says which class a read on them claims, before any is
+  built. They are in the sealed `samples.parquet` and have no built rows yet; ERA5-Land on disk runs to August 2026,
+  so no download is expected (to be checked in the statement).
+- **Comparator:** production as deployed, and v1e, on the same rows. Statement by 31 January 2027.
+- **At lakes:** nothing new from this read. lake-range-v1 already orders a lake's days as well as v1 does.
+
+**Satellite.** Not in this model: the Sentinel-2 series start in 2020, so no held-out year could test them. A
+development check at the 18 bench sites with a series could be added to v2's dev runs, deciding nothing.
+
+## Interview line
+
+> We built a machine-learning model, a small gradient-boosted tree model, from what we hold at forecast time: rain in
+> the last two days and in the weeks before, our forecast's own sewage-spill figure, soil moisture, the number of
+> overflows upstream and each spot's past results. We froze it and scored it once against our published forecast on
+> Environment Agency samples from 2012 to 2022 that neither had been fitted on. At bathing-water lakes it tied on the
+> chance of a result over 900, though it ranked each lake's days better. The same model refitted on river data scored
+> 11% better at 59 river monitoring points, but that came from pitching its average chance higher where results run
+> high, not from telling good days from bad ones. So it isn't in front of swimmers. It can run beside the live
+> forecast at river bathing waters in 2027 once it has a live rain source, and the next version adds each place's own
+> track record. It doesn't use satellite data, because our satellite series start in 2020.
