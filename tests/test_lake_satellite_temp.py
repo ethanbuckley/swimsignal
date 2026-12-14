@@ -194,3 +194,9 @@ def test_token_is_fetched_again_near_expiry():
     assert tok.get() == "t1" and tok.get() == "t1"
     now[0] += timedelta(minutes=41)
     assert tok.get() == "t2"
+
+
+def test_projection_from_either_field():
+    assert lst.epsg_of({"proj:epsg": 32630}) == 32630
+    assert lst.epsg_of({"proj:code": "EPSG:32631"}) == 32631
+    assert lst.epsg_of({}) is None

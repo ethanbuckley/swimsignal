@@ -77,7 +77,7 @@ MAX_BYTES_TOTAL = 400 * 1024**2
 MAX_BYTES_PER_RESPONSE = 32 * 1024**2
 USER_AGENT = "swimsignal-lake-satellite-temp/1"
 FIELDS = {"include": ["id", "geometry", "properties.datetime", "properties.eo:cloud_cover", "properties.landsat:wrs_path",
-                      "properties.landsat:wrs_row", "properties.proj:epsg", "properties.proj:transform",
+                      "properties.landsat:wrs_row", "properties.proj:epsg", "properties.proj:code", "properties.proj:transform",
                       "assets.lwir11.href", "assets.qa_pixel.href"],
           "exclude": ["links", "bbox"]}
 
@@ -243,10 +243,18 @@ def reading_c(st: np.ndarray, ok: np.ndarray, inside: np.ndarray) -> tuple[float
     return float(np.median(st[good & inside].astype(float)) * ST_SCALE + ST_OFFSET - 273.15), n, n_in
 
 
+def epsg_of(p: dict) -> int | None:
+    """proj:epsg, or for newer items (2026 on) proj:code, "EPSG:32630"."""
+    if p.get("proj:epsg") is not None:
+        return int(p["proj:epsg"])
+    code = str(p.get("proj:code") or "")
+    return int(code.split(":")[1]) if code.upper().startswith("EPSG:") else None
+
+
 def compact(item: dict) -> dict:
     p = item["properties"]
     return {"id": item["id"], "datetime": p["datetime"], "date": p["datetime"][:10], "cc": p.get("eo:cloud_cover"),
-            "path": p.get("landsat:wrs_path"), "row": p.get("landsat:wrs_row"), "epsg": p.get("proj:epsg"),
+            "path": p.get("landsat:wrs_path"), "row": p.get("landsat:wrs_row"), "epsg": epsg_of(p),
             "transform": p.get("proj:transform"), "st": item["assets"]["lwir11"]["href"],
             "qa": item["assets"]["qa_pixel"]["href"], "platform": "landsat-9" if item["id"].startswith("LC09") else "landsat-8",
             "footprint": item["geometry"]}
@@ -284,7 +292,7 @@ def candidates(items: list[dict], lakedays: pd.DataFrame, outlines_ll: dict) -> 
     want = lakedays.groupby("date")["wb_id"].apply(set).to_dict()
     out = []
     for it in items:
-        if it["cc"] is not None and float(it["cc"]) >= FULL_CLOUD:
+        if it["cc"] is not None and float(it["cc"]) >= FULL_CLOUD or it.get("epsg") is None or not it.get("transform"):
             continue
         lakes = want.get(it["date"])
         if not lakes:
@@ -631,7 +639,7 @@ def cmd_latest(out: Path, days: int, today: date) -> None:
     cands = []
     from shapely.geometry import shape
     for it in items:
-        if it["cc"] is not None and float(it["cc"]) >= FULL_CLOUD:
+        if it["cc"] is not None and float(it["cc"]) >= FULL_CLOUD or it.get("epsg") is None or not it.get("transform"):
             continue
         fp = shape(it["footprint"])
         cands += [(it["id"], wb) for wb in wbs if fp.contains(ll.geometry[wb]) and f"{it['id']}|{wb}" not in cache]
