@@ -351,6 +351,12 @@ PUSH_ADVICE_ENV = "DIPCAST_PUSH_ADVICE"
 # put "clear_alerts": true in alerts.json, which is what lets the Worker send them. An older Worker would refuse
 # the request, so the Worker goes first.
 PUSH_CLEARS_ENV = "DIPCAST_PUSH_CLEARS"
+# Days that suit you (push/README.md, "Days that suit you"): "1" once the Worker that takes the choices is deployed. It
+# adds "suits": true to the push settings in spots.json, which shows the choices on a saved place's page and changes the
+# Alerts tile's and the privacy notice's words, and makes scripts/alerts.js put "suit_alerts": true (with each day's
+# daylight and water figures) in alerts.json, which is what lets the Worker send them. An older Worker would refuse the
+# request, so the Worker goes first. The workflow must pass the variable to the build (.github/workflows/site.yml).
+PUSH_SUITS_ENV = "DIPCAST_PUSH_SUITS"
 # With alerts on, the privacy notice's sentences that say nothing leaves the device, and that
 # SwimSignal holds no personal data, would be untrue: each is swapped for one that is not. A test
 # checks that every one is still in the notice, so a rewrite cannot leave one behind unswapped.
@@ -389,8 +395,12 @@ def push_config() -> dict | None:
     clears = os.environ.get(PUSH_CLEARS_ENV, "").strip().lower()
     if clears not in ("", "0", "1", "true"):
         log.warning("%s must be 1 or unset: back to low risk left off", PUSH_CLEARS_ENV)
+    suits = os.environ.get(PUSH_SUITS_ENV, "").strip().lower()
+    if suits not in ("", "0", "1", "true"):
+        log.warning("%s must be 1 or unset: days that suit you left off", PUSH_SUITS_ENV)
     return {"url": url, "key": key, **({"dates": True} if dates in ("1", "true") else {}),
-            **({"advice": True} if advice in ("1", "true") else {}), **({"clears": True} if clears in ("1", "true") else {})}
+            **({"advice": True} if advice in ("1", "true") else {}), **({"clears": True} if clears in ("1", "true") else {}),
+            **({"suits": True} if suits in ("1", "true") else {})}
 
 
 def email_config() -> dict | None:
@@ -509,11 +519,13 @@ def with_ask(html: str) -> str:
     return privacy_updated(html, "Ask SwimSignal")
 
 
-def with_push(html: str, on: bool, email: bool = False, dates: bool = False, advice: bool = False, clears: bool = False) -> str:
+def with_push(html: str, on: bool, email: bool = False, dates: bool = False, advice: bool = False, clears: bool = False,
+              suits: bool = False) -> str:
     """The privacy page: the alerts section when alerts are on (in the browser, by email or both),
     else the planned-feature note. dates: alerts for a date are on too (DIPCAST_PUSH_DATES). advice:
     saved-spot alerts for official advice are on too (DIPCAST_PUSH_ADVICE). clears: a spot's "back to low
-    risk" message can be asked for too (DIPCAST_PUSH_CLEARS)."""
+    risk" message can be asked for too (DIPCAST_PUSH_CLEARS). suits: days that suit you can be set too
+    (DIPCAST_PUSH_SUITS)."""
     if not (on or email):
         return html
     # An email sign-up sends the saved spots too, and its record is described under Alerts, so the
@@ -531,11 +543,13 @@ def with_push(html: str, on: bool, email: bool = False, dates: bool = False, adv
         html = html.replace(a, b)
     for a, b in PUSH_CLEARS_SWAPS if on and clears else []:   # after the dates': one of them ends where a dates swap ends
         push_section = push_section.replace(a, b)
+    for a, b in PUSH_SUITS_SWAPS if on and suits else []:   # last: its "befores" are untouched by the swaps above
+        push_section = push_section.replace(a, b)
     section = (push_section + "\n" if on else "<h2>Alerts</h2>\n") + (EMAIL_PRIVACY if email else "")
     html = re.sub(r"<h2>If alerts are added</h2>\s*<p>.*?</p>", lambda _: section.rstrip("\n"), html, count=1, flags=re.DOTALL)
     # A section a switch adds is named after the notice's date, as the counter, tips and map images are, so a reader
     # does not find new text under an old date (docs/OPPORTUNITIES-2026-12.md, item 1).
-    for named, said in ((email, "email alerts"), (on and clears, "back to low risk alerts")):
+    for named, said in ((email, "email alerts"), (on and clears, "back to low risk alerts"), (on and suits, "alerts for days that suit you")):
         if named:
             html = privacy_updated(html, said)
     return html
@@ -584,6 +598,22 @@ PUSH_CLEARS_SWAPS = [
      "the water. The request is deleted once that notification is sent, when you stop it on the spot's page, or "
      "after 14 days if the spot has not returned to low risk. Your browser keeps a note of the spots you asked "
      "about, so that the page can show which are on. "),
+]
+
+# Days that suit you (push/README.md, "Days that suit you"), once DIPCAST_PUSH_SUITS is set: the record can also hold, for
+# up to 10 places, the choices set on a saved place's page and the days it was told about. A draft for Ethan to read
+# before he sets the variable. Each "before" is in PUSH_PRIVACY and untouched by every other swap (a test checks).
+PUSH_SUITS_SWAPS = [
+    ("SwimSignal's alert service stores that address, with the identifiers of your ",
+     "SwimSignal's alert service stores that address, with the choices you set for days that suit you (described "
+     "below), the identifiers of your "),
+    ("Each notification passes through your browser maker's push ",
+     "If you set, on a saved place's page, what suits you there (a level of risk, a water temperature, which days, and "
+     "mornings or evenings), the record holds those choices for that place, with the day you were last sent a message "
+     "about it and the days it named. The alert service sends a notification when a coming day in the forecast matches "
+     "them, at most one a day for each place and only between 7 am and 9 pm. It gives the forecast, not a test of the "
+     "water. The choices are deleted when you stop them on the place's page. "
+     "Each notification passes through your browser maker's push "),
 ]
 
 # Alerts for a date (push/README.md, "Alerts for a date"), once DIPCAST_PUSH_DATES is set: the record
@@ -4155,7 +4185,8 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
                 northern_ireland: dict | None = None, support: str | None = None, tiles: dict | None = None,
                 push_dates: bool = False, spot_cards: dict[str, str] | None = None, cards_v: str = "",
                 overflows: pd.DataFrame | None = None, generated: pd.Timestamp | None = None, ask: bool = False,
-                push_advice: bool = False, actions: str | None = None, push_clears: bool = False, rivers: bool = False) -> int:
+                push_advice: bool = False, actions: str | None = None, push_clears: bool = False, rivers: bool = False,
+                push_suits: bool = False) -> int:
     """Every HTML page, the sitemap and the app files. Returns the number of spot pages. A spot
     whose id is not letters, digits and hyphens gets no page of its own and keeps ?spot=.
     support is the Ko-fi page tips go to (support_url), or None for no tips; tiles the map tile
@@ -4195,7 +4226,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         # each water has its own page (water/<id>/), found by the search and on the map. It keeps the official links.
         if name == "privacy.html" and ask:
             s = with_ask(s)
-        s = with_counter(with_push(s, push, email, push_dates, push_advice, push_clears) if name == "privacy.html" else s, token)
+        s = with_counter(with_push(s, push, email, push_dates, push_advice, push_clears, push_suits) if name == "privacy.html" else s, token)
         s = with_actions(s, name, actions)   # after the counter, whose sentence it changes
         s = with_share_meta(with_tiles(s, name, tiles), name, root)
         (site / name).write_text(with_support(s, name) if support else s)
@@ -6460,7 +6491,7 @@ def write_site_pages(site: Path, results: list[dict], generated: pd.Timestamp, s
                        ireland=ireland, northern_ireland=northern_ireland, support=support_url(), tiles=tile_config(),
                        push_dates=bool(push and push.get("dates")), ask=ask is not None,
                        push_advice=bool(push and push.get("advice")), push_clears=bool(push and push.get("clears")),
-                       actions=actions_url(), spot_cards=spot_cards, cards_v=generated.strftime("%Y%m%d%H%M"),
+                       push_suits=bool(push and push.get("suits")), actions=actions_url(), spot_cards=spot_cards, cards_v=generated.strftime("%Y%m%d%H%M"),
                        overflows=_overflows(), generated=generated, rivers=True)
 
 

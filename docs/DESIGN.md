@@ -7850,3 +7850,59 @@ page or in any file changes. Ethan decides whether and where to switch on.
   switch covers a company. The model stamp already says the same (`;status=live-status-v1`), but pages do not read the
   stamp.
 - **The classic page** (**not changed**): its later days do not carry the sentence above.
+
+## Days that suit you, on a saved place (14 December 2026, off until Ethan switches it on)
+
+Built from the ambition brief of 14 December ("a high-end app that swimmers come back to"; alerts that match a swimmer's
+own preferences give a reason to subscribe). Off until Ethan deploys the push Worker and sets `DIPCAST_PUSH_SUITS`
+(`push/README.md`, "Days that suit you"). With the variable unset no page, file or message changes: `alerts.json` is
+byte for byte as before (a test checks).
+
+- **Where** (**new**, in a decided place): on a saved place's page, under the place's other alert (`clear-line`: the
+  date alert, or back to low risk) and over "Plan a swim here", with the same hairline and 560 px width ("Alerts on the
+  redesign", 1 December). Only at a saved place, only with a daily level, only in the redesign. Nothing on the Saved
+  list itself, which the swim-log work is changing at the same time; the classic page does not offer it.
+- **The button** (**new** words, **already decided** form): "Tell me when a day here suits me", a plain button with
+  the bell, as the date alert's is. Under it: "Pick a level of risk, the water and the time of day. One message when a
+  coming day in the forecast matches, at most one a day."
+- **The form** (**already decided** form: Plan's menus, `.picks`, "The map, alerts, Plan and Saved", 24 November): a
+  line "Tell me when a coming day here has", then four menus, one a row (**new**: two a row, as on Plan, cut
+  "Evenings, sunset 6 pm or later" to "Evenings, su" at 320 px): Spill risk ("Low risk", "Low or moderate
+  risk"), Water ("Any temperature", "At least 8 °C" to "At least 16 °C"), Days ("Any day", "Weekends", "Weekdays"),
+  Time of day ("Any time", "Mornings, sunrise by 7:30", "Evenings, sunset 6 pm or later"). The defaults are low risk,
+  any temperature, weekends, any time. Then one grey line: the level and the water are the forecast's, not a test of the
+  water; today never counts; messages come between 7 am and 9 pm; a day with no water figure does not count. Then "Turn
+  on this alert" (primary) and "Cancel". **New:** the daylight rule is said inside the menu option, so nobody has to
+  guess what "morning" means.
+- **The water menu only where the page shows a water figure for the days ahead** (**new**; follows "What each figure
+  was tested on", 25 November): the river estimates of `water_temp_days`, October to December. Lakes and summer rivers
+  have no figure for the days ahead, so they get no water choice. A choice already set keeps its menu, so it can be
+  seen and changed.
+- **On** (**new** words; leads with its value, **already decided**: "Every tile leads with a figure", 9 December): "Alert
+  on: Low risk, water at least 10 °C, weekend mornings. One message when a coming day here matches, at most one a day."
+  with "Change" and "Stop this alert" ("Stop this alert" is back to low risk's, **already decided**).
+- **Alerts not on in this browser** (**already decided**, "Back to low risk, asked for", 11 November): one line to the
+  Saved page, "Go to alerts". Nothing is turned on from a place. Where notifications cannot be had, nothing is said.
+- **The message** (**new**; its words **already decided**): the place's name and "Saturday matches your alert", then
+  each day's headline in the page's words ("Moderate risk: sewage spills", the level always with "risk"), the water as
+  "about 11 °C, give or take 3 °C", the sunrise or sunset the choice was about, what to do for a single day, and back
+  to low risk's caveat: "A forecast, not a water test: check the signs at the water before you swim." Never "safe",
+  "clean" or an instruction to swim (tests check the words).
+- **When** (**new** rules): never about today; never while a notice restricting swimming shows; between 07:00 and 21:00
+  UK time; at most one message a place a day; never twice about the same day.
+- **A message about a low day** (**reverses, in part**, the Worker's old rule that saved-spot alerts are warnings only,
+  `push/src/index.js`, `newAdvice`): Ethan already chose one such message in "Back to low risk, asked for". This one is
+  asked for place by place with explicit choices, says it is the forecast and not a test, and is never sent while a
+  restricting notice shows. Saved-spot alerts themselves are unchanged.
+- **Said where consent is given** (**new**, a draft for Ethan): the Alerts section's "What turning alerts on sends"
+  gains "Setting, on a saved place's page, the days that suit you adds only those choices." (both apps, word for word).
+  Its opening line gains "And, where you set it on a saved place's page, one when a coming day there matches what suits
+  you." The privacy notice gains two swaps (`PUSH_SUITS_SWAPS` in `build_site.py`) and "(alerts for days that suit
+  you)" after its date. All only with the switch on.
+
+**Checked:** the Worker's tests (`push/test/suits.test.js`: the level, weekends, sunrise and sunset edges, the water,
+one a day, the hours in winter and summer, the words, the record), the page's (`tests/site_suit_alert.test.cjs`, which
+holds the page's choices equal to the Worker's), the build's (`tests/test_site_pages.py`). The matcher on the real
+issue of 14 December 2026 20:06 UTC: "low risk, any day" matches at 69 places, "weekends" and "mornings" at none (the
+five days are Monday to Friday, and every sunrise is after 07:30). **Not checked:** a real subscription or
+notification, the deployed Worker, a real phone, a screen reader.
