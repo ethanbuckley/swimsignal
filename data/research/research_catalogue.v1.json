@@ -5018,7 +5018,7 @@
    "verdict": "Read once on 14 December 2026: leads 1 to 4 pass. The frozen river estimate without soil moisture, with the rain and upstream spills a 06:00 build would have held one to four days before, put each point's winter days in order at every lead on 364 samples from February 2024 to April 2025: month removed 0.605 (0.231 to 0.765) at lead 1 and 0.535 (0.287 to 0.765) at lead 4, every interval above the bar of 0.15. From lead 2 it beats today's figure carried forward; at lead 1 it is not shown to.",
    "scope": "Nine points with 15 or more rows decide it, in 5 river systems and 2 winters (10 system-winters); not swim spots. Development evidence: 2024-25 are years the river model's samples came from. No unseen archive set exists to confirm it; the check is prospective, at this winter's river bathing waters.",
    "stage": "development",
-   "stage_note": "Statement in PR #962; fetch, build and single read in the read PR, 14 December 2026. Nothing on the site changed.",
+   "stage_note": "Statement in PR #962; fetch, build and single read in PR #966, 14 December 2026. Nothing on the site changed.",
    "next": "The word on days 1 to 4 behind a switch that is off (DIPCAST_RIVER_WINTER_DAYS) and the plain figure logged at every lead, one PR, by 31 December 2026. Ethan decides on the switch.",
    "records": [
     {
@@ -5027,7 +5027,8 @@
     }
    ],
    "prs": [
-    962
+    962,
+    966
    ]
   },
   {
