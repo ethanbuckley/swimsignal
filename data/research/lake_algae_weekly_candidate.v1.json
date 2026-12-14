@@ -1,0 +1,26 @@
+{
+ "schema": "swimsignal.lake-algae-weekly-candidate",
+ "version": "1.0.0",
+ "protocol": "docs/LAKE-ALGAE-WEEKLY-2026-12.md",
+ "description": "Frozen candidate for a weekly 'algae likely' line: the latest usable, not low-signal Sentinel-2 core NDCI reading in the 7 days to the day, at or above the NDCI at which #626's model A estimates 20 micrograms per litre of EA acetone-extract chlorophyll. A satellite index, not a toxin measurement and not a swimming clearance.",
+ "model_A": {
+  "a": 0.8782875433500636,
+  "b": 3.513650075513416,
+  "source": "data/research/satellite/chl_shadow_model.v1.json models.A (fitted on 148 unmarked seen pairs, 2021-2026)"
+ },
+ "label_ugl": 20,
+ "threshold_ndci": 0.12031432932380048,
+ "window_days": 7,
+ "low_signal": {
+  "brightness_below": 0.015,
+  "iqr_at_least": 0.1
+ },
+ "season_months": [
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "pixel_rules": "scripts/lake_algae_sat_eval/protocol.py: core pixels, MIN_CORE 9, MIN_CLEAR_SHARE 0.80, median NDCI over clear core pixels"
+}
