@@ -7445,6 +7445,43 @@ seen at 1440 and 375 px.
 Both builds load the network already (the overflow table needs it). The network and overflow table fingerprints were
 unchanged after the run.
 
+## Posts on the Page on their own (14 December 2026, off)
+
+A post for the SwimSignal Facebook Page, chosen and written by code from one forecast issue, at most one a day, so
+the Page says something when a region's forecast changes without anyone writing it. Off until Ethan stores a Page
+token and sets `DIPCAST_AUTOPOST` (`docs/AUTOPOST.md`). Code: `src/dipcast/autopost.py`, `scripts/autopost.py`.
+
+- **The picture** (**already decided** by Ethan on 13 December for the group posts, `swimsignal-private/outreach/
+  posts-2026-12-14/build/make.py`: "the real photo just makes the post look more real"). The place's photo over a
+  white panel: its name, the river or the rest of its name, one level line in its level's colour, one sentence, the
+  five days as bars, the address with the mark, the photo's credit. Where there is no photo, the big-figure card on
+  the pale ground. No dark backgrounds, no maps, no screenshots.
+- **Type and colour** (**already decided**: "App look redesign", 8 December; `site/preview/app.css`, the level marks
+  `--low` to `--veryhigh` and the words `--k-low` to `--k-veryhigh`). Figtree, drawn with Pillow from the site's own
+  font file.
+- **No text under 28 px** (**already decided**: "Cards to share", 11 October). The photo credit keeps it too, on its
+  own line under the address. The 13 December group pictures put it at 19 px beside the address; that is not carried.
+- **The overflow credit on a picture that counts overflows running** (**already decided**: "Cards to share", the storm
+  card).
+- **Level words carry "risk"; never "safe", "clean" or "all clear"** (**already decided**: "Words"). A check refuses
+  a caption that breaks it, and the post is not made.
+- **"Back to low risk" with "if nothing new spills"** (**already decided**: the "Right now" tile's clearSentence, and
+  "Back to low risk, asked for", 11 November). Said only where every forecast day from then on is low too, so the
+  caption and the five bars cannot disagree (**new**).
+- **The caption** (**new** for the Page; it follows Ethan's rules for group posts, 12 November and 13 December). The
+  useful fact first, since three lines show before "See more". Then the detail, a line naming other places, the link
+  to the place's page with one caveat, and a question about the reader. No name, no sign-off, no "free site called
+  SwimSignal" template. 61 to 94 words in the dry run.
+- **Never the same sentence twice in 90 days** (**new**). Each sentence has several wordings; a post with a needed
+  sentence that has run out of wordings is held, not repeated.
+- **Scotland left out** (**new**) while its forecast is a trial: the pages say so, a post in a Page's feed would not.
+- **When** (**new**). From the first issue between 17:00 and 22:00 UK time, since Ethan's own posts went out between
+  7 and 8.30pm. A region at most every 2 days, a place pictured at most every 7.
+
+**Checked:** a dry run over the issued history of 1 to 14 December (8 posts; pictures looked at for Crook o' Lune,
+Dartington Pontoon and Coniston Water), and `tests/test_autopost.py`. **Not checked:** a real post, how Facebook
+crops the 1080 x 1350 picture in the feed, and whether readers find a post from code worth following.
+
 ## Samples here by river groups (14 December 2026)
 
 River-testing groups publish E. coli and enterococci counts where people swim. A listed place whose water a group has
