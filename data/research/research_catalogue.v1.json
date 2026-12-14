@@ -1530,6 +1530,13 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
+  "982": {
+   "n": 982,
+   "state": "open",
+   "branch": "claude/lake-sat-fresh-2027",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
   "971": {
    "n": 971,
    "state": "open",
@@ -5126,6 +5133,36 @@
    ],
    "prs": [
     971
+   ]
+  },
+  {
+   "id": "lake-sat-fresh-2027",
+   "title": "The lake estimate corrected by a satellite reading 0 to 5 days old, tested on summer 2027",
+   "section": "satellite",
+   "project": "LAKE-TEMP",
+   "topics": [
+    "temperature",
+    "lakes",
+    "satellite"
+   ],
+   "verdict": "No result yet. The candidate, rows and pass rule were frozen on 15 December 2026, before any 2027 row: the live lake estimate plus exp(-age/10) x (0.3 x (reading - live on the image day) + 0.3738), with a clear Landsat reading 0 to 5 days old available at issue. Development on seen data, chosen after looking: 349 rows at 66 lakes, RMSE 1.71 to 1.55, difference -0.16 (interval -0.38 to +0.06, including zero).",
+   "scope": "May to September 2027 EA lake temperature rows at 150 outlined lakes, on days the shadow log holds a fresh reading at that lake; the 14 linked lakes reported apart. Gate 300 rows at 30 lakes. At Landsat Level-2's catalogue delays about 6 rows a season are expected, so the first read will most likely be too few to judge.",
+   "stage": "development",
+   "stage_note": "Shadow log built and tested (#982), off until Ethan adds DIPCAST_LAKE_SAT_SHADOW to site.yml and sets the variable to 1, before 1 May 2027. Nothing reaches the site. Counts are reported each 31 January; the verdict is read at the first one with 300 rows at 30 lakes.",
+   "next": "First read on or after 31 January 2028: counts, the summer catalogue delays and an exploratory read of every 2027 row with a reading 0 to 5 days old. A faster thermal source (each needs an account, Ethan's step) or UKCEH's daily buoys would make the gate reachable.",
+   "read_on": "2028-01-31",
+   "records": [
+    {
+     "doc": "docs/LAKE-SAT-FRESH-2027.md",
+     "quote": "So **the expected result of the 2027 read is \"too few to judge\"**"
+    },
+    {
+     "doc": "docs/LAKE-SAT-FRESH-2027.md",
+     "quote": "**349 rows at 66 lakes, RMSE 1.71 to 1.55"
+    }
+   ],
+   "prs": [
+    982
    ]
   },
   {
