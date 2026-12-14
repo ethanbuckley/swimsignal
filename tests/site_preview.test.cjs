@@ -225,6 +225,25 @@ test('search finds bathing waters outside the forecast by name, and shows them w
   assert.doesNotMatch(block, /placeRow|rows\(|cls\(|low risk|high risk/i);
 });
 
+test('a bathing water that is a forecast place is not drawn or listed as outside the forecast', () => {
+  // Dores, Loch Morlich and Luss Bay are Scotland trial places under SEPA's own ids (water_pages.forecast_place).
+  const ws = [['Dores', 'sepa-200305', 'Scotland', 57.38, -4.336], ['Aberdeen', 'sepa-233616', 'Scotland', 57.155, -2.078],
+    ['Steamer Quay', 'ukk4305-24640', 'England', 50.43, -3.68]];
+  const spots = [{ id: 'sepa-200305', name: 'Dores, Loch Ness' }, { id: 'bw-ukk4305-24640', name: 'Steamer Quay' }, { id: 'scot-near', name: 'Elsewhere' }];
+  assert.deepEqual(M.outsideWaters(ws, spots).map(w => w[1]), ['sepa-233616']);
+  assert.deepEqual(M.outsideWaters(ws, null).map(w => w[1]), ws.map(w => w[1]));   // no forecast read yet: the file as it is
+  assert.deepEqual(M.outsideWaters(null, spots), []);
+  assert.deepEqual(M.findWaters(M.outsideWaters(ws, spots), 'dores'), []);
+  assert.deepEqual(M.watersNear(M.outsideWaters(ws, spots), { lat: 57.38, lon: -4.33 }), []);
+  // The search finds the place itself, which links its forecast.
+  assert.deepEqual(M.findSpots([{ id: 'sepa-200305', name: 'Dores, Loch Ness' }], 'dores').map(p => p.id), ['sepa-200305']);
+  // Every load of the file in the app goes through the filter: the map's rings, the search and the lists near a place.
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', 'app.js'), 'utf8');
+  assert.equal((src.match(/loadJson\('water\/index\.json'\)/g) || []).length, 3);
+  assert.equal((src.match(/loadJson\('water\/index\.json'\)\.then\((outsideDoc|d => \{ WATERS = outsideDoc\(d\))/g) || []).length, 3);
+  assert.doesNotMatch(src, /WATERS = d &&/);
+});
+
 test('search finds a place by name, river or area, and reads a postcode as its sector', () => {
   const s = spot(ALL), all = [s, tarn()];
   assert.deepEqual(M.findSpots(all, 'aire some').map(p => p.id), ['a']);
@@ -419,6 +438,25 @@ test('the build draws each page with the page\'s own script, as at the moment th
   assert.match(built.home, /<h1 id="title" tabindex="-1">Where do you swim\?<\/h1>/); assert.match(built.home, /Yorkshire/);
   // Until the forecast is read, a built page's links are plain links: the script leaves them to the browser.
   assert.match(JS, /if \(!DATA \|\| e\.metaKey/);
+});
+
+test('a river place links to its river page when the build wrote one, and in the built page too', () => {
+  const os = require('node:os');
+  const {prerender} = require(path.join(__dirname, '../scripts/prerender_preview.js'));
+  const site = fs.mkdtempSync(path.join(os.tmpdir(), 'pv-river-'));
+  fs.mkdirSync(path.join(site, 'data', 'upstream'), {recursive: true}); fs.mkdirSync(path.join(site, 'river'));
+  const a = spot(ALL, {id: 'a'}), b = spot(ALL, {id: 'b', name: 'River Aire, Elsewhere'}), lake = tarn({id: 'tarn'});
+  fs.writeFileSync(path.join(site, 'data', 'spots-lite.json'), JSON.stringify({generated_at: GEN, build: {live_feeds: {polled_at: '2026-11-24 13:15:08+00:00'}}, spots: [a, b, lake]}));
+  for (const id of ['a', 'b']) fs.writeFileSync(path.join(site, 'data', 'upstream', `${id}.json`), JSON.stringify({id, overflows: [
+    {site_id: 'X1', site_name: 'NEAR CSO', company: 'Yorkshire Water', distance_km: 2, lat: 53.95, lon: -1.9, status: 0, data_state: 'live', feed_updated_at: '2026-11-24T13:10:00+00:00'}]}));
+  fs.writeFileSync(path.join(site, 'river', 'index.json'), JSON.stringify({places: {a: ['river-aire', 'River Aire'], tarn: ['nope', 'Nope']}}));
+  const tz = process.env.TZ; let built;
+  try { built = prerender(site, ''); } finally { process.env.TZ = tz; fs.rmSync(site, {recursive: true, force: true}); }
+  assert.match(built.spots.a, /<p class="meta river-page"><a href="river\/river-aire\/">The whole River Aire<\/a>: every storm overflow on it/);
+  assert.doesNotMatch(built.spots.b, /river-page/, 'a place with no river page has no link');
+  assert.doesNotMatch(built.spots.tarn, /river-page/, 'a lake is not a river place');
+  // In the browser the index is asked for once, with the place's own files, and only for a river place.
+  assert.match(JS, /const rivers = s\.kind === 'river' && !RIVERS \? get\('river\/index\.json'\)/);
 });
 
 test('as the site\'s own pages: the app is "the earlier version" at classic/, and nothing sent to these pages is passed on to it', () => {
@@ -802,7 +840,7 @@ test('a place as a picture says what its page says that day, the official notice
   assert.deepEqual(sat.days.map(x => x.name), M.dayTabs(s, d).map(x => x.name));
   assert.deepEqual(sat.days.map(x => x.word), ['Moderate', 'Moderate', 'Low', 'High', 'Moderate']);
   assert.ok(sat.days.every(x => x.risk === 'risk' && x.rain === '4 mm'));
-  assert.equal(sat.caption, 'Pollution risk each day, and rain in the 48 h to midday.');
+  assert.equal(sat.caption, 'Pollution risk each day, and rain in the 2 days to midday.');
   assert.equal(sat.issued, 'Forecast issued Tuesday 24 November, 13:21. A pollution risk forecast, not a water test: check the signs at the water.');
   const gap = M.pictureOf(spot(['moderate', null, 'low', 'low', 'low']), DAYS[0], d, NOW);
   assert.deepEqual([gap.days[1].word, gap.days[1].risk, gap.days[1].rain], ['No data', '', '–']);
@@ -810,7 +848,7 @@ test('a place as a picture says what its page says that day, the official notice
   const pt = M.pictureOf(t, SAT, d, NOW);
   assert.equal(pt.on, false); assert.equal(pt.days.length, 5);
   assert.ok(pt.days.every(x => x.level === null && x.word === '–' && x.risk === ''));
-  assert.equal(pt.caption, 'Rain in the 48 h to midday.');
+  assert.equal(pt.caption, 'Rain in the 2 days to midday.');
   assert.equal(pt.head, M.answer(t, SAT, d, NOW).head);
   // Never the word low where there is no level, and no percentage anywhere: the E. coli estimate is not carried.
   for (const p of [pa, sat, pt, gap]) assert.doesNotMatch(JSON.stringify(p), /%/);
@@ -818,7 +856,7 @@ test('a place as a picture says what its page says that day, the official notice
   // The earlier picture's three messages and its fixed sentences, word for word on both.
   for (const said of ['The share sheet would not open, so the picture was saved instead.', 'The picture has been saved to your downloads.', 'Could not make the picture: ']) {
     assert.ok(LIVE.includes(said), `the live page says: ${said}`); assert.ok(JS.includes(said), `and so does this one: ${said}`); }
-  for (const said of ['Pollution risk each day, and rain in the 48 h to midday', 'A pollution risk forecast, not a water test: check the signs at the water.', 'Forecast issued ']) {
+  for (const said of ['Pollution risk each day, and rain in the 2 days to midday', 'A pollution risk forecast, not a water test: check the signs at the water.', 'Forecast issued ']) {
     assert.ok(LIVE.includes(said), `the live page says: ${said}`); assert.ok(MODEL.includes(said), `and so does this one: ${said}`); }
   assert.match(JS, /`swimsignal-\$\{s\.id\}\.png`/);
   // Nothing is sent anywhere: drawn on the device, then the share sheet or a saved file.
@@ -1324,4 +1362,22 @@ test('the day picker\'s unselected days meet AA on the track', () => {
   assert.match(CSS, /\.home-body \.dt-name, \.home-body \.dt-dom \{ color: var\(--k-na\); \}/);
   assert.ok(ratio(hex(tok('--k-na')), track) >= 4.5, 'unselected day on the track');
   assert.ok(ratio(hex(tok('--muted')), track) < 4.5, 'muted was the failing shade');
+});
+
+// The live-status switch (docs/LIVE-FORECAST-2026-12.md): the build writes `live_status` only while DIPCAST_LIVE_STATUS
+// is on. Off, a later day's live readings say the level comes from the rain and past spills, as before; on, that these
+// readings count too where they are current, and for which companies' overflows when only some upstream are covered.
+test('a later day says the live readings count only while the switch covers the companies upstream', () => {
+  const s = spot(ALL, {upstream_summary: {overflows: 10, companies: ['Yorkshire Water', 'United Utilities']}});
+  const cover = (d, iso = SAT) => M.ledger(s, iso, d, NOW).find(r => r.key === 'cover').lines.join(' ');
+  const off = cover(data([s]));
+  assert.match(off, /Saturday's level comes from the rain forecast and each overflow's past spills\.$/);
+  const withSwitch = cos => { const d = data([s]); d.live_status = {model: 'live-status-v1', companies: cos}; return d; };
+  assert.equal(cover(withSwitch(['Northumbrian Water', 'Wessex Water'])), off, 'no company upstream is covered: as before');
+  const all = cover(withSwitch(['Yorkshire Water', 'United Utilities', 'Thames Water']));
+  assert.match(all, /each overflow's past spills and, where an overflow's readings have been current all week, these readings too\. A spill running now can raise Saturday as well as today\.$/);
+  const some = cover(withSwitch(['Yorkshire Water']));
+  assert.match(some, /and, for Yorkshire Water's overflows whose readings have been current all week, these readings too\./);
+  assert.doesNotMatch(cover(withSwitch(['Yorkshire Water']), DAYS[0]), /these readings too/, "today's readings are today's: no line about later days");
+  assert.doesNotMatch(all + some, /\bsafe\b|\bclean\b|—/);
 });

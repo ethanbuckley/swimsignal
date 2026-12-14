@@ -85,7 +85,7 @@ def write(tmp: Path) -> list[str]:
 def test_a_page_for_every_overflow_upstream_of_a_spot_with_a_page(tmp_path):
     assert write(tmp_path) == ["AWS01573", "YWS00144", "YWS00145"]   # B2 is not an annual-returns id: no page
     page = (tmp_path / "overflow" / "YWS00144" / "index.html").read_text()
-    assert "<title>Addingham sewage works storm tank overflow (YWS00144) · SwimSignal</title>" in page
+    assert "<title>Addingham: sewage works storm tank overflow (YWS00144) · SwimSignal</title>" in page
     assert '<base href="../../">' in page and '<link rel="canonical" href="https://example.org/overflow/YWS00144/">' in page
     assert "cloudflareinsights" in page and 'class="phone-nav"' in page and "<script" not in page.split("</main>")[0].split("<main")[1]
     words = text(page)
@@ -183,3 +183,67 @@ def test_the_pages_follow_the_design_rules():
                                  "South West Water", "Southern Water", "Thames Water", "United Utilities", "Wessex Water",
                                  "Yorkshire Water"}
     assert all(u.startswith("https://") for u in orec.CONTACT.values())
+
+
+def head(page: str) -> tuple[str, str, dict]:
+    h = page.split("</head>")[0]
+    title = unescape(re.search(r"<title>(.*?)</title>", h)[1])
+    desc = unescape(re.search(r'<meta name="description" content="([^"]*)"', h)[1])
+    return title, desc, json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)[1])
+
+
+def test_the_head_leads_with_the_latest_count_and_never_reads_missing_as_none(tmp_path):
+    # A search result's words (docs/DESIGN.md, "An overflow's page in a search result", 11 December 2026).
+    write(tmp_path)
+    title, desc, ld = head((tmp_path / "overflow" / "YWS00144" / "index.html").read_text())
+    assert desc.startswith("2025 annual return: 44 spills, 371 hours, from Yorkshire Water's monitor. Storm overflow upstream "
+                           "of Wharfe at Cromwheel, Ilkley and 1 more swim spot.")
+    # A monitor that worked under 90% of the year says so beside its count.
+    _, low, _ = head((tmp_path / "overflow" / "AWS01573" / "index.html").read_text())
+    assert low.startswith("2025 annual return: 3 spills, 4.5 hours, from an Anglian Water monitor working 51% of the year.")
+    # No return under the id: no count, and never "0 spills" or "no spills".
+    _, none, _ = head((tmp_path / "overflow" / "YWS00145" / "index.html").read_text())
+    assert none.startswith("No Yorkshire Water annual return is filed under YWS00145, so no yearly spill count.")
+    for p in (tmp_path / "overflow").glob("*/index.html"):
+        t, d, _ = head(p.read_text())
+        assert len(d) <= orec.DESCRIPTION_MAX and "storm" in t and "overflow" in t and t.endswith(f"({p.parent.name}) · SwimSignal")
+        assert not re.search(r"(?i)\bsafe|pollut|breach|illegal", t + d)
+    # The structured data: the overflow as a Place with its position, the page with the description and the build's time.
+    place, page = ld["@graph"]
+    assert place["@type"] == "Place" and place["identifier"] == "YWS00144" and "spills" not in json.dumps(place)
+    assert place["geo"] == {"@type": "GeoCoordinates", "latitude": 53.9, "longitude": -1.8}
+    assert page["@type"] == "WebPage" and page["description"] == desc and page["dateModified"] == "2026-10-31T18:00+00:00"
+    assert page["about"] == {"@id": place["@id"]} and page["url"] == "https://example.org/overflow/YWS00144/"
+
+
+def test_a_return_with_no_count_says_so_and_gives_the_last_year_that_has_one():
+    returns = pd.DataFrame({"company": ["Severn Trent Water"] * 2, "site_name": ["X"] * 2, "spills": [34.0, None],
+                            "spill_hours": [120.4, None], "edm_operational_pct": [20.3, None]}, index=[2024, 2025])
+    d = orec.description("SVT00278", "Severn Trent Water", returns, None, [{"name": "Teme"}])
+    assert d == ("No spill count in Severn Trent Water's 2025 annual return. 2024: 34 spills, 120 hours, monitor working "
+                 "20.3% of the year. Storm overflow upstream of Teme.")
+    zero = returns.assign(spills=[0.0, 0.0], spill_hours=[0.0, 0.0], edm_operational_pct=[100.0, 100.0])
+    assert orec.description("SVT00278", "Severn Trent Water", zero, None, [{"name": "Teme"}]).startswith(
+        "2025 annual return: 0 spills, 0 hours, from Severn Trent Water's monitor.")
+
+
+def test_the_water_is_named_only_where_the_company_names_it_plainly():
+    said = orec.water_said
+    assert said("RIVER AVON VIA SWS") == ("the River Avon", True) and said("River Wye") == ("the River Wye", True)
+    assert said("RIVER AVON(S)") == ("the River Avon", True) and said("THE RIVER IVEL") == ("the River Ivel", True)
+    assert said("Grasmere Lake") == ("Grasmere Lake", True) and said("Abbotsley Brook NT") == ("Abbotsley Brook", True)
+    assert said("Kennet and Avon Canal") == ("the Kennet and Avon Canal", True)
+    assert said("Artle Beck a tributary of the River Lune") == ("Artle Beck", True)
+    assert said("TRIB OF CAM BROOK") == ("a tributary of Cam Brook", False)
+    assert said("RIVER BLYTHE (TRIB)") == ("a tributary of the River Blythe", False)
+    assert said("Culverted Tributary Of River Wharfe") == ("a tributary of the River Wharfe", False)
+    for raw in ("DITCH TRIB OF RIVER GREAT OUSE", "MEDWAY AT WEIR WOOD", "Groundwater", "#N/A", None, "Local Ditch",
+                "Starston Beck River Waveney  N", "F/E-RIVER AVON, CSO-RIVER BISS"):
+        assert said(raw) is None, raw
+    # The title: the place and the water first, then what it is with "storm" in it, then the id.
+    assert orec.title("Grasmere sewage works overflow", "United Utilities", "UUP00829", said("Grasmere Lake")) == (
+        "Grasmere, Grasmere Lake: sewage works storm overflow (UUP00829)")
+    assert orec.title("Bishops Hull Shutemead", "Wessex Water", "WXW00014", said("TRIB OF RIVER TONE")) == (
+        "Bishops Hull Shutemead: storm overflow (WXW00014)")   # a tributary is in the description, not the title
+    assert orec.title("WSX10000", "Wessex Water", "WSX10000", said("Halse Water")) == (
+        "Wessex Water, Halse Water: storm overflow (WSX10000)")

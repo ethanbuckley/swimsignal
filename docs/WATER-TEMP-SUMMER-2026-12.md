@@ -318,3 +318,231 @@ not show whether one point's offset holds for a decade; the held-out test covere
 **What this changes.** Summer days ahead from C1 would reach about 5 spots. Whether that is worth a page change is
 Ethan's call (the summer wording and the rule are his). Nothing was built. Most spots need a reach-level input
 (see Next above).
+
+## C1 at the spots that are an EA point (11 December 2026)
+
+Added after the sections above; nothing in them changed. Script `scripts/water_temp_c1_spots.py` (stages `settle`,
+`export`, `reproduce`), tests `tests/test_water_temp_c1.py`, output `docs/WATER-TEMP-SUMMER-2026-12-c1.json`. Offline:
+no request was sent. The cached EA pages (`ea`, `ea-2026`), the OS Open Rivers network pickle (read only, from the main
+checkout), the offsets file, both spot lists and the held-out rows were hashed before and after each stage: unchanged.
+
+### Featherstone and Chilbolton settled
+
+Both from the cached EA pages, the committed spot lists and records, and OS Open Rivers.
+
+| | South Tyne, Featherstone Castle | River Test, Chilbolton Cow Common |
+|---|---|---|
+| EA point | NE-43200307, SOUTH TYNE AT FEATHERSTONE GAUGING STATION | SO-G0003926, RIVER TEST AT WHERWELL |
+| Type, status | Freshwater river, open | Freshwater river, **closed** |
+| Grid reference | 367206 561066, the same in all 91 cached rows, to the metre (not rounded) | 438945 140131, the same in all 265 rows, to the metre |
+| Rows cached | 2012-26, 2 to 10 a year | 2000-15, 5 to 27 a year; none since 22 September 2015 |
+| Straight line to the pin | 33 m | 26 m |
+| OS Open Rivers | Pin (0 m) and point (22 m) both nearest the same South Tyne link; along it the point is 25 m downstream of the pin | Pin (9 m) and point (14 m) both nearest the same River Test link; along it 13 m apart |
+| What joins nearby | Hartley Burn 129 m upstream of the pin, Glencune Burn 305 m downstream. Nothing between pin and point | An unnamed channel rejoins 109 m downstream; the Test's channels meet 668 m upstream. Nothing between pin and point |
+| Other channels | None within 150 m but the links meeting at the Hartley Burn confluence (127 m) | One mapped side channel, 90 m from the pin and 88 m from the point |
+| Other EA points within 1 km | NE-RSN0223 "D/S Featherstone Castle", 339 m, 10 rows in 2023-24 and no offset; Hartley Burn at Burnfoot, 612 m | None |
+| Verdict | **Same place.** The point is the gauging station; the spot's record ([SPOT-ADDITIONS-ENGLAND-2026-11-10.md](SPOT-ADDITIONS-ENGLAND-2026-11-10.md)) names a weir about 40 m from the pin, and the spot takes its name from the castle 215 m away | **Same place, on the same mapped channel.** The name is a neighbouring village. Old: the offset rests on 2000-15 |
+
+**Not checked.** Channels too small for OS Open Rivers, which leaves out minor carriers; at Chilbolton such a channel
+between pin and point is not ruled out. Which side of the Featherstone weir each lies on (with nothing joining over
+25 m, a weir is not expected to change the temperature: inferred, not measured). The Featherstone gauging point and the
+point 339 m downstream were never sampled on the same day, so they cannot be compared.
+
+**Result.** C1 can apply at **7** of the 84 river spots: Wharfe at Ilkley, Ribble at Edisford Bridge, Eden at
+Armathwaite, Barle at Tarr Steps, Fowey at Respryn Bridge, South Tyne at Featherstone, Test at Chilbolton. Dartington
+stays out. Two offsets are old: Armathwaite's (no reading since 2017) and Chilbolton's (none since 2015). The held-out
+test covered a gap of 1 to 3 years, not 10.
+
+### The frozen offsets reproduce #916, and the matched points' own held-out rows
+
+`reproduce` rebuilt #916's held-out result from the committed offsets file: 66,577 rows, 3,798 water groups, RMSE 1.518
+for the live estimate and 1.301 for C1 (1.52 and 1.30 in the record). The test does the same where the private rows exist.
+
+Four of the seven points have held-out 2023-25 rows (development detail: split per point after the result, a few dozen
+rows each, no intervals):
+
+| Spot | Rows | Live RMSE | C1 RMSE | Live bias | C1 bias |
+|---|---|---|---|---|---|
+| Wharfe at Ilkley | 63 | 2.38 | 1.60 | −1.80 | −0.37 |
+| Ribble at Edisford Bridge | 45 | 2.12 | 1.92 | −1.41 | −1.09 |
+| Fowey at Respryn Bridge | 15 | 1.00 | 0.89 | +0.46 | −0.08 |
+| South Tyne at Featherstone | 28 | 1.45 | 1.45 | −0.04 | +0.10 |
+
+Tarr Steps, Armathwaite and Chilbolton have none. Featherstone's offset is small (−0.14 °C), so C1 barely moves it.
+
+### Built, switched off
+
+- **Data.** `data/processed/water_temp_c1_spots.v1.json`: the 7 spots, each with its EA point, that point's offset
+  copied unchanged from the frozen file (`464e6fd6…`) and why it matches; Dartington listed as not matched. The build
+  refuses a file whose `offsets_sha256` is not the frozen one.
+- **Code.** `src/dipcast/water_temp_c1.py`, called from `build_site.attach_water_temperature_estimate`. It changes
+  today's river estimate on the route #916 tested (`river_model`, May to September) at those 7 spots only: the figure
+  becomes `round(max(0, live unrounded estimate − offset))`. Lakes, October to April, the days ahead and every other spot
+  are untouched. `water_temp.py` is not edited, because its hash gates the days ahead; the unrounded estimate is rebuilt
+  from its own functions, and C1 applies only when the rebuilt figure rounds to the live one (45 cases tested).
+- **The switch.** `DIPCAST_WATER_TEMP_C1=1` (`config.WATER_TEMP_C1`), off by default. The site workflow does not pass it:
+  turning it on needs one line in `.github/workflows/site.yml` and the repository variable. Both are Ethan's.
+- **With it on.** The estimate keeps its fields and words and adds `c1` (point, offset, live figure). The health entry
+  counts `c1.applied`. The state log `water_temp_estimates.parquet` gains `c1_live_temp_c` and `c1_offset_c`, so a
+  monitoring read can score both figures. The page reads `temp_c` alone, so it shows the C1 figure with the same words.
+- **Tests.** Off: the build step's spots and health, as JSON, equal main's (`90c176ad`) on fixed inputs; run beside main's
+  build step on 14 July, 3 August, 10 November and 2 May, identical; the log keeps its old columns, and nothing in
+  `water_temp_c1` is called. On: Ilkley's figure on a 16 °C July month moves from 16 to 17 by its offset, a river that is
+  not an EA point and a lake are unchanged, and November is unchanged. The file's offsets equal the frozen file's.
+- **Not verified.** A full site build with the switch on (no forecast request was made in this work), and the page with it
+  on at a phone width. Only the number changes, not the words.
+
+### Ilkley's water temperature line on a July day, for Ethan
+
+Today's line at a river place reads "About N °C" with "An estimate, typically within 2 °C." (`preview/model.js`,
+`waterTemp`; **already decided**, #492). C1 changes the number and not the words. Ilkley's offset is −1.43 °C: the live
+estimate has read cold there, so C1 adds 1.4 °C and the figure goes up by 1 or 2.
+
+On 2 July 2025 (a held-out row, 7-day air 16.8 °C):
+
+- **Switch off:** Water, "About 16 °C". "An estimate, typically within 2 °C."
+- **Switch on:** Water, "About 17 °C". "An estimate, typically within 2 °C."
+- The EA measured 17.6 °C at the bathing water's sampling point that day.
+
+Over Ilkley's 14 July readings in 2023-25 (held out), the shown figure averaged 1.4 °C below the reading with the switch
+off and 0.1 °C below with it on. It was within 2 °C on 11 of 14 days off and 12 of 14 on. C1 was closer on 10 days, the
+live figure on 3, and 1 was a tie. On 12 July 2025 both missed by more than 4 °C (reading 22.3 °C, shown 17 off and 18
+on). Ilkley's offset rests on 29 rows from 2021-22.
+
+"Typically within 2 °C" stays true with C1: held out, 9 in 10 within 2.06 °C at all points (upper end 2.17) and 1.93 at
+points with an offset. No new words are proposed.
+
+### Next
+
+- **Ethan:** whether to switch C1 on for summer 2027 (variable and the site.yml line). Nothing differs until then.
+- **Age check, by 31 January 2027 (development, research):** offsets refitted on 2000-12 only, by the same rule, scored
+  on the 2023-25 held-out rows against the 2000-22 offsets on the same rows. If a decade-old offset keeps most of its
+  gain, Armathwaite and Chilbolton stay; if not, they come out of the spots file before May 2027.
+- **Refit for release (optional, research):** the same rule on 2000-25 would give Ilkley 63 more rows than its 29. That is
+  a new file with its own hash; the 2023-25 result is evidence for the rule, not for that file.
+- **Monitoring:** summer 2027 EA readings at the 5 points still sampled, scored after 31 March 2028 with the logged live
+  and C1 figures, and #902's rollback rule. Armathwaite and Chilbolton cannot be monitored while the EA does not sample them.
+- **Summer days ahead** at these spots stay off: `water_temp_ahead.py` shows October to December only. Reopening them
+  with C1 is a separate change under #902's gate.
+
+## Offset age check (11 December 2026, development)
+
+Added after the sections above; nothing in them changed. Two of the river spots that are an EA point have old offsets
+(PR #929 settles Chilbolton as the same place): the Eden at Armathwaite (NW-88006301, 75 rows from 2000-17, 63 of them
+in 2000-12) and the Test at Chilbolton (SO-G0003926, 257 rows from 2000-15, 191 in 2000-12). In summer 2027 their
+offsets would be 10 and 12 years old. C1's held-out test mostly covered gaps of 1 to 3 years. Does an offset that old
+still help? Script `scripts/water_temp_offset_age.py`, tests `tests/test_water_temp_offset_age.py`, output
+`docs/WATER-TEMP-SUMMER-2026-12-age.json`. Offline; inputs hashed before and after.
+
+**Development, not held out.** The 2023-25 rows are the ones C1 was scored on, with its 2000-22 offsets. The 2000-12
+offsets are new, but the rows are seen. Before this rule was written, rows were counted by gap (no error read): 41,834
+of the 66,577 held-out rows, at 3,745 points, have a 2000-12 row at their point.
+
+### Rule (committed before scoring)
+
+- **Offsets.** O22 is C1's frozen file (`464e6fd6…`), unchanged. O12 is the same rule on the same residuals (the live
+  model `637674ae…` on its own 2000-22 HadUK features), kept to the rows from 2000-12, with C1's k = 1.3919 taken from
+  the frozen file, not estimated again. O12 is not a release candidate and is not written to `data/`. Both come from
+  one live model fitted on 2000-22, so O12's residuals come from a model that also saw 2013-22: this checks the age of
+  the offset, not of the model.
+- **Rows.** The May-September 2023-25 river rows C1 was scored on (`predictions_primary.parquet`, bridged ERA5-Land
+  air), at points with at least one 2000-12 row, so that both offsets exist. Unrounded estimates.
+- **Gap.** For a row: the scored year less the last year of the point's rows that the offset was fitted on. O12's gaps
+  run from 11 to 25 years, in bands 11-13, 14-16 and 17-25. O22's gaps, on every held-out row whose point has an O22
+  offset, in bands 1-3, 4-6, 7-10 and 11-25.
+- **Metric.** RMSE difference, by #902's two-way cluster bootstrap (water group and ISO week, drawn independently),
+  2,000 draws, seed 20261211. Gate: 30 groups and 300 rows, else "too few to judge".
+- **Still helps.** An offset still helps in a gap band when RMSE(O12) − RMSE(live) on that band's rows has its upper end
+  at **−0.05 °C or below** (C1's condition 1 margin). The decision band is O12's **11 to 13 years**.
+- **Age limit.** The top of the oldest band that still helps, counting up from 11-13 and stopping at the first band that
+  does not (or is too few): 13, 16 or 25 years. An offset younger than 11 years is taken to help when 11-13 does
+  (inferred from O22's gain at 1-3 years, not tested at 4 to 10 years except in O22's reported bands).
+- **Reported, deciding nothing.** O12 − O22 on the same rows (what the age costs), and the share of O22's gain O12
+  keeps. O22 by its own gap band. An equal-rows contrast: O_recent, each point's offset from its latest n rows in
+  2000-22, where n is its count of 2000-12 rows, so that O12 and O_recent differ in age but not in rows. By point, at
+  points with 5 or more held-out rows: the share whose mean squared error each offset lowers. The two spots' own mean
+  residuals in 2000-12 and in their later years (in-sample; one point each).
+
+### What each outcome leads to
+
+| Outcome | What follows |
+|---|---|
+| O12 still helps at 11-13 years | Armathwaite and Chilbolton stay among the spots C1 can apply to, each while its offset's age is within the age limit (Armathwaite is 10 in 2027, Chilbolton 12, one more each summer). The C1 spots file records the last sampled year so the limit can be applied |
+| O12 does not still help at 11-13 years | Both come off the C1 spot list and keep the live estimate: C1 would apply at 5 spots. Either returns if the EA samples it again and a fresh offset is fitted |
+| Too few to judge | No change; C1 stays switched off (#929) and the two stay listed with this check open |
+
+A result says how an EA point's offset ages at EA points. It says nothing of safety or cold-water risk and puts
+nothing on a page.
+
+### Age check results
+
+**Run log.** One run at 23:14 UTC on 11 December 2026, after the rule above was pushed as `673f5254`. No request sent.
+Input hashes before and after are equal (in the output file) and match C1's score record: features `4e9ca630…`,
+held-out rows `efd7012c…`, offsets `464e6fd6…`. The script first rebuilt C1's frozen offsets from the residuals (equal
+to 4 decimal places), so O12 differs from O22 only in the years kept. O12 covers 12,353 points.
+
+**Main comparison** (development). Rows at points with a 2000-12 row; RMSE in °C; intervals 95%, two-way.
+
+| O12's gap | Rows | Groups | Points | Live | O12 | O22 | O12 − live | O22 − live | O12 − O22 | O12 keeps of O22's gain |
+|---|---|---|---|---|---|---|---|---|---|---|
+| All | 41,834 | 2,217 | 3,745 | 1.43 | 1.24 | 1.18 | −0.20 [−0.23, −0.16] | −0.25 [−0.29, −0.22] | +0.05 [+0.04, +0.07] | 79% |
+| **11-13 years** (decision) | 29,452 | 1,549 | 2,526 | 1.42 | 1.22 | 1.17 | **−0.21 [−0.25, −0.17]** | −0.26 [−0.29, −0.22] | +0.05 [+0.04, +0.06] | 81% |
+| 14-16 years | 6,066 | 619 | 722 | 1.44 | 1.30 | 1.24 | −0.14 [−0.21, −0.07] | −0.20 [−0.27, −0.14] | +0.06 [+0.04, +0.08] | 71% |
+| 17-25 years | 6,316 | 613 | 727 | 1.48 | 1.26 | 1.18 | −0.22 [−0.31, −0.15] | −0.29 [−0.38, −0.22] | +0.07 [+0.05, +0.10] | 76% |
+
+- 9 in 10 within (point values, no interval), 11-13 years: live 2.30 °C, O12 1.96, O22 1.88.
+- **Equal rows.** O_recent (each point's latest n rows, n as for O12) has RMSE 1.18 on all these rows, O_recent − live
+  −0.26 [−0.29, −0.22], about the same as O22. O12 − O_recent is +0.06 [+0.05, +0.08]. With the row count held equal,
+  the older rows cost the same 0.05 to 0.06 °C, so what O12 loses against O22 is age, not fewer rows.
+- **By point** (3,103 points with 5 or more rows): O12 lowers the point's error at 63% of them, O22 at 66%. Median
+  change in a point's RMSE: −0.07 °C for O12, −0.09 for O22.
+
+**Gain by gap.** O22 on every held-out row whose point has an offset, by the gap since the point's last 2000-22 row.
+The longer gaps are points the EA stopped sampling and later sampled again, a different set from the 1-3 year rows.
+
+| O22's gap | Rows | Groups | Points | Live | O22 | O22 − live |
+|---|---|---|---|---|---|---|
+| 1-3 years | 39,777 | 1,896 | 3,218 | 1.49 | 1.21 | −0.28 [−0.32, −0.24] |
+| 4-6 | 10,598 | 1,180 | 1,634 | 1.45 | 1.20 | −0.25 [−0.30, −0.20] |
+| 7-10 | 3,600 | 518 | 606 | 1.49 | 1.25 | −0.24 [−0.33, −0.16] |
+| 11-25 | 1,576 | 240 | 286 | 1.68 | 1.40 | −0.28 [−0.44, −0.13] |
+
+By single year (point values in the output file), O22's gain is −0.24 to −0.29 °C at every gap from 1 to 9 years, and
+O12's is −0.13 to −0.27 at every gap from 11 to 21 years. Gaps past 21 rest on fewer than 140 rows each and swing both
+ways. Across points the gain shows no steady fall with the gap. The like-for-like figure is the same-rows one: about
+ten more years of age costs about 0.05 °C of the 0.25 °C gain.
+
+**Read against the rule.** O12 still helps at 11-13 years (upper end −0.17, margin −0.05), at 14-16 (−0.07) and at
+17-25 (−0.15). Age limit: **25 years**.
+
+**Armathwaite and Chilbolton.** Neither point has a 2023-25 row, so neither was scored itself. Their own residuals
+(in-sample: the live model saw these rows):
+
+| Spot | EA point | Rows (2000-12) | Last sampled | Age in 2027 | O22 | O12 | Mean residual 2000-12 | After 2012 |
+|---|---|---|---|---|---|---|---|---|
+| Eden at Armathwaite | NW-88006301 | 75 (63) | 2017 | 10 | +0.23 | +0.19 | +0.20 | +0.44 (12 rows) |
+| Test at Chilbolton | SO-G0003926 | 257 (191) | 2015 | 12 | +0.99 | +1.04 | +1.05 | +0.85 (66 rows) |
+
+By the outcome table, **both stay among the spots C1 can apply to**, up to the 25-year limit (Chilbolton to 2040,
+Armathwaite to 2042). Chilbolton's age in 2027 is inside the decision band. Armathwaite's 10 years is below the tested
+range and is taken to help, as the rule says (inferred). Each point's own offset kept its sign and rough size across its
+sampled years. Armathwaite's offset is small: it moves the unrounded figure by 0.23 °C, so the shown whole number
+changes only on some days.
+
+### What the age check means
+
+- **Established (development, seen rows):** an EA point's offset fitted on rows that ended 11 to 25 years earlier still
+  lowers the summer river error at that point, by 0.14 to 0.22 °C of RMSE by band. It keeps about four fifths of a
+  2000-22 offset's gain. Ten more years of age cost about 0.05 °C, the same at equal row counts.
+- **Inferred, not checked:** that Armathwaite's and Chilbolton's own offsets age like the average point. O12 helps at
+  63% of points, not all. No reading since 2017 and 2015 exists to check them. A river that changed at the point (a new
+  weir, an abstraction, tree cover cut or grown) would break its offset; no such change was looked for.
+- **For a swimmer:** nothing changes. C1 stays switched off (#929); Ethan decides whether to turn it on.
+
+### Next after the age check
+
+- The C1 spots file (#929) could carry each point's last sampled year, so the 25-year limit is applied in code. It
+  binds only from 2040. Research may add it in #929 or after it merges.
+- Armathwaite and Chilbolton cannot be monitored the way C1's other spots are: the EA no longer samples them. Their
+  evidence is this check, and a fresh offset if the EA samples either again.
+- Monitoring of the other 5 spots as stated in C1's Next: summer 2027 EA readings scored after 31 March 2028.

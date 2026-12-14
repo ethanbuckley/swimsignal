@@ -216,7 +216,7 @@ function daysAhead(s, iso) {
   if (s.kind !== 'river' || !w || !Array.isArray(w.days) || typeof w.give_or_take_c !== 'number') return null;
   return w.days.find(d => d.date === iso && typeof d.temp_c === 'number') || null;
 }
-// A day's rain in the 48 hours to midday, as the answer and the picture both say it.
+// A day's rain in the 2 days to midday, as the answer and the picture both say it.
 const rainSaid = mm => `${num(mm, mm < 1 ? 1 : 0)} mm`;
 // The answer for one day at one place: every line the opening of a place's page shows. `iso` is a date the forecast
 // covers; a place with no daily forecast has one level for every day, and its date still sets the conditions.
@@ -267,7 +267,7 @@ function answer(s, iso, data, nowMs) {
     if (trialWords(s)) out.notes.push(trialWords(s));
   }
   const x = (s.days || []).find(d => d.date === iso), w = ((s.weather || {}).days || []).find(d => d.date === iso);
-  if (x && !isNil(x.rain_48h_mm)) out.conditions.push({ k: 'Rain', v: rainSaid(x.rain_48h_mm), note: 'in the 48 hours to midday' });
+  if (x && !isNil(x.rain_48h_mm)) out.conditions.push({ k: 'Rain', v: rainSaid(x.rain_48h_mm), note: 'in the 2 days to midday' });
   if (w) out.conditions.push({ k: 'Air', v: `${w.tmax}°`, note: `high; wind ${w.wind_kmh} km/h` }, { k: 'Daylight', v: `${w.sunrise} to ${w.sunset}`, note: '' });
   // Thunder and a high UV from the same daily figures, and at a lake which shore the day's wind falls on (levels.js).
   for (const c of [thunderSaid(w), uvSaid(w)]) if (c) out.conditions.push(c);
@@ -301,7 +301,7 @@ function answer(s, iso, data, nowMs) {
 // Under each day the rain, never the E. coli estimate: the earlier picture showed its percentage in the tested season
 // only, and that is not carried. A place with no daily forecast has no level on any day, only its rain. The site's
 // host and the place's address are added where it is drawn.
-const PICTURE_DAYS = 'Pollution risk each day, and rain in the 48 h to midday.', PICTURE_RAIN = 'Rain in the 48 h to midday.';
+const PICTURE_DAYS = 'Pollution risk each day, and rain in the 2 days to midday.', PICTURE_RAIN = 'Rain in the 2 days to midday.';
 const PICTURE_NOT = 'A pollution risk forecast, not a water test: check the signs at the water.';
 // Which of the page's colours a level takes: "--k-<tone>" for its words, "--<tone>" for its mark.
 const toneOf = l => ORDER[l] !== undefined ? l.replace(' ', '') : plainLevel(l) ? 'clear' : 'na';
@@ -352,6 +352,19 @@ function chatTextOf(s, iso, data, nowMs, url) {
 // across a border, overflows too far up). Each row: { key, label, value, cls, lines, meter }.
 // The E. coli row's value out of season, where today carries the winter word (levels.js RIVER_USUAL_WINTER).
 const WINTER_VALUE = { higher: 'Higher than usual', lower: 'Lower than usual', about: 'About usual' };
+// The companies upstream whose forecasts count their overflows' polled status: the build's `live_status`, written only
+// while DIPCAST_LIVE_STATUS is on (docs/LIVE-FORECAST-2026-12.md). Empty while it is off.
+const statusCompanies = (s, data) => { const on = (((data || {}).live_status || {}).companies) || [];
+  return ((s.upstream_summary || {}).companies || []).filter(c => on.includes(c)); };
+// Under a later day's live readings: what that day's level comes from. With the switch off, the rain and past spills,
+// as before. With it on, these readings too, where they are current, so a spill running now can raise the day.
+function laterFrom(s, iso, data) {
+  const day = capFirst(weekday(iso)), cos = statusCompanies(s, data);
+  if (!cos.length) return `These are readings from now. ${day}'s level comes from the rain forecast and each overflow's past spills.`;
+  const all = (s.upstream_summary || {}).companies || [];
+  const where = cos.length < all.length ? `for ${list(cos)}'s overflows whose readings have been current all week` : "where an overflow's readings have been current all week";
+  return `These are readings from now. ${day}'s level comes from the rain forecast, each overflow's past spills and, ${where}, these readings too. A spill running now can raise ${day} as well as today.`;
+}
 function ledger(s, iso, data, nowMs) {
   const rows = [], isToday = iso === today(), when = dayWord(iso), o = official(s);
   if (!daily(s)) {
@@ -409,7 +422,7 @@ function ledger(s, iso, data, nowMs) {
     const lines = [];
     if (cover.kind === 'none') lines.push(`${cover.total === 1 ? 'The overflow upstream does not report live' : `None of the ${cover.total} overflows upstream reports live`}, so a spill would not be seen. The level is modelled from rain and past spills.`);
     else lines.push(`${k ? `${k} spilling` : cover.total === 1 ? 'Not spilling' : 'None spilling'} at the last poll${at ? ` (${at})` : ''}.${rest ? ` ${rest} ${rest === 1 ? 'does' : 'do'} not report, so could be spilling unseen.` : ''}`);
-    if (!isToday) lines.push(`These are readings from now. ${capFirst(weekday(iso))}'s level comes from the rain forecast and each overflow's past spills.`);
+    if (!isToday) lines.push(laterFrom(s, iso, data));
     if (n.aged && n.aged.length) lines.push(`${list(n.aged)}'s feed is over six hours old, so its readings are not counted as current.`);
     rows.push({ key: 'cover', label: 'Live readings upstream', value, cls: cover.kind === 'full' ? 'lv-ink' : 'lv-gap', lines });
   }
@@ -517,11 +530,17 @@ function countedSaid(s, listed) {
 
 // ------------------------------------------------------------------------------------------------ elsewhere: other places on a day
 // One row for a place in a list, on one day: its level then, its five days as marks, and its distance from a point.
+// Each mark carries its day in words for a screen reader ("Sunday: moderate risk", "Monday: no forecast"), as a
+// place's day strip says them (dayTabs). A day's name is worked out once a day: toLocaleDateString makes a new
+// formatter on each call, and placeRow runs for every place on every day (705 rows took 43 ms, not 2 ms, without it).
+const markDays = new Map();
+const markDay = iso => { const k = `${today()} ${iso}`; if (!markDays.has(k)) markDays.set(k, capFirst(dayNm(iso))); return markDays.get(k); };
 function placeRow(p, iso, from = null, data = null) {
   const l = dayLevel(p, iso), o = official(p), km = from ? kmBetween(from, p) : null;
   return { id: p.id, name: p.name, water: p.river && !fold(p.name).includes(fold(p.river)) ? p.river : '', area: p.area || '', km,
     said: km === null ? '' : milesSaid(km, compass(from, p)), level: l, words: levelWords(l), cls: cls(l), notice: o ? o.brief : '', restricts: !!(o && o.restricts),
-    week: daily(p) ? dayRows(p).map(r => ({ date: r.date, cls: cls(r.level || NO_FORECAST), on: r.date === iso })) : [],
+    week: daily(p) ? dayRows(p).map(r => ({ date: r.date, cls: cls(r.level || NO_FORECAST), on: r.date === iso,
+      said: `${markDay(r.date)}: ${r.level ? `${r.level} risk` : 'no forecast'}` })) : [],
     group: o && o.restricts ? 'advice' : ORDER[l] === undefined ? 'plain' : l === 'low' ? 'low' : 'raised' };
 }
 // Other listed places from a point, on one day, in four groups that are never mixed: low risk that day (nearest
@@ -702,6 +721,13 @@ function findWaters(waters, q, max = 6) {
   return hit.sort((a, b) => (fold(a[0]).startsWith(f) ? 0 : 1) - (fold(b[0]).startsWith(f) ? 0 : 1) || fold(a[0]).localeCompare(fold(b[0])))
     .slice(0, max).map(w => ({ name: w[0], id: w[1], where: w[2] }));
 }
+// water/index.json less any water that is a forecast place under its own id, or 'bw-' and it (water_pages.forecast_place):
+// the Scotland trial's Dores, Loch Morlich and Luss Bay (11 December 2026). The map and the search show each as that
+// place, linked, so none is drawn as a ring or listed as a water SwimSignal does not forecast.
+function outsideWaters(waters, spots) {
+  const ids = new Set((spots || []).map(s => s.id));
+  return (Array.isArray(waters) ? waters : []).filter(w => !ids.has(w[1]) && !ids.has('bw-' + w[1]));
+}
 // The bathing waters outside the forecast nearest a town or a postcode, within `maxMiles` in a straight line, nearest
 // first. A water with no position in the file is left out.
 function watersNear(waters, at, maxMiles = 15, n = 4) {
@@ -817,7 +843,7 @@ function queryFor(r) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;

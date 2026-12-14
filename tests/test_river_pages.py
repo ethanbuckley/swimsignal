@@ -1,0 +1,206 @@
+"""River pages (src/dipcast/river_pages.py): the parts that need no river network."""
+import pandas as pd
+import pytest
+
+from dipcast import river_pages as rp
+
+NOW = pd.Timestamp("2026-12-13T23:00:00Z")
+
+
+def stem(length_km=50.0, **kw):
+    return rp.Stem(name="River Test", links=[], node_km={}, length_km=length_km, comp=set(), into=kw.pop("into", None), **kw)
+
+
+def join(km=10.0, to_stem_m=0.0, via=None, **row):
+    base = dict(has_live=True, data_state="live", status=0, latest_event_start=None, latest_event_end=None,
+                site_name="TEST/CSO", company="Test Water")
+    base.update(row)
+    return rp.Join("T1", km, to_stem_m, via, base)
+
+
+@pytest.mark.parametrize("row,state", [
+    (dict(status=1), "discharging"),
+    (dict(status=0), "quiet"),
+    (dict(data_state="offline"), "offline"),
+    (dict(data_state="no_feed", has_live=False), "none"),
+    (dict(data_state="stale", status=1), "stale"),        # a stale feed's "discharging" is not shown as discharging
+    (dict(status=0, _recent=True), "recent"),
+])
+def test_live_state(row, state):
+    assert rp.live_state(join(**row)) == state
+
+
+def test_recent_is_48_hours_from_the_end_of_the_spill():
+    h = lambda n: NOW - pd.Timedelta(hours=n)
+    js = [join(latest_event_start=h(50), latest_event_end=h(47)), join(latest_event_start=h(50), latest_event_end=h(49))]
+    rp.mark_recent(js, NOW)
+    assert [rp.live_state(j) for j in js] == ["recent", "quiet"]
+
+
+def test_running_spill_water_runs_from_the_overflow_to_where_its_first_water_has_got():
+    j = join(km=10.0, status=1, latest_event_start=NOW - pd.Timedelta(hours=10))
+    [w] = rp.spill_water([j], stem(), NOW, v_ms=0.2)
+    assert w["from_km"] == pytest.approx(10.0)
+    assert w["to_km"] == pytest.approx(10.0 + 0.2 * 36000 / 1000)    # 7.2 km in 10 hours at 0.2 m/s
+    assert w["strength"] == pytest.approx(1.0)
+
+
+def test_finished_spill_water_is_a_band_that_has_moved_on_and_faded():
+    j = join(km=10.0, latest_event_start=NOW - pd.Timedelta(hours=7), latest_event_end=NOW - pd.Timedelta(hours=5))
+    rp.mark_recent([j], NOW)
+    [w] = rp.spill_water([j], stem(), NOW, v_ms=0.2, t90_h=72)
+    assert (w["from_km"], w["to_km"]) == pytest.approx((10.0 + 3.6, 10.0 + 5.04))
+    assert w["strength"] == pytest.approx(10 ** (-5 / 72))
+
+
+def test_water_still_on_its_stream_has_not_reached_the_river():
+    j = join(km=10.0, to_stem_m=10_000, via="Test Beck", status=1, latest_event_start=NOW - pd.Timedelta(hours=2))
+    [w] = rp.spill_water([j], stem(), NOW, v_ms=0.2)
+    assert w["from_km"] is None
+    assert w["eta_h"] == pytest.approx((10_000 - 0.2 * 7200) / 0.2 / 3600)
+
+
+def test_water_past_the_mouth_is_not_drawn_but_said():
+    j = join(km=48.0, latest_event_start=NOW - pd.Timedelta(hours=40), latest_event_end=NOW - pd.Timedelta(hours=30))
+    rp.mark_recent([j], NOW)
+    [w] = rp.spill_water([j], stem(length_km=50.0), NOW, v_ms=0.2)
+    assert w["from_km"] is None and w["eta_h"] is None and w["past"]
+    assert rp.water_said([w], stem()) == "Its water is modelled to have run past the end of the river (model estimate)."
+
+
+def test_times_never_say_today_or_yesterday():
+    said = rp.when(NOW - pd.Timedelta(hours=1), NOW)
+    assert said == "22:00 on Sunday"
+    assert rp.when(NOW - pd.Timedelta(days=8), NOW) == "23:00 on Saturday 5 December"
+
+
+def test_overflow_sentence_says_where_the_water_reaches_the_river():
+    _, said = rp.overflow_said(join(km=16.0, to_stem_m=3700, via="Holy Brook", status=1,
+                                    latest_event_start=NOW - pd.Timedelta(hours=2)), NOW)
+    assert "On the Holy Brook, 3.7 km upstream of the river at 16 km from the top." in said
+    assert said.startswith("Discharging when the page was updated, since 21:00 on Sunday.")
+    _, said = rp.overflow_said(join(km=0.1, to_stem_m=14000, via="Blackbrook River", status=1), NOW)
+    assert "upstream of the top of the river." in said
+
+
+def test_end_of_river():
+    assert rp.end_said(stem(into="River Ouse", end_kind="meets")) == "Meets the River Ouse"
+    assert rp.end_said(stem(into="Woolwich Reach", end_kind="runs")) == "Then Woolwich Reach"
+    assert rp.end_said(stem(end_kind="sea")) == "Reaches the sea"
+    assert rp.end_said(stem(end_kind="runs", tidal_from_km=40.0)) == "Reaches the sea"
+
+
+def test_short_label_cuts_at_a_word():
+    assert rp.short_label("Burley in Wharfedale sewage works overflow", 30) == "Burley in Wharfedale sewage…"
+    assert rp.short_label("Kettlewell sewage works overflow") == "Kettlewell sewage works overflow"
+
+
+def test_column_puts_a_label_near_its_point_or_drops_it():
+    c = rp._Column()
+    assert c.place(100, 15) == 100
+    assert c.place(100, 15) == 117          # the next free slot below, 2 px apart
+    assert c.place(100, 15) == 83           # then above
+    assert c.place(100, 15) == 134
+    assert c.place(100, 15) == 66
+    assert c.place(100, 15) is None         # no room within two slots: no label
+
+
+# --------------------------------------------------------------------------- every spill in the window (the poll history)
+
+def H(n):
+    return NOW - pd.Timedelta(hours=n)
+
+
+def spill(start, end=None, running=False, **kw):
+    return dict(start=H(start), end=None if end is None else H(end), running=running, end_known=end is not None and not running,
+                **{k: H(v) for k, v in kw.items()})
+
+
+def test_every_spill_in_the_window_is_drawn_and_older_ones_are_not():
+    j = join(km=10.0)
+    j.spills = [spill(60, 50), spill(30, 28), spill(12, 9)]   # the first ended 50 h ago: outside the window
+    rp.mark_recent([j], NOW)
+    assert rp.live_state(j) == "recent"
+    ws = rp.spill_water([j], stem(), NOW, v_ms=0.2, t90_h=72)
+    assert [(round(w["from_km"], 2), round(w["to_km"], 2)) for w in ws] == [(10 + 20.16, 10 + 21.6), (10 + 6.48, 10 + 8.64)]
+    assert all(w["sure"] for w in ws)
+    assert rp.water_said(ws, stem()) == "Water from these spills may now be between 16 km and 32 km down the river (model estimate)."
+    _, said = rp.overflow_said(j, NOW)
+    assert said.startswith("Spilled twice in the last 48 hours. The last stopped at 14:00 on Sunday after 3 hours. ")
+
+
+def test_a_spill_with_no_reported_end_is_sure_until_last_seen_then_dashed_to_the_feeds_stop():
+    j = join(km=10.0)
+    j.spills = rp.close_spills([spill(10, end_after=8, end_by=6)], [])
+    rp.mark_recent([j], NOW)
+    ws = rp.spill_water([j], stem(), NOW, v_ms=0.2, t90_h=72)
+    assert [(w["sure"], round(w["from_km"], 2), round(w["to_km"], 2)) for w in ws] == [(True, 15.76, 17.2), (False, 14.32, 15.76)]
+    assert rp.water_said(ws, stem()) == "Its water may now be between 14 km and 17 km down the river (model estimate)."
+    _, said = rp.overflow_said(j, NOW)
+    assert said.startswith("Started at 13:00 on Sunday and had stopped by 17:00 on Sunday; the feed did not give the exact time. ")
+
+
+def test_an_unclosed_spill_last_seen_before_the_window_does_not_count():
+    # a feed that never gave the stop (Southern Water's SWS00699, seen discharging on 21 September): the replay keeps it
+    j = join(km=10.0)
+    j.spills = rp.close_spills([spill(2000, end_after=1980)], [])
+    rp.mark_recent([j], NOW)
+    assert rp.live_state(j) == "quiet"
+    assert rp.spill_water([j], stem(), NOW) == []
+
+
+def test_an_unclosed_spill_is_dashed_to_the_first_poll_that_found_it_stopped():
+    rows = [dict(status=1, fetched_at=H(10)), dict(status=0, first_fetched_at=H(9.5), fetched_at=H(1))]
+    j = join(km=10.0)
+    j.spills = rp.close_spills([spill(12, end_after=10)], rows)
+    assert j.spills[0]["stop_by"] == H(9.5)
+    rp.mark_recent([j], NOW)
+    [_, dashed] = rp.spill_water([j], stem(), NOW, v_ms=0.2)
+    assert (round(dashed["from_km"], 2), round(dashed["to_km"], 2)) == (10 + 6.84, 10 + 7.2)
+
+
+def test_an_unclosed_spill_ends_by_the_next_spills_start():
+    # United Utilities' UUP00160 on 12 December: seen discharging at 15:31, then a new spill from 17:10 to now
+    j = join(km=10.0, status=1)
+    j.spills = rp.close_spills([spill(18, end_after=17), spill(15, running=True)], [dict(status=1, fetched_at=NOW)])
+    assert j.spills[0]["stop_by"] == H(15)
+    rp.mark_recent([j], NOW)
+    ws = rp.spill_water([j], stem(), NOW, v_ms=0.2)
+    assert [w["sure"] for w in ws] == [True, False, True]
+    _, said = rp.overflow_said(j, NOW)
+    assert "It also spilled once before that in the last 48 hours." in said
+
+
+def test_an_unclosed_spill_seen_lately_with_nothing_after_is_dashed_to_now():
+    j = join(km=10.0)
+    j.spills = rp.close_spills([spill(6, end_after=5)], [dict(status=1, fetched_at=H(5))])
+    assert j.spills[0]["stop_by"] is None
+    rp.mark_recent([j], NOW)
+    ws = rp.spill_water([j], stem(), NOW, v_ms=0.2)
+    assert ws[-1]["sure"] is False and ws[-1]["from_km"] == pytest.approx(10.0)
+    _, said = rp.overflow_said(j, NOW)
+    assert said.startswith("Started at 17:00 on Sunday; the feed did not say when it stopped. ")
+
+
+def test_a_running_spill_says_how_often_it_spilled_before():
+    j = join(km=10.0, status=1, latest_event_start=H(3))
+    j.spills = [spill(20, 18), spill(3, running=True)]
+    _, said = rp.overflow_said(j, NOW)
+    assert said.startswith("Discharging when the page was updated, since 20:00 on Sunday. It also spilled once before that in the last 48 hours. ")
+    ws = rp.spill_water([j], stem(), NOW, v_ms=0.2)
+    assert len(ws) == 2 and ws[-1]["from_km"] == pytest.approx(10.0)   # the running spill's newest water is at the overflow
+
+
+def test_without_the_poll_history_only_the_latest_event_is_drawn():
+    j = join(km=10.0, latest_event_start=H(7), latest_event_end=H(5))
+    assert j.spills is None
+    rp.mark_recent([j], NOW)
+    assert len(rp.spill_water([j], stem(), NOW, v_ms=0.2)) == 1
+
+
+def test_a_new_spill_still_on_its_stream_is_said_after_the_older_water():
+    j = join(km=10.0, to_stem_m=6000, via="Test Beck", status=1, latest_event_start=H(2))
+    j.spills = [spill(20, 18), spill(2, running=True)]
+    ws = rp.spill_water([j], stem(), NOW, v_ms=0.2)
+    assert rp.water_said(ws, stem()) == ("Its water may now be 17 km to 18 km down the river (model estimate). "
+                                         "Water from its latest spill may reach the river in about 6 hours.")

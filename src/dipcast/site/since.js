@@ -301,7 +301,7 @@ function whyFacts(was, now, date) {
   if (o === 'shown' || o === 'other') fact('reported', `Official ${seenNoun(now.official)} is shown now: ${now.official.brief}.`);
   else if (o === 'gone') fact('reported', `Official ${seenNoun(was.official)} shown then is no longer shown.`);
   if (a.rain !== null && b.rain !== null && Math.abs(b.rain - a.rain) >= WHY_RAIN_MM)
-    fact('forecast', `Rain here in the 48 hours to midday: ${whyMM(a.rain)} forecast then, ${whyMM(b.rain)} now.`);
+    fact('forecast', `Rain here in the 2 days to midday: ${whyMM(a.rain)} forecast then, ${whyMM(b.rain)} now.`);
   // That day and the day before, where both notes have them: its water may still be arriving.
   const prev = new Date(Date.parse(date + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
   const spills = [[whyDay(was, prev), whyDay(now, prev), `${R.dayWord(prev)}, the day before`], [a, b, R.dayWord(date)]]

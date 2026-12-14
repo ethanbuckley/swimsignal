@@ -120,6 +120,18 @@ def test_scottish_water_is_credited_only_while_the_trial_is_on(monkeypatch, tria
     assert "Scottish Water" not in off["attribution"] and bs.SCOTLAND_CREDIT not in off["sources"]
 
 
+def test_sepas_levels_are_credited_only_while_the_trial_is_on(monkeypatch, trial_on):
+    # SEPA asks to be acknowledged in the attribution statement (timeseriesdoc.sepa.org.uk, read 11 Dec 2026).
+    bs = _script("build_site")
+    on = bs.data_credits("/")
+    assert "River and loch levels in Scotland from SEPA's Time Series Data Service" in on["attribution"]
+    assert "Open Government Licence v3.0" in on["attribution"] and bs.SEPA_LEVELS_CREDIT in on["sources"]
+    assert bs.SEPA_LEVELS_CREDIT["licence"] in on["licences"]
+    monkeypatch.setattr(config, "SCOTLAND_TRIAL", False)
+    off = bs.data_credits("/")
+    assert "SEPA" not in off["attribution"] and bs.SEPA_LEVELS_CREDIT not in off["sources"]
+
+
 def test_the_footer_credits_scottish_water_only_while_the_trial_is_on(monkeypatch, trial_on):
     bs = _script("build_site")
     page = bs.TEMPLATE.read_text()

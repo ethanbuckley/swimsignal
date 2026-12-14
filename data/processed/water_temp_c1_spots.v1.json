@@ -1,0 +1,50 @@
+{
+ "what": "WATER-TEMP-SUMMER candidate C1 at the river spots that are an EA sampling point: today's river estimate, May to September (route river_model), less the point's frozen offset. Off unless DIPCAST_WATER_TEMP_C1=1",
+ "record": "docs/WATER-TEMP-SUMMER-2026-12.md",
+ "offsets_file": "data/research/water_temp_point_offsets.v1.json",
+ "offsets_sha256": "464e6fd66e7659397d0bd2ee8d1626b29d2c1d3adce62ab66dc0a0cacd74c146",
+ "rule": "estimate = round(max(0, live unrounded estimate - offset_c)); offset = sum(estimate - reading) / (n + k) over the point's May-September 2000-22 rows, k = 1.39",
+ "spots": {
+  "barle-tarr-steps": {
+   "point": "SW-70581085",
+   "offset_c": 0.3756,
+   "why": "Same place by name and position (#920)"
+  },
+  "bw-ukd4308-46501": {
+   "point": "NW-88003439",
+   "offset_c": -0.3206,
+   "why": "Same point: the bathing water's own sampling point (#920)"
+  },
+  "bw-uke4100-08901": {
+   "point": "NE-49705000",
+   "offset_c": -1.4344,
+   "why": "Same point: the bathing water's own sampling point (#920)"
+  },
+  "eden-armathwaite": {
+   "point": "NW-88006301",
+   "offset_c": 0.2293,
+   "why": "Same place by name and position (#920); not sampled since 2017"
+  },
+  "fowey-respryn": {
+   "point": "SW-81520205",
+   "offset_c": 0.5381,
+   "why": "Same place by name and position (#920)"
+  },
+  "osm-test-chilbolton": {
+   "point": "SO-G0003926",
+   "offset_c": 0.9886,
+   "why": "Same place: 26 m apart on one OS Open Rivers link of the Test, nothing joins between, the other mapped channel 88 m or more away; not sampled since 2015"
+  },
+  "south-tyne-featherstone": {
+   "point": "NE-43200307",
+   "offset_c": -0.1375,
+   "why": "Same place: 33 m apart on one OS Open Rivers link of the South Tyne, nothing joins between; the point is the gauging station and the spot's record names a weir about 40 m from the pin"
+  }
+ },
+ "not_matched": {
+  "osm-dart-dartington": {
+   "point": "SW-70729999",
+   "why": "A catch-all pollution and investigation point whose grid reference is rounded to 100 m (#920)"
+  }
+ }
+}

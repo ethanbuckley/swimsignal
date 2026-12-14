@@ -124,12 +124,24 @@ LIVE_STATUS_COMPANIES = (None if LIVE_STATUS_SETTING == "1" or not LIVE_STATUS e
 # composites for its rain cells and logs #697's frozen candidate and reference to shadow_radar_v1. Logs only; changes
 # no forecast. Off unless DIPCAST_RADAR_SHADOW=1, which Ethan sets to start it.
 RADAR_SHADOW = os.environ.get("DIPCAST_RADAR_SHADOW", "") == "1"
+# Each overflow's own spill record (model/own_record.py, docs/OWN-RECORD-2026-12.md): with this on, the spill model
+# adds the frozen C1 offsets (fitted on January to August 2026) to the overflows of the companies it covers. Off unless
+# DIPCAST_OWN_RECORD is set. "1" covers every company the read supports (own_record.SUPPORTED); a list of names covers
+# those of them it names. Ethan decides whether to set it, after Read 2's September part. Switching it on changes
+# model_version, so live scores split at that date. Rollback: delete the variable; the next build is as before.
+OWN_RECORD_SETTING = os.environ.get("DIPCAST_OWN_RECORD", "").strip()
 
 # The river line from October to April (river_usual.winter_direction, docs/RIVER-WINTER-LINE-2026-11.md): one word
 # on today's day at a listed river spot, from the river model without soil moisture. Off unless
 # DIPCAST_RIVER_WINTER_LINE=1. Ethan decides whether to set it; setting it reverses part of DESIGN's 20 October 2026
 # out-of-season rule. While it is off no forecast, file or page differs.
 RIVER_WINTER_LINE = os.environ.get("DIPCAST_RIVER_WINTER_LINE", "") == "1"
+
+# C1, the summer river water temperature less the EA point's own past error, at the river spots that are that EA point
+# (water_temp_c1.py, docs/WATER-TEMP-SUMMER-2026-12.md). On since 12 December 2026, Ethan's decision ("yep switch it
+# on"); it moves only May to September figures. DIPCAST_WATER_TEMP_C1=0 turns it off, and then no estimate, file or
+# page differs from before C1. The site workflow passes no value, so the build runs with it on.
+WATER_TEMP_C1 = os.environ.get("DIPCAST_WATER_TEMP_C1", "1") != "0"
 
 # The Environment Agency's River Thames stream warnings (thames_stream.py, docs/THAMES-STREAM-WARNINGS-2026-11.md): one
 # request a build for a dated line at the listed Thames spots, beside the river state and never part of the level, and

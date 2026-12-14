@@ -8,7 +8,7 @@
 'use strict';
 const P = window.PV, app = document.getElementById('app'), saidEl = document.getElementById('said');
 const { esc, capFirst, num } = P;
-let DATA = null, HERO = {}, FIGS = null, PLACES = null, POSTCODES = null, WATERS = null, here = null, hereNote = '', route = null;
+let DATA = null, HERO = {}, FIGS = null, PLACES = null, POSTCODES = null, WATERS = null, RIVERS = null, here = null, hereNote = '', route = null;
 let miles = 20, upView = 'line', mapPick = null, PLAN = null, planPreview = false, planOff = null, planNew = false, planFresh = false, planSeen = null, planTyped = null, listForm = null, alertsOn = null, alertsSaid = '', alertsRefused = 0;
 const expanded = new Set(), LINE_FIRST = 6;   // the places whose line upstream is shown whole
 // A phone's shorter page (4 December 2026): at 390 px a place's page had a median height of 6,808 px over the 141
@@ -174,8 +174,12 @@ const tabbar = () => { const n = knownSaved().length;
 const photoOf = id => HERO[id] || null;
 const thumb = id => { const p = photoOf(id);
   return p ? `<img class="thumb" src="guides/photos/${encodeURIComponent(p.file)}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">` : `<span class="thumb none">${IC.water}</span>`; };
-// A place's five days as five marks, the day shown ringed. The words beside it carry the level; these are a glance.
-const week = r => r.week.length ? `<span class="week" aria-hidden="true">${r.week.map(d => `<i class="${d.cls}${d.on ? ' on' : ''}"></i>`).join('')}</span>` : '';
+// A place's five days as five marks, the day shown ringed. The words beside it carry the shown day's level. The marks
+// are hidden from a screen reader, which reads the other days in words instead, so no level is read twice
+// (docs/DESIGN.md, "An area's five days in words for a screen reader", 12 December 2026).
+const weekSaid = r => r.week.filter(d => !d.on).map(d => `${d.said}.`).join(' ');
+const week = r => r.week.length ? `<span class="week" aria-hidden="true">${r.week.map(d => `<i class="${d.cls}${d.on ? ' on' : ''}"></i>`).join('')}</span>`
+  + (weekSaid(r) ? `<span class="sr">${esc(weekSaid(r))}</span>` : '') : '';
 const rowLink = (r, day) => `<a class="row" href="${link({ id: r.id, day })}">${thumb(r.id)}<span class="row-main"><b>${esc(r.name)}</b>`
   + `<span class="row-level ${r.cls}">${esc(r.words)}</span>`
   + (r.notice ? `<span class="row-notice">Official: ${esc(r.notice)}</span>` : '')
@@ -414,7 +418,7 @@ async function loadNear(v) {
   if (String(v).trim().length < 2 || (pc ? POSTCODES : PLACES)) return;
   try {
     // With either, the bathing waters outside the forecast, read once. That file failing leaves the rest working.
-    const waters = WATERS ? Promise.resolve(WATERS) : loadJson('water/index.json').catch(() => ({ waters: [] }));
+    const waters = WATERS ? Promise.resolve(WATERS) : loadJson('water/index.json').then(outsideDoc).catch(() => ({ waters: [] }));
     if (pc) [POSTCODES, WATERS] = await Promise.all([loadJson('data/postcodes.json'), waters]);
     else [PLACES, WATERS] = await Promise.all([loadJson('data/places.json'), waters]);
   } catch (e) { PLACES = PLACES || { places: [] }; POSTCODES = POSTCODES || { sectors: {}, districts: {} }; }
@@ -441,10 +445,12 @@ function locate(after) {
 }
 
 // The bathing waters outside the forecast (water/index.json), asked for once when a position or a place needs them.
+// A water that is a forecast place (the Scotland trial's three SEPA waters) is left out: it is shown as that place.
+const outsideDoc = d => ({ waters: P.outsideWaters(d && Array.isArray(d.waters) ? d.waters : [], DATA && DATA.spots) });
 let watersAsked = false;
 function wantWaters(then) {
   if (WATERS || watersAsked) return; watersAsked = true;
-  loadJson('water/index.json').then(d => { WATERS = d && Array.isArray(d.waters) ? d : { waters: [] }; then(); }).catch(() => { watersAsked = false; });
+  loadJson('water/index.json').then(d => { WATERS = outsideDoc(d); then(); }).catch(() => { watersAsked = false; });
 }
 // Them as a list: plain links, the country and how far, with no level and no level's colour (docs/DESIGN.md, 4 Dec 2026).
 const outsideList = (ws, from) => `<ul class="outside-list">${ws.map(w => `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}${from ? ` of ${esc(from)}` : ''}</span></li>`).join('')}</ul>
@@ -517,7 +523,7 @@ function mountHomeMap() {
   const pick = id => { mapPick = id; mapSaid = ''; const card = document.getElementById('map-card'); if (card) card.innerHTML = mapCardHtml(day); show().catch(() => {}); };
   // A link that names a water ("#at=", model.js parseAddress) opens the map on it, once, close enough to see what is around it.
   show().then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove(); if (route.at && mapAt !== route.at.join()) { mapAt = route.at.join(); window.PVMap.homeTo({ lat: route.at[0], lon: route.at[1] }, 12); }
-    if (!WATERS) loadJson('water/index.json').then(d => { WATERS = d && Array.isArray(d.waters) ? d : { waters: [] }; if (route.view === 'map' && slot.isConnected) draw(); }).catch(() => {}); })
+    if (!WATERS) loadJson('water/index.json').then(d => { WATERS = outsideDoc(d); if (route.view === 'map' && slot.isConnected) draw(); }).catch(() => {}); })
     .catch(() => { slot.innerHTML = `<p class="none">The map could not be read just now. <a href="${link({ day })}">The same places as a list</a></p>`; });
 }
 
@@ -1243,11 +1249,17 @@ function mountPlume(s) {
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '100% 0px' });
   io.observe(el);
 }
+// The place's river page, when the build wrote one (river/index.json; docs/DESIGN.md, "River pages"): the whole river,
+// where the line above is only what is upstream of here.
+function riverLink(s) {
+  const r = s.kind === 'river' && RIVERS && RIVERS[s.id];
+  return r ? `<p class="meta river-page"><a href="river/${encodeURIComponent(r[0])}/">The whole ${esc(r[1])}</a>: every storm overflow on it and the streams that feed it, which spilled in the last 48 hours, and where that water may be now.</p>` : '';
+}
 function upstreamHtml(s, day) {
   const got = details.get(s.id), head = '<h2 id="upstream-h">Upstream</h2>';
   if (!daily(s)) return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}<p class="sec-lede">${isolated(s) ? 'No river or beck is drawn into this lake, so no monitored overflow can be traced to it.' : 'The trace found no monitored storm overflow on the river network upstream of here.'}</p>
     <ol class="line"><li class="stop is-here"><span class="km"></span><span class="node" aria-hidden="true"></span><span class="stop-body"><b>${esc(s.name)}</b><span class="st">This place.</span></span></li>
-    <li class="stop is-end" style="margin-top:28px"><span class="km"></span><span class="node" aria-hidden="true"></span><span class="stop-body"><span class="st">Nothing monitored upstream within ${(s.assumptions || {}).max_upstream_km ?? 60} km. Unmonitored outfalls and runoff are not traced.</span></span></li></ol></section>`;
+    <li class="stop is-end" style="margin-top:28px"><span class="km"></span><span class="node" aria-hidden="true"></span><span class="stop-body"><span class="st">Nothing monitored upstream within ${(s.assumptions || {}).max_upstream_km ?? 60} km. Unmonitored outfalls and runoff are not traced.</span></span></li></ol>${riverLink(s)}</section>`;
   if (got === undefined) return `<section class="upstream loading" id="upstream" aria-labelledby="upstream-h">${head}<p class="meta">Reading the overflows upstream…</p></section>`;
   const L = P.riverLine(s, got && got.up, got && got.detail, DATA.spots, now(), day);
   // Neither file read (offline, or a failed request): the line would hold only other listed places and say "0 monitored
@@ -1275,7 +1287,7 @@ function upstreamHtml(s, day) {
   const note = `<p class="meta">A monitor reports when an overflow spills, not how much or what is in it. Live readings are from the last poll${P.pollAt(DATA) ? ` (${esc(P.pollAt(DATA))})` : ''}, whichever day is shown.</p>`;
   if (upView === 'map') return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}${lede}
     <div class="map-slot place-map" id="up-map"><p class="meta map-wait">Reading the map…</p></div>
-    ${key}<p class="meta">${TOUCH ? 'Tap' : 'Click'} an overflow for its name and what it is doing. Each one is listed under As a line, with its distance upstream.</p>${below}${note}</section>`;
+    ${key}<p class="meta">${TOUCH ? 'Tap' : 'Click'} an overflow for its name and what it is doing. Each one is listed under As a line, with its distance upstream.</p>${below}${riverLink(s)}${note}</section>`;
   return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}${lede}
     <ol class="line" aria-label="The water upstream of here, nearest first">
       <li class="stop is-here"><span class="km"></span><span class="node" aria-hidden="true"></span><span class="stop-body"><b>${esc(s.name)}</b><span class="st">This place. Each step down the line is further upstream.</span></span></li>
@@ -1286,6 +1298,7 @@ function upstreamHtml(s, day) {
     </ol>
     ${key}
     ${below}
+    ${riverLink(s)}
     ${note}</section>`;
 }
 // The place's map: the water the forecast traced upstream (data/spot/<id>-trace.json, asked for when the map is first
@@ -1443,7 +1456,10 @@ function upstreamSaid(s, day) {
   const L = P.riverLine(s, got && got.up, got && got.detail, DATA.spots, now(), day);
   if (!L.items.length || (!got.up && !got.detail)) return 'The overflows upstream could not be read just now.';
   // The river as one line: this place at its right-hand end, each overflow a ring at its distance, a discharging one filled.
-  const ov = L.items.filter(i => i.kind === 'overflow'), far = Math.max(1, ...ov.map(o => o.km || 0));
+  // A discharging one is drawn last, so it is on top (11 December 2026): at Luss Bay three Strathblane overflows sit at
+  // one distance, and the two not discharging, drawn after it, hid the filled ring under "1 discharging now".
+  const ring = L.items.filter(i => i.kind === 'overflow'), ov = [...ring.filter(o => o.mark !== 'spilling'), ...ring.filter(o => o.mark === 'spilling')];
+  const far = Math.max(1, ...ov.map(o => o.km || 0));
   const dots = `<span class="mini-river" aria-hidden="true">${ov.map(o => `<i class="mr-${o.mark}" style="left:${(92 - (o.km || 0) / far * 90).toFixed(1)}%"></i>`).join('')}<i class="mr-here"></i></span>`;
   return `<span class="fig-k">${L.total === 1 ? 'One monitored storm overflow' : `${L.total} monitored storm overflows`} within ${L.reach} km</span>`
     + `<span class="fig${L.spilling ? ' lv-veryhigh' : ''}">${L.spilling ? `${L.spilling} discharging now` : 'None discharging now'}</span>${dots}`;
@@ -1567,6 +1583,53 @@ function amenitiesHtml(s) {
     <p class="meta">A mapped toilet may be closed in winter, or gone, and a car park may charge or close: check before you rely on one. A straight line is not a route.</p>
     <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
 }
+// Samples here by river groups (docs/DESIGN.md, "Samples here by river groups", 14 December 2026): results that
+// river-testing groups have published for the water at this place, from the place's own file (group_samples,
+// src/dipcast/group_samples.py): one entry per group's sampling point on the same river within 1 km, nearest first. An
+// observation, never part of the level, so no level colour (a colour on this page means a risk level, and a count is not
+// one, as measured.js says). Past samples with their dates, not today's water; the group credited and linked, the
+// method said, and an E. coli count set against 900 in measured.js's words. No entry: no tile, as for lab results sent.
+const groupsOf = s => { const got = details.get(s.id); return got === undefined ? undefined : ((got && got.detail && got.detail.group_samples) || []).filter(g => g && Array.isArray(g.recent) && g.recent.length); };
+const gsDay = t => new Date(String(t).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const gsCount = c => { const k = num(c[0], c[0] % 1 ? 1 : 0); return c[1] === '<' ? `under ${k}` : c[1] === '>' ? `over ${k}` : k; };
+// Against 900 only where the count settles it, as measured.js's measuredVs: "under 10" is under, "over 500" is not known.
+const gsOver = c => !c ? '' : c[1] === '<' ? (c[0] <= 900 ? 'No' : 'Not known') : c[1] === '>' ? (c[0] >= 900 ? 'Yes' : 'Not known') : c[0] > 900 ? 'Yes' : 'No';
+const gsYears = g => { const a = String(g.first).slice(0, 4), b = String(g.last).slice(0, 4); return a === b ? `in ${a}` : `${a} to ${b}`; };
+const gsHow = g => { const lab = (g.method_kind || []).includes('lab'), kit = (g.method_kind || []).includes('kit'), m = (g.method || []).map(esc).join('; ');
+  const labs = (g.lab || []).map(esc).join(', ');
+  return (lab && !kit ? `Tested by a laboratory${labs ? `, ${labs}` : ''}.`
+    : kit && !lab ? 'Counted by the group with a field test kit, not by a laboratory.'
+      : `Some tested by a laboratory${labs ? ` (${labs})` : ''}, some counted by the group with a field test kit.`) + (m ? ` Method: ${m}.` : ''); };
+function groupsSaid(s) {
+  const gs = groupsOf(s); if (gs === undefined) return 'Reading the samples…'; if (!gs.length) return '';
+  const latest = gs.map(g => [g, g.recent[0]]).reduce((a, b) => String(b[1].t) > String(a[1].t) ? b : a), [g, o] = latest;
+  const [k, c] = o.ecoli ? ['E. coli', o.ecoli] : ['Intestinal enterococci', o.enterococci];
+  const n = gs.reduce((t, x) => t + (x.samples || 0), 0), e = gs.reduce((t, x) => t + ((x.ecoli || {}).over || 0), 0), en = gs.reduce((t, x) => t + ((x.ecoli || {}).n || 0), 0);
+  return `<span class="fig-k">${k} at the latest sample, ${esc(gsDay(o.t))}</span><span class="fig">${esc(gsCount(c))}<small>per 100 ml</small></span>`
+    + `<span class="say">By ${esc(g.group)}${gs.length > 1 ? ' and others' : ''}. ${num(n)} ${n === 1 ? 'sample' : 'samples'} here${en ? `, ${num(e)} of ${num(en)} over 900 E.&nbsp;coli` : ''}. Past samples, not today's water.</span>`;
+}
+function groupsHtml(s) {
+  const gs = groupsOf(s); if (!gs || !gs.length || s.unlisted) return '';
+  const one = g => { const ie = g.recent.some(o => o.enterococci), ec = g.recent.some(o => o.ecoli);
+    // Along the river where the network check placed it (scripts/group_samples/place_points.py), in the Wessex page's
+    // words; else the straight line.
+    const along = Number.isFinite(g.along_m) && /^(up|down)stream$/.test(g.direction || '')
+      ? (g.along_m < 20 ? 'where this place is marked' : `about ${g.along_m < 1000 ? `${num(g.along_m)} m` : `${num(g.along_m / 1000, 1)} km`} ${g.direction} of this place along the river`) : '';
+    const away = along || (Number.isFinite(g.m) ? (g.m < 20 ? 'where this place is marked' : `${num(g.m)} m in a straight line from where this place is marked`) : '');
+    const zero = g.recent.some(o => [o.ecoli, o.enterococci].some(c => c && c[0] === 0 && !c[1]));
+    const src = P.httpsLink(g.link) ? g.link : P.httpsLink(g.url) ? g.url : '';
+    return `<h3>${P.httpsLink(g.url) ? `<a href="${esc(g.url)}">${esc(g.group)}</a>` : esc(g.group)}</h3>
+      <p>Taken at ${esc(g.site)}${away ? `, ${away}` : ''}${g.river ? `, on the ${esc(g.river.replace(/^river /i, 'River '))}` : ''}. ${num(g.samples)} ${g.samples === 1 ? 'sample' : 'samples'}, ${esc(gsYears(g))}${g.ecoli && g.ecoli.n ? `; ${num(g.ecoli.over)} of ${num(g.ecoli.n)} E.&nbsp;coli counts were over 900${g.ecoli.unknown ? `, and ${num(g.ecoli.unknown)} ${g.ecoli.unknown === 1 ? 'is' : 'are'} given only as a limit` : ''}` : ''}.</p>
+      <p>${along ? 'The same monitored storm overflows are upstream of both, and none discharges between them. ' : ''}${gsHow(g)}${zero ? ' A count of 0 is as published: the lowest count the test can detect is not given, so 0 does not mean no bacteria.' : ''}</p>
+      <div class="gs-wrap"><table class="seasonal gs-table"><caption class="meta">${g.recent.length < g.samples ? `The latest ${num(g.recent.length)}` : g.samples === 1 ? 'The sample' : `All ${num(g.samples)}`}, newest first, per 100 ml.</caption>
+      <thead><tr><th scope="col">Taken</th>${ec ? '<th scope="col" class="num">E. coli</th><th scope="col" class="num">Over 900</th>' : ''}${ie ? '<th scope="col" class="num">Enterococci</th>' : ''}</tr></thead><tbody>
+      ${g.recent.map(o => `<tr><th scope="row">${esc(gsDay(o.t))}</th>${ec ? `<td class="num">${o.ecoli ? esc(gsCount(o.ecoli)) : '<span class="sr">Not tested</span>'}</td><td class="num o9">${o.ecoli ? gsOver(o.ecoli) : ''}</td>` : ''}${ie ? `<td class="num">${o.enterococci ? esc(gsCount(o.enterococci)) : '<span class="sr">Not tested</span>'}</td>` : ''}</tr>`).join('')}</tbody></table></div>
+      <p class="meta">Results: ${esc(String(g.credit).replace(/\.$/, ''))}${String(g.credit).includes(g.licence_name) ? '' : `, ${esc(g.licence_name)}`}.${src ? ` <a href="${esc(src)}">The group's own results</a>.` : ''}</p>`; };
+  return `<section class="theplace gsamples" id="groupsamples" aria-labelledby="groupsamples-h"><h2 id="groupsamples-h">Samples here by river groups</h2>
+    <p class="sec-lede">Results that river-testing groups have published for the water here, with the dates they were taken. Past samples, not today's water: after rain a count can change within hours. SwimSignal did not take or check the samples, and they do not change the forecast.</p>
+    ${gs.map(one).join('')}
+    ${gs.some(g => g.ecoli && g.ecoli.n) ? '<p class="meta">900 per 100&nbsp;ml is the line the E.&nbsp;coli estimate uses: the threshold in the inland "sufficient" rating, which is worked out over four seasons, not a pass or fail for one sample.</p>' : ''}</section>`;
+}
 // Accessible toilet and parking (docs/DESIGN.md, "Accessible toilets and disabled parking from OpenStreetMap",
 // 11 December 2026): the nearest toilet mapped as wheelchair accessible and the nearest disabled parking within 1 km
 // (amenities.wc, .badge), and any beach or slipway's wheelchair tag (.edge). As mapped, not checked; a gap is never
@@ -1641,6 +1704,7 @@ function placeHtml() {
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
     ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s))}
     ${labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : ''}
+    ${s.unlisted ? '' : foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))}
     ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s))}
     ${s.unlisted ? '' : foldSec(getThereHtml(s), 'getthere', getThereSaid(s))}
     ${s.unlisted || !amenitiesHtml(s) ? '' : foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s))}
@@ -1915,7 +1979,9 @@ async function loadDetail(id) {
   const s = spotOf(id); if (!s) return;
   details.set(id, undefined);
   const get = p => loadJson(p).catch(() => null);
-  const [detail, up] = await Promise.all([s.detail_file ? get(`data/${s.detail_file}`) : null, daily(s) ? get(`data/upstream/${encodeURIComponent(id)}.json`) : null]);
+  // The river pages' index (river/index.json, build_site.write_river_pages), once, for a river place's link to its river.
+  const rivers = s.kind === 'river' && !RIVERS ? get('river/index.json').then(d => { if (d && d.places) RIVERS = d.places; }) : null;
+  const [detail, up] = await Promise.all([s.detail_file ? get(`data/${s.detail_file}`) : null, daily(s) ? get(`data/upstream/${encodeURIComponent(id)}.json`) : null, rivers]);
   details.set(id, { detail, up: up && Array.isArray(up.overflows) ? up.overflows : null });
   if (route && route.id === id) draw();
 }
@@ -2102,7 +2168,7 @@ window.addEventListener('popstate', () => { const at = leftAt.get(location.pathn
 // answer before this script runs, and for a reader or a crawler without scripts. files: the place's own file and
 // its overflows upstream, which the page would otherwise fetch.
 window.PVBuilt = {
-  load(data, hero, figs) { DATA = P.prepare(data, now()); HERO = hero || {}; FIGS = figs || null; },
+  load(data, hero, figs, rivers) { DATA = P.prepare(data, now()); HERO = hero || {}; FIGS = figs || null; RIVERS = rivers || null; },
   home(over) { route = { screen: 'find', view: '', day: null, q: '', area: '', ...over }; return homeHtml(); },
   // Plan's results for a plan (the tests': tests/site_preview_days_near_plan_area.test.cjs); the build does not call it.
   plan(p) { PLAN = { ...PLAN_DEFAULT, ...p }; route = { screen: 'find', view: 'plan', day: PLAN.day, q: '', area: '' }; return planResultsHtml(); },

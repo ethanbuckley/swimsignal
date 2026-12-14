@@ -81,7 +81,9 @@ def pieces(html: str) -> list[str]:
 
 def test_each_tile_leads_with_its_figure_and_one_line():
     t = tiles_of(main_of(page()))
-    assert list(t) == ["sea", "tide-times", "tide", "daylight", "rain", "overflows", "lifeguards", "toilets", "rating", "samples", "lab"]
+    # "access": the getting-in keys reach every water since the extract cut of 12 Dec 2026 (DESIGN.md).
+    assert list(t) == ["sea", "tide-times", "tide", "daylight", "rain", "overflows", "lifeguards", "toilets", "access",
+                       "rating", "samples", "lab"]
     for key, html in t.items():
         face = re.search(r'<p class="wt-face">(.*?)</p>', html, re.S).group(1)
         assert face.startswith('<span class="fig'), key
@@ -100,6 +102,7 @@ def test_each_tile_leads_with_its_figure_and_one_line():
     assert face("samples") == "<10 E. coli Per 100 ml, 22 Sep 2026. Enterococci 45."
     assert face("lifeguards").startswith(("Seasonal The RNLI lists", "Nearest: "))
     assert "In season" not in face("lifeguards")
+    assert face("access") == "Accessible toilet 140 m Disabled parking 130 m: 2 disabled spaces. As mapped, not checked."
 
 
 def test_the_next_high_water_is_the_first_after_the_build_and_the_script_has_every_one():
@@ -283,6 +286,22 @@ def test_the_tiles_sizes_are_the_swimmer_pages_tokens_and_the_script_parses():
         subprocess.run([node, "-e", f"new Function({json.dumps(js)})"], check=True)
     # The head sets the class before the page is drawn, so a shut tile never shows its sheet first.
     assert water_tiles.HEAD in page() and page().index(water_tiles.HEAD) < page().index("<style>")
+
+
+def test_a_figures_small_word_moves_whole_and_a_lone_last_tile_takes_its_row():
+    # 11 December 2026, the tiles checked together at 375 px: inline, "tomorrow" beside the next high water broke as
+    # "tomor" / "row" on every high water tile each evening (762 faces of 4,683 over the 906 pages). An inline block
+    # gives a break before it and none inside. Porthmeor's Research Lab tile sat alone in half a row.
+    css = re.search(r"<style>(.*?)</style>", (REPO / "src" / "dipcast" / "site" / "water.html").read_text(), re.S).group(1)
+    small = re.search(r"\.wt-face \.fig small \{([^}]*)\}", css).group(1)
+    assert "display:inline-block" in small
+    phone = re.search(r"@media \(max-width: 619px\) \{([^\n]*)\}", css).group(1)
+    assert ".wt-grid > section.wt:last-child:nth-child(odd) { grid-column:1 / -1; }" in phone
+    tablet = re.search(r"@media \(min-width: 620px\) and \(max-width: 959px\) \{([^\n]*)\}", css).group(1)
+    assert ".wt-grid > section.wt:last-child:nth-child(3n+1) { grid-column:1 / -1; }" in tablet
+    # The rule counts tiles, so the grid holds nothing but tiles.
+    grid = re.search(r'<div class="wt-grid">(.*</section>)\n</div>', page(), re.S).group(1)
+    assert re.sub(r'<section class="wt" id="[^"]+".*?</section>', "", grid, flags=re.S).strip() == ""
 
 
 def test_an_air_estimate_keeps_its_provisional_clause_on_the_tiles_face():

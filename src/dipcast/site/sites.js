@@ -83,7 +83,7 @@ const Sites = (() => {
     if (!R.daily(s)) {
       if (!days.some(x => !nil(x.rain_48h_mm))) return '';
       const said = days.map(x => `${shortDay(x.date)} ${nil(x.rain_48h_mm) ? 'no figure' : Math.round(x.rain_48h_mm) + ' mm'}`).join(', ');
-      return `<span class="week rain" role="img" aria-label="Rain in the 48 hours to midday: ${esc(said)}">${days.map((x, i) =>
+      return `<span class="week rain" role="img" aria-label="Rain in the 2 days to midday: ${esc(said)}">${days.map((x, i) =>
         `<span class="wk${mark(x, i)}"><i style="--h:${nil(x.rain_48h_mm) ? 3 : Math.round(3 + 21 * Math.min(1, x.rain_48h_mm / 40))}px"></i><b>${initial(x.date)}</b></span>`).join('')}</span>`;
     }
     if (R.ORDER[R.level(s)] === undefined) return '';
