@@ -8,7 +8,9 @@ writes, for each UK day, the post the rules would have made (<day>-<kind>-<regio
 
 One day (what a build would run after its evening issue):
     PYTHONPATH=src python scripts/autopost.py today --issued $DIPCAST_STATE --log $DIPCAST_STATE/autopost-log.json \
-        --out <folder> [--post]
+        --out <folder> --photos <folder> --fetch-photo [--post]
+--fetch-photo asks Geograph for the larger copy of the one photo the post uses (scripts/fetch_post_photos.py), into
+--photos; if that fails the picture uses the guide's 640 px copy.
 --post posts only when DIPCAST_AUTOPOST=page, FB_PAGE_ID and FB_PAGE_TOKEN are all set (autopost.posting_on);
 without them it is a dry run whatever the flag says.
 """
@@ -28,9 +30,9 @@ from pathlib import Path
 from dipcast import autopost as ap
 
 
-def write_post(post: ap.Post, out: Path) -> str:
+def write_post(post: ap.Post, out: Path, photos: Path | None = None) -> str:
     stem = f"{post.day}-{post.kind}-{post.region.lower().replace(' ', '-')}"
-    img = ap.draw(post)
+    img = ap.draw(post, large_dir=photos)
     img.save(out / f"{stem}.png", "PNG", optimize=True)
     (out / f"{stem}.txt").write_text(post.caption + "\n")
     return f"{stem}.png"
@@ -75,7 +77,7 @@ def dry_run(a) -> int:
         if issue:
             post, entry["passed"] = ap.make_post(issue, ap.issue_before(issues, issue), places, posts)
             if post:
-                e = ap.log_entry(post, "dry-run", write_post(post, a.out))
+                e = ap.log_entry(post, "dry-run", write_post(post, a.out, a.photos))
                 posts.append(e)
                 entry["post"] = e
         days.append(entry)
@@ -106,11 +108,19 @@ def today(a) -> int:
         print("no post today")
         return 0
     a.out.mkdir(parents=True, exist_ok=True)
-    name = write_post(post, a.out)
+    if a.fetch_photo and a.photos and post.photo:
+        a.photos.mkdir(parents=True, exist_ok=True)
+        try:
+            import fetch_post_photos as fp   # scripts/ is on the path when this runs as a script
+
+            fp.fetch_one(post.spot, post.photo, a.photos, fp.load_manifest(a.photos))
+        except Exception as e:  # noqa: BLE001 - a missing larger copy is never worth missing the post
+            print(f"larger photo not fetched ({e}); using the guide's copy")
+    name = write_post(post, a.out, a.photos)
     status, pid = "dry-run", ""
     if a.post and ap.posting_on():
         buf = io.BytesIO()
-        ap.draw(post).save(buf, "PNG", optimize=True)
+        ap.draw(post, large_dir=a.photos).save(buf, "PNG", optimize=True)
         try:
             pid = ap.post_photo(buf.getvalue(), post.caption, os.environ["FB_PAGE_ID"], os.environ["FB_PAGE_TOKEN"],
                                 published=not a.unpublished)
@@ -134,11 +144,14 @@ def main(argv=None) -> int:
     d.add_argument("--from", dest="start", required=True)
     d.add_argument("--to", dest="end", required=True)
     d.add_argument("--out", type=Path, required=True)
+    d.add_argument("--photos", type=Path, help="the larger photos (scripts/fetch_post_photos.py); else the guides' own")
     t = sub.add_parser("today")
     t.add_argument("--issued", type=Path, required=True)
     t.add_argument("--log", type=Path, required=True)
     t.add_argument("--also-log", type=Path, action="append", help="another copy of the log to read, never written")
     t.add_argument("--out", type=Path, required=True)
+    t.add_argument("--photos", type=Path, help="the larger photos (scripts/fetch_post_photos.py); else the guides' own")
+    t.add_argument("--fetch-photo", action="store_true", help="fetch the larger copy of today's photo into --photos")
     t.add_argument("--day", help="UK day, default today")
     t.add_argument("--post", action="store_true")
     t.add_argument("--unpublished", action="store_true", help="with --post: a photo only the Page's admins see")
