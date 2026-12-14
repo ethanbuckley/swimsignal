@@ -45,6 +45,19 @@ def test_rise_is_new_and_regional():
     assert len(got) == 1 and set(got[0].spots) == {"a", "b"}
 
 
+
+def test_every_rise_wording_keeps_the_word_rules():
+    """Each opener, detail and line of a rise post passes check_words: compose until the wording runs out."""
+    now = issue({"a": rec(["low", "high", "high", "low", "low"]), "b": rec(["moderate", "low", "very high", "low", "low"]),
+                 "c": rec(["low"] * 5), "d": rec(["low"] * 5)})
+    rise = next(c for c in ap.candidates(now, None, PLACES) if c.kind == "rise")
+    posts = []
+    with pytest.raises(ap.Held):
+        for _ in range(20):
+            p = ap.compose(rise, now, PLACES, posts)   # a ValueError here is a wording that breaks the rules
+            posts.append(ap.log_entry(p, "dry-run") | {"day": "2026-12-01"})
+    assert len(posts) >= 3
+
 def test_rise_already_forecast_the_day_before_is_not_news():
     now = issue({"a": rec(["low", "high", "low", "low", "low"]), "b": rec(["low", "high", "low", "low", "low"]),
                  "c": rec(["low"] * 5)})

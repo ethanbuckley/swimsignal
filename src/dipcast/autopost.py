@@ -479,7 +479,7 @@ def compose(c: Candidate, issue: Issue, places: dict[str, Place], posts: list[di
         up = rec.get("upstream") or 0
         opener = _pick([
             f"{p.short} is {risk(now)} {'today' if now == 'low' else 'at the moment'}, but the forecast has it at {risk(lv)} {d}.",
-            f"Heads up if you swim at {p.short}: the sewage spill risk goes up to {lv} {d}.",
+            f"Heads up if you swim at {p.short}: the forecast goes up to {risk(lv)} {d}.",
             f"{p.short} is {risk(now)} {'today' if now == 'low' else 'for now'}. By {date.fromisoformat(x['date']):%A} the forecast has it at {risk(lv)}.",
         ], used, seed)
         rain = x.get("rain")
