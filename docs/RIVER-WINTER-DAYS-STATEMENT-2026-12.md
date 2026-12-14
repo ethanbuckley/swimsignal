@@ -193,4 +193,26 @@ December 2026.
 
 ---
 
+## Amendment 1, 14 December 2026: before any forecast rain is fetched
+
+Pushed before the fetch, the build and the read. It changes no row, figure, condition, bar, seed or outcome.
+
+- **A count, corrected.** "Nine points have 40 rows each" was wrong: the three Wyre-system points (NW-88003840,
+  NW-88003867, NW-88003872) have 39 each, the other six 40. The total, 364 rows at 12 points, is unchanged
+  (`days_read.py counts`, which reads no result).
+- **Fewer dates fetched.** No row falls in the winter of 2026, so 1 September 2025 to 30 April 2026 is not
+  fetched. The spans are 1 January to 30 April 2024 and 15 August 2024 to 30 April 2025; the second starts earlier
+  than the 1 September stated so that a row on 1 October has its full 30 days of antecedent rain and its travel days.
+- **The cells.** 27 cells (`docs/river-winter-days/cells.csv`, from `days_read.py cells`, no result read). The shared
+  cache's lead files cover both spans at every lead for 8 of them, which are copied. 19 are requested: 8 requests,
+  about 258 weighted calls, well under the stated cap.
+- **ERA5-Land at lead 0** comes from the cell files already on disk (`~/dipcast-scratch/era5land`, 2024 and 2025,
+  all 27 cells). No request.
+- **Stated so the code can be checked against it.** Lead 0 is the archive's latest value for every hour, as in
+  `replay_ecoli_leads.py`. Each window ends at the sample day's midnight plus 12 hours, and the day of year is the
+  sample day's, both as `forecast.py` does it. Today's figure carried forward is the lead-0 figure made in full for
+  day D − k (its own rain windows, exposure and day of year). A row's coverage is judged at each lead separately.
+
+---
+
 *Results go below this line.*
