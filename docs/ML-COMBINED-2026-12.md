@@ -90,7 +90,7 @@ whichever branch fits better, which is how a lake's missing `sm` is handled. Kep
   the chance can only rise with `lrain48`, `lrain24`, `logit_risk`, both site figures, `prev_over_3d`, both wet weeks
   and `sm`). 16 settings, all with every group.
 - choose the lowest pooled Brier; settings within 0.0001 of it count as tied, and the smallest wins (depth, then trees,
-  then leaf size larger).
+  then leaf size larger, then constraints on; the last tie-break was added at 21:50 UTC, before any dev run).
 - then the groups: with that setting, drop whichever of S, L and W lowers the dev Brier most when dropped, if any does;
   repeat until none does. P always stays.
 - `bench.py dev` is then run once on the frozen candidate for the record.
