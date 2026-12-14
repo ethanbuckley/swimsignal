@@ -253,8 +253,10 @@ Ethan's ambition of 14 December 2026: the Lab's work in the forecasts, E. coli a
 learning, forecasts around the clock. It lists every result by evidence status and the months a swimmer sees it, maps
 what river places, lake places and beaches show in each part of the year, and ranks fifteen steps with their evidence,
 data, cost and what waits on Ethan. It changes no verdict, window or page. Built with it:
-WINTER-SAMPLES ([#960](https://github.com/ethanbuckley/swimsignal/pull/960), its own row in the table of useful data). Next: the winter
-word on days 1 to 4 at river places (step 5), statement first; the lake winter statement by 21 Dec 2026 (step 6).
+WINTER-SAMPLES ([#960](https://github.com/ethanbuckley/swimsignal/pull/960), its own row in the table of useful data) and the
+statement for the winter word on days 1 to 4 at river places (step 5, RIVER-WINTER-DAYS,
+[#962](https://github.com/ethanbuckley/swimsignal/pull/962), its own row beside RIVER-WINTER). Next: that read by 21 Dec
+2026; the lake winter statement by 21 Dec 2026 (step 6).
 Owner: research sessions.
 
 ## Variants with meaningful negative evidence

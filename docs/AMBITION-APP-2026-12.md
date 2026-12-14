@@ -165,15 +165,19 @@ and around the clock. "Ethan" lists only what nobody else can do.
   follows the same test.
 - **Evidence needed:** today's word passed on 2,754 unseen winter results; the next four days are untested. The test is
   a frozen-method backtest: the frozen winter estimate, with the rain forecast as it was issued one to four days before
-  each sample, scored once on winter samples no model has used.
-- **Data and cost:** Open-Meteo's previous-runs archive holds issued rain forecasts from 4 February 2024 (checked in
-  the cache). At RIVER-UNSEEN's 59 river points, which the winter word was tested on, the October-April rows from
-  10 February 2024 to 30 April 2026 number 364 at 12 points, 9 of them with 40 rows each (counted on 14 Dec from the
-  sealed river fetch; no result read; RIVER-UNSEEN set these rows aside and never scored them). Widening to every
-  EA river point would give about 1,360 rows, 43 points with 15 or more, but needs the point rules run on the new
-  points first. The forecast rain is partly cached; the rest is tens of requests from the Mac, sized in the statement.
+  each sample, scored once on winter samples no model has scored. It is development evidence: those samples are from
+  2024-25, years the river model's bathing-water samples came from.
+- **Data and cost:** Open-Meteo's previous-runs archive holds issued rain forecasts from early February 2024 (checked
+  in the cache). At RIVER-UNSEEN's 59 river points, which the winter word was tested on, the October-April rows from
+  10 February 2024 number 364 at 12 points, 9 of them with 40 rows each, all between 14 February 2024 and 23 April
+  2025 (counted on 14 Dec from the sealed river fetch; no result read; RIVER-UNSEEN set these rows aside and never
+  scored them). Routine river monitoring in that fetch has no October-April row after April 2025, so no unseen
+  archive set can confirm a pass. Widening to every EA river point would give about 1,360 rows, 43 points with 15 or
+  more, but needs the point rules run on the new points first. The forecast rain is partly cached; the rest is at
+  most 51 requests from the Mac, sized in the statement ([#962](https://github.com/ethanbuckley/swimsignal/pull/962)).
   This winter the EA is also sampling three river bathing waters (Friars Meadow, Sheep's Green, Salisbury; 23 rows to
-  3 Dec), where the builds' own issued figures are logged: a later check, too few to decide alone.
+  3 Dec). The builds log an E. coli figure there at every lead, but the soil-moisture one, not the one the word is
+  made from; a pass adds the plain figure to that log. A later check, too few to decide alone.
 - **Ethan:** switching it on after a pass. Nothing before.
 
 ### 6. Lake E. coli in winter (inventory built now)
@@ -285,7 +289,7 @@ Marked as AGENTS.md asks, against [DESIGN.md](DESIGN.md). None is built by this 
 |---|---|---|
 | This one | This plan | No |
 | [#960](https://github.com/ethanbuckley/swimsignal/pull/960) | Winter samples at lakes and beaches: rows counted, results sealed for a later frozen read (steps 6 and 9) | No |
-| DAYS_PR | The winter word on the next four days: the statement, pushed before any join (step 5) | No; switching on after a pass is his |
+| [#962](https://github.com/ethanbuckley/swimsignal/pull/962) | The winter word on the next four days: the statement, pushed before any forecast rain or result is joined (step 5). The fetch and single read follow by 21 Dec | No; switching on after a pass is his |
 
 ## 5. What only Ethan can do
 
