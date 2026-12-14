@@ -187,3 +187,47 @@ on the other rows scored with it.
 
 `scripts/ml_combined/diagnose.py` breaks the result down by water type, water body, company, month and season band.
 It refuses to run until the ledger holds this candidate's read.
+
+## Amendment 2, a second read at river points (14 December 2026, 21:32 UTC)
+
+Written while the bench read was running and before its result was known. It adds a read; it changes nothing above.
+
+**Why.** The bench cannot judge rivers (60 held-out rows at 2 sites), and the dev gain is at rivers. RIVER-UNSEEN
+(#705) holds 6,322 river samples from 2012-22 at 59 Environment Agency points that no model here was fitted on, with
+rain and exposure rebuilt on ERA5-Land. The statement named this as the default next candidate on a fail; it is run
+whatever the bench shows.
+
+**Candidate `ml-combined-v1e`.** The frozen `ml_combined_v1.py` (`94d25fc4…`), unchanged, with two adjustments made in
+the read script because of what the rows hold, not what they show: `sm` leaves group P (no held-out river point has
+soil moisture, and an all-missing column cannot be fitted), and `lake` is 0 on every row. Same setting and groups.
+Refitted on the 923 seen river rows rebuilt on ERA5-Land (`seen_river_rows_era5land.parquet`, `7fac233d…`), because a
+model must be fitted and tested on the same rain source. No held-out point is a training site, so the two site figures
+are the pooled ones everywhere; group S adds only the overflow count.
+
+**Rows.** `heldout_rows_era5land.parquet` (`382a335e…`): 6,322 samples, 59 points, 33 river systems. RIVER-UNSEEN
+read them once on 16 November with a different model. Known before this was written: that read's published Brier
+scores (rain rule 0.286, production as deployed 0.300, refitted 0.305, its candidate 0.306, month rate 0.319; 48.3% of
+results over 900) and its order figures. Nothing about v1 was chosen from them: v1 was frozen on the bench's dev rows
+before this read was planned.
+
+**Comparator.** Production as deployed for a river without soil moisture (`read.production_deployed` in
+`scripts/river_unseen/read.py`, unchanged), on the same ERA5-Land inputs.
+
+**Pass, fixed now.** Brier score for over 900, candidate minus production as deployed, on all 6,322 rows: the 95%
+interval from 2,000 resamples of river-system seasons (seed 20261115) lies wholly below zero.
+
+**Reported, deciding nothing.** The difference from production refitted, the rain rule and the month rate; the mean
+within-point order correlation; seasons to 2016 and from 2017; by catchment band and by sampling purpose.
+
+**A handicap both share, stated now.** Both models were fitted at bathing waters, where 21% of river results are over
+900; at these points 48% are. Both chances will run low. A pass says the model sizes and orders river days better than
+production under the same handicap. It does not say its figure is right at these points, which are not swimming spots
+(48 of 59 are in the South West).
+
+**What it leads to.** Pass: with the bench's dev evidence at bathing-water rivers, a shadow log at river places is
+justified. Fail: no river shadow on this evidence, and a diagnosis.
+
+**Script.** `scripts/ml_combined/river_read.py`. It refuses unless the candidate, this statement and itself are
+committed and unchanged and every input matches its hash; it writes `docs/ml-combined/river_result.json` and appends to
+`docs/ml-combined/reads.jsonl` whatever the result. `--dev` scores the seen rows on themselves and logs nothing (a test
+of the script, in-sample, no evidence).
