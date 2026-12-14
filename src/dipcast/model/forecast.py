@@ -502,22 +502,12 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
     p_raw, avail, rain_mm, frame = spill_probabilities(ov, days, model, return_rain=True, rain=rain, return_frame=True)
     p = calibrate_by_lead(p_raw, first_lead=-hist)   # column `hist` is today (lead 0)
     p = scotland_trial.calibrate(p, p_raw, ov)   # Scottish Water's rows: Scotland's own map
-    # The live-status shadow (docs/LIVE-STATUS-SHADOW-TEST-2026-10.md): for the forecast log only, from the
-    # same site-day frame, so it costs no rain request. Nothing below reads it but log_forecast.
-    # With DIPCAST_LIVE_STATUS=1 (off by default; docs/LIVE-STATUS-BACKTEST-2026-11.md) the same figure becomes the
-    # published forecast for English overflows, and production stays wherever it cannot be computed.
-    shadow = None
-    if (log_to_store or config.LIVE_STATUS) and frame is not None:
-        try:
-            shadow = live_status.shadow_forecast(frame, ov, days, today_idx, now, p)
-        except Exception as e:  # noqa: BLE001 - a shadow must never fail the forecast
-            log.warning("live-status shadow skipped: %s", e)
     p_prod = p   # production after the lead map, before any switch: the combined shadow's comparator
     # The ensemble rain's members (docs/ENSEMBLE-RAIN-TEST-2026-11.md), and the headline switch the D4 read passed:
     # at config.ENSEMBLE_HEADLINE_LEADS each overflow's chance is the members' mean where all three have one. The
     # spot risk below is built from that switched p with the same combine_daily and missing-share rule; the members'
-    # own spot risks give the band only. The single forecast's p stays in the log (p_cal_single), and the shadows
-    # keep it as their comparator (p_prod).
+    # own spot risks give the band only. The single forecast's p stays in the log (p_cal_single), and the regional and
+    # combined shadows keep it as their comparator (p_prod). The live-status shadow falls back to the switched p (below).
     members = None
     version = model_version()
     avail_single = avail   # the single forecast's rain mask: where its p is logged as p_cal_single
@@ -534,6 +524,19 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
                 version += head_stamp()
                 out["assumptions"]["rain_ensemble"]["headline_leads"] = [int(k) for k in config.ENSEMBLE_HEADLINE_LEADS]
                 out["assumptions"]["version"] = version
+    # The live-status shadow (docs/LIVE-STATUS-SHADOW-TEST-2026-10.md): for the forecast log only, from the
+    # same site-day frame, so it costs no rain request. Nothing below reads it but log_forecast.
+    # With DIPCAST_LIVE_STATUS=1 (off by default; docs/LIVE-STATUS-BACKTEST-2026-11.md) the same figure becomes the
+    # published forecast for English overflows, and production stays wherever it cannot be computed.
+    # Its fallback is the forecast as published, so it is computed after the ensemble headline: from 7 to 14 Dec 2026
+    # it came before it, so an unknown status at leads 2 to 4 logged the single forecast, not the members' mean the
+    # page showed, and the switch would have published the single forecast there (docs/LIVE-FORECAST-2026-12.md).
+    shadow = None
+    if (log_to_store or config.LIVE_STATUS) and frame is not None:
+        try:
+            shadow = live_status.shadow_forecast(frame, ov, days, today_idx, now, p)
+        except Exception as e:  # noqa: BLE001 - a shadow must never fail the forecast
+            log.warning("live-status shadow skipped: %s", e)
     if config.LIVE_STATUS:
         p = live_status.adopted(p, shadow, ov, live_status.switch_companies())
     # The regional routing shadow (docs/REGIONAL-ROUTING-2026-11.md): regional-v1's chance from the same frame, for

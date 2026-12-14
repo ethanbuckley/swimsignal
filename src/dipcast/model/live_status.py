@@ -291,6 +291,14 @@ def switch_companies() -> tuple[str, ...]:
     return tuple(c for c in ENGLISH_NINE if c in out)
 
 
+def switch_doc() -> dict | None:
+    """What the published data says about the switch, for the pages' words (docs/LIVE-FORECAST-2026-12.md): the companies
+    whose overflows' forecasts count their polled status, or None while the switch is off, when the data says nothing
+    and every page reads as before."""
+    cos = switch_companies()
+    return {"model": "live-status-v1", "companies": list(cos)} if cos else None
+
+
 def adopted(p_cal: np.ndarray, shadow: dict | None, ov: pd.DataFrame, companies: tuple[str, ...] = ENGLISH_NINE) -> np.ndarray:
     """The published forecast with the live-status switch on (config.LIVE_STATUS): the shadow's forecast (lead k's
     candidate where the status is known, production elsewhere) for overflows of the companies it covers (the nine

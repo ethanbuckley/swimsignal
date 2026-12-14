@@ -1363,3 +1363,21 @@ test('the day picker\'s unselected days meet AA on the track', () => {
   assert.ok(ratio(hex(tok('--k-na')), track) >= 4.5, 'unselected day on the track');
   assert.ok(ratio(hex(tok('--muted')), track) < 4.5, 'muted was the failing shade');
 });
+
+// The live-status switch (docs/LIVE-FORECAST-2026-12.md): the build writes `live_status` only while DIPCAST_LIVE_STATUS
+// is on. Off, a later day's live readings say the level comes from the rain and past spills, as before; on, that these
+// readings count too where they are current, and for which companies' overflows when only some upstream are covered.
+test('a later day says the live readings count only while the switch covers the companies upstream', () => {
+  const s = spot(ALL, {upstream_summary: {overflows: 10, companies: ['Yorkshire Water', 'United Utilities']}});
+  const cover = (d, iso = SAT) => M.ledger(s, iso, d, NOW).find(r => r.key === 'cover').lines.join(' ');
+  const off = cover(data([s]));
+  assert.match(off, /Saturday's level comes from the rain forecast and each overflow's past spills\.$/);
+  const withSwitch = cos => { const d = data([s]); d.live_status = {model: 'live-status-v1', companies: cos}; return d; };
+  assert.equal(cover(withSwitch(['Northumbrian Water', 'Wessex Water'])), off, 'no company upstream is covered: as before');
+  const all = cover(withSwitch(['Yorkshire Water', 'United Utilities', 'Thames Water']));
+  assert.match(all, /each overflow's past spills and, where an overflow's readings have been current all week, these readings too\. A spill running now can raise Saturday as well as today\.$/);
+  const some = cover(withSwitch(['Yorkshire Water']));
+  assert.match(some, /and, for Yorkshire Water's overflows whose readings have been current all week, these readings too\./);
+  assert.doesNotMatch(cover(withSwitch(['Yorkshire Water']), DAYS[0]), /these readings too/, "today's readings are today's: no line about later days");
+  assert.doesNotMatch(all + some, /\bsafe\b|\bclean\b|—/);
+});
