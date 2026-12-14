@@ -247,6 +247,19 @@ portfolio's items. No Open-Meteo call was made. Owner: the Claude session "resea
 | 8 | Swimmers' own water temperatures | Idea | A visit-note field; Worker deploy is Ethan's |
 | 9 | "Muddy now" at sondes near river spots | **Built 7 Dec 2026, PR open, not merged** (sonde contract v1.1, DESIGN "River cloudiness in the conditions"): a dated line in the conditions, "Cloudier than usual for this river today (EA sensor 7.5 km upstream, 08:15)", against each sensor's own 30-day usual; turbidity-only stations included; 1 more EA request a build (measured). Under #687's rule 4 of 93 river spots get a sensor, 1 with a word today; the turbidity-only stations add none | Ethan: merge, and whether Respryn Bridge's sensor 1.3 km downstream may count (reverses #687's rule). No forecast word |
 
+## SwimSignal all year, 14 December 2026
+
+[AMBITION-APP-2026-12.md](AMBITION-APP-2026-12.md) ([#961](https://github.com/ethanbuckley/swimsignal/pull/961)) answers
+Ethan's ambition of 14 December 2026: the Lab's work in the forecasts, E. coli all year, satellite data and machine
+learning, forecasts around the clock. It lists every result by evidence status and the months a swimmer sees it, maps
+what river places, lake places and beaches show in each part of the year, and ranks fifteen steps with their evidence,
+data, cost and what waits on Ethan. It changes no verdict, window or page. Built with it:
+WINTER-SAMPLES ([#960](https://github.com/ethanbuckley/swimsignal/pull/960), its own row in the table of useful data) and the
+statement for the winter word on days 1 to 4 at river places (step 5, RIVER-WINTER-DAYS,
+[#962](https://github.com/ethanbuckley/swimsignal/pull/962), its own row beside RIVER-WINTER). Next: that read by 21 Dec
+2026; the lake winter statement by 21 Dec 2026 (step 6).
+Owner: research sessions.
+
 ## Variants with meaningful negative evidence
 
 Keep these in the searchable register; do not spend the recovery budget rerunning them unchanged. Every record in
