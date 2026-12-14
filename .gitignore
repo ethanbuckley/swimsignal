@@ -26,6 +26,8 @@ data/processed/*
 !data/processed/combined/
 # The radar shadow's 18 frozen 2025 fits from #694 and #697 (shadow_radar.py, docs/RADAR-SHADOW-2026-11.md)
 !data/processed/radar_shadow/
+# OWN-RECORD's C1 offsets, read only with DIPCAST_OWN_RECORD set (model/own_record.py, docs/OWN-RECORD-2026-12-switch.md)
+!data/processed/own_record/
 !data/processed/lead_calibration.json
 !data/processed/spill_day_ratio.json
 !data/processed/ecoli_model.json

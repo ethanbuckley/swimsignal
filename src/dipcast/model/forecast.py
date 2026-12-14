@@ -17,7 +17,7 @@ from dipcast.ingest.live import with_data_states
 from dipcast.ingest import soil
 from dipcast.ingest.rainfall import cells_for_sites, fetch_forecast, forecast_age
 from dipcast import lake_order, lake_range, rain_usual, river_usual, shadow_combined, shadow_radar, shadow_regional
-from dipcast.model import ecoli, live_status
+from dipcast.model import ecoli, live_status, own_record
 from dipcast.model.features import (
     ALL_FEATURES,
     build_site_days,
@@ -159,7 +159,7 @@ def model_version() -> str:
     from dipcast import __version__
     return (f"spill={h(MODEL_PATH)};cal={h(config.PROCESSED / 'lead_calibration.json')};"
             f"ecoli={h_ecoli()};code={__version__}+{code_commit()};rain=open-meteo-forecast"
-            + live_status_stamp())
+            + live_status_stamp() + own_record.stamp())
 
 
 def live_status_stamp() -> str:
@@ -200,7 +200,7 @@ def _model() -> SpillModel:
     spill_probabilities itself; a missing file is an error, not a quiet switch to climatology."""
     if not MODEL_PATH.exists():
         raise MissingSpillModel(f"no trained spill model at {MODEL_PATH}")
-    return SpillModel.load(MODEL_PATH)
+    return own_record.apply(SpillModel.load(MODEL_PATH))   # itself unless DIPCAST_OWN_RECORD is set
 
 
 def reload_caches() -> None:
@@ -208,6 +208,7 @@ def reload_caches() -> None:
         _overflows_uncached.cache_clear(); _model.cache_clear(); _lead_calibration.cache_clear(); ecoli.load.cache_clear()
         ecoli.load_sm.cache_clear()
         model_version.cache_clear(); code_commit.cache_clear(); live_status.clear_cache()
+        own_record.clear_cache()
         shadow_regional.clear_cache()
         shadow_combined.clear_cache()
         shadow_radar.models.cache_clear()   # not the build's radar, which prefetch set for this build

@@ -124,6 +124,12 @@ LIVE_STATUS_COMPANIES = (None if LIVE_STATUS_SETTING == "1" or not LIVE_STATUS e
 # composites for its rain cells and logs #697's frozen candidate and reference to shadow_radar_v1. Logs only; changes
 # no forecast. Off unless DIPCAST_RADAR_SHADOW=1, which Ethan sets to start it.
 RADAR_SHADOW = os.environ.get("DIPCAST_RADAR_SHADOW", "") == "1"
+# Each overflow's own spill record (model/own_record.py, docs/OWN-RECORD-2026-12.md): with this on, the spill model
+# adds the frozen C1 offsets (fitted on January to August 2026) to the overflows of the companies it covers. Off unless
+# DIPCAST_OWN_RECORD is set. "1" covers every company the read supports (own_record.SUPPORTED); a list of names covers
+# those of them it names. Ethan decides whether to set it, after Read 2's September part. Switching it on changes
+# model_version, so live scores split at that date. Rollback: delete the variable; the next build is as before.
+OWN_RECORD_SETTING = os.environ.get("DIPCAST_OWN_RECORD", "").strip()
 
 # The river line from October to April (river_usual.winter_direction, docs/RIVER-WINTER-LINE-2026-11.md): one word
 # on today's day at a listed river spot, from the river model without soil moisture. Off unless
