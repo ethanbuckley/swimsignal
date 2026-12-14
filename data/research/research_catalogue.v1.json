@@ -1509,6 +1509,13 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
+  "967": {
+   "n": 967,
+   "state": "open",
+   "branch": "claude/lake-winter-statement",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
   "960": {
    "n": 960,
    "state": "open",
@@ -4991,7 +4998,7 @@
    "verdict": "Statement only, pushed on 14 December 2026 before any of this winter's lake result was read. Lake-range-v1's 8-in-10 range and likely reading, as the builds issued them in shadow_lake_range_v1, are to be scored once against the EA's samples from 1 November 2026 to 30 April 2027 at Windermere (Rayrigg Meadow), Derwent Water (Crow Park) and Frensham: 70% to 90% inside, 60% or more at each lake, and for a word only, order above 0.15.",
    "scope": "Three lakes, the ones with a monitored overflow upstream, because the shadow table logs only those. The Serpentine and Colwick show a range made from their own level that no table logs; they are rebuilt and reported only. Prospective: no lake point holds 10 winter results in 2012 to 2026.",
    "stage": "development",
-   "stage_note": "Statement in PRNUM. Nothing read. The range stays hidden in winter on the site.",
+   "stage_note": "Statement in PR #967. Nothing read. The range stays hidden in winter on the site.",
    "next": "Check by 15 January 2027 that the shadow table holds the three lakes' rows; a logger for the own-level lakes by 31 January 2027; the single read on or after 1 June 2027, by 30 June 2027. A pass leads to the winter range behind a switch that is off, for Ethan's decision.",
    "records": [
     {
@@ -4999,7 +5006,9 @@
      "quote": "# Lake E. coli in winter: the statement"
     }
    ],
-   "prs": []
+   "prs": [
+    967
+   ]
   },
   {
    "id": "ambition-app-2026-12",
