@@ -345,3 +345,64 @@ is not relaxed: it still refuses to run with any cell missing.
 fetched. The 1,280 saved files are hashed before and after the resume and must be unchanged. No September
 spill-days, forecast or score has been computed or seen, so nothing tied to the outcome could have shaped the
 choice.
+
+## Read 2, September part, 14 December 2026: C1 passes again
+
+Scored once, as Amendment 1 states, after the resume in 1a. Output:
+[OWN-RECORD-2026-12-read2-sept.json](OWN-RECORD-2026-12-read2-sept.json). Script: `scripts/own_record/score_read2.py`
+(committed `880788e0` before the score).
+
+**Rows.** 351,690 overflow-days, the 11,723 overflows with offsets, 1 to 30 September 2026. None was dropped for
+missing rain: all 1,439 cells have every September hour. 5,100 spill-days from the EA's "2026 Year to Sept" file
+(SHA-256 `a6207715...`); 3,004 overflows spilled at least once. Spill rows by ISO week: 1,849, 1,807, 416, 267 and
+761 (weeks 36 to 40). Production's layer 1 expected 9,342 spill-days against 5,100 seen. The lead-0 map takes its
+mean chance to 2.51% against 1.45% observed, so the current forecast ran high this month.
+
+**Pooled.**
+
+| Arm | Brier change against current | Interval | |
+|---|---|---|---|
+| current (layer 1, lead-0 map) | Brier 0.01300 | | |
+| **C1, own record** | −0.00033 (−2.6%) | −0.00055 to −0.00016 | shown better |
+| C2, with neighbours | −0.00028 (−2.1%) | −0.00048 to −0.00013 | shown better |
+| R_company, company level alone | +0.00287 (+22.1%) | +0.00160 to +0.00431 | worse |
+| R_pooled, layer 2's own rule | +0.00070 (+5.4%) | +0.00027 to +0.00122 | worse |
+
+**By company, C1.** No company is clearly worse, and every point estimate is below zero.
+
+| Company | Spill rows | C1 change | Shown better alone |
+|---|---|---|---|
+| Anglian | 348 | −0.1% | no |
+| Northumbrian | 840 | −1.7% | yes |
+| Severn Trent | 1,047 | −2.8% | yes |
+| South West | 1,077 | −4.4% | yes |
+| Southern | 363 | −1.3% | yes (upper end −0.000005) |
+| Thames | 91 | −2.3% | no |
+| Wessex | 142 | −1.7% | no |
+| Yorkshire | 1,192 | −2.7% | yes |
+
+Every company has at least 50 spill rows, Thames the fewest (91), so all eight count for condition B.
+
+**Verdict: C1 passes** (A: interval wholly below zero; B: no company clearly worse; 5,100 spill rows). C2 also
+passes, but C1 decides, as stated.
+
+**Against Read 1.** Read 1 (live poll labels, 29 September to 12 December, forecast rain, leads 0 to 4) gave C1
+−1.1%. This read (EA labels, September, archive rain, lead 0) gives −2.6%. The two use different labels, months
+and rain, and both pass. Severn Trent, Southern and Yorkshire were shown better on their own in both, which is the
+set the switch covers (#957). Northumbrian and South West were shown better here but not in Read 1, where
+Northumbrian's point estimate was +0.27%. Both reads find layer 2's own rule and the company level alone worse than
+current, so the gain comes from the overflow's spread around its company, not from moving the company's level.
+
+**Limits.** Five ISO weeks, two of them partial, and 72% of spill rows in the first two weeks. Lead 0 with archive
+rain, which is closer to the fit's rain than a forecast is, so this read says how well the offsets match the
+overflows, not how much an issued forecast gains. Read 1 is the evidence for issued forecasts. One month of one year.
+
+**Checks.** The offsets, `spill_model.pkl`, `lead_calibration.json`, the Sept zip and the annual returns matched their
+stated SHA-256 before the run. Layer 2 changes nothing on these rows (largest change 1e-16: production has offsets for
+United Utilities only). The shared caches' and model files' fingerprints were the same before the fetch and after the
+score. The 1,280 cells saved before the last resume hashed the same after it.
+
+**What follows.** This is the evidence the switch was waiting for. Switching C1 on for Severn Trent, Southern and
+Yorkshire is Ethan's call ([switch note](OWN-RECORD-2026-12-switch.md)). Widening it to Northumbrian or South West
+would need a code change, and I'd wait for October to December from the full-year file first, since they pass in
+only one of the two reads.
