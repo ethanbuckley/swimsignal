@@ -7309,3 +7309,78 @@ car parks now carry their `capacity:disabled`, which the morning cut did not kee
 
 Not checked: Safari, a screen reader, a full build of all 906 water pages (the tile code is unchanged and tested).
 
+
+## River pages, a draft (14 December 2026)
+
+Ethan asked on 14 December for the next large piece of work. Pages for every inland swim spot came first, but
+OpenStreetMap holds only about 181 natural-water swim places in Great Britain, about 50 of them in England away from
+the listed places, so on "Yes, river pages" this was built instead: one page per river, from its top to where it
+ends. Twenty rivers that have listed places were built as samples (22 pages: two Avons and two Wyes). Nothing is
+published: the pages are not in the build, the sitemap or any link. Whether they go live is Ethan's call.
+
+What a page holds, at `river/<slug>/`, written by `scripts/make_river_pages.py` with `src/dipcast/river_pages.py`:
+
+- **Four tiles, each a figure** (**already decided**: "every tile leads with a figure", 9 December; the tile itself is
+  water.html's, "A beach's page as tiles", 11 December). Spilling now; spilled in the last 48 hours; storm overflows
+  (on the river itself and up the streams that feed it); no current reading.
+- **Down the river** (**new**). The river drawn as one line from the top down, to scale in km: listed places on the
+  right with today's level word, overflows that spilled on the left, small dots for the rest, the named streams with
+  at least 15 km of network above them, and the brick band where spill water may be now. A phone gets a second
+  drawing with the line at the left and every label to its right, because the wide one scaled to 375 px had 6 px text.
+  A label goes only where there is room within two slots of its point; the list below names every spill.
+- **Overflows that spilled in the last 48 hours** (**new**), discharging first, each with when it stopped, where it is
+  (on the river, or on a stream and how far up), its company, and where its water may be. Ten show; the rest fold.
+- **Places on the river**, each with its level for the days the forecast covers (**already decided**: a level word
+  carries "risk"; "low risk is the forecast for sewage pollution, not a safety check").
+
+How a river is found (**new**, all in `river_pages.py`):
+
+- **The network's own river.** Links carrying the same name that touch, from a listed place's nearest link of that
+  name within 1.5 km. A reach named otherwise for up to 6 km (a pool, "Tough Bank Deep" on the Wharfe; a cut) is
+  bridged when the name starts again. The main stem runs from the mouth up, taking at each fork the arm with the most
+  network above it. A river of the same name elsewhere is never joined in.
+- **Welsh names.** OS Open Rivers names the Wye and the Severn in Welsh first ("Afon Gwy", "Afon Hafren") with the
+  English as the alternative. The English name is used and the Welsh shown in the dateline.
+- **Side channels.** A braided river carries its name on a parallel channel too (the Hampshire Avon at Fordingbridge).
+  A group whose places all lie within 1.5 km of a longer group's main stem is that river.
+- **Two rivers, one name.** The samples use a hand list (Hampshire and Bristol Avon, Derbyshire Wye). All rivers
+  would need a rule, for instance the county of the river's end from OS Open Names. Not built.
+- **The end.** "Meets the River Ouse" when the next water also comes in from above; "Then Woolwich Reach" when the
+  channel only takes another name; "Reaches the sea" at a sea outlet or a tidal end with no name below.
+
+Which overflows, and what they show:
+
+- **On the river and up its streams within 60 km** (**already decided**: `config.MAX_UPSTREAM_KM`, the distance a
+  place's forecast traces). Each overflow from the build's own table (its link and place on it, network
+  `b5724303`) is walked down the network; it counts if its water reaches the main stem within 60 km.
+- **Live state as an overflow's page reads it** (**already decided**: `overflow_record.live_said`). Discharging only
+  when the feed is live and says so. Offline, out-of-date and no-feed overflows are counted under "No current
+  reading", never as quiet (**already decided**: missing data is not a negative).
+- **Where spill water may be** (**already decided**: the spill map's arithmetic and words, docs/PLUME-MAP-2026-10.md).
+  0.2 m/s and a 72-hour T90, "A model estimate of where water from reported spills may be, not a measurement of
+  pollution." The colours are the map's: brick for discharging, grey for quiet, a dashed ring for no reading. A
+  stopped spill is a brick ring (**new**).
+
+Not the same as "A river from the top down" (8 December), which is a tile on a place's page listing the river's other
+places below it. That stays as it is.
+
+**The samples**, from the live build of 23:11 UTC on 13 December: 3,628 overflow entries across the 22 pages (an
+overflow on two rivers counts on both), 13 discharging, 220 stopped within 48 hours, 208 with no current reading.
+The Ribble had 95 stopped within 48 hours, after rain on the evening of 12 December. United Utilities' end times
+spread over Saturday evening, no more than 8 at any one minute, so the figure is the feed's and not a default time.
+The Wye has 56 of 96 with no reading: Dŵr Cymru's overflows are not in a live feed.
+
+**Checked.** On the Wharfe page, every overflow whose receiving water the companies name as the Wharfe and that
+spilled in the last 48 hours is listed (7 of 7); the page lists 2 more, Draughton and Beamsley, which reach the Wharfe
+by Ings Beck and Kex Beck. The network and overflow table were read from a scratch `DIPCAST_ROOT`; their SHA-256
+fingerprints were the same before and after. Seen at 1440 and 375 px in Chrome.
+
+**Not done.**
+
+- Only each overflow's latest spill is drawn. The spill map replays every spill of the last 48 hours; an overflow that
+  spilled twice shows its last.
+- Water still on a stream shows on the stem only once it reaches it; the list says "may reach the river in about 3
+  hours".
+- No forecast between places. The five days are the listed places' own. The tap-any-river forecast (anypoint.js) could
+  give points between them; not used here.
+- Not in `build_site`, the sitemap or any link; no structured data; Safari and a screen reader not tried.
