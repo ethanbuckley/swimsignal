@@ -1432,6 +1432,13 @@
    "branch_exists": true,
    "date": "2026-12-11"
   },
+  "947": {
+   "n": 947,
+   "state": "open",
+   "branch": "claude/spill-map-test-3c132d",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
   "951": {
    "n": 951,
    "state": "open",
@@ -4815,6 +4822,30 @@
    ],
    "prs": [
     951
+   ]
+  },
+  {
+   "id": "spill-map-check",
+   "title": "Spill map travel speed against EA turbidity sondes",
+   "section": "data",
+   "topics": [
+    "sensors",
+    "transport",
+    "rivers"
+   ],
+   "verdict": "Development, read once on 14 Dec 2026. In dry spells (flat gauged flow), turbidity sondes below an overflow rose after a single-source spill start more often than by chance: 0.230 against 0.124, difference 0.106 (95% interval 0.007 to 0.217), 17 rises at 11 sondes on 9 rivers. That is under the stated minimum of 20 rises, so whether 0.2 m/s is within a factor of two (median lag 0.76 of the model's, 0.30 to 1.10) and whether a speed from gauged flow does better (+0.05, -0.14 to +0.19 in mean absolute log error) were not read. Too few.",
+   "scope": "Travel time from overflow to sonde on small rivers, dry spells only, EA 2024-25 and poll history Sep to Dec 2026. Turbidity is a proxy, not E. coli; T90 is not tested. In dry spells the flow speed sits near 0.2 m/s, so this design can hardly separate the two. Changes no transport setting, forecast or page.",
+   "stage": "waiting",
+   "stage_note": "Waits on more dry events: 17 rises against a minimum of 20. 145 of 300 EA requests used.",
+   "next": "Re-import the EA 2026 January-August start/stop file and run the same rules on it as a stated extension; then the same rules on the poll history to 31 May 2027 (at most 150 EA requests). A speed change needs a pass and Ethan's word.",
+   "records": [
+    {
+     "doc": "docs/SPILL-MAP-CHECK-2026-12.md",
+     "quote": "**Verdict under section 8: spill water shows up above chance in dry spells, narrowly."
+    }
+   ],
+   "prs": [
+    947
    ]
   }
  ],
