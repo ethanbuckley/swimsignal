@@ -276,3 +276,50 @@ Read 2's first part. October to December follow with the full-year file.
 
 **For option B and A8.** Both are still open. Neither is changed. A8's extended read (due on or after 9 Dec) has not
 been run; R_pooled's result here is not a substitute for it.
+
+---
+
+## Amendment 1, 14 December 2026: September 2026 is Read 2's first part
+
+Ethan approved this on 14 Dec ("Yes, do both", relayed by the session that started this one). Written and pushed
+**before** the EA's "2026 Year to Sept" zip was downloaded, before any September rain was fetched, and before any
+September score. It changes nothing above the line and nothing in Read 1. Read 2 as stated stays the rule; this names
+its first part and fixes the details Read 2 left open.
+
+**Rows.** The 11,723 overflows in the frozen offsets file, each with its 2025 annual return covariates as in the fit.
+UTC days **1 to 30 September 2026**. A row with no rain for the day is dropped and counted.
+
+**Labels.** The EA's "2026 Year to Sept Start-Stop Data.zip" (listed 20 Nov 2026), imported by
+`scripts/import_ea_events.py` in scratch; its SHA-256 is recorded with the result. Every event in it goes through
+`features.spill_days`, and only the September days are kept. A day with no event is a 0, as in the fit.
+
+**Rain.** The Open-Meteo archive with no model named, the same source and settings as the fitting rows
+(`archive_<cell>_2026a` from `fetch_rain_nine.py`, and the shared cache's `archive_<cell>_2026` files). Read 2's
+wording said "ERA5-Land", which is what the code comments call that rain; `ERA5-LAND-BULK-RAIN-2026-11.md` found the
+archive default is most likely not ERA5-Land from 2017. The Copernicus ERA5-Land file for September 2026 on this Mac
+(`~/dipcast-scratch/era5land/raw/2026/era5land_tp_2026-09.nc`) is **not** used: the offsets' e was computed on the
+archive default, and that record's rule is never to fit on one source and test on the other.
+- September is fetched for all 1,439 cells into a scratch folder, never into `data/cache`: 144 requests of up to 10
+  cells, 1 to 30 September, `precipitation` only. Weight by `rainfall.call_weight` (at least 1 a location): 1,439
+  calls, from this Mac, not from the build's runners. One request every 20 seconds (about 48 minutes, about 1,800
+  calls an hour against Open-Meteo's free 5,000 an hour and 10,000 a day). The first HTTP 429 or other error stops the
+  fetch, with no retry. Every request is logged.
+- August (the 7-day and 30-day windows) comes from the same files the fit read.
+
+**Forecasts.** Lead 0 only. **Current** is production's `predict` (layer 1 alone at these companies) through the
+lead-0 map of `lead_calibration.json` (SHA-256 `734202bc…`). Each arm adds its frozen offset on the log-odds scale
+before the same map. Arms: C1, C2, R_company, R_pooled, as in Read 1.
+
+**Score, conditions, interval.** As stated: Brier; A, C1 shown better than current pooled over the eight companies
+(interval wholly below 0); B, no company with at least 50 spill rows clearly worse (interval wholly above 0, or Brier
+more than 1% above current's); at least 1,000 spill rows pooled; two-way bootstrap over overflows and ISO weeks,
+2,000 draws, seed 20261214. **C1 decides**, C2 gets its own line.
+
+**Expected, stated now (not a condition).** September spans five ISO weeks (36 to 40, two of them partial), so the
+interval will be wide and a "not shown better" is likely even if the effect is real. September is drier than the
+fitting winter, and the offsets were fitted on the EA's own record, so this read is the closest match of labels to
+fit that is possible.
+
+**What follows.** Passes: evidence for switching C1 on at the companies with no clear loss, which stays Ethan's call.
+Not shown better or a company clearly worse: no switch now; October to December from the full-year file decide.
+Either way the switch stays off until Ethan decides.
