@@ -1,0 +1,150 @@
+# ML-COMBINED: one gradient-boosted model on every cached signal, scored once on held-out years
+
+Written 14 December 2026 at 21:15 UTC, against main `3a180a93`, before any model in this record was fitted.
+**Nothing below the line "Dev results" existed when this was first pushed.** No held-out outcome has been read by this
+work, and no figure has been computed against one.
+
+Nothing on the site changes, whatever the result. No issued forecast, frozen file, active window or the 2027 primary
+evaluation is touched. This is step 12 of the [year-round plan](AMBITION-APP-2026-12.md) extended to E. coli: the
+machine learning queued there is all spill-model work (combined, regional, radar, duration), so this duplicates none
+of it.
+
+## The question
+
+Does one machine-learning model that combines every signal cached at issue time give a better chance of an E. coli
+result over 900 than the forecast the site issues now, on years neither was fitted on?
+
+## Target, rows and why
+
+- **Target:** the chance that an Environment Agency bathing-water sample's E. coli count is over 900 cfu per 100 ml
+  (the bench's `over`). It is the line production's E. coli chance is about, so the two can be scored on the same
+  rows with the same rule.
+- **Not the log count.** Production gives a chance, not a count. The within-site order of the log count (`rho_site`)
+  is reported, deciding nothing.
+- **Rows:** the [backtest bench](BACKTEST-BENCH-2026-11.md) (#700). Fit on the seen rows (2,153 samples at 38 inland
+  bathing waters, May to September 2023-26, the years production was fitted on). Score once on the held-out rows
+  (2,395 samples, 2012-22), with `bench.py final`, which appends the read to the bench's ledger.
+- **Not beaches.** The site issues no E. coli figure at beaches, so there is no current forecast to beat there, and
+  the bench holds no beach rows.
+- **Power, stated now.** 53 held-out results are over 900, 41 of them at lakes. 2,335 of the 2,395 held-out rows
+  (97.5%) are at lakes; rivers are 60 rows at 2 sites. In the seen rows, lakes have 20 results over 900 in 1,210, and
+  rivers 199 in 943. So this read is, in effect, a read at lakes, and the model learns most of what it knows about rain
+  and overflows from rivers. Rivers cannot be judged here. A small real gain may not show.
+
+## What was known when this was written
+
+- The bench's records, and the published summaries of its two earlier reads (lake-range-v1 orders a lake's days better
+  than production; its chance over 900 is no better). Every record this one cites.
+- From the seen rows (development data): summary statistics of the input columns, and the count over 900 by season
+  and water type (above).
+- From the held-out file: only input columns (`bw_id`, `name`, `kind`, `lat`, `lon`, `sample_time`, `season`,
+  `undertaker`), read to count rain cells and satellite coverage. No outcome column was read.
+
+## Features, issue time only
+
+Every feature is either in the bench row already or computed from data stamped before the sample. A test
+(`tests/test_ml_combined.py`) checks that rain after a window's end, outcome columns and post-season columns cannot
+change a prediction.
+
+| Group | Feature | Source | Live at issue time? |
+|---|---|---|---|
+| P, production's inputs | `lrain48`, `lrain24`: log of rain in the 48 and 24 hours to the sample hour | Bench row (Open-Meteo archive, `best_match`) | Yes, as production reads it |
+| P | `logit_risk`: modelled spill exposure from every upstream overflow | Bench row (spill model, lead-0 calibration, transport) | Yes |
+| P | `lake`, `doy_sin`, `doy_cos` | Bench row | Yes |
+| P | `sm`: soil moisture at 00:00 UTC of the sample day, river rows only (missing at lakes) | Bench row (Previous Runs, `ecmwf_ifs`) | Yes |
+| S, the site | Site's share of results over 900, shrunk toward the pooled share (m = 10) | Training rows only | Yes (from 2023-26 samples) |
+| S | Site's mean log10 count, shrunk toward the pooled mean (m = 10) | Training rows only | Yes |
+| S | `log1p` of the number of monitored overflows upstream | Bench row | Yes |
+| L, last sample | `prev_over_3d`: the site's previous sample that season, at least 3 days before, was over 900 (missing when none) | Bench row | Yes, if the lab reports within 3 days (not checked; BENCH RC0) |
+| W, wet weeks | ERA5-Land rain over the 7 and the 30 whole days ending 7 days before the sample day (days D−13 to D−7, D−36 to D−7), `log1p` mm, missing below 90% of hours | Bulk ERA5-Land files (Copernicus CDS, #702), one source for every year | Yes: ERA5-Land-T runs about 5 days behind (#702 record), so the window ends a day inside that |
+
+Inside `fit`, each training row's site figures leave out its own season, so the model learns how far to trust a site
+figure that did not include the row. At prediction the site figures come from every training row. A site with no
+training rows gets the pooled figures.
+
+Why the wet weeks lag: a window ending at the sample would need ERA5-Land for the last 5 days, which does not exist at
+issue time, and filling it from another source would give the live model inputs it was not fitted on. The 48 hours
+before the sample are production's `best_match` rain. The days between (about D−6 to D−3) are in neither.
+
+**Not in the model, and why.**
+
+| Signal | Why not |
+|---|---|
+| Live spill status, recorded spill events upstream | No held-out year (2012-22) has either: status is polled from 2025, event files start in 2024 (2020 at two companies). A model using them cannot be tested on these rows. They are named for a later shadow variant |
+| River flow and level | No gauge history is cached at the bench's sites |
+| Water and air temperature | No cached source covers 2012-19 at these sites (the ERA5-Land weather on disk is April to September 2020-26 in one box). The season terms carry the seasonal part |
+| Tide and coast | No beach rows |
+| Satellite (Sentinel-2 NDCI) | 18 of the 38 sites have a series, May to September 2020-21 and 2023-26, none in 2022, none before 2020. A model using it cannot be tested on most held-out years. A development check at those 18 sites may be reported, deciding nothing |
+| Forecast rain | The bench's rain is archive rain to the sample hour (a lead-0 hindcast). Leads 1 to 4 are not measured |
+| `classification`, `discountable`, `abnormal_weather` | Set after the season or at the sample, not at issue. Excluded; the test checks it |
+
+## The model
+
+scikit-learn 1.9.1 (installed in the project's venv; LightGBM and XGBoost are not), `HistGradientBoostingClassifier`,
+log loss, learning rate 0.05, L2 penalty 1.0, 64 bins, no early stopping, seed 20261214. Missing values go down
+whichever branch fits better, which is how a lake's missing `sm` is handled. Kept small on purpose: 2,153 training rows.
+
+**Tuned on the seen rows only**, by leaving one season out (2023 to 2026), pooled Brier score for over 900:
+
+- grid: tree depth 2 or 3; 100 or 250 trees; at least 30 or 80 rows a leaf; monotone constraints on or off (when on,
+  the chance can only rise with `lrain48`, `lrain24`, `logit_risk`, both site figures, `prev_over_3d`, both wet weeks
+  and `sm`). 16 settings, all with every group.
+- choose the lowest pooled Brier; settings within 0.0001 of it count as tied, and the smallest wins (depth, then trees,
+  then leaf size larger).
+- then the groups: with that setting, drop whichever of S, L and W lowers the dev Brier most when dropped, if any does;
+  repeat until none does. P always stays.
+- `bench.py dev` is then run once on the frozen candidate for the record.
+
+Every dev run is written to `docs/ml-combined/dev.json` by `scripts/ml_combined/dev_tune.py`, which never opens the
+held-out file.
+
+## The read
+
+After tuning, the candidate (`scripts/backtest_bench/candidates/ml_combined_v1.py`, self-contained) is committed with
+its SHA-256 in a dated amendment below, pushed, and then read once:
+
+```bash
+python scripts/backtest_bench/bench.py final --candidate scripts/backtest_bench/candidates/ml_combined_v1.py \
+  --statement docs/ML-COMBINED-2026-12.md
+```
+
+This would be the third read of the bench's held-out rows (ledger lines 1 and 2: lake-range candidates). Nothing about
+this candidate was chosen after seeing a held-out result; the earlier reads' published summaries were known.
+
+## Metric and pass rule, fixed now
+
+- **Primary:** Brier score for over 900 on all 2,395 held-out rows, candidate minus `production_deployed` (the E. coli
+  models as deployed: `ecoli_model.json` `7daf7c8e…`, `ecoli_model_sm.json` `34d1a7aa…`, the hashes the bench froze).
+- **Pass:** the 95% interval from resampling water bodies within seasons (the bench's `ci95_season`, 2,000 draws, seed
+  20261115) lies wholly below zero. Water-body seasons decide because there are only 9 water bodies; the water-body
+  interval (`ci95`) is reported beside it and decides nothing.
+- **Scope of a pass:** bathing-water lakes at lead 0, since 97.5% of the rows are lakes. Rivers untested.
+- **Reported, deciding nothing:** the same difference at lakes, in seasons to 2016 and from 2017 (the archive rain's
+  source most likely changes at 2017), and on rows never read before; within-site AUC and `rho_site` against
+  production; the Brier difference from production refitted, the month rate and the site's own rate (whether the
+  model adds more than the site's own record); the relative change in Brier.
+- An interval that includes zero is not evidence that the two are equal.
+
+## What each outcome leads to
+
+- **Pass.** A shadow log: the model frozen and versioned, its inputs as they stood at issue time on each build,
+  production's figure logged beside it on the same issues, a fallback to production when an input is missing, its own
+  file, nothing shown to swimmers. Then a proposal for how it could reach a page behind a switch, off.
+- **Interval includes zero.** No shadow on this evidence. A diagnosis of where it gained and lost: by water type,
+  season, company and water body. The next candidate is named from it. The default, unless the diagnosis points
+  elsewhere: the same form refitted on ERA5-Land river rows and read once on RIVER-UNSEEN's 6,322 river samples
+  (2012-22, 59 points), where there are enough results over 900 to judge rivers.
+- **Interval wholly above zero (worse).** The same diagnosis; this form is not taken further at lakes.
+
+## Isolation
+
+Own worktree; scratch `DIPCAST_ROOT`, `DIPCAST_STATE` and output in `~/dipcast-scratch/ml-combined/`. The bench rows,
+the ERA5-Land files and the production model files are only read. Their SHA-256 (bench rows, the ERA5-Land files the
+model opens, the model files) and the main checkout's `data/raw`, `data/processed` and `data/cache` (path, size and
+modified time of every file) are fingerprinted before and after the runs. No download: every input is on disk.
+
+---
+
+## Dev results
+
+(Added after tuning, before the read.)
