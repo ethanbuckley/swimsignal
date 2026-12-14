@@ -77,7 +77,8 @@ def test_at_the_update_the_slider_draws_what_the_static_page_draws():
     d = rp.play_data(joins, places, s, NOW)
     want = sorted((w["from_km"], w["to_km"]) for w in rp.spill_water(joins, s, NOW) if w["from_km"] is not None)
     got = sorted((w["from_km"], w["to_km"]) for w in rp.play_water(d, 0) if w["from_km"] is not None)
-    assert got == pytest.approx(want, abs=1e-6)
+    assert len(got) == len(want)
+    assert [x for g in got for x in g] == pytest.approx([x for w in want for x in w], abs=1e-6)
 
 
 # --------------------------------------------------------------------------- the timing maths
@@ -288,8 +289,12 @@ def test_the_script_says_and_draws_what_the_build_does_at_every_step():
     assert {k: got["range"][k] for k in r} == r and got["range"]["step"] == 900 and got["clock"] == rp.play_clock(d["gen"], True)
     for t, g in zip(ts, got["out"]):
         assert g["words"] == rp.play_words(d, t), t
-        assert g["places"] == pytest.approx(rp.play_places(d, t)), t
+        want = rp.play_places(d, t)
+        assert [x["state"] for x in g["places"]] == [x["state"] for x in want], t
+        assert [x["eta"] for x in g["places"]] == [pytest.approx(x["eta"]) if x["eta"] is not None else None for x in want], t
         want = rp.play_water(d, t)
         assert len(g["water"]) == len(want), t
-        for a, b in zip(g["water"], want):
-            assert a == pytest.approx(b, abs=1e-9), t
+        for a, b in zip(g["water"], want):   # pytest.approx takes no nested or non-numeric values: compare key by key
+            assert {k: a[k] for k in ("o", "sure", "stream")} == {k: b[k] for k in ("o", "sure", "stream")}, t
+            for k in ("age_h", "from_km", "to_km"):
+                assert (a[k] is None) == (b[k] is None) and (a[k] is None or a[k] == pytest.approx(b[k], abs=1e-9)), (t, k)

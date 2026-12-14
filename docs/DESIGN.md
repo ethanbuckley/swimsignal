@@ -7900,6 +7900,29 @@ none carried the swim (a journal made to post its note fails this). With the pat
 site tests and `tests/test_action_counts.py` pass. **Not checked:** a phone's share sheet for the spreadsheet; Excel or
 Numbers opening the file (only its bytes were read); the deployed Worker taking `keptswim` (not deployed).
 
+## Regional routing at Northumbrian and Wessex, built switched off (14 December 2026)
+
+Record: `docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md` (2022, unseen: regional-v1 passed at both companies, leads 1 and
+2) and `docs/REGIONAL-ROUTING-2026-11.md` (the live shadow, its monitoring). Ethan chose this candidate on 14 December
+2026 ("go with all your recommendations", relayed). **Off unless the repository variable `DIPCAST_REGIONAL_ROUTING` is
+1. Not decided: switching it on, which waits for the shadow's read on or after 26 December 2026 (Ethan).** Rollback:
+delete the variable.
+
+- **The spill chance** (**new**, numbers only): with the switch on, Northumbrian Water's and Wessex Water's overflows
+  take regional-v1's chance at leads 0 to 2 (`config.REGIONAL_ROUTING_LEADS`), production's elsewhere. Leads 3 and 4
+  keep production because the first shadow read found the routed chance, which has no lead map, running above
+  production there. A spot's day 3 and day 4 levels can still move a little, as water from a day-2 spill can take up
+  to two days to arrive. Where the live-status switch already uses an overflow's own readings, that overflow keeps
+  them.
+- **No level word, colour or sentence changes** (**already decided**: the level's words and cuts, "The level" and
+  the redesign's ledger). A swimmer sees the same page with different numbers.
+- **The method page** (**new**): one paragraph after the spill model's inputs, only while the switch is on
+  (`build_site.with_regional_routing`, marker `REGIONAL_ROUTING`, the live-status paragraph's pattern). It names the
+  two companies and the days, says the second version is fitted on all nine companies' 2024-25 spills, and links the
+  2022 test and the live comparison. No "safe".
+- **The data and the classic page** (**not changed**): nothing new in `spots.json`; the model stamp gains
+  `;route=regional-v1:Northumbrian+Wessex:0-2`, so live scores split where it starts.
+
 ## Spill water down the river, hour by hour (14 December 2026)
 
 Part of the high-end, year-round app Ethan asked for on 14 December: on a river's page, the spills of the last 48
