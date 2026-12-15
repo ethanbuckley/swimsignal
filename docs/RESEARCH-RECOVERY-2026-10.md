@@ -279,6 +279,17 @@ statement for the winter word on days 1 to 4 at river places (step 5, RIVER-WINT
 switch that is off; the lake winter statement (step 6) and the beach winter statement (step 9).
 Owner: research sessions.
 
+## River twin prototype, 15 December 2026
+
+RIVER-TWIN: one river (the Wharfe above Tadcaster) as a working model on a 72-hour-back, 5-day-ahead slider, in
+`prototypes/river-twin/` (README there; not built into the site). Records and model output are drawn apart; the
+pollution spread layer is unvalidated and off by default, because the neighbour test (#1012) found no evidence that
+upstream results predict downstream ones. Level model: two linear stores plus a per-lead error correction, 51-member
+ensemble band. Development evidence only (10 held-back days, scored with analysed rain, which flatters longer leads):
+beat "the level stays as it is" at 10 of 10 gauges from 24 hours, 6 of 10 at 3 hours. No verdict, window or page
+changed. Next: score it with archived forecast rain (Open-Meteo previous runs) against the frozen RIVER-LEVEL-AHEAD
+model on the same gauges; give the spread layer its own test before it can mean anything. Owner: research sessions.
+
 ## Variants with meaningful negative evidence
 
 Keep these in the searchable register; do not spend the recovery budget rerunning them unchanged. Every record in
