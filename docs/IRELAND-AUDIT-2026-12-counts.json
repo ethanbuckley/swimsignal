@@ -1,0 +1,360 @@
+{
+ "source": "data/research/sample_history_ireland.v1.json",
+ "source_fetched_at": "2026-11-13T15:21:26+00:00",
+ "columns_read": [
+  "date"
+ ],
+ "waters": 243,
+ "waters_with_samples": 240,
+ "designated": 154,
+ "not_designated": 89,
+ "kinds": {
+  "coast": 217,
+  "estuary": 6,
+  "lake": 19,
+  "river": 1
+ },
+ "river_basin_districts": {
+  "Eastern": 28,
+  "Neagh Bann": 4,
+  "North Western": 22,
+  "Shannon": 25,
+  "South Eastern": 15,
+  "South Western": 27,
+  "Western": 38,
+  "no EPA district code": 84
+ },
+ "counties": 17,
+ "samples": {
+  "in_season": 25895,
+  "out_of_season": 1034
+ },
+ "samples_by_year": {
+  "2014": {
+   "in": 1677
+  },
+  "2015": {
+   "in": 1691
+  },
+  "2016": {
+   "in": 1867,
+   "out": 18
+  },
+  "2017": {
+   "in": 1973,
+   "out": 14
+  },
+  "2018": {
+   "in": 1960,
+   "out": 13
+  },
+  "2019": {
+   "in": 2008,
+   "out": 17
+  },
+  "2020": {
+   "in": 2024,
+   "out": 9
+  },
+  "2021": {
+   "in": 2040,
+   "out": 75
+  },
+  "2022": {
+   "in": 2098,
+   "out": 177
+  },
+  "2023": {
+   "in": 2086,
+   "out": 165
+  },
+  "2024": {
+   "in": 2083,
+   "out": 186
+  },
+  "2025": {
+   "in": 2159,
+   "out": 196
+  },
+  "2026": {
+   "in": 2229,
+   "out": 164
+  }
+ },
+ "waters_by_first_sample_year": {
+  "2014": 175,
+  "2015": 6,
+  "2016": 11,
+  "2017": 9,
+  "2018": 5,
+  "2019": 4,
+  "2020": 4,
+  "2021": 2,
+  "2022": 8,
+  "2023": 2,
+  "2024": 4,
+  "2025": 2,
+  "2026": 8
+ },
+ "in_season_per_water_year": {
+  "water_years": 2737,
+  "median": 9,
+  "p10": 5,
+  "p90": 15
+ },
+ "in_season_gap_days": {
+  "median": 12.0,
+  "pairs": 23158,
+  "under_7_days": 2835,
+  "share_under_7_days": 0.122
+ },
+ "inland": [
+  {
+   "id": "IESHBWL27_72_0100",
+   "name": "Ballyallia Lake, Ennis",
+   "county": "Clare",
+   "kind": "lake",
+   "designated": true,
+   "hydrometric_area": 27,
+   "samples": 130,
+   "first": "2014-05-26",
+   "last": "2026-09-01",
+   "since_2023": 40
+  },
+  {
+   "id": "IESHBWL25_191a_0300",
+   "name": "Ballycuggeran",
+   "county": "Clare",
+   "kind": "lake",
+   "designated": true,
+   "hydrometric_area": 25,
+   "samples": 130,
+   "first": "2014-05-26",
+   "last": "2026-09-01",
+   "since_2023": 40
+  },
+  {
+   "id": "IESHBWL25_191a_0100",
+   "name": "Bathing Place at Portumna",
+   "county": "Galway",
+   "kind": "lake",
+   "designated": true,
+   "hydrometric_area": 25,
+   "samples": 92,
+   "first": "2014-05-26",
+   "last": "2026-09-14",
+   "since_2023": 32
+  },
+  {
+   "id": "BPNBF240000060001",
+   "name": "Creevy Lake",
+   "county": "Monaghan",
+   "kind": "lake",
+   "designated": false,
+   "hydrometric_area": null,
+   "samples": 22,
+   "first": "2022-06-23",
+   "last": "2026-09-07",
+   "since_2023": 18
+  },
+  {
+   "id": "IESHBWL25_191a_0190",
+   "name": "Dromineer Beach",
+   "county": "Tipperary",
+   "kind": "lake",
+   "designated": true,
+   "hydrometric_area": 25,
+   "samples": 23,
+   "first": "2024-05-22",
+   "last": "2026-09-14",
+   "since_2023": 23
+  },
+  {
+   "id": "BPNBF240000070001",
+   "name": "Emy Lough",
+   "county": "Monaghan",
+   "kind": "lake",
+   "designated": false,
+   "hydrometric_area": null,
+   "samples": 22,
+   "first": "2022-06-23",
+   "last": "2026-09-07",
+   "since_2023": 18
+  },
+  {
+   "id": "BPNBF240000090001",
+   "name": "Gortnawinney Lake",
+   "county": "Monaghan",
+   "kind": "lake",
+   "designated": false,
+   "hydrometric_area": null,
+   "samples": 22,
+   "first": "2022-06-23",
+   "last": "2026-09-07",
+   "since_2023": 18
+  },
+  {
+   "id": "BPNBF240000050001",
+   "name": "Greaghlone Lake",
+   "county": "Monaghan",
+   "kind": "lake",
+   "designated": false,
+   "hydrometric_area": null,
+   "samples": 21,
+   "first": "2022-06-23",
+   "last": "2026-09-07",
+   "since_2023": 17
+  },
+  {
+   "id": "BPNBF240000040001",
+   "name": "Halton's River (Dromore Lake System)",
+   "county": "Monaghan",
+   "kind": "river",
+   "designated": false,
+   "hydrometric_area": null,
+   "samples": 20,
+   "first": "2022-06-23",
+   "last": "2026-09-07",
+   "since_2023": 16
+  },
+  {
+   "id": "BPNBF240000020001",
+   "name": "Hollywood Lake",
+   "county": "Monaghan",
+   "kind": "lake",
+   "designated": false,
+   "hydrometric_area": null,
+   "samples": 20,
+   "first": "2022-06-23",
+   "last": "2026-09-07",
+   "since_2023": 16
+  },
+  {
+   "id": "IESHBWL26_624_0100",
+   "name": "Keeldra Lough",
+   "county": "Leitrim",
+   "kind": "lake",
+   "designated": true,
+   "hydrometric_area": 26,
+   "samples": 119,
+   "first": "2014-05-27",
+   "last": "2026-09-07",
+   "since_2023": 38
+  },
+  {
+   "id": "IESHBWL25_188_0100",
+   "name": "Lilliput, Lough Ennell",
+   "county": "Westmeath",
+   "kind": "lake",
+   "designated": true,
+   "hydrometric_area": 25,
+   "samples": 185,
+   "first": "2014-05-26",
+   "last": "2026-10-01",
+   "since_2023": 38
+  },
+  {
+   "id": "BPNBF240000080001",
+   "name": "Lough Major - the beach",
+   "county": "Monaghan",
+   "kind": "lake",
+   "designated": false,
+   "hydrometric_area": null,
+   "samples": 17,
+   "first": "2023-07-03",
+   "last": "2026-09-07",
+   "since_2023": 17
+  },
+  {
+   "id": "BPNBF240000110001",
+   "name": "Lough Muckno _Black Island Point",
+   "county": "Monaghan",
+   "kind": "lake",
+   "designated": false,
+   "hydrometric_area": null,
+   "samples": 18,
+   "first": "2023-06-07",
+   "last": "2026-09-07",
+   "since_2023": 18
+  },
+  {
+   "id": "BPNBF240000030001",
+   "name": "Lough Muckno Bathing Area",
+   "county": "Monaghan",
+   "kind": "lake",
+   "designated": false,
+   "hydrometric_area": null,
+   "samples": 26,
+   "first": "2022-06-23",
+   "last": "2026-09-07",
+   "since_2023": 20
+  },
+  {
+   "id": "BPNBF240000100001",
+   "name": "Lough Muckno Water Sports Area",
+   "county": "Monaghan",
+   "kind": "lake",
+   "designated": false,
+   "hydrometric_area": null,
+   "samples": 25,
+   "first": "2022-06-23",
+   "last": "2026-09-07",
+   "since_2023": 19
+  },
+  {
+   "id": "IEWEBWL29_194_0100",
+   "name": "Loughrea Lake",
+   "county": "Galway",
+   "kind": "lake",
+   "designated": true,
+   "hydrometric_area": 29,
+   "samples": 104,
+   "first": "2014-05-26",
+   "last": "2026-09-14",
+   "since_2023": 32
+  },
+  {
+   "id": "IESHBWL25_191a_0200",
+   "name": "Mountshannon, Lough Derg",
+   "county": "Clare",
+   "kind": "lake",
+   "designated": true,
+   "hydrometric_area": 25,
+   "samples": 130,
+   "first": "2014-05-26",
+   "last": "2026-09-01",
+   "since_2023": 40
+  },
+  {
+   "id": "IESHBWL26_703_0100",
+   "name": "Portnashangan, Lough Owel",
+   "county": "Westmeath",
+   "kind": "lake",
+   "designated": true,
+   "hydrometric_area": 26,
+   "samples": 123,
+   "first": "2014-05-26",
+   "last": "2026-09-07",
+   "since_2023": 36
+  },
+  {
+   "id": "IEEABWL07_274_0100",
+   "name": "The Cut, Lough Lene",
+   "county": "Westmeath",
+   "kind": "lake",
+   "designated": true,
+   "hydrometric_area": 7,
+   "samples": 123,
+   "first": "2014-05-26",
+   "last": "2026-09-07",
+   "since_2023": 36
+  }
+ ],
+ "inland_hydrometric_areas": [
+  7,
+  25,
+  26,
+  27,
+  29
+ ]
+}

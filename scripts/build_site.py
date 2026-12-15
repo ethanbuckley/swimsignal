@@ -2721,6 +2721,24 @@ def attach_coastal_spills(sites: list[dict], now: pd.Timestamp, points_file: Pat
         return {"error": str(e)}
 
 
+def attach_scottish_spills(sites: list[dict], now: pd.Timestamp) -> dict:
+    """Scottish Water's overflow monitors near each Scottish bathing water and which indicated an overflow in the 48
+    hours to the stored snapshot (scotland_spills.attach): no request, as ingest.scottish_water polled it. Only with
+    DIPCAST_SCOTTISH_WATER=1, which keeps the snapshot current; off, nothing is attached. A failure says the monitors
+    could not be read on every row, never nothing, and never stops the build."""
+    from dipcast import scotland_spills
+    from dipcast.ingest import scottish_water as sw
+    if not config.SCOTTISH_WATER:
+        return {"off": True}
+    try:
+        path = config.state_read(sw.LATEST_FILE)
+        snap = pd.read_parquet(path) if path.exists() else None
+        return scotland_spills.attach(sites, snap, _net(), pd.Timestamp(now).tz_convert("UTC"))
+    except Exception as e:  # noqa: BLE001 - an observation beside the directory must not sink the build
+        log.warning("Scottish spills nearby: %s", e)
+        return {"error": str(e), **scotland_spills.attach(sites, None, None, pd.Timestamp(now).tz_convert("UTC"))}
+
+
 def site_point(s: dict, points: dict) -> tuple[float, float] | None:
     """A directory site's (lat, lon): its own where its source gives one (Scotland, Ireland, Northern Ireland), else
     its sampling point on file (BATHING_WATER_POINTS: England, Wales), else None."""
@@ -7182,6 +7200,12 @@ def build(refresh: bool = True) -> dict:
     # request a day, one row a gauge, to 30 September 2027. A log: nothing reaches the site.
     from dipcast import gauge_feed_delay
     health["gauge_feed_delay"] = gauge_feed_delay.log_day(generated, __version__)
+    # The forecast verification archive (docs/VERIFICATION-ARCHIVE-2026-12.md): every issued forecast in one record shape,
+    # the sea temperature, wave and EA risk forecasts no provider keeps, and the observations that verify them, with
+    # sealed outcomes kept out. Its own files in the state folder; nothing reaches the site, and it cannot stop a build.
+    from dipcast import verification_archive
+    health["verification_archive"] = verification_archive.run(generated, coastal_sites=coastal.get("sites")) if refresh else {
+        "no refresh": True}
     (SITE / "data" / "coastal.json").write_text(json.dumps(coastal))
     health["coastal"] = {"status": coastal["status"], "sites": len(coastal["sites"]),
                          "samples": coastal.get("samples", {}).get("state"),
@@ -7208,7 +7232,9 @@ def build(refresh: bool = True) -> dict:
     from dipcast.scotland import fetch as fetch_scotland
     scotland = fetch_scotland()
     n_sepa = attach_sepa(results, scotland)   # the Scotland trial's spots: SEPA's rating and page
+    scottish_spills = attach_scottish_spills(scotland["sites"], generated)   # Scottish Water's monitors nearby: no request
     health["scotland"] = {"state": scotland["state"], "sites": len(scotland["sites"]), "trial_spots_rated": n_sepa,
+                          "spills_nearby": scottish_spills,
                           **({"error": scotland["error"]} if scotland.get("error") else {})}
     # The Republic of Ireland's bathing waters: the EPA's list, samples and restrictions (ireland.py).
     from dipcast.ireland import fetch as fetch_ireland
@@ -7225,7 +7251,10 @@ def build(refresh: bool = True) -> dict:
     attach_history(northern_ireland, "northern_ireland")   # the link to every sample since 2017 (sample_history.py): no request
     attach_typical(northern_ireland, "northern_ireland")
     rain_history.attach(northern_ireland, "northern_ireland")   # past samples by rain: no request
+    from dipcast.northern_ireland import attach_extras as ni_extras
+    ni_more = ni_extras(northern_ireland)   # DAERA's daily predictions and NIEA's algae confirmations: two requests
     health["northern_ireland"] = {"state": northern_ireland["state"], "sites": len(northern_ireland["sites"]),
+                                  "extras": ni_more,
                                   **({"error": northern_ireland["error"]} if northern_ireland.get("error") else {})}
     # Their water temperature (#492 stage 4): the cached air around them, and cells of their own where none reaches.
     nations = {"wales": wales, "scotland": scotland, "ireland": ireland, "northern_ireland": northern_ireland}

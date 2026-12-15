@@ -22,7 +22,7 @@ from html import escape, unescape
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from dipcast import (coastal, coastal_spills, ireland, lifeguards, northern_ireland, rain_history, scotland, sea_temp, tide_gauge,
+from dipcast import (coastal, coastal_spills, ireland, lifeguards, northern_ireland, rain_history, scotland, scotland_spills, sea_temp, tide_gauge,
                      tide_stream, typical, wales, wavenet)
 from dipcast.coastal import when
 from dipcast.profile import share_tags
@@ -560,8 +560,10 @@ def body(nation: str, site: dict, snapshot: dict, near: dict | None = None, hist
     n = NATIONS[nation]
     href = escape(official_href(nation, site), quote=True)
     # English coast: the overflows near the sampling point get their own section, so their line leaves the list.
-    spills = coastal_spills.section(site) if nation == "england" else []
-    own = coastal.spills_line(site) if spills else None
+    # Scotland: Scottish Water's monitors near the water, as their own section too (scotland_spills.py).
+    spills = (coastal_spills.section(site) if nation == "england"
+              else scotland_spills.section(site) if nation == "scotland" else [])
+    own = (coastal.spills_line(site) if nation == "england" else scotland_spills.line(site)) if spills else None
     tide = tide_stream.section(site["id"], now or datetime.now(UTC))
     # The nearest tide gauge's high and low water, at a beach with a sea square (a tide-stream fit): the gauge's
     # times, named and placed, not the beach's (tide_gauge.py).

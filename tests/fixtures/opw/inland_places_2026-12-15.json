@@ -1,0 +1,149 @@
+{
+ "_note": "The Republic's 20 inland EPA bathing points: names and kinds from data/research/sample_history_ireland.v1.json; positions from the EPA's locations list (Irish Grid, converted by ireland.position), read 15 Dec 2026. 'lake' is added where the name does not say the lake (Lough Derg's four points).",
+ "places": [
+  {
+   "id": "IESHBWL27_72_0100",
+   "name": "Ballyallia Lake, Ennis",
+   "kind": "lake",
+   "lat": 52.87509,
+   "lon": -8.97123
+  },
+  {
+   "id": "IESHBWL25_191a_0300",
+   "name": "Ballycuggeran",
+   "kind": "lake",
+   "lat": 52.83779,
+   "lon": -8.4644,
+   "lake": "Lough Derg"
+  },
+  {
+   "id": "IESHBWL25_191a_0100",
+   "name": "Bathing Place at Portumna",
+   "kind": "lake",
+   "lat": 53.08216,
+   "lon": -8.21041,
+   "lake": "Lough Derg"
+  },
+  {
+   "id": "BPNBF240000060001",
+   "name": "Creevy Lake",
+   "kind": "lake",
+   "lat": 54.00624,
+   "lon": -6.73368
+  },
+  {
+   "id": "IESHBWL25_191a_0190",
+   "name": "Dromineer Beach",
+   "kind": "lake",
+   "lat": 52.92475,
+   "lon": -8.27971,
+   "lake": "Lough Derg"
+  },
+  {
+   "id": "BPNBF240000070001",
+   "name": "Emy Lough",
+   "kind": "lake",
+   "lat": 54.33525,
+   "lon": -6.9367
+  },
+  {
+   "id": "BPNBF240000090001",
+   "name": "Gortnawinney Lake",
+   "kind": "lake",
+   "lat": 54.20249,
+   "lon": -7.21357
+  },
+  {
+   "id": "BPNBF240000050001",
+   "name": "Greaghlone Lake",
+   "kind": "lake",
+   "lat": 53.97093,
+   "lon": -6.84815
+  },
+  {
+   "id": "BPNBF240000040001",
+   "name": "Halton's River (Dromore Lake System)",
+   "kind": "river",
+   "lat": 54.08302,
+   "lon": -7.08574
+  },
+  {
+   "id": "BPNBF240000020001",
+   "name": "Hollywood Lake",
+   "kind": "lake",
+   "lat": 54.26588,
+   "lon": -7.06745
+  },
+  {
+   "id": "IESHBWL26_624_0100",
+   "name": "Keeldra Lough",
+   "kind": "lake",
+   "lat": 53.91903,
+   "lon": -7.77289
+  },
+  {
+   "id": "IESHBWL25_188_0100",
+   "name": "Lilliput, Lough Ennell",
+   "kind": "lake",
+   "lat": 53.44869,
+   "lon": -7.43403
+  },
+  {
+   "id": "BPNBF240000080001",
+   "name": "Lough Major - the beach",
+   "kind": "lake",
+   "lat": 54.12939,
+   "lon": -6.89445
+  },
+  {
+   "id": "BPNBF240000110001",
+   "name": "Lough Muckno _Black Island Point",
+   "kind": "lake",
+   "lat": 54.12049,
+   "lon": -6.72512
+  },
+  {
+   "id": "BPNBF240000030001",
+   "name": "Lough Muckno Bathing Area",
+   "kind": "lake",
+   "lat": 54.11988,
+   "lon": -6.72892
+  },
+  {
+   "id": "BPNBF240000100001",
+   "name": "Lough Muckno Water Sports Area",
+   "kind": "lake",
+   "lat": 54.11699,
+   "lon": -6.72687
+  },
+  {
+   "id": "IEWEBWL29_194_0100",
+   "name": "Loughrea Lake",
+   "kind": "lake",
+   "lat": 53.18591,
+   "lon": -8.56323
+  },
+  {
+   "id": "IESHBWL25_191a_0200",
+   "name": "Mountshannon, Lough Derg",
+   "kind": "lake",
+   "lat": 52.9293,
+   "lon": -8.42816,
+   "lake": "Lough Derg"
+  },
+  {
+   "id": "IESHBWL26_703_0100",
+   "name": "Portnashangan, Lough Owel",
+   "kind": "lake",
+   "lat": 53.57522,
+   "lon": -7.36791
+  },
+  {
+   "id": "IEEABWL07_274_0100",
+   "name": "The Cut, Lough Lene",
+   "kind": "lake",
+   "lat": 53.65943,
+   "lon": -7.19581
+  }
+ ]
+}

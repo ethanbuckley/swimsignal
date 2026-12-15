@@ -8454,3 +8454,118 @@ the switch-on PR). Words only, on the method page.
   "safe", no figure.
 - **Nothing else changes** (**not changed**): the place pages, the five days and the alerts read the chance, not how
   it was made. The model stamp says the rest (`;own=c1-v1:...`).
+
+## DAERA's daily prediction and confirmed blue-green algae on Northern Irish water pages (15 December 2026)
+
+Two lines join a Northern Irish water's card and page (`northern_ireland.attach_extras`, `card_lines`), from DAERA's
+open-data organisation, which the build already reads for the list. Audit: `docs/NORTHERN-IRELAND-AUDIT-2026-12.md`.
+
+- **DAERA's prediction** (**new**, built switched off: `DIPCAST_NI_PREDICTIONS`, off until DAERA confirms the
+  layer's reuse terms, Ethan 15 Dec 2026; following the official-prediction pattern **already decided** for England's and
+  Wales's STP risk predictions): at the six waters in DAERA's predictive model, "DAERA's pollution prediction for
+  today, 4 Jul 2027: <DAERA's text>." with a link to DAERA's dashboard. DAERA's words, never a SwimSignal level or
+  colour. Shown only when the prediction is dated today; out of season the layer says "No Prediction Currently
+  Available", which shows nothing. DAERA's in-season wording has not been seen (the layer was created 27 Aug 2026), so
+  the text is shown as given and the 2027 season's first predictions should be read before anyone styles them.
+- **Confirmed blue-green algae** (**new**; consistent with the rule **already decided** in AGENTS.md that missing
+  data is not a negative observation): when NIEA confirmed a bloom within 1 km of the sampling point in the last
+  365 days, one dated line names the place and distance, says blooms come and go and many are never reported, gives
+  the Public Health Agency's advice (do not swim where there is a bloom, avoid contact), and links the confirmed
+  locations map and the advice. No line where nothing was confirmed: never "no algae".
+
+## Your places first: a morning briefing (15 December 2026)
+
+Ethan, 15 December 2026, in his plan for the product ("SwimSignal: where I would take it next", items 6.1 and 9): a
+regular swimmer should "open the app, see their own locations, understand what's changed and close it again within 15
+seconds", with clear labels where a forecast is unavailable or unvalidated in winter, and the source observation time
+shown apart from SwimSignal's update time. **New.** It turns round one part of the redesign's home page: with places
+saved, the page no longer opens on "Where do you swim?". The earlier app's "Today: the home page" (11 November 2026)
+had opened on the saved spots in the same way; the redesign had not carried it.
+
+**When.** The home page, with at least one saved place, today's view, and no search or area (`briefShown` in
+`app.js`). A day picked on the strip, a search being typed, an area, Map, Plan and Saved are as before. A first visit
+with nothing saved is as before.
+
+**Order.** The title "Your places today", then one line: the date, "SwimSignal updated 07:30, 30 min ago", and "Each
+reading below has its own time." Then a card for each saved place, in the order saved, up to six, with a link to Saved
+for the rest. Then the one "forecast, not a water test" line, and the RNLI's cold-water line once (not on each card)
+when any card's water is under 15 °C. Then "Find another place" (the old opening as an h2: its lede, the search, Places
+near me), the day strip and the areas. The "Your places" rows are not drawn under the cards on today's view, since they
+would repeat them; on another day picked they come back.
+
+**A card** (`model.js`, `briefing`), every part from what the place's page already says:
+- The name and its water and area. Official advice or a notice first, as everywhere.
+- The answer's headline and its first reason (`answer`), so the card and the place's page cannot disagree. Live status
+  unknown leads, as on the page.
+- Today, tomorrow and the day after, each with its short level word and mark (`dayTabs`). Not at a place with no daily
+  forecast.
+- Up to four readings, each a figure, one sentence and its own time: **Overflows upstream** ("None spilling" only when every
+  monitor upstream reports; "No spills indicated by reporting monitors" when only some do; N spilling; or "Live status
+  unavailable" when none do; then the count, "7 of 10 monitors reporting", and how many could be spilling unseen. Ethan's
+  review, 15 December 2026: a swimmer who glances at the headline must not read "None spilling" under partial coverage; spills that ended in the last 48 hours; "Feeds updated 07:17", the
+  companies' own times, a range where they differ by over 15 minutes, else the build's poll time); **River level**
+  (the page's words and its rising or falling, "Reading 07:15"; a stale gauge says "No current reading" with its last
+  time); **Water** (the page's own estimate and its sentence; an estimate is labelled "Estimate, not a reading");
+  **Rain** (the 2 days to midday, "Rain forecast issued 06:24").
+- What changed since an earlier day (below).
+- What it cannot say, in view and never folded: "No E. coli estimate in December: it is tested only for May to
+  September ... so it does not set this level" on any day out of season at a place with a daily forecast; "No daily
+  sewage spill forecast here" at a place with none; "Forecast unavailable here in this update" where the forecast failed.
+  No percentage is shown (20 October 2026 rule kept).
+
+**What changed since an earlier day** (`briefNote`, `briefSince`). The comparison is with this browser's own note, not
+with yesterday's forecast in general: the published `since-last.json` holds only the previous issue, about 30 minutes
+earlier, and no file holds yesterday's. So each saved place keeps at most two notes under `dipcast.morning`: today's
+(replaced at each look) and the latest from an earlier day, which today is compared with. Its heading says when that
+was ("Since you looked yesterday at 07:40", "on Saturday at ..."), so a three-day gap is never called yesterday.
+Compared: today's level in the forecast seen then and now, the overflows reported spilling (only where both counts are
+known), the river level at the same gauge (0.05 m or more), the water estimate (1 °C or more), the rating, and the
+official notice (one gone is "not an all-clear"). With nothing changed it names what was compared. A first look says
+"Nothing to compare with yet. From tomorrow this card says what changed since today." It never says why a level moved.
+The notes are read once when the page opens, so the lines stay for the visit. Removing a place removes its notes.
+The privacy notice says what is kept.
+
+**Not done:** a randomised comparison against the old home page (Ethan's proposed test: repeat visits without more
+misunderstanding) needs a way to assign and count visitors that the page view counter does not have. The live
+`since-last.json` comparison and the `since.js` "since you last looked" lines on Saved are unchanged.
+
+**Checked:** headless Chromium on the smoke fixture (the forecast of 5 November 2026, three places: a raised river, a
+low river with partial live status, an isolated lake), at 390 x 844 and 1,440 x 900: a first look, and a second look
+with the kept notes moved back a day and edited by hand (Henley's level, overflow count, gauge and water) to show the
+changed state. The node tests (`tests/site_morning_brief.test.cjs`) and `tests/browser_smoke.mjs`. **Not checked:** a
+December forecast (no December fixture is in the repository, so the screenshots say November), Safari, a screen reader,
+the built site.
+
+## Scottish Water's overflow monitors near each Scottish bathing water (15 December 2026)
+
+Ethan, 15 December 2026: "Build nearby-overflow coverage for 80 beaches: Yes", "Attribute Scottish Water prominently:
+Yes", and keep displaying reported overflow activity apart from publishing predictions, preserving Scottish Water's
+note that monitors indicate potential events without confirming them (`src/dipcast/scotland_spills.py`).
+
+- **New:** each Scottish row on the coverage page, and each Scottish water's page, gets one line on the Scottish Water
+  monitors near or upstream of the water and how many indicated an overflow in the 48 hours to the stored snapshot.
+  The water's page shows it as a "Sewage overflows" tile (count in ink, "1 of 2"), and the prose page as its own
+  section, as the English coast does. On the 4 October 2026 snapshot, 75 of the 90 Scottish waters have at least one
+  monitor under the rule.
+- **Already decided, followed:** England's rule and look ("Sewage overflows near each English beach", 22 November
+  2026): within 2 km in a straight line, or upstream on a river that reaches within 2 km, up to 30 km along it. Plain
+  text, no colour, no level. A monitor not reporting live is counted as able to have overflowed unseen.
+- **New, Scotland only:** the words are Scottish Water's, not England's. A monitor "indicated an overflow"; nothing
+  "spilled" or "discharged" (a test refuses those words in the line). The note quotes Scottish Water: monitors "do not
+  confirm overflow events, they only indicate them".
+- **New, Scotland only:** the point is SEPA's map point for the water (SEPA's layer has no sampling point), and the
+  note says so. Outfalls into the sea and emergency overflows count, by distance alone: the forecast leaves them out
+  because it cannot route them down a river, but at a beach they are often the nearest.
+- **New, Scotland only:** the window ends at the snapshot's own fetch time, not the build's, since the API is asked
+  about every 3 hours. A snapshot more than 6 hours old, or none, prints "Scottish Water's overflow monitors could not
+  be read for this update ... That does not mean none overflowed" on every row, never nothing (the five-nation
+  sewage floor: missing sewage data never reads as lower risk).
+- **New:** Scottish Water's credit ("Overflow monitoring: Scottish Water", with a link to its overflow event data page
+  and "provided under an open licence for reuse") sits under the line's note, under the Scottish list, and in the
+  water page's Sources whenever the tile is on the page.
+- **Not changed:** no Scottish beach gets a SwimSignal forecast, chance or level. Only with `DIPCAST_SCOTTISH_WATER=1`
+  (the snapshot's poller); off, nothing is attached and every Scottish row is as before. The English TESTED paragraph
+  is not shown: those tests were on English beaches.
+- **Changed after Ethan's review, 15 December 2026 (new):** no headline says "none" without qualifying it. A quiet result reads "No overflows indicated by reporting monitors in the 48 hours to ..." followed by "7 of 10 monitors reporting". The tile's face is "None indicated" with "By reporting monitors ..." and the same count. When no monitor near the water is reporting, the line starts "Overflows unavailable" and the tile's face reads "Unavailable". A line that names overflows ends with the count too.
+- **Reversing the English coastal line's words (22 November 2026 entry), Ethan, 15 December 2026:** "standardise the English beach overflow wording across all nations". England now reads the same way, in its own verb: "No spills reported by reporting monitors in the 48 hours to ... 7 of 10 monitors reporting, near or upstream of the sampling point"; "3 of 7 sewage overflows near or upstream of the sampling point reported a spill ... 5 of 7 monitors reporting"; "Spills unavailable: ..." when none reports. The tile's face is "None reported" or "Unavailable" with the count. Why: "none of 5 reported a spill" read as all clear to a swimmer who only glances at the headline, even when some monitors were not reporting. The rule, the note and the TESTED paragraph are unchanged. Only England and Scotland show overflow lines; Wales, Northern Ireland and the Republic have none yet, and any they get uses `coastal_spills.coverage` and the same pattern.
+- **Reverses nothing.**

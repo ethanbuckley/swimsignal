@@ -140,27 +140,39 @@ def attach(sites: list[dict], points: dict, ov: pd.DataFrame, net, now: pd.Times
     return out
 
 
+def coverage(s: dict) -> str:
+    """"7 of 10 monitors reporting" ("1 of 1 monitor reporting" for one): how many of the overflows near the water
+    reported live or reported a spill (summarise's `reporting`)."""
+    n, rep = s["overflows"], s["reporting"]
+    return f'{rep} of {n} {"monitor" if n == 1 else "monitors"} reporting'
+
+
 def line(site: dict) -> str:
-    """One line under a site in the coverage page's directory, or '' when the build attached nothing."""
+    """One line under a site in the coverage page's directory, as HTML (its time is a <time>), or '' when the build
+    attached nothing.
+
+    The headline never says "none" unqualified (Ethan's review, 15 Dec 2026, standardised across the nations with
+    scotland_spills.line): a quiet result is "No spills reported by reporting monitors", always followed by how many
+    monitors were reporting, and with no monitor reporting it says the spills are unavailable."""
     from dipcast.coastal import when
     s = site.get("spills_nearby")
     if not s:
         return ''
-    n, k = s["overflows"], s["spilled"]
+    n, k, rep = s["overflows"], s["spilled"], s.get("reporting", s["overflows"])
     if not n:
         return 'No sewage overflow on our map near or upstream of the sampling point'
     to, h = when(s["to"]), s["window_h"]
-    if n == 1:   # "none of 1" reads badly
-        said = ('it is spilling at the last update' if s["running"] else f'it reported a spill in the {h} hours to {to}' if k
-                else f'no spill reported in the {h} hours to {to}')
-        unseen = '' if s["reporting"] else ', but it is not reporting live, so could have spilled unseen'
-        return f'One sewage overflow near or upstream of the sampling point: {said}{unseen}'
-    ran = f' ({s["running"]} still spilling at the last update)' if s["running"] else ''
-    said = f'{k} of {n} reported a spill in the {h} hours to {to}{ran}' if k else f'none of {n} reported a spill in the {h} hours to {to}'
-    reporting = ('' if s["reporting"] == n else
-                 f'. {n - s["reporting"]} of them {"is" if n - s["reporting"] == 1 else "are"} not reporting live, '
-                 'so could have spilled unseen')
-    return f'Sewage overflows near or upstream of the sampling point: {said}{reporting}'
+    if not rep:   # k is 0 too: an overflow that reported a spill counts as reporting
+        who = ("the sewage overflow near or upstream of the sampling point is not reporting live" if n == 1 else
+               f"none of the {n} sewage overflows near or upstream of the sampling point is reporting live")
+        return f'Spills unavailable: {who}, so a spill could have gone unseen'
+    if not k:
+        return (f'No spills reported by reporting monitors in the {h} hours to {to}. {coverage(s)}, near or upstream '
+                'of the sampling point')
+    ran = (f' ({"still spilling" if n == 1 else str(s["running"]) + " still spilling"} at the last update)'
+           if s["running"] else '')
+    who = "The sewage overflow" if n == 1 else f'{k} of {n} sewage overflows'
+    return f'{who} near or upstream of the sampling point reported a spill in the {h} hours to {to}{ran}. {coverage(s)}'
 
 
 NOTE = ('<p class="small">"Sewage overflows near or upstream of the sampling point" are those within 2 km of the EA\'s sampling '

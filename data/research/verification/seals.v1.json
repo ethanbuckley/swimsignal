@@ -1,0 +1,138 @@
+{
+  "version": "1.0.0",
+  "written": "2026-12-15",
+  "about": "Outcome seals for the forecast verification archive (src/dipcast/verification_archive.py, docs/VERIFICATION-ARCHIVE-2026-12.md). A record whose forecast, location and valid day fall inside a seal is sealed: no development report scores it. mode 'external' means a preregistered read owns the outcome, so the archive never joins an observation to the record at all. mode 'archive' means the archive joins the observation into the sealed store (verification_sealed.duckdb), which only sealed_read() opens, once, on or after read_on_or_after. This file restates windows from the records named in 'record'; where they differ, the record wins. Adding a seal is allowed at any time; removing or narrowing one before its read is not.",
+  "location_groups": {
+    "inland-river-bathing-waters": "every id in data/raw/bathing_waters_inland.json with kind river",
+    "inland-lake-bathing-waters": "every id in data/raw/bathing_waters_inland.json with kind lake",
+    "inland-bathing-waters": "every id in data/raw/bathing_waters_inland.json",
+    "*": "every location"
+  },
+  "seals": [
+    {
+      "id": "lake-winter-2026-27",
+      "record": "docs/LAKE-WINTER-STATEMENT-2026-12.md",
+      "forecasts": [
+        "lake_ecoli_range",
+        "ecoli_gt900"
+      ],
+      "locations": [
+        "ukd1203-45675",
+        "ukd1101-45800",
+        "ukj2310-11945"
+      ],
+      "valid_from": "2026-11-01",
+      "valid_to": "2027-04-30",
+      "read_on_or_after": "2027-06-01",
+      "mode": "external",
+      "why": "The winter samples at Rayrigg Meadow, Crow Park and Frensham are sealed for one read of the lake range. Scoring any forecast against them early would open them."
+    },
+    {
+      "id": "lake-range-2027",
+      "record": "docs/PREREGISTRATION-2027-READS.md, row 7",
+      "forecasts": [
+        "lake_ecoli_range"
+      ],
+      "locations": [
+        "inland-lake-bathing-waters"
+      ],
+      "valid_from": "2027-05-01",
+      "valid_to": "2027-09-30",
+      "read_on_or_after": "2027-10-15",
+      "mode": "external",
+      "why": "lake-range-v1's 2027 read scores shadow_lake_range_v1 against the season's lake samples."
+    },
+    {
+      "id": "primary-2027",
+      "record": "docs/PREREGISTRATION-2027.md (frozen; amendments 1 to 4)",
+      "forecasts": [
+        "ecoli_gt900",
+        "river_sewage_risk"
+      ],
+      "locations": [
+        "*"
+      ],
+      "valid_from": "2027-05-01",
+      "valid_to": "2027-09-30",
+      "read_on_or_after": "2027-10-31",
+      "mode": "external",
+      "why": "The frozen 2027 primary evaluation scores p_ecoli_gt900 at inland bathing waters and, by amendment 1, each spot's exposure index. Several later reads (PREREGISTRATION-2027-READS.md rows 8, 10, 11, 13, 17) score the same issued figures in the same season. The Accuracy page keeps updating as the primary allows; this archive's development report stays out of the season until the read."
+    },
+    {
+      "id": "ml-v2-live-2027",
+      "record": "docs/ML-COMBINED-V2-LIVE-2026-12.md, 'The read'",
+      "forecasts": [
+        "ecoli_gt900_ml_v2_live",
+        "ecoli_gt900"
+      ],
+      "locations": [
+        "inland-river-bathing-waters"
+      ],
+      "valid_from": "2027-05-01",
+      "valid_to": "2028-09-30",
+      "read_on_or_after": "2027-11-01",
+      "mode": "external",
+      "why": "The v2-live shadow is read once against EA results, with production's chance as the comparator. If 2027 misses the row gate the log runs through 2028 under the same rules, so the seal runs to the end of the 2028 season."
+    },
+    {
+      "id": "waves-ahead-part2",
+      "record": "docs/WAVES-AHEAD-2026-12.md, 'Part 2: days 1 to 5, on saved forecasts'",
+      "forecasts": [
+        "wave_height"
+      ],
+      "locations": [
+        "*"
+      ],
+      "valid_from": "2026-12-16",
+      "valid_to": "2027-03-20",
+      "read_on_or_after": "2027-04-01",
+      "mode": "external",
+      "why": "Part 2 reads the saved wave forecasts for days 0 to 5 once, on or after 16 February 2027 (files to 31 January), or on 1 April 2027 on files to 15 March if its gate is short. It scores them against buoys, which this archive does not hold, but the archive stays out of the same forecasts until the later of the two possible reads."
+    }
+  ],
+  "frozen_groups": {
+    "_about": "Every id each group held when the seals were written (data/raw/bathing_waters_inland.json, 15 Dec 2026). load_seals fails closed if the file no longer holds any of them, so a truncated file cannot leave one place unprotected. Ids the file adds later join the group; none may leave it before every seal using the group has been read.",
+    "inland-river-bathing-waters": [
+      "ukd4308-46501",
+      "ukd6300-40752",
+      "uke2203-08903",
+      "uke2204-08905",
+      "uke4100-08901",
+      "uke4200-08904",
+      "ukg2100-36070",
+      "ukg2200-36060",
+      "ukg2200-36071",
+      "ukh1201-09801",
+      "ukh1401-11051",
+      "ukh1406-10712",
+      "uki2203-11942",
+      "ukj1102-11941",
+      "ukj1402-11946",
+      "ukj1403-11947",
+      "ukj3308-19001",
+      "ukk1500-19002",
+      "ukk2301-36051",
+      "ukk2304-35201"
+    ],
+    "inland-lake-bathing-waters": [
+      "ukd1101-45800",
+      "ukd1203-45625",
+      "ukd1203-45650",
+      "ukd1203-45675",
+      "ukd1203-45700",
+      "ukd1230-45725",
+      "ukd1230-45750",
+      "ukd1230-45775",
+      "ukf1400-09750",
+      "ukf2208-09701",
+      "ukf2208-09702",
+      "uki1101-11910",
+      "uki1101-11920",
+      "uki1101-11930",
+      "uki1106-11940",
+      "ukj2310-11945",
+      "ukk1100-36050",
+      "ukk1302-11760"
+    ]
+  }
+}

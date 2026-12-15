@@ -1,0 +1,327 @@
+{
+ "head": "676c505c12ee729d9dd7a9bd8af378862447b078",
+ "draws": 2000,
+ "practical_margin": 0.05,
+ "replication": {
+  "counts": {
+   "rows": 1401,
+   "places": 66,
+   "places_15_or_more": 38,
+   "systems": 30,
+   "system_seasons": 58,
+   "arrival_rows": 256,
+   "arrival_places_15_or_more": 4,
+   "arrival_places_8_or_more": 13,
+   "share_over_900": 0.4975
+  },
+  "rho": {
+   "B": 0.4098,
+   "P": 0.4194,
+   "O": 0.4423,
+   "PO": 0.4449
+  },
+  "D_O": 0.0228,
+  "PO_minus_P": 0.0255,
+  "R2_mean_gain_arrival": 0.0392,
+  "R3_interaction": 0.03491,
+  "gain_rows": 1363,
+  "gain_arrival_rows": 240,
+  "arrival_rho_8_or_more": {
+   "places": 13,
+   "O_minus_P": 0.076
+  },
+  "ols_clustered": {
+   "intercept": {
+    "coef": -0.0202,
+    "se": 0.0119,
+    "ci95": [
+     -0.0436,
+     0.0032
+    ]
+   },
+   "Pc": {
+    "coef": 0.8836,
+    "se": 0.1017,
+    "ci95": [
+     0.6842,
+     1.0829
+    ]
+   },
+   "Oc_minus_Pc": {
+    "coef": 0.5728,
+    "se": 0.2487,
+    "ci95": [
+     0.0854,
+     1.0602
+    ]
+   },
+   "A": {
+    "coef": 0.0983,
+    "se": 0.0591,
+    "ci95": [
+     -0.0175,
+     0.2141
+    ]
+   },
+   "A_x_Oc_minus_Pc": {
+    "coef": 0.2515,
+    "se": 0.2669,
+    "ci95": [
+     -0.2716,
+     0.7745
+    ]
+   },
+   "clusters": 25,
+   "rows": 1363
+  },
+  "ci95": {
+   "D_O": [
+    -0.0176,
+    0.0427
+   ],
+   "R2": [
+    -0.0041,
+    0.0883
+   ],
+   "R3": [
+    -0.0073,
+    0.0817
+   ]
+  }
+ },
+ "reported": {
+  "development rows 2020-23": {
+   "counts": {
+    "rows": 369,
+    "places": 17,
+    "places_15_or_more": 10,
+    "systems": 10,
+    "system_seasons": 20,
+    "arrival_rows": 76,
+    "arrival_places_15_or_more": 0,
+    "arrival_places_8_or_more": 5,
+    "share_over_900": 0.4932
+   },
+   "rho": {
+    "B": 0.4548,
+    "P": 0.4693,
+    "O": 0.4977,
+    "PO": 0.5033
+   },
+   "D_O": 0.0284,
+   "PO_minus_P": 0.034,
+   "R2_mean_gain_arrival": 0.11561,
+   "R3_interaction": 0.10939,
+   "gain_rows": 354,
+   "gain_arrival_rows": 66,
+   "arrival_rho_8_or_more": {
+    "places": 5,
+    "O_minus_P": 0.2081
+   },
+   "ols_clustered": {
+    "intercept": {
+     "coef": -0.035,
+     "se": 0.0208,
+     "ci95": [
+      -0.0758,
+      0.0059
+     ]
+    },
+    "Pc": {
+     "coef": 1.1133,
+     "se": 0.1143,
+     "ci95": [
+      0.8893,
+      1.3373
+     ]
+    },
+    "Oc_minus_Pc": {
+     "coef": 0.9761,
+     "se": 0.3512,
+     "ci95": [
+      0.2877,
+      1.6645
+     ]
+    },
+    "A": {
+     "coef": 0.1318,
+     "se": 0.0706,
+     "ci95": [
+      -0.0067,
+      0.2703
+     ]
+    },
+    "A_x_Oc_minus_Pc": {
+     "coef": 0.7966,
+     "se": 0.3496,
+     "ci95": [
+      0.1113,
+      1.4818
+     ]
+    },
+    "clusters": 9,
+    "rows": 354
+   }
+  },
+  "held-back half 2024-26": {
+   "counts": {
+    "rows": 1032,
+    "places": 49,
+    "places_15_or_more": 28,
+    "systems": 20,
+    "system_seasons": 38,
+    "arrival_rows": 180,
+    "arrival_places_15_or_more": 4,
+    "arrival_places_8_or_more": 8,
+    "share_over_900": 0.499
+   },
+   "rho": {
+    "B": 0.3937,
+    "P": 0.4016,
+    "O": 0.4225,
+    "PO": 0.424
+   },
+   "D_O": 0.0209,
+   "PO_minus_P": 0.0224,
+   "R2_mean_gain_arrival": 0.01022,
+   "R3_interaction": 0.0066,
+   "gain_rows": 1009,
+   "gain_arrival_rows": 174,
+   "arrival_rho_8_or_more": {
+    "places": 8,
+    "O_minus_P": -0.0065
+   },
+   "ols_clustered": {
+    "intercept": {
+     "coef": -0.0154,
+     "se": 0.0158,
+     "ci95": [
+      -0.0463,
+      0.0154
+     ]
+    },
+    "Pc": {
+     "coef": 0.8326,
+     "se": 0.1186,
+     "ci95": [
+      0.6001,
+      1.0652
+     ]
+    },
+    "Oc_minus_Pc": {
+     "coef": 0.4258,
+     "se": 0.2555,
+     "ci95": [
+      -0.0751,
+      0.9266
+     ]
+    },
+    "A": {
+     "coef": 0.0814,
+     "se": 0.0801,
+     "ci95": [
+      -0.0756,
+      0.2384
+     ]
+    },
+    "A_x_Oc_minus_Pc": {
+     "coef": 0.129,
+     "se": 0.3283,
+     "ci95": [
+      -0.5144,
+      0.7725
+     ]
+    },
+    "clusters": 16,
+    "rows": 1009
+   }
+  }
+ },
+ "first_run_exploratory": {
+  "counts": {
+   "rows": 3647,
+   "places": 98,
+   "places_15_or_more": 92,
+   "systems": 54,
+   "system_seasons": 132,
+   "arrival_rows": 798,
+   "arrival_places_15_or_more": 23,
+   "arrival_places_8_or_more": 35,
+   "share_over_900": 0.4494
+  },
+  "rho": {
+   "B": 0.3907,
+   "P": 0.402,
+   "O": 0.4156,
+   "PO": 0.4182
+  },
+  "D_O": 0.0136,
+  "PO_minus_P": 0.0161,
+  "R2_mean_gain_arrival": 0.04411,
+  "R3_interaction": 0.04205,
+  "gain_rows": 3643,
+  "gain_arrival_rows": 798,
+  "arrival_rho_8_or_more": {
+   "places": 35,
+   "O_minus_P": 0.1025
+  },
+  "ols_clustered": {
+   "intercept": {
+    "coef": -0.021,
+    "se": 0.0055,
+    "ci95": [
+     -0.0317,
+     -0.0103
+    ]
+   },
+   "Pc": {
+    "coef": 0.9241,
+    "se": 0.0711,
+    "ci95": [
+     0.7846,
+     1.0635
+    ]
+   },
+   "Oc_minus_Pc": {
+    "coef": 0.5546,
+    "se": 0.1967,
+    "ci95": [
+     0.169,
+     0.9402
+    ]
+   },
+   "A": {
+    "coef": 0.0737,
+    "se": 0.022,
+    "ci95": [
+     0.0305,
+     0.1169
+    ]
+   },
+   "A_x_Oc_minus_Pc": {
+    "coef": 0.4176,
+    "se": 0.2013,
+    "ci95": [
+     0.0229,
+     0.8122
+    ]
+   },
+   "clusters": 54,
+   "rows": 3643
+  },
+  "ci95": {
+   "D_O": [
+    -0.0003,
+    0.0261
+   ],
+   "R2": [
+    0.0239,
+    0.0651
+   ],
+   "R3": [
+    0.0227,
+    0.0631
+   ]
+  }
+ }
+}

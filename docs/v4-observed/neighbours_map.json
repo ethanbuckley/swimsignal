@@ -1,0 +1,11 @@
+{
+ "connected_pairs": 339,
+ "unconnected_pairs_within_20_km": 928,
+ "points_in_pairs": 277,
+ "clusters": 24,
+ "connected_travel_h": {
+  "p10": 1.2,
+  "median": 10.8,
+  "p90": 45.9
+ }
+}

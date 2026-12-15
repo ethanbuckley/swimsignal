@@ -1669,6 +1669,41 @@
    "branch": "claude/ml-combined-v3-a83175",
    "branch_exists": true,
    "date": "2026-12-15"
+  },
+  "1011": {
+   "n": 1011,
+   "state": "open",
+   "branch": "claude/project-thread-uhmz2r",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "1010": {
+   "n": 1010,
+   "state": "open",
+   "branch": "claude/project-thread-261c42",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "1012": {
+   "n": 1012,
+   "state": "open",
+   "branch": "claude/project-thread-edchw9",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "1013": {
+   "n": 1013,
+   "state": "open",
+   "branch": "claude/project-thread-lot8n4",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "1016": {
+   "n": 1016,
+   "state": "open",
+   "branch": "claude/project-thread-9ab337",
+   "branch_exists": true,
+   "date": "2026-12-15"
   }
  },
  "entries": [
@@ -2995,6 +3030,10 @@
      "doc": "docs/IRELAND-PLAN-2026-10.md"
     },
     {
+     "doc": "docs/IRELAND-AUDIT-2026-12.md",
+     "quote": "Uisce Éireann still publishes no spill record, live or historical"
+    },
+    {
      "doc": "docs/SOURCE-SCOTTISH-WATER-2026-10.md"
     }
    ],
@@ -3055,6 +3094,10 @@
     {
      "doc": "docs/SCOTLAND-ANYPOINT-2026-11.md",
      "quote": "Switching it on is Ethan's decision, after Scotland's Gate B is read (February 2027)."
+    },
+    {
+     "doc": "docs/SCOTLAND-COVERAGE-AUDIT-2026-12.md",
+     "quote": "Scotland is further on than the brief assumes."
     }
    ],
    "prs": [
@@ -5667,6 +5710,159 @@
    ],
    "prs": [
     1008
+   ]
+  },
+  {
+   "id": "verification-archive",
+   "title": "Forecast verification archive: one record per issued forecast, sealed outcomes kept apart",
+   "section": "data",
+   "project": "VERIFY-ARCHIVE",
+   "topics": [
+    "evaluation"
+   ],
+   "verdict": "Built, not a test. On a copy of the state release of 15 Dec 2026 it held 1,180,269 records (spot spill risk, E. coli chance, lake range, water temperature, sea temperature) in 74 MB; 13,857 records fell in the lake winter seal and were not paired with any sample.",
+   "scope": "Every forecast the build logs in forecast_points, water_temp_days_v1, shadow_river_level_ahead_v1, shadow_lake_range_v1 and shadow_ml_v2_live, plus every day of the daily Copernicus sea temperature and wave files and the EA's pollution risk forecasts, which no provider keeps. Development monitoring only.",
+   "stage": "development",
+   "stage_note": "Runs at every build; nothing reaches the site. Five seals keep preregistered outcomes out of its development report. The spill feed delay log records how late each company's feed reports a spill starting or stopping.",
+   "next": "Check the first build's report and the delay log; read the delay summary by 31 Dec 2026. Then join EA water temperature readings and beach samples for the EA forecast.",
+   "records": [
+    {
+     "doc": "docs/VERIFICATION-ARCHIVE-2026-12.md",
+     "quote": "## Seals"
+    },
+    {
+     "doc": "docs/VERIFICATION-ARCHIVE-2026-12.md",
+     "quote": "## Checked on real data (development, read only)"
+    }
+   ],
+   "prs": [
+    1011
+   ]
+  },
+  {
+   "id": "wales-river-audit",
+   "title": "Which Welsh river E. coli samples could test a river model: an audit of NRW's archive",
+   "section": "data",
+   "topics": [
+    "nations",
+    "samples",
+    "rivers",
+    "evaluation"
+   ],
+   "project": "WALES-RIVER-AUDIT",
+   "verdict": "Not a test: a count, with no E. coli result read. 431 river-water points with confirmed E. coli since 2012, 277 on the river network. 15 independent rivers have a river point with 15 or more samples that no test here has scored and that share no river with an English place already used (36 points, 1,604 samples, 58% follow-ups after a failed sample). Only 3 of them have 15 or more such samples from 2023 on.",
+   "scope": "NRW Water Quality Archive zips of 13 December 2026, 2012 onwards. Counts depend on the network placement rules and on grouping by where each river reaches tidal water; v3's outlet grouping gives 10 rivers. Says nothing about the size of any E. coli result.",
+   "stage": "development",
+   "stage_note": "Record, script and metadata tables in PR #1010. Nothing on the site changed.",
+   "next": "A Welsh rain-only and catchment-memory read on the 15 rivers, 2012-19, with its statement pushed first; the Ogmore 2024-26 programme held back unread. Ethan's step: send the Welsh data-access drafts (NRW, Dŵr Cymru, Hafren Dyfrdwy, Bangor project).",
+   "records": [
+    {
+     "doc": "docs/WALES-RIVER-DATA-AUDIT-2026-12.md",
+     "quote": "NRW's archive does not supply the large multi-region river study the plan's power calculation calls for."
+    },
+    {
+     "doc": "docs/WALES-DATA-ACCESS-2026-12.md",
+     "quote": "No open source found today adds many independent Welsh rivers with routine E. coli sampling."
+    }
+   ],
+   "prs": [
+    1010
+   ]
+  },
+  {
+   "id": "v4-observed-spills",
+   "title": "v4-observed-spills: observed spill history against predicted spill history, for telling one day from another at a river place",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "overflows",
+    "evaluation"
+   ],
+   "verdict": "Development on seen rows, not a test. First run, 3,647 rows at 98 places in 54 river systems, within-place order: observed history minus predicted history +0.014 (-0.0003 to +0.026), not shown either way; spill surprise added to the prediction -0.003 (-0.014 to +0.006), killed as stated. Replication on 1,401 rows in 30 systems: observed minus predicted +0.023 (-0.018 to +0.043), not shown; the discharge-arrival gain +0.039 (-0.004 to +0.088), not replicated. Connected points: same-day deviations correlate more on points joined by the river than on nearby unconnected points, +0.140 (+0.080 to +0.192); an upstream result from earlier days is not shown to say more about a downstream day than the reverse, +0.028 (-0.127 to +0.115).",
+   "scope": "River monitoring points and river bathing waters, summer samples 2024 to August 2026, EA annual start/stop records (corrected returns, not issue-time data), production's transport weights and travel times. Development figures on seen rows only.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed. The discharge-arrival gain found after the first run did not replicate; the transport experiment is designed and is judged on all rows.",
+   "next": "Build a logger of the Hub feed's starts and stops (shadow only) so the 2027 season gives issue-time rows, then run the transport experiment's development comparison under a pushed statement; logger by 31 January 2027.",
+   "records": [
+    {
+     "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
+     "quote": "## The comparison, stated before any outcome was joined"
+    },
+    {
+     "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
+     "quote": "**By the plan: observed history is not shown to order a place's days better than predicted history; its interval"
+    },
+    {
+     "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
+     "quote": "## Replication result, 15 December 2026"
+    },
+    {
+     "doc": "docs/V4-TRANSPORT-DESIGN-2026-12.md",
+     "quote": "# v4-transport: design of the pollution transport experiment, 15 December 2026"
+    },
+    {
+     "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
+     "quote": "## Connected points: result, 15 December 2026"
+    }
+   ],
+   "prs": [
+    1012
+   ]
+  },
+  {
+   "id": "noise-ceiling",
+   "title": "NOISE-CEILING: how much of a river place's day-to-day spread in E. coli is sampling and lab noise",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "evaluation"
+   ],
+   "verdict": "Development on seen rows, not a test. Same-day results at one point vary about their day's mean by 0.043 (log10 units squared; 0.024 to 0.058 over points) against 0.30 within a place, about 14% of the spread. A forecast that knew each day's true value would order a place's days at about 0.83 to 0.86 (0.70 to 0.94 across every sensitivity); production orders the same rows at 0.37. Hindsight level, rain, sunshine and temperature reach 0.40 (+0.035, +0.010 to +0.057); adding same-day results elsewhere on the river reaches 0.46 (+0.094, +0.067 to +0.115).",
+   "scope": "410 same-day EA results in 81 groups at 20 river monitoring points (one holds 49%) and 53 Wessex Water results at Warleigh Weir, May to September 2012-26; within-place spread at 180 points; hindsight models on 10,411 river rows already read by RIVER-UNSEEN, v2-live and v3. Exploratory; the sealed winter reserve was not opened.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed. The limit on ordering days is missing information about the river on the day, not noise in the samples.",
+   "next": "Observed discharge timing (the transport list), scored in development as a share of the same-day-neighbour gain, and that gain split by upstream and downstream travel time.",
+   "records": [
+    {
+     "doc": "docs/NOISE-CEILING-2026-12.md",
+     "quote": "## Answer in brief"
+    },
+    {
+     "doc": "docs/NOISE-CEILING-2026-12.md",
+     "quote": "### Recommended next experiment"
+    }
+   ],
+   "prs": [
+    1013
+   ]
+  },
+  {
+   "id": "northern-ireland-audit-2026-12",
+   "title": "Northern Ireland data audit: DAERA's daily predictions, confirmed blue-green algae, and what blocks a forecast",
+   "section": "data",
+   "topics": [
+    "nations",
+    "coast",
+    "algae",
+    "sources"
+   ],
+   "verdict": "DAERA runs a daily pollution prediction at 6 of 33 bathing waters (public layer, licence field empty); NIEA publishes 768 confirmed blue-green algae report points since 2024 under the Open Government Licence; there is no official river E. coli series; NI Water's spill data still needs written approval.",
+   "scope": "Public sources read on 15 Dec 2026; bathing samples counted by date only (5,072 at 33 waters, 2017-26, May to September). No sample value, reserved outcome or sealed experiment was read.",
+   "stage": "waiting",
+   "stage_note": "Observation lines built in #1016: algae confirmations within 1 km in the last year; DAERA's prediction behind DIPCAST_NI_PREDICTIONS, off until DAERA confirms the layer's reuse terms, which is Ethan's step.",
+   "next": "A versioned log of DAERA's daily predictions and a 2027 comparison protocol (DAERA against frozen coastal C1 at the six waters) before 1 June 2027.",
+   "records": [
+    {
+     "doc": "docs/NORTHERN-IRELAND-AUDIT-2026-12.md",
+     "quote": "**DAERA runs its own daily pollution prediction** at six bathing waters"
+    }
+   ],
+   "prs": [
+    1016
    ]
   }
  ],
