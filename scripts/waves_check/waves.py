@@ -16,7 +16,6 @@ import csv
 import json
 import math
 import subprocess
-import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -152,7 +151,7 @@ def measured_day_max(times_utc, values, qc) -> pd.Series:
 
 def close(model, measured) -> np.ndarray:
     model, measured = np.asarray(model, float), np.asarray(measured, float)
-    return np.abs(model - measured) <= np.maximum(ABS_TOL, REL_TOL * measured)
+    return np.abs(model - measured) <= np.maximum(ABS_TOL, REL_TOL * measured) + 1e-9   # 0.3 m is within 0.3 m
 
 
 def nearest_square(lat, lon, glat, glon, wet):

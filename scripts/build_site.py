@@ -7028,6 +7028,14 @@ def build(refresh: bool = True) -> dict:
     except Exception as e:  # noqa: BLE001 - a line beside the directory must not sink the build
         log.warning("sea temperature: %s", e)
         coastal_sea = {"state": "error", "shown": 0}
+    # The wave model's daytime wave height (waves_ahead.py, docs/WAVES-AHEAD-2026-12.md): only with
+    # DIPCAST_WAVES_AHEAD=1, and only the days the WAVES check passed (data/research/waves/passed.json).
+    from dipcast import waves_ahead
+    try:
+        coastal_waves = waves_ahead.attach(coastal["sites"])
+    except Exception as e:  # noqa: BLE001
+        log.warning("waves ahead: %s", e)
+        coastal_waves = {"state": "error", "shown": 0}
     coastal_spills = attach_coastal_spills(coastal["sites"], generated)
     # C1 at issue time (docs/COASTAL-C1-SHADOW-2027.md): from May to September, English beaches' forecast cells join the
     # directory fetch on their own budget (spare-capacity gated), then the day's shadow rows. Nothing reaches the site.
@@ -7055,7 +7063,7 @@ def build(refresh: bool = True) -> dict:
     health["coastal"] = {"status": coastal["status"], "sites": len(coastal["sites"]),
                          "samples": coastal.get("samples", {}).get("state"),
                          "with_sample": sum((s.get("sample") or {}).get("state") == "ok" for s in coastal["sites"]),
-                         "water_temperature_estimate": coastal_water, "sea_temperature": coastal_sea,
+                         "water_temperature_estimate": coastal_water, "sea_temperature": coastal_sea, "waves_ahead": coastal_waves,
                          "typical_readings": n_coastal_typical,
                          "rain_history": n_coastal_rain, "rain_now": n_coastal_rain_now,
                          "spills_nearby": coastal_spills}
