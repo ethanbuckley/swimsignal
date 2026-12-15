@@ -54,3 +54,12 @@ test('the choice after # is read back, and anything else is ignored', () => {
   assert.equal(W.writeHash('a', 'light'), '#spot=a');
   assert.equal(W.writeHash('a', 'auto'), '#spot=a&theme=auto');
 });
+
+test('with no place chosen the stage is one line, not an empty frame; the colour choices are teal', () => {
+  const fs = require('node:fs'), page = fs.readFileSync(require('node:path').join(__dirname, '../src/dipcast/site/widget.html'), 'utf8');
+  assert.match(page, /<div class="stage empty" id="stage"><p class="stage-empty">Pick a place above and its card shows here\.<\/p><iframe/);
+  assert.match(page, /\.stage\.empty iframe \{ display:none; \}/);
+  assert.match(page, /\.pick \.opt input \{[^}]*accent-color:var\(--brand\)/);
+  const js = fs.readFileSync(require('node:path').join(__dirname, '../src/dipcast/site/widget.js'), 'utf8');
+  assert.match(js, /stage\.classList\.toggle\('empty', !p\);\n\s+if \(!p\) \{/, 'the class follows the choice before the no-place return');
+});
