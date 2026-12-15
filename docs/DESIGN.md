@@ -8430,3 +8430,11 @@ workflow files, so each waited on Ethan editing YAML by hand.
   in its own PR. The earlier entries that say "Ethan adds the line to `site.yml` and sets the variable" still work; the
   file is the second way, and the one a session can do for him.
 - **Reverses nothing.**
+
+**Switched on, 15 December 2026** (Ethan: "All ready ones"), in `switches.toml`: live spill status, the winter beach
+rain word, river level days 1-3 in wording a ("Forecast for Friday: high for this gauge"), sea temperature days 1-2,
+the dated Landsat reading and the lake from space, and four shadow logs (lake satellite, river level, ML v2-live,
+algae weather), which log from 1 May 2027 or, for river level, from now. Each feature's own entry above describes
+what a swimmer sees. Still off: own-record (its PR #965 is reworked to the file separately), waves (the Mac job's
+waves step first), regional routing (the 26 Dec read), the gauge rain word (wording and the 11 Jan read), the three
+Worker features (a Worker deploy first) and the winter river days (development evidence only).
