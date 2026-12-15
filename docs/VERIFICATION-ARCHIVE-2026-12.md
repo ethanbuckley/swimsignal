@@ -15,7 +15,7 @@ window, a preregistered read or anything a swimmer sees. Cost: £0. It uses the 
 | Seals | `data/research/verification/seals.v1.json` | The preregistered reads whose outcomes the archive must not score early |
 | Sealed store | `state/verification_sealed.duckdb` | Outcomes for seals in "archive" mode. Only `sealed_read()` opens it, once, on or after the read date. No seal uses it yet |
 | Development report | `state/verification_report.json`, rewritten each build | Unsealed records only, with sealed counts beside them |
-| Spill feed delays | `src/dipcast/spill_feed_delay.py`, table `log_spill_feed_delay_v1` in the state database | One row per spill start or stop that is new in a poll: the feed's own event time, the record's stamp, and when SwimSignal first saw it |
+| Spill feed delays | `src/dipcast/spill_feed_delay.py`, table `log_spill_feed_delay_v2` in the state database (v1 superseded, see below) | One row per spill start or stop that is new in a poll: the feed's own event time, the record's stamp, and when SwimSignal first saw it |
 
 The build calls `verification_archive.run()` once per build, beside the gauge feed delay log. The live poll
 (`jobs.refresh_all`) calls `spill_feed_delay.log_poll()` before it replaces the last snapshot. Neither can stop a build
@@ -103,6 +103,34 @@ one row per new start or stop: `seen_lag_min` (first poll that held it minus the
 the feed's delay because it includes the wait for the next poll), `stamp_lag_min` (the record's LastUpdated minus the
 event time) and `missed_by_prev_poll` with `prev_lag_min` (the event had happened before the previous poll but was not
 in the feed then: a lower bound on the feed's delay). An overflow absent from the previous snapshot gives no row.
+
+### Version 2: re-published times are not events (15 December 2026)
+
+The first poll of version 1 (15 December 21:52 UTC) logged 539 rows, 516 of them United Utilities "events" with a
+median delay of 12.5 days. Ethan asked for genuine reporting delay to be told apart from historical timestamps and
+stale batches. Checked against `live_history.parquet` and `poll_log.parquet` from the `state` release:
+
+- 480 of the 516 were not new events. 415 stops and 65 starts carried the same time as the previous snapshot with
+  different sub-second digits: United Utilities' feed switches between whole seconds and milliseconds from poll to
+  poll (UUP00116: 21:06:22.879 at 21:31, 21:06:22.000 at 21:52). In the history since 19 November, 11% of United
+  Utilities' rows, 17% of South West Water's, 11% of Wessex Water's, 6% of Northumbrian Water's and 4% of Yorkshire
+  Water's differ from the row before only below one second.
+- One was an old event the feed exposed (UUP00085: an end on 1 January 2025, after a status start of 8 May 2025). One
+  Wessex Water row was a rollback (WXW00906: latest end 21:04 on 15 December, then 28 November at the next poll).
+- United Utilities' `LastUpdated` is one stamp for the whole feed (21:50:45 on 2,254 of 2,255 rows), not a per-record
+  time, so its `stamp_lag_min` says nothing about one event. Severn Trent, Thames and Yorkshire Water had a single
+  stamp across all their rows in that poll too.
+- The 35 genuine United Utilities events in that poll had a median seen delay of 30 minutes.
+
+Version 2 (`log_spill_feed_delay_v2`) logs an event only if its time, to the minute, is later than every event time
+the previous snapshot held for that overflow, the minute rule `replay.py` already uses. Each poll's health counts the
+rest under `not_new` ("precision" and "older"). Version 1 keeps its one poll and is not read.
+
+A retrospective estimate from the history (20 November to 15 December, same rule, 32,123 events) found United
+Utilities' median seen delay 84 minutes (90th percentile 277) with polls a median 73 minutes apart; 28% of its events
+had already happened at the previous poll, by a median 18 minutes; 0.1% took over a day. No company had more than
+4.2% of events take over a day (Thames Water). These include the wait for the next poll, and the history keeps only
+state changes, so they are estimates; the v2 log measures it poll by poll.
 
 ## Checked on real data (development, read only)
 

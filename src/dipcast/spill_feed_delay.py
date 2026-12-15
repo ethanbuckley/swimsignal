@@ -18,6 +18,21 @@ writes one row for each event that is new in this poll:
 
 An overflow not in the previous snapshot (its first poll, or a feed that came back) gives no row: nothing says when it
 changed. Rows for a carried-forward overflow (its company's feed down) are not written, as nothing new was read.
+
+An event is new only if its time, to the minute, is later than every event time the previous snapshot held for that
+overflow (status start, latest event start, latest event end). Two kinds of feed change are therefore not events and
+are counted in the poll's health instead (`not_new`):
+
+* "precision": the same time re-published with different sub-second digits. United Utilities, South West Water,
+  Wessex Water, Northumbrian Water and Yorkshire Water switch between whole seconds and milliseconds from poll to
+  poll (UUP00116 started 21:06:22.879 at the 21:31 poll and 21:06:22.000 at the 21:52 poll on 15 Dec 2026). replay.py
+  already keys events by the minute for the same reason.
+* "older": a time no later than one the previous snapshot already had: the feed rolled its latest event back to an
+  earlier one (WXW00906 on 15 Dec 2026: 21:04 that day, then 28 November) or exposed an old event (UUP00085: an end on
+  1 January 2025). That is a revision of history, not a late report.
+
+The first poll of version 1 (table log_spill_feed_delay_v1, 15 Dec 2026 21:52 UTC) logged 539 rows; 480 were these
+two kinds, which put United Utilities' median at 12.5 days. Version 2 starts a new table rather than rewrite that one.
 """
 
 from __future__ import annotations
@@ -31,7 +46,8 @@ from dipcast import config
 
 log = logging.getLogger(__name__)
 
-TABLE = "log_spill_feed_delay_v1"
+TABLE = "log_spill_feed_delay_v2"
+PREVIOUS_TABLE = "log_spill_feed_delay_v1"   # superseded 15 Dec 2026: counted re-published times as events
 COLUMNS = ("fetched_at", "prev_fetched_at", "site_id", "company", "change", "event_at", "last_updated", "seen_lag_min",
            "stamp_lag_min", "prev_lag_min", "missed_by_prev_poll")
 
@@ -54,12 +70,22 @@ def changes(poll: pd.DataFrame, previous: pd.DataFrame | None) -> pd.DataFrame:
     sid = cur["site_id"]
     p_start, p_end = _t(sid.map(prev["status_start"])), _t(sid.map(prev["latest_event_end"]))
     p_fetched = _t(sid.map(prev["fetched_at"]))
+    p_event = _t(sid.map(prev["latest_event_start"])) if "latest_event_start" in prev else pd.Series(pd.NaT, index=sid.index)
+    p_known = _t(pd.concat([p_start, _t(p_event), p_end], axis=1).max(axis=1)).dt.floor("min")
     status = pd.to_numeric(cur["status"], errors="coerce")
     start = _t(cur["status_start"]).fillna(_t(cur["latest_event_start"]))
     end = _t(cur["latest_event_end"])
     was = sid.map(prev_status)
-    new_start = (status == 1) & start.notna() & ((was != 1) | (start != p_start.fillna(pd.Timestamp(0, tz="UTC"))))
-    new_stop = end.notna() & (end != p_end.fillna(pd.Timestamp(0, tz="UTC")))
+    later = lambda t: t.notna() & (p_known.isna() | (t.dt.floor("min") > p_known))   # noqa: E731
+    changed = lambda t, p: t.notna() & (t != p.fillna(pd.Timestamp(0, tz="UTC")))   # noqa: E731
+    new_start = (status == 1) & later(start)
+    new_stop = later(end)
+    d_start, d_end = (status == 1) & changed(start, p_start), changed(end, p_end)
+    raw = ((status == 1) & (was != 1) & start.notna()) | d_start | d_end
+    same_min = lambda t, p: t.notna() & p.notna() & (t.dt.floor("min") == p.dt.floor("min"))   # noqa: E731
+    precision = raw & ~new_start & ~new_stop & (d_start | d_end) & (~d_start | same_min(start, p_start)) & \
+        (~d_end | same_min(end, p_end))
+    not_new = {"precision": int(precision.sum()), "older": int((raw & ~new_start & ~new_stop & ~precision).sum())}
     fetched = _t(cur["fetched_at"])
     stamp = _t(cur["last_updated"]) if "last_updated" in cur else pd.Series(pd.NaT, index=cur.index, dtype="datetime64[ns, UTC]")
     frames = []
@@ -71,7 +97,9 @@ def changes(poll: pd.DataFrame, previous: pd.DataFrame | None) -> pd.DataFrame:
                           "last_updated": stamp[mask]})
         frames.append(f)
     if not frames:
-        return pd.DataFrame(columns=COLUMNS)
+        out = pd.DataFrame(columns=COLUMNS)
+        out.attrs["not_new"] = not_new
+        return out
     out = pd.concat(frames, ignore_index=True)
     mins = lambda a, b: (a - b).dt.total_seconds() / 60   # noqa: E731
     out["seen_lag_min"] = mins(out["fetched_at"], out["event_at"]).round(1)
@@ -79,15 +107,18 @@ def changes(poll: pd.DataFrame, previous: pd.DataFrame | None) -> pd.DataFrame:
     missed = out["prev_fetched_at"].notna() & (out["event_at"] <= out["prev_fetched_at"])
     out["prev_lag_min"] = mins(out["prev_fetched_at"], out["event_at"]).where(missed).round(1)
     out["missed_by_prev_poll"] = missed
-    return out[list(COLUMNS)]
+    out = out[list(COLUMNS)]
+    out.attrs["not_new"] = not_new
+    return out
 
 
 def log_poll(poll: pd.DataFrame, previous: pd.DataFrame | None, path=None) -> dict:
     """Append this poll's new events to TABLE in the state database. Never raises."""
     try:
         rows = changes(poll, previous)
+        not_new = rows.attrs.get("not_new", {"precision": 0, "older": 0})
         if rows.empty:
-            return {"state": "ok", "rows": 0}
+            return {"state": "ok", "rows": 0, "not_new": not_new}
         from dipcast.forecast_log import _LOCK, _conn, append_rows
         with _LOCK:
             con = _conn(path)
@@ -102,7 +133,8 @@ def log_poll(poll: pd.DataFrame, previous: pd.DataFrame | None, path=None) -> di
                 append_rows(con, TABLE, COLUMNS, vals)
             finally:
                 con.close()
-        return {"state": "ok", "rows": len(rows), "median_seen_lag_min": float(rows["seen_lag_min"].median())}
+        return {"state": "ok", "rows": len(rows), "median_seen_lag_min": float(rows["seen_lag_min"].median()),
+                "not_new": not_new}
     except Exception as e:  # noqa: BLE001 - a log must never stop the poll
         log.warning("spill feed delay log failed: %s", e)
         return {"state": "error", "rows": 0, "error": str(e) or type(e).__name__}

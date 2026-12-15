@@ -242,7 +242,7 @@ def test_new_starts_and_stops_are_logged_with_the_delay_a_build_saw(tmp_path):
     assert b["change"] == "stop" and b["seen_lag_min"] == 10.0 and not bool(b["missed_by_prev_poll"])
     db = tmp_path / "s.duckdb"
     assert sfd.log_poll(cur, prev, db)["rows"] == 2
-    assert sfd.log_poll(cur, None, db) == {"state": "ok", "rows": 0}
+    assert sfd.log_poll(cur, None, db) == {"state": "ok", "rows": 0, "not_new": {"precision": 0, "older": 0}}
     s = sfd.summary(db)
     assert s["rows"] == 2 and {(x["change"], x["n"]) for x in s["by"]} == {("start", 1), ("stop", 1)}
 
@@ -253,6 +253,35 @@ def test_a_carried_row_keeps_its_last_status_so_a_running_spill_is_not_new():
     cur = _poll([{"site_id": "A", "company": "X", "status": 1, "status_start": "2026-12-15T04:00:00Z"}],
                 "2026-12-15T08:30:00Z")
     assert sfd.changes(cur, prev).empty
+
+
+def test_a_time_republished_with_other_sub_second_digits_is_not_a_new_event():
+    # UUP00116 on 15 Dec 2026: 21:06:22.879 at the 21:31 poll, 21:06:22.000 at the 21:52 poll
+    prev = _poll([{"site_id": "A", "company": "X", "status": 1, "status_start": "2026-12-15T21:06:22.879Z"},
+                  {"site_id": "B", "company": "X", "status": 0, "latest_event_end": "2026-12-02T21:27:49.783Z"}],
+                 "2026-12-15T21:31:31Z")
+    cur = _poll([{"site_id": "A", "company": "X", "status": 1, "status_start": "2026-12-15T21:06:22Z"},
+                 {"site_id": "B", "company": "X", "status": 0, "latest_event_end": "2026-12-02T21:27:49Z"}],
+                "2026-12-15T21:52:40Z")
+    ch = sfd.changes(cur, prev)
+    assert ch.empty and ch.attrs["not_new"] == {"precision": 2, "older": 0}
+
+
+def test_an_event_time_older_than_one_already_seen_is_a_revision_not_a_late_report(tmp_path):
+    # WXW00906 on 15 Dec 2026: latest event end 21:04 that day, then 28 November at the next poll
+    prev = _poll([{"site_id": "W", "company": "X", "status": 0, "status_start": "2026-12-15T21:04:00Z",
+                   "latest_event_start": "2026-12-15T21:02:00Z", "latest_event_end": "2026-12-15T21:04:00Z"},
+                  {"site_id": "U", "company": "X", "status": 0, "status_start": "2025-05-08T00:30:00Z"}],
+                 "2026-12-15T21:31:31Z")
+    cur = _poll([{"site_id": "W", "company": "X", "status": 0, "status_start": "2026-11-28T14:48:00Z",
+                  "latest_event_start": "2026-11-28T14:16:00Z", "latest_event_end": "2026-11-28T14:48:00Z"},
+                 {"site_id": "U", "company": "X", "status": 0, "status_start": "2025-05-08T00:30:00Z",
+                  "latest_event_end": "2025-01-01T09:28:12Z"}],
+                "2026-12-15T21:52:40Z")
+    ch = sfd.changes(cur, prev)
+    assert ch.empty and ch.attrs["not_new"] == {"precision": 0, "older": 2}
+    out = sfd.log_poll(cur, prev, tmp_path / "s.duckdb")
+    assert out["rows"] == 0 and out["not_new"]["older"] == 2
 
 
 def test_the_delay_log_never_raises():
