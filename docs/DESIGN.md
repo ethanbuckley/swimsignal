@@ -8535,3 +8535,37 @@ with the kept notes moved back a day and edited by hand (Henley's level, overflo
 changed state. The node tests (`tests/site_morning_brief.test.cjs`) and `tests/browser_smoke.mjs`. **Not checked:** a
 December forecast (no December fixture is in the repository, so the screenshots say November), Safari, a screen reader,
 the built site.
+
+## Scottish Water's overflow monitors near each Scottish bathing water (15 December 2026)
+
+Ethan, 15 December 2026: "Build nearby-overflow coverage for 80 beaches: Yes", "Attribute Scottish Water prominently:
+Yes", and keep displaying reported overflow activity apart from publishing predictions, preserving Scottish Water's
+note that monitors indicate potential events without confirming them (`src/dipcast/scotland_spills.py`).
+
+- **New:** each Scottish row on the coverage page, and each Scottish water's page, gets one line on the Scottish Water
+  monitors near or upstream of the water and how many indicated an overflow in the 48 hours to the stored snapshot.
+  The water's page shows it as a "Sewage overflows" tile (count in ink, "1 of 2"), and the prose page as its own
+  section, as the English coast does. On the 4 October 2026 snapshot, 75 of the 90 Scottish waters have at least one
+  monitor under the rule.
+- **Already decided, followed:** England's rule and look ("Sewage overflows near each English beach", 22 November
+  2026): within 2 km in a straight line, or upstream on a river that reaches within 2 km, up to 30 km along it. Plain
+  text, no colour, no level. A monitor not reporting live is counted as able to have overflowed unseen.
+- **New, Scotland only:** the words are Scottish Water's, not England's. A monitor "indicated an overflow"; nothing
+  "spilled" or "discharged" (a test refuses those words in the line). The note quotes Scottish Water: monitors "do not
+  confirm overflow events, they only indicate them".
+- **New, Scotland only:** the point is SEPA's map point for the water (SEPA's layer has no sampling point), and the
+  note says so. Outfalls into the sea and emergency overflows count, by distance alone: the forecast leaves them out
+  because it cannot route them down a river, but at a beach they are often the nearest.
+- **New, Scotland only:** the window ends at the snapshot's own fetch time, not the build's, since the API is asked
+  about every 3 hours. A snapshot more than 6 hours old, or none, prints "Scottish Water's overflow monitors could not
+  be read for this update ... That does not mean none overflowed" on every row, never nothing (the five-nation
+  sewage floor: missing sewage data never reads as lower risk).
+- **New:** Scottish Water's credit ("Overflow monitoring: Scottish Water", with a link to its overflow event data page
+  and "provided under an open licence for reuse") sits under the line's note, under the Scottish list, and in the
+  water page's Sources whenever the tile is on the page.
+- **Not changed:** no Scottish beach gets a SwimSignal forecast, chance or level. Only with `DIPCAST_SCOTTISH_WATER=1`
+  (the snapshot's poller); off, nothing is attached and every Scottish row is as before. The English TESTED paragraph
+  is not shown: those tests were on English beaches.
+- **Changed after Ethan's review, 15 December 2026 (new):** no headline says "none" without qualifying it. A quiet result reads "No overflows indicated by reporting monitors in the 48 hours to ..." followed by "7 of 10 monitors reporting". The tile's face is "None indicated" with "By reporting monitors ..." and the same count. When no monitor near the water is reporting, the line starts "Overflows unavailable" and the tile's face reads "Unavailable". A line that names overflows ends with the count too.
+- **Reversing the English coastal line's words (22 November 2026 entry), Ethan, 15 December 2026:** "standardise the English beach overflow wording across all nations". England now reads the same way, in its own verb: "No spills reported by reporting monitors in the 48 hours to ... 7 of 10 monitors reporting, near or upstream of the sampling point"; "3 of 7 sewage overflows near or upstream of the sampling point reported a spill ... 5 of 7 monitors reporting"; "Spills unavailable: ..." when none reports. The tile's face is "None reported" or "Unavailable" with the count. Why: "none of 5 reported a spill" read as all clear to a swimmer who only glances at the headline, even when some monitors were not reporting. The rule, the note and the TESTED paragraph are unchanged. Only England and Scotland show overflow lines; Wales, Northern Ireland and the Republic have none yet, and any they get uses `coastal_spills.coverage` and the same pattern.
+- **Reverses nothing.**

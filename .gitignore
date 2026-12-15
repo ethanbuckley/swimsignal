@@ -145,3 +145,4 @@ node_modules/
 
 # The redesign preview server keeps its copy of the forecast here (scripts/preview_redesign.py).
 .preview-data/
+!data/raw/scotland_audit/

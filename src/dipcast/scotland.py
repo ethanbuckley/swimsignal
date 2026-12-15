@@ -109,7 +109,10 @@ def card_lines(s: dict) -> list[str]:
     and today's rain. The coverage page's row and the water's own page (water_pages.py) both print these."""
     rating = (f'{s["rating"]["year"]} rating: {s["rating"]["value"]}' if s["rating"]
               else f'Not yet rated (SEPA: unclassified, {s["unrated_year"]})' if s.get("unrated_year") else "No rating listed")
-    return [escape(rating), 'Signs, samples and current advice: on SEPA\'s page', *_water(s), *_rain(s)]
+    from dipcast import scotland_spills
+    spills = scotland_spills.line(s)   # Scottish Water's monitors near the water: an observation, never a level
+    return [escape(rating), 'Signs, samples and current advice: on SEPA\'s page', *_water(s), *_rain(s),
+            *([spills] if spills else [])]   # HTML: its time is a <time>
 
 
 CREDIT_HTML = (f'<p class="small">{escape(CREDIT)} <a href="{SOURCE}">Source</a> · <a href="{LICENCE}">Licence</a>. '
@@ -133,4 +136,12 @@ def render(snapshot: dict) -> str:
             '<input type="search" id="scotland-search" placeholder="Bathing-water name">'
             f'<p id="scotland-count" class="small" aria-live="polite">{len(cards)} sites</p>'
             '<ul id="scotland-sites">' + ''.join(cards) + '</ul>'
-            + CREDIT_HTML)
+            + _spills_notes(snapshot) + CREDIT_HTML)
+
+
+def _spills_notes(snapshot: dict) -> str:
+    """The overflow lines' note and Scottish Water's credit, once under the list, when any row has the line."""
+    from dipcast import scotland_spills
+    if not any(s.get("spills_nearby") for s in snapshot["sites"]):
+        return ''
+    return scotland_spills.NOTE + scotland_spills.CREDIT_HTML
