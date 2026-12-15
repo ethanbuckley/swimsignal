@@ -10,7 +10,7 @@ yet. It changes no issued forecast, no frozen window and nothing a swimmer is to
    one UTC time, from one source, in one canonical unit. Samples must state their purpose (routine, reactive,
    investigative or unknown), and lab-limit counts keep their "<" or ">".
 2. **One adapter per source** (`adapters.py`). An adapter fetches, converts to rows and reports its health. It never
-   decides risk and never fills a gap. `REGISTRY` lists 22 planned adapters across the five nations, each tied to its
+   decides risk and never fills a gap. `REGISTRY` lists 24 planned adapters across the five nations, each tied to its
    row in `data/research/source_inventory.v1.json`.
 3. **Every forecast carries a metadata record** (`metadata.py`): geography, bathing season, how far ahead it has been
    tested in that nation, licensing, input freshness and what is missing. The record decides whether a forecast is
@@ -60,7 +60,7 @@ Each registry row has a role: **public** (feeds what a swimmer sees), **shadow**
 | England | live overflow feeds, inland bathing samples, flow gauges, radar rain | EDM event history, company event layers | none |
 | Wales | NRW bathing waters | NRW river archive (research), Hafren Dyfrdwy 2025 events | Dŵr Cymru live layer and history: written permission. NRW river levels: a free API key |
 | Scotland | SEPA river levels | Scottish Water live API (shadow), Scottish Water event history 2021-25 | Scottish Water live API licence name; SEPA bathing results and predictions: SEPA's permission |
-| Northern Ireland | DAERA bathing waters | none yet | NI Water overflow monitoring: personal, non-commercial terms only |
+| Northern Ireland | DAERA bathing waters | NIEA confirmed algae blooms (shadow until in the inventory) | NI Water overflow data: written approval, and only about 20% of overflows are monitored. DAERA's daily beach predictions: no licence stated |
 | Ireland | EPA bathing waters | GloFAS modelled flow (research) | OPW levels beyond stations 00001 to 41000; Uisce Éireann overflows are not published |
 
 The tests check that every inventory id exists, that no public row uses a source the inventory holds back, and that
@@ -187,8 +187,8 @@ until that result shows it matters.
 
 ## 7. Ranked national rollout plan (provisional)
 
-**Status:** waiting on the Scotland and Northern Ireland source audits, which started on 15 December. The Wales
-(PR #1010) and Ireland (PR #1014) audits have reported. England is the existing base and has no separate audit. This section will be
+**Status:** waiting on the Scotland source audit, which started on 15 December. The Wales (PR #1010), Ireland
+(PR #1014) and Northern Ireland (PR #1016) audits have reported. England is the existing base and has no separate audit. This section will be
 rewritten once all three report. The order below comes from the source inventory and the repository's own test
 records, and it may change.
 
@@ -205,7 +205,8 @@ records, and it may change.
 | 2 | Ireland and Northern Ireland, coastal and bathing-water pages | Open bathing samples (EPA CC BY 4.0, DAERA OGL v3). All 243 EPA waters already have cards, and the coastal rain line passed an unseen test in November (PR #1014) | Season metadata (per-water extensions) and extending the daily sea temperature job west of 6.5°W, which now leaves out most of Ireland; sea temperature is validated in England only, so it stays transferred there. No sewage forecast: no open overflow data in either |
 | 3 | Wales, coastal and bathing-water pages | NRW bathing data open; no Welsh overflow data cleared | Same as rank 2 |
 | 4 | Wales, river forecast | Hafren Dyfrdwy events are CC BY 4.0 for 2025 only (2024 and 2026 unconfirmed); Dŵr Cymru (most of Wales) is personal-use only; 15 usable test rivers, so Wales alone could detect a gain of about 0.10, or 0.05 pooled with England | Ethan's requests to NRW (unpublished samples) and Dŵr Cymru; shadow only meanwhile, under the sewage floor |
-| 5 | Northern Ireland and Ireland, river forecast | No open overflow data (Uisce Éireann publishes none); no open river E. coli source in Ireland, and its 10 lake points fall in about 4 river systems (PR #1014) | Ethan's email to OPW for automated river-level use; research with GloFAS flow meanwhile |
+| 2b | Northern Ireland, beach comparison and algae | 5,072 beach samples 2017-26 (May to September only); NIEA confirmed algae blooms under OGL, 768 points since 2024, 218 at Lough Neagh (PR #1016) | Log DAERA's 2027 daily predictions at its 6 beaches against ours, once DAERA confirms terms (no licence stated); algae layer to the inventory |
+| 5 | Northern Ireland and Ireland, river forecast | No open overflow data (Uisce Éireann publishes none; NI Water needs approval); no official river E. coli testing in Northern Ireland and no open river E. coli source in Ireland, and its 10 lake points fall in about 4 river systems (PR #1014) | Ethan's email to OPW for automated river-level use; research with GloFAS flow meanwhile |
 
 ## 8. What this PR does not do
 
