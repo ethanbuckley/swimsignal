@@ -1,0 +1,222 @@
+{
+  "api_answer": {
+    "fetched_at": "2026-10-04T14:37:00Z",
+    "assets": 2074,
+    "by_status": {
+      "No Overflows": 1651,
+      "No Data Available": 279,
+      "Recent Overflow": 106,
+      "Overflowing": 38
+    },
+    "by_type": {
+      "CSO": 1734,
+      "SSSO": 177,
+      "EO": 102,
+      "CSO/EO": 58,
+      "CSO/SSSO": 2,
+      "CSO/SSSO/EO": 1
+    },
+    "emergency": 161,
+    "receiving_waters_named": 647
+  },
+  "snapped": {
+    "river_or_loch": 1588,
+    "marine": 419,
+    "not_snapped": 9,
+    "forecastable": 1485,
+    "forecastable_systems": 145
+  },
+  "history": {
+    "overflows_with_any_record": 1332,
+    "record_overflows_by_year": {
+      "2021": 126,
+      "2022": 237,
+      "2023": 267,
+      "2024": 273,
+      "2025": 1287
+    },
+    "spill_days_by_year_season": {
+      "2021": {
+        "may_sep": 1837,
+        "oct_apr": 4015,
+        "overflows_with_a_spill": 102
+      },
+      "2022": {
+        "may_sep": 3729,
+        "oct_apr": 7697,
+        "overflows_with_a_spill": 204
+      },
+      "2023": {
+        "may_sep": 4797,
+        "oct_apr": 8602,
+        "overflows_with_a_spill": 233
+      },
+      "2024": {
+        "may_sep": 4610,
+        "oct_apr": 8554,
+        "overflows_with_a_spill": 237
+      },
+      "2025": {
+        "may_sep": 14113,
+        "oct_apr": 22481,
+        "overflows_with_a_spill": 1044
+      }
+    },
+    "forecastable_with_history_3y": 147,
+    "forecastable_with_history_3y_systems": 35,
+    "forecastable_with_any_history": 914,
+    "forecastable_with_any_history_systems": 106,
+    "forecastable_2025_only": 742,
+    "forecastable_no_history": 571
+  },
+  "sepa_levels": {
+    "series_15min": 394,
+    "current": 349,
+    "snapped": 385,
+    "systems_current": 82,
+    "systems_with_gauge_and_forecastable_overflow": 45
+  },
+  "trial_spots": {
+    "spots": 20,
+    "systems": 9,
+    "by_system": {
+      "River Clyde": 7,
+      "River Dee": 3,
+      "River Spey": 2,
+      "River Tay": 2,
+      "River Tweed": 2,
+      "River Moriston": 1,
+      "Abhainn Srath Chrombuill": 1,
+      "River Almond": 1,
+      "River Forth": 1
+    }
+  },
+  "sepa_bathing_waters": {
+    "waters": 90,
+    "inland": 3,
+    "coast": 87,
+    "ratings": {
+      "Excellent": 44,
+      "Good": 30,
+      "Sufficient": 12,
+      "Poor": 4
+    },
+    "rating_year": [
+      "2026"
+    ],
+    "coast_with_overflow_within_5km": 80,
+    "coast_overflows_within_5km_median": 5.0
+  },
+  "named_rivers": {
+    "Tay (Loch Tay, Tummel, Garry)": {
+      "system_name": "River Tay",
+      "monitored_overflows_forecastable": 65,
+      "with_history_3y": 3,
+      "with_any_history": 42,
+      "live_now": 50,
+      "level_gauges_current": 36,
+      "trial_spots": 2
+    },
+    "Spey": {
+      "system_name": "River Spey",
+      "monitored_overflows_forecastable": 14,
+      "with_history_3y": 2,
+      "with_any_history": 8,
+      "live_now": 11,
+      "level_gauges_current": 14,
+      "trial_spots": 2
+    },
+    "Aberdeenshire Dee": {
+      "system_name": "River Dee",
+      "monitored_overflows_forecastable": 38,
+      "with_history_3y": 2,
+      "with_any_history": 26,
+      "live_now": 31,
+      "level_gauges_current": 8,
+      "trial_spots": 3
+    },
+    "Clyde": {
+      "system_name": "River Clyde",
+      "monitored_overflows_forecastable": 479,
+      "with_history_3y": 56,
+      "with_any_history": 261,
+      "live_now": 417,
+      "level_gauges_current": 37,
+      "trial_spots": 7
+    },
+    "Tweed": {
+      "system_name": "River Tweed",
+      "monitored_overflows_forecastable": 90,
+      "with_history_3y": 16,
+      "with_any_history": 65,
+      "live_now": 76,
+      "level_gauges_current": 32,
+      "trial_spots": 2
+    },
+    "Forth (Teith, Allan)": {
+      "system_name": "River Forth",
+      "monitored_overflows_forecastable": 42,
+      "with_history_3y": 4,
+      "with_any_history": 33,
+      "live_now": 37,
+      "level_gauges_current": 17,
+      "trial_spots": 1
+    },
+    "Ness (Loch Ness)": {
+      "system_name": "River Moriston",
+      "monitored_overflows_forecastable": 11,
+      "with_history_3y": 4,
+      "with_any_history": 6,
+      "live_now": 10,
+      "level_gauges_current": 7,
+      "trial_spots": 1
+    },
+    "Leven (Loch Lomond)": {
+      "system_name": "River Clyde",
+      "monitored_overflows_forecastable": 479,
+      "with_history_3y": 56,
+      "with_any_history": 261,
+      "live_now": 417,
+      "level_gauges_current": 37,
+      "trial_spots": 7
+    },
+    "Water of Leith (Edinburgh)": {
+      "system_name": "Water of Leith",
+      "monitored_overflows_forecastable": 44,
+      "with_history_3y": 0,
+      "with_any_history": 21,
+      "live_now": 38,
+      "level_gauges_current": 3,
+      "trial_spots": 0
+    },
+    "Almond (Lothian)": {
+      "system_name": "River Almond",
+      "monitored_overflows_forecastable": 53,
+      "with_history_3y": 3,
+      "with_any_history": 47,
+      "live_now": 48,
+      "level_gauges_current": 5,
+      "trial_spots": 1
+    },
+    "Don (Aberdeenshire)": {
+      "system_name": "River Don",
+      "monitored_overflows_forecastable": 33,
+      "with_history_3y": 1,
+      "with_any_history": 15,
+      "live_now": 30,
+      "level_gauges_current": 5,
+      "trial_spots": 0
+    },
+    "Nith": {
+      "system_name": "River Nith",
+      "monitored_overflows_forecastable": 25,
+      "with_history_3y": 4,
+      "with_any_history": 18,
+      "live_now": 22,
+      "level_gauges_current": 8,
+      "trial_spots": 0
+    }
+  },
+  "systems_listed": 190,
+  "systems_with_10plus_forecastable": 23
+}
