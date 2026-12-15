@@ -7438,6 +7438,11 @@ What a page holds, at `river/<slug>/`, written by `scripts/make_river_pages.py` 
   (on the river, or on a stream and how far up), its company, and where its water may be. Ten show; the rest fold.
 - **Places on the river**, each with its level for the days the forecast covers (**already decided**: a level word
   carries "risk"; "low risk is the forecast for sewage pollution, not a safety check").
+  - *Applied, 15 December 2026.* The day cells had said "High", "Very high" with no noun, and a place with no
+    monitored overflow upstream (Janet's Foss, 14 of the 49 river pages with places) "No level" in grey, which means no
+    forecast. Each cell now says "High risk", and such a place "No overflow upstream" with the teal bar and word, the
+    forecast along the river's own cell words (`CELL_WORD`); its label on the drawing says "No monitored overflow found
+    upstream". At 320 px a cell takes two lines ("Very / high risk") where it took one or two.
 
 How a river is found (**new**, all in `river_pages.py`):
 
