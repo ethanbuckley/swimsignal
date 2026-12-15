@@ -1161,7 +1161,7 @@ test('Places near me and a place page list the bathing waters outside the foreca
 test('a picked area opens on its own name and count, and a phone moves a focused search field to the top', () => {
   assert.match(JS, /<section class="opening slim area-open"><p class="backline"><a href="\$\{link\(\{ day \}\)\}">\$\{IC\.back\}All areas<\/a><\/p>\n      <h1 id="title" tabindex="-1">\$\{esc\(area\.name\)\}<\/h1><p class="lede">\$\{areaCount\(area, day\)\}<\/p><\/section>/);
   assert.match(JS, /<span class="area-n">\$\{areaCount\(a, day\)\}<\/span>/, 'the card and the page say the same count');
-  assert.match(JS, /return `\$\{bar\(!!area\)\}<main id="main" class="home\$\{route\.q && !area \? ' searching has-q' : ''\}">/, 'the search is in the header there');
+  assert.match(JS, /return `\$\{bar\(!!area\)\}<main id="main" class="home\$\{route\.q && !area \? ' searching has-q' : ''\}\$\{brief \? ' has-brief' : ''\}">/, 'the search is in the header there');
   assert.match(JS, /const pickedArea = day => \(!route\.q && route\.area && P\.areas\(DATA\.spots, day\)\.find\(a => a\.name === route\.area\)\) \|\| null;/, 'an area no place is in opens the home page');
   assert.match(JS, /window\.innerWidth >= 620\) return;/);
   assert.match(JS, /const fieldToTop = el => \{ const top = \(el\.closest\('\.field'\) \|\| el\)\.getBoundingClientRect\(\)\.top; if \(top > 16\) window\.scrollTo\(0, window\.scrollY \+ top - 12\); \};/);
