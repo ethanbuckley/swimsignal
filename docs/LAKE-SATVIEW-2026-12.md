@@ -121,7 +121,99 @@ Add one line to the build step's env in `.github/workflows/site.yml`, under `DIP
 Then set the repository variable `DIPCAST_LAKE_SATVIEW` to `1` (Settings, Secrets and variables, Actions, Variables).
 Rollback: delete the variable. Section 7 says what to check after the first build.
 
+## 7. After the first build with the switch on
+
+1. Open the run's build health (`site/data/health.json`, key `lake_satview`). Expect `"on": true`, `"places"` about 25
+   in winter, no `"error"` and no `"stopped"`. A cold start reads up to about 300 requests and 60 MB in winter
+   (measured, run log 3).
+2. Open a Lake District place, such as Windermere, Waterhead, and scroll to Conditions. You should see the picture,
+   its date and the Copernicus line. If no lake has had a clear image in 45 days, nothing shows, and that is correct.
+3. The mistake most likely: adding the line to the wrong step's `env`. It belongs to the step that runs
+   `build_site.py`, beside `DIPCAST_LIVE_STATUS`. In another step the build never sees it and the health entry reads
+   `"on": false`.
+
+## Results (15 December 2026)
+
+**What a swimmer sees, today.** With the switch on, 25 lake places on 17 outlines show a picture. The newest clear
+images were from 13 November to 11 December (Rutland Water on 11 December, most Lake District lakes on 16 November).
+No algae line in December. Screenshots, from real imagery: [winter, Windermere, Waterhead, 375 px](lake-satview/winter-windermere-375.png)
+and [1,440 px](lake-satview/winter-windermere-1440.png); [summer, Rydal Water, 375 px](lake-satview/summer-rydal-375.png)
+and [1,440 px](lake-satview/summer-rydal-1440.png). The summer shots use the real read of 19 July 2026 (picture and
+"algae likely", both from the image of 19 July). The rest of those two pages is 15 December's forecast with every date
+moved back 149 days, so their levels, rain and water figures are December's, not July's.
+
+**The algae call reproduces the Lab.** The live code, run for 19 July and 20 September 2026 at the 23 places, gave
+the same week's image and the same call as the Lab's `space.json` at all 46 place-weeks. On 19 July two places were
+"algae likely" (Frensham Great Pond and Rydal Water); on 20 September none.
+
+**How often a clear image exists** (every scene over the 17 outlines, the cloud mask only, `lake_satview.py coverage`):
+
+| | December 2025 to January 2026 | June to July 2026 |
+|---|---|---|
+| Scene and lake pairs | 614 (275 at 98% cloud or more, not read) | 676 (71 not read) |
+| Clear | 62 (10%) | 148 (22%) |
+| Clear dates per lake in the two months | median 2 (0 to 7) | median 6 (2 to 10) |
+| Days with a clear image in the last 14 days | median 52% of days (0% to 85%) | median 79% (38% to 91%) |
+| In the last 30 days | median 100% (0% to 100%) | median 100% (74% to 100%) |
+
+One lake, Loweswater, had no clear image in December and January. The brightness check (amendment 1) is not in these
+counts: in the 15 December read it turned down 3 of the 21 scene and lake pairs the cloud mask passed (and 1 more failed the no-data rule). So the true figures are a
+little lower. On 15 December every one of the 17 lakes had a picture within 45 days and only Rutland Water within 14.
+
+**Requests** (measured, ledgers in the scratch folder):
+
+| Read | Requests | Bytes | Time |
+|---|---|---|---|
+| Metadata search, sizing | 2 | 3.5 MB | |
+| Cold start, 15 December (first try, before amendment 1) | 255 | 50.6 MB | 90 s |
+| Cold start, 15 December (as built) | 287 | 57.5 MB | not timed |
+| Cold start, 20 September 2026, pictures and algae | 897 | 76.6 MB | 6 min for both, one after the other |
+| Cold start, 19 July 2026, pictures and algae | 620 | 165 MB | |
+| Coverage, December and January | 562 | 14.3 MB | |
+| Coverage, June and July | 1,020 | 17.8 MB | |
+| Debugging Brothers Water | 8 | 0.5 MB | |
+
+Every run stayed inside its caps, with no 429 and no server error. A warm day was not measured, because each day's
+first read here was a cold start. Inferred from the counts: a winter day reads one search and the scenes newer than
+each lake's newest picture, about 10 to 40 requests.
+
+**Page weight.** Each picture is a WebP of 7 to 45 KB (17 pictures, 292 KB in all, after amendment 1's brightening). `spots-lite.json` grows by about
+2.8 KB uncompressed with the switch on. The picture's file is asked for only when it comes within 300 px of the screen
+(run log 4). Phone Lighthouse on Windermere, Waterhead, served behind a proxy that adds 40 ms a response and gzips text
+as the live CDN does, five runs each, median simulated LCP: main 5,016 ms, this branch with the switch off 5,023 ms,
+with it on 5,016 ms. CLS 0 on all three. The picture was not fetched with the page in any phone run. It sits 1,898 px
+down a 375 by 812 screen.
+
+**What is not tested.**
+- How a swimmer reads the picture. Nobody outside this session has seen it.
+- The algae call's accuracy in 2026 or at the Lake District's deep lakes. The 2018-19 test barely covered them (5 high
+  weeks), and 19 of its 25 calls were at the Norfolk Broads, which have no listed place.
+- A build on the runner with the switch on: the cache in the Actions state, the run time inside the build, and the
+  pictures reaching the published site.
+- Safari, an iPhone by eye, and a screen reader on the picture and its fold.
+- Ice: a frozen lake would look bright and get no picture. No icy scene was seen.
+- Thin cloud over a lake that passes both checks. Coniston's 19 November picture has a few wisps over the water.
+
 ## Run log
 
 1. 15 December 2026: sections 1 to 5, before any image read. The cores file was made from the Lab's private cache
    (read only; its fingerprint was the same before and after).
+2. **Amendment 1, after the first pictures.** The first cold read (255 requests, 50.6 MB) gave all 17 lakes a picture,
+   but Brothers Water's of 29 November was fog: the cloud mask called the fog over the lake water (439 pixels) and
+   dark ground, and the true-colour picture was white (the median of each pixel's brightest colour over the lake was
+   254 of 255). A small lake under passing cloud read 90. Clear lakes read 1 to 41. Two changes, both in
+   `lake_satview.py`, before anything was built on the read:
+   - **A picture is used only if the lake itself looks dark**: the median, over the pixels inside the outline, of each
+     pixel's brightest colour must be 60 or less. Fog, cloud and ice over the water fail it. That only removes
+     pictures; it never adds one.
+   - **Brightened by one factor for all three colours**, so that the crop's 98th percentile reaches 220, at most 3
+     times and never darker. Winter images under a low sun were near black. One factor keeps ESA's hue. The
+     picture is a picture, not a measurement, and the page says so.
+   The second cold read (287 requests, 57.5 MB) gave Brothers Water its 16 November picture.
+3. Reads for 19 July and 20 September 2026 (the algae check above), and the two coverage periods.
+4. **The picture's request, after the Lighthouse runs.** With `loading="lazy"` alone, Chrome fetched the picture with
+   the page (it allows images up to about 1,250 px away), and an uncompressed local server showed 150 ms more
+   simulated LCP. The page now sets the picture's address only when it comes within 300 px of the screen
+   (`app.js`, `mountSatview`). The measured +150 ms itself came from 2.8 KB more of uncompressed `spots-lite.json`
+   (with the switch off the branch measured the same as main). Behind a gzip proxy, as the live site serves, there is
+   no difference (results above).
