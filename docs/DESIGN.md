@@ -8485,4 +8485,5 @@ note that monitors indicate potential events without confirming them (`src/dipca
 - **Not changed:** no Scottish beach gets a SwimSignal forecast, chance or level. Only with `DIPCAST_SCOTTISH_WATER=1`
   (the snapshot's poller); off, nothing is attached and every Scottish row is as before. The English TESTED paragraph
   is not shown: those tests were on English beaches.
+- **Changed after Ethan's review, 15 December 2026 (new):** no headline says "none" without qualifying it. A quiet result reads "No overflows indicated by reporting monitors in the 48 hours to ..." followed by "7 of 10 monitors reporting". The tile's face is "None indicated" with "By reporting monitors ..." and the same count. When no monitor near the water is reporting, the line starts "Overflows unavailable" and the tile's face reads "Unavailable". A line that names overflows ends with the count too. The English coastal line is not changed in this PR.
 - **Reverses nothing.**

@@ -435,17 +435,22 @@ def scotland_overflows_tile(site: dict) -> str:
         return ""
     sheet = scotland_spills.section(site, heading=False)
     if s.get("unavailable"):
-        return tile("overflows", "Sewage overflows", _words("Not read") + _say("Scottish Water's monitors, this update."), sheet)
+        return tile("overflows", "Sewage overflows", _words("Unavailable") + _say("Scottish Water's monitors could not be read this update."), sheet)
     if not s.get("overflows"):
         return tile("overflows", "Sewage overflows", _words("None on our map") + _say("Near or upstream of this water."), sheet)
     n, k, rep = s["overflows"], s.get("spilled") or 0, s.get("reporting", s["overflows"])
+    if not rep:   # no monitor reporting: unavailable, never "none"
+        return tile("overflows", "Sewage overflows", _words("Unavailable") + _say(f"{scotland_spills.coverage(s)}."), sheet)
     to = coastal.instant(s["to"]).astimezone(UK)
-    said = (f'Indicated an overflow in the {s["window_h"]} hours to <time datetime="{escape(to.isoformat(), quote=True)}">'
-            f'{to:%H:%M} on {to.day} {to:%b}</time>.')
+    window = (f'in the {s["window_h"]} hours to <time datetime="{escape(to.isoformat(), quote=True)}">'
+              f'{to:%H:%M} on {to.day} {to:%b}</time>')
+    if not k:   # Ethan's review, 15 Dec 2026: qualified by the reporting monitors, with the count beside it
+        face = _words("None indicated") + _say(f"By reporting monitors {window}. {scotland_spills.coverage(s)}.")
+        return tile("overflows", "Sewage overflows", face, sheet)
+    said = f'Indicated an overflow {window}.'
     if s.get("running"):
         said += f' {s["running"]} still indicating one at the last update.'
-    if rep < n:
-        said += f" {n - rep} not reporting live."
+    said += f" {scotland_spills.coverage(s)}."
     return tile("overflows", "Sewage overflows", _fig(f"{k:,}", f"of {n:,}") + _say(said), sheet)
 
 

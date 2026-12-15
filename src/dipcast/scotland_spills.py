@@ -84,32 +84,40 @@ UNAVAILABLE = ("Scottish Water's overflow monitors could not be read for this up
                "are not shown. That does not mean none overflowed")
 
 
+def coverage(s: dict) -> str:
+    """"7 of 10 monitors reporting" ("1 of 1 monitor reporting" for one)."""
+    n, rep = s["overflows"], s["reporting"]
+    return f'{rep} of {n} {"monitor" if n == 1 else "monitors"} reporting'
+
+
 def line(site: dict) -> str:
-    """One line under a Scottish water, as HTML (its time is a <time>), or '' when the build attached nothing."""
+    """One line under a Scottish water, as HTML (its time is a <time>), or '' when the build attached nothing.
+
+    The headline never says "none" unqualified (Ethan's review, 15 Dec 2026): a quiet result is "No overflows
+    indicated by reporting monitors", always followed by how many of the monitors were reporting, and with no
+    monitor reporting it says the overflows are unavailable."""
     from dipcast.coastal import when
     s = site.get("spills_nearby")
     if not s:
         return ''
     if s.get("unavailable"):
         return UNAVAILABLE
-    n, k = s["overflows"], s["spilled"]
+    n, k, rep = s["overflows"], s["spilled"], s["reporting"]
     if not n:
         return 'No Scottish Water overflow monitor on our map near or upstream of this water'
     to, h = when(s["to"]), s["window_h"]
-    if n == 1:
-        said = ('it indicates an overflow at the last update' if s["running"]
-                else f'it indicated an overflow in the {h} hours to {to}' if k
-                else f'no overflow indicated in the {h} hours to {to}')
-        unseen = '' if s["reporting"] else ', but it is not reporting live, so an overflow could have gone unseen'
-        return f'One Scottish Water overflow monitor near or upstream of this water: {said}{unseen}'
-    ran = f' ({s["running"]} still indicating one at the last update)' if s["running"] else ''
-    said = (f'{k} of {n} indicated an overflow in the {h} hours to {to}{ran}' if k
-            else f'none of {n} indicated an overflow in the {h} hours to {to}')
-    quiet = n - s["reporting"]
-    reporting = ('' if not quiet else
-                 f'. {quiet} of them {"is" if quiet == 1 else "are"} not reporting live, so an overflow could have '
-                 'gone unseen')
-    return f'Scottish Water overflow monitors near or upstream of this water: {said}{reporting}'
+    if not rep:   # k is 0 too: a monitor that indicated an overflow counts as reporting
+        who = ("the Scottish Water monitor near or upstream of this water is not reporting live" if n == 1 else
+               f"none of the {n} Scottish Water monitors near or upstream of this water is reporting live")
+        return f'Overflows unavailable: {who}, so an overflow could have gone unseen'
+    if not k:
+        return (f'No overflows indicated by reporting monitors in the {h} hours to {to}. {coverage(s)}, near or '
+                'upstream of this water')
+    ran = (f' ({"still indicating one" if n == 1 else str(s["running"]) + " still indicating one"} at the last update)'
+           if s["running"] else '')
+    who = "The Scottish Water monitor" if n == 1 else f'{k} of {n} Scottish Water monitors'
+    return (f'{who} near or upstream of this water indicated an overflow in the {h} hours to {to}{ran}. '
+            f'{coverage(s)}')
 
 
 NOTE = ('<p class="small">"Near or upstream of this water" means Scottish Water overflow monitors within 2 km of '
