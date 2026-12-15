@@ -250,3 +250,21 @@ def test_no_label_is_put_over_the_end_of_the_river():
         end = next(b for b in _boxes(svg) if b[3].startswith("Meets the River Ouse"))
         others = [b for b in _boxes(svg) if b[3] != end[3] and b[2] >= end[2] - 1]   # texts on the end's side of the line
         assert all(b[1] + 1 <= end[0] or b[0] - 1 >= end[1] for b in others), (narrow, end, others)
+
+
+def _tap_places():
+    days = [dict(date=f"2026-12-{15 + i}", day=d, level=lv)
+            for i, (d, lv) in enumerate(zip(["Tue", "Wed", "Thu", "Fri", "Sat"], ["high", "very high", "moderate", "high", "low"]))]
+    return [dict(id=f"p{i}", name=n, km=km, level="high", days=days)
+            for i, (n, km) in enumerate([("Linton Falls, Grassington", 26.0), ("Burnsall", 31.0), ("Appletreewick", 34.0)])]
+
+
+def test_day_words_keep_risk_and_fit_their_cells_under_360_px():
+    # At 320 px five columns were 50 px and "Moderate" is 57 px at 13 px, so "Moderate risk" ran into the next day.
+    # Under 360 px the days go in rows of three; the word itself is never shortened.
+    css = rp.RIVER_CSS
+    m = re.search(r"@media \(max-width: (\d+)px\) \{ \.days \{ grid-template-columns:repeat\((\d), minmax\(0, 1fr\)\);", css)
+    assert m and int(m[1]) >= 359 and int(m[2]) == 3
+    html = rp.page(stem(length_km=122.0, into="River Ouse", end_kind="meets"), [], [], _tap_places(), [], NOW, set())
+    assert "Moderate risk</span>" in html
+    assert ">Moderate</span>" not in html
