@@ -163,3 +163,19 @@ tracked data laid over), `DIPCAST_STATE` and a `DIPCAST_CACHE` holding clones of
 
 **Edit before any fit.** One word in "No bathing-water read on the bench" was changed after the first push (commit
 `30ab6dc3`, 00:08:51 UTC): a word on the style list was replaced by "scoring script". Nothing else changed.
+
+## Amendment 1, 15 December 2026: frozen before any scored row is built
+
+`v2_read.py freeze` ran at 00:12:58 UTC on commit `bd5df8ae`, on the 7,245 fit rows (79 places: the 59 points and 20
+bathing waters). No 2023-26 point row existed then.
+
+| File | SHA-256 | Exported trees against scikit-learn on the fit rows |
+|---|---|---|
+| `scripts/ml_combined/ml_combined_v2.py` | `3271a2c647c7dd1e8a749a221c9098e51ae8b550f8641d9ae73d9564134a791a` | |
+| `docs/ml-combined/v2/ml_combined_v2.model.json` | `59e2c2eeed6d90642530f699835dab378ea4eb3aa272915a2c3f753b1183106c` | largest difference 0.0 |
+| `docs/ml-combined/v2/ml_combined_v2_noown.model.json` | `4a0c9eaa0e29709074c7660218f3dd1864fa6893f3d904a9acc482d2c6cdbc89` | largest difference 0.0 |
+
+Pooled figures of the fit rows: 44.9% over 900, mean log10 count 2.947. `selftest` then ran the scoring path on
+1,500 of the fit rows (in sample; it prints no figure) to check that it runs: 78 seconds, no missing chance. Shared
+inputs fingerprinted before any run: `docs/ml-combined/v2/fingerprint_before.json` (the sealed table's SHA-256
+`95ca8c9f…` matches RIVER-UNSEEN's manifest).
