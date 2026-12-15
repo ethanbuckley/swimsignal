@@ -7136,6 +7136,12 @@ def build(refresh: bool = True) -> dict:
     import lake_sat_shadow   # scripts/, beside this file
     health["lake_sat_shadow"] = lake_sat_shadow.log_day(generated, version=__version__) if refresh else {
         "on": config.LAKE_SAT_SHADOW, "no refresh": True}
+    # ALGAE-WEATHER's 2027 shadow log (docs/LAKE-ALGAE-WEATHER-2027.md): off unless DIPCAST_ALGAE_WEATHER_SHADOW=1; once a
+    # UK day, May to September, from 06:00, one Open-Meteo request on spare calls. State database only; nothing reaches
+    # the site, and it cannot stop a build.
+    import lake_algae_weather_shadow   # scripts/, beside this file
+    health["algae_weather_shadow"] = lake_algae_weather_shadow.log_day(generated, version=__version__) if refresh else {
+        "on": config.ALGAE_WEATHER_SHADOW, "no refresh": True}
     # How late the EA's live rain gauges are at the first build after 06:00 (docs/COASTAL-C1F-STATEMENT-2026-12.md): one
     # request a day, one row a gauge, to 30 September 2027. A log: nothing reaches the site.
     from dipcast import gauge_feed_delay
