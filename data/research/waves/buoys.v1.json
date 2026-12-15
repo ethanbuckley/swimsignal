@@ -1,0 +1,447 @@
+{
+ "rule": "docs/WAVES-AHEAD-2026-12.md, 'Which buoys'",
+ "index_dated": "2026-12-14",
+ "buoys": {
+  "NO_TS_MO_6200041.nc": {
+   "lat": 53.05823,
+   "lon": 0.47513,
+   "institution": "Environment Agency Geomatics;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 11.72,
+   "used": false,
+   "start": "2006-09-25",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6200042.nc": {
+   "lat": 53.05783,
+   "lon": 1.09983,
+   "institution": "Environment Agency Geomatics;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 14.41,
+   "used": false,
+   "start": "2006-09-27",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6200043.nc": {
+   "lat": 52.31233,
+   "lon": 1.78433,
+   "institution": "Centre for Environment- Fisheries and Aquaculture Science (Cefas)- Lowestoft Laboratory",
+   "beach_km": 6.93,
+   "used": true,
+   "start": "2010-04-01",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6200044.nc": {
+   "lat": 51.5705,
+   "lon": 1.57867,
+   "institution": "Centre for Environment- Fisheries and Aquaculture Science (Cefas)- Lowestoft Laboratory",
+   "beach_km": 22.44,
+   "used": false,
+   "start": "2010-04-01",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6200287.nc": {
+   "lat": 53.53333,
+   "lon": -3.35333,
+   "institution": "Centre for Environment- Fisheries and Aquaculture Science (Cefas)- Lowestoft Laboratory",
+   "beach_km": 16.41,
+   "used": false,
+   "start": "2002-11-13",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6200288.nc": {
+   "lat": 50.746,
+   "lon": 0.754,
+   "institution": "Centre for Environment- Fisheries and Aquaculture Science (Cefas)- Lowestoft Laboratory",
+   "beach_km": 16.82,
+   "used": false,
+   "start": "2002-11-26",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6200289.nc": {
+   "lat": 53.53183,
+   "lon": 1.05383,
+   "institution": "Centre for Environment- Fisheries and Aquaculture Science (Cefas)- Lowestoft Laboratory",
+   "beach_km": 56.2,
+   "used": false,
+   "start": "2003-10-06",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6200290.nc": {
+   "lat": 50.63333,
+   "lon": -1.71933,
+   "institution": "Centre for Environment- Fisheries and Aquaculture Science (Cefas)- Lowestoft Laboratory",
+   "beach_km": 9.69,
+   "used": true,
+   "start": "2004-10-20",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6200292.nc": {
+   "lat": 51.43333,
+   "lon": -3.93333,
+   "institution": "Centre for Environment- Fisheries and Aquaculture Science (Cefas)- Lowestoft Laboratory",
+   "beach_km": 23.66,
+   "used": false,
+   "start": "2005-05-11",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6200293.nc": {
+   "lat": 54.91917,
+   "lon": -0.74867,
+   "institution": "Centre for Environment- Fisheries and Aquaculture Science (Cefas)- Lowestoft Laboratory",
+   "beach_km": 38.38,
+   "used": false,
+   "start": "2006-12-07",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201000.nc": {
+   "lat": 50.11432,
+   "lon": -5.50322,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 1.47,
+   "used": true,
+   "start": "2007-04-06",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201001.nc": {
+   "lat": 50.35299,
+   "lon": -5.17471,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 1.45,
+   "used": true,
+   "start": "2006-11-07",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201002.nc": {
+   "lat": 50.29165,
+   "lon": -3.61618,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 2.15,
+   "used": true,
+   "start": "2007-04-05",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201003.nc": {
+   "lat": 50.43348,
+   "lon": -3.51902,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 2.69,
+   "used": true,
+   "start": "2008-07-04",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201004.nc": {
+   "lat": 51.22717,
+   "lon": -3.46901,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 2.18,
+   "used": true,
+   "start": "2006-12-19",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201005.nc": {
+   "lat": 50.69349,
+   "lon": -2.75034,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 1.93,
+   "used": true,
+   "start": "2006-11-08",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201006.nc": {
+   "lat": 50.60249,
+   "lon": -2.523,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 4.29,
+   "used": true,
+   "start": "2006-12-22",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201007.nc": {
+   "lat": 50.62299,
+   "lon": -2.41333,
+   "institution": "Channel Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 1.6,
+   "used": true,
+   "start": "2006-12-18",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201008.nc": {
+   "lat": 50.71132,
+   "lon": -1.83983,
+   "institution": "Channel Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 0.95,
+   "used": true,
+   "start": "2003-07-16",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201009.nc": {
+   "lat": 50.71182,
+   "lon": -1.61549,
+   "institution": "Channel Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 1.5,
+   "used": true,
+   "start": "1996-05-20",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201010.nc": {
+   "lat": 50.65049,
+   "lon": -1.12949,
+   "institution": "Channel Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 1.28,
+   "used": true,
+   "start": "2003-07-16",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201011.nc": {
+   "lat": 50.73183,
+   "lon": -0.95932,
+   "institution": "Channel Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 5.45,
+   "used": true,
+   "start": "2003-07-10",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201012.nc": {
+   "lat": 50.72266,
+   "lon": -0.83881,
+   "institution": "Channel Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 4.53,
+   "used": true,
+   "start": "2008-08-22",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201013.nc": {
+   "lat": 50.73433,
+   "lon": -0.49397,
+   "institution": "Channel Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 8.19,
+   "used": true,
+   "start": "2003-07-08",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201014.nc": {
+   "lat": 50.76666,
+   "lon": 0.07453,
+   "institution": "Channel Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 1.53,
+   "used": true,
+   "start": "2008-01-22",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201015.nc": {
+   "lat": 50.78316,
+   "lon": 0.41719,
+   "institution": "Channel Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 4.9,
+   "used": true,
+   "start": "2003-07-09",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201017.nc": {
+   "lat": 51.0625,
+   "lon": 1.12804,
+   "institution": "Channel Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 1.02,
+   "used": true,
+   "start": "2003-07-09",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201018.nc": {
+   "lat": 51.25018,
+   "lon": 1.48302,
+   "institution": "Channel Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 6.12,
+   "used": true,
+   "start": "2008-06-10",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201019.nc": {
+   "lat": 53.91668,
+   "lon": -0.06685,
+   "institution": "East Riding Regional Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 6.14,
+   "used": true,
+   "start": "2008-06-07",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201024.nc": {
+   "lat": 51.05799,
+   "lon": -4.27702,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 3.26,
+   "used": true,
+   "start": "2009-06-17",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201025.nc": {
+   "lat": 50.33866,
+   "lon": -4.4107,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 3.09,
+   "used": true,
+   "start": "2009-06-22",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201026.nc": {
+   "lat": 51.35333,
+   "lon": -3.0185,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 2.78,
+   "used": true,
+   "start": "2009-09-10",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201027.nc": {
+   "lat": 50.57966,
+   "lon": -3.41719,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 2.7,
+   "used": true,
+   "start": "2010-12-07",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201028.nc": {
+   "lat": 53.89551,
+   "lon": -3.19616,
+   "institution": "Northwest Regional Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 9.83,
+   "used": true,
+   "start": "2011-06-30",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201029.nc": {
+   "lat": 53.98818,
+   "lon": -3.066,
+   "institution": "Northwest Regional Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 7.48,
+   "used": true,
+   "start": "2011-06-30",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201044.nc": {
+   "lat": 50.06232,
+   "lon": -5.30738,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 2.15,
+   "used": true,
+   "start": "2011-10-17",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201045.nc": {
+   "lat": 54.29402,
+   "lon": -0.31852,
+   "institution": "North East Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 5.15,
+   "used": true,
+   "start": "2013-01-17",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201046.nc": {
+   "lat": 54.50485,
+   "lon": -0.60802,
+   "institution": "North East Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 1.81,
+   "used": true,
+   "start": "2013-01-17",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201047.nc": {
+   "lat": 55.18517,
+   "lon": -1.47835,
+   "institution": "North East Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 2.03,
+   "used": true,
+   "start": "2013-06-20",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201050.nc": {
+   "lat": 53.2449,
+   "lon": 0.44699,
+   "institution": "Environment Agency Geomatics;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 7.5,
+   "used": true,
+   "start": "2012-05-23",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201051.nc": {
+   "lat": 52.826,
+   "lon": 1.54866,
+   "institution": "Environment Agency Geomatics;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 5.41,
+   "used": true,
+   "start": "2012-05-09",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201052.nc": {
+   "lat": 51.93817,
+   "lon": 1.39383,
+   "institution": "Environment Agency Geomatics;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 3.63,
+   "used": true,
+   "start": "2012-05-13",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201053.nc": {
+   "lat": 49.89198,
+   "lon": -6.31215,
+   "institution": "South West Coastal Monitoring;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 48.68,
+   "used": false,
+   "start": "2014-05-15",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201054.nc": {
+   "lat": 49.81667,
+   "lon": -6.544,
+   "institution": "Centre for Environment- Fisheries and Aquaculture Science (Cefas)- Lowestoft Laboratory",
+   "beach_km": 67.36,
+   "used": false,
+   "start": "2014-10-11",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201059.nc": {
+   "lat": 52.47586,
+   "lon": 1.81717,
+   "institution": "Environment Agency Geomatics;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 4.71,
+   "used": true,
+   "start": "2016-04-20",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_6201562.nc": {
+   "lat": 51.45617,
+   "lon": -5.23033,
+   "institution": "Centre for Environment- Fisheries and Aquaculture Science (Cefas)- Lowestoft Laboratory;Natural Resources Wales",
+   "beach_km": 70.38,
+   "used": false,
+   "start": "2019-10-22",
+   "end": "2026-11-27"
+  },
+  "NO_TS_MO_6204815.nc": {
+   "lat": 55.87667,
+   "lon": -2.07417,
+   "institution": "Centre for Environment- Fisheries and Aquaculture Science (Cefas)- Lowestoft Laboratory;Scottish Environment Protection Agency",
+   "beach_km": 14.35,
+   "used": false,
+   "start": "2025-12-10",
+   "end": "2026-08-12"
+  },
+  "NO_TS_MO_RyeBayDWR.nc": {
+   "lat": 50.85138,
+   "lon": 0.79055,
+   "institution": "Channel Coastal Observatory;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 7.95,
+   "used": true,
+   "start": "2008-08-27",
+   "end": "2026-11-30"
+  },
+  "NO_TS_MO_SpurnPointDWR.nc": {
+   "lat": 53.5598,
+   "lon": 0.1551,
+   "institution": "Environment Agency Geomatics;National Network of Regional Coastal Monitoring Programmes (NNRCMP)",
+   "beach_km": 10.07,
+   "used": false,
+   "start": "2024-06-19",
+   "end": "2026-11-30"
+  }
+ }
+}
