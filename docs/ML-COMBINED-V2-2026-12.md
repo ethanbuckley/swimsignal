@@ -62,7 +62,7 @@ rule, as 20 did in RIVER-UNSEEN. About 1,435 rows are expected. In 2012-22, 48% 
 ## No bathing-water read on the bench
 
 The bench (#700) gives a candidate its held-out rows with every outcome blinded. A place's running record needs the
-results of its earlier held-out samples, so it cannot be computed inside the bench without changing #700's harness.
+results of its earlier held-out samples, so it cannot be computed inside the bench without changing #700's scoring script.
 And ML-COMBINED's bench read 3 read all 2,395 held-out rows; a v2 read would be a second variant of one family on the
 same rows, which the bench's record calls weaker evidence. So there is no bench read. At bathing-water rivers the test
 is a prospective one, after this.
@@ -160,3 +160,6 @@ tracked data laid over), `DIPCAST_STATE` and a `DIPCAST_CACHE` holding clones of
 - The 7-day delay is assumed. The archive's real publication delay at monitoring points is not checked.
 - v2's 48-hour rain and exposure are ERA5-Land, which runs about 5 days behind. As fitted, v2 cannot run live. If it
   passes, the readout says what a live version needs.
+
+**Edit before any fit.** One word in "No bathing-water read on the bench" was changed after the first push (commit
+`30ab6dc3`, 00:08:51 UTC): a word on the style list was replaced by "scoring script". Nothing else changed.
