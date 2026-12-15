@@ -1677,9 +1677,16 @@
    "branch_exists": true,
    "date": "2026-12-15"
   },
+  "1024": {
+   "n": 1024,
+   "state": "open",
+   "branch": "claude/project-thread-uhmz2r",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
   "1021": {
    "n": 1021,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/project-thread-uhmz2r",
    "branch_exists": true,
    "date": "2026-12-15"
@@ -5744,7 +5751,8 @@
    ],
    "prs": [
     1011,
-    1021
+    1021,
+    1024
    ]
   },
   {
