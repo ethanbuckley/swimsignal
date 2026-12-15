@@ -2721,6 +2721,24 @@ def attach_coastal_spills(sites: list[dict], now: pd.Timestamp, points_file: Pat
         return {"error": str(e)}
 
 
+def attach_scottish_spills(sites: list[dict], now: pd.Timestamp) -> dict:
+    """Scottish Water's overflow monitors near each Scottish bathing water and which indicated an overflow in the 48
+    hours to the stored snapshot (scotland_spills.attach): no request, as ingest.scottish_water polled it. Only with
+    DIPCAST_SCOTTISH_WATER=1, which keeps the snapshot current; off, nothing is attached. A failure says the monitors
+    could not be read on every row, never nothing, and never stops the build."""
+    from dipcast import scotland_spills
+    from dipcast.ingest import scottish_water as sw
+    if not config.SCOTTISH_WATER:
+        return {"off": True}
+    try:
+        path = config.state_read(sw.LATEST_FILE)
+        snap = pd.read_parquet(path) if path.exists() else None
+        return scotland_spills.attach(sites, snap, _net(), pd.Timestamp(now).tz_convert("UTC"))
+    except Exception as e:  # noqa: BLE001 - an observation beside the directory must not sink the build
+        log.warning("Scottish spills nearby: %s", e)
+        return {"error": str(e), **scotland_spills.attach(sites, None, None, pd.Timestamp(now).tz_convert("UTC"))}
+
+
 def site_point(s: dict, points: dict) -> tuple[float, float] | None:
     """A directory site's (lat, lon): its own where its source gives one (Scotland, Ireland, Northern Ireland), else
     its sampling point on file (BATHING_WATER_POINTS: England, Wales), else None."""
@@ -7208,7 +7226,9 @@ def build(refresh: bool = True) -> dict:
     from dipcast.scotland import fetch as fetch_scotland
     scotland = fetch_scotland()
     n_sepa = attach_sepa(results, scotland)   # the Scotland trial's spots: SEPA's rating and page
+    scottish_spills = attach_scottish_spills(scotland["sites"], generated)   # Scottish Water's monitors nearby: no request
     health["scotland"] = {"state": scotland["state"], "sites": len(scotland["sites"]), "trial_spots_rated": n_sepa,
+                          "spills_nearby": scottish_spills,
                           **({"error": scotland["error"]} if scotland.get("error") else {})}
     # The Republic of Ireland's bathing waters: the EPA's list, samples and restrictions (ireland.py).
     from dipcast.ireland import fetch as fetch_ireland

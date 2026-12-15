@@ -200,8 +200,8 @@ Ranked by value for effort, using free data and existing compute.
 
 | Rank | Step | Effort | Depends on |
 |---|---|---|---|
-| 1 | Coastal overflows at Scotland's 87 bathing waters: nearby marine and river outfalls and how many spilled in the last 48 hours, as England's #730. Observation, not a forecast | 1 PR | Nothing new; the API is already polled |
-| 2 | Keep the live trial's 20 spots labelled; settle the live feed's licence name with Scottish Water | None | Ethan's contact |
+| 1 | Coastal overflows at Scotland's 87 bathing waters: nearby marine and river outfalls and how many spilled in the last 48 hours, as England's #730. Observation, not a forecast. **Built 15 Dec 2026 in this PR** (`src/dipcast/scotland_spills.py`): all 90 SEPA waters, Scottish Water's "indicated an overflow" wording, its credit; 75 of 90 have a monitor within the 2 km/river rule | 1 PR | Nothing new; the API is already polled |
+| 2 | Keep the live trial's 20 spots labelled (Ethan: keep on until Gate B, 15 Dec); settle the live feed's licence name with Scottish Water | None | Ethan's contact |
 | 3 | Read Gate B and the Scotland-map arm on or after 3 Feb 2027 | 1 PR | Window ends 31 Jan |
 | 4 | 2026 frozen-model backtest on all map locations: write the protocol in February, score in March or April | 2 PRs | Scottish Water's March 2027 file |
 | 5 | River levels at Scottish spots from SEPA (349 current gauges; a typical range from each gauge's own history) | 1-2 PRs | Register a Referer with SEPA's allowance, a free step |

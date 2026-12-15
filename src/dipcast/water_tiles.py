@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, beach_gauges, beach_rain_word, beach_winter_word, coastal, coastal_spills, daylight, lifeguards, rain_history, sea_temp, tide_gauge,
+from dipcast import (amenities, beach_gauges, beach_rain_word, beach_winter_word, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_temp, tide_gauge,
                      tide_stream, typical, water_pages, waves_ahead, wavenet)
 
 UK = ZoneInfo("Europe/London")
@@ -427,6 +427,28 @@ def overflows_tile(site: dict) -> str:
     return tile("overflows", "Sewage overflows", face, [*_no_head(coastal_spills.section(site)), coastal_spills.NOTE])
 
 
+def scotland_overflows_tile(site: dict) -> str:
+    """How many of Scottish Water's monitors near the water indicated an overflow in the 48 hours to the snapshot
+    (scotland_spills.py): a count in ink, never a level. Unread monitors say so, never "none"."""
+    s = site.get("spills_nearby")
+    if not s:
+        return ""
+    sheet = scotland_spills.section(site, heading=False)
+    if s.get("unavailable"):
+        return tile("overflows", "Sewage overflows", _words("Not read") + _say("Scottish Water's monitors, this update."), sheet)
+    if not s.get("overflows"):
+        return tile("overflows", "Sewage overflows", _words("None on our map") + _say("Near or upstream of this water."), sheet)
+    n, k, rep = s["overflows"], s.get("spilled") or 0, s.get("reporting", s["overflows"])
+    to = coastal.instant(s["to"]).astimezone(UK)
+    said = (f'Indicated an overflow in the {s["window_h"]} hours to <time datetime="{escape(to.isoformat(), quote=True)}">'
+            f'{to:%H:%M} on {to.day} {to:%b}</time>.')
+    if s.get("running"):
+        said += f' {s["running"]} still indicating one at the last update.'
+    if rep < n:
+        said += f" {n - rep} not reporting live."
+    return tile("overflows", "Sewage overflows", _fig(f"{k:,}", f"of {n:,}") + _say(said), sheet)
+
+
 def lifeguards_tile(chosen: dict | None, distance: str, fetched: str | None) -> str:
     """The RNLI's lifeguard unit at this beach, or the nearest within 5 miles (lifeguards.py), with its link and what
     the list leaves out in the sheet."""
@@ -558,7 +580,10 @@ def split(nation: str, site: dict, snapshot: dict) -> dict[str, list[str]]:
         rain.add(escape(rain_history.now_line(site, groups=False)))
     past = escape(typical.line(site["typical"])) if site.get("typical") else None
     out: dict[str, list[str]] = {k: [] for k in ("water", "rain", "past", "view", "latest", "record")}
+    spills = scotland_spills.line(site) if nation == "scotland" else None   # its own tile (scotland_overflows_tile)
     for x in water_pages.lines(nation, site, snapshot):
+        if spills and x == spills:
+            continue
         key = ("water" if water and x == escape(water) else "rain" if x in rain
                else "past" if x == past or 'href="samples.html#' in x else "view" if _in_view(x)
                else "latest" if _latest(nation, x) else "record")
@@ -660,6 +685,8 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
         record, latest = rating_tile(site, snapshot, extra), sample_tile(site, snapshot, history, bool(rain))
     else:
         (view, rain, record, latest), spills = other_tiles(nation, site, snapshot, history), ""
+        if nation == "scotland":
+            spills = scotland_overflows_tile(site)
     # The Research Lab tile names the tile that holds the beach's full past-samples-by-rain line: the rain tile, or
     # without today's rain the last sample's.
     held = re.search(r'<h2 class="wt-name">(.*?)</h2>', rain or latest or "")
@@ -713,6 +740,8 @@ def credits_seen(grid: str) -> list[str]:
         out.append(f'<p class="small">{wavenet.CREDIT.format(year=waves.group(1))}</p>')
     if 'id="gauges"' in grid:
         out.append(f'<p class="small">{beach_gauges.CREDIT}</p>')
+    if 'id="overflows"' in grid and "Overflow monitoring: Scottish Water" in grid:   # the credit its open licence asks for
+        out.append(scotland_spills.CREDIT_HTML)
     if 'id="lifeguards"' in grid:
         out.append('<p class="small">RNLI lifeguard units: contains Open Data licensed under the '
                    f'<a href="{lifeguards.LICENCE}">GIS Open Data Licence</a>.</p>')

@@ -8454,3 +8454,35 @@ the switch-on PR). Words only, on the method page.
   "safe", no figure.
 - **Nothing else changes** (**not changed**): the place pages, the five days and the alerts read the chance, not how
   it was made. The model stamp says the rest (`;own=c1-v1:...`).
+
+## Scottish Water's overflow monitors near each Scottish bathing water (15 December 2026)
+
+Ethan, 15 December 2026: "Build nearby-overflow coverage for 80 beaches: Yes", "Attribute Scottish Water prominently:
+Yes", and keep displaying reported overflow activity apart from publishing predictions, preserving Scottish Water's
+note that monitors indicate potential events without confirming them (`src/dipcast/scotland_spills.py`).
+
+- **New:** each Scottish row on the coverage page, and each Scottish water's page, gets one line on the Scottish Water
+  monitors near or upstream of the water and how many indicated an overflow in the 48 hours to the stored snapshot.
+  The water's page shows it as a "Sewage overflows" tile (count in ink, "1 of 2"), and the prose page as its own
+  section, as the English coast does. On the 4 October 2026 snapshot, 75 of the 90 Scottish waters have at least one
+  monitor under the rule.
+- **Already decided, followed:** England's rule and look ("Sewage overflows near each English beach", 22 November
+  2026): within 2 km in a straight line, or upstream on a river that reaches within 2 km, up to 30 km along it. Plain
+  text, no colour, no level. A monitor not reporting live is counted as able to have overflowed unseen.
+- **New, Scotland only:** the words are Scottish Water's, not England's. A monitor "indicated an overflow"; nothing
+  "spilled" or "discharged" (a test refuses those words in the line). The note quotes Scottish Water: monitors "do not
+  confirm overflow events, they only indicate them".
+- **New, Scotland only:** the point is SEPA's map point for the water (SEPA's layer has no sampling point), and the
+  note says so. Outfalls into the sea and emergency overflows count, by distance alone: the forecast leaves them out
+  because it cannot route them down a river, but at a beach they are often the nearest.
+- **New, Scotland only:** the window ends at the snapshot's own fetch time, not the build's, since the API is asked
+  about every 3 hours. A snapshot more than 6 hours old, or none, prints "Scottish Water's overflow monitors could not
+  be read for this update ... That does not mean none overflowed" on every row, never nothing (the five-nation
+  sewage floor: missing sewage data never reads as lower risk).
+- **New:** Scottish Water's credit ("Overflow monitoring: Scottish Water", with a link to its overflow event data page
+  and "provided under an open licence for reuse") sits under the line's note, under the Scottish list, and in the
+  water page's Sources whenever the tile is on the page.
+- **Not changed:** no Scottish beach gets a SwimSignal forecast, chance or level. Only with `DIPCAST_SCOTTISH_WATER=1`
+  (the snapshot's poller); off, nothing is attached and every Scottish row is as before. The English TESTED paragraph
+  is not shown: those tests were on English beaches.
+- **Reverses nothing.**
