@@ -8409,3 +8409,24 @@ once on 15 December 2026, both conditions passed. Code: `src/dipcast/beach_winte
 **Checked:** the tile's tests, and the live Cullercoats page of 15 December with the tile added and the site's
 stylesheet, at 375 px, face and sheet. **Not checked:** a full local build with the switch on, and the live site,
 which has it off.
+
+## Switches in switches.toml, not only site.yml (15 December 2026)
+
+Ethan asked how the features built and switched off could be turned on. Of 18 switches waiting, 16 needed a line in
+`.github/workflows/site.yml` before a repository variable could reach the build, and a session's token cannot push
+workflow files, so each waited on Ethan editing YAML by hand.
+
+- **New:** the build reads `switches.toml` at the repository root (`src/dipcast/__init__.py`, on the first import of
+  any dipcast module, before `config`). A line with a value turns a switch on; `""` is off. Every switch in it is off
+  as committed. Each line has a note: its record, its evidence, and anything that must happen first (a Worker deploy,
+  a release file, a wording choice).
+- **New:** a repository variable set to anything non-empty wins over the file, so `gh variable set NAME --body 0`
+  forces a switch off with no PR. `site.yml` passes an unset variable as `""`, which counts as unset. The 20 variables
+  `site.yml` already passes behave as before.
+- **New:** the build health carries `switches_file` with the switches the file turned on in that build.
+- **New:** tests never read the file (`tests/conftest.py` sets `DIPCAST_SWITCHES=off`). `tests/test_switches.py` checks
+  every name in the file is one the code reads, so a misspelt name fails CI instead of silently staying off.
+- **Already decided, unchanged:** turning a switch on is Ethan's decision. A session changes a value only on his yes,
+  in its own PR. The earlier entries that say "Ethan adds the line to `site.yml` and sets the variable" still work; the
+  file is the second way, and the one a session can do for him.
+- **Reverses nothing.**

@@ -1,0 +1,86 @@
+# Feature switches the site build reads (src/dipcast/__init__.py). "" is off; the value a line names turns it on.
+#
+# Turning a switch on or off is Ethan's decision. A session changes a value only on his yes, in a PR of its own.
+# A repository variable of the same name wins over this file when it is set to anything non-empty (site.yml passes
+# 20 of them), so `gh variable set NAME --body 0` forces a switch off with no PR. Unset variables count as unset.
+# Rollback: put the line back to "" (a PR), or set the variable to 0. Either way the next build is as before.
+# Tests never read this file (tests/conftest.py). tests/test_switches.py checks every name here is one the code reads.
+
+# --- Passed, ready: on changes what swimmers see -------------------------------------------------------------------
+
+# Spill chance uses each overflow's live status where the company publishes it. Passed on 2025 and as a frozen-model
+# backtest on Jan-Aug 2026 at every lead (docs/LIVE-FORECAST-2026-12.md, section 8). "1".
+DIPCAST_LIVE_STATUS = ""
+
+# Each overflow's own spill record (C1 offsets). Passed twice: -1.1% live, -2.6% on September EA. "1" covers every
+# company the read supports; a list of names covers those named (docs/OWN-RECORD-2026-12-switch.md, PR #965).
+# Changes model_version, so live scores split at that date.
+DIPCAST_OWN_RECORD = ""
+
+# Winter rain word on beach pages from the nearest rain gauge. Both conditions passed on 264 winter sample days at
+# 10 beaches, 9 of them in the South West (docs/BEACH-WINTER-STATEMENT-2026-12.md, PR #984). "1".
+DIPCAST_BEACH_WINTER_WORD = ""
+
+# River level for days 1-3 at gauged river places, against the gauge's usual range. Days 1-3 passed at 44 gauges;
+# day 4 failed and is not shown (docs/RIVER-LEVEL-AHEAD-2026-12.md, PR #991). The value is the wording: "a", "b" or
+# "c", as drafted in that record.
+DIPCAST_RIVER_LEVEL_AHEAD = ""
+
+# Sea temperature: today and the next 2 days. Days 1-2 passed SEA-LEADS (docs/SEA-TEMP-LEADS-2026-12.md, PR #972).
+# Needs the sea-temp release to hold a file (the Mac job, 06:30 daily). "1".
+DIPCAST_SEA_TEMP_AHEAD = ""
+
+# Today's wave height at beaches. Within tolerance on 92.9% of 29,539 buoy-days at 36 buoys; days 1-5 are judged
+# from 16 Feb 2027 (docs/WAVES-AHEAD-2026-12.md, PR #985). Needs the Mac job's waves step (sparse-checkout add and
+# pull, in that record). "1".
+DIPCAST_WAVES_AHEAD = ""
+
+# --- Observations: allowed as honest observation features, dated, never part of a forecast --------------------------
+
+# A dated Landsat surface-temperature reading on lake places (docs/LAKE-SAT-READING-2026-12.md, PR #980). "1".
+DIPCAST_LAKE_SAT = ""
+
+# The newest clear Sentinel-2 picture of the lake, dated, and an in-season "algae likely" line
+# (docs/LAKE-SATVIEW-2026-12.md, PR #986). "1".
+DIPCAST_LAKE_SATVIEW = ""
+
+# --- Waiting on a read or a decision before on ------------------------------------------------------------------------
+
+# Regional spill routing at Northumbrian and Wessex. Passed the unseen 2022 backtest at both, leads 1 and 2; the
+# record waits for the live shadow's read on or after 26 Dec 2026 (docs/REGIONAL-ROUTING-2026-11.md, PR #970). "1".
+DIPCAST_REGIONAL_ROUTING = ""
+
+# Rain-gauge word on beach pages. Needs Ethan's wording and placement, and the delay read by 11 Jan 2027
+# (docs/BEACH-RAIN-WORD-2026-12.md, PR #979). "1".
+DIPCAST_BEACH_RAIN_WORD = ""
+
+# River winter word on days 1-4. Development evidence only: the river model was fitted on the same winters, and no
+# unseen winter set exists (docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md, PR #969). Keep off. "1".
+DIPCAST_RIVER_WINTER_DAYS = ""
+
+# --- Need a Worker deployed first: on before the Worker breaks the buttons that call it ------------------------------
+
+# Days-that-suit-you alerts (push Worker, PR #974). "1".
+DIPCAST_PUSH_SUITS = ""
+
+# Club widget's view count (actions Worker, PR #975). "1".
+DIPCAST_EMBED_COUNT = ""
+
+# Back-to-low-risk alerts (push Worker, PR #676). "1".
+DIPCAST_PUSH_CLEARS = ""
+
+# --- Shadow logs: logging only, shown to no one. Safe to set any time ----------------------------------------------------
+
+# Lake satellite reading, 2027 prospective test (docs/LAKE-SAT-FRESH-2027.md, PR #982). "1".
+DIPCAST_LAKE_SAT_SHADOW = ""
+
+# River level ahead, every lead, every gauge, to judge day 4 and the weak gauges (PR #991). "1".
+DIPCAST_RIVER_LEVEL_AHEAD_SHADOW = ""
+
+# Combined ML model v2-live at 20 river bathing waters, May-Sep 2027, read after 1 Nov 2027
+# (docs/ML-COMBINED-V2-LIVE-2026-12.md, PR #994). "1".
+DIPCAST_ML_V2_SHADOW = ""
+
+# Algae weather chances at 18 lakes, May-Sep 2027, read 31 Jan 2028 (docs/LAKE-ALGAE-WEATHER-2027.md, PR #996).
+# About 12 Open-Meteo calls a day in season, spare calls only. "1".
+DIPCAST_ALGAE_WEATHER_SHADOW = ""
