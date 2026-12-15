@@ -402,9 +402,9 @@ def test_issuing_writes_nothing_inside_the_repository(tmp_path):
                            capture_output=True, text=True, check=True).stdout
         # The environment is not the repository: CI keeps .venv inside the checkout, and another xdist worker can
         # write into it (pytest's own files) while this test runs, which made it fail on PR #969 for no change of
-        # the briefing's.
-        return {line for line in r.splitlines()
-                if "__pycache__" not in line and ".pytest_cache" not in line and ".venv/" not in line}
+        # the briefing's. Tool caches are the same kind of thing: .ruff_cache changed during PR #997's first run.
+        tool_dirs = ("__pycache__", ".pytest_cache", ".venv/", ".ruff_cache", ".mypy_cache", "node_modules/")
+        return {line for line in r.splitlines() if not any(d in line for d in tool_dirs)}
     was = state()
     folder, _ = issue(tmp_path)
     B.decide(SESSION, tmp_path, "go", "Alex Example", "note")
