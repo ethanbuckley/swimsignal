@@ -1,5 +1,6 @@
 // A lake from space in today's Conditions (model.js, lakeSatviewSaid; docs/LAKE-SATVIEW-2026-12.md): the newest clear
-// Sentinel-2 picture all year, and from May to September the frozen weekly algae call. Never a negative from a gap.
+// Sentinel-2 picture all year, and at an often-green lake the lake-level line with its latest clear date. Never a
+// negative from a gap, and never a within-lake ("this week", "than usual") claim.
 //   TZ=UTC node --test tests/site_lake_satview.test.cjs
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
@@ -31,8 +32,8 @@ test('a picture up to 45 days old: dated, credited as Copernicus asks, with its 
   assert.equal(v.img, PIC.img); assert.equal(v.w, 419); assert.equal(v.h, 416);
   assert.equal(v.caption, 'Satellite image, 16 November. Contains modified Copernicus Sentinel data 2026.');
   assert.equal(v.alt, 'Ullswater, Glenridding from space, 16 November');
-  assert.equal(v.algae, '', 'no algae line in December');
-  assert.ok(!v.how.includes('Algae likely'));
+  assert.equal(v.green, '', 'no green line at a lake not in the often-green file');
+  assert.ok(!v.how.includes('Often appears green'));
   // 45 days is the last day it shows; 46 is too old; a date after today never shows; a later day never shows.
   assert.ok(said(WIN, {...PIC, date: '2026-10-31'}));
   assert.equal(said(WIN, {...PIC, date: '2026-10-30'}), null);
@@ -55,35 +56,43 @@ test('nothing at a river, with no block, or with a path that is not a satview pi
   assert.equal(said(WIN, {...PIC, w: 0}), null);
 });
 
-test('in season: the three states of the week, each dated, the gap said as a gap', () => {
-  const pic = {...PIC, date: '2026-07-17'};
-  const likely = said(SUM, {...pic, algae: {week_to: '2026-07-19', image: '2026-07-17', likely: true}});
-  assert.equal(likely.algae, 'From space this week: algae likely (image of 17 July).');
-  assert.ok(likely.how.includes('19 of those 25 calls were at the Norfolk Broads'));
-  assert.ok(likely.how.includes('22 times in 25'));
-  const none = said(SUM, {...pic, algae: {week_to: '2026-07-19', image: '2026-07-17', likely: false}});
-  assert.equal(none.algae, 'From space this week: no call (image of 17 July). ' + M.SATVIEW_NO_CALL);
-  assert.match(M.SATVIEW_NO_CALL, /does not mean there is none/);
-  const gap = said(SUM, {...pic, algae: {week_to: '2026-07-19', image: null, likely: null}});
-  assert.equal(gap.algae, 'From space this week: no clear image.');
-  // A week that is not today's is not shown; the picture still is.
-  const stale = said(SUM, {...pic, algae: {week_to: '2026-07-18', image: '2026-07-17', likely: true}});
-  assert.equal(stale.algae, ''); assert.ok(stale.img);
+const GREEN = {season: 2026, clear_weeks: 11, green_weeks: 7};
+
+test('an often-green lake: the lake-level line, what it can and cannot say, and the latest clear date', () => {
+  const v = said(WIN, {...PIC, often_green: GREEN, latest_clear: '2026-12-09'});
+  assert.equal(v.green, 'This lake often appears green in satellite imagery.');
+  assert.equal(v.greenMeans, 'This can be associated with algae, but satellite images cannot confirm harmful blooms or toxin levels.');
+  assert.equal(v.latest, 'Latest clear satellite image: 9 December.');
+  assert.ok(v.how.includes('7 of the 11 weeks with a clear satellite image'));
+  assert.ok(v.how.includes('not this week'));
+  // All year: the same line in summer, and no "this week" call of any kind.
+  const s = said(SUM, {often_green: GREEN, latest_clear: '2026-07-17'});
+  assert.equal(s.green, M.SATVIEW_GREEN); assert.equal(s.latest, 'Latest clear satellite image: 17 July.');
+  assert.equal(s.caption, 'Contains modified Copernicus Sentinel data 2026.', 'the credit with no picture');
 });
 
-test('an algae call with no picture still carries the credit; outside May to September no call is shown', () => {
-  const v = said(SUM, {algae: {week_to: '2026-07-19', image: '2026-07-17', likely: true}});
-  assert.equal(v.img, ''); assert.equal(v.caption, 'Contains modified Copernicus Sentinel data 2026.');
-  const oct = {gen: '2026-10-04T07:21:00+00:00', now: Date.parse('2026-10-04T09:00:00Z'),
-    days: ['2026-10-04', '2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08']};
-  assert.equal(said(oct, {algae: {week_to: '2026-10-04', image: '2026-10-02', likely: true}}), null);
+test('a missing or stale date adds nothing and takes nothing away; a lake not in the file gets no line', () => {
+  const none = said(WIN, {often_green: GREEN});
+  assert.equal(none.green, M.SATVIEW_GREEN); assert.equal(none.latest, '');
+  assert.equal(said(WIN, {often_green: GREEN, latest_clear: '2026-10-30'}).latest, '', '46 days old');
+  assert.equal(said(WIN, {often_green: GREEN, latest_clear: '2026-12-16'}).latest, '', 'after today');
+  assert.equal(said(WIN, PIC).green, '');
+  assert.equal(said(WIN, {often_green: {...GREEN, green_weeks: 12}}), null, 'counts that do not add up');
+  assert.equal(said(WIN, {often_green: {season: 2026}}), null);
 });
 
-test('the words: no toxin claim, no "safe" or "clean", no "no algae", no em-dash', () => {
-  for (const t of [M.SATVIEW_NO_CALL, M.SATVIEW_HOW, M.SATVIEW_HOW_ALGAE, M.SATVIEW_CREDIT(2026)]) {
-    assert.doesNotMatch(t, /—|\bsafe\b|\bclean\b|\bno algae\b|toxins? (are|is) (absent|low)/i);
+test('the old weekly call is never shown, whatever the build sends', () => {
+  const v = said(SUM, {...PIC, date: '2026-07-17', algae: {week_to: '2026-07-19', image: '2026-07-17', likely: true}});
+  assert.equal(v.green, '');
+  assert.ok(!JSON.stringify(v).match(/algae likely|this week|than usual/i));
+  assert.equal(said(SUM, {algae: {week_to: '2026-07-19', image: '2026-07-17', likely: true}}), null);
+});
+
+test('the words: no toxin claim, no "safe" or "clean", no "no algae", no em-dash, no within-lake claim', () => {
+  for (const t of [M.SATVIEW_GREEN, M.SATVIEW_GREEN_MEANS, M.SATVIEW_HOW, M.SATVIEW_HOW_GREEN(7, 11, 2026), M.SATVIEW_CREDIT(2026)]) {
+    assert.doesNotMatch(t, /—|\bsafe\b|\bclean\b|\bno algae\b|toxins? (are|is) (absent|low)|greener than usual|algae likely/i);
   }
-  assert.match(M.SATVIEW_HOW_ALGAE, /not blue-green algae, toxins or the shore/);
+  assert.match(M.SATVIEW_HOW_GREEN(7, 11, 2026), /not blue-green algae, toxins or the shore/);
   assert.match(M.SATVIEW_HOW, /No picture means no clear image in the last 45 days, not anything about the water\./);
   assert.equal(M.SATVIEW_MAX_AGE_DAYS, 45);
 });

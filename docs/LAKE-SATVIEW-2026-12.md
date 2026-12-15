@@ -217,3 +217,42 @@ down a 375 by 812 screen.
    (`app.js`, `mountSatview`). The measured +150 ms itself came from 2.8 KB more of uncompressed `spots-lite.json`
    (with the switch off the branch measured the same as main). Behind a gzip proxy, as the live site serves, there is
    no difference (results above).
+5. **Amendment 2, 15 December 2026, Ethan's wording.** The weekly line ("From space this week: algae likely / no call /
+   no clear image") is no longer shown. It says something about this week at this lake, and ProjectGalileo's Exp 6
+   (PR #9, development data) found image models that tell lakes apart (lake-level skill +0.48 to +0.61) but none that
+   beats a lake's own usual level from one season to another. So the page now says only a lake-level fact, in
+   Ethan's words: "This lake often appears green in satellite imagery. This can be associated with algae, but
+   satellite images cannot confirm harmful blooms or toxin levels." followed by "Latest clear satellite image:
+   9 December." Three kinds of algae evidence are kept apart:
+
+   | Evidence | Display | State |
+   |---|---|---|
+   | Past satellite images | "This lake often appears green in satellite imagery." | On, at the places below |
+   | A recent change at one lake | "Greener than usual for this lake" | Off, no code, until a within-lake signal is validated |
+   | Official confirmed report | Confirmed blue-green algae, with date and source | Northern Ireland's NIEA line, unchanged |
+
+   - **Which lakes.** `data/research/lake_often_green.v1.json` (`lake_satview.py freeze-often`), counted from the
+     Research Lab's 2026 season (`prototypes/research-lab/algae-weather/space.json`, the frozen candidate, unchanged).
+     A place qualifies when at least 6 of its May to September weeks had a clear image and at least a third of those
+     images were "algae likely". One place does: **Frensham Great Pond, 7 of 11 clear weeks**. The next highest are
+     1 in 8 to 1 in 12 (Crummock Water and Hatchmere 1 of 8, Rydal Water 1 of 10, Derwent Water at Calfclose Bay 1 of
+     11, Bassenthwaite Lake 1 of 12); the other 17 places with a core had none. The rule was set after seeing these
+     counts, but any share above 12.5% and up to 63%, with any minimum up to 11 clear weeks, gives the same single
+     lake, so the result does not hang on the choice.
+   - **The line is shown all year**, since it describes the lake over a season and not the day. "How we know" says
+     the season, the counts, the rule, that it is not about this week, and what it cannot detect.
+   - **The latest clear date** is the newer of the picture's date (at most 45 days old) and, for these places, the
+     newest scene of the last 45 days whose core passed #377's usable rule. Frensham has no WFD outline, so no
+     picture; the build now checks its core's scenes all year (scene classification only, newest first, stopping at
+     the first usable one, cached, inside the existing caps). With no date, or one over 45 days old, the date
+     sentence is left out. A read that stopped early is not evidence that no clear image exists, so the page never says
+     "no clear image".
+   - **Missing imagery never changes anything else.** The line is not part of any level, verdict or rating. No date,
+     no picture or a failed read only leave text out.
+   - **Not changed:** the picture and its caption, the frozen candidate and its threshold, the weekly read (still
+     made and cached in season, for research), the Research Lab's exhibit 9, and Northern Ireland's confirmed algae
+     line (`northern_ireland.py`).
+   - **Weak point.** The fact rests on one season of NDCI calls, and the 2018-19 test's calls were mostly at the
+     Norfolk Broads. Galileo's Exp 6 found NDCI alone separates lakes only weakly (lake-level skill +0.07, against
+     +0.48 or more for the multi-index image models, which are not on the site). A second season (2027) or the
+     multi-index model would put the list on firmer ground.

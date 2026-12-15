@@ -8569,3 +8569,27 @@ note that monitors indicate potential events without confirming them (`src/dipca
 - **Changed after Ethan's review, 15 December 2026 (new):** no headline says "none" without qualifying it. A quiet result reads "No overflows indicated by reporting monitors in the 48 hours to ..." followed by "7 of 10 monitors reporting". The tile's face is "None indicated" with "By reporting monitors ..." and the same count. When no monitor near the water is reporting, the line starts "Overflows unavailable" and the tile's face reads "Unavailable". A line that names overflows ends with the count too.
 - **Reversing the English coastal line's words (22 November 2026 entry), Ethan, 15 December 2026:** "standardise the English beach overflow wording across all nations". England now reads the same way, in its own verb: "No spills reported by reporting monitors in the 48 hours to ... 7 of 10 monitors reporting, near or upstream of the sampling point"; "3 of 7 sewage overflows near or upstream of the sampling point reported a spill ... 5 of 7 monitors reporting"; "Spills unavailable: ..." when none reports. The tile's face is "None reported" or "Unavailable" with the count. Why: "none of 5 reported a spill" read as all clear to a swimmer who only glances at the headline, even when some monitors were not reporting. The rule, the note and the TESTED paragraph are unchanged. Only England and Scotland show overflow lines; Wales, Northern Ireland and the Republic have none yet, and any they get uses `coastal_spills.coverage` and the same pattern.
 - **Reverses nothing.**
+
+## The satellite algae line on a lake's page: a lake-level fact, not a weekly call (15 December 2026)
+
+Ethan, 15 December 2026, after ProjectGalileo's satellite results (skill between lakes, none within a lake). Record:
+[LAKE-SATVIEW-2026-12](LAKE-SATVIEW-2026-12.md), amendment 2. Words: `model.js`, `lakeSatviewSaid`. Markup:
+`app.js`, `condsHtml`.
+
+- **Reversing "May to September, at 23 places, one line in bold above the caption"** (15 December, "A lake from space
+  on its place's page"). The weekly "From space this week: algae likely / no call / no clear image" line is gone from
+  the page. Why: it is a claim about this week at this lake, and that has not been shown to work.
+- **New: "This lake often appears green in satellite imagery."** in bold, then "This can be associated with algae, but
+  satellite images cannot confirm harmful blooms or toxin levels." then "Latest clear satellite image: 9 December.",
+  in one paragraph above the picture's caption, all year, only at lakes in `lake_often_green.v1.json` (today one:
+  Frensham Great Pond). Ethan's wording, without the satellite emoji: the site uses no emoji (its icons are SVG and
+  text glyphs, "Text glyphs as icons").
+- **New: three kinds of algae evidence, kept apart.** Past satellite images: "Often appears green in satellite
+  imagery". A recent change at one lake, once validated: "Greener than usual for this lake" (no code; off). An
+  official report: "Confirmed blue-green algae", with date and source (Northern Ireland's line, unchanged).
+- **Already decided, kept:** missing imagery is not a reading. No date leaves the date sentence out; nothing says "no
+  clear image" or "no algae". No colour, level word or verdict.
+- **Checked:** headless Chromium at 375 and 1,440 px on the smoke fixture with an often-green block added
+  ([375 px](lake-satview/often-green-375.png), [1,440 px](lake-satview/often-green-1440.png)). The line is in the
+  muted meta size of the Cold water and Lake shore lines, its first sentence in ink. **Not checked:** a build with
+  real imagery, Safari, a screen reader.

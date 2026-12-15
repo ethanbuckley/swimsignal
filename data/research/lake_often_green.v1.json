@@ -1,0 +1,196 @@
+{
+ "schema": "swimsignal.lake-often-green",
+ "version": "1.0.0",
+ "description": "Lake places that often appear green in Sentinel-2 imagery: the share of May-September weeks with a clear image whose image was at or over the frozen candidate's NDCI threshold. A lake-level fact for comparing lakes, not a change within a lake, not chlorophyll, not blue-green algae and not toxins.",
+ "protocol": "docs/LAKE-SATVIEW-2026-12.md, amendment 2",
+ "season": 2026,
+ "months": [
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "source": "prototypes/research-lab/algae-weather/space.json",
+ "source_sha256": "f9337cad1a4483aae505c6145114cc2271db1c3f9d4d493b2680b307aac3d394",
+ "candidate": {
+  "code": "4cc55da4fd843d45265fa0aa950fc51fe9dcbaec001c289df3951363a7654587",
+  "params": "71eb8a014555ff0c06055782f0e8b57fad070bde979f67e8f2d5770b21bf95b7",
+  "threshold_ndci": 0.1203,
+  "label_ugl": 20
+ },
+ "rule": {
+  "min_clear_weeks": 6,
+  "min_green_share": 0.3333
+ },
+ "places": {
+  "bassenthwaite": {
+   "name": "Bassenthwaite Lake",
+   "clear_weeks": 12,
+   "green_weeks": 1,
+   "often": false
+  },
+  "brothers-water": {
+   "name": "Brothers Water",
+   "clear_weeks": 13,
+   "green_weeks": 0,
+   "often": false
+  },
+  "buttermere": {
+   "name": "Buttermere",
+   "clear_weeks": 0,
+   "green_weeks": 0,
+   "often": false
+  },
+  "bw-ukd1101-45800": {
+   "name": "Derwent Water at Crow Park",
+   "clear_weeks": 16,
+   "green_weeks": 0,
+   "often": false
+  },
+  "bw-ukd1203-45625": {
+   "name": "Windermere, Lakeside YMCA",
+   "clear_weeks": 14,
+   "green_weeks": 0,
+   "often": false
+  },
+  "bw-ukd1203-45650": {
+   "name": "Windermere, Millerground Landing",
+   "clear_weeks": 14,
+   "green_weeks": 0,
+   "often": false
+  },
+  "bw-ukd1203-45675": {
+   "name": "Windermere, Rayrigg Meadow",
+   "clear_weeks": 17,
+   "green_weeks": 0,
+   "often": false
+  },
+  "bw-ukd1203-45700": {
+   "name": "Windermere, Fellfoot",
+   "clear_weeks": 7,
+   "green_weeks": 0,
+   "often": false
+  },
+  "bw-ukd1230-45725": {
+   "name": "Coniston Water, Brown Howe",
+   "clear_weeks": 10,
+   "green_weeks": 0,
+   "often": false
+  },
+  "bw-ukd1230-45750": {
+   "name": "Coniston Water, Boating Centre",
+   "clear_weeks": 11,
+   "green_weeks": 0,
+   "often": false
+  },
+  "bw-ukd1230-45775": {
+   "name": "Coniston Water, Monk Coniston",
+   "clear_weeks": 7,
+   "green_weeks": 0,
+   "often": false
+  },
+  "bw-ukf2208-09701": {
+   "name": "Rutland Water Whitwell Creek",
+   "clear_weeks": 13,
+   "green_weeks": 0,
+   "often": false
+  },
+  "bw-ukf2208-09702": {
+   "name": "Rutland Water Sykes Lane",
+   "clear_weeks": 13,
+   "green_weeks": 0,
+   "often": false
+  },
+  "bw-ukj2310-11945": {
+   "name": "Frensham Great Pond",
+   "clear_weeks": 11,
+   "green_weeks": 7,
+   "often": true
+  },
+  "crummock-water": {
+   "name": "Crummock Water",
+   "clear_weeks": 8,
+   "green_weeks": 1,
+   "often": false
+  },
+  "derwent-water-calfclose": {
+   "name": "Derwent Water, Calfclose Bay",
+   "clear_weeks": 11,
+   "green_weeks": 1,
+   "often": false
+  },
+  "elter-water": {
+   "name": "Elter Water",
+   "clear_weeks": 0,
+   "green_weeks": 0,
+   "often": false
+  },
+  "grasmere": {
+   "name": "Grasmere (lake)",
+   "clear_weeks": 7,
+   "green_weeks": 0,
+   "often": false
+  },
+  "hatchmere": {
+   "name": "Hatchmere, Delamere",
+   "clear_weeks": 8,
+   "green_weeks": 1,
+   "often": false
+  },
+  "loughrigg-tarn": {
+   "name": "Loughrigg Tarn",
+   "clear_weeks": 5,
+   "green_weeks": 0,
+   "often": false
+  },
+  "loweswater": {
+   "name": "Loweswater",
+   "clear_weeks": 15,
+   "green_weeks": 0,
+   "often": false
+  },
+  "osm-ullswater-sandwick": {
+   "name": "Ullswater, near Sandwick",
+   "clear_weeks": 11,
+   "green_weeks": 0,
+   "often": false
+  },
+  "osm-windermere-waterhead": {
+   "name": "Windermere, Waterhead, Ambleside",
+   "clear_weeks": 13,
+   "green_weeks": 0,
+   "often": false
+  },
+  "rydal-water": {
+   "name": "Rydal Water",
+   "clear_weeks": 10,
+   "green_weeks": 1,
+   "often": false
+  },
+  "semerwater": {
+   "name": "Semerwater",
+   "clear_weeks": 0,
+   "green_weeks": 0,
+   "often": false
+  },
+  "ullswater-glenridding": {
+   "name": "Ullswater, Glenridding",
+   "clear_weeks": 0,
+   "green_weeks": 0,
+   "often": false
+  },
+  "ullswater-pooley-bridge": {
+   "name": "Ullswater, Pooley Bridge",
+   "clear_weeks": 0,
+   "green_weeks": 0,
+   "often": false
+  },
+  "wastwater": {
+   "name": "Wastwater",
+   "clear_weeks": 5,
+   "green_weeks": 0,
+   "often": false
+  }
+ }
+}
