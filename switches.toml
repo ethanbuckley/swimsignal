@@ -65,6 +65,11 @@ DIPCAST_BEACH_RAIN_WORD = ""
 # unseen winter set exists (docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md, PR #969). Keep off. "1".
 DIPCAST_RIVER_WINTER_DAYS = ""
 
+# DAERA's daily pollution prediction on Northern Irish water pages, in DAERA's words, at the six waters in its model.
+# The layer states no licence; off until DAERA confirms reuse terms (Ethan, 15 Dec 2026). Off, it is not requested
+# (docs/NORTHERN-IRELAND-AUDIT-2026-12.md, PR #1016). "1".
+DIPCAST_NI_PREDICTIONS = ""
+
 # --- Need a Worker deployed first: on before the Worker breaks the buttons that call it ------------------------------
 
 # Days-that-suit-you alerts (push Worker, PR #974). "1".
