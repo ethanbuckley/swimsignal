@@ -1,0 +1,48 @@
+{
+ "river_unseen_store": {
+  "dev_rows_2023_26_best_match.parquet": "3fc62c451e6e345ed4eaadc63a5eeb446a2caa0176cac26b2b2d23382a13c03b",
+  "dev_rows_2023_26_era5land.parquet": "e7b679f018727840daa910fa5127ac12dbdac39cf4b470d043d3bdfba53335c4",
+  "heldout_rows_best_match.parquet": "9c532d1c209c21278315b967015e3e7266b2fcfabcef2b4d8e1c7e1bc20f2b04",
+  "heldout_rows_era5land.parquet": "382a335e0d6b010e8611bedf7d7fa409cab0c8ba56bb8a8bc9d9ad3ae20b3678",
+  "heldout_rows_no_overflow_era5land.parquet": "c7c87686eadb8ba051cfdd23371962a6a754f62ae19cf399e70d59603c4f4762",
+  "heldout_rows_sensitivity_era5land.parquet": "e060fca9c5e4fb42d832d751e5c851b024e2c758a791cc7168e2a7f934f4c052",
+  "samples.parquet": "95ca8c9f5e371ff0dd99defaa542a2a1a869b75910fa7900f4293054669cae9b",
+  "seen_river_rows_era5land.parquet": "7fac233ddea292fae7a0e036ebb2c05f1b3d66af9e1df5b079118959fe927629",
+  "unseen_set_dev_best_match.parquet": "4205dde14e670da44ecf63c05f9b3ce88e6ba2e10f3237f9c905fe8e90da70d3",
+  "unseen_set_heldback_2012_22_best_match.parquet": "6906dce8aa4308fc452d49e236261329b4ee6511ba0ef48fe27a55027aef1791",
+  "unseen_set_heldback_2023_26_best_match.parquet": "48212932dc0ab9e5cd843294d8a641f23903207d4f6612cb37502d9efaf7a698",
+  "unseen_set_heldout_best_match.parquet": "dc4de67671e0b76d225349464f949224451f65a26b8f74a46aab3317ef7d6088"
+ },
+ "bench_rows": {
+  "seen": "417648aa938c7bb74e8eb85e8128a4227499a24474330f704f05ca14e3a91e13",
+  "heldout": "b3a30b5e0685251e8bf6cbf3a7d3bff6a37b0c56d820ff9a82c817da990c67ad"
+ },
+ "models": {
+  "ecoli_model.json": "7daf7c8e407a82ba1344ab1b925092953791c138d690d5dc18093221d49ca09c",
+  "ml_combined_v2_live.model.json": "9e343339a88e26e8ca3939a9a6a785e463f0cbded78a862d7458eb49addfd86f"
+ },
+ "main_data_tree": {
+  "raw": {
+   "sha256": "9ef7d6f0029ba428942899b80841681135878b16834d29309ea995f8718d3914",
+   "files": 14518
+  },
+  "processed": {
+   "sha256": "e62cd6ec808569a59e4aab1860bc338af13098d798dfdedef0b74aa55df72661",
+   "files": 97
+  },
+  "cache": {
+   "sha256": "80191f877f80af5d20db6a609d986aab6d10e62a3cc9d4da20ed83e4308947f5",
+   "files": 11970
+  }
+ },
+ "scratch_rain_sources": {
+  "/Users/ethanbuckley/dipcast-scratch/ml-v2-live-unseen/cache/rain": {
+   "sha256": "8b62588d77c66797b92f22cd413511c0c237d8ae474152041ebce5e596df6249",
+   "files": 795
+  },
+  "/Users/ethanbuckley/dipcast-scratch/ml-combined-v2-live/cache/rain": {
+   "sha256": "07ec06059ed1df75b2bac4ce93d655e0ad7b1774ce4c5488c4bce0ef403cb7b7",
+   "files": 1324
+  }
+ }
+}

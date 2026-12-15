@@ -1,0 +1,633 @@
+{
+ "note": "development on rows seen before v3; not a test",
+ "rows": 11414,
+ "points": 180,
+ "systems": 82,
+ "rows_by_set": {
+  "bathing waters": 1003,
+  "fit points 2012-22": 6322,
+  "fit points 2023-26": 1492,
+  "v2-live half 2012-22": 561,
+  "v2-live half 2023-26": 2036
+ },
+ "input_cover_all_present": {
+  "L": 0.8023,
+  "S": 1.0,
+  "T": 1.0
+ },
+ "variants": {
+  "R0 target only (v2-live's inputs)": {
+   "rows": 11414,
+   "points": 180,
+   "points_15_or_more": 141,
+   "systems": 82,
+   "system_seasons": 394,
+   "over_900": 5339,
+   "share_over": 0.4678,
+   "mean_chance": {
+    "v3": 0.5066,
+    "production_deployed": 0.206,
+    "v2_live": 0.4658
+   },
+   "brier900": {
+    "v3": 0.17059,
+    "production_deployed": 0.30106,
+    "v2_live": 0.16717
+   },
+   "brier900_level_matched": {
+    "v3": 0.16976,
+    "production_deployed": 0.24661,
+    "v2_live": 0.16715
+   },
+   "rho_points": {
+    "v3": 0.3808,
+    "production_deployed": 0.3761,
+    "v2_live": 0.3665
+   },
+   "v3_minus_production_deployed": {
+    "brier": {
+     "mean": -0.13047,
+     "ci95": [
+      -0.15087,
+      -0.11015
+     ]
+    },
+    "level_matched": {
+     "mean": -0.07685,
+     "ci95": [
+      -0.08834,
+      -0.06509
+     ]
+    },
+    "rho": {
+     "mean": 0.0047,
+     "ci95": [
+      -0.0309,
+      0.0218
+     ]
+    }
+   },
+   "v3_minus_v2_live": {
+    "brier": {
+     "mean": 0.00342,
+     "ci95": [
+      0.00081,
+      0.00621
+     ]
+    },
+    "level_matched": {
+     "mean": 0.00261,
+     "ci95": [
+      0.00047,
+      0.00495
+     ]
+    },
+    "rho": {
+     "mean": 0.0143,
+     "ci95": [
+      0.0005,
+      0.0246
+     ]
+    }
+   },
+   "by_set_rho": {
+    "bathing waters": {
+     "v3": 0.381,
+     "production_deployed": 0.4356,
+     "v2_live": 0.3715
+    },
+    "fit points 2012-22": {
+     "v3": 0.397,
+     "production_deployed": 0.3654,
+     "v2_live": 0.3894
+    },
+    "fit points 2023-26": {
+     "v3": 0.4747,
+     "production_deployed": 0.4052,
+     "v2_live": 0.4438
+    },
+    "v2-live half 2012-22": {
+     "v3": 0.3168,
+     "production_deployed": 0.3669,
+     "v2_live": 0.2957
+    },
+    "v2-live half 2023-26": {
+     "v3": 0.3387,
+     "production_deployed": 0.3476,
+     "v2_live": 0.3231
+    }
+   }
+  },
+  "R1 + level": {
+   "rows": 11414,
+   "points": 180,
+   "points_15_or_more": 141,
+   "systems": 82,
+   "system_seasons": 394,
+   "over_900": 5339,
+   "share_over": 0.4678,
+   "mean_chance": {
+    "v3": 0.5048,
+    "production_deployed": 0.206,
+    "v2_live": 0.4658
+   },
+   "brier900": {
+    "v3": 0.16811,
+    "production_deployed": 0.30106,
+    "v2_live": 0.16717
+   },
+   "brier900_level_matched": {
+    "v3": 0.16744,
+    "production_deployed": 0.24661,
+    "v2_live": 0.16715
+   },
+   "rho_points": {
+    "v3": 0.3942,
+    "production_deployed": 0.3761,
+    "v2_live": 0.3665
+   },
+   "v3_minus_production_deployed": {
+    "brier": {
+     "mean": -0.13295,
+     "ci95": [
+      -0.15324,
+      -0.11297
+     ]
+    },
+    "level_matched": {
+     "mean": -0.07917,
+     "ci95": [
+      -0.09077,
+      -0.06733
+     ]
+    },
+    "rho": {
+     "mean": 0.0181,
+     "ci95": [
+      -0.0114,
+      0.0398
+     ]
+    }
+   },
+   "v3_minus_v2_live": {
+    "brier": {
+     "mean": 0.00094,
+     "ci95": [
+      -0.0022,
+      0.00419
+     ]
+    },
+    "level_matched": {
+     "mean": 0.00029,
+     "ci95": [
+      -0.00254,
+      0.00322
+     ]
+    },
+    "rho": {
+     "mean": 0.0277,
+     "ci95": [
+      0.0151,
+      0.0465
+     ]
+    }
+   },
+   "by_set_rho": {
+    "bathing waters": {
+     "v3": 0.3478,
+     "production_deployed": 0.4356,
+     "v2_live": 0.3715
+    },
+    "fit points 2012-22": {
+     "v3": 0.4127,
+     "production_deployed": 0.3654,
+     "v2_live": 0.3894
+    },
+    "fit points 2023-26": {
+     "v3": 0.4795,
+     "production_deployed": 0.4052,
+     "v2_live": 0.4438
+    },
+    "v2-live half 2012-22": {
+     "v3": 0.3292,
+     "production_deployed": 0.3669,
+     "v2_live": 0.2957
+    },
+    "v2-live half 2023-26": {
+     "v3": 0.3721,
+     "production_deployed": 0.3476,
+     "v2_live": 0.3231
+    }
+   }
+  },
+  "R2 + sunshine": {
+   "rows": 11414,
+   "points": 180,
+   "points_15_or_more": 141,
+   "systems": 82,
+   "system_seasons": 394,
+   "over_900": 5339,
+   "share_over": 0.4678,
+   "mean_chance": {
+    "v3": 0.5068,
+    "production_deployed": 0.206,
+    "v2_live": 0.4658
+   },
+   "brier900": {
+    "v3": 0.17056,
+    "production_deployed": 0.30106,
+    "v2_live": 0.16717
+   },
+   "brier900_level_matched": {
+    "v3": 0.16971,
+    "production_deployed": 0.24661,
+    "v2_live": 0.16715
+   },
+   "rho_points": {
+    "v3": 0.3819,
+    "production_deployed": 0.3761,
+    "v2_live": 0.3665
+   },
+   "v3_minus_production_deployed": {
+    "brier": {
+     "mean": -0.1305,
+     "ci95": [
+      -0.15093,
+      -0.11006
+     ]
+    },
+    "level_matched": {
+     "mean": -0.0769,
+     "ci95": [
+      -0.08847,
+      -0.06517
+     ]
+    },
+    "rho": {
+     "mean": 0.0058,
+     "ci95": [
+      -0.0262,
+      0.0229
+     ]
+    }
+   },
+   "v3_minus_v2_live": {
+    "brier": {
+     "mean": 0.00339,
+     "ci95": [
+      0.00076,
+      0.00615
+     ]
+    },
+    "level_matched": {
+     "mean": 0.00256,
+     "ci95": [
+      0.0004,
+      0.00494
+     ]
+    },
+    "rho": {
+     "mean": 0.0154,
+     "ci95": [
+      0.0055,
+      0.0255
+     ]
+    }
+   },
+   "by_set_rho": {
+    "bathing waters": {
+     "v3": 0.3812,
+     "production_deployed": 0.4356,
+     "v2_live": 0.3715
+    },
+    "fit points 2012-22": {
+     "v3": 0.4002,
+     "production_deployed": 0.3654,
+     "v2_live": 0.3894
+    },
+    "fit points 2023-26": {
+     "v3": 0.4701,
+     "production_deployed": 0.4052,
+     "v2_live": 0.4438
+    },
+    "v2-live half 2012-22": {
+     "v3": 0.3192,
+     "production_deployed": 0.3669,
+     "v2_live": 0.2957
+    },
+    "v2-live half 2023-26": {
+     "v3": 0.3384,
+     "production_deployed": 0.3476,
+     "v2_live": 0.3231
+    }
+   }
+  },
+  "R3 + level + sunshine": {
+   "rows": 11414,
+   "points": 180,
+   "points_15_or_more": 141,
+   "systems": 82,
+   "system_seasons": 394,
+   "over_900": 5339,
+   "share_over": 0.4678,
+   "mean_chance": {
+    "v3": 0.5046,
+    "production_deployed": 0.206,
+    "v2_live": 0.4658
+   },
+   "brier900": {
+    "v3": 0.16795,
+    "production_deployed": 0.30106,
+    "v2_live": 0.16717
+   },
+   "brier900_level_matched": {
+    "v3": 0.1673,
+    "production_deployed": 0.24661,
+    "v2_live": 0.16715
+   },
+   "rho_points": {
+    "v3": 0.3947,
+    "production_deployed": 0.3761,
+    "v2_live": 0.3665
+   },
+   "v3_minus_production_deployed": {
+    "brier": {
+     "mean": -0.13311,
+     "ci95": [
+      -0.1534,
+      -0.11328
+     ]
+    },
+    "level_matched": {
+     "mean": -0.07931,
+     "ci95": [
+      -0.09075,
+      -0.0675
+     ]
+    },
+    "rho": {
+     "mean": 0.0186,
+     "ci95": [
+      -0.0102,
+      0.0408
+     ]
+    }
+   },
+   "v3_minus_v2_live": {
+    "brier": {
+     "mean": 0.00078,
+     "ci95": [
+      -0.00235,
+      0.00401
+     ]
+    },
+    "level_matched": {
+     "mean": 0.00015,
+     "ci95": [
+      -0.00266,
+      0.00305
+     ]
+    },
+    "rho": {
+     "mean": 0.0282,
+     "ci95": [
+      0.0169,
+      0.0494
+     ]
+    }
+   },
+   "by_set_rho": {
+    "bathing waters": {
+     "v3": 0.344,
+     "production_deployed": 0.4356,
+     "v2_live": 0.3715
+    },
+    "fit points 2012-22": {
+     "v3": 0.414,
+     "production_deployed": 0.3654,
+     "v2_live": 0.3894
+    },
+    "fit points 2023-26": {
+     "v3": 0.4731,
+     "production_deployed": 0.4052,
+     "v2_live": 0.4438
+    },
+    "v2-live half 2012-22": {
+     "v3": 0.3318,
+     "production_deployed": 0.3669,
+     "v2_live": 0.2957
+    },
+    "v2-live half 2023-26": {
+     "v3": 0.3699,
+     "production_deployed": 0.3476,
+     "v2_live": 0.3231
+    }
+   }
+  },
+  "R4 + level + sunshine + air temperature": {
+   "rows": 11414,
+   "points": 180,
+   "points_15_or_more": 141,
+   "systems": 82,
+   "system_seasons": 394,
+   "over_900": 5339,
+   "share_over": 0.4678,
+   "mean_chance": {
+    "v3": 0.5042,
+    "production_deployed": 0.206,
+    "v2_live": 0.4658
+   },
+   "brier900": {
+    "v3": 0.16816,
+    "production_deployed": 0.30106,
+    "v2_live": 0.16717
+   },
+   "brier900_level_matched": {
+    "v3": 0.16755,
+    "production_deployed": 0.24661,
+    "v2_live": 0.16715
+   },
+   "rho_points": {
+    "v3": 0.3929,
+    "production_deployed": 0.3761,
+    "v2_live": 0.3665
+   },
+   "v3_minus_production_deployed": {
+    "brier": {
+     "mean": -0.1329,
+     "ci95": [
+      -0.15324,
+      -0.11313
+     ]
+    },
+    "level_matched": {
+     "mean": -0.07906,
+     "ci95": [
+      -0.09053,
+      -0.06716
+     ]
+    },
+    "rho": {
+     "mean": 0.0168,
+     "ci95": [
+      -0.0121,
+      0.0414
+     ]
+    }
+   },
+   "v3_minus_v2_live": {
+    "brier": {
+     "mean": 0.00099,
+     "ci95": [
+      -0.00215,
+      0.00423
+     ]
+    },
+    "level_matched": {
+     "mean": 0.0004,
+     "ci95": [
+      -0.00244,
+      0.00333
+     ]
+    },
+    "rho": {
+     "mean": 0.0264,
+     "ci95": [
+      0.0163,
+      0.0481
+     ]
+    }
+   },
+   "by_set_rho": {
+    "bathing waters": {
+     "v3": 0.3408,
+     "production_deployed": 0.4356,
+     "v2_live": 0.3715
+    },
+    "fit points 2012-22": {
+     "v3": 0.4167,
+     "production_deployed": 0.3654,
+     "v2_live": 0.3894
+    },
+    "fit points 2023-26": {
+     "v3": 0.4725,
+     "production_deployed": 0.4052,
+     "v2_live": 0.4438
+    },
+    "v2-live half 2012-22": {
+     "v3": 0.3279,
+     "production_deployed": 0.3669,
+     "v2_live": 0.2957
+    },
+    "v2-live half 2023-26": {
+     "v3": 0.3643,
+     "production_deployed": 0.3476,
+     "v2_live": 0.3231
+    }
+   }
+  },
+  "R5 as R3, the own record only as the usual level": {
+   "rows": 11414,
+   "points": 180,
+   "points_15_or_more": 141,
+   "systems": 82,
+   "system_seasons": 394,
+   "over_900": 5339,
+   "share_over": 0.4678,
+   "mean_chance": {
+    "v3": 0.4983,
+    "production_deployed": 0.206,
+    "v2_live": 0.4658
+   },
+   "brier900": {
+    "v3": 0.17305,
+    "production_deployed": 0.30106,
+    "v2_live": 0.16717
+   },
+   "brier900_level_matched": {
+    "v3": 0.17287,
+    "production_deployed": 0.24661,
+    "v2_live": 0.16715
+   },
+   "rho_points": {
+    "v3": 0.4075,
+    "production_deployed": 0.3761,
+    "v2_live": 0.3665
+   },
+   "v3_minus_production_deployed": {
+    "brier": {
+     "mean": -0.12801,
+     "ci95": [
+      -0.14787,
+      -0.10811
+     ]
+    },
+    "level_matched": {
+     "mean": -0.07374,
+     "ci95": [
+      -0.08495,
+      -0.06231
+     ]
+    },
+    "rho": {
+     "mean": 0.0314,
+     "ci95": [
+      0.01,
+      0.0533
+     ]
+    }
+   },
+   "v3_minus_v2_live": {
+    "brier": {
+     "mean": 0.00588,
+     "ci95": [
+      0.0026,
+      0.00923
+     ]
+    },
+    "level_matched": {
+     "mean": 0.00572,
+     "ci95": [
+      0.00263,
+      0.00887
+     ]
+    },
+    "rho": {
+     "mean": 0.041,
+     "ci95": [
+      0.0314,
+      0.0699
+     ]
+    }
+   },
+   "by_set_rho": {
+    "bathing waters": {
+     "v3": 0.3507,
+     "production_deployed": 0.4356,
+     "v2_live": 0.3715
+    },
+    "fit points 2012-22": {
+     "v3": 0.4185,
+     "production_deployed": 0.3654,
+     "v2_live": 0.3894
+    },
+    "fit points 2023-26": {
+     "v3": 0.4772,
+     "production_deployed": 0.4052,
+     "v2_live": 0.4438
+    },
+    "v2-live half 2012-22": {
+     "v3": 0.3581,
+     "production_deployed": 0.3669,
+     "v2_live": 0.2957
+    },
+    "v2-live half 2023-26": {
+     "v3": 0.3997,
+     "production_deployed": 0.3476,
+     "v2_live": 0.3231
+    }
+   }
+  }
+ },
+ "seconds": 203
+}

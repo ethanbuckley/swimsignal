@@ -1662,6 +1662,13 @@
    "branch": "claude/ml-v2-live-unseen-inventory",
    "branch_exists": true,
    "date": "2026-12-15"
+  },
+  "1008": {
+   "n": 1008,
+   "state": "open",
+   "branch": "claude/ml-combined-v3-a83175",
+   "branch_exists": true,
+   "date": "2026-12-15"
   }
  },
  "entries": [
@@ -5607,8 +5614,8 @@
    "verdict": "C1 and C2 pass, C3 fails. On 2,597 summer results at 101 EA river monitoring points no model here had seen (29 river systems), frozen v2-live scored Brier 0.186 against production's 0.354 (difference -0.167, -0.211 to -0.125); level matched -0.087 (-0.118 to -0.063); order within a point -0.013 (-0.062 to +0.009). No unseen rows exist at bathing waters; 79 at six swimming places.",
    "scope": "Chance of E. coli over 900 at lead 0 at river monitoring points that are not bathing waters, May to September 2012-26, on archive best_match rain. Confirmation at monitoring points only; it says nothing about level at bathing waters.",
    "stage": "waiting",
-   "stage_note": "Nothing on the site changed. Half the unseen set (2,545 rows at 125 points in 44 systems, the six swimming places among them) is held back unread for a candidate frozen later under its own statement; Ethan decides which candidate.",
-   "next": "Ethan decides whether the held-back half goes to a v3 aimed at order within a place. The 2027 shadow of v2-live is unchanged and still waits on his site.yml line.",
+   "stage_note": "Nothing on the site changed. Half the unseen set (2,545 rows at 125 points in 44 systems, the six swimming places among them) was held back unread; Ethan chose ml-combined-v3 for it, and v3 read it once on 15 December 2026 (entry ml-combined-v3).",
+   "next": "The 2027 shadow of v2-live is unchanged. The held-back half is spent (ml-combined-v3).",
    "records": [
     {
      "doc": "docs/ML-COMBINED-V2-LIVE-UNSEEN-2026-12.md",
@@ -5626,6 +5633,40 @@
    "prs": [
     1004,
     994
+   ]
+  },
+  {
+   "id": "ml-combined-v3",
+   "title": "ml-combined-v3: river level and sunshine to tell one day from another at a river place, read once on the held-back half",
+   "section": "negative",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "evaluation"
+   ],
+   "verdict": "C1 and C2 pass, C3 and C3v fail. On 2,518 summer results at 125 EA river monitoring points in 44 systems that no model here had seen, frozen v3 scored Brier 0.171 against production's 0.306 (difference -0.134, -0.169 to -0.096); level matched -0.079 (-0.098 to -0.064); order within a point +0.029 (-0.016 to +0.067) against production and +0.017 (-0.004 to +0.053) against v2-live. Slightly worse than v2-live as a chance (+0.006). Worse than both at the six swimming places (79 rows).",
+   "scope": "Chance of E. coli over 900 and the order of days within a place, at lead 0, at river monitoring points that are not bathing waters, May to September 2012-26, on archive best_match rain, EA archive river level and Open-Meteo archive sunshine. Confirmation at monitoring points only; development figures on seen rows are labelled as such.",
+   "stage": "archived",
+   "stage_note": "Nothing on the site changed and no shadow was added: the statement gives none on this outcome, and in development production ordered bathing-water days better than v3. The frozen model and both row hashes stay in the repository.",
+   "next": "A diagnosis of how much of a river place's day-to-day spread is sampling noise, on seen rows, starting from an inventory of same-day repeats in the EA archive, by 31 January 2027.",
+   "reopen_when": "A day signal measured at the point itself (turbidity, or a level gauge on the same reach), or a read with about twice as many river systems, enough to separate a +0.03 difference in order from zero.",
+   "records": [
+    {
+     "doc": "docs/ML-COMBINED-V3-2026-12.md",
+     "quote": "## The statement for the read"
+    },
+    {
+     "doc": "docs/ML-COMBINED-V3-2026-12.md",
+     "quote": "## Result, 15 December 2026: C1 and C2 pass, C3 and C3v fail"
+    },
+    {
+     "doc": "docs/ML-COMBINED-V3-2026-12.md",
+     "quote": "**By the map: C3 and C3v fail. v3 is not shown to order a place's days better than production or v2-live. No"
+    }
+   ],
+   "prs": [
+    1008
    ]
   }
  ],

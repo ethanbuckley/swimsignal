@@ -1,0 +1,51 @@
+{
+ "at": "2026-12-15T15:55:51+00:00",
+ "variant": "R5 as R3, the own record only as the usual level",
+ "groups": [
+  "P",
+  "U",
+  "W",
+  "L",
+  "S"
+ ],
+ "path": "data/processed/ml_combined_v3.model.json",
+ "sha256": "aa38ba4a079c40931f884eb5f819448cdabce4deced76788d541588e85e620e9",
+ "candidate_sha256": "7dd909f888768cf0bbc9330bd7e8319c58865cb302b2508d8342b15d2e82741d",
+ "fit_rows": 11414,
+ "fit_places": 180,
+ "rows_by_set": {
+  "bathing waters": 1003,
+  "fit points 2012-22": 6322,
+  "fit points 2023-26": 1492,
+  "v2-live half 2012-22": 561,
+  "v2-live half 2023-26": 2036
+ },
+ "pooled": [
+  0.4678,
+  2.9721
+ ],
+ "sigma": {
+  "0": 0.6325736260867678,
+  "1": 0.5377925594606835,
+  "2": 0.5048392815564936,
+  "3": 0.5023421389108441
+ },
+ "input_missing_share": {
+  "lrain48": 0.0,
+  "lrain24": 0.0,
+  "logit_risk": 0.0,
+  "doy_sin": 0.0,
+  "doy_cos": 0.0,
+  "lupstream": 0.0,
+  "wet7": 0.0,
+  "wet24": 0.0,
+  "lv_now": 0.1955,
+  "lv_d24": 0.1972,
+  "lv_d48": 0.1972,
+  "lv_max48": 0.1955,
+  "sw24": 0.0,
+  "sw48": 0.0
+ },
+ "export_max_abs_difference": 0.0,
+ "seconds": 0.7
+}

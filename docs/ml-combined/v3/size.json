@@ -1,0 +1,20 @@
+{
+ "level": {
+  "gauge_seasons": 600,
+  "requests": 600,
+  "pace_s": 1.0,
+  "minutes_at_pace_plus_3s_answer": 40.0
+ },
+ "weather": {
+  "cell_years": 651,
+  "requests": 66,
+  "variables": "shortwave_radiation,temperature_2m",
+  "window": [
+   "04-27",
+   "09-30"
+  ],
+  "weighted_calls": 1460.1,
+  "pace_s": 3.0,
+  "note": "sized at the start of the weather step (weather.log) and fetched at 15:27-15:33 UTC; 651 cell-years, 1,460.1 weighted calls"
+ }
+}

@@ -263,3 +263,9 @@ What it means:
 
 Isolation: `fingerprint_before.json` (taken before placement) and `fingerprint_after.json` are identical. The scratch
 state folder is empty. Nothing was written to the main checkout.
+
+## Later, 15 December 2026: the held-back half is spent
+
+Ethan chose ml-combined-v3 for the held-back half ("Yes, build v3"). v3 was frozen and its statement pushed before
+any held-back row was built, then read once: C1 and C2 pass, C3 fails again (+0.029, −0.016 to +0.067). The record
+is [ML-COMBINED-V3](ML-COMBINED-V3-2026-12.md). Nothing above changes.

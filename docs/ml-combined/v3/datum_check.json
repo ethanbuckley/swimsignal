@@ -1,0 +1,58 @@
+[
+ {
+  "gauge": "710301",
+  "label": "Low Moor",
+  "pairs": 2557,
+  "median_diff_m": 0.0,
+  "max_abs_diff_m": 0.0
+ },
+ {
+  "gauge": "F2104",
+  "label": "Hunsingore",
+  "pairs": 2559,
+  "median_diff_m": 0.0,
+  "max_abs_diff_m": 0.0
+ },
+ {
+  "gauge": "L2307",
+  "label": "Richmond Lownthwaite Bridge",
+  "pairs": 2554,
+  "median_diff_m": 0.0,
+  "max_abs_diff_m": 0.0
+ },
+ {
+  "gauge": "F1902",
+  "label": "Ilkley",
+  "pairs": 2558,
+  "median_diff_m": 0.0,
+  "max_abs_diff_m": 0.0
+ },
+ {
+  "gauge": "F2004",
+  "label": "Flint Mill",
+  "pairs": 2370,
+  "median_diff_m": 0.0,
+  "max_abs_diff_m": 0.0
+ },
+ {
+  "gauge": "2134",
+  "label": "Buildwas",
+  "pairs": 2905,
+  "median_diff_m": 0.0,
+  "max_abs_diff_m": 0.0
+ },
+ {
+  "gauge": "2625",
+  "label": "Ludlow Teme",
+  "pairs": 2933,
+  "median_diff_m": 0.0,
+  "max_abs_diff_m": 0.0
+ },
+ {
+  "gauge": "2077",
+  "label": "Welsh Bridge",
+  "pairs": 2906,
+  "median_diff_m": 0.0,
+  "max_abs_diff_m": 0.0
+ }
+]
