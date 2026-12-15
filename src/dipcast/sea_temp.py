@@ -10,6 +10,12 @@ repository's `sea-temp` release (scripts/sea_temp_upload.sh). The build reads it
 https URL in DIPCAST_SEA_TEMP when that is set; DIPCAST_SEA_TEMP=off reads nothing. Missing, unreadable, older than
 MAX_AGE_H or without today: no figure, and the provisional line shows.
 
+The last good file (15 Dec 2026). On 14 Dec the release lost its file for a day. The build keeps the newest usable file
+it has read in its state folder (KEPT_NAME under DIPCAST_STATE, passed as `keep`) and uses it when the release has
+nothing newer, under the same MAX_AGE_H rule. A file from an earlier day than the build's is the model's forecast as it
+stood that day: the line says so ("as its forecast stood on Mon 14 Dec"), and a day further from the file's own day
+than the page would show from a file of the day is dropped, so no day is shown at a lead the page does not already use.
+
 The next days. SEA-LEADS (docs/SEA-TEMP-LEADS-2026-12.md, read 14 Dec 2026) checked the days after today: days 1 and
 2 passed, days 3 to 5 did not. With DIPCAST_SEA_TEMP_AHEAD=1 the line gives today and the CHECKED_AHEAD checked days,
 and says so. Unset (the default), it gives today and up to four more days, as shipped on 7 Dec.
@@ -124,6 +130,42 @@ def load(source: str | None = None, fetch=None) -> dict | None:
     return doc if isinstance(doc, dict) and isinstance(doc.get("sites"), dict) else None
 
 
+KEPT_NAME = "sea_temp_last.json"
+
+
+def fresh_or_kept(doc: dict | None, keep: Path | None, now: datetime, max_age_h: float, key: str) -> tuple:
+    """(file, "release" or "kept") : the newer of `doc` (from the release) and the file kept at `keep`, among those
+    under `max_age_h` old that hold a dict under `key`; (None, None) when neither is. The release's file, when usable
+    and newer than the kept one, replaces it. Shared with waves_ahead."""
+    kept = None
+    if keep is not None:
+        try:
+            kept = json.loads(Path(keep).read_text())
+        except (OSError, ValueError):
+            kept = None
+    usable = [(d, src) for d, src in ((doc, "release"), (kept, "kept"))
+              if isinstance(d, dict) and isinstance(d.get(key), dict)
+              and (a := age_hours(d, now)) is not None and -1 <= a <= max_age_h]
+    if not usable:
+        return None, None
+    best, src = max(usable, key=lambda x: (age_hours(x[0], now) * -1, x[1] == "release"))
+    if src == "release" and keep is not None:
+        try:
+            Path(keep).parent.mkdir(parents=True, exist_ok=True)
+            tmp = Path(keep).with_suffix(".tmp")
+            tmp.write_text(json.dumps(best, ensure_ascii=False))
+            tmp.replace(keep)
+        except OSError:
+            pass  # the state folder is a convenience; the build goes on without it
+    return best, src
+
+
+def issue_day(doc: dict) -> date:
+    """The UK day of the file's fetch: the day whose forecast it holds."""
+    t = datetime.fromisoformat(doc["fetched_at"])
+    return (t if t.tzinfo else t.replace(tzinfo=UTC)).astimezone(UK).date()
+
+
 def age_hours(doc: dict, now: datetime) -> float | None:
     try:
         t = datetime.fromisoformat(doc["fetched_at"])
@@ -132,35 +174,50 @@ def age_hours(doc: dict, now: datetime) -> float | None:
     return (now - (t if t.tzinfo else t.replace(tzinfo=UTC))).total_seconds() / 3600
 
 
-def attach(sites: list[dict], now: datetime | None = None, source: str | None = None, fetch=None) -> dict:
+def attach(sites: list[dict], now: datetime | None = None, source: str | None = None, fetch=None,
+           keep: Path | None = None) -> dict:
     """Give each checked coastal water in `sites` its `sea_temp`: {"days": [[date, °C], ...] from today, at most DAYS,
-    "fetched_at", "km"}. Nothing is attached unless the file is fresh and holds today. Returns the build's health entry."""
+    "fetched_at", "km", and "issued" when the file is from an earlier day}. Nothing is attached unless the file (from
+    the release, or the last good one kept at `keep`) is fresh and holds today. Returns the build's health entry."""
     now = now or datetime.now(UTC)
     source = source_of(source)
     if not source:
         return {"state": "off", "shown": 0}
-    doc = load(source, fetch)
+    got = load(source, fetch)
+    doc, came = fresh_or_kept(got, keep, now, MAX_AGE_H, "sites")
     if doc is None:
-        return {"state": "unavailable", "shown": 0}
-    age = age_hours(doc, now)
-    if age is None or age > MAX_AGE_H or age < -1:
+        if got is None:
+            return {"state": "unavailable", "shown": 0}
+        age = age_hours(got, now)
         return {"state": "stale", "age_h": None if age is None else round(age, 1), "shown": 0}
-    today = now.astimezone(UK).date().isoformat()
+    age = age_hours(doc, now)
+    today_d = now.astimezone(UK).date()
+    today = today_d.isoformat()
     checked = ahead_on()
     n_days = 1 + CHECKED_AHEAD if checked else DAYS
+    issued = issue_day(doc)
+    # A file from an earlier day: no day further from the file's own day than a file of the day would give.
+    last = (issued + timedelta(days=n_days - 1)).isoformat()
     ok = waters()
     shown = 0
     for s in sites:
         w = ok.get(s.get("id"))
         vals = (doc["sites"].get(s.get("id")) or {}) if w else {}
-        days = [[d, round_half_up(v)] for d, v in sorted(vals.items()) if d >= today and isinstance(v, int | float)][:n_days]
+        days = [[d, round_half_up(v)] for d, v in sorted(vals.items())
+                if today <= d <= last and isinstance(v, int | float)][:n_days]
         if not days or days[0][0] != today:
             continue
         s["sea_temp"] = {"days": days, "fetched_at": doc["fetched_at"], "km": w.get("km")}
+        if issued < today_d:
+            s["sea_temp"]["issued"] = issued.isoformat()
         if checked:
             s["sea_temp"]["checked_ahead"] = True
         shown += 1
-    return {"state": "shown", "age_h": round(age, 1), "shown": shown, "days": n_days, "checked_ahead": checked}
+    out = {"state": "shown", "age_h": round(age, 1), "shown": shown, "days": n_days, "checked_ahead": checked,
+           "from": came}
+    if issued < today_d:
+        out["issued"] = issued.isoformat()
+    return out
 
 
 def _day(iso: str) -> str:
@@ -171,7 +228,8 @@ def _day(iso: str) -> str:
 def _what(st: dict) -> str:
     km = st.get("km")
     where = "under 1 km" if km is not None and km < 1 else f"about {round(km)} km" if km is not None else "just"
-    return f"(Copernicus sea model, its day average {where} off this beach; not measured at the beach)."
+    when = f", as its forecast stood on {_day(st['issued'])}" if st.get("issued") else ""
+    return f"(Copernicus sea model, its day average {where} off this beach{when}; not measured at the beach)."
 
 
 def line(st: dict) -> str:

@@ -37,7 +37,8 @@ def test_attach_from_today_rounded_half_up(monkeypatch):
     monkeypatch.delenv(sea_temp.AHEAD_ENV, raising=False)
     s = [{"id": CHECKED}, {"id": "not-checked"}]
     h = _attach(_doc(), s)
-    assert h == {"state": "shown", "age_h": 2.0, "shown": 1, "days": 5, "checked_ahead": False}
+    assert h == {"state": "shown", "age_h": 2.0, "shown": 1, "days": 5, "checked_ahead": False,
+                 "from": "release"}
     assert s[0]["sea_temp"]["days"] == [["2026-12-08", 10], ["2026-12-09", 11], ["2026-12-10", 11]]
     assert "sea_temp" not in s[1]
 

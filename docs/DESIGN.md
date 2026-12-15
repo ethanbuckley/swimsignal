@@ -5211,6 +5211,29 @@ to 5 fail (a figure read 3 or more days early adds more than a quarter degree, m
 - **Not new:** no five-day row or chart. The two days stay in the sentence, as the line already lists its days. A
   separate day row would be a layout change for the beach page, which another session is changing now.
 
+## When the sea-temp release has no file (15 December 2026)
+
+On 14 December the job deleted the old `sea_temp.json` and then lost its connection: every English beach page lost its
+sea line for a day. The job now never removes the old file before the new one is on the release
+(`docs/SEA-TEMP-DAILY-FETCH.md`, "The release is never left empty"), and the build keeps the last good file.
+
+- **Already decided:** the 48-hour rule ("Sea temperature on an English beach", 7 December, "Old or missing"). A kept
+  file is used under the same rule, so the page shows nothing it could not have shown had the release kept yesterday's
+  file. Over 48 hours old: the provisional line, as before.
+- **New: the file's day is said when it is earlier than the build's.** The line reads "(Copernicus sea model, its day
+  average under 1 km off this beach, as its forecast stood on Mon 14 Dec; not measured at the beach)", and the tile's
+  face adds "From its forecast of Mon 14 Dec." This also shows on builds between midnight and the 06:30 run, which
+  used the day before's file without saying so. Why: today's figure from yesterday's file is a forecast one day further
+  ahead than usual, and a reader comparing pages should be able to see that.
+- **New: no day at a lead the page does not already use.** Days are counted from the file's own day: from yesterday's
+  file the sea line gives four days, not five, and with `DIPCAST_SEA_TEMP_AHEAD` on it gives today and tomorrow (days 1
+  and 2, which SEA-LEADS passed), not three.
+- **Correcting** "Waves forecast on an English beach's page" (15 December, off): the wave tile counts leads from the
+  file's day too. Today from yesterday's file is a day-1 forecast, which WAVES has not passed, so the tile shows nothing
+  until the morning's file arrives. Before this, an overnight build would have shown it as if checked.
+- **Not new:** no level, colour or verdict; no "stale" or "old" badge. The day named in words is enough, as the
+  forecast's own "issued" line already does on a place's page.
+
 ## The map's overflow popup links its record and the places it is counted at (7 December 2026)
 
 From the review of Surfers Against Sewage's "Is it safe to swim?" map on 7 December. Their map is where most

@@ -7102,10 +7102,11 @@ def build(refresh: bool = True) -> dict:
     coastal_water = attach_directory_water_temp(coastal["sites"], anypoint_water_air(SITE))
     # The Copernicus sea model's day average at the 368 checked coastal waters (sea_temp.py), in place of the provisional
     # line, from the daily file the Mac uploads to the sea-temp release (DIPCAST_SEA_TEMP overrides; "off" reads nothing).
-    # Missing or over 48 h old: the provisional line stays.
+    # Missing or over 48 h old: the provisional line stays. The last good file is kept in the state folder and used
+    # when the release has none newer (15 Dec 2026: the release was empty for a day); the line names its day.
     from dipcast import sea_temp
     try:
-        coastal_sea = sea_temp.attach(coastal["sites"])
+        coastal_sea = sea_temp.attach(coastal["sites"], keep=config.STATE / sea_temp.KEPT_NAME)
     except Exception as e:  # noqa: BLE001 - a line beside the directory must not sink the build
         log.warning("sea temperature: %s", e)
         coastal_sea = {"state": "error", "shown": 0}
@@ -7113,7 +7114,7 @@ def build(refresh: bool = True) -> dict:
     # DIPCAST_WAVES_AHEAD=1, and only the days the WAVES check passed (data/research/waves/passed.json).
     from dipcast import waves_ahead
     try:
-        coastal_waves = waves_ahead.attach(coastal["sites"])
+        coastal_waves = waves_ahead.attach(coastal["sites"], keep=config.STATE / waves_ahead.KEPT_NAME)
     except Exception as e:  # noqa: BLE001
         log.warning("waves ahead: %s", e)
         coastal_waves = {"state": "error", "shown": 0}
