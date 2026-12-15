@@ -1,0 +1,150 @@
+{
+ "project": "ALGAE-WEATHER",
+ "what": "the 18 lake bathing waters of docs/LAKE-ALGAE-WEATHER-2026-12.md, as protocol.lake_sites reads data/raw/bathing_waters_inland.json (SHA-256 bbad4ae3...) on 15 December 2026",
+ "sites": [
+  {
+   "wqa_point": "AN-RUTSYKLN",
+   "bw_id": "ukf2208-09702",
+   "name": "Rutland Water Sykes Lane",
+   "water_body": "Rutland Water",
+   "lat": 52.66320858080605,
+   "lon": -0.61313993149942
+  },
+  {
+   "wqa_point": "AN-RUTWHCR",
+   "bw_id": "ukf2208-09701",
+   "name": "Rutland Water Whitwell Creek",
+   "water_body": "Rutland Water",
+   "lat": 52.663507,
+   "lon": -0.631862
+  },
+  {
+   "wqa_point": "MD-36739550",
+   "bw_id": "ukf1400-09750",
+   "name": "Colwick Country Park (West Lake)",
+   "water_body": "Colwick Country Park, West Lake",
+   "lat": 52.94516380152393,
+   "lon": -1.098153763924492
+  },
+  {
+   "wqa_point": "NW-88004538",
+   "bw_id": "ukd1203-45650",
+   "name": "Windermere, Millerground Landing",
+   "water_body": "Windermere",
+   "lat": 54.380713971346744,
+   "lon": -2.922541305375967
+  },
+  {
+   "wqa_point": "NW-88004556",
+   "bw_id": "ukd1203-45700",
+   "name": "Windermere, Fellfoot",
+   "water_body": "Windermere",
+   "lat": 54.274517826926775,
+   "lon": -2.953765741222596
+  },
+  {
+   "wqa_point": "NW-88010481",
+   "bw_id": "ukd1203-45625",
+   "name": "Windermere, Lakeside YMCA",
+   "water_body": "Windermere",
+   "lat": 54.30040358552448,
+   "lon": -2.961464279216157
+  },
+  {
+   "wqa_point": "NW-88010777",
+   "bw_id": "ukd1101-45800",
+   "name": "Derwent Water at Crow Park",
+   "water_body": "Derwent Water",
+   "lat": 54.59499,
+   "lon": -3.14218
+  },
+  {
+   "wqa_point": "NW-88023689",
+   "bw_id": "ukd1203-45675",
+   "name": "Windermere, Rayrigg Meadow",
+   "water_body": "Windermere",
+   "lat": 54.3781618660443,
+   "lon": -2.922499452360544
+  },
+  {
+   "wqa_point": "NW-88024698",
+   "bw_id": "ukd1230-45725",
+   "name": "Coniston Water, Brown Howe",
+   "water_body": "Coniston Water",
+   "lat": 54.31134,
+   "lon": -3.09122
+  },
+  {
+   "wqa_point": "NW-88025869",
+   "bw_id": "ukd1230-45750",
+   "name": "Coniston Water, Boating Centre",
+   "water_body": "Coniston Water",
+   "lat": 54.36396,
+   "lon": -3.06608
+  },
+  {
+   "wqa_point": "NW-88025870",
+   "bw_id": "ukd1230-45775",
+   "name": "Coniston Water, Monk Coniston",
+   "water_body": "Coniston Water",
+   "lat": 54.37179,
+   "lon": -3.05435
+  },
+  {
+   "wqa_point": "SW-60110129",
+   "bw_id": "ukk1100-36050",
+   "name": "Henleaze Lake",
+   "water_body": "Henleaze Lake",
+   "lat": 51.49462281893482,
+   "lon": -2.605706908746493
+  },
+  {
+   "wqa_point": "TH-PGWB0001",
+   "bw_id": "uki1101-11910",
+   "name": "Hampstead Heath (Ladies Pond)",
+   "water_body": "Hampstead Heath Ladies Pond",
+   "lat": 51.56672374875844,
+   "lon": -0.160094351971831
+  },
+  {
+   "wqa_point": "TH-PGWB0002",
+   "bw_id": "uki1101-11920",
+   "name": "Hampstead Heath (Mens Pond)",
+   "water_body": "Hampstead Heath Men's Pond",
+   "lat": 51.563342095736694,
+   "lon": -0.15662381451985
+  },
+  {
+   "wqa_point": "TH-PGWB0003",
+   "bw_id": "uki1101-11930",
+   "name": "Hampstead Heath (Mixed Pond)",
+   "water_body": "Hampstead Heath Mixed Pond",
+   "lat": 51.560705232062936,
+   "lon": -0.166252403338055
+  },
+  {
+   "wqa_point": "TH-PGWB0004",
+   "bw_id": "uki1106-11940",
+   "name": "The Serpentine - Hyde Park",
+   "water_body": "The Serpentine",
+   "lat": 51.50490501476789,
+   "lon": -0.169070691536189
+  },
+  {
+   "wqa_point": "TH-PGWL0034",
+   "bw_id": "ukj2310-11945",
+   "name": "Frensham Great Pond",
+   "water_body": "Frensham Great Pond",
+   "lat": 51.15730922324361,
+   "lon": -0.791803740453079
+  },
+  {
+   "wqa_point": "TH-PGWL0118",
+   "bw_id": "ukk1302-11760",
+   "name": "Cotswold Country Park and Beach",
+   "water_body": "Cotswold Country Park lake",
+   "lat": 51.66097999799158,
+   "lon": -1.960909719962519
+  }
+ ]
+}

@@ -140,6 +140,10 @@ RADAR_SHADOW = os.environ.get("DIPCAST_RADAR_SHADOW", "") == "1"
 # September, the newest Landsat scenes over 150 lakes, their readings and the frozen candidate beside the live lake
 # estimate, in the state database. Logs only. Off unless DIPCAST_LAKE_SAT_SHADOW=1, which Ethan sets to start it.
 LAKE_SAT_SHADOW = os.environ.get("DIPCAST_LAKE_SAT_SHADOW", "") == "1"
+# ALGAE-WEATHER's 2027 shadow log (scripts/lake_algae_weather_shadow.py, docs/LAKE-ALGAE-WEATHER-2027.md): once a UK day,
+# May to September, the frozen weather and comparator chances at the 18 lake bathing waters, from one Open-Meteo request
+# on spare calls, in the state database. Logs only. Off unless DIPCAST_ALGAE_WEATHER_SHADOW=1, which Ethan sets.
+ALGAE_WEATHER_SHADOW = os.environ.get("DIPCAST_ALGAE_WEATHER_SHADOW", "") == "1"
 # The ml-combined-v2-live shadow (shadow_ml_v2.py, docs/ML-COMBINED-V2-LIVE-2026-12.md): with this on, a build logs
 # the frozen model's chance over 900 for today at each river bathing water in its file, beside production's, to the
 # state table shadow_ml_v2_live, May to September. Logs only; changes no forecast. Off unless DIPCAST_ML_V2_SHADOW=1,
