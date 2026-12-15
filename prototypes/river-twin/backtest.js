@@ -68,10 +68,10 @@ async function fetchLevels(id, log = () => {}) {
 }
 
 // Previous-runs rain at the grid points: day0..day5, each an array over [START, END] (section 2).
-async function fetchRain(grid, log = () => {}, chunk = 8) {
+// `out` keeps what has arrived, so a run stopped by Open-Meteo's daily limit resumes where it stopped.
+async function fetchRain(grid, log = () => {}, chunk = 8, out = []) {
   const vars = ["precipitation", ...[1, 2, 3, 4, 5].map(n => `precipitation_previous_day${n}`)];
-  const out = [];
-  for (let c = 0; c < grid.length; c += chunk) {
+  for (let c = out.length; c < grid.length; c += chunk) {
     const pts = grid.slice(c, c + chunk);
     const url = "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=" + pts.map(p => p[0]).join(",") +
       "&longitude=" + pts.map(p => p[1]).join(",") + "&hourly=" + vars.join(",") + "&models=best_match&timezone=UTC" +
@@ -89,11 +89,13 @@ async function fetchRain(grid, log = () => {}, chunk = 8) {
   return out;   // [point][series 0..5][hour]
 }
 
-async function fetchData(grid, log = () => {}) {
-  const levels = {};
-  for (const id of BT.GAUGES) levels[id] = await fetchLevels(id, log);
-  const rain = await fetchRain(grid, log);
-  return { levels, rain, fetched: new Date().toISOString() };
+// `store` keeps what has arrived ({levels, rain}); call again with the same store to resume.
+async function fetchData(grid, log = () => {}, store = {}) {
+  store.levels ||= {}; store.rain ||= [];
+  for (const id of BT.GAUGES) if (!store.levels[id]) store.levels[id] = await fetchLevels(id, log);
+  await fetchRain(grid, log, 8, store.rain);
+  store.fetched = new Date().toISOString();
+  return store;
 }
 
 // Catchment-mean rain for one gauge: six series. Missing day0 counts as 0 (counted); missing forecast stays null.
