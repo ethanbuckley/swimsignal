@@ -130,7 +130,7 @@ largest day with every day from 1 to K passing. A gap is never shown.
 
 ## Downloads, sized before any run
 
-- **Buoys:** the rule keeps 49 history files (192 MB); 36 are within 10 km of a beach and are downloaded, about 0 MB, one request each, one at a time (sized with `--dry-run` on 15 Dec). The buoy list is frozen in `data/research/waves/buoys.v1.json` (made by `scripts/waves_check/waves.py pick` from the index dated 14 Dec 2026, before any value was read).
+- **Buoys:** the rule keeps 49 history files (192 MB); 36 are within 10 km of a beach and are downloaded, about 157 MB, one request each, one at a time (sized with `--dry-run` on 15 Dec). The buoy list is frozen in `data/research/waves/buoys.v1.json` (made by `scripts/waves_check/waves.py pick` from the index dated 14 Dec 2026, before any value was read).
 - **Model, Part 1:** for each of the 36 buoys, `VHM0` in a box of ±0.05° latitude and ±0.08° longitude around it (about 7 by
   11 squares), 6 Aug 2024 to 30 Nov 2026 (20,400 hours): about 6 MB raw each, one request each, one at a time.
 - **Mac job, each day:** one request, `VHM0` over 49.8 to 55.9° N, 6.5° W to 1.9° E, 144 hours. Sized at the first run
