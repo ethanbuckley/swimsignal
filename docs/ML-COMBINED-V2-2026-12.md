@@ -287,6 +287,8 @@ not carry. That is what a shadow would test.
 **Next deliverable (Claude):** the `v2-live` statement, with the `best_match` fetch sized, by 15 January 2027; fitted and
 frozen, with a shadow logger built and tested, before 1 May 2027.
 
+**Superseded, 15 December 2026:** [ML-COMBINED-V2-LIVE-2026-12.md](ML-COMBINED-V2-LIVE-2026-12.md) builds `v2-live`. Its wet weeks come from the 31 past days the build's own rain request already holds, so no CDS job is needed and step 2 below falls away. I was wrong to offer only a CDS job or leaving them out. The variable is `DIPCAST_ML_V2_SHADOW` and the log is the state table `shadow_ml_v2_live`; the steps in that record replace these.
+
 **Ethan's steps**, only if he wants the 2027 shadow:
 
 1. Say yes or no to a 2027 shadow of `v2-live` at river bathing waters. Nothing is shown to swimmers either way.

@@ -41,7 +41,6 @@ POINT_FILES = {"held_out": "heldout_rows_best_match.parquet", "development": "de
 KEEP = ["bw_id", "lat", "lon", "sample_time", "ecoli", "lrain48", "lrain24", "logit_risk", "doy_sin", "doy_cos",
         "upstream"]
 FIT_END = pd.Timestamp("2026-09-01", tz="UTC")   # September 2026 point rows are kept out of the fit
-EXTRA_CELLS = [((53.9, -1.8), 2021), ((53.9, -1.8), 2022), ((51.8, -1.3), 2022)]   # two bathing waters' early years
 PACE_S = 3.0
 ECOLI_MODEL = ("ecoli_model.json", "7daf7c8e407a82ba1344ab1b925092953791c138d690d5dc18093221d49ca09c")
 
@@ -65,7 +64,14 @@ def point_cells() -> list[tuple[float, float]]:
 
 
 def wanted() -> list[tuple[tuple[float, float], int]]:
-    return [(c, y) for c in point_cells() for y in range(2012, 2027)] + EXTRA_CELLS
+    """The river points' cells for 2012-26, and each river bathing water's cell for its seasons (for wet weeks)."""
+    from dipcast.ingest.rainfall import grid_cell
+    out = [(c, y) for c in point_cells() for y in range(2012, 2027)]
+    bw = bench_river_rows()
+    for (la, lo), seasons in bw.groupby(["lat", "lon"])["season"]:
+        c = tuple(round(float(x), 3) for x in grid_cell(la, lo))
+        out += [(c, int(y)) for y in sorted(set(seasons)) if (c, int(y)) not in out]
+    return out
 
 
 def bench_river_rows() -> pd.DataFrame:
