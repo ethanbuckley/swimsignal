@@ -1,0 +1,25 @@
+{
+ "points": 101,
+ "unseen_set_heldout_best_match.parquet": {
+  "sha256": "5bdff36f2e24bd6961bb3c6911163ea6b4079323aa5f9ce94ca7d232a8a3ae09",
+  "seconds": 14.9
+ },
+ "unseen_set_dev_best_match.parquet": {
+  "sha256": "b43ca4919b61e4a492abd72309581762df4cd72f8f2be313dc41695a2fa81026",
+  "seconds": 18.3
+ },
+ "same_bytes": {
+  "unseen_set_heldout_best_match.parquet": false,
+  "unseen_set_dev_best_match.parquet": false
+ },
+ "largest_difference": {
+  "unseen_set_heldout_best_match.parquet": {
+   "risk_model": 2.220446049250313e-16,
+   "logit_risk": 3.375077994860476e-14
+  },
+  "unseen_set_dev_best_match.parquet": {
+   "risk_model": 4.440892098500626e-16,
+   "logit_risk": 7.105427357601002e-15
+  }
+ }
+}

@@ -1,0 +1,316 @@
+{"at": "2026-12-15T15:18:24+00:00", "status": 200, "bytes": 2476454, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations?parameter=level&type=SingleLevel&_limit=10000", "note": ""}
+{"at": "2026-12-15T15:18:30+00:00", "status": 200, "bytes": 5581151, "url": "https://environment.data.gov.uk/hydrology/id/stations.json?observedProperty=waterLevel&_limit=10000", "note": ""}
+{"at": "2026-12-15T15:18:43+00:00", "status": 200, "bytes": 1331, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/021034/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:18:48+00:00", "status": 200, "bytes": 1564, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/023001/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:18:53+00:00", "status": 200, "bytes": 1561, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/023016/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:18:55+00:00", "status": 200, "bytes": 1557, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/023017/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:18:56+00:00", "status": 200, "bytes": 1331, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/023020/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:02+00:00", "status": 200, "bytes": 1565, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/023021/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:09+00:00", "status": 200, "bytes": 1564, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/023025/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:16+00:00", "status": 200, "bytes": 1329, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/023066/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:22+00:00", "status": 200, "bytes": 1560, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/024012/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:24+00:00", "status": 200, "bytes": 879, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/067647/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:26+00:00", "status": 200, "bytes": 1326, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/1090TH/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:33+00:00", "status": 200, "bytes": 1559, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/1100TH/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:38+00:00", "status": 200, "bytes": 1583, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/1290_w1TH/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:44+00:00", "status": 200, "bytes": 1564, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/1800TH/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:50+00:00", "status": 200, "bytes": 1547, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2012/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:56+00:00", "status": 200, "bytes": 1547, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2016/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:57+00:00", "status": 200, "bytes": 1549, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2018/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:19:59+00:00", "status": 200, "bytes": 1549, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2020/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:20:01+00:00", "status": 200, "bytes": 1543, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2054/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:20:08+00:00", "status": 200, "bytes": 1312, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2056/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:20:20+00:00", "status": 200, "bytes": 1549, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2077/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:20:29+00:00", "status": 200, "bytes": 1545, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2134/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:20:31+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2200TH/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:20:33+00:00", "status": 200, "bytes": 1313, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2547/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:20:34+00:00", "status": 200, "bytes": 1311, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2608/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:20:42+00:00", "status": 200, "bytes": 1543, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2625/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:20:52+00:00", "status": 200, "bytes": 1560, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2700TH/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:00+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/2900TH/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:01+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/3404TH/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:04+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/4023/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:11+00:00", "status": 200, "bytes": 1552, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/4031/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:13+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/4046/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:21+00:00", "status": 200, "bytes": 1546, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/4197/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:22+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43108/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:24+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43109/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:25+00:00", "status": 200, "bytes": 1552, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43111/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:32+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43116/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:34+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43118/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:35+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43123/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:36+00:00", "status": 200, "bytes": 1557, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43125/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:38+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43159/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:45+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43160/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:51+00:00", "status": 200, "bytes": 1548, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43162/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:21:53+00:00", "status": 200, "bytes": 1557, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43165/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:22:00+00:00", "status": 200, "bytes": 1553, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43215/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:22:08+00:00", "status": 200, "bytes": 1557, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43231/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:22:15+00:00", "status": 200, "bytes": 1549, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/43233/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:22:17+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/44109/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:22:24+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/44115/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:22:30+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/44122/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:22:38+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/44204/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:22:45+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/44205/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:22:51+00:00", "status": 200, "bytes": 1552, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/44206/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:22:58+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/44207/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:23:04+00:00", "status": 200, "bytes": 1557, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/44219/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:23:06+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/44224/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:23:15+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/44227/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:23:25+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/45171/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:23:35+00:00", "status": 200, "bytes": 1552, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/45210/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:23:45+00:00", "status": 200, "bytes": 1552, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/45211/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:23:55+00:00", "status": 200, "bytes": 1552, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/45212/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:24:02+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/45218/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:24:09+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/45220/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:24:11+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/45224/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:24:18+00:00", "status": 200, "bytes": 1550, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/46118/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:24:26+00:00", "status": 200, "bytes": 1553, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/46119/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:24:33+00:00", "status": 200, "bytes": 1553, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/46122/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:24:42+00:00", "status": 200, "bytes": 1550, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/46129/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:24:51+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/46135/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:24:58+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/46148/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:25:00+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/46150/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:25:01+00:00", "status": 200, "bytes": 1553, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/46159/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:25:09+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/47119/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:25:19+00:00", "status": 200, "bytes": 1545, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/47120/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:25:21+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/47121/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:25:30+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/47125/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:25:36+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/47132/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:25:38+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/47139/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:25:45+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48107/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:25:55+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48108/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:25:56+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48116/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:26:04+00:00", "status": 200, "bytes": 1544, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48121/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:26:10+00:00", "status": 200, "bytes": 1547, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48122/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:26:17+00:00", "status": 200, "bytes": 1549, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48126/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:26:25+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48128/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:26:32+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48137/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:26:39+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48140/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:26:46+00:00", "status": 200, "bytes": 1550, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48143/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:26:53+00:00", "status": 200, "bytes": 1550, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48186/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:26:55+00:00", "status": 200, "bytes": 1341, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48187/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:26:57+00:00", "status": 200, "bytes": 1548, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/48191/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:27:04+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/49110/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:27:12+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/49111/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:27:20+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/49113/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:27:29+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/49117/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:27:30+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/49118/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:27:31+00:00", "status": 200, "bytes": 1095079, "url": "https://archive-api.open-meteo.com/v1/archive?year=2012&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:27:32+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/49120/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:27:34+00:00", "status": 200, "bytes": 1557, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/49130/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:27:35+00:00", "status": 200, "bytes": 1094676, "url": "https://archive-api.open-meteo.com/v1/archive?year=2012&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:27:39+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/49132/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:27:42+00:00", "status": 200, "bytes": 1094087, "url": "https://archive-api.open-meteo.com/v1/archive?year=2012&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:27:45+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/49133/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:27:48+00:00", "status": 200, "bytes": 1093185, "url": "https://archive-api.open-meteo.com/v1/archive?year=2012&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:27:51+00:00", "status": 200, "bytes": 1553, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/49170/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:27:55+00:00", "status": 200, "bytes": 1094481, "url": "https://archive-api.open-meteo.com/v1/archive?year=2013&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:27:57+00:00", "status": 200, "bytes": 1552, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/49173/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:28:03+00:00", "status": 200, "bytes": 1094417, "url": "https://archive-api.open-meteo.com/v1/archive?year=2013&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:28:05+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/50118/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:28:09+00:00", "status": 200, "bytes": 1094147, "url": "https://archive-api.open-meteo.com/v1/archive?year=2013&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:28:13+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/50120/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:28:16+00:00", "status": 200, "bytes": 983424, "url": "https://archive-api.open-meteo.com/v1/archive?year=2013&cells=9", "note": "weight 20.2"}
+{"at": "2026-12-15T15:28:21+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/50121/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:28:22+00:00", "status": 200, "bytes": 1097879, "url": "https://archive-api.open-meteo.com/v1/archive?year=2014&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:28:27+00:00", "status": 200, "bytes": 1097582, "url": "https://archive-api.open-meteo.com/v1/archive?year=2014&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:28:31+00:00", "status": 200, "bytes": 1342, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/50143/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:28:32+00:00", "status": 200, "bytes": 1096800, "url": "https://archive-api.open-meteo.com/v1/archive?year=2014&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:28:35+00:00", "status": 200, "bytes": 437924, "url": "https://archive-api.open-meteo.com/v1/archive?year=2014&cells=4", "note": "weight 9.0"}
+{"at": "2026-12-15T15:28:36+00:00", "status": 200, "bytes": 1553, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/50146/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:28:41+00:00", "status": 200, "bytes": 1095944, "url": "https://archive-api.open-meteo.com/v1/archive?year=2015&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:28:43+00:00", "status": 200, "bytes": 1557, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/50196/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:28:44+00:00", "status": 200, "bytes": 1095107, "url": "https://archive-api.open-meteo.com/v1/archive?year=2015&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:28:48+00:00", "status": 200, "bytes": 1093220, "url": "https://archive-api.open-meteo.com/v1/archive?year=2015&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:28:50+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/51107/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:28:52+00:00", "status": 200, "bytes": 108908, "url": "https://archive-api.open-meteo.com/v1/archive?year=2015&cells=1", "note": "weight 2.2"}
+{"at": "2026-12-15T15:28:56+00:00", "status": 200, "bytes": 1096661, "url": "https://archive-api.open-meteo.com/v1/archive?year=2016&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:28:57+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/52108/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:29:00+00:00", "status": 200, "bytes": 1096489, "url": "https://archive-api.open-meteo.com/v1/archive?year=2016&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:29:04+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/52109/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:29:04+00:00", "status": 200, "bytes": 766605, "url": "https://archive-api.open-meteo.com/v1/archive?year=2016&cells=7", "note": "weight 15.7"}
+{"at": "2026-12-15T15:29:11+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/52111/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:29:12+00:00", "status": 200, "bytes": 1096230, "url": "https://archive-api.open-meteo.com/v1/archive?year=2017&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:29:18+00:00", "status": 200, "bytes": 1095845, "url": "https://archive-api.open-meteo.com/v1/archive?year=2017&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:29:20+00:00", "status": 200, "bytes": 1552, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/52118/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:29:23+00:00", "status": 200, "bytes": 657094, "url": "https://archive-api.open-meteo.com/v1/archive?year=2017&cells=6", "note": "weight 13.5"}
+{"at": "2026-12-15T15:29:27+00:00", "status": 200, "bytes": 1549, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/52125/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:29:29+00:00", "status": 200, "bytes": 1551, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/52213/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:29:30+00:00", "status": 200, "bytes": 1096462, "url": "https://archive-api.open-meteo.com/v1/archive?year=2018&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:29:35+00:00", "status": 200, "bytes": 1096004, "url": "https://archive-api.open-meteo.com/v1/archive?year=2018&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:29:36+00:00", "status": 200, "bytes": 1558, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/531116/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:29:41+00:00", "status": 200, "bytes": 1095930, "url": "https://archive-api.open-meteo.com/v1/archive?year=2018&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:29:45+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/53120/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:29:46+00:00", "status": 200, "bytes": 1326, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/700016/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:29:49+00:00", "status": 200, "bytes": 1096693, "url": "https://archive-api.open-meteo.com/v1/archive?year=2019&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:29:54+00:00", "status": 200, "bytes": 1563, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/700306/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:29:54+00:00", "status": 200, "bytes": 1096099, "url": "https://archive-api.open-meteo.com/v1/archive?year=2019&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:29:55+00:00", "status": 200, "bytes": 1330, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/700448/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:29:57+00:00", "status": 200, "bytes": 1558, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/700509/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:30:03+00:00", "status": 200, "bytes": 1096023, "url": "https://archive-api.open-meteo.com/v1/archive?year=2019&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:30:04+00:00", "status": 200, "bytes": 1330, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/710103/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:30:09+00:00", "status": 200, "bytes": 1093469, "url": "https://archive-api.open-meteo.com/v1/archive?year=2019&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:30:12+00:00", "status": 200, "bytes": 109327, "url": "https://archive-api.open-meteo.com/v1/archive?year=2019&cells=1", "note": "weight 2.2"}
+{"at": "2026-12-15T15:30:13+00:00", "status": 200, "bytes": 1329, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/710200/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:30:19+00:00", "status": 200, "bytes": 1095080, "url": "https://archive-api.open-meteo.com/v1/archive?year=2021&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:30:24+00:00", "status": 200, "bytes": 1095068, "url": "https://archive-api.open-meteo.com/v1/archive?year=2021&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:30:27+00:00", "status": 200, "bytes": 1562, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/710301/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:30:29+00:00", "status": 200, "bytes": 765237, "url": "https://archive-api.open-meteo.com/v1/archive?year=2021&cells=7", "note": "weight 15.7"}
+{"at": "2026-12-15T15:30:35+00:00", "status": 200, "bytes": 1097551, "url": "https://archive-api.open-meteo.com/v1/archive?year=2022&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:30:42+00:00", "status": 200, "bytes": 1096869, "url": "https://archive-api.open-meteo.com/v1/archive?year=2022&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:30:44+00:00", "status": 200, "bytes": 1329, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/713354/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:30:49+00:00", "status": 200, "bytes": 1096619, "url": "https://archive-api.open-meteo.com/v1/archive?year=2022&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:30:55+00:00", "status": 200, "bytes": 1097176, "url": "https://archive-api.open-meteo.com/v1/archive?year=2022&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:30:59+00:00", "status": 200, "bytes": 1096762, "url": "https://archive-api.open-meteo.com/v1/archive?year=2022&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:31:01+00:00", "status": 200, "bytes": 1330, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/720247/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:31:04+00:00", "status": 200, "bytes": 1096427, "url": "https://archive-api.open-meteo.com/v1/archive?year=2022&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:31:07+00:00", "status": 200, "bytes": 1561, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/720517/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:31:09+00:00", "status": 200, "bytes": 1093433, "url": "https://archive-api.open-meteo.com/v1/archive?year=2022&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:31:14+00:00", "status": 200, "bytes": 547424, "url": "https://archive-api.open-meteo.com/v1/archive?year=2022&cells=5", "note": "weight 11.2"}
+{"at": "2026-12-15T15:31:17+00:00", "status": 200, "bytes": 1553, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/720535/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:31:21+00:00", "status": 200, "bytes": 1098487, "url": "https://archive-api.open-meteo.com/v1/archive?year=2023&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:31:25+00:00", "status": 200, "bytes": 1097456, "url": "https://archive-api.open-meteo.com/v1/archive?year=2023&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:31:28+00:00", "status": 200, "bytes": 1326, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/720708/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:31:29+00:00", "status": 200, "bytes": 1097726, "url": "https://archive-api.open-meteo.com/v1/archive?year=2023&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:31:33+00:00", "status": 200, "bytes": 1097160, "url": "https://archive-api.open-meteo.com/v1/archive?year=2023&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:31:37+00:00", "status": 200, "bytes": 1097028, "url": "https://archive-api.open-meteo.com/v1/archive?year=2023&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:31:41+00:00", "status": 200, "bytes": 1096500, "url": "https://archive-api.open-meteo.com/v1/archive?year=2023&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:31:42+00:00", "status": 200, "bytes": 1560, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/730120/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:31:45+00:00", "status": 200, "bytes": 1094534, "url": "https://archive-api.open-meteo.com/v1/archive?year=2023&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:31:48+00:00", "status": 200, "bytes": 1560, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/730511/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:31:52+00:00", "status": 200, "bytes": 876271, "url": "https://archive-api.open-meteo.com/v1/archive?year=2023&cells=8", "note": "weight 17.9"}
+{"at": "2026-12-15T15:31:57+00:00", "status": 200, "bytes": 1097188, "url": "https://archive-api.open-meteo.com/v1/archive?year=2024&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:00+00:00", "status": 200, "bytes": 1096427, "url": "https://archive-api.open-meteo.com/v1/archive?year=2024&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:02+00:00", "status": 200, "bytes": 1563, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/735022/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:32:05+00:00", "status": 200, "bytes": 1096191, "url": "https://archive-api.open-meteo.com/v1/archive?year=2024&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:08+00:00", "status": 200, "bytes": 1095824, "url": "https://archive-api.open-meteo.com/v1/archive?year=2024&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:12+00:00", "status": 200, "bytes": 1095337, "url": "https://archive-api.open-meteo.com/v1/archive?year=2024&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:16+00:00", "status": 200, "bytes": 1563, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/735123/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:32:17+00:00", "status": 200, "bytes": 436521, "url": "https://archive-api.open-meteo.com/v1/archive?year=2024&cells=4", "note": "weight 9.0"}
+{"at": "2026-12-15T15:32:20+00:00", "status": 200, "bytes": 1561, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/735226/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:32:23+00:00", "status": 200, "bytes": 1097910, "url": "https://archive-api.open-meteo.com/v1/archive?year=2025&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:25+00:00", "status": 200, "bytes": 1563, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/735430/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:32:29+00:00", "status": 200, "bytes": 1097487, "url": "https://archive-api.open-meteo.com/v1/archive?year=2025&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:33+00:00", "status": 200, "bytes": 1097611, "url": "https://archive-api.open-meteo.com/v1/archive?year=2025&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:35+00:00", "status": 200, "bytes": 1564, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/737536/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:32:37+00:00", "status": 200, "bytes": 1097705, "url": "https://archive-api.open-meteo.com/v1/archive?year=2025&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:41+00:00", "status": 200, "bytes": 1096159, "url": "https://archive-api.open-meteo.com/v1/archive?year=2025&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:45+00:00", "status": 200, "bytes": 1096269, "url": "https://archive-api.open-meteo.com/v1/archive?year=2025&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:45+00:00", "status": 200, "bytes": 1560, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/737537/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:32:49+00:00", "status": 200, "bytes": 1562, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/740102/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:32:50+00:00", "status": 200, "bytes": 1094857, "url": "https://archive-api.open-meteo.com/v1/archive?year=2025&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:53+00:00", "status": 200, "bytes": 1563, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/743008/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:32:53+00:00", "status": 200, "bytes": 437860, "url": "https://archive-api.open-meteo.com/v1/archive?year=2025&cells=4", "note": "weight 9.0"}
+{"at": "2026-12-15T15:32:56+00:00", "status": 200, "bytes": 1323, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/744132/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:32:57+00:00", "status": 200, "bytes": 1098472, "url": "https://archive-api.open-meteo.com/v1/archive?year=2026&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:32:59+00:00", "status": 200, "bytes": 1557, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/754016/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:33:00+00:00", "status": 200, "bytes": 1097921, "url": "https://archive-api.open-meteo.com/v1/archive?year=2026&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:33:04+00:00", "status": 200, "bytes": 1098491, "url": "https://archive-api.open-meteo.com/v1/archive?year=2026&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:33:06+00:00", "status": 200, "bytes": 1318, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E1017/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:33:09+00:00", "status": 200, "bytes": 1098524, "url": "https://archive-api.open-meteo.com/v1/archive?year=2026&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:33:11+00:00", "status": 200, "bytes": 1562, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E11301/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:33:12+00:00", "status": 200, "bytes": 1097218, "url": "https://archive-api.open-meteo.com/v1/archive?year=2026&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:33:15+00:00", "status": 200, "bytes": 1096065, "url": "https://archive-api.open-meteo.com/v1/archive?year=2026&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:33:17+00:00", "status": 200, "bytes": 1323, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E11310/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:33:19+00:00", "status": 200, "bytes": 1095187, "url": "https://archive-api.open-meteo.com/v1/archive?year=2026&cells=10", "note": "weight 22.4"}
+{"at": "2026-12-15T15:33:23+00:00", "status": 200, "bytes": 547633, "url": "https://archive-api.open-meteo.com/v1/archive?year=2026&cells=5", "note": "weight 11.2"}
+{"at": "2026-12-15T15:33:27+00:00", "status": 200, "bytes": 1325, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E14550/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:33:31+00:00", "status": 200, "bytes": 1315, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E1675/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:33:40+00:00", "status": 200, "bytes": 1561, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E21050/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:33:45+00:00", "status": 200, "bytes": 1562, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E21127/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:33:49+00:00", "status": 200, "bytes": 1564, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E21227/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:33:59+00:00", "status": 200, "bytes": 1327, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E21397/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:34:08+00:00", "status": 200, "bytes": 1562, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E21737/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:34:14+00:00", "status": 200, "bytes": 1559, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E22008/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:34:20+00:00", "status": 200, "bytes": 1559, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E22147/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:34:25+00:00", "status": 200, "bytes": 1562, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E22678/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:34:29+00:00", "status": 200, "bytes": 1564, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E22744/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:34:39+00:00", "status": 200, "bytes": 1561, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E22761/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:34:47+00:00", "status": 200, "bytes": 1564, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E22862/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:34:52+00:00", "status": 200, "bytes": 1564, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E24795/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:35:03+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E24815/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:35:05+00:00", "status": 200, "bytes": 1548, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E2647/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:35:16+00:00", "status": 200, "bytes": 1557, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E27431/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:35:20+00:00", "status": 200, "bytes": 1318, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E3060/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:35:30+00:00", "status": 200, "bytes": 1318, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E3070/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:35:40+00:00", "status": 200, "bytes": 1559, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E60501/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:35:44+00:00", "status": 200, "bytes": 1317, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E6191/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:35:45+00:00", "status": 200, "bytes": 1326, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E71963/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:35:49+00:00", "status": 200, "bytes": 1328, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E72003/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:35:56+00:00", "status": 200, "bytes": 1319, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E7532/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:35:57+00:00", "status": 200, "bytes": 1328, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E81939/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:06+00:00", "status": 200, "bytes": 1330, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E83173/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:09+00:00", "status": 200, "bytes": 1330, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E84049/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:14+00:00", "status": 200, "bytes": 1329, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E84209/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:15+00:00", "status": 200, "bytes": 1329, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E84463/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:20+00:00", "status": 200, "bytes": 1328, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E85103/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:23+00:00", "status": 200, "bytes": 1256, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E85783/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:26+00:00", "status": 200, "bytes": 1313, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E9094/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:29+00:00", "status": 200, "bytes": 1314, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/E9531/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:32+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/F1902/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:34+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/F1903/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:44+00:00", "status": 200, "bytes": 1554, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/F1906/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:53+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/F2004/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:36:55+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/F2104/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:37:02+00:00", "status": 200, "bytes": 1556, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/F2106/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:37:07+00:00", "status": 200, "bytes": 1549, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/F2902/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:37:18+00:00", "status": 200, "bytes": 1555, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/L1545/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:37:24+00:00", "status": 200, "bytes": 1552, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/L2307/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:37:31+00:00", "status": 200, "bytes": 1328, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/L39020/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:37:38+00:00", "status": 200, "bytes": 1327, "url": "https://environment.data.gov.uk/flood-monitoring/id/stations/L39021/stageScale?_view=full", "note": ""}
+{"at": "2026-12-15T15:38:01+00:00", "status": 200, "bytes": 0, "url": "https://environment.data.gov.uk/hydrology/id/measures/00c91be5-82ea-418e-99ee-fa092e9a7fc3-level-i-900-m-qualified/readings.csv?mineq-date=2013-04-27&maxeq-date=2013-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:02+00:00", "status": 200, "bytes": 0, "url": "https://environment.data.gov.uk/hydrology/id/measures/00c91be5-82ea-418e-99ee-fa092e9a7fc3-level-i-900-m-qualified/readings.csv?mineq-date=2018-04-27&maxeq-date=2018-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:03+00:00", "status": 200, "bytes": 0, "url": "https://environment.data.gov.uk/hydrology/id/measures/00c91be5-82ea-418e-99ee-fa092e9a7fc3-level-i-900-m-qualified/readings.csv?mineq-date=2019-04-27&maxeq-date=2019-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:05+00:00", "status": 200, "bytes": 2590981, "url": "https://environment.data.gov.uk/hydrology/id/measures/00c91be5-82ea-418e-99ee-fa092e9a7fc3-level-i-900-m-qualified/readings.csv?mineq-date=2022-04-27&maxeq-date=2022-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:06+00:00", "status": 200, "bytes": 2644747, "url": "https://environment.data.gov.uk/hydrology/id/measures/00c91be5-82ea-418e-99ee-fa092e9a7fc3-level-i-900-m-qualified/readings.csv?mineq-date=2023-04-27&maxeq-date=2023-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:08+00:00", "status": 200, "bytes": 2590912, "url": "https://environment.data.gov.uk/hydrology/id/measures/00c91be5-82ea-418e-99ee-fa092e9a7fc3-level-i-900-m-qualified/readings.csv?mineq-date=2024-04-27&maxeq-date=2024-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:10+00:00", "status": 200, "bytes": 2590917, "url": "https://environment.data.gov.uk/hydrology/id/measures/00c91be5-82ea-418e-99ee-fa092e9a7fc3-level-i-900-m-qualified/readings.csv?mineq-date=2025-04-27&maxeq-date=2025-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:12+00:00", "status": 200, "bytes": 2704535, "url": "https://environment.data.gov.uk/hydrology/id/measures/00c91be5-82ea-418e-99ee-fa092e9a7fc3-level-i-900-m-qualified/readings.csv?mineq-date=2026-04-27&maxeq-date=2026-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:14+00:00", "status": 200, "bytes": 2595700, "url": "https://environment.data.gov.uk/hydrology/id/measures/0147a8fb-fb06-4f3e-bdcd-01ed17d6af3f-level-i-900-m-qualified/readings.csv?mineq-date=2012-04-27&maxeq-date=2012-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:15+00:00", "status": 200, "bytes": 2590796, "url": "https://environment.data.gov.uk/hydrology/id/measures/0147a8fb-fb06-4f3e-bdcd-01ed17d6af3f-level-i-900-m-qualified/readings.csv?mineq-date=2013-04-27&maxeq-date=2013-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:17+00:00", "status": 200, "bytes": 2590977, "url": "https://environment.data.gov.uk/hydrology/id/measures/0147a8fb-fb06-4f3e-bdcd-01ed17d6af3f-level-i-900-m-qualified/readings.csv?mineq-date=2014-04-27&maxeq-date=2014-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:18+00:00", "status": 200, "bytes": 2681130, "url": "https://environment.data.gov.uk/hydrology/id/measures/0147a8fb-fb06-4f3e-bdcd-01ed17d6af3f-level-i-900-m-qualified/readings.csv?mineq-date=2015-04-27&maxeq-date=2015-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:20+00:00", "status": 200, "bytes": 2667213, "url": "https://environment.data.gov.uk/hydrology/id/measures/065d2a2a-113d-422e-ae2c-d3c24e48c47b-level-i-900-m-qualified/readings.csv?mineq-date=2012-04-27&maxeq-date=2012-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:21+00:00", "status": 200, "bytes": 2590677, "url": "https://environment.data.gov.uk/hydrology/id/measures/065d2a2a-113d-422e-ae2c-d3c24e48c47b-level-i-900-m-qualified/readings.csv?mineq-date=2013-04-27&maxeq-date=2013-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:23+00:00", "status": 200, "bytes": 2591219, "url": "https://environment.data.gov.uk/hydrology/id/measures/065d2a2a-113d-422e-ae2c-d3c24e48c47b-level-i-900-m-qualified/readings.csv?mineq-date=2017-04-27&maxeq-date=2017-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:24+00:00", "status": 200, "bytes": 2681160, "url": "https://environment.data.gov.uk/hydrology/id/measures/065d2a2a-113d-422e-ae2c-d3c24e48c47b-level-i-900-m-qualified/readings.csv?mineq-date=2018-04-27&maxeq-date=2018-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:26+00:00", "status": 200, "bytes": 2609130, "url": "https://environment.data.gov.uk/hydrology/id/measures/065d2a2a-113d-422e-ae2c-d3c24e48c47b-level-i-900-m-qualified/readings.csv?mineq-date=2019-04-27&maxeq-date=2019-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:27+00:00", "status": 200, "bytes": 2591085, "url": "https://environment.data.gov.uk/hydrology/id/measures/065d2a2a-113d-422e-ae2c-d3c24e48c47b-level-i-900-m-qualified/readings.csv?mineq-date=2021-04-27&maxeq-date=2021-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:29+00:00", "status": 200, "bytes": 2654507, "url": "https://environment.data.gov.uk/hydrology/id/measures/065d2a2a-113d-422e-ae2c-d3c24e48c47b-level-i-900-m-qualified/readings.csv?mineq-date=2022-04-27&maxeq-date=2022-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:31+00:00", "status": 200, "bytes": 2667500, "url": "https://environment.data.gov.uk/hydrology/id/measures/065d2a2a-113d-422e-ae2c-d3c24e48c47b-level-i-900-m-qualified/readings.csv?mineq-date=2023-04-27&maxeq-date=2023-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:32+00:00", "status": 200, "bytes": 2652474, "url": "https://environment.data.gov.uk/hydrology/id/measures/065d2a2a-113d-422e-ae2c-d3c24e48c47b-level-i-900-m-qualified/readings.csv?mineq-date=2024-04-27&maxeq-date=2024-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:34+00:00", "status": 200, "bytes": 2667788, "url": "https://environment.data.gov.uk/hydrology/id/measures/065d2a2a-113d-422e-ae2c-d3c24e48c47b-level-i-900-m-qualified/readings.csv?mineq-date=2025-04-27&maxeq-date=2025-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:36+00:00", "status": 200, "bytes": 2698100, "url": "https://environment.data.gov.uk/hydrology/id/measures/065d2a2a-113d-422e-ae2c-d3c24e48c47b-level-i-900-m-qualified/readings.csv?mineq-date=2026-04-27&maxeq-date=2026-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:37+00:00", "status": 200, "bytes": 2590855, "url": "https://environment.data.gov.uk/hydrology/id/measures/12b40e50-8f74-4476-9acb-602fa9700a05-level-i-900-m-qualified/readings.csv?mineq-date=2012-04-27&maxeq-date=2012-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:39+00:00", "status": 200, "bytes": 2590843, "url": "https://environment.data.gov.uk/hydrology/id/measures/12b40e50-8f74-4476-9acb-602fa9700a05-level-i-900-m-qualified/readings.csv?mineq-date=2014-04-27&maxeq-date=2014-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:40+00:00", "status": 200, "bytes": 2590766, "url": "https://environment.data.gov.uk/hydrology/id/measures/12b40e50-8f74-4476-9acb-602fa9700a05-level-i-900-m-qualified/readings.csv?mineq-date=2015-04-27&maxeq-date=2015-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:41+00:00", "status": 200, "bytes": 2590700, "url": "https://environment.data.gov.uk/hydrology/id/measures/12b40e50-8f74-4476-9acb-602fa9700a05-level-i-900-m-qualified/readings.csv?mineq-date=2016-04-27&maxeq-date=2016-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:43+00:00", "status": 200, "bytes": 2590824, "url": "https://environment.data.gov.uk/hydrology/id/measures/12b40e50-8f74-4476-9acb-602fa9700a05-level-i-900-m-qualified/readings.csv?mineq-date=2017-04-27&maxeq-date=2017-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:44+00:00", "status": 200, "bytes": 2590627, "url": "https://environment.data.gov.uk/hydrology/id/measures/12b40e50-8f74-4476-9acb-602fa9700a05-level-i-900-m-qualified/readings.csv?mineq-date=2018-04-27&maxeq-date=2018-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:46+00:00", "status": 200, "bytes": 2667845, "url": "https://environment.data.gov.uk/hydrology/id/measures/12b40e50-8f74-4476-9acb-602fa9700a05-level-i-900-m-qualified/readings.csv?mineq-date=2019-04-27&maxeq-date=2019-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:48+00:00", "status": 200, "bytes": 2646280, "url": "https://environment.data.gov.uk/hydrology/id/measures/1b07e5eb-a2d4-4490-95f9-b2fdb1d83e09-level-i-900-m-qualified/readings.csv?mineq-date=2017-04-27&maxeq-date=2017-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:49+00:00", "status": 200, "bytes": 2665747, "url": "https://environment.data.gov.uk/hydrology/id/measures/1b07e5eb-a2d4-4490-95f9-b2fdb1d83e09-level-i-900-m-qualified/readings.csv?mineq-date=2018-04-27&maxeq-date=2018-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:51+00:00", "status": 200, "bytes": 2666300, "url": "https://environment.data.gov.uk/hydrology/id/measures/1b07e5eb-a2d4-4490-95f9-b2fdb1d83e09-level-i-900-m-qualified/readings.csv?mineq-date=2019-04-27&maxeq-date=2019-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:52+00:00", "status": 200, "bytes": 2665919, "url": "https://environment.data.gov.uk/hydrology/id/measures/1b07e5eb-a2d4-4490-95f9-b2fdb1d83e09-level-i-900-m-qualified/readings.csv?mineq-date=2023-04-27&maxeq-date=2023-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:54+00:00", "status": 200, "bytes": 2666470, "url": "https://environment.data.gov.uk/hydrology/id/measures/1b07e5eb-a2d4-4490-95f9-b2fdb1d83e09-level-i-900-m-qualified/readings.csv?mineq-date=2024-04-27&maxeq-date=2024-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:56+00:00", "status": 200, "bytes": 2665933, "url": "https://environment.data.gov.uk/hydrology/id/measures/1b07e5eb-a2d4-4490-95f9-b2fdb1d83e09-level-i-900-m-qualified/readings.csv?mineq-date=2025-04-27&maxeq-date=2025-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:57+00:00", "status": 200, "bytes": 2630231, "url": "https://environment.data.gov.uk/hydrology/id/measures/1ccfa1a2-953a-4b77-b155-8f850aa7ca66-level-i-900-m-qualified/readings.csv?mineq-date=2012-04-27&maxeq-date=2012-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:38:59+00:00", "status": 200, "bytes": 2591804, "url": "https://environment.data.gov.uk/hydrology/id/measures/1ccfa1a2-953a-4b77-b155-8f850aa7ca66-level-i-900-m-qualified/readings.csv?mineq-date=2013-04-27&maxeq-date=2013-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:00+00:00", "status": 200, "bytes": 2590856, "url": "https://environment.data.gov.uk/hydrology/id/measures/1ccfa1a2-953a-4b77-b155-8f850aa7ca66-level-i-900-m-qualified/readings.csv?mineq-date=2016-04-27&maxeq-date=2016-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:02+00:00", "status": 200, "bytes": 2590593, "url": "https://environment.data.gov.uk/hydrology/id/measures/1ccfa1a2-953a-4b77-b155-8f850aa7ca66-level-i-900-m-qualified/readings.csv?mineq-date=2017-04-27&maxeq-date=2017-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:03+00:00", "status": 200, "bytes": 2590710, "url": "https://environment.data.gov.uk/hydrology/id/measures/1ccfa1a2-953a-4b77-b155-8f850aa7ca66-level-i-900-m-qualified/readings.csv?mineq-date=2018-04-27&maxeq-date=2018-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:05+00:00", "status": 200, "bytes": 2591046, "url": "https://environment.data.gov.uk/hydrology/id/measures/1ccfa1a2-953a-4b77-b155-8f850aa7ca66-level-i-900-m-qualified/readings.csv?mineq-date=2019-04-27&maxeq-date=2019-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:06+00:00", "status": 200, "bytes": 2666539, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2012-04-27&maxeq-date=2012-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:08+00:00", "status": 200, "bytes": 2666347, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2013-04-27&maxeq-date=2013-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:09+00:00", "status": 200, "bytes": 2666383, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2014-04-27&maxeq-date=2014-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:10+00:00", "status": 200, "bytes": 2666291, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2015-04-27&maxeq-date=2015-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:12+00:00", "status": 200, "bytes": 2665164, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2016-04-27&maxeq-date=2016-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:13+00:00", "status": 200, "bytes": 2665999, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2017-04-27&maxeq-date=2017-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:15+00:00", "status": 200, "bytes": 2666503, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2018-04-27&maxeq-date=2018-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:16+00:00", "status": 200, "bytes": 2666963, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2019-04-27&maxeq-date=2019-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:18+00:00", "status": 200, "bytes": 2665556, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2021-04-27&maxeq-date=2021-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:19+00:00", "status": 200, "bytes": 2666057, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2022-04-27&maxeq-date=2022-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:21+00:00", "status": 200, "bytes": 2666403, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2023-04-27&maxeq-date=2023-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:22+00:00", "status": 200, "bytes": 2666261, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2024-04-27&maxeq-date=2024-09-30&_limit=100000", "note": ""}
+{"at": "2026-12-15T15:39:24+00:00", "status": 200, "bytes": 2666175, "url": "https://environment.data.gov.uk/hydrology/id/measures/26414203-d28b-4066-bcbe-1dc896c3a9aa-level-i-900-m-qualified/readings.csv?mineq-date=2025-04-27&maxeq-date=2025-09-30&_limit=100000", "note": ""}
