@@ -213,7 +213,9 @@ All on free data and existing compute.
 
 1. **Sea temperature check against the Marine Institute loggers.** The only new forecast-like line that open data and
    existing compute can test now. A statement first, then one read, as SEA-TEMPERATURE-CHECK did.
-2. **Ethan sends the OPW email.** Then river levels at Irish inland places, as England's "River level" row.
+2. **Ethan sends the OPW notice** ([IRELAND-OPW-NOTICE-2026-12](IRELAND-OPW-NOTICE-2026-12.md), added later on 15 Dec
+   with the reader `scripts/opw_levels.py`, switched off). The reader found that none of the 20 inland bathing points
+   has a gauge on its own lake, and the permitted files hold no usual range, so a page row waits on OPW's answers.
 3. **A December EPA copy**, and the dates-only comparison that may reveal sample purpose.
 4. **Record the 2027 Irish season as unread** once the seal file is on main.
 5. **Council and Uisce Éireann emails** (Ethan's), for winter data and any spill data.
