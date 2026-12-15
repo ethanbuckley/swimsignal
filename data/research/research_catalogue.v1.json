@@ -1669,6 +1669,13 @@
    "branch": "claude/ml-combined-v3-a83175",
    "branch_exists": true,
    "date": "2026-12-15"
+  },
+  "1012": {
+   "n": 1012,
+   "state": "open",
+   "branch": "claude/project-thread-edchw9",
+   "branch_exists": true,
+   "date": "2026-12-15"
   }
  },
  "entries": [
@@ -5667,6 +5674,36 @@
    ],
    "prs": [
     1008
+   ]
+  },
+  {
+   "id": "v4-observed-spills",
+   "title": "v4-observed-spills: observed spill history against predicted spill history, for telling one day from another at a river place",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "overflows",
+    "evaluation"
+   ],
+   "verdict": "Development on seen rows, not a test. On 3,647 rows at 98 places in 54 river systems, within-place order: observed history minus predicted history +0.014 (-0.0003 to +0.026), not shown either way; spill surprise added to the prediction -0.003 (-0.014 to +0.006), killed as stated.",
+   "scope": "River monitoring points and river bathing waters, summer samples 2024 to August 2026, EA annual start/stop records (corrected returns, not issue-time data), production's transport weights and travel times. Development figures on seen rows only.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed. Observed history continues to a larger development read; spill surprise as one number is archived as an input.",
+   "next": "Extend the rows with the 2020-23 company event histories already held and Thames alerts, under a statement pushed before outcomes are joined, and read observed minus predicted with the same rule, by 31 January 2027.",
+   "records": [
+    {
+     "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
+     "quote": "## The comparison, stated before any outcome was joined"
+    },
+    {
+     "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
+     "quote": "**By the plan: observed history is not shown to order a place's days better than predicted history; its interval"
+    }
+   ],
+   "prs": [
+    1012
    ]
   }
  ],
