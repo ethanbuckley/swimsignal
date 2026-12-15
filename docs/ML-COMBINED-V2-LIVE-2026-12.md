@@ -11,6 +11,10 @@ fitted on the rain production itself uses, beat production at river bathing wate
 
 ## Which held-out rows are left
 
+**Correction, 15 December 2026:** the next sentence was wrong. 5,171 summer results at 226 archive river points that
+RIVER-UNSEEN fetched and left out at its rule 1 had never been placed, built or read. They are now the subject of
+[their own statement and read](ML-COMBINED-V2-LIVE-UNSEEN-2026-12.md). The shadow below is unchanged.
+
 **None large enough for a test.** Every set of river E. coli rows this project holds has been read:
 
 | Rows | Read by |
