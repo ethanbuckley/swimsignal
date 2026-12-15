@@ -1,0 +1,14 @@
+# BEACH-WINTER read: shared inputs before and after (scripts: ~/dipcast-scratch/beach-winter/fingerprint.sh)
+# raw = the sealed winter-samples pages (all 48 files); clone = the 150 ERA5-Land files read; sources = the shared cache files they were copied from (byte-identical, checked before the read)
+## before
+raw 6e7e982a87502d82763bfa1e283741a727bdb16203d3553d77a4c3de5dd6b749
+clone 802e1c03aa5b05778f61e5ea5d49f074a227faf17854b95518fc026a55faa97d
+sources 0b810dc8c8bca890fca78972a33fb118d1e20d1d3f75cb4e000bafd0d74e46e2
+sources_found 150
+2026-12-15T00:04:14Z
+## after
+raw 6e7e982a87502d82763bfa1e283741a727bdb16203d3553d77a4c3de5dd6b749
+clone 802e1c03aa5b05778f61e5ea5d49f074a227faf17854b95518fc026a55faa97d
+sources 0b810dc8c8bca890fca78972a33fb118d1e20d1d3f75cb4e000bafd0d74e46e2
+sources_found 150
+2026-12-15T00:07:03Z
