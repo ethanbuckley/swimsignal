@@ -1,0 +1,29 @@
+{
+ "at": "2026-12-15T01:09:00+00:00",
+ "commit": "40d19dd0ed3b98f01d05f4226cc2320b9ee1c3fb",
+ "model": "ml_combined_v2_live.model.json",
+ "path": "data/processed/ml_combined_v2_live.model.json",
+ "sha256": "9e343339a88e26e8ca3939a9a6a785e463f0cbded78a862d7458eb49addfd86f",
+ "candidate_sha256": "455f86a3588c32ae00c12e0751e8f6fed5930b991a69ac2c851aa7cdc2cd5821",
+ "v2_sha256": "3271a2c647c7dd1e8a749a221c9098e51ae8b550f8641d9ae73d9564134a791a",
+ "fit_rows": 8760,
+ "fit_places": 79,
+ "fit_over_share": 0.4522,
+ "bathing_waters": 20,
+ "bathing_water_rows": 1003,
+ "point_files": {
+  "heldout_rows_best_match.parquet": "9c532d1c209c21278315b967015e3e7266b2fcfabcef2b4d8e1c7e1bc20f2b04",
+  "dev_rows_2023_26_best_match.parquet": "3fc62c451e6e345ed4eaadc63a5eeb446a2caa0176cac26b2b2d23382a13c03b"
+ },
+ "pooled": [
+  0.4522,
+  2.9556
+ ],
+ "wet_missing_share": {
+  "wet7": 0.0,
+  "wet24": 0.0
+ },
+ "export_max_abs_difference": 0.0,
+ "september_rows_kept_out": 57,
+ "seconds": 1.4
+}

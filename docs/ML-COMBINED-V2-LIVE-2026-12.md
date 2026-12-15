@@ -136,3 +136,22 @@ is cheaper to fix by recalibrating production.
 - Production's chance may change during 2027. The read uses the comparator as logged.
 - Upstream count: the fit's `upstream` is the rows' own; live it is the forecast's count. The frozen file carries
   each bathing water's count from its fit rows and the log keeps both, so the read can check they agree.
+
+## Amendment 1, 15 December 2026: fetched, built, frozen
+
+Nothing below was scored. The September 2026 rows are scored after this is committed.
+
+- **Fetch.** 1,166 cell-years as sized, 139 requests (123 planned; the rest retries after slow handshakes), none
+  refused, nothing missing ([`fetch_log.jsonl`](ml-combined/v2-live/fetch_log.jsonl)). 46 bathing-water cell-years
+  for the wet weeks were cloned from the main cache, which held them; no request.
+- **Rows.** `build_rows.py points` on `best_match`: 2012-22, 6,322 rows at 59 points, no drops (`9c532d1c…`);
+  2023-26, 1,492 of 1,495 (3 dropped: rain window), of which 57 are September 2026 (`3fc62c45…`).
+- **Fit.** 8,760 rows at 79 places (6,322 + 1,435 point rows to August 2026 + 1,003 bathing-water rows); 45.2% over
+  900; no wet week missing. Fitted 01:09 UTC on commit `40d19dd0`.
+- **Frozen model:** `data/processed/ml_combined_v2_live.model.json`, sha256
+  `9e343339a88e26e8ca3939a9a6a785e463f0cbded78a862d7458eb49addfd86f` (candidate `455f86a3…`, v2 `3271a2c6…`).
+  The logger (`shadow_ml_v2.SHA256`) holds this hash and is off at any other.
+- **Checks.** The export reproduces scikit-learn on every fit row (largest difference 0.0). The build's evaluator
+  gives the same chance as the script's (0.0). From the carried state alone, the own record on 15 June 2027 at each of
+  the 20 bathing waters equals v2's code on the full rows to 3e-15. The carried state ends at the last bathing-water
+  result in the fit rows, 6 September 2026.
