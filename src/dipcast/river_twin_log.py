@@ -3,7 +3,7 @@
 Off unless DIPCAST_RIVER_TWIN_LOG=1. Twice a UTC day, at the first build in the six hours after 00:00 and 12:00 UTC,
 one row per gauge and lead (3, 6, 12, 24, 48, 72, 120 h) for the ten Wharfe gauges in the frozen models file
 (data/research/river_twin_models.v2.json): the level at issue (PERS), the 15 Dec 2026 models (PH0, HY0), the
-calibration-period refit (PH1, HY1), and both hybrids' 10 to 90% intervals. Its own table in the state database.
+calibration-period refit (PH1, HY1; empty until a models file holds it), and the hybrids' 10 to 90% intervals. Its own table in the state database.
 It changes no page, no forecast and nothing a swimmer sees, and nothing here can stop a build.
 
 Inputs, as the backtest's apart from the rain's age: the latest flood-monitoring readings of each gauge (the issue
@@ -30,7 +30,7 @@ log = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[2]
 MODELS_FILE = ROOT / "data" / "research" / "river_twin_models.v2.json"
-MODELS_SHA256 = "TO-BE-SET"
+MODELS_SHA256 = "d7182bfead6738390f024bee23b7f6284b78325fa479f8d5e5bd58d94e11c41a"
 TABLE = "river_twin_log_v1"
 LEADS = (3, 6, 12, 24, 48, 72, 120)
 HORIZON = 120
@@ -103,20 +103,26 @@ def gauge_rain(grid: list, rain: list[list[float | None]], gauge: str) -> list[f
 
 
 def forecasts(P: list[float], t: int, now_m: float, gauge: str, mods: dict) -> dict[int, dict]:
-    """{lead: values} for one gauge issued at hour index t of P, with the level now_m at t."""
-    m0, m1 = mods["models"]["HY0"][gauge], mods["models"]["HY1"][gauge]
-    f0, f1 = physics(P, m0), physics(P, m1)
-    r0, r1 = now_m - f0[t], now_m - f1[t]
+    """{lead: values} for one gauge issued at hour index t of P, with the level now_m at t. The HY1 values are None
+    while the models file has no HY1."""
+    m0, m1 = mods["models"]["HY0"][gauge], (mods["models"].get("HY1") or {}).get(gauge)
+    f0 = physics(P, m0)
+    f1 = physics(P, m1) if m1 else None
+    r0 = now_m - f0[t]
     out = {}
     for lead in LEADS:
         u = t + lead
         if u >= len(P):
             continue
         hy0 = f0[u] + interp(m0["beta"], lead) * r0
-        hy1 = f1[u] + interp(m1["beta"], lead) * r1
-        out[lead] = {"pers_m": now_m, "ph0_m": f0[u], "hy0_m": hy0, "ph1_m": f1[u], "hy1_m": hy1,
-                     "hy0_lo_m": hy0 + interp(m0["q10"], lead), "hy0_hi_m": hy0 + interp(m0["q90"], lead),
-                     "hy1_lo_m": hy1 + interp(m1["q10"], lead), "hy1_hi_m": hy1 + interp(m1["q90"], lead)}
+        v = {"pers_m": now_m, "ph0_m": f0[u], "hy0_m": hy0,
+             # as the prototype's page: its band never excludes the middle estimate
+             "hy0_lo_m": hy0 + min(0.0, interp(m0["q10"], lead)), "hy0_hi_m": hy0 + max(0.0, interp(m0["q90"], lead)),
+             "ph1_m": None, "hy1_m": None, "hy1_lo_m": None, "hy1_hi_m": None}
+        if f1 is not None:
+            hy1 = f1[u] + interp(m1["beta"], lead) * (now_m - f1[t])
+            v.update(ph1_m=f1[u], hy1_m=hy1, hy1_lo_m=hy1 + interp(m1["q10"], lead), hy1_hi_m=hy1 + interp(m1["q90"], lead))
+        out[lead] = v
     return out
 
 
@@ -188,7 +194,7 @@ def rows_for(now: pd.Timestamp, mods: dict, version: str | None, rain=None, rece
         for lead, v in forecasts(P, t, lv, gauge, mods).items():
             rows.append((slot_of(now).to_pydatetime(), issued.to_pydatetime(), gauge, lead,
                          (issued + pd.Timedelta(hours=lead)).to_pydatetime(), lv,
-                         *(round(v[c], 4) for c in COLUMNS[6:15]), round(r24, 2), round(r120, 2),
+                         *(None if v[c] is None else round(v[c], 4) for c in COLUMNS[6:15]), round(r24, 2), round(r120, 2),
                          MODELS_SHA256[:16], version))
     return rows
 

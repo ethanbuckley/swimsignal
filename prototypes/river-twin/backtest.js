@@ -300,7 +300,9 @@ function run(data, grid, frozen, opts = {}) {
         }
         for (const k of CANDS) { const e = h[u] - p[k]; perGauge[id][l][k][0] += e * e; perGauge[id][l][k][1]++; }
         for (const [k, mm] of [["HY0", m0], ["HY1", m1]]) {
-          const lo = p[k] + interpBeta(mm.q10, l), hi = p[k] + interpBeta(mm.q90, l);
+          // HY0 as the prototype applied its quantiles (never excluding the middle estimate); HY1 as the rules say
+          const a = interpBeta(mm.q10, l), z90 = interpBeta(mm.q90, l);
+          const lo = p[k] + (k === "HY0" ? Math.min(0, a) : a), hi = p[k] + (k === "HY0" ? Math.max(0, z90) : z90);
           const z = cover[`${k}|${l}`] ||= [0, 0, 0, 0, 0];
           if (h[u] < lo) z[1]++; else if (h[u] > hi) z[2]++; else z[0]++;
           z[3] += hi - lo; z[4]++;

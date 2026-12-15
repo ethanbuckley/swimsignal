@@ -95,3 +95,38 @@ def test_a_failed_gauge_read_drops_only_that_gauge(monkeypatch, tmp_path):
         raise RuntimeError("EA down")
     h = rtl.log_issue(now, path=tmp_path / "b.duckdb", rain_fetch=fake_rain(now), recent=boom)
     assert h["state"] == "ok" and h["rows"] == 0 and h["skipped"] == {"readings": ["G1"]}
+
+
+# ------------------------------------------------------------------ the real frozen file, no stand-in models
+def test_the_real_models_file_loads_and_matches_its_frozen_hash():
+    rtl.models.cache_clear()
+    m = rtl.models()
+    assert m is not None, "models file missing or not the frozen one"
+    assert set(m["measures"]) == set(m["models"]["HY0"]) and len(m["measures"]) == 10
+    assert len(m["grid"]) == 65 and all(any(g in p[2] for p in m["grid"]) for g in m["measures"])
+
+
+def test_the_real_models_forecast_every_gauge_and_lead():
+    rtl.models.cache_clear()
+    m = rtl.models()
+    for g in m["measures"]:
+        P = [0.5 if i % 7 == 0 else 0.0 for i in range(24 * 66)]
+        f = rtl.forecasts(P, 24 * 60, 0.6, g, m)
+        assert sorted(f) == list(rtl.LEADS)
+        for v in f.values():
+            assert v["hy0_lo_m"] <= v["hy0_m"] <= v["hy0_hi_m"]
+            assert all(abs(v[k]) < 20 for k in ("ph0_m", "hy0_m"))
+            if "HY1" not in m["models"]:
+                assert v["hy1_m"] is None
+
+
+def test_log_issue_with_the_real_models_writes_rows(monkeypatch, tmp_path):
+    """Only the network is replaced (rain and gauge readings); the models are the frozen file's."""
+    monkeypatch.setenv("DIPCAST_RIVER_TWIN_LOG", "1")
+    rtl.models.cache_clear()
+    now, db = pd.Timestamp("2026-12-16T00:40Z"), tmp_path / "real.duckdb"
+    h = rtl.log_issue(now, "v", path=db, rain_fetch=fake_rain(now), recent=readings(now))
+    assert h["state"] == "ok" and h["gauges"] == 10 and h["rows"] == 10 * len(rtl.LEADS)
+    con = duckdb.connect(str(db))
+    assert con.execute(f"SELECT count(DISTINCT models) FROM {rtl.TABLE}").fetchone()[0] == 1
+    assert con.execute(f"SELECT min(models) FROM {rtl.TABLE}").fetchone()[0] == rtl.MODELS_SHA256[:16]
