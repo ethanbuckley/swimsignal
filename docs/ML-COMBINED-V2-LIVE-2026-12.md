@@ -1,0 +1,133 @@
+# ml-combined-v2-live: statement, 15 December 2026
+
+Written and pushed before any rain was fetched, any row built or any model fitted. The next step
+[ML-COMBINED-V2-2026-12.md](ML-COMBINED-V2-2026-12.md) named.
+
+## The question
+
+ml-combined-v2 passed C1 and C2 on 1,435 unscored river samples from 2023 to 2026, and failed C3. As fitted it
+cannot run live: its 48-hour rain, exposure and wet weeks are ERA5-Land, about 5 days late. Does the same model,
+fitted on the rain production itself uses, beat production at river bathing waters when it runs live?
+
+## Which held-out rows are left
+
+**None large enough for a test.** Every set of river E. coli rows this project holds has been read:
+
+| Rows | Read by |
+|---|---|
+| RIVER-UNSEEN's 59 river points, 2012-22 | RIVER-UNSEEN read 0 and ML-COMBINED's river read (docs/river-unseen/reads.jsonl, docs/ml-combined/reads.jsonl) |
+| The same points, May 2023 to August 2026 | ml-combined-v2's read, 15 December 2026 |
+| Bathing waters, 2012-22 (the bench's held-out rows, 60 of them at rivers) | bench read 3 (docs/backtest-bench/ledger.jsonl) |
+| Bathing waters, 2023-26 (the bench's seen rows, 943 at rivers) | development rows from the start |
+
+The only unscored summer rows are the **60 September 2026 samples at the river points**, which v2's build dropped
+because its ERA5-Land rain ended in August. Sixty rows in one month at about twenty points cannot carry an interval
+that means anything. They are kept out of the fit and scored once, reported, deciding nothing.
+
+So **the honest test is prospective**: a shadow log through the 2027 bathing season, with issue-time inputs only,
+read once after the season against EA's results.
+
+## The candidate
+
+`scripts/ml_combined/ml_combined_v2_live.py`. It imports ml-combined-v2's frozen file (`ml_combined_v2.py`, sha256
+`3271a2c6…`, refused at any other hash) for the own record, the tree settings, the export and the tree walk. Two
+things differ, both forced by what a live build holds:
+
+1. **Rain source.** Every rain input is Open-Meteo's archive with no `models` parameter (`best_match`), the rain the
+   bench and production's own fit use: the 48 and 24 hours before the sample, the lead-0 exposure built from it
+   (`logit_risk`), and the wet weeks. Live, the build's own forecast request gives the same inputs, as it does for
+   production.
+2. **Wet weeks.** `wet7` (local days D-13 to D-7, as v2) and `wet24` (D-30 to D-7) in place of `wet30` (D-36 to
+   D-7). The build's forecast request holds 31 past days (`config.FORECAST_PAST_DAYS`), so D-36 is not there at issue
+   time. Missing when under 90% of the window's hours have a value, as v2.
+
+Groups: P (lrain48, lrain24, logit_risk, doy_sin, doy_cos), O (own record: results at least 7 local days old,
+shrunk with m = 10, last 10, share over 900, count), U (log1p of the monitored overflows upstream), W (wet7, wet24).
+Settings are v1's and v2's, untuned: depth 3, 100 trees, minimum leaf 30, learning rate 0.05, seed 20261214,
+monotone where v2 had it.
+
+**Fit rows**, all already read, none to be scored again:
+
+- May to September rows at RIVER-UNSEEN's 59 points, 2012 to August 2026, rebuilt by `build_rows.py points` (spans
+  `held_out` and `development`, `kept`) on `best_match` rain. September 2026 rows are kept out (above).
+- The bench's river bathing-water rows, seen (943) and held-out (60), as they are: their rain is already
+  `best_match`.
+
+Each row's own record comes from the fit rows at its place, as v2's `fit` does.
+
+## Download, sized before it runs
+
+`best_match` rain is cached for 29 of the 85 river-point cells, 2023 to 2026 only. The fit needs 1,163 more
+cell-years (85 cells, 2012 to 2026) and 3 at two bathing-water cells (2021-22): **1,166 cell-years**.
+
+- Production's own fetcher (`rainfall.fetch_archive`, 10 cells a request, `strict`), into a scratch cache only.
+- About 120 requests. Open-Meteo counts 2.6 a cell-year (`rainfall.call_weight`), so about **3,040 weighted calls**:
+  under a third of one day's free limit (10,000), under the hour's (5,000).
+- Paced at one request every 3 seconds, so at most about 520 a minute against the limit of 600. About 8 minutes.
+- Stops at the first refusal. Nothing is fetched into the main checkout's cache.
+
+## Freeze
+
+The fitted model is exported to `docs/ml-combined/v2-live/ml_combined_v2_live.model.json` with the own-record
+state of each river bathing water at the end of the 2026 season (every result up to 30 September 2026, as counts and
+sums, and the last 10). Its sha256 goes into an amendment and into the logger, which refuses any other file. That
+happens before the logger can write a line.
+
+## The shadow log (the test)
+
+`src/dipcast/shadow_ml_v2.py`, called from the forecast inside a guard that logs and carries on if it fails. Off
+unless `DIPCAST_ML_V2_SHADOW=1`.
+
+- **Where:** every listed river spot whose bathing-water id has a record in the frozen file. Lead 0 (today) only,
+  as v2 was read.
+- **Inputs, all as the build holds them at issue:** production's own day row for today (48 and 24-hour rain from the
+  forecast request, today's exposure, the date terms); the count of overflows upstream as the forecast lists them;
+  `wet7` and `wet24` from the same forecast request's past days; the own record from the frozen 2026 state plus this
+  season's EA results in the build's sample file whose local day is at least 7 days before today.
+- **Comparator, logged on the same line:** production's `p_ecoli_gt900` for the same spot and day from the same
+  build, as issued.
+- **Fallback:** if any input is missing, the line logs no v2-live chance, `used: production`, and the reason.
+- **Each line:** version, model sha, issue time (UTC), spot, bathing-water id, day, both chances, which is used,
+  every input. In the state directory as `shadow_ml_combined_v2_live.jsonl`. No page, alert, level or score reads
+  it. It is not the 2027 primary evaluation, which stays as frozen.
+
+## The read
+
+**Once, on or after 1 November 2027**, against EA's results for 15 May to 30 September 2027 at the logged bathing
+waters (the archive lags the season by weeks).
+
+- **Pairing:** each sample is paired with the last line issued before its sample time on the same local day. A
+  sample with no such line is not scored; the count is reported.
+- **Outcome:** E. coli over 900 cfu/100 ml as reported; a ">" result counts as over, a "<" result as under.
+- **Fallback lines** are scored with production's chance for both models (the candidate includes its fallback). The
+  share that fell back is reported.
+- **Row gate:** at least 300 paired samples at 10 or more bathing waters. Below it, no verdict for 2027: the log
+  runs through the 2028 season under the same rules and the read happens once after it, on all rows.
+- **Intervals:** 2,000 bootstrap draws of river systems (a system's bathing waters drawn together), seed 20261215.
+
+| Condition | Figure, v2-live minus production | Passes when |
+|---|---|---|
+| C1 | Brier score for over 900 | the 95% interval is wholly below 0 |
+| C2 | Brier with each model's average moved to the observed share by one logit constant over all rows | wholly below 0 |
+| C3 | mean within-bathing-water Spearman rank correlation of chance with log10 E. coli, as v2, at bathing waters with 15 or more paired rows | wholly above 0 |
+
+Outcome map, as v2: C1 and C2 pass means better beyond the average level; C1 alone means the gain is level; C1 fails
+means no. C3 is its own claim: better at ordering a bathing water's own days.
+
+Reported, deciding nothing: each model's Brier and mean chance, by bathing water and by month; the gain split
+into level, between places and within places, as v2's diagnosis did; the 60 September 2026 rows.
+
+## What a pass would and would not mean
+
+A pass on C1 and C2 is evidence that v2-live's figure is better than production's at river bathing waters in 2027.
+It would not by itself change what swimmers see: that needs a separate switch-on decision by Ethan, with the
+figure's wording reviewed. A C1 pass with C2 failing would say production's average is off at these places, which
+is cheaper to fix by recalibrating production.
+
+## Limits, stated now
+
+- One season, about 15 to 20 river bathing waters. The interval will be wide.
+- The fit's rain is archive rain; live it is the forecast request's past days and forecast hours, as for production.
+- Production's chance may change during 2027. The read uses the comparator as logged.
+- Upstream count: the fit's `upstream` is the rows' own; live it is the forecast's count. The frozen file carries
+  each bathing water's count from its fit rows and the log keeps both, so the read can check they agree.
