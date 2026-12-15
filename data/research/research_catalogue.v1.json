@@ -1669,6 +1669,13 @@
    "branch": "claude/ml-combined-v3-a83175",
    "branch_exists": true,
    "date": "2026-12-15"
+  },
+  "1011": {
+   "n": 1011,
+   "state": "open",
+   "branch": "claude/project-thread-uhmz2r",
+   "branch_exists": true,
+   "date": "2026-12-15"
   }
  },
  "entries": [
@@ -5692,7 +5699,9 @@
      "quote": "## Checked on real data (development, read only)"
     }
    ],
-   "prs": []
+   "prs": [
+    1011
+   ]
   }
  ],
  "figures": [
