@@ -812,6 +812,26 @@ def end_said(stem: Stem) -> str:
     return f"Meets the {stem.into}" if stem.end_kind == "meets" else f"Then {stem.into}"
 
 
+PLACE_CHAR_W = 7.0   # a place name's width per character, in drawing units (Figtree 700 at 15 px measures about 6.7)
+
+
+def name_lines(name: str, room: float) -> list[str]:
+    """A place's name in lines that each fit `room` drawing units, broken only between words and, where it can, after a
+    comma or before a bracket ("River Wharfe, Bolton Abbey / (Cavendish Pavilion)"). The name is never cut."""
+    most = max(8, int(room / PLACE_CHAR_W))
+    words, lines = name.split(" "), []
+    while words:
+        if len(" ".join(words)) <= most:
+            lines.append(" ".join(words))
+            break
+        fits = [k for k in range(1, len(words)) if len(" ".join(words[:k])) <= most] or [1]
+        nice = [k for k in fits if words[k - 1].endswith(",") or words[k].startswith("(")]
+        k = max(nice) if nice and max(nice) >= max(fits) - 2 else max(fits)
+        lines.append(" ".join(words[:k]))
+        words = words[k:]
+    return lines
+
+
 class _Column:
     """Label slots down one side of the river line: a label goes where it fits nearest its point, or not at all."""
 
@@ -893,20 +913,25 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
     for p in sorted(places, key=lambda p: p["km"]):
         yy = y(p["km"])
         col = right
-        ly = col.place(yy, 32, reach=12) if narrow else col.place(yy, 34, reach=12)
+        tx = X + 40 if narrow else X + 76
+        # A long name goes on two lines rather than past the drawing's right edge ("River Wharfe, Bolton Abbey
+        # (Cavendish Pavilion)" ran off a phone's); its slot grows by a line, so nothing else is drawn over it.
+        lines = name_lines(p["name"], W - tx - 4)
+        extra = 17 * (len(lines) - 1)
+        slot = (32 if narrow else 34) + extra
+        ly = col.place(yy, slot, reach=12)
         if ly is None:
             continue
         lvl = p.get("level")
         word = (f'{lvl.capitalize()} risk today' if lvl in LEVEL_COLOUR
                 else ALONG_WORD["no overflows"] if lvl == "no overflows" else "No level today")
-        tx = X + 40 if narrow else X + 76
-        slot = 32 if narrow else 34
         # The link's hit area is the label's whole slot, to the drawing's right edge: the name alone was 14-16 px tall.
         # The slot is the column's own, so it never covers another label. Unpainted, so nothing is seen.
         hit = f'<rect x="{tx - 4}" y="{ly - slot / 2:.1f}" width="{W - tx + 4}" height="{slot}" class="hit"/>'
+        name = "".join(f'<tspan x="{tx}"{"" if i == 0 else ' dy="17"'}>{e(t)}</tspan>' for i, t in enumerate(lines))
         parts.append(f'<path d="M{X + 8} {yy:.1f} L{tx - 6} {ly:.1f}" class="lead"/>'
-                     f'<a href="spot/{e(p["id"])}/">{hit}<text x="{tx}" y="{ly - 1:.1f}" class="pl">{e(p["name"])}</text></a>'
-                     f'<text x="{tx}" y="{ly + 14:.1f}" class="lv" style="fill:{word_colour(lvl)}">{word}</text>')
+                     f'<a href="spot/{e(p["id"])}/">{hit}<text x="{tx}" y="{ly - 1 - extra / 2:.1f}" class="pl">{name}</text></a>'
+                     f'<text x="{tx}" y="{ly + 14 + extra / 2:.1f}" class="lv" style="fill:{word_colour(lvl)}">{word}</text>')
     cands = ([(0, j.km, "ov", j) for j in spilled if live_state(j) == "discharging"]
              + [(1, km, "trib", nm) for km, nm in tribs]
              + [(2, j.km, "ov", j) for j in spilled if live_state(j) == "recent"])
