@@ -1669,6 +1669,13 @@
    "branch": "claude/ml-combined-v3-a83175",
    "branch_exists": true,
    "date": "2026-12-15"
+  },
+  "1010": {
+   "n": 1010,
+   "state": "open",
+   "branch": "claude/project-thread-261c42",
+   "branch_exists": true,
+   "date": "2026-12-15"
   }
  },
  "entries": [
@@ -5667,6 +5674,32 @@
    ],
    "prs": [
     1008
+   ]
+  },
+  {
+   "id": "wales-river-audit",
+   "title": "Which Welsh river E. coli samples could test a river model: an audit of NRW's archive",
+   "section": "data",
+   "topics": [
+    "nations",
+    "samples",
+    "rivers",
+    "evaluation"
+   ],
+   "project": "WALES-RIVER-AUDIT",
+   "verdict": "Not a test: a count, with no E. coli result read. 431 river-water points with confirmed E. coli since 2012, 277 on the river network. 15 independent rivers have a river point with 15 or more samples that no test here has scored and that share no river with an English place already used (36 points, 1,604 samples, 58% follow-ups after a failed sample). Only 3 of them have 15 or more such samples from 2023 on.",
+   "scope": "NRW Water Quality Archive zips of 13 December 2026, 2012 onwards. Counts depend on the network placement rules and on grouping by where each river reaches tidal water; v3's outlet grouping gives 10 rivers. Says nothing about the size of any E. coli result.",
+   "stage": "development",
+   "stage_note": "Record, script and metadata tables in PR #1010. Nothing on the site changed.",
+   "next": "A Welsh rain-only and catchment-memory read on the 15 rivers, 2012-19, with its statement pushed first; the Ogmore 2024-26 programme held back unread.",
+   "records": [
+    {
+     "doc": "docs/WALES-RIVER-DATA-AUDIT-2026-12.md",
+     "quote": "NRW's archive does not supply the large multi-region river study the plan's power calculation calls for."
+    }
+   ],
+   "prs": [
+    1010
    ]
   }
  ],
