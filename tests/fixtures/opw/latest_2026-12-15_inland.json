@@ -1,0 +1,936 @@
+{
+"_note": "Trimmed copy of https://waterlevel.ie/geojson/latest/ read 15 Dec 2026 about 18:20 UTC from the Mac's built-in browser: the 44 water level (sensor 0001) features within 15 km of the Republic's 20 inland bathing points; every other feature and sensor removed. Field names, value strings and coordinates unchanged. Contains Irish Public Sector Information licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence (waterlevel.ie, Office of Public Works).",
+"type": "FeatureCollection",
+"crs": {
+"type": "name",
+"properties": {
+"name": "EPSG:4326"
+}
+},
+"features": [
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000003055",
+"station_name": "Glaslough",
+"sensor_ref": "0001",
+"region_id": 10,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.667",
+"err_code": 99,
+"url": "/0000003055/0001/",
+"csv_file": "/data/month/03055_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-6.894344,
+54.323281
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000003058",
+"station_name": "Cappog Bridge",
+"sensor_ref": "0001",
+"region_id": 10,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.743",
+"err_code": 99,
+"url": "/0000003058/0001/",
+"csv_file": "/data/month/03058_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.021297,
+54.266809
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000006011",
+"station_name": "Moyles Mill",
+"sensor_ref": "0001",
+"region_id": 10,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.649",
+"err_code": 99,
+"url": "/0000006011/0001/",
+"csv_file": "/data/month/06011_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-6.596077,
+54.011574
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000006012",
+"station_name": "Clarebane",
+"sensor_ref": "0001",
+"region_id": 10,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.603",
+"err_code": 99,
+"url": "/0000006012/0001/",
+"csv_file": "/data/month/06012_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-6.666056,
+54.092856
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000006026",
+"station_name": "Aclint",
+"sensor_ref": "0001",
+"region_id": 10,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "1.080",
+"err_code": 99,
+"url": "/0000006026/0001/",
+"csv_file": "/data/month/06026_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-6.640019,
+53.924765
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000007049",
+"station_name": "Tinker's Bridge",
+"sensor_ref": "0001",
+"region_id": 13,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.078",
+"err_code": 99,
+"url": "/0000007049/0001/",
+"csv_file": "/data/month/07049_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.331587,
+53.344534
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025020",
+"station_name": "Killeen",
+"sensor_ref": "0001",
+"region_id": 2,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.804",
+"err_code": 99,
+"url": "/0000025020/0001/",
+"csv_file": "/data/month/25020_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.303336,
+53.149715
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025025",
+"station_name": "Ballyhooney",
+"sensor_ref": "0001",
+"region_id": 2,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "1.123",
+"err_code": 99,
+"url": "/0000025025/0001/",
+"csv_file": "/data/month/25025_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.205766,
+53.01445
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025027",
+"station_name": "Gourdeen",
+"sensor_ref": "0001",
+"region_id": 8,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.646",
+"err_code": 99,
+"url": "/0000025027/0001/",
+"csv_file": "/data/month/25027_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.168575,
+52.868412
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025029",
+"station_name": "Clarianna",
+"sensor_ref": "0001",
+"region_id": 8,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.594",
+"err_code": 99,
+"url": "/0000025029/0001/",
+"csv_file": "/data/month/25029_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.20771,
+52.891623
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025030",
+"station_name": "Scarriff",
+"sensor_ref": "0001",
+"region_id": 8,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.916",
+"err_code": 99,
+"url": "/0000025030/0001/",
+"csv_file": "/data/month/25030_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.533125,
+52.908365
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025050",
+"station_name": "Mullingar Pump Hse",
+"sensor_ref": "0001",
+"region_id": 1,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.273",
+"err_code": 99,
+"url": "/0000025050/0001/",
+"csv_file": "/data/month/25050_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.334809,
+53.527883
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025056",
+"station_name": "Meelick Weir",
+"sensor_ref": "0001",
+"region_id": 2,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "1.450",
+"err_code": 99,
+"url": "/0000025056/0001/",
+"csv_file": "/data/month/25056_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.076068,
+53.17608
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025058",
+"station_name": "Victoria Lock",
+"sensor_ref": "0001",
+"region_id": 2,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "2.027",
+"err_code": 99,
+"url": "/0000025058/0001/",
+"csv_file": "/data/month/25058_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.080451,
+53.168772
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025213",
+"station_name": "Culleen Fish Farm",
+"sensor_ref": "0001",
+"region_id": 1,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.174",
+"err_code": 99,
+"url": "/0000025213/0001/",
+"csv_file": "/data/month/25213_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.351569,
+53.549125
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025340",
+"station_name": "Fairyhill",
+"sensor_ref": "0001",
+"region_id": 2,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.335",
+"err_code": 99,
+"url": "/0000025340/0001/",
+"csv_file": "/data/month/25340_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.202574210770415,
+53.09404070671622
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025341",
+"station_name": "Portumna Bridge",
+"sensor_ref": "0001",
+"region_id": 2,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "1.496",
+"err_code": 99,
+"url": "/0000025341/0001/",
+"csv_file": "/data/month/25341_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.19567020476155,
+53.09149576397214
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025342",
+"station_name": "Ballymackeogh",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.353",
+"err_code": 99,
+"url": "/0000025342/0001/",
+"csv_file": "/data/month/25342_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.440595,
+52.707241
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000025343",
+"station_name": "Castleconnell",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.518",
+"err_code": 99,
+"url": "/0000025343/0001/",
+"csv_file": "/data/month/25343_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.505666,
+52.726644
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000026008",
+"station_name": "Johnston's Bridge",
+"sensor_ref": "0001",
+"region_id": 1,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "1.228",
+"err_code": 99,
+"url": "/0000026008/0001/",
+"csv_file": "/data/month/26008_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.862746,
+53.82777
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000026009",
+"station_name": "Bellantra Bridge",
+"sensor_ref": "0001",
+"region_id": 1,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.642",
+"err_code": 99,
+"url": "/0000026009/0001/",
+"csv_file": "/data/month/26009_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.805409127647415,
+53.85407192771942
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000026010",
+"station_name": "Riverstown",
+"sensor_ref": "0001",
+"region_id": 1,
+"datetime": "2026-12-15T18:00:00Z",
+"value": "0.874",
+"err_code": 99,
+"url": "/0000026010/0001/",
+"csv_file": "/data/month/26010_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.815074,
+53.931213
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000026015",
+"station_name": "Corrascoffy",
+"sensor_ref": "0001",
+"region_id": 1,
+"datetime": "2026-12-15T18:00:00Z",
+"value": "0.730",
+"err_code": 99,
+"url": "/0000026015/0001/",
+"csv_file": "/data/month/26015_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.918866195106497,
+53.88663566381632
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000026079",
+"station_name": "Lough Rinn",
+"sensor_ref": "0001",
+"region_id": 1,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "2.054",
+"err_code": 99,
+"url": "/0000026079/0001/",
+"csv_file": "/data/month/26079_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.855788771186496,
+53.89912492160989
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000026082",
+"station_name": "Lough Derravaragh",
+"sensor_ref": "0001",
+"region_id": 1,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "1.936",
+"err_code": 99,
+"url": "/0000026082/0001/",
+"csv_file": "/data/month/26082_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.30328,
+53.611316
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000026104",
+"station_name": "Ballinalack",
+"sensor_ref": "0001",
+"region_id": 1,
+"datetime": "2026-12-14T16:00:00Z",
+"value": "1.378",
+"err_code": 99,
+"url": "/0000026104/0001/",
+"csv_file": "/data/month/26104_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.474758,
+53.63141
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000026374",
+"station_name": "Scragh Bog",
+"sensor_ref": "0001",
+"region_id": 1,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.608",
+"err_code": 99,
+"url": "/0000026374/0001/",
+"csv_file": "/data/month/26374_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.366132694016756,
+53.58536641441947
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000027001",
+"station_name": "Inch Bridge  Claureen ",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.399",
+"err_code": 99,
+"url": "/0000027001/0001/",
+"csv_file": "/data/month/27001_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-9.036242,
+52.825291
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000027002",
+"station_name": "Ballycorey",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "1.146",
+"err_code": 99,
+"url": "/0000027002/0001/",
+"csv_file": "/data/month/27002_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.974654,
+52.870043
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000027003",
+"station_name": "Corrofin  Fergus",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.975",
+"err_code": 99,
+"url": "/0000027003/0001/",
+"csv_file": "/data/month/27003_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-9.061919,
+52.943762
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000027004",
+"station_name": "Carnelly",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.400",
+"err_code": 99,
+"url": "/0000027004/0001/",
+"csv_file": "/data/month/27004_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.936797,
+52.808478
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000027023",
+"station_name": "Victoria Bridge",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "1.316",
+"err_code": 99,
+"url": "/0000027023/0001/",
+"csv_file": "/data/month/27023_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.990842,
+52.848558
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000027025",
+"station_name": "Knox's Bridge",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "1.284",
+"err_code": 99,
+"url": "/0000027025/0001/",
+"csv_file": "/data/month/27025_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.972517,
+52.848179
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000027060",
+"station_name": "Doora Bridge",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "1.136",
+"err_code": 99,
+"url": "/0000027060/0001/",
+"csv_file": "/data/month/27060_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.967172,
+52.838778
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000027064",
+"station_name": "Clarecastle Barrage U/S",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.943",
+"err_code": 99,
+"url": "/0000027064/0001/",
+"csv_file": "/data/month/27064_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.962884279762157,
+52.817330182511576
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000027065",
+"station_name": "Clarecastle Barrage D/S",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.891",
+"err_code": 99,
+"url": "/0000027065/0001/",
+"csv_file": "/data/month/27065_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.962775822090155,
+52.81729207140418
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000027066",
+"station_name": "Ennis Bridge",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "1.136",
+"err_code": 99,
+"url": "/0000027066/0001/",
+"csv_file": "/data/month/27066_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.981789,
+52.846674
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000027068",
+"station_name": "Clarecastle Bridge",
+"sensor_ref": "0001",
+"region_id": 7,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "1.732",
+"err_code": 99,
+"url": "/0000027068/0001/",
+"csv_file": "/data/month/27068_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.961439440475221,
+52.81544887475372
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000029001",
+"station_name": "Rathgorgin",
+"sensor_ref": "0001",
+"region_id": 11,
+"datetime": "2026-12-10T14:00:00Z",
+"value": "0.695",
+"err_code": 99,
+"url": "/0000029001/0001/",
+"csv_file": "/data/month/29001_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.679536,
+53.257849
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000029007",
+"station_name": "Craughwell",
+"sensor_ref": "0001",
+"region_id": 11,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.746",
+"err_code": 99,
+"url": "/0000029007/0001/",
+"csv_file": "/data/month/29007_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.736437752666086,
+53.227827819240915
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000029010",
+"station_name": "Aggard Bridge",
+"sensor_ref": "0001",
+"region_id": 11,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.616",
+"err_code": 99,
+"url": "/0000029010/0001/",
+"csv_file": "/data/month/29010_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.743236,
+53.220817
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000029020",
+"station_name": "Gortmackan",
+"sensor_ref": "0001",
+"region_id": 11,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.149",
+"err_code": 99,
+"url": "/0000029020/0001/",
+"csv_file": "/data/month/29020_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-8.642418,
+53.183557
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000036015",
+"station_name": "Anlore",
+"sensor_ref": "0001",
+"region_id": 10,
+"datetime": "2026-12-15T18:15:00Z",
+"value": "0.726",
+"err_code": 99,
+"url": "/0000036015/0001/",
+"csv_file": "/data/month/36015_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.177331,
+54.177075
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"station_ref": "0000036018",
+"station_name": "Ashfield",
+"sensor_ref": "0001",
+"region_id": 10,
+"datetime": "2026-12-15T18:00:00Z",
+"value": "0.939",
+"err_code": 99,
+"url": "/0000036018/0001/",
+"csv_file": "/data/month/36018_0001.csv"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.121146,
+54.072165
+]
+}
+}
+]
+}

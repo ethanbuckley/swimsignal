@@ -45,6 +45,9 @@ Notes on the rows:
   Met Office", a link to the warnings page and a fixed disclaimer. A copy made at build time stays on the page until the
   next build, long past ten minutes, so the build cannot carry it. Only a fetch in the reader's browser could, and whether the RSS answers
   a browser on another site (CORS) is [not checked]. Do not build this until that is known.
+- **Row 3, corrected 15 December 2026.** OPW's API page says sensor `0002` "may be subject to significant heating
+  in warm weather", so it does not represent the water body. Do not build row 3. See
+  [IRELAND-AUDIT-2026-12](IRELAND-AUDIT-2026-12.md), section 1.
 - **Rows 2 and 3, OPW.** OPW's request to be told the server's IP and URL is an outside contact, so it is Ethan's
   step before any build reads the feed. A runner's IP changes from run to run, which the email should say.
 - **Northern Ireland levels.** DfI Rivers publishes 15-minute levels on its own viewer and refers to the Open
