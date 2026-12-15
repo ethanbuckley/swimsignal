@@ -175,4 +175,70 @@ hash differs.
 
 ## Result
 
-Not yet read.
+### The read, 15 December 2026: days 1, 2 and 3 pass, day 4 fails
+
+Run once at 00:56 UTC on 15 December 2026 (`scripts/river_level_ahead/model.py score`), after the statement
+(`046ed2e3`) and the freeze (`02f2e3d1`, `0a85df54`) were pushed. Numbers from
+[`docs/river-level-ahead/result.json`](river-level-ahead/result.json).
+
+**Rows.** 29,880 held-out issue-gauge pairs a lead at 45 gauges; about 27,420 scored a lead at **44 gauges in 18 river
+systems**. The rest had no level now, no day mean on Dk, or no climatology. Barcombe on the Ouse (E8371) has no
+held-out rows: its Hydrology series is empty from 2025.
+
+| Day after issue | Rows | Forecast error | Persistence | Climatology | Ratio to persistence (95% interval) | Ratio to climatology (95% interval) | Band right: forecast vs persistence | Band difference (95% interval) | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 27,437 | 0.060 m | 0.081 m | 0.167 m | 0.74 (0.66 to 0.84) | 0.36 (0.32 to 0.40) | 90.5% vs 87.8% | +2.6 (+1.2 to +4.0) | **pass** |
+| 2 | 27,423 | 0.079 m | 0.104 m | 0.167 m | 0.77 (0.68 to 0.86) | 0.48 (0.44 to 0.51) | 86.5% vs 84.4% | +2.1 (+0.3 to +4.0) | **pass** |
+| 3 | 27,411 | 0.094 m | 0.117 m | 0.166 m | 0.80 (0.73 to 0.88) | 0.56 (0.52 to 0.60) | 83.7% vs 82.3% | +1.5 (−0.4 to +3.3) | **pass** |
+| 4 | 27,402 | 0.109 m | 0.126 m | 0.166 m | 0.86 (0.80 to 0.94) | 0.66 (0.61 to 0.69) | 80.5% vs 80.7% | −0.2 (−2.2 to +1.4) | fail (condition 3) |
+
+Errors are mean absolute errors of the day's mean level. Band differences are percentage points.
+
+**Verdict: days 1 to 3.** Day 4 meets conditions 1 and 2 but fails condition 3: the lower end of its band difference,
+−2.2 points, is below the −1 point bar. Day 4 is not shown.
+
+**Reported, deciding nothing.**
+- In shares of the usual range: 0.041, 0.054, 0.064, 0.074 against persistence's 0.053, 0.067, 0.075, 0.081.
+- **Seasons.** October to April carries the gain: day 1 0.073 against 0.109 m, bands 88.6% against 84.1%. May to
+  September is close to persistence: day 1 0.045 against 0.049 m; days 2 and 3 bands level (90.1% against 90.2%,
+  89.1% against 89.2%); day 4 bands worse (87.4% against 88.7%). Day 4's band failure sits in summer.
+- **Rises** (the day mean more than a fifth of the usual range above level now): 980 to 1,644 rows a lead. Error
+  0.37 m against persistence's 0.55 m on day 1; band right 57% against 33%. The forecast catches about half of the
+  bands a rise reaches; persistence by definition misses most.
+- **Direction.** Where the river moved by more than a tenth of its range from a low or usual level, the forecast's
+  direction was right 90% to 92% of the time at every lead (3,046 to 5,138 rows).
+- **Gauges worse than persistence on day 1:** 10 of 44. The clearest are on chalk or managed rivers: the Hampshire Avon
+  at East Mills (ratio 1.27 on day 1, 2.12 on day 4) and Salisbury (1.46), the Tone at Taunton (1.17 to 1.47), the
+  Teme at Ludlow (1.22), the Stour at Lamarsh (1.22), the Derwent below Ladybower at Yorkshire Bridge (1.03 to 1.08).
+  The Thames at Farmoor and Sutton Courtenay is level with persistence on day 1 and better later. Per-gauge figures
+  are in `result.json`.
+
+### What this says
+
+**Established:** on 22 months the model never saw, a pooled forecast from level now, recent rain and the issued rain
+forecast has about a quarter less error than "the river stays where it is" on days 1 and 2, a fifth less on day 3,
+and gets the site's band right more often on days 1 and 2. Persistence is a strong reference: on day 1 it is already
+within 8 cm on average.
+
+**Inferred, not tested:** the gauges where it loses are groundwater-fed or managed (sluices, reservoir releases,
+locks). Their level moves little or is set by people, so a pooled response to catchment rain overshoots there. The
+inference rests on which gauges lose, read after the fact. Choosing a fallback for them from these figures would be a
+selection on held-out rows, so it is not done here; it is the next candidate below, chosen on development rows.
+
+### What follows
+
+- **Days shown: 1 to 3,** as a forecast against the gauge's usual range, behind a switch that is off by default. The
+  page line and the shadow log are built separately (see the register row for the PR); nothing on the site changes
+  with this record.
+- **Day 4:** not shown. The record names the next candidate rather than moving the bar.
+
+### Next candidate: RIVER-LEVEL-AHEAD-2, per-gauge fallback chosen on development rows
+
+- **What:** the same frozen inputs, plus a per-gauge blend between the model and persistence (weight 0 to 1, in steps
+  of 0.25) chosen on the development period's blocked folds only, and a static list of gauges marked managed from
+  their EA station metadata or the river's own record (sluice, lock, reservoir release) before any score.
+- **Why:** the losses are concentrated at a handful of gauges, and day 4's band failure is in summer, when the level
+  barely moves and any rain response is noise.
+- **Test:** a new statement before any fit; the same bar; scored on a prospective window (the shadow log from the
+  build, 1 January to 31 May 2027), because 2025 and 2026 are now seen for this question. Read on or after
+  1 June 2027.
