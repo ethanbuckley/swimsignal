@@ -14,8 +14,8 @@ was opened. The only outcomes counted are Scottish Water's 2021 to 2025 annual e
 
 ## 1. Summary
 
-Scotland is further on than the brief assumes. The repository already has a Scotland trial (20 spots, built and
-off), a passed hindcast on 2022 to 2025 spill records, a passed frozen-model backtest on 2021, and a live shadow log
+Scotland is further on than the brief assumes. SwimSignal already shows a labelled Scotland trial (20 spots, live on
+swimsignal.co.uk's home page as an area on 15 Dec 2026), a passed hindcast on 2022 to 2025 spill records, a passed frozen-model backtest on 2021, and a live shadow log
 whose read is due on or after 3 February 2027 (`SCOTLAND-TRIAL-2026-11.md`). So the question is not whether Scotland
 can be done, but how far past 20 spots the free data reaches.
 
@@ -40,8 +40,8 @@ The short answers:
    for a protocol by the end of February 2027.
 
 The brief estimated 10 to 18 days of initial work. *Inferred:* much of that is already done. What remains is about
-six PR-sized steps (section 8), two decisions for Ethan (switching the trial on and the live feed's unnamed
-licence), and two outside requests he may choose to send.
+six PR-sized steps (section 8), decisions for Ethan on the live feed's unnamed licence and tap-anywhere after
+Gate B, and two outside requests he may choose to send.
 
 ## 2. Monitoring locations
 
@@ -201,7 +201,7 @@ Ranked by value for effort, using free data and existing compute.
 | Rank | Step | Effort | Depends on |
 |---|---|---|---|
 | 1 | Coastal overflows at Scotland's 87 bathing waters: nearby marine and river outfalls and how many spilled in the last 48 hours, as England's #730. Observation, not a forecast | 1 PR | Nothing new; the API is already polled |
-| 2 | Switch the trial on (20 spots) | None | Ethan's decision; the live feed's licence is still unnamed |
+| 2 | Keep the live trial's 20 spots labelled; settle the live feed's licence name with Scottish Water | None | Ethan's contact |
 | 3 | Read Gate B and the Scotland-map arm on or after 3 Feb 2027 | 1 PR | Window ends 31 Jan |
 | 4 | 2026 frozen-model backtest on all map locations: write the protocol in February, score in March or April | 2 PRs | Scottish Water's March 2027 file |
 | 5 | River levels at Scottish spots from SEPA (349 current gauges; a typical range from each gauge's own history) | 1-2 PRs | Register a Referer with SEPA's allowance, a free step |
