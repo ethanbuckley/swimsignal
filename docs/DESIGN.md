@@ -8243,6 +8243,56 @@ shows until Ethan switches it on. Record: [BEACH-RAIN-WORD-2026-12](BEACH-RAIN-W
 - **No word without full readings, and nothing in its place** (**new**). The gauge tile beside it already says when a
   gauge has no reading; a second "no reading" would repeat it.
 
+## A lake from space on its place's page (15 December 2026, off until Ethan switches it on)
+
+Steps 4 and 11 of the ambition plan, built as one feature. Rules, reads and results:
+[LAKE-SATVIEW-2026-12](LAKE-SATVIEW-2026-12.md). Data: `build_site.attach_lake_satview`, `lake_satview` on a lake
+spot. Words: `model.js`, `lakeSatviewSaid`. Markup: `app.js`, `condsHtml` and `mountSatview`. Switch:
+`DIPCAST_LAKE_SATVIEW=1` (**new**), which Ethan adds to `site.yml` and sets.
+
+- **Where: in today's Conditions, straight after the Landsat "Satellite reading." line** (**new**, beside an
+  **already decided** place: "A dated satellite reading of a lake's surface", 15 December, put a lake's satellite line
+  under the Conditions grid). That line is unchanged. The Lake shore and Cold water lines follow the picture. Not a
+  tile: "Every tile leads with a figure" (9 December) asks for a figure, and a picture is not one; and the Research
+  Lab tile ("The Research Lab on a place's page", 11 December) stays as it is.
+- **The picture.** The newest clear Sentinel-2 true-colour image of the lake, at most 45 days old, cropped to the lake
+  with a 150 m margin and at least 2 km a side, never taller than 280 px, its own shape (**new**). A long lake stands
+  narrow and a small one square. Corner 12 px, as a guide's photos inside a tile (`.photos img`, **already decided**,
+  "The app look", 8 December: no shadows, no gradients). Brightened by one factor for all three colours, so the hue is
+  ESA's (**new**).
+- **The caption**: "Satellite image, 16 November. Contains modified Copernicus Sentinel data 2026." The day and month
+  without the weekday; the year only when it is not this year (**new**). The credit is Copernicus's own wording
+  (**new**).
+- **May to September, at 23 places, one line in bold above the caption** (**new**; the wording of the three states
+  is the Lab's, **already decided** in "Algae from space, week by week, on Research Lab exhibit 9", 14 December):
+  "From space this week: algae likely (image of 3 June).", "From space this week: no call (image of 3 June). The water
+  was not green enough to say algae is likely. That does not mean there is none.", "From space this week: no clear
+  image."
+- **Reversing the Lab proposal's "positive only"** (14 December, "Proposal for Ethan, not built"). Why: the brief for
+  this feature asks for "No clear image this week" on the page. Once the gap is said, saying nothing after a clear image
+  below the line would itself read as "no algae". So all three states are said, and the no-call sentence says it does
+  not mean there is none. Ethan can take this back to positive only by deleting the no-call and no-image branches of `lakeSatviewSaid`.
+- **No algae line outside May to September** (**already decided** by the test's scope, LAKE-ALGAE-WEEKLY section 2,
+  and the ambition plan, step 11): the call's meaning there is untested.
+- **"How we know", folded** (**new** fold, in the form of "What turning alerts on sends", **already decided**): what the
+  picture is and is not; in season, the 2018-19 test in words, 19 of the 25 calls at the Norfolk Broads, deep lakes
+  barely tested, chlorophyll not toxins or the shore, official notices first.
+- **Missing imagery is not a reading** (**already decided**, AGENTS.md and #964). No picture: nothing is shown and
+  nothing is said about why. The only gap said is the week's, in season, as a gap.
+- **No colour, level word, verdict, "safe" or "clean"** (**already decided** for every figure beside the level).
+  "Algae likely" is in ink, not a level's colour.
+- **Today only** (**already decided** for Conditions).
+- **The picture loads only when it comes within 300 px of the screen** (**new**): on a phone it sits about 1,900 px
+  down, and Chrome's own lazy loading fetched it with the page. Its width and height are in the markup, so nothing
+  moves when it arrives (CLS 0).
+
+**Checked:** headless Chrome at 375 × 812 and 1,440 × 900, with a fixed clock, on a copy of the live data of 15
+December with this branch's `model.js`, `app.js` and `preview.css` and the real read of that day (Windermere,
+Waterhead); and on the same copy moved back to 19 July with the real read of 19 July (Rydal Water, "algae likely"; the
+page's other figures are December's). The fold opens; no script errors in the browser pane. Node tests
+(`site_lake_satview.test.cjs`) and the build's (`test_lake_satview.py`). Phone Lighthouse: LCP equal to main (results
+in the record). **Not checked:** a full build with the switch on, Safari, an iPhone by eye, a screen reader.
+
 ## Today's rain against usual on an English beach's page, October to April (15 December 2026)
 
 Step 9 of [AMBITION-APP-2026-12](AMBITION-APP-2026-12.md). Built behind `DIPCAST_BEACH_WINTER_WORD`, off; nothing here

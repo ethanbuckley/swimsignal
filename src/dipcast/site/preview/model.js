@@ -215,6 +215,41 @@ function lakeSatSaid(s, iso) {
   if (!(age >= 0 && age <= LAKE_SAT_MAX_AGE_DAYS)) return '';
   return `${x.temp_c} °C at the lake surface on ${longDate(x.date)} (Landsat). ${m >= 5 && m <= 9 ? LAKE_SAT_SUMMER : LAKE_SAT_WINTER} Not part of the estimate. ${LAKE_SAT_CREDIT}`;
 }
+// A lake from space (docs/LAKE-SATVIEW-2026-12.md; build_site.attach_lake_satview, behind DIPCAST_LAKE_SATVIEW): the
+// newest clear Sentinel-2 picture of the lake, dated and credited as Copernicus asks, and from May to September the
+// week's call of the frozen candidate that passed on 2018-19 (docs/LAKE-ALGAE-WEEKLY-2026-12.md). Today only, like
+// every line in Conditions. The page checks the picture's age again with its own date. A missing image is never a
+// reading: no picture, nothing said; in season the gap is said as a gap.
+const SATVIEW_MAX_AGE_DAYS = 45;
+const SATVIEW_CREDIT = year => `Contains modified Copernicus Sentinel data ${year}.`;   // Copernicus's own wording
+const SATVIEW_NO_CALL = 'The water was not green enough to say algae is likely. That does not mean there is none.';
+const SATVIEW_HOW = 'The picture is the newest Sentinel-2 image in which at least 9 in 10 of the lake was clear of cloud and the lake itself looked dark, as open water does. It is a picture of that day, not a measurement, and it says nothing about whether the water is fit to swim in. No picture means no clear image in the last 45 days, not anything about the water.';
+const SATVIEW_HOW_ALGAE = '"Algae likely" means the water looked green enough from space for a model to estimate 20 µg/l of chlorophyll or more, from the newest clear image of the last 7 days. Tested on May to September 2018 and 2019, at English lakes it never saw, it was right 22 times in 25 and said so in about 4 in 10 of the weeks with that much chlorophyll. 19 of those 25 calls were at the Norfolk Broads, and deep lakes, such as the Lake District\'s, were barely tested. It reads chlorophyll in open water, not blue-green algae, toxins or the shore. Most weeks have no clear image. Outside May to September it is not given: there it has not been tested. Follow any official notice and the signs at the water first.';
+const dayMonth = (iso, todayIso) => { const d = noon(iso), y = d.getFullYear();
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + (String(y) === String(todayIso).slice(0, 4) ? '' : ` ${y}`); };
+function lakeSatviewSaid(s, iso) {
+  const x = s && s.lake_satview;
+  if (!x || s.kind !== 'lake' || iso !== today()) return null;
+  const out = { img: '', w: 0, h: 0, alt: '', caption: '', algae: '', how: SATVIEW_HOW };
+  const ok = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+  if (ok(x.date) && typeof x.img === 'string' && /^satview\/[\w.-]+\.webp$/.test(x.img) && x.w > 0 && x.h > 0) {
+    const age = Math.round((noon(iso) - noon(x.date)) / 864e5);
+    if (age >= 0 && age <= SATVIEW_MAX_AGE_DAYS) {
+      Object.assign(out, { img: x.img, w: x.w, h: x.h, alt: `${s.name} from space, ${dayMonth(x.date, iso)}`,
+        caption: `Satellite image, ${dayMonth(x.date, iso)}. ${SATVIEW_CREDIT(x.date.slice(0, 4))}` });
+    }
+  }
+  const a = x.algae, m = +iso.slice(5, 7);
+  if (a && a.week_to === iso && m >= 5 && m <= 9) {
+    if (a.likely === true && ok(a.image)) out.algae = `From space this week: algae likely (image of ${dayMonth(a.image, iso)}).`;
+    else if (a.likely === false && ok(a.image)) out.algae = `From space this week: no call (image of ${dayMonth(a.image, iso)}). ${SATVIEW_NO_CALL}`;
+    else if (a.likely === null || a.likely === undefined) out.algae = 'From space this week: no clear image.';
+    if (out.algae) out.how += ' ' + SATVIEW_HOW_ALGAE;
+  }
+  // The credit is owed for any product made from the data, so a call with no picture carries it too.
+  if (out.algae && !out.img && ok(a.image)) out.caption = SATVIEW_CREDIT(a.image.slice(0, 4));
+  return out.img || out.algae ? out : null;
+}
 // The cold-water line beside a water figure under 15 °C (idea 7, docs/USEFUL-IDEAS-2026-12.md; wording for Ethan to
 // sign off, docs/DESIGN.md "A cold-water line beside the water temperature"). The RNLI's page defines water below 15 °C
 // as cold and says the first effects pass in less than a minute, then "Relax and Float to Live". The same words are on
@@ -292,6 +327,7 @@ function answer(s, iso, data, nowMs) {
   const wt = waterTemp(s, iso, nowMs);
   if (wt) out.conditions.push({ k: 'Water', v: wt.value, note: wt.note });
   out.lakeSat = lakeSatSaid(s, iso);   // its own line under the grid, never mixed into the water figure
+  out.satview = lakeSatviewSaid(s, iso);   // the lake from space, beside it (docs/LAKE-SATVIEW-2026-12.md)
   out.cold = coldSaid(wt);
   // The gauge's level, for today only and only while its reading is fresh: the swimmer's other question after
   // pollution is whether the river is up. It was four sections down, under The place. Not part of the level.
@@ -864,7 +900,8 @@ const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDat
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
-  lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT };
+  lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
+  lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_NO_CALL, SATVIEW_HOW, SATVIEW_HOW_ALGAE };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;
 })();
