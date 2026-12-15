@@ -5689,7 +5689,7 @@
    "verdict": "DAERA runs a daily pollution prediction at 6 of 33 bathing waters (public layer, licence field empty); NIEA publishes 768 confirmed blue-green algae report points since 2024 under the Open Government Licence; there is no official river E. coli series; NI Water's spill data still needs written approval.",
    "scope": "Public sources read on 15 Dec 2026; bathing samples counted by date only (5,072 at 33 waters, 2017-26, May to September). No sample value, reserved outcome or sealed experiment was read.",
    "stage": "waiting",
-   "stage_note": "Observation lines built in #1016 (open): DAERA's prediction when dated today, algae within 1 km in the last year. The prediction comparison waits on DAERA confirming the layer's licence, which is Ethan's step.",
+   "stage_note": "Observation lines built in #1016: algae confirmations within 1 km in the last year; DAERA's prediction behind DIPCAST_NI_PREDICTIONS, off until DAERA confirms the layer's reuse terms, which is Ethan's step.",
    "next": "A versioned log of DAERA's daily predictions and a 2027 comparison protocol (DAERA against frozen coastal C1 at the six waters) before 1 June 2027.",
    "records": [
     {

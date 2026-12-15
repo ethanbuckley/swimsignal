@@ -29,6 +29,7 @@ Each fails on its own: a water then simply lacks that line.
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import UTC, date, datetime
 from html import escape
@@ -68,6 +69,12 @@ ALGAE_CREDIT = ("Blue-green algae confirmations: Northern Ireland Environment Ag
                 "Licence v3.0; contains Ordnance Survey of Northern Ireland information.")
 ALGAE_KM = 1.0
 ALGAE_DAYS = 365
+PREDICTIONS_SWITCH = "DIPCAST_NI_PREDICTIONS"
+
+
+def predictions_on() -> bool:
+    """DAERA's predictions are read and shown only with the switch at "1" (switches.toml)."""
+    return os.environ.get(PREDICTIONS_SWITCH, "") == "1"
 KEEP_S = 3 * 86400
 MAX_FEATURES = 2000      # the layer's own transfer limit; 33 waters on 4 Oct 2026
 OLD_DAYS = 30
@@ -219,8 +226,8 @@ def nearest_algae(site: dict, places: list[dict], today: date) -> dict | None:
 
 
 def attach_extras(snapshot: dict, client: httpx.Client | None = None) -> dict:
-    """Two requests: DAERA's predictions and NIEA's algae confirmations, attached to the waters as
-    `prediction` and `algae`. Returns a health record; never raises. Each request fails on its own."""
+    """NIEA's algae confirmations and, with DIPCAST_NI_PREDICTIONS at "1", DAERA's predictions (one
+    request each), attached to the waters as `algae` and `prediction`. Returns a health record; never raises. Each request fails on its own."""
     health = {}
     sites = snapshot.get("sites") or []
     if not sites:
@@ -229,9 +236,12 @@ def attach_extras(snapshot: dict, client: httpx.Client | None = None) -> dict:
     own = client is None
     client = client or httpx.Client(headers={"User-Agent": config.USER_AGENT}, follow_redirects=False)
     try:
-        for name, url, params in (
-                ("predictions", PREDICTIONS, {"where": "1=1", "outFields": PREDICTION_FIELDS, "returnGeometry": "false", "f": "json"}),
-                ("algae", ALGAE, {"where": "1=1", "outFields": ALGAE_FIELDS, "returnGeometry": "true", "outSR": "4326", "f": "json"})):
+        asks = [("algae", ALGAE, {"where": "1=1", "outFields": ALGAE_FIELDS, "returnGeometry": "true", "outSR": "4326", "f": "json"})]
+        if predictions_on():
+            asks.insert(0, ("predictions", PREDICTIONS, {"where": "1=1", "outFields": PREDICTION_FIELDS, "returnGeometry": "false", "f": "json"}))
+        else:
+            health["predictions"] = {"state": "off", "switch": PREDICTIONS_SWITCH}
+        for name, url, params in asks:
             try:
                 r = client.get(url, params=params, timeout=15)
                 r.raise_for_status()
@@ -265,7 +275,7 @@ def attach_extras(snapshot: dict, client: httpx.Client | None = None) -> dict:
 def prediction_line(s: dict, today: date) -> str | None:
     """DAERA's prediction for today in its own words, or None (out of season, not in the model, stale)."""
     p = s.get("prediction") or {}
-    if not p.get("text") or p["text"].casefold() == NO_PREDICTION or p.get("for") != today.isoformat():
+    if not predictions_on() or not p.get("text") or p["text"].casefold() == NO_PREDICTION or p.get("for") != today.isoformat():
         return None
     return (f'DAERA\'s pollution prediction for today, {today.day} {today:%b %Y}: {escape(p["text"])}. '
             f'<a href="{SOURCE}">DAERA\'s dashboard</a>')

@@ -23,7 +23,7 @@ Northern Ireland is better placed than the October plan found, in two ways that 
 2. **NIEA publishes every confirmed blue-green algae bloom location** under the Open Government Licence,
    updated weekly: 768 report points since 2024, 218 of them in the Lough Neagh catchment. [checked]
 
-This PR shows both on Northern Irish water pages (section 10). The sewage forecast is still blocked for
+This PR shows the algae confirmations on Northern Irish water pages. DAERA's prediction is built behind a switch, `DIPCAST_NI_PREDICTIONS`, which stays off until DAERA confirms the layer's reuse terms (Ethan's decision, 15 Dec 2026; section 10). The sewage forecast is still blocked for
 the same reason as in October: NI Water's spill data cannot be reused without its written approval, and
 only about a fifth of overflows are monitored. Northern Ireland has no official river E. coli
 monitoring at all, so it cannot validate a river bacterial model. Its value for machine learning is
@@ -144,7 +144,7 @@ By month: May 262, June 1,399, July 1,321, August 1,400, September 690. None fro
 
 | Step | Effort | Running cost |
 |---|---|---|
-| Built here: prediction and algae lines | Done in this PR | 2 more requests per build to DAERA's ArcGIS (about 48 a day); response sizes not measured |
+| Built here: algae line, and the prediction line behind its switch | Done in this PR | 1 more request per build to DAERA's ArcGIS (2 with the switch on); response sizes not measured |
 | Log DAERA's daily predictions for a 2027 comparison (`log_daera_prediction_v1`) | 1 day | One row per water per day; no new request (reuses this PR's answer) |
 | Find and read DAERA's winter samples | 0.5 to 2 days, depending on where they are | Yearly |
 | FSA shellfish E. coli as a research table | 1 day | Yearly download, about 2 files |
@@ -156,11 +156,13 @@ All of these run on the existing build and the Mac. None needs paid data.
 
 ## 10. What this PR builds
 
-- `northern_ireland.attach_extras`: two requests, each failing on its own, that add `prediction` and `algae`
-  to Northern Irish waters. Called in `build_site.py` after the list; health in `health.json` under
+- `northern_ireland.attach_extras`: one request for the algae layer, and a second for DAERA's predictions
+  only when `DIPCAST_NI_PREDICTIONS` is "1". Each fails on its own and adds `algae` or `prediction` to
+  Northern Irish waters. Called in `build_site.py` after the list; health in `health.json` under
   `northern_ireland.extras`.
-- A water's card and page show "DAERA's pollution prediction for today, ..." in DAERA's words, only when
-  the prediction is dated today. Nothing shows until DAERA issues one, which should be in June 2027.
+- **Off by default:** with the switch on, a water's card and page show "DAERA's pollution prediction for
+  today, ..." in DAERA's words, only when the prediction is dated today. The switch is in `switches.toml`,
+  off, because the layer states no licence. Off, the layer is not requested at all.
 - They show a dated line when NIEA confirmed blue-green algae within 1 km of the sampling point in the last
   365 days, with the Public Health Agency's advice and links. No line ever says "no algae". On today's
   data, Rea's Wood gets the line. *[inferred]* from about 110 report points near it; the other 32 waters
@@ -207,9 +209,9 @@ these questions; Ethan decides who sends what.
 
 ## 13. Ranked next steps for Northern Ireland
 
-1. Merge this PR (Ethan). Nothing visible changes until DAERA's first prediction or an algae
-   confirmation near a water.
-2. Ask DAERA the licence question in section 12 before June 2027.
+1. Merge this PR (Ethan). The algae line appears where a bloom was confirmed near a water (Rea's Wood on
+   today's data). DAERA's prediction stays off.
+2. Ask DAERA the licence question in section 12 before June 2027. Its answer decides the switch.
 3. Build the prediction logger and write the 2027 comparison protocol (section 11, item 1) before 1 June 2027.
 4. Find DAERA's winter samples.
 5. Keep the sewage forecast parked until NI Water answers.

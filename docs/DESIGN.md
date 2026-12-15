@@ -8460,7 +8460,8 @@ the switch-on PR). Words only, on the method page.
 Two lines join a Northern Irish water's card and page (`northern_ireland.attach_extras`, `card_lines`), from DAERA's
 open-data organisation, which the build already reads for the list. Audit: `docs/NORTHERN-IRELAND-AUDIT-2026-12.md`.
 
-- **DAERA's prediction** (**new**, following the official-prediction pattern **already decided** for England's and
+- **DAERA's prediction** (**new**, built switched off: `DIPCAST_NI_PREDICTIONS`, off until DAERA confirms the
+  layer's reuse terms, Ethan 15 Dec 2026; following the official-prediction pattern **already decided** for England's and
   Wales's STP risk predictions): at the six waters in DAERA's predictive model, "DAERA's pollution prediction for
   today, 4 Jul 2027: <DAERA's text>." with a link to DAERA's dashboard. DAERA's words, never a SwimSignal level or
   colour. Shown only when the prediction is dated today; out of season the layer says "No Prediction Currently

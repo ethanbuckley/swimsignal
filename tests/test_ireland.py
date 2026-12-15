@@ -273,7 +273,22 @@ def site_by_name(snap):
     return {x["name"]: x for x in snap["sites"]}
 
 
-def test_ni_extras_show_a_dated_daera_prediction_in_its_own_words_and_nothing_out_of_season(tmp_path):
+def test_ni_predictions_are_off_unless_switched_on_and_then_not_even_requested(tmp_path, monkeypatch):
+    monkeypatch.delenv("DIPCAST_NI_PREDICTIONS", raising=False)
+    snap = ni_fetch(tmp_path)
+    t, asked = extras(prediction="Poor water quality likely")
+    with httpx.Client(transport=t) as c:
+        health = northern_ireland.attach_extras(snap, c)
+    assert len(asked) == 1 and "Predictive" not in asked[0].url.path
+    assert health["predictions"] == {"state": "off", "switch": "DIPCAST_NI_PREDICTIONS"}
+    assert not any("prediction" in s for s in snap["sites"]) and "pollution prediction" not in northern_ireland.render(snap)
+    s = site_by_name(snap)["Newcastle"]   # a prediction already held still does not show with the switch off
+    s["prediction"] = {"text": "Poor water quality likely", "for": "2026-10-04", "override": "No"}
+    assert "pollution prediction" not in northern_ireland.render(snap)
+
+
+def test_ni_extras_show_a_dated_daera_prediction_in_its_own_words_and_nothing_out_of_season(tmp_path, monkeypatch):
+    monkeypatch.setenv("DIPCAST_NI_PREDICTIONS", "1")
     snap = ni_fetch(tmp_path)
     t, asked = extras()
     with httpx.Client(transport=t) as c:
@@ -319,7 +334,8 @@ def test_ni_extras_algae_within_a_kilometre_in_the_last_year_dated_and_never_a_c
     assert html.count("NIEA confirmed blue-green algae") == 1   # no line where nothing was confirmed: and no "clear" line either
 
 
-def test_ni_extras_fail_one_at_a_time_and_leave_the_list_alone(tmp_path):
+def test_ni_extras_fail_one_at_a_time_and_leave_the_list_alone(tmp_path, monkeypatch):
+    monkeypatch.setenv("DIPCAST_NI_PREDICTIONS", "1")
     snap = ni_fetch(tmp_path)
     before = northern_ireland.render(snap)
     t, _ = extras(prediction="Poor water quality likely", fail=("algae",))
