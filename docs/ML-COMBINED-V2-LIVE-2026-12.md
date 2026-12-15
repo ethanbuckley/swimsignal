@@ -155,3 +155,74 @@ Nothing below was scored. The September 2026 rows are scored after this is commi
   gives the same chance as the script's (0.0). From the carried state alone, the own record on 15 June 2027 at each of
   the 20 bathing waters equals v2's code on the full rows to 3e-15. The carried state ends at the last bathing-water
   result in the fit rows, 6 September 2026.
+
+## Where it stands, 15 December 2026
+
+**No retrospective test was possible, so none was run.** v2-live is fitted, frozen and wired into the build behind a
+switch that is off. The test is the 2027 shadow, read once on or after 1 November 2027.
+
+**The September 2026 rows (development, deciding nothing).** 57 samples at 16 river points, 45.6% over 900, scored
+once after amendment 1 ([`september_2026.json`](ml-combined/v2-live/september_2026.json)): Brier 0.160 for v2-live,
+0.270 for production as deployed; mean chance 0.50 and 0.23. That is the same direction as v2's read, on rows too few
+to carry an interval. It is a check that the `best_match` version behaves, nothing more.
+
+Established:
+
+- The fetch, rows, fit and freeze in amendment 1, with the hashes there.
+- The build's evaluator and carried own-record state give the script's figures exactly (amendment 1).
+- The logger: off by default; off at any other model hash; one line per bathing water per build; a missing input
+  logs production with the reason; results inside the 7-day lag change nothing; nothing outside May to September
+  (`tests/test_ml_combined_v2_live.py`, 6 tests). The forecast tests that call `forecast_point` pass with it wired in.
+- Shared inputs: fingerprints before and after identical; the scratch state stayed empty.
+
+Not checked, and how it will be:
+
+- **It has not run inside a real build.** The wiring is covered by the tests above with made-up inputs, not by a
+  build. The first May 2027 build will show it; Claude checks the table in the first week of May.
+- **Whether live `upstream` matches the fit's** at each bathing water: both are logged, so the first day's rows show it.
+- **The rain mismatch.** The fit's rain is the archive; live it is the forecast request's past days and forecast
+  hours. Production has the same mismatch. The read measures the result, not the mismatch.
+
+## Recommendation for the 2027 shadow
+
+Yes: start the 2027 shadow of ml-combined-v2-live at river bathing waters, with its wet weeks from the 31 days of rain
+the build already fetches, which needs no CDS job and no new request; it is one `site.yml` line and one variable, and
+nothing a swimmer sees changes.
+
+## Ethan's steps to start the shadow
+
+Nothing logs before May, so any time before 1 May 2027 will do. Nothing a swimmer sees changes either way.
+
+1. In `.github/workflows/site.yml`, find the line `DIPCAST_RADAR_SHADOW: ${{ vars.DIPCAST_RADAR_SHADOW }}` (in the
+   build step's `env:` block). Add these three lines directly under it, with the same 10-space indent:
+
+   ```yaml
+          # ml-combined-v2-live shadow (docs/ML-COMBINED-V2-LIVE-2026-12.md): 1 logs the frozen model beside production
+          # at river bathing waters, May to September, in state only; publishes nothing; unset = off.
+          DIPCAST_ML_V2_SHADOW: ${{ vars.DIPCAST_ML_V2_SHADOW }}
+   ```
+
+   Commit it to `main` yourself: my GitHub token cannot push workflow files.
+2. Set the repository variable:
+
+   ```bash
+   gh variable set DIPCAST_ML_V2_SHADOW --body 1 --repo ethanbuckley/swimsignal
+   ```
+
+3. How you will know it worked, from the first build on or after 1 May 2027:
+
+   ```bash
+   gh release download state -p dipcast.duckdb -D /tmp/swimsignal-state --clobber --repo ethanbuckley/swimsignal
+   ```
+
+   ```bash
+   cd ~/Documents/GitHub/dipcast && .venv/bin/python -c "import duckdb; print(duckdb.connect('/tmp/swimsignal-state/dipcast.duckdb', read_only=True).execute('SELECT issue_day, count(*), count(p_model) FROM shadow_ml_v2_live GROUP BY 1 ORDER BY 1 DESC LIMIT 3').fetchall())"
+   ```
+
+   Each day should show about 20 rows (one for each river bathing water), nearly all with a model chance. Before May the
+   table does not exist yet, and the query says so.
+
+The mistake most likely: setting the variable (step 2) without the `site.yml` line (step 1), or putting the line in
+the tests step's `env:` block instead of the build step's. Either way nothing errors and nothing logs, because an
+unset or unread variable means off. Other switches wait on `site.yml` the same way (`DIPCAST_LAKE_SAT_SHADOW` has no
+line there either), so they can go in one commit.

@@ -159,3 +159,25 @@ def test_off_by_default_and_frozen_file():
         assert hashlib.sha256(sh.MODEL_PATH.read_bytes()).hexdigest() == sh.SHA256
         m = json.loads(sh.MODEL_PATH.read_text())
         assert m["version"] == "ml-combined-v2-live" and m["columns"] == _script().features()
+
+
+def test_real_frozen_model_logs_a_chance(tmp_path, monkeypatch):
+    """The committed model at its hash, at Ilkley's position, with a plausible day row: a model chance, not a
+    fallback, from the carried state alone (no season results)."""
+    sh.model.cache_clear()
+    m = sh.model()
+    assert m is not None and len(m["sites"]) == 20
+    monkeypatch.setattr(sh.config, "ML_V2_SHADOW", True)
+    monkeypatch.setattr(sh, "season_results", lambda: {})
+    monkeypatch.setattr(sh, "_build", {"logged": set()})
+    site = m["sites"]["uke4100-08901"]
+    issued = pd.Timestamp("2027-06-15 06:20", tz=TZ)
+    t = pd.date_range(issued - pd.Timedelta(days=31), issued + pd.Timedelta(days=5), freq="h")
+    hourly = pd.Series(0.1, index=t)
+    x = pd.Series({"lrain48": np.log1p(12.0), "lrain24": np.log1p(6.0), "logit_risk": -0.5, "doy_sin": 0.4,
+                   "doy_cos": -0.9})
+    db = tmp_path / "state.duckdb"
+    assert sh.log_today(issued, site["lat"] + 0.0003, site["lon"], x, hourly, 16, 0.2, 0.2, "v", path=db) == 1
+    r = duckdb.connect(str(db)).execute(f"SELECT * FROM {sh.TABLE}").df()
+    assert r.loc[0, "used"] == "model" and 0 < r.loc[0, "p_model"] < 1 and r.loc[0, "bw_id"] == "uke4100-08901"
+    assert r.loc[0, "model_sha256"] == sh.SHA256 and r.loc[0, "upstream_fit"] == 16.0
