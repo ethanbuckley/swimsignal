@@ -77,3 +77,20 @@ test('the redesign shows it only with the switch on, at a saved place with a dai
   assert.ok(JS.includes(sentence), 'the redesign\'s consent words');
   assert.ok(LIVE.includes(sentence.replace('push.suits', 'DATA.push.suits')), 'the earlier app\'s, word for word');
 });
+
+test('the form says the level alone where it has no water choice, and both where it has one (15 Dec 2026)', () => {
+  const words = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const lake = words(L.suitAlert({ state: 'on', editing: true, water: false }));
+  assert.match(lake, /The level is the forecast's, not a test of the water\. Today never counts/);
+  assert.ok(!/The level and +are/.test(lake) && !lake.includes('does not count for the water'));
+  const river = words(L.suitAlert({ state: 'on', editing: true, water: true }));
+  assert.match(river, /The level and the water are the forecast's, not a test of the water\..* A day with no water figure does not count for the water\./);
+  // A water choice already set keeps its menu where the page has no figure now, so the sentence names the water too.
+  const kept = words(L.suitAlert({ state: 'on', editing: true, water: false, pick: { spot: 'x', max: 'low', min_c: 10, days: 'any', time: 'any' } }));
+  assert.match(kept, /The level and the water are the forecast's/);
+});
+
+test("the form's buttons are the note size: a p inside .clear-line is the meta size, which Turn on this alert took", () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', 'preview.css'), 'utf8');
+  assert.match(css, /\.suit-line \.suit-do \{[^}]*font-size: var\(--fs-note\)/);
+});

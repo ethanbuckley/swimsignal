@@ -367,11 +367,12 @@ function suitAlert({ state, pick, editing, water, full, saved }) {
   if (!editing) return full ? `<p class="small muted">Alerts for days that suit you are set at ${SUITS_MAX} places, the most there can be. Stop one to set one here.</p>`
     : `<button type="button" class="btn" data-suit="edit">${ALERT_BELL}Tell me when a day here suits me</button>`
       + '<p class="small muted">Pick a level of risk, the water and the time of day. One message when a coming day in the forecast matches, at most one a day.</p>';
-  const p = { ...SUIT_DEFAULT, ...(pick || {}) }, sel = (k, label, opts) => `<label for="suit-${k}">${label}<select id="suit-${k}" data-suit-pick="${k}">`
+  const p = { ...SUIT_DEFAULT, ...(pick || {}) }, asks = water || p.min_c > 0, sel = (k, label, opts) => `<label for="suit-${k}">${label}<select id="suit-${k}" data-suit-pick="${k}">`
     + opts.map(([v, w]) => `<option value="${v}"${v === p[k] ? ' selected' : ''}>${alertEsc(w)}</option>`).join('') + '</select></label>';
   return '<p class="suit-h">Tell me when a coming day here has</p><div class="picks suit-picks">' + sel('max', 'Spill risk', SUIT_CHOICES.max)
-    + (water || p.min_c > 0 ? sel('min_c', 'Water', SUIT_CHOICES.min_c) : '') + sel('days', 'Days', SUIT_CHOICES.days) + sel('time', 'Time of day', SUIT_CHOICES.time) + '</div>'
-    + `<p class="small muted">The level and${water ? ' the water' : ''} are the forecast's, not a test of the water. Today never counts, and messages come between 7 am and 9 pm.${water ? ' A day with no water figure does not count for the water.' : ''}</p>`
+    + (asks ? sel('min_c', 'Water', SUIT_CHOICES.min_c) : '') + sel('days', 'Days', SUIT_CHOICES.days) + sel('time', 'Time of day', SUIT_CHOICES.time) + '</div>'
+    // Without the water menu the sentence read "The level and are the forecast's" (15 Dec 2026): it says the level alone.
+    + `<p class="small muted">${asks ? 'The level and the water are' : 'The level is'} the forecast's, not a test of the water. Today never counts, and messages come between 7 am and 9 pm.${asks ? ' A day with no water figure does not count for the water.' : ''}</p>`
     + `<p class="suit-do"><button type="button" class="btn primary" data-suit="save">${pick ? 'Save the changes' : 'Turn on this alert'}</button><button type="button" class="btn quiet" data-suit="cancel">Cancel</button></p>`;
 }
 // The choices as the form has them now.
