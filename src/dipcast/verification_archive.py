@@ -441,6 +441,25 @@ def from_lake_range(df: pd.DataFrame) -> pd.DataFrame:
                      baseline_prediction=np.nan, evidence_status="computed", source="shadow_lake_range_v1")
 
 
+def from_published_lake_range(df: pd.DataFrame) -> pd.DataFrame:
+    """What the lake spot's page published (lake_range.log_published): the figures as shown, two significant figures.
+    At Waterhead and Calfclose Bay the place is the spot (the range is on the lake's sampled sites, no one bathing
+    water); elsewhere the bathing water, else the coordinates."""
+    if df.empty:
+        return pd.DataFrame()
+    shown = df["shown"].fillna(False).astype(bool)
+    pt = "pt:" + df["lat"].round(4).astype(str) + "," + df["lon"].round(4).astype(str)
+    loc = df["spot_id"].fillna(df["bw_id"]).fillna(pt)
+    detail = "basis " + df["basis"].fillna("?") + np.where(df["lake_sites"].notna(), "; sites " + df["lake_sites"].fillna(""), "") + \
+        np.where(df["direction"].notna(), "; usual " + df["usual"].astype(str) + ", " + df["direction"].fillna(""), "")
+    return df.assign(forecast="lake_ecoli_range_published", location_id=loc.map(_bare), water_type="lake",
+                     issue_day=df["issue_day"], valid_day=df["target_day"], lead_days=df["lead"],
+                     model_version=df["version"].fillna("") + ";" + df["model_sha"].fillna("").str[:12],
+                     prediction=df["median"], interval_low=df["low"], interval_high=df["high"], category=df["basis"],
+                     inputs=np.where(shown, "complete", "missing"), inputs_detail=detail, baseline_name=None,
+                     baseline_prediction=np.nan, evidence_status="production", source="published_lake_range_v1")
+
+
 def from_ml_v2(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
         return pd.DataFrame()
@@ -473,6 +492,9 @@ SOURCES = (
     Source("shadow_lake_range_v1", ("issued_at", "issue_day", "lat", "lon", "bw_id", "basis", "target_day", "lead",
                                     "rain_48h", "rain_24h", "median", "low", "high", "model_sha", "version"),
            ("issued_at",), from_lake_range),
+    Source("published_lake_range_v1", ("issued_at", "issue_day", "lat", "lon", "spot_id", "bw_id", "lake_sites",
+                                       "basis", "target_day", "lead", "shown", "median", "low", "high", "usual",
+                                       "direction", "model_sha", "version"), ("issued_at",), from_published_lake_range),
     Source("shadow_ml_v2_live", ("issued_at", "issue_day", "bw_id", "p_model", "p_production", "used",
                                  "fallback_reason", "model_sha256", "version"), ("issued_at",), from_ml_v2),
 )
@@ -697,7 +719,8 @@ def join_observations(now, archive_db: Path | None = None, sealed_db: Path | Non
             ext = s.map(lambda x: isinstance(x, str) and (x not in by_id or by_id[x].mode == "external"))
             skipped += int(ext.sum())
             return r[~ext.astype(bool)] if len(r) else r
-        found = [ecoli_observations(recs(["ecoli_gt900", "lake_ecoli_range", "ecoli_gt900_ml_v2_live"]), samples),
+        found = [ecoli_observations(recs(["ecoli_gt900", "lake_ecoli_range", "lake_ecoli_range_published",
+                                         "ecoli_gt900_ml_v2_live"]), samples),
                  same_day_observations(recs(["river_level"]), "level", "EA gauge reading as logged by the build")]
         for f in ("sea_temp", "wave_height"):
             found.append(same_day_observations(recs([f]), "provider", "Copernicus daily file"))

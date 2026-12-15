@@ -827,6 +827,11 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
                                         version)
             except Exception as e:  # noqa: BLE001 - a shadow must never fail a forecast
                 log.warning("radar shadow log failed: %s", e)
+        if shown is not None:   # what the page shows, as it shows it: its own table (lake_range.log_published)
+            try:
+                lake_range.log_published(now, lat, lon, day_rows, shown, version)
+            except Exception as e:  # noqa: BLE001 - logging must never fail a forecast
+                log.warning("published lake range log failed: %s", e)
         if ranges is not None and not ov.empty:   # the shadow table holds lakes with overflows only, as before
             try:
                 lake_range.log_shadow(now, lat, lon, days, r48, r24, risk, ranges, version)

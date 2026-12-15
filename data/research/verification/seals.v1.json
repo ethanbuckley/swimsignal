@@ -88,6 +88,20 @@
       "read_on_or_after": "2027-04-01",
       "mode": "external",
       "why": "Part 2 reads the saved wave forecasts for days 0 to 5 once, on or after 16 February 2027 (files to 31 January), or on 1 April 2027 on files to 15 March if its gate is short. It scores them against buoys, which this archive does not hold, but the archive stays out of the same forecasts until the later of the two possible reads."
+    },
+    {
+      "id": "lake-range-published-2026-27",
+      "record": "docs/VERIFICATION-ARCHIVE-2026-12.md, 'Published lake ranges'; covers the published copy of the figures LAKE-WINTER-STATEMENT and PREREGISTRATION-2027-READS row 7 seal",
+      "forecasts": [
+        "lake_ecoli_range_published"
+      ],
+      "locations": [
+        "*"
+      ],
+      "valid_from": "2026-11-01",
+      "valid_to": "2027-09-30",
+      "read_on_or_after": "2027-10-15",
+      "mode": "external"
     }
   ],
   "frozen_groups": {

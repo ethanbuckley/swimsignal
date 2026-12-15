@@ -15,6 +15,7 @@ window, a preregistered read or anything a swimmer sees. Cost: £0. It uses the 
 | Seals | `data/research/verification/seals.v1.json` | The preregistered reads whose outcomes the archive must not score early |
 | Sealed store | `state/verification_sealed.duckdb` | Outcomes for seals in "archive" mode. Only `sealed_read()` opens it, once, on or after the read date. No seal uses it yet |
 | Development report | `state/verification_report.json`, rewritten each build | Unsealed records only, with sealed counts beside them |
+| Published lake ranges | `lake_range.log_published`, table `published_lake_range_v1` in the state database | Each lake spot's published range, exactly as the page shows it |
 | Spill feed delays | `src/dipcast/spill_feed_delay.py`, table `log_spill_feed_delay_v2` in the state database (v1 superseded, see below) | One row per spill start or stop that is new in a poll: the feed's own event time, the record's stamp, and when SwimSignal first saw it |
 
 The build calls `verification_archive.run()` once per build, beside the gauge feed delay log. The live poll
@@ -95,6 +96,28 @@ All five are "external": the read named in the record owns the outcome, so the a
 with any observation, and the report counts them only. The 2027 primary lets the Accuracy page keep updating in
 season; this archive is stricter than that on purpose. Adding a seal is allowed at any time. Removing or narrowing
 one before its read is not.
+
+## Published lake ranges (added 15 December, on Ethan's ask)
+
+The shadow table `shadow_lake_range_v1` logs lake-range-v1's own figures for the 2027 read. At Waterhead and Calfclose
+Bay those are on the average-lake basis, which the page withholds: the page shows a range on the lake's own sampled
+sites instead (`lake_range.shown`, docs/LAKE-AVERAGE-BASIS-CHECK-2026-11.md). Lakes with an own level and no overflow
+show a range the shadow table never held. So the archive had no record of what readers of those pages saw.
+
+`lake_range.log_published` now writes every published day to its own table, `published_lake_range_v1`, from the
+page's own `ecoli_range` dict: the low, likely and high figures to two significant figures, the usual reading and
+direction where the page gives them, the basis, the lake's sites, and `shown` false where the page says "Not
+estimated". Waterhead's rows carry the spot id `osm-windermere-waterhead`, as no one bathing water is the place. The
+shadow table and the figures shown are unchanged.
+
+The archive copies the table as `lake_ecoli_range_published`, evidence "production". A new seal,
+`lake-range-published-2026-27`, covers it everywhere from 1 November 2026 to 30 September 2027, read on or after 15
+October 2027: the span and read date of the two seals on the shadow figures (the winter statement and the 2027 range
+read), so the published copy cannot open what they keep closed. Waterhead itself has no EA sample, so nothing pairs
+there; Ambleside Action for a Future's samples are not joined (a protocol with Tim would say how).
+
+Not checked end to end here: a full forecast needs the river network file, which the cloud container lacks. The tests
+build the page's rows as `forecast_point` does and compare them with the log.
 
 ## Spill feed delays
 
