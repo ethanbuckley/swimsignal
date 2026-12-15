@@ -4,8 +4,9 @@ Ethan approved this in chat on 15 December 2026 ("Yes, build v3" to "Start ML v3
 its one test?"). Nothing on the site changes. No forecast, issued prediction, frozen window or the 2027 primary
 evaluation is touched.
 
-**Status: frozen; statement pushed before any held-back row was built.** Nothing below "Result" existed when the
-statement was pushed. The development plan (variants and the choice rule) was pushed first, in `242c2346`, before
+**Status: read once, 15 December 2026. C1 and C2 pass; C3 and C3v fail. Nothing on the site changes; no shadow.**
+The statement was pushed (`33f58390`) before any held-back row was built, and the build record (`9bc3d218`) before
+the read. Nothing below "Result" existed when the statement was pushed. The development plan (variants and the choice rule) was pushed first, in `242c2346`, before
 any development run.
 
 ## The question
@@ -253,3 +254,81 @@ An interval that includes zero is not evidence that two models are equal.
 `DIPCAST_CACHE` (clones of the v2-live unseen rain cache, the 795 files that build used) and a separate clone of both
 rain caches for the wet weeks. Shared inputs fingerprinted before any fetch
 ([`fingerprint_before.json`](ml-combined/v3/fingerprint_before.json)) and after.
+
+## Result, 15 December 2026: C1 and C2 pass, C3 and C3v fail
+
+Read once at 16:01 UTC on commit `9bc3d218` ([`result.json`](ml-combined/v3/result.json),
+[`reads.jsonl`](ml-combined/v3/reads.jsonl)). Built rows: 2,518 at 125 points in 44 river systems (123
+system-seasons). 27 rows dropped at the build: 24 for an incomplete rain window, 3 with no exposure figure; none
+after it. 50.8% of results were over 900. The gate is met: 59 points with 15 or more rows. Fingerprints after the read match
+those before, except the two held-back row files the build wrote
+([`fingerprint_after.json`](ml-combined/v3/fingerprint_after.json)); the scratch state stayed empty.
+
+| | v3 | Production | v2-live | v3 minus production (95% interval) | | v3 minus v2-live (95% interval) | |
+|---|---|---|---|---|---|---|---|
+| C1, Brier | 0.171 | 0.306 | 0.165 | −0.134 (−0.169 to −0.096) | **passes** | +0.006 (+0.001 to +0.012) | reported |
+| C2, level matched | 0.171 | 0.250 | 0.164 | −0.079 (−0.098 to −0.064) | **passes** | +0.007 (+0.002 to +0.012) | reported |
+| C3 and C3v, order within a point (59 points) | 0.413 | 0.383 | 0.396 | +0.029 (−0.016 to +0.067) | **fails** | +0.017 (−0.004 to +0.053) | **fails** |
+
+Mean chance: v3 51.6%, production 24.5%, v2-live 49.3%, against 50.8% over 900.
+
+**By the map: C3 and C3v fail. v3 is not shown to order a place's days better than production or v2-live. No
+shadow. Nothing a swimmer sees changes.**
+
+What is established:
+
+- **The chance.** v3's chance beats production's at unseen monitoring points, beyond the average level (C1, C2).
+  v2-live did the same on the other half. Both get it from the place's own record, which v3 uses as its usual level.
+- **The order.** v3's mean within-place correlation is 0.029 above production's. That is the size development showed
+  (+0.031), but with 44 river systems the interval runs from −0.016 to +0.067. This read cannot tell it from zero.
+  It does not show the two equal either.
+- **Against v2-live as a chance**, v3 is slightly worse: Brier +0.006 (+0.001 to +0.012). Development showed the same
+  cost (+0.005) for taking the own record out of the trees.
+
+Reported, deciding nothing. Order is the mean within-point correlation, v3 / production / v2-live; Brier is v3
+minus production.
+
+- **By years:** 2012-22, order 0.381 / 0.396 / 0.377 (30 points with 15 or more rows in those years), Brier −0.136;
+  2023-26, order 0.411 / 0.376 / 0.399 (36 points), Brier −0.133. The order gain is in the recent years only.
+- **With a level reading:** 2,158 rows, order 0.425 / 0.380 / 0.405 (47 points). With none: 360 rows, 0.472 /
+  0.498 / 0.465 (12 points). Inferred, not tested: v3's gain in order comes where it has a level.
+- **By system:** a system with no seen place, order 0.364 / 0.347 / 0.360, Brier −0.142 (1,110 rows); one shared
+  with a seen place, 0.451 / 0.412 / 0.424, Brier −0.128 (1,408 rows).
+- **By earlier results at the point** (Brier): none, +0.030 (148 rows, v3 worse); 1 to 9, −0.087 (714); 10 to 29,
+  −0.137 (955); 30 or more, −0.215 (701).
+- **The six swimming places** (79 rows, 20.3% over 900): v3's mean chance 43%, production 24%, v2-live 32%. Brier
+  v3 minus production +0.072, minus v2-live +0.024: v3 is worse than both there. Order at the 2 places with 15 or
+  more rows: 0.586 / 0.623 / 0.485. Few rows.
+- **By region:** Brier better than production in all six regions (Midlands, 15 rows, by 0.001). Order better than
+  production in the South West (0.431 against 0.360, 28 points) and North West (0.413 against 0.401, 17 points);
+  worse in the North East (0.394 against 0.446, 9 points) and Anglian (0.161 against 0.177, 3 points).
+
+What it means:
+
+- **For the site: nothing changes.** Production keeps the chance, the level and the "higher or lower than usual
+  here" sentence. v2-live's 2027 shadow carries on unchanged.
+- **For the question.** Three reads now put every model's order of days within a river place at about 0.35 to 0.41.
+  Level and sunshine moved v3's figure up by about 0.03, in development and in this read, which is too small to
+  separate from chance with 44 river systems. Where swimmers are (the six swimming places here; the 20 bathing
+  waters in development, 0.436 for production against 0.351), production orders days as well or better.
+- **Why not a shadow.** The statement gives none on this outcome. There is also a reason in the data: a 2027 shadow
+  would be read at bathing waters, where development already showed production ordering days better than v3.
+
+**A first look after the read (development, seen rows, deciding nothing):** is the order limited by noise in the
+samples themselves? On RIVER-UNSEEN's 2012-22 rows, 288 results fall in 59 same-day groups at 8 points (201 at one
+point). Within a day they vary by 0.046 (log10 units squared), against 0.31 within a place. Those repeats are up to
+23 hours apart, so the figure is an upper bound on sampling and lab noise. If it held generally, noise alone would
+allow a within-place correlation far above 0.41. Eight points, mostly one, cannot show that.
+
+**Next deliverable** (owner: Claude, research sessions; by 31 January 2027):
+
+1. The ceiling diagnosis the statement named, on seen rows: how much of a place's day-to-day spread is noise. It
+   needs same-day repeats at more points than the 8 above, so it starts with an inventory of repeats across the EA
+   archive.
+2. v3 is archived as a ranking model. It reopens with a day signal measured at the point itself, such as turbidity
+   or a level gauge on the same reach. A read with roughly twice as many river systems as this one would be needed
+   to separate a +0.03 difference from zero, if that is its true size (inferred from this interval's width, which
+   shrinks about as one over the square root of the number of systems).
+
+The frozen model, its code and both row hashes stay in the repository so the read can be checked.
+
