@@ -194,3 +194,58 @@ Scratch `DIPCAST_ROOT`, `DIPCAST_STATE` (empty after) and cache in the cloud ses
 `swimsignal-private` on Ethan's Mac were read only (folder access granted read-only), copied file by file. The
 development row files match ml-combined-v3's recorded SHA-256 (`9c532d1c…`, `3fc62c45…`, `dc4de676…`,
 `4205dde1…`). The held-back half was not copied. Features file SHA-256 `cc03ae7f…7d92` (not in git).
+
+## Replication, stated before any outcome was joined (15 December 2026)
+
+Ethan, 15 December 2026, on the result above: "Continue with the 2020–23 discharge histories. Prioritise
+investigating the +0.073 discharge-arrival result, treating it as exploratory until independently replicated."
+And: "target a practically meaningful improvement of **+0.05 or greater**, while retaining smaller effects in the
+reporting." He agreed (decision card, 15 December 2026) to use the held-back half of the unseen river points for
+this. ml-combined-v3 read those rows once earlier the same day, so they are now seen rows; none of them was used to
+find the +0.073 or to fit any arm here.
+
+**What the 2020-23 histories cover (inputs only, counted before any outcome was joined).** The company histories held
+for those years cover Northumbrian Water 2020-23, Wessex Water 2020-23, United Utilities 2023 and Thames Water's alert
+stream from April 2022. Most 2020-23 development rows sit at South West, Anglian and Southern places, which have no
+history in those years. So only **369 of 1,578 rows** (10 places with 15 or more rows, 10 river systems, 76 arrival
+rows) have 95% of their upstream weight covered ([`features_extension.json`](v4-observed/features_extension.json)).
+That is too few to answer the question alone, which is why the held-back half is added.
+
+**Replication rows.** Both with `obs_cover` ≥ 0.95:
+
+| Part | Source of spill records | Rows | Places (15 or more rows) | River systems | Arrival rows |
+|---|---|---|---|---|---|
+| Held-back half, 2024 to Aug 2026 | EA annual files, as the first run | 1,032 | 49 (28) | 20 | 180 |
+| Development rows, 2020-23 | Company histories above | 369 | (10) | 10 | 76 |
+
+Feature code is unchanged apart from choosing the source; rerunning the first run's build gives the same file to
+within 7e-15 (summation order).
+
+**Models.** The arms B, P, O and PO are fitted once on all 3,647 first-run rows, with compare.py's target and
+settings, and score the replication rows unchanged. Spill surprise is dropped, as Ethan asked.
+
+**Deciding, each alone** (`scripts/v4_observed/replicate.py`):
+
+| | Figure | Passes when |
+|---|---|---|
+| R1 | D_O = O − P, within-place order (places with 15 or more rows), all replication rows | The first run's rule: 95% interval wholly above 0 continues; point above +0.005 with the interval including 0 is not shown; point at or below +0.005 kills observed history as an input |
+| R2 | On discharge-arrival rows: the mean gain in squared error of O over P, with the count and both scores centred on each place's mean (places with 5 or more replication rows) | Replicates when the 95% interval is wholly above 0 |
+| R3 | Interaction: R2's mean gain on arrival rows minus the same on other rows | Shown when the 95% interval is wholly above 0 |
+
+R2 and R3 use squared error, not the within-place order, because few places have 15 arrival rows (4 in the held-back
+half). Intervals: 2,000 resamples of river-system seasons, seed 20261115.
+
+**Reported, deciding nothing:** every figure against the +0.05 practical margin; the two parts apart; within-place
+order on arrival rows at places with 8 or more of them; a least-squares fit of the centred count on Pc, Oc − Pc,
+arrival and arrival × (Oc − Pc), with standard errors clustered by river system (the interaction coefficient is the
+formal test Ethan asked for, beside R3); and the same R2, R3 and regression on the first run's out-of-fold rows,
+labelled exploratory, because that is where the +0.073 was found.
+
+**What each outcome leads to.**
+
+- R2 and R3 both pass: the arrival effect replicates. It becomes the primary hypothesis of the transport experiment
+  ([design](V4-TRANSPORT-DESIGN-2026-12.md)), with arrival defined at issue time (below).
+- R2 passes, R3 does not: observed history helps on arrival days, but it is not shown to help *more* there. The
+  transport experiment keeps arrival as a reported subgroup, not its primary.
+- R2 fails: the +0.073 does not replicate. It is recorded as a first-run subgroup finding only, and the transport
+  experiment is judged on all rows.

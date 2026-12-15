@@ -3,7 +3,13 @@
 
     export DIPCAST_ROOT=<scratch root> DIPCAST_STATE=<scratch>/state DIPCAST_CACHE=<scratch>/cache
     export V4_PRIVATE=<scratch copy of swimsignal-private> V4_EVENTS_2026=<2026 events parquet>
-    python scripts/v4_observed/features.py <out.parquet>
+    python scripts/v4_observed/features.py <out.parquet> [ea|extension|heldback]
+
+`ea` (the default, the first run): the EA's annual files, 2024 to August 2026, nine companies.
+`extension` (added for the extension read): 2020-23, from the company histories already held: Northumbrian Water
+2020-23 and Wessex Water 2020-23 (Stream), United Utilities 2023 (Stream), Thames Water's alert stream from 1 April
+2022. Other companies are not covered in those years, so a place counts only where these cover its upstream weight.
+`heldback` (added for the replication): the held-back half's rows from 2024, with the EA files as in `ea`.
 
 Reads no outcome. For each development row (place, sample time t) it finds the place's upstream overflows with the
 production transport step (`upstream_overflows`: weight and travel time), and the start/stop records of those
@@ -60,9 +66,35 @@ def private() -> Path:
     return Path(os.environ["V4_PRIVATE"])
 
 
-def events() -> pd.DataFrame:
-    """The EA start/stop records, 2024 to August 2026, nine English companies."""
+# The extension's sources: file, source label, company, covered from, covered until (exclusive).
+EXTENSION = [("stream_events_northumbrian_water", "Northumbrian Water 2020-2024", "Northumbrian Water",
+              "2020-01-01", "2024-01-01"),
+             ("stream_events_wessex_water", "Wessex Water 2020-2023", "Wessex Water", "2020-01-01", "2024-01-01"),
+             ("edm_events", "United Utilities 2023", "United Utilities", "2023-01-01", "2024-01-01"),
+             ("api_events_thames_water", "Thames Water alert stream", "Thames Water", "2022-04-01", "2024-01-01")]
+
+
+def spans(which: str) -> dict[str, tuple[pd.Timestamp, pd.Timestamp]]:
+    """Company -> (covered from, covered until), UTC."""
+    if which == "extension":
+        return {c: (pd.Timestamp(a, tz="UTC"), pd.Timestamp(b, tz="UTC")) for _, _, c, a, b in EXTENSION}
+    return {c: (SPAN_START, SPAN_END.get(c, SPAN_END_DEFAULT)) for c in COVERED}
+
+
+def events(which: str = "ea") -> pd.DataFrame:
+    """The start/stop records of `which`: "ea" (EA, 2024 to August 2026) or "extension" (2020-23 histories)."""
     proc = Path(os.environ["DIPCAST_ROOT"]) / "data" / "processed"
+    if which == "extension":
+        parts = []
+        for f, src, _, a, b in EXTENSION:
+            e = pd.read_parquet(proc / f"{f}.parquet", columns=["site_id", "event_start", "event_end", "source"])
+            e = e[(e["source"] == src) & (e["event_start"] >= pd.Timestamp(a, tz="UTC"))
+                  & (e["event_start"] < pd.Timestamp(b, tz="UTC"))]
+            parts.append(e)
+        e = pd.concat(parts, ignore_index=True)
+        e["event_end"] = e["event_end"].fillna(e["event_start"])
+        e = e.drop_duplicates(["site_id", "event_start", "event_end"])
+        return e[["site_id", "event_start", "event_end"]].reset_index(drop=True)
     parts = [pd.read_parquet(p) for p in sorted(proc.glob("ea_events_*.parquet"))]
     parts.append(pd.read_parquet(os.environ["V4_EVENTS_2026"]))
     e = pd.concat(parts, ignore_index=True)
@@ -72,8 +104,28 @@ def events() -> pd.DataFrame:
     return e[["site_id", "event_start", "event_end"]].reset_index(drop=True)
 
 
-def place_rows() -> pd.DataFrame:
+HELDBACK = {"held-back half 2012-22": "river-unseen/unseen_set_heldback_2012_22_best_match.parquet",
+            "held-back half 2023-26": "river-unseen/unseen_set_heldback_2023_26_best_match.parquet"}
+
+
+def heldback_rows() -> pd.DataFrame:
+    """The held-back half of the unseen river points (spent by ml-combined-v3's read, 15 Dec 2026; used here for
+    replication with Ethan's yes on 15 Dec 2026), places and times only."""
+    st = private()
+    out = []
+    for name, f in HELDBACK.items():
+        d = pd.read_parquet(st / f, columns=INPUT_COLS[:-1] + ["system"])
+        d["kind"], d["set"], d["system"] = "river", name, "h:" + d["system"].astype(str)
+        out.append(d)
+    d = pd.concat(out, ignore_index=True)
+    d["sample_time"] = pd.to_datetime(d["sample_time"], utc=True)
+    return d
+
+
+def place_rows(which: str = "ea") -> pd.DataFrame:
     """The development rows' places and times, no outcome (the same files and systems as ml-combined-v3's dev)."""
+    if which == "heldback":
+        return heldback_rows()
     st = private()
     files = {"fit points 2012-22": ("river-unseen/heldout_rows_best_match.parquet", "ru:"),
              "fit points 2023-26": ("river-unseen/dev_rows_2023_26_best_match.parquet", "ru:"),
@@ -127,11 +179,7 @@ def ns(x) -> np.ndarray:
         pd.to_datetime(pd.Series(x), utc=True).dt.as_unit("ns").astype("int64").to_numpy()
 
 
-def covered_until(company: str) -> pd.Timestamp:
-    return SPAN_END.get(company, SPAN_END_DEFAULT)
-
-
-def place_features(g: pd.DataFrame, up: pd.DataFrame, ev_by_site: dict) -> pd.DataFrame:
+def place_features(g: pd.DataFrame, up: pd.DataFrame, ev_by_site: dict, span: dict | None = None) -> pd.DataFrame:
     """Observed features for one place's rows `g` (sorted by time)."""
     from dipcast.model.transport import combine_daily, history_days
     n = len(g)
@@ -142,12 +190,14 @@ def place_features(g: pd.DataFrame, up: pd.DataFrame, ev_by_site: dict) -> pd.Da
     cover_w = np.zeros(n)
     wsum = float(up["weight"].sum()) if len(up) else 0.0
     srcs48 = np.zeros(n)
+    span = span or spans("ea")
     for _, o in up.iterrows():
         w, tr = float(o["weight"]), float(o["travel_h"])
         lag = int(tr * 3600e9)
         # Covered: the company's record spans the whole window that can reach t (48 h before arrival, plus travel).
-        lo = ns(pd.Series([SPAN_START]))[0] if o["company"] in COVERED else np.iinfo(np.int64).max
-        hi = ns(pd.Series([covered_until(o["company"])]))[0]
+        a, b = span.get(o["company"], (None, None))
+        lo = ns(pd.Series([a]))[0] if a is not None else np.iinfo(np.int64).max
+        hi = ns(pd.Series([b]))[0] if b is not None else np.iinfo(np.int64).min
         ok = (t - lag - int(48 * 3600e9) >= lo) & (t - lag <= hi)
         cover_w += w * ok
         st, en = ev_by_site.get(o["site_id"], (np.empty(0, np.int64), np.empty(0, np.int64)))
@@ -191,11 +241,18 @@ def place_features(g: pd.DataFrame, up: pd.DataFrame, ev_by_site: dict) -> pd.Da
     return out
 
 
-def build() -> tuple[pd.DataFrame, dict]:
-    rows = place_rows()
-    rows = rows[rows["sample_time"] >= SPAN_START - pd.Timedelta(days=3)].sort_values(["bw_id", "sample_time"])
+def build(which: str = "ea") -> tuple[pd.DataFrame, dict]:
+    rows = place_rows(which)
+    if which == "extension":
+        rows = rows[(rows["sample_time"] >= pd.Timestamp("2020-01-01", tz="UTC"))
+                    & (rows["sample_time"] < pd.Timestamp("2024-01-01", tz="UTC"))]
+    else:
+        rows = rows[rows["sample_time"] >= SPAN_START - pd.Timedelta(days=3)]
+    rows = rows.sort_values(["bw_id", "sample_time"])
     ups = upstream_of(rows)
-    ev = events()
+    src = "ea" if which == "heldback" else which
+    span = spans(src)
+    ev = events(src)
     want = set().union(*[set(u["site_id"]) for u in ups.values()])
     ev = ev[ev["site_id"].isin(want)].sort_values(["site_id", "event_start"])
     ev_by_site = {k: (ns(g["event_start"]), ns(g["event_end"])) for k, g in ev.groupby("site_id")}
@@ -204,7 +261,7 @@ def build() -> tuple[pd.DataFrame, dict]:
         up = ups[bw_id]
         if int(g["upstream"].iloc[0]) != len(up):
             audit["upstream_count_mismatch"].append([bw_id, int(g["upstream"].iloc[0]), len(up)])
-        f = place_features(g, up, ev_by_site)
+        f = place_features(g, up, ev_by_site, span)
         feats.append(pd.concat([g, f], axis=1))
         audit["places"][bw_id] = {"rows": int(len(g)), "upstream": int(len(up)),
                                   "upstream_with_events": int(sum(s in ev_by_site for s in up["site_id"])),
@@ -222,7 +279,9 @@ def build() -> tuple[pd.DataFrame, dict]:
 def main(argv: list[str]) -> None:
     for k in ("DIPCAST_ROOT", "DIPCAST_STATE", "DIPCAST_CACHE", "V4_PRIVATE", "V4_EVENTS_2026"):
         assert os.environ.get(k), f"set {k} to a scratch path"
-    d, audit = build()
+    which = argv[1] if len(argv) > 1 else "ea"
+    d, audit = build(which)
+    audit["which"] = which
     out = Path(argv[0])
     d.to_parquet(out, index=False)
     audit["places"] = {k: v for k, v in sorted(audit["places"].items())}
