@@ -50,7 +50,7 @@ section). So Wales helps reach Ethan's +0.05 target only when combined with Engl
 | Friends of the River Wye, The Warren | Weekly kit results, 2025-26, 26 results [R: `GROUP-SAMPLES-INVENTORY-2026-12.md`] | None new: the Wye is shared with England | None stated | Draft already in `swimsignal-private/outreach/` |
 | Surfers Against Sewage, Data HQ | 139 sites in Britain, 2023-26 [R] | Welsh share not counted | Conditional "Approved Use" [R] | Draft already exists. Counting the Welsh sites is a small next step |
 | Save the River Usk | Figures in article text, outfall samples [V] | None usable | "No commercial use" [R] | Not pursued |
-| Bangor University, Swim Wales, Triathlon Cymru | Swimmer exposure project, 10 Welsh sites (lakes, docks, reservoirs, coast), 2026 and 2027 seasons. Names viruses, bacterial and chemical hazards; does not say E. coli [V] | Unclear. Few rivers in the site list | "All data will be made available" to sports bodies [V]. No licence named | Email drafted |
+| Bangor University, Swim Wales, Triathlon Cymru (Safer Blue Spaces Wales) | Swimmer exposure project, 10 Welsh sites (lakes, docks, reservoirs, coast), 2026 and 2027 seasons. Names viruses, bacterial and chemical hazards; does not say E. coli [V] | Unclear. Few rivers in the site list | "All data will be made available" to sports bodies [V]. No licence named | Email drafted |
 | UKCEH and Bangor, Turf2Surf (Conwy) | Stream, river and estuary chemistry and "coliforms", 2013-16, CSV [V] | Possibly the Conwy, if the coliforms are E. coli | OGL [V] | Lead. Columns not checked: this session cannot reach catalogue.ceh.ac.uk |
 | UKCEH and Bangor, Conwy enteric viruses | Viruses in wastewater, water, sediment and mussels, 2016-17 [V] | None: no faecal indicator bacteria | OGL [V] | Not useful for E. coli |
 | Cardiff University, Wye and Usk Observatory | Citizen-science nutrients, sensors, ecology [V] | None: the page lists no bacteria | Not stated | Not pursued |
@@ -98,7 +98,7 @@ Two points from this table:
 
 Four drafts are in the project's shared files (`wales-outreach/wales-data-access-drafts-2026-12-15.md`), not in this
 public repo: NRW (data request form), Dŵr Cymru (email, following up 1 October), Hafren Dyfrdwy (email or form),
-and the Bangor swimmer exposure project (email, address not found). They replace the unsent NRW and Hafren Dyfrdwy
+and the Bangor swimmer exposure project, Safer Blue Spaces Wales (email to Dr Jessica Kevill; address confirmed on her Bangor staff page). All four use Ethan's affiliation wording and ask explicitly about research, model training, derived forecasts and commercial use. They replace the unsent NRW and Hafren Dyfrdwy
 drafts in `WALES-PLAN-2026-10.md` section 8. Ethan sends them; nothing has been sent.
 
 ## 7. Next steps that need no permission
