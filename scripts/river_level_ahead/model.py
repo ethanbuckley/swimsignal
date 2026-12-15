@@ -92,7 +92,7 @@ def day_sum(hourly: pd.Series) -> pd.Series:
 def climatology(daily: pd.Series) -> pd.Series:
     """Median daily mean for each day of year (1..366) over CLIM years, +-15 days, circular."""
     d = daily[(daily.index >= CLIM_START) & (daily.index <= CLIM_END)]
-    doy = d.index.dayofyear.values
+    doy = d.index.day_of_year.values
     out = {}
     for k in range(1, 367):
         dist = np.abs(doy - k)
@@ -157,7 +157,7 @@ def build(ea: Path, rain: Path, out: Path) -> None:
             return np.where((n1 - n0) >= 0.8 * h, c1 - c0, np.nan)
 
         r1, r3, r7 = window(24), window(72), window(168)
-        doy = days.dayofyear.values
+        doy = days.day_of_year.values
         clim_now = clim.reindex(doy).values
         base = pd.DataFrame({
             "gauge": g.gauge, "system": g.system, "river": g.river, "label": g.label, "low": g.low, "high": g.high,
@@ -175,7 +175,7 @@ def build(ea: Path, rain: Path, out: Path) -> None:
             r["lead"] = k
             r["target_day"] = tday
             r["target_m"] = daily.reindex(tday).values
-            r["clim_m"] = clim.reindex(tday.dayofyear.values).values
+            r["clim_m"] = clim.reindex(tday.day_of_year.values).values
             r["clim_gap_idx"] = (r["clim_m"] - r["now_m"]) / rng
             r["delta_idx"] = (r["target_m"] - r["now_m"]) / rng
             for j in LEADS:
