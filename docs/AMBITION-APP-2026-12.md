@@ -237,6 +237,13 @@ wording and the switch, after the delay read (11 Jan 2027).
   this winter's rows as the check after April. Nothing is fetched beyond ERA5-Land rain at about 80 cells.
 - **Ethan:** nothing until a pass.
 
+**Read once and built behind a switch that is off, 15 December 2026** ([record](BEACH-WINTER-STATEMENT-2026-12.md)):
+both conditions passed on 264 past winter sample days at 10 beaches (raw 0.401, month removed 0.504; bar 0.15). The
+statement kept beaches with 15 or more sample days, so 10 of the 78 points and 10 rain squares were scored, all on
+disk; nothing was fetched. The word is the summer word's "Rain against usual" tile from October to April
+(`DIPCAST_BEACH_WINTER_WORD`), with cut-points for all 192 English beach squares from rain already on disk. Ethan: the
+switch. The check on this winter's rows stays, by 30 June 2027.
+
 ### 10. Lake water temperature from space and for the next days
 
 Session `lake-temp-l2` is working on lake drift and lag models and satellite lake surface temperature now. This plan
