@@ -1,0 +1,856 @@
+{
+ "files": [
+  {
+   "file": "Carmarthen_Bay_and_the_Gower_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 2684910,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 9134
+  },
+  {
+   "file": "Carmarthen_Bay_and_the_Gower_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 1042180,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 390
+  },
+  {
+   "file": "Cleddau_and_Pembrokeshire_Coastal_Rivers_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 1158220,
+   "csv_modified": "2026-11-29",
+   "bacteria_rows": 10061
+  },
+  {
+   "file": "Cleddau_and_Pembrokeshire_Coastal_Rivers_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 507032,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 170
+  },
+  {
+   "file": "Clwyd_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 690360,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 955
+  },
+  {
+   "file": "Clwyd_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 224051,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 80
+  },
+  {
+   "file": "Conwy_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 479246,
+   "csv_modified": "2026-04-05",
+   "bacteria_rows": 407
+  },
+  {
+   "file": "Conwy_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 447465,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 212
+  },
+  {
+   "file": "Dee_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 1678867,
+   "csv_modified": "2026-11-29",
+   "bacteria_rows": 144
+  },
+  {
+   "file": "Dee_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 1058328,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 227
+  },
+  {
+   "file": "Llyn_and_Eryri_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 1488138,
+   "csv_modified": "2026-04-05",
+   "bacteria_rows": 3738
+  },
+  {
+   "file": "Llyn_and_Eryri_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 669850,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 582
+  },
+  {
+   "file": "MarineTest_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 301349,
+   "csv_modified": "2023-09-06",
+   "bacteria_rows": 1764
+  },
+  {
+   "file": "Marine_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 4989805,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 68763
+  },
+  {
+   "file": "Marine_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 3605106,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 23105
+  },
+  {
+   "file": "Meirionydd_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 1027467,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 1473
+  },
+  {
+   "file": "Meirionydd_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 504423,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 154
+  },
+  {
+   "file": "Severn_Uplands_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 714753,
+   "csv_modified": "2026-07-12",
+   "bacteria_rows": 0
+  },
+  {
+   "file": "Severn_Uplands_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 448706,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 0
+  },
+  {
+   "file": "South_East_Valleys_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 1421797,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 0
+  },
+  {
+   "file": "South_East_Valleys_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 580685,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 96
+  },
+  {
+   "file": "Tawe_to_Cadoxton_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 1834694,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 2950
+  },
+  {
+   "file": "Tawe_to_Cadoxton_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 837534,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 1916
+  },
+  {
+   "file": "Teifi_and_North_Ceredigion_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 2676665,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 4413
+  },
+  {
+   "file": "Teifi_and_North_Ceredigion_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 1393694,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 78
+  },
+  {
+   "file": "Teme_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 39682,
+   "csv_modified": "2024-05-05",
+   "bacteria_rows": 0
+  },
+  {
+   "file": "Teme_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 33616,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 0
+  },
+  {
+   "file": "Usk_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 934602,
+   "csv_modified": "2026-11-29",
+   "bacteria_rows": 0
+  },
+  {
+   "file": "Usk_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 532883,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 42
+  },
+  {
+   "file": "Wye_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 1018616,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 0
+  },
+  {
+   "file": "Wye_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 1020075,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 363
+  },
+  {
+   "file": "Ynys_Mon_2010_01_01_to_2019_12_31_Water_Quality_Archive.zip",
+   "bytes": 656778,
+   "csv_modified": "2026-11-29",
+   "bacteria_rows": 2709
+  },
+  {
+   "file": "Ynys_Mon_2020_01_01_to_2029_12_31_Water_Quality_Archive.zip",
+   "bytes": 538807,
+   "csv_modified": "2026-12-13",
+   "bacteria_rows": 342
+  }
+ ],
+ "bacteria_rows": 134268,
+ "parameters": [
+  {
+   "parameter_name": "Escherichia coli : Confirmed : MF",
+   "method_name": "Low Additional",
+   "unit_name": "number per 100 millitres",
+   "rows": 24943
+  },
+  {
+   "parameter_name": "Enterococci: Intestinal: Presumptive: MF",
+   "method_name": "Low Additional",
+   "unit_name": "colony forming unit per 100 millilitres",
+   "rows": 24898
+  },
+  {
+   "parameter_name": "Enterococci: Intestinal: Confirmed: MF",
+   "method_name": "Low Additional",
+   "unit_name": "colony forming unit per 100 millilitres",
+   "rows": 21333
+  },
+  {
+   "parameter_name": "Coliforms, Faecal : Presumptive : MF",
+   "method_name": "Low",
+   "unit_name": "number per 100 millitres",
+   "rows": 9660
+  },
+  {
+   "parameter_name": "Coliforms, Total : Presumptive : MF",
+   "method_name": "Low",
+   "unit_name": "number per 100 millitres",
+   "rows": 8664
+  },
+  {
+   "parameter_name": "Streptococci : Faecal : Presumptive : MF",
+   "method_name": "Low",
+   "unit_name": "number per 100 millitres",
+   "rows": 8618
+  },
+  {
+   "parameter_name": "Escherichia coli : Confirmed : MF",
+   "method_name": "Saline",
+   "unit_name": "number per 100 millitres",
+   "rows": 6098
+  },
+  {
+   "parameter_name": "Enterococci: Intestinal: Presumptive: MF",
+   "method_name": "Saline",
+   "unit_name": "colony forming unit per 100 millilitres",
+   "rows": 6043
+  },
+  {
+   "parameter_name": "Enterococci: Intestinal: Confirmed: MF",
+   "method_name": "Saline",
+   "unit_name": "colony forming unit per 100 millilitres",
+   "rows": 5864
+  },
+  {
+   "parameter_name": "Coliforms, Faecal : Confirmed",
+   "method_name": "Low",
+   "unit_name": "number per 100 millitres",
+   "rows": 5541
+  },
+  {
+   "parameter_name": "Coliforms, Total : Confirmed : MF",
+   "method_name": "Low",
+   "unit_name": "number per 100 millitres",
+   "rows": 4891
+  },
+  {
+   "parameter_name": "Streptococci : Faecal : Confirmed : MF",
+   "method_name": "Low",
+   "unit_name": "number per 100 millitres",
+   "rows": 4547
+  },
+  {
+   "parameter_name": "Escherichia coli : Confirmed : MF",
+   "method_name": "Low",
+   "unit_name": "number per 100 millitres",
+   "rows": 945
+  },
+  {
+   "parameter_name": "Escherichia coli : Presumptive : MF",
+   "method_name": "Low",
+   "unit_name": "number per 100 millitres",
+   "rows": 945
+  },
+  {
+   "parameter_name": "Coliforms, Faecal : Confirmed",
+   "method_name": "Externally Supplied Data",
+   "unit_name": "number per 100 millitres",
+   "rows": 507
+  },
+  {
+   "parameter_name": "Enterococci: Intestinal: Presumptive: MF",
+   "method_name": "Externally Supplied Data",
+   "unit_name": "colony forming unit per 100 millilitres",
+   "rows": 384
+  },
+  {
+   "parameter_name": "Coliforms, Faecal : Confirmed : MPN : Wet Wt",
+   "method_name": "Unknown method",
+   "unit_name": "number per 100 grams",
+   "rows": 254
+  },
+  {
+   "parameter_name": "Coliforms, Faecal : Confirmed : MPN : Wet Wt",
+   "method_name": "Low",
+   "unit_name": "number per 100 grams",
+   "rows": 117
+  },
+  {
+   "parameter_name": "Streptococci : Faecal : Presumptive : MF",
+   "method_name": "Unknown method",
+   "unit_name": "number per 100 millitres",
+   "rows": 3
+  },
+  {
+   "parameter_name": "Coliforms, Total : Presumptive : MF",
+   "method_name": "Unknown method",
+   "unit_name": "number per 100 millitres",
+   "rows": 3
+  },
+  {
+   "parameter_name": "Coliforms, Faecal : Presumptive : MF",
+   "method_name": "Unknown method",
+   "unit_name": "number per 100 millitres",
+   "rows": 3
+  },
+  {
+   "parameter_name": "Streptococci : Faecal : Confirmed : MF",
+   "method_name": "Low Additional",
+   "unit_name": "number per 100 millitres",
+   "rows": 3
+  },
+  {
+   "parameter_name": "Enterococci: Intestinal: Confirmed: MF",
+   "method_name": "Externally Supplied Data",
+   "unit_name": "colony forming unit per 100 millilitres",
+   "rows": 1
+  },
+  {
+   "parameter_name": "Escherichia coli : Confirmed : MF",
+   "method_name": "Externally Supplied Data",
+   "unit_name": "number per 100 millitres",
+   "rows": 1
+  },
+  {
+   "parameter_name": "Streptococci : Faecal : Colony identification",
+   "method_name": "High",
+   "unit_name": "scalar",
+   "rows": 1
+  },
+  {
+   "parameter_name": "Escherichia coli : Presumptive : MF",
+   "method_name": "Externally Supplied Data",
+   "unit_name": "number per 100 millitres",
+   "rows": 1
+  }
+ ],
+ "parameter_years": {
+  "Coliforms, Faecal : Confirmed": [
+   2010,
+   2026
+  ],
+  "Coliforms, Faecal : Confirmed : MPN : Wet Wt": [
+   2010,
+   2013
+  ],
+  "Coliforms, Faecal : Presumptive : MF": [
+   2010,
+   2013
+  ],
+  "Coliforms, Total : Confirmed : MF": [
+   2010,
+   2013
+  ],
+  "Coliforms, Total : Presumptive : MF": [
+   2010,
+   2013
+  ],
+  "Enterococci: Intestinal: Confirmed: MF": [
+   2012,
+   2026
+  ],
+  "Enterococci: Intestinal: Presumptive: MF": [
+   2012,
+   2026
+  ],
+  "Escherichia coli : Confirmed : MF": [
+   2011,
+   2026
+  ],
+  "Escherichia coli : Presumptive : MF": [
+   2011,
+   2021
+  ],
+  "Streptococci : Faecal : Colony identification": [
+   2010,
+   2010
+  ],
+  "Streptococci : Faecal : Confirmed : MF": [
+   2010,
+   2012
+  ],
+  "Streptococci : Faecal : Presumptive : MF": [
+   2010,
+   2013
+  ]
+ },
+ "ecoli_parameters": {
+  "Escherichia coli : Confirmed : MF": 31987,
+  "Escherichia coli : Presumptive : MF": 946
+ },
+ "rows_without_station_type": 30674,
+ "screen": {
+  "ecoli_rows_2012_on": 31723,
+  "by_station_type": {
+   "(none)": 30674,
+   "SALINE WATER - DESIGNATED BATHING BEACHES": 588,
+   "FRESHWATER - UNSPECIFIED": 328,
+   "FRESHWATER - BATHING WATER": 100,
+   "FRESHWATER - LAKES/PONDS/RESERVOIRS": 26,
+   "SEWAGE DISCHARGES - FINAL/TREATED EFFLUENT - NOT WATER COMPANY": 3,
+   "FRESHWATER - NON CLASSIFIED RIVER POINTS": 2,
+   "SEWERAGE SYSTEM DISCHARGE": 1,
+   "MISCELLANEOUS DISCHARGES - SURFACE WATER": 1
+  },
+  "by_medium": {
+   "SEA WATER": 21235,
+   "RIVER / RUNNING SURFACE WATER": 8130,
+   "ANY WATER": 1399,
+   "ESTUARINE WATER": 492,
+   "POND / LAKE / RESERVOIR WATER": 258,
+   "SURFACE DRAINAGE": 123,
+   "ANY SEWAGE": 77,
+   "TRADE EFFLUENT - FRESHWATER RETURNED ABSTRACTED": 4,
+   "FINAL SEWAGE EFFLUENT": 3,
+   "GROUNDWATER": 1,
+   "UNCODED": 1
+  },
+  "lab_flagged": 15,
+  "not_fresh_river_type": 593,
+  "fresh_but_not_river_medium": 21605,
+  "discharge_by_name": 184,
+  "kept_rules_2_3": 9329
+ },
+ "stations": {
+  "river_water_points": 431,
+  "on_network": 277,
+  "rivers_20km_plus": 101,
+  "points_with_seen_rows": 16
+ },
+ "tiers": {
+  "system": {
+   "T1_any_point_15_rows": {
+    "groups": 40,
+    "points": 107,
+    "rows": 5626,
+    "unseen_rows": 5565,
+    "rows_2023_on": 977,
+    "followup_share": 0.687,
+    "may_sep_share": 0.927,
+    "median_gap_days": 9.0,
+    "median_rows_per_point": 38.0,
+    "groups_list": [
+     "W001 Brownslade Lake",
+     "W002 nan",
+     "W003 nan",
+     "W006 Nant y Ffynnon",
+     "W008 Ogmore River",
+     "W009 Cadoxton River",
+     "W010 nan",
+     "W013 Afon Daron",
+     "W014 Afon Dysynni",
+     "W015 River Clwyd",
+     "W016 Afon Dyffryn-gwyn",
+     "W017 Afon Tywi",
+     "W019 Afon Wygyr",
+     "W023 Rhydeg",
+     "W024 nan",
+     "W027 nan",
+     "W028 River Wye",
+     "W030 Hoffnant",
+     "W032 nan",
+     "W033 nan",
+     "W034 Afon Alun",
+     "W035 nan",
+     "W037 Ford's Lake",
+     "W040 Nant y Groes",
+     "W041 Eastern Cleddau",
+     "W042 Afon Wyre",
+     "W044 Nant Talwg",
+     "W046 Brandy Brook",
+     "W048 nan",
+     "W049 nan",
+     "W050 nan",
+     "W051 Nant Hawen",
+     "W053 Afon Saith",
+     "W054 Nant Howni",
+     "W055 Nant Gilwen",
+     "W056 Afon Llwchwr",
+     "W057 nan",
+     "W059 Bathesland Water",
+     "W060 Afon Col-huw",
+     "W061 Afon Clarach"
+    ]
+   },
+   "T2_river_point_15_rows": {
+    "groups": 12,
+    "points": 44,
+    "rows": 1784,
+    "unseen_rows": 1723,
+    "rows_2023_on": 602,
+    "followup_share": 0.577,
+    "may_sep_share": 0.862,
+    "median_gap_days": 9.25,
+    "median_rows_per_point": 29.0,
+    "groups_list": [
+     "W008 Ogmore River",
+     "W009 Cadoxton River",
+     "W014 Afon Dysynni",
+     "W015 River Clwyd",
+     "W017 Afon Tywi",
+     "W019 Afon Wygyr",
+     "W028 River Wye",
+     "W034 Afon Alun",
+     "W041 Eastern Cleddau",
+     "W042 Afon Wyre",
+     "W046 Brandy Brook",
+     "W061 Afon Clarach"
+    ]
+   },
+   "T3_T2_unseen_not_shared": {
+    "groups": 10,
+    "points": 36,
+    "rows": 1604,
+    "unseen_rows": 1604,
+    "rows_2023_on": 482,
+    "followup_share": 0.584,
+    "may_sep_share": 0.865,
+    "median_gap_days": 9.0,
+    "median_rows_per_point": 33.0,
+    "groups_list": [
+     "W008 Ogmore River",
+     "W009 Cadoxton River",
+     "W014 Afon Dysynni",
+     "W015 River Clwyd",
+     "W017 Afon Tywi",
+     "W019 Afon Wygyr",
+     "W041 Eastern Cleddau",
+     "W042 Afon Wyre",
+     "W046 Brandy Brook",
+     "W061 Afon Clarach"
+    ]
+   },
+   "T4_T3_with_15_rows_2023_on": {
+    "groups": 3,
+    "points": 12,
+    "rows": 657,
+    "unseen_rows": 657,
+    "rows_2023_on": 481,
+    "followup_share": 0.294,
+    "may_sep_share": 0.86,
+    "median_gap_days": 11.0,
+    "median_rows_per_point": 38.0,
+    "groups_list": [
+     "W008 Ogmore River",
+     "W009 Cadoxton River",
+     "W019 Afon Wygyr"
+    ]
+   },
+   "groups_shared_with_england": [
+    {
+     "main_river": "River Wye",
+     "points": 10,
+     "rows": 163
+    },
+    {
+     "main_river": "Afon Alun",
+     "points": 8,
+     "rows": 127
+    }
+   ]
+  },
+  "basin_label": {
+   "T1_any_point_15_rows": {
+    "groups": 49,
+    "points": 107,
+    "rows": 5626,
+    "unseen_rows": 5565,
+    "rows_2023_on": 977,
+    "followup_share": 0.687,
+    "may_sep_share": 0.927,
+    "median_gap_days": 9.0,
+    "median_rows_per_point": 38.0,
+    "groups_list": [
+     "B001 Brownslade Lake",
+     "B002 nan",
+     "B003 nan",
+     "B006 Afon Wyre",
+     "B008 Nant y Ffynnon",
+     "B009 nan",
+     "B010 Hoffnant",
+     "B011 nan",
+     "B012 Ford's Lake",
+     "B013 Afon Daron",
+     "B014 River Clwyd",
+     "B018 Afon Dyffryn-gwyn",
+     "B020 Ogmore River",
+     "B022 Afon Dulais",
+     "B026 Afon Tywi",
+     "B027 nan",
+     "B032 Rhydeg",
+     "B034 nan",
+     "B040 Afon Dysynni",
+     "B041 Afon Lliedi",
+     "B042 nan",
+     "B043 The Cut",
+     "B044 nan",
+     "B047 Afon Cywyn",
+     "B052 Afon Cynin",
+     "B053 Nant y Groes",
+     "B056 Nant Talwg",
+     "B057 River Wye",
+     "B058 Afon Saith",
+     "B059 River Clwyd",
+     "B061 Brandy Brook",
+     "B065 nan",
+     "B068 nan",
+     "B071 nan",
+     "B072 Nant Hawen",
+     "B073 Nant Gilwen",
+     "B074 Afon Wygyr",
+     "B075 nan",
+     "B076 Bathesland Water",
+     "B077 Nant Howni",
+     "B078 Cadoxton River",
+     "B079 Gwendraeth Fawr",
+     "B080 Afon Gele",
+     "B082 Afon Alun",
+     "B084 River Taf",
+     "B085 Western Cleddau",
+     "B087 Afon Col-huw",
+     "B088 Afon Clarach",
+     "B089 Afon Gwili"
+    ]
+   },
+   "T2_river_point_15_rows": {
+    "groups": 17,
+    "points": 44,
+    "rows": 1784,
+    "unseen_rows": 1723,
+    "rows_2023_on": 602,
+    "followup_share": 0.577,
+    "may_sep_share": 0.862,
+    "median_gap_days": 9.25,
+    "median_rows_per_point": 29.0,
+    "groups_list": [
+     "B006 Afon Wyre",
+     "B020 Ogmore River",
+     "B026 Afon Tywi",
+     "B040 Afon Dysynni",
+     "B047 Afon Cywyn",
+     "B052 Afon Cynin",
+     "B057 River Wye",
+     "B059 River Clwyd",
+     "B061 Brandy Brook",
+     "B074 Afon Wygyr",
+     "B078 Cadoxton River",
+     "B079 Gwendraeth Fawr",
+     "B080 Afon Gele",
+     "B082 Afon Alun",
+     "B085 Western Cleddau",
+     "B088 Afon Clarach",
+     "B089 Afon Gwili"
+    ]
+   },
+   "T3_T2_unseen_not_shared": {
+    "groups": 15,
+    "points": 36,
+    "rows": 1604,
+    "unseen_rows": 1604,
+    "rows_2023_on": 482,
+    "followup_share": 0.584,
+    "may_sep_share": 0.865,
+    "median_gap_days": 9.0,
+    "median_rows_per_point": 33.0,
+    "groups_list": [
+     "B006 Afon Wyre",
+     "B020 Ogmore River",
+     "B026 Afon Tywi",
+     "B040 Afon Dysynni",
+     "B047 Afon Cywyn",
+     "B052 Afon Cynin",
+     "B059 River Clwyd",
+     "B061 Brandy Brook",
+     "B074 Afon Wygyr",
+     "B078 Cadoxton River",
+     "B079 Gwendraeth Fawr",
+     "B080 Afon Gele",
+     "B085 Western Cleddau",
+     "B088 Afon Clarach",
+     "B089 Afon Gwili"
+    ]
+   },
+   "T4_T3_with_15_rows_2023_on": {
+    "groups": 3,
+    "points": 12,
+    "rows": 657,
+    "unseen_rows": 657,
+    "rows_2023_on": 481,
+    "followup_share": 0.294,
+    "may_sep_share": 0.86,
+    "median_gap_days": 11.0,
+    "median_rows_per_point": 38.0,
+    "groups_list": [
+     "B020 Ogmore River",
+     "B074 Afon Wygyr",
+     "B078 Cadoxton River"
+    ]
+   },
+   "groups_shared_with_england": [
+    {
+     "main_river": "Afon Alun",
+     "points": 8,
+     "rows": 127
+    }
+   ]
+  }
+ },
+ "river_rows_by_year": {
+  "2012": {
+   "rows": 1958,
+   "points": 252
+  },
+  "2013": {
+   "rows": 1121,
+   "points": 136
+  },
+  "2014": {
+   "rows": 1017,
+   "points": 61
+  },
+  "2015": {
+   "rows": 782,
+   "points": 51
+  },
+  "2016": {
+   "rows": 615,
+   "points": 63
+  },
+  "2017": {
+   "rows": 574,
+   "points": 75
+  },
+  "2018": {
+   "rows": 667,
+   "points": 84
+  },
+  "2019": {
+   "rows": 861,
+   "points": 72
+  },
+  "2020": {
+   "rows": 1,
+   "points": 1
+  },
+  "2021": {
+   "rows": 71,
+   "points": 12
+  },
+  "2022": {
+   "rows": 200,
+   "points": 20
+  },
+  "2023": {
+   "rows": 327,
+   "points": 29
+  },
+  "2024": {
+   "rows": 189,
+   "points": 27
+  },
+  "2025": {
+   "rows": 604,
+   "points": 41
+  },
+  "2026": {
+   "rows": 342,
+   "points": 30
+  }
+ },
+ "river_rows_by_month": {
+  "1": 392,
+  "2": 266,
+  "3": 87,
+  "4": 88,
+  "5": 1495,
+  "6": 1747,
+  "7": 1843,
+  "8": 1713,
+  "9": 1406,
+  "10": 139,
+  "11": 80,
+  "12": 73
+ },
+ "reasons": {
+  "STATUTORY FAILURES (FOLLOW UPS AT NON-DESIGNATED POINTS)": 5949,
+  "PLANNED INVESTIGATION (LOCAL MONITORING)": 2539,
+  "STATUTORY FAILURES (FOLLOW UPS AT DESIGNATED POINTS)": 579,
+  "ENVIRONMENTAL MONITORING STATUTORY (EU DIRECTIVES)": 162,
+  "UNSPECIFIED AT TIME OF WIMS LOAD": 77,
+  "PLANNED INVESTIGATION (NATIONAL AGENCY POLICY)": 23
+ },
+ "methods": {
+  "Low Additional": 6955,
+  "Saline": 1721,
+  "Low": 653
+ },
+ "units": {
+  "number per 100 millitres": 9329
+ },
+ "signs": {
+  "---": 9052,
+  "<": 201,
+  ">": 76
+ },
+ "limits": {
+  "<": {
+   "10": 193,
+   "54": 1,
+   "109": 1,
+   "153": 1,
+   "260": 1,
+   "340": 1,
+   "520": 1,
+   "1000": 1,
+   "10000": 1
+  },
+  ">": {
+   "10000": 12,
+   "70000": 1,
+   "100000": 62,
+   "1e+07": 1
+  }
+ },
+ "overflows": {
+  "return_overflows": 2730,
+  "emergency_left_out": 150,
+  "position_doubt_left_out": 23,
+  "snapped": 2469,
+  "english_rows_added": 0
+ },
+ "english_outlets_file": "docs/nrw-wqa-audit/english_outlets.csv"
+}
