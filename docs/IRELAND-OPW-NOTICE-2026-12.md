@@ -2,7 +2,7 @@
 
 Written 15 December 2026, after Ethan's message of the same day: "Prepare the notification and integration using
 the documented pre-generated endpoints. Establish the correct server and IP information before sending." **Not
-sent.** Ethan sends it, from his own address. Until then `DIPCAST_OPW_LEVELS` stays unset and `scripts/opw_levels.py`
+sent at the time of writing.** Sent 15 December 2026 at 19:39, from hello@swimsignal.co.uk to waterlevel@opw.ie (see "After it is sent"). Until Ethan says otherwise, `DIPCAST_OPW_LEVELS` stays unset and `scripts/opw_levels.py`
 makes no request (a test checks this).
 
 ## What OPW asks for
@@ -76,7 +76,8 @@ Subject: Automated access to waterlevel.ie: SwimSignal, a free swimming website
 
 ## After it is sent
 
-1. Record the date sent here, and any answer.
+1. Record the date sent here, and any answer. **Sent 15 Dec 2026, 19:39, from hello@swimsignal.co.uk to
+   waterlevel@opw.ie. No answer yet.** The reader stays off until Ethan says to switch it on.
 2. Set `DIPCAST_OPW_LEVELS=1` in `site.yml` only when a page uses the reader. Today no page does: see above.
 3. If OPW allows Hydro-Data, compute a usual range as `fetch_sepa_levels.usual_range` does (5th to 95th percentile of
    five years of daily means), and only then propose a "Lake level" or "River level" row for Irish pages, recorded in
