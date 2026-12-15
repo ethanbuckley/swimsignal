@@ -153,6 +153,24 @@ level; each gauge's figures.
 
 The read is run once. `scripts/river_level_ahead/model.py score` refuses a second read.
 
+## The freeze, 15 December 2026, before the read
+
+Added in a second commit, pushed before any held-out row was scored. The fetches ran as sized: EA Hydrology 271
+requests (270 gauge-years and one connection retry), 1,607 MB; Open-Meteo previous-runs 245 answered requests,
+weight 2,428 (32 connection resets retried, no 429), 72 MB. The 253 shared rain-cache files read and the two C3 files
+have the same SHA-256 after the runs as before. All 45 gauges have rows.
+
+**Tuning, development evidence (seen rows, blocked by time):** 60,214 scorable development rows (about 15,050 a lead).
+The chosen setting, learning rate 0.05, 15 leaves, 200 trees, had a mean error of 0.099, 0.121, 0.139 and 0.152 m at
+leads 1 to 4, against persistence's 0.127, 0.165, 0.186 and 0.201 m (ratios 0.78, 0.73, 0.74, 0.76) and
+climatology's about 0.19 m. Every setting tried is in `docs/river-level-ahead/tune_dev.json`. These figures are on
+the rows the setting was chosen from; they confirm nothing.
+
+**Frozen:** `docs/river-level-ahead/frozen_models.pkl`, SHA-256 `8c8a1f535ee8f4ad595bf623844214a289b90b8f4d9c00bab20138f75d23babf`;
+`scripts/river_level_ahead/model.py` SHA-256 `2d0c5cc3a925036f4c4d4eea43390a5e71fcd787915d5a100550d9b920b3819f`;
+scikit-learn 1.9.1. `docs/river-level-ahead/frozen.json` holds the rest. The score step refuses to run if either
+hash differs.
+
 ---
 
 ## Result

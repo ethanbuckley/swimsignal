@@ -93,7 +93,11 @@ def fetch_ea(out: Path, max_requests: int, max_mb: float) -> None:
                 else:
                     print(f"gave up {g.gauge} {y}", file=sys.stderr)
                     continue
-                df = pd.read_csv(io.StringIO(r.text), usecols=["dateTime", "value", "quality"], dtype={"quality": str})
+                if r.text.strip():
+                    df = pd.read_csv(io.StringIO(r.text), usecols=["dateTime", "value", "quality"], dtype={"quality": str})
+                else:   # no readings that year (a gauge opened later or closed): an empty file, so it is not asked again
+                    df = pd.DataFrame({"dateTime": pd.Series(dtype=str), "value": pd.Series(dtype=float),
+                                       "quality": pd.Series(dtype=str)})
                 df["time"] = pd.to_datetime(df["dateTime"], utc=True)
                 df[["time", "value", "quality"]].to_parquet(dest, index=False)
                 print(f"{g.gauge} {y}: {len(df)} rows, {len(r.content) / 1e6:.1f} MB (total {n} req, {mb:.0f} MB)",

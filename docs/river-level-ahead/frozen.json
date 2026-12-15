@@ -1,0 +1,118 @@
+{
+ "project": "RIVER-LEVEL-AHEAD",
+ "frozen_at": "2026-12-15T00:56:14+00:00",
+ "params": {
+  "learning_rate": 0.05,
+  "max_leaf_nodes": 15,
+  "max_iter": 200,
+  "min_samples_leaf": 40
+ },
+ "loss": "absolute_error",
+ "seed": 20261215,
+ "features": {
+  "1": [
+   "now_idx",
+   "d24_idx",
+   "d72_idx",
+   "yday_idx",
+   "anom_idx",
+   "clim_gap_idx",
+   "r_past1",
+   "r_past3",
+   "r_past7",
+   "doy_sin",
+   "doy_cos",
+   "range_m",
+   "f_d0",
+   "f_d1"
+  ],
+  "2": [
+   "now_idx",
+   "d24_idx",
+   "d72_idx",
+   "yday_idx",
+   "anom_idx",
+   "clim_gap_idx",
+   "r_past1",
+   "r_past3",
+   "r_past7",
+   "doy_sin",
+   "doy_cos",
+   "range_m",
+   "f_d0",
+   "f_d1",
+   "f_d2"
+  ],
+  "3": [
+   "now_idx",
+   "d24_idx",
+   "d72_idx",
+   "yday_idx",
+   "anom_idx",
+   "clim_gap_idx",
+   "r_past1",
+   "r_past3",
+   "r_past7",
+   "doy_sin",
+   "doy_cos",
+   "range_m",
+   "f_d0",
+   "f_d1",
+   "f_d2",
+   "f_d3"
+  ],
+  "4": [
+   "now_idx",
+   "d24_idx",
+   "d72_idx",
+   "yday_idx",
+   "anom_idx",
+   "clim_gap_idx",
+   "r_past1",
+   "r_past3",
+   "r_past7",
+   "doy_sin",
+   "doy_cos",
+   "range_m",
+   "f_d0",
+   "f_d1",
+   "f_d2",
+   "f_d3",
+   "f_d4"
+  ]
+ },
+ "dev_issue_days": [
+  "2024-02-05",
+  "2025-01-27"
+ ],
+ "held_issue_days": [
+  "2025-02-01",
+  "2026-11-26"
+ ],
+ "dev_rows_per_lead": 15053,
+ "sklearn": "1.9.1",
+ "numpy": "2.5.5",
+ "pandas": "3.1.1",
+ "models_sha256": "8c8a1f535ee8f4ad595bf623844214a289b90b8f4d9c00bab20138f75d23babf",
+ "model_script_sha256": "2d0c5cc3a925036f4c4d4eea43390a5e71fcd787915d5a100550d9b920b3819f",
+ "fetch_script_sha256": "92d74c04726961dd9d56aef20e2148f28c8ae1590c32c545fc3c01dbadf45fd5",
+ "constants": {
+  "ISSUE_HOUR": 6,
+  "READING_LAG_H": 1,
+  "NOW_MAX_AGE_H": 24,
+  "MIN_READINGS_DAY": 80,
+  "MIN_RAIN_HOURS": 20,
+  "CLIM": [
+   "2021-01-01",
+   "2025-01-31",
+   15,
+   60
+  ],
+  "BANDS": [
+   0.15,
+   0.6,
+   1.0
+  ],
+  "BOOT": 2000
+ }
+}
