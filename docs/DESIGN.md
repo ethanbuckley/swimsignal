@@ -8292,3 +8292,42 @@ Waterhead); and on the same copy moved back to 19 July with the real read of 19 
 page's other figures are December's). The fold opens; no script errors in the browser pane. Node tests
 (`site_lake_satview.test.cjs`) and the build's (`test_lake_satview.py`). Phone Lighthouse: LCP equal to main (results
 in the record). **Not checked:** a full build with the switch on, Safari, an iPhone by eye, a screen reader.
+
+## Today's rain against usual on an English beach's page, October to April (15 December 2026)
+
+Step 9 of [AMBITION-APP-2026-12](AMBITION-APP-2026-12.md). Built behind `DIPCAST_BEACH_WINTER_WORD`, off; nothing here
+shows until Ethan switches it on. Record: [BEACH-WINTER-STATEMENT-2026-12](BEACH-WINTER-STATEMENT-2026-12.md), read
+once on 15 December 2026, both conditions passed. Code: `src/dipcast/beach_winter_word.py`,
+`water_tiles.winter_word_tile`. Screenshots at 375 px: [face](beach-winter/word-december.jpg),
+[sheet](beach-winter/word-december-sheet.jpg).
+
+- **The summer word's tile, name and place** (**already decided**: "Today's rain against usual on an English beach's
+  page", 14 December): "Rain against usual", after Rain and before "Rain at the nearest gauge", leading with "More
+  rain than usual", "About the usual rain" or "Less rain than usual". That entry said "winter is step 9"; this is it.
+  The two words never show together: the summer one is May to September, this one October to April, and a test holds
+  the months apart. A swimmer meets one tile name all year.
+- **Its figure is the Rain tile's own** (**new**). The summer word rests on a gauge; the winter test used the rain at
+  the beach's grid square, which the Rain tile already shows. So the face says "In the 2 days to midday today,
+  against October to April here.", and the sheet gives that figure, the square's two cut-points in mm and where each
+  comes from (**already decided**, the window's words: "The rain's window said one way", 12 December).
+- **Its own tile, not a second line in the Rain tile** (**new**; the alternative is Ethan's to choose). A tile is a
+  name, one figure and one line (**already decided**: "Every tile leads with a figure", 9 December); a word under the
+  Rain tile's figure would be a second line. Moving it into the Rain tile is a small change if Ethan prefers fewer
+  tiles.
+- **No level, no colour, no chance** (**already decided**: the summer word, the river rain word's "This is not a
+  level", 25 November). The read found "about" and "less" days read alike, so the word is an order only. Its note
+  gives the past shares over 500 (25 in 100 after more rain than usual, 3 in 100 after usual or less), as the summer
+  note does, says most of those samples were investigations, and that it is rain, not a test of the water. "Safe" and
+  "clean" are not used; a test refuses level words in the tile.
+- **Today only, gone at midnight** (**already decided**, the summer word's script). The test was on the rain before
+  each sample; the build holds today's figure only.
+- **No word without the beach's own square, and nothing in its place** (**new**). Where the Rain tile took a
+  neighbouring square's rain ("4 km away"), the cut-points would be another square's, so there is no word. The Rain
+  tile already says where its figure is from.
+- **Coast and estuary waters, England only** (**new**, from the test's population: sea-water points, two of the ten
+  were estuaries, all English). Welsh, Scottish and Irish beaches keep the Rain tile alone.
+- **Reverses nothing.**
+
+**Checked:** the tile's tests, and the live Cullercoats page of 15 December with the tile added and the site's
+stylesheet, at 375 px, face and sheet. **Not checked:** a full local build with the switch on, and the live site,
+which has it off.

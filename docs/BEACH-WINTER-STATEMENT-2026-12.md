@@ -159,3 +159,103 @@ sessions).
 ---
 
 *Results go below this line.*
+
+## Result, read once on 15 December 2026
+
+Read at 00:05:53 UTC by `beach_read.py read` at commit `c8cdff73` (main, with this statement, the script and the
+cut-points as #968 merged them), logged in [`docs/beach-winter/reads.jsonl`](beach-winter/reads.jsonl); the full
+output is [`result.json`](beach-winter/result.json). Rows SHA-256 `68581075…`.
+
+Before the read, from every column except the result: 264 rows at the ten beaches, as above, and the cut-points remade
+from rain equal to the frozen file (`97650a3a…`). So no amendment was needed. No request was sent: the 150 rain files
+were clones of files already on disk, byte for byte. The sealed pages and the rain files have the same fingerprints
+before and after ([`shared_inputs_fingerprint.txt`](beach-winter/shared_inputs_fingerprint.txt)). No lake row's result
+was read: the loader reads every column except the result, and results were read for the chosen rows' ids only.
+
+All 264 rows were scored: every result parsed, every sample time placed, every rain window full, every beach with a word.
+
+**Outcome: both pass.**
+
+| Condition | Beaches | Result (95% interval) | Bar | Verdict |
+|---|---|---|---|---|
+| 1. Raw order | 10 | 0.401 (0.282 to 0.514) | above 0.15 | pass |
+| 2. Order with each beach's month means taken off | 7 | 0.504 (0.304 to 0.655) | above 0.15 | pass |
+
+Reported, deciding nothing:
+
+- **Rain as a number** orders the days more strongly than the word: raw 0.481 (0.343 to 0.601), month removed 0.580
+  (0.444 to 0.705). The word less the number, month removed: −0.077 (−0.145 to −0.025). Three words keep less of the
+  order than the rain itself.
+- **Level by word:**
+
+  | Word | Days | Over 500 | Over 1,000 | Median E. coli per 100 ml |
+  |---|---|---|---|---|
+  | More rain than usual | 115 | 25.2% | 14.8% | 160 |
+  | About usual | 87 | 3.4% | 2.3% | 18 |
+  | Less rain than usual | 62 | 3.2% | 0% | 18 |
+
+  "About" and "less" read alike; "more" stands apart.
+- **The sampled days were wetter than a third each:** "more" on 115 of 264 days (44%), from 32% of a beach's days
+  (Cullercoats) to 73% (Seaton, Cornwall). Planned investigations may follow rain (inferred, not shown).
+- **Each beach's own correlation**, all ten above zero: Lyme Regis 0.620, Exmouth 0.615, Porthluney 0.592, Fistral
+  North 0.535, East Looe 0.436, Summerleaze 0.393, Cullercoats 0.336, Seaton (Cornwall) 0.315, Firestone Bay 0.137,
+  Woolacombe Village 0.029.
+- **Cullercoats left out:** raw 0.408, month removed 0.541.
+- **Purpose and region cannot be told apart here.** All 75 Cullercoats rows are national investigations or
+  statutory samples (0.336); all 189 South West rows are local investigations (0.408 over nine beaches).
+- **By month group:** October and November 0.456 (3 beaches with 15 or more rows); December to February 0.445 (1
+  beach); March and April −0.159 (1 beach). The two later groups rest on one beach each.
+
+### What this supports
+
+Established, on these rows:
+
+- The word put each beach's winter sample days in order, raw and with the beach's month means taken off. Both
+  intervals lie wholly above 0.15, and every beach's own correlation is above zero.
+- This is confirmation of the kind stated above: no model here had used these rows, the word and its cut-points come
+  from rain alone, and the rows were read once.
+
+Not shown:
+
+- That it holds at beaches unlike these. Nine of the ten are in the South West, and most rows are investigations,
+  which the EA starts for a reason. The interval resamples whole beaches and does not reflect weather the South West
+  beaches share, so it may be too narrow (stated before the read).
+- That it holds in March and April: that group rests on one beach, which went the other way.
+- Anything about a level. "About" and "less" days read alike here, so the word is an order, not a scale.
+
+A pass supports a word about rain at a beach. It does not support a level, a chance, a colour or "safe".
+
+### What follows, as fixed above
+
+**Built in the same PR as this read, switched off** (`DIPCAST_BEACH_WINTER_WORD`, unset = off). Code:
+`src/dipcast/beach_winter_word.py`, `water_tiles.winter_word_tile`; design record in DESIGN, "Today's rain against
+usual on an English beach's page, October to April" (15 December 2026).
+
+- **What a swimmer would see**, from October to April on an English beach's page: the tile "Rain against usual", in
+  the summer word's place after Rain, leading with "More rain than usual", "About the usual rain" or "Less rain than
+  usual", then "In the 2 days to midday today, against October to April here." Screenshots at 375 px, the live
+  Cullercoats page of 15 December with the tile added (the site itself has it off): [the face](beach-winter/word-december.jpg),
+  [the sheet](beach-winter/word-december-sheet.jpg).
+- **Its figure** is the Rain tile's own: the forecast service's rain in the 2 days to midday today at the beach's 0.1
+  degree square (`rain_now`). No word when that figure came from a neighbouring square, when it is not today's, or
+  away from coast and estuary waters. It sets no level, colour or alert, and nothing is logged.
+- **Cut-points for every English beach page**, made the same way from their own squares:
+  `data/processed/beach_winter_rain_usual.v1.json` (`df570489…`, frozen in the module), by
+  `scripts/beach_winter/cuts_all.py` with the read's own `cutpoints` function. 192 squares cover the 426 beaches of
+  the English directory, each with 3,061 October to April days; all have a word (lower 0.4 to 2.2 mm, upper 4.1 to
+  11.8 mm). The ten squares the read froze come out identical. 32 squares of inland waters have no rain file and no
+  cut-points; the word never shows there.
+- **A known difference, measured on rain alone** ([`source_check.json`](beach-winter/source_check.json),
+  `scripts/beach_winter/source_check.py`): the cut-points are ERA5-Land's and today's figure is the forecast service's.
+  At the 27 inland squares whose winter forecast archive was already on disk (RIVER-WINTER-DAYS, lead 0, 2024 and
+  2025), on 9,673 square-days the two gave the same word on 78.4% and opposite words on 0.3%. "More" came out alike
+  (29.5% forecast, 29.1% ERA5-Land). The forecast service said "less" more often (44.6% against 37.3%), mostly on days
+  ERA5-Land called about usual: light rain. Inland squares, not coastal: the coastal forecast archive on disk covers
+  May to September only.
+
+**Ethan decides on the switch.** Switching it on needs `DIPCAST_BEACH_WINTER_WORD: ${{ vars.DIPCAST_BEACH_WINTER_WORD }}`
+in `.github/workflows/site.yml`'s build step and the repository variable set to `1`.
+
+**The check, unchanged:** the same frozen word, scored once on this winter's rows (1 October 2026 to 30 April 2027)
+at beaches with 10 or more sample days, after the archive publishes April 2027; read by 30 June 2027 (owner: research
+sessions). It runs whether or not the word is switched on, and is monitoring if it is.
