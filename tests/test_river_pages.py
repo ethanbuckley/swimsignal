@@ -1,4 +1,6 @@
 """River pages (src/dipcast/river_pages.py): the parts that need no river network."""
+import re
+
 import pandas as pd
 import pytest
 
@@ -204,3 +206,113 @@ def test_a_new_spill_still_on_its_stream_is_said_after_the_older_water():
     ws = rp.spill_water([j], stem(), NOW, v_ms=0.2)
     assert rp.water_said(ws, stem()) == ("Its water may now be 17 km to 18 km down the river (model estimate). "
                                          "Water from its latest spill may reach the river in about 6 hours.")
+
+# --------------------------------------------------------------------------- a listed place's days, said as the app says them
+
+def test_a_place_day_says_its_level_with_its_noun():
+    assert [rp.day_word(lv) for lv in ("low", "moderate", "high", "very high")] == \
+        ["Low risk", "Moderate risk", "High risk", "Very high risk"]
+
+
+def test_a_place_with_no_overflow_upstream_is_said_in_teal_never_no_level():
+    assert rp.day_word("no overflows") == "No overflow upstream"
+    assert rp.day_bar("no overflows") == rp.NO_OVERFLOW_COLOUR
+    assert rp.word_colour("no overflows") == rp.NO_OVERFLOW_WORD
+    assert rp.day_word(None) == "No level" and rp.day_bar(None) == "#c9d2d6"   # no forecast at all stays grey
+
+
+def test_places_on_the_river_carry_risk_and_the_teal_words():
+    s = stem(into="River Ouse", end_kind="meets")
+    places = [dict(id="a", name="Here", km=10.0, level="high", days=[dict(day="Tue", level="high"), dict(day="Wed", level="very high")]),
+              dict(id="b", name="There", km=20.0, level="no overflows", days=[dict(day="Tue", level="no overflows")])]
+    h = rp.page(s, [], [], places, [], NOW, set())
+    cells = re.findall(r'<span class="dw"[^>]*>([^<]*)</span>', h)
+    assert cells == ["High risk", "Very high risk", "No overflow upstream"]
+    assert ">No level" not in h
+    assert "No monitored overflow found upstream" in h   # the drawing's label for There
+
+def _boxes(svg):
+    """Each text's (y top, y bottom, x start) on a narrow drawing, every text there being anchored at its start."""
+    import re as _re
+    return [(float(y) - 12, float(y) + 3, float(x), t) for x, y, t in _re.findall(r'<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)</text>', svg)]
+
+
+def test_no_label_is_put_over_the_end_of_the_river():
+    # The Wharfe's foot on 15 Dec 2026: two overflows that spilled, 0.2 km and 0 km above where it meets the Ouse.
+    s = stem(length_km=122.0, into="River Ouse", end_kind="meets")
+    h = lambda n: NOW - pd.Timedelta(hours=n)
+    js = [rp.Join(f"T{i}", km, 0.0, None, dict(has_live=True, data_state="live", status=0, latest_event_start=h(20),
+                                                latest_event_end=h(19), site_name=nm, company="Yorkshire Water"))
+          for i, (km, nm) in enumerate([(121.8, "TRAFALGAR STREET/CSO"), (122.0, "KIRK HAMMERTON/STW")])]
+    rp.mark_recent(js, NOW)
+    for narrow in (True, False):
+        svg = rp.river_line_svg(s, js, [], [], [], NOW, narrow=narrow)
+        end = next(b for b in _boxes(svg) if b[3].startswith("Meets the River Ouse"))
+        others = [b for b in _boxes(svg) if b[3] != end[3] and b[2] >= end[2] - 1]   # texts on the end's side of the line
+        assert all(b[1] + 1 <= end[0] or b[0] - 1 >= end[1] for b in others), (narrow, end, others)
+
+
+def _tap_places():
+    days = [dict(date=f"2026-12-{15 + i}", day=d, level=lv)
+            for i, (d, lv) in enumerate(zip(["Tue", "Wed", "Thu", "Fri", "Sat"], ["high", "very high", "moderate", "high", "low"]))]
+    return [dict(id=f"p{i}", name=n, km=km, level="high", days=days)
+            for i, (n, km) in enumerate([("Linton Falls, Grassington", 26.0), ("Burnsall", 31.0), ("Appletreewick", 34.0)])]
+
+
+def test_every_place_link_on_the_drawings_has_a_tap_sized_hit_area():
+    # The names alone were 14-16 px tall at 320-375 px. Each link now holds an unpainted rect the size of the label's slot;
+    # a narrow drawing is shown at about 0.77 at 320 px, so 32 units is about 25 px.
+    s = stem(length_km=122.0, into="River Ouse", end_kind="meets")
+    places = _tap_places()
+    for narrow in (True, False):
+        svg = rp.river_line_svg(s, [], [], places, [], NOW, narrow=narrow)
+        links = re.findall(r'<a href="spot/[^"]+/">(.*?)</a>', svg)
+        assert len(links) == 3
+        spans = []
+        for inner in links:
+            m = re.match(r'<rect x="[\d.]+" y="([\d.-]+)" width="[\d.]+" height="([\d.]+)" class="hit"/><text', inner)
+            assert m, inner
+            y0, h = float(m[1]), float(m[2])
+            assert h >= 32
+            spans.append((y0, y0 + h))
+        spans.sort()
+        assert all(a[1] <= b[0] + 1e-9 for a, b in zip(spans, spans[1:])), spans   # no hit area covers another label
+    dates = [d["date"] for d in places[0]["days"]]
+    rows = [dict(from_km=k, to_km=k + 20, days=["low", "moderate", "high", "high", "low"], dates=dates) for k in range(0, 122, 20)]
+    for narrow in (True, False):
+        svg = rp.along_svg(s, rows, places, narrow=narrow)
+        H = float(re.search(r'viewBox="0 0 [\d.]+ ([\d.]+)"', svg)[1])
+        hits = re.findall(r'<a href="spot/[^"]+/"><rect x="[\d.-]+" y="([\d.]+)" width="[\d.]+" height="([\d.]+)" class="hit"/>', svg)
+        assert hits and len(hits) == svg.count('<a href="spot/')
+        assert all(float(h) >= 32 and float(y) + float(h) <= H for y, h in hits), (hits, H)
+    assert ".rl .hit, .fa .hit { fill:none; pointer-events:all; }" in rp.RIVER_CSS
+
+
+def test_day_words_keep_risk_and_fit_their_cells_under_360_px():
+    # At 320 px five columns were 50 px and "Moderate" is 57 px at 13 px, so "Moderate risk" ran into the next day.
+    # Under 360 px the days go in rows of three; the word itself is never shortened.
+    css = rp.RIVER_CSS
+    m = re.search(r"@media \(max-width: (\d+)px\) \{ \.days \{ grid-template-columns:repeat\((\d), minmax\(0, 1fr\)\);", css)
+    assert m and int(m[1]) >= 359 and int(m[2]) == 3
+    html = rp.page(stem(length_km=122.0, into="River Ouse", end_kind="meets"), [], [], _tap_places(), [], NOW, set())
+    assert "Moderate risk</span>" in html
+    assert ">Moderate</span>" not in html
+
+
+def test_a_long_place_name_wraps_inside_the_drawing_and_keeps_every_word():
+    # "River Wharfe, Bolton Abbey (Cavendish Pavilion)" ran about 40 px past a phone drawing's right edge (15 Dec 2026).
+    assert rp.name_lines("River Wharfe, Bolton Abbey (Cavendish Pavilion)", 280) == ["River Wharfe, Bolton Abbey", "(Cavendish Pavilion)"]
+    assert rp.name_lines("Burnsall", 280) == ["Burnsall"]
+    s = stem(length_km=122.0, into="River Ouse", end_kind="meets")
+    places = _tap_places()
+    places[1] = dict(places[1], name="River Wharfe, Bolton Abbey (Cavendish Pavilion)")
+    for narrow in (True, False):
+        svg = rp.river_line_svg(s, [], [], places, [], NOW, narrow=narrow)
+        W = float(re.search(r'viewBox="0 0 ([\d.]+) ', svg)[1])
+        for inner in re.findall(r'<a href="spot/[^"]+/">(.*?)</a>', svg):
+            x = float(re.search(r'<text x="([\d.]+)"', inner)[1])
+            lines = re.findall(r"<tspan[^>]*>([^<]*)</tspan>", inner)
+            assert all(x + len(t) * rp.PLACE_CHAR_W <= W for t in lines), lines
+            h = float(re.search(r'height="([\d.]+)" class="hit"', inner)[1])
+            assert h >= 32 + 17 * (len(lines) - 1)
+        assert "River Wharfe, Bolton Abbey</tspan>" in svg and ">(Cavendish Pavilion)</tspan>" in svg

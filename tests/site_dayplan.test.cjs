@@ -167,3 +167,18 @@ test('the same at every option: said once above them; access, rules and the rive
   assert.ok(html.indexOf('dp-same') < html.indexOf('dp-list'));
   assert.equal(D.dpShared([cs[0]]).rows.length, 0);   // one option: nothing to share
 });
+
+test('river level on days 1 to 3: a forecast tag after the reading, in the wording the switch picks; nothing today', () => {
+  const ahead = [{day: '2026-11-01', lead: 1, band: 'high', change: 'higher', level_m: 1.2},
+    {day: '2026-11-04', lead: 4, band: 'high', change: 'higher', level_m: 1.3}];
+  const s = w => ({id: 'a', name: 'Ilkley', kind: 'river',
+    river_state: {label: 'normal', station: 'Addingham', level_m: 0.49, age_hours: 1, stale: false, ahead, ahead_wording: w}});
+  const at = (w, day) => Object.fromEntries(D.dpConditions(s(w), day, TODAY, 'sup', new Map(), NOW).rows)['River level'];
+  assert.match(at('a', '2026-11-01'), /<span class="vt vt-estimate">Forecast for Sun 1 Nov: high for this gauge<\/span>$/);
+  assert.match(at('b', '2026-11-01'), /Forecast: likely higher than today, high for this gauge<\/span>$/);
+  assert.match(at('c', '2026-11-01'), /River level forecast: high for this gauge, from today's reading and the rain forecast; not a reading<\/span>$/);
+  assert.doesNotMatch(at('a', TODAY), /Forecast/);            // today keeps the reading alone
+  assert.doesNotMatch(at('a', '2026-11-04'), /Forecast/);     // day 4 failed the read: never shown
+  assert.doesNotMatch(at(undefined, '2026-11-01'), /Forecast/);   // switch off: no wording, no line
+  for (const w of ['a', 'b', 'c']) assert.doesNotMatch(at(w, '2026-11-01'), /\bsafe\b|clean/i);
+});

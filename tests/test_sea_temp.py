@@ -33,10 +33,12 @@ def test_daily_means_need_every_uk_hour():
     assert sea_temp.hours_in_day(datetime(2026, 3, 29).date()) == 23
 
 
-def test_attach_from_today_rounded_half_up():
+def test_attach_from_today_rounded_half_up(monkeypatch):
+    monkeypatch.delenv(sea_temp.AHEAD_ENV, raising=False)
     s = [{"id": CHECKED}, {"id": "not-checked"}]
     h = _attach(_doc(), s)
-    assert h == {"state": "shown", "age_h": 2.0, "shown": 1}
+    assert h == {"state": "shown", "age_h": 2.0, "shown": 1, "days": 5, "checked_ahead": False,
+                 "from": "release"}
     assert s[0]["sea_temp"]["days"] == [["2026-12-08", 10], ["2026-12-09", 11], ["2026-12-10", 11]]
     assert "sea_temp" not in s[1]
 
@@ -96,3 +98,34 @@ def test_the_line_carries_its_days_for_the_page_to_say_again_after_midnight():
 def test_without_the_file_the_provisional_line_is_unchanged():
     s = {"id": CHECKED, "water_temp_est": {"temp_c": 12, "date": "2026-12-08", "route": "sea_air_curve", "typical_c": None}}
     assert coastal.water_line(s).startswith("Water about 12 °C on 8 Dec: estimated from")
+
+
+SIX = {"2026-12-08": 10.4, "2026-12-09": 10.6, "2026-12-10": 11.0, "2026-12-11": 11.0, "2026-12-12": 11.6,
+       "2026-12-13": 12.0}
+
+
+def test_switch_off_keeps_the_7_dec_line(monkeypatch):
+    monkeypatch.delenv(sea_temp.AHEAD_ENV, raising=False)
+    s = [{"id": CHECKED}]
+    _attach(_doc(days=SIX), s)
+    assert len(s[0]["sea_temp"]["days"]) == 5 and "checked_ahead" not in s[0]["sea_temp"]
+    assert sea_temp.AHEAD_NOTE not in sea_temp.line(s[0]["sea_temp"])
+
+
+def test_switch_on_gives_only_the_days_sea_leads_passed(monkeypatch):
+    monkeypatch.setenv(sea_temp.AHEAD_ENV, "1")
+    s = [{"id": CHECKED}]
+    h = _attach(_doc(days=SIX), s)
+    assert h["days"] == 3 and h["checked_ahead"] is True
+    assert s[0]["sea_temp"]["days"] == [["2026-12-08", 10], ["2026-12-09", 11], ["2026-12-10", 11]]
+    text = sea_temp.line(s[0]["sea_temp"])
+    assert "Next days: Wed 11 °C, Thu 11 °C." in text and text.endswith(sea_temp.AHEAD_NOTE)
+    assert "safe" not in text.lower() and "\u2014" not in text
+    assert json.loads(sea_temp.day_data(s[0]["sea_temp"]))["note"].endswith(sea_temp.AHEAD_NOTE)
+    only_today = {**s[0]["sea_temp"], "days": s[0]["sea_temp"]["days"][:1]}
+    assert sea_temp.AHEAD_NOTE not in sea_temp.line(only_today)   # no forecast days, no forecast note
+
+
+def test_checked_days_match_the_sea_leads_record():
+    rec = json.loads((sea_temp.WATERS.parents[2] / "docs" / "sea-temp" / "leads.json").read_text())
+    assert rec["days_ahead_shown"] == sea_temp.CHECKED_AHEAD

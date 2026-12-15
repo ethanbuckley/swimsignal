@@ -39,6 +39,9 @@ data/processed/*
 !data/processed/river_usual.v1.json
 !data/processed/river_usual_winter.v1.json
 !data/processed/rain_usual.v1.json
+!data/processed/beach_rain_gauges.v1.json
+!data/processed/beach_rain_word.v1.json
+!data/processed/beach_winter_rain_usual.v1.json
 !data/processed/lake_order.v1.json
 !data/processed/lake_order_overflow.v1.json
 !data/processed/lake_range_levels.v1.json
@@ -47,6 +50,8 @@ data/processed/*
 !data/processed/water_temp_winter.json
 # C1's spots and frozen offsets (water_temp_c1.py, docs/WATER-TEMP-SUMMER-2026-12.md), read only with its switch on
 !data/processed/water_temp_c1_spots.v1.json
+# ml-combined-v2-live's frozen model (shadow_ml_v2.py, docs/ML-COMBINED-V2-LIVE-2026-12.md), read only with its switch on
+!data/processed/ml_combined_v2_live.model.json
 !data/processed/verification_2025.csv
 !data/processed/reliability_2025.csv
 !data/processed/verification_leads_2025.csv

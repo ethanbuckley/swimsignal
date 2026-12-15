@@ -1,8 +1,9 @@
-"""The own-record switch (model/own_record.py): off by default, limited to the companies the read supports, nothing in
-the repository sets it, and an untested offsets file is never applied."""
+"""The own-record switch (model/own_record.py): off by default, limited to the companies the read supports, set only in
+switches.toml, and an untested offsets file is never applied."""
 
 import csv
 import hashlib
+import tomllib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -22,38 +23,15 @@ def _fresh():
     o.clear_cache()
 
 
-SITE_YML = ROOT / ".github" / "workflows" / "site.yml"
-BUILD_STEP = "      - name: Build forecasts and site"
-SWITCH_LINE = "          DIPCAST_OWN_RECORD: ${{ vars.DIPCAST_OWN_RECORD }}"
-
-
-def _env_of(step: str, text: str) -> list[str]:
-    """The lines of `step`'s env block in a workflow: from its "env:" to the next line indented no deeper."""
-    lines = text.splitlines()
-    i = lines.index(step)
-    end = next((j for j in range(i + 1, len(lines)) if lines[j].startswith("      - name:")), len(lines))
-    k = next(j for j in range(i + 1, end) if lines[j] == "        env:")
-    out = []
-    for line in lines[k + 1:end]:
-        if line.strip() and len(line) - len(line.lstrip()) <= 8:
-            break
-        out.append(line)
-    return out
-
-
-def test_the_switch_is_named_only_in_the_build_steps_env():
-    """Switched on 14 Dec 2026 (Ethan): the repository variable reaches the build through one line of site.yml's
-    "Build forecasts and site" env, and nothing else in the repository names or sets it. Deleting the variable
-    switches it off; the line can stay."""
+def test_the_switch_is_on_in_switches_toml_and_named_nowhere_else():
+    """Switched on (Ethan decided 14 Dec 2026; "All ready ones", 15 Dec): switches.toml sets it, read by
+    src/dipcast/__init__.py, and no workflow, script or Worker config names it. Rollback: the line back to "", or the
+    repository variable set to 0, which wins over the file."""
     files = [*(ROOT / ".github").rglob("*.yml"), *(ROOT / "scripts").rglob("*.sh"), *ROOT.glob("*/wrangler.toml")]
-    assert SITE_YML in files
+    assert files
     for f in files:
-        if f != SITE_YML:
-            assert "DIPCAST_OWN_RECORD" not in f.read_text(), f
-    text = SITE_YML.read_text()
-    named = [line for line in text.splitlines() if "DIPCAST_OWN_RECORD" in line]
-    assert named == [SWITCH_LINE], named
-    assert SWITCH_LINE in _env_of(BUILD_STEP, text)
+        assert "DIPCAST_OWN_RECORD" not in f.read_text(), f
+    assert tomllib.loads((ROOT / "switches.toml").read_text(encoding="utf-8"))["DIPCAST_OWN_RECORD"] == "1"
 
 
 def test_off_by_default(monkeypatch):

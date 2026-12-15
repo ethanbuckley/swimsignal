@@ -120,10 +120,35 @@ LIVE_STATUS_SETTING = os.environ.get("DIPCAST_LIVE_STATUS", "").strip()
 LIVE_STATUS = LIVE_STATUS_SETTING == "1" or any(ch.isalpha() for ch in LIVE_STATUS_SETTING)
 LIVE_STATUS_COMPANIES = (None if LIVE_STATUS_SETTING == "1" or not LIVE_STATUS else
                          tuple(x.strip() for x in LIVE_STATUS_SETTING.split(",") if x.strip()))
+# Regional routing at two companies (shadow_regional.adopted): with this on, the published spill chance of Northumbrian
+# Water's and Wessex Water's overflows at REGIONAL_ROUTING_LEADS is regional-v1's (the nine-company v2 model, arm (b)),
+# wherever it has one; production everywhere else. The unseen 2022 backtest confirmed it at those two companies, leads 1
+# and 2 (docs/UNSEEN-2020-22-BACKTEST-PROTOCOL.md). Off unless DIPCAST_REGIONAL_ROUTING=1. Ethan decides, after the
+# regional shadow's read on or after 26 Dec 2026 (docs/REGIONAL-ROUTING-2026-11.md), which stays its monitoring.
+# Switching it on changes model_version, so live scores split at that date. Rollback: delete the variable.
+REGIONAL_ROUTING = os.environ.get("DIPCAST_REGIONAL_ROUTING", "") == "1"
+REGIONAL_ROUTING_COMPANIES = ("Northumbrian Water", "Wessex Water")
+# Leads 0 to 2: 2022 confirmed leads 1 and 2. At leads 3 and 4 the first shadow read (1 Dec 2026) found the routed
+# chance, which has no lead map, above production as shown (Wessex's interval wholly above zero at lead 4), so those
+# leads keep production. At lead 2 the routed chance replaces the ensemble members' mean (ENSEMBLE_HEADLINE_LEADS).
+REGIONAL_ROUTING_LEADS: tuple[int, ...] = (0, 1, 2)
 # The radar shadow (shadow_radar.py, docs/RADAR-SHADOW-2026-11.md): with this on, a build fetches the Met Office radar
 # composites for its rain cells and logs #697's frozen candidate and reference to shadow_radar_v1. Logs only; changes
 # no forecast. Off unless DIPCAST_RADAR_SHADOW=1, which Ethan sets to start it.
 RADAR_SHADOW = os.environ.get("DIPCAST_RADAR_SHADOW", "") == "1"
+# LAKE-SAT-FRESH's shadow log (scripts/lake_sat_shadow.py, docs/LAKE-SAT-FRESH-2027.md): once a UK day, May to
+# September, the newest Landsat scenes over 150 lakes, their readings and the frozen candidate beside the live lake
+# estimate, in the state database. Logs only. Off unless DIPCAST_LAKE_SAT_SHADOW=1, which Ethan sets to start it.
+LAKE_SAT_SHADOW = os.environ.get("DIPCAST_LAKE_SAT_SHADOW", "") == "1"
+# ALGAE-WEATHER's 2027 shadow log (scripts/lake_algae_weather_shadow.py, docs/LAKE-ALGAE-WEATHER-2027.md): once a UK day,
+# May to September, the frozen weather and comparator chances at the 18 lake bathing waters, from one Open-Meteo request
+# on spare calls, in the state database. Logs only. Off unless DIPCAST_ALGAE_WEATHER_SHADOW=1, which Ethan sets.
+ALGAE_WEATHER_SHADOW = os.environ.get("DIPCAST_ALGAE_WEATHER_SHADOW", "") == "1"
+# The ml-combined-v2-live shadow (shadow_ml_v2.py, docs/ML-COMBINED-V2-LIVE-2026-12.md): with this on, a build logs
+# the frozen model's chance over 900 for today at each river bathing water in its file, beside production's, to the
+# state table shadow_ml_v2_live, May to September. Logs only; changes no forecast. Off unless DIPCAST_ML_V2_SHADOW=1,
+# which Ethan sets to start it.
+ML_V2_SHADOW = os.environ.get("DIPCAST_ML_V2_SHADOW", "") == "1"
 # Each overflow's own spill record (model/own_record.py, docs/OWN-RECORD-2026-12.md): with this on, the spill model
 # adds the frozen C1 offsets (fitted on January to August 2026) to the overflows of the companies it covers. Off unless
 # DIPCAST_OWN_RECORD is set. "1" covers every company the read supports (own_record.SUPPORTED); a list of names covers
@@ -136,6 +161,27 @@ OWN_RECORD_SETTING = os.environ.get("DIPCAST_OWN_RECORD", "").strip()
 # DIPCAST_RIVER_WINTER_LINE=1. Ethan decides whether to set it; setting it reverses part of DESIGN's 20 October 2026
 # out-of-season rule. While it is off no forecast, file or page differs.
 RIVER_WINTER_LINE = os.environ.get("DIPCAST_RIVER_WINTER_LINE", "") == "1"
+
+# A dated satellite reading of a lake's surface on lake places (build_site.attach_lake_sat,
+# docs/LAKE-SAT-READING-2026-12.md): an observation beside the estimate, never part of it. Off unless
+# DIPCAST_LAKE_SAT=1; Ethan decides whether to set it. Off, the build reads nothing from Landsat and no page differs.
+LAKE_SAT = os.environ.get("DIPCAST_LAKE_SAT", "") == "1"
+
+# A lake from space on lake places (build_site.attach_lake_satview, docs/LAKE-SATVIEW-2026-12.md): the newest clear
+# Sentinel-2 picture all year, and from May to September the weekly algae call that passed on 2018-19. Off unless
+# DIPCAST_LAKE_SATVIEW=1; Ethan decides whether to set it. Off, the build reads nothing and no page or file differs.
+LAKE_SATVIEW = os.environ.get("DIPCAST_LAKE_SATVIEW", "") == "1"
+
+# The same word on the next four days as well (river_usual.winter_lead_ok, docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md,
+# read 14 December 2026: leads 1 to 4 pass). Off unless DIPCAST_RIVER_WINTER_DAYS=1, and only does anything while
+# RIVER_WINTER_LINE is on too. Ethan decides whether to set it; setting it reverses "Today's day only" in DESIGN's "The
+# same word in winter, built and switched off" (24 November 2026) for days 1 to 4. Rollback: delete the variable.
+RIVER_WINTER_DAYS = os.environ.get("DIPCAST_RIVER_WINTER_DAYS", "") == "1"
+RIVER_WINTER_DAYS_AHEAD = 4   # the read's longest lead that passed; the forecast's later days keep no word
+# River level on the next days (RIVER-LEVEL-AHEAD, docs/RIVER-LEVEL-AHEAD-2026-12.md, read 15 December 2026: days 1 to 3
+# pass, day 4 fails). Read in src/dipcast/river_level_ahead.py, not here: DIPCAST_RIVER_LEVEL_AHEAD=a, b or c shows days 1
+# to 3 on river places in that wording (docs/DESIGN.md, "River level on the next days"); DIPCAST_RIVER_LEVEL_AHEAD_SHADOW=1
+# logs only. Both off by default; Ethan decides. Rollback: delete the variable.
 
 # C1, the summer river water temperature less the EA point's own past error, at the river spots that are that EA point
 # (water_temp_c1.py, docs/WATER-TEMP-SUMMER-2026-12.md). On since 12 December 2026, Ethan's decision ("yep switch it

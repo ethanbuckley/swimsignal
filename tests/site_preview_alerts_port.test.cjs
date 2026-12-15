@@ -103,7 +103,7 @@ test('back to low risk, once the build turns it on: one button, the spot\'s id a
 });
 
 test('the place page asks under the answer, over "Plan a swim here", and only on a listed place', () => {
-  assert.match(JS, /\$\{answerHtml\(s, day\)\}\$\{s\.unlisted \? '' : '<div class="clear-line" id="clear-line"><\/div><p class="meta clear-msg" id="clear-msg" role="status"><\/p>'\}\$\{canPlanHere\(s\)/);
+  assert.match(JS, /\$\{answerHtml\(s, day\)\}\$\{s\.unlisted \? '' : '<div class="clear-line" id="clear-line"><\/div><p class="meta clear-msg" id="clear-msg" role="status"><\/p><div class="clear-line suit-line" id="suit-line"><\/div><p class="meta clear-msg" id="suit-msg" role="status"><\/p>'\}\$\{canPlanHere\(s\)/);
   assert.match(JS, /mountSwimmers\(s\); mountClear\(s\);/);
   // The earlier app now uses the same rules from lists.js, not a copy of its own.
   assert.doesNotMatch(LIVE, /^function clearAlert|^function clearDay|^const CLEARS_KEY/m);

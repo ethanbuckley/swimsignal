@@ -16,6 +16,12 @@ const DP_PERMIT = { unconfirmed: 'Permission at this point not confirmed.', rest
 const dpTag = (kind, words) => typeof valueTag === 'function' ? valueTag(kind, words) : `<span class="vt vt-${kind}">${words}</span>`;
 const dpKind = (kind, words) => ' ' + dpTag(kind, words);
 const DP_UNKNOWN = dpTag('none', 'Not known');
+// RIVER-LEVEL-AHEAD's forecast tag on days 1 to 3 (outing.js, levelAhead: the wording lives there, for Plan too).
+function dpAhead(rs, day) {
+  const f = typeof levelAhead === 'function' ? levelAhead : require('./outing.js').levelAhead;
+  const words = f(rs, day, dpDate(day));
+  return words ? dpKind('estimate', words) : '';
+}
 const dpEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const dpAgo = h => h < 1 ? 'under an hour ago' : h < 36 ? `${Math.round(h)} h ago` : `${Math.round(h / 24)} days ago`;
 const dpDate = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
@@ -76,11 +82,14 @@ function dpConditions(s, day, today, act, byId = new Map(), nowMs = Date.now()) 
     else if (lf) rows.push(['Launching', `In its guide${g.checked ? ` <span class="muted">(checked ${dpWhen(g.checked)})</span>` : ''}`]);
     else if (!loading) { rows.push(['Launching', DP_UNKNOWN]); unk.push('launching', 'launching and access'); }
     if (!(b && b.topic === 'paddle')) missing.push('rules for boats and boards');
-    // The river now, at the nearest gauge: an observation, not a forecast for the day.
+    // The river now, at the nearest gauge: an observation, not a forecast for the day. On days 1 to 3, where the
+    // build carries RIVER-LEVEL-AHEAD's forecast (river_state.ahead; off unless DIPCAST_RIVER_LEVEL_AHEAD is a, b or c),
+    // a forecast tag follows the reading (dpAhead).
     const rs = (typeof outingFresh === 'function' ? outingFresh : require('./outing.js').outingFresh)(s.river_state, nowMs);
     if (river && rs && !rs.stale && typeof rs.level_m === 'number') {
       const word = { low: 'Low water', normal: 'Usual level', high: 'High water', 'very high': 'Very high water' }[rs.label] || `${rs.level_m} m`;
-      rows.push(['River level', `${word} at ${dpEsc(rs.station)}` + dpKind('measured', `Measured ${dpAgo(rs.age_hours ?? 0)}${day === today ? '' : '; a reading now, not a forecast'}`)]);
+      rows.push(['River level', `${word} at ${dpEsc(rs.station)}` + dpKind('measured', `Measured ${dpAgo(rs.age_hours ?? 0)}${day === today ? '' : '; a reading now, not a forecast'}`)
+        + (day === today ? '' : dpAhead(rs, day))]);
     } else if (river) { missing.push('river level'); unk.push('river level');
       // A reading past its age rule is said as such, not as no gauge at all.
       rows.push(['River level', DP_UNKNOWN + (rs && rs.stale && rs.station ? dpKind('stale', `Last reading at ${dpEsc(rs.station)}${typeof rs.age_hours === 'number' ? ` ${dpAgo(rs.age_hours)}` : ''}: too old to use`) : '')]); }
@@ -250,5 +259,5 @@ async function dpTiles(ctx, t, z, ox, oy, doc, M = DP_MAP) {
 const dpBlob = cv => new Promise(res => { try { cv.toBlob(b => res(b), 'image/png'); } catch (e) { res(null); } });
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { DP_SHOWN, DP_H, dpMap, dpNoBoats, dpOptions, dpConditions, dpShared, dpOption, dpSection, dpTitle, dpZoom, dpWorld, dpWrap };
+  module.exports = { DP_SHOWN, DP_H, dpAhead, dpMap, dpNoBoats, dpOptions, dpConditions, dpShared, dpOption, dpSection, dpTitle, dpZoom, dpWorld, dpWrap };
 }

@@ -1,0 +1,17 @@
+{
+ "at": "2026-12-15T01:10:06+00:00",
+ "model_sha256": "9e343339a88e26e8ca3939a9a6a785e463f0cbded78a862d7458eb49addfd86f",
+ "note": "60-odd rows in one month: reported, deciding nothing (statement)",
+ "rows": 57,
+ "points": 16,
+ "share_over": 0.4561,
+ "missing_chance": 0,
+ "brier": {
+  "v2_live": 0.16035,
+  "production_deployed": 0.27039
+ },
+ "mean_chance": {
+  "v2_live": 0.496,
+  "production_deployed": 0.2337
+ }
+}

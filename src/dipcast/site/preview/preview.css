@@ -234,6 +234,14 @@ button { font: inherit; color: inherit; }
 /* At a lake, which shore the day's wind falls on: one line under the cells, in their small type. */
 .shore { margin-top: 12px; font-size: var(--fs-meta); color: var(--muted); }
 .shore b { color: var(--ink); font-weight: 600; }
+/* A lake from space (app.js condsHtml, docs/LAKE-SATVIEW-2026-12.md): the picture at its own shape, never taller than
+   280 px, so a long lake stands narrow and a round one square; the photo's corner of a nested image (.photos). */
+.satview { margin-top: 12px; }
+.satview img { display: block; width: auto; height: auto; max-width: 100%; max-height: 280px; border-radius: var(--radius); background: var(--line); }
+.satview figcaption { margin-top: 6px; font-size: var(--fs-meta); color: var(--muted); }
+.satview figcaption b { color: var(--ink); font-weight: 600; }
+.satview-how summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: var(--fs-meta); font-weight: 600; color: var(--link); }
+.satview-how p { font-size: var(--fs-meta); color: var(--muted); max-width: 38em; }
 .scope { margin-top: 12px; font-size: var(--fs-note); }
 /* A high river, a flood alert or a Thames stream warning, in the answer: ink, never a level's colour (flowHtml). */
 .answer .flow { margin-top: 12px; max-width: 38em; color: var(--ink); }
@@ -1073,6 +1081,9 @@ button.sec-h:focus-visible { outline: 0; } button.sec-h:focus-visible::before { 
 .view-saved .home-body > section > h2, .view-saved .home-body > section > h2.sec-h, .view-saved #journal-body > .sec > h2.sec-h { margin: 0; padding: 0; font: 400 var(--fs-note)/1.3 var(--font-text); color: var(--muted); }
 .view-saved .home-body > section > .face:first-of-type, .view-saved #journal-body .jn-face, .view-saved #journal-body .pp-face { margin-top: 6px; }
 .view-saved .compare .sec-lede { margin-top: 4px; font-size: var(--fs-note); color: var(--muted); }   /* a caption: the table under it is the content */
+/* "How these windows are found" was 23 px tall, under the 24 px a tap needs. 4 px of padding each way, taken back by the
+   margin, makes it 31 px without moving a pixel of what is drawn. */
+.fw > details.more > summary { cursor: pointer; padding: 4px 0; margin: -4px 0; }
 .view-saved .fw > .face + .fw-list { margin-top: 6px; } .view-saved .fw > details.more { margin-top: 10px; font-size: var(--fs-note); }
 .sec-said .meter { margin-top: 8px; } .sec-said .meter .at { box-shadow: 0 0 0 2px var(--card); }
 /* The record's twelve months: each column the share of days with a spill upstream, this month in ink, its letter under it. */
@@ -1250,3 +1261,10 @@ button.sec-h:focus-visible { outline: 0; } button.sec-h:focus-visible::before { 
 .rs-table .lv-low .rs-mark { background: var(--low); } .rs-table .lv-moderate .rs-mark { background: var(--moderate); } .rs-table .lv-high .rs-mark { background: var(--high); }
 .rs-table .lv-veryhigh .rs-mark { background: var(--veryhigh); } .rs-table .lv-clear .rs-mark { background: var(--clear); }
 .riverdays .sec-said .fig small, .riverdays .fig small { display: block; margin: 4px 0 0; }
+/* Days that suit you on a saved place (lists.js suitAlert; app.js mountSuits): the place's other alert's line and
+   hairline, the plan's menus for the choices, one a row (two a row cut "Evenings, sunset 6 pm or later" to "Evenings, su"
+   at 320 px), two buttons side by side that wrap when they do not fit. */
+.suit-line .suit-h { margin: 0; font-size: var(--fs-note); font-weight: 600; color: var(--ink); }
+.suit-line .suit-picks { margin-top: 8px; grid-template-columns: minmax(0, 1fr); }
+.suit-line .suit-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: var(--fs-note); }   /* a p in .clear-line is meta size, and Turn on took it */
+.suit-line .suit-do .btn { width: auto; flex: 1 1 auto; white-space: nowrap; }

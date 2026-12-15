@@ -400,7 +400,14 @@ def test_issuing_writes_nothing_inside_the_repository(tmp_path):
     def state():
         r = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=all", "--ignored"],
                            capture_output=True, text=True, check=True).stdout
-        return {line for line in r.splitlines() if "__pycache__" not in line and ".pytest_cache" not in line}
+        # The environment is not the repository: CI keeps .venv inside the checkout, and another xdist worker can
+        # write into it (pytest's own files) while this test runs, which made it fail on PR #969 for no change of
+        # the briefing's. Tool caches are the same kind of thing: .ruff_cache changed during PR #997's first run.
+        # data/cache/ is the build's download cache (git-ignored): other tests write share cards and gauge readings
+        # there while this one runs (main 6be782d1). The briefing's own folder is checked to be outside ROOT below.
+        tool_dirs = ("__pycache__", ".pytest_cache", ".venv/", ".ruff_cache", ".mypy_cache", "node_modules/",
+                     "data/cache/")
+        return {line for line in r.splitlines() if not any(d in line for d in tool_dirs)}
     was = state()
     folder, _ = issue(tmp_path)
     B.decide(SESSION, tmp_path, "go", "Alex Example", "note")

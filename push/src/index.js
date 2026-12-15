@@ -14,6 +14,7 @@ import { runWeekly } from './weekly.js';
 import { cleanDates, dateFor, dateNews, datesOf, dayLevels, londonToday, noticeTag, noticesOf, pairKey } from './dates.js';
 import { DISPATCH_CRON, runDispatch } from './dispatch.js';
 import { cleanClears, clearFor, clearedNow, clearsOf, withUntil } from './clears.js';
+import { afterTold, cleanSuits, newMatches, sendingHours, suitFor, suitFromMeta, suitMeta, suitsOf, withKept } from './suits.js';
 
 export { forecastExpiry };
 
@@ -124,17 +125,18 @@ export async function subKey(endpoint) {
 // kept from the record: the app does not know the dates, and the organisers' page does not know the
 // saved spots. A request with spots and no weekly turns the note off, as it always has. A spot's page
 // sends the spots to hear about when they are back to low risk alone ("Back to low risk", clears.js),
-// kept the same way.
+// kept the same way, and a saved place's page the choices for days that suit you alone ("Days that suit you", suits.js).
 async function subscribe(data, env, { now }) {
   check(isObject(data), 'body must be a JSON object');
   const subscription = await cleanSubscription(data.subscription);
-  check(data.spots !== undefined || data.dates !== undefined || data.clears !== undefined, 'spots must be an array');
+  check(data.spots !== undefined || data.dates !== undefined || data.clears !== undefined || data.suits !== undefined, 'spots must be an array');
   const spots = data.spots === undefined ? undefined : cleanSpots(data.spots);
   // The weekly note (weekly.js): off unless the page says true. Kept only when on.
   check(data.weekly === undefined || typeof data.weekly === 'boolean', 'weekly must be true or false');
   const today = londonToday(now());
   const dates = data.dates === undefined ? undefined : cleanDates(data.dates, today);
   const asked = data.clears === undefined ? undefined : cleanClears(data.clears);
+  const suits = data.suits === undefined ? undefined : cleanSuits(data.suits);
   const key = await subKey(subscription.endpoint);
   const old = await env.PUSH.get(key, 'json');   // what the request leaves out is kept, and a spot already asked about keeps the day it lapses
   const record = {
@@ -143,8 +145,9 @@ async function subscribe(data, env, { now }) {
     weekly: data.weekly !== undefined ? data.weekly : spots === undefined && old?.weekly === true,
     dates: (dates ?? datesOf(old)).filter((d) => d.date >= today),
     clears: (asked ? withUntil(asked, clearsOf(old), today) : clearsOf(old)).filter((c) => c.until >= today),
+    suits: suits ? withKept(suits, suitsOf(old)) : suitsOf(old),
   };
-  if (record.spots.length === 0 && record.dates.length === 0 && record.clears.length === 0) { await env.PUSH.delete(key); return; }
+  if (isEmpty(record)) { await env.PUSH.delete(key); return; }
   await putRecord(env, key, record, now);
 }
 
@@ -152,13 +155,19 @@ async function subscribe(data, env, { now }) {
 // bytes), so the cron finds who to alert from a list of keys alone instead of reading every
 // record. Too many for the metadata, and the cron reads the record. Fields that are off are left
 // out, so a record that never asked for the note or a date is as it was before them.
-async function putRecord(env, key, { subscription, spots, weekly, dates, clears = [] }, now) {
+async function putRecord(env, key, { subscription, spots, weekly, dates, clears = [], suits = [] }, now) {
   const metadata = { s: spots, ...(weekly ? { w: 1 } : {}), ...(dates.length ? { d: dates.map((d) => pairKey(d.spot, d.date)) } : {}),
-    ...(clears.length ? { c: clears.map((c) => pairKey(c.spot, c.until)) } : {}) };   // each spot to hear about, with the day it lapses
+    ...(clears.length ? { c: clears.map((c) => pairKey(c.spot, c.until)) } : {}),   // each spot to hear about, with the day it lapses
+    ...(suits.length ? { m: suits.map(suitMeta) } : {}) };   // each place's choices for days that suit you (suits.js)
   const meta = JSON.stringify(metadata).length <= 1024 ? { metadata } : {};
   await env.PUSH.put(key, JSON.stringify({ subscription, spots, ...(weekly ? { weekly: true } : {}), ...(dates.length ? { dates } : {}),
-    ...(clears.length ? { clears } : {}), updated: new Date(now()).toISOString() }), meta);
+    ...(clears.length ? { clears } : {}), ...(suits.length ? { suits } : {}), updated: new Date(now()).toISOString() }), meta);
 }
+// A record with nothing left to alert about is deleted rather than kept.
+const isEmpty = ({ spots = [], dates = [], clears = [], suits = [] }) => !spots.length && !dates.length && !clears.length && !suits.length;
+// The parts of a stored record putRecord writes back, for a rewrite that changes one of them.
+const partsOf = (record) => ({ subscription: record.subscription, spots: Array.isArray(record.spots) ? record.spots : [], weekly: record.weekly === true,
+  dates: datesOf(record), clears: clearsOf(record), suits: suitsOf(record) });
 
 async function unsubscribe(data, env) {
   check(isObject(data), 'body must be a JSON object');
@@ -269,12 +278,14 @@ async function runPush(env, { fetch, log, now }, seen) {
     // Back to low risk (clears.js): the spots at low risk in this build, for whoever asked to hear of one. Empty
     // unless the build turned the alert on, so nothing more is read until then.
     const cleared = clearedNow(alerts);
-    if (risen.length || advised.length || news.size || cleared.size) ({ items, tidy } = await queueFor(env, alerts, new Set(risen), news, londonToday(t), tally, log, advice, cleared));
+    // Days that suit you (suits.js): looked for at every build the alert is on, between 07:00 and 21:00 UK time.
+    const suiting = alerts.suit_alerts === true && sendingHours(t);
+    if (risen.length || advised.length || news.size || cleared.size || suiting) ({ items, tidy } = await queueFor(env, alerts, new Set(risen), news, londonToday(t), tally, log, advice, cleared, suiting));
     // Before the state below, like the push queue: if the state is not written, the rise is found
     // again next run, and queueEmails merges it with what is already queued for each address.
     if (risen.length && emailOn(env)) seen.emailsQueued = await queueEmails(env, alerts, new Set(risen));
-    const dated = items.filter((x) => x.dates).length, lows = items.filter((x) => x.clears).length;
-    log(`cron: ${alerts.generated_at}: ${risen.length} spots rose to high${advised.length ? `, ${advised.length} with new official advice` : ''}, ${items.length - dated - lows} alerts to send${dated ? `, ${dated} date notices` : ''}${lows ? `, ${lows} back to low risk` : ''}${seen.emailsQueued ? `, ${seen.emailsQueued} emails queued` : ''}`);
+    const dated = items.filter((x) => x.dates).length, lows = items.filter((x) => x.clears).length, suited = items.filter((x) => x.suits).length;
+    log(`cron: ${alerts.generated_at}: ${risen.length} spots rose to high${advised.length ? `, ${advised.length} with new official advice` : ''}, ${items.length - dated - lows - suited} alerts to send${dated ? `, ${dated} date notices` : ''}${lows ? `, ${lows} back to low risk` : ''}${suited ? `, ${suited} days that suit` : ''}${seen.emailsQueued ? `, ${seen.emailsQueued} emails queued` : ''}`);
   }
   const state = { generated_at: alerts.generated_at, ranks, ...(Object.keys(alerted).length ? { alerted } : {}), ...(Object.keys(adviceAt).length ? { advised: adviceAt } : {}),
     ...(Object.keys(days).length ? { days } : {}), ...(notices ? { notices } : {}) };
@@ -306,11 +317,12 @@ export function newAdvice(alerts, notices) {
 // date that is news (dates.js), [{key, dates: [{spot, date, from, notice?}]}]. The spots and dates come
 // from each key's metadata; a record without them (too many to fit) is read. Also the records that
 // still hold a date before today, to forget it (tidy), at most TIDY_PER_RUN a run.
-async function queueFor(env, alerts, risen, news, today, tally, log, advice = {}, cleared = new Set()) {
+async function queueFor(env, alerts, risen, news, today, tally, log, advice = {}, cleared = new Set(), suiting = false) {
   const items = [], tidy = [];
   for (const { name: key, metadata } of await listKeys(env.PUSH, 'sub:')) {
     let spots = metadata?.s, dates = (Array.isArray(metadata?.d) ? metadata.d : []).map((p) => { const [spot, date] = String(p).split(' '); return { spot, date }; });
     let clears = (Array.isArray(metadata?.c) ? metadata.c : []).map((p) => { const [spot, until] = String(p).split(' '); return { spot, until }; });
+    let suits = (Array.isArray(metadata?.m) ? metadata.m : []).map(suitFromMeta);
     if (!Array.isArray(spots)) {
       const record = await env.PUSH.get(key, 'json').catch(() => null);
       if (record && !isPushService(record.subscription?.endpoint)) {
@@ -322,6 +334,7 @@ async function queueFor(env, alerts, risen, news, today, tally, log, advice = {}
       spots = record?.spots ?? [];
       dates = datesOf(record);
       clears = clearsOf(record);
+      suits = suitsOf(record);
     }
     const hits = spots.filter((id) => risen.has(id) || id in advice), adv = hits.filter((id) => id in advice);
     if (hits.length) items.push({ key, spots: Object.fromEntries(hits.map(id => [id, alerts.spots[id]])),
@@ -331,6 +344,9 @@ async function queueFor(env, alerts, risen, news, today, tally, log, advice = {}
     // One message for the spots this subscriber asked to hear about that are at low risk now (clears.js).
     const low = clears.filter((c) => c.until >= today && cleared.has(c.spot)).map((c) => c.spot);
     if (low.length) items.push({ key, clears: low });
+    // One message for the places whose choices a coming day newly matches, each not yet told today (suits.js).
+    const fits = suiting ? suits.map((p) => ({ spot: p.spot, dates: newMatches(alerts, p, today) })).filter((x) => x.dates.length) : [];
+    if (fits.length) items.push({ key, suits: fits });
     if (tidy.length < TIDY_PER_RUN && (dates.some((d) => d.date < today) || clears.some((c) => c.until < today))) tidy.push(key);
   }
   return { items, tidy };
@@ -344,10 +360,11 @@ async function forgetPast(env, keys, t, log) {
     try {
       const record = await env.PUSH.get(key, 'json');
       if (!record) continue;
-      const dates = datesOf(record).filter((d) => d.date >= today), spots = Array.isArray(record.spots) ? record.spots : [];
-      const clears = clearsOf(record).filter((c) => c.until >= today);   // a request to hear of low risk that lapsed unanswered
-      if (!spots.length && !dates.length && !clears.length) await env.PUSH.delete(key);
-      else await putRecord(env, key, { subscription: record.subscription, spots, weekly: record.weekly === true, dates, clears }, () => t);
+      const parts = partsOf(record);
+      parts.dates = parts.dates.filter((d) => d.date >= today);
+      parts.clears = parts.clears.filter((c) => c.until >= today);   // a request to hear of low risk that lapsed unanswered
+      if (isEmpty(parts)) await env.PUSH.delete(key);
+      else await putRecord(env, key, parts, () => t);
     } catch (err) { log(`push ${key.slice(4, 16)}: dates not tidied: ${err?.message}`); }
   }
   log(`dates: forgot past dates in ${keys.length} records`);
@@ -355,13 +372,17 @@ async function forgetPast(env, keys, t, log) {
 
 // Sends the first perRun alerts and keeps the rest in 'queue' for the next runs.
 async function drain(env, queued, perRun, authorize, tally, { fetch, log, now, alerts, expires }) {
-  const batch = [], rest = [], at = now();
+  const batch = [], rest = [], at = now(), writers = new Set();
+  // An item that rewrites its record after sending (clears, suits) waits for the next run if another such item for the
+  // same record is in this batch: KV takes one write a second to a key, and the second write would read a stale record.
   for (const item of queued.items) {
-    if ((item.next_attempt ?? 0) <= at && batch.length < perRun) batch.push(item);
+    const writes = item.clears || item.suits;
+    if ((item.next_attempt ?? 0) <= at && batch.length < perRun && !(writes && writers.has(item.key))) { batch.push(item); if (writes) writers.add(item.key); }
     else rest.push(item);
   }
   const alert = alertFor(alerts, env.SITE_URL), date = dateFor(alerts, env.SITE_URL), low = clearFor(alerts, env.SITE_URL, londonToday(at));
-  const messageFor = (record, item) => (item.clears ? low(record, item) : item.dates ? date(record, item) : alert(record, item));
+  const suit = suitFor(alerts, env.SITE_URL, londonToday(at));
+  const messageFor = (record, item) => (item.suits ? suit(record, item) : item.clears ? low(record, item) : item.dates ? date(record, item) : alert(record, item));
   const kept = await send(env, batch, authorize, tally, { fetch, log, now, alerts, expires, messageFor });
   rest.push(...kept); // retries do not block recipients who have not had an attempt yet
   if (rest.length) await env.PUSH.put('queue', JSON.stringify({ ...queued, items: rest }));
@@ -400,8 +421,9 @@ async function send(env, batch, authorize, tally, { fetch, log, now, alerts, exp
       catch { fail(key, 'subscription read unavailable'); retry(); return; }
       if (!record) return;
       endpoint = record.subscription?.endpoint;
-      const message = messageFor(record, item);
-      if (!message) return;
+      const made = messageFor(record, item);
+      if (!made) return;
+      const { lines, ...message } = made;   // lines: what a suits message told (suits.js suitFor), kept out of the payload
       if (!isPushService(endpoint)) {
         await env.PUSH.delete(key); tally.removed++; return;
       }
@@ -425,6 +447,8 @@ async function send(env, batch, authorize, tally, { fetch, log, now, alerts, exp
         // Back to low risk is one message: the spots it answered leave the record (clears.js). A record with
         // nothing else left is deleted, as when its last saved spot goes.
         if (item.clears) await answered(env, key, record, item.clears, now);
+        // Days that suit you: the record keeps the day it was told and the days named, for the one-a-day limit (suits.js).
+        if (item.suits && lines) await toldSuits(env, key, record, lines, now);
       } else {
         const why = redact(await res.text().catch(() => ''), endpoint);
         fail(key, `HTTP ${status}${why ? `: ${why}` : ''}`);
@@ -440,9 +464,17 @@ class TransportError extends Error {}
 
 // The record without the "back to low risk" requests a message has just answered.
 async function answered(env, key, record, ids, now) {
-  const clears = clearsOf(record).filter((c) => !ids.includes(c.spot)), spots = Array.isArray(record.spots) ? record.spots : [], dates = datesOf(record);
-  if (!spots.length && !dates.length && !clears.length) await env.PUSH.delete(key);
-  else await putRecord(env, key, { subscription: record.subscription, spots, weekly: record.weekly === true, dates, clears }, now);
+  const parts = partsOf(record);
+  parts.clears = parts.clears.filter((c) => !ids.includes(c.spot));
+  if (isEmpty(parts)) await env.PUSH.delete(key);
+  else await putRecord(env, key, parts, now);
+}
+
+// The record with today kept as the day each place told was last told about, and the days it named.
+async function toldSuits(env, key, record, lines, now) {
+  const parts = partsOf(record);
+  parts.suits = afterTold(parts.suits, lines, londonToday(now()));
+  await putRecord(env, key, parts, now);
 }
 
 async function eachLimit(items, limit, fn) {

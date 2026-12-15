@@ -5,10 +5,11 @@ spill model (`forecast._model()`) adds C1's frozen offsets ([the read](OWN-RECOR
 `OWN-RECORD-2026-12-offsets.csv`) to the overflows of the companies the switch covers. Everything downstream (the
 lead calibration maps, the ensemble, the live-status switch, the pages) reads the same model, so nothing else changes.
 
-Off by default. **Switched on 14 December 2026** (Ethan, after Read 2's September part passed): the repository
-variable `DIPCAST_OWN_RECORD` reaches the build through one line in `.github/workflows/site.yml`, in the "Build
-forecasts and site" step's `env:`. `tests/test_own_record_switch.py` checks that this line is there and that nothing
-else in the repository names the variable. The method page's sentence about each overflow's own record is built from
+Off by default. **Switched on**: Ethan decided on 14 December 2026, after Read 2's September part passed, and said
+"All ready ones" on 15 December. The switch reaches the build through `switches.toml` (`DIPCAST_OWN_RECORD = "1"`,
+read by `src/dipcast/__init__.py`, PR #1003), not a line in `.github/workflows/site.yml`, which a session's token
+cannot push. `tests/test_own_record_switch.py` checks that the file sets it and that no workflow, script or Worker
+config names it. The method page's sentence about each overflow's own record is built from
 the same variable (`build_site.with_own_record`), so it names the three companies only while the build uses them.
 
 ## Which companies
@@ -31,7 +32,8 @@ the same variable (`build_site.with_own_record`), so it names the three companie
 - With the switch on, the version stamp (forecast log, and each spot's `assumptions.version`) gains
   `;own=c1-v1:Severn+Southern+Yorkshire`. Live scores
   split at that date, as they did for the live-status switch.
-- Rollback: delete the repository variable (or set it to empty). The next build is exactly as before.
+- Rollback: put the line in `switches.toml` back to `""`, or set the repository variable `DIPCAST_OWN_RECORD` to `0`,
+  which wins over the file. The next build is exactly as before.
 
 ## Before and after, one build's predictions
 
@@ -62,17 +64,15 @@ the chances changed only for the three companies:
 The changed overflows are exactly the 5,503 with a C1 offset. The other 112 of the three companies had under 50%
 EDM operation in their 2025 return (89) or none recorded (23), so the fit gave them no offset.
 
-## Switching it on (Ethan, 14 December 2026)
+## Switching it on (Ethan, 14 December 2026; through `switches.toml`, 15 December)
 
-1. In `.github/workflows/site.yml`, in the "Build forecasts and site" step's `env:`, directly under the
-   `DIPCAST_LIVE_STATUS` line, add `DIPCAST_OWN_RECORD: ${{ vars.DIPCAST_OWN_RECORD }}`, indented 10 spaces like the
-   lines around it. The session's GitHub token has no workflow scope, so this edit is yours.
-2. Set the repository variable `DIPCAST_OWN_RECORD` to `1` (Settings, Secrets and variables, Actions, Variables).
-3. How you'll know it worked: after the next full build, each spot's `assumptions.version` in `data/spots.json` (and
+1. PR #965 sets `DIPCAST_OWN_RECORD = "1"` in `switches.toml`. Merging it is the switch-on; no workflow line or
+   repository variable is needed.
+2. How you'll know it worked: after the next full build, each spot's `assumptions.version` in `data/spots.json` (and
    the forecast log's version) contains `;own=c1-v1:Severn+Southern+Yorkshire`. To check:
    `curl -s https://swimsignal.co.uk/data/spots.json | grep -o 'own=c1-v1[^;"]*' | head -1` prints
    `own=c1-v1:Severn+Southern+Yorkshire`; before, it prints nothing. The build log has the line "own record: C1
    offsets on for 5,503 overflows", and the method page names Severn Trent, Southern and Yorkshire beside United Utilities.
 
-Rollback: delete the repository variable. The next build is as it was before, page included. The workflow line can
-stay: with the variable unset it passes an empty value, which is off.
+Rollback: put the `switches.toml` line back to `""`, or set the repository variable `DIPCAST_OWN_RECORD` to `0`. The
+next build is as it was before, page included.

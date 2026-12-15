@@ -319,3 +319,66 @@ if (typeof module === 'object' && module.exports) {
     keepSpots, sameList, shareHash, readShared, PASTE_MAX, pastedList, planListName, sitesHash, addSharedList, savedGroups, alertSpots, spotAlert, saveAlertHint, unblockHow, notAllowedSaid,
     clearDay, clearAlert, CLEARS_KEY, CLEAR_DAYS, keptClears, withClear, sendClears, forgetClear };
 }
+
+// ------------------------------------------------------------------------------ a saved place: days that suit you
+// (14 Dec 2026; docs/DESIGN.md, "Days that suit you"; the Worker's suits.js.) On a saved place's page, once the build
+// turns it on (DATA.push.suits, DIPCAST_PUSH_SUITS): the swimmer picks a level of risk, the water, which days and the
+// time of day, and the alert service sends one message when a coming day in the forecast matches, at most one a day
+// for the place. The choices are the Worker's fixed lists, so the page cannot send one it refuses. Here are the words,
+// the form and what is kept in this browser (dipcast.pushsuits) to show which are on; preview/app.js (mountSuits) binds
+// them. Nothing is turned on from a place: with alerts off it points to the Saved page, as the date alert does.
+const SUITS_KEY = 'dipcast.pushsuits', SUITS_MAX = 10;
+const SUIT_CHOICES = {
+  max: [['low', 'Low risk'], ['moderate', 'Low or moderate risk']],
+  min_c: [[0, 'Any temperature'], [8, 'At least 8 °C'], [10, 'At least 10 °C'], [12, 'At least 12 °C'], [14, 'At least 14 °C'], [16, 'At least 16 °C']],
+  days: [['any', 'Any day'], ['weekend', 'Weekends'], ['weekday', 'Weekdays']],
+  time: [['any', 'Any time'], ['morning', 'Mornings, sunrise by 7:30'], ['evening', 'Evenings, sunset 6 pm or later']],
+};
+const SUIT_DEFAULT = { max: 'low', min_c: 0, days: 'weekend', time: 'any' };
+// The choices as a phrase: "Low risk, water at least 10 °C, weekend mornings".
+function suitWords(p) {
+  const risk = p.max === 'moderate' ? 'Low or moderate risk' : 'Low risk', water = p.min_c > 0 ? `, water at least ${p.min_c} °C` : '';
+  const day = { any: '', weekend: 'weekend', weekday: 'weekday' }[p.days] || '', time = { any: '', morning: 'mornings', evening: 'evenings' }[p.time] || '';
+  const when = time ? (day ? `${day} ${time}` : time) : day ? `${day}s` : 'any day';
+  return `${risk}${water}, ${when}`;
+}
+// What this browser asked for, kept to show it (dipcast.pushsuits): {endpoint, suits: [{spot, max, min_c, days, time}]}.
+const keptSuits = (raw, endpoint) => { let v = null; try { v = JSON.parse(raw || 'null'); } catch (e) { /* none */ }
+  const ok = p => p && typeof p.spot === 'string' && SUIT_CHOICES.max.some(c => c[0] === p.max) && SUIT_CHOICES.min_c.some(c => c[0] === p.min_c)
+    && SUIT_CHOICES.days.some(c => c[0] === p.days) && SUIT_CHOICES.time.some(c => c[0] === p.time);
+  return v && v.endpoint === endpoint && Array.isArray(v.suits) ? v.suits.filter(ok).map(({ spot, max, min_c, days, time }) => ({ spot, max, min_c, days, time })) : []; };
+// The list with this place's choices set (pick) or taken off (null).
+const withSuit = (list, spot, pick) => [...list.filter(p => p.spot !== spot), ...(pick ? [{ spot, max: pick.max, min_c: pick.min_c, days: pick.days, time: pick.time }] : [])];
+// What POST /subscribe gets: the push subscription and the whole list of choices, nothing else (the saved spots, the
+// weekly note, dates and back to low risk, left out, stay as the Worker has them). Throws with the words the page shows.
+async function sendSuits(url, sub, list, fetcher = fetch) {
+  const res = await fetcher(url + 'subscribe', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ subscription: sub.toJSON(), suits: list }) }).catch(() => { throw new Error('the alert service could not be reached. Check your connection and try again'); });
+  if (!res.ok) { const why = (await res.text().catch(() => '')).slice(0, 120); throw new Error(res.status === 400 && why ? why : `the alert service answered ${res.status}`); }
+}
+// The part of a saved place's page. state: outing.js outingPushState's ('on', 'off'; anything else draws nothing, as a
+// saved card does where notifications cannot be had). pick: this place's choices, or null. editing: the form is open.
+// water: the place has a water figure for the days ahead, so the water choice is offered. full: ten places are set.
+function suitAlert({ state, pick, editing, water, full, saved }) {
+  if (state !== 'on' && state !== 'off') return '';
+  if (state === 'off') return `<p class="small muted">To be told when a coming day here matches what suits you, first turn on alerts in this browser, from the Saved page. <a href="${alertEsc(saved)}" id="suit-to-alerts">Go to alerts</a></p>`;
+  if (!editing && pick) return `<p class="clear-on">Alert on: ${alertEsc(suitWords(pick))}. One message when a coming day here matches, at most one a day.</p>`
+    + '<p class="suit-do"><button type="button" class="btn quiet" data-suit="edit">Change</button><button type="button" class="btn quiet" data-suit="stop">Stop this alert</button></p>';
+  if (!editing) return full ? `<p class="small muted">Alerts for days that suit you are set at ${SUITS_MAX} places, the most there can be. Stop one to set one here.</p>`
+    : `<button type="button" class="btn" data-suit="edit">${ALERT_BELL}Tell me when a day here suits me</button>`
+      + '<p class="small muted">Pick a level of risk, the water and the time of day. One message when a coming day in the forecast matches, at most one a day.</p>';
+  const p = { ...SUIT_DEFAULT, ...(pick || {}) }, asks = water || p.min_c > 0, sel = (k, label, opts) => `<label for="suit-${k}">${label}<select id="suit-${k}" data-suit-pick="${k}">`
+    + opts.map(([v, w]) => `<option value="${v}"${v === p[k] ? ' selected' : ''}>${alertEsc(w)}</option>`).join('') + '</select></label>';
+  return '<p class="suit-h">Tell me when a coming day here has</p><div class="picks suit-picks">' + sel('max', 'Spill risk', SUIT_CHOICES.max)
+    + (asks ? sel('min_c', 'Water', SUIT_CHOICES.min_c) : '') + sel('days', 'Days', SUIT_CHOICES.days) + sel('time', 'Time of day', SUIT_CHOICES.time) + '</div>'
+    // Without the water menu the sentence read "The level and are the forecast's" (15 Dec 2026): it says the level alone.
+    + `<p class="small muted">${asks ? 'The level and the water are' : 'The level is'} the forecast's, not a test of the water. Today never counts, and messages come between 7 am and 9 pm.${asks ? ' A day with no water figure does not count for the water.' : ''}</p>`
+    + `<p class="suit-do"><button type="button" class="btn primary" data-suit="save">${pick ? 'Save the changes' : 'Turn on this alert'}</button><button type="button" class="btn quiet" data-suit="cancel">Cancel</button></p>`;
+}
+// The choices as the form has them now.
+const suitPicked = root => { const v = k => { const el = root.querySelector(`[data-suit-pick="${k}"]`); return el ? el.value : null; };
+  return { max: v('max') || 'low', min_c: Number(v('min_c') || 0), days: v('days') || 'any', time: v('time') || 'any' }; };
+
+if (typeof module === 'object' && module.exports) {
+  Object.assign(module.exports, { SUITS_KEY, SUITS_MAX, SUIT_CHOICES, SUIT_DEFAULT, suitWords, keptSuits, withSuit, sendSuits, suitAlert, suitPicked });
+}

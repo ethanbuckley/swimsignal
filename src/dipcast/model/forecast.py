@@ -16,7 +16,8 @@ from dipcast.ingest.flows import nearest_level_station, reading_fields
 from dipcast.ingest.live import with_data_states
 from dipcast.ingest import soil
 from dipcast.ingest.rainfall import cells_for_sites, fetch_forecast, forecast_age
-from dipcast import lake_order, lake_range, rain_usual, river_usual, shadow_combined, shadow_radar, shadow_regional
+from dipcast import (lake_order, lake_range, rain_usual, river_usual, shadow_combined, shadow_ml_v2, shadow_radar,
+                     shadow_regional)
 from dipcast.model import ecoli, live_status, own_record
 from dipcast.model.features import (
     ALL_FEATURES,
@@ -159,7 +160,7 @@ def model_version() -> str:
     from dipcast import __version__
     return (f"spill={h(MODEL_PATH)};cal={h(config.PROCESSED / 'lead_calibration.json')};"
             f"ecoli={h_ecoli()};code={__version__}+{code_commit()};rain=open-meteo-forecast"
-            + live_status_stamp() + own_record.stamp())
+            + live_status_stamp() + own_record.stamp() + shadow_regional.stamp())
 
 
 def live_status_stamp() -> str:
@@ -212,6 +213,7 @@ def reload_caches() -> None:
         shadow_regional.clear_cache()
         shadow_combined.clear_cache()
         shadow_radar.models.cache_clear()   # not the build's radar, which prefetch set for this build
+        shadow_ml_v2.clear_cache()
         lake_range.clear_cache()
         river_usual.clear_cache()
         rain_usual.clear_cache()
@@ -541,13 +543,22 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
     if config.LIVE_STATUS:
         p = live_status.adopted(p, shadow, ov, live_status.switch_companies())
     # The regional routing shadow (docs/REGIONAL-ROUTING-2026-11.md): regional-v1's chance from the same frame, for
-    # its own table only. Nothing below reads it but its logger.
+    # its own table, and the combined shadow. With DIPCAST_REGIONAL_ROUTING=1 (off by default) it becomes the published
+    # chance at Northumbrian and Wessex for the leads config.REGIONAL_ROUTING_LEADS names (shadow_regional.adopted),
+    # except where the live-status switch already uses an overflow's own polled status. The shadow table keeps
+    # `p_shown`, the chance as it would have been published without it, as its comparator: the switch's monitoring.
     regional = None
-    if log_to_store and frame is not None:
+    if (log_to_store or shadow_regional.switch_on()) and frame is not None:
         try:
             regional = shadow_regional.routed(frame, ov, days, p_raw)
         except Exception as e:  # noqa: BLE001 - a shadow must never fail the forecast
             log.warning("regional shadow skipped: %s", e)
+    p_shown = p
+    if shadow_regional.switch_on() and regional is not None:
+        status_used = None
+        if config.LIVE_STATUS and shadow is not None:
+            status_used = ov["company"].isin(live_status.switch_companies()).to_numpy() & np.asarray(shadow["known"], bool)
+        p = shadow_regional.adopted(p, regional, ov, -hist, keep=status_used)
     # The combined-v1 shadow (docs/COMBINED-SHADOW-2026-11.md): regional-v1's chance plus the live-status uplift, from
     # the same frame and the same poll, for its own table only. Nothing below reads it but its logger.
     combined = None
@@ -611,7 +622,7 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
 
     # E. coli exceedance: rain at the spot itself (not at the overflows) plus the day's exposure.
     em = ecoli.load()
-    p_ec = r48 = spot_rain = ranges = shown = None
+    p_ec = p_plain = r48 = spot_rain = ranges = shown = None
     if em is not None:
         try:
             spot_rain = fetch_forecast(cells_for_sites(pd.Series([lat]), pd.Series([lon])))
@@ -652,12 +663,18 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
                     word = river_usual.direction(lat, lon, row["p_ecoli_gt900"], days[j].month)
                     if word:
                         row["ecoli_usual"] = word
-                    # From October to April, behind a switch that is off (config.RIVER_WINTER_LINE): the same kind
-                    # of word for today only, from the figure without soil moisture. It moves no level and no figure.
-                    if days[j] == now.floor("D") and not (np.isnan(r48[j]) or np.isnan(p_plain[j])):
+                    # From October to April, behind a switch (config.RIVER_WINTER_LINE): the same kind of word for
+                    # today, from the figure without soil moisture. With a second switch that is off
+                    # (config.RIVER_WINTER_DAYS) days 1 to 4 too, marked with their lead so the page does not say
+                    # "Today". It moves no level and no figure.
+                    lead = (days[j].date() - now.date()).days   # calendar days: a clock change makes one 23 or 25 h
+                    if (lead >= 0 and river_usual.winter_lead_ok(lead)
+                            and not (np.isnan(r48[j]) or np.isnan(p_plain[j]))):
                         winter = river_usual.winter_direction(lat, lon, round(float(p_plain[j]), 3), days[j].month)
                         if winter:
                             row["ecoli_usual_winter"] = winter
+                            if lead:
+                                row["ecoli_usual_winter_lead"] = lead
                 # At a listed river spot with no monitored overflow upstream, whether today's rain in the 48 hours to
                 # midday is more or less than usual there (rain_usual.py; docs/RAIN-WORD-NO-OVERFLOW-2026-11.md). Today
                 # only, as the read was at lead 0. A word about rain: no level, figure or colour.
@@ -681,6 +698,18 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
                                           if np.isfinite(shown["median"][j]) else None)
                 if not ok and row["data_status"] == "ok":
                     row["data_status"] = "rain unavailable"
+            # The ml-combined-v2-live shadow (shadow_ml_v2.py, docs/ML-COMBINED-V2-LIVE-2026-12.md): today's line at
+            # a river bathing water in its frozen file, beside production's chance as issued. Logs only; off unless
+            # DIPCAST_ML_V2_SHADOW=1.
+            if log_to_store and pin.mode == "river" and shadow_ml_v2.enabled():
+                try:
+                    j0 = days.get_loc(now.floor("D"))
+                    shown_p = next((r.get("p_ecoli_gt900") for r in day_rows
+                                    if r["date"] == days[j0].date().isoformat()), None)
+                    shadow_ml_v2.log_today(now, lat, lon, X.iloc[j0], hourly, len(ov), float(p_ec[j0]), shown_p,
+                                           version)
+                except Exception as e:  # noqa: BLE001 - a shadow must never fail a forecast
+                    log.warning("ml-combined-v2-live shadow log failed: %s", e)
             out["assumptions"]["ecoli_model"] = ecoli_provenance(em, soil_state)
             if shown is not None:
                 out["ecoli_range_scope"] = {"rule": lake_range.RULE, "basis": shown["basis"], "bw_id": shown["bw_id"]}
@@ -775,14 +804,15 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
         try:
             from dipcast.forecast_log import log_forecast
             log_forecast(now, lat, lon, pin.mode, pin.watercourse, now_risk, days, risk, ov,
-                         np.nan_to_num(p_raw, nan=0.0), np.nan_to_num(p, nan=0.0), p_ecoli=p_ec, rain_48h=r48,
+                         np.nan_to_num(p_raw, nan=0.0), np.nan_to_num(p, nan=0.0), p_ecoli=p_ec, p_ecoli_plain=p_plain,
+                         rain_48h=r48,
                          available=avail, rain_mm=rain_mm, version=version, members=members, shadow=shadow,
                          p_cal_single=np.where(avail_single, np.nan_to_num(p_prod, nan=0.0), np.nan))
         except Exception as e:  # noqa: BLE001 - logging must never fail a forecast
             log.warning("forecast log failed: %s", e)
         if regional is not None:
             try:
-                shadow_regional.log_shadow(now, lat, lon, days, ov, p_raw, p, regional, version)
+                shadow_regional.log_shadow(now, lat, lon, days, ov, p_raw, p_shown, regional, version)
             except Exception as e:  # noqa: BLE001 - a shadow must never fail a forecast
                 log.warning("regional shadow log failed: %s", e)
         if combined is not None:

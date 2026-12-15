@@ -1,0 +1,168 @@
+diff --git a/actions/README.md b/actions/README.md
+index 0b60090c..bc18c9ca 100644
+--- a/actions/README.md
++++ b/actions/README.md
+@@ -6,7 +6,7 @@ is set (since 10 Nov 01:09 UTC), and the live pages carry `<meta name="swimsigna
+ takes the first five events only; the six added for the redesign are refused with 400 until it is deployed again
+ (step 4 below).
+ 
+-A Cloudflare Worker that counts eleven things done on swimsignal.co.uk, as daily totals. It answers one question that
++A Cloudflare Worker that counts twelve things done on swimsignal.co.uk, as daily totals. It answers one question that
+ Cloudflare Web Analytics (sampled page views) cannot: are people using the site, and is that rising week on week. It
+ cannot say whether anyone comes back: it keeps nothing that could tell two visitors apart, by design.
+ 
+@@ -25,6 +25,7 @@ cannot say whether anyone comes back: it keeps nothing that could tell two visit
+ | `feed`   | a row of the home page's spill feed is opened (`#home-feed`); the spot it opens counts as `spot` too | no |
+ | `search` | the phone's search button opens the search field (`#searchbtn`); not when it closes it | no |
+ | `mapday` | a day is picked in the five-day strip on the phone's full map (`#mapdays`); not the select on Saved and Plan a swim's maps | no |
++| `keptswim` | a swim is saved in the swim journal on a place's page and kept on the device (journal.js says so with a bare event; `mountLog`); not the press of "Log a swim" alone, not a swim added from a copy | no |
+ | `embed` | SwimSignal's forecast card (`embed.html?spot=<id>`) is shown on another website (`embed.js`, `countShown`); not the live sign, not the builder's own preview (`&preview`), not a frame on SwimSignal itself. Sent only when the build sets `DIPCAST_EMBED_COUNT=1` | yes |
+ 
+ The six after `alerts` came with the redesign of 11 Nov 2026 (PRs #673 to #676). None carries a spot's id. `embed` (14 Dec
+@@ -43,12 +44,12 @@ that name rather than report a total of 0 for a control nobody can press. When t
+ (`ACTIONS_PRIVACY` and `ACTIONS_SWAPS` in `scripts/build_site.py`, which say how many; `tests/test_action_counts.py`
+ checks the number against `EVENTS`).
+ 
+-## A swim kept: switched off (14 December 2026)
++## A swim kept: switched on
+ 
+-A swim saved in the swim journal ("Save to journal" on a place's page, the swim kept on the device) is not counted yet.
+-The page side is built and off: `COUNT_KEPT_SWIMS` in `src/dipcast/site/preview/app.js` is `false`, and journal.js
+-tells the page a swim was kept with a bare event that carries nothing about the swim. Counting it needs a new name,
+-`keptswim`, which the deployed Worker would refuse with 400, so the Worker must be deployed first.
++A swim saved in the swim journal ("Save to journal" on a place's page, the swim kept on the device) is counted as
++`keptswim` since this patch went live: `COUNT_KEPT_SWIMS` in `src/dipcast/site/preview/app.js` is `true`, and
++journal.js tells the page a swim was kept with a bare event that carries nothing about the swim. It was built switched
++off on 14 December 2026, because the Worker deployed then refused the name with 400. The steps it took are below.
+ `logswim`, above, is different: it counts the button pressed, whether or not a swim is then saved.
+ 
+ What would be sent: `{"event":"keptswim"}`, nothing else. No place, day, time, level, note or photo. Like the other six
+diff --git a/actions/src/index.js b/actions/src/index.js
+index 1ea1e13a..59d234c5 100644
+--- a/actions/src/index.js
++++ b/actions/src/index.js
+@@ -12,10 +12,12 @@
+ // The first five since 10 Nov 2026 (PR #661); the other six count the redesign of 11 Nov 2026 (PRs #673-#676), none
+ // with a spot: an alert for a date asked for (dayalert), an alert for back to low risk asked for (lowalert), "Log a swim
+ // here" pressed (logswim), a row of the home page's spill feed opened (feed), the phone's search opened (search), and a
+-// day picked on the phone map's five-day strip (mapday). README, "What it counts".
+-// The twelfth (14 Dec 2026): SwimSignal's forecast card shown on another website (embed), with the place's id, sent only
+-// once the build switches it on (DIPCAST_EMBED_COUNT); README, "What it counts".
+-export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'embed'];
++// day picked on the phone map's five-day strip (mapday). README, "What it counts". The twelfth: a swim kept in the swim
++// journal (keptswim), not only "Log a swim here" pressed; no spot, as the six before it.
++// And SwimSignal's forecast card shown on another website (embed), with the place's id, sent only once the build
++// switches it on (DIPCAST_EMBED_COUNT); README, "What it counts". It is not one of the things done on the site, so the
++// privacy notice gives it sentences of its own rather than a place in the count.
++export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'keptswim', 'embed'];
+ const WITH_SPOT = new Set(['spot', 'day', 'save', 'embed']);
+ const SPOT_ID = /^[A-Za-z0-9_-]{1,80}$/;
+ export const WRITE_CAP = 300;     // KV writes a UTC day for this Worker (README, "Writes")
+diff --git a/actions/test/index.test.js b/actions/test/index.test.js
+index 09bac676..fa1c8055 100644
+--- a/actions/test/index.test.js
++++ b/actions/test/index.test.js
+@@ -30,7 +30,7 @@ const get = (q = '', token = env.READ_TOKEN) => handle(new Request('https://w.ex
+   { headers: token ? { Authorization: `Bearer ${token}` } : {} }), env, ctx, { now: NOW });
+ const settle = () => Promise.all(waits);
+ 
+-const NEW = ['dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday'];   // the redesign's, 11 Nov 2026
++const NEW = ['dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'keptswim'];   // the redesign's, 11 Nov 2026, and a kept swim
+ 
+ test('parseEvent takes the twelve actions and a spot id only where one belongs', () => {
+   assert.deepEqual(parseEvent('{"event":"spot","spot_id":"ilkley-lido"}'), { event: 'spot', spot: 'ilkley-lido' });
+@@ -54,28 +54,28 @@ test('a card shown on another site (embed) is counted with its place, and a bad
+   assert.deepEqual(day.spots['wharfe-burnsall'], { embed: 2 });
+ });
+ 
+-test("the redesign's six are taken, and never with a spot, whatever the page sends", () => {
++test("the redesign's seven are taken, and never with a spot, whatever the page sends", () => {
+   for (const e of NEW) {
+     assert.deepEqual(parseEvent(JSON.stringify({ event: e })), { event: e, spot: null }, e);
+     assert.deepEqual(parseEvent(JSON.stringify({ event: e, spot_id: 'ilkley-lido' })), { event: e, spot: null }, e);
+   }
+ });
+ 
+-test("the redesign's six are counted as day totals, in one write, with no per-spot record", async () => {
++test("the redesign's seven are counted as day totals, in one write, with no per-spot record", async () => {
+   const g = gate();
+   for (const e of NEW) assert.equal((await post({ event: e, spot_id: 'a' }, { wait: g.wait })).status, 204, e);
+   await post({ event: 'feed' }, { wait: g.wait });
+   g.open(); await settle();
+   assert.equal(env.COUNTS.writes, 1);
+-  assert.deepEqual(env.COUNTS.json('d/2026-11-10'), { counts: { dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1 }, spots: {}, writes: 1 });
++  assert.deepEqual(env.COUNTS.json('d/2026-11-10'), { counts: { dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1, keptswim: 1 }, spots: {}, writes: 1 });
+   const day = (await (await get('?from=2026-11-10&to=2026-11-10')).json()).days[0];
+-  assert.deepEqual(day.counts, { spot: 0, day: 0, save: 0, plan: 0, alerts: 0, dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1, embed: 0 });
++  assert.deepEqual(day.counts, { spot: 0, day: 0, save: 0, plan: 0, alerts: 0, dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1, keptswim: 1, embed: 0 });
+ });
+ 
+ test('a day written before the six existed reads back with zeros for them', async () => {
+   env.COUNTS.map.set('d/2026-11-10', JSON.stringify({ counts: { spot: 4, plan: 1 }, spots: {}, writes: 2 }));
+   const day = (await (await get('?from=2026-11-10&to=2026-11-10')).json()).days[0];
+-  assert.deepEqual(day.counts, { spot: 4, day: 0, save: 0, plan: 1, alerts: 0, dayalert: 0, lowalert: 0, logswim: 0, feed: 0, search: 0, mapday: 0, embed: 0 });
++  assert.deepEqual(day.counts, { spot: 4, day: 0, save: 0, plan: 1, alerts: 0, dayalert: 0, lowalert: 0, logswim: 0, feed: 0, search: 0, mapday: 0, keptswim: 0, embed: 0 });
+ });
+ 
+ test('a post is counted under its UTC day, with nothing about who sent it', async () => {
+diff --git a/scripts/build_site.py b/scripts/build_site.py
+index 20770622..3d0e00d8 100644
+--- a/scripts/build_site.py
++++ b/scripts/build_site.py
+@@ -427,11 +427,12 @@ def ask_config() -> dict | None:
+ ACTIONS_URL_ENV = "DIPCAST_ACTIONS_URL"
+ ACTIONS_META = '<meta name="swimsignal-actions" content="{url}">'
+ ACTIONS_PRIVACY = (
+-    '<h2 id="action-counts">Action counts</h2>\n<p>To learn whether the site is useful, SwimSignal counts how often eleven '
++    '<h2 id="action-counts">Action counts</h2>\n<p>To learn whether the site is useful, SwimSignal counts how often twelve '
+     "things are done on it: a spot's page opened, a day picked on a spot's page, a spot saved, a plan made on Plan a "
+     "swim, alerts turned on, an alert asked for on a spot's page for a date, an alert asked for on a spot's page for "
+     "when it is back to low risk, \"Log a swim here\" pressed, a row of the spill feed on the home page opened, search "
+-    "opened on a phone, and a day picked on a phone's map. When you do one, your browser sends SwimSignal's counting service, which runs on "
++    "opened on a phone, a day picked on a phone's map, and a swim saved in your swim journal (only that one was saved, "
++    "nothing about the swim). When you do one, your browser sends SwimSignal's counting service, which runs on "
+     "Cloudflare Workers, the name of the action and, for the first three, which spot. The service adds one to that "
+     "day's total and keeps nothing else: not your IP address, not your browser's details, no cookie and no identifier, "
+     "so it cannot tell whether two actions came from the same person or the same device. Nothing is stored on your "
+@@ -442,9 +443,9 @@ ACTIONS_PRIVACY = (
+     "bottom of the home page, or if your browser sends Global Privacy Control or Do Not Track.</p>\n")
+ # The short version's sentence about analytics, with the page-view counter off and on (NO_COUNTER, WITH_COUNTER).
+ ACTIONS_SWAPS = [
+-    (NO_COUNTER[1], "There is no third-party tracking. Eleven actions, such as saving a spot, are counted as daily totals "
++    (NO_COUNTER[1], "There is no third-party tracking. Twelve actions, such as saving a spot, are counted as daily totals "
+                     "that hold nothing about who did them (see Action counts)."),
+-    ("There is no other analytics or tracking.", "Eleven actions, such as saving a spot, are also counted as daily totals "
++    ("There is no other analytics or tracking.", "Twelve actions, such as saving a spot, are also counted as daily totals "
+      "that hold nothing about who did them (see Action counts). There is no other analytics or tracking."),
+ ]
+ 
+diff --git a/src/dipcast/site/preview/app.js b/src/dipcast/site/preview/app.js
+index 04e2225d..61dce1fc 100644
+--- a/src/dipcast/site/preview/app.js
++++ b/src/dipcast/site/preview/app.js
+@@ -95,7 +95,7 @@ function countAction(event, spotId) {
+ // to a name it does not know, so the switch and the privacy notice's list change together, after the Worker is deployed
+ // (actions/README.md, "A swim kept: switched off"; actions/patches/count-kept-swims.patch). The count is the name alone:
+ // no place, no day, no level, no note (tests/site_preview_action_counts.test.cjs).
+-const COUNT_KEPT_SWIMS = false;
++const COUNT_KEPT_SWIMS = true;
+ // A listed place, not a point tapped on the map: only these were counted as a spot's page on the earlier page.
+ const listed = id => !!(DATA && id && DATA.spots.some(p => p.id === id));
+ let planCounted = '';   // where the last plan counted started from: a new day or distance is the same plan
+diff --git a/tests/test_action_counts.py b/tests/test_action_counts.py
+index ba59476b..b29e2b28 100644
+--- a/tests/test_action_counts.py
++++ b/tests/test_action_counts.py
+@@ -48,9 +48,10 @@ def test_on_the_app_names_the_worker_and_the_notice_says_what_is_counted(tmp_pat
+     assert privacy.index('<h2 id="action-counts">Action counts</h2>') < privacy.index("<h2>The server version</h2>")
+     assert "Last updated 17 November 2026 (action counts)." in privacy
+     assert "There is no analytics script" not in privacy
+-    assert "There is no third-party tracking. Eleven actions" in privacy
++    assert "There is no third-party tracking. Twelve actions" in privacy
+     for words in ("not your IP address", "no cookie and no identifier", "Nothing is stored on your device",
+-                  "Don't count my visits", "Global Privacy Control", "how often eleven things",
++                  "Don't count my visits", "Global Privacy Control", "how often twelve things",
++                  "a swim saved in your swim journal (only that one was saved, nothing about the swim)",
+                   "for a date", "back to low risk", '"Log a swim here" pressed', "spill feed on the home page",
+                   "search opened on a phone", "a day picked on a phone's map", "for the first three, which spot"):
+         assert words in privacy, words

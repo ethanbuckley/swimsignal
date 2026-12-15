@@ -60,3 +60,24 @@ def test_seasons_say_which_months_get_the_line():
     rows = pd.DataFrame({"date": days, "water": "w", "err": [2.5] * 120 + [0.0] * 50})
     s = c.seasons(rows)
     assert s["may_sep"]["line"] == "not shown" and s["oct_apr"]["line"] == "not checked in these months"
+
+
+import leads as lt  # noqa: E402
+
+
+def test_sea_leads_scores_the_k_day_old_figure_on_shared_rows():
+    days = pd.date_range("2025-07-01", periods=10)
+    series = {"w": pd.Series(np.arange(10) * 0.3 + 15.0, index=days)}     # warming 0.3 °C a day
+    rows = pd.DataFrame({"water": ["w", "w"], "date": [days[4], days[8]], "temp": [16.2, 17.4], "shown": [16.0, 17.0]})
+    scored, counts = lt.part_a(rows, series)
+    assert counts["rows_lost_no_earlier_day"] == 1 and counts["rows_scored"] == 1   # day 4 has no day -1
+    r = scored.iloc[0]
+    assert r["p0"] == 17.0 and r["p5"] == 16.0 and r["e5"] == 16.0 - 17.4
+    m = lt.lead_metrics(scored, 5)
+    assert m["d_rmse"] > 0 and m["same_as_today"] == 0.0
+
+
+def test_sea_leads_interval_is_zero_when_leads_agree():
+    g = np.array(["a", "a", "b", "c"])
+    e = np.array([1.0, -1.0, 0.5, 2.0])
+    assert lt.boot_diff(g, e, e, n=50) == (0.0, 0.0)

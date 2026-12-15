@@ -10,6 +10,8 @@ One Workers KV entry per browser, holding:
 - the list of saved spot ids;
 - `weekly: true`, only if the visitor asked for the weekly note ([The weekly note](#the-weekly-note));
 - `dates`, only if the visitor asked on the organisers' page about a date: up to 10 pairs of a spot id and a date, each forgotten after its date ([Alerts for a date](#alerts-for-a-date));
+- `clears`, only if the visitor asked on a spot's page to hear when it is back to low risk ([Back to low risk](#back-to-low-risk));
+- `suits`, only if the visitor set days that suit them on a saved place's page: the choices, the day the place was last told about and the days named ([Days that suit you](#days-that-suit-you));
 - the time of the last change.
 
 No personal names, email addresses or IP addresses. (Email alerts, below, keep an address once its owner confirms it.) Cloudflare sees each request's IP address, as any host does, but the Worker does not store it. A second entry, `state`, holds the rank of every spot at the last run, and each spot's level on each of the forecast's five days, so the next run can tell what has changed. While alerts are pending, `queue` holds subscription key hashes, the affected spots' public forecast details, the comparison state needed to recover an interrupted run, and bounded retry counters/times. `weekq` holds the weekly note's Thursday date and the key hashes still to send to.
@@ -279,6 +281,88 @@ How you will know it worked: open a spot at moderate risk or higher in a browser
 The mistake to avoid: setting the variable before deploying the Worker. The button would show, and pressing it would say "Could not change this alert: spots must be an array".
 
 To turn it off: delete the variable. The next build removes the button and stops the Worker sending. Requests already made lapse within 14 days.
+
+## Days that suit you
+
+"Tell me when a coming weekend morning here is low risk and the water is at least 10 °C." On a saved place's page, a browser with alerts on picks what suits it there, and gets a message when a coming day in the issued forecast matches (`src/suits.js`). Built 14 Dec 2026, off until Ethan deploys the Worker and sets `DIPCAST_PUSH_SUITS`.
+
+### The choices
+
+One set a place, at most 10 places. Each is from a fixed list, which the page offers and the Worker checks:
+
+- **Spill risk:** `low` (low risk) or `moderate` (low or moderate risk). The day's level is the page's own for that day. Only places with a daily level count, and only the four risk levels: "No monitored overflow found upstream" never matches "low risk".
+- **Water:** any, or at least 8, 10, 12, 14 or 16 °C. The figure is the one the page shows for that day: the river estimate for the days ahead (`water_temp_days`, given with its give-or-take, October to December at rivers). A day without a figure never matches a water choice, and the page offers the water choice only where there is one.
+- **Days:** any, weekends (Saturday and Sunday) or weekdays (Monday to Friday). Bank holidays count as the weekday they fall on.
+- **Time of day:** any, mornings (the forecast's sunrise at or before 07:30) or evenings (sunset at 18:00 or later). The times are Open-Meteo's, as the page shows them. So in midwinter no day matches "mornings" or "evenings": the choice is about daylight, and there is none before or after work then.
+
+### When it fires
+
+At every build while the alert is on, between 07:00 and 21:00 UK time (a build in the night tells no one; the first build after 07:00 does). For each place:
+
+- the coming days that match: never today (a message about today could come after the morning or evening it names), never while official advice restricting swimming shows there;
+- minus the days already named in a message;
+- and nothing at all if the place had a message today (UK date). **At most one message a place a day.**
+
+It is checked again when sent, against the latest `alerts.json`: a day that stopped matching is left out, and nothing is sent if none is left. After a message the record keeps the day it went (`last`) and the days it named (`told`). Changing a place's choices keeps `last`, so a change cannot bring a second message the same day, and clears `told`, so the new choices can name a day again.
+
+### What it says
+
+One place: its name and the days, each day's headline and figures, what to do for a single day, and the page's caveat. It opens the place's page on the first day named.
+
+```
+River Dart, Spitchwick: Saturday matches your alert
+Saturday 19 December: Moderate risk: sewage spills. Water about 11 °C, give or take 3 °C. Sunrise 06:40. Take more care. A forecast, not a water test: check the signs at the water before you swim.
+```
+
+Where an official notice that does not restrict swimming shows, its marker goes first. Several places in one build are one message, "Days that match your alerts at 2 places", a line each, opening the Saved page. It never says "safe" or "clean" and never tells anyone to swim (a test checks). Tag `dipspot-<id>-suits-<first date>`.
+
+### The API
+
+`POST /subscribe` takes `{"subscription": {...}, "suits": [{"spot", "max", "min_c", "days", "time"}, ...]}`: the whole list each time, none twice. `[]` stops them all. What the request leaves out (saved spots, the weekly note, dates, back to low risk) is kept.
+
+### What it stores
+
+In the subscription's record, `suits: [{spot, max, min_c, days, time, last?, told?}]`, and in its key's metadata `m: ["<spot> <max> <min_c> <days> <time> <last or -> <told,... or ->"]`. Nothing in `state`. The browser keeps its own list in `dipcast.pushsuits`, to show which are on.
+
+### What the build adds to alerts.json
+
+Only with the switch on, so the file is byte for byte as before until then: `"suit_alerts": true`, and at each place with a daily level `light` (each day's `[sunrise, sunset]`) and, where the page has one for the days ahead, `water` (`{"pm": 3, "c": [null, 9, 9, 8, 9]}`; today's is always null). On the issue of 14 Dec 2026 20:06 UTC that took the file from 68,108 to 81,638 bytes. The Worker reads it every 2 minutes, so parsing it costs a little more CPU each run; the 10 ms limit was not measured with it.
+
+### Free-plan budget
+
+While it is on, every build between 07:00 and 21:00 lists the subscriptions once (one list call per 1,000 records). Each message sent writes its record once, as back to low risk does; the free plan allows 1,000 KV writes a day. Two items that would each write the same record (a "back to low risk" and a "days that suit you") go in separate runs, two minutes apart, because KV takes one write a second to a key.
+
+### Not by email
+
+Push only, like back to low risk.
+
+### Deploying it (Ethan)
+
+The order matters: Worker first, then the workflow line, then the variable. The live Worker (version 5ed30815, deployed 10 Nov 2026 from 9d3cfd6a) predates both this and back to low risk; deploying from main brings both, and back to low risk stays off until `DIPCAST_PUSH_CLEARS` is set. It also brings the `wrangler.toml` change of 6d6d1530 (`DISPATCH_FRESH_MIN = "150"`), which does nothing while `GITHUB_DISPATCH_TOKEN` is unset.
+
+1. Merge the pull request. Then, in a terminal, in the main checkout: `git switch main && git pull`.
+2. `cd push`, then `ls src/suits.js`. It prints `src/suits.js`. If it says "No such file", the pull did not bring the merge: stop and pull again.
+3. `npm test`. The last lines say `fail 0`.
+4. `npx wrangler deploy`. It prints the Worker's address and a new version id.
+5. Add the variable to the build. In `.github/workflows/site.yml`, under `DIPCAST_PUSH_CLEARS: ${{ vars.DIPCAST_PUSH_CLEARS }}`, add these two lines with the same indent, then commit and push to main (your token can change workflow files; the sessions' cannot):
+
+   ```
+             # Days that suit you, set on a saved place's page (push/README.md): 1 once the Worker that takes the choices is deployed.
+             DIPCAST_PUSH_SUITS: ${{ vars.DIPCAST_PUSH_SUITS }}
+   ```
+6. In GitHub: Settings, Secrets and variables, Actions, Variables, New repository variable. Name `DIPCAST_PUSH_SUITS`, value `1`.
+7. Wait for the next site build, or start one from the Actions tab.
+
+How you will know it worked:
+
+- `https://swimsignal.co.uk/data/alerts.json` contains `"suit_alerts":true`, and a place's entry has `"light":[[`.
+- On your phone, in the Home Screen app with alerts on, open a saved place with a daily level. Under its other alert there is "Tell me when a day here suits me". Pick "Low risk", "Any day", "Any time" and press "Turn on this alert". It says "Alert on: Low risk, any day."
+- At the next build between 07:00 and 21:00 where a coming day there is low risk, a notification arrives: "<place>: <day> matches your alert". `npx wrangler tail swimsignal-push` while a build lands shows the cron line ending `, 1 days that suit`.
+- The privacy notice's Alerts section has the sentence that begins "If you set, on a saved place's page, what suits you there", and its date line ends "alerts for days that suit you)".
+
+The mistake to avoid: setting the variable before deploying the Worker, or before the `site.yml` line. Before the deploy, the button would show and pressing it would say "Could not change this alert: spots must be an array" (the old Worker does not know `suits`). Without the `site.yml` line the variable never reaches the build, so nothing changes and it looks as though the switch is broken.
+
+To turn it off: delete the variable `DIPCAST_PUSH_SUITS`. The next build removes the choices from the page and drops `suit_alerts`, so the Worker sends none. Choices already stored stay in their records, unused, until the browser turns alerts off. To roll the Worker back as well: `npx wrangler rollback 5ed30815` from `push/` (or pick that version under Workers, swimsignal-push, Deployments, in the Cloudflare dashboard). Roll back only after deleting the variable: the old Worker refuses `suits`, so a page still offering the choices would show an error.
 
 ## Setup
 

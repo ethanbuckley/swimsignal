@@ -1,0 +1,17 @@
+{"cloned_from_main_cache": 112, "cell_years_to_fetch": 1166, "requests": 123, "weighted_calls_about": 3040}
+{"year": 2012, "cell_years_done": 85, "seconds": 37}
+{"year": 2013, "cell_years_done": 170, "seconds": 74}
+{"year": 2014, "cell_years_done": 255, "seconds": 122}
+{"year": 2015, "cell_years_done": 340, "seconds": 199}
+{"year": 2016, "cell_years_done": 425, "seconds": 245}
+{"year": 2017, "cell_years_done": 510, "seconds": 296}
+{"year": 2018, "cell_years_done": 595, "seconds": 348}
+{"year": 2019, "cell_years_done": 680, "seconds": 430}
+{"year": 2020, "cell_years_done": 765, "seconds": 474}
+{"year": 2021, "cell_years_done": 851, "seconds": 522}
+{"year": 2022, "cell_years_done": 938, "seconds": 568}
+{"year": 2023, "cell_years_done": 994, "seconds": 612}
+{"year": 2024, "cell_years_done": 1050, "seconds": 642}
+{"year": 2025, "cell_years_done": 1106, "seconds": 667}
+{"year": 2026, "cell_years_done": 1166, "seconds": 695}
+{"fetched": 1166, "missing_after": 0, "requests_made": {"total": 139, "by_host": {"archive-api.open-meteo.com": 139}}}

@@ -140,11 +140,13 @@ def test_the_winter_word_is_off_with_another_file(winter, monkeypatch):
     assert ru.winter_cuts() == {} and ru.winter_direction(53.93189, -1.81618, 0.9, 11) is None
 
 
-def test_the_forecast_gives_the_winter_word_to_today_only_from_the_figure_without_soil_moisture():
+def test_the_forecast_gives_the_winter_word_to_the_allowed_days_from_the_figure_without_soil_moisture():
     src = (ROOT / "src" / "dipcast" / "model" / "forecast.py").read_text()
     plain, swap = src.index("p_plain = p_ec"), src.index("p_ec, soil_state = river_ecoli(")
     assert src.index("p_ec = em.predict(X)") < plain < swap          # taken before the soil-moisture model replaces it
-    assert 'if days[j] == now.floor("D") and not (np.isnan(r48[j]) or np.isnan(p_plain[j])):' in src
+    # Today only unless the second switch is on (river_usual.winter_lead_ok; tested below).
+    assert "if (lead >= 0 and river_usual.winter_lead_ok(lead)" in src
+    assert "and not (np.isnan(r48[j]) or np.isnan(p_plain[j]))):" in src
     assert "river_usual.winter_direction(lat, lon, round(float(p_plain[j]), 3), days[j].month)" in src
     assert src.count('row["ecoli_usual_winter"]') == 1 and src.count('row["p_ecoli_gt900"] =') == 1
 
@@ -171,3 +173,66 @@ def test_the_method_page_paragraph_only_while_the_switch_is_on(monkeypatch):
     assert 'id="winter-river-line"' in on and "today only" in on and "no figure" in on and bs.RIVER_WINTER_MARK not in on
     with pytest.raises(ValueError):
         bs.with_river_winter(off)
+
+
+# The word on days 1 to 4 (docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md): a second switch, off by default.
+def test_the_days_ahead_switch_is_off_unless_set_and_needs_the_first():
+    import os
+    assert "DIPCAST_RIVER_WINTER_DAYS" not in os.environ and config.RIVER_WINTER_DAYS is False
+    src = (ROOT / "src" / "dipcast" / "config.py").read_text()
+    assert 'RIVER_WINTER_DAYS = os.environ.get("DIPCAST_RIVER_WINTER_DAYS", "") == "1"' in src
+    assert config.RIVER_WINTER_DAYS_AHEAD == 4
+
+
+def test_which_days_may_carry_the_winter_word(monkeypatch):
+    monkeypatch.setattr(config, "RIVER_WINTER_LINE", True)
+    monkeypatch.setattr(config, "RIVER_WINTER_DAYS", False)
+    assert [ru.winter_lead_ok(k) for k in range(7)] == [True] + [False] * 6       # today only, as before
+    monkeypatch.setattr(config, "RIVER_WINTER_DAYS", True)
+    assert [ru.winter_lead_ok(k) for k in range(7)] == [True] * 5 + [False] * 2   # leads 1 to 4 passed; 5 was not tested
+    assert ru.winter_lead_ok(-1) is False
+    monkeypatch.setattr(config, "RIVER_WINTER_LINE", False)                         # without the first switch, no word
+    assert ru.winter_days_on() is False and [ru.winter_lead_ok(k) for k in range(1, 5)] == [False] * 4
+
+
+def test_the_forecast_marks_a_later_day_with_its_lead_and_logs_the_plain_figure():
+    src = (ROOT / "src" / "dipcast" / "model" / "forecast.py").read_text()
+    assert "lead = (days[j].date() - now.date()).days" in src
+    assert "if (lead >= 0 and river_usual.winter_lead_ok(lead)" in src
+    assert 'row["ecoli_usual_winter_lead"] = lead' in src and "p_ecoli_plain=p_plain" in src
+    log_src = (ROOT / "src" / "dipcast" / "forecast_log.py").read_text()
+    assert "ADD COLUMN IF NOT EXISTS p_ecoli_plain DOUBLE" in log_src
+
+
+def test_the_plain_figure_is_logged_at_every_lead(tmp_path, monkeypatch):
+    import numpy as np
+    import pandas as pd
+
+    from dipcast import forecast_log as fl
+    monkeypatch.setattr(config, "DUCKDB_PATH", tmp_path / "log.duckdb")
+    days = pd.date_range("2026-12-13", periods=6, freq="D", tz="Europe/London")
+    plain = np.array([0.1, 0.2, 0.3, 0.4, np.nan, 0.6])
+    fl.log_forecast(pd.Timestamp("2026-12-14 06:30", tz="Europe/London"), 54.0, -2.0, "river", "x", 0.1, days,
+                    np.full(6, 0.2), pd.DataFrame({"site_id": [], "has_live": [], "weight": []}), np.zeros((0, 6)),
+                    np.zeros((0, 6)), p_ecoli=np.full(6, 0.5), p_ecoli_plain=plain)
+    con = fl._conn()
+    try:
+        got = con.execute("SELECT lead, p_ecoli_plain FROM forecast_points ORDER BY lead").fetchall()
+    finally:
+        con.close()
+    assert [g[0] for g in got] == [0, 1, 2, 3, 4] and [g[1] for g in got] == [0.2, 0.3, 0.4, None, 0.6]
+
+
+def test_the_method_page_says_the_next_four_days_only_with_both_switches(monkeypatch):
+    import build_site as bs
+    page = (ROOT / "src" / "dipcast" / "pages" / "methods.html").read_text()
+    monkeypatch.setattr(config, "RIVER_WINTER_LINE", True)
+    monkeypatch.setattr(config, "RIVER_WINTER_DAYS", False)
+    assert bs.with_river_winter(page) == page.replace(bs.RIVER_WINTER_MARK, bs.RIVER_WINTER_METHOD)
+    monkeypatch.setattr(config, "RIVER_WINTER_DAYS", True)
+    days = bs.with_river_winter(page)
+    para = days[days.index('<p id="winter-river-line">'):]
+    para = para[:para.index("</p>")]
+    assert "today and the next four days" in para and "today only" not in para and "RIVER-WINTER-DAYS-STATEMENT" in para
+    monkeypatch.setattr(config, "RIVER_WINTER_LINE", False)
+    assert bs.with_river_winter(page) == page.replace(bs.RIVER_WINTER_MARK, "")
