@@ -7182,6 +7182,12 @@ def build(refresh: bool = True) -> dict:
     # request a day, one row a gauge, to 30 September 2027. A log: nothing reaches the site.
     from dipcast import gauge_feed_delay
     health["gauge_feed_delay"] = gauge_feed_delay.log_day(generated, __version__)
+    # The forecast verification archive (docs/VERIFICATION-ARCHIVE-2026-12.md): every issued forecast in one record shape,
+    # the sea temperature, wave and EA risk forecasts no provider keeps, and the observations that verify them, with
+    # sealed outcomes kept out. Its own files in the state folder; nothing reaches the site, and it cannot stop a build.
+    from dipcast import verification_archive
+    health["verification_archive"] = verification_archive.run(generated, coastal_sites=coastal.get("sites")) if refresh else {
+        "no refresh": True}
     (SITE / "data" / "coastal.json").write_text(json.dumps(coastal))
     health["coastal"] = {"status": coastal["status"], "sites": len(coastal["sites"]),
                          "samples": coastal.get("samples", {}).get("state"),

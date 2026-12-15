@@ -1,0 +1,259 @@
+"""The forecast verification archive (src/dipcast/verification_archive.py) and the spill feed delay log
+(src/dipcast/spill_feed_delay.py)."""
+import json
+
+import duckdb
+import numpy as np
+import pandas as pd
+import pytest
+
+from dipcast import spill_feed_delay as sfd
+from dipcast import verification_archive as va
+from dipcast.forecast_log import _conn as state_conn
+from dipcast.forecast_log import append_rows
+
+NOW = pd.Timestamp("2026-12-15T09:00:00Z")
+RIVER_BW = "uke4100-08901"      # Wharfe at Cromwheel, a river bathing water
+RAYRIGG = "ukd1203-45675"       # one of the lake winter seal's three lakes
+
+
+def _seals(tmp_path, extra=()):
+    doc = json.loads(va.SEALS_PATH.read_text())
+    doc["seals"] += list(extra)
+    p = tmp_path / "seals.json"
+    p.write_text(json.dumps(doc))
+    return va.load_seals(p)
+
+
+def test_the_committed_seals_cover_the_preregistered_reads_this_archive_could_touch():
+    seals = {s.id: s for s in va.load_seals()}
+    assert {"lake-winter-2026-27", "primary-2027", "ml-v2-live-2027", "lake-range-2027", "waves-ahead-part2"} <= set(seals)
+    assert all(s.mode == "external" for s in seals.values())
+    lw = seals["lake-winter-2026-27"]
+    assert lw.locations == {"ukd1203-45675", "ukd1101-45800", "ukj2310-11945"}
+    s = va.load_seals()
+    assert va.seal_of("ecoli_gt900", RAYRIGG, "2027-01-10", s).id == "lake-winter-2026-27"
+    assert va.seal_of("ecoli_gt900", "bw-" + RAYRIGG, "2027-01-10", s).id == "lake-winter-2026-27"   # spot id form
+    assert va.seal_of("ecoli_gt900", RAYRIGG, "2026-10-31", s) is None
+    assert va.seal_of("ecoli_gt900", RIVER_BW, "2027-06-01", s).id in ("primary-2027", "ml-v2-live-2027")
+    assert va.seal_of("ecoli_gt900", RIVER_BW, "2028-06-01", s).id == "ml-v2-live-2027"
+    assert va.seal_of("river_sewage_risk", "anything", "2027-07-01", s).id == "primary-2027"
+    assert va.seal_of("water_temp", RIVER_BW, "2027-07-01", s) is None
+
+
+def test_every_forecast_has_a_kind_the_report_knows():
+    meta = json.loads(va.FORECASTS_PATH.read_text())["forecasts"]
+    assert set(meta) >= {"river_sewage_risk", "ecoli_gt900", "lake_ecoli_range", "water_temp", "river_level", "sea_temp",
+                         "wave_height", "ea_prf", "ecoli_gt900_ml_v2_live"}
+    assert {m["kind"] for m in meta.values()} <= {"index", "probability", "range", "continuous", "category"}
+
+
+def _state_with_points(path, issued):
+    con = state_conn(path)
+    rows = []
+    for t in issued:
+        for lead in range(3):
+            day = (t.tz_convert("Europe/London").normalize() + pd.Timedelta(days=lead)).date()
+            rows.append((t, 53.93189, -1.81618, "river", "Wharfe", 0.05, day, lead, 0.1 + lead / 10, 0.2, 4.0,
+                         "v1", [0.05, 0.3], None, 0.2))
+    from dipcast.forecast_log import POINT_COLUMNS
+    append_rows(con, "forecast_points", POINT_COLUMNS, rows)
+    con.close()
+
+
+def test_forecast_points_are_copied_once_with_ids_baselines_and_intervals(tmp_path):
+    state, arch = tmp_path / "state.duckdb", tmp_path / "arch.duckdb"
+    issued = [pd.Timestamp("2026-12-14T07:00:00Z"), pd.Timestamp("2026-12-14T12:00:00Z"), pd.Timestamp("2026-12-15T07:00:00Z")]
+    _state_with_points(state, issued)
+    seals = _seals(tmp_path)
+    out = va.archive_tables(NOW, state, arch, seals, per_run=4)
+    assert out["forecast_points"] == 2 * 3 * 2          # two issues, three leads, risk and E. coli
+    assert out["water_temp_days_v1"] == "no table"
+    out = va.archive_tables(NOW, state, arch, seals, per_run=4)
+    assert out["forecast_points"] == 6                   # the third issue, from the watermark
+    assert va.archive_tables(NOW, state, arch, seals)["forecast_points"] == 0
+    con = duckdb.connect(str(arch))
+    df = con.execute("SELECT forecast, location_id, prediction, interval_low, interval_high, baseline_prediction, inputs "
+                     "FROM archive_v1 ORDER BY forecast").df()
+    con.close()
+    assert len(df) == 18 and set(df["location_id"]) == {RIVER_BW}
+    risk = df[df["forecast"] == "river_sewage_risk"]
+    assert np.allclose(risk["interval_low"], 0.05) and np.allclose(risk["interval_high"], 0.3)   # logged as 4-byte floats
+    assert (risk["baseline_prediction"] == 0.05).all() and (risk["inputs"] == "not logged").all()
+    assert (df[df["forecast"] == "ecoli_gt900"]["inputs"] == "complete").all()
+
+
+def test_daily_files_log_every_day_they_hold_with_persistence_as_baseline():
+    doc = {"fetched_at": "2026-12-15T05:10:00+00:00",
+           "sites": {"ukc1": {"2026-12-15": 9.4, "2026-12-16": 9.1, "2026-12-17": None}}}
+    df = va.from_daily_file(doc, "sites", "sea_temp", "sea", "sea temperature file")
+    assert list(df["lead_days"]) == [0, 1, 2]
+    assert list(df["inputs"]) == ["complete", "complete", "missing"]
+    assert (df["baseline_prediction"] == 9.4).all() and (df["evidence_status"] == "prospective").all()
+    assert va.from_daily_file({"sites": {}}, "sites", "sea_temp", "sea", "x").empty
+
+
+def test_prf_only_where_the_ea_provides_a_forecast():
+    sites = [{"id": "ukk1", "kind": "coastal", "advice": {"state": "increased", "origin": "PRF_PROVIDED",
+                                                          "predicted_at": "2026-12-15T08:00:00+00:00"}},
+             {"id": "ukk2", "kind": "coastal", "advice": {"state": "no_forecast", "origin": "NON_PRF_SITE",
+                                                          "predicted_at": "2026-12-15T08:00:00+00:00"}},
+             {"id": "ukk3", "kind": "coastal", "advice": {"state": "unavailable"}}]
+    df = va.from_prf(sites)
+    assert list(df["location_id"]) == ["ukk1"] and df["prediction"].iloc[0] == 1.0
+
+
+def test_capture_files_is_idempotent(tmp_path):
+    arch = tmp_path / "a.duckdb"
+    sea = {"fetched_at": "2026-12-15T05:10:00+00:00", "sites": {"ukc1": {"2026-12-15": 9.4, "2026-12-16": 9.1}}}
+    waves = {"fetched_at": "2026-12-16T05:10:00+00:00", "beaches": {"ukc1": {"2026-12-16": 1.2}}}
+    seals = _seals(tmp_path)
+    out = va.capture_files(NOW, arch, seals, coastal_sites=[], sea_doc=sea, waves_doc=waves)
+    assert out == {"sea_temp": 2, "wave_height": 1, "ea_prf": 0}
+    assert va.capture_files(NOW, arch, seals, coastal_sites=[], sea_doc=sea, waves_doc=waves)["sea_temp"] == 0
+    con = duckdb.connect(str(arch))
+    assert con.execute("SELECT seal_id FROM archive_v1 WHERE forecast = 'wave_height'").fetchone()[0] == "waves-ahead-part2"
+    con.close()
+
+
+def _records(rows, seals, now=NOW):
+    return va.finish(pd.DataFrame(rows), seals, now)
+
+
+def test_sealed_outcomes_never_reach_the_development_store_or_report(tmp_path):
+    arch, sealed = tmp_path / "a.duckdb", tmp_path / "s.duckdb"
+    archive_seal = {"id": "test-archive-seal", "record": "test", "forecasts": ["ecoli_gt900"],
+                    "locations": ["uke2203-08903"], "valid_from": "2026-12-01", "valid_to": "2026-12-31",
+                    "read_on_or_after": "2027-01-15", "mode": "archive"}
+    seals = _seals(tmp_path, [archive_seal])
+    base = {"forecast": "ecoli_gt900", "water_type": "river", "lead_days": 0, "model_version": "v1", "inputs": "complete",
+            "evidence_status": "production", "source": "test", "baseline_prediction": 0.1}
+    t = pd.Timestamp("2026-12-10T07:00:00Z")
+    recs = _records([{**base, "location_id": RIVER_BW, "issued_at": t, "valid_day": "2026-12-10", "prediction": 0.6},
+                     {**base, "location_id": "uke2203-08903", "issued_at": t, "valid_day": "2026-12-10", "prediction": 0.3},
+                     {**base, "forecast": "lake_ecoli_range", "location_id": RAYRIGG, "issued_at": t,
+                      "valid_day": "2026-12-10", "prediction": 50, "interval_low": 10, "interval_high": 200}], seals)
+    assert list(recs["seal_id"]) == [None, "test-archive-seal", "lake-winter-2026-27"]
+    con = va._conn(arch)
+    va.insert(con, "archive_v1", recs)
+    con.close()
+    samples = pd.DataFrame({"bw_id": [RIVER_BW, "uke2203-08903", RAYRIGG],
+                            "sample_time": pd.to_datetime(["2026-12-10T10:00:00Z"] * 3, utc=True),
+                            "ecoli": [1200.0, 50.0, 30.0]})
+    out = va.join_observations(NOW, arch, sealed, seals, samples)
+    assert out == {"observed": 1, "sealed_kept_apart": 1, "sealed_records_not_paired": 1}
+    con = duckdb.connect(str(arch))
+    assert con.execute("SELECT count(*) FROM observed_v1").fetchone()[0] == 1
+    con.close()
+    rep = va.report(NOW, arch, seals, tmp_path / "r.json", spill_delays={"rows": 0})
+    e = rep["forecasts"]["ecoli_gt900"]
+    assert e["overall"]["n"] == 1 and e["overall"]["brier"] == pytest.approx(0.16)
+    assert e["sealed"] == {"test-archive-seal": 1}
+    assert "overall" not in rep["forecasts"]["lake_ecoli_range"]
+    assert rep["forecasts"]["lake_ecoli_range"]["sealed"] == {"lake-winter-2026-27": 1}
+    # The held-apart outcome opens only through sealed_read, once, on or after its date.
+    ledger = tmp_path / "reads.jsonl"
+    va_load = va.load_seals
+    try:
+        va.load_seals = lambda path=None: seals
+        with pytest.raises(ValueError, match="not before"):
+            va.sealed_read("test-archive-seal", NOW, sealed, ledger)
+        got = va.sealed_read("test-archive-seal", pd.Timestamp("2027-01-15T12:00:00Z"), sealed, ledger)
+        assert list(got["observation"]) == [50.0]
+        with pytest.raises(ValueError, match="already read"):
+            va.sealed_read("test-archive-seal", pd.Timestamp("2027-01-16T12:00:00Z"), sealed, ledger)
+        with pytest.raises(ValueError, match="not a seal"):
+            va.sealed_read("lake-winter-2026-27", pd.Timestamp("2027-07-01T12:00:00Z"), sealed, ledger)
+    finally:
+        va.load_seals = va_load
+
+
+def test_a_seal_added_later_covers_records_archived_before_it(tmp_path):
+    arch = tmp_path / "a.duckdb"
+    seals = _seals(tmp_path)
+    rec = _records([{"forecast": "water_temp", "location_id": "x", "water_type": "river", "issued_at": NOW,
+                     "valid_day": "2026-12-16", "lead_days": 1, "model_version": "v", "prediction": 7.0,
+                     "baseline_prediction": 6.0}], seals)
+    assert rec["seal_id"].iloc[0] is None
+    con = va._conn(arch)
+    va.insert(con, "archive_v1", rec)
+    va.insert(con, "observed_v1", pd.DataFrame({"record_id": rec["record_id"], "observed_at": [NOW + pd.Timedelta(days=1)],
+                                                "observation": [8.0], "obs_source": "t", "rule": "t", "joined_at": NOW}),
+              va.OBS_COLUMNS)
+    con.close()
+    assert va.report(NOW, arch, seals, tmp_path / "r.json")["forecasts"]["water_temp"]["overall"]["n"] == 1
+    later = _seals(tmp_path, [{"id": "new", "record": "t", "forecasts": ["water_temp"], "locations": ["*"],
+                               "valid_from": "2026-12-01", "valid_to": "2026-12-31", "read_on_or_after": "2027-02-01",
+                               "mode": "external"}])
+    rep = va.report(NOW, arch, later, tmp_path / "r.json")["forecasts"]["water_temp"]
+    assert "overall" not in rep and rep["sealed"] == {"new": 1}
+
+
+def test_same_day_observations_and_scores():
+    t0, t1 = pd.Timestamp("2026-12-14T06:30:00Z"), pd.Timestamp("2026-12-15T06:30:00Z")
+    recs = pd.DataFrame({"record_id": ["a", "b", "c"], "forecast": "river_level", "location_id": "g1",
+                         "issued_at": [t0, t0, t1], "issue_day": ["2026-12-14", "2026-12-14", "2026-12-15"],
+                         "valid_day": ["2026-12-15", "2026-12-16", "2026-12-16"], "lead_days": [1, 2, 1],
+                         "prediction": [1.0, 1.1, 1.2], "baseline_prediction": [0.8, 0.8, 0.9]})
+    obs = va.same_day_observations(recs, "level", "t")
+    assert list(obs["record_id"]) == ["a"] and obs["observation"].iloc[0] == 0.9
+    g = pd.DataFrame({"prediction": [1.0, 2.0], "observation": [1.5, 2.0], "baseline_prediction": [2.0, 2.0],
+                      "interval_low": [0.5, np.nan], "interval_high": [1.4, np.nan]})
+    s = va.scores(g, "continuous", None)
+    assert s["mae"] == pytest.approx(0.25) and s["baseline_mae"] == pytest.approx(0.25)
+    assert s["interval_coverage"] == 0.0 and s["n_interval"] == 1
+
+
+def test_run_never_raises_and_says_what_happened(tmp_path, monkeypatch):
+    monkeypatch.setattr(va.config, "STATE", tmp_path)
+    monkeypatch.setattr(va.config, "DUCKDB_PATH", tmp_path / "dipcast.duckdb")
+    out = va.run(NOW, coastal_sites=[])
+    assert out["state"] == "ok" and "archived" in out and "report" in out
+    assert (tmp_path / va.REPORT_FILE).exists()
+
+
+# ---------------------------------------------------------------- spill feed delays
+
+def _poll(rows, at):
+    df = pd.DataFrame(rows)
+    df["fetched_at"] = pd.Timestamp(at)
+    for c in ("status_start", "latest_event_start", "latest_event_end", "last_updated"):
+        df[c] = pd.to_datetime(df.get(c), utc=True)
+    return df
+
+
+def test_new_starts_and_stops_are_logged_with_the_delay_a_build_saw(tmp_path):
+    prev = _poll([{"site_id": "A", "company": "X", "status": 0, "latest_event_end": "2026-12-15T05:00:00Z"},
+                  {"site_id": "B", "company": "X", "status": 1, "status_start": "2026-12-15T04:00:00Z"},
+                  {"site_id": "C", "company": "Y", "status": 1, "status_start": "2026-12-15T03:00:00Z"}],
+                 "2026-12-15T08:00:00Z")
+    cur = _poll([{"site_id": "A", "company": "X", "status": 1, "status_start": "2026-12-15T07:30:00Z",
+                  "latest_event_end": "2026-12-15T05:00:00Z", "last_updated": "2026-12-15T08:10:00Z"},
+                 {"site_id": "B", "company": "X", "status": 0, "status_start": None,
+                  "latest_event_end": "2026-12-15T08:20:00Z"},
+                 {"site_id": "C", "company": "Y", "status": 1, "status_start": "2026-12-15T03:00:00Z"},
+                 {"site_id": "D", "company": "Y", "status": 1, "status_start": "2026-12-15T08:00:00Z"}],
+                "2026-12-15T08:30:00Z")
+    ch = sfd.changes(cur, prev).set_index("site_id")
+    assert set(ch.index) == {"A", "B"}                       # C unchanged; D has no previous snapshot
+    a, b = ch.loc["A"], ch.loc["B"]
+    assert a["change"] == "start" and a["seen_lag_min"] == 60.0 and a["stamp_lag_min"] == 40.0
+    assert bool(a["missed_by_prev_poll"]) and a["prev_lag_min"] == 30.0
+    assert b["change"] == "stop" and b["seen_lag_min"] == 10.0 and not bool(b["missed_by_prev_poll"])
+    db = tmp_path / "s.duckdb"
+    assert sfd.log_poll(cur, prev, db)["rows"] == 2
+    assert sfd.log_poll(cur, None, db) == {"state": "ok", "rows": 0}
+    s = sfd.summary(db)
+    assert s["rows"] == 2 and {(x["change"], x["n"]) for x in s["by"]} == {("start", 1), ("stop", 1)}
+
+
+def test_a_carried_row_keeps_its_last_status_so_a_running_spill_is_not_new():
+    prev = _poll([{"site_id": "A", "company": "X", "status": -3, "last_status": 1.0,
+                   "status_start": "2026-12-15T04:00:00Z"}], "2026-12-15T06:00:00Z")
+    cur = _poll([{"site_id": "A", "company": "X", "status": 1, "status_start": "2026-12-15T04:00:00Z"}],
+                "2026-12-15T08:30:00Z")
+    assert sfd.changes(cur, prev).empty
+
+
+def test_the_delay_log_never_raises():
+    assert sfd.log_poll(pd.DataFrame({"x": [1]}), pd.DataFrame({"y": [1]}))["state"] == "error"
