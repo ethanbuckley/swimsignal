@@ -900,8 +900,12 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
         word = (f'{lvl.capitalize()} risk today' if lvl in LEVEL_COLOUR
                 else ALONG_WORD["no overflows"] if lvl == "no overflows" else "No level today")
         tx = X + 40 if narrow else X + 76
+        slot = 32 if narrow else 34
+        # The link's hit area is the label's whole slot, to the drawing's right edge: the name alone was 14-16 px tall.
+        # The slot is the column's own, so it never covers another label. Unpainted, so nothing is seen.
+        hit = f'<rect x="{tx - 4}" y="{ly - slot / 2:.1f}" width="{W - tx + 4}" height="{slot}" class="hit"/>'
         parts.append(f'<path d="M{X + 8} {yy:.1f} L{tx - 6} {ly:.1f}" class="lead"/>'
-                     f'<a href="spot/{e(p["id"])}/"><text x="{tx}" y="{ly - 1:.1f}" class="pl">{e(p["name"])}</text></a>'
+                     f'<a href="spot/{e(p["id"])}/">{hit}<text x="{tx}" y="{ly - 1:.1f}" class="pl">{e(p["name"])}</text></a>'
                      f'<text x="{tx}" y="{ly + 14:.1f}" class="lv" style="fill:{word_colour(lvl)}">{word}</text>')
     cands = ([(0, j.km, "ov", j) for j in spilled if live_state(j) == "discharging"]
              + [(1, km, "trib", nm) for km, nm in tribs]
@@ -1059,6 +1063,7 @@ p.wt-face { display:grid; gap:4px; margin:0; }
 .rl .ov-q { fill:var(--ov-quiet); } .rl .ov-u { fill:var(--card); stroke:var(--ov-none); stroke-width:1.3; stroke-dasharray:2 1.5; }
 .rl .ov-dis { fill:var(--veryhigh); stroke:var(--card); stroke-width:2; } .rl .ov-rec { fill:var(--card); stroke:var(--veryhigh); stroke-width:2.4; }
 .rl .ovl { font-size:13px; font-weight:600; fill:var(--ink); }
+.rl .hit, .fa .hit { fill:none; pointer-events:all; }
 .rl .place { fill:var(--card); stroke:var(--brand); stroke-width:3; } .rl .pl { font-size:15px; font-weight:700; fill:var(--ink); }
 .rl a:hover .pl, .rl a:focus .pl { fill:var(--brand); text-decoration:underline; } .rl .lv { font-size:13px; font-weight:600; }
 .rl-note { font-size:var(--fs-note); color:var(--muted); margin:0; max-width:640px; }
@@ -1220,7 +1225,10 @@ def along_svg(stem: Stem, rows: list[dict], places: list[dict], narrow: bool = F
         anchor, lo = ("start", x) if x + w < x1 else ("end", x - w)
         if all(lo + w + 6 <= a or lo >= b + 6 for a, b in taken):
             taken.append((lo, lo + w))
-            parts.append(f'<a href="spot/{e(p["id"])}/"><text x="{x:.1f}" y="{names_y}" class="fa-pl" text-anchor="{anchor}">{e(p["name"])}</text></a>')
+            # A hit area 32 units tall (about 25 px at 320 px wide, where the drawing is drawn at 0.77) around the name,
+            # ending at the drawing's foot.
+            hit = f'<rect x="{lo - 3:.1f}" y="{names_y - 24}" width="{w + 6:.1f}" height="32" class="hit"/>'
+            parts.append(f'<a href="spot/{e(p["id"])}/">{hit}<text x="{x:.1f}" y="{names_y}" class="fa-pl" text-anchor="{anchor}">{e(p["name"])}</text></a>')
     step = 10 if L <= 60 else 25 if L <= 200 else 50
     for k in range(0, int(L) + 1, step):
         parts.append(f'<text x="{xs(k):.1f}" y="{y + 17}" class="km" text-anchor="{"start" if k == 0 else "middle"}">{"Top" if k == 0 else f"{k} km"}</text>')
