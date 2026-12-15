@@ -5,8 +5,9 @@ that plan: replace the predicted spill history with the observed one, and test a
 expected). Development only, on rows every earlier study has already read. Nothing on the site changes. No
 forecast, issued prediction, frozen window, held-back row or the 2027 primary evaluation is touched.
 
-**Status: plan stated, before any outcome was joined to the new features.** The plan, the kill condition and the
-code are pushed in the commit that adds this file. The result section is added afterwards.
+**Status: run once, 15 December 2026, on seen rows. Observed history: not shown either way (+0.014, −0.0003 to
++0.026); next step is more rows. Spill surprise: killed as stated (−0.003).** The plan, the kill condition and the
+code were pushed in `5d969210` before any outcome was joined; the result section below was added after the run.
 
 ## The question
 
@@ -118,3 +119,78 @@ An interval that includes zero does not show the two equal.
 - Occurrence and duration only. The records hold no volume or concentration.
 - Travel time is production's fixed-speed estimate; a wrong travel time blurs the windows (that is idea 1's question).
 - `obs_cover` is company-level; monitor downtime at a single overflow is invisible here.
+
+## Result, 15 December 2026 (development, seen rows)
+
+Run once on commit `5d969210` ([`compare.json`](v4-observed/compare.json)). 3,647 rows at 98 places in 54 river
+systems (132 system-seasons), 92 places with 15 or more rows; 44.9% over 900. Same rows, same folds, every arm.
+
+| Arm | Within-place order | Mean squared error, log10 count |
+|---|---|---|
+| B, rain and date | 0.391 | 0.243 |
+| P, predicted history | 0.402 | 0.240 |
+| O, observed history | 0.416 | 0.231 |
+| S, P + spill surprise | 0.399 | 0.237 |
+| PO, P + observed history | 0.418 | 0.230 |
+
+| Difference | Point | 95% interval | By the plan |
+|---|---|---|---|
+| **D_O = O − P** | **+0.014** | **−0.0003 to +0.026** | **Not shown either way** (point above +0.005, interval includes 0) |
+| **D_S = S − P** | **−0.003** | **−0.014 to +0.006** | **Killed as stated** (point at or below +0.005) |
+| PO − P | +0.016 | +0.007 to +0.029 | Reported, deciding nothing |
+| P − B | +0.011 | +0.006 to +0.025 | Reported |
+| O − B | +0.025 | +0.014 to +0.042 | Reported |
+
+**By the plan: observed history is not shown to order a place's days better than predicted history; its interval
+stops just short of zero. Spill surprise, as defined here, adds nothing once the prediction is in.**
+
+What is established, on seen rows:
+
+- **Observed history carries more of what rain leaves than predicted history does.** Each input's within-place
+  correlation with what arm B leaves unexplained: discharge hours arriving in the last 6 hours 0.23, discharge
+  arriving now 0.23, 6 to 24 hours 0.20, observed exposure 0.18, against 0.04 for the predicted exposure. Taken
+  alone, both exposures correlate about equally with the count (0.36 each): most of what each knows is rain.
+- **The gain sits on the days when discharge is arriving.** With discharge arriving in the last 48 hours (798 rows,
+  23 places with 15 or more of them): O − P +0.073. With none (2,849 rows): −0.015. Inferred, not tested: on dry
+  days the observed inputs are all zero and add only noise to the trees.
+- **Spill surprise alone does not add order once the prediction is in** (−0.003). It does correlate with what
+  arm B leaves (0.12), less than the observed features do. Inferred, not tested: one number mixes "more spill than
+  expected" with "less than expected", and most days it is a small negative figure set by the prediction.
+- **The order figures are the same size as the earlier reads** (0.39 to 0.42 here, 0.35 to 0.41 in
+  [ML-COMBINED-V3](ML-COMBINED-V3-2026-12.md)). Observed spills move it by about +0.01 to +0.02.
+
+Reported, deciding nothing (order, O / P; difference O − P):
+
+- **Bathing waters** (852 rows, 17 places with 15 or more): 0.479 / 0.451, +0.028; PO − P +0.036.
+  **Monitoring points** (2,795 rows, 75 places): 0.401 / 0.391, +0.010.
+- **By season:** 2024 +0.030 (40 places), 2025 +0.017 (70), 2026 −0.002 (64).
+- The place's usual level on its own orders days at −0.09: it moves slowly, so it says nothing about one day
+  against another (expected; it is there to set the level).
+
+What it means:
+
+- **For the site: nothing changes.** No forecast, wording or shadow follows from a development result.
+- **For the question.** The interval misses zero by 0.0003, and a reported arm (PO) clears it. That is a reason to
+  get more rows, not a pass: PO was not the stated contrast, and a result chosen after the run would not count.
+- **For idea 1 (transport timing).** The signal is in *recent arriving* discharge, which depends on travel time.
+  That is the timing idea 1 tests. The timeline here is its input.
+
+## Kill-condition outcome and next deliverable
+
+- **Observed history: inconclusive, continue.** Next, as fixed before the run: extend the rows with the company
+  histories already held for 2020 to 2023 (Northumbrian 2020-24, Wessex 2020-23 and United Utilities 2023), and
+  Thames's alert stream (April 2022 on), with a statement pushed before those rows are joined. How many rows
+  that adds is counted in the statement, before any outcome is joined. The read decides on D_O with
+  the same rule. Owner: Claude (research sessions); by 31 January 2027.
+- **Spill surprise: archived as an input.** Reopens if a signed version (more than expected, separately from less)
+  or a volume-based expectation is proposed, stated before rows are joined.
+- **Live-ability, before any candidate is frozen:** an issue-time history needs a log of the Hub feed's starts and
+  stops, kept apart from issued forecasts. The live-status shadow already reads the feed each build; whether its
+  log holds enough to rebuild these windows is not checked here.
+
+## Isolation
+
+Scratch `DIPCAST_ROOT`, `DIPCAST_STATE` (empty after) and cache in the cloud session; the main checkout and
+`swimsignal-private` on Ethan's Mac were read only (folder access granted read-only), copied file by file. The
+development row files match ml-combined-v3's recorded SHA-256 (`9c532d1c…`, `3fc62c45…`, `dc4de676…`,
+`4205dde1…`). The held-back half was not copied. Features file SHA-256 `cc03ae7f…7d92` (not in git).
