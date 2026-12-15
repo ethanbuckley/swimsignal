@@ -54,7 +54,7 @@ results are outcomes a forecast does not have at issue time, so they enter only 
 
 | Arm | Inputs | Use |
 |---|---|---|
-| 7. Operational neighbours | The best arm of 1 to 6, plus connected upstream points' latest results *published by issue time*, each as a deviation from that point's usual level, weighted by travel time | A forecast candidate. Fitted only if the connected-points test (V4-OBSERVED-SPILLS, H2) passes and the EA archive's publication delay is measured |
+| 7. Operational neighbours | The best arm of 1 to 6, plus connected upstream points' latest results *published by issue time*, each as a deviation from that point's usual level, weighted by travel time | **Not fitted:** the connected-points test (V4-OBSERVED-SPILLS, H2, read 15 December 2026) failed (+0.028, −0.127 to +0.115). Reopens with a test of earlier upstream results that passes |
 | H. Hindsight neighbours | The best arm, plus same-day results at connected points | **Diagnostic only.** The upper reference each arm's gain is reported against, as a share of the H-arm gain. Never a forecast, never on the site |
 | D. Distilled | The best arm's inputs only, trained to match arm H's predictions as well as the counts (privileged-information distillation: the teacher sees neighbours, the student does not) | A forecast candidate. Kept only if it beats the best arm on the same folds by the margin below |
 

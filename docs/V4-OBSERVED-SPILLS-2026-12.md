@@ -339,3 +339,40 @@ travel-time band (under 6 hours, 6 to 24, 24 or more); pair-day and cluster coun
 
 **Limits.** The point's mean uses its later days too, so this is an association diagnostic, not a forecast. Most
 samples are planned investigations. Travel time is the fixed-speed estimate.
+
+## Connected points: result, 15 December 2026
+
+Read once on commit `3531e40` ([`neighbours.json`](v4-observed/neighbours.json)). Development, seen rows; an
+association diagnostic, not a forecast.
+
+| | Correlation | Pair-days (clusters) | Difference | 95% interval | By the statement |
+|---|---|---|---|---|---|
+| **H1, same day: connected pairs** | 0.537 | 7,149 (17) | | | |
+| H1, same day: unconnected pairs within 20 km | 0.397 | 8,276 (18) | **+0.140** | **+0.080 to +0.192** | **Passes** |
+| **H2, earlier days: upstream point earlier** | 0.288 | 1,048 (12) | | | |
+| H2, earlier days: downstream point earlier | 0.260 | 1,036 (14) | **+0.028** | **−0.127 to +0.115** | **Fails** |
+
+Reported, deciding nothing:
+
+- **Same-day correlation falls with travel time along the river:** 0.62 under 6 hours (2,346 pair-days), 0.50 at 6
+  to 24 hours (2,837), 0.42 at 24 hours or more (1,966).
+- **Earlier days carry signal in both directions alike** (0.29 and 0.26). That is what wet spells lasting several
+  days would give, not water moving downstream. Inferred, not tested.
+- **Distance check, added after the read (not stated before it):** connected pairs are closer in a straight line
+  than unconnected ones (median 5.7 km against 12.0 km), so they share more rain. Comparing only pairs 4 to 20 km
+  apart, the difference shrinks to +0.088 (+0.001 to +0.167); at 8 to 20 km, +0.109 (−0.031 to +0.232)
+  ([`neighbours_distance_matched.json`](v4-observed/neighbours_distance_matched.json)). About a third of H1 is
+  closeness; the rest does not go away, but its interval touches zero once distance is matched.
+
+What it means:
+
+- **H1 passes: points on the same river share more of their day than nearby points on other rivers.** That fits
+  the noise-ceiling finding that same-day neighbours add about +0.06. It does not show the shared part is sewage
+  moving downstream: the same EA sampling trip and lab batch, shared runoff along one valley and closeness could
+  all give it.
+- **H2 fails: an upstream result from earlier days is not shown to say more about a downstream day than the
+  reverse.** So **no operational neighbour arm** (arm 7) is fitted. Same-day neighbours stay a hindsight reference
+  and teacher (arms H and D in the [design](V4-TRANSPORT-DESIGN-2026-12.md)), never a forecast input.
+- **Next deliverable:** the transport development comparison (design arms 2 to 6, H and D), with each operational
+  arm's gain reported as a share of the hindsight-neighbour gain, under a statement pushed first. Owner: Claude
+  (research sessions); by 31 January 2027, after the spill-feed log in #1011 is checked.

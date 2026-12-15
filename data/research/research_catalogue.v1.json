@@ -5687,7 +5687,7 @@
     "overflows",
     "evaluation"
    ],
-   "verdict": "Development on seen rows, not a test. First run, 3,647 rows at 98 places in 54 river systems, within-place order: observed history minus predicted history +0.014 (-0.0003 to +0.026), not shown either way; spill surprise added to the prediction -0.003 (-0.014 to +0.006), killed as stated. Replication on 1,401 rows in 30 systems: observed minus predicted +0.023 (-0.018 to +0.043), not shown; the discharge-arrival gain +0.039 (-0.004 to +0.088), not replicated.",
+   "verdict": "Development on seen rows, not a test. First run, 3,647 rows at 98 places in 54 river systems, within-place order: observed history minus predicted history +0.014 (-0.0003 to +0.026), not shown either way; spill surprise added to the prediction -0.003 (-0.014 to +0.006), killed as stated. Replication on 1,401 rows in 30 systems: observed minus predicted +0.023 (-0.018 to +0.043), not shown; the discharge-arrival gain +0.039 (-0.004 to +0.088), not replicated. Connected points: same-day deviations correlate more on points joined by the river than on nearby unconnected points, +0.140 (+0.080 to +0.192); an upstream result from earlier days is not shown to say more about a downstream day than the reverse, +0.028 (-0.127 to +0.115).",
    "scope": "River monitoring points and river bathing waters, summer samples 2024 to August 2026, EA annual start/stop records (corrected returns, not issue-time data), production's transport weights and travel times. Development figures on seen rows only.",
    "stage": "development",
    "stage_note": "Nothing on the site changed. The discharge-arrival gain found after the first run did not replicate; the transport experiment is designed and is judged on all rows.",
@@ -5708,6 +5708,10 @@
     {
      "doc": "docs/V4-TRANSPORT-DESIGN-2026-12.md",
      "quote": "# v4-transport: design of the pollution transport experiment, 15 December 2026"
+    },
+    {
+     "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
+     "quote": "## Connected points: result, 15 December 2026"
     }
    ],
    "prs": [
