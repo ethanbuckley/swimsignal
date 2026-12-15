@@ -273,6 +273,29 @@ selection on held-out rows, so it is not done here; it is the next candidate bel
   mean from the Hydrology API, intervals resampling river systems. Rollback rule: a day whose point ratio to
   persistence is over 1.0 is dropped from the page. The same window is RIVER-LEVEL-AHEAD-2's test.
 
+### Coverage fix after switch-on (15 December 2026)
+
+Both switches went on in `switches.toml` (#1005). The first build with them, fd92d900 at 12:15 UTC, logged 72 rows at
+18 gauges, though the spots read 42 of the 44 scored gauges (not Old Wye Bridge or Knaresborough `L2105`).
+
+- **Cause, established.** The reading request used the live levels' 4 s timeout (`flows.EA_TIMEOUT_S`). Timed from
+  this Mac the same afternoon, the EA answered a 500-reading request in 0.7 s to 34.9 s, and the size of the request
+  made no difference. With the 4 s timeout, 33 of the 42 gauges failed from here; each of the 9 that answered had a
+  level now and gave a row. The build reported none of this.
+- **Not established:** how many gauges the build's own rain cache left short. My local cache (a stand-in) lacked
+  cells for 8 gauges; at least 2 of those were logged by the build, which holds more cells than my copy. The new
+  health fields say from the next build.
+- **Changes (no model, band, input or wording changed):** the reading request waits up to 45 s, tries twice, runs 6
+  at once, and stops after 300 s in all. Rain is checked before the request, so a gauge without rain costs none.
+  Catchment cells no other build user has fresh are asked for from spare calls only, by the directories' rule (one
+  call a cell; 11 cells for my cache). A later build the same day tries the gauges still missing; each row keeps
+  its own `issued_at`. The health entry now gives `read_by_spots`, `logged_before`, `gauges_today`, `rain_fill`, and
+  `skipped` counts by reason (`readings`, `no rain`, `no level now`) with the gauges' references.
+- **Checked:** run in a scratch root on that afternoon's live readings (rain from a copy of my local cache): 42 of 42
+  gauges, 168 rows, nothing skipped, 6 s, 11 Open-Meteo calls.
+- **Known difference added:** a gauge filled in by a later build is issued later in the day than 06:00 UTC. The first
+  build of a day already issues at whatever time it runs after 06:00 UTC.
+
 ### Ethan's steps
 
 1. Add two lines to `.github/workflows/site.yml`, in the build step's `env`, under `DIPCAST_LIVE_STATUS`, indented 10
@@ -284,7 +307,7 @@ selection on held-out rows, so it is not done here; it is the next candidate bel
    ```
 
 2. To start the log only: set the repository variable `DIPCAST_RIVER_LEVEL_AHEAD_SHADOW` to `1`. After the next build
-   at or after 06:00 UTC, `health.json` has `river_level_ahead` with `"state": "ok"` and a row count near 172
-   (43 gauges × 4 leads).
+   at or after 06:00 UTC, `health.json` has `river_level_ahead` with `"state": "ok"` and a row count near 168
+   (the 42 gauges the spots read × 4 leads), with `skipped` saying why any gauge is missing.
 3. To show the line: set `DIPCAST_RIVER_LEVEL_AHEAD` to `a`, `b` or `c`. Rollback for either: delete the variable.
 

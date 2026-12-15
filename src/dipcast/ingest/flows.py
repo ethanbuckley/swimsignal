@@ -388,13 +388,13 @@ def _when(s: str | None) -> datetime | None:
     return t if t.tzinfo else t.replace(tzinfo=UTC)
 
 
-def recent_levels(measure: str, limit: int = TREND_READINGS) -> list[tuple[str, float]]:
+def recent_levels(measure: str, limit: int = TREND_READINGS, timeout: float = EA_TIMEOUT_S) -> list[tuple[str, float]]:
     """The latest `limit` readings of one level measure, as (time, metres), newest first. Raises on
     a bad measure id or a failed request; the caller decides what a failure means."""
     if not measure or not _MEASURE_ID.fullmatch(measure):
         raise ValueError(f"not a measure id: {measure!r}")
     r = httpx.get(f"{config.EA_FLOOD_MONITORING}/id/measures/{measure}/readings",
-                  params={"_sorted": "", "_limit": limit}, headers=config.EA_HEADERS, timeout=EA_TIMEOUT_S)
+                  params={"_sorted": "", "_limit": limit}, headers=config.EA_HEADERS, timeout=timeout)
     r.raise_for_status()
     out = []
     for rd in r.json().get("items", []):

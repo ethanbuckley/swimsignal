@@ -130,6 +130,76 @@ def test_shadow_logs_once_a_day_after_six_and_a_letter_shows_days_1_to_3(tmp_pat
     assert all(x["band"] in rla.BAND_NAMES and x["change"] in ("higher", "lower", "same") for x in a)
 
 
+def test_each_skipped_gauge_is_counted_by_its_reason(tmp_path, monkeypatch):
+    monkeypatch.setenv("DIPCAST_RIVER_LEVEL_AHEAD_SHADOW", "1")
+    monkeypatch.delenv("DIPCAST_RIVER_LEVEL_AHEAD", raising=False)
+    results, recent = _fixture(tmp_path, monkeypatch)   # F1902 has fresh rain cells
+    results += [{"id": "a", "river_state": {"measure": "2200TH-level-stage-i-15_min-mASD"}},   # no rain cells, no fill
+                {"id": "b", "river_state": {"measure": "F1906-level-stage-i-15_min-m"}}]   # F1902's cells, so rain
+    good = recent("x")
+
+    def rec(m):
+        if m.startswith("F1906"):
+            return [(t, v) for t, v in good if t < "2026-11-29"]   # last reading two days before the issue
+        return good
+
+    got = rla.log_day(results, pd.Timestamp("2026-12-01 06:10", tz="UTC"), path=tmp_path / "s.duckdb", recent=rec,
+                      fetch_rain=lambda cells: None, spare_rain=lambda w: True)
+    assert got["rows"] == 4 and got["gauges"] == 1 and got["read_by_spots"] == 3
+    assert got["skipped"] == {"readings": 0, "no rain": 1, "no level now": 1}
+    assert got["skipped_gauges"] == {"no rain": ["2200TH"], "no level now": ["F1906"]}
+
+
+def test_a_later_build_fills_in_only_the_gauges_still_missing(tmp_path, monkeypatch):
+    monkeypatch.setenv("DIPCAST_RIVER_LEVEL_AHEAD_SHADOW", "1")
+    monkeypatch.delenv("DIPCAST_RIVER_LEVEL_AHEAD", raising=False)
+    monkeypatch.setattr(rla, "READ_TRIES", 1)
+    results, recent = _fixture(tmp_path, monkeypatch)
+    db, asked = tmp_path / "s.duckdb", []
+
+    def down(m):
+        asked.append(m)
+        raise TimeoutError("The read operation timed out")
+
+    got = rla.log_day(results, pd.Timestamp("2026-12-01 06:10", tz="UTC"), path=db, recent=down)
+    assert got["state"] == "ok" and got["rows"] == 0 and got["skipped"]["readings"] == 1 and len(asked) == 1
+    got = rla.log_day(results, pd.Timestamp("2026-12-01 06:40", tz="UTC"), path=db, recent=recent)
+    assert got["rows"] == 4 and got["gauges_today"] == 1 and got["logged_before"] == 0
+    got = rla.log_day(results, pd.Timestamp("2026-12-01 07:10", tz="UTC"), path=db, recent=down)
+    assert got["state"] == "done today" and len(asked) == 1   # nothing asked once every gauge has its rows
+
+
+def test_readings_are_tried_twice_and_a_slow_gauge_stops_at_the_deadline():
+    import time as _t
+    tries = []
+
+    def flaky(m):
+        tries.append(m)
+        if len(tries) == 1:
+            raise TimeoutError("first try")
+        return [("2026-12-01T06:00:00Z", 1.0)]
+
+    assert rla.read_all({"A": "a"}, flaky) == {"A": [("2026-12-01T06:00:00Z", 1.0)]} and len(tries) == 2
+    got = rla.read_all({"S": "s"}, lambda m: _t.sleep(1.0) or [], deadline_s=0.1)
+    assert isinstance(got["S"], TimeoutError)
+
+
+def test_rain_fill_asks_only_for_missing_cells_and_only_from_spare_calls(tmp_path):
+    g = rla.gauges()["F1902"]
+    have = g["cells"][: len(g["cells"]) // 2 - 1] if len(g["cells"]) > 2 else []
+    for c in have:
+        pd.DataFrame({"time": pd.date_range("2026-11-20", periods=3, freq="h", tz="UTC"), "precip_mm": 0.0}).to_parquet(
+            tmp_path / f"forecast_{c}.parquet")
+    asked = []
+    out = rla.fill_rain({"F1902": "m"}, fetch=asked.extend, spare=lambda w: True, cache_dir=tmp_path)
+    assert out["gauges_short"] == 1 and out["cells"] == len(g["cells"]) - len(have) and out["calls"] > 0
+    assert sorted(f"{a:.3f}_{b:.3f}" for a, b in asked) == sorted(set(g["cells"]) - set(have))
+    held = rla.fill_rain({"F1902": "m"}, fetch=asked.extend, spare=lambda w: False, cache_dir=tmp_path)
+    assert held["held"] and held["calls"] == 0
+    assert rla.fill_rain({"F1902": "m"}, done={"F1902"}, fetch=asked.extend, spare=lambda w: True,
+                         cache_dir=tmp_path)["cells"] == 0
+
+
 def test_too_few_fresh_rain_cells_gives_no_forecast(tmp_path):
     g = rla.gauges()["F1902"]
     rain, used = rla.catchment_rain(g["cells"], tmp_path, 0.0)
