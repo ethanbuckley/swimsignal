@@ -356,8 +356,8 @@ Reported, deciding nothing:
 
 - **Same-day correlation falls with travel time along the river:** 0.62 under 6 hours (2,346 pair-days), 0.50 at 6
   to 24 hours (2,837), 0.42 at 24 hours or more (1,966).
-- **Earlier days carry signal in both directions alike** (0.29 and 0.26). That is what wet spells lasting several
-  days would give, not water moving downstream. Inferred, not tested.
+- **Earlier days carry signal in both directions alike** (0.29 and 0.26). Wet spells lasting several days would
+  give that. It is not evidence against transport (see the caveat below).
 - **Distance check, added after the read (not stated before it):** connected pairs are closer in a straight line
   than unconnected ones (median 5.7 km against 12.0 km), so they share more rain. Comparing only pairs 4 to 20 km
   apart, the difference shrinks to +0.088 (+0.001 to +0.167); at 8 to 20 km, +0.109 (−0.031 to +0.232)
@@ -371,8 +371,29 @@ What it means:
   moving downstream: the same EA sampling trip and lab batch, shared runoff along one valley and closeness could
   all give it.
 - **H2 fails: an upstream result from earlier days is not shown to say more about a downstream day than the
-  reverse.** So **no operational neighbour arm** (arm 7) is fitted. Same-day neighbours stay a hindsight reference
+  reverse.** That alone does not settle arm 7 (see the caveat below). Same-day neighbours stay a hindsight reference
   and teacher (arms H and D in the [design](V4-TRANSPORT-DESIGN-2026-12.md)), never a forecast input.
+### Caveat added 15 December 2026, after the read: what H1 and H2 cannot show
+
+Project Galileo's synthetic river networks, where the true answer is known
+([ProjectGalileo #7](https://github.com/ethanbuckley/projectgalileo/pull/7), `docs/exp4_river_network.md`, section 9),
+found that an upstream-against-downstream direction test favoured upstream in *every* scenario, including one with no
+hidden river signal at all. Rain runoff and spills that the model can already see move downstream themselves, so
+upstream information looks useful whatever the hidden process is. That applies here:
+
+- **H2 was the wrong test for the decision it was used for.** Its direction contrast on raw deviations is biased
+  *toward* finding transport, so a pass would not have shown transport. Its fail does not show the absence of
+  transport either: the interval (−0.127 to +0.115) is wide. The 1 to 3 day lag also misses most river travel here:
+  the median travel time between connected points is 10.8 hours, so most moving water arrives the same day.
+  **"Earlier days carry signal in both directions alike" stays a description, not evidence against transport.**
+- **H1 is confounded the same way.** Points on one river share upstream rain and the same visible spills as well as
+  any moving pollution. Its pass shows that connection matters; it does not say through what.
+- **What changes:** the operational neighbour arm (arm 7) is *not yet tested*, rather than ruled out. The test that
+  answers it is Galileo's residual lag test: take each result minus an operational model's out-of-fold prediction
+  (arm O or PO here), then ask whether the upstream residual from before the downstream sample, aligned to the
+  travel time, predicts the downstream residual better than the reverse. It will be stated and pushed before any
+  outcome is joined, and run before the transport comparison.
+
 - **Next deliverable:** the transport development comparison (design arms 2 to 6, H and D), with each operational
   arm's gain reported as a share of the hindsight-neighbour gain, under a statement pushed first. Owner: Claude
   (research sessions); by 31 January 2027, after the spill-feed log in #1011 is checked.
