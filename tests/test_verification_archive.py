@@ -242,7 +242,8 @@ def test_new_starts_and_stops_are_logged_with_the_delay_a_build_saw(tmp_path):
     assert b["change"] == "stop" and b["seen_lag_min"] == 10.0 and not bool(b["missed_by_prev_poll"])
     db = tmp_path / "s.duckdb"
     assert sfd.log_poll(cur, prev, db)["rows"] == 2
-    assert sfd.log_poll(cur, None, db) == {"state": "ok", "rows": 0, "not_new": {"precision": 0, "older": 0}}
+    out = sfd.log_poll(cur, None, db)
+    assert out["state"] == "ok" and out["rows"] == 0 and out["not_new"] == {"precision": 0, "older": 0}
     s = sfd.summary(db)
     assert s["rows"] == 2 and {(x["change"], x["n"]) for x in s["by"]} == {("start", 1), ("stop", 1)}
 
@@ -282,6 +283,38 @@ def test_an_event_time_older_than_one_already_seen_is_a_revision_not_a_late_repo
     assert ch.empty and ch.attrs["not_new"] == {"precision": 0, "older": 2}
     out = sfd.log_poll(cur, prev, tmp_path / "s.duckdb")
     assert out["rows"] == 0 and out["not_new"]["older"] == 2
+
+
+def test_an_event_restored_after_a_rollback_is_not_logged_twice(tmp_path):
+    # Ethan's review of PR 1021: 21:04 at the 21:05 poll, rolled back to 28 November at 21:30, restored at 22:00
+    def p(end, at):
+        return _poll([{"site_id": "W", "company": "X", "status": 0, "status_start": end, "latest_event_end": end}], at)
+    p0 = p("2026-12-15T20:00:00Z", "2026-12-15T20:35:00Z")
+    p1 = p("2026-12-15T21:04:00Z", "2026-12-15T21:05:00Z")
+    p2 = p("2026-11-28T14:48:00Z", "2026-12-15T21:30:00Z")
+    p3 = p("2026-12-15T21:04:00Z", "2026-12-15T22:00:00Z")
+    db = tmp_path / "s.duckdb"
+    sfd.log_poll(p0, None, db)
+    first = sfd.log_poll(p1, p0, db)
+    assert first["rows"] == 1                                 # the original event
+    assert sfd.log_poll(p2, p1, db)["rows"] == 0              # the rollback
+    third = sfd.log_poll(p3, p2, db)
+    assert third["rows"] == 0 and third["not_new"]["older"] == 1   # the restore: seen before, not new
+    assert sfd.summary(db)["rows"] == 1
+    p4 = p("2026-12-15T22:10:00Z", "2026-12-15T22:30:00Z")
+    assert sfd.log_poll(p4, p3, db)["rows"] == 1              # a later event is still logged
+
+
+def test_a_future_time_does_not_hide_later_events():
+    prev = _poll([{"site_id": "A", "company": "X", "status": 0, "latest_event_end": "2027-06-01T00:00:00Z"}],
+                 "2026-12-15T21:00:00Z")
+    known = sfd.latest_known(prev, None, None)
+    assert known.empty                                        # over an hour past its poll: ignored
+    cur = _poll([{"site_id": "A", "company": "X", "status": 0, "latest_event_end": "2026-12-15T21:20:00Z"}],
+                "2026-12-15T21:30:00Z")
+    ok = _poll([{"site_id": "A", "company": "X", "status": 0, "latest_event_end": "2026-12-15T20:00:00Z"}],
+               "2026-12-15T21:00:00Z")
+    assert len(sfd.changes(cur, ok, sfd.latest_known(ok, None, None))) == 1
 
 
 def test_the_delay_log_never_raises():

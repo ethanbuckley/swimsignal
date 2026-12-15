@@ -19,16 +19,19 @@ writes one row for each event that is new in this poll:
 An overflow not in the previous snapshot (its first poll, or a feed that came back) gives no row: nothing says when it
 changed. Rows for a carried-forward overflow (its company's feed down) are not written, as nothing new was read.
 
-An event is new only if its time, to the minute, is later than every event time the previous snapshot held for that
-overflow (status start, latest event start, latest event end). Two kinds of feed change are therefore not events and
+An event is new only if its time, to the minute, is later than the latest event time SwimSignal has seen for that
+overflow at any poll (status start, latest event start, latest event end). That time is kept in the state table
+KNOWN_TABLE across polls, not only in the previous snapshot: a feed that rolls back to an old event and then restores
+the newer one would otherwise log the newer one twice (Ethan's review of PR 1021: 21:04 seen at 21:05, 28 November at
+21:30, 21:04 again at 22:00). Two kinds of feed change are therefore not events and
 are counted in the poll's health instead (`not_new`):
 
 * "precision": the same time re-published with different sub-second digits. United Utilities, South West Water,
   Wessex Water, Northumbrian Water and Yorkshire Water switch between whole seconds and milliseconds from poll to
   poll (UUP00116 started 21:06:22.879 at the 21:31 poll and 21:06:22.000 at the 21:52 poll on 15 Dec 2026). replay.py
   already keys events by the minute for the same reason.
-* "older": a time no later than one the previous snapshot already had: the feed rolled its latest event back to an
-  earlier one (WXW00906 on 15 Dec 2026: 21:04 that day, then 28 November) or exposed an old event (UUP00085: an end on
+* "older": a time no later than the latest one already seen: the feed rolled its latest event back to an
+  earlier one, restored one it had rolled back, (WXW00906 on 15 Dec 2026: 21:04 that day, then 28 November) or exposed an old event (UUP00085: an end on
   1 January 2025). That is a revision of history, not a late report.
 
 The first poll of version 1 (table log_spill_feed_delay_v1, 15 Dec 2026 21:52 UTC) logged 539 rows; 480 were these
@@ -47,7 +50,9 @@ from dipcast import config
 log = logging.getLogger(__name__)
 
 TABLE = "log_spill_feed_delay_v2"
-PREVIOUS_TABLE = "log_spill_feed_delay_v1"   # superseded 15 Dec 2026: counted re-published times as events
+PREVIOUS_TABLE = "log_spill_feed_delay_v1"
+KNOWN_TABLE = "spill_feed_known_v2"   # site_id, known_at: the latest event time seen at any poll, to the minute
+FUTURE_SLACK = pd.Timedelta(hours=1)  # a time this far past its poll is a feed error: it never raises the known time   # superseded 15 Dec 2026: counted re-published times as events
 COLUMNS = ("fetched_at", "prev_fetched_at", "site_id", "company", "change", "event_at", "last_updated", "seen_lag_min",
            "stamp_lag_min", "prev_lag_min", "missed_by_prev_poll")
 
@@ -56,8 +61,31 @@ def _t(s: pd.Series) -> pd.Series:
     return pd.to_datetime(s, utc=True, errors="coerce")
 
 
-def changes(poll: pd.DataFrame, previous: pd.DataFrame | None) -> pd.DataFrame:
-    """The events new in `poll` (fetch_live's rows) against `previous` (the last snapshot), one row each."""
+def _event_times(df: pd.DataFrame) -> list[pd.Series]:
+    return [_t(df[c]) if c in df else pd.Series(pd.NaT, index=df.index, dtype="datetime64[ns, UTC]")
+            for c in ("status_start", "latest_event_start", "latest_event_end")]
+
+
+def latest_known(poll: pd.DataFrame, previous: pd.DataFrame | None, known: pd.Series | None) -> pd.Series:
+    """Each overflow's latest event time seen at any poll, to the minute: `known` (site_id to time) raised by what
+    `previous` and `poll` read. Carried rows (status -3) read nothing new, and a time over FUTURE_SLACK past its own
+    poll is ignored, so one bad future time cannot hide every later event."""
+    parts = [known.dropna()] if known is not None and len(known) else []
+    for df in (previous, poll):
+        if df is None or df.empty:
+            continue
+        df = df[pd.to_numeric(df["status"], errors="coerce").isin([0, 1])]
+        fetched = _t(df["fetched_at"])
+        t = pd.concat([x.where(x <= fetched + FUTURE_SLACK) for x in _event_times(df)], axis=1).max(axis=1)
+        parts.append(pd.Series(_t(t).dt.floor("min").to_numpy(), index=df["site_id"].to_numpy()).dropna())
+    if not parts:
+        return pd.Series(dtype="datetime64[ns, UTC]")
+    return _t(pd.concat(parts)).groupby(level=0).max()
+
+
+def changes(poll: pd.DataFrame, previous: pd.DataFrame | None, known: pd.Series | None = None) -> pd.DataFrame:
+    """The events new in `poll` (fetch_live's rows) against `previous` (the last snapshot), one row each. `known`
+    (site_id to time, from KNOWN_TABLE) holds the latest event time seen at earlier polls."""
     if previous is None or previous.empty or poll.empty:
         return pd.DataFrame(columns=COLUMNS)
     prev = previous.drop_duplicates("site_id", keep="last").set_index("site_id")
@@ -71,7 +99,9 @@ def changes(poll: pd.DataFrame, previous: pd.DataFrame | None) -> pd.DataFrame:
     p_start, p_end = _t(sid.map(prev["status_start"])), _t(sid.map(prev["latest_event_end"]))
     p_fetched = _t(sid.map(prev["fetched_at"]))
     p_event = _t(sid.map(prev["latest_event_start"])) if "latest_event_start" in prev else pd.Series(pd.NaT, index=sid.index)
-    p_known = _t(pd.concat([p_start, _t(p_event), p_end], axis=1).max(axis=1)).dt.floor("min")
+    k_prev = known.reindex(sid.to_numpy()).set_axis(sid.index) if known is not None and len(known) else \
+        pd.Series(pd.NaT, index=sid.index)
+    p_known = _t(pd.concat([p_start, _t(p_event), p_end, _t(k_prev)], axis=1).max(axis=1)).dt.floor("min")
     status = pd.to_numeric(cur["status"], errors="coerce")
     start = _t(cur["status_start"]).fillna(_t(cur["latest_event_start"]))
     end = _t(cur["latest_event_end"])
@@ -113,28 +143,43 @@ def changes(poll: pd.DataFrame, previous: pd.DataFrame | None) -> pd.DataFrame:
 
 
 def log_poll(poll: pd.DataFrame, previous: pd.DataFrame | None, path=None) -> dict:
-    """Append this poll's new events to TABLE in the state database. Never raises."""
+    """Append this poll's new events to TABLE in the state database and raise each overflow's latest known event
+    time in KNOWN_TABLE. Never raises."""
     try:
-        rows = changes(poll, previous)
-        not_new = rows.attrs.get("not_new", {"precision": 0, "older": 0})
-        if rows.empty:
-            return {"state": "ok", "rows": 0, "not_new": not_new}
         from dipcast.forecast_log import _LOCK, _conn, append_rows
         with _LOCK:
             con = _conn(path)
             try:
-                con.execute(f"""CREATE TABLE IF NOT EXISTS {TABLE} (
-                    fetched_at TIMESTAMPTZ, prev_fetched_at TIMESTAMPTZ, site_id VARCHAR, company VARCHAR, change VARCHAR,
-                    event_at TIMESTAMPTZ, last_updated TIMESTAMPTZ, seen_lag_min DOUBLE, stamp_lag_min DOUBLE,
-                    prev_lag_min DOUBLE, missed_by_prev_poll BOOLEAN)""")
-                vals = [tuple(None if (not isinstance(v, bool | np.bool_) and pd.isna(v)) else
-                              (bool(v) if isinstance(v, bool | np.bool_) else v) for v in r)
-                        for r in rows.itertuples(index=False)]
-                append_rows(con, TABLE, COLUMNS, vals)
+                con.execute(f"CREATE TABLE IF NOT EXISTS {KNOWN_TABLE} (site_id VARCHAR, known_at TIMESTAMPTZ)")
+                k = con.execute(f"SELECT site_id, epoch_ms(known_at) FROM {KNOWN_TABLE}").fetchall()
+                known = pd.Series(pd.to_datetime([r[1] for r in k], unit="ms", utc=True), index=[r[0] for r in k],
+                                  dtype="datetime64[ns, UTC]")
+                rows = changes(poll, previous, known)
+                not_new = rows.attrs.get("not_new", {"precision": 0, "older": 0})
+                if len(rows):
+                    con.execute(f"""CREATE TABLE IF NOT EXISTS {TABLE} (
+                        fetched_at TIMESTAMPTZ, prev_fetched_at TIMESTAMPTZ, site_id VARCHAR, company VARCHAR,
+                        change VARCHAR, event_at TIMESTAMPTZ, last_updated TIMESTAMPTZ, seen_lag_min DOUBLE,
+                        stamp_lag_min DOUBLE, prev_lag_min DOUBLE, missed_by_prev_poll BOOLEAN)""")
+                    vals = [tuple(None if (not isinstance(v, bool | np.bool_) and pd.isna(v)) else
+                                  (bool(v) if isinstance(v, bool | np.bool_) else v) for v in r)
+                            for r in rows.itertuples(index=False)]
+                    append_rows(con, TABLE, COLUMNS, vals)
+                kn = latest_known(poll, previous, known)
+                if len(kn):
+                    df = pd.DataFrame({"site_id": kn.index.astype(str), "known_at": kn.to_numpy()})
+                    con.register("known_df", df)
+                    con.execute("BEGIN")
+                    con.execute(f"DELETE FROM {KNOWN_TABLE}")
+                    con.execute(f"INSERT INTO {KNOWN_TABLE} SELECT site_id, known_at FROM known_df")
+                    con.execute("COMMIT")
+                    con.unregister("known_df")
             finally:
                 con.close()
-        return {"state": "ok", "rows": len(rows), "median_seen_lag_min": float(rows["seen_lag_min"].median()),
-                "not_new": not_new}
+        out = {"state": "ok", "rows": len(rows), "not_new": not_new, "known_overflows": int(len(kn))}
+        if len(rows):
+            out["median_seen_lag_min"] = float(rows["seen_lag_min"].median())
+        return out
     except Exception as e:  # noqa: BLE001 - a log must never stop the poll
         log.warning("spill feed delay log failed: %s", e)
         return {"state": "error", "rows": 0, "error": str(e) or type(e).__name__}

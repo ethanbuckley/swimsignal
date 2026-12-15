@@ -122,9 +122,14 @@ stale batches. Checked against `live_history.parquet` and `poll_log.parquet` fro
   stamp across all their rows in that poll too.
 - The 35 genuine United Utilities events in that poll had a median seen delay of 30 minutes.
 
-Version 2 (`log_spill_feed_delay_v2`) logs an event only if its time, to the minute, is later than every event time
-the previous snapshot held for that overflow, the minute rule `replay.py` already uses. Each poll's health counts the
-rest under `not_new` ("precision" and "older"). Version 1 keeps its one poll and is not read.
+Version 2 (`log_spill_feed_delay_v2`) logs an event only if its time, to the minute, is later than the latest event
+time SwimSignal has seen for that overflow at any poll, the minute rule `replay.py` already uses. That latest time is
+kept per overflow in the state table `spill_feed_known_v2`, not only in the previous snapshot: Ethan's review found
+that a feed rolling back (21:04, then 28 November) and then restoring 21:04 would otherwise log 21:04 twice. A time
+more than an hour past its own poll never raises the known time, so one bad future date cannot hide later events.
+Each poll's health counts the rest under `not_new` ("precision" and "older") and the overflows with a known time.
+Version 1 keeps its one poll and is not read. On the 15 December poll the log took under a second for 13,674
+overflows.
 
 A retrospective estimate from the history (20 November to 15 December, same rule, 32,123 events) found United
 Utilities' median seen delay 84 minutes (90th percentile 277) with polls a median 73 minutes apart; 28% of its events
