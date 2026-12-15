@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from dipcast import __version__, config
+from dipcast import SWITCHES_FROM_FILE, __version__, config
 from dipcast.access import attach_access
 from dipcast.algae import by_site, refresh_algae
 from dipcast.forecast_log import describe_fetch, latest_samples, load_poll_log, load_verification, samples_status
@@ -1045,6 +1045,8 @@ def build_health(results: list[dict], ecoli_samples: dict | None = None, poll_lo
     health = {"spots": n, "forecast_ok": len(ok), "forecast_failed": n - len(ok),
               "no_forecast_possible": len(ok) - len(with_days), "today_rain_unavailable": today_no_data,
               "failed_spots": [r["name"] for r in results if "days" not in r][:20], "warnings": []}
+    if SWITCHES_FROM_FILE:   # the switches switches.toml turned on in this build (src/dipcast/__init__.py)
+        health["switches_file"] = dict(SWITCHES_FROM_FILE)
     # One failed spot publishes without its forecast, so it goes in `warnings` as well as the log: Warleigh
     # Weir (21 Oct 2026) and Tellisford (22 Oct) failed at the clock change with green runs.
     failed = [r for r in results if "days" not in r]

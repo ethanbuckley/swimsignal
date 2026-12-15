@@ -13,6 +13,9 @@ from pathlib import Path
 _CACHE = tempfile.mkdtemp(prefix="dipcast-test-cache-")
 os.environ["DIPCAST_CACHE"] = _CACHE
 atexit.register(shutil.rmtree, _CACHE, ignore_errors=True)
+# Nor does a test read switches.toml: a switch turned on there would change what tests expect. Tests of the file
+# itself call dipcast.load_switches directly (tests/test_switches.py).
+os.environ["DIPCAST_SWITCHES"] = "off"
 
 import pytest
 
