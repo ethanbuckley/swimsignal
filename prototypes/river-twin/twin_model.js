@@ -94,13 +94,13 @@ function predictWith(cols, b) {
 // Fit the physical part on the hours in `fitRows` (indices into P and h where h is known). Grid search over the
 // shape parameters, least squares for the line. Stores must not drain the wrong way, so fits with a negative
 // store weight are skipped.
-function fitPhysics(P, h, fitRows) {
+function fitPhysics(P, h, fitRows, opts = {}) {
   const W = wetness(P);
   const wMean = W.reduce((a, b) => a + b, 0) / W.length || 1;
   let best = null;
   for (const lag of [0, 1, 2, 3, 4, 6, 8, 10, 12]) {
     for (const kq of [2, 3, 4, 6, 8, 12, 16, 24]) {
-      for (const ks of [36, 48, 72, 96, 144, 240, 480]) {
+      for (const ks of opts.ks || [36, 48, 72, 96, 144, 240, 480]) {
         for (const wet of [0, 1]) {
           const p = { lag, kq, ks, wet };
           const cols = design(P, p, wMean);
@@ -167,6 +167,6 @@ function quantile(a, f) {
   return s[lo] + (s[hi] - s[lo]) * (i - lo);
 }
 
-const TwinModel = { KW, wetness, stores, lstsq, fitPhysics, physicsSeries, fitCorrection, scoreLeads, quantile };
+const TwinModel = { KW, wetness, stores, lstsq, design, predictWith, fitPhysics, physicsSeries, fitCorrection, scoreLeads, quantile };
 if (typeof module !== "undefined") module.exports = TwinModel;
 if (typeof window !== "undefined") window.TwinModel = TwinModel;
