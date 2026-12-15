@@ -146,6 +146,10 @@ forecast" and "Main forecast" routes when all of these hold:
   live feed would differ), and any known difference from the live inputs is stated;
 - the result is reported with intervals clustered as the sampling demands (lake or river system, and season).
 
+**Before spending held-out rows, check the model can run on live inputs.** If it can't, fit the live-input version
+first and read that one (added 15 December 2026: ml-combined-v2's read used the last unscored river-point rows, and
+v2 could not run live; [record](ML-COMBINED-V2-LIVE-UNSEEN-2026-12.md)).
+
 When every available year was used to choose the model, either rebuild older years (often a few hundred free archive
 requests) or run a shadow. A prospective window still runs after release as **monitoring**, with a stated rollback
 rule. It is not a gate. The 2027 primary evaluation stays as scheduled and frozen; no release waits on it when a

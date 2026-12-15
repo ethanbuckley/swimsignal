@@ -1616,7 +1616,7 @@
   },
   "994": {
    "n": 994,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/ml-combined-v2-live",
    "branch_exists": true,
    "date": "2026-12-15"
@@ -1646,6 +1646,13 @@
    "n": 996,
    "state": "open",
    "branch": "claude/algae-weather-shadow",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "1004": {
+   "n": 1004,
+   "state": "open",
+   "branch": "claude/ml-v2-live-unseen-inventory",
    "branch_exists": true,
    "date": "2026-12-15"
   }
@@ -5555,7 +5562,7 @@
     "rivers",
     "evaluation"
    ],
-   "verdict": "No unseen rows were left for a retrospective test, so none was run: the river points' 2012-22 and 2023-26 rows and the bench's bathing-water rows have all been read. Fitted on 8,760 of those rows at 79 places with Open-Meteo best_match rain and frozen (9e343339). The 57 unscored September 2026 point rows, scored once and deciding nothing: Brier 0.160 against production's 0.270. The test is a prospective 2027 shadow, read once on or after 1 November 2027 with C1, C2 and C3 as v2.",
+   "verdict": "Corrected 15 Dec 2026: unseen river rows did exist (226 EA monitoring points RIVER-UNSEEN's count rule left out), and ml-combined-v2-live-unseen read half of them. No unseen rows were left for a retrospective test, so none was run: the river points' 2012-22 and 2023-26 rows and the bench's bathing-water rows have all been read. Fitted on 8,760 of those rows at 79 places with Open-Meteo best_match rain and frozen (9e343339). The 57 unscored September 2026 point rows, scored once and deciding nothing: Brier 0.160 against production's 0.270. The test is a prospective 2027 shadow, read once on or after 1 November 2027 with C1, C2 and C3 as v2.",
    "scope": "Chance of E. coli over 900 at lead 0 at the 20 English river bathing waters in the frozen file (every river bathing water in the bench), May to September, from inputs a build holds at issue. The shadow changes nothing shown. Development evidence only until the 2027 read.",
    "stage": "waiting",
    "stage_note": "Built and off. Waits on Ethan's site.yml line and the DIPCAST_ML_V2_SHADOW variable before 1 May 2027; then Claude checks in the first week of May that the shadow table fills.",
@@ -5577,6 +5584,40 @@
    "prs": [
     994,
     983
+   ]
+  },
+  {
+   "id": "ml-combined-v2-live-unseen",
+   "title": "ml-combined-v2-live on river monitoring points no model had seen: inventory, a split, one read",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "evaluation"
+   ],
+   "verdict": "C1 and C2 pass, C3 fails. On 2,597 summer results at 101 EA river monitoring points no model here had seen (29 river systems), frozen v2-live scored Brier 0.186 against production's 0.354 (difference -0.167, -0.211 to -0.125); level matched -0.087 (-0.118 to -0.063); order within a point -0.013 (-0.062 to +0.009). No unseen rows exist at bathing waters; 79 at six swimming places.",
+   "scope": "Chance of E. coli over 900 at lead 0 at river monitoring points that are not bathing waters, May to September 2012-26, on archive best_match rain. Confirmation at monitoring points only; it says nothing about level at bathing waters.",
+   "stage": "waiting",
+   "stage_note": "Nothing on the site changed. Half the unseen set (2,545 rows at 125 points in 44 systems, the six swimming places among them) is held back unread for a candidate frozen later under its own statement; Ethan decides which candidate.",
+   "next": "Ethan decides whether the held-back half goes to a v3 aimed at order within a place. The 2027 shadow of v2-live is unchanged and still waits on his site.yml line.",
+   "records": [
+    {
+     "doc": "docs/ML-COMBINED-V2-LIVE-UNSEEN-2026-12.md",
+     "quote": "Unseen rows exist, but not at swimming places."
+    },
+    {
+     "doc": "docs/ML-COMBINED-V2-LIVE-UNSEEN-2026-12.md",
+     "quote": "## Result, 15 December 2026: C1 and C2 pass, C3 fails"
+    },
+    {
+     "doc": "docs/ML-COMBINED-V2-LIVE-UNSEEN-2026-12.md",
+     "quote": "**By the map: v2-live is better at unseen monitoring points beyond the average level. Nothing a swimmer sees"
+    }
+   ],
+   "prs": [
+    1004,
+    994
    ]
   }
  ],

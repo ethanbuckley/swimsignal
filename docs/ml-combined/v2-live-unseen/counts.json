@@ -1,0 +1,189 @@
+{
+ "note": "counts only; the result column was not opened",
+ "candidate_points": 616,
+ "all_kept_rows_at_candidates": {
+  "rows": 14668,
+  "places": 616,
+  "places_15_or_more": 350,
+  "rows_at_places_15_or_more": 13293,
+  "systems": 138,
+  "rows_by_year": {
+   "2012": 1419,
+   "2013": 673,
+   "2014": 126,
+   "2015": 325,
+   "2016": 224,
+   "2017": 53,
+   "2018": 97,
+   "2019": 467,
+   "2021": 716,
+   "2022": 1075,
+   "2023": 1386,
+   "2024": 1687,
+   "2025": 3113,
+   "2026": 3307
+  },
+  "rows_by_span": {
+   "development": 9493,
+   "held_out": 5175
+  },
+  "rows_by_purpose": {
+   "MN": 438,
+   "MS": 671,
+   "MU": 198,
+   "PI": 11550,
+   "PN": 1811
+  },
+  "rows_by_region": {
+   "Anglian": 730,
+   "Midlands": 573,
+   "NorthEast": 1327,
+   "NorthWest": 2064,
+   "SouthWest": 8555,
+   "Southern": 1088,
+   "Thames": 331
+  },
+  "earlier_results": {
+   "none": 766,
+   "1_to_9": 4289,
+   "10_to_29": 5526,
+   "30_or_more": 4087
+  },
+  "in_a_system_with_a_seen_place": 5481
+ },
+ "dropped_not_on_river": {
+  "rows": 4441,
+  "places": 171
+ },
+ "dropped_wrong_river": {
+  "rows": 2098,
+  "places": 100
+ },
+ "dropped_no_overflow_upstream": {
+  "rows": 2366,
+  "places": 103
+ },
+ "dropped_near_a_seen_place": {
+  "rows": 592,
+  "places": 16
+ },
+ "eligible": {
+  "rows": 5171,
+  "places": 226,
+  "places_15_or_more": 121,
+  "rows_at_places_15_or_more": 4664,
+  "systems": 73,
+  "rows_by_year": {
+   "2012": 498,
+   "2013": 212,
+   "2014": 62,
+   "2015": 53,
+   "2016": 29,
+   "2017": 5,
+   "2018": 9,
+   "2019": 92,
+   "2021": 324,
+   "2022": 447,
+   "2023": 496,
+   "2024": 326,
+   "2025": 1297,
+   "2026": 1321
+  },
+  "rows_by_span": {
+   "development": 3440,
+   "held_out": 1731
+  },
+  "rows_by_purpose": {
+   "MN": 186,
+   "MS": 326,
+   "MU": 88,
+   "PI": 3922,
+   "PN": 649
+  },
+  "rows_by_region": {
+   "Anglian": 225,
+   "Midlands": 318,
+   "NorthEast": 769,
+   "NorthWest": 626,
+   "SouthWest": 2747,
+   "Southern": 320,
+   "Thames": 166
+  },
+  "earlier_results": {
+   "none": 269,
+   "1_to_9": 1527,
+   "10_to_29": 1968,
+   "30_or_more": 1407
+  },
+  "in_a_system_with_a_seen_place": 2302
+ },
+ "eligible_swimming_places": {
+  "rows": 79,
+  "places": 6,
+  "places_15_or_more": 2,
+  "rows_at_places_15_or_more": 56,
+  "systems": 2,
+  "rows_by_year": {
+   "2022": 59,
+   "2023": 15,
+   "2024": 5
+  },
+  "rows_by_span": {
+   "development": 20,
+   "held_out": 59
+  },
+  "rows_by_purpose": {
+   "MN": 8,
+   "MS": 3,
+   "PI": 68
+  },
+  "rows_by_region": {
+   "Anglian": 5,
+   "Midlands": 6,
+   "NorthEast": 68
+  },
+  "earlier_results": {
+   "none": 8,
+   "1_to_9": 49,
+   "10_to_29": 16,
+   "30_or_more": 6
+  },
+  "in_a_system_with_a_seen_place": 79
+ },
+ "eligible_swimming_places_list": [
+  {
+   "point": "AN-ST0183",
+   "label": "R.STOUR DEDHAM BRIDGE",
+   "rows": 5
+  },
+  {
+   "point": "MD-54520250",
+   "label": "RIVER DOVE  DOVEDALE",
+   "rows": 6
+  },
+  {
+   "point": "NE-49700245",
+   "label": "WHARFE AT BURNSALL BRIDGE",
+   "rows": 36
+  },
+  {
+   "point": "NE-49700249",
+   "label": "WHARFE AT GRASSINGTON B6265 BRIDGE",
+   "rows": 20
+  },
+  {
+   "point": "NE-49705128",
+   "label": "WHARFE U/S BURNSALL STW",
+   "rows": 6
+  },
+  {
+   "point": "NE-49705129",
+   "label": "WHARFE D/S BURNSALL STW",
+   "rows": 6
+  }
+ ],
+ "partly_seen_2023_26": {
+  "places": 32,
+  "rows": 1730
+ }
+}
