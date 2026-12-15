@@ -1,0 +1,35 @@
+{
+ "at": "2026-12-15T00:12:58.202027+00:00",
+ "commit": "bd5df8ae45ae2ef7633b462b3cff09b9b5211cd5",
+ "fit_rows": 7245,
+ "fit_places": 79,
+ "fit_files": {
+  "heldout_rows_era5land.parquet": "382a335e0d6b010e8611bedf7d7fa409cab0c8ba56bb8a8bc9d9ad3ae20b3678",
+  "seen_river_rows_era5land.parquet": "7fac233ddea292fae7a0e036ebb2c05f1b3d66af9e1df5b079118959fe927629"
+ },
+ "candidate_sha256": "3271a2c647c7dd1e8a749a221c9098e51ae8b550f8641d9ae73d9564134a791a",
+ "v2": {
+  "file": "docs/ml-combined/v2/ml_combined_v2.model.json",
+  "sha256": "59e2c2eeed6d90642530f699835dab378ea4eb3aa272915a2c3f753b1183106c",
+  "check": {
+   "rows": 7245,
+   "max_abs_difference_from_sklearn": 0.0
+  },
+  "pooled": [
+   0.44858523119392685,
+   2.9470969190610474
+  ]
+ },
+ "v2_noown": {
+  "file": "docs/ml-combined/v2/ml_combined_v2_noown.model.json",
+  "sha256": "4a0c9eaa0e29709074c7660218f3dd1864fa6893f3d904a9acc482d2c6cdbc89",
+  "check": {
+   "rows": 7245,
+   "max_abs_difference_from_sklearn": 0.0
+  },
+  "pooled": [
+   0.44858523119392685,
+   2.9470969190610474
+  ]
+ }
+}

@@ -1588,10 +1588,17 @@
   },
   "977": {
    "n": 977,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/ml-combined-ecoli",
    "branch_exists": true,
    "date": "2026-12-14"
+  },
+  "983": {
+   "n": 983,
+   "state": "open",
+   "branch": "claude/ml-combined-v2",
+   "branch_exists": true,
+   "date": "2026-12-15"
   }
  },
  "entries": [
@@ -4647,7 +4654,7 @@
    "scope": "Chance of E. coli over 900 at lead 0 on archive rain, inland bathing waters (bench #700) and RIVER-UNSEEN's 59 river monitoring points, which are mostly not swimming spots. No satellite, live spill status, flow or temperature input: none covers the held-out years. 60 held-out rows at bathing-water rivers, too few to judge there. Beaches not included.",
    "stage": "development",
    "stage_note": "Nothing on the site changed. The model export and a shadow logger are built and tested, not wired into any build. A 2027 shadow at river bathing waters waits on Ethan: a live ERA5-Land source for the wet weeks and one line in the build. The 2027 read is fixed in the record.",
-   "next": "ml-combined-v2 with a place's running level (issue-time), fitted on rows already read and scored once on RIVER-UNSEEN's 2023-26 rows, which no model has scored; statement by 31 January 2027.",
+   "next": "Done 15 December 2026 (#983): ml-combined-v2, with each place's own record, passed C1 and C2 and failed C3 on unscored 2023-26 river rows; see the ml-combined-v2 entry.",
    "records": [
     {
      "doc": "docs/ML-COMBINED-2026-12.md",
@@ -4665,6 +4672,41 @@
    "prs": [
     977,
     700,
+    705
+   ]
+  },
+  {
+   "id": "ml-combined-v2",
+   "title": "ml-combined-v2: the combined tree model with each place's own record up to the forecast date, scored once on unscored 2023-26 river samples",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "evaluation"
+   ],
+   "verdict": "C1 and C2 pass, C3 fails, as stated before the fit. On 1,435 summer samples from 2023 to August 2026 at 30 EA river monitoring points that no model had scored, the frozen model's Brier over 900 was 0.157 against production's 0.343: −0.186 (interval over river-system seasons −0.242 to −0.135). With each model's average level matched to what happened, −0.083 (−0.105 to −0.061). Ranking a point's own days was not shown better: +0.025 (−0.035 to +0.073). The own record alone, fit rows held equal: −0.051 (−0.067 to −0.036). After the read (development): −0.103 of the gain is production's average level, −0.073 knowing which places run high, −0.010 within a place's days.",
+   "scope": "Chance of E. coli over 900 at lead 0 on ERA5-Land rain at river monitoring points, mostly not swimming spots; held out in time at points whose 2012-22 samples were read. Every scored row had more than 30 earlier samples at its place, so it says nothing about places with a short record. No bathing-water read: the bench blinds earlier outcomes.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed. As fitted it cannot run live: its 48-hour rain and exposure are ERA5-Land, about 5 days late, and Open-Meteo's era5_land returned no precipitation in 4 test requests. A 2027 shadow at river bathing waters needs a live version and Ethan's yes.",
+   "next": "v2-live, with 48-hour rain and exposure from production's live best_match source: statement with the rain fetch sized by 15 January 2027; fitted, frozen and a shadow logger built before 1 May 2027.",
+   "records": [
+    {
+     "doc": "docs/ML-COMBINED-V2-2026-12.md",
+     "quote": "**C1 and C2 pass, so v2 is better at these points beyond the average level.** C3 is its own"
+    },
+    {
+     "doc": "docs/ML-COMBINED-V2-2026-12.md",
+     "quote": "| C3, within-point order | +0.025 | −0.035 to +0.073 | **fails** |"
+    },
+    {
+     "doc": "docs/ML-COMBINED-V2-2026-12.md",
+     "quote": "**Would Open-Meteo's `era5_land` do?** Not as tested."
+    }
+   ],
+   "prs": [
+    983,
+    977,
     705
    ]
   },

@@ -410,6 +410,8 @@ development check at the 18 bench sites with a series could be added to v2's dev
 
 ## Interview line
 
+Updated 15 December 2026 by v2's read: the current line is in [ML-COMBINED-V2-2026-12.md](ML-COMBINED-V2-2026-12.md#interview-line). This one stays as written for v1.
+
 > We built a machine-learning model, a small gradient-boosted tree model, from what we hold at forecast time: rain in
 > the last two days and in the weeks before, our forecast's own sewage-spill figure, soil moisture, the number of
 > overflows upstream and each spot's past results. We froze it and scored it once against our published forecast on
