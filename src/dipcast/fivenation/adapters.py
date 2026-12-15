@@ -140,7 +140,7 @@ REGISTRY: tuple[AdapterSpec, ...] = (
     AdapterSpec("epa-bathing", IE, "epa-ireland-bathing", "public", "dipcast.ireland",
                 "Bathing water samples, ratings and restrictions (CC BY 4.0)"),
     AdapterSpec("opw-levels", IE, "opw-water-levels", "blocked", None, "River levels across Ireland",
-                "Terms allow republishing only for stations numbered 00001 to 41000. Confirm before using others."),
+                "OPW asks for an email before automated use (PR #1014); republishing covers stations 00001 to 41000 only."),
     AdapterSpec("uisce-eireann-overflows", IE, "uisce-eireann-overflows", "blocked", None,
                 "Overflow monitoring in Ireland", "Not published as open data (inventory: unavailable)."),
     AdapterSpec("glofas", IE, "glofas-flow", "research", None,

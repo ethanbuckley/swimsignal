@@ -187,8 +187,8 @@ until that result shows it matters.
 
 ## 7. Ranked national rollout plan (provisional)
 
-**Status:** waiting on the Scotland, Northern Ireland and Ireland source audits, which started on 15 December. The
-Wales audit (PR #1010) has reported. England is the existing base and has no separate audit. This section will be
+**Status:** waiting on the Scotland and Northern Ireland source audits, which started on 15 December. The Wales
+(PR #1010) and Ireland (PR #1014) audits have reported. England is the existing base and has no separate audit. This section will be
 rewritten once all three report. The order below comes from the source inventory and the repository's own test
 records, and it may change.
 
@@ -202,10 +202,10 @@ records, and it may change.
 | Rank | Nation and product | Why | First step |
 |---|---|---|---|
 | 1 | Scotland, river spill forecast | Open event history 2021-25 (OGL v3); Stage A hindcast passed at leads 0 to 3; open SEPA river levels | Stage B live shadow, and confirm the Scottish Water live API licence in writing (Ethan) |
-| 2 | Ireland and Northern Ireland, coastal and bathing-water pages | Open bathing samples (EPA CC BY 4.0, DAERA OGL v3); already shown on the site | Season metadata and rain context. No sewage forecast: no open overflow data in either |
+| 2 | Ireland and Northern Ireland, coastal and bathing-water pages | Open bathing samples (EPA CC BY 4.0, DAERA OGL v3). All 243 EPA waters already have cards, and the coastal rain line passed an unseen test in November (PR #1014) | Season metadata (per-water extensions) and extending the daily sea temperature job west of 6.5°W, which now leaves out most of Ireland; sea temperature is validated in England only, so it stays transferred there. No sewage forecast: no open overflow data in either |
 | 3 | Wales, coastal and bathing-water pages | NRW bathing data open; no Welsh overflow data cleared | Same as rank 2 |
 | 4 | Wales, river forecast | Hafren Dyfrdwy events are CC BY 4.0 for 2025 only (2024 and 2026 unconfirmed); Dŵr Cymru (most of Wales) is personal-use only; 15 usable test rivers, so Wales alone could detect a gain of about 0.10, or 0.05 pooled with England | Ethan's requests to NRW (unpublished samples) and Dŵr Cymru; shadow only meanwhile, under the sewage floor |
-| 5 | Northern Ireland and Ireland, river forecast | No open overflow data; Ireland's EPA river E. coli open data has one river site | Wait for the audits; research with GloFAS flow only |
+| 5 | Northern Ireland and Ireland, river forecast | No open overflow data (Uisce Éireann publishes none); no open river E. coli source in Ireland, and its 10 lake points fall in about 4 river systems (PR #1014) | Ethan's email to OPW for automated river-level use; research with GloFAS flow meanwhile |
 
 ## 8. What this PR does not do
 
