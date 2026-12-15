@@ -234,6 +234,14 @@ button { font: inherit; color: inherit; }
 /* At a lake, which shore the day's wind falls on: one line under the cells, in their small type. */
 .shore { margin-top: 12px; font-size: var(--fs-meta); color: var(--muted); }
 .shore b { color: var(--ink); font-weight: 600; }
+/* A lake from space (app.js condsHtml, docs/LAKE-SATVIEW-2026-12.md): the picture at its own shape, never taller than
+   280 px, so a long lake stands narrow and a round one square; the photo's corner of a nested image (.photos). */
+.satview { margin-top: 12px; }
+.satview img { display: block; width: auto; height: auto; max-width: 100%; max-height: 280px; border-radius: var(--radius); background: var(--line); }
+.satview figcaption { margin-top: 6px; font-size: var(--fs-meta); color: var(--muted); }
+.satview figcaption b { color: var(--ink); font-weight: 600; }
+.satview-how summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: var(--fs-meta); font-weight: 600; color: var(--link); }
+.satview-how p { font-size: var(--fs-meta); color: var(--muted); max-width: 38em; }
 .scope { margin-top: 12px; font-size: var(--fs-note); }
 /* A high river, a flood alert or a Thames stream warning, in the answer: ink, never a level's colour (flowHtml). */
 .answer .flow { margin-top: 12px; max-width: 38em; color: var(--ink); }
@@ -1255,5 +1263,5 @@ button.sec-h:focus-visible { outline: 0; } button.sec-h:focus-visible::before { 
    at 320 px), two buttons side by side that wrap when they do not fit. */
 .suit-line .suit-h { margin: 0; font-size: var(--fs-note); font-weight: 600; color: var(--ink); }
 .suit-line .suit-picks { margin-top: 8px; grid-template-columns: minmax(0, 1fr); }
-.suit-line .suit-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.suit-line .suit-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: var(--fs-note); }   /* a p in .clear-line is meta size, and Turn on took it */
 .suit-line .suit-do .btn { width: auto; flex: 1 1 auto; white-space: nowrap; }

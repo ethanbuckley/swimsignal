@@ -1620,6 +1620,27 @@
    "branch": "claude/ml-combined-v2-live",
    "branch_exists": true,
    "date": "2026-12-15"
+  },
+  "985": {
+   "n": 985,
+   "state": "open",
+   "branch": "claude/waves-ahead",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "986": {
+   "n": 986,
+   "state": "open",
+   "branch": "claude/lake-satview-0bad3d",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "991": {
+   "n": 991,
+   "state": "open",
+   "branch": "claude/river-level-ahead",
+   "branch_exists": true,
+   "date": "2026-12-15"
   }
  },
  "entries": [
@@ -4732,40 +4753,6 @@
    ]
   },
   {
-   "id": "ml-combined-v2-live",
-   "title": "ml-combined-v2-live: ml-combined-v2 refitted on production's own rain, frozen, with a 2027 shadow at river bathing waters",
-   "section": "promising",
-   "project": "ML-COMBINED",
-   "topics": [
-    "ecoli",
-    "rivers",
-    "evaluation"
-   ],
-   "verdict": "No unseen rows were left for a retrospective test, so none was run: the river points' 2012-22 and 2023-26 rows and the bench's bathing-water rows have all been read. Fitted on 8,760 of those rows at 79 places with Open-Meteo best_match rain and frozen (9e343339). The 57 unscored September 2026 point rows, scored once and deciding nothing: Brier 0.160 against production's 0.270. The test is a prospective 2027 shadow, read once on or after 1 November 2027 with C1, C2 and C3 as v2.",
-   "scope": "Chance of E. coli over 900 at lead 0 at the 20 English river bathing waters in the frozen file (every river bathing water in the bench), May to September, from inputs a build holds at issue. The shadow changes nothing shown. Development evidence only until the 2027 read.",
-   "stage": "waiting",
-   "stage_note": "Built and off. Waits on Ethan's site.yml line and the DIPCAST_ML_V2_SHADOW variable before 1 May 2027; then Claude checks in the first week of May that the shadow table fills.",
-   "next": "Ethan adds the site.yml line and variable before 1 May 2027; Claude checks the table in the first week of May 2027; the read runs once on or after 1 November 2027.",
-   "records": [
-    {
-     "doc": "docs/ML-COMBINED-V2-LIVE-2026-12.md",
-     "quote": "**None large enough for a test.** Every set of river E. coli rows this project holds has been read:"
-    },
-    {
-     "doc": "docs/ML-COMBINED-V2-LIVE-2026-12.md",
-     "quote": "**No retrospective test was possible, so none was run.** v2-live is fitted, frozen and wired into the build behind a"
-    },
-    {
-     "doc": "docs/ML-COMBINED-V2-LIVE-2026-12.md",
-     "quote": "Yes: start the 2027 shadow of ml-combined-v2-live at river bathing waters, with its wet weeks from the 31 days of rain"
-    }
-   ],
-   "prs": [
-    994,
-    983
-   ]
-  },
-  {
    "id": "coastal-c1",
    "title": "Coastal C1: rain at the beach, tested on unseen seasons, England, Wales, Northern Ireland and the Republic of Ireland",
    "section": "promising",
@@ -5217,7 +5204,7 @@
    "verdict": "Passes as stated, on May to September 2018 and 2019, which played no part in building it: when the latest clear image of the week was at NDCI 0.1203 or more, the lab found 20 µg/l of chlorophyll or more 22 times in 25 (base rate 0.61, lift +0.27, interval +0.09 to +0.41); it flagged 22 of the 52 high-chlorophyll weeks that had an image (sensitivity 0.42, bar 0.40).",
    "scope": "85 EA lab chlorophyll samples with a usable image in the 7 days before, at 30 English WFD lakes; 72% of samples had no clear image. 19 of the 25 calls were at Norfolk Broads; with the four connected Trinity Broads counted as one cluster (chosen after the result) the lift interval is −0.03 to +0.41. Deep lakes had 5 high-chlorophyll weeks. Chlorophyll only: not blue-green algae, not toxins, not the shore.",
    "stage": "development",
-   "stage_note": "A Research Lab line (exhibit 9, section 3) for the 2026 summer at 28 listed lake places is built in its PR, not yet merged. Not on place pages: that is a proposal for Ethan. No weekly in-season refresh runs yet.",
+   "stage_note": "A Research Lab line (exhibit 9, section 3) for the 2026 summer at 28 listed lake places is built in its PR, not yet merged. Not on place pages: that is a proposal for Ethan. No weekly in-season refresh runs yet. A place-page version, the weekly call beside the lake's latest clear Sentinel-2 picture, is built behind DIPCAST_LAKE_SATVIEW (#986, off until Ethan switches it on); it reproduces the Lab's calls at all 46 place-weeks checked.",
    "next": "Monitor the frozen candidate on 2027 pairs at the 38 chlorophyll points and 14 lake bathing waters; off the Lab if precision falls below 0.50.",
    "read_on": "2027-10-01",
    "records": [
@@ -5227,7 +5214,33 @@
     }
    ],
    "prs": [
-    952
+    952,
+    986
+   ]
+  },
+  {
+   "id": "lake-satview",
+   "title": "A lake from space: the latest clear Sentinel-2 picture and, May to September, the weekly algae call on lake place pages",
+   "section": "satellite",
+   "project": "SAT-OBS",
+   "topics": [
+    "lakes",
+    "satellite",
+    "algae"
+   ],
+   "verdict": "An observation, not a forecast or a test. The picture is the lake's latest clear Sentinel-2 image within 45 days; the algae line is the frozen weekly call that passed its backtest, reproduced at all 46 place-weeks checked against the Lab.",
+   "scope": "25 lake places on 17 outlines; algae line at 23 places with a frozen core mask. Clear image within 14 days on a median 52% of winter days and 79% of summer days (cloud mask only). Chlorophyll only: not blue-green algae, not toxins, not the shore; a missing image is never a reading.",
+   "stage": "development",
+   "stage_note": "Built behind DIPCAST_LAKE_SATVIEW (#986, off until Ethan switches it on): the build reads once a UK day, capped at 2,000 requests and 250 MB. One real read on 15 December: 287 requests, 57.5 MB, all 17 outlines with a picture.",
+   "next": "Ethan decides whether to switch it on (one line in site.yml and a repository variable). The algae call keeps its 2027 monitoring under its own entry.",
+   "records": [
+    {
+     "doc": "docs/LAKE-SATVIEW-2026-12.md",
+     "quote": "the same week's image and the same call as the Lab's `space.json` at all 46 place-weeks."
+    }
+   ],
+   "prs": [
+    986
    ]
   },
   {
@@ -5468,6 +5481,89 @@
    ],
    "prs": [
     936
+   ]
+  },
+  {
+   "id": "waves-ahead",
+   "title": "Wave height at beaches, today and the next five days, from the Copernicus wave model",
+   "section": "promising",
+   "topics": [
+    "coast",
+    "model",
+    "forecast",
+    "evaluation"
+   ],
+   "verdict": "Part 1 passes, 15 Dec 2026. The Copernicus NWS 1.5 km wave model's highest hourly significant wave height from 07:00 to 19:00 UK time at the nearest square, read once against 29,539 buoy-days at 36 English inshore wave buoys (Copernicus In Situ TAC: National Network and Cefas), 6 Aug 2024 to 30 Nov 2026: within 0.3 m or 25% on 92.9% (90.9 to 94.5; bar 70%, lower end 65%); median ratio 0.93 (bar 0.80 to 1.25); October to March 91.3% on 14,806 rows. Reported: over 2 m 86.6% with ratio 0.87; a figure 1 to 5 days old 54% to 39%.",
+   "scope": "The model's best estimate for each past day, not the forecast as issued; the page shows a one-day forecast. English inshore buoys within 10 km of a bathing water. A wave height, not advice about swimming.",
+   "stage": "development",
+   "stage_note": "Switch DIPCAST_WAVES_AHEAD (off) shows today's figure only at 368 English coastal waters. Days 1 to 5 wait for Part 2: Copernicus keeps no past forecast runs, so the Mac job now saves each day's wave forecast as a dated file.",
+   "next": "Part 2: the dated wave files from 16 Dec 2026 to 31 Jan 2027 against the same buoys, read once on or after 16 Feb 2027 (gate 30 files, 15 buoys); a day passes if close enough on 70%, within 10 points of day 0, and better than the day-0 figure carried forward.",
+   "records": [
+    {
+     "doc": "docs/WAVES-AHEAD-2026-12.md",
+     "quote": "### Part 1, read 15 December 2026: today's figure passes"
+    }
+   ],
+   "prs": [
+    985
+   ]
+  },
+  {
+   "id": "river-level-ahead",
+   "title": "River level on the next four days at the spot gauges: a frozen-model backtest",
+   "section": "data",
+   "topics": [
+    "rivers",
+    "evaluation",
+    "forecast"
+   ],
+   "verdict": "Read once on 15 December 2026: days 1 to 3 pass, day 4 fails. A pooled gradient-boosted forecast from the gauge's level now, recent rain and the rain forecast as issued, frozen on February 2024 to January 2025 and scored on 22 months it never saw (about 27,400 rows a day at 44 gauges in 18 river systems), had mean errors of 0.060, 0.079, 0.094 and 0.109 m on days 1 to 4 against persistence's 0.081, 0.104, 0.117 and 0.126 m (ratios 0.74 to 0.86, every interval under the 0.95 bar) and climatology's 0.167 m. Day 4's band accuracy difference from persistence has a lower end of -2.2 points against a bar of -1.",
+   "scope": "The 45 spot gauges the site picked on 26 October 2026 that have an EA Hydrology series; ten spot gauges without one are out. The day's mean level against the gauge's own usual range, not a flow, a flood warning or advice about swimming. The gain is mostly October to April; 10 of 44 gauges, mostly chalk or managed rivers, do worse than persistence on day 1.",
+   "stage": "development",
+   "stage_note": "Statement, freeze, single read and the switched-off build in PR #991, 15 December 2026. Nothing on the site changes until Ethan adds two lines to site.yml and sets a variable.",
+   "next": "Ethan: the two site.yml lines, then DIPCAST_RIVER_LEVEL_AHEAD_SHADOW=1 to log, and DIPCAST_RIVER_LEVEL_AHEAD=a, b or c to show days 1 to 3 in one of three wordings. Monitoring read on the log on or after 1 June 2027 (rollback: a day over 1.0 times persistence's error is dropped); the same window tests RIVER-LEVEL-AHEAD-2 (per-gauge fallback chosen on development rows).",
+   "records": [
+    {
+     "doc": "docs/RIVER-LEVEL-AHEAD-2026-12.md",
+     "quote": "### The read, 15 December 2026: days 1, 2 and 3 pass, day 4 fails"
+    }
+   ],
+   "prs": [
+    991
+   ]
+  },
+  {
+   "id": "ml-combined-v2-live",
+   "title": "ml-combined-v2-live: ml-combined-v2 refitted on production's own rain, frozen, with a 2027 shadow at river bathing waters",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "evaluation"
+   ],
+   "verdict": "No unseen rows were left for a retrospective test, so none was run: the river points' 2012-22 and 2023-26 rows and the bench's bathing-water rows have all been read. Fitted on 8,760 of those rows at 79 places with Open-Meteo best_match rain and frozen (9e343339). The 57 unscored September 2026 point rows, scored once and deciding nothing: Brier 0.160 against production's 0.270. The test is a prospective 2027 shadow, read once on or after 1 November 2027 with C1, C2 and C3 as v2.",
+   "scope": "Chance of E. coli over 900 at lead 0 at the 20 English river bathing waters in the frozen file (every river bathing water in the bench), May to September, from inputs a build holds at issue. The shadow changes nothing shown. Development evidence only until the 2027 read.",
+   "stage": "waiting",
+   "stage_note": "Built and off. Waits on Ethan's site.yml line and the DIPCAST_ML_V2_SHADOW variable before 1 May 2027; then Claude checks in the first week of May that the shadow table fills.",
+   "next": "Ethan adds the site.yml line and variable before 1 May 2027; Claude checks the table in the first week of May 2027; the read runs once on or after 1 November 2027.",
+   "records": [
+    {
+     "doc": "docs/ML-COMBINED-V2-LIVE-2026-12.md",
+     "quote": "**None large enough for a test.** Every set of river E. coli rows this project holds has been read:"
+    },
+    {
+     "doc": "docs/ML-COMBINED-V2-LIVE-2026-12.md",
+     "quote": "**No retrospective test was possible, so none was run.** v2-live is fitted, frozen and wired into the build behind a"
+    },
+    {
+     "doc": "docs/ML-COMBINED-V2-LIVE-2026-12.md",
+     "quote": "Yes: start the 2027 shadow of ml-combined-v2-live at river bathing waters, with its wet weeks from the 31 days of rain"
+    }
+   ],
+   "prs": [
+    994,
+    983
    ]
   }
  ],

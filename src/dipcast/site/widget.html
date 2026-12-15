@@ -18,11 +18,14 @@
   .pick fieldset { margin:0; padding:0; border:0; min-width:0; }
   .pick legend { padding:0; font-weight:600; }
   .pick .opt { display:flex; align-items:center; gap:10px; min-height:44px; margin:0; font-weight:400; }
-  .pick .opt input { width:auto; flex:none; margin:0; }
+  .pick .opt input { width:22px; height:22px; flex:none; margin:0; accent-color:var(--brand); }   /* as .tick and .rv-consent: teal, not the browser's blue */
   /* The card as a visitor will see it, on a plain page of the chosen colour: white for light, a dark page for dark. */
   .stage { margin:12px 0 0; padding:16px; border:1px solid var(--line); border-radius:var(--radius); background:var(--card); }
   .stage.dark { background:var(--deep); border-color:var(--deep); }
   .stage iframe { display:block; width:100%; max-width:480px; height:var(--h, 1140px); border:0; }
+  /* No place yet: one line where the card goes, not an empty frame 1,140 px tall. */
+  .stage.empty iframe { display:none; } .stage:not(.empty) .stage-empty { display:none; }
+  .stage-empty { margin:0; color:var(--muted); }
   .code-box { font:var(--fs-meta)/1.5 var(--font-mono); min-height:120px; overflow-wrap:anywhere; }
   #copy-said { margin:0; align-self:center; font-size:var(--fs-note); color:var(--muted); }
   ul.shows li { margin:6px 0; }
@@ -46,7 +49,7 @@
 <noscript><p class="notice">This page needs JavaScript to list the places. The <a href="about.html#embed">About page</a> gives the code to copy by hand.</p></noscript>
 
 <h2 id="preview-h">How it will look</h2>
-<div class="stage" id="stage"><iframe id="preview" title="The card as it will look on your page" loading="lazy"></iframe></div>
+<div class="stage empty" id="stage"><p class="stage-empty">Pick a place above and its card shows here.</p><iframe id="preview" title="The card as it will look on your page" loading="lazy"></iframe></div>
 
 <h2 id="code-h">The code to copy</h2>
 <textarea id="code" class="code-box" readonly spellcheck="false" aria-labelledby="code-h">Pick a place first.</textarea>

@@ -5174,6 +5174,27 @@ error is a tiny bit above our arbiturary cut off value".
   release (`docs/SEA-TEMP-DAILY-FETCH.md`; `DIPCAST_SEA_TEMP` points elsewhere, `off` reads nothing). Missing, over
   48 hours old or without today: the provisional line shows, as it did before (**new**). No stale sea figure is shown.
 
+## Waves forecast on an English beach's page (15 December 2026)
+
+WAVES ([check](WAVES-AHEAD-2026-12.md)): the Copernicus wave model's daytime wave height, today and on the days that
+pass, behind `DIPCAST_WAVES_AHEAD` (off). Nothing shows until a check passes (`data/research/waves/passed.json`).
+
+- **New: a "Waves forecast" tile**, after "Waves at the nearest buoy". It leads with today's figure ("0.8 m", **already
+  decided**: "Every tile leads with a figure", 9 December), then the line "Tue 15 Dec: about 0.8 m at its roughest,
+  7am to 7pm. Wed 1.2 m, Thu 1.5 m." with only the days that passed. Its sheet says what the figure is, that it is a
+  model square near the beach and not measured there, that a bay, pier or harbour can be much calmer, that single waves
+  can be up to twice the figure, and that it says nothing about whether to swim, with the Copernicus credit and DOI.
+- **A separate tile, not the buoy tile** (**new**): the buoy tile is a measurement with its own three-hour rule
+  (**already decided**, "Wave buoy readings on a beach's page", 11 December). Mixing a model figure into it would blur
+  which is measured. Both can show on the 66 pages that have a buoy within 25 km.
+- **The day's roughest hour, 7am to 7pm** (**new**): a swimmer's day, and the hour that matters for getting in and out.
+  One decimal, as the buoy tile.
+- **No level, colour or verdict** (**already decided** for the buoy tile and the sea temperature). No "calm" or
+  "rough" word.
+- **368 English coastal waters only** (**new**): the beaches with the sea temperature; the buoys checked are English.
+- **No after-midnight script** (**new**): the tile names its first day by date, so a page read after midnight shows a
+  dated past day rather than calling it today. The sea tile's script could be reused later if that reads badly.
+
 ## Sea temperature on the next days (14 December 2026)
 
 SEA-LEADS ([check](SEA-TEMP-LEADS-2026-12.md)) scored the days after today on the sea line: days 1 and 2 pass, days 3
@@ -7417,6 +7438,11 @@ What a page holds, at `river/<slug>/`, written by `scripts/make_river_pages.py` 
   (on the river, or on a stream and how far up), its company, and where its water may be. Ten show; the rest fold.
 - **Places on the river**, each with its level for the days the forecast covers (**already decided**: a level word
   carries "risk"; "low risk is the forecast for sewage pollution, not a safety check").
+  - *Applied, 15 December 2026.* The day cells had said "High", "Very high" with no noun, and a place with no
+    monitored overflow upstream (Janet's Foss, 14 of the 49 river pages with places) "No level" in grey, which means no
+    forecast. Each cell now says "High risk", and such a place "No overflow upstream" with the teal bar and word, the
+    forecast along the river's own cell words (`CELL_WORD`); its label on the drawing says "No monitored overflow found
+    upstream". At 320 px a cell takes two lines ("Very / high risk") where it took one or two.
 
 How a river is found (**new**, all in `river_pages.py`):
 
@@ -8242,6 +8268,85 @@ shows until Ethan switches it on. Record: [BEACH-RAIN-WORD-2026-12](BEACH-RAIN-W
   it at midnight UK time, as the word is that day's. No word outside those months; winter is step 9.
 - **No word without full readings, and nothing in its place** (**new**). The gauge tile beside it already says when a
   gauge has no reading; a second "no reading" would repeat it.
+
+## River level on the next days, built and switched off (15 December 2026)
+
+RIVER-LEVEL-AHEAD ([record](RIVER-LEVEL-AHEAD-2026-12.md)) read once on 15 December 2026: a forecast of a gauge's
+day-mean level beats "the river stays where it is" on days 1 to 3 and fails on day 4. Built behind
+`DIPCAST_RIVER_LEVEL_AHEAD`, **off**. Nothing on a page changes until Ethan sets it.
+
+- **Where (new).** Plan's River level cell, on a day after today, gets one more small line under the reading and its
+  trend; the boat and board planner's River level row gets the same words after "a reading now, not a forecast". At
+  river places whose gauge is one of the 44 the read scored, days 1 to 3 only. A lake, day 4 and later, and today show
+  nothing new.
+- **Today only, kept (already decided, "Conditions gives the river level", 4 December 2026).** The Conditions box's
+  River level row stays today's reading alone. The forecast line is a separate thing beside it on later days, never a
+  replacement for the reading, which keeps its "Measured" tag and its time.
+- **Tagged as an estimate (already decided, "What kind of value").** The existing `estimate` value tag, no new colour
+  or style. Never part of the pollution level, never a colour on the map.
+- **Three wordings, for Ethan to pick (new).** The switch's value picks one: `a`, `b` or `c`. Any other value is off.
+  The band words are the River level tile's (low, usual, high, very high for the gauge's EA usual range).
+  - a: "Forecast for Friday: high for this gauge". Shortest; the band only, which is what condition 3 of the read tested.
+  - b: "Forecast: likely higher than today, high for this gauge". Adds the direction. The read reported direction
+    (right 90% to 92% of the time when the river moved by more than a tenth of its range) but did not set a bar on it.
+  - c: "River level forecast: high for this gauge, from today's reading and the rain forecast; not a reading". Says
+    where it comes from; the longest.
+- **Never "safe".** A usual or low forecast level is not a statement about whether to swim. No wording says the water
+  is fit, and a high band does not tell anyone to stay out: the flood alerts and "too high to swim" words keep their
+  own rules.
+- **The shadow log runs separately** (`DIPCAST_RIVER_LEVEL_AHEAD_SHADOW=1`): a table in the state database, nothing on
+  a page. The page line, when set, reads the same rows, so it shows only on a day the log has run (the first build at
+  or after 06:00 UTC).
+
+## A lake from space on its place's page (15 December 2026, off until Ethan switches it on)
+
+Steps 4 and 11 of the ambition plan, built as one feature. Rules, reads and results:
+[LAKE-SATVIEW-2026-12](LAKE-SATVIEW-2026-12.md). Data: `build_site.attach_lake_satview`, `lake_satview` on a lake
+spot. Words: `model.js`, `lakeSatviewSaid`. Markup: `app.js`, `condsHtml` and `mountSatview`. Switch:
+`DIPCAST_LAKE_SATVIEW=1` (**new**), which Ethan adds to `site.yml` and sets.
+
+- **Where: in today's Conditions, straight after the Landsat "Satellite reading." line** (**new**, beside an
+  **already decided** place: "A dated satellite reading of a lake's surface", 15 December, put a lake's satellite line
+  under the Conditions grid). That line is unchanged. The Lake shore and Cold water lines follow the picture. Not a
+  tile: "Every tile leads with a figure" (9 December) asks for a figure, and a picture is not one; and the Research
+  Lab tile ("The Research Lab on a place's page", 11 December) stays as it is.
+- **The picture.** The newest clear Sentinel-2 true-colour image of the lake, at most 45 days old, cropped to the lake
+  with a 150 m margin and at least 2 km a side, never taller than 280 px, its own shape (**new**). A long lake stands
+  narrow and a small one square. Corner 12 px, as a guide's photos inside a tile (`.photos img`, **already decided**,
+  "The app look", 8 December: no shadows, no gradients). Brightened by one factor for all three colours, so the hue is
+  ESA's (**new**).
+- **The caption**: "Satellite image, 16 November. Contains modified Copernicus Sentinel data 2026." The day and month
+  without the weekday; the year only when it is not this year (**new**). The credit is Copernicus's own wording
+  (**new**).
+- **May to September, at 23 places, one line in bold above the caption** (**new**; the wording of the three states
+  is the Lab's, **already decided** in "Algae from space, week by week, on Research Lab exhibit 9", 14 December):
+  "From space this week: algae likely (image of 3 June).", "From space this week: no call (image of 3 June). The water
+  was not green enough to say algae is likely. That does not mean there is none.", "From space this week: no clear
+  image."
+- **Reversing the Lab proposal's "positive only"** (14 December, "Proposal for Ethan, not built"). Why: the brief for
+  this feature asks for "No clear image this week" on the page. Once the gap is said, saying nothing after a clear image
+  below the line would itself read as "no algae". So all three states are said, and the no-call sentence says it does
+  not mean there is none. Ethan can take this back to positive only by deleting the no-call and no-image branches of `lakeSatviewSaid`.
+- **No algae line outside May to September** (**already decided** by the test's scope, LAKE-ALGAE-WEEKLY section 2,
+  and the ambition plan, step 11): the call's meaning there is untested.
+- **"How we know", folded** (**new** fold, in the form of "What turning alerts on sends", **already decided**): what the
+  picture is and is not; in season, the 2018-19 test in words, 19 of the 25 calls at the Norfolk Broads, deep lakes
+  barely tested, chlorophyll not toxins or the shore, official notices first.
+- **Missing imagery is not a reading** (**already decided**, AGENTS.md and #964). No picture: nothing is shown and
+  nothing is said about why. The only gap said is the week's, in season, as a gap.
+- **No colour, level word, verdict, "safe" or "clean"** (**already decided** for every figure beside the level).
+  "Algae likely" is in ink, not a level's colour.
+- **Today only** (**already decided** for Conditions).
+- **The picture loads only when it comes within 300 px of the screen** (**new**): on a phone it sits about 1,900 px
+  down, and Chrome's own lazy loading fetched it with the page. Its width and height are in the markup, so nothing
+  moves when it arrives (CLS 0).
+
+**Checked:** headless Chrome at 375 × 812 and 1,440 × 900, with a fixed clock, on a copy of the live data of 15
+December with this branch's `model.js`, `app.js` and `preview.css` and the real read of that day (Windermere,
+Waterhead); and on the same copy moved back to 19 July with the real read of 19 July (Rydal Water, "algae likely"; the
+page's other figures are December's). The fold opens; no script errors in the browser pane. Node tests
+(`site_lake_satview.test.cjs`) and the build's (`test_lake_satview.py`). Phone Lighthouse: LCP equal to main (results
+in the record). **Not checked:** a full build with the switch on, Safari, an iPhone by eye, a screen reader.
 
 ## Today's rain against usual on an English beach's page, October to April (15 December 2026)
 

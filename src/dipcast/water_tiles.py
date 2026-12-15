@@ -28,7 +28,7 @@ from html import escape
 from zoneinfo import ZoneInfo
 
 from dipcast import (amenities, beach_gauges, beach_rain_word, beach_winter_word, coastal, coastal_spills, daylight, lifeguards, rain_history, sea_temp, tide_gauge,
-                     tide_stream, typical, water_pages, wavenet)
+                     tide_stream, typical, water_pages, waves_ahead, wavenet)
 
 UK = ZoneInfo("Europe/London")
 # The close button's cross: the swimmer pages' own (preview/app.js, IC.x).
@@ -153,6 +153,17 @@ def waves_tile(chosen: dict | None, distance: str) -> str:
                    f"at {start:%H:%M} on {start:%A}."))
     return (tile("waves", "Waves at the nearest buoy", face, inner, f' data-until="{until.group(1)}"' if until else "")
             + "".join(x for x in lines if x.startswith("<script")))
+
+
+def waves_ahead_tile(site: dict) -> str:
+    """The wave model's day figure (waves_ahead.py), only where the WAVES check passed and the switch is on: today's
+    figure leads, then the days that passed."""
+    st = site.get("waves_ahead")
+    if not st or not st.get("days"):
+        return ""
+    v0 = st["days"][0][1]
+    face = _fig(f"{v0:.1f}", "m") + _say(escape(waves_ahead.line(st)))
+    return tile("waves-ahead", "Waves forecast", face, [waves_ahead.NOTE_HTML])
 
 
 def high_water_tile(chosen: dict | None, distance: str, nation: str, now: datetime) -> str:
@@ -650,7 +661,7 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
     # without today's rain the last sample's.
     held = re.search(r'<h2 class="wt-name">(.*?)</h2>', rain or latest or "")
     lab = lab_tile(site, snapshot, held.group(1) if held else "Last sample")
-    out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), high_water_tile(gauge, gauge_far, nation, now),
+    out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), waves_ahead_tile(site), high_water_tile(gauge, gauge_far, nation, now),
            stream_tile(site["id"], now), daylight_tile(at, now), rain,
            word_tile(site["id"], at, now) if nation == "england" else "",
            winter_word_tile(site, at, now) if nation == "england" else "",
