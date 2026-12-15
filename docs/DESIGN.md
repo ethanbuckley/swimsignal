@@ -5174,6 +5174,27 @@ error is a tiny bit above our arbiturary cut off value".
   release (`docs/SEA-TEMP-DAILY-FETCH.md`; `DIPCAST_SEA_TEMP` points elsewhere, `off` reads nothing). Missing, over
   48 hours old or without today: the provisional line shows, as it did before (**new**). No stale sea figure is shown.
 
+## Waves forecast on an English beach's page (15 December 2026)
+
+WAVES ([check](WAVES-AHEAD-2026-12.md)): the Copernicus wave model's daytime wave height, today and on the days that
+pass, behind `DIPCAST_WAVES_AHEAD` (off). Nothing shows until a check passes (`data/research/waves/passed.json`).
+
+- **New: a "Waves forecast" tile**, after "Waves at the nearest buoy". It leads with today's figure ("0.8 m", **already
+  decided**: "Every tile leads with a figure", 9 December), then the line "Tue 15 Dec: about 0.8 m at its roughest,
+  7am to 7pm. Wed 1.2 m, Thu 1.5 m." with only the days that passed. Its sheet says what the figure is, that it is a
+  model square near the beach and not measured there, that a bay, pier or harbour can be much calmer, that single waves
+  can be up to twice the figure, and that it says nothing about whether to swim, with the Copernicus credit and DOI.
+- **A separate tile, not the buoy tile** (**new**): the buoy tile is a measurement with its own three-hour rule
+  (**already decided**, "Wave buoy readings on a beach's page", 11 December). Mixing a model figure into it would blur
+  which is measured. Both can show on the 66 pages that have a buoy within 25 km.
+- **The day's roughest hour, 7am to 7pm** (**new**): a swimmer's day, and the hour that matters for getting in and out.
+  One decimal, as the buoy tile.
+- **No level, colour or verdict** (**already decided** for the buoy tile and the sea temperature). No "calm" or
+  "rough" word.
+- **368 English coastal waters only** (**new**): the beaches with the sea temperature; the buoys checked are English.
+- **No after-midnight script** (**new**): the tile names its first day by date, so a page read after midnight shows a
+  dated past day rather than calling it today. The sea tile's script could be reused later if that reads badly.
+
 ## Sea temperature on the next days (14 December 2026)
 
 SEA-LEADS ([check](SEA-TEMP-LEADS-2026-12.md)) scored the days after today on the sea line: days 1 and 2 pass, days 3

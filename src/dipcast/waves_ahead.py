@@ -28,7 +28,10 @@ DOI = "https://doi.org/10.48670/moi-00055"
 NOTE_HTML = ('<p class="small">The wave height is the Copernicus Marine wave model\'s highest hourly significant wave '
              'height between 7am and 7pm, for one sea square of about 1.5&nbsp;km near this beach. Significant wave '
              'height is roughly the average of the bigger waves; single waves can be up to twice that. It is not '
-             'measured at the beach: a bay, pier or harbour can be much calmer. It says nothing about whether to '
+             'measured at the beach: a bay, pier or harbour can be much calmer. SwimSignal checked it on 15 Dec 2026 '
+             'against 36 inshore wave buoys around England from August 2024 to November 2026: within 0.3&nbsp;m, '
+             'or a quarter of the measured height, on 93% of days. In seas over 2&nbsp;m it was often lower than '
+             'the buoy. It says nothing about whether to '
              'swim. Generated using E.U. Copernicus Marine Service Information; '
              f'<a href="{DOI}">doi.org/10.48670/moi-00055</a>.</p>')
 

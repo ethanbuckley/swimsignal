@@ -1,5 +1,5 @@
 {
- "today": false,
+ "today": true,
  "days_ahead": 0,
- "from": "nothing read yet (docs/WAVES-AHEAD-2026-12.md)"
+ "from": "docs/waves/part1.json"
 }

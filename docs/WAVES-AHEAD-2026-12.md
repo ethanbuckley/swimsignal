@@ -143,4 +143,43 @@ Each read is run once. The script refuses a second read.
 
 ## Result
 
-(Not yet run.)
+### Part 1, read 15 December 2026: today's figure passes
+
+Run once on 15 December 2026 (`scripts/waves_check/waves.py score1`), after this statement was pushed in `a0ecab24`
+(size line corrected in `9ced7f04`, before any read). Numbers from [`docs/waves/part1.json`](waves/part1.json).
+Downloads: 36 buoy files (157 MB) and 36 model boxes (63 MB), 72 requests one at a time; no Open-Meteo call.
+
+**Rows.** All 36 buoys had a model square within 1.1 km. 29,539 buoy-days from 6 Aug 2024 to 30 Nov 2026, 14,806 of
+them October to March.
+
+| Condition | Bar | Result | Holds |
+|---|---|---|---|
+| 1. Close enough (0.3 m or 25%) | at least 70%, lower end at least 65% | **92.9%** (90.9 to 94.5) | yes |
+| 2. Median model ÷ measured | 0.80 to 1.25 | 0.93 | yes |
+| 3. October to March alone | at least 70% on at least 1,000 rows | 91.3% on 14,806 | yes |
+
+Typical error 0.28 m, mean error −0.06 m (the model a little low). Verdict: **pass**. `passed.json` now says today
+may show; no day ahead may until Part 2.
+
+**Reported, deciding nothing.**
+- By measured height: under 0.5 m 99.2% close; 0.5 to 1 m 94.1%; 1 to 2 m 88.2%; over 2 m 86.6% (3,030 days), with
+  a median ratio of 0.87 and typical error 0.69 m. In big seas the model is often lower than the buoy.
+- By month: lowest in January (88.5%) and December (90.1%), highest in July (96.0%).
+- By buoy: lowest 75.8% (6201024, Bideford Bay area, model low, ratio 0.82) and 79.2% (6201018, model high, 1.15);
+  29 of 36 at 88% or more.
+- **The k-day-old figure** (the comparator for Part 2), on the same rows: 54.1%, 45.7%, 42.5%, 41.5%, 38.9% close for
+  1 to 5 days old, against 92.9% for the day's own figure. Waves change with the wind, so "no change" is a weak
+  forecast; Part 2's condition 4 asks the saved forecasts to beat it.
+
+**What this says.** The model's figure for the swimmer's day, in its best-estimate form, matches the inshore buoys
+closely in every month and every height band, a little low in big seas. That is established for the best estimate.
+That the page's figure, a one-day forecast, does as well is inferred (the QUID says forecast error grows after 24 to
+36 hours) and is scored as day 0 in Part 2.
+
+### What ships
+
+- `DIPCAST_WAVES_AHEAD` (off). On: a "Waves forecast" tile with **today's figure only** at the 368 English coastal
+  waters, with the check's result in its note. Days 1 to 5 wait for Part 2 (on or after 16 February 2027).
+- The Mac job makes the daily wave file and keeps the dated copies Part 2 needs, once Ethan adds two paths to its
+  clone ([SEA-TEMP-DAILY-FETCH](SEA-TEMP-DAILY-FETCH.md), "The wave file"). Every day before he does is a day Part 2
+  does not have; the gate is 30 files by 31 January.

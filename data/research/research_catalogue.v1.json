@@ -4900,6 +4900,31 @@
    ]
   },
   {
+   "id": "waves-ahead",
+   "title": "Wave height at beaches, today and the next five days, from the Copernicus wave model",
+   "section": "promising",
+   "topics": [
+    "coast",
+    "model",
+    "forecast",
+    "evaluation"
+   ],
+   "verdict": "Part 1 passes, 15 Dec 2026. The Copernicus NWS 1.5 km wave model's highest hourly significant wave height from 07:00 to 19:00 UK time at the nearest square, read once against 29,539 buoy-days at 36 English inshore wave buoys (Copernicus In Situ TAC: National Network and Cefas), 6 Aug 2024 to 30 Nov 2026: within 0.3 m or 25% on 92.9% (90.9 to 94.5; bar 70%, lower end 65%); median ratio 0.93 (bar 0.80 to 1.25); October to March 91.3% on 14,806 rows. Reported: over 2 m 86.6% with ratio 0.87; a figure 1 to 5 days old 54% to 39%.",
+   "scope": "The model's best estimate for each past day, not the forecast as issued; the page shows a one-day forecast. English inshore buoys within 10 km of a bathing water. A wave height, not advice about swimming.",
+   "stage": "development",
+   "stage_note": "Switch DIPCAST_WAVES_AHEAD (off) shows today's figure only at 368 English coastal waters. Days 1 to 5 wait for Part 2: Copernicus keeps no past forecast runs, so the Mac job now saves each day's wave forecast as a dated file.",
+   "next": "Part 2: the dated wave files from 16 Dec 2026 to 31 Jan 2027 against the same buoys, read once on or after 16 Feb 2027 (gate 30 files, 15 buoys); a day passes if close enough on 70%, within 10 points of day 0, and better than the day-0 figure carried forward.",
+   "records": [
+    {
+     "doc": "docs/WAVES-AHEAD-2026-12.md",
+     "quote": "### Part 1, read 15 December 2026: today's figure passes"
+    }
+   ],
+   "prs": [
+    985
+   ]
+  },
+  {
    "id": "tide-times",
    "title": "Tide times at beaches: a model's high and low water against tide gauges",
    "section": "promising",

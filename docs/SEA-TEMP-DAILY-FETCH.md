@@ -59,6 +59,40 @@ the 48-hour rule covers a missed day.
 Most likely mistake: the launchd job cannot find `uvx` or `gh`, because launchd does not read your shell profile. The
 log in `/tmp/swimsignal-sea-temp.log` then says "command not found"; fix the PATH line.
 
+## The wave file, added 15 December 2026
+
+The same job also makes `waves.json` (`scripts/make_waves.py`, [WAVES-AHEAD-2026-12](WAVES-AHEAD-2026-12.md)): one more
+Copernicus request (36 MB, 9 s on 15 Dec 2026), the wave model's daytime wave height at 368 beaches and 36 buoys for six
+days, a 58 kB file. It uploads it to the same release and keeps a dated copy in `~/swimsignal-jobs/sea-temp-issues/`.
+Those dated copies are the data for the check of the days ahead, read on or after 16 February 2027. A wave failure never
+stops the sea temperature upload.
+
+The Mac's clone is sparse, so the two new paths must be added once. In Terminal:
+
+1. Add the paths:
+
+   ```bash
+   git -C ~/swimsignal-jobs/sea-temp sparse-checkout add /scripts/make_waves.py /data/research/waves/points.v1.json
+   ```
+
+2. Bring the clone up to date:
+
+   ```bash
+   git -C ~/swimsignal-jobs/sea-temp pull
+   ```
+
+3. Check it worked:
+
+   ```bash
+   ls ~/swimsignal-jobs/sea-temp/scripts/make_waves.py ~/swimsignal-jobs/sea-temp/data/research/waves/points.v1.json
+   ```
+
+   Both paths print. After the next 06:30 run, `/tmp/swimsignal-sea-temp.log` has a line starting "waves: 368 beaches"
+   and "uploaded waves.json", and `~/swimsignal-jobs/sea-temp-issues/` holds a `waves_` file for the day.
+
+Most likely mistake: running only the `pull`. On a sparse clone a pull does not bring new files outside the sparse
+list, so the job then logs "waves: no file today" every morning while the sea temperature still works.
+
 ## B. Two repository secrets and a step in the build
 
 The login is stored in GitHub. Every build (eight a day) downloads about 36 MB; nothing runs on the Mac.
