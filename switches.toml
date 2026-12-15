@@ -92,6 +92,10 @@ DIPCAST_LAKE_SAT_SHADOW = "1"
 # On since 15 Dec 2026 (Ethan: "All ready ones").
 DIPCAST_RIVER_LEVEL_AHEAD_SHADOW = "1"
 
+# Wharfe river twin's prospective level log, twice a day, state database only (docs/RIVER-TWIN-PHASE2-2026-12.md,
+# section 8). "1". Ethan asked on 15 Dec 2026 to "establish prospective forecast logging immediately".
+DIPCAST_RIVER_TWIN_LOG = "1"
+
 # Combined ML model v2-live at 20 river bathing waters, May-Sep 2027, read after 1 Nov 2027
 # (docs/ML-COMBINED-V2-LIVE-2026-12.md, PR #994). "1".
 # On since 15 Dec 2026 (Ethan: "All ready ones").
