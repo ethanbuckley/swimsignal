@@ -1669,6 +1669,13 @@
    "branch": "claude/ml-combined-v3-a83175",
    "branch_exists": true,
    "date": "2026-12-15"
+  },
+  "1016": {
+   "n": 1016,
+   "state": "open",
+   "branch": "claude/project-thread-9ab337",
+   "branch_exists": true,
+   "date": "2026-12-15"
   }
  },
  "entries": [
@@ -5667,6 +5674,31 @@
    ],
    "prs": [
     1008
+   ]
+  },
+  {
+   "id": "northern-ireland-audit-2026-12",
+   "title": "Northern Ireland data audit: DAERA's daily predictions, confirmed blue-green algae, and what blocks a forecast",
+   "section": "data",
+   "topics": [
+    "nations",
+    "coast",
+    "algae",
+    "sources"
+   ],
+   "verdict": "DAERA runs a daily pollution prediction at 6 of 33 bathing waters (public layer, licence field empty); NIEA publishes 768 confirmed blue-green algae report points since 2024 under the Open Government Licence; there is no official river E. coli series; NI Water's spill data still needs written approval.",
+   "scope": "Public sources read on 15 Dec 2026; bathing samples counted by date only (5,072 at 33 waters, 2017-26, May to September). No sample value, reserved outcome or sealed experiment was read.",
+   "stage": "waiting",
+   "stage_note": "Observation lines built in #1016 (open): DAERA's prediction when dated today, algae within 1 km in the last year. The prediction comparison waits on DAERA confirming the layer's licence, which is Ethan's step.",
+   "next": "A versioned log of DAERA's daily predictions and a 2027 comparison protocol (DAERA against frozen coastal C1 at the six waters) before 1 June 2027.",
+   "records": [
+    {
+     "doc": "docs/NORTHERN-IRELAND-AUDIT-2026-12.md",
+     "quote": "**DAERA runs its own daily pollution prediction** at six bathing waters"
+    }
+   ],
+   "prs": [
+    1016
    ]
   }
  ],
