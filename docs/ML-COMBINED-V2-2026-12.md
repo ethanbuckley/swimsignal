@@ -179,3 +179,131 @@ Pooled figures of the fit rows: 44.9% over 900, mean log10 count 2.947. `selftes
 1,500 of the fit rows (in sample; it prints no figure) to check that it runs: 78 seconds, no missing chance. Shared
 inputs fingerprinted before any run: `docs/ml-combined/v2/fingerprint_before.json` (the sealed table's SHA-256
 `95ca8c9f…` matches RIVER-UNSEEN's manifest).
+
+## Result, 15 December 2026: C1 and C2 pass, C3 fails
+
+**In one line: at 30 EA river monitoring points in 2023-26, v2's chance of a result over 900 scored a Brier of 0.157
+against production's 0.343. The gain is knowing which places run high. It is no better at telling a place's bad days
+from its good ones.**
+
+### The read
+
+The rows were built at about 00:15 UTC by `v2_read.py build` (13.6 s): 1,435 rows at 30 points, `e7b679f0…`, the 60
+September 2026 samples dropped as expected. The read ran once at 00:15:50 UTC on commit `c966e495`
+([`result.json`](ml-combined/v2/result.json), logged in [`reads.jsonl`](ml-combined/reads.jsonl), committed as
+`87162611`). 695 of the 1,435 results (48.4%) were over 900. 66 river-system seasons; 26 points with 15 rows or more.
+
+| Figure | Brier over 900 | Level matched | Mean chance | Within-point order |
+|---|---|---|---|---|
+| **ml-combined-v2** | **0.157** | **0.156** | 0.460 | 0.438 |
+| Production as deployed | 0.343 | 0.239 | 0.151 | 0.412 |
+| v2 without the own record | 0.208 | 0.207 | 0.455 | 0.471 |
+| v1e (ML-COMBINED's river variant) | 0.308 | 0.245 | 0.216 | 0.322 |
+| v2, own record 30 days old | 0.161 | 0.160 | 0.463 | 0.415 |
+| Production refitted | 0.347 | 0.242 | 0.145 | 0.371 |
+| Rain rule | 0.314 | 0.244 | 0.223 | 0.265 |
+| Month rate | 0.323 | 0.255 | 0.218 | −0.059 |
+
+| Condition | v2 minus production | 95% interval | |
+|---|---|---|---|
+| C1, Brier | −0.186 | −0.242 to −0.135 | **passes** |
+| C2, level matched | −0.083 | −0.105 to −0.061 | **passes** |
+| C3, within-point order | +0.025 | −0.035 to +0.073 | **fails** |
+
+By the statement's map: **C1 and C2 pass, so v2 is better at these points beyond the average level.** C3 is its own
+claim and fails: v2 is not shown to order a point's days better than production.
+
+Reported, deciding nothing:
+
+- **What the own record adds**, with the fit rows held equal: v2 minus v2 without it, −0.051 (−0.067 to −0.036), the
+  same level matched (−0.051). It makes the order within a point slightly worse: −0.033 (−0.096 to −0.014).
+- v1e minus production: −0.035 (−0.048 to −0.022), and +0.006 (−0.007 to +0.021) level matched, as in read 2.
+- A record 30 days old instead of 7: Brier 0.161, worse than 7 days by 0.0035 (0.0010 to 0.0063). Most of the gain
+  does not need fresh results.
+- By catchment band, level matched: large (134 rows, 4 points) −0.019 (−0.057 to +0.002); medium (835, 17) −0.087
+  (−0.120 to −0.056); small (466, 9) −0.069 (−0.092 to −0.046).
+- By year: C1 and C2 both below zero in each of 2023, 2024, 2025 and 2026 (2026 to August).
+- Shared inputs: fingerprints before and after are identical, including the sealed table and the main checkout's
+  data tree; the scratch state stayed empty.
+
+## Diagnosis (after the read, exploratory)
+
+Computed after the read, on rows now seen ([`diagnosis.json`](ml-combined/v2/diagnosis.json)). It explains the result;
+it is not a new test.
+
+**Where the −0.186 comes from.** Matching each model's level to the share over 900 in hindsight, first over all rows
+and then at each point:
+
+| Part | Size | How it is measured |
+|---|---|---|
+| Production's average level is too low | −0.103 | C1 minus C2 |
+| Knowing which places run high | −0.073 | C2 minus the per-point matched difference |
+| Left within a point's days | −0.010 (−0.016 to −0.005) | each point's level matched in hindsight |
+
+- Across the 26 points with 15 rows or more (shares over 900 from 0% to 94%), the rank correlation of a point's mean
+  chance with its share over 900 is 0.87 for v2, 0.43 without the own record, and 0.28 for production.
+- With each point's level matched, v2 and v2 without the own record are level (−0.006 to +0.002). So the own record's
+  whole gain is between places.
+- Calibration by tenths of v2's chance: within 0.12 everywhere; too low at the top (0.68 against 0.79 observed,
+  0.76 against 0.86) and too high at the bottom (0.09 against 0.04).
+- Every scored row had more than 30 earlier samples at its place. The read says nothing about a place with a short
+  record, such as a recently designated bathing water.
+
+**In plain words.** At these points a place's own past results say much more about its chance of a result over 900
+than rain and spills do. v2 knows which places usually run high and which run clean. It does not pick a place's bad
+days better than production.
+
+## Live inputs
+
+The statement asked what a pass would need live. As fitted, v2 cannot run live, and for more reasons than #977's
+shadow:
+
+| Input | Fitted on | Live? |
+|---|---|---|
+| Rain in the last 48 and 24 hours | ERA5-Land at the sample hour | **No.** ERA5-Land runs about 5 days behind (ECMWF, as #702's record quotes). Production's live rain is Open-Meteo `best_match`, which failed #702's match check against ERA5-Land |
+| Exposure (`logit_risk`) | the spill model on ERA5-Land rain | **No**, for the same reason |
+| Wet weeks | ERA5-Land, ending 7 days before | Only with a live ERA5-Land source: #977's blocker |
+| Own record | EA samples at least 7 days old | At bathing waters, production already gets results through the archive, "a few days later" (`src/dipcast/ingest/bwq.py`; not measured). A 30-day-old record kept most of the gain |
+| Overflows upstream | the overflow list | Yes |
+
+**Would Open-Meteo's `era5_land` do?** Not as tested. Four requests on 15 December 2026 (one cell, 51.5° N 0.2° W,
+`models=era5_land`, hourly `precipitation`): 1 to 14 December 2026, November 2026, August to October 2026 and 1 to 7
+July 2025 all came back with no precipitation value at all. The 2025 week rules out a simple delay. Inferred, not
+checked against Open-Meteo's documentation: its `era5_land` model does not serve precipitation under that name. The
+live ERA5-Land route is the CDS, from a Mac job.
+
+**The live version, `v2-live`.** The same code fitted on rows whose 48-hour rain and exposure come from production's
+own live source (Open-Meteo `best_match`), so a live build gives it the inputs it was fitted on. Wet weeks either from
+a CDS Mac job or left out, decided in its statement before any fit. The cache holds `best_match` rain for 29 of the 85
+cells, 2023-26 only, so its rows need a fetch, sized in its statement first. Its test cannot be these 2023-26 rows
+again (they are now read): it is a prospective 2027 shadow at river bathing waters and at these points.
+
+## What this leads to
+
+**Nothing changes for swimmers.** These are monitoring points, mostly not swimming spots. At river bathing waters
+production was fitted on those sites' own samples, so its level there may be right, and the large level gain here may
+not carry. That is what a shadow would test.
+
+**Next deliverable (Claude):** the `v2-live` statement, with the `best_match` fetch sized, by 15 January 2027; fitted and
+frozen, with a shadow logger built and tested, before 1 May 2027.
+
+**Ethan's steps**, only if he wants the 2027 shadow:
+
+1. Say yes or no to a 2027 shadow of `v2-live` at river bathing waters. Nothing is shown to swimmers either way.
+2. Choose the wet weeks' source: a CDS Mac job (the same one #977's shadow waits on, so one job serves both), or tell
+   me to leave wet weeks out of `v2-live`. Leaving them out needs nothing from you.
+3. When the logger's PR is merged, add its `site.yml` line and the repository variable `DIPCAST_ML_COMBINED_V2_SHADOW`
+   set to `1`. You will know it worked when the state release's `shadow_ml_combined_v2.jsonl` gains a line for each
+   river bathing water on each build. The likely mistake: setting the variable without the `site.yml` line. Unset or
+   unread, it stays off, so nothing errors and nothing logs.
+
+## Interview line
+
+> We built a machine-learning model from what we hold at forecast time: rain in the last two days and the weeks before,
+> our forecast's own sewage-spill figure, the overflows upstream, and each place's own past results. We froze it and
+> scored it once on Environment Agency samples it had never seen: 1,435 samples from 2023 to 2026 at 30 river monitoring
+> points. Its error score for the chance of a bad result was less than half our published forecast's (Brier 0.157
+> against 0.343). Most of that is knowing which places usually run high; it isn't better at picking a place's bad days.
+> Those are monitoring points, not swimming spots, so nothing has changed for swimmers yet. The next step we've planned
+> is running it beside the live forecast at river bathing waters in 2027, and only a pass there would change what we
+> show.
