@@ -207,6 +207,33 @@ these questions; Ethan decides who sends what.
 | Ulster University, Queen's University Belfast | River and estuary E. coli research datasets | No official river series exists |
 | Councils running bathing waters (seven operators named in DAERA's layer) | Local swim spots and signage plans | Swimming locations beyond the 33 |
 
+### 12.1 Draft to DAERA (not sent; for Ethan's review)
+
+To: Marine.InfoRequests@daera-ni.gov.uk (the address on DAERA's bathing water page, per IRELAND-PLAN 9.4)
+Subject: Reuse of the bathing water prediction layer and out-of-season results
+
+> Dear DAERA bathing waters team,
+>
+> I'm a third-year Natural Sciences student at University College London, developing SwimSignal
+> independently alongside my studies. SwimSignal gives open-water swimmers water-quality information, and
+> already lists Northern Ireland's 33 bathing waters with your latest indicator and a link to each profile,
+> credited to DAERA under the Open Government Licence. The platform is currently free to use. I'm exploring
+> potential future commercial services for swimming venues and event organisers and would therefore
+> appreciate clarification of any licensing restrictions on research, model training, derived forecasts
+> and commercial use.
+>
+> 1. Your "Bathing Waters Predictive Modelling view" layer on ArcGIS Online gives a daily prediction at six
+>    bathing waters. Its licence field is blank. May we show those predictions, in your words, dated and
+>    credited to DAERA, under the Open Government Licence v3.0? May we keep a daily record of them, to
+>    compare them with the season's sample results?
+> 2. What does the layer's "Predictive Model Override" field mean, and what wording does the prediction
+>    use during the season?
+> 3. Your bathing waters consultation says all 33 waters have been sampled monthly out of season since
+>    2024. Where are those results published, and is there a downloadable file of all results?
+>
+> Best,
+> Ethan Buckley
+
 ## 13. Ranked next steps for Northern Ireland
 
 1. Merge this PR (Ethan). The algae line appears where a bloom was confirmed near a water (Rea's Wood on
