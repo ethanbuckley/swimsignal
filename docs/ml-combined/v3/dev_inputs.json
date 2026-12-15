@@ -1,0 +1,101 @@
+{
+ "note": "development on seen rows; deciding nothing",
+ "rows": 11414,
+ "inputs": {
+  "lrain48": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": 0.3498
+  },
+  "lrain24": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": 0.3303
+  },
+  "logit_risk": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": 0.3417
+  },
+  "doy_sin": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": -0.1741
+  },
+  "doy_cos": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": 0.057
+  },
+  "own_meanlog": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": -0.0526
+  },
+  "own_recent": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": 0.0342
+  },
+  "own_rate900": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": -0.0421
+  },
+  "own_n": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": -0.0235
+  },
+  "lupstream": {
+   "rows_with_value": 11414,
+   "places": 0,
+   "mean_within_place_spearman": null
+  },
+  "wet7": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": 0.0598
+  },
+  "wet24": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": 0.0497
+  },
+  "lv_now": {
+   "rows_with_value": 9182,
+   "places": 122,
+   "mean_within_place_spearman": 0.1866
+  },
+  "lv_d24": {
+   "rows_with_value": 9163,
+   "places": 122,
+   "mean_within_place_spearman": 0.1492
+  },
+  "lv_d48": {
+   "rows_with_value": 9163,
+   "places": 122,
+   "mean_within_place_spearman": 0.2215
+  },
+  "lv_max48": {
+   "rows_with_value": 9182,
+   "places": 122,
+   "mean_within_place_spearman": 0.2209
+  },
+  "sw24": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": -0.2822
+  },
+  "sw48": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": -0.2784
+  },
+  "t24": {
+   "rows_with_value": 11414,
+   "places": 141,
+   "mean_within_place_spearman": -0.0109
+  }
+ }
+}

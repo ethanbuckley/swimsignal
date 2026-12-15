@@ -347,7 +347,7 @@ def choose() -> None:
     best = max(c3.values())
     near = [n for n in VARIANTS if c3[n] >= best - CHOICE_TIE]
     pick = min(near, key=lambda n: (len(VARIANTS[n]), list(VARIANTS).index(n)))
-    rec = {"rule": choose.__doc__.split(": ", 1)[1].strip(), "dev_c3_minus_production": c3, "within_tie": near,
+    rec = {"rule": " ".join(choose.__doc__.split(": ", 1)[1].split()), "dev_c3_minus_production": c3, "within_tie": near,
            "variant": pick, "groups": list(VARIANTS[pick])}
     (OUT / "choice.json").write_text(json.dumps(rec, indent=1) + "\n")
     print(json.dumps(rec, indent=1))

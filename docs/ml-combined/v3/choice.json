@@ -1,0 +1,22 @@
+{
+ "rule": "the largest development C3 difference against production; among variants within CHOICE_TIE of it, the one with the fewest input groups (then the earlier listed).",
+ "dev_c3_minus_production": {
+  "R0 target only (v2-live's inputs)": 0.0047,
+  "R1 + level": 0.0181,
+  "R2 + sunshine": 0.0058,
+  "R3 + level + sunshine": 0.0186,
+  "R4 + level + sunshine + air temperature": 0.0168,
+  "R5 as R3, the own record only as the usual level": 0.0314
+ },
+ "within_tie": [
+  "R5 as R3, the own record only as the usual level"
+ ],
+ "variant": "R5 as R3, the own record only as the usual level",
+ "groups": [
+  "P",
+  "U",
+  "W",
+  "L",
+  "S"
+ ]
+}

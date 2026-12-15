@@ -4,9 +4,9 @@ Ethan approved this in chat on 15 December 2026 ("Yes, build v3" to "Start ML v3
 its one test?"). Nothing on the site changes. No forecast, issued prediction, frozen window or the 2027 primary
 evaluation is touched.
 
-**Status: development plan, written before any development run.** The statement for the one read (model hash, gate,
-conditions, comparators, interval, outcomes) is added below before any held-back row is built, and pushed. The
-held-back half's results have not been opened.
+**Status: frozen; statement pushed before any held-back row was built.** Nothing below "Result" existed when the
+statement was pushed. The development plan (variants and the choice rule) was pushed first, in `242c2346`, before
+any development run.
 
 ## The question
 
@@ -88,4 +88,168 @@ Variants, fixed before the run:
 production (mean over places with 15 or more rows of the within-place Spearman correlation of chance with log10
 count). Among variants within 0.005 of that one, the one with the fewest input groups. No setting is tuned.
 
-<!-- development result, choice, freeze and the statement follow -->
+## Development result (seen rows; not a test)
+
+11,414 rows at 180 places in 82 river systems (394 system-seasons), 46.8% over 900; 141 places with 15 or more rows.
+Out-of-fold chances, five folds of whole systems ([`dev.json`](ml-combined/v3/dev.json)). Intervals here use 300
+resamples of system-seasons for C3 (2,000 for C1 and C2); the read uses 2,000 for all three. "v2-live" here is
+v2-live's code refitted in the same folds.
+
+| Variant | Brier | Within-place order | C3 against production | C3 against v2-live |
+|---|---|---|---|---|
+| Production as deployed | 0.301 | 0.376 | | |
+| v2-live's code, refitted | 0.167 | 0.367 | | |
+| R0, the target only | 0.171 | 0.381 | +0.005 (−0.031 to +0.022) | +0.014 (+0.0005 to +0.025) |
+| R1 + level | 0.168 | 0.394 | +0.018 (−0.011 to +0.040) | +0.028 (+0.015 to +0.047) |
+| R2 + sunshine | 0.171 | 0.382 | +0.006 (−0.026 to +0.023) | +0.015 (+0.006 to +0.026) |
+| R3 + level + sunshine | 0.168 | 0.395 | +0.019 (−0.010 to +0.041) | +0.028 (+0.017 to +0.049) |
+| R4 + air temperature | 0.168 | 0.393 | +0.017 (−0.012 to +0.041) | +0.026 (+0.016 to +0.048) |
+| **R5, R3 with the own record only as the usual level** | 0.173 | **0.408** | **+0.031 (+0.010 to +0.053)** | **+0.041 (+0.031 to +0.070)** |
+
+**The rule picks R5** ([`choice.json`](ml-combined/v3/choice.json)): the largest C3 difference, and no other variant
+within 0.005 of it. Its inputs: rain 24 and 48 h, exposure, the date terms, the upstream count, the wet weeks,
+level (four figures) and sunshine (two). No air temperature, so a live logger needs none.
+
+What the development rows say, deciding nothing ([`dev_inputs.json`](ml-combined/v3/dev_inputs.json), mean
+within-place Spearman correlation with the log10 count over places with 15 or more rows):
+
+- Rain and exposure carry most of a day's signal: 48-hour rain 0.35, exposure 0.34.
+- Level carries some: the highest reading in 48 hours 0.22, the 48-hour change 0.22, the level now 0.19. Level adds
+  about +0.013 to the order (R0 to R1).
+- Sunshine on its own correlates −0.28, but it adds almost nothing once rain is in (R0 to R2, +0.001): sunny days
+  are dry days.
+- Air temperature: −0.01.
+- Taking the own record out of the trees (R5) helps the order by +0.013 over R3 and costs 0.005 of Brier. Inferred,
+  not tested: inside the trees, the slowly moving own-record figures compete with the day's inputs for splits.
+- At the 20 bathing waters, production orders days better than every variant (0.436 against 0.351 for R5, 1,003
+  rows). Production was fitted on bathing-water samples, so this is close to in-sample for production. The read is
+  at monitoring points, where it is not.
+
+## Freeze
+
+`v3.py freeze` ran at 15:55:51 UTC on 15 December 2026, on all 11,414 development rows
+([`freeze.json`](ml-combined/v3/freeze.json)).
+
+| File | SHA-256 |
+|---|---|
+| `scripts/ml_combined/ml_combined_v3.py` | `7dd909f888768cf0bbc9330bd7e8319c58865cb302b2508d8342b15d2e82741d` |
+| `data/processed/ml_combined_v3.model.json` | `aa38ba4a079c40931f884eb5f819448cdabce4deced76788d541588e85e620e9` |
+
+- The exported trees give scikit-learn's prediction on every fit row (largest difference 0.0).
+- Pooled figures: 46.8% over 900, mean log10 count 2.972.
+- Residual spread σ (log10 units, out-of-fold): no earlier result 0.633, 1 to 9 0.538, 10 to 29 0.505, 30 or
+  more 0.502.
+- Level is missing on 19.6% of fit rows (no archive series or no usual range at the gauge, or a gap); the trees
+  route a missing level as they learned.
+- The file carries each of the 20 river bathing waters' own-record state (results to 6 September 2026), its gauge
+  and its usual range, for a live logger.
+
+**Datum check** ([`datum_check.json`](ml-combined/v3/datum_check.json)): at 8 bathing-water gauges, the archive's
+15-minute level equals the live feed's reading at every one of 2,370 to 2,933 shared quarter-hours over the last 27
+days (largest difference 0.0 m). So the index the model learned from the archive is the one a live build reads.
+
+**Inputs fetched, sized first** ([`size.json`](ml-combined/v3/size.json), [`fetch_log.jsonl`](ml-combined/v3/fetch_log.jsonl)):
+
+- EA flood-monitoring: a station list, 188 stage scales and 8 recent-reading requests for the datum check. EA
+  Hydrology: a station list, 600 gauge-seasons of 15-minute level (27 April to 30 September; one request in flight,
+  961 s) and 8 requests for the datum check. Every request answered 200.
+- Open-Meteo archive (`best_match`): 651 cell-years of hourly shortwave radiation and air temperature, 71 requests
+  (up to 10 cells, one year each), 1,458 weighted calls against 1,460.1 sized before the run, inside the day's spare
+  calls.
+- Both include the held-back half's gauges and cells. Neither is an outcome.
+
+## The statement for the read
+
+Written and pushed after the freeze above and before any held-back row was built. The held-back half's results
+have not been opened.
+
+**Rows.** The held-back half of the unseen set ([amendment 1 of the v2-live unseen record](ML-COMBINED-V2-LIVE-UNSEEN-2026-12.md#amendment-1-before-any-row-is-built-half-the-set-is-held-back),
+`docs/ml-combined/v2-live-unseen/split.csv`): 2,545 kept summer rows at 125 EA river monitoring points in 44 river
+systems, 2012-26, 59 points with 15 or more rows, the six swimming places among them (79 rows). Built by `v3.py build`
+with `build_rows.py points` unchanged, both spans, in a scratch root and rain cache that rebuild the v2-live half's
+rows to within 3e-14 ([`check_build.json`](ml-combined/v3/check_build.json)). A row whose rain window is incomplete is
+dropped and counted, as before.
+
+**Own record.** From the built held-back rows at the same point, at least 7 local days earlier, from 2012 on, as the
+v2-live unseen read did. Results enter only as inputs; nothing is refitted.
+
+**Models, all frozen:**
+
+- **v3**: `data/processed/ml_combined_v3.model.json`, SHA-256 `aa38ba4a…`, through `scripts/ml_combined/v3.py read`
+  (the numpy tree walk, the usual level and σ by band).
+- **Production as deployed**: `data/processed/ecoli_model.json`, SHA-256 `7daf7c8e…`, rebuilt at lead 0 on the same
+  rain by `scripts/river_unseen/read.py production_deployed`, as the v2-live unseen read.
+- **v2-live**: `data/processed/ml_combined_v2_live.model.json`, SHA-256 `9e343339…`, as the v2-live unseen read.
+
+**Conditions, defined exactly as in the v2-live unseen read so the results compare.** Each is v3 minus the reference.
+
+| | Figure | Reference | Passes when |
+|---|---|---|---|
+| **C1** | Brier for over 900 | production | the 95% interval is wholly below 0 |
+| **C2** | Brier with each model's chances moved by one logit constant until their mean equals the share over 900 in the scored rows | production | wholly below 0 |
+| **C3** | Mean over points with 15 or more scored rows of the Spearman correlation between the chance and log10 E. coli | production | wholly above 0 |
+| **C3v** | As C3 | v2-live | wholly above 0 |
+
+Beside them, deciding nothing: C1 and C2 against v2-live.
+
+**Interval.** 2,000 resamples of river-system seasons with replacement, seed 20261115, the code of the v2-live unseen
+read (`river_read.block_draws` and the same `rho_interval`).
+
+**Gate.** 300 or more scored rows at 10 or more points after drops, and 10 or more points with 15 or more rows. Below
+it, the read reports counts only.
+
+**One read.** `v3.py read` refuses unless this statement, the model, its freeze record, the scripts and the build
+record are committed, unchanged and on origin, and the model files are at their hashes. It refuses a second run.
+Nothing is refitted and nothing is read again.
+
+**Reported, deciding nothing:** 2012-22 and 2023-26 apart; systems with and without a seen place; rows by
+earlier-result band; rows with and without a level; the six swimming places; by region; each model's mean chance
+against the share over 900.
+
+## What each outcome means, fixed now
+
+Public swimming guidance keeps its full evidence bar. This read is at monitoring points, not bathing waters. Nothing a
+swimmer sees changes on any outcome.
+
+- **C3 passes:** v3 orders the days of river places it never saw better than production. That is the kind of
+  evidence the "higher or lower than usual here" sentence at river spots rests on ([decided 17 November
+  2026](RIVER-ORDER-LINE-PROPOSAL-2026-11.md), built in #709 from production's chance). Next: a 2027 shadow of v3 beside v2-live at the 20 river bathing
+  waters (off, behind `DIPCAST_ML_V3_SHADOW`), and a proposal for Ethan to make that sentence from v3 from 1 May 2027,
+  with cut-points frozen before then. The chance shown, the level and the colour stay production's.
+- **C3 fails, C3v passes:** v3 orders days better than v2-live but is not shown better than production. Next: the
+  same shadow beside v2-live (the 2027 read can then compare the two at bathing waters); no proposal for the sentence.
+- **C3 and C3v fail:** level and sunshine did not order unseen days better. The record says so and names where it
+  failed. Next deliverable: a diagnosis of the within-place ceiling (how much of a day's spread is sampling and lab
+  noise, from same-day repeat samples where the archive holds them), and an archive of v3 as a ranking model with
+  what would reopen it (a better day signal at the point itself, such as turbidity or flow at the point).
+- **C1 and C2**, whatever C3 does: as in the v2-live read, a pass says v3's chance beats production's at unseen
+  monitoring points beyond the average level. It changes nothing on the site.
+
+An interval that includes zero is not evidence that two models are equal.
+
+## Limits, stated now
+
+- Monitoring points, not swimming places; most rows are planned investigations, placed where pollution is
+  suspected.
+- 1,435 of the 2,545 rows (56%, 59 of the 125 points) share a river system with a place an earlier read saw
+  (RIVER-UNSEEN's points or the 20 river bathing waters), the v2-live unseen read's "seen place". Some of those
+  places are in v3's fit, so some days' weather and level were in the fit at another point.
+- Level is the nearest gauge's, up to 15 km away and on another river at 44 of the 125 points; 16 of the 125 have no
+  archive series or no usual range there, and their rows get a missing level.
+- The usual range is today's stage scale applied to readings back to 2012; a gauge whose datum moved since then
+  would give a shifted index. Not checked per gauge.
+- Weather is reanalysis at a 0.1 degree cell; live it would be the forecast model's recent hours.
+- The development choice used the v2-live half, whose systems neighbour some held-back ones. The choice rule was
+  fixed before the run, and the held-back half was not opened.
+
+## Steps
+
+1. This statement, the frozen model and `freeze.json` are committed and pushed.
+2. `v3.py build` (refuses unless step 1 is on origin): the held-back rows, counts and hashes only, into the sealed
+   store; `build.json` is committed and pushed.
+3. `v3.py read`, once: `result.json` and a line in `reads.jsonl`, whatever the result.
+
+**Isolation.** Scratch `DIPCAST_ROOT` (a clone of the v2-live root), `DIPCAST_STATE` (empty before and after),
+`DIPCAST_CACHE` (clones of the v2-live unseen rain cache, the 795 files that build used) and a separate clone of both
+rain caches for the wet weeks. Shared inputs fingerprinted before any fetch
+([`fingerprint_before.json`](ml-combined/v3/fingerprint_before.json)) and after.

@@ -52,6 +52,8 @@ data/processed/*
 !data/processed/water_temp_c1_spots.v1.json
 # ml-combined-v2-live's frozen model (shadow_ml_v2.py, docs/ML-COMBINED-V2-LIVE-2026-12.md), read only with its switch on
 !data/processed/ml_combined_v2_live.model.json
+# ml-combined-v3's frozen model (docs/ML-COMBINED-V3-2026-12.md)
+!data/processed/ml_combined_v3.model.json
 !data/processed/verification_2025.csv
 !data/processed/reliability_2025.csv
 !data/processed/verification_leads_2025.csv
