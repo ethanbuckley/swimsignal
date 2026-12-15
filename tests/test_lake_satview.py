@@ -36,22 +36,51 @@ def test_the_cores_file_holds_the_frozen_candidate_and_23_places():
             assert c.dtype == bool and c.shape == (101, 101) and c.sum() >= 9   # #377: 1 km at 20 m, 9 core pixels
 
 
-def test_the_block_keeps_a_picture_up_to_45_days_and_the_call_for_today_in_season_only():
-    got = b.lake_satview_block(PIC, {"week_to": "2026-07-19", "image": "2026-07-17", "likely": True, "ndci": 0.2}, TODAY)
+GREEN = {"name": "Frensham Great Pond", "clear_weeks": 11, "green_weeks": 7, "often": True, "season": 2026}
+
+
+def test_the_block_keeps_a_picture_up_to_45_days_and_the_often_green_fact_all_year():
+    got = b.lake_satview_block(PIC, GREEN, "2026-07-18", TODAY)
     assert got == {"date": "2026-07-17", "img": "satview/A-S2X.webp", "w": 200, "h": 300,
-                   "algae": {"week_to": "2026-07-19", "image": "2026-07-17", "likely": True}}
-    assert b.lake_satview_block(PIC | {"date": "2026-06-03"}, None, TODAY) is None        # 46 days: gone
-    assert b.lake_satview_block(PIC | {"date": "2026-07-20"}, None, TODAY) is None        # after today
-    old_week = {"week_to": "2026-07-18", "image": None, "likely": None}
-    assert "algae" not in b.lake_satview_block(PIC, old_week, TODAY)
-    october = date(2026, 10, 4)
-    assert b.lake_satview_block(None, {"week_to": "2026-10-04", "image": "2026-10-02", "likely": True}, october) is None
-    gap = b.lake_satview_block(None, {"week_to": "2026-07-19", "image": None, "likely": None}, TODAY)
-    assert gap == {"algae": {"week_to": "2026-07-19", "image": None, "likely": None}}   # the gap is said, as a gap
+                   "often_green": {"season": 2026, "clear_weeks": 11, "green_weeks": 7}, "latest_clear": "2026-07-18"}
+    assert b.lake_satview_block(PIC | {"date": "2026-06-03"}, None, None, TODAY) is None        # 46 days: gone
+    assert b.lake_satview_block(PIC | {"date": "2026-07-20"}, None, None, TODAY) is None        # after today
+    # no picture outline (Frensham): the fact with the core's date; the picture's date when it is newer
+    assert b.lake_satview_block(None, GREEN, "2026-07-10", TODAY)["latest_clear"] == "2026-07-10"
+    assert b.lake_satview_block(PIC, GREEN, "2026-07-10", TODAY)["latest_clear"] == "2026-07-17"
+    # a missing or stale date is left out, never guessed; the fact stays
+    winter = date(2026, 12, 15)
+    assert b.lake_satview_block(None, GREEN, None, winter) == {"often_green": {"season": 2026, "clear_weeks": 11, "green_weeks": 7}}
+    assert "latest_clear" not in b.lake_satview_block(None, GREEN, "2026-10-30", winter)
+    # a lake not in the file gets no fact, and nothing at all without a picture
+    assert "often_green" not in b.lake_satview_block(PIC, None, "2026-07-18", TODAY)
+    assert b.lake_satview_block(None, None, "2026-07-18", TODAY) is None
 
 
 def test_45_day_edge():
-    assert b.lake_satview_block(PIC | {"date": "2026-06-04"}, None, TODAY)["date"] == "2026-06-04"
+    assert b.lake_satview_block(PIC | {"date": "2026-06-04"}, None, None, TODAY)["date"] == "2026-06-04"
+
+
+def test_often_green_file_is_the_lab_season_by_the_rule():
+    doc = json.loads(v.OFTEN.read_text())
+    assert doc["source_sha256"] == hashlib.sha256(v.LAB_SPACE.read_bytes()).hexdigest()
+    assert doc["places"] == v.often_green_of(json.loads(v.LAB_SPACE.read_text()))
+    assert sorted(v.load_often()) == ["bw-ukj2310-11945"]                       # Frensham Great Pond, 7 of 11
+    space = {"places": [
+        {"id": "a", "weeks": [{"likely": True}] * 2 + [{"likely": False}] * 4 + [{"likely": None}] * 9},   # 2 of 6
+        {"id": "b", "weeks": [{"likely": True}] * 3 + [{"likely": False}] * 2},                            # 5 clear: too few
+        {"id": "c", "weeks": [{"likely": True}] * 1 + [{"likely": False}] * 9}]}
+    got = v.often_green_of(space)
+    assert (got["a"]["often"], got["b"]["often"], got["c"]["often"]) == (True, False, False)
+    assert got["a"]["clear_weeks"] == 6                                          # a week with no image counts for nothing
+
+
+def test_latest_usable_is_the_newest_usable_scene_within_45_days():
+    recs = [{"scene_date": "2026-12-09", "usable": False}, {"scene_date": "2026-12-01", "usable": True},
+            {"scene_date": "2026-10-30", "usable": True}, None]
+    assert v.latest_usable(recs, date(2026, 12, 15)) == "2026-12-01"
+    assert v.latest_usable(recs[:1], date(2026, 12, 15)) is None
+    assert v.latest_usable(recs[2:3], date(2026, 12, 15)) is None              # 46 days
 
 
 def test_switch_off_reads_and_writes_nothing(monkeypatch, tmp_path):
@@ -77,16 +106,20 @@ def test_switch_on_copies_only_shown_pictures_and_never_fails_the_build(monkeypa
     got = {"day": "2026-07-19", "read": True, "season": True,
            "spots": {"lake-spot": "A", "old-spot": "B", "river-ish": "A", "algae-only": "C"},
            "pictures": {"A": PIC, "B": PIC | {"img": "B-OLD.webp", "date": "2026-05-01"}},
-           "algae": {"algae-only": {"week_to": "2026-07-19", "image": None, "likely": None}}}
+           "algae": {"algae-only": {"week_to": "2026-07-19", "image": "2026-07-18", "likely": True}},
+           "latest_usable": {"green-only": "2026-07-18"}}
+    monkeypatch.setattr(v, "load_often", lambda: {"green-only": GREEN})
     spots = [{"id": "lake-spot", "kind": "lake"}, {"id": "old-spot", "kind": "lake"}, {"id": "river-ish", "kind": "river"},
-             {"id": "algae-only", "kind": "lake"}, {"id": "no-outline", "kind": "lake"}]
+             {"id": "algae-only", "kind": "lake"}, {"id": "no-outline", "kind": "lake"}, {"id": "green-only", "kind": "lake"}]
     now = pd.Timestamp("2026-07-19 09:00", tz="Europe/London")
     h = b.attach_lake_satview(spots, site=site, now=now, read=lambda t, f: got)
     assert spots[0]["lake_satview"]["img"] == "satview/A-S2X.webp"
     assert "lake_satview" not in spots[1] and "lake_satview" not in spots[2] and "lake_satview" not in spots[4]
-    assert spots[3]["lake_satview"] == {"algae": {"week_to": "2026-07-19", "image": None, "likely": None}}
+    assert "lake_satview" not in spots[3]                     # the weekly call is no longer carried to the page
+    assert spots[5]["lake_satview"] == {"often_green": {"season": 2026, "clear_weeks": 11, "green_weeks": 7},
+                                        "latest_clear": "2026-07-18"}
     assert sorted(p.name for p in (site / "satview").iterdir()) == ["A-S2X.webp"]   # the stale and the unshown gone
-    assert h["places"] == 2 and h["pictures"] == 1 and h["algae"] == 1 and h["files"] == 1
+    assert h["places"] == 2 and h["pictures"] == 1 and h["often_green"] == 1 and h["files"] == 1
 
     def fails(t, f):
         raise RuntimeError("HTTP 503 from earth-search")
@@ -144,3 +177,33 @@ def test_an_overview_the_file_does_not_have_is_refused():
     assert cog.parse(one).width == 16
     with pytest.raises(cog.Unsupported):
         cog.parse(one, None, level=1)
+
+
+def test_read_day_dates_an_often_green_place_out_of_season_newest_first(monkeypatch, tmp_path):
+    import geopandas as gpd
+
+    class Net:
+        def summary(self):
+            return {"requests": 0, "bytes": 0}
+    def item(d, cloud=50.0):
+        return {"id": f"S2X_{d}", "properties": {"datetime": f"{d}T11:00:00Z", "grid:code": "MGRS-30UXC",
+                                                   "eo:cloud_cover": cloud},
+                "geometry": {"type": "Polygon", "coordinates": [[[-2, 50], [1, 50], [1, 53], [-2, 53], [-2, 50]]]}}
+    items = [item("2026-12-12"), item("2026-12-09"), item("2026-12-03"), item("2026-11-28"), item("2026-12-13", 99.0)]
+    usable = {"2026-12-09": True}
+    asked = []
+
+    def scl(net, it, site):
+        d = it["properties"]["datetime"][:10]
+        asked.append(d)
+        return {"item_id": it["id"], "scene_date": d, "usable": usable.get(d, False), "read": False}
+    monkeypatch.setattr(v, "search", lambda net, a, b, g: items)
+    monkeypatch.setattr(v, "read_algae_scl", scl)
+    monkeypatch.setattr(v.cand, "load", lambda: {"window_days": 7})
+    lakes = (gpd.GeoDataFrame(geometry=[], crs=27700), {})
+    cores = {"green-only": {"lon": -0.79, "lat": 51.16, "tiles": {"MGRS-30UXC": np.ones((101, 101), bool)}},
+             "other": {"lon": -0.6, "lat": 52.6, "tiles": {"MGRS-30UXC": np.ones((101, 101), bool)}}}
+    got = v.read_day(date(2026, 12, 15), tmp_path, net=Net(), lakes=lakes, cores=cores, often={"green-only": GREEN})
+    assert got["latest_usable"] == {"green-only": "2026-12-09"}
+    assert asked == ["2026-12-12", "2026-12-09"]          # newest first, stops at the first usable, skips 99% cloud
+    assert got["algae"] == {}                               # no weekly call out of season

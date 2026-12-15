@@ -46,8 +46,9 @@ DIPCAST_WAVES_AHEAD = ""
 # On since 15 Dec 2026 (Ethan: "All ready ones").
 DIPCAST_LAKE_SAT = "1"
 
-# The newest clear Sentinel-2 picture of the lake, dated, and an in-season "algae likely" line
-# (docs/LAKE-SATVIEW-2026-12.md, PR #986). "1".
+# The newest clear Sentinel-2 picture of the lake, dated, and at lakes that often appear green, that lake-level line
+# with the latest clear image's date (docs/LAKE-SATVIEW-2026-12.md, PR #986; amendment 2 replaced the weekly
+# "algae likely" line, 15 Dec 2026). "1".
 # On since 15 Dec 2026 (Ethan: "All ready ones").
 DIPCAST_LAKE_SATVIEW = "1"
 

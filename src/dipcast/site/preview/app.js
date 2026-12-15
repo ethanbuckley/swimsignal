@@ -1307,9 +1307,11 @@ function condsHtml(s, day) {
     // the shore's is, and never part of the water figure.
     + (a.lakeSat ? `<p class="shore sat"><b>Satellite reading.</b> ${esc(a.lakeSat)}</p>` : '')
     // The lake from space, behind DIPCAST_LAKE_SATVIEW (model.js, lakeSatviewSaid), beside the Landsat line: the
-    // newest clear picture, lazy, with its size so nothing moves; in season the week's algae call; how we know, folded.
+    // newest clear picture, lazy, with its size so nothing moves; at an often-green lake its line and latest clear date;
+    // how we know, folded.
     + (a.satview ? `<figure class="satview">${a.satview.img ? `<img data-src="${esc(a.satview.img)}" width="${a.satview.w}" height="${a.satview.h}" alt="${esc(a.satview.alt)}" loading="lazy" decoding="async">` : ''}`
-      + `<figcaption>${a.satview.algae ? `<b>${esc(a.satview.algae)}</b> ` : ''}${esc(a.satview.caption)}</figcaption>`
+      + (a.satview.green ? `<p class="sat-green"><b>${esc(a.satview.green)}</b> ${esc(a.satview.greenMeans)}${a.satview.latest ? ` ${esc(a.satview.latest)}` : ''}</p>` : '')
+      + `<figcaption>${esc(a.satview.caption)}</figcaption>`
       + `<details class="satview-how"><summary>How we know</summary><p>${esc(a.satview.how)}</p></details></figure>` : '')
     + (a.shore ? `<p class="shore"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '')
     // Under the water figure when it is below 15 °C: the RNLI's advice, cited (model.js, coldSaid).

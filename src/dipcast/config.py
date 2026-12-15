@@ -168,7 +168,8 @@ RIVER_WINTER_LINE = os.environ.get("DIPCAST_RIVER_WINTER_LINE", "") == "1"
 LAKE_SAT = os.environ.get("DIPCAST_LAKE_SAT", "") == "1"
 
 # A lake from space on lake places (build_site.attach_lake_satview, docs/LAKE-SATVIEW-2026-12.md): the newest clear
-# Sentinel-2 picture all year, and from May to September the weekly algae call that passed on 2018-19. Off unless
+# Sentinel-2 picture all year, and at lakes that often appear green (amendment 2) that lake-level line with the date of
+# the latest clear image. The weekly call is read but no longer shown. Off unless
 # DIPCAST_LAKE_SATVIEW=1; Ethan decides whether to set it. Off, the build reads nothing and no page or file differs.
 LAKE_SATVIEW = os.environ.get("DIPCAST_LAKE_SATVIEW", "") == "1"
 
