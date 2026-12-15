@@ -1,8 +1,24 @@
 """Shared test settings."""
 
+import atexit
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+# No test writes into a real cache. The cache is data/cache locally (shared by every checkout's runs) and state/cache
+# in site.yml, whose tests run before the build restores its state into that same folder. Tests wrote share cards and
+# gauge readings there (main 6be782d1). Set before dipcast is imported: several modules bind paths under the cache at
+# import time (rainfall.CACHE, reviews.CACHE, ...). Each process, so each xdist worker, gets its own empty folder.
+_CACHE = tempfile.mkdtemp(prefix="dipcast-test-cache-")
+os.environ["DIPCAST_CACHE"] = _CACHE
+atexit.register(shutil.rmtree, _CACHE, ignore_errors=True)
+
 import pytest
 
-from dipcast import beach_gauges
+from dipcast import beach_gauges, config
+
+assert config.CACHE == Path(_CACHE), "dipcast.config was imported before tests/conftest.py"
 
 
 @pytest.fixture(autouse=True)
