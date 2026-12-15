@@ -5691,11 +5691,15 @@
    "scope": "NRW Water Quality Archive zips of 13 December 2026, 2012 onwards. Counts depend on the network placement rules and on grouping by where each river reaches tidal water; v3's outlet grouping gives 10 rivers. Says nothing about the size of any E. coli result.",
    "stage": "development",
    "stage_note": "Record, script and metadata tables in PR #1010. Nothing on the site changed.",
-   "next": "A Welsh rain-only and catchment-memory read on the 15 rivers, 2012-19, with its statement pushed first; the Ogmore 2024-26 programme held back unread.",
+   "next": "A Welsh rain-only and catchment-memory read on the 15 rivers, 2012-19, with its statement pushed first; the Ogmore 2024-26 programme held back unread. Ethan's step: send the Welsh data-access drafts (NRW, Dŵr Cymru, Hafren Dyfrdwy, Bangor project).",
    "records": [
     {
      "doc": "docs/WALES-RIVER-DATA-AUDIT-2026-12.md",
      "quote": "NRW's archive does not supply the large multi-region river study the plan's power calculation calls for."
+    },
+    {
+     "doc": "docs/WALES-DATA-ACCESS-2026-12.md",
+     "quote": "No open source found today adds many independent Welsh rivers with routine E. coli sampling."
     }
    ],
    "prs": [
