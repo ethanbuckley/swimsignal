@@ -297,3 +297,22 @@ def test_day_words_keep_risk_and_fit_their_cells_under_360_px():
     html = rp.page(stem(length_km=122.0, into="River Ouse", end_kind="meets"), [], [], _tap_places(), [], NOW, set())
     assert "Moderate risk</span>" in html
     assert ">Moderate</span>" not in html
+
+
+def test_a_long_place_name_wraps_inside_the_drawing_and_keeps_every_word():
+    # "River Wharfe, Bolton Abbey (Cavendish Pavilion)" ran about 40 px past a phone drawing's right edge (15 Dec 2026).
+    assert rp.name_lines("River Wharfe, Bolton Abbey (Cavendish Pavilion)", 280) == ["River Wharfe, Bolton Abbey", "(Cavendish Pavilion)"]
+    assert rp.name_lines("Burnsall", 280) == ["Burnsall"]
+    s = stem(length_km=122.0, into="River Ouse", end_kind="meets")
+    places = _tap_places()
+    places[1] = dict(places[1], name="River Wharfe, Bolton Abbey (Cavendish Pavilion)")
+    for narrow in (True, False):
+        svg = rp.river_line_svg(s, [], [], places, [], NOW, narrow=narrow)
+        W = float(re.search(r'viewBox="0 0 ([\d.]+) ', svg)[1])
+        for inner in re.findall(r'<a href="spot/[^"]+/">(.*?)</a>', svg):
+            x = float(re.search(r'<text x="([\d.]+)"', inner)[1])
+            lines = re.findall(r"<tspan[^>]*>([^<]*)</tspan>", inner)
+            assert all(x + len(t) * rp.PLACE_CHAR_W <= W for t in lines), lines
+            h = float(re.search(r'height="([\d.]+)" class="hit"', inner)[1])
+            assert h >= 32 + 17 * (len(lines) - 1)
+        assert "River Wharfe, Bolton Abbey</tspan>" in svg and ">(Cavendish Pavilion)</tspan>" in svg
