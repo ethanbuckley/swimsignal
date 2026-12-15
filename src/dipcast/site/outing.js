@@ -433,6 +433,23 @@ function outingDark(when, sunrise, sunset) {
   if (b <= up || a >= down) return `All of the time you picked is ${side}`;
   return a < up || b > down ? `Part of the time you picked is ${side}` : '';
 }
+// RIVER-LEVEL-AHEAD (docs/RIVER-LEVEL-AHEAD-2026-12.md; docs/DESIGN.md, "River level on the next days"): the forecast
+// day mean against the gauge's usual range, days 1 to 3 only (the read passed those; day 4 failed), from
+// river_state.ahead, which the build adds only while DIPCAST_RIVER_LEVEL_AHEAD is a, b or c. Three drafted wordings;
+// Ethan picks one by the letter. Each says it is a forecast. No colour, never part of a level. `dayName` names the
+// day for wording a ("Sun 1 Nov"). '' when there is nothing for the day.
+const OUT_AHEAD_BAND = { low: 'low', normal: 'usual', high: 'high', 'very high': 'very high' };
+const OUT_AHEAD_CHANGE = { higher: 'likely higher than today', lower: 'likely lower than today', same: 'likely about the same as today' };
+function levelAhead(rs, day, dayName) {
+  const a = rs && Array.isArray(rs.ahead) ? rs.ahead.find(x => x && x.day === day && x.lead >= 1 && x.lead <= 3) : null;
+  const band = a && OUT_AHEAD_BAND[a.band];
+  if (!band) return '';
+  const w = rs.ahead_wording;
+  if (w === 'a') return `Forecast for ${dayName}: ${band} for this gauge`;
+  if (w === 'b') return `Forecast: ${OUT_AHEAD_CHANGE[a.change] || OUT_AHEAD_CHANGE.same}, ${band} for this gauge`;
+  if (w === 'c') return `River level forecast: ${band} for this gauge, from today's reading and the rain forecast; not a reading`;
+  return '';
+}
 const outCell = (label, fig, subs, vis = '') => `<div class="tile cell"><h4 class="t-lab">${label}</h4><p class="cfig">${fig}</p>${vis}`
   + subs.filter(Boolean).map(t => `<p class="csub">${t}</p>`).join('') + '</div>';
 // One spot's cells. c = { s (the spot), water (index.html's waterTile for it, or null), level (riverTile on
@@ -451,7 +468,8 @@ function outingCells(c, o) {
   const level = !lv ? outCell(lake ? 'Lake level' : 'River level', '–', [outTag('none', 'No gauge')])
     : lv.fig === '–' ? outCell(lv.label, '–', ['No current reading', rs && rs.observed_at ? outTag('stale', `Last reading at ${station} ${outAge(rs.observed_at, nowMs)}: too old to use`) : ''])
     : outCell(lv.label, `${lv.fig}&nbsp;m`, [`${lv.word || 'Read'} at ${station}`, outTag('measured', `Measured ${outAge(rs.observed_at, nowMs)}`),
-      outingTrend(rs) || (lake ? 'No trend is read for a lake' : 'No recent trend from this gauge')], lv.vis || '');
+      outingTrend(rs) || (lake ? 'No trend is read for a lake' : 'No recent trend from this gauge'),
+      later && !lake && levelAhead(rs, o.day, day) ? outTag('estimate', levelAhead(rs, o.day, day)) : ''], lv.vis || '');
   const wx = ((s.weather || {}).days || []).find(x => x && x.date === o.day), has = k => wx && typeof wx[k] === 'number';
   // Thunder and a high UV under the high, and at a lake the sheltered shore under the wind (levels.js): forecasts too.
   const thunder = R.thunderSaid(wx), uv = R.uvSaid(wx), shore = lake ? R.shoreSaid(wx, s.lake_shore, true) : '';
@@ -735,6 +753,6 @@ async function bindOutingAlert(byId) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { outingActLine, outingConditions, outingCells, outingTrend, outingDark, outingFresh, outingJoined, outingJoin, outingSameRiver, outingApart, OUTING_LICENCE, OUTING_ACCESS_PADDLE, outingAccessTopics, outingResumeSaid, outingReplaces, outingOff, outingFinishes, outingStretch, outingKm, OUTING_PARTS, OUTING_HOURS, OUTING_CHECK, OUTING_ASKED_KEY, OUTING_ACT_WORDS, OUTING_MEET_WORDS, outingChanged, outingSent, outingVerb, outingOfficial, outingAccess, OUTING_ACCESS, outingPractical, outingBoth, outingPoor, outingNeither, outingShared, outingSpan, outingWhen, outingTimeNote, outingForDay, outingOptions, outingPair, outingSection,
+  module.exports = { levelAhead, outingActLine, outingConditions, outingCells, outingTrend, outingDark, outingFresh, outingJoined, outingJoin, outingSameRiver, outingApart, OUTING_LICENCE, OUTING_ACCESS_PADDLE, outingAccessTopics, outingResumeSaid, outingReplaces, outingOff, outingFinishes, outingStretch, outingKm, OUTING_PARTS, OUTING_HOURS, OUTING_CHECK, OUTING_ASKED_KEY, OUTING_ACT_WORDS, OUTING_MEET_WORDS, outingChanged, outingSent, outingVerb, outingOfficial, outingAccess, OUTING_ACCESS, outingPractical, outingBoth, outingPoor, outingNeither, outingShared, outingSpan, outingWhen, outingTimeNote, outingForDay, outingOptions, outingPair, outingSection,
     outingPairs, outingAsk, outingList, outingEarlier, outingAlert, outingIcs };
 }

@@ -6896,6 +6896,13 @@ def build(refresh: bool = True) -> dict:
     n_weather = attach_weather(results) if refresh else 0
     n_shore = attach_lake_shore(results)   # lake outlines from a file: which shore a day's wind falls on, no request
     generated = pd.Timestamp.now(tz="Europe/London")
+    # RIVER-LEVEL-AHEAD (docs/RIVER-LEVEL-AHEAD-2026-12.md): the frozen river level forecast at the 44 scored gauges, off
+    # unless DIPCAST_RIVER_LEVEL_AHEAD_SHADOW=1 (a log in the state database) or DIPCAST_RIVER_LEVEL_AHEAD=a, b or c
+    # (days 1 to 3 on river places, in that wording). One EA request a gauge, once a UTC day; no Open-Meteo call.
+    from dipcast import river_level_ahead
+    rla_log = river_level_ahead.log_day(results, generated, version=__version__) if refresh else {
+        "on": bool(river_level_ahead.setting() or river_level_ahead.shadow_on()), "no refresh": True}
+    rla_shown = river_level_ahead.attach(results, generated)
     # Raises before anything is written if the build is bad. The live check needs this run's poll.
     poll_log = load_poll_log() if refresh else None
     health = build_health(results, samples_status(), poll_log,
@@ -6913,6 +6920,7 @@ def build(refresh: bool = True) -> dict:
     health["sample_history"] = n_history
     health["lab_links"] = n_lab_links
     health["river_rise_history"] = rise_history
+    health["river_level_ahead"] = {**rla_log, "spots_shown": rla_shown}
     health["typical_readings"] = n_typical
     health["after_rain_samples"] = n_after_rain
     if water_body is None:

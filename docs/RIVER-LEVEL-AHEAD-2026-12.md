@@ -227,9 +227,8 @@ selection on held-out rows, so it is not done here; it is the next candidate bel
 
 ### What follows
 
-- **Days shown: 1 to 3,** as a forecast against the gauge's usual range, behind a switch that is off by default. The
-  page line and the shadow log are built separately (see the register row for the PR); nothing on the site changes
-  with this record.
+- **Days shown: 1 to 3,** as a forecast against the gauge's usual range, behind a switch that is off by default.
+  Built in the same PR (below); nothing on the site changes until Ethan sets a variable.
 - **Day 4:** not shown. The record names the next candidate rather than moving the bar.
 
 ### Next candidate: RIVER-LEVEL-AHEAD-2, per-gauge fallback chosen on development rows
@@ -242,3 +241,50 @@ selection on held-out rows, so it is not done here; it is the next candidate bel
 - **Test:** a new statement before any fit; the same bar; scored on a prospective window (the shadow log from the
   build, 1 January to 31 May 2027), because 2025 and 2026 are now seen for this question. Read on or after
   1 June 2027.
+
+### Built, switched off (15 December 2026)
+
+- **`src/dipcast/river_level_ahead.py`.** The frozen models (a byte-for-byte copy at
+  `data/research/river_level_ahead_models.v1.pkl`, so the build reads nothing under `docs/`; checked against the frozen
+  hash, and a different file turns the feature off) on live inputs at the 44 scored gauges, listed with their usual range, catchment cells and climatology
+  in `data/research/river_level_ahead.v1.json` (220 kB, made by `scripts/river_level_ahead/export_live.py` from the
+  backtest's own readings, OGL). Once a UTC day, at the first build at or after 06:00 UTC: one flood-monitoring request a
+  gauge for its last 500 readings (about 44 requests a day), and the catchment's rain from the build's own forecast
+  cache (no Open-Meteo call; no forecast where under half the gauge's cells are fresh; 112 of the 139 cells are ones
+  the build already fetches). Rows go to the state database table `shadow_river_level_ahead_v1`, leads 1 to 4, with
+  the level now (persistence), the climatology and the cells used.
+- **Parity with the backtest, checked before commit:** the live feature code fed the backtest's own readings and rain
+  for 90 held-out issue-leads at 6 gauges gave every input equal to the backtest row (within 1e-4). Predictions agreed
+  to within 1.5 cm; the one difference came from float rounding in a rain sum (0.30000000000000004 against
+  0.29999999999972715) sitting on a tree split.
+- **Known differences from the backtest:** live readings are raw, not quality-checked; today's rain is the newest
+  run's, not the day before's; the catchment is the cells the build holds fresh; the Wye at Old Wye Bridge
+  (`055807_TG 320`) has a space in its reference, which the reading request refuses, so it gets no forecast.
+- **Switches, both off.** `DIPCAST_RIVER_LEVEL_AHEAD_SHADOW=1` logs only. `DIPCAST_RIVER_LEVEL_AHEAD=a`, `b` or `c`
+  logs too and shows days 1 to 3 in Plan's River level cell and the boat planner's River level row, in the wording the
+  letter picks (DESIGN.md, "River level on the next days"). The page line reads that day's rows, so it appears from
+  the first build after 06:00 UTC.
+- **The three wordings (none picked):**
+  - a: "Forecast for Friday: high for this gauge"
+  - b: "Forecast: likely higher than today, high for this gauge" (direction was reported, not part of the bar)
+  - c: "River level forecast: high for this gauge, from today's reading and the rain forecast; not a reading"
+- **Monitoring, not a gate.** Read on or after **1 June 2027** on the log's issues from switch-on to 31 May 2027 (the
+  log stops itself after that day unless the page line is on): condition 1 at days 1 to 3, against the gauge's day
+  mean from the Hydrology API, intervals resampling river systems. Rollback rule: a day whose point ratio to
+  persistence is over 1.0 is dropped from the page. The same window is RIVER-LEVEL-AHEAD-2's test.
+
+### Ethan's steps
+
+1. Add two lines to `.github/workflows/site.yml`, in the build step's `env`, under `DIPCAST_LIVE_STATUS`, indented 10
+   spaces (this session's token cannot edit workflows):
+
+   ```
+             DIPCAST_RIVER_LEVEL_AHEAD: ${{ vars.DIPCAST_RIVER_LEVEL_AHEAD }}
+             DIPCAST_RIVER_LEVEL_AHEAD_SHADOW: ${{ vars.DIPCAST_RIVER_LEVEL_AHEAD_SHADOW }}
+   ```
+
+2. To start the log only: set the repository variable `DIPCAST_RIVER_LEVEL_AHEAD_SHADOW` to `1`. After the next build
+   at or after 06:00 UTC, `health.json` has `river_level_ahead` with `"state": "ok"` and a row count near 172
+   (43 gauges × 4 leads).
+3. To show the line: set `DIPCAST_RIVER_LEVEL_AHEAD` to `a`, `b` or `c`. Rollback for either: delete the variable.
+
