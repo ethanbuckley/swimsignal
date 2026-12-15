@@ -842,10 +842,22 @@ class _Column:
         for k in range(0, reach + 1):
             for d in ((0,) if k == 0 else (k * (h + 2), -k * (h + 2))):
                 lo, hi = y + d - h / 2, y + d + h / 2
-                if all(hi + 2 <= a + 1e-9 or lo - 2 >= b - 1e-9 for a, b in self.taken):
+                if self.free(lo, hi):
                     self.taken.append((lo, hi))
                     return y + d
         return None
+
+    def free(self, lo: float, hi: float) -> bool:
+        return all(hi + 2 <= a + 1e-9 or lo - 2 >= b - 1e-9 for a, b in self.taken)
+
+    def first_free_below(self, top: float, above: float, below: float) -> float:
+        """The first y at or below `top` where a text reaching `above` over it and `below` under it is clear of every
+        slot, and takes it."""
+        y = top
+        while not self.free(y - above, y + below):
+            y = max(b for a, b in self.taken if not (y + below + 2 <= a + 1e-9 or y - above - 2 >= b - 1e-9)) + 2 + above
+        self.taken.append((y - above, y + below))
+        return y
 
 
 def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], tribs: list[tuple[float, str]],
@@ -903,10 +915,6 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
         parts.append(f'<g class="plg{" " + s if s in ("at", "past") else ""}" data-p="{i}"><circle cx="{X}" cy="{y(p["km"]):.1f}" r="11" class="pl-halo"/>'
                      f'<circle cx="{X}" cy="{y(p["km"]):.1f}" r="6.5" class="place"/></g>')
     left, right = _Column(), _Column()
-    # The line's own last words ("Meets the River Ouse, 122 km") sit to the right of the line under its end: their slot is
-    # taken first, so no place's or overflow's label is put over them (on the Wharfe, two overflows at the mouth were).
-    end_y = y(L) + 22
-    right.taken.append((end_y - 13, end_y + 4))
     ovcol, tx_ov, anchor = (right, X + 40, "start") if narrow else (left, X - 50, "end")
     lead_x = X + 34 if narrow else X - 46
     # places first (they always show), then discharging overflows, streams, the other spills
@@ -933,7 +941,7 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
                      f'<a href="spot/{e(p["id"])}/">{hit}<text x="{tx}" y="{ly - 1 - extra / 2:.1f}" class="pl">{name}</text></a>'
                      f'<text x="{tx}" y="{ly + 14 + extra / 2:.1f}" class="lv" style="fill:{word_colour(lvl)}">{word}</text>')
     cands = ([(0, j.km, "ov", j) for j in spilled if live_state(j) == "discharging"]
-             + [(1, km, "trib", nm) for km, nm in tribs]
+             + [(1, km, "trib", nm) for km, nm in tribs if not (km >= L - 0.5 and end_said(stem).endswith(f" {nm}"))]
              + [(2, j.km, "ov", j) for j in spilled if live_state(j) == "recent"])
     for _, km, kind, item in sorted(cands, key=lambda c: (c[0], c[1])):
         yy = y(km)
@@ -948,7 +956,14 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
             cx = side(item)
             parts.append(f'<path d="M{lead_x} {ly:.1f} L{cx + (6 if narrow else -6)} {yy:.1f}" class="lead"/>'
                          f'<text x="{tx_ov}" y="{ly + 4:.1f}" class="ovl" text-anchor="{anchor}">{e(short_label(plain, 34 if narrow else 40))}</text>')
+    # The line's own last words ("Meets the River Ouse, 122 km") go under its end, below any label already there, so
+    # nothing is drawn over them and no label is dropped to make room (#989 reserved their slot first, and on the
+    # Wharfe the two overflows at the mouth then found no slot and lost their names). A stream at the mouth that these
+    # words name ("River Ouse") is not labelled as well. The drawing grows to hold them.
+    end_y = right.first_free_below(y(L) + 22, 13, 4)
     parts.append(f'<text x="{X + (40 if narrow else 10)}" y="{end_y:.1f}" class="km">{e(end_said(stem))}, {km_said(L)}</text>')
+    if end_y + 18 > H + top + 40:
+        parts[0] = parts[0].replace(f'viewBox="0 0 {W} {H + top + 40}"', f'viewBox="0 0 {W} {end_y + 18:.1f}"', 1)
     parts.append("</svg>")
     return "".join(parts)
 
