@@ -7008,6 +7008,12 @@ def build(refresh: bool = True) -> dict:
     rla_log = river_level_ahead.log_day(results, generated, version=__version__) if refresh else {
         "on": bool(river_level_ahead.setting() or river_level_ahead.shadow_on()), "no refresh": True}
     rla_shown = river_level_ahead.attach(results, generated)
+    # The Wharfe twin's prospective log (docs/RIVER-TWIN-PHASE2-2026-12.md, section 8): off unless
+    # DIPCAST_RIVER_TWIN_LOG=1; twice a UTC day, ten EA requests and one Open-Meteo request of 65 calls, only when
+    # spare. State database only: nothing reaches the site.
+    from dipcast import river_twin_log
+    twin_log = river_twin_log.log_issue(generated, version=__version__) if refresh else {
+        "on": river_twin_log.enabled(), "no refresh": True}
     # Raises before anything is written if the build is bad. The live check needs this run's poll.
     poll_log = load_poll_log() if refresh else None
     health = build_health(results, samples_status(), poll_log,
@@ -7026,6 +7032,7 @@ def build(refresh: bool = True) -> dict:
     health["lab_links"] = n_lab_links
     health["river_rise_history"] = rise_history
     health["river_level_ahead"] = {**rla_log, "spots_shown": rla_shown}
+    health["river_twin_log"] = twin_log
     health["typical_readings"] = n_typical
     health["after_rain_samples"] = n_after_rain
     if water_body is None:

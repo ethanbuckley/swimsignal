@@ -6,7 +6,38 @@
 const SNAPSHOT = new URLSearchParams(location.search).get("data") || "data/wharfe-2026-12-15.json";
 const NS = "http://www.w3.org/2000/svg";
 const BACK = 72, AHEAD = 120, NOW_I = BACK - 1, N_H = BACK + AHEAD;
-const PULSE = { vSlow: 0.3, vFast: 1.0, halfLifeH: 24, maxAgeH: 96 };   // assumptions, see the layer's note
+const PULSE = { waterShare: 0.6, halfLifeH: 24, maxAgeH: 96 };   // assumptions, see the layer's note
+// Flood-peak arrival times down the main river, hours after the peak at Netherside Hall (F1906), against distance
+// above Tadcaster's outlet point (m). Medians of storm peaks in Feb 2024 to Jan 2025 (EA Hydrology API, hourly;
+// docs/RIVER-TWIN-PHASE2-2026-12.md section 9). "usual": the Netherside peak inside its usual range; "above": over
+// its top. The test period (Feb 2025 to Nov 2026) gave the same medians within an hour at every gauge.
+const PEAK_ARRIVAL = {
+  usual: [[84876, 0], [60010, 3], [56798, 3.2], [44802, 5], [39450, 6], [31665, 7], [19963, 9], [13262, 10], [2717, 14]],
+  above: [[84876, 0], [60010, 2], [56798, 3], [44802, 4], [39450, 5], [31665, 7], [19963, 9], [13262, 10], [2717, 15]],
+};
+const EDGE_SPEED = { up: 2.3, down: 0.73 };   // m/s beyond the table: its first and last reach
+// Hours for a flood peak to go from distance a to distance b (b < a, metres above the outlet point).
+function peakHours(table, a, b) {
+  const T = x => {
+    if (x >= table[0][0]) return -(x - table[0][0]) / EDGE_SPEED.up / 3600;
+    const last = table[table.length - 1];
+    if (x <= last[0]) return last[1] + (last[0] - x) / EDGE_SPEED.down / 3600;
+    for (let i = 1; i < table.length; i++) if (x >= table[i][0]) {
+      const [x0, t0] = table[i - 1], [x1, t1] = table[i];
+      return t0 + (t1 - t0) * (x0 - x) / (x0 - x1);
+    }
+    return 0;
+  };
+  return T(b) - T(a);
+}
+// Metres downstream from distance a reached after `hours` (search on the monotone arrival curve).
+function reach(table, a, hours, maxM) {
+  if (hours <= 0) return 0;
+  let lo = 0, hi = maxM;
+  if (peakHours(table, a, a - hi) <= hours) return hi;
+  for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (peakHours(table, a, a - mid) < hours) lo = mid; else hi = mid; }
+  return lo;
+}
 
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, parent) => {
@@ -235,8 +266,13 @@ function renderMap() {
       const e = b ? Math.min(Date.parse(b), t) : (kind === "running" ? Math.min(t, nowMs) : s + 15 * 60e3);
       const ageH = (t - s) / 3600e3, sinceEndH = Math.max(0, (t - Math.max(e, s + 15 * 60e3)) / 3600e3);
       if (sinceEndH > PULSE.maxAgeH) continue;
-      // water released between s and e: its front has travelled between vSlow and vFast times the time since s
-      const near = PULSE.vSlow * sinceEndH * 3600, far = PULSE.vFast * ageH * 3600;
+      // Water released between s and e. Far edge: as fast as a flood peak travels (measured, by the level at the
+      // overflow's gauge when it started); near edge: the last water at 0.6 of that speed (a wide channel's mean
+      // velocity is about 3/5 of its flood-wave speed), counted from the end of the discharge.
+      const g = S.gaugeBy[S.links[o.link].gauge], lv = levelAt(g.id, Math.max(0, Math.min(NOW_I, Math.round((s - startMs) / 3600e3))));
+      const table = lv.v != null && (lv.v - g.typical_low) / (g.typical_high - g.typical_low) > 1 ? PEAK_ARRIVAL.above : PEAK_ARRIVAL.usual;
+      const len = o.path.length ? o.path[o.path.length - 1][2] : 0;
+      const far = reach(table, o.dist_out_m, ageH, len), near = reach(table, o.dist_out_m, sinceEndH * PULSE.waterShare, len);
       const seg = slicePath(o.path, near, far);
       if (seg.length < 2) continue;
       const op = 0.85 * Math.pow(0.5, sinceEndH / PULSE.halfLifeH);
