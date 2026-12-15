@@ -1,0 +1,407 @@
+{
+ "places": {
+  "AN-29M04": {
+   "rows": 1,
+   "upstream": 11,
+   "upstream_with_events": 11,
+   "companies": [
+    "Anglian Water"
+   ]
+  },
+  "AN-HUN022": {
+   "rows": 4,
+   "upstream": 1,
+   "upstream_with_events": 1,
+   "companies": [
+    "Anglian Water"
+   ]
+  },
+  "AN-LUDO9": {
+   "rows": 14,
+   "upstream": 17,
+   "upstream_with_events": 17,
+   "companies": [
+    "Anglian Water"
+   ]
+  },
+  "AN-ST0120": {
+   "rows": 1,
+   "upstream": 23,
+   "upstream_with_events": 21,
+   "companies": [
+    "Anglian Water"
+   ]
+  },
+  "AN-ST0183": {
+   "rows": 5,
+   "upstream": 21,
+   "upstream_with_events": 20,
+   "companies": [
+    "Anglian Water"
+   ]
+  },
+  "AN-THCDSD": {
+   "rows": 28,
+   "upstream": 22,
+   "upstream_with_events": 22,
+   "companies": [
+    "Anglian Water"
+   ]
+  },
+  "NE-49800090": {
+   "rows": 37,
+   "upstream": 14,
+   "upstream_with_events": 13,
+   "companies": [
+    "Yorkshire Water"
+   ]
+  },
+  "NE-49800092": {
+   "rows": 36,
+   "upstream": 45,
+   "upstream_with_events": 44,
+   "companies": [
+    "Yorkshire Water"
+   ]
+  },
+  "NE-49800249": {
+   "rows": 37,
+   "upstream": 6,
+   "upstream_with_events": 6,
+   "companies": [
+    "Yorkshire Water"
+   ]
+  },
+  "NE-49800260": {
+   "rows": 16,
+   "upstream": 47,
+   "upstream_with_events": 46,
+   "companies": [
+    "Yorkshire Water"
+   ]
+  },
+  "NW-88003183": {
+   "rows": 5,
+   "upstream": 18,
+   "upstream_with_events": 18,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88003422": {
+   "rows": 39,
+   "upstream": 9,
+   "upstream_with_events": 9,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88003426": {
+   "rows": 39,
+   "upstream": 6,
+   "upstream_with_events": 6,
+   "companies": [
+    "United Utilities",
+    "Yorkshire Water"
+   ]
+  },
+  "NW-88003428": {
+   "rows": 39,
+   "upstream": 2,
+   "upstream_with_events": 2,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88003430": {
+   "rows": 39,
+   "upstream": 20,
+   "upstream_with_events": 20,
+   "companies": [
+    "United Utilities",
+    "Yorkshire Water"
+   ]
+  },
+  "NW-88003574": {
+   "rows": 15,
+   "upstream": 15,
+   "upstream_with_events": 14,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88003580": {
+   "rows": 2,
+   "upstream": 5,
+   "upstream_with_events": 5,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88004996": {
+   "rows": 23,
+   "upstream": 1,
+   "upstream_with_events": 1,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88005199": {
+   "rows": 20,
+   "upstream": 2,
+   "upstream_with_events": 2,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88005832": {
+   "rows": 20,
+   "upstream": 4,
+   "upstream_with_events": 4,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88009773": {
+   "rows": 15,
+   "upstream": 3,
+   "upstream_with_events": 3,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88019823": {
+   "rows": 4,
+   "upstream": 2,
+   "upstream_with_events": 1,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88022686": {
+   "rows": 5,
+   "upstream": 52,
+   "upstream_with_events": 50,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88023121": {
+   "rows": 2,
+   "upstream": 49,
+   "upstream_with_events": 48,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88023676": {
+   "rows": 20,
+   "upstream": 4,
+   "upstream_with_events": 4,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88023678": {
+   "rows": 20,
+   "upstream": 1,
+   "upstream_with_events": 1,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88025815": {
+   "rows": 15,
+   "upstream": 2,
+   "upstream_with_events": 2,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "NW-88025816": {
+   "rows": 5,
+   "upstream": 1,
+   "upstream_with_events": 1,
+   "companies": [
+    "United Utilities"
+   ]
+  },
+  "SO-E0007051": {
+   "rows": 15,
+   "upstream": 1,
+   "upstream_with_events": 1,
+   "companies": [
+    "Southern Water"
+   ]
+  },
+  "SO-E0007234": {
+   "rows": 15,
+   "upstream": 2,
+   "upstream_with_events": 1,
+   "companies": [
+    "Southern Water"
+   ]
+  },
+  "SW-50260291": {
+   "rows": 39,
+   "upstream": 33,
+   "upstream_with_events": 26,
+   "companies": [
+    "Wessex Water"
+   ]
+  },
+  "SW-50260338": {
+   "rows": 39,
+   "upstream": 33,
+   "upstream_with_events": 26,
+   "companies": [
+    "Wessex Water"
+   ]
+  },
+  "SW-50260521": {
+   "rows": 2,
+   "upstream": 11,
+   "upstream_with_events": 8,
+   "companies": [
+    "Wessex Water"
+   ]
+  },
+  "SW-60041500": {
+   "rows": 59,
+   "upstream": 23,
+   "upstream_with_events": 18,
+   "companies": [
+    "Wessex Water"
+   ]
+  },
+  "SW-60041600": {
+   "rows": 59,
+   "upstream": 1,
+   "upstream_with_events": 1,
+   "companies": [
+    "Wessex Water"
+   ]
+  },
+  "SW-61260165": {
+   "rows": 17,
+   "upstream": 38,
+   "upstream_with_events": 35,
+   "companies": [
+    "Wessex Water"
+   ]
+  },
+  "SW-70110104": {
+   "rows": 60,
+   "upstream": 5,
+   "upstream_with_events": 5,
+   "companies": [
+    "South West Water"
+   ]
+  },
+  "SW-70710436": {
+   "rows": 19,
+   "upstream": 3,
+   "upstream_with_events": 3,
+   "companies": [
+    "South West Water"
+   ]
+  },
+  "SW-73110903": {
+   "rows": 59,
+   "upstream": 3,
+   "upstream_with_events": 2,
+   "companies": [
+    "South West Water"
+   ]
+  },
+  "SW-73110907": {
+   "rows": 20,
+   "upstream": 2,
+   "upstream_with_events": 1,
+   "companies": [
+    "South West Water"
+   ]
+  },
+  "SW-73110908": {
+   "rows": 20,
+   "upstream": 1,
+   "upstream_with_events": 1,
+   "companies": [
+    "South West Water"
+   ]
+  },
+  "SW-82310920": {
+   "rows": 2,
+   "upstream": 2,
+   "upstream_with_events": 1,
+   "companies": [
+    "South West Water"
+   ]
+  },
+  "SW-82310965": {
+   "rows": 1,
+   "upstream": 1,
+   "upstream_with_events": 0,
+   "companies": [
+    "South West Water"
+   ]
+  },
+  "SW-82311152": {
+   "rows": 2,
+   "upstream": 1,
+   "upstream_with_events": 1,
+   "companies": [
+    "South West Water"
+   ]
+  },
+  "SW-82311902": {
+   "rows": 19,
+   "upstream": 3,
+   "upstream_with_events": 3,
+   "companies": [
+    "South West Water"
+   ]
+  },
+  "SW-82510102": {
+   "rows": 59,
+   "upstream": 1,
+   "upstream_with_events": 0,
+   "companies": [
+    "South West Water"
+   ]
+  },
+  "SW-A1260201": {
+   "rows": 41,
+   "upstream": 19,
+   "upstream_with_events": 18,
+   "companies": [
+    "Wessex Water"
+   ]
+  },
+  "SW-A1260204": {
+   "rows": 4,
+   "upstream": 8,
+   "upstream_with_events": 8,
+   "companies": [
+    "Wessex Water"
+   ]
+  },
+  "SW-A1260219": {
+   "rows": 41,
+   "upstream": 14,
+   "upstream_with_events": 14,
+   "companies": [
+    "Wessex Water"
+   ]
+  }
+ },
+ "upstream_count_mismatch": [],
+ "rows": 1098,
+ "places_n": 49,
+ "rows_cover_ge_095": 1032,
+ "upstream_overflows": 608,
+ "upstream_with_events": 565,
+ "events_used": 229401,
+ "event_sites": 346,
+ "which": "heldback"
+}

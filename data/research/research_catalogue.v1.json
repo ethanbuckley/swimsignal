@@ -1683,6 +1683,13 @@
    "branch": "claude/project-thread-261c42",
    "branch_exists": true,
    "date": "2026-12-15"
+  },
+  "1012": {
+   "n": 1012,
+   "state": "open",
+   "branch": "claude/project-thread-edchw9",
+   "branch_exists": true,
+   "date": "2026-12-15"
   }
  },
  "entries": [
@@ -5738,6 +5745,48 @@
    ],
    "prs": [
     1010
+   ]
+  },
+  {
+   "id": "v4-observed-spills",
+   "title": "v4-observed-spills: observed spill history against predicted spill history, for telling one day from another at a river place",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "overflows",
+    "evaluation"
+   ],
+   "verdict": "Development on seen rows, not a test. First run, 3,647 rows at 98 places in 54 river systems, within-place order: observed history minus predicted history +0.014 (-0.0003 to +0.026), not shown either way; spill surprise added to the prediction -0.003 (-0.014 to +0.006), killed as stated. Replication on 1,401 rows in 30 systems: observed minus predicted +0.023 (-0.018 to +0.043), not shown; the discharge-arrival gain +0.039 (-0.004 to +0.088), not replicated. Connected points: same-day deviations correlate more on points joined by the river than on nearby unconnected points, +0.140 (+0.080 to +0.192); an upstream result from earlier days is not shown to say more about a downstream day than the reverse, +0.028 (-0.127 to +0.115).",
+   "scope": "River monitoring points and river bathing waters, summer samples 2024 to August 2026, EA annual start/stop records (corrected returns, not issue-time data), production's transport weights and travel times. Development figures on seen rows only.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed. The discharge-arrival gain found after the first run did not replicate; the transport experiment is designed and is judged on all rows.",
+   "next": "Build a logger of the Hub feed's starts and stops (shadow only) so the 2027 season gives issue-time rows, then run the transport experiment's development comparison under a pushed statement; logger by 31 January 2027.",
+   "records": [
+    {
+     "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
+     "quote": "## The comparison, stated before any outcome was joined"
+    },
+    {
+     "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
+     "quote": "**By the plan: observed history is not shown to order a place's days better than predicted history; its interval"
+    },
+    {
+     "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
+     "quote": "## Replication result, 15 December 2026"
+    },
+    {
+     "doc": "docs/V4-TRANSPORT-DESIGN-2026-12.md",
+     "quote": "# v4-transport: design of the pollution transport experiment, 15 December 2026"
+    },
+    {
+     "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
+     "quote": "## Connected points: result, 15 December 2026"
+    }
+   ],
+   "prs": [
+    1012
    ]
   }
  ],

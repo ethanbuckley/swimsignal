@@ -1,0 +1,77 @@
+{
+ "which": "ea",
+ "rows": 3647,
+ "places": 98,
+ "arrival_rows": 798,
+ "nearest_overflow_travel_h": {
+  "p10": 0.1,
+  "median": 1.6,
+  "p90": 11.9
+ },
+ "by_lead": {
+  "1 h": {
+   "known": {
+    "found": 798,
+    "false": 0,
+    "missed": 0,
+    "sensitivity": 1.0,
+    "precision": 1.0
+   },
+   "persist": {
+    "found": 798,
+    "false": 0,
+    "missed": 0,
+    "sensitivity": 1.0,
+    "precision": 1.0
+   }
+  },
+  "6 h": {
+   "known": {
+    "found": 790,
+    "false": 0,
+    "missed": 8,
+    "sensitivity": 0.99,
+    "precision": 1.0
+   },
+   "persist": {
+    "found": 790,
+    "false": 0,
+    "missed": 8,
+    "sensitivity": 0.99,
+    "precision": 1.0
+   }
+  },
+  "24 h": {
+   "known": {
+    "found": 701,
+    "false": 0,
+    "missed": 97,
+    "sensitivity": 0.8784,
+    "precision": 1.0
+   },
+   "persist": {
+    "found": 701,
+    "false": 0,
+    "missed": 97,
+    "sensitivity": 0.8784,
+    "precision": 1.0
+   }
+  },
+  "48 h": {
+   "known": {
+    "found": 527,
+    "false": 0,
+    "missed": 271,
+    "sensitivity": 0.6604,
+    "precision": 1.0
+   },
+   "persist": {
+    "found": 527,
+    "false": 0,
+    "missed": 271,
+    "sensitivity": 0.6604,
+    "precision": 1.0
+   }
+  }
+ }
+}

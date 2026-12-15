@@ -1,0 +1,52 @@
+{
+ "4-20 km": {
+  "connected": {
+   "pair_days": 3373,
+   "clusters": 11,
+   "blocks": 50,
+   "r": 0.4737
+  },
+  "unconnected": {
+   "pair_days": 6013,
+   "clusters": 15,
+   "blocks": 69,
+   "r": 0.386
+  },
+  "difference": 0.0876,
+  "ci95": [
+   0.001,
+   0.1671
+  ]
+ },
+ "8-20 km": {
+  "connected": {
+   "pair_days": 1431,
+   "clusters": 8,
+   "blocks": 27,
+   "r": 0.4638
+  },
+  "unconnected": {
+   "pair_days": 3454,
+   "clusters": 12,
+   "blocks": 49,
+   "r": 0.3549
+  },
+  "difference": 0.109,
+  "ci95": [
+   -0.0313,
+   0.2319
+  ]
+ },
+ "line_km_quantiles": {
+  "connected": [
+   0.7,
+   5.7,
+   19.8
+  ],
+  "unconnected": [
+   4.7,
+   12.0,
+   18.6
+  ]
+ }
+}

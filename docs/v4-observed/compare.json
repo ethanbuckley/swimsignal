@@ -1,0 +1,321 @@
+{
+ "head": "5d9692135a6f8e31a735e6fcb782533cea303fbb",
+ "rows_before_cover_rule": 3866,
+ "cover_min": 0.95,
+ "folds_rows": {
+  "0": 734,
+  "1": 660,
+  "2": 720,
+  "3": 846,
+  "4": 687
+ },
+ "draws": 2000,
+ "all": {
+  "rows": 3647,
+  "places": 98,
+  "places_15_or_more": 92,
+  "systems": 54,
+  "system_seasons": 132,
+  "share_over_900": 0.4494,
+  "rho": {
+   "B": 0.3907,
+   "P": 0.402,
+   "O": 0.4156,
+   "S": 0.3989,
+   "PO": 0.4182,
+   "usual": -0.0901
+  },
+  "mse_log": {
+   "B": 0.2431,
+   "P": 0.24,
+   "O": 0.2314,
+   "S": 0.2366,
+   "PO": 0.2304
+  },
+  "difference": {
+   "O-P": 0.0136,
+   "S-P": -0.0031,
+   "PO-P": 0.0161,
+   "P-B": 0.0114,
+   "O-B": 0.025
+  },
+  "ci95": {
+   "O-P": [
+    -0.0003,
+    0.0261
+   ],
+   "S-P": [
+    -0.0139,
+    0.0064
+   ],
+   "PO-P": [
+    0.0066,
+    0.029
+   ],
+   "P-B": [
+    0.0057,
+    0.0251
+   ],
+   "O-B": [
+    0.014,
+    0.0418
+   ]
+  }
+ },
+ "reported": {
+  "monitoring points": {
+   "rows": 2795,
+   "places": 79,
+   "places_15_or_more": 75,
+   "systems": 35,
+   "system_seasons": 85,
+   "share_over_900": 0.5195,
+   "rho": {
+    "B": 0.3828,
+    "P": 0.3909,
+    "O": 0.4013,
+    "S": 0.3868,
+    "PO": 0.4026,
+    "usual": -0.1194
+   },
+   "mse_log": {
+    "B": 0.2542,
+    "P": 0.2523,
+    "O": 0.2451,
+    "S": 0.2494,
+    "PO": 0.2443
+   },
+   "difference": {
+    "O-P": 0.0104,
+    "S-P": -0.0041,
+    "PO-P": 0.0117,
+    "P-B": 0.0081,
+    "O-B": 0.0185
+   }
+  },
+  "bathing waters": {
+   "rows": 852,
+   "places": 19,
+   "places_15_or_more": 17,
+   "systems": 19,
+   "system_seasons": 47,
+   "share_over_900": 0.2195,
+   "rho": {
+    "B": 0.4256,
+    "P": 0.4511,
+    "O": 0.4789,
+    "S": 0.4522,
+    "PO": 0.4868,
+    "usual": 0.0391
+   },
+   "mse_log": {
+    "B": 0.2067,
+    "P": 0.1996,
+    "O": 0.1863,
+    "S": 0.1946,
+    "PO": 0.1846
+   },
+   "difference": {
+    "O-P": 0.0278,
+    "S-P": 0.0011,
+    "PO-P": 0.0357,
+    "P-B": 0.0256,
+    "O-B": 0.0533
+   }
+  },
+  "observed discharge arriving in 48 h": {
+   "rows": 798,
+   "places": 74,
+   "places_15_or_more": 23,
+   "systems": 40,
+   "system_seasons": 89,
+   "share_over_900": 0.4987,
+   "rho": {
+    "B": 0.4567,
+    "P": 0.4909,
+    "O": 0.5641,
+    "S": 0.5051,
+    "PO": 0.5537,
+    "usual": -0.0589
+   },
+   "mse_log": {
+    "B": 0.3095,
+    "P": 0.3028,
+    "O": 0.2657,
+    "S": 0.2824,
+    "PO": 0.2641
+   },
+   "difference": {
+    "O-P": 0.0732,
+    "S-P": 0.0141,
+    "PO-P": 0.0628,
+    "P-B": 0.0343,
+    "O-B": 0.1075
+   }
+  },
+  "none arriving in 48 h": {
+   "rows": 2849,
+   "places": 98,
+   "places_15_or_more": 79,
+   "systems": 54,
+   "system_seasons": 132,
+   "share_over_900": 0.4356,
+   "rho": {
+    "B": 0.3275,
+    "P": 0.3357,
+    "O": 0.3208,
+    "S": 0.324,
+    "PO": 0.3238,
+    "usual": -0.0714
+   },
+   "mse_log": {
+    "B": 0.2245,
+    "P": 0.2224,
+    "O": 0.2218,
+    "S": 0.2238,
+    "PO": 0.2209
+   },
+   "difference": {
+    "O-P": -0.0149,
+    "S-P": -0.0117,
+    "PO-P": -0.0119,
+    "P-B": 0.0082,
+    "O-B": -0.0066
+   }
+  },
+  "by season": {
+   "2024": {
+    "rows": 867,
+    "places": 45,
+    "places_15_or_more": 40,
+    "systems": 38,
+    "system_seasons": 38,
+    "share_over_900": 0.496,
+    "rho": {
+     "B": 0.4924,
+     "P": 0.4996,
+     "O": 0.5297,
+     "S": 0.516,
+     "PO": 0.5291,
+     "usual": -0.159
+    },
+    "mse_log": {
+     "B": 0.2208,
+     "P": 0.2221,
+     "O": 0.2174,
+     "S": 0.2222,
+     "PO": 0.2186
+    },
+    "difference": {
+     "O-P": 0.0301,
+     "S-P": 0.0164,
+     "PO-P": 0.0295,
+     "P-B": 0.0072,
+     "O-B": 0.0373
+    }
+   },
+   "2025": {
+    "rows": 1600,
+    "places": 87,
+    "places_15_or_more": 70,
+    "systems": 48,
+    "system_seasons": 48,
+    "share_over_900": 0.4731,
+    "rho": {
+     "B": 0.3775,
+     "P": 0.3996,
+     "O": 0.4168,
+     "S": 0.4024,
+     "PO": 0.4209,
+     "usual": -0.1752
+    },
+    "mse_log": {
+     "B": 0.2621,
+     "P": 0.2575,
+     "O": 0.2439,
+     "S": 0.2503,
+     "PO": 0.2417
+    },
+    "difference": {
+     "O-P": 0.0172,
+     "S-P": 0.0028,
+     "PO-P": 0.0214,
+     "P-B": 0.022,
+     "O-B": 0.0393
+    }
+   },
+   "2026": {
+    "rows": 1180,
+    "places": 78,
+    "places_15_or_more": 64,
+    "systems": 46,
+    "system_seasons": 46,
+    "share_over_900": 0.3831,
+    "rho": {
+     "B": 0.2327,
+     "P": 0.2579,
+     "O": 0.2563,
+     "S": 0.236,
+     "PO": 0.2715,
+     "usual": -0.179
+    },
+    "mse_log": {
+     "B": 0.2337,
+     "P": 0.2294,
+     "O": 0.2247,
+     "S": 0.2286,
+     "PO": 0.2237
+    },
+    "difference": {
+     "O-P": -0.0016,
+     "S-P": -0.0219,
+     "PO-P": 0.0136,
+     "P-B": 0.0252,
+     "O-B": 0.0237
+    }
+   }
+  }
+ },
+ "inputs": {
+  "logit_risk": {
+   "with_count": 0.3624,
+   "with_count_after_B": 0.0373
+  },
+  "obs_exposure": {
+   "with_count": 0.3595,
+   "with_count_after_B": 0.1793
+  },
+  "surprise": {
+   "with_count": -0.0722,
+   "with_count_after_B": 0.123
+  },
+  "obs_active_w": {
+   "with_count": 0.3176,
+   "with_count_after_B": 0.2285
+  },
+  "obs_n_active": {
+   "with_count": 0.3163,
+   "with_count_after_B": 0.2266
+  },
+  "obs_h6": {
+   "with_count": 0.355,
+   "with_count_after_B": 0.2345
+  },
+  "obs_h6_24": {
+   "with_count": 0.3293,
+   "with_count_after_B": 0.2019
+  },
+  "obs_h24_48": {
+   "with_count": 0.1845,
+   "with_count_after_B": 0.0666
+  },
+  "obs_lsince": {
+   "with_count": -0.2522,
+   "with_count_after_B": -0.1132
+  },
+  "obs_nsrc48": {
+   "with_count": 0.3252,
+   "with_count_after_B": 0.1644
+  }
+ }
+}
