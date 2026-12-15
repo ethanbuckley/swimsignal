@@ -1439,6 +1439,13 @@
    "branch_exists": true,
    "date": "2026-12-11"
   },
+  "984": {
+   "n": 984,
+   "state": "open",
+   "branch": "claude/beach-winter-read",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
   "981": {
    "n": 981,
    "state": "merged",
@@ -1579,6 +1586,13 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
+  "969": {
+   "n": 969,
+   "state": "merged",
+   "branch": "claude/river-winter-days-build",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
   "970": {
    "n": 970,
    "state": "merged",
@@ -1593,31 +1607,24 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
+  "983": {
+   "n": 983,
+   "state": "merged",
+   "branch": "claude/ml-combined-v2",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "994": {
+   "n": 994,
+   "state": "open",
+   "branch": "claude/ml-combined-v2-live",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
   "985": {
    "n": 985,
    "state": "open",
    "branch": "claude/waves-ahead",
-   "branch_exists": true,
-   "date": "2026-12-15"
-  },
-  "984": {
-   "n": 984,
-   "state": "open",
-   "branch": "claude/beach-winter-read",
-   "branch_exists": true,
-   "date": "2026-12-15"
-  },
-  "969": {
-   "n": 969,
-   "state": "merged",
-   "branch": "claude/river-winter-days-build",
-   "branch_exists": true,
-   "date": "2026-12-14"
-  },
-  "983": {
-   "n": 983,
-   "state": "open",
-   "branch": "claude/ml-combined-v2",
    "branch_exists": true,
    "date": "2026-12-15"
   },
@@ -4724,7 +4731,7 @@
    "scope": "Chance of E. coli over 900 at lead 0 on ERA5-Land rain at river monitoring points, mostly not swimming spots; held out in time at points whose 2012-22 samples were read. Every scored row had more than 30 earlier samples at its place, so it says nothing about places with a short record. No bathing-water read: the bench blinds earlier outcomes.",
    "stage": "development",
    "stage_note": "Nothing on the site changed. As fitted it cannot run live: its 48-hour rain and exposure are ERA5-Land, about 5 days late, and Open-Meteo's era5_land returned no precipitation in 4 test requests. A 2027 shadow at river bathing waters needs a live version and Ethan's yes.",
-   "next": "v2-live, with 48-hour rain and exposure from production's live best_match source: statement with the rain fetch sized by 15 January 2027; fitted, frozen and a shadow logger built before 1 May 2027.",
+   "next": "Done 15 December 2026 (#994): ml-combined-v2-live, refitted on production's rain and frozen, with a 2027 shadow logger behind an off switch; see the ml-combined-v2-live entry.",
    "records": [
     {
      "doc": "docs/ML-COMBINED-V2-2026-12.md",
@@ -5523,6 +5530,40 @@
    ],
    "prs": [
     991
+   ]
+  },
+  {
+   "id": "ml-combined-v2-live",
+   "title": "ml-combined-v2-live: ml-combined-v2 refitted on production's own rain, frozen, with a 2027 shadow at river bathing waters",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "evaluation"
+   ],
+   "verdict": "No unseen rows were left for a retrospective test, so none was run: the river points' 2012-22 and 2023-26 rows and the bench's bathing-water rows have all been read. Fitted on 8,760 of those rows at 79 places with Open-Meteo best_match rain and frozen (9e343339). The 57 unscored September 2026 point rows, scored once and deciding nothing: Brier 0.160 against production's 0.270. The test is a prospective 2027 shadow, read once on or after 1 November 2027 with C1, C2 and C3 as v2.",
+   "scope": "Chance of E. coli over 900 at lead 0 at the 20 English river bathing waters in the frozen file (every river bathing water in the bench), May to September, from inputs a build holds at issue. The shadow changes nothing shown. Development evidence only until the 2027 read.",
+   "stage": "waiting",
+   "stage_note": "Built and off. Waits on Ethan's site.yml line and the DIPCAST_ML_V2_SHADOW variable before 1 May 2027; then Claude checks in the first week of May that the shadow table fills.",
+   "next": "Ethan adds the site.yml line and variable before 1 May 2027; Claude checks the table in the first week of May 2027; the read runs once on or after 1 November 2027.",
+   "records": [
+    {
+     "doc": "docs/ML-COMBINED-V2-LIVE-2026-12.md",
+     "quote": "**None large enough for a test.** Every set of river E. coli rows this project holds has been read:"
+    },
+    {
+     "doc": "docs/ML-COMBINED-V2-LIVE-2026-12.md",
+     "quote": "**No retrospective test was possible, so none was run.** v2-live is fitted, frozen and wired into the build behind a"
+    },
+    {
+     "doc": "docs/ML-COMBINED-V2-LIVE-2026-12.md",
+     "quote": "Yes: start the 2027 shadow of ml-combined-v2-live at river bathing waters, with its wet weeks from the 31 days of rain"
+    }
+   ],
+   "prs": [
+    994,
+    983
    ]
   }
  ],

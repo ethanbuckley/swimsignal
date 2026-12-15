@@ -16,7 +16,8 @@ from dipcast.ingest.flows import nearest_level_station, reading_fields
 from dipcast.ingest.live import with_data_states
 from dipcast.ingest import soil
 from dipcast.ingest.rainfall import cells_for_sites, fetch_forecast, forecast_age
-from dipcast import lake_order, lake_range, rain_usual, river_usual, shadow_combined, shadow_radar, shadow_regional
+from dipcast import (lake_order, lake_range, rain_usual, river_usual, shadow_combined, shadow_ml_v2, shadow_radar,
+                     shadow_regional)
 from dipcast.model import ecoli, live_status, own_record
 from dipcast.model.features import (
     ALL_FEATURES,
@@ -212,6 +213,7 @@ def reload_caches() -> None:
         shadow_regional.clear_cache()
         shadow_combined.clear_cache()
         shadow_radar.models.cache_clear()   # not the build's radar, which prefetch set for this build
+        shadow_ml_v2.clear_cache()
         lake_range.clear_cache()
         river_usual.clear_cache()
         rain_usual.clear_cache()
@@ -696,6 +698,18 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
                                           if np.isfinite(shown["median"][j]) else None)
                 if not ok and row["data_status"] == "ok":
                     row["data_status"] = "rain unavailable"
+            # The ml-combined-v2-live shadow (shadow_ml_v2.py, docs/ML-COMBINED-V2-LIVE-2026-12.md): today's line at
+            # a river bathing water in its frozen file, beside production's chance as issued. Logs only; off unless
+            # DIPCAST_ML_V2_SHADOW=1.
+            if log_to_store and pin.mode == "river" and shadow_ml_v2.enabled():
+                try:
+                    j0 = days.get_loc(now.floor("D"))
+                    shown_p = next((r.get("p_ecoli_gt900") for r in day_rows
+                                    if r["date"] == days[j0].date().isoformat()), None)
+                    shadow_ml_v2.log_today(now, lat, lon, X.iloc[j0], hourly, len(ov), float(p_ec[j0]), shown_p,
+                                           version)
+                except Exception as e:  # noqa: BLE001 - a shadow must never fail a forecast
+                    log.warning("ml-combined-v2-live shadow log failed: %s", e)
             out["assumptions"]["ecoli_model"] = ecoli_provenance(em, soil_state)
             if shown is not None:
                 out["ecoli_range_scope"] = {"rule": lake_range.RULE, "basis": shown["basis"], "bw_id": shown["bw_id"]}

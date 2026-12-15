@@ -1,0 +1,22 @@
+{
+ "river_unseen": {
+  "samples.parquet": "95ca8c9f5e371ff0dd99defaa542a2a1a869b75910fa7900f4293054669cae9b"
+ },
+ "bench": {
+  "seen": "417648aa938c7bb74e8eb85e8128a4227499a24474330f704f05ca14e3a91e13",
+  "heldout": "b3a30b5e0685251e8bf6cbf3a7d3bff6a37b0c56d820ff9a82c817da990c67ad"
+ },
+ "ecoli_model": "7daf7c8e407a82ba1344ab1b925092953791c138d690d5dc18093221d49ca09c",
+ "main_data_raw": {
+  "sha256": "9ef7d6f0029ba428942899b80841681135878b16834d29309ea995f8718d3914",
+  "files": 14518
+ },
+ "main_data_processed": {
+  "sha256": "e62cd6ec808569a59e4aab1860bc338af13098d798dfdedef0b74aa55df72661",
+  "files": 97
+ },
+ "main_data_cache": {
+  "sha256": "80191f877f80af5d20db6a609d986aab6d10e62a3cc9d4da20ed83e4308947f5",
+  "files": 11970
+ }
+}
