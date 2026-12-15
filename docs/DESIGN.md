@@ -8472,3 +8472,66 @@ open-data organisation, which the build already reads for the list. Audit: `docs
   365 days, one dated line names the place and distance, says blooms come and go and many are never reported, gives
   the Public Health Agency's advice (do not swim where there is a bloom, avoid contact), and links the confirmed
   locations map and the advice. No line where nothing was confirmed: never "no algae".
+
+## Your places first: a morning briefing (15 December 2026)
+
+Ethan, 15 December 2026, in his plan for the product ("SwimSignal: where I would take it next", items 6.1 and 9): a
+regular swimmer should "open the app, see their own locations, understand what's changed and close it again within 15
+seconds", with clear labels where a forecast is unavailable or unvalidated in winter, and the source observation time
+shown apart from SwimSignal's update time. **New.** It turns round one part of the redesign's home page: with places
+saved, the page no longer opens on "Where do you swim?". The earlier app's "Today: the home page" (11 November 2026)
+had opened on the saved spots in the same way; the redesign had not carried it.
+
+**When.** The home page, with at least one saved place, today's view, and no search or area (`briefShown` in
+`app.js`). A day picked on the strip, a search being typed, an area, Map, Plan and Saved are as before. A first visit
+with nothing saved is as before.
+
+**Order.** The title "Your places today", then one line: the date, "SwimSignal updated 07:30, 30 min ago", and "Each
+reading below has its own time." Then a card for each saved place, in the order saved, up to six, with a link to Saved
+for the rest. Then the one "forecast, not a water test" line, and the RNLI's cold-water line once (not on each card)
+when any card's water is under 15 °C. Then "Find another place" (the old opening as an h2: its lede, the search, Places
+near me), the day strip and the areas. The "Your places" rows are not drawn under the cards on today's view, since they
+would repeat them; on another day picked they come back.
+
+**A card** (`model.js`, `briefing`), every part from what the place's page already says:
+- The name and its water and area. Official advice or a notice first, as everywhere.
+- The answer's headline and its first reason (`answer`), so the card and the place's page cannot disagree. Live status
+  unknown leads, as on the page.
+- Today, tomorrow and the day after, each with its short level word and mark (`dayTabs`). Not at a place with no daily
+  forecast.
+- Up to four readings, each a figure, one sentence and its own time: **Overflows upstream** ("None spilling" only when every
+  monitor upstream reports; "No spills indicated by reporting monitors" when only some do; N spilling; or "Live status
+  unavailable" when none do; then the count, "7 of 10 monitors reporting", and how many could be spilling unseen. Ethan's
+  review, 15 December 2026: a swimmer who glances at the headline must not read "None spilling" under partial coverage; spills that ended in the last 48 hours; "Feeds updated 07:17", the
+  companies' own times, a range where they differ by over 15 minutes, else the build's poll time); **River level**
+  (the page's words and its rising or falling, "Reading 07:15"; a stale gauge says "No current reading" with its last
+  time); **Water** (the page's own estimate and its sentence; an estimate is labelled "Estimate, not a reading");
+  **Rain** (the 2 days to midday, "Rain forecast issued 06:24").
+- What changed since an earlier day (below).
+- What it cannot say, in view and never folded: "No E. coli estimate in December: it is tested only for May to
+  September ... so it does not set this level" on any day out of season at a place with a daily forecast; "No daily
+  sewage spill forecast here" at a place with none; "Forecast unavailable here in this update" where the forecast failed.
+  No percentage is shown (20 October 2026 rule kept).
+
+**What changed since an earlier day** (`briefNote`, `briefSince`). The comparison is with this browser's own note, not
+with yesterday's forecast in general: the published `since-last.json` holds only the previous issue, about 30 minutes
+earlier, and no file holds yesterday's. So each saved place keeps at most two notes under `dipcast.morning`: today's
+(replaced at each look) and the latest from an earlier day, which today is compared with. Its heading says when that
+was ("Since you looked yesterday at 07:40", "on Saturday at ..."), so a three-day gap is never called yesterday.
+Compared: today's level in the forecast seen then and now, the overflows reported spilling (only where both counts are
+known), the river level at the same gauge (0.05 m or more), the water estimate (1 °C or more), the rating, and the
+official notice (one gone is "not an all-clear"). With nothing changed it names what was compared. A first look says
+"Nothing to compare with yet. From tomorrow this card says what changed since today." It never says why a level moved.
+The notes are read once when the page opens, so the lines stay for the visit. Removing a place removes its notes.
+The privacy notice says what is kept.
+
+**Not done:** a randomised comparison against the old home page (Ethan's proposed test: repeat visits without more
+misunderstanding) needs a way to assign and count visitors that the page view counter does not have. The live
+`since-last.json` comparison and the `since.js` "since you last looked" lines on Saved are unchanged.
+
+**Checked:** headless Chromium on the smoke fixture (the forecast of 5 November 2026, three places: a raised river, a
+low river with partial live status, an isolated lake), at 390 x 844 and 1,440 x 900: a first look, and a second look
+with the kept notes moved back a day and edited by hand (Henley's level, overflow count, gauge and water) to show the
+changed state. The node tests (`tests/site_morning_brief.test.cjs`) and `tests/browser_smoke.mjs`. **Not checked:** a
+December forecast (no December fixture is in the repository, so the screenshots say November), Safari, a screen reader,
+the built site.
