@@ -216,6 +216,50 @@ What changes above:
 - 29 systems is fewer clusters than the whole set, so the v2-live half's intervals are wider than the whole set's
   would have been.
 
-## Result
+## Result, 15 December 2026: C1 and C2 pass, C3 fails
 
-Not yet run.
+Read once at 11:34 UTC on commit `b6ffa362`, the v2-live half only (`docs/ml-combined/v2-live-unseen/result.json`,
+`reads.jsonl`). Built rows: 2,597 at 101 points in 29 river systems (83 system-seasons); 29 rows dropped for an
+incomplete rain window, none for anything else. 52.1% of results were over 900.
+
+| | v2-live | Production | v2-live minus production (95% interval) | |
+|---|---|---|---|---|
+| C1, Brier | 0.186 | 0.354 | −0.167 (−0.211 to −0.125) | **passes** |
+| C2, level matched | 0.184 | 0.271 | −0.087 (−0.118 to −0.063) | **passes** |
+| C3, order within a point (62 points) | 0.351 | 0.364 | −0.013 (−0.062 to +0.009) | **fails** |
+
+Mean chance: v2-live 47.6%, production 20.4%, against 52.1% over 900.
+
+**By the map: v2-live is better at unseen monitoring points beyond the average level. Nothing a swimmer sees
+changes. The 2027 shadow decides for bathing waters in November 2027.**
+
+What is established: at 101 river monitoring points no model here had seen, v2-live's gain over production holds,
+and part of it survives matching both models to the true average level. That is v2's C1 and C2 result again, now
+for the version that can run live and on places it never saw. Its order within a place is no better than
+production's (the point estimate is slightly below).
+
+Reported, deciding nothing (Brier difference / level-matched difference):
+
+- **By years:** 2012-22, −0.153 / −0.074 (561 rows); 2023-26, −0.171 / −0.090 (2,036 rows).
+- **By system:** a system with no seen place, −0.187 / −0.101 (1,756 rows, 76 points); one shared with a seen place,
+  −0.126 / −0.055 (841 rows, 25 points). The gain is not carried by systems the fit saw.
+- **By earlier results at the point:** none, −0.037 / −0.029 (107 rows); 1 to 9, −0.114 / −0.062 (668); 10 to 29,
+  −0.156 / −0.081 (1,088); 30 or more, −0.251 / −0.114 (734). Inferred, not tested: the gain beyond the average
+  level grows with the point's own record, so it comes mostly from knowing which places run high, as v2's diagnosis
+  found.
+- **By region:** better in six of seven. In the North West v2-live was worse (+0.046 Brier; 75 rows at 7 points,
+  14.7% over, where v2-live's mean chance was 42%): it read places with few results over 900 too high. Few rows.
+- **Swimming places:** none in this half (amendment 1).
+- Within-point order by years: v2-live 0.334 and 0.336, production 0.367 and 0.348.
+
+What it means:
+
+- **For the site: nothing changes.** The gain is level and place, at monitoring points, where production reads far
+  too low. Whether v2-live's level is right at bathing waters is what the shadow measures; this read cannot say.
+- **For v3:** neither model orders days within a place better than about 0.35, and v2-live adds nothing there. That
+  is the part a v3 would aim at. The held-back half (2,545 rows at 125 points in 44 systems, 59 points with 15 or
+  more rows, the six swimming places among them) is unread and is that test, if Ethan chooses it.
+- **The 2027 shadow** is unchanged.
+
+Isolation: `fingerprint_before.json` (taken before placement) and `fingerprint_after.json` are identical. The scratch
+state folder is empty. Nothing was written to the main checkout.
