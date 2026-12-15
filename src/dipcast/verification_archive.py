@@ -39,6 +39,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import threading
 from dataclasses import dataclass
 from datetime import date
@@ -71,8 +72,14 @@ COLUMNS = (
     ("model_version", "VARCHAR"), ("prediction", "DOUBLE"), ("interval_low", "DOUBLE"), ("interval_high", "DOUBLE"),
     ("category", "VARCHAR"), ("inputs", "VARCHAR"), ("inputs_detail", "VARCHAR"), ("baseline_name", "VARCHAR"),
     ("baseline_prediction", "DOUBLE"), ("evidence_status", "VARCHAR"), ("seal_id", "VARCHAR"), ("source", "VARCHAR"),
-    ("archived_at", "TIMESTAMPTZ"),
+    ("archived_at", "TIMESTAMPTZ"), ("archive_lag_h", "DOUBLE"),
 )
+# A record copied more than this after its issue was backfilled from the log. Every field the source logged is issue
+# time; but whether the page showed it depended on switches and display rules nobody logged, so for those forecasts a
+# backfilled record's evidence status says "not logged" rather than read today's switches back into the past.
+LIVE_COPY_H = 6.0
+DISPLAY_DEPENDENT = {("ecoli_gt900", "forecast_points"), ("river_level", "shadow_river_level_ahead_v1")}
+NOT_LOGGED_STATUS = "not logged: copied after issue, display state unknown"
 NAMES = tuple(c for c, _ in COLUMNS)
 OBS_COLUMNS = (("record_id", "VARCHAR"), ("observed_at", "TIMESTAMPTZ"), ("observation", "DOUBLE"),
                ("obs_source", "VARCHAR"), ("rule", "VARCHAR"), ("joined_at", "TIMESTAMPTZ"))
@@ -243,6 +250,11 @@ def finish(df: pd.DataFrame, seals: list[Seal], now) -> pd.DataFrame:
     df["record_id"] = record_ids(df)
     df["seal_id"] = seal_ids(df, seals)
     df["archived_at"] = pd.Timestamp(now).tz_convert("UTC")
+    df["archive_lag_h"] = ((df["archived_at"] - df["issued_at"]).dt.total_seconds() / 3600).round(2)
+    late = df["archive_lag_h"] > LIVE_COPY_H
+    dep = pd.Series([(f, s) in DISPLAY_DEPENDENT for f, s in zip(df["forecast"], df.get("source", pd.Series(None, index=df.index)))],
+                    index=df.index, dtype=bool)
+    df.loc[late & dep, "evidence_status"] = NOT_LOGGED_STATUS
     return df.reindex(columns=NAMES)
 
 
@@ -267,13 +279,23 @@ def _point_locations(pts: pd.DataFrame) -> pd.Series:
     return out.fillna("pt:" + key)
 
 
-def _base_rates() -> dict:
+def ecoli_base_rates() -> dict:
+    """{E. coli model stamp: base rate by water type}: the committed table of past models (forecasts.v1.json,
+    ecoli_gt900.baseline_by_stamp, each worked out from the model files in git), and the model in the checkout under its
+    own stamp. A record stamped with none of these, or with no stamp (before 28 Sep 2026), gets no baseline: a base
+    rate read from today's file would not be what the forecast had."""
+    out = {k: v for k, v in _meta()["ecoli_gt900"].get("baseline_by_stamp", {}).items() if not k.startswith("_")}
     try:
-        from dipcast.model.ecoli import load
-        em = load()
-        return dict((em.meta.get("base_rate_by_type") if em else None) or {})
-    except Exception:  # noqa: BLE001
-        return {}
+        from dipcast.model import ecoli
+        from dipcast.model.forecast import model_version
+        k = re.search(r"ecoli=([0-9a-f]{8})", model_version())
+        em = ecoli.load()
+        rate = (em.meta.get("base_rate_by_type") if em else None) or {}
+        if k and rate:
+            out.setdefault(k.group(1), rate)
+    except Exception as e:  # noqa: BLE001 - the committed table stands alone
+        log.info("verification archive: current E. coli stamp not read: %s", e)
+    return out
 
 
 def from_forecast_points(df: pd.DataFrame) -> pd.DataFrame:
@@ -298,14 +320,20 @@ def from_forecast_points(df: pd.DataFrame) -> pd.DataFrame:
                      inputs_detail="forecast_points logs no data status for the risk",
                      baseline_name="persistence: risk right now at issue", baseline_prediction=df["now_risk"],
                      evidence_status="production", source="forecast_points")
-    base = _base_rates()
     ec = df[df["p_ecoli"].notna() | df["rain_48h"].notna()]
+    stamp = ec["version"].astype(str).str.extract(r"ecoli=([0-9a-f]{8})", expand=False)
+    rates = ecoli_base_rates()
+    base = [rates.get(k, {}).get(m, np.nan) if isinstance(k, str) else np.nan for k, m in zip(stamp, ec["mode"])]
+    # The page's rule since 8 Dec 2026 (levels.js, ecoliUntested): the river figure counts in the level May to
+    # September and stays out of the main view October to April. Lakes never show it.
+    season = pd.to_datetime(ec["target_day"]).dt.month.between(5, 9)
     ecoli = ec.assign(forecast="ecoli_gt900", prediction=ec["p_ecoli"],
                       inputs=np.where(ec["p_ecoli"].isna(), "missing", np.where(ec["rain_48h"].isna(), "partial", "complete")),
                       inputs_detail="rain in the 48 hours to the sampling hour",
-                      baseline_name="climatology: the model's base rate for the water type",
-                      baseline_prediction=ec["mode"].map(base).astype(float),
-                      evidence_status=np.where(ec["mode"] == "river", "production", "computed"), source="forecast_points")
+                      baseline_name="climatology: the base rate in the E. coli model the forecast was stamped with",
+                      baseline_prediction=base,
+                      evidence_status=np.where((ec["mode"] == "river") & season, "production", "computed"),
+                      source="forecast_points")
     return pd.concat([risk, ecoli], ignore_index=True)
 
 
@@ -706,9 +734,9 @@ def report(now, archive_db: Path | None = None, seals: list[Seal] | None = None,
         if len(c):
             entry["sealed"] = {k: int(v) for k, v in c[c["seal"].notna()].groupby("seal")["n"].sum().items()}
             entry["inputs"] = {k: int(v) for k, v in c.groupby("inputs")["n"].sum().items()}
-            known = c[c["inputs"] != "not logged"]
-            entry["missing_input_share"] = (round(float(known.loc[known["inputs"] != "complete", "n"].sum()
-                                                        / known["n"].sum()), 4) if len(known) else None)
+            # Missing, partial or fallback, over every record; "not logged" is unknown, counted in neither part.
+            bad = c["inputs"].isin(["missing", "partial", "fallback"])
+            entry["missing_input_share"] = round(float(c.loc[bad, "n"].sum() / c["n"].sum()), 4)
             entry["evidence_status"] = {k: int(v) for k, v in c.groupby("evidence_status")["n"].sum().items()}
         g = obs[obs["forecast"] == f] if len(obs) else obs
         if len(g) and m["kind"] != "index":

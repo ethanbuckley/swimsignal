@@ -5684,7 +5684,7 @@
    "topics": [
     "evaluation"
    ],
-   "verdict": "Built, not a test. On a copy of the state release of 15 Dec 2026 it held 1,180,269 records (spot spill risk, E. coli chance, lake range, water temperature, sea temperature) in 67 MB; 13,857 records fell in the lake winter seal and were not paired with any sample.",
+   "verdict": "Built, not a test. On a copy of the state release of 15 Dec 2026 it held 1,180,269 records (spot spill risk, E. coli chance, lake range, water temperature, sea temperature) in 74 MB; 13,857 records fell in the lake winter seal and were not paired with any sample.",
    "scope": "Every forecast the build logs in forecast_points, water_temp_days_v1, shadow_river_level_ahead_v1, shadow_lake_range_v1 and shadow_ml_v2_live, plus every day of the daily Copernicus sea temperature and wave files and the EA's pollution risk forecasts, which no provider keeps. Development monitoring only.",
    "stage": "development",
    "stage_note": "Runs at every build; nothing reaches the site. Five seals keep preregistered outcomes out of its development report. The spill feed delay log records how late each company's feed reports a spill starting or stopping.",

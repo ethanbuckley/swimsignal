@@ -35,6 +35,7 @@ or a poll. `site.yml` now also uploads the two archive files to the `state` rele
 | `baseline_name`, `baseline_prediction` | The simple reference the forecast should beat, where one was logged |
 | `evidence_status` | production (shown), computed (not shown), shadow, prospective, or external (the EA's own forecast) |
 | `seal_id` | The seal covering the record when it was archived. Seals are re-read on every run, so a seal added later also covers older records |
+| `archive_lag_h` | Hours from issue to copying: over 6 means the record was backfilled from the log |
 
 Observations are a separate table, keyed by record and observation time, with their source and pairing rule.
 
@@ -102,8 +103,32 @@ On a copy of the `state` release taken 15 December 2026 17:34 UTC, in a scratch 
   2,208 sea temperature. `shadow_river_level_ahead_v1` and `shadow_ml_v2_live` had no table in that copy yet.
 - 13,857 records fall in `lake-winter-2026-27` and were not paired. 160 unsealed E. coli records were paired with
   samples. No result was looked at for this record.
-- Archive file 67 MB for those records. A cold archive took three runs of up to 200,000 source rows each (27 s in all);
+- Archive file 74 MB for those records. A cold archive took three runs of up to 200,000 source rows each (31 s in all);
   a run with nothing new took about 3 s.
+
+## Are backfilled records what was known at issue time? (checked 15 December, on Ethan's ask)
+
+The first run copies the logs' history, back to 12 September 2026. Every value a source logged was written by the build
+at issue time, so it is copied as it is. Three things in a record are not from the log, and each was checked:
+
+- **Issue times.** `forecast.forecast_point` stamps rows with the wall clock when it runs, and only the site build
+  logs (`log_to_store`). On the state copy, every forecast minute since build runs were logged (4 Oct, 1,645 minutes)
+  lies within 3 hours of a logged build; every row's lead equals its target day minus its UK issue day
+  (forecast_points 549,580 rows, water_temp_days_v1 32,145, shadow_lake_range_v1 60,000: no mismatch); no record has a
+  valid day before its issue day.
+- **The E. coli baseline.** The first version read the base rate from today's model file. That file changed: lake
+  0.0199 on 15 Sep, 0.025 from 16 Sep, 0.0269 from 17 Oct. Fixed: the baseline now comes from the model the row was
+  stamped with (`ecoli_gt900.baseline_by_stamp`, worked out by hashing every committed version of the two model files
+  as `forecast.model_version` does). Rows stamped `55b5d280` get lake 0.025. The 34,314 E. coli rows from before stamps
+  began (28 Sep) get no baseline.
+- **Whether the page showed it.** For the E. coli chance and river level ahead, that depended on switches and display
+  rules nobody logged, so the first version would have read today's rules into the past. Fixed: every record carries
+  `archive_lag_h`, and a record of those two forecasts copied more than 6 hours after issue says "not logged: copied
+  after issue, display state unknown". On the state copy that is all 536,336 backfilled E. coli records.
+
+Not from issue time, on purpose: the location id (today's spot and bathing-water lists, used only to name the place)
+and the seals (re-read every run so that a new seal also covers old records). Sea temperature, wave and EA records are
+never backfilled: only a file the build holds now is archived.
 
 ## Not done, and next
 

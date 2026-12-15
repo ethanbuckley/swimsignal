@@ -257,3 +257,24 @@ def test_a_carried_row_keeps_its_last_status_so_a_running_spill_is_not_new():
 
 def test_the_delay_log_never_raises():
     assert sfd.log_poll(pd.DataFrame({"x": [1]}), pd.DataFrame({"y": [1]}))["state"] == "error"
+
+
+def test_backfilled_records_keep_issue_time_values_and_do_not_guess_display_state(tmp_path):
+    """Rows copied long after issue keep every logged field; the E. coli baseline comes from the model the row was
+    stamped with, and whether the page showed it is marked not logged rather than read from today's rules."""
+    old, new = "spill=x;cal=y;ecoli=55b5d280;code=0", "spill=x;cal=y;ecoli=f70c7723;code=0"
+    df = pd.DataFrame({"issued_at": pd.to_datetime(["2026-10-01T07:00:00Z", "2026-12-15T08:30:00Z", "2026-09-20T07:00:00Z"]),
+                       "lat": 54.37816, "lon": -2.9225, "mode": "lake", "target_day": ["2026-10-01", "2026-12-15", "2026-09-20"],
+                       "lead": 0, "risk": 0.1, "now_risk": 0.1, "p_ecoli": 0.02, "rain_48h": 3.0,
+                       "version": [old, new, None], "risk_members": None})
+    recs = va.finish(va.from_forecast_points(df), va.load_seals(), NOW)
+    ec = recs[recs["forecast"] == "ecoli_gt900"].set_index("issue_day")
+    from datetime import date
+    assert ec.loc[date(2026, 10, 1), "baseline_prediction"] == 0.025       # the model in force then, not today's 0.0269
+    assert ec.loc[date(2026, 12, 15), "baseline_prediction"] == 0.0269
+    assert np.isnan(ec.loc[date(2026, 9, 20), "baseline_prediction"])       # unstamped: unknown, so none
+    assert ec.loc[date(2026, 10, 1), "evidence_status"] == va.NOT_LOGGED_STATUS
+    assert ec.loc[date(2026, 12, 15), "evidence_status"] == "computed"      # copied within hours: a lake, never shown
+    assert ec.loc[date(2026, 10, 1), "archive_lag_h"] > va.LIVE_COPY_H
+    risk = recs[recs["forecast"] == "river_sewage_risk"]
+    assert (risk["evidence_status"] == "production").all()                  # the headline level, shown throughout
