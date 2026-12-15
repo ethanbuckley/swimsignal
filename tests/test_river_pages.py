@@ -287,3 +287,13 @@ def test_every_place_link_on_the_drawings_has_a_tap_sized_hit_area():
         assert all(float(h) >= 32 and float(y) + float(h) <= H for y, h in hits), (hits, H)
     assert ".rl .hit, .fa .hit { fill:none; pointer-events:all; }" in rp.RIVER_CSS
 
+
+def test_day_words_keep_risk_and_fit_their_cells_under_360_px():
+    # At 320 px five columns were 50 px and "Moderate" is 57 px at 13 px, so "Moderate risk" ran into the next day.
+    # Under 360 px the days go in rows of three; the word itself is never shortened.
+    css = rp.RIVER_CSS
+    m = re.search(r"@media \(max-width: (\d+)px\) \{ \.days \{ grid-template-columns:repeat\((\d), minmax\(0, 1fr\)\);", css)
+    assert m and int(m[1]) >= 359 and int(m[2]) == 3
+    html = rp.page(stem(length_km=122.0, into="River Ouse", end_kind="meets"), [], [], _tap_places(), [], NOW, set())
+    assert "Moderate risk</span>" in html
+    assert ">Moderate</span>" not in html

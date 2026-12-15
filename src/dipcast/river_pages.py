@@ -1084,6 +1084,9 @@ details.more summary { cursor:pointer; color:var(--brand); font-weight:600; padd
 .days { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; margin-top:8px; max-width:560px; }
 .d { display:flex; flex-direction:column; gap:3px; } .dn { font-size:13px; color:var(--muted); } .bar { height:6px; border-radius:3px; }
 .dw { font-size:13px; font-weight:600; }
+/* Under 360 px five columns are narrower than "Moderate" or "upstream" (57 px at 13 px), so the word ran out of its
+   cell. There the days go in rows of three: the words stay whole and keep "risk". */
+@media (max-width: 359px) { .days { grid-template-columns:repeat(3, minmax(0, 1fr)); row-gap:8px; } }
 """
 
 
