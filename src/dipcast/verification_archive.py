@@ -103,38 +103,81 @@ class Seal:
     record: str
 
 
+class SealsUnresolved(ValueError):
+    """The seals cannot be resolved to the places they protect. Nothing may be paired or scored until they can."""
+
+
+BW_FILE = "bathing_waters_inland.json"
+GROUP_KINDS = {"inland-river-bathing-waters": ("river",), "inland-lake-bathing-waters": ("lake",),
+               "inland-bathing-waters": ("river", "lake")}
+
+
 def _bathing_waters() -> list[dict]:
-    p = config.RAW / "bathing_waters_inland.json"
+    """The inland bathing waters, for naming a record's place only: an unreadable file leaves spot ids, never a seal
+    decision (seal_groups reads the file strictly)."""
     try:
-        return json.loads(p.read_text())
+        return json.loads((config.RAW / BW_FILE).read_text())
     except (OSError, ValueError):
         return []
 
 
-def _groups() -> dict[str, frozenset]:
-    bws = _bathing_waters()
-    return {"inland-river-bathing-waters": frozenset(b["id"] for b in bws if b.get("kind") == "river"),
-            "inland-lake-bathing-waters": frozenset(b["id"] for b in bws if b.get("kind") == "lake"),
-            "inland-bathing-waters": frozenset(b["id"] for b in bws)}
+def seal_groups(path: Path | None = None) -> tuple[dict[str, frozenset], frozenset]:
+    """({group: ids}, every id) from the bathing-water file, or SealsUnresolved. Fails closed: a missing or unreadable
+    file, a record without a string id and a kind of river or lake, or a group that comes out empty would otherwise
+    shrink a seal to nothing, and its protected outcomes would be paired and scored (found in review, 15 Dec 2026)."""
+    p = Path(path) if path else config.RAW / BW_FILE
+    try:
+        doc = json.loads(p.read_text())
+    except (OSError, ValueError) as e:
+        raise SealsUnresolved(f"{p.name} unreadable: {e}") from e
+    if not isinstance(doc, list) or not doc:
+        raise SealsUnresolved(f"{p.name}: not a non-empty list")
+    bad = [b for b in doc if not (isinstance(b, dict) and isinstance(b.get("id"), str) and b["id"]
+                                  and b.get("kind") in ("river", "lake"))]
+    if bad:
+        raise SealsUnresolved(f"{p.name}: {len(bad)} record(s) without an id and a kind of river or lake")
+    groups = {g: frozenset(b["id"] for b in doc if b["kind"] in kinds) for g, kinds in GROUP_KINDS.items()}
+    empty = [g for g, ids in groups.items() if not ids]
+    if empty:
+        raise SealsUnresolved(f"{p.name}: group(s) {', '.join(empty)} came out empty")
+    return groups, frozenset(b["id"] for b in doc)
 
 
-def load_seals(path: Path = SEALS_PATH) -> list[Seal]:
-    """The seals in force. A seal that cannot be read is an error: running without it could open an outcome."""
-    doc = json.loads(Path(path).read_text())
-    groups = _groups()
+def load_seals(path: Path = SEALS_PATH, waters: Path | None = None) -> list[Seal]:
+    """The seals in force, each resolved to the places it protects, or SealsUnresolved. A location is "*", a group
+    in GROUP_KINDS, or a bathing water id in the file: an unknown name is an error, never a literal id that matches
+    nothing."""
+    try:
+        doc = json.loads(Path(path).read_text())
+        entries = doc["seals"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise SealsUnresolved(f"seals file unreadable: {e}") from e
+    groups, known = seal_groups(waters)
     out = []
-    for s in doc["seals"]:
-        locs: set = set()
-        for loc in s["locations"]:
-            if loc == "*":
-                locs = {"*"}
-                break
-            locs |= groups.get(loc, {loc})
-        if s["mode"] not in ("external", "archive"):
-            raise ValueError(f"seal {s['id']}: unknown mode {s['mode']!r}")
-        out.append(Seal(s["id"], frozenset(s["forecasts"]), frozenset(locs), date.fromisoformat(s["valid_from"]),
-                        date.fromisoformat(s["valid_to"]), date.fromisoformat(s["read_on_or_after"]), s["mode"],
-                        s["record"]))
+    for s in entries:
+        try:
+            locs: set = set()
+            for loc in s["locations"]:
+                if loc == "*":
+                    locs = {"*"}
+                    break
+                if loc in groups:
+                    locs |= groups[loc]
+                elif loc in known:
+                    locs.add(loc)
+                else:
+                    raise SealsUnresolved(f"seal {s['id']}: location {loc!r} is no group or known bathing water")
+            if not locs or not s["forecasts"]:
+                raise SealsUnresolved(f"seal {s['id']}: covers no place or no forecast")
+            if s["mode"] not in ("external", "archive"):
+                raise SealsUnresolved(f"seal {s['id']}: unknown mode {s['mode']!r}")
+            out.append(Seal(s["id"], frozenset(s["forecasts"]), frozenset(locs), date.fromisoformat(s["valid_from"]),
+                            date.fromisoformat(s["valid_to"]), date.fromisoformat(s["read_on_or_after"]), s["mode"],
+                            s["record"]))
+        except SealsUnresolved:
+            raise
+        except (KeyError, TypeError, ValueError) as e:
+            raise SealsUnresolved(f"seal {s.get('id') if isinstance(s, dict) else s!r}: malformed: {e}") from e
     return out
 
 
@@ -617,6 +660,8 @@ def join_observations(now, archive_db: Path | None = None, sealed_db: Path | Non
                       seals: list[Seal] | None = None, samples: pd.DataFrame | None = None) -> dict:
     """Join what verifies each record, keeping sealed outcomes out of the development store. Returns counts."""
     seals = load_seals() if seals is None else seals
+    if not seals:   # an empty list would pair and score everything: fail closed
+        raise SealsUnresolved("no seals given: pairing and scoring need them")
     by_id = {s.id: s for s in seals}
     if samples is None:
         p = config.state_read("ecoli_samples.parquet")
@@ -708,6 +753,8 @@ def report(now, archive_db: Path | None = None, seals: list[Seal] | None = None,
            spill_delays: dict | None = None) -> dict:
     """The development report: unsealed records only, with what is sealed counted beside them."""
     seals = load_seals() if seals is None else seals
+    if not seals:   # an empty list would pair and score everything: fail closed
+        raise SealsUnresolved("no seals given: pairing and scoring need them")
     meta = _meta()
     con = _conn(archive_db)
     try:
@@ -787,22 +834,33 @@ def sealed_read(seal_id: str, now, sealed_db: Path | None = None, ledger: Path |
 # ---------------------------------------------------------------- the build's call
 
 def run(now, coastal_sites=None) -> dict:
-    """Archive, capture, join and report, once a build. Never raises: the build's health gets what happened."""
+    """Archive, capture, join and report, once a build. Never raises: the build's health gets what happened.
+
+    When the seals cannot be resolved (SealsUnresolved), forecasts are still collected, since collecting opens no
+    outcome, but nothing is paired with an observation and no report is written until they can be: a record's seal is
+    worked out again at pairing and scoring time, so records collected meanwhile are covered once the seals resolve."""
     out: dict = {}
     try:
-        seals = load_seals()
-    except Exception as e:  # noqa: BLE001 - without seals nothing is joined or reported
-        log.warning("verification archive: seals unreadable, nothing done: %s", e)
-        return {"state": "error", "error": f"seals: {e}"}
-    for name, step in (("archived", lambda: archive_tables(now, seals=seals)),
-                       ("prospective", lambda: capture_files(now, seals=seals, coastal_sites=coastal_sites)),
-                       ("joined", lambda: join_observations(now, seals=seals))):
+        seals, sealed_ok = load_seals(), True
+    except Exception as e:  # noqa: BLE001 - fail closed: collect, but neither pair nor score
+        log.warning("verification archive: seals unresolved, pairing and scoring off: %s", e)
+        seals, sealed_ok = [], False
+        out["seals"] = {"state": "unresolved", "error": str(e) or type(e).__name__,
+                        "effect": "forecasts collected; no observation paired and no report written"}
+    steps = [("archived", lambda: archive_tables(now, seals=seals)),
+             ("prospective", lambda: capture_files(now, seals=seals, coastal_sites=coastal_sites))]
+    if sealed_ok:
+        steps.append(("joined", lambda: join_observations(now, seals=seals)))
+    for name, step in steps:
         try:
             with _LOCK:
                 out[name] = step()
         except Exception as e:  # noqa: BLE001
             log.warning("verification archive: %s failed: %s", name, e)
             out[name] = {"error": str(e) or type(e).__name__}
+    if not sealed_ok:
+        out["state"] = "seals unresolved"
+        return out
     try:
         from dipcast import spill_feed_delay
         delays = spill_feed_delay.summary()

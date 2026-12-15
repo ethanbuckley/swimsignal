@@ -278,3 +278,68 @@ def test_backfilled_records_keep_issue_time_values_and_do_not_guess_display_stat
     assert ec.loc[date(2026, 10, 1), "archive_lag_h"] > va.LIVE_COPY_H
     risk = recs[recs["forecast"] == "river_sewage_risk"]
     assert (risk["evidence_status"] == "production").all()                  # the headline level, shown throughout
+
+
+# ---------------------------------------------------------------- seals fail closed (review of 15 Dec 2026)
+
+def _waters(tmp_path, content):
+    p = tmp_path / "bw.json"
+    p.write_text(content if isinstance(content, str) else json.dumps(content))
+    return p
+
+
+@pytest.mark.parametrize("content", [
+    None,                                                                    # missing
+    "{not json",                                                             # unreadable
+    [],                                                                      # empty list
+    {"id": "x"},                                                             # not a list
+    [{"id": "uke1", "kind": "river"}, {"name": "no id", "kind": "lake"}],     # a record without an id
+    [{"id": "uke1", "kind": "river"}, {"id": "ukd1", "kind": "reservoir"}],   # an unknown kind
+    [{"id": "uke1", "kind": "river"}],                                       # the lake group comes out empty
+])
+def test_seals_fail_closed_on_missing_malformed_or_empty_metadata(tmp_path, content):
+    p = tmp_path / "absent.json" if content is None else _waters(tmp_path, content)
+    with pytest.raises(va.SealsUnresolved):
+        va.load_seals(waters=p)
+
+
+def test_normal_metadata_protects_every_group_member():
+    seals = {s.id: s for s in va.load_seals()}
+    bws = json.loads((va.config.RAW / va.BW_FILE).read_text())
+    lakes = {b["id"] for b in bws if b["kind"] == "lake"}
+    rivers = {b["id"] for b in bws if b["kind"] == "river"}
+    assert len(lakes) == 18 and len(rivers) == 20
+    s = va.load_seals()
+    assert all(va.seal_of("lake_ecoli_range", x, "2027-07-01", s).id == "lake-range-2027" for x in lakes)
+    assert all(va.seal_of("ecoli_gt900_ml_v2_live", x, "2027-07-01", s).id == "ml-v2-live-2027" for x in rivers)
+    assert seals["ml-v2-live-2027"].locations == rivers
+
+
+def test_an_unknown_location_name_in_a_seal_is_an_error_not_a_literal_id(tmp_path):
+    doc = json.loads(va.SEALS_PATH.read_text())
+    doc["seals"][1]["locations"] = ["inland-lake-bathing-water"]   # a typo of the group's name
+    p = tmp_path / "seals.json"
+    p.write_text(json.dumps(doc))
+    with pytest.raises(va.SealsUnresolved, match="no group or known bathing water"):
+        va.load_seals(p)
+
+
+def test_pairing_and_scoring_refuse_to_run_without_seals(tmp_path):
+    with pytest.raises(va.SealsUnresolved):
+        va.join_observations(NOW, tmp_path / "a.duckdb", tmp_path / "s.duckdb", [], pd.DataFrame())
+    with pytest.raises(va.SealsUnresolved):
+        va.report(NOW, tmp_path / "a.duckdb", [], tmp_path / "r.json")
+
+
+def test_unresolved_seals_keep_collecting_but_pair_and_score_nothing(tmp_path, monkeypatch):
+    monkeypatch.setattr(va.config, "STATE", tmp_path)
+    monkeypatch.setattr(va.config, "DUCKDB_PATH", tmp_path / "dipcast.duckdb")
+    monkeypatch.setattr(va.config, "RAW", tmp_path / "raw")          # no bathing-water file there
+    sea = {"fetched_at": "2026-12-15T05:10:00+00:00", "sites": {"ukc1": {"2026-12-15": 9.4, "2026-12-16": 9.1}}}
+    real = va.capture_files
+    monkeypatch.setattr(va, "capture_files", lambda now, **kw: real(now, **kw, sea_doc=sea, waves_doc={}))
+    out = va.run(NOW, coastal_sites=[])
+    assert out["state"] == "seals unresolved" and out["seals"]["state"] == "unresolved"
+    assert out["prospective"]["sea_temp"] == 2                          # collection carried on
+    assert "joined" not in out and "report" not in out
+    assert not (tmp_path / va.REPORT_FILE).exists()

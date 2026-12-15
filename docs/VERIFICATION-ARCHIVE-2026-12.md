@@ -81,6 +81,16 @@ missing piece there was one place and one record shape, not a new log.
 | `ml-v2-live-2027` | v2-live and production chance at river bathing waters, May 2027 to Sep 2028 | 1 Nov 2027 | ML-COMBINED-V2-LIVE-2026-12 |
 | `waves-ahead-part2` | Wave height, 16 Dec 2026 to 20 Mar 2027 | 1 Apr 2027 | WAVES-AHEAD-2026-12 |
 
+**Seals fail closed (fixed 15 December after Ethan's review).** The first version read the bathing-water file
+leniently: if `data/raw/bathing_waters_inland.json` was missing or unreadable, the river and lake groups came out
+empty, and the lake range 2027 seal protected 0 of 18 lakes and the v2-live seal 0 of 20 rivers. Now
+`load_seals()` raises `SealsUnresolved` when the file is missing, unreadable, not a non-empty list, has a record
+without an id and a kind of river or lake, leaves any group empty, or when a seal names a location that is neither a
+group nor a known bathing water. `join_observations()` and `report()` refuse an empty seal list. When the seals do
+not resolve, `run()` still collects forecasts, which opens no outcome, but pairs nothing and writes no report, and the
+build's health says `seals unresolved`. A record's seal is worked out again whenever it is paired or scored, so
+records collected meanwhile are covered once the seals resolve. Regression tests: `tests/test_verification_archive.py`.
+
 All five are "external": the read named in the record owns the outcome, so the archive does not pair those records
 with any observation, and the report counts them only. The 2027 primary lets the Accuracy page keep updating in
 season; this archive is stricter than that on purpose. Adding a seal is allowed at any time. Removing or narrowing
