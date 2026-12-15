@@ -178,12 +178,43 @@ failed cell stops the run), into the scratch cache only. Cap: 80 requests. A 429
 
 1. `v2_live_unseen.py fetch`: the rain above.
 2. `v2_live_unseen.py build`: refuses unless this statement and the script are committed; builds the rows into the
-   private folder and prints counts and drops, never a result.
+   private folder and prints counts and drops, never a result. (Amendment 1: the v2-live half only.)
 3. `v2_live_unseen.py read`: refuses unless both are committed and the model is at its hash; scores once and appends
    to `docs/ml-combined/v2-live-unseen/reads.jsonl`.
 
 Isolation: scratch `DIPCAST_ROOT`, `DIPCAST_STATE` and `DIPCAST_CACHE`; fingerprints of the shared inputs before
 (`fingerprint_before.json`, taken before placement) and after.
+
+## Amendment 1, before any row is built: half the set is held back
+
+Written after the statement above was pushed (`0aea111b`) and the rain fetch started, and before any row was built
+or any result opened. Ethan is considering a v3 aimed at what v2 misses: telling one day from another at a place
+(a target of the day's log count minus the place's usual, river flow and its change at the nearest gauge, and
+sunshine over the last one or two days). So the set is split, and only one half is spent on v2-live.
+
+**The rule** (`v2_live_unseen.py split`, from counts only): the set's 73 river systems are taken in the order of
+SHA-256 of "ml-combined-v2-live unseen split, 15 December 2026" followed by the system's outlet id. Each goes to the
+half with fewer rows so far, a tie to v2-live. Splitting by system, not by year, keeps every row from one river
+system on one side, and keeps a place's earlier results out of the other half's read.
+
+| Half | Rows | Points | Points with 15 or more rows | Systems | Rows 2012-22 / 2023-26 | Swimming-place rows |
+|---|---|---|---|---|---|---|
+| **v2-live, built and read now** | 2,626 | 101 | 62 | 29 | 561 / 2,065 | 0 |
+| **Held back, unread** | 2,545 | 125 | 59 | 44 | 1,170 / 1,375 | 79 |
+
+Each half meets the gate (300 rows at 10 points, and 10 points with 15 or more rows).
+
+What changes above:
+
+- **The read uses the v2-live half only.** `build` builds only its points and `read` stops if any held-back row
+  was built. The gate, C1, C2, C3, the interval and every outcome are as stated, on that half.
+- **The six swimming places are all in the held-back half**, so this read scores none of them. The "reported apart"
+  line above has nothing to report.
+- **The held-back half** (`docs/ml-combined/v2-live-unseen/split.csv`, its points listed in `split.json`) stays
+  unread. Its rain is already in the scratch cache; no row there is built and no result is opened. Any candidate
+  read on it is frozen first, under its own statement. Which candidate gets it is Ethan's decision.
+- 29 systems is fewer clusters than the whole set, so the v2-live half's intervals are wider than the whole set's
+  would have been.
 
 ## Result
 

@@ -5,6 +5,7 @@
     python scripts/ml_combined/v2_live_unseen.py place    # positions only: rules 2 to 5, distances, systems, cells
     python scripts/ml_combined/v2_live_unseen.py count    # counts only
     python scripts/ml_combined/v2_live_unseen.py cells    # the rain a read would need, against what is cached
+    python scripts/ml_combined/v2_live_unseen.py split    # amendment 1: two halves by river system, from counts
     export ML_COMBINED_BEST_MATCH=$DIPCAST_CACHE/rain
     python scripts/ml_combined/v2_live_unseen.py fetch    # the sized best_match fetch, scratch cache only
     python scripts/ml_combined/v2_live_unseen.py build    # build_rows.py on the set; prints counts, never a result
@@ -154,8 +155,9 @@ def place() -> None:
           "| swimming places", int(out["swimming_place"].sum()))
 
 
-def count() -> None:
-    c = pd.read_csv(OUT / "candidates.csv")
+def kept_rows() -> pd.DataFrame:
+    """Kept rows (no result column), one per point and time, with each row's count of earlier kept results at its
+    point at least 7 days before."""
     s = pd.read_parquet(private() / "samples.parquet", columns=SAFE_COLS)
     assert "result" not in s.columns
     s = s[s["kept"]].copy()
@@ -167,23 +169,28 @@ def count() -> None:
     for _, g in s.groupby("point"):
         ts = g["t"].to_numpy()
         s.loc[g.index, "earlier"] = [int((ts <= x - pd.Timedelta(days=7).to_timedelta64()).sum()) for x in ts]
-    d = s.merge(c, on="point")
+    return s
+
+
+def block(x: pd.DataFrame) -> dict:
+    per = x.groupby("point").size()
+    return {"rows": int(len(x)), "places": int(x["point"].nunique()),
+            "places_15_or_more": int((per >= 15).sum()), "rows_at_places_15_or_more": int(per[per >= 15].sum()),
+            "systems": int(x["outlet"].nunique()),
+            "rows_by_year": {int(k): int(v) for k, v in x.groupby("year").size().items()},
+            "rows_by_span": {k: int(v) for k, v in x.groupby("span").size().items()},
+            "rows_by_purpose": {k: int(v) for k, v in x.groupby("purpose_code").size().items()},
+            "rows_by_region": {k: int(v) for k, v in x.groupby("region").size().items()},
+            "earlier_results": {"none": int((x["earlier"] == 0).sum()), "1_to_9": int(x["earlier"].between(1, 9).sum()),
+                                "10_to_29": int(x["earlier"].between(10, 29).sum()),
+                                "30_or_more": int((x["earlier"] >= 30).sum())},
+            "in_a_system_with_a_seen_place": int(x["system_has_seen_place"].fillna(False).astype(bool).sum())}
+
+
+def count() -> None:
+    c = pd.read_csv(OUT / "candidates.csv")
+    d = kept_rows().merge(c, on="point")
     out: dict = {"note": "counts only; the result column was not opened", "candidate_points": int(len(c))}
-
-    def block(x: pd.DataFrame) -> dict:
-        per = x.groupby("point").size()
-        return {"rows": int(len(x)), "places": int(x["point"].nunique()),
-                "places_15_or_more": int((per >= 15).sum()), "rows_at_places_15_or_more": int(per[per >= 15].sum()),
-                "systems": int(x["outlet"].nunique()),
-                "rows_by_year": {int(k): int(v) for k, v in x.groupby("year").size().items()},
-                "rows_by_span": {k: int(v) for k, v in x.groupby("span").size().items()},
-                "rows_by_purpose": {k: int(v) for k, v in x.groupby("purpose_code").size().items()},
-                "rows_by_region": {k: int(v) for k, v in x.groupby("region").size().items()},
-                "earlier_results": {"none": int((x["earlier"] == 0).sum()), "1_to_9": int(x["earlier"].between(1, 9).sum()),
-                                    "10_to_29": int(x["earlier"].between(10, 29).sum()),
-                                    "30_or_more": int((x["earlier"] >= 30).sum())},
-                "in_a_system_with_a_seen_place": int(x["system_has_seen_place"].fillna(False).astype(bool).sum())}
-
     out["all_kept_rows_at_candidates"] = block(d)
     for name, mask in [("not_on_river", ~d["rule2_on_river"]), ("wrong_river", d["rule2_on_river"] & ~d["rule3_right_river"]),
                        ("no_overflow_upstream", d["rule2_on_river"] & d["rule3_right_river"] & ~d["rule4_overflow_upstream"]),
@@ -202,6 +209,46 @@ def count() -> None:
                                   "rows": int(partly["kept_development"].sum())}
     (OUT / "counts.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps({k: out[k] for k in ("eligible", "eligible_swimming_places")}, indent=1)[:3000])
+
+
+SPLIT_SALT = "ml-combined-v2-live unseen split, 15 December 2026"
+
+
+def split() -> None:
+    """Amendment 1: the set's river systems in two halves, fixed from counts before any row is built. Systems are taken
+    in the order of SHA-256(salt + outlet id) and each goes to the half with fewer rows so far (a tie to v2-live).
+    `v2-live` is built and read now; `held back` stays unread for a later candidate under its own statement."""
+    c = pd.read_csv(OUT / "candidates.csv")
+    c = c[c["eligible"]].copy()
+    d = kept_rows().merge(c, on="point")
+    per_system = d.groupby("outlet").size()
+    order = sorted(per_system.index, key=lambda o: hashlib.sha256((SPLIT_SALT + str(o)).encode()).hexdigest())
+    rows = {"v2-live": 0, "held back": 0}
+    half = {}
+    for o in order:
+        h = "v2-live" if rows["v2-live"] <= rows["held back"] else "held back"
+        half[o] = h
+        rows[h] += int(per_system[o])
+    t = pd.DataFrame({"outlet": order, "rows": [int(per_system[o]) for o in order], "half": [half[o] for o in order]})
+    t.to_csv(OUT / "split.csv", index=False)
+    d["half"] = d["outlet"].map(half)
+    out = {"rule": split.__doc__.split(". ", 1)[1].strip(), "salt": SPLIT_SALT,
+           "halves": {h: block(g) for h, g in d.groupby("half")},
+           "points": {h: sorted(g["point"].unique().tolist()) for h, g in d.groupby("half")}}
+    for h, b in out["halves"].items():
+        b["meets_gate"] = bool(b["rows"] >= MIN_ROWS and b["places"] >= MIN_POINTS and b["places_15_or_more"] >= MIN_C3_POINTS)
+        b["swimming_place_rows"] = int(d[(d["half"] == h) & d["swimming_place"]].shape[0])
+    (OUT / "split.json").write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps({h: {k: v[k] for k in ("rows", "places", "places_15_or_more", "systems", "meets_gate",
+                                             "swimming_place_rows", "rows_by_span")} for h, v in out["halves"].items()},
+                     indent=1))
+
+
+def v2_live_half(c: pd.DataFrame) -> pd.DataFrame:
+    """The candidates in the v2-live half; the held-back half is never built here."""
+    t = pd.read_csv(OUT / "split.csv")
+    keep = set(t.loc[t["half"] == "v2-live", "outlet"].astype(str))
+    return c[c["outlet"].astype(str).isin(keep)]
 
 
 def wanted() -> list[tuple[float, float, int]]:
@@ -313,10 +360,11 @@ def fetch() -> None:
 def build() -> None:
     """build_rows.py's `points` code on the set, both spans; counts and drops only."""
     scratch_env()
-    check_committed([STATEMENT, Path(__file__).resolve(), OUT / "candidates.csv"])
+    check_committed([STATEMENT, Path(__file__).resolve(), OUT / "candidates.csv", OUT / "split.csv"])
     st = private()
     c = pd.read_csv(OUT / "candidates.csv")
-    c = c[c["eligible"]].copy()
+    c = v2_live_half(c[c["eligible"]]).copy()
+    print(json.dumps({"points_built": int(len(c)), "half": "v2-live"}), flush=True)
     work = Path(os.environ["DIPCAST_STATE"]).parent / "build_inputs"
     work.mkdir(exist_ok=True)
     c["kept_point"] = True
@@ -423,6 +471,8 @@ def scored_frame() -> tuple[pd.DataFrame, dict]:
     d["region"] = rows["bw_id"].map(c["region"]).to_numpy()
     drops = {"built_rows": int(len(d)), "no_v2_live_chance": int(np.isnan(p).sum()),
              "no_production_chance": int(np.isnan(q).sum())}
+    held = set(pd.read_csv(OUT / "split.csv").query("half == 'held back'")["outlet"].astype(str))
+    assert not rows["bw_id"].map(c["outlet"].astype(str)).isin(held).any(), "a held-back row was built"
     d = d[np.isfinite(d["v2_live"]) & np.isfinite(d["production_deployed"])].reset_index(drop=True)
     return d, drops
 
@@ -432,7 +482,7 @@ def read() -> None:
     reads = OUT / "reads.jsonl"
     if reads.exists() and reads.read_text().strip():
         raise SystemExit("already read: it runs once")
-    commit = check_committed([STATEMENT, Path(__file__).resolve(), OUT / "candidates.csv", MODEL])
+    commit = check_committed([STATEMENT, Path(__file__).resolve(), OUT / "candidates.csv", OUT / "split.csv", MODEL])
     if sha(MODEL) != MODEL_SHA:
         raise SystemExit("the model file is not the frozen one")
     if sha(REPO / "data" / "processed" / ECOLI_MODEL[0]) != ECOLI_MODEL[1]:
@@ -467,7 +517,8 @@ def read() -> None:
 
 
 if __name__ == "__main__":
-    steps = {"place": place, "count": count, "cells": cells, "fetch": fetch, "build": build, "read": read}
+    steps = {"place": place, "count": count, "cells": cells, "split": split, "fetch": fetch, "build": build,
+             "read": read}
     if len(sys.argv) != 2 or sys.argv[1] not in steps:
         raise SystemExit(__doc__)
     steps[sys.argv[1]]()
