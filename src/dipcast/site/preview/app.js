@@ -406,11 +406,14 @@ function resultsHtml(day) {
   const mine = knownSaved().map(spotOf);
   if (mine.length) out += `<section class="block"><h2>Your places</h2>${rows(mine.slice(0, 6).map(p => P.placeRow(p, day)), day)}<p class="meta"><a href="${link({ view: 'saved', day })}">${mine.length > 6 ? `All ${mine.length} saved places` : 'Saved places'} and alerts</a></p></section>`;
   const used = [];
-  out += `<section class="block"><h2>${mine.length || here ? 'Every area' : 'Or pick an area'}</h2><ul class="areas">${P.areas(DATA.spots, day).map(a => {
+  out += `<section class="block"><h2>${mine.length || here ? 'Every area' : 'Or pick an area'}</h2><ul class="areas">${P.areas(DATA.spots, day).map((a, i) => {
     const id = (AREA_PHOTO[a.name] && a.ids.includes(AREA_PHOTO[a.name]) && photoOf(AREA_PHOTO[a.name]) ? AREA_PHOTO[a.name] : '')
       || a.ids.find(i => photoOf(i) && photoOf(i).w / photoOf(i).h >= 1.3) || a.ids.find(photoOf), p = id && photoOf(id);
     if (p) used.push([id, p]);
-    return `<li><a class="area" href="${link({ area: a.name, day })}">${p ? `<img src="guides/photos/${encodeURIComponent(p.file)}" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">` : `<span class="noimg">${IC.water}</span>`}
+    // The first row's photos are on the first screen and the largest thing painted there (Lighthouse's LCP element on a
+    // phone): loading="lazy" held them back until layout, 2.4 s of a 5.1 s LCP on 15 Dec 2026. A row is two on a phone
+    // and four from 1,120 px, so the first four load at once and the first two ask to come first; the rest stay lazy.
+    return `<li><a class="area" href="${link({ area: a.name, day })}">${p ? `<img src="guides/photos/${encodeURIComponent(p.file)}" width="${p.w}" height="${p.h}" alt=""${i < 2 ? ' fetchpriority="high"' : i < 4 ? '' : ' loading="lazy"'} decoding="async">` : `<span class="noimg">${IC.water}</span>`}
       <span class="area-name">${esc(a.name)}</span><span class="area-n">${areaCount(a, day)}</span></a></li>`; }).join('')}</ul>
     <details class="credits"><summary>Photo credits</summary><ul>${used.map(([id, p]) => `<li>${esc(spotOf(id).name)}: ${credit(p)}</li>`).join('')}</ul><p>Older photos, each of one day. The place may have changed.</p></details></section>`;
   return out;
