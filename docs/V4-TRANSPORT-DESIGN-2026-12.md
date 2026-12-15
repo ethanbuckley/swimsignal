@@ -46,6 +46,20 @@ place's usual level; v3's settings).
 | 5. Arm 4 with flow-dependent dilution | Arm 4 with each pressure divided by Q: (a) static, production's catchment-area flow (`flow_dilution`); (b) time-varying, the river-level index at the build's gauge (v3's `lv_now`, a stage proxy, since the build has no live flow at most places) | Dilution |
 | 6. Environmental regime interactions | Arm 5 + a regime label and its products with the pressures: dry (under 1 mm in 48 h, no arrival), discharge arriving, post-storm recovery (last arrival 24 to 96 hours ago), wet with no recorded discharge (a proxy for diffuse runoff) | Whether one mechanism dominates by day; simple interaction terms before any mixture of experts |
 
+### Neighbour arms (added 15 December 2026, after the noise-ceiling read)
+
+The noise-ceiling read ([#1013](https://github.com/ethanbuckley/swimsignal/pull/1013)) found that same-day results at
+other points on the river add about +0.06 to the within-place order on top of hindsight weather and level. Those
+results are outcomes a forecast does not have at issue time, so they enter only as named here:
+
+| Arm | Inputs | Use |
+|---|---|---|
+| 7. Operational neighbours | The best arm of 1 to 6, plus connected upstream points' latest results *published by issue time*, each as a deviation from that point's usual level, weighted by travel time | A forecast candidate. Fitted only if the connected-points test (V4-OBSERVED-SPILLS, H2) passes and the EA archive's publication delay is measured |
+| H. Hindsight neighbours | The best arm, plus same-day results at connected points | **Diagnostic only.** The upper reference each arm's gain is reported against, as a share of the H-arm gain. Never a forecast, never on the site |
+| D. Distilled | The best arm's inputs only, trained to match arm H's predictions as well as the counts (privileged-information distillation: the teacher sees neighbours, the student does not) | A forecast candidate. Kept only if it beats the best arm on the same folds by the margin below |
+
+Every report shows hindsight figures (arm H) in a separate table from operational ones (arms 1 to 7 and D).
+
 ## Rows and splits
 
 - Development: the V4-OBSERVED-SPILLS first-run rows and its replication rows (all seen), 2020 to August 2026, where
@@ -64,6 +78,11 @@ place's usual level; v3's settings).
   sites. Made exact: arm 4 minus arm 3 has a point below +0.05, **or** arm 4 minus arm 3 at the bathing waters has a
   point below 0. Then the timing variant is archived, with "a measured travel time (a dye or sonde arrival study)"
   as what would reopen it.
+- **Power:** the noise-ceiling record estimates that about 65 independent river systems give an 80% chance of
+  detecting a true +0.05 (inferred from v3's interval width, which shrinks about as one over the square root of the
+  number of systems). The development rows here have 54 (first run) and 30 (replication) systems, so a +0.05
+  difference may still be missed in either alone; both are reported. The 2027 prospective window is unlikely to
+  reach 65 systems at bathing waters alone, so its read reports the interval and does not claim non-inferiority.
 - **Ablation order:** 3 against 2, 4 against 3, 5 against 4, 6 against 5. Each step is judged alone, so a gain can
   be traced to one change.
 - **Formal interaction test:** for arm 6, the regime × pressure coefficients in a least-squares fit of the centred

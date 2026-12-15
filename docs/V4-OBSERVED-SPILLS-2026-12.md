@@ -296,3 +296,46 @@ and stops, so the 2027 bathing season can give rows no read has seen. [#1011](ht
 (`log_spill_feed_delay_v1`); this extends that log (overflow id and the per-place windows), rather than adding a
 second logger. Then the kernel pressures
 and the untimed arm, under a statement pushed first. Owner: Claude (research sessions); logger by 31 January 2027.
+
+## Connected points, stated before any outcome was joined (15 December 2026)
+
+Ethan, 15 December 2026, on the noise-ceiling result ([#1013](https://github.com/ethanbuckley/swimsignal/pull/1013):
+same-day results elsewhere on the river add about +0.06 on top of hindsight weather and level): "Prioritise the
+river-network transport experiment ... Separate hindsight diagnostic results from operational forecasts." The
+noise-ceiling record's own next step was to split that neighbour gain "by distance and direction along the river".
+This does that, on rows already read, before any model is built.
+
+**Pairs** (`scripts/v4_observed/neighbours.py map`, inputs only, [`neighbours_map.json`](v4-observed/neighbours_map.json)).
+Every river point of the RIVER-UNSEEN rows (all six files, all now seen) is placed on the network as the builds
+place it. A *connected* pair (A, B) has A upstream of B within 60 km along the river: 339 ordered pairs, travel time
+at production's fixed speed median 10.8 hours (10th to 90th percentile 1.2 to 45.9). An *unconnected* pair has
+neither point upstream of the other and lies within 20 km in a straight line, so it shares weather but not water:
+928 pairs. 277 points are in some pair. Clusters for resampling are connected groups of points over all pairs: 24,
+which is conservative (nearby rivers fall into one cluster).
+
+**Deviation.** A point's day value is the mean log10 count that local day, minus the point's mean on its other days.
+
+**Deciding, each alone** (`neighbours.py read`):
+
+| | What it compares | Supports transport along the river when |
+|---|---|---|
+| H1, hindsight | Same-day deviations: correlation over connected pairs minus correlation over unconnected pairs | 95% interval wholly above 0 |
+| H2, earlier days | The earlier point's latest deviation 1 to 3 days before the later point's sample, against that sample: upstream point earlier minus downstream point earlier (the reverse direction as control) | 95% interval wholly above 0 |
+
+Intervals: 2,000 resamples of (cluster, season) blocks, seed 20261115. Reported, deciding nothing: correlations by
+travel-time band (under 6 hours, 6 to 24, 24 or more); pair-day and cluster counts.
+
+**What each outcome leads to.**
+
+- H1 passes: river connection carries day-to-day signal beyond shared weather. The transport design keeps a
+  same-day-neighbour *hindsight* arm as its upper reference and teacher (below), never as a forecast input.
+- H2 passes: an upstream result from earlier days says something about a downstream day, in the direction water
+  flows. The design adds an *operational* neighbour arm: connected upstream results that were published by issue
+  time. How long the EA archive takes to publish a result is not measured here; that is checked before that arm is
+  fitted.
+- H2 fails, H1 passes: the shared signal is same-day only; earlier results are not a forecast input.
+- H1 fails: the neighbour gain is mostly shared weather or catchment, not river connection. Transport keeps its
+  discharge-timing arms only.
+
+**Limits.** The point's mean uses its later days too, so this is an association diagnostic, not a forecast. Most
+samples are planned investigations. Travel time is the fixed-speed estimate.
