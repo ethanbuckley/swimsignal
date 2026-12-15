@@ -8454,3 +8454,20 @@ the switch-on PR). Words only, on the method page.
   "safe", no figure.
 - **Nothing else changes** (**not changed**): the place pages, the five days and the alerts read the chance, not how
   it was made. The model stamp says the rest (`;own=c1-v1:...`).
+
+## DAERA's daily prediction and confirmed blue-green algae on Northern Irish water pages (15 December 2026)
+
+Two lines join a Northern Irish water's card and page (`northern_ireland.attach_extras`, `card_lines`), from DAERA's
+open-data organisation, which the build already reads for the list. Audit: `docs/NORTHERN-IRELAND-AUDIT-2026-12.md`.
+
+- **DAERA's prediction** (**new**, following the official-prediction pattern **already decided** for England's and
+  Wales's STP risk predictions): at the six waters in DAERA's predictive model, "DAERA's pollution prediction for
+  today, 4 Jul 2027: <DAERA's text>." with a link to DAERA's dashboard. DAERA's words, never a SwimSignal level or
+  colour. Shown only when the prediction is dated today; out of season the layer says "No Prediction Currently
+  Available", which shows nothing. DAERA's in-season wording has not been seen (the layer was created 27 Aug 2026), so
+  the text is shown as given and the 2027 season's first predictions should be read before anyone styles them.
+- **Confirmed blue-green algae** (**new**; consistent with the rule **already decided** in AGENTS.md that missing
+  data is not a negative observation): when NIEA confirmed a bloom within 1 km of the sampling point in the last
+  365 days, one dated line names the place and distance, says blooms come and go and many are never reported, gives
+  the Public Health Agency's advice (do not swim where there is a bloom, avoid contact), and links the confirmed
+  locations map and the advice. No line where nothing was confirmed: never "no algae".

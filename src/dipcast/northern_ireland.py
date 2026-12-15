@@ -10,6 +10,20 @@ runners on 4 Oct 2026. The samples themselves are HTML tables on DAERA's website
 One request per build. A good answer is kept in the cache; if DAERA does not answer, the kept copy
 is shown with its date for up to three days, then the list says it is unavailable. Rain figures
 are left out on purpose (plan section 11, item 5): the list holds DAERA's information only.
+
+`attach_extras` makes two more requests to the same DAERA open-data organisation (Dec 2026, see
+docs/NORTHERN-IRELAND-AUDIT-2026-12.md):
+
+- "Bathing Waters Predictive Modelling view": DAERA's daily pollution prediction at the six waters
+  in its model (Castlerock, Portrush East Strand, Waterfoot, Ballyholme, Ballywalter, Newcastle).
+  Out of season it reads "No Prediction Currently Available", which shows nothing. A dated
+  prediction for today is shown in DAERA's own words, never turned into a SwimSignal level.
+- "Blue Green Algae Confirmed Locations PublicView" (NIEA, Open Government Licence v3.0, updated
+  weekly): places where NIEA confirmed a visible bloom as blue-green algae, each with the date of
+  its latest confirmation. A water gets a line when a confirmation within ALGAE_KM fell in the
+  last ALGAE_DAYS. No confirmation is not a clearance: blooms go unreported.
+
+Each fails on its own: a water then simply lacks that line.
 """
 
 from __future__ import annotations
@@ -42,6 +56,18 @@ INDICATORS = {"Excellent": "Excellent water quality", "Good": "Good water qualit
 # until the end of the year it names. Keyed by the layer's Unique_Site_ID_Code.
 SEASON_ADVICE = {30203: (2026, "DAERA advises against bathing here for the 2026 bathing season, after a Poor rating in 2025.")}
 CACHE = config.CACHE / "northern_ireland.json"
+ORG = "https://services-eu1.arcgis.com/kswen6BYexuc1SUk/arcgis/rest/services/"
+PREDICTIONS = ORG + "Bathing_Waters_Predictive_Modelling_view/FeatureServer/0/query"
+PREDICTION_FIELDS = "Unique_Site_ID_Code,pm_in_scope,pm_current_prediction,pm_current_prediction_for,pm_publish_override"
+NO_PREDICTION = "no prediction currently available"
+ALGAE = ORG + "BGA_Confirmed_Locations_PublicView/FeatureServer/0/query"
+ALGAE_FIELDS = "SiteName,DateLatestConfirmedReport"
+ALGAE_SOURCE = "https://www.daera-ni.gov.uk/articles/blue-green-algae-confirmed-locations"
+ALGAE_ADVICE = "https://publichealth.hscni.net/directorates/public-health/health-protection/severe-weather/health-risk-humans-blue-green-algae"
+ALGAE_CREDIT = ("Blue-green algae confirmations: Northern Ireland Environment Agency, under the Open Government "
+                "Licence v3.0; contains Ordnance Survey of Northern Ireland information.")
+ALGAE_KM = 1.0
+ALGAE_DAYS = 365
 KEEP_S = 3 * 86400
 MAX_FEATURES = 2000      # the layer's own transfer limit; 33 waters on 4 Oct 2026
 OLD_DAYS = 30
@@ -128,6 +154,135 @@ def fetch(now: datetime | None = None, client: httpx.Client | None = None, cache
         return {**snap, "state": "unavailable", "error": error}
 
 
+def _ms_day(v) -> date | None:
+    """An ArcGIS date (milliseconds since 1970, UTC) as the calendar day it names. DAERA's date-only
+    fields are stored as midnight UTC, so the UTC day is the day meant."""
+    if not isinstance(v, (int, float)) or isinstance(v, bool) or v <= 0:
+        return None
+    try:
+        return datetime.fromtimestamp(v / 1000, UTC).date()
+    except (OverflowError, OSError, ValueError):
+        return None
+
+
+def parse_predictions(features: list) -> dict[int, dict]:
+    """DAERA's predictive model, by site code: {"text", "for" (ISO day or None), "override"}, for the
+    waters the layer marks in scope. Text is kept exactly as DAERA gives it (spaces tidied)."""
+    out = {}
+    for f in features or []:
+        a = (f or {}).get("attributes") or {}
+        code = a.get("Unique_Site_ID_Code")
+        if not isinstance(code, int) or isinstance(code, bool) or a.get("pm_in_scope") != "Yes":
+            continue
+        text = re.sub(r"\s+", " ", str(a.get("pm_current_prediction") or "")).strip()
+        day = _ms_day(a.get("pm_current_prediction_for"))
+        out[code] = {"text": text, "for": day.isoformat() if day else None, "override": a.get("pm_publish_override")}
+    return out
+
+
+def parse_algae(features: list) -> list[dict]:
+    """NIEA's confirmed blue-green algae locations: name, latest confirmation day, lat, lon. Rows
+    without a point or a date are dropped (they cannot be placed or dated)."""
+    out = []
+    for f in features or []:
+        a, g = (f or {}).get("attributes") or {}, (f or {}).get("geometry") or {}
+        day, pt = _ms_day(a.get("DateLatestConfirmedReport")), _point(g)
+        if day and pt:
+            out.append({"name": re.sub(r"\s+", " ", str(a.get("SiteName") or "")).strip(), "day": day.isoformat(), **pt})
+    return out
+
+
+def _km(a: dict, b: dict) -> float:
+    from math import asin, cos, radians, sin, sqrt
+    la1, lo1, la2, lo2 = map(radians, (a["lat"], a["lon"], b["lat"], b["lon"]))
+    h = sin((la2 - la1) / 2) ** 2 + cos(la1) * cos(la2) * sin((lo2 - lo1) / 2) ** 2
+    return 6371.0 * 2 * asin(sqrt(h))
+
+
+def nearest_algae(site: dict, places: list[dict], today: date) -> dict | None:
+    """The latest confirmation within ALGAE_KM of the water's point in the last ALGAE_DAYS, with its
+    distance; the nearer one when two share a day. None without a point or a confirmation."""
+    if "lat" not in site:
+        return None
+    best = None
+    for p in places:
+        try:
+            age = (today - date.fromisoformat(p["day"])).days
+        except (KeyError, ValueError):
+            continue
+        if not 0 <= age <= ALGAE_DAYS:
+            continue
+        km = _km(site, p)
+        if km <= ALGAE_KM and (best is None or (p["day"], -km) > (best["day"], -best["km"])):
+            best = {**p, "km": round(km, 2)}
+    return best
+
+
+def attach_extras(snapshot: dict, client: httpx.Client | None = None) -> dict:
+    """Two requests: DAERA's predictions and NIEA's algae confirmations, attached to the waters as
+    `prediction` and `algae`. Returns a health record; never raises. Each request fails on its own."""
+    health = {}
+    sites = snapshot.get("sites") or []
+    if not sites:
+        return {"skipped": "no waters"}
+    today = snapshot_day(snapshot)
+    own = client is None
+    client = client or httpx.Client(headers={"User-Agent": config.USER_AGENT}, follow_redirects=False)
+    try:
+        for name, url, params in (
+                ("predictions", PREDICTIONS, {"where": "1=1", "outFields": PREDICTION_FIELDS, "returnGeometry": "false", "f": "json"}),
+                ("algae", ALGAE, {"where": "1=1", "outFields": ALGAE_FIELDS, "returnGeometry": "true", "outSR": "4326", "f": "json"})):
+            try:
+                r = client.get(url, params=params, timeout=15)
+                r.raise_for_status()
+                body = r.json()
+                features = body.get("features")
+                if not isinstance(features, list) or body.get("exceededTransferLimit") or len(features) >= MAX_FEATURES:
+                    raise ValueError(f"unexpected {name} answer")
+                if name == "predictions":
+                    got = parse_predictions(features)
+                    for s in sites:
+                        if s.get("code") in got:
+                            s["prediction"] = got[s["code"]]
+                    health[name] = {"state": "live", "in_scope": len(got)}
+                else:
+                    places = parse_algae(features)
+                    near = 0
+                    for s in sites:
+                        hit = nearest_algae(s, places, today)
+                        if hit:
+                            s["algae"], near = hit, near + 1
+                    health[name] = {"state": "live", "places": len(places), "waters_near": near}
+            except Exception as e:  # noqa: BLE001 - extra lines beside DAERA's list
+                health[name] = {"state": "unavailable",
+                                "error": f"HTTP {e.response.status_code}" if isinstance(e, httpx.HTTPStatusError) else type(e).__name__}
+    finally:
+        if own:
+            client.close()
+    return health
+
+
+def prediction_line(s: dict, today: date) -> str | None:
+    """DAERA's prediction for today in its own words, or None (out of season, not in the model, stale)."""
+    p = s.get("prediction") or {}
+    if not p.get("text") or p["text"].casefold() == NO_PREDICTION or p.get("for") != today.isoformat():
+        return None
+    return (f'DAERA\'s pollution prediction for today, {today.day} {today:%b %Y}: {escape(p["text"])}. '
+            f'<a href="{SOURCE}">DAERA\'s dashboard</a>')
+
+
+def algae_line(s: dict) -> str | None:
+    a = s.get("algae")
+    if not a:
+        return None
+    d = date.fromisoformat(a["day"])
+    where = "at the sampling point" if a["km"] < 0.1 else f'{a["km"]:.1f} km from the sampling point'
+    return (f'NIEA confirmed blue-green algae {where} ({escape(a["name"])}), most recently on {d.day} {d:%b %Y}. '
+            'Blooms come and go, and many are never reported. Where you see one, the Public Health Agency advises '
+            f'not swimming and avoiding contact. <a href="{ALGAE_SOURCE}">Confirmed locations</a> · '
+            f'<a href="{ALGAE_ADVICE}">Advice</a>')
+
+
 def _line(s: dict, today: date) -> str:
     ind = s.get("indicator")
     if not ind:
@@ -170,6 +325,9 @@ def card_lines(s: dict, snapshot: dict, today=None) -> list[str]:
         from dipcast import sample_history
         lines.append(f'<a href="samples.html#ni={escape(s["id"], quote=True)}">'
                      f'{escape(sample_history.history_line(s["history"]))}</a>')
+    for extra in (prediction_line(s, today), algae_line(s)):
+        if extra:
+            lines.append(extra)
     advice = SEASON_ADVICE.get(s.get("code"))
     if advice and today.year <= advice[0]:
         lines.append(f'{escape(advice[1])} <a href="{ABOUT}">DAERA\'s note</a>')
@@ -180,7 +338,7 @@ def card_lines(s: dict, snapshot: dict, today=None) -> list[str]:
 
 
 CREDIT_HTML = (f'<p class="small">{escape(CREDIT)} <a href="{SOURCE}">Source</a> · <a href="{LICENCE}">Licence</a>. '
-               'DAERA does not endorse SwimSignal.</p>')
+               f'DAERA does not endorse SwimSignal. {escape(ALGAE_CREDIT)}</p>')
 
 
 def render(snapshot: dict) -> str:

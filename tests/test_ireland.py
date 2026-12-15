@@ -234,3 +234,102 @@ def test_the_coverage_page_links_the_irish_services_and_the_terms_credit_both(tm
     bare.mkdir()
     build_site.write_pages(bare, [])   # a build without the lists still says where to look
     assert "beaches.ie" in (bare / "coverage.html").read_text()
+
+
+# Northern Ireland: DAERA's daily predictions and NIEA's blue-green algae confirmations (attach_extras)
+
+def _ms(day):
+    return int(datetime.fromisoformat(day + "T00:00:00+00:00").timestamp() * 1000)
+
+
+def extras(prediction="No Prediction Currently Available", day="2026-10-04", algae=None, fail=()):
+    algae = algae if algae is not None else [
+        {"attributes": {"SiteName": "Lough Neagh at Rea's Wood", "DateLatestConfirmedReport": _ms("2026-08-20")},
+         "geometry": {"x": -6.2253, "y": 54.7215}},
+        {"attributes": {"SiteName": "Old bloom", "DateLatestConfirmedReport": _ms("2024-07-01")},
+         "geometry": {"x": -6.2250, "y": 54.7210}},
+        {"attributes": {"SiteName": "Far away lake", "DateLatestConfirmedReport": _ms("2026-09-01")},
+         "geometry": {"x": -7.9, "y": 54.3}}]
+    asked = []
+
+    def handler(request):
+        asked.append(request)
+        path = request.url.path
+        which = "predictions" if "Predictive" in path else "algae"
+        if which in fail:
+            return httpx.Response(503)
+        if which == "predictions":
+            rows = [{"attributes": {"Unique_Site_ID_Code": code, "pm_in_scope": "Yes", "pm_current_prediction": prediction,
+                                    "pm_current_prediction_for": _ms(day), "pm_publish_override": "No"}}
+                    for code in (30015, 30151)]
+            rows.append({"attributes": {"Unique_Site_ID_Code": 30061, "pm_in_scope": "No", "pm_current_prediction": "Bathing not advised",
+                                        "pm_current_prediction_for": _ms(day)}})
+            return httpx.Response(200, json={"features": rows})
+        return httpx.Response(200, json={"features": algae})
+    return httpx.MockTransport(handler), asked
+
+
+def site_by_name(snap):
+    return {x["name"]: x for x in snap["sites"]}
+
+
+def test_ni_extras_show_a_dated_daera_prediction_in_its_own_words_and_nothing_out_of_season(tmp_path):
+    snap = ni_fetch(tmp_path)
+    t, asked = extras()
+    with httpx.Client(transport=t) as c:
+        health = northern_ireland.attach_extras(snap, c)
+    assert len(asked) == 2 and health["predictions"] == {"state": "live", "in_scope": 2}
+    s = site_by_name(snap)
+    assert s["Newcastle"]["prediction"]["for"] == "2026-10-04"
+    assert "prediction" not in s["Ballycastle"]   # marked out of scope: its text is never read
+    assert "pollution prediction" not in northern_ireland.render(snap)   # "No Prediction Currently Available" shows nothing
+    snap = ni_fetch(tmp_path)
+    t, _ = extras(prediction="Poor water quality <b>likely</b>")
+    with httpx.Client(transport=t) as c:
+        northern_ireland.attach_extras(snap, c)
+    html = northern_ireland.render(snap)
+    assert html.count("DAERA's pollution prediction for today, 4 Oct 2026: Poor water quality &lt;b&gt;likely&lt;/b&gt;.") == 2
+    snap = ni_fetch(tmp_path)
+    t, _ = extras(prediction="Poor water quality likely", day="2026-10-03")   # yesterday's prediction is not today's
+    with httpx.Client(transport=t) as c:
+        northern_ireland.attach_extras(snap, c)
+    assert "pollution prediction" not in northern_ireland.render(snap)
+
+
+def test_ni_extras_algae_within_a_kilometre_in_the_last_year_dated_and_never_a_clearance(tmp_path):
+    snap = ni_fetch(tmp_path)
+    rea = site_by_name(snap)["Rea's Wood"]
+    rea.update(lat=54.7215, lon=-6.2253)   # the fixture's layer answer has no geometry
+    t, _ = extras(algae=[
+        {"attributes": {"SiteName": "Near", "DateLatestConfirmedReport": _ms("2026-08-20")},
+         "geometry": {"x": rea["lon"] + 0.005, "y": rea["lat"]}},
+        {"attributes": {"SiteName": "Near but old", "DateLatestConfirmedReport": _ms("2024-07-01")},
+         "geometry": {"x": rea["lon"], "y": rea["lat"]}},
+        {"attributes": {"SiteName": "Recent but far", "DateLatestConfirmedReport": _ms("2026-09-30")},
+         "geometry": {"x": rea["lon"] + 0.05, "y": rea["lat"]}},
+        {"attributes": {"SiteName": "No date"}, "geometry": {"x": rea["lon"], "y": rea["lat"]}}])
+    with httpx.Client(transport=t) as c:
+        health = northern_ireland.attach_extras(snap, c)
+    assert health["algae"] == {"state": "live", "places": 3, "waters_near": 1}
+    got = site_by_name(snap)["Rea's Wood"]["algae"]
+    assert got["name"] == "Near" and 0.2 < got["km"] < 0.5
+    html = northern_ireland.render(snap)
+    assert "NIEA confirmed blue-green algae 0.3 km from the sampling point (Near), most recently on 20 Aug 2026." in html
+    assert "many are never reported" in html and "Open Government Licence v3.0" in html
+    assert html.count("NIEA confirmed blue-green algae") == 1   # no line where nothing was confirmed: and no "clear" line either
+
+
+def test_ni_extras_fail_one_at_a_time_and_leave_the_list_alone(tmp_path):
+    snap = ni_fetch(tmp_path)
+    before = northern_ireland.render(snap)
+    t, _ = extras(prediction="Poor water quality likely", fail=("algae",))
+    with httpx.Client(transport=t) as c:
+        health = northern_ireland.attach_extras(snap, c)
+    assert health["algae"] == {"state": "unavailable", "error": "HTTP 503"} and health["predictions"]["state"] == "live"
+    assert not any("algae" in s for s in snap["sites"])
+    t, _ = extras(fail=("algae", "predictions"))
+    snap2 = ni_fetch(tmp_path)
+    with httpx.Client(transport=t) as c:
+        northern_ireland.attach_extras(snap2, c)
+    assert northern_ireland.render(snap2) == before
+    assert northern_ireland.attach_extras({"sites": []}) == {"skipped": "no waters"}   # no request without waters

@@ -7225,7 +7225,10 @@ def build(refresh: bool = True) -> dict:
     attach_history(northern_ireland, "northern_ireland")   # the link to every sample since 2017 (sample_history.py): no request
     attach_typical(northern_ireland, "northern_ireland")
     rain_history.attach(northern_ireland, "northern_ireland")   # past samples by rain: no request
+    from dipcast.northern_ireland import attach_extras as ni_extras
+    ni_more = ni_extras(northern_ireland)   # DAERA's daily predictions and NIEA's algae confirmations: two requests
     health["northern_ireland"] = {"state": northern_ireland["state"], "sites": len(northern_ireland["sites"]),
+                                  "extras": ni_more,
                                   **({"error": northern_ireland["error"]} if northern_ireland.get("error") else {})}
     # Their water temperature (#492 stage 4): the cached air around them, and cells of their own where none reaches.
     nations = {"wales": wales, "scotland": scotland, "ireland": ireland, "northern_ireland": northern_ireland}
