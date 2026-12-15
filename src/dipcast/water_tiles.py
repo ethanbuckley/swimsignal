@@ -118,7 +118,10 @@ def sea_tile(site: dict, snapshot: dict, now: datetime) -> str:
         where = "under 1 km" if km is not None and km < 1 else f"about {round(km)} km" if km is not None else "just"
         any_cold = any(isinstance(x[1], (int, float)) and x[1] < COLD_C for x in days)
         face = (_fig(f"{t} °C") + _say(f'<span data-today>{_day(date.fromisoformat(d))}</span>. Modelled {where} off, '
-                                       'typically within 1.6&nbsp;°C.' + (_cold_face(t < COLD_C) if any_cold else "")))
+                                       'typically within 1.6&nbsp;°C.'
+                                       + (f" From its forecast of {_day(date.fromisoformat(st['issued']))}."
+                                          if st.get("issued") else "")
+                                       + (_cold_face(t < COLD_C) if any_cold else "")))
         data = f" data-sea-days='{json.dumps(days, separators=(',', ':'))}'"
         sheet = [*([cold_html()] if any_cold else []), f"<p>{coastal_sea_line(site, snapshot)}</p>", sea_temp.NOTE_HTML]
         return tile("sea", "Sea temperature", face, sheet, data)

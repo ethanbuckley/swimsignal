@@ -93,6 +93,41 @@ The Mac's clone is sparse, so the two new paths must be added once. In Terminal:
 Most likely mistake: running only the `pull`. On a sparse clone a pull does not bring new files outside the sparse
 list, so the job then logs "waves: no file today" every morning while the sea temperature still works.
 
+## The release is never left empty, added 15 December 2026
+
+On 14 December the job's `gh release upload --clobber` deleted `sea_temp.json` and then lost its connection, and every
+beach page lost its sea line for a day. The three retries added that day made a repeat less likely, not impossible.
+
+What the job does now (`publish` in `scripts/sea_temp_upload.sh`), for `sea_temp.json` and `waves.json` alike:
+
+1. Upload the new file as `sea_temp.json.next`. The file the build reads is not touched. If all three tries fail, the
+   job stops there: the release keeps yesterday's file, which the build uses until it is 48 hours old.
+2. Rename the old `sea_temp.json` to `sea_temp.json.prev` (deleting the day before's `.prev` first).
+3. Rename `sea_temp.json.next` to `sea_temp.json`. If that fails three times, rename `.prev` back.
+
+Between steps 2 and 3 the release has no `sea_temp.json` for one request, about a second. A rename cannot replace a file
+of the same name, so that moment cannot be removed. Each step checks the release before it retries, since GitHub can act
+on a request and still report a dropped connection. The log says which step failed and that the old file stayed.
+
+The build has its own fallback: it keeps the newest usable file it has read in its state folder
+(`state/sea_temp_last.json` and `state/waves_last.json`, carried between builds by the build's cache) and uses it when
+the release has nothing newer, under the same 48-hour rule. A figure from an earlier day's file says so on the page
+("as its forecast stood on Mon 14 Dec"). `health.json` shows `"from": "kept"` and `"issued"` when that happens. The kept
+files are not in the `state` release's durable copy, so a build that starts with a cold cache has none until its first
+good read. That copy's file list is in `.github/workflows/site.yml`, which only Ethan can change; it does not need to.
+
+The Mac's clone picks this up with a pull. No new paths, so no `sparse-checkout add`:
+
+```bash
+git -C ~/swimsignal-jobs/sea-temp pull
+```
+
+It worked if `grep -c "publish()" ~/swimsignal-jobs/sea-temp/scripts/sea_temp_upload.sh` prints `1`, and after the
+next 06:30 run the log ends with "uploaded sea_temp.json" and "uploaded waves.json" and
+`gh release view sea-temp --repo ethanbuckley/swimsignal` lists `sea_temp.json` and `waves.json`, with a `.prev` of
+each from the run after. Most likely mistake: deleting the `.prev` files as clutter. They are the
+copy the job puts back if a swap fails; the job clears the old one itself.
+
 ## B. Two repository secrets and a step in the build
 
 The login is stored in GitHub. Every build (eight a day) downloads about 36 MB; nothing runs on the Mac.
