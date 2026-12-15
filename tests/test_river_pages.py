@@ -252,6 +252,34 @@ def test_no_label_is_put_over_the_end_of_the_river():
         assert all(b[1] + 1 <= end[0] or b[0] - 1 >= end[1] for b in others), (narrow, end, others)
 
 
+
+def test_the_mouth_keeps_its_overflow_names_and_the_end_words_come_last():
+    # Live on 15 Dec 2026 after #989: on the phone drawing the two overflows at the Wharfe's mouth lost their names. The
+    # Foss and The Fleet held the slots above, the end's reserved slot the ones below, so the column gave up. The test
+    # above had no streams. These are the Wharfe's, as the live page placed them.
+    s = stem(length_km=122.0, into="River Ouse", end_kind="meets")
+    h = lambda n: NOW - pd.Timedelta(hours=n)
+    js = [rp.Join(f"T{i}", km, 0.0, None, dict(has_live=True, data_state="live", status=0, latest_event_start=h(20),
+                                                latest_event_end=h(19), site_name=nm, company="Yorkshire Water"))
+          for i, (km, nm) in enumerate([(121.8, "TRAFALGAR STREET/CSO"), (122.0, "KIRK HAMMERTON/STW")])]
+    rp.mark_recent(js, NOW)
+    tribs = [(115.67, "The Foss"), (118.33, "The Fleet"), (122.0, "River Ouse")]
+    for narrow in (True, False):
+        svg = rp.river_line_svg(s, js, [], [], tribs, NOW, narrow=narrow)
+        boxes = _boxes(svg)
+        texts = [b[3] for b in boxes]
+        for want in ("Trafalgar Street", "Kirk Hammerton", "The Foss", "The Fleet"):
+            assert any(t.startswith(want) for t in texts), (narrow, want, texts)
+        assert "River Ouse" not in texts, (narrow, texts)   # the end's own words name the river it meets
+        end = next(b for b in boxes if b[3].startswith("Meets the River Ouse"))
+        same_side = [b for b in boxes if b[3] != end[3] and b[2] >= end[2] - 1]
+        assert all(b[1] + 1 <= end[0] or b[0] - 1 >= end[1] for b in same_side), (narrow, end, same_side)
+        assert end[1] <= float(re.search(r'viewBox="0 0 \d+ ([\d.]+)"', svg)[1]), (narrow, end)
+        col = sorted(b for b in boxes if abs(b[2] - end[2]) < 1)   # the labels in the end's column, top down
+        assert all(a[1] <= b[0] + 0.5 for a, b in zip(col, col[1:])), (narrow, col)
+        if narrow:   # the end's words come after every label at the mouth
+            assert end == col[-1], col
+
 def _tap_places():
     days = [dict(date=f"2026-12-{15 + i}", day=d, level=lv)
             for i, (d, lv) in enumerate(zip(["Tue", "Wed", "Thu", "Fri", "Sat"], ["high", "very high", "moderate", "high", "low"]))]
