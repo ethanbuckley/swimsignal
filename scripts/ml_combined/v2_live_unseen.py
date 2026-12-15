@@ -463,6 +463,7 @@ def scored_frame() -> tuple[pd.DataFrame, dict]:
     q = ru.production_deployed(json.loads((REPO / "data" / "processed" / ECOLI_MODEL[0]).read_text()), rows)
     c = pd.read_csv(OUT / "candidates.csv").set_index("point")
     d = pd.DataFrame({"bw_id": rows["bw_id"], "system": rows["system"], "season": rows["season"],
+                      "sample_time": rows["sample_time"],
                       "y": (rows["ecoli"].to_numpy(dtype=float) > 900).astype(float),
                       "log_ecoli": np.log10(rows["ecoli"].astype(float).clip(lower=1)),
                       "v2_live": p, "production_deployed": q, "own_n": np.expm1(own["own_n"].to_numpy())})
