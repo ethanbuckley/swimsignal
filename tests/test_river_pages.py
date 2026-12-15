@@ -250,3 +250,40 @@ def test_no_label_is_put_over_the_end_of_the_river():
         end = next(b for b in _boxes(svg) if b[3].startswith("Meets the River Ouse"))
         others = [b for b in _boxes(svg) if b[3] != end[3] and b[2] >= end[2] - 1]   # texts on the end's side of the line
         assert all(b[1] + 1 <= end[0] or b[0] - 1 >= end[1] for b in others), (narrow, end, others)
+
+
+def _tap_places():
+    days = [dict(date=f"2026-12-{15 + i}", day=d, level=lv)
+            for i, (d, lv) in enumerate(zip(["Tue", "Wed", "Thu", "Fri", "Sat"], ["high", "very high", "moderate", "high", "low"]))]
+    return [dict(id=f"p{i}", name=n, km=km, level="high", days=days)
+            for i, (n, km) in enumerate([("Linton Falls, Grassington", 26.0), ("Burnsall", 31.0), ("Appletreewick", 34.0)])]
+
+
+def test_every_place_link_on_the_drawings_has_a_tap_sized_hit_area():
+    # The names alone were 14-16 px tall at 320-375 px. Each link now holds an unpainted rect the size of the label's slot;
+    # a narrow drawing is shown at about 0.77 at 320 px, so 32 units is about 25 px.
+    s = stem(length_km=122.0, into="River Ouse", end_kind="meets")
+    places = _tap_places()
+    for narrow in (True, False):
+        svg = rp.river_line_svg(s, [], [], places, [], NOW, narrow=narrow)
+        links = re.findall(r'<a href="spot/[^"]+/">(.*?)</a>', svg)
+        assert len(links) == 3
+        spans = []
+        for inner in links:
+            m = re.match(r'<rect x="[\d.]+" y="([\d.-]+)" width="[\d.]+" height="([\d.]+)" class="hit"/><text', inner)
+            assert m, inner
+            y0, h = float(m[1]), float(m[2])
+            assert h >= 32
+            spans.append((y0, y0 + h))
+        spans.sort()
+        assert all(a[1] <= b[0] + 1e-9 for a, b in zip(spans, spans[1:])), spans   # no hit area covers another label
+    dates = [d["date"] for d in places[0]["days"]]
+    rows = [dict(from_km=k, to_km=k + 20, days=["low", "moderate", "high", "high", "low"], dates=dates) for k in range(0, 122, 20)]
+    for narrow in (True, False):
+        svg = rp.along_svg(s, rows, places, narrow=narrow)
+        H = float(re.search(r'viewBox="0 0 [\d.]+ ([\d.]+)"', svg)[1])
+        hits = re.findall(r'<a href="spot/[^"]+/"><rect x="[\d.-]+" y="([\d.]+)" width="[\d.]+" height="([\d.]+)" class="hit"/>', svg)
+        assert hits and len(hits) == svg.count('<a href="spot/')
+        assert all(float(h) >= 32 and float(y) + float(h) <= H for y, h in hits), (hits, H)
+    assert ".rl .hit, .fa .hit { fill:none; pointer-events:all; }" in rp.RIVER_CSS
+
