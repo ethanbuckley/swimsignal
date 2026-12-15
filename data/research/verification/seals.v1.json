@@ -89,5 +89,50 @@
       "mode": "external",
       "why": "Part 2 reads the saved wave forecasts for days 0 to 5 once, on or after 16 February 2027 (files to 31 January), or on 1 April 2027 on files to 15 March if its gate is short. It scores them against buoys, which this archive does not hold, but the archive stays out of the same forecasts until the later of the two possible reads."
     }
-  ]
+  ],
+  "frozen_groups": {
+    "_about": "Every id each group held when the seals were written (data/raw/bathing_waters_inland.json, 15 Dec 2026). load_seals fails closed if the file no longer holds any of them, so a truncated file cannot leave one place unprotected. Ids the file adds later join the group; none may leave it before every seal using the group has been read.",
+    "inland-river-bathing-waters": [
+      "ukd4308-46501",
+      "ukd6300-40752",
+      "uke2203-08903",
+      "uke2204-08905",
+      "uke4100-08901",
+      "uke4200-08904",
+      "ukg2100-36070",
+      "ukg2200-36060",
+      "ukg2200-36071",
+      "ukh1201-09801",
+      "ukh1401-11051",
+      "ukh1406-10712",
+      "uki2203-11942",
+      "ukj1102-11941",
+      "ukj1402-11946",
+      "ukj1403-11947",
+      "ukj3308-19001",
+      "ukk1500-19002",
+      "ukk2301-36051",
+      "ukk2304-35201"
+    ],
+    "inland-lake-bathing-waters": [
+      "ukd1101-45800",
+      "ukd1203-45625",
+      "ukd1203-45650",
+      "ukd1203-45675",
+      "ukd1203-45700",
+      "ukd1230-45725",
+      "ukd1230-45750",
+      "ukd1230-45775",
+      "ukf1400-09750",
+      "ukf2208-09701",
+      "ukf2208-09702",
+      "uki1101-11910",
+      "uki1101-11920",
+      "uki1101-11930",
+      "uki1106-11940",
+      "ukj2310-11945",
+      "ukk1100-36050",
+      "ukk1302-11760"
+    ]
+  }
 }

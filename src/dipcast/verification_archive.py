@@ -153,6 +153,22 @@ def load_seals(path: Path = SEALS_PATH, waters: Path | None = None) -> list[Seal
     except (OSError, ValueError, KeyError, TypeError) as e:
         raise SealsUnresolved(f"seals file unreadable: {e}") from e
     groups, known = seal_groups(waters)
+    # The frozen membership: a file that lost even one protected place (truncated, or an entry edited away) fails.
+    frozen = doc.get("frozen_groups")
+    if not isinstance(frozen, dict):
+        raise SealsUnresolved("seals file has no frozen_groups")
+    for g in GROUP_KINDS:
+        if g == "inland-bathing-waters":
+            want = set(frozen.get("inland-river-bathing-waters") or []) | set(frozen.get("inland-lake-bathing-waters") or [])
+        else:
+            want = frozen.get(g)
+            if not isinstance(want, list) or not want:
+                raise SealsUnresolved(f"seals file: frozen group {g} missing or empty")
+            want = set(want)
+        lost = sorted(want - groups[g])
+        if lost:
+            raise SealsUnresolved(f"group {g} lacks {len(lost)} frozen place(s): {', '.join(lost[:5])}")
+        groups[g] = groups[g] | frozenset(want)
     out = []
     for s in entries:
         try:
@@ -164,7 +180,7 @@ def load_seals(path: Path = SEALS_PATH, waters: Path | None = None) -> list[Seal
                 if loc in groups:
                     locs |= groups[loc]
                 elif loc in known:
-                    locs.add(loc)
+                    locs.add(loc)   # an id named in a seal: checked against the file here
                 else:
                     raise SealsUnresolved(f"seal {s['id']}: location {loc!r} is no group or known bathing water")
             if not locs or not s["forecasts"]:

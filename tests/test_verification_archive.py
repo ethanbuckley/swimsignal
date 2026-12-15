@@ -343,3 +343,22 @@ def test_unresolved_seals_keep_collecting_but_pair_and_score_nothing(tmp_path, m
     assert out["prospective"]["sea_temp"] == 2                          # collection carried on
     assert "joined" not in out and "report" not in out
     assert not (tmp_path / va.REPORT_FILE).exists()
+
+
+def test_a_truncated_file_that_lost_one_protected_place_fails_closed(tmp_path):
+    """Both groups non-empty, one lake gone: still an error (review, 15 Dec 2026 evening)."""
+    bws = json.loads((va.config.RAW / va.BW_FILE).read_text())
+    for drop in ("ukd1203-45675", "uke4100-08901"):          # a lake under two seals; a river under v2-live
+        p = _waters(tmp_path, [b for b in bws if b["id"] != drop])
+        with pytest.raises(va.SealsUnresolved, match="frozen place"):
+            va.load_seals(waters=p)
+    p = _waters(tmp_path, bws + [{"id": "ukx9999-00001", "kind": "lake"}])   # a new water joins, nothing is lost
+    lr = {s.id: s for s in va.load_seals(waters=p)}["lake-range-2027"]
+    assert "ukx9999-00001" in lr.locations and len(lr.locations) == 19
+
+
+def test_the_frozen_lists_match_the_file_as_committed():
+    doc = json.loads(va.SEALS_PATH.read_text())["frozen_groups"]
+    bws = json.loads((va.config.RAW / va.BW_FILE).read_text())
+    assert sorted(doc["inland-river-bathing-waters"]) == sorted(b["id"] for b in bws if b["kind"] == "river")
+    assert sorted(doc["inland-lake-bathing-waters"]) == sorted(b["id"] for b in bws if b["kind"] == "lake")

@@ -88,7 +88,7 @@ empty, and the lake range 2027 seal protected 0 of 18 lakes and the v2-live seal
 without an id and a kind of river or lake, leaves any group empty, or when a seal names a location that is neither a
 group nor a known bathing water. `join_observations()` and `report()` refuse an empty seal list. When the seals do
 not resolve, `run()` still collects forecasts, which opens no outcome, but pairs nothing and writes no report, and the
-build's health says `seals unresolved`. A record's seal is worked out again whenever it is paired or scored, so
+build's health says `seals unresolved`. **Frozen membership (added the same evening, on Ethan's second review):** `seals.v1.json` keeps `frozen_groups`, the 20 river and 18 lake ids the groups held on 15 December. If the file no longer holds any one of them (a truncated file that still leaves both groups non-empty), the seals fail closed too. Ids the file adds later join the group. A record's seal is worked out again whenever it is paired or scored, so
 records collected meanwhile are covered once the seals resolve. Regression tests: `tests/test_verification_archive.py`.
 
 All five are "external": the read named in the record owns the outcome, so the archive does not pair those records
