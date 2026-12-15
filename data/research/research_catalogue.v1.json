@@ -1672,6 +1672,13 @@
   },
   "1011": {
    "n": 1011,
+   "state": "merged",
+   "branch": "claude/project-thread-uhmz2r",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "1021": {
+   "n": 1021,
    "state": "open",
    "branch": "claude/project-thread-uhmz2r",
    "branch_exists": true,
@@ -5736,7 +5743,8 @@
     }
    ],
    "prs": [
-    1011
+    1011,
+    1021
    ]
   },
   {
