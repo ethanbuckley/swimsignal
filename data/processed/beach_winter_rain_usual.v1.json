@@ -1,0 +1,1210 @@
+{
+ "schema": "swimsignal.beach-winter-rain-usual",
+ "version": "1.0",
+ "rule": "beach-winter-rain-word-v1",
+ "what": "Per 0.1 degree square of an English bathing water: one third and two thirds of the ERA5-Land rain in the 48 hours to 12:00 Europe/London on October to April days from 1 February 2012 to 30 April 2026, to 0.1 mm. Under the lower: less rain than usual; over the upper: more; else about. A square whose two are closer than 1.0 mm has no word (word false).",
+ "made_by": "scripts/beach_winter/cuts_all.py, with scripts/beach_winter/beach_read.py cutpoints unchanged",
+ "statement": "docs/BEACH-WINTER-STATEMENT-2026-12.md",
+ "points_file": "data/raw/bathing_water_points.json (england)",
+ "squares_read_froze": [
+  "50.200_-4.800",
+  "50.400_-4.200",
+  "50.400_-4.400",
+  "50.400_-4.500",
+  "50.400_-5.100",
+  "50.600_-3.400",
+  "50.700_-2.900",
+  "50.800_-4.600",
+  "51.200_-4.200",
+  "55.000_-1.400"
+ ],
+ "squares_without_rain_files": [
+  "50.900_-1.800",
+  "51.000_-3.100",
+  "51.100_-1.800",
+  "51.200_-0.800",
+  "51.300_-2.300",
+  "51.400_-0.300",
+  "51.500_-2.600",
+  "51.500_-1.100",
+  "51.500_-0.200",
+  "51.600_-1.100",
+  "51.600_-0.200",
+  "51.700_-2.000",
+  "51.800_-1.300",
+  "52.000_0.700",
+  "52.200_0.100",
+  "52.400_-2.700",
+  "52.500_1.400",
+  "52.600_-2.500",
+  "52.700_-2.800",
+  "52.700_-0.600",
+  "52.900_-1.100",
+  "53.200_-2.900",
+  "53.900_-2.400",
+  "53.900_-1.800",
+  "53.900_-1.400",
+  "54.000_-1.500",
+  "54.300_-3.100",
+  "54.300_-3.000",
+  "54.400_-3.100",
+  "54.400_-2.900",
+  "54.400_-1.700",
+  "54.600_-3.100"
+ ],
+ "credit": "Contains modified Copernicus Climate Change Service information (ERA5-Land).",
+ "squares": {
+  "50.000_-5.700": {
+   "days": 3061,
+   "lower": 1.3,
+   "upper": 7.8,
+   "word": true
+  },
+  "50.000_-5.300": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 6.6,
+   "word": true
+  },
+  "50.000_-5.200": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 6.6,
+   "word": true
+  },
+  "50.000_-5.100": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 6.6,
+   "word": true
+  },
+  "50.100_-5.700": {
+   "days": 3061,
+   "lower": 1.3,
+   "upper": 7.8,
+   "word": true
+  },
+  "50.100_-5.500": {
+   "days": 3061,
+   "lower": 1.3,
+   "upper": 7.5,
+   "word": true
+  },
+  "50.100_-5.400": {
+   "days": 3061,
+   "lower": 1.0,
+   "upper": 6.6,
+   "word": true
+  },
+  "50.100_-5.300": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.2,
+   "word": true
+  },
+  "50.100_-5.100": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.2,
+   "word": true
+  },
+  "50.200_-5.500": {
+   "days": 3061,
+   "lower": 1.0,
+   "upper": 6.6,
+   "word": true
+  },
+  "50.200_-5.400": {
+   "days": 3061,
+   "lower": 1.0,
+   "upper": 6.6,
+   "word": true
+  },
+  "50.200_-5.000": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 5.9,
+   "word": true
+  },
+  "50.200_-4.900": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 6.2,
+   "word": true
+  },
+  "50.200_-4.800": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 6.2,
+   "word": true
+  },
+  "50.200_-3.900": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 7.5,
+   "word": true
+  },
+  "50.200_-3.800": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 7.5,
+   "word": true
+  },
+  "50.300_-5.300": {
+   "days": 3061,
+   "lower": 1.1,
+   "upper": 6.9,
+   "word": true
+  },
+  "50.300_-5.200": {
+   "days": 3061,
+   "lower": 1.1,
+   "upper": 6.9,
+   "word": true
+  },
+  "50.300_-4.800": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.3,
+   "word": true
+  },
+  "50.300_-4.700": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 7.1,
+   "word": true
+  },
+  "50.300_-4.600": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 7.5,
+   "word": true
+  },
+  "50.300_-4.300": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 7.4,
+   "word": true
+  },
+  "50.300_-4.200": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 7.2,
+   "word": true
+  },
+  "50.300_-4.100": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 7.0,
+   "word": true
+  },
+  "50.300_-4.000": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 6.8,
+   "word": true
+  },
+  "50.300_-3.900": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 7.0,
+   "word": true
+  },
+  "50.300_-3.700": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.9,
+   "word": true
+  },
+  "50.300_-3.600": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.7,
+   "word": true
+  },
+  "50.400_-5.200": {
+   "days": 3061,
+   "lower": 1.1,
+   "upper": 6.9,
+   "word": true
+  },
+  "50.400_-5.100": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 6.6,
+   "word": true
+  },
+  "50.400_-5.000": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 6.6,
+   "word": true
+  },
+  "50.400_-4.700": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 7.1,
+   "word": true
+  },
+  "50.400_-4.500": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 7.4,
+   "word": true
+  },
+  "50.400_-4.400": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 7.4,
+   "word": true
+  },
+  "50.400_-4.300": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 7.4,
+   "word": true
+  },
+  "50.400_-4.200": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 7.2,
+   "word": true
+  },
+  "50.400_-4.100": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 7.0,
+   "word": true
+  },
+  "50.400_-3.700": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 6.3,
+   "word": true
+  },
+  "50.400_-3.600": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 6.2,
+   "word": true
+  },
+  "50.400_-3.500": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 6.2,
+   "word": true
+  },
+  "50.500_-5.000": {
+   "days": 3061,
+   "lower": 1.2,
+   "upper": 7.5,
+   "word": true
+  },
+  "50.500_-3.500": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.9,
+   "word": true
+  },
+  "50.500_-2.400": {
+   "days": 3061,
+   "lower": 0.4,
+   "upper": 5.6,
+   "word": true
+  },
+  "50.600_-4.900": {
+   "days": 3061,
+   "lower": 1.4,
+   "upper": 8.5,
+   "word": true
+  },
+  "50.600_-4.800": {
+   "days": 3061,
+   "lower": 1.4,
+   "upper": 8.5,
+   "word": true
+  },
+  "50.600_-3.500": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.8,
+   "word": true
+  },
+  "50.600_-3.400": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.8,
+   "word": true
+  },
+  "50.600_-3.300": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 5.2,
+   "word": true
+  },
+  "50.600_-2.500": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 5.8,
+   "word": true
+  },
+  "50.600_-2.400": {
+   "days": 3061,
+   "lower": 0.4,
+   "upper": 5.6,
+   "word": true
+  },
+  "50.600_-2.300": {
+   "days": 3061,
+   "lower": 0.4,
+   "upper": 5.4,
+   "word": true
+  },
+  "50.600_-2.200": {
+   "days": 3061,
+   "lower": 0.4,
+   "upper": 5.2,
+   "word": true
+  },
+  "50.600_-2.100": {
+   "days": 3061,
+   "lower": 0.4,
+   "upper": 5.0,
+   "word": true
+  },
+  "50.600_-2.000": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 5.6,
+   "word": true
+  },
+  "50.600_-1.200": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.3,
+   "word": true
+  },
+  "50.700_-4.600": {
+   "days": 3061,
+   "lower": 1.3,
+   "upper": 8.1,
+   "word": true
+  },
+  "50.700_-3.300": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 5.2,
+   "word": true
+  },
+  "50.700_-3.200": {
+   "days": 3061,
+   "lower": 0.4,
+   "upper": 5.0,
+   "word": true
+  },
+  "50.700_-3.100": {
+   "days": 3061,
+   "lower": 0.4,
+   "upper": 5.0,
+   "word": true
+  },
+  "50.700_-2.900": {
+   "days": 3061,
+   "lower": 0.4,
+   "upper": 5.0,
+   "word": true
+  },
+  "50.700_-2.800": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 5.4,
+   "word": true
+  },
+  "50.700_-2.700": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 5.4,
+   "word": true
+  },
+  "50.700_-2.000": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 5.6,
+   "word": true
+  },
+  "50.700_-1.900": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 6.0,
+   "word": true
+  },
+  "50.700_-1.800": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 6.0,
+   "word": true
+  },
+  "50.700_-1.700": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 6.7,
+   "word": true
+  },
+  "50.700_-1.600": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 6.2,
+   "word": true
+  },
+  "50.700_-1.500": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 6.2,
+   "word": true
+  },
+  "50.700_-1.200": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.3,
+   "word": true
+  },
+  "50.700_-1.100": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.3,
+   "word": true
+  },
+  "50.700_-0.800": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.3,
+   "word": true
+  },
+  "50.700_0.200": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.4,
+   "word": true
+  },
+  "50.800_-4.600": {
+   "days": 3061,
+   "lower": 1.5,
+   "upper": 8.6,
+   "word": true
+  },
+  "50.800_-1.400": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 5.8,
+   "word": true
+  },
+  "50.800_-1.300": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 5.8,
+   "word": true
+  },
+  "50.800_-1.200": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 5.4,
+   "word": true
+  },
+  "50.800_-1.100": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 5.5,
+   "word": true
+  },
+  "50.800_-1.000": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.5,
+   "word": true
+  },
+  "50.800_-0.900": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.3,
+   "word": true
+  },
+  "50.800_-0.700": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.3,
+   "word": true
+  },
+  "50.800_-0.600": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.5,
+   "word": true
+  },
+  "50.800_-0.500": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.4,
+   "word": true
+  },
+  "50.800_-0.400": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.5,
+   "word": true
+  },
+  "50.800_-0.300": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.6,
+   "word": true
+  },
+  "50.800_-0.200": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 5.7,
+   "word": true
+  },
+  "50.800_-0.100": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 5.8,
+   "word": true
+  },
+  "50.800_0.000": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.5,
+   "word": true
+  },
+  "50.800_0.100": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.5,
+   "word": true
+  },
+  "50.800_0.300": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.2,
+   "word": true
+  },
+  "50.800_0.400": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 6.2,
+   "word": true
+  },
+  "50.800_0.500": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.5,
+   "word": true
+  },
+  "50.800_0.600": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.5,
+   "word": true
+  },
+  "50.900_-4.600": {
+   "days": 3061,
+   "lower": 1.8,
+   "upper": 9.5,
+   "word": true
+  },
+  "50.900_0.600": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.5,
+   "word": true
+  },
+  "50.900_0.700": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.1,
+   "word": true
+  },
+  "50.900_0.800": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.1,
+   "word": true
+  },
+  "51.000_-4.500": {
+   "days": 3061,
+   "lower": 1.6,
+   "upper": 8.9,
+   "word": true
+  },
+  "51.000_-4.200": {
+   "days": 3061,
+   "lower": 1.1,
+   "upper": 7.3,
+   "word": true
+  },
+  "51.000_1.000": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 5.3,
+   "word": true
+  },
+  "51.100_-4.200": {
+   "days": 3061,
+   "lower": 1.3,
+   "upper": 8.3,
+   "word": true
+  },
+  "51.100_1.100": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.0,
+   "word": true
+  },
+  "51.100_1.200": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 5.2,
+   "word": true
+  },
+  "51.200_-4.200": {
+   "days": 3061,
+   "lower": 1.5,
+   "upper": 9.0,
+   "word": true
+  },
+  "51.200_-4.100": {
+   "days": 3061,
+   "lower": 1.5,
+   "upper": 9.0,
+   "word": true
+  },
+  "51.200_-4.000": {
+   "days": 3061,
+   "lower": 1.4,
+   "upper": 9.0,
+   "word": true
+  },
+  "51.200_-3.800": {
+   "days": 3061,
+   "lower": 1.3,
+   "upper": 9.1,
+   "word": true
+  },
+  "51.200_-3.600": {
+   "days": 3061,
+   "lower": 1.2,
+   "upper": 8.5,
+   "word": true
+  },
+  "51.200_-3.500": {
+   "days": 3061,
+   "lower": 1.2,
+   "upper": 8.3,
+   "word": true
+  },
+  "51.200_-3.400": {
+   "days": 3061,
+   "lower": 1.2,
+   "upper": 8.3,
+   "word": true
+  },
+  "51.200_1.400": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 5.4,
+   "word": true
+  },
+  "51.300_-3.000": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 5.6,
+   "word": true
+  },
+  "51.300_1.400": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.4,
+   "word": true
+  },
+  "51.400_-3.000": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 5.6,
+   "word": true
+  },
+  "51.400_-2.900": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 5.8,
+   "word": true
+  },
+  "51.400_0.800": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.8,
+   "word": true
+  },
+  "51.400_0.900": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.8,
+   "word": true
+  },
+  "51.400_1.000": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.8,
+   "word": true
+  },
+  "51.400_1.100": {
+   "days": 3061,
+   "lower": 0.5,
+   "upper": 4.2,
+   "word": true
+  },
+  "51.400_1.300": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.4,
+   "word": true
+  },
+  "51.400_1.400": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.4,
+   "word": true
+  },
+  "51.500_0.600": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.6,
+   "word": true
+  },
+  "51.500_0.700": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.8,
+   "word": true
+  },
+  "51.500_0.800": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.8,
+   "word": true
+  },
+  "51.800_0.900": {
+   "days": 3061,
+   "lower": 0.4,
+   "upper": 4.2,
+   "word": true
+  },
+  "51.800_1.000": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.5,
+   "word": true
+  },
+  "51.800_1.100": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 5.1,
+   "word": true
+  },
+  "51.800_1.200": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 5.1,
+   "word": true
+  },
+  "51.800_1.300": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 5.1,
+   "word": true
+  },
+  "51.900_1.100": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.8,
+   "word": true
+  },
+  "51.900_1.300": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 4.9,
+   "word": true
+  },
+  "52.000_1.300": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.6,
+   "word": true
+  },
+  "52.000_1.400": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.6,
+   "word": true
+  },
+  "52.100_1.300": {
+   "days": 3061,
+   "lower": 0.4,
+   "upper": 4.1,
+   "word": true
+  },
+  "52.300_1.700": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.8,
+   "word": true
+  },
+  "52.500_1.700": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.9,
+   "word": true
+  },
+  "52.600_1.700": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.9,
+   "word": true
+  },
+  "52.700_1.700": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.9,
+   "word": true
+  },
+  "52.800_1.600": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 4.7,
+   "word": true
+  },
+  "52.900_0.500": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 5.3,
+   "word": true
+  },
+  "52.900_1.200": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.8,
+   "word": true
+  },
+  "52.900_1.300": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.8,
+   "word": true
+  },
+  "52.900_1.400": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.8,
+   "word": true
+  },
+  "53.000_0.500": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 5.4,
+   "word": true
+  },
+  "53.000_0.800": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 5.1,
+   "word": true
+  },
+  "53.100_0.300": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.6,
+   "word": true
+  },
+  "53.200_0.300": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 5.0,
+   "word": true
+  },
+  "53.200_0.400": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 5.2,
+   "word": true
+  },
+  "53.300_0.300": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 4.6,
+   "word": true
+  },
+  "53.400_-3.200": {
+   "days": 3061,
+   "lower": 1.5,
+   "upper": 7.3,
+   "word": true
+  },
+  "53.400_-3.100": {
+   "days": 3061,
+   "lower": 1.5,
+   "upper": 7.3,
+   "word": true
+  },
+  "53.400_-3.000": {
+   "days": 3061,
+   "lower": 1.4,
+   "upper": 7.3,
+   "word": true
+  },
+  "53.500_-3.100": {
+   "days": 3061,
+   "lower": 1.6,
+   "upper": 8.2,
+   "word": true
+  },
+  "53.500_0.000": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.1,
+   "word": true
+  },
+  "53.600_-3.100": {
+   "days": 3061,
+   "lower": 1.7,
+   "upper": 8.7,
+   "word": true
+  },
+  "53.600_0.000": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 4.3,
+   "word": true
+  },
+  "53.700_-3.000": {
+   "days": 3061,
+   "lower": 1.8,
+   "upper": 9.4,
+   "word": true
+  },
+  "53.700_0.000": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 5.0,
+   "word": true
+  },
+  "53.800_-3.100": {
+   "days": 3061,
+   "lower": 1.9,
+   "upper": 9.8,
+   "word": true
+  },
+  "53.900_-3.000": {
+   "days": 3061,
+   "lower": 1.9,
+   "upper": 10.3,
+   "word": true
+  },
+  "53.900_-0.200": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 5.0,
+   "word": true
+  },
+  "54.000_-0.200": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 4.5,
+   "word": true
+  },
+  "54.100_-3.300": {
+   "days": 3061,
+   "lower": 2.1,
+   "upper": 11.8,
+   "word": true
+  },
+  "54.100_-2.900": {
+   "days": 3061,
+   "lower": 1.7,
+   "upper": 10.1,
+   "word": true
+  },
+  "54.100_-0.200": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.7,
+   "word": true
+  },
+  "54.100_-0.100": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.8,
+   "word": true
+  },
+  "54.200_-3.400": {
+   "days": 3061,
+   "lower": 2.1,
+   "upper": 11.8,
+   "word": true
+  },
+  "54.200_-3.300": {
+   "days": 3061,
+   "lower": 2.1,
+   "upper": 11.8,
+   "word": true
+  },
+  "54.200_-0.400": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.8,
+   "word": true
+  },
+  "54.200_-0.300": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.7,
+   "word": true
+  },
+  "54.200_-0.200": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.7,
+   "word": true
+  },
+  "54.300_-0.400": {
+   "days": 3061,
+   "lower": 1.1,
+   "upper": 5.6,
+   "word": true
+  },
+  "54.400_-3.500": {
+   "days": 3061,
+   "lower": 2.0,
+   "upper": 11.6,
+   "word": true
+  },
+  "54.400_-0.500": {
+   "days": 3061,
+   "lower": 1.2,
+   "upper": 5.9,
+   "word": true
+  },
+  "54.500_-3.600": {
+   "days": 3061,
+   "lower": 2.2,
+   "upper": 11.8,
+   "word": true
+  },
+  "54.500_-0.700": {
+   "days": 3061,
+   "lower": 1.2,
+   "upper": 5.5,
+   "word": true
+  },
+  "54.500_-0.600": {
+   "days": 3061,
+   "lower": 1.2,
+   "upper": 5.5,
+   "word": true
+  },
+  "54.600_-1.200": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 4.8,
+   "word": true
+  },
+  "54.600_-1.100": {
+   "days": 3061,
+   "lower": 1.0,
+   "upper": 5.1,
+   "word": true
+  },
+  "54.600_-1.000": {
+   "days": 3061,
+   "lower": 1.1,
+   "upper": 5.3,
+   "word": true
+  },
+  "54.700_-1.200": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 4.8,
+   "word": true
+  },
+  "54.800_-3.400": {
+   "days": 3061,
+   "lower": 1.4,
+   "upper": 9.0,
+   "word": true
+  },
+  "54.800_-1.300": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 4.1,
+   "word": true
+  },
+  "54.900_-1.400": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 4.1,
+   "word": true
+  },
+  "54.900_-1.300": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 4.1,
+   "word": true
+  },
+  "55.000_-1.400": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.3,
+   "word": true
+  },
+  "55.100_-1.500": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 4.6,
+   "word": true
+  },
+  "55.200_-1.500": {
+   "days": 3061,
+   "lower": 1.0,
+   "upper": 4.9,
+   "word": true
+  },
+  "55.300_-1.600": {
+   "days": 3061,
+   "lower": 1.0,
+   "upper": 5.0,
+   "word": true
+  },
+  "55.400_-1.600": {
+   "days": 3061,
+   "lower": 1.0,
+   "upper": 4.9,
+   "word": true
+  },
+  "55.500_-1.600": {
+   "days": 3061,
+   "lower": 1.0,
+   "upper": 4.8,
+   "word": true
+  },
+  "55.600_-1.700": {
+   "days": 3061,
+   "lower": 1.0,
+   "upper": 4.8,
+   "word": true
+  },
+  "55.800_-2.000": {
+   "days": 3061,
+   "lower": 1.1,
+   "upper": 5.3,
+   "word": true
+  }
+ }
+}

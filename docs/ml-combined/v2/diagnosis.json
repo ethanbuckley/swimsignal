@@ -1,0 +1,98 @@
+{
+ "note": "exploratory, after the read: rows now seen; per-point matching uses the results (hindsight)",
+ "per_point_level_matched": {
+  "brier": {
+   "v2": 0.14349,
+   "production_deployed": 0.15364,
+   "v2_noown": 0.14512,
+   "v1e": 0.16155
+  },
+  "v2-production_deployed": {
+   "mean": -0.01015,
+   "ci95": [
+    -0.01615,
+    -0.00508
+   ]
+  },
+  "v2-v2_noown": {
+   "ci95": [
+    -0.00616,
+    0.00222
+   ]
+  }
+ },
+ "between_points": {
+  "points": 26,
+  "spearman_mean_chance_vs_share": {
+   "v2": 0.871,
+   "production_deployed": 0.277,
+   "v2_noown": 0.433,
+   "v1e": 0.297
+  },
+  "share_range": [
+   0.0,
+   0.935
+  ]
+ },
+ "calibration_v2": [
+  {
+   "mean_chance": 0.087,
+   "share_over": 0.035,
+   "rows": 144
+  },
+  {
+   "mean_chance": 0.148,
+   "share_over": 0.139,
+   "rows": 144
+  },
+  {
+   "mean_chance": 0.217,
+   "share_over": 0.182,
+   "rows": 143
+  },
+  {
+   "mean_chance": 0.308,
+   "share_over": 0.28,
+   "rows": 143
+  },
+  {
+   "mean_chance": 0.405,
+   "share_over": 0.375,
+   "rows": 144
+  },
+  {
+   "mean_chance": 0.502,
+   "share_over": 0.58,
+   "rows": 143
+  },
+  {
+   "mean_chance": 0.592,
+   "share_over": 0.657,
+   "rows": 143
+  },
+  {
+   "mean_chance": 0.677,
+   "share_over": 0.792,
+   "rows": 144
+  },
+  {
+   "mean_chance": 0.763,
+   "share_over": 0.86,
+   "rows": 143
+  },
+  {
+   "mean_chance": 0.902,
+   "share_over": 0.944,
+   "rows": 144
+  }
+ ],
+ "by_own_record_length": {
+  "over 30": {
+   "rows": 1435,
+   "points": 30,
+   "brier_v2": 0.1571,
+   "brier_v2_noown": 0.2081,
+   "brier_production": 0.3431
+  }
+ }
+}

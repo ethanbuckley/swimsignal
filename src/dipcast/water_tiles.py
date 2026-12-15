@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, beach_gauges, beach_rain_word, coastal, coastal_spills, daylight, lifeguards, rain_history, sea_temp, tide_gauge,
+from dipcast import (amenities, beach_gauges, beach_rain_word, beach_winter_word, coastal, coastal_spills, daylight, lifeguards, rain_history, sea_temp, tide_gauge,
                      tide_stream, typical, water_pages, waves_ahead, wavenet)
 
 UK = ZoneInfo("Europe/London")
@@ -296,6 +296,33 @@ def word_tile(site_id: str, at: tuple[float, float] | None, now: datetime) -> st
              f"May to September days since {escape(str(w.get('first') or 2012))}: the wettest third is more than usual, "
              "the driest third less.</p>",
              f'<p class="small">{escape(BEACH_WORD_NOTE)}</p>']
+    until = w["until"].strftime("%Y-%m-%dT%H:%M:%SZ")
+    return inside(tile("rain-word", "Rain against usual", face, sheet, f' data-until="{until}"'),
+                  "<script>(function(){var s=document.getElementById('rain-word');"
+                  "if(s&&Date.now()>Date.parse(s.dataset.until))s.remove();})();</script>")
+
+
+WINTER_WORD_NOTE = ("Rain at the beach's grid square, not a test of the water. In past winters at ten English beaches, nine "
+                    "of them in the South West, samples taken after more rain than usual tended to read higher than samples "
+                    "after usual or less rain: 25 in 100 were over 500 E. coli per 100 ml, against 3 in 100. Most of those "
+                    "samples were taken to investigate a beach, not on routine visits.")
+
+
+def winter_word_tile(site: dict, at: tuple[float, float] | None, now: datetime) -> str:
+    """Today's rain at the beach's square against usual for October to April there (beach_winter_word.py), behind
+    DIPCAST_BEACH_WINTER_WORD. The summer word's tile, name and place (word_tile), which shows only from May to
+    September, so the two never show together. The word leads; the sheet gives the Rain tile's figure, the thirds and
+    what the word rests on. Its script takes it away at midnight, as the word is today's."""
+    w = beach_winter_word.today(site, at, now)
+    if not w:
+        return ""
+    face = _words(escape(w["said"])) + _say("In the 2 days to midday today, against October to April here.")
+    sheet = [f"<p>{w['mm']:g}&nbsp;mm in the 2 days to midday today at this beach's grid square, the Rain tile's figure. "
+             f"The word compares it with the same square's October to April days since 2012: over {w['high']:g}&nbsp;mm, "
+             f"the wettest third, is more than usual; under {w['low']:g}&nbsp;mm, the driest third, is less. Those days come "
+             "from ERA5-Land, a reanalysis of past weather, and today's figure from the forecast service, so on a day of "
+             "light rain the two can differ.</p>",
+             f'<p class="small">{escape(WINTER_WORD_NOTE)}</p>']
     until = w["until"].strftime("%Y-%m-%dT%H:%M:%SZ")
     return inside(tile("rain-word", "Rain against usual", face, sheet, f' data-until="{until}"'),
                   "<script>(function(){var s=document.getElementById('rain-word');"
@@ -637,6 +664,7 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
     out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), waves_ahead_tile(site), high_water_tile(gauge, gauge_far, nation, now),
            stream_tile(site["id"], now), daylight_tile(at, now), rain,
            word_tile(site["id"], at, now) if nation == "england" else "",
+           winter_word_tile(site, at, now) if nation == "england" else "",
            gauges_tile(site["id"], at, now) if nation == "england" else "", spills,
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
            amenities_tile(site["id"]), access_tile(site["id"]),
