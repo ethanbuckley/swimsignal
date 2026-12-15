@@ -5687,11 +5687,11 @@
     "overflows",
     "evaluation"
    ],
-   "verdict": "Development on seen rows, not a test. On 3,647 rows at 98 places in 54 river systems, within-place order: observed history minus predicted history +0.014 (-0.0003 to +0.026), not shown either way; spill surprise added to the prediction -0.003 (-0.014 to +0.006), killed as stated.",
+   "verdict": "Development on seen rows, not a test. First run, 3,647 rows at 98 places in 54 river systems, within-place order: observed history minus predicted history +0.014 (-0.0003 to +0.026), not shown either way; spill surprise added to the prediction -0.003 (-0.014 to +0.006), killed as stated. Replication on 1,401 rows in 30 systems: observed minus predicted +0.023 (-0.018 to +0.043), not shown; the discharge-arrival gain +0.039 (-0.004 to +0.088), not replicated.",
    "scope": "River monitoring points and river bathing waters, summer samples 2024 to August 2026, EA annual start/stop records (corrected returns, not issue-time data), production's transport weights and travel times. Development figures on seen rows only.",
    "stage": "development",
-   "stage_note": "Nothing on the site changed. Observed history continues to a larger development read; spill surprise as one number is archived as an input.",
-   "next": "Extend the rows with the 2020-23 company event histories already held and Thames alerts, under a statement pushed before outcomes are joined, and read observed minus predicted with the same rule, by 31 January 2027.",
+   "stage_note": "Nothing on the site changed. The discharge-arrival gain found after the first run did not replicate; the transport experiment is designed and is judged on all rows.",
+   "next": "Build a logger of the Hub feed's starts and stops (shadow only) so the 2027 season gives issue-time rows, then run the transport experiment's development comparison under a pushed statement; logger by 31 January 2027.",
    "records": [
     {
      "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
@@ -5700,6 +5700,14 @@
     {
      "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
      "quote": "**By the plan: observed history is not shown to order a place's days better than predicted history; its interval"
+    },
+    {
+     "doc": "docs/V4-OBSERVED-SPILLS-2026-12.md",
+     "quote": "## Replication result, 15 December 2026"
+    },
+    {
+     "doc": "docs/V4-TRANSPORT-DESIGN-2026-12.md",
+     "quote": "# v4-transport: design of the pollution transport experiment, 15 December 2026"
     }
    ],
    "prs": [

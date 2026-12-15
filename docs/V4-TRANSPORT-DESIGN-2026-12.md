@@ -117,7 +117,8 @@ fitted, so the 2027 window is not lost.
 
 ## Steps
 
-1. Read the replication in V4-OBSERVED-SPILLS. Its outcome sets whether arrival is the primary hypothesis.
+1. ~~Read the replication in V4-OBSERVED-SPILLS.~~ Read 15 December 2026: the arrival gain did not replicate (R2
+   +0.039, −0.004 to +0.088). So the experiment is judged on all rows; arrival days are a reported subgroup.
 2. Build and test the Hub-feed history logger (shadow only, its own versioned log).
 3. Compute the kernel pressures and the untimed history (arm 3) in `scripts/v4_observed/`, inputs only.
 4. Push the statement (arms, metric, margin, kill condition as above), then run the development comparison.

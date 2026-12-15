@@ -5,8 +5,9 @@ that plan: replace the predicted spill history with the observed one, and test a
 expected). Development only, on rows every earlier study has already read. Nothing on the site changes. No
 forecast, issued prediction, frozen window, held-back row or the 2027 primary evaluation is touched.
 
-**Status: run once, 15 December 2026, on seen rows. Observed history: not shown either way (+0.014, −0.0003 to
-+0.026); next step is more rows. Spill surprise: killed as stated (−0.003).** The plan, the kill condition and the
+**Status: first run and replication read, 15 December 2026, on seen rows. Observed history: not shown either way
+in both (+0.014, −0.0003 to +0.026; replication +0.023, −0.018 to +0.043). The discharge-arrival gain did not
+replicate (R2 +0.039, −0.004 to +0.088). Spill surprise: killed as stated (−0.003).** The plan, the kill condition and the
 code were pushed in `5d969210` before any outcome was joined; the result section below was added after the run.
 
 ## The question
@@ -249,3 +250,46 @@ labelled exploratory, because that is where the +0.073 was found.
   transport experiment keeps arrival as a reported subgroup, not its primary.
 - R2 fails: the +0.073 does not replicate. It is recorded as a first-run subgroup finding only, and the transport
   experiment is judged on all rows.
+
+## Replication result, 15 December 2026
+
+Read once on commit `676c505` ([`replicate.json`](v4-observed/replicate.json)), after the statement above was pushed.
+1,401 rows at 66 places in 30 river systems (58 system-seasons), 38 places with 15 or more rows; 256 arrival rows,
+at only 4 places with 15 or more of them (13 with 8 or more). 49.8% over 900.
+
+| | Point | 95% interval | By the statement |
+|---|---|---|---|
+| **R1**, D_O = O − P, within-place order | +0.023 | −0.018 to +0.043 | **Not shown either way** |
+| **R2**, gain of O over P on arrival rows | +0.039 | −0.004 to +0.088 | **Does not replicate** (interval includes 0) |
+| **R3**, R2 on arrival rows minus other rows | +0.035 | −0.007 to +0.082 | **Interaction not shown** |
+
+Order by arm: B 0.410, P 0.419, O 0.442, PO 0.445. No figure reaches the +0.05 practical margin with an interval
+above zero.
+
+Reported, deciding nothing:
+
+| Rows | D_O | R2 | R3 | Arrival rows, order O − P (places with 8 or more) | Regression interaction (clustered 95% interval) |
+|---|---|---|---|---|---|
+| First run, out-of-fold (exploratory) | +0.014 | +0.044 (+0.024 to +0.065) | +0.042 (+0.023 to +0.063) | +0.103 (35 places) | +0.42 (+0.02 to +0.81), 54 systems |
+| Replication, both parts | +0.023 | +0.039 | +0.035 | +0.076 (13 places) | +0.25 (−0.27 to +0.77), 25 systems |
+| Held-back half 2024-26 | +0.021 | +0.010 | +0.007 | −0.007 (8 places) | +0.13 (−0.51 to +0.77), 16 systems |
+| Development rows 2020-23 | +0.028 | +0.116 | +0.109 | +0.208 (5 places) | +0.80 (+0.11 to +1.48), 9 systems |
+
+What this establishes:
+
+- **The arrival gain is not replicated.** On the independent rows its interval includes zero, and on the larger
+  part (the held-back half, 20 systems) it is near zero. The 2020-23 rows show it strongly, but from 5 places and 9
+  systems, and they share places (not years) with the first run. Not replicated does not mean disproved: the
+  replication interval (−0.004 to +0.088) includes the first-run size (+0.044).
+- **Observed history again points the same way overall** (+0.023 here, +0.014 before), and again cannot be told
+  from zero. Neither read alone reaches +0.05.
+- **The sample, not the method, limits this.** Only 4 replication places have 15 arrival rows. Every year with
+  spill records is now used.
+
+**By the statement:** the +0.073 is recorded as a first-run subgroup finding only. The transport experiment
+([design](V4-TRANSPORT-DESIGN-2026-12.md)) is judged on all rows, with arrival days a reported subgroup and the
+regime interaction (arm 6) its formal test.
+
+**Next deliverable:** the transport experiment's first build step, a logger of the Hub feed's starts and stops
+(shadow only), so the 2027 bathing season can give issue-time rows that no read has seen. Then the kernel pressures
+and the untimed arm, under a statement pushed first. Owner: Claude (research sessions); logger by 31 January 2027.
