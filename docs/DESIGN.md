@@ -8269,6 +8269,35 @@ shows until Ethan switches it on. Record: [BEACH-RAIN-WORD-2026-12](BEACH-RAIN-W
 - **No word without full readings, and nothing in its place** (**new**). The gauge tile beside it already says when a
   gauge has no reading; a second "no reading" would repeat it.
 
+## River level on the next days, built and switched off (15 December 2026)
+
+RIVER-LEVEL-AHEAD ([record](RIVER-LEVEL-AHEAD-2026-12.md)) read once on 15 December 2026: a forecast of a gauge's
+day-mean level beats "the river stays where it is" on days 1 to 3 and fails on day 4. Built behind
+`DIPCAST_RIVER_LEVEL_AHEAD`, **off**. Nothing on a page changes until Ethan sets it.
+
+- **Where (new).** Plan's River level cell, on a day after today, gets one more small line under the reading and its
+  trend; the boat and board planner's River level row gets the same words after "a reading now, not a forecast". At
+  river places whose gauge is one of the 44 the read scored, days 1 to 3 only. A lake, day 4 and later, and today show
+  nothing new.
+- **Today only, kept (already decided, "Conditions gives the river level", 4 December 2026).** The Conditions box's
+  River level row stays today's reading alone. The forecast line is a separate thing beside it on later days, never a
+  replacement for the reading, which keeps its "Measured" tag and its time.
+- **Tagged as an estimate (already decided, "What kind of value").** The existing `estimate` value tag, no new colour
+  or style. Never part of the pollution level, never a colour on the map.
+- **Three wordings, for Ethan to pick (new).** The switch's value picks one: `a`, `b` or `c`. Any other value is off.
+  The band words are the River level tile's (low, usual, high, very high for the gauge's EA usual range).
+  - a: "Forecast for Friday: high for this gauge". Shortest; the band only, which is what condition 3 of the read tested.
+  - b: "Forecast: likely higher than today, high for this gauge". Adds the direction. The read reported direction
+    (right 90% to 92% of the time when the river moved by more than a tenth of its range) but did not set a bar on it.
+  - c: "River level forecast: high for this gauge, from today's reading and the rain forecast; not a reading". Says
+    where it comes from; the longest.
+- **Never "safe".** A usual or low forecast level is not a statement about whether to swim. No wording says the water
+  is fit, and a high band does not tell anyone to stay out: the flood alerts and "too high to swim" words keep their
+  own rules.
+- **The shadow log runs separately** (`DIPCAST_RIVER_LEVEL_AHEAD_SHADOW=1`): a table in the state database, nothing on
+  a page. The page line, when set, reads the same rows, so it shows only on a day the log has run (the first build at
+  or after 06:00 UTC).
+
 ## A lake from space on its place's page (15 December 2026, off until Ethan switches it on)
 
 Steps 4 and 11 of the ambition plan, built as one feature. Rules, reads and results:

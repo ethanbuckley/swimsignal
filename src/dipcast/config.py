@@ -169,6 +169,10 @@ LAKE_SATVIEW = os.environ.get("DIPCAST_LAKE_SATVIEW", "") == "1"
 # same word in winter, built and switched off" (24 November 2026) for days 1 to 4. Rollback: delete the variable.
 RIVER_WINTER_DAYS = os.environ.get("DIPCAST_RIVER_WINTER_DAYS", "") == "1"
 RIVER_WINTER_DAYS_AHEAD = 4   # the read's longest lead that passed; the forecast's later days keep no word
+# River level on the next days (RIVER-LEVEL-AHEAD, docs/RIVER-LEVEL-AHEAD-2026-12.md, read 15 December 2026: days 1 to 3
+# pass, day 4 fails). Read in src/dipcast/river_level_ahead.py, not here: DIPCAST_RIVER_LEVEL_AHEAD=a, b or c shows days 1
+# to 3 on river places in that wording (docs/DESIGN.md, "River level on the next days"); DIPCAST_RIVER_LEVEL_AHEAD_SHADOW=1
+# logs only. Both off by default; Ethan decides. Rollback: delete the variable.
 
 # C1, the summer river water temperature less the EA point's own past error, at the river spots that are that EA point
 # (water_temp_c1.py, docs/WATER-TEMP-SUMMER-2026-12.md). On since 12 December 2026, Ethan's decision ("yep switch it
