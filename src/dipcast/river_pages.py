@@ -883,6 +883,10 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
         parts.append(f'<g class="plg{" " + s if s in ("at", "past") else ""}" data-p="{i}"><circle cx="{X}" cy="{y(p["km"]):.1f}" r="11" class="pl-halo"/>'
                      f'<circle cx="{X}" cy="{y(p["km"]):.1f}" r="6.5" class="place"/></g>')
     left, right = _Column(), _Column()
+    # The line's own last words ("Meets the River Ouse, 122 km") sit to the right of the line under its end: their slot is
+    # taken first, so no place's or overflow's label is put over them (on the Wharfe, two overflows at the mouth were).
+    end_y = y(L) + 22
+    right.taken.append((end_y - 13, end_y + 4))
     ovcol, tx_ov, anchor = (right, X + 40, "start") if narrow else (left, X - 50, "end")
     lead_x = X + 34 if narrow else X - 46
     # places first (they always show), then discharging overflows, streams, the other spills
@@ -915,7 +919,7 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
             cx = side(item)
             parts.append(f'<path d="M{lead_x} {ly:.1f} L{cx + (6 if narrow else -6)} {yy:.1f}" class="lead"/>'
                          f'<text x="{tx_ov}" y="{ly + 4:.1f}" class="ovl" text-anchor="{anchor}">{e(short_label(plain, 34 if narrow else 40))}</text>')
-    parts.append(f'<text x="{X + (40 if narrow else 10)}" y="{y(L) + 22:.1f}" class="km">{e(end_said(stem))}, {km_said(L)}</text>')
+    parts.append(f'<text x="{X + (40 if narrow else 10)}" y="{end_y:.1f}" class="km">{e(end_said(stem))}, {km_said(L)}</text>')
     parts.append("</svg>")
     return "".join(parts)
 

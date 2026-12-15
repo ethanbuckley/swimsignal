@@ -207,7 +207,6 @@ def test_a_new_spill_still_on_its_stream_is_said_after_the_older_water():
     assert rp.water_said(ws, stem()) == ("Its water may now be 17 km to 18 km down the river (model estimate). "
                                          "Water from its latest spill may reach the river in about 6 hours.")
 
-
 # --------------------------------------------------------------------------- a listed place's days, said as the app says them
 
 def test_a_place_day_says_its_level_with_its_noun():
@@ -231,3 +230,23 @@ def test_places_on_the_river_carry_risk_and_the_teal_words():
     assert cells == ["High risk", "Very high risk", "No overflow upstream"]
     assert ">No level" not in h
     assert "No monitored overflow found upstream" in h   # the drawing's label for There
+
+def _boxes(svg):
+    """Each text's (y top, y bottom, x start) on a narrow drawing, every text there being anchored at its start."""
+    import re as _re
+    return [(float(y) - 12, float(y) + 3, float(x), t) for x, y, t in _re.findall(r'<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)</text>', svg)]
+
+
+def test_no_label_is_put_over_the_end_of_the_river():
+    # The Wharfe's foot on 15 Dec 2026: two overflows that spilled, 0.2 km and 0 km above where it meets the Ouse.
+    s = stem(length_km=122.0, into="River Ouse", end_kind="meets")
+    h = lambda n: NOW - pd.Timedelta(hours=n)
+    js = [rp.Join(f"T{i}", km, 0.0, None, dict(has_live=True, data_state="live", status=0, latest_event_start=h(20),
+                                                latest_event_end=h(19), site_name=nm, company="Yorkshire Water"))
+          for i, (km, nm) in enumerate([(121.8, "TRAFALGAR STREET/CSO"), (122.0, "KIRK HAMMERTON/STW")])]
+    rp.mark_recent(js, NOW)
+    for narrow in (True, False):
+        svg = rp.river_line_svg(s, js, [], [], [], NOW, narrow=narrow)
+        end = next(b for b in _boxes(svg) if b[3].startswith("Meets the River Ouse"))
+        others = [b for b in _boxes(svg) if b[3] != end[3] and b[2] >= end[2] - 1]   # texts on the end's side of the line
+        assert all(b[1] + 1 <= end[0] or b[0] - 1 >= end[1] for b in others), (narrow, end, others)
