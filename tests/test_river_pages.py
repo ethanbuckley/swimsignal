@@ -1,4 +1,6 @@
 """River pages (src/dipcast/river_pages.py): the parts that need no river network."""
+import re
+
 import pandas as pd
 import pytest
 
@@ -204,3 +206,28 @@ def test_a_new_spill_still_on_its_stream_is_said_after_the_older_water():
     ws = rp.spill_water([j], stem(), NOW, v_ms=0.2)
     assert rp.water_said(ws, stem()) == ("Its water may now be 17 km to 18 km down the river (model estimate). "
                                          "Water from its latest spill may reach the river in about 6 hours.")
+
+
+# --------------------------------------------------------------------------- a listed place's days, said as the app says them
+
+def test_a_place_day_says_its_level_with_its_noun():
+    assert [rp.day_word(lv) for lv in ("low", "moderate", "high", "very high")] == \
+        ["Low risk", "Moderate risk", "High risk", "Very high risk"]
+
+
+def test_a_place_with_no_overflow_upstream_is_said_in_teal_never_no_level():
+    assert rp.day_word("no overflows") == "No overflow upstream"
+    assert rp.day_bar("no overflows") == rp.NO_OVERFLOW_COLOUR
+    assert rp.word_colour("no overflows") == rp.NO_OVERFLOW_WORD
+    assert rp.day_word(None) == "No level" and rp.day_bar(None) == "#c9d2d6"   # no forecast at all stays grey
+
+
+def test_places_on_the_river_carry_risk_and_the_teal_words():
+    s = stem(into="River Ouse", end_kind="meets")
+    places = [dict(id="a", name="Here", km=10.0, level="high", days=[dict(day="Tue", level="high"), dict(day="Wed", level="very high")]),
+              dict(id="b", name="There", km=20.0, level="no overflows", days=[dict(day="Tue", level="no overflows")])]
+    h = rp.page(s, [], [], places, [], NOW, set())
+    cells = re.findall(r'<span class="dw"[^>]*>([^<]*)</span>', h)
+    assert cells == ["High risk", "Very high risk", "No overflow upstream"]
+    assert ">No level" not in h
+    assert "No monitored overflow found upstream" in h   # the drawing's label for There
