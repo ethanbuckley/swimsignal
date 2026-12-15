@@ -140,6 +140,11 @@ RADAR_SHADOW = os.environ.get("DIPCAST_RADAR_SHADOW", "") == "1"
 # September, the newest Landsat scenes over 150 lakes, their readings and the frozen candidate beside the live lake
 # estimate, in the state database. Logs only. Off unless DIPCAST_LAKE_SAT_SHADOW=1, which Ethan sets to start it.
 LAKE_SAT_SHADOW = os.environ.get("DIPCAST_LAKE_SAT_SHADOW", "") == "1"
+# The ml-combined-v2-live shadow (shadow_ml_v2.py, docs/ML-COMBINED-V2-LIVE-2026-12.md): with this on, a build logs
+# the frozen model's chance over 900 for today at each river bathing water in its file, beside production's, to the
+# state table shadow_ml_v2_live, May to September. Logs only; changes no forecast. Off unless DIPCAST_ML_V2_SHADOW=1,
+# which Ethan sets to start it.
+ML_V2_SHADOW = os.environ.get("DIPCAST_ML_V2_SHADOW", "") == "1"
 # Each overflow's own spill record (model/own_record.py, docs/OWN-RECORD-2026-12.md): with this on, the spill model
 # adds the frozen C1 offsets (fitted on January to August 2026) to the overflows of the companies it covers. Off unless
 # DIPCAST_OWN_RECORD is set. "1" covers every company the read supports (own_record.SUPPORTED); a list of names covers

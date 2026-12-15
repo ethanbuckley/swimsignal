@@ -167,15 +167,15 @@ def own_from_state(state: dict | None, newer: list[tuple[int, float]], day: int,
                    lag_days: int, shrink_m: float, recent: int) -> dict[str, float]:
     """Own-record features for a place on local day `day`, from its carried state (every result up to its cut-off;
     all of them older than `day - lag_days` by the time it is used) and `newer` results as (local day, E. coli),
-    of which those on or before `day - lag_days` count."""
+    of which those on or before `day - lag_days` and after the state's last day count."""
     p0, mu0 = pooled
     n, s, k = (state["n"], state["sum_log"], state["n_over"]) if state else (0, 0.0, 0)
     last = [(d, a) for d, a, _ in state["last"]] if state else []
     if state and state["last_day"] > day - lag_days:
         raise ValueError("the carried state holds results inside the lag")
     for d, e in sorted(newer, key=lambda x: x[0]):
-        if d > day - lag_days:
-            continue
+        if d > day - lag_days or (state and d <= state["last_day"]):
+            continue   # inside the lag, or already in the carried state
         a = float(np.log10(max(float(e), 1.0)))
         n, s, k = n + 1, s + a, k + (float(e) > 900)
         last.append((d, a))

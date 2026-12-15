@@ -68,7 +68,8 @@ cell-years (85 cells, 2012 to 2026) and 3 at two bathing-water cells (2021-22): 
 
 ## Freeze
 
-The fitted model is exported to `docs/ml-combined/v2-live/ml_combined_v2_live.model.json` with the own-record
+The fitted model is exported to `data/processed/ml_combined_v2_live.model.json` (where the build reads its frozen
+files; edited during the fetch, before any row was built or model fitted) with the own-record
 state of each river bathing water at the end of the 2026 season (every result up to 30 September 2026, as counts and
 sums, and the last 10). Its sha256 goes into an amendment and into the logger, which refuses any other file. That
 happens before the logger can write a line.
@@ -87,9 +88,13 @@ unless `DIPCAST_ML_V2_SHADOW=1`.
 - **Comparator, logged on the same line:** production's `p_ecoli_gt900` for the same spot and day from the same
   build, as issued.
 - **Fallback:** if any input is missing, the line logs no v2-live chance, `used: production`, and the reason.
-- **Each line:** version, model sha, issue time (UTC), spot, bathing-water id, day, both chances, which is used,
-  every input. In the state directory as `shadow_ml_combined_v2_live.jsonl`. No page, alert, level or score reads
-  it. It is not the 2027 primary evaluation, which stays as frozen.
+- **Each line:** version, model sha, issue time (UTC), bathing-water id, day, both chances (and production's
+  figure as published), which is used, every input. As the table `shadow_ml_v2_live` in the state database, the way
+  the radar shadow logs, so it persists with the state. (Edited before the fit: this said a JSONL file.) No page,
+  alert, level or score reads it. It is not the 2027 primary evaluation, which stays as frozen.
+- **When:** builds from May to September, until 30 September 2028 at the latest (the 2028 season is needed only if
+  2027 misses the row gate). If it is, the 2027 results must be added to the carried own-record state by a dated
+  amendment before 1 May 2028, because the build's sample file holds only the current season.
 
 ## The read
 

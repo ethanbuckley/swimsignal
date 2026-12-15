@@ -35,7 +35,7 @@ import river_read as rr  # noqa: E402
 
 STATEMENT = REPO / "docs" / "ML-COMBINED-V2-LIVE-2026-12.md"
 OUT = REPO / "docs" / "ml-combined" / "v2-live"
-MODEL = OUT / "ml_combined_v2_live.model.json"
+MODEL = REPO / "data" / "processed" / "ml_combined_v2_live.model.json"   # where the build reads it
 FREEZE = OUT / "freeze.json"
 POINT_FILES = {"held_out": "heldout_rows_best_match.parquet", "development": "dev_rows_2023_26_best_match.parquet"}
 KEEP = ["bw_id", "lat", "lon", "sample_time", "ecoli", "lrain48", "lrain24", "logit_risk", "doy_sin", "doy_cos",
@@ -161,6 +161,8 @@ def freeze() -> None:
     hist = rows[rows["bw_id"].isin(set(bw["bw_id"]))]
     out["own_state"] = live.own_state(hist, v.RECENT)
     out["upstream_fit"] = {str(k): float(g["upstream"].median()) for k, g in hist.groupby("bw_id")}
+    out["sites"] = {str(k): {"lat": float(g["lat"].iloc[0]), "lon": float(g["lon"].iloc[0])}
+                    for k, g in bw.groupby("bw_id")}
     out["own_state_cutoff"] = str(hist["sample_time"].max())
     # The export reproduces scikit-learn on every fit row.
     X = live.design(rows.reset_index(drop=True), v.own_record(rows.reset_index(drop=True), rows, model["pooled"],
@@ -169,7 +171,7 @@ def freeze() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     MODEL.write_text(json.dumps(out, separators=(",", ":")))
     rec = {"at": datetime.now(UTC).isoformat(timespec="seconds"), "commit": commit, "model": MODEL.name,
-           "sha256": sha(MODEL), "candidate_sha256": sha(HERE / "ml_combined_v2_live.py"), "v2_sha256": live.V2_SHA,
+           "path": str(MODEL.relative_to(REPO)), "sha256": sha(MODEL), "candidate_sha256": sha(HERE / "ml_combined_v2_live.py"), "v2_sha256": live.V2_SHA,
            "fit_rows": int(len(rows)), "fit_places": int(rows["bw_id"].nunique()),
            "fit_over_share": round(float((rows["ecoli"] > 900).mean()), 4),
            "bathing_waters": int(bw["bw_id"].nunique()), "bathing_water_rows": int(len(bw)),
