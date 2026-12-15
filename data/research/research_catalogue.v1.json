@@ -1690,6 +1690,13 @@
    "branch": "claude/project-thread-edchw9",
    "branch_exists": true,
    "date": "2026-12-15"
+  },
+  "1013": {
+   "n": 1013,
+   "state": "open",
+   "branch": "claude/project-thread-lot8n4",
+   "branch_exists": true,
+   "date": "2026-12-15"
   }
  },
  "entries": [
@@ -5787,6 +5794,35 @@
    ],
    "prs": [
     1012
+   ]
+  },
+  {
+   "id": "noise-ceiling",
+   "title": "NOISE-CEILING: how much of a river place's day-to-day spread in E. coli is sampling and lab noise",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "evaluation"
+   ],
+   "verdict": "Development on seen rows, not a test. Same-day results at one point vary about their day's mean by 0.043 (log10 units squared; 0.024 to 0.058 over points) against 0.30 within a place, about 14% of the spread. A forecast that knew each day's true value would order a place's days at about 0.83 to 0.86 (0.70 to 0.94 across every sensitivity); production orders the same rows at 0.37. Hindsight level, rain, sunshine and temperature reach 0.40 (+0.035, +0.010 to +0.057); adding same-day results elsewhere on the river reaches 0.46 (+0.094, +0.067 to +0.115).",
+   "scope": "410 same-day EA results in 81 groups at 20 river monitoring points (one holds 49%) and 53 Wessex Water results at Warleigh Weir, May to September 2012-26; within-place spread at 180 points; hindsight models on 10,411 river rows already read by RIVER-UNSEEN, v2-live and v3. Exploratory; the sealed winter reserve was not opened.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed. The limit on ordering days is missing information about the river on the day, not noise in the samples.",
+   "next": "Observed discharge timing (the transport list), scored in development as a share of the same-day-neighbour gain, and that gain split by upstream and downstream travel time.",
+   "records": [
+    {
+     "doc": "docs/NOISE-CEILING-2026-12.md",
+     "quote": "## Answer in brief"
+    },
+    {
+     "doc": "docs/NOISE-CEILING-2026-12.md",
+     "quote": "### Recommended next experiment"
+    }
+   ],
+   "prs": [
+    1013
    ]
   }
  ],
