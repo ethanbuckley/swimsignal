@@ -400,7 +400,11 @@ def test_issuing_writes_nothing_inside_the_repository(tmp_path):
     def state():
         r = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=all", "--ignored"],
                            capture_output=True, text=True, check=True).stdout
-        return {line for line in r.splitlines() if "__pycache__" not in line and ".pytest_cache" not in line}
+        # The environment is not the repository: CI keeps .venv inside the checkout, and another xdist worker can
+        # write into it (pytest's own files) while this test runs, which made it fail on PR #969 for no change of
+        # the briefing's.
+        return {line for line in r.splitlines()
+                if "__pycache__" not in line and ".pytest_cache" not in line and ".venv/" not in line}
     was = state()
     folder, _ = issue(tmp_path)
     B.decide(SESSION, tmp_path, "go", "Alex Example", "note")

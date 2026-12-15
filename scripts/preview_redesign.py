@@ -15,6 +15,7 @@ It serves the source files as they are, so an edit shows on reload:
 - /preview/map.json                             the map tiles: OpenStreetMap's, as a build with no provider
 - /preview/hero-photos.json                     made here from guides/*.toml by the build's own rule for the photo
                                                 that opens a place (src/dipcast/hero_photos.py)
+- /satview/                                     from DIR/satview/ (a lake's picture from space, docs/LAKE-SATVIEW-2026-12.md)
 - /data/...                                     from DIR; a file DIR lacks is fetched once from swimsignal.co.uk
                                                 and kept, so the levels and times are a real issue of the forecast
 - anything else (about.html, plan/, ...)        a redirect to the live site, so the preview's links to it work
@@ -84,6 +85,8 @@ class Handler(SimpleHTTPRequestHandler):
             return str(FONTS / rel[len("fonts/"):])
         if rel.startswith("guides/photos/"):
             return str(GUIDES / "photos" / rel[len("guides/photos/"):])
+        if rel.startswith("satview/"):
+            return str(self.data / rel)
         if rel.startswith("data/"):
             return str(self.data / rel[len("data/"):])
         if rel.endswith("/") or rel == "":
@@ -107,7 +110,7 @@ class Handler(SimpleHTTPRequestHandler):
         target = Path(self.translate_path(self.path))
         if rel.startswith("data/") and not target.is_file() and not self.offline:
             self.fetch_live(rel, target)
-        if not target.is_file() and not rel.startswith(("preview/", "data/", "fonts/", "guides/", "icons/")) \
+        if not target.is_file() and not rel.startswith(("preview/", "data/", "fonts/", "guides/", "icons/", "satview/")) \
                 and rel not in ("levels.js", "eatoday.js"):
             return self.redirect(f"{LIVE}/{rel}")
         return super().do_GET()

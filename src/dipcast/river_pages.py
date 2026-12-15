@@ -897,11 +897,12 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
         if ly is None:
             continue
         lvl = p.get("level")
-        word = f'{lvl.capitalize()} risk today' if lvl in LEVEL_COLOUR else "No level today"
+        word = (f'{lvl.capitalize()} risk today' if lvl in LEVEL_COLOUR
+                else ALONG_WORD["no overflows"] if lvl == "no overflows" else "No level today")
         tx = X + 40 if narrow else X + 76
         parts.append(f'<path d="M{X + 8} {yy:.1f} L{tx - 6} {ly:.1f}" class="lead"/>'
                      f'<a href="spot/{e(p["id"])}/"><text x="{tx}" y="{ly - 1:.1f}" class="pl">{e(p["name"])}</text></a>'
-                     f'<text x="{tx}" y="{ly + 14:.1f}" class="lv" style="fill:{LEVEL_WORD.get(lvl, "#56666f")}">{word}</text>')
+                     f'<text x="{tx}" y="{ly + 14:.1f}" class="lv" style="fill:{word_colour(lvl)}">{word}</text>')
     cands = ([(0, j.km, "ov", j) for j in spilled if live_state(j) == "discharging"]
              + [(1, km, "trib", nm) for km, nm in tribs]
              + [(2, j.km, "ov", j) for j in spilled if live_state(j) == "recent"])
@@ -962,8 +963,8 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     pl_items = []
     for p in sorted(places, key=lambda p: p["km"]):
         cells = "".join(
-            f'<span class="d"><span class="dn">{e(d["day"])}</span><span class="bar" style="background:{LEVEL_COLOUR.get(d["level"], "#c9d2d6")}"></span>'
-            f'<span class="dw" style="color:{LEVEL_WORD.get(d["level"], "#56666f")}">{e(d["level"].capitalize() if d["level"] in LEVEL_COLOUR else "No level")}</span></span>'
+            f'<span class="d"><span class="dn">{e(d["day"])}</span><span class="bar" style="background:{day_bar(d["level"])}"></span>'
+            f'<span class="dw" style="color:{word_colour(d["level"])}">{e(day_word(d["level"]))}</span></span>'
             for d in p.get("days", []))
         pl_items.append(f'<li><a href="spot/{e(p["id"])}/">{e(p["name"])}</a> <span class="pkm">{km_said(p["km"])} down</span>'
                         f'<div class="days">{cells}</div></li>')
@@ -1087,6 +1088,22 @@ ALONG_MAX, ALONG_MIN, ALONG_KM = 60, 6, 2.0   # points on a river: one every ALO
 NO_OVERFLOW_COLOUR, NOT_COVERED_COLOUR = "#4aa39a", "#98a2aa"   # the map's --clear and --unknown (index.html, colour)
 ALONG_WORD = {"no overflows": "No monitored overflow found upstream", "not covered": "Not covered by the forecast"}
 CELL_WORD = {"no overflows": "No overflow upstream", "not covered": "Not covered", "no forecast": "No forecast"}
+NO_OVERFLOW_WORD = "#17716d"   # page.css --k-clear: the teal shade the app's words "No monitored overflow found upstream" take
+
+
+def day_word(level: str | None) -> str:
+    """A listed place's day under "Places on the river": the level with its noun, "High risk", as everywhere else
+    (docs/DESIGN.md, "Words"). A place with no monitored overflow upstream says so, as the forecast along the river's
+    cells do, never "No level", which is grey and means no forecast."""
+    return f"{level.capitalize()} risk" if level in LEVEL_COLOUR else CELL_WORD.get(level or "", "No level")
+
+
+def day_bar(level: str | None) -> str:
+    return LEVEL_COLOUR.get(level or "") or (NO_OVERFLOW_COLOUR if level == "no overflows" else "#c9d2d6")
+
+
+def word_colour(level: str | None) -> str:
+    return LEVEL_WORD.get(level or "") or (NO_OVERFLOW_WORD if level == "no overflows" else "#56666f")
 
 
 def along_points(net: RiverNetwork, eidx, stem: Stem) -> list[tuple[float, float, float, float]]:

@@ -103,8 +103,9 @@ const Widget = (() => {
     let shown = '', sized = new Map(), turn = 0;
     const draw = async () => {
       const p = places.get(sel.value), t = theme(), mine = ++turn;
-      stage.classList.toggle('dark', t === 'dark');
+      stage.classList.toggle('dark', t === 'dark' && !!p);   // with no card, the line on the light backing stays readable
       said.textContent = '';
+      stage.classList.toggle('empty', !p);
       if (!p) { code.value = 'Pick a place first.'; copy.disabled = true; frame.removeAttribute('src'); shown = ''; heightSaid.textContent = String(HEIGHT); return; }
       const src = cardUrl(base, p.id, t, true);
       if (src !== shown) { frame.src = src; shown = src; }
