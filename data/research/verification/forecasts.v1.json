@@ -1,0 +1,209 @@
+{
+  "version": "1.0.0",
+  "written": "2026-12-15",
+  "about": "What each forecast in the verification archive is, where its records come from, how it is verified, and whether its horizons can be backtested or only logged as issued (src/dipcast/verification_archive.py, docs/VERIFICATION-ARCHIVE-2026-12.md). 'backtest' says what is known about scoring past issues without having logged them; 'logged_from' says when issued records exist. This is a register of evidence routes, not a claim that any forecast is validated.",
+  "forecasts": {
+    "river_sewage_risk": {
+      "name": "Sewage spill risk at a spot (exposure index)",
+      "kind": "index",
+      "unit": "index 0 to 1",
+      "threshold": null,
+      "source": "forecast_points.risk (forecast_log.py)",
+      "leads": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "shown": "yes, every spot with overflows upstream",
+      "baseline": "persistence: the spot's risk right now at issue (forecast_points.now_risk)",
+      "interval": "ensemble rain members' lowest and highest risk (forecast_points.risk_members), where logged",
+      "observation": "not joined here: forecast_log.verify_spots scores it against the index rebuilt from the spills that happened (Accuracy page)",
+      "backtest": "partly: the spill model has a 2025 hold-out by lead (data/processed/verification_leads_2025.csv); the spot index as issued exists only from the log",
+      "logged_from": "forecast_points, from Sep 2026"
+    },
+    "ecoli_gt900": {
+      "name": "Chance an EA sample is over 900 E. coli per 100 ml",
+      "kind": "probability",
+      "unit": "probability",
+      "threshold": 900,
+      "source": "forecast_points.p_ecoli",
+      "leads": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "shown": "rivers: in the level May to September, out of the main view October to April (levels.js since 8 Dec 2026); lakes computed, not shown",
+      "baseline": "climatology: the base rate in the E. coli model the forecast was stamped with (baseline_by_stamp); none for unstamped rows",
+      "interval": null,
+      "observation": "EA sample count at the bathing water on the valid day (state ecoli_samples.parquet), paired with the latest issue before the sample time, per lead",
+      "backtest": "yes for lead 0 on archived rain; leads 1 to 4 need forecast rain as issued (Open-Meteo previous runs, as COASTAL-C1-LEADS used)",
+      "logged_from": "forecast_points.p_ecoli, from 15 Sep 2026",
+      "baseline_by_stamp": {
+        "_how": "md5 stamps as forecast.model_version computes them (ecoli_model.json, then ecoli_model_sm.json from 25 Oct 2026), from every committed version of the two files, 15 Dec 2026",
+        "f70c7723": {
+          "river": 0.2161,
+          "lake": 0.0269
+        },
+        "e601ea37": {
+          "river": 0.2161,
+          "lake": 0.0269
+        },
+        "c205b400": {
+          "river": 0.2161,
+          "lake": 0.0269
+        },
+        "2c4c2c18": {
+          "river": 0.2161,
+          "lake": 0.0269
+        },
+        "55b5d280": {
+          "river": 0.2161,
+          "lake": 0.025
+        }
+      }
+    },
+    "ecoli_gt900_ml_v2_live": {
+      "name": "ml-combined-v2-live shadow: chance over 900",
+      "kind": "probability",
+      "unit": "probability",
+      "threshold": 900,
+      "source": "shadow_ml_v2_live.p_model",
+      "leads": [
+        0
+      ],
+      "shown": "no (shadow)",
+      "baseline": "production's p_ecoli_gt900 logged on the same line (p_production)",
+      "interval": null,
+      "observation": "sealed: ml-v2-live-2027 owns the outcome",
+      "backtest": "no further rows: see docs/ML-COMBINED-V2-LIVE-UNSEEN-2026-12.md",
+      "logged_from": "shadow_ml_v2_live, builds May to September"
+    },
+    "lake_ecoli_range": {
+      "name": "Lake E. coli likely reading and 8-in-10 range",
+      "kind": "range",
+      "unit": "cfu/100 ml",
+      "threshold": null,
+      "source": "shadow_lake_range_v1",
+      "leads": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "shown": "at some lakes in season (lake_range.shown); the table logs every lake with overflows upstream",
+      "baseline": null,
+      "interval": "the logged low and high (central 80%)",
+      "observation": "EA sample count at the bathing water on the valid day, paired as ecoli_gt900",
+      "backtest": "summer yes (bench reads); winter only from the log (LAKE-WINTER-STATEMENT)",
+      "logged_from": "shadow_lake_range_v1, from 1 Nov 2026"
+    },
+    "water_temp": {
+      "name": "Water temperature at a river spot, today and days 1 to 4",
+      "kind": "continuous",
+      "unit": "degC",
+      "threshold": null,
+      "source": "water_temp_days_v1 (water_temp_ahead.py)",
+      "leads": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "shown": "days 1 to 4 at river spots, October to December, while the frozen method holds (water_temp_ahead.py); the table logs only what was shown",
+      "baseline": "persistence: the same issue's lead-0 figure",
+      "interval": "plus or minus water_temp_ahead.GIVE_OR_TAKE_C, as the page says",
+      "observation": "none joined yet: the monitoring read in docs/WATER-TEMP-DAYS-2026-12.md owns the comparison with EA readings",
+      "backtest": "yes: PR #902 scored days 1 to 4 on 1 Oct to 10 Dec 2026 (docs/WATER-TEMP-DAYS-2026-12.md)",
+      "logged_from": "water_temp_days_v1"
+    },
+    "river_level": {
+      "name": "River level at the spot gauge, days 1 to 4",
+      "kind": "continuous",
+      "unit": "m",
+      "threshold": null,
+      "source": "shadow_river_level_ahead_v1",
+      "leads": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "shown": "days 1 to 3 when DIPCAST_RIVER_LEVEL_AHEAD is set; day 4 never",
+      "baseline": "persistence: the gauge level at issue (now_m); climatology (clim_m) is logged beside it",
+      "interval": null,
+      "observation": "the gauge level logged at the first issue on the valid day (that issue's now_m)",
+      "backtest": "yes: read once 15 Dec 2026 (docs/RIVER-LEVEL-AHEAD-2026-12.md)",
+      "logged_from": "shadow_river_level_ahead_v1, to 31 May 2027"
+    },
+    "sea_temp": {
+      "name": "Sea temperature at a coastal water, today and days ahead (Copernicus)",
+      "kind": "continuous",
+      "unit": "degC",
+      "threshold": null,
+      "source": "the daily sea temperature file (sea_temp.py), every day it holds",
+      "leads": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "shown": "today and up to the checked days",
+      "baseline": "persistence: the same file's day-0 figure",
+      "interval": null,
+      "observation": "the provider's own figure for that day in the file issued on that day (a model value, not a measurement)",
+      "backtest": "no: Copernicus keeps no past forecast runs (docs/SEA-TEMP-LEADS-2026-12.md). Dated copies are kept on the Mac job; this archive adds a copy in the state",
+      "logged_from": "this archive, from the first build after merge"
+    },
+    "wave_height": {
+      "name": "Daytime highest significant wave height at a beach (Copernicus)",
+      "kind": "continuous",
+      "unit": "m",
+      "threshold": null,
+      "source": "the daily wave file (waves_ahead.py), every day it holds",
+      "leads": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "shown": "no (DIPCAST_WAVES_AHEAD off)",
+      "baseline": "persistence: the same file's day-0 figure",
+      "interval": null,
+      "observation": "the provider's own figure for that day in the file issued on that day (a model value, not a measurement); sealed until WAVES Part 2",
+      "backtest": "no: past runs are not kept (docs/WAVES-AHEAD-2026-12.md). Dated copies are kept on the Mac job; this archive adds a copy in the state",
+      "logged_from": "this archive, from the first build after merge"
+    },
+    "ea_prf": {
+      "name": "Environment Agency pollution risk forecast at a bathing water",
+      "kind": "category",
+      "unit": "increased (1) or not (0)",
+      "threshold": null,
+      "source": "the EA's stp-risk-prediction records the build already reads (coastal.py), where the EA provides a forecast",
+      "leads": [
+        0
+      ],
+      "shown": "yes, as official advice on beach pages",
+      "baseline": null,
+      "interval": null,
+      "observation": "none joined yet",
+      "backtest": "not checked: whether the EA's API serves every past day's prediction has not been tested; archived here so the comparator exists either way",
+      "logged_from": "this archive, from the first build after merge"
+    }
+  },
+  "not_archived": {
+    "overflow spill chances": "forecast_overflows and the overflow-level shadows (combined, radar, regional, live status, Scotland map): scored by forecast_log.verify_live under their own rules, and each shadow has its own read",
+    "coastal C1 and C1e": "shadow_coastal_c1_v1 and shadow_coastal_c1e_v1 write nothing before 1 May 2027; their reads are fixed in their own records",
+    "river rises C3": "logged by the river-shadow Worker, outside the state database",
+    "lake satellite and algae weather shadows": "scripts/lake_sat_shadow.py and lake_algae_weather_shadow.py, season only"
+  }
+}
