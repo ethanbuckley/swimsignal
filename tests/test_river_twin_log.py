@@ -130,3 +130,53 @@ def test_log_issue_with_the_real_models_writes_rows(monkeypatch, tmp_path):
     con = duckdb.connect(str(db))
     assert con.execute(f"SELECT count(DISTINCT models) FROM {rtl.TABLE}").fetchone()[0] == 1
     assert con.execute(f"SELECT min(models) FROM {rtl.TABLE}").fetchone()[0] == rtl.MODELS_SHA256[:16]
+
+
+# ------------------------------------------------------------------ times (review of PR 1022)
+def test_generation_reference_and_target_times_are_kept_apart(monkeypatch, tmp_path):
+    """A build at 14:45 forecasts from the 13:00 hour: nominal lead 3 h, effective 1.25 h to the 16:00 target."""
+    monkeypatch.setenv("DIPCAST_RIVER_TWIN_LOG", "1")
+    monkeypatch.setattr(rtl, "models", mods)
+    now, db = pd.Timestamp("2026-12-16T14:45Z"), tmp_path / "t.duckdb"
+    h = rtl.log_issue(now, "v", path=db, rain_fetch=fake_rain(now), recent=readings(now), clock=lambda: now)
+    assert h["state"] == "ok"
+    con = duckdb.connect(str(db))
+    r = con.execute(f"""SELECT ref_hour, generated_at, obs_latest_at, target_hour, effective_lead_h FROM {rtl.TABLE}
+                        WHERE lead = 3""").fetchone()
+    ref, gen, obs, target = (pd.Timestamp(x).tz_convert("UTC") for x in r[:4])
+    eff = r[4]
+    assert ref == pd.Timestamp("2026-12-16T13:00Z")
+    assert gen == now
+    assert obs == pd.Timestamp("2026-12-16T13:45Z") and ref <= obs < gen
+    assert target == pd.Timestamp("2026-12-16T16:00Z")
+    assert eff == pytest.approx(1.25)
+
+
+def test_generation_time_is_taken_after_the_inputs_are_read(monkeypatch, tmp_path):
+    monkeypatch.setenv("DIPCAST_RIVER_TWIN_LOG", "1")
+    monkeypatch.setattr(rtl, "models", mods)
+    now = pd.Timestamp("2026-12-16T12:10Z")
+    order = []
+
+    def recent(m):
+        order.append("read")
+        return readings(now)(m)
+
+    def clock():
+        order.append("clock")
+        return now + pd.Timedelta(minutes=3)
+    rtl.log_issue(now, path=tmp_path / "o.duckdb", rain_fetch=fake_rain(now), recent=recent, clock=clock)
+    assert order == ["read", "clock"]
+
+
+def test_horizon_report_separates_nominal_and_effective_leads(monkeypatch, tmp_path):
+    monkeypatch.setenv("DIPCAST_RIVER_TWIN_LOG", "1")
+    monkeypatch.setattr(rtl, "models", mods)
+    db = tmp_path / "h.duckdb"
+    for now in (pd.Timestamp("2026-12-16T00:30Z"), pd.Timestamp("2026-12-16T17:50Z")):
+        rtl.log_issue(now, path=db, rain_fetch=fake_rain(now), recent=readings(now), clock=lambda now=now: now)
+    rep = rtl.horizon_report(db)
+    assert sorted(rep) == list(rtl.LEADS)
+    assert rep[3]["rows"] == 2
+    assert rep[3]["effective_min_h"] == pytest.approx(70 / 60, abs=1e-3)   # made 17:50 from the 16:00 hour: 19:00 target
+    assert rep[3]["effective_max_h"] == pytest.approx(1.5)                 # made 00:30 from the 23:00 hour: 02:00 target
