@@ -4,7 +4,8 @@ The frozen models of the backtest (docs/river-level-ahead/frozen_models.pkl, cop
 the build reads no page source; read once 15 Dec 2026: days 1 to 3 pass, day 4 fails) run on the live inputs at the 44 gauges the read scored (data/research/river_level_ahead.v1.json). Two
 switches, both off by default:
 
-- DIPCAST_RIVER_LEVEL_AHEAD_SHADOW=1: once a UTC day, at the first build at or after 06:00 UTC, one row a gauge and
+- DIPCAST_RIVER_LEVEL_AHEAD_SHADOW=1: once a UTC day for each gauge, at the first build at or after 06:00 UTC that
+  gets its readings (later builds that day try only the gauges still missing), one row a gauge and
   lead (1 to 4) in the state database's own table, with persistence (the level now) and climatology beside the
   forecast. A log: nothing reaches the site from it alone. It stops after LAST_ISSUE_DAY.
 - DIPCAST_RIVER_LEVEL_AHEAD=a, b or c: the same rows also go on river places' pages for days 1 to 3, in the wording
@@ -14,7 +15,8 @@ Inputs, as the backtest's: the gauge's latest flood-monitoring reading (at most 
 before it, yesterday's (UTC) mean, the catchment's hourly rain from the build's own forecast cache (no request), and
 the gauge's climatology. Known differences from the backtest: raw live readings, not quality-checked ones; today's
 rain from the newest run, not the day before's; the catchment mean over the cells the build holds fresh (at least
-half of the gauge's cells, or no forecast). The one request it adds is the gauge's last LIMIT readings, once a day.
+half of the gauge's cells, or no forecast). The one request it adds is the gauge's last LIMIT readings, once a day when it answers (tried again at a later
+build when it does not), with a longer wait than the live levels' (READ_TIMEOUT_S).
 Nothing here changes a pollution forecast or level, and nothing can stop a build.
 """
 
@@ -50,6 +52,14 @@ WORDINGS = ("a", "b", "c")
 FIRST_HOUR_UTC = 6
 LAST_ISSUE_DAY = date(2027, 5, 31)
 LIMIT = 500                   # about five days of 15-minute readings: enough for 72 h back and yesterday's mean
+# The EA answers a 500-reading request in anything from under a second to about 35 s (timed 15 Dec 2026, from 0.7 s
+# to 34.9 s, the same request size). The 4 s the page's live levels use (flows.EA_TIMEOUT_S) dropped 24 of the 42
+# gauges in the first build with the switch on. This fetch runs once a day, so it can wait: READ_TIMEOUT_S a request,
+# READ_TRIES tries, READ_IN_FLIGHT at once, and all of it within READ_DEADLINE_S of wall time.
+READ_TIMEOUT_S = 45.0
+READ_TRIES = 2
+READ_IN_FLIGHT = 6
+READ_DEADLINE_S = 300.0
 NOW_MAX_AGE_H = 24
 MIN_READINGS_DAY = 80
 MIN_RAIN_HOURS = 20
@@ -200,30 +210,73 @@ def gauge_measures(results: list[dict]) -> dict[str, str]:
     return out
 
 
+SKIP_REASONS = ("readings", "no rain", "no level now")
+
+
+def read_all(measures: dict[str, str], recent, deadline_s: float | None = None) -> dict[str, object]:
+    """{gauge: its readings, or the exception that stopped them} for every gauge in `measures`. READ_IN_FLIGHT at
+    once, READ_TRIES tries each; a gauge with no answer by the deadline gets a TimeoutError. Never raises."""
+    from concurrent.futures import ThreadPoolExecutor, wait
+
+    deadline_s = READ_DEADLINE_S if deadline_s is None else deadline_s
+
+    def one(measure: str):
+        err: BaseException = RuntimeError("no try")
+        for _ in range(READ_TRIES):
+            try:
+                return recent(measure)
+            except Exception as e:  # noqa: BLE001 - a failed try is tried again, then that gauge's row is missing
+                err = e
+        return err
+
+    pool = ThreadPoolExecutor(max_workers=READ_IN_FLIGHT)
+    try:
+        futs = {ref: pool.submit(one, m) for ref, m in measures.items()}
+        wait(futs.values(), timeout=deadline_s)
+        return {ref: f.result() if f.done() else TimeoutError(f"no answer within {deadline_s:.0f} s")
+                for ref, f in futs.items()}
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+
+
 def rows_for(results: list[dict], issued: pd.Timestamp, version: str | None, recent=None,
-             cache_dir: Path | None = None, now: float | None = None) -> list[tuple]:
+             cache_dir: Path | None = None, now: float | None = None, skipped: dict | None = None,
+             done: set[str] | frozenset = frozenset()) -> list[tuple]:
+    """Today's rows for the gauges the spots read, less those in `done` (logged earlier today). A gauge that gets no
+    rows is added to `skipped` under its reason: "no rain" (fewer than half its catchment cells fresh in the cache;
+    checked first, so it costs no request), "readings" (the EA request failed) or "no level now" (no reading in the
+    NOW_MAX_AGE_H hours before the issue time)."""
     from dipcast.ingest import flows
-    recent = recent or (lambda m: flows.recent_levels(m, LIMIT))
+    skipped = {} if skipped is None else skipped
+    recent = recent or (lambda m: flows.recent_levels(m, LIMIT, timeout=READ_TIMEOUT_S))
     cache_dir = cache_dir or config.CACHE / "rain"
     now = time.time() if now is None else now
     mods, gs, rows = models(), gauges(), []
     if mods is None:
         return rows
+    rains, todo = {}, {}
     for ref, measure in sorted(gauge_measures(results).items()):
-        g = gs[ref]
-        try:
-            readings = recent(measure)
-        except Exception as e:  # noqa: BLE001 - one gauge's failure is that gauge's row missing
-            log.info("river level ahead: %s readings failed: %s", ref, e)
+        if ref in done:
             continue
-        rain, used = catchment_rain(g["cells"], cache_dir, now)
+        rain, used = catchment_rain(gs[ref]["cells"], cache_dir, now)
         if rain is None:
+            skipped.setdefault("no rain", []).append(ref)
             continue
+        rains[ref], todo[ref] = (rain, used), measure
+    got = read_all(todo, recent)
+    d0 = issued.tz_convert("UTC").normalize()
+    for ref in sorted(got):
+        g, readings = gs[ref], got[ref]
+        if isinstance(readings, BaseException):
+            log.info("river level ahead: %s readings failed: %s", ref, readings)
+            skipped.setdefault("readings", []).append(ref)
+            continue
+        rain, used = rains[ref]
         f = features(g, readings, rain, issued)
         if f is None:
+            skipped.setdefault("no level now", []).append(ref)
             continue
         pred = forecast(f, mods)
-        d0 = issued.tz_convert("UTC").normalize()
         for k in LEADS:
             rows.append((issued.to_pydatetime(), d0.date(), ref, k, (d0 + pd.Timedelta(days=k)).date(), f["now_m"],
                          f["now_at"].to_pydatetime(), round(pred[k], 3), band((pred[k] - g["low"]) / f["range_m"]),
@@ -231,9 +284,56 @@ def rows_for(results: list[dict], issued: pd.Timestamp, version: str | None, rec
     return rows
 
 
-def log_day(results: list[dict], now, version: str | None = None, path=None, recent=None) -> dict:
-    """Write today's rows if either switch is on, it is 06:00 UTC or later, and none are there yet. Returns the build's
-    health entry. Never raises."""
+def fill_rain(measures: dict[str, str], done: set[str] | frozenset = frozenset(), fetch=None, spare=None,
+              cache_dir: Path | None = None, now: float | None = None) -> dict:
+    """Ask Open-Meteo for the catchment cells the build's own users left without a fresh forecast, for the gauges
+    that would otherwise have no rain: only the cells missing or older than RAIN_MAX_AGE_S, one call a cell
+    (rainfall.forecast_weight), and only from spare calls, by the rule the directories' air uses (build_site.
+    directory_air: spare after the planned users and the ensemble's unused day). Never raises."""
+    from dipcast.ingest import rainfall
+    cache_dir = cache_dir or config.CACHE / "rain"
+    now = time.time() if now is None else now
+    fetch = fetch or (lambda cells: rainfall.fetch_forecast(cells, attempts=2, what="river_level_ahead"))
+    spare = spare or (lambda w: rainfall.spare_for(
+        w + max(0.0, rainfall.ENSEMBLE_DAILY_CALLS - float(rainfall.calls_today()["by"].get("ensemble", 0.0)))))
+    gs, need, short = gauges(), set(), 0
+    for ref in measures:
+        if ref in done or catchment_rain(gs[ref]["cells"], cache_dir, now)[0] is not None:
+            continue
+        short += 1
+        for c in gs[ref]["cells"]:
+            p = cache_dir / f"forecast_{c}.parquet"
+            try:
+                if now - p.stat().st_mtime <= RAIN_MAX_AGE_S:
+                    continue
+            except OSError:
+                pass
+            need.add(c)
+    out = {"gauges_short": short, "cells": len(need), "calls": 0.0, "held": False}
+    if not need:
+        return out
+    try:
+        weight = rainfall.forecast_weight(len(need))
+        if not spare(weight):
+            return {**out, "held": True}
+        fetch([tuple(float(x) for x in c.split("_")) for c in sorted(need)])
+        out["calls"] = weight
+    except Exception as e:  # noqa: BLE001 - missing rain is that gauge's row missing, never a failed build
+        log.info("river level ahead: rain fill failed: %s", e)
+        out["error"] = str(e) or type(e).__name__
+    return out
+
+
+def _logged_today(con, day: date) -> set[str]:
+    return {r[0] for r in con.execute(f"SELECT DISTINCT gauge FROM {TABLE} WHERE issue_day = ?", [day]).fetchall()}
+
+
+def log_day(results: list[dict], now, version: str | None = None, path=None, recent=None, fetch_rain=None,
+            spare_rain=None) -> dict:
+    """Write today's rows if either switch is on and it is 06:00 UTC or later: at the first such build for every gauge
+    the spots read, and at each later build of the day for the gauges still without rows (an EA request that failed
+    is tried again then; each row keeps its own issued_at). Returns the build's health entry, with how many gauges
+    were skipped for each reason. The EA reads run outside the state database's lock. Never raises."""
     show, shadow = setting(), shadow_on()
     if not (show or shadow):
         return {"on": False}
@@ -251,13 +351,28 @@ def log_day(results: list[dict], now, version: str | None = None, path=None, rec
                     issued_at TIMESTAMPTZ, issue_day DATE, gauge VARCHAR, lead INTEGER, target_day DATE, now_m DOUBLE,
                     now_at TIMESTAMPTZ, pred_m DOUBLE, pred_band VARCHAR, now_band VARCHAR, clim_m DOUBLE,
                     cells_used INTEGER, cells_total INTEGER, models VARCHAR, version VARCHAR)""")
-                if con.execute(f"SELECT count(*) FROM {TABLE} WHERE issue_day = ?", [issued.date()]).fetchone()[0]:
-                    return {"on": True, "state": "done today", "rows": 0}
-                rows = rows_for(results, issued, version, recent=recent)
+                done = _logged_today(con, issued.date())
+            finally:
+                con.close()
+        read = gauge_measures(results)
+        base = {"on": True, "read_by_spots": len(read), "logged_before": len(done & set(read))}
+        if not set(read) - done:
+            return {**base, "state": "done today", "rows": 0}
+        base["rain_fill"] = fill_rain(read, done, fetch=fetch_rain, spare=spare_rain)
+        skipped: dict[str, list[str]] = {}
+        rows = rows_for(results, issued, version, recent=recent, skipped=skipped, done=done)
+        with _LOCK:
+            con = _conn(path)
+            try:
+                again = _logged_today(con, issued.date())   # another build may have logged some meanwhile
+                rows = [r for r in rows if r[2] not in again]
                 append_rows(con, TABLE, COLUMNS, rows)
             finally:
                 con.close()
-        return {"on": True, "state": "ok", "rows": len(rows), "gauges": len({r[2] for r in rows})}
+        new = {r[2] for r in rows}
+        return {**base, "state": "ok", "rows": len(rows), "gauges": len(new), "gauges_today": len((done & set(read)) | new),
+                "skipped": {k: len(skipped.get(k, [])) for k in SKIP_REASONS},
+                "skipped_gauges": {k: sorted(v) for k, v in skipped.items()}}
     except Exception as e:  # noqa: BLE001 - a log must never fail the build
         log.warning("river level ahead log failed: %s", e)
         return {"on": True, "state": "error", "rows": 0, "error": str(e) or type(e).__name__}
