@@ -8481,8 +8481,10 @@ would repeat them; on another day picked they come back.
   unknown leads, as on the page.
 - Today, tomorrow and the day after, each with its short level word and mark (`dayTabs`). Not at a place with no daily
   forecast.
-- Up to four readings, each a figure, one sentence and its own time: **Overflows upstream** (none spilling, N spilling, or
-  "Live status unavailable"; how many report live; spills that ended in the last 48 hours; "Feeds updated 07:17", the
+- Up to four readings, each a figure, one sentence and its own time: **Overflows upstream** ("None spilling" only when every
+  monitor upstream reports; "No spills indicated by reporting monitors" when only some do; N spilling; or "Live status
+  unavailable" when none do; then the count, "7 of 10 monitors reporting", and how many could be spilling unseen. Ethan's
+  review, 15 December 2026: a swimmer who glances at the headline must not read "None spilling" under partial coverage; spills that ended in the last 48 hours; "Feeds updated 07:17", the
   companies' own times, a range where they differ by over 15 minutes, else the build's poll time); **River level**
   (the page's words and its rising or falling, "Reading 07:15"; a stale gauge says "No current reading" with its last
   time); **Water** (the page's own estimate and its sentence; an estimate is labelled "Estimate, not a reading");

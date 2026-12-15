@@ -32,7 +32,7 @@ test('each reading has its own time, apart from the update time, and the next th
   assert.deepEqual(b.days.map(x => `${x.name} ${x.short}`), ['Today Moderate', 'Tomorrow Low', 'Thursday Low']);
   const f = Object.fromEntries(b.facts.map(x => [x.k, x]));
   assert.equal(f['Overflows upstream'].v, 'None spilling');
-  assert.match(f['Overflows upstream'].note, /All 6 report live\. 2 spills upstream ended in the last 48 hours\./);
+  assert.match(f['Overflows upstream'].note, /6 of 6 monitors reporting\. 2 spills upstream ended in the last 48 hours\./);
   assert.equal(f['Overflows upstream'].at, 'Feeds updated 07:17');
   assert.equal(f['River level'].v, 'Usual level, rising');
   assert.equal(f['River level'].at, 'Reading 07:15');
@@ -60,7 +60,16 @@ test('a place with no daily forecast, or none in this update, says so in view an
 test('no live status: said as unavailable, with no feed time', () => {
   const s = river(['low', 'low', 'low', 'low', 'low']); s.now.monitored_upstream = 0; s.now.quiet_by_feed = [];
   const f = M.briefing(s, data([s]), NOW).facts.find(x => x.k === 'Overflows upstream');
-  assert.equal(f.v, 'Live status unavailable'); assert.equal(f.at, '');
+  assert.equal(f.v, 'Live status unavailable'); assert.equal(f.at, ''); assert.match(f.note, /^0 of 6 monitors reporting\./);
+});
+
+test('partial coverage: never "None spilling"; the headline names the reporting monitors and the count follows', () => {
+  const s = river(['low', 'low', 'low', 'low', 'low']); s.now.monitored_upstream = 4;
+  const f = M.briefing(s, data([s]), NOW).facts.find(x => x.k === 'Overflows upstream');
+  assert.equal(f.v, 'No spills indicated by reporting monitors');
+  assert.match(f.note, /^4 of 6 monitors reporting; 2 could be spilling unseen\./);
+  s.now.discharging_upstream = 1;
+  assert.equal(M.briefing(s, data([s]), NOW).facts.find(x => x.k === 'Overflows upstream').v, '1 spilling');
 });
 
 test('since: nothing on a first look; changes against the last note from an earlier day; quiet names what was compared', () => {
@@ -69,11 +78,11 @@ test('since: nothing on a first look; changes against the last note from an earl
   const prev = { ...cur, day: '2026-12-14', at: NOW - 864e5, days: cur.days.map(x => ({ ...x, level: 'low' })), discharging: 2, river: { ...cur.river, m: 0.2 }, water: 8 };
   const ch = M.briefSince(prev, cur, NOW);
   assert.equal(ch.state, 'changed'); assert.equal(ch.when, 'yesterday at 08:00');
-  assert.deepEqual(ch.items, ["Today's level: low risk in the forecast you saw then, high risk now.", 'Overflows spilling upstream: 2 then, none now.',
+  assert.deepEqual(ch.items, ["Today's level: low risk in the forecast you saw then, high risk now.", 'Overflows reported spilling upstream: 2 then, none now.',
     'River level up 0.22 m at Ilkley.', 'Water temperature: about 8 °C then, about 6 °C now.']);
   const q = M.briefSince({ ...cur, day: '2026-12-12', at: NOW - 3 * 864e5 }, cur, NOW);
   assert.equal(q.state, 'quiet'); assert.equal(q.when, 'on Saturday at 08:00');
-  assert.equal(q.text, "No change in today's level, the overflows spilling upstream, the river level and the water temperature.");
+  assert.equal(q.text, "No change in today's level, the overflows reported spilling upstream, the river level and the water temperature.");
   const gone = M.briefSince({ ...cur, day: '2026-12-14', official: 'EA advice against bathing' }, cur, NOW);
   assert.ok(gone.items.includes('The official notice shown then is no longer shown. That is not an all-clear.'));
 });

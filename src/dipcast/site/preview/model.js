@@ -915,9 +915,11 @@ function overflowFact(s, data, nowMs) {
   const c = liveCover(s), n = s.now || {};
   if (!c) return null;
   const k = Math.min(c.mon, n.discharging_upstream || 0), rest = c.total - c.mon, recent = Number.isInteger(n.recent_upstream) ? n.recent_upstream : 0;
-  const v = c.kind === 'none' ? 'Live status unavailable' : k ? `${k} spilling` : 'None spilling';
-  const notes = [c.kind === 'none' ? `None of the ${c.total} overflows upstream reports live.`
-    : `${c.kind === 'full' ? (c.total === 1 ? 'The overflow upstream reports' : `All ${c.total} report`) : `${c.mon} of ${c.total} report`} live${rest ? `; ${rest} could be spilling unseen` : ''}.`];
+  // Under partial coverage a quiet count is never said as "none": only the reporting monitors indicate no spill, and
+  // the overflows that do not report could be spilling unseen (Ethan's review of PR 1009, 15 December 2026).
+  const v = c.kind === 'none' ? 'Live status unavailable' : k ? `${k} spilling` : c.kind === 'full' ? 'None spilling' : 'No spills indicated by reporting monitors';
+  const notes = [c.kind === 'none' ? `0 of ${c.total} monitors reporting.`
+    : `${c.kind === 'full' ? (c.total === 1 ? '1 of 1 monitor' : `${c.total} of ${c.total} monitors`) : `${c.mon} of ${c.total} monitors`} reporting${rest ? `; ${rest} could be spilling unseen` : ''}.`];
   if (recent > 0) notes.push(`${recent === 1 ? '1 spill' : `${recent} spills`} upstream ended in the last 48 hours.`);
   const t = feedTimes(s), polled = polledMs(data);
   const at = c.kind === 'none' ? '' : t.length ? (t[t.length - 1] - t[0] > 15 * 60e3 ? `Feeds updated ${atWords(t[0], nowMs)} to ${atWords(t[t.length - 1], nowMs)}` : `Feeds updated ${atWords(t[t.length - 1], nowMs)}`)
@@ -1033,7 +1035,7 @@ function briefSince(prev, cur, nowMs) {
   if (d0 && was && was.level !== d0.level) items.push(`Today's level: ${lvSaid(was.level)} in the forecast you saw then, ${lvSaid(d0.level)} now.`);
   else if (!d0 && prev.plain !== cur.plain && cur.plain) items.push(`Level: ${lvSaid(prev.plain)} then, ${lvSaid(cur.plain)} now.`);
   if (prev.discharging !== null && cur.discharging !== null && prev.discharging !== cur.discharging)
-    items.push(`Overflows spilling upstream: ${spillingWords(prev.discharging)} then, ${spillingWords(cur.discharging)} now.`);
+    items.push(`Overflows reported spilling upstream: ${spillingWords(prev.discharging)} then, ${spillingWords(cur.discharging)} now.`);
   if (prev.river && cur.river && prev.river.station === cur.river.station) {
     const dm = cur.river.m - prev.river.m;
     if (Math.abs(dm) >= 0.05) items.push(`River level ${dm > 0 ? 'up' : 'down'} ${num(Math.abs(dm), 2)} m at ${cur.river.station}.`);
@@ -1042,7 +1044,7 @@ function briefSince(prev, cur, nowMs) {
     items.push(`Water temperature: about ${num(prev.water)} °C then, about ${num(cur.water)} °C now.`);
   if (prev.rating && cur.rating && prev.rating !== cur.rating) items.push(`Rating: ${prev.rating} then, ${cur.rating} now.`);
   if (prev.official !== cur.official) items.push(cur.official ? `Official notice now shown: ${cur.official}.` : 'The official notice shown then is no longer shown. That is not an all-clear.');
-  const checked = [d0 ? 'today\'s level' : 'the level', cur.discharging !== null && prev.discharging !== null ? 'the overflows spilling upstream' : '',
+  const checked = [d0 ? 'today\'s level' : 'the level', cur.discharging !== null && prev.discharging !== null ? 'the overflows reported spilling upstream' : '',
     prev.river && cur.river ? 'the river level' : '', prev.water !== null && cur.water !== null ? 'the water temperature' : ''].filter(Boolean);
   return items.length ? { state: 'changed', when, items }
     : { state: 'quiet', when, text: `No change in ${list(checked)}.` };
