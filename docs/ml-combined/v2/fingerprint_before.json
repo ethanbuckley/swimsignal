@@ -1,0 +1,26 @@
+{
+ "river_unseen": {
+  "samples.parquet": "95ca8c9f5e371ff0dd99defaa542a2a1a869b75910fa7900f4293054669cae9b",
+  "heldout_rows_era5land.parquet": "382a335e0d6b010e8611bedf7d7fa409cab0c8ba56bb8a8bc9d9ad3ae20b3678",
+  "seen_river_rows_era5land.parquet": "7fac233ddea292fae7a0e036ebb2c05f1b3d66af9e1df5b079118959fe927629"
+ },
+ "era5land_cells": {
+  "files": 1275,
+  "sha256": "7d719740aba9b968e810459ca2bd38ac14fe437c1980ed172b0e55b7ac903c4a"
+ },
+ "ecoli_model.json": "7daf7c8e407a82ba1344ab1b925092953791c138d690d5dc18093221d49ca09c",
+ "main_data_tree": {
+  "raw": [
+   "9ef7d6f0029ba428942899b80841681135878b16834d29309ea995f8718d3914",
+   14518
+  ],
+  "processed": [
+   "e62cd6ec808569a59e4aab1860bc338af13098d798dfdedef0b74aa55df72661",
+   97
+  ],
+  "cache": [
+   "80191f877f80af5d20db6a609d986aab6d10e62a3cc9d4da20ed83e4308947f5",
+   11970
+  ]
+ }
+}

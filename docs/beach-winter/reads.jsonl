@@ -1,0 +1,1 @@
+{"read_at": "2026-12-15T00:05:53+00:00", "commit": "c8cdff730fcbf17fef8cca04cb19c3bfbf5f75b3", "outcome": "both pass", "rows": 264, "condition_1_raw": {"value": 0.4007, "ci95": [0.2816, 0.5139]}, "condition_2_month_removed": {"value": 0.5036, "ci95": [0.3043, 0.6552]}, "rows_sha256": "685810753df880885495f77585e2f2a70b0f363a85fe661aa6bfa5b780fc877f"}

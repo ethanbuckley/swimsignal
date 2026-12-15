@@ -158,6 +158,11 @@ RIVER_WINTER_LINE = os.environ.get("DIPCAST_RIVER_WINTER_LINE", "") == "1"
 # DIPCAST_LAKE_SAT=1; Ethan decides whether to set it. Off, the build reads nothing from Landsat and no page differs.
 LAKE_SAT = os.environ.get("DIPCAST_LAKE_SAT", "") == "1"
 
+# A lake from space on lake places (build_site.attach_lake_satview, docs/LAKE-SATVIEW-2026-12.md): the newest clear
+# Sentinel-2 picture all year, and from May to September the weekly algae call that passed on 2018-19. Off unless
+# DIPCAST_LAKE_SATVIEW=1; Ethan decides whether to set it. Off, the build reads nothing and no page or file differs.
+LAKE_SATVIEW = os.environ.get("DIPCAST_LAKE_SATVIEW", "") == "1"
+
 # The same word on the next four days as well (river_usual.winter_lead_ok, docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md,
 # read 14 December 2026: leads 1 to 4 pass). Off unless DIPCAST_RIVER_WINTER_DAYS=1, and only does anything while
 # RIVER_WINTER_LINE is on too. Ethan decides whether to set it; setting it reverses "Today's day only" in DESIGN's "The

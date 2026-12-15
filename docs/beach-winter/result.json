@@ -1,0 +1,284 @@
+{
+ "read_at": "2026-12-15T00:05:53+00:00",
+ "commit": "c8cdff730fcbf17fef8cca04cb19c3bfbf5f75b3",
+ "rows_sha256": "685810753df880885495f77585e2f2a70b0f363a85fe661aa6bfa5b780fc877f",
+ "audit": {
+  "rows": 264,
+  "unparsed": 0,
+  "time_not_placeable": 0,
+  "no_rain_window": 0,
+  "no_word": 0,
+  "rows_scored": 264
+ },
+ "cutpoints": {
+  "50.200_-4.800": {
+   "days": 3061,
+   "lower": 0.7,
+   "upper": 6.2,
+   "word": true
+  },
+  "50.400_-5.100": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 6.6,
+   "word": true
+  },
+  "50.400_-4.500": {
+   "days": 3061,
+   "lower": 0.9,
+   "upper": 7.4,
+   "word": true
+  },
+  "50.400_-4.400": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 7.4,
+   "word": true
+  },
+  "50.400_-4.200": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 7.2,
+   "word": true
+  },
+  "50.600_-3.400": {
+   "days": 3061,
+   "lower": 0.6,
+   "upper": 5.8,
+   "word": true
+  },
+  "50.700_-2.900": {
+   "days": 3061,
+   "lower": 0.4,
+   "upper": 5.0,
+   "word": true
+  },
+  "50.800_-4.600": {
+   "days": 3061,
+   "lower": 1.5,
+   "upper": 8.6,
+   "word": true
+  },
+  "51.200_-4.200": {
+   "days": 3061,
+   "lower": 1.5,
+   "upper": 9.0,
+   "word": true
+  },
+  "55.000_-1.400": {
+   "days": 3061,
+   "lower": 0.8,
+   "upper": 4.3,
+   "word": true
+  }
+ },
+ "rows": 264,
+ "beaches_scored": 10,
+ "winters": [
+  2012,
+  2013,
+  2014,
+  2017,
+  2020,
+  2021,
+  2022,
+  2024,
+  2025
+ ],
+ "beaches_scored_month_removed": 7,
+ "condition_1_raw": {
+  "value": 0.4007,
+  "ci95": [
+   0.2816,
+   0.5139
+  ]
+ },
+ "condition_1_pass": true,
+ "condition_2_month_removed": {
+  "value": 0.5036,
+  "ci95": [
+   0.3043,
+   0.6552
+  ]
+ },
+ "condition_2_pass": true,
+ "outcome": "both pass",
+ "reported": {
+  "rain_number": {
+   "raw": {
+    "value": 0.4812,
+    "ci95": [
+     0.343,
+     0.6014
+    ]
+   },
+   "month_removed": {
+    "value": 0.5802,
+    "ci95": [
+     0.4443,
+     0.7046
+    ]
+   }
+  },
+  "word_minus_number_month_removed": {
+   "value": -0.0767,
+   "ci95": [
+    -0.1452,
+    -0.0254
+   ]
+  },
+  "level_by_word": {
+   "-1": {
+    "rows": 62,
+    "share_over_500": 0.0323,
+    "share_over_1000": 0.0,
+    "median": 18.0
+   },
+   "0": {
+    "rows": 87,
+    "share_over_500": 0.0345,
+    "share_over_1000": 0.023,
+    "median": 18.0
+   },
+   "1": {
+    "rows": 115,
+    "share_over_500": 0.2522,
+    "share_over_1000": 0.1478,
+    "median": 160.0
+   }
+  },
+  "each_beach": {
+   "NE-43500297": {
+    "rows": 75,
+    "rho_word": 0.3358,
+    "share_by_word": {
+     "-1": 0.347,
+     "0": 0.333,
+     "1": 0.32
+    }
+   },
+   "SW-70114448": {
+    "rows": 24,
+    "rho_word": 0.6198,
+    "share_by_word": {
+     "-1": 0.208,
+     "0": 0.333,
+     "1": 0.458
+    }
+   },
+   "SW-70510107": {
+    "rows": 32,
+    "rho_word": 0.6153,
+    "share_by_word": {
+     "-1": 0.281,
+     "0": 0.25,
+     "1": 0.469
+    }
+   },
+   "SW-73015038": {
+    "rows": 18,
+    "rho_word": 0.0294,
+    "share_by_word": {
+     "-1": 0.222,
+     "0": 0.556,
+     "1": 0.222
+    }
+   },
+   "SW-81210345": {
+    "rows": 23,
+    "rho_word": 0.137,
+    "share_by_word": {
+     "-1": 0.13,
+     "0": 0.391,
+     "1": 0.478
+    }
+   },
+   "SW-81414820": {
+    "rows": 22,
+    "rho_word": 0.4359,
+    "share_by_word": {
+     "-1": 0.182,
+     "0": 0.227,
+     "1": 0.591
+    }
+   },
+   "SW-81814942": {
+    "rows": 24,
+    "rho_word": 0.5919,
+    "share_by_word": {
+     "-1": 0.292,
+     "0": 0.25,
+     "1": 0.458
+    }
+   },
+   "SW-82514993": {
+    "rows": 15,
+    "rho_word": 0.5347,
+    "share_by_word": {
+     "-1": 0.133,
+     "0": 0.333,
+     "1": 0.533
+    }
+   },
+   "SW-82710102": {
+    "rows": 16,
+    "rho_word": 0.3925,
+    "share_by_word": {
+     "-1": 0.125,
+     "0": 0.438,
+     "1": 0.438
+    }
+   },
+   "SW-H1314870": {
+    "rows": 15,
+    "rho_word": 0.3152,
+    "share_by_word": {
+     "-1": 0.0,
+     "0": 0.267,
+     "1": 0.733
+    }
+   }
+  },
+  "without_cullercoats": {
+   "raw": 0.408,
+   "month_removed": 0.5406
+  },
+  "subsets": {
+   "purpose_PI": {
+    "rows": 189,
+    "beaches_15_or_more": 9,
+    "raw": 0.408
+   },
+   "purpose_other": {
+    "rows": 75,
+    "beaches_15_or_more": 1,
+    "raw": 0.3358
+   },
+   "oct_nov": {
+    "rows": 122,
+    "beaches_15_or_more": 3,
+    "raw": 0.456
+   },
+   "dec_feb": {
+    "rows": 70,
+    "beaches_15_or_more": 1,
+    "raw": 0.4452
+   },
+   "mar_apr": {
+    "rows": 72,
+    "beaches_15_or_more": 1,
+    "raw": -0.1585
+   },
+   "region_NorthEast": {
+    "rows": 75,
+    "beaches_15_or_more": 1,
+    "raw": 0.3358
+   },
+   "region_SouthWest": {
+    "rows": 189,
+    "beaches_15_or_more": 9,
+    "raw": 0.408
+   }
+  }
+ }
+}

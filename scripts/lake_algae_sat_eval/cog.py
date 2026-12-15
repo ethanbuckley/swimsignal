@@ -78,8 +78,20 @@ def _read_ifd(buf: bytes, fetch, ifd_at: int, big: bool) -> dict[int, tuple]:
     return tags
 
 
-def parse(buf: bytes, fetch=None) -> Cog:
-    """The first image of a TIFF from its first bytes; `fetch` gets anything the header points past them."""
+def _next_ifd(buf: bytes, fetch, ifd_at: int, big: bool) -> int:
+    """The offset of the image after the one at ifd_at (0: none). A COG keeps its overviews there, each half the last."""
+    def need(start: int, n: int) -> bytes:
+        return buf[start:start + n] if start + n <= len(buf) else fetch(start, start + n - 1)
+    if big:
+        n = struct.unpack("<Q", need(ifd_at, 8))[0]
+        return struct.unpack("<Q", need(ifd_at + 8 + n * 20, 8))[0]
+    n = struct.unpack("<H", need(ifd_at, 2))[0]
+    return struct.unpack("<I", need(ifd_at + 2 + n * 12, 4))[0]
+
+
+def parse(buf: bytes, fetch=None, level: int = 0) -> Cog:
+    """The first image of a TIFF from its first bytes, or with `level` the level-th image after it (a COG's
+    overviews, lake_satview.py); `fetch` gets anything the header points past them."""
     if buf[:2] != b"II":
         raise Unsupported("big-endian or not a TIFF")
     magic = struct.unpack("<H", buf[2:4])[0]
@@ -89,6 +101,10 @@ def parse(buf: bytes, fetch=None) -> Cog:
         big, ifd_at = True, struct.unpack("<Q", buf[8:16])[0]
     else:
         raise Unsupported(f"TIFF magic {magic}")
+    for _ in range(level):
+        ifd_at = _next_ifd(buf, fetch, ifd_at, big)
+        if not ifd_at:
+            raise Unsupported(f"no overview at level {level}")
     t = _read_ifd(buf, fetch, ifd_at, big)
     if 322 not in t or 324 not in t:
         raise Unsupported("not tiled")
@@ -147,8 +163,8 @@ def read_window(cog: Cog, fetch, row0: int, row1: int, col0: int, col1: int) -> 
     return out
 
 
-def open_cog(fetch) -> Cog:
-    return parse(fetch(0, HEADER_BYTES - 1), fetch)
+def open_cog(fetch, level: int = 0) -> Cog:
+    return parse(fetch(0, HEADER_BYTES - 1), fetch, level)
 
 
 def write_tiff(arr: np.ndarray, tile: int = 16, deflate: bool = True, predictor: int = 2, nodata: int | None = 0,

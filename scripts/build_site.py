@@ -3013,6 +3013,75 @@ def attach_lake_sat(results: list[dict], now=None, read=None) -> dict:
     return out | {k: got.get(k) for k in ("day", "read", "lakes", "with_reading", "scenes", "read_pairs", "stopped", "requests", "bytes")}
 
 
+# ------------------------------------------------------------------ a lake from space: picture and weekly algae call
+# docs/LAKE-SATVIEW-2026-12.md. Off unless DIPCAST_LAKE_SATVIEW=1 (config.LAKE_SATVIEW). The read is
+# scripts/lake_satview.py (Earth Search, Sentinel-2 Collection 1), once a UK day, its cache in the state folder.
+LAKE_SATVIEW_DIR = "lake_satview"     # in the state folder: the day's file, every scene read, the pictures, a ledger a day
+LAKE_SATVIEW_SITE = "satview"         # in the site: the pictures the pages show, named by lake and scene
+LAKE_SATVIEW_PICTURE_DAYS = 45        # no picture over 45 days old, image date to the page's day (the page checks again)
+
+
+def lake_satview_block(pic: dict | None, algae: dict | None, today: date) -> dict | None:
+    """What a lake spot carries: the picture ({date, img, w, h}) if it is at most LAKE_SATVIEW_PICTURE_DAYS old and
+    not dated after `today`, and in season the week's call ({week_to, image, likely}) for `today` only. None if
+    neither."""
+    out = {}
+    if pic and pic.get("date") and pic.get("img"):
+        age = (today - date.fromisoformat(pic["date"])).days
+        if 0 <= age <= LAKE_SATVIEW_PICTURE_DAYS:
+            out.update({"date": pic["date"], "img": f"{LAKE_SATVIEW_SITE}/{pic['img']}", "w": int(pic["w"]), "h": int(pic["h"])})
+    if algae and algae.get("week_to") == today.isoformat() and today.month in (5, 6, 7, 8, 9):
+        out["algae"] = {"week_to": algae["week_to"], "image": algae.get("image"), "likely": algae.get("likely")}
+    return out or None
+
+
+def attach_lake_satview(results: list[dict], site: Path = SITE, now=None, read=None) -> dict:
+    """With config.LAKE_SATVIEW on: `lake_satview` on each lake spot with a picture or a week's call, and the pictures
+    copied into site/satview (only those shown; the folder is written whole). Off: nothing read, nothing written.
+    Nothing here can stop a build. Returns the build's health entry. `read` is for the tests."""
+    if not config.LAKE_SATVIEW:
+        return {"on": False}
+    today = (now or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").date()
+    folder = config.STATE / LAKE_SATVIEW_DIR
+    out = {"on": True, "places": 0, "pictures": 0, "algae": 0}
+    try:
+        if read is None:
+            import lake_satview   # scripts/, beside this file
+            read = lake_satview.read_day
+        got = read(today, folder)
+    except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
+        log.warning("lake satellite view: %s", e)
+        return out | {"error": str(e)[:300]}
+    spots, pics, algae = got.get("spots") or {}, got.get("pictures") or {}, got.get("algae") or {}
+    dest = site / LAKE_SATVIEW_SITE
+    shutil.rmtree(dest, ignore_errors=True)
+    shown = set()
+    for r in results:
+        if r.get("kind") != "lake":
+            continue
+        block = lake_satview_block(pics.get(spots.get(r.get("id"))), algae.get(r.get("id")), today)
+        if not block:
+            continue
+        if block.get("img"):
+            src = folder / "img" / Path(block["img"]).name
+            if not src.is_file():
+                block = {k: v for k, v in block.items() if k not in ("date", "img", "w", "h")}
+            else:
+                dest.mkdir(parents=True, exist_ok=True)
+                if src.name not in shown:
+                    shutil.copyfile(src, dest / src.name)
+                    shown.add(src.name)
+                out["pictures"] += 1
+        if block.get("algae"):
+            out["algae"] += 1
+        if block:
+            r["lake_satview"] = block
+            out["places"] += 1
+    return out | {"files": len(shown)} | {k: got.get(k) for k in ("day", "read", "season", "lakes", "scenes",
+                                                                    "pictures_read", "algae_read", "stopped",
+                                                                    "requests", "bytes")}
+
+
 WATER_TEMP_LOG = "water_temp_estimates.parquet"   # in the state directory; the state release carries it (site.yml)
 
 
@@ -6887,6 +6956,7 @@ def build(refresh: bool = True) -> dict:
     sonde_doc = attach_sondes(results) if refresh else None   # two or three more EA requests for the whole build, never one per spot
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
     lake_sat = attach_lake_sat(results) if refresh else {"on": config.LAKE_SAT, "no refresh": True}   # a dated Landsat reading at lakes; off unless DIPCAST_LAKE_SAT=1
+    satview = attach_lake_satview(results) if refresh else {"on": config.LAKE_SATVIEW, "no refresh": True}   # a lake from space; off unless DIPCAST_LAKE_SATVIEW=1
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
     # SEPA's levels at the Scotland trial's spots, before the flow words read them: one request a build, network only.
     sepa_levels = attach_sepa_levels(results) if refresh else None
@@ -6984,6 +7054,9 @@ def build(refresh: bool = True) -> dict:
     health["lake_sat"] = lake_sat   # docs/LAKE-SAT-READING-2026-12.md; {"on": False} while the switch is off
     if lake_sat.get("error") or lake_sat.get("stopped"):
         health["warnings"].append(f"Lake satellite readings not read this update: {lake_sat.get('error') or lake_sat.get('stopped')}")
+    health["lake_satview"] = satview   # docs/LAKE-SATVIEW-2026-12.md; {"on": False} while the switch is off
+    if satview.get("error") or satview.get("stopped"):
+        health["warnings"].append(f"Lake pictures from space not read this update: {satview.get('error') or satview.get('stopped')}")
     if refresh:   # every estimate saved before its observations arrive, to be scored against the EA's sensors
         issued = pd.Timestamp.now(tz="UTC")
         health["water_temperature_estimate"]["logged"] = log_water_temp_estimates(results, issued)
@@ -7036,6 +7109,14 @@ def build(refresh: bool = True) -> dict:
     except Exception as e:  # noqa: BLE001 - a line beside the directory must not sink the build
         log.warning("sea temperature: %s", e)
         coastal_sea = {"state": "error", "shown": 0}
+    # The wave model's daytime wave height (waves_ahead.py, docs/WAVES-AHEAD-2026-12.md): only with
+    # DIPCAST_WAVES_AHEAD=1, and only the days the WAVES check passed (data/research/waves/passed.json).
+    from dipcast import waves_ahead
+    try:
+        coastal_waves = waves_ahead.attach(coastal["sites"])
+    except Exception as e:  # noqa: BLE001
+        log.warning("waves ahead: %s", e)
+        coastal_waves = {"state": "error", "shown": 0}
     coastal_spills = attach_coastal_spills(coastal["sites"], generated)
     # C1 at issue time (docs/COASTAL-C1-SHADOW-2027.md): from May to September, English beaches' forecast cells join the
     # directory fetch on their own budget (spare-capacity gated), then the day's shadow rows. Nothing reaches the site.
@@ -7063,7 +7144,7 @@ def build(refresh: bool = True) -> dict:
     health["coastal"] = {"status": coastal["status"], "sites": len(coastal["sites"]),
                          "samples": coastal.get("samples", {}).get("state"),
                          "with_sample": sum((s.get("sample") or {}).get("state") == "ok" for s in coastal["sites"]),
-                         "water_temperature_estimate": coastal_water, "sea_temperature": coastal_sea,
+                         "water_temperature_estimate": coastal_water, "sea_temperature": coastal_sea, "waves_ahead": coastal_waves,
                          "typical_readings": n_coastal_typical,
                          "rain_history": n_coastal_rain, "rain_now": n_coastal_rain_now,
                          "spills_nearby": coastal_spills}

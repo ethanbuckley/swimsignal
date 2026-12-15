@@ -1,0 +1,174 @@
+{
+ "what": "How often the forecast service's rain and ERA5-Land's give the same winter word on the same day (docs/BEACH-WINTER-STATEMENT-2026-12.md, the build after \"Both pass\"). Rain only: no sample is read.",
+ "squares": 27,
+ "days": 9673,
+ "same_word": 0.784,
+ "opposite_word": 0.003,
+ "share_more": {
+  "forecast": 0.295,
+  "era5_land": 0.291
+ },
+ "share_less": {
+  "forecast": 0.446,
+  "era5_land": 0.373
+ },
+ "forecast_less_era5_mm": {
+  "median": 0.0,
+  "mean": 0.43
+ },
+ "rank_correlation": 0.907,
+ "words_era5_rows_by_forecast_columns": {
+  "-1": {
+   "-1": 3362,
+   "0": 241,
+   "1": 9
+  },
+  "0": {
+   "-1": 938,
+   "0": 1842,
+   "1": 467
+  },
+  "1": {
+   "-1": 18,
+   "0": 420,
+   "1": 2376
+  }
+ },
+ "per_square": {
+  "50.300_-4.000": {
+   "days": 331,
+   "same_word": 0.801,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "50.400_-4.000": {
+   "days": 331,
+   "same_word": 0.782,
+   "forecast_less_era5_mm_median": 0.5
+  },
+  "50.900_-1.000": {
+   "days": 331,
+   "same_word": 0.755,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "51.400_-0.500": {
+   "days": 423,
+   "same_word": 0.787,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "51.400_-0.700": {
+   "days": 423,
+   "same_word": 0.754,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "51.400_-0.800": {
+   "days": 331,
+   "same_word": 0.755,
+   "forecast_less_era5_mm_median": -0.0
+  },
+  "51.500_-0.500": {
+   "days": 423,
+   "same_word": 0.811,
+   "forecast_less_era5_mm_median": -0.1
+  },
+  "51.500_-0.600": {
+   "days": 423,
+   "same_word": 0.787,
+   "forecast_less_era5_mm_median": -0.1
+  },
+  "51.500_-0.700": {
+   "days": 423,
+   "same_word": 0.759,
+   "forecast_less_era5_mm_median": -0.1
+  },
+  "51.500_-0.800": {
+   "days": 423,
+   "same_word": 0.761,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "51.500_-0.900": {
+   "days": 331,
+   "same_word": 0.779,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "51.600_-0.400": {
+   "days": 331,
+   "same_word": 0.831,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "51.600_-0.500": {
+   "days": 423,
+   "same_word": 0.825,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "51.600_-0.600": {
+   "days": 423,
+   "same_word": 0.82,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "51.600_-0.700": {
+   "days": 331,
+   "same_word": 0.785,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "51.600_-0.900": {
+   "days": 331,
+   "same_word": 0.779,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "51.700_-0.600": {
+   "days": 331,
+   "same_word": 0.813,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "52.100_1.400": {
+   "days": 331,
+   "same_word": 0.789,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "52.200_1.200": {
+   "days": 331,
+   "same_word": 0.776,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "52.200_1.300": {
+   "days": 331,
+   "same_word": 0.785,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "52.200_1.400": {
+   "days": 331,
+   "same_word": 0.758,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "52.700_1.000": {
+   "days": 331,
+   "same_word": 0.764,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "52.700_1.200": {
+   "days": 331,
+   "same_word": 0.752,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "53.800_-2.700": {
+   "days": 331,
+   "same_word": 0.795,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "53.800_-2.800": {
+   "days": 331,
+   "same_word": 0.758,
+   "forecast_less_era5_mm_median": -0.1
+  },
+  "53.900_-2.700": {
+   "days": 331,
+   "same_word": 0.795,
+   "forecast_less_era5_mm_median": 0.0
+  },
+  "53.900_-2.800": {
+   "days": 331,
+   "same_word": 0.789,
+   "forecast_less_era5_mm_median": -0.1
+  }
+ }
+}

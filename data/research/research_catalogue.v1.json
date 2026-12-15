@@ -1441,7 +1441,7 @@
   },
   "981": {
    "n": 981,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/river-winter-size",
    "branch_exists": true,
    "date": "2026-12-14"
@@ -1504,7 +1504,7 @@
   },
   "968": {
    "n": 968,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/beach-winter-statement",
    "branch_exists": true,
    "date": "2026-12-14"
@@ -1518,7 +1518,7 @@
   },
   "966": {
    "n": 966,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/river-winter-days-read",
    "branch_exists": true,
    "date": "2026-12-14"
@@ -1539,7 +1539,7 @@
   },
   "967": {
    "n": 967,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/lake-winter-statement",
    "branch_exists": true,
    "date": "2026-12-14"
@@ -1581,17 +1581,52 @@
   },
   "970": {
    "n": 970,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/regional-routing-switch",
    "branch_exists": true,
    "date": "2026-12-14"
   },
   "977": {
    "n": 977,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/ml-combined-ecoli",
    "branch_exists": true,
    "date": "2026-12-14"
+  },
+  "985": {
+   "n": 985,
+   "state": "open",
+   "branch": "claude/waves-ahead",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "984": {
+   "n": 984,
+   "state": "open",
+   "branch": "claude/beach-winter-read",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "969": {
+   "n": 969,
+   "state": "merged",
+   "branch": "claude/river-winter-days-build",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "983": {
+   "n": 983,
+   "state": "open",
+   "branch": "claude/ml-combined-v2",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "986": {
+   "n": 986,
+   "state": "open",
+   "branch": "claude/lake-satview-0bad3d",
+   "branch_exists": true,
+   "date": "2026-12-15"
   },
   "991": {
    "n": 991,
@@ -4654,7 +4689,7 @@
    "scope": "Chance of E. coli over 900 at lead 0 on archive rain, inland bathing waters (bench #700) and RIVER-UNSEEN's 59 river monitoring points, which are mostly not swimming spots. No satellite, live spill status, flow or temperature input: none covers the held-out years. 60 held-out rows at bathing-water rivers, too few to judge there. Beaches not included.",
    "stage": "development",
    "stage_note": "Nothing on the site changed. The model export and a shadow logger are built and tested, not wired into any build. A 2027 shadow at river bathing waters waits on Ethan: a live ERA5-Land source for the wet weeks and one line in the build. The 2027 read is fixed in the record.",
-   "next": "ml-combined-v2 with a place's running level (issue-time), fitted on rows already read and scored once on RIVER-UNSEEN's 2023-26 rows, which no model has scored; statement by 31 January 2027.",
+   "next": "Done 15 December 2026 (#983): ml-combined-v2, with each place's own record, passed C1 and C2 and failed C3 on unscored 2023-26 river rows; see the ml-combined-v2 entry.",
    "records": [
     {
      "doc": "docs/ML-COMBINED-2026-12.md",
@@ -4672,6 +4707,41 @@
    "prs": [
     977,
     700,
+    705
+   ]
+  },
+  {
+   "id": "ml-combined-v2",
+   "title": "ml-combined-v2: the combined tree model with each place's own record up to the forecast date, scored once on unscored 2023-26 river samples",
+   "section": "promising",
+   "project": "ML-COMBINED",
+   "topics": [
+    "ecoli",
+    "rivers",
+    "evaluation"
+   ],
+   "verdict": "C1 and C2 pass, C3 fails, as stated before the fit. On 1,435 summer samples from 2023 to August 2026 at 30 EA river monitoring points that no model had scored, the frozen model's Brier over 900 was 0.157 against production's 0.343: −0.186 (interval over river-system seasons −0.242 to −0.135). With each model's average level matched to what happened, −0.083 (−0.105 to −0.061). Ranking a point's own days was not shown better: +0.025 (−0.035 to +0.073). The own record alone, fit rows held equal: −0.051 (−0.067 to −0.036). After the read (development): −0.103 of the gain is production's average level, −0.073 knowing which places run high, −0.010 within a place's days.",
+   "scope": "Chance of E. coli over 900 at lead 0 on ERA5-Land rain at river monitoring points, mostly not swimming spots; held out in time at points whose 2012-22 samples were read. Every scored row had more than 30 earlier samples at its place, so it says nothing about places with a short record. No bathing-water read: the bench blinds earlier outcomes.",
+   "stage": "development",
+   "stage_note": "Nothing on the site changed. As fitted it cannot run live: its 48-hour rain and exposure are ERA5-Land, about 5 days late, and Open-Meteo's era5_land returned no precipitation in 4 test requests. A 2027 shadow at river bathing waters needs a live version and Ethan's yes.",
+   "next": "v2-live, with 48-hour rain and exposure from production's live best_match source: statement with the rain fetch sized by 15 January 2027; fitted, frozen and a shadow logger built before 1 May 2027.",
+   "records": [
+    {
+     "doc": "docs/ML-COMBINED-V2-2026-12.md",
+     "quote": "**C1 and C2 pass, so v2 is better at these points beyond the average level.** C3 is its own"
+    },
+    {
+     "doc": "docs/ML-COMBINED-V2-2026-12.md",
+     "quote": "| C3, within-point order | +0.025 | −0.035 to +0.073 | **fails** |"
+    },
+    {
+     "doc": "docs/ML-COMBINED-V2-2026-12.md",
+     "quote": "**Would Open-Meteo's `era5_land` do?** Not as tested."
+    }
+   ],
+   "prs": [
+    983,
+    977,
     705
    ]
   },
@@ -5069,19 +5139,24 @@
     "rain",
     "evaluation"
    ],
-   "verdict": "Statement only, pushed on 14 December 2026 before any winter beach result was read. A word saying whether the 48-hour rain was more or less than usual for a beach, cut at thirds of its own October to April rain from rain alone, is to be scored once on 264 past winter sample days at 10 English beaches, against RAIN-WORD's two conditions and bar of 0.15.",
-   "scope": "Ten beaches, 9 in the South West; 118 of 264 rows from one winter (October 2023 to April 2024); most rows are planned investigations, which the EA may start after a problem. Condition 2 can score 7 beaches. Confirmation-kind evidence: no model here has used these rows, but the set is small.",
-   "stage": "development",
-   "stage_note": "Statement, script and frozen cut-points in PR #968. Nothing read. Nothing on the site changes.",
-   "next": "The single read in its own PR by 31 December 2026; a check on this winter's beach rows after April 2027, by 30 June 2027. A pass leads to the word on beach pages behind a switch that is off, for Ethan's decision.",
+   "verdict": "Read once on 15 December 2026: both conditions pass. A word saying whether the rain in the 48 hours before a sample was more, about or less than usual for the beach, from rain alone, put 264 past winter sample days at 10 English beaches in order: 0.401 (0.282 to 0.514) raw and 0.504 (0.304 to 0.655) with each beach's month means taken off, against a bar of 0.15. \"About\" and \"less\" days read alike, so it supports an order word, not a level.",
+   "scope": "Ten beaches, 9 in the South West; 118 of 264 rows from one winter (October 2023 to April 2024); most rows are planned investigations, which the EA may start after a problem; March and April rest on one beach. Confirmation-kind evidence: no model here had used these rows. The built word compares the forecast service's rain with ERA5-Land thirds; at 27 inland squares in 2024-25 the two gave the same word on 78% of days.",
+   "stage": "waiting",
+   "stage_note": "Statement in PR #968; the single read and the build in PR #984: the summer word's \"Rain against usual\" tile, October to April, behind DIPCAST_BEACH_WINTER_WORD, which is off. Nothing on the site changes until Ethan switches it on.",
+   "next": "Ethan decides on the switch. Check, whatever he decides: the frozen word scored once on this winter's rows at beaches with 10 or more sample days, after the archive publishes April 2027, by 30 June 2027.",
    "records": [
     {
      "doc": "docs/BEACH-WINTER-STATEMENT-2026-12.md",
      "quote": "# A rain word at beaches in winter: the statement"
+    },
+    {
+     "doc": "docs/BEACH-WINTER-STATEMENT-2026-12.md",
+     "quote": "## Result, read once on 15 December 2026"
     }
    ],
    "prs": [
-    968
+    968,
+    984
    ]
   },
   {
@@ -5122,7 +5197,7 @@
    "verdict": "Passes as stated, on May to September 2018 and 2019, which played no part in building it: when the latest clear image of the week was at NDCI 0.1203 or more, the lab found 20 µg/l of chlorophyll or more 22 times in 25 (base rate 0.61, lift +0.27, interval +0.09 to +0.41); it flagged 22 of the 52 high-chlorophyll weeks that had an image (sensitivity 0.42, bar 0.40).",
    "scope": "85 EA lab chlorophyll samples with a usable image in the 7 days before, at 30 English WFD lakes; 72% of samples had no clear image. 19 of the 25 calls were at Norfolk Broads; with the four connected Trinity Broads counted as one cluster (chosen after the result) the lift interval is −0.03 to +0.41. Deep lakes had 5 high-chlorophyll weeks. Chlorophyll only: not blue-green algae, not toxins, not the shore.",
    "stage": "development",
-   "stage_note": "A Research Lab line (exhibit 9, section 3) for the 2026 summer at 28 listed lake places is built in its PR, not yet merged. Not on place pages: that is a proposal for Ethan. No weekly in-season refresh runs yet.",
+   "stage_note": "A Research Lab line (exhibit 9, section 3) for the 2026 summer at 28 listed lake places is built in its PR, not yet merged. Not on place pages: that is a proposal for Ethan. No weekly in-season refresh runs yet. A place-page version, the weekly call beside the lake's latest clear Sentinel-2 picture, is built behind DIPCAST_LAKE_SATVIEW (#986, off until Ethan switches it on); it reproduces the Lab's calls at all 46 place-weeks checked.",
    "next": "Monitor the frozen candidate on 2027 pairs at the 38 chlorophyll points and 14 lake bathing waters; off the Lab if precision falls below 0.50.",
    "read_on": "2027-10-01",
    "records": [
@@ -5132,7 +5207,33 @@
     }
    ],
    "prs": [
-    952
+    952,
+    986
+   ]
+  },
+  {
+   "id": "lake-satview",
+   "title": "A lake from space: the latest clear Sentinel-2 picture and, May to September, the weekly algae call on lake place pages",
+   "section": "satellite",
+   "project": "SAT-OBS",
+   "topics": [
+    "lakes",
+    "satellite",
+    "algae"
+   ],
+   "verdict": "An observation, not a forecast or a test. The picture is the lake's latest clear Sentinel-2 image within 45 days; the algae line is the frozen weekly call that passed its backtest, reproduced at all 46 place-weeks checked against the Lab.",
+   "scope": "25 lake places on 17 outlines; algae line at 23 places with a frozen core mask. Clear image within 14 days on a median 52% of winter days and 79% of summer days (cloud mask only). Chlorophyll only: not blue-green algae, not toxins, not the shore; a missing image is never a reading.",
+   "stage": "development",
+   "stage_note": "Built behind DIPCAST_LAKE_SATVIEW (#986, off until Ethan switches it on): the build reads once a UK day, capped at 2,000 requests and 250 MB. One real read on 15 December: 287 requests, 57.5 MB, all 17 outlines with a picture.",
+   "next": "Ethan decides whether to switch it on (one line in site.yml and a repository variable). The algae call keeps its 2027 monitoring under its own entry.",
+   "records": [
+    {
+     "doc": "docs/LAKE-SATVIEW-2026-12.md",
+     "quote": "the same week's image and the same call as the Lab's `space.json` at all 46 place-weeks."
+    }
+   ],
+   "prs": [
+    986
    ]
   },
   {
@@ -5225,8 +5326,8 @@
    "verdict": "Read once on 14 December 2026: leads 1 to 4 pass. The frozen river estimate without soil moisture, with the rain and upstream spills a 06:00 build would have held one to four days before, put each point's winter days in order at every lead on 364 samples from February 2024 to April 2025: month removed 0.605 (0.231 to 0.765) at lead 1 and 0.535 (0.287 to 0.765) at lead 4, every interval above the bar of 0.15. From lead 2 it beats today's figure carried forward; at lead 1 it is not shown to.",
    "scope": "Nine points with 15 or more rows decide it, in 5 river systems and 2 winters (10 system-winters); not swim spots. Development evidence: 2024-25 are years the river model's samples came from. No unseen archive set exists to confirm it; the check is prospective, at this winter's river bathing waters.",
    "stage": "development",
-   "stage_note": "Statement in PR #962; fetch, build and single read in PR #966, 14 December 2026. Nothing on the site changed.",
-   "next": "The word on days 1 to 4 behind a switch that is off (DIPCAST_RIVER_WINTER_DAYS) and the plain figure logged at every lead, one PR, by 31 December 2026. Ethan decides on the switch.",
+   "stage_note": "Statement in PR #962; fetch, build and single read in PR #966; the word on days 1 to 4 built behind DIPCAST_RIVER_WINTER_DAYS (off) in PR #969, with the plain figure logged at every lead. Nothing on the site changed.",
+   "next": "Ethan decides on the switch (a site.yml line and the variable; it acts only while DIPCAST_RIVER_WINTER_LINE is on). Prospective check: this winter's river bathing-water samples (Friars Meadow, Sheep's Green, Salisbury) against the logged figure, after April 2027.",
    "records": [
     {
      "doc": "docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md",
@@ -5235,7 +5336,8 @@
    ],
    "prs": [
     962,
-    966
+    966,
+    969
    ]
   },
   {
@@ -5372,6 +5474,31 @@
    ],
    "prs": [
     936
+   ]
+  },
+  {
+   "id": "waves-ahead",
+   "title": "Wave height at beaches, today and the next five days, from the Copernicus wave model",
+   "section": "promising",
+   "topics": [
+    "coast",
+    "model",
+    "forecast",
+    "evaluation"
+   ],
+   "verdict": "Part 1 passes, 15 Dec 2026. The Copernicus NWS 1.5 km wave model's highest hourly significant wave height from 07:00 to 19:00 UK time at the nearest square, read once against 29,539 buoy-days at 36 English inshore wave buoys (Copernicus In Situ TAC: National Network and Cefas), 6 Aug 2024 to 30 Nov 2026: within 0.3 m or 25% on 92.9% (90.9 to 94.5; bar 70%, lower end 65%); median ratio 0.93 (bar 0.80 to 1.25); October to March 91.3% on 14,806 rows. Reported: over 2 m 86.6% with ratio 0.87; a figure 1 to 5 days old 54% to 39%.",
+   "scope": "The model's best estimate for each past day, not the forecast as issued; the page shows a one-day forecast. English inshore buoys within 10 km of a bathing water. A wave height, not advice about swimming.",
+   "stage": "development",
+   "stage_note": "Switch DIPCAST_WAVES_AHEAD (off) shows today's figure only at 368 English coastal waters. Days 1 to 5 wait for Part 2: Copernicus keeps no past forecast runs, so the Mac job now saves each day's wave forecast as a dated file.",
+   "next": "Part 2: the dated wave files from 16 Dec 2026 to 31 Jan 2027 against the same buoys, read once on or after 16 Feb 2027 (gate 30 files, 15 buoys); a day passes if close enough on 70%, within 10 points of day 0, and better than the day-0 figure carried forward.",
+   "records": [
+    {
+     "doc": "docs/WAVES-AHEAD-2026-12.md",
+     "quote": "### Part 1, read 15 December 2026: today's figure passes"
+    }
+   ],
+   "prs": [
+    985
    ]
   },
   {
