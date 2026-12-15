@@ -1,0 +1,1801 @@
+{
+ "read": "ML-COMBINED v2 read, river points 2023-26",
+ "at": "2026-12-15T00:15:50.207439+00:00",
+ "commit": "c966e495c7685fe4e73a861e1d8287a485289c82",
+ "frozen": {
+  "v2": "59e2c2eeed6d90642530f699835dab378ea4eb3aa272915a2c3f753b1183106c",
+  "v2_noown": "4a0c9eaa0e29709074c7660218f3dd1864fa6893f3d904a9acc482d2c6cdbc89",
+  "candidate": "3271a2c647c7dd1e8a749a221c9098e51ae8b550f8641d9ae73d9564134a791a",
+  "heldout_rows_era5land.parquet": "382a335e0d6b010e8611bedf7d7fa409cab0c8ba56bb8a8bc9d9ad3ae20b3678",
+  "seen_river_rows_era5land.parquet": "7fac233ddea292fae7a0e036ebb2c05f1b3d66af9e1df5b079118959fe927629",
+  "dev_rows_2023_26_era5land.parquet": "e7b679f018727840daa910fa5127ac12dbdac39cf4b470d043d3bdfba53335c4",
+  "samples.parquet": "95ca8c9f5e371ff0dd99defaa542a2a1a869b75910fa7900f4293054669cae9b",
+  "ecoli_model.json": "7daf7c8e407a82ba1344ab1b925092953791c138d690d5dc18093221d49ca09c"
+ },
+ "all": {
+  "rows": 1435,
+  "points": 30,
+  "over_900": 695,
+  "share_over": 0.4843,
+  "system_seasons": 66,
+  "points_15_or_more": 26,
+  "brier900": {
+   "v2": 0.15715,
+   "production_deployed": 0.34311,
+   "v1e": 0.30808,
+   "v2_noown": 0.2081,
+   "v2_lag30": 0.16061,
+   "production_refit": 0.34708,
+   "rain_rule": 0.31383,
+   "month_rate": 0.32316
+  },
+  "brier900_level_matched": {
+   "v2": 0.15636,
+   "production_deployed": 0.23915,
+   "v1e": 0.245,
+   "v2_noown": 0.20698,
+   "v2_lag30": 0.16001,
+   "production_refit": 0.24216,
+   "rain_rule": 0.24414,
+   "month_rate": 0.25535
+  },
+  "mean_chance": {
+   "v2": 0.4601,
+   "production_deployed": 0.1505,
+   "v1e": 0.2158,
+   "v2_noown": 0.4548,
+   "v2_lag30": 0.4633,
+   "production_refit": 0.145,
+   "rain_rule": 0.2226,
+   "month_rate": 0.2177
+  },
+  "rho_points": {
+   "v2": 0.4376,
+   "production_deployed": 0.4124,
+   "v1e": 0.3221,
+   "v2_noown": 0.4708,
+   "v2_lag30": 0.4152,
+   "production_refit": 0.3706,
+   "rain_rule": 0.265,
+   "month_rate": -0.0586
+  },
+  "differences": {
+   "v2-production_deployed": {
+    "brier": {
+     "mean": -0.18596,
+     "ci95": [
+      -0.24167,
+      -0.1354
+     ]
+    },
+    "level_matched": {
+     "mean": -0.08279,
+     "ci95": [
+      -0.10548,
+      -0.06123
+     ]
+    },
+    "rho": {
+     "mean": 0.0252,
+     "ci95": [
+      -0.0354,
+      0.0733
+     ]
+    }
+   },
+   "v2-v1e": {
+    "brier": {
+     "mean": -0.15093,
+     "ci95": [
+      -0.19857,
+      -0.10685
+     ]
+    },
+    "level_matched": {
+     "mean": -0.08864,
+     "ci95": [
+      -0.1106,
+      -0.06768
+     ]
+    },
+    "rho": {
+     "mean": 0.1155
+    }
+   },
+   "v2-v2_noown": {
+    "brier": {
+     "mean": -0.05095,
+     "ci95": [
+      -0.06655,
+      -0.03574
+     ]
+    },
+    "level_matched": {
+     "mean": -0.05062,
+     "ci95": [
+      -0.06589,
+      -0.03546
+     ]
+    },
+    "rho": {
+     "mean": -0.0332,
+     "ci95": [
+      -0.0961,
+      -0.0141
+     ]
+    }
+   },
+   "v2-v2_lag30": {
+    "brier": {
+     "mean": -0.00346,
+     "ci95": [
+      -0.00632,
+      -0.00098
+     ]
+    },
+    "level_matched": {
+     "mean": -0.00365,
+     "ci95": [
+      -0.00659,
+      -0.00117
+     ]
+    },
+    "rho": {
+     "mean": 0.0224
+    }
+   },
+   "v2-production_refit": {
+    "brier": {
+     "mean": -0.18993,
+     "ci95": [
+      -0.24584,
+      -0.13974
+     ]
+    },
+    "level_matched": {
+     "mean": -0.0858,
+     "ci95": [
+      -0.10857,
+      -0.0643
+     ]
+    },
+    "rho": {
+     "mean": 0.067
+    }
+   },
+   "v2-rain_rule": {
+    "brier": {
+     "mean": -0.15668,
+     "ci95": [
+      -0.19775,
+      -0.1185
+     ]
+    },
+    "level_matched": {
+     "mean": -0.08778,
+     "ci95": [
+      -0.10477,
+      -0.07076
+     ]
+    },
+    "rho": {
+     "mean": 0.1726
+    }
+   },
+   "v2-month_rate": {
+    "brier": {
+     "mean": -0.16601,
+     "ci95": [
+      -0.2041,
+      -0.12718
+     ]
+    },
+    "level_matched": {
+     "mean": -0.09899,
+     "ci95": [
+      -0.1139,
+      -0.08473
+     ]
+    },
+    "rho": {
+     "mean": 0.4962
+    }
+   },
+   "v1e-production_deployed": {
+    "brier": {
+     "mean": -0.03503,
+     "ci95": [
+      -0.04816,
+      -0.02249
+     ]
+    },
+    "level_matched": {
+     "mean": 0.00585,
+     "ci95": [
+      -0.00739,
+      0.02071
+     ]
+    },
+    "rho": {
+     "mean": -0.0903
+    }
+   },
+   "v2_noown-production_deployed": {
+    "brier": {
+     "mean": -0.13501,
+     "ci95": [
+      -0.18152,
+      -0.09084
+     ]
+    },
+    "level_matched": {
+     "mean": -0.03217,
+     "ci95": [
+      -0.04952,
+      -0.01564
+     ]
+    },
+    "rho": {
+     "mean": 0.0584
+    }
+   }
+  }
+ },
+ "conditions": {
+  "C1_brier": true,
+  "C2_level_matched": true,
+  "C3_within_point_order": false,
+  "outcome": "C1 and C2 pass: better beyond the average level"
+ },
+ "by_band": {
+  "large": {
+   "rows": 134,
+   "points": 4,
+   "over_900": 60,
+   "share_over": 0.4478,
+   "system_seasons": 6,
+   "points_15_or_more": 3,
+   "brier900": {
+    "v2": 0.11337,
+    "production_deployed": 0.13646,
+    "v1e": 0.12508,
+    "v2_noown": 0.1147,
+    "v2_lag30": 0.11146,
+    "production_refit": 0.14485,
+    "rain_rule": 0.18053,
+    "month_rate": 0.29817
+   },
+   "brier900_level_matched": {
+    "v2": 0.10897,
+    "production_deployed": 0.12764,
+    "v1e": 0.12207,
+    "v2_noown": 0.11213,
+    "v2_lag30": 0.10895,
+    "production_refit": 0.12902,
+    "rain_rule": 0.15739,
+    "month_rate": 0.25056
+   },
+   "mean_chance": {
+    "v2": 0.5022,
+    "production_deployed": 0.3731,
+    "v1e": 0.4084,
+    "v2_noown": 0.5061,
+    "v2_lag30": 0.4928,
+    "production_refit": 0.3477,
+    "rain_rule": 0.3023,
+    "month_rate": 0.2232
+   },
+   "rho_points": {
+    "v2": 0.6604,
+    "production_deployed": 0.7069,
+    "v1e": 0.6865,
+    "v2_noown": 0.6828,
+    "v2_lag30": 0.6516,
+    "production_refit": 0.7226,
+    "rain_rule": 0.659,
+    "month_rate": 0.1575
+   },
+   "differences": {
+    "v2-production_deployed": {
+     "brier": {
+      "mean": -0.02309,
+      "ci95": [
+       -0.04937,
+       0.00852
+      ]
+     },
+     "level_matched": {
+      "mean": -0.01867,
+      "ci95": [
+       -0.05663,
+       0.00231
+      ]
+     },
+     "rho": {
+      "mean": -0.0465
+     }
+    },
+    "v2-v1e": {
+     "brier": {
+      "mean": -0.01171,
+      "ci95": [
+       -0.02986,
+       0.00247
+      ]
+     },
+     "level_matched": {
+      "mean": -0.0131,
+      "ci95": [
+       -0.04028,
+       0.00199
+      ]
+     },
+     "rho": {
+      "mean": -0.0261
+     }
+    },
+    "v2-v2_noown": {
+     "brier": {
+      "mean": -0.00133,
+      "ci95": [
+       -0.01376,
+       0.00562
+      ]
+     },
+     "level_matched": {
+      "mean": -0.00316,
+      "ci95": [
+       -0.01214,
+       0.00095
+      ]
+     },
+     "rho": {
+      "mean": -0.0224
+     }
+    },
+    "v2-v2_lag30": {
+     "brier": {
+      "mean": 0.00191,
+      "ci95": [
+       -0.00086,
+       0.00648
+      ]
+     },
+     "level_matched": {
+      "mean": 2e-05,
+      "ci95": [
+       -0.00158,
+       0.00149
+      ]
+     },
+     "rho": {
+      "mean": 0.0088
+     }
+    },
+    "v2-production_refit": {
+     "brier": {
+      "mean": -0.03148,
+      "ci95": [
+       -0.06024,
+       0.00214
+      ]
+     },
+     "level_matched": {
+      "mean": -0.02005,
+      "ci95": [
+       -0.0594,
+       0.00323
+      ]
+     },
+     "rho": {
+      "mean": -0.0622
+     }
+    },
+    "v2-rain_rule": {
+     "brier": {
+      "mean": -0.06716,
+      "ci95": [
+       -0.1048,
+       -0.01795
+      ]
+     },
+     "level_matched": {
+      "mean": -0.04842,
+      "ci95": [
+       -0.09287,
+       -0.02234
+      ]
+     },
+     "rho": {
+      "mean": 0.0014
+     }
+    },
+    "v2-month_rate": {
+     "brier": {
+      "mean": -0.1848,
+      "ci95": [
+       -0.2414,
+       -0.09182
+      ]
+     },
+     "level_matched": {
+      "mean": -0.14159,
+      "ci95": [
+       -0.20643,
+       -0.10558
+      ]
+     },
+     "rho": {
+      "mean": 0.5029
+     }
+    },
+    "v1e-production_deployed": {
+     "brier": {
+      "mean": -0.01138,
+      "ci95": [
+       -0.0352,
+       0.01248
+      ]
+     },
+     "level_matched": {
+      "mean": -0.00557,
+      "ci95": [
+       -0.03228,
+       0.01827
+      ]
+     },
+     "rho": {
+      "mean": -0.0204
+     }
+    },
+    "v2_noown-production_deployed": {
+     "brier": {
+      "mean": -0.02176,
+      "ci95": [
+       -0.05249,
+       0.01481
+      ]
+     },
+     "level_matched": {
+      "mean": -0.01551,
+      "ci95": [
+       -0.0514,
+       0.0063
+      ]
+     },
+     "rho": {
+      "mean": -0.0241
+     }
+    }
+   }
+  },
+  "medium": {
+   "rows": 835,
+   "points": 17,
+   "over_900": 444,
+   "share_over": 0.5317,
+   "system_seasons": 35,
+   "points_15_or_more": 14,
+   "brier900": {
+    "v2": 0.1637,
+    "production_deployed": 0.37798,
+    "v1e": 0.33958,
+    "v2_noown": 0.21249,
+    "v2_lag30": 0.16643,
+    "production_refit": 0.38326,
+    "rain_rule": 0.34614,
+    "month_rate": 0.34827
+   },
+   "brier900_level_matched": {
+    "v2": 0.15937,
+    "production_deployed": 0.24614,
+    "v1e": 0.24831,
+    "v2_noown": 0.20678,
+    "v2_lag30": 0.16289,
+    "production_refit": 0.24976,
+    "rain_rule": 0.24503,
+    "month_rate": 0.25269
+   },
+   "mean_chance": {
+    "v2": 0.4707,
+    "production_deployed": 0.1554,
+    "v1e": 0.2127,
+    "v2_noown": 0.46,
+    "v2_lag30": 0.4751,
+    "production_refit": 0.1495,
+    "rain_rule": 0.2181,
+    "month_rate": 0.2175
+   },
+   "rho_points": {
+    "v2": 0.5022,
+    "production_deployed": 0.4465,
+    "v1e": 0.3357,
+    "v2_noown": 0.5247,
+    "v2_lag30": 0.4785,
+    "production_refit": 0.3927,
+    "rain_rule": 0.2789,
+    "month_rate": -0.0744
+   },
+   "differences": {
+    "v2-production_deployed": {
+     "brier": {
+      "mean": -0.21428,
+      "ci95": [
+       -0.29169,
+       -0.14624
+      ]
+     },
+     "level_matched": {
+      "mean": -0.08677,
+      "ci95": [
+       -0.11993,
+       -0.05607
+      ]
+     },
+     "rho": {
+      "mean": 0.0557
+     }
+    },
+    "v2-v1e": {
+     "brier": {
+      "mean": -0.17588,
+      "ci95": [
+       -0.24663,
+       -0.11511
+      ]
+     },
+     "level_matched": {
+      "mean": -0.08894,
+      "ci95": [
+       -0.11936,
+       -0.06228
+      ]
+     },
+     "rho": {
+      "mean": 0.1665
+     }
+    },
+    "v2-v2_noown": {
+     "brier": {
+      "mean": -0.04879,
+      "ci95": [
+       -0.07022,
+       -0.03074
+      ]
+     },
+     "level_matched": {
+      "mean": -0.04741,
+      "ci95": [
+       -0.06744,
+       -0.02902
+      ]
+     },
+     "rho": {
+      "mean": -0.0225
+     }
+    },
+    "v2-v2_lag30": {
+     "brier": {
+      "mean": -0.00273,
+      "ci95": [
+       -0.00639,
+       0.00072
+      ]
+     },
+     "level_matched": {
+      "mean": -0.00352,
+      "ci95": [
+       -0.00695,
+       -0.0003
+      ]
+     },
+     "rho": {
+      "mean": 0.0237
+     }
+    },
+    "v2-production_refit": {
+     "brier": {
+      "mean": -0.21956,
+      "ci95": [
+       -0.2971,
+       -0.15052
+      ]
+     },
+     "level_matched": {
+      "mean": -0.09039,
+      "ci95": [
+       -0.12322,
+       -0.06117
+      ]
+     },
+     "rho": {
+      "mean": 0.1095
+     }
+    },
+    "v2-rain_rule": {
+     "brier": {
+      "mean": -0.18244,
+      "ci95": [
+       -0.24294,
+       -0.13045
+      ]
+     },
+     "level_matched": {
+      "mean": -0.08566,
+      "ci95": [
+       -0.10529,
+       -0.06733
+      ]
+     },
+     "rho": {
+      "mean": 0.2233
+     }
+    },
+    "v2-month_rate": {
+     "brier": {
+      "mean": -0.18457,
+      "ci95": [
+       -0.24397,
+       -0.13393
+      ]
+     },
+     "level_matched": {
+      "mean": -0.09332,
+      "ci95": [
+       -0.11204,
+       -0.0761
+      ]
+     },
+     "rho": {
+      "mean": 0.5766
+     }
+    },
+    "v1e-production_deployed": {
+     "brier": {
+      "mean": -0.0384,
+      "ci95": [
+       -0.05682,
+       -0.02165
+      ]
+     },
+     "level_matched": {
+      "mean": 0.00217,
+      "ci95": [
+       -0.01437,
+       0.01869
+      ]
+     },
+     "rho": {
+      "mean": -0.1108
+     }
+    },
+    "v2_noown-production_deployed": {
+     "brier": {
+      "mean": -0.16549,
+      "ci95": [
+       -0.2322,
+       -0.10654
+      ]
+     },
+     "level_matched": {
+      "mean": -0.03936,
+      "ci95": [
+       -0.06356,
+       -0.0183
+      ]
+     },
+     "rho": {
+      "mean": 0.0782
+     }
+    }
+   }
+  },
+  "small": {
+   "rows": 466,
+   "points": 9,
+   "over_900": 191,
+   "share_over": 0.4099,
+   "system_seasons": 28,
+   "points_15_or_more": 9,
+   "brier900": {
+    "v2": 0.15799,
+    "production_deployed": 0.34004,
+    "v1e": 0.30426,
+    "v2_noown": 0.2271,
+    "v2_lag30": 0.1643,
+    "production_refit": 0.34042,
+    "rain_rule": 0.29427,
+    "month_rate": 0.28534
+   },
+   "brier900_level_matched": {
+    "v2": 0.15764,
+    "production_deployed": 0.22677,
+    "v1e": 0.25437,
+    "v2_noown": 0.22667,
+    "v2_lag30": 0.16378,
+    "production_refit": 0.23242,
+    "rain_rule": 0.25383,
+    "month_rate": 0.25153
+   },
+   "mean_chance": {
+    "v2": 0.4292,
+    "production_deployed": 0.0776,
+    "v1e": 0.1661,
+    "v2_noown": 0.4306,
+    "v2_lag30": 0.4338,
+    "production_refit": 0.0786,
+    "rain_rule": 0.2076,
+    "month_rate": 0.2164
+   },
+   "rho_points": {
+    "v2": 0.2629,
+    "production_deployed": 0.2613,
+    "v1e": 0.1795,
+    "v2_noown": 0.3164,
+    "v2_lag30": 0.238,
+    "production_refit": 0.2189,
+    "rain_rule": 0.1558,
+    "month_rate": -0.106
+   },
+   "differences": {
+    "v2-production_deployed": {
+     "brier": {
+      "mean": -0.18205,
+      "ci95": [
+       -0.26135,
+       -0.10181
+      ]
+     },
+     "level_matched": {
+      "mean": -0.06913,
+      "ci95": [
+       -0.09218,
+       -0.04555
+      ]
+     },
+     "rho": {
+      "mean": 0.0016
+     }
+    },
+    "v2-v1e": {
+     "brier": {
+      "mean": -0.14627,
+      "ci95": [
+       -0.21062,
+       -0.08292
+      ]
+     },
+     "level_matched": {
+      "mean": -0.09673,
+      "ci95": [
+       -0.12404,
+       -0.07102
+      ]
+     },
+     "rho": {
+      "mean": 0.0834
+     }
+    },
+    "v2-v2_noown": {
+     "brier": {
+      "mean": -0.06911,
+      "ci95": [
+       -0.09197,
+       -0.04568
+      ]
+     },
+     "level_matched": {
+      "mean": -0.06903,
+      "ci95": [
+       -0.09175,
+       -0.04594
+      ]
+     },
+     "rho": {
+      "mean": -0.0535
+     }
+    },
+    "v2-v2_lag30": {
+     "brier": {
+      "mean": -0.00631,
+      "ci95": [
+       -0.01128,
+       -0.00194
+      ]
+     },
+     "level_matched": {
+      "mean": -0.00614,
+      "ci95": [
+       -0.0109,
+       -0.00176
+      ]
+     },
+     "rho": {
+      "mean": 0.0249
+     }
+    },
+    "v2-production_refit": {
+     "brier": {
+      "mean": -0.18243,
+      "ci95": [
+       -0.26215,
+       -0.10211
+      ]
+     },
+     "level_matched": {
+      "mean": -0.07478,
+      "ci95": [
+       -0.09834,
+       -0.05106
+      ]
+     },
+     "rho": {
+      "mean": 0.044
+     }
+    },
+    "v2-rain_rule": {
+     "brier": {
+      "mean": -0.13628,
+      "ci95": [
+       -0.19751,
+       -0.07824
+      ]
+     },
+     "level_matched": {
+      "mean": -0.09619,
+      "ci95": [
+       -0.12416,
+       -0.07001
+      ]
+     },
+     "rho": {
+      "mean": 0.1071
+     }
+    },
+    "v2-month_rate": {
+     "brier": {
+      "mean": -0.12735,
+      "ci95": [
+       -0.18493,
+       -0.07195
+      ]
+     },
+     "level_matched": {
+      "mean": -0.09389,
+      "ci95": [
+       -0.11899,
+       -0.07075
+      ]
+     },
+     "rho": {
+      "mean": 0.3689
+     }
+    },
+    "v1e-production_deployed": {
+     "brier": {
+      "mean": -0.03578,
+      "ci95": [
+       -0.05792,
+       -0.01442
+      ]
+     },
+     "level_matched": {
+      "mean": 0.0276,
+      "ci95": [
+       0.01106,
+       0.04461
+      ]
+     },
+     "rho": {
+      "mean": -0.0818
+     }
+    },
+    "v2_noown-production_deployed": {
+     "brier": {
+      "mean": -0.11294,
+      "ci95": [
+       -0.18441,
+       -0.03744
+      ]
+     },
+     "level_matched": {
+      "mean": -0.0001,
+      "ci95": [
+       -0.01026,
+       0.0096
+      ]
+     },
+     "rho": {
+      "mean": 0.0551
+     }
+    }
+   }
+  }
+ },
+ "by_year": {
+  "2023": {
+   "rows": 319,
+   "points": 23,
+   "over_900": 144,
+   "share_over": 0.4514,
+   "system_seasons": 17,
+   "points_15_or_more": 13,
+   "brier900": {
+    "v2": 0.14018,
+    "production_deployed": 0.29706,
+    "v1e": 0.25607,
+    "v2_noown": 0.18914,
+    "v2_lag30": 0.14583,
+    "production_refit": 0.30031,
+    "rain_rule": 0.27578,
+    "month_rate": 0.2969
+   },
+   "brier900_level_matched": {
+    "v2": 0.13874,
+    "production_deployed": 0.20321,
+    "v1e": 0.21384,
+    "v2_noown": 0.18901,
+    "v2_lag30": 0.14405,
+    "production_refit": 0.20172,
+    "rain_rule": 0.22882,
+    "month_rate": 0.24819
+   },
+   "mean_chance": {
+    "v2": 0.486,
+    "production_deployed": 0.1614,
+    "v1e": 0.2433,
+    "v2_noown": 0.4711,
+    "v2_lag30": 0.4872,
+    "production_refit": 0.154,
+    "rain_rule": 0.2347,
+    "month_rate": 0.225
+   },
+   "rho_points": {
+    "v2": 0.544,
+    "production_deployed": 0.6072,
+    "v1e": 0.5094,
+    "v2_noown": 0.5939,
+    "v2_lag30": 0.5517,
+    "production_refit": 0.5964,
+    "rain_rule": 0.3789,
+    "month_rate": -0.0471
+   },
+   "differences": {
+    "v2-production_deployed": {
+     "brier": {
+      "mean": -0.15688,
+      "ci95": [
+       -0.269,
+       -0.07613
+      ]
+     },
+     "level_matched": {
+      "mean": -0.06447,
+      "ci95": [
+       -0.10991,
+       -0.03376
+      ]
+     },
+     "rho": {
+      "mean": -0.0632
+     }
+    },
+    "v2-v1e": {
+     "brier": {
+      "mean": -0.11589,
+      "ci95": [
+       -0.22463,
+       -0.04274
+      ]
+     },
+     "level_matched": {
+      "mean": -0.0751,
+      "ci95": [
+       -0.13279,
+       -0.03715
+      ]
+     },
+     "rho": {
+      "mean": 0.0346
+     }
+    },
+    "v2-v2_noown": {
+     "brier": {
+      "mean": -0.04896,
+      "ci95": [
+       -0.09491,
+       -0.01649
+      ]
+     },
+     "level_matched": {
+      "mean": -0.05027,
+      "ci95": [
+       -0.0945,
+       -0.02059
+      ]
+     },
+     "rho": {
+      "mean": -0.0499
+     }
+    },
+    "v2-v2_lag30": {
+     "brier": {
+      "mean": -0.00565,
+      "ci95": [
+       -0.01172,
+       -0.00088
+      ]
+     },
+     "level_matched": {
+      "mean": -0.00531,
+      "ci95": [
+       -0.01091,
+       -0.00105
+      ]
+     },
+     "rho": {
+      "mean": -0.0077
+     }
+    },
+    "v2-production_refit": {
+     "brier": {
+      "mean": -0.16013,
+      "ci95": [
+       -0.27474,
+       -0.07641
+      ]
+     },
+     "level_matched": {
+      "mean": -0.06298,
+      "ci95": [
+       -0.10954,
+       -0.03023
+      ]
+     },
+     "rho": {
+      "mean": -0.0524
+     }
+    },
+    "v2-rain_rule": {
+     "brier": {
+      "mean": -0.1356,
+      "ci95": [
+       -0.23287,
+       -0.06761
+      ]
+     },
+     "level_matched": {
+      "mean": -0.09008,
+      "ci95": [
+       -0.14261,
+       -0.05483
+      ]
+     },
+     "rho": {
+      "mean": 0.1651
+     }
+    },
+    "v2-month_rate": {
+     "brier": {
+      "mean": -0.15672,
+      "ci95": [
+       -0.2478,
+       -0.08229
+      ]
+     },
+     "level_matched": {
+      "mean": -0.10945,
+      "ci95": [
+       -0.14536,
+       -0.07958
+      ]
+     },
+     "rho": {
+      "mean": 0.5911
+     }
+    },
+    "v1e-production_deployed": {
+     "brier": {
+      "mean": -0.04099,
+      "ci95": [
+       -0.06146,
+       -0.01995
+      ]
+     },
+     "level_matched": {
+      "mean": 0.01063,
+      "ci95": [
+       -0.0132,
+       0.03867
+      ]
+     },
+     "rho": {
+      "mean": -0.0978
+     }
+    },
+    "v2_noown-production_deployed": {
+     "brier": {
+      "mean": -0.10792,
+      "ci95": [
+       -0.19536,
+       -0.02886
+      ]
+     },
+     "level_matched": {
+      "mean": -0.0142,
+      "ci95": [
+       -0.04537,
+       0.01268
+      ]
+     },
+     "rho": {
+      "mean": -0.0133
+     }
+    }
+   }
+  },
+  "2024": {
+   "rows": 442,
+   "points": 23,
+   "over_900": 247,
+   "share_over": 0.5588,
+   "system_seasons": 17,
+   "points_15_or_more": 20,
+   "brier900": {
+    "v2": 0.16613,
+    "production_deployed": 0.37315,
+    "v1e": 0.32255,
+    "v2_noown": 0.21537,
+    "v2_lag30": 0.16797,
+    "production_refit": 0.37818,
+    "rain_rule": 0.34975,
+    "month_rate": 0.36015
+   },
+   "brier900_level_matched": {
+    "v2": 0.16392,
+    "production_deployed": 0.24971,
+    "v1e": 0.25559,
+    "v2_noown": 0.21243,
+    "v2_lag30": 0.16563,
+    "production_refit": 0.25391,
+    "rain_rule": 0.24634,
+    "month_rate": 0.25373
+   },
+   "mean_chance": {
+    "v2": 0.516,
+    "production_deployed": 0.1874,
+    "v1e": 0.2745,
+    "v2_noown": 0.5053,
+    "v2_lag30": 0.5166,
+    "production_refit": 0.182,
+    "rain_rule": 0.2443,
+    "month_rate": 0.2278
+   },
+   "rho_points": {
+    "v2": 0.4538,
+    "production_deployed": 0.3909,
+    "v1e": 0.2532,
+    "v2_noown": 0.5054,
+    "v2_lag30": 0.3993,
+    "production_refit": 0.3637,
+    "rain_rule": 0.2847,
+    "month_rate": -0.0859
+   },
+   "differences": {
+    "v2-production_deployed": {
+     "brier": {
+      "mean": -0.20702,
+      "ci95": [
+       -0.31214,
+       -0.12365
+      ]
+     },
+     "level_matched": {
+      "mean": -0.08579,
+      "ci95": [
+       -0.12819,
+       -0.05252
+      ]
+     },
+     "rho": {
+      "mean": 0.0629
+     }
+    },
+    "v2-v1e": {
+     "brier": {
+      "mean": -0.15642,
+      "ci95": [
+       -0.24089,
+       -0.08781
+      ]
+     },
+     "level_matched": {
+      "mean": -0.09167,
+      "ci95": [
+       -0.13056,
+       -0.05634
+      ]
+     },
+     "rho": {
+      "mean": 0.2006
+     }
+    },
+    "v2-v2_noown": {
+     "brier": {
+      "mean": -0.04924,
+      "ci95": [
+       -0.07899,
+       -0.02689
+      ]
+     },
+     "level_matched": {
+      "mean": -0.04851,
+      "ci95": [
+       -0.08146,
+       -0.0228
+      ]
+     },
+     "rho": {
+      "mean": -0.0516
+     }
+    },
+    "v2-v2_lag30": {
+     "brier": {
+      "mean": -0.00184,
+      "ci95": [
+       -0.0069,
+       0.00245
+      ]
+     },
+     "level_matched": {
+      "mean": -0.00171,
+      "ci95": [
+       -0.0065,
+       0.00234
+      ]
+     },
+     "rho": {
+      "mean": 0.0545
+     }
+    },
+    "v2-production_refit": {
+     "brier": {
+      "mean": -0.21205,
+      "ci95": [
+       -0.31555,
+       -0.12783
+      ]
+     },
+     "level_matched": {
+      "mean": -0.08999,
+      "ci95": [
+       -0.1315,
+       -0.05619
+      ]
+     },
+     "rho": {
+      "mean": 0.0901
+     }
+    },
+    "v2-rain_rule": {
+     "brier": {
+      "mean": -0.18362,
+      "ci95": [
+       -0.25574,
+       -0.11934
+      ]
+     },
+     "level_matched": {
+      "mean": -0.08242,
+      "ci95": [
+       -0.11937,
+       -0.05179
+      ]
+     },
+     "rho": {
+      "mean": 0.1691
+     }
+    },
+    "v2-month_rate": {
+     "brier": {
+      "mean": -0.19402,
+      "ci95": [
+       -0.2614,
+       -0.12301
+      ]
+     },
+     "level_matched": {
+      "mean": -0.08981,
+      "ci95": [
+       -0.11987,
+       -0.06635
+      ]
+     },
+     "rho": {
+      "mean": 0.5397
+     }
+    },
+    "v1e-production_deployed": {
+     "brier": {
+      "mean": -0.0506,
+      "ci95": [
+       -0.07799,
+       -0.02475
+      ]
+     },
+     "level_matched": {
+      "mean": 0.00588,
+      "ci95": [
+       -0.01872,
+       0.03381
+      ]
+     },
+     "rho": {
+      "mean": -0.1377
+     }
+    },
+    "v2_noown-production_deployed": {
+     "brier": {
+      "mean": -0.15778,
+      "ci95": [
+       -0.25254,
+       -0.07025
+      ]
+     },
+     "level_matched": {
+      "mean": -0.03728,
+      "ci95": [
+       -0.07027,
+       -0.00908
+      ]
+     },
+     "rho": {
+      "mean": 0.1145
+     }
+    }
+   }
+  },
+  "2025": {
+   "rows": 431,
+   "points": 27,
+   "over_900": 210,
+   "share_over": 0.4872,
+   "system_seasons": 19,
+   "points_15_or_more": 14,
+   "brier900": {
+    "v2": 0.16257,
+    "production_deployed": 0.3481,
+    "v1e": 0.32079,
+    "v2_noown": 0.2119,
+    "v2_lag30": 0.16711,
+    "production_refit": 0.35241,
+    "rain_rule": 0.31398,
+    "month_rate": 0.32899
+   },
+   "brier900_level_matched": {
+    "v2": 0.1602,
+    "production_deployed": 0.23925,
+    "v1e": 0.24241,
+    "v2_noown": 0.20912,
+    "v2_lag30": 0.16486,
+    "production_refit": 0.24249,
+    "rain_rule": 0.23918,
+    "month_rate": 0.26113
+   },
+   "mean_chance": {
+    "v2": 0.4377,
+    "production_deployed": 0.1458,
+    "v1e": 0.2028,
+    "v2_noown": 0.4391,
+    "v2_lag30": 0.4379,
+    "production_refit": 0.1402,
+    "rain_rule": 0.2155,
+    "month_rate": 0.2179
+   },
+   "rho_points": {
+    "v2": 0.2984,
+    "production_deployed": 0.3236,
+    "v1e": 0.1512,
+    "v2_noown": 0.3657,
+    "v2_lag30": 0.2667,
+    "production_refit": 0.2603,
+    "rain_rule": 0.1772,
+    "month_rate": -0.1043
+   },
+   "differences": {
+    "v2-production_deployed": {
+     "brier": {
+      "mean": -0.18553,
+      "ci95": [
+       -0.28686,
+       -0.09295
+      ]
+     },
+     "level_matched": {
+      "mean": -0.07905,
+      "ci95": [
+       -0.11978,
+       -0.04303
+      ]
+     },
+     "rho": {
+      "mean": -0.0252
+     }
+    },
+    "v2-v1e": {
+     "brier": {
+      "mean": -0.15822,
+      "ci95": [
+       -0.23818,
+       -0.08119
+      ]
+     },
+     "level_matched": {
+      "mean": -0.08221,
+      "ci95": [
+       -0.11432,
+       -0.05265
+      ]
+     },
+     "rho": {
+      "mean": 0.1472
+     }
+    },
+    "v2-v2_noown": {
+     "brier": {
+      "mean": -0.04933,
+      "ci95": [
+       -0.07404,
+       -0.02576
+      ]
+     },
+     "level_matched": {
+      "mean": -0.04892,
+      "ci95": [
+       -0.07072,
+       -0.02789
+      ]
+     },
+     "rho": {
+      "mean": -0.0673
+     }
+    },
+    "v2-v2_lag30": {
+     "brier": {
+      "mean": -0.00454,
+      "ci95": [
+       -0.01003,
+       -0.00049
+      ]
+     },
+     "level_matched": {
+      "mean": -0.00466,
+      "ci95": [
+       -0.01016,
+       -0.00046
+      ]
+     },
+     "rho": {
+      "mean": 0.0317
+     }
+    },
+    "v2-production_refit": {
+     "brier": {
+      "mean": -0.18984,
+      "ci95": [
+       -0.29046,
+       -0.09675
+      ]
+     },
+     "level_matched": {
+      "mean": -0.08229,
+      "ci95": [
+       -0.12054,
+       -0.04814
+      ]
+     },
+     "rho": {
+      "mean": 0.0381
+     }
+    },
+    "v2-rain_rule": {
+     "brier": {
+      "mean": -0.15141,
+      "ci95": [
+       -0.22413,
+       -0.07972
+      ]
+     },
+     "level_matched": {
+      "mean": -0.07898,
+      "ci95": [
+       -0.10562,
+       -0.05377
+      ]
+     },
+     "rho": {
+      "mean": 0.1212
+     }
+    },
+    "v2-month_rate": {
+     "brier": {
+      "mean": -0.16642,
+      "ci95": [
+       -0.23831,
+       -0.09206
+      ]
+     },
+     "level_matched": {
+      "mean": -0.10093,
+      "ci95": [
+       -0.13036,
+       -0.07152
+      ]
+     },
+     "rho": {
+      "mean": 0.4027
+     }
+    },
+    "v1e-production_deployed": {
+     "brier": {
+      "mean": -0.02731,
+      "ci95": [
+       -0.05247,
+       -0.00342
+      ]
+     },
+     "level_matched": {
+      "mean": 0.00316,
+      "ci95": [
+       -0.01987,
+       0.03086
+      ]
+     },
+     "rho": {
+      "mean": -0.1724
+     }
+    },
+    "v2_noown-production_deployed": {
+     "brier": {
+      "mean": -0.1362,
+      "ci95": [
+       -0.21573,
+       -0.06082
+      ]
+     },
+     "level_matched": {
+      "mean": -0.03013,
+      "ci95": [
+       -0.06356,
+       -0.00467
+      ]
+     },
+     "rho": {
+      "mean": 0.0421
+     }
+    }
+   }
+  },
+  "2026": {
+   "rows": 243,
+   "points": 16,
+   "over_900": 94,
+   "share_over": 0.3868,
+   "system_seasons": 13,
+   "points_15_or_more": 14,
+   "brier900": {
+    "v2": 0.15348,
+    "production_deployed": 0.34006,
+    "v1e": 0.3275,
+    "v2_noown": 0.21304,
+    "v2_lag30": 0.15506,
+    "production_refit": 0.34248,
+    "rain_rule": 0.29818,
+    "month_rate": 0.27999
+   },
+   "brier900_level_matched": {
+    "v2": 0.152,
+    "production_deployed": 0.26508,
+    "v1e": 0.2635,
+    "v2_noown": 0.21246,
+    "v2_lag30": 0.15476,
+    "production_refit": 0.27086,
+    "rain_rule": 0.25553,
+    "month_rate": 0.24318
+   },
+   "mean_chance": {
+    "v2": 0.3643,
+    "production_deployed": 0.0771,
+    "v1e": 0.0962,
+    "v2_noown": 0.3691,
+    "v2_lag30": 0.3802,
+    "production_refit": 0.0746,
+    "rain_rule": 0.1797,
+    "month_rate": 0.1894
+   },
+   "rho_points": {
+    "v2": 0.1759,
+    "production_deployed": 0.1287,
+    "v1e": 0.01,
+    "v2_noown": 0.3411,
+    "v2_lag30": 0.2114,
+    "production_refit": 0.0577,
+    "rain_rule": 0.0408,
+    "month_rate": -0.0786
+   },
+   "differences": {
+    "v2-production_deployed": {
+     "brier": {
+      "mean": -0.18658,
+      "ci95": [
+       -0.32586,
+       -0.06022
+      ]
+     },
+     "level_matched": {
+      "mean": -0.11308,
+      "ci95": [
+       -0.17413,
+       -0.05058
+      ]
+     },
+     "rho": {
+      "mean": 0.0472
+     }
+    },
+    "v2-v1e": {
+     "brier": {
+      "mean": -0.17402,
+      "ci95": [
+       -0.3058,
+       -0.05418
+      ]
+     },
+     "level_matched": {
+      "mean": -0.1115,
+      "ci95": [
+       -0.162,
+       -0.05802
+      ]
+     },
+     "rho": {
+      "mean": 0.1659
+     }
+    },
+    "v2-v2_noown": {
+     "brier": {
+      "mean": -0.05956,
+      "ci95": [
+       -0.09556,
+       -0.01855
+      ]
+     },
+     "level_matched": {
+      "mean": -0.06046,
+      "ci95": [
+       -0.096,
+       -0.01955
+      ]
+     },
+     "rho": {
+      "mean": -0.1652
+     }
+    },
+    "v2-v2_lag30": {
+     "brier": {
+      "mean": -0.00158,
+      "ci95": [
+       -0.00958,
+       0.00328
+      ]
+     },
+     "level_matched": {
+      "mean": -0.00276,
+      "ci95": [
+       -0.0094,
+       0.00206
+      ]
+     },
+     "rho": {
+      "mean": -0.0355
+     }
+    },
+    "v2-production_refit": {
+     "brier": {
+      "mean": -0.189,
+      "ci95": [
+       -0.32819,
+       -0.06239
+      ]
+     },
+     "level_matched": {
+      "mean": -0.11886,
+      "ci95": [
+       -0.1788,
+       -0.0565
+      ]
+     },
+     "rho": {
+      "mean": 0.1182
+     }
+    },
+    "v2-rain_rule": {
+     "brier": {
+      "mean": -0.1447,
+      "ci95": [
+       -0.2429,
+       -0.05309
+      ]
+     },
+     "level_matched": {
+      "mean": -0.10353,
+      "ci95": [
+       -0.14334,
+       -0.06148
+      ]
+     },
+     "rho": {
+      "mean": 0.1351
+     }
+    },
+    "v2-month_rate": {
+     "brier": {
+      "mean": -0.12651,
+      "ci95": [
+       -0.222,
+       -0.03925
+      ]
+     },
+     "level_matched": {
+      "mean": -0.09118,
+      "ci95": [
+       -0.13394,
+       -0.04375
+      ]
+     },
+     "rho": {
+      "mean": 0.2545
+     }
+    },
+    "v1e-production_deployed": {
+     "brier": {
+      "mean": -0.01256,
+      "ci95": [
+       -0.02811,
+       0.00132
+      ]
+     },
+     "level_matched": {
+      "mean": -0.00158,
+      "ci95": [
+       -0.02992,
+       0.03043
+      ]
+     },
+     "rho": {
+      "mean": -0.1187
+     }
+    },
+    "v2_noown-production_deployed": {
+     "brier": {
+      "mean": -0.12702,
+      "ci95": [
+       -0.2391,
+       -0.02655
+      ]
+     },
+     "level_matched": {
+      "mean": -0.05262,
+      "ci95": [
+       -0.10132,
+       -0.00896
+      ]
+     },
+     "rho": {
+      "mean": 0.2124
+     }
+    }
+   }
+  }
+ }
+}
