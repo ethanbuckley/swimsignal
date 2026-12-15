@@ -97,8 +97,8 @@ spills at Yorkshire Water and reads an hour early at Wessex Water in September 2
 The development rows above use every spill year held (2020-26). No unseen years with spill records remain, so a
 frozen-model backtest cannot confirm a candidate. The confirmation is prospective: freeze the chosen arm before 1 May
 2027 and read it at the 2027 river bathing waters beside production, with the read date, metric and margin fixed
-before the window opens. That needs an issue-time history: a log of the Hub feed's starts and stops at each build,
-kept apart from issued forecasts. **Building and testing that logger is the first build step**, before any arm is
+before the window opens. That needs an issue-time history of the Hub feed's starts and stops, kept apart from issued forecasts.
+#1011 (open) already logs them; **checking and extending that log is the first build step**, before any arm is
 fitted, so the 2027 window is not lost.
 
 ## Wales: supplementary geographic validation only
@@ -119,7 +119,9 @@ fitted, so the 2027 window is not lost.
 
 1. ~~Read the replication in V4-OBSERVED-SPILLS.~~ Read 15 December 2026: the arrival gain did not replicate (R2
    +0.039, −0.004 to +0.088). So the experiment is judged on all rows; arrival days are a reported subgroup.
-2. Build and test the Hub-feed history logger (shadow only, its own versioned log).
+2. Extend the spill-feed log of [#1011](https://github.com/ethanbuckley/swimsignal/pull/1011)
+   (`log_spill_feed_delay_v1`: each new start and stop, the feed's time, when SwimSignal first saw it) so the
+   arrival-clock windows can be rebuilt from it at issue time. No second logger.
 3. Compute the kernel pressures and the untimed history (arm 3) in `scripts/v4_observed/`, inputs only.
 4. Push the statement (arms, metric, margin, kill condition as above), then run the development comparison.
 5. Freeze the chosen arm before 1 May 2027 and read it at the 2027 river bathing waters.

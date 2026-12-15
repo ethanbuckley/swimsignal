@@ -290,6 +290,9 @@ What this establishes:
 ([design](V4-TRANSPORT-DESIGN-2026-12.md)) is judged on all rows, with arrival days a reported subgroup and the
 regime interaction (arm 6) its formal test.
 
-**Next deliverable:** the transport experiment's first build step, a logger of the Hub feed's starts and stops
-(shadow only), so the 2027 bathing season can give issue-time rows that no read has seen. Then the kernel pressures
+**Next deliverable:** the transport experiment's first build step, an issue-time history of the Hub feed's starts
+and stops, so the 2027 bathing season can give rows no read has seen. [#1011](https://github.com/ethanbuckley/swimsignal/pull/1011)
+(open) already logs each new start and stop with the feed's own time and when SwimSignal first saw it
+(`log_spill_feed_delay_v1`); this extends that log (overflow id and the per-place windows), rather than adding a
+second logger. Then the kernel pressures
 and the untimed arm, under a statement pushed first. Owner: Claude (research sessions); logger by 31 January 2027.
