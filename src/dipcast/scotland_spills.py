@@ -84,10 +84,7 @@ UNAVAILABLE = ("Scottish Water's overflow monitors could not be read for this up
                "are not shown. That does not mean none overflowed")
 
 
-def coverage(s: dict) -> str:
-    """"7 of 10 monitors reporting" ("1 of 1 monitor reporting" for one)."""
-    n, rep = s["overflows"], s["reporting"]
-    return f'{rep} of {n} {"monitor" if n == 1 else "monitors"} reporting'
+coverage = coastal_spills.coverage   # "7 of 10 monitors reporting", the same words in every nation
 
 
 def line(site: dict) -> str:

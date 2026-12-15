@@ -408,23 +408,29 @@ def lab_tile(site: dict, snapshot: dict, where: str = "Rain") -> str:
 
 def overflows_tile(site: dict) -> str:
     """How many of the overflows near the sampling point reported a spill in the 48 hours to the build
-    (coastal_spills.py): a count in ink, never a level."""
+    (coastal_spills.py): a count in ink, never a level. A quiet result is qualified by the reporting monitors, with
+    their count; with none reporting, "Unavailable" (as scotland_overflows_tile)."""
     s = site.get("spills_nearby")
     if not s:
         return ""
     if not s.get("overflows"):
         face = _words("None on our map") + _say("Near or upstream of the sampling point.")
         return tile("overflows", "Sewage overflows", face, [f"<p>{coastal_spills.line(site)}.</p>", coastal_spills.NOTE])
+    sheet = [*_no_head(coastal_spills.section(site)), coastal_spills.NOTE]
     n, k, rep = s["overflows"], s.get("spilled") or 0, s.get("reporting", s["overflows"])
+    if not rep:
+        return tile("overflows", "Sewage overflows", _words("Unavailable") + _say(f"{coastal_spills.coverage(s)}."), sheet)
     to = coastal.instant(s["to"]).astimezone(UK)
-    said = (f'Reported a spill in the {s["window_h"]} hours to <time datetime="{escape(to.isoformat(), quote=True)}">'
-            f'{to:%H:%M} on {to.day} {to:%b}</time>.')
+    window = (f'in the {s["window_h"]} hours to <time datetime="{escape(to.isoformat(), quote=True)}">'
+              f'{to:%H:%M} on {to.day} {to:%b}</time>')
+    if not k:
+        face = _words("None reported") + _say(f"By reporting monitors {window}. {coastal_spills.coverage(s)}.")
+        return tile("overflows", "Sewage overflows", face, sheet)
+    said = f'Reported a spill {window}.'
     if s.get("running"):
         said += f' {s["running"]} still spilling at the last update.'
-    if rep < n:
-        said += f" {n - rep} not reporting live."
-    face = _fig(f"{k:,}", f"of {n:,}") + _say(said)
-    return tile("overflows", "Sewage overflows", face, [*_no_head(coastal_spills.section(site)), coastal_spills.NOTE])
+    said += f" {coastal_spills.coverage(s)}."
+    return tile("overflows", "Sewage overflows", _fig(f"{k:,}", f"of {n:,}") + _say(said), sheet)
 
 
 def scotland_overflows_tile(site: dict) -> str:

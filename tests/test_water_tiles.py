@@ -97,7 +97,7 @@ def test_each_tile_leads_with_its_figure_and_one_line():
                         face("tide")), face("tide")
     assert face("rain") == "1.3 mm In the 2 days to midday on 10 Dec."
     assert face("overflows") == ("15 of 289 Reported a spill in the 48 hours to 23:08 on 10 Dec. 1 still spilling at the "
-                                 "last update. 22 not reporting live.")
+                                 "last update. 267 of 289 monitors reporting.")
     assert face("rating") == "Excellent 2026, by the Environment Agency."
     assert face("samples") == "<10 E. coli Per 100 ml, 22 Sep 2026. Enterococci 45."
     assert face("lifeguards").startswith(("Seasonal The RNLI lists", "Nearest: "))
