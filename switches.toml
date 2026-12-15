@@ -16,7 +16,8 @@ DIPCAST_LIVE_STATUS = "1"
 # Each overflow's own spill record (C1 offsets). Passed twice: -1.1% live, -2.6% on September EA. "1" covers every
 # company the read supports; a list of names covers those named (docs/OWN-RECORD-2026-12-switch.md, PR #965).
 # Changes model_version, so live scores split at that date.
-DIPCAST_OWN_RECORD = ""
+# On since 15 Dec 2026 (Ethan decided 14 Dec; "All ready ones"), PR #965: Severn Trent, Southern and Yorkshire.
+DIPCAST_OWN_RECORD = "1"
 
 # Winter rain word on beach pages from the nearest rain gauge. Both conditions passed on 264 winter sample days at
 # 10 beaches, 9 of them in the South West (docs/BEACH-WINTER-STATEMENT-2026-12.md, PR #984). "1".

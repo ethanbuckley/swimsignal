@@ -1411,13 +1411,6 @@
    "branch_exists": true,
    "date": "2026-12-11"
   },
-  "936": {
-   "n": 936,
-   "state": "open",
-   "branch": "claude/lake-temp-offset",
-   "branch_exists": true,
-   "date": "2026-12-11"
-  },
   "929": {
    "n": 929,
    "state": "open",
@@ -1438,20 +1431,6 @@
    "branch": "research/water-temp-offset-age",
    "branch_exists": true,
    "date": "2026-12-11"
-  },
-  "984": {
-   "n": 984,
-   "state": "open",
-   "branch": "claude/beach-winter-read",
-   "branch_exists": true,
-   "date": "2026-12-15"
-  },
-  "981": {
-   "n": 981,
-   "state": "merged",
-   "branch": "claude/river-winter-size",
-   "branch_exists": true,
-   "date": "2026-12-14"
   },
   "953": {
    "n": 953,
@@ -1509,24 +1488,10 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
-  "968": {
-   "n": 968,
-   "state": "merged",
-   "branch": "claude/beach-winter-statement",
-   "branch_exists": true,
-   "date": "2026-12-14"
-  },
   "959": {
    "n": 959,
    "state": "open",
    "branch": "claude/lake-temp-drift-lag",
-   "branch_exists": true,
-   "date": "2026-12-14"
-  },
-  "966": {
-   "n": 966,
-   "state": "merged",
-   "branch": "claude/river-winter-days-read",
    "branch_exists": true,
    "date": "2026-12-14"
   },
@@ -1544,17 +1509,59 @@
    "branch_exists": true,
    "date": "2026-12-14"
   },
-  "967": {
-   "n": 967,
-   "state": "merged",
-   "branch": "claude/lake-winter-statement",
-   "branch_exists": true,
-   "date": "2026-12-14"
-  },
   "960": {
    "n": 960,
    "state": "open",
    "branch": "claude/winter-samples-inventory",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "965": {
+   "n": 965,
+   "state": "open",
+   "branch": "claude/own-record-switch-on",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "936": {
+   "n": 936,
+   "state": "open",
+   "branch": "claude/lake-temp-offset",
+   "branch_exists": true,
+   "date": "2026-12-11"
+  },
+  "984": {
+   "n": 984,
+   "state": "open",
+   "branch": "claude/beach-winter-read",
+   "branch_exists": true,
+   "date": "2026-12-15"
+  },
+  "981": {
+   "n": 981,
+   "state": "merged",
+   "branch": "claude/river-winter-size",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "968": {
+   "n": 968,
+   "state": "merged",
+   "branch": "claude/beach-winter-statement",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "966": {
+   "n": 966,
+   "state": "merged",
+   "branch": "claude/river-winter-days-read",
+   "branch_exists": true,
+   "date": "2026-12-14"
+  },
+  "967": {
+   "n": 967,
+   "state": "merged",
+   "branch": "claude/lake-winter-statement",
    "branch_exists": true,
    "date": "2026-12-14"
   },
@@ -5103,9 +5110,9 @@
    ],
    "verdict": "C1 passes, C2 fails, read once 14 Dec 2026. Offsets per overflow from the EA's January-August 2026 file against production's layer 1, company level taken out, frozen and pushed before the window was read. On 193,329 unseen live overflow-days (29 Sep-12 Dec 2026, eight companies, leads 0-4) C1 lowered the issued forecast's Brier by 0.00040 (1.1%), interval 0.00009 to 0.00086, no company clearly worse. C2 (adds neighbours within 10 km) was over the 1% allowance at Northumbrian and Thames. Layer 2's own rule (prior mean 1) was 3.1% worse and the company level alone 11.3% worse, both intervals above zero. Read 2, September part (14 Dec 2026, EA labels, archive rain, lead 0, 351,690 overflow-days): C1 passes again, Brier 2.6% lower, interval 0.00016 to 0.00055, no company clearly worse; Severn Trent, Southern and Yorkshire better on their own in both reads.",
    "scope": "The eight English companies outside United Utilities. Read 1: poll-based live labels in one autumn (half the spill rows in one week), forecast rain, leads 0-4. Read 2: the EA's own labels for September 2026, archive rain, lead 0, five ISO weeks. Not yet tested on October-December EA labels or other years.",
-   "stage": "development",
-   "stage_note": "Read 1 (#948) and Read 2's September part (#963) both pass. C1 switch merged, off by default (#957): Severn Trent, Southern and Yorkshire only; nothing in the repository sets it, so no offset reaches an issued forecast.",
-   "next": "Ethan decides whether to switch C1 on (docs/OWN-RECORD-2026-12-switch.md). Read 2's October-December part when the EA's full-year 2026 file is out.",
+   "stage": "adopted",
+   "stage_note": "Read 1 (#948) and Read 2's September part (#963) both pass. C1 switched on 14 Dec 2026 (Ethan; switch #957, switch-on #965) for Severn Trent, Southern and Yorkshire only, every forecast lead, through the repository variable DIPCAST_OWN_RECORD=1; model stamp ;own=c1-v1. Rollback: delete the variable.",
+   "next": "Read 2's October-December part when the EA's full-year 2026 file is out; live scores of the switched-on forecast against the earlier version. Widening to Northumbrian or South West waits for both.",
    "records": [
     {
      "doc": "docs/OWN-RECORD-2026-12.md",
@@ -5127,7 +5134,8 @@
    "prs": [
     948,
     957,
-    963
+    963,
+    965
    ]
   },
   {

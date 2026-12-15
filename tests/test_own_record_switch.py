@@ -1,8 +1,9 @@
-"""The own-record switch (model/own_record.py): off by default, limited to the companies the read supports, nothing in
-the repository sets it, and an untested offsets file is never applied."""
+"""The own-record switch (model/own_record.py): off by default, limited to the companies the read supports, set only in
+switches.toml, and an untested offsets file is never applied."""
 
 import csv
 import hashlib
+import tomllib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -22,11 +23,15 @@ def _fresh():
     o.clear_cache()
 
 
-def test_nothing_in_the_repository_switches_it_on():
+def test_the_switch_is_on_in_switches_toml_and_named_nowhere_else():
+    """Switched on (Ethan decided 14 Dec 2026; "All ready ones", 15 Dec): switches.toml sets it, read by
+    src/dipcast/__init__.py, and no workflow, script or Worker config names it. Rollback: the line back to "", or the
+    repository variable set to 0, which wins over the file."""
     files = [*(ROOT / ".github").rglob("*.yml"), *(ROOT / "scripts").rglob("*.sh"), *ROOT.glob("*/wrangler.toml")]
     assert files
     for f in files:
         assert "DIPCAST_OWN_RECORD" not in f.read_text(), f
+    assert tomllib.loads((ROOT / "switches.toml").read_text(encoding="utf-8"))["DIPCAST_OWN_RECORD"] == "1"
 
 
 def test_off_by_default(monkeypatch):
@@ -85,3 +90,24 @@ def test_an_untested_file_turns_it_off(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "OWN_RECORD_SETTING", "1")
     model = SimpleNamespace(site_offset={})
     assert o.apply(model) is model and o.stamp() == ""
+
+
+def test_method_page_off_is_as_before_and_on_names_the_companies(monkeypatch):
+    import build_site as bs
+    page = (ROOT / "src" / "dipcast" / "pages" / "methods.html").read_text()
+    assert page.count(bs.OWN_RECORD_MARK) == 1
+    monkeypatch.setattr(config, "OWN_RECORD_SETTING", "")
+    off = bs.with_own_record(page)
+    assert off == page.replace(bs.OWN_RECORD_MARK, bs.OWN_RECORD_UU)
+    assert "that refit is the model the site runs. For United Utilities' overflows the forecast is also moved towards " \
+           "each one's own record.</p>" in off      # the words before the marker, unchanged
+    monkeypatch.setattr(config, "OWN_RECORD_SETTING", "1")
+    on = bs.with_own_record(page)
+    assert ("For the overflows of United Utilities, Severn Trent Water, Southern Water and Yorkshire Water the forecast "
+            "is also moved") in on
+    assert "OWN-RECORD-2026-12.md" in on and bs.OWN_RECORD_MARK not in on
+    monkeypatch.setattr(config, "OWN_RECORD_SETTING", "yorkshire")
+    one = bs.with_own_record(page)
+    assert "For the overflows of United Utilities and Yorkshire Water" in one and "For Yorkshire Water, that record" in one
+    with pytest.raises(ValueError):
+        bs.with_own_record(on)
