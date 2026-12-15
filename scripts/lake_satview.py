@@ -55,6 +55,10 @@ MARGIN_M = 150.0             # around the outline's box
 MIN_SIDE_M = 2000.0          # the crop at least this wide and tall, centred on the lake (a 300 m tarn is 30 pixels)
 LONG_SIDE_PX = 640           # the picture's long side at most; the overview is the first at or under it
 WEBP_QUALITY = 70
+# Amendment 1 (run log 2), after the first pictures: the scene classification called valley fog over Brothers Water
+# water and dark ground. Open water is dark in the true-colour image, so the lake itself must be too.
+LAKE_BRIGHT_MAX = 60         # median over the lake of each pixel's brightest colour (0 to 255), at most
+GAIN_MAX, GAIN_TO = 3.0, 220  # one factor for all three colours: the crop's 98th percentile to 220, at most 3 times
 # --- the algae call (the frozen candidate; in season only)
 SEASON = (5, 6, 7, 8, 9)
 # --- the build's read
@@ -161,9 +165,10 @@ class Cogs:
 
 # ------------------------------------------------------------------ 1. the picture
 def to_crs(geom, epsg: int):
+    import shapely
     from pyproj import Transformer
-    from shapely.ops import transform
-    return transform(Transformer.from_crs(27700, epsg, always_xy=True).transform, geom)
+    tf = Transformer.from_crs(27700, epsg, always_xy=True)
+    return shapely.transform(geom, lambda xy: np.column_stack(tf.transform(xy[:, 0], xy[:, 1])))
 
 
 def box_window(t: list[float], bounds, scale: int = 1) -> tuple[int, int, int, int]:
@@ -203,6 +208,12 @@ def picture_level(long_m: float, levels: int = 5) -> int:
     return lv
 
 
+def brighten_gain(bright: np.ndarray) -> float:
+    """One factor for R, G and B together, so a low winter sun is visible and the hue stays ESA's."""
+    p98 = float(np.percentile(bright, 98))
+    return float(min(GAIN_MAX, max(1.0, GAIN_TO / max(p98, 1.0))))
+
+
 def clear_share(scl: np.ndarray, inside: np.ndarray) -> tuple[float, int]:
     n = int(inside.sum())
     return (float((np.isin(scl, CLEAR) & inside).sum()) / n if n else 0.0), n
@@ -237,6 +248,14 @@ def read_picture(cogs: Cogs, item: dict, outline_27700, img_dir: Path, wb: str) 
         return rec | {"ok": False, "why": "not three bands"}
     if float((rgb.max(axis=2) == 0).mean()) > 0.01:   # the scene's edge: no data in the crop
         return rec | {"ok": False, "why": "no data in the crop"}
+    bright = rgb.max(axis=2)
+    lake = float(np.median(bright[inside_mask(outline, t10, win, 2**lv)]))
+    rec["lake_bright"] = lake
+    if lake > LAKE_BRIGHT_MAX:
+        return rec | {"ok": False, "why": "the lake is bright in the picture: haze, fog, cloud or ice"}
+    gain = brighten_gain(bright)
+    rgb = np.clip(rgb.astype(float) * gain, 0, 255).astype(np.uint8)
+    rec["gain"] = round(gain, 3)
     body = webp(np.ascontiguousarray(rgb))
     img_dir.mkdir(parents=True, exist_ok=True)
     name = f"{wb}-{item['id']}.webp"
