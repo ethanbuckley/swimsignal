@@ -16,8 +16,18 @@ Inputs this adapter fills, all from what the build already holds (no request of 
                 input inconsistent and the models that need it fall back
   base_rate     the base rate by water type of the E. coli model the row is stamped with (as the archive's
                 baseline); none for an unknown stamp
+  exposure_risk forecast_points.risk for the line: production's sewage exposure for the target day, same times as
+                production_p
+  om_rain_48h,  production's own E. coli rain windows (ecoli.rain_windows, 48 h and 24 h to 12:00 local on the
+  om_rain_24h   target day) recomputed from the build's Open-Meteo cache file for the spot's cell, the file production
+                read a few minutes earlier. Reading the file makes no request. valid_at = the file's fetch stamp,
+                time_basis "fetch_stamp" as rain_48h
+  gfs_rain_48h, the same windows from NOAA GFS at the same cell centre (gfs.py): valid_at = the cycle's run time,
+  gfs_rain_24h  available_at = NOAA's Last-Modified for the newest record used, both exact. Fetched once per build
+                for all cells, time-boxed (gfs.MAX_SECONDS); not installed or not in time = missing, so recipe_gfs
+                falls back to production and says why
 
-Not filled yet, so the models that need them fall back to production and say so on every row: rain_obs_24h (the
+Not filled yet, so the models that need them would fall back to production and say so on every row: rain_obs_24h (the
 radar shadow or the EA rain gauges would fill it), rain_fcst_day (a weather model run with its own issue time) and
 flow_ratio (EA flood-monitoring flow). Each is a named next step in docs/FORECAST-ENGINE-2026-12.md.
 """
@@ -28,6 +38,7 @@ import logging
 import re
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from dipcast import config
@@ -43,6 +54,42 @@ def enabled() -> bool:
     return bool(getattr(config, "ENGINE_SHADOW", False))
 
 
+def trial_end() -> pd.Timestamp | None:
+    """DIPCAST_ENGINE_SHADOW_UNTIL (an ISO time, UTC if no zone): the trial's automatic end. Unset = no end. A value
+    that does not parse ends the trial at once, so a typo cannot leave it running."""
+    v = getattr(config, "ENGINE_SHADOW_UNTIL", "")
+    if not v:
+        return None
+    try:
+        t = pd.Timestamp(v)
+        return t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+    except (ValueError, TypeError):
+        return pd.Timestamp("1970-01-01", tz="UTC")
+
+
+REPLICA_TOL = 1e-9
+
+
+def replica_check(rows: pd.DataFrame, df: pd.DataFrame) -> dict:
+    """recipe_om against production's own p_ecoli_plain on the same lines: it is the same model with the same rain, so
+    they should agree. A disagreement means the engine does not reproduce production's inputs, and then recipe_gfs's
+    difference from production cannot be read as the weather provider's."""
+    if rows is None or rows.empty or "p_ecoli_plain" not in df:
+        return {"n": 0}
+    own = rows[(rows["model"] == "recipe_om") & (rows["row_kind"] == "own")]
+    if own.empty:
+        return {"n": 0}
+    ref = df.assign(target_day=pd.to_datetime(df["target_day"]).dt.date.astype(str))
+    m = own.assign(target_day=own["target_day"].astype(str)).merge(
+        ref[["lat", "lon", "target_day", "p_ecoli_plain"]], on=["lat", "lon", "target_day"])
+    m = m[m["p_ecoli_plain"].notna()]
+    if m.empty:
+        return {"n": 0}
+    d = (m["p_model"] - m["p_ecoli_plain"]).abs()
+    return {"n": int(len(m)), "max_abs_diff": float(d.max()), "n_over_tol": int((d > REPLICA_TOL).sum()),
+            "tol": REPLICA_TOL}
+
+
 def read_rows(now, path: Path | None = None, window_h: float = WINDOW_H) -> pd.DataFrame:
     """The latest issue of each spot's E. coli lines within window_h hours before now."""
     from dipcast.forecast_log import _LOCK, _conn
@@ -51,7 +98,8 @@ def read_rows(now, path: Path | None = None, window_h: float = WINDOW_H) -> pd.D
         con = _conn(path)
         try:
             df = con.execute("""
-                SELECT epoch_ms(issued_at) AS issued_ms, lat, lon, mode, target_day, lead, p_ecoli, rain_48h, version
+                SELECT epoch_ms(issued_at) AS issued_ms, lat, lon, mode, target_day, lead, p_ecoli, rain_48h, version,
+                       risk, p_ecoli_plain
                 FROM forecast_points
                 WHERE issued_at > ? AND issued_at <= ? AND (p_ecoli IS NOT NULL OR rain_48h IS NOT NULL)
                 QUALIFY issued_at = max(issued_at) OVER (PARTITION BY lat, lon)""",
@@ -76,8 +124,79 @@ def rain_issue_time(lat: float, lon: float, cache: Path | None = None) -> pd.Tim
         return None
 
 
+def _cell(lat: float, lon: float) -> tuple[float, float]:
+    from dipcast.ingest import rainfall
+    cl, cn = rainfall.grid_cell(lat, lon)
+    return float(cl), float(cn)
+
+
+def _ends(target_days) -> pd.DatetimeIndex:
+    """Production's window ends: 12:00 local on each target day (model/forecast.py)."""
+    from dipcast.model import ecoli
+    return pd.DatetimeIndex([pd.Timestamp(d).tz_localize(TZ) + pd.Timedelta(hours=ecoli.SAMPLE_HOUR)
+                             for d in pd.to_datetime(list(target_days))])
+
+
+def om_windows(lat: float, lon: float, target_days, cache: Path | None = None):
+    """{target_day iso: (r48, r24)} and the file's fetch stamp, from the spot cell's Open-Meteo cache file, by
+    production's own rule. Reads the file only: no request. ({}, None) with no file."""
+    from dipcast.ingest import rainfall
+    from dipcast.model import ecoli
+    try:
+        p = Path(cache or rainfall.CACHE) / f"forecast_{rainfall.cell_key(*_cell(lat, lon))}.parquet"
+        if not p.exists():
+            return {}, None
+        f = pd.read_parquet(p, columns=["time", "precip_mm", "issued_at"])
+        if f.empty:
+            return {}, None
+        hourly = f.assign(time=pd.to_datetime(f["time"], utc=True).dt.tz_convert(TZ)).set_index("time")["precip_mm"]
+        days = sorted({pd.Timestamp(d).date().isoformat() for d in target_days})
+        r48, r24 = ecoli.rain_windows(hourly.sort_index(), _ends(days))
+        stamp = pd.Timestamp(pd.to_datetime(f["issued_at"], utc=True).min())
+        return {d: (a, b) for d, a, b in zip(days, r48, r24, strict=True)}, stamp
+    except Exception as e:  # noqa: BLE001 - an unreadable file leaves the input missing
+        log.info("engine: no Open-Meteo windows for %.3f,%.3f: %s", lat, lon, e)
+        return {}, None
+
+
+def gfs_windows(df: pd.DataFrame, issued_at, fetch=None) -> tuple[dict, dict]:
+    """{(cell, target_day iso): (r48, r24)} for every line's cell and day, from one GFS fetch at the issue time, and
+    what happened (state, cycle, published, ledger). Missing when pygrib is not installed or the fetch fails."""
+    from dipcast.engine import gfs
+    from dipcast.model import ecoli
+    info: dict = {"state": "not run"}
+    if df.empty:
+        return {}, info
+    cells = sorted({_cell(float(a), float(b)) for a, b in zip(df["lat"], df["lon"], strict=True)})
+    days = sorted({pd.Timestamp(d).date().isoformat() for d in df["target_day"]})
+    until = _ends(days).max()
+    gfs.reset_ledger()
+    try:
+        if fetch is None:
+            import pygrib  # noqa: F401 - the optional `engine` extra; without it the GFS inputs are missing
+        res = gfs.hourly(cells, issued_at, until, **({"fetch": fetch} if fetch else {}))
+    except Exception as e:  # noqa: BLE001
+        res = {"state": f"error: {e}" if str(e) else type(e).__name__, "series": None}
+    info = {k: (str(v) if isinstance(v, pd.Timestamp) else v) for k, v in res.items() if k != "series"}
+    info["ledger"] = dict(gfs.LEDGER)
+    info["cycle_ts"], info["published_ts"] = res.get("cycle"), res.get("published")
+    out: dict = {}
+    s = res.get("series")
+    if s is None:
+        return out, info
+    ends = _ends(days)
+    for k, c in enumerate(cells):
+        hourly = s[k].copy()
+        hourly.index = hourly.index.tz_convert(TZ)
+        r48, r24 = ecoli.rain_windows(hourly, ends)
+        for d, a, b in zip(days, r48, r24, strict=True):
+            out[(c, d)] = (a, b)
+    return out, info
+
+
 def snapshots(df: pd.DataFrame, base_rates: dict | None = None, rain_times=rain_issue_time,
-              issued_at=None) -> list[Snapshot]:
+              issued_at=None, om=om_windows, gfs_win: dict | None = None, gfs_info: dict | None = None
+              ) -> list[Snapshot]:
     """One snapshot per line. issued_at: the engine's issue time (default: each row's own issued_at)."""
     from dipcast import verification_archive as va
     if df.empty:
@@ -107,25 +226,55 @@ def snapshots(df: pd.DataFrame, base_rates: dict | None = None, rain_times=rain_
         rate = (base_rates.get(stamp.group(1), {}) if stamp else {}).get(r["mode"])
         if rate is not None:
             vals["base_rate"] = Value("base_rate", float(rate), t, t, f"E. coli model {stamp.group(1)} base rate")
+        day = pd.Timestamp(r["target_day"]).date().isoformat()
+        if "risk" in r and pd.notna(r["risk"]):
+            vals["exposure_risk"] = Value("exposure_risk", float(r["risk"]), t, t, "forecast_points.risk")
+        if om is not None:
+            ck = _cell(float(r["lat"]), float(r["lon"]))
+            if ("om", ck) not in cells:
+                cells[("om", ck)] = om(float(r["lat"]), float(r["lon"]), df["target_day"])
+            win, stamp = cells[("om", ck)]
+            if day in win and np.isfinite(win[day][0]) and np.isfinite(win[day][1]):
+                for h, v in (("48h", win[day][0]), ("24h", win[day][1])):
+                    vals[f"om_rain_{h}"] = Value(f"om_rain_{h}", float(v), stamp, t,
+                                                 "Open-Meteo cache, ecoli.rain_windows", "fetch_stamp")
+        if gfs_win:
+            g = gfs_win.get((_cell(float(r["lat"]), float(r["lon"])), day))
+            if g is not None and np.isfinite(g[0]) and np.isfinite(g[1]):
+                for h, v in (("48h", g[0]), ("24h", g[1])):
+                    vals[f"gfs_rain_{h}"] = Value(f"gfs_rain_{h}", float(v), gfs_info["cycle_ts"],
+                                                  gfs_info["published_ts"], f"NOAA GFS {gfs_info.get('cycle')}")
         out.append(Snapshot(when, str(locs.at[i]), float(r["lat"]), float(r["lon"]), str(r["mode"]),
                             pd.Timestamp(r["target_day"]).date().isoformat(), int(r["lead"]), vals))
     return out
 
 
-def run_build(now) -> dict:
-    """The build's call: off unless DIPCAST_ENGINE_SHADOW=1. Never raises; returns what happened for the health."""
+def run_build(now, gfs_fetch=None) -> dict:
+    """The build's call: off unless DIPCAST_ENGINE_SHADOW=1 and before DIPCAST_ENGINE_SHADOW_UNTIL. Never raises;
+    returns what happened for the health."""
     if not enabled():
         return {"on": False}
-    from dipcast.engine import engine, models
+    until = trial_end()
+    if until is not None and pd.Timestamp(now).tz_convert("UTC") >= until:
+        return {"on": False, "ended": str(until)}
+    from dipcast.engine import engine, gfs, models
     try:
         reg = models.load()
         # The build's `generated` is set before its forecasts are logged, so the rows are read up to the clock.
         clock = max(pd.Timestamp(now).tz_convert("UTC"), pd.Timestamp.now(tz="UTC"))
-        snaps = snapshots(read_rows(clock), issued_at=clock)
+        df = read_rows(clock)
+        gwin, ginfo = gfs_windows(df, clock, fetch=gfs_fetch)
+        snaps = snapshots(df, issued_at=clock, gfs_win=gwin, gfs_info=ginfo)
         rows, sn, summary = engine.issue(snaps, reg, engine.last_issues(now=clock), ran_at=clock)
         summary["written"] = engine.write(rows, sn)
+        summary["replica"] = replica_check(rows, df)
+        summary["gfs"] = {k: v for k, v in ginfo.items() if not k.endswith("_ts")}
+        try:
+            summary["gfs"]["pruned"] = gfs.prune(clock)
+        except Exception as e:  # noqa: BLE001
+            log.info("engine: gfs prune: %s", e)
         from dipcast.engine import monitor
-        summary["report"] = monitor.write_report(clock, reg)
+        summary["report"] = monitor.write_report(clock, reg, extra={"gfs": summary["gfs"], "replica": summary["replica"]})
         return {"on": True, **summary}
     except Exception as e:  # noqa: BLE001 - a shadow must never fail the build
         log.warning("engine shadow failed: %s", e)

@@ -1,5 +1,5 @@
 {
- "version": "1.0.0",
+ "version": "1.1.0",
  "written": "2026-12-16",
  "about": "The forecast engine's model registry (src/dipcast/engine/models.py, docs/FORECAST-ENGINE-2026-12.md). Each entry's sha256 covers every field but sha256 and status; a model whose content does not match is not run. Change a model by adding a new version; mark the old one retired, never delete it.",
  "models": [
@@ -17,7 +17,7 @@
    "features_version": "f1",
    "provenance": "The existing SwimSignal E. coli model's chance (forecast_points.p_ecoli), passed through unchanged.",
    "sha256": "a239a9e4f2b7af1e0c70c4bb1123f6a516f984056ee07ce0591bc27c725d1e88",
-   "status": "active"
+   "status": "retired"
   },
   {
    "name": "climatology",
@@ -35,7 +35,7 @@
    "features_version": "f1",
    "provenance": "The base rate by water type in the stamped E. coli model, as the archive's ecoli_gt900 baseline. sigma: Hand-set placeholder for testing the engine's plumbing. Not fitted to any outcome; not evidence of skill.",
    "sha256": "ec392c9bd81c45c06ebacd4a22e8cd25d98c102a8260d478a69ebc4a93a52952",
-   "status": "active"
+   "status": "retired"
   },
   {
    "name": "rain48",
@@ -58,7 +58,7 @@
    "features_version": "f1",
    "provenance": "Hand-set placeholder for testing the engine's plumbing. Not fitted to any outcome; not evidence of skill.",
    "sha256": "c4a3f90aaf5c0dfa5ab7c583ad56d3c3d957728cf53d1fc43bf530ec076ba60d",
-   "status": "active"
+   "status": "retired"
   },
   {
    "name": "issue_rain",
@@ -86,6 +86,88 @@
    "features_version": "f1",
    "provenance": "Hand-set placeholder for testing the engine's plumbing. Not fitted to any outcome; not evidence of skill. Shape follows Galileo's issue-time rain result (observed rain to issue plus forecast rain to the target day).",
    "sha256": "8ab9d043f52bcef5e6d97d179b257ca8426bf4ed8062acac3ad3de2669cb3bef",
+   "status": "retired"
+  },
+  {
+   "name": "production",
+   "version": "2",
+   "family": "production",
+   "role": "reference",
+   "cadence": "hourly",
+   "required": [
+    "p_production"
+   ],
+   "optional": [],
+   "params": {},
+   "features_version": "f2",
+   "provenance": "The existing SwimSignal E. coli model's chance (forecast_points.p_ecoli), passed through unchanged. As production@1, for features f2.",
+   "sha256": "a798cfd20a0446c672fe8d6d79c84b8e297ea6d695c1092d09197c7c35d08890",
+   "status": "active"
+  },
+  {
+   "name": "climatology",
+   "version": "2",
+   "family": "climatology",
+   "role": "baseline",
+   "cadence": "daily",
+   "required": [
+    "base_rate"
+   ],
+   "optional": [],
+   "params": {
+    "sigma": 0.75
+   },
+   "features_version": "f2",
+   "provenance": "As climatology@1, for features f2. The chance is the stamped model's base rate; sigma is a hand-set placeholder for the interval only, not fitted.",
+   "sha256": "ffebd0ced7c37a385e77dd6b70afd0041d8001ea5dde2224b873113a6335fad2",
+   "status": "active"
+  },
+  {
+   "name": "recipe_om",
+   "version": "1",
+   "family": "ecoli_recipe",
+   "role": "replica",
+   "cadence": "hourly",
+   "required": [
+    "om_rain_48h",
+    "om_rain_24h",
+    "exposure_risk",
+    "lake",
+    "target_day_ord"
+   ],
+   "optional": [],
+   "params": {
+    "model_file": "data/processed/ecoli_model.json",
+    "model_sha256": "7daf7c8e407a82ba1344ab1b925092953791c138d690d5dc18093221d49ca09c",
+    "rain": "om"
+   },
+   "features_version": "f2",
+   "provenance": "Production's frozen plain E. coli model (model/ecoli.py, the file at its sha256) with the build's own Open-Meteo rain windows. A check, not a candidate: it should give production's p_ecoli_plain back on every line (build.replica_check). Not fitted here.",
+   "sha256": "4835e940fa09a3503fa9c90e66ea1c08f6cfdd2105ba238b6a354f3580026eb7",
+   "status": "active"
+  },
+  {
+   "name": "recipe_gfs",
+   "version": "1",
+   "family": "ecoli_recipe",
+   "role": "candidate",
+   "cadence": "hourly",
+   "required": [
+    "gfs_rain_48h",
+    "gfs_rain_24h",
+    "exposure_risk",
+    "lake",
+    "target_day_ord"
+   ],
+   "optional": [],
+   "params": {
+    "model_file": "data/processed/ecoli_model.json",
+    "model_sha256": "7daf7c8e407a82ba1344ab1b925092953791c138d690d5dc18093221d49ca09c",
+    "rain": "gfs"
+   },
+   "features_version": "f2",
+   "provenance": "The same frozen model as recipe_om, with NOAA GFS rain (engine/gfs.py) in place of Open-Meteo's. Nothing is fitted: recipe_gfs minus recipe_om is the weather provider's effect with the model held fixed. GFS is free for commercial use (NOAA open data).",
+   "sha256": "f7c95db027ab72f2dcd6534d3660b7d99ec3d7b2fc58d3efe679421feedaec9d",
    "status": "active"
   }
  ]

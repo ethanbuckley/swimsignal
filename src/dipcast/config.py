@@ -154,6 +154,9 @@ ML_V2_SHADOW = os.environ.get("DIPCAST_ML_V2_SHADOW", "") == "1"
 # to monthly files in the state folder (engine-YYYY-MM.parquet). Logs only; changes no forecast. Off unless
 # DIPCAST_ENGINE_SHADOW=1, which Ethan sets to start it.
 ENGINE_SHADOW = os.environ.get("DIPCAST_ENGINE_SHADOW", "") == "1"
+# The engine trial's automatic end (docs/ENGINE-SHADOW-TRIAL-2026-12.md): an ISO time; from then the build issues
+# nothing even with the switch on. Unset = no end; a value that does not parse = ended.
+ENGINE_SHADOW_UNTIL = os.environ.get("DIPCAST_ENGINE_SHADOW_UNTIL", "").strip()
 # Each overflow's own spill record (model/own_record.py, docs/OWN-RECORD-2026-12.md): with this on, the spill model
 # adds the frozen C1 offsets (fitted on January to August 2026) to the overflows of the companies it covers. Off unless
 # DIPCAST_OWN_RECORD is set. "1" covers every company the read supports (own_record.SUPPORTED); a list of names covers

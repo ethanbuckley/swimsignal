@@ -201,6 +201,15 @@ not wired yet). 26,410 of 26,410 rows replayed exactly.
 
 Tests: `tests/test_engine.py` 32, with `tests/test_verification_archive.py` 63 in all.
 
+## 9. The seven-day trial (prepared 16 December, not started)
+
+Ethan asked for a seven-day hourly shadow trial with at least one genuine candidate. It is prepared in
+[ENGINE-SHADOW-TRIAL-2026-12.md](ENGINE-SHADOW-TRIAL-2026-12.md). The placeholder candidates are retired. The new
+candidate `recipe_gfs` is production's own frozen E. coli model fed NOAA GFS rain with exact run and publication times.
+It runs beside a replica (`recipe_om`) fed production's own Open-Meteo rain, so the two separate the weather provider
+from the model. On the last build of 15 December the candidate issued its own forecast on 690 of 695 lines. The
+switch and an automatic end date (`DIPCAST_ENGINE_SHADOW_UNTIL`) are Ethan's to set.
+
 ## Files
 
 `src/dipcast/engine/` (inputs, features, models, schedule, engine, storage, replay, monitor, build), `data/research/engine/

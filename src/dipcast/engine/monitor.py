@@ -132,7 +132,7 @@ def health(rows: pd.DataFrame, registry=None) -> dict:
     for m in (registry or []):
         if m.status != "active":
             continue
-        needs = sorted({i for r in m.required for i in feat.RULES.get(r, ((r,), None))[0]})
+        needs = sorted({i for r in m.required if r not in feat.STRUCTURAL for i in feat.RULES.get(r, ((r,), None))[0]})
         for i in needs:
             bad = 1 - out["latest"].get(i, {}).get("ok", 0.0)
             if bad > HEALTH_ALARM:
@@ -219,7 +219,7 @@ def summary(rows: pd.DataFrame) -> dict:
     return out
 
 
-def write_report(now, registry=None, state_dir=None, path=None) -> dict:
+def write_report(now, registry=None, state_dir=None, path=None, extra: dict | None = None) -> dict:
     """The last REPORT_DAYS days of the log: row kinds per model, input health, input ages and forecast drift, in
     state/engine_report.json. No outcome is read here: scores per model come from the verification archive, which
     pairs the engine's records model by model and keeps sealed outcomes out."""
@@ -231,7 +231,7 @@ def write_report(now, registry=None, state_dir=None, path=None) -> dict:
     out = {"generated_at": now.tz_convert("UTC").isoformat(), "kind": "development report, not a test",
            "days": REPORT_DAYS, "rows": int(len(recent)), "models": summary(recent),
            "health": health(recent, registry) if len(recent) else {"rows": 0},
-           "drift": drift(rows, pd.DataFrame(), now) if len(rows) else {}}
+           "drift": drift(rows, pd.DataFrame(), now) if len(rows) else {}, "this_build": extra or {}}
     p = Path(path) if path else config.state_write(REPORT_FILE)
     p.write_text(json.dumps(out, indent=1, default=str))
     return {"rows": out["rows"], "alarms": len(out["health"].get("alarms", []))}

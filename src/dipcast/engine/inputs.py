@@ -96,10 +96,21 @@ SPECS = {
                        "river flow at the nearest gauge over its median flow, at the reading time"),
     "base_rate": Spec("base_rate", "reference", 24.0 * 400, 0.0, 1.0,
                       "the place's historical share of samples over 900 for its water type and month"),
+    "exposure_risk": Spec("exposure_risk", "reference", 6.0, 0.0, 1.0,
+                          "production's sewage exposure for the target day (forecast_points.risk), same build"),
+    "om_rain_48h": Spec("om_rain_48h", "forecast", 6.0, 0.0, 500.0,
+                        "Open-Meteo rain (mm) in the 48 h to 12:00 local on the target day at the spot's cell, by "
+                        "production's own window rule (ecoli.rain_windows), from the build's rain cache"),
+    "om_rain_24h": Spec("om_rain_24h", "forecast", 6.0, 0.0, 400.0, "as om_rain_48h, 24 h"),
+    "gfs_rain_48h": Spec("gfs_rain_48h", "forecast", 12.0, 0.0, 500.0,
+                         "NOAA GFS rain (mm) over the same window at the same cell centre (engine/gfs.py)"),
+    "gfs_rain_24h": Spec("gfs_rain_24h", "forecast", 12.0, 0.0, 400.0, "as gfs_rain_48h, 24 h"),
 }
 
 CROSS_CHECKS = (
     ("rain_obs_24h", "rain_48h", "24-hour observed rain is more than 48-hour rain plus 50 mm: different places or units"),
+    ("om_rain_24h", "om_rain_48h", "24-hour rain is more than 48-hour rain from the same series"),
+    ("gfs_rain_24h", "gfs_rain_48h", "24-hour rain is more than 48-hour rain from the same series"),
 )
 
 
@@ -152,7 +163,8 @@ class Snapshot:
         out = {n: check(self.values.get(n), s, self.issued_at) for n, s in specs.items()}
         for a, b, why in CROSS_CHECKS:
             if out[a].state == "ok" and out[b].state == "ok":
-                if float(self.values[a].value) > float(self.values[b].value) + 50.0:
+                slack = 50.0 if a == "rain_obs_24h" else 0.01   # the same series: 24 h is inside 48 h
+                if float(self.values[a].value) > float(self.values[b].value) + slack:
                     out[a] = Check("inconsistent", why)
         return out
 

@@ -76,7 +76,8 @@ jobs:
 
       - name: Install
         # h5py (the `radar` group) only for the radar shadow (docs/RADAR-SHADOW-2026-11.md); unset = not installed.
-        run: uv sync --frozen ${{ vars.DIPCAST_RADAR_SHADOW == '1' && '--extra radar' || '' }}
+        # pygrib (the `engine` extra) only for the forecast engine shadow's GFS rain (docs/ENGINE-SHADOW-TRIAL-2026-12.md).
+        run: uv sync --frozen ${{ vars.DIPCAST_RADAR_SHADOW == '1' && '--extra radar' || '' }} ${{ vars.DIPCAST_ENGINE_SHADOW == '1' && '--extra engine' || '' }}
 
       # The same tests on the same commit need not run twice. A scheduled or chained build mostly builds a commit
       # that Test Python (python-tests.yml: lint, then this same pytest) already passed when it was pushed to main,
@@ -245,6 +246,9 @@ jobs:
           # Forecast engine shadow (docs/FORECAST-ENGINE-2026-12.md): 1 issues the engine's registered models from the build's own
           # E. coli rows, with fallback to production, to monthly files in the state folder only, publishes nothing; unset = off.
           DIPCAST_ENGINE_SHADOW: ${{ vars.DIPCAST_ENGINE_SHADOW }}
+          # The engine trial's automatic end (an ISO time, docs/ENGINE-SHADOW-TRIAL-2026-12.md): from then the build issues
+          # nothing even with the switch on. Unset = no end.
+          DIPCAST_ENGINE_SHADOW_UNTIL: ${{ vars.DIPCAST_ENGINE_SHADOW_UNTIL }}
           # Live-status switch (docs/LIVE-STATUS-BACKTEST-2026-11.md): 1 publishes the live-status candidate for the nine
           # English companies' overflows where the polled status is known; unset = off, production published. Ethan
           # decides; its record says to switch only after the 23 Nov 2026 shadow read, which the switch would end.

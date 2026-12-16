@@ -13,6 +13,11 @@ distribution, so the chance and the interval cannot disagree.
                 and the fallback when a candidate's inputs fail. No interval: production logs none.
   climatology   the place's base rate, as a log-normal with the stated spread
   log_linear    mean log10 E. coli = the base rate's mean + sum(coef x feature); missing optional features count 0
+  ecoli_recipe  production's own frozen E. coli logistic model (params.model_file, checked against params.model_sha256),
+                with the rain from params.rain ("om": the build's Open-Meteo rain, so it should give production's
+                p_ecoli_plain back; "gfs": NOAA GFS). Exposure, lake and season as production. Only the rain source
+                differs between the two, so their difference is the weather provider's, not the model's. No interval:
+                the logistic model gives a chance only
 
 Roles: "reference" (production), "baseline" (climatology), "candidate" (anything under test). Adding a model is a new
 registry entry with its own version; changing one is a new version. Old versions stay in the file, marked retired, so a
@@ -31,7 +36,8 @@ from dipcast.engine.features import FEATURES_VERSION
 
 REGISTRY_PATH = Path(__file__).resolve().parents[3] / "data" / "research" / "engine" / "models.v1.json"
 LOG10_900 = math.log10(900.0)
-FAMILIES = ("production", "climatology", "log_linear")
+FAMILIES = ("production", "climatology", "log_linear", "ecoli_recipe")
+ROOT = Path(__file__).resolve().parents[3]
 CADENCES = ("15min", "hourly", "daily")
 
 
@@ -116,11 +122,17 @@ class ModelSpec:
             return False, f"unknown cadence {self.cadence!r}"
         if self.features_version != FEATURES_VERSION:
             return False, f"made for features {self.features_version}, pipeline is {FEATURES_VERSION}"
+        if self.family == "ecoli_recipe":
+            p = ROOT / self.params["model_file"]
+            if not p.exists() or hashlib.sha256(p.read_bytes()).hexdigest() != self.params["model_sha256"]:
+                return False, f"{self.params['model_file']} missing or not at its stated sha256"
         return True, ""
 
     def predict(self, f: dict[str, float]) -> Prediction:
         if self.family == "production":
             return Prediction(float(f["p_production"]))
+        if self.family == "ecoli_recipe":
+            return Prediction(recipe_chance(self.params, f))
         sigma = float(self.params["sigma"])
         # The base rate as a mean on the log10 scale: the mean that gives that chance over 900 with this spread.
         mu = LOG10_900 - sigma * _phi_inv(1 - float(f["base_rate"]))
@@ -148,3 +160,22 @@ def load(path: Path = REGISTRY_PATH) -> list[ModelSpec]:
     if sum(m.role == "reference" and m.status == "active" for m in out) != 1:
         raise ValueError("model registry: exactly one active reference model (production) is needed")
     return out
+
+
+_RECIPES: dict = {}
+
+
+def recipe_chance(params: dict, f: dict[str, float]) -> float:
+    """Production's E. coli chance (model/ecoli.py: features, then the logistic model) from the rain source named in
+    params. The model file is read once and must be at its stated hash (ModelSpec.verified)."""
+    import pandas as pd
+
+    from dipcast.model import ecoli
+    key = (params["model_file"], params["model_sha256"])
+    if key not in _RECIPES:
+        _RECIPES[key] = ecoli.EcoliModel.from_json(ROOT / params["model_file"])
+    src = params["rain"]
+    day = pd.Timestamp.fromordinal(int(f["target_day_ord"]))
+    X = ecoli.features([f[f"{src}_rain_48h"]], [f[f"{src}_rain_24h"]], [f["exposure_risk"]], [f["lake"]],
+                       pd.DatetimeIndex([day]))
+    return float(_RECIPES[key].predict(X)[0])

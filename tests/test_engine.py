@@ -79,26 +79,58 @@ def test_snapshot_round_trips_and_fingerprints():
 
 
 # ------------------------------------------------------------------ registry and models
-def test_the_committed_registry_is_at_its_hashes_with_one_reference():
+def plumbing() -> list:
+    """The retired f1 entries (production, climatology and the two hand-set log-linear placeholders) made active again
+    for features f2 at fresh hashes: the plumbing tests below exercise every family and cadence with them."""
+    import dataclasses
+    out = []
+    for m in _LOAD():
+        if m.status != "retired":
+            continue
+        m = dataclasses.replace(m, features_version=feat_version())
+        out.append(dataclasses.replace(m, status="active", stated_sha=m.sha()))
+    return out
+
+
+def feat_version() -> str:
+    return features.FEATURES_VERSION
+
+
+_LOAD = models.load
+
+
+@pytest.fixture(autouse=True)
+def _plumbing_registry(monkeypatch, request):
+    """Every test but those named test_real_registry_* runs the engine on the plumbing registry; the committed registry's
+    recipe models have their own tests."""
+    if not request.node.name.startswith("test_real_registry_"):
+        monkeypatch.setattr(models, "load", lambda *a, **k: plumbing())
+
+
+def test_real_registry_is_at_its_hashes_with_one_reference():
     reg = models.load()
-    assert all(m.verified() == (True, "") for m in reg)
-    assert [m.name for m in reg if m.role == "reference"] == ["production"]
+    assert all(m.sha() == m.stated_sha for m in reg)                       # retired entries too: never edited
+    assert all(m.verified() == (True, "") for m in reg if m.status == "active")
+    assert [m.name for m in reg if m.role == "reference" and m.status == "active"] == ["production"]
+    # every f1 entry is retired, not deleted
+    assert {m.key for m in reg if m.status == "retired"} == {"production@1", "climatology@1", "rain48@0.1",
+                                                             "issue_rain@0.1"}
 
 
 def test_chance_and_interval_come_from_one_distribution():
-    m = next(x for x in models.load() if x.name == "issue_rain")
+    m = next(x for x in plumbing() if x.name == "issue_rain")
     f = features.features(snap(), snap().checks())
     p = m.predict(f)
     sigma = m.params["sigma"]
     assert p.q50 == pytest.approx((p.q10 + p.q90) / 2)
     assert p.p == pytest.approx(1 - models._phi((models.LOG10_900 - p.q50) / sigma))
-    clim = next(x for x in models.load() if x.name == "climatology")
+    clim = next(x for x in plumbing() if x.name == "climatology")
     assert clim.predict(f).p == pytest.approx(0.15, abs=1e-6)        # climatology gives back the base rate
     assert models._phi(models._phi_inv(0.9)) == pytest.approx(0.9, abs=1e-9)
 
 
 def test_more_rain_raises_the_rain_models_chance():
-    m = next(x for x in models.load() if x.name == "rain48")
+    m = next(x for x in plumbing() if x.name == "rain48")
     lo = m.predict(features.features(snap(), snap().checks())).p
     wet = snap(rain_48h=Value("rain_48h", 40.0, T - H(1), T - H(0.5)))
     assert m.predict(features.features(wet, wet.checks())).p > lo
@@ -146,7 +178,7 @@ def test_with_production_missing_too_nothing_is_issued():
 
 
 def test_a_tampered_registry_entry_is_not_run():
-    reg = models.load()
+    reg = plumbing()
     bad = [dataclasses.replace(m, params={**m.params, "intercept": 9.0}) if m.name == "rain48" else m for m in reg]
     rows, _, s = engine.issue([snap()], bad)
     r = _by_model(rows)
@@ -200,7 +232,7 @@ def test_replay_gives_the_logged_result_and_catches_a_changed_model(tmp_path):
     assert out["same"] == 8 and out["differ"] == [] and out["not_replayable"] == 0
     # a parameter changed under the same stamp: the stamp no longer matches, so the row cannot be replayed with it
     reg = [dataclasses.replace(m, params={**m.params, "sigma": 0.9}) if m.name == "climatology" else m
-           for m in models.load()]
+           for m in plumbing()]
     assert replay.verify(logged, stored, reg)["not_replayable"] == 2
 
 
@@ -341,7 +373,7 @@ def test_monitor_never_pairs_a_sealed_row():
 def test_health_alarms_when_a_required_input_fails_across_the_latest_issue():
     stale = Value("rain_obs_24h", 4.0, T - H(5), T - H(4))
     rows, _, _ = engine.issue([snap(rain_obs_24h=stale), snap(lead=1, rain_obs_24h=stale)])
-    h = monitor.health(rows, models.load())
+    h = monitor.health(rows, plumbing())
     assert h["latest"]["rain_obs_24h"] == {"stale": 1.0}
     assert {"model": "issue_rain@0.1", "input": "rain_obs_24h", "not_ok_share": 1.0} in h["alarms"]
 
@@ -439,7 +471,7 @@ def test_the_report_keeps_candidate_and_fallback_rows_apart(tmp_path):
     assert s["issue_rain@0.1"] == {"rows": 2, "own": 1, "fallback": 1, "none": 0, "own_share": 0.5,
                                    "fallback_reasons": {"rain_obs_24h stale": 1}}
     assert s["_input_age_min"]["rain_obs_24h"]["time_basis"] == ["exact"]
-    out = monitor.write_report(T + H(3), models.load(), tmp_path, tmp_path / "engine_report.json")
+    out = monitor.write_report(T + H(3), plumbing(), tmp_path, tmp_path / "engine_report.json")
     rep = json.loads((tmp_path / "engine_report.json").read_text())
     assert out["rows"] == 8 and rep["models"]["issue_rain@0.1"]["fallback"] == 1
 
@@ -470,3 +502,149 @@ def test_the_build_adapter_issues_at_the_clock_and_marks_the_rain_stamp(tmp_path
     assert snaps[0].values["rain_48h"].time_basis == "fetch_stamp"
     rows, _, _ = engine.issue(snaps, ran_at=T)
     assert (rows["production_issued_at"] == T - H(0.1)).all() and (rows["fetch_stamp_inputs"] == "rain_48h").all()
+
+
+# ------------------------------------------------------------------ the trial (16 Dec): a genuine candidate and controls
+LAT, LON = 53.93189, -1.81618
+
+
+def _gfs_fake(rate=0.5, lag_h=3.5):
+    """A GFS record for any cycle and hour: `rate` mm every hour everywhere, published lag_h after the run."""
+    from dipcast.engine import gfs
+    grid = np.ones((len(gfs.LAT), len(gfs.LON)), dtype="float32")
+
+    def fetch(cycle, f):
+        return grid * rate * f, cycle + H(lag_h)
+    return fetch
+
+
+def _trial_state(tmp_path, monkeypatch, t0):
+    """A state folder with one build's E. coli lines at Cromwheel (5 leads), its rain cache file, and the production
+    figure computed exactly as model/forecast.py computes p_ecoli_plain. Network calls raise."""
+    from dipcast import config
+    from dipcast.engine import gfs
+    from dipcast.ingest import rainfall
+    from dipcast.model import ecoli
+    state, cache = tmp_path / "state", tmp_path / "cache"
+    state.mkdir()
+    monkeypatch.setattr(config, "STATE", state)
+    monkeypatch.setattr(config, "DUCKDB_PATH", state / "dipcast.duckdb")
+    monkeypatch.setattr(config, "CACHE", cache)
+    monkeypatch.setattr(rainfall, "CACHE", cache / "rain")
+    monkeypatch.setattr(build, "enabled", lambda: True)
+    monkeypatch.setattr(rainfall, "_http_get", lambda *a, **k: (_ for _ in ()).throw(AssertionError("Open-Meteo call")))
+    monkeypatch.setattr(gfs, "_get", lambda *a, **k: (_ for _ in ()).throw(AssertionError("NOAA call")))
+    (cache / "rain").mkdir(parents=True)
+    hours = pd.date_range(t0 - H(24 * 4), t0 + H(24 * 6), freq="h", tz="UTC")
+    rain = np.where(np.arange(len(hours)) % 7 == 0, 2.5, 0.1)
+    cl, cn = rainfall.grid_cell(LAT, LON)
+    pd.DataFrame({"cell_lat": float(cl), "cell_lon": float(cn), "time": hours, "precip_mm": rain, "air_c": 5.0,
+                  "elevation_m": 100.0, "issued_at": t0 - H(0.4)}).to_parquet(
+        cache / "rain" / f"forecast_{rainfall.cell_key(float(cl), float(cn))}.parquet", index=False)
+    # production, as model/forecast.py
+    em = ecoli.load()
+    issued = t0 - H(0.1)
+    days = pd.DatetimeIndex([issued.tz_convert("Europe/London").normalize() + pd.Timedelta(days=k) for k in range(5)])
+    hourly = pd.Series(rain, index=hours.tz_convert("Europe/London"))
+    r48, r24 = ecoli.rain_windows(hourly, pd.DatetimeIndex([d + H(ecoli.SAMPLE_HOUR) for d in days]))
+    risk = np.array([0.1, 0.3, 0.05, 0.6, 0.2])
+    p_plain = em.predict(ecoli.features(r48, r24, risk, np.zeros(5), days))
+    con = state_conn(config.DUCKDB_PATH)
+    append_rows(con, "forecast_points", POINT_COLUMNS,
+                [(issued, LAT, LON, "river", "Wharfe", 0.05, days[k].date(), k, float(risk[k]), float(p_plain[k]) + 0.01,
+                  float(r48[k]), "m ecoli=abcdef12 x", None, None, float(p_plain[k])) for k in range(5)])
+    con.close()
+    return state, p_plain, risk, days
+
+
+def _table_digest(path):
+    con = duckdb.connect(str(path), read_only=True)
+    try:
+        tables = sorted(r[0] for r in con.execute("SELECT table_name FROM information_schema.tables").fetchall())
+        rows = con.execute("SELECT count(*), sum(hash(issued_at, lat, lon, target_day, lead, risk, p_ecoli, "
+                           "p_ecoli_plain)) FROM forecast_points").fetchall()[0]
+    finally:
+        con.close()
+    return tables, rows
+
+
+def test_real_registry_recipe_replica_gives_production_back_and_gfs_is_a_genuine_candidate(tmp_path, monkeypatch):
+    from dipcast.model import ecoli
+    t0 = pd.Timestamp.now(tz="UTC").floor("h")
+    state, p_plain, risk, days = _trial_state(tmp_path, monkeypatch, t0)
+    before = _table_digest(state / "dipcast.duckdb")
+    out = build.run_build(t0, gfs_fetch=_gfs_fake())
+    assert out["on"] and "error" not in out, out
+    rows = storage.read(state)
+    by = {m: g.sort_values("lead") for m, g in rows.groupby("model")}
+    # the replica reproduces production's own plain figure on every line: same model, same rain
+    assert (by["recipe_om"]["row_kind"] == "own").all() and len(by["recipe_om"]) == 5
+    assert np.allclose(by["recipe_om"]["p"].to_numpy(), p_plain, atol=1e-12)
+    assert out["replica"] == {"n": 5, "max_abs_diff": pytest.approx(0, abs=1e-12), "n_over_tol": 0,
+                              "tol": build.REPLICA_TOL}
+    # the candidate is its own forecast, not a fallback: GFS rain (0.5 mm an hour) in the same model
+    g = by["recipe_gfs"]
+    assert (g["row_kind"] == "own").all() and (g["used"] == "recipe_gfs").all()
+    want = ecoli.load().predict(ecoli.features(np.full(5, 24.0), np.full(5, 12.0), risk, np.zeros(5), days))
+    assert np.allclose(g["p"].to_numpy(), want, atol=1e-6)
+    assert not np.allclose(g["p"].to_numpy(), p_plain)
+    # GFS times are exact: the cycle and NOAA's publication time, both before the issue
+    times = json.loads(g.iloc[0]["input_times"])
+    assert times["gfs_rain_48h"][2] == "exact" and times["om_rain_48h"][2] == "fetch_stamp"
+    assert out["gfs"]["state"] == "ok" and out["gfs"]["ledger"]["requests"] == 0
+    # isolation: production's table and the database's tables are unchanged; only engine files are new
+    assert _table_digest(state / "dipcast.duckdb") == before
+    new = sorted(p.name for p in state.iterdir() if p.name != "dipcast.duckdb")
+    assert all(n.startswith("engine-") or n == "engine_report.json" for n in new), new
+    assert json.loads((state / "engine_report.json").read_text())["this_build"]["replica"]["n_over_tol"] == 0
+
+
+def test_real_registry_recipe_falls_back_when_gfs_is_missing_or_the_model_file_moves(tmp_path, monkeypatch):
+    import dataclasses as dc
+    t0 = pd.Timestamp.now(tz="UTC").floor("h")
+    state, *_ = _trial_state(tmp_path, monkeypatch, t0)
+    # no GFS cycle published in time: every candidate row is production's, and says why
+    out = build.run_build(t0, gfs_fetch=_gfs_fake(lag_h=30))
+    g = storage.read(state).query("model == 'recipe_gfs'")
+    assert (g["row_kind"] == "fallback").all() and g["fallback_reason"].str.contains("gfs_rain_48h missing").all()
+    assert out["gfs"]["state"] != "ok"
+    # a model file not at its stated hash is never run
+    m = next(x for x in models.load() if x.name == "recipe_gfs")
+    bad = dc.replace(m, params={**m.params, "model_sha256": "0" * 64})
+    bad = dc.replace(bad, stated_sha=bad.sha())
+    assert bad.verified()[0] is False and "sha256" in bad.verified()[1]
+
+
+def test_real_registry_trial_ends_by_itself_and_on_a_bad_date(monkeypatch):
+    from dipcast import config
+    monkeypatch.setattr(build, "enabled", lambda: True)
+    monkeypatch.setattr(config, "ENGINE_SHADOW_UNTIL", "2026-12-23T07:00:00Z")
+    assert build.run_build(pd.Timestamp("2026-12-23T07:00:00Z")) == {"on": False, "ended": "2026-12-23 07:00:00+00:00"}
+    monkeypatch.setattr(config, "ENGINE_SHADOW_UNTIL", "23rd of Dec")
+    assert build.run_build(T)["on"] is False
+    monkeypatch.setattr(config, "ENGINE_SHADOW_UNTIL", "")
+    assert build.trial_end() is None
+
+
+def test_gfs_series_deaccumulates_chains_and_refuses_late_records():
+    from dipcast.engine import gfs
+    t = pd.Timestamp("2026-12-16T12:00:00Z")
+    gfs.reset_ledger()
+    r = gfs.hourly([(LAT, LON)], t, t + H(30), fetch=_gfs_fake(rate=0.5))
+    s = r["series"][0]
+    assert r["state"] == "ok" and r["cycle"] == pd.Timestamp("2026-12-16T06:00:00Z")
+    assert r["chain_cycles"] == 10 and s.index.min() == r["cycle"] - H(59)
+    assert np.allclose(s.to_numpy(), 0.5) and s.index.is_unique and (s.index.to_series().diff().dropna() == H(1)).all()
+    late = gfs.hourly([(LAT, LON)], t, t + H(30), fetch=_gfs_fake(lag_h=7))   # 06z published 13:00: use 00z
+    assert late["cycle"] == pd.Timestamp("2026-12-16T00:00:00Z") and late["published"] <= t
+
+
+def test_gfs_cache_is_pruned_after_four_days(tmp_path, monkeypatch):
+    from dipcast import config
+    from dipcast.engine import gfs
+    monkeypatch.setattr(config, "CACHE", tmp_path)
+    for c in ("2026121000", "2026121512"):
+        for ext in (".npy", ".json"):
+            (gfs.cache_dir() / f"{c}_f001{ext}").write_text("x")
+    assert gfs.prune(pd.Timestamp("2026-12-16T12:00:00Z")) == 2
+    assert sorted(p.name for p in gfs.cache_dir().iterdir()) == ["2026121512_f001.json", "2026121512_f001.npy"]

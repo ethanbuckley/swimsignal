@@ -12,9 +12,11 @@ import hashlib
 import math
 from pathlib import Path
 
+import pandas as pd
+
 from dipcast.engine.inputs import Check, Snapshot
 
-FEATURES_VERSION = "f1"
+FEATURES_VERSION = "f2"   # f2 (16 Dec): the E. coli recipe features (rain by source, exposure, season)
 
 
 def _logit(p: float) -> float:
@@ -31,7 +33,16 @@ RULES = {
     "lrain_fcst": (("rain_fcst_day",), lambda v: math.log1p(v["rain_fcst_day"])),
     "lflow": (("flow_ratio",), lambda v: math.log(max(v["flow_ratio"], 1e-3))),
     "logit_base": (("base_rate",), lambda v: _logit(v["base_rate"])),
+    # Production's E. coli recipe (model/ecoli.py), its own rain windows, by rain source
+    "om_rain_48h": (("om_rain_48h",), lambda v: v["om_rain_48h"]),
+    "om_rain_24h": (("om_rain_24h",), lambda v: v["om_rain_24h"]),
+    "gfs_rain_48h": (("gfs_rain_48h",), lambda v: v["gfs_rain_48h"]),
+    "gfs_rain_24h": (("gfs_rain_24h",), lambda v: v["gfs_rain_24h"]),
+    "exposure_risk": (("exposure_risk",), lambda v: v["exposure_risk"]),
 }
+
+
+STRUCTURAL = ("river", "lake", "target_day_ord")   # from the snapshot itself (water type, target day), not inputs
 
 
 def features(snap: Snapshot, checks: dict[str, Check]) -> dict[str, float]:
@@ -41,6 +52,8 @@ def features(snap: Snapshot, checks: dict[str, Check]) -> dict[str, float]:
         if all(n in ok for n in needs):
             out[name] = float(make(ok))
     out["river"] = 1.0 if snap.water_type == "river" else 0.0
+    out["lake"] = 1.0 if snap.water_type == "lake" else 0.0
+    out["target_day_ord"] = float(pd.Timestamp(snap.target_day).toordinal())   # the recipe's season term
     return out
 
 
