@@ -76,24 +76,29 @@ Results, measured from the Mac's built-in browser in London on 16 December, 03:0
   site is 355 MB, under the 1 GB limit). The first run failed only because Pages was not yet switched on.
 - **Range reads work.** Every read of the map file came back 206 with `accept-ranges: bytes` and the right
   `content-range`, through Fastly (`x-served-by: cache-lhr-...`), `cache-control: max-age=600`. The map renders.
-- **The first read after a deploy is slow.** The first read of a freshly deployed file took 7.5 s once and 10.6 s
-  the second time (`x-cache: MISS`). Every later read, anywhere in the file, took 11 to 25 ms (`HIT`), including
-  reads 300 MB in. The pattern fits Fastly fetching the whole file into that cache on the first request. Each
-  Fastly location pays this once per deploy, so the first visitor in each region after a deploy waits up to
-  about 10 s for the map; the page itself, and every forecast in the panel, appear without waiting for it.
+- **The first read after a quiet spell is slow.** The first read of a freshly deployed file took 7.5 s once and
+  10.6 s the second time (`x-cache: MISS`). Every later read, anywhere in the file, took 11 to 25 ms (`HIT`),
+  including reads 300 MB in. Ten minutes later, once `max-age=600` had run out, the first read was a `MISS` again
+  and took 6.1 s; the reads after it were `HIT`s at 15 to 18 ms. The pattern fits Fastly fetching the whole file
+  again whenever its cached copy is more than 10 minutes old, though the timings alone cannot prove that. So in
+  each Fastly location the first visitor once the copy is 10 minutes old, not only after a deploy, waits about 6
+  to 11 s for the basemap. The page, the rivers and every forecast in the panel appear without waiting for it.
 - **A query string does not dodge the cache**: `?cold=...` on the file was still a `HIT`, so Pages ignores the
   query for caching.
 - **Bytes per visit match the local trial.** Opening River Wharfe, Burnsall and zooming in to 13, 14, a pan and 15
-  read 48 map reads, 2.0 MB from the 320 MB file and 0.5 MB of river tiles; the whole page read 3.2 MB. The
+  made 48 map reads, 2.0 MB from the 320 MB file and 0.5 MB of river tiles; the whole page read 3.2 MB. The
   median map read took 42 ms. The local trial measured 2.4 MB for the same steps.
-- **Not measured**: whether Fastly keeps the 320 MB file between visits or drops it under pressure, and timings
+- **Not measured**: whether Fastly drops the file sooner than 10 minutes when its cache is busy, and timings
   from other regions. Render timings here are not reliable: the browser pane was hidden, which pauses drawing.
 
-What this means for production: the map file can live on Pages at no cost, but it should not be rebuilt and
-redeployed every 30 minutes with the forecast. Each deploy throws away the cached copy, so every region's first
-visitor would wait for the whole file again, and each build would upload an extra 320 MB. A separate Pages site
-for the map that redeploys only when the map changes (a few times a year) avoids both. That needs Ethan's choice
-of repository and is not done.
+What this means for production: the 320 MB file can live on Pages at no cost, and it works, but the basemap
+will often be slow to appear while traffic is light, because Pages fixes the cache time at 10 minutes and it
+cannot be changed there. Traffic should not keep it warm: the `age` header counts from when the copy was fetched,
+so the copy runs out every 10 minutes however busy the site is. Two further points apply whatever is chosen: the file
+should not be rebuilt and redeployed every 30 minutes with the forecast (each deploy also clears the cache and
+uploads an extra 320 MB), so it belongs on a separate Pages site that redeploys only when the map changes; and
+the ways to shorten the wait are untested and Ethan's to choose: a host with a longer cache, such as Cloudflare R2,
+or smaller regional files, which a cache could fetch faster. None of them is done.
 
 Ethan also asked (16 December, 02:58) to simplify the live-readings box and move model weights out of it:
 
