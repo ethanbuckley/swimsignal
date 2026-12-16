@@ -591,7 +591,7 @@ def test_real_registry_recipe_replica_gives_production_back_and_gfs_is_a_genuine
     # GFS times are exact: the cycle and NOAA's publication time, both before the issue
     times = json.loads(g.iloc[0]["input_times"])
     assert times["gfs_rain_48h"][2] == "exact" and times["om_rain_48h"][2] == "fetch_stamp"
-    assert out["gfs"]["state"] == "ok" and out["gfs"]["ledger"]["requests"] == 0
+    assert out["weather"]["gfs"]["state"] == "ok" and out["weather"]["ledger"]["requests"] == 0
     # isolation: production's table and the database's tables are unchanged; only engine files are new
     assert _table_digest(state / "dipcast.duckdb") == before
     new = sorted(p.name for p in state.iterdir() if p.name != "dipcast.duckdb")
@@ -607,7 +607,7 @@ def test_real_registry_recipe_falls_back_when_gfs_is_missing_or_the_model_file_m
     out = build.run_build(t0, gfs_fetch=_gfs_fake(lag_h=30))
     g = storage.read(state).query("model == 'recipe_gfs'")
     assert (g["row_kind"] == "fallback").all() and g["fallback_reason"].str.contains("gfs_rain_48h missing").all()
-    assert out["gfs"]["state"] != "ok"
+    assert out["weather"]["gfs"]["state"] != "ok"
     # a model file not at its stated hash is never run
     m = next(x for x in models.load() if x.name == "recipe_gfs")
     bad = dc.replace(m, params={**m.params, "model_sha256": "0" * 64})
@@ -690,12 +690,13 @@ def _om_rain(cells, t0):
 
 def test_end_to_end_exposure_replicates_production_and_gfs_replaces_every_overflows_rain(monkeypatch):
     from dipcast import scotland_trial
-    from dipcast.engine import exposure, gfs
+    from dipcast.engine import exposure
     from dipcast.ingest.rainfall import cells_for_sites
     from dipcast.model import forecast as fc
     monkeypatch.setattr(build, "enabled", lambda: True)
     exposure.reset()
-    gfs.clear_build()
+    from dipcast.engine import wx
+    wx.clear_build()
     now = pd.Timestamp.now(tz="UTC").floor("h")
     ov, model, hist = _overflows(), fc._model(), 2
     days = fc.day_grid(now, hist, 4)
@@ -706,39 +707,45 @@ def test_end_to_end_exposure_replicates_production_and_gfs_replaces_every_overfl
     p_prod = scotland_trial.calibrate(fc.calibrate_by_lead(p_raw, first_lead=-hist), p_raw, ov)
     prod_risk = fc.combine_daily(p_prod, weights, travel)
     exposure.capture(now, LAT, LON, ov, days, model, hist, weights, travel, rain, p_prod, avail,
-                     gfs_fetch=_gfs_fake(rate=0.4))
+                     fetchers=build._fetchers(_gfs_fake(rate=0.4)))
     r = exposure.RESULTS[exposure.key(LAT, LON)]
     ok = np.isfinite(r["single"])
     assert ok[hist:].all()
     assert np.allclose(r["om"][ok], r["single"][ok], atol=1e-12) and np.allclose(r["single"][ok], prod_risk[ok])
-    assert r["gfs_state"] == "ok" and np.isfinite(r["gfs"][hist:]).all()
-    assert not np.allclose(r["gfs"][hist:], r["om"][hist:])           # different rain at the overflows
+    for arm in ("gfs", "aifs", "mm4"):
+        a = r["arms"][arm]
+        assert a["state"] == "ok" and np.isfinite(a["risk"][hist:]).all()
+        assert not np.allclose(a["risk"][hist:], r["om"][hist:])      # different rain at the overflows
     rep = exposure.replica()
     assert rep["n_over_tol"] == 0 and rep["spots_checked"] == 1 and rep["n"] == int(ok.sum())
     day = days[hist + 1].date()
     e = exposure.lookup(LAT, LON, day)
-    assert e["cycle"] is not None and e["published"] <= now
+    assert set(e["arms"]) == {"gfs", "aifs", "mm4"}
+    assert all(a["cycle"] is not None and a["published"] <= now for a in e["arms"].values())
     # off: nothing is captured
     exposure.reset()
     monkeypatch.setattr(build, "enabled", lambda: False)
     exposure.capture(now, LAT, LON, ov, days, model, hist, weights, travel, rain, p_prod, avail)
     assert exposure.RESULTS == {}
-    gfs.clear_build()
+    wx.clear_build()
 
 
 def test_real_registry_gfs_e2e_is_its_own_forecast_with_gfs_exposure(tmp_path, monkeypatch):
-    from dipcast.engine import exposure, gfs
+    from dipcast.engine import exposure, wx
     t0 = pd.Timestamp.now(tz="UTC").floor("h")
     state, p_plain, risk, days = _trial_state(tmp_path, monkeypatch, t0)
     exposure.reset()
-    gfs.clear_build()
+    wx.clear_build()
     exposure.RESULTS[exposure.key(LAT, LON)] = {
         "issued_at": t0 - H(0.1), "days": [d.date().isoformat() for d in days], "single": risk, "om": risk,
-        "gfs": risk * 0.5, "gfs_state": "ok", "cycle": t0 - H(10), "published": t0 - H(6), "om_stamp": t0 - H(0.4)}
+        "om_stamp": t0 - H(0.4),
+        "arms": {a: {"risk": risk * f, "state": "ok", "cycle": t0 - H(10), "published": t0 - H(6)}
+                 for a, f in (("gfs", 0.5), ("aifs", 0.6), ("mm4", 0.7))}}
     out = build.run_build(t0, gfs_fetch=_gfs_fake())
     rows = storage.read(state)
     by = {m: g.sort_values("lead") for m, g in rows.groupby("model")}
-    assert (by["gfs_e2e"]["row_kind"] == "own").all() and (by["e2e_om"]["row_kind"] == "own").all()
+    for m in ("gfs_e2e", "aifs_e2e", "mm4_e2e", "e2e_om"):
+        assert (by[m]["row_kind"] == "own").all() and (by[m]["used"] == m).all(), m
     # e2e_om with production's exposure is the replica again; gfs_e2e moves with the GFS exposure
     assert np.allclose(by["e2e_om"]["p"].to_numpy(), p_plain, atol=1e-12)
     assert (by["gfs_e2e"]["p"].to_numpy() < by["recipe_gfs"]["p"].to_numpy()).all()
@@ -754,3 +761,44 @@ def test_real_registry_rows_carry_weather_run_publication_and_ingestion_times(tm
     assert g["weather_run_at"] < g["weather_published_at"] <= g["issued_at"] and pd.notna(g["weather_ingested_at"])
     assert pd.isna(o["weather_run_at"]) and o["weather_ingested_at"] == t0 - H(0.4)   # Open-Meteo: fetch stamp only
     assert rows["published_at"].isna().all() and pd.isna(rows.loc[("production", 0), "weather_run_at"])
+
+
+
+# ------------------------------------------------------------------ WX-CANDIDATES v1 arms (wx.py)
+def test_wx_steps_follow_each_providers_output():
+    from dipcast.engine import wx
+    assert wx.steps("aifs", 20) == [6, 12, 18, 24]
+    assert wx.steps("ifs", 150)[-3:] == [141, 144, 150] and wx.steps("ifs", 150)[:2] == [3, 6]
+    assert wx.steps("gefs", 7) == [3, 6, 9]
+
+
+def test_gefs_buckets_add_up_to_run_totals(monkeypatch):
+    from dipcast.engine import wx
+    grid = np.ones((2, 2), dtype="float32")
+    monkeypatch.setattr(wx, "_gefs_bucket", lambda c, f, client=None: (grid * 0.5 * (f - (f - 1) // 6 * 6), T))
+    for f in (3, 6, 9, 12, 15):
+        assert np.allclose(wx.record_gefs(T, f)[0], 0.5 * f)
+
+
+def test_wx_forecast_hours_spread_steps_evenly_and_skip_unpublished_runs():
+    from dipcast.engine import wx
+    t = pd.Timestamp("2026-12-16T13:00:00Z")
+    r = wx.forecast_hours("aifs", t, t + H(30), fetch=_gfs_fake(rate=0.25, lag_h=5.4))
+    assert r["state"] == "ok" and r["cycle"] == pd.Timestamp("2026-12-16T06:00:00Z")
+    assert np.allclose(r["grid"], 0.25) and r["times"][0] == r["cycle"] + H(1) and r["times"][-1] >= t + H(30)
+    late = wx.forecast_hours("aifs", t, t + H(30), fetch=_gfs_fake(lag_h=8))   # 06z not out until 14:00: use 00z
+    assert late["cycle"] == pd.Timestamp("2026-12-16T00:00:00Z")
+
+
+def test_mm4_is_the_equal_hourly_mean_and_needs_all_four():
+    from dipcast.engine import gfs, wx
+    t = pd.Timestamp("2026-12-16T13:00:00Z")
+    chain = gfs.hourly_grid(t, t + H(30), fetch=_gfs_fake(rate=0.4))
+    arms = {n: wx.splice(chain, wx.forecast_hours(n, t, t + H(30), fetch=_gfs_fake(rate=r, lag_h=5)))
+            for n, r in (("gefs", 0.8), ("ifs", 1.2), ("aifs", 1.6))}
+    m = wx.mean_of({"gfs": chain, **arms})
+    after = m["times"] > max(a["cycle"] for a in arms.values())
+    assert np.allclose(m["grid"][after], (0.4 + 0.8 + 1.2 + 1.6) / 4)
+    assert np.allclose(m["grid"][m["times"] <= chain["cycle"]], 0.4)       # before every run: the GFS chain
+    assert m["cycles"]["ifs"] == str(arms["ifs"]["cycle"])
+    assert wx.mean_of({"gfs": chain, **arms, "ifs": {"grid": None}})["grid"] is None

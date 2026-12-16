@@ -41,6 +41,9 @@ RULES = {
     "exposure_risk": (("exposure_risk",), lambda v: v["exposure_risk"]),
     "exposure_om": (("exposure_om",), lambda v: v["exposure_om"]),
     "exposure_gfs": (("exposure_gfs",), lambda v: v["exposure_gfs"]),
+    **{f"{a}_rain_{h}": ((f"{a}_rain_{h}",), (lambda n: lambda v: v[n])(f"{a}_rain_{h}"))
+       for a in ("aifs", "mm4") for h in ("48h", "24h")},
+    **{f"exposure_{a}": ((f"exposure_{a}",), (lambda n: lambda v: v[n])(f"exposure_{a}")) for a in ("aifs", "mm4")},
 }
 
 

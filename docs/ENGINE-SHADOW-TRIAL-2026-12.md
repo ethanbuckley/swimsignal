@@ -27,6 +27,8 @@ production's own frozen E. coli model:
 | `recipe_gfs@1` | candidate | the same model and file with NOAA GFS rain windows over the same 48 h and 24 h to 12:00 local on the target day |
 | `e2e_om@1` | replica | production end to end on its single Open-Meteo forecast: overflow exposure and bathing-water rain (section 9) |
 | `gfs_e2e@1` | candidate | the whole pipeline on NOAA GFS: the spill model at every upstream overflow and the E. coli model at the bathing water (section 9) |
+| `aifs_e2e@1` | candidate (C1) | the same pipeline on ECMWF AIFS-single (section 11) |
+| `mm4_e2e@1` | candidate (C2) | the same pipeline on the equal hourly mean of GFS, GEFS mean, IFS and AIFS (section 11) |
 
 Nothing is fitted. The two recipe models differ only in the rain source, so:
 
@@ -84,7 +86,7 @@ This is one build and says nothing about which rain is better.
 | Check | State | Evidence |
 |---|---|---|
 | Archive isolation | Confirmed in tests | The engine writes only `state/engine-*.parquet` and `state/engine_report.json`. The test compares the state database's table list and a checksum of `forecast_points` before and after a run (unchanged), and checks that no other file appears. The verification archive copies engine rows as forecast `ecoli_gt900_engine`, model by model, and four mirror seals keep sealed samples out (section 5 of the engine doc). No public page or file reads an engine file. |
-| Storage retention | Set | Rows: monthly Parquet, kept. At about one issue an hour for 6 models and 695 lines, the estimate is at most about 8 MB a day and 55 MB for the week (the 15 Dec replay measured 1.9 MB a day for 4 models at 17 builds). GFS cache: under `state/cache/engine_gfs`, about 11 KB a record (the UK and Ireland box only). `gfs.prune` keeps the 6-hour chain records 34 days (the spill model's month) and the rest 96 h: 14 MB measured for a full month's chain plus one cycle. |
+| Storage retention | Set | Rows: monthly Parquet, kept. At about one issue an hour for 9 models and 695 lines, the estimate is at most about 12 MB a day and 85 MB for the week (the 15 Dec replay measured 1.9 MB a day for 4 models at 17 builds). GFS cache: under `state/cache/engine_gfs`, about 11 KB a record (the UK and Ireland box only). `gfs.prune` keeps the 6-hour chain records 34 days (the spill model's month) and the rest 96 h: 14 MB measured for a full month's chain plus one cycle. |
 | Quota accounting | Confirmed in tests | Open-Meteo: the engine makes no request. It reads the rain cache file production already fetched, and a test makes any Open-Meteo call fail. NOAA: no quota, and every request is counted in the health (`gfs.ledger`). GitHub Actions: swimsignal is public, so its standard runners are free. The 2,000-minute limit belongs to Galileo and is untouched. Added build time: the GFS fetch took 146 s from an empty cache (1,740 requests, 335 MB, measured 16 Dec), then about 20 s when a new cycle arrives (4 a day), and never more than 240 s (`gfs.MAX_SECONDS`; records fetched before the limit stay cached, so the next build finishes the job). The overflow runs (section 9) add about 0.5 s a spot, capped at 180 s a build (`exposure.BUDGET_S`). |
 | Input timestamps | Set, one known limit | GFS: valid_at = cycle run time, available_at = NOAA's Last-Modified, both exact. Production lines: their own `issued_at`. Open-Meteo: the cache's fetch time, marked `fetch_stamp` on every row because Open-Meteo does not say which model run it served, so that rain's age is understated. A GFS cycle is used only if every record was published before the issue. |
 | Rollback | Ready | Unset `DIPCAST_ENGINE_SHADOW`. The next build issues nothing and does not install pygrib. The engine files are self-contained and change nothing else, so they can stay. Deleting them (state release assets and the Actions cache) is a separate step that needs Ethan. |
@@ -113,11 +115,13 @@ Unset the switch and report if any of these happen:
 
 - the replica check shows any line over tolerance in the first two builds (the engine is not reading production's
   inputs);
-- `recipe_gfs` is its own forecast on fewer than 90% of lines over a whole day;
-- a build fails, or its median time rises by more than 3 minutes after the first build (the first fetches a month
-  of GFS history; expected about 1 to 2 minutes after that, mostly the overflow runs);
+- any of `recipe_gfs`, `gfs_e2e`, `aifs_e2e` or `mm4_e2e` is its own forecast on fewer than 90% of lines over a whole
+  day;
+- a build fails, or its median time rises by more than 5 minutes after the first build (the first fetches a month
+  of GFS history; expected about 3 to 4 minutes after that: about 40 s of new weather runs at most, and up to 300 s
+  of overflow runs for three arms);
 - the overflow replica (`exposure_replica` in the health) shows any difference over 1e-9;
-- the log passes 50 MB in the week;
+- the log passes 100 MB in the week;
 - anything outside the engine files changes.
 
 ## 6. What it adds to the build
@@ -194,15 +198,8 @@ whole, not GFS's skill alone.
 
 ## 10. Four comparable pipelines
 
-| Pipeline | State | Run time | Publication time | Notes |
-|---|---|---|---|---|
-| Production | running (the reference) | none from Open-Meteo | none | fetch stamp only, marked on every row |
-| NOAA GFS end to end | built (`gfs_e2e`, `recipe_gfs`) | cycle, exact | NOAA Last-Modified, exact | first real run at the first trial build |
-| ECMWF AIFS | prepared | cycle, exact | object Last-Modified (00z of 16 Dec: 05:24 UTC) | same route as GFS: index plus byte range on `storage.googleapis.com/ecmwf-open-data` (checked from the cloud 16 Dec). Steps are 6-hourly, so the spill model's hourly peak features need a rule: the plan is the GFS chain for past hours and AIFS for forecast hours, as the multi-model thread swaps forecast hours only |
-| Multi-model mean | prepared | each member's | latest member's | equal-weight mean of GFS and AIFS forecast hours first. The multi-model thread found learned blends no better than the best single model or the equal mean |
-
 All four use the same decision times (every hourly engine issue), places, target days and leads, the same window end,
-and the same frozen models. Each engine row now carries the times Ethan listed:
+and the same frozen models. Each engine row carries the times Ethan listed:
 
 - the weather run time (`weather_run_at`);
 - its publication (`weather_published_at`);
@@ -210,14 +207,58 @@ and the same frozen models. Each engine row now carries the times Ethan listed:
 - the generation time (`ran_at`);
 - a publication time (`published_at`, always empty because engine rows are never published).
 
-Each row also says whether it is the model's own forecast or production's fallback. AIFS and the mean need one
-adapter each that returns the same whole-box hourly grid as `gfs.hourly_grid`. The engine, exposure runs and registry
-then take them unchanged.
+Each row also says whether it is the model's own forecast or production's fallback. Section 11 defines the weather arms.
+
+## 11. One weather candidate definition (WX-CANDIDATES v1)
+
+Ethan's review of 13:34 found three different candidate sets: the engine had GFS and AIFS, the 2027 plan had GFS, IFS
+and AIFS, and the multi-model thread recommended a four-provider mean or AIFS. This definition was agreed on 16 Dec
+with the Galileo phase 2 thread, which owns the 2027 plan and the 2025 benchmark, and the multi-model thread. It
+applies to all three.
+
+1. **Target.** The E. coli rain window ends at 12:00 Europe/London wall-clock time (section 8).
+2. **Arms.** REF is production as published (Open-Meteo). B0 is GFS 0.25 alone, the free commercial baseline. C1 is
+   ECMWF AIFS-single 0.25 alone. C2 is the equal-weight hourly mean of GFS 0.25, the GEFS ensemble mean (geavg
+   0.25), ECMWF IFS HRES 0.25 and AIFS-single.
+   - Each provider uses its own latest available run.
+   - All four must be present, otherwise C2's row is a logged fallback, never a three-provider mean.
+   - There is no weighting by region, season, intensity or disagreement, because the multi-model thread found none
+     helps.
+3. **Runs.** Live, each provider's newest run whose records all have Last-Modified at or before the issue. In
+   backtests, the latency rule (GFS 4 h, GEFS 6 h, IFS and AIFS 8 h) or the archived Last-Modified.
+4. **Hourly shape.** ECMWF and GEFS 3-hour and 6-hour totals are spread evenly over their hours.
+5. **Before each run.** In the engine, B0, C1 and C2 take the hours before their run, and the spill model's 31 days
+   of history, from the same GFS 6-hour chain, so they differ only in forecast hours. The multi-model thread's
+   backtests used ERA5-Land there instead. Its test of swapping the pre-issue rain changed C3 by under 0.01.
+6. **Downstream.** Production's frozen spill and E. coli models, end to end, with exposure recomputed per arm and per
+   lead. Nothing same-day is held across leads.
+7. **Leads.** Leads 0, 1 and 2 to 3 are reported apart. The multi-model thread's 42 h and 66 h horizons are evening
+   issues for leads 2 and 3; the engine's morning issues fall between its points.
+
+**In the engine** (`engine/wx.py`): B0 is `gfs_e2e`, C1 is `aifs_e2e` and C2 is `mm4_e2e`. Each is a whole-box
+hourly grid like GFS's, so the overflow runs and spot windows take them unchanged.
+
+**A real fetch from the cloud on 16 Dec**, issue 13:39 UTC, with the GFS month already cached:
+
+- all four providers had a complete 06z run;
+- publication was GFS 10:14, GEFS 10:36, AIFS 11:23 and IFS 12:30;
+- the fetch made 304 requests, moved 40 MB and took 36 s.
+
+Over the next 72 h at the Wharfe, GFS gave 8.8 mm, AIFS 15.1 mm and the four-provider mean 11.6 mm. That is one run
+at one place and says nothing about skill.
+
+**Cost.** The overflow runs grow to three arms, about 1.5 s a spot. They are capped at 300 s a build
+(`exposure.BUDGET_S`), and any spot past the cap falls back and says so. The stop rule on build time (section 5) allows for it. If the trial shows the cap is reached, the next step is to share the daily rain features across spots
+rather than recompute them per spot.
+
+**Licences.** NOAA (GFS, GEFS) is public domain. ECMWF open data (IFS, AIFS) is CC BY 4.0, so commercial use needs
+attribution.
 
 ## Files
 
 - `src/dipcast/engine/gfs.py`: NOAA GFS reader (byte ranges, exact times, time box, ledger, cache pruning, whole-box grid)
 - `src/dipcast/engine/exposure.py`: the overflow half of the end-to-end pipelines
+- `src/dipcast/engine/wx.py`: the WX-CANDIDATES v1 arms (ECMWF IFS and AIFS, GEFS mean, the four-provider mean)
 - `src/dipcast/model/forecast.py`: one guarded call to it, off unless the switch is on
 - `src/dipcast/engine/models.py`: the `ecoli_recipe` family
 - `src/dipcast/engine/features.py`: features f2

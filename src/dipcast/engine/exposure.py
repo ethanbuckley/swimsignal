@@ -7,8 +7,8 @@ upstream overflows, weights and travel times are run through the same functions 
 
   om    production's single-forecast exposure (its own p_prod, before any ensemble headline), and a rerun of these
         steps on production's own rain at the first REPLICA_SPOTS spots, which must give it back (replica())
-  gfs   NOAA GFS rain for every overflow cell from the build's one whole-box fetch (gfs.for_build), past month
-        included, so no Open-Meteo value enters
+  arms  each weather arm of wx.py (gfs, aifs, mm4) at every overflow cell, from the build's one fetch per provider
+        (wx.for_build), past month from the GFS chain, so no Open-Meteo value enters
 
 Each spot's result waits in RESULTS until the engine's build adapter reads it (build.snapshots). Nothing here
 writes a file or changes a figure production returns; it runs only with the engine switch on and inside the trial's
@@ -29,7 +29,7 @@ log = logging.getLogger(__name__)
 
 RESULTS: dict = {}
 _LOCK = threading.Lock()
-BUDGET_S = 180.0
+BUDGET_S = 300.0   # three arms at about 0.5 s a spot each
 REPLICA_SPOTS = 10
 _EMPTY = {"s": 0.0, "spots": 0, "skipped": 0, "replica_spots": 0, "replica_n": 0, "replica_max": 0.0, "replica_over": 0}
 _SPENT = dict(_EMPTY)
@@ -70,7 +70,7 @@ def exposure(ov, days, model, hist, weights, travel, rain) -> tuple[np.ndarray, 
     return np.where(fc.missing_share(avail, weights, travel) > fc.MAX_MISSING_SHARE, np.nan, r), avail
 
 
-def capture(now, lat, lon, ov, days, model, hist, weights, travel, rain, p_prod, avail_single, gfs_fetch=None) -> None:
+def capture(now, lat, lon, ov, days, model, hist, weights, travel, rain, p_prod, avail_single, fetchers=None) -> None:
     """Called by forecast_point (log_to_store only). Never raises into it."""
     if not enabled(now):
         return
@@ -79,15 +79,17 @@ def capture(now, lat, lon, ov, days, model, hist, weights, travel, rain, p_prod,
         return
     t0 = time.monotonic()
     try:
-        from dipcast.engine import gfs
+        from dipcast.engine import gfs, wx
         from dipcast.ingest.rainfall import cells_for_sites
         from dipcast.model import forecast as fc
         day_list = [pd.Timestamp(d) for d in days]
         out = {"issued_at": pd.Timestamp(now).tz_convert("UTC"), "days": [d.date().isoformat() for d in day_list]}
+        arms_out: dict = {}
         if ov.empty:   # no overflow upstream: the exposure does not depend on the weather
             zero = fc.combine_daily(np.zeros((0, len(days))), weights, travel)
-            out.update(single=zero, om=zero, gfs=zero, gfs_state="no overflow upstream", cycle=None, published=None,
-                       om_stamp=None)
+            for arm in wx.ARMS:
+                arms_out[arm] = {"risk": zero, "state": "no overflow upstream", "cycle": None, "published": None}
+            out.update(single=zero, om=zero, om_stamp=None)
         else:
             single = np.where(fc.missing_share(avail_single, weights, travel) > fc.MAX_MISSING_SHARE, np.nan,
                               fc.combine_daily(p_prod, weights, travel))
@@ -105,17 +107,22 @@ def capture(now, lat, lon, ov, days, model, hist, weights, travel, rain, p_prod,
             # the whole last local day: the spill model sums each local day's hours
             until = (pd.Timestamp(day_list[-1].date()) + pd.Timedelta(days=1)).tz_localize("Europe/London")
             tf = time.monotonic()
-            res = gfs.for_build(now, until, fetch=gfs_fetch)   # once per build; its own time box (gfs.MAX_SECONDS)
-            t0 += time.monotonic() - tf                         # so the fetch does not count against BUDGET_S
-            if res.get("grid") is None:
-                g, state = np.full(len(days), np.nan), res.get("state")
-            else:
-                frame = gfs.rain_frame(res, cells_for_sites(ov["lat"], ov["lon"]))
-                g, state = exposure(ov, days, model, hist, weights, travel, frame)[0], "ok"
+            arms = wx.for_build(now, until, fetch=fetchers)   # once per build; each provider has its own time box
+            t0 += time.monotonic() - tf                       # so the fetches do not count against BUDGET_S
+            cells = cells_for_sites(ov["lat"], ov["lon"])
+            for arm in wx.ARMS:
+                res = arms.get(arm) or {}
+                if res.get("grid") is None:
+                    arms_out[arm] = {"risk": np.full(len(days), np.nan), "state": res.get("state"), "cycle": None,
+                                     "published": None, "missing": True}
+                    continue
+                risk = exposure(ov, days, model, hist, weights, travel, gfs.rain_frame(res, cells))[0]
+                arms_out[arm] = {"risk": risk, "state": "ok", "cycle": res.get("cycle"),
+                                 "published": res.get("published")}
             om_stamp = (pd.Timestamp(pd.to_datetime(rain["issued_at"], utc=True).min())
                         if rain is not None and "issued_at" in rain and len(rain) else None)
-            out.update(single=single, om=om, gfs=g, gfs_state=state, cycle=res.get("cycle"),
-                       published=res.get("published"), om_stamp=om_stamp)
+            out.update(single=single, om=om, om_stamp=om_stamp)
+        out["arms"] = arms_out
         out["seconds"] = round(time.monotonic() - t0, 3)
         with _LOCK:
             RESULTS[key(lat, lon)] = out
@@ -127,8 +134,8 @@ def capture(now, lat, lon, ov, days, model, hist, weights, travel, rain, p_prod,
 
 
 def lookup(lat: float, lon: float, target_day) -> dict | None:
-    """One spot's exposures for one target day: {"single", "om", "gfs", "issued_at", "cycle", "published",
-    "gfs_state"}, or None when the spot was not captured."""
+    """One spot's exposures for one target day: {"single", "om", "om_stamp", "issued_at", "arms": {arm: {"value",
+    "cycle", "published", "state"}}}, or None when the spot was not captured."""
     r = RESULTS.get(key(lat, lon))
     if r is None:
         return None
@@ -136,9 +143,14 @@ def lookup(lat: float, lon: float, target_day) -> dict | None:
     if d not in r["days"]:
         return None
     j = r["days"].index(d)
-    return {"single": float(r["single"][j]), "om": float(r["om"][j]), "gfs": float(r["gfs"][j]),
-            "issued_at": r["issued_at"], "cycle": r["cycle"], "published": r["published"], "gfs_state": r["gfs_state"],
-            "om_stamp": r.get("om_stamp")}
+    arms = {}
+    for arm, a in r.get("arms", {}).items():
+        if a.get("missing"):
+            continue
+        arms[arm] = {"value": float(a["risk"][j]), "cycle": a["cycle"], "published": a["published"],
+                     "state": a["state"]}
+    return {"single": float(r["single"][j]), "om": float(r["om"][j]), "om_stamp": r.get("om_stamp"),
+            "issued_at": r["issued_at"], "arms": arms}
 
 
 def replica() -> dict:

@@ -1,6 +1,6 @@
 """Write the engine registry's 16 Dec 2026 change (docs/ENGINE-SHADOW-TRIAL-2026-12.md): retire the f1 entries and
 add production@2, climatology@2, recipe_om@1 and recipe_gfs@1 for features f2; later the same day, the end-to-end
-pair e2e_om@1 and gfs_e2e@1 (engine/exposure.py). Each new entry's sha256 is
+pair e2e_om@1 and gfs_e2e@1 (engine/exposure.py); then aifs_e2e@1 and mm4_e2e@1 (WX-CANDIDATES v1, engine/wx.py). Each new entry's sha256 is
 models.content_sha over every field but sha256 and status. Run once; it refuses to add an entry twice."""
 
 import json
@@ -53,6 +53,17 @@ new = [
                     "of past hours from the 6-hour chain, then the cycle's forecast) and at the bathing water. No "
                     "Open-Meteo value enters. gfs_e2e minus e2e_om is the weather provider's whole effect; "
                     "recipe_gfs minus recipe_om is its effect through the bathing water's own rain only."),
+    *[dict(name=f"{arm}_e2e", version="1", family="ecoli_recipe", role="candidate", cadence="hourly",
+           required=[f"{arm}_rain_48h", f"{arm}_rain_24h", f"exposure_{arm}", "lake", "target_day_ord"], optional=[],
+           params={"model_file": MODEL, "model_sha256": SHA, "rain": arm, "exposure": f"exposure_{arm}"},
+           features_version="f2",
+           provenance=f"WX-CANDIDATES v1 arm {code}: {what} (engine/wx.py), end to end as gfs_e2e: the spill model at "
+                      "every upstream overflow and the frozen E. coli model at the bathing water, hours before the run "
+                      "from the GFS 6-hour chain. Agreed 16 Dec 2026 with the Galileo phase 2 and multi-model threads. "
+                      "Not fitted here.")
+      for arm, code, what in (("aifs", "C1", "ECMWF AIFS-single alone"),
+                              ("mm4", "C2", "the equal-weight hourly mean of GFS 0.25, GEFS ensemble mean, IFS HRES "
+                                            "and AIFS-single, all four required"))],
 ]
 added = 0
 for m in doc["models"]:
@@ -65,6 +76,6 @@ for m in new:
     m["status"] = "active"
     doc["models"].append(m)
     added += 1
-doc["version"] = "1.2.0"
+doc["version"] = "1.3.0"
 P.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 print("added", added)

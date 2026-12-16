@@ -116,12 +116,22 @@ SPECS = {
                         "upstream overflow (engine/exposure.py): the replica of production's exposure"),
     "exposure_gfs": Spec("exposure_gfs", "forecast", 12.0, 0.0, 1.0,
                          "the same, on NOAA GFS rain at every upstream overflow, past month included"),
+    "aifs_rain_48h": Spec("aifs_rain_48h", "forecast", 18.0, 0.0, 500.0,
+                          "ECMWF AIFS-single after its run, the GFS chain before it (wx.py), same window"),
+    "aifs_rain_24h": Spec("aifs_rain_24h", "forecast", 18.0, 0.0, 400.0, "as aifs_rain_48h, 24 h"),
+    "mm4_rain_48h": Spec("mm4_rain_48h", "forecast", 18.0, 0.0, 500.0,
+                         "the equal hourly mean of GFS, GEFS mean, IFS and AIFS (wx.py), same window"),
+    "mm4_rain_24h": Spec("mm4_rain_24h", "forecast", 18.0, 0.0, 400.0, "as mm4_rain_48h, 24 h"),
+    "exposure_aifs": Spec("exposure_aifs", "forecast", 18.0, 0.0, 1.0, "the overflow run on the aifs arm"),
+    "exposure_mm4": Spec("exposure_mm4", "forecast", 18.0, 0.0, 1.0, "the overflow run on the mm4 arm"),
 }
 
 CROSS_CHECKS = (
     ("rain_obs_24h", "rain_48h", "24-hour observed rain is more than 48-hour rain plus 50 mm: different places or units"),
     ("om_rain_24h", "om_rain_48h", "24-hour rain is more than 48-hour rain from the same series"),
     ("gfs_rain_24h", "gfs_rain_48h", "24-hour rain is more than 48-hour rain from the same series"),
+    ("aifs_rain_24h", "aifs_rain_48h", "24-hour rain is more than 48-hour rain from the same series"),
+    ("mm4_rain_24h", "mm4_rain_48h", "24-hour rain is more than 48-hour rain from the same series"),
 )
 
 
