@@ -28,6 +28,11 @@ API_STATUSES = ("open", "open_share_alike", "access_terms", "permission_needed",
 # Statuses whose data the commercial profile may serve. access_terms is left out: the free route forbids
 # commercial use, so the field waits for a paid upstream plan or an open replacement.
 COMMERCIAL_OK = ("open", "open_share_alike")
+# Statuses each profile may serve. The free research tier may also serve access_terms data, because its users
+# agree to non-commercial use only, which is what the upstream free plan allows. Neither profile serves a source
+# with no usable licence (permission_needed) or one whose terms forbid reuse (not_redistributable): the public
+# page may show such data under its own terms, but an API hands it to someone else to reuse.
+ALLOWED = {"research": ("open", "open_share_alike", "access_terms"), "commercial": COMMERCIAL_OK}
 
 SOURCES: list[dict] = [
     # --- Environment Agency and other English public bodies ---
@@ -139,19 +144,29 @@ SOURCES: list[dict] = [
      "nations": ["england", "wales", "scotland", "northern_ireland"], "used_for": ["radar shadow (research only)"],
      "licence": "CC BY-SA 4.0", "api_status": "open_share_alike", "attribution": "Met Office radar © Crown copyright",
      "notes": "Not shown; a shadow log only.", "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 9", "in_product": False},
-    {"id": "noaa-gfs", "name": "NOAA GFS 0.25° forecasts (AWS open data)", "publisher": "NOAA",
+    {"id": "noaa-gfs", "name": "NOAA GFS 0.25° forecasts (NOAA Open Data Dissemination, AWS)", "publisher": "NOAA",
      "nations": ["england", "wales", "scotland", "northern_ireland", "ireland"],
-     "used_for": ["planned: issue-time rain for Galileo forecasts"],
-     "licence": "US Government work, no conditions stated", "api_status": "open",
-     "attribution": "NOAA GFS", "notes": "Galileo's issue-time rain test used it (C3 0.403 against 0.330). Not in the "
-                                         "product yet. Licence not re-read here.",
-     "evidence": "galileo docs/ISSUE_TIME_RAIN.md; licence [not checked]", "in_product": False},
-    {"id": "era5-land", "name": "ERA5-Land reanalysis (Copernicus Climate Change Service)", "publisher": "ECMWF for C3S",
+     "used_for": ["candidate: live rain for a commercial forecast (benchmark in docs/GFS-RAIN-BENCHMARK-2026-12.md)"],
+     "licence": "NODD: open to the public and can be used as desired; attribution requested", "api_status": "open",
+     "attribution": "Contains NOAA GFS forecast data",
+     "notes": "NOAA asks for attribution of unaltered data, and that nobody state or imply NOAA's endorsement or call "
+              "modified data original NOAA data. Fetched straight from the AWS bucket: no service terms in between.",
+     "evidence": "checked 16 Dec 2026 (registry.opendata.aws/noaa-gfs-bdp-pds)", "in_product": False},
+    {"id": "ecmwf-open-data", "name": "ECMWF Open Data (IFS and AIFS)", "publisher": "ECMWF",
+     "nations": ["england", "wales", "scotland", "northern_ireland", "ireland"],
+     "used_for": ["candidate: a second open live rain source"],
+     "licence": "CC BY 4.0", "api_status": "open", "attribution": "Contains ECMWF Open Data, CC BY 4.0",
+     "notes": "25 km, with 9 km native resolution from 2026, per ECMWF's page.",
+     "evidence": "checked 16 Dec 2026 (ecmwf.int, service agreements page)", "in_product": False},
+    {"id": "era5-land", "name": "ERA5 and ERA5-Land reanalysis (Copernicus Climate Change Service)", "publisher": "ECMWF for C3S",
      "nations": ["england", "wales", "scotland", "northern_ireland", "ireland"], "used_for": ["model training"],
-     "licence": "Copernicus licence (free, commercial use allowed with the stated credit)", "api_status": "open",
-     "attribution": "Contains modified Copernicus Climate Change Service information 2026",
-     "notes": "Training only; the API never serves ERA5 values.", "evidence": "spots.json credits; licence text not re-read",
-     "in_product": True},
+     "licence": "Licence to Use Copernicus Products: free, any lawful purpose, including distribution and adaptation",
+     "api_status": "open",
+     "attribution": "Contains modified Copernicus Climate Change Service information 2026. Neither the European "
+                    "Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains",
+     "notes": "The licence itself allows commercial use. The training rain SwimSignal holds came through Open-Meteo's free "
+              "archive API, so see the model rights table (MODELS) for what that means for a paid product.",
+     "evidence": "checked 16 Dec 2026 (apps.ecmwf.int/datasets/licences/copernicus, sections 4.2 and 5)", "in_product": True},
     # --- Lakes, places and safety ---
     {"id": "hydrolakes", "name": "HydroLAKES v1.0", "publisher": "Messager et al. 2016",
      "nations": ["england", "wales", "scotland", "northern_ireland", "ireland"], "used_for": ["lake residence times"],
@@ -226,6 +241,56 @@ SOURCES: list[dict] = [
 
 BY_ID = {s["id"]: s for s in SOURCES}
 
+# Rights across a model's whole life: what it was trained on, what it takes live, what it puts out. A paid API sells
+# the output, so a doubt at any stage is a doubt about the sale. `route` is how SwimSignal obtained the data, which
+# can add terms the data's own licence does not have (Open-Meteo's free API is the case that matters).
+MODELS: list[dict] = [
+    {"model": "Spill model (pooled, monotone gradient boosting; src/dipcast/model/spill_model.py)",
+     "training": [
+         {"what": "Spill labels", "sources": ["ea-edm", "company-event-layers"], "route": "EA and company downloads", "clear": True},
+         {"what": "Site covariates (long-term average spills, spill hours, monitor uptime)", "sources": ["ea-edm"],
+          "route": "EA annual returns", "clear": True},
+         {"what": "Hourly rain at each overflow's 0.1° cell", "sources": ["era5-land", "open-meteo"],
+          "route": "Open-Meteo's free archive API, default best_match (ERA5, ERA5-Land, IFS; docs/ERA5-LAND-BULK-RAIN-2026-11.md)",
+          "clear": False,
+          "why": "The data's licences allow commercial use, but it was fetched through a free, non-commercial service. "
+                 "Clean route: the same reanalysis straight from Copernicus (CDS key on the Mac, or the public ARCO ERA5 copy)."},
+     ],
+     "live": [
+         {"what": "Hourly rain forecast and the past 31 days", "sources": ["open-meteo", "met-office-via-open-meteo"],
+          "route": "Open-Meteo free forecast, ensemble and previous-runs APIs", "clear": False,
+          "why": "Non-commercial access; the ensemble and previous runs need the Professional plan. Candidate: NOAA GFS direct."},
+         {"what": "Overflow status now", "sources": ["storm-overflow-hub"], "route": "National Storm Overflow Hub", "clear": True},
+     ],
+     "output": "Each overflow's daily spill chance; SwimSignal's own estimate"},
+    {"model": "Transport to the place (src/dipcast/model/transport.py)",
+     "training": [{"what": "River network, lake residence", "sources": ["os-open-data", "hydrolakes"], "route": "OS and HydroLAKES downloads", "clear": True}],
+     "live": [{"what": "The spill chances above", "sources": [], "route": "internal", "clear": True}],
+     "output": "The exposure index and level at the place"},
+    {"model": "E. coli over 900 cfu/100 ml (src/dipcast/model/ecoli.py)",
+     "training": [
+         {"what": "Sample labels", "sources": ["ea-bathing-water", "ea-water-quality-archive"], "route": "EA downloads", "clear": True},
+         {"what": "Rain (48 h and 24 h to the sample time) and soil moisture at the place", "sources": ["open-meteo"],
+          "route": "Open-Meteo's archived forecasts at lead 0 (scripts/train_ecoli.py) and ECMWF IFS soil moisture from "
+                   "the previous-runs API", "clear": False,
+          "why": "Fetched through the free, non-commercial service; the archived-forecast API needs the Professional plan "
+                 "for commercial use. Clean route: refit on archived GFS (AWS) or ERA5 from Copernicus."},
+     ],
+     "live": [{"what": "Rain and ECMWF IFS soil moisture", "sources": ["open-meteo", "met-office-via-open-meteo"],
+               "route": "Open-Meteo free API", "clear": False, "why": "As the spill model's live rain."}],
+     "output": "The experimental exceedance probability"},
+    {"model": "Water temperature estimate (src/dipcast/model/water_temp.py)",
+     "training": [{"what": "Air temperature", "sources": ["haduk-grid"], "route": "Met Office HadUK-Grid download", "clear": True}],
+     "live": [{"what": "Air temperature forecast", "sources": ["open-meteo"], "route": "Open-Meteo free API", "clear": False,
+               "why": "Non-commercial access. GFS or ECMWF Open Data 2 m temperature would replace it."}],
+     "output": "An estimated water temperature"},
+    {"model": "Scotland trial spill model (src/dipcast/scotland_trial.py)",
+     "training": [{"what": "Spill labels and covariates", "sources": ["scottish-water-events"], "route": "Scottish Water files", "clear": True}],
+     "live": [{"what": "Overflow status now", "sources": ["scottish-water-live"], "route": "Scottish Water API", "clear": False,
+               "why": "Unnamed licence: written permission needed."}],
+     "output": "Trial spill chances in Scotland"},
+]
+
 
 def status(source_id: str) -> str:
     return BY_ID[source_id]["api_status"]
@@ -236,11 +301,16 @@ def commercial_ok(source_ids) -> bool:
     return all(BY_ID[s]["api_status"] in COMMERCIAL_OK for s in source_ids)
 
 
-def blockers(source_ids) -> list[dict]:
-    """The sources that stop a field from being served commercially, with what each needs."""
+def allowed(source_ids, profile: str) -> bool:
+    """True if every source in the list may be passed on under this profile today."""
+    return all(BY_ID[s]["api_status"] in ALLOWED[profile] for s in source_ids)
+
+
+def blockers(source_ids, profile: str = "commercial") -> list[dict]:
+    """The sources that stop a field from being served under this profile, with what each needs."""
     return [{"source": s, "api_status": BY_ID[s]["api_status"], "needs": NEEDS[BY_ID[s]["api_status"]],
              "details": f"/v1/sources#{s}"}
-            for s in source_ids if BY_ID[s]["api_status"] not in COMMERCIAL_OK]
+            for s in source_ids if BY_ID[s]["api_status"] not in ALLOWED[profile]]
 
 
 NEEDS = {

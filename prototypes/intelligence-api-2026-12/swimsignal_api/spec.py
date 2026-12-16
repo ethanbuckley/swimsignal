@@ -64,8 +64,11 @@ SCHEMAS = {
         "prototype": {"type": "string"},
     }, desc="Every response's provenance: which sources, under which licences, with the credit lines to show."),
     "Problem": obj({"type": {"type": "string"}, "title": {"type": "string"}, "status": {"type": "integer"},
-                    "detail": {"type": "string"}, "instance": {"type": "string"}},
-                   desc="RFC 9457 problem details."),
+                    "detail": {"type": "string"}, "instance": {"type": "string"},
+                    "violated-policies": {"type": "array", "items": {"type": "string"}}},
+                   required=("type", "title", "status", "detail", "instance"),
+                   desc="RFC 9457 problem details. A 429 uses the quota-exceeded type and names the violated "
+                        "policies (draft-ietf-httpapi-ratelimit-headers)."),
     "Location": obj({"lat": {"type": "number"}, "lon": {"type": "number"}}),
     "Place": obj({
         "id": {"type": "string"}, "name": {"type": "string"},
@@ -209,8 +212,23 @@ SCHEMAS = {
                                                   "not_redistributable"]},
         "attribution": {"type": "string"}, "notes": {"type": "string"}, "evidence": {"type": "string"},
         "in_product": {"type": "boolean"}}),
+    "ModelInput": obj({"what": {"type": "string"}, "source_ids": {"type": "array", "items": {"type": "string"}},
+                       "route": {"type": "string"}, "clear": {"type": "boolean"}, "why": {"type": "string"}},
+                      required=("what", "source_ids", "route", "clear"),
+                      desc="One input of a model. clear is false if the data, or the route SwimSignal took to get it, "
+                           "does not yet allow the model's output to be sold."),
+    "ModelRights": obj({"model": {"type": "string"},
+                        "training": {"type": "array", "items": ref("ModelInput")},
+                        "live": {"type": "array", "items": ref("ModelInput")},
+                        "output": {"type": "string"}}),
     "SourceList": obj({"statuses": {"type": "object", "additionalProperties": {"type": "string"}},
-                       "sources": {"type": "array", "items": ref("Source")}}),
+                       "sources": {"type": "array", "items": ref("Source")},
+                       "research_terms": {"type": "object", "description": "The free research key's permitted "
+                                          "uses (a draft, offered to no one yet)."},
+                       "profiles": {"type": "object", "description": "The api_status values each profile may serve.",
+                                    "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+                       "models": {"type": "array", "items": ref("ModelRights"),
+                                  "description": "Rights across each model's training data, live inputs and output."}}),
     "Status": obj({"generated_at": TIME, "age_hours": NUM, "build": {"type": "object"},
                    "overflow_feeds": {"type": "object"}, "update_cadence": {"type": "string"}}),
     "PointResult": obj({"query": obj({"lat": {"type": "number"}, "lon": {"type": "number"}, "radius_km": {"type": "number"}}),
@@ -226,29 +244,38 @@ def envelope(name):
 
 P_PLACE = {"name": "place_id", "in": "path", "required": True, "schema": {"type": "string"},
            "example": "thames-henley"}
-P_PROFILE = {"name": "X-Demo-Profile", "in": "header", "required": False,
-             "schema": {"type": "string", "enum": ["research", "commercial"], "default": "research"},
-             "description": "Prototype only. A real service takes the profile from the API key."}
 P_BBOX = {"name": "bbox", "in": "query", "schema": {"type": "string"}, "example": "-2.5,51.0,-0.5,52.0",
           "description": "min_lon,min_lat,max_lon,max_lat (WGS84)."}
 P_CURSOR = {"name": "cursor", "in": "query", "schema": {"type": "string"},
             "description": "Opaque; take it from meta.links.next."}
 
 
+RL_HEADERS = {
+    "RateLimit-Policy": {"schema": {"type": "string"}, "example": '"minute";q=60;w=60, "day";q=1000;w=86400',
+                         "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."},
+    "RateLimit": {"schema": {"type": "string"}, "example": '"minute";a=59;w=42, "day";a=998;w=50342',
+                  "description": "Requests left in each window and seconds until it resets."},
+}
+
+
 def op(op_id, summary, schema, params=(), desc="", tag="Places", status="current", ctype="application/json",
-       example=None):
+       example=None, keyless=False):
     content = {"schema": envelope(schema)}
     if example:
         content["examples"] = {"fixture": {"externalValue": f"examples/{example}.json"}}
-    return {"get": {
+    o = {
         "operationId": op_id, "summary": summary, "description": desc, "tags": [tag],
         "x-capability-status": status,
-        "parameters": [P_PROFILE, *params],
+        "parameters": list(params),
         "responses": {
-            "200": {"description": "OK", "content": {ctype: content}},
+            "200": {"description": "OK", "content": {ctype: content}, "headers": RL_HEADERS},
             "400": {"$ref": "#/components/responses/BadRequest"},
+            "401": {"$ref": "#/components/responses/Unauthorized"},
             "404": {"$ref": "#/components/responses/NotFound"},
-            "429": {"$ref": "#/components/responses/TooManyRequests"}}}}
+            "429": {"$ref": "#/components/responses/TooManyRequests"}}}
+    if keyless:
+        o["security"] = [{}, {"apiKey": []}]
+    return {"get": o}
 
 
 def build() -> dict:
@@ -305,11 +332,11 @@ def build() -> dict:
                                            "FeatureCollection", [P_BBOX], tag="Map layers",
                                            ctype="application/geo+json", example="layer-overflows"),
         "/v1/coverage": op("getCoverage", "What the API covers, by nation, and what is current, trial or planned",
-                           "Coverage", tag="Service", example="coverage"),
+                           "Coverage", tag="Service", example="coverage", keyless=True),
         "/v1/sources": op("listSources", "Every upstream source, its licence and whether a paid API may pass it on",
-                          "SourceList", tag="Service", example="sources"),
+                          "SourceList", tag="Service", example="sources", keyless=True),
         "/v1/status": op("getStatus", "Data freshness and the state of each upstream feed", "Status", tag="Service",
-                         example="status"),
+                         example="status", keyless=True),
     }
     problem = {"application/problem+json": {"schema": ref("Problem")}}
     return {
@@ -332,12 +359,16 @@ def build() -> dict:
         "paths": paths,
         "components": {
             "securitySchemes": {"apiKey": {"type": "apiKey", "in": "header", "name": "X-API-Key",
-                                           "description": "Planned. The prototype ignores it."}},
+                                           "description": "Sets the profile and the plan's rate limits. The research "
+                                                          "key is free for the permitted uses in /v1/sources "
+                                                          "(research_terms); the demo keys are in the README."}},
             "responses": {
                 "BadRequest": {"description": "A parameter is missing or invalid", "content": problem},
                 "NotFound": {"description": "No such place or route", "content": problem},
-                "TooManyRequests": {"description": "Planned: over the plan's rate", "content": problem,
-                                    "headers": {"Retry-After": {"schema": {"type": "integer"}}}},
+                "Unauthorized": {"description": "No key on a data route, or an unknown key", "content": problem,
+                                 "headers": {"WWW-Authenticate": {"schema": {"type": "string"}}}},
+                "TooManyRequests": {"description": "Over the plan's minute or day quota", "content": problem,
+                                    "headers": {"Retry-After": {"schema": {"type": "integer"}}, **RL_HEADERS}},
             },
             "schemas": SCHEMAS,
         },

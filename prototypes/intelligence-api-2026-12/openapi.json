@@ -47,20 +47,6 @@
         "x-capability-status": "current",
         "parameters": [
           {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          },
-          {
             "name": "q",
             "in": "query",
             "schema": {
@@ -168,10 +154,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -192,20 +197,6 @@
         ],
         "x-capability-status": "current",
         "parameters": [
-          {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          },
           {
             "name": "place_id",
             "in": "path",
@@ -243,10 +234,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -267,20 +277,6 @@
         ],
         "x-capability-status": "current",
         "parameters": [
-          {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          },
           {
             "name": "place_id",
             "in": "path",
@@ -318,10 +314,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -342,20 +357,6 @@
         ],
         "x-capability-status": "current",
         "parameters": [
-          {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          },
           {
             "name": "place_id",
             "in": "path",
@@ -403,10 +404,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -427,20 +447,6 @@
         ],
         "x-capability-status": "current",
         "parameters": [
-          {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          },
           {
             "name": "place_id",
             "in": "path",
@@ -512,10 +518,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -536,20 +561,6 @@
         ],
         "x-capability-status": "current",
         "parameters": [
-          {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          },
           {
             "name": "place_id",
             "in": "path",
@@ -587,10 +598,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -611,20 +641,6 @@
         ],
         "x-capability-status": "current",
         "parameters": [
-          {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          },
           {
             "name": "place_id",
             "in": "path",
@@ -662,10 +678,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -686,20 +721,6 @@
         ],
         "x-capability-status": "planned",
         "parameters": [
-          {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          },
           {
             "name": "lat",
             "in": "query",
@@ -752,10 +773,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -776,20 +816,6 @@
         ],
         "x-capability-status": "current",
         "parameters": [
-          {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          },
           {
             "name": "bbox",
             "in": "query",
@@ -836,10 +862,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -860,20 +905,6 @@
         ],
         "x-capability-status": "current",
         "parameters": [
-          {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          },
           {
             "name": "bbox",
             "in": "query",
@@ -911,10 +942,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -934,22 +984,7 @@
           "Service"
         ],
         "x-capability-status": "current",
-        "parameters": [
-          {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          }
-        ],
+        "parameters": [],
         "responses": {
           "200": {
             "description": "OK",
@@ -977,10 +1012,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -988,7 +1042,13 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
-        }
+        },
+        "security": [
+          {},
+          {
+            "apiKey": []
+          }
+        ]
       }
     },
     "/v1/sources": {
@@ -1000,22 +1060,7 @@
           "Service"
         ],
         "x-capability-status": "current",
-        "parameters": [
-          {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          }
-        ],
+        "parameters": [],
         "responses": {
           "200": {
             "description": "OK",
@@ -1043,10 +1088,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -1054,7 +1118,13 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
-        }
+        },
+        "security": [
+          {},
+          {
+            "apiKey": []
+          }
+        ]
       }
     },
     "/v1/status": {
@@ -1066,22 +1136,7 @@
           "Service"
         ],
         "x-capability-status": "current",
-        "parameters": [
-          {
-            "name": "X-Demo-Profile",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "research",
-                "commercial"
-              ],
-              "default": "research"
-            },
-            "description": "Prototype only. A real service takes the profile from the API key."
-          }
-        ],
+        "parameters": [],
         "responses": {
           "200": {
             "description": "OK",
@@ -1109,10 +1164,29 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
             }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -1120,7 +1194,13 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
-        }
+        },
+        "security": [
+          {},
+          {
+            "apiKey": []
+          }
+        ]
       }
     }
   },
@@ -1130,7 +1210,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-API-Key",
-        "description": "Planned. The prototype ignores it."
+        "description": "Sets the profile and the plan's rate limits. The research key is free for the permitted uses in /v1/sources (research_terms); the demo keys are in the README."
       }
     },
     "responses": {
@@ -1154,8 +1234,25 @@
           }
         }
       },
+      "Unauthorized": {
+        "description": "No key on a data route, or an unknown key",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "TooManyRequests": {
-        "description": "Planned: over the plan's rate",
+        "description": "Over the plan's minute or day quota",
         "content": {
           "application/problem+json": {
             "schema": {
@@ -1168,6 +1265,20 @@
             "schema": {
               "type": "integer"
             }
+          },
+          "RateLimit-Policy": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+            "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+          },
+          "RateLimit": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+            "description": "Requests left in each window and seconds until it resets."
           }
         }
       }
@@ -1362,6 +1473,12 @@
           },
           "instance": {
             "type": "string"
+          },
+          "violated-policies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -1372,7 +1489,7 @@
           "instance"
         ],
         "additionalProperties": false,
-        "description": "RFC 9457 problem details."
+        "description": "RFC 9457 problem details. A 429 uses the quota-exceeded type and names the violated policies (draft-ietf-httpapi-ratelimit-headers)."
       },
       "Location": {
         "type": "object",
@@ -3338,6 +3455,67 @@
         ],
         "additionalProperties": false
       },
+      "ModelInput": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string"
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "route": {
+            "type": "string"
+          },
+          "clear": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "source_ids",
+          "route",
+          "clear"
+        ],
+        "additionalProperties": false,
+        "description": "One input of a model. clear is false if the data, or the route SwimSignal took to get it, does not yet allow the model's output to be sold."
+      },
+      "ModelRights": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "training": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelInput"
+            }
+          },
+          "live": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelInput"
+            }
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "training",
+          "live",
+          "output"
+        ],
+        "additionalProperties": false
+      },
       "SourceList": {
         "type": "object",
         "properties": {
@@ -3352,11 +3530,35 @@
             "items": {
               "$ref": "#/components/schemas/Source"
             }
+          },
+          "research_terms": {
+            "type": "object",
+            "description": "The free research key's permitted uses (a draft, offered to no one yet)."
+          },
+          "profiles": {
+            "type": "object",
+            "description": "The api_status values each profile may serve.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelRights"
+            },
+            "description": "Rights across each model's training data, live inputs and output."
           }
         },
         "required": [
           "statuses",
-          "sources"
+          "sources",
+          "research_terms",
+          "profiles",
+          "models"
         ],
         "additionalProperties": false
       },

@@ -136,14 +136,16 @@ async function main() {
         }
         if (req) {
           const url = req.path + (req.query ? `?${req.query}` : "");
-          box.append(el("p", { class: "meta" }, el("code", { text: `curl -s ${req.profile === "commercial" ? '-H "X-Demo-Profile: commercial" ' : ""}http://127.0.0.1:8813${url}` })));
+          const key = DEMO_KEYS[req.profile];
+          box.append(el("p", { class: "meta" }, el("code", { text: `curl -s -H "X-API-Key: ${key}" http://127.0.0.1:8813${url}` })));
           const btn = el("button", { class: "try", type: "button", text: "Ask the local API" });
           const out = el("pre", { hidden: "" }, el("code"));
           btn.addEventListener("click", async () => {
             out.hidden = false;
             try {
-              const r = await fetch(url, { headers: { "X-Demo-Profile": req.profile } });
-              out.firstChild.textContent = `${r.status}\n` + JSON.stringify(await r.json(), null, 2);
+              const r = await fetch(url, { headers: { "X-API-Key": key } });
+              const rl = r.headers.get("RateLimit");
+              out.firstChild.textContent = `${r.status}${rl ? `  RateLimit: ${rl}` : ""}\n` + JSON.stringify(await r.json(), null, 2);
             } catch (e) { out.firstChild.textContent = `The local API did not answer: ${e.message}`; }
           });
           box.append(btn, out);
@@ -153,6 +155,9 @@ async function main() {
     }
   }
 }
+
+// Made-up keys for this local prototype (fixtures/demo-keys.json); they open nothing anywhere else.
+const DEMO_KEYS = { research: "ss_demo_research_0001", commercial: "ss_demo_organisation_0001" };
 
 main().catch((e) => {
   document.getElementById("endpoints").textContent = `Could not load the specification: ${e.message}`;

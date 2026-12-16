@@ -36,11 +36,15 @@ EXAMPLES = [
 ]
 
 
+# The made-up local keys (fixtures/demo-keys.json); they open nothing outside this prototype.
+DEMO_KEYS = {"research": "ss_demo_research_0001", "commercial": "ss_demo_organisation_0001"}
+
+
 def render():
     app = App(adapter.Store(DEFAULT_DATA, DEFAULT_HISTORY))
     out = {}
     for name, spec_path, path, query, profile in EXAMPLES:
-        status, ctype, body = app.handle("GET", path, query, {"X-Demo-Profile": profile})
+        status, ctype, body = app.handle("GET", path, query, {"X-API-Key": DEMO_KEYS[profile]})
         assert status == 200, (name, body)
         out[name] = (spec_path, ctype, body)
     return out

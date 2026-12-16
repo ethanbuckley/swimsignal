@@ -5,10 +5,11 @@ Every JSON answer has the same envelope:
     {"data": ..., "meta": {api_version, profile, generated_at, clock, sources, attribution, modified,
                            disclaimer, withheld, links}}
 
-Profiles. `research` (the default) serves everything the public site shows, for non-commercial use, as the
-upstream terms allow. `commercial` serves only parts whose every source may be passed on through a paid API
+Profiles. `research` (the default) serves, for non-commercial use, every part whose sources are open
+or open only for non-commercial use (sources.ALLOWED); it withholds parts made from a source with no usable
+licence or whose terms forbid reuse, even where the public page shows them. `commercial` serves only parts whose every source may be passed on through a paid API
 (sources.COMMERCIAL_OK); any other part is replaced by {"withheld": true, ...} naming what blocks it. In the
-prototype the profile comes from the X-Demo-Profile header. A real service would take it from the API key.
+prototype the key in X-API-Key sets the profile and the plan's rate limits (access.py).
 
 Errors are RFC 9457 problem details (application/problem+json).
 """
@@ -19,13 +20,15 @@ import json
 from datetime import datetime, timezone
 from urllib.parse import parse_qs
 
-from . import adapter, sources as src
+from . import access, adapter, sources as src
 
 DISCLAIMER = ("A forecast, not a water test. SwimSignal estimates sewage pollution risk from overflow, rain and river "
               "data; it is a planning aid, not a safety certificate, and never says water is safe or clean.")
 MODIFIED = ("Combined, filtered and modelled by SwimSignal. The forecasts, levels and scores are SwimSignal's own "
             "estimates, not the data providers'. None of the providers endorses SwimSignal.")
 PROFILES = ("research", "commercial")
+REASONS = {"research": "A source of this part has no licence that lets SwimSignal pass it on yet.",
+           "commercial": "A source of this part may not be passed on through a paid API yet."}
 MAX_LIMIT = 200
 
 
@@ -33,6 +36,12 @@ class Problem(Exception):
     def __init__(self, status: int, title: str, detail: str, **extra):
         super().__init__(detail)
         self.status, self.title, self.detail, self.extra = status, title, detail, extra
+
+
+class _Throttled(Exception):
+    def __init__(self, headers: dict, violated: list):
+        super().__init__("quota exceeded")
+        self.headers, self.violated = headers, violated
 
 
 def _one(q: dict, key: str, default=None):
@@ -93,27 +102,29 @@ def _near(q):
 
 
 def _gate(obj, profile: str, seen: set, withheld: list, path: str = ""):
-    """Collect every part's sources, and under the commercial profile replace a part whose sources may not be
-    passed on. Returns the (possibly changed) object."""
+    """Collect every part's sources, and replace a part whose sources this profile may not pass on. Returns the (possibly changed) object."""
     if isinstance(obj, list):
         return [_gate(x, profile, seen, withheld, f"{path}[{i}]") for i, x in enumerate(obj)]
     if not isinstance(obj, dict):
         return obj
     ids = obj.get("sources")
     if isinstance(ids, list) and ids and all(isinstance(x, str) for x in ids):
-        if profile == "commercial" and not src.commercial_ok(ids):
-            blk = src.blockers(ids)
+        if not src.allowed(ids, profile):
+            blk = src.blockers(ids, profile)
             withheld.append({"path": path or "/", "blocked_by": sorted({b["source"] for b in blk})})
-            return {"withheld": True, "reason": "A source of this part may not be passed on through a paid API yet.",
-                    "blockers": blk}
+            return {"withheld": True, "reason": REASONS[profile], "blockers": blk}
         seen.update(ids)
     return {k: (v if k == "sources" else _gate(v, profile, seen, withheld, f"{path}/{k}")) for k, v in obj.items()}
 
 
 class App:
-    def __init__(self, store: adapter.Store, clock: str = "snapshot"):
+    def __init__(self, store: adapter.Store, clock: str = "snapshot", keys: access.KeyStore | None = None,
+                 limiter: access.Limiter | None = None):
+        """keys defaults to the demo key file. limiter None means no rate limit (tests and example files)."""
         self.store = store
         self.clock_mode = clock
+        self.keys = keys or access.KeyStore()
+        self.limiter = limiter
 
     def clock(self) -> datetime:
         if self.clock_mode == "wall":
@@ -143,24 +154,54 @@ class App:
         }}
 
     # --- routing ---
-    def handle(self, method: str, path: str, query: str = "", headers: dict | None = None):
+    def handle(self, method: str, path: str, query: str = "", headers: dict | None = None, client: str = "local"):
         """Returns (status, content_type, body_dict)."""
+        return self.respond(method, path, query, headers, client)[:3]
+
+    def respond(self, method: str, path: str, query: str = "", headers: dict | None = None, client: str = "local"):
+        """Returns (status, content_type, body_dict, extra_headers)."""
         headers = {k.lower(): v for k, v in (headers or {}).items()}
+        extra: dict = {}
         try:
             if method not in ("GET", "HEAD"):
                 raise Problem(405, "Method not allowed", "The API is read-only: GET only.")
-            profile = headers.get("x-demo-profile", "research")
-            if profile not in PROFILES:
-                raise Problem(400, "Unknown profile", f"X-Demo-Profile is one of {', '.join(PROFILES)}")
-            q = parse_qs(query, keep_blank_values=False)
             parts = [p for p in path.split("/") if p]
             if not parts or parts[0] != "v1":
                 raise Problem(404, "Not found", "Routes start with /v1/. See /openapi.json.")
-            return self._route(parts[1:], q, profile)
+            try:
+                profile, extra = self._admit(parts[1:], headers.get("x-api-key"), client)
+            except _Throttled as t:
+                extra = t.headers
+                raise Problem(429, "Quota exceeded", f"Over this plan's {' and '.join(t.violated)} limit. "
+                              "Wait for the time in Retry-After.",
+                              type="https://iana.org/assignments/http-problem-types#quota-exceeded",
+                              **{"violated-policies": t.violated}) from None
+            q = parse_qs(query, keep_blank_values=False)
+            return (*self._route(parts[1:], q, profile), extra)
         except Problem as p:
-            body = {"type": f"https://swimsignal.example/problems/{p.title.lower().replace(' ', '-')}",
+            body = {"type": p.extra.pop("type", None) or
+                    f"https://swimsignal.example/problems/{p.title.lower().replace(' ', '-')}",
                     "title": p.title, "status": p.status, "detail": p.detail, "instance": path, **p.extra}
-            return p.status, "application/problem+json", body
+            if p.status == 401:
+                extra["WWW-Authenticate"] = 'ApiKey header="X-API-Key"'
+            return p.status, "application/problem+json", body, extra
+
+    def _admit(self, parts, key, client):
+        """Check the key and the plan's limits. Returns (profile, headers to add)."""
+        found = self.keys.lookup(key)
+        if key and found is None:
+            raise Problem(401, "Unknown key", "The X-API-Key is not recognised.")
+        if found is None and tuple(parts) not in access.OPEN_ROUTES:
+            raise Problem(401, "Key required",
+                          "Data routes need an X-API-Key. The free research key is for the permitted uses in "
+                          "/v1/sources (terms); /v1/status, /v1/coverage and /v1/sources answer without one.")
+        plan = found.plan if found else access.PLANS["anonymous"]
+        if self.limiter is None:
+            return plan.profile, {}
+        ok, hdrs, violated = self.limiter.check(f"key:{found.id}" if found else f"ip:{client}", plan)
+        if not ok:
+            raise _Throttled(hdrs, violated)
+        return plan.profile, hdrs
 
     def _place(self, pid):
         if pid not in self.store.spots:
@@ -259,7 +300,14 @@ class App:
                 "access_terms": "The data is open but the free route we use forbids commercial use.",
                 "permission_needed": "No usable licence yet; ask the publisher in writing first.",
                 "not_redistributable": "Terms forbid reuse, display or republishing without permission."},
-                "sources": src.SOURCES}
+                "sources": src.SOURCES,
+                "research_terms": access.RESEARCH_TERMS,
+                "profiles": {k: list(v) for k, v in src.ALLOWED.items()},
+                # source_ids, not sources: this is a record about the data, not a part made from it, so the gate
+                # must not withhold it or add its sources to the attribution.
+                "models": [{**m, **{stage: [{("source_ids" if k == "sources" else k): v for k, v in i.items()}
+                                            for i in m[stage]] for stage in ("training", "live")}}
+                           for m in src.MODELS]}
             return 200, "application/json", self.envelope(data, profile)
         if parts == ["status"]:
             return 200, "application/json", self.envelope(st.status(clock), profile)

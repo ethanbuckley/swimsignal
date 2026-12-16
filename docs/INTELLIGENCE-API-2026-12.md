@@ -7,7 +7,13 @@ contacted and nothing was bought.
 
 The prototype is in [`prototypes/intelligence-api-2026-12/`](../prototypes/intelligence-api-2026-12/README.md):
 an OpenAPI 3.1 specification, 14 example answers, a local server, a developer documentation page, the licence
-register as code, and 23 tests (`tests/test_intelligence_api.py`).
+register as code, keys with rate limits, and 28 tests (`tests/test_intelligence_api.py`).
+
+**Revised 16 December, after review.** The review asked for direct NOAA GFS as the £0 candidate for a paid route, a
+rate-limited free research tier for permitted uses only, and a rights check across training, live inputs and
+redistribution with unlicensed fields kept blocked. Changes: section 4a (rights across each model's life),
+both profiles now withhold unlicensed parts, section 7a (the research tier, built in the prototype), and the GFS
+benchmark plan in [GFS-RAIN-BENCHMARK-2026-12](GFS-RAIN-BENCHMARK-2026-12.md). Production is unchanged.
 
 Marks: **[checked]** I read the publisher's own page on 16 Dec 2026. **[search]** taken from search results,
 page not opened. **[repo]** taken from the cited repo record and not re-read. **[inferred]** my reasoning.
@@ -26,11 +32,13 @@ page not opened. **[repo]** taken from the cited repo record and not re-read. **
   lifeguard list cannot be sub-licensed. River levels, overflow statuses in England, samples, classifications and
   map layers could be passed on today with attribution.
 - **The prototype enforces this in code.** Each part of each answer lists its sources. A `commercial` profile
-  withholds any part with a blocked source and says why; the `research` profile serves everything for
-  non-commercial use. So the audit is not a document that drifts from the product: it is the register the API runs on.
-- **Recommended path, at £0 until a customer commits in writing:** keep it local now; then a free, keyless,
-  non-commercial research tier as static JSON from the existing build; then a keyed commercial tier on a Cloudflare
-  Worker, as `ask/` and `push/` already are, once the gates in section 8 are met.
+  withholds any part with a source not open for commercial use and says why. The `research` profile serves
+  non-commercial data too, but, like the paid profile, withholds any part whose source has no usable licence
+  (Scottish Water live, RNLI) even where the public page shows it. So the audit is not a document that drifts from the product: it is the register the API runs on.
+- **Recommended path, at £0 until a customer commits in writing:** keep it local now; then a free research tier
+  with keys, terms and rate limits on a Cloudflare Worker's free plan (section 7a); then a commercial tier on the
+  same Worker once the gates in section 8 are met. The £0 candidate for the paid rain route is NOAA GFS taken
+  directly from its open bucket, benchmarked and refitted beside production without switching it.
 - **Price hypotheses** (section 7): free non-commercial; about £49 a month for one organisation's places; about
   £199 a month for a portfolio with history and webhooks; annual licences for councils and research. Fixed costs
   before the first sale are roughly £100 to £135 a month. Three small customers cover them. These are not evidence:
@@ -86,11 +94,11 @@ What this suggests [inferred]:
 ## 4. Licence audit
 
 The full register is [`swimsignal_api/sources.py`](../prototypes/intelligence-api-2026-12/swimsignal_api/sources.py),
-32 sources, served at `/v1/sources` and drawn as a table on the documentation page. Each has one of five statuses:
+33 sources, served at `/v1/sources` and drawn as a table on the documentation page. Each has one of five statuses:
 
 | Status | Meaning | Sources |
 |---|---|---|
-| `open` | Commercial reuse allowed with attribution | EA flood-monitoring, EA bathing water, EA Water Quality Archive, EA EDM, OS Open Rivers and Open Names, HadUK-Grid, Storm Overflow Hub (nine English companies, CC BY 4.0), company event layers, Scottish Water event files, ERA5-Land, HydroLAKES, Cefas WaveNet, NRW, SEPA bathing list, SEPA levels, DAERA and NIEA, EPA Ireland, OPW, NOAA GFS, Sentinel-2 |
+| `open` | Commercial reuse allowed with attribution | EA flood-monitoring, EA bathing water, EA Water Quality Archive, EA EDM, OS Open Rivers and Open Names, HadUK-Grid, Storm Overflow Hub (nine English companies, CC BY 4.0), company event layers, Scottish Water event files, ERA5 and ERA5-Land (Copernicus licence **[checked]**), HydroLAKES, Cefas WaveNet, NRW, SEPA bathing list, SEPA levels, DAERA and NIEA, EPA Ireland, OPW, NOAA GFS (NODD **[checked]**), ECMWF open data (CC BY 4.0 **[checked]**), Sentinel-2 |
 | `open_share_alike` | As open, but adapted material or a derived database keeps the licence | OpenStreetMap (ODbL), Met Office rain via Open-Meteo (CC BY-SA 4.0), Met Office radar |
 | `access_terms` | The data is open but the free route forbids commercial use | Open-Meteo |
 | `permission_needed` | No usable licence yet | Scottish Water live API, Thames Water alert history, RNLI lifeguards (not sub-licensable) |
@@ -100,17 +108,52 @@ What each blocker stops, and what clears it:
 
 | Blocker | What a paid API loses | What clears it | Who |
 |---|---|---|---|
-| Open-Meteo free terms | Every pollution forecast, the E. coli probability, rain, weather, water temperature | (a) Open-Meteo Professional, or (b) refit the spill and E. coli models on an open rain route (GFS; ECMWF open data is another, its licence not checked here) and pass a frozen-model backtest | (a) Ethan pays; (b) Claude, as research |
+| Open-Meteo free terms | Every pollution forecast, the E. coli probability, rain, weather, water temperature | (a) Open-Meteo Professional, or (b) refit the spill and E. coli models on an open rain route (NOAA GFS; ECMWF open data, CC BY 4.0, is a second) and pass a frozen-model backtest | (a) Ethan pays; (b) Claude, as research |
 | Scottish Water's unnamed licence | Scottish live statuses and the Scotland trial forecasts | A written licence. Already first on Ethan's list of outside requests | Ethan |
 | Met Office CC BY-SA | Nothing on the README's reading: forecasts computed from the rain are not Adapted Material. Raw rain figures stay CC BY-SA and are labelled | A solicitor confirms the reading, or the rain comes from a CC BY model | Ethan |
 | OpenStreetMap ODbL | Nothing, if OSM places stay in their own layer and a bulk export of them is offered under the ODbL | Keep the separation `LICENSE-DATA.md` already keeps | Claude |
 | RNLI not sub-licensable | Lifeguard units | Link to the RNLI's own open dataset instead of serving it | Claude |
 | Companies' "unvalidated telemetry" caveat | Nothing, but customers must be told | Say it in the terms and the docs | Claude |
 
+Which statuses each profile may serve (`sources.ALLOWED`):
+
+| Profile | Serves | Withholds |
+|---|---|---|
+| `research` (free key, permitted uses only) | `open`, `open_share_alike`, `access_terms` | `permission_needed`, `not_redistributable` |
+| `commercial` (paid plans) | `open`, `open_share_alike` | also `access_terms` |
+
+The research profile may carry `access_terms` data because Open-Meteo's free plan allows non-commercial use and the
+research terms (section 7a) allow only that. It may not carry data with no usable licence: the public page shows
+Scottish Water's live statuses under its own terms, but an API hands the data to someone else to reuse.
+
+### 4a. Rights across each model's life
+
+A paid API sells model output, so the question is not only "may we pass this field on?" but also "were the model's
+training data and live inputs obtained on terms that allow selling what it makes?". The register now records this
+per model (`sources.MODELS`, served in `/v1/sources` as `models`). The data's own licence and the route used to
+get it are separate: ERA5 is open under the Copernicus licence, but SwimSignal fetched it through Open-Meteo's
+free, non-commercial API.
+
+| Model | Training | Live inputs | Clear for sale? |
+|---|---|---|---|
+| Spill model | Labels (EA EDM, company layers): clear. Hourly rain: ERA5/ERA5-Land, open, but fetched via Open-Meteo's free archive API **[repo: docs/ERA5-LAND-BULK-RAIN-2026-11.md]**: not clear | Rain forecast and past 31 days from Open-Meteo free (UK ensemble, previous runs): not clear. Overflow status (Hub): clear | No, on both stages |
+| Transport | OS Open Rivers, HydroLAKES: clear | The spill chances | Follows the spill model |
+| E. coli probability | Labels (EA): clear. Rain: Open-Meteo's archived forecasts at lead 0, and ECMWF IFS soil moisture from the previous-runs API (`scripts/train_ecoli.py`): not clear | Open-Meteo free: not clear | No |
+| Water temperature | HadUK-Grid calibration: clear | Open-Meteo air temperature: not clear | No |
+| Scotland trial | Scottish Water event files: clear | Scottish Water live API, unnamed licence: not clear | No |
+
+What clears them, at £0: re-fetch the training rain from the open sources themselves (ERA5 from Copernicus, or
+archived GFS from NOAA's bucket, which Galileo already holds for 914 dates), refit, and take live rain from GFS
+directly. Until then no model output is clear for sale, whatever the field-level gate says, because the gate looks
+at live inputs only. The commercial profile already withholds every forecast for that reason, so nothing leaks
+today, but the gate alone would not catch a model trained on non-commercial data and run on open live inputs: the
+`models` table is the check for that case [inferred].
+
 Three readings to put to a solicitor before any sale (not legal advice):
 
-1. Whether a model trained on a source's data (ERA5-Land, EA samples, company event layers) carries that licence's
-   conditions into forecasts sold from it. All the training sources are open, so the risk is low [inferred].
+1. Whether a model trained on data obtained under non-commercial access terms (Open-Meteo's free archive) can
+   produce output that is sold, when the underlying data's own licence (CC BY 4.0, Copernicus) allows it. The
+   cautious reading, used here, is no: refit on data obtained from the open source itself [inferred].
 2. Whether serving one OpenStreetMap place's name and position in a response is a "produced work" (credit only) and
    a bulk layer a "derived database" (share-alike), as section 4 assumes.
 3. Whether the Met Office share-alike reading in the README holds for a paid data product.
@@ -159,7 +202,9 @@ Design choices, each with its reason:
 - **Versioning.** The major version is in the path. Fields may be added within v1; none removed or changed in
   meaning. `model_version` names the models behind each forecast, so a model change is visible without an API change.
 - **Errors** are RFC 9457 problem details. The API is read-only.
-- **Keys** are described (`X-API-Key`) but not built. The prototype takes the profile from an `X-Demo-Profile` header.
+- **Keys** (`X-API-Key`) set the profile and the plan's rate limits (section 7a). Data routes need one; `/v1/status`,
+  `/v1/coverage` and `/v1/sources` answer without, at a lower rate, so anyone can read the coverage and licences
+  before asking for a key.
 
 ## 6. Current, trial, experimental, planned, research
 
@@ -190,7 +235,7 @@ API never serves a research model that swimmers are not told.
 
 | Tier | For | Includes | Price to test |
 |---|---|---|---|
-| Research | Researchers, campaigners, hobby apps | Keyless, research profile, 1,000 calls a day, non-commercial only (matches the upstream terms) | Free |
+| Research | Researchers, campaigners, hobby apps | Free key, research profile, 60 calls a minute and 1,000 a day, permitted uses only (section 7a) | Free |
 | Organisation | An activity centre, club or event | Commercial profile, up to 25 places, 50,000 calls a month, issued history 90 days | £49 a month |
 | Portfolio | Operators of many sites, outdoor platforms | Commercial profile, all places, 1M calls a month, full history, layers, webhooks (planned) | £199 a month |
 | Licence | Councils, agencies, universities | Annual data licence, bulk export, named support | By quote, as Fathom sells |
@@ -212,6 +257,27 @@ Fixed costs before the first commercial call, from figures already in the repo:
 So three organisation customers, or one portfolio customer, cover the running costs. A company, a solicitor's
 review of the terms and the check of Ethan's employment contract are one-off steps with costs I cannot estimate.
 
+### 7a. The free research tier (built in the prototype, not offered)
+
+Why a key for a free tier: the key is where the user agrees to the permitted uses, and it is what the rate limit
+counts. Without one, a free tier is a public bulk feed, and Open-Meteo's free terms allow non-commercial use only.
+
+- **Permitted:** non-commercial research and teaching; public-interest journalism; charity, club and community
+  information given free; personal non-commercial apps. **Not permitted:** resale, sublicensing or bulk
+  redistribution; any product that is sold or carries advertising; safety-critical decisions; implying endorsement;
+  removing the attribution or disclaimer. The draft is served in `/v1/sources` as `research_terms`. It needs the
+  solicitor's reading (README "Before taking money") before anyone is offered it.
+- **Limits:** 60 requests a minute and 1,000 a UTC day per key. Keyless service routes: 10 a minute, 200 a day per
+  client address. Fixed windows, so a Worker can keep them in KV or D1 counters. A 1,000-a-day key costs at most
+  1,000 Worker requests against the free plan's shared 100,000 a day **[checked: limits]**, so about 50 active
+  research keys would fit beside the existing Workers [inferred: assumes the existing Workers use under half].
+- **Answers:** `RateLimit-Policy` and `RateLimit` header fields as the IETF httpapi editor's draft defines them
+  (read on GitHub 16 Dec; a draft, so the syntax may change); 429 with `Retry-After` and the registered
+  `quota-exceeded` problem type naming the window; 401 for a missing or unknown key.
+- **Keys are stored hashed** (SHA-256). The two demo keys are made up and printed in the prototype README.
+- **Not built:** key issue and revocation, a sign-up form, abuse checks, logging. A sign-up form collects personal
+  data, which brings in the ICO fee and a privacy notice first.
+
 ## 8. Architecture
 
 The forecast changes only when the build runs, so the API is a read-only view of precomputed files. That makes it
@@ -220,9 +286,10 @@ cheap: no database or model runs per request.
 **Stage 0, now (£0).** The prototype runs on a developer's machine over the committed fixture or a downloaded build.
 Nothing is hosted.
 
-**Stage 1, free research tier (£0) [Ethan's decision].** The build writes the v1 answers as static files beside
-`data/` (`/api/v1/places/thames-henley/forecast.json`), using this adapter, under the research profile only. No keys,
-non-commercial terms, the same host as the site. It must stay non-commercial while the site is on GitHub Pages.
+**Stage 1, free research tier (£0) [Ethan's decision].** The build writes the v1 answers as static files
+(`/api/v1/places/thames-henley/forecast.json`), using this adapter, under the research profile only. A Worker on the
+free plan checks the key and the limits (section 7a) and serves the files. Static files alone could not hold keys or
+limits, which the review asked for, so this replaces the keyless static tier in the first version of this doc.
 
 **Stage 2, commercial tier (gated).** A Worker `swimsignal-api`, built like `ask/`, in front of the static files:
 it checks a key held in KV, applies the profile and a rate limit, and serves the commercial profile. Requests to
@@ -256,10 +323,12 @@ the schema names its uncertainty kind and capability status rather than assuming
 
 None of these is needed for the prototype. Each is needed before stage 1 or 2.
 
-1. Decide whether a free research tier (stage 1) should exist at all, and when.
+1. Decide whether a free research tier (stage 1) should exist at all, and when; and whether the draft permitted
+   uses (section 7a) are the right ones.
 2. Ask Scottish Water for a written licence (already on his list).
-3. Choose the rain route for a paid product: Open-Meteo Professional, or ask Claude to start the open-route refit
-   and backtest.
+3. Choose the rain route for a paid product: Open-Meteo Professional, or NOAA GFS direct. The GFS benchmark and
+   refit run beside production now ([GFS-RAIN-BENCHMARK-2026-12](GFS-RAIN-BENCHMARK-2026-12.md)); switching
+   production is a separate decision.
 4. The steps in README "Before taking money", led by the employment contract check.
 
 ## 11. How to run and test

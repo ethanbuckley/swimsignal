@@ -16,9 +16,31 @@ from swimsignal_api.app import App  # noqa: E402
 from swimsignal_api.server import DEFAULT_DATA, DEFAULT_HISTORY  # noqa: E402
 
 
+from make_examples import DEMO_KEYS  # noqa: E402
+from swimsignal_api import access  # noqa: E402
+
+COMMERCIAL = {"X-API-Key": DEMO_KEYS["commercial"]}
+
+
+class _Client:
+    """Calls the app with the research demo key unless the test gives its own headers."""
+
+    def __init__(self, app):
+        self.app = app
+
+    def handle(self, method, path, query="", headers=None):
+        return self.app.handle(method, path, query, headers if headers is not None else
+                               {"X-API-Key": DEMO_KEYS["research"]})
+
+
 @pytest.fixture(scope="module")
-def app():
-    return App(adapter.Store(DEFAULT_DATA, DEFAULT_HISTORY))
+def store():
+    return adapter.Store(DEFAULT_DATA, DEFAULT_HISTORY)
+
+
+@pytest.fixture(scope="module")
+def app(store):
+    return _Client(App(store))
 
 
 @pytest.fixture(scope="module")
@@ -62,7 +84,7 @@ def test_scores_and_levels_match_the_public_page(app):
 
 
 def test_commercial_profile_withholds_every_part_with_a_blocked_source(app):
-    _, _, body = app.handle("GET", "/v1/places/thames-henley/forecast", "", {"X-Demo-Profile": "commercial"})
+    _, _, body = app.handle("GET", "/v1/places/thames-henley/forecast", "", COMMERCIAL)
     text = json.dumps(body["data"])
     for sid in sources.SOURCES:
         if sid["api_status"] not in sources.COMMERCIAL_OK:
@@ -75,7 +97,7 @@ def test_commercial_profile_withholds_every_part_with_a_blocked_source(app):
 
 
 def test_commercial_profile_keeps_open_parts(app):
-    _, _, body = app.handle("GET", "/v1/places/thames-henley/river-level", "", {"X-Demo-Profile": "commercial"})
+    _, _, body = app.handle("GET", "/v1/places/thames-henley/river-level", "", COMMERCIAL)
     assert body["data"]["reading"]["level_m"] is not None and body["meta"]["withheld"] == []
     assert "ea-flood-monitoring" in body["meta"]["sources"]
 
@@ -135,7 +157,7 @@ def test_bad_requests_are_problem_details(app, path, query, status):
 
 def test_read_only_and_profiles_checked(app):
     assert app.handle("POST", "/v1/places")[0] == 405
-    assert app.handle("GET", "/v1/places", "", {"X-Demo-Profile": "free-for-all"})[0] == 400
+    assert app.handle("GET", "/v1/places", "", {"X-API-Key": "free-for-all"})[0] == 401
 
 
 def test_register_is_well_formed():
@@ -145,6 +167,77 @@ def test_register_is_well_formed():
         assert s["api_status"] in sources.API_STATUSES and s["licence"] and s["evidence"]
     for part, ids_ in adapter.PARTS.items():
         assert all(i in sources.BY_ID for i in ids_), part
+
+
+def test_research_profile_also_withholds_unlicensed_parts():
+    from swimsignal_api.app import _gate
+    part = {"now": {"discharging": 1, "sources": ["storm-overflow-hub", "scottish-water-live"]},
+            "rain": {"mm": 3.1, "sources": ["open-meteo"]}}
+    for profile in ("research", "commercial"):
+        seen, withheld = set(), []
+        out = _gate(part, profile, seen, withheld)
+        assert out["now"]["withheld"] and "scottish-water-live" not in seen
+        assert [b["source"] for b in out["now"]["blockers"]] == ["scottish-water-live"]
+    # Open-Meteo's free plan allows non-commercial use, so only the paid profile withholds it.
+    assert _gate(part, "research", set(), [])["rain"]["mm"] == 3.1
+    assert _gate(part, "commercial", set(), [])["rain"]["withheld"]
+    for profile, ok in sources.ALLOWED.items():
+        assert "permission_needed" not in ok and "not_redistributable" not in ok, profile
+
+
+def test_model_rights_name_known_sources_and_say_why_when_not_clear(app):
+    for m in sources.MODELS:
+        for stage in ("training", "live"):
+            for item in m[stage]:
+                assert all(i in sources.BY_ID for i in item["sources"]), (m["model"], item["what"])
+                assert item["clear"] or item.get("why"), (m["model"], item["what"])
+                if any(sources.status(i) != "open" and sources.status(i) != "open_share_alike" for i in item["sources"]):
+                    assert not item["clear"], (m["model"], item["what"])
+    _, _, body = app.handle("GET", "/v1/sources")
+    assert len(body["data"]["models"]) == len(sources.MODELS) and not body["meta"]["withheld"]
+
+
+def test_data_routes_need_a_key_and_service_routes_do_not(app):
+    status, ctype, body = app.handle("GET", "/v1/places/thames-henley/forecast", "", {})
+    assert status == 401 and ctype == "application/problem+json" and "X-API-Key" in body["detail"]
+    for route in ("/v1/status", "/v1/coverage", "/v1/sources"):
+        status, _, body = app.handle("GET", route, "", {})
+        assert status == 200 and body["meta"]["profile"] == "research", route
+    _, _, body = app.handle("GET", "/v1/sources", "", {})
+    assert body["data"]["research_terms"]["not_permitted"]
+
+
+def test_keys_are_stored_hashed():
+    raw = (access.DEFAULT_KEYS).read_text()
+    assert all(k not in raw for k in DEMO_KEYS.values())
+
+
+def test_rate_limits_per_minute_and_per_day(store):
+    t = [float(1_800_000_000 - 1_800_000_000 % 86400)]  # midnight UTC on a made-up day: windows are predictable
+    app = App(store, limiter=access.Limiter(now=lambda: t[0]))
+    key = {"X-API-Key": DEMO_KEYS["research"]}
+    plan = access.PLANS["research"]
+    for i in range(plan.per_minute):
+        status, _, _, hdrs = app.respond("GET", "/v1/places/thames-henley", "", key)
+        assert status == 200, i
+    assert hdrs["RateLimit-Policy"] == f'"minute";q={plan.per_minute};w=60, "day";q={plan.per_day};w=86400'
+    assert hdrs["RateLimit"].startswith('"minute";a=0;')
+    status, _, body, hdrs = app.respond("GET", "/v1/places/thames-henley", "", key)
+    assert status == 429 and body["violated-policies"] == ["minute"] and int(hdrs["Retry-After"]) <= 60
+    assert body["type"].endswith("#quota-exceeded")
+    # Another key, or an anonymous client on a service route, has its own counters.
+    assert app.respond("GET", "/v1/places/thames-henley", "", COMMERCIAL)[0] == 200
+    assert app.respond("GET", "/v1/status", "", {}, client="10.0.0.9")[0] == 200
+    # A refused request does not count. Walk through the day a minute at a time until the day quota is spent.
+    served = plan.per_minute
+    while True:
+        t[0] += 60
+        if app.respond("GET", "/v1/status", "", key)[0] == 429:
+            break
+        served += 1
+    assert served == plan.per_day
+    t[0] += 86400  # next UTC day
+    assert app.respond("GET", "/v1/status", "", key)[0] == 200
 
 
 def test_server_refuses_a_public_address():

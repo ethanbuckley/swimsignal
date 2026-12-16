@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import adapter
+from . import access, adapter
 from .app import App, dumps
 
 HERE = Path(__file__).resolve().parent.parent
@@ -30,8 +30,10 @@ def make_handler(app: App):
     class Handler(BaseHTTPRequestHandler):
         server_version = "swimsignal-api-prototype"
 
-        def _send(self, status, ctype, body: bytes, head=False):
+        def _send(self, status, ctype, body: bytes, head=False, extra=None):
             self.send_response(status)
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
             self.send_header("Content-Type", f"{ctype}; charset=utf-8" if ctype.startswith(("application", "text")) else ctype)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
@@ -56,8 +58,9 @@ def make_handler(app: App):
                     return self._send(404, "text/plain", b"not found", head)
                 ctype = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
                 return self._send(200, ctype, f.read_bytes(), head)
-            status, ctype, body = app.handle("GET", u.path, u.query, dict(self.headers.items()))
-            self._send(status, ctype, dumps(body), head)
+            status, ctype, body, extra = app.respond("GET", u.path, u.query, dict(self.headers.items()),
+                                                     client=self.client_address[0])
+            self._send(status, ctype, dumps(body), head, extra)
 
         def do_HEAD(self):
             self.do_GET(head=True)
@@ -86,7 +89,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if not ipaddress.ip_address(a.host).is_loopback:
         raise SystemExit("This prototype only binds to a loopback address; nothing is published.")
-    app = App(adapter.Store(a.data, a.history if a.history and a.history.exists() else None), clock=a.clock)
+    app = App(adapter.Store(a.data, a.history if a.history and a.history.exists() else None), clock=a.clock,
+              limiter=access.Limiter())
     srv = ThreadingHTTPServer((a.host, a.port), make_handler(app))
     print(f"SwimSignal intelligence API prototype on http://{a.host}:{a.port}/docs/  (Ctrl-C to stop)")
     try:

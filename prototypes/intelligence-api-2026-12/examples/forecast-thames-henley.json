@@ -336,8 +336,8 @@
       },
       {
         "source": "era5-land",
-        "licence": "Copernicus licence (free, commercial use allowed with the stated credit)",
-        "attribution": "Contains modified Copernicus Climate Change Service information 2026"
+        "licence": "Licence to Use Copernicus Products: free, any lawful purpose, including distribution and adaptation",
+        "attribution": "Contains modified Copernicus Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains"
       },
       {
         "source": "met-office-via-open-meteo",

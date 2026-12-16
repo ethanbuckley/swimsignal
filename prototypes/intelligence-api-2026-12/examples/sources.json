@@ -315,7 +315,7 @@
       },
       {
         "id": "noaa-gfs",
-        "name": "NOAA GFS 0.25° forecasts (AWS open data)",
+        "name": "NOAA GFS 0.25° forecasts (NOAA Open Data Dissemination, AWS)",
         "publisher": "NOAA",
         "nations": [
           "england",
@@ -325,18 +325,39 @@
           "ireland"
         ],
         "used_for": [
-          "planned: issue-time rain for Galileo forecasts"
+          "candidate: live rain for a commercial forecast (benchmark in docs/GFS-RAIN-BENCHMARK-2026-12.md)"
         ],
-        "licence": "US Government work, no conditions stated",
+        "licence": "NODD: open to the public and can be used as desired; attribution requested",
         "api_status": "open",
-        "attribution": "NOAA GFS",
-        "notes": "Galileo's issue-time rain test used it (C3 0.403 against 0.330). Not in the product yet. Licence not re-read here.",
-        "evidence": "galileo docs/ISSUE_TIME_RAIN.md; licence [not checked]",
+        "attribution": "Contains NOAA GFS forecast data",
+        "notes": "NOAA asks for attribution of unaltered data, and that nobody state or imply NOAA's endorsement or call modified data original NOAA data. Fetched straight from the AWS bucket: no service terms in between.",
+        "evidence": "checked 16 Dec 2026 (registry.opendata.aws/noaa-gfs-bdp-pds)",
+        "in_product": false
+      },
+      {
+        "id": "ecmwf-open-data",
+        "name": "ECMWF Open Data (IFS and AIFS)",
+        "publisher": "ECMWF",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland",
+          "ireland"
+        ],
+        "used_for": [
+          "candidate: a second open live rain source"
+        ],
+        "licence": "CC BY 4.0",
+        "api_status": "open",
+        "attribution": "Contains ECMWF Open Data, CC BY 4.0",
+        "notes": "25 km, with 9 km native resolution from 2026, per ECMWF's page.",
+        "evidence": "checked 16 Dec 2026 (ecmwf.int, service agreements page)",
         "in_product": false
       },
       {
         "id": "era5-land",
-        "name": "ERA5-Land reanalysis (Copernicus Climate Change Service)",
+        "name": "ERA5 and ERA5-Land reanalysis (Copernicus Climate Change Service)",
         "publisher": "ECMWF for C3S",
         "nations": [
           "england",
@@ -348,11 +369,11 @@
         "used_for": [
           "model training"
         ],
-        "licence": "Copernicus licence (free, commercial use allowed with the stated credit)",
+        "licence": "Licence to Use Copernicus Products: free, any lawful purpose, including distribution and adaptation",
         "api_status": "open",
-        "attribution": "Contains modified Copernicus Climate Change Service information 2026",
-        "notes": "Training only; the API never serves ERA5 values.",
-        "evidence": "spots.json credits; licence text not re-read",
+        "attribution": "Contains modified Copernicus Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains",
+        "notes": "The licence itself allows commercial use. The training rain SwimSignal holds came through Open-Meteo's free archive API, so see the model rights table (MODELS) for what that means for a paid product.",
+        "evidence": "checked 16 Dec 2026 (apps.ecmwf.int/datasets/licences/copernicus, sections 4.2 and 5)",
         "in_product": true
       },
       {
@@ -614,6 +635,199 @@
         "notes": "Licence text not re-read here.",
         "evidence": "galileo-satellite notes; licence [not checked]",
         "in_product": false
+      }
+    ],
+    "research_terms": {
+      "id": "research-terms-draft-1",
+      "status": "draft for review; not offered to anyone",
+      "permitted": [
+        "non-commercial research and teaching",
+        "journalism and reporting in the public interest",
+        "charity, club and community information given free of charge",
+        "personal, non-commercial apps and tools"
+      ],
+      "not_permitted": [
+        "resale, sublicensing or bulk redistribution of the data",
+        "use in a product or service that is sold, or that carries advertising",
+        "safety-critical decisions: the forecasts are planning aids, never a statement that water is safe",
+        "implying that SwimSignal or any data provider endorses the user",
+        "removing or changing the attribution and the disclaimer carried in meta"
+      ],
+      "attribution": "Show meta.attribution and meta.disclaimer wherever the data is shown."
+    },
+    "profiles": {
+      "research": [
+        "open",
+        "open_share_alike",
+        "access_terms"
+      ],
+      "commercial": [
+        "open",
+        "open_share_alike"
+      ]
+    },
+    "models": [
+      {
+        "model": "Spill model (pooled, monotone gradient boosting; src/dipcast/model/spill_model.py)",
+        "training": [
+          {
+            "what": "Spill labels",
+            "source_ids": [
+              "ea-edm",
+              "company-event-layers"
+            ],
+            "route": "EA and company downloads",
+            "clear": true
+          },
+          {
+            "what": "Site covariates (long-term average spills, spill hours, monitor uptime)",
+            "source_ids": [
+              "ea-edm"
+            ],
+            "route": "EA annual returns",
+            "clear": true
+          },
+          {
+            "what": "Hourly rain at each overflow's 0.1° cell",
+            "source_ids": [
+              "era5-land",
+              "open-meteo"
+            ],
+            "route": "Open-Meteo's free archive API, default best_match (ERA5, ERA5-Land, IFS; docs/ERA5-LAND-BULK-RAIN-2026-11.md)",
+            "clear": false,
+            "why": "The data's licences allow commercial use, but it was fetched through a free, non-commercial service. Clean route: the same reanalysis straight from Copernicus (CDS key on the Mac, or the public ARCO ERA5 copy)."
+          }
+        ],
+        "live": [
+          {
+            "what": "Hourly rain forecast and the past 31 days",
+            "source_ids": [
+              "open-meteo",
+              "met-office-via-open-meteo"
+            ],
+            "route": "Open-Meteo free forecast, ensemble and previous-runs APIs",
+            "clear": false,
+            "why": "Non-commercial access; the ensemble and previous runs need the Professional plan. Candidate: NOAA GFS direct."
+          },
+          {
+            "what": "Overflow status now",
+            "source_ids": [
+              "storm-overflow-hub"
+            ],
+            "route": "National Storm Overflow Hub",
+            "clear": true
+          }
+        ],
+        "output": "Each overflow's daily spill chance; SwimSignal's own estimate"
+      },
+      {
+        "model": "Transport to the place (src/dipcast/model/transport.py)",
+        "training": [
+          {
+            "what": "River network, lake residence",
+            "source_ids": [
+              "os-open-data",
+              "hydrolakes"
+            ],
+            "route": "OS and HydroLAKES downloads",
+            "clear": true
+          }
+        ],
+        "live": [
+          {
+            "what": "The spill chances above",
+            "source_ids": [],
+            "route": "internal",
+            "clear": true
+          }
+        ],
+        "output": "The exposure index and level at the place"
+      },
+      {
+        "model": "E. coli over 900 cfu/100 ml (src/dipcast/model/ecoli.py)",
+        "training": [
+          {
+            "what": "Sample labels",
+            "source_ids": [
+              "ea-bathing-water",
+              "ea-water-quality-archive"
+            ],
+            "route": "EA downloads",
+            "clear": true
+          },
+          {
+            "what": "Rain (48 h and 24 h to the sample time) and soil moisture at the place",
+            "source_ids": [
+              "open-meteo"
+            ],
+            "route": "Open-Meteo's archived forecasts at lead 0 (scripts/train_ecoli.py) and ECMWF IFS soil moisture from the previous-runs API",
+            "clear": false,
+            "why": "Fetched through the free, non-commercial service; the archived-forecast API needs the Professional plan for commercial use. Clean route: refit on archived GFS (AWS) or ERA5 from Copernicus."
+          }
+        ],
+        "live": [
+          {
+            "what": "Rain and ECMWF IFS soil moisture",
+            "source_ids": [
+              "open-meteo",
+              "met-office-via-open-meteo"
+            ],
+            "route": "Open-Meteo free API",
+            "clear": false,
+            "why": "As the spill model's live rain."
+          }
+        ],
+        "output": "The experimental exceedance probability"
+      },
+      {
+        "model": "Water temperature estimate (src/dipcast/model/water_temp.py)",
+        "training": [
+          {
+            "what": "Air temperature",
+            "source_ids": [
+              "haduk-grid"
+            ],
+            "route": "Met Office HadUK-Grid download",
+            "clear": true
+          }
+        ],
+        "live": [
+          {
+            "what": "Air temperature forecast",
+            "source_ids": [
+              "open-meteo"
+            ],
+            "route": "Open-Meteo free API",
+            "clear": false,
+            "why": "Non-commercial access. GFS or ECMWF Open Data 2 m temperature would replace it."
+          }
+        ],
+        "output": "An estimated water temperature"
+      },
+      {
+        "model": "Scotland trial spill model (src/dipcast/scotland_trial.py)",
+        "training": [
+          {
+            "what": "Spill labels and covariates",
+            "source_ids": [
+              "scottish-water-events"
+            ],
+            "route": "Scottish Water files",
+            "clear": true
+          }
+        ],
+        "live": [
+          {
+            "what": "Overflow status now",
+            "source_ids": [
+              "scottish-water-live"
+            ],
+            "route": "Scottish Water API",
+            "clear": false,
+            "why": "Unnamed licence: written permission needed."
+          }
+        ],
+        "output": "Trial spill chances in Scotland"
       }
     ]
   },
