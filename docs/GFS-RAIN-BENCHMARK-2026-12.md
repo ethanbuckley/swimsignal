@@ -91,5 +91,58 @@ rows after seeing a score.
 ## Code and data
 
 Scratch only: `DIPCAST_ROOT` and `DIPCAST_STATE` point to a scratch folder; the state release is read, never
-written. The scripts and the result go into `scripts/gfs_rain_benchmark/` and a results section below, in the
-same pull request after this plan is pushed.
+written. The scripts are in `scripts/gfs_rain_benchmark/` (`fetch_gfs_uk.py`, then `run.py`); the full result is
+[GFS-RAIN-BENCHMARK-2026-12-result.json](GFS-RAIN-BENCHMARK-2026-12-result.json).
+
+## Result (run once, 16 Dec 2026, about 03:30 UTC)
+
+**Development evidence on a seen period. Production is unchanged.**
+
+- **Data:** 18,788 forecast records (154 cycles) and 2,712 chain records, 7 minutes, no record missing in the
+  end. One fetch bug was fixed before scoring: GFS labels a run total at a whole day `0-1 day acc`, not
+  `0-24 hour acc`, so hours 24, 48, 72, 96 and 120 were first missing; they were fetched again (the plan is
+  unchanged).
+- **Rows:** 248,915 scored rows (1,356 overflows, issue days 29 Sep to 14 Dec); every one had complete GFS rain,
+  so no row was dropped. Leads 1 to 4: 194,116 rows on 48 target days, spill-day rate 5.0%. 60% of rows used the
+  00z cycle and 40% the 18z cycle of the day before.
+
+| Primary, leads 1 to 4 | Brier, GFS arm | Brier, comparator | Difference (95% interval) | Margin | No worse? |
+|---|---|---|---|---|---|
+| G0 (GFS, frozen model and calibration) vs P (production as logged) | 0.03784 | 0.03967 | −0.00184 (−0.00371 to −0.00035) | 0.00198 | Yes |
+| G1 vs P2 (both recalibrated, cross-fitted) | 0.03876 | 0.04109 | −0.00233 (−0.00500 to −0.00011) | 0.00205 | Yes |
+
+So **G0 is no worse than production, and on these rows a little better** (the whole interval is below zero).
+Per the plan, the next step is a frozen-model backtest on a held-out year with archived GFS.
+
+Secondary, reported only:
+
+- **Discrimination** (AUC, leads 1 to 4): production 0.854, GFS 0.863. **Skill over the overflow climatology:**
+  0.212 production, 0.249 GFS.
+- **Calibration:** production over-forecasts at the top (forecast 0.59, observed 0.47 in the 0.4 to 1 bin; 0.28
+  against 0.23 in 0.2 to 0.4); GFS is closer (0.58 against 0.52; 0.28 against 0.28). GFS's mean rain is lower
+  (2.2 mm against 2.6 mm at lead 0) and its mean forecast 0.047 against production's 0.055, with a spill-day
+  rate of 0.050. Part of the gain may be GFS's lower rain offsetting the model's over-forecast in this autumn,
+  which would not carry over to another season [inferred]. The backtest is the test of that.
+- **By lead (G0 − P):** lead 0 +0.00009 (−0.0008 to +0.0011); lead 1 −0.0011; lead 2 +0.0001; lead 3 −0.0011;
+  lead 4 −0.0055 (−0.0100 to −0.0018). Most of the gain is at lead 4.
+- **Lead 0, recalibrated:** G1 is worse than P2: +0.0017 (+0.0006 to +0.0031) against a margin of 0.0018, so
+  not shown no worse. Same-day rain is probably where Open-Meteo's UK model helps most [inferred].
+- **Single run against single run** (G0 vs P1): −0.0020 (−0.0038 to −0.0004).
+- **Before and from 7 Dec:** −0.0018 on 44 target days; −0.0018 (−0.0043 to +0.0005) on 7 target days.
+- **By company:** GFS lower Brier at six of nine (United Utilities 0.0684 against 0.0738, Southern, Wessex,
+  Thames, Severn Trent, South West); a little higher at Anglian, Northumbrian and Yorkshire.
+- **Rain agreement** with the logged Open-Meteo rain, same overflow-days: Spearman 0.85 at lead 0, 0.87 at 1,
+  0.79 at 2, 0.68 at 3, 0.46 at 4; both sides of 1 mm agree on 87% of days at lead 0 and 68% at lead 4.
+
+**What this does not show.** It is one autumn (48 scored target days, clustered in a few wet spells), seen
+before the plan; the overflow table is approximated (no river-network positions); and the spill model was still
+trained on rain fetched through Open-Meteo's free API, so even a GFS-run forecast is not yet clear for sale
+(INTELLIGENCE-API section 4a). The full refit needs the EA event files on Ethan's Mac.
+
+**Next, in order:**
+
+1. Frozen-model backtest with archived GFS on a held-out year (2025 with `spill_model_holdout_2025.pkl`,
+   trained on 2023-24), its plan pushed first. Needs the EA start/stop files for 2025 (on the Mac).
+2. Refit the spill model on licence-clean training rain (ERA5 from Copernicus, or the GFS short-range chain),
+   then the same backtest.
+3. Only then a separate shadow log beside production. Switching production is Ethan's decision.

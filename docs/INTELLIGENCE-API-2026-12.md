@@ -13,7 +13,9 @@ register as code, keys with rate limits, and 28 tests (`tests/test_intelligence_
 rate-limited free research tier for permitted uses only, and a rights check across training, live inputs and
 redistribution with unlicensed fields kept blocked. Changes: section 4a (rights across each model's life),
 both profiles now withhold unlicensed parts, section 7a (the research tier, built in the prototype), and the GFS
-benchmark plan in [GFS-RAIN-BENCHMARK-2026-12](GFS-RAIN-BENCHMARK-2026-12.md). Production is unchanged.
+benchmark in [GFS-RAIN-BENCHMARK-2026-12](GFS-RAIN-BENCHMARK-2026-12.md): on the live autumn (development, seen
+data), the frozen spill model run on GFS rain was no worse than production as logged, Brier 0.0378 against 0.0397
+at leads 1 to 4 (difference −0.0018, interval −0.0037 to −0.0004). Production is unchanged.
 
 Marks: **[checked]** I read the publisher's own page on 16 Dec 2026. **[search]** taken from search results,
 page not opened. **[repo]** taken from the cited repo record and not re-read. **[inferred]** my reasoning.
