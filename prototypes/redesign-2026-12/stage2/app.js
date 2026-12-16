@@ -159,7 +159,7 @@
     const up = ch.filter(c => c.up === true).length, down = ch.filter(c => c.up === false).length, same = ch.filter(c => c.same).length, other = ch.length - up - down - same;
     const bits = [up && `${up} up`, down && `${down} down`, same && `${same} unchanged`, other && `${other} changed kind`].filter(Boolean);
     const conf = mine.filter(p => liveConflict(p, 0)).length;
-    return `<p class="brief"><b>Since yesterday:</b> ${esc(bits.join(', '))}.${conf ? ` ${C.tri('dis', 11)} ${conf} with live readings that disagree.` : ''}</p>`;
+    return `<p class="brief"><b>Since yesterday:</b> ${esc(bits.join(', '))}.${conf ? ` ${C.tri('dis', 11)} ${conf} where live readings disagree with the forecast or are incomplete.` : ''}</p>`;
   }
   function stale() {
     if (!SS.isStale()) return '';
@@ -284,11 +284,11 @@
     h += `<p class="small muted">The next five days and what each level rests on. A lower level is the forecast for sewage pollution, not a safety check: check the signs at the water.</p>
       <details class="cmp-choose"${isPhone() && !S.cmpOpen ? '' : ' open'}><summary>Choose the places</summary><div class="cmp-pick">${[0, 1, 2].slice(0, Math.min(3, mine.length)).map(sel).join('')}</div></details>`;
     const cell = (p, d) => { const l = lvl(p, d); return `<span class="cmp-l">${C.mark(l, 18)}<span class="${C.lvClass(l)}">${esc(l === SS.NO_OVERFLOWS ? 'None monitored' : word(l))}</span></span>`; };
-    const liveCell = p => { if (!SS.liveFresh()) return vt('stale', 'Live status too old');
+    const liveCell = p => { if (!SS.liveFresh()) return vt('stale', 'Live status too old');   // stale comes first
       if (!p.now || !p.now.upstream) return vt('none', 'No monitored overflow upstream');
-      const c = liveConflict(p, 0);
-      if (c) return `${vt('measured')} <span class="tcf">${C.tri(c.dis ? 'dis' : 'none', 11)} ${esc(conflictShort(c))}</span>`;
-      const n = p.now; return `${vt('measured')} ${esc(n.discharging ? `${n.discharging} of ${n.upstream} discharging${n.reporting < n.upstream ? `, ${n.upstream - n.reporting} not reporting` : ''}` : `None discharging (${n.reporting} of ${n.upstream} reporting)`)}`; };
+      const cv = SS.liveCover(p), c = liveConflict(p, 0), blind = cv.k === 'zero' || cv.k === 'unknown';
+      const text = esc(SS.liveShort(cv)), mark = c ? `${C.tri(c.dis ? 'dis' : 'none', 11)} ` : '';
+      return blind ? `${vt('none')} <span${c ? ' class="tcf"' : ''}>${mark}${text}</span>` : `${vt('measured')} <span${c ? ' class="tcf"' : ''}>${mark}${text}</span>`; };
     const tempCell = p => { const w = SS.waterTemp(p, 0); return w != null ? `${Math.round(w)} °C ${vt('estimate')}` : vt('none'); };
     const gaugeCell = p => { const g = window.SS_LEVELS && SS_LEVELS[p.id], last = g && g.readings.length ? g.readings[g.readings.length - 1] : null;
       if (!last) return vt('none', 'No gauge');
@@ -381,14 +381,15 @@
   function liveConflict(p, d) {
     const l = lvl(p, d), n = p.now;
     if (!LIVE(d) || !n || !n.upstream || !(l === 'low' || l === 'moderate')) return null;
-    if (n.discharging == null || n.reporting == null) return null;
-    const dis = n.discharging || 0, quiet = Math.max(0, n.upstream - n.reporting);
+    const cv = SS.liveCover(p), dis = cv.dis, quiet = cv.quiet, blind = cv.k === 'zero' || cv.k === 'unknown';
     if (!dis && !quiet) return null;
     const cons = (SS.D.contributors[p.id] || []).slice().sort((a, b) => b.w - a.w);
-    return { dis, quiet, upstream: n.upstream, disList: cons.filter(o => o.st === 1).slice(0, dis),
-      quietList: cons.filter(o => o.live !== false && (o.st === -1 || o.down)).slice(0, quiet) };
+    return { dis, quiet, blind, k: cv.k, upstream: n.upstream, disList: cons.filter(o => o.st === 1).slice(0, dis),
+      quietList: blind ? [] : cons.filter(o => o.live !== false && (o.st === -1 || o.down)).slice(0, quiet) };
   }
-  const conflictShort = c => c.dis ? `${c.dis} overflow${c.dis === 1 ? '' : 's'} upstream spilling now` : `${c.quiet} of ${c.upstream} monitors upstream not reporting`;
+  const blindNow = p => { const cv = SS.liveCover(p); return !!cv && (cv.k === 'zero' || cv.k === 'unknown'); };
+  const conflictShort = c => c.dis ? `${c.dis} overflow${c.dis === 1 ? '' : 's'} upstream spilling now` : c.k === 'unknown' ? 'live status not available'
+    : c.k === 'zero' ? `no monitors reporting (${c.upstream} upstream)` : `${c.quiet} of ${c.upstream} monitors upstream not reporting`;
   // The box says what the monitors show, in plain words. How the forecast treats each overflow (its modelled share
   // and travel time) is model detail, so it sits in an optional section below and is never the headline.
   function conflictHTML(p, c) {
@@ -399,13 +400,15 @@
     const lines = [];
     if (c.dis) lines.push(c.disList.length ? `${names(c.disList.map(o => nm(o) + km(o)))} ${c.dis === 1 ? (since ? `has been spilling${since}` : 'is spilling now') : 'are spilling now'}.`
       : `${c.dis} of ${c.upstream} overflows upstream ${c.dis === 1 ? 'is' : 'are'} spilling now.`);
-    if (c.quiet) lines.push(`${c.quiet} of ${c.upstream} monitors upstream ${c.quiet === 1 ? 'is' : 'are'} not sending readings, so ${c.quiet === 1 ? 'that overflow' : 'those overflows'} could be spilling unseen.`);
+    if (c.k === 'unknown') lines.push(`Live status is not available for the ${c.upstream} overflow${c.upstream === 1 ? '' : 's'} upstream, so any could be spilling unseen.`);
+    else if (c.k === 'zero') lines.push(`None of the ${c.upstream} monitor${c.upstream === 1 ? '' : 's'} upstream sent a reading at the last poll, so any of those overflows could be spilling unseen.`);
+    else if (c.quiet) lines.push(`${c.quiet} of ${c.upstream} monitors upstream ${c.quiet === 1 ? 'is' : 'are'} not sending readings, so ${c.quiet === 1 ? 'that overflow' : 'those overflows'} could be spilling unseen.`);
     const rows = [...c.disList.map(o => [o, 'spilling now']), ...c.quietList.map(o => [o, 'not reporting'])];
     const tech = rows.length ? `<details class="more cft"><summary>How the forecast counts ${rows.length === 1 ? 'this overflow' : 'these overflows'}</summary>
       <p>The forecast weighs each overflow by its model weight and allows for how long its water takes to arrive, so a spill that started recently far upstream may not count in today's level yet. Weights and travel times are model estimates, not measurements.</p><p>${esc(SS.WEIGHT_SAID)}</p>
       <ul>${rows.map(([o, st]) => `<li>${nm(o)}, ${st}: ${[o.h != null ? `water about ${o.h < 1 ? 'under an hour' : Math.round(o.h) + ' h'} away` : '', `model weight ${Math.max(1, Math.round(o.w * 100))}%`].filter(Boolean).join(', ')}</li>`).join('')}</ul></details>` : '';
     return `<div class="conflict" role="note" aria-label="Live readings disagree with the forecast">
-      <p class="ct">${C.tri(c.dis ? 'dis' : 'none', 16)}Live readings ${c.dis ? 'show a spill upstream' : 'are incomplete'}, checked ${esc(SS.clock(SS.LIVE_AT))}</p>
+      <p class="ct">${C.tri(c.dis ? 'dis' : 'none', 16)}Live readings ${c.dis ? 'show a spill upstream' : c.blind ? 'are missing' : 'are incomplete'}, checked ${esc(SS.clock(SS.LIVE_AT))}</p>
       ${lines.map(t => `<p class="cl">${t}</p>`).join('')}
       <p class="cn">These readings come from the overflows' own monitors, not from tests of the water. The forecast below is worked out differently, so the two can disagree.</p>${tech}</div>`;
   }
@@ -430,7 +433,7 @@
     const hl = SS.headline(p, d);
     const [top, rest] = SS.isForecast(l) && / from sewage spills|: rated poor/.test(hl) ? [hl.replace(/( from sewage spills|: rated poor)$/, ''), hl.match(/( from sewage spills|: rated poor)$/)[0].replace(/^: /, '').trim()] : [hl, ''];
     const cfl = liveConflict(p, d);
-    const src = !SS.isForecast(l) ? null : cfl ? ['cf', 'Live readings disagree'] : LIVE(d) && SS.liveLine(p) ? ['live', 'Live status and forecast'] : SS.isStale() ? ['old', `Issued ${SS.ago(SS.ISSUED)}`] : d === 0 && SS.liveLine(p) ? ['old', 'Forecast only'] : ['fc', d > F0 + 1 ? 'Forecast, less certain' : 'Forecast'];
+    const src = !SS.isForecast(l) ? null : cfl ? ['cf', cfl.dis ? 'Live readings disagree' : cfl.blind ? 'Live readings missing' : 'Live readings incomplete'] : LIVE(d) && SS.liveLine(p) ? (blindNow(p) ? ['old', 'Forecast only: no live readings'] : ['live', 'Live status and forecast']) : SS.isStale() ? ['old', `Issued ${SS.ago(SS.ISSUED)}`] : d === 0 && SS.liveLine(p) ? ['old', 'Forecast only'] : ['fc', d > F0 + 1 ? 'Forecast, less certain' : 'Forecast'];
     h += `<section class="answer l-${SS.KEY(l)}" aria-labelledby="ans"><p class="when"><span>${esc(dayLabel(d))}</span>${src ? `<span class="src src-${src[0]}">${esc(src[1])}</span>` : ''}</p>
       ${cfl ? conflictHTML(p, cfl) : ''}<div class="hl${SS.isForecast(l) ? '' : ' long'}">${C.mark(l, 54)}<h2 id="ans" class="${C.lvClass(l)}">${esc(top)}${rest || cfl ? `<small>${esc(rest)}${cfl ? `${rest ? ', ' : ''}in the forecast` : ''}</small>` : ''}</h2></div>`;
     if (SS.isForecast(l)) h += `<div class="scale" aria-hidden="true">${SS.LEVELS.map(x => `<i style="${SS.ORDER[x] <= SS.ORDER[l] ? `background:${C.VAR[l]}` : ''}"></i>`).join('')}${SS.LEVELS.map(x => `<span class="${x === l ? 'on' : ''}">${esc(word(x))}</span>`).join('')}</div>`;
@@ -439,7 +442,8 @@
       h += `<p class="kind stale-kind"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 4v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Last overflow poll ${esc(SS.clock(SS.LIVE_AT))}, ${esc(SS.ago(SS.LIVE_AT))}: too old to use</p><p class="live">This level comes from the forecast alone. Overflows may have started or stopped since.</p>`;
     } else if (LIVE(d)) {
       const live = SS.liveLine(p);
-      if (live && !cfl) h += `<p class="kind"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>Live monitors, polled ${esc(SS.clock(SS.LIVE_AT))}</p><p class="live">${esc(live)}</p>`;
+      if (live && !cfl && blindNow(p)) h += `<p class="kind stale-kind"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 1.6"/></svg>Live monitors, polled ${esc(SS.clock(SS.LIVE_AT))}: not known</p><p class="live">${esc(live)}</p>`;
+      else if (live && !cfl) h += `<p class="kind"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>Live monitors, polled ${esc(SS.clock(SS.LIVE_AT))}</p><p class="live">${esc(live)}</p>`;
     } else {
       h += `<p class="kind"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 1.6"/></svg>Forecast from the rain forecast and each overflow's spill record${d > F0 + 1 ? '; less certain than tomorrow' : ''}</p>`;
     }
