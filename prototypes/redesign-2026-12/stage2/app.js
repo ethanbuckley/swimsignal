@@ -164,7 +164,7 @@
     return `<section class="proto" aria-label="Prototype settings"><b>Prototype settings</b>
       <label>Typeface <select id="typesel">${[['figtree', 'Figtree (the site now)'], ['instrument', 'Instrument Sans'], ['archivo', 'Archivo']].map(([v, n]) => `<option value="${v}"${v === t ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
       <p>Forecast issued ${esc(SS.F.wd.format(SS.ISSUED))} ${esc(SS.clock(SS.ISSUED))}, frozen for review. <a class="link" href="type.html">Compare the typefaces</a> · <a class="link" href="?stale">See an older forecast</a> · <a class="link" href="?nomap">See it with no map</a></p>
-      <p>Map: ${S.map ? (S.map.withOsm ? 'OpenStreetMap basemap and OS Open Rivers, self-hosted' : 'rivers only (no OpenStreetMap file found: see tools/fetch_basemap.sh)') : 'not loaded'}.</p></section>`;
+      <p>Map: ${S.map ? (S.map.withOsm ? `OpenStreetMap basemap (${S.map.withOsm === 'regional' ? 'light first file, then regional files' : 'one file'}) and OS Open Rivers, self-hosted` : 'rivers only (no OpenStreetMap file found: see tools/fetch_basemap.sh)') : 'not loaded'}.</p></section>`;
   }
 
   /* ---- Home: the briefing on a phone; the panel beside the map on a wide screen ----------------------------------- */

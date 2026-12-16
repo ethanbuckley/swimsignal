@@ -2,6 +2,9 @@
  *
  * MapLibre GL JS drawing vector tiles from two PMTiles files served as static files:
  *   tiles/uk-osm.pmtiles        the OpenStreetMap basemap (Protomaps build, ODbL), optional; 320 MB to zoom 12;
+ *   tiles/region/               the same basemap cut into a light first file (light.pmtiles, zooms 0 to 8, 8.5 MB)
+ *                               and regional files for zooms 9 to 12 (index.json lists them), built by
+ *                               tools/split_basemap.py; used instead of the single file when present;
  *   tiles/river-basemap.pmtiles every river in Great Britain (OS Open Rivers, OGL) with land and lakes
  *                               (Natural Earth), built by tools/make_rivers.py and tippecanoe, 25.7 MB.
  * If the OpenStreetMap file is missing the map falls back to the river basemap alone. If WebGL or MapLibre
@@ -45,6 +48,13 @@
     const kind = ['get', 'pmap:kind'];
     const L = [];
     L.push({ id: 'bg', type: 'background', paint: { 'background-color': c.sea } });
+    if (withOsm === 'regional' && !/[?&]nolite\b/.test(location.search)) {   // ?nolite: without it, to measure its cost
+      // Under the detail: the river file's own land and lakes (Natural Earth, already loaded with the rivers), so a
+      // region whose file has not arrived yet still shows its coast and big lakes, at no extra download. The
+      // street map draws over it once its file comes.
+      L.push({ id: 'lite-earth', type: 'fill', source: 'rb', 'source-layer': 'land', minzoom: 8, paint: { 'fill-color': c.earth } });
+      L.push({ id: 'lite-water', type: 'fill', source: 'rb', 'source-layer': 'lakes', minzoom: 8, paint: { 'fill-color': c.water } });
+    }
     if (withOsm) {
       L.push({ id: 'earth', type: 'fill', source: 'osm', 'source-layer': 'earth', paint: { 'fill-color': c.earth } });
       L.push({ id: 'landuse-park', type: 'fill', source: 'osm', 'source-layer': 'landuse',
@@ -102,8 +112,10 @@
       rb: { type: 'vector', url: 'pmtiles://tiles/river-basemap.pmtiles',
         attribution: 'Rivers: contains OS data &copy; Crown copyright and database right 2026 (OS Open Rivers). Land and lakes: Natural Earth.' },
     };
-    if (withOsm) sources.osm = { type: 'vector', url: `pmtiles://${OSM_FILE}`,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (Protomaps build)' };
+    const osmCredit = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (Protomaps build)';
+    if (withOsm === 'regional') {
+      sources.osm = { type: 'vector', tiles: ['ssregion://{z}/{x}/{y}'], minzoom: 0, maxzoom: 12, bounds: [-10.7, 49.8, 1.9, 60.95], attribution: osmCredit };
+    } else if (withOsm) sources.osm = { type: 'vector', url: `pmtiles://${OSM_FILE}`, attribution: osmCredit };
     return { version: 8, glyphs: 'glyphs/{fontstack}/{range}.pbf', sources, layers: L };
   }
 
@@ -312,12 +324,37 @@
 
   // ?osm=z12 or ?osm=z14 picks a cut-out of a given depth (tiles/uk-osm-z12.pmtiles, ...) for comparison;
   // otherwise tiles/uk-osm.pmtiles, whatever depth was fetched.
-  const OSM_FILE = (m => m ? `tiles/uk-osm-${m[1]}.pmtiles` : 'tiles/uk-osm.pmtiles')(location.search.match(/[?&]osm=(z\d+)/));
+  const OSM_FILE = (m => m ? `tiles/uk-osm-${m[1]}.pmtiles` : 'tiles/uk-osm.pmtiles')(location.search.match(/[?&]osm=(z\d+)\b/));
+  // Regional basemap: zooms 0 to 8 come from one light file for the whole map; zooms 9 to 12 come from the file
+  // for the zoom-7 square (or, where that was too big, the zoom-8 square) that holds the tile, so a visitor only
+  // ever touches the light file and the files for the area in view. ?osm=single (or ?osm=z12) uses the one file.
+  const REGION_DIR = 'tiles/region/';
+  const OSM_PICK = (location.search.match(/[?&]osm=(\w+)/) || [])[1];
+  async function regionIndex() {
+    if (OSM_PICK && OSM_PICK !== 'regional') return null;
+    try { const r = await fetch(REGION_DIR + 'index.json'); return r.ok ? await r.json() : null; } catch (e) { return null; }
+  }
+  function regionFile(index, z, x, y) {
+    if (z <= 8) return REGION_DIR + 'light.pmtiles';
+    for (const cz of [8, 7]) { const cx = x >> (z - cz), cy = y >> (z - cz); if (index[`${cz}/${cx}/${cy}`] != null) return `${REGION_DIR}${cz}-${cx}-${cy}.pmtiles`; }
+    return null;
+  }
   async function create(el, opts) {
     if (!window.maplibregl || !webglOK() || /[?&]nomap\b/.test(location.search)) throw new Error('This browser cannot draw the map (no WebGL).');
     const protocol = new pmtiles.Protocol();
     maplibregl.addProtocol('pmtiles', protocol.tile);
-    const withOsm = !/[?&]noosm\b/.test(location.search) && await hasFile(OSM_FILE);
+    const noOsm = /[?&]noosm\b/.test(location.search);
+    const index = noOsm ? null : await regionIndex();
+    if (index) maplibregl.addProtocol('ssregion', async (params, ac) => {
+      const m = params.url.match(/^ssregion:\/\/(\d+)\/(\d+)\/(\d+)/), z = +m[1], x = +m[2], y = +m[3];
+      const url = regionFile(index, z, x, y);
+      if (!url) return { data: new Uint8Array() };   // open sea outside every regional file
+      let a = protocol.get(url);
+      if (!a) { a = new pmtiles.PMTiles(url); protocol.add(a); }
+      const t = await a.getZxy(z, x, y, ac.signal);
+      return { data: t ? new Uint8Array(t.data) : new Uint8Array() };
+    });
+    const withOsm = noOsm ? false : index ? 'regional' : await hasFile(OSM_FILE) ? 'single' : false;
     const state = { theme: opts.theme || 'light', font: opts.font || 'figtree', withOsm, t: { day: 0, place: null } };
     const map = new maplibregl.Map({ container: el, style: buildStyle(state.theme, state.font, withOsm),
       bounds: opts.bounds || [[-8.2, 49.9], [1.9, 58.8]], fitBoundsOptions: { padding: opts.padding || 20 },

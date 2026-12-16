@@ -19,11 +19,12 @@ Fetch it once, or the map falls back to its own river map:
 go install github.com/protomaps/go-pmtiles@latest              # or a release binary
 sh prototypes/redesign-2026-12/tools/fetch_basemap.sh           # zoom 12, writes stage2/tiles/uk-osm.pmtiles
 sh prototypes/redesign-2026-12/tools/fetch_basemap.sh 14        # the 1.4 GB file, for comparison
+python3 prototypes/redesign-2026-12/tools/split_basemap.py      # light first file + regional files in stage2/tiles/region/
 ```
 
 Switches for review: `?theme=dark`, `?type=figtree|instrument|archivo`, `?day=0..4`, `?stale` (the page 31 hours
 after the issue) or `?stale=N` (N hours after), `?osm=z12|z14` (reads `tiles/uk-osm-z12.pmtiles` or
-`tiles/uk-osm-z14.pmtiles`), `?noosm` (river map only), `?nomap` (the map failing), `?near=54.0,-1.9`.
+`tiles/uk-osm-z14.pmtiles`), `?osm=single` (the one file even when `tiles/region/` exists), `?nolite`, `?noosm` (river map only), `?nomap` (the map failing), `?near=54.0,-1.9`.
 `type.html` compares the three typefaces. To see the first-time setup again, clear the site's local storage.
 
 ## Stage 3 (16 December 2026)
@@ -108,6 +109,54 @@ Ethan also asked (16 December, 02:58) to simplify the live-readings box and move
 
 axe-core finds no violations on the 22 usual views, and none on the Windermere page with the new section open
 (phone, and desktop in the dark theme).
+
+### Fourth round: regional map files (16 December 2026, midday)
+
+Ethan chose to trial smaller regional files first, with progressive loading and a light first basemap, keeping
+forecasts available at once, the £0 limit and production unchanged.
+
+**What changed.** `tools/split_basemap.py` cuts the 320 MB file into `tiles/region/`:
+
+- `light.pmtiles`, zooms 0 to 8 for the whole map, 8.5 MB. The first view of the map reads only this file.
+- 58 regional files for zooms 9 to 12: one per square of the zoom-7 tile grid, or of the zoom-8 grid where a
+  zoom-7 square came to more than 20 MB (London, the Midlands, the North West). Largest 17.8 MB, median 4.4 MB,
+  311 MB in all. `index.json` lists them.
+- Each tile from zoom 9 to 12 lies inside exactly one square. Checked: the files hold 43,695 tiles between them,
+  the same as the single file.
+
+`map.js` reads the light file for zooms 0 to 8 and, above that, the file for the square that holds each tile, so
+a visitor only touches the light file and the files for the area in view. While a regional file loads, the river
+file's own land and lakes (Natural Earth, already loaded with the rivers) are drawn underneath, so the coast and
+the largest lakes show at no extra download; smaller lakes such as Windermere appear only with the street map.
+`?osm=single` uses the single file; with no `tiles/region/` the map uses the single file as before.
+`?nolite` leaves out the land underneath (to measure it). The test site serves both sets.
+
+**Results on the real host** (Mac's built-in browser, London, 16 December, 12:00 to 12:10 UTC, minutes after a
+deploy, so every file started cold):
+
+| File | Size | First read (cold, `MISS`) | Next read (`HIT`) |
+|---|---|---|---|
+| Regional, small | 1.4 MB | 0.11 s | 13 ms |
+| Regional, median | 3.9 MB | 0.21 s | 13 ms |
+| Light first file | 8.5 MB | 0.33 s | 13 ms |
+| Regional, largest | 17.8 MB | 0.51 s | 16 ms |
+| River file | 26 MB | 0.65 s | 15 ms |
+| Single file | 320 MB | 9.2 s | 14 ms |
+
+- Jumping the map to three areas nobody had loaded (Dartmoor, mid Wales, Norfolk, zoom 11) read one regional file
+  each; its first read took 0.25 to 0.92 s and the view settled within about 1 s.
+- **Bytes per visit are the same.** The Burnsall session (open the place, zoom to 13, 14, pan, 15), run with the
+  same script on both: 973 KB of street map from the regional files against 961 KB from the single file, plus
+  about 0.24 MB of river tiles either way. The first view of the whole map read 366 KB from the light file.
+- The forecast panel does not wait for the map. Locally, with every regional file held back for 8 s, the place
+  page showed its answer in 0.47 s, and the map showed rivers, marks and land within 3 s.
+- axe-core: no violations on the 22 usual views.
+
+**What it means.** The wait after the 10-minute cache runs out falls from 6 to 11 s to under 1 s in these
+tests, because the cache only has to fetch the small file for one area. The cost: about 60 files to publish
+instead of one, a build step of under a minute, and twice the storage while both sets are kept. On Pages the
+site stays well under 1 GB with one set (about 355 MB, as now). Not measured: other regions of the world, phones on
+mobile networks, and how often real visitors meet a cold file.
 
 ### The 320 MB map trial
 
