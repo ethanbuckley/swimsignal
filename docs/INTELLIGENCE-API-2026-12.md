@@ -7,7 +7,7 @@ contacted and nothing was bought.
 
 The prototype is in [`prototypes/intelligence-api-2026-12/`](../prototypes/intelligence-api-2026-12/README.md):
 an OpenAPI 3.1 specification, 14 example answers, a local server, a developer documentation page, the licence
-register as code, keys with rate limits, and 28 tests (`tests/test_intelligence_api.py`).
+register as code, keys with rate limits, and 29 tests (`tests/test_intelligence_api.py`).
 
 **Revised 16 December, after review.** The review asked for direct NOAA GFS as the £0 candidate for a paid route, a
 rate-limited free research tier for permitted uses only, and a rights check across training, live inputs and
@@ -264,10 +264,18 @@ review of the terms and the check of Ethan's employment contract are one-off ste
 Why a key for a free tier: the key is where the user agrees to the permitted uses, and it is what the rate limit
 counts. Without one, a free tier is a public bulk feed, and Open-Meteo's free terms allow non-commercial use only.
 
-- **Permitted:** non-commercial research and teaching; public-interest journalism; charity, club and community
-  information given free; personal non-commercial apps. **Not permitted:** resale, sublicensing or bulk
-  redistribution; any product that is sold or carries advertising; safety-critical decisions; implying endorsement;
-  removing the attribution or disclaimer. The draft is served in `/v1/sources` as `research_terms`. It needs the
+- **Eligibility follows the use, not the user** (Ethan, 16 Dec). A charity, newsroom or free service qualifies
+  only for a use that is itself non-commercial: no subscription, advertising, paid product or promotion, and not a
+  commercial entity's undisclosed research. These are Open-Meteo's own examples of commercial use, and it defines
+  non-commercial by Creative Commons' interpretation **[checked: open-meteo.com/en/terms, 16 Dec]**. Voluntary
+  donations are allowed there.
+- **Permitted:** public research at public institutions; teaching; journalism with no paywall or advertising on
+  the piece; free charity, club and community information; personal apps. **Not permitted:** anything with
+  subscriptions or ads; commercial products, consultancy or promotion; resale or bulk redistribution;
+  safety-critical decisions; implying endorsement; removing the attribution or disclaimer.
+- **Source conditions** are drawn from the register, so they cannot drift: Open-Meteo (non-commercial only), Met
+  Office rain and radar (CC BY-SA: adapted material keeps the licence), OpenStreetMap (ODbL: a derived database
+  keeps the licence). Served in `/v1/sources` as `research_terms.source_conditions`. The whole draft needs the
   solicitor's reading (README "Before taking money") before anyone is offered it.
 - **Limits:** 60 requests a minute and 1,000 a UTC day per key. Keyless service routes: 10 a minute, 200 a day per
   client address. Fixed windows, so a Worker can keep them in KV or D1 counters. A 1,000-a-day key costs at most

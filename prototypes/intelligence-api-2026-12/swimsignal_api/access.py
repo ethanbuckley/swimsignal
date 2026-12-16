@@ -28,23 +28,46 @@ DEFAULT_KEYS = HERE / "fixtures" / "demo-keys.json"
 OPEN_ROUTES = (("status",), ("coverage",), ("sources",))
 
 RESEARCH_TERMS = {
-    "id": "research-terms-draft-1",
+    "id": "research-terms-draft-2",
     "status": "draft for review; not offered to anyone",
+    # Eligibility follows the use, not the user: a charity, a newsroom or a free service qualifies only for a use
+    # that is itself non-commercial, because Open-Meteo's free terms (read 16 Dec 2026, open-meteo.com/en/terms)
+    # define non-commercial use by Creative Commons' interpretation and list ads and subscriptions as commercial.
+    "eligibility": "Every use made of the data must be non-commercial. Being a charity, a public body, a newsroom or a "
+                   "free service does not by itself qualify: the use must carry no subscription, advertising, paid "
+                   "product or promotion, and must not support a commercial entity's undisclosed research.",
     "permitted": [
-        "non-commercial research and teaching",
-        "journalism and reporting in the public interest",
-        "charity, club and community information given free of charge",
-        "personal, non-commercial apps and tools",
+        "public research at public institutions, published or meant to be",
+        "teaching and educational content",
+        "journalism, where the article or tool using the data carries no paywall or advertising",
+        "charity, club and community information given free, with no subscription or advertising",
+        "personal, non-commercial apps and home automation",
+        "voluntary donations or a tip jar do not make a use commercial",
     ],
     "not_permitted": [
+        "any website, app or service with subscriptions or advertising",
+        "commercial products, consultancy or promotional activity",
+        "undisclosed research at commercial entities",
         "resale, sublicensing or bulk redistribution of the data",
-        "use in a product or service that is sold, or that carries advertising",
         "safety-critical decisions: the forecasts are planning aids, never a statement that water is safe",
         "implying that SwimSignal or any data provider endorses the user",
         "removing or changing the attribution and the disclaimer carried in meta",
     ],
     "attribution": "Show meta.attribution and meta.disclaimer wherever the data is shown.",
 }
+
+
+def source_conditions() -> list[dict]:
+    """The conditions specific sources add for a research user, drawn from the register so they cannot drift:
+    every source the research profile serves whose terms add more than credit."""
+    from . import sources as src
+    extra = {
+        "access_terms": "Non-commercial use only, as the source's free service allows; the eligibility rule above.",
+        "open_share_alike": "Material adapted from it, or a database derived from it, must be offered under the same "
+                            "licence.",
+    }
+    return [{"source": s["id"], "licence": s["licence"], "condition": extra[s["api_status"]]}
+            for s in src.SOURCES if s["api_status"] in extra]
 
 
 @dataclass(frozen=True)

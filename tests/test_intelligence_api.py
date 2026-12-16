@@ -207,6 +207,15 @@ def test_data_routes_need_a_key_and_service_routes_do_not(app):
     assert body["data"]["research_terms"]["not_permitted"]
 
 
+def test_research_terms_follow_the_use_and_name_each_sources_conditions(app):
+    _, _, body = app.handle("GET", "/v1/sources", "", {})
+    terms = body["data"]["research_terms"]
+    assert "non-commercial" in terms["eligibility"] and "does not by itself qualify" in terms["eligibility"]
+    named = {c["source"] for c in terms["source_conditions"]}
+    served = {s["id"] for s in sources.SOURCES if s["api_status"] in ("access_terms", "open_share_alike")}
+    assert named == served
+
+
 def test_keys_are_stored_hashed():
     raw = (access.DEFAULT_KEYS).read_text()
     assert all(k not in raw for k in DEMO_KEYS.values())

@@ -301,7 +301,7 @@ class App:
                 "permission_needed": "No usable licence yet; ask the publisher in writing first.",
                 "not_redistributable": "Terms forbid reuse, display or republishing without permission."},
                 "sources": src.SOURCES,
-                "research_terms": access.RESEARCH_TERMS,
+                "research_terms": {**access.RESEARCH_TERMS, "source_conditions": access.source_conditions()},
                 "profiles": {k: list(v) for k, v in src.ALLOWED.items()},
                 # source_ids, not sources: this is a record about the data, not a part made from it, so the gate
                 # must not withhold it or add its sources to the attribution.
