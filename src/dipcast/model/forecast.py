@@ -527,6 +527,17 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
                 version += head_stamp()
                 out["assumptions"]["rain_ensemble"]["headline_leads"] = [int(k) for k in config.ENSEMBLE_HEADLINE_LEADS]
                 out["assumptions"]["version"] = version
+    # The forecast engine's end-to-end weather pipelines (src/dipcast/engine/exposure.py,
+    # docs/ENGINE-SHADOW-TRIAL-2026-12.md): the same overflows through the same steps on the single forecast's rain and
+    # on NOAA GFS rain, kept in memory for the engine. Off unless DIPCAST_ENGINE_SHADOW=1; changes nothing here.
+    if log_to_store:
+        try:
+            from dipcast.engine import exposure as engine_exposure
+            if engine_exposure.enabled(now):
+                engine_exposure.capture(now, lat, lon, ov, days, model, hist, weights, travel, rain, p_prod,
+                                        avail_single)
+        except Exception as e:  # noqa: BLE001 - a shadow must never fail the forecast
+            log.warning("engine exposure skipped: %s", e)
     # The live-status shadow (docs/LIVE-STATUS-SHADOW-TEST-2026-10.md): for the forecast log only, from the
     # same site-day frame, so it costs no rain request. Nothing below reads it but log_forecast.
     # With DIPCAST_LIVE_STATUS=1 (off by default; docs/LIVE-STATUS-BACKTEST-2026-11.md) the same figure becomes the
@@ -627,7 +638,7 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
         try:
             spot_rain = fetch_forecast(cells_for_sites(pd.Series([lat]), pd.Series([lon])))
             hourly = spot_rain.assign(time=spot_rain["time"].dt.tz_convert(LOCAL_TZ)).set_index("time")["precip_mm"].sort_index()
-            ends = pd.DatetimeIndex([d + pd.Timedelta(hours=ecoli.SAMPLE_HOUR) for d in days])
+            ends = ecoli.window_ends(days)   # 12:00 local wall-clock time, clock-change days included
             r48, r24, cov48, _ = ecoli.rain_windows(hourly, ends, return_coverage=True)
             X = ecoli.features(r48, r24, risk, np.full(len(days), 1.0 if pin.mode == "lake" else 0.0), days)
             p_ec = em.predict(X)

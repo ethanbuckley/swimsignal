@@ -55,19 +55,25 @@ class Value:
     # "exact": valid_at is the time the value describes. "fetch_stamp": the provider gives no such time, so valid_at
     # is when SwimSignal fetched it, which is later than the truth: its age is understated, and every row says so.
     time_basis: str = "exact"
+    # When SwimSignal read it from the provider (for a cached record, the first read). Optional; kept out of the JSON
+    # when unknown, so snapshots without it keep their fingerprints.
+    ingested_at: pd.Timestamp | None = None
 
     def to_json(self) -> dict:
         def iso(t):
             t = _ts(t)
             return None if t is None else t.isoformat()
         v = None if self.value is None or not math.isfinite(float(self.value)) else float(self.value)
-        return {"name": self.name, "value": v, "valid_at": iso(self.valid_at), "available_at": iso(self.available_at),
-                "source": self.source, "time_basis": self.time_basis}
+        out = {"name": self.name, "value": v, "valid_at": iso(self.valid_at), "available_at": iso(self.available_at),
+               "source": self.source, "time_basis": self.time_basis}
+        if self.ingested_at is not None:
+            out["ingested_at"] = iso(self.ingested_at)
+        return out
 
     @classmethod
     def from_json(cls, d: dict) -> Value:
         return cls(d["name"], d["value"], _ts(d.get("valid_at")), _ts(d.get("available_at")), d.get("source", ""),
-                   d.get("time_basis", "exact"))
+                   d.get("time_basis", "exact"), _ts(d.get("ingested_at")))
 
 
 @dataclass(frozen=True)
@@ -105,6 +111,11 @@ SPECS = {
     "gfs_rain_48h": Spec("gfs_rain_48h", "forecast", 12.0, 0.0, 500.0,
                          "NOAA GFS rain (mm) over the same window at the same cell centre (engine/gfs.py)"),
     "gfs_rain_24h": Spec("gfs_rain_24h", "forecast", 12.0, 0.0, 400.0, "as gfs_rain_48h, 24 h"),
+    "exposure_om": Spec("exposure_om", "forecast", 6.0, 0.0, 1.0,
+                        "production's spill model and transport rerun on the single Open-Meteo forecast at every "
+                        "upstream overflow (engine/exposure.py): the replica of production's exposure"),
+    "exposure_gfs": Spec("exposure_gfs", "forecast", 12.0, 0.0, 1.0,
+                         "the same, on NOAA GFS rain at every upstream overflow, past month included"),
 }
 
 CROSS_CHECKS = (

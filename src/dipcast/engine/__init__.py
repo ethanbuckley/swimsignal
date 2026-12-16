@@ -18,4 +18,4 @@ DIPCAST_ENGINE_SHADOW=1, inside a guard that logs and carries on if it fails.
   build     the adapter that reads one build's own forecast rows into snapshots (the only part that knows the build)
 """
 
-ENGINE_VERSION = "engine-0.2.0"   # 0.2.0: monthly files, build and input times, row kinds
+ENGINE_VERSION = "engine-0.3.0"   # 0.2.0: monthly files, build and input times, row kinds; 0.3.0: recipe models, GFS, window_end

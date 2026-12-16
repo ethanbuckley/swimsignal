@@ -51,6 +51,12 @@ COLUMNS = (
     ("due_reason", "VARCHAR"), ("issue_gap_min", "DOUBLE"), ("engine_version", "VARCHAR"),
     ("row_kind", "VARCHAR"), ("production_issued_at", "TIMESTAMPTZ"), ("input_times", "VARCHAR"),
     ("fetch_stamp_inputs", "VARCHAR"), ("ran_at", "TIMESTAMPTZ"), ("build_id", "VARCHAR"), ("commit", "VARCHAR"),
+    ("window_end", "TIMESTAMPTZ"),   # the rain window's end for the target day, UTC (features.window_end)
+    # The weather behind the row's own rain (recipe models): the provider's run time (null when the provider does not
+    # give one, as Open-Meteo), its publication, and SwimSignal's ingestion. generated_at is ran_at. published_at stays
+    # null: engine rows are never published.
+    ("weather_run_at", "TIMESTAMPTZ"), ("weather_published_at", "TIMESTAMPTZ"), ("weather_ingested_at", "TIMESTAMPTZ"),
+    ("published_at", "TIMESTAMPTZ"),
 )
 NAMES = tuple(c for c, _ in COLUMNS)
 
@@ -137,11 +143,21 @@ def issue(snapshots: list[Snapshot], registry: list[reg.ModelSpec] | None = None
                          None if pred is None else pred.p, None if pred is None else pred.q10,
                          None if pred is None else pred.q50, None if pred is None else pred.q90,
                          p_model, p_prod, used, reason, json.dumps(states, sort_keys=True), sha, ifp, why, gap,
-                         ENGINE_VERSION, kind, prod_t, times, approx, ran, build_id, commit))
+                         ENGINE_VERSION, kind, prod_t, times, approx, ran, build_id, commit, feat.window_end(snap.target_day),
+                         *_weather_times(m, snap), None))
         snaps[sha] = snap.to_json()
     df = pd.DataFrame(rows, columns=list(NAMES))
     summary["rows"] = len(df)
     return df, snaps, summary
+
+
+def _weather_times(m, snap) -> tuple:
+    w = snap.values.get(f"{(m.params or {}).get('rain', '')}_rain_48h")
+    if w is None:
+        return None, None, None
+    run = w.valid_at if w.time_basis == "exact" else None
+    pub = w.available_at if w.time_basis == "exact" else None
+    return run, pub, w.ingested_at
 
 
 # ------------------------------------------------------------------ the log

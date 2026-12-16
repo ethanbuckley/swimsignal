@@ -25,8 +25,15 @@ production's own frozen E. coli model:
 | `climatology@2` | baseline | the stamped model's base rate (as before) |
 | `recipe_om@1` | replica | production's plain E. coli model (`data/processed/ecoli_model.json`, run only if the file is at sha256 `7daf7c8e…`) with the build's own Open-Meteo rain windows |
 | `recipe_gfs@1` | candidate | the same model and file with NOAA GFS rain windows over the same 48 h and 24 h to 12:00 local on the target day |
+| `e2e_om@1` | replica | production end to end on its single Open-Meteo forecast: overflow exposure and bathing-water rain (section 9) |
+| `gfs_e2e@1` | candidate | the whole pipeline on NOAA GFS: the spill model at every upstream overflow and the E. coli model at the bathing water (section 9) |
 
 Nothing is fitted. The two recipe models differ only in the rain source, so:
+
+(A caveat from the independent audit, 16 Dec. `recipe_gfs` swaps only the rain at the bathing water. Its exposure
+term is still production's, built from Open-Meteo rain at every upstream overflow. That exposure carries the model's
+largest standardised coefficient: 0.79 on logit exposure, against 0.64 on 48-hour rain. `recipe_gfs` is therefore
+not an independent GFS forecast. `gfs_e2e` (section 9) is.)
 
 - `recipe_om` should give back production's `p_ecoli_plain` on every line. Each build checks this
   (`build.replica_check`) and writes the result to the health and to `engine_report.json`. A mismatch means the engine
@@ -77,8 +84,8 @@ This is one build and says nothing about which rain is better.
 | Check | State | Evidence |
 |---|---|---|
 | Archive isolation | Confirmed in tests | The engine writes only `state/engine-*.parquet` and `state/engine_report.json`. The test compares the state database's table list and a checksum of `forecast_points` before and after a run (unchanged), and checks that no other file appears. The verification archive copies engine rows as forecast `ecoli_gt900_engine`, model by model, and four mirror seals keep sealed samples out (section 5 of the engine doc). No public page or file reads an engine file. |
-| Storage retention | Set | Rows: monthly Parquet, kept. At about one issue an hour for 4 models and 695 lines, the estimate is at most about 5 MB a day and 35 MB for the week (the 15 Dec replay measured 1.9 MB a day at 17 builds). GFS cache: under `state/cache/engine_gfs`, about 11 KB a record (the UK and Ireland box only), deleted after 96 h by `gfs.prune`, so at most about 20 MB. |
-| Quota accounting | Confirmed in tests | Open-Meteo: the engine makes no request. It reads the rain cache file production already fetched, and a test makes any Open-Meteo call fail. NOAA: no quota, and every request is counted in the health (`gfs.ledger`). GitHub Actions: swimsignal is public, so its standard runners are free. The 2,000-minute limit belongs to Galileo and is untouched. Added build time: about 21 s when a new GFS cycle arrives (4 a day), a few seconds otherwise, and at most 240 s (`gfs.MAX_SECONDS`). |
+| Storage retention | Set | Rows: monthly Parquet, kept. At about one issue an hour for 6 models and 695 lines, the estimate is at most about 8 MB a day and 55 MB for the week (the 15 Dec replay measured 1.9 MB a day for 4 models at 17 builds). GFS cache: under `state/cache/engine_gfs`, about 11 KB a record (the UK and Ireland box only). `gfs.prune` keeps the 6-hour chain records 34 days (the spill model's month) and the rest 96 h: 14 MB measured for a full month's chain plus one cycle. |
+| Quota accounting | Confirmed in tests | Open-Meteo: the engine makes no request. It reads the rain cache file production already fetched, and a test makes any Open-Meteo call fail. NOAA: no quota, and every request is counted in the health (`gfs.ledger`). GitHub Actions: swimsignal is public, so its standard runners are free. The 2,000-minute limit belongs to Galileo and is untouched. Added build time: the GFS fetch took 146 s from an empty cache (1,740 requests, 335 MB, measured 16 Dec), then about 20 s when a new cycle arrives (4 a day), and never more than 240 s (`gfs.MAX_SECONDS`; records fetched before the limit stay cached, so the next build finishes the job). The overflow runs (section 9) add about 0.5 s a spot, capped at 180 s a build (`exposure.BUDGET_S`). |
 | Input timestamps | Set, one known limit | GFS: valid_at = cycle run time, available_at = NOAA's Last-Modified, both exact. Production lines: their own `issued_at`. Open-Meteo: the cache's fetch time, marked `fetch_stamp` on every row because Open-Meteo does not say which model run it served, so that rain's age is understated. A GFS cycle is used only if every record was published before the issue. |
 | Rollback | Ready | Unset `DIPCAST_ENGINE_SHADOW`. The next build issues nothing and does not install pygrib. The engine files are self-contained and change nothing else, so they can stay. Deleting them (state release assets and the Actions cache) is a separate step that needs Ethan. |
 
@@ -107,7 +114,9 @@ Unset the switch and report if any of these happen:
 - the replica check shows any line over tolerance in the first two builds (the engine is not reading production's
   inputs);
 - `recipe_gfs` is its own forecast on fewer than 90% of lines over a whole day;
-- a build fails, or its median time rises by more than 2 minutes;
+- a build fails, or its median time rises by more than 3 minutes after the first build (the first fetches a month
+  of GFS history; expected about 1 to 2 minutes after that, mostly the overflow runs);
+- the overflow replica (`exposure_replica` in the health) shows any difference over 1e-9;
 - the log passes 50 MB in the week;
 - anything outside the engine files changes.
 
@@ -126,9 +135,90 @@ radar extra already carries the same risk.
 3. From the end time, builds issue nothing even with the switch on. A value that does not parse ends the trial at
    once. Then unset both variables.
 
+## 8. The rain window across clock changes
+
+Ethan found that the engine's window end (local midnight plus 12 hours) lands at 13:00 on 28 March 2027 and 11:00 on
+31 October 2027. I confirmed this in the engine and in production: `model/forecast.py` line 630 builds the window the
+same way. Several research scripts do too (`scripts/build_any_point.py`, `lake_order.py`, `river_usual.py`).
+
+**Convention (agreed with the Galileo phase 2 thread on 16 Dec):** the E. coli rain window ends at 12:00 Europe/London
+wall-clock time on the target day. That is 11:00 UTC in summer time and 12:00 UTC in winter. Build it from the calendar
+date plus 12:00, localised to Europe/London, never as midnight plus a Timedelta. The decision time for the 2027 read
+stays 08:00 Europe/London.
+
+**Fixed in both, on this PR (not merged).** Ethan's message of 16 Dec asked for the discrepancy to be resolved "in
+the research and production pipelines". Production and the engine now share one rule, `ecoli.window_ends`:
+
+- `model/forecast.py` line 630 and `scripts/build_any_point.py` (the click-anywhere data) use it;
+- the engine's `features.window_end` calls it, so the two cannot drift apart;
+- every engine row logs its `window_end`.
+
+The effect on production is one hour of the rain window on two days a year, both outside the May to September season
+the model was fitted on, so the fit is unchanged. It reaches the public page only when Ethan merges the PR.
+
+**Tests:** `tests/test_ecoli_window_ends.py` covers 27 to 29 March, 1 July, 30 October to 1 November and two winter
+days. It also checks a forecast's whole day grid across both changes, where every window must still hold exactly 48
+and 24 hourly values. The engine tests cover the same days.
+
+**Left as they are:** the finished research scripts that use the old rule (`lake_order.py`, `lake_order_overflow.py`,
+`river_usual.py`, `river_usual_winter.py`, `river_winter/days_read.py`). Their recorded results stand as run, and
+their windows only differ on the two clock-change days, outside the season.
+
+## 9. End to end on GFS: overflows and bacteria
+
+Ethan noted that `recipe_gfs` still takes production's exposure (`forecast_points.risk`), which comes from Open-Meteo
+rain at every upstream overflow. I confirmed this. `gfs_e2e` removes it:
+
+1. Inside `forecast_point`, behind the engine switch, `engine/exposure.py` takes the same upstream overflows, weights
+   and travel times production has just used. It runs them through production's own steps (`spill_probabilities`,
+   `calibrate_by_lead`, `scotland_trial.calibrate`, `combine_daily`, the missing-weight rule) on GFS rain at every
+   overflow cell. This is one guarded call that returns nothing to production.
+2. The GFS rain is one whole-box fetch per build (`gfs.for_build`). It covers 31 days of past hours from the 6-hour
+   chain, for the spill model's 30-day features, then the cycle's forecast to the end of the last local day. No
+   Open-Meteo value enters.
+3. The engine then runs production's frozen E. coli model on GFS rain at the bathing water with the GFS exposure.
+
+The like-for-like base is `e2e_om`: production's single-forecast exposure (before the ensemble headline) with its
+Open-Meteo rain. For the weather provider's effect:
+
+- `gfs_e2e` minus `e2e_om` is the whole effect;
+- `recipe_gfs` minus `recipe_om` is the part that comes through the bathing water's own rain;
+- the difference between the two is the part through the overflows.
+
+**Check.** At the first 10 spots of each build, the module reruns its steps on production's own rain. The result must
+equal production's own exposure to 1e-9 (`exposure_replica` in the health). It passes in tests with the real spill
+model, but synthetic overflows. The real overflow table needs the build's river network, which is not in the cloud
+container, so the first trial build is the first real run. The spill model was fitted on Open-Meteo-type rain, and the
+GFS past is a chain of 6-hour forecasts rather than observed rain. Any difference therefore measures the pipeline as a
+whole, not GFS's skill alone.
+
+## 10. Four comparable pipelines
+
+| Pipeline | State | Run time | Publication time | Notes |
+|---|---|---|---|---|
+| Production | running (the reference) | none from Open-Meteo | none | fetch stamp only, marked on every row |
+| NOAA GFS end to end | built (`gfs_e2e`, `recipe_gfs`) | cycle, exact | NOAA Last-Modified, exact | first real run at the first trial build |
+| ECMWF AIFS | prepared | cycle, exact | object Last-Modified (00z of 16 Dec: 05:24 UTC) | same route as GFS: index plus byte range on `storage.googleapis.com/ecmwf-open-data` (checked from the cloud 16 Dec). Steps are 6-hourly, so the spill model's hourly peak features need a rule: the plan is the GFS chain for past hours and AIFS for forecast hours, as the multi-model thread swaps forecast hours only |
+| Multi-model mean | prepared | each member's | latest member's | equal-weight mean of GFS and AIFS forecast hours first. The multi-model thread found learned blends no better than the best single model or the equal mean |
+
+All four use the same decision times (every hourly engine issue), places, target days and leads, the same window end,
+and the same frozen models. Each engine row now carries the times Ethan listed:
+
+- the weather run time (`weather_run_at`);
+- its publication (`weather_published_at`);
+- SwimSignal's ingestion (`weather_ingested_at`, the first read from the provider);
+- the generation time (`ran_at`);
+- a publication time (`published_at`, always empty because engine rows are never published).
+
+Each row also says whether it is the model's own forecast or production's fallback. AIFS and the mean need one
+adapter each that returns the same whole-box hourly grid as `gfs.hourly_grid`. The engine, exposure runs and registry
+then take them unchanged.
+
 ## Files
 
-- `src/dipcast/engine/gfs.py`: NOAA GFS reader (byte ranges, exact times, time box, ledger, cache pruning)
+- `src/dipcast/engine/gfs.py`: NOAA GFS reader (byte ranges, exact times, time box, ledger, cache pruning, whole-box grid)
+- `src/dipcast/engine/exposure.py`: the overflow half of the end-to-end pipelines
+- `src/dipcast/model/forecast.py`: one guarded call to it, off unless the switch is on
 - `src/dipcast/engine/models.py`: the `ecoli_recipe` family
 - `src/dipcast/engine/features.py`: features f2
 - `src/dipcast/engine/inputs.py`: new inputs and checks

@@ -1,5 +1,6 @@
 """Write the engine registry's 16 Dec 2026 change (docs/ENGINE-SHADOW-TRIAL-2026-12.md): retire the f1 entries and
-add production@2, climatology@2, recipe_om@1 and recipe_gfs@1 for features f2. Each new entry's sha256 is
+add production@2, climatology@2, recipe_om@1 and recipe_gfs@1 for features f2; later the same day, the end-to-end
+pair e2e_om@1 and gfs_e2e@1 (engine/exposure.py). Each new entry's sha256 is
 models.content_sha over every field but sha256 and status. Run once; it refuses to add an entry twice."""
 
 import json
@@ -36,6 +37,22 @@ new = [
          provenance="The same frozen model as recipe_om, with NOAA GFS rain (engine/gfs.py) in place of Open-Meteo's. "
                     "Nothing is fitted: recipe_gfs minus recipe_om is the weather provider's effect with the model "
                     "held fixed. GFS is free for commercial use (NOAA open data)."),
+    dict(name="e2e_om", version="1", family="ecoli_recipe", role="replica", cadence="hourly",
+         required=["om_rain_48h", "om_rain_24h", "exposure_om", "lake", "target_day_ord"], optional=[],
+         params={"model_file": MODEL, "model_sha256": SHA, "rain": "om", "exposure": "exposure_om"},
+         features_version="f2",
+         provenance="Production end to end on the single Open-Meteo forecast: the spill model, lead calibration and "
+                    "transport rerun at every upstream overflow (engine/exposure.py), then the frozen E. coli model on "
+                    "the spot's Open-Meteo rain. No ensemble headline, so it is the like-for-like base for gfs_e2e. "
+                    "Not fitted here."),
+    dict(name="gfs_e2e", version="1", family="ecoli_recipe", role="candidate", cadence="hourly",
+         required=["gfs_rain_48h", "gfs_rain_24h", "exposure_gfs", "lake", "target_day_ord"], optional=[],
+         params={"model_file": MODEL, "model_sha256": SHA, "rain": "gfs", "exposure": "exposure_gfs"},
+         features_version="f2",
+         provenance="The same pipeline as e2e_om with NOAA GFS rain everywhere: at every upstream overflow (31 days "
+                    "of past hours from the 6-hour chain, then the cycle's forecast) and at the bathing water. No "
+                    "Open-Meteo value enters. gfs_e2e minus e2e_om is the weather provider's whole effect; "
+                    "recipe_gfs minus recipe_om is its effect through the bathing water's own rain only."),
 ]
 added = 0
 for m in doc["models"]:
@@ -48,6 +65,6 @@ for m in new:
     m["status"] = "active"
     doc["models"].append(m)
     added += 1
-doc["version"] = "1.1.0"
+doc["version"] = "1.2.0"
 P.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 print("added", added)

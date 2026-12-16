@@ -15,7 +15,9 @@ distribution, so the chance and the interval cannot disagree.
   log_linear    mean log10 E. coli = the base rate's mean + sum(coef x feature); missing optional features count 0
   ecoli_recipe  production's own frozen E. coli logistic model (params.model_file, checked against params.model_sha256),
                 with the rain from params.rain ("om": the build's Open-Meteo rain, so it should give production's
-                p_ecoli_plain back; "gfs": NOAA GFS). Exposure, lake and season as production. Only the rain source
+                p_ecoli_plain back; "gfs": NOAA GFS) and the exposure named by params.exposure (default
+                exposure_risk, production's; exposure_om or exposure_gfs for the end-to-end pipelines, exposure.py).
+                Lake and season as production. Only the rain source
                 differs between the two, so their difference is the weather provider's, not the model's. No interval:
                 the logistic model gives a chance only
 
@@ -176,6 +178,7 @@ def recipe_chance(params: dict, f: dict[str, float]) -> float:
         _RECIPES[key] = ecoli.EcoliModel.from_json(ROOT / params["model_file"])
     src = params["rain"]
     day = pd.Timestamp.fromordinal(int(f["target_day_ord"]))
-    X = ecoli.features([f[f"{src}_rain_48h"]], [f[f"{src}_rain_24h"]], [f["exposure_risk"]], [f["lake"]],
+    X = ecoli.features([f[f"{src}_rain_48h"]], [f[f"{src}_rain_24h"]], [f[params.get("exposure", "exposure_risk")]],
+                       [f["lake"]],
                        pd.DatetimeIndex([day]))
     return float(_RECIPES[key].predict(X)[0])

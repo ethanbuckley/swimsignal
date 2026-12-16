@@ -50,6 +50,19 @@ def season_day(when) -> np.ndarray:
     return np.where((month >= 10) | (month == 1), last, np.where(month < 5, first, doy))
 
 
+def window_ends(days, tz: str = "Europe/London") -> pd.DatetimeIndex:
+    """Where each day's rain windows end: SAMPLE_HOUR:00 wall-clock time in `tz` on that calendar day, tz-aware.
+
+    Built from the date and the wall-clock hour. Local midnight plus a 12-hour Timedelta, used until 16 Dec 2026,
+    lands at 13:00 on the day the clocks go forward and 11:00 on the day they go back (28 Mar and 31 Oct 2027), an
+    hour off on two days a year, both outside the May-September season the model was fitted on. Convention agreed
+    with the engine and the Galileo research scripts: 12:00 Europe/London, 11:00 UTC in summer, 12:00 in winter."""
+    t = pd.DatetimeIndex(pd.to_datetime(days))
+    local = t.tz_convert(tz) if t.tz is not None else t
+    naive = pd.DatetimeIndex([pd.Timestamp(d.date()) for d in local]) + pd.Timedelta(hours=SAMPLE_HOUR)
+    return naive.tz_localize(tz)
+
+
 def features(rain_48h, rain_24h, risk, lake, when) -> pd.DataFrame:
     """Array-like inputs of equal length; `when` is datetime-like (for day of year)."""
     r48 = np.log1p(np.clip(np.asarray(rain_48h, dtype=float), 0, None))

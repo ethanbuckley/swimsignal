@@ -210,6 +210,16 @@ It runs beside a replica (`recipe_om`) fed production's own Open-Meteo rain, so 
 from the model. On the last build of 15 December the candidate issued its own forecast on 690 of 695 lines. The
 switch and an automatic end date (`DIPCAST_ENGINE_SHADOW_UNTIL`) are Ethan's to set.
 
+Later on 16 December, after Ethan's next review:
+
+- `gfs_e2e` runs the whole pipeline on GFS, with the spill model at every upstream overflow, so it no longer inherits
+  production's exposure. `e2e_om` is its like-for-like base.
+- The rain window's end is fixed to 12:00 Europe/London wall-clock time in the engine and in production (one shared
+  rule, `ecoli.window_ends`).
+- Each row carries the weather run, publication, ingestion and generation times.
+
+See sections 8 to 10 of the trial document.
+
 ## Files
 
 `src/dipcast/engine/` (inputs, features, models, schedule, engine, storage, replay, monitor, build), `data/research/engine/

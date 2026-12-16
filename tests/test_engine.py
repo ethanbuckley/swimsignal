@@ -639,12 +639,118 @@ def test_gfs_series_deaccumulates_chains_and_refuses_late_records():
     assert late["cycle"] == pd.Timestamp("2026-12-16T00:00:00Z") and late["published"] <= t
 
 
-def test_gfs_cache_is_pruned_after_four_days(tmp_path, monkeypatch):
+def test_gfs_cache_keeps_the_chain_a_month_and_the_rest_four_days(tmp_path, monkeypatch):
     from dipcast import config
     from dipcast.engine import gfs
     monkeypatch.setattr(config, "CACHE", tmp_path)
-    for c in ("2026121000", "2026121512"):
+    for name in ("2026111000_f001", "2026121000_f001", "2026121000_f030", "2026121512_f030"):
         for ext in (".npy", ".json"):
-            (gfs.cache_dir() / f"{c}_f001{ext}").write_text("x")
-    assert gfs.prune(pd.Timestamp("2026-12-16T12:00:00Z")) == 2
-    assert sorted(p.name for p in gfs.cache_dir().iterdir()) == ["2026121512_f001.json", "2026121512_f001.npy"]
+            (gfs.cache_dir() / f"{name}{ext}").write_text("x")
+    assert gfs.prune(pd.Timestamp("2026-12-16T12:00:00Z")) == 4
+    assert sorted(p.stem for p in gfs.cache_dir().iterdir()) == ["2026121000_f001"] * 2 + ["2026121512_f030"] * 2
+
+
+# ------------------------------------------------------------------ the rain window's end across clock changes (16 Dec)
+@pytest.mark.parametrize("day,local,utc", [
+    ("2027-03-28", "12:00", "11:00"),   # clocks go forward at 01:00: local midnight + 12 h would be 13:00
+    ("2027-07-01", "12:00", "11:00"),
+    ("2027-10-31", "12:00", "12:00"),   # clocks go back at 02:00: local midnight + 12 h would be 11:00
+    ("2027-03-27", "12:00", "12:00"),
+    ("2027-11-01", "12:00", "12:00"),
+])
+def test_rain_window_ends_at_local_midday_on_clock_change_days(day, local, utc):
+    t = features.window_end(day)
+    assert t.tz_convert("Europe/London").strftime("%H:%M") == local and t.strftime("%H:%M") == utc
+    assert build._ends([day])[0] == t
+    # and the window holds exactly 48 hourly stamps across the change
+    from dipcast.model import ecoli
+    hours = pd.date_range(t - H(80), t + H(5), freq="h")
+    r48, r24 = ecoli.rain_windows(pd.Series(1.0, index=hours.tz_convert("Europe/London")), build._ends([day]))
+    assert (r48[0], r24[0]) == (48.0, 24.0)
+
+
+def test_engine_rows_log_the_window_end():
+    rows, _, _ = engine.issue([snap()])
+    assert (rows["window_end"] == features.window_end(snap().target_day)).all()
+
+
+# ------------------------------------------------------------------ end-to-end weather pipelines (16 Dec)
+def _overflows():
+    return pd.DataFrame({"site_id": ["a", "b", "c"], "lat": [54.02, 53.98, 53.95], "lon": [-1.95, -1.90, -1.84],
+                         "company": ["Yorkshire Water"] * 3, "lta_spills": [40.0, 12.0, 80.0],
+                         "spill_hours": [300.0, 60.0, 900.0], "edm_operational_pct": [99.0, 98.0, 100.0]})
+
+
+def _om_rain(cells, t0):
+    hours = pd.date_range(t0 - H(24 * 32), t0 + H(24 * 6), freq="h", tz="UTC")
+    rain = np.where(np.arange(len(hours)) % 11 == 0, 3.0, 0.05)
+    return pd.concat([pd.DataFrame({"cell_lat": a, "cell_lon": b, "time": hours, "precip_mm": rain,
+                                    "issued_at": t0 - H(0.5)}) for a, b in cells], ignore_index=True)
+
+
+def test_end_to_end_exposure_replicates_production_and_gfs_replaces_every_overflows_rain(monkeypatch):
+    from dipcast import scotland_trial
+    from dipcast.engine import exposure, gfs
+    from dipcast.ingest.rainfall import cells_for_sites
+    from dipcast.model import forecast as fc
+    monkeypatch.setattr(build, "enabled", lambda: True)
+    exposure.reset()
+    gfs.clear_build()
+    now = pd.Timestamp.now(tz="UTC").floor("h")
+    ov, model, hist = _overflows(), fc._model(), 2
+    days = fc.day_grid(now, hist, 4)
+    weights, travel = np.array([0.5, 0.3, 0.9]), np.array([10.0, 30.0, 4.0])
+    rain = _om_rain(cells_for_sites(ov["lat"], ov["lon"]), now)
+    # production, as forecast_point
+    p_raw, avail = fc.spill_probabilities(ov, days, model, rain=rain)
+    p_prod = scotland_trial.calibrate(fc.calibrate_by_lead(p_raw, first_lead=-hist), p_raw, ov)
+    prod_risk = fc.combine_daily(p_prod, weights, travel)
+    exposure.capture(now, LAT, LON, ov, days, model, hist, weights, travel, rain, p_prod, avail,
+                     gfs_fetch=_gfs_fake(rate=0.4))
+    r = exposure.RESULTS[exposure.key(LAT, LON)]
+    ok = np.isfinite(r["single"])
+    assert ok[hist:].all()
+    assert np.allclose(r["om"][ok], r["single"][ok], atol=1e-12) and np.allclose(r["single"][ok], prod_risk[ok])
+    assert r["gfs_state"] == "ok" and np.isfinite(r["gfs"][hist:]).all()
+    assert not np.allclose(r["gfs"][hist:], r["om"][hist:])           # different rain at the overflows
+    rep = exposure.replica()
+    assert rep["n_over_tol"] == 0 and rep["spots_checked"] == 1 and rep["n"] == int(ok.sum())
+    day = days[hist + 1].date()
+    e = exposure.lookup(LAT, LON, day)
+    assert e["cycle"] is not None and e["published"] <= now
+    # off: nothing is captured
+    exposure.reset()
+    monkeypatch.setattr(build, "enabled", lambda: False)
+    exposure.capture(now, LAT, LON, ov, days, model, hist, weights, travel, rain, p_prod, avail)
+    assert exposure.RESULTS == {}
+    gfs.clear_build()
+
+
+def test_real_registry_gfs_e2e_is_its_own_forecast_with_gfs_exposure(tmp_path, monkeypatch):
+    from dipcast.engine import exposure, gfs
+    t0 = pd.Timestamp.now(tz="UTC").floor("h")
+    state, p_plain, risk, days = _trial_state(tmp_path, monkeypatch, t0)
+    exposure.reset()
+    gfs.clear_build()
+    exposure.RESULTS[exposure.key(LAT, LON)] = {
+        "issued_at": t0 - H(0.1), "days": [d.date().isoformat() for d in days], "single": risk, "om": risk,
+        "gfs": risk * 0.5, "gfs_state": "ok", "cycle": t0 - H(10), "published": t0 - H(6), "om_stamp": t0 - H(0.4)}
+    out = build.run_build(t0, gfs_fetch=_gfs_fake())
+    rows = storage.read(state)
+    by = {m: g.sort_values("lead") for m, g in rows.groupby("model")}
+    assert (by["gfs_e2e"]["row_kind"] == "own").all() and (by["e2e_om"]["row_kind"] == "own").all()
+    # e2e_om with production's exposure is the replica again; gfs_e2e moves with the GFS exposure
+    assert np.allclose(by["e2e_om"]["p"].to_numpy(), p_plain, atol=1e-12)
+    assert (by["gfs_e2e"]["p"].to_numpy() < by["recipe_gfs"]["p"].to_numpy()).all()
+    assert out["exposure_replica"]["n_over_tol"] == 0 and exposure.RESULTS == {}   # cleared after the build
+
+
+def test_real_registry_rows_carry_weather_run_publication_and_ingestion_times(tmp_path, monkeypatch):
+    t0 = pd.Timestamp.now(tz="UTC").floor("h")
+    state, *_ = _trial_state(tmp_path, monkeypatch, t0)
+    build.run_build(t0, gfs_fetch=_gfs_fake())
+    rows = storage.read(state).set_index(["model", "lead"])
+    g, o = rows.loc[("recipe_gfs", 0)], rows.loc[("recipe_om", 0)]
+    assert g["weather_run_at"] < g["weather_published_at"] <= g["issued_at"] and pd.notna(g["weather_ingested_at"])
+    assert pd.isna(o["weather_run_at"]) and o["weather_ingested_at"] == t0 - H(0.4)   # Open-Meteo: fetch stamp only
+    assert rows["published_at"].isna().all() and pd.isna(rows.loc[("production", 0), "weather_run_at"])

@@ -131,10 +131,11 @@ def _cell(lat: float, lon: float) -> tuple[float, float]:
 
 
 def _ends(target_days) -> pd.DatetimeIndex:
-    """Production's window ends: 12:00 local on each target day (model/forecast.py)."""
-    from dipcast.model import ecoli
-    return pd.DatetimeIndex([pd.Timestamp(d).tz_localize(TZ) + pd.Timedelta(hours=ecoli.SAMPLE_HOUR)
-                             for d in pd.to_datetime(list(target_days))])
+    """The window ends: 12:00 Europe/London wall-clock time on each target day (features.window_end), in local time.
+    Production intends the same, but adds 12 h to local midnight (model/forecast.py), which slips an hour on the two
+    clock-change days; see docs/ENGINE-SHADOW-TRIAL-2026-12.md section 8."""
+    from dipcast.engine.features import window_end
+    return pd.DatetimeIndex([window_end(d).tz_convert(TZ) for d in pd.to_datetime(list(target_days))])
 
 
 def om_windows(lat: float, lon: float, target_days, cache: Path | None = None):
@@ -170,16 +171,18 @@ def gfs_windows(df: pd.DataFrame, issued_at, fetch=None) -> tuple[dict, dict]:
     cells = sorted({_cell(float(a), float(b)) for a, b in zip(df["lat"], df["lon"], strict=True)})
     days = sorted({pd.Timestamp(d).date().isoformat() for d in df["target_day"]})
     until = _ends(days).max()
-    gfs.reset_ledger()
     try:
         if fetch is None:
             import pygrib  # noqa: F401 - the optional `engine` extra; without it the GFS inputs are missing
-        res = gfs.hourly(cells, issued_at, until, **({"fetch": fetch} if fetch else {}))
+        grid = gfs.for_build(issued_at, until, fetch=fetch)
+        res = {k: v for k, v in grid.items() if k not in ("grid", "times")}
+        res["series"] = gfs.sample(grid, cells)
     except Exception as e:  # noqa: BLE001
         res = {"state": f"error: {e}" if str(e) else type(e).__name__, "series": None}
     info = {k: (str(v) if isinstance(v, pd.Timestamp) else v) for k, v in res.items() if k != "series"}
     info["ledger"] = dict(gfs.LEDGER)
     info["cycle_ts"], info["published_ts"] = res.get("cycle"), res.get("published")
+    info["ingested_ts"] = res.get("ingested_at")
     out: dict = {}
     s = res.get("series")
     if s is None:
@@ -195,8 +198,8 @@ def gfs_windows(df: pd.DataFrame, issued_at, fetch=None) -> tuple[dict, dict]:
 
 
 def snapshots(df: pd.DataFrame, base_rates: dict | None = None, rain_times=rain_issue_time,
-              issued_at=None, om=om_windows, gfs_win: dict | None = None, gfs_info: dict | None = None
-              ) -> list[Snapshot]:
+              issued_at=None, om=om_windows, gfs_win: dict | None = None, gfs_info: dict | None = None,
+              exposures=None) -> list[Snapshot]:
     """One snapshot per line. issued_at: the engine's issue time (default: each row's own issued_at)."""
     from dipcast import verification_archive as va
     if df.empty:
@@ -237,13 +240,28 @@ def snapshots(df: pd.DataFrame, base_rates: dict | None = None, rain_times=rain_
             if day in win and np.isfinite(win[day][0]) and np.isfinite(win[day][1]):
                 for h, v in (("48h", win[day][0]), ("24h", win[day][1])):
                     vals[f"om_rain_{h}"] = Value(f"om_rain_{h}", float(v), stamp, t,
-                                                 "Open-Meteo cache, ecoli.rain_windows", "fetch_stamp")
+                                                 "Open-Meteo cache, ecoli.rain_windows", "fetch_stamp", ingested_at=stamp)
         if gfs_win:
             g = gfs_win.get((_cell(float(r["lat"]), float(r["lon"])), day))
             if g is not None and np.isfinite(g[0]) and np.isfinite(g[1]):
                 for h, v in (("48h", g[0]), ("24h", g[1])):
                     vals[f"gfs_rain_{h}"] = Value(f"gfs_rain_{h}", float(v), gfs_info["cycle_ts"],
-                                                  gfs_info["published_ts"], f"NOAA GFS {gfs_info.get('cycle')}")
+                                                  gfs_info["published_ts"], f"NOAA GFS {gfs_info.get('cycle')}",
+                                                  ingested_at=gfs_info.get("ingested_ts"))
+        if exposures is not None:
+            e = exposures(float(r["lat"]), float(r["lon"]), day)
+            if e is not None:
+                if np.isfinite(e["om"]):
+                    vals["exposure_om"] = Value("exposure_om", e["om"], e.get("om_stamp"), e["issued_at"],
+                                                "engine/exposure.py, Open-Meteo single forecast", "fetch_stamp")
+                if np.isfinite(e["gfs"]):
+                    if e["cycle"] is None:   # no overflow upstream: no weather in it
+                        vals["exposure_gfs"] = Value("exposure_gfs", e["gfs"], e["issued_at"], e["issued_at"],
+                                                     "engine/exposure.py, no overflow upstream")
+                    else:
+                        vals["exposure_gfs"] = Value("exposure_gfs", e["gfs"], e["cycle"],
+                                                     max(pd.Timestamp(e["published"]), pd.Timestamp(e["issued_at"])),
+                                                     f"engine/exposure.py, NOAA GFS {e['cycle']}")
         out.append(Snapshot(when, str(locs.at[i]), float(r["lat"]), float(r["lon"]), str(r["mode"]),
                             pd.Timestamp(r["target_day"]).date().isoformat(), int(r["lead"]), vals))
     return out
@@ -264,17 +282,22 @@ def run_build(now, gfs_fetch=None) -> dict:
         clock = max(pd.Timestamp(now).tz_convert("UTC"), pd.Timestamp.now(tz="UTC"))
         df = read_rows(clock)
         gwin, ginfo = gfs_windows(df, clock, fetch=gfs_fetch)
-        snaps = snapshots(df, issued_at=clock, gfs_win=gwin, gfs_info=ginfo)
+        from dipcast.engine import exposure
+        snaps = snapshots(df, issued_at=clock, gfs_win=gwin, gfs_info=ginfo, exposures=exposure.lookup)
         rows, sn, summary = engine.issue(snaps, reg, engine.last_issues(now=clock), ran_at=clock)
         summary["written"] = engine.write(rows, sn)
         summary["replica"] = replica_check(rows, df)
+        summary["exposure_replica"] = exposure.replica()
         summary["gfs"] = {k: v for k, v in ginfo.items() if not k.endswith("_ts")}
         try:
             summary["gfs"]["pruned"] = gfs.prune(clock)
         except Exception as e:  # noqa: BLE001
             log.info("engine: gfs prune: %s", e)
         from dipcast.engine import monitor
-        summary["report"] = monitor.write_report(clock, reg, extra={"gfs": summary["gfs"], "replica": summary["replica"]})
+        summary["report"] = monitor.write_report(clock, reg, extra={"gfs": summary["gfs"], "replica": summary["replica"],
+                                                                    "exposure_replica": summary["exposure_replica"]})
+        exposure.reset()
+        gfs.clear_build()
         return {"on": True, **summary}
     except Exception as e:  # noqa: BLE001 - a shadow must never fail the build
         log.warning("engine shadow failed: %s", e)

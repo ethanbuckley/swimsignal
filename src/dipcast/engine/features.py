@@ -39,7 +39,22 @@ RULES = {
     "gfs_rain_48h": (("gfs_rain_48h",), lambda v: v["gfs_rain_48h"]),
     "gfs_rain_24h": (("gfs_rain_24h",), lambda v: v["gfs_rain_24h"]),
     "exposure_risk": (("exposure_risk",), lambda v: v["exposure_risk"]),
+    "exposure_om": (("exposure_om",), lambda v: v["exposure_om"]),
+    "exposure_gfs": (("exposure_gfs",), lambda v: v["exposure_gfs"]),
 }
+
+
+WINDOW_TZ = "Europe/London"
+WINDOW_HOUR = 12   # model/ecoli.SAMPLE_HOUR
+
+
+def window_end(day) -> pd.Timestamp:
+    """The E. coli rain window's end for a target day: 12:00 Europe/London wall-clock time, in UTC (11:00 UTC in
+    summer time, 12:00 UTC in winter). Built from the calendar date and the wall-clock hour, never as local midnight
+    plus a 12-hour Timedelta, which lands at 13:00 on the day the clocks go forward and 11:00 on the day they go back
+    (Ethan, 16 Dec 2026; the convention agreed with the Galileo research scripts)."""
+    from dipcast.model import ecoli   # production's own rule, so the engine and production cannot drift apart
+    return ecoli.window_ends([pd.Timestamp(pd.Timestamp(day).date())], WINDOW_TZ)[0].tz_convert("UTC")
 
 
 STRUCTURAL = ("river", "lake", "target_day_ord")   # from the snapshot itself (water type, target day), not inputs
