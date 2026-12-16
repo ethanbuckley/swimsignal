@@ -175,3 +175,39 @@ bootstrap; the GAL - HY1 comparison is built in.
   requests a slot.
 - Galileo arm, once the data transfer is agreed (section 8).
 - The twin page: model comparison and forecast-against-observation playback from these runs.
+
+## 12. Why HY1 under-forecasts storm peaks (exploratory, 16 Dec 2026)
+
+Ethan asked for this after reading the results. It re-uses the test period's levels, so it is a diagnosis, not a
+new test; nothing below changes a frozen number. For every scored storm peak, HY1's peak error was recomputed twice:
+with the forecast rain known at issue (as scored), and with the rain that later fell (day0 for every hour). Medians,
+metres; "large" = peaks above the gauge's calibration 99.5th percentile (55 of 345).
+
+| Lead (h) | Peaks | Forecast rain | Rain that fell | Large peaks: forecast rain | Large peaks: rain that fell |
+|---|---|---|---|---|---|
+| 6 | 337 | -0.27 | -0.27 | -0.42 | -0.33 |
+| 12 | 335 | -0.30 | -0.28 | -0.49 | -0.43 |
+| 24 | 340 | -0.31 | -0.27 | -0.71 | -0.42 |
+| 48 | 345 | -0.43 | -0.27 | -0.72 | -0.44 |
+
+At 24 hours, split by how far the river rose from issue to peak (thirds of 340 peaks): rises of about 0.4 m are
+under-forecast by 0.13 m, rises of 0.8 m by 0.29 to 0.31 m, rises of 1.5 m by 0.53 to 0.66 m (rain that fell to
+forecast rain). In the calibration year, with the rain that fell and the model fitted on that same year, the median
+24-hour peak error is -0.30 m (263 peaks).
+
+What this shows:
+
+1. **Most of the shortfall is the model, not the rain forecast.** With perfect rain HY1 still misses peaks by about
+   0.27 m at every lead, and it misses by the same amount on the year it was fitted on.
+2. **The shortfall grows with the size of the rise**, roughly in proportion. A model whose level is a straight line in
+   two linear stores, fitted by least squares on all hours (most of them low and steady), flattens the rare large
+   responses. The fit also chose no wetness scaling (wet = 0) at all ten gauges, so the same rain gives the same
+   rise on dry and on saturated ground.
+3. **Forecast rain matters for large peaks and long leads.** At 48 hours it adds about 0.16 m to the median miss, and
+   for large peaks about 0.3 m at 24 to 48 hours. In 52 to 61% of peaks the forecast rain to the peak was below the
+   rain that fell.
+
+Candidates for a next model (each needs its own frozen rules and a test on data it was not chosen on): a non-linear
+response (a power of the slow store, or runoff that rises with wetness), a fit weighted towards high water, and a
+wider search than the present limits (lag to 12 h, kq to 24 h, ks to 240 h). For the page meanwhile, the interval
+should not be read as covering peak heights: its misses near peaks are mostly on the low side.
