@@ -136,11 +136,30 @@
       <span class="lv ${C.lvClass(l)}">${esc(SS.isForecast(l) ? word(l) : l === SS.NO_OVERFLOWS ? 'None monitored' : 'No forecast')}</span>
       <span class="sub">${(() => { const c = liveConflict(p, S.day); return c ? `<span class="flag">${C.tri(c.dis ? 'dis' : 'none', 12)}${esc(conflictShort(c))}</span> ` : ''; })()}${sub || esc(`${p.river || SS.kindWord(p)} · ${p.area}`)}</span></a></li>`;
   }
+  // What kind of information a value is, said in words and a shape, never colour alone. The kinds are the live
+  // site's own (preview/app.js, vt: measured, estimate, none, stale), plus forecast and official.
+  const VT = { measured: 'Measured', estimate: 'Modelled', forecast: 'Forecast', official: 'Official', none: 'Not known', stale: 'Too old' };
+  const vt = (kind, text) => `<span class="vt vt-${kind}"><i aria-hidden="true"></i>${esc(text || VT[kind])}</span>`;
+  const VT_SAID = [['measured', 'read by an instrument: a river gauge or an overflow monitor'], ['forecast', "SwimSignal's model, looking ahead"],
+    ['estimate', "SwimSignal's model, for now, where nothing is measured"], ['official', 'advice from the Environment Agency or a council'],
+    ['none', 'no data: never read as good news'], ['stale', 'a reading too old to use as now']];
+  const vtLegend = () => `<details class="more vtkey"><summary>What the labels mean</summary><ul>${VT_SAID.map(([k, t]) => `<li>${vt(k)} ${esc(t)}</li>`).join('')}</ul></details>`;
   function changeLine(p) {
     if (S.day === 0 && F0 === 0) { const c = SS.changeSince(p.id); if (c) return c.text + '.'; }
     const l = lvl(p), first = SS.dates.findIndex((_, d) => d > S.day && lvl(p, d) !== l);
     if (!SS.isForecast(l)) return SS.levelWord(l) + '.';
     return first > 0 ? `${SS.levelWord(lvl(p, first))} ${dayName(first, false)}.` : `${SS.levelWord(l)} to Saturday.`.replace('Saturday', SS.F.wd.format(SS.dateOf(SS.dates[4])));
+  }
+  // The morning briefing's first line: what moved since the last issue the reader could have seen (the day before),
+  // counted over their own places. Today only, and only while today's forecast is the current one.
+  function briefSum(mine) {
+    if (!(S.day === 0 && F0 === 0)) return '';
+    const ch = mine.map(p => SS.changeSince(p.id)).filter(Boolean);
+    if (!ch.length) return '';
+    const up = ch.filter(c => c.up === true).length, down = ch.filter(c => c.up === false).length, same = ch.filter(c => c.same).length, other = ch.length - up - down - same;
+    const bits = [up && `${up} up`, down && `${down} down`, same && `${same} unchanged`, other && `${other} changed kind`].filter(Boolean);
+    const conf = mine.filter(p => liveConflict(p, 0)).length;
+    return `<p class="brief"><b>Since yesterday:</b> ${esc(bits.join(', '))}.${conf ? ` ${C.tri('dis', 11)} ${conf} with live readings that disagree.` : ''}</p>`;
   }
   function stale() {
     if (!SS.isStale()) return '';
@@ -157,7 +176,7 @@
   function trust() {
     return `<section class="sec trust"><h2>How good is the forecast?</h2>
       <div class="fig"><span><b>${SCORE.warned}%</b>of spills warned of</span><span><b>${SCORE.cameTrue}%</b>of warnings came true</span></div>
-      <p class="muted">${SCORE.n} spill forecasts for monitored overflows, scored against what the overflows then did, ${SCORE.from} to ${SCORE.to}. These describe overflows, not the water at a place. <a class="link" href="https://swimsignal.co.uk/verification.html">How it is scored</a></p></section>`;
+      <p class="muted">${SCORE.n} spill forecasts for monitored overflows, scored against what the overflows then did, ${SCORE.from} to ${SCORE.to}. These describe overflows, not the water at a place. <a class="link" href="#/accuracy">How accurate it has been</a></p></section>`;
   }
   function protoSettings() {
     const t = document.documentElement.dataset.type;
@@ -206,7 +225,8 @@
     if (!mine.length) h += setupHTML(true);
     else {
       h += `<section class="sec first"><h2>Your places${S.setupOpen ? '' : '<button type="button" class="link" data-setup-open>Add</button>'}</h2>
-        <ul class="rows">${mine.map(p => row(p, esc(changeLine(p)))).join('')}</ul></section>`;
+        ${briefSum(mine)}<ul class="rows">${mine.map(p => row(p, esc(changeLine(p)))).join('')}</ul>
+        ${mine.length >= 2 ? '<p class="cmp-go"><a class="btn" href="#/compare">Compare your places</a></p>' : ''}</section>`;
       if (S.setupOpen) h += setupHTML(false);
     }
     // Near you: the reader's location when given, else a button. On a wide screen, the places in the map's view too.
@@ -250,6 +270,78 @@
     return h;
   }
 
+  // Compare: up to three saved places side by side, the live site's "Compare your places" (preview/app.js,
+  // compareHtml) in this design. Every cell says something: where data is missing it says so. No column is called
+  // the best. The choice is kept while the page is open, not stored.
+  function viewCompare() {
+    const mine = SS.saved().map(id => SS.byId[id]).filter(Boolean);
+    let h = `<p class="crumb"><a href="#/">Today</a></p><h1 class="ptitle">Compare your places</h1>`;
+    if (mine.length < 2) return h + `<p>Save at least two places to compare them. <a class="link" href="#/search">Find a place</a></p>`;
+    S.cmp = (S.cmp || []).filter(id => mine.some(p => p.id === id));
+    for (const p of mine) if (S.cmp.length < Math.min(3, mine.length) && !S.cmp.includes(p.id)) S.cmp.push(p.id);
+    const ps = S.cmp.map(id => SS.byId[id]);
+    const sel = i => `<label>Place ${i + 1}<select data-cmp="${i}">${i === 2 ? '<option value="">None</option>' : ''}${mine.map(p => `<option value="${p.id}"${S.cmp[i] === p.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>`;
+    h += `<p class="small muted">The next five days and what each level rests on. A lower level is the forecast for sewage pollution, not a safety check: check the signs at the water.</p>
+      <details class="cmp-choose"${isPhone() && !S.cmpOpen ? '' : ' open'}><summary>Choose the places</summary><div class="cmp-pick">${[0, 1, 2].slice(0, Math.min(3, mine.length)).map(sel).join('')}</div></details>`;
+    const cell = (p, d) => { const l = lvl(p, d); return `<span class="cmp-l">${C.mark(l, 18)}<span class="${C.lvClass(l)}">${esc(l === SS.NO_OVERFLOWS ? 'None monitored' : word(l))}</span></span>`; };
+    const liveCell = p => { if (!SS.liveFresh()) return vt('stale', 'Live status too old');
+      if (!p.now || !p.now.upstream) return vt('none', 'No monitored overflow upstream');
+      const c = liveConflict(p, 0);
+      if (c) return `${vt('measured')} <span class="tcf">${C.tri(c.dis ? 'dis' : 'none', 11)} ${esc(conflictShort(c))}</span>`;
+      const n = p.now; return `${vt('measured')} ${esc(n.discharging ? `${n.discharging} of ${n.upstream} discharging${n.reporting < n.upstream ? `, ${n.upstream - n.reporting} not reporting` : ''}` : `None discharging (${n.reporting} of ${n.upstream} reporting)`)}`; };
+    const tempCell = p => { const w = SS.waterTemp(p, 0); return w != null ? `${Math.round(w)} °C ${vt('estimate')}` : vt('none'); };
+    const gaugeCell = p => { const g = window.SS_LEVELS && SS_LEVELS[p.id], last = g && g.readings.length ? g.readings[g.readings.length - 1] : null;
+      if (!last) return vt('none', 'No gauge');
+      const at = new Date(last[0] + 'Z'); return (SS.NOW - at) < 24 * 3600e3 ? `${last[1].toFixed(2)} m ${vt('measured', `Measured at ${g.station}`)}` : vt('stale', `Last reading ${SS.ago(at)}`); };
+    const offCell = p => p.official ? vt('official', p.official.brief.split(' · ')[0].replace(/^EA /, 'Environment Agency ')) : vt('none', 'None issued');
+    const restsCell = p => { const l = lvl(p, 0); return esc(SS.isForecast(l) ? `Forecast from ${(p.days[0] && p.days[0].by) || 'sewage spills'}` : l === SS.NO_OVERFLOWS ? 'No sewage overflow monitored upstream: not a clean bill' : 'No forecast here'); };
+    const row = (label, f, note) => `<tr><th scope="row">${esc(label)}${note ? `<small>${esc(note)}</small>` : ''}</th>${ps.map(p => `<td>${f(p)}</td>`).join('')}</tr>`;
+    h += `<div class="cmp-scroll" tabindex="0" role="region" aria-label="Place comparison"><table class="cmp">
+      <thead><tr><td></td>${ps.map(p => `<th scope="col"><a href="#/place/${p.id}">${esc(p.name)}</a></th>`).join('')}</tr></thead><tbody>
+      ${SS.dates.map((_, d) => d < F0 ? '' : `<tr${d === S.day ? ' class="on"' : ''}><th scope="row">${esc(d === 0 ? 'Today' : dayShort(d))} <small>${esc(SS.F.d.format(SS.dateOf(SS.dates[d])))}</small></th>${ps.map(p => `<td>${cell(p, d)}</td>`).join('')}</tr>`).join('')}
+      ${row('Live overflow status', liveCell, LIVE(0) ? `Checked ${SS.clock(SS.LIVE_AT)}` : '')}
+      ${row('Official advice', offCell)}
+      ${row('Water temperature', tempCell, 'Today')}
+      ${row('River level', gaugeCell, 'Now. Not part of the level')}
+      ${row('What the level rests on', restsCell, 'Today')}
+      </tbody></table></div>${vtLegend()}<p class="small muted">${esc(SS.issuedLine())}.</p>`;
+    return h;
+  }
+  // How accurate it has been: the live accuracy page's main findings in this design, from a frozen copy of its
+  // counts (shared/accuracy.js). What it scores is the overflows, not the water: the page says so first.
+  function viewAccuracy() {
+    const A = window.SS_ACC;
+    if (!A) return '<h1 class="ptitle">How accurate it has been</h1><p>The accuracy figures did not load.</p>';
+    const pc = (a, b) => b ? Math.round(100 * a / b) : null, nf = n => n.toLocaleString('en-GB');
+    const rate = ([h, m, f]) => ({ warned: pc(h, h + m), came: pc(h, h + f), spills: h + m, warns: h + f, h });
+    const all = rate(A.all), base = (100 * (A.all[0] + A.all[1]) / A.n).toFixed(1);
+    const dd = d => SS.F.d.format(SS.dateOf(d)) + ' ' + new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(SS.dateOf(d));
+    const LEADS = ['On the day', 'A day ahead', '2 days ahead', '3 days ahead', '4 days ahead'];
+    const bar = (v, label) => `<span class="abar" title="${esc(label)}"><i style="width:${v}%"></i></span><b>${v}%</b>`;
+    let h = `<p class="crumb"><a href="#/">Today</a></p><h1 class="ptitle">How accurate it has been</h1>
+      <p class="lede">Every spill forecast is logged when it is made and scored later against what the overflow then did. These figures describe monitored overflows, not the water at a place: no figure here says whether to swim.</p>
+      <div class="afig"><div><b>${all.warned}%</b><span>of spills were warned of</span><small>${nf(all.h)} of ${nf(all.spills)} overflow-days with a spill had a High warning</small></div>
+        <div><b>${all.came}%</b><span>of warnings came true</span><small>${nf(all.h)} of ${nf(all.warns)} warnings were followed by a spill. Across all forecasts, ${base}% of overflow-days had one</small></div></div>
+      <p class="small muted">${nf(A.n)} forecasts for ${A.days} days, ${dd(A.from)} to ${dd(A.to)}. A warning here is a modelled spill chance of 0.4 or more, the High level.</p>`;
+    h += `<section class="sec"><h2>Further ahead, fewer spills warned of</h2><table class="atab"><thead><tr><th scope="col">Forecast made</th><th scope="col">Spills warned of</th><th scope="col">Warnings that came true</th></tr></thead><tbody>
+      ${A.lead.map((r, i) => { const x = rate(r); return `<tr><th scope="row">${LEADS[i]}</th><td>${bar(x.warned, `${nf(x.h)} of ${nf(x.spills)}`)}</td><td>${bar(x.came, `${nf(x.h)} of ${nf(x.warns)}`)}</td></tr>`; }).join('')}</tbody></table>
+      <p class="small muted">The further ahead, the fewer spills are warned of. About half of the warnings came true up to three days ahead; four days ahead, fewer did.</p></section>`;
+    // Reliability: when the forecast gave a chance, how often the overflow spilled. On the line: as often as said.
+    const W = 300, H = 220, L = 40, B = 30, T = 10, R = 10, x = v => L + v * (W - L - R), y = v => H - B - v * (H - B - T);
+    const dots = A.reliability.filter(r => r[0] >= 100);
+    const svg = `<svg class="rel" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="rel-t"><title id="rel-t">Forecast chance against how often the overflow spilled; above a chance of about 10% the dots sit below the line: spills came less often than forecast</title>
+      ${[0, 0.25, 0.5, 0.75, 1].map(v => `<line x1="${x(0)}" x2="${x(1)}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="lbl">${v * 100}%</text><text x="${x(v)}" y="${H - 10}" text-anchor="middle" class="lbl">${v * 100}%</text>`).join('')}
+      <line x1="${x(0)}" y1="${y(0)}" x2="${x(1)}" y2="${y(1)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <polyline points="${dots.map(r => `${x(r[1])},${y(r[2])}`).join(' ')}" fill="none" stroke="var(--teal)" stroke-width="2"/>
+      ${dots.map(r => `<circle cx="${x(r[1])}" cy="${y(r[2])}" r="5" fill="var(--teal)" stroke="var(--panel)" stroke-width="2"><title>Forecast ${Math.round(r[1] * 100)}%: spilled ${Math.round(r[2] * 100)}% of ${nf(r[0])} times</title></circle>`).join('')}</svg>`;
+    h += `<section class="sec"><h2>When it gave a chance, how often it happened</h2><figure class="figure">${svg}<figcaption>Across: the forecast chance of a spill, in tenths. Up: how often the overflow did spill. On the dashed line, it happened as often as forecast. Above a chance of about 10%, spills came less often than forecast.</figcaption></figure>
+      <details class="more"><summary>The figures as a table</summary><table class="atab"><thead><tr><th scope="col">Forecast chance</th><th scope="col">Forecasts</th><th scope="col">Spilled</th></tr></thead><tbody>${A.reliability.map(r => `<tr><td>${Math.round(r[1] * 100)}%</td><td>${nf(r[0])}</td><td>${Math.round(r[2] * 100)}%</td></tr>`).join('')}</tbody></table></details></section>`;
+    h += `<section class="sec"><h2>By water company</h2><table class="atab"><thead><tr><th scope="col">Company</th><th scope="col">Spills warned of</th><th scope="col">Warnings that came true</th></tr></thead><tbody>
+      ${A.company.slice().sort((a, b) => rate(b.slice(1)).warned - rate(a.slice(1)).warned).map(r => { const v = rate(r.slice(1)); return `<tr><th scope="row">${esc(r[0])}</th><td>${bar(v.warned, `${nf(v.h)} of ${nf(v.spills)}`)}</td><td>${bar(v.came, `${nf(v.h)} of ${nf(v.warns)}`)}</td></tr>`; }).join('')}</tbody></table>
+      <p class="small muted">The spill model learned from United Utilities' records, so its other companies are a test of how well it travels.</p></section>
+      <p class="small muted">A frozen copy of the live accuracy page's counts, read ${esc(SS.F.d.format(new Date(A.read)))} December at 11:59 UTC. <a class="link" href="https://swimsignal.co.uk/verification.html">The live page</a> has the method, the comparisons with simple rules, and the E. coli checks.</p>`;
+    return h;
+  }
   function viewArea(a) {
     const ps = SS.places.filter(p => p.area === a);
     if (!ps.length) return `<p>No area called ${esc(a)}.</p>`;
@@ -373,7 +465,7 @@
     if (p.days && p.days.length) {
       const fd = C.fiveDay(p, d);
       h += `<section class="sec"><h2>Five days</h2><figure class="figure">${fd.svg}<figcaption>${SS.isForecast(SS.level(p, 0))
-        ? `Dots: the day's score, 0 to 100, on the level bands. Lines, from tomorrow: the range across three rain forecasts; the taller the line, the less sure the day.${fd.outside ? ` On ${fd.outside} day${fd.outside === 1 ? '' : 's'} here the score sits outside that range, because days 3 to 5 combine each overflow's chance across the forecasts.` : ''} Bars: rain in the two days to midday.`
+        ? `Dots: the day's score, 0 to 100, on the level bands. From day 3, a thin line can run from the lowest to the highest sewage spill risk that three other rain forecasts give. A long line means the forecasts disagree about the rain. It is the range of three forecasts, not a 90% range. Bars: rain in the two days to midday.`
         : 'Rain in the two days to midday each day. There is no spill score here.'}</figcaption></figure></section>`;
     }
     // Conditions: measurements and estimates, labelled as which.
@@ -382,10 +474,10 @@
     // A gauge reading is shown as today's only while it is recent; an older one says how old it is and is not shown as now.
     const lastAt = last ? new Date(last[0] + "Z") : null, lastFresh = lastAt && (SS.NOW - lastAt) < 24 * 3600e3; // DESIGN.md: a reading over a day old is stale
     h += `<section class="sec"><h2>Conditions ${esc(dayName(d, false))}</h2><dl class="conds">
-      <div class="cond"><dt>Water</dt><dd>${wt != null ? `${Math.round(wt)}<small> °C</small>` : '<small>No estimate</small>'}</dd><dd class="note">${wt != null ? 'Estimated, give or take 3 °C' : 'Not estimated for this place'}</dd></div>
-      <div class="cond"><dt>Rain</dt><dd>${day ? Math.round(day.rain) : '–'}<small> mm</small></dd><dd class="note">Forecast, two days to midday</dd></div>
-      <div class="cond"><dt>River level</dt><dd>${last && isToday(d) && lastFresh ? `${last[1].toFixed(2)}<small> m</small>` : '<small>–</small>'}</dd><dd class="note${last && isToday(d) && !lastFresh ? ' stale-kind' : ''}">${last ? (isToday(d) ? (lastFresh ? `Measured at ${esc(g.station)}, ${g.km} km away, ${esc(SS.ago(lastAt))}` : `Last reading ${esc(SS.clock(lastAt))}, ${esc(SS.ago(lastAt))}: too old to use`) : 'Measured today only') : 'No gauge matched'}</dd></div></dl>
-      ${last && isToday(d) && lastFresh ? `<figure class="figure">${C.gauge(g) || ''}<figcaption>River level at ${esc(g.station)} over the last week. Shaded: its usual range, ${g.low} to ${g.high} m. A separate hazard from pollution: fast or high water is dangerous to swim in.</figcaption></figure>` : ''}</section>`;
+      <div class="cond"><dt>Water</dt><dd>${wt != null ? `${Math.round(wt)}<small> °C</small>` : '<small>No estimate</small>'}</dd><dd class="note">${wt != null ? `${vt('estimate')} give or take 3 °C` : `${vt('none')} not estimated here`}</dd></div>
+      <div class="cond"><dt>Rain</dt><dd>${day ? Math.round(day.rain) : '–'}<small> mm</small></dd><dd class="note">${vt('forecast')} two days to midday</dd></div>
+      <div class="cond"><dt>River level</dt><dd>${last && isToday(d) && lastFresh ? `${last[1].toFixed(2)}<small> m</small>` : '<small>–</small>'}</dd><dd class="note${last && isToday(d) && !lastFresh ? ' stale-kind' : ''}">${last ? (isToday(d) ? (lastFresh ? `${vt('measured')} at ${esc(g.station)}, ${g.km} km away, ${esc(SS.ago(lastAt))}` : `${vt('stale')} last reading ${esc(SS.clock(lastAt))}, ${esc(SS.ago(lastAt))}`) : `${vt('none')} measured today only`) : `${vt('none')} no gauge matched`}</dd></div></dl>
+      ${last && isToday(d) && lastFresh ? `<figure class="figure">${C.gauge(g) || ''}<figcaption>River level at ${esc(g.station)} over the last week. Shaded: its usual range, ${g.low} to ${g.high} m. A separate hazard from pollution: fast or high water is dangerous to swim in.</figcaption></figure>` : ''}${vtLegend()}</section>`;
     // Upstream (A's table), by weight; the open place's overflows are also drawn on the map.
     if (p.level !== SS.NO_OVERFLOWS && cons.length) {
       const shown = cons.filter(o => o.w >= 0.005 || o.st === 1).slice(0, 8);
@@ -429,10 +521,14 @@
     if (S.route === 'place') h = viewPlace(S.place);
     else if (S.route === 'area') h = viewArea(S.area);
     else if (S.route === 'search') h = viewSearch($('#q').value || S.q);
+    else if (S.route === 'compare') h = viewCompare();
+    else if (S.route === 'accuracy') h = viewAccuracy();
     else h = viewHome();
     v.innerHTML = h;
     lazyImages(v);
     if (keepScroll) { panel.scrollTop = y; window.scrollTo(0, wy); }
+    document.querySelectorAll('[data-cmp]').forEach(el => { el.onchange = () => { const i = +el.dataset.cmp; S.cmp[i] = el.value; S.cmp = S.cmp.filter((id, k) => id && S.cmp.indexOf(id) === k); renderView(true);
+      S.cmpOpen = true; const again = document.querySelector(`[data-cmp="${i}"]`); if (again) again.focus(); }; });
     const ts = $('#typesel'); if (ts) ts.onchange = () => { document.documentElement.dataset.type = ts.value; try { localStorage.setItem('ss2-type', ts.value); } catch (e) {} if (S.map) S.map.setFont(ts.value); };
   }
   function route() {
@@ -442,6 +538,8 @@
     document.body.classList.remove('r-map', 'r-search', 'r-place');
     if (a === 'place' && b) { S.route = 'place'; S.place = decodeURIComponent(b); document.body.classList.add('r-place'); }
     else if (a === 'area' && b) { S.route = 'area'; S.area = decodeURIComponent(b); S.place = null; }
+    else if (a === 'compare') { S.route = 'compare'; S.place = null; }
+    else if (a === 'accuracy') { S.route = 'accuracy'; S.place = null; }
     else if (a === 'search') { S.route = 'search'; S.place = null; document.body.classList.add('r-search'); }
     else if (a === 'map') { S.route = 'home'; S.place = null; document.body.classList.add('r-map'); }
     else { S.route = 'home'; S.place = null; }

@@ -377,3 +377,50 @@ details.more summary { cursor: pointer; color: var(--teal); font-weight: 600; }
   .chip[aria-pressed="true"], .tl-day[aria-checked="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .conflict { border-color: CanvasText; }
 }
+
+/* ---- What kind of information a value is (production-readiness round): words and a shape, never colour alone. */
+.vt { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-s); font-weight: 600; line-height: 1.2; padding: 1px 6px 1px 4px; border-radius: 999px; background: var(--chip); color: var(--ink); white-space: nowrap; vertical-align: 1px; }
+.vt i { width: 9px; height: 9px; border-radius: 50%; flex: none; box-sizing: border-box; }
+.vt-measured i { background: currentColor; }
+.vt-estimate i { border: 1.6px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.vt-forecast i { border: 2px solid currentColor; border-right-color: transparent; transform: rotate(45deg); }
+.vt-official i { border-radius: 1px; transform: rotate(45deg) scale(0.8); background: currentColor; }
+.vt-none i { border: 1.6px dashed currentColor; }
+.vt-stale i { border: 1.6px solid currentColor; background: none; }
+.vt-none, .vt-stale { color: var(--muted); background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.vtkey ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.vtkey li { line-height: 1.35; }
+.brief { margin: 0 0 8px; font-size: var(--fs-s); }
+.cmp-pick { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.cmp-pick label { display: grid; gap: 3px; font-size: var(--fs-s); font-weight: 600; flex: 1 1 140px; }
+.cmp-pick select { font: inherit; font-weight: 400; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-height: 44px; }
+.cmp-scroll { overflow-x: auto; margin: 0 -4px 12px; padding: 0 4px; }
+.cmp { border-collapse: collapse; width: 100%; min-width: 420px; font-size: var(--fs-s); }
+.cmp th, .cmp td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.cmp thead th { font-size: var(--fs-b); line-height: 1.3; }
+.cmp .vt { white-space: normal; }
+.cmp-choose summary { cursor: pointer; color: var(--teal); font-weight: 600; font-size: var(--fs-s); margin: 8px 0; }
+@media (max-width: 600px) { .cmp { min-width: 0; font-size: var(--fs-s); } .cmp th, .cmp td { padding: 7px 4px; } .cmp tbody th { width: 22%; } .cmp-l { gap: 4px; } }
+.cmp tbody th { font-weight: 600; width: 20%; }
+.cmp tbody th small { display: block; font-weight: 400; color: var(--muted); }
+.cmp tr.on td, .cmp tr.on th { background: var(--chip); }
+.cmp-l { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.cmp .tcf { display: inline-flex; gap: 4px; align-items: center; color: var(--vh-t); font-weight: 600; }
+@media (forced-colors: active) { .vt { border: 1px solid CanvasText; } }
+/* Accuracy page */
+.lede { font-size: var(--fs-b); line-height: 1.5; }
+.afig { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 8px; }
+.afig > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 4px; }
+.afig b { font-size: var(--fs-xxl); line-height: 1; }
+.afig span { font-weight: 600; }
+.afig small { color: var(--muted); font-size: var(--fs-s); line-height: 1.35; }
+.atab { border-collapse: collapse; width: 100%; font-size: var(--fs-s); }
+.atab th, .atab td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.atab td { white-space: nowrap; }
+.abar { display: inline-block; width: 64px; height: 8px; border-radius: 4px; background: var(--chip); margin-right: 6px; vertical-align: middle; overflow: hidden; }
+.abar i { display: block; height: 100%; background: var(--teal); border-radius: 4px; }
+.rel { width: 100%; max-width: 420px; height: auto; }
+.rel .lbl { font-size: 11px; fill: var(--muted); }
+@media (forced-colors: active) { .abar i { background: CanvasText; } }
+.cmp-go { margin: 10px 0 0; }
+:root[data-theme="dark"] .cmp-choose summary { color: var(--none-t); }

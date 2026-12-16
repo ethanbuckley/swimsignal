@@ -158,6 +158,37 @@ instead of one, a build step of under a minute, and twice the storage while both
 site stays well under 1 GB with one set (about 355 MB, as now). Not measured: other regions of the world, phones on
 mobile networks, and how often real visitors meet a cold file.
 
+### Fifth round: towards production (16 December 2026, afternoon)
+
+Ethan's list of 16 December, 12:28. The audit is in `../PRODUCTION-READINESS.md`. Each change is marked as new,
+already decided, or reversing, as AGENTS.md asks.
+
+- **Compare (`#/compare`)**. New design; the idea and the phone fold are the live Saved page's "Compare your spots" (DESIGN.md). Up to three saved
+  places side by side: five days, live overflow status, official advice, water temperature, river level and what
+  each level rests on. No column is called the best. A missing value says "Not known". The home page links to it
+  once two places are saved. On a phone the place choices fold away, as decided for the live page on 6 November (DESIGN.md).
+- **Morning summary line**. New. Above "Your places", on today's forecast only: "Since yesterday: N up, N down,
+  N unchanged", and how many saved places have live readings that disagree with the forecast. It counts the same
+  change marks each row already shows.
+- **Labels for where a figure comes from**. Kinds already decided by the live compare table (`vt`: measured,
+  estimate, none, stale); "Forecast" and "Official" are new. Each label is a word plus a shape, never colour alone,
+  with a "What the labels mean" key. "estimate" is shown as "Modelled". Used in Conditions and Compare.
+- **The thin line on the five-day chart**. Brought in line with a decision (DESIGN.md, 7 December): days 3 to 5
+  only, none where the three forecasts agree or where spills do not set the level, and the methods page's own
+  words. Stage 3 drew it from day 2 and said when the bar fell outside it; both are removed.
+- **Accuracy (`#/accuracy`)**. New design over the live accuracy page's own counts, frozen in
+  `../shared/accuracy.js` (read 16 December 11:59 UTC; 50 days, 264,492 overflow-days). Lead, company and
+  reliability counts each add up to the live totals (checked). It links to the live page for method and E. coli.
+  The place page's "How accurate it has been" link now opens it.
+- **Not done, on purpose**: forecast change alerts. The live site sends them through its alert service; the
+  prototype has no service worker, and a button that does nothing would invent a feature.
+
+New words for Ethan to check: the label names and key, the summary line, and the compare and accuracy text.
+
+**Tests.** axe-core 4.14: no violations on the 22 usual views, nor on compare and accuracy (phone, dark desktop,
+label key open). Firefox 162 and WebKitGTK 2.52.6: compare, accuracy and place pages draw with no script errors and
+the regional map loads. Not tested: real phones and screen readers.
+
 ### The 320 MB map trial
 
 Both files are cut from the same Protomaps build (30 August 2024): `uk-osm-z12.pmtiles` is 319,774,714 bytes,

@@ -58,8 +58,9 @@
       if (on) s += `<rect x="${left + cw * i + 2}" y="${top - 4}" width="${cw - 4}" height="${H - top + 2}" rx="8" fill="var(--chip)"/>`;
       const pt = pts[i];
       let labelY = d.score != null ? y(d.score) - 11 : 0;
-      if (spills && pt && i > 0 && pt.members && pt.members.length) {
-        const lo = Math.min(...pt.members) * 100, hi = Math.max(...pt.members) * 100;
+      const band = spills && pt && i >= 2 && pt.members && pt.members.length && d.by === 'sewage spills' ? [Math.min(...pt.members) * 100, Math.max(...pt.members) * 100] : null;
+      if (band && band[1] - band[0] >= 1) {   // DESIGN.md, 7 Dec 2026: days 3 to 5, none where the three agree
+        const [lo, hi] = band;
         labelY = Math.min(labelY, y(hi) - 9);
         s += `<line x1="${cx}" x2="${cx}" y1="${y(hi)}" y2="${y(lo)}" stroke="var(--ink2)" stroke-width="2" stroke-linecap="round" opacity="0.55"/>`;
         for (const m of pt.members) s += `<line x1="${cx - 5}" x2="${cx + 5}" y1="${y(m * 100)}" y2="${y(m * 100)}" stroke="var(--ink2)" stroke-width="1.5" opacity="0.6"/>`;
