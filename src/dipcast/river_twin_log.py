@@ -12,7 +12,7 @@ best_match hourly rain at the model's 65 grid points, 60 past days and 6 forecas
 Open-Meteo's rule: one variable over at most 140 days is one call a location), asked only when they fit what
 is left of the day's hard ration (rainfall.may_spend). Not the build's pacing rule (rainfall.spare_for): that keeps
 almost the whole ration for the forecasts, so from 15 to 16 Dec 2026 it left this log no slot; its 2 x 65 calls a
-day are under 1.5% of the ration (Ethan's choice, 16 Dec 2026). The backtest used runs at least a day older for each forecast day (Previous Runs API), so
+day (at most 4 x 65 with retries) are under 3% of the ration (Ethan's choice, 16 Dec 2026). The backtest used runs at least a day older for each forecast day (Previous Runs API), so
 the live rain is fresher than the backtest's: a known difference, said in the read.
 """
 
