@@ -1,0 +1,219 @@
+{
+  "data": {
+    "place_id": "bw-uke2204-08905",
+    "issued_at": "2026-11-05T20:47:19.245112+00:00",
+    "pollution": {
+      "level": "very_high",
+      "score": 78,
+      "exposure_index": 0.78,
+      "meaning": "A 0-100 index of sewage reaching this place from upstream overflows, weighted by distance, travel time, dilution and die-off. Not a probability and not a water test.",
+      "overflows": {
+        "monitored_upstream": 6,
+        "discharging_now": 0,
+        "spilled_last_48h": 2,
+        "feed_down": 0,
+        "feed_stale": 0,
+        "no_live_feed": 0
+      },
+      "main_source": {
+        "overflow_id": "YWS00357",
+        "name": "REETH ROAD/NO 2 CSO",
+        "distance_km": 1.5,
+        "travel_hours": 2.1,
+        "share": 0.961
+      },
+      "expected_to_clear_at": "2026-11-07T14:54:00+00:00",
+      "sources": [
+        "storm-overflow-hub",
+        "ea-edm",
+        "os-open-data"
+      ]
+    },
+    "river_level": {
+      "station": {
+        "name": "Richmond Lownthwaite Bridge",
+        "id": "8169",
+        "measure": "L2307-level-stage-i-15_min-m",
+        "river": "River Swale",
+        "lat": 54.40112,
+        "lon": -1.77661,
+        "distance_km": 2.7,
+        "same_river": true
+      },
+      "level_m": 0.092,
+      "typical_range_m": {
+        "low": 0.0,
+        "high": 3.0
+      },
+      "position_in_typical_range": 0.03,
+      "state": "low",
+      "trend_6h": {
+        "change_m": -0.004,
+        "from": "2026-11-05T15:00:00Z",
+        "to": "2026-11-05T20:00:00Z",
+        "direction": "steady",
+        "steady_band_m": 0.01
+      },
+      "observed_at": "2026-11-05T20:00:00Z",
+      "age_hours": 0.8,
+      "stale": false,
+      "sources": [
+        "ea-flood-monitoring"
+      ]
+    },
+    "water_temperature": {
+      "value_c": 11,
+      "date": "2026-11-05",
+      "kind": "estimate",
+      "method": "river_off_season",
+      "tested": false,
+      "note": "Estimated from air temperature, not measured.",
+      "sources": [
+        "open-meteo",
+        "haduk-grid"
+      ]
+    },
+    "weather_today": {
+      "date": "2026-11-05",
+      "tmax": 10,
+      "wind_kmh": 19,
+      "gust_kmh": 39,
+      "sunrise": "07:16",
+      "sunset": "16:23",
+      "units": {
+        "tmax": "°C",
+        "wind_kmh": "km/h",
+        "gust_kmh": "km/h",
+        "sunrise": "local time",
+        "sunset": "local time"
+      },
+      "sources": [
+        "open-meteo"
+      ]
+    },
+    "samples": {
+      "latest_ecoli": {
+        "taken_at": "2026-09-22T09:05+01:00",
+        "cfu_per_100ml": 330
+      },
+      "typical_ecoli": {
+        "samples": 21,
+        "first_year": 2026,
+        "last_year": 2026,
+        "low": 160,
+        "median": 470,
+        "high": 1300,
+        "line": 900,
+        "over_line": 5
+      },
+      "classification": null,
+      "algae_latest_check": {
+        "date": "2026-09-22",
+        "phrase": "none seen",
+        "n_checks": 23,
+        "n_seen": 0,
+        "season": 2026
+      },
+      "official_profile_url": "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uke2204-08905",
+      "sources": [
+        "ea-bathing-water"
+      ]
+    },
+    "flood_alerts": {
+      "count": 0,
+      "sources": [
+        "ea-flood-monitoring"
+      ]
+    },
+    "freshness": [
+      {
+        "component": "pollution_now",
+        "as_of": "2026-11-05T20:47:19.245112+00:00",
+        "age_hours": 0.0,
+        "stale": false,
+        "stale_after_hours": 8.0
+      },
+      {
+        "component": "river_level",
+        "as_of": "2026-11-05T20:00:00+00:00",
+        "age_hours": 0.8,
+        "stale": false,
+        "stale_after_hours": 24
+      },
+      {
+        "component": "overflow_feeds_oldest",
+        "as_of": "2026-11-05T20:17:03.634000+00:00",
+        "age_hours": 0.5,
+        "stale": false,
+        "stale_after_hours": 6.0
+      },
+      {
+        "component": "rain_forecast",
+        "as_of": "2026-11-05T20:24:00+00:00",
+        "age_hours": 0.4,
+        "stale": false,
+        "stale_after_hours": 12.0
+      }
+    ]
+  },
+  "meta": {
+    "api_version": "1.0.0-prototype",
+    "profile": "research",
+    "generated_at": "2026-11-05T20:48:40.028805+00:00",
+    "clock": {
+      "mode": "snapshot",
+      "now": "2026-11-05T20:48:40.028805+00:00"
+    },
+    "sources": [
+      "ea-bathing-water",
+      "ea-edm",
+      "ea-flood-monitoring",
+      "haduk-grid",
+      "open-meteo",
+      "os-open-data",
+      "storm-overflow-hub"
+    ],
+    "attribution": [
+      {
+        "source": "ea-bathing-water",
+        "licence": "OGL v3.0",
+        "attribution": "Environment Agency data © Environment Agency copyright and/or database right"
+      },
+      {
+        "source": "ea-edm",
+        "licence": "OGL v3.0",
+        "attribution": "Environment Agency data © Environment Agency copyright and/or database right"
+      },
+      {
+        "source": "ea-flood-monitoring",
+        "licence": "OGL v3.0",
+        "attribution": "This uses Environment Agency flood and river level data from the real-time data API (Beta)"
+      },
+      {
+        "source": "haduk-grid",
+        "licence": "OGL v3.0",
+        "attribution": "Met Office HadUK-Grid, OGL v3.0"
+      },
+      {
+        "source": "open-meteo",
+        "licence": "Data CC BY 4.0; free API for non-commercial use only",
+        "attribution": "Weather data by Open-Meteo.com"
+      },
+      {
+        "source": "os-open-data",
+        "licence": "OGL v3.0",
+        "attribution": "Contains OS data © Crown copyright and database right 2026"
+      },
+      {
+        "source": "storm-overflow-hub",
+        "licence": "CC BY 4.0",
+        "attribution": "Storm overflow status from Anglian Water, Northumbrian Water, Severn Trent Water, South West Water, Southern Water, Thames Water, United Utilities, Wessex Water, Yorkshire Water, via the National Storm Overflow Hub, and overflow identifiers from the Stream ID lookup, via Stream"
+      }
+    ],
+    "modified": "Combined, filtered and modelled by SwimSignal. The forecasts, levels and scores are SwimSignal's own estimates, not the data providers'. None of the providers endorses SwimSignal.",
+    "disclaimer": "A forecast, not a water test. SwimSignal estimates sewage pollution risk from overflow, rain and river data; it is a planning aid, not a safety certificate, and never says water is safe or clean.",
+    "withheld": [],
+    "links": {},
+    "prototype": "Local demonstration only. Not a public service; no uptime, no support, no licence granted."
+  }
+}

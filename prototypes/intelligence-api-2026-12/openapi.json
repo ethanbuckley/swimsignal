@@ -1,0 +1,3460 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SwimSignal Intelligence API (prototype)",
+    "version": "1.0.0-prototype",
+    "summary": "Sewage pollution risk forecasts, overflow status and river conditions for UK swim places.",
+    "description": "A design prototype. It runs only on a developer's own machine (127.0.0.1) over SwimSignal's published files; nothing is hosted and no licence is granted. Every response carries its sources, licences and credit lines in `meta`. Forecasts are planning aids, never safety certificates. See docs/INTELLIGENCE-API-2026-12.md.",
+    "license": {
+      "name": "Code MIT; data under each source's own licence (see /v1/sources)",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8813",
+      "description": "Local prototype only"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Places"
+    },
+    {
+      "name": "Overflows"
+    },
+    {
+      "name": "Map layers"
+    },
+    {
+      "name": "Service"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/v1/places": {
+      "get": {
+        "operationId": "searchPlaces",
+        "summary": "Search places by name, town, coordinates or box",
+        "description": "",
+        "tags": [
+          "Places"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Marlow",
+            "description": "A place's name, river or area; failing that, a town from OS Open Names, whose position then sorts the places by distance (50 km unless radius_km is given)."
+          },
+          {
+            "name": "near",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "51.54,-0.90",
+            "description": "lat,lon. Sorts by distance and adds distance_km."
+          },
+          {
+            "name": "radius_km",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "bbox",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "-2.5,51.0,-0.5,52.0",
+            "description": "min_lon,min_lat,max_lon,max_lat (WGS84)."
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "river",
+                "lake",
+                "coast"
+              ]
+            }
+          },
+          {
+            "name": "nation",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "england",
+                "wales",
+                "scotland",
+                "northern_ireland",
+                "ireland"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque; take it from meta.links.next."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlaceList"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/places-search-marlow.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/places/{place_id}": {
+      "get": {
+        "operationId": "getPlace",
+        "summary": "One place: where it is, what the API can say about it",
+        "description": "",
+        "tags": [
+          "Places"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          },
+          {
+            "name": "place_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "thames-henley"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Place"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/place-thames-henley.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/places/{place_id}/conditions": {
+      "get": {
+        "operationId": "getConditions",
+        "summary": "Conditions now: pollution exposure, overflows, river level, temperature, samples",
+        "description": "Each part carries its own freshness. A stale part says so; nothing is silently dropped.",
+        "tags": [
+          "Places"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          },
+          {
+            "name": "place_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "thames-henley"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Conditions"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/conditions-swale-richmond.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/places/{place_id}/forecast": {
+      "get": {
+        "operationId": "getForecast",
+        "summary": "Daily pollution exposure forecast, up to 5 days, with its rain-ensemble spread",
+        "description": "The same forecast the public page shows. The E. coli exceedance probability is experimental.",
+        "tags": [
+          "Places"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          },
+          {
+            "name": "place_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "thames-henley"
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "default": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Forecast"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/forecast-thames-henley.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/places/{place_id}/forecasts/issued": {
+      "get": {
+        "operationId": "listIssuedForecasts",
+        "summary": "Forecasts as each issue said them, oldest first",
+        "description": "Kept as issued and never rewritten (src/dipcast/issue_history.py). published_at is planned.",
+        "tags": [
+          "Places"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          },
+          {
+            "name": "place_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "thames-henley"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque; take it from meta.links.next."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/IssuedHistory"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/issued-thames-henley.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/places/{place_id}/river-level": {
+      "get": {
+        "operationId": "getRiverLevel",
+        "summary": "River level, typical range and 6-hour trend",
+        "description": "",
+        "tags": [
+          "Places"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          },
+          {
+            "name": "place_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "thames-henley"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RiverLevelResult"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/river-level-thames-henley.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/places/{place_id}/overflows": {
+      "get": {
+        "operationId": "listOverflows",
+        "summary": "Storm overflows upstream: live status, distance, travel time, spill chances",
+        "description": "",
+        "tags": [
+          "Overflows"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          },
+          {
+            "name": "place_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "thames-henley"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OverflowListPart"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/overflows-swale-richmond.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/point": {
+      "get": {
+        "operationId": "pointQuery",
+        "summary": "Nearest places to a coordinate (a forecast at any point is planned)",
+        "description": "",
+        "tags": [
+          "Places"
+        ],
+        "x-capability-status": "planned",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "radius_km",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PointResult"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/point-richmond.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/layers/places.geojson": {
+      "get": {
+        "operationId": "placesLayer",
+        "summary": "Map layer: places with their level for a day",
+        "description": "",
+        "tags": [
+          "Map layers"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          },
+          {
+            "name": "bbox",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "-2.5,51.0,-0.5,52.0",
+            "description": "min_lon,min_lat,max_lon,max_lat (WGS84)."
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "A forecast day; omitted, the level now."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/geo+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/FeatureCollection"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/layer-places.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/layers/overflows.geojson": {
+      "get": {
+        "operationId": "overflowsLayer",
+        "summary": "Map layer: overflows and their live status",
+        "description": "",
+        "tags": [
+          "Map layers"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          },
+          {
+            "name": "bbox",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "-2.5,51.0,-0.5,52.0",
+            "description": "min_lon,min_lat,max_lon,max_lat (WGS84)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/geo+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/FeatureCollection"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/layer-overflows.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/coverage": {
+      "get": {
+        "operationId": "getCoverage",
+        "summary": "What the API covers, by nation, and what is current, trial or planned",
+        "description": "",
+        "tags": [
+          "Service"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Coverage"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/coverage.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/sources": {
+      "get": {
+        "operationId": "listSources",
+        "summary": "Every upstream source, its licence and whether a paid API may pass it on",
+        "description": "",
+        "tags": [
+          "Service"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SourceList"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/sources.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/status": {
+      "get": {
+        "operationId": "getStatus",
+        "summary": "Data freshness and the state of each upstream feed",
+        "description": "",
+        "tags": [
+          "Service"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "X-Demo-Profile",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "commercial"
+              ],
+              "default": "research"
+            },
+            "description": "Prototype only. A real service takes the profile from the API key."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Status"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/status.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Planned. The prototype ignores it."
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "A parameter is missing or invalid",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No such place or route",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Planned: over the plan's rate",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Withheld": {
+        "type": "object",
+        "properties": {
+          "withheld": {
+            "const": true
+          },
+          "reason": {
+            "type": "string"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "api_status": {
+                  "type": "string"
+                },
+                "needs": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "api_status",
+                "needs",
+                "details"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "withheld",
+          "reason",
+          "blockers"
+        ],
+        "additionalProperties": false,
+        "description": "Under the commercial profile, a part whose sources may not be passed on through a paid API."
+      },
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "api_version": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "research",
+              "commercial"
+            ]
+          },
+          "generated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "clock": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "snapshot",
+                  "wall"
+                ]
+              },
+              "now": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "mode",
+              "now"
+            ],
+            "additionalProperties": false
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attribution": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "licence": {
+                  "type": "string"
+                },
+                "attribution": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "licence",
+                "attribution"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "modified": {
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "withheld": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "blocked_by": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "path",
+                "blocked_by"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "prototype": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_version",
+          "profile",
+          "generated_at",
+          "clock",
+          "sources",
+          "attribution",
+          "modified",
+          "disclaimer",
+          "withheld",
+          "links",
+          "prototype"
+        ],
+        "additionalProperties": false,
+        "description": "Every response's provenance: which sources, under which licences, with the credit lines to show."
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance"
+        ],
+        "additionalProperties": false,
+        "description": "RFC 9457 problem details."
+      },
+      "Location": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "additionalProperties": false
+      },
+      "Place": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "river",
+              "lake",
+              "coast"
+            ]
+          },
+          "waterbody": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nation": {
+            "type": "string",
+            "enum": [
+              "england",
+              "wales",
+              "scotland",
+              "northern_ireland",
+              "ireland"
+            ]
+          },
+          "area": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "designated_bathing_water": {
+            "type": "boolean"
+          },
+          "place_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "pollution_forecast": {
+                "type": "string",
+                "enum": [
+                  "current",
+                  "none"
+                ]
+              },
+              "pollution_forecast_note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ecoli_probability": {
+                "type": "string",
+                "enum": [
+                  "experimental",
+                  "none"
+                ]
+              },
+              "river_level": {
+                "type": "string",
+                "enum": [
+                  "current",
+                  "none"
+                ]
+              },
+              "overflows": {
+                "type": "string",
+                "enum": [
+                  "current",
+                  "none"
+                ]
+              },
+              "scotland_trial": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "pollution_forecast",
+              "pollution_forecast_note",
+              "ecoli_probability",
+              "river_level",
+              "overflows",
+              "scotland_trial"
+            ],
+            "additionalProperties": false
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          },
+          "distance_km": {
+            "type": "number"
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "nation",
+          "location",
+          "capabilities",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "PlaceList": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "matched_town": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lon": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "lat",
+              "lon",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Place"
+                },
+                {
+                  "$ref": "#/components/schemas/Withheld"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "total",
+          "matched_town",
+          "places"
+        ],
+        "additionalProperties": false
+      },
+      "Freshness": {
+        "type": "object",
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "age_hours": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "stale": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "stale_after_hours": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "component",
+          "as_of",
+          "age_hours",
+          "stale",
+          "stale_after_hours"
+        ],
+        "additionalProperties": false
+      },
+      "PollutionNow": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "very_high",
+              "unknown"
+            ],
+            "description": "low under 15, moderate 15-39, high 40-69, very_high 70 and over, unknown with no figure."
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "exposure_index": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "meaning": {
+            "type": "string"
+          },
+          "overflows": {
+            "type": "object",
+            "properties": {
+              "monitored_upstream": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "discharging_now": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "spilled_last_48h": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "feed_down": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "feed_stale": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "no_live_feed": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "monitored_upstream",
+              "discharging_now",
+              "spilled_last_48h",
+              "feed_down",
+              "feed_stale",
+              "no_live_feed"
+            ],
+            "additionalProperties": false
+          },
+          "main_source": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "overflow_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "distance_km": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "travel_hours": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "share": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "overflow_id",
+              "name",
+              "distance_km",
+              "travel_hours",
+              "share"
+            ],
+            "additionalProperties": false
+          },
+          "expected_to_clear_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "note": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "level",
+          "score",
+          "exposure_index",
+          "overflows",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "RiverLevel": {
+        "type": "object",
+        "properties": {
+          "station": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "measure": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "river": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "lon": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "distance_km": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "same_river": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "id",
+              "measure",
+              "river",
+              "lat",
+              "lon",
+              "distance_km",
+              "same_river"
+            ],
+            "additionalProperties": false
+          },
+          "level_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "typical_range_m": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "high": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "low",
+              "high"
+            ],
+            "additionalProperties": false
+          },
+          "position_in_typical_range": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trend_6h": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "change_m": {
+                "type": "number"
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "to": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "rising",
+                  "falling",
+                  "steady"
+                ]
+              },
+              "steady_band_m": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "change_m",
+              "from",
+              "to",
+              "direction",
+              "steady_band_m"
+            ],
+            "additionalProperties": false
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "age_hours": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "stale": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "station",
+          "level_m",
+          "typical_range_m",
+          "position_in_typical_range",
+          "state",
+          "trend_6h",
+          "observed_at",
+          "age_hours",
+          "stale",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "WaterTemperature": {
+        "type": "object",
+        "properties": {
+          "value_c": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "const": "estimate"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tested": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "value_c",
+          "date",
+          "kind",
+          "method",
+          "tested",
+          "note",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "Weather": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tmax": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "wind_kmh": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "gust_kmh": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sunrise": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sunset": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "units": {
+            "type": "object"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "date",
+          "tmax",
+          "wind_kmh",
+          "gust_kmh",
+          "sunrise",
+          "sunset",
+          "units",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "Samples": {
+        "type": "object",
+        "properties": {
+          "latest_ecoli": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "taken_at": {
+                "type": "string"
+              },
+              "cfu_per_100ml": {
+                "type": [
+                  "number",
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "taken_at",
+              "cfu_per_100ml"
+            ],
+            "additionalProperties": false
+          },
+          "typical_ecoli": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "classification": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "class": {
+                "type": "string"
+              },
+              "year": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "class",
+              "year"
+            ],
+            "additionalProperties": false
+          },
+          "algae_latest_check": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "official_profile_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "latest_ecoli",
+          "typical_ecoli",
+          "classification",
+          "algae_latest_check",
+          "official_profile_url",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "FloodAlerts": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "count",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "Conditions": {
+        "type": "object",
+        "properties": {
+          "place_id": {
+            "type": "string"
+          },
+          "issued_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "pollution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PollutionNow"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              }
+            ]
+          },
+          "river_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiverLevel"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "water_temperature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WaterTemperature"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weather_today": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Weather"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "samples": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Samples"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flood_alerts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FloodAlerts"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "freshness": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Freshness"
+            }
+          }
+        },
+        "required": [
+          "place_id",
+          "issued_at",
+          "pollution",
+          "river_level",
+          "water_temperature",
+          "weather_today",
+          "samples",
+          "flood_alerts",
+          "freshness"
+        ],
+        "additionalProperties": false
+      },
+      "PollutionDay": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "very_high",
+              "unknown"
+            ],
+            "description": "low under 15, moderate 15-39, high 40-69, very_high 70 and over, unknown with no figure."
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "exposure_index": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "rain_ensemble_range": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "low_index": {
+                "type": "number"
+              },
+              "high_index": {
+                "type": "number"
+              },
+              "members": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "kind": {
+                "const": "ensemble_spread"
+              }
+            },
+            "required": [
+              "low_index",
+              "high_index",
+              "members",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "expected_spilling_overflows": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "from_new_spills_index": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "main_source": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "overflow_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "travel_hours": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "overflow_id",
+              "name",
+              "travel_hours"
+            ],
+            "additionalProperties": false
+          },
+          "data_status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "partial",
+              "rain unavailable"
+            ]
+          },
+          "rain_missing_share": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "level",
+          "score",
+          "exposure_index",
+          "rain_ensemble_range",
+          "expected_spilling_overflows",
+          "from_new_spills_index",
+          "main_source",
+          "data_status",
+          "rain_missing_share",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "Rain48h": {
+        "type": "object",
+        "properties": {
+          "mm": {
+            "type": "number"
+          },
+          "coverage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "window": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "mm",
+          "coverage",
+          "window",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "EcoliExceedance": {
+        "type": "object",
+        "properties": {
+          "threshold_cfu_per_100ml": {
+            "type": "integer"
+          },
+          "probability": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "status": {
+            "const": "experimental"
+          },
+          "in_validated_season": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "threshold_cfu_per_100ml",
+          "probability",
+          "status",
+          "in_validated_season",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "ForecastDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "pollution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PollutionDay"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              }
+            ]
+          },
+          "rain_48h": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rain48h"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ecoli_exceedance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EcoliExceedance"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "pollution",
+          "rain_48h",
+          "ecoli_exceedance"
+        ],
+        "additionalProperties": false
+      },
+      "Forecast": {
+        "type": "object",
+        "properties": {
+          "place_id": {
+            "type": "string"
+          },
+          "issued_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "model_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rain_forecast": {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "members": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "issued_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "model",
+              "members",
+              "issued_at"
+            ],
+            "additionalProperties": false
+          },
+          "uncertainty": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "ensemble_spread"
+              },
+              "explanation": {
+                "type": "string"
+              },
+              "calibrated_intervals": {
+                "type": "string",
+                "enum": [
+                  "planned",
+                  "current"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "explanation",
+              "calibrated_intervals"
+            ],
+            "additionalProperties": false
+          },
+          "ecoli_scope": {
+            "type": "object",
+            "properties": {
+              "validated_on": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "validated_months": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "live_check": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "validated_on",
+              "validated_months",
+              "live_check"
+            ],
+            "additionalProperties": false
+          },
+          "lead_skill": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastDay"
+            }
+          },
+          "available": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "place_id",
+          "issued_at",
+          "model_version",
+          "rain_forecast",
+          "uncertainty",
+          "ecoli_scope",
+          "lead_skill",
+          "days",
+          "available"
+        ],
+        "additionalProperties": false
+      },
+      "IssuedDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "very_high",
+              "unknown"
+            ],
+            "description": "low under 15, moderate 15-39, high 40-69, very_high 70 and over, unknown with no figure."
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "expected_spilling_overflows": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "rain_mm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "main_cause": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rain_missing_share": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "level",
+          "score",
+          "expected_spilling_overflows",
+          "rain_mm",
+          "main_cause",
+          "rain_missing_share"
+        ],
+        "additionalProperties": false
+      },
+      "Issue": {
+        "type": "object",
+        "properties": {
+          "issue_id": {
+            "type": "string",
+            "description": "The build's commit and the UTC minute, as printed records give it."
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the build computed the forecast."
+          },
+          "published_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the page went live. Not recorded yet, so null: planned."
+          },
+          "model_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "now": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "moderate",
+                  "high",
+                  "very_high",
+                  "unknown"
+                ],
+                "description": "low under 15, moderate 15-39, high 40-69, very_high 70 and over, unknown with no figure."
+              },
+              "score": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "discharging_upstream": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "spilled_last_48h": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "monitors_reporting": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "monitored_upstream": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "level",
+              "score",
+              "discharging_upstream",
+              "spilled_last_48h",
+              "monitors_reporting",
+              "monitored_upstream"
+            ],
+            "additionalProperties": false
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssuedDay"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "issue_id",
+          "issued_at",
+          "published_at",
+          "model_version",
+          "now",
+          "days",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "IssuedHistory": {
+        "type": "object",
+        "properties": {
+          "place_id": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "kept_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Issue"
+                },
+                {
+                  "$ref": "#/components/schemas/Withheld"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "place_id",
+          "total",
+          "kept_since",
+          "issues"
+        ],
+        "additionalProperties": false
+      },
+      "RiverLevelResult": {
+        "type": "object",
+        "properties": {
+          "place_id": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiverLevel"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "place_id",
+          "available",
+          "reading",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "Overflow": {
+        "type": "object",
+        "properties": {
+          "overflow_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receiving_watercourse": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "lat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "lon": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "lat",
+              "lon"
+            ],
+            "additionalProperties": false
+          },
+          "distance_km": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "travel_hours": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reach_weight": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "discharging",
+              "not_discharging",
+              "offline",
+              "stale",
+              "no_feed",
+              "unknown"
+            ]
+          },
+          "feed_updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "feed_age_hours": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "latest_event": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "end": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "long_term_average_spills_per_year": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The EDM annual returns' long-term average spill count a year (EA counting method), not a SwimSignal estimate."
+          },
+          "spill_chance_by_day": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "probability": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "date",
+                "probability"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "overflow_id",
+          "name",
+          "operator",
+          "receiving_watercourse",
+          "location",
+          "distance_km",
+          "travel_hours",
+          "reach_weight",
+          "status",
+          "feed_updated_at",
+          "feed_age_hours",
+          "latest_event",
+          "long_term_average_spills_per_year",
+          "spill_chance_by_day"
+        ],
+        "additionalProperties": false
+      },
+      "OverflowList": {
+        "type": "object",
+        "properties": {
+          "place_id": {
+            "type": "string"
+          },
+          "generated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "overflows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Overflow"
+            }
+          },
+          "status_meaning": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "never_says": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "place_id",
+          "generated_at",
+          "count",
+          "overflows",
+          "status_meaning",
+          "never_says",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "OverflowListPart": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/OverflowList"
+          },
+          {
+            "$ref": "#/components/schemas/Withheld"
+          }
+        ]
+      },
+      "FeatureCollection": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "FeatureCollection"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "Feature"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "geometry": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "const": "Point"
+                    },
+                    "coordinates": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "coordinates"
+                  ],
+                  "additionalProperties": false
+                },
+                "properties": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "type",
+                "id",
+                "geometry",
+                "properties"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "type",
+          "features",
+          "sources"
+        ],
+        "additionalProperties": false,
+        "description": "GeoJSON (RFC 7946), longitude first."
+      },
+      "Coverage": {
+        "type": "object",
+        "properties": {
+          "places_in_this_build": {
+            "type": "object"
+          },
+          "places_in_full_build": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "capability": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "current",
+                    "trial",
+                    "experimental",
+                    "planned",
+                    "research"
+                  ]
+                },
+                "nations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "capability",
+                "status",
+                "nations",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "places_in_this_build",
+          "places_in_full_build",
+          "capabilities"
+        ],
+        "additionalProperties": false
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "nations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "used_for": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "licence": {
+            "type": "string"
+          },
+          "api_status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "open_share_alike",
+              "access_terms",
+              "permission_needed",
+              "not_redistributable"
+            ]
+          },
+          "attribution": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "in_product": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "publisher",
+          "nations",
+          "used_for",
+          "licence",
+          "api_status",
+          "attribution",
+          "notes",
+          "evidence",
+          "in_product"
+        ],
+        "additionalProperties": false
+      },
+      "SourceList": {
+        "type": "object",
+        "properties": {
+          "statuses": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        },
+        "required": [
+          "statuses",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "Status": {
+        "type": "object",
+        "properties": {
+          "generated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "age_hours": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "build": {
+            "type": "object"
+          },
+          "overflow_feeds": {
+            "type": "object"
+          },
+          "update_cadence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "generated_at",
+          "age_hours",
+          "build",
+          "overflow_feeds",
+          "update_cadence"
+        ],
+        "additionalProperties": false
+      },
+      "PointResult": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "object",
+            "properties": {
+              "lat": {
+                "type": "number"
+              },
+              "lon": {
+                "type": "number"
+              },
+              "radius_km": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "lat",
+              "lon",
+              "radius_km"
+            ],
+            "additionalProperties": false
+          },
+          "point_forecast": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "planned"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "note"
+            ],
+            "additionalProperties": false
+          },
+          "nearest_places": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Place"
+                },
+                {
+                  "$ref": "#/components/schemas/Withheld"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "query",
+          "point_forecast",
+          "nearest_places"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

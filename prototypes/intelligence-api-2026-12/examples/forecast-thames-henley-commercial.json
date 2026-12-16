@@ -1,0 +1,183 @@
+{
+  "data": {
+    "place_id": "thames-henley",
+    "issued_at": "2026-11-05T20:48:09.159291+00:00",
+    "model_version": "spill=808da63d;cal=9b3cc24c;ecoli=f70c7723;code=0.1.0+f1eacbe;rain=open-meteo-forecast",
+    "rain_forecast": {
+      "model": "ukmo_uk_ensemble_2km",
+      "members": 3,
+      "issued_at": "2026-11-05T20:24:00+00:00"
+    },
+    "uncertainty": {
+      "kind": "ensemble_spread",
+      "explanation": "rain_ensemble_range is the lowest and highest exposure index across the rain ensemble's members. It shows how much the rain forecast alone moves the figure. It is not a calibrated interval, it leaves out model and place uncertainty, and it need not contain the headline index, which is made from a different rain input.",
+      "calibrated_intervals": "planned"
+    },
+    "ecoli_scope": {
+      "validated_on": "Validated on Environment Agency river bathing waters, May-September; other sites and months are extrapolation.",
+      "validated_months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "live_check": {
+        "samples": 39,
+        "sites": 27,
+        "auc": 0.51,
+        "skill": false
+      }
+    },
+    "lead_skill": {
+      "spill": [
+        1.0,
+        0.84,
+        0.79,
+        0.7,
+        0.59
+      ],
+      "water": [
+        1.0,
+        0.84,
+        0.77,
+        0.62,
+        0.62
+      ]
+    },
+    "days": [
+      {
+        "date": "2026-11-05",
+        "pollution": {
+          "withheld": true,
+          "reason": "A source of this part may not be passed on through a paid API yet.",
+          "blockers": [
+            {
+              "source": "open-meteo",
+              "api_status": "access_terms",
+              "needs": "a paid plan with the upstream service, or an open replacement for it",
+              "details": "/v1/sources#open-meteo"
+            }
+          ]
+        },
+        "rain_48h": {
+          "withheld": true,
+          "reason": "A source of this part may not be passed on through a paid API yet.",
+          "blockers": [
+            {
+              "source": "open-meteo",
+              "api_status": "access_terms",
+              "needs": "a paid plan with the upstream service, or an open replacement for it",
+              "details": "/v1/sources#open-meteo"
+            }
+          ]
+        },
+        "ecoli_exceedance": {
+          "withheld": true,
+          "reason": "A source of this part may not be passed on through a paid API yet.",
+          "blockers": [
+            {
+              "source": "open-meteo",
+              "api_status": "access_terms",
+              "needs": "a paid plan with the upstream service, or an open replacement for it",
+              "details": "/v1/sources#open-meteo"
+            }
+          ]
+        }
+      },
+      {
+        "date": "2026-11-06",
+        "pollution": {
+          "withheld": true,
+          "reason": "A source of this part may not be passed on through a paid API yet.",
+          "blockers": [
+            {
+              "source": "open-meteo",
+              "api_status": "access_terms",
+              "needs": "a paid plan with the upstream service, or an open replacement for it",
+              "details": "/v1/sources#open-meteo"
+            }
+          ]
+        },
+        "rain_48h": {
+          "withheld": true,
+          "reason": "A source of this part may not be passed on through a paid API yet.",
+          "blockers": [
+            {
+              "source": "open-meteo",
+              "api_status": "access_terms",
+              "needs": "a paid plan with the upstream service, or an open replacement for it",
+              "details": "/v1/sources#open-meteo"
+            }
+          ]
+        },
+        "ecoli_exceedance": {
+          "withheld": true,
+          "reason": "A source of this part may not be passed on through a paid API yet.",
+          "blockers": [
+            {
+              "source": "open-meteo",
+              "api_status": "access_terms",
+              "needs": "a paid plan with the upstream service, or an open replacement for it",
+              "details": "/v1/sources#open-meteo"
+            }
+          ]
+        }
+      }
+    ],
+    "available": true
+  },
+  "meta": {
+    "api_version": "1.0.0-prototype",
+    "profile": "commercial",
+    "generated_at": "2026-11-05T20:48:40.028805+00:00",
+    "clock": {
+      "mode": "snapshot",
+      "now": "2026-11-05T20:48:40.028805+00:00"
+    },
+    "sources": [],
+    "attribution": [],
+    "modified": "Combined, filtered and modelled by SwimSignal. The forecasts, levels and scores are SwimSignal's own estimates, not the data providers'. None of the providers endorses SwimSignal.",
+    "disclaimer": "A forecast, not a water test. SwimSignal estimates sewage pollution risk from overflow, rain and river data; it is a planning aid, not a safety certificate, and never says water is safe or clean.",
+    "withheld": [
+      {
+        "path": "/days[0]/pollution",
+        "blocked_by": [
+          "open-meteo"
+        ]
+      },
+      {
+        "path": "/days[0]/rain_48h",
+        "blocked_by": [
+          "open-meteo"
+        ]
+      },
+      {
+        "path": "/days[0]/ecoli_exceedance",
+        "blocked_by": [
+          "open-meteo"
+        ]
+      },
+      {
+        "path": "/days[1]/pollution",
+        "blocked_by": [
+          "open-meteo"
+        ]
+      },
+      {
+        "path": "/days[1]/rain_48h",
+        "blocked_by": [
+          "open-meteo"
+        ]
+      },
+      {
+        "path": "/days[1]/ecoli_exceedance",
+        "blocked_by": [
+          "open-meteo"
+        ]
+      }
+    ],
+    "links": {},
+    "prototype": "Local demonstration only. Not a public service; no uptime, no support, no licence granted."
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "places-search-marlow": {
+    "spec_path": "/v1/places",
+    "path": "/v1/places",
+    "query": "q=Marlow",
+    "profile": "research"
+  },
+  "place-thames-henley": {
+    "spec_path": "/v1/places/{place_id}",
+    "path": "/v1/places/thames-henley",
+    "query": "",
+    "profile": "research"
+  },
+  "conditions-swale-richmond": {
+    "spec_path": "/v1/places/{place_id}/conditions",
+    "path": "/v1/places/bw-uke2204-08905/conditions",
+    "query": "",
+    "profile": "research"
+  },
+  "forecast-thames-henley": {
+    "spec_path": "/v1/places/{place_id}/forecast",
+    "path": "/v1/places/thames-henley/forecast",
+    "query": "",
+    "profile": "research"
+  },
+  "forecast-thames-henley-commercial": {
+    "spec_path": "/v1/places/{place_id}/forecast",
+    "path": "/v1/places/thames-henley/forecast",
+    "query": "days=2",
+    "profile": "commercial"
+  },
+  "issued-thames-henley": {
+    "spec_path": "/v1/places/{place_id}/forecasts/issued",
+    "path": "/v1/places/thames-henley/forecasts/issued",
+    "query": "limit=3",
+    "profile": "research"
+  },
+  "river-level-thames-henley": {
+    "spec_path": "/v1/places/{place_id}/river-level",
+    "path": "/v1/places/thames-henley/river-level",
+    "query": "",
+    "profile": "research"
+  },
+  "overflows-swale-richmond": {
+    "spec_path": "/v1/places/{place_id}/overflows",
+    "path": "/v1/places/bw-uke2204-08905/overflows",
+    "query": "",
+    "profile": "research"
+  },
+  "point-richmond": {
+    "spec_path": "/v1/point",
+    "path": "/v1/point",
+    "query": "lat=54.40&lon=-1.74&radius_km=10",
+    "profile": "research"
+  },
+  "layer-places": {
+    "spec_path": "/v1/layers/places.geojson",
+    "path": "/v1/layers/places.geojson",
+    "query": "date=2026-11-07",
+    "profile": "research"
+  },
+  "layer-overflows": {
+    "spec_path": "/v1/layers/overflows.geojson",
+    "path": "/v1/layers/overflows.geojson",
+    "query": "bbox=-1.9,54.3,-1.6,54.5",
+    "profile": "research"
+  },
+  "coverage": {
+    "spec_path": "/v1/coverage",
+    "path": "/v1/coverage",
+    "query": "",
+    "profile": "research"
+  },
+  "sources": {
+    "spec_path": "/v1/sources",
+    "path": "/v1/sources",
+    "query": "",
+    "profile": "research"
+  },
+  "status": {
+    "spec_path": "/v1/status",
+    "path": "/v1/status",
+    "query": "",
+    "profile": "research"
+  }
+}

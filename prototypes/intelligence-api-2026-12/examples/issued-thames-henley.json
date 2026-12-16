@@ -1,0 +1,263 @@
+{
+  "data": {
+    "place_id": "thames-henley",
+    "total": 9,
+    "issues": [
+      {
+        "issue_id": "4e7b40f-20261201T0633Z",
+        "issued_at": "2026-12-01T06:33:45.811352+00:00",
+        "published_at": null,
+        "model_version": "spill=808da63d;cal=9b3cc24c;ecoli=f70c7723;rain=open-meteo-forecast",
+        "now": {
+          "level": "low",
+          "score": 10,
+          "discharging_upstream": 0,
+          "spilled_last_48h": 7,
+          "monitors_reporting": 49,
+          "monitored_upstream": 49
+        },
+        "days": [
+          {
+            "date": "2026-12-01",
+            "level": "low",
+            "score": 13,
+            "expected_spilling_overflows": 2.8,
+            "rain_mm": 6.9,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          },
+          {
+            "date": "2026-12-02",
+            "level": "moderate",
+            "score": 22,
+            "expected_spilling_overflows": 17.9,
+            "rain_mm": 8.9,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          },
+          {
+            "date": "2026-12-03",
+            "level": "moderate",
+            "score": 21,
+            "expected_spilling_overflows": 5,
+            "rain_mm": 19.8,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          },
+          {
+            "date": "2026-12-04",
+            "level": "moderate",
+            "score": 22,
+            "expected_spilling_overflows": 1.7,
+            "rain_mm": 18.1,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          },
+          {
+            "date": "2026-12-05",
+            "level": "low",
+            "score": 14,
+            "expected_spilling_overflows": 0.6,
+            "rain_mm": 0.3,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          }
+        ],
+        "sources": [
+          "storm-overflow-hub",
+          "ea-edm",
+          "os-open-data",
+          "open-meteo",
+          "met-office-via-open-meteo"
+        ]
+      },
+      {
+        "issue_id": "3289ccb-20261201T1103Z",
+        "issued_at": "2026-12-01T11:03:54.375288+00:00",
+        "published_at": null,
+        "model_version": "spill=808da63d;cal=9b3cc24c;ecoli=f70c7723;rain=open-meteo-forecast",
+        "now": {
+          "level": "low",
+          "score": 10,
+          "discharging_upstream": 1,
+          "spilled_last_48h": 7,
+          "monitors_reporting": 49,
+          "monitored_upstream": 49
+        },
+        "days": [
+          {
+            "date": "2026-12-01",
+            "level": "low",
+            "score": 13,
+            "expected_spilling_overflows": 1.7,
+            "rain_mm": 4.8,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          },
+          {
+            "date": "2026-12-02",
+            "level": "moderate",
+            "score": 27,
+            "expected_spilling_overflows": 18,
+            "rain_mm": 5.3,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          },
+          {
+            "date": "2026-12-03",
+            "level": "moderate",
+            "score": 24,
+            "expected_spilling_overflows": 9.7,
+            "rain_mm": 24.6,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          },
+          {
+            "date": "2026-12-04",
+            "level": "moderate",
+            "score": 25,
+            "expected_spilling_overflows": 1.8,
+            "rain_mm": 24.1,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          },
+          {
+            "date": "2026-12-05",
+            "level": "moderate",
+            "score": 18,
+            "expected_spilling_overflows": 0.6,
+            "rain_mm": 0,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          }
+        ],
+        "sources": [
+          "storm-overflow-hub",
+          "ea-edm",
+          "os-open-data",
+          "open-meteo",
+          "met-office-via-open-meteo"
+        ]
+      },
+      {
+        "issue_id": "4b78870-20261201T1132Z",
+        "issued_at": "2026-12-01T11:32:38.700983+00:00",
+        "published_at": null,
+        "model_version": "spill=808da63d;cal=9b3cc24c;ecoli=f70c7723;rain=open-meteo-forecast",
+        "now": {
+          "level": "low",
+          "score": 10,
+          "discharging_upstream": 2,
+          "spilled_last_48h": 6,
+          "monitors_reporting": 49,
+          "monitored_upstream": 49
+        },
+        "days": [
+          {
+            "date": "2026-12-01",
+            "level": "low",
+            "score": 13,
+            "expected_spilling_overflows": 1.7,
+            "rain_mm": 4.8,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          },
+          {
+            "date": "2026-12-02",
+            "level": "moderate",
+            "score": 27,
+            "expected_spilling_overflows": 18,
+            "rain_mm": 5.3,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          },
+          {
+            "date": "2026-12-03",
+            "level": "moderate",
+            "score": 24,
+            "expected_spilling_overflows": 9.7,
+            "rain_mm": 24.6,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          },
+          {
+            "date": "2026-12-04",
+            "level": "moderate",
+            "score": 25,
+            "expected_spilling_overflows": 1.8,
+            "rain_mm": 24.1,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          },
+          {
+            "date": "2026-12-05",
+            "level": "moderate",
+            "score": 18,
+            "expected_spilling_overflows": 0.6,
+            "rain_mm": 0,
+            "main_cause": "sewage spills",
+            "rain_missing_share": 0
+          }
+        ],
+        "sources": [
+          "storm-overflow-hub",
+          "ea-edm",
+          "os-open-data",
+          "open-meteo",
+          "met-office-via-open-meteo"
+        ]
+      }
+    ],
+    "kept_since": "2026-12-01T06:33:45.811352+00:00"
+  },
+  "meta": {
+    "api_version": "1.0.0-prototype",
+    "profile": "research",
+    "generated_at": "2026-11-05T20:48:40.028805+00:00",
+    "clock": {
+      "mode": "snapshot",
+      "now": "2026-11-05T20:48:40.028805+00:00"
+    },
+    "sources": [
+      "ea-edm",
+      "met-office-via-open-meteo",
+      "open-meteo",
+      "os-open-data",
+      "storm-overflow-hub"
+    ],
+    "attribution": [
+      {
+        "source": "ea-edm",
+        "licence": "OGL v3.0",
+        "attribution": "Environment Agency data © Environment Agency copyright and/or database right"
+      },
+      {
+        "source": "met-office-via-open-meteo",
+        "licence": "CC BY-SA 4.0",
+        "attribution": "Met Office data © Crown copyright, served by Open-Meteo"
+      },
+      {
+        "source": "open-meteo",
+        "licence": "Data CC BY 4.0; free API for non-commercial use only",
+        "attribution": "Weather data by Open-Meteo.com"
+      },
+      {
+        "source": "os-open-data",
+        "licence": "OGL v3.0",
+        "attribution": "Contains OS data © Crown copyright and database right 2026"
+      },
+      {
+        "source": "storm-overflow-hub",
+        "licence": "CC BY 4.0",
+        "attribution": "Storm overflow status from Anglian Water, Northumbrian Water, Severn Trent Water, South West Water, Southern Water, Thames Water, United Utilities, Wessex Water, Yorkshire Water, via the National Storm Overflow Hub, and overflow identifiers from the Stream ID lookup, via Stream"
+      }
+    ],
+    "modified": "Combined, filtered and modelled by SwimSignal. The forecasts, levels and scores are SwimSignal's own estimates, not the data providers'. None of the providers endorses SwimSignal.",
+    "disclaimer": "A forecast, not a water test. SwimSignal estimates sewage pollution risk from overflow, rain and river data; it is a planning aid, not a safety certificate, and never says water is safe or clean.",
+    "withheld": [],
+    "links": {
+      "next": "/v1/places/thames-henley/forecasts/issued?cursor=bzoz"
+    },
+    "prototype": "Local demonstration only. Not a public service; no uptime, no support, no licence granted."
+  }
+}
