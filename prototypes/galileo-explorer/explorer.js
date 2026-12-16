@@ -119,6 +119,7 @@ function drawMap() {
     const [x, y] = proj.p(p.lon, p.lat);
     const bw = p.kind === "bathing water";
     const grp = el("g", { style: "cursor:pointer", tabindex: 0, role: "button", "aria-label": p.name }, G.places);
+    el("circle", { cx: x, cy: y, r: 30, fill: "transparent", stroke: "none" }, grp);   // bigger touch target on phones
     const m = bw ? el("rect", { x: x - 7, y: y - 7, width: 14, height: 14, transform: `rotate(45 ${x} ${y})`, "stroke-width": 2.5 }, grp)
       : el("circle", { cx: x, cy: y, r: 6, "stroke-width": 2.5 }, grp);
     el("title", {}, m).textContent = p.name;
@@ -145,6 +146,7 @@ function drawMap() {
   for (const g of S.gauges) {
     const [x, y] = proj.p(g.lon, g.lat);
     const grp = el("g", { style: "cursor:pointer", tabindex: 0, role: "button", "aria-label": `Level gauge ${g.label}` }, G.gauges);
+    el("circle", { cx: x, cy: y, r: 32, fill: "transparent", stroke: "none" }, grp);   // bigger touch target on phones
     const ring = el("circle", { cx: x, cy: y, r: 14, fill: "none", stroke: "#e2622b", "stroke-width": 3 }, grp);
     const c = el("circle", { cx: x, cy: y, r: 8.5, stroke: "#fff", "stroke-width": 2.5 }, grp);
     const [dx, dy, anc] = LABEL_AT[g.id] || [12, 18, "start"];
@@ -388,6 +390,7 @@ function defaultSel() {
     satellite: ["gauge", "link", "place", "station"], confidence: ["link", "station", "gauge"], compare: ["gauge", "station", "link"] }[layer];
   if (spatialOn() && sel.type === "station") { sel = { type: "link", id: X.flow.stations[sel.id].link }; return; }
   if (fits.includes(sel.type)) return;
+  if (spatialOn()) { sel = { type: "link", id: X.flow.stations.F1903.link }; return; }
   if (sel.type === "gauge" && fits.includes("station") && X.flow.stations[sel.id]) { sel = { type: "station", id: sel.id }; return; }
   if (sel.type === "station" && fits.includes("gauge")) { sel = { type: "gauge", id: sel.id }; return; }
   sel = layer === "quality" ? { type: "place", id: "bw-uke4100-08901" } : layer === "flow" ? { type: "station", id: "F2002" }

@@ -118,3 +118,5 @@ table.sk td.mid { text-align: right; }
 .est-row[hidden] { display: none; }
 .est-btns button { font-size: 13px; padding: 4px 10px; }
 .est-row.idle .est-btns button[aria-checked="true"] { background: #fff; color: var(--ink); border-color: var(--ink); }
+/* phones: larger touch targets for the overlay checkboxes and the time slider */
+@media (max-width: 700px) { .over-row label { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; } .over-row input { width: 20px; height: 20px; } #slider { height: 36px; } }
