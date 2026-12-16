@@ -298,3 +298,24 @@ def test_horizon_report_separates_nominal_and_effective_leads(monkeypatch, tmp_p
     assert rep[3]["rows"] == 2
     assert rep[3]["effective_min_h"] == pytest.approx(70 / 60, abs=1e-3)   # made 17:50 from the 16:00 hour: 19:00 target
     assert rep[3]["effective_max_h"] == pytest.approx(1.5)                 # made 00:30 from the 23:00 hour: 02:00 target
+
+
+def test_gauges_are_read_concurrently_and_one_failure_drops_only_that_gauge():
+    import threading
+    import time
+    many = {"grid": [], "measures": {f"G{i}": f"G{i}-level-stage-i-15_min-m" for i in range(10)}}
+    live, peak, lock = [0], [0], threading.Lock()
+
+    def recent(m):
+        with lock:
+            live[0] += 1
+            peak[0] = max(peak[0], live[0])
+        time.sleep(0.05)
+        with lock:
+            live[0] -= 1
+        if m.startswith("G3-"):
+            raise RuntimeError("EA timed out")
+        return [("t", 1.0)]
+    read, failed = rtl.read_levels(many, pd.Timestamp("2026-12-16T12:10Z"), recent)
+    assert failed == ["G3"] and len(read) == 9 and "G3-level-stage-i-15_min-m" not in read
+    assert 1 < peak[0] <= rtl.READ_WORKERS

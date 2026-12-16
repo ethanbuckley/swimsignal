@@ -49,6 +49,10 @@ READINGS = 200               # about two days of 15-minute readings
 # out at flows' 4 s limit while other EA reads in the same builds worked. So this log waits longer for its readings,
 # and reads them before it asks for rain: a slot whose gauges cannot be read spends no rain calls and no attempt.
 READ_TIMEOUT_S = 15.0
+# Read the 10 gauges a few at a time. From the Mac on 16 Dec 2026 (17:10 UTC), uncached 200-reading requests took
+# 1.4-9.9 s each; all 10 at once took 9.9 s in total against about 36 s one after another. Five at a time keeps the
+# load on EA small and bounds the worst case at two rounds of READ_TIMEOUT_S.
+READ_WORKERS = 5
 KW = 72
 # Three times per row (Ethan's review of PR 1022, 15 Dec 2026). ref_hour: the model's reference hour, the last complete
 # UTC hour, whose level is the mean of its readings (the backtest's convention). generated_at: when the row was made,
@@ -231,13 +235,22 @@ def read_levels(mods: dict, now: pd.Timestamp, recent=None) -> tuple[dict, list[
     """Each gauge's recent readings (measure -> readings) and the gauges whose read failed."""
     from dipcast.ingest import flows
     recent = recent or (lambda m: flows.recent_levels(m, READINGS, timeout=READ_TIMEOUT_S))
-    read, failed = {}, []
-    for gauge, measure in mods["measures"].items():
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(item):
+        gauge, measure = item
         try:
-            read[measure] = recent(measure)
+            return gauge, measure, recent(measure), None
         except Exception as e:  # noqa: BLE001 - one gauge's failed read drops that gauge's rows only
-            log.info("river twin log: %s readings failed: %s", gauge, e)
-            failed.append(gauge)
+            return gauge, measure, None, e
+    read, failed = {}, []
+    with ThreadPoolExecutor(max_workers=READ_WORKERS) as pool:   # results come back in the models file's order
+        for gauge, measure, got, err in pool.map(one, mods["measures"].items()):
+            if err is None:
+                read[measure] = got
+            else:
+                log.info("river twin log: %s readings failed: %s", gauge, err)
+                failed.append(gauge)
     return read, failed
 
 
