@@ -28,6 +28,9 @@ const fmtQ = v => (v == null ? "no value" : v >= 10 ? `${v.toFixed(0)} m³/s` : 
 
 let S, X, SATM, ax, startMs, nowMs, proj, hour, timer = null;
 let layer = "flow", sel = { type: "station", id: "F2002" };
+// Which estimate the flow layer draws on unmeasured reaches: area ratio (hourly) or Galileo's spatial model (daily).
+let est = Q.get("est") === "spatial" ? "spatial" : "ratio";
+const spatialOn = () => layer === "flow" && est === "spatial" && X.spatial;
 const over = { ov: true, places: true, gauges: true, rain: false };
 
 // ---------------------------------------------------------------- shared rules from the twin
@@ -148,7 +151,8 @@ function drawMap() {
     const t = el("text", { x: x + dx, y: y + dy, "text-anchor": anc, "font-size": 14, "font-weight": 700, fill: "#0f1c23", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, grp);
     t.textContent = g.label;
     const sub = el("text", { x: x + dx, y: y + dy + 15, "text-anchor": anc, "font-size": 12, fill: "#0f1c23", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, grp);
-    const go = () => select(layer === "flow" && X.flow.stations[g.id] ? { type: "station", id: g.id } : { type: "gauge", id: g.id });
+    const go = () => select(spatialOn() && X.flow.stations[g.id] ? { type: "link", id: X.flow.stations[g.id].link }
+      : layer === "flow" && X.flow.stations[g.id] ? { type: "station", id: g.id } : { type: "gauge", id: g.id });
     grp.addEventListener("click", go);
     grp.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { go(); e.preventDefault(); } });
     G.gMarks[g.id] = { c, ring, t, sub, x, y };
@@ -196,6 +200,11 @@ function renderMap() {
     if (layer === "level") {
       const g = S.gaugeBy[l.gauge], b = band(levelAt(l.gauge, hour).v, g);
       stroke = b ? BAND_COL[b] : "#c3cbd0"; dash = fc ? "6 4" : "";
+    } else if (spatialOn()) {
+      const q = EM.spatialAt(X.spatial, fl, i, t, nowMs);
+      if (q.v != null) { stroke = "var(--est)"; width = 0.8 + 11 * Math.sqrt(q.v / 120); op = 0.85; }
+      else if (q.why === "regulated" || q.why === "small") { stroke = "var(--conf-none)"; width = 1.2; dash = "1 3"; }
+      else { stroke = "#c9d6dd"; width = Math.max(1, riverWidth(l) * 0.8); }
     } else if (layer === "flow") {
       const q = EM.linkFlow(fl, hour, ax, F);
       if (q.v == null) { stroke = "var(--conf-none)"; width = 1.2; dash = "1 3"; }
@@ -296,6 +305,13 @@ function layerLine(t, fc) {
     case "rain": return `<strong>Rainfall</strong>${fc ? "Forecast rain, 3 hours (Open-Meteo best match), hatched." : "Rain in 3 hours: squares are a weather-model estimate (Open-Meteo); white circles are EA rain gauges (measured)."}`;
     case "flow": {
       const s = F.stations.F2002, q = EM.stationFlow(s, hour, ax);
+      if (spatialOn()) {
+        const li = F.stations.F1903.link, a = EM.spatialAt(X.spatial, F.links[li], li, t, nowMs);
+        const state = a.why === "after" ? " The spatial model does not forecast, so after now the lines are empty."
+          : a.why === "open" ? " Today's water day began at 9 am and had not finished by now, so it has no value yet."
+          : a.date ? ` Showing the water day from 9 am on ${dayWord(a.date)}.` : "";
+        return `<strong>River flow</strong>Lines: Galileo's spatial model, one value per water day (9 am to 9 am), width = flow. Circles: gauges, hourly.${state}`;
+      }
       return `<strong>River flow</strong>Lines: estimated flow where no instrument exists (width = flow). Circles: Tadcaster measured, Addingham rated.${fc ? " After now everything is forecast." : ""}<br>Tadcaster ${q.kind === "forecast" ? "forecast" : q.kind} ${fmtQ(q.v)}.`;
     }
     case "level": return `<strong>Water level</strong>${fc ? "Forecast level (twin model HY0), middle value, dashed." : "Measured level at 10 EA gauges; each reach takes the colour of the gauge below it."}`;
@@ -370,6 +386,7 @@ const STY = {
 function defaultSel() {
   const fits = { rain: ["gauge"], flow: ["station", "link"], level: ["gauge"], overflow: ["gauge"], quality: ["place"],
     satellite: ["gauge", "link", "place", "station"], confidence: ["link", "station", "gauge"], compare: ["gauge", "station", "link"] }[layer];
+  if (spatialOn() && sel.type === "station") { sel = { type: "link", id: X.flow.stations[sel.id].link }; return; }
   if (fits.includes(sel.type)) return;
   if (sel.type === "gauge" && fits.includes("station") && X.flow.stations[sel.id]) { sel = { type: "station", id: sel.id }; return; }
   if (sel.type === "station" && fits.includes("gauge")) { sel = { type: "gauge", id: sel.id }; return; }
@@ -446,7 +463,9 @@ function renderInspector() {
     const other = F.stations[fl.donor === "F1903" ? "F2002" : "F1903"];
     $("ititle").textContent = `${l.name || "Unnamed stream"}: estimated flow`;
     $("imeta").textContent = `No instrument here. Estimated catchment ${fl.area >= 10 ? fl.area.toFixed(0) : fl.area.toFixed(1)} km² (from ${fl.up_km.toFixed(1)} km of river upstream). Scaled from ${donor.label} (${fl.dist_km} km away). Confidence: ${CONF_WORD[conf.cls]}.`;
-    if (fl.regulated) {
+    if (spatialOn()) {
+      note = spatialInspector(svg, sel.id, l, fl, t);
+    } else if (fl.regulated) {
       svg.innerHTML = "";
       $("readout").innerHTML = "<strong>Not estimated.</strong> " + conf.why;
       note = "";
@@ -492,6 +511,86 @@ function renderInspector() {
   $("inote").innerHTML = note;
 }
 
+// ---------------------------------------------------------------- Galileo spatial model (daily)
+const dayWord = d => new Date(d + "T12:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const pct = r => `${r > 0 ? "+" : ""}${Math.round(r * 100)}%`;
+// Both daily estimates against a flow station's own daily mean, on the station's link. The area ratio comes from
+// the other station, since scaling a station from itself would just copy it.
+function stationCheck(id) {
+  const F = X.flow, SP = X.spatial, st = F.stations[id], li = st.link, other = id === "F1903" ? "F2002" : "F1903";
+  return SP.dates.map((d, k) => {
+    const r = SP.links[li][k], g = SP.station_daily[id][k];
+    return { date: d, gauge: g, sp: r && r[3] === "e" ? r[0] : null, lo: r ? r[1] : null, hi: r ? r[2] : null,
+      ar: EM.areaRatioDaily(SP, { area: st.area_km2 }, k, F, other), from: F.stations[other].label };
+  }).filter(r => r.gauge != null && r.sp != null);
+}
+function checkSummary(rows, cut = 15) {
+  const hi = rows.filter(r => r.gauge > cut), lo = rows.filter(r => r.gauge <= cut), e = r => r.sp / r.gauge - 1;
+  const rng = a => a.length ? `${pct(Math.min(...a.map(e)))} to ${pct(Math.max(...a.map(e)))}` : "none";
+  return { n: rows.length, nHi: hi.length, hiRange: rng(hi), loRange: rng(lo), inside: rows.filter(r => r.gauge >= r.lo && r.gauge <= r.hi).length };
+}
+function spatialCheckHtml() {
+  if (!X.spatial) return "";
+  const F = X.flow, M = X.spatial.meta;
+  const table = id => {
+    const st = F.stations[id], rows = stationCheck(id), s = checkSummary(rows);
+    return `<p><strong>${st.label}</strong> (${st.kind === "rated" ? "rated from level; no live flow, so the model cannot see this flow" : "measured; a live input to the model, 1 km from this reach"}). Above 15 m³/s (${s.nHi} days): spatial model ${s.hiRange}. Other days: ${s.loRange}. Inside the 80% range: ${s.inside} of ${s.n} days.</p>
+    <table class="sk"><thead><tr><th style="text-align:left">Water day</th><th>Gauge</th><th>Spatial model</th><th>80% range</th><th>Area ratio from ${rows[0].from}</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td style="text-align:left">${dayWord(r.date)}</td><td>${r.gauge.toFixed(1)}</td><td>${r.sp.toFixed(1)} (${pct(r.sp / r.gauge - 1)})</td><td>${r.lo.toFixed(1)} to ${r.hi.toFixed(1)}</td><td>${r.ar.toFixed(1)} (${pct(r.ar / r.gauge - 1)})</td></tr>`).join("")}
+    </tbody></table>`;
+  };
+  return `<li><strong>Galileo's spatial model against the two flow stations</strong>, daily mean flow in m³/s, water days of December that had finished by now (ProjectGalileo commit ${M.commit}). In the spatial workstream's national test on 501 gauges it was not trained on (October 2022 to September 2026), its median NSE of log flow was 0.64 (0.60 to 0.68). NSE is 1 for a perfect match and 0 for no better than each gauge's average; rain alone scores 0.57. It underestimates high flows: by roughly a quarter or more on flood days, in the spatial workstream's own tests.
+    ${table("F1903")}${table("F2002")}
+    <p>Read these with care. Fourteen days of one month is an illustration, not a test. Addingham's own record up to September 2022 was among the gauges the model learned from, so it is not a never-gauged site. Addingham's "gauge" value is itself a rating (about ${F.stations.F1903.rating.check_median_abs_pct_err}% typical error). Near a gauge on the same river, scaling that gauge's flow is usually the better estimate; the model's strength is in places far from any gauge, which these two checks cannot show.</p></li>`;
+}
+function spatialInspector(svg, li, l, fl, t) {
+  const F = X.flow, SP = X.spatial, D = SP.dates.length, M = SP.meta;
+  const stId = Object.keys(F.stations).find(k => F.stations[k].link === li), st = stId && F.stations[stId];
+  const donor = stId ? (stId === "F1903" ? "F2002" : "F1903") : fl.donor;
+  $("ititle").textContent = `${l.name || "Unnamed stream"}: daily flow, two estimates`;
+  $("imeta").textContent = `Water days from 9 am, 1 to ${D} December. Estimated catchment ${fl.area >= 10 ? fl.area.toFixed(0) : fl.area.toFixed(1)} km².${st ? ` ${st.label} ${st.kind === "rated" ? "rated" : "measured"} flow on this reach.` : ""}`;
+  const q = EM.spatialAt(SP, fl, li, t, nowMs);
+  if (q.why === "regulated" || q.why === "small") {
+    svg.innerHTML = "";
+    $("readout").innerHTML = q.why === "regulated" ? "<strong>Not estimated.</strong> Reservoirs upstream hold and release water; the spatial model treats this river as natural, so we do not show its values."
+      : "<strong>No value.</strong> This stream's catchment is smaller than any the model learned from.";
+    return "";
+  }
+  const days = SP.dates.map((d, k) => {
+    const r = SP.links[li][k];
+    return { d, v: r && r[3] === "e" ? r[0] : null, lo: r && r[3] === "e" ? r[1] : null, hi: r && r[3] === "e" ? r[2] : null,
+      ar: EM.areaRatioDaily(SP, stId ? { area: st.area_km2 } : fl, k, F, donor), g: stId ? SP.station_daily[stId][k] : null };
+  });
+  const yMax = Math.max(1, ...days.flatMap(x => [x.hi, x.ar, x.g]).filter(v => v != null));
+  const W = 440, H = 300, L = 44, R = 8, T = 18, B = 24, N = D + 1;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = "";
+  const y1 = yMax * 1.08, x = k => L + (W - L - R) * k / N, y = v => T + (H - T - B) * (1 - v / y1), dw = (W - L - R) / N;
+  const step = niceStep(y1 / 4);
+  for (let v = 0; v <= y1; v += step) {
+    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "#e6ecee" }, svg);
+    el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "#56666f" }, svg).textContent = +v.toFixed(step < 1 ? 1 : 0);
+  }
+  el("text", { x: 2, y: T - 6, "font-size": 11, fill: "#56666f" }, svg).textContent = "daily mean flow, m³/s";
+  const cur = EM.waterDay(t), kc = SP.dates.indexOf(cur);
+  if (kc >= 0) el("rect", { x: x(kc), y: T, width: dw, height: H - T - B, fill: "#fbe3d6" }, svg);
+  days.forEach((r, k) => {
+    if (k % 2 === 0) el("text", { x: x(k) + dw / 2, y: H - 8, "text-anchor": "middle", "font-size": 11, fill: "#56666f" }, svg).textContent = String(Number(r.d.slice(8)));
+    if (r.v != null) {
+      el("rect", { x: x(k) + 2, y: y(r.hi), width: dw - 4, height: y(r.lo) - y(r.hi), fill: "var(--est)", opacity: 0.16 }, svg);
+      el("line", { x1: x(k) + 2, x2: x(k) + dw - 2, y1: y(r.v), y2: y(r.v), stroke: "var(--est)", "stroke-width": 3 }, svg);
+    }
+    if (r.ar != null) el("line", { x1: x(k) + 3, x2: x(k) + dw - 3, y1: y(r.ar), y2: y(r.ar), ...STY.alt, "stroke-width": 2.2 }, svg);
+    if (r.g != null) el("circle", { cx: x(k) + dw / 2, cy: y(r.g), r: 4, fill: st.kind === "rated" ? "var(--rated)" : "var(--meas)", stroke: "#fff", "stroke-width": 1.5 }, svg);
+  });
+  el("rect", { x: x(D) + 2, y: T, width: dw - 4, height: H - T - B, fill: "#f1f4f5", stroke: "#c9d6dd" }, svg);
+  el("text", { x: x(D) + dw / 2, y: H - 8, "text-anchor": "middle", "font-size": 11, fill: "#56666f" }, svg).textContent = String(new Date(Date.parse(SP.dates[D - 1]) + 864e5).getUTCDate());
+  el("text", { x: x(D) - 4, y: T + 12, "text-anchor": "end", "font-size": 11, "font-weight": 700 }, svg).textContent = "not finished at now →";
+  const r = kc >= 0 ? days[kc] : null, dn = F.stations[donor].label;
+  $("readout").innerHTML = !r ? `<strong>${fmtH(t)}:</strong> ${q.why === "after" ? "after now: the spatial model does not forecast." : q.why === "open" ? "this water day had not finished by now." : "no value."}`
+    : `<strong>Water day from 9 am ${dayWord(r.d)}:</strong> spatial model ${fmtQ(r.v)} (80%: ${fmtQ(r.lo)} to ${fmtQ(r.hi)}); area ratio from ${dn} ${fmtQ(r.ar)}${r.g != null ? `; ${st.kind === "rated" ? "rated" : "measured"} ${fmtQ(r.g)}` : ""}.`;
+  return `<p>Blue bars and band: Galileo's spatial model and its 80% range. Red dashes: the area ratio from ${dn}, as a daily mean.${st ? ` Dots: this reach's ${st.kind === "rated" ? "rated" : "measured"} flow.` : ""} The spatial model learned from ${M.train_rows.toLocaleString("en-GB")} gauge-days across England and reads ${M.n_realtime_inputs} live gauges; in its national test on gauges it never saw it scored 0.64 (NSE of log flow; 0.60 to 0.68), against 0.57 from rain alone. It underestimates high flows, by roughly a quarter or more on flood days. ${!stId && fl.dist_km <= 5 && !fl.regulated ? `This reach is ${fl.dist_km} km from ${F.stations[fl.donor].label}, so the area ratio is probably the better guide here.` : ""}</p>`;
+}
+
 // ---------------------------------------------------------------- time strip and legend
 function drawStrip() {
   const W = 1000, H = 30, svg = el("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none" });
@@ -519,6 +618,7 @@ function legend() {
     confidence: `<span><i style="background:var(--conf-hi)"></i>higher</span><span><i style="background:var(--conf-mid)"></i>medium</span><span><i style="background:var(--conf-lo)"></i>lower</span><span><i style="background:var(--conf-none)"></i>not estimated</span><span><i class="sq" style="background:rgba(61,91,217,.25);border-radius:50%"></i>level range (after now)</span>`,
     compare: `<span><i style="background:#c9d6dd"></i>donors agree (within 1.25×)</span><span><i style="background:#e8b04a"></i>1.25-1.6×</span><span><i style="background:#d9722e"></i>1.6-2.5×</span><span><i style="background:#a8321e"></i>over 2.5×</span><span><i class="sq" style="background:var(--conf-hi);border-radius:50%"></i>forecast beat "stays"</span><span><i class="sq" style="background:var(--conf-lo);border-radius:50%"></i>did not</span>`,
   };
+  if (spatialOn()) L.flow = `<span><i style="background:var(--est)"></i>spatial model, daily (width)</span><span><i style="background:#c9d6dd"></i>no value for this hour</span><span><i class="sq" style="background:var(--meas);border-radius:50%"></i>measured</span><span><i class="sq" style="background:var(--rated);border-radius:50%"></i>rated</span><span><i style="background:var(--conf-none)"></i>not estimated</span>`;
   $("maplegend").innerHTML = L[layer];
 }
 
@@ -529,7 +629,7 @@ function renderNotes() {
   $("layernotes").innerHTML = `<h2>What each layer is, and how far to trust it</h2>
   <table class="sk"><thead><tr><th>Layer</th><th style="text-align:left">Before now</th><th style="text-align:left">After now</th><th style="text-align:left">Source and limits</th></tr></thead><tbody>
   <tr><td>Rainfall</td><td style="text-align:left">Model estimate (squares); measured at ${S.rain_gauges.length} EA rain gauges</td><td style="text-align:left">Forecast, ECMWF ensemble range in the chart</td><td style="text-align:left">Open-Meteo (CC BY 4.0); EA (OGL). Only one weather model on the map; the multi-model comparison lives in Galileo's weather workstream.</td></tr>
-  <tr><td>River flow</td><td style="text-align:left">Measured at Tadcaster; rated at Addingham; estimated on ${n} reaches</td><td style="text-align:left">Forecast from the twin's levels through the ratings</td><td style="text-align:left">Area-ratio scaling: a placeholder until the spatial workstream's frozen estimator (Galileo PR 18) produces Wharfe estimates. No travel-time shift.</td></tr>
+  <tr><td>River flow</td><td style="text-align:left">Measured at Tadcaster; rated at Addingham; estimated on ${n} reaches</td><td style="text-align:left">Forecast from the twin's levels through the ratings</td><td style="text-align:left">Two estimates, switchable: area-ratio scaling (hourly, no travel-time shift) and Galileo's spatial model (daily, 80% range, water days that had finished by now; no forecast). See the check below.</td></tr>
   <tr><td>Water level</td><td style="text-align:left">Measured at 10 EA gauges</td><td style="text-align:left">Forecast, twin model HY0</td><td style="text-align:left">HY0 lost to "stays" at every lead in the frozen 2025-26 backtest; HY1 beat it from 6 h. HY1 is not in this snapshot (it needs rain history the snapshot lacks).</td></tr>
   <tr><td>Overflow activity</td><td style="text-align:left">Measured: ${S.overflows.length} monitors in the live feed</td><td style="text-align:left">None: discharges are not forecast</td><td style="text-align:left">National Storm Overflow Hub, Yorkshire Water (CC BY 4.0), as polled by SwimSignal.</td></tr>
   <tr><td>Water quality</td><td style="text-align:left">Published risk word at the time</td><td style="text-align:left">Published daily words, as issued at now</td><td style="text-align:left">SwimSignal's own forecasts (state release). A model. No samples in winter, so unchecked here.</td></tr>
@@ -541,6 +641,7 @@ function renderNotes() {
   <ul>
     <li><strong>Catchment areas.</strong> OS Open Rivers gives river length, not area. Area = ${af.k.toFixed(3)} × (km of river upstream)<sup>${af.b.toFixed(3)}</sup>, fitted on ${af.n} EA stations with a published area in and around the Wharfe. Median error ${af.median_abs_pct_err.toFixed(0)}%. At the two flow stations it gives ${st.F2002.area_from_length} km² for Tadcaster (published ${st.F2002.area_km2}) and ${st.F1903.area_from_length} km² for Addingham (published ${st.F1903.area_km2}).</li>
     <li><strong>Ratings.</strong> Fitted on EA's published 15-minute level and flow pairs to ${st.F1903.rating.fit_span[1]}, checked on ${st.F1903.rating.check_span.join(" to ")}: median error ${st.F1903.rating.check_median_abs_pct_err}% at Addingham and ${st.F2002.rating.check_median_abs_pct_err}% at Tadcaster. At Tadcaster, where the live feed has both, the rating applied to live levels was within ${st.F2002.rating.live_check_median_abs_pct_err}% (median) of EA's live flow over ${st.F2002.rating.live_check_hours} hours, which also shows the live and archive levels share a datum there.</li>
+    ${spatialCheckHtml()}
     <li><strong>Not done yet.</strong> No leave-one-gauge-out score for these Wharfe stations: they are reserved development systems for Galileo's river-network experiment, so scoring them needs that workstream's agreement.</li>
   </ul>`;
 }
@@ -575,7 +676,7 @@ function goStep(k, animate = false) {
   clearTimeout(autoTimer);
   tourK = k;
   const st = TOUR[k];
-  layer = st.layer; sel = { ...st.sel };
+  layer = st.layer; sel = { ...st.sel }; est = st.est || "ratio"; syncEstG();
   over.rain = !!st.rain; $("o-rain").checked = over.rain;
   if (!animate) { hour = st.h; $("slider").value = hour; }
   $("tour").hidden = false;
@@ -599,10 +700,10 @@ function startAuto(fromK) {
   goStep(fromK, true);
 }
 function endTour() { stopAuto(); tourK = -1; $("tour").hidden = true; }
-let syncButtonsG = () => {};
+let syncButtonsG = () => {}, syncEstG = () => {};
 
 // ---------------------------------------------------------------- wiring
-function render() { renderMap(); renderInspector(); legend(); }
+function render() { syncEstG(); renderMap(); renderInspector(); legend(); }
 async function main() {
   MAN = await fetch(MANIFEST).then(r => r.json());
   TWIN = MAN.twin; XDATA = MAN.layers; SAT = MAN.satellite; TOUR = MAN.tour || [];
@@ -631,6 +732,18 @@ async function main() {
   function syncButtons() { for (const b of bar.children) { const on = b.dataset.k === layer; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; } }
   syncButtons();
   syncButtonsG = syncButtons;
+  // Flow estimate switch, shown only in the flow layer when the layer file carries the spatial model's estimates
+  const eb = $("estbtns");
+  for (const [k, label] of [["ratio", "Area ratio (hourly)"], ["spatial", "Galileo spatial model (daily)"]]) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.setAttribute("role", "radio"); b.dataset.k = k;
+    b.addEventListener("click", () => { stopAuto(); est = k; render(); });
+    eb.appendChild(b);
+  }
+  syncEstG = () => {
+    $("estrow").hidden = !(layer === "flow" && X.spatial);
+    for (const b of eb.children) { const on = b.dataset.k === est; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; }
+  };
   $("tourbtn").addEventListener("click", () => { setHour(0); startAuto(0); document.querySelector(".stage").scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }); });
   $("tourx").addEventListener("click", endTour);
   $("tourback").addEventListener("click", () => { stopAuto(); if (tourK > 0) goStep(tourK - 1); });

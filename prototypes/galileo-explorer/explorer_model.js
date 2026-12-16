@@ -44,6 +44,29 @@ function linkFlow(link, i, ax, F) {
   return { v: f.p50[l] * link.area, lo: f.p10[l] * link.area, hi: f.p90[l] * link.area, alt: fa.p50[l] * link.area, kind: "forecast" };
 }
 
+// Galileo's spatial estimator (ProjectGalileo PR 18): one value a day for each link, with an 80% interval.
+// Days are EA water days, 09:00 to 09:00 UTC, labelled by their start date. A day is shown only once it has closed,
+// so the hours since 09:00 on the last day before "now" have no value yet, and nothing after now is estimated.
+// Codes in the file: e estimated, x smaller than any training catchment, m the estimator's own gauge snap (shown
+// as none: the gauge's own value sits on the main channel, see stationDaily).
+const WD_MS = 9 * 3600e3;
+function waterDay(tMs) { return new Date(tMs - WD_MS).toISOString().slice(0, 10); }
+function spatialAt(SP, link, li, tMs, nowMs) {
+  if (tMs > nowMs) return { v: null, kind: "none", why: "after" };
+  if (link.regulated) return { v: null, kind: "none", why: "regulated" };
+  const d = waterDay(tMs), k = SP.dates.indexOf(d);
+  if (k < 0) return { v: null, kind: "none", why: d > SP.dates[SP.dates.length - 1] ? "open" : "before", date: d };
+  const r = SP.links[li][k];
+  if (!r || r[3] === "x") return { v: null, kind: "none", why: "small", date: d };
+  if (r[3] !== "e" || r[0] == null) return { v: null, kind: "none", why: "snap", date: d };
+  return { v: r[0], lo: r[1], hi: r[2], kind: "estimated", date: d };
+}
+// Area-ratio estimate for the same water day: the link's area times the donor station's daily flow per km2.
+function areaRatioDaily(SP, link, k, F, donor) {
+  const st = F.stations[donor], q = SP.station_daily[donor][k];
+  return q == null ? null : q / st.area_km2 * link.area;
+}
+
 // How far to trust an area-ratio estimate. The thresholds are rules of thumb, not fitted: hydrologists usually
 // limit area scaling to donors with an area within a factor of 2 (some allow 0.5 to 1.5), and the spatial thread's
 // national benchmark (ProjectGalileo PR 18, daily flow, never-gauged sites) found skill falling with distance to the
@@ -101,6 +124,6 @@ function disagreement(v, alt) {
   return Math.max(v / alt, alt / v);
 }
 
-const ExplorerModel = { KINDS, timeAxis, stationFlow, linkFlow, confidence, riskAt, londonDate, afterCheck, disagreement, fmtRatio };
+const ExplorerModel = { KINDS, timeAxis, stationFlow, linkFlow, waterDay, spatialAt, areaRatioDaily, confidence, riskAt, londonDate, afterCheck, disagreement, fmtRatio };
 if (typeof module !== "undefined") module.exports = ExplorerModel;
 if (typeof window !== "undefined") window.ExplorerModel = ExplorerModel;

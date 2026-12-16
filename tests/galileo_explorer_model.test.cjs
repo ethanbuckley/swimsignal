@@ -105,3 +105,27 @@ test("the committed layer file keeps hindsight out of the record and forecast ar
   assert.equal(X.flow.links.length, 488);
   assert.ok(X.flow.area_fit.median_abs_pct_err < 25);
 });
+
+test("spatial model: daily water days from 9 am, nothing after now, unfinished day and gaps say why", () => {
+  const SP = { dates: ["2026-12-01", "2026-12-02"], links: [[[5, 2, 10, "e"], [null, null, null, "x"]]],
+    station_daily: { F2002: [8, 9] } };
+  const link = { regulated: false, area: 10 }, now = Date.parse("2026-12-03T18:00Z");
+  assert.equal(EM.waterDay(Date.parse("2026-12-02T08:59Z")), "2026-12-01");
+  assert.equal(EM.waterDay(Date.parse("2026-12-02T09:00Z")), "2026-12-02");
+  assert.deepEqual(EM.spatialAt(SP, link, 0, Date.parse("2026-12-01T12:00Z"), now), { v: 5, lo: 2, hi: 10, kind: "estimated", date: "2026-12-01" });
+  assert.equal(EM.spatialAt(SP, link, 0, Date.parse("2026-12-02T12:00Z"), now).why, "small");
+  assert.equal(EM.spatialAt(SP, link, 0, Date.parse("2026-12-03T12:00Z"), now).why, "open");
+  assert.equal(EM.spatialAt(SP, link, 0, Date.parse("2026-12-03T19:00Z"), now).why, "after");
+  assert.equal(EM.spatialAt(SP, { regulated: true }, 0, Date.parse("2026-12-01T12:00Z"), now).why, "regulated");
+  const F = { stations: { F2002: { area_km2: 800 } } };
+  assert.equal(EM.areaRatioDaily(SP, link, 1, F, "F2002"), 9 / 800 * 10);
+});
+
+test("the committed layer file only carries spatial days that had finished by now", () => {
+  const X = JSON.parse(fs.readFileSync(path.join(__dirname, "../prototypes/galileo-explorer/data/explorer-wharfe-2026-12-15.json"), "utf8"));
+  const SP = X.spatial, nowMs = Date.parse(X.time.now);
+  for (const d of SP.dates) assert.ok(Date.parse(d + "T09:00Z") + 24 * 3600e3 <= nowMs, d);
+  assert.equal(SP.links.length, X.flow.links.length);
+  for (const row of SP.links) assert.equal(row.length, SP.dates.length);
+  for (const id of ["F2002", "F1903"]) assert.equal(SP.station_daily[id].length, SP.dates.length);
+});

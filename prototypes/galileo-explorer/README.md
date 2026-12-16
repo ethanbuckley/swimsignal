@@ -24,9 +24,9 @@ cd prototypes && python -m http.server 8840
 # open http://localhost:8840/galileo-explorer/
 ```
 
-Press **Play the storm replay** for the guided, autoplaying tour, or open `?tour=1` to `?tour=10` for one step.
+Press **Play the storm replay** for the guided, autoplaying tour, or open `?tour=1` to `?tour=11` for one step.
 Other switches: `?manifest=` (another data set), `?speed=2` (faster autoplay, for recordings), `?layer=rain|flow|level|overflow|quality|satellite|confidence|compare`, `?h=-30` or `?h=40` (hours from
-now), `?sel=gauge:F1902`, `sel=station:F2002`, `sel=link:200`, `sel=place:wharfe-burnsall`.
+now), `?est=spatial` (flow layer: Galileo's spatial model instead of area ratio), `?sel=gauge:F1902`, `sel=station:F2002`, `sel=link:200`, `sel=place:wharfe-burnsall`.
 
 This folder is not copied to the site: `scripts/build_site.py` publishes only `prototypes/research-lab/`. The page
 also carries `noindex`.
@@ -39,16 +39,20 @@ also carries `noindex`.
 |---|---|
 | ![](shots/4-satellite.jpg) | ![](shots/5-confidence.png) |
 
-| Replay step 3 | Replay step 9 |
+| Replay step 3 | Replay step 10 |
 |---|---|
-| ![](shots/6-tour-step3.png) | ![](shots/7-tour-step9.png) |
+| ![](shots/6-tour-step3.png) | ![](shots/7-tour-step10.png) |
+
+| Flow from Galileo's spatial model, Addingham, 14 Dec water day |
+|---|
+| ![](shots/8-spatial-addingham.png) |
 
 ## Storm replay (the public demonstration candidate)
 
-Ethan chose a curated storm replay (16 Dec 2026) as the first public form. Ten steps in
+Ethan chose a curated storm replay (16 Dec 2026) as the first public form. Eleven steps in
 `data/replay-wharfe-2026-12.json` walk through 12 to 16 December: rain over the Dales, seven overflow discharges,
 the rise travelling from Netherside Hall to Tadcaster in about 15 hours, a second rise, estimated flows and how far
-to trust them, what SwimSignal published at 6.37 pm on 15 December, the forecast, and what the river did next.
+to trust them, a second estimate from Galileo's spatial model, what SwimSignal published at 6.37 pm on 15 December, the forecast, and what the river did next.
 Autoplay animates the clock between steps (one hour per frame) and holds each step long enough to read; it jumps
 instead when the visitor asks for reduced motion. Any click on the slider or a layer stops it.
 
@@ -61,6 +65,7 @@ Every number in the step text was read from the data files:
 | Netherside Hall 0.57 m to 1.42 m in three hours | twin `obs`, 21:00 to 00:00 |
 | Tadcaster peak 0.67 m around 3 pm, about 15 h later, about 80 km | twin `obs`; gauge distances above the outlet (84.9 and 2.7 km) |
 | Addingham about 55 m³/s at 5 am 15 Dec | rated flow, layer file |
+| Spatial model 9 vs about 27 m³/s at Addingham, area ratio 7 (water day from 9 am 14 Dec) | layer file `spatial.links[185]`, `spatial.station_daily`, `spatial.check_addingham` |
 | Published words at 6.37 pm | `risk` tracks in the layer file (issue 2026-12-15T18:37Z) |
 | Tadcaster: forecast 16 vs recorded 32 m³/s at midnight; 63 by noon vs top of range 48 | layer file `p50`, `p90`, `after` |
 | Netherside Hall 23 cm vs 47 cm for "stays" | `afterCheck` on the 18 recorded hours |
@@ -91,7 +96,7 @@ rebuild would run in a GitHub Action or the Mac's browser), and a decision on wh
 | Layer | Before now | After now | How far to trust it |
 |---|---|---|---|
 | Rainfall | Open-Meteo estimate (squares); 5 EA rain gauges measured | Open-Meteo forecast, ECMWF ensemble range | One weather source on the map. |
-| River flow | Measured at Tadcaster; rated at Addingham; estimated on 488 reaches | The twin's level forecast through the ratings | Area-ratio placeholder; see below. |
+| River flow | Measured at Tadcaster; rated at Addingham; estimated on 488 reaches | The twin's level forecast through the ratings | Two switchable estimates: area ratio (hourly) and Galileo's spatial model (daily, 80% range, no forecast); see below. |
 | Water level | 10 EA gauges measured | Twin model HY0 | HY0 lost to "stays as it is" in the frozen 2025-26 backtest; HY1 (better from 6 h) is not in the snapshot. |
 | Overflow activity | 70 monitors from the live feed | Nothing: discharges are not forecast | Feed delays apply (see the spill delay log). |
 | Water quality | SwimSignal's published risk word at that hour | The daily words of the forecast issued at now | A model; no samples in winter, so unchecked. |
@@ -119,11 +124,33 @@ Hebden Beck and Grimwith (below a reservoir) report level only.
 4. **Forecast flow.** The twin's level forecast through the ratings. At Tadcaster the forecast is scaled by
    measured flow ÷ rated flow at now (1.18) so it starts from the measured value.
 
-The spatial workstream (Galileo PR 18) is building a frozen estimator that uses gauges on neighbouring rivers and
-gives 80% intervals; when its Wharfe estimates land in `/mnt/project-files/galileo-spatial/wharfe/` they should
-replace step 3. Its national never-gauged benchmark puts median daily NSE of log flow at about 0.68 within 10 km of
-a gauge and 0.62 at 50 km. No leave-one-gauge-out score was run for these Wharfe stations: they are reserved
-development systems for the river-network experiment, so scoring them needs that workstream's agreement.
+### Galileo's spatial model (second estimate)
+
+The flow layer's switch "Galileo spatial model (daily)" shows the spatial workstream's frozen estimator
+(ProjectGalileo branch `claude/project-thread-vpdk4g`, commit 477ebd1, file
+`/mnt/project-files/galileo-spatial/wharfe/wharfe_estimates.csv`). It gives one value per EA water day (9 am to 9 am
+UTC) with an 80% range, from 239 live EA flow and rain gauges around the Wharfe. The Explorer keeps only the 14 water
+days (1 to 14 Dec) that had finished by "now"; the 15 Dec day and every hour after now have no value. Regulated
+rivers (Washburn, Dibb) are greyed out because the model treats them as natural; 72 reaches under 1 km² have no
+value (smaller than any training catchment). In the workstream's national test on 501 gauges it was not trained on
+(Oct 2022 to Sep 2026) its median NSE of log flow was 0.64 (0.60 to 0.68), against 0.57 from rain alone. It
+underestimates high flows, by roughly a quarter or more on flood days.
+
+Check against the two flow stations, daily means, 1 to 14 Dec (the page's notes show the full table):
+
+| | Days above 15 m³/s | Other days | Inside the 80% range | Area ratio from the other station |
+|---|---|---|---|---|
+| Addingham (rated; no live flow) | 6 days, 34% to 66% low | within 12% | 13 of 14 | 29% to 73% low every day |
+| Tadcaster (measured; live input 1 km away) | 6 days, 21% to 46% low | 1% to 29% low | 14 of 14 | 40% to 268% high every day |
+
+Read with care: 14 days of one month is an illustration, not a test. Addingham's record to September 2022 was a
+training label, so it is not a never-gauged site, and its "measured" value is a rating. On both checks the spatial
+model was closer than scaling the other station, but it was well short on wet days, and close to a gauge on the
+same river scaling that gauge is still the better estimate. Two issues were passed to the spatial workstream: its
+file snaps the Tadcaster gauge to a 0.1 km² stub (`link2`, shown as no value here) instead of the main channel
+(`link1`), and it underuses a live gauge 1 km away. No leave-one-gauge-out score was run for these Wharfe stations:
+they are reserved development systems for the river-network experiment, so scoring them needs that workstream's
+agreement.
 
 ## Rebuilding
 
@@ -132,6 +159,7 @@ development systems for the river-network experiment, so scoring them needs that
 PYTHONPATH=src .venv/bin/python -I prototypes/galileo-explorer/build_explorer.py \
   --snapshot prototypes/river-twin/data/wharfe-2026-12-15.json --network river_network.pkl \
   --issued issued-2026-12.parquet --fm FM_DIR --hydrology HY_DIR --stations stations_meta.json \
+  --spatial /mnt/project-files/galileo-spatial/wharfe \
   --out prototypes/galileo-explorer/data/explorer-wharfe-2026-12-15.json
 
 # satellite image (needs rasterio, numpy, pillow, boto3)
@@ -157,7 +185,7 @@ the committed layer file keeps hindsight apart and never uses a forecast issued 
 
 ## Next steps
 
-- Replace area-ratio estimates with the spatial workstream's frozen estimator (daily, with intervals).
+- Re-read the spatial workstream's file once it fixes the Tadcaster snap; consider blending to area ratio near gauges.
 - Add HY1 levels once the prospective log (`river_twin_log_v1`) has rows for this window, and the shadow engine's
   E. coli candidates next to the published risk.
 - A live mode that rebuilds the snapshot on a schedule. Not started: it needs Open-Meteo, which the cloud

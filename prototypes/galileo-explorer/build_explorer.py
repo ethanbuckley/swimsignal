@@ -162,6 +162,75 @@ def risk_track(issued: pd.DataFrame, spot: str, hours: pd.DatetimeIndex, now: pd
     return [keys[k] if k is not None else None for k in out], [recs[k] for k in used]
 
 
+# ---------------------------------------------------------------- the spatial workstream's daily estimates
+def water_day(t: pd.Timestamp) -> str:
+    """EA water day (09:00 to 09:00 UTC), labelled by its start date."""
+    return (t - pd.Timedelta(hours=9)).strftime("%Y-%m-%d")
+
+
+def spatial_block(folder: Path, S: dict, now: pd.Timestamp, link_ids: list, ratings: dict, lv_live: dict,
+                  tad_q: pd.Series) -> dict:
+    """Daily flow estimates from Galileo's spatial estimator (ProjectGalileo PR 18) for every link, kept only for
+    water days that had closed by "now" (a water day closes at 09:00 the next day), the daily mean flow at the two
+    flow stations for the same days, and a check at Addingham. Addingham has no live flow feed, so the estimator
+    does not see its flow in December; but its 2012 to Sept 2022 archive was among the gauges the model learned
+    from, so the check is a later-period check at a known gauge, not a never-gauged test."""
+    est = pd.read_csv(folder / "wharfe_estimates.csv")
+    meta = json.loads((folder / "wharfe_estimates.meta.json").read_text())
+    closes = pd.to_datetime(est["date"]).dt.tz_localize("UTC") + pd.Timedelta(hours=33)
+    est = est[closes <= now + pd.Timedelta(hours=1)]
+    dates = sorted(est["date"].unique())
+    code = {"measured": "m", "estimated": "e", "outside_training_range": "x", "no_estimate": "n"}
+    by = {d: g.set_index("id") for d, g in est.groupby("date")}
+    links = []
+    for i in range(len(link_ids)):
+        lid = f"link{i}"
+        row = []
+        for d in dates:
+            g = by[d]
+            if lid not in g.index:
+                row.append(None)
+                continue
+            r = g.loc[lid]
+            st = code.get(r["status"], "n")
+            row.append([None if pd.isna(r["flow_m3s"]) else round(float(r["flow_m3s"]), 3),
+                        None if pd.isna(r["lo80_m3s"]) else round(float(r["lo80_m3s"]), 3),
+                        None if pd.isna(r["hi80_m3s"]) else round(float(r["hi80_m3s"]), 3), st])
+        links.append(row)
+    # Daily means at the flow stations (Tadcaster measured, Addingham rated), for water days with 20+ hours of record.
+    rated = lv_live["F1903"].map(lambda h: rate(ratings["F1903"], h)).dropna()
+
+    def day_mean(series, d):
+        t0 = pd.Timestamp(d, tz="UTC") + pd.Timedelta(hours=9)
+        r = series[(series.index >= t0) & (series.index < t0 + pd.Timedelta(hours=24))]
+        return round(float(r.mean()), 3) if len(r) >= 20 else None
+    station_daily = {"F2002": [day_mean(tad_q, d) for d in dates], "F1903": [day_mean(rated, d) for d in dates]}
+    # Check at Addingham: its rated daily mean against the estimator and against area ratio from Tadcaster.
+    all_est = pd.read_csv(folder / "wharfe_estimates.csv").set_index(["date", "id"])
+    k = f"link{ADD_LINK[0]}"
+    rows = []
+    for d in sorted({i[0] for i in all_est.index}):
+        t0 = pd.Timestamp(d, tz="UTC") + pd.Timedelta(hours=9)
+        t1 = t0 + pd.Timedelta(hours=24)
+        if t1 > now + pd.Timedelta(hours=1):
+            continue
+        r_add = rated[(rated.index >= t0) & (rated.index < t1)]
+        r_tad = tad_q[(tad_q.index >= t0) & (tad_q.index < t1)]
+        if len(r_add) < 20 or len(r_tad) < 20 or (d, k) not in all_est.index:
+            continue
+        e = all_est.loc[(d, k)]
+        rows.append({"date": d, "rated": round(float(r_add.mean()), 2),
+                     "spatial": round(float(e["flow_m3s"]), 2), "spatial_lo80": round(float(e["lo80_m3s"]), 2),
+                     "spatial_hi80": round(float(e["hi80_m3s"]), 2),
+                     "area_ratio": round(float(r_tad.mean()) * FLOW_GAUGES["F1903"]["area"] / FLOW_GAUGES["F2002"]["area"], 2)})
+    return {"dates": dates, "links": links, "meta": meta, "station_daily": station_daily,
+            "check_addingham": rows,
+            "source_sha256": sha(folder / "wharfe_estimates.csv")}
+
+
+ADD_LINK = [None]   # Addingham's link index, set in main()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snapshot", required=True)
@@ -170,6 +239,7 @@ def main() -> None:
     ap.add_argument("--fm", required=True, help="folder of flood-monitoring readings CSVs named <measure>.csv")
     ap.add_argument("--hydrology", required=True, help="folder with <tad|add>_{flow-i-900-m3s,level-i-900-m}.csv")
     ap.add_argument("--stations", required=True, help="EA Hydrology stations_meta.json (catchment areas)")
+    ap.add_argument("--spatial", help="folder with the spatial workstream's wharfe_estimates.csv and .meta.json")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
@@ -207,6 +277,7 @@ def main() -> None:
         fg[gid] = {**g, "link_id": s.link_id, "frac": s.frac, "up_km": own_upstream_m(net, s.link_id, s.frac) / 1000}
         fg[gid]["area_from_length"] = round(area_of(fg[gid]["up_km"] * 1000), 1)
     idx_of = {lid: i for i, lid in enumerate(link_ids)}
+    ADD_LINK[0] = idx_of.get(fg["F1903"]["link_id"])
     # links upstream of Addingham get Addingham as their main donor
     add_node = net.link_nodes(fg["F1903"]["link_id"])[1]
     above_add = set(net.upstream_edges(add_node)) | {fg["F1903"]["link_id"]}
@@ -303,6 +374,9 @@ def main() -> None:
         track, recs = risk_track(issued, p["id"], hours, now)
         risk[p["id"]] = {"track": track, "issues": recs}
     out["risk"] = risk
+
+    if a.spatial:
+        out["spatial"] = spatial_block(Path(a.spatial), S, now, link_ids, ratings, lv_live, tad_q)
 
     Path(a.out).write_text(json.dumps(out, separators=(",", ":"), allow_nan=False))
     print(f"wrote {a.out}: {len(links)} links, area fit n={cal['n']} b={cal['b']:.3f} "

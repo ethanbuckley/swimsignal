@@ -112,3 +112,8 @@ table.sk td.mid { text-align: right; }
 .mapcard .tour h2 { font-size: 18px; }
 .mapcard .tour p { font-size: 14.5px; line-height: 1.42; }
 @media (max-width: 980px) { .mapcard .tour { position: static; width: auto; box-shadow: none; border-radius: 0; border-left: 0; border-bottom: 1px solid var(--line); } }
+
+/* flow estimate switch (area ratio or Galileo spatial model) */
+.est-row { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.est-row[hidden] { display: none; }
+.est-btns button { font-size: 13px; padding: 4px 10px; }
