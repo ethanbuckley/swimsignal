@@ -1259,7 +1259,7 @@ def cell_rain_48h(hourly: pd.DataFrame, days: pd.DatetimeIndex) -> dict[str, lis
         return {}
     days = pd.DatetimeIndex(days)
     days = days.tz_localize("Europe/London") if days.tz is None else days.tz_convert("Europe/London")
-    ends = days + pd.Timedelta(hours=ecoli.SAMPLE_HOUR)
+    ends = ecoli.window_ends(days)   # 12:00 local wall-clock time, clock-change days included
     out = {}
     for (a, b), g in hourly.groupby(["cell_lat", "cell_lon"]):
         series = pd.Series(g["precip_mm"].to_numpy(dtype=float),

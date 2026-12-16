@@ -1,0 +1,81 @@
+{
+ "places": 120,
+ "leads": 5,
+ "issue_times": 96,
+ "rows": 87600,
+ "rows_by_model": {
+  "issue_rain": 57600,
+  "production": 14400,
+  "rain48": 14400,
+  "climatology": 1200
+ },
+ "used_by_model": {
+  "climatology": {
+   "climatology": 1200
+  },
+  "issue_rain": {
+   "issue_rain": 45815,
+   "production": 11765,
+   "none": 20
+  },
+  "production": {
+   "production": 13800,
+   "none": 600
+  },
+  "rain48": {
+   "rain48": 14400
+  }
+ },
+ "not_due": {
+  "hourly: last issue 15 min ago": 28800,
+  "daily: before 06:00": 13800,
+  "hourly: last issue 30 min ago": 28800,
+  "hourly: last issue 45 min ago": 28800,
+  "daily: already issued today": 42600
+ },
+ "fallback_reasons_top": {
+  "rain_obs_24h missing": 7200,
+  "rain_fcst_day stale": 4165,
+  "production_p missing": 600,
+  "rain_obs_24h inconsistent": 385,
+  "rain_fcst_day stale; rain_obs_24h inconsistent": 35
+ },
+ "issue_seconds": {
+  "median": 0.7195,
+  "max": 1.065,
+  "sum": 70.92399999999999
+ },
+ "log_files_end_of_day": {
+  "engine-2026-12.parquet": 5143190,
+  "engine-inputs-2026-12.parquet": 2736468
+ },
+ "log_bytes_end_of_day": 7879658,
+ "rows_by_kind": {
+  "climatology": {
+   "fallback": 0,
+   "none": 0,
+   "own": 1200
+  },
+  "issue_rain": {
+   "fallback": 11765,
+   "none": 20,
+   "own": 45815
+  },
+  "production": {
+   "fallback": 0,
+   "none": 600,
+   "own": 13800
+  },
+  "rain48": {
+   "fallback": 0,
+   "none": 0,
+   "own": 14400
+  }
+ },
+ "replay_check_on_sample": {
+  "rows": 2000,
+  "same": 2000,
+  "differ": [],
+  "not_replayable": 0
+ }
+}

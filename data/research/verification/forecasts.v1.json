@@ -218,6 +218,27 @@
       "observation": "none joined yet",
       "backtest": "not checked: whether the EA's API serves every past day's prediction has not been tested; archived here so the comparator exists either way",
       "logged_from": "this archive, from the first build after merge"
+    },
+    "ecoli_gt900_engine": {
+      "name": "Forecast engine shadow: chance over 900, one record per competing model",
+      "kind": "probability",
+      "unit": "probability",
+      "threshold": 900,
+      "source": "shadow_engine_v1.p (src/dipcast/engine/)",
+      "leads": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "shown": "no (shadow)",
+      "baseline": "production's p_ecoli_gt900 on the same line (p_production)",
+      "interval": "the model's 10th to 90th percentile of E. coli (10**q10 to 10**q90), where the model has a spread",
+      "observation": "EA sample at the bathing water on the valid day, as ecoli_gt900, paired model by model; sealed wherever an E. coli seal covers the place and day (the engine-* seals)",
+      "backtest": "engine.replay.backfill for any series with issue-time availability; none run on real outcomes yet",
+      "logged_from": "shadow_engine_v1, builds with DIPCAST_ENGINE_SHADOW=1",
+      "split_by": "model_version"
     }
   },
   "not_archived": {

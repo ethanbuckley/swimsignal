@@ -472,6 +472,25 @@ def from_ml_v2(df: pd.DataFrame) -> pd.DataFrame:
                      baseline_prediction=df["p_production"], evidence_status="shadow", source="shadow_ml_v2_live")
 
 
+def from_engine(df: pd.DataFrame) -> pd.DataFrame:
+    """The forecast engine shadow (src/dipcast/engine/, docs/FORECAST-ENGINE-2026-12.md): one record per model per line.
+    The model is in model_version (name@version+sha), so competing models never share a record id. The prediction is
+    what the engine served, fallbacks included (inputs "fallback"); the interval is the model's 10th to 90th
+    percentile, as E. coli counts so it is compared with the sample as issued."""
+    if df.empty:
+        return pd.DataFrame()
+    fell = df["used"].astype(str) != df["model"].astype(str)
+    lo = np.power(10.0, pd.to_numeric(df["q10"], errors="coerce"))
+    hi = np.power(10.0, pd.to_numeric(df["q90"], errors="coerce"))
+    return df.assign(forecast="ecoli_gt900_engine", location_id=_point_locations(df), valid_day=df["target_day"],
+                     lead_days=df["lead"],
+                     model_version=df["model"].astype(str) + "@" + df["model_version"].astype(str) + "+" + df["model_sha"].astype(str),
+                     prediction=df["p"], interval_low=lo, interval_high=hi,
+                     inputs=np.where(df["p"].isna(), "missing", np.where(fell, "fallback", "complete")),
+                     inputs_detail=df["fallback_reason"], baseline_name="production p_ecoli_gt900 on the same line",
+                     baseline_prediction=df["p_production"], evidence_status="shadow", source="shadow_engine_v1")
+
+
 @dataclass(frozen=True)
 class Source:
     table: str
@@ -498,6 +517,9 @@ SOURCES = (
     Source("shadow_ml_v2_live", ("issued_at", "issue_day", "bw_id", "p_model", "p_production", "used",
                                  "fallback_reason", "model_sha256", "version"), ("issued_at",), from_ml_v2),
 )
+# Sources kept as files rather than state tables: (watermark name, reader, convert). The engine's log is monthly Parquet
+# (engine/storage.py); its reader takes the watermark and the row budget and returns (rows, last issue copied in ms).
+FILE_SOURCES = (("shadow_engine_v1", "engine", from_engine),)
 
 
 def archive_tables(now, state_db: Path | None = None, archive_db: Path | None = None, seals: list[Seal] | None = None,
@@ -544,6 +566,20 @@ def archive_tables(now, state_db: Path | None = None, archive_db: Path | None = 
             except Exception as e:  # noqa: BLE001 - one source failing leaves the others
                 log.warning("verification archive: %s not copied: %s", s.table, e)
                 out[s.table] = f"error: {e}"
+        for name, _, convert in FILE_SOURCES:
+            try:
+                from dipcast.engine import storage
+                df, upto = storage.read_since(marks.get(name, -1), per_run,
+                                              Path(state_db).parent if state_db else None)
+                if upto is None:
+                    out[name] = 0
+                    continue
+                n = insert(con, "archive_v1", finish(convert(df), seals, now))
+                con.execute("INSERT OR REPLACE INTO watermarks VALUES (?, ?)", [name, int(upto)]).fetchall()
+                out[name] = n
+            except Exception as e:  # noqa: BLE001
+                log.warning("verification archive: %s not copied: %s", name, e)
+                out[name] = f"error: {e}"
     finally:
         con.close()
     return out
@@ -705,7 +741,7 @@ def join_observations(now, archive_db: Path | None = None, sealed_db: Path | Non
         p = config.state_read("ecoli_samples.parquet")
         samples = pd.read_parquet(p) if p.exists() else pd.DataFrame()
     cols = "record_id, forecast, location_id, epoch_ms(issued_at) AS issued_at, issue_day, valid_day, lead_days, " \
-           "prediction, baseline_prediction, seal_id"
+           "prediction, baseline_prediction, seal_id, model_version"
     con = _conn(archive_db)
     try:
         skipped = 0
@@ -721,6 +757,9 @@ def join_observations(now, archive_db: Path | None = None, sealed_db: Path | Non
             return r[~ext.astype(bool)] if len(r) else r
         found = [ecoli_observations(recs(["ecoli_gt900", "lake_ecoli_range", "lake_ecoli_range_published",
                                          "ecoli_gt900_ml_v2_live"]), samples),
+                 # The engine's competing models are paired model by model: pooled, the latest record of any model
+                 # before a sample would stand for all of them.
+                 *[ecoli_observations(g, samples) for _, g in recs(["ecoli_gt900_engine"]).groupby("model_version")],
                  same_day_observations(recs(["river_level"]), "level", "EA gauge reading as logged by the build")]
         for f in ("sea_temp", "wave_height"):
             found.append(same_day_observations(recs([f]), "provider", "Copernicus daily file"))
@@ -801,8 +840,11 @@ def report(now, archive_db: Path | None = None, seals: list[Seal] | None = None,
                            "FROM archive_v1 GROUP BY ALL")
         obs = read(con, """SELECT a.record_id, a.forecast, a.location_id, a.water_type, epoch_ms(a.issued_at) AS issued_at,
                                   a.valid_day, a.lead_days, a.prediction, a.interval_low, a.interval_high,
-                                  a.baseline_prediction, a.seal_id, o.observation
+                                  a.baseline_prediction, a.seal_id, a.model_version, a.inputs, o.observation
                            FROM archive_v1 a JOIN observed_v1 o USING (record_id)""", times=["issued_at"])
+        split = [f for f, m in meta.items() if m.get("split_by") == "model_version"]
+        kinds = read(con, f"SELECT forecast, model_version, inputs, count(*) AS n FROM archive_v1 WHERE forecast IN "
+                          f"({', '.join('?' * len(split))}) GROUP BY ALL", split) if split else pd.DataFrame()
     finally:
         con.close()
     out = {"generated_at": pd.Timestamp(now).tz_convert("UTC").isoformat(), "kind": "development report, not a test",
@@ -824,6 +866,11 @@ def report(now, archive_db: Path | None = None, seals: list[Seal] | None = None,
             bad = c["inputs"].isin(["missing", "partial", "fallback"])
             entry["missing_input_share"] = round(float(c.loc[bad, "n"].sum() / c["n"].sum()), 4)
             entry["evidence_status"] = {k: int(v) for k, v in c.groupby("evidence_status")["n"].sum().items()}
+            if m.get("split_by") == "model_version" and len(kinds):
+                # Records per model by input state: "complete" is the model's own forecast, "fallback" production's.
+                k = kinds[kinds["forecast"] == f]
+                entry["records_by_model"] = {str(mv): {str(i): int(n) for i, n in zip(x["inputs"], x["n"], strict=True)}
+                                             for mv, x in k.groupby("model_version")}
         g = obs[obs["forecast"] == f] if len(obs) else obs
         if len(g) and m["kind"] != "index":
             th = m.get("threshold")
@@ -835,6 +882,12 @@ def report(now, archive_db: Path | None = None, seals: list[Seal] | None = None,
             entry["by_water_type"] = {str(k): scores(x, m["kind"], th) for k, x in g.groupby("water_type")}
             entry["by_location"] = {str(k): scores(x, m["kind"], th) for k, x in g.groupby("location_id")}
             entry["by_issue_week"] = {str(k): scores(x, m["kind"], th) for k, x in g.groupby("week")}
+            if m.get("split_by") == "model_version":   # competing models in one forecast: never pooled
+                # Served: what the engine would have issued, production's figure on fallback records included.
+                # Own: only the records where the model made its own forecast (inputs "complete").
+                entry["by_model"] = {str(k): scores(x, m["kind"], th) for k, x in g.groupby("model_version")}
+                own = g[g["inputs"] == "complete"]
+                entry["by_model_own"] = {str(k): scores(x, m["kind"], th) for k, x in own.groupby("model_version")}
         out["forecasts"][f] = entry
     if spill_delays is not None:
         out["spill_feed_delay"] = spill_delays

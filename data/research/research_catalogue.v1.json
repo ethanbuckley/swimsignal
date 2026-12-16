@@ -1718,6 +1718,13 @@
    "branch": "claude/project-thread-9ab337",
    "branch_exists": true,
    "date": "2026-12-15"
+  },
+  "1029": {
+   "n": 1029,
+   "state": "open",
+   "branch": "claude/project-thread-1we6wp",
+   "branch_exists": true,
+   "date": "2026-12-16"
   }
  },
  "entries": [
@@ -5753,6 +5760,41 @@
     1011,
     1021,
     1024
+   ]
+  },
+  {
+   "id": "forecast-engine-shadow",
+   "title": "Forecast engine: competing models from issue-time inputs, with fallback, replay and monitoring (shadow prototype)",
+   "section": "data",
+   "project": "ENGINE-SHADOW",
+   "topics": [
+    "evaluation"
+   ],
+   "verdict": "Built and tested, switched off. On a synthetic 15-minute day with injected input failures every failure showed as the fallback it should, and on one real build's 695 lines every row replayed to the same figure. The hand-set candidates are retired. The new candidate, production's frozen E. coli model fed NOAA GFS rain, issued its own forecast on 690 of 695 lines of the 15 Dec build; a replica fed production's own rain checks that the engine reproduces production. No skill is claimed.",
+   "scope": "E. coli chance at the build's river and lake places, leads 0 to 4: production, climatology and placeholder candidates, from the build's own rows. Shadow only; no outcome was read.",
+   "stage": "development",
+   "stage_note": "Draft PR #1029, unmerged. Off unless DIPCAST_ENGINE_SHADOW=1. Logs to monthly Parquet files; every row says whether it is the model's own forecast or production's fallback. Four new seals mirror the E. coli seals for the engine's forecast.",
+   "next": "Seven-day hourly shadow trial prepared (docs/ENGINE-SHADOW-TRIAL-2026-12.md); Ethan sets DIPCAST_ENGINE_SHADOW and its end date after merging. Then wire observed rain and EA flow, and register Galileo's issue-time model once it is frozen.",
+   "records": [
+    {
+     "doc": "docs/FORECAST-ENGINE-2026-12.md",
+     "quote": "## 4. How often can it run for £0"
+    },
+    {
+     "doc": "docs/FORECAST-ENGINE-2026-12.md",
+     "quote": "## 5. Seals"
+    },
+    {
+     "doc": "docs/FORECAST-ENGINE-2026-12.md",
+     "quote": "## 8. Changes after the review of 16 December"
+    },
+    {
+     "doc": "docs/ENGINE-SHADOW-TRIAL-2026-12.md",
+     "quote": "## 3. The five checks Ethan asked for"
+    }
+   ],
+   "prs": [
+    1029
    ]
   },
   {

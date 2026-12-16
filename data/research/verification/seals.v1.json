@@ -102,6 +102,72 @@
       "valid_to": "2027-09-30",
       "read_on_or_after": "2027-10-15",
       "mode": "external"
+    },
+    {
+      "id": "engine-lake-winter-2026-27",
+      "mirrors": "lake-winter-2026-27",
+      "forecasts": [
+        "ecoli_gt900_engine"
+      ],
+      "locations": [
+        "ukd1203-45675",
+        "ukd1101-45800",
+        "ukj2310-11945"
+      ],
+      "valid_from": "2026-11-01",
+      "valid_to": "2027-04-30",
+      "read_on_or_after": "2027-06-01",
+      "record": "docs/FORECAST-ENGINE-2026-12.md, 'Seals'",
+      "mode": "external",
+      "why": "The forecast engine shadow forecasts the same places and days. Scoring it against these samples would open the outcomes the seal named in 'mirrors' keeps closed. Mirrors that seal's window and read date."
+    },
+    {
+      "id": "engine-lake-2026-27",
+      "mirrors": "lake-range-published-2026-27 and lake-range-2027",
+      "forecasts": [
+        "ecoli_gt900_engine"
+      ],
+      "locations": [
+        "inland-lake-bathing-waters"
+      ],
+      "valid_from": "2026-11-01",
+      "valid_to": "2027-09-30",
+      "read_on_or_after": "2027-10-15",
+      "record": "docs/FORECAST-ENGINE-2026-12.md, 'Seals'",
+      "mode": "external",
+      "why": "The forecast engine shadow forecasts the same places and days. Scoring it against these samples would open the outcomes the seal named in 'mirrors' keeps closed. Mirrors that seal's window and read date."
+    },
+    {
+      "id": "engine-primary-2027",
+      "mirrors": "primary-2027",
+      "forecasts": [
+        "ecoli_gt900_engine"
+      ],
+      "locations": [
+        "*"
+      ],
+      "valid_from": "2027-05-01",
+      "valid_to": "2027-09-30",
+      "read_on_or_after": "2027-10-31",
+      "record": "docs/FORECAST-ENGINE-2026-12.md, 'Seals'",
+      "mode": "external",
+      "why": "The forecast engine shadow forecasts the same places and days. Scoring it against these samples would open the outcomes the seal named in 'mirrors' keeps closed. Mirrors that seal's window and read date."
+    },
+    {
+      "id": "engine-ml-v2-live-2027",
+      "mirrors": "ml-v2-live-2027",
+      "forecasts": [
+        "ecoli_gt900_engine"
+      ],
+      "locations": [
+        "inland-river-bathing-waters"
+      ],
+      "valid_from": "2027-05-01",
+      "valid_to": "2028-09-30",
+      "read_on_or_after": "2027-11-01",
+      "record": "docs/FORECAST-ENGINE-2026-12.md, 'Seals'",
+      "mode": "external",
+      "why": "The forecast engine shadow forecasts the same places and days. Scoring it against these samples would open the outcomes the seal named in 'mirrors' keeps closed. Mirrors that seal's window and read date."
     }
   ],
   "frozen_groups": {
