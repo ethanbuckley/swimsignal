@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Typeface comparison · SwimSignal stage 2 prototype</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { height: auto; }
+  body { background: var(--page); }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 36px 28px 60px; }
+  .intro { max-width: 760px; margin-bottom: 28px; }
+  .intro h1 { font-size: 28px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .intro p { margin: 0 0 8px; color: var(--ink2); }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+  .spec { font-family: var(--f); padding: 22px 26px 28px; border-right: 1px solid var(--line); }
+  .spec:last-child { border-right: 0; }
+  .spec .name { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 20px; }
+  .spec .name b { font-size: 15px; font-weight: 700; }
+  .spec .name a { font-size: 13px; color: var(--teal); }
+  .wm { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; margin-bottom: 26px; }
+  .wm img { width: 28px; height: 28px; border-radius: 7px; }
+  .date { font-size: 30px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; margin: 0 0 4px; }
+  .iss { font-size: 13px; color: var(--muted); margin: 0 0 22px; }
+  .pt { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; margin: 0 0 2px; }
+  .ps { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+  .ans { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .ans .w { font-size: 28px; font-weight: 700; line-height: 1.05; letter-spacing: -0.015em; color: var(--vh-t); }
+  .ans .s { font-size: 15px; font-weight: 600; color: var(--vh-t); }
+  .act { border-left: 3px solid var(--vh); padding: 4px 0 4px 13px; font-size: 17px; font-weight: 600; line-height: 1.35; margin: 0 0 14px; }
+  .body { font-size: 15px; line-height: 1.5; margin: 0 0 18px; color: var(--ink2); }
+  .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 20px; }
+  .strip div { border: 1px solid var(--line); border-radius: 9px; padding: 7px 4px 6px; text-align: center; font-size: 12.5px; line-height: 1.25; }
+  .strip b { display: block; font-size: 13.5px; }
+  .figs { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 6px 22px; margin: 0 0 20px; font-variant-numeric: tabular-nums; }
+  .figs b { font-size: 30px; font-weight: 650; letter-spacing: -0.02em; line-height: 1; }
+  .figs span { font-size: 12.5px; color: var(--muted); }
+  .labels { background: #f3f1eb; border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; margin-bottom: 20px; }
+  .labels .town { font-weight: 500; font-size: 13px; color: #3c4650; }
+  .labels .big { font-weight: 700; font-size: 15px; color: #1f2a35; }
+  .labels .riv { font-weight: 500; font-size: 12.5px; color: #24648f; letter-spacing: 0.02em; }
+  .labels .pl { font-weight: 700; font-size: 12.5px; color: #1f2a35; }
+  .facts { font-size: 13px; color: var(--ink2); border-top: 1px solid var(--line); padding-top: 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
+  .facts dt { color: var(--muted); } .facts dd { margin: 0; }
+  @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } .spec { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="intro">
+    <p class="iss"><a class="link" href="./">Back to the prototype</a></p>
+    <h1>Three typefaces, the same forecast</h1>
+    <p>Each column sets the same real forecast (River Wharfe at Burnsall, issued 15 December 2026) in one face, at the sizes and weights the prototype uses. The grey box shows the map label weights. The facts underneath were measured from the font files served here.</p>
+    <p>The prototype uses Figtree until you choose. The link at the top of each column opens the whole prototype in that face.</p>
+  </header>
+  <div class="cols" id="cols"></div>
+</main>
+<script src="../shared/data.js"></script>
+<script src="../shared/model.js"></script>
+<script src="charts.js"></script>
+<script>
+(function () {
+  const SS = window.SS, C = window.SSC, esc = C.esc, p = SS.byId['wharfe-burnsall'];
+  // Measured from the woff2 files in fonts/ (fontTools): x-height and cap height as a share of the em,
+  // and the advance width of "River Wharfe, Burnsall" in ems (smaller is narrower).
+  const FACES = [
+    { key: 'figtree', name: 'Figtree', css: "'Figtree'", kb: 25, xh: 0.50, cap: 0.70, w: 9.58, note: 'Geometric, round and open. The live site\'s face since 8 December 2026.' },
+    { key: 'instrument', name: 'Instrument Sans', css: "'Instrument Sans'", kb: 45, xh: 0.51, cap: 0.72, w: 10.21, note: 'Plainer and squarer, with tighter curves. Has alternate letterforms (ss01 to ss08).' },
+    { key: 'archivo', name: 'Archivo', css: "'Archivo'", kb: 56, xh: 0.53, cap: 0.69, w: 10.28, note: 'Sturdier grotesque; the largest x-height and the largest file of the three.' },
+  ];
+  const days = SS.dates.map((d, i) => ({ d, l: SS.level(p, i) }));
+  const lvl0 = SS.level(p, 0);
+  const html = FACES.map(f => `<section class="spec" style="--f:${f.css}, system-ui, sans-serif" aria-label="${esc(f.name)}">
+      <div class="name"><b>${esc(f.name)}</b><a href="./?type=${f.key}">Open the prototype in ${esc(f.name)}</a></div>
+      <div class="wm"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--navy)"/><path d="M9 25c0-6 5-6 7-10s0-8 7-8" fill="none" stroke="var(--fresh)" stroke-width="3.2" stroke-linecap="round"/><circle cx="22.5" cy="7.5" r="2.6" fill="var(--warm)"/></svg>SwimSignal</div>
+      <h2 class="date">${esc(`${SS.F.wd.format(SS.dateOf(SS.dates[0]))} ${SS.F.dm.format(SS.dateOf(SS.dates[0]))}`)}</h2>
+      <p class="iss">${esc(SS.issuedLine() + '. Pollution risk from sewage, five days ahead.')}</p>
+      <h3 class="pt">${esc(p.name)}</h3>
+      <p class="ps">${esc([p.river, SS.kindWord(p)].filter(Boolean).join(' · '))}</p>
+      <div class="ans">${C.mark(lvl0, 40)}<div><div class="w">${esc(SS.levelWord(lvl0))}</div><div class="s">from sewage spills</div></div></div>
+      <p class="act">${esc(SS.action(p, 0))}</p>
+      <p class="body">${esc(SS.liveLine(p))} A forecast, not a water test: check the signs at the water before you swim.</p>
+      <div class="strip">${days.map(x => `<div>${C.mark(x.l, 16)}<b>${esc(SS.dayShort(x.d))}</b><span class="${C.lvClass(x.l)}">${esc(SS.levelShort(x.l))}</span></div>`).join('')}</div>
+      <div class="figs"><b>78</b><b>1.59<small style="font-size:14px"> m</small></b><b>29%</b><b>47%</b>
+        <span>score today</span><span>river level</span><span>spills warned of</span><span>warnings true</span></div>
+      <div class="labels" aria-label="Map label specimen">
+        <span class="big">Skipton</span><span class="town">Grassington · Appletreewick · Ystradgynlais · Pen-y-bont ar Ogwr · Bryn Gŵyr</span>
+        <span class="riv">River Wharfe · Afon Tywi · Abhainn Dubh</span><span class="pl">River Wharfe, Burnsall · Very high</span>
+      </div>
+      <dl class="facts"><dt>Character</dt><dd>${esc(f.note)}</dd><dt>File</dt><dd>${f.kb} KB (Latin and Latin Extended, variable weight)</dd>
+        <dt>x-height</dt><dd>${f.xh.toFixed(2)} em; capitals ${f.cap.toFixed(2)} em</dd><dt>Width</dt><dd>${f.w.toFixed(2)} em for "River Wharfe, Burnsall"</dd>
+        <dt>Figures</dt><dd>Tabular figures available (tnum)</dd><dt>Welsh ŵ ŷ</dt><dd>Yes</dd><dt>Licence</dt><dd>SIL Open Font License 1.1</dd></dl>
+    </section>`).join('');
+  document.getElementById('cols').innerHTML = html;
+})();
+</script>
+</body>
+</html>
