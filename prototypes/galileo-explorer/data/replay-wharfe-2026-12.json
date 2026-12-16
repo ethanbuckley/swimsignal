@@ -78,10 +78,10 @@
    "est": "spatial",
    "sel": {
     "type": "link",
-    "id": 185
+    "id": 314
    },
    "title": "A second estimate: Galileo's spatial model",
-   "text": "We also estimate flow with Galileo's spatial model, which learned from river gauges across England and gives one value a day with a range. Where a gauge sits on the same stretch, it uses the gauge. Elsewhere it is built for streams far from any gauge, and it reads low in floods: by roughly a quarter or more in national tests. So we show it beside the simpler estimate, not instead of it. The dots in the chart are Addingham's flow, worked out from its level."
+   "text": "We also estimate flow with Galileo's spatial model, which learned from river gauges across England and gives one value a day with a range. Where a gauge sits on the same stretch, it uses the gauge. Elsewhere it reads low in floods: by roughly a quarter or more in national tests. On the River Skirfare, which has no flow gauge, it gave 1.6 cubic metres a second for the day to 9 am Tuesday; scaling Addingham's flow gives 4.7. Nobody measured it, so we show both."
   },
   {
    "h": 71,
