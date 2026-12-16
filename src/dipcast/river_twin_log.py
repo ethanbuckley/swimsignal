@@ -9,8 +9,10 @@ It changes no page, no forecast and nothing a swimmer sees, and nothing here can
 Inputs, as the backtest's apart from the rain's age: the latest flood-monitoring readings of each gauge (the issue
 hour is the last complete UTC hour; its level is that hour's mean of at least two readings), and Open-Meteo's
 best_match hourly rain at the model's 65 grid points, 60 past days and 6 forecast days in one request (65 calls by
-Open-Meteo's rule: one variable over at most 140 days is one call a location), asked only when the calls are spare
-(rainfall.spare_for). The backtest used runs at least a day older for each forecast day (Previous Runs API), so
+Open-Meteo's rule: one variable over at most 140 days is one call a location), asked only when they fit what
+is left of the day's hard ration (rainfall.may_spend). Not the build's pacing rule (rainfall.spare_for): that keeps
+almost the whole ration for the forecasts, so from 15 to 16 Dec 2026 it left this log no slot; its 2 x 65 calls a
+day (at most 4 x 65 with retries) are under 3% of the ration (Ethan's choice, 16 Dec 2026). The backtest used runs at least a day older for each forecast day (Previous Runs API), so
 the live rain is fresher than the backtest's: a known difference, said in the read.
 """
 
@@ -32,6 +34,10 @@ ROOT = Path(__file__).resolve().parents[2]
 MODELS_FILE = ROOT / "data" / "research" / "river_twin_models.v3.json"
 MODELS_SHA256 = "32719b4da75582e78bb3255df562c8d11c8cfd0c3988d94f8244a9e5d545f396"
 TABLE = "river_twin_log_v1"
+# One row per rain request a slot made, written before the request, so a slot that spent its calls and saved no rows
+# (every gauge unreadable, a failed request) is not retried without end: at most MAX_ATTEMPTS requests a slot.
+ATTEMPTS_TABLE = "river_twin_log_attempts_v1"
+MAX_ATTEMPTS = 2
 LEADS = (3, 6, 12, 24, 48, 72, 120)
 HORIZON = 120
 PAST_DAYS = 60
@@ -219,7 +225,8 @@ def rows_for(now: pd.Timestamp, mods: dict, version: str | None, rain=None, rece
 
 def log_issue(now, version: str | None = None, path=None, rain_fetch=None, recent=None, spare=None, clock=None) -> dict:
     """Write the slot's rows if the switch is on, the slot has none yet and it is within WINDOW_H of its start.
-    Returns the build's health entry. Never raises."""
+    A slot makes at most MAX_ATTEMPTS rain requests, counted in ATTEMPTS_TABLE before each request, whether or not
+    it saved rows. Returns the build's health entry. Never raises."""
     if not enabled():
         return {"on": False}
     mods = models()
@@ -240,15 +247,31 @@ def log_issue(now, version: str | None = None, path=None, rain_fetch=None, recen
                     gauge VARCHAR, lead INTEGER, effective_lead_h DOUBLE, target_hour TIMESTAMPTZ, now_m DOUBLE, pers_m DOUBLE, ph0_m DOUBLE, hy0_m DOUBLE, ph1_m DOUBLE, hy1_m DOUBLE,
                     hy0_lo_m DOUBLE, hy0_hi_m DOUBLE, hy1_lo_m DOUBLE, hy1_hi_m DOUBLE, rain_24h_mm DOUBLE,
                     rain_120h_mm DOUBLE, models VARCHAR, version VARCHAR)""")
-                done = con.execute(f"SELECT count(*) FROM {TABLE} WHERE slot = ?", [slot.to_pydatetime()]).fetchone()[0]
+                con.execute(f"""CREATE TABLE IF NOT EXISTS {ATTEMPTS_TABLE} (
+                    slot TIMESTAMPTZ, attempt INTEGER, started_at TIMESTAMPTZ, rain_calls DOUBLE, rows INTEGER,
+                    state VARCHAR)""")
+                done = con.execute(f"SELECT count(*) FROM {TABLE} WHERE slot = ?", [slot.to_pydatetime()]).fetchall()[0][0]
+                tried = con.execute(f"SELECT count(*) FROM {ATTEMPTS_TABLE} WHERE slot = ?",
+                                    [slot.to_pydatetime()]).fetchall()[0][0]
             finally:
                 con.close()
         if done:
             return {"on": True, "state": "slot done", "rows": 0}
+        if tried >= MAX_ATTEMPTS:
+            return {"on": True, "state": "slot attempts used", "rows": 0, "attempts": int(tried)}
         weight = rain_weight(len(mods["grid"]))
-        spare = spare or rainfall.spare_for
+        spare = spare or (lambda w: rainfall.may_spend(w, "river_twin"))
         if rain_fetch is None and not spare(weight):
-            return {"on": True, "state": "rain calls not spare", "rows": 0}
+            return {"on": True, "state": "daily rain ration spent", "rows": 0}
+        attempt = int(tried) + 1
+        calls = weight if rain_fetch is None else 0.0
+        with _LOCK:                      # counted before the request, so a request that fails still counts
+            con = _conn(path)
+            try:
+                con.execute(f"INSERT INTO {ATTEMPTS_TABLE} VALUES (?, ?, ?, ?, NULL, 'started')",
+                            [slot.to_pydatetime(), attempt, now.to_pydatetime(), calls])
+            finally:
+                con.close()
         rain = (rain_fetch or fetch_rain)(mods["grid"])
         if rain_fetch is None:
             rainfall.spend(weight, "river_twin")
@@ -258,9 +281,12 @@ def log_issue(now, version: str | None = None, path=None, rain_fetch=None, recen
             con = _conn(path)
             try:
                 append_rows(con, TABLE, COLUMNS, rows)
+                con.execute(f"UPDATE {ATTEMPTS_TABLE} SET rows = ?, state = ? WHERE slot = ? AND attempt = ?",
+                            [len(rows), "ok" if rows else "no rows", slot.to_pydatetime(), attempt])
             finally:
                 con.close()
-        return {"on": True, "state": "ok", "rows": len(rows), "gauges": len({r[4] for r in rows}),
+        return {"on": True, "state": "ok" if rows else "no rows", "rows": len(rows), "attempt": attempt,
+                "gauges": len({r[4] for r in rows}),
                 "rain_calls": weight if rain_fetch is None else 0, "skipped": {k: sorted(v) for k, v in skipped.items()}}
     except Exception as e:  # noqa: BLE001 - a log must never fail the build
         log.warning("river twin log failed: %s", e)

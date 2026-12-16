@@ -83,7 +83,26 @@ def test_outside_the_window_and_when_calls_are_not_spare(monkeypatch, tmp_path):
     monkeypatch.setattr(rtl, "models", mods)
     assert rtl.log_issue(pd.Timestamp("2026-12-16T07:30Z"), path=tmp_path / "a.duckdb")["state"] == "outside the slot window"
     h = rtl.log_issue(pd.Timestamp("2026-12-16T13:00Z"), path=tmp_path / "a.duckdb", spare=lambda w: False)
-    assert h["state"] == "rain calls not spare"
+    assert h["state"] == "daily rain ration spent"
+
+
+def test_the_log_checks_the_daily_ration_not_the_builds_pacing(monkeypatch, tmp_path):
+    """From 15 to 16 Dec 2026 the pacing rule (spare_for) left no slot; the log asks only the hard ration."""
+    from dipcast.ingest import rainfall
+    monkeypatch.setenv("DIPCAST_RIVER_TWIN_LOG", "1")
+    monkeypatch.setattr(rtl, "models", mods)
+    now = pd.Timestamp("2026-12-16T12:10Z")
+    asked, spent = [], []
+    monkeypatch.setattr(rainfall, "spare_for", lambda w, now=None: False)
+    monkeypatch.setattr(rainfall, "may_spend", lambda w, what, now=None: asked.append((w, what)) or True)
+    monkeypatch.setattr(rainfall, "spend", lambda w, what, *a, **k: spent.append((w, what)))
+    monkeypatch.setattr(rtl, "fetch_rain", fake_rain(now))
+    h = rtl.log_issue(now, "v", path=tmp_path / "r.duckdb", recent=readings(now))
+    assert h["state"] == "ok" and h["rows"] == len(rtl.LEADS)
+    assert [a[1] for a in asked] == ["river_twin"] and [s[1] for s in spent] == ["river_twin"]
+    monkeypatch.setattr(rainfall, "may_spend", lambda w, what, now=None: False)
+    h = rtl.log_issue(now + pd.Timedelta(hours=12), "v", path=tmp_path / "r.duckdb", recent=readings(now))
+    assert h["state"] == "daily rain ration spent" and h["rows"] == 0
 
 
 def test_a_failed_gauge_read_drops_only_that_gauge(monkeypatch, tmp_path):
@@ -94,7 +113,66 @@ def test_a_failed_gauge_read_drops_only_that_gauge(monkeypatch, tmp_path):
     def boom(m):
         raise RuntimeError("EA down")
     h = rtl.log_issue(now, path=tmp_path / "b.duckdb", rain_fetch=fake_rain(now), recent=boom)
-    assert h["state"] == "ok" and h["rows"] == 0 and h["skipped"] == {"readings": ["G1"]}
+    assert h["state"] == "no rows" and h["rows"] == 0 and h["skipped"] == {"readings": ["G1"]}
+
+
+def _ledger(monkeypatch, now):
+    """The real may_spend/spend calls replaced by a recorder; the rain request counted."""
+    from dipcast.ingest import rainfall
+    spent, fetched = [], []
+    monkeypatch.setattr(rainfall, "may_spend", lambda w, what, now=None: True)
+    monkeypatch.setattr(rainfall, "spend", lambda w, what, *a, **k: spent.append(w))
+    rain = fake_rain(now)
+    monkeypatch.setattr(rtl, "fetch_rain", lambda grid: fetched.append(1) or rain(grid))
+    return spent, fetched
+
+
+def test_every_gauge_down_spends_at_most_max_attempts_a_slot(monkeypatch, tmp_path):
+    """Review of PR 1027: with no gauge readable, each build in the slot spent 65 calls and saved nothing."""
+    monkeypatch.setenv("DIPCAST_RIVER_TWIN_LOG", "1")
+    monkeypatch.setattr(rtl, "models", mods)
+    now, db = pd.Timestamp("2026-12-16T12:10Z"), tmp_path / "down.duckdb"
+    spent, fetched = _ledger(monkeypatch, now)
+
+    def down(m):
+        raise RuntimeError("EA down")
+    states = [rtl.log_issue(now + pd.Timedelta(minutes=30 * k), "v", path=db, recent=down)["state"] for k in range(5)]
+    assert states == ["no rows", "no rows", "slot attempts used", "slot attempts used", "slot attempts used"]
+    assert len(fetched) == rtl.MAX_ATTEMPTS == 2 and len(spent) == 2
+    con = duckdb.connect(str(db))
+    got = con.execute(f"SELECT attempt, rows, state FROM {rtl.ATTEMPTS_TABLE} ORDER BY attempt").fetchall()
+    assert got == [(1, 0, "no rows"), (2, 0, "no rows")]
+    con.close()
+    # the next slot starts afresh, and a later success there ends it
+    h = rtl.log_issue(pd.Timestamp("2026-12-17T00:20Z"), "v", path=db, recent=readings(pd.Timestamp("2026-12-17T00:20Z")))
+    assert h["state"] == "ok" and h["attempt"] == 1 and len(fetched) == 3
+
+
+def test_a_failed_rain_request_still_counts_as_an_attempt(monkeypatch, tmp_path):
+    monkeypatch.setenv("DIPCAST_RIVER_TWIN_LOG", "1")
+    monkeypatch.setattr(rtl, "models", mods)
+    now, db = pd.Timestamp("2026-12-16T00:40Z"), tmp_path / "fail.duckdb"
+    spent, fetched = _ledger(monkeypatch, now)
+
+    def broken(grid):
+        fetched.append(1)
+        raise RuntimeError("open-meteo 502")
+    monkeypatch.setattr(rtl, "fetch_rain", broken)
+    assert [rtl.log_issue(now, "v", path=db, recent=readings(now))["state"] for _ in range(3)] == \
+        ["error", "error", "slot attempts used"]
+    assert len(fetched) == 2
+
+
+def test_a_retry_after_a_no_rows_attempt_can_still_fill_the_slot(monkeypatch, tmp_path):
+    monkeypatch.setenv("DIPCAST_RIVER_TWIN_LOG", "1")
+    monkeypatch.setattr(rtl, "models", mods)
+    now, db = pd.Timestamp("2026-12-16T12:10Z"), tmp_path / "retry.duckdb"
+    spent, fetched = _ledger(monkeypatch, now)
+    assert rtl.log_issue(now, "v", path=db, recent=lambda m: [])["state"] == "no rows"
+    h = rtl.log_issue(now + pd.Timedelta(minutes=30), "v", path=db, recent=readings(now))
+    assert h["state"] == "ok" and h["attempt"] == 2 and h["rows"] == len(rtl.LEADS)
+    assert rtl.log_issue(now + pd.Timedelta(hours=1), "v", path=db, recent=readings(now))["state"] == "slot done"
+    assert len(fetched) == 2
 
 
 # ------------------------------------------------------------------ the real frozen file, no stand-in models
