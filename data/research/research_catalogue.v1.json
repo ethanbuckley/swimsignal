@@ -1718,6 +1718,13 @@
    "branch": "claude/project-thread-9ab337",
    "branch_exists": true,
    "date": "2026-12-15"
+  },
+  "1029": {
+   "n": 1029,
+   "state": "open",
+   "branch": "claude/project-thread-1we6wp",
+   "branch_exists": true,
+   "date": "2026-12-16"
   }
  },
  "entries": [
@@ -5753,6 +5760,33 @@
     1011,
     1021,
     1024
+   ]
+  },
+  {
+   "id": "forecast-engine-shadow",
+   "title": "Forecast engine: competing models from issue-time inputs, with fallback, replay and monitoring (shadow prototype)",
+   "section": "data",
+   "project": "ENGINE-SHADOW",
+   "topics": [
+    "evaluation"
+   ],
+   "verdict": "Built and tested, switched off. On a synthetic 15-minute day with injected input failures every failure showed as the fallback it should, and on one real build's 695 lines every row replayed to the same figure. The two candidate models have hand-set parameters and say nothing about skill.",
+   "scope": "E. coli chance at the build's river and lake places, leads 0 to 4: production, climatology and placeholder candidates, from the build's own rows. Shadow only; no outcome was read.",
+   "stage": "development",
+   "stage_note": "Draft PR #1029, unmerged. Off unless DIPCAST_ENGINE_SHADOW=1. Four new seals mirror the E. coli seals for the engine's forecast.",
+   "next": "Move the log to monthly Parquet files and de-duplicate snapshots, wire observed rain, a timed weather run and EA flow, then register Galileo's issue-time rain model once it is frozen. Ethan decides when to switch it on.",
+   "records": [
+    {
+     "doc": "docs/FORECAST-ENGINE-2026-12.md",
+     "quote": "## 4. How often can it run for £0"
+    },
+    {
+     "doc": "docs/FORECAST-ENGINE-2026-12.md",
+     "quote": "## 5. Seals"
+    }
+   ],
+   "prs": [
+    1029
    ]
   },
   {
