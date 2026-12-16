@@ -202,7 +202,7 @@ function renderMap() {
       stroke = b ? BAND_COL[b] : "#c3cbd0"; dash = fc ? "6 4" : "";
     } else if (spatialOn()) {
       const q = EM.spatialAt(X.spatial, fl, i, t, nowMs);
-      if (q.v != null) { stroke = "var(--est)"; width = 0.8 + 11 * Math.sqrt(q.v / 120); op = 0.85; }
+      if (q.v != null) { stroke = q.kind === "measured" ? "var(--meas)" : "var(--est)"; width = 0.8 + 11 * Math.sqrt(q.v / 120); op = 0.85; }
       else if (q.why === "regulated" || q.why === "small") { stroke = "var(--conf-none)"; width = 1.2; dash = "1 3"; }
       else { stroke = "#c9d6dd"; width = Math.max(1, riverWidth(l) * 0.8); }
     } else if (layer === "flow") {
@@ -539,9 +539,9 @@ function spatialCheckHtml() {
     ${rows.map(r => `<tr><td style="text-align:left">${dayWord(r.date)}</td><td>${r.gauge.toFixed(1)}</td><td>${r.sp.toFixed(1)} (${pct(r.sp / r.gauge - 1)})</td><td>${r.lo.toFixed(1)} to ${r.hi.toFixed(1)}</td><td>${r.ar.toFixed(1)} (${pct(r.ar / r.gauge - 1)})</td></tr>`).join("")}
     </tbody></table>`;
   };
-  return `<li><strong>Galileo's spatial model against the two flow stations</strong>, daily mean flow in m³/s, water days of December that had finished by now (ProjectGalileo commit ${M.commit}). In the spatial workstream's national test on 501 gauges it was not trained on (October 2022 to September 2026), its median NSE of log flow was 0.64 (0.60 to 0.68). NSE is 1 for a perfect match and 0 for no better than each gauge's average; rain alone scores 0.57. It underestimates high flows: by roughly a quarter or more on flood days, in the spatial workstream's own tests.
-    ${table("F1903")}${table("F2002")}
-    <p>Read these with care. Fourteen days of one month is an illustration, not a test. Addingham's own record up to September 2022 was among the gauges the model learned from, so it is not a never-gauged site. Addingham's "gauge" value is itself a rating (about ${F.stations.F1903.rating.check_median_abs_pct_err}% typical error). Near a gauge on the same river, scaling that gauge's flow is usually the better estimate; the model's strength is in places far from any gauge, which these two checks cannot show.</p></li>`;
+  return `<li><strong>Internal sanity check, not evidence: Galileo's spatial model at Addingham</strong>, daily mean flow in m³/s, water days of December that had finished by now (ProjectGalileo commit ${M.commit}). In the spatial workstream's national test on 501 gauges it was not trained on (October 2022 to September 2026), its median NSE of log flow was 0.64 (0.60 to 0.68). NSE is 1 for a perfect match and 0 for no better than each gauge's average; rain alone scores 0.57. It underestimates high flows: by roughly a quarter or more on flood days, in the spatial workstream's own tests.
+    ${table("F1903")}<p>Tadcaster is not in this check: the model's file now takes its reach's value from the gauge itself.</p>
+    <p>Read this with care. Addingham is one of the Wharfe gauges kept back for Galileo's river-network research, so scoring a model there is that research's call; this table is a check that the numbers are sensible, not a measure of skill. Fourteen days of one month would not be a test anyway. Addingham's own record up to September 2022 was among the gauges the model learned from, so it is not a never-gauged site. Addingham's "gauge" value is itself a rating (about ${F.stations.F1903.rating.check_median_abs_pct_err}% typical error). Near a gauge on the same river, scaling that gauge's flow is usually the better estimate; the model's strength is in places far from any gauge, which this check cannot show.</p></li>`;
 }
 function spatialInspector(svg, li, l, fl, t) {
   const F = X.flow, SP = X.spatial, D = SP.dates.length, M = SP.meta;
@@ -558,7 +558,7 @@ function spatialInspector(svg, li, l, fl, t) {
   }
   const days = SP.dates.map((d, k) => {
     const r = SP.links[li][k];
-    return { d, v: r && r[3] === "e" ? r[0] : null, lo: r && r[3] === "e" ? r[1] : null, hi: r && r[3] === "e" ? r[2] : null,
+    return { d, v: r && (r[3] === "e" || r[3] === "m") ? r[0] : null, m: r && r[3] === "m", lo: r && r[3] === "e" ? r[1] : null, hi: r && r[3] === "e" ? r[2] : null,
       ar: EM.areaRatioDaily(SP, stId ? { area: st.area_km2 } : fl, k, F, donor), g: stId ? SP.station_daily[stId][k] : null };
   });
   const yMax = Math.max(1, ...days.flatMap(x => [x.hi, x.ar, x.g]).filter(v => v != null));
@@ -576,8 +576,8 @@ function spatialInspector(svg, li, l, fl, t) {
   days.forEach((r, k) => {
     if (k % 2 === 0) el("text", { x: x(k) + dw / 2, y: H - 8, "text-anchor": "middle", "font-size": 11, fill: "#56666f" }, svg).textContent = String(Number(r.d.slice(8)));
     if (r.v != null) {
-      el("rect", { x: x(k) + 2, y: y(r.hi), width: dw - 4, height: y(r.lo) - y(r.hi), fill: "var(--est)", opacity: 0.16 }, svg);
-      el("line", { x1: x(k) + 2, x2: x(k) + dw - 2, y1: y(r.v), y2: y(r.v), stroke: "var(--est)", "stroke-width": 3 }, svg);
+      if (r.hi != null) el("rect", { x: x(k) + 2, y: y(r.hi), width: dw - 4, height: y(r.lo) - y(r.hi), fill: "var(--est)", opacity: 0.16 }, svg);
+      el("line", { x1: x(k) + 2, x2: x(k) + dw - 2, y1: y(r.v), y2: y(r.v), stroke: r.m ? "var(--meas)" : "var(--est)", "stroke-width": 3 }, svg);
     }
     if (r.ar != null) el("line", { x1: x(k) + 3, x2: x(k) + dw - 3, y1: y(r.ar), y2: y(r.ar), ...STY.alt, "stroke-width": 2.2 }, svg);
     if (r.g != null) el("circle", { cx: x(k) + dw / 2, cy: y(r.g), r: 4, fill: st.kind === "rated" ? "var(--rated)" : "var(--meas)", stroke: "#fff", "stroke-width": 1.5 }, svg);
@@ -587,7 +587,7 @@ function spatialInspector(svg, li, l, fl, t) {
   el("text", { x: x(D) - 4, y: T + 12, "text-anchor": "end", "font-size": 11, "font-weight": 700 }, svg).textContent = "not finished at now →";
   const r = kc >= 0 ? days[kc] : null, dn = F.stations[donor].label;
   $("readout").innerHTML = !r ? `<strong>${fmtH(t)}:</strong> ${q.why === "after" ? "after now: the spatial model does not forecast." : q.why === "open" ? "this water day had not finished by now." : "no value."}`
-    : `<strong>Water day from 9 am ${dayWord(r.d)}:</strong> spatial model ${fmtQ(r.v)} (80%: ${fmtQ(r.lo)} to ${fmtQ(r.hi)}); area ratio from ${dn} ${fmtQ(r.ar)}${r.g != null ? `; ${st.kind === "rated" ? "rated" : "measured"} ${fmtQ(r.g)}` : ""}.`;
+    : `<strong>Water day from 9 am ${dayWord(r.d)}:</strong> ${r.m ? `spatial model file: measured ${fmtQ(r.v)} (the gauge, scaled to this reach)` : `spatial model ${fmtQ(r.v)} (80%: ${fmtQ(r.lo)} to ${fmtQ(r.hi)})`}; area ratio from ${dn} ${fmtQ(r.ar)}${r.g != null ? `; ${st.kind === "rated" ? "rated" : "measured"} ${fmtQ(r.g)}` : ""}.`;
   return `<p>Blue bars and band: Galileo's spatial model and its 80% range. Red dashes: the area ratio from ${dn}, as a daily mean.${st ? ` Dots: this reach's ${st.kind === "rated" ? "rated" : "measured"} flow.` : ""} The spatial model learned from ${M.train_rows.toLocaleString("en-GB")} gauge-days across England and reads ${M.n_realtime_inputs} live gauges; in its national test on gauges it never saw it scored 0.64 (NSE of log flow; 0.60 to 0.68), against 0.57 from rain alone. It underestimates high flows, by roughly a quarter or more on flood days. ${!stId && fl.dist_km <= 5 && !fl.regulated ? `This reach is ${fl.dist_km} km from ${F.stations[fl.donor].label}, so the area ratio is probably the better guide here.` : ""}</p>`;
 }
 

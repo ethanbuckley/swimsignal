@@ -47,8 +47,8 @@ function linkFlow(link, i, ax, F) {
 // Galileo's spatial estimator (ProjectGalileo PR 18): one value a day for each link, with an 80% interval.
 // Days are EA water days, 09:00 to 09:00 UTC, labelled by their start date. A day is shown only once it has closed,
 // so the hours since 09:00 on the last day before "now" have no value yet, and nothing after now is estimated.
-// Codes in the file: e estimated, x smaller than any training catchment, m the estimator's own gauge snap (shown
-// as none: the gauge's own value sits on the main channel, see stationDaily).
+// Codes in the file: e estimated, x smaller than any training catchment, m measured (a live gauge within 2 km with
+// a catchment within 25% of the reach's, scaled by area; no range).
 const WD_MS = 9 * 3600e3;
 function waterDay(tMs) { return new Date(tMs - WD_MS).toISOString().slice(0, 10); }
 function spatialAt(SP, link, li, tMs, nowMs) {
@@ -58,7 +58,8 @@ function spatialAt(SP, link, li, tMs, nowMs) {
   if (k < 0) return { v: null, kind: "none", why: d > SP.dates[SP.dates.length - 1] ? "open" : "before", date: d };
   const r = SP.links[li][k];
   if (!r || r[3] === "x") return { v: null, kind: "none", why: "small", date: d };
-  if (r[3] !== "e" || r[0] == null) return { v: null, kind: "none", why: "snap", date: d };
+  if (r[0] == null) return { v: null, kind: "none", why: "gap", date: d };
+  if (r[3] === "m") return { v: r[0], kind: "measured", date: d };
   return { v: r[0], lo: r[1], hi: r[2], kind: "estimated", date: d };
 }
 // Area-ratio estimate for the same water day: the link's area times the donor station's daily flow per km2.

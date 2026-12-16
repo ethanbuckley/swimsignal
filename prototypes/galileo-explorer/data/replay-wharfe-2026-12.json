@@ -81,7 +81,7 @@
     "id": 185
    },
    "title": "A second estimate: Galileo's spatial model",
-   "text": "We also estimate flow with Galileo's spatial model, which learned from river gauges across England and gives one value a day with a range. At Addingham, where we know the flow from the river's level, it was close on quiet days but too low on wet ones: 9 cubic metres a second for the day to 9 am Tuesday, against about 27. Scaling Tadcaster's flow did worse (7). The model is built for streams far from any gauge, which a check at a gauge cannot test."
+   "text": "We also estimate flow with Galileo's spatial model, which learned from river gauges across England and gives one value a day with a range. Where a gauge sits on the same stretch, it uses the gauge. Elsewhere it is built for streams far from any gauge, and it reads low in floods: by roughly a quarter or more in national tests. So we show it beside the simpler estimate, not instead of it. The dots in the chart are Addingham's flow, worked out from its level."
   },
   {
    "h": 71,

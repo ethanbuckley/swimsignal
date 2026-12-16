@@ -117,6 +117,8 @@ test("spatial model: daily water days from 9 am, nothing after now, unfinished d
   assert.equal(EM.spatialAt(SP, link, 0, Date.parse("2026-12-03T12:00Z"), now).why, "open");
   assert.equal(EM.spatialAt(SP, link, 0, Date.parse("2026-12-03T19:00Z"), now).why, "after");
   assert.equal(EM.spatialAt(SP, { regulated: true }, 0, Date.parse("2026-12-01T12:00Z"), now).why, "regulated");
+  const SPm = { dates: ["2026-12-01"], links: [[[24, null, null, "m"]]] };
+  assert.deepEqual(EM.spatialAt(SPm, link, 0, Date.parse("2026-12-01T12:00Z"), now), { v: 24, kind: "measured", date: "2026-12-01" });
   const F = { stations: { F2002: { area_km2: 800 } } };
   assert.equal(EM.areaRatioDaily(SP, link, 1, F, "F2002"), 9 / 800 * 10);
 });

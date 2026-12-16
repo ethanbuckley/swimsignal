@@ -65,7 +65,7 @@ Every number in the step text was read from the data files:
 | Netherside Hall 0.57 m to 1.42 m in three hours | twin `obs`, 21:00 to 00:00 |
 | Tadcaster peak 0.67 m around 3 pm, about 15 h later, about 80 km | twin `obs`; gauge distances above the outlet (84.9 and 2.7 km) |
 | Addingham about 55 m³/s at 5 am 15 Dec | rated flow, layer file |
-| Spatial model 9 vs about 27 m³/s at Addingham, area ratio 7 (water day from 9 am 14 Dec) | layer file `spatial.links[185]`, `spatial.station_daily`, `spatial.check_addingham` |
+| Spatial model: uses a gauge on the same stretch; reads low in floods by roughly a quarter or more in national tests | spatial workstream (meta file; its 16 Dec note on flood-day bias) |
 | Published words at 6.37 pm | `risk` tracks in the layer file (issue 2026-12-15T18:37Z) |
 | Tadcaster: forecast 16 vs recorded 32 m³/s at midnight; 63 by noon vs top of range 48 | layer file `p50`, `p90`, `after` |
 | Netherside Hall 23 cm vs 47 cm for "stays" | `afterCheck` on the 18 recorded hours |
@@ -136,19 +136,17 @@ value (smaller than any training catchment). In the workstream's national test o
 (Oct 2022 to Sep 2026) its median NSE of log flow was 0.64 (0.60 to 0.68), against 0.57 from rain alone. It
 underestimates high flows, by roughly a quarter or more on flood days.
 
-Check against the two flow stations, daily means, 1 to 14 Dec (the page's notes show the full table):
+Where a live gauge is within 2 km and its catchment is within 25% of the reach's, the file gives the gauge's value
+scaled by area ("measured", no range): that covers the two main-channel reaches at Tadcaster (file re-issued at
+commit d94f0ad, which fixed an earlier snap to a 0.1 km² stub).
 
-| | Days above 15 m³/s | Other days | Inside the 80% range | Area ratio from the other station |
-|---|---|---|---|---|
-| Addingham (rated; no live flow) | 6 days, 34% to 66% low | within 12% | 13 of 14 | 29% to 73% low every day |
-| Tadcaster (measured; live input 1 km away) | 6 days, 21% to 46% low | 1% to 29% low | 14 of 14 | 40% to 268% high every day |
-
-Read with care: 14 days of one month is an illustration, not a test. Addingham's record to September 2022 was a
-training label, so it is not a never-gauged site, and its "measured" value is a rating. On both checks the spatial
-model was closer than scaling the other station, but it was well short on wet days, and close to a gauge on the
-same river scaling that gauge is still the better estimate. Two issues were passed to the spatial workstream: its
-file snaps the Tadcaster gauge to a 0.1 km² stub (`link2`, shown as no value here) instead of the main channel
-(`link1`), and it underuses a live gauge 1 km away. No leave-one-gauge-out score was run for these Wharfe stations:
+**Internal sanity check, not evidence.** The page's notes compare the model with Addingham's rated daily flow, 1 to
+14 Dec: within 12% on the eight quieter days, 34% to 66% low on the six days above 15 m³/s, inside its 80% range on
+13 of 14 days; scaling Tadcaster's flow instead was 29% to 73% low every day. Addingham is one of the Wharfe gauges
+reserved for Galileo's river-network research, so scoring models there is that workstream's call, and Addingham's
+record to September 2022 was a training label for this model. The table checks that the numbers are sensible; it
+is not a measure of skill and should not be quoted as one. The spatial workstream is not tuning the model on these
+gauges for the same reason. No leave-one-gauge-out score was run for these Wharfe stations:
 they are reserved development systems for the river-network experiment, so scoring them needs that workstream's
 agreement.
 
