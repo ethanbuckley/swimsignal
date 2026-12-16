@@ -1,0 +1,33 @@
+{
+ "bounds": [
+  -2.32864,
+  53.76291,
+  -1.19686,
+  54.282430000000005
+ ],
+ "width": 1600,
+ "height": 1250,
+ "scenes": [
+  {
+   "id": "S2A_T30UWE_20261116T112248_L2A",
+   "datetime": "2026-11-16T11:26:26.247000Z",
+   "cloud_cover_pct": 0.49,
+   "sun_elevation_deg": 17.3
+  },
+  {
+   "id": "S2A_T30UXE_20261116T112248_L2A",
+   "datetime": "2026-11-16T11:26:21.525000Z",
+   "cloud_cover_pct": 0.12,
+   "sun_elevation_deg": 17.4
+  },
+  {
+   "id": "S2A_T30UWF_20261116T112248_L2A",
+   "datetime": "2026-11-16T11:26:11.829000Z",
+   "cloud_cover_pct": 4.2,
+   "sun_elevation_deg": 16.4
+  }
+ ],
+ "asset": "visual (true colour, L2A)",
+ "source": "Copernicus Sentinel-2 data (ESA), L2A via Earth Search (Element 84) public bucket; free and open licence with attribution",
+ "covered_pct": 97.0
+}
