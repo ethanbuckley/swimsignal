@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SwimSignal Intelligence API: developer documentation (prototype)</title>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header class="top">
+  <p class="kicker">Prototype. Runs on your own machine only. Not a public service.</p>
+  <h1>SwimSignal Intelligence API</h1>
+  <p class="lede">Sewage pollution risk forecasts, storm overflow status and river conditions for swim places, as
+    JSON and GeoJSON. Every answer names its sources, their licences and the credit lines to show.</p>
+  <nav class="toc" aria-label="Contents">
+    <a href="#start">Getting started</a>
+    <a href="playground.html">Playground</a>
+    <a href="#concepts">How to read a response</a>
+    <a href="#capabilities">What is current and what is planned</a>
+    <a href="#reference">Endpoints</a>
+    <a href="#sources">Sources and licences</a>
+    <a href="#limits">What it cannot tell you</a>
+  </nav>
+</header>
+
+<main>
+<section id="start">
+  <h2>Getting started</h2>
+  <p>Start the prototype from <code>prototypes/intelligence-api-2026-12/</code>:</p>
+  <pre><code>python3 -m swimsignal_api.server
+curl -s -H "X-API-Key: ss_demo_research_0001" "http://127.0.0.1:8813/v1/places?q=Marlow"
+curl -s -H "X-API-Key: ss_demo_research_0001" http://127.0.0.1:8813/v1/places/thames-henley/forecast
+curl -s -H "X-API-Key: ss_demo_organisation_0001" http://127.0.0.1:8813/v1/places/thames-henley/forecast</code></pre>
+  <p>The first key is the free research key (non-commercial use); the second is an organisation key, which gets the
+    commercial profile. Both are made up for this prototype. Or open the <a href="playground.html">playground</a>
+    to pick a place and see the answers drawn.</p>
+  <p>It serves SwimSignal's test snapshot: the forecast of 5 November 2026 for three places, and the issued-forecast
+    history of the same places for 1 to 3 December 2026. Point <code>--data</code> at another build's
+    <code>data/</code> folder to serve that instead. Ages are measured from the snapshot's own time
+    (<code>--clock snapshot</code>), so a five-week-old fixture does not read as stale.</p>
+  <p class="live" id="live-check">Checking whether the local API is answering…</p>
+</section>
+
+<section id="concepts">
+  <h2>How to read a response</h2>
+  <p>Every JSON answer has two keys. <code>data</code> holds the answer. <code>meta</code> says where it came from:</p>
+  <dl>
+    <dt><code>meta.sources</code> and <code>meta.attribution</code></dt>
+    <dd>The upstream sources the answer was made from, each with its licence and the credit line your product must
+      show. Each part of <code>data</code> also lists its own <code>sources</code>.</dd>
+    <dt><code>meta.profile</code> and <code>meta.withheld</code></dt>
+    <dd>The <em>research</em> profile serves what the public site shows, for non-commercial use. The
+      <em>commercial</em> profile serves only parts whose every source may be passed on through a paid API. Any
+      other part comes back as <code>{"withheld": true, "blockers": [...]}</code>, and <code>meta.withheld</code>
+      lists where.</dd>
+    <dt><code>freshness</code>, <code>age_hours</code>, <code>stale</code></dt>
+    <dd>Each live part says when it was observed or issued and whether it is past its stale line. Nothing stale is
+      dropped silently.</dd>
+    <dt><code>level</code>, <code>score</code> and <code>exposure_index</code></dt>
+    <dd>The pollution figure is an exposure index from 0 to 1, shown as a score from 0 to 100: how much sewage is
+      expected to reach the place from upstream overflows, weighted by distance, travel time, dilution and die-off.
+      It is not a probability. Levels: low under 15, moderate 15 to 39, high 40 to 69, very_high 70 and over.</dd>
+    <dt><code>rain_ensemble_range</code></dt>
+    <dd>The lowest and highest index across the rain forecast's ensemble members. It shows how much the rain
+      forecast alone moves the figure. It is not a calibrated interval, and it need not contain the headline index.</dd>
+    <dt><code>ecoli_exceedance</code></dt>
+    <dd>The chance that a sample would exceed 900 E. coli per 100 ml. Marked <em>experimental</em>: validated on
+      Environment Agency river bathing waters from May to September, and the live check in the snapshot shows no
+      skill.</dd>
+  </dl>
+  <h3>Errors</h3>
+  <p>Errors are <a href="https://www.rfc-editor.org/rfc/rfc9457">RFC 9457</a> problem details with
+    <code>application/problem+json</code>: a <code>title</code>, the <code>status</code> and a plain
+    <code>detail</code>. The API is read-only and answers GET and HEAD.</p>
+  <h3>Versions</h3>
+  <p>The path carries the major version (<code>/v1/</code>). A field may be added within v1; none is removed or
+    changes meaning. <code>model_version</code> on each forecast names the exact models behind it, so a change of
+    model is visible even when the API version is not.</p>
+</section>
+
+<section id="capabilities">
+  <h2>What is current and what is planned</h2>
+  <p>From <code>/v1/coverage</code>. <em>Current</em> is in the public product now. <em>Trial</em> is live and
+    labelled a trial. <em>Experimental</em> is served with a stated weak or untested skill. <em>Planned</em> is
+    designed, not built. <em>Research</em> is a Galileo experiment that no one is told as a forecast.</p>
+  <div id="capability-table" class="table-wrap">Loading…</div>
+</section>
+
+<section id="reference">
+  <h2>Endpoints</h2>
+  <p>From <a href="/openapi.json">openapi.json</a> (OpenAPI 3.1). Each example is a real answer of the prototype
+    over the snapshot.</p>
+  <div id="endpoints">Loading…</div>
+</section>
+
+<section id="sources">
+  <h2>Sources and licences</h2>
+  <p>From <code>/v1/sources</code>. The last column says whether a paid API may pass the source's data on today.
+    This is a reading of each licence for planning, not legal advice.</p>
+  <div id="source-table" class="table-wrap">Loading…</div>
+</section>
+
+<section id="limits">
+  <h2>What it cannot tell you</h2>
+  <ul>
+    <li>Whether the water is safe. It is a forecast, not a water test, and never says safe or clean.</li>
+    <li>That no sewage is spilling when no monitor reports a spill. Overflow answers always give how many monitors
+      reported, and a feed that is down, stale or missing is named.</li>
+    <li>Anything about places with no monitored overflow upstream. They get no pollution forecast, and say so.</li>
+    <li>Pollution forecasts in Wales, Northern Ireland or the Republic of Ireland. No overflow data with a usable
+      licence exists there yet.</li>
+  </ul>
+</section>
+</main>
+<footer class="foot">
+  <p>SwimSignal is free and non-commercial today. This page documents a design prototype; it grants no licence and
+    makes no offer. Code MIT; data under each source's own licence.</p>
+</footer>
+<script src="docs.js"></script>
+</body>
+</html>

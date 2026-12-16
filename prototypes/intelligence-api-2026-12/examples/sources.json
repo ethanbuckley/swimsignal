@@ -1,0 +1,877 @@
+{
+  "data": {
+    "statuses": {
+      "open": "May be passed on commercially with attribution.",
+      "open_share_alike": "As open; adapted material or a derived database keeps the same licence.",
+      "access_terms": "The data is open but the free route we use forbids commercial use.",
+      "permission_needed": "No usable licence yet; ask the publisher in writing first.",
+      "not_redistributable": "Terms forbid reuse, display or republishing without permission."
+    },
+    "sources": [
+      {
+        "id": "ea-flood-monitoring",
+        "name": "Environment Agency real-time flood-monitoring API",
+        "publisher": "Environment Agency",
+        "nations": [
+          "england"
+        ],
+        "used_for": [
+          "river levels",
+          "level trend",
+          "flood alerts"
+        ],
+        "licence": "OGL v3.0",
+        "api_status": "open",
+        "attribution": "This uses Environment Agency flood and river level data from the real-time data API (Beta)",
+        "notes": "No registration. The API reference asks for the attribution line above.",
+        "evidence": "checked 16 Dec 2026 (environment.data.gov.uk/flood-monitoring/doc/reference)",
+        "in_product": true
+      },
+      {
+        "id": "ea-bathing-water",
+        "name": "Environment Agency bathing water quality data and pollution risk forecasts",
+        "publisher": "Environment Agency",
+        "nations": [
+          "england"
+        ],
+        "used_for": [
+          "classifications",
+          "latest sample",
+          "official pollution risk forecasts at coastal waters"
+        ],
+        "licence": "OGL v3.0",
+        "api_status": "open",
+        "attribution": "Environment Agency data © Environment Agency copyright and/or database right",
+        "notes": "The EA's own daily forecasts may be passed on, labelled as the EA's, never as SwimSignal's.",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 18",
+        "in_product": true
+      },
+      {
+        "id": "ea-water-quality-archive",
+        "name": "Environment Agency Water Quality Archive samples",
+        "publisher": "Environment Agency",
+        "nations": [
+          "england"
+        ],
+        "used_for": [
+          "sample history",
+          "typical readings",
+          "model training labels"
+        ],
+        "licence": "OGL v3.0",
+        "api_status": "open",
+        "attribution": "Environment Agency data © Environment Agency copyright and/or database right",
+        "notes": "",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 5",
+        "in_product": true
+      },
+      {
+        "id": "ea-edm",
+        "name": "Event Duration Monitoring annual returns and start/stop records",
+        "publisher": "Environment Agency",
+        "nations": [
+          "england"
+        ],
+        "used_for": [
+          "spill model training",
+          "seasonal spill counts",
+          "overflow records"
+        ],
+        "licence": "OGL v3.0",
+        "api_status": "open",
+        "attribution": "Environment Agency data © Environment Agency copyright and/or database right",
+        "notes": "",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md rows 1 and 10",
+        "in_product": true
+      },
+      {
+        "id": "os-open-data",
+        "name": "OS Open Rivers and OS Open Names",
+        "publisher": "Ordnance Survey",
+        "nations": [
+          "england",
+          "wales",
+          "scotland"
+        ],
+        "used_for": [
+          "river network tracing",
+          "place-name search"
+        ],
+        "licence": "OGL v3.0",
+        "api_status": "open",
+        "attribution": "Contains OS data © Crown copyright and database right 2026",
+        "notes": "",
+        "evidence": "LICENSE-DATA.md; spots.json credits",
+        "in_product": true
+      },
+      {
+        "id": "haduk-grid",
+        "name": "Met Office HadUK-Grid air temperature",
+        "publisher": "Met Office",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland"
+        ],
+        "used_for": [
+          "training the water-temperature estimate"
+        ],
+        "licence": "OGL v3.0",
+        "api_status": "open",
+        "attribution": "Met Office HadUK-Grid, OGL v3.0",
+        "notes": "Training data only.",
+        "evidence": "spots.json credits",
+        "in_product": true
+      },
+      {
+        "id": "storm-overflow-hub",
+        "name": "National Storm Overflow Hub live statuses (nine English companies) and the Stream ID lookup",
+        "publisher": "Anglian, Northumbrian, Severn Trent, South West, Southern, Thames, United Utilities, Wessex, Yorkshire; via Stream",
+        "nations": [
+          "england"
+        ],
+        "used_for": [
+          "overflow status now",
+          "recent spills",
+          "spill forecasts",
+          "pollution forecasts"
+        ],
+        "licence": "CC BY 4.0",
+        "api_status": "open",
+        "attribution": "Storm overflow status from {companies}, via the National Storm Overflow Hub, and overflow identifiers from the Stream ID lookup, via Stream",
+        "notes": "CC BY 4.0 asks that changes be indicated: every response says SwimSignal combined, matched and modelled them. Companies flag the live data as unvalidated telemetry.",
+        "evidence": "spots.json credits; docs/SOURCE-INVENTORY-2026-11.md rows 11 and 15",
+        "in_product": true
+      },
+      {
+        "id": "company-event-layers",
+        "name": "Company overflow event layers (Northumbrian, Wessex, United Utilities, Anglian, Severn Trent, Yorkshire)",
+        "publisher": "Water companies, via Stream and ArcGIS",
+        "nations": [
+          "england"
+        ],
+        "used_for": [
+          "seasonal spill counts",
+          "spill model training"
+        ],
+        "licence": "CC BY 4.0",
+        "api_status": "open",
+        "attribution": "Each company's event data, CC BY 4.0",
+        "notes": "",
+        "evidence": "LICENSE-DATA.md (seasonal_spills.json); docs/SOURCE-INVENTORY-2026-11.md row 11",
+        "in_product": true
+      },
+      {
+        "id": "thames-discharge-api",
+        "name": "Thames Water Discharge to Environment API (alert history)",
+        "publisher": "Thames Water",
+        "nations": [
+          "england"
+        ],
+        "used_for": [
+          "Thames spill history (research)"
+        ],
+        "licence": "Unnamed licence with CC BY 4.0's wording",
+        "api_status": "permission_needed",
+        "attribution": "",
+        "notes": "Thames's live status reaches the product through the Hub (open). Only the separate alert history is in doubt: ask Thames Water to name the licence before an API passes it on.",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 16",
+        "in_product": false
+      },
+      {
+        "id": "scottish-water-events",
+        "name": "Scottish Water published overflow event files",
+        "publisher": "Scottish Water",
+        "nations": [
+          "scotland"
+        ],
+        "used_for": [
+          "Scotland trial spill model"
+        ],
+        "licence": "OGL v3.0",
+        "api_status": "open",
+        "attribution": "Contains Scottish Water data: overflow event history (OGL v3.0)",
+        "notes": "",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 6",
+        "in_product": true
+      },
+      {
+        "id": "scottish-water-live",
+        "name": "Scottish Water Overflow Map API (near real time)",
+        "publisher": "Scottish Water",
+        "nations": [
+          "scotland"
+        ],
+        "used_for": [
+          "Scottish overflow status now",
+          "Scotland trial forecasts"
+        ],
+        "licence": "'an open license for reuse', unnamed; data.gov.uk copy says 'Not set'",
+        "api_status": "permission_needed",
+        "attribution": "Live overflow status from Scottish Water's near-real-time API",
+        "notes": "A written licence is already on Ethan's list of outside requests. Until it arrives, a paid API leaves Scottish live statuses and the forecasts made from them out.",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 27",
+        "in_product": true
+      },
+      {
+        "id": "dwr-cymru",
+        "name": "Dŵr Cymru Welsh Water overflow data (live layer and history)",
+        "publisher": "Dŵr Cymru Welsh Water",
+        "nations": [
+          "wales",
+          "england"
+        ],
+        "used_for": [
+          "nothing yet"
+        ],
+        "licence": "Live layer: none. History: personal download only, no reuse without written permission",
+        "api_status": "not_redistributable",
+        "attribution": "",
+        "notes": "EIR/3090/2026 is open.",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md rows 24 and 25",
+        "in_product": false
+      },
+      {
+        "id": "ni-water-edm",
+        "name": "NI Water storm overflow EDM data",
+        "publisher": "NI Water",
+        "nations": [
+          "northern_ireland"
+        ],
+        "used_for": [
+          "nothing yet"
+        ],
+        "licence": "Legal notice: personal, non-commercial use; no public display without written approval",
+        "api_status": "not_redistributable",
+        "attribution": "",
+        "notes": "",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 34",
+        "in_product": false
+      },
+      {
+        "id": "open-meteo",
+        "name": "Open-Meteo forecast, ensemble and previous-runs APIs (ECMWF IFS, DWD ICON and others)",
+        "publisher": "Open-Meteo",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland",
+          "ireland"
+        ],
+        "used_for": [
+          "rain forecasts behind every pollution forecast",
+          "soil moisture",
+          "daily weather"
+        ],
+        "licence": "Data CC BY 4.0; free API for non-commercial use only",
+        "api_status": "access_terms",
+        "attribution": "Weather data by Open-Meteo.com",
+        "notes": "The free API is non-commercial and capped at 10,000 calls a day. A subscription grants the commercial licence; the ensemble, historical-forecast and previous-runs APIs need the Professional plan (5M calls a month). The production forecast uses the UK ensemble and previous runs, so a paid API needs Professional, or a rain route with no access terms (NOAA GFS, tested in Galileo).",
+        "evidence": "checked 16 Dec 2026 (open-meteo.com/en/pricing, /en/terms, /en/licence)",
+        "in_product": true
+      },
+      {
+        "id": "met-office-via-open-meteo",
+        "name": "Met Office UKV and UK ensemble rain, served by Open-Meteo",
+        "publisher": "Met Office",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland"
+        ],
+        "used_for": [
+          "rain forecasts",
+          "48-hour rain figures"
+        ],
+        "licence": "CC BY-SA 4.0",
+        "api_status": "open_share_alike",
+        "attribution": "Met Office data © Crown copyright, served by Open-Meteo",
+        "notes": "Raw rain figures stay CC BY-SA 4.0 and are labelled so. The README's 29 Sep reading: forecasts computed from the rain are not Adapted Material. For a paid product, ask for a CC BY model or get the reading confirmed.",
+        "evidence": "checked 16 Dec 2026 (open-meteo.com/en/licence lists the UK Met Office as CC-BY-SA); README 'Before taking money'",
+        "in_product": true
+      },
+      {
+        "id": "met-office-radar",
+        "name": "Met Office UK radar observations (AWS open data)",
+        "publisher": "Met Office",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland"
+        ],
+        "used_for": [
+          "radar shadow (research only)"
+        ],
+        "licence": "CC BY-SA 4.0",
+        "api_status": "open_share_alike",
+        "attribution": "Met Office radar © Crown copyright",
+        "notes": "Not shown; a shadow log only.",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 9",
+        "in_product": false
+      },
+      {
+        "id": "noaa-gfs",
+        "name": "NOAA GFS 0.25° forecasts (NOAA Open Data Dissemination, AWS)",
+        "publisher": "NOAA",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland",
+          "ireland"
+        ],
+        "used_for": [
+          "candidate: live rain for a commercial forecast (benchmark in docs/GFS-RAIN-BENCHMARK-2026-12.md)"
+        ],
+        "licence": "NODD: open to the public and can be used as desired; attribution requested",
+        "api_status": "open",
+        "attribution": "Contains NOAA GFS forecast data",
+        "notes": "NOAA asks for attribution of unaltered data, and that nobody state or imply NOAA's endorsement or call modified data original NOAA data. Fetched straight from the AWS bucket: no service terms in between.",
+        "evidence": "checked 16 Dec 2026 (registry.opendata.aws/noaa-gfs-bdp-pds)",
+        "in_product": false
+      },
+      {
+        "id": "ecmwf-open-data",
+        "name": "ECMWF Open Data (IFS and AIFS)",
+        "publisher": "ECMWF",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland",
+          "ireland"
+        ],
+        "used_for": [
+          "candidate: a second open live rain source"
+        ],
+        "licence": "CC BY 4.0",
+        "api_status": "open",
+        "attribution": "Contains ECMWF Open Data, CC BY 4.0",
+        "notes": "25 km, with 9 km native resolution from 2026, per ECMWF's page.",
+        "evidence": "checked 16 Dec 2026 (ecmwf.int, service agreements page)",
+        "in_product": false
+      },
+      {
+        "id": "era5-land",
+        "name": "ERA5 and ERA5-Land reanalysis (Copernicus Climate Change Service)",
+        "publisher": "ECMWF for C3S",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland",
+          "ireland"
+        ],
+        "used_for": [
+          "model training"
+        ],
+        "licence": "Licence to Use Copernicus Products: free, any lawful purpose, including distribution and adaptation",
+        "api_status": "open",
+        "attribution": "Contains modified Copernicus Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains",
+        "notes": "The licence itself allows commercial use. The training rain SwimSignal holds came through Open-Meteo's free archive API, so see the model rights table (MODELS) for what that means for a paid product.",
+        "evidence": "checked 16 Dec 2026 (apps.ecmwf.int/datasets/licences/copernicus, sections 4.2 and 5)",
+        "in_product": true
+      },
+      {
+        "id": "hydrolakes",
+        "name": "HydroLAKES v1.0",
+        "publisher": "Messager et al. 2016",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland",
+          "ireland"
+        ],
+        "used_for": [
+          "lake residence times"
+        ],
+        "licence": "CC BY 4.0",
+        "api_status": "open",
+        "attribution": "Lake residence times from HydroLAKES v1.0 (Messager et al. 2016, Nature Communications 7: 13603)",
+        "notes": "",
+        "evidence": "LICENSE-DATA.md",
+        "in_product": true
+      },
+      {
+        "id": "openstreetmap",
+        "name": "OpenStreetMap (swim spots, toilets, car parks, Irish river names)",
+        "publisher": "OpenStreetMap contributors",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland",
+          "ireland"
+        ],
+        "used_for": [
+          "places whose source is openstreetmap",
+          "amenities"
+        ],
+        "licence": "ODbL 1.0",
+        "api_status": "open_share_alike",
+        "attribution": "© OpenStreetMap contributors, ODbL 1.0 (openstreetmap.org/copyright)",
+        "notes": "A response naming one OSM place is a produced work. A bulk layer or export of OSM places is a derived database and must be offered under the ODbL. Keep OSM places in their own layer, as LICENSE-DATA.md does.",
+        "evidence": "LICENSE-DATA.md",
+        "in_product": true
+      },
+      {
+        "id": "rnli-lifeguards",
+        "name": "RNLI lifeguard units",
+        "publisher": "RNLI",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland"
+        ],
+        "used_for": [
+          "lifeguards on beach pages"
+        ],
+        "licence": "RNLI GIS Open Data Licence: revocable, not sub-licensable, content unchanged",
+        "api_status": "permission_needed",
+        "attribution": "Contains Open Data licensed under the GIS Open Data Licence",
+        "notes": "Not sub-licensable, so an API customer cannot take a licence from SwimSignal. Link to the RNLI's own dataset instead.",
+        "evidence": "docs/DATA-SOURCES-2026-12.md",
+        "in_product": true
+      },
+      {
+        "id": "cefas-wavenet",
+        "name": "Cefas WaveNet buoys",
+        "publisher": "Cefas",
+        "nations": [
+          "england",
+          "wales"
+        ],
+        "used_for": [
+          "waves and sea temperature at beaches"
+        ],
+        "licence": "OGL v3.0",
+        "api_status": "open",
+        "attribution": "Contains public sector information licensed under the Open Government Licence v3.0",
+        "notes": "Some third-party buoys on the WaveNet site are restricted: serve only Cefas's own holding.",
+        "evidence": "docs/DATA-SOURCES-2026-12.md",
+        "in_product": true
+      },
+      {
+        "id": "ukceh-nrfa",
+        "name": "UKCEH National River Flow Archive",
+        "publisher": "UKCEH",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland"
+        ],
+        "used_for": [
+          "nothing in the product"
+        ],
+        "licence": "Display allowed; republishing downloads is not",
+        "api_status": "not_redistributable",
+        "attribution": "",
+        "notes": "EA flows cover the same need.",
+        "evidence": "docs/DATA-SOURCES-2026-12.md",
+        "in_product": false
+      },
+      {
+        "id": "ea-consents-register",
+        "name": "EA consented discharges register",
+        "publisher": "Environment Agency",
+        "nations": [
+          "england"
+        ],
+        "used_for": [
+          "nothing"
+        ],
+        "licence": "EA Conditional Licence, internal use only",
+        "api_status": "not_redistributable",
+        "attribution": "",
+        "notes": "",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 37",
+        "in_product": false
+      },
+      {
+        "id": "nrw",
+        "name": "Natural Resources Wales bathing waters and Water Quality Archive",
+        "publisher": "NRW",
+        "nations": [
+          "wales"
+        ],
+        "used_for": [
+          "Welsh directory, samples, coastal forecasts"
+        ],
+        "licence": "OGL v3.0",
+        "api_status": "open",
+        "attribution": "Contains Natural Resources Wales information © Natural Resources Wales and database right",
+        "notes": "NRW river levels need a subscription key (an account).",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md rows 8 and 20",
+        "in_product": true
+      },
+      {
+        "id": "sepa-bathing-list",
+        "name": "SEPA bathing water list (names and positions)",
+        "publisher": "SEPA",
+        "nations": [
+          "scotland"
+        ],
+        "used_for": [
+          "Scottish places"
+        ],
+        "licence": "OGL v2.0",
+        "api_status": "open",
+        "attribution": "Contains SEPA data © Scottish Environment Protection Agency and database right",
+        "notes": "",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 21",
+        "in_product": true
+      },
+      {
+        "id": "sepa-bathing-results",
+        "name": "SEPA bathing water results and daily predictions",
+        "publisher": "SEPA",
+        "nations": [
+          "scotland"
+        ],
+        "used_for": [
+          "nothing in an API"
+        ],
+        "licence": "Results: SEPA terms v3.1 prohibit publishing; predictions: none stated",
+        "api_status": "not_redistributable",
+        "attribution": "",
+        "notes": "Stay out of any API until SEPA agrees in writing.",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 21",
+        "in_product": false
+      },
+      {
+        "id": "sepa-levels",
+        "name": "SEPA river levels (KiWIS)",
+        "publisher": "SEPA",
+        "nations": [
+          "scotland"
+        ],
+        "used_for": [
+          "planned: Scottish river levels"
+        ],
+        "licence": "OGL",
+        "api_status": "open",
+        "attribution": "Contains SEPA data © Scottish Environment Protection Agency and database right",
+        "notes": "SEPA advises registering for web use.",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 12",
+        "in_product": false
+      },
+      {
+        "id": "daera",
+        "name": "DAERA bathing waters and NIEA algae records",
+        "publisher": "DAERA / NIEA",
+        "nations": [
+          "northern_ireland"
+        ],
+        "used_for": [
+          "NI directory",
+          "algae records"
+        ],
+        "licence": "OGL v3.0",
+        "api_status": "open",
+        "attribution": "Contains DAERA data, OGL v3.0",
+        "notes": "DAERA's predictive model layer has a blank licence field: permission_needed for that layer alone.",
+        "evidence": "docs/NORTHERN-IRELAND-AUDIT-2026-12.md section 6",
+        "in_product": true
+      },
+      {
+        "id": "epa-ireland",
+        "name": "EPA Ireland Bathing Water Open Data API",
+        "publisher": "EPA Ireland",
+        "nations": [
+          "ireland"
+        ],
+        "used_for": [
+          "Irish directory",
+          "latest results"
+        ],
+        "licence": "CC BY 4.0",
+        "api_status": "open",
+        "attribution": "EPA Ireland, CC BY 4.0",
+        "notes": "",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 7",
+        "in_product": true
+      },
+      {
+        "id": "opw-levels",
+        "name": "OPW waterlevel.ie",
+        "publisher": "Office of Public Works",
+        "nations": [
+          "ireland"
+        ],
+        "used_for": [
+          "planned: Irish river levels"
+        ],
+        "licence": "CC BY 4.0",
+        "api_status": "open",
+        "attribution": "OPW, CC BY 4.0",
+        "notes": "A courtesy email to OPW comes first (drafted, unsent).",
+        "evidence": "docs/SOURCE-INVENTORY-2026-11.md row 13",
+        "in_product": false
+      },
+      {
+        "id": "copernicus-sentinel-2",
+        "name": "Copernicus Sentinel-2 imagery",
+        "publisher": "ESA / European Commission",
+        "nations": [
+          "england",
+          "wales",
+          "scotland",
+          "northern_ireland",
+          "ireland"
+        ],
+        "used_for": [
+          "planned: Galileo lake algae reading"
+        ],
+        "licence": "Copernicus free and open data terms",
+        "api_status": "open",
+        "attribution": "Contains modified Copernicus Sentinel data 2026",
+        "notes": "Licence text not re-read here.",
+        "evidence": "galileo-satellite notes; licence [not checked]",
+        "in_product": false
+      }
+    ],
+    "research_terms": {
+      "id": "research-terms-draft-2",
+      "status": "draft for review; not offered to anyone",
+      "eligibility": "Every use made of the data must be non-commercial. Being a charity, a public body, a newsroom or a free service does not by itself qualify: the use must carry no subscription, advertising, paid product or promotion, and must not support a commercial entity's undisclosed research.",
+      "permitted": [
+        "public research at public institutions, published or meant to be",
+        "teaching and educational content",
+        "journalism, where the article or tool using the data carries no paywall or advertising",
+        "charity, club and community information given free, with no subscription or advertising",
+        "personal, non-commercial apps and home automation",
+        "voluntary donations or a tip jar do not make a use commercial"
+      ],
+      "not_permitted": [
+        "any website, app or service with subscriptions or advertising",
+        "commercial products, consultancy or promotional activity",
+        "undisclosed research at commercial entities",
+        "resale, sublicensing or bulk redistribution of the data",
+        "safety-critical decisions: the forecasts are planning aids, never a statement that water is safe",
+        "implying that SwimSignal or any data provider endorses the user",
+        "removing or changing the attribution and the disclaimer carried in meta"
+      ],
+      "attribution": "Show meta.attribution and meta.disclaimer wherever the data is shown.",
+      "source_conditions": [
+        {
+          "source": "open-meteo",
+          "licence": "Data CC BY 4.0; free API for non-commercial use only",
+          "condition": "Non-commercial use only, as the source's free service allows; the eligibility rule above."
+        },
+        {
+          "source": "met-office-via-open-meteo",
+          "licence": "CC BY-SA 4.0",
+          "condition": "Material adapted from it, or a database derived from it, must be offered under the same licence."
+        },
+        {
+          "source": "met-office-radar",
+          "licence": "CC BY-SA 4.0",
+          "condition": "Material adapted from it, or a database derived from it, must be offered under the same licence."
+        },
+        {
+          "source": "openstreetmap",
+          "licence": "ODbL 1.0",
+          "condition": "Material adapted from it, or a database derived from it, must be offered under the same licence."
+        }
+      ]
+    },
+    "profiles": {
+      "research": [
+        "open",
+        "open_share_alike",
+        "access_terms"
+      ],
+      "commercial": [
+        "open",
+        "open_share_alike"
+      ]
+    },
+    "models": [
+      {
+        "model": "Spill model (pooled, monotone gradient boosting; src/dipcast/model/spill_model.py)",
+        "training": [
+          {
+            "what": "Spill labels",
+            "source_ids": [
+              "ea-edm",
+              "company-event-layers"
+            ],
+            "route": "EA and company downloads",
+            "clear": true
+          },
+          {
+            "what": "Site covariates (long-term average spills, spill hours, monitor uptime)",
+            "source_ids": [
+              "ea-edm"
+            ],
+            "route": "EA annual returns",
+            "clear": true
+          },
+          {
+            "what": "Hourly rain at each overflow's 0.1° cell",
+            "source_ids": [
+              "era5-land",
+              "open-meteo"
+            ],
+            "route": "Open-Meteo's free archive API, default best_match (ERA5, ERA5-Land, IFS; docs/ERA5-LAND-BULK-RAIN-2026-11.md)",
+            "clear": false,
+            "why": "The data's licences allow commercial use, but it was fetched through a free, non-commercial service. Clean route tested: refit on GFS short-range rain from NOAA's open bucket; on 2025 it was no worse than production (docs/GFS-RAIN-BACKTEST-2025.md, development). Production still uses this model."
+          }
+        ],
+        "live": [
+          {
+            "what": "Hourly rain forecast and the past 31 days",
+            "source_ids": [
+              "open-meteo",
+              "met-office-via-open-meteo"
+            ],
+            "route": "Open-Meteo free forecast, ensemble and previous-runs APIs",
+            "clear": false,
+            "why": "Non-commercial access; the ensemble and previous runs need the Professional plan. NOAA GFS direct was no worse on 2025 (docs/GFS-RAIN-BACKTEST-2025.md); not switched."
+          },
+          {
+            "what": "Overflow status now",
+            "source_ids": [
+              "storm-overflow-hub"
+            ],
+            "route": "National Storm Overflow Hub",
+            "clear": true
+          }
+        ],
+        "output": "Each overflow's daily spill chance; SwimSignal's own estimate"
+      },
+      {
+        "model": "Transport to the place (src/dipcast/model/transport.py)",
+        "training": [
+          {
+            "what": "River network, lake residence",
+            "source_ids": [
+              "os-open-data",
+              "hydrolakes"
+            ],
+            "route": "OS and HydroLAKES downloads",
+            "clear": true
+          }
+        ],
+        "live": [
+          {
+            "what": "The spill chances above",
+            "source_ids": [],
+            "route": "internal",
+            "clear": true
+          }
+        ],
+        "output": "The exposure index and level at the place"
+      },
+      {
+        "model": "E. coli over 900 cfu/100 ml (src/dipcast/model/ecoli.py)",
+        "training": [
+          {
+            "what": "Sample labels",
+            "source_ids": [
+              "ea-bathing-water",
+              "ea-water-quality-archive"
+            ],
+            "route": "EA downloads",
+            "clear": true
+          },
+          {
+            "what": "Rain (48 h and 24 h to the sample time) and soil moisture at the place",
+            "source_ids": [
+              "open-meteo"
+            ],
+            "route": "Open-Meteo's archived forecasts at lead 0 (scripts/train_ecoli.py) and ECMWF IFS soil moisture from the previous-runs API",
+            "clear": false,
+            "why": "Fetched through the free, non-commercial service; the archived-forecast API needs the Professional plan for commercial use. Clean route: refit on archived GFS (AWS) or ERA5 from Copernicus."
+          }
+        ],
+        "live": [
+          {
+            "what": "Rain and ECMWF IFS soil moisture",
+            "source_ids": [
+              "open-meteo",
+              "met-office-via-open-meteo"
+            ],
+            "route": "Open-Meteo free API",
+            "clear": false,
+            "why": "As the spill model's live rain."
+          }
+        ],
+        "output": "The experimental exceedance probability"
+      },
+      {
+        "model": "Water temperature estimate (src/dipcast/model/water_temp.py)",
+        "training": [
+          {
+            "what": "Air temperature",
+            "source_ids": [
+              "haduk-grid"
+            ],
+            "route": "Met Office HadUK-Grid download",
+            "clear": true
+          }
+        ],
+        "live": [
+          {
+            "what": "Air temperature forecast",
+            "source_ids": [
+              "open-meteo"
+            ],
+            "route": "Open-Meteo free API",
+            "clear": false,
+            "why": "Non-commercial access. GFS or ECMWF Open Data 2 m temperature would replace it."
+          }
+        ],
+        "output": "An estimated water temperature"
+      },
+      {
+        "model": "Scotland trial spill model (src/dipcast/scotland_trial.py)",
+        "training": [
+          {
+            "what": "Spill labels and covariates",
+            "source_ids": [
+              "scottish-water-events"
+            ],
+            "route": "Scottish Water files",
+            "clear": true
+          }
+        ],
+        "live": [
+          {
+            "what": "Overflow status now",
+            "source_ids": [
+              "scottish-water-live"
+            ],
+            "route": "Scottish Water API",
+            "clear": false,
+            "why": "Unnamed licence: written permission needed."
+          }
+        ],
+        "output": "Trial spill chances in Scotland"
+      }
+    ]
+  },
+  "meta": {
+    "api_version": "1.0.0-prototype",
+    "profile": "research",
+    "generated_at": "2026-11-05T20:48:40.028805+00:00",
+    "clock": {
+      "mode": "snapshot",
+      "now": "2026-11-05T20:48:40.028805+00:00"
+    },
+    "sources": [],
+    "attribution": [],
+    "modified": "Combined, filtered and modelled by SwimSignal. The forecasts, levels and scores are SwimSignal's own estimates, not the data providers'. None of the providers endorses SwimSignal.",
+    "disclaimer": "A forecast, not a water test. SwimSignal estimates sewage pollution risk from overflow, rain and river data; it is a planning aid, not a safety certificate, and never says water is safe or clean.",
+    "withheld": [],
+    "links": {},
+    "prototype": "Local demonstration only. Not a public service; no uptime, no support, no licence granted."
+  }
+}

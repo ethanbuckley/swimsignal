@@ -1,0 +1,120 @@
+{
+  "data": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "id": "YWS00356",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -1.73965,
+            54.400228
+          ]
+        },
+        "properties": {
+          "overflow_id": "YWS00356",
+          "name": "RICHMOND BRIDGE/NO 2 CSO",
+          "operator": "Yorkshire Water",
+          "status": "not_discharging",
+          "feed_updated_at": "2026-11-05T20:17:03.634000+00:00"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "YWS00352",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -1.740078,
+            54.400696
+          ]
+        },
+        "properties": {
+          "overflow_id": "YWS00352",
+          "name": "RIVERSIDE ROAD/NO 2 CSO",
+          "operator": "Yorkshire Water",
+          "status": "not_discharging",
+          "feed_updated_at": "2026-11-05T20:17:03.634000+00:00"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "YWS00357",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -1.75138,
+            54.404072
+          ]
+        },
+        "properties": {
+          "overflow_id": "YWS00357",
+          "name": "REETH ROAD/NO 2 CSO",
+          "operator": "Yorkshire Water",
+          "status": "not_discharging",
+          "feed_updated_at": "2026-11-05T20:17:03.634000+00:00"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "YWS00349",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -1.841162,
+            54.399235
+          ]
+        },
+        "properties": {
+          "overflow_id": "YWS00349",
+          "name": "MARSKE/STW",
+          "operator": "Yorkshire Water",
+          "status": "not_discharging",
+          "feed_updated_at": "2026-11-05T20:17:03.634000+00:00"
+        }
+      }
+    ],
+    "sources": [
+      "storm-overflow-hub",
+      "ea-edm",
+      "os-open-data"
+    ]
+  },
+  "meta": {
+    "api_version": "1.0.0-prototype",
+    "profile": "research",
+    "generated_at": "2026-11-05T20:48:40.028805+00:00",
+    "clock": {
+      "mode": "snapshot",
+      "now": "2026-11-05T20:48:40.028805+00:00"
+    },
+    "sources": [
+      "ea-edm",
+      "os-open-data",
+      "storm-overflow-hub"
+    ],
+    "attribution": [
+      {
+        "source": "ea-edm",
+        "licence": "OGL v3.0",
+        "attribution": "Environment Agency data © Environment Agency copyright and/or database right"
+      },
+      {
+        "source": "os-open-data",
+        "licence": "OGL v3.0",
+        "attribution": "Contains OS data © Crown copyright and database right 2026"
+      },
+      {
+        "source": "storm-overflow-hub",
+        "licence": "CC BY 4.0",
+        "attribution": "Storm overflow status from Anglian Water, Northumbrian Water, Severn Trent Water, South West Water, Southern Water, Thames Water, United Utilities, Wessex Water, Yorkshire Water, via the National Storm Overflow Hub, and overflow identifiers from the Stream ID lookup, via Stream"
+      }
+    ],
+    "modified": "Combined, filtered and modelled by SwimSignal. The forecasts, levels and scores are SwimSignal's own estimates, not the data providers'. None of the providers endorses SwimSignal.",
+    "disclaimer": "A forecast, not a water test. SwimSignal estimates sewage pollution risk from overflow, rain and river data; it is a planning aid, not a safety certificate, and never says water is safe or clean.",
+    "withheld": [],
+    "links": {},
+    "prototype": "Local demonstration only. Not a public service; no uptime, no support, no licence granted."
+  }
+}

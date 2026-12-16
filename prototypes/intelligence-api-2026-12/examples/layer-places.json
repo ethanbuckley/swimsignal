@@ -1,0 +1,142 @@
+{
+  "data": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "id": "bw-uke2204-08905",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -1.73468,
+            54.40058
+          ]
+        },
+        "properties": {
+          "id": "bw-uke2204-08905",
+          "name": "Swale above Richmond Falls",
+          "kind": "river",
+          "nation": "england",
+          "level": "moderate",
+          "score": 23,
+          "date": "2026-11-07",
+          "place_source": "designated",
+          "licence": null
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "bw-ukk1302-11760",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -1.96091,
+            51.66098
+          ]
+        },
+        "properties": {
+          "id": "bw-ukk1302-11760",
+          "name": "Cotswold Country Park and Beach",
+          "kind": "lake",
+          "nation": "england",
+          "level": "unknown",
+          "score": null,
+          "date": "2026-11-07",
+          "place_source": "designated",
+          "licence": null
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "thames-henley",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -0.9005,
+            51.5383
+          ]
+        },
+        "properties": {
+          "id": "thames-henley",
+          "name": "River Thames, Henley-on-Thames",
+          "kind": "river",
+          "nation": "england",
+          "level": "low",
+          "score": 1,
+          "date": "2026-11-07",
+          "place_source": "curated",
+          "licence": null
+        }
+      }
+    ],
+    "sources": [
+      "storm-overflow-hub",
+      "ea-edm",
+      "company-event-layers",
+      "os-open-data",
+      "open-meteo",
+      "met-office-via-open-meteo",
+      "era5-land"
+    ]
+  },
+  "meta": {
+    "api_version": "1.0.0-prototype",
+    "profile": "research",
+    "generated_at": "2026-11-05T20:48:40.028805+00:00",
+    "clock": {
+      "mode": "snapshot",
+      "now": "2026-11-05T20:48:40.028805+00:00"
+    },
+    "sources": [
+      "company-event-layers",
+      "ea-edm",
+      "era5-land",
+      "met-office-via-open-meteo",
+      "open-meteo",
+      "os-open-data",
+      "storm-overflow-hub"
+    ],
+    "attribution": [
+      {
+        "source": "company-event-layers",
+        "licence": "CC BY 4.0",
+        "attribution": "Each company's event data, CC BY 4.0"
+      },
+      {
+        "source": "ea-edm",
+        "licence": "OGL v3.0",
+        "attribution": "Environment Agency data © Environment Agency copyright and/or database right"
+      },
+      {
+        "source": "era5-land",
+        "licence": "Licence to Use Copernicus Products: free, any lawful purpose, including distribution and adaptation",
+        "attribution": "Contains modified Copernicus Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains"
+      },
+      {
+        "source": "met-office-via-open-meteo",
+        "licence": "CC BY-SA 4.0",
+        "attribution": "Met Office data © Crown copyright, served by Open-Meteo"
+      },
+      {
+        "source": "open-meteo",
+        "licence": "Data CC BY 4.0; free API for non-commercial use only",
+        "attribution": "Weather data by Open-Meteo.com"
+      },
+      {
+        "source": "os-open-data",
+        "licence": "OGL v3.0",
+        "attribution": "Contains OS data © Crown copyright and database right 2026"
+      },
+      {
+        "source": "storm-overflow-hub",
+        "licence": "CC BY 4.0",
+        "attribution": "Storm overflow status from Anglian Water, Northumbrian Water, Severn Trent Water, South West Water, Southern Water, Thames Water, United Utilities, Wessex Water, Yorkshire Water, via the National Storm Overflow Hub, and overflow identifiers from the Stream ID lookup, via Stream"
+      }
+    ],
+    "modified": "Combined, filtered and modelled by SwimSignal. The forecasts, levels and scores are SwimSignal's own estimates, not the data providers'. None of the providers endorses SwimSignal.",
+    "disclaimer": "A forecast, not a water test. SwimSignal estimates sewage pollution risk from overflow, rain and river data; it is a planning aid, not a safety certificate, and never says water is safe or clean.",
+    "withheld": [],
+    "links": {},
+    "prototype": "Local demonstration only. Not a public service; no uptime, no support, no licence granted."
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "data": {
+    "places_in_this_build": {
+      "england": {
+        "places": 3,
+        "with_pollution_forecast": 2,
+        "with_river_level": 2,
+        "by_kind": {
+          "river": 2,
+          "lake": 1
+        }
+      }
+    },
+    "places_in_full_build": 112,
+    "capabilities": [
+      {
+        "capability": "Sewage spill exposure forecast, 5 days, river and lake places",
+        "status": "current",
+        "nations": [
+          "england"
+        ],
+        "note": "Overflows of nine English companies with live feeds."
+      },
+      {
+        "capability": "Sewage spill exposure forecast, Scotland",
+        "status": "trial",
+        "nations": [
+          "scotland"
+        ],
+        "note": "20 places, labelled a trial until Gate B. Live statuses need Scottish Water's written licence before any paid use."
+      },
+      {
+        "capability": "Live overflow status upstream of a place",
+        "status": "current",
+        "nations": [
+          "england",
+          "scotland"
+        ],
+        "note": "Never an unqualified 'none': counts of monitors reporting are always given."
+      },
+      {
+        "capability": "River level and 6-hour trend at the matched EA gauge",
+        "status": "current",
+        "nations": [
+          "england"
+        ],
+        "note": ""
+      },
+      {
+        "capability": "Rain-ensemble spread of the exposure index",
+        "status": "current",
+        "nations": [
+          "england"
+        ],
+        "note": "Three members; not a calibrated interval."
+      },
+      {
+        "capability": "Probability that E. coli exceeds 900 cfu/100 ml",
+        "status": "experimental",
+        "nations": [
+          "england"
+        ],
+        "note": "Validated on EA river bathing waters May-September; the live check in this build shows no skill (AUC 0.51, 39 samples)."
+      },
+      {
+        "capability": "Issued-forecast history, as each issue said it",
+        "status": "current",
+        "nations": [
+          "england",
+          "scotland"
+        ],
+        "note": "Kept from October 2026. published_at (when the page went live) is not recorded yet."
+      },
+      {
+        "capability": "Water temperature estimate",
+        "status": "current",
+        "nations": [
+          "england"
+        ],
+        "note": "Estimated from air temperature; untested outside the stated routes."
+      },
+      {
+        "capability": "Calibrated forecast intervals for E. coli",
+        "status": "research",
+        "nations": [
+          "england"
+        ],
+        "note": "Galileo PR 5: system-held-out conformal gives 83% coverage at 80%. Not in the product."
+      },
+      {
+        "capability": "Issue-time rain from several weather models",
+        "status": "research",
+        "nations": [
+          "england"
+        ],
+        "note": "Galileo: archived GFS at issue time, C3 0.403 against 0.330 (development rows; holdout sealed)."
+      },
+      {
+        "capability": "Environmental state at places with no gauge (river network world model)",
+        "status": "research",
+        "nations": [
+          "england"
+        ],
+        "note": "Galileo spatiotemporal workstream, started Dec 2026."
+      },
+      {
+        "capability": "Forecasts at any coordinate",
+        "status": "planned",
+        "nations": [
+          "england"
+        ],
+        "note": "The static site's click-anywhere data exists; no API route yet."
+      },
+      {
+        "capability": "Forecasts every 15 minutes or hourly",
+        "status": "planned",
+        "nations": [
+          "england"
+        ],
+        "note": "Depends on the live forecast engine workstream; today about every 30 minutes at best."
+      },
+      {
+        "capability": "Wales, Northern Ireland and Republic of Ireland pollution forecasts",
+        "status": "planned",
+        "nations": [
+          "wales",
+          "northern_ireland",
+          "ireland"
+        ],
+        "note": "No overflow data with a usable licence yet (Dŵr Cymru, NI Water); Ireland publishes none."
+      },
+      {
+        "capability": "Webhooks and portfolio alerts",
+        "status": "planned",
+        "nations": [
+          "england"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  "meta": {
+    "api_version": "1.0.0-prototype",
+    "profile": "research",
+    "generated_at": "2026-11-05T20:48:40.028805+00:00",
+    "clock": {
+      "mode": "snapshot",
+      "now": "2026-11-05T20:48:40.028805+00:00"
+    },
+    "sources": [],
+    "attribution": [],
+    "modified": "Combined, filtered and modelled by SwimSignal. The forecasts, levels and scores are SwimSignal's own estimates, not the data providers'. None of the providers endorses SwimSignal.",
+    "disclaimer": "A forecast, not a water test. SwimSignal estimates sewage pollution risk from overflow, rain and river data; it is a planning aid, not a safety certificate, and never says water is safe or clean.",
+    "withheld": [],
+    "links": {},
+    "prototype": "Local demonstration only. Not a public service; no uptime, no support, no licence granted."
+  }
+}

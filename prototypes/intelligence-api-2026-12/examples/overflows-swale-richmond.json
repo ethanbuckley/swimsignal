@@ -1,0 +1,316 @@
+{
+  "data": {
+    "place_id": "bw-uke2204-08905",
+    "generated_at": "2026-11-05T20:48:40.028805+00:00",
+    "count": 6,
+    "overflows": [
+      {
+        "overflow_id": "YWS00356",
+        "name": "RICHMOND BRIDGE/NO 2 CSO",
+        "operator": "Yorkshire Water",
+        "receiving_watercourse": "River Swale",
+        "location": {
+          "lat": 54.400228,
+          "lon": -1.73965
+        },
+        "distance_km": 0.3,
+        "travel_hours": 0.5,
+        "reach_weight": 0.974,
+        "status": "not_discharging",
+        "feed_updated_at": "2026-11-05T20:17:03.634000+00:00",
+        "feed_age_hours": 0.5,
+        "latest_event": {
+          "start": "2026-10-21T11:40:20+00:00",
+          "end": "2026-10-21T11:41:59+00:00"
+        },
+        "long_term_average_spills_per_year": 3.7,
+        "spill_chance_by_day": [
+          {
+            "date": "2026-11-05",
+            "probability": 0.004
+          },
+          {
+            "date": "2026-11-06",
+            "probability": 0.002
+          },
+          {
+            "date": "2026-11-07",
+            "probability": 0.002
+          },
+          {
+            "date": "2026-11-08",
+            "probability": 0.002
+          },
+          {
+            "date": "2026-11-09",
+            "probability": 0.002
+          }
+        ]
+      },
+      {
+        "overflow_id": "YWS00352",
+        "name": "RIVERSIDE ROAD/NO 2 CSO",
+        "operator": "Yorkshire Water",
+        "receiving_watercourse": "River Swale",
+        "location": {
+          "lat": 54.400696,
+          "lon": -1.740078
+        },
+        "distance_km": 0.4,
+        "travel_hours": 0.5,
+        "reach_weight": 0.974,
+        "status": "not_discharging",
+        "feed_updated_at": "2026-11-05T20:17:03.634000+00:00",
+        "feed_age_hours": 0.5,
+        "latest_event": {
+          "start": "2026-10-24T16:29:06+00:00",
+          "end": "2026-10-24T18:26:27+00:00"
+        },
+        "long_term_average_spills_per_year": 53.5,
+        "spill_chance_by_day": [
+          {
+            "date": "2026-11-05",
+            "probability": 0.057
+          },
+          {
+            "date": "2026-11-06",
+            "probability": 0.008
+          },
+          {
+            "date": "2026-11-07",
+            "probability": 0.02
+          },
+          {
+            "date": "2026-11-08",
+            "probability": 0.008
+          },
+          {
+            "date": "2026-11-09",
+            "probability": 0.006
+          }
+        ]
+      },
+      {
+        "overflow_id": "YWS00357",
+        "name": "REETH ROAD/NO 2 CSO",
+        "operator": "Yorkshire Water",
+        "receiving_watercourse": "River Swale",
+        "location": {
+          "lat": 54.404072,
+          "lon": -1.75138
+        },
+        "distance_km": 1.5,
+        "travel_hours": 2.1,
+        "reach_weight": 0.926,
+        "status": "not_discharging",
+        "feed_updated_at": "2026-11-05T20:17:03.634000+00:00",
+        "feed_age_hours": 0.5,
+        "latest_event": {
+          "start": "2026-11-05T12:49:04+00:00",
+          "end": "2026-11-05T12:49:13+00:00"
+        },
+        "long_term_average_spills_per_year": 63.2,
+        "spill_chance_by_day": [
+          {
+            "date": "2026-11-05",
+            "probability": 0.115
+          },
+          {
+            "date": "2026-11-06",
+            "probability": 0.018
+          },
+          {
+            "date": "2026-11-07",
+            "probability": 0.18
+          },
+          {
+            "date": "2026-11-08",
+            "probability": 0.023
+          },
+          {
+            "date": "2026-11-09",
+            "probability": 0.021
+          }
+        ]
+      },
+      {
+        "overflow_id": "YWS00349",
+        "name": "MARSKE/STW",
+        "operator": "Yorkshire Water",
+        "receiving_watercourse": "Marske Beck",
+        "location": {
+          "lat": 54.399235,
+          "lon": -1.841162
+        },
+        "distance_km": 9.2,
+        "travel_hours": 12.8,
+        "reach_weight": 0.213,
+        "status": "not_discharging",
+        "feed_updated_at": "2026-11-05T20:17:03.634000+00:00",
+        "feed_age_hours": 0.5,
+        "latest_event": {
+          "start": "2026-11-03T03:20:28+00:00",
+          "end": "2026-11-03T03:54:27+00:00"
+        },
+        "long_term_average_spills_per_year": 152.7,
+        "spill_chance_by_day": [
+          {
+            "date": "2026-11-05",
+            "probability": 0.219
+          },
+          {
+            "date": "2026-11-06",
+            "probability": 0.079
+          },
+          {
+            "date": "2026-11-07",
+            "probability": 0.381
+          },
+          {
+            "date": "2026-11-08",
+            "probability": 0.107
+          },
+          {
+            "date": "2026-11-09",
+            "probability": 0.116
+          }
+        ]
+      },
+      {
+        "overflow_id": "YWS01117",
+        "name": "REETH/STW",
+        "operator": "Yorkshire Water",
+        "receiving_watercourse": "Arkle Beck",
+        "location": {
+          "lat": 54.384853,
+          "lon": -1.935142
+        },
+        "distance_km": 18.4,
+        "travel_hours": 25.6,
+        "reach_weight": 0.201,
+        "status": "not_discharging",
+        "feed_updated_at": "2026-11-05T20:17:03.634000+00:00",
+        "feed_age_hours": 0.5,
+        "latest_event": {
+          "start": "2026-11-03T03:41:05+00:00",
+          "end": "2026-11-03T04:02:21+00:00"
+        },
+        "long_term_average_spills_per_year": 68.8,
+        "spill_chance_by_day": [
+          {
+            "date": "2026-11-05",
+            "probability": 0.156
+          },
+          {
+            "date": "2026-11-06",
+            "probability": 0.04
+          },
+          {
+            "date": "2026-11-07",
+            "probability": 0.264
+          },
+          {
+            "date": "2026-11-08",
+            "probability": 0.03
+          },
+          {
+            "date": "2026-11-09",
+            "probability": 0.023
+          }
+        ]
+      },
+      {
+        "overflow_id": "YWS00328",
+        "name": "GUNNERSIDE/NO 2 STW",
+        "operator": "Yorkshire Water",
+        "receiving_watercourse": "River Swale",
+        "location": {
+          "lat": 54.375767,
+          "lon": -2.078784
+        },
+        "distance_km": 29.0,
+        "travel_hours": 40.3,
+        "reach_weight": 0.17,
+        "status": "not_discharging",
+        "feed_updated_at": "2026-11-05T20:17:03.634000+00:00",
+        "feed_age_hours": 0.5,
+        "latest_event": {
+          "start": null,
+          "end": null
+        },
+        "long_term_average_spills_per_year": 46.6,
+        "spill_chance_by_day": [
+          {
+            "date": "2026-11-05",
+            "probability": 0.066
+          },
+          {
+            "date": "2026-11-06",
+            "probability": 0.058
+          },
+          {
+            "date": "2026-11-07",
+            "probability": 0.221
+          },
+          {
+            "date": "2026-11-08",
+            "probability": 0.026
+          },
+          {
+            "date": "2026-11-09",
+            "probability": 0.022
+          }
+        ]
+      }
+    ],
+    "status_meaning": {
+      "discharging": "the operator's monitor reports a discharge now",
+      "not_discharging": "a current feed reports no discharge",
+      "offline": "no status: the monitor is offline or missing from a feed that answered",
+      "stale": "a status from a feed that has not updated recently; it may be frozen",
+      "no_feed": "the operator has no live feed SwimSignal reads"
+    },
+    "never_says": "A quiet list is never an unqualified 'no spills': read status and feed_age_hours.",
+    "sources": [
+      "storm-overflow-hub",
+      "ea-edm",
+      "os-open-data"
+    ]
+  },
+  "meta": {
+    "api_version": "1.0.0-prototype",
+    "profile": "research",
+    "generated_at": "2026-11-05T20:48:40.028805+00:00",
+    "clock": {
+      "mode": "snapshot",
+      "now": "2026-11-05T20:48:40.028805+00:00"
+    },
+    "sources": [
+      "ea-edm",
+      "os-open-data",
+      "storm-overflow-hub"
+    ],
+    "attribution": [
+      {
+        "source": "ea-edm",
+        "licence": "OGL v3.0",
+        "attribution": "Environment Agency data © Environment Agency copyright and/or database right"
+      },
+      {
+        "source": "os-open-data",
+        "licence": "OGL v3.0",
+        "attribution": "Contains OS data © Crown copyright and database right 2026"
+      },
+      {
+        "source": "storm-overflow-hub",
+        "licence": "CC BY 4.0",
+        "attribution": "Storm overflow status from Anglian Water, Northumbrian Water, Severn Trent Water, South West Water, Southern Water, Thames Water, United Utilities, Wessex Water, Yorkshire Water, via the National Storm Overflow Hub, and overflow identifiers from the Stream ID lookup, via Stream"
+      }
+    ],
+    "modified": "Combined, filtered and modelled by SwimSignal. The forecasts, levels and scores are SwimSignal's own estimates, not the data providers'. None of the providers endorses SwimSignal.",
+    "disclaimer": "A forecast, not a water test. SwimSignal estimates sewage pollution risk from overflow, rain and river data; it is a planning aid, not a safety certificate, and never says water is safe or clean.",
+    "withheld": [],
+    "links": {},
+    "prototype": "Local demonstration only. Not a public service; no uptime, no support, no licence granted."
+  }
+}

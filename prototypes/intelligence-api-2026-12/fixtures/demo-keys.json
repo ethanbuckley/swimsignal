@@ -1,0 +1,17 @@
+{
+  "note": "Made-up keys for the local prototype only. The clear keys are in README.md on purpose; they open nothing anywhere else.",
+  "keys": [
+    {
+      "id": "demo-research",
+      "sha256": "356a65bb7faa6d34231e72071626408e009b17b550c5fec69de9039ca9284eef",
+      "plan": "research",
+      "terms": "research-terms-draft-1"
+    },
+    {
+      "id": "demo-organisation",
+      "sha256": "b632ae4490285e63b419f860db118c3916ff69cb3bce73954e95c70ab55405f2",
+      "plan": "organisation",
+      "terms": null
+    }
+  ]
+}
