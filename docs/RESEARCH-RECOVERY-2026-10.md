@@ -283,6 +283,28 @@ statement for the winter word on days 1 to 4 at river places (step 5, RIVER-WINT
 switch that is off; the lake winter statement (step 6) and the beach winter statement (step 9).
 Owner: research sessions.
 
+## River twin prototype, 15 December 2026
+
+RIVER-TWIN: one river (the Wharfe above Tadcaster) as a working model on a 72-hour-back, 5-day-ahead slider, in
+`prototypes/river-twin/` (README there; not built into the site). Records and model output are drawn apart; the
+pollution spread layer is unvalidated and off by default, because the neighbour test (#1012) found no evidence that
+upstream results predict downstream ones. Level model: two linear stores plus a per-lead error correction, 51-member
+ensemble band. Development evidence only (10 held-back days, scored with analysed rain, which flatters longer leads):
+beat "the level stays as it is" at 10 of 10 gauges from 24 hours, 6 of 10 at 3 hours. No verdict, window or page
+changed. Next: score it with archived forecast rain (Open-Meteo previous runs) against the frozen RIVER-LEVEL-AHEAD
+model on the same gauges; give the spread layer its own test before it can mean anything. Owner: research sessions.
+
+Phase 2 backtest, 16 December 2026 (rules frozen first: `docs/RIVER-TWIN-PHASE2-2026-12.md`; results
+`docs/RIVER-TWIN-PHASE2-RESULTS-2026-12.md`). Archived issue-time rain, refit (HY1) on Feb 2024 to Jan 2025, scored on
+Feb 2025 to Nov 2026 (about 12,700 targets a lead). HY1 beats persistence from 6 to 120 hours (week-block bootstrap
+intervals exclude zero), ties at 3 hours, wins in rising, peak and falling water, loses in steady water up to
+24 hours; its 10-90% intervals hold 78-83% of levels but miss low three times as often as high. The 15 Dec
+prototype models (HY0) lose to persistence at every lead: the 10-day check had flattered them. Galileo arm pending
+(data transfer needs Ethan's permission). HY1 frozen in `data/research/river_twin_models.v3.json`; the prospective
+log reads it since #1026 (16 Dec), and #1027 lets the log's rain request through the build's call pacing, with at
+most two requests a slot. Development evidence; no page changed.
+Next: the RIVER-LEVEL-AHEAD comparison, a regime-aware interval, the Galileo arm. Owner: research sessions.
+
 ## Variants with meaningful negative evidence
 
 Keep these in the searchable register; do not spend the recovery budget rerunning them unchanged. Every record in

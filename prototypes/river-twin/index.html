@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>River Wharfe twin (research prototype)</title>
+<link rel="stylesheet" href="twin.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <p class="kicker">SwimSignal research prototype, not published</p>
+    <h1>River Wharfe: the last 3 days and the next 5</h1>
+    <p class="lede">A working model of one river. Move the slider to watch rain, river levels and storm overflows over
+      72 hours of records, then the model's forecast for the next 120 hours. <strong>This is not a swimming forecast.</strong></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stage" aria-label="Map and gauge chart">
+    <div class="mapcard">
+      <div class="mode" id="mode" aria-live="polite"></div>
+      <svg id="map" role="img" aria-label="Map of the River Wharfe catchment"></svg>
+      <div class="maplegend" id="maplegend"></div>
+    </div>
+    <aside class="side">
+      <div class="card">
+        <h2 id="gtitle">Gauge</h2>
+        <p class="meta" id="gmeta"></p>
+        <svg id="chart" role="img" aria-label="River level and rain at the selected gauge"></svg>
+        <p class="readout" id="readout"></p>
+        <p class="note">Black line: what the gauge recorded. Blue dashed line and band: the model's forecast, middle
+          and 10 to 90% range. Grey dotted line: the same model run over the past from rain alone, to show how well it
+          follows the river. Bars at the top: catchment rain.</p>
+      </div>
+      <div class="card">
+        <h2>Layers</h2>
+        <label class="tog"><input type="checkbox" id="l-rain" checked> Rain</label>
+        <label class="tog"><input type="checkbox" id="l-ov" checked> Storm overflow monitors</label>
+        <label class="tog"><input type="checkbox" id="l-places" checked> Swim places and towns</label>
+        <label class="tog warn"><input type="checkbox" id="l-pulse"> Modelled pollution spread <span class="tag">unvalidated</span></label>
+        <p class="note" id="pulsenote" hidden>Each purple band shows where water from an overflow discharge could be. The
+          far edge moves as fast as flood peaks travelled down the Wharfe in 2024 (Netherside Hall to Tadcaster in about
+          14 hours, about 15 when the river is above its usual range); the near edge moves at 0.6 of that, a wide
+          river's usual ratio of water speed to flood-wave speed. The band fades by half every 24 hours. Peak timing is
+          measured; how far bacteria travel and how fast they die off is not. Our neighbour test (SwimSignal PR #1012)
+          found no evidence that upstream sample results predict downstream ones, so nothing here says the water
+          downstream is polluted.</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="timebar card" aria-label="Time">
+    <div class="tb-row">
+      <button id="play" type="button" aria-label="Play">Play</button>
+      <div class="tb-slider">
+        <input type="range" id="slider" min="0" max="191" value="71" aria-label="Hour shown">
+        <div class="tb-strip" id="strip"></div>
+      </div>
+    </div>
+    <div class="tb-labels"><span>72 hours ago</span><span class="now-l">Now: observed to the left, modelled to the right</span><span>in 5 days</span></div>
+    <p class="tb-key">Under the slider: blue bars are rain over the whole river (dark: estimate of what fell, light: forecast); red bars count overflow monitors reporting a discharge, from records only.</p>
+  </section>
+
+  <section class="card prose" id="skill">
+    <h2>How good is the level forecast?</h2>
+    <div id="skilltable"></div>
+  </section>
+
+  <section class="card prose" id="about"></section>
+</main>
+<script src="twin.js"></script>
+</body>
+</html>
