@@ -732,16 +732,18 @@ async function main() {
   function syncButtons() { for (const b of bar.children) { const on = b.dataset.k === layer; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; } }
   syncButtons();
   syncButtonsG = syncButtons;
-  // Flow estimate switch, shown only in the flow layer when the layer file carries the spatial model's estimates
+  // Flow estimate switch, shown when the layer file carries the spatial model's estimates
   const eb = $("estbtns");
   for (const [k, label] of [["ratio", "Area ratio (hourly)"], ["spatial", "Galileo spatial model (daily)"]]) {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = label; b.setAttribute("role", "radio"); b.dataset.k = k;
-    b.addEventListener("click", () => { stopAuto(); est = k; render(); });
+    b.addEventListener("click", () => { stopAuto(); est = k; layer = "flow"; syncButtons(); render(); });
     eb.appendChild(b);
   }
   syncEstG = () => {
-    $("estrow").hidden = !(layer === "flow" && X.spatial);
+    // Always shown (so the page does not jump when layers change); it applies to the flow layer and switches to it.
+    $("estrow").hidden = !X.spatial;
+    $("estrow").classList.toggle("idle", layer !== "flow");
     for (const b of eb.children) { const on = b.dataset.k === est; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; }
   };
   $("tourbtn").addEventListener("click", () => { setHour(0); startAuto(0); document.querySelector(".stage").scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }); });

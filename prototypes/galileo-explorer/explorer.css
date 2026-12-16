@@ -117,3 +117,4 @@ table.sk td.mid { text-align: right; }
 .est-row { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .est-row[hidden] { display: none; }
 .est-btns button { font-size: 13px; padding: 4px 10px; }
+.est-row.idle .est-btns button[aria-checked="true"] { background: #fff; color: var(--ink); border-color: var(--ink); }
