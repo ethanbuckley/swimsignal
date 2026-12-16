@@ -20,12 +20,16 @@
 
 <main class="wrap">
   <nav class="layers card" aria-label="Layers">
-    <div class="layer-row" role="radiogroup" aria-label="Main layer" id="layerbtns"></div>
+    <div class="nav-top">
+      <div class="layer-row" role="radiogroup" aria-label="Main layer" id="layerbtns"></div>
+      <button type="button" id="tourbtn" class="tourbtn">Play the storm replay</button>
+    </div>
     <div class="over-row">
       <span class="over-l">Also show:</span>
       <label><input type="checkbox" id="o-ov" checked> overflow monitors</label>
       <label><input type="checkbox" id="o-places" checked> swim places and towns</label>
       <label><input type="checkbox" id="o-gauges" checked> gauges</label>
+      <label><input type="checkbox" id="o-rain"> rain (over other layers)</label>
     </div>
   </nav>
 
@@ -33,6 +37,12 @@
     <div class="mapcard">
       <div class="mode" id="mode" aria-live="polite"></div>
       <div class="layerline" id="layerline"></div>
+      <section class="tour" id="tour" hidden aria-live="polite" aria-label="Guided storm replay">
+    <div class="tour-head"><span class="tour-n" id="tourn"></span><button type="button" id="tourx" class="tour-x" aria-label="Leave the tour">Leave tour</button></div>
+    <h2 id="tourt"></h2>
+    <p id="tourp"></p>
+    <div class="tour-nav"><button type="button" id="tourback">Back</button><button type="button" id="tournext" class="primary">Next</button><button type="button" id="tourauto" aria-pressed="false">Autoplay</button></div>
+  </section>
       <svg id="map" role="img" aria-label="Map of the River Wharfe catchment"></svg>
       <div class="maplegend" id="maplegend"></div>
     </div>

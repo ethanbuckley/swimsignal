@@ -24,7 +24,8 @@ cd prototypes && python -m http.server 8840
 # open http://localhost:8840/galileo-explorer/
 ```
 
-Switches: `?layer=rain|flow|level|overflow|quality|satellite|confidence|compare`, `?h=-30` or `?h=40` (hours from
+Press **Play the storm replay** for the guided, autoplaying tour, or open `?tour=1` to `?tour=10` for one step.
+Other switches: `?manifest=` (another data set), `?speed=2` (faster autoplay, for recordings), `?layer=rain|flow|level|overflow|quality|satellite|confidence|compare`, `?h=-30` or `?h=40` (hours from
 now), `?sel=gauge:F1902`, `sel=station:F2002`, `sel=link:200`, `sel=place:wharfe-burnsall`.
 
 This folder is not copied to the site: `scripts/build_site.py` publishes only `prototypes/research-lab/`. The page
@@ -37,6 +38,53 @@ also carries `noindex`.
 | Satellite | Confidence, +30 h |
 |---|---|
 | ![](shots/4-satellite.jpg) | ![](shots/5-confidence.png) |
+
+| Replay step 3 | Replay step 9 |
+|---|---|
+| ![](shots/6-tour-step3.png) | ![](shots/7-tour-step9.png) |
+
+## Storm replay (the public demonstration candidate)
+
+Ethan chose a curated storm replay (16 Dec 2026) as the first public form. Ten steps in
+`data/replay-wharfe-2026-12.json` walk through 12 to 16 December: rain over the Dales, seven overflow discharges,
+the rise travelling from Netherside Hall to Tadcaster in about 15 hours, a second rise, estimated flows and how far
+to trust them, what SwimSignal published at 6.37 pm on 15 December, the forecast, and what the river did next.
+Autoplay animates the clock between steps (one hour per frame) and holds each step long enough to read; it jumps
+instead when the visitor asks for reduced motion. Any click on the slider or a layer stops it.
+
+Every number in the step text was read from the data files:
+
+| Claim | Where it comes from |
+|---|---|
+| About 3 mm an hour, 7 to 9 pm, 12 Dec | twin `rain_past` above Netherside Hall: 3.2 and 2.9 mm (Open-Meteo estimate) |
+| Seven overflows, 7.20 to 11 pm; most under 2 h, three a minute or two | event start and end times in the snapshot's `overflows` |
+| Netherside Hall 0.57 m to 1.42 m in three hours | twin `obs`, 21:00 to 00:00 |
+| Tadcaster peak 0.67 m around 3 pm, about 15 h later, about 80 km | twin `obs`; gauge distances above the outlet (84.9 and 2.7 km) |
+| Addingham about 55 m³/s at 5 am 15 Dec | rated flow, layer file |
+| Published words at 6.37 pm | `risk` tracks in the layer file (issue 2026-12-15T18:37Z) |
+| Tadcaster: forecast 16 vs recorded 32 m³/s at midnight; 63 by noon vs top of range 48 | layer file `p50`, `p90`, `after` |
+| Netherside Hall 23 cm vs 47 cm for "stays" | `afterCheck` on the 18 recorded hours |
+
+**Before it goes public** (Ethan decides; nothing is published by this PR):
+
+- Moving the folder into `prototypes/research-lab/` would publish it with the site. The `noindex` tag would then
+  need removing if it should be found by search.
+- Open-Meteo's free API is for non-commercial use. A public demo on a free site fits; a paid product would need
+  their commercial plan or another rain source (NOAA GFS is public domain).
+- Attribution lines for EA (OGL), OS Open Rivers (OGL), Open-Meteo (CC BY 4.0), Yorkshire Water (CC BY 4.0) and
+  Copernicus Sentinel data are on the page.
+- The published risk words are shown as they were issued; check that showing a past "very high" with the
+  replay's caveats is acceptable to you.
+- Checked: keyboard (layer buttons with arrow keys, tour buttons, gauges and places with Enter), phone width
+  (iPhone 13: no sideways scroll), no page errors in Chromium. Not yet checked: Firefox, Safari, screen readers.
+
+## Towards a live twin
+
+The page reads everything through one manifest (`?manifest=`, default `data/replay-wharfe-2026-12.json`): the
+twin snapshot, the layer file, the satellite image, and the tour. A live version publishes a manifest with
+`"mode": "live"`, the newest files and no tour; the interface does not change. What a live version still needs:
+a scheduled rebuild of the twin snapshot (it reads Open-Meteo, which the cloud container cannot reach, so the
+rebuild would run in a GitHub Action or the Mac's browser), and a decision on where it runs and is hosted.
 
 ## The layers
 

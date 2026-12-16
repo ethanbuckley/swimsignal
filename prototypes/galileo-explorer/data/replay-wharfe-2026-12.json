@@ -1,0 +1,117 @@
+{
+ "schema": "swimsignal.galileo-explorer-manifest",
+ "version": 1,
+ "mode": "replay",
+ "title": "Storm replay: River Wharfe, 12 to 20 December 2026",
+ "twin": "../river-twin/data/wharfe-2026-12-15.json",
+ "layers": "data/explorer-wharfe-2026-12-15.json",
+ "satellite": "data/sentinel2-2026-11-16",
+ "note": "A live version would publish a manifest with mode \"live\", the latest snapshot and layer files, and no tour; the page needs no other change.",
+ "tour": [
+  {
+   "h": 1,
+   "layer": "rain",
+   "sel": {
+    "type": "gauge",
+    "id": "F1906"
+   },
+   "title": "Saturday 12 December, evening: rain over the Dales",
+   "text": "About 3 mm of rain an hour fell over the upper Wharfe between 7 and 9 pm. The blue squares are a weather model's estimate of where it fell. The white circles are Environment Agency rain gauges, the only places on this map where rain was actually measured."
+  },
+  {
+   "h": 1,
+   "layer": "overflow",
+   "rain": true,
+   "sel": {
+    "type": "gauge",
+    "id": "F1906"
+   },
+   "title": "The same evening, seven storm overflows reported a discharge",
+   "text": "Between 7.20 and 11 pm, seven overflow monitors on the Wharfe and its becks reported releasing sewage. Most stopped within two hours; three lasted a minute or two. Red squares are monitors reporting a discharge at that moment. These are the monitors' own records: we do not forecast discharges."
+  },
+  {
+   "h": 5,
+   "layer": "level",
+   "rain": true,
+   "sel": {
+    "type": "gauge",
+    "id": "F1906"
+   },
+   "title": "Midnight: the upper river peaks",
+   "text": "At Netherside Hall, below Kettlewell, the river rose from 0.57 m to 1.42 m in three hours. Each stretch of river takes the colour of the gauge below it."
+  },
+  {
+   "h": 20,
+   "layer": "level",
+   "rain": true,
+   "sel": {
+    "type": "gauge",
+    "id": "F2002"
+   },
+   "title": "Sunday afternoon: the rise reaches Tadcaster, 15 hours later",
+   "text": "Tadcaster peaked at 0.67 m around 3 pm. The rise took about 15 hours to travel roughly 80 km of river, close to the usual 14 hours we found in the 2024 records."
+  },
+  {
+   "h": 58,
+   "layer": "flow",
+   "rain": true,
+   "sel": {
+    "type": "station",
+    "id": "F1903"
+   },
+   "title": "Tuesday 15 December, 5 am: a second, bigger rise",
+   "text": "Rain on Monday afternoon and evening sent Addingham to about 55 cubic metres a second. Only Tadcaster measures flow live; we turn Addingham's level into flow with a rating curve. Every blue line is our estimate for a stretch with no instrument, scaled from a gauged one by the size of the land that drains to it."
+  },
+  {
+   "h": 58,
+   "layer": "confidence",
+   "sel": {
+    "type": "link",
+    "id": 200
+   },
+   "title": "How far to trust each estimate",
+   "text": "Green stretches are similar in size to their gauged neighbour and close to it. Red ones are small or distant streams that rise faster than the big river we scale them from. Grey rivers are fed by reservoirs, so we do not estimate them at all. Simple scaling like this is a strong baseline: in our national test, learned models only matched it once they had the same information."
+  },
+  {
+   "h": 71,
+   "layer": "quality",
+   "sel": {
+    "type": "place",
+    "id": "wharfe-burnsall"
+   },
+   "title": "6 pm: what SwimSignal was telling swimmers",
+   "text": "Our forecast issued at 6.37 pm said \"very high\" at Burnsall, Appletreewick and Greenholme, \"high\" at Bolton Abbey, and \"moderate\" at Ilkley, Wetherby and Linton Falls. These are a model's words. Nobody samples the water in December, so they cannot yet be checked against a measurement."
+  },
+  {
+   "h": 95,
+   "layer": "level",
+   "rain": true,
+   "sel": {
+    "type": "gauge",
+    "id": "F1906"
+   },
+   "title": "The clock stops at 6 pm. Everything to the right is a forecast",
+   "text": "Dashed lines and shaded bands are our river model's forecast: the middle value, and a range the level should fall inside 8 times in 10. The band widens further ahead because the 51 versions of the rain forecast spread apart."
+  },
+  {
+   "h": 89,
+   "layer": "compare",
+   "sel": {
+    "type": "station",
+    "id": "F2002"
+   },
+   "title": "What actually happened next",
+   "text": "The amber dots are what the river did after we stopped the clock. At Tadcaster our forecast fell too fast, to 16 cubic metres a second by midnight; the river only fell to 32. Then it missed a third rise: 63 by noon on 16 December, above the top of its range (48). Higher up it did better: at Netherside Hall it was 23 cm out on average, against 47 cm for \"the level stays where it is\". Eighteen hours is one example, not a test."
+  },
+  {
+   "h": 71,
+   "layer": "satellite",
+   "sel": {
+    "type": "link",
+    "id": 1
+   },
+   "title": "The same river from space",
+   "text": "A Sentinel-2 satellite passed over on 16 November, the last clear day before this storm. This replay is a research prototype. It brings rain, rivers, sewage overflows, satellite images and forecasts into one picture, and marks what was measured, what we estimated and what we forecast. Next, we want it to update itself as the river changes."
+  }
+ ]
+}

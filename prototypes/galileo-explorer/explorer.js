@@ -5,9 +5,10 @@
 "use strict";
 
 const Q = new URLSearchParams(location.search);
-const TWIN = Q.get("twin") || "../river-twin/data/wharfe-2026-12-15.json";
-const XDATA = Q.get("data") || "data/explorer-wharfe-2026-12-15.json";
-const SAT = Q.get("sat") || "data/sentinel2-2026-11-16";
+// Everything the page shows comes through one manifest: which snapshot, which layer file, which satellite image,
+// and (for a replay) the guided tour. A live version swaps the manifest, not the page.
+const MANIFEST = Q.get("manifest") || "data/replay-wharfe-2026-12.json";
+let TWIN, XDATA, SAT, MAN;
 const NS = "http://www.w3.org/2000/svg";
 const EM = window.ExplorerModel;
 
@@ -27,7 +28,7 @@ const fmtQ = v => (v == null ? "no value" : v >= 10 ? `${v.toFixed(0)} m³/s` : 
 
 let S, X, SATM, ax, startMs, nowMs, proj, hour, timer = null;
 let layer = "flow", sel = { type: "station", id: "F2002" };
-const over = { ov: true, places: true, gauges: true };
+const over = { ov: true, places: true, gauges: true, rain: false };
 
 // ---------------------------------------------------------------- shared rules from the twin
 function band(level, g) {
@@ -161,20 +162,23 @@ function riverWidth(l) { return Math.max(1, Math.min(7, Math.sqrt(l.up / 1000) *
 
 function renderMap() {
   const t = startMs + hour * 3600e3, fc = hour > ax.NOW_I;
-  const showRain = layer === "rain", showSat = layer === "satellite";
+  const rainOver = over.rain && ["level", "flow", "overflow", "quality"].includes(layer);
+  const showRain = layer === "rain" || rainOver, showSat = layer === "satellite";
   G.sat.style.display = showSat ? "" : "none";
   G.base.setAttribute("fill", showSat ? "#dfe6e3" : "#eef3f1");
   // ---- rain cells (rain layer; faint in level layer for context)
   G.rain.style.display = showRain ? "" : "none";
   if (showRain) {
-    const f = S.rain_field_3h[Math.min(S.rain_field_3h.length - 1, Math.floor(hour / 3))];
+    // 3-hour totals, blended between neighbouring frames so the rain moves smoothly when the replay plays
+    const F3 = S.rain_field_3h, k0 = Math.min(F3.length - 1, Math.floor(hour / 3)), k1 = Math.min(F3.length - 1, k0 + 1), w = (hour % 3) / 3;
+    const scale = rainOver ? 0.6 : 1;
     G.cells.forEach((c, i) => {
-      const mm = f[i] || 0, a = mm <= 0 ? 0 : Math.min(0.75, 0.1 + Math.sqrt(mm) * 0.2);
+      const mm = (F3[k0][i] || 0) * (1 - w) + (F3[k1][i] || 0) * w, a = mm <= 0.05 ? 0 : scale * Math.min(0.75, 0.1 + Math.sqrt(mm) * 0.2);
       c.r.setAttribute("fill", `rgba(32,110,200,${a.toFixed(2)})`);
       c.h.style.display = fc && mm > 0 ? "" : "none";
     });
   }
-  G.rg.style.display = showRain && !fc ? "" : "none";
+  G.rg.style.display = layer === "rain" && !fc ? "" : "none";
   for (const m of G.rgMarks) {
     let s = 0, n = 0;
     for (let j = Math.max(0, hour - 2); j <= Math.min(hour, ax.BACK - 1); j++) { const v = m.r.hourly[j]; if (v != null) { s += v; n++; } }
@@ -199,9 +203,14 @@ function renderMap() {
     } else if (layer === "confidence") {
       stroke = CONF_COL[EM.confidence(fl).cls]; width = Math.max(1.6, riverWidth(l));
     } else if (layer === "compare") {
-      const q = EM.linkFlow(fl, hour, ax, F), d = EM.disagreement(q.v, q.alt);
-      stroke = d == null ? "var(--conf-none)" : d < 1.25 ? "#c9d6dd" : d < 1.6 ? "#e8b04a" : d < 2.5 ? "#d9722e" : "#a8321e";
-      width = Math.max(1.6, riverWidth(l)); dash = fc ? "6 4" : "";
+      // Before now: how much the two donors disagree. After now the comparison that matters is forecast against
+      // record at the gauges, so the rivers go quiet.
+      if (fc) { stroke = "#c9d6dd"; width = Math.max(1.2, riverWidth(l) * 0.8); }
+      else {
+        const q = EM.linkFlow(fl, hour, ax, F), d = EM.disagreement(q.v, q.alt);
+        stroke = d == null ? "var(--conf-none)" : d < 1.25 ? "#c9d6dd" : d < 1.6 ? "#e8b04a" : d < 2.5 ? "#d9722e" : "#a8321e";
+        width = Math.max(1.6, riverWidth(l));
+      }
     } else if (layer === "satellite") {
       stroke = "rgba(140,220,255,.9)"; width = Math.max(1, riverWidth(l) * 0.8);
     } else {
@@ -297,7 +306,7 @@ function layerLine(t, fc) {
     case "quality": return `<strong>Water quality</strong>SwimSignal's published bacterial risk word at each place, as known ${fc ? "at now for this day" : "at this hour"}. A model, not a measurement: no samples are taken in winter.`;
     case "satellite": return `<strong>Satellite</strong>Sentinel-2 true colour, ${SATM.scenes[0].datetime.slice(0, 10)} (a month before now; the image does not move with the slider). Clearest recent pass: ${SATM.scenes.map(s => s.cloud_cover_pct + "%").join(", ")} cloud.`;
     case "confidence": return `<strong>Confidence</strong>${fc ? "Lines: how far to trust the estimated flow. Circles: width of the level forecast's 10 to 90% range." : "Lines: how far to trust the estimated flow on each reach (rules of thumb, see notes)."}`;
-    case "compare": return `<strong>Model comparison</strong>Lines: how much two donor stations disagree on estimated flow. Gauges: typical error of the twin forecast vs "stays as it is" (cm), checked on the ${X.levels_after.F2002.filter(v => v != null).length} hours recorded after now (green: forecast closer).`;
+    case "compare": return `<strong>Model comparison</strong>${fc ? "" : "Lines: how much two donor stations disagree on estimated flow. "}Gauges: typical error of the twin forecast vs "stays as it is" (cm), checked on the ${X.levels_after.F2002.filter(v => v != null).length} hours recorded after now (green: forecast closer).`;
   }
   return "";
 }
@@ -538,13 +547,67 @@ function renderNotes() {
 function renderAbout() {
   $("about").innerHTML = `<h2>About this prototype</h2>
   <p>A first working Galileo Explorer, built on the River Wharfe twin (SwimSignal PR 1018). It is a snapshot: "now" is ${fmtH(nowMs)}, when every gauge had reported, and nothing updates live. Hours after now that have since been recorded appear only in the model-comparison layer, in their own colour.</p>
-  <p>Inputs: twin snapshot <code>${X.made_from.snapshot}</code> (sha256 ${X.made_from.snapshot_sha256.slice(0, 12)}…); SwimSignal issued forecasts <code>${X.made_from.issued}</code> (${X.made_from.issued_sha256.slice(0, 12)}…); EA flood-monitoring and Hydrology APIs (Open Government Licence v3.0); Copernicus Sentinel-2. Cost: £0. Not published: this folder is outside <code>prototypes/research-lab/</code>, which is the only prototype folder the site build copies, and the page carries noindex.</p>`;
+  <p>Inputs: twin snapshot <code>${X.made_from.snapshot}</code> (sha256 ${X.made_from.snapshot_sha256.slice(0, 12)}…); SwimSignal issued forecasts <code>${X.made_from.issued}</code> (${X.made_from.issued_sha256.slice(0, 12)}…); EA flood-monitoring and Hydrology APIs (Open Government Licence v3.0); Copernicus Sentinel-2. Cost: £0.</p>
+  <p><strong>Attribution.</strong> Contains Environment Agency data licensed under the Open Government Licence v3.0. Contains OS data © Crown copyright and database right 2026 (OS Open Rivers). Weather data by Open-Meteo.com (CC BY 4.0). Storm overflow data: Yorkshire Water via the National Storm Overflow Hub (CC BY 4.0). Contains modified Copernicus Sentinel data 2026. Not published: this folder is outside <code>prototypes/research-lab/</code>, which is the only prototype folder the site build copies, and the page carries noindex.</p>`;
 }
+
+
+// ---------------------------------------------------------------- guided storm replay
+// Each step sets the hour (index on the time bar), the layer and the selection. Every number in the text was read
+// from the snapshot and the layer file (see the README's "Storm replay" section for how each was checked).
+let TOUR = [];   // steps come from the manifest; a live manifest has none
+let tourK = -1, auto = false, autoTimer = null;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SPEED = Math.max(0.25, Math.min(4, Number(Q.get("speed")) || 1));   // ?speed=2 halves every wait (for recordings)
+function stopAuto() { auto = false; clearTimeout(autoTimer); autoTimer = null; $("tourauto").setAttribute("aria-pressed", "false"); $("tourauto").textContent = "Autoplay"; }
+function setHour(h) { hour = h; $("slider").value = hour; render(); }
+// Move the clock from the current hour to `to`, one hour per frame (about 6 days a minute), then call `done`.
+function animateTo(to, done) {
+  if (REDUCED || hour === to) { setHour(to); done(); return; }
+  const step = () => {
+    if (!auto) return;
+    setHour(hour + Math.sign(to - hour));
+    if (hour === to) done(); else autoTimer = setTimeout(step, 70 / SPEED);
+  };
+  autoTimer = setTimeout(step, 70 / SPEED);
+}
+function goStep(k, animate = false) {
+  clearTimeout(autoTimer);
+  tourK = k;
+  const st = TOUR[k];
+  layer = st.layer; sel = { ...st.sel };
+  over.rain = !!st.rain; $("o-rain").checked = over.rain;
+  if (!animate) { hour = st.h; $("slider").value = hour; }
+  $("tour").hidden = false;
+  $("tourn").textContent = `Storm replay, step ${k + 1} of ${TOUR.length}`;
+  $("tourt").textContent = st.title;
+  $("tourp").textContent = st.text;
+  $("tourback").disabled = k === 0;
+  $("tournext").textContent = k === TOUR.length - 1 ? "Finish" : "Next";
+  syncButtonsG();
+  render();
+  if (animate) animateTo(st.h, holdThenNext);
+}
+// Reading time for a step: about 17 characters a second, at least 7 seconds.
+function holdThenNext() {
+  if (!auto) return;
+  const ms = Math.max(7000, TOUR[tourK].text.length * 60) / SPEED;
+  autoTimer = setTimeout(() => { if (!auto) return; if (tourK < TOUR.length - 1) goStep(tourK + 1, true); else stopAuto(); }, ms);
+}
+function startAuto(fromK) {
+  auto = true; $("tourauto").setAttribute("aria-pressed", "true"); $("tourauto").textContent = "Pause";
+  goStep(fromK, true);
+}
+function endTour() { stopAuto(); tourK = -1; $("tour").hidden = true; }
+let syncButtonsG = () => {};
 
 // ---------------------------------------------------------------- wiring
 function render() { renderMap(); renderInspector(); legend(); }
 async function main() {
+  MAN = await fetch(MANIFEST).then(r => r.json());
+  TWIN = MAN.twin; XDATA = MAN.layers; SAT = MAN.satellite; TOUR = MAN.tour || [];
   [S, X, SATM] = await Promise.all([TWIN, XDATA, SAT + ".json"].map(u => fetch(u).then(r => r.json())));
+  if (!TOUR.length) $("tourbtn").hidden = true;
   ax = EM.timeAxis(S.time.hours_back, S.time.hours_ahead);
   startMs = Date.parse(S.time.start); nowMs = Date.parse(S.time.now); hour = ax.NOW_I;
   S.modelBy = Object.fromEntries(S.model.map(m => [m.id, m]));
@@ -557,7 +620,7 @@ async function main() {
   for (const [k, label] of LAYERS) {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = label; b.setAttribute("role", "radio"); b.dataset.k = k;
-    b.addEventListener("click", () => { layer = k; syncButtons(); render(); });
+    b.addEventListener("click", () => { stopAuto(); layer = k; syncButtons(); render(); });
     bar.appendChild(b);
   }
   bar.addEventListener("keydown", e => {
@@ -567,11 +630,17 @@ async function main() {
   });
   function syncButtons() { for (const b of bar.children) { const on = b.dataset.k === layer; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; } }
   syncButtons();
+  syncButtonsG = syncButtons;
+  $("tourbtn").addEventListener("click", () => { setHour(0); startAuto(0); document.querySelector(".stage").scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }); });
+  $("tourx").addEventListener("click", endTour);
+  $("tourback").addEventListener("click", () => { stopAuto(); if (tourK > 0) goStep(tourK - 1); });
+  $("tournext").addEventListener("click", () => { stopAuto(); if (tourK < TOUR.length - 1) goStep(tourK + 1); else endTour(); });
+  $("tourauto").addEventListener("click", () => { if (auto) stopAuto(); else startAuto(Math.min(tourK + (tourK >= 0 && hour === TOUR[tourK].h ? 1 : 0), TOUR.length - 1)); });
   drawMap(); drawStrip(); renderNotes(); renderAbout();
   const slider = $("slider");
   slider.value = hour;
-  slider.addEventListener("input", () => { hour = Number(slider.value); render(); });
-  for (const [id, key] of [["o-ov", "ov"], ["o-places", "places"], ["o-gauges", "gauges"]]) $(id).addEventListener("change", e => { over[key] = e.target.checked; render(); });
+  slider.addEventListener("input", () => { stopAuto(); hour = Number(slider.value); render(); });
+  for (const [id, key] of [["o-ov", "ov"], ["o-places", "places"], ["o-gauges", "gauges"], ["o-rain", "rain"]]) $(id).addEventListener("change", e => { over[key] = e.target.checked; render(); });
   $("play").addEventListener("click", () => {
     if (timer) { clearInterval(timer); timer = null; $("play").textContent = "Play"; return; }
     if (hour >= ax.N_H - 1) hour = 0;
@@ -582,6 +651,7 @@ async function main() {
     }, 120);
   });
   render();
+  if (Q.get("tour") != null) goStep(Math.max(0, Math.min(TOUR.length - 1, Number(Q.get("tour")) - 1 || 0)));
   document.documentElement.dataset.ready = "1";
 }
 main();
