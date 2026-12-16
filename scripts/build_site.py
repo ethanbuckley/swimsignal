@@ -7215,7 +7215,7 @@ def build(refresh: bool = True) -> dict:
     from dipcast import gauge_feed_delay
     health["gauge_feed_delay"] = gauge_feed_delay.log_day(generated, __version__)
     # The forecast engine shadow (docs/FORECAST-ENGINE-2026-12.md): off unless DIPCAST_ENGINE_SHADOW=1. Every active model
-    # in the engine's registry, from this build's own E. coli rows, with fallback to production, to its own state tables,
+    # in the engine's registry, from this build's own E. coli rows, with fallback to production, to its own monthly files,
     # before the archive copies them. Nothing reaches the site, and it cannot stop a build.
     from dipcast.engine import build as engine_build
     health["engine_shadow"] = engine_build.run_build(generated) if refresh else {"on": engine_build.enabled(),

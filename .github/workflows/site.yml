@@ -243,7 +243,7 @@ jobs:
           # shadow_radar_v1 in state only, publishes nothing; unset = off.
           DIPCAST_RADAR_SHADOW: ${{ vars.DIPCAST_RADAR_SHADOW }}
           # Forecast engine shadow (docs/FORECAST-ENGINE-2026-12.md): 1 issues the engine's registered models from the build's own
-          # E. coli rows, with fallback to production, to state tables only, publishes nothing; unset = off.
+          # E. coli rows, with fallback to production, to monthly files in the state folder only, publishes nothing; unset = off.
           DIPCAST_ENGINE_SHADOW: ${{ vars.DIPCAST_ENGINE_SHADOW }}
           # Live-status switch (docs/LIVE-STATUS-BACKTEST-2026-11.md): 1 publishes the live-status candidate for the nine
           # English companies' overflows where the polled status is known; unset = off, production published. Ethan
@@ -297,6 +297,10 @@ jobs:
           # The issued-forecast history, one file a month (src/dipcast/issue_history.py): every month's, so a cold
           # cache gets them all back from the release.
           for f in state/issued-*.parquet; do
+            if [ -f "$f" ]; then files+=("$f"); fi
+          done
+          # The forecast engine shadow's log, one file a month, and its report (src/dipcast/engine/storage.py), once it is on.
+          for f in state/engine-*.parquet state/engine_report.json; do
             if [ -f "$f" ]; then files+=("$f"); fi
           done
           # The files republish the water companies' feeds (CC BY 4.0) and EA samples (OGL v3), so the

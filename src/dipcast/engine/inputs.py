@@ -52,6 +52,9 @@ class Value:
     valid_at: pd.Timestamp | None
     available_at: pd.Timestamp | None
     source: str = ""
+    # "exact": valid_at is the time the value describes. "fetch_stamp": the provider gives no such time, so valid_at
+    # is when SwimSignal fetched it, which is later than the truth: its age is understated, and every row says so.
+    time_basis: str = "exact"
 
     def to_json(self) -> dict:
         def iso(t):
@@ -59,11 +62,12 @@ class Value:
             return None if t is None else t.isoformat()
         v = None if self.value is None or not math.isfinite(float(self.value)) else float(self.value)
         return {"name": self.name, "value": v, "valid_at": iso(self.valid_at), "available_at": iso(self.available_at),
-                "source": self.source}
+                "source": self.source, "time_basis": self.time_basis}
 
     @classmethod
     def from_json(cls, d: dict) -> Value:
-        return cls(d["name"], d["value"], _ts(d.get("valid_at")), _ts(d.get("available_at")), d.get("source", ""))
+        return cls(d["name"], d["value"], _ts(d.get("valid_at")), _ts(d.get("available_at")), d.get("source", ""),
+                   d.get("time_basis", "exact"))
 
 
 @dataclass(frozen=True)

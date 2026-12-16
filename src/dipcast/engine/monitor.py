@@ -12,7 +12,12 @@ scores(): per model, on the rows it shares with production (a paired comparison)
                  so rows are not independent)
   coverage80     share of samples whose log10 E. coli falls inside q10 to q90 (should be near 0.80)
   fallback_share share of the model's rows that fell back to production
-Both the model's own forecasts (rows where it ran) and the served forecasts (fallbacks included) are scored.
+Two blocks per model, never pooled: "own" scores only the rows where the model made its own forecast (row_kind own);
+"served" scores what the engine would have served, production's figure on fallback rows included. A candidate is
+judged on "own"; "served" says what running it with fallback would have given.
+
+summary() and write_report(): per model, rows by kind (own, fallback, none), the fallback reasons, and every input's
+age at issue with whether its time is exact or only a fetch stamp, in state/engine_report.json each build.
 
 health(): per input, the share of each check state in the latest issue and over the window; an alarm when a model's
 required input is not "ok" in more than HEALTH_ALARM of the latest issue's lines.
@@ -26,6 +31,7 @@ from __future__ import annotations
 
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -83,7 +89,9 @@ def scores(paired: pd.DataFrame) -> dict:
     if paired.empty:
         return out
     for (name, version), g in paired.groupby(["model", "model_version"]):
-        e: dict = {"n": int(len(g)), "fallback_share": round(float((g["used"] != name).mean()), 4)}
+        e: dict = {"n": int(len(g)), "fallback_share": round(float((g["used"] != name).mean()), 4),
+                   "rows_by_kind": {k: int(v) for k, v in g["row_kind"].value_counts().items()}
+                   if "row_kind" in g else {}}
         for label, sub in (("served", g[g["p"].notna() & g["p_production"].notna()]),
                            ("own", g[g["p_model"].notna() & g["p_production"].notna()])):
             col = "p" if label == "served" else "p_model"
@@ -176,3 +184,54 @@ def drift(rows: pd.DataFrame, paired: pd.DataFrame, now, ref_days: int = 28, rec
             d = ((g["p_model"] - g["y"]) ** 2 - (g["p_production"] - g["y"]) ** 2).to_numpy(float)
             out.setdefault(name, {})["cusum"] = cusum(d)
     return out
+
+
+# ------------------------------------------------------------------ the engine's own report
+REPORT_FILE = "engine_report.json"
+REPORT_DAYS = 7
+
+
+def summary(rows: pd.DataFrame) -> dict:
+    """Per model: how many rows were its own forecast, production's served in its place, or nothing; why it fell
+    back; and how old its inputs were at issue. Candidate rows and fallback rows are counted apart, never pooled."""
+    out = {}
+    if rows.empty:
+        return out
+    for (name, version), g in rows.groupby(["model", "model_version"]):
+        kinds = g["row_kind"].value_counts().to_dict()
+        n = int(len(g))
+        reasons = (g.loc[g["fallback_reason"].notna(), "fallback_reason"]
+                   .map(lambda r: "; ".join(x.split(" (")[0] for x in str(r).split("; ")))
+                   .value_counts().head(5).to_dict())
+        out[f"{name}@{version}"] = {
+            "rows": n, "own": int(kinds.get("own", 0)), "fallback": int(kinds.get("fallback", 0)),
+            "none": int(kinds.get("none", 0)), "own_share": round(kinds.get("own", 0) / n, 4),
+            "fallback_reasons": {k: int(v) for k, v in reasons.items()}}
+    ages: dict[str, list] = {}
+    basis: dict[str, set] = {}
+    for js in rows.drop_duplicates("snapshot_sha")["input_times"].dropna():
+        for k, (va, av, b) in json.loads(js).items():
+            if va is not None:
+                ages.setdefault(k, []).append(va)
+            basis.setdefault(k, set()).add(b)
+    out["_input_age_min"] = {k: {"median": float(np.median(v)), "p90": float(np.quantile(v, 0.9)), "n": len(v),
+                                 "time_basis": sorted(basis[k])} for k, v in sorted(ages.items())}
+    return out
+
+
+def write_report(now, registry=None, state_dir=None, path=None) -> dict:
+    """The last REPORT_DAYS days of the log: row kinds per model, input health, input ages and forecast drift, in
+    state/engine_report.json. No outcome is read here: scores per model come from the verification archive, which
+    pairs the engine's records model by model and keeps sealed outcomes out."""
+    from dipcast import config
+    from dipcast.engine import storage
+    now = pd.Timestamp(now)
+    rows = storage.read(state_dir, since=now - pd.Timedelta(days=REPORT_DAYS + 28))
+    recent = rows[rows["issued_at"] >= now - pd.Timedelta(days=REPORT_DAYS)] if len(rows) else rows
+    out = {"generated_at": now.tz_convert("UTC").isoformat(), "kind": "development report, not a test",
+           "days": REPORT_DAYS, "rows": int(len(recent)), "models": summary(recent),
+           "health": health(recent, registry) if len(recent) else {"rows": 0},
+           "drift": drift(rows, pd.DataFrame(), now) if len(rows) else {}}
+    p = Path(path) if path else config.state_write(REPORT_FILE)
+    p.write_text(json.dumps(out, indent=1, default=str))
+    return {"rows": out["rows"], "alarms": len(out["health"].get("alarms", []))}

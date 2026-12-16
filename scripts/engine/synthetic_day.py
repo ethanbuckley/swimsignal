@@ -1,7 +1,6 @@
 """A synthetic day of the forecast engine at 15-minute steps (docs/FORECAST-ENGINE-2026-12.md, "Synthetic day").
 
-Synthetic places and inputs only: no request, no real outcome, no state file. Writes to a scratch database given on
-the command line and a JSON summary. What it measures: how many rows each cadence adds, how often unchanged inputs
+Synthetic places and inputs only: no request, no real outcome, no state file. Writes the engine's monthly files to OUT_DIR/state and a JSON summary. What it measures: how many rows each cadence adds, how often unchanged inputs
 skip an issue, how the injected failures show up as fallbacks, how long an issue takes, how much the log grows, and
 that every logged row replays to the same figure.
 
@@ -63,19 +62,8 @@ def inputs_at(t: pd.Timestamp, i: int, rng: np.random.Generator) -> dict[str, Va
     return vals
 
 
-def parquet_bytes(db: Path, out: Path) -> dict:
-    """The day's two tables as zstd Parquet, the form a monthly state file would take."""
-    import duckdb
-    con = duckdb.connect(str(db), read_only=True)
-    try:
-        sizes = {}
-        for t in (engine.TABLE, engine.INPUTS_TABLE):
-            p = out / f"{t}.parquet"
-            con.execute(f"COPY {t} TO '{p}' (FORMAT parquet, COMPRESSION zstd)")
-            sizes[t] = p.stat().st_size
-    finally:
-        con.close()
-    return sizes
+def file_bytes(state: Path) -> dict:
+    return {p.name: p.stat().st_size for p in sorted(state.glob("engine-*.parquet"))}
 
 
 def main() -> None:
@@ -84,9 +72,10 @@ def main() -> None:
     ap.add_argument("--places", type=int, default=120)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    db = a.out / "engine_synthetic.duckdb"
+    db = a.out / "state"
     if db.exists():
-        db.unlink()
+        for p in db.glob("engine-*.parquet"):
+            p.unlink()
     rng = np.random.default_rng(20261216)
     reg = models.load()
     times = pd.date_range(DAY, DAY + pd.Timedelta(hours=24), freq="15min", inclusive="left")
@@ -101,7 +90,7 @@ def main() -> None:
                                       inputs_at(t, i, rng)))
         t0 = time.perf_counter()
         last = engine.last_issues(db, now=t)
-        rows, sn, s = engine.issue(snaps, reg, last)
+        rows, sn, s = engine.issue(snaps, reg, last, ran_at=t)
         engine.write(rows, sn, db)
         per_issue.append({"t": t.isoformat(), "seconds": round(time.perf_counter() - t0, 3), "rows": len(rows),
                           "by_model": rows["model"].value_counts().to_dict() if len(rows) else {}})
@@ -109,7 +98,7 @@ def main() -> None:
         for k in ("not_due", "fallback"):
             for kk, v in s[k].items():
                 totals[k][kk] = totals[k].get(kk, 0) + v
-        sizes.append(db.stat().st_size)
+        sizes.append(sum(file_bytes(db).values()))
     logged, stored = replay.read_log(db)
     check = replay.verify(logged.sample(min(len(logged), 2000), random_state=1), stored, reg)
     reasons = (logged.loc[logged["fallback_reason"].notna(), "fallback_reason"]
@@ -121,7 +110,8 @@ def main() -> None:
            "used_by_model": {m: g["used"].value_counts().to_dict() for m, g in logged.groupby("model")},
            "not_due": totals["not_due"], "fallback_reasons_top": reasons,
            "issue_seconds": {"median": float(np.median(secs)), "max": float(np.max(secs)), "sum": float(np.sum(secs))},
-           "db_bytes_end_of_day": sizes[-1], "parquet_zstd_bytes": parquet_bytes(db, a.out),
+           "log_files_end_of_day": file_bytes(db), "log_bytes_end_of_day": sizes[-1],
+           "rows_by_kind": logged.groupby("model")["row_kind"].value_counts().unstack(fill_value=0).to_dict("index"),
            "replay_check_on_sample": check}
     (a.out / "synthetic_day_summary.json").write_text(json.dumps(out, indent=1, default=str))
     print(json.dumps(out, indent=1, default=str))

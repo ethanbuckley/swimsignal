@@ -6,8 +6,9 @@ checks, probabilistic output, reproducible replay, competing models in parallel,
 detection and fallback to the existing model. Shadow only: nothing here changes a public forecast. Cost: £0.
 
 **Status: built and tested, switched off.** The build runs it only with the repository variable
-`DIPCAST_ENGINE_SHADOW=1`, which Ethan sets. Before switching it on, read "Before switching on" below: at full scale
-the log grows faster than the state release should carry.
+`DIPCAST_ENGINE_SHADOW=1`, which Ethan sets. The review of 16 December asked for three changes before any switch:
+monthly storage, exact build and input times, and candidate rows reported apart from production fallbacks. All three
+are in (section 8). The switch stays off until Ethan decides.
 
 ## 1. What already exists (audit)
 
@@ -36,7 +37,7 @@ inputs (value, valid_at, available_at)
    -> checks: missing / inconsistent / not yet available at issue / stale, plus cross-input checks
    -> features (versioned pipeline, code-hashed)
    -> every due model in the registry (versioned, hash-checked), or production's figure with the reason
-   -> shadow_engine_v1 + shadow_engine_inputs_v1 (state database, append only)
+   -> state/engine-YYYY-MM.parquet + engine-inputs-YYYY-MM.parquet (monthly, append only; storage.py)
    -> verification archive (record per model) -> EA samples, seals respected -> monitor
 ```
 
@@ -56,11 +57,11 @@ inputs (value, valid_at, available_at)
 
 ## 3. Tests and dry runs
 
-- `tests/test_engine.py`, 27 tests, synthetic fixtures only: every input state, as-of selection with late and revised
+- `tests/test_engine.py`, 27 tests at first (32 after section 8), synthetic fixtures only: every input state, as-of selection with late and revised
   values, registry hashes, coherent intervals, each fallback path, a tampered registry entry, the cadence rules, the
   runner-time arithmetic, idempotent writes, exact replay, backfill kept out of the shadow log, archive records per
   model, the mirror seals, model-by-model pairing and the `by_model` report, monitoring, and the build adapter.
-  With `tests/test_verification_archive.py`: 58 pass.
+  With `tests/test_verification_archive.py`: 58 passed, 63 after section 8.
 - **Synthetic day** (`scripts/engine/synthetic_day.py`, summary in `docs/engine/synthetic_day_summary.json`): 120
   places x 5 leads, an issue every 15 minutes for 24 hours, with an observed-rain outage 10:00 to 13:00, one gauge
   whose readings are stamped 20 minutes after they were fetched, the 12z weather run arriving 4 hours late, and
@@ -138,29 +139,71 @@ Galileo holdout data: its inputs are a build's own rows.
 
 ## 6. Before switching on
 
-1. **Log size.** The synthetic day wrote 41 MB to DuckDB (23 MB when written in one go; 7.7 MB as zstd Parquet) for 600
-   lines at 15 minutes. At the recommended hourly cadence and the real 695 lines that is roughly 4 MB a day as Parquet,
-   1.3 to 1.5 GB a year, or three to five times that inside `dipcast.duckdb`, which already travels as a 723 MB release
-   asset. Move the engine's tables to monthly Parquet files (`engine-YYYY-MM.parquet`, as `issue_history.py` does) and
-   store each snapshot once per changed inputs, then point the archive's source at them. This is the one blocker.
-2. **Rain time.** The build adapter takes the rain forecast's time from the rain cache's fetch stamp, which is later
-   than the weather model's run. Use the run time Open-Meteo reports, or the age checks will be generous.
+1. **Log size: done (section 8).** The first version wrote to `dipcast.duckdb`: 41 MB for the synthetic day. The log is
+   now monthly zstd Parquet outside the database.
+2. **Rain time: recorded, not solved.** Open-Meteo's forecast API does not say which model run it served, so the
+   adapter can only use the rain cache's fetch time. That time is later than the run, so the rain's age is understated.
+   Every row now says so (`fetch_stamp_inputs`, and `time_basis` in `input_times`). The fix is an input with its own
+   run time (GFS, next steps item 2).
 3. Switch on with `DIPCAST_ENGINE_SHADOW=1` (repository variable; `site.yml` passes it), Ethan's decision.
 
 ## 7. Next steps, in order
 
-1. Monthly Parquet storage and snapshot de-duplication (section 6, item 1).
-2. Wire real issue-time inputs: observed rain (the radar shadow's accumulations or the EA rain gauges already logged
+1. Wire real issue-time inputs: observed rain (the radar shadow's accumulations or the EA rain gauges already logged
    by `gauge_feed_delay.py`), a weather run with its own run time (GFS, as Galileo's issue-time result used), and EA
    flood-monitoring flow, each with measured delays setting its `max_age_h`.
-3. Add Galileo's issue-time rain model as a registry candidate once it is frozen to a file with a hash (the
+2. Add Galileo's issue-time rain model as a registry candidate once it is frozen to a file with a hash (the
    `shadow_ml_v2` tree format is one option). Its prospective log starts the day it is registered; no back-dating.
-4. Put `monitor.health` and `monitor.drift` in the build's health and the archive's development report.
-5. A separate 15-minute workflow only if step 4 shows inputs that move between builds and a model that uses them.
+3. Add pairing-based scores (`monitor.scores`, own and served apart) to `engine_report.json` beside the archive's.
+4. A separate 15-minute workflow only if the hourly log shows inputs that move between builds and a model that uses
+   them.
+
+## 8. Changes after the review of 16 December
+
+The overnight review passed the 58 tests and asked, with the switch kept off, for monthly storage, exact build and
+input timestamps, and clear reporting of candidate against production fallback rows.
+
+**Monthly storage** (`engine/storage.py`). Rows go to `state/engine-YYYY-MM.parquet` by issue month; inputs go to
+`state/engine-inputs-YYYY-MM.parquet`, each distinct set once a month, keyed by the snapshot's hash without its issue
+time. Replay rebuilds a snapshot from its kept inputs and the row's issue time and checks it hashes to the row's
+`snapshot_sha`. Files are rewritten whole on each write (atomic replace), and a past month is never touched again.
+`site.yml` uploads `engine-*.parquet` and `engine_report.json` with the rest of the state once they exist. The
+archive reads the files from its watermark (`storage.read_since`), whole issue times only. A test caught a unit error
+here before it shipped: Parquet hands back microsecond times, so the watermark now converts explicitly to
+milliseconds.
+
+Sizes, measured:
+
+| Run | Rows | Log files | Per year |
+|---|---|---|---|
+| Synthetic day, 120 places x 5 leads, every 15 min | 87,600 | 7.9 MB (rows 5.1, inputs 2.7) | about 2.9 GB, so 15 minutes for every line is not recommended |
+| Replay of 15 December's 17 real builds, 695 lines, scratch copy, schedule applied | 26,410 | 1.9 MB (rows 1.1, inputs 0.75) | about 0.7 GB |
+
+The real day had 17 builds, so this is close to what the shadow would write now. With the self-paced chain (about 48
+builds a day) and hourly gating, expect roughly twice that, about 1.4 GB a year, in monthly files of about 120 MB.
+
+**Exact build and input times.** Every row now carries `ran_at` (when the engine ran), `build_id` (the Actions run and
+attempt, or "local"), `commit`, `production_issued_at` (the production row's own issue time), `input_times` (for each
+input, minutes from its valid_at and from its available_at to the issue, and whether the time is exact or only a fetch
+stamp) and `fetch_stamp_inputs`. The build adapter now issues at the engine's own run time, after production's rows
+are logged, rather than at each production row's time. Each input's own times still decide what it may be used for.
+
+**Candidate against fallback rows.** Every row has `row_kind`: `own` (the model's own forecast), `fallback`
+(production's figure served in its place) or `none`. The archive's development report now gives, for the engine,
+`records_by_model` (records per model by input state), `by_model` (scores of what would have been served) and
+`by_model_own` (scores of the model's own forecasts only). A candidate is judged on `by_model_own`. Each build writes
+`state/engine_report.json`: per model, rows by kind and the fallback reasons, every input's age at issue with its time
+basis, input health alarms and forecast drift, over the last 7 days. It reads no outcome.
+
+On the replay of 15 December: production 6,950 own rows; climatology 1,390 own; `rain48` 6,950 fallback ("rain_48h
+inconsistent": no rain cache in the cloud container); `issue_rain` 11,120 fallback (observed rain and weather run
+not wired yet). 26,410 of 26,410 rows replayed exactly.
+
+Tests: `tests/test_engine.py` 32, with `tests/test_verification_archive.py` 63 in all.
 
 ## Files
 
-`src/dipcast/engine/` (inputs, features, models, schedule, engine, replay, monitor, build), `data/research/engine/
+`src/dipcast/engine/` (inputs, features, models, schedule, engine, storage, replay, monitor, build), `data/research/engine/
 models.v1.json`, `tests/test_engine.py`, `scripts/engine/synthetic_day.py`, `docs/engine/synthetic_day_summary.json`.
 Changed: `verification_archive.py` (engine source, model-by-model pairing, `by_model` in the report),
 `forecasts.v1.json` (register entry), `seals.v1.json` (four seals added), `config.py` and `site.yml` (the switch, off),

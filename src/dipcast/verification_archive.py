@@ -516,10 +516,10 @@ SOURCES = (
                                        "direction", "model_sha", "version"), ("issued_at",), from_published_lake_range),
     Source("shadow_ml_v2_live", ("issued_at", "issue_day", "bw_id", "p_model", "p_production", "used",
                                  "fallback_reason", "model_sha256", "version"), ("issued_at",), from_ml_v2),
-    Source("shadow_engine_v1", ("issued_at", "issue_day", "lat", "lon", "water_type", "target_day", "lead", "model",
-                                "model_version", "model_sha", "p", "q10", "q90", "p_production", "used",
-                                "fallback_reason"), ("issued_at",), from_engine),
 )
+# Sources kept as files rather than state tables: (watermark name, reader, convert). The engine's log is monthly Parquet
+# (engine/storage.py); its reader takes the watermark and the row budget and returns (rows, last issue copied in ms).
+FILE_SOURCES = (("shadow_engine_v1", "engine", from_engine),)
 
 
 def archive_tables(now, state_db: Path | None = None, archive_db: Path | None = None, seals: list[Seal] | None = None,
@@ -566,6 +566,20 @@ def archive_tables(now, state_db: Path | None = None, archive_db: Path | None = 
             except Exception as e:  # noqa: BLE001 - one source failing leaves the others
                 log.warning("verification archive: %s not copied: %s", s.table, e)
                 out[s.table] = f"error: {e}"
+        for name, _, convert in FILE_SOURCES:
+            try:
+                from dipcast.engine import storage
+                df, upto = storage.read_since(marks.get(name, -1), per_run,
+                                              Path(state_db).parent if state_db else None)
+                if upto is None:
+                    out[name] = 0
+                    continue
+                n = insert(con, "archive_v1", finish(convert(df), seals, now))
+                con.execute("INSERT OR REPLACE INTO watermarks VALUES (?, ?)", [name, int(upto)]).fetchall()
+                out[name] = n
+            except Exception as e:  # noqa: BLE001
+                log.warning("verification archive: %s not copied: %s", name, e)
+                out[name] = f"error: {e}"
     finally:
         con.close()
     return out
@@ -826,8 +840,11 @@ def report(now, archive_db: Path | None = None, seals: list[Seal] | None = None,
                            "FROM archive_v1 GROUP BY ALL")
         obs = read(con, """SELECT a.record_id, a.forecast, a.location_id, a.water_type, epoch_ms(a.issued_at) AS issued_at,
                                   a.valid_day, a.lead_days, a.prediction, a.interval_low, a.interval_high,
-                                  a.baseline_prediction, a.seal_id, a.model_version, o.observation
+                                  a.baseline_prediction, a.seal_id, a.model_version, a.inputs, o.observation
                            FROM archive_v1 a JOIN observed_v1 o USING (record_id)""", times=["issued_at"])
+        split = [f for f, m in meta.items() if m.get("split_by") == "model_version"]
+        kinds = read(con, f"SELECT forecast, model_version, inputs, count(*) AS n FROM archive_v1 WHERE forecast IN "
+                          f"({', '.join('?' * len(split))}) GROUP BY ALL", split) if split else pd.DataFrame()
     finally:
         con.close()
     out = {"generated_at": pd.Timestamp(now).tz_convert("UTC").isoformat(), "kind": "development report, not a test",
@@ -849,6 +866,11 @@ def report(now, archive_db: Path | None = None, seals: list[Seal] | None = None,
             bad = c["inputs"].isin(["missing", "partial", "fallback"])
             entry["missing_input_share"] = round(float(c.loc[bad, "n"].sum() / c["n"].sum()), 4)
             entry["evidence_status"] = {k: int(v) for k, v in c.groupby("evidence_status")["n"].sum().items()}
+            if m.get("split_by") == "model_version" and len(kinds):
+                # Records per model by input state: "complete" is the model's own forecast, "fallback" production's.
+                k = kinds[kinds["forecast"] == f]
+                entry["records_by_model"] = {str(mv): {str(i): int(n) for i, n in zip(x["inputs"], x["n"], strict=True)}
+                                             for mv, x in k.groupby("model_version")}
         g = obs[obs["forecast"] == f] if len(obs) else obs
         if len(g) and m["kind"] != "index":
             th = m.get("threshold")
@@ -861,7 +883,11 @@ def report(now, archive_db: Path | None = None, seals: list[Seal] | None = None,
             entry["by_location"] = {str(k): scores(x, m["kind"], th) for k, x in g.groupby("location_id")}
             entry["by_issue_week"] = {str(k): scores(x, m["kind"], th) for k, x in g.groupby("week")}
             if m.get("split_by") == "model_version":   # competing models in one forecast: never pooled
+                # Served: what the engine would have issued, production's figure on fallback records included.
+                # Own: only the records where the model made its own forecast (inputs "complete").
                 entry["by_model"] = {str(k): scores(x, m["kind"], th) for k, x in g.groupby("model_version")}
+                own = g[g["inputs"] == "complete"]
+                entry["by_model_own"] = {str(k): scores(x, m["kind"], th) for k, x in own.groupby("model_version")}
         out["forecasts"][f] = entry
     if spill_delays is not None:
         out["spill_feed_delay"] = spill_delays

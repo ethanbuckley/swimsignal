@@ -1,13 +1,19 @@
 """The build adapter: one build's own E. coli forecast rows, read back from the state database, as engine snapshots;
 and run_build(), the single call build_site.py makes.
 
+The engine's issue time is the clock when it runs, after production has logged this build's rows; each input says
+when it was held, so nothing logged later than that can enter.
+
 Inputs this adapter fills, all from what the build already holds (no request of its own):
 
-  production_p  forecast_points.p_ecoli for the line; valid_at and available_at = the row's issued_at
-  rain_48h      forecast_points.rain_48h; valid_at = the issue time of the Open-Meteo forecast in the rain cache for
-                the spot's own cell (production's figure is over the overflows' cells, so this is the nearest stamp
-                the build keeps); available_at = the row's issued_at. No cache file: valid_at unknown, so the
-                check calls the input inconsistent and the models that need it fall back
+  production_p  forecast_points.p_ecoli for the line; valid_at and available_at = the row's own issued_at, which is
+                also logged on every engine row as production_issued_at
+  rain_48h      forecast_points.rain_48h; valid_at = the time the rain cache fetched the spot's cell from Open-Meteo,
+                time_basis "fetch_stamp": Open-Meteo's forecast API does not say which model run it served, so the
+                rain is at least this old and its age is understated (every row lists it in fetch_stamp_inputs).
+                Production's figure is over the overflows' cells, so the spot's cell is the nearest stamp the build
+                keeps. available_at = the row's issued_at. No cache file: valid_at unknown, so the check calls the
+                input inconsistent and the models that need it fall back
   base_rate     the base rate by water type of the E. coli model the row is stamped with (as the archive's
                 baseline); none for an unknown stamp
 
@@ -70,7 +76,9 @@ def rain_issue_time(lat: float, lon: float, cache: Path | None = None) -> pd.Tim
         return None
 
 
-def snapshots(df: pd.DataFrame, base_rates: dict | None = None, rain_times=rain_issue_time) -> list[Snapshot]:
+def snapshots(df: pd.DataFrame, base_rates: dict | None = None, rain_times=rain_issue_time,
+              issued_at=None) -> list[Snapshot]:
+    """One snapshot per line. issued_at: the engine's issue time (default: each row's own issued_at)."""
     from dipcast import verification_archive as va
     if df.empty:
         return []
@@ -85,6 +93,7 @@ def snapshots(df: pd.DataFrame, base_rates: dict | None = None, rain_times=rain_
     out = []
     for i, r in df.iterrows():
         t = pd.Timestamp(r["issued_at"])
+        when = t if issued_at is None else pd.Timestamp(issued_at).tz_convert("UTC")
         vals = {}
         if pd.notna(r["p_ecoli"]):
             vals["production_p"] = Value("production_p", float(r["p_ecoli"]), t, t, "forecast_points.p_ecoli")
@@ -92,12 +101,13 @@ def snapshots(df: pd.DataFrame, base_rates: dict | None = None, rain_times=rain_
             key = (round(float(r["lat"]), 3), round(float(r["lon"]), 3))
             if key not in cells:
                 cells[key] = rain_times(float(r["lat"]), float(r["lon"]))
-            vals["rain_48h"] = Value("rain_48h", float(r["rain_48h"]), cells[key], t, "forecast_points.rain_48h")
+            vals["rain_48h"] = Value("rain_48h", float(r["rain_48h"]), cells[key], t, "forecast_points.rain_48h",
+                                     "fetch_stamp")
         stamp = re.search(r"ecoli=([0-9a-f]{8})", str(r.get("version") or ""))
         rate = (base_rates.get(stamp.group(1), {}) if stamp else {}).get(r["mode"])
         if rate is not None:
             vals["base_rate"] = Value("base_rate", float(rate), t, t, f"E. coli model {stamp.group(1)} base rate")
-        out.append(Snapshot(t, str(locs.at[i]), float(r["lat"]), float(r["lon"]), str(r["mode"]),
+        out.append(Snapshot(when, str(locs.at[i]), float(r["lat"]), float(r["lon"]), str(r["mode"]),
                             pd.Timestamp(r["target_day"]).date().isoformat(), int(r["lead"]), vals))
     return out
 
@@ -111,9 +121,11 @@ def run_build(now) -> dict:
         reg = models.load()
         # The build's `generated` is set before its forecasts are logged, so the rows are read up to the clock.
         clock = max(pd.Timestamp(now).tz_convert("UTC"), pd.Timestamp.now(tz="UTC"))
-        snaps = snapshots(read_rows(clock))
-        rows, sn, summary = engine.issue(snaps, reg, engine.last_issues(now=clock))
+        snaps = snapshots(read_rows(clock), issued_at=clock)
+        rows, sn, summary = engine.issue(snaps, reg, engine.last_issues(now=clock), ran_at=clock)
         summary["written"] = engine.write(rows, sn)
+        from dipcast.engine import monitor
+        summary["report"] = monitor.write_report(clock, reg)
         return {"on": True, **summary}
     except Exception as e:  # noqa: BLE001 - a shadow must never fail the build
         log.warning("engine shadow failed: %s", e)

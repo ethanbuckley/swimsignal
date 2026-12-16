@@ -41,14 +41,36 @@
   "rain_fcst_day stale; rain_obs_24h inconsistent": 35
  },
  "issue_seconds": {
-  "median": 0.692,
-  "max": 2.105,
-  "sum": 79.364
+  "median": 0.7195,
+  "max": 1.065,
+  "sum": 70.92399999999999
  },
- "db_bytes_end_of_day": 40906752,
- "parquet_zstd_bytes": {
-  "shadow_engine_v1": 5107173,
-  "shadow_engine_inputs_v1": 2623357
+ "log_files_end_of_day": {
+  "engine-2026-12.parquet": 5143190,
+  "engine-inputs-2026-12.parquet": 2736468
+ },
+ "log_bytes_end_of_day": 7879658,
+ "rows_by_kind": {
+  "climatology": {
+   "fallback": 0,
+   "none": 0,
+   "own": 1200
+  },
+  "issue_rain": {
+   "fallback": 11765,
+   "none": 20,
+   "own": 45815
+  },
+  "production": {
+   "fallback": 0,
+   "none": 600,
+   "own": 13800
+  },
+  "rain48": {
+   "fallback": 0,
+   "none": 0,
+   "own": 14400
+  }
  },
  "replay_check_on_sample": {
   "rows": 2000,

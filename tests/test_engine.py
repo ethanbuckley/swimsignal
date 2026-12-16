@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 from dipcast import verification_archive as va
-from dipcast.engine import build, engine, features, models, monitor, replay, schedule
+from dipcast.engine import build, engine, features, models, monitor, replay, schedule, storage
 from dipcast.engine.inputs import SPECS, Snapshot, Value, as_of, check
 from dipcast.forecast_log import POINT_COLUMNS, append_rows
 from dipcast.forecast_log import _conn as state_conn
@@ -175,7 +175,7 @@ def test_runner_time_arithmetic():
 
 # ------------------------------------------------------------------ the log, scheduling from it, and replay
 def test_write_is_idempotent_and_drives_the_schedule(tmp_path):
-    db = tmp_path / "state.duckdb"
+    db = tmp_path
     rows, snaps, _ = engine.issue([snap(), snap(lead=1)])
     assert engine.write(rows, snaps, db) == 8
     assert engine.write(rows, snaps, db) == 0
@@ -191,7 +191,7 @@ def test_write_is_idempotent_and_drives_the_schedule(tmp_path):
 
 
 def test_replay_gives_the_logged_result_and_catches_a_changed_model(tmp_path):
-    db = tmp_path / "state.duckdb"
+    db = tmp_path
     stale = Value("rain_obs_24h", 4.0, T - H(5), T - H(4))
     rows, snaps, _ = engine.issue([snap(), snap(T + H(1), rain_obs_24h=stale)])
     engine.write(rows, snaps, db)
@@ -218,13 +218,10 @@ def test_backfill_uses_only_what_was_held_and_goes_to_its_own_table(tmp_path):
     rows, _ = replay.backfill([T], places, s)
     ir = rows[rows["model"] == "issue_rain"]
     assert len(ir) == 2 and (ir["used"] == "production").all() and ir["fallback_reason"].str.contains("missing").all()
-    db = tmp_path / "state.duckdb"
-    assert replay.write_backfill(rows, db) == len(rows)
-    con = duckdb.connect(str(db))
-    assert con.execute(f"SELECT count(*) FROM {replay.REPLAY_TABLE}").fetchall()[0][0] == len(rows)
-    assert not con.execute(f"SELECT count(*) FROM information_schema.tables WHERE table_name = '{engine.TABLE}'"
-                           ).fetchall()[0][0]
-    con.close()
+    assert replay.write_backfill(rows, tmp_path / "backfill.parquet") == len(rows)
+    with pytest.raises(ValueError):
+        replay.write_backfill(rows, tmp_path / "engine-2026-12.parquet")
+    assert storage.months(tmp_path) == []          # nothing reached the shadow log
 
 
 # ------------------------------------------------------------------ the verification archive
@@ -232,7 +229,7 @@ def test_the_archive_copies_each_model_as_its_own_record_and_seals_mirror(tmp_pa
     state, arch = tmp_path / "state.duckdb", tmp_path / "arch.duckdb"
     issue = pd.Timestamp("2026-12-16T07:00:00Z")
     rows, snaps, _ = engine.issue([snap(issue), snap(issue, lead=1)])
-    engine.write(rows, snaps, state)
+    engine.write(rows, snaps, tmp_path)
     seals = va.load_seals()
     assert va.archive_tables(issue + H(1), state, arch, seals)["shadow_engine_v1"] == 8
     con = duckdb.connect(str(arch))
@@ -279,8 +276,8 @@ def test_the_archive_pairs_and_reports_model_by_model(tmp_path):
     t1, t2 = pd.Timestamp("2026-12-16T06:00:00Z"), pd.Timestamp("2026-12-16T08:00:00Z")
     a, sa, _ = engine.issue([snap(t1)])
     b, sb, _ = engine.issue([snap(t2, production_p=Value("production_p", 0.3, t2, t2))])
-    engine.write(a, sa, state)
-    engine.write(b, sb, state)
+    engine.write(a, sa, tmp_path)
+    engine.write(b, sb, tmp_path)
     seals = va.load_seals()
     va.archive_tables(t2 + H(4), state, arch, seals)
     samples = pd.DataFrame({"bw_id": [RIVER_BW], "sample_time": [pd.Timestamp("2026-12-16T10:30:00Z")],
@@ -393,3 +390,83 @@ def test_the_build_call_is_off_by_default_and_never_raises(monkeypatch):
     monkeypatch.setattr(build, "enabled", lambda: True)
     monkeypatch.setattr(build, "read_rows", lambda now: (_ for _ in ()).throw(RuntimeError("boom")))
     assert build.run_build(T) == {"on": True, "error": "boom"}
+
+
+# ------------------------------------------------------------------ review follow-ups (16 Dec): storage, times, row kinds
+def test_each_row_says_its_kind_build_and_times(monkeypatch):
+    monkeypatch.setenv("GITHUB_RUN_ID", "123")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "2")
+    monkeypatch.setenv("GITHUB_SHA", "abcdef1234567890")
+    stale = Value("rain_obs_24h", 4.0, T - H(5), T - H(4))
+    approx = Value("rain_48h", 8.0, T - H(1), T - H(0.5), "cache", "fetch_stamp")
+    rows, _, _ = engine.issue([snap(rain_obs_24h=stale, rain_48h=approx)], ran_at=T + H(0.01))
+    r = _by_model(rows)
+    assert r["issue_rain"]["row_kind"] == "fallback" and r["rain48"]["row_kind"] == "own"
+    assert r["production"]["row_kind"] == "own"
+    assert (rows["build_id"] == "123.2").all() and (rows["commit"] == "abcdef123456").all()
+    assert (rows["ran_at"] == T + H(0.01)).all() and (rows["production_issued_at"] == T - H(0.2)).all()
+    times = json.loads(r["rain48"]["input_times"])
+    assert times["rain_obs_24h"] == [300.0, 240.0, "exact"] and times["rain_48h"][2] == "fetch_stamp"
+    assert (rows["fetch_stamp_inputs"] == "rain_48h").all()
+    none = _by_model(engine.issue([snap(production_p=None, rain_obs_24h=None)])[0])
+    assert none["issue_rain"]["row_kind"] == "none" and none["production"]["row_kind"] == "none"
+
+
+def test_monthly_files_split_at_the_month_and_keep_each_input_set_once(tmp_path):
+    t1, t2, t3 = (pd.Timestamp("2026-12-31T22:00:00Z"), pd.Timestamp("2026-12-31T23:00:00Z"),
+                  pd.Timestamp("2027-01-01T00:30:00Z"))
+    same = snap(t1)
+    rows, sn, _ = engine.issue([same, dataclasses.replace(same, issued_at=t2), dataclasses.replace(same, issued_at=t3)])
+    assert engine.write(rows, sn, tmp_path) == 12
+    assert storage.months(tmp_path) == ["2026-12", "2027-01"]
+    dec = pd.read_parquet(tmp_path / "engine-inputs-2026-12.parquet")
+    assert len(dec) == 1                     # two issues, one set of inputs
+    assert len(pd.read_parquet(tmp_path / "engine-inputs-2027-01.parquet")) == 1
+    import pyarrow.parquet as pq
+    assert pq.ParquetFile(tmp_path / "engine-2026-12.parquet").metadata.row_group(0).column(0).compression == "ZSTD"
+    logged, stored = replay.read_log(tmp_path)
+    assert replay.verify(logged, stored)["same"] == 12
+    got, upto = storage.read_since(-1, 4, tmp_path)   # whole issue times only: 4 rows an issue
+    assert len(got) == 4 and upto == t1.value // 10**6
+    assert len(storage.read_since(-1, 5, tmp_path)[0]) == 8   # the fifth row starts the second issue: all of it
+
+
+def test_the_report_keeps_candidate_and_fallback_rows_apart(tmp_path):
+    stale = Value("rain_obs_24h", 4.0, T - H(5), T - H(4))
+    rows, sn, _ = engine.issue([snap(), snap(T + H(2), rain_obs_24h=stale)])
+    engine.write(rows, sn, tmp_path)
+    s = monitor.summary(storage.read(tmp_path))
+    assert s["issue_rain@0.1"] == {"rows": 2, "own": 1, "fallback": 1, "none": 0, "own_share": 0.5,
+                                   "fallback_reasons": {"rain_obs_24h stale": 1}}
+    assert s["_input_age_min"]["rain_obs_24h"]["time_basis"] == ["exact"]
+    out = monitor.write_report(T + H(3), models.load(), tmp_path, tmp_path / "engine_report.json")
+    rep = json.loads((tmp_path / "engine_report.json").read_text())
+    assert out["rows"] == 8 and rep["models"]["issue_rain@0.1"]["fallback"] == 1
+
+
+def test_the_archive_report_scores_own_forecasts_apart_from_fallbacks(tmp_path):
+    state, arch = tmp_path / "state.duckdb", tmp_path / "arch.duckdb"
+    stale = Value("rain_obs_24h", 4.0, T - H(5), T - H(4))
+    t1, t2 = pd.Timestamp("2026-12-16T06:00:00Z"), pd.Timestamp("2026-12-17T06:00:00Z")
+    rows, sn, _ = engine.issue([snap(t1), snap(t2, rain_obs_24h=Value("rain_obs_24h", 4.0, t2 - H(5), t2 - H(4)))])
+    engine.write(rows, sn, tmp_path)
+    seals = va.load_seals()
+    va.archive_tables(t2 + H(1), state, arch, seals)
+    samples = pd.DataFrame({"bw_id": [RIVER_BW, RIVER_BW], "sample_time": [t1 + H(4), t2 + H(4)], "ecoli": [100.0, 2000.0]})
+    va.join_observations(t2 + H(5), arch, tmp_path / "sealed.duckdb", seals, samples)
+    e = va.report(t2 + H(5), arch, seals, tmp_path / "r.json")["forecasts"]["ecoli_gt900_engine"]
+    ir = next(k for k in e["by_model"] if k.startswith("issue_rain@"))
+    assert e["by_model"][ir]["n"] == 2 and e["by_model_own"][ir]["n"] == 1
+    assert e["records_by_model"][ir] == {"complete": 1, "fallback": 1}
+    assert stale  # the same staleness rule as the engine test above
+
+
+def test_the_build_adapter_issues_at_the_clock_and_marks_the_rain_stamp(tmp_path):
+    db = tmp_path / "state.duckdb"
+    _points(db, T - H(0.1))
+    snaps = build.snapshots(build.read_rows(T, db), base_rates={"abcdef12": {"river": 0.18}},
+                            rain_times=lambda la, lo: T - H(0.5), issued_at=T)
+    assert {s.issued_at for s in snaps} == {T}
+    assert snaps[0].values["rain_48h"].time_basis == "fetch_stamp"
+    rows, _, _ = engine.issue(snaps, ran_at=T)
+    assert (rows["production_issued_at"] == T - H(0.1)).all() and (rows["fetch_stamp_inputs"] == "rain_48h").all()
