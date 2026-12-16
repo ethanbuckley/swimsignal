@@ -7,7 +7,8 @@ draw a river's width by its size. Ireland's main rivers, the land and the lakes 
 
 Writes four files to OUT_DIR:
   rivers_hi.geojsonl  every link: i (the link's number, for a future per-link layer such as flow or spill water),
-                      u (km of river upstream, one decimal), n (the watercourse name, where it has one)
+                      u (km of river upstream, one decimal), n (the watercourse name, where it has one),
+                      lk (1 for a line through a lake)
   rivers_lo.geojsonl  links of 3 km upstream or more, merged into lines by name and size band (u = 3, 10, 40 or
                       150), for zooms 0 to 9
   land.geojsonl, lakes.geojsonl   Natural Earth, clipped to the box
@@ -59,16 +60,18 @@ def line(props, geom):
 
 groups = {}
 with open(OUT / "rivers_hi.geojsonl", "w") as f:
-    for i, (geom, u, name) in enumerate(zip(links.geometry, links["up_km"], links["watercourse_name"])):
+    for i, (geom, u, name, form) in enumerate(zip(links.geometry, links["up_km"], links["watercourse_name"], links["form"])):
         if geom is None or geom.is_empty:
             continue
         props = {"i": i, "u": round(float(u), 1)}
         if isinstance(name, str) and name:
             props["n"] = name
+        if form == "lake":
+            props["lk"] = 1      # a line through a lake: the map hides it where it draws the lake itself
         f.write(line(props, geom))
         b = band(u)
         if b:
-            groups.setdefault((props.get("n", ""), b), []).append(geom)
+            groups.setdefault((props.get("n", ""), b, props.get("lk", 0)), []).append(geom)
     # Ireland: Natural Earth's rivers inside the island's box, drawn as large rivers (no link number)
     ie = gpd.read_file(IN / "ne_10m_rivers_europe.geojson").cx[-10.7:-5.4, 51.3:55.5]
     for geom, name in zip(ie.geometry, ie.get("name", [None] * len(ie))):
@@ -76,15 +79,15 @@ with open(OUT / "rivers_hi.geojsonl", "w") as f:
         if isinstance(name, str) and name:
             props["n"] = name
         f.write(line(props, geom))
-        groups.setdefault((props.get("n", ""), 150), []).append(geom)
+        groups.setdefault((props.get("n", ""), 150, 0), []).append(geom)
 
 with open(OUT / "rivers_lo.geojsonl", "w") as f:
-    for (name, b), geoms in groups.items():
+    for (name, b, lk), geoms in groups.items():
         merged = linemerge([g for g in geoms if g.geom_type == "LineString"] +
                            [p for g in geoms if g.geom_type == "MultiLineString" for p in g.geoms])
         parts = merged.geoms if merged.geom_type == "MultiLineString" else [merged]
         for part in parts:
-            f.write(line({"u": b, **({"n": name} if name else {})}, part))
+            f.write(line({"u": b, **({"n": name} if name else {}), **({"lk": 1} if lk else {})}, part))
 
 for out, names in (("land.geojsonl", ["ne_10m_land.geojson"]), ("lakes.geojsonl", ["ne_10m_lakes.geojson", "ne_10m_lakes_europe.geojson"])):
     with open(OUT / out, "w") as f:

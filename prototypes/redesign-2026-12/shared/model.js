@@ -49,8 +49,10 @@
   const ISSUED = new Date(D.issued_at.replace(' ', 'T'));
   let NOW = new Date(ISSUED.getTime() + 55 * 60 * 1000);
   const setNow = d => { NOW = d; };
-  // ?stale shows the page as a reader would see it 31 hours after the issue, when the build has not run since.
-  if (/[?&]stale\b/.test(location.search)) NOW = new Date(ISSUED.getTime() + 31 * 3600 * 1000);
+  // ?stale shows the page as a reader would see it 31 hours after the issue, when the build has not run since;
+  // ?stale=N shows it N hours after.
+  { const m = location.search.match(/[?&]stale(?:=(\d+(?:\.\d+)?))?(?:&|$)/);
+    if (m) NOW = new Date(ISSUED.getTime() + (m[1] ? +m[1] : 31) * 3600 * 1000); }
   // The gauge readings were fetched after the issue. Drop any reading later than "now" (readings are UTC),
   // so a page never shows a river level from after the moment it claims to be.
   if (window.SS_LEVELS) for (const g of Object.values(window.SS_LEVELS)) {
@@ -59,14 +61,21 @@
   const iso = d => d.toISOString().slice(0, 10);
   const dateOf = s => new Date(s + 'T12:00:00Z');
   const TODAY = iso(ISSUED);
+  // The reader's own date. Day words ("today", "tomorrow") count from it, not from the issue, so an old forecast
+  // never calls a past day "today".
+  const REAL_TODAY = iso(NOW);
+  // Live overflow status is too old to use after six hours (DESIGN.md: a feed not updated within six hours).
+  const LIVE_AT = new Date(String(D.overflows_at || D.issued_at).replace(' ', 'T').replace(/(\.\d+)?\+00:00$/, 'Z').replace(/([^Z])$/, '$1Z'));
+  const liveAgeHours = () => (NOW - LIVE_AT) / 36e5;
+  const liveFresh = () => liveAgeHours() <= 6;
 
   function dayWord(s, cap) {
-    const t = Math.round((dateOf(s) - dateOf(TODAY)) / 864e5);
-    const w = t === 0 ? 'today' : t === 1 ? 'tomorrow' : 'on ' + F.wd.format(dateOf(s));
+    const t = Math.round((dateOf(s) - dateOf(REAL_TODAY)) / 864e5);
+    const w = t === 0 ? 'today' : t === 1 ? 'tomorrow' : t === -1 ? 'yesterday' : 'on ' + F.wd.format(dateOf(s));
     return cap ? w[0].toUpperCase() + w.slice(1) : w;
   }
   function dayShort(s) {
-    const t = Math.round((dateOf(s) - dateOf(TODAY)) / 864e5);
+    const t = Math.round((dateOf(s) - dateOf(REAL_TODAY)) / 864e5);
     return t === 0 ? 'Today' : F.wds.format(dateOf(s));
   }
   function ago(when, now = NOW) {
@@ -177,6 +186,8 @@
     return c;
   }
   const dates = (places.find(p => p.days && p.days.length === 5) || {}).days.map(d => d.date);
+  // The first forecast day that is not already over: 0 for a fresh forecast, later for an old one.
+  const firstDay = Math.max(0, dates.findIndex(d => d >= REAL_TODAY));
   const discharging = D.overflows.filter(o => o[2] === 1).length;
   const noReading = D.overflows.filter(o => o[2] === 3).length;
 
@@ -202,8 +213,9 @@
     const p = byId[id], was = lastSeen(id);
     if (!p || !was) return null;
     const now = level(p, 0);
-    const when = Math.round((dateOf(TODAY) - dateOf(was.date)) / 864e5) === 1 ? 'yesterday' : F.wd.format(dateOf(was.date));
-    if (was.level === now) return { same: true, text: `No change since ${when}: still ${levelWord(now).toLowerCase().replace('no monitored', 'no monitored')}`, was: was.level, now };
+    const ago1 = Math.round((dateOf(REAL_TODAY) - dateOf(was.date)) / 864e5) === 1;
+    const since = ago1 ? 'yesterday' : F.wd.format(dateOf(was.date)), when = ago1 ? 'yesterday' : 'on ' + since;
+    if (was.level === now) return { same: true, text: `No change since ${since}: still ${levelWord(now).toLowerCase().replace('no monitored', 'no monitored')}`, was: was.level, now };
     if (!isForecast(now) || !isForecast(was.level)) return { same: false, up: null, text: `${levelWord(now)}; ${when} it read ${levelWord(was.level).toLowerCase()}`, was: was.level, now };
     const up = ORDER[now] > ORDER[was.level];
     return { same: false, up, text: `${up ? 'Up' : 'Down'} from ${levelWord(was.level).toLowerCase()} ${when}`, was: was.level, now };
@@ -213,7 +225,7 @@
 
   window.SS = {
     D, places, byId, ORDER, LEVELS, NO_OVERFLOWS, KEY, ACTION, OTHER_RISKS, FOUND_NONE, NO_FORECAST, CAVEAT, ECOLI_OFF,
-    LIVE_NONE, WEIGHT_SAID, PLAIN_ACTION, ISSUED, TODAY, get NOW() { return NOW; }, setNow, iso, dateOf, dayWord, dayShort, ago, clock,
+    LIVE_NONE, WEIGHT_SAID, PLAIN_ACTION, ISSUED, TODAY, REAL_TODAY, LIVE_AT, liveAgeHours, liveFresh, firstDay, get NOW() { return NOW; }, setNow, iso, dateOf, dayWord, dayShort, ago, clock,
     issuedLine, staleHours, isStale, level, isForecast, levelWord, levelShort, headline, action, why, liveLine, clearsLine,
     ratingWord, kindWord, sourceWord, waterTemp, inSeason, rankOf, distanceKm, miles, plainName, counts, dates,
     discharging, noReading, saved, setSaved, toggleSaved, lastSeen, changeSince, demoSaved, F,

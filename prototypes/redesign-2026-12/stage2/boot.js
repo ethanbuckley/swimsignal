@@ -35,7 +35,14 @@
         const pad = panelPad();
         map.flyTo({ center: [p.lon, p.lat], zoom, padding: { top: pad.top, bottom: pad.bottom, left: 0, right: 0 }, duration: App.reduced ? 0 : 1600, essential: true });
       };
+      S.focusArea = name => {
+        const ps = SS.places.filter(p => p.area === name); if (!ps.length) return;
+        const lons = ps.map(p => p.lon), lats = ps.map(p => p.lat);
+        map.fitBounds([[Math.min(...lons) - 0.05, Math.min(...lats) - 0.04], [Math.max(...lons) + 0.05, Math.max(...lats) + 0.04]],
+          { padding: panelPad(), maxZoom: 11, duration: App.reduced ? 0 : 1200 });
+      };
       if (S.place) map.once('load', () => S.focusPlace(S.place));
+      else if (S.route === 'area') map.once('load', () => S.focusArea(S.area));
       // Places in view, for the panel's list (AllTrails: the map and the list are one result).
       const inView = () => {
         const b = map.getBounds();
@@ -49,10 +56,13 @@
       map.on('mousemove', 'places', e => {
         const f = e.features[0]; map.getCanvas().style.cursor = 'pointer';
         const p = SS.byId[f.properties.id], l = SS.level(p, S.day);
-        tip.hidden = false; tip.style.left = (e.point.x + 14) + 'px'; tip.style.top = (e.point.y + 14) + 'px';
-        tip.innerHTML = `<b>${esc(p.name)}</b><span class="${window.SSC.lvClass(l)}">${esc(SS.levelWord(l))}</span> ${esc(SS.dayWord(SS.dates[S.day]))}`;
+        tip.hidden = false; const cw = map.getContainer().clientWidth, ch = map.getContainer().clientHeight;
+        tip.style.left = (e.point.x + 254 > cw ? e.point.x - 254 : e.point.x + 14) + 'px'; tip.style.top = (e.point.y + 230 > ch ? Math.max(8, e.point.y - 230) : e.point.y + 14) + 'px';
+        const key = p.id + '|' + S.day; if (tip.dataset.k === key) return; tip.dataset.k = key;
+        const hi = l === 'high' || l === 'very high';
+        tip.innerHTML = `${p.photo ? `<span class="tph${hi ? ' grey' : ''}"><img src="../../../guides/photos/${esc(p.photo.file)}" alt=""></span>` : ''}<b>${esc(p.name)}</b><span class="${window.SSC.lvClass(l)}">${esc(SS.levelWord(l))}</span> ${esc(SS.dayWord(SS.dates[S.day]))}${p.photo ? `<small>Photo: ${esc(p.photo.credit)}, ${esc(p.photo.licence_name)}</small>` : ''}`;
       });
-      map.on('mouseleave', 'places', () => { map.getCanvas().style.cursor = ''; tip.hidden = true; });
+      map.on('mouseleave', 'places', () => { map.getCanvas().style.cursor = ''; tip.hidden = true; tip.dataset.k = ''; });
       map.on('click', 'places', e => { tip.hidden = true; location.hash = '#/place/' + e.features[0].properties.id; });
       map.on('error', e => { if (e && e.sourceId === 'osm') console.warn('basemap tiles failed'); });
       App.renderView(true);

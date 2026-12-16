@@ -1,7 +1,7 @@
 /* SwimSignal stage 2 prototype: the map.
  *
  * MapLibre GL JS drawing vector tiles from two PMTiles files served as static files:
- *   tiles/uk-osm.pmtiles        the OpenStreetMap basemap (Protomaps build, ODbL), optional;
+ *   tiles/uk-osm.pmtiles        the OpenStreetMap basemap (Protomaps build, ODbL), optional; 320 MB to zoom 12;
  *   tiles/river-basemap.pmtiles every river in Great Britain (OS Open Rivers, OGL) with land and lakes
  *                               (Natural Earth), built by tools/make_rivers.py and tippecanoe, 25.7 MB.
  * If the OpenStreetMap file is missing the map falls back to the river basemap alone. If WebGL or MapLibre
@@ -78,9 +78,11 @@
       L.push({ id: 'rb-lakes', type: 'fill', source: 'rb', 'source-layer': 'lakes', paint: { 'fill-color': c.water } });
     }
     // The rivers: the subject of the map. OS Open Rivers in Great Britain, Natural Earth in Ireland.
-    if (c.glow) L.push({ id: 'river-glow', type: 'line', source: 'rb', 'source-layer': 'rivers', layout: { 'line-cap': 'round', 'line-join': 'round' },
+    // With the street map underneath, lines through lakes are hidden from zoom 9, where the lake itself is drawn.
+    const notInLake = withOsm ? { filter: ['any', ['!=', ['get', 'lk'], 1], ['<', ['zoom'], 9]] } : {};
+    if (c.glow) L.push({ id: 'river-glow', type: 'line', source: 'rb', 'source-layer': 'rivers', ...notInLake, layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': c.glow, 'line-opacity': 0.22, 'line-blur': 3, 'line-width': riverWidth(3.2) } });
-    L.push({ id: 'rivers', type: 'line', source: 'rb', 'source-layer': 'rivers', layout: { 'line-cap': 'round', 'line-join': 'round' },
+    L.push({ id: 'rivers', type: 'line', source: 'rb', 'source-layer': 'rivers', ...notInLake, layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': c.river, 'line-width': riverWidth(1),
         'line-opacity': ['interpolate', ['linear'], ['zoom'], 5, ['step', ['get', 'u'], 0.45, 40, 0.8, 150, 0.95], 11, ['step', ['get', 'u'], 0.6, 3, 0.85, 10, 1]] } });
     L.push({ id: 'river-names', type: 'symbol', source: 'rb', 'source-layer': 'rivers', minzoom: 8.5,
@@ -100,7 +102,7 @@
       rb: { type: 'vector', url: 'pmtiles://tiles/river-basemap.pmtiles',
         attribution: 'Rivers: contains OS data &copy; Crown copyright and database right 2026 (OS Open Rivers). Land and lakes: Natural Earth.' },
     };
-    if (withOsm) sources.osm = { type: 'vector', url: 'pmtiles://tiles/uk-osm.pmtiles',
+    if (withOsm) sources.osm = { type: 'vector', url: `pmtiles://${OSM_FILE}`,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (Protomaps build)' };
     return { version: 8, glyphs: 'glyphs/{fontstack}/{range}.pbf', sources, layers: L };
   }
@@ -157,13 +159,24 @@
     };
     add('of-dis', make(16, 16, x => tri(x, true)));
     add('of-stop', make(16, 16, x => tri(x, false)));
+    // A forecast chance of spilling, not an observation: a dashed outline in ink, never the filled red of a live spill.
+    add('of-fc', make(16, 16, x => {
+      x.beginPath(); x.moveTo(2, 3); x.lineTo(14, 3); x.lineTo(8, 13.5); x.closePath();
+      x.lineJoin = 'round'; x.lineWidth = 2.6; x.strokeStyle = c.overflowLine; x.stroke();
+      x.setLineDash([2.2, 1.8]); x.lineWidth = 1.6; x.strokeStyle = c.town; x.stroke();
+    }));
     add('of-none', make(12, 12, x => { x.strokeStyle = c.nofc; x.lineWidth = 1.4; x.beginPath(); x.moveTo(3, 3); x.lineTo(9, 9); x.moveTo(9, 3); x.lineTo(3, 9); x.stroke(); }));
     void mid;
   }
 
+  // Placement order: a place under official advice first, then saved places, then the higher level. Lower keys are placed first.
+  const placeKey = d => ['-', 0, ['+', ['get', 'r' + d], ['*', 10, ['get', 'sv']], ['*', 20, ['get', 'off']]]];
+  // Labels: the name from zoom 9, the level word under it from zoom 11.
+  const placeText = (map, d) => ['step', ['zoom'], '', 9, ['get', 'name'], 11,
+    ['format', ['get', 'name'], {}, '\n', {}, ['get', 'w' + d], { 'text-font': ['literal', [`${map.__font}-700`]] }]];
   function placesGeoJSON() {
     return { type: 'FeatureCollection', features: SS.places.map(p => {
-      const props = { id: p.id, name: p.name, off: p.official && p.official.restricts ? 1 : 0 };
+      const props = { id: p.id, name: p.name, off: p.official && p.official.restricts ? 1 : 0, sv: SS.saved().includes(p.id) ? 1 : 0 };
       for (let d = 0; d < 5; d++) {
         const l = SS.level(p, d);
         props['k' + d] = keyOf(l); props['w' + d] = SS.levelShort(l);
@@ -184,18 +197,21 @@
    * on other days, and the key says so), 'none'. add() runs after every style load, so the theme can change.
    */
   const REG = [];
+  // Live status is drawn as live only on the issue's own day, while it is today and the poll is under six hours old.
+  const liveDay = d => d === 0 && SS.firstDay === 0 && SS.liveFresh();
   const register = def => REG.push(def);
 
   register({ id: 'overflows', group: 'observed', time: 'live', label: 'Overflows: live status', on: true,
     add(map) {
       map.addSource('overflows', { type: 'geojson', data: overflowsGeoJSON() });
       map.addLayer({ id: 'overflows', type: 'symbol', source: 'overflows', minzoom: 6,
-        filter: ['any', ['==', ['get', 's'], 1], ['>=', ['zoom'], 9]],
+        // Discharging ones from zoom 6; stopped and no-reading ones only from zoom 11, where they no longer crowd the places.
+        filter: ['any', ['==', ['get', 's'], 1], ['>=', ['zoom'], 11]],
         layout: { 'icon-image': ['get', 'icon'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 6, 0.55, 10, 0.9, 14, 1.1],
           'icon-allow-overlap': true, 'symbol-sort-key': ['-', 0, ['get', 's']] },
         paint: { 'icon-opacity': 1 } });
     },
-    update(map, t) { map.setPaintProperty('overflows', 'icon-opacity', t.day === 0 ? 1 : 0.18); },
+    update(map, t) { map.setPaintProperty('overflows', 'icon-opacity', liveDay(t.day) ? 1 : 0.18); },
   });
   register({ id: 'upstream', group: 'forecast', time: 'day', label: 'The open place\'s overflows', on: true,
     add(map) {
@@ -221,8 +237,9 @@
       const cons = p ? (SS.D.contributors[p.id] || []) : [];
       map.getSource('upstream').setData({ type: 'FeatureCollection', features: cons.filter(o => o.lat).map(o => {
         const chance = o.p ? o.p[t.day] : null;
-        const label = t.day === 0 ? (o.st === 1 ? 'Discharging now' : '') : (chance != null ? `${Math.round(chance * 100)}% chance ${SS.dayShort(SS.dates[t.day])}` : '');
-        return { type: 'Feature', properties: { icon: t.day === 0 ? (o.st === 1 ? 'of-dis' : o.st === 2 ? 'of-stop' : o.st === 3 ? 'of-none' : 'of-stop') : (chance >= 0.2 ? 'of-dis' : 'of-stop'), label },
+        const label = liveDay(t.day) ? (o.st === 1 ? 'Discharging now' : '') : t.day === 0 ? '' : (chance != null ? `${Math.round(chance * 100)}% chance ${SS.dayShort(SS.dates[t.day]).replace('Today', 'today')}` : '');
+        const icon = liveDay(t.day) ? (o.st === 1 ? 'of-dis' : o.st === 2 ? 'of-stop' : o.st === 3 ? 'of-none' : 'of-stop') : t.day === 0 ? 'of-none' : 'of-fc';
+        return { type: 'Feature', properties: { icon, label },
           geometry: { type: 'Point', coordinates: [o.lon, o.lat] } };
       }) });
     },
@@ -234,11 +251,14 @@
       map.addLayer({ id: 'official', type: 'symbol', source: 'places', filter: ['==', ['get', 'off'], 1],
         layout: { 'icon-image': 'official', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 10, 1.05] } });
       map.addLayer({ id: 'places', type: 'symbol', source: 'places',
-        layout: { 'icon-image': ['concat', 'pl-', ['get', 'k0']], 'icon-allow-overlap': true, 'icon-ignore-placement': false,
-          'icon-size': ['interpolate', ['linear'], ['zoom'], 4.5, 0.62, 8, 0.85, 11, 1],
-          'symbol-sort-key': ['get', 'r0'],
-          'text-field': ['step', ['zoom'], '', 9, ['format', ['get', 'name'], {}, '\n', {}, ['get', 'w0'], { 'text-font': ['literal', [`${map.__font}-700`]] }]],
-          'text-font': [`${map.__font}-500`], 'text-size': 12, 'text-offset': [0, 1.25], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 11 },
+        // Decluttered: marks do not overlap. Where two would, the higher risk is placed first and stays (a saved place
+        // ranks above all), so hiding can only ever hide an equal or lower level; the key says to zoom in.
+        layout: { 'icon-image': ['concat', 'pl-', ['get', 'k0']], 'icon-allow-overlap': false, 'icon-padding': 0,
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 4.5, 0.58, 8, 0.82, 11, 1],
+          'symbol-sort-key': placeKey(0),
+          'text-field': placeText(map, 0),
+          'text-font': [`${map.__font}-500`], 'text-size': 12, 'text-variable-anchor': ['top', 'bottom', 'right', 'left'], 'text-radial-offset': 1.15,
+          'text-justify': 'auto', 'text-optional': true, 'text-max-width': 10, 'text-padding': 3 },
         paint: { 'text-color': c.town, 'text-halo-color': c.labelHalo, 'text-halo-width': 1.6 } });
       map.addLayer({ id: 'place-selected', type: 'symbol', source: 'places', filter: ['==', ['get', 'id'], ''],
         layout: { 'icon-image': ['concat', 'pl-', ['get', 'k0'], '-big'], 'icon-allow-overlap': true, 'text-allow-overlap': true,
@@ -249,8 +269,8 @@
     update(map, t) {
       const d = t.day;
       map.setLayoutProperty('places', 'icon-image', ['concat', 'pl-', ['get', 'k' + d]]);
-      map.setLayoutProperty('places', 'symbol-sort-key', ['get', 'r' + d]);
-      map.setLayoutProperty('places', 'text-field', ['step', ['zoom'], '', 9, ['format', ['get', 'name'], {}, '\n', {}, ['get', 'w' + d], { 'text-font': ['literal', [`${map.__font}-700`]] }]]);
+      map.setLayoutProperty('places', 'symbol-sort-key', placeKey(d));
+      map.setLayoutProperty('places', 'text-field', placeText(map, d));
       map.setLayoutProperty('place-selected', 'icon-image', ['concat', 'pl-', ['get', 'k' + d], '-big']);
       map.setLayoutProperty('place-selected', 'text-field', ['format', ['get', 'name'], {}, '\n', {}, ['get', 'w' + d], { 'text-font': ['literal', [`${map.__font}-700`]] }]);
       map.setFilter('places', ['!=', ['get', 'id'], t.place || '']);
@@ -273,11 +293,14 @@
     try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
   }
 
+  // ?osm=z12 or ?osm=z14 picks a cut-out of a given depth (tiles/uk-osm-z12.pmtiles, ...) for comparison;
+  // otherwise tiles/uk-osm.pmtiles, whatever depth was fetched.
+  const OSM_FILE = (m => m ? `tiles/uk-osm-${m[1]}.pmtiles` : 'tiles/uk-osm.pmtiles')(location.search.match(/[?&]osm=(z\d+)/));
   async function create(el, opts) {
     if (!window.maplibregl || !webglOK() || /[?&]nomap\b/.test(location.search)) throw new Error('This browser cannot draw the map (no WebGL).');
     const protocol = new pmtiles.Protocol();
     maplibregl.addProtocol('pmtiles', protocol.tile);
-    const withOsm = !/[?&]noosm\b/.test(location.search) && await hasFile('tiles/uk-osm.pmtiles');
+    const withOsm = !/[?&]noosm\b/.test(location.search) && await hasFile(OSM_FILE);
     const state = { theme: opts.theme || 'light', font: opts.font || 'figtree', withOsm, t: { day: 0, place: null } };
     const map = new maplibregl.Map({ container: el, style: buildStyle(state.theme, state.font, withOsm),
       bounds: opts.bounds || [[-8.2, 49.9], [1.9, 58.8]], fitBoundsOptions: { padding: opts.padding || 20 },
@@ -303,6 +326,8 @@
         map.setStyle(buildStyle(theme, state.font, withOsm), { diff: false });
       },
       setFont(font) { state.font = font; map.__font = font; map.setStyle(buildStyle(state.theme, font, withOsm), { diff: false }); },
+      // Saving a place changes its placement order on the map.
+      refreshPlaces() { const src = map.getSource('places'); if (src) src.setData(placesGeoJSON()); },
       get state() { return state; },
       layers: REG,
     };

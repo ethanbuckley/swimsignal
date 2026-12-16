@@ -12,16 +12,92 @@ open http://localhost:8811/prototypes/redesign-2026-12/stage2/
 
 `python3 -m http.server` will not do: PMTiles reads parts of a file (HTTP Range), which that server ignores.
 
-The OpenStreetMap basemap is not committed (1.4 GB). Fetch it once, or the map falls back to its own river map:
+The OpenStreetMap basemap is not committed (320 MB to zoom 12, the default since stage 3; 1.4 GB to zoom 14).
+Fetch it once, or the map falls back to its own river map:
 
 ```sh
 go install github.com/protomaps/go-pmtiles@latest              # or a release binary
-sh prototypes/redesign-2026-12/tools/fetch_basemap.sh 14        # writes stage2/tiles/uk-osm.pmtiles
+sh prototypes/redesign-2026-12/tools/fetch_basemap.sh           # zoom 12, writes stage2/tiles/uk-osm.pmtiles
+sh prototypes/redesign-2026-12/tools/fetch_basemap.sh 14        # the 1.4 GB file, for comparison
 ```
 
 Switches for review: `?theme=dark`, `?type=figtree|instrument|archivo`, `?day=0..4`, `?stale` (the page 31 hours
-after the issue), `?noosm` (river map only), `?nomap` (the map failing), `?near=54.0,-1.9`.
-`type.html` compares the three typefaces.
+after the issue) or `?stale=N` (N hours after), `?osm=z12|z14` (reads `tiles/uk-osm-z12.pmtiles` or
+`tiles/uk-osm-z14.pmtiles`), `?noosm` (river map only), `?nomap` (the map failing), `?near=54.0,-1.9`.
+`type.html` compares the three typefaces. To see the first-time setup again, clear the site's local storage.
+
+## Stage 3 (16 December 2026)
+
+Ethan approved stage 3 on 16 December: keep Figtree and the combined direction, trial the 320 MB map first, and
+refine the look, the forecast hierarchy, the photographs, the map's clutter and the first visit. He also asked
+for the stale-forecast fault to be fixed. Screenshots: `../screenshots/stage3/`.
+
+| Ask | What changed | Against docs/DESIGN.md |
+|---|---|---|
+| Stale forecasts must not look fresh | "Now" comes from the real clock, not the issue. Days before today show as "Past" and cannot be picked. The live wording, the blue live dot and "Now" appear only when the overflow poll is under 6 hours old. Otherwise: a red clock on the issue line, "Today: forecast only, live status too old", "Last overflow poll 21:56, 31 h ago: too old to use". A river-level reading over a day old shows no figure and says when it was read. The browser title names the real today. | Already decided: the 6-hour feed rule (`drawnStatus`), "Forecast only", "too old to use" and the day-old reading rule (`outingFresh`). Applied here. |
+| Make the risk the focal point | The answer is the page's one card: its top edge in the level colour, a 54 px mark, the risk word at 42 px (38 on a phone), a thicker four-step scale, then the action. A label at its top right says where the level comes from: "Live status and forecast", "Forecast", "Forecast, less certain", "Forecast only" or "Issued 31 h ago". | The one card: already decided ("One white surface per page"). The 42 px risk word: new, beyond the decided six sizes (the headline level was 30). Reason: Ethan asked for the risk to be unmistakable. |
+| Type and spacing | The six decided sizes (13, 15, 17, 20, 30, 36). Section headings in ink at 17 px, not 13 px grey. Titles at 30 px, weight 750; the date on the home page at 36 (30 on a phone). About 38 px between sections. | Already decided (fifth round: six sizes; 32 to 40 px between sections). Stage 2 had drifted to 21, 28 and 34. Page titles are 30 rather than the decided 36 on a wide screen, because the panel is 432 px wide. |
+| Stronger brand | The site's own drawn fells (`icons/fells-wide.webp`, 26 KB, no licence needed) behind the day on the home page, with "Sewage pollution risk where you swim" above the date in teal. A heavier wordmark. | Already decided: the picture of the fells has been the motif since 2 October 2026. The river line stays off the pages, as decided then. |
+| Better photographs (B) | A place opens with its photograph across the panel (196 px; 210 px on a phone), credited on the picture and in full at the foot of the page. It loses its colour while the risk is high or very high. Places without one show the drawn fells. Area pages open the same way. Discovery cards are larger (232 px, 5:4) with the credit on each picture, which stage 2 lacked. The map's hover card shows the photograph. | New: a photograph at the top of a place page. The live site's opening is the drawn fells. The greyscale rule comes from prototype B. |
+| A cleaner map | Place marks no longer overlap: when two collide, the map keeps official advice first, then saved places, then the worse level. Names appear from zoom 9 and level words from zoom 11. Overflows that are not discharging appear from zoom 11. River lines no longer cross lakes once the basemap is drawn. An area page fits the map to the area. | New. |
+| A more expressive timeline | Each day has a column. For one place it fills to the day's score in the level colour. For all places it stacks the level counts. One sentence above says how the week moves ("Very high risk today, high risk tomorrow, moderate risk on Thursday, then high risk again from Friday."). The phone place page uses the same strip. | New. The five days as the signature: Ethan's stage 2 choice. |
+| Better first visit | The example "Your places" are gone. A first visit asks "Where do you swim?" and offers "Near me", "Search by name" or an area. An area lists its places with Save buttons, and on a wide screen the map moves to it. Saved places then lead the page. Saving stays on the device, with no account. | New. Saving on the device: already decided. |
+
+Also fixed: past days in the timeline had too little contrast; keyboard focus now moves to the new page's heading
+after a link (it was left on the page body); "On Saturday, Saturday 19 December" now reads "Saturday 19 December".
+Discovery photographs now load only when they are about to be seen.
+
+### The 320 MB map trial
+
+Both files are cut from the same Protomaps build (30 August 2024): `uk-osm-z12.pmtiles` is 319,774,714 bytes,
+`uk-osm-z14.pmtiles` 1,391,459,780 bytes. A middle file to zoom 13 is 684 MB. Side-by-side pictures are in
+`../screenshots/stage3/map-trial/` (Burnsall at zooms 12 to 15, Waterhead, Llanberis).
+
+- **Up to zoom 12** the two maps are the same.
+- **At zoom 13** the 320 MB map has fewer footpaths.
+- **At zooms 14 and 15** it has no buildings, most footpaths and lane names are gone, and lines are drawn from
+  coarser data, so they look smoother. Water, woods, main roads, towns and villages stay. The river lines and the
+  marks come from SwimSignal's own files, so they are the same on both.
+- **Bytes per visit are about the same**: a session that opens a place and zooms in to 15 read 49 tiles (2.4 MB)
+  from the 320 MB file and 58 tiles (2.3 MB) from the 1.4 GB file. The bigger file costs storage, not traffic.
+- **Speed**: settled in 1.8 to 2.7 s (320 MB) and 1.9 to 3.3 s (1.4 GB) on a software GPU. No clear difference.
+- **Range requests on the live host**: swimsignal.co.uk is on GitHub Pages (its deploy job runs; the Cloudflare
+  one is skipped). A test from the Mac's browser on 16 December: it answers byte ranges with 206 and
+  `accept-ranges: bytes`, through Fastly, cached for 10 minutes: about 110 to 120 ms uncached and 10 to 17 ms
+  cached for a 1 KB range of a photo. Not tested: a 320 MB file there; that needs a test deploy.
+- **GitHub Pages limits** (read 16 December): 1 GB per published site, a soft limit of 100 GB of traffic a month,
+  and no sites mainly for commercial transactions or SaaS. The live site's last build artifact is 82 MB, so the
+  320 MB file fits (about 400 MB in all) and the 1.4 GB file does not. At 2.5 to 3 MB per exploring visit, 100 GB
+  is roughly 35,000 to 40,000 such visits a month; most visits read far fewer tiles. Each Pages build also
+  uploads the whole site, so a 320 MB file adds that upload to every build (the site builds every 30 minutes)
+  unless the map is deployed separately.
+
+**Recommendation**: use the 320 MB file now. It fits GitHub Pages at no cost, and nothing a swimmer needs is lost
+up to zoom 13. If footpaths to the water matter at street level, the 684 MB file to zoom 13 still fits under
+1 GB. Cloudflare R2 stays the route for the 1.4 GB file, and it is not enabled, as asked.
+
+### Testing in stage 3
+
+- **axe-core 4.14.1**, same rules as stage 2, on 19 views: the 14 from stage 2 plus the older forecast on a
+  desktop place page, the first-time setup on a phone and on a desktop after saving, the 8-hour-old forecast on
+  a phone, and the dark area page. No violations.
+- **WebKit**: WebKitGTK 2.52.6 (the engine family Safari uses) through its WebDriver, at 1440 and 447 px wide (the
+  narrowest its window goes). Home, place, older forecast and area pages render as in Chromium, with the vector
+  map, PMTiles range reads, Figtree and the timeline, and no script errors.
+- **Firefox**: not tested. Ubuntu ships it only as a snap here, and Playwright's own Firefox download is not
+  allowed in this environment.
+- **Keyboard**: the tab order on a place page runs the two skip links, the wordmark, search, the breadcrumbs, Save, Share, then the rest of the page.
+  Arrow keys on the timeline change the day. In the first-time setup, Enter on an area lists its places and
+  keeps focus on the area; Save keeps focus on the same button after the list redraws.
+- **Screen-reader tree** (Playwright's accessibility snapshot, not a screen reader): the answer is a region named
+  by its level ("Moderate risk from sewage spills"); each day is a radio named with its date and level; the
+  setup's Save buttons are named with the place ("Save Bassenthwaite Lake").
+- **Slow connection** (9 Mbit/s, 80 ms latency, phone CPU slowed 4 times): see the performance table.
+
+**Needs physical devices** (not possible here): Safari on an iPhone and an iPad (WebKitGTK is close but not the
+same browser), VoiceOver on iOS and macOS, TalkBack on Android with Chrome, Firefox on desktop and Android,
+touch gestures on the map (pinch, two-finger pan), the map's GPU memory with the 320 MB file on an older phone,
+outdoor glare on the light theme, and "Near me" with a real location prompt.
 
 ## What it is
 
@@ -131,8 +207,8 @@ Prices read on 16 December 2026 from each provider's documentation.
   - It needs a Cloudflare account and a public bucket. The `r2.dev` address is meant for development; a custom
     domain (for example `tiles.swimsignal.co.uk`) needs the domain's DNS on Cloudflare. Both are steps only Ethan
     can take.
-- **Fallback**: at zoom 12 the extract is 320 MB, which GitHub Pages could hold with the rest of the site. Streets
-  would blur past zoom 12 (MapLibre overzooms), but towns, roads, woods and water stay.
+- **Fallback, now the default**: at zoom 12 the extract is 320 MB, which GitHub Pages can hold with the rest of the
+  site. See "The 320 MB map trial" under stage 3 for the comparison and the recommendation.
 
 ### Upkeep
 
@@ -210,7 +286,7 @@ server. Scripts are not committed; the method is below so it can be repeated.
   river names 4.4:1 to 5.6:1. The ochre, teal and grey marks are 2.4:1 to 3.3:1 against pale land by themselves,
   so every mark has a white ring and a faint dark hairline round it, and the label beside it gives the level.
 - **Reduced motion**: map flights jump instead of fly; playing the timeline steps more slowly.
-- **Not tested**: screen readers by hand, Safari and Firefox, real phones, 200% zoom.
+- **Not tested in stage 2**: screen readers by hand, Safari and Firefox, real phones, 200% zoom. See stage 3.
 
 ### Performance
 
@@ -229,6 +305,19 @@ MapLibre 1.04 MB (269 KB gzipped), the frozen data file 1.02 MB (186 KB gzipped)
 reads, river tiles 84 KB in 5 reads, one label sheet 73 KB, the font 25 KB. Production would want 400 px photo
 thumbnails (about 20 KB each); with those and compression the same view would be about 1.6 MB, most of it
 thumbnails that could wait until they are scrolled into view. A day change redraws every layer in under 0.4 s on a software GPU.
+
+Stage 3, same method, with the 320 MB map file:
+
+| View | First paint | Panel ready | Map tiles loaded | Day change, map settled | Transferred |
+|---|---|---|---|---|---|
+| Desktop home, no throttling | 60 ms | 0.32 s | 0.90 s | 0.35 s | 2.8 MB |
+| Desktop place, no throttling | 60 ms | 0.31 s | 1.1 s | 0.39 to 0.47 s (after the flight) | 5.6 MB |
+| Phone home, CPU slowed 4 times | 128 ms | 0.67 s | 1.0 s | 0.39 s | 2.8 MB |
+| Desktop home, 9 Mbit/s and 80 ms latency | 0.43 s | 2.4 s | 3.5 s | 0.37 s | 2.8 MB |
+| Phone home, 9 Mbit/s, 80 ms, CPU slowed 4 times | 0.46 s | 2.5 s | 3.7 s | 0.40 s | 2.8 MB |
+
+The home page dropped from 5.2 MB to 2.8 MB because discovery photographs now wait until they are near the
+screen. Before that change, on the slow connection the desktop panel took 3.5 s.
 
 ## Known gaps
 
