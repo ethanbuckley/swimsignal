@@ -61,6 +61,27 @@ analysis. Lead 0 is therefore not a fair comparison and is reported only.
   (December to February, March to May, June to August, September to November); daily rain of G and O against
   reanalysis (mean absolute error, bias, correlation) by lead.
 
+## Amendment 1, 16 Dec 2026: the licence-clean refit (added before any score of this file was computed)
+
+Ethan's review also asked to "investigate refitting the production models without commercially restricted
+inputs". The arms above still use a model trained on rain fetched through Open-Meteo's free API. One more arm
+tests a model whose every rain input is GFS from NOAA's open bucket:
+
+- **Training rain:** the GFS short-range chain (hours f001 to f006 of each 00z, 06z, 12z and 18z run), the same
+  construction as the live-period benchmark's past rain, December 2022 to December 2024, bilinear to each 0.1°
+  cell centre.
+- **Refit:** `scripts/train.py`'s held-out recipe unchanged except for the rain: United Utilities, labels from
+  `edm_events.parquet`, train 2023 and 2024, covariates from the previous year's return, `NEG_FRAC` 0.25,
+  `RECENCY` 0.25, the same pooled model and site offsets. No tuning; one fit.
+- **Arm GR:** that model, with the target day and the two before from GFS at lead k (as arm G) and the 7-day,
+  30-day and antecedent index from the GFS chain, so no input passed through Open-Meteo.
+- **Comparison:** GR against O on the plan's rows, leads 1 to 4, raw chance, the same interval and 5% margin.
+  Reported beside the primary, not replacing it. Also GR against G (what the refit adds on GFS inputs).
+- **If GR is no worse than O,** the whole pipeline (training and live) can run on open NOAA data at £0 with no
+  loss on 2025; a shadow log and the 2027 prospective comparison come next, and production stays as it is until
+  Ethan decides. If not, the gap is reported and ERA5 from Copernicus (the public ARCO copy, or the CDS key on the
+  Mac) is the next training-rain candidate.
+
 ## What follows
 
 - **G no worse than O:** with the live-period result, GFS is a usable £0 live input for the current model. Next:
