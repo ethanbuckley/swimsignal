@@ -60,7 +60,7 @@
         tip.style.left = (e.point.x + 254 > cw ? e.point.x - 254 : e.point.x + 14) + 'px'; tip.style.top = (e.point.y + 230 > ch ? Math.max(8, e.point.y - 230) : e.point.y + 14) + 'px';
         const key = p.id + '|' + S.day; if (tip.dataset.k === key) return; tip.dataset.k = key;
         const hi = l === 'high' || l === 'very high';
-        tip.innerHTML = `${p.photo ? `<span class="tph${hi ? ' grey' : ''}"><img src="../../../guides/photos/${esc(p.photo.file)}" alt=""></span>` : ''}<b>${esc(p.name)}</b><span class="${window.SSC.lvClass(l)}">${esc(SS.levelWord(l))}</span> ${esc(SS.dayWord(SS.dates[S.day]))}${p.photo ? `<small>Photo: ${esc(p.photo.credit)}, ${esc(p.photo.licence_name)}</small>` : ''}`;
+        tip.innerHTML = `${p.photo ? `<span class="tph${hi ? ' grey' : ''}"><img src="../../../guides/photos/${esc(p.photo.file)}" alt=""></span>` : ''}<b>${esc(p.name)}</b><span class="${window.SSC.lvClass(l)}">${esc(SS.levelWord(l))}</span> ${esc(SS.dayWord(SS.dates[S.day]))}${(() => { const c = App.liveConflict(p, S.day); return c ? `<span class="tcf">${window.SSC.tri(c.dis ? 'dis' : 'none', 11)} ${esc(App.conflictShort(c))}</span>` : ''; })()}${p.photo ? `<small>Photo: ${esc(p.photo.credit)}, ${esc(p.photo.licence_name)}</small>` : ''}`;
       });
       map.on('mouseleave', 'places', () => { map.getCanvas().style.cursor = ''; tip.hidden = true; tip.dataset.k = ''; });
       map.on('click', 'places', e => { tip.hidden = true; location.hash = '#/place/' + e.features[0].properties.id; });

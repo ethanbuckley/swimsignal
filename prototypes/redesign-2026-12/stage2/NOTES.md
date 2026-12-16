@@ -35,10 +35,10 @@ for the stale-forecast fault to be fixed. Screenshots: `../screenshots/stage3/`.
 | Ask | What changed | Against docs/DESIGN.md |
 |---|---|---|
 | Stale forecasts must not look fresh | "Now" comes from the real clock, not the issue. Days before today show as "Past" and cannot be picked. The live wording, the blue live dot and "Now" appear only when the overflow poll is under 6 hours old. Otherwise: a red clock on the issue line, "Today: forecast only, live status too old", "Last overflow poll 21:56, 31 h ago: too old to use". A river-level reading over a day old shows no figure and says when it was read. The browser title names the real today. | Already decided: the 6-hour feed rule (`drawnStatus`), "Forecast only", "too old to use" and the day-old reading rule (`outingFresh`). Applied here. |
-| Make the risk the focal point | The answer is the page's one card: its top edge in the level colour, a 54 px mark, the risk word at 42 px (38 on a phone), a thicker four-step scale, then the action. A label at its top right says where the level comes from: "Live status and forecast", "Forecast", "Forecast, less certain", "Forecast only" or "Issued 31 h ago". | The one card: already decided ("One white surface per page"). The 42 px risk word: new, beyond the decided six sizes (the headline level was 30). Reason: Ethan asked for the risk to be unmistakable. |
+| Make the risk the focal point | The answer is the page's one card: its top edge in the level colour, a 54 px mark, the risk word at 42 px (38 on a phone), a thicker four-step scale, then the action. A label at its top right says where the level comes from: "Live status and forecast", "Forecast", "Forecast, less certain", "Forecast only" or "Issued 31 h ago". | The one card: already decided ("One white surface per page"). The 42 px risk word: new, beyond the decided six sizes (the headline level was 30). Reason: Ethan asked for the risk to be unmistakable. Approved by Ethan on 16 December. |
 | Type and spacing | The six decided sizes (13, 15, 17, 20, 30, 36). Section headings in ink at 17 px, not 13 px grey. Titles at 30 px, weight 750; the date on the home page at 36 (30 on a phone). About 38 px between sections. | Already decided (fifth round: six sizes; 32 to 40 px between sections). Stage 2 had drifted to 21, 28 and 34. Page titles are 30 rather than the decided 36 on a wide screen, because the panel is 432 px wide. |
 | Stronger brand | The site's own drawn fells (`icons/fells-wide.webp`, 26 KB, no licence needed) behind the day on the home page, with "Sewage pollution risk where you swim" above the date in teal. A heavier wordmark. | Already decided: the picture of the fells has been the motif since 2 October 2026. The river line stays off the pages, as decided then. |
-| Better photographs (B) | A place opens with its photograph across the panel (196 px; 210 px on a phone), credited on the picture and in full at the foot of the page. It loses its colour while the risk is high or very high. Places without one show the drawn fells. Area pages open the same way. Discovery cards are larger (232 px, 5:4) with the credit on each picture, which stage 2 lacked. The map's hover card shows the photograph. | New: a photograph at the top of a place page. The live site's opening is the drawn fells. The greyscale rule comes from prototype B. |
+| Better photographs (B) | A place opens with its photograph across the panel (196 px; 210 px on a phone), credited on the picture and in full at the foot of the page. It loses its colour while the risk is high or very high. Places without one show the drawn fells. Area pages open the same way. Discovery cards are larger (232 px, 5:4) with the credit on each picture, which stage 2 lacked. The map's hover card shows the photograph. | New: a photograph at the top of a place page. The live site's opening is the drawn fells. The greyscale rule comes from prototype B. Approved by Ethan on 16 December. |
 | A cleaner map | Place marks no longer overlap: when two collide, the map keeps official advice first, then saved places, then the worse level. Names appear from zoom 9 and level words from zoom 11. Overflows that are not discharging appear from zoom 11. River lines no longer cross lakes once the basemap is drawn. An area page fits the map to the area. | New. |
 | A more expressive timeline | Each day has a column. For one place it fills to the day's score in the level colour. For all places it stacks the level counts. One sentence above says how the week moves ("Very high risk today, high risk tomorrow, moderate risk on Thursday, then high risk again from Friday."). The phone place page uses the same strip. | New. The five days as the signature: Ethan's stage 2 choice. |
 | Better first visit | The example "Your places" are gone. A first visit asks "Where do you swim?" and offers "Near me", "Search by name" or an area. An area lists its places with Save buttons, and on a wide screen the map moves to it. Saved places then lead the page. Saving stays on the device, with no account. | New. Saving on the device: already decided. |
@@ -46,6 +46,26 @@ for the stale-forecast fault to be fixed. Screenshots: `../screenshots/stage3/`.
 Also fixed: past days in the timeline had too little contrast; keyboard focus now moves to the new page's heading
 after a link (it was left on the page body); "On Saturday, Saturday 19 December" now reads "Saturday 19 December".
 Discovery photographs now load only when they are about to be seen.
+
+### Second round (16 December 2026)
+
+Ethan reviewed the stage 3 screenshots the same night. He approved both departures from DESIGN.md (the 42 px risk
+word and the photograph at the top of a place page), approved an isolated, no-cost, reversible test deployment of
+the 320 MB map that leaves production alone, and asked for four things: show conflicting live readings
+prominently, make the home page more distinctive, test Firefox, mobile, accessibility and performance, and keep
+this PR unmerged.
+
+| Ask | What changed | Against docs/DESIGN.md |
+|---|---|---|
+| Live readings that disagree with the forecast (Windermere: low risk, while 1 overflow upstream is discharging and 1 is not reporting) | When today's forecast is low or moderate and an overflow upstream is discharging, or a monitor upstream is not reporting, the answer card opens with a red-edged box above the level: "Live readings show a spill upstream, polled 21:56". It names each overflow with its distance, how long its water takes to arrive and its weight, and names the monitors that are not reporting. The card's label says "Live readings disagree", and the level reads "Low risk from sewage spills, in the forecast". The same disagreement shows in lists (a red triangle and "1 overflow upstream discharging now"), in the week sentence, in the map's hover card, and on the map as a red triangle on the place's mark (with a key row). The forecast itself is unchanged. In the frozen issue 26 of 142 places show the box: 15 with a spill upstream, 11 with monitors not reporting. | Already decided: live status comes before the level. The box, the badge and the wording: new. |
+| A more distinctive home page | The masthead is the drawn fells at dusk (the same picture recoloured, 18 KB), with the date in white and three figures: places at low risk, places at high or very high risk, and overflows discharging at the last poll. The live figure shows only while the poll is fresh; otherwise "–, live overflow status too old". A favicon from the logo. | The fells: already decided (the motif). The dusk colouring and the figures: new. |
+
+**The test deployment is not done.** GitHub Pages is free only for public repositories, this environment can only
+create private ones, and the production repository's Pages site cannot host a second site without replacing
+production. So it needs a public test repository that Ethan creates. With one, the plan is: a workflow there cuts
+the 320 MB file from the Protomaps build during the build (it is too large to commit), uploads the prototype and
+the file as a Pages site, and the test measures range reads, caching and load times on the real host. Deleting
+the repository removes it.
 
 ### The 320 MB map trial
 
@@ -93,6 +113,27 @@ up to zoom 13. If footpaths to the water matter at street level, the 684 MB file
   by its level ("Moderate risk from sewage spills"); each day is a radio named with its date and level; the
   setup's Save buttons are named with the place ("Save Bassenthwaite Lake").
 - **Slow connection** (9 Mbit/s, 80 ms latency, phone CPU slowed 4 times): see the performance table.
+
+Second round:
+
+- **Firefox 162** (the conda-forge build, driven by geckodriver 0.37.1) on a virtual display with software
+  WebGL, at 1440 px and 500 px wide (its narrowest window): home, Windermere, the older forecast and Yorkshire
+  render as in Chromium, with the vector map, range reads, Figtree, the timeline and the conflict box, and no
+  script errors. Headless Firefox without WebGL showed the map-failed message, with the forecast intact.
+- **WebKitGTK 2.52.6** again on the Windermere page: no errors.
+- **Lighthouse 12, mobile preset** (simulated slow 4G and a CPU 4 times slower), with text files gzipped as GitHub
+  Pages serves them (`tools/serve.py` now does this): performance 74, accessibility 100, best practices 96 on
+  both the home page and a place page. First paint 0.9 s, largest paint 4.2 s, total blocking time 0.5 s, layout
+  shift 0. Most of the blocking time is MapLibre starting (3.1 s of script time at that CPU, on a software GPU).
+  The one best-practice miss was a missing favicon, now added. Without gzip the same run scored 42 (first paint
+  6.6 s), which is why compression matters on the real host.
+- **Reflow at 320 px wide** (WCAG 1.4.10, the same as 400% zoom on a 1280 px screen): nothing wider than the
+  screen on home, two place pages, the older forecast, an area, search and the map.
+- **Windows high-contrast mode** (forced colours, emulated): the timeline columns, scale and level marks keep their
+  colours, controls get edges, and the chosen day and area use the system highlight. Before the fix the timeline
+  columns and the chosen day disappeared.
+- **axe** on 22 views (the 19 above plus Windermere on a desktop and a phone, and the Cumbria area): no
+  violations. It caught one fault on the way: the search page's title had turned white with the new masthead.
 
 **Needs physical devices** (not possible here): Safari on an iPhone and an iPad (WebKitGTK is close but not the
 same browser), VoiceOver on iOS and macOS, TalkBack on Android with Chrome, Firefox on desktop and Android,

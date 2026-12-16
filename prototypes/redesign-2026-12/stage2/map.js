@@ -122,19 +122,32 @@
     const edge = (x, m, r) => { if (!c.edge) return; x.beginPath(); x.arc(m, m, r, 0, 7); x.fillStyle = c.edge; x.fill(); };
     const add = (id, img) => { if (map.hasImage(id)) map.removeImage(id); map.addImage(id, img, { pixelRatio: R }); };
     const S = 26, mid = S / 2;
+    const mark = (x, m, r, l, n) => {
+      edge(x, m, r + 2.5); x.beginPath(); x.arc(m, m, r + 1.6, 0, 7); x.fillStyle = c.ring; x.fill();
+      x.beginPath(); x.arc(m, m, r, 0, 7); x.fillStyle = c.level[l]; x.fill();
+      const bw = r * 0.22, gap = r * 0.12, base = m + r * 0.45, x0 = m - (4 * bw + 3 * gap) / 2;
+      for (let i = 0; i < 4; i++) {
+        const h = r * (0.35 + 0.22 * i);
+        x.fillStyle = i < n ? '#ffffff' : 'rgba(255,255,255,0.32)';
+        x.fillRect(x0 + i * (bw + gap), base - h, bw, h);
+      }
+    };
+    // A live spill upstream of a place forecast at low or moderate risk: the same mark with the filled red triangle of
+    // a discharging overflow at its top right, so the map shows the disagreement rather than hiding it.
+    const badge = (x, cx, cy) => {
+      x.save(); x.translate(cx - 8, cy - 8);
+      x.beginPath(); x.moveTo(2, 3); x.lineTo(14, 3); x.lineTo(8, 13.5); x.closePath();
+      x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = c.ring; x.stroke(); x.fillStyle = c.overflow; x.fill();
+      x.lineWidth = 1; x.strokeStyle = c.overflowLine; x.stroke(); x.restore();
+    };
     for (const [l, n] of Object.entries(BARS)) {
       for (const big of [false, true]) {
         const s = big ? 34 : S, m = s / 2, r = big ? 14 : 10.5;
-        add(`pl-${KEYS[l]}${big ? '-big' : ''}`, make(s, s, x => {
-          edge(x, m, r + 2.5); x.beginPath(); x.arc(m, m, r + 1.6, 0, 7); x.fillStyle = c.ring; x.fill();
-          x.beginPath(); x.arc(m, m, r, 0, 7); x.fillStyle = c.level[l]; x.fill();
-          const bw = r * 0.22, gap = r * 0.12, base = m + r * 0.45, x0 = m - (4 * bw + 3 * gap) / 2;
-          for (let i = 0; i < 4; i++) {
-            const h = r * (0.35 + 0.22 * i);
-            x.fillStyle = i < n ? '#ffffff' : 'rgba(255,255,255,0.32)';
-            x.fillRect(x0 + i * (bw + gap), base - h, bw, h);
-          }
-        }));
+        add(`pl-${KEYS[l]}${big ? '-big' : ''}`, make(s, s, x => mark(x, m, r, l, n)));
+        if (l === 'low' || l === 'moderate') {
+          const s2 = s + 14, m2 = s2 / 2;
+          add(`pl-${KEYS[l]}-cf${big ? '-big' : ''}`, make(s2, s2, x => { mark(x, m2, r, l, n); badge(x, m2 + r * 0.8, m2 - r * 0.85); }));
+        }
       }
     }
     for (const big of [false, true]) {
@@ -170,13 +183,17 @@
   }
 
   // Placement order: a place under official advice first, then saved places, then the higher level. Lower keys are placed first.
+  // The mark for day d; on a live day a place with a spill upstream against a low or moderate forecast gets the badge.
+  const placeIcon = (d, sfx) => liveDay(d) ? ['concat', 'pl-', ['get', 'k' + d], ['case', ['==', ['get', 'cf'], 1], '-cf', ''], sfx] : ['concat', 'pl-', ['get', 'k' + d], sfx];
   const placeKey = d => ['-', 0, ['+', ['get', 'r' + d], ['*', 10, ['get', 'sv']], ['*', 20, ['get', 'off']]]];
   // Labels: the name from zoom 9, the level word under it from zoom 11.
   const placeText = (map, d) => ['step', ['zoom'], '', 9, ['get', 'name'], 11,
     ['format', ['get', 'name'], {}, '\n', {}, ['get', 'w' + d], { 'text-font': ['literal', [`${map.__font}-700`]] }]];
   function placesGeoJSON() {
     return { type: 'FeatureCollection', features: SS.places.map(p => {
-      const props = { id: p.id, name: p.name, off: p.official && p.official.restricts ? 1 : 0, sv: SS.saved().includes(p.id) ? 1 : 0 };
+      const l0 = SS.level(p, 0);
+      const cf = (l0 === 'low' || l0 === 'moderate') && p.now && p.now.discharging > 0 ? 1 : 0;
+      const props = { id: p.id, name: p.name, off: p.official && p.official.restricts ? 1 : 0, sv: SS.saved().includes(p.id) ? 1 : 0, cf };
       for (let d = 0; d < 5; d++) {
         const l = SS.level(p, d);
         props['k' + d] = keyOf(l); props['w' + d] = SS.levelShort(l);
@@ -253,7 +270,7 @@
       map.addLayer({ id: 'places', type: 'symbol', source: 'places',
         // Decluttered: marks do not overlap. Where two would, the higher risk is placed first and stays (a saved place
         // ranks above all), so hiding can only ever hide an equal or lower level; the key says to zoom in.
-        layout: { 'icon-image': ['concat', 'pl-', ['get', 'k0']], 'icon-allow-overlap': false, 'icon-padding': 0,
+        layout: { 'icon-image': placeIcon(0, ''), 'icon-allow-overlap': false, 'icon-padding': 0,
           'icon-size': ['interpolate', ['linear'], ['zoom'], 4.5, 0.58, 8, 0.82, 11, 1],
           'symbol-sort-key': placeKey(0),
           'text-field': placeText(map, 0),
@@ -261,17 +278,17 @@
           'text-justify': 'auto', 'text-optional': true, 'text-max-width': 10, 'text-padding': 3 },
         paint: { 'text-color': c.town, 'text-halo-color': c.labelHalo, 'text-halo-width': 1.6 } });
       map.addLayer({ id: 'place-selected', type: 'symbol', source: 'places', filter: ['==', ['get', 'id'], ''],
-        layout: { 'icon-image': ['concat', 'pl-', ['get', 'k0'], '-big'], 'icon-allow-overlap': true, 'text-allow-overlap': true,
+        layout: { 'icon-image': placeIcon(0, '-big'), 'icon-allow-overlap': true, 'text-allow-overlap': true,
           'text-field': ['format', ['get', 'name'], {}, '\n', {}, ['get', 'w0'], { 'text-font': ['literal', [`${map.__font}-700`]] }],
           'text-font': [`${map.__font}-700`], 'text-size': 13, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-max-width': 12 },
         paint: { 'text-color': c.town, 'text-halo-color': c.labelHalo, 'text-halo-width': 2 } });
     },
     update(map, t) {
       const d = t.day;
-      map.setLayoutProperty('places', 'icon-image', ['concat', 'pl-', ['get', 'k' + d]]);
+      map.setLayoutProperty('places', 'icon-image', placeIcon(d, ''));
       map.setLayoutProperty('places', 'symbol-sort-key', placeKey(d));
       map.setLayoutProperty('places', 'text-field', placeText(map, d));
-      map.setLayoutProperty('place-selected', 'icon-image', ['concat', 'pl-', ['get', 'k' + d], '-big']);
+      map.setLayoutProperty('place-selected', 'icon-image', placeIcon(d, '-big'));
       map.setLayoutProperty('place-selected', 'text-field', ['format', ['get', 'name'], {}, '\n', {}, ['get', 'w' + d], { 'text-font': ['literal', [`${map.__font}-700`]] }]);
       map.setFilter('places', ['!=', ['get', 'id'], t.place || '']);
       map.setFilter('place-selected', ['==', ['get', 'id'], t.place || '']);
