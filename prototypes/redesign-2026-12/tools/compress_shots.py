@@ -2,7 +2,8 @@
 comparison sheets of the three prototypes in screenshots/compare/. Run from the repository root:
     python3 prototypes/redesign-2026-12/tools/compress_shots.py
 """
-import glob, os
+import glob
+import os
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'screenshots')

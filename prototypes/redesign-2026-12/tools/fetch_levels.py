@@ -1,7 +1,10 @@
 """River levels at the nearest Environment Agency gauge on the same river, for the prototypes' hydrographs.
     python3 tools/fetch_levels.py shared/levels.js
 Reads the EA flood-monitoring API (Open Government Licence v3.0). Prototype only."""
-import json, math, sys, urllib.request
+import json
+import math
+import sys
+import urllib.request
 
 B = 'https://environment.data.gov.uk/flood-monitoring'
 PLACES = {'wharfe-burnsall': (54.047, -1.953, 'Wharfe'), 'lune-crook-o-lune': (54.0699, -2.7457, 'Lune'),
