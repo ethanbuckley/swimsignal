@@ -28,6 +28,7 @@
       "conditions": "/v1/places/thames-henley/conditions",
       "forecast": "/v1/places/thames-henley/forecast",
       "forecasts/issued": "/v1/places/thames-henley/forecasts/issued",
+      "performance": "/v1/places/thames-henley/performance",
       "river-level": "/v1/places/thames-henley/river-level",
       "overflows": "/v1/places/thames-henley/overflows"
     }

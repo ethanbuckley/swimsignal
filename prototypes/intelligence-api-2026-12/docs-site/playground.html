@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SwimSignal Intelligence API: playground (prototype)</title>
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="playground.css">
+</head>
+<body>
+<header class="top">
+  <p class="kicker">Prototype. Runs on your own machine only. Not a public service.</p>
+  <h1>API playground</h1>
+  <p class="lede">Pick a place and a key. The page asks the local API, draws what comes back, and shows the request
+    that would fetch the same answer from your own code.</p>
+  <nav class="toc" aria-label="Contents">
+    <a href="index.html">Documentation</a>
+    <a href="#forecast">Forecast</a>
+    <a href="#now">Conditions now</a>
+    <a href="#accuracy">Past accuracy</a>
+    <a href="#issued">Issued history</a>
+    <a href="#requests">Requests</a>
+  </nav>
+</header>
+
+<main>
+<section class="controls" aria-label="Choose a place and a key">
+  <form id="search" class="row">
+    <label>Find a place <input id="q" type="search" placeholder="A place, river or town, e.g. Marlow" autocomplete="off"></label>
+    <button type="submit">Search</button>
+    <button type="button" id="all">Show all</button>
+  </form>
+  <div class="row">
+    <label>Place <select id="place"></select></label>
+    <label>Key
+      <select id="key">
+        <option value="research">Free research key (non-commercial use)</option>
+        <option value="commercial">Organisation key (commercial profile)</option>
+        <option value="">No key</option>
+      </select>
+    </label>
+  </div>
+  <p class="live" id="status">Loading places…</p>
+</section>
+
+<section id="forecast">
+  <h2>Forecast</h2>
+  <p class="note">The pollution score is an exposure index from 0 to 100, not a probability. The grey bar is the
+    lowest to highest score across the rain ensemble's members: how much the rain forecast alone moves it. It is not a
+    calibrated interval.</p>
+  <div id="forecast-body"></div>
+</section>
+
+<section id="now">
+  <h2>Conditions now</h2>
+  <div id="now-body"></div>
+</section>
+
+<section id="accuracy">
+  <h2>Past accuracy</h2>
+  <p class="note">How the published spill forecast did at this place's upstream overflows, scored after the event
+    under the Accuracy page's rules. Brier score: the mean squared gap between the chance given and what happened;
+    lower is better. The lighter bar scores each overflow's long-run spill rate instead, so a forecast with skill sits
+    below it.</p>
+  <div id="accuracy-body"></div>
+</section>
+
+<section id="issued">
+  <h2>Issued history</h2>
+  <p class="note">Each issue as it was published, never rewritten. Scores by day ahead.</p>
+  <div id="issued-body"></div>
+</section>
+
+<section id="requests">
+  <h2>Requests</h2>
+  <p class="note">The calls this page made, newest first. Copy one into a terminal or your code. The demo keys are
+    made up and open nothing outside this prototype.</p>
+  <div class="row">
+    <label>Show as
+      <select id="lang">
+        <option value="curl">curl</option>
+        <option value="js">JavaScript (fetch)</option>
+        <option value="py">Python (standard library)</option>
+      </select>
+    </label>
+  </div>
+  <div id="request-log"></div>
+</section>
+
+<section id="credits">
+  <h2>Credits to show</h2>
+  <p class="note">Every answer lists the credit lines for its sources in <code>meta.attribution</code>. A product
+    built on these answers must show them.</p>
+  <div id="credits-body"></div>
+</section>
+</main>
+
+<footer class="foot">
+  <p>A forecast, not a water test. SwimSignal estimates sewage pollution risk; it never says water is safe or clean.</p>
+</footer>
+<script src="playground.js"></script>
+</body>
+</html>

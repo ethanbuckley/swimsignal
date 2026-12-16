@@ -173,6 +173,26 @@ SCHEMAS = {
         "sources": SOURCES}),
     "IssuedHistory": obj({"place_id": {"type": "string"}, "total": {"type": "integer"}, "kept_since": TIME,
                           "issues": {"type": "array", "items": part("Issue", nullable=False)}}),
+    "SpillCounts": obj({k: INT for k in ("overflows", "scored_overflows", "overflow_days", "spill_days",
+                                         "forecasts", "hits", "misses", "false_alarms")}
+                       | {"explanation": {"type": "string"}, "sources": SOURCES}),
+    "LeadScores": obj({"rows": {"type": "array", "items": obj({
+                           "lead": {"type": "integer"}, "n": {"type": "integer"}, "spill_share": {"type": "number"},
+                           "brier": {"type": "number"}, "climatology_brier": {"type": "number"}})},
+                       "explanation": {"type": "string"}, "sources": SOURCES}),
+    "ServiceScores": obj({"first_scored_day": STR, "last_scored_day": STR, "n_scored": INT,
+                          "by_lead": {"type": "array", "items": obj({
+                              "lead": {"type": "integer"}, "n": {"type": "integer"}, "base_rate": {"type": "number"},
+                              "brier_cal": {"type": "number"}, "climatology_brier": {"type": "number"}})},
+                          "sources": SOURCES}),
+    "Performance": obj({
+        "place_id": {"type": "string"}, "status": {"type": "string", "enum": ["scored", "not_scored"]},
+        "note": {"type": "string"}, "label": {"type": "string"},
+        "scoring": obj({"from_day": STR, "to_day": STR, "unit": STR, "warn_at": NUM, "rules": {"type": "string"}}),
+        "spills": part("SpillCounts", nullable=False), "by_lead": part("LeadScores", nullable=False),
+        "service": part("ServiceScores", nullable=False)},
+        required=("place_id", "status"),
+        desc="How the published spill forecast has done at the place's upstream overflows, scored after the event."),
     "RiverLevelResult": obj({"place_id": {"type": "string"}, "available": {"type": "boolean"},
                              "reading": part("RiverLevel"), "reason": STR}),
     "Overflow": obj({
@@ -312,6 +332,11 @@ def build() -> dict:
              {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50}},
              P_CURSOR], example="issued-thames-henley",
             desc="Kept as issued and never rewritten (src/dipcast/issue_history.py). published_at is planned."),
+        "/v1/places/{place_id}/performance": op(
+            "getPerformance", "Past accuracy: how the published spill forecast did here, by lead", "Performance",
+            [P_PLACE], example="performance-thames-henley",
+            desc="The live record under the Accuracy page's rules, per place and for the whole service. Scored "
+                 "after the event on forecasts as published; not a test on held-back data."),
         "/v1/places/{place_id}/river-level": op("getRiverLevel", "River level, typical range and 6-hour trend",
                                                 "RiverLevelResult", [P_PLACE], example="river-level-thames-henley"),
         "/v1/places/{place_id}/overflows": op(

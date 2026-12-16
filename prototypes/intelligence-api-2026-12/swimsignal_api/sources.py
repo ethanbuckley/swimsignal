@@ -254,12 +254,14 @@ MODELS: list[dict] = [
           "route": "Open-Meteo's free archive API, default best_match (ERA5, ERA5-Land, IFS; docs/ERA5-LAND-BULK-RAIN-2026-11.md)",
           "clear": False,
           "why": "The data's licences allow commercial use, but it was fetched through a free, non-commercial service. "
-                 "Clean route: the same reanalysis straight from Copernicus (CDS key on the Mac, or the public ARCO ERA5 copy)."},
+                 "Clean route tested: refit on GFS short-range rain from NOAA's open bucket; on 2025 it was no worse than "
+                 "production (docs/GFS-RAIN-BACKTEST-2025.md, development). Production still uses this model."},
      ],
      "live": [
          {"what": "Hourly rain forecast and the past 31 days", "sources": ["open-meteo", "met-office-via-open-meteo"],
           "route": "Open-Meteo free forecast, ensemble and previous-runs APIs", "clear": False,
-          "why": "Non-commercial access; the ensemble and previous runs need the Professional plan. Candidate: NOAA GFS direct."},
+          "why": "Non-commercial access; the ensemble and previous runs need the Professional plan. NOAA GFS direct was no "
+                 "worse on 2025 (docs/GFS-RAIN-BACKTEST-2025.md); not switched."},
          {"what": "Overflow status now", "sources": ["storm-overflow-hub"], "route": "National Storm Overflow Hub", "clear": True},
      ],
      "output": "Each overflow's daily spill chance; SwimSignal's own estimate"},

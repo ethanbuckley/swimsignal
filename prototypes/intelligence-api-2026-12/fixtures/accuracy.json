@@ -1,0 +1,166 @@
+{
+ "note": "Built by make_accuracy.py from the public state release of 15 Dec 2026, scored under forecast_log.verify_live's rules (the Accuracy page's). Counts are of forecasts at the High risk line, as on the site's spot pages; by_lead adds Brier scores for the API.",
+ "warn_at": 0.4,
+ "min_spills": 10,
+ "unit": "overflow-day forecast",
+ "first_day": "2026-09-29",
+ "last_day": "2026-12-14",
+ "all": {
+  "overflow_days": 54861,
+  "spill_days": 2639,
+  "forecasts": 258532,
+  "hits": 3695,
+  "misses": 8869,
+  "false_alarms": 4167,
+  "days": 49,
+  "first_day": "2026-09-29",
+  "last_day": "2026-12-14"
+ },
+ "spots": {
+  "bw-uke2204-08905": {
+   "overflows": 6,
+   "scored_overflows": 6,
+   "overflow_days": 294,
+   "spill_days": 32,
+   "forecasts": 1404,
+   "hits": 41,
+   "misses": 113,
+   "false_alarms": 4,
+   "days": 49,
+   "first_day": "2026-09-29",
+   "last_day": "2026-12-14"
+  },
+  "thames-henley": {
+   "overflows": 50,
+   "scored_overflows": 50,
+   "overflow_days": 2394,
+   "spill_days": 35,
+   "forecasts": 11372,
+   "hits": 26,
+   "misses": 144,
+   "false_alarms": 229,
+   "days": 49,
+   "first_day": "2026-09-29",
+   "last_day": "2026-12-14"
+  }
+ },
+ "by_lead": {
+  "bw-uke2204-08905": [
+   {
+    "lead": 0,
+    "n": 294,
+    "spill_share": 0.1088,
+    "brier": 0.06337,
+    "climatology_brier": 0.09697
+   },
+   {
+    "lead": 1,
+    "n": 282,
+    "spill_share": 0.1028,
+    "brier": 0.06055,
+    "climatology_brier": 0.09564
+   },
+   {
+    "lead": 2,
+    "n": 276,
+    "spill_share": 0.1051,
+    "brier": 0.0595,
+    "climatology_brier": 0.09671
+   },
+   {
+    "lead": 3,
+    "n": 276,
+    "spill_share": 0.1159,
+    "brier": 0.08109,
+    "climatology_brier": 0.10027
+   },
+   {
+    "lead": 4,
+    "n": 276,
+    "spill_share": 0.1159,
+    "brier": 0.0914,
+    "climatology_brier": 0.10027
+   }
+  ],
+  "thames-henley": [
+   {
+    "lead": 0,
+    "n": 2394,
+    "spill_share": 0.0146,
+    "brier": 0.02455,
+    "climatology_brier": 0.02458
+   },
+   {
+    "lead": 1,
+    "n": 2298,
+    "spill_share": 0.0144,
+    "brier": 0.0217,
+    "climatology_brier": 0.02442
+   },
+   {
+    "lead": 2,
+    "n": 2242,
+    "spill_share": 0.0147,
+    "brier": 0.02081,
+    "climatology_brier": 0.02468
+   },
+   {
+    "lead": 3,
+    "n": 2224,
+    "spill_share": 0.0153,
+    "brier": 0.02296,
+    "climatology_brier": 0.025
+   },
+   {
+    "lead": 4,
+    "n": 2214,
+    "spill_share": 0.0158,
+    "brier": 0.01927,
+    "climatology_brier": 0.02546
+   }
+  ]
+ },
+ "service": {
+  "generated_at": "2026-12-15T21:53:10.242035+00:00",
+  "n_scored": 258532,
+  "first_scored_day": "2026-09-29",
+  "last_scored_day": "2026-12-14",
+  "by_lead": [
+   {
+    "lead": 0,
+    "n": 54799,
+    "base_rate": 0.04814,
+    "brier_cal": 0.03588,
+    "climatology_brier": 0.04904
+   },
+   {
+    "lead": 1,
+    "n": 52114,
+    "base_rate": 0.04694,
+    "brier_cal": 0.03594,
+    "climatology_brier": 0.04852
+   },
+   {
+    "lead": 2,
+    "n": 50729,
+    "base_rate": 0.04731,
+    "brier_cal": 0.0356,
+    "climatology_brier": 0.04889
+   },
+   {
+    "lead": 3,
+    "n": 50537,
+    "base_rate": 0.05004,
+    "brier_cal": 0.04032,
+    "climatology_brier": 0.05053
+   },
+   {
+    "lead": 4,
+    "n": 50353,
+    "base_rate": 0.05066,
+    "brier_cal": 0.04476,
+    "climatology_brier": 0.05085
+   }
+  ]
+ }
+}

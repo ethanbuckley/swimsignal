@@ -551,6 +551,86 @@
         }
       }
     },
+    "/v1/places/{place_id}/performance": {
+      "get": {
+        "operationId": "getPerformance",
+        "summary": "Past accuracy: how the published spill forecast did here, by lead",
+        "description": "The live record under the Accuracy page's rules, per place and for the whole service. Scored after the event on forecasts as published; not a test on held-back data.",
+        "tags": [
+          "Places"
+        ],
+        "x-capability-status": "current",
+        "parameters": [
+          {
+            "name": "place_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "thames-henley"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Performance"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                },
+                "examples": {
+                  "fixture": {
+                    "externalValue": "examples/performance-thames-henley.json"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";q=60;w=60, \"day\";q=1000;w=86400",
+                "description": "The plan's quotas (draft-ietf-httpapi-ratelimit-headers)."
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"minute\";a=59;w=42, \"day\";a=998;w=50342",
+                "description": "Requests left in each window and seconds until it resets."
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
     "/v1/places/{place_id}/river-level": {
       "get": {
         "operationId": "getRiverLevel",
@@ -3005,6 +3085,303 @@
           "issues"
         ],
         "additionalProperties": false
+      },
+      "SpillCounts": {
+        "type": "object",
+        "properties": {
+          "overflows": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "scored_overflows": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "overflow_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "spill_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "forecasts": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hits": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "misses": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "false_alarms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "overflows",
+          "scored_overflows",
+          "overflow_days",
+          "spill_days",
+          "forecasts",
+          "hits",
+          "misses",
+          "false_alarms",
+          "explanation",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "LeadScores": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lead": {
+                  "type": "integer"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "spill_share": {
+                  "type": "number"
+                },
+                "brier": {
+                  "type": "number"
+                },
+                "climatology_brier": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lead",
+                "n",
+                "spill_share",
+                "brier",
+                "climatology_brier"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "rows",
+          "explanation",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "ServiceScores": {
+        "type": "object",
+        "properties": {
+          "first_scored_day": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_scored_day": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "n_scored": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "by_lead": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lead": {
+                  "type": "integer"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "base_rate": {
+                  "type": "number"
+                },
+                "brier_cal": {
+                  "type": "number"
+                },
+                "climatology_brier": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lead",
+                "n",
+                "base_rate",
+                "brier_cal",
+                "climatology_brier"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids in /v1/sources that this part was made from."
+          }
+        },
+        "required": [
+          "first_scored_day",
+          "last_scored_day",
+          "n_scored",
+          "by_lead",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "Performance": {
+        "type": "object",
+        "properties": {
+          "place_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scored",
+              "not_scored"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "scoring": {
+            "type": "object",
+            "properties": {
+              "from_day": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "to_day": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "unit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "warn_at": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "rules": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from_day",
+              "to_day",
+              "unit",
+              "warn_at",
+              "rules"
+            ],
+            "additionalProperties": false
+          },
+          "spills": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpillCounts"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              }
+            ]
+          },
+          "by_lead": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeadScores"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              }
+            ]
+          },
+          "service": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceScores"
+              },
+              {
+                "$ref": "#/components/schemas/Withheld"
+              }
+            ]
+          }
+        },
+        "required": [
+          "place_id",
+          "status"
+        ],
+        "additionalProperties": false,
+        "description": "How the published spill forecast has done at the place's upstream overflows, scored after the event."
       },
       "RiverLevelResult": {
         "type": "object",

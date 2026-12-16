@@ -25,6 +25,7 @@ EXAMPLES = [
     ("forecast-thames-henley", "/v1/places/{place_id}/forecast", "/v1/places/thames-henley/forecast", "", "research"),
     ("forecast-thames-henley-commercial", "/v1/places/{place_id}/forecast", "/v1/places/thames-henley/forecast", "days=2", "commercial"),
     ("issued-thames-henley", "/v1/places/{place_id}/forecasts/issued", "/v1/places/thames-henley/forecasts/issued", "limit=3", "research"),
+    ("performance-thames-henley", "/v1/places/{place_id}/performance", "/v1/places/thames-henley/performance", "", "research"),
     ("river-level-thames-henley", "/v1/places/{place_id}/river-level", "/v1/places/thames-henley/river-level", "", "research"),
     ("overflows-swale-richmond", "/v1/places/{place_id}/overflows", "/v1/places/bw-uke2204-08905/overflows", "", "research"),
     ("point-richmond", "/v1/point", "/v1/point", "lat=54.40&lon=-1.74&radius_km=10", "research"),

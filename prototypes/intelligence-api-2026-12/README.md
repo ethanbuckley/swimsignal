@@ -14,7 +14,7 @@ cd prototypes/intelligence-api-2026-12
 python3 -m swimsignal_api.server
 ```
 
-Then open <http://127.0.0.1:8813/docs/> for the developer documentation, or ask it directly:
+Then open <http://127.0.0.1:8813/docs/> for the developer documentation, <http://127.0.0.1:8813/docs/playground.html> for the playground, or ask it directly:
 
 ```
 R="X-API-Key: ss_demo_research_0001"        # free research plan: 60 a minute, 1,000 a day
@@ -51,6 +51,8 @@ needs pandas and pyarrow (the repo's `.venv` has both).
 | `openapi.json` | The OpenAPI 3.1 description, written by `make_examples.py` from `swimsignal_api/spec.py` |
 | `examples/` | Real answers of the prototype over the committed fixture, one per route, plus one under the commercial profile |
 | `docs-site/` | The developer documentation page; it draws the reference from `openapi.json` and the examples, with no outside library |
+| `docs-site/playground.html` | The playground: pick a place and a key, see the forecast with its rain-ensemble spread, conditions now, past accuracy and issued history, and copy each request as curl, JavaScript or Python |
+| `fixtures/accuracy.json` | Past accuracy per fixture place and for the whole service, 29 Sep to 14 Dec 2026, built by `make_accuracy.py` from the public state release under the Accuracy page's rules |
 | `swimsignal_api/sources.py` | The licence register (33 sources, each with what each profile may pass on) and the rights of each model across training, live inputs and output |
 | `swimsignal_api/access.py` | Keys, plans, the research terms (draft) and the fixed-window rate limiter |
 | `fixtures/demo-keys.json` | The two demo keys, hashed |

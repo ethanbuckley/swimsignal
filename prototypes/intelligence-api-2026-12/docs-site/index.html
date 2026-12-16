@@ -15,6 +15,7 @@
     JSON and GeoJSON. Every answer names its sources, their licences and the credit lines to show.</p>
   <nav class="toc" aria-label="Contents">
     <a href="#start">Getting started</a>
+    <a href="playground.html">Playground</a>
     <a href="#concepts">How to read a response</a>
     <a href="#capabilities">What is current and what is planned</a>
     <a href="#reference">Endpoints</a>
@@ -28,9 +29,12 @@
   <h2>Getting started</h2>
   <p>Start the prototype from <code>prototypes/intelligence-api-2026-12/</code>:</p>
   <pre><code>python3 -m swimsignal_api.server
-curl -s http://127.0.0.1:8813/v1/places?q=Marlow
-curl -s http://127.0.0.1:8813/v1/places/thames-henley/forecast
-curl -s -H "X-Demo-Profile: commercial" http://127.0.0.1:8813/v1/places/thames-henley/forecast</code></pre>
+curl -s -H "X-API-Key: ss_demo_research_0001" "http://127.0.0.1:8813/v1/places?q=Marlow"
+curl -s -H "X-API-Key: ss_demo_research_0001" http://127.0.0.1:8813/v1/places/thames-henley/forecast
+curl -s -H "X-API-Key: ss_demo_organisation_0001" http://127.0.0.1:8813/v1/places/thames-henley/forecast</code></pre>
+  <p>The first key is the free research key (non-commercial use); the second is an organisation key, which gets the
+    commercial profile. Both are made up for this prototype. Or open the <a href="playground.html">playground</a>
+    to pick a place and see the answers drawn.</p>
   <p>It serves SwimSignal's test snapshot: the forecast of 5 November 2026 for three places, and the issued-forecast
     history of the same places for 1 to 3 December 2026. Point <code>--data</code> at another build's
     <code>data/</code> folder to serve that instead. Ages are measured from the snapshot's own time

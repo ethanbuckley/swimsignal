@@ -119,9 +119,14 @@ def _gate(obj, profile: str, seen: set, withheld: list, path: str = ""):
 
 class App:
     def __init__(self, store: adapter.Store, clock: str = "snapshot", keys: access.KeyStore | None = None,
-                 limiter: access.Limiter | None = None):
-        """keys defaults to the demo key file. limiter None means no rate limit (tests and example files)."""
+                 limiter: access.Limiter | None = None, accuracy: dict | None = None):
+        """keys defaults to the demo key file. limiter None means no rate limit (tests and example files).
+        accuracy defaults to fixtures/accuracy.json (make_accuracy.py)."""
         self.store = store
+        if accuracy is None:
+            f = access.HERE / "fixtures" / "accuracy.json"
+            accuracy = json.loads(f.read_text()) if f.exists() else {}
+        self.accuracy = accuracy
         self.clock_mode = clock
         self.keys = keys or access.KeyStore()
         self.limiter = limiter
@@ -152,6 +157,40 @@ class App:
             "links": links or {},
             "prototype": "Local demonstration only. Not a public service; no uptime, no support, no licence granted.",
         }}
+
+    def performance(self, pid: str) -> dict:
+        """How the published spill forecast has done at this place's upstream overflows (fixtures/accuracy.json)."""
+        acc = self.accuracy
+        spot = (acc.get("spots") or {}).get(pid)
+        if not spot:
+            return {"place_id": pid, "status": "not_scored",
+                    "note": "No scored forecasts for this place's overflows in the window yet."}
+        scored = adapter.PARTS["history"]
+        svc = acc.get("service") or {}
+        return {
+            "place_id": pid,
+            "status": "scored",
+            "label": "Live record of forecasts as published. Scored after the event; not a test on held-back data.",
+            "scoring": {"from_day": spot.get("first_day"), "to_day": spot.get("last_day"), "unit": acc.get("unit"),
+                        "warn_at": acc.get("warn_at"),
+                        "rules": "The Accuracy page's: the forecast standing at 09:00 on each issue day, scored only "
+                                 "on days the live spill feeds were complete enough to know the outcome."},
+            "spills": {**{k: spot.get(k) for k in ("overflows", "scored_overflows", "overflow_days", "spill_days",
+                                                   "forecasts", "hits", "misses", "false_alarms")},
+                       "explanation": "Counts of forecasts at the place's upstream overflows, at a spill chance of "
+                                      "warn_at or more (where a place right beside the overflow reads High risk). "
+                                      "A hit is a spill day forecast at or above it; a miss is a spill day below "
+                                      "it; a false alarm is a dry day at or above it. Each day was forecast up to "
+                                      "five times, from four days ahead to that morning.",
+                       "sources": scored},
+            "by_lead": {"rows": (acc.get("by_lead") or {}).get(pid, []),
+                        "explanation": "Brier score: the mean squared gap between the chance given and what happened "
+                                       "(1 spill, 0 none); lower is better. climatology_brier scores each overflow's "
+                                       "long-run spill-day rate instead, so a forecast with skill scores below it.",
+                        "sources": scored},
+            "service": {"first_scored_day": svc.get("first_scored_day"), "last_scored_day": svc.get("last_scored_day"),
+                        "n_scored": svc.get("n_scored"), "by_lead": svc.get("by_lead", []), "sources": scored},
+        }
 
     # --- routing ---
     def handle(self, method: str, path: str, query: str = "", headers: dict | None = None, client: str = "local"):
@@ -250,7 +289,7 @@ class App:
             if not sub:
                 s = st.spots[pid]
                 data = {**st.place_summary(s), "links": {k: f"/v1/places/{pid}/{k}" for k in
-                        ("conditions", "forecast", "forecasts/issued", "river-level", "overflows")}}
+                        ("conditions", "forecast", "forecasts/issued", "performance", "river-level", "overflows")}}
                 return 200, "application/json", self.envelope(data, profile)
             if sub == ["conditions"]:
                 return 200, "application/json", self.envelope(st.conditions(pid, clock), profile)
@@ -274,6 +313,8 @@ class App:
                     issue["sources"] = adapter.PARTS["history"]
                 links = {"next": f"/v1/places/{pid}/forecasts/issued?cursor={adapter.encode_cursor(nxt)}"} if nxt else {}
                 return 200, "application/json", self.envelope(res, profile, links)
+            if sub == ["performance"]:
+                return 200, "application/json", self.envelope(self.performance(pid), profile)
             if sub == ["river-level"]:
                 return 200, "application/json", self.envelope(st.river_level(pid, clock), profile)
             if sub == ["overflows"]:

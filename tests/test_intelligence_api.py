@@ -253,3 +253,30 @@ def test_server_refuses_a_public_address():
     from swimsignal_api import server
     with pytest.raises(SystemExit):
         server.main(["--host", "0.0.0.0", "--port", "0"])
+
+def test_performance_sums_the_places_overflows_and_scores_by_lead(app):
+    """Past accuracy comes from fixtures/accuracy.json: each place's counts are its upstream overflows' rows."""
+    _, _, body = app.handle("GET", "/v1/places/thames-henley/performance")
+    d = body["data"]
+    assert d["status"] == "scored" and d["spills"]["scored_overflows"] == 50
+    sp = d["spills"]
+    assert sp["hits"] + sp["misses"] <= 5 * sp["spill_days"]  # each spill day forecast at most five times
+    leads = [r["lead"] for r in d["by_lead"]["rows"]]
+    assert leads == [0, 1, 2, 3, 4]
+    assert sum(r["n"] for r in d["by_lead"]["rows"]) == sp["forecasts"]
+    assert all(0 <= r["brier"] <= 1 and 0 <= r["climatology_brier"] <= 1 for r in d["by_lead"]["rows"])
+    # A place with no overflow upstream has nothing to score.
+    _, _, none = app.handle("GET", "/v1/places/bw-ukk1302-11760/performance")
+    assert none["data"]["status"] == "not_scored"
+    # Scores of forecasts made from Open-Meteo rain are withheld under the commercial profile.
+    _, _, com = app.handle("GET", "/v1/places/thames-henley/performance", "", COMMERCIAL)
+    assert com["data"]["by_lead"].get("withheld") and com["data"]["spills"].get("withheld")
+
+
+def test_playground_files_exist_and_use_only_local_requests():
+    site = ROOT / "docs-site"
+    html = (site / "playground.html").read_text()
+    js = (site / "playground.js").read_text()
+    assert 'src="playground.js"' in html and "playground.html" in (site / "index.html").read_text()
+    assert "/performance" in js and "X-API-Key" in js
+    assert "https://" not in js.replace("http://www.w3.org/2000/svg", "")

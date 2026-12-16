@@ -35,6 +35,12 @@
     "query": "limit=3",
     "profile": "research"
   },
+  "performance-thames-henley": {
+    "spec_path": "/v1/places/{place_id}/performance",
+    "path": "/v1/places/thames-henley/performance",
+    "query": "",
+    "profile": "research"
+  },
   "river-level-thames-henley": {
     "spec_path": "/v1/places/{place_id}/river-level",
     "path": "/v1/places/thames-henley/river-level",

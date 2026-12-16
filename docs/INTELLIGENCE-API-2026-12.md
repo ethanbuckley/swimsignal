@@ -7,7 +7,7 @@ contacted and nothing was bought.
 
 The prototype is in [`prototypes/intelligence-api-2026-12/`](../prototypes/intelligence-api-2026-12/README.md):
 an OpenAPI 3.1 specification, 14 example answers, a local server, a developer documentation page, the licence
-register as code, keys with rate limits, and 29 tests (`tests/test_intelligence_api.py`).
+register as code, keys with rate limits, and 31 tests (`tests/test_intelligence_api.py`).
 
 **Revised 16 December, after review.** The review asked for direct NOAA GFS as the £0 candidate for a paid route, a
 rate-limited free research tier for permitted uses only, and a rights check across training, live inputs and
@@ -16,6 +16,14 @@ both profiles now withhold unlicensed parts, section 7a (the research tier, buil
 benchmark in [GFS-RAIN-BENCHMARK-2026-12](GFS-RAIN-BENCHMARK-2026-12.md): on the live autumn (development, seen
 data), the frozen spill model run on GFS rain was no worse than production as logged, Brier 0.0378 against 0.0397
 at leads 1 to 4 (difference −0.0018, interval −0.0037 to −0.0004). Production is unchanged.
+
+**Revised again 16 December (Ethan's section 7).** The 2025 backtest
+([GFS-RAIN-BACKTEST-2025](GFS-RAIN-BACKTEST-2025.md), development, frozen model) found GFS no worse than the
+production feed over a whole year at leads 1 to 4 (Brier 0.0451 against 0.0444, difference +0.0008, interval
+−0.0001 to +0.0018, margin 0.0022), and a spill model refitted on GFS rain alone also no worse (0.0447, difference
++0.0003). So the spill model has a licence-clean £0 route; it matches production rather than beating it. The
+prototype gained a past-accuracy route (`/v1/places/{id}/performance`) and a local playground
+(`docs-site/playground.html`).
 
 Marks: **[checked]** I read the publisher's own page on 16 Dec 2026. **[search]** taken from search results,
 page not opened. **[repo]** taken from the cited repo record and not re-read. **[inferred]** my reasoning.
@@ -143,6 +151,11 @@ free, non-commercial API.
 | E. coli probability | Labels (EA): clear. Rain: Open-Meteo's archived forecasts at lead 0, and ECMWF IFS soil moisture from the previous-runs API (`scripts/train_ecoli.py`): not clear | Open-Meteo free: not clear | No |
 | Water temperature | HadUK-Grid calibration: clear | Open-Meteo air temperature: not clear | No |
 | Scotland trial | Scottish Water event files: clear | Scottish Water live API, unnamed licence: not clear | No |
+
+Tested 16 Dec for the spill model: a refit on GFS short-range rain from NOAA's bucket, run on GFS forecasts, was
+no worse than production on 2025 ([GFS-RAIN-BACKTEST-2025](GFS-RAIN-BACKTEST-2025.md)). That makes the spill model
+and transport clearable at £0 once production moves to it, which is Ethan's decision. The E. coli and water
+temperature models still need the same work.
 
 What clears them, at £0: re-fetch the training rain from the open sources themselves (ERA5 from Copernicus, or
 archived GFS from NOAA's bucket, which Galileo already holds for 914 dates), refit, and take live rain from GFS
@@ -337,15 +350,16 @@ None of these is needed for the prototype. Each is needed before stage 1 or 2.
    uses (section 7a) are the right ones.
 2. Ask Scottish Water for a written licence (already on his list).
 3. Choose the rain route for a paid product: Open-Meteo Professional, or NOAA GFS direct. The GFS benchmark and
-   refit run beside production now ([GFS-RAIN-BENCHMARK-2026-12](GFS-RAIN-BENCHMARK-2026-12.md)); switching
-   production is a separate decision.
+   refit were no worse than production on the live autumn and on 2025
+   ([GFS-RAIN-BENCHMARK-2026-12](GFS-RAIN-BENCHMARK-2026-12.md), [GFS-RAIN-BACKTEST-2025](GFS-RAIN-BACKTEST-2025.md));
+   a shadow log comes next, and switching production is a separate decision.
 4. The steps in README "Before taking money", led by the employment contract check.
 
 ## 11. How to run and test
 
 ```
 cd prototypes/intelligence-api-2026-12
-python3 -m swimsignal_api.server          # http://127.0.0.1:8813/docs/
+python3 -m swimsignal_api.server          # http://127.0.0.1:8813/docs/ and /docs/playground.html
 python3 make_examples.py                  # rewrite openapi.json and examples/ after a change
 PYTHONPATH=scripts .venv/bin/python -m pytest tests/test_intelligence_api.py   # from the repo root
 ```
