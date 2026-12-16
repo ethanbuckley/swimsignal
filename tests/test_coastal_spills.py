@@ -90,21 +90,27 @@ def test_summary_counts_running_and_recent_spills_and_who_can_see():
 
 
 def test_line_words():
+    """Ethan's review (15 Dec 2026): never an unqualified "none"; the reporting monitors' count after every line."""
     base = {"window_h": 48, "to": "2026-11-21T22:46:00+00:00"}
     assert coastal_spills.line({}) == ""
     assert coastal_spills.line({"spills_nearby": {**base, "overflows": 0, "reporting": 0, "spilled": 0, "running": 0}}) \
         == "No sewage overflow on our map near or upstream of the sampling point"
     quiet = coastal_spills.line({"spills_nearby": {**base, "overflows": 5, "reporting": 5, "spilled": 0, "running": 0}})
-    assert quiet.startswith("Sewage overflows near or upstream of the sampling point: none of 5 reported a spill in the 48 hours to <time")
-    assert "21 Nov 2026, 22:46" in quiet and "not reporting" not in quiet
+    assert quiet.startswith("No spills reported by reporting monitors in the 48 hours to <time")
+    assert "21 Nov 2026, 22:46" in quiet and quiet.endswith(". 5 of 5 monitors reporting, near or upstream of the sampling point")
+    partial = coastal_spills.line({"spills_nearby": {**base, "overflows": 10, "reporting": 7, "spilled": 0, "running": 0}})
+    assert partial.startswith("No spills reported by reporting monitors") and ". 7 of 10 monitors reporting" in partial
     some = coastal_spills.line({"spills_nearby": {**base, "overflows": 7, "reporting": 5, "spilled": 3, "running": 1}})
-    assert "3 of 7 reported a spill" in some and "(1 still spilling at the last update)" in some
-    assert some.endswith(". 2 of them are not reporting live, so could have spilled unseen")
+    assert some.startswith("3 of 7 sewage overflows near or upstream of the sampling point reported a spill in the 48 hours")
+    assert "(1 still spilling at the last update)" in some and some.endswith(". 5 of 7 monitors reporting")
     one = coastal_spills.line({"spills_nearby": {**base, "overflows": 1, "reporting": 0, "spilled": 0, "running": 0}})
-    assert one.startswith("One sewage overflow near or upstream of the sampling point: no spill reported in the 48 hours")
-    assert one.endswith(", but it is not reporting live, so could have spilled unseen")
+    assert one == ("Spills unavailable: the sewage overflow near or upstream of the sampling point is not reporting live, "
+                   "so a spill could have gone unseen")
+    dark = coastal_spills.line({"spills_nearby": {**base, "overflows": 4, "reporting": 0, "spilled": 0, "running": 0}})
+    assert dark.startswith("Spills unavailable: none of the 4 sewage overflows")
     one_ran = coastal_spills.line({"spills_nearby": {**base, "overflows": 1, "reporting": 1, "spilled": 1, "running": 1}})
-    assert one_ran == "One sewage overflow near or upstream of the sampling point: it is spilling at the last update"
+    assert one_ran == ("The sewage overflow near or upstream of the sampling point reported a spill in the 48 hours to "
+                       f"{one_ran.split('48 hours to ')[1].split(' (')[0]} (still spilling at the last update). 1 of 1 monitor reporting")
 
 
 def test_attach_skips_sites_without_a_point_and_reports_counts():
@@ -129,7 +135,7 @@ def test_render_shows_the_line_and_the_note_only_when_attached():
     near = {"window_h": 48, "to": "2026-11-21T22:46:00+00:00", "overflows": 4, "reporting": 4, "spilled": 1,
             "running": 0, "spilled_ids": ["X"]}
     with_spills = coastal.render(snapshot([row(spills_nearby=near)]))
-    assert "1 of 4 reported a spill in the 48 hours to <time" in with_spills
+    assert "1 of 4 sewage overflows near or upstream of the sampling point reported a spill in the 48 hours to <time" in with_spills
     assert "within 2 km of the EA&#x27;s sampling point" not in with_spills   # the note is HTML we wrote, not escaped
     assert "within 2 km of the EA's sampling point" in with_spills and "not a water test, a forecast" in with_spills
     without = coastal.render(snapshot([row()]))
@@ -172,7 +178,7 @@ def test_the_waters_own_page_gets_a_section_with_the_named_spills_and_what_was_t
                     place("B", 900, 0, site_name="Quiet CSO")])
     coastal_spills.attach(sites, {"ukc1101-06000": list(SITE)}, ov, None, NOW)
     sec = "\n".join(coastal_spills.section(sites[0]))
-    assert "<h2>Sewage overflows near this water</h2>" in sec and "1 of 2 reported a spill in the 48 hours to" in sec
+    assert "<h2>Sewage overflows near this water</h2>" in sec and "1 of 2 sewage overflows near or upstream of the sampling point reported a spill in the 48 hours to" in sec
     assert "spilling at the last update" in sec and "<b>What we tested.</b>" in sec
     assert "not a risk level for the water" in sec and "about 14,000 official samples" in sec
     assert coastal_spills.C2_DOC in sec and coastal_spills.C3_DOC in sec

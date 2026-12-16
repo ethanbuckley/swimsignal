@@ -3,9 +3,13 @@
 1. All year: the lake's newest clear Sentinel-2 true-colour image, cropped to its outline's box, as a small WebP.
 2. May to September: the weekly "algae likely" call of the frozen candidate that passed on 2018-19
    (docs/LAKE-ALGAE-WEEKLY-2026-12.md; scripts/lake_algae_weekly_candidate.py, unchanged), at the places the Research
-   Lab shows it for, on the core masks frozen in data/research/lake_satview_cores.v1.json.
+   Lab shows it for, on the core masks frozen in data/research/lake_satview_cores.v1.json. Since amendment 2 the page
+   no longer shows the week's call (a within-lake claim, not validated); the build still reads and keeps it.
+3. Amendment 2: "often appears green", a lake-level fact frozen from the Lab's 2026 season
+   (data/research/lake_often_green.v1.json), and for those places the newest usable scene on their core, all year.
 
     lake_satview.py freeze-cores                 offline, once: the Lab's 2026 masks -> the cores file (private cache)
+    lake_satview.py freeze-often                 offline: the Lab's 2026 season (space.json) -> the often-green file
     lake_satview.py read OUT [--day YYYY-MM-DD]  the build's daily read, into a scratch folder (as build_site does)
     lake_satview.py coverage OUT START END       every scene over the outlines, START to END: how often a clear image
 
@@ -37,6 +41,8 @@ import lake_algae_weekly_candidate as cand  # noqa: E402
 import protocol as pr  # noqa: E402
 
 CORES = ROOT / "data" / "research" / "lake_satview_cores.v1.json"
+OFTEN = ROOT / "data" / "research" / "lake_often_green.v1.json"
+LAB_SPACE = ROOT / "prototypes" / "research-lab" / "algae-weather" / "space.json"
 SEARCH = "https://earth-search.aws.element84.com/v1/search"
 COLLECTION = "sentinel-2-c1-l2a"
 PAGE = 250
@@ -61,6 +67,11 @@ LAKE_BRIGHT_MAX = 60         # median over the lake of each pixel's brightest co
 GAIN_MAX, GAIN_TO = 3.0, 220  # one factor for all three colours: the crop's 98th percentile to 220, at most 3 times
 # --- the algae call (the frozen candidate; in season only)
 SEASON = (5, 6, 7, 8, 9)
+# --- "often appears green" (amendment 2, docs/LAKE-SATVIEW-2026-12.md): a lake-level fact, not a within-lake change.
+# A place qualifies when at least OFTEN_MIN_CLEAR of its May-September weeks had a clear image and at least
+# OFTEN_MIN_SHARE of those weeks' images were at or over the frozen candidate's threshold.
+OFTEN_MIN_CLEAR = 6
+OFTEN_MIN_SHARE = 1 / 3
 # --- the build's read
 KEEP_DAYS = 60               # each scene read is kept this long, so none is read twice
 LEDGER_DAYS = 14
@@ -75,6 +86,45 @@ def picture_lakes():
     polys = sat.outlines()
     spots = sat.spot_lakes(polys)
     return polys.loc[sorted(set(spots.values()))], spots
+
+
+def often_green_of(space: dict) -> dict[str, dict]:
+    """Each Lab place's season, counted: weeks with a clear image, how many of those were "algae likely", and whether
+    that makes it a lake that often appears green. A week with no clear image counts for nothing either way."""
+    out = {}
+    for p in space.get("places") or []:
+        clear = [w for w in p.get("weeks") or [] if w.get("likely") is not None]
+        green = sum(1 for w in clear if w["likely"] is True)
+        out[p["id"]] = {"name": p.get("name"), "clear_weeks": len(clear), "green_weeks": green,
+                        "often": len(clear) >= OFTEN_MIN_CLEAR and green >= OFTEN_MIN_SHARE * len(clear)}
+    return dict(sorted(out.items()))
+
+
+def freeze_often(src: Path = LAB_SPACE, dest: Path = OFTEN) -> dict:
+    """The often-green file from the Lab's season file (in the repository, so this needs no private cache)."""
+    import hashlib
+    space = json.loads(src.read_text())
+    doc = {"schema": "swimsignal.lake-often-green", "version": "1.0.0",
+           "description": ("Lake places that often appear green in Sentinel-2 imagery: the share of May-September "
+                           "weeks with a clear image whose image was at or over the frozen candidate's NDCI threshold. "
+                           "A lake-level fact for comparing lakes, not a change within a lake, not chlorophyll, "
+                           "not blue-green algae and not toxins."),
+           "protocol": "docs/LAKE-SATVIEW-2026-12.md, amendment 2",
+           "season": space["season"], "months": [5, 6, 7, 8, 9],
+           "source": str(src.relative_to(ROOT)), "source_sha256": hashlib.sha256(src.read_bytes()).hexdigest(),
+           "candidate": space["candidate"],
+           "rule": {"min_clear_weeks": OFTEN_MIN_CLEAR, "min_green_share": round(OFTEN_MIN_SHARE, 4)},
+           "places": often_green_of(space)}
+    dest.write_text(json.dumps(doc, indent=1) + "\n")
+    return doc
+
+
+def load_often(path: Path = OFTEN) -> dict[str, dict]:
+    """{place id: its counts} for the places that often appear green; {} if the file is missing."""
+    if not path.is_file():
+        return {}
+    doc = json.loads(path.read_text())
+    return {k: v | {"season": doc["season"]} for k, v in (doc.get("places") or {}).items() if v.get("often")}
 
 
 def load_cores(path: Path = CORES) -> dict[str, dict]:
@@ -322,7 +372,14 @@ def search_area(polys_ll, cores: dict, with_algae: bool) -> dict:
     return mapping(MultiPolygon(parts))
 
 
-def read_day(today: date, folder: Path, net=None, lakes=None, cores=None, now_utc=None) -> dict:
+def latest_usable(recs: list[dict], today: date) -> str | None:
+    """The newest scene date, at most PICTURE_DAYS old, whose core passed #377's usable rule; None if none was read."""
+    lo = (today - timedelta(days=PICTURE_DAYS)).isoformat()
+    days = [r["scene_date"] for r in recs if r and r.get("usable") and lo <= r["scene_date"] <= today.isoformat()]
+    return max(days, default=None)
+
+
+def read_day(today: date, folder: Path, net=None, lakes=None, cores=None, now_utc=None, often=None) -> dict:
     """The newest clear picture of each lake, and in season each core place's week, read at most once a UK day.
 
     The first call of the day searches the last PICTURE_DAYS of scenes. Pictures: each lake's scenes newer than its
@@ -330,7 +387,10 @@ def read_day(today: date, folder: Path, net=None, lakes=None, cores=None, now_ut
     scenes a day. Algae (May to September): every scene of the last 7 days on a tile with the place's core is checked
     for usable (SCL), then bands are read newest usable first until the week has a reading, as the Lab's run reads.
     Every scene read is kept (cache.json, KEEP_DAYS) so none is read twice. A cap, a 429 or a server error stops the
-    read and keeps what was read."""
+    read and keeps what was read.
+
+    Amendment 2: for each place in the often-green file, all year, the scenes of the last PICTURE_DAYS on its core
+    are checked for usable (SCL only) newest first until one is, so its page can date the latest clear image."""
     from net import CapReached, Stop
     from shapely.geometry import Point
     day_file, cache_file, img_dir = folder / "day.json", folder / "cache.json", folder / "img"
@@ -341,6 +401,8 @@ def read_day(today: date, folder: Path, net=None, lakes=None, cores=None, now_ut
     folder.mkdir(parents=True, exist_ok=True)
     polys, spots = lakes if lakes is not None else picture_lakes()
     cores = cores if cores is not None else load_cores()
+    often = often if often is not None else load_often()
+    dated = {p: c for p, c in cores.items() if p in often}   # places whose latest usable scene is looked for
     params = cand.load()
     season = in_season(today)
     cache = json.loads(cache_file.read_text()) if cache_file.is_file() else {}
@@ -355,7 +417,7 @@ def read_day(today: date, folder: Path, net=None, lakes=None, cores=None, now_ut
     items: list[dict] = []
     try:
         items = search(net, (today - timedelta(days=PICTURE_DAYS)).isoformat(), today.isoformat(),
-                       search_area(polys_ll, cores, season))
+                       search_area(polys_ll, cores if season else dated, season or bool(dated)))
         cogs = Cogs(net)
         for wb, outline in polys.geometry.items():
             best = max((v["date"] for k, v in cache.items() if k.startswith("pic|") and k.endswith(f"|{wb}") and v.get("ok")),
@@ -390,6 +452,18 @@ def read_day(today: date, folder: Path, net=None, lakes=None, cores=None, now_ut
                     it = next(i for i in week if i["id"] == nxt[0]["item_id"])
                     cache[f"alg|{it['id']}|{pid}"] = read_algae_bands(net, it, site, nxt[0])
                     algae_read += 1
+        for pid, site in sorted(dated.items()):
+            pt = Point(site["lon"], site["lat"])
+            near = sorted((it for it in items if it["properties"]["grid:code"] in site["tiles"] and holds(it, pt)
+                           and (it["properties"].get("eo:cloud_cover") or 0) < SKIP_CLOUD),
+                          key=lambda i: (i["properties"]["datetime"], i["id"]), reverse=True)
+            for it in near:
+                k = f"alg|{it['id']}|{pid}"
+                if k not in cache:
+                    cache[k] = read_algae_scl(net, it, site)
+                    algae_read += 1
+                if cache[k] and cache[k].get("usable"):
+                    break
     except (CapReached, Stop) as e:
         stopped = str(e)[:300]
     seen = (now_utc or datetime.now(timezone.utc)).isoformat(timespec="seconds")
@@ -407,13 +481,16 @@ def read_day(today: date, folder: Path, net=None, lakes=None, cores=None, now_ut
         for pid in cores:
             recs = [v for k, v in cache.items() if k.startswith("alg|") and k.endswith(f"|{pid}") and v]
             algae[pid] = week_call(recs, today, params)
+    latest = {}
+    for pid in dated:
+        latest[pid] = latest_usable([v for k, v in cache.items() if k.startswith("alg|") and k.endswith(f"|{pid}")], today)
     # pictures no longer in the cache go
     keep_imgs = {v.get("img") for v in cache.values() if v.get("img")}
     for f in img_dir.glob("*.webp") if img_dir.is_dir() else []:
         if f.name not in keep_imgs:
             f.unlink()
     doc = {"day": today.isoformat(), "spots": spots, "pictures": dict(sorted(pictures.items())),
-           "algae": dict(sorted(algae.items())), "season": season, "lakes": len(polys), "algae_places": len(cores),
+           "algae": dict(sorted(algae.items())), "latest_usable": dict(sorted(latest.items())), "season": season, "lakes": len(polys), "algae_places": len(cores),
            "scenes": len(items), "pictures_read": pictured, "algae_read": algae_read, "stopped": stopped,
            **net.summary()}
     _write(cache_file, cache)
@@ -463,6 +540,10 @@ def main() -> None:
         raise SystemExit(__doc__)
     if a[0] == "freeze-cores":
         return freeze_cores()
+    if a[0] == "freeze-often":
+        doc = freeze_often()
+        print({k: v for k, v in doc["places"].items() if v["often"]})
+        return
     if a[0] == "read":
         day = date.fromisoformat(a[3]) if len(a) > 3 and a[2] == "--day" else date.today()
         doc = read_day(day, Path(a[1]))

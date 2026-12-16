@@ -19,6 +19,13 @@ def refresh_all(net=None) -> dict:
     t0 = time.time()
     expected = expected_rows()   # each feed's usual size, from the poll log: a short read is read again
     live = fetch_live(expected=expected)
+    # How late each feed reports a spill starting or stopping, against the snapshot save_live is about to replace
+    # (spill_feed_delay.py). A log: it never stops the poll.
+    from dipcast import spill_feed_delay
+    try:
+        delays = spill_feed_delay.log_poll(live, spill_feed_delay.previous_snapshot())
+    except Exception as e:  # noqa: BLE001
+        delays = {"state": "error", "error": str(e)}
     save_live(live, expected)
     if config.SCOTTISH_WATER:   # shadow poll, off by default: stores in state, shows and publishes nothing
         from dipcast.ingest.scottish_water import poll
@@ -29,7 +36,7 @@ def refresh_all(net=None) -> dict:
         from dipcast.ingest.dwr_cymru import poll
         poll()   # logs its own summary and never raises
     summary = {"live_rows": len(live), "discharging_now": int((live.status == 1).sum()),
-               "overflows": len(ov), "seconds": round(time.time() - t0, 1)}
+               "overflows": len(ov), "seconds": round(time.time() - t0, 1), "spill_feed_delay": delays}
     try:
         from dipcast.forecast_log import verify_live
         v = verify_live()

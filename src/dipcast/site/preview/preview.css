@@ -239,7 +239,8 @@ button { font: inherit; color: inherit; }
 .satview { margin-top: 12px; }
 .satview img { display: block; width: auto; height: auto; max-width: 100%; max-height: 280px; border-radius: var(--radius); background: var(--line); }
 .satview figcaption { margin-top: 6px; font-size: var(--fs-meta); color: var(--muted); }
-.satview figcaption b { color: var(--ink); font-weight: 600; }
+.satview .sat-green { margin: 8px 0 0; max-width: 38em; font-size: var(--fs-meta); color: var(--muted); }
+.satview .sat-green b { color: var(--ink); font-weight: 600; }
 .satview-how summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: var(--fs-meta); font-weight: 600; color: var(--link); }
 .satview-how p { font-size: var(--fs-meta); color: var(--muted); max-width: 38em; }
 .scope { margin-top: 12px; font-size: var(--fs-note); }
@@ -1268,3 +1269,41 @@ button.sec-h:focus-visible { outline: 0; } button.sec-h:focus-visible::before { 
 .suit-line .suit-picks { margin-top: 8px; grid-template-columns: minmax(0, 1fr); }
 .suit-line .suit-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: var(--fs-note); }   /* a p in .clear-line is meta size, and Turn on took it */
 .suit-line .suit-do .btn { width: auto; flex: 1 1 auto; white-space: nowrap; }
+/* Your places first (15 December 2026; docs/DESIGN.md, "Your places first: a morning briefing"): with places saved the
+   home page opens on a card for each, today's level over the next days, then the readings, each with its own time in
+   the muted line under it. Tiles of the app look; the level's colour on its words and marks only. The question and the
+   search follow under "Find another place"; while a search is typed the cards step aside for its results. */
+.has-brief .opening:not(.brief-open) { padding-top: 28px; }
+.find-h { font-size: var(--fs-sheet); font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
+.has-q .brief-open, .has-q .brief-body { display: none; }
+.brief { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+.brief-card article { height: 100%; padding: 16px 18px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-tile); }
+.brief-card h3 { font-size: var(--fs-head); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+.brief-card h3 a { color: var(--ink); text-decoration: none; }
+.brief-card h3 a:hover { text-decoration: underline; }
+.brief-card .meta { margin-top: 2px; }
+.brief-official { margin-top: 10px; padding: 10px 12px; font-size: var(--fs-note); background: var(--notice-bg); border: 1px solid var(--notice-line); border-radius: var(--radius); }
+.brief-lead { margin-top: 10px; font-size: var(--fs-note); font-weight: 600; }
+.brief-level { margin-top: 10px; font-size: var(--fs-word); font-weight: 700; }
+.brief-why { margin-top: 4px; font-size: var(--fs-note); color: var(--muted); }
+.brief-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 12px; padding: 3px; border-radius: var(--radius); background: var(--track); }
+.brief-days li { display: grid; gap: 2px; padding: 6px 8px 7px; border-radius: var(--radius-mark); background: var(--card); font-size: var(--fs-meta); }
+.brief-days .bd-name { color: var(--k-na); }
+.brief-days .bd-level { font-weight: 700; }
+.brief-days .bd-level::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-right: .4em; border-radius: 50%; background: var(--unknown); }
+.brief-days .lv-low .bd-level::before { background: var(--low); } .brief-days .lv-moderate .bd-level::before { background: var(--moderate); }
+.brief-days .lv-high .bd-level::before { background: var(--high); } .brief-days .lv-veryhigh .bd-level::before { background: var(--veryhigh); }
+.brief-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.brief-facts dt { font-size: var(--fs-meta); color: var(--muted); }
+.brief-facts dd b { display: block; font-size: var(--fs-body); font-weight: 700; line-height: 1.25; }
+.brief-facts dd span { display: block; margin-top: 2px; font-size: var(--fs-meta); color: var(--muted); line-height: 1.35; }
+.brief-facts .brief-at { color: var(--ink); }
+.brief-since { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--fs-note); }
+.brief-since h4 { font-size: var(--fs-note); font-weight: 700; }
+.brief-since ul { margin-top: 4px; padding-left: 1.1em; list-style: disc; }
+.brief-since.none p, .brief-since.quiet p { margin-top: 4px; color: var(--muted); }
+.brief-limits { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--fs-meta); color: var(--k-na); }
+.brief-limits p + p { margin-top: 4px; }
+.brief-foot { margin-top: 12px; max-width: 720px; }
+@media (min-width: 760px) { .brief { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1100px) { .brief { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

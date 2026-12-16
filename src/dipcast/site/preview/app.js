@@ -117,6 +117,7 @@ let syncTimer = null;
 const syncSoon = () => { clearTimeout(syncTimer); syncTimer = setTimeout(() => { if (DATA && DATA.push) window.PVAlerts.sync(DATA.push, knownSaved()).catch(() => {}); }, 1000); };
 function setLists(next) { LISTS = next; const ok = storeLists(); syncSoon();
   if (typeof writeSeen === 'function') writeSeen(new Set(allSaved(LISTS)));   // since.js: a place unsaved loses its note
+  dropMorning(allSaved(LISTS));   // and its morning note (briefHtml)
   return ok; }
 // Another tab changed them (the live site, say): follow it, or this tab's next change would undo that one.
 window.addEventListener('storage', e => {
@@ -276,6 +277,62 @@ function tallyHtml(day) {
 }
 // An area's count, on its card and under its name on its own page: one sentence, so the two cannot differ.
 const areaCount = (a, day) => `${a.n} places · ${a.low} at low risk ${esc(dayWord(day))}${a.plain ? ` · ${a.plain} with no monitored overflow upstream` : ''}`;
+// ------------------------------------------------------------------------------------------------ your places first
+// The home page with places saved opens on them (docs/DESIGN.md, "Your places first: a morning briefing", 15 December
+// 2026): a card for each, up to BRIEF_MAX, in the order saved, with today's level, the next days, the overflows, the
+// river, the water and the rain, each reading with its own time, and what changed since this browser last showed the
+// place on an earlier day (model.js, briefing and briefSince). Only on today's view with no search or area, since the
+// card is about today. The notes it compares with are kept in this browser under MORNING_KEY and sent nowhere.
+const BRIEF_MAX = 6, MORNING_KEY = 'dipcast.morning';
+let MORNING = null;   // { kept, anchors }: the notes as they were when the page opened, so the lines stay for the visit
+function morningNotes() {
+  if (MORNING) return MORNING;
+  const kept = P.readBriefNotes(stored(MORNING_KEY)), anchors = new Map();
+  for (const [id, k] of Object.entries(kept)) { const a = P.briefAnchor(k, today()); if (a) anchors.set(id, a); }
+  return (MORNING = { kept, anchors });
+}
+// Keep what the cards showed today, once they are on screen. A place unsaved loses its note (setLists).
+function noteMorning(spots) {
+  const m = morningNotes(), notes = spots.map(s => P.briefNote(s, DATA, now()));
+  m.kept = P.keepBriefNotes(m.kept, notes, savedIds());
+  try { localStorage.setItem(MORNING_KEY, JSON.stringify(m.kept)); } catch (e) { /* a browser that keeps nothing compares nothing */ }
+}
+function dropMorning(saved) {
+  const m = morningNotes(), keep = new Set(saved);
+  for (const id of Object.keys(m.kept)) if (!keep.has(id)) delete m.kept[id];
+  try { localStorage.setItem(MORNING_KEY, JSON.stringify(m.kept)); } catch (e) { /* nothing kept */ }
+}
+const briefShown = () => route.screen === 'find' && !route.view && !route.area && !route.q && homeDay() === today() && knownSaved().length > 0;
+const briefSpots = () => knownSaved().slice(0, BRIEF_MAX).map(spotOf).filter(Boolean);
+function briefCardHtml(s) {
+  const b = P.briefing(s, DATA, now()), since = P.briefSince(morningNotes().anchors.get(s.id) || null, P.briefNote(s, DATA, now()), now());
+  const sub = [b.water, b.area].filter(Boolean).join(' · ');
+  const sinceHtml = !since ? '' : since.state === 'changed'
+    ? `<div class="brief-since"><h4>Since you looked ${esc(since.when)}</h4><ul>${since.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`
+    : `<div class="brief-since ${since.state}"><h4>${since.state === 'none' ? 'Since yesterday' : `Since you looked ${esc(since.when)}`}</h4><p>${esc(since.text)}</p></div>`;
+  return `<li class="brief-card"><article aria-labelledby="brief-${esc(b.id)}">
+    <h3 id="brief-${esc(b.id)}"><a href="${link({ id: b.id })}">${esc(b.name)}</a></h3>${sub ? `<p class="meta">${esc(sub)}</p>` : ''}
+    ${b.official ? `<p class="brief-official"><b>${b.official.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(b.official.brief)}. ${b.official.restricts ? 'Follow it first.' : 'Read it first.'}</p>` : ''}
+    ${b.lead ? `<p class="brief-lead">${esc(b.lead)}</p>` : ''}
+    <p class="level brief-level ${b.cls}">${esc(b.head)}</p>${b.why ? `<p class="brief-why">${esc(b.why)}</p>` : ''}
+    ${b.days.length ? `<ol class="brief-days" aria-label="Pollution risk, next ${b.days.length} days">${b.days.map(d => `<li class="${d.cls}"><span class="bd-name">${esc(d.name)}</span><span class="bd-level">${esc(d.short)}</span></li>`).join('')}</ol>` : ''}
+    ${b.facts.length ? `<dl class="brief-facts">${b.facts.map(f => `<div><dt>${esc(f.k)}</dt><dd><b>${esc(f.v)}</b><span>${esc(f.note)}</span>${f.at ? `<span class="brief-at">${esc(f.at)}</span>` : ''}</dd></div>`).join('')}</dl>` : ''}
+    ${sinceHtml}
+    ${b.limits.length ? `<div class="brief-limits">${b.limits.map(t => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
+  </article></li>`;
+}
+function briefHtml() {
+  const spots = briefSpots(), more = knownSaved().length - spots.length, issued = P.issuedWords(DATA, now());
+  const cold = spots.some(s => P.coldSaid(P.waterTemp(s, today(), now())));
+  return `<section class="opening brief-open" aria-labelledby="title">
+      <h1 id="title" tabindex="-1">Your places today</h1>
+      <p class="lede">${esc(P.longDate(today()))}. SwimSignal updated ${esc(issued.text.replace(/^Issued /, ''))}. Each reading below has its own time.</p>
+    </section>
+    <div class="home-body brief-body"><ul class="brief">${spots.map(briefCardHtml).join('')}</ul>
+      <p class="meta brief-foot">${more > 0 ? `${more === 1 ? 'One more saved place is' : `${more} more saved places are`} on <a href="${link({ view: 'saved' })}">Saved</a>. ` : `<a href="${link({ view: 'saved' })}">Your saved places</a>, with alerts and lists. `}A forecast, not a water test: check the signs at the water before you swim.</p>
+      ${cold ? `<p class="meta brief-foot"><b>Cold water.</b> ${esc(P.COLD_LINE)} <a href="${esc(P.COLD_URL)}">RNLI: cold water shock</a></p>` : ''}
+    </div>`;
+}
 const pickedArea = day => (!route.q && route.area && P.areas(DATA.spots, day).find(a => a.name === route.area)) || null;
 function homeHtml() {
   if (route.view === 'map') return mapViewHtml();
@@ -285,11 +342,12 @@ function homeHtml() {
   const n = DATA.spots.length, issued = P.issuedWords(DATA, now());
   // A picked area opens on the area: its name as the page's title, its count, and the way back. Under the home page's
   // own opening the area's name began two thirds of the way down a phone (560 px of 844). The search is in the header.
-  const area = pickedArea(day);
-  return `${bar(!!area)}<main id="main" class="home${route.q && !area ? ' searching has-q' : ''}">
+  const area = pickedArea(day), brief = !area && briefShown();
+  return `${bar(!!area)}<main id="main" class="home${route.q && !area ? ' searching has-q' : ''}${brief ? ' has-brief' : ''}">
+    ${brief ? briefHtml() : ''}
     ${area ? `<section class="opening slim area-open"><p class="backline"><a href="${link({ day })}">${IC.back}All areas</a></p>
       <h1 id="title" tabindex="-1">${esc(area.name)}</h1><p class="lede">${areaCount(area, day)}</p></section>` : `<section class="opening">
-      <h1 id="title" tabindex="-1">Where do you swim?</h1>
+      ${brief ? '<h2 class="find-h">Find another place</h2>' : '<h1 id="title" tabindex="-1">Where do you swim?</h1>'}
       <p class="lede">Sewage pollution risk for the next five days at ${n} rivers and lakes. A forecast, not a water test.</p>
       <form class="ask" role="search" onsubmit="return false" id="find">
         <label class="sr" for="q">A river, lake, town or postcode</label>
@@ -404,7 +462,8 @@ function resultsHtml(day) {
       ${areaWaters(P.waters(ps, day)).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 && w.name ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}${rows(w.rows.map(r => ({ ...r, area: '' })), day)}</div>`).join('')}</section>`;
   }
   const mine = knownSaved().map(spotOf);
-  if (mine.length) out += `<section class="block"><h2>Your places</h2>${rows(mine.slice(0, 6).map(p => P.placeRow(p, day)), day)}<p class="meta"><a href="${link({ view: 'saved', day })}">${mine.length > 6 ? `All ${mine.length} saved places` : 'Saved places'} and alerts</a></p></section>`;
+  // With the briefing over the page the same places are its cards, so the rows are for another day picked only.
+  if (mine.length && !briefShown()) out += `<section class="block"><h2>Your places</h2>${rows(mine.slice(0, 6).map(p => P.placeRow(p, day)), day)}<p class="meta"><a href="${link({ view: 'saved', day })}">${mine.length > 6 ? `All ${mine.length} saved places` : 'Saved places'} and alerts</a></p></section>`;
   const used = [];
   out += `<section class="block"><h2>${mine.length || here ? 'Every area' : 'Or pick an area'}</h2><ul class="areas">${P.areas(DATA.spots, day).map((a, i) => {
     const id = (AREA_PHOTO[a.name] && a.ids.includes(AREA_PHOTO[a.name]) && photoOf(AREA_PHOTO[a.name]) ? AREA_PHOTO[a.name] : '')
@@ -1248,9 +1307,11 @@ function condsHtml(s, day) {
     // the shore's is, and never part of the water figure.
     + (a.lakeSat ? `<p class="shore sat"><b>Satellite reading.</b> ${esc(a.lakeSat)}</p>` : '')
     // The lake from space, behind DIPCAST_LAKE_SATVIEW (model.js, lakeSatviewSaid), beside the Landsat line: the
-    // newest clear picture, lazy, with its size so nothing moves; in season the week's algae call; how we know, folded.
+    // newest clear picture, lazy, with its size so nothing moves; at an often-green lake its line and latest clear date;
+    // how we know, folded.
     + (a.satview ? `<figure class="satview">${a.satview.img ? `<img data-src="${esc(a.satview.img)}" width="${a.satview.w}" height="${a.satview.h}" alt="${esc(a.satview.alt)}" loading="lazy" decoding="async">` : ''}`
-      + `<figcaption>${a.satview.algae ? `<b>${esc(a.satview.algae)}</b> ` : ''}${esc(a.satview.caption)}</figcaption>`
+      + (a.satview.green ? `<p class="sat-green"><b>${esc(a.satview.green)}</b> ${esc(a.satview.greenMeans)}${a.satview.latest ? ` ${esc(a.satview.latest)}` : ''}</p>` : '')
+      + `<figcaption>${esc(a.satview.caption)}</figcaption>`
       + `<details class="satview-how"><summary>How we know</summary><p>${esc(a.satview.how)}</p></details></figure>` : '')
     + (a.shore ? `<p class="shore"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '')
     // Under the water figure when it is below 15 °C: the RNLI's advice, cited (model.js, coldSaid).
@@ -2010,6 +2071,7 @@ function draw(opts = {}) {
   if (typeof lookedAt === 'function') { const saved = new Set(savedIds());
     if (s && placeDay(s) === today()) lookedAt([s], DATA.generated_at, saved);
     else if (route.view === 'saved' && homeDay() === today() && !readShared(location.hash, dates())) lookedAt(shownList(LISTS).spots.map(spotOf).filter(Boolean), DATA.generated_at, saved); }
+  if (!s && route.screen === 'find' && app.querySelector('.brief')) noteMorning(briefSpots());
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
     mountSatview(); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }

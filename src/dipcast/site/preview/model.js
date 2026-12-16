@@ -216,21 +216,25 @@ function lakeSatSaid(s, iso) {
   return `${x.temp_c} °C at the lake surface on ${longDate(x.date)} (Landsat). ${m >= 5 && m <= 9 ? LAKE_SAT_SUMMER : LAKE_SAT_WINTER} Not part of the estimate. ${LAKE_SAT_CREDIT}`;
 }
 // A lake from space (docs/LAKE-SATVIEW-2026-12.md; build_site.attach_lake_satview, behind DIPCAST_LAKE_SATVIEW): the
-// newest clear Sentinel-2 picture of the lake, dated and credited as Copernicus asks, and from May to September the
-// week's call of the frozen candidate that passed on 2018-19 (docs/LAKE-ALGAE-WEEKLY-2026-12.md). Today only, like
-// every line in Conditions. The page checks the picture's age again with its own date. A missing image is never a
-// reading: no picture, nothing said; in season the gap is said as a gap.
+// newest clear Sentinel-2 picture of the lake, dated and credited as Copernicus asks, and at a lake in the often-green
+// file (amendment 2) the lake-level line "This lake often appears green in satellite imagery." with the date of the
+// latest clear image. Three kinds of algae evidence stay apart (docs/DESIGN.md, 15 December): this one, from past
+// images; "greener than usual for this lake", a change within one lake, which has no code and stays off until it is
+// validated; and an official confirmed report (Northern Ireland's line, northern_ireland.py, unchanged). Today only,
+// like every line in Conditions. The page checks every date's age again with its own date. A missing image is never
+// a reading: it never adds or takes away a line.
 const SATVIEW_MAX_AGE_DAYS = 45;
 const SATVIEW_CREDIT = year => `Contains modified Copernicus Sentinel data ${year}.`;   // Copernicus's own wording
-const SATVIEW_NO_CALL = 'The water was not green enough to say algae is likely. That does not mean there is none.';
+const SATVIEW_GREEN = 'This lake often appears green in satellite imagery.';
+const SATVIEW_GREEN_MEANS = 'This can be associated with algae, but satellite images cannot confirm harmful blooms or toxin levels.';
 const SATVIEW_HOW = 'The picture is the newest Sentinel-2 image in which at least 9 in 10 of the lake was clear of cloud and the lake itself looked dark, as open water does. It is a picture of that day, not a measurement, and it says nothing about whether the water is fit to swim in. No picture means no clear image in the last 45 days, not anything about the water.';
-const SATVIEW_HOW_ALGAE = '"Algae likely" means the water looked green enough from space for a model to estimate 20 µg/l of chlorophyll or more, from the newest clear image of the last 7 days. Tested on May to September 2018 and 2019, at English lakes it never saw, it was right 22 times in 25 and said so in about 4 in 10 of the weeks with that much chlorophyll. 19 of those 25 calls were at the Norfolk Broads, and deep lakes, such as the Lake District\'s, were barely tested. It reads chlorophyll in open water, not blue-green algae, toxins or the shore. Most weeks have no clear image. Outside May to September it is not given: there it has not been tested. Follow any official notice and the signs at the water first.';
+const SATVIEW_HOW_GREEN = (green, clear, season) => `"Often appears green" describes this lake over the ${season} season, not this week. From May to September ${season}, ${green} of the ${clear} weeks with a clear satellite image showed water green enough for a model to estimate 20 µg/l of chlorophyll or more. We say it only where that was at least a third of at least 6 such weeks. Satellite readings like this have told lakes apart better than they have told one week from another at the same lake, so this line does not say whether today is better or worse than usual. It reads open water, not blue-green algae, toxins or the shore. Follow any official notice and the signs at the water first.`;
 const dayMonth = (iso, todayIso) => { const d = noon(iso), y = d.getFullYear();
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + (String(y) === String(todayIso).slice(0, 4) ? '' : ` ${y}`); };
 function lakeSatviewSaid(s, iso) {
   const x = s && s.lake_satview;
   if (!x || s.kind !== 'lake' || iso !== today()) return null;
-  const out = { img: '', w: 0, h: 0, alt: '', caption: '', algae: '', how: SATVIEW_HOW };
+  const out = { img: '', w: 0, h: 0, alt: '', caption: '', green: '', greenMeans: '', latest: '', how: SATVIEW_HOW };
   const ok = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
   if (ok(x.date) && typeof x.img === 'string' && /^satview\/[\w.-]+\.webp$/.test(x.img) && x.w > 0 && x.h > 0) {
     const age = Math.round((noon(iso) - noon(x.date)) / 864e5);
@@ -239,16 +243,18 @@ function lakeSatviewSaid(s, iso) {
         caption: `Satellite image, ${dayMonth(x.date, iso)}. ${SATVIEW_CREDIT(x.date.slice(0, 4))}` });
     }
   }
-  const a = x.algae, m = +iso.slice(5, 7);
-  if (a && a.week_to === iso && m >= 5 && m <= 9) {
-    if (a.likely === true && ok(a.image)) out.algae = `From space this week: algae likely (image of ${dayMonth(a.image, iso)}).`;
-    else if (a.likely === false && ok(a.image)) out.algae = `From space this week: no call (image of ${dayMonth(a.image, iso)}). ${SATVIEW_NO_CALL}`;
-    else if (a.likely === null || a.likely === undefined) out.algae = 'From space this week: no clear image.';
-    if (out.algae) out.how += ' ' + SATVIEW_HOW_ALGAE;
+  const g = x.often_green, n = k => Number.isInteger(g && g[k]) && g[k] >= 0;
+  if (g && n('season') && n('clear_weeks') && n('green_weeks') && g.green_weeks <= g.clear_weeks && g.clear_weeks > 0) {
+    out.green = SATVIEW_GREEN;
+    out.greenMeans = SATVIEW_GREEN_MEANS;
+    const d = x.latest_clear, age = ok(d) ? Math.round((noon(iso) - noon(d)) / 864e5) : -1;
+    // No date, or one too old, says nothing: a read that stopped early is not evidence that no clear image exists.
+    if (age >= 0 && age <= SATVIEW_MAX_AGE_DAYS) out.latest = `Latest clear satellite image: ${dayMonth(d, iso)}.`;
+    out.how += ' ' + SATVIEW_HOW_GREEN(g.green_weeks, g.clear_weeks, g.season);
+    // The credit is owed for any product made from the data, so the line carries it with no picture too.
+    if (!out.img) out.caption = SATVIEW_CREDIT(age >= 0 && age <= SATVIEW_MAX_AGE_DAYS ? d.slice(0, 4) : g.season);
   }
-  // The credit is owed for any product made from the data, so a call with no picture carries it too.
-  if (out.algae && !out.img && ok(a.image)) out.caption = SATVIEW_CREDIT(a.image.slice(0, 4));
-  return out.img || out.algae ? out : null;
+  return out.img || out.green ? out : null;
 }
 // The cold-water line beside a water figure under 15 °C (idea 7, docs/USEFUL-IDEAS-2026-12.md; wording for Ethan to
 // sign off, docs/DESIGN.md "A cold-water line beside the water temperature"). The RNLI's page defines water below 15 °C
@@ -896,12 +902,167 @@ function queryFor(r) {
   return r.id ? `spot/${r.id}/${s ? '?' + s : ''}` : s ? '?' + s : './';
 }
 
+// ------------------------------------------------------------------------------------------------ the morning briefing
+// The home page with places saved (docs/DESIGN.md, "Your places first: a morning briefing", 15 December 2026): each
+// saved place as one card a regular swimmer can read in a few seconds. Everything on it is already on the place's own
+// page: the answer's headline (answer), the next three days' levels (dayTabs), the live overflow status, the river
+// gauge, the water temperature and the rain. What it adds is when each reading was taken, kept apart from when
+// SwimSignal last updated, and what has changed since this browser last showed the place on an earlier day.
+const BRIEF_DAYS = 3;
+const MONTH = iso => noon(iso).toLocaleDateString('en-GB', { month: 'long' });
+// When each source was read, as a clock time on the same day and a weekday and time otherwise.
+const atWords = (ms, nowMs) => (new Date(ms).toDateString() === new Date(nowMs).toDateString() ? hm(ms) : clock(ms));
+// The overflow feeds' own update times for this place (now.quiet_by_feed, one per company), oldest first. A company
+// whose overflow is discharging is not in that list, so the build's poll time stands in where the list is empty.
+function feedTimes(s) {
+  return ((s.now || {}).quiet_by_feed || []).map(f => Date.parse(f.updated_at)).filter(Number.isFinite).sort((a, b) => a - b);
+}
+function overflowFact(s, data, nowMs) {
+  const c = liveCover(s), n = s.now || {};
+  if (!c) return null;
+  const k = Math.min(c.mon, n.discharging_upstream || 0), rest = c.total - c.mon, recent = Number.isInteger(n.recent_upstream) ? n.recent_upstream : 0;
+  // Under partial coverage a quiet count is never said as "none": only the reporting monitors indicate no spill, and
+  // the overflows that do not report could be spilling unseen (Ethan's review of PR 1009, 15 December 2026).
+  const v = c.kind === 'none' ? 'Live status unavailable' : k ? `${k} spilling` : c.kind === 'full' ? 'None spilling' : 'No spills indicated by reporting monitors';
+  const notes = [c.kind === 'none' ? `0 of ${c.total} monitors reporting.`
+    : `${c.kind === 'full' ? (c.total === 1 ? '1 of 1 monitor' : `${c.total} of ${c.total} monitors`) : `${c.mon} of ${c.total} monitors`} reporting${rest ? `; ${rest} could be spilling unseen` : ''}.`];
+  if (recent > 0) notes.push(`${recent === 1 ? '1 spill' : `${recent} spills`} upstream ended in the last 48 hours.`);
+  const t = feedTimes(s), polled = polledMs(data);
+  const at = c.kind === 'none' ? '' : t.length ? (t[t.length - 1] - t[0] > 15 * 60e3 ? `Feeds updated ${atWords(t[0], nowMs)} to ${atWords(t[t.length - 1], nowMs)}` : `Feeds updated ${atWords(t[t.length - 1], nowMs)}`)
+    : Number.isFinite(polled) ? `Feeds read ${atWords(polled, nowMs)}` : '';
+  return { k: 'Overflows upstream', v, note: notes.join(' '), at };
+}
+const RS_WORDS = { low: 'Low', normal: 'Usual level', high: 'High', 'very high': 'Very high' };
+function riverFact(s, nowMs) {
+  const rs = s.river_state;
+  if (!rs || !RS_WORDS[rs.label] || isNil(rs.level_m)) return null;
+  const t = Date.parse(rs.observed_at), k = rs.water === 'lake' ? 'Lake level' : 'River level';
+  if (rs.stale) return { k, v: 'No current reading', note: `Gauge at ${rs.station}.`, at: Number.isFinite(t) ? `Last reading ${clock(t)}` : '' };
+  const r = rs.rise_6h_m, moving = isNil(r) ? '' : r >= 0.05 ? ', rising' : r <= -0.05 ? ', falling' : ', steady';
+  return { k, v: RS_WORDS[rs.label] + moving, note: `${num(rs.level_m, 2)} m at ${rs.station}${rs.same_river === false ? ', a different watercourse' : ''}.`,
+    at: Number.isFinite(t) ? `Reading ${atWords(t, nowMs)}` : '' };
+}
+function waterFact(s, iso, nowMs) {
+  const wt = waterTemp(s, iso, nowMs);
+  if (!wt) return null;
+  const measured = /^Measured/.test(wt.note);
+  return { k: 'Water', v: wt.value, note: wt.note, at: measured ? '' : 'Estimate, not a reading' };
+}
+function rainFact(s, iso, nowMs) {
+  const x = (s.days || []).find(d => d.date === iso);
+  if (!x || isNil(x.rain_48h_mm)) return null;
+  const t = Date.parse((s.assumptions || {}).rain_issued_at);
+  return { k: 'Rain', v: rainSaid(x.rain_48h_mm), note: 'In the 2 days to midday, rain fallen and forecast.', at: Number.isFinite(t) ? `Rain forecast issued ${atWords(t, nowMs)}` : '' };
+}
+// What the card cannot say, or says with less behind it in winter: kept in view, one line each, never folded.
+function briefLimits(s, iso) {
+  const out = [], l = level(s);
+  if (l === NO_FORECAST) out.push('Forecast unavailable here in this update.');
+  else if (!daily(s)) out.push(`No daily sewage spill forecast here: ${plainLevel(l) ? 'no monitored overflow was found upstream' : 'the forecast does not cover it'}. Other risks still apply.`);
+  else {
+    const x = (s.days || []).find(d => d.date === iso);
+    if (x && ecoliUntested(x)) out.push(`No E. coli estimate in ${MONTH(iso)}: it is tested only for May to September, when the Environment Agency takes samples, so it does not set this level.`);
+    if (!dayRows(s).some(r => r.date === iso && r.level)) out.push('No forecast for today in this update.');
+  }
+  return out;
+}
+function briefing(s, data, nowMs) {
+  const iso = today(), a = answer(s, iso, data, nowMs), o = official(s);
+  const days = daily(s) ? dayTabs(s, data).slice(0, BRIEF_DAYS).map(t => ({ date: t.date, name: capFirst(dayNm(t.date)), cls: t.cls, short: t.short })) : [];
+  const facts = [overflowFact(s, data, nowMs), riverFact(s, nowMs), waterFact(s, iso, nowMs), rainFact(s, iso, nowMs)].filter(Boolean);
+  return { id: s.id, name: s.name, kind: s.kind, area: s.area || '', water: s.river && !fold(s.name).includes(fold(s.river)) ? s.river : '',
+    head: a.head, cls: a.cls, lead: a.lead, why: a.why[0] || '', official: o ? { brief: o.brief, restricts: o.restricts } : null,
+    days, facts, cold: a.cold || '', limits: briefLimits(s, iso) };
+}
+
+// What changed since this browser last showed a place on an earlier day. The note is the briefing's own facts, kept
+// in this browser's local storage (app.js, MORNING_KEY) and sent nowhere: one from today, replaced at each look, and
+// the last one from an earlier day, which is what today is compared with. A first look, or a browser that keeps
+// nothing, has nothing to compare and says so; this never stands in for a check of the water.
+function briefNote(s, data, nowMs) {
+  const n = s.now || {}, c = liveCover(s), rs = s.river_state, wt = waterTemp(s, today(), nowMs);
+  const k = n.discharging_upstream, known = !!c && c.kind !== 'none' && Number.isInteger(k) && (k > 0 || (!n.feed_down_upstream && !n.stale_upstream));
+  const cl = s.classification, o = official(s);
+  return { id: s.id, day: today(), at: nowMs, forecast: String(data.generated_at),
+    days: daily(s) ? dayRows(s).map(r => ({ date: r.date, level: r.level || null })) : [],
+    plain: daily(s) ? null : level(s), discharging: known ? k : null,
+    river: rs && !rs.stale && !isNil(rs.level_m) && rs.station ? { m: Number(rs.level_m), station: String(rs.station).slice(0, 80), at: String(rs.observed_at || '').slice(0, 40) } : null,
+    water: wt && !wt.ahead && !wt.dated ? parseFloat(String(wt.value).replace(/^About /, '')) : null,
+    rating: cl && cl.class ? `${String(cl.class).toLowerCase()} ${cl.year}` : null, official: o ? o.brief.slice(0, 300) : null };
+}
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+function briefNoteOK(x) {
+  return !!x && typeof x === 'object' && typeof x.id === 'string' && ISO_DAY.test(x.day || '') && Number.isFinite(x.at)
+    && typeof x.forecast === 'string' && Number.isFinite(Date.parse(x.forecast)) && Array.isArray(x.days) && x.days.length <= 5
+    && x.days.every(d => d && ISO_DAY.test(d.date || '') && (d.level === null || ORDER[d.level] !== undefined))
+    && (x.plain === null || typeof x.plain === 'string') && (x.discharging === null || (Number.isInteger(x.discharging) && x.discharging >= 0))
+    && (x.river === null || (x.river && Number.isFinite(x.river.m) && typeof x.river.station === 'string'))
+    && (x.water === null || Number.isFinite(x.water))
+    && (x.rating === null || typeof x.rating === 'string') && (x.official === null || typeof x.official === 'string');
+}
+// The kept notes, { id: { prev, cur } }, from the stored text; anything else reads as nothing kept.
+function readBriefNotes(text) {
+  let o = null; try { o = JSON.parse(text || 'null'); } catch (e) { o = null; }
+  const out = {};
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+  for (const [id, v] of Object.entries(o)) {
+    if (!v || typeof v !== 'object') continue;
+    const prev = briefNoteOK(v.prev) && v.prev.id === id ? v.prev : null, cur = briefNoteOK(v.cur) && v.cur.id === id ? v.cur : null;
+    if (prev || cur) out[id] = { prev, cur };
+  }
+  return out;
+}
+// The note today is compared with: the latest from a day before today.
+function briefAnchor(kept, iso) {
+  if (!kept) return null;
+  if (kept.cur && kept.cur.day < iso) return kept.cur;
+  return kept.prev && kept.prev.day < iso ? kept.prev : null;
+}
+// The notes after a look: today's replaces today's; a note from an earlier day becomes the one compared with. Only the
+// places still saved are kept.
+function keepBriefNotes(kept, notes, saved) {
+  const out = {};
+  for (const id of saved) { const k = kept[id], n = notes.find(x => x.id === id);
+    if (!n) { if (k) out[id] = k; continue; }
+    out[id] = { prev: briefAnchor(k, n.day), cur: n }; }
+  return out;
+}
+const lookedOn = (note, nowMs) => {
+  const back = Math.round((noon(today()) - noon(note.day)) / 864e5), t = hm(note.at);
+  return back === 1 ? `yesterday at ${t}` : back > 1 && back < 7 ? `on ${weekday(note.day)} at ${t}` : `on ${shortDate(note.day)} at ${t}`;
+};
+const lvSaid = l => (l ? (ORDER[l] !== undefined ? `${l} risk` : (COVER[l] || 'no level').toLowerCase()) : 'no forecast');
+const spillingWords = k => (k === 0 ? 'none' : `${k}`);
+function briefSince(prev, cur, nowMs) {
+  if (!cur) return null;
+  if (!prev) return { state: 'none', text: 'Nothing to compare with yet. From tomorrow this card says what changed since today.' };
+  const when = lookedOn(prev, nowMs), items = [];
+  const d0 = cur.days[0], was = d0 && prev.days.find(d => d.date === d0.date);
+  if (d0 && was && was.level !== d0.level) items.push(`Today's level: ${lvSaid(was.level)} in the forecast you saw then, ${lvSaid(d0.level)} now.`);
+  else if (!d0 && prev.plain !== cur.plain && cur.plain) items.push(`Level: ${lvSaid(prev.plain)} then, ${lvSaid(cur.plain)} now.`);
+  if (prev.discharging !== null && cur.discharging !== null && prev.discharging !== cur.discharging)
+    items.push(`Overflows reported spilling upstream: ${spillingWords(prev.discharging)} then, ${spillingWords(cur.discharging)} now.`);
+  if (prev.river && cur.river && prev.river.station === cur.river.station) {
+    const dm = cur.river.m - prev.river.m;
+    if (Math.abs(dm) >= 0.05) items.push(`River level ${dm > 0 ? 'up' : 'down'} ${num(Math.abs(dm), 2)} m at ${cur.river.station}.`);
+  }
+  if (prev.water !== null && cur.water !== null && Math.abs(cur.water - prev.water) >= 1)
+    items.push(`Water temperature: about ${num(prev.water)} °C then, about ${num(cur.water)} °C now.`);
+  if (prev.rating && cur.rating && prev.rating !== cur.rating) items.push(`Rating: ${prev.rating} then, ${cur.rating} now.`);
+  if (prev.official !== cur.official) items.push(cur.official ? `Official notice now shown: ${cur.official}.` : 'The official notice shown then is no longer shown. That is not an all-clear.');
+  const checked = [d0 ? 'today\'s level' : 'the level', cur.discharging !== null && prev.discharging !== null ? 'the overflows reported spilling upstream' : '',
+    prev.river && cur.river ? 'the river level' : '', prev.water !== null && cur.water !== null ? 'the water temperature' : ''].filter(Boolean);
+  return items.length ? { state: 'changed', when, items }
+    : { state: 'quiet', when, text: `No change in ${list(checked)}.` };
+}
+
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
-  lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_NO_CALL, SATVIEW_HOW, SATVIEW_HOW_ALGAE };
+  lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,
+  briefing, briefNote, briefNoteOK, readBriefNotes, briefAnchor, keepBriefNotes, briefSince };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;
 })();

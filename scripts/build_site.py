@@ -2721,6 +2721,24 @@ def attach_coastal_spills(sites: list[dict], now: pd.Timestamp, points_file: Pat
         return {"error": str(e)}
 
 
+def attach_scottish_spills(sites: list[dict], now: pd.Timestamp) -> dict:
+    """Scottish Water's overflow monitors near each Scottish bathing water and which indicated an overflow in the 48
+    hours to the stored snapshot (scotland_spills.attach): no request, as ingest.scottish_water polled it. Only with
+    DIPCAST_SCOTTISH_WATER=1, which keeps the snapshot current; off, nothing is attached. A failure says the monitors
+    could not be read on every row, never nothing, and never stops the build."""
+    from dipcast import scotland_spills
+    from dipcast.ingest import scottish_water as sw
+    if not config.SCOTTISH_WATER:
+        return {"off": True}
+    try:
+        path = config.state_read(sw.LATEST_FILE)
+        snap = pd.read_parquet(path) if path.exists() else None
+        return scotland_spills.attach(sites, snap, _net(), pd.Timestamp(now).tz_convert("UTC"))
+    except Exception as e:  # noqa: BLE001 - an observation beside the directory must not sink the build
+        log.warning("Scottish spills nearby: %s", e)
+        return {"error": str(e), **scotland_spills.attach(sites, None, None, pd.Timestamp(now).tz_convert("UTC"))}
+
+
 def site_point(s: dict, points: dict) -> tuple[float, float] | None:
     """A directory site's (lat, lon): its own where its source gives one (Scotland, Ireland, Northern Ireland), else
     its sampling point on file (BATHING_WATER_POINTS: England, Wales), else None."""
@@ -3047,25 +3065,31 @@ def attach_lake_sat(results: list[dict], now=None, read=None) -> dict:
     return out | {k: got.get(k) for k in ("day", "read", "lakes", "with_reading", "scenes", "read_pairs", "stopped", "requests", "bytes")}
 
 
-# ------------------------------------------------------------------ a lake from space: picture and weekly algae call
+# ------------------------------------------------------------------ a lake from space: picture and "often appears green"
 # docs/LAKE-SATVIEW-2026-12.md. Off unless DIPCAST_LAKE_SATVIEW=1 (config.LAKE_SATVIEW). The read is
 # scripts/lake_satview.py (Earth Search, Sentinel-2 Collection 1), once a UK day, its cache in the state folder.
+# Amendment 2 (Ethan, 15 Dec 2026): the page says only the lake-level fact "often appears green" (frozen from the
+# 2026 season), with the date of the latest clear image. The weekly call ("this week", a change within one lake) is
+# read and kept by the read but no longer carried to the page: within-lake skill has not been shown (Galileo Exp 6).
 LAKE_SATVIEW_DIR = "lake_satview"     # in the state folder: the day's file, every scene read, the pictures, a ledger a day
 LAKE_SATVIEW_SITE = "satview"         # in the site: the pictures the pages show, named by lake and scene
 LAKE_SATVIEW_PICTURE_DAYS = 45        # no picture over 45 days old, image date to the page's day (the page checks again)
 
 
-def lake_satview_block(pic: dict | None, algae: dict | None, today: date) -> dict | None:
+def lake_satview_block(pic: dict | None, often: dict | None, latest: str | None, today: date) -> dict | None:
     """What a lake spot carries: the picture ({date, img, w, h}) if it is at most LAKE_SATVIEW_PICTURE_DAYS old and
-    not dated after `today`, and in season the week's call ({week_to, image, likely}) for `today` only. None if
-    neither."""
+    not dated after `today`; and, at a place in the often-green file, `often_green` ({season, clear_weeks,
+    green_weeks}) all year, with `latest_clear`, the newer of the picture's date and the core's latest usable scene,
+    each only if at most LAKE_SATVIEW_PICTURE_DAYS old. None if neither. A missing date is left out, never guessed."""
     out = {}
-    if pic and pic.get("date") and pic.get("img"):
-        age = (today - date.fromisoformat(pic["date"])).days
-        if 0 <= age <= LAKE_SATVIEW_PICTURE_DAYS:
-            out.update({"date": pic["date"], "img": f"{LAKE_SATVIEW_SITE}/{pic['img']}", "w": int(pic["w"]), "h": int(pic["h"])})
-    if algae and algae.get("week_to") == today.isoformat() and today.month in (5, 6, 7, 8, 9):
-        out["algae"] = {"week_to": algae["week_to"], "image": algae.get("image"), "likely": algae.get("likely")}
+    fresh = lambda d: bool(d) and 0 <= (today - date.fromisoformat(d)).days <= LAKE_SATVIEW_PICTURE_DAYS  # noqa: E731
+    if pic and pic.get("img") and fresh(pic.get("date")):
+        out.update({"date": pic["date"], "img": f"{LAKE_SATVIEW_SITE}/{pic['img']}", "w": int(pic["w"]), "h": int(pic["h"])})
+    if often:
+        out["often_green"] = {k: int(often[k]) for k in ("season", "clear_weeks", "green_weeks")}
+        seen = [d for d in (out.get("date"), latest) if fresh(d)]
+        if seen:
+            out["latest_clear"] = max(seen)
     return out or None
 
 
@@ -3077,23 +3101,24 @@ def attach_lake_satview(results: list[dict], site: Path = SITE, now=None, read=N
         return {"on": False}
     today = (now or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").date()
     folder = config.STATE / LAKE_SATVIEW_DIR
-    out = {"on": True, "places": 0, "pictures": 0, "algae": 0}
+    out = {"on": True, "places": 0, "pictures": 0, "often_green": 0}
     try:
+        import lake_satview   # scripts/, beside this file
+        often = lake_satview.load_often()
         if read is None:
-            import lake_satview   # scripts/, beside this file
             read = lake_satview.read_day
         got = read(today, folder)
     except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
         log.warning("lake satellite view: %s", e)
         return out | {"error": str(e)[:300]}
-    spots, pics, algae = got.get("spots") or {}, got.get("pictures") or {}, got.get("algae") or {}
+    spots, pics, latest = got.get("spots") or {}, got.get("pictures") or {}, got.get("latest_usable") or {}
     dest = site / LAKE_SATVIEW_SITE
     shutil.rmtree(dest, ignore_errors=True)
     shown = set()
     for r in results:
         if r.get("kind") != "lake":
             continue
-        block = lake_satview_block(pics.get(spots.get(r.get("id"))), algae.get(r.get("id")), today)
+        block = lake_satview_block(pics.get(spots.get(r.get("id"))), often.get(r.get("id")), latest.get(r.get("id")), today)
         if not block:
             continue
         if block.get("img"):
@@ -3106,8 +3131,8 @@ def attach_lake_satview(results: list[dict], site: Path = SITE, now=None, read=N
                     shutil.copyfile(src, dest / src.name)
                     shown.add(src.name)
                 out["pictures"] += 1
-        if block.get("algae"):
-            out["algae"] += 1
+        if block.get("often_green"):
+            out["often_green"] += 1
         if block:
             r["lake_satview"] = block
             out["places"] += 1
@@ -7189,6 +7214,12 @@ def build(refresh: bool = True) -> dict:
     # request a day, one row a gauge, to 30 September 2027. A log: nothing reaches the site.
     from dipcast import gauge_feed_delay
     health["gauge_feed_delay"] = gauge_feed_delay.log_day(generated, __version__)
+    # The forecast verification archive (docs/VERIFICATION-ARCHIVE-2026-12.md): every issued forecast in one record shape,
+    # the sea temperature, wave and EA risk forecasts no provider keeps, and the observations that verify them, with
+    # sealed outcomes kept out. Its own files in the state folder; nothing reaches the site, and it cannot stop a build.
+    from dipcast import verification_archive
+    health["verification_archive"] = verification_archive.run(generated, coastal_sites=coastal.get("sites")) if refresh else {
+        "no refresh": True}
     (SITE / "data" / "coastal.json").write_text(json.dumps(coastal))
     health["coastal"] = {"status": coastal["status"], "sites": len(coastal["sites"]),
                          "samples": coastal.get("samples", {}).get("state"),
@@ -7215,7 +7246,9 @@ def build(refresh: bool = True) -> dict:
     from dipcast.scotland import fetch as fetch_scotland
     scotland = fetch_scotland()
     n_sepa = attach_sepa(results, scotland)   # the Scotland trial's spots: SEPA's rating and page
+    scottish_spills = attach_scottish_spills(scotland["sites"], generated)   # Scottish Water's monitors nearby: no request
     health["scotland"] = {"state": scotland["state"], "sites": len(scotland["sites"]), "trial_spots_rated": n_sepa,
+                          "spills_nearby": scottish_spills,
                           **({"error": scotland["error"]} if scotland.get("error") else {})}
     # The Republic of Ireland's bathing waters: the EPA's list, samples and restrictions (ireland.py).
     from dipcast.ireland import fetch as fetch_ireland
@@ -7232,7 +7265,10 @@ def build(refresh: bool = True) -> dict:
     attach_history(northern_ireland, "northern_ireland")   # the link to every sample since 2017 (sample_history.py): no request
     attach_typical(northern_ireland, "northern_ireland")
     rain_history.attach(northern_ireland, "northern_ireland")   # past samples by rain: no request
+    from dipcast.northern_ireland import attach_extras as ni_extras
+    ni_more = ni_extras(northern_ireland)   # DAERA's daily predictions and NIEA's algae confirmations: two requests
     health["northern_ireland"] = {"state": northern_ireland["state"], "sites": len(northern_ireland["sites"]),
+                                  "extras": ni_more,
                                   **({"error": northern_ireland["error"]} if northern_ireland.get("error") else {})}
     # Their water temperature (#492 stage 4): the cached air around them, and cells of their own where none reaches.
     nations = {"wales": wales, "scotland": scotland, "ireland": ireland, "northern_ireland": northern_ireland}
