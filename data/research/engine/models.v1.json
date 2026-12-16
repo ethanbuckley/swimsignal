@@ -1,0 +1,92 @@
+{
+ "version": "1.0.0",
+ "written": "2026-12-16",
+ "about": "The forecast engine's model registry (src/dipcast/engine/models.py, docs/FORECAST-ENGINE-2026-12.md). Each entry's sha256 covers every field but sha256 and status; a model whose content does not match is not run. Change a model by adding a new version; mark the old one retired, never delete it.",
+ "models": [
+  {
+   "name": "production",
+   "version": "1",
+   "family": "production",
+   "role": "reference",
+   "cadence": "hourly",
+   "required": [
+    "p_production"
+   ],
+   "optional": [],
+   "params": {},
+   "features_version": "f1",
+   "provenance": "The existing SwimSignal E. coli model's chance (forecast_points.p_ecoli), passed through unchanged.",
+   "sha256": "a239a9e4f2b7af1e0c70c4bb1123f6a516f984056ee07ce0591bc27c725d1e88",
+   "status": "active"
+  },
+  {
+   "name": "climatology",
+   "version": "1",
+   "family": "climatology",
+   "role": "baseline",
+   "cadence": "daily",
+   "required": [
+    "base_rate"
+   ],
+   "optional": [],
+   "params": {
+    "sigma": 0.75
+   },
+   "features_version": "f1",
+   "provenance": "The base rate by water type in the stamped E. coli model, as the archive's ecoli_gt900 baseline. sigma: Hand-set placeholder for testing the engine's plumbing. Not fitted to any outcome; not evidence of skill.",
+   "sha256": "ec392c9bd81c45c06ebacd4a22e8cd25d98c102a8260d478a69ebc4a93a52952",
+   "status": "active"
+  },
+  {
+   "name": "rain48",
+   "version": "0.1",
+   "family": "log_linear",
+   "role": "candidate",
+   "cadence": "hourly",
+   "required": [
+    "base_rate",
+    "lrain48"
+   ],
+   "optional": [],
+   "params": {
+    "sigma": 0.7,
+    "intercept": -0.35,
+    "coef": {
+     "lrain48": 0.3
+    }
+   },
+   "features_version": "f1",
+   "provenance": "Hand-set placeholder for testing the engine's plumbing. Not fitted to any outcome; not evidence of skill.",
+   "sha256": "c4a3f90aaf5c0dfa5ab7c583ad56d3c3d957728cf53d1fc43bf530ec076ba60d",
+   "status": "active"
+  },
+  {
+   "name": "issue_rain",
+   "version": "0.1",
+   "family": "log_linear",
+   "role": "candidate",
+   "cadence": "15min",
+   "required": [
+    "base_rate",
+    "lrain_obs24",
+    "lrain_fcst"
+   ],
+   "optional": [
+    "lflow"
+   ],
+   "params": {
+    "sigma": 0.7,
+    "intercept": -0.4,
+    "coef": {
+     "lrain_obs24": 0.25,
+     "lrain_fcst": 0.2,
+     "lflow": 0.3
+    }
+   },
+   "features_version": "f1",
+   "provenance": "Hand-set placeholder for testing the engine's plumbing. Not fitted to any outcome; not evidence of skill. Shape follows Galileo's issue-time rain result (observed rain to issue plus forecast rain to the target day).",
+   "sha256": "8ab9d043f52bcef5e6d97d179b257ca8426bf4ed8062acac3ad3de2669cb3bef",
+   "status": "active"
+  }
+ ]
+}

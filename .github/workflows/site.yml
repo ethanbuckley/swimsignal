@@ -242,6 +242,9 @@ jobs:
           # Radar shadow (docs/RADAR-SHADOW-2026-11.md): 1 fetches the Met Office radar for the build's rain cells and logs
           # shadow_radar_v1 in state only, publishes nothing; unset = off.
           DIPCAST_RADAR_SHADOW: ${{ vars.DIPCAST_RADAR_SHADOW }}
+          # Forecast engine shadow (docs/FORECAST-ENGINE-2026-12.md): 1 issues the engine's registered models from the build's own
+          # E. coli rows, with fallback to production, to state tables only, publishes nothing; unset = off.
+          DIPCAST_ENGINE_SHADOW: ${{ vars.DIPCAST_ENGINE_SHADOW }}
           # Live-status switch (docs/LIVE-STATUS-BACKTEST-2026-11.md): 1 publishes the live-status candidate for the nine
           # English companies' overflows where the polled status is known; unset = off, production published. Ethan
           # decides; its record says to switch only after the 23 Nov 2026 shadow read, which the switch would end.

@@ -149,6 +149,11 @@ ALGAE_WEATHER_SHADOW = os.environ.get("DIPCAST_ALGAE_WEATHER_SHADOW", "") == "1"
 # state table shadow_ml_v2_live, May to September. Logs only; changes no forecast. Off unless DIPCAST_ML_V2_SHADOW=1,
 # which Ethan sets to start it.
 ML_V2_SHADOW = os.environ.get("DIPCAST_ML_V2_SHADOW", "") == "1"
+# The forecast engine shadow (src/dipcast/engine/, docs/FORECAST-ENGINE-2026-12.md): with this on, a build issues every
+# active model in data/research/engine/models.v1.json from the build's own E. coli rows, with fallback to production,
+# to the state tables shadow_engine_v1 and shadow_engine_inputs_v1. Logs only; changes no forecast. Off unless
+# DIPCAST_ENGINE_SHADOW=1, which Ethan sets to start it.
+ENGINE_SHADOW = os.environ.get("DIPCAST_ENGINE_SHADOW", "") == "1"
 # Each overflow's own spill record (model/own_record.py, docs/OWN-RECORD-2026-12.md): with this on, the spill model
 # adds the frozen C1 offsets (fitted on January to August 2026) to the overflows of the companies it covers. Off unless
 # DIPCAST_OWN_RECORD is set. "1" covers every company the read supports (own_record.SUPPORTED); a list of names covers
