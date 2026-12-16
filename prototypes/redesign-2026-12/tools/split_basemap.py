@@ -13,7 +13,12 @@ shrunk by a millionth of a degree so the cut does not pick up the neighbouring s
 
 Needs the pmtiles tool (go-pmtiles). Usage: python3 tools/split_basemap.py [SOURCE] [LIMIT_MB]
 """
-import json, math, os, shutil, subprocess, sys
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TILES = os.path.join(HERE, '..', 'stage2', 'tiles')
