@@ -19,6 +19,13 @@ date with the lake's typical inputs (USUAL_FILE: the median rain over 48 h and 2
 2023-26 sample days, scripts/lake_range_usual.py); direction is "higher" at twice usual or more, "lower" at half or
 less, else "about", on the figures as published. Not at "average lake" spots, not out of season, not without the file.
 Neither is logged: the shadow table is unchanged.
+
+What the page publishes is logged on its own (PUBLISHED_TABLE, log_published; docs/VERIFICATION-ARCHIVE-2026-12.md,
+"Published lake ranges"). The shadow table holds `ranges`, the frozen rule's own figures for the 2027 read, which at
+Waterhead and Calfclose Bay are on the average-lake basis the page withholds; the page shows `shown` (this lake's
+sampled sites, or an own level at a lake with no overflow, which the shadow table never held). The published log keeps
+each day's figures exactly as the page has them (two significant figures, with usual and direction), so the archive
+can verify what readers saw. It changes no figure and does not touch the shadow table.
 """
 
 from __future__ import annotations
@@ -63,6 +70,10 @@ SAME_LAKE = {
 SAME_LAKE_BASIS = "this lake's sampled sites"
 HIGHER, LOWER = 2.0, 0.5   # fixed in the proposal before any 2027 sample
 LAB_LIMIT = 10             # the page says "under 10" below it
+PUBLISHED_TABLE = "published_lake_range_v1"
+PUBLISHED_COLUMNS = ("issued_at", "issue_day", "lat", "lon", "spot_id", "bw_id", "lake_sites", "basis", "target_day",
+                     "lead", "in_season", "shown", "median", "low", "high", "usual", "direction", "rule", "model_sha",
+                     "version")
 COLUMNS = ("issued_at", "issue_day", "lat", "lon", "bw_id", "basis", "target_day", "lead", "in_season",
            "rain_48h", "rain_24h", "risk", "median", "low", "high", "rule", "model_sha", "version")
 
@@ -276,6 +287,43 @@ def log_shadow(issued_at: pd.Timestamp, lat: float, lon: float, days: pd.Datetim
                     target_day DATE, lead INTEGER, in_season BOOLEAN, rain_48h DOUBLE, rain_24h DOUBLE, risk DOUBLE,
                     median DOUBLE, low DOUBLE, high DOUBLE, rule VARCHAR, model_sha VARCHAR, version VARCHAR)""")
             append_rows(con, TABLE, COLUMNS, rows)
+        finally:
+            con.close()
+    return len(rows)
+
+
+def log_published(issued_at: pd.Timestamp, lat: float, lon: float, day_rows: list[dict], shown: dict,
+                  version: str | None, path=None) -> int:
+    """Append one lake spot's published range to PUBLISHED_TABLE: per day (leads 0 and later), the page's own
+    `ecoli_range` (two significant figures, usual and direction where the page has them), or shown False where the
+    page says "Not estimated" (a missing input). `shown` is shown()'s result, for its basis and sites. Returns rows."""
+    from dipcast.forecast_log import LOCAL_TZ, _LOCK, _conn, append_rows
+    issue_day = issued_at.tz_convert(LOCAL_TZ).date()
+    hit = same_lake(lat, lon)
+    spot = hit[0] if hit is not None and shown.get("basis") == SAME_LAKE_BASIS else None
+    sites = ",".join(shown.get("lake_sites") or []) or None
+    rows = []
+    for row in day_rows:
+        d = pd.Timestamp(row["date"]).date()
+        lead = (d - issue_day).days
+        if lead < 0:
+            continue
+        r = row.get("ecoli_range") or {}
+        rows.append((issued_at, issue_day, lat, lon, spot, shown.get("bw_id"), sites, shown.get("basis"), d, lead,
+                     d.month in SEASON, bool(r), r.get("median"), r.get("low"), r.get("high"), r.get("usual"),
+                     r.get("direction"), RULE, SHA256[:16], version))
+    if not rows:
+        return 0
+    with _LOCK:
+        con = _conn(path)
+        try:
+            con.execute(f"""
+                CREATE TABLE IF NOT EXISTS {PUBLISHED_TABLE} (
+                    issued_at TIMESTAMPTZ, issue_day DATE, lat DOUBLE, lon DOUBLE, spot_id VARCHAR, bw_id VARCHAR,
+                    lake_sites VARCHAR, basis VARCHAR, target_day DATE, lead INTEGER, in_season BOOLEAN,
+                    shown BOOLEAN, median DOUBLE, low DOUBLE, high DOUBLE, usual DOUBLE, direction VARCHAR,
+                    rule VARCHAR, model_sha VARCHAR, version VARCHAR)""")
+            append_rows(con, PUBLISHED_TABLE, PUBLISHED_COLUMNS, rows)
         finally:
             con.close()
     return len(rows)

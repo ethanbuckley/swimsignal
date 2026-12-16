@@ -102,6 +102,26 @@
       "backtest": "summer yes (bench reads); winter only from the log (LAKE-WINTER-STATEMENT)",
       "logged_from": "shadow_lake_range_v1, from 1 Nov 2026"
     },
+    "lake_ecoli_range_published": {
+      "name": "Lake E. coli likely reading and 8-in-10 range, as published on the spot's page",
+      "kind": "range",
+      "unit": "cfu/100 ml",
+      "threshold": null,
+      "source": "published_lake_range_v1 (lake_range.log_published)",
+      "leads": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "shown": "yes: every lake spot whose page shows a range (tested, own samples, own level, or this lake's sampled sites at Waterhead and Calfclose Bay); figures to two significant figures, as shown",
+      "baseline": null,
+      "interval": "the published low and high (central 80%)",
+      "observation": "EA sample count at the bathing water on the valid day, paired as ecoli_gt900; none at a spot that is no bathing water (Waterhead, Calfclose Bay)",
+      "backtest": "no: logged from the first build after this table was added",
+      "logged_from": "published_lake_range_v1, from its first build (December 2026)"
+    },
     "water_temp": {
       "name": "Water temperature at a river spot, today and days 1 to 4",
       "kind": "continuous",
