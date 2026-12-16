@@ -45,6 +45,10 @@ FORECAST_DAYS = 6
 WINDOW_H = 6                 # a 00Z or 12Z slot is logged by the first build within this many hours
 MIN_READINGS_HOUR = 2
 READINGS = 200               # about two days of 15-minute readings
+# The 12Z slot of 16 Dec 2026 lost both attempts (130 rain calls, 0 rows): every gauge's 200-reading request timed
+# out at flows' 4 s limit while other EA reads in the same builds worked. So this log waits longer for its readings,
+# and reads them before it asks for rain: a slot whose gauges cannot be read spends no rain calls and no attempt.
+READ_TIMEOUT_S = 15.0
 KW = 72
 # Three times per row (Ethan's review of PR 1022, 15 Dec 2026). ref_hour: the model's reference hour, the last complete
 # UTC hour, whose level is the mean of its readings (the backtest's convention). generated_at: when the row was made,
@@ -223,8 +227,31 @@ def rows_for(now: pd.Timestamp, mods: dict, version: str | None, rain=None, rece
     return rows
 
 
+def read_levels(mods: dict, now: pd.Timestamp, recent=None) -> tuple[dict, list[str]]:
+    """Each gauge's recent readings (measure -> readings) and the gauges whose read failed."""
+    from dipcast.ingest import flows
+    recent = recent or (lambda m: flows.recent_levels(m, READINGS, timeout=READ_TIMEOUT_S))
+    read, failed = {}, []
+    for gauge, measure in mods["measures"].items():
+        try:
+            read[measure] = recent(measure)
+        except Exception as e:  # noqa: BLE001 - one gauge's failed read drops that gauge's rows only
+            log.info("river twin log: %s readings failed: %s", gauge, e)
+            failed.append(gauge)
+    return read, failed
+
+
+def _cached(read: dict):
+    def recent(measure):
+        if measure not in read:
+            raise RuntimeError("read failed before the rain request")
+        return read[measure]
+    return recent
+
+
 def log_issue(now, version: str | None = None, path=None, rain_fetch=None, recent=None, spare=None, clock=None) -> dict:
     """Write the slot's rows if the switch is on, the slot has none yet and it is within WINDOW_H of its start.
+    The gauges are read first; with no usable level at the reference hour it stops there, before any rain request.
     A slot makes at most MAX_ATTEMPTS rain requests, counted in ATTEMPTS_TABLE before each request, whether or not
     it saved rows. Returns the build's health entry. Never raises."""
     if not enabled():
@@ -259,6 +286,12 @@ def log_issue(now, version: str | None = None, path=None, rain_fetch=None, recen
             return {"on": True, "state": "slot done", "rows": 0}
         if tried >= MAX_ATTEMPTS:
             return {"on": True, "state": "slot attempts used", "rows": 0, "attempts": int(tried)}
+        read, failed = read_levels(mods, now, recent)
+        if not any(len(hour_readings(r, now.floor("h") - pd.Timedelta(hours=1))) >= MIN_READINGS_HOUR
+                   for r in read.values()):
+            return {"on": True, "state": "no levels", "rows": 0, "rain_calls": 0,
+                    "skipped": {"readings": sorted(failed)} if failed else {}}
+        recent = _cached(read)
         weight = rain_weight(len(mods["grid"]))
         spare = spare or (lambda w: rainfall.may_spend(w, "river_twin"))
         if rain_fetch is None and not spare(weight):
