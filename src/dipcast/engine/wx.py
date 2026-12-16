@@ -41,6 +41,10 @@ GEFS = "https://noaa-gefs-pds.s3.amazonaws.com"
 ARMS = ("gfs", "aifs", "mm4")
 MM4 = ("gfs", "gefs", "ifs", "aifs")
 MAX_SECONDS = 120.0          # each provider other than GFS; GFS has gfs.MAX_SECONDS
+# No provider has published a run sooner than this after its run time (16 Dec 2026, live and archived objects:
+# GFS 00z f024 03:58, GEFS 03:57, AIFS 05:23, IFS 07:34). A run younger than this at the issue is skipped without a
+# request; it could not have passed the publication check anyway, so this saves requests and changes no choice.
+EARLIEST = pd.Timedelta(hours=3)
 FETCHED: dict = {}
 
 
@@ -99,9 +103,7 @@ def _cached(name, cycle, f):
 def _store(name, cycle, f, grid, lm, url):
     key = cache_dir(name) / f"{cycle:%Y%m%d%H}_f{f:03d}"
     now = pd.Timestamp.now(tz="UTC")
-    np.save(key.with_suffix(".npy"), grid)
-    key.with_suffix(".json").write_text(json.dumps({"last_modified": lm.isoformat(), "url": url,
-                                                    "fetched_at": now.isoformat()}))
+    gfs.write_record(key, grid, {"last_modified": lm.isoformat(), "url": url, "fetched_at": now.isoformat()})
     FETCHED[(name, cycle, f)] = now
 
 
@@ -181,7 +183,7 @@ def forecast_hours(name: str, issued_at, until, max_seconds: float = MAX_SECONDS
     get = fetch or RECORD[name]
     out = {"state": "no complete run", "grid": None, "times": None}
     for k in range(5):
-        cycle = t.floor("6h") - pd.Timedelta(hours=6 * k)
+        cycle = (t - EARLIEST).floor("6h") - pd.Timedelta(hours=6 * k)
         need = int(np.ceil((until - cycle).total_seconds() / 3600))
         st = steps(name, need)
         remaining = max_seconds - (time.monotonic() - t0)
@@ -265,6 +267,29 @@ _BUILD: dict = {}
 _LOCK = threading.Lock()
 
 
+def arms_at(issued_at, until, fetch: dict | None = None, back_h: int = gfs.BUILD_BACK_H,
+            max_seconds: float | None = None) -> dict[str, dict]:
+    """Every arm's whole-box hourly grid as it could have been built at `issued_at`: the GFS chain and run, and each
+    other provider's newest run published by then, spliced and averaged. No memo: for_build keeps one per build, and
+    the offline arm replay (arm_replay.py) calls this once per past issue time."""
+    fetch = fetch or {}
+    t = pd.Timestamp(issued_at).tz_convert("UTC")
+    kw = {"fetch": fetch["gfs"]} if fetch.get("gfs") is not None else {}
+    chain = gfs.hourly_grid(t, until, back_h=back_h, max_seconds=max_seconds or gfs.MAX_SECONDS, **kw)
+    fc = {n: forecast_hours(n, t, until, max_seconds=max_seconds or MAX_SECONDS, fetch=fetch.get(n))
+          for n in ("gefs", "ifs", "aifs")}
+    return _assemble(chain, fc)
+
+
+def _assemble(chain: dict, fc: dict) -> dict[str, dict]:
+    gfs_fc = chain if chain.get("grid") is not None else {"grid": None, "state": chain.get("state")}
+    spliced = {"gfs": gfs_fc, **{n: splice(chain, fc[n]) for n in fc}}
+    arms = {"gfs": gfs_fc, "aifs": spliced["aifs"], "mm4": mean_of({n: spliced[n] for n in MM4})}
+    arms["_providers"] = {n: {"state": v.get("state"), "cycle": str(v.get("cycle")), "published": str(v.get("published"))}
+                          for n, v in {"gfs": chain, **fc}.items()}
+    return arms
+
+
 def for_build(issued_at, until, fetch: dict | None = None) -> dict[str, dict]:
     """Every arm's whole-box hourly grid, once per build (shared by the overflow runs and the spot windows).
     `fetch` maps provider names (gfs, gefs, ifs, aifs) to test doubles."""
@@ -276,11 +301,7 @@ def for_build(issued_at, until, fetch: dict | None = None) -> dict[str, dict]:
             return _BUILD["arms"]
     chain = gfs.for_build(t, until, fetch=fetch.get("gfs"))
     fc = {n: forecast_hours(n, t, until, fetch=fetch.get(n)) for n in ("gefs", "ifs", "aifs")}
-    gfs_fc = chain if chain.get("grid") is not None else {"grid": None, "state": chain.get("state")}
-    spliced = {"gfs": gfs_fc, **{n: splice(chain, fc[n]) for n in fc}}
-    arms = {"gfs": gfs_fc, "aifs": spliced["aifs"], "mm4": mean_of({n: spliced[n] for n in MM4})}
-    arms["_providers"] = {n: {"state": v.get("state"), "cycle": str(v.get("cycle")), "published": str(v.get("published"))}
-                          for n, v in {"gfs": chain, **fc}.items()}
+    arms = _assemble(chain, fc)
     with _LOCK:
         _BUILD.update(arms=arms, at=t, until=pd.Timestamp(until))
     return arms
