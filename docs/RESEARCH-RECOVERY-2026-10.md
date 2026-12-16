@@ -301,7 +301,8 @@ intervals exclude zero), ties at 3 hours, wins in rising, peak and falling water
 24 hours; its 10-90% intervals hold 78-83% of levels but miss low three times as often as high. The 15 Dec
 prototype models (HY0) lose to persistence at every lead: the 10-day check had flattered them. Galileo arm pending
 (data transfer needs Ethan's permission). HY1 frozen in `data/research/river_twin_models.v3.json`; the prospective
-log fills its HY1 columns once the logger change pointing at v3 is merged. Development evidence; no page changed.
+log reads it since #1026 (16 Dec), and #1027 lets the log's rain request through the build's call pacing, with at
+most two requests a slot. Development evidence; no page changed.
 Next: the RIVER-LEVEL-AHEAD comparison, a regime-aware interval, the Galileo arm. Owner: research sessions.
 
 ## Variants with meaningful negative evidence

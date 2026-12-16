@@ -170,7 +170,8 @@ bootstrap; the GAL - HY1 comparison is built in.
 
 ## 11. Next
 
-- The prospective log (rules section 8) can now fill its PH1 and HY1 columns: `src/dipcast/river_twin_log.py` on this
-  branch points at v3. On main the logger still points at v2 (HY0 only) until that change is merged.
+- The prospective log (rules section 8) reads v3 since #1026 (16 Dec 2026). Until then it had written no rows: the
+  build's call pacing never left its rain request spare. #1027 checks the hard daily ration instead, with at most two
+  requests a slot.
 - Galileo arm, once the data transfer is agreed (section 8).
 - The twin page: model comparison and forecast-against-observation playback from these runs.
