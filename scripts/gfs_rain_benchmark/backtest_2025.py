@@ -76,6 +76,38 @@ def gfs_hourly(gfs: Path, cells: list, lead: int) -> pd.DataFrame:
     return h
 
 
+def chain_hourly(chain: Path, cells: list, start: str, end: str) -> pd.DataFrame:
+    """Hourly 'as it happened' GFS rain per cell from the short-range chain: hours f001-f006 of each 00z, 06z, 12z
+    and 18z run, labelled by hour end (amendment 1). Missing records give NaN hours."""
+    d0 = np.load(next(chain.glob("*.npz")))
+    lat, lon = d0["lat"], d0["lon"]
+    cl = np.array([c[0] for c in cells]); cn = np.array([c[1] for c in cells])
+    fy = (lat[0] - cl) / 0.25; fx = (cn - lon[0]) / 0.25
+    y0 = np.floor(fy).astype(int); x0 = np.floor(fx).astype(int); wy = fy - y0; wx = fx - x0
+    times, vals = [], []
+    for t0 in pd.date_range(start, end, freq="6h"):
+        p = chain / f"{t0:%Y%m%d%H}.npz"
+        if not p.exists():
+            v = np.full((6, len(cells)), np.nan)
+        else:
+            d = np.load(p)
+            acc = d["acc"].astype("float64")
+            g = ((1 - wy) * (1 - wx) * acc[:, y0, x0] + (1 - wy) * wx * acc[:, y0, x0 + 1]
+                 + wy * (1 - wx) * acc[:, y0 + 1, x0] + wy * wx * acc[:, y0 + 1, x0 + 1])
+            v = np.clip(np.diff(np.vstack([np.zeros(len(cells)), g]), axis=0), 0, None)
+            for f in d["missing"].tolist():
+                v[f - 1] = np.nan
+                if f < 6:
+                    v[f] = np.nan
+        for i in range(6):
+            times.append(t0 + pd.Timedelta(hours=i + 1)); vals.append(v[i])
+    arr = np.array(vals)
+    h = pd.DataFrame({"cell_lat": np.tile(cl, len(times)), "cell_lon": np.tile(cn, len(times)),
+                      "time": np.repeat(pd.DatetimeIndex(times).tz_localize("UTC"), len(cells)),
+                      "precip_mm": arr.reshape(-1)})
+    return h
+
+
 def with_lead(base: pd.DataFrame, daily_lead: dict, k: int) -> pd.DataFrame:
     """scripts/verify_leads.py's with_lead, unchanged."""
     df = base.copy()
@@ -131,6 +163,8 @@ def main():
     ap.add_argument("--gfs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--dry", action="store_true", help="build rows and rain only; no score")
+    ap.add_argument("--chain", type=Path, help="GFS chain boxes, for amendment 1's arm GR")
+    ap.add_argument("--refit-model", type=Path, help="the spill model refitted on GFS chain rain (arm GR)")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
 
@@ -163,6 +197,13 @@ def main():
     base["p_clim"] = rate.fillna(base["company"].map(covered.groupby("company")["rate"].mean())).to_numpy()
     base["p_era"] = predict(model, base)
 
+    gr = None
+    if a.chain and a.refit_model:
+        gr = SpillModel.load(a.refit_model)
+        daily_chain = daily_rain_features(chain_hourly(a.chain, cells, f"{YEAR - 1}-12-01", f"{YEAR}-12-31 18:00"))
+        base_c = build_site_days(sites, daily_chain, days)
+        base_c = base[["site_id", "day"]].merge(base_c, on=["site_id", "day"], how="left")
+        base_c.index = base.index
     rows = []
     rain = {}
     for k in LEADS:
@@ -170,12 +211,17 @@ def main():
         g = with_lead(base, daily_g, k)
         ok = (o["rain_d"].notna() & o["rain_d1"].notna() & o["rain_d2"].notna()
               & g["rain_d"].notna() & g["rain_d1"].notna() & g["rain_d2"].notna()).to_numpy()
+        if gr is not None:
+            c = with_lead(base_c, daily_g, k)
+            ok = ok & (c["rain_7d"].notna() & c["rain_30d"].notna()).to_numpy()
         r = base.loc[ok, ["site_id", "company", "day", "y", "p_clim", "p_era", "rain_d"]].copy()
         r["lead"] = k
         r["p_om"] = predict(model, o)[ok]
         r["p_gfs"] = predict(model, g)[ok]
         r["rain_om"] = o["rain_d"].to_numpy()[ok]
         r["rain_gfs"] = g["rain_d"].to_numpy()[ok]
+        if gr is not None:
+            r["p_gr"] = predict(gr, c)[ok]
         rows.append(r)
     r = pd.concat(rows, ignore_index=True)
     print("rows by lead:", r.groupby("lead").size().to_dict(), "sites", r["site_id"].nunique(), flush=True)
@@ -216,6 +262,13 @@ def main():
     s["by_company_advance"] = {c: {"n": len(g), "brier_om": float(np.mean((g["p_om"] - g["y"]) ** 2)),
                                    "brier_gfs": float(np.mean((g["p_gfs"] - g["y"]) ** 2))}
                                for c, g in adv.groupby("company")}
+    if gr is not None:
+        res["amendment_1"] = {"refit_model": gr.trained_on, "GR_vs_O_advance": block(adv, "p_gr", "p_om"),
+                              "GR_vs_G_advance": block(adv, "p_gr", "p_gfs"),
+                              "by_lead_GR_vs_O": {int(k): block(g, "p_gr", "p_om") for k, g in r.groupby("lead")},
+                              "skill_vs_climatology_advance": 1 - float(np.mean((adv["p_gr"].to_numpy() - yv) ** 2)) / cb,
+                              "united_utilities_advance": block(adv[uu], "p_gr", "p_om"),
+                              "other_eight_advance": block(adv[~uu], "p_gr", "p_om")}
     (a.out / "result.json").write_text(json.dumps(res, indent=2, default=str))
     print(json.dumps(res["primary"], indent=2))
 

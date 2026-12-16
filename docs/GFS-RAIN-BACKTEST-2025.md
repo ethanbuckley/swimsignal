@@ -91,3 +91,62 @@ tests a model whose every rain input is GFS from NOAA's open bucket:
   the cross-fitted recalibration closes it, then ECMWF open data or AIFS as the open input (the multi-model work).
 
 One run. No rerun with other margins, cycles or rows after seeing a score.
+
+## Result, 16 Dec 2026 (development)
+
+Scored once, by `scripts/gfs_rain_benchmark/backtest_2025.py`, on 16 Dec 2026 at about 12:40 UTC. Full figures
+in [GFS-RAIN-BACKTEST-2025-result.json](GFS-RAIN-BACKTEST-2025-result.json). The refit for amendment 1 was made
+by `scripts/gfs_rain_benchmark/refit_gfs.py`, which runs `scripts/train.py` with only its rain loader replaced.
+
+**Rows.** 1,928,619 rows per lead (5,313 overflows, 363 target days), so 7,714,476 for leads 1 to 4. This is more
+than the 828,550 in the committed `verification_leads_2025.csv`, because more cells now hold archived lead
+forecasts than when that file was made. The row rule is the plan's; only the cache is larger.
+
+**Primary: G is no worse than O, but not better.**
+
+| Leads 1 to 4, raw chance | Brier | AUC |
+|---|---|---|
+| O, Open-Meteo (production feed) | 0.04435 | 0.896 |
+| G, NOAA GFS | 0.04511 | 0.891 |
+| Difference G − O (95% interval) | +0.00076 (−0.00014 to +0.00175) | |
+| Margin (5% of O) | 0.00222 | |
+
+The upper end of the interval is below the margin, so G passes the plan's test. The point estimate is 1.7% worse
+than O, not the 4.6% gain of the live-period benchmark.
+
+**Amendment 1: the licence-clean refit (GR) is also no worse than O, and closer to it.**
+
+| Leads 1 to 4, raw chance | Brier | Difference (95% interval) | Within margin? |
+|---|---|---|---|
+| GR against O | 0.04467 vs 0.04435 | +0.00032 (−0.00069 to +0.00136) | yes |
+| GR against G | 0.04467 vs 0.04511 | −0.00044 (−0.00095 to +0.00004) | yes |
+
+Refitting on GFS rain recovers a little over half of G's gap to O; the interval for that gain just touches zero.
+On the same-day check that `train.py` prints, the refit scored Brier 0.0439 and AUC 0.932 on 2025 United
+Utilities rows (826,725), against 0.0445 and 0.930 for the original held-out model (`verification_2025.csv`).
+
+**Secondary, reported only.**
+
+- **By lead (G − O):** lead 1 +0.00083, lead 2 +0.00077, lead 3 +0.00076, lead 4 +0.00067. Leads 2 and 4 alone
+  do not pass the margin because their intervals are wide (upper ends 0.00273 and 0.00243). Lead 0 is worse for G
+  (+0.00192, interval 0.00134 to 0.00257), as expected from the unfair lead-0 comparison.
+- **Recalibrated per lead (cross-fitted isotonic):** G − O +0.00048 (−0.00032 to +0.00135).
+- **Skill over overflow climatology, leads 1 to 4:** O 0.232, G 0.219, GR 0.227. Reanalysis rain (arm E, the
+  weather as it was) reaches 0.298, so better rain forecasts still have room to help.
+- **United Utilities (training company):** G and O equal (+0.00005). **The other eight:** G worse by +0.00128
+  (0.00055 to 0.00209), just outside the margin. GR on the other eight: +0.00042 (−0.00043 to +0.00128).
+- **By season (G − O):** winter +0.0008, spring +0.0001, summer −0.00005, autumn +0.0022 (interval includes zero).
+  The live-period gain came from autumn 2026; autumn 2025 does not repeat it.
+- **Rain against reanalysis:** GFS is drier by about 0.5 mm a day at every lead (Open-Meteo by 0.0 to 0.3 mm).
+  GFS has the lower absolute error at leads 0, 1 and 4 and the higher at leads 2 and 3.
+
+## What this means
+
+- GFS from NOAA's open bucket can replace the production weather feed for the spill model without a loss beyond
+  the 5% margin over a full year, and a model trained only on GFS rain does as well. The whole spill pipeline can
+  therefore run on open data at £0.
+- It is a like-for-like replacement, not an improvement. The live-period gain was one autumn.
+- The drier GFS rain is the clearest cause of the gap. A rain bias correction fitted on past years is a cheap
+  next test; it would need its own plan before any score.
+- Production is unchanged. Next is a shadow log of GR alongside production; any switch is Ethan's decision.
+- This covers the spill model only. The E. coli and water temperature models still take Open-Meteo inputs.
