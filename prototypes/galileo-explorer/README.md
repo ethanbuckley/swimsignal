@@ -66,6 +66,7 @@ Every number in the step text was read from the data files:
 | Tadcaster peak 0.67 m around 3 pm, about 15 h later, about 80 km | twin `obs`; gauge distances above the outlet (84.9 and 2.7 km) |
 | Addingham about 55 m³/s at 5 am 15 Dec | rated flow, layer file |
 | Spatial model: uses a gauge on the same stretch; reads low in floods by roughly a quarter or more in national tests | spatial workstream (meta file; its 16 Dec note on flood-day bias) |
+| Skirfare (link 314), water day from 9 am 14 Dec: spatial model 1.6 m³/s, area ratio from Addingham 4.7 | layer file `spatial.links[314]`; Addingham rated daily mean 27.06 × 73.7 / 427 km² |
 | Published words at 6.37 pm | `risk` tracks in the layer file (issue 2026-12-15T18:37Z) |
 | Tadcaster: forecast 16 vs recorded 32 m³/s at midnight; 63 by noon vs top of range 48 | layer file `p50`, `p90`, `after` |
 | Netherside Hall 23 cm vs 47 cm for "stays" | `afterCheck` on the 18 recorded hours |
