@@ -131,17 +131,38 @@
     if (l === 'very high') return veryHighAction(dayWord(p.days[dayIndex].date));
     return ACTION[l];
   }
+  // How much of the live picture is known. Ethan, 16 Dec 2026: when no monitor reports, the status is unknown, never
+  // "none discharging"; with some monitors missing, say how many reported and how many did not.
+  function liveCover(p) {
+    const n = p && p.now;
+    if (!n || !n.upstream) return null;
+    const up = n.upstream;
+    if (n.reporting == null || n.discharging == null) return { k: 'unknown', up, rep: 0, dis: 0, quiet: up };
+    if (n.reporting <= 0) return { k: 'zero', up, rep: 0, dis: 0, quiet: up };
+    const rep = Math.min(n.reporting, up);
+    return { k: rep < up ? 'partial' : 'full', up, rep, dis: n.discharging || 0, quiet: up - rep };
+  }
+  const isAre = k => k === 1 ? 'is' : 'are';
+  // Short form, for a table cell or a list row.
+  function liveShort(c) {
+    if (c.k === 'unknown') return 'Live status not available';
+    if (c.k === 'zero') return `No monitors reporting (${c.up} upstream)`;
+    const miss = c.quiet ? `; ${c.quiet} ${isAre(c.quiet)} not reporting` : '';
+    if (c.dis) return c.k === 'full' ? `${c.dis} of ${c.up} discharging (all monitors reporting)`
+      : `${c.dis} discharging; ${c.rep} of ${c.up} monitors reporting, ${c.quiet} not`;
+    if (c.k === 'full') return c.up === 1 ? 'No discharge reported by its one monitor' : `No discharge reported by all ${c.up} monitors`;
+    return `No discharge reported by the ${c.rep} of ${c.up} monitors reporting${miss}`;
+  }
   // Live status before the level (DESIGN.md, 30 October 2026)
   function liveLine(p) {
-    const n = p.now;
-    if (!n || !n.upstream) return null;
-    if (n.discharging === null || n.discharging === undefined || n.reporting === null || n.reporting === undefined) return `${LIVE_NONE}: the level below is modelled from rain and past spills.`;
-    const quiet = n.upstream - n.reporting;
-    const dis = n.discharging || 0;
-    const s = `Live status from ${n.reporting} of ${n.upstream} overflow${n.upstream === 1 ? '' : 's'} upstream: `
-      + (dis ? `${dis} discharging at the last poll` : 'none discharging at the last poll')
-      + (quiet ? `; ${quiet} do${quiet === 1 ? 'es' : ''} not report, so could be spilling unseen.` : '.');
-    return s;
+    const c = liveCover(p);
+    if (!c) return null;
+    if (c.k === 'unknown') return `${LIVE_NONE}: the level below is modelled from rain and past spills.`;
+    if (c.k === 'zero') return `No monitors reporting: none of the ${c.up} overflow${c.up === 1 ? '' : 's'} upstream sent a reading at the last poll, so any could be spilling unseen. The level below is modelled from rain and past spills.`;
+    const unseen = c.quiet ? ` ${c.quiet} ${isAre(c.quiet)} not reporting, so ${c.quiet === 1 ? 'that overflow' : 'those overflows'} could be spilling unseen.` : '';
+    if (c.dis) return `${c.dis} of the ${c.rep} monitor${c.rep === 1 ? '' : 's'} reporting upstream showed a discharge at the last poll.${unseen}`;
+    return (c.k === 'full' ? `No discharge reported by ${c.up === 1 ? 'the one monitor' : `all ${c.up} monitors`} upstream at the last poll.`
+      : `No discharge reported by the ${c.rep} of ${c.up} monitors reporting upstream at the last poll.`) + unseen;
   }
   function clearsLine(p) {
     const c = p.now && p.now.clears;
@@ -226,7 +247,7 @@
   window.SS = {
     D, places, byId, ORDER, LEVELS, NO_OVERFLOWS, KEY, ACTION, OTHER_RISKS, FOUND_NONE, NO_FORECAST, CAVEAT, ECOLI_OFF,
     LIVE_NONE, WEIGHT_SAID, PLAIN_ACTION, ISSUED, TODAY, REAL_TODAY, LIVE_AT, liveAgeHours, liveFresh, firstDay, get NOW() { return NOW; }, setNow, iso, dateOf, dayWord, dayShort, ago, clock,
-    issuedLine, staleHours, isStale, level, isForecast, levelWord, levelShort, headline, action, why, liveLine, clearsLine,
+    issuedLine, staleHours, isStale, level, isForecast, levelWord, levelShort, headline, action, why, liveCover, liveShort, liveLine, clearsLine,
     ratingWord, kindWord, sourceWord, waterTemp, inSeason, rankOf, distanceKm, miles, plainName, counts, dates,
     discharging, noReading, saved, setSaved, toggleSaved, lastSeen, changeSince, demoSaved, F,
   };

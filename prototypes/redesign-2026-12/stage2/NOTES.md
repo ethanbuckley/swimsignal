@@ -189,6 +189,27 @@ New words for Ethan to check: the label names and key, the summary line, and the
 label key open). Firefox 162 and WebKitGTK 2.52.6: compare, accuracy and place pages draw with no script errors and
 the regional map loads. Not tested: real phones and screen readers.
 
+### Sixth round: live coverage words (16 December 2026, late afternoon)
+
+Ethan approved the direction of the six labels and the spill-only accuracy explanation (16 December, 14:48), and
+asked for one fix, marked new here: how live overflow status reads when monitors are missing. One helper,
+`SS.liveCover` in `../shared/model.js`, now feeds the compare cell, the place page's live line and source label,
+the conflict box and the list and map flags.
+
+- **No monitors reporting**: "No monitors reporting (5 upstream)", labelled Not known. Never "Measured" and never
+  "None discharging". The place page says the level comes from the forecast alone.
+- **Some missing**: "No discharge reported by the 15 of 16 monitors reporting; 1 is not reporting".
+- **All reporting**: "No discharge reported by all 5 monitors".
+- **Status missing from the feed** (no discharge count): "Live status not available", labelled Not known.
+- **Low or moderate forecast with missing readings**: the conflict box says "Live readings are missing" or "are
+  incomplete"; with a spill, "show a spill upstream", as before.
+- **Stale live data** still comes first: "Live status too old", and no live claim anywhere.
+
+Tested with a script that sets each state (none, some, all reporting, a spill, no count) on a low and a very high
+place, with fresh and 8-hour-old data: 20 cases, words as above, no script errors. axe-core: no violations on the
+compare, accuracy, place and home views. The live preview's own "Live readings upstream" row says "None spilling"
+when some monitors are missing; that is production code and is unchanged here.
+
 ### The 320 MB map trial
 
 Both files are cut from the same Protomaps build (30 August 2024): `uk-osm-z12.pmtiles` is 319,774,714 bytes,
