@@ -5795,6 +5795,10 @@
     {
      "doc": "docs/ENGINE-ARM-REPLAY-2026-12.md",
      "quote": "## 2. Results"
+    },
+    {
+     "doc": "docs/ENGINE-WX-PROSPECTIVE-2026-12.md",
+     "quote": "## 1. What is frozen"
     }
    ],
    "prs": [

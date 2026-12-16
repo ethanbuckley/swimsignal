@@ -281,3 +281,75 @@ def issue_table(out: Path) -> pd.DataFrame:
         for r in d["times"]:
             rows.append({"issue_day": d["issue_day"], "issued_at": d["issued_at"], **r})
     return pd.DataFrame(rows)
+
+
+# --- intention-to-publish scoring, storm periods and missing inputs (prospective plan, docs/ENGINE-WX-PROSPECTIVE-2026-12.md)
+
+def composite(scored: pd.DataFrame, arm: str) -> pd.Series:
+    """What would have been published had the candidate replaced production: the candidate's figure where it has
+    one, production's where it has none (no run in time, no rain for the cell, or the row was never replayed)."""
+    return scored[f"p_{arm}"].where(scored[f"p_{arm}"].notna(), scored["p_cal"])
+
+
+def compare_published(scored: pd.DataFrame, arms=("gfs", "aifs", "mm4"), reps: int = 2000, mask=None) -> dict:
+    """Every scored decision row, none dropped: each candidate as published (composite) against production. A row
+    where the candidate fell back scores the same for both, so missing inputs and unreplayed rows count against the
+    candidate's gain instead of leaving the comparison. `mask` restricts to a subset (storm days, say)."""
+    s = scored if mask is None else scored[mask]
+    s = s.assign(group=s["lead"].map(lead_group))
+    out = {"n": len(s), "groups": {}}
+    for gname in ("lead 0", "lead 1", "leads 2-3", "all"):
+        g = s if gname == "all" else s[s["group"] == gname]
+        if g.empty:
+            continue
+        y = g["y"].to_numpy()
+        days = pd.to_datetime(g["issue_day"]).to_numpy().astype("datetime64[D]").astype(int)
+        ref_err = (g["p_cal"].to_numpy() - y) ** 2
+        block = {"n": len(g), "issue_days": int(len(np.unique(days))), "base_rate": float(y.mean()),
+                 "ref_brier": float(ref_err.mean()), "arms": {}}
+        for a in arms:
+            own = g[f"p_{a}"].notna()
+            p = composite(g, a).to_numpy()
+            d = (p - y) ** 2 - ref_err
+            lo, hi = _day_boot(days, d, reps)
+            block["arms"][a] = {"own_share": float(own.mean()), "brier": float(((p - y) ** 2).mean()),
+                                "brier_change_pct": float(100 * d.mean() / ref_err.mean()) if ref_err.mean() else None,
+                                "brier_minus_ref": float(d.mean()), "brier_minus_ref_ci95": [lo, hi],
+                                "auc": auc(y, p), "mean_forecast": float(p.mean())}
+        out["groups"][gname] = block
+    return out
+
+
+def chain_daily_rain(days, cells: list[tuple[float, float]]) -> pd.Series:
+    """Mean rain (mm) over `cells` on each UTC day, from the GFS 6-hour chain in the engine cache (f006 of the 00,
+    06, 12 and 18z cycles: the first six hours of each run, the nearest GFS gives to observed rain). NaN for a day
+    with any of its four records missing. Reads the cache only, never the network."""
+    from dipcast.engine import gfs
+    lat = np.array([c[0] for c in cells], dtype=float)
+    lon = np.array([c[1] for c in cells], dtype=float)
+    out = {}
+    for d in pd.to_datetime(list(days)):
+        tot = 0.0
+        for h in (0, 6, 12, 18):
+            c = pd.Timestamp(d.date()).tz_localize("UTC") + pd.Timedelta(hours=h)
+            f = gfs.cache_dir() / f"{c:%Y%m%d%H}_f006.npy"
+            if not f.exists():
+                tot = np.nan
+                break
+            tot += float(gfs._bilinear(np.load(f), lat, lon).mean())
+        out[d.date()] = tot
+    return pd.Series(out, name="chain_rain_mm")
+
+
+def storm_days(rain: pd.Series, threshold: float, min_run: int = 2) -> pd.DataFrame:
+    """Each day's rain, whether it is a storm day (rain at or above `threshold`), and whether it sits in a run of at
+    least `min_run` consecutive storm days (a storm period)."""
+    r = rain.sort_index()
+    storm = r >= threshold
+    days = pd.to_datetime(pd.Series(r.index))
+    run_id = (storm.to_numpy() != np.r_[False, storm.to_numpy()[:-1]]).cumsum()
+    gap = days.diff().dt.days.fillna(1).to_numpy() > 1          # a missing day breaks a run
+    run_id = (run_id + np.cumsum(gap) * 10_000)
+    size = pd.Series(run_id).map(pd.Series(run_id[storm.to_numpy()]).value_counts()).fillna(0).to_numpy()
+    return pd.DataFrame({"day": r.index, "rain_mm": r.to_numpy(), "storm": storm.to_numpy(),
+                         "storm_period": storm.to_numpy() & (size >= min_run)})

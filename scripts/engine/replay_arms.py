@@ -87,6 +87,23 @@ def main(argv=None) -> int:
                           ("live_history.parquet", "live_coverage.parquet", "poll_log.parquet")}},
                "issue_days": [str(min(ref_d["issue_day"])), str(max(ref_d["issue_day"]))] if len(ref_d) else None,
                "counts": counts, "compare": replay.compare(scored)}
+    # The frozen candidate's plan (docs/ENGINE-WX-PROSPECTIVE-2026-12.md): every scored row, the candidate as it
+    # would have been published (production's figure where it has none), overall and in storm periods, and any
+    # change since the freeze.
+    from dipcast.engine import freeze
+    from dipcast.ingest.rainfall import cells_for_sites
+    plan = freeze.load()
+    summary["freeze"] = {"manifest": plan["id"], "deviations": freeze.check()}
+    summary["published"] = replay.compare_published(scored)
+    ov = replay.overflow_table(scored["site_id"].unique())
+    cells = sorted({(float(x), float(y)) for x, y in cells_for_sites(ov["lat"], ov["lon"])})
+    rain = replay.chain_daily_rain(sorted(set(scored["target_day"])), cells)
+    sd = replay.storm_days(rain, plan["storm"]["threshold_mm"], plan["storm"]["min_run_days"])
+    sd.to_csv(a.out / "storm_days.csv", index=False)
+    periods = set(sd.loc[sd["storm_period"], "day"])
+    summary["storm"] = {"days_without_chain_rain": int(rain.isna().sum()), "storm_days": int(sd["storm"].sum()),
+                        "storm_period_days": len(periods),
+                        "published": replay.compare_published(scored, mask=scored["target_day"].isin(periods))}
     (a.out / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
     print(json.dumps({k: v for k, v in summary.items() if k != "compare"}, default=str))
     return 0
