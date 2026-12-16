@@ -296,16 +296,26 @@
     return { dis, quiet, upstream: n.upstream, disList: cons.filter(o => o.st === 1).slice(0, dis),
       quietList: cons.filter(o => o.live !== false && (o.st === -1 || o.down)).slice(0, quiet) };
   }
-  const conflictShort = c => c.dis ? `${c.dis} overflow${c.dis === 1 ? '' : 's'} upstream discharging now` : `${c.quiet} of ${c.upstream} monitors upstream not reporting`;
+  const conflictShort = c => c.dis ? `${c.dis} overflow${c.dis === 1 ? '' : 's'} upstream spilling now` : `${c.quiet} of ${c.upstream} monitors upstream not reporting`;
+  // The box says what the monitors show, in plain words. How the forecast treats each overflow (its modelled share
+  // and travel time) is model detail, so it sits in an optional section below and is never the headline.
   function conflictHTML(p, c) {
-    const where = o => [o.km != null ? `${o.km.toFixed(1)} km upstream` : '', o.h != null ? `water about ${o.h < 1 ? 'under an hour' : Math.round(o.h) + ' h'} away` : '', `weight ${Math.max(1, Math.round(o.w * 100))}%`].filter(Boolean).join(', ');
-    const items = [];
-    if (c.dis) items.push(`<li><b>Discharging now${c.disList.length ? ':' : ''}</b> ${c.disList.map(o => `${esc(SS.plainName(o.name))} (${esc(where(o))})`).join('; ') || `${c.dis} of ${c.upstream} overflows upstream`}${c.disList[0] && c.disList[0].ls ? `, since ${esc(SS.clock(new Date(c.disList[0].ls.replace(' ', 'T') + 'Z')))}` : ''}.</li>`);
-    if (c.quiet) items.push(`<li><b>Not reporting${c.quietList.length ? ':' : ''}</b> ${c.quietList.map(o => `${esc(SS.plainName(o.name))} (weight ${Math.max(1, Math.round(o.w * 100))}%)`).join('; ') || `${c.quiet} of ${c.upstream} monitors`}, so ${c.quiet === 1 ? 'it' : 'they'} could be spilling unseen.</li>`);
+    const nm = o => esc(SS.plainName(o.name));
+    const km = o => o.km != null ? ` (${o.km < 1 ? 'under 1' : Math.round(o.km)} km upstream)` : '';
+    const names = a => a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+    const since = c.disList[0] && c.disList[0].ls ? ` since ${esc(SS.clock(new Date(c.disList[0].ls.replace(' ', 'T') + 'Z')))}` : '';
+    const lines = [];
+    if (c.dis) lines.push(c.disList.length ? `${names(c.disList.map(o => nm(o) + km(o)))} ${c.dis === 1 ? (since ? `has been spilling${since}` : 'is spilling now') : 'are spilling now'}.`
+      : `${c.dis} of ${c.upstream} overflows upstream ${c.dis === 1 ? 'is' : 'are'} spilling now.`);
+    if (c.quiet) lines.push(`${c.quiet} of ${c.upstream} monitors upstream ${c.quiet === 1 ? 'is' : 'are'} not sending readings, so ${c.quiet === 1 ? 'that overflow' : 'those overflows'} could be spilling unseen.`);
+    const rows = [...c.disList.map(o => [o, 'spilling now']), ...c.quietList.map(o => [o, 'not reporting'])];
+    const tech = rows.length ? `<details class="more cft"><summary>How the forecast counts ${rows.length === 1 ? 'this overflow' : 'these overflows'}</summary>
+      <p>The forecast weighs each overflow by its model weight and allows for how long its water takes to arrive, so a spill that started recently far upstream may not count in today's level yet. Weights and travel times are model estimates, not measurements.</p><p>${esc(SS.WEIGHT_SAID)}</p>
+      <ul>${rows.map(([o, st]) => `<li>${nm(o)}, ${st}: ${[o.h != null ? `water about ${o.h < 1 ? 'under an hour' : Math.round(o.h) + ' h'} away` : '', `model weight ${Math.max(1, Math.round(o.w * 100))}%`].filter(Boolean).join(', ')}</li>`).join('')}</ul></details>` : '';
     return `<div class="conflict" role="note" aria-label="Live readings disagree with the forecast">
-      <p class="ct">${C.tri(c.dis ? 'dis' : 'none', 16)}Live readings ${c.dis ? 'show a spill upstream' : 'are incomplete'}, polled ${esc(SS.clock(SS.LIVE_AT))}</p>
-      <ul>${items.join('')}</ul>
-      <p class="cn">These are readings from the overflows, not tests of the water. The forecast below weighs each overflow by how much it matters here and how long its water takes to arrive, so the two can disagree.</p></div>`;
+      <p class="ct">${C.tri(c.dis ? 'dis' : 'none', 16)}Live readings ${c.dis ? 'show a spill upstream' : 'are incomplete'}, checked ${esc(SS.clock(SS.LIVE_AT))}</p>
+      ${lines.map(t => `<p class="cl">${t}</p>`).join('')}
+      <p class="cn">These readings come from the overflows' own monitors, not from tests of the water. The forecast below is worked out differently, so the two can disagree.</p>${tech}</div>`;
   }
   function viewPlace(id) {
     const p = SS.byId[id];
@@ -380,7 +390,7 @@
     if (p.level !== SS.NO_OVERFLOWS && cons.length) {
       const shown = cons.filter(o => o.w >= 0.005 || o.st === 1).slice(0, 8);
       h += `<section class="sec"><h2>Upstream<span class="muted">${p.now && p.now.upstream ? `${p.now.upstream} monitored overflows` : `${cons.length} overflows`}</span></h2>
-        <table class="ups"><thead><tr><th>Overflow</th><th>${LIVE(d) ? 'Now' : d === 0 ? `Last poll, ${esc(SS.ago(SS.LIVE_AT))}` : `Chance ${esc(dayShort(d))}`}</th><th class="r">Weight</th></tr></thead><tbody>
+        <table class="ups"><thead><tr><th>Overflow</th><th>${LIVE(d) ? 'Now' : d === 0 ? `Last poll, ${esc(SS.ago(SS.LIVE_AT))}` : `Chance ${esc(dayShort(d))}`}</th><th class="r">Model weight</th></tr></thead><tbody>
         ${shown.map(o => { const s = overflowState(o), ch2 = o.p ? Math.round(o.p[d] * 100) : null;
           return `<tr><td><b>${esc(SS.plainName(o.name))}</b><br><span class="muted">${o.km != null ? `${o.km.toFixed(1)} km upstream` : ''}${o.h != null ? `, about ${o.h < 1 ? 'under an hour' : Math.round(o.h) + ' h'} away` : ''}</span></td>
           <td>${d === 0 ? `<span class="st ${s.k === 'dis' ? 's1' : ''}">${C.tri(s.k)}${esc(s.t)}</span>` : `<span class="st">${C.tri('fc')}${ch2 != null ? ch2 + '%' : '–'}</span>`}</td>

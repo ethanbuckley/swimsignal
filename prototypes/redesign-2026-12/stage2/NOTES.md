@@ -60,12 +60,49 @@ this PR unmerged.
 | Live readings that disagree with the forecast (Windermere: low risk, while 1 overflow upstream is discharging and 1 is not reporting) | When today's forecast is low or moderate and an overflow upstream is discharging, or a monitor upstream is not reporting, the answer card opens with a red-edged box above the level: "Live readings show a spill upstream, polled 21:56". It names each overflow with its distance, how long its water takes to arrive and its weight, and names the monitors that are not reporting. The card's label says "Live readings disagree", and the level reads "Low risk from sewage spills, in the forecast". The same disagreement shows in lists (a red triangle and "1 overflow upstream discharging now"), in the week sentence, in the map's hover card, and on the map as a red triangle on the place's mark (with a key row). The forecast itself is unchanged. In the frozen issue 26 of 142 places show the box: 15 with a spill upstream, 11 with monitors not reporting. | Already decided: live status comes before the level. The box, the badge and the wording: new. |
 | A more distinctive home page | The masthead is the drawn fells at dusk (the same picture recoloured, 18 KB), with the date in white and three figures: places at low risk, places at high or very high risk, and overflows discharging at the last poll. The live figure shows only while the poll is fresh; otherwise "–, live overflow status too old". A favicon from the logo. | The fells: already decided (the motif). The dusk colouring and the figures: new. |
 
-**The test deployment is not done.** GitHub Pages is free only for public repositories, this environment can only
-create private ones, and the production repository's Pages site cannot host a second site without replacing
-production. So it needs a public test repository that Ethan creates. With one, the plan is: a workflow there cuts
-the 320 MB file from the Protomaps build during the build (it is too large to commit), uploads the prototype and
-the file as a Pages site, and the test measures range reads, caching and load times on the real host. Deleting
-the repository removes it.
+### Third round: test deployment and simpler live readings (16 December 2026)
+
+Ethan made a public test repository, [swimsignal/swimsignal-map-test](https://github.com/swimsignal/swimsignal-map-test),
+and switched its Pages source to GitHub Actions. Its workflow cuts the 320 MB file (zoom 12) from the Protomaps
+build on each run, because the file is too large to commit, adds a `robots.txt` that disallows everything and a
+`noindex` tag, and publishes this prototype with the guide photos as a Pages site:
+<https://swimsignal.github.io/swimsignal-map-test/prototypes/redesign-2026-12/stage2/>. Production, its repository
+and its Pages site are untouched. It costs nothing: Pages and Actions are free for a public repository.
+**To remove it, delete the repository** (Settings, Danger zone); that also removes the site.
+
+Results, measured from the Mac's built-in browser in London on 16 December, 03:00 to 03:15 UTC:
+
+- **The build works.** The cut took 70 seconds and the 320 MB file published without complaint (the published
+  site is 355 MB, under the 1 GB limit). The first run failed only because Pages was not yet switched on.
+- **Range reads work.** Every read of the map file came back 206 with `accept-ranges: bytes` and the right
+  `content-range`, through Fastly (`x-served-by: cache-lhr-...`), `cache-control: max-age=600`. The map renders.
+- **The first read after a deploy is slow.** The first read of a freshly deployed file took 7.5 s once and 10.6 s
+  the second time (`x-cache: MISS`). Every later read, anywhere in the file, took 11 to 25 ms (`HIT`), including
+  reads 300 MB in. The pattern fits Fastly fetching the whole file into that cache on the first request. Each
+  Fastly location pays this once per deploy, so the first visitor in each region after a deploy waits up to
+  about 10 s for the map; the page itself, and every forecast in the panel, appear without waiting for it.
+- **A query string does not dodge the cache**: `?cold=...` on the file was still a `HIT`, so Pages ignores the
+  query for caching.
+- **Bytes per visit match the local trial.** Opening River Wharfe, Burnsall and zooming in to 13, 14, a pan and 15
+  read 48 map reads, 2.0 MB from the 320 MB file and 0.5 MB of river tiles; the whole page read 3.2 MB. The
+  median map read took 42 ms. The local trial measured 2.4 MB for the same steps.
+- **Not measured**: whether Fastly keeps the 320 MB file between visits or drops it under pressure, and timings
+  from other regions. Render timings here are not reliable: the browser pane was hidden, which pauses drawing.
+
+What this means for production: the map file can live on Pages at no cost, but it should not be rebuilt and
+redeployed every 30 minutes with the forecast. Each deploy throws away the cached copy, so every region's first
+visitor would wait for the whole file again, and each build would upload an extra 320 MB. A separate Pages site
+for the map that redeploys only when the map changes (a few times a year) avoids both. That needs Ethan's choice
+of repository and is not done.
+
+Ethan also asked (16 December, 02:58) to simplify the live-readings box and move model weights out of it:
+
+| Ask | What changed | Against docs/DESIGN.md |
+|---|---|---|
+| Simpler words; no model weights in the box | The box now says what the monitors show in two short sentences: "Near Sawrey sewage works overflow (7 km upstream) has been spilling since 18:59." and "1 of 2 monitors upstream is not sending readings, so that overflow could be spilling unseen." The note under them is shorter. Travel times and model weights moved into a closed "How the forecast counts these overflows" section, with DESIGN.md's definition of weight. "polled" became "checked". The upstream table's column says "Model weight", DESIGN.md's term. | The box: new (round 2). The weight term and its definition: already decided (30 October 2026). |
+
+axe-core finds no violations on the 22 usual views, and none on the Windermere page with the new section open
+(phone, and desktop in the dark theme).
 
 ### The 320 MB map trial
 
@@ -84,7 +121,7 @@ Both files are cut from the same Protomaps build (30 August 2024): `uk-osm-z12.p
 - **Range requests on the live host**: swimsignal.co.uk is on GitHub Pages (its deploy job runs; the Cloudflare
   one is skipped). A test from the Mac's browser on 16 December: it answers byte ranges with 206 and
   `accept-ranges: bytes`, through Fastly, cached for 10 minutes: about 110 to 120 ms uncached and 10 to 17 ms
-  cached for a 1 KB range of a photo. Not tested: a 320 MB file there; that needs a test deploy.
+  cached for a 1 KB range of a photo. The 320 MB file itself was tested on a separate Pages site: see the third round above.
 - **GitHub Pages limits** (read 16 December): 1 GB per published site, a soft limit of 100 GB of traffic a month,
   and no sites mainly for commercial transactions or SaaS. The live site's last build artifact is 82 MB, so the
   320 MB file fits (about 400 MB in all) and the 1.4 GB file does not. At 2.5 to 3 MB per exploring visit, 100 GB
