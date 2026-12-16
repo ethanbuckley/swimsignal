@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="Sewage pollution risk at swimming places in rivers and lakes, forecast for the next five days. Stage 2 prototype.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230e1b2c%27/%3E%3Cpath d=%27M9 25c0-6 5-6 7-10s0-8 7-8%27 fill=%27none%27 stroke=%27%234aa3df%27 stroke-width=%273.2%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2722.5%27 cy=%277.5%27 r=%272.6%27 fill=%27%23f2a33a%27/%3E%3C/svg%3E">
+  <title>SwimSignal: pollution risk where you swim</title>
+<link rel="preload" href="fonts/Figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+<script>
+  // Theme and typeface before first paint. ?theme=dark, ?type=instrument|archivo|figtree (default figtree).
+  (function () {
+    var q = new URLSearchParams(location.search), d = document.documentElement;
+    var theme = q.get('theme') || (function () { try { return localStorage.getItem('ss2-theme'); } catch (e) { return null; } })() || 'light';
+    var type = q.get('type') || (function () { try { return localStorage.getItem('ss2-type'); } catch (e) { return null; } })() || 'figtree';
+    d.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+    d.dataset.type = /^(figtree|instrument|archivo)$/.test(type) ? type : 'figtree';
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#view" data-skip="#view">Skip to the forecast</a>
+<a class="skip" href="#timeline" data-skip="#timeline [aria-checked=true], .phone-tl [aria-checked=true], .days [aria-checked=true]">Skip to the five-day timeline</a>
+<div id="app">
+  <div id="panel">
+    <header class="bar">
+      <a class="brand" href="#/" aria-label="SwimSignal, today">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--navy)"/><path d="M9 25c0-6 5-6 7-10s0-8 7-8" fill="none" stroke="var(--fresh)" stroke-width="3.2" stroke-linecap="round"/><circle cx="22.5" cy="7.5" r="2.6" fill="var(--warm)"/></svg>
+        <span>SwimSignal</span>
+      </a>
+      <form class="search" role="search" onsubmit="return false">
+        <label for="q" class="vh">Search for a place, river or town</label>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="A river, lake or town" autocomplete="off">
+      </form>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+  <section id="mapwrap" aria-label="Map and five-day timeline">
+    <div id="map" role="region" aria-label="Map of swimming places and their pollution risk. Every place is also listed in the panel."></div>
+    <div class="maptools">
+      <button type="button" id="themebtn" class="tool" aria-pressed="false" title="Night map"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.5A6.5 6.5 0 017.5 4.5a6.5 6.5 0 108 8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span class="vh">Night map</span></button>
+      <button type="button" id="keybtn" class="tool" aria-expanded="false" aria-controls="key" title="Key"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="vh">Key</span></button>
+      <button type="button" id="locbtn" class="tool" title="Places near me"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 2v3M10 15v3M2 10h3M15 10h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="vh">Places near me</span></button>
+    </div>
+    <section id="key" class="key" hidden aria-label="Key"></section>
+    <div id="timeline" class="timeline"></div>
+    <div id="mapfail" class="mapfail" hidden role="status"></div>
+    <div id="tip" class="tip" hidden></div>
+  </section>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#/" data-tab="today"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Today</a>
+    <a href="#/map" data-tab="map"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5l5-2 5 2 5-2v12l-5 2-5-2-5 2z M7.5 3v12 M12.5 5v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Map</a>
+    <a href="#/search" data-tab="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Search</a>
+  </nav>
+</div>
+<script src="../shared/data.js"></script>
+<script src="../shared/levels.js"></script>
+<script src="../shared/accuracy.js"></script>
+<script src="../shared/model.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+<script src="vendor/maplibre-gl.js" defer></script>
+<script src="vendor/pmtiles.js" defer></script>
+<script src="map.js" defer></script>
+<script src="boot.js" defer></script>
+</body>
+</html>

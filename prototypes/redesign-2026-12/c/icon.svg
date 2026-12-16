@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+  <title>SwimSignal</title>
+  <!-- Prototype C's mark, refined from src/dipcast/site/icons/icon.svg: the same river, overflow and swim spot,
+       on the map's night navy. The river narrows upstream, the overflow (orange) sits on its bank upstream and
+       the swim spot (white ring) sits on the water downstream. -->
+  <rect width="64" height="64" rx="14" fill="#0E2733"/>
+  <path d="M56 -4 C44 10 58 22 40 31 S14 41 22 68" fill="none" stroke="#2C8C93" stroke-width="11" stroke-linecap="round"/>
+  <path d="M56 -4 C44 10 58 22 40 31 S14 41 22 68" fill="none" stroke="#6FD3C6" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="35.5" cy="15.5" r="4.6" fill="#F08A4B"/>
+  <circle cx="24" cy="46.5" r="6.4" fill="#0E2733" stroke="#FFFFFF" stroke-width="3.4"/>
+</svg>
