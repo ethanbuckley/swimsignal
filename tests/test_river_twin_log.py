@@ -83,7 +83,26 @@ def test_outside_the_window_and_when_calls_are_not_spare(monkeypatch, tmp_path):
     monkeypatch.setattr(rtl, "models", mods)
     assert rtl.log_issue(pd.Timestamp("2026-12-16T07:30Z"), path=tmp_path / "a.duckdb")["state"] == "outside the slot window"
     h = rtl.log_issue(pd.Timestamp("2026-12-16T13:00Z"), path=tmp_path / "a.duckdb", spare=lambda w: False)
-    assert h["state"] == "rain calls not spare"
+    assert h["state"] == "daily rain ration spent"
+
+
+def test_the_log_checks_the_daily_ration_not_the_builds_pacing(monkeypatch, tmp_path):
+    """From 15 to 16 Dec 2026 the pacing rule (spare_for) left no slot; the log asks only the hard ration."""
+    from dipcast.ingest import rainfall
+    monkeypatch.setenv("DIPCAST_RIVER_TWIN_LOG", "1")
+    monkeypatch.setattr(rtl, "models", mods)
+    now = pd.Timestamp("2026-12-16T12:10Z")
+    asked, spent = [], []
+    monkeypatch.setattr(rainfall, "spare_for", lambda w, now=None: False)
+    monkeypatch.setattr(rainfall, "may_spend", lambda w, what, now=None: asked.append((w, what)) or True)
+    monkeypatch.setattr(rainfall, "spend", lambda w, what, *a, **k: spent.append((w, what)))
+    monkeypatch.setattr(rtl, "fetch_rain", fake_rain(now))
+    h = rtl.log_issue(now, "v", path=tmp_path / "r.duckdb", recent=readings(now))
+    assert h["state"] == "ok" and h["rows"] == len(rtl.LEADS)
+    assert [a[1] for a in asked] == ["river_twin"] and [s[1] for s in spent] == ["river_twin"]
+    monkeypatch.setattr(rainfall, "may_spend", lambda w, what, now=None: False)
+    h = rtl.log_issue(now + pd.Timedelta(hours=12), "v", path=tmp_path / "r.duckdb", recent=readings(now))
+    assert h["state"] == "daily rain ration spent" and h["rows"] == 0
 
 
 def test_a_failed_gauge_read_drops_only_that_gauge(monkeypatch, tmp_path):

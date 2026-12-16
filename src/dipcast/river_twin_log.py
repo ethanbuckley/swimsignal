@@ -9,8 +9,10 @@ It changes no page, no forecast and nothing a swimmer sees, and nothing here can
 Inputs, as the backtest's apart from the rain's age: the latest flood-monitoring readings of each gauge (the issue
 hour is the last complete UTC hour; its level is that hour's mean of at least two readings), and Open-Meteo's
 best_match hourly rain at the model's 65 grid points, 60 past days and 6 forecast days in one request (65 calls by
-Open-Meteo's rule: one variable over at most 140 days is one call a location), asked only when the calls are spare
-(rainfall.spare_for). The backtest used runs at least a day older for each forecast day (Previous Runs API), so
+Open-Meteo's rule: one variable over at most 140 days is one call a location), asked only when they fit what
+is left of the day's hard ration (rainfall.may_spend). Not the build's pacing rule (rainfall.spare_for): that keeps
+almost the whole ration for the forecasts, so from 15 to 16 Dec 2026 it left this log no slot; its 2 x 65 calls a
+day are under 1.5% of the ration (Ethan's choice, 16 Dec 2026). The backtest used runs at least a day older for each forecast day (Previous Runs API), so
 the live rain is fresher than the backtest's: a known difference, said in the read.
 """
 
@@ -246,9 +248,9 @@ def log_issue(now, version: str | None = None, path=None, rain_fetch=None, recen
         if done:
             return {"on": True, "state": "slot done", "rows": 0}
         weight = rain_weight(len(mods["grid"]))
-        spare = spare or rainfall.spare_for
+        spare = spare or (lambda w: rainfall.may_spend(w, "river_twin"))
         if rain_fetch is None and not spare(weight):
-            return {"on": True, "state": "rain calls not spare", "rows": 0}
+            return {"on": True, "state": "daily rain ration spent", "rows": 0}
         rain = (rain_fetch or fetch_rain)(mods["grid"])
         if rain_fetch is None:
             rainfall.spend(weight, "river_twin")
