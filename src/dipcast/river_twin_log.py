@@ -2,8 +2,8 @@
 
 Off unless DIPCAST_RIVER_TWIN_LOG=1. Twice a UTC day, at the first build in the six hours after 00:00 and 12:00 UTC,
 one row per gauge and lead (3, 6, 12, 24, 48, 72, 120 h) for the ten Wharfe gauges in the frozen models file
-(data/research/river_twin_models.v2.json): the level at issue (PERS), the 15 Dec 2026 models (PH0, HY0), the
-calibration-period refit (PH1, HY1; empty until a models file holds it), and the hybrids' 10 to 90% intervals. Its own table in the state database.
+(data/research/river_twin_models.v3.json): the level at issue (PERS), the 15 Dec 2026 models (PH0, HY0), the
+calibration-period refit (PH1, HY1, frozen 16 Dec 2026 by the backtest), and the hybrids' 10 to 90% intervals. Its own table in the state database.
 It changes no page, no forecast and nothing a swimmer sees, and nothing here can stop a build.
 
 Inputs, as the backtest's apart from the rain's age: the latest flood-monitoring readings of each gauge (the issue
@@ -29,8 +29,8 @@ import pandas as pd
 log = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[2]
-MODELS_FILE = ROOT / "data" / "research" / "river_twin_models.v2.json"
-MODELS_SHA256 = "d7182bfead6738390f024bee23b7f6284b78325fa479f8d5e5bd58d94e11c41a"
+MODELS_FILE = ROOT / "data" / "research" / "river_twin_models.v3.json"
+MODELS_SHA256 = "32719b4da75582e78bb3255df562c8d11c8cfd0c3988d94f8244a9e5d545f396"
 TABLE = "river_twin_log_v1"
 LEADS = (3, 6, 12, 24, 48, 72, 120)
 HORIZON = 120

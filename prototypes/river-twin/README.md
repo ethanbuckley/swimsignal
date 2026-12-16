@@ -81,6 +81,13 @@ Caveats:
 - The record held no large flood, so levels above the usual range are untested.
 - The frozen RIVER-LEVEL-AHEAD model was not used here; comparing the two on the same gauges is a natural next step.
 
+### Phase 2: frozen backtest with issue-time rain (16 December 2026)
+
+`backtest.js` scores these models and a calibration-period refit (HY1) on February 2025 to November 2026 with the
+rain forecasts known at each issue time. The models above (HY0) lose to "stays" at every lead there. HY1 beats it
+from 6 to 120 hours, ties at 3 hours, and loses in steady water up to 24 hours. Full results and caveats:
+`docs/RIVER-TWIN-PHASE2-RESULTS-2026-12.md`. HY1 is frozen in `data/research/river_twin_models.v3.json`.
+
 ## Rebuilding the snapshot
 
 The cloud container cannot reach environment.data.gov.uk or Open-Meteo, so the 15 December snapshot was fetched in a

@@ -116,8 +116,23 @@ def test_the_real_models_forecast_every_gauge_and_lead():
         for v in f.values():
             assert v["hy0_lo_m"] <= v["hy0_m"] <= v["hy0_hi_m"]
             assert all(abs(v[k]) < 20 for k in ("ph0_m", "hy0_m"))
-            if "HY1" not in m["models"]:
-                assert v["hy1_m"] is None
+            assert v["hy1_lo_m"] <= v["hy1_m"] <= v["hy1_hi_m"]
+            assert all(abs(v[k]) < 20 for k in ("ph1_m", "hy1_m"))
+
+
+def test_the_real_hy1_matches_the_backtest_javascript():
+    """HY1 as frozen in v3, run by the logger, against backtest.js on the same rain (fixture from backtest.js)."""
+    rtl.models.cache_clear()
+    m = rtl.models()
+    d = json.loads((FIX.parent / "hy1_parity.json").read_text())
+    P = [(0.5 if i % 7 == 0 else 0.0) + (3.0 if i % 31 == 0 else 0.0) for i in range(24 * 66)]
+    assert set(d["gauges"]) == set(m["models"]["HY1"]) == set(m["measures"])
+    for g, by_lead in d["gauges"].items():
+        assert m["models"]["HY1"][g]["line"][3] == 0
+        f = rtl.forecasts(P, d["t"], d["now_m"], g, m)
+        for lead, want in by_lead.items():
+            assert f[int(lead)]["ph1_m"] == pytest.approx(want["ph1_m"], abs=1e-9)
+            assert f[int(lead)]["hy1_m"] == pytest.approx(want["hy1_m"], abs=1e-9)
 
 
 def test_log_issue_with_the_real_models_writes_rows(monkeypatch, tmp_path):
