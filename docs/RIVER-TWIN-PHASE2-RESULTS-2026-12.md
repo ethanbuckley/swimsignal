@@ -209,5 +209,5 @@ What this shows:
 
 Candidates for a next model (each needs its own frozen rules and a test on data it was not chosen on): a non-linear
 response (a power of the slow store, or runoff that rises with wetness), a fit weighted towards high water, and a
-wider search than the present limits (lag to 12 h, kq to 24 h, ks to 240 h). For the page meanwhile, the interval
-should not be read as covering peak heights: its misses near peaks are mostly on the low side.
+wider search than the present limits (lag to 12 h, kq to 24 h, ks to 240 h). Meanwhile the page should not present the interval's
+upper edge as a bound on peak height: near peaks HY1 tends to be too low.
