@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SwimSignal · pollution risk forecasts for swim places</title>
+<meta name="description" content="Sewage pollution risk at outdoor swimming places in the UK and Ireland, forecast for the next five days. Free, no account needed.">
+<meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e181c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/Archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar" id="bar">
+  <div class="bar-in">
+    <a class="brand" href="#/" aria-label="SwimSignal, today">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><use href="#ss-mark"/></svg>
+      <span class="brand-word">SwimSignal</span>
+    </a>
+    <div class="bar-search" id="bar-search"></div>
+    <nav class="bar-nav" aria-label="Main">
+      <a href="#/" data-nav="home">Today</a>
+      <a href="#/map" data-nav="map">Map</a>
+      <a href="#/you" data-nav="you">Your places</a>
+    </nav>
+    <span class="proto-tag" title="A prototype of direction B, built on the forecast issued 15 December 2026">Prototype B</span>
+  </div>
+</header>
+
+<div id="stale" class="stale" hidden></div>
+
+<main id="main" tabindex="-1"></main>
+
+<nav class="tabbar" aria-label="Main">
+  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2.2 0 2.2-1.6 4.5-1.6S9.7 15 12 15s2.3-1.6 4.5-1.6S18.8 15 21 15M3 19.5c2.2 0 2.2-1.6 4.5-1.6s2.2 1.6 4.5 1.6 2.3-1.6 4.5-1.6 2.3 1.6 4.5 1.6"/><circle cx="12" cy="7.5" r="3"/></svg><span>Today</span></a>
+  <a href="#/map" data-nav="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20z"/><path d="M8.5 4v13.5M15.5 6.5V20"/></svg><span>Map</span></a>
+  <button type="button" data-nav="search" id="tab-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><span>Search</span></button>
+  <a href="#/you" data-nav="you"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span>Yours</span></a>
+</nav>
+
+<div class="search-sheet" id="search-sheet" hidden>
+  <div class="search-sheet-in">
+    <div class="search-sheet-head">
+      <div id="sheet-search"></div>
+      <button type="button" class="link-btn" id="search-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- The SwimSignal mark: a fell's two summits, the water's edge under them, and a swimmer's head sending out a ring. -->
+    <symbol id="ss-mark" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="9" fill="var(--mark-bg)"/>
+      <path d="M5 22.5 13.5 11l5 6.2 4.3-4.7L35 22.5z" fill="var(--mark-fell)"/>
+      <path d="M5 22.5h30" stroke="var(--mark-line)" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="17" cy="28.2" r="2.6" fill="var(--mark-head)"/>
+      <path d="M11.2 28.6a5.9 3.4 0 0 1 11.6 0M8 29.6a9.1 5.2 0 0 1 18 0" fill="none" stroke="var(--mark-ring)" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M27 31.5h5.5" stroke="var(--mark-ring)" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/geo.js"></script>
+<script src="../shared/levels.js"></script>
+<script src="../shared/model.js"></script>
+<script src="../shared/map.js"></script>
+<script src="ui.js"></script>
+<script src="views.js"></script>
+<script src="place.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

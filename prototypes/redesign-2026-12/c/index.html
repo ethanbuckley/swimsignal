@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SwimSignal · pollution risk forecasts for swim spots (Prototype C)</title>
+<meta name="description" content="Sewage pollution risk at outdoor swimming places for the next five days. Prototype C: map first.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+  // Theme before paint: night is the default; a reader's choice is kept on this device.
+  (function () { try { var t = localStorage.getItem('ss-c-theme'); var q = location.search.match(/[?&]theme=(day|night)/);
+    if (q) t = q[1]; if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+</script>
+</head>
+<body>
+<a class="skip" href="#view">Skip to the forecast</a>
+
+<div id="app">
+  <main id="mapwrap" aria-label="Map">
+    <div id="map"></div>
+    <div id="stale" class="stale" hidden role="status"></div>
+    <div class="maptools" id="maptools">
+      <button class="tool" id="btn-layers" aria-expanded="false" aria-controls="layers" title="Layers and key">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5L12 3Z"/><path d="m2.5 12.2 9.5 5 9.5-5"/><path d="m2.5 16.4 9.5 5 9.5-5"/></svg>
+        <span class="tool-label">Layers</span>
+      </button>
+      <button class="tool" id="btn-theme" title="Switch between night and day map">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="i-moon"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        <span class="tool-label" id="theme-label">Day map</span>
+      </button>
+      <a class="tool only-sheet" id="btn-you" href="#/you" title="Your places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2v-17Z"/></svg><span class="tool-label">Your places</span></a>
+      <button class="tool" id="btn-locate" title="Show places near me">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" class="fill"/></svg>
+        <span class="tool-label">Near me</span>
+      </button>
+    </div>
+    <div class="zoom" aria-label="Zoom">
+      <button class="tool sq" id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="tool sq" id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    </div>
+    <div id="mapnote" class="mapnote" aria-live="polite"></div>
+    <section id="layers" class="layers" hidden aria-label="Layers and key"></section>
+    <a class="mapbrand" href="#/" aria-label="SwimSignal, home"><img src="icon.svg" alt="" width="28" height="28"><span class="word">SwimSignal</span><span class="pc">Prototype C</span></a>
+    <a class="labcorner" id="labcorner" href="#/lab">
+      <span class="labdot" aria-hidden="true"></span><span><b>Research Lab</b><br><span class="muted">River twin, experimental</span></span>
+    </a>
+    <p class="attrib">Rivers: OS Open Rivers, contains OS data © Crown copyright and database right 2026. Land and lakes: Natural Earth.</p>
+    <p class="proto" aria-hidden="true">Prototype C</p>
+  </main>
+
+  <aside id="panel" aria-label="Forecast">
+    <div class="grab" id="grab">
+      <button class="handle" id="handle" aria-label="Show more of the forecast"><span></span></button>
+    </div>
+    <div class="timeline" id="timeline" role="group" aria-label="Day shown on the map"></div>
+    <header class="brand" id="brand">
+      <a href="#/" class="mark" aria-label="SwimSignal, home">
+        <img src="icon.svg" alt="" width="30" height="30"><span class="word">SwimSignal</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="#/map" data-nav="map">Map</a>
+        <a href="#/you" data-nav="you">Your places</a>
+      </nav>
+    </header>
+    <div class="search" id="search" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="Search a river, lake or place" aria-label="Search swim places" aria-controls="results">
+      <div id="results" class="results" role="listbox" hidden></div>
+    </div>
+    <div id="view" class="view" tabindex="-1"></div>
+  </aside>
+</div>
+
+<div id="tip" class="tip" hidden></div>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/geo.js"></script>
+<script src="../shared/levels.js"></script>
+<script src="../shared/model.js"></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
