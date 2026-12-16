@@ -268,3 +268,8 @@ attribution.
 - `scripts/engine/registry_v2.py`: writes this change
 - `.github/workflows/site.yml`: the extra and the end-date variable
 - `tests/test_engine.py`
+
+
+## 12. Offline replay of the arms (16 Dec 2026)
+
+The three candidate arms were replayed at production's real decision issue times from 29 Sep to 14 Dec 2026, against production as published, on spill forecasts per overflow-day: [ENGINE-ARM-REPLAY-2026-12.md](ENGINE-ARM-REPLAY-2026-12.md). This was a development result on seen data, and it does not start or change the trial.

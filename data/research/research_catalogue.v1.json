@@ -5774,7 +5774,7 @@
    "scope": "E. coli chance at the build's river and lake places, leads 0 to 4: production, climatology and placeholder candidates, from the build's own rows. Shadow only; no outcome was read.",
    "stage": "development",
    "stage_note": "Draft PR #1029, unmerged. Off unless DIPCAST_ENGINE_SHADOW=1. Logs to monthly Parquet files; every row says whether it is the model's own forecast or production's fallback. Four new seals mirror the E. coli seals for the engine's forecast.",
-   "next": "Seven-day hourly shadow trial prepared (docs/ENGINE-SHADOW-TRIAL-2026-12.md); Ethan sets DIPCAST_ENGINE_SHADOW and its end date after merging. Then wire observed rain and EA flow, and register Galileo's issue-time model once it is frozen.",
+   "next": "Offline four-arm replay done (docs/ENGINE-ARM-REPLAY-2026-12.md: on spill forecasts 29 Sep to 14 Dec 2026, the equal mean of four providers beat production by 3 to 6% Brier at every lead; development, seen data). Seven-day hourly shadow trial prepared (docs/ENGINE-SHADOW-TRIAL-2026-12.md); Ethan sets DIPCAST_ENGINE_SHADOW and its end date after merging. Then wire observed rain and EA flow, and register Galileo's issue-time model once it is frozen.",
    "records": [
     {
      "doc": "docs/FORECAST-ENGINE-2026-12.md",
@@ -5791,6 +5791,14 @@
     {
      "doc": "docs/ENGINE-SHADOW-TRIAL-2026-12.md",
      "quote": "## 3. The five checks Ethan asked for"
+    },
+    {
+     "doc": "docs/ENGINE-ARM-REPLAY-2026-12.md",
+     "quote": "## 2. Results"
+    },
+    {
+     "doc": "docs/ENGINE-WX-PROSPECTIVE-2026-12.md",
+     "quote": "## 1. What is frozen"
     }
    ],
    "prs": [

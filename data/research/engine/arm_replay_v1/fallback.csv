@@ -1,0 +1,10 @@
+arm,group,rows,own,fallback,not_replayed,own_share_of_replayed
+gfs,lead 0,93611,90682,0,2929,1.0
+gfs,lead 1,92144,89338,0,2806,1.0
+gfs,leads 2-3,179887,174644,0,5243,1.0
+aifs,lead 0,93611,90682,0,2929,1.0
+aifs,lead 1,92144,89338,0,2806,1.0
+aifs,leads 2-3,179887,174644,0,5243,1.0
+mm4,lead 0,93611,90682,0,2929,1.0
+mm4,lead 1,92144,89338,0,2806,1.0
+mm4,leads 2-3,179887,174644,0,5243,1.0

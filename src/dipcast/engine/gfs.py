@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import time
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -82,6 +83,19 @@ def _decode(b: bytes) -> np.ndarray:
     return np.asarray(pygrib.fromstring(b).values, dtype="float32")[np.ix_(ROWS, COLS)]
 
 
+def write_record(key: Path, grid: np.ndarray, meta: dict) -> None:
+    """Write a cached record's .npy, then its .json, each to a temporary name first and renamed into place, so a
+    reader in another thread or process (fetches run eight at a time, and one GEFS total reads the buckets before it)
+    never loads a half-written file. The .json goes last: a record counts as cached only when both exist."""
+    import os
+    tmp = key.with_name(key.name + f".{os.getpid()}.{threading.get_ident()}.tmp")
+    with open(tmp, "wb") as fh:
+        np.save(fh, grid)
+    os.replace(tmp, key.with_suffix(".npy"))
+    tmp.write_text(json.dumps(meta))
+    os.replace(tmp, key.with_suffix(".json"))
+
+
 def record(cycle: pd.Timestamp, f: int, client=None) -> tuple[np.ndarray, pd.Timestamp] | None:
     """APCP 0-f h over the box (mm) and NOAA's Last-Modified, from the cache or NOAA. None when not published."""
     key = cache_dir() / f"{cycle:%Y%m%d%H}_f{f:03d}"
@@ -110,10 +124,9 @@ def record(cycle: pd.Timestamp, f: int, client=None) -> tuple[np.ndarray, pd.Tim
                 return None   # no publication time: the record cannot show when it was available
             t = pd.Timestamp(parsedate_to_datetime(lm)).tz_convert("UTC")
             grid = _decode(r.content)
-            np.save(npy, grid)
             now = pd.Timestamp.now(tz="UTC")
             FETCHED[(cycle, f)] = now
-            meta.write_text(json.dumps({"last_modified": t.isoformat(), "url": url, "fetched_at": now.isoformat()}))
+            write_record(key, grid, {"last_modified": t.isoformat(), "url": url, "fetched_at": now.isoformat()})
             return grid, t
     return None
 

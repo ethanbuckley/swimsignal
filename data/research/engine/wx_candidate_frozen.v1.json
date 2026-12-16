@@ -1,0 +1,62 @@
+{
+ "id": "wx-candidate-frozen-v1",
+ "frozen_at": "2026-12-16T17:40:00Z",
+ "approved_by": "Ethan, 16 Dec 2026 17:06 UTC: freeze the candidate definition before prospective validation; keep production unchanged",
+ "plan": "docs/ENGINE-WX-PROSPECTIVE-2026-12.md",
+ "candidate": {
+  "primary": "mm4 (C2): equal-weight hourly mean of NOAA GFS 0.25, NOAA GEFS ensemble mean (geavg 0.25), ECMWF IFS HRES 0.25 and ECMWF AIFS-single 0.25. All four required, otherwise the row falls back to production. No weighting.",
+  "secondary": [
+   "aifs (C1): ECMWF AIFS-single 0.25 alone",
+   "gfs (B0): NOAA GFS 0.25 alone, the free baseline"
+  ],
+  "run_rule": "each provider's newest run whose records were all published (object Last-Modified) at or before the issue time; runs under 3 h old are not requested (wx.EARLIEST)",
+  "past_hours": "hours before each run, and the spill model's 31 days of history, from the GFS 6-hour chain (f001-f006 of each earlier cycle)",
+  "spreading": "3- and 6-hour totals spread evenly over their hours",
+  "spill_steps": "production's spill model, lead calibration and Scottish map unchanged (functions hashed below), on the candidate's rain at every overflow cell",
+  "leads": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "comparator": "production as published: forecast_overflows.p_cal, the latest decision forecast issued by 08:00 local (forecast_log.select_decision_forecasts), with spill and calibration hashes spill=808da63d;cal=9b3cc24c"
+ },
+ "storm": {
+  "definition": "a storm day is a UTC day whose mean rain over the replay's overflow cells, from the GFS 6-hour chain (f006 of the 00, 06, 12 and 18z cycles), is at or above threshold_mm; a storm period is a run of at least min_run_days consecutive storm days",
+  "threshold_mm": 8.22,
+  "threshold_source": "90th percentile of that daily mean over 29 Sep to 14 Dec 2026 (76 days with all four records), computed before any prospective date existed",
+  "min_run_days": 2
+ },
+ "evaluation": {
+  "issue_days": [
+   "2026-12-17",
+   "2027-03-16"
+  ],
+  "score_from": "2027-03-21",
+  "primary": "mm4 as published (its figure, production's where it has none) minus production, Brier score over every scored overflow-day forecast at leads 0-3 pooled; 95% interval from 2,000 resamples of whole issue days",
+  "primary_success": "upper end of the interval below zero and the point estimate a reduction of at least 2%",
+  "secondary": "the same for leads 0, 1 and 2-3 apart (Holm over the three); aifs and gfs as published; storm periods; own share over every decision row",
+  "descriptive": "issue-time table (run, publication, run age, margin) per provider and day; days with a provider missing or a run older than 12 h; rows not replayed",
+  "exclusions": "issue days whose logged spill or calibration hash differs from the comparator's (a production model change) are dropped and counted; nothing else"
+ },
+ "hashes": {
+  "files": {
+   "src/dipcast/engine/wx.py": "1436ae8016545c90957a1e90012a102ba2f004206ae4aa43a75a86c2719aabd1",
+   "src/dipcast/engine/gfs.py": "0ea76c90eef65939515c88cba6f7050ab1317a4a3caee859b5b59e154551cbe1",
+   "src/dipcast/engine/arm_replay.py": "26fde6b918d3ab429c6198c90ab182ed417ef24c2ad3a0bdf992b0287962eda4",
+   "scripts/engine/replay_arms.py": "2a88cb0e2b9bed67b2ff2f8f8bed2a912a230b1b09a72379de2b91c3b9b74b29",
+   "data/processed/spill_model.pkl": "faa7917e2be725a9441b277fc111091c5bdffe45c80ab4fd042682aa9de4210e",
+   "data/processed/lead_calibration.json": "734202bc7f22af38fd72d65c4038bb51828b11f5436ed1de40ffa0f381ad0f09"
+  },
+  "functions": {
+   "forecast.spill_probabilities": "98f0ac47a05ec85830e0e8f9a56ecff9e03c7767102bedf01bf4bc3989dafd08",
+   "forecast.calibrate_by_lead": "b4522e05599cb01df248d8dfc44bbb1eafeaecb2189e2b51991f228cd55451d3",
+   "forecast._apply": "42ea0dfa4f584dae97e592dad9cc902dabe823e8d68bbade79ec33475a57ab05",
+   "forecast.day_grid": "1d54d37fd34f95fd557ec975a878d236cc85e503270d2d253dce65ffd2cc4620",
+   "scotland_trial.calibrate": "11e3d1cb96e4b3c0360cd06bd8ff1617c6afa0d76ca7860eede8dcb04847492c",
+   "features.daily_rain_features": "8f54970f4a4b54fc3f737659d8896cedee0550e75d57764cafc4ad23fdb8d824",
+   "features.build_site_days": "b9f7c82f282452d1127921b66a687868b6619a48b84c8c3afff5e961e27f2a87",
+   "rainfall.cells_for_sites": "a1e43df539a8e77ab818bf7e5575ab2c5720572889d5dcb207e79994fc64e449"
+  }
+ }
+}
