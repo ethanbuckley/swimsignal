@@ -8689,3 +8689,13 @@ What the page does now.
 - **Dropped.** "Which waters" is gone as a control. A kind kept in an old link shows as a chip with "Show all waters".
 
 The full list within reach stays under the answer, as before.
+
+## Scottish waters: ask SEPA twice, then keep the last list (17 December 2026)
+
+SEPA's map server sometimes did not answer a build within 15 seconds, and the site then went out with no Scottish
+bathing waters. Now (scotland.py) a timeout, a lost connection or a server error is asked once more after 5 seconds.
+If SEPA still does not answer, the list from the last build it did answer is used, for up to three days, and the page
+says so: "as SEPA listed them on <date>, kept from an earlier build because SEPA did not answer". The build health
+records the state ("live", "kept" or "unavailable") and the list's date. A wrong answer (a refusal, a cut list) is not
+asked again and is never replaced by the kept copy's guess at it. This is how northern_ireland.py already treats
+DAERA. The kept list is in the state cache, which every full build saves.
