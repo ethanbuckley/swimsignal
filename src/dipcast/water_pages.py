@@ -658,18 +658,31 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
     return SLOT.sub(lambda m: slots[m.group(1)], html)
 
 
-def index(directories: dict, written: set[str] | None = None, points: dict | None = None) -> dict:
-    """water/index.json: every water with a page as [name, id, where], where "England" and the like, then its
-    latitude and longitude where known, for the home page's search (by name, and nearest to a town or postcode).
-    A position is the site's own, or `points`' ({nation: {id: [lat, lon]}}, data/raw/bathing_water_points.json, the
-    sampling points in England and Wales). Names and positions only: nothing in it goes stale between builds."""
+# The kind of water a directory gives, as Plan a swim chooses it (preview/app.js, planSeaHtml): the sea is a coastal
+# or an estuary (transitional) water; a lake or a river is itself; anything else is "" (not known).
+INDEX_KINDS = {"coast": "sea", "estuary": "sea", "transitional": "sea", "lake": "lake", "river": "river", "inland": "inland"}
+
+
+def index(directories: dict, written: set[str] | None = None, points: dict | None = None,
+          guards: dict | None = None) -> dict:
+    """water/index.json: every water with a page as [name, id, where], where "England" and the like, then, where
+    its position is known, its latitude and longitude, its kind (INDEX_KINDS: "sea", "lake", "river", "inland" or "")
+    and 1 where the RNLI lists a lifeguard unit at it (lifeguards.pick, within HERE_KM; else 0). For the home page's
+    search (by name, and nearest to a town or postcode) and Plan a swim's beaches and sea. A position is the site's
+    own, or `points`' ({nation: {id: [lat, lon]}}, data/raw/bathing_water_points.json, the sampling points in England
+    and Wales). guards: the RNLI's list (lifeguards.read) in place of the file, for the tests. Names, kinds, positions
+    and a lifeguard unit's place only: nothing in it goes stale between builds (a unit's season is on the RNLI's page)."""
     out = []
     for nation, site, _ in waters(directories):
         if written is not None and site["id"] not in written:
             continue
         at = position(nation, site, points)
-        out.append([site["name"], site["id"], NATIONS[nation]["place"].removeprefix("the "),
-                    *([round(at[0], 4), round(at[1], 4)] if at else [])])
+        row = [site["name"], site["id"], NATIONS[nation]["place"].removeprefix("the ")]
+        if at:
+            guard = lifeguards.pick(at, nation, guards)
+            row += [round(at[0], 4), round(at[1], 4), INDEX_KINDS.get(str(site.get("kind") or ""), ""),
+                    1 if guard and guard["here"] else 0]
+        out.append(row)
     return {"waters": out}
 
 

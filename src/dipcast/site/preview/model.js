@@ -796,6 +796,18 @@ function watersNear(waters, at, maxMiles = 15, n = 4) {
   return waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ name: w[0], id: w[1], where: w[2], km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
     .filter(w => w.km <= maxMiles * KM_PER_MILE).sort((a, b) => a.km - b.km).slice(0, n);
 }
+// Plan a swim's beaches and sea (app.js, planSeaHtml): the bathing waters outside the forecast that are the sea (a
+// coastal or an estuary water: water/index.json's sixth field, water_pages.INDEX_KINDS) within `maxMiles` of `at`
+// (0 or less: any distance), nearest first, at most `n`, each with `lifeguards` where the RNLI lists a unit at it
+// (its seventh field). A file from before those fields (rows of five) has no kind, so it gives none: a beach is never
+// guessed from its name. `count` is how many there are before the cut.
+function seaNear(waters, at, maxMiles = 20, n = 8) {
+  if (!Array.isArray(waters) || !at) return { rows: [], count: 0 };
+  const all = waters.filter(w => w[5] === 'sea' && Number.isFinite(w[3]) && Number.isFinite(w[4]))
+    .map(w => ({ name: w[0], id: w[1], where: w[2], lifeguards: w[6] === 1, km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
+    .filter(w => !(maxMiles > 0) || w.km <= maxMiles * KM_PER_MILE).sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
+  return { rows: all.slice(0, n), count: all.length };
+}
 const nearest = (spots, from, iso, n = 5) => spots.map(p => placeRow(p, iso, from)).sort((a, b) => a.km - b.km).slice(0, n);
 
 // ------------------------------------------------------------------------------------------------ saved, plan and map
@@ -1058,7 +1070,7 @@ function briefSince(prev, cur, nowMs) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,

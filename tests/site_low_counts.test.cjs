@@ -48,7 +48,8 @@ test('the day strip, the area lines and the plan\'s areas give one count, leavin
   assert.match(run('areaHead', 'Surrey', SPOTS.filter(s => s.area === 'Surrey')), /, 1 at low risk</);
   // The planner's area suggestions (plan.js) count the same way.
   const P = require(join(SITE, 'plan.js'));
-  const areas = P.planAreas(SPOTS, { day: DATES[0], kind: 'all' }, () => 1, 5);
+  // Each suggestion counts the plan it opens (every spot within its ring): here the two areas' rings do not overlap.
+  const areas = P.planAreas(SPOTS, { day: DATES[0], kind: 'all' }, (a, b) => Math.abs(a[0] - b[0]) < 0.12 ? 1 : 999, 5);
   assert.equal(areas.reduce((t, a) => t + a.low, 0), strip);
 });
 

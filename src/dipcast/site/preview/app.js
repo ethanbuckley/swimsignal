@@ -876,6 +876,7 @@ function offersHtml(v) {
 }
 function planResultsHtml() {
   const day = PLAN.day, f = PLAN.from, when = dayWord(day);
+  if (!f && PLAN.kind === 'sea') return '<section class="block"><p class="meta">Start from a town, a postcode or where you are, and the beaches and sea bathing waters near it are listed here, nearest first.</p></section>';
   if (!f) { const as = planAreas(DATA.spots, PLAN, (a, b) => P.kmBetween({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] }) / MILE_KM, 3);
     // No start yet: the areas with places at low risk, each with its count (docs/DESIGN.md, "Every tile leads with a
     // figure", 9 December 2026). The search box above says what to type; a sentence here repeated it.
@@ -884,13 +885,19 @@ function planResultsHtml() {
       : `<section class="block"><p class="meta">No area has a place at low risk ${esc(when)}. Start from a town or a postcode above.</p></section>`; }
   if (f.here && !here) return `<section class="block"><h2>This plan starts from where you are</h2><p class="sec-lede">Your position is never kept or put in a link, so this browser is asked for it again.</p>
     <p><button type="button" class="btn primary" data-do="plan-here">${IC.pin}Use my location</button></p></section>`;
-  const start = planPoint(), found = planSpots(DATA.spots, PLAN, s => P.kmBetween(start, s) / MILE_KM), name = f.here ? 'where you are' : f.name;
+  const start = planPoint(), name = f.here ? 'where you are' : f.name;
+  if (PLAN.kind === 'sea') return planSeaHtml(start, name, 12);
+  const found = planSpots(DATA.spots, PLAN, s => P.kmBetween(start, s) / MILE_KM);
+  // With every kind of water, the beaches and sea near the start follow the places SwimSignal forecasts: a plan from
+  // a seaside town found nothing before them (17 December 2026).
+  const sea = PLAN.kind === 'all' ? planSeaHtml(start, name, 6) : '';
   // What is counted, by the waters chosen: several listed places can be on one lake, so it is places that are counted.
   const [one, some] = ({ river: ['place on a river', 'places on rivers'], lake: ['place on a lake', 'places on lakes'], designated: ['designated bathing water', 'designated bathing waters'] })[PLAN.kind] || ['place', 'places'];
   const within = PLAN.within ? `within ${PLAN.within} miles of` : 'at any distance from';
   if (!found.count) { const n = found.nearest, reach = n ? reachFor(n.miles) : 0;
-    return `<section class="block"><h2>No listed ${one} ${esc(within)} ${esc(name)}</h2>${n ? `<p class="sec-lede">The nearest is <a href="${link({ id: n.s.id, day })}">${esc(n.s.name)}</a>, ${esc(milesAway(n.miles))}.</p>
-      <p><button type="button" class="btn" data-do="plan-within" data-within="${reach}">${reach ? `Look within ${reach} miles` : 'Look at any distance'}</button></p>` : '<p class="sec-lede">No place of that kind is listed.</p>'}</section>`; }
+    // With every water chosen the beaches follow, so this says what is missing: a river or a lake SwimSignal forecasts.
+    return `<section class="block"><h2>No ${PLAN.kind === 'all' ? 'river or lake SwimSignal forecasts' : `listed ${one}`} ${esc(within)} ${esc(name)}</h2>${n ? `<p class="sec-lede">The nearest is <a href="${link({ id: n.s.id, day })}">${esc(n.s.name)}</a>, ${esc(milesAway(n.miles))}.</p>
+      <p><button type="button" class="btn" data-do="plan-within" data-within="${reach}">${reach ? `Look within ${reach} miles` : 'Look at any distance'}</button></p>` : '<p class="sec-lede">No place of that kind is listed.</p>'}</section>${sea}`; }
   const G = P.planRows(found, day, start), g = k => G.find(x => x.key === k), kinds = DATA.spots.filter(s => kindMatch(s, PLAN.kind));
   const low = g('low'), plain = g('plain'), raised = g('raised'), none = g('none');
   // Which day (11 December 2026): the days-near tile over the same places, in place of the one line naming a better
@@ -904,11 +911,32 @@ function planResultsHtml() {
     ${plain ? `<h3>No daily level</h3><p class="meta">No monitored overflow was found upstream of these. That is not the same as low risk.</p>${rows(plain.rows, day)}` : ''}
     ${raised ? `<details class="raised"${low ? '' : ' open'}><summary>${raised.rows.length === 1 ? 'One place' : `${raised.rows.length} places`} at moderate risk or higher ${esc(when)}</summary>${rows(raised.rows, day)}</details>` : ''}
     ${none ? `<h3>No level</h3>${rows(none.rows, day)}` : ''}
-    <p class="meta">Low risk is the forecast for sewage pollution, not a safety check.</p></section>`;
+    <p class="meta">Low risk is the forecast for sewage pollution, not a safety check.</p></section>${sea}`;
+}
+// Plan a swim's beaches and sea (docs/DESIGN.md, "Beaches and sea on Plan a swim", 17 December 2026): the official
+// bathing waters on the coast within the plan's distance of its start (water/index.json, P.seaNear), nearest first,
+// at most `n`. SwimSignal makes no forecast for the sea, so they have no level and no level's colour, as everywhere
+// else they are listed; each links its own page. "RNLI lifeguards in season" where the RNLI lists a unit at the
+// beach (water_pages.index; lifeguards.py), with the RNLI's licence words. The file is read once, when first needed.
+const RNLI_LICENCE = 'https://data-rnli.opendata.arcgis.com/datasets/5575e661eb8d40e9aff0f93f4e8d4c79';
+function planSeaHtml(start, name, n) {
+  const within = PLAN.within ? `within ${PLAN.within} miles of` : 'at any distance from', only = PLAN.kind === 'sea';
+  const head = `<h2>Beaches and sea ${esc(within)} ${esc(name)}</h2>`;
+  if (!WATERS) { wantWaters(() => { const box = document.getElementById('results'); if (box && route.view === 'plan') box.innerHTML = planResultsHtml(); });
+    return `<section class="block sea">${head}<p class="meta">Looking for beaches…</p></section>`; }
+  const { rows, count } = P.seaNear(WATERS.waters, start, PLAN.within, n);
+  if (!count) { if (!only) return '';
+    const far = P.seaNear(WATERS.waters, start, 0, 1).rows[0], reach = far ? reachFor(far.km / MILE_KM) : 0;
+    return `<section class="block sea"><h2>No beach or sea bathing water ${esc(within)} ${esc(name)}</h2>${far && PLAN.within ? `<p class="sec-lede">The nearest is <a href="water/${encodeURIComponent(far.id)}/">${esc(far.name)}</a>, ${esc(P.milesSaid(far.km, far.dir))}.</p>
+      <p><button type="button" class="btn" data-do="plan-within" data-within="${reach}">${reach ? `Look within ${reach} miles` : 'Look at any distance'}</button></p>` : ''}</section>`; }
+  const guards = rows.some(w => w.lifeguards);
+  return `<section class="block sea">${head}<p class="sec-lede">${count === 1 ? 'One official bathing water' : `${count} official bathing waters`}${count > rows.length ? `, the nearest ${rows.length} here` : ''}, nearest first. Miles in a straight line.</p>
+    <ul class="outside-list">${rows.map(w => `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}</span>${w.lifeguards ? '<span class="guards">RNLI lifeguards in season</span>' : ''}</li>`).join('')}</ul>
+    <p class="meta">SwimSignal makes no forecast for the sea, so these have no level. Each page shows what the official source publishes, with dates, and any pollution warning it gives.${guards ? ` Lifeguards are not on duty all year: a beach's page links the RNLI's dates. From the RNLI's list of its lifeguard units; a council's or a club's are not on it. Contains Open Data licensed under the <a href="${RNLI_LICENCE}">GIS Open Data Licence</a>.` : ''}</p></section>`;
 }
 function planHtml() {
   const day = PLAN.day, f = PLAN.from, typed = planTyped !== null ? planTyped : f && !f.here ? f.name : '';
-  const KINDS = [['all', 'All waters'], ['river', 'Rivers'], ['lake', 'Lakes'], ['designated', 'Designated bathing waters']];
+  const KINDS = [['all', 'All waters'], ['river', 'Rivers'], ['lake', 'Lakes'], ['sea', 'Beaches'], ['designated', 'Designated bathing waters']];
   return `${bar()}<main id="main" class="home view-plan">
     <section class="opening slim"><h1 id="title" tabindex="-1">Plan a swim</h1>
       ${f ? '' : '<p class="lede">The listed places within reach of where you start, on one day, lowest pollution risk first.</p>'}
@@ -2306,7 +2334,9 @@ window.PVBuilt = {
   load(data, hero, figs, rivers) { DATA = P.prepare(data, now()); HERO = hero || {}; FIGS = figs || null; RIVERS = rivers || null; },
   home(over) { route = { screen: 'find', view: '', day: null, q: '', area: '', ...over }; return homeHtml(); },
   // Plan's results for a plan (the tests': tests/site_preview_days_near_plan_area.test.cjs); the build does not call it.
-  plan(p) { PLAN = { ...PLAN_DEFAULT, ...p }; route = { screen: 'find', view: 'plan', day: PLAN.day, q: '', area: '' }; return planResultsHtml(); },
+  // waters: water/index.json as read (the tests': tests/site_preview_plan_sea.test.cjs), else the beaches wait for it.
+  plan(p, waters) { PLAN = { ...PLAN_DEFAULT, ...p }; route = { screen: 'find', view: 'plan', day: PLAN.day, q: '', area: '' };
+    if (waters) WATERS = outsideDoc(waters); return planResultsHtml(); },
   place(id, files) { route = { screen: 'place', id, day: null }; details.set(id, files || { detail: null, up: null }); return placeHtml(); },
 };
 

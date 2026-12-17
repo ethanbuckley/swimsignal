@@ -17,6 +17,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, 'src/dipcast/site'), DATA = path.join(ROOT, 'tests/fixtures/smoke/data');
+// The bathing waters outside the forecast (water/index.json, water_pages.index), which a build writes: a few real rows.
+const WATER = path.join(ROOT, 'tests/fixtures/smoke/water');
 const lite = JSON.parse(fs.readFileSync(path.join(DATA, 'spots-lite.json'), 'utf8'));
 const NOW = Date.parse(lite.generated_at) + 2 * 3600e3, DAY = new Date(NOW).toISOString().slice(0, 10);
 const IDS = lite.spots.map(s => s.id);
@@ -55,6 +57,12 @@ const PAGES = [
   // journal, comes out as a spreadsheet, and is deleted. Every request the page makes meanwhile is recorded: none may
   // be anything but a GET, and none may carry the swim.
   ['preview/?spot=thames-henley', '#swam', 'journal'],
+  // The redesign's Plan a swim, typed into a letter at a time (17 Dec 2026): the field keeps its width and the towns
+  // that match are listed under it, never beside it (they had taken a column of the form's grid from 620 px, so the
+  // field went from 630 to 133 px wide as a name was typed); a town picked draws the plan from it.
+  ['preview/?view=plan', '#from', 'plan-typing'],
+  // From a seaside town with "Beaches and sea": the beaches nearest first, with the RNLI's lifeguards, and no level.
+  [`preview/?view=plan#day=${DAY}&from=Bude&at=50.83%2C-4.55&within=20&kind=sea`, '#results .sea li', 'plan-sea'],
 ];
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
@@ -65,8 +73,8 @@ const server = http.createServer((req, res) => {
   // the page itself, and what it asks for below the view's folder is the site's.
   if (/^(plan|saved)\/?$/.test(p)) p = 'index.html'; else p = p.replace(/^(plan|saved)\//, '');
   if (p.endsWith('/')) p += 'index.html';   // preview/: the redesign's page, which reads the site's files through its <base>
-  const file = p.startsWith('data/') ? path.join(DATA, p.slice(5)) : path.join(SITE, p);
-  if (!file.startsWith(SITE) && !file.startsWith(DATA)) { res.writeHead(403).end(); return; }
+  const file = p.startsWith('data/') ? path.join(DATA, p.slice(5)) : p === 'water/index.json' ? path.join(WATER, 'index.json') : path.join(SITE, p);
+  if (!file.startsWith(SITE) && !file.startsWith(DATA) && !file.startsWith(WATER)) { res.writeHead(403).end(); return; }
   fs.readFile(file, (err, body) => {
     if (err) { res.writeHead(404).end(); return; }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(body);
@@ -296,6 +304,37 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
     }
     // "Marlow" names no spot; Henley-on-Thames is 5.6 miles away, so it is listed under "1 spot near Marlow" (the count
     // first since 17 Nov 2026, plan.js nearHead) with its own level.
+    if (shown && saved === 'plan-typing') {
+      await send('Runtime.evaluate', { expression: `try { localStorage.clear(); } catch (e) {} document.getElementById('from').focus()` }, s);
+      const box = async () => (await send('Runtime.evaluate', { returnByValue: true, expression: `(() => { const f = document.querySelector('.view-plan .field').getBoundingClientRect(),
+        o = document.getElementById('offers').getBoundingClientRect(); return { w: Math.round(f.width), x: Math.round(f.x), bottom: f.bottom, offersTop: o.top, offersH: o.height, value: document.getElementById('from').value }; })()` }, s)).result?.result?.value;
+      const first = await box(), seen = [];
+      for (const ch of 'Readinx') { await send('Input.insertText', { text: ch }, s); await sleep(250); seen.push(await box()); }
+      for (const b of seen) {
+        if (b.w !== first.w) { errors.push(`Plan's field changed width as a town was typed: ${first.w} px, then ${b.w} px at "${b.value}"`); break; }
+        if (b.offersH > 0 && b.offersTop < b.bottom) { errors.push(`Plan's towns that match are beside the field, not under it, at "${b.value}"`); break; } }
+      if (seen.at(-1).value !== 'Readinx') errors.push(`Plan's field lost a letter: "${seen.at(-1).value}"`);
+      const r = await send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
+        const f = document.getElementById('from'); f.value = 'Reading'; f.dispatchEvent(new Event('input', { bubbles: true }));
+        for (let t = 0; t < 20 && !document.querySelector('#offers button'); t++) await new Promise(r => setTimeout(r, 150));
+        const b = document.querySelector('#offers button'); if (!b) return 'no town offered for "Reading"'; b.click();
+        await new Promise(r => setTimeout(r, 400));
+        const h = [...document.querySelectorAll('#results h2')].map(x => x.textContent).join(' | ');
+        return /One place within 20 miles of Reading/.test(h) && /from=Reading/.test(location.hash) || 'Plan from Reading drew: ' + h; })()` }, s);
+      const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
+    }
+    if (shown && saved === 'plan-sea') {
+      const r = await send('Runtime.evaluate', { returnByValue: true, expression: `(() => { const sec = document.querySelector('#results .sea'), t = sec.textContent.replace(/\\s+/g, ' ');
+        const names = [...sec.querySelectorAll('li a')].map(a => a.textContent);
+        if (names.join() !== 'Summerleaze,Widemouth Sand,Hartland Quay') return 'beaches near Bude: ' + names.join();
+        if (!/RNLI lifeguards in season/.test(sec.querySelector('li').textContent) || /RNLI/.test(sec.querySelectorAll('li')[2].textContent)) return 'the RNLI line is on the wrong beaches';
+        if (sec.querySelector('[class*="lv-"]')) return 'a beach has a level';
+        // Safari on an iPhone zooms the page in on a control under 16 px, and leaves it zoomed (17 Dec 2026).
+        const small = [...document.querySelectorAll('main input, main select')].filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16);
+        if (small.length) return 'controls under 16 px, which Safari zooms to: ' + small.map(e => e.id || e.tagName).join();
+        return document.getElementById('plan-kind').value === 'sea' || 'Which waters does not say Beaches and sea'; })()` }, s);
+      const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
+    }
     if (shown && saved === 'search') {
       const r = await send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
         const q = document.getElementById('q'); q.value = 'Marlow'; q.dispatchEvent(new Event('input', { bubbles: true }));
