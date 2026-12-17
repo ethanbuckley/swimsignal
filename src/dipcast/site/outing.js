@@ -103,12 +103,31 @@ function outingSent(generatedAt) {
 
 // ------------------------------------------------------------------------------ which spots
 // The spots offered for the outing and its backup, as [[heading, spots]]: your saved spots first, then the
-// plan's own (shown, in the page's order) that are not saved, each once. except: an id left out (the
-// outing's spot from the backup's choices, and the backup from the spot's). Saved spots no longer listed are skipped.
-function outingOptions(shown, savedIds, byId, except = null) {
+// plan's own (shown, in the page's order) that are not saved, then the listed spots nearest the outing (near, nearest
+// first), each once. except: an id left out (the outing's spot from the backup's choices, and the backup from the
+// spot's). chosen: the id already picked, which is always on offer, so the box never reads "Choose a spot" while the
+// outing has one. Saved spots no longer listed are skipped.
+// Until 17 Dec 2026 only saved and plan spots were offered: a plan for beaches, or one with no start, offered nothing
+// near a river spot (Ham and Kingston on the Thames, with two saved spots in Cumbria as its only backups), and its own
+// spot was missing from its box (DESIGN.md, "Your outing: the spot picked is always on offer, and backups near it").
+const OUTING_NEAR_SHOWN = 8, OUTING_NEAR_KM = 40;
+function outingOptions(shown, savedIds, byId, except = null, near = [], chosen = null) {
   const saved = [...(savedIds || [])].map(id => byId.get(id)).filter(s => s && s.id !== except);
   const ids = new Set(saved.map(s => s.id)), plan = shown.filter(s => s.id !== except && !ids.has(s.id));
-  return [['Your saved spots', saved], ['In this plan', plan]].filter(([, g]) => g.length);
+  plan.forEach(s => ids.add(s.id));
+  const close = near.filter(s => s && s.id !== except && !ids.has(s.id));
+  close.forEach(s => ids.add(s.id));
+  const mine = chosen && !ids.has(chosen) && chosen !== except && byId.get(chosen);
+  return [...(mine ? [['Chosen for this outing', [mine]]] : []), ['Your saved spots', saved], ['In this plan', plan], ['Nearby', close]]
+    .filter(([, g]) => g.length);
+}
+// The listed spots nearest a point [lat, lon], nearest first: up to OUTING_NEAR_SHOWN within OUTING_NEAR_KM, of any
+// kind (a plan for beaches still has a river nearby to fall back on). kmOf([lat, lon], [lat, lon]): straight-line km.
+function outingNear(spots, at, kmOf, except = null) {
+  if (!at) return [];
+  return spots.filter(s => s.id !== except && Number.isFinite(s.lat) && Number.isFinite(s.lon))
+    .map(s => [kmOf(at, [s.lat, s.lon]), s]).filter(([k]) => k <= OUTING_NEAR_KM)
+    .sort((a, b) => a[0] - b[0]).slice(0, OUTING_NEAR_SHOWN).map(([, s]) => s);
 }
 // The plan's spot and backup as spots, and the ids asked for that are no longer listed (a link from an
 // older forecast, or a spot taken off the site), so the tile can say so rather than drop them silently.
@@ -606,6 +625,8 @@ function drawOuting(box, shown) {
       access: outingAccess(s, today(), PLAN.act),
       meta: [m === null ? null : cap(milesAway(m)), cap(s.kind), typeof waterEstShort === 'function' ? waterEstShort(s.water_temp_est, s.kind) : ''].filter(Boolean).join(' · '), catchment: s.catchment }; };   // today's water estimate (#492)
   const pair = outingPair(PLAN, byId), list = shown.map(o => o.s);
+  // Near the outing's spot, else near the plan's start: offered after the plan's own (outingOptions).
+  const near = outingNear(DATA.spots, pair.main ? [pair.main.lat, pair.main.lon] : from, km, pair.main && pair.main.id);
   // A paddle's finish, while the spot still offers it.
   const paddle = OUTING_FINISH_ACTS.includes(PLAN.act), finishes = paddle && pair.main ? outingFinishes(pair.main, byId) : null;
   const fin = finishes && finishes.some(f => f.id === PLAN.finish) ? byId.get(PLAN.finish) : null;
@@ -618,7 +639,7 @@ function drawOuting(box, shown) {
   box.insertAdjacentHTML('afterbegin', outingSection({ preview, finishes, finish: PLAN.finish, fin: fin && col(fin),
     stretch: fin ? outingStretch({ start: pair.main.name, finish: fin.name, state: 'loading' }) : '', day: PLAN.day, when: PLAN.when, spot: PLAN.spot, backup: PLAN.backup, act: PLAN.act, meet: PLAN.meet,
     shared: sent ? issuedWords(sent.forecast) : '',
-    groups: outingOptions(list, SAVED, byId, PLAN.backup), backupGroups: outingOptions(list, SAVED, byId, PLAN.spot),
+    groups: outingOptions(list, SAVED, byId, PLAN.backup, near, PLAN.spot), backupGroups: outingOptions(list, SAVED, byId, PLAN.spot, near, PLAN.backup),
     main: pair.main && col(pair.main), alt: pair.backup && col(pair.backup), join: outingJoin(pair.main, pair.backup), missing: pair.missing,
     cond: [[pair.main, 'Your spot'], [pair.backup, 'Backup'], [fin, 'Finish']].filter(([s]) => s).map(([s, role]) => ({ role, s,   // index.html's own tiles' words
       water: waterTile(s.water_temp, s.water_temp_est, s.kind, s.water_temp_est_missing), level: riverTile(outingFresh(s.river_state)) })),
@@ -753,6 +774,6 @@ async function bindOutingAlert(byId) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { levelAhead, outingActLine, outingConditions, outingCells, outingTrend, outingDark, outingFresh, outingJoined, outingJoin, outingSameRiver, outingApart, OUTING_LICENCE, OUTING_ACCESS_PADDLE, outingAccessTopics, outingResumeSaid, outingReplaces, outingOff, outingFinishes, outingStretch, outingKm, OUTING_PARTS, OUTING_HOURS, OUTING_CHECK, OUTING_ASKED_KEY, OUTING_ACT_WORDS, OUTING_MEET_WORDS, outingChanged, outingSent, outingVerb, outingOfficial, outingAccess, OUTING_ACCESS, outingPractical, outingBoth, outingPoor, outingNeither, outingShared, outingSpan, outingWhen, outingTimeNote, outingForDay, outingOptions, outingPair, outingSection,
+  module.exports = { levelAhead, outingActLine, outingConditions, outingCells, outingTrend, outingDark, outingFresh, outingJoined, outingJoin, outingSameRiver, outingApart, OUTING_LICENCE, OUTING_ACCESS_PADDLE, outingAccessTopics, outingResumeSaid, outingReplaces, outingOff, outingFinishes, outingStretch, outingKm, outingNear, OUTING_PARTS, OUTING_HOURS, OUTING_CHECK, OUTING_ASKED_KEY, OUTING_ACT_WORDS, OUTING_MEET_WORDS, outingChanged, outingSent, outingVerb, outingOfficial, outingAccess, OUTING_ACCESS, outingPractical, outingBoth, outingPoor, outingNeither, outingShared, outingSpan, outingWhen, outingTimeNote, outingForDay, outingOptions, outingPair, outingSection,
     outingPairs, outingAsk, outingList, outingEarlier, outingAlert, outingIcs };
 }

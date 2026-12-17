@@ -104,6 +104,26 @@ test('backups on offer: saved spots first, then the plan\'s, each once, without 
   assert.deepEqual(O.outingOptions(shown, new Set(), BY).map(([h]) => h), ['In this plan']);
 });
 
+test('the spot picked is always on offer, and backups near it follow the plan\'s own (17 Dec 2026)', () => {
+  // Ethan's case: a plan for beaches (or with no start) offers no spot, the outing's own spot is Ham and Kingston,
+  // and his two saved spots are in Cumbria. The box showed "Choose a spot" and offered only the Cumbrian two.
+  const S = [['ham', 51.427, -0.311], ['teddington', 51.43, -0.32], ['serpentine', 51.505, -0.17], ['eden', 54.86, -2.79],
+    ['lune', 54.2, -2.6], ['henley', 51.54, -0.9]].map(([id, lat, lon]) => ({id, name: id, lat, lon}));
+  const by = new Map(S.map(s => [s.id, s]));
+  const kmOf = (a, b) => Math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 69);
+  const near = O.outingNear(S, [51.427, -0.311], kmOf, 'ham');
+  assert.deepEqual(near.map(s => s.id), ['teddington', 'serpentine'], 'nearest first, within 40 km, not the spot itself');
+  const heads = g => g.map(([h, xs]) => [h, xs.map(s => s.id)]);
+  assert.deepEqual(heads(O.outingOptions([], new Set(['eden', 'lune']), by, null, near, 'ham')),
+    [['Chosen for this outing', ['ham']], ['Your saved spots', ['eden', 'lune']], ['Nearby', ['teddington', 'serpentine']]]);
+  assert.deepEqual(heads(O.outingOptions([], new Set(['eden', 'lune']), by, 'ham', near, null)),
+    [['Your saved spots', ['eden', 'lune']], ['Nearby', ['teddington', 'serpentine']]]);
+  // A spot already in the plan or saved is offered once, where it was.
+  assert.deepEqual(heads(O.outingOptions([by.get('ham'), by.get('teddington')], new Set(), by, null, near, 'ham')),
+    [['In this plan', ['ham', 'teddington']], ['Nearby', ['serpentine']]]);
+  assert.deepEqual(O.outingNear(S, null, kmOf), [], 'no place to measure from: none');
+});
+
 test('spots no longer listed are named as missing, not dropped silently', () => {
   assert.deepEqual(O.outingPair({spot: 'a', backup: 'b'}, BY), {main: BY.get('a'), backup: BY.get('b'), missing: []});
   assert.deepEqual(O.outingPair({spot: 'a', backup: 'zz'}, BY), {main: BY.get('a'), backup: null, missing: ['zz']});

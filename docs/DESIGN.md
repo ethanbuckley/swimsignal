@@ -8649,3 +8649,17 @@ national parks, beach flags and lifeguarded beaches, "all in one PR". Code: `scr
   Protection Orders, with no national dataset; lifeguard flags are set on the beach each day and no feed is published.
   **Not built: wildlife records** from the NBN Atlas: its records carry mixed licences, and CC BY-NC ones may not be
   used by a service that charges.
+## Your outing: the spot picked is always on offer, and backups near it (17 December 2026)
+
+Ethan, 17 December 2026, "it still doesnt work", with two pictures of the outing box on Plan a swim: Ham and Kingston
+was the outing's spot, but the Spot box read "Choose a spot", and the Backup box offered only his two saved spots in
+Cumbria, each "different catchment". The box offered saved spots and the plan's own list, nothing else. A plan for
+beaches (Which waters, kept in the browser from an earlier plan) or one with no start has no rivers in its list, so a
+river spot had no backups near it and was missing from its own box. Code: `outing.js` (`outingOptions`, `outingNear`).
+Tests: `tests/site_outing.test.cjs`, `tests/browser_smoke.mjs` ("outing-chosen", which fails on the old code).
+
+- **The spot picked is always on offer**, under "Chosen for this outing" when neither saved nor in the plan.
+- **"Nearby"**: after the saved spots and the plan's own, up to 8 listed spots of any kind within 40 km of the outing's
+  spot (or of the plan's start, before a spot is picked), nearest first, each offered once.
+- **Unchanged: a finish is a listed river spot downstream** (stretches.py). No listed spot is on the Thames below Ham and
+  Kingston, so "no finish to pick" is right there.
