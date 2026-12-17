@@ -23,6 +23,10 @@ COPYRIGHT = "https://www.openstreetmap.org/copyright"
 CAVEAT = ("A mapped toilet may be closed in winter, or gone, and a car park may charge or close: check before you rely "
           "on one. Distances are in a straight line, not a route.")
 log = logging.getLogger(__name__)
+# Places to go after a swim, as scripts/make_amenities.py keeps them: key, the tile's word for one, for several.
+AFTER = {"pub": ("Pub", "Pubs"), "icecream": ("Ice cream", "Ice cream"), "bath": ("Bath or sauna", "Baths and saunas")}
+AFTER_CAVEAT = ("As mapped by volunteers, not checked: a place may have closed, or open only in summer or at weekends. "
+                "Check before you go. Distances are in a straight line, not a route.")
 
 
 def read(path: Path = FILE) -> dict | None:
@@ -48,13 +52,19 @@ def near(group: str, key: str, doc: dict | None = None) -> dict | None:
     items = doc["items"]
     out = {kind: [{**{k: v for k, v in items[i].items() if k != "kind"}, "m": m} for i, m in got.get(kind) or []
                   if i in items] for kind in ("toilets", "parking")}
+    # After a swim (DESIGN.md, "Pubs, ice cream, baths, parks and nature near a place"): only where mapped, and only
+    # in a file made since 17 Dec 2026 (an older one has no such keys).
+    for kind in AFTER:
+        got_k = [{**{k: v for k, v in items[i].items() if k != "kind"}, "m": m} for i, m in got.get(kind) or [] if i in items]
+        if got_k:
+            out[kind] = got_k
     # Getting in (DESIGN.md, "Accessible toilets and disabled parking from OpenStreetMap"): only where mapped.
     for kind in ("wc", "badge", "edge"):
         got_k = [{**{k: v for k, v in items[i].items() if k != "kind"}, "m": m, **({"bay": True} if items[i]["kind"]
                   == "bay" else {})} for i, m in got.get(kind) or [] if i in items]
         if got_k:
             out[kind] = got_k
-    return out if any(out.get(k) for k in ("toilets", "parking", "wc", "badge", "edge")) else None
+    return out if any(out.get(k) for k in ("toilets", "parking", "wc", "badge", "edge", *AFTER)) else None
 
 
 def attach(results: list[dict], path: Path = FILE) -> dict:
@@ -176,6 +186,35 @@ def access_sheet(got: dict) -> list[str]:
     return ['<ul class="lines">' + "".join(f"<li>{x}</li>" for x in access_rows(got)) + "</ul>",
             f"<p>The nearest public toilet mapped as wheelchair accessible and the nearest disabled parking within "
             f"1 km, in a straight line. {escape(ACCESS_CAVEAT)}</p>",
+            f'<p class="small">Mapped by OpenStreetMap: <a href="{COPYRIGHT}">{escape(CREDIT)}</a>, '
+            f'<a href="{ODBL}">ODbL</a>.</p>']
+
+
+def after_face(got: dict) -> tuple[str, str, str] | None:
+    """(label, figure, line) for the "After a swim" tile's face: the nearest of the three leads, and the line counts
+    the others; None when none is mapped (no tile)."""
+    have = [(x["m"], k, x) for k in AFTER for x in (got.get(k) or [])[:1]]
+    if not have:
+        return None
+    m, k, x = min(have, key=lambda h: h[0])
+    others = [AFTER[o][0].lower() + f" {distance(got[o][0]['m'])}" for o in AFTER if o != k and got.get(o)]
+    line = (f"{escape(x['name'])}. " if x.get("name") else "") + \
+        (f"Also {', '.join(others)}. " if others else "") + "As mapped, not checked."
+    return AFTER[k][0], distance(m), line
+
+
+def after_rows(got: dict) -> list[str]:
+    out = []
+    for k, (one, _) in AFTER.items():
+        for x in got.get(k) or []:
+            seasonal = ", seasonal" if x.get("seasonal") and x["seasonal"] != "no" else ""
+            out.append(f'{escape(one)}: {escape(x.get("name") or one)}, {distance(x["m"])}{seasonal}. {map_link(x)}')
+    return out
+
+
+def after_sheet(got: dict) -> list[str]:
+    return ['<ul class="lines">' + "".join(f"<li>{x}</li>" for x in after_rows(got)) + "</ul>",
+            f"<p>Pubs, ice cream and baths or saunas within 1 km, nearest first, up to three of each. {escape(AFTER_CAVEAT)}</p>",
             f'<p class="small">Mapped by OpenStreetMap: <a href="{COPYRIGHT}">{escape(CREDIT)}</a>, '
             f'<a href="{ODBL}">ODbL</a>.</p>']
 

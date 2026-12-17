@@ -1733,6 +1733,57 @@ function amenitiesHtml(s) {
     <p class="meta">A mapped toilet may be closed in winter, or gone, and a car park may charge or close: check before you rely on one. A straight line is not a route.</p>
     <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
 }
+// After a swim (docs/DESIGN.md, "Pubs, ice cream, baths, parks and nature near a place", 17 December 2026): pubs, ice
+// cream and baths or saunas within 1 km, from OpenStreetMap (amenities.pub, .icecream, .bath; scripts/make_amenities.py).
+// Only named places, up to three of each, nearest first. As mapped, not checked: a gap is no tile, never "none here".
+const AFTER = [['pub', 'Pub', 'Pubs'], ['icecream', 'Ice cream', 'Ice cream'], ['bath', 'Bath or sauna', 'Baths and saunas']];
+const AFTER_CAVEAT = 'As mapped by volunteers, not checked: a place may have closed, or open only in summer or at weekends. Check before you go. A straight line is not a route.';
+function afterSaid(s) {
+  const a = amenitiesOf(s); if (!a) return '';
+  const have = AFTER.filter(([k]) => (a[k] || []).length).map(([k, one]) => [a[k][0], k, one]); if (!have.length) return '';
+  const [x, k, one] = have.reduce((p, q) => q[0].m < p[0].m ? q : p), [v, u] = awayM(x.m);
+  const also = have.filter(h => h[1] !== k).map(h => `${h[2].toLowerCase()} ${awaySaid(h[0].m)}`);
+  return `<span class="fig-k">${esc(one)}</span><span class="fig">${v}<small>${u}</small></span><span class="say">${esc(x.name)}.${also.length ? ` Also ${also.join(', ')}.` : ''} As mapped, not checked.</span>`;
+}
+function afterHtml(s) {
+  const a = amenitiesOf(s); if (!a || s.unlisted || !AFTER.some(([k]) => (a[k] || []).length)) return '';
+  const rows = AFTER.filter(([k]) => (a[k] || []).length).map(([k, , many]) => `<div><dt>${many}</dt>${a[k].map(x =>
+    `<dd>${esc(x.name)}, ${awaySaid(x.m)}${x.seasonal && x.seasonal !== 'no' ? ', seasonal' : ''}. ${mapLink(x)}</dd>`).join('')}</div>`).join('');
+  return `<section class="theplace amenities" id="after" aria-labelledby="after-h"><h2 id="after-h">After a swim</h2>
+    <p class="sec-lede">Pubs, ice cream and baths or saunas within 1 km, nearest first, in a straight line from where this place is marked.</p>
+    <dl class="facts">${rows}</dl>
+    <p class="meta">${AFTER_CAVEAT}</p>
+    <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
+}
+// Parks, access and nature (the same section of DESIGN.md): the national park or National Landscape this place is in,
+// open access land within 500 m and protected nature sites within 1 km, from Natural England's maps (the place's own
+// file, outdoors; src/dipcast/designations.py). England only, and only what is found: no entry, no tile, and nothing
+// ever says a place is not in a park.
+const NATURE_KINDS = { sssi: 'Site of Special Scientific Interest', nnr: 'National Nature Reserve', lnr: 'Local Nature Reserve' };
+const outdoorsOf = s => { const got = details.get(s.id); return got === undefined ? undefined : (got && got.detail && got.detail.outdoors) || null; };
+const parkSaid = n => /^The /.test(n) ? n : `the ${n} National Park`;
+const nearSaid = m => m < 10 ? 'here' : `${awaySaid(m)} away`;
+function outdoorsSaid(s) {
+  const o = outdoorsOf(s); if (!o) return '';
+  const n = (o.nature || [])[0], acc = Number.isFinite(o.access_m) ? `Open access land ${o.access_m < 10 ? 'here' : `${awaySaid(o.access_m)} away`}.` : '';
+  const [k, fig, line] = o.park ? ['National park', o.park, [n ? `${esc(n.name)} ${nearSaid(n.m)}.` : '', acc]]
+    : o.landscape ? ['National Landscape', o.landscape, [n ? `${esc(n.name)} ${nearSaid(n.m)}.` : '', acc]]
+      : n ? [NATURE_KINDS[n.kind], n.name, [n.m < 10 ? 'This place is inside it.' : `${awaySaid(n.m)} away.`, acc]]
+        : ['Open access land', o.access_m < 10 ? 'Here' : awaySaid(o.access_m), ['Land you may walk on, as Natural England maps it.']];
+  return `<span class="fig-k">${esc(k)}</span><span class="fig">${esc(fig)}</span><span class="say">${line.filter(Boolean).join(' ') || 'As Natural England maps it.'}</span>`;
+}
+function outdoorsHtml(s) {
+  const o = outdoorsOf(s); if (!o || s.unlisted) return '';
+  const rows = [o.park ? `<div><dt>National park</dt><dd>In ${esc(parkSaid(o.park))}.</dd></div>` : '',
+    o.landscape ? `<div><dt>National Landscape</dt><dd>In the ${esc(o.landscape)} National Landscape, an Area of Outstanding Natural Beauty.</dd></div>` : '',
+    Number.isFinite(o.access_m) ? `<div><dt>Open access land</dt><dd>${o.access_m < 10 ? 'Here' : `${awaySaid(o.access_m)} away, in a straight line`}.</dd></div>` : '',
+    (o.nature || []).length ? `<div><dt>Protected for nature</dt>${o.nature.map(x => `<dd>${P.httpsLink(x.link) ? `<a href="${esc(x.link)}">${esc(x.name)}</a>` : esc(x.name)}, ${esc(NATURE_KINDS[x.kind] || '')}: ${nearSaid(x.m)}.</dd>`).join('')}</div>` : ''].join('');
+  return `<section class="theplace amenities" id="outdoors" aria-labelledby="outdoors-h"><h2 id="outdoors-h">Parks, access and nature</h2>
+    <p class="sec-lede">The national park or National Landscape this place is in, open access land within 500 m and sites protected for wildlife within 1 km, in a straight line from where this place is marked.</p>
+    <dl class="facts">${rows}</dl>
+    <p class="meta">Protected sites can have their own rules on access, dogs, fires and boats: follow the signs there. Open access land is land you may walk on; it does not give a right to swim, launch a boat or park, and parts can close for a time. From Natural England's maps of England, not checked on the ground.</p>
+    <p class="meta">© Natural England copyright. Contains Ordnance Survey data © Crown copyright and database right. <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p></section>`;
+}
 // Samples here by river groups (docs/DESIGN.md, "Samples here by river groups", 14 December 2026): results that
 // river-testing groups have published for the water at this place, from the place's own file (group_samples,
 // src/dipcast/group_samples.py): one entry per group's sampling point on the same river within 1 km, nearest first. An
@@ -1869,6 +1920,8 @@ function placeHtml() {
     ${s.unlisted ? '' : foldSec(getThereHtml(s), 'getthere', getThereSaid(s))}
     ${s.unlisted || !amenitiesHtml(s) ? '' : foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s))}
     ${s.unlisted || !accessHtml(s) ? '' : foldSec(accessHtml(s), 'access', accessSaid(s))}
+    ${s.unlisted || !afterHtml(s) ? '' : foldSec(afterHtml(s), 'after', afterSaid(s))}
+    ${s.unlisted || !outdoorsHtml(s) ? '' : foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s))}
     ${logHtml(s)}
     ${foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))}
     ${foot()}
