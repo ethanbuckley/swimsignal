@@ -36,7 +36,7 @@ test('the spot picker leaves out the backup, as the backup picker leaves out the
   const ids = g => g.flatMap(([, s]) => s.map(x => x.id));
   assert.deepEqual(ids(O.outingOptions([...BY.values()], new Set(), BY, 'b')), ['a', 'c']);
   assert.match(fs.readFileSync(path.join(__dirname, '../src/dipcast/site/outing.js'), 'utf8'),
-    /groups: outingOptions\(list, SAVED, byId, PLAN\.backup\), backupGroups: outingOptions\(list, SAVED, byId, PLAN\.spot\)/);
+    /groups: outingOptions\(list, SAVED, byId, PLAN\.backup, near, PLAN\.spot\), backupGroups: outingOptions\(list, SAVED, byId, PLAN\.spot, near, PLAN\.backup\)/);
 });
 
 test('a shared outing holds the day, time and spots, and starts its plan from the spot, never from you', () => {

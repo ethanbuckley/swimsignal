@@ -63,6 +63,8 @@ const PAGES = [
   ['preview/?view=plan', '#from', 'plan-typing'],
   // From a seaside town with "Beaches and sea": the beaches nearest first, with the RNLI's lifeguards, and no level.
   [`preview/?view=plan#day=${DAY}&from=Bude&at=50.83%2C-4.55&within=20&kind=sea`, '#results .sea li', 'plan-sea'],
+  // An outing whose spot is not in its plan (a plan for beaches, the spot a river): its box still shows the spot.
+  [`preview/?view=plan#day=${DAY}&from=Bude&at=50.83%2C-4.55&within=20&kind=sea&spot=thames-henley&act=paddle`, '#outing', 'outing-chosen'],
 ];
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
@@ -333,6 +335,14 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         const small = [...document.querySelectorAll('main input, main select')].filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16);
         if (small.length) return 'controls under 16 px, which Safari zooms to: ' + small.map(e => e.id || e.tagName).join();
         return document.getElementById('plan-kind').value === 'sea' || 'Which waters does not say Beaches and sea'; })()` }, s);
+      const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
+    }
+    if (shown && saved === 'outing-chosen') {
+      const r = await send('Runtime.evaluate', { returnByValue: true, expression: `(() => {
+        const sel = document.querySelector('[data-outing="spot"]');
+        if (!sel) return 'no spot box';
+        // Until 17 Dec 2026 the box read "Choose a spot" here, with Henley in the outing but not among its options.
+        return sel.value === 'thames-henley' || 'the spot box shows ' + JSON.stringify(sel.selectedOptions[0] && sel.selectedOptions[0].textContent); })()` }, s);
       const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
     }
     if (shown && saved === 'search') {
