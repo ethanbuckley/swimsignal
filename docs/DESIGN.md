@@ -8605,10 +8605,10 @@ sea", and Plan a swim "doesn't work at all really". Code: `preview/app.js` (`pla
 - **Fixed: the field no longer changes width as you type.** From 620 px the form is a two-column grid, and the towns
   that match (`#offers`) took the second column, so the field went from 630 to 133 px wide as a name was typed. The
   field and "Start from where I am" now share the first row and the list has a row of its own under them. An empty
-  list takes no grid gap. **New: "How far" and "Which waters" are at least 16 px.** At 15 px Safari on an iPhone zooms
+  list takes no grid gap. **New: "How far" and "Which waters" are in the body size, 17 px.** At 15 px Safari on an iPhone zooms
   the page in when one is tapped and leaves it zoomed, a likely second cause of "goes big and small" (not checked on an
   iPhone).
-- **New: "Beaches" among Which waters, and beaches after the places with All waters.** SwimSignal forecasts rivers
+- **New: "Beaches" among Which waters (the shorter word fits a 375 px phone), and beaches after the places with All waters.** SwimSignal forecasts rivers
   and lakes only, so a plan from a seaside town (Bude, St Ives, Newquay) found nothing. Beaches are the official
   bathing waters on the coast or an estuary within the plan's distance, nearest first, from `water/index.json`, which
   now gives each placed water its kind (`INDEX_KINDS`) and a 1 where the RNLI lists a lifeguard unit within 0.5 km
