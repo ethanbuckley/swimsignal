@@ -102,6 +102,8 @@ button { font: inherit; color: inherit; }
 .outside-list { list-style: none; margin: 8px 0 0; padding: 0; border-bottom: 1px solid var(--line); }
 .outside-list li { padding: 12px 0; border-top: 1px solid var(--line); }
 .outside-list a { font-weight: 600; }
+/* Plan a swim's beaches and sea (app.js, planSeaHtml): the RNLI's lifeguards as a line of words under the distance. */
+.outside-list .guards { display: block; margin-top: 2px; font-size: var(--fs-note); font-weight: 600; color: var(--ink); }
 .backline a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; text-decoration: none; }
 .water { margin-top: 20px; }
 .water h3 { font: 600 var(--fs-body)/1.3 var(--font-display); margin-bottom: 4px; }
@@ -459,6 +461,9 @@ button { font: inherit; color: inherit; }
 .picks { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 560px; }
 .picks label { display: grid; gap: 4px; font-size: var(--fs-meta); font-weight: 600; color: var(--muted); }
 .picks select, .outing-fields select { width: 100%; height: 48px; padding: 0 34px 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6166' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9.5 7 7 7-7'/%3E%3C/svg%3E") right 10px center / 18px no-repeat; color: var(--ink); font: 600 var(--fs-note)/1 var(--font-text); appearance: none; -webkit-appearance: none; }
+/* At least 16 px: Safari on an iPhone zooms the page in when a control under 16 px takes the focus, and leaves it zoomed
+   (Plan a swim's "How far" and "Which waters" were 15 px, now the body size; Ethan, 17 December 2026: the plan "goes big and small"). */
+.picks select { font-size: var(--fs-body); }
 /* Your outing on Plan a swim (outing.js draws and binds it; app.js, mountOuting): a card over the plan's results, since
    it is the one part of Plan that is the swimmer's own. Its markup and words are the live script's; the look is this
    page's. A place's level keeps its colour; nothing else in the card is coloured. */
@@ -999,6 +1004,7 @@ h1, h2, h3 { text-wrap: balance; }
 .near .textbtn { justify-self: stretch; justify-content: center; gap: 8px; min-height: 56px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--radius-tile); background: var(--card); color: var(--ink); text-decoration: none; }
 .near .textbtn:hover { background: var(--hover); }
 #here-note:empty { display: none; }
+#offers:empty { display: none; }   /* no gap of the grid's for a list not there yet, so the button below does not move */
 .home-body .daytabs ol { border: 0; border-radius: var(--radius); padding: 3px; background: var(--track); }
 .home-body .daytabs li + li { border-left: 0; }
 .home-body .daytab { min-height: 40px; padding: 10px 4px 9px; border-radius: 9px; }
@@ -1025,6 +1031,13 @@ h1, h2, h3 { text-wrap: balance; }
 @media (min-width: 620px) {
   .ask { grid-template-columns: minmax(0, 1fr) auto; }
   #here-note { grid-column: 1 / -1; }
+  /* Plan a swim's form has the towns that match (#offers) between the field and "Start from where I am". Placed by
+     the grid alone, the list took the second column, so the field shrank and grew with each letter typed (630 to
+     133 px; Ethan, 17 December 2026). The field and the button keep the first row; the list is a row of its own. */
+  .view-plan .ask .field { grid-column: 1; grid-row: 1; }
+  .view-plan .ask .near .textbtn { grid-column: 2; grid-row: 1; }
+  .view-plan #offers { grid-column: 1 / -1; grid-row: 2; }
+  .view-plan #here-note { grid-row: 3; }
   .home:not(.view-plan) #results .rows { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; }
 }
 @media (min-width: 960px) {

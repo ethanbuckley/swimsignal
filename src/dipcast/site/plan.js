@@ -8,7 +8,7 @@ const planRules = () => typeof dayLevel === 'function' ? { dayLevel, plainLevel,
 
 const MILE_KM = 1.609344;
 const RADII = [5, 10, 20, 30, 50];   // miles; 0 is any distance
-const PLAN_KINDS = ['all', 'river', 'lake', 'designated'];   // as the list's chips (FILTERS)
+const PLAN_KINDS = ['all', 'river', 'lake', 'sea', 'designated'];   // as the list's chips (FILTERS), and 'sea': the redesign's beaches and sea (preview/app.js, planSeaHtml)
 const PLAN_DEFAULT = { day: null, from: null, within: 20, kind: 'all' };
 
 // ------------------------------------------------------------------------------ the plan in the address
@@ -330,6 +330,9 @@ const planStart = (from, here) => from || (Array.isArray(here) && here.length ==
 // middle of its spots (mean position, rounded for the address), and the distance that reaches all of them,
 // at most the longest offered so a plan from the middle of a wide area still has a ring. None while any spot
 // has no area, as the list's A-Z groups. milesBetween(a, b): straight-line miles between [lat, lon] pairs.
+// The counts are those of the plan the suggestion opens: every spot of the kind within that distance of the middle,
+// whatever its area. Until 17 Dec 2026 they were the area's own, so "South West, 8 of 17 at low risk" opened a plan
+// of 10 places (the area is 63 miles across, past the 50 offered) and "Lancashire, 1 of 3" one of 6.
 function planAreas(spots, p, milesBetween, n = 3) {
   const R = planRules(), xs = spots.filter(s => kindMatch(s, p.kind));
   if (!xs.length || spots.some(s => !s.area)) return [];
@@ -339,8 +342,8 @@ function planAreas(spots, p, milesBetween, n = 3) {
   return [...by].map(([area, ys]) => {
     const lat = round(mean(ys.map(s => s.lat))), lon = round(mean(ys.map(s => s.lon)));
     const far = Math.max(...ys.map(s => milesBetween([lat, lon], [s.lat, s.lon])));
-    return { area, lat, lon, total: ys.length, low: ys.filter(s => R.dayLevel(s, p.day) === 'low' && !planAdvised(s)).length,
-      within: reachFor(far) || RADII[RADII.length - 1] };
+    const within = reachFor(far) || RADII[RADII.length - 1], shown = xs.filter(s => milesBetween([lat, lon], [s.lat, s.lon]) <= within);
+    return { area, lat, lon, total: shown.length, low: shown.filter(s => R.dayLevel(s, p.day) === 'low' && !planAdvised(s)).length, within };
   }).filter(a => a.low > 0).sort((a, b) => b.low - a.low || a.area.localeCompare(b.area)).slice(0, n);
 }
 // The address of a plan from one of those areas: the plan as it stands, from the area's middle, at its distance.

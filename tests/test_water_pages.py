@@ -212,15 +212,15 @@ def test_the_structured_data_places_england_and_wales_from_the_sampling_points(d
 def test_the_names_file_for_the_search_lists_the_pages_written(tmp_path, directories):
     ids = bs.write_water_pages(tmp_path, directories, root=SITE)
     doc = json.loads((tmp_path / "water" / "index.json").read_text())
-    assert [w[1] for w in doc["waters"]] == ids and all(len(w) in (3, 5) for w in doc["waters"])
+    assert [w[1] for w in doc["waters"]] == ids and all(len(w) in (3, 7) for w in doc["waters"])
     aberdeen = next(w for w in doc["waters"] if w[1] == "sepa-233616")
     assert aberdeen[:3] == ["Aberdeen", "sepa-233616", "Scotland"]
     # A position where one is known: the site's own in Scotland, the sampling point's in England and Wales.
-    assert len(aberdeen) == 5 and 56 < aberdeen[3] < 58 and -3 < aberdeen[4] < -1
+    assert len(aberdeen) == 7 and 56 < aberdeen[3] < 58 and -3 < aberdeen[4] < -1
     points = json.loads(bs.BATHING_WATER_POINTS.read_text())
     for w in doc["waters"]:
         if w[2] in ("England", "Wales") and w[1] in points[w[2].lower()]:
-            assert w[3:] == [round(x, 4) for x in points[w[2].lower()][w[1]]]
+            assert w[3:5] == [round(x, 4) for x in points[w[2].lower()][w[1]]]
     assert {w[2] for w in doc["waters"]} == {"England", "Wales", "Scotland", "Republic of Ireland", "Northern Ireland"}
     for name, i, *_ in doc["waters"]:
         assert (tmp_path / "water" / i / "index.html").is_file() and name
@@ -387,3 +387,19 @@ def test_a_water_with_enterococci_counts_gets_a_second_chart_on_the_same_seasons
     # Without an enterococci count the figure is the one chart it was.
     one = water_pages.samples_figure([{k: v for k, v in r.items() if k[:2] != "ie"} for r in rows], 500)[1]
     assert one.count("<svg") == 1 and "wf-name" not in one and "The dashed line is 500" in one
+
+
+def test_the_index_gives_each_placed_water_its_kind_and_whether_the_rnli_lists_lifeguards_there(directories):
+    # Plan a swim's beaches and sea (preview/app.js, planSeaHtml) read these from water/index.json: the kind as
+    # INDEX_KINDS words it, and 1 only for a unit within lifeguards.HERE_KM of the water (none in Ireland).
+    points = {"england": {"ukd5300-41300": [53.5826, -3.0632]}, "wales": {"ukl2201-36040": [51.5340, -3.1940]}}
+    guards = {"units": [{"Name": "Ainsdale", "Latitude": 53.5840, "Longitude": -3.0640},       # about 0.17 km away
+                        {"Name": "Aberdeen", "Latitude": 57.2000, "Longitude": -2.0777},       # about 5 km away
+                        {"Name": "Aillebrack", "Latitude": 53.41991, "Longitude": -10.14887}]}  # Ireland: never
+    rows = {r[1]: r for r in water_pages.index(directories, points=points, guards=guards)["waters"]}
+    assert rows["ukd5300-41300"][3:] == [53.5826, -3.0632, "sea", 1]
+    assert rows["ukl2201-36040"][5:] == ["lake", 0]
+    assert rows["sepa-233616"][5:] == ["sea", 0], "a unit 5 km away is another beach's"
+    assert rows["IEWEBWC010_0000_0040"][5:] == ["sea", 0], "the RNLI runs no lifeguards in the Republic"
+    assert rows["daera-30203"][5] == "inland" and rows["daera-30061"][5] == "sea"
+    assert rows["ukh3304-11906"] == ["Canvey Island Foreshore", "ukh3304-11906", "England"], "no position, nothing more"

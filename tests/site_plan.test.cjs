@@ -65,7 +65,7 @@ test('each of the five days the strip offers survives the address', () => {
   assert.equal(P.readPlan('#from=Oxford&at=51.752,-1.2577', DATES, {day: DATES[3]}).day, DATES[3]);   // none in the link: the day last marked
 });
 test('what an address cannot mean is left at the default', () => {
-  const p = P.readPlan('#day=2026-12-25&within=7&kind=sea&from=Paris&at=48.86,2.35', DATES);
+  const p = P.readPlan('#day=2026-12-25&within=7&kind=ocean&from=Paris&at=48.86,2.35', DATES);
   assert.deepEqual(p, {day: DATES[0], from: null, within: 20, kind: 'all'});   // a day out of the forecast, a distance not offered, a place outside Britain
   assert.equal(P.readPlan('#from=Kendal', DATES).from, null);   // a name without a position
   assert.equal(P.readPlan('#within=0', DATES).within, 0);   // any distance
@@ -103,7 +103,7 @@ test('a town from the list\'s search opens a plan from it, with the reach and da
   assert.equal(h, `#day=${DATES[3]}&from=Ilkley&at=53.92%2C-1.82&within=10&kind=river`);
   assert.deepEqual(P.readPlan(h, DATES), {day: DATES[3], from: ilkley, within: 10, kind: 'river'});   // the list's kind; no comparison of other spots
   // Nothing shown before: the first day, 20 miles, every kind; a chip that is not a kind is every kind.
-  assert.deepEqual(P.readPlan(P.planFromPlace(ilkley, P.PLAN_DEFAULT, 'sea'), DATES), {day: DATES[0], from: ilkley, within: 20, kind: 'all'});
+  assert.deepEqual(P.readPlan(P.planFromPlace(ilkley, P.PLAN_DEFAULT, 'ocean'), DATES), {day: DATES[0], from: ilkley, within: 20, kind: 'all'});
   // The page: a plan from each place offered, before the map's offers, and a link that opens the plan it names.
   const app = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'dipcast', 'site', 'index.html'), 'utf8');
   assert.ok(app.includes('href="${esc(planPath() + planFromPlace(p, base, VIEW.filter))}" data-plan-place>') && app.includes('box.innerHTML = nearRows + plans + `<li class="area-head"><h3>On the map'));
@@ -265,13 +265,19 @@ test('the areas suggested are those with the most spots at low risk on the day, 
     at('c1', 'Coast', 50.0, 'low'), at('c2', 'Coast', 52.0, 'moderate'),
     at('f1', 'Fens', 52.5, 'low', {kind: 'lake'}), at('m1', 'Moors', 54.3, 'high')];
   const a = P.planAreas(spots, {day: '2026-10-01', kind: 'all'}, flatMiles);
-  // Most at low risk first; equal counts by name; three at most; none with nothing at low risk.
-  assert.deepEqual(a.map(x => [x.area, x.low, x.total]), [['Dales', 2, 2], ['Lakes', 2, 3], ['Coast', 1, 2]]);
+  // Most at low risk first; equal counts by name; three at most; none with nothing at low risk. The counts are the
+  // plan's that each opens: Coast's two spots are 69 miles from its middle, past the 50 offered, so its plan would
+  // show none and it is not suggested (it was, as "1 of 2", until 17 Dec 2026).
+  assert.deepEqual(a.map(x => [x.area, x.low, x.total]), [['Dales', 2, 2], ['Lakes', 2, 3], ['Fens', 1, 1]]);
   assert.deepEqual([a[1].lat, a[1].lon], [54.5, -2]);   // the middle of the Lakes spots
   assert.equal(a[1].within, 10);                          // 6.9 miles to the farthest
-  assert.equal(a[2].within, 50);                          // 69 miles: the longest distance offered, not any distance
+  assert.equal(P.planAreas(spots, {day: '2026-10-01', kind: 'all'}, flatMiles, 9).find(x => x.area === 'Coast'), undefined);
+  // A spot of another area inside the ring is counted, as the plan shows it: from the Fells' middle (54.35, 10 miles)
+  // the Lakes' l1 (54.4) and Moors' m1 (54.3) are in, beside its own two; l2 (54.5, 10.4 miles) is not.
+  const near = P.planAreas([...spots, at('y1', 'Fells', 54.25, 'low'), at('y2', 'Fells', 54.45, 'low')], {day: '2026-10-01', kind: 'all'}, flatMiles, 9);
+  assert.deepEqual(near.filter(x => x.area === 'Fells').map(x => [x.within, x.total, x.low]), [[10, 4, 3]]);
   // Another day counts that day's levels: on 30 September every spot is low.
-  assert.deepEqual(P.planAreas(spots, {day: '2026-09-30', kind: 'all'}, flatMiles).map(x => x.area), ['Lakes', 'Coast', 'Dales']);
+  assert.deepEqual(P.planAreas(spots, {day: '2026-09-30', kind: 'all'}, flatMiles).map(x => x.area), ['Lakes', 'Dales', 'Fens']);
   // The kind chosen narrows the count, as it narrows the plan.
   assert.deepEqual(P.planAreas(spots, {day: '2026-10-01', kind: 'lake'}, flatMiles).map(x => x.area), ['Fens']);
   // A forecast built before spots had areas: nothing suggested, rather than a group with no name.

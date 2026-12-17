@@ -8593,3 +8593,34 @@ Ethan, 15 December 2026, after ProjectGalileo's satellite results (skill between
   ([375 px](lake-satview/often-green-375.png), [1,440 px](lake-satview/often-green-1440.png)). The line is in the
   muted meta size of the Cold water and Lake shore lines, its first sentence in ink. **Not checked:** a build with
   real imagery, Safari, a screen reader.
+
+## Plan a swim: a steady search box, beaches and sea, honest area counts (17 December 2026)
+
+Ethan, 17 December 2026: "Text box in plan a swim is weird goes big and small", "Which waters can't select beach or
+sea", and Plan a swim "doesn't work at all really". Code: `preview/app.js` (`planResultsHtml`, `planSeaHtml`),
+`preview/model.js` (`seaNear`), `preview/preview.css`, `plan.js` (`PLAN_KINDS`, `planAreas`),
+`water_pages.index`. Tests: `tests/site_preview_plan_sea.test.cjs`, `tests/browser_smoke.mjs` (plan-typing, plan-sea),
+`tests/test_water_pages.py`.
+
+- **Fixed: the field no longer changes width as you type.** From 620 px the form is a two-column grid, and the towns
+  that match (`#offers`) took the second column, so the field went from 630 to 133 px wide as a name was typed. The
+  field and "Start from where I am" now share the first row and the list has a row of its own under them. An empty
+  list takes no grid gap. **New: "How far" and "Which waters" are in the body size, 17 px.** At 15 px Safari on an iPhone zooms
+  the page in when one is tapped and leaves it zoomed, a likely second cause of "goes big and small" (not checked on an
+  iPhone).
+- **New: "Beaches" among Which waters (the shorter word fits a 375 px phone), and beaches after the places with All waters.** SwimSignal forecasts rivers
+  and lakes only, so a plan from a seaside town (Bude, St Ives, Newquay) found nothing. Beaches are the official
+  bathing waters on the coast or an estuary within the plan's distance, nearest first, from `water/index.json`, which
+  now gives each placed water its kind (`INDEX_KINDS`) and a 1 where the RNLI lists a lifeguard unit within 0.5 km
+  (`lifeguards.pick`, as the water's own page). **Already decided, kept:** a water SwimSignal does not forecast has no
+  level and no level's colour ("Bathing waters outside the forecast"); each links its own page. "RNLI lifeguards in
+  season" carries the RNLI's licence words, as on a beach's page. A file of the older five-field rows gives no
+  beaches rather than a guess from a name. Rivers, Lakes and Designated bathing waters show no beaches.
+- **Reversing "the area's own counts" on the suggested areas.** "South West, 8 of 17 at low risk" opened a plan of
+  10 places, because the area is 63 miles across and the ring stops at 50; "Lancashire, 1 of 3" opened one of 6. A
+  suggestion now counts the plan it opens: every place of the kind within its ring, whatever its area. An area whose
+  ring holds none at low risk is not suggested.
+- **Checked:** headless Chromium at 375 and 1,440 px, with the smoke fixture and with a fixture of all 142 listed
+  places, the real place and postcode lists and England's 426 coastal bathing waters (levels made up):
+  [phone, beaches from Bude](plan-sea/beaches-375.png), [desktop, typing](plan-sea/typing-1440.png). **Not checked:**
+  an iPhone, a build with today's data.
