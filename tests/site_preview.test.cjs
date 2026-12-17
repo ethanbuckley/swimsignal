@@ -513,7 +513,7 @@ test('an outing on Plan is the live site\'s own script, kept as the plan is, and
   assert.match(fs.readFileSync(path.join(SITE, 'outing.js'), 'utf8'), /^function drawOuting\(box, shown\) \{/m);
   assert.match(JS, /<div id="outing-box" class="outing-box"><\/div>\n      <div id="results">/);
   assert.match(JS, /drawOuting\(box, start \? planSpots\(DATA\.spots, PLAN, s => P\.kmBetween\(start, s\) \/ MILE_KM\)\.groups\.flat\(\) : \[\]\);/);
-  assert.match(JS, /if \(!start && !PLAN\.spot\) return;/, 'under a plan with a start, or one that has a spot already');
+  assert.match(JS, /if \(!PLAN\.spot\) \{ const old = document\.getElementById\('outing'\); if \(old\) old\.remove\(\); return; \}/, 'only once the plan has a spot: kept from the answer, or from a link');
   // Every name the script asks of its page is given: read where it is, never copied, so the plan the script changes is the page's.
   assert.match(JS, /PLAN: \{ get: \(\) => PLAN, configurable: true \}, PLAN_PREVIEW: \{ get: \(\) => planPreview, configurable: true \}/);
   const src = ['outing.js', 'outingwatch.js'].map(f => fs.readFileSync(path.join(SITE, f), 'utf8')).join('\n');
@@ -1327,7 +1327,7 @@ test('the day control has as many columns as days, so four after midnight leave 
 });
 
 test('the plan box hint fits a phone, and the score scale is capitalised as the answer card is', () => {
-  assert.match(JS, /<input id="from" type="search" placeholder="Town, village or postcode"/);
+  assert.match(JS, /<input id="from" type="search" placeholder="Town, postcode, river or place"/);
   assert.match(JS, /\$\{capFirst\(n\)\}<\/span>`\)\.join\(''\)\}<\/span>`; \};/);
 });
 

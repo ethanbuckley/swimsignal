@@ -303,3 +303,44 @@ test('the page starts the plan from a position it has, suggests areas without on
   assert.ok(app.includes('const { here, geoMsg, ...rest } = VIEW;'));
   assert.equal((app.match(/sessionStorage\.setItem\(/g) || []).length, 1);
 });
+
+// 17 December 2026: one search for a river, a place, a town or a postcode, and an answer of a best bet and a plan B.
+test('the search finds a river by its name, and a place by every word typed', () => {
+  const spots = [spot('lune-a', 1, 'low', {name: "Devil's Bridge, Kirkby Lonsdale", river: 'River Lune', lat: 54.2, lon: -2.6}),
+    spot('lune-b', 2, 'low', {name: "Crook o' Lune", river: 'River Lune', lat: 54.1, lon: -2.7}),
+    spot('wharfe', 3, 'low', {name: 'Burnsall', river: 'River Wharfe', lat: 54.05, lon: -1.95}),
+    spot('lunes', 4, 'low', {name: 'Lunesdale', river: 'Lunes Beck', lat: 54.3, lon: -2.5})];
+  const r = P.planRivers(spots, 'lune');
+  assert.deepEqual(r.map(x => [x.name, x.n]), [['River Lune', 2], ['Lunes Beck', 1]], 'the river with the name first, then by how many places');
+  assert.deepEqual([r[0].lat, r[0].lon], [54.15, -2.65], 'a river is placed at the middle of its listed places');
+  assert.deepEqual(P.planRivers(spots, 'river lune').map(x => x.name), ['River Lune']);
+  assert.deepEqual(P.planRivers(spots, 'x'), [], 'one letter finds nothing');
+  assert.deepEqual(P.planPlaces(spots, 'devils bridge').map(s => s.id), ['lune-a'], "an apostrophe is not needed");
+  assert.deepEqual(P.planPlaces(spots, 'crook lune').map(s => s.id), ['lune-b'], 'every word, in any order');
+  assert.equal(P.searchKey("Crook o\u2019 Lune"), 'crook o lune');
+});
+test('a river picked in the search is kept in the address, and an earlier river is not', () => {
+  const plan = {day: '2026-10-03', from: {name: 'River Lune', lat: 54.15, lon: -2.65}, within: 20, kind: 'all', river: 'River Lune'};
+  assert.equal(P.readPlan(P.planHash(plan), DATES).river, 'River Lune');
+  assert.equal(P.readPlan(P.planHash({...plan, river: undefined}), DATES).river, undefined);
+});
+test('the best bet is on the river searched, and plan B is in another catchment when one is as good', () => {
+  const spots = [spot('other-lune', 1, 'moderate', {river: 'River Lune', catchment: 'lune'}),
+    spot('lune', 2, 'low', {river: 'River Lune', catchment: 'lune'}),
+    spot('lune-2', 3, 'low', {river: 'River Lune', catchment: 'lune'}),
+    spot('ribble', 9, 'low', {river: 'River Ribble', catchment: 'ribble'}),
+    spot('kent-high', 4, 'high', {river: 'River Kent', catchment: 'kent'})];
+  const byId = new Map(spots.map(s => [s.id, s])), p = {day: '2026-10-01', within: 20, kind: 'all', river: 'River Lune'};
+  const A = P.planAnswer(P.planSpots(spots, p, milesOf), p, byId, milesOf);
+  assert.equal(A.best.s.id, 'lune', 'the first the plan lists on the Lune: low before moderate');
+  assert.equal(A.backup.s.id, 'ribble', 'low and on another river beats low on the same one, though farther');
+  assert.deepEqual(A.others.map(o => o.s.id), ['lune-2', 'other-lune', 'kent-high']);
+  // A place picked is the best bet whatever its level, and a plan B kept is kept.
+  const kept = P.planAnswer(P.planSpots(spots, p, milesOf), {...p, spot: 'kent-high', backup: 'lune-2'}, byId, milesOf);
+  assert.deepEqual([kept.best.s.id, kept.backup.s.id], ['kent-high', 'lune-2']);
+  // Nothing in reach: no answer.
+  assert.equal(P.planAnswer(P.planSpots(spots, {...p, within: 5}, s => s.miles + 50), {...p, within: 5}, byId, s => s.miles + 50).best, null);
+  assert.equal(P.planApart(spots[0], spots[3]), true);
+  assert.equal(P.planApart(spots[0], spots[1]), false);
+  assert.equal(P.planApart(spots[0], {id: 'x'}), false, 'no catchment known: not said to be apart');
+});

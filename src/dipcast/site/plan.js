@@ -56,6 +56,8 @@ function readPlan(hash, dates, was = PLAN_DEFAULT) {
   if (one(q.get('spot'))) p.spot = q.get('spot');
   if (one(q.get('backup')) && q.get('backup') !== p.spot) p.backup = q.get('backup');
   if (OUTING_ACTS.includes(q.get('act'))) p.act = q.get('act');
+  // A river picked in the search (planRivers): the best bet is on it; checked against the listed spots by the page.
+  const river = q.get('river'); if (river && river.length <= 80) p.river = river;
   // A paddle's finish (stretches.py; outing.js, outingStretch): another listed spot, read only for a paddle or a board.
   if (p.spot && OUTING_FINISH_ACTS.includes(p.act) && one(q.get('finish')) && q.get('finish') !== p.spot) p.finish = q.get('finish');
   if (p.spot && OUTING_MEETS.includes(q.get('meet'))) p.meet = q.get('meet');
@@ -89,6 +91,7 @@ function planHash(p) {
   if (p.spot) q.set('spot', p.spot);
   if (p.backup) q.set('backup', p.backup);
   if (p.act) q.set('act', p.act);
+  if (p.river) q.set('river', p.river);
   if (p.finish) q.set('finish', p.finish);
   if (p.meet) q.set('meet', p.meet);
   if (p.sent) q.set('sent', p.sent);
@@ -391,8 +394,56 @@ function farFromSpots(place, spots, miles, within = FAR_MILES) {
 }
 const farSaid = (far, within = FAR_MILES) => `No listed spot within ${within} miles. The nearest is ${far.name}, ${milesAway(far.miles)}.`;
 
+
+// ------------------------------------------------------------------------------ the search and the answer
+// Plan a swim, rebuilt 17 Dec 2026 (docs/DESIGN.md, "Plan a swim: one search, a best bet and a plan B"). Ethan: "i tried
+// river lune in search and nothing came up", and the outing kept a spot 165 miles from the place he searched.
+
+// Rivers whose name holds what was typed, as the listed spots name them (spots.csv `river`), each with how many
+// listed spots are on it and the middle of them (a plan from a river starts there). Best match first: a name that
+// starts with the words typed (after "River "), then more spots, then by name. At most n.
+const searchKey = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function planRivers(spots, q, n = 3) {
+  const k = searchKey(q); if (k.length < 2) return [];
+  const by = new Map();
+  for (const s of spots) { if (!s.river || !Number.isFinite(s.lat) || !Number.isFinite(s.lon)) continue;
+    const r = by.get(s.river) || { name: s.river, n: 0, lat: 0, lon: 0 }; r.n++; r.lat += s.lat; r.lon += s.lon; by.set(s.river, r); }
+  const bare = name => searchKey(name).replace(/^(river|afon|the) /, '');
+  return [...by.values()].filter(r => searchKey(r.name).includes(k) || bare(r.name).startsWith(k))
+    .map(r => ({ ...r, lat: Math.round(r.lat / r.n * 1e4) / 1e4, lon: Math.round(r.lon / r.n * 1e4) / 1e4, starts: bare(r.name).startsWith(k.replace(/^(river|afon|the) /, '')) }))
+    .sort((a, b) => b.starts - a.starts || b.n - a.n || a.name.localeCompare(b.name)).slice(0, n)
+    .map(({ starts, ...r }) => r);
+}
+// Listed spots whose name holds every word typed, best first: one whose name starts with them, then by name. At most n.
+function planPlaces(spots, q, n = 5) {
+  const words = searchKey(q).split(' ').filter(w => w.length > 1); if (!words.length) return [];
+  return spots.filter(s => { const k = searchKey(s.name); return words.every(w => k.includes(w)); })
+    .map(s => ({ s, starts: searchKey(s.name).startsWith(words[0]) }))
+    .sort((a, b) => b.starts - a.starts || a.s.name.localeCompare(b.s.name)).slice(0, n).map(x => x.s);
+}
+// Two spots that a spill cannot both reach: different catchments, as the lite file gives them. Unknown: not apart.
+const planApart = (a, b) => !!(a && b && a.catchment && b.catchment && a.catchment !== b.catchment);
+// The answer to a plan: the best bet, a plan B, and the others within reach. found: planSpots's answer for the plan.
+// The best bet is the spot the plan names (picked in the search, or kept) while it is listed; else the first the plan
+// lists (lowest risk, then no daily level, then the rest; nearest first in each), on the plan's river when it has one.
+// Plan B is the plan's backup while listed; else, of the others, the lowest group first, then one in another catchment
+// (so one spill cannot spoil both), then the nearest. others: the rest in the plan's order, at most n.
+function planAnswer(found, p, byId, milesOf, n = 5) {
+  const R = planRules(), list = found.groups.flat();
+  const row = s => list.find(o => o.s.id === s.id) || { s, miles: milesOf(s), level: R.dayLevel(s, p.day) };
+  const named = p.spot && byId.get(p.spot);
+  const onRiver = p.river ? list.filter(o => o.s.river === p.river) : list;
+  const best = named ? row(named) : onRiver[0] || null;
+  if (!best) return { best: null, backup: null, others: [] };
+  const kept = p.backup && p.backup !== best.s.id && byId.get(p.backup);
+  const rest = list.filter(o => o.s.id !== best.s.id);
+  const backup = kept ? row(kept) : rest.slice().sort((a, b) => planGroup(a.level) - planGroup(b.level)
+    || planApart(best.s, b.s) - planApart(best.s, a.s) || a.miles - b.miles)[0] || null;
+  return { best, backup, others: rest.filter(o => !backup || o.s.id !== backup.s.id).slice(0, n) };
+}
+
 if (typeof module === 'object' && module.exports) {
   module.exports = { FAR_MILES, farFromSpots, farSaid, MILE_KM, RADII, COMPARE_MAX, PLAN_WHEN, PLAN_DEFAULT, OUTING_ACTS, OUTING_MEETS, OUTING_FINISH_ACTS, PLAN_SENT, PLAN_LEVELS, readPlan, planDayOff, planHash, planKept, planOuting, planOutingKey, planInvited, planFromSpot, planHasOuting, ACTS_KEY, readActs, actDefault, planFromPlace, planCompareIds, planShared, planSharedWho, placeKey, placeIndex, placeMatches, placeNamed, placeOnly, looksLikePostcode, postcodeIndex, postcodePlace, waterIndex, waterMatches,
-    planGroup, planAdvised, planSpots, betterDay, reachFor, milesAway, planStart, planAreas, planFromArea,
+    planGroup, planAdvised, planSpots, planRivers, planPlaces, planApart, planAnswer, searchKey, betterDay, reachFor, milesAway, planStart, planAreas, planFromArea,
     NEAR_MILES, NEAR_MAX, townsNamed, spotsNear, nearHead, milesFrom };
 }
