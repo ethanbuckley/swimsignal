@@ -12,14 +12,17 @@ runners (checked from a runner on 3 Oct 2026).
 
 from __future__ import annotations
 
+import json
 import re
+import time
 from datetime import datetime
 from html import escape
+from pathlib import Path
 
 import httpx
 
 from dipcast import config
-from dipcast.coastal import TZ, when
+from dipcast.coastal import TZ, instant, when
 
 LAYER = "https://map.sepa.org.uk/server/rest/services/Open/Environmental_Monitoring/MapServer/1/query"
 SOURCE = "https://www.sepa.org.uk/environment/environmental-data/"
@@ -29,6 +32,13 @@ CREDIT = ("Contains public sector information licensed under the Open Government
 RATINGS = {"Excellent", "Good", "Sufficient", "Poor"}
 PAGE = re.compile(r"https://bathingwaters\.sepa\.org\.uk/locations-and-results/results/?\?location=(\d{3,7})\Z")
 MAX_FEATURES = 1000   # the layer's own transfer limit; 90 waters on 3 Oct 2026
+# SEPA's map server sometimes does not answer a runner in time, and a build then published the site with no Scottish
+# waters at all (seen December 2026). So a timeout, a dropped connection or a server error is tried once more after a
+# pause, and if SEPA still does not answer, the list from the last build it did is used, with its date, for up to
+# three days (as northern_ireland.py does for DAERA). The list is of ratings, which change once a year.
+CACHE = config.CACHE / "scotland.json"
+KEEP_S = 3 * 86400
+TRIES, RETRY_WAIT_S = 2, 5
 # SEPA's layer does not type its waters. SEPA's profile of Loch Morlich calls it "one of only three inland bathing
 # waters in Scotland", and the Scottish Government's list of designated bathing waters bounds the three by a loch
 # edge: Loch Morlich, Dores (Loch Ness) and Luss Bay (Loch Lomond). They are lakes, by SEPA's location code; every
@@ -63,30 +73,59 @@ def parse(features: list) -> list[dict]:
     return sorted(out, key=lambda s: s["name"].casefold())
 
 
-def fetch(now: datetime | None = None, client: httpx.Client | None = None) -> dict:
-    """One request; `state` "live" or "unavailable" (with the error). Never raises."""
+def _read(client: httpx.Client) -> list[dict]:
+    """SEPA's waters, or raises. A timeout, a lost connection or a 5xx is asked again once; a wrong answer is not."""
+    for attempt in range(TRIES):
+        try:
+            r = client.get(LAYER, params={"where": "1=1", "outFields": "description,year,class_description,bw_url",
+                                          "outSR": 4326, "f": "json"}, timeout=15)
+            r.raise_for_status()
+            break
+        except (httpx.TransportError, httpx.HTTPStatusError) as e:
+            server = isinstance(e, httpx.TransportError) or e.response.status_code >= 500
+            if not server or attempt == TRIES - 1:
+                raise
+            time.sleep(RETRY_WAIT_S)
+    body = r.json()
+    features = body.get("features")
+    if not isinstance(features, list) or body.get("exceededTransferLimit") or len(features) >= MAX_FEATURES:
+        raise ValueError("unexpected SEPA layer answer")
+    sites = parse(features)
+    if not sites:
+        raise ValueError("no SEPA bathing waters")
+    return sites
+
+
+def fetch(now: datetime | None = None, client: httpx.Client | None = None, cache: Path | None = None) -> dict:
+    """`state` "live", "kept" (SEPA did not answer twice; the list from an earlier build, with its time, up to
+    KEEP_S old) or "unavailable" (with the error). Never raises."""
     now = now or datetime.now(TZ)
-    snap = {"fetched_at": now.isoformat(), "source": SOURCE, "layer": LAYER, "licence": LICENCE, "credit": CREDIT, "sites": []}
+    cache = Path(cache or CACHE)
+    snap = {"fetched_at": now.isoformat(), "checked_at": now.isoformat(), "source": SOURCE, "layer": LAYER,
+            "licence": LICENCE, "credit": CREDIT, "sites": []}
     own = client is None
     client = client or httpx.Client(headers={"User-Agent": config.USER_AGENT}, follow_redirects=False)
     try:
-        r = client.get(LAYER, params={"where": "1=1", "outFields": "description,year,class_description,bw_url",
-                                      "outSR": 4326, "f": "json"}, timeout=15)
-        r.raise_for_status()
-        body = r.json()
-        features = body.get("features")
-        if not isinstance(features, list) or body.get("exceededTransferLimit") or len(features) >= MAX_FEATURES:
-            raise ValueError("unexpected SEPA layer answer")
-        snap["sites"] = parse(features)
-        if not snap["sites"]:
-            raise ValueError("no SEPA bathing waters")
-        return {**snap, "state": "live"}
+        sites = _read(client)
+        try:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps({"fetched_at": now.isoformat(), "sites": sites}))
+        except OSError:
+            pass
+        return {**snap, "sites": sites, "state": "live"}
     except Exception as e:  # noqa: BLE001 - the list sits beside the inland forecast
         error = f"HTTP {e.response.status_code}" if isinstance(e, httpx.HTTPStatusError) else type(e).__name__
-        return {**snap, "sites": [], "state": "unavailable", "error": error}
     finally:
         if own:
             client.close()
+    try:
+        kept = json.loads(cache.read_text())
+        age = (now - instant(kept["fetched_at"])).total_seconds()
+        if not (0 <= age < KEEP_S and isinstance(kept["sites"], list) and kept["sites"]):
+            raise ValueError("kept copy too old")
+        return {**snap, "fetched_at": kept["fetched_at"], "sites": kept["sites"], "state": "kept", "error": error}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {**snap, "state": "unavailable", "error": error}
 
 
 def _water(site: dict) -> list[str]:
@@ -125,12 +164,13 @@ def render(snapshot: dict) -> str:
     if not snapshot or not snapshot.get("sites"):
         return "<p>The Scottish list could not be loaded for this build. Use SEPA's link above.</p>"
     from dipcast.coastal import own_page
+    kept_words = ", kept from an earlier build because SEPA did not answer" if snapshot.get("state") == "kept" else ""
     cards = []
     for s in snapshot["sites"]:
         cards.append(f'<li class="scotland-site"><a href="{escape(s["page"], quote=True)}">{escape(s["name"])}</a>'
                      f'<p class="small">{"<br>".join(card_lines(s) + own_page(s))}</p></li>')
     return (f'<p class="small">{len(cards)} designated Scottish bathing waters, as SEPA listed them '
-            f'{when(snapshot["fetched_at"])}. A rating covers up to four seasons of samples; it is not '
+            f'{when(snapshot["fetched_at"])}{kept_words}. A rating covers up to four seasons of samples; it is not '
             'today\'s water quality.</p>'
             '<label for="scotland-search">Find a Scottish bathing water</label> '
             '<input type="search" id="scotland-search" placeholder="Bathing-water name">'
