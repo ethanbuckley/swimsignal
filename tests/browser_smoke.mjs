@@ -322,6 +322,8 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         const b = document.querySelector('#offers button'); if (!b) return 'no town offered for "Reading"'; b.click();
         await new Promise(r => setTimeout(r, 400));
         const h = [...document.querySelectorAll('#results h2')].map(x => x.textContent).join(' | ');
+        // A pick in the search starts a fresh plan with an answer: a best bet in a ring (17 Dec 2026).
+        if (!document.querySelector('#answer .bet.best a')) return 'no best bet for Reading';
         return /One place within 20 miles of Reading/.test(h) && /from=Reading/.test(location.hash) || 'Plan from Reading drew: ' + h; })()` }, s);
       const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
     }
@@ -334,7 +336,7 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         // Safari on an iPhone zooms the page in on a control under 16 px, and leaves it zoomed (17 Dec 2026).
         const small = [...document.querySelectorAll('main input, main select')].filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16);
         if (small.length) return 'controls under 16 px, which Safari zooms to: ' + small.map(e => e.id || e.tagName).join();
-        return document.getElementById('plan-kind').value === 'sea' || 'Which waters does not say Beaches and sea'; })()` }, s);
+        return /Only beaches and sea/.test((document.querySelector('.kind-on') || {}).textContent || '') || 'the plan does not say it shows only beaches and sea'; })()` }, s);
       const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
     }
     if (shown && saved === 'outing-chosen') {

@@ -8663,3 +8663,29 @@ Tests: `tests/site_outing.test.cjs`, `tests/browser_smoke.mjs` ("outing-chosen",
   spot (or of the plan's start, before a spot is picked), nearest first, each offered once.
 - **Unchanged: a finish is a listed river spot downstream** (stretches.py). No listed spot is on the Thames below Ham and
   Kingston, so "no finish to pick" is right there.
+
+## Plan a swim: one search, a best bet and a plan B (17 December 2026)
+
+What was wrong. The search found towns and postcodes only, so "River Lune" or "Devil's Bridge" found nothing. The
+outing was kept apart from the search: a new start left the old spot in place (Ham and Kingston, 165 miles from
+Devil's Bridge), and "Nearby" backups were measured from that old spot. A "Beaches" filter kept from an earlier visit
+hid every river. Five dropdowns sat in a row before any answer.
+
+What the page does now.
+
+- **One search.** The box takes a town, a postcode, a river or a place. Offers come in groups: rivers (plan.js
+  `planRivers`, matched by name, placed at the middle of the river's listed places), places to swim (`planPlaces`,
+  every word typed, apostrophes ignored), then towns and postcodes as before.
+- **Every pick starts a fresh plan.** The outing's spot, backup, finish, time, meeting point, shared stamp, river and
+  the kind filter are cleared (`PLAN_FRESH`). The day, the distance and the activity stay.
+- **An answer, not only a list.** `planAnswer` gives a best bet (the place picked; else the first the plan lists on the
+  river searched; else the first it lists), a plan B and up to five others. Plan B is the best-ranked other place,
+  preferring one in another catchment, because one spill can reach two places in the same catchment. A place with no
+  catchment known is never said to be apart. Each other row has "Make plan B".
+- **The kayak finish sits inside the best bet** when the activity is kayak or paddleboard, from `outingFinishes`.
+  Where no listed place is traced downstream, the card says so.
+- **"Keep this plan"** writes spot, backup and finish into the plan. Only then does the outing tile (calendar, link,
+  alerts) open under the answer. "See on the map" opens the map at the best bet.
+- **Dropped.** "Which waters" is gone as a control. A kind kept in an old link shows as a chip with "Show all waters".
+
+The full list within reach stays under the answer, as before.

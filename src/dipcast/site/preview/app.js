@@ -870,9 +870,58 @@ function planOffers(v) {
 }
 function offersHtml(v) {
   v = String(v || '').trim(); if (planTyped === null || v.length < 2) return '';
+  // One search for everything a plan can start from (17 Dec 2026): a river, a listed place, a town or a postcode.
+  const rivers = looksLikePostcode(v) ? [] : planRivers(DATA.spots, v, 3), places = looksLikePostcode(v) ? [] : planPlaces(DATA.spots, v, 4);
   const offers = planOffers(v), ready = looksLikePostcode(v) ? POSTCODES : PLACES;
-  return offers.length ? `<ul class="offers" aria-label="Places that match">${offers.map(o => `<li><button type="button" data-do="plan-from" data-name="${esc(o.name)}" data-lat="${o.lat}" data-lon="${o.lon}">${IC.pin}${esc(o.name)}</button></li>`).join('')}</ul>`
-    : `<p class="none">${!ready ? 'Looking…' : looksLikePostcode(v) ? `No postcode found for “${esc(v)}”: type a town or a village.` : `No town or village found for “${esc(v)}”. Try the first half of a postcode.`}</p>`;
+  const group = (head, items) => items.length ? `<li class="offer-head" aria-hidden="true">${esc(head)}</li>${items.join('')}` : '';
+  const html = group('Rivers', rivers.map(r => `<li><button type="button" data-do="plan-river" data-name="${esc(r.name)}" data-lat="${r.lat}" data-lon="${r.lon}">${IC.pin}<span><b>${esc(r.name)}</b> <span class="meta">${r.n === 1 ? 'one place' : `${r.n} places`} SwimSignal forecasts</span></span></button></li>`))
+    + group('Places to swim', places.map(s => `<li><button type="button" data-do="plan-place" data-id="${esc(s.id)}">${IC.pin}<span>${esc(s.name)}</span><span class="${P.cls(dayLevel(s, PLAN.day))}">${esc(P.shortLevel(dayLevel(s, PLAN.day)))}</span></button></li>`))
+    + group(looksLikePostcode(v) ? 'Postcode' : 'Towns and villages', offers.map(o => `<li><button type="button" data-do="plan-from" data-name="${esc(o.name)}" data-lat="${o.lat}" data-lon="${o.lon}">${IC.pin}<span>${esc(o.name)}</span></button></li>`));
+  return html ? `<ul class="offers" aria-label="Rivers, places and towns that match">${html}</ul>`
+    : `<p class="none">${!ready ? 'Looking…' : `Nothing found for “${esc(v)}”. Try a town, a postcode, a river or a place.`}</p>`;
+}
+// ------------------------------------------------------------------------------------------------ the answer
+// Plan a swim's answer (docs/DESIGN.md, "Plan a swim: one search, a best bet and a plan B", 17 December 2026): from the
+// plan's start, the best bet (the place picked, or the first the plan lists), a plan B (plan.js, planAnswer: in another
+// catchment where one is as good), a paddle's finish downstream inside the best bet, and the others within reach, each
+// with a button to make it plan B. "Keep this plan" puts the two in the plan as its outing (spot, backup, finish), and
+// the outing's own tile, with its calendar, link and alerts, opens under it.
+// "River Lune, Devil's Bridge, Kirkby Lonsdale" is Devil's Bridge in a sentence.
+const shortName = s => { const x = s.name.split(', '); return x.length > 1 && s.river && x[0] === s.river ? x[1] : x[0]; };
+const actWord = a => ({ paddle: 'by kayak or canoe', sup: 'by paddleboard' })[a] || '';
+function betHtml(o, k, head, why, extra = '') {
+  const s = o.s, l = dayLevel(s, PLAN.day);
+  return `<div class="bet${k === 1 ? ' best' : ''}"><p class="bet-k">${k} · ${esc(head)}</p>
+    <p class="bet-h"><a href="${link({ id: s.id, day: PLAN.day })}">${esc(s.name)}</a><span class="bet-lv ${P.cls(l)}">${esc(P.shortLevel(l))}</span></p>
+    <p class="meta">${esc(P.capFirst(milesAway(o.miles)))}${s.river && !s.name.includes(s.river) ? ` · ${esc(s.river)}` : ''}</p>${why ? `<p class="bet-why">${why}</p>` : ''}${extra}</div>`;
+}
+function planAnswerHtml() {
+  const f = PLAN.from; if (!f || (f.here && !here)) return '';
+  const start = planPoint(); if (!start) return '';
+  const byId = new Map(DATA.spots.map(s => [s.id, s])), milesOf = s => P.kmBetween(start, s) / MILE_KM;
+  const river = PLAN.river && DATA.spots.some(s => s.river === PLAN.river) ? PLAN.river : null, p = { ...PLAN, river };
+  const A = planAnswer(planSpots(DATA.spots, p, milesOf), p, byId, milesOf, 5);
+  if (!A.best) return '';
+  const day = PLAN.day, best = A.best.s, b = A.backup && A.backup.s, name = f.here ? 'where you are' : f.name;
+  const why = s => esc(((P.answer(s, day, DATA, now()).why || [])[0]) || '');
+  // A paddle's finish: the first listed spot downstream (stretches.py), inside the best bet so the trip reads as one.
+  const fins = OUTING_FINISH_ACTS.includes(PLAN.act) && typeof outingFinishes === 'function' ? outingFinishes(best, byId) : null;
+  const fin = fins && (fins.find(x => x.id === PLAN.finish) || fins[0]);
+  const finHtml = !fins ? '' : fin ? `<div class="bet-fin"><p class="meta">Finish downstream</p><p><a href="${link({ id: fin.id, day })}">${esc(fin.name)}</a>, ${esc(outingKm(fin.km))} down · <span class="${P.cls(dayLevel(byId.get(fin.id), day))}">${esc(P.shortLevel(dayLevel(byId.get(fin.id), day)))}</span></p></div>`
+    : '<div class="bet-fin"><p class="meta">No listed place downstream that SwimSignal can trace the river to, so no finish is suggested.</p></div>';
+  const apart = b && planApart(best, b), same = b && best.catchment && best.catchment === b.catchment;
+  const bWhy = !b ? '' : apart ? `${esc(b.river || 'Another water')}, in another catchment: a spill that reaches ${esc(shortName(best))} does not reach it.`
+    : same ? 'In the same catchment as your best bet, so one spill can reach both. Nothing better is listed within reach.' : '';
+  const kept = PLAN.spot === best.id && (!b || PLAN.backup === b.id);
+  const head = `${esc(river || (PLAN.spot === best.id && f.name === best.name ? shortName(best) : `Near ${name}`))}, ${esc(day ? dayWord(day).replace(/^on /, '') : 'today')}${actWord(PLAN.act) ? `, ${actWord(PLAN.act)}` : ''}`;
+  return `<section class="block answer" aria-labelledby="ans-h"><h2 id="ans-h" tabindex="-1">${head}</h2>
+    ${betHtml(A.best, 1, PLAN.spot === best.id ? 'Your spot' : 'Best bet', why(best), fin ? finHtml : fins ? finHtml : '')}
+    ${b ? betHtml(A.backup, 2, `Plan B, if ${shortName(best)} turns bad`, bWhy) : '<p class="meta">No other listed place within reach for a plan B. Try a longer distance.</p>'}
+    <p class="ans-acts">${kept ? '<span class="meta" role="status">Kept in this browser. The calendar, the link to send and alerts are under “Your outing” below.</span>'
+      : `<button type="button" class="btn primary" data-do="plan-keep" data-spot="${esc(best.id)}"${b ? ` data-backup="${esc(b.id)}"` : ''}${fin ? ` data-finish="${esc(fin.id)}"` : ''}>Keep this plan</button>`}
+      <a class="btn" href="${HOME}?view=map#at=${best.lat},${best.lon}" data-do="plan-map" data-id="${esc(best.id)}">${IC.map}See on the map</a></p>
+    ${A.others.length ? `<h3>Also within reach</h3><ul class="also">${A.others.map(o => `<li><a href="${link({ id: o.s.id, day })}">${esc(o.s.name)}</a> <span class="meta">${esc(milesAway(o.miles))}</span> <span class="${P.cls(o.level)}">${esc(P.shortLevel(o.level))}</span> <button type="button" class="textbtn" data-do="plan-b" data-id="${esc(o.s.id)}">Make plan B</button></li>`).join('')}</ul>` : ''}
+    <p class="meta">Low risk is the forecast for sewage pollution, not a safety check. Miles in a straight line.</p></section>`;
 }
 function planResultsHtml() {
   const day = PLAN.day, f = PLAN.from, when = dayWord(day);
@@ -936,13 +985,12 @@ function planSeaHtml(start, name, n) {
 }
 function planHtml() {
   const day = PLAN.day, f = PLAN.from, typed = planTyped !== null ? planTyped : f && !f.here ? f.name : '';
-  const KINDS = [['all', 'All waters'], ['river', 'Rivers'], ['lake', 'Lakes'], ['sea', 'Beaches'], ['designated', 'Designated bathing waters']];
-  return `${bar()}<main id="main" class="home view-plan">
+    return `${bar()}<main id="main" class="home view-plan">
     <section class="opening slim"><h1 id="title" tabindex="-1">Plan a swim</h1>
-      ${f ? '' : '<p class="lede">The listed places within reach of where you start, on one day, lowest pollution risk first.</p>'}
+      ${f ? '' : '<p class="lede">Search a town, a postcode, a river or a place. You get a best bet, a plan B and the rest within reach.</p>'}
       <form class="ask" role="search" onsubmit="return false">
-        <label class="sr" for="from">Where you start: a town, a village or a postcode</label>
-        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, village or postcode" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
+        <label class="sr" for="from">Where: a town, a postcode, a river or a place</label>
+        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode, river or place" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
         <div id="offers">${offersHtml(typed)}</div>
         <p class="near"><button type="button" class="textbtn" data-do="plan-here">${IC.pin}Start from where I am</button><span class="meta" id="here-note">${esc(hereNote)}</span></p>
       </form>
@@ -950,8 +998,10 @@ function planHtml() {
     ${stale()}
     <div class="home-body">
       ${dayTabsHtml(plainTabs(), day, 'Day of the swim', d => planLink(d))}
-      <p class="picks"><label for="plan-within">How far<select id="plan-within">${[...RADII, 0].map(m => `<option value="${m}"${PLAN.within === m ? ' selected' : ''}>${m ? `${m} miles` : 'Any distance'}</option>`).join('')}</select></label>
-        <label for="plan-kind">Which waters<select id="plan-kind">${KINDS.map(([k, w]) => `<option value="${k}"${PLAN.kind === k ? ' selected' : ''}>${w}</option>`).join('')}</select></label></p>
+      <p class="picks"><label for="plan-act">Doing<select id="plan-act">${[['', 'Swimming'], ['paddle', 'Kayak or canoe'], ['sup', 'Paddleboard']].map(([k, w]) => `<option value="${k}"${(k ? PLAN.act === k : !PLAN.act || PLAN.act === 'swim') ? ' selected' : ''}>${w}</option>`).join('')}</select></label>
+        <label for="plan-within">How far<select id="plan-within">${[...RADII, 0].map(m => `<option value="${m}"${PLAN.within === m ? ' selected' : ''}>${m ? `${m} miles` : 'Any distance'}</option>`).join('')}</select></label></p>
+      ${PLAN.kind !== 'all' ? `<p class="kind-on"><span>Only ${esc(({ river: 'rivers', lake: 'lakes', sea: 'beaches and sea', designated: 'designated bathing waters' })[PLAN.kind] || PLAN.kind)}</span><button type="button" class="textbtn" data-do="plan-all">Show all waters</button></p>` : ''}
+      <div id="answer">${planAnswerHtml()}</div>
       <div id="outing-box" class="outing-box"></div>
       <div id="results">${planResultsHtml()}</div>
       <p class="issued">${esc(P.issuedWords(DATA, now()).text)}.</p>
@@ -1062,7 +1112,8 @@ if (window.PVAlerts) { const w = window.PVAlerts.where; Object.assign(window, { 
 function mountOuting() {
   const box = document.getElementById('outing-box'); if (!box || typeof drawOuting !== 'function') return;
   const start = PLAN.from ? planPoint() : null;
-  if (!start && !PLAN.spot) return;
+  // Only once the plan has a spot (kept with "Keep this plan", or from a link): the answer above offers the choices.
+  if (!PLAN.spot) { const old = document.getElementById('outing'); if (old) old.remove(); return; }
   drawOuting(box, start ? planSpots(DATA.spots, PLAN, s => P.kmBetween(start, s) / MILE_KM).groups.flat() : []);
   if (!planWarnAsked && typeof evidenceWarnings === 'function') { planWarnAsked = true;
     evidenceWarnings().then(W => { if (!W) return; planWarn = W;
@@ -1076,6 +1127,11 @@ function planSet(over) {
   PLAN = { ...PLAN, ...over }; planTyped = null;
   planAddress(); draw();
 }
+// A new start from the search: the outing's spots, its time, finish, meeting point and any shared stamp go, and so
+// does a filter kept from an earlier plan ("Beaches" hid every river, 17 Dec 2026); the day, distance and activity stay.
+const PLAN_FRESH = ['spot', 'backup', 'finish', 'when', 'meet', 'sent', 'lv', 'blv', 'flv', 'river', 'compare'];
+function planFreshFrom(from, over = {}) { for (const k of PLAN_FRESH) delete PLAN[k]; planSet({ from, kind: 'all', ...over }); }
+function planFocus() { const h = document.getElementById('ans-h') || app.querySelector('#results h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: false }); } }
 function planTyping(v) {
   planTyped = v; const box = document.getElementById('offers'); if (box) box.innerHTML = offersHtml(v);
   loadNear(v).then(() => { const again = document.getElementById('offers'); if (again && planTyped === v) again.innerHTML = offersHtml(v); });
@@ -2234,7 +2290,7 @@ document.addEventListener('toggle', e => { if (e.target && e.target.classList &&
 app.addEventListener('submit', e => { if (e.target.id === 'alert-mail') { e.preventDefault(); emailSignUp(e.target); } });
 app.addEventListener('change', async e => {
   if (e.target.id === 'plan-within') { planSet({ within: Number(e.target.value) || 0 }); return; }
-  if (e.target.id === 'plan-kind') { planSet({ kind: e.target.value }); return; }
+  if (e.target.id === 'plan-act') { const a = e.target.value; if (a) planSet({ act: a }); else { delete PLAN.act; planSet({}); } return; }
   if (e.target.dataset.cmp) { cmpIds = comparisonIds([...app.querySelectorAll('[data-cmp]')].map(x => x.value), shownList(LISTS).spots.map(spotOf).filter(Boolean)); redrawCompare();
     const n = cmpIds.length; say(n < 2 ? 'Choose at least two different places.' : `${n} places side by side.`); return; }
   if (e.target.id !== 'alerts-week') return;
@@ -2320,8 +2376,16 @@ app.addEventListener('click', e => {
       const t = document.getElementById('list-said'); if (t && act === 'shared-add') t.textContent = kept ? `Added to your lists as ${shownList(LISTS).name}.` : 'This browser is not keeping site data, so this list is kept only for this visit.';
       const h = document.getElementById('title'); if (h) h.focus({ preventScroll: true }); return; }
     if (act === 'plan-here') { const go = () => planSet({ from: { here: true } }); if (here) go(); else locate(go); return; }
-    if (act === 'plan-from') { const lat = Number(b.dataset.lat), lon = Number(b.dataset.lon); if (Number.isFinite(lat) && Number.isFinite(lon)) planSet({ from: { name: String(b.dataset.name).slice(0, 80), lat, lon } });
-      const h = app.querySelector('#results h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } return; }
+    // Every pick in the search starts a fresh plan there (17 Dec 2026): nothing of an earlier outing is carried over.
+    if (act === 'plan-from' || act === 'plan-river') { const lat = Number(b.dataset.lat), lon = Number(b.dataset.lon);
+      if (Number.isFinite(lat) && Number.isFinite(lon)) planFreshFrom({ name: String(b.dataset.name).slice(0, 80), lat, lon }, act === 'plan-river' ? { river: String(b.dataset.name).slice(0, 80) } : {});
+      planFocus(); return; }
+    if (act === 'plan-place') { const s = spotOf(b.dataset.id); if (s) planFreshFrom({ name: s.name.slice(0, 80), lat: s.lat, lon: s.lon }, { spot: s.id }); planFocus(); return; }
+    if (act === 'plan-b') { planSet({ backup: b.dataset.id }); planFocus(); return; }
+    if (act === 'plan-all') { planSet({ kind: 'all' }); return; }
+    if (act === 'plan-keep') { const over = { spot: b.dataset.spot }; if (b.dataset.backup) over.backup = b.dataset.backup; if (b.dataset.finish) over.finish = b.dataset.finish;
+      OUTING_OPEN = true; planPreview = false; planSet(over); const t = document.getElementById('outing'); if (t) t.scrollIntoView({ block: 'start' }); return; }
+    if (act === 'plan-map') { e.preventDefault(); mapPick = b.dataset.id; history.pushState(null, '', b.getAttribute('href')); draw({ focus: true }); return; }
     if (act === 'plan-within') { planSet({ within: Number(b.dataset.within) || 0 }); return; }
 
     if (act === 'share') { const s = spotOf(route.id), day = placeDay(s), url = new URL(link({ id: s.id, day }), document.baseURI).href, t = document.getElementById('tool-said');

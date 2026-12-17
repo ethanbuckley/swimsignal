@@ -593,6 +593,31 @@ table.cmp td a { text-decoration: underline; text-underline-offset: 2px; }
 .offers button:hover { background: var(--hover); }
 .offers button:focus-visible { outline-offset: -3px; border-radius: var(--radius); }
 .offers .ic { color: var(--muted); width: 18px; height: 18px; }
+.offers .offer-head { padding: 10px 14px 4px; font-size: var(--fs-meta); font-weight: 700; color: var(--muted); }
+.offers li + li.offer-head { border-top: 1px solid var(--line); }
+.offers li.offer-head + li { border-top: 0; }
+.offers button > span:last-child:not(:first-of-type) { margin-left: auto; font-size: var(--fs-note); font-weight: 600; white-space: nowrap; }
+/* Plan a swim's answer (17 Dec 2026): a best bet in a ring, a plan B under it, the rest in rows. */
+.answer h2 { margin-bottom: 10px; }
+.bet { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 12px 14px; margin-bottom: 10px; }
+.bet.best { border: 2px solid var(--low); }
+.bet p { margin: 0; }
+.bet .bet-k { font-size: var(--fs-meta); font-weight: 700; color: var(--muted); }
+.bet .bet-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 4px; font-size: var(--fs-head); font-weight: 700; }
+.bet .bet-h a { color: var(--ink); }
+.bet .bet-lv { font-size: var(--fs-note); }
+.bet .bet-why { margin-top: 6px; font-size: var(--fs-note); }
+.bet .bet-fin { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: var(--fs-note); }
+.ans-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+.ans-acts .btn .ic { width: 18px; height: 18px; }
+.answer h3 { margin: 16px 0 6px; font-size: var(--fs-body); }
+.also { list-style: none; padding: 0; margin: 0; }
+.also li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.also li .textbtn { margin-left: auto; }
+.also li > a { flex: 1 0 100%; }
+.also li > span { font-size: var(--fs-note); }
+.kind-on { display: flex; gap: 10px; align-items: center; margin: 10px 0 0; font-size: var(--fs-note); }
+.kind-on span { padding: 4px 10px; border-radius: var(--radius); background: var(--hover); font-weight: 600; }
 #offers > .none { margin-top: 8px; font-size: var(--fs-note); }
 .starts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
 .starts a { display: grid; gap: 4px; height: 100%; padding: 16px 18px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-tile); color: var(--ink); text-decoration: none; }
