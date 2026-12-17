@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, beach_gauges, beach_rain_word, beach_winter_word, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_temp, tide_gauge,
+from dipcast import (amenities, designations, beach_gauges, beach_rain_word, beach_winter_word, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_temp, tide_gauge,
                      tide_stream, typical, water_pages, waves_ahead, wavenet)
 
 UK = ZoneInfo("Europe/London")
@@ -487,6 +487,29 @@ def amenities_tile(site_id: str) -> str:
     return tile("toilets", "Toilets and parking", face, amenities.sheet(got))
 
 
+def after_tile(site_id: str) -> str:
+    """Pubs, ice cream and baths or saunas within 1 km, from OpenStreetMap (amenities.py, AFTER). Nothing mapped: no
+    tile. DESIGN.md, "Pubs, ice cream, baths, parks and nature near a place"."""
+    got = amenities.near("waters", site_id)
+    said = amenities.after_face(got) if got else None
+    if not said:
+        return ""
+    label, value, line = said
+    face = _words(f'{escape(label)} {escape(value).replace(" ", "&nbsp;")}') + _say(line)
+    return tile("after", "After a swim", face, amenities.after_sheet(got))
+
+
+def outdoors_tile(site_id: str) -> str:
+    """The national park or National Landscape a beach is in, open access land and protected nature sites near it,
+    from Natural England (designations.py). Nothing found: no tile."""
+    got = designations.near("waters", site_id)
+    if not got:
+        return ""
+    label, value, line = designations.face(got)
+    face = _words(f'{escape(label)}: {escape(value)}') + (_say(escape(line)) if line else "")
+    return tile("outdoors", "Parks, access and nature", face, designations.sheet(got))
+
+
 def access_tile(site_id: str) -> str:
     """The nearest accessible toilet and disabled parking within 1 km, as mapped in OpenStreetMap (amenities.py), with
     any beach or slipway's wheelchair tag in the sheet. Neither mapped: no tile, since most places carry no tag."""
@@ -708,7 +731,7 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
            winter_word_tile(site, at, now) if nation == "england" else "",
            gauges_tile(site["id"], at, now) if nation == "england" else "", spills,
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
-           amenities_tile(site["id"]), access_tile(site["id"]),
+           amenities_tile(site["id"]), access_tile(site["id"]), after_tile(site["id"]), outdoors_tile(site["id"]),
            record, latest, lab]
     return view, '<div class="wt-grid">\n' + "\n".join(x for x in out if x) + "\n</div>"
 
@@ -756,9 +779,12 @@ def credits_seen(grid: str) -> list[str]:
     if 'id="lifeguards"' in grid:
         out.append('<p class="small">RNLI lifeguard units: contains Open Data licensed under the '
                    f'<a href="{lifeguards.LICENCE}">GIS Open Data Licence</a>.</p>')
-    if 'id="toilets"' in grid or 'id="access"' in grid:
-        out.append(f'<p class="small">Toilets and car parks: <a href="{amenities.COPYRIGHT}">{amenities.CREDIT}</a>, '
-                   f'<a href="{amenities.ODBL}">ODbL</a>.</p>')
+    if 'id="toilets"' in grid or 'id="access"' in grid or 'id="after"' in grid:
+        out.append(f'<p class="small">Toilets, car parks, pubs, ice cream and baths: <a href="{amenities.COPYRIGHT}">'
+                   f'{amenities.CREDIT}</a>, <a href="{amenities.ODBL}">ODbL</a>.</p>')
+    if 'id="outdoors"' in grid:
+        out.append(f'<p class="small">Parks, open access land and nature sites: {escape(designations.CREDIT)} '
+                   f'<a href="{designations.OGL}">Open Government Licence v3.0</a>.</p>')
     return out
 
 

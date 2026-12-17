@@ -82,8 +82,10 @@ def pieces(html: str) -> list[str]:
 def test_each_tile_leads_with_its_figure_and_one_line():
     t = tiles_of(main_of(page()))
     # "access": the getting-in keys reach every water since the extract cut of 12 Dec 2026 (DESIGN.md).
-    assert list(t) == ["sea", "tide-times", "tide", "daylight", "rain", "overflows", "lifeguards", "toilets", "access",
-                       "rating", "samples", "lab"]
+    # "outdoors": Natural England's protected sites, parks and access land (DESIGN.md, "Pubs, ice cream, baths, parks
+    # and nature near a place"). "rain-word" comes and goes with the rain forecast.
+    assert [k for k in t if k != "rain-word"] == ["sea", "tide-times", "tide", "daylight", "rain", "overflows", "lifeguards",
+                                                  "toilets", "access", "outdoors", "rating", "samples", "lab"]
     for key, html in t.items():
         face = re.search(r'<p class="wt-face">(.*?)</p>', html, re.S).group(1)
         assert face.startswith('<span class="fig'), key

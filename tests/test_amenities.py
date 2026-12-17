@@ -208,3 +208,32 @@ def test_terms_and_the_data_licence_credit_openstreetmap():
     assert "<b>Public toilets and car parks near a place or a beach.</b>" in terms
     assert "© OpenStreetMap contributors</a>, <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\">ODbL</a>" in terms
     assert "data/raw/amenities.json is under the Open Database Licence" in (REPO / "LICENSE-DATA.md").read_text()
+
+
+def test_the_fetch_keeps_named_pubs_ice_cream_and_baths_unless_closed_to_the_public():
+    # DESIGN.md, "Pubs, ice cream, baths, parks and nature near a place" (17 Dec 2026).
+    pub = ma.tagged({"amenity": "pub", "name": "The Red Lion", "access": "customers"})
+    assert pub == {"kind": "pub", "name": "The Red Lion"}, "a pub is for its customers: kept"
+    assert ma.tagged({"shop": "ice_cream", "name": "Ices", "seasonal": "summer"})["kind"] == "icecream"
+    assert ma.tagged({"amenity": "ice_cream", "name": "Ices"})["kind"] == "icecream"
+    assert ma.tagged({"amenity": "public_bath", "name": "Tooting Lido"})["kind"] == "bath"
+    assert ma.tagged({"leisure": "sauna", "name": "Lake Sauna"})["kind"] == "bath"
+    assert ma.tagged({"leisure": "sauna", "name": "Gym Sauna", "access": "private"}) is None
+    assert ma.tagged({"amenity": "pub"}) is None, "no name on the map: nothing to find it by"
+    items = {"n1": {"kind": "pub", "lat": 50.0, "lon": -5.0, "name": "A"}, "n2": {"kind": "bath", "lat": 50.001, "lon": -5.0, "name": "B"}}
+    got = ma.found((50.0, -5.0), items)
+    assert got["pub"] == [["n1", 0]] and got["bath"] == [["n2", 111]] and got["icecream"] == []
+
+
+def test_after_a_swim_reaches_a_place_and_a_water_page_only_where_mapped(monkeypatch):
+    doc = {**DOC, "items": {**DOC["items"], "n3": {"kind": "pub", "lat": 50.2, "lon": -5.4, "name": "The Sloop"},
+                            "n4": {"kind": "icecream", "lat": 50.2, "lon": -5.4, "name": "Moomaid"}},
+           "waters": {"ukk3": {"toilets": [], "parking": [], "pub": [["n3", 90]], "icecream": [["n4", 40]]}}}
+    got = amenities.near("waters", "ukk3", doc)
+    assert [x["name"] for x in got["pub"]] == ["The Sloop"] and "bath" not in got
+    assert amenities.after_face(got) == ("Ice cream", "40 m", "Moomaid. Also pub 90 m. As mapped, not checked.")
+    assert amenities.after_face({"toilets": []}) is None
+    monkeypatch.setattr(amenities, "_held", lambda: doc)
+    tile = water_tiles.after_tile("ukk3")
+    assert "After a swim" in tile and "The Sloop" in tile and "ODbL" in tile and "may have closed" in tile
+    assert water_tiles.after_tile("nowhere") == ""

@@ -37,6 +37,10 @@ What counts:
   lay-by or a row of garages is not a car park (layby added 12 Dec 2026: 24 had been kept).
 - Within REACH_M of the point, in a straight line to the mapped position; the nearest KEEP of each kind. Two of a kind
   within MERGE_M of each other count once (a car park drawn in parts, or the two sides of a toilet block).
+- Places to go after a swim (DESIGN.md, "Pubs, ice cream, baths, parks and nature near a place", 17 Dec 2026): pubs
+  (amenity=pub), ice cream (amenity=ice_cream or shop=ice_cream) and baths and saunas (amenity=public_bath or
+  leisure=sauna), the nearest KEEP of each within REACH_M. Only access=private or no leaves one out: a pub is for its
+  customers, and says so with access=customers more often than not.
 
 What counts for getting in (DESIGN.md, "Accessible toilets and disabled parking from OpenStreetMap"), each kept apart
 from the nearest three, since the nearest accessible toilet is often not one of them:
@@ -68,7 +72,7 @@ REACH_M, KEEP, MERGE_M, EDGE_M = 1000, 3, 60, 500
 BATCH, PACE = 20, 12
 OPEN = {"", "yes", "public", "permissive"}
 NOT_A_CAR_PARK = {"street_side", "layby", "lane", "on_kerb", "half_on_kerb", "shoulder", "garage_boxes", "carports"}
-TAGS = ("name", "fee", "wheelchair", "seasonal", "capacity:disabled")
+TAGS = ("name", "fee", "wheelchair", "seasonal", "capacity:disabled", "opening_hours")
 EDGE = {"beach": ("natural", "beach"), "slipway": ("leisure", "slipway"), "bathing place": ("leisure", "bathing_place"),
         "swimming area": ("leisure", "swimming_area")}
 WC = {"yes", "designated"}
@@ -104,6 +108,10 @@ def query(batch: list[tuple[float, float]], access_only: bool = False) -> str:
                    f'nwr[parking_space=disabled](around:{REACH_M},{la:.5f},{lo:.5f});'
                    f'nwr[natural=beach][wheelchair](around:{EDGE_M},{la:.5f},{lo:.5f});'
                    f'nwr[leisure~"^(slipway|bathing_place|swimming_area)$"][wheelchair](around:{EDGE_M},{la:.5f},{lo:.5f});'
+                   + ("" if access_only else
+                      f'nwr[amenity~"^(pub|ice_cream|public_bath)$"](around:{REACH_M},{la:.5f},{lo:.5f});'
+                      f'nwr[shop=ice_cream](around:{REACH_M},{la:.5f},{lo:.5f});'
+                      f'nwr[leisure=sauna](around:{REACH_M},{la:.5f},{lo:.5f});')
                    for la, lo in batch)
     return f"[out:json][timeout:240];({each});out center tags qt;"
 
@@ -133,9 +141,20 @@ def ask(q: str) -> list[dict]:
     raise SystemExit("Overpass did not answer")
 
 
+VENUES = {("amenity", "pub"): "pub", ("amenity", "ice_cream"): "icecream", ("shop", "ice_cream"): "icecream",
+          ("amenity", "public_bath"): "bath", ("leisure", "sauna"): "bath"}
+CLOSED = {"private", "no"}
+
+
 def tagged(t: dict) -> dict | None:
-    """What a toilet, car park, disabled bay or tagged water's edge carries, as {kind, what?, ...TAGS}, or None if it
-    is not one this file keeps (the rules in the docstring). Overpass and the extracts both use it."""
+    """What a toilet, car park, disabled bay, tagged water's edge, pub, ice cream seller or bath carries, as {kind,
+    what?, ...TAGS}, or None if it is not one this file keeps (the rules in the docstring). Overpass and the extracts
+    both use it."""
+    venue = next((v for (k, val), v in VENUES.items() if t.get(k) == val), None)
+    if venue:
+        if (t.get("access") or "").strip().lower() in CLOSED or not (t.get("name") or "").strip():
+            return None   # a pub with no name on the map cannot be found from a list
+        return {"kind": venue, **{k: " ".join(str(t[k]).split()) for k in TAGS if t.get(k)}}
     kind, what = t.get("amenity"), None
     if kind not in ("toilets", "parking"):
         kind = "bay" if t.get("parking_space") == "disabled" else None
@@ -209,12 +228,13 @@ def access(at: tuple[float, float], items: dict) -> dict:
 
 def found(at: tuple[float, float], items: dict) -> dict:
     """A point's whole entry: the nearest toilets and car parks, then the getting-in keys."""
-    return {"toilets": nearest(at, items, "toilets"), "parking": nearest(at, items, "parking"), **access(at, items)}
+    return {"toilets": nearest(at, items, "toilets"), "parking": nearest(at, items, "parking"), **access(at, items),
+            **{k: nearest(at, items, k) for k in ("pub", "icecream", "bath")}}
 
 
 # What the first pass over an extract lets through (tagged() then decides). Edges need a wheelchair tag, checked there.
 WANTED = (("amenity", "toilets"), ("amenity", "parking"), ("parking_space", "disabled"), ("natural", "beach"),
-          ("leisure", "slipway"), ("leisure", "bathing_place"), ("leisure", "swimming_area"))
+          ("leisure", "slipway"), ("leisure", "bathing_place"), ("leisure", "swimming_area"), *VENUES)
 
 
 SPAN = 1 << 31   # node ids a pass of (c) asks for at once
@@ -432,6 +452,8 @@ def main() -> None:
         print(f"{group}: {sum(1 for v in got.values() if v['toilets'] or v['parking'])} of {len(got)} with a toilet or "
               f"car park within {REACH_M} m ({sum(1 for v in got.values() if v['toilets'])} toilets, "
               f"{sum(1 for v in got.values() if v['parking'])} car parks)")
+        print("  after a swim: " + ", ".join(f"{sum(1 for v in got.values() if v[k])} with {w} within {REACH_M} m"
+                                              for k, w in (("pub", "a pub"), ("icecream", "ice cream"), ("bath", "a bath or sauna"))))
         print(f"  getting in: {sum(1 for v in got.values() if v['wc'])} with an accessible toilet and "
               f"{sum(1 for v in got.values() if v['badge'])} with disabled parking within {REACH_M} m, "
               f"{sum(1 for v in got.values() if v['edge'])} with a beach or slipway's wheelchair tag within {EDGE_M} m, "

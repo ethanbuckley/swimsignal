@@ -8624,3 +8624,28 @@ sea", and Plan a swim "doesn't work at all really". Code: `preview/app.js` (`pla
   places, the real place and postcode lists and England's 426 coastal bathing waters (levels made up):
   [phone, beaches from Bude](plan-sea/beaches-375.png), [desktop, typing](plan-sea/typing-1440.png). **Not checked:**
   an iPhone, a build with today's data.
+
+## Pubs, ice cream, baths, parks and nature near a place (17 December 2026)
+
+Ethan, 17 December 2026, asked for ice cream shops, parking, pubs, bath houses, dog rules, local wildlife, parks and
+national parks, beach flags and lifeguarded beaches, "all in one PR". Code: `scripts/make_amenities.py` (`VENUES`),
+`amenities.py` (`AFTER`), `scripts/make_designations.py`, `designations.py`, `water_tiles.py` (`after_tile`,
+`outdoors_tile`), `preview/app.js` (`afterHtml`, `outdoorsHtml`). Tests: `tests/test_amenities.py`,
+`tests/test_designations.py`, `tests/site_preview_after_outdoors.test.cjs`.
+
+- **New: "After a swim".** Named pubs, ice cream sellers and baths or saunas within 1 km, up to three of each,
+  nearest first, from OpenStreetMap (ODbL), in the same file and the same run as the toilets and car parks. The face
+  leads with the nearest of the three and names the others' distances. A pub mapped access=customers is kept (a pub is
+  for its customers); private or no is not. One with no name is left out: a list cannot point to it.
+- **New: "Parks, access and nature".** The national park or National Landscape (formerly AONB) a place is in, open
+  access land within 500 m (the CRoW layer: open country, common land, dedicated land; not the coast path's spreading
+  room) and Sites of Special Scientific Interest, National Nature Reserves and Local Nature Reserves within 1 km, from
+  Natural England (OGL v3.0). England only. The caveat says protected sites have their own rules on access, dogs, fires
+  and boats, and that access land gives no right to swim, launch or park.
+- **Already decided, kept:** a gap on the map is no tile, never "none here" or "not in a national park"
+  ("Toilets and car parks from OpenStreetMap"). Parking stays the existing "Toilets and parking" tile. Lifeguarded
+  beaches are the RNLI line on Plan a swim and a beach's page ("Plan a swim: a steady search box ...").
+- **Not built: dog rules and beach flags.** Dog bans on beaches are set council by council in Public Spaces
+  Protection Orders, with no national dataset; lifeguard flags are set on the beach each day and no feed is published.
+  **Not built: wildlife records** from the NBN Atlas: its records carry mixed licences, and CC BY-NC ones may not be
+  used by a service that charges.

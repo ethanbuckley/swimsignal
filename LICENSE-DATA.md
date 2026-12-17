@@ -56,6 +56,17 @@ bathing water. It is a database derived from OpenStreetMap, © OpenStreetMap con
 build copies a place's share into the `amenities` field of that place's file (`data/spot/<id>.json`), with the credit
 and the licence beside it, and that field is under the ODbL too. If you use, share or adapt either, credit
 OpenStreetMap's contributors, keep the licence with it, and offer any database you make from it under the ODbL too.
+Since 17 December 2026 it also holds the named pubs, ice cream sellers and baths or saunas within 1 km, under the
+same licence.
+
+## data/raw/designations.json is under the Open Government Licence
+
+`scripts/make_designations.py` writes, for each forecast place and each English or Welsh bathing water, the national
+park and National Landscape it is in, the nearest open access land within 500 m and the protected nature sites
+(Sites of Special Scientific Interest, National Nature Reserves, Local Nature Reserves) within 1 km, from Natural
+England's datasets for England: © Natural England copyright. Contains Ordnance Survey data © Crown copyright and
+database right. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+The build copies a place's share into the `outdoors` field of that place's file, with the credit beside it.
 
 ## data/raw/lake_residence.csv is under CC BY 4.0
 
