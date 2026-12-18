@@ -8689,3 +8689,11 @@ What the page does now.
 - **Dropped.** "Which waters" is gone as a control. A kind kept in an old link shows as a chip with "Show all waters".
 
 The full list within reach stays under the answer, as before.
+
+## Measured river change on the spot page (18 December 2026)
+
+**New placement.** The River level cell in the main spot page’s Conditions section shows the measured change and its two UK times directly below the gauge. The different-watercourse qualification moves into view beside the station. Both use the existing caption style.
+
+**Already decided.** “Conditions for your outing” (2 November) supplies the wording and actual observation window. “Conditions gives the river level” (4 December) keeps the measurement separate from pollution and future predictions. Show the change only for a confirmed same-river gauge with a current reading and a trend ending within six hours, as in the river warning freshness rule. Leave it out on lakes and where the observations are missing.
+
+**New freshness labels.** Keep the observation clock in UK time and put the elapsed time beside it using the same minute refresh as water temperature. After 24 hours show the last reading’s date and time in place of the value. With an invalid, missing or future timestamp say the reading time is unavailable. Remove the measured change on the first minute check after its six-hour limit, even if an edit keeps the page open.

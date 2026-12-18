@@ -12,7 +12,7 @@ const between = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); a
 const BUILT = '2026-10-30T20:00:00+00:00', T0 = Date.parse(BUILT);
 const H = 3600e3;
 
-function page({ nowMs, feedAt = BUILT, held = false, drafts = [], head = 'Fri, 30 Oct 2026 20:00:00 GMT', river = null } = {}) {
+function page({ nowMs, trends = [], feedAt = BUILT, held = false, drafts = [], head = 'Fri, 30 Oct 2026 20:00:00 GMT', river = null } = {}) {
   const clock = { now: nowMs };
   class FixedDate extends Date { constructor(...a) { super(...(a.length ? a : [clock.now])); } static now() { return clock.now; } }
   const spans = [{ dataset: { ago: String(T0) }, textContent: '0 min', closest: () => null },
@@ -22,7 +22,7 @@ function page({ nowMs, feedAt = BUILT, held = false, drafts = [], head = 'Fri, 3
     fetch: (url, o) => { calls.heads++; assert.equal(o.method, 'HEAD'); return Promise.resolve({ ok: true, headers: { get: k => k === 'last-modified' ? head : null } }); },
     document: { visibilityState: 'visible', activeElement: null, addEventListener() {},
       querySelector: sel => sel === '[data-keep-page]' && held ? {} : null,
-      querySelectorAll: sel => sel === '[data-ago]' ? spans : sel === '[data-notices]' ? [{ hasAttribute: () => false, set innerHTML(h) { calls.notices++; calls.last = h; } }] : [] } });
+      querySelectorAll: sel => sel === '[data-trend-until]' ? trends : sel === '[data-ago]' ? spans : sel === '[data-notices]' ? [{ hasAttribute: () => false, set innerHTML(h) { calls.notices++; calls.last = h; } }] : [] } });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/dipcast/site/levels.js'), 'utf8'), ctx);
   vm.runInContext(`
     let DATA = ${JSON.stringify({ generated_at: BUILT, spots: [{ id: 'a', now: { monitored_upstream: 4, quiet_by_feed: [{ company: 'Thames', overflows: 4, updated_at: feedAt }] }, contributors: [], ...(river ? { river_state: river } : {}) }] })};
@@ -149,4 +149,15 @@ test('the page wires the check to the minute and to coming back into view', () =
   assert.doesNotMatch(html, /setInterval\(refreshNotices/);
   assert.match(html, /if \(Date\.now\(\) - LOADED > 30 \* 60 \* 1000 && !held\(\)\) reload\(\); else stillCurrent\(\);/);
   assert.match(html, /DATA = await res\.json\(\); FORECAST_STAMP = stamp\(res\);/);
+});
+
+test('an open page drops an expired gauge trend even while an edit prevents reloading', async () => {
+  let removed = false;
+  const trends = [{ dataset: { trendUntil: String(T0 + H) }, remove() { removed = true; } }];
+  const p = page({ nowMs: T0, held: true, trends });
+  await p.run(T0 + H);
+  assert.equal(removed, false);
+  await p.run(T0 + H + 1);
+  assert.equal(removed, true);
+  assert.equal(p.calls.reload, 0);
 });
