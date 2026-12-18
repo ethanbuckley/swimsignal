@@ -1137,11 +1137,21 @@ test('the map draws the bathing waters outside the forecast as plain rings, with
 
 test('Conditions gives the river level for today while the gauge reading is fresh, and for no other day', () => {
   const day = DAYS[0], next = DAYS[1];
-  const s = spot(ALL, { river_state: { station: 'Ilkley', level_m: 0.292, label: 'low', stale: false, same_river: true, rise_6h_m: 0.12 } });
+  const s = spot(ALL, { river_state: { station: 'Ilkley', level_m: 0.292, label: 'low', stale: false, same_river: true, rise_6h_m: 0.12,
+    observed_at: '2026-11-24T13:45:00Z', rise_from: '2026-11-24T08:00:00Z', rise_to: '2026-11-24T13:45:00Z' } });
   const row = (sp, d) => M.answer(sp, d, data([sp]), NOW).conditions.find(c => /level/.test(c.k));
-  assert.deepEqual(row(s, day), { k: 'River level', v: 'Low, rising', note: '0.29 m at Ilkley' });
+  assert.deepEqual(row(s, day), { k: 'River level', v: 'Low, rising', note: '0.29 m at Ilkley. Measured 24 Nov 2026, 13:45. Rose 0.12 m, 08:00 to 13:45.' });
   assert.equal(row(s, next), undefined);
-  assert.equal(row({ ...s, river_state: { ...s.river_state, stale: true } }, day), undefined);
+  assert.equal(row({ ...s, river_state: { ...s.river_state, stale: true } }, day).v, 'No current reading');
+  for (const patch of [{same_river: false}, {rise_from: null}, {rise_to: '2026-11-24T15:00:00Z'}, {rise_6h_m: Infinity}]) {
+    const c = row({...s, river_state: {...s.river_state, ...patch}}, day);
+    assert.equal(c.v, 'Low');
+    assert.doesNotMatch(c.note, /Rose|Fell/);
+  }
+  assert.match(row({...s, river_state: {...s.river_state, same_river: false}}, day).note, /different watercourse/);
+  assert.equal(M.gaugeCondition(s, NOW + 6 * 36e5).v, 'Low');
+  assert.equal(M.gaugeCondition(s, NOW + 24 * 36e5).v, 'No current reading');
+  assert.equal(M.gaugeCondition(s, NOW - 36e5).v, 'No current reading');
   assert.equal(row({ ...s, river_state: { ...s.river_state, rise_6h_m: null, label: 'very high', water: 'lake', same_river: false } }, day).v, 'Very high');
 });
 
