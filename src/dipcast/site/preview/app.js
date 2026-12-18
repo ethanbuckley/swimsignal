@@ -1382,11 +1382,26 @@ function mountSatview() {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); go(e.target); } }), { rootMargin: '300px 0px' });
   imgs.forEach(i => io.observe(i));
 }
+function conditionValue(c, s) {
+  const gauge = c.k === 'River level' || c.k === 'Lake level';
+  const t = gauge ? Date.parse(s.river_state.observed_at) : NaN;
+  const mins = Math.floor((now() - t) / 60000);
+  const elapsed = gauge && window.DATA && c.v !== 'No current reading' && mins >= 0
+    ? ` (${mins < 60 ? mins + ' min' : Math.floor(mins / 60) + ' h'} ago)` : '';
+  return `<dd${gauge ? ` data-gauge-spot="${esc(s.id)}"` : ''}>${esc(c.v)}${elapsed}${c.note ? `<span>${esc(c.note)}</span>` : ''}</dd>`;
+}
+function refreshGauge() {
+  if (!DATA || document.hidden) return;
+  for (const el of document.querySelectorAll('[data-gauge-spot]')) {
+    const s = spotOf(el.dataset.gaugeSpot), c = s && P.gaugeCondition(s, now());
+    if (c) el.outerHTML = conditionValue(c, s);
+  }
+}
 function condsHtml(s, day) {
   const a = P.answer(s, day, DATA, now());
   if (!a.conditions.length && !a.shore && !a.lakeSat && !a.satview) return '';
   return `<section class="condbox" aria-label="Conditions ${esc(dayWord(day))}"><h2 class="conds-h">Conditions ${esc(dayWord(day))}</h2>`
-    + (a.conditions.length ? `<dl class="conds">${a.conditions.map(c => `<div><dt>${esc(c.k)}</dt><dd>${esc(c.v)}${c.note ? `<span>${esc(c.note)}</span>` : ''}</dd></div>`).join('')}</dl>` : '')
+    + (a.conditions.length ? `<dl class="conds">${a.conditions.map(c => `<div><dt>${esc(c.k)}</dt>${conditionValue(c, s)}</div>`).join('')}</dl>` : '')
     // A dated Landsat reading of the lake's surface, behind DIPCAST_LAKE_SAT (model.js, lakeSatSaid): its own line, as
     // the shore's is, and never part of the water figure.
     + (a.lakeSat ? `<p class="shore sat"><b>Satellite reading.</b> ${esc(a.lakeSat)}</p>` : '')
@@ -2475,5 +2490,7 @@ if (!PREVIEW && 'serviceWorker' in navigator) { let off = false; try { off = loc
       return; }
     app.innerHTML = `<header class="bar"><a class="brand" href="${HOME || './'}">SwimSignal</a></header><main id="main" class="home"><section class="opening"><h1>The forecast could not be read</h1><p class="lede">Check the connection and load the page again.${PREVIEW ? ` <a href="${classic()}">The current site</a> keeps a copy for offline use.` : ''}</p></section></main>`; return; }
   draw({ first: true }); syncSoon();
+  window.setInterval(refreshGauge, 60000);
+  document.addEventListener('visibilitychange', refreshGauge);
 })();
 })();

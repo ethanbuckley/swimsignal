@@ -337,11 +337,8 @@ function answer(s, iso, data, nowMs) {
   out.cold = coldSaid(wt);
   // The gauge's level, for today only and only while its reading is fresh: the swimmer's other question after
   // pollution is whether the river is up. It was four sections down, under The place. Not part of the level.
-  const rs = s.river_state, RS = { low: 'Low', normal: 'Usual level', high: 'High', 'very high': 'Very high' };
-  if (rs && iso === today() && !rs.stale && !isNil(rs.level_m) && RS[rs.label]) {
-    const r = rs.rise_6h_m, moving = isNil(r) ? '' : r >= 0.05 ? ', rising' : r <= -0.05 ? ', falling' : ', steady';
-    out.conditions.push({ k: rs.water === 'lake' ? 'Lake level' : 'River level', v: RS[rs.label] + moving, note: `${num(rs.level_m, 2)} m at ${rs.station}${rs.same_river === false ? ', a different watercourse' : ''}` });
-  }
+  const gauge = isToday && gaugeCondition(s, nowMs);
+  if (gauge) out.conditions.push(gauge);
   // The river's cloudiness, today only: an EA turbidity sensor on the spot's own river against that sensor's usual
   // (experience.js, clarityNow; docs/DESIGN.md, "River cloudiness in the conditions"). Not part of the level.
   const cl = iso === today() && typeof clarityNow === 'function' ? clarityNow(s, nowMs) : null;
@@ -945,6 +942,26 @@ function overflowFact(s, data, nowMs) {
   return { k: 'Overflows upstream', v, note: notes.join(' '), at };
 }
 const RS_WORDS = { low: 'Low', normal: 'Usual level', high: 'High', 'very high': 'Very high' };
+// Use absolute UK times in the built page. The browser adds elapsed time as the page ages.
+function gaugeCondition(s, nowMs) {
+  const rs = s.river_state;
+  if (!rs || !RS_WORDS[rs.label] || !Number.isFinite(rs.level_m)) return null;
+  const lake = rs.water === 'lake' || s.kind === 'lake', k = lake ? 'Lake level' : 'River level';
+  const t = Date.parse(rs.observed_at), age = nowMs - t;
+  const uk = (ms, date = false) => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London',
+    ...(date ? { day: 'numeric', month: 'short', year: 'numeric' } : {}), hour: '2-digit', minute: '2-digit' });
+  if (!Number.isFinite(age) || age < 0) return { k, v: 'No current reading', note: 'Reading time unavailable' };
+  if (rs.stale || age > 24 * 36e5) return { k, v: 'No current reading', note: `Last reading ${uk(t, true)}` };
+  const from = Date.parse(rs.rise_from), to = Date.parse(rs.rise_to), r = rs.rise_6h_m;
+  const trend = !lake && rs.same_river === true && Number.isFinite(r) && to - from >= 36e5 && to - from <= 6 * 36e5
+    && to <= nowMs && nowMs - to <= 6 * 36e5;
+  const moving = !trend ? '' : r >= 0.05 ? ', rising' : r <= -0.05 ? ', falling' : ', steady';
+  const change = !trend ? '' : Math.round(Math.abs(r) * 100) === 0 ? 'No change to the centimetre'
+    : `${r > 0 ? 'Rose' : 'Fell'} ${num(Math.abs(r), 2)} m`;
+  const station = rs.station ? ` at ${rs.station}` : '';
+  const note = `${num(rs.level_m, 2)} m${station}${rs.same_river === false ? ', on a different watercourse' : ''}. Measured ${uk(t, true)}.`;
+  return { k, v: RS_WORDS[rs.label] + moving, note: note + (trend ? ` ${change}, ${uk(from)} to ${uk(to)}.` : '') };
+}
 function riverFact(s, nowMs) {
   const rs = s.river_state;
   if (!rs || !RS_WORDS[rs.label] || isNil(rs.level_m)) return null;
@@ -1069,7 +1086,7 @@ function briefSince(prev, cur, nowMs) {
 }
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
-  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
+  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
