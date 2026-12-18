@@ -21,7 +21,7 @@ function pageDefs(names) {
 }
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(join(__dirname, '../src/dipcast/site/levels.js'), 'utf8'), ctx);
-vm.runInContext(pageDefs(['esc', 'fmt', 'glyph', 'ICON', 'rangeBar', 'RISE_MONTHS', 'riseOneIn', 'riseHistoryLine', 'RISE_MORE', 'riverTile', 'conditionsSummary']), ctx);
+vm.runInContext(pageDefs(['ago', 'agoSpan', 'esc', 'fmt', 'glyph', 'ICON', 'rangeBar', 'RISE_MONTHS', 'riseOneIn', 'riseHistoryLine', 'RISE_MORE', 'riverTile', 'conditionsSummary']), ctx);
 vm.runInContext('var waterTile = () => null;', ctx);   // the water's cell is not under test
 const [riverTile, riseHistoryLine, conditionsSummary, setToday] = ['riverTile', 'riseHistoryLine', 'conditionsSummary', 'setToday'].map(n => vm.runInContext(n, ctx));
 
@@ -81,13 +81,15 @@ test('nothing for a month the export leaves out, a spot with no history, or a la
   assert.equal(riseHistoryLine(ilkley), '');
   assert.equal(riverTile(reading(), ilkley).past, '');
   assert.equal(riverTile(reading(), ilkley).more, riverTile(reading()).more);
-  assert.equal(levelCell(conditionsSummary(spot(ilkley))), levelCell(conditionsSummary(spot(undefined))));
+  const river_state = reading();
+  const render = history => levelCell(conditionsSummary(spot(history, {river_state})));
+  assert.equal(render(ilkley), render(undefined));
   setToday('2026-11-06');
-  const plainCell = levelCell(conditionsSummary(spot(undefined)));
+  const plainCell = render(undefined);
   assert.equal((plainCell.match(/class="csub"/g) || []).length, 1);
   for (const h of [null, undefined, {}, { months: [] }, { months: Array(12).fill(null) }]) {
     assert.equal(riseHistoryLine(h), '');
-    assert.equal(levelCell(conditionsSummary(spot(h))), plainCell);
+    assert.equal(render(h), plainCell);
   }
   // A month with one year only, or no hours, is never worded, even if a file carried it.
   const one = { months: Array(12).fill(null) };
@@ -105,7 +107,7 @@ test('nothing for a month the export leaves out, a spot with no history, or a la
 test('an old reading keeps the history line: it does not depend on the level now', () => {
   setToday('2026-11-06');
   const cell = levelCell(conditionsSummary(spot(ilkley, { river_state: { ...reading(), observed_at: hoursAgo(30) } })));
-  assert.match(cell, /<p class="csub">No current reading<\/p><p class="csub">In November 2024 and 2025, about 1 hour in 80 /);
+  assert.match(cell, /<p class="csub">No current reading · Last reading [^<]+<\/p><p class="csub">In November 2024 and 2025, about 1 hour in 80 /);
   setToday(null);
 });
 
@@ -118,6 +120,14 @@ test('spot conditions give the measured change beside the level, with UK times a
   const cell = (patch = {}, kind = 'river') => levelCell(conditionsSummary(spot(null, { kind, river_state: {...rs, ...patch} })));
   try {
     assert.match(cell(), /Ilkley, Sat,? 12:45/);
+    assert.match(cell(), /Measured <span data-ago="\d+">15 min<\/span> ago/);
+    assert.ok(cell().includes(`data-trend-until="${Date.parse(rs.rise_to) + 6 * 36e5}"`));
+    assert.match(cell({observed_at: '2026-07-03T12:00:00Z'}), /24 h<\/span> ago/);
+    assert.match(cell({observed_at: '2026-07-03T11:59:00Z'}), /No current reading · Last reading 3 Jul 2026, 12:59/);
+    for (const observed_at of ['bad', null, '2026-07-04T12:05:00Z']) {
+      assert.match(cell({observed_at}), /No current reading · Reading time unavailable/);
+      assert.doesNotMatch(cell({observed_at}), /data-ago|Invalid Date|NaN|0.41&nbsp;m/);
+    }
     assert.match(cell(), /Rose 0.18&nbsp;m, 07:00 to 12:45/);
     assert.match(cell({rise_6h_m: -0.11}), /Fell 0.11/);
     assert.match(cell({rise_6h_m: 0}), /No change to the centimetre/);

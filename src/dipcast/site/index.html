@@ -6271,9 +6271,9 @@ const nowTiles = d => { const fx = facts(d).filter(o => o.live && !IN_CONDITIONS
 // and when; a missing reading says so in the figure's place. The tiles under "Why this level" keep the explanations.
 function conditionsSummary(d) {
   const now = Date.now(), rs = d.river_state, observed = rs && Date.parse(rs.observed_at);
-  const age = Number.isFinite(observed) ? Math.max(0, (now - observed) / 3600000) : null;
+  const age = Number.isFinite(observed) && observed <= now ? (now - observed) / 3600000 : null;
   const w = waterTile(d.water_temp, d.water_temp_est, d.kind);
-  const lv = riverTile(rs && age !== null && age > 24 ? {...rs, stale: true, age_hours: age} : rs, d.rise_history);
+  const lv = riverTile(rs && (age === null || age > 24) ? {...rs, stale: true, age_hours: age} : rs, d.rise_history);
   const x0 = (d.days || []).find(x => x.date === today()), wx = ((d.weather || {}).days || []).find(x => x.date === today());
   const lake = (rs && rs.water === 'lake') || d.kind === 'lake';
   const cell = (label, fig, sub, vis = '', more = '', after = '') => `<div class="tile cell"><h3 class="t-lab">${label}</h3><p class="cfig">${fig}</p>${vis}<p class="csub">${sub}</p>${after}`
@@ -6281,11 +6281,13 @@ function conditionsSummary(d) {
   const water = !w ? cell('Water temperature', '–', 'No reading or estimate here')
     : w.live ? cell('Water temperature', w.fig, (w.say || '').split(/(?<=\.) /)[0], '', w.more)   // its first sentence: where it was measured, how long ago
     : cell('Water temperature', w.fig, w.fig === '–' ? 'Not estimated today' : /provisional/.test(w.unit) ? 'Provisional estimate' : 'Estimate', '', w.more);
-  const at = Number.isFinite(observed) ? new Date(observed).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : '';
-  const gauge = rs && rs.station ? [esc(rs.station), at, rs.same_river === false ? 'on a different watercourse' : ''].filter(Boolean).join(', ') : '';
+  const at = age !== null ? new Date(observed).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : '';
+  const gauge = [rs && rs.station ? esc(rs.station) : '', at, rs && rs.same_river === false ? 'on a different watercourse' : ''].filter(Boolean).join(', ');
+  const measured = !lv || lv.fig === '–' || age === null ? '' : `Measured ${agoSpan(observed)} ago`;
+  const last = age === null ? 'Reading time unavailable' : `Last reading ${new Date(observed).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}`;
   // Use the planner's measured change and London clocks. Its window can end before the latest level.
   const from = rs && Date.parse(rs.rise_from), to = rs && Date.parse(rs.rise_to);
-  const trend = !lake && rs && rs.same_river === true && !rs.stale && observed <= now && age !== null && age <= 24
+  const trend = !lake && rs && rs.same_river === true && !rs.stale && age !== null && age <= 24
     && Number.isFinite(rs.rise_6h_m) && to - from >= 36e5 && to - from <= 6 * 36e5 && to <= now && now - to <= 6 * 36e5
     && typeof outingTrend === 'function' ? outingTrend(rs) : '';
   // A river's past quick rises in this month, under its reading in the same small type (riverTile's past): history only.
@@ -6298,9 +6300,9 @@ function conditionsSummary(d) {
   const past = (lv && lv.past ? `<p class="csub">${lv.past}</p>` : '') + (thames ? `<p class="csub thames">${thames}</p>` : '')
     + (cloud ? `<p class="csub clarity">${cloud}</p>` : '');
   const level = !lv ? cell(lake ? 'Lake level' : 'River level', '–', 'No gauge here', '', '', past)
-    : lv.fig === '–' ? cell(lv.label || 'River level', '–', 'No current reading', '', [lv.say, lv.more].filter(Boolean).join(' '), past)
-    : cell(lv.label || 'River level', `${lv.fig}&nbsp;m`, [lv.word, gauge].filter(Boolean).join(' · '), lv.vis || '', [lv.say, lv.more].filter(Boolean).join(' '),
-      (trend ? `<p class="csub">${trend}</p>` : '') + past);
+    : lv.fig === '–' ? cell(lv.label || 'River level', '–', `No current reading · ${last}`, '', [lv.say, lv.more].filter(Boolean).join(' '), past)
+    : cell(lv.label || 'River level', `${lv.fig}&nbsp;m`, [lv.word, gauge, measured].filter(Boolean).join(' · '), lv.vis || '', [lv.say, lv.more].filter(Boolean).join(' '),
+      (trend ? `<p class="csub" data-trend-until="${to + 6 * 36e5}">${trend}</p>` : '') + past);
   const rain = x0 && !nil(x0.rain_48h_mm) ? cell('Rain here', `${fmt(x0.rain_48h_mm, x0.rain_48h_mm < 1 && x0.rain_48h_mm > 0 ? 1 : 0)}&nbsp;mm`, 'In the 2 days to midday today') : '';
   const air = wx && !nil(wx.tmax) ? cell('Air today', `${wx.tmax}°`, `High${wx.sunrise && wx.sunset ? ` · light ${esc(wx.sunrise)} to ${esc(wx.sunset)}` : ''}`) : '';
   return `<section class="cond" aria-labelledby="conditions-h"><h2 class="sr" id="conditions-h">Conditions at the spot</h2>${water}${level}${rain}${air}</section>`;
@@ -6764,6 +6766,9 @@ const newerOut = () => fetch('data/spots-lite.json', { method: 'HEAD', cache: 'n
 async function stillCurrent(nowMs = Date.now()) {
   if (!DATA) return;
   refreshNotices();
+  document.querySelectorAll('[data-trend-until]').forEach(el => {
+    if (nowMs > Number(el.dataset.trendUntil)) el.remove();
+  });
   document.querySelectorAll('[data-ago]').forEach(el => { if (!el.closest('[role=alert]')) el.textContent = ago(Math.max(0, (nowMs - Number(el.dataset.ago)) / 60000)); });
   if (document.visibilityState !== 'visible') return;
   const aged = s => ((s.now && s.now.aged) || []).length, before = DATA.spots.reduce((n, s) => n + aged(s), 0);
