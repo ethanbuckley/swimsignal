@@ -108,3 +108,25 @@ test('an old reading keeps the history line: it does not depend on the level now
   assert.match(cell, /<p class="csub">No current reading<\/p><p class="csub">In November 2024 and 2025, about 1 hour in 80 /);
   setToday(null);
 });
+
+test('spot conditions give the measured change beside the level, with UK times and the gauge location', () => {
+  ctx.outingTrend = require('../src/dipcast/site/outing.js').outingTrend;
+  const now = Date.parse('2026-07-04T12:00:00Z');
+  ctx.Date = class extends Date { static now() { return now; } };
+  const rs = { ...reading(), observed_at: '2026-07-04T11:45:00Z', rise_6h_m: 0.18,
+    rise_from: '2026-07-04T06:00:00Z', rise_to: '2026-07-04T11:45:00Z' };
+  const cell = (patch = {}, kind = 'river') => levelCell(conditionsSummary(spot(null, { kind, river_state: {...rs, ...patch} })));
+  try {
+    assert.match(cell(), /Ilkley, Sat,? 12:45/);
+    assert.match(cell(), /Rose 0.18&nbsp;m, 07:00 to 12:45/);
+    assert.match(cell({rise_6h_m: -0.11}), /Fell 0.11/);
+    assert.match(cell({rise_6h_m: 0}), /No change to the centimetre/);
+    assert.match(cell({same_river: false}), /on a different watercourse/);
+    for (const change of [{same_river: false}, {same_river: null}, {stale: true}, {rise_6h_m: Infinity},
+      {observed_at: 'bad'}, {observed_at: '2026-07-02T11:45:00Z'}, {rise_to: null}, {rise_from: rs.rise_to},
+      {rise_to: '2026-07-04T12:30:00Z'}, {rise_from: '2026-07-04T00:00:00Z', rise_to: '2026-07-04T05:45:00Z'}]) {
+      assert.doesNotMatch(cell(change), /Rose |Fell |No change to/);
+    }
+    assert.doesNotMatch(cell({water: 'lake'}, 'lake'), /Rose /);
+  } finally { delete ctx.Date; delete ctx.outingTrend; }
+});
