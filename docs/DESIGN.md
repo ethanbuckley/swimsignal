@@ -8712,17 +8712,40 @@ river level", 4 December, and "Measured river change on the spot page", 18 Decem
 - **The word (already decided).** "Usual level, rising" and the rest are `gaugeCondition`'s, the Conditions row's own:
   the same 5 cm rule, same-river gauge, trend ending within six hours. The chart never works out a word of its own.
   Under it the level and the UK reading time; the browser adds the age and keeps it current each minute.
-- **24 hours, 48 hours, 7 days (new).** The page's existing chips (`.chip`, `aria-pressed`); 48 hours first.
+- **The line ends at that reading (new).** The chart stops at the reading the section shows (`river_state`), and the
+  words under it end on it ("to 1.11 m (the reading above, 12:45)"). A newer page reading than the file's last is added at
+  its own time, joined only when it is the next slot, else a dot after a gap.
+- **24 hours, 48 hours, 7 days (new; Ethan, 19 Dec: 48 hours first).** The page's existing chips (`.chip`,
+  `aria-pressed`, 44 px), one tap away.
+- **Reading a point (new).** Tap or drag on the chart, or focus it and use the arrow keys (Home, End, Escape): a cross on
+  the nearest real reading and "1.11 m, measured Sat 19 Dec, 12:45" above the chart. Nothing in a gap. Over a forecast
+  bar: "Daily average forecast for Sun 20 Dec: 0.63 m, issued 07:20. Not a reading." Vertical scrolling still works
+  (`touch-action: pan-y`).
 - **Gaps are gaps (new).** Readings sit on the gauge's own time step; a slot the gauge sent nothing for is null in the
   file and a break in the line. Nothing is drawn between two readings with a missing one between them. The words under
   the chart count the gaps.
-- **The shaded band is the range the word already uses (new as a picture, already decided as a range).** The EA's
-  typical range for the gauge (the EA does not publish the years), or for SEPA the 5th to 95th percentile of five years
-  of daily means, with the years. The words under the chart say which. No band is drawn where the gauge has no range.
+- **The usual range (Ethan, 19 Dec).** The range the word already uses: "the usual range according to the Environment
+  Agency (0.09 to 1.80 m; the EA does not publish the years it covers)", or for SEPA "from SEPA daily means, 2021 to
+  2026". The chart's height is the readings' and the forecast's, never stretched to the range. Where the range crosses
+  the chart it is shaded; where every value drawn is inside it (or all above, or all below) there is no shading, and a
+  sentence in ink under the chart says so: "Every reading in the last 48 hours was inside the usual range according to
+  the Environment Agency (...)". No band and "This gauge has no usual range." where it has none.
 - **Forecast apart (already decided wording, new picture).** Where RIVER-LEVEL-AHEAD rows are on the page (switch
-  `DIPCAST_RIVER_LEVEL_AHEAD`), the 7-day chart runs three days past a dotted "Forecast" line with a dashed bar for each
-  day's forecast mean, and the lines under it are `levelAhead`'s wording with the "Estimate" tag. Days 1 to 3 only.
-  Never "safe"; never part of the level.
+  `DIPCAST_RIVER_LEVEL_AHEAD`), the 7-day chart runs three days past a dotted line labelled "Daily average forecast"
+  with a flat dashed-outline bar across each day from midnight: a day mean, so never a line from the last 15-minute
+  reading, and the night between now and midnight stays empty. The legend names "Measured level" and "Daily average
+  forecast". The lines under it are `levelAhead`'s wording with `dayNm`'s day name and outing.js's estimate
+  tag, then the note of the "River level forecast" row (#1044): the same words that row shows on that day's tab. The
+  lines are on today's tab only and the row on later tabs only; a test holds the two apart. Days 1 to 3 only. Never
+  "safe"; never part of the level.
+- **When the forecast was made (new; Ethan, 19 Dec: prominent).** "Issued 07:20" on the chart beside the dotted line,
+  and first in the forecast block, in bold: "Forecast issued 07:20 today, before the latest readings." from the log's
+  own time (`ahead[].issued_at`). The values are drawn as logged, never moved or hidden.
+- **Readings that have left the forecast behind (new).** When the reading shown is more than 0.12 m from day 1's
+  forecast mean (twice the day-1 backtest error, 0.060 m) or in another band word, and the forecast was issued before
+  it: "Readings since then are well above this forecast." (or below), in bold, on the chart's label and in the words.
+  Words and weight only, no level colour. Whether such a forecast should be withheld is Ethan's decision with the release
+  record; nothing here withholds one.
 - **Look (already decided, "The app look").** Figtree, the accent for the line, the river colour for the band,
   hairline grid, no gradient, no shadow. Inline SVG drawn to the box's own width, so text keeps its size on a phone.
   The SVG has `role="img"` and an `aria-label` with the same sentence printed under it.

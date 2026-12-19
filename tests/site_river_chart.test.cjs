@@ -10,17 +10,18 @@ const vm = require('node:vm');
 const NOW = Date.parse('2026-12-19T14:00:00Z');
 const ctx = vm.createContext({ console, Intl, Date });
 ctx.window = ctx;
-ctx.PV = { gaugeCondition: s => (s.river_state.stale ? { k: 'River level', v: 'No current reading' } : { k: 'River level', v: 'Usual level, rising', note: '' }) };
+ctx.PV = { dayNm: d => (d === '2026-12-20' ? 'tomorrow' : 'Monday'), gaugeCondition: s => (s.river_state.stale ? { k: 'River level', v: 'No current reading' } : { k: 'River level', v: 'Usual level, rising', note: '' }) };
 ctx.levelAhead = (rs, day, name) => `Forecast for ${name}: usual for this gauge`;   // outing.js's, wording a
 vm.runInContext(fs.readFileSync(join(__dirname, '../src/dipcast/site/preview/river.js'), 'utf8'), ctx);
 const RC = ctx.RiverChart;
 
 // Twelve quarter hours to 14:00 with two missing, as level_history.page_series writes them.
 const doc = { source: 'EA', t0: '2026-12-19T11:15:00Z', step_min: 15, mm: [500, 501, 502, 503, 504, null, null, 507, 508, 509, 510, 511],
-  range: { low_m: 0.09, high_m: 1.8, from: 'Environment Agency typical range' } };
+  range: { low_m: 0.09, high_m: 1.8, from: 'according to the Environment Agency' } };
 const rs = { station: 'Ilkley', level_m: 0.511, observed_at: '2026-12-19T14:00:00Z', history: 'levels/F1902-level-stage-i-15_min-m.json',
   same_river: true, distance_km: 1,
-  ahead: [{ day: '2026-12-20', lead: 1, band: 'normal', change: 'same', level_m: 0.63 }, { day: '2026-12-23', lead: 4, band: 'normal', level_m: 0.6 }],
+  ahead: [{ day: '2026-12-20', lead: 1, band: 'normal', change: 'same', level_m: 0.63, issued_at: '2026-12-19T07:20:00Z' },
+    { day: '2026-12-23', lead: 4, band: 'normal', level_m: 0.6, issued_at: '2026-12-19T07:20:00Z' }],
   ahead_wording: 'a' };
 const spot = { id: 'bw-x', kind: 'river', river_state: rs };
 
@@ -53,16 +54,50 @@ test('only days 1 to 3 of the forecast are drawn', () => {
   assert.equal(RC.rcAhead({}).length, 0);
 });
 
-test('the chart says what it shows, and where the band is from', () => {
+test('the chart says what it shows, and where the range is from', () => {
   const c = RC.chartSvg(doc, rs, 168, NOW, 360);
-  assert.match(c.svg, /^<svg class="rc-svg"[^>]* role="img" aria-label="Last 7 days: from 0.50 m to 0.51 m/);
+  assert.match(c.said, /^Last 7 days: from 0\.50 m to 0\.51 m/);
   assert.match(c.said, /One gap where the gauge sent no reading/);
-  assert.match(c.said, /usual range 0\.09 to 1\.80 m \(Environment Agency typical range\)/);
-  assert.match(c.said, /forecast day means, not readings/);
-  assert.match(c.svg, /class="rc-ahead-bar"/);
+  // The usual range is taller than everything drawn: no shading, a sentence instead, with its source and the caveat.
+  assert.doesNotMatch(c.svg, /rc-band/);
+  assert.equal(c.note, 'Every reading in the last 7 days and the forecast were inside the usual range according to the Environment Agency (0.09 to 1.80 m; the EA does not publish the years it covers).');
+  assert.match(c.said, /Bars after the dotted line: daily average forecast, not readings\. Forecast issued 07:20 today, before the latest readings\./);
+  assert.match(c.svg, />Issued 07:20<\/text>/);
+  assert.match(c.svg, />Daily average forecast<\/text>/);
+  // The forecast is a bar a day wide from midnight, never a line from the last reading.
+  assert.equal((c.svg.match(/class="rc-fc-bar"/g) || []).length, 1);
+  assert.equal((c.svg.match(/<path /g) || []).length, 1);
+  const bar = Number(c.svg.match(/class="rc-fc-bar" x="([\d.]+)"/)[1]);
+  assert.ok(bar > c.geo.nowX, 'the bar starts after now');
   const day = RC.chartSvg(doc, rs, 24, NOW, 360);
-  assert.doesNotMatch(day.svg, /rc-ahead-bar/);   // the forecast only on the week's chart
+  assert.doesNotMatch(day.svg, /rc-fc-bar/);   // the forecast only on the week's chart
   assert.doesNotMatch(day.said, /forecast/);
+});
+
+test('a forecast the readings have left behind says so', () => {
+  const up = { ...rs, level_m: 1.11, label: 'normal', observed_at: '2026-12-19T13:45:00Z' };
+  // 1.11 m against day 1's 0.63 m: more than the 0.12 m rule (twice day 1's backtest error).
+  assert.equal(RC.rcApart(up, Date.parse(up.observed_at)).dir, 'above');
+  assert.match(RC.slot({ ...spot, river_state: up }, true, NOW), /<p class="rc-issued rc-warn"><b>Forecast issued 07:20 today, before the latest readings\.<\/b> Readings since then are well above this forecast\.<\/p>/);
+  // Within 0.12 m and the same band word: no warning.
+  assert.equal(RC.rcApart({ ...up, level_m: 0.70 }, Date.parse(up.observed_at)), null);
+  // Another band word, however close: a warning.
+  assert.equal(RC.rcApart({ ...up, level_m: 0.70, label: 'high' }, Date.parse(up.observed_at)).dir, 'above');
+  // Issued after the reading, or with no issue time: nothing to say.
+  assert.equal(RC.rcApart({ ...up, observed_at: '2026-12-19T07:00:00Z' }, Date.parse('2026-12-19T07:00:00Z')), null);
+  assert.equal(RC.rcApart({ ...up, ahead: [{ ...rs.ahead[0], issued_at: undefined }] }, Date.parse(up.observed_at)), null);
+});
+
+test('the inspector reads real readings only', () => {
+  const c = RC.chartSvg(doc, rs, 24, NOW, 360), g = c.geo;
+  const near = p => RC.rcAt(g, p.x + 1);
+  const first = g.pts[0];
+  assert.equal(near(first).words, '0.50 m, measured Sat 19 Dec, 11:15');
+  const gapX = g.slots.find(s => s.gap).x;
+  assert.equal(RC.rcAt(g, gapX), null);   // in a gap: nothing
+  assert.equal(RC.rcAt(g, g.w), null);   // after the last reading, with no forecast drawn: nothing
+  const w = RC.chartSvg(doc, rs, 168, NOW, 360).geo, f = w.ahead[0];
+  assert.match(RC.rcAt(w, (f.x0 + f.x1) / 2).words, /^Daily average forecast for Sun 20 Dec: 0\.63 m, issued 07:20\. Not a reading\.$/);
 });
 
 test('the section: today only, a current reading, a file the build wrote', () => {
@@ -71,7 +106,9 @@ test('the section: today only, a current reading, a file the build wrote', () =>
   assert.match(html, /<b>Usual level, rising<\/b>/);   // the Conditions row's word, not one of its own
   assert.match(html, /0\.51 m, measured Sat 19 Dec, 14:00/);
   assert.match(html, /aria-pressed="true">48 hours/);
-  assert.match(html, /Forecast for Sun 20 Dec: usual for this gauge/);
+  assert.match(html, /<li><span class="vt vt-estimate">Forecast for tomorrow: usual for this gauge<\/span><\/li>/);   // model.js's day name
+  assert.match(html, /An estimate from a recent reading and the rain forecast, not a reading\. Not part of the level\./);
+  assert.match(html, /Forecast issued 07:20 today, before the latest readings\./);
   assert.doesNotMatch(html, /23 Dec/);
   assert.equal(RC.slot(spot, false, NOW), '');
   assert.equal(RC.slot({ ...spot, river_state: { ...rs, stale: true } }, true, NOW), '');
@@ -87,4 +124,70 @@ test('a lake gets its level and no forecast lines', () => {
 
 test('axis values are round', () => {
   assert.equal(JSON.stringify(RC.rcTicks(280, 1120)), '[400,600,800,1000]');
+});
+
+test('the chart ends at the reading the page shows', () => {
+  // The file runs past the page's reading: the line stops at it, and the words end on it.
+  const later = { ...rs, level_m: 0.508, observed_at: '2026-12-19T13:15:00Z' };
+  const c = RC.chartSvg(doc, later, 24, NOW, 360);
+  assert.match(c.said, /to 0\.51 m \(the reading above, 13:15\)/);
+  assert.doesNotMatch(c.said, /Highest 0\.51 m \(Sat 19 Dec, 14:00\)/);
+  // The page's reading is newer than the file's last: added at its own time, after a gap, not joined by a line.
+  const pts = RC.rcUpTo(RC.rcPoints(doc), { level_m: 0.6, observed_at: '2026-12-19T15:00:00Z' }, 9e5);
+  assert.equal(pts[pts.length - 1].mm, 600);
+  assert.equal(pts[pts.length - 2].mm, null);
+  assert.equal(RC.rcRuns(pts).pop().length, 1);
+  // The next slot is joined.
+  const next = RC.rcUpTo(RC.rcPoints(doc), { level_m: 0.512, observed_at: '2026-12-19T14:15:00Z' }, 9e5);
+  assert.equal(next[next.length - 2].mm, 511);
+});
+
+test('a band narrower than the chart is only named', () => {
+  const c = RC.chartSvg({ ...doc, range: { low_m: 0.2, high_m: 0.505, from: 'according to the Environment Agency' } }, { ...rs, ahead: [] }, 24, NOW, 360);
+  assert.match(c.svg, /class="rc-band"/);
+  assert.equal(c.note, 'Shaded: the usual range according to the Environment Agency (0.20 to 0.51 m; the EA does not publish the years it covers).');
+  const sepa = RC.chartSvg({ ...doc, source: 'SEPA', range: { low_m: 0.2, high_m: 0.505, from: 'from SEPA daily means, 2021 to 2026' } }, { ...rs, ahead: [] }, 24, NOW, 360);
+  assert.equal(sepa.note, 'Shaded: the usual range from SEPA daily means, 2021 to 2026 (0.20 to 0.51 m).');
+  const over = RC.chartSvg({ ...doc, range: { low_m: 0.1, high_m: 0.3, from: 'according to the Environment Agency' } }, { ...rs, ahead: [] }, 24, NOW, 360);
+  assert.match(over.note, /^Every reading in the last 24 hours was above the usual range/);
+  assert.doesNotMatch(over.svg, /rc-band/);
+});
+
+test('no issue time, no claim about it', () => {
+  const c = RC.chartSvg(doc, { ...rs, ahead: [{ day: '2026-12-20', lead: 1, band: 'normal', level_m: 0.63 }] }, 168, NOW, 360);
+  assert.match(c.said, /The forecast's issue time is not on this page\./);
+  assert.match(c.svg, />Issue time not given</);
+});
+
+// PR #1044 puts a "River level forecast" row in a later day's Conditions (model.js, answer). This section gives the same
+// days on today's tab only. On no tab may both appear. Runs model.js and outing.js as the page does. (Checked against
+// #1044's model.js on 19 Dec 2026: its row is on the 20th, these lines on the 19th.)
+test('the forecast row and these lines are never on the same tab', () => {
+  const SITE = join(__dirname, '../src/dipcast/site');
+  const L = require(join(SITE, 'levels.js')), EA = require(join(SITE, 'eatoday.js'));
+  Object.assign(globalThis, L, EA);
+  const M = require(join(SITE, 'preview/model.js')), O = require(join(SITE, 'outing.js'));
+  const GEN = '2026-12-19T13:30:00Z', T = Date.parse('2026-12-19T14:00:00Z');
+  const days = ['2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22'];
+  const raw = { id: 'a', name: 'Ilkley', kind: 'river', area: 'Yorkshire', source: 'curated', lat: 53.9, lon: -1.8,
+    upstream_summary: { overflows: 4 }, location: { mode: 'river' }, assumptions: { max_upstream_km: 60, recent_spill_hours: 48 },
+    now: { label: 'low', risk: 0.02, discharging_upstream: 0, recent_upstream: 0, monitored_upstream: 4 },
+    days: days.map(d => ({ date: d, label: 'low', risk: 0.02, rain_48h_mm: 2, expected_spilling_overflows: 0 })),
+    river_state: { ...rs, label: 'normal', age_hours: 0.1, stale: false } };
+  globalThis.levelAhead = O.levelAhead;
+  const real = vm.createContext({ console, Intl, Date, levelAhead: O.levelAhead });
+  real.window = real; real.PV = M;
+  vm.runInContext(fs.readFileSync(join(SITE, 'preview/river.js'), 'utf8'), real);
+  try {
+    L.setToday(days[0]); const today = L.today();   // the page sets it from the data; never the machine's date
+    const data = M.prepare({ generated_at: GEN, spots: [raw] }, T), sp = data.spots[0];
+    let lines = 0;
+    for (const d of days) {
+      const row = M.answer(sp, d, data, T).conditions.some(c => /forecast/i.test(c.k));
+      const here = /Forecast for/.test(real.RiverChart.slot(sp, d === today, T));
+      lines += here;
+      assert.ok(!(row && here), `both on ${d}`);
+    }
+    assert.equal(lines, 1);   // the lines are on today's tab, and only there
+  } finally { delete globalThis.levelAhead; }
 });

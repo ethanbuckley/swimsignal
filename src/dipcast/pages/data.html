@@ -297,6 +297,18 @@ main.doc.wide p code { overflow-wrap: anywhere; }   /* a long path breaks on a 3
 <dt><code>river_rise_history.json</code></dt><dd>The whole export: what it may and may not say (<code>claim</code>), the period, the definition of a quick rise (more than a fifth of the gauge's usual range within 3 hours) and of the hours counted (<code>definition</code>), when a month is shown on a spot's page (<code>display</code>: at least <code>min_hours</code> hours counted and readings in both years), its limits, the source table and gauge list with their SHA-256 and commits, and each gauge (<code>gauges</code>): its station reference, name, river, usual range, the spots it serves, and each month's hours counted, hours followed by a quick rise (<code>rise_hours</code>), separate rises (<code>rises</code>), share and years. <code>available</code> is false, with <code>why</code>, when no export was published</dd>
 </dl>
 </details>
+<h2 id="levels">levels/</h2>
+<p>One file a spot gauge, <code>&lt;gauge&gt;.json</code>, for the river level chart on a place's page: the gauge's measured level over the last seven days. The name is the Environment Agency's measure id, or <code>sepa-</code> and SEPA's station number. A spot's <code>river_state.history</code> in <code>spots-lite.json</code> names its file. Readings are measured values only: a time the gauge sent no reading is <code>null</code>, never a value worked out from its neighbours.</p>
+<details class="fold"><summary>Fields</summary>
+<dl class="fields">
+<dt><code>t0</code>, <code>step_min</code></dt><dd>The time of the first reading (UTC) and the gauge's own time step in minutes. The n-th value is at <code>t0</code> plus n steps</dd>
+<dt><code>mm</code></dt><dd>The level in whole millimetres above the gauge's own datum, one value a step, <code>null</code> where there is no reading</dd>
+<dt><code>range</code></dt><dd>The usual range the River level row uses (<code>low_m</code>, <code>high_m</code>) and where it comes from (<code>from</code>): the Environment Agency's typical range, or the 5th to 95th percentile of five years of SEPA daily means. Null where the gauge has none</dd>
+<dt><code>station</code>, <code>river</code>, <code>source</code>, <code>updated</code></dt><dd>The gauge, its watercourse, EA or SEPA, and when the build wrote the file</dd>
+</dl>
+</details>
+<p><b>Licence.</b> Environment Agency flood-monitoring data and SEPA Time Series Data Service data, both under the Open Government Licence v3.0.</p>
+
 <h2 id="anypoint">anypoint/</h2>
 <p>The files the map uses to calculate a forecast at a point you click, on your device. The table links <code>tiles.json</code>, the index of available 0.25-degree squares, versions, distance units and probability scales; its size is the whole folder's. These files are intended to be read together by the site's <a href="https://github.com/ethanbuckley/swimsignal/blob/main/src/dipcast/site/anypoint.js">point-forecast script</a>.</p>
 <details class="fold"><summary>Fields</summary>

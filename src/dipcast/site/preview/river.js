@@ -69,8 +69,33 @@ function rcTicks(lo, hi) {
   return out;
 }
 
+const rcPV = () => (typeof window !== 'undefined' && window.PV) || (typeof globalThis !== 'undefined' && globalThis.PV) || null;
+// When RIVER-LEVEL-AHEAD made today's rows (river_state.ahead[].issued_at, the log's own time), and whether that was
+// before the reading the page shows: a forecast made at 07:20 does not know a rise at 12:45. null with no time.
+function rcIssued(rs, readingMs) {
+  const t = Math.min(...rcAhead(rs).map(a => Date.parse(a.issued_at)).filter(Number.isFinite));
+  if (!Number.isFinite(t)) return null;
+  const sameDay = rcUk(t, { dateStyle: 'short' }) === rcUk(readingMs, { dateStyle: 'short' });
+  const when = `${rcTime(t)}${sameDay ? ' today' : ` on ${rcUk(t, { weekday: 'short', day: 'numeric', month: 'short' })}`}`;
+  const before = Number.isFinite(readingMs) && t < readingMs;
+  return { t, short: rcTime(t), said: `Forecast issued ${when}${before ? ', before the latest readings' : ''}.` };
+}
+// The chart's readings end at the reading the page shows (river_state: level_m at observed_at), so the line, the words
+// under it and the reading above it agree. Readings after it are left off; if the page's reading is newer than the
+// file's last, it is added at its own time, joined to the line only when it is the next slot (else a dot after a gap).
+function rcUpTo(pts, rs, stepMs) {
+  const t = Date.parse(rs && rs.observed_at), mm = Number.isFinite(rs && rs.level_m) ? Math.round(rs.level_m * 1000) : null;
+  if (!Number.isFinite(t) || mm === null) return pts;
+  const out = pts.filter(p => p.t <= t + 60000);
+  const last = out.length ? out[out.length - 1].t : -Infinity;
+  if (t - last > 60000) {
+    if (out.length && t - last > stepMs * 1.5) out.push({ t: last + stepMs, mm: null });
+    out.push({ t, mm });
+  }
+  return out;
+}
 function rcCond(s, nowMs) {
-  const P = (typeof window !== 'undefined' && window.PV) || null;
+  const P = rcPV();
   return P && typeof P.gaugeCondition === 'function' ? P.gaugeCondition(s, nowMs) : null;
 }
 // Whether a place gets the chart: a current reading on a gauge whose file the build wrote, on today's tab.
@@ -91,10 +116,13 @@ function slot(s, isToday, nowMs) {
   const t = Date.parse(rs.observed_at);
   return `<div class="more rc-more"><section class="rc" id="rc" aria-labelledby="rc-h" data-spot="${rcEsc(s.id)}">
     <h2 id="rc-h">${what}</h2>
-    <p class="sec-lede">The water level measured ${where}${Number.isFinite(rs.distance_km) ? `, ${rcEsc(rs.distance_km)} km away` : ''}.${rs.typical_high_m > rs.typical_low_m ? ' Higher than the shaded band means higher than usual for this gauge.' : ''}</p>
+    <p class="sec-lede">The water level measured ${where}${Number.isFinite(rs.distance_km) ? `, ${rcEsc(rs.distance_km)} km away` : ''}.</p>
     <p class="rc-now"><b>${rcEsc(c.v)}</b> <span>${rcEsc(rcM(rs.level_m * 1000))} m, measured ${rcEsc(rcWhen(t))}<span data-rc-age></span></span></p>
     <p class="chips rc-views" role="group" aria-label="How far back">${RC_VIEWS.map(([k, w]) => `<button type="button" class="chip${k === RC_DEFAULT ? ' on' : ''}" data-rc="${k}" aria-pressed="${k === RC_DEFAULT}">${w}</button>`).join('')}</p>
-    <div class="rc-chart" id="rc-chart"></div>
+    <p class="rc-read" id="rc-read" aria-live="polite">Touch the chart, or focus it and use the arrow keys, to read a level.</p>
+    <div class="rc-chart" id="rc-chart" tabindex="0" role="group" aria-label="Level chart. Left and right arrow keys step through the readings." aria-describedby="rc-note rc-said"></div>
+    <p class="rc-legend" id="rc-legend" aria-hidden="true"></p>
+    <p class="rc-note" id="rc-note"></p>
     <p class="meta rc-said" id="rc-said"></p>
     ${aheadLines(s)}
   </section></div>`;
@@ -104,23 +132,61 @@ function slot(s, isToday, nowMs) {
 function aheadLines(s) {
   const rs = s.river_state, f = typeof levelAhead === 'function' ? levelAhead : null;
   if (!f || rs.water === 'lake' || s.kind === 'lake') return '';
-  const rows = rcAhead(rs).map(a => f(rs, a.day, rcUk(Date.parse(`${a.day}T12:00:00Z`), { weekday: 'short', day: 'numeric', month: 'short' }))).filter(Boolean);
-  return rows.length ? `<ul class="rc-ahead" aria-label="Forecast">${rows.map(w => `<li><span class="tag">Estimate</span> ${rcEsc(w)}</li>`).join('')}</ul>` : '';
+  // The day named as model.js names it (dayNm: "tomorrow", "Monday"), so a line here reads exactly as the "River level
+  // forecast" row does on that day's tab (model.js, answer); outing.js's estimate tag, as on Plan's River level cell.
+  const P = rcPV(), name = P && typeof P.dayNm === 'function' ? P.dayNm : d => rcUk(Date.parse(`${d}T12:00:00Z`), { weekday: 'long' });
+  const tag = w => (typeof outTag === 'function' ? outTag('estimate', rcEsc(w)) : `<span class="vt vt-estimate">${rcEsc(w)}</span>`);
+  const rows = rcAhead(rs).map(a => f(rs, a.day, name(a.day))).filter(Boolean);
+  const at = Date.parse(rs.observed_at), issued = rcIssued(rs, at), apart = rcApart(rs, at);
+  // When it was made comes first and in ink: a forecast made at 07:20 does not know a rise at 12:45.
+  const head = issued ? `<p class="rc-issued${apart ? ' rc-warn' : ''}"><b>${rcEsc(issued.said)}</b>${apart ? ` ${rcEsc(apart.said)}` : ''}</p>`
+    : '<p class="rc-issued">The forecast\'s issue time is not on this page.</p>';
+  return rows.length ? `<div class="rc-fc-block">${head}<ul class="rc-ahead" aria-label="Daily average forecast">${rows.map(w => `<li>${tag(w)}</li>`).join('')}</ul>`
+    + `<p class="meta rc-ahead-note">${rs.station ? `Gauge at ${rcEsc(rs.station)}. ` : ''}An estimate from a recent reading and the rain forecast, not a reading. Not part of the level.</p></div>` : '';
 }
 
-// The chart for one span, as SVG markup `w` pixels wide.
+// The usual range in words, with where it comes from (level_history.page_doc's `from`). The EA does not publish the
+// years its typical range covers, so its range says so.
+function rcRangeWords(rng, source) {
+  const span = `${rng.low_m.toFixed(2)} to ${rng.high_m.toFixed(2)} m`;
+  return source === 'SEPA' ? `the usual range ${rcEsc(rng.from)} (${span})`
+    : `the usual range ${rcEsc(rng.from)} (${span}; the EA does not publish the years it covers)`;
+}
+// RIVER-LEVEL-AHEAD day 1 against the reading shown, when the forecast was made before it. "Well above" or "well
+// below" when the reading is more than RC_APART_M from day 1's forecast mean (twice the backtest's day-1 error, 0.060 m:
+// docs/RIVER-LEVEL-AHEAD-2026-12.md) or in another band word. A day mean and a 15-minute reading are not the same
+// thing, so this is a warning to look again, not a score. null when it does not apply.
+const RC_APART_M = 0.12;
+function rcApart(rs, readingMs) {
+  const a = rcAhead(rs).find(x => x.lead === 1), is = rcIssued(rs, readingMs);
+  if (!a || !is || !(is.t < readingMs) || !Number.isFinite(rs.level_m)) return null;
+  const d = rs.level_m - a.level_m, words = rs.label && a.band && rs.label !== a.band;
+  if (Math.abs(d) <= RC_APART_M && !words) return null;
+  return { dir: d > 0 ? 'above' : 'below', m: Math.abs(d), said: `Readings since then are well ${d > 0 ? 'above' : 'below'} this forecast.` };
+}
+
+// The chart for one span, as SVG markup `w` pixels wide, with its words and what the inspector needs.
 function chartSvg(doc, rs, hours, nowMs, w) {
-  const h = w < 480 ? 180 : 220, padL = 44, padR = 12, padT = 12, padB = 26;
-  const pts = rcWindow(rcPoints(doc), hours, nowMs), sum = rcSummary(pts);
-  if (!sum) return { svg: '', said: 'No readings from this gauge in this span.' };
-  const ahead = hours >= 168 ? rcAhead(rs) : [];
+  const h = w < 480 ? 190 : 230, padL = 44, padR = 12, padT = 34, padB = 26;
+  const pts = rcUpTo(rcWindow(rcPoints(doc), hours, nowMs), rs, Number(doc.step_min) * 60000 || 9e5), sum = rcSummary(pts);
+  if (!sum) return { svg: '', note: '', said: 'No readings from this gauge in this span.', geo: null };
+  const ahead = hours >= 168 ? rcAhead(rs) : [], issued = ahead.length ? rcIssued(rs, sum.last.t) : null;
+  const apart = ahead.length ? rcApart(rs, sum.last.t) : null;
   const t0 = nowMs - hours * 36e5, t1 = ahead.length ? Math.max(...ahead.map(a => a.to)) : nowMs;
   const rng = doc.range && doc.range.high_m > doc.range.low_m ? doc.range : null;
-  const vals = [sum.lo.mm, sum.hi.mm, ...ahead.map(a => a.level_m * 1000), ...(rng ? [rng.low_m * 1000, rng.high_m * 1000] : [])];
-  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = Math.max((hi - lo) * 0.08, 20); lo -= pad; hi += pad;
+  // The height is the readings' and the forecast's, never stretched to fit the usual range.
+  const vals = [sum.lo.mm, sum.hi.mm, ...ahead.map(a => a.level_m * 1000)];
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = Math.max((hi - lo) * 0.1, 30); lo -= pad; hi += pad;
   const x = t => padL + (t - t0) / (t1 - t0) * (w - padL - padR), y = mm => padT + (hi - mm) / (hi - lo) * (h - padT - padB);
+  const bLo = rng && rng.low_m * 1000, bHi = rng && rng.high_m * 1000;
+  // Where the band sits against what is drawn: all of it inside (no shading, a sentence instead), all above or below
+  // it (no shading either), or crossing it (shaded where it is).
+  const where = !rng ? null : bLo <= lo && bHi >= hi ? 'inside' : bHi <= lo ? 'above' : bLo >= hi ? 'below' : 'crosses';
   const out = [];
-  if (rng) out.push(`<rect class="rc-band" x="${padL}" y="${y(rng.high_m * 1000).toFixed(1)}" width="${(w - padL - padR).toFixed(1)}" height="${(y(rng.low_m * 1000) - y(rng.high_m * 1000)).toFixed(1)}"/>`);
+  if (where === 'crosses') {
+    const top = Math.max(padT, y(bHi)), bot = Math.min(h - padB, y(bLo));
+    out.push(`<rect class="rc-band" x="${padL}" y="${top.toFixed(1)}" width="${(w - padL - padR).toFixed(1)}" height="${(bot - top).toFixed(1)}"/>`);
+  }
   for (const v of rcTicks(lo, hi)) out.push(`<line class="rc-grid" x1="${padL}" x2="${w - padR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="rc-ax" x="${padL - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${rcM(v)}</text>`);
   // Time marks: every 6 hours on a day, every 12 on two, each midnight on a week (and on the forecast's days).
   const every = hours <= 24 ? 6 : hours <= 48 ? 12 : 24;
@@ -142,17 +208,46 @@ function chartSvg(doc, rs, hours, nowMs, w) {
   for (const r of runs.filter(r => r.length === 1)) out.push(`<circle class="rc-dot" cx="${x(r[0].t).toFixed(1)}" cy="${y(r[0].mm).toFixed(1)}" r="2.5"/>`);
   out.push(`<circle class="rc-last" cx="${x(sum.last.t).toFixed(1)}" cy="${y(sum.last.mm).toFixed(1)}" r="4"/>`);
   if (ahead.length) {
-    out.push(`<line class="rc-nowline" x1="${x(nowMs).toFixed(1)}" x2="${x(nowMs).toFixed(1)}" y1="${padT}" y2="${h - padB}"/><text class="rc-ax rc-fc" x="${(x(nowMs) + 4).toFixed(1)}" y="${padT + 10}">Forecast</text>`);
-    for (const a of ahead) out.push(`<line class="rc-ahead-bar" x1="${(x(a.from) + 3).toFixed(1)}" x2="${(x(a.to) - 3).toFixed(1)}" y1="${y(a.level_m * 1000).toFixed(1)}" y2="${y(a.level_m * 1000).toFixed(1)}"/>`);
+    // The forecast stands apart: a dotted "Now" line, then one bar a day across that day, from midnight, never joined
+    // to the readings. Its issue time sits on it, stronger when the readings since have moved well away from it.
+    const nx = x(nowMs);
+    out.push(`<line class="rc-nowline" x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="${padT - 6}" y2="${h - padB}"/>`);
+    // Its labels end at the chart's right edge, above the plot, so a phone does not cut them off.
+    out.push(`<text class="rc-ax rc-fc" x="${w - padR}" y="12" text-anchor="end">Daily average forecast</text>`);
+    out.push(`<text class="rc-ax rc-fc${apart ? ' rc-fc-warn' : ''}" x="${w - padR}" y="25" text-anchor="end">${issued ? `Issued ${rcEsc(issued.short)}${apart ? `, readings now well ${apart.dir}` : ''}` : 'Issue time not given'}</text>`);
+    for (const a of ahead) out.push(`<rect class="rc-fc-bar" x="${(x(a.from) + 2).toFixed(1)}" y="${(y(a.level_m * 1000) - 4).toFixed(1)}" width="${Math.max(2, x(a.to) - x(a.from) - 4).toFixed(1)}" height="8" rx="2"/>`);
   }
   const span = hours >= 168 ? '7 days' : `${hours} hours`;
   const gaps = sum.gaps ? ` ${sum.gaps === 1 ? 'One gap' : `${sum.gaps} gaps`} where the gauge sent no reading.` : '';
-  const said = `Last ${span}: from ${rcM(sum.first.mm)} m to ${rcM(sum.last.mm)} m. Highest ${rcM(sum.hi.mm)} m (${rcWhen(sum.hi.t)}), lowest ${rcM(sum.lo.mm)} m (${rcWhen(sum.lo.t)}).${gaps}`;
-  const band = rng ? ` Shaded: usual range ${rng.low_m.toFixed(2)} to ${rng.high_m.toFixed(2)} m (${rng.from}).` : '';
-  const fc = ahead.length ? ' Dashed bars after the dotted line: forecast day means, not readings.' : '';
+  const said = `Last ${span}: from ${rcM(sum.first.mm)} m to ${rcM(sum.last.mm)} m (the reading above, ${rcTime(sum.last.t)}). Highest ${rcM(sum.hi.mm)} m (${rcWhen(sum.hi.t)}), lowest ${rcM(sum.lo.mm)} m (${rcWhen(sum.lo.t)}).${gaps}`;
+  const what = ahead.length ? `Every reading in the last ${span} and the forecast` : `Every reading in the last ${span}`;
+  const note = !rng ? 'This gauge has no usual range.'
+    : where === 'inside' ? `${what} ${ahead.length ? 'were' : 'was'} inside ${rcRangeWords(rng, doc.source)}.`
+    : where === 'above' ? `${what} ${ahead.length ? 'were' : 'was'} above ${rcRangeWords(rng, doc.source)}.`
+    : where === 'below' ? `${what} ${ahead.length ? 'were' : 'was'} below ${rcRangeWords(rng, doc.source)}.`
+    : `Shaded: ${rcRangeWords(rng, doc.source)}.`;
+  const fc = ahead.length ? ` Bars after the dotted line: daily average forecast, not readings. ${issued ? issued.said : 'The forecast\'s issue time is not on this page.'}${apart ? ` ${apart.said}` : ''}` : '';
   const src = doc.source === 'SEPA' ? 'Readings: SEPA, Open Government Licence.' : 'Readings: Environment Agency, Open Government Licence.';
-  return { svg: `<svg class="rc-svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${rcEsc(said)}">${out.join('')}</svg>`,
-    said: `${said}${band}${fc} ${src}` };
+  const geo = { w, h, padT, padB, t0, t1, lo, hi, pts: pts.filter(p => p.mm !== null).map(p => ({ t: p.t, mm: p.mm, x: x(p.t), y: y(p.mm) })),
+    slots: pts.map(p => ({ t: p.t, gap: p.mm === null, x: x(p.t) })),
+    ahead: ahead.map(a => ({ ...a, x0: x(a.from), x1: x(a.to), y: y(a.level_m * 1000) })), nowX: x(nowMs), issued };
+  return { svg: `<svg class="rc-svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${out.join('')}`
+      + `<g class="rc-cross" display="none"><line x1="0" x2="0" y1="${padT}" y2="${h - padB}"/><circle cx="0" cy="0" r="5"/></g></svg>`,
+    note, said: `${said}${fc} ${src}`, geo, apart };
+}
+// What the inspector reads at svg x `px`: the nearest real reading, or nothing in a gap or before the first reading,
+// or the forecast day under the finger after the dotted line. {kind, x, y, words} or null.
+function rcAt(geo, px) {
+  if (!geo || !geo.pts.length) return null;
+  const f = geo.ahead.find(a => px >= a.x0 && px <= a.x1);
+  if (f) return { kind: 'forecast', x: (f.x0 + f.x1) / 2, y: f.y,
+    words: `Daily average forecast for ${rcUk(Date.parse(`${f.day}T12:00:00Z`), { weekday: 'short', day: 'numeric', month: 'short' })}: ${f.level_m.toFixed(2)} m${geo.issued ? `, issued ${geo.issued.short}` : ''}. Not a reading.` };
+  if (px > geo.pts[geo.pts.length - 1].x + 6) return null;
+  let best = null;
+  for (const s of geo.slots) if (!best || Math.abs(s.x - px) < Math.abs(best.x - px)) best = s;
+  if (!best || best.gap) return null;   // a gap: nothing was read here, so nothing is said
+  const p = geo.pts.find(q => q.t === best.t);
+  return p ? { kind: 'reading', x: p.x, y: p.y, i: geo.pts.indexOf(p), words: `${rcM(p.mm)} m, measured ${rcWhen(p.t)}` } : null;
 }
 
 // Fill the chart once the place is drawn: the gauge's file is asked for when the section comes near the screen.
@@ -163,11 +258,51 @@ function mount(root, s, nowFn) {
   rcAge = null;
   if (!sec || !s || !s.river_state) return;
   const rs = s.river_state, key = rs.history, box = sec.querySelector('#rc-chart'), said = sec.querySelector('#rc-said');
+  const read = sec.querySelector('#rc-read'), note = sec.querySelector('#rc-note'), legend = sec.querySelector('#rc-legend');
+  const READ0 = read.textContent;
+  let geo = null, at = null, held = null;   // held: what is being read, kept when the chart is drawn again at a new width
+  // The inspector: a cross on the nearest real reading under a finger, pointer or arrow key, its time and level above
+  // the chart. Nothing in a gap. After the dotted line, the forecast day under the finger, said to be one.
+  const show = hit => {
+    const g = box.querySelector('.rc-cross');
+    if (!g) return;
+    if (!hit) { g.setAttribute('display', 'none'); read.textContent = READ0; read.classList.remove('on'); at = null; held = null; return; }
+    g.removeAttribute('display'); held = hit.kind === 'reading' ? { t: geo.pts[hit.i].t } : { px: hit.x, w: geo.w }; g.setAttribute('class', `rc-cross${hit.kind === 'forecast' ? ' fc' : ''}`);
+    g.querySelector('line').setAttribute('x1', hit.x); g.querySelector('line').setAttribute('x2', hit.x);
+    const c = g.querySelector('circle'); c.setAttribute('cx', hit.x); c.setAttribute('cy', hit.y);
+    read.textContent = hit.words; read.classList.add('on'); at = hit.kind === 'reading' ? hit.i : null;
+  };
+  const px = e => { const r = box.getBoundingClientRect(); return geo ? (e.clientX - r.left) * (geo.w / r.width) : 0; };
+  box.onpointerdown = e => { if (!geo) return; try { box.setPointerCapture(e.pointerId); } catch (err) { /* a pointer the page cannot hold */ } show(rcAt(geo, px(e))); };
+  box.onpointermove = e => { if (geo && (e.buttons || e.pointerType === 'mouse')) show(rcAt(geo, px(e))); };
+  box.onpointerleave = e => { if (e.pointerType === 'mouse') show(null); };
+  box.onkeydown = e => {
+    if (!geo || !geo.pts.length) return;
+    const n = geo.pts.length, k = e.key;
+    let i = at === null ? n - 1 : at;
+    if (k === 'ArrowLeft') i = Math.max(0, at === null ? n - 1 : i - 1);
+    else if (k === 'ArrowRight') i = Math.min(n - 1, at === null ? n - 1 : i + 1);
+    else if (k === 'Home') i = 0; else if (k === 'End') i = n - 1;
+    else if (k === 'Escape') { show(null); return; } else return;
+    e.preventDefault();
+    const p = geo.pts[i];
+    show({ kind: 'reading', x: p.x, y: p.y, i, words: `${rcM(p.mm)} m, measured ${rcWhen(p.t)}` });
+  };
   const draw = () => {
     if (!rcDoc || rcKey !== key) return;
     const w = Math.max(280, Math.round(box.clientWidth || 320));
     const c = chartSvg(rcDoc, rs, Number(rcView), nowFn(), w);
-    box.innerHTML = c.svg; said.textContent = c.said;
+    const keep = held;
+    box.innerHTML = c.svg; said.textContent = c.said; note.textContent = c.note; geo = c.geo; show(null);
+    if (keep && geo) {
+      const i = keep.t !== undefined ? geo.pts.findIndex(p => p.t === keep.t) : -1;
+      if (i >= 0) { const p = geo.pts[i]; show({ kind: 'reading', x: p.x, y: p.y, i, words: `${rcM(p.mm)} m, measured ${rcWhen(p.t)}` }); }
+      else if (keep.px !== undefined) show(rcAt(geo, keep.px * geo.w / (keep.w || geo.w)));
+    }
+    const band = box.querySelector('.rc-band'), fc = box.querySelector('.rc-fc-bar');
+    legend.innerHTML = '<span><i class="rc-key rc-key-line"></i>Measured level</span>'
+      + (band ? '<span><i class="rc-key rc-key-band"></i>Usual range</span>' : '')
+      + (fc ? '<span><i class="rc-key rc-key-fc"></i>Daily average forecast</span>' : '');
     for (const b of sec.querySelectorAll('[data-rc]')) { const on = b.dataset.rc === rcView; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
     age();
   };
@@ -192,7 +327,7 @@ function mount(root, s, nowFn) {
   if ('ResizeObserver' in window) { let last = box.clientWidth; rcObs = new ResizeObserver(() => { if (box.clientWidth !== last) { last = box.clientWidth; draw(); } }); rcObs.observe(box); }
 }
 
-const api = { slot, mount, chartSvg, aheadLines, rcPoints, rcWindow, rcRuns, rcSummary, rcAhead, rcPath, rcTicks, rcWanted, RC_VIEWS };
+const api = { slot, mount, chartSvg, aheadLines, rcIssued, rcUpTo, rcApart, rcAt, RC_APART_M, rcPoints, rcWindow, rcRuns, rcSummary, rcAhead, rcPath, rcTicks, rcWanted, RC_VIEWS };
 if (typeof window !== 'undefined') window.RiverChart = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

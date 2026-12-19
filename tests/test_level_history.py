@@ -69,9 +69,9 @@ def test_too_few_readings_draw_nothing():
 def test_the_usual_range_says_where_it_comes_from():
     rows = lh.merge([], quarter_hours(NOW - timedelta(hours=2), 8), NOW)
     ea = lh.page_doc({"station": "Ilkley", "typical_low_m": 0.09, "typical_high_m": 1.8}, rows, NOW)
-    assert ea["range"] == {"low_m": 0.09, "high_m": 1.8, "from": "Environment Agency typical range"} and ea["source"] == "EA"
+    assert ea["range"] == {"low_m": 0.09, "high_m": 1.8, "from": "according to the Environment Agency"} and ea["source"] == "EA"
     sepa = lh.page_doc({"source": "SEPA", "typical_low_m": 0.39, "typical_high_m": 1.34}, rows, NOW, (2021, 2026))
-    assert sepa["range"]["from"] == "SEPA daily means, 2021 to 2026"
+    assert sepa["range"]["from"] == "from SEPA daily means, 2021 to 2026"
     none = lh.page_doc({"typical_low_m": None, "typical_high_m": 1.0}, rows, NOW)
     assert none["range"] is None   # no range from the gauge: none drawn, none made up
 
@@ -111,7 +111,7 @@ def test_update_writes_one_file_a_gauge_and_names_it(tmp_path):
     assert results[2]["river_state"]["history"] == "levels/sepa-234333.json"
     assert "history" not in results[3]["river_state"]
     doc = json.loads((out / "sepa-234333.json").read_text())
-    assert doc["range"]["from"] == "SEPA daily means, 2021 to 2026" and len(doc["mm"]) == 16
+    assert doc["range"]["from"] == "from SEPA daily means, 2021 to 2026" and len(doc["mm"]) == 16
     # The next build asks only since the newest kept reading.
     asked.clear()
     lh.update(results, store, None, NOW + timedelta(minutes=30), ea_get=ea_get, sepa_get=sepa_get, sepa_picks=picks)

@@ -148,8 +148,9 @@ def page_doc(rs: dict, rows: list, now: datetime, sepa_years: tuple[int, int] | 
     rng = None
     if isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and hi > lo:
         rng = {"low_m": lo, "high_m": hi,
-               "from": ("SEPA daily means" + (f", {sepa_years[0]} to {sepa_years[1]}" if sepa_years else ", last five years"))
-               if sepa else "Environment Agency typical range"}
+               # Read after "the usual range ": "according to the Environment Agency", or SEPA's with its years.
+               "from": ("from SEPA daily means" + (f", {sepa_years[0]} to {sepa_years[1]}" if sepa_years else ", last five years"))
+               if sepa else "according to the Environment Agency"}
     return {"station": rs.get("station"), "river": rs.get("river"), "source": "SEPA" if sepa else "EA",
             "updated": _iso(now), **ser, "range": rng}
 
