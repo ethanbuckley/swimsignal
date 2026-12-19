@@ -12,6 +12,7 @@
   // River shade: the gauge's level against its own lowest and highest in the week, light to dark (the site's teal).
   const LIGHT = [205, 226, 232], DARK = [9, 61, 74];
   const LABELLED = new Set(['L1907', 'F1906', 'F1902', 'F2002']);   // gauges always named on the map; the chosen one too
+  let CG = { W: 1, pl: 0, pr: 0 };
   let D = null, T0 = 0, N = 0, I = 0, G = 0, STEP = -1, timer = null;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -48,7 +49,7 @@
     M.rain = D.rain_gauges.map(g => el('circle', { cx: g.xy[0], cy: g.xy[1], r: 8 }, svg));
     M.gauge = D.gauges.map((g, k) => {
       const a = el('g', { class: 'gauge', tabindex: 0, role: 'button', 'aria-label': `${g.name} gauge: show on the chart` }, svg);
-      el('circle', { class: 'hit', cx: g.xy[0], cy: g.xy[1], r: 22, fill: 'transparent' }, a);
+      el('circle', { class: 'hit', cx: g.xy[0], cy: g.xy[1], r: 34, fill: 'transparent' }, a);
       const ring = el('circle', { cx: g.xy[0], cy: g.xy[1], r: 13, fill: 'none', stroke: 'var(--pick)', 'stroke-width': 4, opacity: 0 }, a);
       el('circle', { cx: g.xy[0], cy: g.xy[1], r: 7, fill: 'var(--ink)', stroke: 'var(--paper)', 'stroke-width': 2.5 }, a);
       const right = g.xy[0] > 0.82 * w, lab = el('text', { x: g.xy[0] + (right ? -16 : 16), y: g.xy[1] + (right ? 34 : 26), 'text-anchor': right ? 'end' : 'start' }, a);
@@ -112,9 +113,10 @@
 
   // ---------------------------------------------------------------- the chart: rain above, the chosen gauge's level below
   function chart(i) {
-    const box = $('chart'), W = Math.max(300, Math.round(box.clientWidth - 32)), narrow = W < 520;
+    const box = $('chart'), W = Math.max(300, Math.round(box.clientWidth)), narrow = W < 520;
     const pl = narrow ? 34 : 44, pr = 10, top = 6, rainH = 46, gap = 18, levH = narrow ? 170 : 210, H = top + rainH + gap + levH + 30;
     const x = k => pl + (k / (N - 1)) * (W - pl - pr);
+    CG = { W, pl, pr };
     const g = D.gauges[G], iss = D.window.issue_i, fc = g.fc;
     // rain: the mean of the gauges that reported that hour
     const rain = Array.from({ length: N }, (_, k) => { const v = D.rain_gauges.map(r => r.mm[k]).filter(v => v != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
@@ -141,7 +143,9 @@
     if (i >= iss) {
       const xs = fc.p10.map((_, j) => x(iss + 1 + j));
       s += `<polygon points="${fc.p90.map((v, j) => `${xs[j]},${y(v)}`).join(' ')} ${fc.p10.map((v, j) => `${xs[j]},${y(v)}`).reverse().join(' ')}" fill="var(--brand)" opacity=".14"/>`;
-      s += `<polyline points="${x(iss)},${y(g.level[iss])} ${fc.p50.map((v, j) => `${xs[j]},${y(v)}`).join(' ')}" fill="none" stroke="var(--brand)" stroke-width="2" stroke-dasharray="6 4"/>`;
+      // the forecast's own line, from its first hour: never joined to the measured line, which is another kind of value
+      s += `<polyline points="${fc.p50.map((v, j) => `${xs[j]},${y(v)}`).join(' ')}" fill="none" stroke="var(--brand)" stroke-width="2.2" stroke-dasharray="5 4"/>`;
+      s += `<circle cx="${xs[0]}" cy="${y(fc.p50[0])}" r="3.5" fill="var(--paper)" stroke="var(--brand)" stroke-width="2"/>`;
       s += `<text x="${x(iss) + 4}" y="${y0 + levH - 6}" style="fill:var(--brand)">${narrow ? 'Forecast made' : `Forecast made ${esc(short(iss))}`}</text>`;
     } else {
       s += `<text x="${x(iss) + 4}" y="${y0 + levH - 6}" style="fill:var(--brand)">${narrow ? 'Forecast here' : 'A forecast is made here'}</text>`;
@@ -151,11 +155,15 @@
     for (let k = 0; k <= i; k++) { const v = g.level[k]; if (v == null) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${x(k).toFixed(1)},${y(v).toFixed(1)}`; pen = true; }
     s += `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>`;
     s += `<line x1="${x(i)}" x2="${x(i)}" y1="${top}" y2="${y0 + levH}" stroke="var(--pick)" stroke-width="1.5"/>`;
-    if (g.level[i] != null) s += `<circle cx="${x(i)}" cy="${y(g.level[i])}" r="4" fill="var(--pick)"/>`;
+    if (g.level[i] != null) s += `<circle cx="${x(i)}" cy="${y(g.level[i])}" r="4.5" fill="var(--ink)" stroke="var(--paper)" stroke-width="1.5"/>`;
+    if (i > iss) { const j = i - iss - 1; s += `<circle cx="${x(i)}" cy="${y(fc.p50[j])}" r="4" fill="var(--paper)" stroke="var(--brand)" stroke-width="2"/>`; }
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${g.name}: measured level to ${when(i)}${i >= iss ? ', with the forecast made at 6 pm on 15 December' : ''}`)}">${s}</svg>`;
-    $('chart-key').textContent = i >= iss
-      ? 'Solid: measured. Dashed: the forecast\'s middle line. Shaded: its range, where the model expected the level 8 times in 10. Rain bars are measured at the five gauges.'
-      : 'Solid: measured, up to the replay\'s hour. The forecast appears when the replay reaches 6 pm on 15 December, the hour it was made.';
+    const sw = inner => `<svg viewBox="0 0 28 12" aria-hidden="true">${inner}</svg>`;
+    $('chart-key').innerHTML = `<span>${sw('<line x1="1" x2="27" y1="6" y2="6" stroke="var(--ink)" stroke-width="2.2"/>')}Measured level, hourly mean of 15-minute readings</span>`
+      + `<span>${sw('<line x1="1" x2="27" y1="6" y2="6" stroke="var(--brand)" stroke-width="2.2" stroke-dasharray="5 4"/><circle cx="4" cy="6" r="3" fill="#fff" stroke="var(--brand)" stroke-width="1.5"/>')}Forecast made 6 pm 15 Dec, its middle line (research model)</span>`
+      + `<span>${sw('<rect x="1" y="1" width="26" height="10" fill="var(--brand)" opacity=".14"/>')}Its range: the level expected inside 8 times in 10</span>`
+      + `<span>${sw('<rect x="9" y="2" width="4" height="10" fill="var(--rain)"/><rect x="15" y="5" width="4" height="7" fill="var(--rain)"/>')}Rain, measured at the five gauges</span>`
+      + (i < iss ? '<span>The forecast appears when the replay reaches 6 pm on 15 December, the hour it was made.</span>' : '');
   }
 
   // ---------------------------------------------------------------- state
@@ -167,11 +175,15 @@
     paintMap(I);
     chart(I);
     const g = D.gauges[G], v = g.level[I], [lo, hi] = M.lo[G];
-    let line = `${g.name}, ${Math.round(g.dist_km)} km up the river from where the map ends, below Tadcaster. This week: lowest ${lo.toFixed(2)} m, highest ${hi.toFixed(2)} m. `;
-    line += v == null ? 'No reading this hour.' : `At this hour: ${v.toFixed(2)} m measured`;
-    if (v != null && I > D.window.issue_i) { const j = I - D.window.issue_i - 1; line += `; the forecast had said ${g.fc.p50[j].toFixed(2)} m (range ${g.fc.p10[j].toFixed(2)} to ${g.fc.p90[j].toFixed(2)}).`; }
-    else if (v != null) line += '.';
-    $('gauge-line').textContent = line;
+    $('gauge-line').textContent = `${where(g)}. This week: lowest ${lo.toFixed(2)} m, highest ${hi.toFixed(2)} m.`;
+    let r = `<b>${esc(when(I))}</b> · ${esc(g.name)}: ` + (v == null ? 'no reading this hour' : `<span class="m">${v.toFixed(2)} m measured</span>`);
+    if (I > D.window.issue_i) { const j = I - D.window.issue_i - 1; r += ` · <span class="f">forecast ${g.fc.p50[j].toFixed(2)} m, range ${g.fc.p10[j].toFixed(2)} to ${g.fc.p90[j].toFixed(2)} m</span>`; }
+    $('readout').innerHTML = r;
+  }
+  // Where a gauge is, in plain words: river distance from Tadcaster's gauge (all ten are on the Wharfe itself).
+  function where(g, brief = false) {
+    const tad = D.gauges.find(t => t.id === 'F2002');
+    return g === tad ? `${g.name}, the lowest gauge on the map` : `${g.name}, ${Math.round(g.dist_km - tad.dist_km)} km upstream of Tadcaster${brief ? '' : ' by river'}`;
   }
   function setGauge(k) { G = k; $('gauge').value = D.gauges[k].id; show(I); }
 
@@ -209,7 +221,7 @@
     $('ov-count').textContent = `The ${D.overflows.length}`;
     $('time').max = N - 1;
     const order = D.gauges.map((g, k) => k).sort((a, b) => D.gauges[b].dist_km - D.gauges[a].dist_km);
-    $('gauge').innerHTML = order.map(k => `<option value="${esc(D.gauges[k].id)}">${esc(D.gauges[k].name)} (${Math.round(D.gauges[k].dist_km)} km up the river)</option>`).join('');
+    $('gauge').innerHTML = order.map(k => `<option value="${esc(D.gauges[k].id)}">${esc(where(D.gauges[k], true))}</option>`).join('');
     G = D.gauges.findIndex(g => g.id === 'F2002');
     drawMap(); key(); stepCard();
     $('gauge').value = D.gauges[G].id;
@@ -218,6 +230,22 @@
     $('play').addEventListener('click', play);
     $('prev').addEventListener('click', () => goStep(STEP - 1));
     $('next').addEventListener('click', () => goStep(STEP + 1));
+    // Touch and mouse on the chart: tap or drag sideways to move the replay to that hour (vertical drags still scroll
+    // the page: touch-action pan-y). Arrow keys when the chart has focus: an hour; with Shift, a day; Home and End.
+    const ch = $('chart'), hourAt = e => { const b = ch.querySelector('svg').getBoundingClientRect(), px = (e.clientX - b.left) * CG.W / b.width;
+      return Math.round((px - CG.pl) / (CG.W - CG.pl - CG.pr) * (N - 1)); };
+    let drag = false;
+    ch.addEventListener('pointerdown', e => { if (!ch.querySelector('svg')) return; drag = true; stop(); show(hourAt(e)); });
+    ch.addEventListener('pointermove', e => { if (drag || e.pointerType === 'mouse' && e.buttons) show(hourAt(e)); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) ch.addEventListener(ev, () => { drag = false; });
+    ch.addEventListener('keydown', e => {
+      const by = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 }[e.key];
+      if (by) { e.preventDefault(); stop(); show(I + by * (e.shiftKey ? 24 : 1)); }
+      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); stop(); show(e.key === 'Home' ? 0 : N - 1); }
+    });
+    // The steps from anywhere outside a field: "[" back, "]" next (the buttons themselves take Enter and Space).
+    addEventListener('keydown', e => { if ((e.target.closest && e.target.closest('input, select, textarea')) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === ']') goStep(STEP + 1); else if (e.key === '[') goStep(STEP - 1); });
     let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => chart(I), 120); });
     show(0);
   }

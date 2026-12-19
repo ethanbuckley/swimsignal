@@ -27,7 +27,7 @@
 .st-play { min-height: 44px; min-width: 84px; padding: 0 16px; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--ink); color: var(--paper); font: 600 var(--fs-note) var(--font-text); cursor: pointer; }
 .st-play[aria-pressed=true] { background: var(--paper); color: var(--ink); }
 .st-slider { display: block; margin: 0; }
-.st-slider input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--ink); }
+.st-slider input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--ink); touch-action: pan-y; }
 
 .st-key { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0 4px; font-size: 12px; color: var(--muted); }
 .st-key li { display: flex; align-items: center; gap: 6px; }
@@ -45,18 +45,25 @@
 .st-pick select { min-height: 44px; border-color: var(--rule); width: 100%; }
 .st-side > .note { margin: 0; }
 
-.st-chart { margin: 20px 0 0; background: var(--card); border-radius: var(--tile); padding: 14px 16px 8px; }
-.st-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.st-chartbox { margin: 20px 0 0; background: var(--card); border-radius: var(--tile); padding: 12px 16px 12px; }
+.st-readout { margin: 0 0 6px; min-height: 2.6em; font-size: var(--fs-note); font-variant-numeric: tabular-nums; }
+.st-readout .m { color: var(--ink); font-weight: 600; }
+.st-readout .f { color: var(--brand); }
+.st-chart { margin: 0; cursor: crosshair; }
+.st-chart:focus-visible { outline: 2px solid var(--focus, var(--ink)); outline-offset: 4px; border-radius: 4px; }
+.st-chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.st-chartkey { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.st-chartkey span { display: inline-flex; align-items: center; gap: 6px; }
+.st-chartkey svg { width: 28px; height: 12px; flex: none; }
 .st-chart text { font: 12px var(--font-text); fill: var(--muted); font-variant-numeric: tabular-nums; }
 .st-chart text.ink { fill: var(--ink); font-weight: 600; }
-#chart-key { margin-top: 8px; }
 
 .st-read { columns: 2; column-gap: 40px; font-size: var(--fs-note); max-width: 1100px; }
 .st-read p { margin: 0 0 12px; break-inside: avoid; }
 @media (max-width: 760px) { .st-read { columns: 1; } }
 
 @media (max-width: 540px) {
-  .st-stage, .st-chart { padding: 10px 10px 8px; border-radius: var(--radius); }
+  .st-stage, .st-chartbox { padding: 10px 10px 8px; border-radius: var(--radius); }
   .st-step { padding: 14px; min-height: 0; border-radius: var(--radius); }
   .st-map text { font-size: 30px; stroke-width: 6px; }
   .st-map text.gl { font-size: 26px; }

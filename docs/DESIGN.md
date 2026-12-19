@@ -8847,4 +8847,11 @@ Ethan asked for a public Galileo Explorer that replays a real storm across a riv
   cursor and active overflows. No shadows, gradients, pills or eyebrows.
 - **Not done:** no cover picture in `assets/covers/` (the exhibit is not linked from the Research page, Accuracy or a
   place yet); no satellite rain (no estimate exists locally for this window); not in `lab/places.json`.
+- **Follow-up, same day (new):** the gauge line and picker say "Arthington, 29 km upstream of Tadcaster by river"
+  (Tadcaster: "the lowest gauge on the map"). The forecast's line starts at its first hour with an open circle and is
+  never joined to the measured line; the chart has its own key (solid ink measured, dashed teal forecast, shaded range,
+  rain bars). A readout over the chart gives the hour, the measured level and, after 6 pm on 15 Dec, the forecast and
+  its range. Tap or drag sideways on the chart moves the replay (`touch-action: pan-y`, so vertical drags still
+  scroll); with focus, arrow keys move an hour, Shift a day, Home and End the ends; "[" and "]" step back and on.
+  Play, Back, Next, the picker and the slider are 44 px or more.
 - **Reverses nothing.**
