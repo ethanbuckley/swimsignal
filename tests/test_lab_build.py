@@ -15,7 +15,7 @@ import build_site  # noqa: E402
 @pytest.fixture(scope="module")
 def site(tmp_path_factory) -> Path:
     site = tmp_path_factory.mktemp("site")
-    assert build_site.write_lab(site) >= 11   # the front page and ten exhibits, at least
+    assert build_site.write_lab(site) >= 12   # the front page and eleven exhibits, at least
     return site
 
 
@@ -81,7 +81,7 @@ def test_the_sites_shell(site):
 
 
 def test_exhibits_end_with_the_next_and_the_way_back(site):
-    for d in ("lake-from-space", "pollution", "forecasts", "workspace", "sampling", "overflow-ledger", "rivers", "lakes", "algae-weather", "beach-rain"):
+    for d in ("lake-from-space", "pollution", "forecasts", "workspace", "sampling", "overflow-ledger", "rivers", "lakes", "algae-weather", "beach-rain", "storm"):
         s = (site / "lab" / d / "index.html").read_text()
         assert '<nav class="pager" aria-label="Exhibits">' in s and ">Back to the forecasts</a>" in s, d
 
@@ -93,20 +93,20 @@ def test_the_pager_names_each_exhibit_by_its_own_title(site):
     front = (lab / "index.html").read_text()
     exhibits = re.findall(r'<a [^>]*href="([a-z-]+/)"', front)
     titles = {d: re.search(r"<h1[^>]*>(.*?)</h1>", (lab / d / "index.html").read_text(), re.S)[1].strip() for d in exhibits}
-    assert len(titles) == 10
+    assert len(titles) == 11
     for d in titles:
         pager = re.search(r'<nav class="pager".*?</nav>', (lab / d / "index.html").read_text(), re.S)[0]
         for href, small, name in re.findall(r'href="\.\./([a-z-]*/?)"><small>(.*?)</small><b>(.*?)</b>', pager):
             if href:
                 assert name == titles[href], (d, href, name)
             else:
-                assert "All ten exhibits" in small and name == "Research Lab", (d, small)
+                assert "All eleven exhibits" in small and name == "Research Lab", (d, small)
 
 
 def test_covers_are_not_controls(site):
     s = (site / "lab" / "index.html").read_text()
     assert s.count("LAB.drawMap(") == 7 and s.count("inert: true") == 7
-    assert s.count('<div class="cover" aria-hidden="true">') == 10 and ".ex .cover * { pointer-events: none; }" in s
+    assert s.count('<div class="cover" aria-hidden="true">') == 11 and ".ex .cover * { pointer-events: none; }" in s
     covers = site / "lab" / "assets" / "covers"
     assert sorted(f.name for f in covers.iterdir()) == ["algae-weather.jpg", "beach-rain.jpg", "forecasts.jpg", "lake-from-space.jpg", "lakes.jpg", "overflow-ledger.jpg", "pollution.jpg", "rivers.jpg", "sampling.jpg", "workspace.jpg"]
 
@@ -357,7 +357,7 @@ def test_the_front_says_where_on_the_site_each_result_is_used(site):
     the site, or that it is not on a place's page."""
     front = (site / "lab" / "index.html").read_text()
     tiles = re.findall(r'<a class="ex" href="([a-z-]+)/">(.*?)</a>\n', front, re.S)
-    assert len(tiles) == 10
+    assert len(tiles) == 11
     for folder, body in tiles:
         used = re.findall(r'<p class="used">(On the site: [^<]+)</p>', body)
         assert len(used) == 1 and used[0].endswith("."), folder

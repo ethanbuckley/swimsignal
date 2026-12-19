@@ -306,6 +306,15 @@ log reads it since #1026 (16 Dec), and #1027 lets the log's rain request through
 most two requests a slot. Development evidence; no page changed.
 Next: the RIVER-LEVEL-AHEAD comparison, a regime-aware interval, the Galileo arm. Owner: research sessions.
 
+Storm replay, 19 December 2026 (Research Lab exhibit 11, `lab/storm/`, draft PR). The 15 Dec snapshot's HY0 forecast
+set against what the ten gauges then measured, 12 to 19 December, beside EA rain gauges, the overflow monitors as
+polled, and the snapshot's rain estimate up to the issue hour (`scripts/make_storm_replay.py`, data
+`data/research/storm_wharfe_2026_12.v1.json`). A replay of records, labelled so; one storm, an illustration and not a
+test. It quotes the phase 2 result beside the week (HY0's intervals held 27 to 36% over 21 months), since this week's
+79% inside would otherwise flatter it. No verdict, window or swimmer-facing page changed. Next: a second replay with
+HY1 once the prospective log has a storm, and a satellite rain layer only if an estimate for the window exists.
+Owner: research sessions.
+
 ## Variants with meaningful negative evidence
 
 Keep these in the searchable register; do not spend the recovery budget rerunning them unchanged. Every record in

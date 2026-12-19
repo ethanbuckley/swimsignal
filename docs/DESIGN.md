@@ -8699,3 +8699,39 @@ The full list within reach stays under the answer, as before.
 **New freshness labels.** Keep the observation clock in UK time and put the elapsed time beside it using the same minute refresh as water temperature. After 24 hours show the last reading’s date and time in place of the value. With an invalid, missing or future timestamp say the reading time is unavailable. Remove the measured change on the first minute check after its six-hour limit, even if an edit keeps the page open.
 
 **Live template parity.** The main site uses the redesign in `site/preview/`. Its Conditions row follows the same timing and same-river rules as classic. Keep absolute UK times in pre-rendered pages and add elapsed time only in the browser. Refresh just this row each minute and on returning to the page.
+
+## Exhibit 11, a storm on the Wharfe: a replay, never a live view (19 December 2026)
+
+Ethan asked for a public Galileo Explorer that replays a real storm across a river network, Wharfe first. Code:
+`prototypes/research-lab/storm/` (`lab/storm/`), data `data/research/storm_wharfe_2026_12.v1.json` from
+`scripts/make_storm_replay.py`. Tests: `tests/test_storm_replay.py`, `tests/test_lab_build.py`.
+
+- **Where it lives: a Lab exhibit, number 11 (already decided).** The Lab is where exploratory evidence goes ("The
+  Research Lab on the app look", 8 December; "An exhibit's opening"). Title, question, answer with its figures folded,
+  scope line, "Data as of", numbered sections, pager, "Back to the forecasts". The internal prototype at
+  `prototypes/galileo-explorer/` stays unpublished; this page is a smaller public cut of its storm replay with fewer
+  layers (no flow estimates, no published risk words, no satellite picture).
+- **New: "Replay" beside the clock, always.** The clock reads "Replay 1 pm, Wednesday 16 December 2026", never "now".
+  The opening's scope line says "A replay of 12 to 19 December 2026, from records. Not a live forecast."
+- **New: the forecast appears when the replay reaches the hour it was made.** Before 6 pm on 15 December the chart
+  marks "A forecast is made here" and draws none; from that hour it shows the whole forecast as issued (dashed middle
+  line, shaded 10 to 90% range), and the measured line catches up with it as the replay runs. So no frame shows a
+  forecast before it existed.
+- **New: one shade for the river.** Each stretch takes its gauge's level against that gauge's own lowest and highest
+  in the week, light to dark teal. Not the twin's low/usual/high bands: on those the whole week stayed "usual" below
+  Ilkley and the rise could not be seen travelling.
+- **New: kinds kept apart on the map.** Rain gauges (measured) are circles, hollow and dashed for an hour with no
+  reading, never drawn as dry. The weather model's rain is faint squares clipped to the catchment, ending at 6 pm on 15
+  December with a line on the map saying so. Overflows are hollow squares, filled rust while a monitor reports a
+  discharge. "Missing is not none" is kept from the overflow wording rules (15 December).
+- **New: the guided steps' numbers come from the file** (`story()` and `answer()` in the script; a test recomputes
+  them). The opening quotes the phase 2 backtest beside the week (HY0's range held 27 to 36% over 21 months) so the
+  week's 79% is not read as a good model.
+- **Not Leaflet (already decided).** The brief named Leaflet. The Lab draws its maps in SVG with no tiles ("drawn
+  catchments", "One shell"), and the replay restyles ten river groups per frame; tiles would add requests on a phone
+  and nothing the replay needs.
+- **Look:** Figtree from page.css, white tiles at the Lab's 18 px corner, the site's teal and the Lab's `--pick` for the
+  cursor and active overflows. No shadows, gradients, pills or eyebrows.
+- **Not done:** no cover picture in `assets/covers/` (the exhibit is not linked from the Research page, Accuracy or a
+  place yet); no satellite rain (no estimate exists locally for this window); not in `lab/places.json`.
+- **Reverses nothing.**
