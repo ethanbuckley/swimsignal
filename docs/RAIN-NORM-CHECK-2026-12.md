@@ -139,3 +139,11 @@ downloaded or any member compared with a gauge.
   Failing any, no range on the page; the record says which failed.
 - **Limits:** about two months, one season; a point gauge against a 0.1° square; members logged for overflow squares
   only, so places are scored where a gauge's square has an overflow.
+
+**Addendum, before any gauge value was read (19 December 2026).** Reading the state file's columns (no member compared
+with anything yet) and the code: a member's day is the model day of `features.daily_rain_features`, the hours stamped
+00:00 to 23:00 UTC, so the 24 hours ending 23:00 UTC. The gauge's day is aligned to that, not to the UK day written
+above. UK days (00:00 to 00:00 local) are reported beside it, not deciding. The log holds leads 0 to 4, one row per
+overflow; rows are reduced to one per square, issue day and lead, taking the first build of the issue day with
+members. Overflow positions come from `overflows.parquet` (1,425 of the 1,548 overflows with members have one).
+Target days end at 15 December as stated; the log's later days are not read.
