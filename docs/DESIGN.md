@@ -8699,3 +8699,44 @@ The full list within reach stays under the answer, as before.
 **New freshness labels.** Keep the observation clock in UK time and put the elapsed time beside it using the same minute refresh as water temperature. After 24 hours show the last reading’s date and time in place of the value. With an invalid, missing or future timestamp say the reading time is unavailable. Remove the measured change on the first minute check after its six-hour limit, even if an edit keeps the page open.
 
 **Live template parity.** The main site uses the redesign in `site/preview/`. Its Conditions row follows the same timing and same-river rules as classic. Keep absolute UK times in pre-rendered pages and add elapsed time only in the browser. Refresh just this row each minute and on returning to the page.
+
+## Rain day by day on a place's page (19 December 2026)
+
+Workstream 2 of the December brief: past and forecast rain on a place's own page. Code: `src/dipcast/rain_timeline.py`
+(build), `src/dipcast/site/preview/rain.js` (tile and sheet), `rainDaysTile` in `preview/app.js`.
+
+- **A tile, "Rain day by day"** (**new**), after the river's places and before The record here. It leads with a figure,
+  as every tile does (**already decided**: "Every tile leads with a figure", 9 December): "Rain here, last 7 days",
+  "14 mm", then one column a day for the 7 days before today, today and the 4 days after it, then one sentence:
+  "Estimated by a weather model, not measured. Forecast: 8 mm from now to Wednesday, most on Monday."
+- **Beside the Conditions tile's rain, not in place of it** (**already decided**: "The rain's window said one way", 12
+  December). The Conditions figure stays the 2 days to midday, the window the forecast uses, and the sheet says the two
+  windows differ. One tile, one figure ("Rain at the nearest gauge on an English beach's page", 14 December).
+- **Estimated, never measured** (**new**). Every figure is Open-Meteo's: the past hours are the weather model's own
+  record of the rain, not a gauge. The face says "Estimated by a weather model, not measured" and the sheet says
+  neither part is a rain gauge's reading. The EA gauges stay their own tile on beach pages.
+- **Past dark, forecast lighter, a line between** (**new**). The past is the rain's dark blue (#1f5a85), the forecast a
+  lighter blue (#6a98bd, 3:1 on the card), and a line in ink marks the hour the rain was fetched, inside today's
+  column. A caption under the face's columns says "Estimated | Forecast" at that line. **Not hatching**: hatching is
+  already the mark for missing data (`--gap`, the Lab's look), so a hatched forecast would read as a gap. The scale is
+  at least 10 mm, so a damp week does not fill the box as a wet one would.
+- **A gap is no figure** (**already decided**, the beach gauges' rule): a day needs 90% of its hours, and a part with
+  fewer is "no estimate" or "no forecast", drawn as an empty column with a dashed foot, never 0.
+- **The catchment, where the build already has one** (**new**). The 44 river-level-ahead gauges list their places and
+  catchment squares. Where a place reads one, the sheet adds the same days as the mean over those squares, the rain the
+  river level forecast reads, with how many squares had a figure. No other catchment mean exists in the build, so no
+  other place gets one.
+- **No "wetter than usual" sentence** (**new**, by absence). The only norm in the data is `rain_usual.py`'s, for the 2
+  days to midday, at river places with no overflow upstream, and its places are decided ("A rain word where no
+  overflow is upstream", 25 November: not in other tiles). There is no norm for 7 days, so nothing is said.
+- **No band from the ensemble** (**new**, by absence). The three Met Office ensemble members are fetched for the
+  overflows' squares, not the place's own, so a range at the place would need new requests.
+- **Credit** in the sheet: Open-Meteo, CC BY 4.0, and the Met Office's Crown copyright, CC BY-SA 4.0, as Terms gives
+  them, with a link to Sources and licences (**already decided**: credits in the sheet and in Terms, 11 December).
+- **Requests:** none. `rain_timeline.attach` reads the forecast cache the build has just filled (`forecast_<cell>`
+  files) and skips a file over 24 hours old. The days go in `data/spot/<id>.json` (`DETAIL_FIELDS`), about 300 bytes
+  a place, so `spots-lite.json` does not grow.
+
+**Checked:** River Thames, Port Meadow, with this afternoon's live files and a fresh Open-Meteo answer for its square
+and the Farmoor catchment's 8 squares, at 375 px and 1,440 px, the tile and its sheet. **Not checked:** a full build,
+which runs on merge.

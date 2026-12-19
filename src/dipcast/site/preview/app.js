@@ -1804,6 +1804,10 @@ function amenitiesHtml(s) {
     <p class="meta">A mapped toilet may be closed in winter, or gone, and a car park may charge or close: check before you rely on one. A straight line is not a route.</p>
     <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
 }
+// Rain day by day (preview/rain.js; docs/DESIGN.md, "Rain day by day on a place's page", 19 December 2026): the last
+// 7 days, estimated, and the forecast days, from the place's own file. A listed place only; none until its file comes.
+const rainDaysTile = s => { const got = details.get(s.id), t = got && got.detail ? got.detail.rain_timeline : null;
+  return s.unlisted || !t || !window.RainDays ? '' : foldSec(RainDays.html(t), 'raindays', RainDays.said(t)); };
 // After a swim (docs/DESIGN.md, "Pubs, ice cream, baths, parks and nature near a place", 17 December 2026): pubs, ice
 // cream and baths or saunas within 1 km, from OpenStreetMap (amenities.pub, .icecream, .bath; scripts/make_amenities.py).
 // Only named places, up to three of each, nearest first. As mapped, not checked: a gap is no tile, never "none here".
@@ -1984,6 +1988,7 @@ function placeHtml() {
       ${condsHtml(s, day)}
     </div>
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
+    ${rainDaysTile(s)}
     ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s))}
     ${labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : ''}
     ${s.unlisted ? '' : foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))}
