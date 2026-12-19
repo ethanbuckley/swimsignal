@@ -1,9 +1,15 @@
-"""Build the proposed SwimSignal swimmer mark (December 2026) as plain SVG files.
+"""Build the SwimSignal swimmer mark (approved by Ethan, 19 December 2026) as plain SVG files,
+and with --site the site's icons and share card from them.
 
 The mark is drawn by hand as three shapes (arm, wave, head). The wordmark is Figtree
 (SIL Open Font License 1.1) at weight 750, turned into outlines so the files need no font.
-Run from the repository root:  python3 assets/brand/proposed-2026-12/build.py
+Run from the repository root:  python3 assets/brand/swimmer-2026-12/build.py [--site]
+--site needs Google Chrome (headless) and Pillow; it writes src/dipcast/site/icons/icon.svg,
+icon-192.png, icon-512.png, apple-touch-icon.png and og.png, and this folder's png/ renders.
 """
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -15,7 +21,7 @@ OUT = Path(__file__).resolve().parent
 ROOT = OUT.parents[2]
 FONT = ROOT / "src/dipcast/pages/fonts/Figtree-latin.woff2"
 
-TEAL = "#036b61"    # sampled from the supplied design
+TEAL = "#0f5a61"    # brand teal, DESIGN.md "Colour" (Ethan, 19 Dec 2026)
 ORANGE = "#fe782e"  # sampled from the supplied design
 INK = "#00171a"     # the wordmark's near-black teal, sampled
 WHITE = "#ffffff"
@@ -126,6 +132,76 @@ def main():
     for name, text in files.items():
         (OUT / name).write_text(text)
         print(name, len(text.encode()), "bytes")
+    # The browser tab icon (icons/icon.svg): full bleed like the app icon, but the mark fills
+    # 86% of the width so it still reads at 16 and 32 px. Home-screen icons keep the
+    # maskable-safe app icon above.
+    ts = 440 / MARK_W
+    tab = svg(512, 512, f'<rect width="512" height="512" fill="{TEAL}"/>'
+              + mark(WHITE, ORANGE, 256 - MARK_W * ts / 2, 256 - MARK_H * ts / 2 + 8, ts), "SwimSignal")
+    (OUT / "swimsignal-tab-icon.svg").write_text(tab)
+    if "--site" in sys.argv:
+        site(tab)
+
+
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+ICONS = ROOT / "src/dipcast/site/icons"
+
+
+def shoot(html: str, w: int, h: int, out: Path, transparent=False):
+    with tempfile.TemporaryDirectory() as t:
+        page = Path(t) / "p.html"
+        page.write_text(html)
+        args = [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                f"--window-size={w},{h}", f"--screenshot={out}", page.as_uri()]
+        if transparent:
+            args.insert(4, "--default-background-color=00000000")
+        subprocess.run(args, check=True, capture_output=True)
+
+
+def img(src: Path, w: int, h: int) -> str:
+    return (f'<html><body style="margin:0"><img src="{src.as_uri()}" width="{w}" height="{h}" '
+            f'style="display:block"></body></html>')
+
+
+def site(icon_svg: str):
+    from PIL import Image
+
+    (ICONS / "icon.svg").write_text(icon_svg)
+    # Home-screen and manifest icons: RGB with no alpha (iOS paints transparency black).
+    for name, n in (("icon-512.png", 512), ("icon-192.png", 192), ("apple-touch-icon.png", 180)):
+        out = ICONS / name
+        shoot(img(OUT / "swimsignal-app-icon.svg", n, n), n, n, out)
+        Image.open(out).convert("RGB").save(out, optimize=True)
+    # The link-preview card, 1200 x 630: the paper, the rounded icon, the name in teal and the
+    # two lines in ink and muted grey, in Figtree, the site's typeface since 8 December.
+    font = (ROOT / "src/dipcast/pages/fonts/Figtree-latin.woff2").as_uri()
+    card = f'''<html><head><style>@font-face{{font-family:F;src:url({font}) format("woff2");font-weight:300 900}}
+body{{margin:0;width:1200px;height:630px;background:#f6f4ee;font-family:F;display:flex;align-items:center;gap:64px;padding:0 80px 0 90px;box-sizing:border-box}}
+h1{{margin:0;font-size:104px;line-height:1;font-weight:800;color:#0f5a61;letter-spacing:-1px}}
+p{{margin:0}}.t{{font-size:44px;font-weight:700;color:#1b2328;margin-top:34px}}
+.s{{font-size:31px;color:#5a6166;margin-top:20px;line-height:1.3;max-width:620px}}</style></head>
+<body><img src="{(OUT / "swimsignal-app-icon-rounded.svg").as_uri()}" width="300" height="300">
+<div><h1>SwimSignal</h1><p class="t">Check the water before you go</p>
+<p class="s">Five-day pollution risk forecasts for river and lake swim spots in England</p></div></body></html>'''
+    out = ICONS / "og.png"
+    shoot(card, 1200, 630, out)
+    Image.open(out).convert("RGB").save(out, optimize=True)
+    # This folder's renders.
+    png = OUT / "png"
+    png.mkdir(exist_ok=True)
+    for name, w, h in (("swimsignal-mark", 640, 330), ("swimsignal-mark-mono-ink", 640, 330),
+                       ("favicon-32", 32, 32), ("favicon-16", 16, 16)):
+        shoot(img(OUT / f"{name}.svg", w, h), w, h, png / f"{name}.png", transparent=True)
+    for name in ("swimsignal-lockup", "swimsignal-lockup-reversed", "swimsignal-lockup-mono-ink"):
+        shoot(img(OUT / f"{name}.svg", 1200, 255), 1200, 255, png / f"{name}.png", transparent=True)
+    for name, n in (("swimsignal-app-icon-512", 512), ("swimsignal-app-icon-192", 192),
+                    ("swimsignal-apple-touch-icon-180", 180)):
+        shoot(img(OUT / "swimsignal-app-icon.svg", n, n), n, n, png / f"{name}.png")
+    shoot((OUT / "preview.html").read_text().replace('src="', f'src="{OUT.as_uri()}/').replace(
+        "url(../../../", f"url({ROOT.as_uri()}/"), 1440, 1700, png / "preview-1440.png")
+    shoot((OUT / "preview.html").read_text().replace('src="', f'src="{OUT.as_uri()}/').replace(
+        "url(../../../", f"url({ROOT.as_uri()}/"), 375, 3000, png / "preview-375.png")
+    print("site icons, og.png and png/ renders written")
 
 
 if __name__ == "__main__":
