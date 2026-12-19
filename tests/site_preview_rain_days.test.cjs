@@ -38,7 +38,7 @@ const words = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 test('the tile leads with the last 7 days, estimated, then the forecast in one sentence', () => {
   const f = face(place(spot(), {rain_timeline: TL()}));
-  assert.equal(words(f), 'Rain here, last 7 days 18 mm Estimated Forecast Estimated by a weather model, not measured. Forecast: 13 mm from now to Wednesday, most on Sunday.');
+  assert.equal(words(f), 'Rain here, last 7 days 18 mm S S M T W T F S S M T W Estimated Forecast Estimated by a weather model, not measured. Forecast: 13 mm from now to Wednesday, most on Sunday.');
 });
 
 test('the columns: past dark, forecast lighter, today both, and the fetch as a line in today', () => {
@@ -56,7 +56,7 @@ test('the sheet: each day with its total, a key, what the figures are, the fetch
   const s = sheet(place(spot(), {rain_timeline: TL()}));
   assert.match(words(s), /The line marks when the rain was fetched, 10:30 on Sat 19 Dec\./);
   assert.match(words(s), /^.*? 4 Sat 12 0 Sun 13 0\.4 Mon 14 /);   // each day's total over its day
-  assert.match(words(s), /Neither part is a rain gauge's reading/);
+  assert.match(words(s), /The columns are not a rain gauge's reading/);
   assert.match(words(s), /the 2 days to midday, the one the forecast uses/);
   assert.match(s, /Weather data by <a href="https:\/\/open-meteo\.com\/">Open-Meteo\.com<\/a>/);
   assert.match(s, /Met Office data © Crown copyright/);
@@ -66,7 +66,7 @@ test('the sheet: each day with its total, a key, what the figures are, the fetch
 test('a gap is said as no figure, never added up as no rain', () => {
   const tl = TL(); tl.days[3] = {date: '2026-12-15', fallen: null}; tl.days[9] = {date: '2026-12-21', ahead: null};
   const h = place(spot(), {rain_timeline: tl});
-  assert.equal(words(face(h)), 'Rain here, last 7 days No figure Estimated Forecast A day in the last week has no figure. No forecast total: part of the forecast is missing.');
+  assert.equal(words(face(h)), 'Rain here, last 7 days No figure S S M T W T F S S M T W Estimated Forecast A day in the last week has no figure. No forecast total: part of the forecast is missing.');
   assert.match(face(h), /rd-col past none/);
   assert.match(face(h), /Tuesday 15: no estimate; .*Monday 21: no forecast;/);
 });
@@ -82,5 +82,46 @@ test('the catchment line, where the build gives one', () => {
 test('no tile without the days, and none on a dry week said as dry', () => {
   assert.equal(face(place(spot(), {})), null);
   const dry = TL(); dry.days = dry.days.map(d => ({date: d.date, ...('fallen' in d ? {fallen: 0} : {}), ...('ahead' in d ? {ahead: 0} : {})}));
-  assert.equal(words(face(place(spot(), {rain_timeline: dry}))), 'Rain here, last 7 days 0 mm Estimated Forecast Estimated by a weather model, not measured. Forecast: under 1 mm from now to Wednesday.');
+  assert.equal(words(face(place(spot(), {rain_timeline: dry}))), 'Rain here, last 7 days 0 mm S S M T W T F S S M T W Estimated Forecast Estimated by a weather model, not measured. Forecast: under 1 mm from now to Wednesday.');
+});
+
+test('the face names each column by its day, today marked; the face itself stays one tap target', () => {
+  const f = face(place(spot(), {rain_timeline: TL()}));
+  assert.equal((f.match(/class="rd-l( on)?" aria-hidden="true">/g) || []).length, 12);
+  assert.match(f, /<span class="rd-l on" aria-hidden="true">S<\/span>/);   // Saturday 19, today
+  assert.equal((f.match(/class="rd-l on"/g) || []).length, 1);
+  assert.doesNotMatch(f, /<button/);   // a tap on the face opens the sheet, as on every tile
+});
+
+test('in the sheet each column is a button that gives its day in words; a gap is no figure, never 0', () => {
+  const tl = TL(); tl.days[3] = {date: '2026-12-15', fallen: null};
+  const s = sheet(place(spot(), {rain_timeline: tl}));
+  assert.equal((s.match(/<button class="rd-col[^"]*" type="button"/g) || []).length, 12);
+  assert.match(s, /role="group" aria-label="Rain each day: pick a day for its figures"/);
+  assert.match(s, /data-rd="Saturday 12 December: 4\.2 mm, estimated\."/);
+  assert.match(s, /data-rd="Tuesday 15 December: no figure, estimated\."/);
+  assert.match(s, /data-rd="Saturday 19 December: 1\.2 mm estimated to 10:30, then 3\.4 mm forecast\."/);
+  assert.match(s, /data-rd="Tuesday 22 December: 0 mm, forecast\."/);
+  assert.match(s, /<p class="rd-read" aria-live="polite">Tap a day for its figures\.<\/p>/);
+});
+
+const M = (extra = {}) => ({gauge: 'Ilkley', ref: 'g1', km: 3.2, away: '2 miles west', state: 'ok', latest: '2026-12-19T10:45:00+00:00',
+  from: '2026-12-15T11:00:00+00:00', mm_24h: 5.6, days: [{date: '2026-12-18', mm: 5.1}, {date: '2026-12-19', mm: 1.4, to: '2026-12-19T10:45:00+00:00'}], ...extra});
+
+test('the measured gauge is its own block under the estimate, never in the columns', () => {
+  const s = sheet(place(spot(), {rain_timeline: TL({measured: M()})}));
+  assert.match(words(s), /Measured at the Ilkley gauge, 2 miles west 5\.6 mm in the 24 hours to 10:45 on Sat 19 Dec\. Fri 18: 5\.1 mm · Sat 19 to 10:45: 1\.4 mm/);
+  assert.match(words(s), /It is not part of the columns above\. Environment Agency rainfall data/);
+  assert.match(s, /Open Government Licence v3\.0/);
+  // The columns are the estimate's alone: the same 12, the same totals as without the gauge.
+  const cols = h => h.match(/<div class="rd-strip rd-big"[\s\S]*?<\/div>/)[0];
+  assert.equal(cols(s), cols(sheet(place(spot(), {rain_timeline: TL()}))));
+  assert.match(face(place(spot(), {rain_timeline: TL({measured: M()})})), /Estimated by a weather model, not measured/);
+});
+
+test('a gauge with gaps gives no total, and a stale one says when it last read, never 0', () => {
+  assert.match(words(sheet(place(spot(), {rain_timeline: TL({measured: M({mm_24h: null, days: []})})}))),
+    /Readings missing in the 24 hours to 10:45 on Sat 19 Dec, so no total\./);
+  const st = words(sheet(place(spot(), {rain_timeline: TL({measured: {gauge: null, away: 'under a mile north', state: 'no recent reading', latest: '2026-12-19T03:00:00+00:00'}})})));
+  assert.match(st, /Measured at an Environment Agency gauge, under a mile north No reading since 03:00 on Sat 19 Dec\. That is not a reading of no rain\./);
 });

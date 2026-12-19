@@ -33,11 +33,21 @@ function parts(t) {
   return { days, past7: p7, nPast: past7.length, ahead: sum('ahead'), last: ahead.length ? ahead[ahead.length - 1].date : null, wettest };
 }
 
+// One day's figures in words, for the sheet's inspection: to one place, with what each part is. A part with no figure
+// is "no figure", never 0. Today's estimate runs to the hour the rain was fetched.
+const one = v => !isNum(v) ? 'no figure' : `${v === 0 ? '0' : v < 0.1 ? 'under 0.1' : v.toFixed(1)} mm`;
+const hhmm = iso => { const t = new Date(iso); return Number.isFinite(t.getTime()) ? t.toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : ''; };
+function dayRead(d, t) {
+  const day = `${wdLong(d.date)} ${dom(d.date)} ${noon(d.date).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })}`;
+  if ('fallen' in d && 'ahead' in d) return `${day}: ${one(d.fallen)} estimated to ${hhmm(t.fetched_at)}, then ${one(d.ahead)} forecast.`;
+  return 'fallen' in d ? `${day}: ${one(d.fallen)}, estimated.` : `${day}: ${one(d.ahead)}, forecast.`;
+}
+
 // The columns: each day one column, its past part dark, its forecast part lighter on top; the fetch line sits in the
 // column the fetch fell in, at the share of that day it had reached. The scale is at least 10 mm, so a damp week
 // does not fill the box as a wet one would.
 function strip(t, opts) {
-  const o = { labels: false, values: false, cap: false, cls: '', ...opts };
+  const o = { labels: false, letters: false, values: false, cap: false, inspect: false, cls: '', ...opts };
   const days = (t && t.days) || []; if (!days.length) return '';
   const tot = d => (isNum(d.fallen) ? d.fallen : 0) + (isNum(d.ahead) ? d.ahead : 0);
   const top = Math.max(10, ...days.map(tot));
@@ -48,15 +58,21 @@ function strip(t, opts) {
   const col = (d, i) => { const none = ('fallen' in d && !isNum(d.fallen)) || ('ahead' in d && !isNum(d.ahead));
     const h = v => `${Math.max(isNum(v) && v > 0 ? 2 : 0, Math.round(100 * (isNum(v) ? v : 0) / top))}%`;
     const kind = 'ahead' in d && !('fallen' in d) ? ' ahead' : 'fallen' in d && !('ahead' in d) ? ' past' : ' today';
-    return `<span class="rd-col${kind}${none ? ' none' : ''}">`
+    // In the sheet a column is a button (inspect): a tap or Enter gives its day's figures under the columns.
+    const tag = o.inspect ? 'button' : 'span', today = 'fallen' in d && 'ahead' in d;
+    const attrs = o.inspect ? ` type="button" data-rd="${esc(dayRead(d, t))}" aria-pressed="false" aria-label="${esc(dayRead(d, t))}"` : '';
+    return `<${tag} class="rd-col${kind}${none ? ' none' : ''}"${attrs}>`
       + (o.values ? `<b class="rd-v">${none ? '–' : mm(tot(d))}</b>` : '')
       + `<span class="rd-bar">${'ahead' in d ? `<i class="rd-ahead" style="height:${h(d.ahead)}"></i>` : ''}${'fallen' in d ? `<i class="rd-fallen" style="height:${h(d.fallen)}"></i>` : ''}`
       + (i === split ? `<i class="rd-now" style="left:${Math.round(share * 100)}%"></i>` : '') + '</span>'
-      + (o.labels ? `<span class="rd-d">${esc(wd(d.date))}<span>${dom(d.date)}</span></span>` : '') + '</span>'; };
+      + (o.labels ? `<span class="rd-d" aria-hidden="true">${esc(wd(d.date))}<span>${dom(d.date)}</span></span>` : '')
+      + (o.letters ? `<span class="rd-l${today ? ' on' : ''}" aria-hidden="true">${esc(wd(d.date).slice(0, 1))}</span>` : '') + `</${tag}>`; };
   const said = days.map(d => `${wdLong(d.date)} ${dom(d.date)}: ${'fallen' in d ? (isNum(d.fallen) ? `${mm(d.fallen)} mm estimated` : 'no estimate') : ''}${'fallen' in d && 'ahead' in d ? ', then ' : ''}${'ahead' in d ? (isNum(d.ahead) ? `${mm(d.ahead)} mm forecast` : 'no forecast') : ''}`).join('; ');
   // Under the face's columns, which side of the line is which: the line's place across the strip, gaps included.
   const cut = split < 0 ? null : Math.round(100 * (split + share) / days.length);
   const cap = o.cap && cut !== null ? `<span class="rd-cap" aria-hidden="true"><span style="width:${cut}%">Estimated</span><span>Forecast</span></span>` : '';
+  if (o.inspect) return `<div class="rd-inspect"><div class="rd-strip${o.cls ? ' ' + o.cls : ''}" role="group" aria-label="Rain each day: pick a day for its figures">${days.map(col).join('')}</div>`
+    + `<p class="rd-read" aria-live="polite">Tap a day for its figures.</p></div>`;
   return `<span class="rd-strip${o.cls ? ' ' + o.cls : ''}" role="img" aria-label="${esc(`Rain each day. ${said}.`)}">${days.map(col).join('')}</span>${cap}`;
 }
 
@@ -67,8 +83,22 @@ function said(t) {
   const next = P.ahead === null ? 'No forecast total: part of the forecast is missing.'
     : P.ahead < 1 ? `Forecast: under 1 mm from now to ${wdLong(P.last)}.`
       : `Forecast: ${mm(P.ahead)} mm from now to ${wdLong(P.last)}${P.wettest && P.wettest.ahead >= 1 ? `, most on ${P.wettest.date === (P.days.find(d => 'fallen' in d && 'ahead' in d) || {}).date ? 'the rest of today' : wdLong(P.wettest.date)}` : ''}.`;
-  return `<span class="fig-k">Rain here, last ${P.nPast} days</span>${fig}${strip(t, { cap: true })}`
+  return `<span class="fig-k">Rain here, last ${P.nPast} days</span>${fig}${strip(t, { cap: true, letters: true })}`
     + `<span class="say">${isNum(P.past7) ? 'Estimated by a weather model, not measured. ' : 'A day in the last week has no figure. '}${esc(next)}</span>`;
+}
+
+// Rain measured at the EA gauge nearest the place (place_gauges.py): its own lines under the estimated columns and
+// never in them. Only the hours the build's gauge cache held; a day is listed only when its readings cover it.
+const OGL = 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/';
+function measuredHtml(m) {
+  if (!m) return '';
+  const g = m.gauge ? `the ${esc(m.gauge)} gauge` : 'an Environment Agency gauge';
+  const head = `<h3 class="rd-mh">Measured at ${g}, ${esc(m.away || '')}</h3>`;
+  const note = `<p class="meta">A rain gauge's reading at one point${m.away ? `, ${esc(m.away)} of this place` : ''}: a shower can miss the gauge or the water. It is not part of the columns above. Environment Agency rainfall data from the real-time data API (Beta), <a href="${OGL}">Open Government Licence v3.0</a>.</p>`;
+  if (m.state !== 'ok') return `<div class="rd-m">${head}<p class="sec-lede">No reading since ${esc(atSaid(m.latest))}. That is not a reading of no rain.</p>${note}</div>`;
+  const by = (m.days || []).map(d => `${wd(d.date)} ${dom(d.date)}${d.to ? ` to ${esc(hhmm(d.to))}` : ''}: ${esc(one(d.mm))}`);
+  return `<div class="rd-m">${head}<p class="sec-lede">${isNum(m.mm_24h) ? `${esc(one(m.mm_24h))} in the 24 hours to ${esc(atSaid(m.latest))}.` : `Readings missing in the 24 hours to ${esc(atSaid(m.latest))}, so no total.`}</p>`
+    + (by.length ? `<p class="rd-mdays">${by.join(' · ')}</p>` : '') + note + '</div>';
 }
 
 // The section: the columns with their days and totals, the catchment's where there is one, what the figures are and
@@ -79,12 +109,23 @@ function html(t) {
   const cLine = c && C ? `<p class="sec-lede">Across the catchment above the ${esc(c.gauge)} gauge${c.river ? ` on the ${esc(c.river)}` : ''}: ${isNum(C.past7) ? `${mm(C.past7)} mm in the last ${C.nPast} days` : 'no figure for the last week'}, and ${C.ahead === null ? 'no forecast total' : `${mm(C.ahead)} mm forecast to ${wdLong(C.last)}`}. The mean of ${c.used === c.squares ? `its ${c.squares}` : `${c.used} of its ${c.squares}`} forecast squares, the rain the river level forecast reads.</p>${strip(c, { cls: 'rd-small' })}` : '';
   return `<section class="raindays" id="raindays" aria-labelledby="raindays-h"><h2 id="raindays-h">Rain day by day</h2>
     <p class="sec-lede">Rain at this place each day: the last ${P.nPast} days as a weather model estimates it fell, then the forecast. Dark blue is estimated past rain, lighter blue is forecast. The line marks when the rain was fetched${atSaid(t.fetched_at) ? `, ${esc(atSaid(t.fetched_at))}` : ''}.</p>
-    ${strip(t, { labels: true, values: true, cls: 'rd-big' })}
+    ${strip(t, { labels: true, values: true, inspect: true, cls: 'rd-big' })}
     <p class="rd-key" aria-hidden="true"><span><i class="rd-fallen"></i>Estimated, fell</span><span><i class="rd-ahead"></i>Forecast</span></p>
     ${cLine}
-    <p class="meta">Neither part is a rain gauge's reading. Both are model figures for a square about 7 by 11 km, so a shower can miss the water or fall only on it. The Conditions tile's rain is a different window: the 2 days to midday, the one the forecast uses.</p>
-    <p class="meta">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Met Office data © Crown copyright, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <a href="terms.html#data">Sources and licences</a></p></section>`;
+    <p class="meta">The columns are not a rain gauge's reading: both parts are model figures for a square about 7 by 11 km, so a shower can miss the water or fall only on it. The Conditions tile's rain is a different window: the 2 days to midday, the one the forecast uses.</p>
+    <p class="meta">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Met Office data © Crown copyright, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <a href="terms.html#data">Sources and licences</a></p>
+    ${measuredHtml(t.measured)}
+    </section>`;
 }
 
-window.RainDays = { said, html, parts };
+// A column picked in the sheet: its words under the columns, and it alone marked as picked. One listener for every
+// page draw, on the document, so a redrawn sheet needs nothing new.
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+  const b = e.target && e.target.closest ? e.target.closest('button[data-rd]') : null; if (!b) return;
+  const box = b.closest('.rd-inspect'), out = box && box.querySelector('.rd-read'); if (!out) return;
+  for (const x of box.querySelectorAll('button[data-rd]')) x.setAttribute('aria-pressed', String(x === b));
+  out.textContent = b.dataset.rd;
+});
+
+window.RainDays = { said, html, parts, dayRead };
 })();

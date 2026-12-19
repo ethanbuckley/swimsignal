@@ -8737,6 +8737,21 @@ Workstream 2 of the December brief: past and forecast rain on a place's own page
   files) and skips a file over 24 hours old. The days go in `data/spot/<id>.json` (`DETAIL_FIELDS`), about 300 bytes
   a place, so `spots-lite.json` does not grow.
 
+- **Day letters under the face's columns** (**new**, Ethan's follow-up, 19 December): a letter a day, today's in ink
+  and underlined, so the columns read without opening the sheet. The face stays one target: a tap anywhere on it opens
+  the sheet, as on every tile.
+- **A tap on a column in the sheet gives its day in words** (**new**): each column is a button (keyboard too) and its
+  figures appear under the columns, "Saturday 19 December: 2.4 mm estimated to 14:39, then 1.3 mm forecast.", to one
+  place; a day with no figure says "no figure". At 375 px a column is 25 by 150 px.
+- **Measured at the nearest gauge, its own block** (**new**): "Measured at the Osney Lock gauge, 2 miles south-east",
+  the 24 hours to the latest reading, then each whole day its readings cover and today to the latest reading. Under
+  the estimate, after its credit, with a rule above it, and never drawn in the columns. The gauge is the nearest EA
+  15-minute gauge within 10 km (`data/processed/place_rain_gauges.v1.json`, `scripts/place_rain_gauges.py`: 112 of
+  122 places, 82 gauges). No request of its own: the beach gauge fetch already reads the whole network's readings and
+  now keeps these measures too (`place_gauges.measures`), so it has only the hours that cache holds (up to 96). Gaps
+  and stale gauges follow the beach tile's rules (**already decided**, 14 December): "Readings missing … so no total",
+  "No reading since 03:00 on Sat 19 Dec. That is not a reading of no rain." Credit: EA real-time data API (Beta), OGL.
+
 **Checked:** River Thames, Port Meadow, with this afternoon's live files and a fresh Open-Meteo answer for its square
 and the Farmoor catchment's 8 squares, at 375 px and 1,440 px, the tile and its sheet. **Not checked:** a full build,
 which runs on merge.
