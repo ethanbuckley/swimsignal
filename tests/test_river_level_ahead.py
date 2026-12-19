@@ -128,6 +128,7 @@ def test_shadow_logs_once_a_day_after_six_and_a_letter_shows_days_1_to_3(tmp_pat
     assert [x["lead"] for x in a] == [1, 2, 3] and [x["day"] for x in a] == ["2026-12-02", "2026-12-03", "2026-12-04"]
     assert results[0]["river_state"]["ahead_wording"] == "b"
     assert all(x["band"] in rla.BAND_NAMES and x["change"] in ("higher", "lower", "same") for x in a)
+    assert {x["issued_at"] for x in a} == {"2026-12-01T06:10:00Z"}   # the page says when the forecast was made
 
 
 def test_each_skipped_gauge_is_counted_by_its_reason(tmp_path, monkeypatch):

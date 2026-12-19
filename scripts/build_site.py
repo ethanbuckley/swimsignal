@@ -7022,6 +7022,16 @@ def build(refresh: bool = True) -> dict:
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
     # SEPA's levels at the Scotland trial's spots, before the flow words read them: one request a build, network only.
     sepa_levels = attach_sepa_levels(results) if refresh else None
+    # The last week of each spot gauge's level, for the chart on a place's page (level_history; docs/DESIGN.md, "River level
+    # over the last week on a place's page"). Readings since the newest kept: one EA request a gauge, one for SEPA's.
+    # Before the flow words: a spot whose kept readings run past its latest reading takes the newest one
+    # (level_history.newest_reading), so the River level row, the flow word and the chart's last point agree.
+    from dipcast import level_history
+    try:
+        level_hist = level_history.update(results, config.state_write(level_history.STORE_NAME), SITE / "data" / "levels",
+                                          sepa_picks=config.CACHE / "sepa_level_stations.json") if refresh else {"no refresh": True}
+    except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
+        level_hist = {"error": str(e)}
     n_flows = attach_flow_state(results, any_alerts=any_floods) if refresh else {}   # river high or rising, flood alerts: not part of the level
     thames = attach_thames_stream(results) if refresh else None   # the EA's Thames stream boards, one request: not part of the level
     rise_history = attach_rise_history(results)   # past quick rises at the tile's gauge, from a file: history, never a level
@@ -7059,6 +7069,7 @@ def build(refresh: bool = True) -> dict:
     health["lab_links"] = n_lab_links
     health["river_rise_history"] = rise_history
     health["river_level_ahead"] = {**rla_log, "spots_shown": rla_shown}
+    health["river_level_history"] = level_hist
     health["river_twin_log"] = twin_log
     health["typical_readings"] = n_typical
     health["after_rain_samples"] = n_after_rain
