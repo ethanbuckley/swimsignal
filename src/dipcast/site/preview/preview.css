@@ -1131,6 +1131,30 @@ button.sec-h:focus-visible { outline: 0; } button.sec-h:focus-visible::before { 
 .mini-months i.on { background: var(--ink); }
 .mini-months b { font-style: normal; position: absolute; top: 100%; left: 0; right: 0; padding-top: 3px; font-size: var(--fs-tiny); font-weight: 600; line-height: 1; color: var(--muted); text-align: center; }
 .mini-months i.on b { color: var(--ink); }
+/* Rain day by day (rain.js; 19 December 2026): a column a day. Past rain, a model's estimate, solid in the rain's blue;
+   the forecast a lighter blue (3:1 on the card), with no hatching, since hatching is the site's mark for missing data; the hour
+   the rain was fetched a line in ink. A day with no figure keeps its place, empty, with a dash. */
+.raindays, .sec-said { --rain: #1f5a85; --rain-ahead: #6a98bd; }
+.rd-strip { display: flex; align-items: stretch; gap: 3px; height: 44px; margin: 8px 0 4px; }
+.rd-col { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.rd-bar { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; border-bottom: 1px solid var(--line); }
+.rd-bar i { display: block; width: 100%; }
+.rd-fallen { background: var(--rain); }
+.rd-ahead { background: var(--rain-ahead); }
+.rd-col .rd-bar > i:first-child { border-radius: 2px 2px 0 0; }
+.rd-bar .rd-now { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
+.rd-col.none .rd-bar { border-bottom-style: dashed; }
+.rd-big { height: 150px; margin: 14px 0 6px; gap: 4px; }
+.rd-small { height: 40px; margin: 6px 0 12px; }
+.rd-v { font-size: var(--fs-tiny); font-weight: 600; line-height: 1; padding-bottom: 4px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rd-col.ahead .rd-v { color: var(--muted); }
+.rd-d { display: grid; padding-top: 4px; font-size: var(--fs-tiny); line-height: 1.2; text-align: center; color: var(--muted); }
+.rd-d span { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.rd-cap { display: flex; margin: 2px 0 2px; font-size: var(--fs-tiny); line-height: 1.2; color: var(--muted); }
+.rd-cap > span:first-child { flex: none; border-right: 2px solid var(--ink); padding-right: 6px; text-align: right; box-sizing: border-box; }
+.rd-cap > span + span { padding-left: 6px; }
+.rd-key { display: flex; gap: 16px; margin: 6px 0 12px; font-size: var(--fs-meta); color: var(--muted); }
+.rd-key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; }
 /* A bathing water's grade on the four, and the share of reviews that would swim here again: in ink, not a level's colour. */
 .meter.rate .seg { flex: 1; } .meter .seg.on:not([class*="lv-"]) { background: var(--ink); }
 .meter-key.rate span { flex: 1; }

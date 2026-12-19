@@ -3345,7 +3345,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "host.js", "model.js", "alerts.js", "map.js", "app.js")
+PREVIEW_FILES = ("index.html", "preview.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "rain.js", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # The redesign as the site (docs/DESIGN.md, "The switch"): with DIPCAST_REDESIGN=1 the build writes the redesign's
 # pages at the site's own addresses (/, spot/<id>/, plan/, saved/) and the app they replace at classic/. Unset, or
@@ -4853,7 +4853,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "outdoors")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "outdoors", "rain_timeline")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -7037,6 +7037,11 @@ def build(refresh: bool = True) -> dict:
     rise_history = attach_rise_history(results)   # past quick rises at the tile's gauge, from a file: history, never a level
     n_weather = attach_weather(results) if refresh else 0
     n_shore = attach_lake_shore(results)   # lake outlines from a file: which shore a day's wind falls on, no request
+    # Rain day by day for the Rain tile (rain_timeline.py): the last 7 days, estimated, and the forecast days, from the
+    # forecast cache this build already filled; the catchment's mean where the place reads a river-level-ahead gauge.
+    from dipcast import rain_timeline
+    n_rain_days = rain_timeline.attach(results, pd.Timestamp.now(tz="Europe/London"))
+    log.info("rain day by day: %d places", n_rain_days)
     generated = pd.Timestamp.now(tz="Europe/London")
     # RIVER-LEVEL-AHEAD (docs/RIVER-LEVEL-AHEAD-2026-12.md): the frozen river level forecast at the 44 scored gauges, off
     # unless DIPCAST_RIVER_LEVEL_AHEAD_SHADOW=1 (a log in the state database) or DIPCAST_RIVER_LEVEL_AHEAD=a, b or c
