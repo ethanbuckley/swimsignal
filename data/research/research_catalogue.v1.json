@@ -2707,6 +2707,10 @@
     {
      "doc": "docs/UPSTREAM-GAUGES-SCOPE-2026-12.md",
      "quote": "Protocol UPSTREAM-1 (written 19 December 2026, before any data is fetched or scored)"
+    },
+    {
+     "doc": "docs/UPSTREAM-1-DEVELOPMENT-2026-12.md",
+     "quote": "Every number below is **development**: seen data from October 2015"
     }
    ],
    "prs": [
