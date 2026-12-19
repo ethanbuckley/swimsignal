@@ -17,7 +17,9 @@ drawn is the one the River level row already uses: the EA's own typical range fo
 is set, 5% and 95% exceedance over its record, but not the years), or for SEPA the 5th to 95th percentile of the
 station's daily means over the five years before the station list was last read (fetch_sepa_levels.usual_range).
 
-Nothing here changes a forecast, a level or a word on the page, and nothing can stop a build.
+Nothing here changes a forecast, and nothing can stop a build. The one change to a page's words: where a kept reading
+is newer than the spot's latest reading, the spot's reading becomes that one (newest_reading), so the River level row
+and the chart's last point always show the same reading from the same build. It runs before the flow words read it.
 """
 
 from __future__ import annotations
@@ -257,8 +259,10 @@ def update(results: list[dict], store_path: Path, out_dir: Path | None, now: dat
             except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
                 counts["failed"] += 1
                 log.info("level history from SEPA: %s", e)
-    # Drop gauges no spot uses any more, and every row past the window.
-    store = {k: merge(rows, [], now) for k, rows in store.items() if k in gauges}
+    # Drop every row past the window, and a gauge once none of its rows is left. A gauge no spot reads this build is
+    # kept until then: a failed latest-levels lookup (19 Dec 2026, the EA's bulk answer cut short) leaves every EA spot
+    # without a gauge for one build, and must not cost the next build a week of readings.
+    store = {k: kept for k, rows in store.items() if (kept := merge(rows, [], now))}
     try:
         write_store(store_path, store)
     except OSError as e:
@@ -278,9 +282,31 @@ def update(results: list[dict], store_path: Path, out_dir: Path | None, now: dat
                 files.pop(k)
                 continue
     counts["files"] = len(files)
+    counts["reading_moved_on"] = 0
     for r in results:
         rs = r.get("river_state")
         k = gauge_key(rs)
         if k in files and not rs.get("stale"):
             rs["history"] = f"levels/{k}.json"
+            counts["reading_moved_on"] += newest_reading(rs, store.get(k, []), now)
     return counts
+
+
+def newest_reading(rs: dict, rows: list, now: datetime) -> bool:
+    """Make the spot's reading the newest one kept, when that is newer than the one the latest lookup gave (the EA's
+    and SEPA's "latest" can trail a gauge's own readings by a step or two, and the history is asked for after it). The
+    page's River level row and the chart's last point then show the same reading. The level, index, label, age and
+    staleness are worked out again by the rule the lookup used (flows.reading_fields); the rest of the row (station,
+    range, rise, links) is kept. Returns whether it moved."""
+    from dipcast.ingest import flows
+    t = _when(rs.get("observed_at"))
+    if not rows or t is None or rows[-1][0] <= t.timestamp():
+        return False
+    at = datetime.fromtimestamp(rows[-1][0], UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    st = flows.RiverState(station=rs.get("station"), river=rs.get("river"), lat=0.0, lon=0.0, level_m=rows[-1][1],
+                          typical_low=rs.get("typical_low_m"), typical_high=rs.get("typical_high_m"), observed_at=at)
+    fresh = flows.reading_fields(st, now)
+    if fresh["stale"]:
+        return False
+    rs.update({f: fresh[f] for f in ("level_m", "index", "label", "observed_at", "age_hours", "stale")})
+    return True

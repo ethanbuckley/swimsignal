@@ -118,6 +118,31 @@ def test_update_writes_one_file_a_gauge_and_names_it(tmp_path):
     assert asked[0][1] == iso(NOW - timedelta(hours=4) + timedelta(minutes=15 * 15, seconds=1))
 
 
+def test_a_build_without_the_gauge_keeps_its_week(tmp_path):
+    # A build whose latest-levels lookup failed has no EA gauge at any spot: the kept readings stay for the next build.
+    store = tmp_path / "gauge_levels.json"
+    lh.write_store(store, {"F1902-level-stage-i-15_min-m": [[(NOW - timedelta(hours=1)).timestamp(), 1.0]],
+                           "gone": [[(NOW - timedelta(days=9)).timestamp(), 1.0]]})
+    lh.update([spot(1, None)], store, None, NOW)
+    assert list(lh.read_store(store)) == ["F1902-level-stage-i-15_min-m"]
+
+
+def test_the_spot_takes_the_newest_kept_reading():
+    # 19 Dec 2026, Ilkley: the latest lookup gave 16:00, 0.976 m; the history asked after it had 16:15, 0.964 m. The row
+    # and the chart's last point must be the same reading, so the row moves on to 16:15 (label worked out again).
+    rs = {"station": "Ilkley", "level_m": 0.976, "observed_at": "2026-12-19T16:00:00Z", "typical_low_m": 0.09,
+          "typical_high_m": 1.8, "index": 0.52, "label": "normal", "age_hours": 0.7, "stale": False, "rise_6h_m": -0.02}
+    now = datetime(2026, 12, 19, 16, 47, tzinfo=UTC)
+    t = datetime(2026, 12, 19, 16, 15, tzinfo=UTC).timestamp()
+    assert lh.newest_reading(rs, [[t - 900, 0.976], [t, 0.964]], now)
+    assert rs["observed_at"] == "2026-12-19T16:15:00Z" and rs["level_m"] == 0.964 and rs["label"] == "normal"
+    assert rs["index"] == round((0.964 - 0.09) / 1.71, 2) and rs["age_hours"] == 0.5 and rs["rise_6h_m"] == -0.02
+    # Same time or older: nothing moves. A kept reading too old to be current never replaces one.
+    assert not lh.newest_reading(rs, [[t, 0.9]], now) and rs["level_m"] == 0.964
+    old = {**rs, "observed_at": "2026-12-17T10:00:00Z"}
+    assert not lh.newest_reading(old, [[now.timestamp() - 30 * 3600, 1.0]], now) and old["level_m"] == 0.964
+
+
 def test_a_failed_request_keeps_what_was_kept(tmp_path):
     rs = {"measure": "F1902-level-stage-i-15_min-m", "level_m": 1.0, "stale": False}
     store = tmp_path / "gauge_levels.json"
