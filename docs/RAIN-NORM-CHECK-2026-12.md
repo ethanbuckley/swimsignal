@@ -42,3 +42,17 @@ All four must hold for a "wetter / drier than usual" line to be proposed. Failin
 - 3 to 6 years per place is a short norm. Passing would show the classes agree; it would not make 3 years "usual". A
   line on the site would need a longer norm (see the costs in the readout).
 - The gauge is up to 10 km from the place and is a point; the square is 0.1°.
+
+## Addendum, before a second check (19 December 2026, after the first readout)
+
+The first readout passed every bar (`RAIN-NORM-CHECK-2026-12-readout.json`). A probe of 9 squares around Oxford,
+26 days, then showed the live tile's source (the forecast API's past days) at 0.82 of the archive's 7-day totals
+(correlation 0.905). A live figure classed against an archive norm would lean towards "drier". So, before any line:
+
+- **Second check:** at the squares of the places the first check scored, the forecast API's last 31 days
+  (`past_days=31`, as the build asks) against the archive for the same days (to 6 days ago). One request each way in
+  batches, about one Open-Meteo call a square each way, so about 120 calls, from this Mac, into a scratch folder.
+- **Bars, fixed now:** pooled ratio of the live 7-day totals to the archive's between 0.90 and 1.10; and the live
+  week's class (against the archive norm of 2023 to 2025, same window rule) equal to the archive week's class in at
+  least 0.80 of square-weeks. Failing either, a line needs its norm built from the live source, or a correction
+  fitted and checked; it does not ship on the archive norm.
