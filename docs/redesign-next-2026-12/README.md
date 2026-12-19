@@ -47,3 +47,7 @@ Plan from Ambleside with Grasmere and Ullswater under advice [375](state-plan-ad
 
 In [compare/](compare/): each image is the first pass (left, as reviewed) beside this pass (right), same data and clock.
 Home, Plan, Map and Saved at 375 px, Home and Map at 1440 px, and the map's selected and expanded card.
+
+## Next: place pages
+
+A written proposal, not built: [PLACE-PAGES-PROPOSAL.md](PLACE-PAGES-PROPOSAL.md).
