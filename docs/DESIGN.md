@@ -8759,8 +8759,8 @@ river level", 4 December, and "Measured river change on the spot page", 18 Decem
 - **Readings that have left the forecast behind (new).** When the reading shown is more than 0.12 m from day 1's
   forecast mean (twice the day-1 backtest error, 0.060 m) or in another band word, and the forecast was issued before
   it: "Readings since then are well above this forecast." (or below), in bold, on the chart's label and in the words.
-  Words and weight only, no level colour. Whether such a forecast should be withheld is Ethan's decision with the release
-  record; nothing here withholds one.
+  Words and weight only, no level colour. Ethan, 19 Dec: keep the warning, and never withhold a forecast for this
+  alone (see "River level forecast: withheld gauges, expired days and the day's name").
 - **Look (already decided, "The app look").** Figtree, the accent for the line, the river colour for the band,
   hairline grid, no gradient, no shadow. Inline SVG drawn to the box's own width, so text keeps its size on a phone.
   The SVG has `role="img"` and an `aria-label` with the same sentence printed under it.
@@ -8867,3 +8867,21 @@ Ethan asked for a public Galileo Explorer that replays a real storm across a riv
   scroll); with focus, arrow keys move an hour, Shift a day, Home and End the ends; "[" and "]" step back and on.
   Play, Back, Next, the picker and the slider are 44 px or more.
 - **Reverses nothing.**
+
+## River level forecast: withheld gauges, expired days and the day's name (19 December 2026)
+
+- **Seven gauges show no forecast (new; Ethan, 19 Dec: a display choice pending investigation).** Avon at Salisbury,
+  Avon at East Mills, Stour at Lamarsh, Teme at Ludlow, Tone at Taunton, Derwent at Yorkshire Bridge and Avon at
+  Bathford did worse than persistence in the backtest
+  ([release check](RIVER-LEVEL-AHEAD-RELEASE-CHECK-2026-12.md)). Listed in
+  `data/research/river_level_ahead_withheld.json`. Their places keep the measured reading and the river level chart,
+  with no forecast row, bars or lines. The forecast is still logged there.
+- **Expired and superseded days are not shown (new; Ethan, 19 Dec).** The build shows only its own UTC day's issue. The
+  page drops a day that has started in the UK, and any issue over 30 hours old (`outing.js`, `aheadCurrent`). Both the
+  later day's "River level forecast" row and the chart use it.
+- **The warning stays (already decided, above; Ethan, 19 Dec).** A forecast is never hidden only because a reading
+  differs from a daily mean. The 0.12 m rule is unchanged; a threshold for each gauge is proposed in the release check,
+  not switched.
+- **The day by name on a later day's tab (new, refines #1044).** The row says "Forecast for Sunday", never "Forecast
+  for tomorrow": on Sunday's tab the reader is already looking at Sunday, and "tomorrow" there reads as Monday. On
+  today's tab the chart's lines keep "tomorrow", which is right from today.

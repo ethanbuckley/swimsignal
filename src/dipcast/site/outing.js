@@ -459,8 +459,24 @@ function outingDark(when, sunrise, sunset) {
 // day for wording a ("Sun 1 Nov"). '' when there is nothing for the day.
 const OUT_AHEAD_BAND = { low: 'low', normal: 'usual', high: 'high', 'very high': 'very high' };
 const OUT_AHEAD_CHANGE = { higher: 'likely higher than today', lower: 'likely lower than today', same: 'likely about the same as today' };
-function levelAhead(rs, day, dayName) {
-  const a = rs && Array.isArray(rs.ahead) ? rs.ahead.find(x => x && x.day === day && x.lead >= 1 && x.lead <= 3) : null;
+// Which of river_state.ahead's rows are still the forecast, at `nowMs` (19 Dec 2026, Ethan: "hide genuinely expired or
+// superseded forecasts"). The build puts on the page only the rows issued on its own UTC day (river_level_ahead.attach),
+// one issue a day at the first build at or after 06:00 UTC. A page can still hold an older build's data (a failed
+// deploy, the offline copy). So a row is dropped when:
+// - its day is today or past, in the UK: expired, a forecast for a day that has started is not shown beside readings;
+// - it was issued more than AHEAD_MAX_AGE_H before now: superseded, the next day's issue would have replaced it. The
+//   longest gap between issues on 15 to 19 Dec was 25 h, so 30 h allows a late build and nothing older.
+// A row with no issue time (data from before 19 Dec) keeps only the day rule. With no `nowMs`, nothing is dropped.
+const AHEAD_MAX_AGE_H = 30;
+function aheadCurrent(rs, nowMs) {
+  const rows = rs && Array.isArray(rs.ahead) ? rs.ahead.filter(x => x && x.lead >= 1 && x.lead <= 3) : [];
+  if (!Number.isFinite(nowMs)) return rows;
+  const ukDay = new Date(nowMs).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });   // YYYY-MM-DD
+  return rows.filter(x => String(x.day) > ukDay
+    && !(Number.isFinite(Date.parse(x.issued_at)) && nowMs - Date.parse(x.issued_at) > AHEAD_MAX_AGE_H * 36e5));
+}
+function levelAhead(rs, day, dayName, nowMs) {
+  const a = aheadCurrent(rs, nowMs).find(x => x.day === day) || null;
   const band = a && OUT_AHEAD_BAND[a.band];
   if (!band) return '';
   const w = rs.ahead_wording;
@@ -774,6 +790,6 @@ async function bindOutingAlert(byId) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { levelAhead, outingActLine, outingConditions, outingCells, outingTrend, outingDark, outingFresh, outingJoined, outingJoin, outingSameRiver, outingApart, OUTING_LICENCE, OUTING_ACCESS_PADDLE, outingAccessTopics, outingResumeSaid, outingReplaces, outingOff, outingFinishes, outingStretch, outingKm, outingNear, OUTING_PARTS, OUTING_HOURS, OUTING_CHECK, OUTING_ASKED_KEY, OUTING_ACT_WORDS, OUTING_MEET_WORDS, outingChanged, outingSent, outingVerb, outingOfficial, outingAccess, OUTING_ACCESS, outingPractical, outingBoth, outingPoor, outingNeither, outingShared, outingSpan, outingWhen, outingTimeNote, outingForDay, outingOptions, outingPair, outingSection,
+  module.exports = { levelAhead, aheadCurrent, AHEAD_MAX_AGE_H, outingActLine, outingConditions, outingCells, outingTrend, outingDark, outingFresh, outingJoined, outingJoin, outingSameRiver, outingApart, OUTING_LICENCE, OUTING_ACCESS_PADDLE, outingAccessTopics, outingResumeSaid, outingReplaces, outingOff, outingFinishes, outingStretch, outingKm, outingNear, OUTING_PARTS, OUTING_HOURS, OUTING_CHECK, OUTING_ASKED_KEY, OUTING_ACT_WORDS, OUTING_MEET_WORDS, outingChanged, outingSent, outingVerb, outingOfficial, outingAccess, OUTING_ACCESS, outingPractical, outingBoth, outingPoor, outingNeither, outingShared, outingSpan, outingWhen, outingTimeNote, outingForDay, outingOptions, outingPair, outingSection,
     outingPairs, outingAsk, outingList, outingEarlier, outingAlert, outingIcs };
 }

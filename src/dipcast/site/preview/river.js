@@ -51,9 +51,11 @@ function rcSummary(pts) {
   const missing = pts.length - got.length;
   return { first: got[0], last: got[got.length - 1], hi, lo, gaps: Math.max(0, runs.length - 1), missing, n: got.length };
 }
-// The forecast days the chart draws: days 1 to 3 that the build put on the page, each a day mean on its UK day.
-function rcAhead(rs) {
-  return (rs && Array.isArray(rs.ahead) ? rs.ahead : [])
+// The forecast days the chart draws: days 1 to 3 that the build put on the page and that are still the forecast at
+// `nowMs` (outing.js, aheadCurrent: not a day already started, not an issue a newer one would have replaced), each a
+// day mean on its UK day.
+function rcAhead(rs, nowMs) {
+  return (typeof aheadCurrent === 'function' ? aheadCurrent(rs, nowMs) : rs && Array.isArray(rs.ahead) ? rs.ahead : [])
     .filter(a => a && a.lead >= 1 && a.lead <= 3 && Number.isFinite(a.level_m) && /^\d{4}-\d{2}-\d{2}$/.test(a.day))
     .map(a => ({ ...a, from: Date.parse(`${a.day}T00:00:00Z`), to: Date.parse(`${a.day}T00:00:00Z`) + 864e5 }));
 }
@@ -72,8 +74,8 @@ function rcTicks(lo, hi) {
 const rcPV = () => (typeof window !== 'undefined' && window.PV) || (typeof globalThis !== 'undefined' && globalThis.PV) || null;
 // When RIVER-LEVEL-AHEAD made today's rows (river_state.ahead[].issued_at, the log's own time), and whether that was
 // before the reading the page shows: a forecast made at 07:20 does not know a rise at 12:45. null with no time.
-function rcIssued(rs, readingMs) {
-  const t = Math.min(...rcAhead(rs).map(a => Date.parse(a.issued_at)).filter(Number.isFinite));
+function rcIssued(rs, readingMs, nowMs) {
+  const t = Math.min(...rcAhead(rs, nowMs).map(a => Date.parse(a.issued_at)).filter(Number.isFinite));
   if (!Number.isFinite(t)) return null;
   const sameDay = rcUk(t, { dateStyle: 'short' }) === rcUk(readingMs, { dateStyle: 'short' });
   const when = `${rcTime(t)}${sameDay ? ' today' : ` on ${rcUk(t, { weekday: 'short', day: 'numeric', month: 'short' })}`}`;
@@ -124,20 +126,20 @@ function slot(s, isToday, nowMs) {
     <p class="rc-legend" id="rc-legend" aria-hidden="true"></p>
     <p class="rc-note" id="rc-note"></p>
     <p class="meta rc-said" id="rc-said"></p>
-    ${aheadLines(s)}
+    ${aheadLines(s, nowMs)}
   </section></div>`;
 }
 // RIVER-LEVEL-AHEAD's lines, in the words Ethan picked by the switch's letter (outing.js, levelAhead), each tagged an
 // estimate. Nothing when the build put no forecast on the page.
-function aheadLines(s) {
+function aheadLines(s, nowMs) {
   const rs = s.river_state, f = typeof levelAhead === 'function' ? levelAhead : null;
   if (!f || rs.water === 'lake' || s.kind === 'lake') return '';
   // The day named as model.js names it (dayNm: "tomorrow", "Monday"), so a line here reads exactly as the "River level
   // forecast" row does on that day's tab (model.js, answer); outing.js's estimate tag, as on Plan's River level cell.
   const P = rcPV(), name = P && typeof P.dayNm === 'function' ? P.dayNm : d => rcUk(Date.parse(`${d}T12:00:00Z`), { weekday: 'long' });
   const tag = w => (typeof outTag === 'function' ? outTag('estimate', rcEsc(w)) : `<span class="vt vt-estimate">${rcEsc(w)}</span>`);
-  const rows = rcAhead(rs).map(a => f(rs, a.day, name(a.day))).filter(Boolean);
-  const at = Date.parse(rs.observed_at), issued = rcIssued(rs, at), apart = rcApart(rs, at);
+  const rows = rcAhead(rs, nowMs).map(a => f(rs, a.day, name(a.day), nowMs)).filter(Boolean);
+  const at = Date.parse(rs.observed_at), issued = rcIssued(rs, at, nowMs), apart = rcApart(rs, at, nowMs);
   // When it was made comes first and in ink: a forecast made at 07:20 does not know a rise at 12:45.
   const head = issued ? `<p class="rc-issued${apart ? ' rc-warn' : ''}"><b>${rcEsc(issued.said)}</b>${apart ? ` ${rcEsc(apart.said)}` : ''}</p>`
     : '<p class="rc-issued">The forecast\'s issue time is not on this page.</p>';
@@ -157,8 +159,8 @@ function rcRangeWords(rng, source) {
 // docs/RIVER-LEVEL-AHEAD-2026-12.md) or in another band word. A day mean and a 15-minute reading are not the same
 // thing, so this is a warning to look again, not a score. null when it does not apply.
 const RC_APART_M = 0.12;
-function rcApart(rs, readingMs) {
-  const a = rcAhead(rs).find(x => x.lead === 1), is = rcIssued(rs, readingMs);
+function rcApart(rs, readingMs, nowMs) {
+  const a = rcAhead(rs, nowMs).find(x => x.lead === 1), is = rcIssued(rs, readingMs, nowMs);
   if (!a || !is || !(is.t < readingMs) || !Number.isFinite(rs.level_m)) return null;
   const d = rs.level_m - a.level_m, words = rs.label && a.band && rs.label !== a.band;
   if (Math.abs(d) <= RC_APART_M && !words) return null;
@@ -170,8 +172,8 @@ function chartSvg(doc, rs, hours, nowMs, w) {
   const h = w < 480 ? 190 : 230, padL = 44, padR = 12, padT = 34, padB = 26;
   const pts = rcUpTo(rcWindow(rcPoints(doc), hours, nowMs), rs, Number(doc.step_min) * 60000 || 9e5), sum = rcSummary(pts);
   if (!sum) return { svg: '', note: '', said: 'No readings from this gauge in this span.', geo: null };
-  const ahead = hours >= 168 ? rcAhead(rs) : [], issued = ahead.length ? rcIssued(rs, sum.last.t) : null;
-  const apart = ahead.length ? rcApart(rs, sum.last.t) : null;
+  const ahead = hours >= 168 ? rcAhead(rs, nowMs) : [], issued = ahead.length ? rcIssued(rs, sum.last.t, nowMs) : null;
+  const apart = ahead.length ? rcApart(rs, sum.last.t, nowMs) : null;
   const t0 = nowMs - hours * 36e5, t1 = ahead.length ? Math.max(...ahead.map(a => a.to)) : nowMs;
   const rng = doc.range && doc.range.high_m > doc.range.low_m ? doc.range : null;
   // The height is the readings' and the forecast's, never stretched to fit the usual range.
