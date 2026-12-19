@@ -294,7 +294,10 @@ const NX_IC = {
 };
 const NX_NAV = [['', 'Home', 'home'], ['plan', 'Plan', 'plan'], ['map', 'Map', 'map'], ['saved', 'Saved', 'save']];
 const nxOn = v => route.screen === 'find' && !route.area && (route.view || '') === v;
-const nxHref = v => v ? navHref(v) : link({});
+// The day being looked at goes with you between Plan, Map and a place's page: Plan's day is in its hash, the others'
+// in ?day=. Home and Saved show all five days, so they take none.
+const nxDay = () => { const d = route.view === 'plan' && PLAN ? PLAN.day : route.day; return dates().includes(d) ? d : null; };
+const nxHref = v => v === 'plan' ? planLink(nxDay()) : v === 'map' ? link({ view: 'map', day: nxDay() }) : link({ view: v || undefined });
 // One header on every page: the mark, the four places from 960 px, and About, which lists the rest (decided 8 December
 // 2026: no menu of links behind a button).
 const nxBar = () => `<header class="bar nx-bar"><a class="brand" href="${link({})}">${MARK}SwimSignal</a>
@@ -336,6 +339,15 @@ const nxSheetOf = (html, key) => { if (!html) return '';
   if (!/^\s*<section[^>]*\sid="/.test(out)) out = out.replace('<section ', `<section id="${key}" `);
   return out; };
 const nxSheet = (key, title, body) => nxSheetOf(`<section class="nx-sheetbox"><h2>${esc(title)}</h2>${body}</section>`, key);
+// A place's first reason on a day. Where an overflow upstream is expected to spill and the level is still low, say why:
+// the model's sewage spill risk (0 to 100, after travel time, die-off and dilution: model.js dayRows) stayed under the
+// low cut. Without it "Low risk" beside "expected to spill" reads as a contradiction (Ethan, 19 December 2026).
+function nxWhy(s, day) {
+  const a = P.answer(s, day, DATA, now()), w = (a.why || [])[0] || '';
+  if (a.level === 'low' && /expected to spill/.test(w) && a.score !== null)
+    return `${w.replace(/\.$/, '')}, but little of it is modelled to reach here after travel, die-off and dilution: sewage spill risk ${a.score < 1 ? 'under 1' : a.score} of 100.`;
+  return w;
+}
 const nxIssued = () => esc(P.issuedWords(DATA, now()).text);
 
 // ---------------------------------------------------------------- home: find somewhere to swim
@@ -434,10 +446,16 @@ function nxPlanAnswer() {
   const start = planPoint(); if (!start) return '';
   const byId = new Map(DATA.spots.map(s => [s.id, s])), milesOf = s => P.kmBetween(start, s) / MILE_KM;
   const river = PLAN.river && DATA.spots.some(s => s.river === PLAN.river) ? PLAN.river : null, p = { ...PLAN, river };
-  const A = planAnswer(planSpots(DATA.spots, p, milesOf), p, byId, milesOf, 5);
-  if (!A.best) return '';
+  // Places under official advice restricting swimming are never picked for you: not as the first suggestion, not as
+  // plan B and not in "Also within reach" (Ethan, 19 December 2026). One you chose yourself (the plan's spot or its
+  // kept plan B) stays, with the advice on its card. The rest are listed apart, each with its advice.
+  const found = planSpots(DATA.spots, p, milesOf), advised = found.groups.flat().filter(o => planAdvised(o.s) && o.s.id !== PLAN.spot && o.s.id !== PLAN.backup);
+  const off = new Set(advised.map(o => o.s.id)), clear = { ...found, groups: found.groups.map(g => g.filter(o => !off.has(o.s.id))) };
+  const A = planAnswer(clear, p, byId, milesOf, 5);
+  if (!A.best) return advised.length ? `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">No place to suggest</h2>
+    <p>Every listed place within reach is under official advice against swimming. Try a longer distance.</p>${nxAdvisedList(advised, PLAN.day, milesOf)}</section>` : '';
   const day = PLAN.day, best = A.best.s, b = A.backup && A.backup.s, name = f.here ? 'where you are' : f.name;
-  const why = s => esc(((P.answer(s, day, DATA, now()).why || [])[0]) || '');
+  const why = s => esc(nxWhy(s, day));
   const fins = OUTING_FINISH_ACTS.includes(PLAN.act) && typeof outingFinishes === 'function' ? outingFinishes(best, byId) : null;
   const fin = fins && (fins.find(x => x.id === PLAN.finish) || fins[0]);
   const finHtml = !fins ? '' : fin ? `<p class="nx-fin"><span class="meta">Finish downstream</span> <a href="${link({ id: fin.id, day })}">${esc(fin.name)}</a>, ${esc(outingKm(fin.km))} down ${nxChip(dayLevel(byId.get(fin.id), day))}</p>`
@@ -449,25 +467,38 @@ function nxPlanAnswer() {
   const sub = s => [capFirst(milesAway(milesOf(s))), s.river && !s.name.includes(s.river) ? s.river : ''].filter(Boolean).join(' · ');
   return `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">${esc(head)}</h2>
     <article class="nx-best"><a class="nx-bphoto" href="${link({ id: best.id, day })}" tabindex="-1" aria-hidden="true">${nxPhoto(best.id, 'nx-photo', true)}</a>
-      <div class="nx-btext"><p class="nx-tag">${PLAN.spot === best.id ? 'Your spot' : 'Best bet'}</p>
+      <div class="nx-btext"><p class="nx-tag">${esc(nxPickedFor(A.best, river))}</p>
         <div class="nx-bhead"><h3><a href="${link({ id: best.id, day })}">${esc(best.name)}</a></h3>${nxChip(dayLevel(best, day))}</div>
-        <p class="meta">${esc(sub(best))}</p>${nxNotice(best)}${why(best) ? `<p class="nx-why">${why(best)}</p>` : ''}${finHtml}
+        <p class="meta">${esc([sub(best), capFirst(P.longDate(day))].filter(Boolean).join(' · '))}</p>${nxNotice(best)}${why(best) ? `<p class="nx-why">${why(best)}</p>` : ''}${finHtml}
         <a class="nx-cta" href="${link({ id: best.id, day })}">View conditions</a>
         <p class="nx-acts">${kept ? '<span class="meta" role="status">Plan kept in this browser. Calendar, link and alerts are under Your outing.</span>'
           : `<button type="button" class="nx-ghost" data-do="plan-keep" data-spot="${esc(best.id)}"${b ? ` data-backup="${esc(b.id)}"` : ''}${fin ? ` data-finish="${esc(fin.id)}"` : ''}>${IC.save}Keep plan</button>`}
-          <a class="nx-ghost" href="${HOME}?view=map#at=${best.lat},${best.lon}" data-do="plan-map" data-id="${esc(best.id)}">${IC.map}Map</a></p></div></article>
-    ${b ? `<h3 class="nx-sub">Plan B</h3><ul class="nx-list"><li><a class="nx-row" href="${link({ id: b.id, day })}">${nxPhoto(b.id, 'nx-thumb')}<span class="nx-rmain"><b>${esc(b.name)}</b><span class="meta">${esc(sub(b))}</span>${nxChip(dayLevel(b, day))}${bWhy ? `<span class="nx-rwhy">${esc(bWhy)}</span>` : ''}</span>${NX_IC.chev}</a></li></ul>`
+          <a class="nx-ghost" href="${link({ view: 'map', day })}#at=${best.lat},${best.lon}" data-do="plan-map" data-id="${esc(best.id)}">${IC.map}Map</a></p></div></article>
+    ${b ? `<h3 class="nx-sub">Plan B</h3><ul class="nx-list"><li><a class="nx-row" href="${link({ id: b.id, day })}">${nxPhoto(b.id, 'nx-thumb')}<span class="nx-rmain"><b>${esc(b.name)}</b><span class="meta">${esc(sub(b))}</span>${nxChip(dayLevel(b, day))}${nxNotice(b, true)}${bWhy ? `<span class="nx-rwhy">${esc(bWhy)}</span>` : ''}</span>${NX_IC.chev}</a></li></ul>`
       : '<p class="meta">No other listed place within reach for a plan B. Try a longer distance.</p>'}
     ${A.others.length ? `<h3 class="nx-sub">Also within reach</h3><ul class="nx-list">${A.others.map(o => nxRow({ ...P.placeRow(o.s, day), said: milesAway(o.miles) }, day,
-      `<button type="button" class="nx-mini" data-do="plan-b" data-id="${esc(o.s.id)}" aria-label="Make ${esc(o.s.name)} plan B">Plan B</button>`)).join('')}</ul>` : ''}</section>`;
+      `<button type="button" class="nx-mini" data-do="plan-b" data-id="${esc(o.s.id)}" aria-label="Make ${esc(o.s.name)} plan B">Plan B</button>`)).join('')}</ul>` : ''}
+    ${nxAdvisedList(advised, day, milesOf)}</section>`;
 }
+// What the first suggestion is, in words: what it was ranked on (plan.js, planSpots: the lowest level first, then the
+// nearest), so the label never claims more than that.
+function nxPickedFor(o, river) {
+  if (PLAN.spot === o.s.id) return 'Your choice';
+  const g = planGroup(o.level), on = river ? ` on the ${river}` : '';
+  return g === 0 ? `Nearest at low risk${on}` : g === 1 ? `Nearest with no monitored overflow upstream${on}` : `Lowest forecast risk within reach${on}`;
+}
+// Places within reach under official advice: listed so they are not missing, never offered, each with its advice.
+const nxAdvisedList = (list, day, milesOf) => !list.length ? '' : `<h3 class="nx-sub">Under official advice</h3><ul class="nx-list">${list.map(o =>
+  `<li><a class="nx-row" href="${link({ id: o.s.id, day })}">${nxPhoto(o.s.id, 'nx-thumb')}<span class="nx-rmain"><b>${esc(o.s.name)}</b><span class="meta">${esc(capFirst(milesAway(milesOf(o.s))))}</span>${nxNotice(o.s, true)}</span>${NX_IC.chev}</a></li>`).join('')}</ul>`;
 
 // ---------------------------------------------------------------- map: explore
 // The map fills the screen between the header and the bar. Over it: a search for a place by name, Layers (what is drawn,
 // the key, where the data comes from and what it leaves out) and Filter (which levels). Under it, a sheet for the place
 // picked, which opens further without moving the map.
 let nxMapOpen = false, nxShow = null, nxMapQ = '';
-const NX_LAYERS = { waters: true, overflows: true }, NX_HIDE = new Set();
+// Swimming places only by default, grouped when zoomed out; overflows and bathing waters are there to turn on (Ethan,
+// 19 December 2026: "Default to swimming places. Make secondary monitoring layers optional").
+const NX_LAYERS = { waters: false, overflows: false, cluster: true }, NX_HIDE = new Set();
 const NX_LEVELS = [['lv-low', 'Low risk'], ['lv-moderate', 'Moderate risk'], ['lv-high', 'High risk'], ['lv-veryhigh', 'Very high risk'], ['lv-clear', 'No monitored overflow upstream'], ['lv-none', 'No forecast']];
 function nxMap() {
   const day = homeDay(), t = P.tally(DATA.spots, day), hidden = NX_HIDE.size;
@@ -480,7 +511,7 @@ function nxMap() {
           <ul class="nx-moffers" id="mq-offers">${nxMapOffers(nxMapQ)}</ul></form>
           <button type="button" class="nx-fab" data-do="jump" data-to="nx-layers" aria-label="Layers and key">${NX_IC.layers}</button>
           <button type="button" class="nx-fab" data-do="jump" data-to="nx-filter" aria-label="Filter places${hidden ? `: ${hidden} hidden` : ''}">${NX_IC.filter}${hidden ? '<span class="nx-badge" aria-hidden="true"></span>' : ''}</button></div>
-        <nav class="nx-mdays daytabs" aria-label="Day shown"><ol>${dates().map(d => `<li><a class="daytab${d === day ? ' on' : ''}" href="${link({ view: 'map', day: d })}" data-day="${d}"${d === day ? ' aria-current="true"' : ''} aria-label="${esc(capFirst(P.longDate(d)))}">${esc(P.headDay(d) === 'today' ? 'Today' : P.tabName(d))} ${new Date(d + 'T12:00:00').getDate()}</a></li>`).join('')}</ol></nav>
+        <nav class="nx-mdays daytabs" aria-label="Day shown"><ol>${dates().map(d => `<li><a class="daytab${d === day ? ' on' : ''}" href="${link({ view: 'map', day: d })}" data-day="${d}"${d === day ? ' aria-current="true"' : ''} aria-label="${esc(capFirst(P.longDate(d)))}">${P.headDay(d) === 'today' ? 'Today' : `${esc(P.tabName(d))} ${new Date(d + 'T12:00:00').getDate()}`}</a></li>`).join('')}</ol></nav>
         ${stale()}</div>
       <div id="map-card" class="nx-msheet" aria-live="polite">${nxMapCard(day, t)}</div></div>
     ${nxSheet('nx-layers', 'Layers', nxLayersBody(day))}
@@ -493,8 +524,7 @@ function nxLayersBody(day) {
   return `<div class="nx-checks"><p class="nx-layer on"><span><b>Swimming places</b><span class="meta">The ${DATA.spots.length} places SwimSignal forecasts, by their level ${esc(dayWord(day))}. Always shown.</span></span></p>
     ${chk('overflows', 'Sewage overflows', 'Each monitored overflow and whether it is discharging. Zoom in to see them.')}
     ${chk('waters', 'Bathing waters', `${WATERS && WATERS.waters.length ? `${WATERS.waters.length} official` : 'Official'} bathing waters SwimSignal does not forecast, as small rings.`)}
-    <p class="nx-layer off"><span><b>River gauges</b><span class="meta">Not on the map yet. A place's page gives its gauge's latest reading.</span></span></p>
-    <p class="nx-layer off"><span><b>Rain</b><span class="meta">Not on the map yet. A place's page gives the rain forecast there.</span></span></p></div>
+</div>
     <h3>Key</h3><p class="mapkey nx-key">${KEYS.map(([c, w]) => `<span><i class="${c}"></i>${w}</span>`).join('')}<span><i class="adv"></i>Ringed: an official notice</span><span><i class="outside"></i>Small ring: a bathing water SwimSignal does not forecast</span></p>
     <p class="mapkey ovkey" id="ovkey" hidden><b>Sewage overflows</b><span><i class="ov-spill"></i>Discharging</span><span><i class="ov-quiet"></i>Not discharging</span><span><i class="ov-unknown"></i>No current reading</span><span class="ov-n"></span></p>
     <h3>What the map leaves out</h3><p class="meta">A river or lake that is not listed has a forecast too: zoom in and ${TOUCH ? 'tap' : 'click'} the water. The map never moves to where you are. ${nxIssued()}. <a href="${link({ day })}">The same places as a list</a>.</p>
@@ -512,13 +542,15 @@ function nxMapCard(day, t = P.tally(DATA.spots, day)) {
   if (!s) return `<div class="nx-card nx-peek"><p><b>${t.low} of ${t.n}</b> places at low risk ${esc(dayWord(day))}</p><p class="meta" id="map-tip" role="status">${esc(mapSaid || `${TOUCH ? 'Tap' : 'Click'} a place, or any river or lake.`)}</p>
     <button type="button" class="nx-mini" data-do="jump" data-to="nx-layers">${NX_IC.key}Key</button></div>`;
   const sub = [s.river && !s.name.includes(s.river) ? s.river : s.area, here ? milesAway(P.kmBetween(here, s) / MILE_KM) : ''].filter(Boolean).join(' · ');
-  const saved = shownList(LISTS).spots.includes(s.id), why = ((P.answer(s, day, DATA, now()).why || [])[0]) || '';
-  return `<div class="nx-card${nxMapOpen ? ' open' : ''}"><button type="button" class="nx-grab" data-do="nx-expand" aria-expanded="${nxMapOpen}" aria-label="${nxMapOpen ? 'Show less' : 'Show more'} about ${esc(s.name)}"><i></i></button>
-    ${nxMapOpen ? `<a class="nx-cphoto" href="${link({ id: s.id, day })}" tabindex="-1" aria-hidden="true">${nxPhoto(s.id)}</a>` : ''}
-    <div class="nx-chead">${nxMapOpen ? '' : nxPhoto(s.id, 'nx-thumb')}<div class="nx-ctext"><h2><a href="${link({ id: s.id, day })}">${esc(s.name)}</a></h2>${sub ? `<p class="meta">${esc(sub)}</p>` : ''}</div>${nxChip(dayLevel(s, day))}
+  const saved = shownList(LISTS).spots.includes(s.id), why = nxWhy(s, day);
+  // Picked: its photo, the level on the day shown, any official advice in full, and its five days. Opened further: the
+  // reason, and a taller photo. The map does not move either way.
+  return `<div class="nx-card${nxMapOpen ? ' open' : ''}"><a class="nx-cphoto" href="${link({ id: s.id, day })}" tabindex="-1" aria-hidden="true">${nxPhoto(s.id)}</a>
+    <button type="button" class="nx-grab" data-do="nx-expand" aria-expanded="${nxMapOpen}" aria-label="${nxMapOpen ? 'Show less' : 'Show more'} about ${esc(s.name)}"><i></i></button>
+    <div class="nx-chead"><div class="nx-ctext"><h2><a href="${link({ id: s.id, day })}">${esc(s.name)}</a></h2>${sub ? `<p class="meta">${esc(sub)}</p>` : ''}</div>${nxChip(dayLevel(s, day))}
       <button type="button" class="x" data-do="map-close" aria-label="Close ${esc(s.name)}">${IC.x}</button></div>
-    ${nxNotice(s, !nxMapOpen)}
-    ${nxMapOpen ? `${why ? `<p class="nx-why">${esc(why)}</p>` : ''}${nxDayHead()}${nxCells(s)}` : ''}
+    ${nxNotice(s)}
+    ${nxMapOpen && why ? `<p class="nx-why">${esc(why)}</p>` : ''}${nxDayHead()}${nxCells(s)}
     <div class="nx-cacts"><a class="nx-cta" href="${link({ id: s.id, day })}">View conditions</a><button type="button" class="nx-ghost" data-do="nx-save" data-id="${esc(s.id)}" aria-pressed="${saved}">${IC.save}${saved ? 'Saved' : 'Save'}</button></div></div>`;
 }
 function nxMountMap() {
@@ -569,12 +601,11 @@ function nxSaved() {
         <p id="list-said" class="meta" role="status"></p>
         ${mine.length > 1 ? `<button type="button" class="nx-wide" data-do="jump" data-to="compare">Compare places</button>` : ''}`
       : nxEmpty(day, many, cur)}
-      <section class="nx-sec" aria-labelledby="tools-h"><h2 id="tools-h" class="nx-k">Alerts, journal and lists</h2><ul class="nx-settings">
+      <section class="nx-sec" aria-labelledby="tools-h"><h2 id="tools-h" class="nx-k">For these places</h2><ul class="nx-settings">
         ${alertFig ? tool('alerts', NX_IC.bell, 'Alerts', alertFig) : ''}
         ${tool('nx-journal', NX_IC.book, 'Swim journal', swims ? `${swims} swim${swims === 1 ? '' : 's'}` : 'None yet')}
         ${fw ? tool('nx-fw', NX_IC.window, 'Low-risk windows', `${fwN} of ${mine.length}`) : ''}
-        ${mine.length ? tool('nx-share', IC.share, 'Share this list', `${mine.length} place${mine.length === 1 ? '' : 's'}`) : ''}
-        ${tool('nx-manage', NX_IC.list, many ? 'Lists' : 'Your list', many ? `${LISTS.lists.length}` : 'Manage')}</ul></section>
+</ul></section>
     </div>
     ${nxSheetOf(compareHtml(mine, day), 'compare')}
     ${nxSheetOf(alertsHtml(), 'alerts')}
@@ -597,7 +628,8 @@ function nxManage(cur, many) {
   if (listForm === 'move' && movable.length) return moveFormHtml(cur, movable);
   if (listForm === 'open') return openFormHtml();
   const item = (act, w) => `<li><button type="button" class="nx-setting" data-do="${act}"><span>${w}</span>${NX_IC.chev}</button></li>`;
-  return `<ul class="nx-settings">${item('list-new', 'New list')}${item('list-rename', `Rename “${esc(cur.name)}”`)}${many ? item('list-del', `Delete “${esc(cur.name)}”`) : ''}
+  // Sharing and the lists, off the main screen (Ethan, 19 December 2026: "simplify the secondary actions").
+  return `<ul class="nx-settings">${cur.spots.length ? `<li><button type="button" class="nx-setting" data-do="jump" data-to="nx-share"><span>Share this list</span>${NX_IC.chev}</button></li>` : ''}${item('list-new', 'New list')}${item('list-rename', `Rename “${esc(cur.name)}”`)}${many ? item('list-del', `Delete “${esc(cur.name)}”`) : ''}
     ${many && movable.length ? item('list-mv', 'Move or copy a place') : ''}${item('list-open', 'Open a list from a link')}</ul>
     <p class="meta">Saved places, list names and your journal stay in this browser and are sent nowhere unless you turn on alerts.</p>`;
 }

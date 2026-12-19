@@ -258,14 +258,14 @@ html.nx .nx-fab { position: relative; flex: none; display: grid; place-items: ce
 html.nx .nx-fab:hover { background: #f4f7f7; }
 html.nx .nx-fab .nx-badge { position: absolute; top: 6px; right: 6px; min-width: 10px; height: 10px; padding: 0; }
 html.nx .nx-mdays { margin-top: 8px; }
-html.nx .nx-mdays ol { display: flex; gap: 6px; background: none; border: 0; border-radius: 0; overflow-x: auto; scrollbar-width: none; }
+html.nx .nx-mdays ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; background: none; border: 0; border-radius: 0; }
 html.nx .nx-mdays li + li { border-left: 0; }
-html.nx .nx-mdays .daytab { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--card); box-shadow: var(--float-shadow); font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--ink); }
+html.nx .nx-mdays .daytab { display: flex; justify-content: center; align-items: center; min-height: 44px; padding: 0 4px; border-radius: 22px; background: var(--card); box-shadow: var(--float-shadow); font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--ink); }
 html.nx .nx-mdays .daytab.on { background: var(--ink); color: #fff; box-shadow: var(--float-shadow); }
 html.nx .nx-mdays .daytab::after { display: none; }
 html.nx .nx-float .notice { margin: 8px 0 0; }
 html.nx .nx-msheet { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 950; }
-html.nx .nx-card { position: relative; padding: 12px 14px 14px; background: var(--card); border-radius: 20px; box-shadow: var(--float-shadow); max-height: calc(100% - 140px); overflow-y: auto; }
+html.nx .nx-card { position: relative; padding: 0 14px 14px; background: var(--card); border-radius: 20px; box-shadow: var(--float-shadow); max-height: calc(100% - 140px); overflow-y: auto; }
 html.nx .nx-msheet { max-height: calc(100% - 130px); display: flex; flex-direction: column; justify-content: flex-end; }
 html.nx .nx-peek { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 12px 14px; }
 html.nx .nx-peek > p:first-child { flex: 1 1 100%; font-size: 15px; }
@@ -273,8 +273,16 @@ html.nx .nx-peek > .meta { flex: 1; }
 html.nx .nx-peek .nx-mini { margin: 0; }
 html.nx .nx-grab { display: grid; place-items: center; width: 100%; height: 22px; margin: -8px 0 4px; padding: 0; border: 0; background: none; cursor: pointer; }
 html.nx .nx-grab i { width: 40px; height: 5px; border-radius: 3px; background: #c5ced0; }
-html.nx .nx-cphoto { display: block; margin: 0 -14px 12px; }
-html.nx .nx-cphoto .nx-photo { width: 100%; aspect-ratio: 2 / 1; height: auto; }
+html.nx .nx-cphoto { display: block; margin: 0 -14px; }
+html.nx .nx-cphoto .nx-photo { display: block; width: 100%; height: 96px; object-fit: cover; border-radius: 0; }
+html.nx .nx-card.open .nx-cphoto .nx-photo { height: auto; aspect-ratio: 2 / 1; }
+html.nx .nx-card > .nx-chead:first-child { padding-top: 14px; }
+html.nx .nx-card .nx-grab { margin: 0 0 2px; }
+html.nx .nx-card .nx-notice { margin-top: 10px; }
+html.nx .nx-card .nx-dayhead { margin-top: 12px; }
+/* Places grouped when the map is zoomed out (map.js placeDots): a count, no level colour. */
+html.nx .pv-cluster { display: grid; place-items: center; border-radius: 50%; background: var(--card); border: 2px solid var(--brand); color: var(--ink); font-size: 14px; font-weight: 700; box-shadow: 0 1px 3px rgba(15, 28, 35, .25); }
+html.nx .pv-cluster:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 html.nx .nx-chead { display: flex; align-items: center; gap: 12px; }
 html.nx .nx-chead .nx-thumb { width: 56px; height: 56px; }
 html.nx .nx-ctext { flex: 1; min-width: 0; }
@@ -381,9 +389,21 @@ html.nx .nx-pick .nx-row { min-height: 76px; }
 }
 @media (min-width: 1100px) {
   html.nx .nx-main:not(.nx-mapview) { max-width: 880px; }
+  /* A wide Home uses the width: your places on the left, nearby, the shortcuts and the areas beside them. */
+  html.nx .nx-main.nx-home { max-width: 1180px; }
+  html.nx .nx-home .nx-hello { max-width: 720px; }
+  html.nx .nx-home:not(.has-q) .nx-body:has(> .nx-yours) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 48px; align-items: start; }
+  html.nx .nx-home:not(.has-q) .nx-body:has(> .nx-yours) > * { grid-column: 2; }
+  html.nx .nx-home:not(.has-q) .nx-body > .nx-yours { grid-column: 1; grid-row: 1 / span 6; }
+  html.nx .nx-home:not(.has-q) .nx-body > .nx-issued { grid-column: 1 / -1; }
+  html.nx .nx-home:not(.has-q) .nx-body > .nx-yours .nx-feature { display: block; }
+  html.nx .nx-home .nx-yours .nx-feature .nx-photo { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
+  html.nx .nx-home .nx-areas .nx-scroll { grid-auto-columns: 46%; }
+  html.nx .nx-main.nx-home .foot { max-width: none; }
 }
 html.nx .foot { margin-top: 40px; }
 /* The map's credit stays in view: over the map, under the day chips on a phone, where the place's sheet cannot cover it. */
 html.nx .nx-mapwrap .leaflet-bottom.leaflet-right { bottom: auto; top: 108px; }
 html.nx .nx-mapwrap .leaflet-control-attribution { border-radius: 6px 0 0 6px; font-size: 11px; }
+html.nx .nx-mapwrap .leaflet-control-attribution a { color: var(--brand-deep); }
 @media (min-width: 960px) { html.nx .nx-mapwrap .leaflet-bottom.leaflet-right { top: auto; bottom: 0; } }
