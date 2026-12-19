@@ -428,18 +428,26 @@ const planApart = (a, b) => !!(a && b && a.catchment && b.catchment && a.catchme
 // lists (lowest risk, then no daily level, then the rest; nearest first in each), on the plan's river when it has one.
 // Plan B is the plan's backup while listed; else, of the others, the lowest group first, then one in another catchment
 // (so one spill cannot spoil both), then the nearest. others: the rest in the plan's order, at most n.
+// A place under official advice restricting swimming (planAdvised) is never suggested: not as the best bet, plan B or
+// one of the others (19 Dec 2026, Ethan's review of #1051: Ullswater, under advice against bathing, was offered as plan
+// B with a green "Low risk"). Those within reach come back in `advised`, nearest first, for the page to list apart with
+// their advice. A place the plan names itself (picked, or kept as spot or backup) stays where it is: the page shows
+// its advice on it.
 function planAnswer(found, p, byId, milesOf, n = 5) {
-  const R = planRules(), list = found.groups.flat();
-  const row = s => list.find(o => o.s.id === s.id) || { s, miles: milesOf(s), level: R.dayLevel(s, p.day) };
-  const named = p.spot && byId.get(p.spot);
+  const R = planRules(), all = found.groups.flat();
+  const row = s => all.find(o => o.s.id === s.id) || { s, miles: milesOf(s), level: R.dayLevel(s, p.day) };
+  const named = p.spot && byId.get(p.spot), keptId = p.backup;
+  const advised = all.filter(o => planAdvised(o.s) && o.s.id !== p.spot && o.s.id !== keptId);
+  const off = new Set(advised.map(o => o.s.id)), list = all.filter(o => !off.has(o.s.id));
+  const away = advised.slice().sort((a, b) => a.miles - b.miles);
   const onRiver = p.river ? list.filter(o => o.s.river === p.river) : list;
   const best = named ? row(named) : onRiver[0] || null;
-  if (!best) return { best: null, backup: null, others: [] };
+  if (!best) return { best: null, backup: null, others: [], advised: away };
   const kept = p.backup && p.backup !== best.s.id && byId.get(p.backup);
   const rest = list.filter(o => o.s.id !== best.s.id);
   const backup = kept ? row(kept) : rest.slice().sort((a, b) => planGroup(a.level) - planGroup(b.level)
     || planApart(best.s, b.s) - planApart(best.s, a.s) || a.miles - b.miles)[0] || null;
-  return { best, backup, others: rest.filter(o => !backup || o.s.id !== backup.s.id).slice(0, n) };
+  return { best, backup, others: rest.filter(o => !backup || o.s.id !== backup.s.id).slice(0, n), advised: away };
 }
 
 if (typeof module === 'object' && module.exports) {

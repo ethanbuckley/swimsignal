@@ -8690,6 +8690,18 @@ What the page does now.
 
 The full list within reach stays under the answer, as before.
 
+### Never a suggestion under official advice (19 December 2026)
+
+Ethan's review of #1051 found Ullswater, Glenridding, set under advice against bathing, offered as plan B with a green
+"Low risk" and no warning. `planAnswer` sorted plan B by group and catchment only; `planSpots` puts advised places last
+in their group but still in it. Now (**new**, plan.js `planAnswer`): a place under official advice restricting
+swimming (`planAdvised`) is never the best bet, plan B or one of "Also within reach". Those within reach are listed
+after them under "Under official advice", nearest first, each with its advice in the brief form and "Follow it first."
+A place the visitor picked, or kept as spot or plan B, stays, and its card now shows its advice or notice
+(`betAdvice`). With every place within reach under advice the answer says "No place to suggest" and lists them. A
+notice that does not restrict swimming does not exclude a place; the card shows it to read first. The lists of places
+below the answer are unchanged.
+
 ## Measured river change on the spot page (18 December 2026)
 
 **New placement.** The River level cell in the main spot page’s Conditions section shows the measured change and its two UK times directly below the gauge. The different-watercourse qualification moves into view beside the station. Both use the existing caption style.

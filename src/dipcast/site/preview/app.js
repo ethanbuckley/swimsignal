@@ -889,11 +889,14 @@ function offersHtml(v) {
 // "River Lune, Devil's Bridge, Kirkby Lonsdale" is Devil's Bridge in a sentence.
 const shortName = s => { const x = s.name.split(', '); return x.length > 1 && s.river && x[0] === s.river ? x[1] : x[0]; };
 const actWord = a => ({ paddle: 'by kayak or canoe', sup: 'by paddleboard' })[a] || '';
+// Official advice on a suggestion, in the plan's brief words (P.official): only on a place the plan names itself,
+// since planAnswer never suggests one under advice. A notice that does not restrict swimming is read first, too.
+const betAdvice = s => { const o = P.official(s); return !o ? '' : `<p class="brief-official"><b>${o.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(o.brief)}. ${o.restricts ? 'Follow it first.' : 'Read it first.'}</p>`; };
 function betHtml(o, k, head, why, extra = '') {
   const s = o.s, l = dayLevel(s, PLAN.day);
   return `<div class="bet${k === 1 ? ' best' : ''}"><p class="bet-k">${k} · ${esc(head)}</p>
     <p class="bet-h"><a href="${link({ id: s.id, day: PLAN.day })}">${esc(s.name)}</a><span class="bet-lv ${P.cls(l)}">${esc(P.shortLevel(l))}</span></p>
-    <p class="meta">${esc(P.capFirst(milesAway(o.miles)))}${s.river && !s.name.includes(s.river) ? ` · ${esc(s.river)}` : ''}</p>${why ? `<p class="bet-why">${why}</p>` : ''}${extra}</div>`;
+    <p class="meta">${esc(P.capFirst(milesAway(o.miles)))}${s.river && !s.name.includes(s.river) ? ` · ${esc(s.river)}` : ''}</p>${betAdvice(s)}${why ? `<p class="bet-why">${why}</p>` : ''}${extra}</div>`;
 }
 function planAnswerHtml() {
   const f = PLAN.from; if (!f || (f.here && !here)) return '';
@@ -901,7 +904,10 @@ function planAnswerHtml() {
   const byId = new Map(DATA.spots.map(s => [s.id, s])), milesOf = s => P.kmBetween(start, s) / MILE_KM;
   const river = PLAN.river && DATA.spots.some(s => s.river === PLAN.river) ? PLAN.river : null, p = { ...PLAN, river };
   const A = planAnswer(planSpots(DATA.spots, p, milesOf), p, byId, milesOf, 5);
-  if (!A.best) return '';
+  // The places under official advice within reach, apart and with their advice: never a suggestion (plan.js, planAnswer).
+  const advisedHtml = !A.advised.length ? '' : `<h3>Under official advice</h3><ul class="also advised">${A.advised.map(o => `<li><a href="${link({ id: o.s.id, day: PLAN.day })}">${esc(o.s.name)}</a> <span class="meta">${esc(milesAway(o.miles))}</span>${betAdvice(o.s)}</li>`).join('')}</ul>`;
+  if (!A.best) return !A.advised.length ? '' : `<section class="block answer" aria-labelledby="ans-h"><h2 id="ans-h" tabindex="-1">No place to suggest</h2>
+    <p class="sec-lede">Every listed place within reach is under official advice against swimming. Try a longer distance.</p>${advisedHtml}</section>`;
   const day = PLAN.day, best = A.best.s, b = A.backup && A.backup.s, name = f.here ? 'where you are' : f.name;
   const why = s => esc(((P.answer(s, day, DATA, now()).why || [])[0]) || '');
   // A paddle's finish: the first listed spot downstream (stretches.py), inside the best bet so the trip reads as one.
@@ -921,6 +927,7 @@ function planAnswerHtml() {
       : `<button type="button" class="btn primary" data-do="plan-keep" data-spot="${esc(best.id)}"${b ? ` data-backup="${esc(b.id)}"` : ''}${fin ? ` data-finish="${esc(fin.id)}"` : ''}>Keep this plan</button>`}
       <a class="btn" href="${HOME}?view=map#at=${best.lat},${best.lon}" data-do="plan-map" data-id="${esc(best.id)}">${IC.map}See on the map</a></p>
     ${A.others.length ? `<h3>Also within reach</h3><ul class="also">${A.others.map(o => `<li><a href="${link({ id: o.s.id, day })}">${esc(o.s.name)}</a> <span class="meta">${esc(milesAway(o.miles))}</span> <span class="${P.cls(o.level)}">${esc(P.shortLevel(o.level))}</span> <button type="button" class="textbtn" data-do="plan-b" data-id="${esc(o.s.id)}">Make plan B</button></li>`).join('')}</ul>` : ''}
+    ${advisedHtml}
     <p class="meta">Low risk is the forecast for sewage pollution, not a safety check. Miles in a straight line.</p></section>`;
 }
 function planResultsHtml() {

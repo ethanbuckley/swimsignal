@@ -319,6 +319,28 @@ test('the search finds a river by its name, and a place by every word typed', ()
   assert.deepEqual(P.planPlaces(spots, 'crook lune').map(s => s.id), ['lune-b'], 'every word, in any order');
   assert.equal(P.searchKey("Crook o\u2019 Lune"), 'crook o lune');
 });
+test('a place under official advice is never suggested, and comes back apart (19 Dec 2026, Ullswater as plan B)', () => {
+  const ADVICE = [{line: 'Advice against bathing due to sewage', publisher: 'Environment Agency', link: 'https://environment.data.gov.uk/bwq/x',
+    since: '2026-12-17', checked: '2026-12-18', state: 'checked', restricts: true}];
+  const spots = [spot('advised-near', 1, 'low', {catchment: 'a', official: ADVICE}),
+    spot('clear', 2, 'low', {catchment: 'a'}),
+    spot('advised-apart', 3, 'low', {catchment: 'b', official: ADVICE}),
+    spot('apart', 9, 'moderate', {catchment: 'b'}),
+    spot('notice-only', 4, 'low', {catchment: 'a', official: [{...ADVICE[0], restricts: false}]})];
+  const byId = new Map(spots.map(s => [s.id, s])), p = {day: '2026-10-01', within: 20, kind: 'all'};
+  const A = P.planAnswer(P.planSpots(spots, p, milesOf), p, byId, milesOf);
+  assert.equal(A.best.s.id, 'clear', 'the nearest low place under advice is passed over');
+  assert.equal(A.backup.s.id, 'notice-only', 'not the low place in another catchment that is under advice');
+  assert.deepEqual(A.others.map(o => o.s.id), ['apart']);
+  assert.deepEqual(A.advised.map(o => o.s.id), ['advised-near', 'advised-apart'], 'listed apart, nearest first');
+  // Picked or kept by the visitor: kept, and not listed apart again.
+  const mine = P.planAnswer(P.planSpots(spots, p, milesOf), {...p, spot: 'advised-near', backup: 'advised-apart'}, byId, milesOf);
+  assert.deepEqual([mine.best.s.id, mine.backup.s.id, mine.advised.length], ['advised-near', 'advised-apart', 0]);
+  // Everything within reach under advice: nothing suggested, all of it apart.
+  const only = spots.filter(s => s.official && s.official[0].restricts), byOnly = new Map(only.map(s => [s.id, s]));
+  const none = P.planAnswer(P.planSpots(only, p, milesOf), p, byOnly, milesOf);
+  assert.deepEqual([none.best, none.backup, none.advised.length], [null, null, 2]);
+});
 test('a river picked in the search is kept in the address, and an earlier river is not', () => {
   const plan = {day: '2026-10-03', from: {name: 'River Lune', lat: 54.15, lon: -2.65}, within: 20, kind: 'all', river: 'River Lune'};
   assert.equal(P.readPlan(P.planHash(plan), DATES).river, 'River Lune');
