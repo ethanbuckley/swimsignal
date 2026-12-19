@@ -1,0 +1,13 @@
+diff --git a/.github/workflows/site.yml b/.github/workflows/site.yml
+index a9302035..4e88e011 100644
+--- a/.github/workflows/site.yml
++++ b/.github/workflows/site.yml
+@@ -295,7 +295,7 @@ jobs:
+           # All files go up together, so the copy is one run's snapshot.
+           max_h=12
+           files=(state/live_history.parquet state/live_latest.parquet state/dipcast.duckdb state/verification_live.json)
+-          for f in state/live_coverage.parquet state/poll_log.parquet state/ecoli_samples.parquet state/ecoli_samples_status.json state/water_temp_estimates.parquet state/verification_archive.duckdb state/verification_sealed.duckdb; do
++          for f in state/live_coverage.parquet state/poll_log.parquet state/ecoli_samples.parquet state/ecoli_samples_status.json state/water_temp_estimates.parquet state/verification_archive.duckdb state/verification_sealed.duckdb state/gauge_levels.json; do
+             if [ -f "$f" ]; then files+=("$f"); fi   # later additions, uploaded once the build has written them
+           done
+           # The issued-forecast history, one file a month (src/dipcast/issue_history.py): every month's, so a cold
