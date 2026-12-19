@@ -8885,3 +8885,28 @@ Ethan asked for a public Galileo Explorer that replays a real storm across a riv
 - **The day by name on a later day's tab (new, refines #1044).** The row says "Forecast for Sunday", never "Forecast
   for tomorrow": on Sunday's tab the reader is already looking at Sunday, and "tomorrow" there reads as Monday. On
   today's tab the chart's lines keep "tomorrow", which is right from today.
+
+## The week's rain against the same weeks in 2023 to 2025 (19 December 2026)
+
+Ethan's decision (19 December): include rain norms where supported, ship the dated comparison at complete places
+only, name the statistic used, never "usual". Code: `src/dipcast/rain_week.py`, `scripts/rain_week_norm.py`,
+`weekWord` and `weekHtml` in `preview/rain.js`. Evidence: [the 7-day norm check](RAIN-NORM-CHECK-2026-12.md)
+(development, seen years).
+
+- **One line on the Rain tile's face, under the figure** (**reversing** "No 'wetter than usual' sentence" above, which
+  rested on there being no 7-day norm; the check now supports a dated one): "Wetter than this week in 2023 to 2025",
+  "Drier than …" or "About the same as …". Whole words, in ink, no figure, no colour.
+- **Names the years, never "usual"** (**new**). Three years is a short record. "Usual" waits for the 1991 to 2020
+  ERA5-Land norm and its own checks (ERA5-LAND-POINT-NORM-2026-12.md).
+- **The statistic, in the sheet** (**new**): above the columns, the word again, then "18 mm in the 7 days to Friday 18
+  December, against 3 to 9 mm in the middle half of those weeks", and under it "Compared with the 25th to 75th
+  percentile of the 7-day totals ending within 15 days of 18 December in 2023, 2024 and 2025, from Open-Meteo's
+  archive for this square." Whole mm. Where rounding would make the numbers contradict the word (18 mm "wetter" than
+  a top of 17.8), the sheet gives the word alone.
+- **Complete places only** (**new**): the 79 places whose square has the cached archive for all of 2023, 2024 and
+  2025 (57 squares). The other 43 get no line, never a guess from fewer years.
+- **The tile's own week**: the 7 whole UK days before today, the figure on the face. If any day has no figure, no line.
+  The norm's days are UTC days, an hour apart from UK days in summer; the live-versus-archive check used the same.
+- **Frozen file, no request**: `data/processed/rain_week_norm.v1.json` (about 200 KB, read by the build, not shipped
+  to the browser) holds each square's 25th and 75th percentiles for every day of the year. The line rides in
+  `rain_timeline.week` in `data/spot/<id>.json`.
