@@ -114,3 +114,28 @@ season, so this is weaker evidence than the first check.
   0.5, and the wording tested for that.
 - **Cost to add the places' own squares:** up to 108 squares not already in the set, about 1 call each per refresh,
   about 216 a day, which fits under the 1,000 cap (332 + 108 = 440 a refresh) but competes for the same spare calls.
+
+## The ensemble range check, stated before reading (19 December 2026)
+
+Ethan's rule: uncertainty ranges only where validated and understandable. Written before the state release was
+downloaded or any member compared with a gauge.
+
+- **Members:** `rain_members` in `forecast_overflows` (state release `dipcast.duckdb`), each MOGREPS-UK member's
+  rain for a forecast day at an overflow's 0.1° square. For each square, issue day (UTC, the first build that day
+  with members) and target day, one row. Leads 1 to 4 (the page's days 2 to 5); lead 0 is part-observed.
+- **Observed:** the EA Hydrology API's 15-minute rainfall (`rainfall-t-900-mm-qualified`) summed into UK days, at
+  each gauge of the places' table (`place_rain_gauges.v1.json`) whose 0.1° square has logged members; a day needs 90%
+  of its slots. One request a gauge, about 50 to 80. No Open-Meteo call.
+- **Days:** target days 19 October to 15 December 2026.
+- **Inside:** the gauge's day total within the members' lowest to highest, widened by 0.2 mm each way (one tip of
+  a gauge's bucket).
+- **Bars, fixed now.** A range is proposed for the page only if all hold:
+  1. At each lead 1 to 4, the share inside is between 0.40 and 0.60 (a perfect 3-member ensemble: about 0.50), with
+     the 95% interval (bootstrap by gauge) inside 0.30 to 0.70.
+  2. On days the gauge measured 1 mm or more, the share inside is at least 0.35 at each lead (dry days must not carry
+     the score).
+  3. Spread means something: rank correlation between the range's width and the members' mean error is at least
+     0.20 at each lead.
+  Failing any, no range on the page; the record says which failed.
+- **Limits:** about two months, one season; a point gauge against a 0.1° square; members logged for overflow squares
+  only, so places are scored where a gauge's square has an overflow.
