@@ -5082,7 +5082,8 @@ LAB = ROOT / "prototypes" / "research-lab"
 LAB_DATA = ("ecoli_evidence.v1.json", "lake_observations.v1.json", "lake_imagery.v1.json",
             "satellite/pilot_runs.json", "research_catalogue.v1.json", "sampling_planner.v1.json", "lake-img",
             "overflow_ledger.v1.json",   # exhibit 6 (25 Nov 2026); the season file (stage 2) stays out: no page shows it
-            "coastal_rain_history.v1.json")   # exhibit 10 (11 Dec 2026): the beach pages' past samples by rain
+            "coastal_rain_history.v1.json",   # exhibit 10 (11 Dec 2026): the beach pages' past samples by rain
+            "storm_wharfe_2026_12.v1.json")   # exhibit 11 (19 Dec 2026): the Wharfe storm replay, records and one dated forecast
 # The overflow ledger's public copy (exhibit 6, 25 Nov 2026): without its company dimension. Ethan decided on 19 Nov 2026
 # that the table by company is not shown, and the file's `company` block would be that table at a public URL; the page
 # draws no company, so `companies` and each overflow's company index go too. Everything the page reads stays.
@@ -5354,6 +5355,11 @@ def write_lab_refresh(site: Path, paths_from_build: bool = False) -> dict:
         # exhibit 10: every beach's samples split by the rain before them; a new season's samples bring a new export
         "beach-rain": {"label": "Beach samples by rain", "short": "beach samples", "as_of": _lab_date(out / "data" / "coastal_rain_history.v1.json", "generated_at"),
                        "refresh": "by hand, after each bathing season (scripts/coastal_c1/export_rain_history.py)", "stale_days": None},
+        # exhibit 11: one week's records and one dated forecast, assembled once (scripts/make_storm_replay.py); a replay
+        # of the past, so it is never called old
+        "storm": {"label": "Storm replay, River Wharfe", "short": "storm replay", "as_of": _lab_date(out / "data" / "storm_wharfe_2026_12.v1.json", "made"),
+                  "outcomes_to": _lab_date(out / "data" / "storm_wharfe_2026_12.v1.json", "outcomes_to"),
+                  "refresh": "one dated replay, made by hand (scripts/make_storm_replay.py)", "stale_days": None},
         "catalogue": {"label": "Research records", "short": "records", "as_of": _lab_date(out / "data" / "research_catalogue.v1.json", "written"),
                       "refresh": "with each research record", "stale_days": None},
     }
