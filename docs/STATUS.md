@@ -106,6 +106,12 @@ Galileo, local branch `research/galileo-peak-notice-20261217` at 1f3064b (pushed
 
 ## 8. Next
 
+- Upstream gauges for advance notice of rising water (roadmap, Ethan 19 Dec): scoping and a test
+  protocol under way in Workstream 3. No swimmer feature until a frozen test on held-out storms beats
+  persistence at the spot gauge.
+- `gauge_levels.json` between builds: patch ready at `actions/patches/site-yml-gauge-levels-state.patch`
+  for Ethan to apply (`git apply`), since this token cannot edit workflows.
+
 - Fill in from the four workstream reports.
 - Verify the three prospective persistence forecasts for the period ending 09:00 UTC 19 Dec.
 - Extend IMERG history before any claim about forecast gain.
