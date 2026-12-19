@@ -59,7 +59,11 @@ Galileo, local branch `research/galileo-peak-notice-20261217` at 1f3064b (pushed
   bias correction. One season, one region. Not shown to generalise.
 - P1 point bias correction on forecast-high days (19 Dec, b4fffd4): typical high days better
   (MAE 13.79 to 13.60, 116 of 177 gauges), observed extremes worse (42.76 to 44.83, 128 of 172).
-  One correction cannot serve both. Next: a "could reach" upper figure scored on crossings.
+  One correction cannot serve both.
+- "Could reach" upper figure on forecast-high days (19 Dec, d1eeb92): reaches 78.5-79.7% of observed
+  extremes against 45.8% for the point forecast; crossed on 9.3-9.4% of forecast-high days (nominal 5%);
+  only about 37% of warning days were extremes. Met its development bar. Next: the later five-gauge
+  archive, then a prospective log.
 - Shadow logs running: river level ahead (all leads, 156-168 rows a day since 15 Dec), Wharfe twin, lake satellite 2027, algae weather,
   ML-combined v2-live (2027).
 
@@ -102,13 +106,17 @@ Galileo, local branch `research/galileo-peak-notice-20261217` at 1f3064b (pushed
   rain, Yorkshire Water overflow reports, the frozen HY0 forecast of 15 Dec. HY0's range held 79% of
   gauge-hours in this storm but only 27-36% over 21 months; the page quotes both. Decide: link it
   from the Research page and Wharfe place pages.
+- #1049 upstream scope (docs only): merge. If the build gap is the binding limit, allow place pages
+  to fetch EA readings live in the browser? That reverses the "no third-party request" decision.
 - Any switch change, merge or deploy from the workstream PRs.
 
 ## 8. Next
 
-- Upstream gauges for advance notice of rising water (roadmap, Ethan 19 Dec): scoping and a test
-  protocol under way in Workstream 3. No swimmer feature until a frozen test on held-out storms beats
-  persistence at the spot gauge.
+- Upstream gauges for advance notice (roadmap, Ethan 19 Dec): scope + protocol UPSTREAM-1 in draft
+  PR #1049. 47 of 85 EA river places have an upstream EA gauge within 50 km; only 6 have travel-time
+  evidence (lag 3 h or more over 5+ rises). The limit is lead time (lag minus feed delay minus build
+  gap), not coverage. First step: measure feed age and build gaps from the logs. Test once on
+  Oct 2020 to Sep 2024.
 - `gauge_levels.json` between builds: patch ready at `actions/patches/site-yml-gauge-levels-state.patch`
   for Ethan to apply (`git apply`), since this token cannot edit workflows.
 
