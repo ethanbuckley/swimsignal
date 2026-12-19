@@ -195,7 +195,8 @@ def load(now: datetime | None = None, fetch=None, budget_s: float = BUDGET_S, so
         return {"state": "no table", "gauges": 0}
     now, fetch = now or datetime.now(UTC), fetch or _get
     from dipcast import beach_rain_word   # imported here: it imports this module
-    keep = {g["measure"] for g in gauges.values()} | beach_rain_word.measures()
+    from dipcast import place_gauges   # the places' own gauges (place_gauges.py), from the same pages: no request
+    keep = {g["measure"] for g in gauges.values()} | beach_rain_word.measures() | place_gauges.measures()
     cut, need = now - timedelta(hours=KEEP_H), now - timedelta(hours=COLD_H)
     held = {m: {t: v for t, v in rows.items() if t > cut} for m, rows in read_cache().items() if m in keep}
     since = read_since()
