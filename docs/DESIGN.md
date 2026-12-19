@@ -8713,8 +8713,11 @@ river level", 4 December, and "Measured river change on the spot page", 18 Decem
   the same 5 cm rule, same-river gauge, trend ending within six hours. The chart never works out a word of its own.
   Under it the level and the UK reading time; the browser adds the age and keeps it current each minute.
 - **The line ends at that reading (new).** The chart stops at the reading the section shows (`river_state`), and the
-  words under it end on it ("to 1.11 m (the reading above, 12:45)"). A newer page reading than the file's last is added at
-  its own time, joined only when it is the next slot, else a dot after a gap.
+  words under it end on it ("to 1.11 m (the reading above, 12:45)"). The build makes them the same reading: where the
+  kept readings run past the latest lookup's, the spot's reading moves on to the newest kept one before anything reads
+  it (level_history.newest_reading; Ethan, 19 Dec: use the newest reading, never cut real readings off). The page keeps
+  a guard for files and spot data from different builds: a newer page reading than the file's last is added at its own
+  time (joined only when it is the next slot, else a dot after a gap), and file readings after the page's are left off.
 - **24 hours, 48 hours, 7 days (new; Ethan, 19 Dec: 48 hours first).** The page's existing chips (`.chip`,
   `aria-pressed`, 44 px), one tap away.
 - **Reading a point (new).** Tap or drag on the chart, or focus it and use the arrow keys (Home, End, Escape): a cross on
