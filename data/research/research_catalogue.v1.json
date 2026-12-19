@@ -2703,6 +2703,10 @@
     {
      "doc": "docs/RIVER-RISE-HISTORY-CONTRACT-v1.md",
      "quote": "A month is shown only with at least **480 hours counted** (20 days of hours) **and readings in both of its years**"
+    },
+    {
+     "doc": "docs/UPSTREAM-GAUGES-SCOPE-2026-12.md",
+     "quote": "Protocol UPSTREAM-1 (written 19 December 2026, before any data is fetched or scored)"
     }
    ],
    "prs": [
