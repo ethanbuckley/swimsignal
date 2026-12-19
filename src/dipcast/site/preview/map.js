@@ -53,9 +53,12 @@ function load() {
   ready.catch(() => { ready = null; });
   return ready;
 }
+// The next look (docs/DESIGN.md, "The next look", 19 December 2026) shows the provider's own colours: the same tiles
+// and licence, without the grey-land filter, so parks, woods and fells read as they do outdoors.
+const natural = () => document.documentElement.classList.contains('nx');
 function tiles() {
   const opts = { maxZoom: 19, attribution: CONF.credit };
-  if (!tint) return L.tileLayer(CONF.url, opts);
+  if (!tint || natural()) return L.tileLayer(CONF.url, opts);
   const Tinted = L.TileLayer.extend({ createTile(coords, done) {
     const c = document.createElement('canvas'), img = new Image(); img.crossOrigin = 'anonymous';
     img.onload = () => { c.width = img.naturalWidth; c.height = img.naturalHeight;
@@ -96,14 +99,14 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
     // A tap picks the nearest place within a finger's width, so a 16 px dot is not a 16 px target.
     HOME.map.on('click', e => { const at = HOME.map.latLngToContainerPoint(e.latlng); let best = null, d = 26;
       for (const p of HOME.points) { const q = HOME.map.latLngToContainerPoint([p.lat, p.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < d) { d = r; best = p; } }
-      if (!best) { let dw = 20; for (const w of HOME.waters || []) { const q = HOME.map.latLngToContainerPoint([w.lat, w.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dw) { dw = r; best = { id: 'water:' + w.id }; } } }
+      if (!best) { let dw = 20; for (const w of HOME.waters && SHOW.waters ? HOME.waters : []) { const q = HOME.map.latLngToContainerPoint([w.lat, w.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dw) { dw = r; best = { id: 'water:' + w.id }; } } }
       // Then an overflow within 16 px, whose dot is 7 px across: its own words open, and the tap is not read as water.
-      if (!best) { let dov = 16, hit = null; HOME.olayer.eachLayer(l => { if (!l.getPopup()) return; const q = HOME.map.latLngToContainerPoint(l.getLatLng()), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dov) { dov = r; hit = l; } });
+      if (!best && SHOW.overflows) { let dov = 16, hit = null; HOME.olayer.eachLayer(l => { if (!l.getPopup()) return; const q = HOME.map.latLngToContainerPoint(l.getLatLng()), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dov) { dov = r; hit = l; } });
         if (hit) { hit.openPopup(); return; } }
       if (best || !HOME.onWater) HOME.onPick(best ? best.id : null); else HOME.onWater(e.latlng.lat, e.latlng.lng, HOME.map.getZoom()); });
-    HOME.map.createPane('overflows').style.zIndex = 380; HOME.olayer = L.layerGroup().addTo(HOME.map);
+    HOME.map.createPane('overflows').style.zIndex = 380; HOME.olayer = L.layerGroup(); if (SHOW.overflows) HOME.olayer.addTo(HOME.map);
     HOME.map.on('moveend', () => homeOverflows().catch(() => { HOME.olayer.clearLayers(); if (HOME.ov) HOME.ov.shown(null); }));
-    HOME.map.createPane('outside').style.zIndex = 390; HOME.wlayer = L.layerGroup().addTo(HOME.map); HOME.canvas = L.canvas({ pane: 'outside' });
+    HOME.map.createPane('outside').style.zIndex = 390; HOME.wlayer = L.layerGroup(); if (SHOW.waters) HOME.wlayer.addTo(HOME.map); HOME.canvas = L.canvas({ pane: 'outside' });
     // Smaller with the whole country in view, where 906 full rings drew the coast as a black line.
     HOME.map.on('zoomend', () => HOME.wlayer.eachLayer(l => { if (!l.options.picked) l.setStyle({ weight: small() ? 1 : 1.5 }).setRadius(small() ? 2.5 : 4); })); }
   const small = () => HOME.map.getZoom() < 8;
@@ -148,7 +151,7 @@ function ovFetch(k) {
 const MARK = { spilling: { radius: 7, color: PAPER, weight: 2, fillColor: SPILL, fillOpacity: 1 }, quiet: { radius: 3.5, color: PAPER, weight: 1, fillColor: QUIET, fillOpacity: 1 },
   unknown: { radius: 4, color: NONE, weight: 1.5, dashArray: '2 2', fillColor: PAPER, fillOpacity: 1 } };
 async function homeOverflows() {
-  const call = ++ovCall, ov = HOME && HOME.ov; if (!ov) return;
+  const call = ++ovCall, ov = HOME && HOME.ov; if (!ov || !SHOW.overflows) return;
   if (!OV_INDEX) { OV_INDEX = fetch('data/overflows/index.json').then(r => { if (!r.ok) throw new Error('overflow index'); return r.json(); })
       .then(j => ({ z: j.z, have: new Set(j.tiles), live: Number.isFinite(j.live) ? j.live : null,
         now: Array.isArray(j.discharging) ? j.discharging.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) : null }));
@@ -183,6 +186,15 @@ function popLinks(pieces) {
   for (const p of pieces) if (typeof p === 'string') e.append(p); else { const a = document.createElement('a'); a.href = p.href; a.textContent = p.text; e.append(a); }
   return e;
 }
+// Which layers are drawn (the next look's Layers sheet): the bathing waters outside the forecast and the monitored
+// overflows. The listed places are always drawn. Both on unless the page says otherwise.
+const SHOW = { waters: true, overflows: true };
+function layers(o) {
+  Object.assign(SHOW, o || {}); if (!HOME) return;
+  for (const [k, l] of [['waters', HOME.wlayer], ['overflows', HOME.olayer]]) { const on = HOME.map.hasLayer(l); if (SHOW[k] && !on) l.addTo(HOME.map); else if (!SHOW[k] && on) HOME.map.removeLayer(l); }
+  if (!SHOW.overflows && HOME.ov) HOME.ov.shown(null);
+  if (SHOW.overflows) homeOverflows().catch(() => {});
+}
 const homeTo = (at, zoom = 10) => { if (HOME) HOME.map.setView([at.lat, at.lon], zoom, move()); };
 
 // ------------------------------------------------------------------------------------------------ one place
@@ -209,5 +221,5 @@ async function place(slot, s, points, lines) {
     const b = L.latLngBounds([[s.lat, s.lon], ...points.map(p => [p.lat, p.lon])]);
     if (points.length) PLACE.map.fitBounds(b, { padding: [28, 28], maxZoom: 14, animate: false }); else PLACE.map.setView([s.lat, s.lon], 12, { animate: false }); }
 }
-window.PVMap = { home, homeTo, place, load, tiles };
+window.PVMap = { home, homeTo, place, load, tiles, layers, size: () => { if (HOME) HOME.map.invalidateSize(); } };
 })();
