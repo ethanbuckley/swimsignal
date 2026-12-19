@@ -147,3 +147,32 @@ above. UK days (00:00 to 00:00 local) are reported beside it, not deciding. The 
 overflow; rows are reduced to one per square, issue day and lead, taking the first build of the issue day with
 members. Overflow positions come from `overflows.parquet` (1,425 of the 1,548 overflows with members have one).
 Target days end at 15 December as stated; the log's later days are not read.
+
+### Ensemble range readout (19 December 2026): fails bar 1, no range on the page
+
+`scripts/ensemble_range_check.py`, `RAIN-NORM-CHECK-2026-12-ensemble-readout.json`. Inputs: the state release's
+`dipcast.duckdb` (asset updated 13:14 UTC 19 December, read only, in a scratch folder), 338 overflow squares with
+members, 44 of the places' gauges inside one of them, 40 with a Hydrology 15-minute series, 39 with whole days. 40 EA
+requests. No Open-Meteo call. Hydrology readings are marked "Unchecked" for these weeks.
+
+| Lead | Gauge-days | Inside range | 95% interval | Wet days (1 mm+) inside | Width vs error (rank r) | Median width |
+|---|---|---|---|---|---|---|
+| 1 | 2,106 | 0.691 | 0.673 to 0.707 | 0.459 (884) | 0.84 | 1.3 mm |
+| 2 | 2,067 | 0.680 | 0.657 to 0.702 | 0.479 (868) | 0.81 | 2.0 mm |
+| 3 | 2,028 | 0.667 | 0.647 to 0.688 | 0.467 (836) | 0.78 | 2.6 mm |
+| 4 | 1,608 | 0.678 | 0.659 to 0.697 | 0.488 (629) | 0.81 | 3.0 mm |
+
+- **Bar 1 fails at every lead**: the gauge falls inside the range about two days in three, not about half. Dry days
+  carry it: when all three members say nothing and the gauge measures under 0.2 mm, the day counts as inside.
+- Bar 2 passes (0.46 to 0.49 on wet days). Bar 3 passes as written, but the width and the error both grow with the
+  amount of rain, so a high rank correlation here does not show the spread adds anything beyond the amount. I did not
+  check that.
+- Outside the range, the gauge is more often above it (18% to 20% of days) than below (12% to 13%).
+- UK days instead of model days give the same verdict (0.665 to 0.694 inside).
+- Members' mean against the gauge's mean over the same days: 3.75 to 4.55 mm against 4.02 to 4.37 mm.
+
+What this supports (development evidence, one season, seen once): a range drawn for every day would be right more
+often than "half the time" suggests, because most dry days are easy. On wet days it holds the gauge about half the time,
+as a 3-member ensemble should. Neither reading makes a range a swimmer can use without a stated meaning, and the
+statement said no range if a bar failed. So no range, as Ethan decided. A next check, stated as new before reading:
+wet-day-only coverage and a spread test that holds the amount fixed, once the log has a second season's months.
