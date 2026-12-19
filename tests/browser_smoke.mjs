@@ -65,6 +65,13 @@ const PAGES = [
   [`preview/?view=plan#day=${DAY}&from=Bude&at=50.83%2C-4.55&within=20&kind=sea`, '#results .sea li', 'plan-sea'],
   // An outing whose spot is not in its plan (a plan for beaches, the spot a river): its box still shows the spot.
   [`preview/?view=plan#day=${DAY}&from=Bude&at=50.83%2C-4.55&within=20&kind=sea&spot=thames-henley&act=paddle`, '#outing', 'outing-chosen'],
+  // The next look (?ui=next, 19 Dec 2026): its four pages draw, Saved both empty and with two places. ?ui=next is kept
+  // in localStorage; every preview page above has a case, which clears it first, so they still run the current look.
+  ['preview/?ui=next', '#q'],
+  [`preview/?ui=next&view=plan#day=${DAY}&from=Reading&at=51.45%2C-0.97&within=50`, '#from'],
+  ['preview/?ui=next&view=map', '#mq'],
+  ['preview/?ui=next&view=saved', '.nx-empty', 'nx-empty'],
+  ['preview/?ui=next&view=saved', '.nx-scard', 'nx-saved'],
 ];
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
@@ -129,7 +136,7 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
       globalThis.Date = F; })();` }, s);
     // The Saved route needs a fresh browser state, then two saved spots for the comparison to exist.
     // In a try: it runs in every frame, and a spot page's sandboxed frames may not read storage.
-    if (saved) await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.clear(); ${['saved', 'blocked', 'dismissed', 'iphone'].includes(saved) ? `localStorage.setItem('dipcast.saved', ${JSON.stringify(JSON.stringify(IDS.slice(0, 2)))});` : ''}${['spot-alerts', 'one'].includes(saved) ? `localStorage.setItem('dipcast.saved', ${JSON.stringify(JSON.stringify(IDS.slice(0, 1)))});` : ''} } catch (e) { /* a frame without storage */ }` }, s);
+    if (saved) await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.clear(); ${['saved', 'blocked', 'dismissed', 'iphone', 'nx-saved'].includes(saved) ? `localStorage.setItem('dipcast.saved', ${JSON.stringify(JSON.stringify(IDS.slice(0, 2)))});` : ''}${['spot-alerts', 'one'].includes(saved) ? `localStorage.setItem('dipcast.saved', ${JSON.stringify(JSON.stringify(IDS.slice(0, 1)))});` : ''} } catch (e) { /* a frame without storage */ }` }, s);
     const notify = setting => send('Browser.setPermission', { permission: { name: 'notifications' }, setting, origin: BASE.slice(0, -1) });
     if (saved === 'blocked') await notify('denied');
     if (saved === 'dismissed') { await notify('prompt');
