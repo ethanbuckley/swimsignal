@@ -1,4 +1,7 @@
-"""Draw the link-preview image (src/dipcast/site/icons/og.png, 1200 x 630) that messaging apps
+"""Superseded on 19 December 2026: icons/og.png is now drawn with the swimmer mark by
+assets/brand/swimmer-2026-12/build.py --site (docs/DESIGN.md, "Swimmer mark"). Kept for the record.
+
+Draw the link-preview image (src/dipcast/site/icons/og.png, 1200 x 630) that messaging apps
 and social sites show for a shared link. Rerun after a change of name or tagline:
 
     uv run --with pillow python scripts/make_share_image.py --name SwimSignal
