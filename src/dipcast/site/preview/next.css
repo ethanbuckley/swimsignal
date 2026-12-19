@@ -1,0 +1,389 @@
+/* SwimSignal, the next look (docs/DESIGN.md, "The next look", 19 December 2026). Loaded only when a reader has turned
+   it on with ?ui=next (app.js, NEXT), over preview.css, and every rule is under html.nx, so the pages as they are stay
+   exactly as they are. Home, Plan, Map and Saved are drawn by app.js's "the next look"; a place's own page keeps its
+   layout and takes the new header and bar.
+
+   The system, in one place:
+   - Figtree, one family (decided 8 December 2026). Titles 30 px on a phone, 40 px from 768 px, 700. Section heads
+     20 px 700. Body 16 px. Small text 13 px. No capitals for labels, no tracking.
+   - Ink on a soft natural white; white surfaces only where something is grouped (a card, a field, a sheet), with a
+     1 px line and no shadow, except a map's floating controls, which need one to read over the map.
+   - Deep teal for the one primary action on a screen (filled) and for links. Corners: 12 px controls, 16 px cards
+     and photos, 24 px sheets. Every touch target 44 px or more.
+   - Levels as muted tints with the level's dark word on them (4.9:1 or more), never colour alone. A day with no data
+     is grey with diagonal hatching and the words "No data". No monitored overflow upstream is teal, in words. */
+
+html.nx {
+  --bg: #f4f6f5; --line: #e1e7e6; --hair: rgba(15, 28, 35, .08);
+  --brand: #0b6e78; --brand-deep: #08555d; --brand-soft: #e1f0ef;
+  --t-low: #dcf1e3; --t-moderate: #fbedc9; --t-high: #fde1d1; --t-veryhigh: #f8d6d4; --t-clear: #d8efed; --t-none: #eceff0;
+  --r-ctl: 12px; --r-card: 16px; --r-sheet: 24px;
+  --nx-title: 30px; --nx-h2: 20px; --nx-body: 16px; --nx-small: 13px; --nx-tiny: 12px;
+  --nx-bar: 56px; --nx-tabs: 64px;
+  --float-shadow: 0 1px 2px rgba(15, 28, 35, .14), 0 4px 14px rgba(15, 28, 35, .10);
+}
+@media (min-width: 768px) { html.nx { --nx-title: 40px; --nx-h2: 22px; --nx-body: 17px; } }
+html.nx body { background: var(--bg); font-size: var(--nx-body); }
+html.nx { scroll-padding-top: 72px; scroll-padding-bottom: calc(var(--nx-tabs) + 16px); }
+
+/* ---------------------------------------------------------------- the header and the bar */
+html.nx .nx-bar { position: sticky; top: 0; z-index: 1100; min-height: var(--nx-bar); gap: 16px; }
+html.nx .nx-bar .brand { font-size: 19px; font-weight: 700; }
+html.nx .nx-top { display: none; }
+html.nx .nx-about { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; margin-right: -10px; border-radius: var(--r-ctl); color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none; }
+html.nx .nx-about:hover { color: var(--ink); background: var(--bar-hover); }
+html.nx .nx-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: var(--nx-tabs); background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); }
+html.nx .nx-tabs > a { gap: 3px; min-height: var(--nx-tabs); font-size: var(--nx-tiny); font-weight: 600; color: #5d6b72; }
+html.nx .nx-tabs a[aria-current] { color: var(--brand-deep); box-shadow: none; font-weight: 700; }
+html.nx .nx-tabs .nx-ic { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 15px; }
+html.nx .nx-tabs a[aria-current] .nx-ic { background: var(--brand-soft); }
+html.nx .nx-tabs a[aria-current] .ic { stroke-width: 2.2; }
+html.nx .nx-tabs .n { top: 4px; left: calc(50% + 10px); border-radius: 10px; }
+@media (min-width: 960px) {
+  html.nx .nx-tabs { display: none; }
+  html.nx .nx-top { display: flex; gap: 4px; margin-left: 24px; }
+  html.nx .nx-top a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--r-ctl); color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none; }
+  html.nx .nx-top a:hover { color: var(--ink); background: var(--bar-hover); }
+  html.nx .nx-top a[aria-current] { color: var(--brand-deep); background: var(--brand-soft); }
+}
+
+/* ---------------------------------------------------------------- shared parts */
+html.nx .nx-main { max-width: 720px; margin: 0 auto; padding-bottom: calc(var(--nx-tabs) + 24px + env(safe-area-inset-bottom)); }
+@media (min-width: 960px) { html.nx .nx-main { padding-bottom: 48px; } }
+html.nx .nx-hello { padding: 20px var(--gutter) 8px; }
+html.nx .nx-hello h1 { font-size: var(--nx-title); line-height: 1.1; font-weight: 700; letter-spacing: 0; }
+html.nx .nx-home .nx-hello h1 { max-width: 9em; }
+html.nx .nx-hello .field, html.nx .nx-search .field { margin-top: 16px; border-radius: var(--r-ctl); border-color: #cdd6d6; background: var(--card); }
+html.nx .nx-search .field input { height: 52px; font-size: 17px; }   /* 17 px: Safari on an iPhone zooms a smaller field */
+html.nx .nx-lede { margin-top: 10px; font-size: var(--nx-small); color: var(--muted); }
+html.nx .nx-body { padding: 0 var(--gutter); }
+html.nx .nx-sec { margin-top: 28px; }
+html.nx .nx-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+html.nx .nx-h h2, html.nx .nx-sec > h2:not(.nx-k) { font-size: var(--nx-h2); font-weight: 700; line-height: 1.2; }
+html.nx .nx-h a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; margin: -10px -10px -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; }
+html.nx .nx-k { font-size: var(--nx-small); font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+html.nx .nx-sub { margin: 24px 0 10px; font-size: 17px; font-weight: 700; }
+html.nx .nx-issued { margin: 24px 0 0; }
+html.nx .nx-more-line { margin-top: 4px; }
+html.nx .textbtn { font-size: 15px; }
+html.nx .textbtn .ic { width: 18px; height: 18px; }
+
+/* A level: a tint with the level's word. */
+html.nx .nx-chip { flex: none; display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; border-radius: 8px; font-size: var(--nx-small); font-weight: 700; line-height: 1.2; white-space: nowrap; background: var(--t-none); color: var(--k-na); }
+html.nx .nx-chip.lv-low { background: var(--t-low); } html.nx .nx-chip.lv-moderate { background: var(--t-moderate); }
+html.nx .nx-chip.lv-high { background: var(--t-high); } html.nx .nx-chip.lv-veryhigh { background: var(--t-veryhigh); }
+html.nx .nx-chip.lv-clear { background: var(--t-clear); }
+
+/* Photos: one shape, rounded, never with words on them. */
+html.nx .nx-photo, html.nx .nx-thumb { display: block; object-fit: cover; background: #dfe6e7; }
+html.nx .nx-thumb { flex: none; width: 64px; height: 64px; border-radius: 12px; }
+html.nx .nx-nophoto { display: grid; place-items: center; color: #8a979d; }
+html.nx .nx-nophoto .ic { width: 26px; height: 26px; }
+
+/* A row: photo, name and where, the level, a chevron. One hairline between rows, no box round each. */
+html.nx .nx-list { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+html.nx .nx-list > li { display: flex; align-items: center; }
+html.nx .nx-list > li + li { border-top: 1px solid var(--line); }
+html.nx .nx-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 84px; color: var(--ink); text-decoration: none; }
+html.nx .nx-row:hover { background: #f7f9f9; }
+html.nx .nx-row > .ic { flex: none; color: #98a4aa; width: 18px; height: 18px; margin-left: -4px; }
+html.nx .nx-rmain { flex: 1; min-width: 0; display: grid; gap: 2px; }
+html.nx .nx-rmain b { font-weight: 700; font-size: 16px; line-height: 1.25; }
+html.nx .nx-rmain .nx-chip { justify-self: start; margin-top: 4px; }
+html.nx .nx-rmain .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.nx .nx-rnotice, html.nx .nx-rwhy { font-size: var(--nx-small); line-height: 1.35; }
+html.nx .nx-rnotice { color: #7a4b00; font-weight: 600; }
+html.nx .nx-rwhy { color: var(--muted); }
+html.nx .nx-mini { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-right: 10px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--card); color: var(--brand-deep); font-size: 14px; font-weight: 600; cursor: pointer; }
+html.nx .nx-mini:hover { background: var(--brand-soft); }
+html.nx .nx-mini .ic { width: 16px; height: 16px; }
+
+/* Buttons: one filled teal per screen for the main action, the rest outlined. */
+html.nx .nx-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 20px; border-radius: var(--r-ctl); background: var(--brand); color: #fff; font-weight: 700; font-size: 16px; text-decoration: none; border: 0; cursor: pointer; }
+html.nx .nx-cta:hover { background: var(--brand-deep); }
+html.nx .nx-cta .ic { width: 18px; height: 18px; }
+html.nx .nx-ghost, html.nx .nx-wide { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 1px solid #c9d3d3; border-radius: var(--r-ctl); background: var(--card); color: var(--brand-deep); font-weight: 700; font-size: 15px; text-decoration: none; cursor: pointer; }
+html.nx .nx-ghost:hover, html.nx .nx-wide:hover { background: var(--brand-soft); }
+html.nx .nx-ghost .ic { width: 18px; height: 18px; }
+html.nx .nx-ghost[aria-pressed="true"] .ic { fill: currentColor; }
+html.nx .nx-wide { display: flex; width: 100%; margin-top: 16px; border: 1.5px solid var(--brand); }
+
+/* Official advice and notices: always in view where the place is, in words. */
+html.nx .nx-notice { margin-top: 10px; padding: 8px 12px; border-left: 3px solid var(--notice-line); background: var(--notice-bg); border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.4; }
+html.nx .nx-notice.restricts { border-left-color: var(--veryhigh); background: #fdeeed; }
+html.nx .nx-since { margin-top: 10px; font-size: 14px; line-height: 1.4; color: var(--ink); }
+html.nx .nx-since b { font-weight: 700; }
+html.nx .nx-why { margin-top: 8px; font-size: 15px; line-height: 1.4; color: #34444c; }
+
+/* ---------------------------------------------------------------- the five days, aligned */
+html.nx .nx-dayhead, html.nx .nx-cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+html.nx .nx-dayhead { margin-top: 12px; }
+html.nx .nx-dayhead li { display: flex; justify-content: center; gap: 4px; font-size: var(--nx-tiny); color: var(--muted); }
+html.nx .nx-dayhead b { font-weight: 600; color: var(--ink); }
+html.nx .nx-cells { margin-top: 6px; }
+html.nx .nx-cell { display: grid; place-items: center; min-height: 40px; padding: 2px; border-radius: 8px; text-decoration: none; text-align: center; font-size: var(--nx-tiny); font-weight: 700; line-height: 1.1; }
+html.nx .nx-cell.lv-low { background: var(--t-low); } html.nx .nx-cell.lv-moderate { background: var(--t-moderate); }
+html.nx .nx-cell.lv-high { background: var(--t-high); } html.nx .nx-cell.lv-veryhigh { background: var(--t-veryhigh); }
+html.nx .nx-cell:hover { outline: 2px solid rgba(15, 28, 35, .18); outline-offset: -2px; }
+html.nx .nx-cell.nx-miss { color: var(--k-na); background: repeating-linear-gradient(135deg, #eef1f2 0 5px, #e1e6e8 5px 7px); border: 1px dashed #a9b3b8; font-weight: 600; }
+html.nx .nx-flat { display: block; margin-top: 6px; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 700; text-align: center; background: var(--t-none); }
+html.nx .nx-flat.lv-clear { background: var(--t-clear); }
+@media (min-width: 480px) { html.nx .nx-cell { font-size: 13px; min-height: 44px; } }
+
+/* ---------------------------------------------------------------- home */
+html.nx .nx-feature { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+html.nx .nx-fphoto { display: block; color: var(--ink); text-decoration: none; }
+html.nx .nx-fphoto .nx-photo { width: 100%; aspect-ratio: 16 / 9; height: auto; }
+html.nx .nx-fbody { padding: 14px 16px 16px; }
+html.nx .nx-fhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+html.nx .nx-fname { display: grid; gap: 2px; min-width: 0; color: var(--ink); text-decoration: none; }
+html.nx .nx-fname b { font-size: 22px; font-weight: 700; line-height: 1.2; }
+html.nx .nx-fname span { font-size: 14px; color: var(--muted); }
+html.nx .nx-fname:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+html.nx .nx-fhead .nx-chip { margin-top: 2px; }
+html.nx .nx-yours .nx-list { margin-top: 12px; }
+html.nx .nx-ghostrow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 16px; border: 1px dashed #b9c5c6; border-radius: var(--r-card); background: transparent; text-align: left; cursor: pointer; color: var(--ink); }
+html.nx .nx-ghostrow:hover { background: var(--card); border-style: solid; }
+html.nx .nx-ghostrow > .ic { width: 22px; height: 22px; color: var(--brand); }
+html.nx .nx-ghostrow > span { display: grid; gap: 2px; }
+html.nx .nx-ghostrow b { font-weight: 700; color: var(--brand-deep); }
+html.nx .nx-nearby .meta { margin-top: 8px; }
+html.nx .nx-go { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 28px; }
+html.nx .nx-go a { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); color: var(--ink); text-decoration: none; }
+html.nx .nx-go a:hover { border-color: #b9c5c6; }
+html.nx .nx-go a > .ic { width: 24px; height: 24px; color: var(--brand); }
+html.nx .nx-go span { display: grid; gap: 1px; min-width: 0; }
+html.nx .nx-go b { font-weight: 700; font-size: 15px; }
+html.nx .nx-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: 62%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter) 6px; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+html.nx .nx-scroll::-webkit-scrollbar { display: none; }
+html.nx .nx-scroll > li { scroll-snap-align: start; }
+html.nx .nx-area { display: grid; gap: 4px; color: var(--ink); text-decoration: none; }
+html.nx .nx-area .nx-photo { width: 100%; aspect-ratio: 4 / 3; height: auto; border-radius: var(--r-card); margin-bottom: 6px; }
+html.nx .nx-area b { font-weight: 700; font-size: 16px; line-height: 1.25; }
+html.nx .nx-area:hover b { text-decoration: underline; }
+@media (min-width: 768px) { html.nx .nx-scroll { grid-auto-columns: 30%; } }
+/* A search: the opening's words step aside, the results are rows. */
+html.nx .nx-home.searching .nx-lede, html.nx .nx-home.has-q .nx-lede { display: none; }
+html.nx .nx-found .block { margin-top: 24px; }
+html.nx .nx-found .block h2 { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+html.nx .nx-found .rows { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+html.nx .nx-found .rows > li + li { border-top: 1px solid var(--line); }
+html.nx .nx-found .row { padding: 10px 12px; }
+html.nx .nx-found .daysnear { margin-top: 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px; }
+html.nx .nx-found .meta { margin-top: 8px; }
+
+/* ---------------------------------------------------------------- plan */
+html.nx .nx-plan .nx-hello { padding-bottom: 4px; }
+html.nx .nx-nearline { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+html.nx .nx-days { margin-top: 12px; }
+html.nx .nx-days ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; background: none; border: 0; border-radius: 0; overflow: visible; }
+html.nx .nx-days li + li { border-left: 0; }
+html.nx .nx-day { display: grid; justify-items: center; align-content: center; gap: 0; min-height: 68px; padding: 8px 2px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-ctl); color: var(--ink); }
+html.nx .nx-day span { font-size: 13px; color: var(--muted); font-weight: 600; }
+html.nx .nx-day b { font-size: 20px; font-weight: 700; line-height: 1.2; }
+html.nx .nx-day.on { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: none; }
+html.nx .nx-day.on span { color: #fff; }
+html.nx .nx-day::after { display: none; }
+html.nx .nx-share { display: block; width: 70%; height: 4px; margin-top: 5px; border-radius: 2px; background: var(--track); overflow: hidden; }
+html.nx .nx-share > i { display: block; height: 100%; background: var(--low); }
+html.nx .nx-day.on .nx-share { background: rgba(255, 255, 255, .35); }
+html.nx .nx-day.on .nx-share > i { background: #fff; }
+html.nx .nx-controls { display: flex; gap: 10px; margin-top: 12px; }
+html.nx .nx-select { position: relative; flex: 1; display: flex; align-items: center; }
+html.nx .nx-select select, html.nx .nx-listpick select { appearance: none; -webkit-appearance: none; width: 100%; min-height: 48px; padding: 0 40px 0 14px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--card); color: var(--ink); font: 600 16px/1 var(--font-text); cursor: pointer; }
+html.nx .nx-select > .ic, html.nx .nx-listpick > .ic:last-child { position: absolute; right: 12px; pointer-events: none; color: var(--muted); }
+html.nx .nx-ctl { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--card); color: var(--ink); font-weight: 600; font-size: 16px; cursor: pointer; }
+html.nx .nx-ctl:hover, html.nx .nx-select select:hover { border-color: #b9c5c6; }
+html.nx .nx-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 700; }
+html.nx .nx-answer { margin-top: 24px; }
+html.nx .nx-best { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+html.nx .nx-bphoto .nx-photo { width: 100%; aspect-ratio: 16 / 9; height: auto; }
+html.nx .nx-btext { padding: 14px 16px 16px; }
+html.nx .nx-tag { font-size: var(--nx-small); font-weight: 700; color: var(--brand-deep); }
+html.nx .nx-bhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 2px; }
+html.nx .nx-bhead h3 { font-size: 22px; font-weight: 700; line-height: 1.2; }
+html.nx .nx-bhead h3 a { color: var(--ink); text-decoration: none; }
+html.nx .nx-bhead h3 a:hover { text-decoration: underline; }
+html.nx .nx-btext > .meta { margin-top: 2px; }
+html.nx .nx-btext .nx-cta { display: flex; width: 100%; margin-top: 14px; }
+html.nx .nx-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+html.nx .nx-acts .nx-ghost { flex: 1; }
+html.nx .nx-fin { margin-top: 10px; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+html.nx .nx-all { margin-top: 24px; border-top: 1px solid var(--line); }
+html.nx .nx-all > summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; font-weight: 700; cursor: pointer; list-style: none; color: var(--brand-deep); }
+html.nx .nx-all > summary::-webkit-details-marker { display: none; }
+html.nx .nx-all > summary::after { content: ""; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin: -4px 6px 0 0; }
+html.nx .nx-all[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+html.nx .nx-plan #results .block { margin-top: 12px; }
+html.nx .nx-plan #results .block h2 { font-size: 17px; font-weight: 700; }
+html.nx .nx-plan #results .rows, html.nx .nx-plan #results .starts { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+html.nx .nx-plan #results .rows > li + li, html.nx .nx-plan #results .starts > li + li { border-top: 1px solid var(--line); }
+html.nx .nx-plan #results .row { padding: 10px 12px; }
+html.nx .nx-plan #results .starts a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 16px; text-decoration: none; color: var(--ink); border: 0; border-radius: 0; background: none; }
+html.nx .nx-plan #results .starts a:hover { background: #f7f9f9; }
+html.nx .nx-plan #results .starts .fig-k { font-size: 16px; font-weight: 600; color: var(--ink); }
+html.nx .nx-plan #results .starts .fig { flex: none; font-size: 15px; font-weight: 700; color: var(--k-low); }
+html.nx .nx-plan #results .starts .fig small { font-size: 13px; font-weight: 600; }
+html.nx .nx-plan #results .daysnear { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px; }
+html.nx .nx-seg { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; border: 0; }
+html.nx .nx-seg legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+html.nx .nx-segbtn { min-height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--card); text-align: left; font-weight: 600; cursor: pointer; }
+html.nx .nx-segbtn[aria-pressed="true"] { border: 2px solid var(--brand); background: var(--brand-soft); color: var(--brand-deep); }
+html.nx .nx-sheetbox .meta + .meta { margin-top: 8px; }
+
+/* ---------------------------------------------------------------- map */
+html.nx .nx-mapview { max-width: none; padding: 0; }
+html.nx .nx-mapwrap { position: fixed; left: 0; right: 0; top: var(--nx-bar); bottom: calc(var(--nx-tabs) + env(safe-area-inset-bottom)); }
+@media (min-width: 960px) { html.nx .nx-mapwrap { bottom: 0; } }
+html.nx .nx-mapwrap .map-slot { position: absolute; inset: 0; height: auto; border: 0; border-radius: 0; }
+html.nx .nx-mapwrap .pv-map { position: absolute; inset: 0; height: 100%; border-radius: 0; }
+html.nx .nx-mapwrap .map-wait { padding: 80px 16px; text-align: center; }
+html.nx .nx-mapwrap .leaflet-top.leaflet-left { top: auto; bottom: 120px; left: auto; right: 0; }
+html.nx .nx-mapwrap .leaflet-control-zoom { border: 0; box-shadow: var(--float-shadow); border-radius: var(--r-ctl); overflow: hidden; }
+html.nx .nx-mapwrap .leaflet-control-zoom a { width: 44px; height: 44px; line-height: 44px; }
+html.nx .nx-float { position: absolute; left: 0; right: 0; top: 0; z-index: 900; padding: 10px 12px 0; pointer-events: none; }
+html.nx .nx-float > * { pointer-events: auto; }
+html.nx .nx-mtop { display: flex; gap: 8px; align-items: flex-start; }
+html.nx .nx-mfind { position: relative; flex: 1; min-width: 0; }
+html.nx .nx-mfind .field { margin: 0; border: 0; border-radius: var(--r-ctl); box-shadow: var(--float-shadow); }
+html.nx .nx-mfind .field input { height: 48px; font-size: 17px; }
+html.nx .nx-moffers { position: absolute; left: 0; right: 0; top: 54px; background: var(--card); border-radius: var(--r-ctl); box-shadow: var(--float-shadow); overflow: hidden; }
+html.nx .nx-moffers:empty { display: none; }
+html.nx .nx-moffers li + li { border-top: 1px solid var(--line); }
+html.nx .nx-moffers button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px; border: 0; background: none; text-align: left; cursor: pointer; }
+html.nx .nx-moffers button:hover { background: #f4f7f7; }
+html.nx .nx-moffers button > span { display: grid; gap: 1px; min-width: 0; }
+html.nx .nx-moffer-none { padding: 14px; }
+html.nx .nx-fab { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: var(--r-ctl); background: var(--card); box-shadow: var(--float-shadow); color: var(--ink); cursor: pointer; }
+html.nx .nx-fab:hover { background: #f4f7f7; }
+html.nx .nx-fab .nx-badge { position: absolute; top: 6px; right: 6px; min-width: 10px; height: 10px; padding: 0; }
+html.nx .nx-mdays { margin-top: 8px; }
+html.nx .nx-mdays ol { display: flex; gap: 6px; background: none; border: 0; border-radius: 0; overflow-x: auto; scrollbar-width: none; }
+html.nx .nx-mdays li + li { border-left: 0; }
+html.nx .nx-mdays .daytab { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--card); box-shadow: var(--float-shadow); font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--ink); }
+html.nx .nx-mdays .daytab.on { background: var(--ink); color: #fff; box-shadow: var(--float-shadow); }
+html.nx .nx-mdays .daytab::after { display: none; }
+html.nx .nx-float .notice { margin: 8px 0 0; }
+html.nx .nx-msheet { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 950; }
+html.nx .nx-card { position: relative; padding: 12px 14px 14px; background: var(--card); border-radius: 20px; box-shadow: var(--float-shadow); max-height: calc(100% - 140px); overflow-y: auto; }
+html.nx .nx-msheet { max-height: calc(100% - 130px); display: flex; flex-direction: column; justify-content: flex-end; }
+html.nx .nx-peek { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 12px 14px; }
+html.nx .nx-peek > p:first-child { flex: 1 1 100%; font-size: 15px; }
+html.nx .nx-peek > .meta { flex: 1; }
+html.nx .nx-peek .nx-mini { margin: 0; }
+html.nx .nx-grab { display: grid; place-items: center; width: 100%; height: 22px; margin: -8px 0 4px; padding: 0; border: 0; background: none; cursor: pointer; }
+html.nx .nx-grab i { width: 40px; height: 5px; border-radius: 3px; background: #c5ced0; }
+html.nx .nx-cphoto { display: block; margin: 0 -14px 12px; }
+html.nx .nx-cphoto .nx-photo { width: 100%; aspect-ratio: 2 / 1; height: auto; }
+html.nx .nx-chead { display: flex; align-items: center; gap: 12px; }
+html.nx .nx-chead .nx-thumb { width: 56px; height: 56px; }
+html.nx .nx-ctext { flex: 1; min-width: 0; }
+html.nx .nx-ctext h2 { font-size: 19px; font-weight: 700; line-height: 1.2; }
+html.nx .nx-ctext h2 a { color: var(--ink); text-decoration: none; }
+html.nx .nx-chead .x { margin: -6px -8px -6px -4px; }
+html.nx .nx-cacts { display: flex; gap: 8px; margin-top: 12px; }
+html.nx .nx-cacts .nx-cta { flex: 1; }
+html.nx .nx-key { display: grid; gap: 8px; margin-top: 8px; }
+html.nx .nx-checks { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; }
+html.nx .nx-checks legend { padding: 0; font-weight: 700; margin-bottom: 8px; }
+html.nx .nx-checks label, html.nx .nx-layer { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+html.nx .nx-layer > span { display: grid; gap: 2px; }
+html.nx .nx-layer.off b { color: var(--muted); }
+html.nx .nx-checks input { width: 22px; height: 22px; accent-color: var(--brand); flex: none; }
+html.nx .nx-layer.on::before, html.nx .nx-layer.off::before { content: ""; flex: none; width: 22px; }
+html.nx .nx-dot { width: 14px; height: 14px; border-radius: 50%; flex: none; background: var(--unknown); }
+html.nx .nx-dot.lv-low { background: var(--low); } html.nx .nx-dot.lv-moderate { background: var(--moderate); } html.nx .nx-dot.lv-high { background: var(--high); }
+html.nx .nx-dot.lv-veryhigh { background: var(--veryhigh); } html.nx .nx-dot.lv-clear { background: var(--clear); }
+html.nx .nx-sheetbox h3 { margin: 24px 0 4px; font-size: 17px; font-weight: 700; }
+@media (min-width: 960px) {
+  html.nx .nx-float { right: auto; width: 400px; padding: 16px; }
+  html.nx .nx-msheet { left: 16px; right: auto; bottom: 16px; width: 400px; }
+  html.nx .nx-mapwrap .leaflet-top.leaflet-left { bottom: 24px; right: 8px; }
+}
+
+/* ---------------------------------------------------------------- saved */
+html.nx .nx-titlerow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html.nx .nx-icbtn { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+html.nx .nx-icbtn:hover { background: var(--hover); }
+html.nx .nx-icbtn .ic { width: 24px; height: 24px; }
+html.nx .nx-listpick { position: relative; display: flex; align-items: center; margin-top: 12px; max-width: 320px; }
+html.nx .nx-listpick > .ic:first-child { position: absolute; left: 12px; pointer-events: none; color: var(--muted); }
+html.nx .nx-listpick select { padding-left: 42px; }
+html.nx .nx-board { margin-top: 8px; }
+html.nx .nx-boardhead { position: sticky; top: var(--nx-bar); z-index: 5; padding: 8px 0 6px; background: var(--bg); }
+html.nx .nx-boardhead .nx-dayhead { margin: 4px 13px 0; }
+html.nx .nx-boardhead > .meta { display: block; padding: 0 12px; }
+html.nx .nx-scards { display: grid; gap: 10px; }
+html.nx .nx-scard { padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
+html.nx .nx-shead { display: flex; align-items: center; gap: 8px; }
+html.nx .nx-sname { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+html.nx .nx-sname .nx-thumb { width: 52px; height: 52px; }
+html.nx .nx-sname > span { display: grid; gap: 1px; min-width: 0; }
+html.nx .nx-sname b { font-weight: 700; font-size: 17px; line-height: 1.2; }
+html.nx .nx-sname:hover b { text-decoration: underline; }
+html.nx .nx-keep { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--brand); cursor: pointer; }
+html.nx .nx-keep .ic { fill: currentColor; width: 22px; height: 22px; }
+html.nx .nx-keep:hover { background: var(--brand-soft); }
+html.nx .nx-scard .nx-cells { margin-top: 10px; }
+html.nx .nx-scard .since { margin-top: 8px; font-size: var(--nx-small); }
+html.nx .nx-sum { padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-ctl); }
+html.nx .nx-settings { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+html.nx .nx-settings li + li { border-top: 1px solid var(--line); }
+html.nx .nx-setting { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 14px; border: 0; background: none; color: var(--ink); text-align: left; font-size: 16px; cursor: pointer; }
+html.nx .nx-setting:hover { background: #f7f9f9; }
+html.nx .nx-setting > span { flex: 1; font-weight: 600; }
+html.nx .nx-setting > b { font-weight: 600; color: var(--muted); font-size: 15px; }
+html.nx .nx-setting > .ic:first-child { color: var(--brand); }
+html.nx .nx-setting > .ic:last-child { color: #98a4aa; width: 18px; height: 18px; }
+html.nx .nx-empty { margin-top: 12px; text-align: left; }
+html.nx .nx-eboard { padding: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
+html.nx .nx-eboard .nx-dayhead { margin-top: 0; }
+html.nx .nx-ghostcells i { height: 28px; border-radius: 8px; border: 1px dashed #c6d0d1; }
+html.nx .nx-empty h2 { margin-top: 20px; font-size: 24px; font-weight: 700; }
+html.nx .nx-empty > p { margin-top: 8px; color: #34444c; }
+html.nx .nx-empty > p:has(.nx-cta) { margin-top: 16px; }
+html.nx .nx-pick { padding-right: 2px; }
+html.nx .nx-pick .nx-row { min-height: 76px; }
+
+/* ---------------------------------------------------------------- sheets */
+@media screen {
+  html.nx:has(.nx-main section.sec[data-sec].open) { overflow: hidden; }
+  html.nx .nx-main section.sec[data-sec].sheet-only:not(.open) { display: none; }
+  html.nx .nx-main section.sec[data-sec].sheet-only > h2 { display: none; }
+  html.nx .nx-main section.sec[data-sec].sheet-only.open { margin: 0; padding: 0; border: 0; }
+  html.nx .nx-main section.sec[data-sec].open::after { content: ""; position: fixed; inset: 0; z-index: 1300; background: var(--scrim); }
+  html.nx .nx-main section.sec[data-sec].open > .sec-body { position: fixed; z-index: 1301; left: 0; right: 0; bottom: 0; max-height: 88vh; max-height: 88dvh; padding: 0 var(--gutter) calc(28px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; background: var(--card); border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
+  html.nx .nx-main .sheet-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 10px; background: var(--card); }
+  html.nx .nx-main .sheet-h { font-size: 22px; font-weight: 700; }
+  html.nx .nx-main .sheet-x { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--hover); cursor: pointer; }
+  html.nx .nx-main .sec-body > h2:first-of-type, html.nx .nx-main .sec-body .sec-h { display: none; }
+  html.nx .nx-main .sec-body .sec-said { display: none; }
+  html.nx .nx-main .sec-body .brief { display: grid; gap: 12px; }
+  html.nx .nx-main .sec-body .brief-card { padding: 14px; border: 1px solid var(--line); border-radius: var(--r-card); }
+  @media (min-width: 768px) {
+    html.nx .nx-main section.sec[data-sec].open > .sec-body { left: auto; top: 0; width: 520px; max-height: none; border-radius: 0; padding: 0 24px 40px; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.nx .nx-main section.sec[data-sec].open > .sec-body { animation: nx-rise .22s ease-out; }
+  @keyframes nx-rise { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+}
+
+/* ---------------------------------------------------------------- wide screens */
+@media (min-width: 768px) {
+  html.nx .nx-hello { padding-top: 36px; }
+  html.nx .nx-feature { display: grid; grid-template-columns: 1fr 1fr; }
+  html.nx .nx-fphoto .nx-photo { aspect-ratio: auto; height: 100%; min-height: 240px; }
+  html.nx .nx-fbody { padding: 18px 20px; align-self: center; }
+  html.nx .nx-best { display: grid; grid-template-columns: 44% 1fr; }
+  html.nx .nx-bphoto .nx-photo { aspect-ratio: auto; height: 100%; min-height: 260px; }
+  html.nx .nx-btext { padding: 18px 20px 20px; }
+}
+@media (min-width: 1100px) {
+  html.nx .nx-main:not(.nx-mapview) { max-width: 880px; }
+}
+html.nx .foot { margin-top: 40px; }
+/* The map's credit stays in view: over the map, under the day chips on a phone, where the place's sheet cannot cover it. */
+html.nx .nx-mapwrap .leaflet-bottom.leaflet-right { bottom: auto; top: 108px; }
+html.nx .nx-mapwrap .leaflet-control-attribution { border-radius: 6px 0 0 6px; font-size: 11px; }
+@media (min-width: 960px) { html.nx .nx-mapwrap .leaflet-bottom.leaflet-right { top: auto; bottom: 0; } }
