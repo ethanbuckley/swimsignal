@@ -339,6 +339,14 @@ function answer(s, iso, data, nowMs) {
   // pollution is whether the river is up. It was four sections down, under The place. Not part of the level.
   const gauge = isToday && gaugeCondition(s, nowMs);
   if (gauge) out.conditions.push(gauge);
+  // RIVER-LEVEL-AHEAD on a later day (days 1 to 3 only, rivers only, while DIPCAST_RIVER_LEVEL_AHEAD is a, b or c):
+  // the wording is outing.js's levelAhead, the one Ethan picked by the switch's letter. Its own row, never the
+  // "River level" key, so it is not taken for today's reading (app.js, conditionValue) or replaced by it. An estimate,
+  // never part of the level (docs/DESIGN.md, "River level on the next days").
+  const rs = s.river_state, river = rs && !rs.stale && rs.water !== 'lake' && s.kind !== 'lake';
+  const rla = !isToday && river && typeof levelAhead === 'function' ? levelAhead(rs, iso, dayNm(iso)) : '';
+  if (rla) out.conditions.push({ k: 'River level forecast', v: rla,
+    note: `${rs.station ? `Gauge at ${rs.station}. ` : ''}An estimate from a recent reading and the rain forecast, not a reading. Not part of the level.` });
   // The river's cloudiness, today only: an EA turbidity sensor on the spot's own river against that sensor's usual
   // (experience.js, clarityNow; docs/DESIGN.md, "River cloudiness in the conditions"). Not part of the level.
   const cl = iso === today() && typeof clarityNow === 'function' ? clarityNow(s, nowMs) : null;
