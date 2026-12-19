@@ -56,3 +56,61 @@ The first readout passed every bar (`RAIN-NORM-CHECK-2026-12-readout.json`). A p
   week's class (against the archive norm of 2023 to 2025, same window rule) equal to the archive week's class in at
   least 0.80 of square-weeks. Failing either, a line needs its norm built from the live source, or a correction
   fitted and checked; it does not ship on the archive norm.
+
+## Readout (19 December 2026)
+
+Run from this branch with the shared rain cache read-only; gauge files and the live/archive answers went to a scratch
+folder. Requests: 46 to the EA Hydrology API (one a gauge), and about 90 Open-Meteo calls for the second check
+(45 squares, one forecast and one archive request per 50 squares).
+
+**First check, passes every bar** (`RAIN-NORM-CHECK-2026-12-readout.json`, `scripts/rain_norm_check.py`):
+
+| | Result | Bar |
+|---|---|---|
+| Places, weeks | 63 places (gauge 0.4 to 10 km away, median 3.9), 9,683 weeks, 2023 to 2025 | |
+| Class agreement | 0.731 (95% 0.72 to 0.74); unrelated classes would give about 0.375 | at least 0.70, low end 0.65 |
+| Estimate says wetter | gauge wetter 72.4%, gauge drier 2.0% (2,929 weeks) | 70%, at most 3% |
+| Estimate says drier | gauge drier 78.1%, gauge wetter 1.5% (2,840 weeks) | (not a bar) |
+| By year | 2023 0.715, 2024 0.744, 2025 0.733 | each at least 0.60 |
+
+Left out: 41 places with under 3 cached years, 10 with no gauge, 5 whose gauge has no Hydrology daily series, 2 with no
+common weeks, 1 failed fetch. Typical week: the estimate within 6 mm of the gauge (median), 1.07 times it.
+
+**Second check, passes both bars** (`RAIN-NORM-CHECK-2026-12-live-readout.json`): 45 squares, 900 square-weeks (7-day
+totals ending each midnight, 25 November to 14 December 2026). Live to archive ratio 0.977, correlation 0.942, median
+difference 3.5 mm; live class equal to archive class in 0.836. Where they differ the live figure is more often the
+drier (59 square-weeks against 15). The Oxford probe's 0.82 was one area. These windows overlap and cover one
+season, so this is weaker evidence than the first check.
+
+## What I would ship, and what I would not
+
+- **A class word, not "usual"**: "Wetter than this week in 2023 to 2025", "About the same as …", "Drier than …",
+  where the place's square has all three cached years (79 of 122 places, 63 of them checked against a gauge). Three
+  years is too short to call "usual", so the words name the years. No figure for the norm, no percentile, whole mm.
+- **Not yet**: "than usual". It needs a long norm in the live source's terms. The cheapest routes, with their costs:
+  - Open-Meteo archive, 1991 to 2020, hourly, one variable: about 78 calls a square (`call_weight`, 10,958 days),
+    about 8,400 for 108 squares; from this Mac at most 3,000 a day, so 3 days. Open-Meteo's free terms are
+    non-commercial, as for all of the site's rain.
+  - The CDS ERA5-Land bulk download (ERA5-LAND-BULK-RAIN-2026-11.md): no Open-Meteo calls, but it needs a free CDS
+    account, which only Ethan can create, and its own match check.
+  - EA gauge daily norms: 82 requests, OGL, decades of record, but a gauge norm against a modelled estimate mixes
+    sources; the first check classed each against its own norm for that reason.
+- Development evidence on seen years. A shipped word would be a new decision in DESIGN.md and would keep the tile's
+  "estimated, not measured".
+
+## The ensemble range (proposal only, no request made)
+
+- **What exists:** MOGREPS-UK, 3 members (control and 2 perturbed), fetched for the overflows' squares only (332
+  squares at the 18 October build, about 1 call each per 12-hour refresh, inside `ENSEMBLE_DAILY_CALLS` 1,000 and
+  only from spare calls). Open-Meteo keeps members for 3 days only, so no past members can be fetched. The build has
+  logged each overflow square's day rain per member (`rain_members` in `forecast_overflows`) since 18 October 2026.
+- **Validated so far:** the members' mean against later rain (ENSEMBLE-RAIN-TEST read, 7 December): mean absolute
+  error at day 5 2.7 mm against 3.4 mm for the single run. That validates a better central figure, not a range.
+- **Why not a range yet:** with 3 members, even a perfect ensemble puts the outcome between its lowest and highest
+  member only about half the time ((n - 1) / (n + 1) = 0.5). "4 to 9 mm" would read as a promise it cannot keep.
+- **What a check would take:** the logged `rain_members` from the state release (a GitHub download, no Open-Meteo
+  call) against EA gauge daily totals for October to December 2026 at the gauges near overflow squares (about 50 EA
+  requests). Bar to set before reading: the share of days inside the members' range, by lead, close to its expected
+  0.5, and the wording tested for that.
+- **Cost to add the places' own squares:** up to 108 squares not already in the set, about 1 call each per refresh,
+  about 216 a day, which fits under the 1,000 cap (332 + 108 = 440 a refresh) but competes for the same spare calls.
