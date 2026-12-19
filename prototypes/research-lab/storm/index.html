@@ -12,7 +12,7 @@
 <meta name="description" content="A replay of 12 to 19 December 2026 on the River Wharfe: rain at the gauges, the river rising gauge by gauge down to Tadcaster, storm overflows reporting, and a forecast made halfway through set against what happened.">
 <link rel="stylesheet" href="../../../src/dipcast/pages/page.css">
 <link rel="stylesheet" href="../lab.css?v=15">
-<link rel="stylesheet" href="storm.css?v=1">
+<link rel="stylesheet" href="storm.css?v=2">
 </head>
 <body class="lab">
 <!-- A stand-in for a repository preview: the site build puts the site's own header here (build_site.site_header). -->
@@ -45,16 +45,19 @@
       <aside class="st-side">
         <div class="st-step" id="step" aria-live="polite"></div>
         <div class="st-nav">
-          <button type="button" id="prev">Back</button>
+          <button type="button" id="prev" aria-keyshortcuts="[">Back</button>
           <span id="stepno" class="note"></span>
-          <button type="button" id="next">Next</button>
+          <button type="button" id="next" aria-keyshortcuts="]">Next</button>
         </div>
         <label class="st-pick"><span>Gauge on the chart</span><select id="gauge"></select></label>
         <p class="note" id="gauge-line"></p>
       </aside>
     </div>
-    <figure class="st-chart" id="chart" aria-label="Rain and river level at the chosen gauge"></figure>
-    <p class="note" id="chart-key"></p>
+    <div class="st-chartbox">
+      <p class="st-readout" id="readout"></p>
+      <figure class="st-chart" id="chart" tabindex="0" aria-label="Rain and river level at the chosen gauge. Tap or drag across it, or use the arrow keys, to move the replay an hour at a time."></figure>
+      <div class="st-chartkey" id="chart-key"></div>
+    </div>
   </div></section>
 
   <section class="sec" id="s-read"><div class="wrap">
@@ -97,6 +100,6 @@
   <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
 </div></footer>
 <script src="../lab.js?v=9"></script>
-<script src="storm.js?v=1"></script>
+<script src="storm.js?v=2"></script>
 </body>
 </html>
