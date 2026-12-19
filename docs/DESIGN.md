@@ -8699,3 +8699,34 @@ The full list within reach stays under the answer, as before.
 **New freshness labels.** Keep the observation clock in UK time and put the elapsed time beside it using the same minute refresh as water temperature. After 24 hours show the last reading’s date and time in place of the value. With an invalid, missing or future timestamp say the reading time is unavailable. Remove the measured change on the first minute check after its six-hour limit, even if an edit keeps the page open.
 
 **Live template parity.** The main site uses the redesign in `site/preview/`. Its Conditions row follows the same timing and same-river rules as classic. Keep absolute UK times in pre-rendered pages and add elapsed time only in the browser. Refresh just this row each minute and on returning to the page.
+
+## River level over the last week on a place's page (19 December 2026)
+
+A chart of the spot gauge's measured level, built on the River level row (**already decided**: "Conditions gives the
+river level", 4 December, and "Measured river change on the spot page", 18 December). Data: `level_history.py` writes
+`data/levels/<gauge>.json`; words and drawing: `preview/river.js`; mount: two lines in `preview/app.js`.
+
+- **Where (new).** Its own section straight after today's Conditions, above "Behind the level": "River level" (or
+  "Lake level"). Today's tab only, and only while the Conditions row shows a current reading (**already decided**: a
+  gauge reading says nothing about Saturday).
+- **The word (already decided).** "Usual level, rising" and the rest are `gaugeCondition`'s, the Conditions row's own:
+  the same 5 cm rule, same-river gauge, trend ending within six hours. The chart never works out a word of its own.
+  Under it the level and the UK reading time; the browser adds the age and keeps it current each minute.
+- **24 hours, 48 hours, 7 days (new).** The page's existing chips (`.chip`, `aria-pressed`); 48 hours first.
+- **Gaps are gaps (new).** Readings sit on the gauge's own time step; a slot the gauge sent nothing for is null in the
+  file and a break in the line. Nothing is drawn between two readings with a missing one between them. The words under
+  the chart count the gaps.
+- **The shaded band is the range the word already uses (new as a picture, already decided as a range).** The EA's
+  typical range for the gauge (the EA does not publish the years), or for SEPA the 5th to 95th percentile of five years
+  of daily means, with the years. The words under the chart say which. No band is drawn where the gauge has no range.
+- **Forecast apart (already decided wording, new picture).** Where RIVER-LEVEL-AHEAD rows are on the page (switch
+  `DIPCAST_RIVER_LEVEL_AHEAD`), the 7-day chart runs three days past a dotted "Forecast" line with a dashed bar for each
+  day's forecast mean, and the lines under it are `levelAhead`'s wording with the "Estimate" tag. Days 1 to 3 only.
+  Never "safe"; never part of the level.
+- **Look (already decided, "The app look").** Figtree, the accent for the line, the river colour for the band,
+  hairline grid, no gradient, no shadow. Inline SVG drawn to the box's own width, so text keeps its size on a phone.
+  The SVG has `role="img"` and an `aria-label` with the same sentence printed under it.
+- **No third-party request (already decided, "Type").** The page reads its own `data/levels/` file, written at build;
+  the browser asks the EA and SEPA nothing.
+- **No upstream gauge yet.** No spot's data links an upstream gauge today; the section names the gauge, its distance
+  and "on a different watercourse" where that is so.
