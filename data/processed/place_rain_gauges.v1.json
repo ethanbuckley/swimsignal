@@ -1,0 +1,958 @@
+{
+ "fetched_at": "2026-12-19T15:08:24+00:00",
+ "gauges": {
+  "006403": {
+   "lat": 55.23791,
+   "lon": -1.91898,
+   "measure": "006403-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Font"
+  },
+  "014555": {
+   "lat": 54.97002,
+   "lon": -2.5006,
+   "measure": "014555-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Haltwhistle"
+  },
+  "026958": {
+   "lat": 54.68323,
+   "lon": -2.252,
+   "measure": "026958-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Greenhills Farm"
+  },
+  "047439": {
+   "lat": 54.31489,
+   "lon": -2.18057,
+   "measure": "047439-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Sedbusk"
+  },
+  "051250": {
+   "lat": 54.37969,
+   "lon": -2.10542,
+   "measure": "051250-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Ivelet Grainsholme Farm"
+  },
+  "062046": {
+   "lat": 54.07144,
+   "lon": -1.91362,
+   "measure": "062046-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Grimwith"
+  },
+  "062916": {
+   "lat": 53.91192,
+   "lon": -1.66277,
+   "measure": "062916-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": null
+  },
+  "064280": {
+   "lat": 53.86912,
+   "lon": -1.31941,
+   "measure": "064280-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Bramham"
+  },
+  "074740": {
+   "lat": 53.92315,
+   "lon": -1.9322,
+   "measure": "074740-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Silsden Reservoir"
+  },
+  "082509": {
+   "lat": 53.36703,
+   "lon": -1.59795,
+   "measure": "082509-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Redmires"
+  },
+  "1121": {
+   "lat": 52.71832,
+   "lon": -2.71722,
+   "measure": "1121-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Monkmoor"
+  },
+  "1331": {
+   "lat": 52.59639,
+   "lon": -2.47163,
+   "measure": "1331-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Willey"
+  },
+  "1602": {
+   "lat": 52.05292,
+   "lon": -2.73714,
+   "measure": "1602-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Broomy Hill"
+  },
+  "1772": {
+   "lat": 51.79378,
+   "lon": -2.61545,
+   "measure": "1772-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": null
+  },
+  "1792": {
+   "lat": 52.30741,
+   "lon": -2.72816,
+   "measure": "1792-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Brimfield"
+  },
+  "1793": {
+   "lat": 52.51853,
+   "lon": -2.88197,
+   "measure": "1793-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Long Mynd"
+  },
+  "245176TP": {
+   "lat": 51.58871,
+   "lon": -0.1126,
+   "measure": "245176TP-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Hornsey"
+  },
+  "246424TP": {
+   "lat": 51.50115,
+   "lon": -0.20555,
+   "measure": "246424TP-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Holland Park"
+  },
+  "248332TP": {
+   "lat": 51.67221,
+   "lon": -1.95295,
+   "measure": "248332TP-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Shorncote"
+  },
+  "251530TP": {
+   "lat": 51.68976,
+   "lon": -1.67952,
+   "measure": "251530TP-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "St Johns"
+  },
+  "253861TP": {
+   "lat": 51.79458,
+   "lon": -1.56278,
+   "measure": "253861TP-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Worsham"
+  },
+  "256230TP": {
+   "lat": 51.74909,
+   "lon": -1.27206,
+   "measure": "256230TP-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Osney Lock"
+  },
+  "261021TP": {
+   "lat": 51.65388,
+   "lon": -1.28804,
+   "measure": "261021TP-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Abingdon"
+  },
+  "264254TP": {
+   "lat": 51.61763,
+   "lon": -1.11528,
+   "measure": "264254TP-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Benson"
+  },
+  "264845TP": {
+   "lat": 51.53237,
+   "lon": -1.13568,
+   "measure": "264845TP-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Cleeve"
+  },
+  "280826TP": {
+   "lat": 51.22612,
+   "lon": -0.7748,
+   "measure": "280826TP-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Farnham"
+  },
+  "281186TP": {
+   "lat": 51.11989,
+   "lon": -0.85192,
+   "measure": "281186TP-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Bordon"
+  },
+  "3288": {
+   "lat": 52.54211,
+   "lon": -1.69694,
+   "measure": "3288-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Lea Marston"
+  },
+  "3323": {
+   "lat": 53.02581,
+   "lon": -1.72338,
+   "measure": "3323-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Ashbourne"
+  },
+  "3380": {
+   "lat": 53.40517,
+   "lon": -1.73898,
+   "measure": "3380-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": null
+  },
+  "3404": {
+   "lat": 53.28786,
+   "lon": -1.57919,
+   "measure": "3404-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Barbrook"
+  },
+  "3616": {
+   "lat": 53.22531,
+   "lon": -1.70113,
+   "measure": "3616-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Ashford Hall"
+  },
+  "3771": {
+   "lat": 52.94803,
+   "lon": -1.08839,
+   "measure": "3771-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Colwick"
+  },
+  "45101": {
+   "lat": 51.13838,
+   "lon": -3.7588,
+   "measure": "45101-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": null
+  },
+  "45158": {
+   "lat": 51.06991,
+   "lon": -3.64344,
+   "measure": "45158-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Hawkridge Withypool"
+  },
+  "46100": {
+   "lat": 50.39098,
+   "lon": -3.70144,
+   "measure": "46100-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Harbertonford"
+  },
+  "46168": {
+   "lat": 50.68002,
+   "lon": -3.73877,
+   "measure": "46168-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Mardon Down"
+  },
+  "46169": {
+   "lat": 50.51656,
+   "lon": -3.84137,
+   "measure": "46169-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Holne Priddons Farm"
+  },
+  "47112": {
+   "lat": 50.44091,
+   "lon": -4.01025,
+   "measure": "47112-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Lee Moor"
+  },
+  "49101": {
+   "lat": 50.48178,
+   "lon": -4.70131,
+   "measure": "49101-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Bodmin Callywith"
+  },
+  "49151": {
+   "lat": 50.48078,
+   "lon": -4.46302,
+   "measure": "49151-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "St Cleer"
+  },
+  "50106": {
+   "lat": 50.73747,
+   "lon": -3.91805,
+   "measure": "50106-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Sticklepath"
+  },
+  "52101": {
+   "lat": 50.97176,
+   "lon": -3.12295,
+   "measure": "52101-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Fulwood"
+  },
+  "53108": {
+   "lat": 51.38314,
+   "lon": -2.32541,
+   "measure": "53108-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Bath Claverton"
+  },
+  "53110": {
+   "lat": 51.34193,
+   "lon": -2.26626,
+   "measure": "53110-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Bradford On Avon"
+  },
+  "551440": {
+   "lat": 53.27656,
+   "lon": -2.85401,
+   "measure": "551440-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Folly Gates"
+  },
+  "558016": {
+   "lat": 53.24456,
+   "lon": -1.99771,
+   "measure": "558016-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Cat And Fiddle"
+  },
+  "571894": {
+   "lat": 54.10351,
+   "lon": -2.27294,
+   "measure": "571894-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Stainforth"
+  },
+  "575335": {
+   "lat": 53.86245,
+   "lon": -2.34891,
+   "measure": "575335-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Mearley Hall"
+  },
+  "582970": {
+   "lat": 54.12223,
+   "lon": -2.57295,
+   "measure": "582970-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Wennington Clintsfield"
+  },
+  "584098": {
+   "lat": 54.12868,
+   "lon": -2.71229,
+   "measure": "584098-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": null
+  },
+  "585122": {
+   "lat": 54.40699,
+   "lon": -2.89274,
+   "measure": "585122-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Dubbs No 2"
+  },
+  "586493": {
+   "lat": 54.24678,
+   "lon": -2.92304,
+   "measure": "586493-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "High Newton"
+  },
+  "586820": {
+   "lat": 54.44479,
+   "lon": -3.10328,
+   "measure": "586820-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Mickleden Middle Fell Farm"
+  },
+  "586898": {
+   "lat": 54.4207,
+   "lon": -2.97934,
+   "measure": "586898-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Brathay Hall"
+  },
+  "587552": {
+   "lat": 54.31311,
+   "lon": -2.94604,
+   "measure": "587552-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Tower Wood"
+  },
+  "589359": {
+   "lat": 54.34213,
+   "lon": -3.21744,
+   "measure": "589359-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Ulpha Duddo"
+  },
+  "592448": {
+   "lat": 54.49887,
+   "lon": -3.18195,
+   "measure": "592448-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Seathwaite Farm"
+  },
+  "593321": {
+   "lat": 54.60513,
+   "lon": -3.16025,
+   "measure": "593321-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": null
+  },
+  "593362": {
+   "lat": 54.61415,
+   "lon": -3.15741,
+   "measure": "593362-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Keswick"
+  },
+  "594202": {
+   "lat": 54.58826,
+   "lon": -3.31608,
+   "measure": "594202-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Cornhow"
+  },
+  "600140": {
+   "lat": 54.50017,
+   "lon": -2.93029,
+   "measure": "600140-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Brotherswater"
+  },
+  "600295": {
+   "lat": 54.54828,
+   "lon": -2.98394,
+   "measure": "600295-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Glenridding Greenside Mines"
+  },
+  "600683": {
+   "lat": 54.59258,
+   "lon": -2.95096,
+   "measure": "600683-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "High Row"
+  },
+  "600735": {
+   "lat": 54.63079,
+   "lon": -2.88989,
+   "measure": "600735-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Green Close"
+  },
+  "602253": {
+   "lat": 54.77901,
+   "lon": -2.60862,
+   "measure": "602253-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Haresceugh Castle"
+  },
+  "604142": {
+   "lat": 54.88901,
+   "lon": -2.7085,
+   "measure": "604142-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Castle Carrock"
+  },
+  "605324": {
+   "lat": 54.5837,
+   "lon": -3.23701,
+   "measure": "605324-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Force Crag"
+  },
+  "E12570": {
+   "lat": 51.00854,
+   "lon": -1.33502,
+   "measure": "E12570-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Otterbourne"
+  },
+  "E13980": {
+   "lat": 51.21876,
+   "lon": -1.47375,
+   "measure": "E13980-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Andover"
+  },
+  "E1976": {
+   "lat": 52.61511,
+   "lon": -0.67584,
+   "measure": "E1976-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Wing"
+  },
+  "E22309": {
+   "lat": 52.42623,
+   "lon": 0.74082,
+   "measure": "E22309-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Thetford"
+  },
+  "E22683": {
+   "lat": 51.96743,
+   "lon": 0.93403,
+   "measure": "E22683-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Langham"
+  },
+  "E24289": {
+   "lat": 52.1722,
+   "lon": 0.25129,
+   "measure": "E24289-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Fleam Dyke"
+  },
+  "E24591": {
+   "lat": 52.34556,
+   "lon": 0.48474,
+   "measure": "E24591-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Mildenhall"
+  },
+  "E24632": {
+   "lat": 52.3424,
+   "lon": -0.06745,
+   "measure": "E24632-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "St Ives"
+  },
+  "E24775": {
+   "lat": 52.40222,
+   "lon": 1.54216,
+   "measure": "E24775-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Redisham"
+  },
+  "E37291": {
+   "lat": 52.01333,
+   "lon": 0.7461,
+   "measure": "E37291-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Great Cornard"
+  },
+  "E7940": {
+   "lat": 51.51253,
+   "lon": -2.58139,
+   "measure": "E7940-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": null
+  },
+  "E802": {
+   "lat": 51.19495,
+   "lon": 0.23768,
+   "measure": "E802-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Leigh"
+  },
+  "E8290": {
+   "lat": 51.43497,
+   "lon": -0.35345,
+   "measure": "E8290-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": null
+  },
+  "E8530": {
+   "lat": 50.91339,
+   "lon": 0.04489,
+   "measure": "E8530-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": "Barcombe"
+  }
+ },
+ "licence": "Open Government Licence v3.0",
+ "places": {
+  "avon-barton-farm": [
+   "53110",
+   0.73
+  ],
+  "avon-warleigh-weir": [
+   "53108",
+   1.87
+  ],
+  "barle-landacre": [
+   "45101",
+   5.49
+  ],
+  "barle-tarr-steps": [
+   "45158",
+   1.94
+  ],
+  "bassenthwaite": [
+   "593362",
+   5.64
+  ],
+  "blea-tarn": [
+   "586820",
+   1.75
+  ],
+  "brothers-water": [
+   "600140",
+   0.92
+  ],
+  "buttermere": [
+   "605324",
+   5.36
+  ],
+  "bw-ukd1101-45800": [
+   "593321",
+   1.62
+  ],
+  "bw-ukd1203-45625": [
+   "587552",
+   1.73
+  ],
+  "bw-ukd1203-45650": [
+   "585122",
+   3.5
+  ],
+  "bw-ukd1203-45675": [
+   "585122",
+   3.74
+  ],
+  "bw-ukd1203-45700": [
+   "586493",
+   3.67
+  ],
+  "bw-ukd1230-45725": [
+   "589359",
+   8.87
+  ],
+  "bw-ukd1230-45750": [
+   "586898",
+   8.45
+  ],
+  "bw-ukd1230-45775": [
+   "586898",
+   7.29
+  ],
+  "bw-ukd4308-46501": [
+   "575335",
+   4.53
+  ],
+  "bw-ukd6300-40752": [
+   "551440",
+   9.97
+  ],
+  "bw-uke4100-08901": [
+   "074740",
+   7.66
+  ],
+  "bw-uke4200-08904": [
+   "064280",
+   7.71
+  ],
+  "bw-ukf1400-09750": [
+   "3771",
+   0.73
+  ],
+  "bw-ukf2208-09701": [
+   "E1976",
+   6.15
+  ],
+  "bw-ukf2208-09702": [
+   "E1976",
+   6.82
+  ],
+  "bw-ukg2100-36070": [
+   "1331",
+   3.91
+  ],
+  "bw-ukg2200-36060": [
+   "1792",
+   6.57
+  ],
+  "bw-ukg2200-36071": [
+   "1121",
+   2.8
+  ],
+  "bw-ukh1201-09801": [
+   "E24289",
+   9.54
+  ],
+  "bw-ukh1401-11051": [
+   "E37291",
+   2.43
+  ],
+  "bw-ukh1406-10712": [
+   "E24775",
+   9.03
+  ],
+  "bw-uki1101-11910": [
+   "245176TP",
+   4.09
+  ],
+  "bw-uki1101-11920": [
+   "245176TP",
+   4.15
+  ],
+  "bw-uki1101-11930": [
+   "245176TP",
+   4.84
+  ],
+  "bw-uki1106-11940": [
+   "246424TP",
+   2.56
+  ],
+  "bw-uki2203-11942": [
+   "E8290",
+   3.09
+  ],
+  "bw-ukj1102-11941": [
+   "264845TP",
+   6.2
+  ],
+  "bw-ukj1402-11946": [
+   "256230TP",
+   3.89
+  ],
+  "bw-ukj1403-11947": [
+   "264254TP",
+   1.99
+  ],
+  "bw-ukj2310-11945": [
+   "281186TP",
+   5.91
+  ],
+  "bw-ukk1100-36050": [
+   "E7940",
+   2.61
+  ],
+  "bw-ukk1302-11760": [
+   "248332TP",
+   1.36
+  ],
+  "bw-ukk2301-36051": [
+   "53110",
+   2.86
+  ],
+  "bw-ukk2304-35201": [
+   "52101",
+   5.2
+  ],
+  "carding-mill-reservoir": [
+   "1793",
+   4.52
+  ],
+  "coquet-rothbury": [
+   "006403",
+   7.92
+  ],
+  "crummock-water": [
+   "594202",
+   3.48
+  ],
+  "dart-sharrah-pool": [
+   "46169",
+   1.51
+  ],
+  "dart-spitchwick": [
+   "46169",
+   2.13
+  ],
+  "derwent-slippery-stones": [
+   "3380",
+   5.31
+  ],
+  "derwent-water-calfclose": [
+   "593321",
+   2.76
+  ],
+  "dove-dovedale": [
+   "3323",
+   5.23
+  ],
+  "duddon-birks-bridge": [
+   "589359",
+   3.77
+  ],
+  "eden-armathwaite": [
+   "604142",
+   9.91
+  ],
+  "eden-lazonby": [
+   "602253",
+   6.56
+  ],
+  "elter-water": [
+   "586898",
+   3.62
+  ],
+  "esk-tongue-pot": [
+   "586820",
+   6.32
+  ],
+  "fowey-golitha-falls": [
+   "49151",
+   3.23
+  ],
+  "fowey-respryn": [
+   "49101",
+   4.89
+  ],
+  "frome-tellisford-weir": [
+   "53110",
+   5.0
+  ],
+  "gordale-janets-foss": [
+   "571894",
+   9.71
+  ],
+  "grasmere": [
+   "586898",
+   4.19
+  ],
+  "great-ouse-houghton": [
+   "E24632",
+   3.55
+  ],
+  "lark-mildenhall": [
+   "E24591",
+   2.0
+  ],
+  "little-ouse-santon-downham": [
+   "E22309",
+   4.69
+  ],
+  "loughrigg-tarn": [
+   "586898",
+   2.37
+  ],
+  "loweswater": [
+   "594202",
+   2.56
+  ],
+  "lune-crook-o-lune": [
+   "584098",
+   6.13
+  ],
+  "lune-devils-bridge": [
+   "582970",
+   8.55
+  ],
+  "medway-tonbridge": [
+   "E802",
+   2.53
+  ],
+  "osm-blackaton-shilley-pool": [
+   "50106",
+   3.68
+  ],
+  "osm-bradford-youlgrave": [
+   "3616",
+   5.89
+  ],
+  "osm-burbage-padley-gorge": [
+   "3404",
+   4.12
+  ],
+  "osm-dane-three-shires-head": [
+   "558016",
+   3.49
+  ],
+  "osm-dart-dartington": [
+   "46100",
+   5.43
+  ],
+  "osm-great-ouse-overcote": [
+   "E24632",
+   4.83
+  ],
+  "osm-itchen-compton-lock": [
+   "E12570",
+   2.26
+  ],
+  "osm-lathkill-dale": [
+   "3616",
+   3.96
+  ],
+  "osm-rivelin-plunge-pool": [
+   "082509",
+   3.0
+  ],
+  "osm-tame-dosthill": [
+   "3288",
+   5.43
+  ],
+  "osm-teign-drogo-weir": [
+   "46168",
+   5.22
+  ],
+  "osm-test-chilbolton": [
+   "E13980",
+   6.94
+  ],
+  "osm-thames-long-bridges": [
+   "256230TP",
+   2.23
+  ],
+  "osm-ullswater-sandwick": [
+   "600683",
+   3.27
+  ],
+  "osm-wey-waverley": [
+   "280826TP",
+   2.2
+  ],
+  "osm-wharfe-greenholme": [
+   "062916",
+   5.77
+  ],
+  "osm-windermere-waterhead": [
+   "586898",
+   1.12
+  ],
+  "osm-wye-chee-dale": [
+   "3616",
+   8.23
+  ],
+  "ouse-barcombe-mills": [
+   "E8530",
+   1.18
+  ],
+  "plym-cadover-bridge": [
+   "47112",
+   2.86
+  ],
+  "ribble-brungerley": [
+   "575335",
+   3.86
+  ],
+  "ribble-stainforth-force": [
+   "571894",
+   0.43
+  ],
+  "rydal-water": [
+   "586898",
+   2.99
+  ],
+  "semerwater": [
+   "047439",
+   5.05
+  ],
+  "south-tyne-featherstone": [
+   "014555",
+   3.12
+  ],
+  "stour-dedham": [
+   "E22683",
+   4.26
+  ],
+  "swale-kisdon-force": [
+   "051250",
+   4.33
+  ],
+  "tees-low-force": [
+   "026958",
+   7.68
+  ],
+  "teign-fingle-bridge": [
+   "46168",
+   3.29
+  ],
+  "thames-buscot-weir": [
+   "251530TP",
+   1.56
+  ],
+  "thames-clifton-hampden": [
+   "261021TP",
+   5.38
+  ],
+  "thames-lechlade": [
+   "251530TP",
+   0.7
+  ],
+  "thames-port-meadow": [
+   "256230TP",
+   2.8
+  ],
+  "ullswater-glenridding": [
+   "600295",
+   2.37
+  ],
+  "ullswater-pooley-bridge": [
+   "600735",
+   5.29
+  ],
+  "wastwater": [
+   "592448",
+   9.93
+  ],
+  "waveney-outney-common": [
+   "E24775",
+   9.88
+  ],
+  "wharfe-appletreewick": [
+   "062046",
+   4.29
+  ],
+  "wharfe-bolton-abbey": [
+   "074740",
+   7.64
+  ],
+  "wharfe-burnsall": [
+   "062046",
+   3.74
+  ],
+  "wharfe-linton-falls": [
+   "062046",
+   5.65
+  ],
+  "windrush-minster-lovell": [
+   "253861TP",
+   2.23
+  ],
+  "wye-hereford": [
+   "1602",
+   1.39
+  ],
+  "wye-symonds-yat": [
+   "1772",
+   5.87
+  ]
+ },
+ "rule": {
+  "per_place": 1,
+  "reach_km": 10.0
+ },
+ "schema": "swimsignal.place-rain-gauges",
+ "sources": {
+  "names": "https://environment.data.gov.uk/hydrology/id/stations",
+  "stations": "https://environment.data.gov.uk/flood-monitoring/id/stations"
+ },
+ "version": "1.0"
+}

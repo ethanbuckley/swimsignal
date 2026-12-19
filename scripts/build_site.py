@@ -7323,6 +7323,11 @@ def build(refresh: bool = True) -> dict:
                                                               require_history=name != "scotland")
         (SITE / "data" / f"{name}.json").write_text(json.dumps(snap))
     push, email, ask = push_config(), email_config(), ask_config()
+    # Rain measured at the EA gauge nearest each place, for its Rain day by day sheet (place_gauges.py): the beach gauge
+    # fetch's readings, which this waits for at most COLLECT_S (the water pages take them the same way). No request.
+    from dipcast import beach_gauges, place_gauges
+    beach_gauges.collect()
+    health["place_rain_gauges"] = place_gauges.attach(results)
     status_switch = live_status.switch_doc()   # None while DIPCAST_LIVE_STATUS is off: then the data says nothing new
     doc = {"generated_at": generated.isoformat(), "version": __version__, "n": len(results), "build": health,
            "lead_skill": lead_skill(), "ecoli_check": ecoli_check(),
