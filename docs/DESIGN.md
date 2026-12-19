@@ -8699,3 +8699,97 @@ The full list within reach stays under the answer, as before.
 **New freshness labels.** Keep the observation clock in UK time and put the elapsed time beside it using the same minute refresh as water temperature. After 24 hours show the last reading’s date and time in place of the value. With an invalid, missing or future timestamp say the reading time is unavailable. Remove the measured change on the first minute check after its six-hour limit, even if an edit keeps the page open.
 
 **Live template parity.** The main site uses the redesign in `site/preview/`. Its Conditions row follows the same timing and same-river rules as classic. Keep absolute UK times in pre-rendered pages and add elapsed time only in the browser. Refresh just this row each minute and on returning to the page.
+
+## The next look, behind `?ui=next` (19 December 2026, not live)
+
+Ethan's brief of 19 December asked for a ground-up redesign of Home, Plan, Map and Saved, with a ChatGPT mockup of the
+four screens as the direction. It is built beside the current look, never in place of it: `?ui=next` on any redesign
+page keeps it on in this browser (localStorage `dipcast.ui`), `?ui=current` turns it off. The prerender and every
+visitor without the flag get the current look, unchanged. The code is the "next look" section of `preview/app.js`,
+`preview/next.css` (loaded only with the flag) and two small additions to `preview/map.js` (`layers`, `size`). Nothing
+merges until Ethan has seen the screenshots in `docs/redesign-next-2026-12/` and used the prototype.
+
+Each item is marked **new**, **already decided** (with where) or **reversing** (with what and why).
+
+### Navigation
+
+- **Four tabs on a phone: Home, Plan, Map, Saved** (**reversing** "More is gone; About takes its place", 8 December,
+  which made the bar Today, Map, Plan, Saved and About). Why: the brief asks for four tabs in the mockup's order, and
+  About is not a task. About moves to the header's right on every width. "Today" becomes "Home" because the page is
+  no longer one day's list. The selected tab has its icon on a soft teal shape and bold teal text, so it does not
+  rely on colour alone. Saved shows its count.
+- **Desktop keeps one header** with Home, Plan, Map and Saved from 960 px (**already decided**, "The app look",
+  8 December: one header for every page).
+- **URLs unchanged** (**already decided**): `?view=map|plan|saved`, a place's `?spot=`, Plan's hash and shared lists
+  work in both looks. Back and forward redraw the same way.
+
+### Home: find somewhere to swim
+
+- **"Where do you swim?" and the search first, then your places** (**reversing** part of "Your places first: a
+  morning briefing", 15 December, where a page with saved places opened on "Your places today" instead of the
+  search). Why: the brief puts search above everything; "Your places" still starts about 300 px down a 375 x 812
+  screen, so the first place's photo is seen without scrolling. Kept from 15 December: the first place's five days and "Since you
+  looked" line. The briefing's readings, each with its own time, move into a sheet, "Today's readings for your
+  places", one tap away.
+- **The day strip leaves Home** (**new**). Each saved place shows its own five days instead, and Plan and Map keep a
+  day control. A day picked on an old link (`?day=`) still works.
+- **Nearby, Plan and Map shortcuts, areas as photos** (**new**). The tally line stays at the foot (**already
+  decided**, 25 November five reversals: the tally line is kept on home).
+- **Search results are rows**: photo, name, area, the level chip with "risk" (**already decided**, "Every tile leads
+  with a figure", 9 December, and the rule that a level always carries "risk").
+
+### Plan
+
+- **Where, when and how far at the top; the answer under it** (**already decided**, "Plan a swim: one search, a best
+  bet and a plan B", 17 December). The next look only changes the form: five day boxes, each with a bar for the share
+  of places within reach at low risk that day; distance as one menu; activity behind Filters.
+- **Best bet as a photo card** with its level, distance, one reason and "View conditions" (**new** layout, same
+  `planAnswer`). Plan B and the others keep "Plan B" buttons. Every place within reach sits in a closed fold under the
+  answer, so nothing from the current Plan is gone.
+- **An official notice shows on the card itself**, never behind a fold.
+
+### Map
+
+- **The map fills the screen** between header and tab bar, with search, Layers and Filter floating over it, the day
+  chips under them, and a bottom card (**new**). Tapping a place raises the card; the grab handle expands it with the
+  photo, the reason, five days and Save. Closing it keeps the map where it was.
+- **Natural map colours in the next look** (**reversing** "A grey map, then blue water", 2 October). Why: the brief
+  asks for a premium topographic map, and the greyscale filter flattened the fells and water a swimmer reads. Same tile
+  provider and licence; the filter is simply not applied under `html.nx`. The OpenStreetMap credit moves to the top on
+  phones so the card never covers it.
+- **Layers in a sheet**: swimming places (always), overflows and bathing waters (on by default, as now), river gauges
+  and rain marked "Not on the map yet" rather than faked (**new**). The key and "What the map leaves out" are in the
+  same sheet (**already decided**: the key is not lost, it is one tap away).
+- **Filter by level** hides places only from the map, and says so (**new**).
+- **The map never moves to your location on its own** (**already decided**, 17 November).
+
+### Saved
+
+- **A board: five weekday columns, a card per place with five cells** (**new**). Cells use the short level words
+  (Low, Moderate, High, Very high) on the level tint; the column head says "Sewage pollution risk". A day with no
+  forecast is its own hatched "No data" cell, never blank and never a colour. A place with no daily level has one cell
+  across the row in its own words, because five cells would read as five days.
+- **Official notices sit inside the place's card**, red-edged for advice against bathing, amber for a notice
+  (**already decided**: an official notice is never folded away, 15 December briefing and eatoday.js).
+- **Management off the main screen** (**new**): Alerts, Swim journal, Low-risk windows, Share this list and the list
+  menu are rows that open sheets; new, rename, delete, move and open-from-link are in the ··· sheet. Compare places is
+  a button that opens the comparison as a sheet. None of these lost a feature.
+- **An empty state with a purpose** (**new**): a ghost board, one line on what Saved is for, Find a place, and three
+  places at low risk today from different areas with a Save button each.
+
+### Look
+
+- **Figtree, ink, deep teal, white cards on a pale page** (**already decided**, "The app look", 8 December). Next
+  look tokens: page `#f4f6f5`, teal `#0b6e78`, radii 12, 16 and 24.
+- **Level chips and cells are tinted, not filled** (**new**). Measured text contrast on every visible text element of
+  Home, Plan and Saved at 375 px: all pass WCAG AA.
+- **Shadows only where something floats over the map or rises as a sheet** (**already decided** taste: no decorative
+  shadows or gradients). The hatched "No data" cell is a pattern, not a gradient.
+- **Touch targets**: the map's day chips are 40 px tall and the other controls at least 44 px. Smaller ones are
+  text links inside a sentence or a place's name beside its own larger button.
+
+### What is not changed
+
+The forecast, its words, the order places are ranked, issue times, stale and missing states, the evidence a place's
+page shows and every scientific setting. The place page itself keeps its current layout under the new header and tab
+bar.
