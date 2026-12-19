@@ -12,7 +12,7 @@
 <meta name="description" content="A replay of 12 to 19 December 2026 on the River Wharfe: rain at the gauges, the river rising gauge by gauge down to Tadcaster, storm overflows reporting, and a forecast made halfway through set against what happened.">
 <link rel="stylesheet" href="../../../src/dipcast/pages/page.css">
 <link rel="stylesheet" href="../lab.css?v=15">
-<link rel="stylesheet" href="storm.css?v=2">
+<link rel="stylesheet" href="storm.css?v=3">
 </head>
 <body class="lab">
 <!-- A stand-in for a repository preview: the site build puts the site's own header here (build_site.site_header). -->
@@ -32,31 +32,40 @@
 <main>
   <section class="sec" id="s-replay"><div class="wrap">
     <div class="sec-head"><span class="no">1</span><h2>The replay</h2><span class="aside">hour by hour, UK time (GMT)</span></div>
-    <div class="st-grid">
+    <div class="st-app">
       <div class="st-stage">
-        <div class="st-clock" aria-live="off"><span class="st-tag">Replay</span> <b id="clock">…</b></div>
+        <div class="st-clock"><span class="st-tag">Replay</span> <b id="clock">…</b></div>
         <figure class="st-map" id="map" aria-label="Map of the River Wharfe above Tadcaster"></figure>
-        <div class="st-bar">
-          <button type="button" id="play" class="st-play" aria-pressed="false">Play</button>
-          <label class="st-slider"><span class="vh">Time in the replay</span><input type="range" id="time" min="0" max="162" step="1" value="0"></label>
-        </div>
+        <figure class="st-strip" id="strip" aria-label="Every gauge's level against its own week, from the top of the river to Tadcaster"></figure>
       </div>
-      <ul class="st-key" id="key"></ul>
-      <aside class="st-side">
+      <div class="st-sheet" id="sheet">
         <div class="st-step" id="step" aria-live="polite"></div>
         <div class="st-nav">
           <button type="button" id="prev" aria-keyshortcuts="[">Back</button>
           <span id="stepno" class="note"></span>
           <button type="button" id="next" aria-keyshortcuts="]">Next</button>
         </div>
+        <div class="st-dock">
+          <button type="button" id="play" class="st-play" aria-pressed="false">Play</button>
+          <button type="button" id="speed" class="st-speed" aria-label="Replay speed">1×</button>
+          <div class="st-scrub">
+            <div class="st-marks" id="marks" aria-hidden="true"></div>
+            <div class="st-track"><svg id="tl" aria-hidden="true"></svg>
+              <label><span class="vh">Time in the replay</span><input type="range" id="time" min="0" max="162" step="1" value="0"></label></div>
+          </div>
+        </div>
+      </div>
+      <div class="st-layers">
+        <h3>Layers</h3>
+        <ul id="layers"></ul>
+      </div>
+      <div class="st-chartbox">
         <label class="st-pick"><span>Gauge on the chart</span><select id="gauge"></select></label>
         <p class="note" id="gauge-line"></p>
-      </aside>
-    </div>
-    <div class="st-chartbox">
-      <p class="st-readout" id="readout"></p>
-      <figure class="st-chart" id="chart" tabindex="0" aria-label="Rain and river level at the chosen gauge. Tap or drag across it, or use the arrow keys, to move the replay an hour at a time."></figure>
-      <div class="st-chartkey" id="chart-key"></div>
+        <p class="st-readout" id="readout"></p>
+        <figure class="st-chart" id="chart" tabindex="0" aria-label="Rain and river level at the chosen gauge. Tap or drag across it, or use the arrow keys, to move the replay an hour at a time."></figure>
+        <div class="st-chartkey" id="chart-key"></div>
+      </div>
     </div>
   </div></section>
 
@@ -100,6 +109,6 @@
   <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
 </div></footer>
 <script src="../lab.js?v=9"></script>
-<script src="storm.js?v=2"></script>
+<script src="storm.js?v=3"></script>
 </body>
 </html>

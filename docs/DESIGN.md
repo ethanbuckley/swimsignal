@@ -8855,3 +8855,36 @@ Ethan asked for a public Galileo Explorer that replays a real storm across a riv
   scroll); with focus, arrow keys move an hour, Shift a day, Home and End the ends; "[" and "]" step back and on.
   Play, Back, Next, the picker and the slider are 44 px or more.
 - **Reverses nothing.**
+
+### Exhibit 11 as a flagship demonstration (19 December 2026)
+
+Ethan asked for the replay to work as a demonstration for investors, scientists, swim groups and environmental
+groups, still plain, still real data only. Same files.
+
+- **New: "Along the river" under the map.** Ten bars, top of the river on the left, Tadcaster on the right, each filled
+  to its gauge's level against that gauge's own week (the map's shade, so one rule for both). A dashed tick marks
+  where the bar stood 3 hours before. Pressing Play shows a rise as bars filling from left to right, which the map
+  alone did not make obvious on a phone. Tapping a bar picks that gauge for the chart.
+- **New: rising and falling marks.** A rust triangle above a gauge (map and strip) when its level rose 5 cm or more
+  in the last 3 hours; a hollow triangle pointing down when it fell as much. The readout says "up 0.19 m in 3 hours".
+  The 5 cm and 3 hours are a display rule, not a flood threshold; the layer panel says so in words.
+- **New: a time slider over the week's rain.** The slider's track is a strip of the gauges' mean hourly rain (played
+  hours solid, the rest faint), with day ticks, a dashed teal line at the forecast's hour, and the step numbers above
+  (tap a number to go to that step). A speed button runs 1, 2 or 4 hours a tick; reduced motion keeps 6 hours every
+  600 ms. The thumb is a 6 px rust bar, the Lab's `--pick` for "the hour you are at" (already decided for the chart
+  cursor).
+- **New: layers with their source one tap away.** River levels, rain at gauges, rain over the land, storm overflows
+  and the forecast each have a switch, a line saying what kind of value it is ("measured, hourly", "estimate, weather
+  model, to 6 pm 15 Dec", "as reported by the water company", "research model, made 6 pm 15 Dec") and a "Source"
+  fold with the file's own licence line. The old key is folded into this list. Turning a step on switches back on any
+  layer that step points at.
+- **New: shorter steps that point at the map.** Eight steps of one or two sentences, each with "Look at:" naming
+  what to watch (a gauge, the strip, the chart, the rain bars), and dashed rings on the gauges a step is about. Every
+  number is still computed by `story()`; `make_storm_replay.py --retell` rewrites only the steps and the opening.
+- **New: a bottom sheet on phones.** Below 900 px the map runs edge to edge, and the step, Back, Next, Play, speed and
+  the slider sit in one sheet held at the bottom of the screen while the replay is in view, running under the tab
+  bar so no page shows between them. On wide screens the step and layers stay in the right column and the slider sits
+  under the map. A 10 km scale bar is on the map (from the frame's own scale).
+- **Not added: an upstream-routing (HY1) view.** No HY1 forecasts or routing records exist for this week in the repo,
+  so there is nothing real to draw. The brief said to skip it in that case.
+- **Reverses nothing.** Still a Lab exhibit, not linked from the Research page or any place page.
