@@ -1,4 +1,4 @@
-# The next look: screenshots (19 December 2026)
+# The next look: screenshots (19 December 2026, second pass)
 
 The redesign behind `?ui=next` (docs/DESIGN.md, "The next look"). Headless Chrome, the clock fixed at
 19 December 2026 15:10 UTC, the forecast issued 13:35 that day. Five places saved: Windermere Waterhead, Rydal Water,
@@ -20,6 +20,8 @@ tab bar where the page ends.
 - Search results ("Windermere"): [375](state-search-results-375.webp), [1440](state-search-results-1440.webp)
 - Plan, Filters sheet: [375](state-plan-filters-375.webp)
 - Plan, every place within reach opened: [375](state-plan-every-place-375.webp)
+- Plan for Sunday, then its Map button: the map opens on Sunday: [375](state-plan-sunday-then-map-375.webp)
+- Map, a cluster tapped (zoomed to its places): [375](state-map-cluster-zoomed-375.webp)
 - Map, a place selected: [375](state-map-selected-375.webp)
 - Map, the place card expanded: [375](state-map-expanded-375.webp), [1440](state-map-expanded-1440.webp)
 - Map, Layers sheet: [375](state-map-layers-375.webp); Filter sheet: [375](state-map-filter-375.webp)
@@ -28,12 +30,20 @@ tab bar where the page ends.
 
 ## Missing forecasts and official warnings (edited data)
 
-The live forecast that afternoon had no missing days and no official notices, so these use a copy of it with three
+The live forecast that afternoon had no missing days and no official notices, so these use a copy of it with four
 edits, made for the screenshots only:
 
 - Grasmere: an Environment Agency advice against bathing (blue-green algae), since 16 December, checked 18 December.
 - Windermere Waterhead: a National Park notice of blue-green algae near the jetty, not re-checked since 10 December.
 - Rydal Water: no forecast for Monday 21 and Tuesday 22 December.
+- Ullswater, Glenridding: an Environment Agency advice against bathing (sewage), since 17 December. This is the case
+  Ethan found: it had been offered as plan B from Ambleside.
 
 Shots: Saved [375](state-missing-and-warnings-saved-375.webp) and [1440](state-missing-and-warnings-saved-1440.webp),
-Home [375](state-warnings-home-375.webp), Map with Grasmere expanded [375](state-warnings-map-375.webp).
+Home [375](state-warnings-home-375.webp), Map with Grasmere expanded [375](state-warnings-map-375.webp),
+Plan from Ambleside with Grasmere and Ullswater under advice [375](state-plan-advice-375.webp).
+
+## First pass and second pass side by side
+
+In [compare/](compare/): each image is the first pass (left, as reviewed) beside this pass (right), same data and clock.
+Home, Plan, Map and Saved at 375 px, Home and Map at 1440 px, and the map's selected and expanded card.

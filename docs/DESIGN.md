@@ -8743,8 +8743,8 @@ Each item is marked **new**, **already decided** (with where) or **reversing** (
 - **Where, when and how far at the top; the answer under it** (**already decided**, "Plan a swim: one search, a best
   bet and a plan B", 17 December). The next look only changes the form: five day boxes, each with a bar for the share
   of places within reach at low risk that day; distance as one menu; activity behind Filters.
-- **Best bet as a photo card** with its level, distance, one reason and "View conditions" (**new** layout, same
-  `planAnswer`). Plan B and the others keep "Plan B" buttons. Every place within reach sits in a closed fold under the
+- **The first suggestion as a photo card** with its level, distance, date, one reason and "View conditions" (**new**
+  layout, same `planAnswer`). Its label says what it was ranked on (see the refinement below). Plan B and the others keep "Plan B" buttons. Every place within reach sits in a closed fold under the
   answer, so nothing from the current Plan is gone.
 - **An official notice shows on the card itself**, never behind a fold.
 
@@ -8757,9 +8757,9 @@ Each item is marked **new**, **already decided** (with where) or **reversing** (
   asks for a premium topographic map, and the greyscale filter flattened the fells and water a swimmer reads. Same tile
   provider and licence; the filter is simply not applied under `html.nx`. The OpenStreetMap credit moves to the top on
   phones so the card never covers it.
-- **Layers in a sheet**: swimming places (always), overflows and bathing waters (on by default, as now), river gauges
-  and rain marked "Not on the map yet" rather than faked (**new**). The key and "What the map leaves out" are in the
-  same sheet (**already decided**: the key is not lost, it is one tap away).
+- **Layers in a sheet**: swimming places (always), overflows and bathing waters, both off until turned on (see the
+  refinement below). The key and "What the map leaves out" are in the same sheet (**already decided**: the key is not
+  lost, it is one tap away).
 - **Filter by level** hides places only from the map, and says so (**new**).
 - **The map never moves to your location on its own** (**already decided**, 17 November).
 
@@ -8771,8 +8771,8 @@ Each item is marked **new**, **already decided** (with where) or **reversing** (
   across the row in its own words, because five cells would read as five days.
 - **Official notices sit inside the place's card**, red-edged for advice against bathing, amber for a notice
   (**already decided**: an official notice is never folded away, 15 December briefing and eatoday.js).
-- **Management off the main screen** (**new**): Alerts, Swim journal, Low-risk windows, Share this list and the list
-  menu are rows that open sheets; new, rename, delete, move and open-from-link are in the ··· sheet. Compare places is
+- **Management off the main screen** (**new**): Alerts, Swim journal and Low-risk windows are rows that open sheets;
+  sharing the list, new, rename, delete, move and open-from-link are in the ··· sheet. Compare places is
   a button that opens the comparison as a sheet. None of these lost a feature.
 - **An empty state with a purpose** (**new**): a ghost board, one line on what Saved is for, Find a place, and three
   places at low risk today from different areas with a Save button each.
@@ -8793,3 +8793,44 @@ Each item is marked **new**, **already decided** (with where) or **reversing** (
 The forecast, its words, the order places are ranked, issue times, stale and missing states, the evidence a place's
 page shows and every scientific setting. The place page itself keeps its current layout under the new header and tab
 bar.
+
+### Refinement after Ethan's review (19 December 2026)
+
+Ethan reviewed #1051 the same day: Home 8/10, Plan 7/10, Map 6/10, Saved 9/10. He approved the direction (four tabs,
+search-first Home, natural map colours, Saved's aligned days) and found three faults. All still behind `?ui=next`.
+
+- **Official advice is never suggested** (**new**, fixes a fault). He set advice against bathing at Ullswater and Plan
+  still offered it as plan B with a green "Low risk" and no warning: `planAnswer` sorts plan B by level and catchment
+  only. The next look now leaves every place under advice restricting swimming (`planAdvised`) out of the first
+  suggestion, plan B and "Also within reach", and lists them apart under "Under official advice", each with its
+  advice. A place you chose (the plan's spot, or a plan B you kept) stays, with the advice on its card. Plan B's row now
+  carries its notice in any case. The current look has the same `planAnswer`; it is not changed here.
+- **The day planned goes with you** (**new**, fixes a fault). Plan for Sunday, open Map, and the map showed today. The
+  tab bar's Plan and Map links and Plan's Map button now carry the day (`nxDay`), and a place's page keeps its own
+  `?day=` as before.
+- **"Expected to spill" beside "Low risk" says why** (**new**). The level comes from the sewage spill risk, a 0 to 100
+  score after travel time, die-off and dilution (model.js `dayRows`). At Rydal Water on 19 December the one overflow
+  upstream was expected to spill (0.8 expected) but its weight there is 1.8% and the water passes through the lake, so
+  the score was 2 of 100, under the low cut. The reason line now ends "but little of it is modelled to reach here after
+  travel, die-off and dilution: sewage spill risk 2 of 100." Only where the level is low and the first reason is an
+  expected spill; the calculation is unchanged.
+- **"Best bet" is gone** (**new**). The label is what `planSpots` ranked on: "Nearest at low risk", "Nearest with no
+  monitored overflow upstream", or "Lowest forecast risk within reach", with "on the River X" for a river search, and
+  "Your choice" for a place picked.
+- **Map: swimming places only, grouped when zoomed out** (**reversing** the first pass's "overflows and bathing
+  waters on by default, as now", which kept the current map's layers). Why: Ethan rated the map 6/10 as "still
+  visually overwhelming at national zoom" and asked for swimming places by default with the monitoring layers
+  optional. Below zoom 10, places within 46 px are one numbered circle with no level colour (map.js `placeDots`,
+  only when the page turns `cluster` on); a tap, Enter or Space zooms to its places. The place picked is always its own
+  dot. River gauges and rain are no longer listed as layers "not on the map yet": a control for something that does not
+  exist did not earn its place.
+- **The picked place's card** always has its photo, its level on the day shown, any official advice in full and its
+  five days; opening it further adds the reason and a taller photo (**new**).
+- **Five day chips that fit**: a grid of five equal 44 px chips, "Today" then "Sun 20" (**new**).
+- **Plan's card gives the date** beside the distance (**new**).
+- **Saved's secondary actions**: three rows under "For these places" (Alerts, Swim journal, Low-risk windows); sharing
+  moved into the ··· sheet with the list's own actions (**new**).
+- **A wide Home uses the width**: from 1,100 px your places on the left, Nearby, the shortcuts and the areas on the
+  right (**new**).
+- **Not done**: the Open Water swimmer logo with the orange head waits for the approved file. Place pages keep their
+  current layout; their redesign is a separate proposal.
