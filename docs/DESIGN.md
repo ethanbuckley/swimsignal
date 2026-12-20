@@ -9002,3 +9002,30 @@ Ethan asked for a public Galileo Explorer that replays a real storm across a riv
   scroll); with focus, arrow keys move an hour, Shift a day, Home and End the ends; "[" and "]" step back and on.
   Play, Back, Next, the picker and the slider are 44 px or more.
 - **Reverses nothing.**
+
+## Swimmer mark (19 December 2026)
+
+**Reverses** the river icon ("Colour", "Icons"): a river with an orange overflow dot upstream and a white
+swim-spot ring downstream. Ethan supplied a new design on 19 December and approved the vector version the
+same day. The overflow-dot meaning is dropped; the mark now says "a swimmer in open water" at a glance.
+
+- **The mark.** Three shapes drawn by hand: an arm, a wave under it and a round orange head. Source and
+  generator in `assets/brand/swimmer-2026-12/` (`build.py`; `preview.html` and `png/` show every version).
+  Not traced from the bitmap.
+- **Colours.** Brand teal `#0f5a61`, unchanged (already decided, "Colour"; Ethan chose it over the
+  supplied design's greener `#036b61`). Head orange `#fe782e`. Wordmark ink `#00171a`. White on the teal
+  is 7.9:1. The orange head is decorative and carries no information: 3.0:1 on the teal, 2.6:1 on white,
+  2.4:1 on the paper, so it is never used for text.
+- **Wordmark.** Figtree 750 in outlines in the lockup files (already decided: Figtree is the one typeface,
+  8 December). The page header keeps the name as live text beside the mark.
+- **Files.** `icons/icon.svg` (the browser tab and the manifest's any-size icon) fills 86% of its width
+  with the mark so it reads at 16 and 32 px. `icon-192.png`, `icon-512.png` (also the maskable icon) and
+  `apple-touch-icon.png` keep the mark inside the central circle of radius 205 that Android keeps.
+  No separate 16 px drawing (Ethan, 19 December): at 16 px arm and wave merge, the orange head still shows.
+- **Share card.** `icons/og.png` is redrawn by `build.py --site` in Figtree on the paper: the icon, the
+  name in teal, the tagline and line. The river line under the name goes with the river mark.
+  `scripts/make_share_image.py` no longer draws the current card.
+- **Headers not yet swapped.** The inline mark in every header (`MARK` in `preview/app.js` and
+  `scripts/build_site.py`, `BRAND_SVG` in `river_pages.py`, 28 static pages) is still the river until
+  `assets/brand/swimmer-2026-12/swap_header_mark.py` is run, after the redesign session's work on
+  `app.js` lands. The tab icon, home-screen icons and share card change first.
