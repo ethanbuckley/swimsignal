@@ -1747,6 +1747,13 @@
    "branch_exists": true,
    "date": "2026-12-20"
   },
+  "1070": {
+   "n": 1070,
+   "state": "open",
+   "branch": "research/sat-observatory-20261220",
+   "branch_exists": true,
+   "date": "2026-12-20"
+  },
   "1084": {
    "n": 1084,
    "state": "open",
@@ -6136,6 +6143,34 @@
    ],
    "prs": [
     1084
+   ]
+  },
+  {
+   "id": "sat-observatory-2026-12",
+   "title": "Which satellites can see England's lakes, how soon, and whether any gives a fresher lake temperature",
+   "section": "satellite",
+   "topics": [
+    "satellite",
+    "lakes",
+    "temperature"
+   ],
+   "project": "SAT-OBS",
+   "stage": "development",
+   "verdict": "Sentinel-2 stays the only useful free colour source at the four Lake District outlines: 23 to 27 days a year met the clear rule. Landsat adds 0 to 2 colour dates, Sentinel-3 OLCI resolves none of the four, and no 1 km temperature pixel with a shore margin fits an English lake; MODIS at Windermere north was worse than the live estimate (RMSE 3.19 against 2.05 on 45 lake-days).",
+   "scope": "Coniston Water, Derwent Water and both Windermere basins, 1 December 2025 to 30 November 2026; quality layers only (Sentinel-2 SCL, Landsat QA and aerosol), catalogue delays from 16 September to 15 December 2026, and a MODIS diagnostic at Windermere north against seen EA readings.",
+   "stage_note": "Draft #1070: record, results and Lab exhibit 1 section 6. Nothing reaches place pages or forecasts. The Rutland OLCI screen it named is done (#1083, null). Next: a Loch Lomond outline for the 1 km screen, and Ethan's choice on a USGS account for faster Landsat.",
+   "records": [
+    {
+     "doc": "docs/SAT-OBSERVATORY-2026-12.md",
+     "quote": "Sentinel-3 OLCI cannot resolve these four outlines."
+    },
+    {
+     "doc": "docs/SAT-OBSERVATORY-2026-12.md",
+     "quote": "No faster free lake temperature exists for English lakes."
+    }
+   ],
+   "prs": [
+    1070
    ]
   }
  ],
