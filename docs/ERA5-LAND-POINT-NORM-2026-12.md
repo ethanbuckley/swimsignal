@@ -164,3 +164,6 @@ put about a quarter of weeks in a different class from ERA5-Land's own view, so 
 2. The plan's allowed follow-up: a per-square correction fitted on half the squares, checked on the other half. With
    2.5 weeks of one season it would be weak; worth it only after more weeks of the live past-31-days log.
 3. Re-read N1 after a full winter of live weeks, as a new, separately stated check.
+
+**Chosen 20 December 2026 (Ethan): option 3.** Stated before any later data in `ERA5-LAND-N1-WINTER-2027.md`
+(N1-W: windows ending 3 January to 28 February 2027, same thresholds, read once in March 2027). Option 1 stays off.
