@@ -159,3 +159,14 @@ def test_sun_cell_weight_placebo():
     assert sun.weight(1, 10, 3) == 3.0
     assert [sun.placebo_year(y) for y in (2017, 2021, 2022, 2025)] == [2021, 2025, 2017, 2020]
     assert all(sun.placebo_year(y) != y for y in sun.YEARS)
+
+
+def test_strict_daily_sums_local_day_and_missing_hour():
+    import sun_strict
+    t = [f"2024-06-01T{h:02d}:00" for h in range(24)] + [f"2024-06-02T{h:02d}:00" for h in range(24)]
+    v = [100.0] * 24 + [100.0] * 23 + [None]
+    s = sun_strict.daily_sums(t, v)
+    from datetime import date
+    assert abs(s[date(2024, 6, 1)] - 100 * 24 * 3600 / 1e6) < 1e-9
+    assert s[date(2024, 6, 2)] != s[date(2024, 6, 2)]      # any missing hour makes the day missing
+    assert sun_strict.VAR == "shortwave_radiation_previous_day1"
