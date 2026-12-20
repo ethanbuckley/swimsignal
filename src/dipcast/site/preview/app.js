@@ -141,6 +141,7 @@ const IC = {
   today: glyph('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>'),
   map: glyph('<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/>'),
   plan: glyph('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/>'),
+  heart: glyph('<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/>'),
   x: glyph('<path d="m6 6 12 12M18 6 6 18"/>'),
   water: glyph('<path d="M3 9c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0M3 14c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0M3 19c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0"/>'),
 };
@@ -156,6 +157,13 @@ const PREVIEW = HOME !== '';
 // the head takes the class off where this browser asked for the earlier look ("?ui=current", kept until "?ui=next").
 // The build's prerender has no classList: it draws the next look, as a first visit sees it.
 const NEXT = (() => { const c = document.documentElement.classList; return c ? c.contains('nx') : true; })();
+// The place page's next look (docs/redesign-next-2026-12/PLACE-PAGES-PROPOSAL.md), for review only: ?place=next turns it
+// on in this browser and ?place=current turns it off (index.html's head script, class "pn"). Off by default and in the
+// build's prerendered copies, so nobody sees it unless they ask for it (20 December 2026). PN_DEFAULT makes it the
+// default, together with index.html's head script (which then adds "pn" unless ?place=current was asked for). While it
+// is false the page says it is a preview, at its top, with a way back.
+const PN_DEFAULT = true;   // the default from the PR that set it (docs/redesign-next-2026-12/PLACE-DEFAULT-ON.md)
+const PN = (() => { const c = document.documentElement.classList; return c ? NEXT && c.contains('pn') : NEXT && PN_DEFAULT; })();
 // The app these pages were made to replace, while they are a preview beside it at the root. Once these pages are the
 // site it is no longer published (8 December 2026): classic/ addresses go to these pages, and nothing here links it.
 const classic = (path = '') => ((PREVIEW ? '' : 'classic/') + path) || './';
@@ -259,7 +267,15 @@ function countToggle() {
 // tests/test_preview_research_links.py holds the two lists together.
 const FOOT_LINKS = [['about.html', 'About SwimSignal'], ['verification.html', 'How accurate is it?'], ['clubs.html', 'For organisations'],
   ['feedback.html', 'Feedback'], ['terms.html', 'Terms of use'], ['privacy.html', 'Privacy']];
-const footLinks = () => FOOT_LINKS.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join(' · ') + ' · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)';
+// With tips on (DATA.support, build_site: DIPCAST_KOFI_URL set) Support SwimSignal follows Feedback, as the build's
+// add_support_links puts it in every static page's foot. Without it the app's foot dropped the link the prerender had.
+const footLinks = () => FOOT_LINKS.flatMap(x => x[0] === 'feedback.html' && DATA && DATA.support ? [x, [DATA.support, 'Support SwimSignal']] : [x])
+  .map(([h, t]) => `<a href="${esc(h)}">${esc(t)}</a>`).join(' · ') + ' · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)';
+// Home's short support section, last before the foot, with tips on. Its words keep to what the support page says tips
+// pay for (pages/support.html, "What tips pay for"); the tip itself is on that page, which says what Ko-fi passes on.
+const supportHtml = () => !(DATA && DATA.support) ? '' : `<section class="nx-sec nx-support" aria-labelledby="support-h"><h2 id="support-h">Support SwimSignal</h2>
+    <p>SwimSignal is free, with no adverts and no accounts, and it stays free whether or not you tip. If it has helped you, a one-off tip goes towards what it costs to run as more people use it, such as the rain forecasts and the map.</p>
+    <a class="nx-tip" href="${esc(DATA.support)}">${IC.heart}<span><b>Leave a tip</b><span class="meta">How tipping works, and other ways to help</span></span>${NX_IC.chev}</a></section>`;
 const foot = () => { const c = (DATA && DATA.credits) || {};
   return `<footer class="foot"><p class="foot-links">${footLinks()}</p>
     ${yourDataHtml()}
@@ -364,7 +380,8 @@ function nxResults(day) {
   if ((route.q || '').trim().length >= 2) return `<div class="nx-found">${resultsHtml(day)}</div>`;
   const mine = knownSaved().map(spotOf).filter(Boolean);
   return `${mine.length ? nxYours(mine, day) : ''}${nxNearby(day)}${nxGo(day)}${nxAreas(day)}
-    <p class="meta nx-issued">${(() => { const t = P.tally(DATA.spots, day); return `${t.low} of the ${t.n} places at low risk ${esc(dayWord(day))}`; })()}. ${nxIssued()}.</p>`;
+    <p class="meta nx-issued">${(() => { const t = P.tally(DATA.spots, day); return `${t.low} of the ${t.n} places at low risk ${esc(dayWord(day))}`; })()}. ${nxIssued()}.</p>
+    ${supportHtml()}`;
 }
 // A returning swimmer's places first: the first saved as a photo with its five days and what changed since this browser
 // last looked on an earlier day (the morning briefing's own comparison, model.js briefSince), the rest as rows. The
@@ -578,7 +595,7 @@ function nxSaved() {
   if (listForm && !secOpen.has('nx-manage')) { for (const k of [...secOpen]) secOpen.delete(k); secOpen.add('nx-manage'); }
   const card = s => `<li class="nx-scard"><div class="nx-shead"><a class="nx-sname" href="${link({ id: s.id })}">${nxPhoto(s.id, 'nx-thumb')}<span><b>${esc(s.name)}</b><span class="meta">${esc(s.river && !s.name.includes(s.river) ? s.river : s.area || '')}</span></span></a>
       <button type="button" class="nx-keep" data-do="unsave" data-id="${esc(s.id)}" aria-label="Remove ${esc(s.name)} from ${many ? esc(cur.name) : 'your saved places'}">${IC.save}</button></div>
-    ${nxCells(s)}${nxNotice(s, true)}${since(s.id)}</li>`;
+    ${nxCells(s)}${nxNotice(s, true)}${since(s.id)}${window.SinceYesterday ? window.SinceYesterday.briefSlot(s.id, isToday) : ''}</li>`;
   const tool = (to, ic, k, fig) => `<li><button type="button" class="nx-setting" data-do="jump" data-to="${to}">${ic}<span>${k}</span><b>${fig}</b>${NX_IC.chev}</button></li>`;
   const alertFig = !DATA.push && !DATA.email ? '' : alertsOn === true ? 'On' : DATA.push && window.PVAlerts.can() !== 'yes' ? 'Not here' : 'Off';
   const swims = typeof journalNow === 'function' ? journalNow().length : 0, fw = mine.length > 1 && typeof fwSection === 'function';
@@ -1198,7 +1215,7 @@ function savedHtml() {
   // all, only while today is shown, since the note kept is of today's level. Nothing over them on a first look.
   const sum = isToday && mine.length && typeof sinceSummaryFor === 'function' ? sinceSummaryFor(mine, DATA.generated_at) : null;
   const since = id => isToday && typeof sinceSaid === 'function' ? sinceSaid(spotOf(id), DATA.generated_at) : '';
-  const row = r => `<li class="has-x">${rowLink(r, day)}<button type="button" class="x" data-do="unsave" data-id="${esc(r.id)}" aria-label="Remove ${esc(r.name)} from ${many ? esc(cur.name) : 'your saved places'}">${IC.x}</button>${since(r.id)}</li>`;
+  const row = r => `<li class="has-x">${rowLink(r, day)}<button type="button" class="x" data-do="unsave" data-id="${esc(r.id)}" aria-label="Remove ${esc(r.name)} from ${many ? esc(cur.name) : 'your saved places'}">${IC.x}</button>${since(r.id)}${window.SinceYesterday ? window.SinceYesterday.briefSlot(r.id, isToday) : ''}</li>`;
   const movable = LISTS.lists.map(l => ({ l, spots: l.spots.map(spotOf).filter(Boolean) })).filter(x => x.spots.length);
   const tools = listForm === 'new' || listForm === 'rename' ? `<form class="listform" onsubmit="return false"><label for="list-name">${listForm === 'new' ? 'Name the new list' : 'A new name for this list'}</label>
       <div class="field"><input id="list-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" value="${listForm === 'rename' ? esc(cur.name) : ''}"></div>
@@ -1858,9 +1875,13 @@ function mountPlume(s) {
 }
 // The place's river page, when the build wrote one (river/index.json; docs/DESIGN.md, "River pages"): the whole river,
 // where the line above is only what is upstream of here.
+// On the Wharfe, one line more: the Research Lab's replay of the storm of 12 to 19 December 2026 (lab/storm/), which is
+// a record of past readings, not a forecast for this place (20 December 2026).
+const STORM_RIVER = 'River Wharfe';
 function riverLink(s) {
   const r = s.kind === 'river' && RIVERS && RIVERS[s.id];
-  return r ? `<p class="meta river-page"><a href="river/${encodeURIComponent(r[0])}/">The whole ${esc(r[1])}</a>: every storm overflow on it and the streams that feed it, which spilled in the last 48 hours, and where that water may be now.</p>` : '';
+  const storm = s.river === STORM_RIVER ? '<p class="meta river-page"><a href="lab/storm/">A storm on the Wharfe</a>: how the river rose from 12 to 19 December 2026, replayed from records in the Research Lab.</p>' : '';
+  return (r ? `<p class="meta river-page"><a href="river/${encodeURIComponent(r[0])}/">The whole ${esc(r[1])}</a>: every storm overflow on it and the streams that feed it, which spilled in the last 48 hours, and where that water may be now.</p>` : '') + storm;
 }
 function upstreamHtml(s, day) {
   const got = details.get(s.id), head = '<h2 id="upstream-h">Upstream</h2>';
@@ -2245,6 +2266,20 @@ function outdoorsHtml(s) {
     <p class="meta">Protected sites can have their own rules on access, dogs, fires and boats: follow the signs there. Open access land is land you may walk on; it does not give a right to swim, launch a boat or park, and parts can close for a time. From Natural England's maps of England, not checked on the ground.</p>
     <p class="meta">© Natural England copyright. Contains Ordnance Survey data © Crown copyright and database right. <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p></section>`;
 }
+// Wildlife recorded nearby (docs/DESIGN.md, "Wildlife recorded nearby", 20 December 2026): the face and the section are
+// written by the build (src/dipcast/wildlife.py, from data/raw/wildlife.json) into the place's own file, escaped there, so
+// a place page and a water's page say the same; preview/wildlife.js shades the sheet's map. A listed place only; no file
+// entry, no tile.
+const wildlifeOf = s => { const got = details.get(s.id), w = got && got.detail && got.detail.wildlife;
+  return w && typeof w.html === 'string' && typeof w.face === 'string' && /^<section class="theplace wildlife"/.test(w.html) ? w : null; };
+// The water temperature for the time of year (docs/DESIGN.md, "The water temperature against the same weeks in past
+// years", 20 December 2026): built by src/dipcast/water_season.py into the place's file, escaped there. Shown only while
+// its reading is under 24 hours old, as the Water figure's own rule (model.js, waterTemp), and only today.
+const seasonTile = s => { const got = details.get(s.id), w = got && got.detail && got.detail.water_season;
+  const ok = w && typeof w.html === 'string' && typeof w.face === 'string' && /^<section class="theplace wseason"/.test(w.html)
+    && now() - Date.parse(w.observed_at) < 24 * 3600e3;
+  return s.unlisted || !ok ? '' : foldSec(w.html, 'wseason', w.face); };
+const wildlifeTile = s => { const w = wildlifeOf(s); return s.unlisted || !w ? '' : foldSec(w.html, 'wildlife', w.face); };
 // Samples here by river groups (docs/DESIGN.md, "Samples here by river groups", 14 December 2026): results that
 // river-testing groups have published for the water at this place, from the place's own file (group_samples,
 // src/dipcast/group_samples.py): one entry per group's sampling point on the same river within 1 km, nearest first. An
@@ -2354,6 +2389,7 @@ function swimmersSaid(s) {
 }
 function placeHtml() {
   const s = spotOf(route.id), pt = route.point ? POINTS.get(route.id) : null;
+  if (PN && s && !s.unlisted && !s.error) return pnPlaceHtml(s);
   if (!s && route.point) return `${bar(true)}<main id="main" class="home"><section class="opening"><p class="backline"><a href="${link({ view: 'map', day: route.day })}">${IC.back}Map</a></p>
     <h1 id="title" tabindex="-1">${pt && pt.failed ? 'No forecast could be made' : 'Working out the forecast'}</h1>
     <p class="lede" role="status">${pt && pt.failed ? `Could not make a forecast for this point: ${esc(pt.failed)}.` : 'For the point you picked on the map…'}</p></section>${foot()}</main>${tabbar()}`;
@@ -2373,7 +2409,7 @@ function placeHtml() {
           s.unlisted ? '' : '<p class="meta chat-said" id="chat-said" role="status"></p>'}` : ''}</div>
       ${condsHtml(s, day)}
     </div>
-    ${window.RiverChart && !s.unlisted ? window.RiverChart.slot(s, day === today(), now()) : ''}
+    ${window.RiverChart && !s.unlisted ? window.RiverChart.slot(s, day === today(), now()) : ''}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
     ${rainDaysTile(s)}
     ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s))}
@@ -2385,8 +2421,121 @@ function placeHtml() {
     ${s.unlisted || !accessHtml(s) ? '' : foldSec(accessHtml(s), 'access', accessSaid(s))}
     ${s.unlisted || !afterHtml(s) ? '' : foldSec(afterHtml(s), 'after', afterSaid(s))}
     ${s.unlisted || !outdoorsHtml(s) ? '' : foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s))}
+    ${seasonTile(s)}${wildlifeTile(s)}
     ${logHtml(s)}
     ${foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))}
+    ${foot()}
+  </main>${tabbar()}`;
+}
+// ---------------------------------------------------------------- a place's page, the next look (preview, PN)
+// The same parts as placeHtml, in the proposal's order: the photo with Back and Save; official advice in full; the name
+// and the dated forecast (the day's level, the five days as cells, one reason, what to do); the actions; the day's
+// conditions with each marked as a reading or a forecast; the river's chart and the rain; then every other section as
+// a folded row, grouped. The rest of what the answer says is under "More about this level". Nothing is removed: each
+// mount (alerts, the chart, the log, the record) finds its slot by the same id.
+// A condition is a reading when an instrument measured it (a gauge, a turbidity sensor, a water thermometer), a forecast
+// or estimate when a model made it. Daylight is neither.
+function pnTag(c) {
+  if (/^(River|Lake) level$/.test(c.k)) return c.v === 'No current reading' ? '' : 'Reading';
+  if (c.k === 'River cloudiness') return /Not a bacteria test/.test(c.note || '') ? 'Reading' : '';
+  if (c.k === 'Water') return /^Measured/.test(c.note || '') ? 'Reading' : 'Estimate';
+  if (c.k === 'Rain') return 'Fallen and forecast';
+  return c.k === 'Daylight' ? '' : 'Forecast';
+}
+function pnConds(s, day) {
+  const a = P.answer(s, day, DATA, now());
+  if (!a.conditions.length && !a.shore && !a.lakeSat && !a.satview && !a.cold) return '';
+  const tile = c => { const t = pnTag(c); return `<div class="pn-tile${t === 'Reading' ? ' pn-read' : ''}"><dt>${esc(c.k)}${t ? `<span class="pn-tag">${esc(t)}</span>` : ''}</dt>${conditionValue(c, s)}</div>`; };
+  return `<section class="pn-conds" aria-labelledby="pn-conds-h"><h2 id="pn-conds-h">Conditions ${esc(dayWord(day))}</h2>${a.conditions.length ? `<dl class="pn-grid">${a.conditions.map(tile).join('')}</dl>` : ''}`
+    // The satellite lines as condsHtml draws them (DIPCAST_LAKE_SAT, DIPCAST_LAKE_SATVIEW): their own lines, dated,
+    // never part of the water figure, and never a toxin measurement.
+    + (a.lakeSat ? `<p class="shore sat"><b>Satellite reading.</b> ${esc(a.lakeSat)}</p>` : '')
+    + (a.satview ? `<figure class="satview">${a.satview.img ? `<img data-src="${esc(a.satview.img)}" width="${a.satview.w}" height="${a.satview.h}" alt="${esc(a.satview.alt)}" loading="lazy" decoding="async">` : ''}`
+      + (a.satview.green ? `<p class="sat-green"><b>${esc(a.satview.green)}</b> ${esc(a.satview.greenMeans)}${a.satview.latest ? ` ${esc(a.satview.latest)}` : ''}</p>` : '')
+      + `<figcaption>${esc(a.satview.caption)}</figcaption>`
+      + `<details class="satview-how"><summary>How we know</summary><p>${esc(a.satview.how)}</p></details></figure>` : '')
+    + (a.cold ? `<p class="meta"><b>Cold water.</b> ${esc(a.cold)} <a href="${esc(P.COLD_URL)}">RNLI: cold water shock</a></p>` : '')
+    + (a.shore ? `<p class="meta"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '') + '</section>';
+}
+// The five days as cells, each changing the day in place as the current page's day tabs do (data-day, setDay), the
+// day shown marked as the current one. Each is still the day's own address, for a new tab or a page without script.
+function pnCells(s, day) {
+  let html = nxCells(s);
+  for (const d of P.dayTabs(s, DATA)) { const h = `href="${link({ id: s.id, day: d.date })}"`;
+    html = html.replace(`${h} aria-label`, `${h} data-day="${d.date}"${d.date === day ? ' aria-current="date"' : ''} aria-label`); }
+  return html;
+}
+function pnAnswer(s, day) {
+  const a = P.answer(s, day, DATA, now()), steps = P.nextSteps(s, day, DATA.spots, miles), raised = rank(a.level) >= 1 || !!P.official(s);
+  const act = String(a.act || ''), cut = act.search(/[.:]\s/), first = cut < 0 ? act : act.slice(0, cut + 1), rest = cut < 0 ? '' : act.slice(cut + 2);
+  const btn = (st, primary) => st.kind === 'nearby' ? `<a class="btn${primary ? ' primary' : ''}" href="#nearby" data-do="jump" data-to="nearby">${esc(st.label)}</a>`
+    : st.kind === 'day' ? `<a class="btn${primary ? ' primary' : ''}" href="${link({ id: s.id, day: st.date })}" data-day="${st.date}">${esc(st.label)}</a>`
+    : st.nearest ? `<p class="act-none">${esc(st.label)}. Nearest at lower risk: <a href="${link({ id: st.nearest.id, day })}">${esc(st.nearest.name)}</a>, ${esc(st.nearest.said)}.</p>`
+    : `<p class="act-none">${esc(st.label)}.</p>`;
+  const why = a.why.length ? (NEXT ? nxWhy(s, day) : a.why[0]) : '';
+  // Folded: only the other reasons and when it clears. What the review of 20 December 2026 found material stays in
+  // view as on the current page: the lead (live status not known), "modelled, not from live readings", the whole
+  // action at every level, that official advice is separate, and the notes (other risks, Wales, trials).
+  const more = [...a.why.slice(1), a.clears].filter(Boolean);
+  const unchecked = a.unchecked ? `<p class="unchecked">${esc(a.unchecked.text)} ${a.unchecked.link ? `<a href="${esc(a.unchecked.link)}">${esc(a.unchecked.words)}</a>.` : ''}</p>` : '';
+  return `<section class="answer pn-answer" aria-labelledby="answer-h">
+    <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel)}</b> · ${esc(P.issuedWords(DATA, now()).text)}${a.everyDay ? ' · The level here is the same every day.' : ''}</p>
+    ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
+    <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2>
+    ${nxDayHead()}${pnCells(s, day)}
+    ${a.modelled ? `<p class="why">${esc(a.modelled)}</p>` : ''}
+    ${why ? `<p class="why">${esc(why)}</p>` : ''}
+    ${flowHtml(s)}
+    ${a.apart ? `<p class="apart">${esc(a.apart)}</p>` : ''}
+    ${raised ? `<div class="act"><p class="act-line"><b>${esc(first)}</b>${rest ? ' ' + esc(rest) : ''}</p>${steps.length ? `<div class="act-go">${steps.map((st, i) => btn(st, i === 0)).join('')}</div>` : ''}</div>`
+      : a.act ? `<p class="act-plain">${esc(a.act)}</p>` : ''}
+    ${unchecked}
+    ${a.notes.map(t => `<p class="scope">${esc(t)}</p>`).join('')}
+    ${more.length ? `<details class="pn-more"><summary>More about this level</summary>${more.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : ''}
+    <p class="meta pn-not">A forecast, not a water test. Check the signs at the water.</p>
+  </section>`;
+}
+// The way back from the preview keeps the address's day and section: only ?place changes.
+function pnBackHref() { const q = new URLSearchParams(location.search); q.set('place', 'current'); return `${location.pathname}?${q}${location.hash}`; }
+function pnPlaceHtml(s) {
+  const day = placeDay(s), hero = photoOf(s.id), isKept = shownList(LISTS).spots.includes(s.id), o = P.official(s);
+  const missed = route.day && route.day !== day ? `<p class="notice" role="note"><b>This link was for ${esc(P.longDate(route.day))}.</b> That day is no longer in the forecast, so this shows today.</p>` : '';
+  const tools = `<div class="tools"><a class="tool" href="${link({ day })}">${IC.back}<span>All places</span></a><span class="tools-r"><button type="button" class="tool" data-do="keep" aria-pressed="${isKept}">${IC.save}<span>${isKept ? 'Saved' : 'Save'}</span></button></span></div>`;
+  const log = logHtml(s);
+  const actions = `<div class="pn-actions">
+      <button type="button" class="pn-act" data-do="jump" data-to="pn-share">${IC.share}<span>Share</span></button>
+      ${log ? `<a class="pn-act" href="#yourswims" data-do="jump" data-to="yourswims">${NX_IC.book}<span>Log a swim</span></a>` : ''}
+      ${canPlanHere(s) ? `<a class="pn-act" href="${esc(planHereLink(s, day))}" data-plan-new>${IC.plan}<span>Plan</span></a>` : ''}</div>`;
+  // Alerts stay where the earlier page had them, under the answer (mountClear: moderate risk or higher), not in the
+  // action row, so the row's buttons are the same at every level (Ethan, 20 December 2026).
+  const alerts = '<div class="clear-line" id="clear-line"></div><p class="meta clear-msg" id="clear-msg" role="status"></p><div class="clear-line suit-line" id="suit-line"></div><p class="meta clear-msg" id="suit-msg" role="status"></p>';
+  const share = nxSheet('pn-share', 'Share this forecast', `<p class="meta">${esc(s.name)}, ${esc(dayWord(day))}.</p><p class="pn-sharebtns">`
+    + `<button type="button" class="btn" data-do="share-picture">As a picture</button><button type="button" class="btn" data-do="chat-text">${chatShares() ? 'As text' : 'Copy as text'}</button>`
+    + `<button type="button" class="btn" data-do="share">Link</button>${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}</p>`
+    + '<p class="meta chat-said" id="chat-said" role="status"></p>');
+  const group = (title, parts) => { const body = parts.filter(Boolean).join(''); return body ? `<section class="pn-group"><h2 class="pn-gh">${esc(title)}</h2>${body}</section>` : ''; };
+  const flag = PN_DEFAULT ? '' : `<p class="pn-flag" role="note"><b>Preview.</b> A new layout for this page, not the default yet. <a href="${esc(pnBackHref())}">Back to the current page</a></p>`;
+  return `${bar(true)}<main id="main" class="place pn-place${hero ? ' has-photo' : ''}">
+    ${flag}
+    <div class="pn-left">
+      ${hero ? `<figure class="hero"><img src="guides/photos/${encodeURIComponent(hero.file)}" width="${hero.w}" height="${hero.h}" alt="${esc(String(hero.caption || s.name).replace(/[.\s]+$/, ''))}." decoding="async" fetchpriority="high">${tools}<figcaption>${credit(hero)}</figcaption></figure>` : tools}
+      ${officialHtml(o)}
+      <div class="head"><h1 id="title" tabindex="-1">${esc(s.name)}</h1><p class="kind">${esc(kindLine(s))}</p><p class="meta" id="tool-said" role="status"></p></div>
+      ${stale()}${missed}
+      ${pnAnswer(s, day)}
+      ${alerts}
+      ${actions}
+      ${share}
+    </div>
+    <div class="pn-right">
+      ${pnConds(s, day)}
+      ${window.RiverChart ? window.RiverChart.slot(s, day === today(), now()) : ''}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}
+      ${rainDaysTile(s)}
+      ${group('Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}
+      ${group('History', [seasonTile(s), foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s)), labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : '', foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))])}
+      ${group('Around here', [placeSec(s, placeFactsHtml(s)), nearbyHtml(s, day), foldSec(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? foldSec(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : '', wildlifeTile(s)])}
+      ${group('Swimmers', [log, foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))])}
+    </div>
     ${foot()}
   </main>${tabbar()}`;
 }
@@ -2618,9 +2767,9 @@ function draw(opts = {}) {
   if (!s && route.screen === 'find' && app.querySelector('.brief')) noteMorning(briefSpots());
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
-    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
+    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
   unfold(app.querySelector('section.sec[data-sec].open'));
-  if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); } else jsaved = null;
+  if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); if (window.SinceYesterday) window.SinceYesterday.mountBriefs(app); } else jsaved = null;
   if (route.view === 'plan') mountOuting();
   if (key !== lastKey && s && listed(s.id)) countAction('spot', s.id);   // opened, not drawn again
   if (route.view === 'plan' && PLAN && PLAN.from) { const f = PLAN.from, at = f.here ? 'here' : `${f.lat},${f.lon}`;

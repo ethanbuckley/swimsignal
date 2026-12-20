@@ -1,0 +1,97 @@
+// What changed since yesterday on a place's page (src/dipcast/site/preview/yesterday.js; docs/DESIGN.md, "Since
+// yesterday"): every line names its times, missing is said and never zero, and no line says why.
+// On its own: node --test tests/site_since_yesterday.test.cjs
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const Y = require('../src/dipcast/site/preview/yesterday.js');
+
+const DOC = { issued_at: '2026-12-20T12:10:07Z', today: '2026-12-20',
+  previous: { issue_id: 'a-20261219T1308Z', issued_at: '2026-12-19T13:08:38Z' }, spots: {} };
+const ENTRY = { in_previous: true,
+  today: { date: '2026-12-20', was: 'moderate', now: 'very high', was_in: true },
+  overflows: { was: 0, now: 17, was_gap: false, now_gap: false, was_reporting: 65, now_reporting: 65, upstream: 65 },
+  gauge: { station: 'Ilkley', same_river: true, source: 'EA', then_at: '2026-12-19T11:30:00Z', then_mm: 1074, now_at: '2026-12-20T11:30:00Z', now_mm: 515 },
+  rain: { yesterday: '2026-12-19', yesterday_mm: 7.8, before: '2026-12-18', before_mm: null } };
+const text = e => Y.lines(e, DOC).map(l => l.t).join(' ');
+
+test('the head names both issue times in UK time and the gap between them', () => {
+  assert.equal(Y.head(DOC), 'This forecast (issued 12:10 today) beside the one issued 13:08 yesterday (Saturday 19 December), 23 hours before.');
+});
+
+test('no issue in the window: says so, and names the nearest kept before', () => {
+  const h = Y.head({ ...DOC, previous: null, why: 'none in window', nearest_before: '2026-12-18T09:00:00Z' });
+  assert.match(h, /No forecast was kept from 20 to 28 hours before this one/);
+  assert.match(h, /09:00 Friday 18 December/);
+});
+
+test('a level change says both issued levels and no reason', () => {
+  const t = text(ENTRY);
+  assert.match(t, /Today's sewage spill risk is very high\. The forecast before said moderate\./);
+  assert.match(t, /17 now, none at the forecast before \(65 of 65 overflows reporting at both\)/);
+  assert.doesNotMatch(t, /because|due to|caused by|so the risk/i);
+});
+
+test('the gauge change is worked from the rounded readings it shows', () => {
+  assert.match(text(ENTRY), /0\.52 m at 11:30 today, 0\.55 m lower than the 1\.07 m at 11:30 yesterday/);
+});
+
+test('missing rain is said as no estimate, never zero', () => {
+  const t = text(ENTRY);
+  assert.match(t, /7\.8 mm yesterday \(Saturday 19 December\), no estimate on Friday 18 December/);
+  assert.match(t, /not a rain gauge/);
+});
+
+test('a feed gap is not known, never zero or no change', () => {
+  const t = text({ in_previous: true, overflows: { was: null, now: 2, was_gap: true, now_gap: false, now_reporting: 10, upstream: 12 } });
+  assert.match(t, /2 now, not known at the forecast before/);
+  assert.match(t, /Not known means a feed was down or late/);
+  assert.match(text({ in_previous: true, overflows: { was: null, now: null, was_gap: true, now_gap: true } }), /not known at either issue/);
+});
+
+test('a stale or missing reading is not compared', () => {
+  assert.match(text({ gauge: { station: 'Houghton', source: 'EA', same_river: true, why: 'stale', latest_at: '2026-12-20T05:00:00Z' } }), /more than 6 hours older than this forecast, so it is not compared/);
+  assert.match(text({ gauge: { station: 'X', source: 'EA', same_river: false, why: 'missing then', now_at: '2026-12-20T11:30:00Z', now_mm: 400 } }), /on another river\): 0\.40 m .* reading 24 hours before is missing/);
+});
+
+test('a place missing from the earlier issue, and a day it did not cover', () => {
+  assert.match(text({ in_previous: false }), /not in that forecast/);
+  assert.match(text({ in_previous: true, today: { was: null, now: 'low', was_in: false } }), /did not cover today/);
+});
+
+test('the foot says coincidence is not cause and level is not water quality', () => {
+  const h = Y.html(ENTRY, DOC);
+  assert.match(h, /not evidence that one caused the other/);
+  assert.match(h, /says nothing about bacteria/);
+  assert.doesNotMatch(h, /\bsafe\b|\bclean/i);
+});
+
+test('text is escaped', () => {
+  assert.match(Y.html({ gauge: { station: '<b>', source: 'EA', same_river: true, why: 'no file' } }, DOC), /&lt;b&gt;/);
+});
+
+test('brief: only what moved, else nothing', () => {
+  assert.equal(Y.brief(ENTRY, DOC), "today's risk very high, moderate in the forecast 23 hours before; river 0.55 m lower than 24 hours before");
+  assert.equal(Y.brief({ in_previous: true, today: { was: 'low', now: 'low', was_in: true } }, DOC), null);
+});
+
+test('the slot is for a listed place on today only', () => {
+  assert.match(Y.slot({ id: 'a' }, true), /id="yd-slot"/);
+  assert.equal(Y.slot({ id: 'a' }, false), '');
+  assert.equal(Y.slot({ id: 'a', unlisted: true }, true), '');
+});
+
+test('brief: with no earlier issue, only readings are worded', () => {
+  const nd = { ...DOC, previous: null };
+  assert.equal(Y.brief(ENTRY, nd), 'river 0.55 m lower than 24 hours before');
+  assert.equal(Y.briefSlot('a<', false), '');
+  assert.match(Y.briefSlot('a<', true), /data-yd-id="a&lt;" hidden/);
+});
+
+// Both place layouts carry the block: the current one and the one made the default by #1069 (pnPlaceHtml).
+test('both place page layouts place the since-yesterday slot and mount it', () => {
+  const app = require('fs').readFileSync(require('path').join(__dirname, '../src/dipcast/site/preview/app.js'), 'utf8');
+  const body = name => { const i = app.indexOf(`function ${name}(`); assert.ok(i >= 0, name); return app.slice(i, app.indexOf('\nfunction ', i + 1)); };
+  assert.match(body('pnPlaceHtml'), /SinceYesterday\.slot\(s, day === today\(\)\)/);
+  assert.equal((app.match(/SinceYesterday\.slot\(/g) || []).length, 2);
+  assert.match(app, /window\.SinceYesterday\.mount\(app, s\)/);
+});

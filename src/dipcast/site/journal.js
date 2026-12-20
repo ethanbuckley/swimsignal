@@ -18,7 +18,7 @@
 const JOURNAL_KEY = 'dipcast.swims';
 // swims: the most kept; photos: a swim's, and allPhotos all of them, which bounds what the journal holds on
 // the device; full and thumb: the largest photo a copy may bring back, in bytes; file: the largest copy read.
-const JOURNAL_LIMITS = { swims: 500, note: 280, minutes: 600, photos: 3, allPhotos: 200, full: 3 * 1024 * 1024, thumb: 512 * 1024, file: 150 * 1024 * 1024 };
+const JOURNAL_LIMITS = { swims: 500, note: 280, wild: 200, minutes: 600, photos: 3, allPhotos: 200, full: 3 * 1024 * 1024, thumb: 512 * 1024, file: 150 * 1024 * 1024 };
 const JOURNAL_SHOW = 5;                  // swims listed before "Show all"
 const JOURNAL_FILE = 'swimsignal-journal';   // a copy's name, and its kind inside it
 const jnRules = () => typeof dayHeadline === 'function' ? { ORDER, rank, daily, dayLevel, dayHeadline, nowBecause, nowFew } : require('./levels.js');
@@ -66,7 +66,9 @@ function journalEntry(x) {
     key: typeof x.key === 'string' && /^[A-Za-z0-9_.@-]{4,160}$/.test(x.key) ? x.key : `${id}@${x.date}`,
     name: jnText(x.name, 120), time: typeof x.time === 'string' && JN_CLOCK.test(x.time) ? x.time : '',
     minutes: jnInt(x.minutes, 1, JOURNAL_LIMITS.minutes), note: jnText(x.note, JOURNAL_LIMITS.note),
-    photos: jnInt(x.photos, 0, JOURNAL_LIMITS.photos) ?? 0, at: jnWhen(x.at), seen: jnSeenOk(x.seen) };
+    photos: jnInt(x.photos, 0, JOURNAL_LIMITS.photos) ?? 0, at: jnWhen(x.at), seen: jnSeenOk(x.seen),
+    // Wildlife seen (20 Dec 2026, docs/DESIGN.md "Wildlife in the swim journal"): kept only where written.
+    ...(jnText(x.wild, JOURNAL_LIMITS.wild) ? { wild: jnText(x.wild, JOURNAL_LIMITS.wild) } : {}) };
 }
 // The stored list (localStorage's text, or a list), read back safely, as storedList is in experience.js:
 // anything but a list reads as empty, and what is not a swim is dropped, so the page cannot stop on a
@@ -162,6 +164,7 @@ function journalProblem(d, today, count = 0) {
   const m = String(d.minutes ?? '').trim();
   if (m && jnInt(Number(m), 1, JOURNAL_LIMITS.minutes) === null) return `Minutes in the water: a whole number from 1 to ${JOURNAL_LIMITS.minutes}, or leave it empty.`;
   if ((d.note || '').length > JOURNAL_LIMITS.note) return `Keep the note to ${JOURNAL_LIMITS.note} characters.`;
+  if ((d.wild || '').length > JOURNAL_LIMITS.wild) return `Keep the wildlife you saw to ${JOURNAL_LIMITS.wild} characters.`;
   return '';
 }
 // A new swim from a draft the form has checked, with what the page showed (seen, from journalSeen).
@@ -169,7 +172,7 @@ function journalNew(d, draft, seen, now = new Date(), rand = Math.random) {
   const m = String(draft.minutes ?? '').trim();
   return journalEntry({ id: d.id, date: draft.date, level: seen && JN_LEVELS.includes(seen.level) ? seen.level : null,
     key: `j${now.getTime().toString(36)}${Math.floor(rand() * 36 ** 4).toString(36).padStart(4, '0')}`, name: d.name, time: draft.time || '',
-    minutes: m ? Number(m) : null, note: draft.note || '', photos: 0, at: now.toISOString(), seen });
+    minutes: m ? Number(m) : null, note: draft.note || '', photos: 0, at: now.toISOString(), seen, wild: draft.wild || '' });
 }
 
 // ------------------------------------------------------------------------------ a copy, as a file
@@ -226,7 +229,7 @@ function journalMerge(have, incoming, limit = JOURNAL_LIMITS.swims, allPhotos = 
 // first, so Excel reads the degree sign and accents as UTF-8. spots: a Map of the listed spots by id, for today's names.
 const JOURNAL_CSV_HEAD = ['Date', 'Time', 'Place', 'Place id', 'Minutes in the water', 'SwimSignal said', 'Forecast issued',
   'Rain in the last two days (mm)', 'Overflows upstream', 'Overflows reporting live', 'Overflows discharging', 'River level (m)',
-  'Water temperature (°C)', 'Water temperature was', 'Photos', 'Note'];
+  'Water temperature (°C)', 'Water temperature was', 'Photos', 'Note', 'Wildlife seen'];
 const jnCell = v => {
   if (v === null || v === undefined) return '""';
   if (typeof v === 'number') return `"${v}"`;
@@ -239,7 +242,7 @@ function journalCsv(list, spots = new Map()) {
     const said = e.seen ? e.seen.head : e.level ? `${jnCap(e.level)} risk` : '';
     return [e.date, e.time, (spot && spot.name) || e.name || e.id, e.id, e.minutes, said, s.issued || '', s.rain, s.of,
       s.of ? s.mon : null, s.of ? s.dis : null, s.river ? s.river.m : null, s.temp ? s.temp.c : null,
-      s.temp ? (s.temp.est ? 'estimated' : 'measured') : '', e.photos || null, e.note];
+      s.temp ? (s.temp.est ? 'estimated' : 'measured') : '', e.photos || null, e.note, e.wild || ''];
   });
   return '\ufeff' + [JOURNAL_CSV_HEAD, ...rows].map(r => r.map(jnCell).join(',')).join('\r\n') + '\r\n';
 }
@@ -264,7 +267,8 @@ function journalItem(e, o = {}) {
     + ` aria-label="Photo ${n + 1} of ${e.photos}, ${jnEsc(when)}"><img data-jn-thumb="${jnEsc(e.key)}-${n}" width="72" height="72" alt=""></button></li>`).join('')}</ul>`;
   return `<li class="rv jn"${o.hidden ? ' hidden' : ''} data-key="${jnEsc(e.key)}"><p class="rv-v">${jnEsc(when)}</p>`
     + `<p class="jn-where">${where}${e.minutes ? ` · ${e.minutes} minute${e.minutes === 1 ? '' : 's'} in the water` : ''}</p>`
-    + seen + (e.note ? `<p class="rv-text">${jnEsc(e.note)}</p>` : '') + pics
+    + seen + (e.note ? `<p class="rv-text">${jnEsc(e.note)}</p>` : '')
+    + (e.wild ? `<p class="rv-text jn-wild"><span class="jn-k">Wildlife seen:</span> ${jnEsc(e.wild)}</p>` : '') + pics
     + `<div class="rv-acts"><button type="button" class="linkbtn small" data-jn-delete="${jnEsc(e.key)}">Delete</button></div></li>`;
 }
 
@@ -313,6 +317,9 @@ function journalFormHtml(today, clock, photos = true) {
     + '<form class="rv-form" id="jn-form" novalidate data-keep-page>'
     + `<label class="rv-q" for="jn-date">Day</label><input type="date" id="jn-date" value="${today}" min="2000-01-01" max="${today}">`
     + `<label class="rv-q" for="jn-note">Note <span class="rv-opt">Optional</span></label><textarea id="jn-note" rows="3" maxlength="${JOURNAL_LIMITS.note}" placeholder="The water, the weather, getting in"></textarea>`
+    // Wildlife seen: private like the rest. Public records go to iRecord, which has its own checks; nothing here is sent.
+    + `<label class="rv-q" for="jn-wild">Wildlife you saw <span class="rv-opt">Optional</span></label><textarea id="jn-wild" rows="2" maxlength="${JOURNAL_LIMITS.wild}" placeholder="A heron on the far bank, damselflies"></textarea>`
+    + '<p class="rv-meta" id="jn-wild-help">Kept here with your swim, never sent. To add a sighting to the public record, send it to <a href="https://irecord.org.uk/">iRecord</a>, and leave out nests and other sensitive places.</p>'
     + (photos ? `<p class="rv-q" id="jn-ph">Photos <span class="rv-opt">Up to ${JOURNAL_LIMITS.photos}, optional</span></p><ul class="rv-previews" id="jn-previews" aria-labelledby="jn-ph"></ul>`
       + '<label class="btn rv-add" id="jn-add"><input type="file" class="rv-file" id="jn-pick" accept="image/*" multiple>Add photos</label>' : '')
     + '<div class="jn-when">'
@@ -429,7 +436,8 @@ function journalOpenForm(d, issued, b, from = b) {
   $('#jn-cancel').addEventListener('click', () => { close(); jnFocusBack(jnBackTo(from, b)); });
   f.addEventListener('submit', async e => {
     e.preventDefault(); if (busy) return;
-    const draft = { date: $('#jn-date').value, time: $('#jn-time').value, minutes: $('#jn-min').value, note: $('#jn-note').value.trim() };
+    const draft = { date: $('#jn-date').value, time: $('#jn-time').value, minutes: $('#jn-min').value, note: $('#jn-note').value.trim(),
+      wild: ($('#jn-wild') ? $('#jn-wild').value.trim() : '') };
     const have = journalNow();
     const problem = journalProblem(draft, jnLocal(), have.length)
       || (journalPhotoCount(have) + photos.length > JOURNAL_LIMITS.allPhotos ? `The journal holds ${JOURNAL_LIMITS.allPhotos} photos, the most it keeps on this device. Delete older swims to add more.` : '');

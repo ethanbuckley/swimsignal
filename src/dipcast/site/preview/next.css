@@ -402,8 +402,76 @@ html.nx .nx-pick .nx-row { min-height: 76px; }
   html.nx .nx-main.nx-home .foot { max-width: none; }
 }
 html.nx .foot { margin-top: 40px; }
+/* Home's support section (app.js supportHtml): one plain card row after the tally line, before the foot. */
+html.nx .nx-support { margin-top: 36px; max-width: 720px; }
+html.nx .nx-support p { margin: 8px 0 12px; color: var(--ink); line-height: 1.5; }
+html.nx .nx-tip { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); color: var(--ink); text-decoration: none; }
+html.nx .nx-tip:hover { border-color: #b9c5c6; }
+html.nx .nx-tip > .ic { width: 24px; height: 24px; flex: none; color: var(--brand); }
+html.nx .nx-tip > span { display: grid; gap: 1px; min-width: 0; flex: 1; }
+html.nx .nx-tip b { font-weight: 700; font-size: 15px; }
+html.nx .nx-tip > .ic:last-child { width: 20px; height: 20px; color: var(--muted); }
+@media (min-width: 1100px) { html.nx .nx-home:not(.has-q) .nx-body > .nx-support { grid-column: 1 / -1; } }
 /* The map's credit stays in view: over the map, under the day chips on a phone, where the place's sheet cannot cover it. */
 html.nx .nx-mapwrap .leaflet-bottom.leaflet-right { bottom: auto; top: 108px; }
 html.nx .nx-mapwrap .leaflet-control-attribution { border-radius: 6px 0 0 6px; font-size: 11px; }
 html.nx .nx-mapwrap .leaflet-control-attribution a { color: var(--brand-deep); }
 @media (min-width: 960px) { html.nx .nx-mapwrap .leaflet-bottom.leaflet-right { top: auto; bottom: 0; } }
+
+/* ---------------------------------------------------------------- a place's page, the next look (preview: ?place=next)
+   docs/redesign-next-2026-12/PLACE-PAGES-PROPOSAL.md. Only with class "pn" on the page, which only ?place=next sets. */
+html.nx.pn .pn-flag { margin: 8px var(--gutter) 8px; padding: 8px 12px; border: 1px dashed #8a9aa2; border-radius: var(--r-card); font-size: var(--nx-small); }
+html.nx.pn .pn-place .official { margin: 12px 0 0; }
+html.nx.pn .pn-place .head { margin-top: 14px; }
+html.nx.pn .pn-answer { margin-top: 10px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
+html.nx.pn .pn-when { font-size: var(--nx-small); color: var(--muted); }
+html.nx.pn .pn-when b { color: var(--ink); font-weight: 600; }
+html.nx.pn .pn-answer .level { margin-top: 6px; }
+html.nx.pn .pn-answer .nx-cell[aria-current] { outline: 2px solid var(--ink); outline-offset: -2px; }
+html.nx.pn .pn-answer .why { margin-top: 12px; }
+html.nx.pn .pn-answer .act { margin-top: 12px; }
+html.nx.pn .pn-more { margin-top: 12px; font-size: var(--nx-small); }
+html.nx.pn .pn-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--brand-deep); font-weight: 600; }
+html.nx.pn .pn-more p { margin-top: 6px; color: #34444c; }
+html.nx.pn .pn-not { margin-top: 10px; }
+html.nx.pn .pn-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 12px var(--gutter) 0; }
+html.nx.pn .pn-left > .clear-line, html.nx.pn .pn-left > .clear-msg { margin-inline: var(--gutter); }
+html.nx.pn .pn-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 4px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card); color: var(--ink); font: inherit; font-size: var(--nx-small); font-weight: 600; text-decoration: none; cursor: pointer; }
+html.nx.pn .pn-act:hover { background: #f7f9f9; }
+html.nx.pn .pn-act .ic { width: 22px; height: 22px; color: var(--brand); }
+html.nx.pn .pn-conds { margin-top: 24px; padding: 0 var(--gutter); }
+html.nx.pn .pn-conds h2, html.nx.pn .pn-gh { font-size: var(--nx-h2); font-weight: 700; line-height: 1.2; }
+html.nx.pn .pn-conds > .meta { margin-top: 10px; }
+html.nx.pn .pn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+html.nx.pn .pn-tile { padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
+html.nx.pn .pn-tile dt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px; font-size: var(--nx-small); color: var(--muted); }
+html.nx.pn .pn-tag { font-size: 11px; font-weight: 600; color: #5d6b72; }
+/* A reading is marked by more than colour: its tag says "Reading", and its tile has a solid left rule. */
+html.nx.pn .pn-tile.pn-read { border-left: 3px solid var(--brand); }
+html.nx.pn .pn-tile.pn-read .pn-tag { color: var(--brand-deep); }
+html.nx.pn .pn-tile dd { margin: 4px 0 0; font-weight: 700; }
+html.nx.pn .pn-tile dd span { display: block; margin-top: 2px; font-size: var(--nx-small); font-weight: 400; color: #34444c; }
+html.nx.pn .pn-group { margin-top: 28px; }
+html.nx.pn .pn-gh { padding: 0 var(--gutter); }
+/* Under a group's heading, each part's own title is one step smaller, so the group reads as the heading. */
+html.nx.pn .pn-group button.sec-h { font-size: 18px; }
+
+html.nx.pn .pn-group > section.sec, html.nx.pn .pn-group > section { margin-top: 8px; }
+@media (min-width: 1100px) {
+  html.nx.pn .pn-place { max-width: 1180px; display: grid; grid-template-columns: 440px minmax(0, 1fr); column-gap: 40px; align-items: start; }
+  html.nx.pn .pn-place > .pn-flag { grid-column: 1 / -1; grid-row: 1; margin-inline: 0; }
+  html.nx.pn .pn-place > .pn-left { grid-column: 1; grid-row: 2; }
+  html.nx.pn .pn-place > .pn-right { grid-column: 2; grid-row: 2; }
+  /* The footer goes under both columns, never into the first row the Preview line used to hold: auto-placed, it went
+     to the top of the page (20 December 2026). The share sheet is in the left column, under Share. */
+  html.nx.pn .pn-place > .foot { grid-column: 1 / -1; grid-row: 3; }
+  html.nx.pn .pn-place .hero { height: auto; }
+  html.nx.pn .pn-place .hero img { width: 100%; height: 300px; object-fit: cover; border-radius: var(--r-card); }
+  html.nx.pn .pn-place .hero figcaption { position: static; margin-top: 6px; }
+  html.nx.pn .pn-place > .pn-right { min-width: 0; }
+  html.nx.pn .pn-place > .pn-right > .pn-conds:first-child { margin-top: 0; }
+  html.nx.pn .pn-place .pn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.nx.pn .pn-right .pn-gh { padding-inline: 20px; }   /* in line with the parts' own titles */
+  html.nx.pn .pn-left > .notice, html.nx.pn .pn-left > .pn-actions, html.nx.pn .pn-left > .clear-line, html.nx.pn .pn-left > .clear-msg { margin-inline: 0; }
+  html.nx.pn .pn-place > .foot { grid-column: 1 / -1; }
+}

@@ -4,6 +4,7 @@ of them, with one file of its own, each spot's opening photo. What the pages say
 tests/site_preview.test.cjs."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -45,7 +46,7 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     bs.write_pages(tmp_path, SPOTS, root="https://example.org/")
     out = tmp_path / "preview"
     assert sorted(p.name for p in out.iterdir()) == ["alerts.js", "app.js", "hero-photos.json", "host.js", "index.html", "map.js", "map.json",
-                                                     "model.js", "next.css", "preview.css", "rain.js", "river.js", "spot"]
+                                                     "model.js", "next.css", "preview.css", "rain.js", "river.js", "spot", "wildlife.js", "yesterday.js"]
     for name in bs.PREVIEW_FILES:   # copied as they are: no stamp, no counter, no tile key
         assert (out / name).read_bytes() == (bs.PREVIEW / name).read_bytes(), name
     assert list(json.loads((out / "hero-photos.json").read_text())) == ["a"]
@@ -56,7 +57,7 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     assert '<base href="../">' in page and 'data-home="preview/"' in page
     for src in ("levels.js", "eatoday.js", "experience.js", "lists.js", "plan.js", "reviews.js", "visits.js", "illness.js", "spotscores.js", "seasonal.js", "evidence.js", "measured.js", "timeline.js", "since.js", "findwindow.js", "journal.js", "passport.js", "anypoint.js", "guide.js", "spotdate.js", "outing.js", "outingwatch.js",
                 "fonts/Figtree-latin.woff2", "icons/icon.svg", "preview/preview.css", "preview/host.js",
-                "preview/app.js", "preview/model.js", "preview/map.js", "preview/alerts.js", "preview/river.js", "preview/rain.js"):
+                "preview/app.js", "preview/model.js", "preview/map.js", "preview/alerts.js", "preview/river.js", "preview/rain.js", "preview/wildlife.js"):
         assert f'"{src}"' in page, src
         assert (tmp_path / src).is_file(), src
     for src in ("../icons/fells.webp", "../icons/fells-wide.webp", "../fonts/Figtree-latin.woff2"):
@@ -199,7 +200,9 @@ def test_the_built_pages_hold_what_the_script_would_draw(tmp_path):
     place = (tmp_path / "preview" / "spot" / "a" / "index.html").read_text()
     assert '<div id="app" data-built>' in place
     assert '<h1 id="title" tabindex="-1">River Aire, Somewhere</h1>' in place
-    assert '<span class="lv-word">Moderate risk</span> <span class="lv-of">from sewage spills</span>' in place and "Issued 13:21 ·" in place and " ago" not in place.split('<div id="app"')[1].split("<script")[0]
+    assert '<span class="lv-word">Moderate risk</span> <span class="lv-of">from sewage spills</span>' in place
+    # The issue time without an age (the place's own page says it after the date since PR #1069).
+    assert re.search(r"Issued 13:21(?: ·|</p>)", place) and " ago" not in place.split('<div id="app"')[1].split("<script")[0]
     # A reader without scripts is told when the forecast was issued, and is not told the page needs JavaScript.
     assert "<p class=\"notice\">This forecast was issued on Tuesday 24 November 2026 at 13:21 UK time." in place
     assert "With JavaScript on, the page updates it and shows the other days, the map and your saved places.</p></noscript>" in place

@@ -3343,7 +3343,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "rain.js", "app.js")
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "rain.js", "wildlife.js", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # The redesign as the site (docs/DESIGN.md, "The switch"): with DIPCAST_REDESIGN=1 the build writes the redesign's
 # pages at the site's own addresses (/, spot/<id>/, plan/, saved/) and the app they replace at classic/. Unset, or
@@ -4601,6 +4601,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         ids.append(r["id"])
     paged = [r for r in results if r["id"] in set(ids)]
     # river/<slug>/ and river/index.json, before the place pages are drawn with their link to their river
+    write_notebook(site, token, root)   # before the river pages: their passport links to it (notebook/index.json)
     river_rows = write_river_pages(site, token, root, generated, overflow_page_ids(site, paged)) if rivers else []
     if redesign:
         write_redesign(site, results, root, spot_cards, cards_v, token, feeds, actions)
@@ -4610,11 +4611,13 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     overflow_ids = write_overflow_pages(site, paged, token, root=root, generated=generated)   # overflow/<id>/, from the same files
     water_ids = write_water_pages(site, {"england": coastal, "wales": wales, "scotland": scotland, "ireland": ireland,
                                          "northern_ireland": northern_ireland}, token, root=root, spots=paged)   # water/<id>/, the coverage page's rows
+    wildlife_page = write_wildlife_page(site, paged, {"england": coastal, "wales": wales}, water_ids, token, root)
     write_every_spot(site, paged, root, token, river_rows)   # spots.html, the spots' pages as plain links
     n_ratings = write_ratings(site, coastal, wales, paged, root, token, water_ids)   # ratings.html, this year's ratings against last year's
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
-                                              extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else []) + lab_pages(), overflow_ids=overflow_ids,
+                                              extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else [])
+                                              + (["wildlife/"] if wildlife_page else []) + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
@@ -4853,7 +4856,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "outdoors", "rain_timeline")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "outdoors", "rain_timeline", "wildlife", "water_season")   # water_season: the reading against the same weeks in past years (water_season.py); linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py); wildlife: the Wildlife recorded nearby tile (wildlife.py)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -6556,6 +6559,33 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
     return sorted(found)
 
 
+def write_wildlife_page(site: Path, spots: list[dict], directories: dict, water_ids: list[str], token: str | None = None,
+                        root: str | None = None) -> bool:
+    """wildlife/index.html: find a place by the wildlife recorded near it (wildlife_page.py; docs/DESIGN.md, "Wildlife
+    near swim spots"). From the committed wildlife files only; no request. Spots and English and Welsh bathing waters
+    with a page. Nothing here stops the build: a failure leaves the page out. Returns whether it was written."""
+    from dipcast import water_pages, wildlife_page
+    try:
+        doc, sea = wildlife_page.held()
+        if doc is None and sea is None:
+            return False
+        try:
+            points = json.loads(BATHING_WATER_POINTS.read_text())
+        except (OSError, ValueError):
+            points = {}
+        have = set(water_ids)
+        waters = [(n, w) for n, w, _ in water_pages.waters(directories) if w["id"] in have]
+        rows, unchecked = wildlife_page.rows(wildlife_page.places_from(spots, waters, points), doc, sea)
+        html = wildlife_page.page(water_pages.TEMPLATE.read_text(), rows, unchecked, wildlife_page.made_day(doc), MARK,
+                                  root or site_url())
+        (site / wildlife_page.FOLDER).mkdir(parents=True, exist_ok=True)
+        (site / wildlife_page.FOLDER / "index.html").write_text(with_counter(with_phone_nav(html), token))
+        return True
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        announce(f"Wildlife near swim spots not written: {e}")
+        return False
+
+
 def write_water_pages(site: Path, directories: dict, token: str | None = None, root: str | None = None,
                       spots: list[dict] | None = None) -> list[str]:
     """water/<id>/index.html for every bathing water in the coverage page's five directories (water_pages.py): the
@@ -6646,6 +6676,23 @@ EVERY_SPOT_DESCRIPTION = ("Every river and lake swim spot that SwimSignal foreca
 NO_AREA = "Other spots"   # a spot with no area in spots.csv: last, so no group is without a name
 
 
+def write_notebook(site: Path, token: str | None, root: str) -> dict:
+    """notebook/: each river group's published results as a timeline, with the river level and rain around each sampling
+    day and room for a reader's own notes kept in their browser (src/dipcast/notebook.py, docs/NOTEBOOK-2026-12.md).
+    From the group files, their fetched context and what the build has written; no request. A failure leaves no
+    notebook and the river pages without its link."""
+    from dipcast import notebook, river_pages as rp
+    try:
+        foot = re.search(r'<footer class="site-foot">.*?</footer>', (TEMPLATE.parent / "water.html").read_text(), re.S).group(0)
+        h = notebook.write(site, rp.BRAND_SVG, foot, wrap=lambda html, path: with_counter(with_share_meta(html, path, root), token))
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        shutil.rmtree(site / notebook.FOLDER, ignore_errors=True)
+        announce(f"community notebook not written: {e}")
+        return {}
+    log.info("community notebook: %d groups, %d rivers", h["notebook_groups"], h["notebook_rivers"])
+    return h
+
+
 def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Timestamp | None,
                       overflow_ids: set[str] | None = None) -> list[dict]:
     """river/<slug>/index.html for every river with a listed place or at least river_pages.MIN_OVERFLOWS monitored
@@ -6686,7 +6733,8 @@ def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Ti
         foot = re.search(r'<footer class="site-foot">.*?</footer>', (TEMPLATE.parent / "water.html").read_text(), re.S).group(0)
         rows = rp.build_pages(site, net, table, levels, now, set(overflow_ids or []), foot,
                               wrap=lambda html, path: with_counter(with_share_meta(html, path, root), token),
-                              spills=spills, anypoint=site, root=root, say=log.info)
+                              spills=spills, anypoint=site, root=root, say=log.info,
+                              passport=rp.river_passport.Inputs.read(site))
         (out / "index.json").write_text(json.dumps(rp.index(rows), ensure_ascii=False, separators=(",", ":")))
         for old, new in rp.moved(rows).items():   # a first page's address whose river is now named otherwise
             (out / old).mkdir(parents=True, exist_ok=True)
@@ -6854,7 +6902,7 @@ BUILT_FILE = "site_build.json"
 NATIONS = ("wales", "scotland", "ireland", "northern_ireland")
 # Settings that are paths on the machine, not choices about the site. The Open-Meteo key is a secret: only whether
 # it is set goes into the hash.
-WRITTEN_AFTER_PAGES = ("since-last.json",)   # issue_history.record_and_publish, the last thing build() writes
+WRITTEN_AFTER_PAGES = ("since-last.json", "since-yesterday.json")   # issue_history.record_and_publish, the last thing build() writes
 SETTINGS_NOT_HASHED = ("DIPCAST_ROOT", "DIPCAST_STATE", "DIPCAST_CACHE")
 SETTINGS_SET_ONLY = ("DIPCAST_OPEN_METEO_KEY",)
 
@@ -6998,6 +7046,11 @@ def build(refresh: bool = True) -> dict:
                  f"data/raw/amenities.json (rerun scripts/make_amenities.py): {', '.join(mapped['missing'][:10])}")
     from dipcast import designations
     designations.attach(results)   # national parks, access land and nature sites, from data/raw/designations.json: no request
+    from datetime import UTC as _UTC
+    from datetime import datetime as _datetime
+
+    from dipcast import wildlife
+    wildlife.attach(results, _datetime.now(_UTC))   # Wildlife recorded nearby, from data/raw/wildlife.json: no request
     n_algae = attach_algae(results, fetch=refresh)
     n_lab = attach_lab_samples(results)   # read from the samples refresh_all's scoring fetched: no request
     n_history = attach_sample_history(results)   # from the research export, a file: no request
@@ -7021,6 +7074,8 @@ def build(refresh: bool = True) -> dict:
     # list, two for the water temperatures, two for the sondes' readings and one for their usual turbidity.
     any_floods = asked_now(ask_flood_list) if refresh else None
     n_water_temp = attach_water_temperature(results) if refresh else 0
+    from dipcast import water_season   # the reading just attached, against the same sensor's earlier years: a frozen file, no request
+    log.info("water temperature for the time of year: %s", water_season.attach(results))
     sonde_doc = attach_sondes(results) if refresh else None   # two or three more EA requests for the whole build, never one per spot
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
     lake_sat = attach_lake_sat(results) if refresh else {"on": config.LAKE_SAT, "no refresh": True}   # a dated Landsat reading at lakes; off unless DIPCAST_LAKE_SAT=1
@@ -7038,6 +7093,13 @@ def build(refresh: bool = True) -> dict:
                                           sepa_picks=config.CACHE / "sepa_level_stations.json") if refresh else {"no refresh": True}
     except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
         level_hist = {"error": str(e)}
+    # What each gauge did since its highest reading of the week, measured only (river_recovery; docs/DESIGN.md, "Since
+    # the peak"): from the files level_history has just written. No request, and nothing here changes a level.
+    from dipcast import river_recovery
+    try:
+        log.info("river recovery facts: %d places", river_recovery.attach(results, SITE / "data" / "levels"))
+    except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
+        log.warning("river recovery facts not attached: %s", e)
     n_flows = attach_flow_state(results, any_alerts=any_floods) if refresh else {}   # river high or rising, flood alerts: not part of the level
     thames = attach_thames_stream(results) if refresh else None   # the EA's Thames stream boards, one request: not part of the level
     rise_history = attach_rise_history(results)   # past quick rises at the tile's gauge, from a file: history, never a level
@@ -7339,6 +7401,9 @@ def build(refresh: bool = True) -> dict:
            "lead_skill": lead_skill(), "ecoli_check": ecoli_check(),
            **({"live_status": status_switch} if status_switch else {}),
            **({"push": push} if push else {}), **({"email": email} if email else {}), **({"ask": ask} if ask else {}),
+           # Tips on: the app's foot links Support SwimSignal and Home shows its short section (app.js supportHtml),
+           # since the app draws its own foot over the one add_support_links fills in. The page, not Ko-fi's address.
+           **({"support": "support.html"} if support_url() else {}),
            "commit": code_commit(), "credits": credits, "spots": results}
     (SITE / "data" / "spots.json").write_text(json.dumps(doc, default=str))
     write_app_data(SITE, doc)   # spots-lite.json and data/spot/<id>.json, what the app loads

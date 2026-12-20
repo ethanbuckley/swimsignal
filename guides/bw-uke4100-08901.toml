@@ -64,8 +64,8 @@ source_name = "Bradford Council"
 topic = "toilets"
 text = "Defra's 2020 consultation on the designation says there are public toilets at the nearby Lido, an outdoor pool run by Bradford Council, open from May to early September. It does not say how far the Lido is from the bathing site."
 status = "confirmed"
-source = "https://consult.defra.gov.uk/water/bathing-water-river-wharfe-ilkley/supporting_documents/Consultation%20Document%20for%20the%20River%20Wharfe.pdf"
-source_name = "Defra"
+source = "https://web.archive.org/web/20251114023500/https://consult.defra.gov.uk/water/bathing-water-river-wharfe-ilkley/supporting_documents/Consultation%20Document%20for%20the%20River%20Wharfe.pdf"
+source_name = "Defra (archived copy)"
 source_date = "2020-08"
 
 [[fact]]
