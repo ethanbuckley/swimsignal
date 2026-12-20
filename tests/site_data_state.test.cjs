@@ -241,3 +241,20 @@ test('an offline monitor on a working feed is not a company with no live feed', 
   assert.match(noFeedSaid({ contributors: [{ company: 'DCWW', status: -2, data_state: 'no_feed' }] }), /has no live feed SwimSignal reads\.$/);
   assert.match(noFeedSaid({ contributors: [{ company: 'DCWW', status: -2 }] }), /has no live feed SwimSignal reads\.$/);   // a file from before data states
 });
+
+test("the earlier look ages a quiet feed unless its time is current (cross-PR review of #1087)", () => {
+  const N = Date.parse('2026-12-20T18:00:00Z'), H6 = 6 * 3600e3;
+  const spot = v => ({ now: { monitored_upstream: 5, stale_upstream: 0, feed_stale: [], quiet_by_feed: [{ company: 'Yorkshire Water', overflows: 5,
+    ...(v === undefined ? {} : { updated_at: v }) }] }, contributors: [{ company: 'Yorkshire Water', status: 0, data_state: 'live' }] });
+  const cases = [['missing', undefined, false, null], ['null', null, false, null], ['garbage', 'xx', false, null],
+    ['no zone', '2026-12-20T17:00:00', false, null], ['a number', N - 60e3, false, null], ['future +1 min', '2026-12-20T18:01:00Z', false, null],
+    ['exactly 6 h', new Date(N - H6).toISOString(), true, null],
+    ['6 h + 1 min', new Date(N - H6 - 60e3).toISOString(), false, new Date(N - H6 - 60e3).toISOString()]];
+  for (const [name, v, current, since] of cases) {
+    const s = ageReadings(spot(v), N);
+    assert.deepEqual([s.now.monitored_upstream, s.now.stale_upstream], current ? [5, 0] : [0, 5], name);
+    assert.equal(s.contributors[0].data_state, current ? 'live' : 'stale', name);
+    if (!current) assert.equal(s.now.feed_stale[0].since, since, `${name}: no time shown that cannot be checked or is after now`);
+  }
+  assert.equal(liveSay(ageReadings(spot('xx'), N).now, 5, 0).includes('given no time for its last update'), true);
+});

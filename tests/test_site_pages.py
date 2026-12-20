@@ -1706,3 +1706,23 @@ def test_the_alerts_file_carries_daylight_and_water_for_days_that_suit_you_only_
     assert spot["light"] == [["08:18", "15:45"], ["08:19", "15:45"], ["08:20", "15:45"], ["08:21", "15:45"], ["08:21", "15:45"]]
     assert spot["water"] == {"pm": 3, "c": [None, 8, 7, 7, 7]}
     assert {k: v for k, v in spot.items() if k not in ("light", "water")} == out["off"]["spots"]["bw-uke4100-08901"]
+
+
+def test_a_places_upstream_file_gives_each_feed_time_in_full_with_its_zone(tmp_path):
+    # A place's Upstream list calls an overflow "not discharging" only on a feed time that is a full ISO 8601 time with
+    # its zone, at most six hours old (preview/model.js feedNow, statusNow). The forecast's rows carry it so
+    # (forecast._clean); write_upstream must keep it so, and must not turn a raw time into "2026-12-20 15:31:00+00:00",
+    # which the page would read as no time and say there is no current reading.
+    from dipcast.model import forecast
+    bs = _build_site()
+    full = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$")   # model.js FULL_TIME
+    t = pd.Timestamp("2026-12-20T15:31:00Z")
+    rows = [{"site_id": "A", "weight": 0.5, "status": 0, "data_state": "live", "feed_updated_at": forecast._clean(t)},
+            {"site_id": "B", "weight": 0.4, "status": 0, "data_state": "live", "feed_updated_at": t},
+            {"site_id": "C", "weight": 0.3, "status": 0, "data_state": "live", "feed_updated_at": t.to_pydatetime()},
+            {"site_id": "D", "weight": 0.2, "status": 0, "data_state": "live", "feed_updated_at": None}]
+    assert bs.write_upstream(tmp_path, {"here": rows}, pd.Timestamp("2026-12-20T15:40:00Z"), {}) == 1
+    got = {r["site_id"]: r["feed_updated_at"] for r in json.loads((tmp_path / "data" / "upstream" / "here.json").read_text())["overflows"]}
+    for k in "ABC":
+        assert full.match(got[k]) and pd.Timestamp(got[k]) == t, (k, got[k])
+    assert got["D"] is None   # no time stays no time: the page then says there is no current reading

@@ -1770,7 +1770,7 @@
   },
   "1084": {
    "n": 1084,
-   "state": "open",
+   "state": "merged",
    "branch": "claude/dreamy-allen-1hnf6a",
    "branch_exists": true,
    "date": "2026-12-20"
@@ -6150,7 +6150,7 @@
    "scope": "Records read on 20 Dec 2026: 142 places and 578 waters within 2 km since 2000, 536 coastal waters within 25 km from 2017. An observation feature with no model; the water temperature baseline is frozen from 2025 and before at 17 EA sensors.",
    "stage": "live",
    "stage_note": "Live 20 Dec 2026 (#1072, merge 4761f9e, site build run 50647772913): checked on swimsignal.co.uk the same day.",
-   "next": "Refresh both record files once a year, by 31 March 2027; public sighting submission waits on moderation and consent (handoff to iRecord).",
+   "next": "Refresh both record files once a year, by 31 March 2027. Swimmers' wildlife notes went live on 20 Dec 2026 (#1084), each read before it appears; sightings for the public record still go to iRecord.",
    "records": [
     {
      "doc": "docs/WILDLIFE-SOURCES-2026-12.md",
@@ -6158,7 +6158,8 @@
     }
    ],
    "prs": [
-    1072
+    1072,
+    1084
    ]
   },
   {
