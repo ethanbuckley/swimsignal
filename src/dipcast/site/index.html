@@ -3027,13 +3027,16 @@ const ageReadings = (s, nowMs) => {
   if (typeof outingFresh === 'function') s.river_state = outingFresh(s.river_state, nowMs);
   const n = s.now; if (!n || !Array.isArray(n.quiet_by_feed)) return s;
   n.aged = n.aged || [];
-  for (const f of n.quiet_by_feed) { const t = Date.parse(f.updated_at);
-    if (!f.updated_at || !(nowMs - t > FEED_CURRENT_MS) || n.aged.includes(f.company)) continue;
+  // Current only on a full time with its zone, not after now and at most six hours old (preview/model.js feedNow;
+  // cross-PR review of #1087, 20 December 2026): a missing, unreadable, zoneless or future time is aged too.
+  for (const f of n.quiet_by_feed) { const v = f.updated_at;
+    const t = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/.test(v) ? Date.parse(v) : NaN;
+    if ((Number.isFinite(t) && t <= nowMs && nowMs - t <= FEED_CURRENT_MS) || n.aged.includes(f.company)) continue;
     n.aged.push(f.company);
     n.monitored_upstream = Math.max(0, (n.monitored_upstream || 0) - f.overflows);
     if (Number.isFinite(n.monitored_weight) && Number.isFinite(f.weight)) n.monitored_weight = Math.max(0, n.monitored_weight - f.weight);   // levels.js, nowWatched
     n.stale_upstream = (n.stale_upstream || 0) + f.overflows;
-    n.feed_stale = [...(n.feed_stale || []), { company: f.company, overflows: f.overflows, since: f.updated_at, aged_here: true,
+    n.feed_stale = [...(n.feed_stale || []), { company: f.company, overflows: f.overflows, since: Number.isFinite(t) && t <= nowMs ? v : null, aged_here: true,
       ...((n.feeds_on_change || []).includes(f.company) ? { on_change: true } : {}) }]; }
   for (const c of s.contributors || []) if (n.aged.includes(c.company) && c.status === 0 && c.data_state === 'live') { c.data_state = 'stale'; c.aged_here = true; }
   return s; };

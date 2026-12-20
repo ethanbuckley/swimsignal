@@ -1918,8 +1918,10 @@ function upstreamHtml(s, day) {
       <b>${esc(it.name)}</b><span class="st">${esc(capFirst(it.status))}${it.ended ? `. Last spill ended ${esc(it.ended)}` : ''}.${it.long ? ' ' + esc(it.long) : ''}</span>
       <span class="st st-row">${it.chance === null || (it.mark === 'spilling' && day === today()) ? '' : `<span>Chance of a spill ${esc(dayWord(day))}: ${it.chance < 0.01 ? 'under 1' : Math.round(it.chance * 100)}%</span>`}<button type="button" class="textbtn" data-do="more" aria-expanded="false" aria-label="Details of ${esc(it.name)}">Details</button></span><span class="more-box" hidden>${more.map(esc).join('<br>')}${P.recordHref(it.id) ? `<br><a href="${P.recordHref(it.id)}">This overflow's record</a>` : ''}</span></span></li>`; };
   const below = L.below.length ? `<p class="below">Downstream of here: ${L.below.map(b => `<a href="${link({ id: b.id, day })}">${esc(b.name)}</a> <span class="meta">${num(b.km, 1)} km, ${esc(b.level.toLowerCase())} ${esc(dayWord(day))}</span>`).join('; ')}.</p>` : '';
-  // "None discharging now" needs a current reading to rest on; old "discharging" readings are counted apart (riverLine).
-  const counts = [L.spilling ? `<b class="lv-veryhigh">${L.spilling} discharging now</b>` : L.quiet ? 'none discharging now' : 'none known to be discharging now',
+  // "None discharging now" only where every overflow has a current reading; old "discharging" readings are counted apart
+  // (riverLine). Under partial coverage a quiet count is never said as "none" (Ethan's review of PR 1009, overflowFact).
+  const allNow = !L.unknown && !L.spillingOld && L.quiet > 0;
+  const counts = [L.spilling ? `<b class="lv-veryhigh">${L.spilling} discharging now</b>` : allNow ? 'none discharging now' : 'none known to be discharging now',
     L.spillingOld ? `<b class="lv-veryhigh">${L.spillingOld} discharging at a reading over six hours old</b>, so may have stopped` : '', `${L.quiet} not discharging at the last poll`, L.unknown ? `${L.unknown} with no current reading` : ''].filter(Boolean).join(', ');
   const lede = `<p class="sec-lede">${L.total === 1 ? 'One monitored storm overflow' : `${L.total} monitored storm overflows`} within ${L.reach} km upstream: ${counts}.${L.more ? ' ' + esc(L.more) : ''}</p>
     <p class="chips" role="group" aria-label="How the water upstream is shown">${[['line', 'As a line'], ['map', 'On a map']].map(([k, w]) => `<button type="button" class="chip${upView === k ? ' on' : ''}" data-do="up" data-up="${k}" aria-pressed="${upView === k}">${w}</button>`).join('')}</p>`;
@@ -2103,7 +2105,8 @@ function upstreamSaid(s, day) {
   const dots = `<span class="mini-river" aria-hidden="true">${ov.map(o => `<i class="mr-${o.mark}" style="left:${(92 - (o.km || 0) / far * 90).toFixed(1)}%"></i>`).join('')}<i class="mr-here"></i></span>`;
   return `<span class="fig-k">${L.total === 1 ? 'One monitored storm overflow' : `${L.total} monitored storm overflows`} within ${L.reach} km</span>`
     + `<span class="fig${L.spilling || L.spillingOld ? ' lv-veryhigh' : ''}">${L.spilling ? `${L.spilling} discharging now`
-      : L.spillingOld ? `${L.spillingOld} discharging at an old reading` : L.quiet ? 'None discharging now' : 'No current readings'}</span>${dots}`;
+      : L.spillingOld ? `${L.spillingOld} discharging at an old reading` : !L.quiet ? 'No current readings'
+      : L.unknown ? 'None known to be discharging now' : 'None discharging now'}</span>${dots}`;
 }
 // The other four tiles lead with a figure too (9 December 2026). Ethan on their fixed sentences ("What people who have
 // been here say."): "literally nothingness". Each shows the most useful thing its sheet holds, in the sheet's words.

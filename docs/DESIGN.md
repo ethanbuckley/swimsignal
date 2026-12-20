@@ -9725,8 +9725,20 @@ page did not. Each item is marked **new**, **already decided** (with where) or *
   "Discharging at the reading of 01:00 GMT on 20 Dec, over six hours ago, so it may have stopped". The counts line
   gives it apart: "9 discharging at a reading over six hours old, so may have stopped". A feed that has stopped
   answering while its last reading was discharging is counted there too: its reading is over 6 hours old by the
-  definition of a stale feed. "None discharging now" needs at least one current "not discharging" reading; with none,
-  the line reads "none known to be discharging now" and the figure under the heading "No current readings".
+  definition of a stale feed.
+- **"None discharging now" only where every overflow is current** (**new**, from the review of #1087; the rule is
+  **already decided**: "Under partial coverage a quiet count is never said as 'none'", Ethan's review of PR 1009,
+  `overflowFact`). With any overflow not current, or an old "discharging" reading, the line reads "none known to be
+  discharging now", and the figure under the heading "None known to be discharging now" ("No current readings" with
+  no current one at all). This changes today's pages: Ilkley's line, with 1 of 16 not in a live feed, read "none
+  discharging now" and now reads "none known to be discharging now".
+- **A company's quiet feed counts only on a current time** (**new**, from the review of #1087). `ageSpot` (and
+  `index.html`'s `ageReadings`, for the earlier look) aged a company's quiet feed only on a readable time over six
+  hours old, so a missing, unreadable, zoneless or future time counted as current, and the "Overflows upstream" fact
+  could say "None spilling" and "5 of 5 monitors reporting" on it. Now a feed counts only by `feedNow`'s rule;
+  otherwise its overflows are not reporting, and the earlier look names no time it cannot check or that is after
+  now ("given no time for its last update"). "Feeds updated" gives current times only (`feedTimes`). On the live
+  build of 17:59 GMT on 20 December all 103 such times were full, zoned and current.
 - **A missing data state with a current time counts as live** (**already decided** in #1075, `mapMark`; recorded here
   at the reviewer's request). Rows from the place files carry `data_state`; a row without one is judged on its time
   alone.

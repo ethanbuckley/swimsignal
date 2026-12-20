@@ -1388,7 +1388,7 @@ test('on a phone a place\'s sections are headings that open, each with a line th
   // The answer, the conditions and "Your swims" are never folded.
   assert.doesNotMatch(JS, /foldSec\((answerHtml|condsHtml|logHtml)/);
   // Shut, Upstream still says how many overflows are discharging, in the lede's colour, and never reads as none while reading.
-  assert.match(JS, /<span class="fig\$\{L\.spilling \|\| L\.spillingOld \? ' lv-veryhigh' : ''\}">\$\{L\.spilling \? `\$\{L\.spilling\} discharging now`\s*: L\.spillingOld \? `\$\{L\.spillingOld\} discharging at an old reading` : L\.quiet \? 'None discharging now' : 'No current readings'\}<\/span>/);
+  assert.match(JS, /<span class="fig\$\{L\.spilling \|\| L\.spillingOld \? ' lv-veryhigh' : ''\}">\$\{L\.spilling \? `\$\{L\.spilling\} discharging now`\s*: L\.spillingOld \? `\$\{L\.spillingOld\} discharging at an old reading` : !L\.quiet \? 'No current readings'\s*: L\.unknown \? 'None known to be discharging now' : 'None discharging now'\}<\/span>/);
   assert.match(JS, /if \(got === undefined\) return 'Reading the overflows upstream…';/);
   assert.match(JS, /return 'The overflows upstream could not be read just now\.';/);
   // A point with no forecast has little but the list of places elsewhere, so there it is open.
@@ -1576,6 +1576,29 @@ test("a place's Upstream list says not discharging only on a current feed time, 
   // The place page draws them as these marks and words (app.js), so it uses no other rule.
   assert.match(read('app.js'), /`\$\{L\.quiet\} not discharging at the last poll`/);
   assert.match(read('app.js'), /L\.spillingOld \? `<b class="lv-veryhigh">\$\{L\.spillingOld\} discharging at a reading over six hours old<\/b>, so may have stopped`/);
-  assert.match(read('app.js'), /: L\.quiet \? 'none discharging now' : 'none known to be discharging now'/, 'no "none discharging now" without a current reading');
+  assert.match(read('app.js'), /const allNow = !L\.unknown && !L\.spillingOld && L\.quiet > 0;/, '"none discharging now" only where every overflow is current');
+  assert.match(read('app.js'), /: allNow \? 'none discharging now' : 'none known to be discharging now'/);
   assert.match(read('app.js'), /\$\{esc\(capFirst\(it\.status\)\)\}\$\{it\.ended \? `\. Last spill ended \$\{esc\(it\.ended\)\}` : ''\}/);
+});
+
+test("a company's quiet feed counts as reporting only on a current time, and the Overflows upstream fact follows", () => {
+  // Cross-PR review of #1087: ageSpot aged a feed only on a readable time over six hours old, so a missing, unreadable,
+  // zoneless or future time read as full coverage ("None spilling", "5 of 5 monitors reporting").
+  const N = Date.parse('2026-12-20T18:00:00Z'), H6 = 6 * 3600e3, data = { build: { live_feeds: { polled_at: '2026-12-20T17:55:00Z' } } };
+  const spot = v => ({ upstream_summary: { overflows: 5 }, days: [{ date: '2026-12-20' }],
+    now: { monitored_upstream: 5, stale_upstream: 0, discharging_upstream: 0, quiet_by_feed: [{ company: 'Yorkshire Water', overflows: 5,
+      ...(v === undefined ? {} : { updated_at: v }) }] } });
+  const cases = [['missing', undefined, false], ['null', null, false], ['garbage', 'xx', false], ['no zone', '2026-12-20T17:00:00', false],
+    ['a number', N - 60e3, false], ['future +1 min', '2026-12-20T18:01:00Z', false], ['exactly 6 h', new Date(N - H6).toISOString(), true],
+    ['6 h + 1 min', new Date(N - H6 - 60e3).toISOString(), false], ['now, with an offset', '2026-12-20T17:30:00+00:00', true]];
+  for (const [name, v, current] of cases) {
+    const s = M.ageSpot(spot(v), N), f = M.overflowFact(s, data, N);
+    assert.deepEqual([s.now.monitored_upstream, s.now.stale_upstream], current ? [5, 0] : [0, 5], name);
+    if (current) { assert.equal(f.v, 'None spilling', name); assert.match(f.note, /^5 of 5 monitors reporting\./, name); assert.match(f.at, /^Feeds updated /, name); }
+    else { assert.equal(f.v, 'Live status unavailable', name); assert.equal(f.note, '0 of 5 monitors reporting.', name); assert.equal(f.at, '', name); }
+    assert.equal(M.ageSpot(s, N).now.stale_upstream, current ? 0 : 5, `${name}: a second pass adds nothing`);
+  }
+  // "Feeds updated" gives only current times: never one after now, never an aged one.
+  const two = spot('2026-12-20T17:30:00Z'); two.now.quiet_by_feed.push({ company: 'Thames Water', overflows: 0, updated_at: '2026-12-20T18:30:00Z' });
+  assert.deepEqual(M.feedTimes(two, N), [Date.parse('2026-12-20T17:30:00Z')]);
 });
