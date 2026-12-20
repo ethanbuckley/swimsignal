@@ -1,4 +1,5 @@
 """RIVER-LEVEL-AHEAD (scripts/river_level_ahead): the pieces the backtest rests on, on made-up rows."""
+import json
 import sys
 from pathlib import Path
 
@@ -129,6 +130,39 @@ def test_shadow_logs_once_a_day_after_six_and_a_letter_shows_days_1_to_3(tmp_pat
     assert results[0]["river_state"]["ahead_wording"] == "b"
     assert all(x["band"] in rla.BAND_NAMES and x["change"] in ("higher", "lower", "same") for x in a)
     assert {x["issued_at"] for x in a} == {"2026-12-01T06:10:00Z"}   # the page says when the forecast was made
+
+
+def test_a_withheld_gauge_is_logged_but_not_shown(tmp_path, monkeypatch):
+    monkeypatch.setenv("DIPCAST_RIVER_LEVEL_AHEAD_SHADOW", "1")
+    monkeypatch.setenv("DIPCAST_RIVER_LEVEL_AHEAD", "a")
+    results, recent = _fixture(tmp_path, monkeypatch)
+    db, now = tmp_path / "s.duckdb", pd.Timestamp("2026-12-01 09:10", tz="UTC")
+    monkeypatch.setattr(rla, "withheld", lambda: frozenset({"F1902"}))
+    assert rla.log_day(results, now, path=db, recent=recent)["rows"] == 4   # the shadow log stays complete
+    assert rla.attach(results, now, path=db) == 0 and "ahead" not in results[0]["river_state"]
+
+
+def test_the_withheld_list_is_the_release_checks_seven():
+    # docs/RIVER-LEVEL-AHEAD-RELEASE-CHECK-2026-12.md: the seven worse than persistence on day 1 and on bands, days 1-3.
+    rla.withheld.cache_clear()
+    held = rla.withheld()
+    assert held == {"43165", "43123", "E21227", "2625", "52111", "4001", "53129"}
+    assert held <= set(rla.gauges())
+    doc = json.loads(rla.WITHHELD_FILE.read_text())
+    assert "pending investigation" in doc["what"] and "RELEASE-CHECK" in doc["source"]
+
+
+def test_only_todays_issue_is_shown(tmp_path, monkeypatch):
+    # A UTC day whose issue has not been made (before 06:00, or a failed log) shows nothing, not yesterday's rows.
+    monkeypatch.setenv("DIPCAST_RIVER_LEVEL_AHEAD_SHADOW", "1")
+    monkeypatch.setenv("DIPCAST_RIVER_LEVEL_AHEAD", "a")
+    results, recent = _fixture(tmp_path, monkeypatch)
+    db = tmp_path / "s.duckdb"
+    rla.log_day(results, pd.Timestamp("2026-12-01 06:10", tz="UTC"), path=db, recent=recent)
+    assert rla.attach(results, pd.Timestamp("2026-12-01 23:50", tz="UTC"), path=db) == 1
+    results[0]["river_state"].pop("ahead")
+    assert rla.attach(results, pd.Timestamp("2026-12-02 03:00", tz="UTC"), path=db) == 0
+    assert "ahead" not in results[0]["river_state"]
 
 
 def test_each_skipped_gauge_is_counted_by_its_reason(tmp_path, monkeypatch):

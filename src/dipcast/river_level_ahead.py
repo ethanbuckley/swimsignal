@@ -41,6 +41,8 @@ log = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[2]
 GAUGES_FILE = ROOT / "data" / "research" / "river_level_ahead.v1.json"
+# Gauges whose forecast is not shown (Ethan, 19 Dec 2026: a display choice pending investigation). Still logged.
+WITHHELD_FILE = ROOT / "data" / "research" / "river_level_ahead_withheld.json"
 MODELS_FILE = ROOT / "data" / "research" / "river_level_ahead_models.v1.pkl"   # docs/river-level-ahead/frozen_models.pkl, byte for byte
 MODELS_SHA256 = "8c8a1f535ee8f4ad595bf623844214a289b90b8f4d9c00bab20138f75d23babf"
 TABLE = "shadow_river_level_ahead_v1"
@@ -94,6 +96,17 @@ def gauges() -> dict:
 
 
 @lru_cache(maxsize=1)
+@lru_cache(maxsize=1)
+def withheld() -> frozenset[str]:
+    """The gauge refs whose rows attach() leaves off the page (WITHHELD_FILE). log_day does not read it: the shadow
+    log stays complete. An unreadable file withholds nothing and says so in the log."""
+    try:
+        return frozenset(json.loads(WITHHELD_FILE.read_text())["gauges"])
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        log.warning("river level ahead: withheld list unreadable, none withheld: %s", e)
+        return frozenset()
+
+
 def models() -> dict | None:
     """The frozen models, or None (and the feature off) if the file is not the one the read scored."""
     try:
@@ -380,8 +393,12 @@ def log_day(results: list[dict], now, version: str | None = None, path=None, rec
 
 def attach(results: list[dict], now, path=None) -> int:
     """With DIPCAST_RIVER_LEVEL_AHEAD set to a wording letter, today's rows for days 1 to 3 go on each spot whose
-    gauge has them, as river_state.ahead: [{day, band, change, level_m}], with river_state.ahead_wording. Returns how
-    many spots got them. A forecast, never a reading: the page says so."""
+    gauge has them, as river_state.ahead: [{day, lead, band, change, level_m, issued_at}], with
+    river_state.ahead_wording. Returns how many spots got them. A forecast, never a reading: the page says so.
+
+    Only rows issued on the build's own UTC day are shown, so a day whose issue failed shows none rather than
+    yesterday's (superseded) rows; lead 1 to 3 is always after that day. Gauges in WITHHELD_FILE get none (their rows
+    are still logged). The page drops rows that have expired since the build (outing.js, aheadCurrent)."""
     w = setting()
     if not w:
         return 0
@@ -401,8 +418,10 @@ def attach(results: list[dict], now, path=None) -> int:
         log.info("river level ahead: no rows to show: %s", e)
         return 0
     by = {}
-    gs = gauges()
+    gs, held = gauges(), withheld()
     for ref, lead, tday, now_m, pred_m, pb, issued in got:
+        if ref in held:
+            continue
         rng = gs[ref]["high"] - gs[ref]["low"]
         ch = (pred_m - now_m) / rng
         change = "higher" if ch > SAME_SHARE else "lower" if ch < -SAME_SHARE else "same"

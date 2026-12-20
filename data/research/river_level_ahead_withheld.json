@@ -1,0 +1,16 @@
+{
+  "what": "RIVER-LEVEL-AHEAD gauges whose day 1 to 3 forecast is not put on the page. A display choice pending investigation, not a model result: the forecast is still made and logged at these gauges, and their readings and chart stay.",
+  "decided": "2026-12-19",
+  "by": "Ethan",
+  "why": "In the frozen-model backtest each did worse than persistence on day 1 and had the band right less often than persistence on days 1 to 3. Picked after seeing held-out rows, so not part of RIVER-LEVEL-AHEAD-2.",
+  "source": "docs/RIVER-LEVEL-AHEAD-RELEASE-CHECK-2026-12.md, \"The gauges where it does worse than persistence\"; docs/river-level-ahead/result.json",
+  "gauges": {
+    "43165": "Avon at Salisbury",
+    "43123": "Avon at East Mills",
+    "E21227": "Stour at Lamarsh",
+    "2625": "Teme at Ludlow",
+    "52111": "Tone at Taunton",
+    "4001": "Derwent at Yorkshire Bridge",
+    "53129": "Avon at Bathford"
+  }
+}
