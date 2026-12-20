@@ -87,6 +87,92 @@ class Join:
 PLACED_NOTE = ("Each overflow is put on the river map at the position its company gives. Where streams meet, a few may "
                "be on the wrong river, or missing from this page.")
 
+@dataclass(frozen=True)
+class Possible:
+    """An overflow that may discharge into a page's stream but is not placed on it (POSSIBLY_CONNECTED)."""
+    site_id: str
+    feed: str      # the receiving water in the company's live feed, as given there
+    returns: str   # the receiving water in the Environment Agency's annual returns, with the years
+    map: str       # how far its position on record is from the stream the map puts it on, and from this one if known
+
+
+# Six overflows the river-mouth audit judged probably on a page's stream, though their position puts them on another
+# (docs/river-mouth-audit-2026-12/uncertain_exclusions_recheck.csv, "probable false negative"; the sources are in
+# conflict_evidence.csv). Ethan, 20 December 2026: include them "only in a distinctly labelled 'possibly connected;
+# placement unverified' section with source and uncertainty, separate from confirmed counts and forecasts, and never
+# assert a verified join". They are not joined: no count, state, list, drawing, forecast or summary row uses them, and
+# they stay wherever the map puts them now. The other 40 uncertain placements are not listed here.
+POSSIBLE_FEED_READ = "20 December 2026"   # when the feed's receiving water below was read
+POSSIBLY_CONNECTED: dict[str, tuple[Possible, ...]] = {
+    "aller-brook": (
+        Possible("SBB00719", "THE ALLER BROOK (S)", "THE ALLER BROOK (S) in each year, 2021 to 2025",
+                 "541 m from Blatchford Brook, the nearest stream on the river map, so the map puts it there"),
+        Possible("SBB00859", "THE ALLER BROOK (S)", "THE ALLER BROOK (S) in each year, 2021 to 2025",
+                 "153 m from the River Lemon and 999 m from the Aller Brook, so the map puts it on the River Lemon"),
+    ),
+    "coxhoe-beck": (
+        Possible("NWL01008", "Coxhoe Beck", "COXHOE BECK in each year, 2021 to 2025",
+                 "28 m from an unnamed stream and 1,341 m from Coxhoe Beck, so the map puts it on the unnamed stream"),
+    ),
+    "savick-brook": (
+        Possible("UUP02221", "Savick Brook", "Savick Brook in 2023, 2024 and 2025 (2022: TBC)",
+                 "28 m from the River Ribble, so the map puts it there"),
+    ),
+    "shirtcliff-brook": (
+        Possible("YWS00835", "Shirtcliff Brook", "SHIRTCLIFF BROOK in each year, 2021 to 2025",
+                 "1,439 m from Shire Brook, the nearest stream on the river map, so the map puts it there"),
+        Possible("YWS00872", "Shirtcliff Brook", "TRIB OF SHIRTCLIFF BROOK (a stream that runs into it) in each year, 2021 to 2025",
+                 "975 m from Shire Brook, the nearest stream on the river map, so the map puts it there"),
+    ),
+}
+
+
+def possible_status(row: dict | None, now: pd.Timestamp) -> str:
+    """A possibly connected overflow's status, as its company's feed gave it at the page's update. Fails closed: it is
+    "not discharging" only on a live reading (data state live: the feed updated within 6 hours of the poll); a
+    discharge is the company's status for that overflow, never said to reach this river."""
+    if not row:
+        return "Not in this update's list of overflows with a live feed."
+    co = row.get("company") or "The company"
+    live = bool(row.get("has_live")) and row.get("data_state") == "live" and row.get("status") in (0, 1)
+    if not live:
+        said = f"No current reading from the live feed from {co} at this page's update."
+    elif row.get("status") == 1:
+        return (f"At this page's update, the live feed from {co} gave this overflow as discharging. "
+                "Where its water goes is not confirmed.")
+    else:
+        said = f"At this page's update, the live feed from {co} gave this overflow as not discharging."
+    end = _t(row.get("latest_event_end"))
+    return f"{said} Its last reported spill ended {when(end, now)}." if end is not None and end <= now else said
+
+
+def possible_section(stem_slug: str, stem_name: str, rows: dict[str, dict], now: pd.Timestamp,
+                     overflow_pages: set[str]) -> str:
+    """The page's "Possibly connected; placement unverified" section (POSSIBLY_CONNECTED), or "" for a river with none.
+    `rows` is each overflow's row in the build's table, by site id."""
+    got = POSSIBLY_CONNECTED.get(stem_slug, ())
+    if not got:
+        return ""
+    e = html.escape
+    one = len(got) == 1
+    items = []
+    for p in got:
+        row = rows.get(p.site_id)
+        plain, _ = overflow_names((row or {}).get("site_name"), p.site_id)
+        name = f'<a href="overflow/{e(p.site_id)}/">{e(plain)}</a>' if p.site_id in overflow_pages else e(plain)
+        co = f" ({e(row['company'])})" if row and row.get("company") else ""
+        items.append(f"<li><b>{name}</b>{co}. The company's live feed gives where it discharges as \"{e(p.feed)}\"; the annual "
+                     f"returns give {e(p.returns)}. Its position on record is {e(p.map)}. {e(possible_status(row, now))}</li>")
+    it, its, verb = ("This overflow", "its", "it is") if one else ("These overflows", "their", "they are")
+    return (f'<section class="rv" id="possible"><h2>Possibly connected; placement unverified</h2>'
+            f'<p class="rl-note">{it} may discharge into the {e(stem_name)}: {its} company\'s live feed names the '
+            f"{e(stem_name)} as {its} receiving water. But {its} position on record is nearer another stream, so "
+            f"{verb} not counted on this page: not in the figures above, the river line, the list of spills, the "
+            f"forecast or the places' levels. {'It' if one else 'They'} may not reach the {e(stem_name)}. Sources: the "
+            f"company's live feed, read on {POSSIBLE_FEED_READ}, and the company's annual returns to the Environment "
+            f'Agency for the years given.</p><ul class="ovs">{"".join(items)}</ul></section>')
+
+
 def edge_index(net: RiverNetwork) -> dict[str, tuple[str, str, float]]:
     """link -> (upstream node, downstream node, length), as the mended graph has it."""
     return {d["link"]: (u, v, float(d["length"])) for u, v, d in net.graph.edges(data=True)}
@@ -1082,7 +1168,7 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
 
 def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], tribs, now: pd.Timestamp,
          overflow_pages: set[str], foot: str = "", along: list[dict] | None = None, root: str = ROOT,
-         passport: tuple[str, str] = ("", "")) -> str:
+         passport: tuple[str, str] = ("", ""), possible: str = "") -> str:
     """The page's HTML. `foot` is the site's foot (water.html's); the caller adds the shared header and phone bar.
     `along` is the forecast along the river (along_rows); without it the page has no such section. `passport` is
     river_passport.sections' two parts (after the places, and at the foot); empty without it."""
@@ -1165,7 +1251,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <div class="rl-sec"{' id="rp"' if play["o"] else ""}>{control}{svg}
 <p class="key"><span><i class="k-dis"></i>Discharging</span><span><i class="k-rec"></i>Spilled in the last 48 hours</span><span><i class="k-q"></i>No spill in 48 hours</span><span><i class="k-u"></i>No current reading</span><span><i class="k-w"></i>Where spill water may be</span>{unsure_key}{place_key}</p>
 {('<div class="rp-said" aria-live="polite">' + play_words(play, 0) + '</div>') if play["o"] else ""}</div>{play_script(play)}</section>
-<section class="rv"><h2>Overflows that spilled in the last 48 hours</h2>{spill_list}</section>
+<section class="rv"><h2>Overflows that spilled in the last 48 hours</h2>{spill_list}</section>{possible}
 <section class="rv"><h2>Places on the {e(stem.name)}</h2>{places_html}</section>
 {passport[0]}{passport[1]}
 <p class="small">River network: OS Open Rivers, contains OS data © Crown copyright and database right. Overflow spills: the water companies' live feeds via the National Storm Overflow Hub. A spill not in a feed, or at an overflow with no current reading, does not show. Farm runoff and other sources are not counted. This page is not a test of the water.</p>
@@ -1787,8 +1873,11 @@ def live_table(geo: dict) -> pd.DataFrame:
     for c in LIVE_COLS:
         if c not in df:
             df[c] = None
+    # ISO 8601 per value: with one format guessed from the first, a time with a fraction of a second
+    # ("2026-12-19T00:38:00.400000+00:00", United Utilities and South West Water) was read as none (20 December 2026:
+    # 1,011 of 13,820 ends).
     for c in ("latest_event_start", "latest_event_end"):
-        df[c] = pd.to_datetime(df[c], utc=True, errors="coerce")
+        df[c] = pd.to_datetime(df[c], utc=True, errors="coerce", format="ISO8601")
     return df[LIVE_COLS]
 
 
@@ -1881,6 +1970,8 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
     elif anypoint is not None:
         say("river pages: no data/anypoint/overflow_days.json, so no forecast along the rivers")
     t2 = time.perf_counter()
+    by_site = ({str(r["site_id"]): r for r in table[table["site_id"].isin({p.site_id for ps in POSSIBLY_CONNECTED.values() for p in ps})]
+                .to_dict("records")} if "site_id" in table else {})
     rows = []
     for stem, _ in plan:
         joins = overflow_joins(net, eidx, names, stem, table)
@@ -1901,7 +1992,8 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
                 pp_n = river_passport.summary(stem, net, eidx, passport, now, place_km)
             except Exception as ex:  # noqa: BLE001 - the page stands without its passport
                 say(f"river pages: no passport for {stem.slug}: {ex}")
-        (d / "index.html").write_text(wrap(page(stem, joins, water, places, tribs, now, overflow_pages, foot, along, root, pp),
+        possible = possible_section(stem.slug, stem.name, by_site, now, overflow_pages)
+        (d / "index.html").write_text(wrap(page(stem, joins, water, places, tribs, now, overflow_pages, foot, along, root, pp, possible),
                                            f"{FOLDER}/{stem.slug}/"))
         states = Counter(live_state(j) for j in joins)
         rows.append(dict(slug=stem.slug, title=stem.title or stem.name, river=stem.name, km=round(stem.length_km, 1), top=stem.links[0],

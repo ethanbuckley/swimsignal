@@ -219,6 +219,12 @@ to list them on their page with a caveat or leave them off until a join is check
 5 have returns that support the exclusion (AWS00233, YWS00092, YWS00750, YWS00751, and WXW00282, which is the Lambrok
 Stream near Trowbridge, not Lam Brook at Bath) and 13 cannot be judged without OS OpenMap Local or an outfall map.
 
+**Decision on the six, 20 December** (Ethan): they are listed on their stream's page "only in a distinctly labelled
+'possibly connected; placement unverified' section with source and uncertainty, separate from confirmed counts and
+forecasts", never as a join (`river_pages.POSSIBLY_CONNECTED`; `DESIGN.md`, "Possibly connected overflows on a
+stream's page"). Their labels here, the CSVs and every join are unchanged, and the other 40 uncertain placements are
+not listed.
+
 **Every river page now says how an overflow is placed** (`river_pages.PLACED_NOTE`, in the opening paragraph): "Each
 overflow is put on the river map at the position its company gives. Where streams meet, a few may be on the wrong
 river, or missing from this page."

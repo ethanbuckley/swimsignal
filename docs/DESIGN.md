@@ -9707,3 +9707,39 @@ is marked **new**, **already decided** (with where) or **reversing**.
   words, so it is left for its own change with its own check of what each file carries.
 - **What it is not.** A ring says a spill stopped. It is not a measure of water quality, and no ring does not mean
   clean water: many overflows have no monitor or no live feed.
+
+## Possibly connected overflows on a stream's page (20 December 2026)
+
+Why: the river-mouth audit found six overflows whose company names a stream with its own page, while their position
+puts them on another stream (`RIVER-MOUTH-AUDIT-2026-12.md`, "Six are probable false negatives"). The entry above,
+"Every river page says how an overflow is placed", left listing them with a caveat to Ethan. His decision, 20
+December: "include them only in a distinctly labelled 'possibly connected; placement unverified' section with source
+and uncertainty, separate from confirmed counts and forecasts, and never assert a verified join". This settles that
+open point. Each item is marked **new** or **already decided** (with where).
+
+- **A section of its own, after the spills** (**new**). Heading "Possibly connected; placement unverified", on the
+  Aller Brook, Coxhoe Beck, Savick Brook and Shirtcliff Brook pages only (`river_pages.POSSIBLY_CONNECTED`,
+  `possible_section`). It opens: "These overflows may discharge into the Aller Brook: their company's live feed names
+  the Aller Brook as their receiving water. But their position on record is nearer another stream, so they are not
+  counted on this page: not in the figures above, the river line, the list of spills, the forecast or the places'
+  levels. They may not reach the Aller Brook."
+- **Both sources, dated, and the distance** (**new**). For each overflow: the receiving water as the live feed gives it
+  (read on 20 December 2026), as the annual returns give it with the years, and how far its position on record is
+  from the stream the map puts it on, and from this one where known: "Its position on record is 153 m from the River
+  Lemon and 999 m from the Aller Brook, so the map puts it on the River Lemon."
+- **Its status is the company's, at the page's update, and fails closed** (**new**; the rule is the river pages', a
+  live data state, **already decided**). "At this page's update, the live feed from South West Water gave this
+  overflow as not discharging. Its last reported spill ended 00:38 on Saturday." Not discharging only on a live
+  reading (the feed updated within 6 hours of the poll); otherwise "No current reading from the live feed from United
+  Utilities at this page's update." A discharge reads "gave this overflow as discharging. Where its water goes is not
+  confirmed." No coloured mark, no end after the update, never "on the river".
+- **Nothing else changes** (**new**). The list is read only by the section. No join, count, state, list of spills,
+  drawing, play data, forecast, summary row, map mark, recent-spill ring, place page, alert or share text uses it. The
+  overflows stay on the pages the map puts them on (for example SBB00719 on the River Teign's). On the live build of
+  12:10 on 20 December all 501 river pages are byte for byte as on `main` outside the section. The other 40 uncertain
+  placements are not listed and stay as they are. The audit's labels and CSVs are unchanged.
+- **A time with a fraction of a second is read** (**new**, a fault found here). `live_table` read the feed's spill
+  times with one format guessed from the first, so a time such as "2026-12-19T00:38:00.400000+00:00" (United
+  Utilities, South West Water) was read as none: 1,011 of 13,820 ends on 20 December. The confirmed lists did not show
+  it, because the build reads each spill from the poll history (no river page changes with the fix), but the section
+  reads the table. Each time is now read as ISO 8601.
