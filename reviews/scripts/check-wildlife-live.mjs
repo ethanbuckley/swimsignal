@@ -61,35 +61,38 @@ if (sent.status !== 201 || !sent.body || !sent.body.id || !sent.body.token) {
 }
 const { id, token } = sent.body;
 console.log(`test note id ${id} (spot ${SPOT})`);
-if (sent.body.published === false) ok('the test note is held, not published');
-else fail('the test note says it was published');
+try {
+  if (sent.body.published === false) ok('the test note is held, not published');
+  else fail('the test note says it was published');
 
-const during = await published();
-if ((during.visits || []).some((v) => v.id === id || v.spot === SPOT)) fail('the test note is in /published');
-else ok('the test note is not in /published');
-if (JSON.stringify(during).includes('"check"')) fail('/published carries a moderation flag');
-else ok('/published carries no moderation flag');
+  const during = await published();
+  if ((during.visits || []).some((v) => v.id === id || v.spot === SPOT)) fail('the test note is in /published');
+  else ok('the test note is not in /published');
+  if (JSON.stringify(during).includes('"check"')) fail('/published carries a moderation flag');
+  else ok('/published carries no moderation flag');
 
-const admin = process.env.REVIEWS_ADMIN_TOKEN;
-if (admin) {
-  const q = await fetch(`${BASE}/admin/queue`, { headers: { Authorization: `Bearer ${admin}` } });
-  const card = q.ok ? ((await q.json()).visits?.pending || []).find((v) => v.id === id) : null;
-  if (!q.ok) fail(`/admin/queue answered ${q.status}`);
-  else if (!card) fail('the test note is not in the moderation queue');
-  else if (card.check === true) ok('the moderation queue holds the test note with its "Check before publishing" flag');
-  else fail('the test note is in the queue without its flag');
+  const admin = process.env.REVIEWS_ADMIN_TOKEN;
+  if (admin) {
+    const q = await fetch(`${BASE}/admin/queue`, { headers: { Authorization: `Bearer ${admin}` } });
+    const card = q.ok ? ((await q.json()).visits?.pending || []).find((v) => v.id === id) : null;
+    if (!q.ok) fail(`/admin/queue answered ${q.status}`);
+    else if (!card) fail('the test note is not in the moderation queue');
+    else if (card.check === true) ok('the moderation queue holds the test note with its "Check before publishing" flag');
+    else fail('the test note is in the queue without its flag');
+  }
+
+  if (pause) {
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    await rl.question(`Open ${BASE}/moderate: the card for ${SPOT} should say "Check before publishing". Do not publish it. Press Enter to delete it. `);
+    rl.close();
+  }
+} finally {
+  // Always, even if a check above throws: the test note never stays waiting.
+  const del = await fetch(`${BASE}/visits/delete`, { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, token }) });
+  if (del.status === 204) ok('the test note is deleted with its own key');
+  else fail(`deleting the test note answered ${del.status}: delete it on /moderate (id ${id})`);
 }
-
-if (pause) {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  await rl.question(`Open ${BASE}/moderate: the card for ${SPOT} should say "Check before publishing". Do not publish it. Press Enter to delete it. `);
-  rl.close();
-}
-
-const del = await fetch(`${BASE}/visits/delete`, { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' },
-  body: JSON.stringify({ id, token }) });
-if (del.status === 204) ok('the test note is deleted with its own key');
-else fail(`deleting the test note answered ${del.status}: delete it on /moderate (id ${id})`);
 
 const st = await fetch(`${BASE}/visits/status`, { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' },
   body: JSON.stringify({ ids: [id] }) }).then((r) => r.json()).catch(() => null);
