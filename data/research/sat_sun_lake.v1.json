@@ -170,5 +170,47 @@
     -1.5742
    ]
   }
+ },
+ "amendment_a1_strict_lead": {
+  "label": "amendment A1: post-hoc and exploratory, decides nothing",
+  "seed": 20261226,
+  "rows_2024_25": 2448,
+  "matched_rows": 2448,
+  "dropped": 0,
+  "waters": 285,
+  "rmse": {
+   "C0": 1.7636,
+   "R9": 1.719,
+   "RS": 1.7133
+  },
+  "r9_minus_c0": {
+   "diff": -0.0447,
+   "lo": -0.0721,
+   "hi": -0.019
+  },
+  "rstrict_minus_c0": {
+   "diff": -0.0504,
+   "lo": -0.0768,
+   "hi": -0.0216
+  },
+  "rstrict_minus_r9": {
+   "diff": -0.0057,
+   "lo": -0.0251,
+   "hi": 0.012
+  },
+  "clearness_agreement": {
+   "k3": {
+    "r": 0.952,
+    "strict_minus_9km": 0.0077
+   },
+   "k7": {
+    "r": 0.957,
+    "strict_minus_9km": 0.0073
+   },
+   "k14": {
+    "r": 0.958,
+    "strict_minus_9km": 0.0074
+   }
+  }
  }
 }

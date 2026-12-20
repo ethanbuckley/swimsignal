@@ -213,3 +213,29 @@ the design below may change after any 2027 lake reading is read.
   without a separate wording decision by Ethan; a gain under 0.05 °C is reported as too small to change any range.
   Otherwise sunshine is archived as an input to the lake temperature estimate.
 - **Not reused.** No 2026 or earlier row is scored in this test. It is separate from `docs/LAKE-SAT-FRESH-2027.md`.
+
+### A1 result: post-hoc and exploratory
+
+`5226773c` (script and test) was pushed before the fetch. Fetch: 19 requests (18 batches, one timeout retried once),
+weight 532, 40.8 MB, 208 cells, 70,304 cell-days, none missing. All 2,448 test rows of 2024-25 (285 waters) had both
+series, so none was dropped.
+
+| on the 2,448 rows of 2024-25 | RMSE (°C) | minus C0 (95% interval) |
+|---|---|---|
+| C0 | 1.764 | |
+| R, original 9 km lead-0 features | 1.719 | -0.045 (-0.072 to -0.019) |
+| **R, strict features (0.25°, issued a day earlier)** | **1.713** | **-0.050 (-0.077 to -0.022)** |
+
+- Strict minus original: -0.006 (-0.025 to +0.012). No loss from using values that verifiably existed before the
+  reading day.
+- The two series agree closely: correlation 0.95 to 0.96 for each window; the strict clearness runs 0.007 to 0.008
+  higher on average.
+- So the timing doubt does not explain the gain on these rows. The 9 km series' availability for 2017-2023 stays
+  unverified, as stated above. The 2027 primary (the strict series, fixed before A1 ran) is the verifiable one.
+- Still seen rows and still development. It does not change the verdict, the size judgement or the 2027 design.
+
+## Status after review (20 December 2026)
+
+Development research only. Not a live temperature forecast, and nothing on the site changes. Kept as they stand: the
+SAT-SKY null, this record's 0.040 °C seen-data result, and the frozen 2027 file and design. The next check is the 2027
+run log, after 31 October 2027.
