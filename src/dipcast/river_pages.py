@@ -1049,7 +1049,9 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     as_of = now.tz_convert(LONDON).strftime("%H:%M on %A %-d %B")
     e = html.escape
     end = end_said(stem)
-    into = (f" to the {e(stem.into)}" if end.startswith("Meets") else " to the sea" if end == "Reaches the sea"
+    # "49 km long, joins the River Mersey": until 20 December 2026 "49 km from the top to the River Mersey", which read
+    # as a distance to somewhere rather than the river's length.
+    into = (f", joins the {e(stem.into)}" if end.startswith("Meets") else ", reaches the sea" if end == "Reaches the sea"
             else f", then {e(stem.into)}" if stem.into else "")
     tiles = [
         ("Spilling now", f"{n_dis}", f"of {len(joins)} overflows were discharging at {now.tz_convert(LONDON).strftime('%H:%M')}."
@@ -1109,7 +1111,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <body class="wide"><header class="top"><a class="brand" href="./">{BRAND_SVG}SwimSignal</a><nav aria-label="Site"><a href="index.html?map=1">Map</a><a href="plan/">Plan a swim</a><a href="saved/">Saved places</a><a href="about.html">About</a></nav></header>
 <main class="doc wide">
 <div class="opening"><div><h1>{e(head)}</h1>
-<p class="dateline">{(e(stem.welsh) + " in Welsh · ") if stem.welsh else ""}River · {km_said(stem.length_km)} from the top{into} · updated {e(as_of)}</p>
+<p class="dateline">{(e(stem.welsh) + " in Welsh · ") if stem.welsh else ""}River · {km_said(stem.length_km)} long{into} · updated {e(as_of)}</p>
 <p>{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water may be now. Spills are as the water companies' live feeds report them.</p>
 </div></div>
 <div class="wt-grid">{tile_html}</div>
