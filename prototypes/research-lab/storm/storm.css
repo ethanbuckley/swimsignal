@@ -50,7 +50,7 @@
 
 .st-dock { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 8px; align-items: end; }
 .st-play { min-height: 44px; min-width: 72px; padding: 0 14px; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--ink); color: var(--paper); font: 600 var(--fs-note) var(--font-text); cursor: pointer; }
-.st-play[aria-pressed=true] { background: var(--paper); color: var(--ink); }
+.st-play.on { background: var(--paper); color: var(--ink); }
 .st-speed { min-width: 48px; padding: 0 8px; font-variant-numeric: tabular-nums; }
 
 /* the time slider over a strip of the week's rain: step numbers above, days and the forecast's hour on it */

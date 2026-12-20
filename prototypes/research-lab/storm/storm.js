@@ -302,11 +302,11 @@
     } else show(I);
   }
 
-  function stop() { if (timer) { clearInterval(timer); timer = null; } $('play').textContent = 'Play'; $('play').setAttribute('aria-pressed', 'false'); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } $('play').textContent = 'Play'; $('play').classList.remove('on'); }
   function play() {
     if (timer) return stop();
     if (I >= N - 1) show(0);
-    $('play').textContent = 'Pause'; $('play').setAttribute('aria-pressed', 'true');
+    $('play').textContent = 'Pause'; $('play').classList.add('on');
     timer = setInterval(() => { if (I >= N - 1) return stop(); show(I + (reduce ? 6 : SPEEDS[SPEED])); }, reduce ? 600 : 110);
   }
   function speed() {
