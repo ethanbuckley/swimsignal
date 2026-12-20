@@ -1,0 +1,834 @@
+{
+ "step": "heldout",
+ "read_at": "2026-12-20T13:17:37+00:00",
+ "target": 2025,
+ "frozen_sha256": "ab8827020f5dc28905e8bd715c5b57352880bfa66207c67edc55fe8d3f0eef9f",
+ "cleaning": {
+  "rows_in": 72168,
+  "no_site_id": 4872,
+  "ambiguous_overflow_years": 110,
+  "rows_out": 63898
+ },
+ "scored": 10847,
+ "models": {
+  "R0": {
+   "mean_deviance": 13.355830416688514,
+   "mae_log1p": 0.6731691891180743,
+   "cover80": 0.9445929750161335,
+   "outside95": 0.018622660643495898
+  },
+  "R1": {
+   "mean_deviance": 7.22693513430211,
+   "mae_log1p": 0.4856162588282196,
+   "cover80": 0.9131557112565687,
+   "outside95": 0.035770259057804
+  },
+  "C": {
+   "mean_deviance": 7.013241070288288,
+   "mae_log1p": 0.47437181552196933,
+   "cover80": 0.9128791370885959,
+   "outside95": 0.0365077901723979
+  }
+ },
+ "C_vs_R1": {
+  "estimate": -0.02956911332987277,
+  "low": -0.04922102908993621,
+  "high": -0.014588215907161244,
+  "clusters": 81,
+  "resamples": 2000,
+  "seed": 20261220
+ },
+ "C_vs_R0": {
+  "estimate": -0.47489292305441133,
+  "low": -0.5286829514493875,
+  "high": -0.4232170142162403,
+  "clusters": 81,
+  "resamples": 2000,
+  "seed": 20261220
+ },
+ "R1_vs_R0": {
+  "estimate": -0.4588928648516057,
+  "low": -0.5144012189657443,
+  "high": -0.40452656123553904,
+  "clusters": 81,
+  "resamples": 2000,
+  "seed": 20261220
+ },
+ "by_company": {
+  "Anglian Water": {
+   "n": 1178,
+   "dev_R0": 18.56934824347883,
+   "dev_R1": 8.536274526212933,
+   "dev_C": 8.031982170160978,
+   "C_cover80": 0.8497453310696095
+  },
+  "Dwr Cymru Welsh Water": {
+   "n": 77,
+   "dev_R0": 14.217757300507575,
+   "dev_R1": 5.3911252467684525,
+   "dev_C": 5.65434309931476,
+   "C_cover80": 0.961038961038961
+  },
+  "Northumbrian Water": {
+   "n": 1012,
+   "dev_R0": 10.336660478584653,
+   "dev_R1": 5.341371069762917,
+   "dev_C": 5.1957522527423885,
+   "C_cover80": 0.9486166007905138
+  },
+  "Severn Trent Water": {
+   "n": 1802,
+   "dev_R0": 12.801078443204597,
+   "dev_R1": 7.947331022883428,
+   "dev_C": 7.644042579812286,
+   "C_cover80": 0.8917869034406215
+  },
+  "South West Water": {
+   "n": 1092,
+   "dev_R0": 12.31194894858951,
+   "dev_R1": 10.019306474051795,
+   "dev_C": 9.789157637948085,
+   "C_cover80": 0.8983516483516484
+  },
+  "Southern Water": {
+   "n": 756,
+   "dev_R0": 14.603257920494919,
+   "dev_R1": 4.4844868799653215,
+   "dev_C": 4.551747498987753,
+   "C_cover80": 0.9365079365079365
+  },
+  "Thames Water": {
+   "n": 421,
+   "dev_R0": 22.0751593133036,
+   "dev_R1": 6.676578351498434,
+   "dev_C": 6.848606871939414,
+   "C_cover80": 0.9382422802850356
+  },
+  "United Utilities": {
+   "n": 1754,
+   "dev_R0": 12.299964039958173,
+   "dev_R1": 7.922983089571132,
+   "dev_C": 7.4728733909664085,
+   "C_cover80": 0.9139110604332953
+  },
+  "Wessex Water": {
+   "n": 1161,
+   "dev_R0": 11.448396089757937,
+   "dev_R1": 3.585564284943548,
+   "dev_C": 3.4290998107625654,
+   "C_cover80": 0.9603789836347976
+  },
+  "Yorkshire Water": {
+   "n": 1594,
+   "dev_R0": 12.376983143620143,
+   "dev_R1": 8.150070658238755,
+   "dev_C": 8.180772217510784,
+   "C_cover80": 0.9146800501882058
+  }
+ },
+ "places": {
+  "n": 71,
+  "inside80": 0.9014084507042254,
+  "rows": [
+   {
+    "id": "bw-uke4100-08901",
+    "n": 14,
+    "observed": 461.0,
+    "expected": 448.69443007803596,
+    "low80": 304.0,
+    "high80": 609.0,
+    "inside": true
+   },
+   {
+    "id": "bw-uke2203-08903",
+    "n": 37,
+    "observed": 1055.0,
+    "expected": 1215.3291628102693,
+    "low80": 934.0,
+    "high80": 1521.0,
+    "inside": true
+   },
+   {
+    "id": "bw-uke4200-08904",
+    "n": 38,
+    "observed": 1483.0,
+    "expected": 1443.0342993297797,
+    "low80": 1121.0,
+    "high80": 1791.0,
+    "inside": true
+   },
+   {
+    "id": "bw-uke2204-08905",
+    "n": 5,
+    "observed": 315.0,
+    "expected": 210.36325670572026,
+    "low80": 98.0,
+    "high80": 346.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukf2208-09701",
+    "n": 4,
+    "observed": 205.0,
+    "expected": 83.20420516395072,
+    "low80": 38.0,
+    "high80": 135.0,
+    "inside": false
+   },
+   {
+    "id": "bw-ukf2208-09702",
+    "n": 4,
+    "observed": 205.0,
+    "expected": 83.20420516395072,
+    "low80": 38.0,
+    "high80": 135.0,
+    "inside": false
+   },
+   {
+    "id": "bw-ukh1201-09801",
+    "n": 21,
+    "observed": 255.0,
+    "expected": 147.28924640176936,
+    "low80": 99.0,
+    "high80": 202.0,
+    "inside": false
+   },
+   {
+    "id": "bw-ukh1406-10712",
+    "n": 21,
+    "observed": 154.0,
+    "expected": 184.7125016086772,
+    "low80": 128.0,
+    "high80": 247.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukh1401-11051",
+    "n": 13,
+    "observed": 85.0,
+    "expected": 91.8200339387461,
+    "low80": 54.0,
+    "high80": 136.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukj1102-11941",
+    "n": 27,
+    "observed": 694.0,
+    "expected": 922.0710865290284,
+    "low80": 682.0,
+    "high80": 1183.0,
+    "inside": true
+   },
+   {
+    "id": "bw-uki2203-11942",
+    "n": 36,
+    "observed": 520.0,
+    "expected": 551.9729369317043,
+    "low80": 401.0,
+    "high80": 718.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukj1402-11946",
+    "n": 27,
+    "observed": 996.0,
+    "expected": 983.0268881267418,
+    "low80": 734.0,
+    "high80": 1248.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukj1403-11947",
+    "n": 38,
+    "observed": 1034.0,
+    "expected": 1242.9634647776354,
+    "low80": 979.0,
+    "high80": 1522.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukj3308-19001",
+    "n": 22,
+    "observed": 820.0,
+    "expected": 810.5337469412018,
+    "low80": 545.0,
+    "high80": 1103.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukk1500-19002",
+    "n": 14,
+    "observed": 210.0,
+    "expected": 279.01941869429277,
+    "low80": 147.0,
+    "high80": 438.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukk2304-35201",
+    "n": 21,
+    "observed": 411.0,
+    "expected": 411.7995199580819,
+    "low80": 275.0,
+    "high80": 570.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukk2301-36051",
+    "n": 34,
+    "observed": 772.0,
+    "expected": 713.0477592406174,
+    "low80": 539.0,
+    "high80": 902.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukg2200-36060",
+    "n": 6,
+    "observed": 113.0,
+    "expected": 124.30703807808621,
+    "low80": 54.0,
+    "high80": 215.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukg2100-36070",
+    "n": 59,
+    "observed": 1046.0,
+    "expected": 893.1529025859335,
+    "low80": 718.9000000000001,
+    "high80": 1084.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukg2200-36071",
+    "n": 10,
+    "observed": 110.0,
+    "expected": 171.26150426229646,
+    "low80": 94.0,
+    "high80": 262.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukd6300-40752",
+    "n": 10,
+    "observed": 218.0,
+    "expected": 246.64185861676097,
+    "low80": 129.0,
+    "high80": 385.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukd1203-45625",
+    "n": 5,
+    "observed": 337.0,
+    "expected": 365.0094218765943,
+    "low80": 181.0,
+    "high80": 582.1000000000022,
+    "inside": true
+   },
+   {
+    "id": "bw-ukd1203-45650",
+    "n": 3,
+    "observed": 147.0,
+    "expected": 167.40447898579987,
+    "low80": 63.0,
+    "high80": 301.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukd1203-45675",
+    "n": 3,
+    "observed": 147.0,
+    "expected": 167.40447898579987,
+    "low80": 63.0,
+    "high80": 301.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukd1203-45700",
+    "n": 5,
+    "observed": 337.0,
+    "expected": 365.0094218765943,
+    "low80": 181.0,
+    "high80": 582.1000000000022,
+    "inside": true
+   },
+   {
+    "id": "bw-ukd1101-45800",
+    "n": 3,
+    "observed": 113.0,
+    "expected": 122.77066196589013,
+    "low80": 50.0,
+    "high80": 211.0,
+    "inside": true
+   },
+   {
+    "id": "bw-ukd4308-46501",
+    "n": 23,
+    "observed": 927.0,
+    "expected": 959.1746012798862,
+    "low80": 679.0,
+    "high80": 1269.0,
+    "inside": true
+   },
+   {
+    "id": "lune-devils-bridge",
+    "n": 9,
+    "observed": 508.0,
+    "expected": 582.3020380609037,
+    "low80": 345.0,
+    "high80": 852.1000000000022,
+    "inside": true
+   },
+   {
+    "id": "lune-crook-o-lune",
+    "n": 20,
+    "observed": 1113.0,
+    "expected": 1045.1672002100054,
+    "low80": 735.0,
+    "high80": 1394.0,
+    "inside": true
+   },
+   {
+    "id": "wharfe-bolton-abbey",
+    "n": 6,
+    "observed": 167.0,
+    "expected": 198.27880706856743,
+    "low80": 109.0,
+    "high80": 301.0,
+    "inside": true
+   },
+   {
+    "id": "wharfe-burnsall",
+    "n": 5,
+    "observed": 140.0,
+    "expected": 168.15124424064808,
+    "low80": 86.0,
+    "high80": 263.0,
+    "inside": true
+   },
+   {
+    "id": "wharfe-appletreewick",
+    "n": 6,
+    "observed": 167.0,
+    "expected": 198.27880706856743,
+    "low80": 109.0,
+    "high80": 301.0,
+    "inside": true
+   },
+   {
+    "id": "ure-aysgarth",
+    "n": 4,
+    "observed": 158.0,
+    "expected": 153.2017327247686,
+    "low80": 57.0,
+    "high80": 269.0,
+    "inside": true
+   },
+   {
+    "id": "bassenthwaite",
+    "n": 15,
+    "observed": 859.0,
+    "expected": 892.6103662694234,
+    "low80": 598.0,
+    "high80": 1208.0,
+    "inside": true
+   },
+   {
+    "id": "derwent-water-calfclose",
+    "n": 3,
+    "observed": 113.0,
+    "expected": 122.77066196589013,
+    "low80": 50.0,
+    "high80": 211.0,
+    "inside": true
+   },
+   {
+    "id": "eden-armathwaite",
+    "n": 51,
+    "observed": 1736.0,
+    "expected": 1530.484108975509,
+    "low80": 1206.0,
+    "high80": 1880.0,
+    "inside": true
+   },
+   {
+    "id": "eden-lazonby",
+    "n": 56,
+    "observed": 2347.0,
+    "expected": 1884.7345994372781,
+    "low80": 1518.0,
+    "high80": 2279.0,
+    "inside": false
+   },
+   {
+    "id": "allen-plankey-mill",
+    "n": 3,
+    "observed": 53.0,
+    "expected": 52.10889716612661,
+    "low80": 8.0,
+    "high80": 113.0,
+    "inside": true
+   },
+   {
+    "id": "wye-hereford",
+    "n": 8,
+    "observed": 109.0,
+    "expected": 147.70806766712758,
+    "low80": 71.0,
+    "high80": 241.0,
+    "inside": true
+   },
+   {
+    "id": "wye-symonds-yat",
+    "n": 8,
+    "observed": 144.0,
+    "expected": 148.88897256473044,
+    "low80": 86.0,
+    "high80": 222.0,
+    "inside": true
+   },
+   {
+    "id": "avon-warleigh-weir",
+    "n": 147,
+    "observed": 3087.0,
+    "expected": 3094.8890672766433,
+    "low80": 2724.0,
+    "high80": 3480.0,
+    "inside": true
+   },
+   {
+    "id": "frome-tellisford-weir",
+    "n": 34,
+    "observed": 772.0,
+    "expected": 713.0477592406174,
+    "low80": 539.0,
+    "high80": 902.0,
+    "inside": true
+   },
+   {
+    "id": "dart-spitchwick",
+    "n": 3,
+    "observed": 293.0,
+    "expected": 349.413824834131,
+    "low80": 134.0,
+    "high80": 615.0,
+    "inside": true
+   },
+   {
+    "id": "dart-sharrah-pool",
+    "n": 3,
+    "observed": 293.0,
+    "expected": 349.413824834131,
+    "low80": 134.0,
+    "high80": 615.0,
+    "inside": true
+   },
+   {
+    "id": "teign-fingle-bridge",
+    "n": 7,
+    "observed": 272.0,
+    "expected": 235.43055529900025,
+    "low80": 103.0,
+    "high80": 396.0,
+    "inside": true
+   },
+   {
+    "id": "cam-grantchester",
+    "n": 21,
+    "observed": 255.0,
+    "expected": 147.28924640176936,
+    "low80": 99.0,
+    "high80": 202.0,
+    "inside": false
+   },
+   {
+    "id": "great-ouse-houghton",
+    "n": 59,
+    "observed": 647.0,
+    "expected": 567.9632895471018,
+    "low80": 442.0,
+    "high80": 705.0,
+    "inside": true
+   },
+   {
+    "id": "waveney-outney-common",
+    "n": 19,
+    "observed": 124.0,
+    "expected": 154.30826399491008,
+    "low80": 103.0,
+    "high80": 210.0,
+    "inside": true
+   },
+   {
+    "id": "stour-dedham",
+    "n": 17,
+    "observed": 60.0,
+    "expected": 180.90720782773613,
+    "low80": 95.0,
+    "high80": 291.0,
+    "inside": false
+   },
+   {
+    "id": "thames-lechlade",
+    "n": 16,
+    "observed": 805.0,
+    "expected": 679.0061605271973,
+    "low80": 463.0,
+    "high80": 915.0,
+    "inside": true
+   },
+   {
+    "id": "thames-buscot-weir",
+    "n": 18,
+    "observed": 821.0,
+    "expected": 738.2813291215502,
+    "low80": 510.0,
+    "high80": 986.0,
+    "inside": true
+   },
+   {
+    "id": "thames-clifton-hampden",
+    "n": 33,
+    "observed": 1099.0,
+    "expected": 1182.3510090275768,
+    "low80": 918.9000000000001,
+    "high80": 1467.0,
+    "inside": true
+   },
+   {
+    "id": "thames-henley",
+    "n": 42,
+    "observed": 937.0,
+    "expected": 1049.2023925371254,
+    "low80": 820.0,
+    "high80": 1299.0,
+    "inside": true
+   },
+   {
+    "id": "thames-hurley",
+    "n": 36,
+    "observed": 749.0,
+    "expected": 922.8871985110961,
+    "low80": 701.0,
+    "high80": 1166.0,
+    "inside": true
+   },
+   {
+    "id": "thames-port-meadow",
+    "n": 26,
+    "observed": 969.0,
+    "expected": 954.389419093248,
+    "low80": 709.0,
+    "high80": 1222.0,
+    "inside": true
+   },
+   {
+    "id": "ouse-barcombe-mills",
+    "n": 37,
+    "observed": 773.0,
+    "expected": 901.2904565404483,
+    "low80": 685.0,
+    "high80": 1137.0,
+    "inside": true
+   },
+   {
+    "id": "medway-tonbridge",
+    "n": 50,
+    "observed": 1338.0,
+    "expected": 1245.4719112508803,
+    "low80": 1006.0,
+    "high80": 1500.0,
+    "inside": true
+   },
+   {
+    "id": "avon-barton-farm",
+    "n": 81,
+    "observed": 1735.0,
+    "expected": 1895.891609397988,
+    "low80": 1600.0,
+    "high80": 2214.0,
+    "inside": true
+   },
+   {
+    "id": "little-ouse-santon-downham",
+    "n": 14,
+    "observed": 100.0,
+    "expected": 67.07620789758826,
+    "low80": 39.0,
+    "high80": 99.0,
+    "inside": false
+   },
+   {
+    "id": "fowey-respryn",
+    "n": 3,
+    "observed": 267.0,
+    "expected": 276.12501452127515,
+    "low80": 89.0,
+    "high80": 518.0,
+    "inside": true
+   },
+   {
+    "id": "south-tyne-featherstone",
+    "n": 6,
+    "observed": 118.0,
+    "expected": 140.0258095663429,
+    "low80": 58.0,
+    "high80": 242.0,
+    "inside": true
+   },
+   {
+    "id": "ribble-brungerley",
+    "n": 22,
+    "observed": 782.0,
+    "expected": 844.1250585172548,
+    "low80": 595.0,
+    "high80": 1119.0,
+    "inside": true
+   },
+   {
+    "id": "osm-windermere-waterhead",
+    "n": 3,
+    "observed": 147.0,
+    "expected": 167.40447898579987,
+    "low80": 63.0,
+    "high80": 301.0,
+    "inside": true
+   },
+   {
+    "id": "osm-wharfe-greenholme",
+    "n": 21,
+    "observed": 882.0,
+    "expected": 774.9942343302397,
+    "low80": 559.0,
+    "high80": 1008.0,
+    "inside": true
+   },
+   {
+    "id": "osm-great-ouse-overcote",
+    "n": 53,
+    "observed": 556.0,
+    "expected": 533.2887753760515,
+    "low80": 417.0,
+    "high80": 662.0,
+    "inside": true
+   },
+   {
+    "id": "osm-thames-long-bridges",
+    "n": 39,
+    "observed": 1220.0,
+    "expected": 1230.506836238088,
+    "low80": 967.0,
+    "high80": 1511.0,
+    "inside": true
+   },
+   {
+    "id": "osm-wey-waverley",
+    "n": 4,
+    "observed": 41.0,
+    "expected": 82.45675534688975,
+    "low80": 33.0,
+    "high80": 142.0,
+    "inside": true
+   },
+   {
+    "id": "osm-itchen-compton-lock",
+    "n": 3,
+    "observed": 6.0,
+    "expected": 23.991792279968802,
+    "low80": 4.0,
+    "high80": 51.0,
+    "inside": true
+   },
+   {
+    "id": "osm-teign-drogo-weir",
+    "n": 7,
+    "observed": 272.0,
+    "expected": 235.43055529900025,
+    "low80": 103.0,
+    "high80": 396.0,
+    "inside": true
+   },
+   {
+    "id": "osm-dart-dartington",
+    "n": 12,
+    "observed": 891.0,
+    "expected": 933.6603353453617,
+    "low80": 600.0,
+    "high80": 1300.0,
+    "inside": true
+   },
+   {
+    "id": "osm-tame-dosthill",
+    "n": 109,
+    "observed": 1110.0,
+    "expected": 1228.3436370736038,
+    "low80": 1010.0,
+    "high80": 1458.0,
+    "inside": true
+   }
+  ]
+ },
+ "hours_mae_log1p": {
+  "R0": 0.9415908131008579,
+  "R1": 0.7040424264614693,
+  "C": 0.6912871304025979
+ },
+ "A1": {
+  "cover80": 0.8559048584862173,
+  "by_company": {
+   "Anglian Water": {
+    "n": 1178,
+    "cover80": 0.7818336162988115
+   },
+   "Dwr Cymru Welsh Water": {
+    "n": 77,
+    "cover80": 0.8831168831168831
+   },
+   "Northumbrian Water": {
+    "n": 1012,
+    "cover80": 0.8972332015810277
+   },
+   "Severn Trent Water": {
+    "n": 1802,
+    "cover80": 0.8407325194228635
+   },
+   "South West Water": {
+    "n": 1092,
+    "cover80": 0.8305860805860806
+   },
+   "Southern Water": {
+    "n": 756,
+    "cover80": 0.873015873015873
+   },
+   "Thames Water": {
+    "n": 421,
+    "cover80": 0.8717339667458432
+   },
+   "United Utilities": {
+    "n": 1754,
+    "cover80": 0.855188141391106
+   },
+   "Wessex Water": {
+    "n": 1161,
+    "cover80": 0.9293712316968131
+   },
+   "Yorkshire Water": {
+    "n": 1594,
+    "cover80": 0.8525721455457967
+   }
+  },
+  "places_n": 71,
+  "places_inside80": 0.7323943661971831
+ },
+ "conditions": {
+  "1_C_beats_R1": false,
+  "2_C_beats_R0": true,
+  "3_intervals": false,
+  "4_places": false,
+  "3a_intervals_A1": false,
+  "4a_places_A1": true
+ }
+}
