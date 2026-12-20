@@ -94,11 +94,25 @@ def test_overflow_events_sit_inside_the_window():
 
 def test_every_sentence_is_computed_from_the_file():
     assert DOC["tour"] == m.story(DOC) and DOC["answer"] == m.answer(DOC)
-    assert len(DOC["tour"]) == 7 and [s["h"] for s in DOC["tour"]] == sorted(s["h"] for s in DOC["tour"])
+    assert len(DOC["tour"]) == 8 and [s["h"] for s in DOC["tour"]] == sorted(s["h"] for s in DOC["tour"])
     ids = {g["id"] for g in DOC["gauges"]}
     assert all(s["gauge"] in ids and 0 <= s["h"] < DOC["window"]["hours"] for s in DOC["tour"])
-    text = " ".join(s["text"] for s in DOC["tour"]) + DOC["answer"]["say"] + DOC["answer"]["more"]
+    text = " ".join(s["text"] + " " + s["look"] for s in DOC["tour"]) + DOC["answer"]["say"] + DOC["answer"]["more"]
     assert "\u2014" not in text and "now" not in text.lower().split()
+
+
+def test_each_step_is_short_and_says_where_to_look():
+    layers = {"levels", "rain", "estimate", "overflows", "forecast"}
+    ids = {g["id"] for g in DOC["gauges"]}
+    for s in DOC["tour"]:
+        assert len(s["text"].split()) <= 40 and s["look"], s["title"]
+        assert set(s["focus"]["gauges"]) <= ids and set(s["focus"]["layers"]) <= layers
+        assert s["focus"]["gauges"] or s["focus"]["layers"], s["title"]
+
+
+def test_scale_bar_matches_the_frame():
+    # 1000 frame units across about 74 km: the Wharfe above Tadcaster runs about 70 km west to east
+    assert 60 < DOC["frame"]["w"] / DOC["frame"]["per_km"] < 90
 
 
 @pytest.mark.parametrize("words", ["Open Government Licence v3.0", "CC BY 4.0", "\u00a9 Crown copyright", "Environment Agency"])

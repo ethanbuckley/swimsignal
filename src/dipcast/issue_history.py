@@ -163,9 +163,17 @@ def record_and_publish(site: Path, commit: str | None, now: pd.Timestamp | None 
     doc = make_records(site / "data" / "spots-lite.json")
     out = since_last(doc, commit, state, published_at)
     (site / "data" / "since-last.json").write_text(json.dumps(out, separators=(",", ":")))
+    # What changed since yesterday (since_yesterday.py): the issue kept nearest 24 hours before, read before this one
+    # is kept, and the gauges' and rain's own facts. Its failure costs only that file.
+    try:
+        from dipcast import since_yesterday
+        yday = since_yesterday.publish(doc, site, state)
+    except Exception as e:  # noqa: BLE001 - beside the forecast, never in its way
+        log.warning("since-yesterday.json not written: %s", e)
+        yday = {"yesterday_warning": str(e)}
     health = {"previous": (out["previous"] or {}).get("issue_id"), **({"why": out["why"]} if "why" in out else {}),
               "previous_checked": "live" if published_at is not None else "unverified",
-              "since_last_bytes": (site / "data" / "since-last.json").stat().st_size}
+              "since_last_bytes": (site / "data" / "since-last.json").stat().st_size, **yday}
     if keep:
         health |= append(doc, commit, now, state)
     return health
