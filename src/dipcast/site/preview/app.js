@@ -561,7 +561,7 @@ function nxMountMap() {
   const slot = document.getElementById('home-map'); if (!slot) return;
   const day = homeDay(), waters = () => WATERS ? WATERS.waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ id: w[1], name: w[0], lat: w[3], lon: w[4] })) : [];
   const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, P.statusLine(p, now()), companyName(p.company)],
-    recent: p => P.recentStop(p, now()), stops: idx => P.recentStops(idx, now()),
+    recent: (p, stops) => P.recentStop(p, stops), stops: idx => P.recentStops(idx, now()),
     links: p => P.overflowLinks(p, DATA.spots, s => link({ id: s.id, day })),
     shown: (n, all) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown + (n.recent || 0) : 0;
       el.hidden = !total && !all;

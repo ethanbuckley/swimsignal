@@ -25,7 +25,7 @@ const [WT, INDEX, OUT] = process.argv.slice(2);
   await p.screenshot({ path: `${OUT}/recent-country.png` });
   // zoom to a recent stop and open its popup
   const idx = JSON.parse(fs.readFileSync(INDEX, 'utf8')), at = Date.parse(idx.at);
-  const pick = (idx.recent || []).filter(r => r[2] < 600).sort((a, c) => Math.hypot(a[0] - 53.48, a[1] + 2.24) - Math.hypot(c[0] - 53.48, c[1] + 2.24))[0];   // near Manchester, stopped within 10 h
+  const pick = (idx.recent || []).filter(r => r[3] < 600).map(r => r.slice(1)).sort((a, c) => Math.hypot(a[0] - 53.48, a[1] + 2.24) - Math.hypot(c[0] - 53.48, c[1] + 2.24))[0];   // near Manchester, stopped within 10 h
   res.pick = pick;
   if (pick) {
     res.zoomed = await p.evaluate(async ([lat, lon]) => { const m = window.__maps.find(x => x.getPane('overflows')); m.setView([lat, lon], 13, { animate: false }); await new Promise(r => setTimeout(r, 3000));

@@ -9303,34 +9303,54 @@ monitoring layers optional"), a spill that has just stopped shows nowhere on the
 81 overflows on no river page (PR #1068), among them South Street Queenborough, which spilled on 18 December. Each item
 is marked **new**, **already decided** (with where) or **reversing**.
 
-- **A separate layer, off by default** (**new**; the default is **already decided**, 19 December). The Layers sheet has
-  "Spills in the last 48 hours" above "Sewage overflows": "Overflows discharging at the last reading, and a ring for
-  each that stopped in the 48 hours before. A ring is not discharging. At any zoom." The default map is unchanged, and
-  the tiles' index is read only once a layer that needs it is on.
+- **A separate layer, off by default, first of the overflow layers** (**new**; off by default is **already decided**,
+  19 December; first in the sheet decided in the review of #1075, 20 December). The Layers sheet has "Spills in the
+  last 48 hours" above "Sewage overflows": "Overflows discharging at the last reading, and a ring for each that stopped
+  in the 48 hours before. A ring is not discharging. At any zoom." The default map is unchanged, and the tiles' index is
+  read only once a layer that needs it is on.
 - **A ring is a stop, never a dot** (**new**). Discharging stays the red dot ("The overflows discharging now", 4
   December, **already decided**). A spill that stopped is a red ring around paper, never filled. Zoomed out, the rings are
-  2 px and faint, under the dots: about 1,800 at full size hid the discharging dots. Zoomed in, alone, the layer draws
-  only what is discharging and what stopped; with "Sewage overflows" also on, a stop is a ring among the grey dots. Its
-  popup is the overflow's own: "Not discharging. Last spill ended 20 Dec." (`statusLine`, also in PR #1068).
-- **Only a stop the feed can vouch for** (**new**). A stop is drawn when the feed reads the overflow as not
-  discharging now (status 0 on a live feed, read within six hours), its last spill ended at most 48 hours before and not
-  after now, and no later start is on record (`model.js` `recentStop`, `build_site.recent_spills`). An overflow whose
-  monitor is offline or whose feed is stale may have started again, so it is not drawn; the words under the map count
-  them ("28 more had stopped but have no current reading, so are not shown").
-- **Freshness and time boundaries** (**new**). The index (`data/overflows/index.json`) gains `at` (the build's time,
-  UTC to the minute), `recent_h` (48), `recent` (`[lat, lon, minutes before at]`) and `recent_unread`. The page counts
-  the 48 hours from its own clock, so a stop leaves the map once it is 48 hours old even if the index is not rebuilt.
-  Exactly 48 hours is in; a minute more is out. The words say when the reading was: "At the 15:25 reading, 604
-  overflows were discharging. 1,817 had stopped in the last 48 hours (rings, not discharging then)." A reading more than
-  eight hours old adds its age ("At the 12:10 reading, 9 h ago"). An index from before this change has no `recent`, and
-  the words say so rather than show none: "Spills that have stopped are not in this data, so none is shown."
-- **Cost.** On the build of 15:25 on 20 December the index grows from 21 kB to 63 kB (1,818 stops), read only with an
+  2 px and faint, under the dots: about 1,800 at full size hid the discharging dots.
+- **When a spill ended, to the minute, with its zone** (**new**, decided in the review of #1075). The popup reads "Not
+  discharging. Last spill ended 15:20 GMT on 18 Dec." (`model.js` `statusLine`, `endSaid`), in UK time, GMT or BST.
+  The minute only where the feed's time is a full time with its offset; a date alone, or a time with no offset, gives
+  the source's date only ("18 Dec"); a time that cannot be read gives nothing. The year where it is not this year.
+- **Fails closed on the feed's time** (**new**; fixes a fault found in review). The first version took a tile's "live"
+  as current. But "live" means the feed had updated within 6 hours of the build's poll, the tiles carry no feed time
+  for a live overflow (`overflows_geojson` writes `feed_updated_at` on stale ones only, 119 of 16,136 on 20
+  December), and they carry no poll time at all, so an old snapshot was drawn as if current. Now the build reads the
+  overflow table, which has the poll's time (`fetched_at`) and each feed's last update, and lists a stop only where:
+  - the feed read it as not discharging (status 0, `has_live`, data state live);
+  - the feed's last update is at most 6 hours before the poll and not after it;
+  - the spill ended at most 48 hours before the poll and not after it, with no later start on record.
+
+  The index gives `polled_at` and, for each stop, `[site_id, lat, lon, minutes from the stop to the poll, minutes from
+  its feed's update to the poll]`, rounded up so the page never sees either as newer than it is
+  (`build_site.recent_spills`). With no poll time, an unreadable one, one after the build, or one over 6 hours before
+  it, there is no list, only `recent_withheld` and why.
+- **The page checks again against its own clock** (**new**; `model.js` `recentStops`). No ring is drawn where the poll
+  time is missing, unreadable, has no zone, is after the device's clock, or is more than 6 hours before it. A stop stays
+  only while its feed's update is at most 6 hours old and its spill ended at most 48 hours ago, both not after now.
+  Exactly 6 or 48 hours is in; a millisecond more is out. Zoomed in, an overflow is a ring only if this checked list
+  names it (`recentStop`); the tile alone never makes one. The words say what is shown and why nothing is: "At the
+  reading of 12:01 GMT on 20 Dec, 602 overflows were discharging. 1,499 had stopped in the last 48 hours, on a reading
+  under 6 hours old (rings, not discharging)." An old reading: "At the reading of 05:01 GMT on 20 Dec, 11 h ago, 602
+  overflows were discharging. Spills that have stopped are not shown: the reading is over 6 hours old, and one may have
+  started again." The discharging dots keep their 4 December behaviour, now with the reading's time and age beside them.
+- **Cost.** On the poll of 12:01 on 20 December the index grows from 21 kB to 80 kB (1,530 stops), read only with an
   overflow layer on.
-- **Checked** in a browser on the live site at 15:40 on 20 December, with this PR's scripts and an index rebuilt from
-  the live `overflows.geojson` (`docs/recent-spills-2026-12/`): the rebuilt index has the same tiles, live count and
-  604 discharging as the live one; nothing drawn by default; 604 dots and 1,817 rings with the layer on (one of 1,818
-  had passed 48 hours); zoomed in near Bowdon, 3 rings, each popup "Not discharging"; no script error.
+- **Checked** in a browser on the live site at 16:18 on 20 December, with this PR's scripts and an index made from the
+  live one plus the stops worked out from the 12:01 poll's table (`docs/recent-spills-2026-12/`):
+  - nothing drawn by default;
+  - with the layer on, 602 dots and 1,499 rings; the page's own clock dropped 31 of the 1,530 listed;
+  - zoomed in at The Glen storm overflow (United Utilities), near Manchester: 11 rings, its's popup "Not discharging. Last spill ended 13:02 GMT on 20 Dec.";
+  - the same index with the poll moved 7 hours back: no rings at any zoom, even with both layers on, and the words
+    above;
+  - no script error.
+
+  The JS tests pass with the device's clock in London, UTC, New York and Tokyo.
+- **Not done.** The "Sewage overflows" layer's grey "not discharging" dot has the same blind spot: a tile's "live" with
+  no feed time and no poll time, so an old build still draws it grey (`markOf`). That is the 4 December layer, not this
+  one, and is left as found.
 - **What it is not.** A ring says a spill stopped. It is not a measure of water quality, and no ring does not mean
   clean water: many overflows have no monitor or no live feed.
-- **Not done.** The popup gives the day the spill ended, not the hour. Ethan to decide whether this layer, rather than
-  the overflows, should be the one offered first in the Layers sheet.

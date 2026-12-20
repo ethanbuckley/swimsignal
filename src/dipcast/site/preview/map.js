@@ -188,11 +188,13 @@ async function homeOverflows() {
         now: Array.isArray(j.discharging) ? j.discharging.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) : null }));
     OV_INDEX.catch(() => { OV_INDEX = null; }); }
   const { z, have, live, now, idx } = await OV_INDEX, b = HOME.map.getBounds(), keys = [];
+  // The recent stops, checked against this device's clock (model.js recentStops), for every zoom: zoomed in, a tile's
+  // overflow is a ring only when this list has it, as the tile carries no feed time for a live overflow.
+  const recent = SHOW.recent && ov.stops ? ov.stops(idx) : null;
   // Further out than the tiles' zoom: only the overflows discharging at the build's poll, which the index lists by
   // position, as small red dots with no words of their own. The whole country's spills, without reading a tile.
   // With the recent layer on, the spills that stopped in the last 48 hours as rings under them (model.js recentStops).
   if (HOME.map.getZoom() < OV_ZOOM) { if (call !== ovCall) return; HOME.olayer.clearLayers();
-    const recent = SHOW.recent && ov.stops ? ov.stops(idx) : null;
     // Smaller and fainter with the country in view, where about 1,800 rings (20 Dec 2026) hid the discharging dots.
     const wide = HOME.map.getZoom() < 8;
     for (const p of recent ? recent.stops : []) L.circleMarker([p.lat, p.lon], { radius: wide ? 2 : 3, color: SPILL, weight: wide ? 1 : 1.5, opacity: wide ? 0.55 : 1, fillColor: PAPER, fillOpacity: wide ? 0.55 : 1, pane: 'overflows', interactive: false }).addTo(HOME.olayer);
@@ -206,7 +208,7 @@ async function homeOverflows() {
   const n = { spilling: 0, quiet: 0, unknown: 0, recent: 0 };
   // The recent layer alone draws only what is discharging and what stopped in the last 48 hours; with it on, a stop is
   // a ring whichever layer draws it.
-  const markOf = p => { const m = ov.mark(p); return m === 'quiet' && SHOW.recent && ov.recent && ov.recent(p) ? 'recent' : m; };
+  const markOf = p => { const m = ov.mark(p); return m === 'quiet' && recent && ov.recent && ov.recent(p, recent) ? 'recent' : m; };
   const inView = all.filter(f => f && f.geometry && b.contains([f.geometry.coordinates[1], f.geometry.coordinates[0]])).map(f => ({ f, mark: markOf(f.properties) }))
     .filter(o => SHOW.overflows || o.mark === 'spilling' || o.mark === 'recent');
   // Spilling ones last, so they sit on top of the rest.

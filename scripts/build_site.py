@@ -4761,35 +4761,52 @@ def overflow_spots(upstream: dict[str, list[dict]], results: list[dict]) -> dict
     return {oid: [s["id"] for s in o["spots"]] for oid, o in found.items()}
 
 
-RECENT_H = 48   # the map's "Spills in the last 48 hours": a spill that stopped this long before the build, or less
+RECENT_H = 48        # the map's "Spills in the last 48 hours": a spill that stopped this long before the poll, or less
+RECENT_FEED_H = 6.0  # a stop is drawn only from a feed read this recently (ingest.live.FEED_CURRENT_H), at the poll and on the page
 
 
-def recent_spills(placed: list[dict], at: pd.Timestamp) -> tuple[list[list], int]:
-    """The overflows whose last spill stopped in the RECENT_H hours up to `at`, for the map at any zoom: [lat, lon,
-    minutes before at], lat and lon to three places. Only one read as not discharging now (status 0 on a live feed) is
-    listed: a spill that stopped is never drawn where the feed cannot say it has not started again. The other count is
-    those left out for that reason. A stop after `at`, one before a later start, or a time that cannot be read is no
-    recent stop."""
-    out, unread = [], 0
-    for f in placed:
-        p = f["properties"]
-        end = pd.to_datetime(p.get("latest_event_end"), utc=True, errors="coerce")
-        start = pd.to_datetime(p.get("latest_event_start"), utc=True, errors="coerce")
-        if pd.isna(end) or (not pd.isna(start) and start > end) or not (pd.Timedelta(0) <= at - end <= pd.Timedelta(hours=RECENT_H)):
-            continue
-        if p.get("status") == 0 and p.get("has_live") and p.get("data_state", "live") == "live":
-            lon, lat = f["geometry"]["coordinates"][:2]
-            out.append([round(lat, 3), round(lon, 3), int((at - end).total_seconds() // 60)])
-        elif p.get("status") != 1:
-            unread += 1
-    return sorted(out), unread
+def recent_spills(ov: pd.DataFrame, built: pd.Timestamp) -> dict:
+    """The index's recent stops (preview/map.js, the recent layer), from the overflow table, which has the poll's time
+    (fetched_at) and each feed's last update (feed_updated_at); the map's own file carries neither for a live overflow.
+    {"polled_at", "recent_h", "feed_h", "recent": [[site_id, lat, lon, minutes from the stop to the poll, minutes from
+    the feed's last update to the poll]], "recent_unread"}. Minutes are rounded up, so on the page a stop and a feed
+    look older, never newer, than they are. Fails closed: a stop is listed only where its feed read it as not
+    discharging (status 0, has_live, data_state live) with an update at most RECENT_FEED_H hours before the poll and
+    not after it, the spill ended at most RECENT_H hours before the poll and not after it, and no later start is on
+    record. recent_unread counts the stops in that window left out because their reading is not current. Without one
+    poll time that is valid, not after `built` and at most RECENT_FEED_H hours before it, there is no list at all:
+    {"recent_withheld": why}, and the page says so."""
+    def utc(col):
+        return pd.to_datetime(ov[col], utc=True, errors="coerce") if col in ov else pd.Series(pd.NaT, index=ov.index, dtype="datetime64[ns, UTC]")
+    built = built.tz_convert("UTC")
+    polls = utc("fetched_at").dropna()
+    if polls.empty:
+        return {"recent_withheld": "no poll time"}
+    polled = polls.max()
+    if polled > built:
+        return {"recent_withheld": "poll time after the build"}
+    if built - polled > pd.Timedelta(hours=RECENT_FEED_H):
+        return {"recent_withheld": "poll older than the feed limit"}
+    end, start, fed = utc("latest_event_end"), utc("latest_event_start"), utc("feed_updated_at")
+    window = end.notna() & (end <= polled) & (polled - end <= pd.Timedelta(hours=RECENT_H)) & ~(start.notna() & (start > end))
+    current = (ov["status"].eq(0) & ov.get("has_live", pd.Series(False, index=ov.index)).eq(True)
+               & ov.get("data_state", pd.Series(None, index=ov.index)).eq("live")
+               & fed.notna() & (fed <= polled) & (polled - fed <= pd.Timedelta(hours=RECENT_FEED_H)))
+    lat, lon = pd.to_numeric(ov["lat"], errors="coerce"), pd.to_numeric(ov["lon"], errors="coerce")
+    placed = lat.notna() & lon.notna() & np.isfinite(lat) & np.isfinite(lon)
+    up = lambda d: int(np.ceil(d.total_seconds() / 60))
+    rows = sorted([str(ov.at[k, "site_id"]), round(float(lat[k]), 3), round(float(lon[k]), 3), up(polled - end[k]), up(polled - fed[k])]
+                  for k in ov.index[window & current & placed])
+    unread = int((window & ~current & ov["status"].ne(1) & placed).sum())
+    return {"polled_at": polled.strftime("%Y-%m-%dT%H:%M:%SZ"), "recent_h": RECENT_H, "feed_h": RECENT_FEED_H,
+            "recent": rows, "recent_unread": unread}
 
 
-def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | None = None, built: pd.Timestamp | None = None) -> int:
+def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | None = None, recent: dict | None = None) -> int:
     """data/overflows/: geo's features by tile, and index.json with the zoom, the tiles and the credits. spots:
     overflow_spots, put on each overflow's feature on its tile as "spots" (the whole file, overflows.geojson, is
-    written before and does not carry them). built: the build's time, which the index's recent spills are counted back
-    from (recent_spills); without it the index has none. Returns the number of tiles."""
+    written before and does not carry them). recent: recent_spills, put in the index as it is; without it the index has
+    no recent stops. Returns the number of tiles."""
     out = site / "data" / "overflows"
     shutil.rmtree(out, ignore_errors=True)   # a tile that has lost its overflows goes
     out.mkdir(parents=True)
@@ -4812,12 +4829,8 @@ def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | No
     live = [f for f in placed if f["properties"].get("has_live") and f["properties"].get("data_state", "live") == "live"]
     now = sorted([round(f["geometry"]["coordinates"][1], 3), round(f["geometry"]["coordinates"][0], 3)]
                  for f in live if f["properties"].get("status") == 1)
-    recent = {}
-    if built is not None:   # the spills that stopped in the RECENT_H hours before the build (preview/map.js, the recent layer)
-        listed, unread = recent_spills(placed, built.tz_convert("UTC"))
-        recent = {"at": built.tz_convert("UTC").strftime("%Y-%m-%dT%H:%MZ"), "recent_h": RECENT_H, "recent": listed, "recent_unread": unread}
     (out / "index.json").write_text(json.dumps({"z": OVERFLOW_TILE_Z, "tiles": [f"{x}-{y}" for x, y in sorted(tiles)],
-                                                "live": len(live), "discharging": now, **recent,
+                                                "live": len(live), "discharging": now, **(recent or {}),
                                                 **({"credits": geo["credits"]} if geo.get("credits") else {})}))
     return len(tiles)
 
@@ -7407,7 +7420,12 @@ def build(refresh: bool = True) -> dict:
     # GeoJSON allows extra top-level members, so the credits sit beside the features.
     geo = {**overflows_geojson(limit=20000), "credits": credits}
     (SITE / "data" / "overflows.geojson").write_text(json.dumps(geo, default=str))
-    health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results), generated)   # what the map loads, a few tiles at a time
+    try:   # the recent layer's stops need the poll's and each feed's times, which the map's own file does not carry
+        recent = recent_spills(_overflows(), generated)
+    except Exception as e:  # noqa: BLE001 - the map's layer must not stop the site; the page then says none is shown
+        recent = {"recent_withheld": f"not worked out: {type(e).__name__}"}
+    health["recent_spills"] = len(recent.get("recent", [])) if "recent" in recent else recent["recent_withheld"]
+    health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results), recent)   # what the map loads, a few tiles at a time
     if refresh:   # the run log, before verification.json reads it (forecast_log.service_record)
         from dipcast.forecast_log import log_build
         log_build(health, generated)

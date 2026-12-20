@@ -1,0 +1,78 @@
+{
+ "checkbox": {
+  "checked": false,
+  "label": "Spills in the last 48 hoursOverflows discharging at the last reading, and a ring for each that stopped in the 48 hours before. A ring is not discharging. At any zoom."
+ },
+ "default": {
+  "filled": 0,
+  "ring": 0,
+  "grey": 0,
+  "other": 0,
+  "popups": 0,
+  "zoom": 6.25,
+  "key": null,
+  "keyHidden": true
+ },
+ "tickRecent": "ok",
+ "countryRecent": {
+  "filled": 602,
+  "ring": 0,
+  "grey": 0,
+  "other": 0,
+  "popups": 0,
+  "zoom": 6.25,
+  "key": "At the reading of 05:01 GMT on 20 Dec, 11 h ago, 602 overflows were discharging. Spills that have stopped are not shown: the reading is over 6 hours old, and one may have started again. Zoom in for each one.",
+  "keyHidden": false
+ },
+ "pick": [
+  53.691,
+  -2.242,
+  27,
+  1
+ ],
+ "zoomed": {
+  "found": false
+ },
+ "zoomedMarks": {
+  "filled": 0,
+  "ring": 0,
+  "grey": 0,
+  "other": 0,
+  "popups": 0,
+  "zoom": 13,
+  "key": "At the reading of 05:01 GMT on 20 Dec, 11 h ago, 602 overflows were discharging. Spills that have stopped are not shown: the reading is over 6 hours old, and one may have started again. Zoom in for each one.",
+  "keyHidden": true
+ },
+ "tickBoth": "ok",
+ "zoomedBoth": {
+  "filled": 0,
+  "ring": 0,
+  "grey": 41,
+  "other": 0,
+  "popups": 41,
+  "zoom": 13,
+  "key": "41 monitored overflows in view, 0 discharging, 0 stopped in the last 48 hours.",
+  "keyHidden": false
+ },
+ "untickRecent": "ok",
+ "zoomedOverflowsOnly": {
+  "filled": 0,
+  "ring": 0,
+  "grey": 41,
+  "other": 0,
+  "popups": 41,
+  "zoom": 13,
+  "key": "41 monitored overflows in view, 0 discharging.",
+  "keyHidden": false
+ },
+ "zoomedNone": {
+  "filled": 0,
+  "ring": 0,
+  "grey": 0,
+  "other": 0,
+  "popups": 0,
+  "zoom": 13,
+  "key": null,
+  "keyHidden": true
+ }
+}

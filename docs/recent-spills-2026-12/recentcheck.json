@@ -15,56 +15,57 @@
  },
  "tickRecent": "ok",
  "countryRecent": {
-  "filled": 604,
-  "ring": 1816,
+  "filled": 602,
+  "ring": 1499,
   "grey": 0,
   "other": 0,
   "popups": 0,
   "zoom": 6.25,
-  "key": "At the 15:25 reading, 604 overflows were discharging. 1,816 had stopped in the last 48 hours (rings, not discharging then). 28 more had stopped but have no current reading, so are not shown. Zoom in for each one.",
+  "key": "At the reading of 12:01 GMT on 20 Dec, 602 overflows were discharging. 1,499 had stopped in the last 48 hours, on a reading under 6 hours old (rings, not discharging). 22 more had stopped but have no current reading, so are not shown. Zoom in for each one.",
   "keyHidden": false
  },
  "pick": [
-  53.366,
-  -2.374,
-  138
+  53.691,
+  -2.242,
+  27,
+  1
  ],
  "zoomed": {
   "found": true,
-  "metres": 63,
+  "metres": 28,
   "ring": true,
-  "popup": "Bowdon sewage works overflow | Not discharging. Last spill ended 20 Dec. | United Utilities | ×"
+  "popup": "The Glen storm overflow | Not discharging. Last spill ended 13:02 GMT on 20 Dec. | United Utilities | ×"
  },
  "zoomedMarks": {
   "filled": 0,
-  "ring": 3,
+  "ring": 11,
   "grey": 0,
   "other": 0,
-  "popups": 3,
+  "popups": 11,
   "zoom": 13,
-  "key": "3 overflows in view, 0 discharging, 3 stopped in the last 48 hours.",
+  "key": "11 overflows in view, 0 discharging, 11 stopped in the last 48 hours.",
   "keyHidden": false
  },
  "tickBoth": "ok",
  "zoomedBoth": {
   "filled": 0,
-  "ring": 3,
-  "grey": 21,
+  "ring": 11,
+  "grey": 30,
   "other": 0,
-  "popups": 24,
+  "popups": 41,
   "zoom": 13,
-  "key": "24 monitored overflows in view, 0 discharging, 3 stopped in the last 48 hours.",
+  "key": "41 monitored overflows in view, 0 discharging, 11 stopped in the last 48 hours.",
   "keyHidden": false
  },
  "untickRecent": "ok",
  "zoomedOverflowsOnly": {
   "filled": 0,
   "ring": 0,
-  "grey": 24,
+  "grey": 41,
   "other": 0,
-  "popups": 24,
+  "popups": 41,
   "zoom": 13,
-  "key": "24 monitored overflows in view, 0 discharging.",
+  "key": "41 monitored overflows in view, 0 discharging.",
   "keyHidden": false
  },
  "zoomedNone": {
