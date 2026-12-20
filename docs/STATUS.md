@@ -1,6 +1,6 @@
 # SwimSignal and Galileo: status
 
-Last updated 20 Dec 2026, when the 17-19 Dec research batch was closed. One page, kept current.
+Last updated 20 Dec 2026 (afternoon): #1062 live, ERA5-Land norm checked, UPSTREAM-1 held-out read. One page, kept current.
 Detail lives in the linked records and in [the recovery register](RESEARCH-RECOVERY-2026-10.md); this
 page only points.
 
@@ -45,6 +45,9 @@ Shipped 18-20 Dec (each checked on swimsignal.co.uk after its build):
 - #1060 (20 Dec, 3c6361fc): rain tile says whether the last 7 days were drier, about the same or wetter than the
   same weeks in 2023 to 2025 (25th to 75th percentile), at 79 places in 57 squares that hold all three
   years. Never says "usual".
+- #1062 (20 Dec, f7941b66): the week word no longer drops when the rain was fetched before midnight
+  UTC. Checked on the 02:05 UTC build: 76 places carry it; Wharfe at Cromwheel, Ilkley reads "About the
+  same as this week in 2023 to 2025" (25.6 mm; 12.7 to 45.2 mm).
 
 Console note: the in-app browser logs "An unknown error occurred when fetching the script" on every
 page. That is its own service-worker limit: headless Chrome registers `sw.js` on the live site
@@ -68,9 +71,8 @@ Open draft PRs, rebased on main 20 Dec; none merged in this batch:
 - #1053 six-next audit and its December checkpoint in the register.
 - #1054 flagship storm replay (river strip, rain slider, layers with sources, phone sheet).
 - #1055 restored offline checks: sample time, Wharfe timing probe, interval calibration.
-- #1056 ERA5-Land point importer and tests; no download. Its failing check was two tests importing
-  different `scripts/*/fetch.py` files under one name; fixed 20 Dec.
-- #1057 UPSTREAM-1 development read and frozen candidate.
+- #1056 ERA5-Land point importer, the 1991-2020 norm check and its result (research only; see section 4).
+- #1057 UPSTREAM-1 development read, frozen candidate and the held-out result (failed; see section 5).
 
 ## 3. Validated (passed a frozen test on data that played no part in choosing it)
 
@@ -86,7 +88,9 @@ Open draft PRs, rebased on main 20 Dec; none merged in this batch:
 | P2 frozen, later 5 gauges 2022-25 | MAE 15.29; extremes 25.54 | Base 20.40; 33.16 | Better at 4 of 5 (Frome worse) |
 | "Could reach" U2 upper figure | Reaches 82.0% of extremes (179), 94.5% (later 5) | Point 45.8% | Meets bar; crossed on ~9% of days vs nominal 5% |
 | P1 single bias shift | Typical high MAE 13.60; extremes 44.83 | 13.79; 42.76 | Fails on extremes |
-| UPSTREAM-1, 1.5 h delay | 2 of 12 pairs pass (Wharfe 3.5 h notice, 91% hits, 29% false; Coquet 3.75 h) | Bars in protocol | Candidate frozen; held-out 2020-24 untouched |
+| UPSTREAM-1, 1.5 h delay, held-out Oct 2020 to Sep 2024 (read once 20 Dec) | Wharfe 3.5 h notice, 91% hits, false alarms 0.37; Coquet 4.12 h, 85%, 0.41 | False alarms 0.33 or less | Fails, both pairs on false alarms only; closed |
+| ERA5-Land 1991-2020 weekly norm vs EA gauges (N2), 2021-25 | Agreement 0.736 (0.727 to 0.744), 68 gauges, 19,641 weeks; wetter/drier right 0.735/0.766 | 0.70, each year 0.60 | Passes |
+| Live estimate vs ERA5-Land (N1), 25 Nov to 12 Dec 2026 | Live 1.35x ERA5-Land pooled; same class 0.735 | Ratio 0.90-1.10, class 0.80 | Fails; no "usual" wording |
 | S1 weather spread vs Wharfe twin error (1 GB cap, 12 days) | 48 h error ratio 3.03 | 1 (no link) | Not met: interval 0.89-7.09 |
 | Three-member rain ensemble range | Holds gauge rain 67-69% of days | Bar 40-60% | Fails; no range shown |
 | Weekly rain word from model archive | Agrees with EA gauges 0.731 (63 places, 9,683 weeks) | Chance | Supports a dated word only |
@@ -103,6 +107,8 @@ lake satellite 2027, algae weather, ML-combined v2-live (2027).
 - ML-combined v3: fails day order (C3); archived.
 - Coast plume C4: AUC +0.003, interval over zero.
 - River rises C3: not shown better than base rate.
+- UPSTREAM-1 (upstream gauge's rise as a flag): held-out false alarms 0.37 and 0.41 against a 0.33 bar,
+  though notice (3.5 to 4.1 h) and hits (85 to 91%) held up. Record `docs/UPSTREAM-1-TEST-2026-12.md` (#1057).
 - River level ahead day 4: fails on bands.
 - P1 single bias shift: helped typical high days, worsened extremes.
 - Three-member rain ensemble range: too wide (see table).
@@ -118,11 +124,12 @@ lake satellite 2027, algae weather, ML-combined v2-live (2027).
 
 ## 7. Blocked, and on whom
 
-- CDS account and ERA5-Land licence (Ethan): needed for a 1991-2020 rain norm. Steps in #1056.
 - `engine-arm-replay/v1` outputs: in a claude.ai Project's files, not reachable from here. The two
   offline weather checks on them wait until Ethan copies them in.
 - S1 with about 60 days needs about 5 GB of downloads (Ethan: home broadband, not the phone hotspot).
-- UPSTREAM-1 held-out test: Ethan to choose the rise window (3 h as frozen, or the site's 6 h).
+- ERA5-Land "usual" wording: the norm itself checks out against gauges, but the live figure does not
+  match it (N1). Options for Ethan: a line about ERA5-Land's own week (about 6 days behind), or wait for a
+  winter of live weeks and re-read N1 as a new check.
 - Fresher gauge readings via the push Worker cache: `npx wrangler deploy` by Ethan.
 - `gauge_levels.json` between builds: apply `actions/patches/site-yml-gauge-levels-state.patch`
   (this token cannot edit workflows). Until then each build refetches the week.
