@@ -1,0 +1,43 @@
+{
+ "pages": 496,
+ "pairs_old": 41389,
+ "pairs_new": 20602,
+ "new_not_subset_of_old": 0,
+ "retained": 20602,
+ "excluded": 20787,
+ "retained_walk_enters_stem": 20534,
+ "retained_walk_only_own_arm": 68,
+ "retained_walk_neither": 0,
+ "excluded_walk_enters_stem": 0,
+ "excluded_walk_enters_own_link": 0,
+ "excluded_all_were_at_mouth_km": true,
+ "retained_split_before_entry": 1532,
+ "retained_within_1km_of_60km_limit": 70,
+ "excluded_near_stem_line_250m": 103,
+ "excluded_near_mouth_500m": 161,
+ "excluded_rw_names_river": 52,
+ "excluded_rw_names_river_not_into": 29,
+ "retained_rw_names_into_not_river": 324,
+ "excluded_same_name_off_river": 5,
+ "retained_same_name_off_river": 0,
+ "excluded_spilled_48h": 2452,
+ "retained_spilled_48h": 2689,
+ "pages_mouth_has_2plus_ways_out": 3,
+ "by_end_kind": {
+  "meets": {
+   "pages": 295,
+   "old": 28168,
+   "new": 8888
+  },
+  "runs": {
+   "pages": 112,
+   "old": 6582,
+   "new": 5419
+  },
+  "sea": {
+   "pages": 89,
+   "old": 6639,
+   "new": 6295
+  }
+ }
+}

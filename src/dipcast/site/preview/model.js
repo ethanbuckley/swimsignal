@@ -545,11 +545,100 @@ function statusSaid(c, nowMs) {
   if (c.status === -2 && c.data_state === 'offline') return 'not in the company’s live feed';
   return ({ 1: 'discharging now', 0: 'not discharging', '-1': 'monitor offline', '-2': 'no live feed', '-3': 'company feed down' })[c.status] ?? 'status not given';
 }
+// An overflow's status in one line for the map's popup: Upstream's words, with its last spill as Upstream says it
+// ("Last spill ended 18 Dec") when it is not discharging. Without it, an overflow that spilled yesterday on water with no
+// river page and no place below read only "Not discharging." (docs/RIVER-MOUTH-AUDIT-2026-12.md, 20 Dec 2026).
+function statusLine(c, nowMs) {
+  // No end beside a spill the feed still gives as running ("discharging when the feed last answered").
+  const ended = c.status !== 1 && !runningAtLastAnswer(c) ? endSaid(c.latest_event_end, nowMs) : '';
+  return `${capFirst(statusSaid(c, nowMs))}${ended ? `. Last spill ended ${ended}` : ''}.`;
+}
+// When a spill ended, in UK time with its zone ("15:20 GMT on 18 Dec"), from the feed's own time. The minute only
+// where the feed gives a full time with its offset. A date alone, or a time with no offset (whose zone is not known),
+// gives the source's date only; anything else, nothing, as is an end later than nowMs (or a date after nowMs's UK date).
+// The year where it is not nowMs's.
+const UK = 'Europe/London';
+const FULL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/, DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+const ukDate = (ms, nowMs) => { const y = d => new Intl.DateTimeFormat('en-GB', { timeZone: UK, year: 'numeric' }).format(new Date(d));
+  return new Intl.DateTimeFormat('en-GB', { timeZone: UK, day: 'numeric', month: 'short', ...(y(ms) === y(nowMs) ? {} : { year: 'numeric' }) }).format(new Date(ms)); };
+const ukDay = ms => new Intl.DateTimeFormat('en-CA', { timeZone: UK, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+const ukTime = ms => new Intl.DateTimeFormat('en-GB', { timeZone: UK, hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(new Date(ms));
+function endSaid(v, nowMs) {
+  const t = String(v ?? '').trim();
+  if (FULL_TIME.test(t) && Number.isFinite(Date.parse(t))) return Date.parse(t) <= nowMs ? `${ukTime(Date.parse(t))} on ${ukDate(Date.parse(t), nowMs)}` : '';
+  const d = t.slice(0, 10);
+  if ((t.length === 10 || t[10] === 'T') && DATE_ONLY.test(d) && Number.isFinite(Date.parse(d + 'T12:00:00Z'))) return d <= ukDay(nowMs) ? ukDate(Date.parse(d + 'T12:00:00Z'), nowMs) : '';
+  return '';
+}
 // How it is drawn: 'spilling', 'quiet' (a current "not discharging") or 'unknown' (everything else: never drawn as dry).
 function markOf(c, nowMs) {
   if (c.status === 1 || runningAtLastAnswer(c)) return 'spilling';
   const t = Date.parse(c.feed_updated_at);
   return c.status === 0 && (!c.data_state || c.data_state === 'live') && !(Number.isFinite(t) && nowMs - t > FEED_CURRENT_MS) ? 'quiet' : 'unknown';
+}
+// The map's own marks and words, which fail closed (map.js, homeOverflows; the build puts each overflow's feed time on
+// its tile, build_site.write_overflow_tiles). markOf and statusSaid read a missing feed time as current, because the
+// place pages' lists they serve may not carry one; the map does not. An overflow is a current "not discharging" there
+// only while its feed's last update is a full time with its zone, not after nowMs and at most six hours before it.
+// Otherwise it is drawn as not known, and the words say why. A discharge stays red, with the time of its reading.
+function feedNow(c, nowMs) {
+  const v = c && c.feed_updated_at, t = typeof v === 'string' && FULL_TIME.test(v) ? Date.parse(v) : NaN;
+  return Number.isFinite(t) && t <= nowMs && nowMs - t <= FEED_CURRENT_MS;
+}
+const mapMark = (c, nowMs) => { const m = markOf(c, nowMs); return m === 'quiet' && !feedNow(c, nowMs) ? 'unknown' : m; };
+function mapLine(c, nowMs) {
+  const m = markOf(c, nowMs), live = (c.status === 0 || c.status === 1) && (!c.data_state || c.data_state === 'live');
+  if (!live || feedNow(c, nowMs)) return statusLine(c, nowMs);
+  const v = c.feed_updated_at, t = typeof v === 'string' && FULL_TIME.test(v) ? Date.parse(v) : NaN;
+  const when = !Number.isFinite(t) ? null : t > nowMs ? 'future' : `${ukTime(t)} on ${ukDate(t, nowMs)}`;
+  if (m === 'spilling') return when && when !== 'future' ? `Discharging at the reading of ${when}, over six hours ago, so it may have stopped.`
+    : `Discharging at the last reading, which has no time that can be checked against this device's clock.`;
+  const ended = endSaid(c.latest_event_end, nowMs), last = ended ? ` Last spill ended ${ended}.` : '';
+  if (!when) return `No current reading: the feed gives no update time that can be checked.${last}`;
+  if (when === 'future') return `No current reading: the feed's update time is later than this device's clock.${last}`;
+  return `Not discharging at ${when}, over six hours ago, so not current.${last}`;
+}
+// The map's "Spills in the last 48 hours" (map.js, homeOverflows), from the tiles' index alone, at every zoom
+// (build_site.recent_spills: polled_at, and per stop [site_id, lat, lon, minutes from the stop to the poll, minutes from
+// its feed's last update to the poll]). Fails closed. There are no stops where the poll time is missing, cannot be
+// read or is after nowMs, or where the poll is more than feed_h hours before nowMs (then `old` says so). A stop is
+// kept only while its feed's last update is at most feed_h hours before nowMs and not after it, and its spill ended at
+// most RECENT_H hours before nowMs and not after it. A row that cannot be read is dropped. null: the index has no list.
+const RECENT_H = 48, RECENT_FEED_H = 6;
+function recentStops(idx, nowMs) {
+  if (!idx || typeof idx !== 'object') return null;
+  if (!Array.isArray(idx.recent)) return idx.recent_withheld ? { withheld: String(idx.recent_withheld), stops: [], ids: new Set() } : null;
+  const at = Date.parse(idx.polled_at), h = Number.isFinite(idx.recent_h) ? idx.recent_h : RECENT_H, fh = Number.isFinite(idx.feed_h) ? idx.feed_h : RECENT_FEED_H;
+  const none = why => ({ at: Number.isFinite(at) ? at : null, h, fh, stops: [], ids: new Set(), unread: null, [why]: true });
+  if (typeof idx.polled_at !== 'string' || !FULL_TIME.test(idx.polled_at) || !Number.isFinite(at)) return none('invalid');
+  if (at > nowMs) return none('future');
+  if (nowMs - at > fh * 3600e3) return none('old');
+  const ok = r => Array.isArray(r) && r.length >= 5 && typeof r[0] === 'string' && r[0] && [1, 2, 3, 4].every(i => typeof r[i] === 'number' && Number.isFinite(r[i])) && r[3] >= 0 && r[4] >= 0;
+  const stops = idx.recent.filter(ok).map(r => ({ id: r[0], lat: r[1], lon: r[2], end: at - r[3] * 60e3, fed: at - r[4] * 60e3 }))
+    .filter(x => x.fed <= nowMs && nowMs - x.fed <= fh * 3600e3 && x.end <= nowMs && nowMs - x.end <= h * 3600e3);
+  return { at, h, fh, stops, ids: new Set(stops.map(x => x.id)), unread: Number.isFinite(idx.recent_unread) ? idx.recent_unread : null };
+}
+// Zoomed in: an overflow is drawn as a recent stop only when the index, checked as above, lists it. Its tile has no
+// feed time for a live overflow, so the tile alone could never show its reading is still current.
+const recentStop = (c, stops) => !!(c && stops && stops.ids && c.status === 0 && stops.ids.has(String(c.site_id)));
+// The words under the map for the layer, zoomed out. r: recentStops; now: the discharging count at the reading.
+// The reading's time, as the layer's words lead with it: its age too once over STALE_MS, or once the reading is too old
+// for stops (r.old). r: recentStops.
+function readingSaid(r, nowMs) {
+  const at = r && Number.isFinite(r.at) ? r.at : null;
+  return at !== null ? `At the reading of ${ukTime(at)} on ${ukDate(at, nowMs)}${r.old || nowMs - at > STALE_MS ? `, ${agoWords(at, nowMs)} ago` : ''}` : 'At the last reading';
+}
+// Zoomed in, the count's words for the stops: how many are drawn, or that none can be (r: recentStops).
+const recentInView = (r, n) => r && !r.withheld && !r.invalid && !r.future && !r.old
+  ? `, ${num(n || 0)} stopped in the last ${r.h} hours` : '; spills that have stopped are not shown, with no current reading';
+function recentSaid(r, now, nowMs) {
+  const dis = `${readingSaid(r, nowMs)}, ${now ? num(now) : 'no'} overflow${now === 1 ? ' was' : 's were'} discharging.`;
+  if (!r) return `${dis} Spills that have stopped are not in this data, so none is shown.`;
+  if (r.withheld || r.invalid) return `${dis} Spills that have stopped are not shown: this data has no reading time that can be checked.`;
+  if (r.future) return `${dis} Spills that have stopped are not shown: the reading's time is later than this device's clock.`;
+  if (r.old) return `${dis} Spills that have stopped are not shown: the reading is over ${r.fh} hours old, and one may have started again.`;
+  const n = r.stops.length;
+  return `${dis} ${n ? num(n) : 'None'} had stopped in the last ${r.h} hours, on a reading under ${r.fh} hours old (rings, not discharging).${r.unread ? ` ${num(r.unread)} more had stopped but have no current reading, so are not shown.` : ''}`;
 }
 const hoursSaid = h => h < 36 ? `about ${Math.max(1, Math.round(h))} hour${Math.round(h) <= 1 ? '' : 's'}` : `about ${Math.round(h / 24)} days`;
 const alongKm = c => (Number(c.distance_km) || 0) + (Number(c.lake_distance_km) || 0);
@@ -1097,12 +1186,13 @@ function briefSince(prev, cur, nowMs) {
 }
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
-  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
+  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,
-  briefing, briefNote, briefNoteOK, readBriefNotes, briefAnchor, keepBriefNotes, briefSince };
+  briefing, briefNote, briefNoteOK, readBriefNotes, briefAnchor, keepBriefNotes, briefSince,
+  recentStop, recentStops, recentSaid, RECENT_H, RECENT_FEED_H, feedNow, mapMark, mapLine, readingSaid, recentInView };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;
 })();
