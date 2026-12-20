@@ -390,7 +390,7 @@ function renderFlip() {
   el.innerHTML = `<div class="sec-head" style="margin-top:36px;border-top-color:var(--line)"><h3 style="margin:0">Every pass since the weekly checks began</h3><span class="aside">${fmt(win.from)} to ${fmt(F[F.length - 1].datetime)} · ${plural(F.length, 'date')}</span></div>
     <div class="flip"><div><div id="flip-frame"></div>
       <div class="ctl"><button type="button" id="flip-play">Play</button><input type="range" id="flip-range" min="0" max="${F.length - 1}" value="${i}" aria-label="Pass date"></div></div>
-      <div><p class="note" style="margin-top:0">Sentinel-2 passed over ${esc(LAKES[S.lake].water_body)} on ${plural(F.length, 'date')} in the fortnight. A picture is kept only when at least 80% of the reading's open water was clear; every other pass is shown blank, with how much of that water the satellite could see. Nothing is filled in between.</p>
+      <div><p class="note" style="margin-top:0">The weekly checks read a Sentinel-2 pass over ${esc(LAKES[S.lake].water_body)} on ${plural(F.length, 'date')} from ${fmt(F[0].datetime)} to ${fmt(F[F.length - 1].datetime)}. A picture is kept only when at least 80% of the reading's open water was clear; every other pass is shown blank, with how much of that water the satellite could see. Nothing is filled in between.</p>
         <div class="strip" id="flip-strip">${F.map((f, k) => `<button type="button" data-k="${k}" aria-label="${fmt(f.datetime)}">${f.pic ? `<img src="${DATA + f.pic.image_url}" alt="">` : ''}<span>${f.scene_date.slice(8)}</span></button>`).join('')}</div></div></div>`;
   const show = k => {
     i = k; const f = F[k], clear = f.clear_core / f.n_core;

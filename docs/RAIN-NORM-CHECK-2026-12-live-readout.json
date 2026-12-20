@@ -1,0 +1,17 @@
+{
+ "squares": 45,
+ "square_weeks": 900,
+ "ratio_live_to_archive": 0.977,
+ "corr": 0.942,
+ "median_abs_diff_mm": 3.5,
+ "class_pairs": 900,
+ "class_agreement": 0.836,
+ "live_drier_archive_not": 59,
+ "live_wetter_archive_not": 15,
+ "window": "7-day totals ending each UTC midnight, 2026-11-25 to 2026-12-14",
+ "bars": {
+  "ratio_0.90_to_1.10": true,
+  "class_agreement_ge_0.80": true
+ },
+ "passes": true
+}

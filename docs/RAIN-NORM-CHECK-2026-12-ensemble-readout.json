@@ -1,0 +1,189 @@
+{
+ "check": "ensemble range, docs/RAIN-NORM-CHECK-2026-12.md",
+ "days": [
+  "2026-10-19",
+  "2026-12-15"
+ ],
+ "tip_mm": 0.2,
+ "cover": 0.9,
+ "bars": {
+  "inside_low": 0.4,
+  "inside_high": 0.6,
+  "ci_low": 0.3,
+  "ci_high": 0.7,
+  "wet_inside": 0.35,
+  "rho": 0.2
+ },
+ "deciding": "model",
+ "gauges_used": 40,
+ "results": {
+  "model": {
+   "by_lead": {
+    "1": {
+     "gauge_days": 2106,
+     "gauges": 39,
+     "inside": 0.691,
+     "ci95": [
+      0.673,
+      0.707
+     ],
+     "gauge_below_range": 0.129,
+     "gauge_above_range": 0.18,
+     "wet_days": 884,
+     "wet_inside": 0.459,
+     "rho_width_error": 0.84,
+     "median_width_mm": 1.3,
+     "mean_members_mm": 4.05,
+     "mean_gauge_mm": 4.32
+    },
+    "2": {
+     "gauge_days": 2067,
+     "gauges": 39,
+     "inside": 0.68,
+     "ci95": [
+      0.657,
+      0.702
+     ],
+     "gauge_below_range": 0.135,
+     "gauge_above_range": 0.185,
+     "wet_days": 868,
+     "wet_inside": 0.479,
+     "rho_width_error": 0.812,
+     "median_width_mm": 2.0,
+     "mean_members_mm": 4.55,
+     "mean_gauge_mm": 4.37
+    },
+    "3": {
+     "gauge_days": 2028,
+     "gauges": 39,
+     "inside": 0.667,
+     "ci95": [
+      0.647,
+      0.688
+     ],
+     "gauge_below_range": 0.131,
+     "gauge_above_range": 0.202,
+     "wet_days": 836,
+     "wet_inside": 0.467,
+     "rho_width_error": 0.78,
+     "median_width_mm": 2.6,
+     "mean_members_mm": 4.29,
+     "mean_gauge_mm": 4.3
+    },
+    "4": {
+     "gauge_days": 1608,
+     "gauges": 39,
+     "inside": 0.678,
+     "ci95": [
+      0.659,
+      0.697
+     ],
+     "gauge_below_range": 0.121,
+     "gauge_above_range": 0.201,
+     "wet_days": 629,
+     "wet_inside": 0.488,
+     "rho_width_error": 0.805,
+     "median_width_mm": 3.0,
+     "mean_members_mm": 3.75,
+     "mean_gauge_mm": 4.02
+    }
+   },
+   "rows": 7809,
+   "verdict": {
+    "pass": false,
+    "failed": [
+     "lead 1: inside 0.691",
+     "lead 1: interval [0.673, 0.707]",
+     "lead 2: inside 0.68",
+     "lead 2: interval [0.657, 0.702]",
+     "lead 3: inside 0.667",
+     "lead 4: inside 0.678"
+    ]
+   }
+  },
+  "uk": {
+   "by_lead": {
+    "1": {
+     "gauge_days": 2106,
+     "gauges": 39,
+     "inside": 0.694,
+     "ci95": [
+      0.676,
+      0.711
+     ],
+     "gauge_below_range": 0.128,
+     "gauge_above_range": 0.179,
+     "wet_days": 892,
+     "wet_inside": 0.459,
+     "rho_width_error": 0.843,
+     "median_width_mm": 1.3,
+     "mean_members_mm": 4.05,
+     "mean_gauge_mm": 4.32
+    },
+    "2": {
+     "gauge_days": 2067,
+     "gauges": 39,
+     "inside": 0.683,
+     "ci95": [
+      0.659,
+      0.704
+     ],
+     "gauge_below_range": 0.135,
+     "gauge_above_range": 0.182,
+     "wet_days": 876,
+     "wet_inside": 0.495,
+     "rho_width_error": 0.811,
+     "median_width_mm": 2.0,
+     "mean_members_mm": 4.55,
+     "mean_gauge_mm": 4.37
+    },
+    "3": {
+     "gauge_days": 2028,
+     "gauges": 39,
+     "inside": 0.665,
+     "ci95": [
+      0.644,
+      0.686
+     ],
+     "gauge_below_range": 0.135,
+     "gauge_above_range": 0.2,
+     "wet_days": 844,
+     "wet_inside": 0.473,
+     "rho_width_error": 0.78,
+     "median_width_mm": 2.6,
+     "mean_members_mm": 4.29,
+     "mean_gauge_mm": 4.3
+    },
+    "4": {
+     "gauge_days": 1608,
+     "gauges": 39,
+     "inside": 0.677,
+     "ci95": [
+      0.658,
+      0.696
+     ],
+     "gauge_below_range": 0.124,
+     "gauge_above_range": 0.199,
+     "wet_days": 634,
+     "wet_inside": 0.491,
+     "rho_width_error": 0.806,
+     "median_width_mm": 3.0,
+     "mean_members_mm": 3.75,
+     "mean_gauge_mm": 3.98
+    }
+   },
+   "rows": 7809,
+   "verdict": {
+    "pass": false,
+    "failed": [
+     "lead 1: inside 0.694",
+     "lead 1: interval [0.676, 0.711]",
+     "lead 2: inside 0.683",
+     "lead 2: interval [0.659, 0.704]",
+     "lead 3: inside 0.665",
+     "lead 4: inside 0.677"
+    ]
+   }
+  }
+ }
+}
