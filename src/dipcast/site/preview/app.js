@@ -573,10 +573,13 @@ function nxMountMap() {
   const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, P.statusLine(p, now()), companyName(p.company)],
     links: p => P.overflowLinks(p, DATA.spots, s => link({ id: s.id, day })),
     recent: (p, stops) => P.recentStop(p, stops), stops: idx => P.recentStops(idx, now()),
-    shown: (n, all) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown + (n.recent || 0) : 0;
+    markNow: p => P.mapMark(p, now()), saidNow: p => [overflowNames(p).plain, P.mapLine(p, now()), companyName(p.company)],
+    shown: (n, all, r) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown + (n.recent || 0) : 0;
       el.hidden = !total && !all;
-      const stops = n && NX_LAYERS.recent ? `, ${n.recent} stopped in the last ${P.RECENT_H} hours` : '';
-      if (total) el.querySelector('.ov-n').textContent = `${total} ${NX_LAYERS.overflows ? 'monitored ' : ''}overflow${total === 1 ? '' : 's'} in view, ${n.spilling} discharging${stops}.`;
+      const stops = n && NX_LAYERS.recent ? P.recentInView(r, n.recent) : '';
+      // Zoomed in with the recent layer on, the reading's time leads, as it does zoomed out (model.js readingSaid).
+      const lead = n && NX_LAYERS.recent ? `${P.readingSaid(r, now())}: ` : '';
+      if (total) el.querySelector('.ov-n').textContent = `${lead}${total} ${NX_LAYERS.overflows ? 'monitored ' : ''}overflow${total === 1 ? '' : 's'} in view, ${n.spilling} discharging${stops}.`;
       else if (all && all.recent !== undefined) el.querySelector('.ov-n').textContent = `${P.recentSaid(all.recent, all.now, now())} Zoom in for each one.`;
       else if (all) el.querySelector('.ov-n').textContent = `${all.now ? P.num(all.now) : 'No'} overflow${all.now === 1 ? '' : 's'} discharging${Number.isFinite(all.live) ? `, of ${P.num(all.live)} with a live reading` : ''}. Zoom in for each one.`; } };
   const points = () => P.mapPoints(DATA.spots, day).filter(p => !NX_HIDE.has(p.cls) || p.id === mapPick);
@@ -981,6 +984,7 @@ function mountHomeMap() {
   const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, P.statusLine(p, now()), companyName(p.company)],
     // An overflow with a record page: the places it is counted at and the record (model.js, overflowLinks).
     links: p => P.overflowLinks(p, DATA.spots, s => link({ id: s.id, day })),
+    markNow: p => P.mapMark(p, now()), saidNow: p => [overflowNames(p).plain, P.mapLine(p, now()), companyName(p.company)],
     // Zoomed in (n): the overflows in view, by their marks. Further out (all): the country's count at the build's poll.
     shown: (n, all) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown : 0;
       el.hidden = !total && !all; el.classList.toggle('far', !total);

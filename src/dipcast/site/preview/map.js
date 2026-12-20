@@ -208,18 +208,20 @@ async function homeOverflows() {
   const n = { spilling: 0, quiet: 0, unknown: 0, recent: 0 };
   // The recent layer alone draws only what is discharging and what stopped in the last 48 hours; with it on, a stop is
   // a ring whichever layer draws it.
-  const markOf = p => { const m = ov.mark(p); return m === 'quiet' && recent && ov.recent && ov.recent(p, recent) ? 'recent' : m; };
+  // A ring where the checked index names a stop (model.js recentStop, which needs status 0); otherwise the map's own
+  // mark where the page gives one (model.js mapMark: fails closed on the tile's feed time).
+  const markOf = p => recent && ov.recent && ov.recent(p, recent) ? 'recent' : (ov.markNow || ov.mark)(p);
   const inView = all.filter(f => f && f.geometry && b.contains([f.geometry.coordinates[1], f.geometry.coordinates[0]])).map(f => ({ f, mark: markOf(f.properties) }))
     .filter(o => SHOW.overflows || o.mark === 'spilling' || o.mark === 'recent');
   // Spilling ones last, so they sit on top of the rest.
   for (const { f, mark } of inView.sort((a, c) => (a.mark === 'spilling') - (c.mark === 'spilling'))) { n[mark] = (n[mark] || 0) + 1;
-    const box = document.createElement('div'), t = ov.said(f.properties); box.className = 'pv-pop';
+    const box = document.createElement('div'), t = (ov.saidNow || ov.said)(f.properties); box.className = 'pv-pop';
     // The name, its status, and last its company, in the muted ink; then any lines with links (ov.links).
     t.forEach((line, i) => { const e = document.createElement(i ? 'span' : 'b'); e.textContent = line; if (i && i === t.length - 1) e.className = 'co'; box.appendChild(e); });
     for (const line of ov.links ? ov.links(f.properties) : []) box.appendChild(popLinks(line));
     // A tap on an overflow opens its own words and is not also read as a tap on the water under it.
     L.circleMarker([f.geometry.coordinates[1], f.geometry.coordinates[0]], { ...(MARK[mark] || MARK.unknown), pane: 'overflows', bubblingMouseEvents: false }).bindPopup(box).addTo(HOME.olayer); }
-  ov.shown(n);
+  ov.shown(n, null, recent);
 }
 // A line of an overflow's words that carries links: its pieces are text, or { text, href } for a link. Built as
 // nodes, so a name from a feed is never read as markup.

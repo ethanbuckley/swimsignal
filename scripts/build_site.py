@@ -4804,23 +4804,39 @@ def recent_spills(ov: pd.DataFrame, built: pd.Timestamp) -> dict:
             "recent": rows, "recent_unread": unread}
 
 
-def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | None = None, recent: dict | None = None) -> int:
+def feed_times(ov: pd.DataFrame, built: pd.Timestamp) -> dict[str, str]:
+    """Each overflow's feed's last update, for its feature on its map tile (preview/model.js mapMark, mapLine): the
+    map draws an overflow as a current "not discharging" only while this is at most six hours before the device's
+    clock. overflows.geojson carries it on stale overflows alone, to keep that file small. As "YYYY-MM-DDTHH:MMZ",
+    rounded down to the minute, so it never looks newer than it is. A time that cannot be read, or one after the build,
+    is left out, and the map then says there is no current reading."""
+    if "feed_updated_at" not in ov or "site_id" not in ov:
+        return {}
+    fed = pd.to_datetime(ov["feed_updated_at"], utc=True, errors="coerce")
+    ok = fed.notna() & (fed <= built.tz_convert("UTC"))
+    return {str(ov.at[k, "site_id"]): fed[k].floor("min").strftime("%Y-%m-%dT%H:%MZ") for k in ov.index[ok]}
+
+
+def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | None = None, recent: dict | None = None,
+                         fed: dict[str, str] | None = None) -> int:
     """data/overflows/: geo's features by tile, and index.json with the zoom, the tiles and the credits. spots:
     overflow_spots, put on each overflow's feature on its tile as "spots" (the whole file, overflows.geojson, is
     written before and does not carry them). recent: recent_spills, put in the index as it is; without it the index has
-    no recent stops. Returns the number of tiles."""
+    no recent stops. fed: feed_times, put on each feature on its tile as "feed_updated_at" where it has none; without
+    it the map draws no overflow as a current "not discharging". Returns the number of tiles."""
     out = site / "data" / "overflows"
     shutil.rmtree(out, ignore_errors=True)   # a tile that has lost its overflows goes
     out.mkdir(parents=True)
     tiles: dict[tuple[int, int], list] = {}
-    spots = spots or {}
+    spots, fed = spots or {}, fed or {}
     for f in geo["features"]:
         lon, lat = f["geometry"]["coordinates"][:2]
         if not (math.isfinite(lon) and math.isfinite(lat)):   # nowhere on the map
             continue
-        at = spots.get(str(f["properties"].get("site_id") or ""))
-        if at:   # a copy, so the feature the whole file was written from is left as it was
-            f = {**f, "properties": {**f["properties"], "spots": at}}
+        sid = str(f["properties"].get("site_id") or "")
+        at, t = spots.get(sid), (None if f["properties"].get("feed_updated_at") else fed.get(sid))
+        if at or t:   # a copy, so the feature the whole file was written from is left as it was
+            f = {**f, "properties": {**f["properties"], **({"spots": at} if at else {}), **({"feed_updated_at": t} if t else {})}}
         tiles.setdefault(overflow_tile(lon, lat), []).append(f)
     for (x, y), feats in tiles.items():
         (out / f"{x}-{y}.json").write_text(json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":"), default=str))
@@ -7459,12 +7475,16 @@ def build(refresh: bool = True) -> dict:
     # GeoJSON allows extra top-level members, so the credits sit beside the features.
     geo = {**overflows_geojson(limit=20000), "credits": credits}
     (SITE / "data" / "overflows.geojson").write_text(json.dumps(geo, default=str))
-    try:   # the recent layer's stops need the poll's and each feed's times, which the map's own file does not carry
-        recent = recent_spills(_overflows(), generated)
+    fed: dict[str, str] = {}
+    try:   # the recent layer's stops and the tiles' feed times need the poll's and each feed's times (the table's)
+        table = _overflows()
+        recent = recent_spills(table, generated)
+        fed = feed_times(table, generated)
     except Exception as e:  # noqa: BLE001 - the map's layer must not stop the site; the page then says none is shown
         recent = {"recent_withheld": f"not worked out: {type(e).__name__}"}
     health["recent_spills"] = len(recent.get("recent", [])) if "recent" in recent else recent["recent_withheld"]
-    health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results), recent)   # what the map loads, a few tiles at a time
+    health["overflow_feed_times"] = len(fed)
+    health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results), recent, fed)   # what the map loads, a few tiles at a time
     if refresh:   # the run log, before verification.json reads it (forecast_log.service_record)
         from dipcast.forecast_log import log_build
         log_build(health, generated)

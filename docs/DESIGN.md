@@ -9518,8 +9518,35 @@ is marked **new**, **already decided** (with where) or **reversing**.
   - no script error.
 
   The JS tests pass with the device's clock in London, UTC, New York and Tokyo.
-- **Not done.** The "Sewage overflows" layer's grey "not discharging" dot has the same blind spot: a tile's "live" with
-  no feed time and no poll time, so an old build still draws it grey (`markOf`). That is the 4 December layer, not this
-  one, and is left as found.
+- **The map's own marks and words fail closed too** (**new**; found in the cross-PR review, 20 December). On the map,
+  `markOf` and `statusSaid` read a tile with no feed time as a current "not discharging", and a live overflow's tile
+  had none, so the "Sewage overflows" layer's grey dots and the popup ("Not discharging. Last spill ended ...") could
+  come from an old build. The tiles now carry each feed's last update (`build_site.feed_times`, from the same table as
+  the recent stops, rounded down to the minute; a time that cannot be read, or one after the build, is left out). The
+  map draws an overflow as a current "not discharging" only while that time is a full time with its zone, not after
+  the device's clock and at most 6 hours before it (`model.js` `feedNow`, `mapMark`); otherwise it is drawn as not
+  known, and the popup says why: "No current reading: the feed gives no update time that can be checked." A discharge
+  stays red, and without a current time says when it was read: "Discharging at the reading of 01:00 GMT on 20 Dec,
+  over six hours ago, so it may have stopped." Zoomed in with this layer on, the count under the map leads with the
+  reading's time, as it does zoomed out. On the 12:01 poll of 20 December no overflow in the table changes mark
+  (13,278 not discharging before and after); the tiles grow from 6.5 MB to 7.0 MB in all, the largest from 159 kB to
+  173 kB, and a view loads a few. Checked in a browser on the live site with this branch's scripts and tiles built
+  from the 12:01 poll's table, the page's clock fixed (`docs/recent-spills-2026-12/failclosed.cjs`, results beside it),
+  zoomed in on Manchester with both layers on:
+  - at 12:31: 149 grey "not discharging", 2 rings, 1 not known;
+  - the live tiles, which have no feed time, at 12:31: no grey dot; the 2 rings, from the checked index, stay; 150 not
+    known, each popup "No current reading: the feed gives no update time that can be checked.";
+  - at 19:00, 7 hours after the poll: no rings and no grey dot at any zoom; the count reads "At the reading of 12:01 GMT
+    on 20 Dec, 7 h ago: 152 monitored overflows in view, 0 discharging; spills that have stopped are not shown, with no
+    current reading.";
+  - no script error.
+
+  That scratch table has no Scottish Water rows, so their 1,153 tiles had no feed time there; in a build the table is
+  the one the map's file is made from, and `ingest.live.data_states` gives every live row a feed time.
+- **The popup's end** (decided in the same review). No end later than the device's clock (or a date after its UK
+  date) is given, and none beside a spill the feed still gives as running ("Discharging when the feed last answered.").
+- **Not done.** A place's Upstream list uses `markOf` and `statusSaid` on `data/upstream/` rows, which carry
+  `feed_updated_at`, and on `data/spot/` contributors, which may not. Making those fail closed changes a place page's
+  words, so it is left for its own change with its own check of what each file carries.
 - **What it is not.** A ring says a spill stopped. It is not a measure of water quality, and no ring does not mean
   clean water: many overflows have no monitor or no live feed.

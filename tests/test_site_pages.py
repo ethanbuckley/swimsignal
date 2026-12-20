@@ -1448,6 +1448,31 @@ def test_the_index_lists_a_stop_only_from_a_current_reading_and_fails_closed_oth
     assert not {"recent", "polled_at", "recent_withheld"} & set(json.loads((tmp_path / "data" / "overflows" / "index.json").read_text()))
 
 
+def test_each_tile_carries_its_feed_time_so_the_map_can_fail_closed(tmp_path):
+    # overflows.geojson gives feed_updated_at on stale overflows alone, so the map could not tell a live "not
+    # discharging" from an old one (review of #1075, 20 Dec 2026). The tiles carry each feed's time from the table,
+    # rounded down to the minute; a time that cannot be read, or one after the build, is left out (the map then says
+    # there is no current reading), and a feature's own time is kept.
+    bs = _build_site()
+    built = pd.Timestamp("2026-12-20T12:10:00Z")
+    ov = pd.DataFrame([{"site_id": "a", "feed_updated_at": "2026-12-20T11:58:59+00:00"},
+                       {"site_id": "b", "feed_updated_at": None}, {"site_id": "c", "feed_updated_at": "soon"},
+                       {"site_id": "d", "feed_updated_at": "2026-12-20T12:10:01Z"}, {"site_id": "e", "feed_updated_at": "2026-12-20T12:10:00Z"},
+                       {"site_id": "s", "feed_updated_at": "2026-12-01T09:00:00Z"}])
+    fed = bs.feed_times(ov, built)
+    assert fed == {"a": "2026-12-20T11:58Z", "e": "2026-12-20T12:10Z", "s": "2026-12-01T09:00Z"}
+    assert bs.feed_times(pd.DataFrame([{"site_id": "a"}]), built) == {}
+    pt = lambda i, **p: {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-0.1278, 51.5074]}, "properties": {"site_id": i, **p}}
+    feats = [pt("a", status=0), pt("b", status=0), pt("s", status=0, data_state="stale", feed_updated_at="2026-12-01T09:00:00+00:00")]
+    bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": feats}, None, None, fed)
+    tile = json.loads((tmp_path / "data" / "overflows" / "511-340.json").read_text())
+    assert [f["properties"].get("feed_updated_at") for f in tile["features"]] == ["2026-12-20T11:58Z", None, "2026-12-01T09:00:00+00:00"]
+    assert "feed_updated_at" not in feats[0]["properties"]   # the whole file's feature is not changed
+    bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": feats})
+    tile = json.loads((tmp_path / "data" / "overflows" / "511-340.json").read_text())
+    assert [f["properties"].get("feed_updated_at") for f in tile["features"]][:2] == [None, None]
+
+
 def test_an_overflow_with_a_record_names_on_its_tile_the_spots_it_is_counted_at(tmp_path):
     # The map's words for an overflow name the places it is counted at and link its record (preview/model.js,
     # overflowLinks): the same overflows and spots as its record page, overflow/<id>/ (overflow_reach.gather).
