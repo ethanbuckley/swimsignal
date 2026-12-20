@@ -2291,10 +2291,13 @@ const wildlifeOf = s => { const got = details.get(s.id), w = got && got.detail &
 // The water temperature for the time of year (docs/DESIGN.md, "The water temperature against the same weeks in past
 // years", 20 December 2026): built by src/dipcast/water_season.py into the place's file, escaped there. Shown only while
 // its reading is under 24 hours old, as the Water figure's own rule (model.js, waterTemp), and only today.
-const seasonTile = s => { const got = details.get(s.id), w = got && got.detail && got.detail.water_season;
-  const ok = w && typeof w.html === 'string' && typeof w.face === 'string' && /^<section class="theplace wseason"/.test(w.html)
+// The lake level for the time of year (docs/DESIGN.md, "The lake level against the same weeks in past years"), from
+// water_season.lake_block: the same rules, its own tile.
+const seasonOne = (s, key, cls, sec) => { const got = details.get(s.id), w = got && got.detail && got.detail[key];
+  const ok = w && typeof w.html === 'string' && typeof w.face === 'string' && w.html.startsWith(`<section class="${cls}"`)
     && now() - Date.parse(w.observed_at) < 24 * 3600e3;
-  return s.unlisted || !ok ? '' : foldSec(w.html, 'wseason', w.face); };
+  return s.unlisted || !ok ? '' : foldSec(w.html, sec, w.face); };
+const seasonTile = s => seasonOne(s, 'water_season', 'theplace wseason', 'wseason') + seasonOne(s, 'lake_season', 'theplace wseason lseason', 'lseason');
 const wildlifeTile = s => { const w = wildlifeOf(s); return s.unlisted || !w ? '' : foldSec(w.html, 'wildlife', w.face); };
 // Samples here by river groups (docs/DESIGN.md, "Samples here by river groups", 14 December 2026): results that
 // river-testing groups have published for the water at this place, from the place's own file (group_samples,

@@ -9339,7 +9339,7 @@ Idea 8 of the wildlife brief. Code: `journal.js`. Tests: `tests/site_journal.tes
   record, send it to iRecord, and leave out nests and other sensitive places."
 - **Public submission to SwimSignal: not built** (**new**, blocked). It would need moderation, consent and the safe
   handling of exact locations of people and sensitive species, and SwimSignal has none of these for sightings. iRecord
-  has verification and sensitivity rules of its own, so the handoff is a link, not a feed.
+  has verification and sensitivity rules of its own, so the handoff is a link, not a feed. *Superseded the same day*: see "Wildlife notes from swimmers", which uses the reviews service's moderation.
 
 ## The water temperature against the same weeks in past years (20 December 2026)
 
@@ -9362,6 +9362,35 @@ Idea 9 of the wildlife brief. Code: `scripts/make_water_temp_usual.py` (frozen b
   whether the water is clean or safe. Shown only while the reading is under 24 hours old, as the Water figure.
 - **Not built: lakes and the sea** (**new**): lakes have no sensor in the water (a beck's sensor is not the lake), and
   sea temperature comes from Copernicus Marine through a login this work does not use.
+  *Lakes: superseded the same day by "The lake level against the same weeks in past years" below, which uses the
+  lake's level, not its temperature.*
+
+## The lake level against the same weeks in past years (20 December 2026)
+
+Idea 9 of the wildlife brief, for lakes. Code: `scripts/make_lake_level_usual.py` (frozen baseline,
+`data/processed/lake_level_usual.v1.json`), `water_season.lake_block`, `seasonTile` in `preview/app.js`. Tests:
+`tests/test_water_season.py`, `tests/site_preview_wildlife.test.cjs`.
+
+- **A tile, "Lake level for the time of year"** (**new**), in the History group beside the water temperature tile, at
+  a lake place whose own EA gauge (`river_state` with `water` "lake", the existing rule in "a lake keeps only a gauge
+  on itself") has a current reading and a baseline. Five gauges: Far Sawrey (Windermere), Brown Howe (Coniston),
+  Glenridding and Pooley Bridge (Ullswater), Castle Howe (Bassenthwaite). 12 places on 20 December 2026.
+- **The same three words** (**already decided**: the water temperature tile above): "Lower", "Higher" or "Middle
+  range" from the 10th and 90th percentiles of the level on each day within 15 days of the date, naming the years and
+  never "usual". Years with gaps are said as "13 years between 2006 and 2025", not listed. Only the gauge's stage
+  measure counts: another level measure on the same station may sit on another datum.
+- **Time-safe and frozen** (**new**): 2006 to 2025 from the EA Hydrology API's daily lowest and highest qualified
+  levels, a day's level the middle of the two for the EA's water day from 09:00 to 09:00 (each row's time is when the
+  lowest or highest came, not the day it covers; corrected after review the same day, before merging: keying rows by
+  their date had lost half the days and lowered the range, so Windermere read "Higher" instead of "Middle range");
+  suspect and missing days left out; a year counts with 10 days in the
+  window, at least 5 years or no tile. The live reading is the same gauge's 15-minute stage on the same datum: all five
+  matched the Hydrology API's own 15-minute series to 4 mm on 20 December 2026.
+- **What it does not say** (**new**): metres on the gauge are not the depth; nothing about temperature, cleanliness,
+  safety or what the level will do next. Shown only while the reading is under 24 hours old and not stale.
+- **Not built: Scotland and the sea** (**new**): SEPA's lake gauges (Loch Lomond, Loch Maree) have no archive read
+  here. The sea failed its check (docs/SEA-SEASON-CHECK-2026-12.md, protocol fixed before the run): the reanalysis's
+  days differed from the forecast model's by more than 1 °C on more than 1 day in 10 at most beaches, so no sea tile.
 
 ## The river in sequence: rain, level, spills (20 December 2026, already built)
 
@@ -9550,6 +9579,33 @@ worked (Ko-fi checked in a browser 20 December: loads, "Support SwimSignal", one
   ("Defra (archived copy)"), so a fact stays checkable against what it was read from. `scripts/check_links.py` finds
   the next one.
 
+
+## Wildlife notes from swimmers (20 December 2026)
+
+Idea 8 of the wildlife brief, public part. **Reverses** "Public submission to SwimSignal: not built" (same day, above):
+that entry missed that the reviews service already has the moderation, consent and location handling it asked for.
+Code: `reviews/src/rules.js` (`VISIT_KINDS.wildlife`, `WILDLIFE_CHECK`), `reviews/src/index.js` (`submitVisit`,
+`checkWildlife`, `visit_kinds` in `/published`), `reviews/src/moderate.js`, `src/dipcast/site/visits.js`,
+`src/dipcast/reviews.py`. Tests: `reviews/test/visits.test.js`, `tests/site_visits.test.cjs`, `tests/test_reviews.py`.
+
+- **A tick on "Recent visits"** (**already decided**: "Quick notes on a visit", the reviews README), "Wildlife (say
+  what in the words below)", shown as "Wildlife seen" for a week. It must have words, and is sent on its own: with a
+  30-day tick, or one "Still like this" extends, its words would outlast the wildlife tick and its caveat.
+- **Always read first** (**new**): even a note of the tick alone waits for the operator, unlike other ticks
+  (`PUBLISH_TICKS_AT_ONCE` does not apply). The moderation page reminds the operator of the rule on every wildlife
+  note, and flags one whose words name a nest, den, holt, sett, roost or breeding site or a species protected from
+  disturbance ("Check before publishing"). The flag never refuses a note: the operator decides.
+- **Tied to the spot, never to the swimmer** (**already decided**: photos are re-saved on the phone without their
+  position; a note names no one).
+- **Not checked by a recorder** (**new**): each published note says "What one swimmer saw, not checked by a wildlife
+  recorder". It sits after every warning, and no "good visit" line is drawn above it, since a sighting is not news
+  about the water.
+- **No feed to recorders** (**new**): SwimSignal passes nothing on. The form and the terms send a swimmer to iRecord
+  to add a sighting to the public record.
+- **Offered only once the Worker takes it** (**new**): the Worker lists its ticks in `/published` (`visit_kinds`); the
+  build copies the list into `reviews/index.json`, and the page offers the wildlife tick only when it is listed. Until
+  the Worker is deployed (`npx wrangler deploy` in `reviews/`, Ethan's step; no migration) nothing changes on the page.
+
 ## Which satellites could see the lake: Lab exhibit 1, section 6 (20 December 2026)
 
 Research view, in the Lab only; nothing on place pages changes. Code: `prototypes/research-lab/lake-from-space/observatory.js`,
@@ -9707,6 +9763,16 @@ is marked **new**, **already decided** (with where) or **reversing**.
   words, so it is left for its own change with its own check of what each file carries.
 - **What it is not.** A ring says a spill stopped. It is not a measure of water quality, and no ring does not mean
   clean water: many overflows have no monitor or no live feed.
+
+## Scottish waters: ask SEPA twice, then keep the last list (17 December 2026)
+
+SEPA's map server sometimes did not answer a build within 15 seconds, and the site then went out with no Scottish
+bathing waters. Now (scotland.py) a timeout, a lost connection or a server error is asked once more after 5 seconds.
+If SEPA still does not answer, the list from the last build it did answer is used, for up to three days, and the page
+says so: "as SEPA listed them on <date>, kept from an earlier build because SEPA did not answer". The build health
+records the state ("live", "kept" or "unavailable") and the list's date. A wrong answer (a refusal, a cut list) is not
+asked again and is never replaced by the kept copy's guess at it. This is how northern_ireland.py already treats
+DAERA. The kept list is in the state cache, which every full build saves.
 
 ## A place's Upstream list fails closed on the feed's time (20 December 2026)
 

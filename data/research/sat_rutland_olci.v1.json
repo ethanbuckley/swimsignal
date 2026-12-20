@@ -1,0 +1,367 @@
+{
+ "record": "docs/SAT-RUTLAND-OLCI-2026-12.md",
+ "period": [
+  "2026-06-01",
+  "2026-08-31"
+ ],
+ "wb_id": "GB30536479",
+ "credit": "Contains modified Copernicus Sentinel data 2026",
+ "claim": "colour-index screen only; not chlorophyll, algae, toxin or safety evidence; no view means unknown",
+ "granules_covering": 27,
+ "granules_read": 27,
+ "first_last_granule": [
+  "2026-06-01T10:25:36.181368Z",
+  "2026-08-10T10:49:16.233666Z"
+ ],
+ "granules_not_read": {},
+ "flags_missing_from_files": [],
+ "pixels_per_granule": {
+  "pure": {
+   "median": 83.0,
+   "min": 77,
+   "max": 86
+  },
+  "margin": {
+   "median": 8.0,
+   "min": 6,
+   "max": 11
+  }
+ },
+ "nominal_estimate_margin": 7.1,
+ "margin_pixels_with_land_and_inland_water": [
+  9,
+  10,
+  8,
+  7,
+  6,
+  6,
+  7,
+  8,
+  10,
+  9,
+  7,
+  8,
+  11,
+  7,
+  9,
+  8,
+  6,
+  9,
+  9,
+  7,
+  8,
+  6,
+  10,
+  8,
+  8,
+  8,
+  6
+ ],
+ "granules": [
+  {
+   "datetime": "2026-08-10T10:49:16.233666Z",
+   "pure": 84,
+   "margin": 9,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-08-10T10:10:35.372192Z",
+   "pure": 84,
+   "margin": 10,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-07-12T11:02:59.340638Z",
+   "pure": 83,
+   "margin": 8,
+   "valid_margin": 0,
+   "valid_margin_a1": 8
+  },
+  {
+   "datetime": "2026-07-12T10:00:41.387513Z",
+   "pure": 79,
+   "margin": 7,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-07-10T10:53:03.411417Z",
+   "pure": 81,
+   "margin": 6,
+   "valid_margin": 0,
+   "valid_margin_a1": 6
+  },
+  {
+   "datetime": "2026-07-10T10:14:21.823568Z",
+   "pure": 83,
+   "margin": 6,
+   "valid_margin": 0,
+   "valid_margin_a1": 1
+  },
+  {
+   "datetime": "2026-07-07T10:30:37.275906Z",
+   "pure": 83,
+   "margin": 7,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-07-07T09:51:55.681628Z",
+   "pure": 84,
+   "margin": 8,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-30T10:11:55.398146Z",
+   "pure": 85,
+   "margin": 10,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-27T10:51:47.559277Z",
+   "pure": 85,
+   "margin": 9,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-27T09:49:28.667710Z",
+   "pure": 86,
+   "margin": 7,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-21T10:45:33.963571Z",
+   "pure": 84,
+   "margin": 8,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-21T10:06:54.486418Z",
+   "pure": 83,
+   "margin": 11,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-16T10:36:49.279637Z",
+   "pure": 77,
+   "margin": 7,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-13T10:53:02.926585Z",
+   "pure": 82,
+   "margin": 9,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-13T10:14:22.306133Z",
+   "pure": 81,
+   "margin": 8,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-09T10:56:47.687374Z",
+   "pure": 82,
+   "margin": 6,
+   "valid_margin": 0,
+   "valid_margin_a1": 1
+  },
+  {
+   "datetime": "2026-06-09T10:18:06.613342Z",
+   "pure": 86,
+   "margin": 9,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-06T10:34:21.329386Z",
+   "pure": 84,
+   "margin": 9,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-06T09:55:40.550347Z",
+   "pure": 83,
+   "margin": 7,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-05T11:00:32.201703Z",
+   "pure": 83,
+   "margin": 8,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-05T10:21:51.564027Z",
+   "pure": 78,
+   "margin": 6,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-03T10:11:54.785322Z",
+   "pure": 84,
+   "margin": 10,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-02T10:38:05.599279Z",
+   "pure": 82,
+   "margin": 8,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-02T09:59:25.259950Z",
+   "pure": 85,
+   "margin": 8,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-01T11:04:16.389857Z",
+   "pure": 80,
+   "margin": 8,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  },
+  {
+   "datetime": "2026-06-01T10:25:36.181368Z",
+   "pure": 82,
+   "margin": 6,
+   "valid_margin": 0,
+   "valid_margin_a1": 0
+  }
+ ],
+ "days_with_a_granule": 15,
+ "s2_clear_days": [
+  "2026-06-09",
+  "2026-06-19",
+  "2026-06-22",
+  "2026-06-24",
+  "2026-06-26",
+  "2026-06-29",
+  "2026-07-02",
+  "2026-07-06",
+  "2026-07-09",
+  "2026-07-12",
+  "2026-07-16",
+  "2026-07-17",
+  "2026-07-24",
+  "2026-07-26",
+  "2026-07-29",
+  "2026-08-01",
+  "2026-08-03",
+  "2026-08-05",
+  "2026-08-08",
+  "2026-08-11",
+  "2026-08-13",
+  "2026-08-21",
+  "2026-08-23"
+ ],
+ "stated_rule": {
+  "granules_usable": 0,
+  "valid_margin_per_granule": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "olci_usable_days": [],
+  "olci_days_without_s2_within_a_day": [],
+  "both_same_day": [],
+  "pairs": 0,
+  "pair_values": [],
+  "spearman_s2_vs_olci_ndci": null,
+  "outcome": "OLCI adds no days"
+ },
+ "amendment_a1_post_hoc": {
+  "granules_usable": 2,
+  "valid_margin_per_granule": [
+   0,
+   0,
+   8,
+   0,
+   6,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "olci_usable_days": [
+   "2026-07-10",
+   "2026-07-12"
+  ],
+  "olci_days_without_s2_within_a_day": [],
+  "both_same_day": [
+   "2026-07-12"
+  ],
+  "pairs": 1,
+  "pair_values": [
+   [
+    0.0185,
+    -0.4759
+   ]
+  ],
+  "spearman_s2_vs_olci_ndci": null,
+  "outcome": "OLCI adds no days"
+ },
+ "requests": 652,
+ "bytes": 167973088
+}
