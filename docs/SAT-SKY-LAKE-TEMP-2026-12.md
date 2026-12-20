@@ -260,3 +260,23 @@ tells which delay a fresher source must beat.
   current non-commercial use) is worth a frozen statement on rows not used here. If D2 - B includes zero, only a
   source with about a day's delay could help, and on today's evidence that means the ECMWF forecast route or the
   one-year MSG record, both weaker tests.
+
+### A3 result: post-hoc and exploratory
+
+| Delay before the reading (A2 and A3 windows) | RMSE difference against B, °C (95% interval) |
+|---|---|
+| None (Q, A2) | -0.053 (-0.089 to -0.019) |
+| 2 days (D2) | -0.028 (-0.073 to +0.007) |
+| 3 days (D3) | -0.005 (-0.042 to +0.027) |
+| 4 days (L, A2) | +0.010 (-0.023 to +0.044) |
+
+6,831 test rows at 463 waters; D2's and D3's features all present on 6,065 and 6,066 test rows.
+
+- The gain halves by two days and is gone by three. D2's interval includes zero, so by the rule written above a
+  SARAH-3 test (2-day delay) is not worth a frozen statement on this evidence.
+- Only a sunshine figure about a day old or fresher could help. Of the licensed routes, that leaves the weather-model
+  radiation already published for the reading day (ECMWF IFS via Open-Meteo's Historical Forecast API, history from
+  2017, CC BY 4.0, free for SwimSignal's current non-commercial use), or the MSG and MTG satellite feeds with about a
+  year of history. The first is not a satellite product.
+- Four comparisons on seen rows, each chosen after the one before: a screen. The likely size of any gain, about
+  0.03 to 0.05 °C on an RMSE of 1.9 °C, would not change what a swimmer is told.
