@@ -9569,3 +9569,23 @@ Read on the live site: a place page (Wharfe at Cromwheel), the rivers index and 
 - **"None on our map" says what it covers**: "No monitored overflow near or upstream of the sampling point. Other
   sources can still pollute the water." The bare "Near or upstream of the sampling point" could read as no sewage
   (**already decided** rule: no missing data reads as clean water).
+
+## Map key, Saved and Accuracy wording (20 December 2026)
+
+Read on the live site: Plan, the Map (key sheet and a place card), Saved with four places, and Accuracy. Plan and
+the map card read clearly and are unchanged. Each fix is **new**.
+
+- **The map's "What the map leaves out" names what it leaves out.** It began with how to find an unlisted river. It
+  now first says only monitored storm overflows are drawn: not unmonitored outfalls, farm or road runoff, or Dŵr
+  Cymru's overflows in Wales (no licence yet, as About says).
+- **Saved's summary loses its doubled lead-in.** "Since you last looked: Since you looked today at 17:01, ..." now
+  reads "Since you looked today at 17:01, ...".
+- **Saved's alerts row says "Not in this browser"**, not "Not here", when this browser cannot take push alerts. It
+  fits one line at 375 px.
+- **Accuracy says the simple-rules verdict once** when the same day and in advance agree: "on the same day and in
+  advance, SwimSignal is not shown better or worse than persistence and beats the rain rule". Different verdicts are
+  still given apart.
+- **Accuracy says "At none of the 9 companies did that flat forecast score better"** in place of "At 0 of the 9".
+
+Left as found: Saved and the weekend notes say "spots" where the rest of the app says "places". The words run through
+several files and tests, so a change needs one decision for all of them.
