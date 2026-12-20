@@ -125,3 +125,27 @@ Every arm chose the same air window (e5) in every fold.
 - **X - S, exploratory: -0.100 °C (-0.128 to -0.072).** The same features with no wait are much better. But X's
   composite holds the reading day and can run up to 7 days after it, so X knows some of the weather that followed the
   reading. It is an upper bound on what any sky record could add, not a usable estimate.
+
+## Amendment A2: the sky before the reading, split by day (written after the result above, before it is computed)
+
+**Label.** Written after S, P and X were scored. Post-hoc and exploratory: it decides nothing, it changes nothing above,
+and the section 5 verdict stays a null. Its only job is to say whether X's gain came from sky that was knowable on the
+reading day or from the weather after it, and so whether a faster sky source is worth testing properly.
+
+- **Bit order, checked first** (18 requests, 0.24 MB, no temperature): bit i of `Clear_sky_days` is day i of the
+  composite. On the 3 July 2024 composite (h17v03, one 512 x 512 block), little-endian bits matched MOD11A1's daily
+  `QC_Day` (LST produced: bits 0-1 below 2) on all 8 days for every cell; big-endian matched 82%.
+- **Arm Q, no wait, nothing after the reading:** `q3`, `q7`, `q14`, the box's clear share over the days d-3 to d-1,
+  d-7 to d-1 and d-14 to d-1, from each day's own bit. Missing if any needed day's composite is missing. An upper bound
+  for a sky source with no delay, without X's look at later days.
+- **Arm L, a daily product's wait:** the same three windows ending at d-4 (d-6 to d-4, d-10 to d-4, d-17 to d-4). MODIS
+  daily files were 86 hours behind on Planetary Computer at one check (SAT-OBSERVATORY), so these days would be there by
+  d. One check is thin; that is a stated limit.
+- **Arm PQ, placebo for Q:** Q's features from y + 13, as P.
+- Same rows, same model, same folds as section 4. Differences Q - B, L - B, Q - PQ, with 2,000 bootstrap draws over
+  waters, seed 20261223. Three comparisons on seen rows: read as a screen, not a test.
+- **What follows.** If Q - B and Q - PQ both sit below zero, a faster sky source is worth a frozen test of its own:
+  the next deliverable is that statement, with a source that is free, published within a few days, and licensed for
+  reuse (candidates: MODIS daily on Planetary Computer for L-type delays; reanalysis or forecast sunshine, licence to
+  check). If L - B also sits below zero, that test can start from the source already used here. If Q - B includes zero,
+  X's gain came from later weather and this line of work stops.
