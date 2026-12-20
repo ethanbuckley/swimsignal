@@ -9277,6 +9277,31 @@ Idea 9 of the wildlife brief. Code: `scripts/make_water_temp_usual.py` (frozen b
   whether the water is clean or safe. Shown only while the reading is under 24 hours old, as the Water figure.
 - **Not built: lakes and the sea** (**new**): lakes have no sensor in the water (a beck's sensor is not the lake), and
   sea temperature comes from Copernicus Marine through a login this work does not use.
+  *Lakes: superseded the same day by "The lake level against the same weeks in past years" below, which uses the
+  lake's level, not its temperature.*
+
+## The lake level against the same weeks in past years (20 December 2026)
+
+Idea 9 of the wildlife brief, for lakes. Code: `scripts/make_lake_level_usual.py` (frozen baseline,
+`data/processed/lake_level_usual.v1.json`), `water_season.lake_block`, `seasonTile` in `preview/app.js`. Tests:
+`tests/test_water_season.py`, `tests/site_preview_wildlife.test.cjs`.
+
+- **A tile, "Lake level for the time of year"** (**new**), in the History group beside the water temperature tile, at
+  a lake place whose own EA gauge (`river_state` with `water` "lake", the existing rule in "a lake keeps only a gauge
+  on itself") has a current reading and a baseline. Five gauges: Far Sawrey (Windermere), Brown Howe (Coniston),
+  Glenridding and Pooley Bridge (Ullswater), Castle Howe (Bassenthwaite). 12 places on 20 December 2026.
+- **The same three words** (**already decided**: the water temperature tile above): "Lower", "Higher" or "Middle
+  range" from the 10th and 90th percentiles of the level on each day within 15 days of the date, naming the years and
+  never "usual". Years with gaps are said as "14 years between 2006 and 2022", not listed.
+- **Time-safe and frozen** (**new**): 2006 to 2025 from the EA Hydrology API's daily lowest and highest qualified
+  levels, a day's level the middle of the two; suspect and missing days left out; a year counts with 10 days in the
+  window, at least 5 years or no tile. The live reading is the same gauge's 15-minute stage on the same datum: all five
+  matched the Hydrology API's own 15-minute series to 4 mm on 20 December 2026.
+- **What it does not say** (**new**): metres on the gauge are not the depth; nothing about temperature, cleanliness,
+  safety or what the level will do next. Shown only while the reading is under 24 hours old and not stale.
+- **Not built: Scotland and the sea** (**new**): SEPA's lake gauges (Loch Lomond, Loch Maree) have no archive read
+  here. The sea failed its check (docs/SEA-SEASON-CHECK-2026-12.md, protocol fixed before the run): the reanalysis's
+  days differed from the forecast model's by more than 1 °C on more than 1 day in 10 at most beaches, so no sea tile.
 
 ## The river in sequence: rain, level, spills (20 December 2026, already built)
 

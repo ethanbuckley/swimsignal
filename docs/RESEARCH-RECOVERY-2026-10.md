@@ -333,6 +333,13 @@ an in-lake sensor or the Copernicus Marine route, neither used here. Public sigh
 moderation, consent and safe location handling (handoff to iRecord). **Live 20 Dec 2026** (#1072, merge 4761f9e): checked on swimsignal.co.uk the same
 day: the wildlife tile on all 142 places, sea life on the beach pages, `wildlife/` (671 places), the water
 temperature tile at 6 river places that day, no script error at 375 and 1440 px.
+LAKE-SEASON (20 Dec 2026, open PR): the same comparison for a lake's level at its own EA gauge, 2006 to 2025
+(`data/processed/lake_level_usual.v1.json`, 5 gauges, 12 places). Datum checked against the Hydrology API's 15-minute
+series. SEA-SEASON (20 Dec 2026, [protocol and result](SEA-SEASON-CHECK-2026-12.md)): the NWS reanalysis as a
+baseline for the forecast model's sea temperature failed its fixed release rule (163 of 368 waters agree, 184 needed;
+spread, not offset). Nothing ships. Next: the forecast model's own archive gives August to December three earlier years
+from 2 August 2027 (check 1 September 2027, owner: research sessions); a day-of-year offset candidate would need its own
+protocol.
 
 ## Variants with meaningful negative evidence
 
