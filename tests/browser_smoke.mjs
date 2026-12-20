@@ -22,6 +22,7 @@ const WATER = path.join(ROOT, 'tests/fixtures/smoke/water');
 const lite = JSON.parse(fs.readFileSync(path.join(DATA, 'spots-lite.json'), 'utf8'));
 const NOW = Date.parse(lite.generated_at) + 2 * 3600e3, DAY = new Date(NOW).toISOString().slice(0, 10);
 const IDS = lite.spots.map(s => s.id);
+// Henley under official advice against bathing, for the plan-advice case (19 Dec 2026).
 // The next look's Plan with Henley under official advice against bathing, planned for the second day (19 Dec 2026):
 // the fixture's forecast as served, with only that advice added.
 const DAY2 = new Date(Date.parse(DAY + 'T12:00:00Z') + 86400e3).toISOString().slice(0, 10);
@@ -70,6 +71,9 @@ const PAGES = [
   [`preview/?view=plan#day=${DAY}&from=Bude&at=50.83%2C-4.55&within=20&kind=sea`, '#results .sea li', 'plan-sea'],
   // An outing whose spot is not in its plan (a plan for beaches, the spot a river): its box still shows the spot.
   [`preview/?view=plan#day=${DAY}&from=Bude&at=50.83%2C-4.55&within=20&kind=sea&spot=thames-henley&act=paddle`, '#outing', 'outing-chosen'],
+  // Henley under official advice (19 Dec 2026, Ullswater was offered as plan B under advice against bathing): it is
+  // never the best bet, plan B or "Also within reach", and is listed apart with its advice.
+  [`preview/?view=plan#day=${DAY}&from=Reading&at=51.45%2C-0.97&within=0`, '#answer', 'plan-advice'],
   // The next look (?ui=next, 19 Dec 2026): its four pages draw, Saved both empty and with two places. ?ui=next is kept
   // in localStorage; every preview page above has a case, which clears it first, so they still run the current look.
   ['preview/?ui=next', '#q'],
@@ -130,6 +134,8 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
       if (m.method === 'Runtime.exceptionThrown') { const d = m.params.exceptionDetails;
         errors.push(((d.exception && d.exception.description) || d.text || '').split('\n').slice(0, 3).join(' | ')); }
       if (m.method === 'Fetch.requestPaused') { const u = new URL(m.params.request.url);
+        if (saved === 'plan-advice' && u.pathname.endsWith('/data/spots-lite.json')) { send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200,
+          responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(ADVISED).toString('base64') }, s); return; }
         requests.push({ url: m.params.request.url, method: m.params.request.method, body: m.params.request.postData || '' });
         if (saved === 'nx-advice' && u.pathname.endsWith('/data/spots-lite.json')) { send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200,
           responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(ADVISED).toString('base64') }, s); return; }
@@ -372,6 +378,17 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         const small = [...document.querySelectorAll('main input, main select')].filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16);
         if (small.length) return 'controls under 16 px, which Safari zooms to: ' + small.map(e => e.id || e.tagName).join();
         return /Only beaches and sea/.test((document.querySelector('.kind-on') || {}).textContent || '') || 'the plan does not say it shows only beaches and sea'; })()` }, s);
+      const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
+    }
+    if (shown && saved === 'plan-advice') {
+      const r = await send('Runtime.evaluate', { returnByValue: true, expression: `(() => { const ans = document.querySelector('#answer .answer');
+        if (!ans) return 'no answer drawn';
+        const offered = [...ans.querySelectorAll('.bet .bet-h a, h3 + ul.also:not(.advised) li > a')].map(a => a.getAttribute('href'));
+        if (offered.some(h => h.includes('thames-henley'))) return 'Henley, under advice, is suggested: ' + offered.join();
+        const h3 = [...ans.querySelectorAll('h3')].find(h => h.textContent === 'Under official advice');
+        if (!h3) return 'no "Under official advice" list';
+        const li = [...h3.nextElementSibling.querySelectorAll('li')].find(l => l.querySelector('a[href*="thames-henley"]'));
+        return (li && /Official advice:/.test(li.textContent)) || 'Henley is not listed with its advice'; })()` }, s);
       const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
     }
     if (shown && saved === 'outing-chosen') {

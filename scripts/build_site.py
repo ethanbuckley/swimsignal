@@ -3345,7 +3345,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "host.js", "model.js", "alerts.js", "map.js", "app.js")
+PREVIEW_FILES = ("index.html", "preview.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "rain.js", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # The redesign as the site (docs/DESIGN.md, "The switch"): with DIPCAST_REDESIGN=1 the build writes the redesign's
 # pages at the site's own addresses (/, spot/<id>/, plan/, saved/) and the app they replace at classic/. Unset, or
@@ -4853,7 +4853,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "outdoors")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "outdoors", "rain_timeline")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -5082,7 +5082,8 @@ LAB = ROOT / "prototypes" / "research-lab"
 LAB_DATA = ("ecoli_evidence.v1.json", "lake_observations.v1.json", "lake_imagery.v1.json",
             "satellite/pilot_runs.json", "research_catalogue.v1.json", "sampling_planner.v1.json", "lake-img",
             "overflow_ledger.v1.json",   # exhibit 6 (25 Nov 2026); the season file (stage 2) stays out: no page shows it
-            "coastal_rain_history.v1.json")   # exhibit 10 (11 Dec 2026): the beach pages' past samples by rain
+            "coastal_rain_history.v1.json",   # exhibit 10 (11 Dec 2026): the beach pages' past samples by rain
+            "storm_wharfe_2026_12.v1.json")   # exhibit 11 (19 Dec 2026): the Wharfe storm replay, records and one dated forecast
 # The overflow ledger's public copy (exhibit 6, 25 Nov 2026): without its company dimension. Ethan decided on 19 Nov 2026
 # that the table by company is not shown, and the file's `company` block would be that table at a public URL; the page
 # draws no company, so `companies` and each overflow's company index go too. Everything the page reads stays.
@@ -5354,6 +5355,11 @@ def write_lab_refresh(site: Path, paths_from_build: bool = False) -> dict:
         # exhibit 10: every beach's samples split by the rain before them; a new season's samples bring a new export
         "beach-rain": {"label": "Beach samples by rain", "short": "beach samples", "as_of": _lab_date(out / "data" / "coastal_rain_history.v1.json", "generated_at"),
                        "refresh": "by hand, after each bathing season (scripts/coastal_c1/export_rain_history.py)", "stale_days": None},
+        # exhibit 11: one week's records and one dated forecast, assembled once (scripts/make_storm_replay.py); a replay
+        # of the past, so it is never called old
+        "storm": {"label": "Storm replay, River Wharfe", "short": "storm replay", "as_of": _lab_date(out / "data" / "storm_wharfe_2026_12.v1.json", "made"),
+                  "outcomes_to": _lab_date(out / "data" / "storm_wharfe_2026_12.v1.json", "outcomes_to"),
+                  "refresh": "one dated replay, made by hand (scripts/make_storm_replay.py)", "stale_days": None},
         "catalogue": {"label": "Research records", "short": "records", "as_of": _lab_date(out / "data" / "research_catalogue.v1.json", "written"),
                       "refresh": "with each research record", "stale_days": None},
     }
@@ -7022,11 +7028,26 @@ def build(refresh: bool = True) -> dict:
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
     # SEPA's levels at the Scotland trial's spots, before the flow words read them: one request a build, network only.
     sepa_levels = attach_sepa_levels(results) if refresh else None
+    # The last week of each spot gauge's level, for the chart on a place's page (level_history; docs/DESIGN.md, "River level
+    # over the last week on a place's page"). Readings since the newest kept: one EA request a gauge, one for SEPA's.
+    # Before the flow words: a spot whose kept readings run past its latest reading takes the newest one
+    # (level_history.newest_reading), so the River level row, the flow word and the chart's last point agree.
+    from dipcast import level_history
+    try:
+        level_hist = level_history.update(results, config.state_write(level_history.STORE_NAME), SITE / "data" / "levels",
+                                          sepa_picks=config.CACHE / "sepa_level_stations.json") if refresh else {"no refresh": True}
+    except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
+        level_hist = {"error": str(e)}
     n_flows = attach_flow_state(results, any_alerts=any_floods) if refresh else {}   # river high or rising, flood alerts: not part of the level
     thames = attach_thames_stream(results) if refresh else None   # the EA's Thames stream boards, one request: not part of the level
     rise_history = attach_rise_history(results)   # past quick rises at the tile's gauge, from a file: history, never a level
     n_weather = attach_weather(results) if refresh else 0
     n_shore = attach_lake_shore(results)   # lake outlines from a file: which shore a day's wind falls on, no request
+    # Rain day by day for the Rain tile (rain_timeline.py): the last 7 days, estimated, and the forecast days, from the
+    # forecast cache this build already filled; the catchment's mean where the place reads a river-level-ahead gauge.
+    from dipcast import rain_timeline
+    n_rain_days = rain_timeline.attach(results, pd.Timestamp.now(tz="Europe/London"))
+    log.info("rain day by day: %d places", n_rain_days)
     generated = pd.Timestamp.now(tz="Europe/London")
     # RIVER-LEVEL-AHEAD (docs/RIVER-LEVEL-AHEAD-2026-12.md): the frozen river level forecast at the 44 scored gauges, off
     # unless DIPCAST_RIVER_LEVEL_AHEAD_SHADOW=1 (a log in the state database) or DIPCAST_RIVER_LEVEL_AHEAD=a, b or c
@@ -7059,6 +7080,7 @@ def build(refresh: bool = True) -> dict:
     health["lab_links"] = n_lab_links
     health["river_rise_history"] = rise_history
     health["river_level_ahead"] = {**rla_log, "spots_shown": rla_shown}
+    health["river_level_history"] = level_hist
     health["river_twin_log"] = twin_log
     health["typical_readings"] = n_typical
     health["after_rain_samples"] = n_after_rain
@@ -7307,6 +7329,11 @@ def build(refresh: bool = True) -> dict:
                                                               require_history=name != "scotland")
         (SITE / "data" / f"{name}.json").write_text(json.dumps(snap))
     push, email, ask = push_config(), email_config(), ask_config()
+    # Rain measured at the EA gauge nearest each place, for its Rain day by day sheet (place_gauges.py): the beach gauge
+    # fetch's readings, which this waits for at most COLLECT_S (the water pages take them the same way). No request.
+    from dipcast import beach_gauges, place_gauges
+    beach_gauges.collect()
+    health["place_rain_gauges"] = place_gauges.attach(results)
     status_switch = live_status.switch_doc()   # None while DIPCAST_LIVE_STATUS is off: then the data says nothing new
     doc = {"generated_at": generated.isoformat(), "version": __version__, "n": len(results), "build": health,
            "lead_skill": lead_skill(), "ecoli_check": ecoli_check(),

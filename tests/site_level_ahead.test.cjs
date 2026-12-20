@@ -41,3 +41,29 @@ test('nothing today, on day 4, at a lake, or with the switch off', () => {
   assert.doesNotMatch(cell('z', FRI), /Forecast/);
   assert.equal(O.levelAhead({ahead: [{day: FRI, lead: 2, band: 'flood', change: 'higher'}], ahead_wording: 'a'}, FRI, 'tomorrow'), '');
 });
+
+// The live redesign's Conditions box (preview/model.js, answer): the same wording on its own row on days 1 to 3, under
+// a key that is not "River level", so app.js never dates it as today's reading or swaps today's reading in for it.
+test('the redesign shows the forecast as its own row on days 1 to 3 only', () => {
+  globalThis.levelAhead = O.levelAhead;
+  const row = (w, day, kind, extra = {}) => {
+    const data = M.prepare({generated_at: GEN, spots: [spot(w, kind)]}, NOW), s = data.spots[0];
+    Object.assign(s.river_state, extra);
+    return M.answer(s, day, data, NOW).conditions.find(c => /forecast/i.test(c.k));
+  };
+  try {
+    const fri = row('a', FRI);
+    assert.equal(fri.k, 'River level forecast');
+    assert.equal(fri.v, 'Forecast for tomorrow: high for this gauge');
+    assert.match(fri.note, /^Gauge at Addingham\. An estimate .* not a reading\. Not part of the level\.$/);
+    assert.match(row('b', FRI).v, /^Forecast: likely higher than today, high for this gauge$/);
+    assert.equal(row('a', THU), undefined);                       // today keeps the reading alone
+    assert.equal(row('a', MON), undefined);                       // day 4 failed the read
+    assert.equal(row('a', FRI, 'lake'), undefined);
+    assert.equal(row(undefined, FRI), undefined);                 // switch off
+    assert.equal(row('a', FRI, 'river', {stale: true}), undefined);
+    const today = M.answer(M.prepare({generated_at: GEN, spots: [spot('a')]}, NOW).spots[0], THU,
+      M.prepare({generated_at: GEN, spots: [spot('a')]}, NOW), NOW).conditions;
+    assert.ok(!today.some(c => c.k === 'River level forecast'));
+  } finally { delete globalThis.levelAhead; }
+});

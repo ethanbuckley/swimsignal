@@ -391,7 +391,9 @@ def attach(results: list[dict], now, path=None) -> int:
         with _LOCK:
             con = _conn(path)
             try:
-                got = con.execute(f"""SELECT gauge, lead, target_day, now_m, pred_m, pred_band FROM {TABLE}
+                got = con.execute(f"""SELECT gauge, lead, target_day, now_m, pred_m, pred_band,
+                                      -- a string, made in the database: a TIMESTAMPTZ fetched into Python needs pytz
+                                      strftime(timezone('UTC', issued_at), '%Y-%m-%dT%H:%M:%SZ') FROM {TABLE}
                                       WHERE issue_day = ? AND lead <= ?""", [day0, max(SHOWN)]).fetchall()
             finally:
                 con.close()
@@ -400,12 +402,14 @@ def attach(results: list[dict], now, path=None) -> int:
         return 0
     by = {}
     gs = gauges()
-    for ref, lead, tday, now_m, pred_m, pb in got:
+    for ref, lead, tday, now_m, pred_m, pb, issued in got:
         rng = gs[ref]["high"] - gs[ref]["low"]
         ch = (pred_m - now_m) / rng
         change = "higher" if ch > SAME_SHARE else "lower" if ch < -SAME_SHARE else "same"
         by.setdefault(ref, []).append({"day": str(tday), "lead": int(lead), "band": pb, "change": change,
-                                       "level_m": round(float(pred_m), 2)})
+                                       "level_m": round(float(pred_m), 2),
+                                       # When the row was made: the page says a forecast made before the latest reading.
+                                       "issued_at": issued})
     n = 0
     for r in results:
         rs = r.get("river_state")

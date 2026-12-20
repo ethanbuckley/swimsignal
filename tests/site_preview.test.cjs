@@ -15,7 +15,7 @@ Object.assign(globalThis, L, EA);   // in the page the two files' names are glob
 const M = require(path.join(SITE, 'preview/model.js'));
 const PLAN = require(path.join(SITE, 'plan.js')), LISTS = require(path.join(SITE, 'lists.js'));   // the live site's own rules, which the page calls
 const read = f => fs.readFileSync(path.join(SITE, 'preview', f), 'utf8');
-const PAGE = read('index.html'), JS = read('app.js'), MODEL = read('model.js'), CSS = read('preview.css'), MAP = read('map.js'), ALERTS = read('alerts.js'), HOST = read('host.js');
+const PAGE = read('index.html'), JS = read('app.js'), MODEL = read('model.js'), CSS = read('preview.css'), MAP = read('map.js'), ALERTS = read('alerts.js'), HOST = read('host.js'), RIVER = read('river.js');
 const LIVE = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
 
 const GEN = '2026-11-24T13:21:00+00:00', NOW = Date.parse('2026-11-24T14:00:00Z');
@@ -37,11 +37,11 @@ test('the page is out of search engines, shares only the rules, and keeps the li
   assert.match(PAGE, /<meta name="robots" content="noindex, nofollow">/);
   assert.deepEqual([...PAGE.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]),
     ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'preview/host.js', 'reviews.js', 'visits.js', 'illness.js',
-      'spotscores.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/alerts.js', 'preview/map.js', 'preview/app.js']);
+      'spotscores.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/river.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/app.js']);
   // Every address is read against the site's root, as the live pages' are: the page says where that is, and where it is under it.
   assert.match(PAGE, /<html lang="en-GB" data-home="preview\/">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
   assert.ok(PAGE.indexOf('<base href="../">') < PAGE.indexOf('href="fonts/'), 'the <base> comes before the first relative address');
-  for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['map.js', MAP], ['alerts.js', ALERTS]]) assert.doesNotMatch(text.replace('<base href="../">', ''), /["'`(]\.\.\//, `${name}: nothing is asked for from "../"`);
+  for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['map.js', MAP], ['alerts.js', ALERTS], ['river.js', RIVER]]) assert.doesNotMatch(text.replace('<base href="../">', ''), /["'`(]\.\.\//, `${name}: nothing is asked for from "../"`);
   assert.doesNotMatch(CSS, /text-transform:\s*uppercase|linear-gradient|border-radius:\s*(?:999|[1-9]\d)px|letter-spacing:\s*0?\.\d+em/);   // the looks Ethan named as machine-made
   // The app look (8 December 2026): one typeface, a light bar, and every corner one of three tokens.
   assert.match(CSS, /--font-text: "Figtree", system-ui/); assert.match(CSS, /--font-display: var\(--font-text\);/); assert.doesNotMatch(CSS, /Source S/);
@@ -51,7 +51,7 @@ test('the page is out of search engines, shares only the rules, and keeps the li
 });
 
 test('nothing in the scripts stops an older iPhone', () => {
-  for (const [name, text] of [['app.js', JS], ['model.js', MODEL], ['map.js', MAP], ['alerts.js', ALERTS], ['host.js', HOST]]) {
+  for (const [name, text] of [['app.js', JS], ['model.js', MODEL], ['map.js', MAP], ['alerts.js', ALERTS], ['host.js', HOST], ['river.js', RIVER]]) {
     assert.doesNotMatch(text, /\(\?<[=!]/, `${name}: a lookbehind is refused by Safari before 16.4, and stops the whole script`);
     assert.doesNotMatch(text, /behavior:\s*'instant'/, `${name}: refused by Safari before 15.4`);
     assert.doesNotMatch(text, /\.at\(|structuredClone|\?\?=|\|\|=|&&=/, name);
@@ -63,7 +63,7 @@ test('nothing is called safe or clean, and no em-dash is written', () => {
   // One sentence may use the word: the alerts' own, the live page's, which says what no alert does not mean.
   const NOT_CLEAN = 'so no alert does not mean the water is clean';
   assert.ok(LIVE.includes(NOT_CLEAN) && JS.includes(NOT_CLEAN));
-  for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['model.js', MODEL], ['preview.css', CSS], ['map.js', MAP], ['alerts.js', ALERTS], ['host.js', HOST]]) {
+  for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['model.js', MODEL], ['preview.css', CSS], ['map.js', MAP], ['alerts.js', ALERTS], ['host.js', HOST], ['river.js', RIVER]]) {
     assert.doesNotMatch(text.replace(/env\(safe-area-inset-(top|bottom|right)\)/g, '').split(NOT_CLEAN).join(''), /\b(safe|clean|safely|cleaner)\b/i, name);   // in push's consent and email's
     assert.doesNotMatch(text, /—/, name);
   }

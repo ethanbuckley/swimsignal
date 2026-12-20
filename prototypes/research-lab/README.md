@@ -75,6 +75,9 @@ SwimSignal app means another server or an old service worker holds that port: pi
   maps. Since 8 December 2026 on the site's own page, ink and typeface, with no grain, dark opening or monospaced face.
 - `sampling/gaps.json`: every spot's place and samples, the calendar and the fixed-day rain shares, from
   `scripts/lab_sampling_gaps.py` (committed files only; `check` matches it to the planner's file, which exhibit 5 also reads).
+- `storm/` (exhibit 11): a replay of 12 to 19 December 2026 on the Wharfe. It reads
+  `../../data/research/storm_wharfe_2026_12.v1.json`, made by `scripts/make_storm_replay.py` from the river twin's
+  snapshot, EA readings and the build's overflow polls (the script's docstring has the exact inputs). No cover picture yet.
 - `assets/covers/`: the ten exhibits' covers as 320 px pictures, for the Research page, Accuracy and a place's
   "Explore the evidence". All nine retaken on 11 Dec 2026, and exhibit 10's taken the same way the same day, from this front page's light drawn covers of 8 Dec (a local
   build, headless Chrome at 2x: each cover drawn square at 320 px with its corners and text hidden and the map widened

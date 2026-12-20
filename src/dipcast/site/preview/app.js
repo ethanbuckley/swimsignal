@@ -1273,11 +1273,14 @@ function offersHtml(v) {
 // "River Lune, Devil's Bridge, Kirkby Lonsdale" is Devil's Bridge in a sentence.
 const shortName = s => { const x = s.name.split(', '); return x.length > 1 && s.river && x[0] === s.river ? x[1] : x[0]; };
 const actWord = a => ({ paddle: 'by kayak or canoe', sup: 'by paddleboard' })[a] || '';
+// Official advice on a suggestion, in the plan's brief words (P.official): only on a place the plan names itself,
+// since planAnswer never suggests one under advice. A notice that does not restrict swimming is read first, too.
+const betAdvice = s => { const o = P.official(s); return !o ? '' : `<p class="brief-official"><b>${o.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(o.brief)}. ${o.restricts ? 'Follow it first.' : 'Read it first.'}</p>`; };
 function betHtml(o, k, head, why, extra = '') {
   const s = o.s, l = dayLevel(s, PLAN.day);
   return `<div class="bet${k === 1 ? ' best' : ''}"><p class="bet-k">${k} · ${esc(head)}</p>
     <p class="bet-h"><a href="${link({ id: s.id, day: PLAN.day })}">${esc(s.name)}</a><span class="bet-lv ${P.cls(l)}">${esc(P.shortLevel(l))}</span></p>
-    <p class="meta">${esc(P.capFirst(milesAway(o.miles)))}${s.river && !s.name.includes(s.river) ? ` · ${esc(s.river)}` : ''}</p>${why ? `<p class="bet-why">${why}</p>` : ''}${extra}</div>`;
+    <p class="meta">${esc(P.capFirst(milesAway(o.miles)))}${s.river && !s.name.includes(s.river) ? ` · ${esc(s.river)}` : ''}</p>${betAdvice(s)}${why ? `<p class="bet-why">${why}</p>` : ''}${extra}</div>`;
 }
 function planAnswerHtml() {
   const f = PLAN.from; if (!f || (f.here && !here)) return '';
@@ -1285,7 +1288,10 @@ function planAnswerHtml() {
   const byId = new Map(DATA.spots.map(s => [s.id, s])), milesOf = s => P.kmBetween(start, s) / MILE_KM;
   const river = PLAN.river && DATA.spots.some(s => s.river === PLAN.river) ? PLAN.river : null, p = { ...PLAN, river };
   const A = planAnswer(planSpots(DATA.spots, p, milesOf), p, byId, milesOf, 5);
-  if (!A.best) return '';
+  // The places under official advice within reach, apart and with their advice: never a suggestion (plan.js, planAnswer).
+  const advisedHtml = !A.advised.length ? '' : `<h3>Under official advice</h3><ul class="also advised">${A.advised.map(o => `<li><a href="${link({ id: o.s.id, day: PLAN.day })}">${esc(o.s.name)}</a> <span class="meta">${esc(milesAway(o.miles))}</span>${betAdvice(o.s)}</li>`).join('')}</ul>`;
+  if (!A.best) return !A.advised.length ? '' : `<section class="block answer" aria-labelledby="ans-h"><h2 id="ans-h" tabindex="-1">No place to suggest</h2>
+    <p class="sec-lede">Every listed place within reach is under official advice against swimming. Try a longer distance.</p>${advisedHtml}</section>`;
   const day = PLAN.day, best = A.best.s, b = A.backup && A.backup.s, name = f.here ? 'where you are' : f.name;
   const why = s => esc(((P.answer(s, day, DATA, now()).why || [])[0]) || '');
   // A paddle's finish: the first listed spot downstream (stretches.py), inside the best bet so the trip reads as one.
@@ -1305,6 +1311,7 @@ function planAnswerHtml() {
       : `<button type="button" class="btn primary" data-do="plan-keep" data-spot="${esc(best.id)}"${b ? ` data-backup="${esc(b.id)}"` : ''}${fin ? ` data-finish="${esc(fin.id)}"` : ''}>Keep this plan</button>`}
       <a class="btn" href="${HOME}?view=map#at=${best.lat},${best.lon}" data-do="plan-map" data-id="${esc(best.id)}">${IC.map}See on the map</a></p>
     ${A.others.length ? `<h3>Also within reach</h3><ul class="also">${A.others.map(o => `<li><a href="${link({ id: o.s.id, day })}">${esc(o.s.name)}</a> <span class="meta">${esc(milesAway(o.miles))}</span> <span class="${P.cls(o.level)}">${esc(P.shortLevel(o.level))}</span> <button type="button" class="textbtn" data-do="plan-b" data-id="${esc(o.s.id)}">Make plan B</button></li>`).join('')}</ul>` : ''}
+    ${advisedHtml}
     <p class="meta">Low risk is the forecast for sewage pollution, not a safety check. Miles in a straight line.</p></section>`;
 }
 function planResultsHtml() {
@@ -2188,6 +2195,10 @@ function amenitiesHtml(s) {
     <p class="meta">A mapped toilet may be closed in winter, or gone, and a car park may charge or close: check before you rely on one. A straight line is not a route.</p>
     <p class="meta">Mapped by OpenStreetMap: ${AMEN_CREDIT.replace(/\.$/, '')}, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p></section>`;
 }
+// Rain day by day (preview/rain.js; docs/DESIGN.md, "Rain day by day on a place's page", 19 December 2026): the last
+// 7 days, estimated, and the forecast days, from the place's own file. A listed place only; none until its file comes.
+const rainDaysTile = s => { const got = details.get(s.id), t = got && got.detail ? got.detail.rain_timeline : null;
+  return s.unlisted || !t || !window.RainDays ? '' : foldSec(RainDays.html(t), 'raindays', RainDays.said(t)); };
 // After a swim (docs/DESIGN.md, "Pubs, ice cream, baths, parks and nature near a place", 17 December 2026): pubs, ice
 // cream and baths or saunas within 1 km, from OpenStreetMap (amenities.pub, .icecream, .bath; scripts/make_amenities.py).
 // Only named places, up to three of each, nearest first. As mapped, not checked: a gap is no tile, never "none here".
@@ -2367,7 +2378,9 @@ function placeHtml() {
           s.unlisted ? '' : '<p class="meta chat-said" id="chat-said" role="status"></p>'}` : ''}</div>
       ${condsHtml(s, day)}
     </div>
+    ${window.RiverChart && !s.unlisted ? window.RiverChart.slot(s, day === today(), now()) : ''}
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
+    ${rainDaysTile(s)}
     ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s))}
     ${labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : ''}
     ${s.unlisted ? '' : foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))}
@@ -2540,7 +2553,7 @@ function labHtml(s, tile = false) {
   return `<section class="labx" id="lab-exhibits" aria-labelledby="labx-h">${tile ? '<h2 id="labx-h">Research Lab</h2>' : '<h3 id="labx-h">Explore the evidence</h3>'}
     ${items.length ? `<ul class="routes">${items.map(([k, href, name, line]) => `<li><a href="${esc(href)}"><img src="${LAB_COVER(k)}" alt="" width="56" height="56" loading="lazy" decoding="async"><span><small>Exhibit ${k}</small><b>${esc(name)}</b>${esc(line)}</span></a></li>`).join('')}</ul>`
       : '<p class="sec-lede">No Research Lab exhibit holds a record for this spot yet.</p>'}
-    <p class="meta">Research Lab: exploratory, on data already read. It changes nothing in this forecast. <a href="lab/">All ten exhibits</a> · <a href="research.html">Research and data</a></p></section>`;
+    <p class="meta">Research Lab: exploratory, on data already read. It changes nothing in this forecast. <a href="lab/">All eleven exhibits</a> · <a href="research.html">Research and data</a></p></section>`;
 }
 // From swimmers: notes on a visit, reviews and reports of illness, each the live site's own script (visits.js,
 // reviews.js, illness.js), which draws its own part and takes what a swimmer sends. They look for the place they
@@ -2610,7 +2623,7 @@ function draw(opts = {}) {
   if (!s && route.screen === 'find' && app.querySelector('.brief')) noteMorning(briefSpots());
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
-    mountSatview(); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
+    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
   unfold(app.querySelector('section.sec[data-sec].open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); } else jsaved = null;
   if (route.view === 'plan') mountOuting();

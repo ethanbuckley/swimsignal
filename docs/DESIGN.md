@@ -8690,6 +8690,18 @@ What the page does now.
 
 The full list within reach stays under the answer, as before.
 
+### Never a suggestion under official advice (19 December 2026)
+
+Ethan's review of #1051 found Ullswater, Glenridding, set under advice against bathing, offered as plan B with a green
+"Low risk" and no warning. `planAnswer` sorted plan B by group and catchment only; `planSpots` puts advised places last
+in their group but still in it. Now (**new**, plan.js `planAnswer`): a place under official advice restricting
+swimming (`planAdvised`) is never the best bet, plan B or one of "Also within reach". Those within reach are listed
+after them under "Under official advice", nearest first, each with its advice in the brief form and "Follow it first."
+A place the visitor picked, or kept as spot or plan B, stays, and its card now shows its advice or notice
+(`betAdvice`). With every place within reach under advice the answer says "No place to suggest" and lists them. A
+notice that does not restrict swimming does not exclude a place; the card shows it to read first. The lists of places
+below the answer are unchanged.
+
 ## Measured river change on the spot page (18 December 2026)
 
 **New placement.** The River level cell in the main spot page’s Conditions section shows the measured change and its two UK times directly below the gauge. The different-watercourse qualification moves into view beside the station. Both use the existing caption style.
@@ -8834,3 +8846,159 @@ search-first Home, natural map colours, Saved's aligned days) and found three fa
   right (**new**).
 - **Not done**: the Open Water swimmer logo with the orange head waits for the approved file. Place pages keep their
   current layout; their redesign is a separate proposal.
+
+## River level over the last week on a place's page (19 December 2026)
+
+A chart of the spot gauge's measured level, built on the River level row (**already decided**: "Conditions gives the
+river level", 4 December, and "Measured river change on the spot page", 18 December). Data: `level_history.py` writes
+`data/levels/<gauge>.json`; words and drawing: `preview/river.js`; mount: two lines in `preview/app.js`.
+
+- **Where (new).** Its own section straight after today's Conditions, above "Behind the level": "River level" (or
+  "Lake level"). Today's tab only, and only while the Conditions row shows a current reading (**already decided**: a
+  gauge reading says nothing about Saturday).
+- **The word (already decided).** "Usual level, rising" and the rest are `gaugeCondition`'s, the Conditions row's own:
+  the same 5 cm rule, same-river gauge, trend ending within six hours. The chart never works out a word of its own.
+  Under it the level and the UK reading time; the browser adds the age and keeps it current each minute.
+- **The line ends at that reading (new).** The chart stops at the reading the section shows (`river_state`), and the
+  words under it end on it ("to 1.11 m (the reading above, 12:45)"). The build makes them the same reading: where the
+  kept readings run past the latest lookup's, the spot's reading moves on to the newest kept one before anything reads
+  it (level_history.newest_reading; Ethan, 19 Dec: use the newest reading, never cut real readings off). The page keeps
+  a guard for files and spot data from different builds: a newer page reading than the file's last is added at its own
+  time (joined only when it is the next slot, else a dot after a gap), and file readings after the page's are left off.
+- **24 hours, 48 hours, 7 days (new; Ethan, 19 Dec: 48 hours first).** The page's existing chips (`.chip`,
+  `aria-pressed`, 44 px), one tap away.
+- **Reading a point (new).** Tap or drag on the chart, or focus it and use the arrow keys (Home, End, Escape): a cross on
+  the nearest real reading and "1.11 m, measured Sat 19 Dec, 12:45" above the chart. Nothing in a gap. Over a forecast
+  bar: "Daily average forecast for Sun 20 Dec: 0.63 m, issued 07:20. Not a reading." Vertical scrolling still works
+  (`touch-action: pan-y`).
+- **Gaps are gaps (new).** Readings sit on the gauge's own time step; a slot the gauge sent nothing for is null in the
+  file and a break in the line. Nothing is drawn between two readings with a missing one between them. The words under
+  the chart count the gaps.
+- **The usual range (Ethan, 19 Dec).** The range the word already uses: "the usual range according to the Environment
+  Agency (0.09 to 1.80 m; the EA does not publish the years it covers)", or for SEPA "from SEPA daily means, 2021 to
+  2026". The chart's height is the readings' and the forecast's, never stretched to the range. Where the range crosses
+  the chart it is shaded; where every value drawn is inside it (or all above, or all below) there is no shading, and a
+  sentence in ink under the chart says so: "Every reading in the last 48 hours was inside the usual range according to
+  the Environment Agency (...)". No band and "This gauge has no usual range." where it has none.
+- **Forecast apart (already decided wording, new picture).** Where RIVER-LEVEL-AHEAD rows are on the page (switch
+  `DIPCAST_RIVER_LEVEL_AHEAD`), the 7-day chart runs three days past a dotted line labelled "Daily average forecast"
+  with a flat dashed-outline bar across each day from midnight: a day mean, so never a line from the last 15-minute
+  reading, and the night between now and midnight stays empty. The legend names "Measured level" and "Daily average
+  forecast". The lines under it are `levelAhead`'s wording with `dayNm`'s day name and outing.js's estimate
+  tag, then the note of the "River level forecast" row (#1044): the same words that row shows on that day's tab. The
+  lines are on today's tab only and the row on later tabs only; a test holds the two apart. Days 1 to 3 only. Never
+  "safe"; never part of the level.
+- **When the forecast was made (new; Ethan, 19 Dec: prominent).** "Issued 07:20" on the chart beside the dotted line,
+  and first in the forecast block, in bold: "Forecast issued 07:20 today, before the latest readings." from the log's
+  own time (`ahead[].issued_at`). The values are drawn as logged, never moved or hidden.
+- **Readings that have left the forecast behind (new).** When the reading shown is more than 0.12 m from day 1's
+  forecast mean (twice the day-1 backtest error, 0.060 m) or in another band word, and the forecast was issued before
+  it: "Readings since then are well above this forecast." (or below), in bold, on the chart's label and in the words.
+  Words and weight only, no level colour. Whether such a forecast should be withheld is Ethan's decision with the release
+  record; nothing here withholds one.
+- **Look (already decided, "The app look").** Figtree, the accent for the line, the river colour for the band,
+  hairline grid, no gradient, no shadow. Inline SVG drawn to the box's own width, so text keeps its size on a phone.
+  The SVG has `role="img"` and an `aria-label` with the same sentence printed under it.
+- **No third-party request (already decided, "Type").** The page reads its own `data/levels/` file, written at build;
+  the browser asks the EA and SEPA nothing.
+- **No upstream gauge yet.** No spot's data links an upstream gauge today; the section names the gauge, its distance
+  and "on a different watercourse" where that is so.
+
+## Rain day by day on a place's page (19 December 2026)
+
+Workstream 2 of the December brief: past and forecast rain on a place's own page. Code: `src/dipcast/rain_timeline.py`
+(build), `src/dipcast/site/preview/rain.js` (tile and sheet), `rainDaysTile` in `preview/app.js`.
+
+- **A tile, "Rain day by day"** (**new**), after the river's places and before The record here. It leads with a figure,
+  as every tile does (**already decided**: "Every tile leads with a figure", 9 December): "Rain here, last 7 days",
+  "14 mm", then one column a day for the 7 days before today, today and the 4 days after it, then one sentence:
+  "Estimated by a weather model, not measured. Forecast: 8 mm from now to Wednesday, most on Monday."
+- **Beside the Conditions tile's rain, not in place of it** (**already decided**: "The rain's window said one way", 12
+  December). The Conditions figure stays the 2 days to midday, the window the forecast uses, and the sheet says the two
+  windows differ. One tile, one figure ("Rain at the nearest gauge on an English beach's page", 14 December).
+- **Estimated, never measured** (**new**). Every figure is Open-Meteo's: the past hours are the weather model's own
+  record of the rain, not a gauge. The face says "Estimated by a weather model, not measured" and the sheet says
+  neither part is a rain gauge's reading. The EA gauges stay their own tile on beach pages.
+- **Past dark, forecast lighter, a line between** (**new**). The past is the rain's dark blue (#1f5a85), the forecast a
+  lighter blue (#6a98bd, 3:1 on the card), and a line in ink marks the hour the rain was fetched, inside today's
+  column. A caption under the face's columns says "Estimated | Forecast" at that line. **Not hatching**: hatching is
+  already the mark for missing data (`--gap`, the Lab's look), so a hatched forecast would read as a gap. The scale is
+  at least 10 mm, so a damp week does not fill the box as a wet one would.
+- **A gap is no figure** (**already decided**, the beach gauges' rule): a day needs 90% of its hours, and a part with
+  fewer is "no estimate" or "no forecast", drawn as an empty column with a dashed foot, never 0.
+- **The catchment, where the build already has one** (**new**). The 44 river-level-ahead gauges list their places and
+  catchment squares. Where a place reads one, the sheet adds the same days as the mean over those squares, the rain the
+  river level forecast reads, with how many squares had a figure. No other catchment mean exists in the build, so no
+  other place gets one.
+- **No "wetter than usual" sentence** (**new**, by absence). The only norm in the data is `rain_usual.py`'s, for the 2
+  days to midday, at river places with no overflow upstream, and its places are decided ("A rain word where no
+  overflow is upstream", 25 November: not in other tiles). There is no norm for 7 days, so nothing is said.
+- **No band from the ensemble** (**new**, by absence). The three Met Office ensemble members are fetched for the
+  overflows' squares, not the place's own, so a range at the place would need new requests.
+- **Credit** in the sheet: Open-Meteo, CC BY 4.0, and the Met Office's Crown copyright, CC BY-SA 4.0, as Terms gives
+  them, with a link to Sources and licences (**already decided**: credits in the sheet and in Terms, 11 December).
+- **Requests:** none. `rain_timeline.attach` reads the forecast cache the build has just filled (`forecast_<cell>`
+  files) and skips a file over 24 hours old. The days go in `data/spot/<id>.json` (`DETAIL_FIELDS`), about 300 bytes
+  a place, so `spots-lite.json` does not grow.
+
+- **Day letters under the face's columns** (**new**, Ethan's follow-up, 19 December): a letter a day, today's in ink
+  and underlined, so the columns read without opening the sheet. The face stays one target: a tap anywhere on it opens
+  the sheet, as on every tile.
+- **A tap on a column in the sheet gives its day in words** (**new**): each column is a button (keyboard too) and its
+  figures appear under the columns, "Saturday 19 December: 2.4 mm estimated to 14:39, then 1.3 mm forecast.", to one
+  place; a day with no figure says "no figure". At 375 px a column is 25 by 150 px.
+- **Measured at the nearest gauge, its own block** (**new**): "Measured at the Osney Lock gauge, 2 miles south-east",
+  the 24 hours to the latest reading, then each whole day its readings cover and today to the latest reading. Under
+  the estimate, after its credit, with a rule above it, and never drawn in the columns. The gauge is the nearest EA
+  15-minute gauge within 10 km (`data/processed/place_rain_gauges.v1.json`, `scripts/place_rain_gauges.py`: 112 of
+  122 places, 82 gauges). No request of its own: the beach gauge fetch already reads the whole network's readings and
+  now keeps these measures too (`place_gauges.measures`), so it has only the hours that cache holds (up to 96). Gaps
+  and stale gauges follow the beach tile's rules (**already decided**, 14 December): "Readings missing … so no total",
+  "No reading since 03:00 on Sat 19 Dec. That is not a reading of no rain." Credit: EA real-time data API (Beta), OGL.
+
+**Checked:** River Thames, Port Meadow, with this afternoon's live files and a fresh Open-Meteo answer for its square
+and the Farmoor catchment's 8 squares, at 375 px and 1,440 px, the tile and its sheet. **Not checked:** a full build,
+which runs on merge.
+
+## Exhibit 11, a storm on the Wharfe: a replay, never a live view (19 December 2026)
+
+Ethan asked for a public Galileo Explorer that replays a real storm across a river network, Wharfe first. Code:
+`prototypes/research-lab/storm/` (`lab/storm/`), data `data/research/storm_wharfe_2026_12.v1.json` from
+`scripts/make_storm_replay.py`. Tests: `tests/test_storm_replay.py`, `tests/test_lab_build.py`.
+
+- **Where it lives: a Lab exhibit, number 11 (already decided).** The Lab is where exploratory evidence goes ("The
+  Research Lab on the app look", 8 December; "An exhibit's opening"). Title, question, answer with its figures folded,
+  scope line, "Data as of", numbered sections, pager, "Back to the forecasts". The internal prototype at
+  `prototypes/galileo-explorer/` stays unpublished; this page is a smaller public cut of its storm replay with fewer
+  layers (no flow estimates, no published risk words, no satellite picture).
+- **New: "Replay" beside the clock, always.** The clock reads "Replay 1 pm, Wednesday 16 December 2026", never "now".
+  The opening's scope line says "A replay of 12 to 19 December 2026, from records. Not a live forecast."
+- **New: the forecast appears when the replay reaches the hour it was made.** Before 6 pm on 15 December the chart
+  marks "A forecast is made here" and draws none; from that hour it shows the whole forecast as issued (dashed middle
+  line, shaded 10 to 90% range), and the measured line catches up with it as the replay runs. So no frame shows a
+  forecast before it existed.
+- **New: one shade for the river.** Each stretch takes its gauge's level against that gauge's own lowest and highest
+  in the week, light to dark teal. Not the twin's low/usual/high bands: on those the whole week stayed "usual" below
+  Ilkley and the rise could not be seen travelling.
+- **New: kinds kept apart on the map.** Rain gauges (measured) are circles, hollow and dashed for an hour with no
+  reading, never drawn as dry. The weather model's rain is faint squares clipped to the catchment, ending at 6 pm on 15
+  December with a line on the map saying so. Overflows are hollow squares, filled rust while a monitor reports a
+  discharge. "Missing is not none" is kept from the overflow wording rules (15 December).
+- **New: the guided steps' numbers come from the file** (`story()` and `answer()` in the script; a test recomputes
+  them). The opening quotes the phase 2 backtest beside the week (HY0's range held 27 to 36% over 21 months) so the
+  week's 79% is not read as a good model.
+- **Not Leaflet (already decided).** The brief named Leaflet. The Lab draws its maps in SVG with no tiles ("drawn
+  catchments", "One shell"), and the replay restyles ten river groups per frame; tiles would add requests on a phone
+  and nothing the replay needs.
+- **Look:** Figtree from page.css, white tiles at the Lab's 18 px corner, the site's teal and the Lab's `--pick` for the
+  cursor and active overflows. No shadows, gradients, pills or eyebrows.
+- **Not done:** no cover picture in `assets/covers/` (the exhibit is not linked from the Research page, Accuracy or a
+  place yet); no satellite rain (no estimate exists locally for this window); not in `lab/places.json`.
+- **Follow-up, same day (new):** the gauge line and picker say "Arthington, 29 km upstream of Tadcaster by river"
+  (Tadcaster: "the lowest gauge on the map"). The forecast's line starts at its first hour with an open circle and is
+  never joined to the measured line; the chart has its own key (solid ink measured, dashed teal forecast, shaded range,
+  rain bars). A readout over the chart gives the hour, the measured level and, after 6 pm on 15 Dec, the forecast and
+  its range. Tap or drag sideways on the chart moves the replay (`touch-action: pan-y`, so vertical drags still
+  scroll); with focus, arrow keys move an hour, Shift a day, Home and End the ends; "[" and "]" step back and on.
+  Play, Back, Next, the picker and the slider are 44 px or more.
+- **Reverses nothing.**
