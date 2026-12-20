@@ -86,3 +86,45 @@ of the target, not removed. The top is today's typical high.
 
 One Hydrology request per gauge for the station lookup and one for its whole daily-max series: under 100 requests,
 a few MB, sequential with a pause. No other source.
+
+## Result (added after the held-out read, 20 December 2026)
+
+Run order, each step pushed before the next: statement `af2e8fb`; script, tests and frozen file `7cacbce`
+(`data/research/river_recovery_frozen.v1.json`, SHA-256 `273e8a7b…`, fitted on days before 1 October 2021); held-out
+read once, `docs/RIVER-RECOVERY-2026-12-heldout.json`. Inputs hashed in the frozen file and checked before the read.
+
+**Coverage.** 31 of 44 gauges have an EA Hydrology daily-maximum series; 13 do not (listed in the frozen file's
+`fetch_log`) and are out of scope, as stated. Of the 31, 22 gauges on 10 river systems had a scorable held-out issue.
+
+**Held-out, 1 October 2021 to 30 September 2025: fails on accuracy, as stated.**
+
+| | R1 "tomorrow" | B0 climatology (baseline) | C1 recession (candidate) |
+|---|---|---|---|
+| Mean absolute error, days | 0.90 | **0.87** | 1.39 |
+| Exact day | 60% | 57% | 36% |
+| Mean error (late +) | −0.90 | −0.51 | +1.07 |
+
+- MAE(B0) − MAE(C1) = −0.51 days, 95% interval −0.90 to −0.05 (river systems resampled): C1 is worse.
+- Conditions: 1 (C1 at least 10% better than B0) no; 2 (C1 better than R1) no; 3 (80% interval holds 70% to 90%)
+  yes, 82%; 4 (at least 100 issues on 8 systems) yes, 134 on 10.
+- 134 issues: 81 were back inside the usual range the next day, 40 in 2 or 3 days, 13 in 4 to 7 days; none took
+  more than 7. Half the issues are at four gauges (Hug Bridge, Izaak Walton, Buildwas, Hannington Bridge).
+
+**Diagnosis (exploratory, on the read's rows).** C1 is late by about a day on average. Its recession factor is the
+median over all falling days above the top in training, which long, slow spells dominate, so a large event at a fast
+gauge is given a slow fall. It is better than B0 at two gauges with the most varied spells (Izaak Walton 0.83 against
+1.11; Hannington Bridge 1.23 against 1.46) and much worse on the Severn and at Farmoor (Buildwas 2.43 against 1.14;
+Farmoor 4.00 against 1.14). Climatology itself is mostly "1 day": at daily resolution most high spells at these gauges
+are short.
+
+## What happened next (20 December 2026)
+
+As stated for a fail on accuracy: the observed "Since the highest reading" stays the product (place pages and river
+pages, PR #1067), and no return time is forecast anywhere. No model here is retuned on these years.
+
+**Next deliverable: candidate B1, conditional climatology.** Each gauge's past K split by how far above the top the
+issue day was (training terciles), with the 80% range from the same past spells. It answers the diagnosis directly
+(how high decides how long) and stays simple. Its statement, fitted on every year to 30 September 2025, is frozen
+before any day from 1 October 2025 is joined; it is read once on the water from 1 October 2025 when that holds at
+least 100 issues on 8 systems (count checked on or after **1 April 2027**; if short, the read moves to 1 October
+2027). The years read here are now development data for B1 and are labelled so.
