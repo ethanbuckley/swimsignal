@@ -2654,9 +2654,9 @@
    ],
    "verdict": "Not yet run. A recency note found production uses recency 0.25, not 1 as the statement said, and added a reported arm (P1).",
    "scope": "Overflows recorded as upgraded; a pass leads only to a 28-day shadow.",
-   "stage": "scheduled",
-   "stage_note": "Run after the state release on or after 2 December 2026.",
-   "next": "Run on or after 2 December 2026.",
+   "stage": "waiting",
+   "stage_note": "Readiness checked 20 Dec 2026 without reading any outcome: approved, and layer 1 and the 13 Sep annual returns match. Waits on October 2026 rain for about 1,650 cells (Ethan's approval of the fetch), the harness, and the yearly zips on the run machine.",
+   "next": "Run by 31 January 2027, or nothing is adopted for 2027 under its own late-data rule; the harness can be written now.",
    "read_on": "2026-12-02",
    "records": [
     {
@@ -2665,11 +2665,16 @@
     },
     {
      "doc": "docs/UPGRADED-OVERFLOWS-TEST-B-RECENCY-NOTE-2026-10.md"
+    },
+    {
+     "doc": "docs/UPGRADED-OVERFLOWS-TEST-B-READINESS-2026-12.md",
+     "quote": "Yes. The statement says Ethan approves it by merging its PR. PR #325 was merged on 24 Oct 2026 at 18:50 UTC. The"
     }
    ],
    "prs": [
     325,
-    349
+    349,
+    1066
    ],
    "register_note": "The register's \"new-window decision\" and \"existing recency arm\" are not in either doc: the doc sets a run date, and P1 is a start-date arm, not a recency arm."
   },
@@ -3951,8 +3956,8 @@
    "verdict": "Not yet run. A scoping record from an outside review of 1 November 2026: no data fetched, nothing fitted or scored. A weather-adjusted comparison already exists for Ilkley (#298); option B's frozen test runs on or after 2 December 2026.",
    "scope": "Observed against expected spill days at overflows with a cited completion date; not a claim that a river or bathing water is cleaner.",
    "stage": "development",
-   "stage_note": "First check run 20 Dec 2026 (entry restore-2025-2026-12, #1066), from the annual returns' completed-improvement flags, 2022 to 2025 only. Option B is still not run; this check reads none of its 2026 outcomes.",
-   "next": "Case notes for the 13 listed places by 31 January 2027; confirmation on the 2026 returns.",
+   "stage_note": "First check (entry restore-2025-2026-12) and case notes with a spill-hours comparison (entry restore-case-notes-2026-12), 20 Dec 2026, #1066. Option B is still not run; neither reads its 2026 outcomes.",
+   "next": "Confirmation on the 2026 returns, counts and hours (about spring 2027); linking old overflow ids so three more schemes get a base.",
    "records": [
     {
      "doc": "docs/AMBITIOUS-RESEARCH-SCOPING-2026-11.md",
@@ -5959,7 +5964,7 @@
    "scope": "England's EA annual returns 2021-25, overflows with a monitor working 90% or more in the target year and both base years. A hindcast of a past year from other overflows' same-year counts, not a forecast, and not a measure of water quality.",
    "stage": "development",
    "stage_note": "As stated, the company-wide ratio is used, with no range and no word. Internal prototype in prototypes/spill-change/, not in the site build.",
-   "next": "RESTORE's descriptive file with this expected count by 31 Jan 2027; Ethan decides whether the Overflow history page gets a line behind a switch.",
+   "next": "Off-by-default preview on the Overflow history page built (DIPCAST_SPILL_CHANGE_LINE=1, not switched on); Ethan decides whether the page carries it. A banded interval only as a new candidate on the 2026 returns.",
    "records": [
     {
      "doc": "docs/SPILL-CHANGE-2026-12.md",
@@ -5973,21 +5978,45 @@
   {
    "id": "restore-2025-2026-12",
    "project": "RESTORE",
-   "title": "Did overflows with an improvement completed in 2024 spill less in 2025 than the year explains?",
+   "title": "Did overflows with an improvement completed in 2024 spill less in 2025 than comparable unimproved overflows?",
    "section": "data",
    "topics": [
     "overflows",
     "sources"
    ],
-   "verdict": "Exploratory, plan pushed before the join: 46 overflows whose 2024 return recorded a completed scheme reported 0.69 (95%: 0.57 to 0.79) of what comparable unimproved overflows did in 2025, allowing for the year; 750 with an operational improvement 0.83 (0.78 to 0.91).",
+   "verdict": "Exploratory, plan pushed before the join: 46 overflows whose 2024 return recorded a completed scheme reported 0.69 (95%: 0.57 to 0.79) of what comparable unimproved overflows did in 2025, against the same company's unimproved overflows (a comparator that carries every change they shared, not weather alone); 750 with an operational improvement 0.83 (0.78 to 0.91).",
    "scope": "EA annual returns, England, overflows with a monitor working 90% or more in 2022, 2023 and 2025. 35 of the 46 are South West Water's and Severn Trent's. Spill counts as companies reported them; not a water test and not proof that a scheme caused the fall.",
    "stage": "development",
    "stage_note": "RESTORE's first check; development grade because 2025 counts were seen in aggregate. Nothing on the site.",
-   "next": "Case notes for the 13 listed places with such an overflow upstream by 31 Jan 2027; the same plan on the 2026 returns as confirmation.",
+   "next": "Done: case notes and hours (entry restore-case-notes-2026-12). Next: the same plan on the 2026 returns as confirmation.",
    "records": [
     {
      "doc": "docs/RESTORE-2025-STATEMENT-2026-12.md",
      "quote": "| CAP, scheme completed | 46 | 1,848 | 2,963 | 0.62 | **0.69 (95%: 0.57 to 0.79)** |"
+    }
+   ],
+   "prs": [
+    1066
+   ]
+  },
+  {
+   "id": "restore-case-notes-2026-12",
+   "project": "RESTORE",
+   "title": "RESTORE case notes for 13 places, and the same comparison in spill hours",
+   "section": "data",
+   "topics": [
+    "overflows",
+    "sources"
+   ],
+   "verdict": "Plan pushed before any hours or per-overflow 2025 figure. In hours the 46 completed-scheme overflows reported 0.88 (95%: 0.73 to 1.07) of comparable unimproved overflows, not shown in hours, against 0.69 in counts; the check cannot say why they differ. At 10 of the 13 places those overflows held under 8% of base-year spills.",
+   "scope": "EA annual returns 2022 to 2025, England; the same company's unimproved overflows as comparator, carrying every change they shared, not weather alone. No causal or weather attribution; reported-data anomalies at Princetown and Benson are unverified. Not a water test.",
+   "stage": "development",
+   "stage_note": "Internal research, development grade: 2025 counts had been seen in aggregate. Nothing on the site.",
+   "next": "Confirmation on the 2026 returns (about spring 2027); anomaly questions for the companies and any outside use are Ethan's call.",
+   "records": [
+    {
+     "doc": "docs/RESTORE-CASE-NOTES-2026-12.md",
+     "quote": "Reading as stated: **not shown in hours.** The primary interval includes 1. For counts the same plan gave 0.69 (0.57"
     }
    ],
    "prs": [
