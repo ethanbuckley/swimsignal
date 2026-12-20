@@ -1,0 +1,3327 @@
+{
+ "step": "restore-case-notes",
+ "run_at": "2026-12-20T14:32:02+00:00",
+ "statement": "docs/RESTORE-CASE-NOTES-2026-12.md",
+ "stage": "internal research, development grade",
+ "comparator": "same company's overflows with no improvement recorded in 2024 or 2025 (NONE): carries all changes they shared, not weather alone",
+ "inputs": {
+  "annual_returns.parquet": "9f8604f9bbea29b993deadaf70ca92ae9a08050aaa717a731c58e8269db45065",
+  "overflow_record.parquet": "bfdf5b33d84851ccff96ac276b766e7c43ae1b41269e673fddf16fd12e92718c",
+  "overflow_ledger.v1.json": "b705b5ee1cba2a724cda3e96cac7e2c0b874930b16b9b3e5506039de770ff3f8"
+ },
+ "band_ratios_none": {
+  "counts": {
+   "0": 1.7663384695685747,
+   "1": 1.0366861449907119,
+   "2": 0.9146459486416368,
+   "3": 0.8882581872295272
+  },
+  "hours": {
+   "0": 3.0735306214452924,
+   "1": 1.1946139347624336,
+   "2": 0.9202461429499532,
+   "3": 0.9022016605726966
+  }
+ },
+ "part1_hours": {
+  "overflows": 8572,
+  "dropped_missing_hours": 0,
+  "groups": {
+   "CAP": {
+    "n": 46,
+    "observed_hours": 25151.6885445565,
+    "expected_hours": 31295.724922317506,
+    "ratio": 0.8036780936370133,
+    "primary": 0.8811638622507711,
+    "plain": 0.8060532155931824,
+    "primary_95": [
+     0.7308242125729653,
+     1.0732957552993883
+    ],
+    "plain_95": [
+     0.6721544909255219,
+     0.9863507956781076
+    ],
+    "resamples": 2000,
+    "clusters": 80,
+    "seed": 20261220,
+    "by_company": {
+     "Anglian Water": {
+      "n": 2,
+      "ratio": 0.2939646463906924
+     },
+     "Northumbrian Water": {
+      "n": 1,
+      "ratio": 1.027078905339801
+     },
+     "Severn Trent Water": {
+      "n": 12,
+      "ratio": 0.37555246563601763
+     },
+     "South West Water": {
+      "n": 23,
+      "ratio": 0.8551553986496164
+     },
+     "Thames Water": {
+      "n": 3,
+      "ratio": 1.1665754145109868
+     },
+     "Wessex Water": {
+      "n": 5,
+      "ratio": 0.6506201878930457
+     }
+    },
+    "top3_share_of_hours": 0.2787936034747899
+   },
+   "OP": {
+    "n": 750,
+    "observed_hours": 192316.83566634357,
+    "expected_hours": 253514.64825092445,
+    "ratio": 0.7586024594365516,
+    "primary": 0.8184822983317889,
+    "plain": 0.7608443686931021,
+    "primary_95": [
+     0.740780565068027,
+     0.9079667266453999
+    ],
+    "plain_95": [
+     0.6923061262943814,
+     0.8477156839068924
+    ],
+    "resamples": 2000,
+    "clusters": 80,
+    "seed": 20261220,
+    "by_company": {
+     "Anglian Water": {
+      "n": 4,
+      "ratio": 0.5843048384539332
+     },
+     "Northumbrian Water": {
+      "n": 103,
+      "ratio": 0.9020121500784127
+     },
+     "Severn Trent Water": {
+      "n": 327,
+      "ratio": 0.7449811229805334
+     },
+     "South West Water": {
+      "n": 178,
+      "ratio": 0.7131631078914953
+     },
+     "Thames Water": {
+      "n": 8,
+      "ratio": 1.7434695579364354
+     },
+     "United Utilities": {
+      "n": 77,
+      "ratio": 0.831577585711074
+     },
+     "Wessex Water": {
+      "n": 3,
+      "ratio": 1.1467674173170244
+     },
+     "Yorkshire Water": {
+      "n": 50,
+      "ratio": 0.8463245881513185
+     }
+    },
+    "top3_share_of_hours": 0.04209595057923691
+   },
+   "NONE": {
+    "n": 5149,
+    "observed_hours": 547689.1404662151,
+    "expected_hours": 549307.7344194108,
+    "ratio": 0.9970533931132309
+   },
+   "OTHER": {
+    "n": 2627,
+    "observed_hours": 503068.8213486131,
+    "expected_hours": 525085.9399908287,
+    "ratio": 0.9580694949809546
+   }
+  },
+  "reading": "not shown in hours"
+ },
+ "places": [
+  {
+   "id": "bw-ukj1102-11941",
+   "name": "Pangbourne Meadow, River Thames",
+   "area": "Thames Valley",
+   "coverage": {
+    "upstream": 31,
+    "in_panel": 26,
+    "groups": {
+     "NONE": 15,
+     "OTHER": 9,
+     "CAP": 1,
+     "OP": 1
+    },
+    "left_out": {
+     "no return row for 2022": 3,
+     "monitor under 90% in a year": 2
+    },
+    "left_out_ids": {
+     "TWL00155": "no return row for 2022",
+     "TWL00363": "monitor under 90% in 2025",
+     "TWL00387": "no return row for 2022",
+     "TWL00408": "monitor under 90% in 2022",
+     "TWL00806": "no return row for 2022"
+    }
+   },
+   "companies_upstream": {
+    "Thames Water": 31
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 745.0,
+     "expected_company": 710.2788081668099
+    },
+    "hours": {
+     "observed": 10371.316658973694,
+     "expected_company": 10892.36133749507
+    },
+    "cap_share_of_base_spills": 0.013020833333333334
+   },
+   "cap": [
+    {
+     "site_id": "TWL00034",
+     "flags": [
+      "2022 hours look low for the counted spills (observed after the run, not a rule)"
+     ],
+     "name": "Benson STW",
+     "company": "Thames Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.0419,
+     "river_km": 25.3,
+     "years": {
+      "2022": {
+       "monitor_pct": 95.16,
+       "spills": 13.0,
+       "hours": 2.14
+      },
+      "2023": {
+       "monitor_pct": 99.6,
+       "spills": 12.0,
+       "hours": 164.0
+      },
+      "2024": {
+       "monitor_pct": 99.84,
+       "spills": 101.0,
+       "hours": 1770.83
+      },
+      "2025": {
+       "monitor_pct": 96.67,
+       "spills": 18.0,
+       "hours": 361.03
+      }
+     },
+     "band": 1,
+     "base_mean_spills": 12.5,
+     "counts_2025": {
+      "observed": 18.0,
+      "expected_company": 9.369009584664537,
+      "expected_like_none": 9.71272242870691,
+      "spread": {
+       "share_at_or_below": 0.8833333333333333,
+       "peers": 60,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 361.0333251953125,
+      "expected_company": 69.51453591384366,
+      "expected_like_none": 83.04303327122128,
+      "spread": {
+       "share_at_or_below": 0.9833333333333333,
+       "peers": 60,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ],
+   "cap_without_working_monitor": [],
+   "op": [
+    {
+     "site_id": "TWL00031",
+     "flags": [],
+     "name": "Beenham STW",
+     "company": "Thames Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0628,
+     "river_km": 14.6,
+     "years": {
+      "2022": {
+       "monitor_pct": 99.98,
+       "spills": 29.0,
+       "hours": 149.23
+      },
+      "2023": {
+       "monitor_pct": 99.95,
+       "spills": 62.0,
+       "hours": 531.25
+      },
+      "2024": {
+       "monitor_pct": 99.99,
+       "spills": 54.0,
+       "hours": 486.75
+      },
+      "2025": {
+       "monitor_pct": 100.0,
+       "spills": 14.0,
+       "hours": 132.25
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 45.5,
+     "counts_2025": {
+      "observed": 14.0,
+      "expected_company": 33.61821086261981,
+      "expected_like_none": 30.748760366075476,
+      "spread": {
+       "share_at_or_below": 0.1951219512195122,
+       "peers": 41,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 132.25,
+      "expected_company": 284.0724999804343,
+      "expected_like_none": 261.41662242514536,
+      "spread": {
+       "share_at_or_below": 0.3170731707317073,
+       "peers": 41,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "bw-ukj1403-11947",
+   "name": "Wallingford Beach, River Thames",
+   "area": "Thames Valley",
+   "coverage": {
+    "upstream": 44,
+    "in_panel": 36,
+    "groups": {
+     "NONE": 23,
+     "OTHER": 12,
+     "CAP": 1
+    },
+    "left_out": {
+     "no return row for 2022": 5,
+     "monitor under 90% in a year": 3
+    },
+    "left_out_ids": {
+     "TWL00098": "no return row for 2022",
+     "TWL00113": "monitor under 90% in 2023",
+     "TWL00155": "no return row for 2022",
+     "TWL00244": "no return row for 2022",
+     "TWL00363": "monitor under 90% in 2025",
+     "TWL00387": "no return row for 2022",
+     "TWL00408": "monitor under 90% in 2022",
+     "TWL00806": "no return row for 2022"
+    }
+   },
+   "companies_upstream": {
+    "Thames Water": 44
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 963.0,
+     "expected_company": 931.5347217805106
+    },
+    "hours": {
+     "observed": 12728.116658210754,
+     "expected_company": 14118.706364287964
+    },
+    "cap_share_of_base_spills": 0.009924573243350537
+   },
+   "cap": [
+    {
+     "site_id": "TWL00034",
+     "flags": [
+      "2022 hours look low for the counted spills (observed after the run, not a rule)"
+     ],
+     "name": "Benson STW",
+     "company": "Thames Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.0711,
+     "river_km": 2.1,
+     "years": {
+      "2022": {
+       "monitor_pct": 95.16,
+       "spills": 13.0,
+       "hours": 2.14
+      },
+      "2023": {
+       "monitor_pct": 99.6,
+       "spills": 12.0,
+       "hours": 164.0
+      },
+      "2024": {
+       "monitor_pct": 99.84,
+       "spills": 101.0,
+       "hours": 1770.83
+      },
+      "2025": {
+       "monitor_pct": 96.67,
+       "spills": 18.0,
+       "hours": 361.03
+      }
+     },
+     "band": 1,
+     "base_mean_spills": 12.5,
+     "counts_2025": {
+      "observed": 18.0,
+      "expected_company": 9.369009584664537,
+      "expected_like_none": 9.71272242870691,
+      "spread": {
+       "share_at_or_below": 0.8833333333333333,
+       "peers": 60,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 361.0333251953125,
+      "expected_company": 69.51453591384366,
+      "expected_like_none": 83.04303327122128,
+      "spread": {
+       "share_at_or_below": 0.9833333333333333,
+       "peers": 60,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ],
+   "cap_without_working_monitor": [
+    {
+     "site_id": "TWL00244",
+     "company": "Thames Water",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.0344,
+     "river_km": 67.3,
+     "why_out": "no return row for 2022",
+     "years": {
+      "2022": {
+       "monitor_pct": null,
+       "spills": null,
+       "hours": null
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 70.0,
+       "hours": 1202.75
+      },
+      "2024": {
+       "monitor_pct": 99.99,
+       "spills": 61.0,
+       "hours": 1067.25
+      },
+      "2025": {
+       "monitor_pct": 99.99,
+       "spills": 34.0,
+       "hours": 696.75
+      }
+     }
+    }
+   ],
+   "op": []
+  },
+  {
+   "id": "bw-ukg2100-36070",
+   "name": "River Severn at Ironbridge",
+   "area": "Severn and the Welsh borders",
+   "coverage": {
+    "upstream": 87,
+    "in_panel": 44,
+    "groups": {
+     "OP": 16,
+     "OTHER": 15,
+     "NONE": 12,
+     "CAP": 1
+    },
+    "left_out": {
+     "monitor under 90% in a year": 33,
+     "no return row for 2022": 5,
+     "no return row for 2025": 3,
+     "no return row for 2022, 2023": 1,
+     "no return row for 2023": 1
+    },
+    "left_out_ids": {
+     "SVT00006": "monitor under 90% in 2022",
+     "SVT00007": "monitor under 90% in 2023",
+     "SVT00031": "monitor under 90% in 2023",
+     "SVT00304": "no return row for 2022",
+     "SVT00380": "no return row for 2025",
+     "SVT00402": "no return row for 2022",
+     "SVT00435": "monitor under 90% in 2023",
+     "SVT00490": "monitor under 90% in 2022, 2023",
+     "SVT00516": "monitor under 90% in 2022, 2023",
+     "SVT00643": "monitor under 90% in 2022, 2023",
+     "SVT00783": "no return row for 2022",
+     "SVT00919": "no return row for 2025",
+     "SVT00990": "monitor under 90% in 2022",
+     "SVT01014": "monitor under 90% in 2022, 2023",
+     "SVT01115": "monitor under 90% in 2022",
+     "SVT01452": "monitor under 90% in 2022, 2023",
+     "SVT01493": "monitor under 90% in 2022",
+     "SVT01813": "monitor under 90% in 2022",
+     "SVT01837": "monitor under 90% in 2022",
+     "SVT01894": "monitor under 90% in 2022, 2023",
+     "SVT01902": "no return row for 2022",
+     "SVT01955": "monitor under 90% in 2025",
+     "SVT02032": "monitor under 90% in 2025",
+     "SVT02033": "monitor under 90% in 2022, 2023",
+     "SVT02035": "monitor under 90% in 2022",
+     "SVT02039": "monitor under 90% in 2022",
+     "SVT02098": "monitor under 90% in 2022",
+     "SVT02143": "no return row for 2022",
+     "SVT02147": "no return row for 2025",
+     "SVT02154": "monitor under 90% in 2023",
+     "SVT02219": "monitor under 90% in 2022",
+     "SVT02282": "monitor under 90% in 2023",
+     "SVT02299": "monitor under 90% in 2025",
+     "SVT02306": "monitor under 90% in 2023",
+     "SVT02314": "monitor under 90% in 2022",
+     "SVT02364": "monitor under 90% in 2022",
+     "SVT02413": "monitor under 90% in 2025",
+     "SVT02414": "monitor under 90% in 2023",
+     "SVT02424": "monitor under 90% in 2022",
+     "SVT02488": "monitor under 90% in 2023",
+     "SVT02496": "monitor under 90% in 2022",
+     "SVT02677": "no return row for 2022, 2023",
+     "SVT02727": "no return row for 2023"
+    }
+   },
+   "companies_upstream": {
+    "Severn Trent Water": 87
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 825.0,
+     "expected_company": 820.8815160013191
+    },
+    "hours": {
+     "observed": 3064.5669795274734,
+     "expected_company": 4282.1858624615825
+    },
+    "cap_share_of_base_spills": 0.07367280606717226
+   },
+   "cap": [
+    {
+     "site_id": "SVT02498",
+     "flags": [],
+     "name": "WEM - ASTON ROAD STW (SSTO)",
+     "company": "Severn Trent Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.0109,
+     "river_km": 80.9,
+     "years": {
+      "2022": {
+       "monitor_pct": 90.37,
+       "spills": 58.0,
+       "hours": 414.33
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 78.0,
+       "hours": 469.51
+      },
+      "2024": {
+       "monitor_pct": 95.31,
+       "spills": 131.0,
+       "hours": 1898.98
+      },
+      "2025": {
+       "monitor_pct": 99.96,
+       "spills": 13.0,
+       "hours": 115.78
+      }
+     },
+     "band": 3,
+     "base_mean_spills": 68.0,
+     "counts_2025": {
+      "observed": 13.0,
+      "expected_company": 59.9747225647349,
+      "expected_like_none": 53.27303834494524,
+      "spread": {
+       "share_at_or_below": 0.04133858267716536,
+       "peers": 508,
+       "scope": "all companies, same band"
+      }
+     },
+     "hours_2025": {
+      "observed": 115.77833557128906,
+      "expected_company": 327.95644466288644,
+      "expected_like_none": 295.8828489703738,
+      "spread": {
+       "share_at_or_below": 0.12401574803149606,
+       "peers": 508,
+       "scope": "all companies, same band"
+      }
+     }
+    }
+   ],
+   "cap_without_working_monitor": [],
+   "op": [
+    {
+     "site_id": "SVT00688",
+     "flags": [],
+     "name": "BROMPTON - CROSS HOUSES STW (SSTO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.2029,
+     "river_km": 29.3,
+     "years": {
+      "2022": {
+       "monitor_pct": 99.85,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2024": {
+       "monitor_pct": 99.14,
+       "spills": 1.0,
+       "hours": 0.27
+      },
+      "2025": {
+       "monitor_pct": 99.98,
+       "spills": 15.0,
+       "hours": 80.34
+      }
+     },
+     "band": 0,
+     "base_mean_spills": 0.0,
+     "counts_2025": {
+      "observed": 15.0,
+      "expected_company": 0.21968762844225237,
+      "expected_like_none": 0.38804270940583774,
+      "spread": {
+       "share_at_or_below": 0.9979633401221996,
+       "peers": 491,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 80.33916473388672,
+      "expected_company": 0.1854238856074323,
+      "expected_like_none": 0.5699059903618122,
+      "spread": {
+       "share_at_or_below": 0.9979633401221996,
+       "peers": 491,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT01930",
+     "flags": [],
+     "name": "RUSHMOOR STW  (SSTO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.1471,
+     "river_km": 39.9,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 30.0,
+       "hours": 315.96
+      },
+      "2023": {
+       "monitor_pct": 92.7,
+       "spills": 5.0,
+       "hours": 19.27
+      },
+      "2024": {
+       "monitor_pct": 98.68,
+       "spills": 57.0,
+       "hours": 683.38
+      },
+      "2025": {
+       "monitor_pct": 98.7,
+       "spills": 18.0,
+       "hours": 164.34
+      }
+     },
+     "band": 1,
+     "base_mean_spills": 17.5,
+     "counts_2025": {
+      "observed": 18.0,
+      "expected_company": 15.597821619399918,
+      "expected_like_none": 16.170045564868484,
+      "spread": {
+       "share_at_or_below": 0.7133333333333334,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 164.33917236328125,
+      "expected_company": 124.50328192413144,
+      "expected_like_none": 148.73335551022325,
+      "spread": {
+       "share_at_or_below": 0.5866666666666667,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT01931",
+     "flags": [],
+     "name": "RUSHMOOR STW  (CSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.1471,
+     "river_km": 39.9,
+     "years": {
+      "2022": {
+       "monitor_pct": 99.91,
+       "spills": 17.0,
+       "hours": 62.14
+      },
+      "2023": {
+       "monitor_pct": 93.5,
+       "spills": 16.0,
+       "hours": 69.94
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 21.0,
+       "hours": 76.8
+      },
+      "2025": {
+       "monitor_pct": 99.99,
+       "spills": 9.0,
+       "hours": 21.6
+      }
+     },
+     "band": 1,
+     "base_mean_spills": 16.5,
+     "counts_2025": {
+      "observed": 9.0,
+      "expected_company": 14.719071105630908,
+      "expected_like_none": 15.259057082340682,
+      "spread": {
+       "share_at_or_below": 0.26,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 21.600000381469727,
+      "expected_company": 49.165246822799524,
+      "expected_like_none": 58.73348896055078,
+      "spread": {
+       "share_at_or_below": 0.22666666666666666,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT02038",
+     "flags": [],
+     "name": "MONKMOOR STW (CSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.1381,
+     "river_km": 40.5,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 28.0,
+       "hours": 20.21
+      },
+      "2023": {
+       "monitor_pct": 99.9,
+       "spills": 37.0,
+       "hours": 45.82
+      },
+      "2024": {
+       "monitor_pct": 99.98,
+       "spills": 33.0,
+       "hours": 71.28
+      },
+      "2025": {
+       "monitor_pct": 99.97,
+       "spills": 19.0,
+       "hours": 61.09
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 32.5,
+     "counts_2025": {
+      "observed": 19.0,
+      "expected_company": 28.779079325935058,
+      "expected_like_none": 26.322668311102788,
+      "spread": {
+       "share_at_or_below": 0.3023255813953488,
+       "peers": 43,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 61.087223052978516,
+      "expected_company": 24.6730167068302,
+      "expected_like_none": 22.70524845940025,
+      "spread": {
+       "share_at_or_below": 0.8837209302325582,
+       "peers": 43,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT01619",
+     "flags": [
+      "2022 hours look low for the counted spills (observed after the run, not a rule)"
+     ],
+     "name": "SHREWSBURY - MILLERS GREEN (CSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.1083,
+     "river_km": 45.9,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 28.0,
+       "hours": 12.87
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 32.0,
+       "hours": 16.71
+      },
+      "2024": {
+       "monitor_pct": 99.99,
+       "spills": 31.0,
+       "hours": 31.5
+      },
+      "2025": {
+       "monitor_pct": 99.97,
+       "spills": 26.0,
+       "hours": 21.09
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 30.0,
+     "counts_2025": {
+      "observed": 26.0,
+      "expected_company": 26.582203041512535,
+      "expected_like_none": 24.313304317888836,
+      "spread": {
+       "share_at_or_below": 0.6744186046511628,
+       "peers": 43,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 21.091943740844727,
+      "expected_company": 11.154791470354324,
+      "expected_like_none": 10.265153826004603,
+      "spread": {
+       "share_at_or_below": 0.8604651162790697,
+       "peers": 43,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT00629",
+     "flags": [],
+     "name": "CONDOVER - BROOK CLOSE SPS (CSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.1022,
+     "river_km": 40.3,
+     "years": {
+      "2022": {
+       "monitor_pct": 97.01,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2023": {
+       "monitor_pct": 99.9,
+       "spills": 5.0,
+       "hours": 24.98
+      },
+      "2024": {
+       "monitor_pct": 99.95,
+       "spills": 28.0,
+       "hours": 110.05
+      },
+      "2025": {
+       "monitor_pct": 99.97,
+       "spills": 3.0,
+       "hours": 16.83
+      }
+     },
+     "band": 0,
+     "base_mean_spills": 2.5,
+     "counts_2025": {
+      "observed": 3.0,
+      "expected_company": 2.416563912864776,
+      "expected_like_none": 4.268469803464215,
+      "spread": {
+       "share_at_or_below": 0.6558044806517311,
+       "peers": 491,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 16.83333396911621,
+      "expected_company": 9.449201040794113,
+      "expected_like_none": 29.042408747073434,
+      "spread": {
+       "share_at_or_below": 0.7291242362525459,
+       "peers": 491,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT01592",
+     "flags": [],
+     "name": "MUCH WENLOCK STW (SSTO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0761,
+     "river_km": 10.9,
+     "years": {
+      "2022": {
+       "monitor_pct": 99.99,
+       "spills": 48.0,
+       "hours": 824.12
+      },
+      "2023": {
+       "monitor_pct": 99.9,
+       "spills": 22.0,
+       "hours": 72.52
+      },
+      "2024": {
+       "monitor_pct": 99.99,
+       "spills": 75.0,
+       "hours": 784.26
+      },
+      "2025": {
+       "monitor_pct": 97.43,
+       "spills": 52.0,
+       "hours": 559.41
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 35.0,
+     "counts_2025": {
+      "observed": 52.0,
+      "expected_company": 30.975955610357584,
+      "expected_like_none": 28.332032304316744,
+      "spread": {
+       "share_at_or_below": 0.9302325581395349,
+       "peers": 43,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 559.4141845703125,
+      "expected_company": 332.7007140751409,
+      "expected_like_none": 306.1665488843436,
+      "spread": {
+       "share_at_or_below": 0.7906976744186046,
+       "peers": 43,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT02037",
+     "flags": [],
+     "name": "SHREWSBURY - WATER LANE SPS (CSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0601,
+     "river_km": 51.8,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2024": {
+       "monitor_pct": 99.99,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2025": {
+       "monitor_pct": 99.97,
+       "spills": 2.0,
+       "hours": 0.75
+      }
+     },
+     "band": 0,
+     "base_mean_spills": 0.0,
+     "counts_2025": {
+      "observed": 2.0,
+      "expected_company": 0.21968762844225237,
+      "expected_like_none": 0.38804270940583774,
+      "spread": {
+       "share_at_or_below": 0.9409368635437881,
+       "peers": 491,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 0.7472222447395325,
+      "expected_company": 0.1854238856074323,
+      "expected_like_none": 0.5699059903618122,
+      "spread": {
+       "share_at_or_below": 0.8655804480651731,
+       "peers": 491,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT02073",
+     "flags": [],
+     "name": "SHREWSBURY -SMITHFIELD RD/ROUSHILL (CSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0593,
+     "river_km": 52.3,
+     "years": {
+      "2022": {
+       "monitor_pct": 96.98,
+       "spills": 13.0,
+       "hours": 112.68
+      },
+      "2023": {
+       "monitor_pct": 99.7,
+       "spills": 38.0,
+       "hours": 570.0
+      },
+      "2024": {
+       "monitor_pct": 92.12,
+       "spills": 11.0,
+       "hours": 23.61
+      },
+      "2025": {
+       "monitor_pct": 99.88,
+       "spills": 16.0,
+       "hours": 8.13
+      }
+     },
+     "band": 1,
+     "base_mean_spills": 25.5,
+     "counts_2025": {
+      "observed": 16.0,
+      "expected_company": 22.627825729551994,
+      "expected_like_none": 23.4579534250909,
+      "spread": {
+       "share_at_or_below": 0.37333333333333335,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 8.129166603088379,
+      "expected_company": 253.35711873143694,
+      "expected_like_none": 302.66394450783497,
+      "spread": {
+       "share_at_or_below": 0.08666666666666667,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT01175",
+     "flags": [],
+     "name": "HOOK-A-GATE (SSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0455,
+     "river_km": 60.8,
+     "years": {
+      "2022": {
+       "monitor_pct": 96.14,
+       "spills": 21.0,
+       "hours": 184.83
+      },
+      "2023": {
+       "monitor_pct": 95.9,
+       "spills": 43.0,
+       "hours": 383.79
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 25.0,
+       "hours": 154.29
+      },
+      "2025": {
+       "monitor_pct": 99.99,
+       "spills": 24.0,
+       "hours": 220.42
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 32.0,
+     "counts_2025": {
+      "observed": 24.0,
+      "expected_company": 28.339704069050555,
+      "expected_like_none": 25.92079551246,
+      "spread": {
+       "share_at_or_below": 0.5581395348837209,
+       "peers": 43,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 220.4177703857422,
+      "expected_company": 211.05678554532906,
+      "expected_like_none": 194.2241928415045,
+      "spread": {
+       "share_at_or_below": 0.5348837209302325,
+       "peers": 43,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT00475",
+     "flags": [],
+     "name": "HANWOOD - CARADOC VIEW (SSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.039,
+     "river_km": 63.1,
+     "years": {
+      "2022": {
+       "monitor_pct": 99.92,
+       "spills": 8.0,
+       "hours": 77.49
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 13.0,
+       "hours": 51.44
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 28.0,
+       "hours": 101.32
+      },
+      "2025": {
+       "monitor_pct": 99.98,
+       "spills": 9.0,
+       "hours": 44.39
+      }
+     },
+     "band": 1,
+     "base_mean_spills": 10.5,
+     "counts_2025": {
+      "observed": 9.0,
+      "expected_company": 9.446568023016852,
+      "expected_like_none": 9.79312618717387,
+      "spread": {
+       "share_at_or_below": 0.5933333333333334,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 44.39083480834961,
+      "expected_company": 47.99820892985895,
+      "expected_like_none": 57.33932923124817,
+      "spread": {
+       "share_at_or_below": 0.43333333333333335,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT02481",
+     "flags": [],
+     "name": "HANWOOD - WEIR ROAD (SSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0362,
+     "river_km": 65.5,
+     "years": {
+      "2022": {
+       "monitor_pct": 98.5,
+       "spills": 16.0,
+       "hours": 144.25
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 26.0,
+       "hours": 274.71
+      },
+      "2024": {
+       "monitor_pct": 99.97,
+       "spills": 24.0,
+       "hours": 237.34
+      },
+      "2025": {
+       "monitor_pct": 99.83,
+       "spills": 14.0,
+       "hours": 128.59
+      }
+     },
+     "band": 1,
+     "base_mean_spills": 21.0,
+     "counts_2025": {
+      "observed": 14.0,
+      "expected_company": 18.67344841759145,
+      "expected_like_none": 19.35850525371579,
+      "spread": {
+       "share_at_or_below": 0.4066666666666667,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 128.58555603027344,
+      "expected_company": 155.55652159828713,
+      "expected_like_none": 185.82998834448728,
+      "spread": {
+       "share_at_or_below": 0.4066666666666667,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT02489",
+     "flags": [],
+     "name": "WELLINGTON - GAS WORKS (CSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0217,
+     "river_km": 49.8,
+     "years": {
+      "2022": {
+       "monitor_pct": 93.14,
+       "spills": 1.0,
+       "hours": 1.01
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 3.0,
+       "hours": 3.44
+      },
+      "2024": {
+       "monitor_pct": 96.89,
+       "spills": 3.0,
+       "hours": 2.75
+      },
+      "2025": {
+       "monitor_pct": 97.32,
+       "spills": 0.0,
+       "hours": 0.0
+      }
+     },
+     "band": 0,
+     "base_mean_spills": 2.0,
+     "counts_2025": {
+      "observed": 0.0,
+      "expected_company": 1.9771886559802712,
+      "expected_like_none": 3.492384384652539,
+      "spread": {
+       "share_at_or_below": 0.3645621181262729,
+       "peers": 491,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 0.0,
+      "expected_company": 1.8341513097281175,
+      "expected_like_none": 5.637320214813358,
+      "spread": {
+       "share_at_or_below": 0.3645621181262729,
+       "peers": 491,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT01809",
+     "flags": [],
+     "name": "PONTESBURY (STW)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.008,
+     "river_km": 75.4,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 54.0,
+       "hours": 713.88
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 95.0,
+       "hours": 1583.4
+      },
+      "2024": {
+       "monitor_pct": 99.07,
+       "spills": 101.0,
+       "hours": 975.67
+      },
+      "2025": {
+       "monitor_pct": 99.83,
+       "spills": 53.0,
+       "hours": 503.31
+      }
+     },
+     "band": 3,
+     "base_mean_spills": 74.5,
+     "counts_2025": {
+      "observed": 53.0,
+      "expected_company": 65.68660090423346,
+      "expected_like_none": 58.346661044463836,
+      "spread": {
+       "share_at_or_below": 0.37598425196850394,
+       "peers": 508,
+       "scope": "all companies, same band"
+      }
+     },
+     "hours_2025": {
+      "observed": 503.3094482421875,
+      "expected_company": 852.1275306315905,
+      "expected_like_none": 768.7908731555323,
+      "spread": {
+       "share_at_or_below": 0.2559055118110236,
+       "peers": 508,
+       "scope": "all companies, same band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT01808",
+     "flags": [],
+     "name": "PONTESBURY - STATION ROAD (CSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0078,
+     "river_km": 76.0,
+     "years": {
+      "2022": {
+       "monitor_pct": 95.84,
+       "spills": 45.0,
+       "hours": 98.57
+      },
+      "2023": {
+       "monitor_pct": 98.9,
+       "spills": 59.0,
+       "hours": 148.27
+      },
+      "2024": {
+       "monitor_pct": 99.09,
+       "spills": 58.0,
+       "hours": 232.33
+      },
+      "2025": {
+       "monitor_pct": 95.53,
+       "spills": 42.0,
+       "hours": 125.3
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 52.0,
+     "counts_2025": {
+      "observed": 42.0,
+      "expected_company": 45.91471434443074,
+      "expected_like_none": 41.99570745817163,
+      "spread": {
+       "share_at_or_below": 0.6511627906976745,
+       "peers": 43,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 125.29666900634766,
+      "expected_company": 91.72693216896188,
+      "expected_like_none": 84.41135553311916,
+      "spread": {
+       "share_at_or_below": 0.6976744186046512,
+       "peers": 43,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT02289",
+     "flags": [],
+     "name": "WEM - THE GROVE 36 (REAR GARDEN) (CSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0064,
+     "river_km": 82.3,
+     "years": {
+      "2022": {
+       "monitor_pct": 99.98,
+       "spills": 8.0,
+       "hours": 4.62
+      },
+      "2023": {
+       "monitor_pct": 99.9,
+       "spills": 15.0,
+       "hours": 38.22
+      },
+      "2024": {
+       "monitor_pct": 99.99,
+       "spills": 28.0,
+       "hours": 151.8
+      },
+      "2025": {
+       "monitor_pct": 98.85,
+       "spills": 15.0,
+       "hours": 33.87
+      }
+     },
+     "band": 1,
+     "base_mean_spills": 11.5,
+     "counts_2025": {
+      "observed": 15.0,
+      "expected_company": 10.325318536785861,
+      "expected_like_none": 10.704114669701672,
+      "spread": {
+       "share_at_or_below": 0.8733333333333333,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 33.87111282348633,
+      "expected_company": 16.07408799017597,
+      "expected_like_none": 19.20232950166169,
+      "spread": {
+       "share_at_or_below": 0.7933333333333333,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "bw-ukg2200-36071",
+   "name": "River Severn in Shrewsbury",
+   "area": "Severn and the Welsh borders",
+   "coverage": {
+    "upstream": 21,
+    "in_panel": 7,
+    "groups": {
+     "NONE": 3,
+     "OTHER": 2,
+     "OP": 2
+    },
+    "left_out": {
+     "monitor under 90% in a year": 11,
+     "no return row for 2022": 2,
+     "no return row for 2023": 1
+    },
+    "left_out_ids": {
+     "SVT00007": "monitor under 90% in 2023",
+     "SVT00304": "no return row for 2022",
+     "SVT00490": "monitor under 90% in 2022, 2023",
+     "SVT00643": "monitor under 90% in 2022, 2023",
+     "SVT00967": "monitor under 90% in 2022",
+     "SVT00968": "monitor under 90% in 2022, 2023",
+     "SVT01303": "monitor under 90% in 2022, 2023, 2025",
+     "SVT01737": "no return row for 2022",
+     "SVT01754": "monitor under 90% in 2023",
+     "SVT02299": "monitor under 90% in 2025",
+     "SVT02306": "monitor under 90% in 2023",
+     "SVT02424": "monitor under 90% in 2022",
+     "SVT02544": "monitor under 90% in 2022, 2023",
+     "SVT02727": "no return row for 2023"
+    }
+   },
+   "companies_upstream": {
+    "Severn Trent Water": 21
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 50.0,
+     "expected_company": 68.77861568908602
+    },
+    "hours": {
+     "observed": 266.12777787446976,
+     "expected_company": 404.80055866042846
+    },
+    "cap_share_of_base_spills": 0.0
+   },
+   "cap": [],
+   "cap_without_working_monitor": [
+    {
+     "site_id": "SVT01737",
+     "company": "Severn Trent Water",
+     "improvement_2024": "UWWTR improvement completed, Operational improvement completed",
+     "ledger_weight": 0.0082,
+     "river_km": 81.9,
+     "why_out": "no return row for 2022",
+     "years": {
+      "2022": {
+       "monitor_pct": null,
+       "spills": null,
+       "hours": null
+      },
+      "2023": {
+       "monitor_pct": 99.9,
+       "spills": 122.0,
+       "hours": 1509.81
+      },
+      "2024": {
+       "monitor_pct": 99.98,
+       "spills": 85.0,
+       "hours": 1016.19
+      },
+      "2025": {
+       "monitor_pct": 99.74,
+       "spills": 40.0,
+       "hours": 301.77
+      }
+     }
+    }
+   ],
+   "op": [
+    {
+     "site_id": "SVT02073",
+     "flags": [],
+     "name": "SHREWSBURY -SMITHFIELD RD/ROUSHILL (CSO)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.9928,
+     "river_km": 0.2,
+     "years": {
+      "2022": {
+       "monitor_pct": 96.98,
+       "spills": 13.0,
+       "hours": 112.68
+      },
+      "2023": {
+       "monitor_pct": 99.7,
+       "spills": 38.0,
+       "hours": 570.0
+      },
+      "2024": {
+       "monitor_pct": 92.12,
+       "spills": 11.0,
+       "hours": 23.61
+      },
+      "2025": {
+       "monitor_pct": 99.88,
+       "spills": 16.0,
+       "hours": 8.13
+      }
+     },
+     "band": 1,
+     "base_mean_spills": 25.5,
+     "counts_2025": {
+      "observed": 16.0,
+      "expected_company": 22.627825729551994,
+      "expected_like_none": 23.4579534250909,
+      "spread": {
+       "share_at_or_below": 0.37333333333333335,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 8.129166603088379,
+      "expected_company": 253.35711873143694,
+      "expected_like_none": 302.66394450783497,
+      "spread": {
+       "share_at_or_below": 0.08666666666666667,
+       "peers": 150,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SVT01735",
+     "flags": [],
+     "name": "DRENEWYDD - OSWESTRY (STW)",
+     "company": "Severn Trent Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.016,
+     "river_km": 60.9,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 2.0,
+       "hours": 16.61
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 14.0,
+       "hours": 100.09
+      },
+      "2024": {
+       "monitor_pct": 99.72,
+       "spills": 83.0,
+       "hours": 1687.71
+      },
+      "2025": {
+       "monitor_pct": 99.98,
+       "spills": 7.0,
+       "hours": 87.9
+      }
+     },
+     "band": 0,
+     "base_mean_spills": 8.0,
+     "counts_2025": {
+      "observed": 7.0,
+      "expected_company": 7.249691738594328,
+      "expected_like_none": 12.805409410392645,
+      "spread": {
+       "share_at_or_below": 0.5987780040733197,
+       "peers": 491,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 87.90083312988281,
+      "expected_company": 43.46397515896331,
+      "expected_like_none": 133.58785858081126,
+      "spread": {
+       "share_at_or_below": 0.7535641547861507,
+       "peers": 491,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "avon-warleigh-weir",
+   "name": "River Avon, Warleigh Weir, Bath",
+   "area": "South West",
+   "coverage": {
+    "upstream": 185,
+    "in_panel": 103,
+    "groups": {
+     "NONE": 51,
+     "OTHER": 50,
+     "CAP": 1,
+     "OP": 1
+    },
+    "left_out": {
+     "no usable return row (no id match, ambiguous id or no data)": 18,
+     "monitor under 90% in a year": 16,
+     "no return row for 2022": 40,
+     "no return row for 2025": 2,
+     "no return row for 2023": 1,
+     "no return row for 2022, 2023": 5
+    },
+    "left_out_ids": {
+     "WSX0572": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10004": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10008": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10031": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10034": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10043": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10046": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10063": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10083": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10088": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10090": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10094": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10119": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10129": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10136": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10149": "no usable return row (no id match, ambiguous id or no data)",
+     "WSX10153": "no usable return row (no id match, ambiguous id or no data)",
+     "WXW00105": "monitor under 90% in 2022",
+     "WXW00159": "no return row for 2022",
+     "WXW00160": "no return row for 2022",
+     "WXW00162": "no return row for 2025",
+     "WXW00184": "no return row for 2022",
+     "WXW00221": "no return row for 2022",
+     "WXW00234": "no return row for 2022",
+     "WXW00238": "no return row for 2022",
+     "WXW00277": "no return row for 2022",
+     "WXW00278": "no return row for 2022",
+     "WXW00307": "no return row for 2022",
+     "WXW00308": "no return row for 2022",
+     "WXW00317": "no return row for 2022",
+     "WXW00333": "no return row for 2022",
+     "WXW00360": "no return row for 2022",
+     "WXW00369": "no return row for 2022",
+     "WXW00401": "no return row for 2022",
+     "WXW00402": "no return row for 2022",
+     "WXW00420": "monitor under 90% in 2022",
+     "WXW00453": "no return row for 2022",
+     "WXW00454": "no return row for 2022",
+     "WXW00490": "monitor under 90% in 2022",
+     "WXW00559": "monitor under 90% in 2022, 2023",
+     "WXW00596": "monitor under 90% in 2025",
+     "WXW00637": "no return row for 2023",
+     "WXW00685": "no return row for 2022",
+     "WXW00708": "no return row for 2022",
+     "WXW00711": "no return row for 2022",
+     "WXW00720": "no return row for 2022",
+     "WXW00757": "no return row for 2022",
+     "WXW00758": "no return row for 2022",
+     "WXW00772": "monitor under 90% in 2023",
+     "WXW00785": "no return row for 2022",
+     "WXW00805": "monitor under 90% in 2022",
+     "WXW00814": "monitor under 90% in 2022",
+     "WXW00815": "no return row for 2025",
+     "WXW00818": "monitor under 90% in 2023",
+     "WXW00848": "monitor under 90% in 2022",
+     "WXW00860": "monitor under 90% in 2023, 2025",
+     "WXW00880": "no return row for 2022",
+     "WXW00911": "no return row for 2022",
+     "WXW00912": "no return row for 2022",
+     "WXW00930": "monitor under 90% in 2023",
+     "WXW00935": "monitor under 90% in 2022",
+     "WXW00971": "no return row for 2022",
+     "WXW00973": "no return row for 2022",
+     "WXW00996": "monitor under 90% in 2025",
+     "WXW00997": "no return row for 2022",
+     "WXW01089": "no return row for 2022",
+     "WXW01128": "monitor under 90% in 2022",
+     "WXW01132": "no return row for 2022",
+     "WXW01133": "no return row for 2022",
+     "WXW01162": "no return row for 2022",
+     "WXW01184": "no return row for 2022",
+     "WXW01205": "no return row for 2022",
+     "WXW01234": "no return row for 2022",
+     "WXW01235": "no return row for 2022",
+     "WXW01242": "monitor under 90% in 2022",
+     "WXW01275": "no return row for 2022",
+     "WXW01298": "no return row for 2022, 2023",
+     "WXW01326": "no return row for 2022, 2023",
+     "WXW01327": "no return row for 2022, 2023",
+     "WXW01335": "no return row for 2022, 2023",
+     "WXW01352": "no return row for 2022, 2023",
+     "WXW01364": "no usable return row (no id match, ambiguous id or no data)"
+    }
+   },
+   "companies_upstream": {
+    "Wessex Water": 185
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 2333.0,
+     "expected_company": 2561.992325203685
+    },
+    "hours": {
+     "observed": 16837.253008410335,
+     "expected_company": 19702.66705720428
+    },
+    "cap_share_of_base_spills": 0.0149812734082397
+   },
+   "cap": [
+    {
+     "site_id": "WXW00884",
+     "flags": [],
+     "name": "BRADFORD-ON-AVON CULVER STREET RECREATION PARK",
+     "company": "Wessex Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.4894,
+     "river_km": 11.8,
+     "years": {
+      "2022": {
+       "monitor_pct": 99.99,
+       "spills": 42.0,
+       "hours": 92.17
+      },
+      "2023": {
+       "monitor_pct": 99.89,
+       "spills": 58.0,
+       "hours": 237.32
+      },
+      "2024": {
+       "monitor_pct": 99.78,
+       "spills": 54.0,
+       "hours": 275.58
+      },
+      "2025": {
+       "monitor_pct": 100.0,
+       "spills": 4.0,
+       "hours": 10.65
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 50.0,
+     "counts_2025": {
+      "observed": 4.0,
+      "expected_company": 38.26733053602033,
+      "expected_like_none": 35.00105884010139,
+      "spread": {
+       "share_at_or_below": 0.0,
+       "peers": 78,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 10.650256156921387,
+      "expected_company": 130.2563076367449,
+      "expected_like_none": 119.86786469761704,
+      "spread": {
+       "share_at_or_below": 0.01282051282051282,
+       "peers": 78,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ],
+   "cap_without_working_monitor": [],
+   "op": [
+    {
+     "site_id": "WXW01156",
+     "flags": [],
+     "name": "TRUDOXHILL",
+     "company": "Wessex Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0194,
+     "river_km": 49.6,
+     "years": {
+      "2022": {
+       "monitor_pct": 97.2,
+       "spills": 40.0,
+       "hours": 292.56
+      },
+      "2023": {
+       "monitor_pct": 99.81,
+       "spills": 65.0,
+       "hours": 612.7
+      },
+      "2024": {
+       "monitor_pct": 99.39,
+       "spills": 81.0,
+       "hours": 843.28
+      },
+      "2025": {
+       "monitor_pct": 100.0,
+       "spills": 53.0,
+       "hours": 584.33
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 52.5,
+     "counts_2025": {
+      "observed": 53.0,
+      "expected_company": 40.1711778263696,
+      "expected_like_none": 36.74240505105171,
+      "spread": {
+       "share_at_or_below": 0.8974358974358975,
+       "peers": 78,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 584.3336791992188,
+      "expected_company": 357.5327387408918,
+      "expected_like_none": 329.01812380463895,
+      "spread": {
+       "share_at_or_below": 0.8846153846153846,
+       "peers": 78,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "dart-spitchwick",
+   "name": "River Dart, Spitchwick (Deeper Marsh)",
+   "area": "South West",
+   "coverage": {
+    "upstream": 3,
+    "in_panel": 3,
+    "groups": {
+     "CAP": 2,
+     "OP": 1
+    },
+    "left_out": {},
+    "left_out_ids": {}
+   },
+   "companies_upstream": {
+    "South West Water": 3
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 293.0,
+     "expected_company": 241.37216513761467
+    },
+    "hours": {
+     "observed": 3008.030029296875,
+     "expected_company": 4394.915229155113
+    },
+    "cap_share_of_base_spills": 0.5685393258426966
+   },
+   "cap": [
+    {
+     "site_id": "SBB00985",
+     "flags": [],
+     "name": "PRINCETOWN STW_SO_PRINCETOWN",
+     "company": "South West Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed, Operational improvement completed",
+     "ledger_weight": 0.1851,
+     "river_km": 26.4,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 253.0,
+       "hours": 5244.14
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 149.0,
+       "hours": 1823.63
+      },
+      "2025": {
+       "monitor_pct": 99.94,
+       "spills": 101.0,
+       "hours": 1150.13
+      }
+     },
+     "band": 3,
+     "base_mean_spills": 126.5,
+     "counts_2025": {
+      "observed": 101.0,
+      "expected_company": 137.03884403669724,
+      "expected_like_none": 121.7258751840666,
+      "spread": {
+       "share_at_or_below": 0.2972972972972973,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 1150.1300048828125,
+      "expected_company": 2839.849058922705,
+      "expected_like_none": 2562.116536735874,
+      "spread": {
+       "share_at_or_below": 0.12162162162162163,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SBB00986",
+     "flags": [
+      "no spills in 2022 or 2023 with a working monitor, then 50 or more in a later year: the base may not describe the same thing (observed after the run, not a rule)"
+     ],
+     "name": "PRINCETOWN STW_SSO_PRINCETOWN",
+     "company": "South West Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.1851,
+     "river_km": 26.4,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 102.0,
+       "hours": 1420.65
+      },
+      "2025": {
+       "monitor_pct": 94.73,
+       "spills": 75.0,
+       "hours": 1134.77
+      }
+     },
+     "band": 0,
+     "base_mean_spills": 0.0,
+     "counts_2025": {
+      "observed": 75.0,
+      "expected_company": 0.2702935779816514,
+      "expected_like_none": 0.4774299448663243,
+      "spread": {
+       "share_at_or_below": 1.0,
+       "peers": 296,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 1134.77001953125,
+      "expected_company": 0.27073821891423655,
+      "expected_like_none": 0.8321222062284651,
+      "spread": {
+       "share_at_or_below": 1.0,
+       "peers": 296,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ],
+   "cap_without_working_monitor": [],
+   "op": [
+    {
+     "site_id": "SBB00119",
+     "flags": [],
+     "name": "BLACKBROOK NORTH_CSO_PRINCETOWN",
+     "company": "South West Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.1691,
+     "river_km": 29.2,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 12.0,
+       "hours": 203.67
+      },
+      "2023": {
+       "monitor_pct": 97.4,
+       "spills": 180.0,
+       "hours": 2667.23
+      },
+      "2024": {
+       "monitor_pct": 96.8,
+       "spills": 170.0,
+       "hours": 2475.7
+      },
+      "2025": {
+       "monitor_pct": 94.31,
+       "spills": 117.0,
+       "hours": 723.13
+      }
+     },
+     "band": 3,
+     "base_mean_spills": 96.0,
+     "counts_2025": {
+      "observed": 117.0,
+      "expected_company": 104.06302752293578,
+      "expected_like_none": 92.43483618513933,
+      "spread": {
+       "share_at_or_below": 0.8513513513513513,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 723.1300048828125,
+      "expected_company": 1554.7954320134932,
+      "expected_like_none": 1402.7390206134166,
+      "spread": {
+       "share_at_or_below": 0.12162162162162163,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "dart-sharrah-pool",
+   "name": "River Dart, Sharrah Pool",
+   "area": "South West",
+   "coverage": {
+    "upstream": 3,
+    "in_panel": 3,
+    "groups": {
+     "CAP": 2,
+     "OP": 1
+    },
+    "left_out": {},
+    "left_out_ids": {}
+   },
+   "companies_upstream": {
+    "South West Water": 3
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 293.0,
+     "expected_company": 241.37216513761467
+    },
+    "hours": {
+     "observed": 3008.030029296875,
+     "expected_company": 4394.915229155113
+    },
+    "cap_share_of_base_spills": 0.5685393258426966
+   },
+   "cap": [
+    {
+     "site_id": "SBB00985",
+     "flags": [],
+     "name": "PRINCETOWN STW_SO_PRINCETOWN",
+     "company": "South West Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed, Operational improvement completed",
+     "ledger_weight": 0.2204,
+     "river_km": 21.5,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 253.0,
+       "hours": 5244.14
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 149.0,
+       "hours": 1823.63
+      },
+      "2025": {
+       "monitor_pct": 99.94,
+       "spills": 101.0,
+       "hours": 1150.13
+      }
+     },
+     "band": 3,
+     "base_mean_spills": 126.5,
+     "counts_2025": {
+      "observed": 101.0,
+      "expected_company": 137.03884403669724,
+      "expected_like_none": 121.7258751840666,
+      "spread": {
+       "share_at_or_below": 0.2972972972972973,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 1150.1300048828125,
+      "expected_company": 2839.849058922705,
+      "expected_like_none": 2562.116536735874,
+      "spread": {
+       "share_at_or_below": 0.12162162162162163,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SBB00986",
+     "flags": [
+      "no spills in 2022 or 2023 with a working monitor, then 50 or more in a later year: the base may not describe the same thing (observed after the run, not a rule)"
+     ],
+     "name": "PRINCETOWN STW_SSO_PRINCETOWN",
+     "company": "South West Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.2204,
+     "river_km": 21.5,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 102.0,
+       "hours": 1420.65
+      },
+      "2025": {
+       "monitor_pct": 94.73,
+       "spills": 75.0,
+       "hours": 1134.77
+      }
+     },
+     "band": 0,
+     "base_mean_spills": 0.0,
+     "counts_2025": {
+      "observed": 75.0,
+      "expected_company": 0.2702935779816514,
+      "expected_like_none": 0.4774299448663243,
+      "spread": {
+       "share_at_or_below": 1.0,
+       "peers": 296,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 1134.77001953125,
+      "expected_company": 0.27073821891423655,
+      "expected_like_none": 0.8321222062284651,
+      "spread": {
+       "share_at_or_below": 1.0,
+       "peers": 296,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ],
+   "cap_without_working_monitor": [],
+   "op": [
+    {
+     "site_id": "SBB00119",
+     "flags": [],
+     "name": "BLACKBROOK NORTH_CSO_PRINCETOWN",
+     "company": "South West Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.2014,
+     "river_km": 24.4,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 12.0,
+       "hours": 203.67
+      },
+      "2023": {
+       "monitor_pct": 97.4,
+       "spills": 180.0,
+       "hours": 2667.23
+      },
+      "2024": {
+       "monitor_pct": 96.8,
+       "spills": 170.0,
+       "hours": 2475.7
+      },
+      "2025": {
+       "monitor_pct": 94.31,
+       "spills": 117.0,
+       "hours": 723.13
+      }
+     },
+     "band": 3,
+     "base_mean_spills": 96.0,
+     "counts_2025": {
+      "observed": 117.0,
+      "expected_company": 104.06302752293578,
+      "expected_like_none": 92.43483618513933,
+      "spread": {
+       "share_at_or_below": 0.8513513513513513,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 723.1300048828125,
+      "expected_company": 1554.7954320134932,
+      "expected_like_none": 1402.7390206134166,
+      "spread": {
+       "share_at_or_below": 0.12162162162162163,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "thames-clifton-hampden",
+   "name": "River Thames, Clifton Hampden",
+   "area": "Thames Valley",
+   "coverage": {
+    "upstream": 40,
+    "in_panel": 31,
+    "groups": {
+     "NONE": 22,
+     "OTHER": 9
+    },
+    "left_out": {
+     "no return row for 2022": 5,
+     "monitor under 90% in a year": 3,
+     "no return row for 2022, 2023": 1
+    },
+    "left_out_ids": {
+     "TWL00098": "no return row for 2022",
+     "TWL00113": "monitor under 90% in 2023",
+     "TWL00155": "no return row for 2022",
+     "TWL00204": "monitor under 90% in 2022, 2023",
+     "TWL00244": "no return row for 2022",
+     "TWL00298": "monitor under 90% in 2023",
+     "TWL00387": "no return row for 2022",
+     "TWL00498": "no return row for 2022, 2023",
+     "TWL00806": "no return row for 2022"
+    }
+   },
+   "companies_upstream": {
+    "Thames Water": 40
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 958.0,
+     "expected_company": 1014.7690234911975
+    },
+    "hours": {
+     "observed": 12781.016667366028,
+     "expected_company": 16075.033834477323
+    },
+    "cap_share_of_base_spills": 0.0
+   },
+   "cap": [],
+   "cap_without_working_monitor": [
+    {
+     "site_id": "TWL00244",
+     "company": "Thames Water",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.0821,
+     "river_km": 49.7,
+     "why_out": "no return row for 2022",
+     "years": {
+      "2022": {
+       "monitor_pct": null,
+       "spills": null,
+       "hours": null
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 70.0,
+       "hours": 1202.75
+      },
+      "2024": {
+       "monitor_pct": 99.99,
+       "spills": 61.0,
+       "hours": 1067.25
+      },
+      "2025": {
+       "monitor_pct": 99.99,
+       "spills": 34.0,
+       "hours": 696.75
+      }
+     }
+    }
+   ],
+   "op": []
+  },
+  {
+   "id": "thames-henley",
+   "name": "River Thames, Henley-on-Thames",
+   "area": "Thames Valley",
+   "coverage": {
+    "upstream": 50,
+    "in_panel": 37,
+    "groups": {
+     "NONE": 28,
+     "OTHER": 6,
+     "OP": 2,
+     "CAP": 1
+    },
+    "left_out": {
+     "no return row for 2022": 4,
+     "monitor under 90% in a year": 8,
+     "no return row for 2022, 2023": 1
+    },
+    "left_out_ids": {
+     "TWL00007": "no return row for 2022",
+     "TWL00021": "monitor under 90% in 2023",
+     "TWL00171": "monitor under 90% in 2025",
+     "TWL00191": "monitor under 90% in 2022, 2023",
+     "TWL00260": "monitor under 90% in 2023",
+     "TWL00309": "monitor under 90% in 2022",
+     "TWL00319": "monitor under 90% in 2022, 2023",
+     "TWL00401": "monitor under 90% in 2022",
+     "TWL00437": "monitor under 90% in 2023, 2025",
+     "TWL00472": "no return row for 2022",
+     "TWL00627": "no return row for 2022",
+     "TWL00743": "no return row for 2022",
+     "TWL00756": "no return row for 2022, 2023"
+    }
+   },
+   "companies_upstream": {
+    "Thames Water": 50
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 885.0,
+     "expected_company": 986.8236970072451
+    },
+    "hours": {
+     "observed": 12896.93332862854,
+     "expected_company": 16070.51082372558
+    },
+    "cap_share_of_base_spills": 0.009394964299135663
+   },
+   "cap": [
+    {
+     "site_id": "TWL00034",
+     "flags": [
+      "2022 hours look low for the counted spills (observed after the run, not a rule)"
+     ],
+     "name": "Benson STW",
+     "company": "Thames Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.0105,
+     "river_km": 60.8,
+     "years": {
+      "2022": {
+       "monitor_pct": 95.16,
+       "spills": 13.0,
+       "hours": 2.14
+      },
+      "2023": {
+       "monitor_pct": 99.6,
+       "spills": 12.0,
+       "hours": 164.0
+      },
+      "2024": {
+       "monitor_pct": 99.84,
+       "spills": 101.0,
+       "hours": 1770.83
+      },
+      "2025": {
+       "monitor_pct": 96.67,
+       "spills": 18.0,
+       "hours": 361.03
+      }
+     },
+     "band": 1,
+     "base_mean_spills": 12.5,
+     "counts_2025": {
+      "observed": 18.0,
+      "expected_company": 9.369009584664537,
+      "expected_like_none": 9.71272242870691,
+      "spread": {
+       "share_at_or_below": 0.8833333333333333,
+       "peers": 60,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 361.0333251953125,
+      "expected_company": 69.51453591384366,
+      "expected_like_none": 83.04303327122128,
+      "spread": {
+       "share_at_or_below": 0.9833333333333333,
+       "peers": 60,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ],
+   "cap_without_working_monitor": [],
+   "op": [
+    {
+     "site_id": "TWL00216",
+     "flags": [],
+     "name": "Hartley Wintney STW",
+     "company": "Thames Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.05,
+     "river_km": 48.6,
+     "years": {
+      "2022": {
+       "monitor_pct": 99.49,
+       "spills": 30.0,
+       "hours": 306.39
+      },
+      "2023": {
+       "monitor_pct": 98.89,
+       "spills": 46.0,
+       "hours": 522.75
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 39.0,
+       "hours": 446.75
+      },
+      "2025": {
+       "monitor_pct": 100.0,
+       "spills": 21.0,
+       "hours": 300.25
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 38.0,
+     "counts_2025": {
+      "observed": 21.0,
+      "expected_company": 28.10702875399361,
+      "expected_like_none": 25.70797997819425,
+      "spread": {
+       "share_at_or_below": 0.36585365853658536,
+       "peers": 41,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 300.25,
+      "expected_company": 346.08427029794103,
+      "expected_like_none": 318.4827148773293,
+      "spread": {
+       "share_at_or_below": 0.5365853658536586,
+       "peers": 41,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "TWL00031",
+     "flags": [],
+     "name": "Beenham STW",
+     "company": "Thames Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0158,
+     "river_km": 50.0,
+     "years": {
+      "2022": {
+       "monitor_pct": 99.98,
+       "spills": 29.0,
+       "hours": 149.23
+      },
+      "2023": {
+       "monitor_pct": 99.95,
+       "spills": 62.0,
+       "hours": 531.25
+      },
+      "2024": {
+       "monitor_pct": 99.99,
+       "spills": 54.0,
+       "hours": 486.75
+      },
+      "2025": {
+       "monitor_pct": 100.0,
+       "spills": 14.0,
+       "hours": 132.25
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 45.5,
+     "counts_2025": {
+      "observed": 14.0,
+      "expected_company": 33.61821086261981,
+      "expected_like_none": 30.748760366075476,
+      "spread": {
+       "share_at_or_below": 0.1951219512195122,
+       "peers": 41,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 132.25,
+      "expected_company": 284.0724999804343,
+      "expected_like_none": 261.41662242514536,
+      "spread": {
+       "share_at_or_below": 0.3170731707317073,
+       "peers": 41,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "thames-hurley",
+   "name": "River Thames, Hurley",
+   "area": "Thames Valley",
+   "coverage": {
+    "upstream": 43,
+    "in_panel": 33,
+    "groups": {
+     "NONE": 24,
+     "OTHER": 6,
+     "OP": 2,
+     "CAP": 1
+    },
+    "left_out": {
+     "monitor under 90% in a year": 7,
+     "no return row for 2022": 2,
+     "no return row for 2022, 2023": 1
+    },
+    "left_out_ids": {
+     "TWL00021": "monitor under 90% in 2023",
+     "TWL00171": "monitor under 90% in 2025",
+     "TWL00191": "monitor under 90% in 2022, 2023",
+     "TWL00209": "no return row for 2022",
+     "TWL00309": "monitor under 90% in 2022",
+     "TWL00319": "monitor under 90% in 2022, 2023",
+     "TWL00401": "monitor under 90% in 2022",
+     "TWL00437": "monitor under 90% in 2023, 2025",
+     "TWL00627": "no return row for 2022",
+     "TWL00756": "no return row for 2022, 2023"
+    }
+   },
+   "companies_upstream": {
+    "Thames Water": 43
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 720.0,
+     "expected_company": 818.7591506325977
+    },
+    "hours": {
+     "observed": 10875.76665687561,
+     "expected_company": 13463.30478231192
+    },
+    "cap_share_of_base_spills": 0.011332728921124207
+   },
+   "cap": [
+    {
+     "site_id": "TWL00034",
+     "flags": [
+      "2022 hours look low for the counted spills (observed after the run, not a rule)"
+     ],
+     "name": "Benson STW",
+     "company": "Thames Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.0074,
+     "river_km": 74.3,
+     "years": {
+      "2022": {
+       "monitor_pct": 95.16,
+       "spills": 13.0,
+       "hours": 2.14
+      },
+      "2023": {
+       "monitor_pct": 99.6,
+       "spills": 12.0,
+       "hours": 164.0
+      },
+      "2024": {
+       "monitor_pct": 99.84,
+       "spills": 101.0,
+       "hours": 1770.83
+      },
+      "2025": {
+       "monitor_pct": 96.67,
+       "spills": 18.0,
+       "hours": 361.03
+      }
+     },
+     "band": 1,
+     "base_mean_spills": 12.5,
+     "counts_2025": {
+      "observed": 18.0,
+      "expected_company": 9.369009584664537,
+      "expected_like_none": 9.71272242870691,
+      "spread": {
+       "share_at_or_below": 0.8833333333333333,
+       "peers": 60,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 361.0333251953125,
+      "expected_company": 69.51453591384366,
+      "expected_like_none": 83.04303327122128,
+      "spread": {
+       "share_at_or_below": 0.9833333333333333,
+       "peers": 60,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ],
+   "cap_without_working_monitor": [],
+   "op": [
+    {
+     "site_id": "TWL00216",
+     "flags": [],
+     "name": "Hartley Wintney STW",
+     "company": "Thames Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0351,
+     "river_km": 62.1,
+     "years": {
+      "2022": {
+       "monitor_pct": 99.49,
+       "spills": 30.0,
+       "hours": 306.39
+      },
+      "2023": {
+       "monitor_pct": 98.89,
+       "spills": 46.0,
+       "hours": 522.75
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 39.0,
+       "hours": 446.75
+      },
+      "2025": {
+       "monitor_pct": 100.0,
+       "spills": 21.0,
+       "hours": 300.25
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 38.0,
+     "counts_2025": {
+      "observed": 21.0,
+      "expected_company": 28.10702875399361,
+      "expected_like_none": 25.70797997819425,
+      "spread": {
+       "share_at_or_below": 0.36585365853658536,
+       "peers": 41,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 300.25,
+      "expected_company": 346.08427029794103,
+      "expected_like_none": 318.4827148773293,
+      "spread": {
+       "share_at_or_below": 0.5365853658536586,
+       "peers": 41,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "TWL00031",
+     "flags": [],
+     "name": "Beenham STW",
+     "company": "Thames Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0111,
+     "river_km": 63.6,
+     "years": {
+      "2022": {
+       "monitor_pct": 99.98,
+       "spills": 29.0,
+       "hours": 149.23
+      },
+      "2023": {
+       "monitor_pct": 99.95,
+       "spills": 62.0,
+       "hours": 531.25
+      },
+      "2024": {
+       "monitor_pct": 99.99,
+       "spills": 54.0,
+       "hours": 486.75
+      },
+      "2025": {
+       "monitor_pct": 100.0,
+       "spills": 14.0,
+       "hours": 132.25
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 45.5,
+     "counts_2025": {
+      "observed": 14.0,
+      "expected_company": 33.61821086261981,
+      "expected_like_none": 30.748760366075476,
+      "spread": {
+       "share_at_or_below": 0.1951219512195122,
+       "peers": 41,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 132.25,
+      "expected_company": 284.0724999804343,
+      "expected_like_none": 261.41662242514536,
+      "spread": {
+       "share_at_or_below": 0.3170731707317073,
+       "peers": 41,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "osm-thames-long-bridges",
+   "name": "River Thames, Long Bridges, Oxford",
+   "area": "Thames Valley",
+   "coverage": {
+    "upstream": 45,
+    "in_panel": 35,
+    "groups": {
+     "NONE": 27,
+     "OTHER": 6,
+     "OP": 1,
+     "CAP": 1
+    },
+    "left_out": {
+     "no return row for 2022": 6,
+     "monitor under 90% in a year": 3,
+     "no return row for 2022, 2023": 1
+    },
+    "left_out_ids": {
+     "TWL00045": "no return row for 2022",
+     "TWL00098": "no return row for 2022",
+     "TWL00113": "monitor under 90% in 2023",
+     "TWL00180": "no return row for 2022",
+     "TWL00204": "monitor under 90% in 2022, 2023",
+     "TWL00244": "no return row for 2022",
+     "TWL00252": "no return row for 2022",
+     "TWL00298": "monitor under 90% in 2023",
+     "TWL00498": "no return row for 2022, 2023",
+     "TWL00575": "no return row for 2022"
+    }
+   },
+   "companies_upstream": {
+    "Thames Water": 45
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 964.0,
+     "expected_company": 1070.705107057449
+    },
+    "hours": {
+     "observed": 13560.483333587646,
+     "expected_company": 17361.77766591612
+    },
+    "cap_share_of_base_spills": 0.00829588662288282
+   },
+   "cap": [
+    {
+     "site_id": "TWL00255",
+     "flags": [],
+     "name": "Kings Sutton STW",
+     "company": "Thames Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.0085,
+     "river_km": 72.4,
+     "years": {
+      "2022": {
+       "monitor_pct": 98.18,
+       "spills": 8.0,
+       "hours": 14.04
+      },
+      "2023": {
+       "monitor_pct": 99.06,
+       "spills": 16.0,
+       "hours": 38.25
+      },
+      "2024": {
+       "monitor_pct": 98.6,
+       "spills": 36.0,
+       "hours": 309.5
+      },
+      "2025": {
+       "monitor_pct": 97.74,
+       "spills": 6.0,
+       "hours": 44.75
+      }
+     },
+     "band": 1,
+     "base_mean_spills": 12.0,
+     "counts_2025": {
+      "observed": 6.0,
+      "expected_company": 9.001597444089457,
+      "expected_like_none": 9.331831353071344,
+      "spread": {
+       "share_at_or_below": 0.38333333333333336,
+       "peers": 60,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 44.75,
+      "expected_company": 22.020640668985543,
+      "expected_like_none": 26.306164195566488,
+      "spread": {
+       "share_at_or_below": 0.8666666666666667,
+       "peers": 60,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ],
+   "cap_without_working_monitor": [
+    {
+     "site_id": "TWL00045",
+     "company": "Thames Water",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.0061,
+     "river_km": 80.2,
+     "why_out": "no return row for 2022",
+     "years": {
+      "2022": {
+       "monitor_pct": null,
+       "spills": null,
+       "hours": null
+      },
+      "2023": {
+       "monitor_pct": 99.63,
+       "spills": 94.0,
+       "hours": 1434.25
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 71.0,
+       "hours": 1124.25
+      },
+      "2025": {
+       "monitor_pct": 99.99,
+       "spills": 28.0,
+       "hours": 348.8
+      }
+     }
+    },
+    {
+     "site_id": "TWL00244",
+     "company": "Thames Water",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.2108,
+     "river_km": 18.7,
+     "why_out": "no return row for 2022",
+     "years": {
+      "2022": {
+       "monitor_pct": null,
+       "spills": null,
+       "hours": null
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 70.0,
+       "hours": 1202.75
+      },
+      "2024": {
+       "monitor_pct": 99.99,
+       "spills": 61.0,
+       "hours": 1067.25
+      },
+      "2025": {
+       "monitor_pct": 99.99,
+       "spills": 34.0,
+       "hours": 696.75
+      }
+     }
+    }
+   ],
+   "op": [
+    {
+     "site_id": "TWL00074",
+     "flags": [],
+     "name": "Carterton STW",
+     "company": "Thames Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0195,
+     "river_km": 55.6,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 33.0,
+       "hours": 435.12
+      },
+      "2023": {
+       "monitor_pct": 99.97,
+       "spills": 61.0,
+       "hours": 1046.25
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 57.0,
+       "hours": 1057.5
+      },
+      "2025": {
+       "monitor_pct": 100.0,
+       "spills": 25.0,
+       "hours": 403.75
+      }
+     },
+     "band": 2,
+     "base_mean_spills": 47.0,
+     "counts_2025": {
+      "observed": 25.0,
+      "expected_company": 34.72044728434505,
+      "expected_like_none": 31.756916443651722,
+      "spread": {
+       "share_at_or_below": 0.36585365853658536,
+       "peers": 41,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 403.75,
+      "expected_company": 618.1612951145586,
+      "expected_like_none": 568.8605475501203,
+      "spread": {
+       "share_at_or_below": 0.43902439024390244,
+       "peers": 41,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "osm-wey-waverley",
+   "name": "River Wey, Waverley, near Farnham",
+   "area": "South and South East",
+   "coverage": {
+    "upstream": 5,
+    "in_panel": 4,
+    "groups": {
+     "NONE": 3,
+     "OTHER": 1
+    },
+    "left_out": {
+     "monitor under 90% in a year": 1
+    },
+    "left_out_ids": {
+     "TWL00310": "monitor under 90% in 2022, 2023"
+    }
+   },
+   "companies_upstream": {
+    "Thames Water": 5
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 41.0,
+     "expected_company": 98.10318178724744
+    },
+    "hours": {
+     "observed": 402.75,
+     "expected_company": 1088.9924027389395
+    },
+    "cap_share_of_base_spills": 0.0
+   },
+   "cap": [],
+   "cap_without_working_monitor": [
+    {
+     "site_id": "TWL00310",
+     "company": "Thames Water",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.143,
+     "river_km": 29.0,
+     "why_out": "monitor under 90% in 2022, 2023",
+     "years": {
+      "2022": {
+       "monitor_pct": 15.75,
+       "spills": 2.0,
+       "hours": 5.3
+      },
+      "2023": {
+       "monitor_pct": 86.54,
+       "spills": 12.0,
+       "hours": 15.75
+      },
+      "2024": {
+       "monitor_pct": 99.1,
+       "spills": 16.0,
+       "hours": 57.25
+      },
+      "2025": {
+       "monitor_pct": 99.99,
+       "spills": 0.0,
+       "hours": 0.0
+      }
+     }
+    }
+   ],
+   "op": []
+  },
+  {
+   "id": "osm-dart-dartington",
+   "name": "River Dart, Dartington Pontoon",
+   "area": "South West",
+   "coverage": {
+    "upstream": 20,
+    "in_panel": 11,
+    "groups": {
+     "NONE": 4,
+     "OTHER": 3,
+     "CAP": 2,
+     "OP": 2
+    },
+    "left_out": {
+     "monitor under 90% in a year": 8,
+     "no return row for 2022, 2023": 1
+    },
+    "left_out_ids": {
+     "SBB00350": "monitor under 90% in 2022",
+     "SBB00581": "monitor under 90% in 2022",
+     "SBB00885": "monitor under 90% in 2022",
+     "SBB00917": "monitor under 90% in 2023",
+     "SBB01082": "monitor under 90% in 2025",
+     "SBB01166": "monitor under 90% in 2023",
+     "SBB01219": "monitor under 90% in 2022, 2023",
+     "SBB01359": "monitor under 90% in 2023, 2025",
+     "SBB01408": "no return row for 2022, 2023"
+    }
+   },
+   "companies_upstream": {
+    "South West Water": 20
+   },
+   "place_2025": {
+    "counts": {
+     "observed": 837.0,
+     "expected_company": 959.9071848547152
+    },
+    "hours": {
+     "observed": 9460.630017518997,
+     "expected_company": 12327.354817985899
+    },
+    "cap_share_of_base_spills": 0.14301865460712268
+   },
+   "cap": [
+    {
+     "site_id": "SBB00985",
+     "flags": [],
+     "name": "PRINCETOWN STW_SO_PRINCETOWN",
+     "company": "South West Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed, Operational improvement completed",
+     "ledger_weight": 0.0504,
+     "river_km": 55.8,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 253.0,
+       "hours": 5244.14
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 149.0,
+       "hours": 1823.63
+      },
+      "2025": {
+       "monitor_pct": 99.94,
+       "spills": 101.0,
+       "hours": 1150.13
+      }
+     },
+     "band": 3,
+     "base_mean_spills": 126.5,
+     "counts_2025": {
+      "observed": 101.0,
+      "expected_company": 137.03884403669724,
+      "expected_like_none": 121.7258751840666,
+      "spread": {
+       "share_at_or_below": 0.2972972972972973,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 1150.1300048828125,
+      "expected_company": 2839.849058922705,
+      "expected_like_none": 2562.116536735874,
+      "spread": {
+       "share_at_or_below": 0.12162162162162163,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SBB00986",
+     "flags": [
+      "no spills in 2022 or 2023 with a working monitor, then 50 or more in a later year: the base may not describe the same thing (observed after the run, not a rule)"
+     ],
+     "name": "PRINCETOWN STW_SSO_PRINCETOWN",
+     "company": "South West Water",
+     "group": "CAP",
+     "improvement_2024": "UWWTR improvement completed",
+     "ledger_weight": 0.0504,
+     "river_km": 55.8,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 0.0,
+       "hours": 0.0
+      },
+      "2024": {
+       "monitor_pct": 100.0,
+       "spills": 102.0,
+       "hours": 1420.65
+      },
+      "2025": {
+       "monitor_pct": 94.73,
+       "spills": 75.0,
+       "hours": 1134.77
+      }
+     },
+     "band": 0,
+     "base_mean_spills": 0.0,
+     "counts_2025": {
+      "observed": 75.0,
+      "expected_company": 0.2702935779816514,
+      "expected_like_none": 0.4774299448663243,
+      "spread": {
+       "share_at_or_below": 1.0,
+       "peers": 296,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 1134.77001953125,
+      "expected_company": 0.27073821891423655,
+      "expected_like_none": 0.8321222062284651,
+      "spread": {
+       "share_at_or_below": 1.0,
+       "peers": 296,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ],
+   "cap_without_working_monitor": [],
+   "op": [
+    {
+     "site_id": "SBB01058",
+     "flags": [],
+     "name": "SCORRITON STW_SO_SCORRITON",
+     "company": "South West Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0781,
+     "river_km": 22.5,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 107.0,
+       "hours": 890.57
+      },
+      "2023": {
+       "monitor_pct": 100.0,
+       "spills": 132.0,
+       "hours": 1632.24
+      },
+      "2024": {
+       "monitor_pct": 99.73,
+       "spills": 132.0,
+       "hours": 1478.08
+      },
+      "2025": {
+       "monitor_pct": 100.0,
+       "spills": 141.0,
+       "hours": 1836.79
+      }
+     },
+     "band": 3,
+     "base_mean_spills": 119.5,
+     "counts_2025": {
+      "observed": 141.0,
+      "expected_company": 129.470623853211,
+      "expected_like_none": 115.0033416433292,
+      "spread": {
+       "share_at_or_below": 0.8378378378378378,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 1836.7900390625,
+      "expected_company": 1366.3129090150007,
+      "expected_like_none": 1232.6897753752453,
+      "spread": {
+       "share_at_or_below": 0.8513513513513513,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     }
+    },
+    {
+     "site_id": "SBB00119",
+     "flags": [],
+     "name": "BLACKBROOK NORTH_CSO_PRINCETOWN",
+     "company": "South West Water",
+     "group": "OP",
+     "improvement_2024": "Operational improvement completed",
+     "ledger_weight": 0.0461,
+     "river_km": 58.6,
+     "years": {
+      "2022": {
+       "monitor_pct": 100.0,
+       "spills": 12.0,
+       "hours": 203.67
+      },
+      "2023": {
+       "monitor_pct": 97.4,
+       "spills": 180.0,
+       "hours": 2667.23
+      },
+      "2024": {
+       "monitor_pct": 96.8,
+       "spills": 170.0,
+       "hours": 2475.7
+      },
+      "2025": {
+       "monitor_pct": 94.31,
+       "spills": 117.0,
+       "hours": 723.13
+      }
+     },
+     "band": 3,
+     "base_mean_spills": 96.0,
+     "counts_2025": {
+      "observed": 117.0,
+      "expected_company": 104.06302752293578,
+      "expected_like_none": 92.43483618513933,
+      "spread": {
+       "share_at_or_below": 0.8513513513513513,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     },
+     "hours_2025": {
+      "observed": 723.1300048828125,
+      "expected_company": 1554.7954320134932,
+      "expected_like_none": 1402.7390206134166,
+      "spread": {
+       "share_at_or_below": 0.12162162162162163,
+       "peers": 74,
+       "scope": "same company and band"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -234,3 +234,54 @@ def test_restore_band_adjustment_removes_a_pure_size_effect():
     m = rs.measures(p, "CAP")
     assert m["primary"] == pytest.approx(1.0)
     assert m["plain"] < 1
+
+
+# ---- RESTORE case notes and hours (scripts/spill_change/restore_notes.py) ----
+
+def _notes():
+    spec = importlib.util.spec_from_file_location("spill_change_restore_notes", HERE / "restore_notes.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+rn = _notes()
+
+
+def test_hours_keep_the_count_bands():
+    # Hours far larger than counts must not move an overflow into another band: bands come from counts.
+    q = pd.DataFrame({"company": ["Co"] * 3, "o": [1.0, 2.0, 3.0], "b": [2.0, 30.0, 200.0],
+                      "oh": [500.0, 5.0, 5.0], "bh": [900.0, 10.0, 10.0], "group": ["CAP", "NONE", "NONE"]},
+                     index=list("abc"))
+    h = rn.as_hours(q)
+    assert list(h["band"]) == [0, 1, 3]
+    assert list(h["o"]) == [500.0, 5.0, 5.0]
+
+
+def test_hours_primary_ignores_a_pure_size_effect():
+    h = pd.DataFrame({"o": [10.0, 50.0, 50.0, 10.0], "e": [10.0, 100.0, 100.0, 10.0], "band": [0, 3, 3, 0],
+                      "group": ["NONE", "NONE", "CAP", "NONE"]})
+    m = rn.measures_h(h, "CAP")
+    assert m["primary"] == pytest.approx(1.0)
+    assert m["plain"] < 1
+
+
+def test_spread_falls_back_to_all_companies_when_peers_are_few():
+    rows = {"x": ("A", "CAP", 1.0, 10.0)}
+    rows.update({f"a{i}": ("A", "NONE", 5.0, 10.0) for i in range(5)})           # 5 same-company peers: too few
+    rows.update({f"b{i}": ("B", "NONE", float(i), 10.0) for i in range(30)})     # 30 elsewhere, ratios 0 to 2.9
+    d = pd.DataFrame.from_dict(rows, orient="index", columns=["company", "group", "o", "e"])
+    d["band"] = 1
+    s = rn.spread(d, "x")
+    assert s["scope"] == "all companies, same band" and s["peers"] == 35
+    assert s["share_at_or_below"] == pytest.approx(2 / 35)                        # b0 (0.0) and b1 (0.1) are <= 0.1
+
+
+def test_case_notes_file_matches_the_record():
+    r = json.loads((HERE.parents[1] / "docs" / "RESTORE-CASE-NOTES-2026-12.json").read_text())
+    assert len(r["places"]) == rn.N_PLACES
+    assert r["part1_hours"]["reading"] == "not shown in hours"
+    assert "not weather alone" in r["comparator"]
+    for pl in r["places"]:
+        assert pl["cap"] or pl["cap_without_working_monitor"]
