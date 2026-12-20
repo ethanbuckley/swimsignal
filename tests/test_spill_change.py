@@ -1,0 +1,166 @@
+"""SPILL-CHANGE (docs/SPILL-CHANGE-2026-12.md): cleaning, the three expectations, intervals and the held-out guards,
+on made-up returns. No real file is read except where a test says so."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+HERE = Path(__file__).resolve().parents[1] / "scripts" / "spill_change"
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(f"spill_change_{name}", HERE / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(HERE))
+    spec.loader.exec_module(mod)
+    return mod
+
+
+core = _load("core")
+sc = _load("spill_change")
+
+
+def returns(rows):
+    cols = ["site_id", "company", "year", "site_name", "spills", "spill_hours", "edm_operational_pct",
+            "ngr_easting", "ngr_northing", "has_data"]
+    return pd.DataFrame(rows, columns=cols)
+
+
+def three_years(sid, comp, x, y, counts, pct=(100, 100, 100), years=(2021, 2022, 2023)):
+    return [[sid, comp, yr, sid, n, n * 2.0, pc, x, y, 1] for yr, n, pc in zip(years, counts, pct)]
+
+
+def test_clean_keeps_data_rows_and_drops_ambiguous_years():
+    raw = returns([
+        ["A", "Co", 2021, "A", None, None, None, 0, 0, 0],      # empty twin of the next row
+        ["A", "Co", 2021, "A", 5, 3.0, 99, 0, 0, 1],
+        ["B", "Co", 2021, "B", 4, 1.0, 99, 0, 0, 1],           # two rows with data: ambiguous
+        ["B", "Co", 2021, "B2", 7, 1.0, 99, 0, 0, 1],
+        [None, "Co", 2021, "C", 1, 1.0, 99, 0, 0, 1],
+    ])
+    c, info = core.clean(raw)
+    assert list(c["site_id"]) == ["A"]
+    assert info["ambiguous_overflow_years"] == 1 and info["no_site_id"] == 1
+    assert core.ambiguous_pairs(raw) == {("B", 2021)}
+
+
+def test_panel_needs_a_working_monitor_in_all_three_years():
+    raw = returns(three_years("A", "Co", 1000, 1000, (2, 4, 6))
+                  + three_years("B", "Co", 2000, 1000, (2, 4, 6), pct=(100, 80, 100)))
+    c, _ = core.clean(raw)
+    p = core.panel(c, 2023)
+    assert list(p.index) == ["A"]
+    assert p.loc["A", "b"] == 6 and p.loc["A", "o"] == 6 and p.loc["A", "x_km"] == 1.0
+
+
+def test_r0_r1_and_c_by_hand():
+    # Four overflows of one company on a line, 1 km apart. Base sums and year-T counts.
+    p = pd.DataFrame({"company": ["Co"] * 4, "x_km": [0.0, 1.0, 2.0, 50.0], "y_km": [0.0] * 4,
+                      "o": [10.0, 2.0, 4.0, 30.0], "b": [20.0, 8.0, 8.0, 20.0]}, index=list("ABCD"))
+    assert np.allclose(core.expect(p, "R0"), (p["b"] + 0.5) / 2)
+    # R1 for A: other overflows T sum 36, base sum 36
+    assert core.expect(p, "R1")[0] == pytest.approx(20.5 * 36 / 36)
+    # C for A, r = 5 km, m = 1: peers B and C; T 6, base 16
+    assert core.expect(p, "C", 5, 1)[0] == pytest.approx(20.5 * 6 / 16)
+    # D has nobody within 5 km: its m = 2 nearest are C and B
+    assert core.expect(p, "C", 5, 2)[3] == pytest.approx(20.5 * 6 / 16)
+
+
+def test_zero_base_among_peers_means_no_change():
+    p = pd.DataFrame({"company": ["Co"] * 2, "x_km": [0.0, 1.0], "y_km": [0.0, 0.0],
+                      "o": [3.0, 5.0], "b": [4.0, 0.0]}, index=list("AB"))
+    assert core.expect(p, "C", 5, 1)[0] == pytest.approx((4 + 0.5) / 2)
+    assert core.expect(p, "R1")[0] == pytest.approx((4 + 0.5) / 2)
+
+
+def test_place_rule_excludes_every_upstream_overflow_from_peers():
+    p = pd.DataFrame({"company": ["Co"] * 4, "x_km": [0.0, 1.0, 2.0, 3.0], "y_km": [0.0] * 4,
+                      "o": [10.0, 10.0, 1.0, 1.0], "b": [10.0, 10.0, 10.0, 10.0]}, index=list("ABCD"))
+    ix, mask = core.place_rows(p, ["A", "B", "Z"])
+    assert list(ix) == [0, 1]
+    e = core.expect(p, "C", 10, 1, rows=ix, exclude=mask)
+    # peers of A and B are C and D only: T 2, base 20
+    assert np.allclose(e, 10.5 * 2 / 20)
+    e1 = core.expect(p, "R1", rows=ix, exclude=mask)
+    assert np.allclose(e1, 10.5 * 2 / 20)
+
+
+def test_deviance_is_zero_at_the_truth_and_handles_zero_counts():
+    assert core.deviance(np.array([5.0]), np.array([5.0]))[0] == pytest.approx(0)
+    assert core.deviance(np.array([0.0]), np.array([2.0]))[0] == pytest.approx(4.0)
+
+
+def test_fit_k_recovers_overdispersion_and_intervals_cover():
+    rng = np.random.default_rng(1)
+    e = rng.uniform(1, 60, 20000)
+    k = 3.0
+    o = rng.negative_binomial(k, k / (k + e))
+    kh = core.fit_k(o, e)
+    assert 2.6 < kh < 3.4
+    lo, hi = core.interval(e, kh)
+    cover = ((o >= lo) & (o <= hi)).mean()
+    assert 0.78 < cover < 0.88   # inclusive discrete interval holds at least 80%
+
+
+def test_bootstrap_difference_sign_and_reproducible():
+    rng = np.random.default_rng(2)
+    cl = rng.integers(0, 40, 1000)
+    a = rng.uniform(0, 1, 1000)
+    b = a + 0.5
+    r1 = core.boot_rel_diff(a, b, cl)
+    r2 = core.boot_rel_diff(a, b, cl)
+    assert r1 == r2 and r1["high"] < 0 and r1["low"] <= r1["estimate"] <= r1["high"]
+
+
+def test_place_sum_range_contains_the_mean():
+    lo, hi = core.place_sum(np.array([10.0, 20.0, 5.0]), 2.0, n=5000)
+    assert lo < 35 < hi
+
+
+def test_guard_refuses_the_held_out_year():
+    with pytest.raises(sc.Refused):
+        sc.guard_year(2025)
+    sc.guard_year(2024)
+
+
+def test_heldout_refuses_a_tampered_frozen_file(tmp_path, monkeypatch):
+    f = tmp_path / "spill_change_frozen.v1.json"
+    f.write_text(json.dumps({"core_sha256": core.file_sha256(sc.CORE), "inputs": {}}))
+    (tmp_path / "spill_change_frozen.v1.json.sha256").write_text("0" * 64 + "  x\n")
+    monkeypatch.setattr(sc, "FROZEN", f)
+    with pytest.raises(sc.Refused, match="sha256"):
+        sc.load_frozen()
+
+
+def test_heldout_refuses_changed_core(tmp_path, monkeypatch):
+    f = tmp_path / "spill_change_frozen.v1.json"
+    f.write_text(json.dumps({"core_sha256": "x" * 64, "inputs": {}}))
+    (tmp_path / "spill_change_frozen.v1.json.sha256").write_text(core.file_sha256(f) + "  x\n")
+    monkeypatch.setattr(sc, "FROZEN", f)
+    with pytest.raises(sc.Refused, match="core.py"):
+        sc.load_frozen()
+
+
+def test_heldout_reads_once(tmp_path, monkeypatch):
+    out = tmp_path / "heldout.json"
+    out.write_text("{}")
+    monkeypatch.setattr(sc, "HELDOUT_OUT", out)
+    with pytest.raises(sc.Refused, match="has been read"):
+        sc.heldout(None)
+
+
+def test_word():
+    assert sc.word(5, 10, 20) == "fewer" and sc.word(25, 10, 20) == "more" and sc.word(15, 10, 20) == "within"
+
+
+def test_ledger_places_lists_upstream_overflows():
+    places = sc.ledger_places()   # reads the committed ledger
+    ilkley = next(p for p in places if p["id"] == "bw-uke4100-08901")
+    assert len(ilkley["upstream"]) == 16
