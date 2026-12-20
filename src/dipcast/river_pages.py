@@ -261,14 +261,25 @@ def main_stem(net: RiverNetwork, eidx, names, comp: set[str], name: str) -> Stem
                 end_kind="sea" if not nxt else "meets" if joins_bigger else "runs")
 
 
+def stem_entries(net: RiverNetwork, stem: Stem) -> list[str]:
+    """The stem nodes whose water runs on down the stem: the upper end of each stem link, so every stem node but the
+    mouth. Water that reaches the mouth node from elsewhere is in the river below, not in this one: the Ouse at Cawood
+    meets the Wharfe's last link there, and the York overflows' water passes the Wharfe's mouth without entering it
+    (corrected 20 December 2026, docs/DESIGN.md, "Every river")."""
+    g, links = net.graph, set(stem.links)
+    return [n for n in stem.node_km if any(g.edges[n, s]["link"] in links for s in g.successors(n))]
+
+
 def up_to_stem(net: RiverNetwork, stem: Stem, max_m: float) -> dict[str, tuple[float, str]]:
-    """Every node whose water reaches the stem within max_m: node -> (metres down to the stem, the stem node it reaches
-    first). One search up the network from the whole stem at once, in place of a walk down from every overflow near
+    """Every node whose water enters the stem within max_m: node -> (metres down to the stem, the stem node it reaches
+    first). Water enters the stem at a node only where a stem link leaves it (stem_entries), so the mouth node is not a
+    way in. One search up the network from the whole stem at once, in place of a walk down from every overflow near
     the river (973,000 walks for the 496 rivers of 14 December 2026, two thirds of the time)."""
     import heapq
     g = net.graph
-    best = {n: (0.0, n) for n in stem.node_km}
-    heap = [(0.0, n, n) for n in stem.node_km]
+    entries = stem_entries(net, stem)
+    best = {n: (0.0, n) for n in entries}
+    heap = [(0.0, n, n) for n in entries]
     while heap:
         d, n, s = heapq.heappop(heap)
         if d > best[n][0]:
@@ -283,8 +294,9 @@ def up_to_stem(net: RiverNetwork, stem: Stem, max_m: float) -> dict[str, tuple[f
 
 def overflow_joins(net: RiverNetwork, eidx, names, stem: Stem, overflows: pd.DataFrame,
                    max_km: float = config.MAX_UPSTREAM_KM) -> list[Join]:
-    """Each overflow whose water reaches the stem within max_km along the network, and where: on the stem, its own place
-    on it; up a stream, the first stem node its water reaches (up_to_stem)."""
+    """Each overflow whose water enters the stem within max_km along the network, and where: on the stem, its own place
+    on it; up a stream, the first stem node its water runs on down the stem from (up_to_stem). An overflow whose water
+    only reaches the mouth, down the river the stem runs into, is not counted."""
     stem_links = set(stem.links)
     up = up_to_stem(net, stem, max_km * 1000)
     ov = overflows[overflows["link_id"].map(lambda lid: isinstance(lid, str) and lid in eidx and (lid in stem_links or eidx[lid][1] in up))]
@@ -308,10 +320,12 @@ def overflow_joins(net: RiverNetwork, eidx, names, stem: Stem, overflows: pd.Dat
 
 
 def tributaries(net: RiverNetwork, eidx, names, stem: Stem, min_km: float = TRIBUTARY_MIN_KM) -> list[tuple[float, str]]:
-    """Named streams joining the stem with at least min_km of network upstream: (km, name), one per name."""
+    """Named streams joining the stem with at least min_km of network upstream: (km, name), one per name. A stream that
+    meets it at the mouth joins the river below, not this one (stem_entries)."""
     g, seen, out = net.graph, set(), []
     stem_links = set(stem.links)
-    for n, km in stem.node_km.items():
+    for n in stem_entries(net, stem):
+        km = stem.node_km[n]
         for p in g.predecessors(n):
             lid = g.edges[p, n]["link"]
             nm = names.get(lid, "")
