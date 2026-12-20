@@ -94,7 +94,7 @@ No full scenes are downloaded; reads are windowed byte ranges of cloud-optimised
 
 ## 5. Caps
 
-All requests go through `scripts/sat_observatory/net.py`: allowed hosts only, https, no credential header, one JSON
+All requests go through `scripts/sat_observatory/satnet.py`: allowed hosts only, https, no credential header, one JSON
 line per request in a ledger (URL without the Planetary Computer SAS token), stop on 429, any 5xx or any status other
 than 200/206, nothing retried. **Session budget for every track of the programme together: 500 MB and 20,000
 requests.** Track A and C per-run cap: 3,000 requests and 200 MB.
@@ -115,6 +115,17 @@ Estimate before any read: metadata searches about 60 requests and 15 MB; Sentine
 ## Run log
 
 1. 20 December: collection listings, 7 requests, 1.8 MB. Statement written before any read.
+2. Catalogue searches (22 requests, 20.6 MB), then the Sentinel-2 search again to keep each asset's grid
+   (`proj:transform`; 5 requests, 10.1 MB). My client was first shadowed by the older harness's `net.py` on the import
+   path and refused every Planetary Computer request before sending it; renamed `satnet.py`. No result was seen.
+3. Landsat quality reads (613 requests, 4.0 MB) and Sentinel-2 SCL reads (2,175 requests, 39.4 MB); no read failed.
+4. **Amendment A1, before any MODIS value was read (one header test, 3 requests, 50 KB):** the MODIS diagnostic uses
+   **Terra (MOD11A1) as primary** (10:30 local pass, nearer the EA sampling time and Landsat's), **Aqua (MYD11A1)
+   reported apart**; a value counts when `QC_Day` bits 0-1 are 0 (good) or 1 (other quality, LST produced), with
+   good-only as a sensitivity; LST = value x 0.02 K, 0 is no data. The pixel is the 1 km sinusoidal cell with the
+   largest share of the outline's area, fixed for all days. Uncertainty: 2,000 bootstrap draws over calendar years,
+   seed 20261220. Copernicus Data Space `created` is not a catalogue time for Sentinel-1 (it precedes sensing), so CDSE
+   delays use `published`.
 
 ## Results
 
