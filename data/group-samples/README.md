@@ -36,3 +36,10 @@ Only files whose licence allows republishing the numbers go here. A group with n
 
 The mistake most likely here is placing a point by its name rather than its published position: two groups can call
 different bridges "Old Bridge". Use the group's own coordinates, or leave the file out until the group gives them.
+
+## River level and rain for the community notebook
+
+`context/<group>.json` holds the EA river level and rain around a group's sampling dates, for `notebook/<group>/`
+(docs/NOTEBOOK-2026-12.md). After adding a group or new results, add the group's two gauges to `GAUGES` in
+`scripts/notebook/context.py` and run it (two requests a group). A group with no context file still gets a notebook
+page, which says no river level or rain was fetched.

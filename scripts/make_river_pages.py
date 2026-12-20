@@ -46,6 +46,7 @@ def main(argv=None) -> int:
     ap.add_argument("--poll-log", type=Path, help="the build's poll_log.parquet (when each feed was read)")
     ap.add_argument("--root", default="https://swimsignal.co.uk/", help="the site's address, for the share tags")
     ap.add_argument("--anypoint", type=Path, help="a live build's site folder holding data/anypoint/: the forecast along each river")
+    ap.add_argument("--site", type=Path, help="a live build's site folder holding data/spots.json and data/levels/: the passport")
     ap.add_argument("--min-overflows", type=int, default=rp.MIN_OVERFLOWS, help="a river with no listed place needs this many")
     a = ap.parse_args(argv)
 
@@ -67,7 +68,8 @@ def main(argv=None) -> int:
     rows = rp.build_pages(a.out, net, table, levels, now, pages, foot,
                           wrap=lambda html, path: build_site.with_share_meta(html, path, a.root),
                           spills=spills, anypoint=a.anypoint, root=a.root, min_overflows=a.min_overflows,
-                          say=lambda s: print(s, file=sys.stderr))
+                          say=lambda s: print(s, file=sys.stderr),
+                          passport=rp.river_passport.Inputs.read(a.site) if a.site else None)
     (a.out / rp.FOLDER / "summary.json").write_text(json.dumps(rows, indent=1, default=str))
     (a.out / rp.FOLDER / "index.json").write_text(json.dumps(rp.index(rows), separators=(",", ":")))
     return 0

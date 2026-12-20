@@ -42,7 +42,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 from shapely.geometry import Point
 
-from dipcast import config
+from dipcast import config, river_passport
 from dipcast.network.rivers import RiverNetwork, bng_to_lonlat, lonlat_to_bng
 from dipcast.overflow_names import overflow_names
 
@@ -1037,9 +1037,11 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
 
 
 def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], tribs, now: pd.Timestamp,
-         overflow_pages: set[str], foot: str = "", along: list[dict] | None = None, root: str = ROOT) -> str:
+         overflow_pages: set[str], foot: str = "", along: list[dict] | None = None, root: str = ROOT,
+         passport: tuple[str, str] = ("", "")) -> str:
     """The page's HTML. `foot` is the site's foot (water.html's); the caller adds the shared header and phone bar.
-    `along` is the forecast along the river (along_rows); without it the page has no such section."""
+    `along` is the forecast along the river (along_rows); without it the page has no such section. `passport` is
+    river_passport.sections' two parts (after the places, and at the foot); empty without it."""
     states = [live_state(j) for j in joins]
     n_dis, n_rec = states.count("discharging"), states.count("recent")
     n_none = sum(s in ("none", "offline", "stale") for s in states)
@@ -1103,7 +1105,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <base href="../../"><title>{e(title)} · SwimSignal</title><meta name="description" content="{e(desc)}">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="page.css"><link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>{RIVER_CSS}{ALONG_CSS}{PLAY_CSS if play["o"] else NONE_CSS}</style>{PLAY_NOSCRIPT if play["o"] else ""}{structured_data(stem, url, now, root, title)}</head>
+<style>{RIVER_CSS}{ALONG_CSS}{PLAY_CSS if play["o"] else NONE_CSS}{PASSPORT_CSS if passport[0] or passport[1] else ""}</style>{PLAY_NOSCRIPT if play["o"] else ""}{structured_data(stem, url, now, root, title)}</head>
 <body class="wide"><header class="top"><a class="brand" href="./">{BRAND_SVG}SwimSignal</a><nav aria-label="Site"><a href="index.html?map=1">Map</a><a href="plan/">Plan a swim</a><a href="saved/">Saved places</a><a href="about.html">About</a></nav></header>
 <main class="doc wide">
 <div class="opening"><div><h1>{e(head)}</h1>
@@ -1119,6 +1121,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 {('<div class="rp-said" aria-live="polite">' + play_words(play, 0) + '</div>') if play["o"] else ""}</div>{play_script(play)}</section>
 <section class="rv"><h2>Overflows that spilled in the last 48 hours</h2>{spill_list}</section>
 <section class="rv"><h2>Places on the {e(stem.name)}</h2>{places_html}</section>
+{passport[0]}{passport[1]}
 <p class="small">River network: OS Open Rivers, contains OS data © Crown copyright and database right. Overflow spills: the water companies' live feeds via the National Storm Overflow Hub. A spill not in a feed, or at an overflow with no current reading, does not show. Farm runoff and other sources are not counted. This page is not a test of the water.</p>
 </main>
 {foot}
@@ -1405,6 +1408,8 @@ def structured_data(stem: Stem, url: str, now: pd.Timestamp, root: str, title: s
     data = json.dumps({"@context": "https://schema.org", "@graph": [place, page_]}, ensure_ascii=False, separators=(",", ":"))
     return '<script type="application/ld+json">' + data.replace("<", "\\u003c") + "</script>"
 
+
+PASSPORT_CSS = river_passport.CSS
 
 ALONG_CSS = """
 /* The forecast along the river: one row a day, the level colours of the places' bars (LEVEL_COLOUR) and the map's
@@ -1797,13 +1802,16 @@ def places_on(net: RiverNetwork, eidx, stem: Stem, levels: dict) -> list[dict]:
 
 def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict, now: pd.Timestamp, overflow_pages: set[str],
                 foot: str, wrap: Callable[[str, str], str], spills: Spills | None = None, anypoint: Path | None = None,
-                root: str = ROOT, min_overflows: int = MIN_OVERFLOWS, say: Callable[[str], None] = lambda _: None) -> list[dict]:
+                root: str = ROOT, min_overflows: int = MIN_OVERFLOWS, say: Callable[[str], None] = lambda _: None,
+                passport=None) -> list[dict]:
     """Write out/river/<slug>/index.html for every river with a listed place or at least `min_overflows` monitored
     overflows on it (plan_rivers), and return a row for each page written: {slug, title, river, km, into, region,
     overflows, on_links, states, places (ids), spills_in_window, water, along}. `table` is the overflow table with the
     live columns (with_live); `wrap(html, path)` adds the site's header, share tags and counter for the page at
     root + path. `anypoint` is a site folder holding data/anypoint/ (the build's own): the forecast along each river is
-    worked out from it (run_along); without it, or if that fails, the pages have no such section and `say` says why."""
+    worked out from it (run_along); without it, or if that fails, the pages have no such section and `say` says why.
+    `passport` (river_passport.Inputs) adds each river's gauges, rain, group samples, links and sources; a failure there
+    leaves that page without them and `say` says why."""
     import time
     t0 = time.perf_counter()
     eidx, names = edge_index(net), _names(net)
@@ -1833,13 +1841,20 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
         along = along_rows(points[stem.slug], got[stem.slug]) if stem.slug in got else None
         d = out / FOLDER / stem.slug
         d.mkdir(parents=True, exist_ok=True)
-        (d / "index.html").write_text(wrap(page(stem, joins, water, places, tribs, now, overflow_pages, foot, along, root),
+        pp, pp_n = ("", ""), {}
+        if passport is not None:
+            try:
+                pp = river_passport.sections(stem, net, eidx, passport, now, place_km, len(places))
+                pp_n = river_passport.summary(stem, net, eidx, passport, now, place_km)
+            except Exception as ex:  # noqa: BLE001 - the page stands without its passport
+                say(f"river pages: no passport for {stem.slug}: {ex}")
+        (d / "index.html").write_text(wrap(page(stem, joins, water, places, tribs, now, overflow_pages, foot, along, root, pp),
                                            f"{FOLDER}/{stem.slug}/"))
         states = Counter(live_state(j) for j in joins)
         rows.append(dict(slug=stem.slug, title=stem.title or stem.name, river=stem.name, km=round(stem.length_km, 1),
                          into=stem.into, region=region(joins), overflows=len(joins), on_links=stem.on_links,
                          on_river=sum(1 for j in joins if not j.via), states=dict(states),
-                         places=[p["id"] for p in places], tributaries=len(tribs),
+                         places=[p["id"] for p in places], tributaries=len(tribs), **pp_n,
                          spills_in_window=sum(len(window_spills(j, now)) for j in joins if live_state(j) in ("discharging", "recent")),
                          water=[w for w in water if w["from_km"] is not None or w["eta_h"] is not None],
                          along=None if along is None else {lv: round(sum(s["to_km"] - s["from_km"] for s in stretches(along, 0) if s["key"][0] == lv), 1)

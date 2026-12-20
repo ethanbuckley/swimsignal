@@ -9155,6 +9155,123 @@ build's prerendered copy; the Preview line goes. `?place=current` keeps the curr
 day cells change the day in place, as the day tabs did (`pnCells`, `data-day`). Rollout, checks and rollback:
 docs/redesign-next-2026-12/PLACE-DEFAULT-ON.md.
 
+## Since the peak, and river passports (20 December 2026)
+
+Ethan's brief of 20 December: after rain or high flow, show what the nearest suitable gauge has actually done and
+when it came back to a clearly defined usual range; and a richer river page that joins places, gauges, rain, group
+samples and sources. Code: `src/dipcast/river_recovery.py` (facts), `rcSince` in `preview/river.js` (place page),
+`src/dipcast/river_passport.py` (river page). Tests: `tests/test_river_recovery.py`, `tests/test_river_passport.py`,
+`tests/site_river_chart.test.cjs`.
+
+**Since the highest reading, on a place's page.**
+
+- **Where (new).** Inside the River level section, under the chart's words and above the forecast block. Today's tab
+  only, and only where the chart shows (**already decided**: "River level over the last week on a place's page", the
+  same current-reading and same-river rules). Nothing on the first screen.
+- **What it says (new), measured only.** The highest reading in the last 7 days and its time; whether any reading was
+  above the usual range; for the latest spell above, when it began and when the first reading at or below the range's
+  top came after it, and how many hours after the highest reading that was; or that it is still above, by how much.
+  "It may have been higher before these readings start" when the highest is at the window's start. Readings missing
+  around the return give a span between two readings, never a guessed time. Missing readings are counted.
+- **"Usual range" is the range already drawn (already decided).** The EA's typical range or SEPA's from daily means,
+  named under the chart. Back inside means at or below its top.
+- **No return time is forecast (new).** While still above: "When it will be back inside is not forecast here." The
+  forecast is a research question (`docs/RIVER-RECOVERY-2026-12.md`), not on a place page until a frozen-model
+  backtest supports it.
+- **Always with the water-quality line (new).** "The river level is not a measure of water quality. A river back
+  inside its usual range can still carry sewage or farm run-off: the level says nothing about bacteria in the water."
+  A lake says "lake". No level colour; ink and the note's grey only (**already decided**: a measurement is not a
+  level).
+- **One source of truth (new).** The build works the facts out from the same `data/levels/` file the chart draws
+  (`river_recovery.attach`, after `level_history`), cut at the reading the page shows, and puts them on
+  `river_state.recovery` (about 300 bytes a gauged place). The river pages read the same facts.
+
+**The river page's new sections** (after "Places on the river"; all **new** unless marked):
+
+- **River levels.** Each gauge a listed place on the river reads (same river only, one each), placed down the river
+  in km: latest reading and its UK time, how long before the update, and inside, above or below the usual range.
+  Over 6 hours old: no word against the range ("Not current"). Over 24 hours: the last reading's date and time only
+  (**already decided**: the freshness rules of "Measured river change on the spot page"). A 7-day line with gaps left
+  as gaps, the usual range shaded, the highest reading ringed, then the facts above in words. "Other gauges on the
+  river are not shown": the build fetches no other, so a river with no gauged place says "No river level gauge read by
+  a listed place is on the river", which is not a reading of a usual or low river.
+- **Rain.** Each listed place's last 7 whole days, mm a day, "estimated by a weather model, not measured by a rain
+  gauge" (**already decided**: "Rain day by day"), and the catchment means where the build has them. A day with too
+  few hours is "no estimate" and its week "no total", never 0 (**already decided**: a gap is no figure).
+- **Samples by river groups.** Every published sampling point on the river, matched to a place or not (the unmatched
+  points "kept for the river pages", "Samples here by river groups", 14 December), top first, eight then a fold:
+  group, occasions and dates, E. coli over 900 where the build has the count, lab or field kit in words, the place it
+  shows on. "Past samples, not today's water. SwimSignal did not take or check them, and they do not change the
+  forecast." (**already decided**, that tile's words). No level colour.
+- **Explore.** Research Lab exhibits about the river and the community notebook where there is one. The Wharfe gets
+  exhibit 11, "A storm on the Wharfe … A replay, not a live view." (**already decided** in #1054 for Wharfe place
+  pages; the river page is a second route in.)
+- **Sources and times.** One table: storm overflow feeds, the forecast, river levels, rain, group samples and the
+  river network, each with its licence and its time, and "None" where the page has none, with "'None' means SwimSignal
+  has no such data for this river, not that there is none or that it was zero."
+- **No new request, no new colour, no new switch.** Every value is read from files the build has just written
+  (`data/spots.json`, `data/levels/`, `data/research/group-samples.json`). A failure leaves that river's page without
+  these sections and the build says why.
+
+**Checked:** the Wharfe, Dart and Thames pages from the live files of the 12:10 UTC build of 20 December (river
+network and overflow table read from a scratch `DIPCAST_ROOT`; inputs fingerprinted before and after), at 375 and
+1,440 px with no sideways scroll; the place page block at the River Wey, Waverley (above its range at the time) and
+Thames at Hurley (back inside). **Not checked:** Safari, a screen reader, a real phone.
+
+## Since yesterday (20 December 2026)
+
+A box on a listed place's Today tab, beside the river level box: what changed since the forecast issued about a day
+before. Files: `src/dipcast/since_yesterday.py` (the facts, written by the issue history step into
+`data/since-yesterday.json` after the pages) and `src/dipcast/site/preview/yesterday.js` (the words). **New**, built
+on the issued-forecast history (**already decided**: "What changed since the last update", issue_history.py, 30 Oct).
+
+- **Which two issues.** This issue and the kept issue nearest 24 hours before it, only if it is 20 to 28 hours older.
+  The head names both issue times in UK time and the gap in hours. With none in that window it says so, and names the
+  nearest kept before, and still gives the readings below. A kept issue can be one whose deploy then failed: the
+  history keeps issues, not deployments. The file names the issue id, so it can be checked.
+- **Issued with issued.** Today's sewage spill risk as each issue gave it ("The forecast before did not cover today"
+  where the earlier issue had no today); overflows upstream reporting a spill and how many were reporting, "not known"
+  where a feed was down or late (never 0); official advice by what it says, not by the day it was checked; the EA
+  rating; a newer lab sample or algae check. Lines appear for advice, rating, sample and algae only when they changed.
+- **Reading with reading.** The place gauge's latest reading and the one 24 hours before on the gauge's own time
+  step, both with their UK times; the change is worked from the rounded figures shown. A reading over 6 hours old at
+  the issue, or a missing reading 24 hours before, is said and not compared.
+- **Rain.** The estimated rain on yesterday's and the day before's whole UK days, "a weather model's estimate, not a
+  rain gauge" (**already decided**: "Rain day by day"); a missing day is "no estimate".
+- **No cause.** No line says why. The foot: "Issued forecasts are compared with issued forecasts and readings with
+  readings. Changes seen at the same time are not evidence that one caused the other, and the river level says
+  nothing about bacteria in the water."
+- **Hidden until filled.** Nothing shows if the file cannot be read, on other days' tabs, or for unlisted points. One
+  request per visit, shared across places.
+- **Saved places.** Under each saved place on today, one line of only what moved, or nothing: "Since yesterday:
+  today's risk very high, moderate in the forecast 23 hours before" (issued with issued), "river 0.55 m lower than 24
+  hours before" (reading with reading), official advice changed, a newer lab sample. The river only at 0.05 m or more.
+  It sits beside "since you last looked" (since.js), which compares with this browser's last visit, not with an issue.
+
+**Checked:** live files of the 12:10 UTC build of 20 December against the kept history (the 13:08 UTC issue of 19
+December, 23 hours before), 142 places, 113 with a gauge (110 compared, 2 stale, 1 unreadable), at 375 and 1,440 px
+with no sideways scroll and no script error. Screenshots in `docs/since-yesterday-2026-12/`. **Not checked:** Safari,
+a screen reader, a real phone, a day with no kept issue in the window on the live site.
+
+## Community notebook (20 December 2026)
+
+**New.** `notebook/<group>/`: one river group's published results as a timeline, by sampling day, newest first and
+folded by year, with the EA river level and rain around each day and notes kept in the reader's browser. Full record
+and checks in `docs/NOTEBOOK-2026-12.md`.
+
+- **Counts as published**, "<" and ">" kept, per 100 ml; "not tested" where a determinand is missing. No colour, no
+  threshold, no word on the water (**already decided**: "Samples here by river groups", 14 December: "Past samples,
+  not today's water").
+- **Two windows, said apart.** "Before the sampling day" ends by 00:00 UK time that day (no group gives a time), which
+  is 09:00 GMT the day before; "Around the sampling day (may include rain and river after the sample)". Times are
+  written in GMT with the day, as the EA's water days are.
+- **What this data does not say** is a section of its own: no time of day, no lab, no river named, no enterococci,
+  the EA's last published day.
+- **Notes**: "Kept only in this browser on this device" in bold above the form, then not sent, not shared, not backed
+  up; export and import as a file. "Sharing notes with a group is not built", with what it would need.
+- **Reached from** the river page's Explore and samples sections, for a river the group's points or matched places
+  are on. Not in the sitemap or the main menu yet.
+
 ## Where a river ends (20 December 2026)
 
 **Correction.** A river page said "Reaches the sea" for any river whose last node has no link out in OS Open Rivers.
