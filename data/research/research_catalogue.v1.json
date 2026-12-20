@@ -1739,6 +1739,13 @@
    "branch": "claude/dreamy-allen-1hnf6a",
    "branch_exists": true,
    "date": "2026-12-20"
+  },
+  "1083": {
+   "n": 1083,
+   "state": "open",
+   "branch": "research/sat-rutland-olci-20261220",
+   "branch_exists": true,
+   "date": "2026-12-20"
   }
  },
  "entries": [
@@ -5997,6 +6004,29 @@
    ],
    "prs": [
     1072
+   ]
+  },
+  {
+   "id": "sat-rutland-olci-2026-12",
+   "title": "Sentinel-3 OLCI over Rutland Water: does it add colour days?",
+   "section": "satellite",
+   "topics": [
+    "lakes",
+    "satellite"
+   ],
+   "verdict": "OLCI adds no days at Rutland in summer 2026. The real grid keeps a median of 8 pure + margin pixels, but cloud flags removed 25 of 27 passes, and the 2 left fell on or a day after a clear Sentinel-2 view.",
+   "scope": "27 OLCI water granules, 1 June to 10 August 2026, anonymous Planetary Computer copy; 651 requests, 167.7 MB. The stated flag rule passed nothing because LAND is set on all inland water; the 2 usable passes are under a post-hoc amendment. A colour screen only, with no chlorophyll, algae or safety reading.",
+   "stage": "archived",
+   "stage_note": "Development screen (#1083, draft). Statement pushed before any pixel read; stated result kept as primary. No fresh-period run, because the amendment added no days.",
+   "reopen_when": "A fresh season shows cloud-free OLCI passes on days Sentinel-2 misses, or a complete OLCI archive shows the free copy dropped most July and August passes.",
+   "records": [
+    {
+     "doc": "docs/SAT-RUTLAND-OLCI-2026-12.md",
+     "quote": "**Outcome: OLCI adds no days at Rutland under either rule.**"
+    }
+   ],
+   "prs": [
+    1083
    ]
   }
  ],
