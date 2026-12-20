@@ -241,12 +241,37 @@ def cmd_score(out: Path) -> dict:
     return res
 
 
+def cmd_freeze(out: Path) -> dict:
+    """The statement's next step after 'supported': stage 2 refitted on all 2017-2025 rows, frozen for 2027."""
+    import hashlib
+    d = rows()
+    f = features(d, load_series(out))
+    full = sky.load_rows()
+    m = sky.fit_arm(full[full.year.isin(sky.TRAIN_YEARS)], [])
+    res = (d.temp - sky.predict_arm(m, d)).to_numpy(float)
+    x = f[list(WINDOWS)].to_numpy(float)
+    frozen = {"what": "SAT-SUN stage 2, frozen 20 December 2026 for scoring on May-September 2027 EA lake rows",
+              "record": "docs/SAT-SUN-ECMWF-LAKE-TEMP-2026-12.md",
+              "baseline": "sky.fit_arm on all lake-test rows 2000-2012 with no extra inputs (lt_protocol, random_state 0)",
+              "baseline_air_window": m["w3"], "baseline_line": [round(v, 6) for v in m["line"]],
+              "feature": "mean of ECMWF IFS (Open-Meteo models=ecmwf_ifs) daily shortwave_radiation_sum / TOA over d-n..d-1",
+              "windows": WINDOWS, "rows": int(len(d)), "waters": int(d.group.nunique()),
+              "C0": [round(float(v), 6) for v in ols(np.zeros((len(d), 0)), res)],
+              "R": [round(float(v), 6) for v in ols(x, res)],
+              "R_terms": ["intercept", *WINDOWS]}
+    p = sky.REPO / "data" / "research" / "sat_sun_frozen.v1.json"
+    txt = json.dumps(frozen, indent=1) + "\n"
+    p.write_text(txt)
+    (p.parent / (p.name + ".sha256")).write_text(hashlib.sha256(txt.encode()).hexdigest() + "  " + p.name + "\n")
+    return frozen
+
+
 def main(argv=None) -> None:
     a = argparse.ArgumentParser()
-    a.add_argument("stage", choices=["plan", "fetch", "score"])
+    a.add_argument("stage", choices=["plan", "fetch", "score", "freeze"])
     a.add_argument("--out", type=Path, required=True)
     ns = a.parse_args(argv)
-    r = {"plan": cmd_plan, "fetch": cmd_fetch, "score": cmd_score}[ns.stage](ns.out)
+    r = {"plan": cmd_plan, "fetch": cmd_fetch, "score": cmd_score, "freeze": cmd_freeze}[ns.stage](ns.out)
     if r is not None:
         print(json.dumps({k: v for k, v in r.items() if k != "stage2_coefficients_by_fold"}))
 

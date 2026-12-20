@@ -74,3 +74,73 @@ name and that 2017 has values; it touched no lake row. Raw daily values stay in 
 ## Run log
 
 1. 20 December 2026: this statement, before any lake radiation fetch or fit.
+2. `760b1d20`: `scripts/sat_sky_lake/sun.py` and three tests, before any lake radiation fetch. The tests cover the
+   top-of-atmosphere formula, the windows (the reading day is never used, a missing day gives no value), the cell, the
+   call weight and the placebo year.
+3. Plan stage (counts only): 5,399 rows, 478 points, 403 waters; 2,067 stage-2 rows, 3,332 test-year rows. **259
+   cells, not the statement's 272:** the statement counted by rounding to 0.1°, the code uses the 0.1° cell each point
+   falls in, as the statement's feature section says. 99 requests, weight 2,814.
+4. Fetch: 99 requests, all answered 200, weight 2,814, 8.2 MB, no retry. 393,939 cell-days, **none missing**, so no
+   row was dropped.
+5. The one scoring run, then the freeze stage the decision rule names (`cmd_freeze`, added after the score, changing
+   nothing in it).
+
+## Results (development on seen rows)
+
+Test rows: fold k's rows in 2022-2025, all five folds pooled: **3,332 rows at 362 points, 322 waters.** Stage 2 was fitted
+on 1,456 to 1,769 rows per fold.
+
+| arm | RMSE (°C) |
+|---|---|
+| B, baseline from 2000-12 | 1.889 |
+| C0, plus the recent-years shift | 1.774 |
+| **R, plus recent sunshine** | **1.733** |
+| P, plus the wrong year's sunshine | 1.783 |
+
+- **R - C0: -0.040 °C (95% interval -0.070 to -0.010).**
+- **R - P: -0.049 °C (-0.085 to -0.014).**
+- **Verdict by the rule: supported (development).** The gain is under 0.05 °C, so by the statement it is **too small
+  to change any shown range**.
+- C0 - B: -0.115 (-0.163 to -0.060). A plain shift learned from 2017-21 does three times as much as sunshine. It
+  says the 2000-12 model runs cold for recent years. It was the comparator, not a candidate, and is reported only.
+- Subgroups, deciding nothing (R - C0): May -0.118 (-0.174 to -0.058), 584 rows; north of 53.5°N -0.078 (-0.127 to
+  -0.026), 890 rows; lakes of 1 km² and over -0.021 (-0.118 to +0.103), 751 rows.
+- Direction is physical and steady: in every fold the three clearness coefficients sum to +5.5 to +6.9 °C per unit of
+  clearness, so a fortnight 0.1 clearer throughout reads about 0.6 to 0.7 °C warmer. In the wrong-year placebo they
+  sum to -1.7 to -3.1. *Inferred:* the placebo's negative sign is the wrong year's weather anti-correlating by chance
+  with the residual; it fits worse than no sunshine at all (P 1.783 against C0 1.774).
+- Clearness on the test rows: mean 0.49; standard deviation 0.10 over 3 days, 0.07 over 7, 0.06 over 14.
+
+**What this adds to SAT-SKY.** Recent sunshine carries a small piece of information the air-temperature model lacks,
+and a source that is published on time delivers it: about 0.04 °C on an error of 1.8 °C. It is close to A2's
+satellite result with no delay (-0.053). It is not independent: the idea came from these rows.
+
+## Frozen for 2027
+
+`data/research/sat_sun_frozen.v1.json` (SHA-256 in `sat_sun_frozen.v1.json.sha256`, f8933acc…): stage 2 refitted on
+all 5,399 rows of 2017-2025 (403 waters), on top of the baseline refitted on all 2000-12 rows by the same deterministic
+recipe (air window e5; the boosted model itself is rebuilt from the recipe, not stored). C0 = +0.583 °C; R = -1.780 +
+2.800 k3 + 3.276 k7 - 1.110 k14 (the three windows overlap, so single coefficients swing; their sum, +4.97, is the
+stable quantity).
+
+**The 2027 test, to be stated in its own record before any 2027 row is read:** R against C0 on May-September 2027 EA
+lake rows, radiation from the same archive fetched after the season (no scheduled job), RMSE difference with a bootstrap
+over waters. Open question for that statement: the baseline uses HadUK air, which arrives months late; #419 bridged
+Open-Meteo air for 2026 and that route is the likely choice. Not to be confused with `docs/LAKE-SAT-FRESH-2027.md`,
+which tests a different candidate.
+
+## What is and is not measured
+
+- Measured: a weather model's daily solar radiation at a 0.1° cell, as issued, divided by the sunshine possible above
+  the atmosphere. Lake temperature readings by the EA.
+- Not measured: sunshine at the lake itself, the lake's heat budget, or anything about water quality. No algae,
+  bacteria, toxin or safety meaning.
+- *Inferred, not verified:* that each stitched day matches what was available at the time (see Timing).
+
+## Provenance, licence, cost
+
+- Radiation: ECMWF IFS HRES via Open-Meteo's Historical Forecast API, CC BY 4.0. Credit: "Weather data by
+  Open-Meteo.com"; "based on data and products of the European Centre for Medium-Range Weather Forecasts (ECMWF)".
+  Free API, used as non-commercial research for a site with no adverts or subscriptions.
+- Lake readings: EA Water Quality Archive (OGL v3), via the private lake-test table; only aggregates here.
+- Cost: £0. 103 requests in all (4 probe, 99 fetch), weight about 2,818. No account, key or scheduled job.

@@ -6004,6 +6004,35 @@
    "prs": [
     1073
    ]
+  },
+  {
+   "id": "sat-sun-ecmwf-lake-temp-2026-12",
+   "title": "Does recent weather-model sunshine improve the lake temperature estimate?",
+   "section": "satellite",
+   "topics": [
+    "satellite",
+    "lakes",
+    "temperature"
+   ],
+   "project": "SAT-OBS",
+   "stage": "waiting",
+   "verdict": "A little, on seen rows: adding ECMWF sunshine from the fortnight before a reading lowers RMSE by 0.040 °C (interval 0.010 to 0.070) and beats a wrong-year placebo. Too small to change any range shown, and not independent: the idea came from the same rows.",
+   "scope": "Environment Agency lake temperature readings, May to September 2017 to 2025; residual model fitted on 2017 to 2021 at other lake folds and tested on 2022 to 2025 at the held-out fold (3,332 rows at 322 waters). ECMWF IFS daily solar radiation via Open-Meteo, as a share of the sunshine possible.",
+   "stage_note": "Draft #1073. Stage 2 frozen for a 2027 test against the same baseline; nothing reaches the site.",
+   "reopen_when": "May to September 2027 EA lake rows are published: score the frozen model under a statement written before any 2027 row is read.",
+   "records": [
+    {
+     "doc": "docs/SAT-SUN-ECMWF-LAKE-TEMP-2026-12.md",
+     "quote": "**Verdict by the rule: supported (development).**"
+    },
+    {
+     "doc": "docs/SAT-SUN-ECMWF-LAKE-TEMP-2026-12.md",
+     "quote": "**R - C0: -0.040 °C (95% interval -0.070 to -0.010).**"
+    }
+   ],
+   "prs": [
+    1073
+   ]
   }
  ],
  "figures": [
