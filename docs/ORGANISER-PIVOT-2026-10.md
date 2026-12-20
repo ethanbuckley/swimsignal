@@ -26,7 +26,7 @@ pilot would be and what it would need, but the order is now this:
 2. **No pre-invoice spending until someone commits.** The paid items in §3 and §5 wait until one customer
    says in writing that they will pay a named price for a named scope: insurance, the solicitor, a
    company, Open-Meteo Professional, CARTO's commercial key, the ICO fee and card payments. Two items go
-   ahead now because they cost nothing: the employer check (§5 item 1), which can still stop the plan, and
+   ahead now because they cost nothing: the owner's private pre-sale check (§5 item 1), which can still stop the plan, and
    the outreach rules (§5 item 10), which the interview emails must follow.
 3. **Sponsorship is tested once there is a measured spring audience.** From the season's opening on
    15 May 2027, swimmer use is measured by region: visits a week, spot pages viewed, and push
@@ -108,7 +108,7 @@ As revised on 24 Oct 2026. The dates are proposals.
 
 | Phase | When | Who | What | Gate |
 |---|---|---|---|---|
-| 0. Go or stop | Now | Ethan | Read the employment contract: IP assignment, outside work, conflicts, confidentiality, equipment. Ask the employer to confirm in writing that SwimSignal is outside the job and they claim no rights in it | Written confirmation. A no stops the plan |
+| 0. Go or stop | Now | Ethan | Owner's private pre-sale check (details kept off this repository) | Recorded privately. A no stops the plan |
 | 1. Interviews | Nov 2026 – Jan 2027 | Ethan, from the launch kit | Ten exploratory conversations: six centres, four organisers. About their routine now, not about the briefing | Ten notes written up by 31 Jan 2027 |
 | 2. Set up | Only after a written commitment | Ethan, with Claude's drafts | The §5 items, for the scope the customer named | Every item in §5 done before the first invoice |
 | 3. Pilots | After set-up | Ethan runs, Claude builds what repeats | Pilots under the signed agreement, every issue logged | Each pilot logged; renewal for the season |
@@ -121,7 +121,7 @@ As revised on 24 Oct 2026. The dates are proposals.
 Each item is from the legal pass. None is legal or tax advice. Since 24 Oct 2026, items 2 to 9 wait until a
 customer commits in writing. Items 1 and 10 go ahead now.
 
-1. **Employer confirmation** (phase 0).
+1. **Owner's private pre-sale check** (phase 0).
 2. **Trading form.** A sole trader trading as "SwimSignal" must put their name and a service address
    on invoices and give them in writing on request [agent: Companies Act 2006 ss.1200–1206]. A company
    shows its number and registered office on the site and its documents [agent: SI 2015/17 regs

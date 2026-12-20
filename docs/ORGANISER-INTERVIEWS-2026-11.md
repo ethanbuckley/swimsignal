@@ -22,7 +22,7 @@ has been sent.
   of 17,462 forecasts for a day an overflow spilled gave a spill chance over 40% (about one in three); United
   Utilities 2,136 of 4,305 (about half); Anglian Water 73 of 1,420 (about one in twenty). [read:
   `data/verification_live.csv`, cut-off strictly over 0.4, total matching the page's warning table]
-- The first step is still Ethan's: the employment-contract check. A no ends the plan. Then the sends, from
+- The first step is still Ethan's: a private pre-sale check. A no ends the plan. Then the sends, from
   hello@swimsignal.co.uk. Ten write-ups are due by 31 January 2027.
 
 ## 1. The demonstration
@@ -176,7 +176,7 @@ October 2026", point 2]. A written commitment, for that rule, is all of these:
 Not a commitment: a verbal yes, "sounds great", a request for a proposal, a survey answer, a tip, a sponsorship
 conversation, or a free pilot. Record each of these in the note; none of them unlocks spending.
 
-On the first commitment, the order in `docs/ORGANISER-PIVOT-2026-10.md` §5 runs: employer confirmation first (it can
+On the first commitment, the order in `docs/ORGANISER-PIVOT-2026-10.md` §5 runs: the owner's private pre-sale check first (it can
 still stop the plan), then the trading form, insurance, the solicitor's read of the agreement, Open-Meteo, CARTO,
 hosting, the site's own words, the ICO fee, then the first invoice.
 
@@ -236,7 +236,7 @@ The one hard gate in this pillar is section 4: no spending without a written com
 - Showing the sessions sketch (section 3a) from his own screen, and deciding whether to re-point it to an
   interviewee's sites.
 - Choosing whom to contact, and sending anything. Nothing here is sent.
-- The employer confirmation (pivot plan phase 0), before any interview that could lead to a sale.
+- The owner's private pre-sale check (pivot plan phase 0), before any interview that could lead to a sale.
 - Asking Open-Meteo the two questions in section 5, when a commitment is close.
 - Whether to add the three Web Analytics columns to the weekly count (a change to the private scheduled task).
 - Whether an alert-feedback button is worth building.
