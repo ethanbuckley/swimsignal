@@ -99,7 +99,7 @@ def test_sources_say_none_for_missing_inputs():
 def test_explore_links_storm_replay_on_the_wharfe_only():
     assert "lab/storm/" in pp.explore_section("River Wharfe", None)
     assert pp.explore_section("River Testwater", None) == ""
-    assert "notebook/?river=x" in pp.explore_section("River Testwater", "notebook/?river=x")
+    assert "notebook/x/" in pp.explore_section("River Testwater", "notebook/x/")
 
 
 def test_short_name():

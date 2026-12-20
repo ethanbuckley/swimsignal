@@ -9190,3 +9190,22 @@ on the issued-forecast history (**already decided**: "What changed since the las
 December, 23 hours before), 142 places, 113 with a gauge (110 compared, 2 stale, 1 unreadable), at 375 and 1,440 px
 with no sideways scroll and no script error. Screenshots in `docs/since-yesterday-2026-12/`. **Not checked:** Safari,
 a screen reader, a real phone, a day with no kept issue in the window on the live site.
+
+## Community notebook (20 December 2026)
+
+**New.** `notebook/<group>/`: one river group's published results as a timeline, by sampling day, newest first and
+folded by year, with the EA river level and rain around each day and notes kept in the reader's browser. Full record
+and checks in `docs/NOTEBOOK-2026-12.md`.
+
+- **Counts as published**, "<" and ">" kept, per 100 ml; "not tested" where a determinand is missing. No colour, no
+  threshold, no word on the water (**already decided**: "Samples here by river groups", 14 December: "Past samples,
+  not today's water").
+- **Two windows, said apart.** "Before the sampling day" ends by 00:00 UK time that day (no group gives a time), which
+  is 09:00 GMT the day before; "Around the sampling day (may include rain and river after the sample)". Times are
+  written in GMT with the day, as the EA's water days are.
+- **What this data does not say** is a section of its own: no time of day, no lab, no river named, no enterococci,
+  the EA's last published day.
+- **Notes**: "Kept only in this browser on this device" in bold above the form, then not sent, not shared, not backed
+  up; export and import as a file. "Sharing notes with a group is not built", with what it would need.
+- **Reached from** the river page's Explore and samples sections, for a river the group's points or matched places
+  are on. Not in the sitemap or the main menu yet.

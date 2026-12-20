@@ -56,7 +56,7 @@ class Inputs:
     levels_dir: Path | None = None
     unmatched: dict[str, list[dict]] = field(default_factory=dict)
     groups: dict[str, dict] = field(default_factory=dict)  # group name -> {url, licence, credit}
-    notebook: set[str] = field(default_factory=set)        # river keys with a community notebook page
+    notebook: dict[str, str] = field(default_factory=dict)  # river key -> its community notebook page
     _docs: dict[str, dict | None] = field(default_factory=dict)
 
     @classmethod
@@ -73,9 +73,9 @@ class Inputs:
             groups = {g["group"]: g for g in gs.get("groups", []) if g.get("group")}
         except (OSError, ValueError):
             pass
-        nb = set()
+        nb: dict[str, str] = {}
         try:
-            nb = set(json.loads((site / "notebook" / "index.json").read_text()).get("rivers", {}))
+            nb = dict(json.loads((site / "notebook" / "index.json").read_text()).get("rivers", {}))
         except (OSError, ValueError):
             pass
         return cls(spots=spots, levels_dir=site / "data" / "levels", unmatched=unmatched, groups=groups, notebook=nb)
@@ -357,8 +357,8 @@ def sample_points(stem, net, eidx, inp: Inputs, place_km) -> list[dict]:
 
 
 def samples_section(river: str, pts: list[dict], notebook: str | None) -> str:
-    nb = (f' <a href="{e(notebook)}">Open the community notebook for the {e(river)}</a>: every result as a timeline, with the rain and '
-          'river level around each date.') if notebook else ""
+    nb = (f' <a href="{e(notebook)}">Open the community notebook</a> of a group that samples the {e(river)}: every result it '
+          'published as a timeline, with the rain and river level around each date.') if notebook else ""
     if not pts:
         return (f'<section class="rv" id="samples"><h2>Samples by river groups</h2><p>SwimSignal holds no published river group '
                 f'samples on the {e(river)}. Groups may sample here and publish elsewhere.{nb}</p></section>')
@@ -394,7 +394,7 @@ def explore_section(river: str, notebook: str | None) -> str:
     links = [(u, t, s) for u, t, s in EXPLORE.get(river, [])]
     if notebook:
         links.append((notebook, "Community notebook",
-                      f"Published river group samples on the {river} as a timeline, with the rain and river level around each date, and notes you keep in this browser."))
+                      f"A group that samples the {river}: its published results as a timeline, with the rain and river level around each date, and notes you keep in this browser."))
     if not links:
         return ""
     return ('<section class="rv" id="explore"><h2>Explore</h2><ul class="pp-ex">'
@@ -439,7 +439,8 @@ def sources_section(river: str, now: datetime, gs: list[dict], rain: list[dict],
 
 def notebook_href(river: str, inp: Inputs) -> str | None:
     k = river_key(river)
-    return f"notebook/?river={k}" if k and k in inp.notebook else None
+    href = inp.notebook.get(k) if k else None
+    return href if isinstance(href, str) and href.startswith("notebook/") else None
 
 
 def sections(stem, net, eidx, inp: Inputs | None, now, place_km, n_places: int = 0) -> tuple[str, str]:

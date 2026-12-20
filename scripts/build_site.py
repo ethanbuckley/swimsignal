@@ -4601,6 +4601,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         ids.append(r["id"])
     paged = [r for r in results if r["id"] in set(ids)]
     # river/<slug>/ and river/index.json, before the place pages are drawn with their link to their river
+    write_notebook(site, token, root)   # before the river pages: their passport links to it (notebook/index.json)
     river_rows = write_river_pages(site, token, root, generated, overflow_page_ids(site, paged)) if rivers else []
     if redesign:
         write_redesign(site, results, root, spot_cards, cards_v, token, feeds, actions)
@@ -6644,6 +6645,23 @@ EVERY_SPOT = TEMPLATE.parent / "spots.html"
 EVERY_SPOT_DESCRIPTION = ("Every river and lake swim spot that SwimSignal forecasts, in England and on trial in "
                           "Scotland, by area, each linked to its five-day pollution risk forecast.")
 NO_AREA = "Other spots"   # a spot with no area in spots.csv: last, so no group is without a name
+
+
+def write_notebook(site: Path, token: str | None, root: str) -> dict:
+    """notebook/: each river group's published results as a timeline, with the river level and rain around each sampling
+    day and room for a reader's own notes kept in their browser (src/dipcast/notebook.py, docs/NOTEBOOK-2026-12.md).
+    From the group files, their fetched context and what the build has written; no request. A failure leaves no
+    notebook and the river pages without its link."""
+    from dipcast import notebook, river_pages as rp
+    try:
+        foot = re.search(r'<footer class="site-foot">.*?</footer>', (TEMPLATE.parent / "water.html").read_text(), re.S).group(0)
+        h = notebook.write(site, rp.BRAND_SVG, foot, wrap=lambda html, path: with_counter(with_share_meta(html, path, root), token))
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        shutil.rmtree(site / notebook.FOLDER, ignore_errors=True)
+        announce(f"community notebook not written: {e}")
+        return {}
+    log.info("community notebook: %d groups, %d rivers", h["notebook_groups"], h["notebook_rivers"])
+    return h
 
 
 def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Timestamp | None,
