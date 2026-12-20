@@ -85,7 +85,7 @@ def test_each_tile_leads_with_its_figure_and_one_line():
     # "outdoors": Natural England's protected sites, parks and access land (DESIGN.md, "Pubs, ice cream, baths, parks
     # and nature near a place"). "rain-word" comes and goes with the rain forecast.
     assert [k for k in t if k != "rain-word"] == ["sea", "tide-times", "tide", "daylight", "rain", "overflows", "lifeguards",
-                                                  "toilets", "access", "after", "outdoors", "rating", "samples", "lab"]
+                                                  "toilets", "access", "after", "outdoors", "sealife", "rating", "samples", "lab"]
     for key, html in t.items():
         face = re.search(r'<p class="wt-face">(.*?)</p>', html, re.S).group(1)
         assert face.startswith('<span class="fig'), key

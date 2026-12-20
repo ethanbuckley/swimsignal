@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, designations, beach_gauges, beach_rain_word, beach_winter_word, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_temp, tide_gauge,
+from dipcast import (amenities, designations, beach_gauges, beach_rain_word, beach_winter_word, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
                      tide_stream, typical, water_pages, waves_ahead, wavenet)
 
 UK = ZoneInfo("Europe/London")
@@ -510,6 +510,35 @@ def outdoors_tile(site_id: str) -> str:
     return tile("outdoors", "Parks, access and nature", face, designations.sheet(got))
 
 
+def wildlife_tile(site: dict, at: tuple[float, float] | None, now: datetime) -> str:
+    """Wildlife recorded nearby: open-licence NBN Atlas records within about 2 km, and in England the EA's fish surveys
+    within 1 km where the water is a lake or a river (wildlife.py). Nothing in the file for the water: no tile. DESIGN.md,
+    "Wildlife recorded nearby"."""
+    got = wildlife.near("waters", site["id"])
+    if not got:
+        return ""
+    month = wildlife.month_now(now)
+    label, value, line = wildlife.face(got, month)
+    face = (_fig(escape(value), "species") if value[:1].isdigit() else _words(escape(value))) + _say(escape(line))
+    inland = {"lake": True, "river": True, "coast": False, "estuary": False}.get(site.get("kind"))
+    return tile("wildlife", "Wildlife recorded nearby", face,
+                wildlife.sheet(got, month, at=at, inland=inland, key=site["id"]))
+
+
+def sea_life_tile(site: dict) -> str:
+    """Sea life recorded offshore: whales, dolphins, seals, big fish and jellyfish within about 25 km in the last ten
+    years, with jellyfish identification and sting guidance, on a coast or estuary water's page (sea_life.py). Not in the
+    file: no tile. DESIGN.md, "Sea life and jellyfish on a beach's page"."""
+    if site.get("kind") not in ("coast", "estuary"):
+        return ""
+    got = sea_life.near(site["id"])
+    if got is None:
+        return ""
+    label, value, line = sea_life.face(got)
+    face = (_fig(escape(value), "species") if value[:1].isdigit() else _words(escape(value))) + _say(escape(line))
+    return tile("sealife", label, face, sea_life.sheet(got))
+
+
 def access_tile(site_id: str) -> str:
     """The nearest accessible toilet and disabled parking within 1 km, as mapped in OpenStreetMap (amenities.py), with
     any beach or slipway's wheelchair tag in the sheet. Neither mapped: no tile, since most places carry no tag."""
@@ -732,7 +761,7 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
            gauges_tile(site["id"], at, now) if nation == "england" else "", spills,
            lifeguards_tile(guard, guard_far, water_pages.fetched_day(lifeguards.read().get("fetched_at"))),
            amenities_tile(site["id"]), access_tile(site["id"]), after_tile(site["id"]), outdoors_tile(site["id"]),
-           record, latest, lab]
+           wildlife_tile(site, at, now), sea_life_tile(site), record, latest, lab]
     return view, '<div class="wt-grid">\n' + "\n".join(x for x in out if x) + "\n</div>"
 
 
@@ -785,6 +814,10 @@ def credits_seen(grid: str) -> list[str]:
     if 'id="outdoors"' in grid:
         out.append(f'<p class="small">Parks, open access land and nature sites: {escape(designations.CREDIT)} '
                    f'<a href="{designations.OGL}">Open Government Licence v3.0</a>.</p>')
+    if 'id="wildlife"' in grid or 'id="sealife"' in grid:
+        out.append(f'<p class="small">Wildlife records: the <a href="{wildlife.NBN_HOME}">NBN Atlas</a> and its data partners, '
+                   'each named in the wildlife sheets with its licence (CC0, CC BY 4.0 or the Open Government '
+                   'Licence).</p>')
     return out
 
 

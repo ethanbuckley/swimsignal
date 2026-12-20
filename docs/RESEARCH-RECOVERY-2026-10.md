@@ -315,6 +315,19 @@ test. It quotes the phase 2 result beside the week (HY0's intervals held 27 to 3
 HY1 once the prospective log has a storm, and a satellite rain layer only if an estimate for the window exists.
 Owner: research sessions.
 
+## Wildlife and the water against past years, 20 December 2026
+
+WILDLIFE (Ethan's brief of 20 December 2026, ten ideas; sources and terms in
+[WILDLIFE-SOURCES-2026-12.md](WILDLIFE-SOURCES-2026-12.md), page decisions in DESIGN.md under 20 December). Records
+are open-licence NBN Atlas and EA fish survey data, frozen in `data/raw/wildlife.json` and `data/raw/sea_life.json`;
+generalised and Schedule 1 records are never placed closer than their source allows. No model, no verdict, no frozen
+window touched. WATER-SEASON: a river place's measured EA water temperature set against the same weeks of earlier
+years at that sensor (`data/processed/water_temp_usual.v1.json`, frozen from 2025 and before, 17 sensors with 3 or more
+years). An observation feature with its baseline, years and n stated; it is not an estimate and makes no safety claim.
+Next: refresh both record files once a year (owner: research sessions, by 31 March 2027); a lake or sea version needs
+an in-lake sensor or the Copernicus Marine route, neither used here. Public sighting submission is not built: it needs
+moderation, consent and safe location handling (handoff to iRecord).
+
 ## Variants with meaningful negative evidence
 
 Keep these in the searchable register; do not spend the recovery budget rerunning them unchanged. Every record in

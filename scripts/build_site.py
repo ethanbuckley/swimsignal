@@ -3343,7 +3343,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "rain.js", "app.js")
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "rain.js", "wildlife.js", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # The redesign as the site (docs/DESIGN.md, "The switch"): with DIPCAST_REDESIGN=1 the build writes the redesign's
 # pages at the site's own addresses (/, spot/<id>/, plan/, saved/) and the app they replace at classic/. Unset, or
@@ -4610,11 +4610,13 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     overflow_ids = write_overflow_pages(site, paged, token, root=root, generated=generated)   # overflow/<id>/, from the same files
     water_ids = write_water_pages(site, {"england": coastal, "wales": wales, "scotland": scotland, "ireland": ireland,
                                          "northern_ireland": northern_ireland}, token, root=root, spots=paged)   # water/<id>/, the coverage page's rows
+    wildlife_page = write_wildlife_page(site, paged, {"england": coastal, "wales": wales}, water_ids, token, root)
     write_every_spot(site, paged, root, token, river_rows)   # spots.html, the spots' pages as plain links
     n_ratings = write_ratings(site, coastal, wales, paged, root, token, water_ids)   # ratings.html, this year's ratings against last year's
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
-                                              extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else []) + lab_pages(), overflow_ids=overflow_ids,
+                                              extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else [])
+                                              + (["wildlife/"] if wildlife_page else []) + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
@@ -4853,7 +4855,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "outdoors", "rain_timeline")   # linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "outdoors", "rain_timeline", "wildlife", "water_season")   # water_season: the reading against the same weeks in past years (water_season.py); linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py); wildlife: the Wildlife recorded nearby tile (wildlife.py)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -6556,6 +6558,33 @@ def write_overflow_pages(site: Path, spots: list[dict], token: str | None = None
     return sorted(found)
 
 
+def write_wildlife_page(site: Path, spots: list[dict], directories: dict, water_ids: list[str], token: str | None = None,
+                        root: str | None = None) -> bool:
+    """wildlife/index.html: find a place by the wildlife recorded near it (wildlife_page.py; docs/DESIGN.md, "Wildlife
+    near swim spots"). From the committed wildlife files only; no request. Spots and English and Welsh bathing waters
+    with a page. Nothing here stops the build: a failure leaves the page out. Returns whether it was written."""
+    from dipcast import water_pages, wildlife_page
+    try:
+        doc, sea = wildlife_page.held()
+        if doc is None and sea is None:
+            return False
+        try:
+            points = json.loads(BATHING_WATER_POINTS.read_text())
+        except (OSError, ValueError):
+            points = {}
+        have = set(water_ids)
+        waters = [(n, w) for n, w, _ in water_pages.waters(directories) if w["id"] in have]
+        rows, unchecked = wildlife_page.rows(wildlife_page.places_from(spots, waters, points), doc, sea)
+        html = wildlife_page.page(water_pages.TEMPLATE.read_text(), rows, unchecked, wildlife_page.made_day(doc), MARK,
+                                  root or site_url())
+        (site / wildlife_page.FOLDER).mkdir(parents=True, exist_ok=True)
+        (site / wildlife_page.FOLDER / "index.html").write_text(with_counter(with_phone_nav(html), token))
+        return True
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        announce(f"Wildlife near swim spots not written: {e}")
+        return False
+
+
 def write_water_pages(site: Path, directories: dict, token: str | None = None, root: str | None = None,
                       spots: list[dict] | None = None) -> list[str]:
     """water/<id>/index.html for every bathing water in the coverage page's five directories (water_pages.py): the
@@ -6998,6 +7027,11 @@ def build(refresh: bool = True) -> dict:
                  f"data/raw/amenities.json (rerun scripts/make_amenities.py): {', '.join(mapped['missing'][:10])}")
     from dipcast import designations
     designations.attach(results)   # national parks, access land and nature sites, from data/raw/designations.json: no request
+    from datetime import UTC as _UTC
+    from datetime import datetime as _datetime
+
+    from dipcast import wildlife
+    wildlife.attach(results, _datetime.now(_UTC))   # Wildlife recorded nearby, from data/raw/wildlife.json: no request
     n_algae = attach_algae(results, fetch=refresh)
     n_lab = attach_lab_samples(results)   # read from the samples refresh_all's scoring fetched: no request
     n_history = attach_sample_history(results)   # from the research export, a file: no request
@@ -7021,6 +7055,8 @@ def build(refresh: bool = True) -> dict:
     # list, two for the water temperatures, two for the sondes' readings and one for their usual turbidity.
     any_floods = asked_now(ask_flood_list) if refresh else None
     n_water_temp = attach_water_temperature(results) if refresh else 0
+    from dipcast import water_season   # the reading just attached, against the same sensor's earlier years: a frozen file, no request
+    log.info("water temperature for the time of year: %s", water_season.attach(results))
     sonde_doc = attach_sondes(results) if refresh else None   # two or three more EA requests for the whole build, never one per spot
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
     lake_sat = attach_lake_sat(results) if refresh else {"on": config.LAKE_SAT, "no refresh": True}   # a dated Landsat reading at lakes; off unless DIPCAST_LAKE_SAT=1
