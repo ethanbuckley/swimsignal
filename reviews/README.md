@@ -28,6 +28,27 @@ Beside reviews, a swimmer can leave a short, dated note on what a spot was like 
 
 The build writes the notes still showing into `reviews/index.json`, under `visits`, and their photos beside the reviews'.
 
+### Wildlife notes
+
+A swimmer can tick "Wildlife" and say what they saw (docs/DESIGN.md, "Wildlife notes from swimmers"). Unlike other
+ticks, a wildlife note always waits for you on `/moderate`, even with no other words, and must have words. Publish one
+only if it gives no nest, den, holt, sett or roost and sends no one looking for a protected species; the page flags
+notes whose words may (`WILDLIFE_CHECK` in `src/rules.js`), but you decide. It is sent on its own, with no other tick, and shown for a week.
+
+It needs no migration. The site offers the tick only once this Worker lists it in `/published` (`visit_kinds`), so
+after `npx wrangler deploy` from this folder the next site build turns it on. You will know it worked when
+`curl https://swimsignal-reviews.swimsignal-push.workers.dev/published` includes `"visit_kinds":[` with `"wildlife"`.
+
+To check it end to end, from this folder after deploying:
+
+```
+node scripts/check-wildlife-live.mjs
+```
+
+It sends one note marked "SWIMSIGNAL TEST" to a spot id no page uses, checks it is held and not in `/published`, waits
+while you look at its "Check before publishing" flag on `/moderate` (do not publish it), then deletes it with its own
+key. With `REVIEWS_ADMIN_TOKEN` already set in your shell it checks the flag itself.
+
 ### Deploying notes
 
 Notes need the third migration. From this folder, in this order:

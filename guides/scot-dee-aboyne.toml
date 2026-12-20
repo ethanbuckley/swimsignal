@@ -1,0 +1,20 @@
+# River Dee, Aboyne. A historical photo only, 20 December 2026: nothing about parking, paths, getting in or
+# who can swim has been checked yet. Add facts as guides/README.md says.
+checked = 2026-12-20
+how = "desk"
+
+# Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): its subject is 18 m from the spot's pin, its camera 69 m; checked against its title, its words, its grid reference and the picture.
+[[photo]]
+file = "geograph-988538.jpg"
+width = 633
+height = 475
+topic = "overview"
+caption = "The bridge over the River Dee at Aboyne, in July 2008."
+credit = "Alan Findlay"
+taken = 2008-07-14
+status = "historical"
+title = "Bridge over the Dee at Aboyne"
+source = "https://www.geograph.org.uk/photo/988538"
+source_name = "Geograph"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Re-encoded as a JPEG at the same size, 633 x 475, with all metadata removed."

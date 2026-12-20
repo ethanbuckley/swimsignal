@@ -9,3 +9,19 @@ text = "Tay FM reported in July 2021 a campaign for lifebelts at the Cobby, wher
 status = "confirmed"
 source = "https://www.hellorayo.co.uk/tay/local/news/kelso-lifebelt-plea"
 source_name = "Tay FM"
+
+# Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): its subject is 178 m from the spot's pin, its camera 52 m; checked against its title, its words, its grid reference and the picture.
+[[photo]]
+file = "geograph-2829955.jpg"
+width = 640
+height = 480
+topic = "overview"
+caption = "Where the Teviot meets the Tweed at Kelso, in January 2012."
+credit = "Richard Webb"
+taken = 2012-01-12
+status = "historical"
+title = "Confluence of Tweed and Teviot, Kelso"
+source = "https://www.geograph.org.uk/photo/2829955"
+source_name = "Geograph"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Re-encoded as a JPEG at the same size, 640 x 480, with all metadata removed."

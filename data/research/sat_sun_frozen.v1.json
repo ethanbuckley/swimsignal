@@ -1,0 +1,33 @@
+{
+ "what": "SAT-SUN stage 2, frozen 20 December 2026 for scoring on May-September 2027 EA lake rows",
+ "record": "docs/SAT-SUN-ECMWF-LAKE-TEMP-2026-12.md",
+ "baseline": "sky.fit_arm on all lake-test rows 2000-2012 with no extra inputs (lt_protocol, random_state 0)",
+ "baseline_air_window": "e5",
+ "baseline_line": [
+  4.14592,
+  0.9035
+ ],
+ "feature": "mean of ECMWF IFS (Open-Meteo models=ecmwf_ifs) daily shortwave_radiation_sum / TOA over d-n..d-1",
+ "windows": {
+  "k3": 3,
+  "k7": 7,
+  "k14": 14
+ },
+ "rows": 5399,
+ "waters": 403,
+ "C0": [
+  0.583154
+ ],
+ "R": [
+  -1.780227,
+  2.799642,
+  3.276162,
+  -1.109511
+ ],
+ "R_terms": [
+  "intercept",
+  "k3",
+  "k7",
+  "k14"
+ ]
+}

@@ -1,0 +1,20 @@
+# River Barle, Landacre Bridge. A historical photo only, 20 December 2026: nothing about parking, paths, getting in or
+# who can swim has been checked yet. Add facts as guides/README.md says.
+checked = 2026-12-20
+how = "desk"
+
+# Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): its subject is 5 m from the spot's pin, its camera 11 m; checked against its title, its words, its grid reference and the picture.
+[[photo]]
+file = "geograph-6185352.jpg"
+width = 960
+height = 640
+topic = "overview"
+caption = "Landacre Bridge over the River Barle on Exmoor, in June 2019."
+credit = "Lewis Clarke"
+taken = 2019-06-15
+status = "historical"
+title = "Exmoor : Landacre Bridge & River Barle"
+source = "https://www.geograph.org.uk/photo/6185352"
+source_name = "Geograph"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Reduced to 960 x 640 and re-encoded as a JPEG, with all metadata removed."

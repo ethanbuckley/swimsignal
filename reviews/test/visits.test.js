@@ -153,3 +153,39 @@ test('days are London days, and a note lasts as long as its longest tick', () =>
   assert.equal(visitUntil(['steps'], '2026-10-03', '2026-10-20'), '2026-11-19');
   assert.equal(visitUntil(['algae'], '2026-10-03', '2026-10-20'), '2026-10-10', 'algae is not confirmed, it is seen again');
 });
+
+// Wildlife notes from swimmers (docs/DESIGN.md, "Wildlife notes from swimmers", 20 December 2026).
+test('a wildlife note must say what was seen, and always waits for the operator, even as a tick alone', async () => {
+  const env = makeEnv();
+  const bare = await send(env, { ...NOTE, kind: 'wildlife' });
+  assert.equal(bare.status, 400, 'a wildlife tick without words says nothing');
+  assert.match(await bare.text(), /say what wildlife you saw/);
+  const mixed = await send(env, { ...NOTE, kind: ['wildlife', 'steps'], text: 'A grey heron by the broken steps.' });
+  assert.equal(mixed.status, 400, 'wildlife alone: a 30-day tick would keep its words up without the caveat');
+  assert.match(await mixed.text(), /send wildlife as a note of its own/);
+  const res = await send(env, { ...NOTE, kind: 'wildlife', text: 'A grey heron on the far bank.' });
+  assert.equal(res.status, 201);
+  assert.equal((await res.json()).published, false);
+  const [row] = env.DB.rows('SELECT * FROM visits');
+  assert.equal(row.status, 'pending');
+  assert.equal(row.until, addDays(today, 7));
+  assert.deepEqual(await published(env), [], 'nothing public until the operator publishes it');
+});
+
+test('the public list names the ticks this Worker takes, so the site offers wildlife only once it is deployed', async () => {
+  const env = makeEnv();
+  const out = await (await get(env, '/published')).json();
+  assert.deepEqual(out.visit_kinds, Object.keys(VISIT_KINDS));
+  assert.ok(out.visit_kinds.includes('wildlife'));
+});
+
+test('the moderation queue flags a wildlife note whose words may point to a nest or a protected species', async () => {
+  const env = makeEnv();
+  await send(env, { ...NOTE, kind: 'wildlife', text: 'Kingfisher nest in the bank by the steps.' }, { ip: '203.0.113.8' });
+  await send(env, { ...NOTE, kind: 'wildlife', text: 'Lots of damselflies over the shallows.' }, { ip: '203.0.113.9' });
+  const q = await (await get(env, '/admin/queue', ADMIN)).json();
+  const byText = Object.fromEntries(q.visits.pending.map((v) => [v.text, v.check === true]));
+  assert.deepEqual(byText, { 'Kingfisher nest in the bank by the steps.': true, 'Lots of damselflies over the shallows.': false });
+  const pub = await (await get(env, '/published')).json();
+  assert.ok(!JSON.stringify(pub).includes('"check"'), 'the flag is for the operator only');
+});

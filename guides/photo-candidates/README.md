@@ -35,6 +35,22 @@ under these rules.
 The titles and photographers' names are Geograph's metadata. The dumps are © Geograph Project and
 licensed for reuse under [CC BY-SA](https://creativecommons.org/licenses/by-sa/2.0/), and so is this file.
 
+## Second pass, 20 December 2026: places still without a photo
+
+33 of the 142 places on the live site had no photo. 19 of them were added after the first pass, so the shortlist
+above never covered them. This pass used Wikimedia Commons' copies of Geograph photos instead of the API, so it
+needed no key. Commons' geosearch (`action=query&generator=geosearch`) listed files within 500 m of each
+river pin and 800 m of each lake pin. Only files named `... - geograph.org.uk - <id>.jpg` and licensed
+CC BY-SA 2.0 were kept. The subject and camera positions come from each file's coordinates, which Commons copies from
+Geograph. Each image was downloaded once from `upload.wikimedia.org`, at most 1,024 px wide, with a pause between requests. Commons
+limits downloads: after an HTTP 429, wait for its `Retry-After`, which was 600 s.
+
+Up to three candidates for each place were looked at, with their titles, words and distances, by the same rules
+as above. This pass did not check an official page for the curated, OpenStreetMap and Scottish spots. Their place rests on the photo's title naming the landmark in the spot's own name (Golitha Falls, Landacre Bridge, Kisdon Force) and on its distance from the pin. The Severn's guide cites the Environment Agency profile, whose entry "just upstream of Frankwell Footbridge" fits the cable-stayed footbridge in its photo. 22 places have a photo. Eleven have none, with the reason in `decisions.tsv`: Hampstead Ladies Pond,
+Henleaze Lake, Ullswater at Pooley Bridge, the Duddon at Birks Bridge, the Dove at Dovedale, the Waveney at Outney
+Common, the Ouse at Barcombe Mills, the Rivelin plunge pool, the Wey at Waverley, the Esk at Tongue Pot and the Garry at Soldier's Leap. The last two had a photo added and removed on 20 December: the Esk one may show a spate, and the Garry one shows a tubing group in the water. Each guide's `source` still
+links the photo's Geograph page.
+
 ## Geograph's terms, as read on 10 November 2026
 
 - **Key.** The live API (`api.geograph.org.uk`) needs a key. You request it at
