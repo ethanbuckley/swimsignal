@@ -1,7 +1,7 @@
 # RIVER-NEIGHBOUR: do earlier upstream river results add information? (December 2026)
 
-**Status:** statement, written and pushed before any E. coli result is joined to a feature. Development
-evidence on seen rows. Internal research only: nothing live, public or issued changes, and no switch is added.
+**Status:** statement pushed at `13e2ad3` before any E. coli result was joined to a feature; run once the same
+day, result below the line (C1 fails). Development evidence on seen rows. Internal research only: nothing live, public or issued changes, and no switch is added.
 
 ## The question
 
@@ -206,4 +206,66 @@ counts with the result.
 
 ## Result
 
-Not run yet.
+Run once on 20 December 2026 at commit `13e2ad3` (this statement and `rn.py` as pushed). Full output:
+[result-2026-12-20.json](river-neighbour/result-2026-12-20.json), with input hashes. The project's inputs
+(`lakes.parquet`, `network_fixes.csv`, `river_network.pkl`) had the same sha256 before and after.
+
+24,709 point-days had complete rain (2,098 dropped for every arm alike), at 221 river systems.
+
+**Reading as stated: C1 fails, C2 fails, C3 fails.** An upstream result from 3 to 14 days earlier adds no
+measurable information beyond the point's own history, its own last result, rain and season.
+
+Mean squared error of log10 E. coli, out of fold. Baseline B's error on P_up is 0.281, so 1% is 0.0028.
+
+| Comparison (lag 3) | Rows | River systems | Difference | 95% interval |
+|---|---|---|---|---|
+| U − B, primary (P_up) | 8,065 | 92 | −0.00005 | −0.00025 to +0.00016 |
+| Ur − B (P_up) | 8,065 | 92 | −0.00009 | −0.00069 to +0.00050 |
+| X − B (rows with an unconnected partner) | 19,980 | 198 | −0.00025 | −0.00056 to +0.00005 |
+| U − X (rows with both) | 6,703 | 82 | +0.00020 | −0.00026 to +0.00068 |
+| U − D (rows with upstream and downstream) | 4,106 | 44 | −0.00030 | −0.00103 to +0.00043 |
+| U − B at every row of points with any upstream partner | 12,008 | 92 | −0.00001 | −0.00016 to +0.00012 |
+
+The whole interval for U − B lies within −0.00025 to +0.00016, under 0.1% of B's error either way. A gain as large as the 1% stated
+in advance is excluded. Within points, the Spearman correlation with the result changed by −0.001 on average
+(165 points).
+
+**Other lags (reported only):**
+
+| Lag | U − B on P_up | 95% interval | Rows |
+|---|---|---|---|
+| 0, same day (hindsight) | −0.032 (11% of B's 0.295) | −0.041 to −0.024 | 8,595 |
+| 1 | −0.00003 | −0.00024 to +0.00019 | 8,097 |
+| 7 | +0.00001 | −0.00035 to +0.00036 | 7,020 |
+
+At lag 0 the same machinery finds a large gain, and connected partners beat unconnected ones (U − X −0.015,
+−0.023 to −0.008). So the method can detect a neighbour signal when one is there. The signal is in same-day
+samples, which a forecast cannot have in time.
+
+**Checked after the run (not a rule; on the same rows):**
+
+- **How old the upstream samples are.** At lag 3, the upstream sample was a median of 7 days older than the
+  target (10% at 4 days or less, 90% at 10 days or less). At lag 1, only 203 rows had an upstream sample from the
+  day before. Planned sampling visits a river on the same day or about a week apart. So these rows mostly ask
+  whether a week-old upstream result helps; they say little about a 1 or 2 day old result.
+- **The fitted weight is close to 0.** The correlation between the upstream deviation and B's out-of-fold error
+  was −0.007 at lag 3 and −0.010 at lag 1, and stayed within ±0.04 in every gap band checked (3 to 4, 5 to 8 and
+  9 to 14 days). This is consistent with no information, not a feature that failed to load: 8,065 rows had the
+  feature present.
+
+**What this does and does not show.**
+
+- It shows that a result from a connected upstream point, sampled about a week earlier, does not improve a
+  prediction of the river point's E. coli once its own history, its last result and recent rain are known.
+- It does not show that a 1 or 2 day old upstream result is useless: the archive has too few such rows (203) to
+  say.
+- It does not test transport, and it does not settle V4's arm 7, which needs results published by issue time
+  and the operational model with spills.
+- Seen rows: development evidence.
+
+**What happens next (from the outcomes stated above, "C1 fails"):** record the negative result and lower the
+priority of an upstream-results feature built from archive samples. The archive's sampling pattern, not only
+the result, limits this route: few upstream samples are 1 or 2 days old. V4's residual lag test can still run
+under its own statement. A same-day or next-day upstream result would need a sampling source that reports
+faster than the archive, such as a partner's own programme; that is a data question for Ethan, not a model
+question. Nothing live changes.
