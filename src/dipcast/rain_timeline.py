@@ -17,8 +17,8 @@ gauge's spots and catchment squares), the same days over that gauge's catchment 
 (river_level_ahead.catchment_rain, the same rule: at least half its squares fresh). No other catchment mean exists in
 the build, so no other place gets one.
 
-There is no seasonal norm for these windows in the data (rain_usual.py has one for the 2 days to midday only, at
-some river places, and its places are decided), so nothing here says "wetter than usual". It sets no level, colour
+At places whose square has the cached archive for all of 2023 to 2025, `week` classes the last 7 days against the
+same weeks in those years (rain_week.py). Nothing says "usual": three years is not a norm. It sets no level, colour
 or alert, and nothing is logged.
 """
 
@@ -32,7 +32,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from dipcast import config
+from dipcast import config, rain_week
 
 log = logging.getLogger(__name__)
 
@@ -141,6 +141,9 @@ def attach(results: list[dict], now: pd.Timestamp, cache_dir: Path | None = None
             c = catchment(str(r.get("id")), split, today, cache_dir, wall)
             if c is not None:
                 t["catchment"] = c
+            w = rain_week.compare(float(r["lat"]), float(r["lon"]), t["days"])
+            if w is not None:
+                t["week"] = w
             r["rain_timeline"] = t
             n += 1
         except Exception as e:  # noqa: BLE001 - one place's rain must not stop the build

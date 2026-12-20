@@ -151,9 +151,7 @@ def with_hero_first(page: str, top: str) -> str:
         return page
     return page.replace(SPOT_SKY_PRELOAD, f'<link rel="preload" href="{hero.group(1)}" as="image" fetchpriority="high">', 1)
 # The brand mark, inline in every page's header (the static pages carry the same markup), so it needs no path.
-MARK = ('<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/>'
-        '<path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/>'
-        '<circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>')
+MARK = ('<svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0f5a61"/><g transform="translate(36 150.562) scale(0.6875)"><path fill="#ffffff" d="M84,150 C79,147 78,141 84,137 C150,92 240,12 310,12 C348,14 382,85 422,130 C462,174 522,192 590,195 C525,214 382,199 300,172 L330,150 C345,125 322,86 285,86 C232,86 158,118 84,150 Z"/><path fill="#ffffff" d="M8,283 C3,281 3,276 8,272 C82,212 182,180 290,195 C380,207 440,232 502,230 C562,228 602,214 632,200 C604,256 532,318 420,318 C330,318 262,276 182,266 C112,257 52,272 8,283 Z"/><circle fill="#fe782e" cx="494" cy="70" r="55"/></g></svg>')
 SITE_URL_ENV = "DIPCAST_SITE_URL"
 # Optional page-view counter (Cloudflare Web Analytics). Off unless the repository
 # variable is set; the token is public (it sits in the page), so it is a variable,
@@ -3345,7 +3343,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "rain.js", "app.js")
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "rain.js", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # The redesign as the site (docs/DESIGN.md, "The switch"): with DIPCAST_REDESIGN=1 the build writes the redesign's
 # pages at the site's own addresses (/, spot/<id>/, plan/, saved/) and the app they replace at classic/. Unset, or
@@ -3353,7 +3351,7 @@ PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 REDESIGN_ENV = "DIPCAST_REDESIGN"
 # What the preview's own file says of where it is, which the build rewrites for each page it writes from it.
 PREVIEW_BASE = '<base href="../">'
-PREVIEW_HOME = '<html lang="en-GB" data-home="preview/">'
+PREVIEW_HOME = '<html lang="en-GB" data-home="preview/"'
 PREVIEW_BRAND = '<a class="brand" href="preview/">'
 # The head a page of the site's own carries and the preview's file does not: the Home Screen app's manifest and icon.
 REDESIGN_HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n'
@@ -3440,7 +3438,7 @@ def redesign_shell(shell: str, base: str, live: bool = False) -> str:
     shell = shell.replace(PREVIEW_BASE, f'<base href="{escape(base)}">', 1)
     if not live:
         return shell
-    shell = shell.replace(PREVIEW_HOME, '<html lang="en-GB" data-home="">', 1).replace(PREVIEW_BRAND, '<a class="brand" href="./">', 1)
+    shell = shell.replace(PREVIEW_HOME, '<html lang="en-GB" data-home=""', 1).replace(PREVIEW_BRAND, '<a class="brand" href="./">', 1)
     for note in (r"<!-- A redesign kept beside the live site.*?-->\n", r"<!-- Every address below is read against.*?-->\n"):
         shell = re.sub(note, "", shell, count=1, flags=re.DOTALL)   # what the preview's file says of being a preview
     shell = shell.replace(PREVIEW_NOINDEX + "\n", "", 1).replace("</title>", "</title>\n" + REDESIGN_HEAD, 1)

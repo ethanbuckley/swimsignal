@@ -91,7 +91,13 @@ stays where it is". The band difference is in percentage points, forecast minus 
 
 Ten gauges are over 1 on day 1. The two Thames gauges only just are (1.002 each before rounding, on errors given to 0.1 mm).
 
-## Recommendation: withhold seven gauges now (Ethan decides)
+## Recommendation: withhold seven gauges now (decided 19 Dec 2026)
+
+**Decided by Ethan on 19 Dec 2026: withhold the seven, as a display choice pending investigation.** They are listed in
+`data/research/river_level_ahead_withheld.json`, which `river_level_ahead.attach()` reads. The forecast is still made
+and logged at these gauges, so the shadow log stays complete. Their readings and the river level chart stay on the
+page. The recommendation as written before the decision:
+
 
 I recommend withholding the forecast row at the first seven gauges in the table. At each of them, the error is above
 persistence on day 1 and the band is right less often than persistence on all of days 1 to 3. That covers 7 of the
@@ -106,8 +112,58 @@ persistence on day 1 and the band is right less often than persistence on all of
 - **Not recommended.** Langham, Farmoor and Sutton Courtenay are level with persistence within rounding, and Thames
   bands are better on days 2 and 3. Keep them.
 
-If you agree, the change is a short list of gauge refs in `data/research/river_level_ahead.v1.json` or in `attach()`.
-The rows would still be logged, so the shadow read stays complete. That is a separate PR, and I have not built it.
+Built as a separate file rather than an edit to the frozen `river_level_ahead.v1.json`, so the scored gauge list stays
+byte for byte what the read used. Each of the seven feeds one place, per the table above.
+
+## Expired and superseded forecasts (19 Dec 2026)
+
+Ethan: hide genuinely expired or superseded forecasts, but never hide one only because a reading differs from a daily
+mean. The rule:
+
+- **In the build** (`attach()`): only rows issued on the build's own UTC day go on the page. A day whose issue has not
+  been made yet (before 06:00 UTC) or failed shows none, not yesterday's. Days 1 to 3 are always after that day.
+- **On the page** (`outing.js`, `aheadCurrent`): a page can hold an older build's data (a failed deploy, the offline
+  copy). A row is dropped when its day has started in the UK, or when it was issued more than 30 hours before now.
+  The longest gap between first issues from 15 to 19 Dec was 25 hours (06:38 on 17 Dec to 07:38 on 18 Dec), so 30
+  hours allows for a late build and nothing older. A row with no issue time
+  keeps the day rule alone. The Conditions row on a later day's tab and the chart's bars and lines both use it.
+
+## The 0.12 m warning: a threshold for each gauge? (exploratory, 19 Dec 2026)
+
+The page warns "Readings since then are well above/below this forecast" when the reading shown is more than 0.12 m
+from the day-1 forecast mean (twice the pooled day-1 error of 0.060 m), or in another band word. Ethan asked whether a
+threshold for each gauge would be better, for example twice that gauge's own day-1 error in the frozen backtest.
+
+How it was checked: `scripts/river_level_ahead/warning_threshold.py`, output in
+`docs/river-level-ahead/warning-threshold-2026-12-19.json`. Inputs: the shadow log's day-1 rows for issue days 15 to 19
+Dec (a copy of the state release's `verification_archive.duckdb`) and each gauge's 15-minute EA readings to 18:15 UTC
+on 19 Dec (the river level chart's store). For each issue, every reading after the issue time and before the end of
+that UTC day (when the page would show it) is compared with the day-1 forecast. 36 gauges had both, 176 issues and
+11,094 readings. This is seen data from one wet week: exploratory, not a test.
+
+| Rule | Readings it fires on | Issues it fires on | Day-1 forecast error when it fired / did not | Persistence error, same split |
+|---|---|---|---|---|
+| 0.12 m (live) | 34.6% | 94 of 176 | 0.231 m / 0.062 m (54 / 54 days) | 0.302 m / 0.069 m |
+| 2 × the gauge's day-1 error | 35.8% | 104 of 176 | 0.199 m / 0.088 m (57 / 51) | 0.264 m / 0.098 m |
+| the larger of the two | 26.3% | 80 of 176 | 0.234 m / 0.082 m (46 / 62) | 0.311 m / 0.092 m |
+
+The error split uses the 108 issues whose target day was complete in the readings (target days 16 to 18 Dec). For
+comparison, the band-word part of the rule fired on 17.7% of readings on its own.
+
+What it shows:
+
+- Twice each gauge's error ranges from 0.031 m (Dove at Izaak Walton) to 0.314 m (Wye at Lydbrook). On steady gauges
+  it fires far more than 0.12 m: Tone at Taunton 75% against 16%, East Mills 60% against 3%. On fast rivers it fires
+  far less: Severn at Buildwas 17.5% against 96.5%, where 0.12 m is inside the forecast's ordinary error.
+- The live 0.12 m rule separated bad forecasts from good ones better than twice-each-gauge's-error did on this week.
+  The larger of the two quietened it on fast rivers and kept the separation.
+- On days the warning fired, persistence was wrong by more than the forecast was. So the warning marks a hard day to
+  forecast, not a forecast worse than "it stays where it is". That supports Ethan's rule: keep the warning, and don't
+  hide a forecast because it fired.
+
+Proposal, not switched: keep 0.12 m for now. The candidate to read next is the larger of 0.12 m and twice the gauge's
+day-1 error, on a longer and drier stretch of the shadow log (at least four more weeks) before any change. Per gauge
+figures are in the JSON file and the PR.
 
 ## Other things to know before relying on it
 

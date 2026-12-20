@@ -8690,6 +8690,18 @@ What the page does now.
 
 The full list within reach stays under the answer, as before.
 
+### Never a suggestion under official advice (19 December 2026)
+
+Ethan's review of #1051 found Ullswater, Glenridding, set under advice against bathing, offered as plan B with a green
+"Low risk" and no warning. `planAnswer` sorted plan B by group and catchment only; `planSpots` puts advised places last
+in their group but still in it. Now (**new**, plan.js `planAnswer`): a place under official advice restricting
+swimming (`planAdvised`) is never the best bet, plan B or one of "Also within reach". Those within reach are listed
+after them under "Under official advice", nearest first, each with its advice in the brief form and "Follow it first."
+A place the visitor picked, or kept as spot or plan B, stays, and its card now shows its advice or notice
+(`betAdvice`). With every place within reach under advice the answer says "No place to suggest" and lists them. A
+notice that does not restrict swimming does not exclude a place; the card shows it to read first. The lists of places
+below the answer are unchanged.
+
 ## Measured river change on the spot page (18 December 2026)
 
 **New placement.** The River level cell in the main spot page’s Conditions section shows the measured change and its two UK times directly below the gauge. The different-watercourse qualification moves into view beside the station. Both use the existing caption style.
@@ -8699,6 +8711,158 @@ The full list within reach stays under the answer, as before.
 **New freshness labels.** Keep the observation clock in UK time and put the elapsed time beside it using the same minute refresh as water temperature. After 24 hours show the last reading’s date and time in place of the value. With an invalid, missing or future timestamp say the reading time is unavailable. Remove the measured change on the first minute check after its six-hour limit, even if an edit keeps the page open.
 
 **Live template parity.** The main site uses the redesign in `site/preview/`. Its Conditions row follows the same timing and same-river rules as classic. Keep absolute UK times in pre-rendered pages and add elapsed time only in the browser. Refresh just this row each minute and on returning to the page.
+
+## The next look, the site's look since 20 December 2026
+
+Ethan's brief of 19 December asked for a ground-up redesign of Home, Plan, Map and Saved, with a ChatGPT mockup of the
+four screens as the direction. It is built beside the current look, never in place of it: `?ui=next` on any redesign
+page keeps it on in this browser (localStorage `dipcast.ui`), `?ui=current` turns it off. The prerender and every
+visitor without the flag get the current look, unchanged. The code is the "next look" section of `preview/app.js`,
+`preview/next.css` (loaded only with the flag) and two small additions to `preview/map.js` (`layers`, `size`). Nothing
+merges until Ethan has seen the screenshots in `docs/redesign-next-2026-12/` and used the prototype.
+
+Each item is marked **new**, **already decided** (with where) or **reversing** (with what and why).
+
+### Navigation
+
+- **Four tabs on a phone: Home, Plan, Map, Saved** (**reversing** "More is gone; About takes its place", 8 December,
+  which made the bar Today, Map, Plan, Saved and About). Why: the brief asks for four tabs in the mockup's order, and
+  About is not a task. About moves to the header's right on every width. "Today" becomes "Home" because the page is
+  no longer one day's list. The selected tab has its icon on a soft teal shape and bold teal text, so it does not
+  rely on colour alone. Saved shows its count.
+- **Desktop keeps one header** with Home, Plan, Map and Saved from 960 px (**already decided**, "The app look",
+  8 December: one header for every page).
+- **URLs unchanged** (**already decided**): `?view=map|plan|saved`, a place's `?spot=`, Plan's hash and shared lists
+  work in both looks. Back and forward redraw the same way.
+
+### Home: find somewhere to swim
+
+- **"Where do you swim?" and the search first, then your places** (**reversing** part of "Your places first: a
+  morning briefing", 15 December, where a page with saved places opened on "Your places today" instead of the
+  search). Why: the brief puts search above everything; "Your places" still starts about 300 px down a 375 x 812
+  screen, so the first place's photo is seen without scrolling. Kept from 15 December: the first place's five days and "Since you
+  looked" line. The briefing's readings, each with its own time, move into a sheet, "Today's readings for your
+  places", one tap away.
+- **The day strip leaves Home** (**new**). Each saved place shows its own five days instead, and Plan and Map keep a
+  day control. A day picked on an old link (`?day=`) still works.
+- **Nearby, Plan and Map shortcuts, areas as photos** (**new**). The tally line stays at the foot (**already
+  decided**, 25 November five reversals: the tally line is kept on home).
+- **Search results are rows**: photo, name, area, the level chip with "risk" (**already decided**, "Every tile leads
+  with a figure", 9 December, and the rule that a level always carries "risk").
+
+### Plan
+
+- **Where, when and how far at the top; the answer under it** (**already decided**, "Plan a swim: one search, a best
+  bet and a plan B", 17 December). The next look only changes the form: five day boxes, each with a bar for the share
+  of places within reach at low risk that day; distance as one menu; activity behind Filters.
+- **The first suggestion as a photo card** with its level, distance, date, one reason and "View conditions" (**new**
+  layout, same `planAnswer`). Its label says what it was ranked on (see the refinement below). Plan B and the others keep "Plan B" buttons. Every place within reach sits in a closed fold under the
+  answer, so nothing from the current Plan is gone.
+- **An official notice shows on the card itself**, never behind a fold.
+
+### Map
+
+- **The map fills the screen** between header and tab bar, with search, Layers and Filter floating over it, the day
+  chips under them, and a bottom card (**new**). Tapping a place raises the card; the grab handle expands it with the
+  photo, the reason, five days and Save. Closing it keeps the map where it was.
+- **Natural map colours in the next look** (**reversing** "A grey map, then blue water", 2 October). Why: the brief
+  asks for a premium topographic map, and the greyscale filter flattened the fells and water a swimmer reads. Same tile
+  provider and licence; the filter is simply not applied under `html.nx`. The OpenStreetMap credit moves to the top on
+  phones so the card never covers it.
+- **Layers in a sheet**: swimming places (always), overflows and bathing waters, both off until turned on (see the
+  refinement below). The key and "What the map leaves out" are in the same sheet (**already decided**: the key is not
+  lost, it is one tap away).
+- **Filter by level** hides places only from the map, and says so (**new**).
+- **The map never moves to your location on its own** (**already decided**, 17 November).
+
+### Saved
+
+- **A board: five weekday columns, a card per place with five cells** (**new**). Cells use the short level words
+  (Low, Moderate, High, Very high) on the level tint; the column head says "Sewage pollution risk". A day with no
+  forecast is its own hatched "No data" cell, never blank and never a colour. A place with no daily level has one cell
+  across the row in its own words, because five cells would read as five days.
+- **Official notices sit inside the place's card**, red-edged for advice against bathing, amber for a notice
+  (**already decided**: an official notice is never folded away, 15 December briefing and eatoday.js).
+- **Management off the main screen** (**new**): Alerts, Swim journal and Low-risk windows are rows that open sheets;
+  sharing the list, new, rename, delete, move and open-from-link are in the ··· sheet. Compare places is
+  a button that opens the comparison as a sheet. None of these lost a feature.
+- **An empty state with a purpose** (**new**): a ghost board, one line on what Saved is for, Find a place, and three
+  places at low risk today from different areas with a Save button each.
+
+### Look
+
+- **Figtree, ink, deep teal, white cards on a pale page** (**already decided**, "The app look", 8 December). Next
+  look tokens: page `#f4f6f5`, teal `#0b6e78`, radii 12, 16 and 24.
+- **Level chips and cells are tinted, not filled** (**new**). Measured text contrast on every visible text element of
+  Home, Plan and Saved at 375 px: all pass WCAG AA.
+- **Shadows only where something floats over the map or rises as a sheet** (**already decided** taste: no decorative
+  shadows or gradients). The hatched "No data" cell is a pattern, not a gradient.
+- **Touch targets**: the map's day chips are 40 px tall and the other controls at least 44 px. Smaller ones are
+  text links inside a sentence or a place's name beside its own larger button.
+
+### What is not changed
+
+The forecast, its words, the order places are ranked, issue times, stale and missing states, the evidence a place's
+page shows and every scientific setting. The place page itself keeps its current layout under the new header and tab
+bar.
+
+### Refinement after Ethan's review (19 December 2026)
+
+Ethan reviewed #1051 the same day: Home 8/10, Plan 7/10, Map 6/10, Saved 9/10. He approved the direction (four tabs,
+search-first Home, natural map colours, Saved's aligned days) and found three faults. All still behind `?ui=next`.
+
+- **Official advice is never suggested** (**new**, fixes a fault). He set advice against bathing at Ullswater and Plan
+  still offered it as plan B with a green "Low risk" and no warning: `planAnswer` sorts plan B by level and catchment
+  only. The next look now leaves every place under advice restricting swimming (`planAdvised`) out of the first
+  suggestion, plan B and "Also within reach", and lists them apart under "Under official advice", each with its
+  advice. A place you chose (the plan's spot, or a plan B you kept) stays, with the advice on its card. Plan B's row now
+  carries its notice in any case. The current look has the same `planAnswer`; it is not changed here.
+- **The day planned goes with you** (**new**, fixes a fault). Plan for Sunday, open Map, and the map showed today. The
+  tab bar's Plan and Map links and Plan's Map button now carry the day (`nxDay`), and a place's page keeps its own
+  `?day=` as before.
+- **"Expected to spill" beside "Low risk" says why** (**new**). The level comes from the sewage spill risk, a 0 to 100
+  score after travel time, die-off and dilution (model.js `dayRows`). At Rydal Water on 19 December the one overflow
+  upstream was expected to spill (0.8 expected) but its weight there is 1.8% and the water passes through the lake, so
+  the score was 2 of 100, under the low cut. The reason line now ends "but little of it is modelled to reach here after
+  travel, die-off and dilution: sewage spill risk 2 of 100." Only where the level is low and the first reason is an
+  expected spill; the calculation is unchanged.
+- **"Best bet" is gone** (**new**). The label is what `planSpots` ranked on: "Nearest at low risk", "Nearest with no
+  monitored overflow upstream", or "Lowest forecast risk within reach", with "on the River X" for a river search, and
+  "Your choice" for a place picked.
+- **Map: swimming places only, grouped when zoomed out** (**reversing** the first pass's "overflows and bathing
+  waters on by default, as now", which kept the current map's layers). Why: Ethan rated the map 6/10 as "still
+  visually overwhelming at national zoom" and asked for swimming places by default with the monitoring layers
+  optional. Below zoom 10, places within 46 px are one numbered circle with no level colour (map.js `placeDots`,
+  only when the page turns `cluster` on); a tap, Enter or Space zooms to its places. The place picked is always its own
+  dot. River gauges and rain are no longer listed as layers "not on the map yet": a control for something that does not
+  exist did not earn its place.
+- **The picked place's card** always has its photo, its level on the day shown, any official advice in full and its
+  five days; opening it further adds the reason and a taller photo (**new**).
+- **Five day chips that fit**: a grid of five equal 44 px chips, "Today" then "Sun 20" (**new**).
+- **Plan's card gives the date** beside the distance (**new**).
+- **Saved's secondary actions**: three rows under "For these places" (Alerts, Swim journal, Low-risk windows); sharing
+  moved into the ··· sheet with the list's own actions (**new**).
+- **A wide Home uses the width**: from 1,100 px your places on the left, Nearby, the shortcuts and the areas on the
+  right (**new**).
+- **Not done**: place pages keep their current layout under the new header and tabs; their redesign is a separate
+  proposal (docs/redesign-next-2026-12/PLACE-PAGES-PROPOSAL.md).
+
+### Launched as the default (20 December 2026)
+
+Ethan authorised the launch on 20 December with no further design approval. What changed for it:
+
+- **Default on** (**reversing** "behind `?ui=next`"). `preview/index.html` has `class="nx"` on `<html>` and links
+  `preview/next.css` in its head, so the build's prerendered pages are drawn in the next look from the first paint
+  and a reader without scripts gets it too. A script in the head takes the class off where the browser asked for the
+  earlier look: `?ui=current` keeps it in that browser, `?ui=next` goes back. `NEXT` in app.js reads the class; the
+  prerender, which has no class list, draws the next look. The build copies `next.css` with the other files
+  (`PREVIEW_FILES`); before this it did not, so `?ui=next` on the published site would have been unstyled.
+- **The swimmer mark** from #1050 (merged into this branch): the tab, home-screen and share icons, and the header
+  mark in every page (`swap_header_mark.py`).
+- **A place's page explains low risk beside an expected spill** with the same words as Plan and the map card (`nxWhy`).
+- **Day boxes fill the row** when the forecast has four days left, on Plan and the map.
+- **Rollback**: revert the merge commit on main (`git revert -m 1 <merge>`), push, and the next build publishes the
+  earlier look. For one browser, `?ui=current`.
 
 ## River level over the last week on a place's page (19 December 2026)
 
@@ -8747,8 +8911,8 @@ river level", 4 December, and "Measured river change on the spot page", 18 Decem
 - **Readings that have left the forecast behind (new).** When the reading shown is more than 0.12 m from day 1's
   forecast mean (twice the day-1 backtest error, 0.060 m) or in another band word, and the forecast was issued before
   it: "Readings since then are well above this forecast." (or below), in bold, on the chart's label and in the words.
-  Words and weight only, no level colour. Whether such a forecast should be withheld is Ethan's decision with the release
-  record; nothing here withholds one.
+  Words and weight only, no level colour. Ethan, 19 Dec: keep the warning, and never withhold a forecast for this
+  alone (see "River level forecast: withheld gauges, expired days and the day's name").
 - **Look (already decided, "The app look").** Figtree, the accent for the line, the river colour for the band,
   hairline grid, no gradient, no shadow. Inline SVG drawn to the box's own width, so text keeps its size on a phone.
   The SVG has `role="img"` and an `aria-label` with the same sentence printed under it.
@@ -8888,3 +9052,73 @@ groups, still plain, still real data only. Same files.
 - **Not added: an upstream-routing (HY1) view.** No HY1 forecasts or routing records exist for this week in the repo,
   so there is nothing real to draw. The brief said to skip it in that case.
 - **Reverses nothing.** Still a Lab exhibit, not linked from the Research page or any place page.
+
+## Swimmer mark (19 December 2026)
+
+**Reverses** the river icon ("Colour", "Icons"): a river with an orange overflow dot upstream and a white
+swim-spot ring downstream. Ethan supplied a new design on 19 December and approved the vector version the
+same day. The overflow-dot meaning is dropped; the mark now says "a swimmer in open water" at a glance.
+
+- **The mark.** Three shapes drawn by hand: an arm, a wave under it and a round orange head. Source and
+  generator in `assets/brand/swimmer-2026-12/` (`build.py`; `preview.html` and `png/` show every version).
+  Not traced from the bitmap.
+- **Colours.** Brand teal `#0f5a61`, unchanged (already decided, "Colour"; Ethan chose it over the
+  supplied design's greener `#036b61`). Head orange `#fe782e`. Wordmark ink `#00171a`. White on the teal
+  is 7.9:1. The orange head is decorative and carries no information: 3.0:1 on the teal, 2.6:1 on white,
+  2.4:1 on the paper, so it is never used for text.
+- **Wordmark.** Figtree 750 in outlines in the lockup files (already decided: Figtree is the one typeface,
+  8 December). The page header keeps the name as live text beside the mark.
+- **Files.** `icons/icon.svg` (the browser tab and the manifest's any-size icon) fills 86% of its width
+  with the mark so it reads at 16 and 32 px. `icon-192.png`, `icon-512.png` (also the maskable icon) and
+  `apple-touch-icon.png` keep the mark inside the central circle of radius 205 that Android keeps.
+  No separate 16 px drawing (Ethan, 19 December): at 16 px arm and wave merge, the orange head still shows.
+- **Share card.** `icons/og.png` is redrawn by `build.py --site` in Figtree on the paper: the icon, the
+  name in teal, the tagline and line. The river line under the name goes with the river mark.
+  `scripts/make_share_image.py` no longer draws the current card.
+- **Headers not yet swapped.** The inline mark in every header (`MARK` in `preview/app.js` and
+  `scripts/build_site.py`, `BRAND_SVG` in `river_pages.py`, 28 static pages) is still the river until
+  `assets/brand/swimmer-2026-12/swap_header_mark.py` is run, after the redesign session's work on
+  `app.js` lands. The tab icon, home-screen icons and share card change first.
+
+## River level forecast: withheld gauges, expired days and the day's name (19 December 2026)
+
+- **Seven gauges show no forecast (new; Ethan, 19 Dec: a display choice pending investigation).** Avon at Salisbury,
+  Avon at East Mills, Stour at Lamarsh, Teme at Ludlow, Tone at Taunton, Derwent at Yorkshire Bridge and Avon at
+  Bathford did worse than persistence in the backtest
+  ([release check](RIVER-LEVEL-AHEAD-RELEASE-CHECK-2026-12.md)). Listed in
+  `data/research/river_level_ahead_withheld.json`. Their places keep the measured reading and the river level chart,
+  with no forecast row, bars or lines. The forecast is still logged there.
+- **Expired and superseded days are not shown (new; Ethan, 19 Dec).** The build shows only its own UTC day's issue. The
+  page drops a day that has started in the UK, and any issue over 30 hours old (`outing.js`, `aheadCurrent`). Both the
+  later day's "River level forecast" row and the chart use it.
+- **The warning stays (already decided, above; Ethan, 19 Dec).** A forecast is never hidden only because a reading
+  differs from a daily mean. The 0.12 m rule is unchanged; a threshold for each gauge is proposed in the release check,
+  not switched.
+- **The day by name on a later day's tab (new, refines #1044).** The row says "Forecast for Sunday", never "Forecast
+  for tomorrow": on Sunday's tab the reader is already looking at Sunday, and "tomorrow" there reads as Monday. On
+  today's tab the chart's lines keep "tomorrow", which is right from today.
+
+## The week's rain against the same weeks in 2023 to 2025 (19 December 2026)
+
+Ethan's decision (19 December): include rain norms where supported, ship the dated comparison at complete places
+only, name the statistic used, never "usual". Code: `src/dipcast/rain_week.py`, `scripts/rain_week_norm.py`,
+`weekWord` and `weekHtml` in `preview/rain.js`. Evidence: [the 7-day norm check](RAIN-NORM-CHECK-2026-12.md)
+(development, seen years).
+
+- **One line on the Rain tile's face, under the figure** (**reversing** "No 'wetter than usual' sentence" above, which
+  rested on there being no 7-day norm; the check now supports a dated one): "Wetter than this week in 2023 to 2025",
+  "Drier than …" or "About the same as …". Whole words, in ink, no figure, no colour.
+- **Names the years, never "usual"** (**new**). Three years is a short record. "Usual" waits for the 1991 to 2020
+  ERA5-Land norm and its own checks (ERA5-LAND-POINT-NORM-2026-12.md).
+- **The statistic, in the sheet** (**new**): above the columns, the word again, then "18 mm in the 7 days to Friday 18
+  December, against 3 to 9 mm in the middle half of those weeks", and under it "Compared with the 25th to 75th
+  percentile of the 7-day totals ending within 15 days of 18 December in 2023, 2024 and 2025, from Open-Meteo's
+  archive for this square." Whole mm. Where rounding would make the numbers contradict the word (18 mm "wetter" than
+  a top of 17.8), the sheet gives the word alone.
+- **Complete places only** (**new**): the 79 places whose square has the cached archive for all of 2023, 2024 and
+  2025 (57 squares). The other 43 get no line, never a guess from fewer years.
+- **The tile's own week**: the 7 whole UK days before today, the figure on the face. If any day has no figure, no line.
+  The norm's days are UTC days, an hour apart from UK days in summer; the live-versus-archive check used the same.
+- **Frozen file, no request**: `data/processed/rain_week_norm.v1.json` (about 200 KB, read by the build, not shipped
+  to the browser) holds each square's 25th and 75th percentiles for every day of the year. The line rides in
+  `rain_timeline.week` in `data/spot/<id>.json`.

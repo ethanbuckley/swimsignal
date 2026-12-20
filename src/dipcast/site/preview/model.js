@@ -344,7 +344,10 @@ function answer(s, iso, data, nowMs) {
   // "River level" key, so it is not taken for today's reading (app.js, conditionValue) or replaced by it. An estimate,
   // never part of the level (docs/DESIGN.md, "River level on the next days").
   const rs = s.river_state, river = rs && !rs.stale && rs.water !== 'lake' && s.kind !== 'lake';
-  const rla = !isToday && river && typeof levelAhead === 'function' ? levelAhead(rs, iso, dayNm(iso)) : '';
+  // The day by its name, never "tomorrow": on a later day's tab the reader is already looking at that day, and
+  // "Forecast for tomorrow" on Sunday's tab reads as Monday (19 Dec 2026). Rows no longer current are dropped
+  // (outing.js, aheadCurrent).
+  const rla = !isToday && river && typeof levelAhead === 'function' ? levelAhead(rs, iso, weekday(iso), nowMs) : '';
   if (rla) out.conditions.push({ k: 'River level forecast', v: rla,
     note: `${rs.station ? `Gauge at ${rs.station}. ` : ''}An estimate from a recent reading and the rain forecast, not a reading. Not part of the level.` });
   // The river's cloudiness, today only: an EA turbidity sensor on the spot's own river against that sensor's usual

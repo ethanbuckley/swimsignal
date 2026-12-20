@@ -11,6 +11,7 @@ const noon = d => new Date(`${d}T12:00:00Z`);
 const wd = d => noon(d).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
 const wdLong = d => noon(d).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
 const dom = d => noon(d).getUTCDate();
+const dm = d => noon(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 // A total as the page says it: under 1 mm to one place, else whole millimetres; "under 0.1 mm" never reads as 0.
 const mm = v => !isNum(v) ? '–' : v === 0 ? '0' : v < 0.1 ? '0.1' : v < 1 ? v.toFixed(1) : String(Math.round(v));
@@ -76,6 +77,26 @@ function strip(t, opts) {
   return `<span class="rd-strip${o.cls ? ' ' + o.cls : ''}" role="img" aria-label="${esc(`Rain each day. ${said}.`)}">${days.map(col).join('')}</span>${cap}`;
 }
 
+// The last 7 days against the same weeks in 2023 to 2025 (rain_week.py), one word, at places whose square has all
+// three years. Never "usual": the line names the years. Only when the week is the tile's own figure.
+function weekWord(t) {
+  const w = t && t.week, P = parts(t);
+  if (!w || !isNum(w.mm) || !isNum(P.past7) || Math.abs(w.mm - P.past7) > 0.05) return '';
+  const yrs = `${w.years[0]} to ${w.years[1]}`;
+  return w.word === 'wetter' ? `Wetter than this week in ${yrs}` : w.word === 'drier' ? `Drier than this week in ${yrs}`
+    : w.word === 'same' ? `About the same as this week in ${yrs}` : '';
+}
+function weekHtml(t) {
+  const line = weekWord(t); if (!line) return '';
+  const w = t.week, r = Math.round, m = r(w.mm), lo = r(w.low), hi = r(w.high);
+  // Whole mm only where rounding keeps the word true; otherwise the word alone.
+  const fits = w.word === 'wetter' ? m > hi : w.word === 'drier' ? m < lo : lo <= m && m <= hi;
+  const to = `${wdLong(w.to)} ${dm(w.to)}`;
+  const nums = fits ? ` ${m} mm in the 7 days to ${esc(to)}, against ${lo} to ${hi} mm in the middle half of those weeks.` : '';
+  return `<p class="sec-lede rd-wkl"><b>${esc(line)}.</b>${nums}</p>`
+    + `<p class="meta">Compared with the 25th to 75th percentile of the 7-day totals ending within 15 days of ${esc(dm(w.to))} in ${w.years[0]}, ${w.years[0] + 1} and ${w.years[1]}, from Open-Meteo's archive for this square. Three years is a short record.</p>`;
+}
+
 // The tile's face: the last 7 days as the figure, the columns, and one sentence on the forecast.
 function said(t) {
   const P = parts(t); if (!P.days.length) return '';
@@ -83,7 +104,8 @@ function said(t) {
   const next = P.ahead === null ? 'No forecast total: part of the forecast is missing.'
     : P.ahead < 1 ? `Forecast: under 1 mm from now to ${wdLong(P.last)}.`
       : `Forecast: ${mm(P.ahead)} mm from now to ${wdLong(P.last)}${P.wettest && P.wettest.ahead >= 1 ? `, most on ${P.wettest.date === (P.days.find(d => 'fallen' in d && 'ahead' in d) || {}).date ? 'the rest of today' : wdLong(P.wettest.date)}` : ''}.`;
-  return `<span class="fig-k">Rain here, last ${P.nPast} days</span>${fig}${strip(t, { cap: true, letters: true })}`
+  const wk = weekWord(t);
+  return `<span class="fig-k">Rain here, last ${P.nPast} days</span>${fig}${wk ? `<span class="rd-wk">${esc(wk)}</span>` : ''}${strip(t, { cap: true, letters: true })}`
     + `<span class="say">${isNum(P.past7) ? 'Estimated by a weather model, not measured. ' : 'A day in the last week has no figure. '}${esc(next)}</span>`;
 }
 
@@ -109,6 +131,7 @@ function html(t) {
   const cLine = c && C ? `<p class="sec-lede">Across the catchment above the ${esc(c.gauge)} gauge${c.river ? ` on the ${esc(c.river)}` : ''}: ${isNum(C.past7) ? `${mm(C.past7)} mm in the last ${C.nPast} days` : 'no figure for the last week'}, and ${C.ahead === null ? 'no forecast total' : `${mm(C.ahead)} mm forecast to ${wdLong(C.last)}`}. The mean of ${c.used === c.squares ? `its ${c.squares}` : `${c.used} of its ${c.squares}`} forecast squares, the rain the river level forecast reads.</p>${strip(c, { cls: 'rd-small' })}` : '';
   return `<section class="raindays" id="raindays" aria-labelledby="raindays-h"><h2 id="raindays-h">Rain day by day</h2>
     <p class="sec-lede">Rain at this place each day: the last ${P.nPast} days as a weather model estimates it fell, then the forecast. Dark blue is estimated past rain, lighter blue is forecast. The line marks when the rain was fetched${atSaid(t.fetched_at) ? `, ${esc(atSaid(t.fetched_at))}` : ''}.</p>
+    ${weekHtml(t)}
     ${strip(t, { labels: true, values: true, inspect: true, cls: 'rd-big' })}
     <p class="rd-key" aria-hidden="true"><span><i class="rd-fallen"></i>Estimated, fell</span><span><i class="rd-ahead"></i>Forecast</span></p>
     ${cLine}
@@ -127,5 +150,5 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
   out.textContent = b.dataset.rd;
 });
 
-window.RainDays = { said, html, parts, dayRead };
+window.RainDays = { said, html, parts, dayRead, weekWord };
 })();

@@ -39,7 +39,7 @@ test('the page is out of search engines, shares only the rules, and keeps the li
     ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'preview/host.js', 'reviews.js', 'visits.js', 'illness.js',
       'spotscores.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/river.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/app.js']);
   // Every address is read against the site's root, as the live pages' are: the page says where that is, and where it is under it.
-  assert.match(PAGE, /<html lang="en-GB" data-home="preview\/">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
+  assert.match(PAGE, /<html lang="en-GB" data-home="preview\/" class="nx">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
   assert.ok(PAGE.indexOf('<base href="../">') < PAGE.indexOf('href="fonts/'), 'the <base> comes before the first relative address');
   for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['map.js', MAP], ['alerts.js', ALERTS], ['river.js', RIVER]]) assert.doesNotMatch(text.replace('<base href="../">', ''), /["'`(]\.\.\//, `${name}: nothing is asked for from "../"`);
   assert.doesNotMatch(CSS, /text-transform:\s*uppercase|linear-gradient|border-radius:\s*(?:999|[1-9]\d)px|letter-spacing:\s*0?\.\d+em/);   // the looks Ethan named as machine-made
@@ -425,7 +425,8 @@ test('the build draws each page with the page\'s own script, as at the moment th
   assert.equal(ageless('Issued 13:21, 0 min ago · A forecast'), 'Issued 13:21 · A forecast'); assert.equal(ageless('Issued Tue 13:21, 3 days ago.'), 'Issued Tue 13:21.');
   // Its links are the places' own addresses and the opening's, each a page the build writes.
   assert.match(page, /href="preview\/spot\/a\/\?day=2026-11-28" data-day="2026-11-28"/); assert.match(page, /<a class="brand" href="preview\/">/);
-  assert.match(page, /<span class="tag">Preview<\/span>/); assert.match(page, /href="\.\/">Current site<\/a>/);
+  // The next look is the site's look since 20 December 2026: its header and its four tabs, drawn as a first visit sees them.
+  assert.match(page, /<header class="bar nx-bar">/); assert.match(page, /<nav class="tabbar nx-tabs" aria-label="Main">/);
   assert.match(page, /src="guides\/photos\/geograph-1\.jpg"/); assert.match(page, /href="methods\.html"/);
   // As the site's own pages: the same page at the site's addresses, with no word of a preview, and since 8 December
   // 2026 no link to the earlier version either (classic/ addresses open these pages).
@@ -727,7 +728,7 @@ test('the spill map is the live site\'s own script, asked for only when its plac
   // The script draws the tile and the map; the page gives it a place, the map's library and the page's own tiles.
   assert.match(JS, /plumeStyle\(document\); el\.classList\.add\('on'\); el\.innerHTML = plumeTile\(s, doc, replay, gen, now\(\)\); mine\.map = plumeBind\(el, s, doc, replay, trace, gen\);/);
   for (const f of ['plumeStyle', 'plumeTile', 'plumeBind']) assert.equal(typeof PL[f], 'function', f);
-  assert.match(MAP, /window\.PVMap = \{ home, homeTo, place, load, tiles \};/);
+  assert.match(MAP, /window\.PVMap = \{ home, homeTo, place, load, tiles, layers, size: /);
   assert.match(JS, /window\.tiles = window\.PVMap\.tiles;/);
   assert.match(fs.readFileSync(path.join(SITE, 'plume.js'), 'utf8'), /\(typeof tiles === 'function' \? tiles\(\) : L\.tileLayer\(/);
   // Not in the page's own scripts: plume.js, the map's library and the place's three files come when the slot is
@@ -1287,7 +1288,8 @@ test('searched on a phone, the home page gives its room to the field and the res
 // reason before the action and the photo at 17% of the small viewport it is at 111. At 390 x 844: 123, now 140.
 test('a phone\'s first screen of a place: the level, one reason, what to do', () => {
   assert.match(JS, /\$\{a\.modelled \? `<p class="why\$\{a\.why\.length \? ' after' : ''\}">/, 'how the level was made waits where there is a reason');
-  assert.match(JS, /\$\{a\.why\.length \? `<p class="why">\$\{a\.why\.map\(esc\)\.join\(' '\)\}<\/p>` : ''\}/, 'the reason is never moved');
+  // In the next look the first reason is nxWhy's: the same words, with why a low level sits beside an expected spill.
+  assert.match(JS, /\$\{a\.why\.length \? `<p class="why">\$\{\(NEXT \? \[nxWhy\(s, day\), \.\.\.a\.why\.slice\(1\)\] : a\.why\)\.map\(esc\)\.join\(' '\)\}<\/p>` : ''\}/, 'the reason is never moved');
   assert.match(JS, /\$\{a\.clears \? `<p class="why\$\{a\.why\.length \|\| a\.modelled \? ' after' : ''\}">/);
   assert.match(JS, /<p class="apart after">/);
   const order = ['a.modelled ? `<p class="why', 'a.why.length ? `<p class="why">', 'a.clears ? `<p class="why', '<p class="apart after">', '<div class="act">'].map(s => JS.indexOf(s));
