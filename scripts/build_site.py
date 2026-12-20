@@ -7400,7 +7400,7 @@ def build(refresh: bool = True) -> dict:
     scotland = fetch_scotland()
     n_sepa = attach_sepa(results, scotland)   # the Scotland trial's spots: SEPA's rating and page
     scottish_spills = attach_scottish_spills(scotland["sites"], generated)   # Scottish Water's monitors nearby: no request
-    health["scotland"] = {"state": scotland["state"], "sites": len(scotland["sites"]), "trial_spots_rated": n_sepa,
+    health["scotland"] = {"state": scotland["state"], "sites": len(scotland["sites"]), "fetched_at": scotland["fetched_at"], "trial_spots_rated": n_sepa,
                           "spills_nearby": scottish_spills,
                           **({"error": scotland["error"]} if scotland.get("error") else {})}
     # The Republic of Ireland's bathing waters: the EPA's list, samples and restrictions (ireland.py).

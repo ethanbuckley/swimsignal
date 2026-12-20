@@ -9763,3 +9763,13 @@ is marked **new**, **already decided** (with where) or **reversing**.
   words, so it is left for its own change with its own check of what each file carries.
 - **What it is not.** A ring says a spill stopped. It is not a measure of water quality, and no ring does not mean
   clean water: many overflows have no monitor or no live feed.
+
+## Scottish waters: ask SEPA twice, then keep the last list (17 December 2026)
+
+SEPA's map server sometimes did not answer a build within 15 seconds, and the site then went out with no Scottish
+bathing waters. Now (scotland.py) a timeout, a lost connection or a server error is asked once more after 5 seconds.
+If SEPA still does not answer, the list from the last build it did answer is used, for up to three days, and the page
+says so: "as SEPA listed them on <date>, kept from an earlier build because SEPA did not answer". The build health
+records the state ("live", "kept" or "unavailable") and the list's date. A wrong answer (a refusal, a cut list) is not
+asked again and is never replaced by the kept copy's guess at it. This is how northern_ireland.py already treats
+DAERA. The kept list is in the state cache, which every full build saves.
