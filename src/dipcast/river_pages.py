@@ -270,16 +270,35 @@ def stem_entries(net: RiverNetwork, stem: Stem) -> list[str]:
     return [n for n in stem.node_km if any(g.edges[n, s]["link"] in links for s in g.successors(n))]
 
 
+def stem_mouth(net: RiverNetwork, stem: Stem) -> str | None:
+    """The node at the foot of the stem's last link."""
+    g = net.graph
+    return next((n for n in stem.node_km if any(g.edges[p, n]["link"] == stem.links[-1] for p in g.predecessors(n))), None) if stem.links else None
+
+
+def own_arm_to_mouth(stem: Stem, lid: str, v: str, mouth: str | None) -> bool:
+    """A link of the river's own, off the stem, that ends at the mouth: an arm of it (one of the Medlock's does). Its water
+    is the river's at the mouth; any other link that ends there is the river below's."""
+    return v == mouth and lid in stem.comp and lid not in stem.links
+
+
 def up_to_stem(net: RiverNetwork, stem: Stem, max_m: float) -> dict[str, tuple[float, str]]:
-    """Every node whose water enters the stem within max_m: node -> (metres down to the stem, the stem node it reaches
-    first). Water enters the stem at a node only where a stem link leaves it (stem_entries), so the mouth node is not a
-    way in. One search up the network from the whole stem at once, in place of a walk down from every overflow near
-    the river (973,000 walks for the 496 rivers of 14 December 2026, two thirds of the time)."""
+    """Every node whose water enters the river within max_m: node -> (metres down to the stem, the stem node it reaches
+    first). Water enters at a node where a stem link leaves it (stem_entries), and at the mouth only down one of the
+    river's own links (an arm of it that ends there, as one of the Medlock's does); other water at the mouth node is in
+    the river below. One search up the network from the whole stem at once, in place of a walk down from every overflow
+    near the river (973,000 walks for the 496 rivers of 14 December 2026, two thirds of the time)."""
     import heapq
     g = net.graph
     entries = stem_entries(net, stem)
     best = {n: (0.0, n) for n in entries}
     heap = [(0.0, n, n) for n in entries]
+    mouth = stem_mouth(net, stem)
+    for p in (g.predecessors(mouth) if mouth is not None else ()):
+        e = g.edges[p, mouth]
+        if own_arm_to_mouth(stem, e["link"], mouth, mouth) and e["length"] <= max_m and e["length"] < best.get(p, (math.inf,))[0]:
+            best[p] = (e["length"], mouth)
+            heapq.heappush(heap, (e["length"], p, mouth))
     while heap:
         d, n, s = heapq.heappop(heap)
         if d > best[n][0]:
@@ -299,7 +318,13 @@ def overflow_joins(net: RiverNetwork, eidx, names, stem: Stem, overflows: pd.Dat
     only reaches the mouth, down the river the stem runs into, is not counted."""
     stem_links = set(stem.links)
     up = up_to_stem(net, stem, max_km * 1000)
-    ov = overflows[overflows["link_id"].map(lambda lid: isinstance(lid, str) and lid in eidx and (lid in stem_links or eidx[lid][1] in up))]
+    mouth = stem_mouth(net, stem)
+
+    def below(lid):   # (metres from the link's foot to the stem, the stem node), or None when its water does not enter
+        v = eidx[lid][1]
+        return up.get(v) or ((0.0, mouth) if own_arm_to_mouth(stem, lid, v, mouth) else None)
+
+    ov = overflows[overflows["link_id"].map(lambda lid: isinstance(lid, str) and lid in eidx and (lid in stem_links or below(lid) is not None))]
     out = []
     for r in ov.to_dict("records"):
         lid = r["link_id"]
@@ -309,7 +334,7 @@ def overflow_joins(net: RiverNetwork, eidx, names, stem: Stem, overflows: pd.Dat
             out.append(Join(r["site_id"], stem.node_km[u] + frac * length / 1000, 0.0, None, r))
             continue
         first = (1 - frac) * length
-        d, n = up[v]
+        d, n = below(lid)
         if first + d > max_km * 1000:
             continue
         via = names.get(lid) or None
