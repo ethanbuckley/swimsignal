@@ -2500,6 +2500,7 @@ function pnPlaceHtml(s) {
       ${pnAnswer(s, day)}
       ${alerts}
       ${actions}
+      ${share}
     </div>
     <div class="pn-right">
       ${pnConds(s, day)}
@@ -2510,7 +2511,6 @@ function pnPlaceHtml(s) {
       ${group('Around here', [placeSec(s, placeFactsHtml(s)), nearbyHtml(s, day), foldSec(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? foldSec(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : ''])}
       ${group('Swimmers', [log, foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))])}
     </div>
-    ${share}
     ${foot()}
   </main>${tabbar()}`;
 }

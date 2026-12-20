@@ -73,3 +73,12 @@ test('nothing material is folded or dropped (review of 20 December 2026)', () =>
     assert.ok(answer.indexOf(k) > 0 && answer.indexOf(k) < fold, `${k} is in view, before the fold`);
   assert.match(answer, /const more = \[\.\.\.a\.why\.slice\(1\), a\.clears\]\.filter\(Boolean\);/, 'only other reasons and when it clears fold');
 });
+
+test('the footer sits under both columns whether or not the Preview line is there, and the share sheet under Share', () => {
+  const css = fs.readFileSync(path.join(DIR, 'next.css'), 'utf8');
+  assert.match(css, /html\.nx\.pn \.pn-place > \.pn-left \{ grid-column: 1; grid-row: 2; \}/);
+  assert.match(css, /html\.nx\.pn \.pn-place > \.pn-right \{ grid-column: 2; grid-row: 2; \}/);
+  assert.match(css, /html\.nx\.pn \.pn-place > \.foot \{ grid-column: 1 \/ -1; grid-row: 3; \}/);
+  const page = fn('pnPlaceHtml');
+  assert.ok(page.indexOf('${share}') > page.indexOf('${actions}') && page.indexOf('${share}') < page.indexOf('<div class="pn-right">'), 'the share sheet opens under Share');
+});
