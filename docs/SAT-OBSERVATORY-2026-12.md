@@ -142,7 +142,7 @@ Estimate before any read: metadata searches about 60 requests and 15 MB; Sentine
    fortnight"; the 29 dates run from 20 October to 14 December 2026 across eight weekly runs. It now names that range.
 
 All Track A and C runs: about 4,000 requests and 90 MB. With Track B (130 MB, ProjectGalileo) the session used
-about 220 MB of its 500 MB budget. Numbers: `data/research/sat_observatory.v1.json`; per-day table:
+about 220 MB of its 500 MB budget. *(Corrected in item 10: about 3,000 requests and 83 MB for Tracks A and C.)* Numbers: `data/research/sat_observatory.v1.json`; per-day table:
 `data/research/sat_observatory_days.v1.json`.
 
 ## Results (20 December 2026)
@@ -215,15 +215,15 @@ Coniston 0, Windermere south 0 (without the margin: 50, 31, 21, 27). All are und
 these four outlines. Some whole-water pixels fit (21 to 50 with no margin), but the rule keeps a one-pixel margin from
 the shore against blur and shore light, and fewer than 4 pass it. Across England, the largest lakes
 reach 4 or more margin pixels at 300 m only at Rutland Water (7.1), Kielder (6.6) and Grafham Water (14.4)
-(`geometry.py --min-area 2`).
+(`geometry.py --min-area 2`). *(Corrected in item 9: five lakes, adding Chew Valley and Hanningfield.)*
 
 ### Track C. A fresher lake temperature than Landsat?
 
 **No free source passes both gates for any listed English lake.**
 
 - **Geometry gate, 1 km (MODIS, Sentinel-3 SLSTR):** no English lake has a single 1 km pixel with a one-pixel
-  margin. The best without a margin is Grafham Water at 4.4 whole pixels; Windermere north 0.4.
-- **VIIRS 375 m:** Windermere north 0.4 and Derwent 0.6 margin pixels; fails too. It is also not on any free
+  margin. The best without a margin is Grafham Water at 4.4 whole pixels; Windermere north 0.4. *(Corrected in item 9: Grafham 1.0, Windermere north 0.3.)*
+- **VIIRS 375 m:** Windermere north 0.4 and Derwent 0.6 margin pixels; fails too. *(Corrected in item 9: Grafham Water reaches 4.4.)* It is also not on any free
   anonymous windowed store checked; NOAA's open buckets hold whole swath files of tens of MB each (*inferred* from
   their listing structure, not measured here).
 - **Freshness:** Planetary Computer's SLSTR runs 40 h or more behind and MODIS about 2.5 days or more after its day ends.
@@ -299,3 +299,11 @@ reading forward. #971's verdict and #982's 2027 protocol are untouched; nothing 
      (Sentinel-1 median about -0.1 h). The run log said so; the method line now says so too.
    - The Lab note no longer calls every wait a median from the pass to the catalogue. It now says which are medians,
      which are one search's newest-item age, and that the USGS figure is the processing date in the scene name.
+
+10. Independent review (20 December 2026). The request and byte figures above were wrong. `sat_observatory.v1.json`
+    reports 4,916 requests and 253.8 MB because it totals the whole shared ledger (`scratchpad/obs/ledger.jsonl`),
+    which also holds SAT-SKY's MODIS reads (1,800 requests, 41.1 MB) and ProjectGalileo's IMERG reads (100 requests,
+    130.1 MB). By host, Tracks A and C used about 3,000 requests and 83 MB. Every ledger of the programme together
+    (this one, SAT-SUN's two ECMWF ledgers of 8.2 and 40.8 MB, and SAT-RUTLAND's 168.7 MB) comes to about **472 MB**,
+    under the 500 MB budget. The "about 220 MB" figure was written before SAT-SUN and SAT-RUTLAND ran and was never
+    updated.
