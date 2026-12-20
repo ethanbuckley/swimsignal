@@ -2408,16 +2408,23 @@ function placeHtml() {
 // or estimate when a model made it. Daylight is neither.
 function pnTag(c) {
   if (/^(River|Lake) level$/.test(c.k)) return c.v === 'No current reading' ? '' : 'Reading';
-  if (c.k === 'River cloudiness') return 'Reading';
+  if (c.k === 'River cloudiness') return /Not a bacteria test/.test(c.note || '') ? 'Reading' : '';
   if (c.k === 'Water') return /^Measured/.test(c.note || '') ? 'Reading' : 'Estimate';
   if (c.k === 'Rain') return 'Fallen and forecast';
   return c.k === 'Daylight' ? '' : 'Forecast';
 }
 function pnConds(s, day) {
   const a = P.answer(s, day, DATA, now());
-  if (!a.conditions.length) return '';
+  if (!a.conditions.length && !a.shore && !a.lakeSat && !a.satview && !a.cold) return '';
   const tile = c => { const t = pnTag(c); return `<div class="pn-tile${t === 'Reading' ? ' pn-read' : ''}"><dt>${esc(c.k)}${t ? `<span class="pn-tag">${esc(t)}</span>` : ''}</dt>${conditionValue(c, s)}</div>`; };
-  return `<section class="pn-conds" aria-labelledby="pn-conds-h"><h2 id="pn-conds-h">Conditions ${esc(dayWord(day))}</h2><dl class="pn-grid">${a.conditions.map(tile).join('')}</dl>`
+  return `<section class="pn-conds" aria-labelledby="pn-conds-h"><h2 id="pn-conds-h">Conditions ${esc(dayWord(day))}</h2>${a.conditions.length ? `<dl class="pn-grid">${a.conditions.map(tile).join('')}</dl>` : ''}`
+    // The satellite lines as condsHtml draws them (DIPCAST_LAKE_SAT, DIPCAST_LAKE_SATVIEW): their own lines, dated,
+    // never part of the water figure, and never a toxin measurement.
+    + (a.lakeSat ? `<p class="shore sat"><b>Satellite reading.</b> ${esc(a.lakeSat)}</p>` : '')
+    + (a.satview ? `<figure class="satview">${a.satview.img ? `<img data-src="${esc(a.satview.img)}" width="${a.satview.w}" height="${a.satview.h}" alt="${esc(a.satview.alt)}" loading="lazy" decoding="async">` : ''}`
+      + (a.satview.green ? `<p class="sat-green"><b>${esc(a.satview.green)}</b> ${esc(a.satview.greenMeans)}${a.satview.latest ? ` ${esc(a.satview.latest)}` : ''}</p>` : '')
+      + `<figcaption>${esc(a.satview.caption)}</figcaption>`
+      + `<details class="satview-how"><summary>How we know</summary><p>${esc(a.satview.how)}</p></details></figure>` : '')
     + (a.cold ? `<p class="meta"><b>Cold water.</b> ${esc(a.cold)} <a href="${esc(P.COLD_URL)}">RNLI: cold water shock</a></p>` : '')
     + (a.shore ? `<p class="meta"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '') + '</section>';
 }
@@ -2429,20 +2436,30 @@ function pnAnswer(s, day) {
     : st.nearest ? `<p class="act-none">${esc(st.label)}. Nearest at lower risk: <a href="${link({ id: st.nearest.id, day })}">${esc(st.nearest.name)}</a>, ${esc(st.nearest.said)}.</p>`
     : `<p class="act-none">${esc(st.label)}.</p>`;
   const why = a.why.length ? (NEXT ? nxWhy(s, day) : a.why[0]) : '';
-  const more = [a.lead, a.modelled, ...a.why.slice(1), a.clears, a.apart, ...a.notes].filter(Boolean);
+  // Folded: only the other reasons and when it clears. What the review of 20 December 2026 found material stays in
+  // view as on the current page: the lead (live status not known), "modelled, not from live readings", the whole
+  // action at every level, that official advice is separate, and the notes (other risks, Wales, trials).
+  const more = [...a.why.slice(1), a.clears].filter(Boolean);
   const unchecked = a.unchecked ? `<p class="unchecked">${esc(a.unchecked.text)} ${a.unchecked.link ? `<a href="${esc(a.unchecked.link)}">${esc(a.unchecked.words)}</a>.` : ''}</p>` : '';
   return `<section class="answer pn-answer" aria-labelledby="answer-h">
-    <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel)}</b> · ${esc(P.issuedWords(DATA, now()).text)}</p>
+    <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel)}</b> · ${esc(P.issuedWords(DATA, now()).text)}${a.everyDay ? ' · The level here is the same every day.' : ''}</p>
+    ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
     <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2>
     ${nxDayHead()}${nxCells(s).replace(`href="${link({ id: s.id, day })}"`, m => `${m} aria-current="date"`)}
+    ${a.modelled ? `<p class="why">${esc(a.modelled)}</p>` : ''}
     ${why ? `<p class="why">${esc(why)}</p>` : ''}
     ${flowHtml(s)}
-    ${raised ? `<div class="act"><p class="act-line"><b>${esc(first)}</b></p>${steps.length ? `<div class="act-go">${steps.map((st, i) => btn(st, i === 0)).join('')}</div>` : ''}</div>` : ''}
+    ${a.apart ? `<p class="apart">${esc(a.apart)}</p>` : ''}
+    ${raised ? `<div class="act"><p class="act-line"><b>${esc(first)}</b>${rest ? ' ' + esc(rest) : ''}</p>${steps.length ? `<div class="act-go">${steps.map((st, i) => btn(st, i === 0)).join('')}</div>` : ''}</div>`
+      : a.act ? `<p class="act-plain">${esc(a.act)}</p>` : ''}
     ${unchecked}
-    ${more.length || rest ? `<details class="pn-more"><summary>More about this level</summary>${rest ? `<p>${esc(rest)}</p>` : ''}${more.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : ''}
+    ${a.notes.map(t => `<p class="scope">${esc(t)}</p>`).join('')}
+    ${more.length ? `<details class="pn-more"><summary>More about this level</summary>${more.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : ''}
     <p class="meta pn-not">A forecast, not a water test. Check the signs at the water.</p>
   </section>`;
 }
+// The way back from the preview keeps the address's day and section: only ?place changes.
+function pnBackHref() { const q = new URLSearchParams(location.search); q.set('place', 'current'); return `${location.pathname}?${q}${location.hash}`; }
 function pnPlaceHtml(s) {
   const day = placeDay(s), hero = photoOf(s.id), isKept = shownList(LISTS).spots.includes(s.id), o = P.official(s);
   const missed = route.day && route.day !== day ? `<p class="notice" role="note"><b>This link was for ${esc(P.longDate(route.day))}.</b> That day is no longer in the forecast, so this shows today.</p>` : '';
@@ -2460,7 +2477,7 @@ function pnPlaceHtml(s) {
     + `<button type="button" class="btn" data-do="share">Link</button>${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}</p>`
     + '<p class="meta chat-said" id="chat-said" role="status"></p>');
   const group = (title, parts) => { const body = parts.filter(Boolean).join(''); return body ? `<section class="pn-group"><h2 class="pn-gh">${esc(title)}</h2>${body}</section>` : ''; };
-  const flag = PN_DEFAULT ? '' : `<p class="pn-flag" role="note"><b>Preview.</b> A new layout for this page, not the default yet. <a href="${esc(location.pathname)}?place=current">Back to the current page</a></p>`;
+  const flag = PN_DEFAULT ? '' : `<p class="pn-flag" role="note"><b>Preview.</b> A new layout for this page, not the default yet. <a href="${esc(pnBackHref())}">Back to the current page</a></p>`;
   return `${bar(true)}<main id="main" class="place pn-place${hero ? ' has-photo' : ''}">
     ${flag}
     <div class="pn-left">
@@ -2478,7 +2495,7 @@ function pnPlaceHtml(s) {
       ${rainDaysTile(s)}
       ${group('Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}
       ${group('History', [foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s)), labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : '', foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))])}
-      ${group('Around here', [nearbyHtml(s, day), foldSec(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? foldSec(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : ''])}
+      ${group('Around here', [placeSec(s, placeFactsHtml(s)), nearbyHtml(s, day), foldSec(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? foldSec(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : ''])}
       ${group('Swimmers', [log, foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))])}
     </div>
     ${share}

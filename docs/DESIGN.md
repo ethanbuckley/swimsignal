@@ -9100,4 +9100,6 @@ preview"). Same parts as the current place page, reordered: official advice befo
 then actions, then conditions with each marked as a reading or a forecast, then the chart, rain and folded rows. Not
 the default until Ethan has reviewed it. Decided by Ethan, 20 December 2026: alerts stay under the answer, not in the
 action row, so the row is the same at every level; the four groups of folded rows have short visible headings (Why
-this level, History, Around here, Swimmers) and no other text.
+this level, History, Around here, Swimmers) and no other text. After an independent review the same day, only the other reasons and
+when it clears are folded; the lead, "modelled", the whole action, "official advice is separate" and the notes stay in
+view; "The place" and the lake satellite lines are back. While off, the page says "Preview" at its top.

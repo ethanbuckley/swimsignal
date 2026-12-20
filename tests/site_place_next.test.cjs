@@ -19,11 +19,12 @@ test('a reading is marked as a reading, a model\'s figure as a forecast or estim
   assert.equal(pnTag({ k: 'River level', v: 'Usual level' }), 'Reading');
   assert.equal(pnTag({ k: 'Lake level', v: 'Very high' }), 'Reading');
   assert.equal(pnTag({ k: 'River level', v: 'No current reading' }), '');
-  assert.equal(pnTag({ k: 'River cloudiness', v: 'Clear' }), 'Reading');
   assert.equal(pnTag({ k: 'Water', v: '9.1 °C', note: 'Measured at Ilkley, 2 h ago.' }), 'Reading');
   assert.equal(pnTag({ k: 'Water', v: 'About 8 °C', note: 'A provisional estimate' }), 'Estimate');
   assert.equal(pnTag({ k: 'River level forecast', v: 'Likely to fall' }), 'Forecast');
   assert.equal(pnTag({ k: 'Rain', v: '9 mm' }), 'Fallen and forecast');
+  assert.equal(pnTag({ k: 'River cloudiness', v: 'Clear', note: 'Turbidity sensor at Ilkley. Not a bacteria test.' }), 'Reading');
+  assert.equal(pnTag({ k: 'River cloudiness', v: 'Not known', note: 'No current reading.' }), '');
   assert.equal(pnTag({ k: 'Air', v: '8°' }), 'Forecast');
   assert.equal(pnTag({ k: 'Daylight', v: '08:23 to 15:46' }), '');
 });
@@ -58,6 +59,17 @@ test('alerts sit under the answer, not in the action row, and the four groups ha
 test('while it is off by default, the page says it is a preview and links back to the current page', () => {
   const page = fn('pnPlaceHtml');
   assert.match(page, /PN_DEFAULT \? '' : `<p class="pn-flag" role="note"><b>Preview\.<\/b>/);
-  assert.match(page, /\?place=current">Back to the current page<\/a>/);
+  assert.match(page, /href="\$\{esc\(pnBackHref\(\)\)\}">Back to the current page<\/a>/);
+  assert.match(fn('pnBackHref'), /q\.set\('place', 'current'\); return `\$\{location\.pathname\}\?\$\{q\}\$\{location\.hash\}`/);
   assert.ok(page.indexOf('${flag}') < page.indexOf('officialHtml(o)'), 'the label is above everything, official advice next');
+});
+
+test('nothing material is folded or dropped (review of 20 December 2026)', () => {
+  const page = fn('pnPlaceHtml'), answer = fn('pnAnswer'), conds = fn('pnConds');
+  assert.match(page, /placeSec\(s, placeFactsHtml\(s\)\)/, 'The place: rating, algae check, flood alerts, Thames stream, access');
+  for (const k of ['a.lakeSat', 'a.satview', 'a.cold', 'a.shore']) assert.ok(conds.includes(k), k);
+  const fold = answer.indexOf('<details class="pn-more">');
+  for (const k of ['a.lead', 'a.modelled', 'a.apart', 'a.notes.map', 'act-plain', "rest ? ' ' + esc(rest)", '${unchecked}', 'flowHtml(s)'])
+    assert.ok(answer.indexOf(k) > 0 && answer.indexOf(k) < fold, `${k} is in view, before the fold`);
+  assert.match(answer, /const more = \[\.\.\.a\.why\.slice\(1\), a\.clears\]\.filter\(Boolean\);/, 'only other reasons and when it clears fold');
 });

@@ -69,10 +69,18 @@ What differs from the proposal:
   forecast" have the word only. Daylight has none.
 - **The dated forecast** (**new** wording): the answer opens "Forecast for Today, Sunday 20 December · Issued 01:26",
   before the level.
-- **Less text** (**new**): the answer keeps the level, the five days, one reason (nxWhy), the river-high hazard, the
-  bold part of what to do, and "Today's official advice was not checked" where it applies. The rest (lead, the
-  scale, the other reasons, when it clears, the note that official advice is separate) is under "More about this
-  level".
+- **Less text** (**new**, narrowed after a review on 20 December 2026): only the other reasons and when it clears
+  are under "More about this level". Everything else the current answer says stays in view: the lead ("Live sewage
+  spill status not known"), "modelled, not from live readings", the whole action at every level (including the plain
+  one at low risk and on a day with no data), that official advice is separate, the notes (other risks, Wales,
+  trials), the river-high hazard and "Today's official advice was not checked". The first version folded all of
+  these, which hid material words.
+- **Kept after the same review**: "The place" (rating, the EA algae check, flood alerts, the Thames stream line
+  including "unavailable") is the first row under Around here, as a folded row like the current page's. The lake
+  satellite lines (DIPCAST_LAKE_SAT, DIPCAST_LAKE_SATVIEW) are under the conditions. River cloudiness is marked a
+  reading only when the sensor has a current word.
+- **Preview label**: while it is off by default the page opens with "Preview. A new layout for this page, not the
+  default yet." and a link back that keeps the day and section. `PN_DEFAULT` in `app.js` is the switch.
 - **Actions** (**new**): Share (a sheet: picture, text, link, calendar), Log a swim (jumps to Your swims), Plan. The
   row is the same at every level. Alerts stay where the current page has them, under the answer, and appear only when
   the level is moderate or higher (Ethan, 20 December 2026). This differs from the proposal, which put Alerts in the
