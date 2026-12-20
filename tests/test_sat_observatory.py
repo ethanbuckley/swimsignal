@@ -15,7 +15,7 @@ for p in (ROOT / "scripts" / "sat_observatory", ROOT / "scripts" / "lake_algae_s
         sys.path.insert(0, str(p))
 
 shapely = pytest.importorskip("shapely")
-from shapely.geometry import Polygon, box  # noqa: E402
+from shapely.geometry import box  # noqa: E402
 
 import catalogue  # noqa: E402
 import geometry  # noqa: E402

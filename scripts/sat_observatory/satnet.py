@@ -48,7 +48,7 @@ class Stop(RuntimeError):
 
 def _clean(url: str) -> str:
     u = urlsplit(url)
-    q = "&".join(p for p in u.query.split("&") if p and not p.split("=")[0] in {"sig", "se", "st", "sp", "sv", "sr",
+    q = "&".join(p for p in u.query.split("&") if p and p.split("=")[0] not in {"sig", "se", "st", "sp", "sv", "sr",
                                                                                   "skoid", "sktid", "skt", "ske", "sks",
                                                                                   "skv", "spr", "sip", "sdd"})
     return urlunsplit((u.scheme, u.netloc, u.path, q, ""))
