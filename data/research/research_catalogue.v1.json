@@ -1732,6 +1732,13 @@
    "branch": "claude/youthful-mendel-x5p2ah",
    "branch_exists": true,
    "date": "2026-12-20"
+  },
+  "1072": {
+   "n": 1072,
+   "state": "open",
+   "branch": "claude/dreamy-allen-1hnf6a",
+   "branch_exists": true,
+   "date": "2026-12-20"
   }
  },
  "entries": [
@@ -5967,6 +5974,29 @@
    ],
    "prs": [
     1067
+   ]
+  },
+  {
+   "id": "wildlife-sources-2026-12",
+   "title": "Wildlife recorded near swim places, sea life and jellyfish offshore, and the water temperature against past years",
+   "section": "data",
+   "topics": [
+    "sources",
+    "coast"
+   ],
+   "verdict": "Open-licence NBN Atlas records (CC0, CC BY, OGL) and EA fish surveys can be shown near every forecast place and English and Welsh bathing water; CC BY-NC records, which are most of the Atlas, are left out, and generalised or Schedule 1 records are never placed closely.",
+   "scope": "Records read on 20 Dec 2026: 142 places and 578 waters within 2 km since 2000, 536 coastal waters within 25 km from 2017. An observation feature with no model; the water temperature baseline is frozen from 2025 and before at 17 EA sensors.",
+   "stage": "development",
+   "stage_note": "Built in #1072, waiting for Ethan's review; nothing is live until it is merged and deployed.",
+   "next": "Refresh both record files once a year, by 31 March 2027; public sighting submission waits on moderation and consent (handoff to iRecord).",
+   "records": [
+    {
+     "doc": "docs/WILDLIFE-SOURCES-2026-12.md",
+     "quote": "CC BY-NC 287.7 million records"
+    }
+   ],
+   "prs": [
+    1072
    ]
   }
  ],

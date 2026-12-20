@@ -362,3 +362,11 @@ ul.cannot li:last-child { grid-column: 1 / -1; font-size: var(--fs-head); line-h
 main.doc.wide .tiles h2 { font-size: var(--fs-head); line-height: 1.25; border-top-color: var(--line); padding-top: 12px; margin: 0 0 6px; }
 .tiles p { font-size: var(--fs-note); line-height: 1.45; }
 main.doc.wide section[id], .tiles { scroll-margin-top: 16px; }
+/* Wildlife recorded nearby: the sheet's small map of squares about 2 km across (src/dipcast/wildlife.py, _map), shaded by
+   preview/wildlife.js. The squares are the brand colour at an opacity the counts set; the ring is where the place is. */
+svg.wl-map { display: block; width: 100%; max-width: 320px; height: auto; margin-top: 12px; color: var(--brand); }
+svg.wl-map rect.c { fill: currentColor; stroke: var(--line); }
+svg.wl-map rect.c.none { stroke-dasharray: 3 3; }
+svg.wl-map circle.here { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
+.wl-pick { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
+.wl-pick select { min-height: 44px; margin-left: 6px; font: inherit; }
