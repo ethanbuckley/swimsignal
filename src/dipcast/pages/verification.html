@@ -163,7 +163,7 @@ function againstBoth(o, byCompany) {
   }
   // Not the overflows with no company (NO_COMPANY): "2 of the 10 companies" counted them as a tenth (5 Nov 2026).
   const C = (byCompany || []).filter(r => r.flat_brier !== undefined && r.brier_cal !== undefined && r.company !== NO_COMPANY), worse = C.filter(r => r.brier_cal > r.flat_brier);
-  if (C.length) t += ` At ${worse.length} of the ${C.length} companies, that flat forecast scored better than SwimSignal.`;
+  if (C.length) t += worse.length ? ` At ${worse.length} of the ${C.length} companies, that flat forecast scored better than SwimSignal.` : ` At none of the ${C.length} companies did that flat forecast score better than SwimSignal.`;
   return t;
 }
 // Some tables are wider than a phone: each scrolls sideways in its own box, so the page does not.
@@ -194,6 +194,12 @@ function againstRules(c) {
   const v = c.verdict || {}, say = {beats: 'beats', worse: 'does worse than', unclear: 'is not shown better or worse than', too_few: 'has too few spills to judge against'};
   if (v.persistence === v.rain) return `${say[v.rain]} ${v.rain === 'beats' || v.rain === 'worse' ? 'both rules' : 'either rule'}`;
   return `${say[v.persistence]} persistence and ${say[v.rain]} the rain rule`;
+}
+// Both leads in one clause when they say the same ("on the same day and in advance, SwimSignal beats both rules"):
+// until 20 December 2026 the same verdict was written out twice, joined by a semicolon.
+function rulesSaid(r0, r1) {
+  if (r0 && r1 && againstRules(r0) === againstRules(r1)) return `on the same day and in advance, SwimSignal ${againstRules(r0)}`;
+  return [r0 && `on the same day, SwimSignal ${againstRules(r0)}`, r1 && `in advance, it ${againstRules(r1)}`].filter(Boolean).join('; ');
 }
 const ruleCell = (R, lg) => (R.cells || []).find(c => c.company === 'All companies' && c.leads === lg && c.skill);
 function simpleRules(R) {
@@ -688,7 +694,7 @@ function liveMeaning(W, live, spills, warnings) {
 function rulesLine(L) {
   const R = L.simple_refs, r0 = R && ruleCell(R, '0'), r1 = R && ruleCell(R, '1-4');
   if (!r0 && !r1) return '';
-  return `<p>Against two simple rules anyone could use (spilling now or in the last ${R.settings.recent_spill_hours} hours; over ${R.settings.rain_mm} mm of rain forecast in two days): ${[r0 && `on the same day, SwimSignal ${againstRules(r0)}`, r1 && `in advance, it ${againstRules(r1)}`].filter(Boolean).join('; ')}. <a href="#simple-rules">Details</a></p>`;
+  return `<p>Against two simple rules anyone could use (spilling now or in the last ${R.settings.recent_spill_hours} hours; over ${R.settings.rain_mm} mm of rain forecast in two days): ${rulesSaid(r0, r1)}. <a href="#simple-rules">Details</a></p>`;
 }
 // The warnings by company in one line: the share of spills warned of at the company the spill model learned from,
 // against the other companies together, and the range among those with enough spills for a share to mean
@@ -730,7 +736,7 @@ function inShort(d) {
     pts.push(`<b>Live, against what the overflows then did:</b> ${scoredWords(L)}. The error is ${liveSkill}% lower than each overflow's long-run rate${O.climatology_mean !== undefined ? `, which ran high: ${pct(O.climatology_mean)} a day against ${pct(O.calibrated.base_rate)} observed` : ''}.${flatWords ? ` It is ${flatWords}.` : ''}${short ? ` ${short} day${short === 1 ? ' is' : 's are'} too few to judge across different weather.` : ''} <a href="#live-scoring">Details</a>`);
     // Against the two simple rules (10 Nov 2026): said in words, whichever way they fall.
     const R = L.simple_refs, r0 = R && ruleCell(R, '0'), r1 = R && ruleCell(R, '1-4');
-    if (r0 || r1) pts.push(`<b>Live, against two simple rules</b> (spilling now or in the last ${R.settings.recent_spill_hours} hours; over ${R.settings.rain_mm} mm of rain forecast in two days): ${[r0 && `on the same day, SwimSignal ${againstRules(r0)}`, r1 && `in advance, it ${againstRules(r1)}`].filter(Boolean).join('; ')}. <a href="#simple-rules">Details</a>`);
+    if (r0 || r1) pts.push(`<b>Live, against two simple rules</b> (spilling now or in the last ${R.settings.recent_spill_hours} hours; over ${R.settings.rain_mm} mm of rain forecast in two days): ${rulesSaid(r0, r1)}. <a href="#simple-rules">Details</a>`);
     // Whose spills the warnings caught (11 Oct 2026): the headline figures are mostly the training company's.
     if (own && WT.hits) { const rest = WT.by_company.filter(r => r !== own && r.company !== NO_COMPANY), sp = rest.reduce((a, r) => a + r.hits + r.misses, 0), h = rest.reduce((a, r) => a + r.hits, 0);
       pts.push(`<b>Live warnings${own.hits > WT.hits / 2 ? ', mostly at one company' : ', by company'}:</b> ${n0(own.hits)} of the ${n0(WT.hits)} warnings that came true were at ${own.company}, where the spill model was trained.${sp ? ` At the other companies, ${n0(h)} of ${n0(sp)} forecasts for a day with a spill were warnings.` : ''} <a href="#warnings">Warnings by company</a>`); }

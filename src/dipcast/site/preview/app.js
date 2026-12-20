@@ -141,6 +141,7 @@ const IC = {
   today: glyph('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>'),
   map: glyph('<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/>'),
   plan: glyph('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/>'),
+  heart: glyph('<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/>'),
   x: glyph('<path d="m6 6 12 12M18 6 6 18"/>'),
   water: glyph('<path d="M3 9c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0M3 14c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0M3 19c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0"/>'),
 };
@@ -266,7 +267,15 @@ function countToggle() {
 // tests/test_preview_research_links.py holds the two lists together.
 const FOOT_LINKS = [['about.html', 'About SwimSignal'], ['verification.html', 'How accurate is it?'], ['clubs.html', 'For organisations'],
   ['feedback.html', 'Feedback'], ['terms.html', 'Terms of use'], ['privacy.html', 'Privacy']];
-const footLinks = () => FOOT_LINKS.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join(' · ') + ' · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)';
+// With tips on (DATA.support, build_site: DIPCAST_KOFI_URL set) Support SwimSignal follows Feedback, as the build's
+// add_support_links puts it in every static page's foot. Without it the app's foot dropped the link the prerender had.
+const footLinks = () => FOOT_LINKS.flatMap(x => x[0] === 'feedback.html' && DATA && DATA.support ? [x, [DATA.support, 'Support SwimSignal']] : [x])
+  .map(([h, t]) => `<a href="${esc(h)}">${esc(t)}</a>`).join(' · ') + ' · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)';
+// Home's short support section, last before the foot, with tips on. Its words keep to what the support page says tips
+// pay for (pages/support.html, "What tips pay for"); the tip itself is on that page, which says what Ko-fi passes on.
+const supportHtml = () => !(DATA && DATA.support) ? '' : `<section class="nx-sec nx-support" aria-labelledby="support-h"><h2 id="support-h">Support SwimSignal</h2>
+    <p>SwimSignal is free, with no adverts and no accounts, and it stays free whether or not you tip. If it has helped you, a one-off tip goes towards what it costs to run as more people use it, such as the rain forecasts and the map.</p>
+    <a class="nx-tip" href="${esc(DATA.support)}">${IC.heart}<span><b>Leave a tip</b><span class="meta">How tipping works, and other ways to help</span></span>${NX_IC.chev}</a></section>`;
 const foot = () => { const c = (DATA && DATA.credits) || {};
   return `<footer class="foot"><p class="foot-links">${footLinks()}</p>
     ${yourDataHtml()}
@@ -371,7 +380,8 @@ function nxResults(day) {
   if ((route.q || '').trim().length >= 2) return `<div class="nx-found">${resultsHtml(day)}</div>`;
   const mine = knownSaved().map(spotOf).filter(Boolean);
   return `${mine.length ? nxYours(mine, day) : ''}${nxNearby(day)}${nxGo(day)}${nxAreas(day)}
-    <p class="meta nx-issued">${(() => { const t = P.tally(DATA.spots, day); return `${t.low} of the ${t.n} places at low risk ${esc(dayWord(day))}`; })()}. ${nxIssued()}.</p>`;
+    <p class="meta nx-issued">${(() => { const t = P.tally(DATA.spots, day); return `${t.low} of the ${t.n} places at low risk ${esc(dayWord(day))}`; })()}. ${nxIssued()}.</p>
+    ${supportHtml()}`;
 }
 // A returning swimmer's places first: the first saved as a photo with its five days and what changed since this browser
 // last looked on an earlier day (the morning briefing's own comparison, model.js briefSince), the rest as rows. The
@@ -499,8 +509,9 @@ const nxAdvisedList = (list, day, milesOf) => !list.length ? '' : `<h3 class="nx
 // picked, which opens further without moving the map.
 let nxMapOpen = false, nxShow = null, nxMapQ = '';
 // Swimming places only by default, grouped when zoomed out; overflows and bathing waters are there to turn on (Ethan,
-// 19 December 2026: "Default to swimming places. Make secondary monitoring layers optional").
-const NX_LAYERS = { waters: false, overflows: false, cluster: true }, NX_HIDE = new Set();
+// 19 December 2026: "Default to swimming places. Make secondary monitoring layers optional"). recent: the spills
+// discharging and those that stopped in the last 48 hours, at any zoom, also off until turned on.
+const NX_LAYERS = { waters: false, overflows: false, recent: false, cluster: true }, NX_HIDE = new Set();
 const NX_LEVELS = [['lv-low', 'Low risk'], ['lv-moderate', 'Moderate risk'], ['lv-high', 'High risk'], ['lv-veryhigh', 'Very high risk'], ['lv-clear', 'No monitored overflow upstream'], ['lv-none', 'No forecast']];
 function nxMap() {
   const day = homeDay(), t = P.tally(DATA.spots, day), hidden = NX_HIDE.size;
@@ -524,12 +535,13 @@ function nxMap() {
 function nxLayersBody(day) {
   const chk = (k, w, note) => `<label class="nx-layer"><input type="checkbox" id="nxl-${k}" data-nxl="${k}"${NX_LAYERS[k] ? ' checked' : ''}><span><b>${w}</b><span class="meta">${note}</span></span></label>`;
   return `<div class="nx-checks"><p class="nx-layer on"><span><b>Swimming places</b><span class="meta">The ${DATA.spots.length} places SwimSignal forecasts, by their level ${esc(dayWord(day))}. Always shown.</span></span></p>
+    ${chk('recent', `Spills in the last ${P.RECENT_H} hours`, `Overflows discharging at the last reading, and a ring for each that stopped in the ${P.RECENT_H} hours before. A ring is not discharging. At any zoom.`)}
     ${chk('overflows', 'Sewage overflows', 'Each monitored overflow and whether it is discharging. Zoom in to see them.')}
     ${chk('waters', 'Bathing waters', `${WATERS && WATERS.waters.length ? `${WATERS.waters.length} official` : 'Official'} bathing waters SwimSignal does not forecast, as small rings.`)}
 </div>
     <h3>Key</h3><p class="mapkey nx-key">${KEYS.map(([c, w]) => `<span><i class="${c}"></i>${w}</span>`).join('')}<span><i class="adv"></i>Ringed: an official notice</span><span><i class="outside"></i>Small ring: a bathing water SwimSignal does not forecast</span></p>
-    <p class="mapkey ovkey" id="ovkey" hidden><b>Sewage overflows</b><span><i class="ov-spill"></i>Discharging</span><span><i class="ov-quiet"></i>Not discharging</span><span><i class="ov-unknown"></i>No current reading</span><span class="ov-n"></span></p>
-    <h3>What the map leaves out</h3><p class="meta">A river or lake that is not listed has a forecast too: zoom in and ${TOUCH ? 'tap' : 'click'} the water. The map never moves to where you are. ${nxIssued()}. <a href="${link({ day })}">The same places as a list</a>.</p>
+    <p class="mapkey ovkey" id="ovkey" hidden><b>Sewage overflows</b><span><i class="ov-spill"></i>Discharging</span>${NX_LAYERS.overflows ? '<span><i class="ov-quiet"></i>Not discharging</span><span><i class="ov-unknown"></i>No current reading</span>' : ''}${NX_LAYERS.recent ? `<span><i class="ov-recent"></i>Ring: stopped in the last ${P.RECENT_H} hours, not discharging</span>` : ''}<span class="ov-n"></span></p>
+    <h3>What the map leaves out</h3><p class="meta">Only monitored storm overflows are drawn: not unmonitored outfalls, farm or road runoff, or Dŵr Cymru Welsh Water's overflows in Wales, which SwimSignal has no licence to use yet. A river or lake that is not listed has a forecast too: zoom in and ${TOUCH ? 'tap' : 'click'} the water. The map never moves to where you are. ${nxIssued()}. <a href="${link({ day })}">The same places as a list</a>.</p>
     <p class="meta">${esc(((DATA && DATA.credits) || {}).attribution || '')} <a href="terms.html#data">Data credits</a></p>`;
 }
 const nxMapOffers = v => { v = String(v || '').trim(); if (v.length < 2) return '';
@@ -558,10 +570,17 @@ function nxMapCard(day, t = P.tally(DATA.spots, day)) {
 function nxMountMap() {
   const slot = document.getElementById('home-map'); if (!slot) return;
   const day = homeDay(), waters = () => WATERS ? WATERS.waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ id: w[1], name: w[0], lat: w[3], lon: w[4] })) : [];
-  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, `${P.capFirst(P.statusSaid(p, now()))}.`, companyName(p.company)],
+  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, P.statusLine(p, now()), companyName(p.company)],
     links: p => P.overflowLinks(p, DATA.spots, s => link({ id: s.id, day })),
-    shown: (n, all) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown : 0;
-      el.hidden = !total && !all; if (total) el.querySelector('.ov-n').textContent = `${total} monitored overflow${total === 1 ? '' : 's'} in view, ${n.spilling} discharging.`;
+    recent: (p, stops) => P.recentStop(p, stops), stops: idx => P.recentStops(idx, now()),
+    markNow: p => P.mapMark(p, now()), saidNow: p => [overflowNames(p).plain, P.mapLine(p, now()), companyName(p.company)],
+    shown: (n, all, r) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown + (n.recent || 0) : 0;
+      el.hidden = !total && !all;
+      const stops = n && NX_LAYERS.recent ? P.recentInView(r, n.recent) : '';
+      // Zoomed in with the recent layer on, the reading's time leads, as it does zoomed out (model.js readingSaid).
+      const lead = n && NX_LAYERS.recent ? `${P.readingSaid(r, now())}: ` : '';
+      if (total) el.querySelector('.ov-n').textContent = `${lead}${total} ${NX_LAYERS.overflows ? 'monitored ' : ''}overflow${total === 1 ? '' : 's'} in view, ${n.spilling} discharging${stops}.`;
+      else if (all && all.recent !== undefined) el.querySelector('.ov-n').textContent = `${P.recentSaid(all.recent, all.now, now())} Zoom in for each one.`;
       else if (all) el.querySelector('.ov-n').textContent = `${all.now ? P.num(all.now) : 'No'} overflow${all.now === 1 ? '' : 's'} discharging${Number.isFinite(all.live) ? `, of ${P.num(all.live)} with a live reading` : ''}. Zoom in for each one.`; } };
   const points = () => P.mapPoints(DATA.spots, day).filter(p => !NX_HIDE.has(p.cls) || p.id === mapPick);
   const card = () => { const c = document.getElementById('map-card'); if (c) c.innerHTML = nxMapCard(day); };
@@ -587,7 +606,7 @@ function nxSaved() {
       <button type="button" class="nx-keep" data-do="unsave" data-id="${esc(s.id)}" aria-label="Remove ${esc(s.name)} from ${many ? esc(cur.name) : 'your saved places'}">${IC.save}</button></div>
     ${nxCells(s)}${nxNotice(s, true)}${since(s.id)}${window.SinceYesterday ? window.SinceYesterday.briefSlot(s.id, isToday) : ''}</li>`;
   const tool = (to, ic, k, fig) => `<li><button type="button" class="nx-setting" data-do="jump" data-to="${to}">${ic}<span>${k}</span><b>${fig}</b>${NX_IC.chev}</button></li>`;
-  const alertFig = !DATA.push && !DATA.email ? '' : alertsOn === true ? 'On' : DATA.push && window.PVAlerts.can() !== 'yes' ? 'Not here' : 'Off';
+  const alertFig = !DATA.push && !DATA.email ? '' : alertsOn === true ? 'On' : DATA.push && window.PVAlerts.can() !== 'yes' ? 'Not in this browser' : 'Off';
   const swims = typeof journalNow === 'function' ? journalNow().length : 0, fw = mine.length > 1 && typeof fwSection === 'function';
   const fwN = fw ? mine.filter(s => typeof fwFind === 'function' && !fwRestricts()(s) && fwFind(s, dates()).ranges.length).length : 0;
   return `${nxBar()}<main id="main" class="home nx-main nx-saved view-saved">
@@ -596,7 +615,7 @@ function nxSaved() {
       ${many ? `<label class="nx-listpick" for="nx-list"><span class="sr">Which list</span>${NX_IC.list}<select id="nx-list">${LISTS.lists.map(l => `<option value="${esc(l.id)}"${l.id === cur.id ? ' selected' : ''}>${esc(l.name)} (${l.spots.filter(spotOf).length})</option>`).join('')}</select>${IC.down}</label>` : ''}</section>
     ${stale()}
     <div class="nx-body">
-      ${mine.length ? `${sum && sum.state !== 'none' ? `<p class="nx-since nx-sum ${sum.state}"><b>Since you last looked:</b> ${esc(sum.text)}</p>` : ''}
+      ${mine.length ? `${sum && sum.state !== 'none' ? `<p class="nx-since nx-sum ${sum.state}">${esc(sum.text)}</p>` : ''}
         <div class="nx-board"><div class="nx-boardhead"><span class="meta">Sewage pollution risk</span>${nxDayHead()}</div>
         <ul class="nx-scards">${mine.map(card).join('')}</ul></div>
         <p class="meta nx-issued">${S.low} of ${S.rows.length} at low risk ${esc(dayWord(day))}. ${nxIssued()}. A forecast, not a water test.${S.gone ? ` ${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast.` : ''}</p>
@@ -962,9 +981,10 @@ function mountHomeMap() {
   const waters = () => WATERS ? WATERS.waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ id: w[1], name: w[0], lat: w[3], lon: w[4] })) : [];
   // The overflows in view once zoomed in (map.js, homeOverflows), in the words Upstream uses for one. Their key and
   // their count are written under the map only while any are drawn.
-  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, `${P.capFirst(P.statusSaid(p, now()))}.`, companyName(p.company)],
+  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, P.statusLine(p, now()), companyName(p.company)],
     // An overflow with a record page: the places it is counted at and the record (model.js, overflowLinks).
     links: p => P.overflowLinks(p, DATA.spots, s => link({ id: s.id, day })),
+    markNow: p => P.mapMark(p, now()), saidNow: p => [overflowNames(p).plain, P.mapLine(p, now()), companyName(p.company)],
     // Zoomed in (n): the overflows in view, by their marks. Further out (all): the country's count at the build's poll.
     shown: (n, all) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown : 0;
       el.hidden = !total && !all; el.classList.toggle('far', !total);
@@ -1896,7 +1916,7 @@ function upstreamHtml(s, day) {
       it.weight === null ? '' : `Model weight here: ${Math.round(it.weight * 100)}%`, it.upgrade && it.upgrade.stage ? `Upgrade: ${it.upgrade.stage}, by the company's own page` : ''].filter(Boolean);
     return `<li class="stop is-${it.mark}" style="margin-top:${mt}px"><span class="km">${esc(it.kmSaid)}</span><span class="node" aria-hidden="true"></span><span class="stop-body">
       <b>${esc(it.name)}</b><span class="st">${esc(capFirst(it.status))}${it.ended ? `. Last spill ended ${esc(it.ended)}` : ''}.${it.long ? ' ' + esc(it.long) : ''}</span>
-      <span class="st st-row">${it.chance === null || (it.mark === 'spilling' && day === today()) ? '' : `<span>Chance of a spill ${esc(dayWord(day))}: ${it.chance < 0.01 ? 'under 1' : Math.round(it.chance * 100)}%</span>`}<button type="button" class="textbtn" data-do="more" aria-expanded="false" aria-label="Details of ${esc(it.name)}">Details</button></span><span class="more-box" hidden>${more.map(esc).join('<br>')}<br><a href="overflow/${encodeURIComponent(it.id)}/">This overflow's record</a></span></span></li>`; };
+      <span class="st st-row">${it.chance === null || (it.mark === 'spilling' && day === today()) ? '' : `<span>Chance of a spill ${esc(dayWord(day))}: ${it.chance < 0.01 ? 'under 1' : Math.round(it.chance * 100)}%</span>`}<button type="button" class="textbtn" data-do="more" aria-expanded="false" aria-label="Details of ${esc(it.name)}">Details</button></span><span class="more-box" hidden>${more.map(esc).join('<br>')}${P.recordHref(it.id) ? `<br><a href="${P.recordHref(it.id)}">This overflow's record</a>` : ''}</span></span></li>`; };
   const below = L.below.length ? `<p class="below">Downstream of here: ${L.below.map(b => `<a href="${link({ id: b.id, day })}">${esc(b.name)}</a> <span class="meta">${num(b.km, 1)} km, ${esc(b.level.toLowerCase())} ${esc(dayWord(day))}</span>`).join('; ')}.</p>` : '';
   const counts = [L.spilling ? `<b class="lv-veryhigh">${L.spilling} discharging now</b>` : 'none discharging now', `${L.quiet} not discharging at the last poll`, L.unknown ? `${L.unknown} with no current reading` : ''].filter(Boolean).join(', ');
   const lede = `<p class="sec-lede">${L.total === 1 ? 'One monitored storm overflow' : `${L.total} monitored storm overflows`} within ${L.reach} km upstream: ${counts}.${L.more ? ' ' + esc(L.more) : ''}</p>

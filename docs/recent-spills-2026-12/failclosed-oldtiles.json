@@ -1,0 +1,40 @@
+{
+ "label": "oldtiles",
+ "clock": "2026-12-20T12:31:00Z",
+ "tiles": "live",
+ "countryRecent": {
+  "red": 739,
+  "ring": 1526,
+  "grey": 0,
+  "other": 0,
+  "key": "At the reading of 12:01 GMT on 20 Dec, 739 overflows were discharging. 1,526 had stopped in the last 48 hours, on a reading under 6 hours old (rings, not discharging). 22 more had stopped but have no current reading, so are not shown. Zoom in for each one."
+ },
+ "zoomedRecent": {
+  "red": 0,
+  "ring": 2,
+  "grey": 0,
+  "other": 0,
+  "key": "At the reading of 12:01 GMT on 20 Dec: 2 overflows in view, 0 discharging, 2 stopped in the last 48 hours."
+ },
+ "zoomedBoth": {
+  "red": 0,
+  "ring": 2,
+  "grey": 0,
+  "other": 150,
+  "key": "At the reading of 12:01 GMT on 20 Dec: 152 monitored overflows in view, 0 discharging, 2 stopped in the last 48 hours."
+ },
+ "popups": {
+  "No current reading: the feed gives no update time that can be checked. Last spill ended T.": {
+   "n": 3,
+   "eg": "No current reading: the feed gives no update time that can be checked. Last spill ended 13:06 BST on 1 Jun 2025."
+  },
+  "No current reading: the feed gives no update time that can be checked.": {
+   "n": 1,
+   "eg": "No current reading: the feed gives no update time that can be checked."
+  },
+  "": {
+   "n": 148,
+   "eg": ""
+  }
+ }
+}

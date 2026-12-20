@@ -1,6 +1,7 @@
-"""River pages (src/dipcast/river_pages.py): the parts that need no river network."""
+"""River pages (src/dipcast/river_pages.py): the parts that need no river network, and one small made-up network."""
 import re
 
+import networkx as nx
 import pandas as pd
 import pytest
 
@@ -347,3 +348,41 @@ def test_a_long_place_name_wraps_inside_the_drawing_and_keeps_every_word():
             h = float(re.search(r'height="([\d.]+)" class="hit"', inner)[1])
             assert h >= 32 + 17 * (len(lines) - 1)
         assert "River Wharfe, Bolton Abbey</tspan>" in svg and ">(Cavendish Pavilion)</tspan>" in svg
+
+
+def _wharfe_and_ouse():
+    """A small made-up network shaped like the Wharfe's end: the Wharfe (w1, w2) meets the Ouse at Cawood (node "cawood"),
+    which comes down through York (o1, o2) and runs on (o3). Burn Beck joins the Wharfe above its mouth, a Foss-like
+    stream joins the Ouse above York, and Cawood Dike meets both at the mouth node itself. A second arm of the Wharfe
+    (w3), off the stem, ends at the mouth too, as one of the Medlock's does, with Arm Beck running into it. Metres."""
+    g = nx.DiGraph()
+    for u, v, lid, m in [("top", "mid", "w1", 60_000), ("mid", "cawood", "w2", 62_000),
+                         ("york", "naburn", "o1", 8_000), ("naburn", "cawood", "o2", 8_000), ("cawood", "selby", "o3", 9_000),
+                         ("foss", "york", "f1", 3_000), ("beck", "mid", "b1", 4_000), ("dike", "cawood", "d1", 20_000),
+                         ("fork", "cawood", "w3", 5_000), ("armbeck", "fork", "a1", 1_000)]:
+        g.add_edge(u, v, link=lid, length=float(m))
+    names = dict(w1="River Wharfe", w2="River Wharfe", o1="River Ouse", o2="River Ouse", o3="River Ouse",
+                 f1="River Foss", b1="Burn Beck", d1="Cawood Dike", w3="River Wharfe", a1="Arm Beck")
+    eidx = {d["link"]: (u, v, d["length"]) for u, v, d in g.edges(data=True)}
+    net = type("Net", (), {"graph": g, "upstream_m": {"dike": 20_000.0, "beck": 20_000.0}})()
+    s = rp.Stem(name="River Wharfe", links=["w1", "w2"], node_km={"top": 0.0, "mid": 60.0, "cawood": 122.0},
+                length_km=122.0, comp={"w1", "w2", "w3"}, into="River Ouse")
+    return net, eidx, names, s
+
+
+def test_water_that_only_reaches_the_mouth_down_another_river_is_not_counted():
+    # The York overflows on the Ouse were listed on the Wharfe's page, "16 km upstream of the river at 122 km from the
+    # top" (20 Dec 2026): their water reaches the node where the Wharfe ends, but in the Ouse, below the Wharfe.
+    net, eidx, names, s = _wharfe_and_ouse()
+    ov = pd.DataFrame(dict(site_id=["york", "foss", "dike", "beck", "otley", "mouth", "arm", "armbeck"],
+                           link_id=["o1", "f1", "d1", "b1", "w1", "w2", "w3", "a1"], frac=[0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.4, 0.5]))
+    joins = {j.site_id: j for j in rp.overflow_joins(net, eidx, names, s, ov, max_km=50)}
+    assert set(joins) == {"beck", "otley", "mouth", "arm", "armbeck"}
+    assert (joins["beck"].km, joins["beck"].to_stem_m, joins["beck"].via) == (60.0, 2_000.0, "Burn Beck")
+    assert (joins["otley"].km, joins["otley"].to_stem_m) == (30.0, 0.0)
+    assert joins["mouth"].km == 122.0     # an overflow on the stem's last link is still on the river
+    # the river's own arm that ends at the mouth is the river's water there, and so is a beck running into it
+    assert (joins["arm"].km, joins["arm"].to_stem_m, joins["arm"].via) == (122.0, 3_000.0, None)
+    assert (joins["armbeck"].km, joins["armbeck"].to_stem_m, joins["armbeck"].via) == (122.0, 5_500.0, "Arm Beck")
+    assert "cawood" not in rp.up_to_stem(net, s, 50_000)
+    assert rp.tributaries(net, eidx, names, s, min_km=15) == [(60.0, "Burn Beck")]   # not Cawood Dike, nor the Ouse
