@@ -84,7 +84,7 @@ pages, and this says so.
 | "Spotted" | spotted.app now redirects to a domain-for-sale page; no other public sightings service of that name was found. | Not used. |
 | Copernicus Marine | Needs a login. Ethan's account is used only by the existing sea temperature job on his Mac (sea_temp.py); this work does not use, ask for or copy that credential. | EA water temperature sensors for idea 9, where they exist. |
 | GBIF | Holds much of the same NBN data under the same licences, with less UK detail; adds nothing for a 2 km summary. | Not used. |
-| iRecord | A recording platform, not a feed for reuse. | Linked as the place to send a sighting. SwimSignal does not collect sightings. |
+| iRecord | A recording platform, not a feed for reuse. | Linked as the place to send a sighting. Swimmers' wildlife notes on SwimSignal (from 20 December 2026) are moderated, unverified and not passed on to recorders. |
 
 ## What every wildlife sentence must keep
 

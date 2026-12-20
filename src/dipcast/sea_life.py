@@ -118,7 +118,8 @@ def sheet(got: dict) -> list[str]:
     out.append("<h3>Watching</h3>")
     out.append("<p>Watch from a distance. Do not swim towards or follow seals, dolphins or whales, and leave seals and "
                f'their pups on the beach alone. Seen something? Send it to <a href="{wildlife.IRECORD}">iRecord</a>, or a '
-               "jellyfish to the Marine Conservation Society. SwimSignal does not collect sightings.</p>")
+               "jellyfish to the Marine Conservation Society. A wildlife note left on SwimSignal is one swimmer's word: read "
+               "before it appears, but not checked by a recorder or passed on to one.</p>")
     sets = got.get("datasets_named") or []
     named = "; ".join(f"{escape(name)}{f' ({escape(prov)})' if prov and prov not in name else ''}, "
                       f'<a href="{wildlife.LICENCES.get(lic, ("", wildlife.OGL))[1]}">'

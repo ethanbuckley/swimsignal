@@ -54,7 +54,7 @@ def test_the_face_and_sheet_are_dated_regional_and_never_live():
     html = "\n".join(sea_life.sheet(got))
     for said in ("It is not where it is now", "may well be here", "blurs seal, whale and dolphin records to squares 10&nbsp;km",
                  "never places them more closely", "Grey Seal</b>: 2 records in 2 years, the latest Aug 2026; most often in August",
-                 sea_life.NHS_STINGS, sea_life.MCS_JELLYFISH, "Do not touch a jellyfish", "SwimSignal does not collect sightings",
+                 sea_life.NHS_STINGS, sea_life.MCS_JELLYFISH, "Do not touch a jellyfish", "but not checked by a recorder or passed on to one",
                  "Mammal records (Mammal Society)"):
         assert said in html, said
     assert "safe" not in html.lower()
