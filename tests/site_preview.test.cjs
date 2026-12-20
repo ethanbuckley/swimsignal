@@ -1288,7 +1288,8 @@ test('searched on a phone, the home page gives its room to the field and the res
 // reason before the action and the photo at 17% of the small viewport it is at 111. At 390 x 844: 123, now 140.
 test('a phone\'s first screen of a place: the level, one reason, what to do', () => {
   assert.match(JS, /\$\{a\.modelled \? `<p class="why\$\{a\.why\.length \? ' after' : ''\}">/, 'how the level was made waits where there is a reason');
-  assert.match(JS, /\$\{a\.why\.length \? `<p class="why">\$\{a\.why\.map\(esc\)\.join\(' '\)\}<\/p>` : ''\}/, 'the reason is never moved');
+  // In the next look the first reason is nxWhy's: the same words, with why a low level sits beside an expected spill.
+  assert.match(JS, /\$\{a\.why\.length \? `<p class="why">\$\{\(NEXT \? \[nxWhy\(s, day\), \.\.\.a\.why\.slice\(1\)\] : a\.why\)\.map\(esc\)\.join\(' '\)\}<\/p>` : ''\}/, 'the reason is never moved');
   assert.match(JS, /\$\{a\.clears \? `<p class="why\$\{a\.why\.length \|\| a\.modelled \? ' after' : ''\}">/);
   assert.match(JS, /<p class="apart after">/);
   const order = ['a.modelled ? `<p class="why', 'a.why.length ? `<p class="why">', 'a.clears ? `<p class="why', '<p class="apart after">', '<div class="act">'].map(s => JS.indexOf(s));
