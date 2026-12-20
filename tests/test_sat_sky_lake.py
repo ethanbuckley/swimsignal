@@ -133,3 +133,29 @@ def test_a3_windows_end_two_and_three_days_before():
     import amend_a3
     assert amend_a3.WINDOWS == {"D2": [(2, 4), (2, 8), (2, 15)], "D3": [(3, 5), (3, 9), (3, 16)]}
     assert all(lo >= 2 for lo, _ in amend_a3.WINDOWS["D2"]) and all(hi - lo in (2, 6, 13) for lo, hi in amend_a3.WINDOWS["D3"])
+
+
+def test_sun_toa_and_clearness_window():
+    from datetime import date
+    import sun
+    # TOA near 54N at midsummer is about 41 MJ/m2, near the equinox about 22
+    assert 40 < sun.toa_mj(54.0, date(2020, 6, 21)) < 43
+    assert 20 < sun.toa_mj(54.0, date(2020, 3, 20)) < 24
+    d = date(2020, 6, 15)
+    ser = {d - __import__("datetime").timedelta(days=i): sun.toa_mj(54.0, d - __import__("datetime").timedelta(days=i)) / 2
+           for i in range(1, 15)}
+    assert abs(sun.window_mean(ser, d, 14, 54.0) - 0.5) < 1e-9
+    ser[d] = 999.0                      # the reading day itself is never used
+    assert abs(sun.window_mean(ser, d, 3, 54.0) - 0.5) < 1e-9
+    del ser[d - __import__("datetime").timedelta(days=14)]
+    assert sun.window_mean(ser, d, 14, 54.0) != sun.window_mean(ser, d, 14, 54.0)   # NaN when a day is missing
+
+
+def test_sun_cell_weight_placebo():
+    import sun
+    assert sun.cell(54.37, -3.07) == (54.35, -3.05)
+    assert sun.cell(54.30, -3.00) == (54.35, -2.95)
+    assert abs(sun.weight(1, 169, 25) - 25 * 1.2071) < 0.01
+    assert sun.weight(1, 10, 3) == 3.0
+    assert [sun.placebo_year(y) for y in (2017, 2021, 2022, 2025)] == [2021, 2025, 2017, 2020]
+    assert all(sun.placebo_year(y) != y for y in sun.YEARS)
