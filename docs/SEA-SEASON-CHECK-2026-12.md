@@ -59,6 +59,45 @@ weeks, naming the years and the days counted. The page says both are model value
 values come from an older run of the same model family on a coarser grid; that 20 years carry a warming trend, so the
 early years were cooler; and nothing about safety, jellyfish, water quality or cold-water shock.
 
-## Result
+## Result (run 20 December 2026, 17:19 UTC)
 
-Not yet run.
+**Fails the release rule. Nothing ships.** `scripts/make_sea_temp_usual.py` read 268 chunks, 95.8 MB, in 74 seconds.
+Per-water results: [SEA-SEASON-CHECK-2026-12-waters.csv](SEA-SEASON-CHECK-2026-12-waters.csv). The full output (7.5 MB,
+with the 163 passing waters' baselines) is not committed, because it does not ship. The script remakes it.
+
+- **Same figure (step 3): passed.** 25 waters, 3,825 whole UK days from 4 August 2024: median absolute difference
+  0.007 °C, 95th percentile 0.047 °C (limits 0.05 and 0.2). The daily dataset is the page's figure.
+- **Squares (step 1):** 351 of 368 waters have a reanalysis sea square within 10 km (quartiles 2.9, 4.3 and 5.7 km
+  away); 17 have none.
+- **Agreement (step 4): 163 of 368 passed; 184 needed.** Every one of the 351 had all 790 days. The steady offset is
+  small: median d has quartiles −0.06, 0.05 and 0.17 °C. The spread fails: the 90th percentile of |d| has quartiles
+  0.79, 1.00 and 1.37 °C. 156 waters failed on spread alone, 13 on offset alone and 19 on both.
+- **Where:** the north-east (`ukc1`, 2 of 12 pass) and the south-west's estuaries and bays (`ukj2`, 3 of 30; `ukk2`,
+  12 of 41) fail most; the north-west (`ukd4`, `ukd5`) and Yorkshire (`ukh3`) all pass.
+
+### Checked after the result (exploratory, does not change it)
+
+- **Not a misaligned day.** At 6 failing waters, shifting the reanalysis by one day either way did not narrow the spread
+  (Tees Bay, for example: 90th percentile of |d| 2.27, 2.14 and 2.09 °C at lags −1, 0 and +1).
+- **Worse in summer.** At the same waters the spread was larger in June to September (2.5 to 3.2 °C) than in December
+  to March (0.8 to 2.5 °C). This fits a 7 km grid that cannot hold the warm, shallow water and river plumes a 1.5 km grid
+  does near a coast. That is a reading of 6 waters, not a tested cause.
+
+### What this supports, and the next step
+
+Supported: the reanalysis is the same figure family and has small steady offsets, but at more than half the beaches
+its day-to-day values differ from the forecast model's by more than 1 °C on more than 1 day in 10. "Warmer than 9 in 10
+days" would then often mix up the two models' grids with the sea's season.
+
+Next, owned by research sessions:
+
+1. **Wait for the forecast model's own archive (a stated reason: the data that would answer has not yet happened).**
+   From 2 August 2027 the days from August to December have three earlier years (2024 to 2026); January to July follow
+   in 2028. A same-weeks comparison against the forecast model's own past then needs no second model, under the river
+   tile's 3-year rule. Risk: forecast products often keep only a rolling few years, so the store may drop 2024 first.
+   The ARCO store held from 4 August 2024 on 20 December 2026; check it again on 1 September 2027.
+2. **A new, versioned candidate, if wanted sooner:** the reanalysis shifted by each water's day-of-year offset, judged
+   on held-out days. That is development on data already seen here (2024 to 2026), so it would need its own protocol,
+   and a pass would be exploratory until scored on days after 30 September 2026.
+3. Not tried, and not to be: changing this protocol's 1.0 °C or "half the waters" after seeing the result, or shipping
+   the 163 passing waters alone. The release rule asked for half, and the result is recorded as it came.
