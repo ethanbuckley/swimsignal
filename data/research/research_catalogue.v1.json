@@ -1725,6 +1725,20 @@
    "branch": "claude/project-thread-1we6wp",
    "branch_exists": true,
    "date": "2026-12-16"
+  },
+  "1049": {
+   "n": 1049,
+   "state": "merged",
+   "branch": "research/upstream-gauges-scope-20261219",
+   "branch_exists": true,
+   "date": "2026-12-19"
+  },
+  "1057": {
+   "n": 1057,
+   "state": "open",
+   "branch": "research/upstream-1-development-20261219",
+   "branch_exists": true,
+   "date": "2026-12-19"
   }
  },
  "entries": [
