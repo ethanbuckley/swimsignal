@@ -51,5 +51,5 @@ test('alerts sit under the answer, not in the action row, and the four groups ha
   const row = page.slice(page.indexOf('const actions'), page.indexOf('const alerts'));
   assert.doesNotMatch(row, /clear-line|data-do="alerts"/, 'the action row is the same at every level');
   assert.match(page, /<h2 class="pn-gh">/); assert.doesNotMatch(page, /pn-gh sr/);
-  for (const g of ['Why this level', 'The record here', 'Around here', 'Swimmers']) assert.match(page, new RegExp(`group\\('${g}'`), g);
+  for (const g of ['Why this level', 'History', 'Around here', 'Swimmers']) assert.match(page, new RegExp(`group\\('${g}'`), g);
 });

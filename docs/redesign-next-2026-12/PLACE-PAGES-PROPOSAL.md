@@ -73,13 +73,19 @@ What differs from the proposal:
   bold part of what to do, and "Today's official advice was not checked" where it applies. The rest (lead, the
   scale, the other reasons, when it clears, the note that official advice is separate) is under "More about this
   level".
-- **Actions** (**new**): Share (a sheet: picture, text, link, calendar), Log a swim (jumps to Your swims), Plan. Alerts
-  stay where they are drawn now, under the actions, because they only appear when the level is raised. This differs
-  from the proposal, which put Alerts in the row.
-- **Groups** (**new**): the folded rows are in four groups, named for screen readers only: why this level, the
-  record here, around here, swimmers.
+- **Actions** (**new**): Share (a sheet: picture, text, link, calendar), Log a swim (jumps to Your swims), Plan. The
+  row is the same at every level. Alerts stay where the current page has them, under the answer, and appear only when
+  the level is moderate or higher (Ethan, 20 December 2026). This differs from the proposal, which put Alerts in the
+  row.
+- **Groups** (**new**, headings decided by Ethan 20 December 2026): the folded rows are in four groups with short
+  visible headings and no other text: Why this level, History, Around here, Swimmers. Each row's own title under a
+  heading is one step smaller (18 px), so the group reads as the heading. "History" rather than "The record here",
+  because a row of that name sits under it.
 - **Wide screens** (**already decided** split): from 1,100 px the photo, advice, name, answer and actions on the
   left (440 px); conditions, chart, rain and the folded rows on the right.
 
-Screenshots in `place-preview/`: Ilkley and Waterhead from the live data of 20 December 01:26, and two states from an
-edited copy of 19 December's data (official notice at Waterhead, two days removed at Rydal), named `-edited`.
+Screenshots in `place-preview/`, each at 375 px and 1,440 px, current and next: Ilkley (high risk, official advice
+not checked today) and Waterhead from the live data of 20 December 01:26; River Avon, Barton Farm Country Park,
+Bradford on Avon (the longest name, very high risk) from the same data; and two states from an edited copy of
+19 December's data (official notice at Waterhead, two days removed at Rydal), named `-edited`. `ilkley-*-next-groups`
+shows the group headings.

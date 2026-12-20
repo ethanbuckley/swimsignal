@@ -442,6 +442,8 @@ html.nx.pn .pn-tile dd { margin: 4px 0 0; font-weight: 700; }
 html.nx.pn .pn-tile dd span { display: block; margin-top: 2px; font-size: var(--nx-small); font-weight: 400; color: #34444c; }
 html.nx.pn .pn-group { margin-top: 28px; }
 html.nx.pn .pn-gh { padding: 0 var(--gutter); }
+/* Under a group's heading, each part's own title is one step smaller, so the group reads as the heading. */
+html.nx.pn .pn-group button.sec-h { font-size: 18px; }
 
 html.nx.pn .pn-group > section.sec, html.nx.pn .pn-group > section { margin-top: 8px; }
 @media (min-width: 1100px) {
@@ -454,5 +456,7 @@ html.nx.pn .pn-group > section.sec, html.nx.pn .pn-group > section { margin-top:
   html.nx.pn .pn-place > .pn-right { min-width: 0; }
   html.nx.pn .pn-place > .pn-right > .pn-conds:first-child { margin-top: 0; }
   html.nx.pn .pn-place .pn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.nx.pn .pn-right .pn-gh { padding-inline: 20px; }   /* in line with the parts' own titles */
+  html.nx.pn .pn-left > .notice, html.nx.pn .pn-left > .pn-actions, html.nx.pn .pn-left > .clear-line, html.nx.pn .pn-left > .clear-msg { margin-inline: 0; }
   html.nx.pn .pn-place > .foot { grid-column: 1 / -1; }
 }
