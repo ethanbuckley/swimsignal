@@ -31,9 +31,9 @@ def review(i, spot="wharfe-burnsall", swam="2026-09-14", photos=0, again=True, *
 class Worker:
     """The review Worker's two public answers, and a count of what was asked."""
 
-    def __init__(self, reviews, down=False, bad_photo=None, visits=(), illness=None):
+    def __init__(self, reviews, down=False, bad_photo=None, visits=(), illness=None, kinds=None):
         self.reviews, self.down, self.bad_photo, self.visits, self.asked = reviews, down, bad_photo, list(visits), []
-        self.illness = illness
+        self.illness, self.kinds = illness, kinds
 
     def __call__(self, url):
         self.asked.append(url)
@@ -41,7 +41,8 @@ class Worker:
             raise httpx.ConnectError("no route to host")
         if url == URL + "published":
             return json.dumps({"generated_at": "2026-10-03T12:00:00Z", "reviews": self.reviews, "visits": self.visits,
-                               **({"illness": self.illness} if self.illness is not None else {})}).encode()
+                               **({"illness": self.illness} if self.illness is not None else {}),
+                               **({"visit_kinds": self.kinds} if self.kinds is not None else {})}).encode()
         name = url.removeprefix(URL + "photos/")
         return b"<html>not a photo</html>" if name == self.bad_photo else JPEG + name.encode()
 
@@ -287,3 +288,11 @@ def test_with_reports_never_on_there_is_no_trace_of_them(tmp_path):
     (tmp_path / "data" / "illness.json").write_text("{}")
     rv.write_reviews(tmp_path, "", cache=tmp_path / "cache")
     assert not (tmp_path / "data" / "illness.json").exists()
+
+
+def test_the_ticks_the_worker_takes_reach_the_page_so_wildlife_shows_only_once_deployed(tmp_path):
+    """docs/DESIGN.md, "Wildlife notes from swimmers": an older Worker lists no kinds, so the page offers no wildlife tick."""
+    rv.write_reviews(tmp_path, URL, get=Worker([]), cache=tmp_path / "cache")
+    assert "visit_kinds" not in json.loads((tmp_path / "reviews" / "index.json").read_text())
+    rv.write_reviews(tmp_path, URL, get=Worker([], kinds=["busy", "wildlife", "<b>", 3]), cache=tmp_path / "cache2")
+    assert json.loads((tmp_path / "reviews" / "index.json").read_text())["visit_kinds"] == ["busy", "wildlife"]

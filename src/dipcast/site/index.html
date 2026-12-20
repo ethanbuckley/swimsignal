@@ -1705,7 +1705,7 @@
 </svg>
 <a class="skip" href="#panel">Skip to forecasts</a>
 <header class="top" id="top">
-  <a class="brand" href="./"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
+  <a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0f5a61"/><g transform="translate(36 150.562) scale(0.6875)"><path fill="#ffffff" d="M84,150 C79,147 78,141 84,137 C150,92 240,12 310,12 C348,14 382,85 422,130 C462,174 522,192 590,195 C525,214 382,199 300,172 L330,150 C345,125 322,86 285,86 C232,86 158,118 84,150 Z"/><path fill="#ffffff" d="M8,283 C3,281 3,276 8,272 C82,212 182,180 290,195 C380,207 440,232 502,230 C562,228 602,214 632,200 C604,256 532,318 420,318 C330,318 262,276 182,266 C112,257 52,272 8,283 Z"/><circle fill="#fe782e" cx="494" cy="70" r="55"/></g></svg>SwimSignal</a>
   <!-- A phone shows none of these: Plan, Saved and Map are in the bar at the bottom, and the rest under its More. -->
   <nav aria-label="Site">
     <a href="plan/" class="hbtn" id="planbtn">Plan a swim</a>
@@ -3417,8 +3417,8 @@ const coverLine = (d, iso = null, carded = false) => { const w = coverWords(d, i
 // it before you swim"): two sentences, the link on the second. '' where a reviewed notice shows (eaTodayCover) or there is none.
 const eaAdviceLine = (d, stop = true) => { const reviewed = typeof eaTodayCover === 'function' ? eaTodayCover(d) : '';
   if (reviewed || !eaUnchecked(d)) return '';
-  const url = (d.classification || {}).url, fold = typeof eaTodayFold === 'function' && eaTodayFold(d), words = 'Check Environment Agency advice';
-  return `Today's official advice was not checked. ${fold ? `<a href="#ea-today">${words}</a>` : /^https:\/\//.test(url || '') ? `<a href="${esc(url)}">${words}</a>` : words}${stop ? '.' : ''}`; };
+  const url = (d.classification || {}).url, fold = typeof eaTodayFold === 'function' && eaTodayFold(d), words = "Check the Environment Agency's advice";
+  return `SwimSignal cannot see today's official advice here. ${fold ? `<a href="#ea-today">${words}</a>` : /^https:\/\//.test(url || '') ? `<a href="${esc(url)}">${words}</a>` : words}${stop ? '.' : ''}`; };
 
 // "Lowest pollution risk this week": the day with the most low spots (levels.js, bestDay), a tap
 // away, as a phrase, on the Saved page, with how many of your spots are low. While the five days
@@ -3520,7 +3520,7 @@ async function shareImage(d) {
   if (why) { g.fillStyle = v('--muted'); g.font = `600 36px ${F}`; y = wrapText(g, cap(why), 60, y + 6, W - 120, 46); }
   if (live && !lead && !head.startsWith(live)) { g.fillStyle = v('--ink'); g.font = `500 32px ${F}`; y = wrapText(g, live + '.', 60, y + 6, W - 120, 42); }
   if (later) { g.fillStyle = v('--ink'); g.font = `600 36px ${F}`; y = wrapText(g, later, 60, y + 6, W - 120, 46); }
-  const notes = [walesWords(d, true), trialWords(d, true), eaUnchecked(d) ? "Today's EA advice not checked: see the EA's page" : ''].filter(Boolean);
+  const notes = [walesWords(d, true), trialWords(d, true), eaUnchecked(d) ? "Today's EA advice not shown: see the EA's page" : ''].filter(Boolean);
   if (notes.length) { g.fillStyle = v('--ink'); g.font = `500 30px ${F}`; y = wrapText(g, notes.join('. ') + '.', 60, y + 10, W - 120, 40); }
   // Under each day, the E. coli estimate only while all five days are in its tested season (May to
   // September), else the rain, as at a spot without the estimate: a picture in a chat is read as the

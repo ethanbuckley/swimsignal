@@ -1,0 +1,20 @@
+# River Ribble, Brungerley Park, Clitheroe. A historical photo only, 20 December 2026: nothing about parking, paths, getting in or
+# who can swim has been checked yet. Add facts as guides/README.md says.
+checked = 2026-12-20
+how = "desk"
+
+# Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): its subject is 68 m from the spot's pin, its camera 130 m; checked against its title, its words, its grid reference and the picture.
+[[photo]]
+file = "geograph-6010881.jpg"
+width = 960
+height = 541
+topic = "overview"
+caption = "Brungerley Bridge and the River Ribble, Clitheroe, in August 2018."
+credit = "Colin Park"
+taken = 2018-08-31
+status = "historical"
+title = "Brungerley Bridge & the R Ribble, Clitheroe"
+source = "https://www.geograph.org.uk/photo/6010881"
+source_name = "Geograph"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Reduced to 960 x 541 and re-encoded as a JPEG, with all metadata removed."

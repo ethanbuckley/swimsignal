@@ -12,6 +12,7 @@ const ctx = vm.createContext({ console, Intl, Date });
 ctx.window = ctx;
 ctx.PV = { dayNm: d => (d === '2026-12-20' ? 'tomorrow' : 'Monday'), gaugeCondition: s => (s.river_state.stale ? { k: 'River level', v: 'No current reading' } : { k: 'River level', v: 'Usual level, rising', note: '' }) };
 ctx.levelAhead = (rs, day, name) => `Forecast for ${name}: usual for this gauge`;   // outing.js's, wording a
+ctx.aheadCurrent = require('../src/dipcast/site/outing.js').aheadCurrent;   // outing.js's: which rows are still current
 vm.runInContext(fs.readFileSync(join(__dirname, '../src/dipcast/site/preview/river.js'), 'utf8'), ctx);
 const RC = ctx.RiverChart;
 
@@ -190,4 +191,64 @@ test('the forecast row and these lines are never on the same tab', () => {
     }
     assert.equal(lines, 1);   // the lines are on today's tab, and only there
   } finally { delete globalThis.levelAhead; }
+});
+
+test('an expired day or a superseded issue is not drawn or listed', () => {
+  // 19 Dec's issue, read the next morning: Sunday has started, so only Monday is left; a day later, nothing.
+  const two = { ...rs, ahead: [rs.ahead[0], { day: '2026-12-21', lead: 2, band: 'normal', level_m: 0.51, issued_at: '2026-12-19T07:20:00Z' }] };
+  const names = t => RC.rcAhead(two, Date.parse(t)).map(a => a.day).join(',');
+  assert.equal(names('2026-12-19T14:00:00Z'), '2026-12-20,2026-12-21');
+  assert.equal(names('2026-12-20T09:00:00Z'), '2026-12-21');
+  assert.equal(names('2026-12-20T13:30:00Z'), '');
+  const lines = RC.aheadLines({ ...spot, river_state: two }, Date.parse('2026-12-20T09:00:00Z'));
+  assert.doesNotMatch(lines, /tomorrow/);
+  assert.match(lines, /Forecast for Monday/);
+  assert.equal(RC.rcApart({ ...two, level_m: 2 }, Date.parse('2026-12-20T09:00:00Z'), Date.parse('2026-12-20T09:00:00Z')), null);   // no day 1 left to compare
+  assert.equal(RC.aheadLines({ ...spot, river_state: two }, Date.parse('2026-12-20T13:30:00Z')), '');
+});
+
+// "Since the highest reading" (docs/DESIGN.md, "Since the peak"): measured facts in words, never a forecast, never "safe".
+const facts = (o) => ({ rule: 'recovery-observed-v1', from: '2026-12-13T12:15:00Z', to: '2026-12-20T11:30:00Z', slots: 672, missing: 0,
+  peak_mm: 1950, peak_at: '2026-12-15T03:15:00Z', peak_at_start: false, now_mm: 520, below_peak_mm: 1430,
+  range: { low_m: 0.09, high_m: 1.8 }, ever_above: true, ...o });
+test('since the peak: back inside, with its time and how long after the peak', () => {
+  const w = RC.rcSinceWords(facts({ above_from: '2026-12-14T22:00:00Z', above_from_start: false, above_now: false,
+    back_at: '2026-12-16T18:30:00Z', back_gap: false, last_above_at: '2026-12-16T18:15:00Z', hours_after_peak: 39.3 }));
+  assert.equal(w.k, 'back');
+  assert.match(w.said, /highest reading in the last 7 days was 1\.95 m, at Tue 15 Dec, 03:15/);
+  assert.match(w.said, /came back inside it \(top 1\.80 m\) at Wed 16 Dec, 18:30, 39 hours after/);
+  assert.doesNotMatch(w.said, /safe|clean|forecast/i);
+  assert.doesNotMatch(RC.rcSince({ recovery: facts({ ever_above: false }) }), /\b(safe|clean)\b/i);
+});
+test('since the peak: still above says no time is forecast', () => {
+  const w = RC.rcSinceWords(facts({ above_from: '2026-12-20T10:15:00Z', above_now: true, over_top_mm: 30, now_mm: 1830, below_peak_mm: 120 }));
+  assert.equal(w.k, 'above');
+  assert.match(w.said, /still 0\.03 m above its top/);
+  assert.match(w.said, /When it will be back inside is not forecast here/);
+});
+test('since the peak: a return across missing readings is a span', () => {
+  const w = RC.rcSinceWords(facts({ above_from: '2026-12-14T22:00:00Z', above_now: false, back_at: '2026-12-16T19:00:00Z',
+    back_gap: true, last_above_at: '2026-12-16T17:00:00Z', hours_after_peak: 39.8, missing: 7 }));
+  assert.match(w.said, /between Wed 16 Dec, 17:00 and Wed 16 Dec, 19:00 \(readings are missing/);
+  assert.match(w.said, /7 of 672 readings are missing/);
+});
+test('since the peak: nothing without facts or a usual range; the water-quality line always comes with it', () => {
+  assert.equal(RC.rcSince({}), '');
+  assert.equal(RC.rcSince({ recovery: facts({ range: null, ever_above: null }) }), '');
+  const h = RC.rcSince({ recovery: facts({ ever_above: false }) });
+  assert.match(h, /No reading was above the usual range/);
+  assert.match(h, /not a measure of water quality/);
+  assert.match(RC.slot({ ...spot, river_state: { ...rs, recovery: facts({ ever_above: false }) } }, true, NOW), /Since the highest reading/);
+});
+test('since the peak: a lake is called a lake', () => {
+  const h = RC.rcSince({ recovery: facts({ above_from: '2026-12-20T10:15:00Z', above_now: true, over_top_mm: 30 }) }, true);
+  assert.match(h, /The lake has been above/);
+  assert.match(h, /The lake level is not a measure of water quality/);
+  assert.doesNotMatch(h, /river/i);
+});
+test('since the peak: a reading just over the top is told apart from it, and a short spell is under an hour', () => {
+  const w = RC.rcSinceWords(facts({ peak_mm: 209, now_mm: 140, below_peak_mm: 69, range: { low_m: 0.05, high_m: 0.207 },
+    above_from: '2026-12-19T14:00:00Z', above_now: false, back_at: '2026-12-19T14:15:00Z', back_gap: false, hours_after_peak: 0.2 }));
+  assert.match(w.said, /\(top 0\.207 m\)/);
+  assert.match(w.said, /less than an hour after the highest reading/);
 });

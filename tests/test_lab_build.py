@@ -108,7 +108,7 @@ def test_covers_are_not_controls(site):
     assert s.count("LAB.drawMap(") == 7 and s.count("inert: true") == 7
     assert s.count('<div class="cover" aria-hidden="true">') == 11 and ".ex .cover * { pointer-events: none; }" in s
     covers = site / "lab" / "assets" / "covers"
-    assert sorted(f.name for f in covers.iterdir()) == ["algae-weather.jpg", "beach-rain.jpg", "forecasts.jpg", "lake-from-space.jpg", "lakes.jpg", "overflow-ledger.jpg", "pollution.jpg", "rivers.jpg", "sampling.jpg", "workspace.jpg"]
+    assert sorted(f.name for f in covers.iterdir()) == ["algae-weather.jpg", "beach-rain.jpg", "forecasts.jpg", "lake-from-space.jpg", "lakes.jpg", "overflow-ledger.jpg", "pollution.jpg", "rivers.jpg", "sampling.jpg", "storm.jpg", "workspace.jpg"]
 
 
 def test_lab_links_name_only_what_an_exhibit_holds(tmp_path):
@@ -316,7 +316,7 @@ def test_an_exhibits_opening_holds_back_what_would_move_until_its_answer_is_writ
     for p in pages:
         s = p.read_text()
         assert 'id="front-answer"' in s, p
-        assert "lab.css?v=15" in s and "lab.js?v=9" in s, p   # a cached old lab.js beside the new lab.css would hide for 4 s
+        assert "lab.css?v=16" in s and "lab.js?v=9" in s, p   # a cached old lab.js beside the new lab.css would hide for 4 s
 
 
 def test_exhibit_3_says_why_its_sample_count_is_not_the_models(site):

@@ -8,7 +8,7 @@
 <title>The lake from space · SwimSignal Research Lab</title>
 <meta name="description" content="Sentinel-2 satellite pictures of English lakes beside lab chlorophyll samples, with cloudy days left blank. An index of how green the water looked, not a toxin measurement.">
 <link rel="stylesheet" href="../../../src/dipcast/pages/page.css">
-<link rel="stylesheet" href="../lab.css?v=15">
+<link rel="stylesheet" href="../lab.css?v=16">
 </head>
 <body class="lab">
 <!-- A stand-in for a repository preview: the site build puts the site's own header here (build_site.site_header). -->
@@ -90,8 +90,17 @@
     </ul>
   </div></section>
 
+  <section class="sec" id="s-sky"><div class="wrap">
+    <div class="sec-head"><span class="no">6</span><h2>Which satellites could see the lake</h2><span class="aside">December 2025 to November 2026 · four Lake District outlines</span></div>
+    <p class="note">Each strip is one year, one mark per day the satellite took a picture (the date it was taken, not the day it reached the catalogue; waits are in the table below). For Sentinel-2 and Landsat, a picture counts as clear when the satellite's own quality flags marked at least 9 in 10 of the squares over the lake free of cloud, shadow, snow and missing data (for Landsat: clear water, leaving out a 30 m strip along the shore, and not heavy haze). Up to 1 in 10 can still be cloud, and the flags miss some thin haze. A short pale mark means a picture covered the lake but was not checked, because almost all of it was cloud. A short dark mark means a picture covered only part of the lake. Hatched means no picture of the lake was in the catalogue that day. Radar has its own row and none of its pictures were opened: it sees through cloud but measures how rough the surface is, not its colour. A clear picture says only that the water could be seen. It is not a reading of algae and says nothing about whether it is safe to swim. A day without one is unknown, never clean.</p>
+    <div class="chart-note"><span><svg width="12" height="10" aria-hidden="true"><rect width="12" height="10" class="o-use"/></svg> clear by the rule</span><span><svg width="12" height="10" aria-hidden="true"><rect width="12" height="10" class="o-fail"/></svg> checked, not clear</span><span><svg width="12" height="10" aria-hidden="true"><rect y="5" width="12" height="5" class="o-unread"/></svg> covered, not checked</span><span><svg width="12" height="10" aria-hidden="true"><rect y="5" width="12" height="5" class="o-part"/></svg> part of the lake</span><span><svg width="12" height="10" aria-hidden="true"><rect width="12" height="10" fill="var(--paper-2)" stroke="var(--gap)"/></svg> no picture in the catalogue</span></div>
+    <div id="obs-strips"></div>
+    <details class="table"><summary>The satellites compared</summary><div class="o-wide" id="obs-table"></div>
+      <p class="note">Waits at the source, and for the Sentinel-2 and Landsat copies, are medians from the pass to the catalogue, 16 September to 15 December 2026. Other free copies show only the age of their newest item at one search. The USGS figure is the processing date in the scene name. The faster Copernicus and USGS copies need an account, so they are not used. Method and numbers: <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/SAT-OBSERVATORY-2026-12.md">the observatory record</a>.</p></details>
+  </div></section>
+
   <section class="sec" id="s-next"><div class="wrap">
-    <div class="sec-head"><span class="no">6</span><h2>Questions worth asking next</h2><span class="aside">proposed, not started</span></div>
+    <div class="sec-head"><span class="no">7</span><h2>Questions worth asking next</h2><span class="aside">proposed, not started</span></div>
     <ol class="qs" id="qs"></ol>
   </div></section>
   <section class="sec"><div class="wrap">
@@ -111,12 +120,15 @@
      <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/LAKE-IMAGERY-CONTRACT-v1.md">the imagery contract</a>.
      Data: <a href="../../../data/research/lake_observations.v1.json">lake_observations.v1.json</a>,
      <a href="../../../data/research/lake_imagery.v1.json">lake_imagery.v1.json</a>,
-     <a href="exploration.json">exploration.json</a>.</p>
+     <a href="exploration.json">exploration.json</a>,
+     <a href="../../../data/research/sat_observatory_days.v1.json">sat_observatory_days.v1.json</a>,
+     <a href="../../../data/research/sat_observatory.v1.json">sat_observatory.v1.json</a>.</p>
   <p>Exploratory work on data already read. It changes nothing in the forecast. Each spot's own page gives the forecast and official advice.</p>
   <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
 </div></footer>
 
 <script src="../lab.js?v=9"></script>
-<script src="exhibit.js?v=12"></script>
+<script src="exhibit.js?v=13"></script>
+<script src="observatory.js?v=5"></script>
 </body>
 </html>

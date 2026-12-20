@@ -1,0 +1,915 @@
+{
+ "schema": "sat-observatory/1",
+ "record": "docs/SAT-OBSERVATORY-2026-12.md",
+ "status": "research observations; not a forecast; no chlorophyll, toxin, E. coli or swimming claim",
+ "period": [
+  "2025-12-01",
+  "2026-11-30"
+ ],
+ "delay_window": [
+  "2026-09-16",
+  "2026-12-15"
+ ],
+ "requests": 4916,
+ "bytes": 253791879,
+ "licences": {
+  "sentinel-2": "Copernicus Sentinel data, free, full and open (commercial use allowed); credit 'Contains modified Copernicus Sentinel data [year]'",
+  "sentinel-1": "As Sentinel-2; Planetary Computer's RTC product is CC-BY-4.0 (credit Microsoft/Catalyst, from ESA GRD)",
+  "sentinel-3": "As Sentinel-2 (Copernicus free, full and open)",
+  "landsat": "US public domain; USGS asks for credit 'Landsat Collection 2 Level-2 image courtesy of the U.S. Geological Survey'",
+  "modis": "NASA LP DAAC: no restriction on use, commercial included; cite the MOD11A1/MYD11A1 v6.1 DOIs"
+ },
+ "geometry": {
+  "method": "How many whole-water pixels each sensor can put inside a lake outline (SAT-OBSERVATORY, docs/SAT-OBSERVATORY-2026-12.md).",
+  "sensors_m": {
+   "S2 MSI 20 m (scene classes, red edge)": 20,
+   "Landsat OLI 30 m (colour)": 30,
+   "Landsat TIRS 100 m (temperature)": 100,
+   "S3 OLCI 300 m (colour)": 300,
+   "VIIRS I5 375 m (temperature)": 375,
+   "MODIS / S3 SLSTR 1 km (temperature)": 1000
+  },
+  "lakes": [
+   {
+    "wb_id": "GB31247007",
+    "lake": "Windermere (N Basin)",
+    "area_km2": 8.666,
+    "widest_inscribed_m": 1376,
+    "S2 MSI 20 m (scene classes, red edge) | pure": 20892.9,
+    "S2 MSI 20 m (scene classes, red edge) | pure+margin": 19362.5,
+    "Landsat OLI 30 m (colour) | pure": 9116.1,
+    "Landsat OLI 30 m (colour) | pure+margin": 8105.0,
+    "Landsat TIRS 100 m (temperature) | pure": 714.5,
+    "Landsat TIRS 100 m (temperature) | pure+margin": 448.6,
+    "S3 OLCI 300 m (colour) | pure": 49.9,
+    "S3 OLCI 300 m (colour) | pure+margin": 3.6,
+    "VIIRS I5 375 m (temperature) | pure": 26.2,
+    "VIIRS I5 375 m (temperature) | pure+margin": 0.4,
+    "MODIS / S3 SLSTR 1 km (temperature) | pure": 0.3,
+    "MODIS / S3 SLSTR 1 km (temperature) | pure+margin": 0.0
+   },
+   {
+    "wb_id": "GB31247008",
+    "lake": "Windermere (S Basin)",
+    "area_km2": 6.078,
+    "widest_inscribed_m": 820,
+    "S2 MSI 20 m (scene classes, red edge) | pure": 14415.6,
+    "S2 MSI 20 m (scene classes, red edge) | pure+margin": 13054.8,
+    "Landsat OLI 30 m (colour) | pure": 6247.4,
+    "Landsat OLI 30 m (colour) | pure+margin": 5395.4,
+    "Landsat TIRS 100 m (temperature) | pure": 474.4,
+    "Landsat TIRS 100 m (temperature) | pure+margin": 242.8,
+    "S3 OLCI 300 m (colour) | pure": 27.0,
+    "S3 OLCI 300 m (colour) | pure+margin": 0.0,
+    "VIIRS I5 375 m (temperature) | pure": 11.8,
+    "VIIRS I5 375 m (temperature) | pure+margin": 0.0,
+    "MODIS / S3 SLSTR 1 km (temperature) | pure": 0.0,
+    "MODIS / S3 SLSTR 1 km (temperature) | pure+margin": 0.0
+   },
+   {
+    "wb_id": "GB31228965",
+    "lake": "Derwent Water",
+    "area_km2": 5.272,
+    "widest_inscribed_m": 1347,
+    "S2 MSI 20 m (scene classes, red edge) | pure": 12708.6,
+    "S2 MSI 20 m (scene classes, red edge) | pure+margin": 11793.2,
+    "Landsat OLI 30 m (colour) | pure": 5544.2,
+    "Landsat OLI 30 m (colour) | pure+margin": 4942.4,
+    "Landsat TIRS 100 m (temperature) | pure": 436.8,
+    "Landsat TIRS 100 m (temperature) | pure+margin": 278.4,
+    "S3 OLCI 300 m (colour) | pure": 31.2,
+    "S3 OLCI 300 m (colour) | pure+margin": 3.7,
+    "VIIRS I5 375 m (temperature) | pure": 16.1,
+    "VIIRS I5 375 m (temperature) | pure+margin": 0.6,
+    "MODIS / S3 SLSTR 1 km (temperature) | pure": 0.2,
+    "MODIS / S3 SLSTR 1 km (temperature) | pure+margin": 0.0
+   },
+   {
+    "wb_id": "GB31229321",
+    "lake": "Coniston Water",
+    "area_km2": 4.753,
+    "widest_inscribed_m": 704,
+    "S2 MSI 20 m (scene classes, red edge) | pure": 11334.0,
+    "S2 MSI 20 m (scene classes, red edge) | pure+margin": 10260.6,
+    "Landsat OLI 30 m (colour) | pure": 4916.5,
+    "Landsat OLI 30 m (colour) | pure+margin": 4204.9,
+    "Landsat TIRS 100 m (temperature) | pure": 367.7,
+    "Landsat TIRS 100 m (temperature) | pure+margin": 186.2,
+    "S3 OLCI 300 m (colour) | pure": 20.8,
+    "S3 OLCI 300 m (colour) | pure+margin": 0.0,
+    "VIIRS I5 375 m (temperature) | pure": 9.3,
+    "VIIRS I5 375 m (temperature) | pure+margin": 0.0,
+    "MODIS / S3 SLSTR 1 km (temperature) | pure": 0.0,
+    "MODIS / S3 SLSTR 1 km (temperature) | pure+margin": 0.0
+   }
+  ]
+ },
+ "track_a": {
+  "catalogue": {
+   "cdse_olci": {
+    "items": 86,
+    "delay_recent": {
+     "n": 86,
+     "median_h": 2.0,
+     "p10_h": 1.9,
+     "p90_h": 2.3,
+     "min_h": 1.9,
+     "max_h": 53.1
+    }
+   },
+   "cdse_olci_ntc": {
+    "items": 53,
+    "delay_recent": {
+     "n": 53,
+     "median_h": 30.0,
+     "p10_h": 29.0,
+     "p90_h": 30.9,
+     "min_h": 28.3,
+     "max_h": 31.8
+    },
+    "days_seen": {
+     "Coniston Water": 15,
+     "Derwent Water": 15,
+     "Windermere (north basin)": 15,
+     "Windermere (south basin)": 15
+    }
+   },
+   "cdse_s1_grd": {
+    "items": 20,
+    "delay_recent": {
+     "n": 20,
+     "median_h": -0.1,
+     "p10_h": -0.3,
+     "p90_h": 0.1,
+     "min_h": -0.5,
+     "max_h": 0.2
+    },
+    "days_seen": {
+     "Coniston Water": 11,
+     "Derwent Water": 11,
+     "Windermere (north basin)": 11,
+     "Windermere (south basin)": 11
+    }
+   },
+   "cdse_slstr_nrt": {
+    "items": 111,
+    "delay_recent": {
+     "n": 111,
+     "median_h": 2.5,
+     "p10_h": 0.9,
+     "p90_h": 2.7,
+     "min_h": 0.9,
+     "max_h": 4.1
+    },
+    "days_seen": {
+     "Coniston Water": 13,
+     "Derwent Water": 13,
+     "Windermere (north basin)": 13,
+     "Windermere (south basin)": 13
+    }
+   },
+   "cdse_slstr_ntc": {
+    "items": 119,
+    "delay_recent": {
+     "n": 119,
+     "median_h": 37.4,
+     "p10_h": 32.7,
+     "p90_h": 39.1,
+     "min_h": 31.4,
+     "max_h": 102.4
+    },
+    "days_seen": {
+     "Coniston Water": 15,
+     "Derwent Water": 15,
+     "Windermere (north basin)": 15,
+     "Windermere (south basin)": 15
+    }
+   },
+   "landsat": {
+    "items": 107,
+    "delay_recent": {
+     "n": 24,
+     "median_h": 362.9,
+     "p10_h": 94.7,
+     "p90_h": 593.9,
+     "min_h": 52.0,
+     "max_h": 775.9
+    },
+    "days_seen": {
+     "Coniston Water": 77,
+     "Derwent Water": 77,
+     "Windermere (north basin)": 45,
+     "Windermere (south basin)": 40
+    }
+   },
+   "modis": {
+    "items": 740,
+    "delay_recent": {
+     "n": 0
+    },
+    "days_seen": {
+     "Coniston Water": 364,
+     "Derwent Water": 364,
+     "Windermere (north basin)": 364,
+     "Windermere (south basin)": 364
+    }
+   },
+   "olci": {
+    "items": 222,
+    "delay_recent": {
+     "n": 0
+    },
+    "days_seen": {
+     "Coniston Water": 122,
+     "Derwent Water": 123,
+     "Windermere (north basin)": 122,
+     "Windermere (south basin)": 122
+    }
+   },
+   "s1": {
+    "items": 326,
+    "delay_recent": {
+     "n": 0
+    },
+    "days_seen": {
+     "Coniston Water": 196,
+     "Derwent Water": 237,
+     "Windermere (north basin)": 206,
+     "Windermere (south basin)": 210
+    }
+   },
+   "s2": {
+    "items": 437,
+    "delay_recent": {
+     "n": 107,
+     "median_h": 4.7,
+     "p10_h": 2.8,
+     "p90_h": 8.0,
+     "min_h": 2.5,
+     "max_h": 14.8
+    },
+    "days_seen": {
+     "Coniston Water": 174,
+     "Derwent Water": 174,
+     "Windermere (north basin)": 174,
+     "Windermere (south basin)": 174
+    }
+   },
+   "slstr": {
+    "items": 1190,
+    "delay_recent": {
+     "n": 0
+    },
+    "days_seen": {
+     "Coniston Water": 323,
+     "Derwent Water": 325,
+     "Windermere (north basin)": 325,
+     "Windermere (south basin)": 324
+    }
+   },
+   "usgs_landsat_st": {
+    "items": 25,
+    "delay_recent": {
+     "n": 0
+    }
+   }
+  },
+  "delay_at_source_published_h": {
+   "cdse_olci": {
+    "n": 86,
+    "median_h": 2.1,
+    "p10_h": 2.0,
+    "p90_h": 6.2,
+    "min_h": 1.9,
+    "max_h": 76.1
+   },
+   "cdse_olci_ntc": {
+    "n": 53,
+    "median_h": 30.1,
+    "p10_h": 29.1,
+    "p90_h": 50.2,
+    "min_h": 28.3,
+    "max_h": 122.1
+   },
+   "cdse_slstr_nrt": {
+    "n": 111,
+    "median_h": 2.5,
+    "p10_h": 1.0,
+    "p90_h": 2.7,
+    "min_h": 0.9,
+    "max_h": 4.1
+   },
+   "cdse_slstr_ntc": {
+    "n": 119,
+    "median_h": 37.5,
+    "p10_h": 32.7,
+    "p90_h": 39.1,
+    "min_h": 31.4,
+    "max_h": 102.4
+   },
+   "cdse_s1_grd": {
+    "n": 20,
+    "median_h": 1.0,
+    "p10_h": 0.8,
+    "p90_h": 1.3,
+    "min_h": 0.7,
+    "max_h": 1.3
+   }
+  },
+  "landsat_usgs_vs_pc_days": {
+   "scenes": 25,
+   "usgs_processing_median_days": 6,
+   "pc_catalogue_median_days": 15.1,
+   "usgs_download": "needs a USGS login (HTTP 302 to ers.cr.usgs.gov) or a requester-pays bucket: not free and anonymous"
+  },
+  "freshness_at_search": {
+   "s2": {
+    "items": 14,
+    "newest": "2026-12-19T11:36:06.745000Z",
+    "age_h_at_search": 26.7
+   },
+   "landsat": {
+    "items": 0,
+    "newest": null,
+    "age_h_at_search": null
+   },
+   "s1": {
+    "items": 8,
+    "newest": "2026-12-19T06:22:00.353898Z",
+    "age_h_at_search": 31.9
+   },
+   "olci": {
+    "items": 15,
+    "newest": "2026-12-18T11:19:58.303739Z",
+    "age_h_at_search": 50.9
+   },
+   "slstr": {
+    "items": 37,
+    "newest": "2026-12-18T22:09:27.307837Z",
+    "age_h_at_search": 40.1
+   },
+   "modis": {
+    "items": 8,
+    "newest": "2026-12-17T00:00:00.000000Z",
+    "age_h_at_search": 86.3
+   },
+   "cdse_olci": {
+    "items": 18,
+    "newest": "2026-12-20T10:26:54.722209Z",
+    "age_h_at_search": 3.8
+   },
+   "cdse_slstr_nrt": {
+    "items": 43,
+    "newest": "2026-12-20T11:27:40.219099Z",
+    "age_h_at_search": 2.8
+   },
+   "cdse_s1_grd": {
+    "items": 8,
+    "newest": "2026-12-19T06:21:47.854814Z",
+    "age_h_at_search": 31.9
+   },
+   "usgs_landsat_st": {
+    "items": 0,
+    "newest": null,
+    "age_h_at_search": null
+   },
+   "searched_at": "2026-12-20T14:15:44+00:00"
+  },
+  "lakes": {
+   "Coniston Water": {
+    "s2_days_read": 127,
+    "s2_days_usable": 23,
+    "landsat_days_read": 76,
+    "landsat_days_qa_clear": 6,
+    "landsat_days_colour_usable": 6,
+    "landsat_colour_days_added": [
+     "2026-03-03",
+     "2026-09-28"
+    ],
+    "landsat_qa_clear_days_added": [
+     "2026-03-03",
+     "2026-09-28"
+    ],
+    "landsat_qa_clear_aerosol": [
+     {
+      "date": "2026-03-03",
+      "not_high": 1.0,
+      "valid": 0.0002,
+      "interp": 0.8901
+     },
+     {
+      "date": "2026-04-29",
+      "not_high": 0.9998,
+      "valid": 0.0088,
+      "interp": 0.8878
+     },
+     {
+      "date": "2026-05-30",
+      "not_high": 1.0,
+      "valid": 0.017,
+      "interp": 0.8903
+     },
+     {
+      "date": "2026-07-09",
+      "not_high": 0.9993,
+      "valid": 0.0096,
+      "interp": 0.8908
+     },
+     {
+      "date": "2026-07-10",
+      "not_high": 0.9993,
+      "valid": 0.0264,
+      "interp": 0.8902
+     },
+     {
+      "date": "2026-09-28",
+      "not_high": 0.9791,
+      "valid": 0.0844,
+      "interp": 0.8901
+     }
+    ],
+    "s2_usable_by_month": {
+     "2025-12": 1,
+     "2026-01": 2,
+     "2026-02": 0,
+     "2026-03": 0,
+     "2026-04": 4,
+     "2026-05": 2,
+     "2026-06": 1,
+     "2026-07": 5,
+     "2026-08": 1,
+     "2026-09": 1,
+     "2026-10": 2,
+     "2026-11": 4
+    },
+    "longest_gap_days_s2": 69,
+    "longest_gap_days_s2_or_landsat": 42
+   },
+   "Derwent Water": {
+    "s2_days_read": 127,
+    "s2_days_usable": 27,
+    "landsat_days_read": 76,
+    "landsat_days_qa_clear": 5,
+    "landsat_days_colour_usable": 3,
+    "landsat_colour_days_added": [],
+    "landsat_qa_clear_days_added": [
+     "2026-03-28"
+    ],
+    "landsat_qa_clear_aerosol": [
+     {
+      "date": "2026-03-03",
+      "not_high": 1.0,
+      "valid": 0.0008,
+      "interp": 0.8887
+     },
+     {
+      "date": "2026-03-04",
+      "not_high": 0.0892,
+      "valid": 0.0301,
+      "interp": 0.8904
+     },
+     {
+      "date": "2026-03-28",
+      "not_high": 0.0,
+      "valid": 0.0193,
+      "interp": 0.8896
+     },
+     {
+      "date": "2026-04-29",
+      "not_high": 1.0,
+      "valid": 0.0149,
+      "interp": 0.8893
+     },
+     {
+      "date": "2026-07-09",
+      "not_high": 1.0,
+      "valid": 0.0067,
+      "interp": 0.8889
+     }
+    ],
+    "s2_usable_by_month": {
+     "2025-12": 2,
+     "2026-01": 2,
+     "2026-02": 1,
+     "2026-03": 2,
+     "2026-04": 2,
+     "2026-05": 3,
+     "2026-06": 1,
+     "2026-07": 6,
+     "2026-08": 3,
+     "2026-09": 1,
+     "2026-10": 1,
+     "2026-11": 3
+    },
+    "longest_gap_days_s2": 46,
+    "longest_gap_days_s2_or_landsat": 46
+   },
+   "Windermere (north basin)": {
+    "s2_days_read": 143,
+    "s2_days_usable": 23,
+    "landsat_days_read": 45,
+    "landsat_days_qa_clear": 3,
+    "landsat_days_colour_usable": 3,
+    "landsat_colour_days_added": [
+     "2026-06-08"
+    ],
+    "landsat_qa_clear_days_added": [
+     "2026-06-08"
+    ],
+    "landsat_qa_clear_aerosol": [
+     {
+      "date": "2026-04-29",
+      "not_high": 0.9993,
+      "valid": 0.0088,
+      "interp": 0.8889
+     },
+     {
+      "date": "2026-06-08",
+      "not_high": 0.7454,
+      "valid": 0.0313,
+      "interp": 0.8896
+     },
+     {
+      "date": "2026-07-09",
+      "not_high": 0.9993,
+      "valid": 0.0068,
+      "interp": 0.8882
+     }
+    ],
+    "s2_usable_by_month": {
+     "2025-12": 1,
+     "2026-01": 2,
+     "2026-02": 0,
+     "2026-03": 2,
+     "2026-04": 2,
+     "2026-05": 2,
+     "2026-06": 1,
+     "2026-07": 6,
+     "2026-08": 1,
+     "2026-09": 1,
+     "2026-10": 2,
+     "2026-11": 3
+    },
+    "longest_gap_days_s2": 42,
+    "longest_gap_days_s2_or_landsat": 42
+   },
+   "Windermere (south basin)": {
+    "s2_days_read": 143,
+    "s2_days_usable": 23,
+    "landsat_days_read": 40,
+    "landsat_days_qa_clear": 4,
+    "landsat_days_colour_usable": 3,
+    "landsat_colour_days_added": [],
+    "landsat_qa_clear_days_added": [
+     "2026-03-04"
+    ],
+    "landsat_qa_clear_aerosol": [
+     {
+      "date": "2026-03-04",
+      "not_high": 0.0165,
+      "valid": 0.0595,
+      "interp": 0.8895
+     },
+     {
+      "date": "2026-04-29",
+      "not_high": 1.0,
+      "valid": 0.0119,
+      "interp": 0.8881
+     },
+     {
+      "date": "2026-04-30",
+      "not_high": 0.9997,
+      "valid": 0.0022,
+      "interp": 0.8887
+     },
+     {
+      "date": "2026-07-10",
+      "not_high": 0.9995,
+      "valid": 0.0276,
+      "interp": 0.8894
+     }
+    ],
+    "s2_usable_by_month": {
+     "2025-12": 1,
+     "2026-01": 2,
+     "2026-02": 0,
+     "2026-03": 2,
+     "2026-04": 2,
+     "2026-05": 2,
+     "2026-06": 1,
+     "2026-07": 7,
+     "2026-08": 1,
+     "2026-09": 1,
+     "2026-10": 1,
+     "2026-11": 3
+    },
+    "longest_gap_days_s2": 47,
+    "longest_gap_days_s2_or_landsat": 47
+   }
+  },
+  "read_errors": {
+   "s2": 0,
+   "landsat": 0
+  }
+ },
+ "track_c": {
+  "geometry_gate": "at least 4 pure + margin pixels at the source's nominal size",
+  "freshness_gate": "median delay under 3 days from a free, anonymous copy",
+  "modis_windermere_north_diagnostic": {
+   "lake": "Windermere (north basin)",
+   "wb_id": "GB31247007",
+   "lake_days": 169,
+   "cell_water_share": 0.88,
+   "terra_good_or_other": {
+    "days_with_value": 45,
+    "modis": {
+     "n": 45,
+     "bias": -0.83,
+     "rmse": 3.19,
+     "mae": 2.55,
+     "within_1": 0.244,
+     "within_2": 0.489,
+     "abs_p90": 4.85
+    },
+    "live_same_days": {
+     "n": 45,
+     "bias": -0.77,
+     "rmse": 2.05,
+     "mae": 1.67,
+     "within_1": 0.356,
+     "within_2": 0.733,
+     "abs_p90": 2.98
+    },
+    "persistence_same_days": {
+     "n": 42,
+     "bias": -0.25,
+     "rmse": 2.38,
+     "mae": 1.8,
+     "within_1": 0.357,
+     "within_2": 0.643,
+     "abs_p90": 3.37
+    },
+    "rmse_modis_minus_live": {
+     "n": 45,
+     "years": 8,
+     "diff": 1.13,
+     "lo": 0.61,
+     "hi": 2.25
+    },
+    "rmse_modis_minus_persistence": {
+     "n": 42,
+     "years": 8,
+     "diff": 0.84,
+     "lo": -0.06,
+     "hi": 1.47
+    },
+    "rmse_modis_debiased_minus_live": {
+     "n": 45,
+     "years": 8,
+     "diff": 1.08,
+     "lo": 0.6,
+     "hi": 2.18
+    },
+    "by_season": {
+     "summer": {
+      "n": 40,
+      "bias": -0.37,
+      "rmse": 2.92,
+      "mae": 2.31,
+      "within_1": 0.275,
+      "within_2": 0.525,
+      "abs_p90": 4.48
+     },
+     "winter": {
+      "n": 5,
+      "bias": -4.49,
+      "rmse": 4.8,
+      "mae": 4.49,
+      "within_1": 0.0,
+      "within_2": 0.2,
+      "abs_p90": 6.25
+     }
+    }
+   },
+   "terra_good": {
+    "days_with_value": 16,
+    "modis": {
+     "n": 16,
+     "bias": 1.01,
+     "rmse": 2.46,
+     "mae": 1.99,
+     "within_1": 0.25,
+     "within_2": 0.625,
+     "abs_p90": 4.2
+    },
+    "live_same_days": {
+     "n": 16,
+     "bias": -1.37,
+     "rmse": 2.47,
+     "mae": 2.0,
+     "within_1": 0.312,
+     "within_2": 0.688,
+     "abs_p90": 4.55
+    },
+    "persistence_same_days": {
+     "n": 15,
+     "bias": -1.26,
+     "rmse": 2.81,
+     "mae": 1.78,
+     "within_1": 0.467,
+     "within_2": 0.733,
+     "abs_p90": 3.62
+    },
+    "rmse_modis_minus_live": {
+     "n": 16,
+     "years": 5,
+     "diff": -0.01,
+     "lo": -0.53,
+     "hi": 2.21
+    },
+    "rmse_modis_minus_persistence": {
+     "n": 15,
+     "years": 4,
+     "diff": -0.45,
+     "lo": -1.11,
+     "hi": 2.12
+    },
+    "rmse_modis_debiased_minus_live": {
+     "n": 16,
+     "years": 5,
+     "diff": 0.06,
+     "lo": -0.68,
+     "hi": 1.56
+    },
+    "by_season": {
+     "summer": {
+      "n": 16,
+      "bias": 1.01,
+      "rmse": 2.46,
+      "mae": 1.99,
+      "within_1": 0.25,
+      "within_2": 0.625,
+      "abs_p90": 4.2
+     },
+     "winter": {
+      "n": 0
+     }
+    }
+   },
+   "aqua_good_or_other": {
+    "days_with_value": 30,
+    "modis": {
+     "n": 30,
+     "bias": 1.07,
+     "rmse": 3.02,
+     "mae": 2.31,
+     "within_1": 0.333,
+     "within_2": 0.533,
+     "abs_p90": 5.46
+    },
+    "live_same_days": {
+     "n": 30,
+     "bias": -1.16,
+     "rmse": 2.19,
+     "mae": 1.74,
+     "within_1": 0.467,
+     "within_2": 0.667,
+     "abs_p90": 4.06
+    },
+    "persistence_same_days": {
+     "n": 27,
+     "bias": -0.74,
+     "rmse": 1.98,
+     "mae": 1.62,
+     "within_1": 0.407,
+     "within_2": 0.704,
+     "abs_p90": 3.14
+    },
+    "rmse_modis_minus_live": {
+     "n": 30,
+     "years": 7,
+     "diff": 0.83,
+     "lo": -0.32,
+     "hi": 1.99
+    },
+    "rmse_modis_minus_persistence": {
+     "n": 27,
+     "years": 7,
+     "diff": 1.03,
+     "lo": 0.13,
+     "hi": 1.74
+    },
+    "rmse_modis_debiased_minus_live": {
+     "n": 30,
+     "years": 7,
+     "diff": 0.75,
+     "lo": -0.21,
+     "hi": 1.88
+    },
+    "by_season": {
+     "summer": {
+      "n": 28,
+      "bias": 1.24,
+      "rmse": 3.09,
+      "mae": 2.38,
+      "within_1": 0.321,
+      "within_2": 0.536,
+      "abs_p90": 5.49
+     },
+     "winter": {
+      "n": 2,
+      "bias": -1.29,
+      "rmse": 1.56,
+      "mae": 1.29,
+      "within_1": 0.5,
+      "within_2": 0.5,
+      "abs_p90": 1.99
+     }
+    }
+   },
+   "aqua_good": {
+    "days_with_value": 12,
+    "modis": {
+     "n": 12,
+     "bias": 2.74,
+     "rmse": 3.64,
+     "mae": 2.78,
+     "within_1": 0.333,
+     "within_2": 0.583,
+     "abs_p90": 5.75
+    },
+    "live_same_days": {
+     "n": 12,
+     "bias": -0.98,
+     "rmse": 1.89,
+     "mae": 1.46,
+     "within_1": 0.583,
+     "within_2": 0.833,
+     "abs_p90": 2.85
+    },
+    "persistence_same_days": {
+     "n": 12,
+     "bias": -1.22,
+     "rmse": 2.16,
+     "mae": 1.74,
+     "within_1": 0.417,
+     "within_2": 0.667,
+     "abs_p90": 3.35
+    },
+    "rmse_modis_minus_live": {
+     "n": 12,
+     "years": 5,
+     "diff": 1.75,
+     "lo": 0.83,
+     "hi": 3.88
+    },
+    "rmse_modis_minus_persistence": {
+     "n": 12,
+     "years": 5,
+     "diff": 1.48,
+     "lo": 0.72,
+     "hi": 3.1
+    },
+    "rmse_modis_debiased_minus_live": {
+     "n": 12,
+     "years": 5,
+     "diff": 0.8,
+     "lo": 0.53,
+     "hi": 1.76
+    },
+    "by_season": {
+     "summer": {
+      "n": 12,
+      "bias": 2.74,
+      "rmse": 3.64,
+      "mae": 2.78,
+      "within_1": 0.333,
+      "within_2": 0.583,
+      "abs_p90": 5.75
+     },
+     "winter": {
+      "n": 0
+     }
+    }
+   },
+   "live_all_days": {
+    "n": 169,
+    "bias": -0.32,
+    "rmse": 1.89,
+    "mae": 1.4,
+    "within_1": 0.497,
+    "within_2": 0.763,
+    "abs_p90": 3.12
+   },
+   "persistence_all_days": {
+    "n": 153,
+    "bias": -0.09,
+    "rmse": 2.05,
+    "mae": 1.56,
+    "within_1": 0.405,
+    "within_2": 0.686,
+    "abs_p90": 3.36
+   }
+  }
+ }
+}

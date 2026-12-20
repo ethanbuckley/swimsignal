@@ -253,8 +253,12 @@ def write_reviews(site: Path, url: str | None = None, *, spot_ids=None, fetch: b
     for name in sorted(wanted):
         shutil.copyfile(photos_cache / name, out / "photos" / name)
     complete = report["source"] == "service" or not fetch
+    # The ticks the deployed Worker takes (its /published, visit_kinds): the page offers a tick that must wait for the
+    # operator, such as wildlife, only when it is listed, so it never offers one an older Worker would refuse.
+    kinds = [str(k) for k in (published.get("visit_kinds") or []) if KIND.fullmatch(str(k))] if isinstance(published.get("visit_kinds"), list) else []
     (out / "index.json").write_text(json.dumps({"generated_at": generated, "on": True, "submit": url, "complete": complete,
-                                                "spots": spots, "visits": visits, **({"illness": shown} if shown else {})},
+                                                "spots": spots, "visits": visits, **({"visit_kinds": kinds} if kinds else {}),
+                                                **({"illness": shown} if shown else {})},
                                                ensure_ascii=False, separators=(",", ":")))
     if shown:
         (site / "data").mkdir(parents=True, exist_ok=True)
@@ -336,7 +340,12 @@ REVIEWS_PRIVACY = (
     "damage or a sign. A closure, damage or a sign starts again if another swimmer confirms it. When everything on a "
     "note has ended, the review service deletes the note and its photo within two days, and "
     "the site drops it at its next update. Your browser keeps a copy and a key, so that you can delete the note sooner, "
-    "as with a review. The rest of this section applies to notes as it does to reviews.</p>\n\n")
+    "as with a review. The rest of this section applies to notes as it does to reviews.</p>\n"
+    "<p>A note of wildlife you saw is always read by the operator before it appears, even without words, and is shown "
+    "for a week. It is tied to the spot, never to where you stood: a photo's position is removed on your phone before "
+    "it is sent, as for reviews. The operator does not publish a note that gives the place of a nest, den or roost, or "
+    "that would send people looking for a protected species, and SwimSignal does not pass notes to wildlife recorders: "
+    "to add a sighting to the public record, send it to iRecord yourself.</p>\n\n")
 
 REVIEWS_TERMS = (
     '<h2 id="reviews">Reviews</h2>\n'
@@ -365,7 +374,11 @@ REVIEWS_TERMS = (
     "one swimmer saw, not a test, and the site says so unless we have verified it from an official source, which we "
     "name. Notes never change the forecast, and a good note does not mean a warning has ended. If you think the water is "
     "polluted, report it to the Environment Agency on 0800 80 70 60 or, in Wales, to Natural Resources Wales on "
-    "0300 065 3000, both at any hour.</p>\n\n")
+    "0300 065 3000, both at any hour.</p>\n"
+    "<p>A note of wildlife must say what you saw, and is read before it appears. Leave out where exactly a nest, den, "
+    "holt, sett or roost is, and do not go close to wildlife to see it: disturbing a protected bird at its nest, or an "
+    "otter or a bat where it rests, or damaging its resting place, can be an offence. We do not publish a note that would put "
+    "wildlife at risk. A wildlife note is sent on its own and shown for a week. A note is what one swimmer saw, not a record checked by a wildlife recorder.</p>\n\n")
 
 
 def with_reviews(html: str, page: str) -> str:

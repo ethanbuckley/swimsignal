@@ -1,0 +1,37 @@
+slug,river,into,site_id,site_name,company,live_state,link_name,receiving_watercourse,snap_dist_m,straight_to_stem_m,straight_to_mouth_m,to_stem_m,link_on_stem,new_km
+bagley-dike,Bagley Dike,River Don,YWS02027,MEADOWHALL WAY/NO 2 CSO,Yorkshire Water,quiet,Bagley Dike,River Don,128,128,416,0,True,2.11
+bitton-brook,Bitton Brook,River Teign,SBB00113,153 BITTON PARK ROAD_CSO_TEIGNMOUTH,South West Water,quiet,Bitton Brook,TEIGN ESTUARY(E),8,8,134,0,True,1.816
+bitton-brook,Bitton Brook,River Teign,SBB00115,155 BITTON PARK ROAD_CSO_TEIGNMOUTH,South West Water,quiet,Bitton Brook,TEIGN ESTUARY(E),1,1,137,0,True,1.814
+bitton-brook,Bitton Brook,River Teign,SBB00116,R/O 137 BITTON PARK ROAD_CSO_TEIGNMOUTH,South West Water,quiet,Bitton Brook,TEIGN ESTUARY (E),1,1,146,0,True,1.804
+braunstone-brook,Braunstone Brook,River Soar,SVT02348,LEICESTER - TUDOR ROAD/PAGET ROAD (CSO),Severn Trent Water,quiet,Braunstone Brook,RIVER SOAR,1,1,14,0,True,6.366
+carrmyers-burn,Carrmyers Burn,Kyo Burn,NWL01341,TANFIELD TRUNK SEWER CSO,Northumbrian Water,quiet,Carrmyers Burn,Kyo Burn,115,115,190,0,True,0.0
+dallam-brook,Dallam Brook,Sankey Brook,UUP01180,Longshaw Street CSO,United Utilities,quiet,Dallam Brook,Sankey Book,1,1,199,0,True,1.698
+grendon-brook,Grendon Brook,River Nene,AWS00493,GREAT DODDINGTON STW,Anglian Water,quiet,Grendon Brook,River Nene  NT,33,67,304,99,False,12.519
+lake-lothing,Lake Lothing,Inner Harbour,AWS00943,LOWESTOFT-NORWICH RD SO,Anglian Water,quiet,Lake Lothing,INNER HARBOUR,55,55,394,0,True,1.844
+lake-lothing,Lake Lothing,Inner Harbour,AWS01066,Rotterdam Road #1 Combined Sewer Overflow,Anglian Water,quiet,Lake Lothing,INNER HARBOUR (TIDAL),48,48,291,0,True,1.948
+lake-lothing,Lake Lothing,Inner Harbour,AWS01067,Lowestoft - Rotterdam & Gorleston CSOs,Anglian Water,recent,Lake Lothing,INNER HARBOUR,48,48,291,0,True,1.948
+lake-lothing,Lake Lothing,Inner Harbour,AWS01264,LOWESTOFT - ST PETERS ST/NEWSONS MEADOW,Anglian Water,discharging,Lake Lothing,INNER HARBOUR,48,48,291,0,True,1.948
+lake-lothing,Lake Lothing,Inner Harbour,AWS01265,Lowestoft CSO’s,Anglian Water,quiet,Lake Lothing,INNER HARBOUR,48,48,291,0,True,1.948
+lake-lothing,Lake Lothing,Inner Harbour,AWS01266,St Peter's Street #X Combined Sewer Overflow,Anglian Water,quiet,Lake Lothing,INNER HARBOUR (TIDAL),48,48,291,0,True,1.948
+lake-lothing,Lake Lothing,Inner Harbour,AWS01552,Yeovil Road Combined Sewer Overflow,Anglian Water,quiet,Lake Lothing,INNER HARBOUR (TIDAL),48,48,291,0,True,1.948
+lake-lothing,Lake Lothing,Inner Harbour,AWS01562,LOWESTOFT-NORWICH RD #2 SO,Anglian Water,quiet,Lake Lothing,INNER HARBOUR,55,55,394,0,True,1.844
+ormesby-beck,Ormesby Beck,River Tees,NWL00245,CARGO FLEET SPS,Northumbrian Water,recent,Ormesby Beck,River Tees,20,20,131,0,True,5.622
+ouse-burn,Ouse Burn,River Tyne,NWL00989,OUSEBURN EAST PS,Northumbrian Water,quiet,Ouse Burn,River Tyne Estuary,15,15,104,0,True,12.344
+ouse-burn,Ouse Burn,River Tyne,NWL00990,OUSEBURN WEST PS,Northumbrian Water,quiet,Ouse Burn,River Tyne Estuary,46,46,112,0,True,12.345
+ouse-burn,Ouse Burn,River Tyne,NWL01069,QUAYSIDE/ST LAWRENCE ROAD CSO,Northumbrian Water,quiet,Ouse Burn,River Tyne Estuary,72,72,78,0,True,12.417
+river-alne,River Alne,River Arrow,SVT01743,,Severn Trent Water,quiet,River Alne,RIVER ARROW,54,54,55,0,True,23.726
+river-beult,River Beult,River Medway,SWS00851,TATT YALDING CEO - 108744,Southern Water,recent,River Beult,MEDWAY,3,3,368,0,True,39.711
+river-eye,River Eye,River Wreake,SVT01544,MELTON STW (SSTO),Severn Trent Water,quiet,River Eye,RIVER WREAKE,3,3,3,0,True,25.125
+river-hiz,River Hiz,River Ivel,AWS01002,POPPYHILL STW,Anglian Water,quiet,River Hiz,THE RIVER IVEL,19,19,25,0,True,13.835
+river-hiz,River Hiz,River Ivel,AWS01003,POPPYHILL STW,Anglian Water,quiet,River Hiz,THE RIVER IVEL,19,19,25,0,True,13.835
+sankey-brook,Sankey Brook,River Mersey,UUP02121,Whittle Brook PS,United Utilities,offline,Sankey Brook,Mersey Estuary,5,5,322,0,True,17.05
+shirtcliff-brook,Shirtcliff Brook,River Rother,YWS00631,RETFORD RD REC GND/1 CSO,Yorkshire Water,quiet,Shirtcliff Brook,River Rother,1,1,13,0,True,0.479
+shirtcliff-brook,Shirtcliff Brook,River Rother,YWS01508,RETFORD ROAD/NO 2 CSO,Yorkshire Water,quiet,Shirtcliff Brook,River Rother,7,7,11,0,True,0.483
+spen-river,Spen River,River Calder,YWS01023,SPENBOROUGH/SPS,Yorkshire Water,quiet,Spen River,River Calder,3,3,23,0,True,8.997
+stanley-burn,Stanley Burn,Twizell Burn,NWL00723,HUSTLEDOWN STW,Northumbrian Water,quiet,Stanley Burn,Twizell Burn,61,61,61,0,True,3.59
+the-horse-shoe,The Horse Shoe,River Tees,NWL00325,CORNFIELD ROAD PUMPING STATION,Northumbrian Water,quiet,The Horse Shoe,River Tees Estuary,33,33,228,0,True,3.892
+the-horse-shoe,The Horse Shoe,River Tees,NWL01323,SUN STREET CSO,Northumbrian Water,quiet,The Horse Shoe,River Tees Estuary,32,32,138,0,True,3.969
+the-horse-shoe,The Horse Shoe,River Tees,NWL01324,SUN STREET CSO,Northumbrian Water,quiet,The Horse Shoe,River Tees Estuary,32,32,138,0,True,3.969
+wallsend-burn,Wallsend Burn,River Tyne,NWL01448,WALLSEND BURN SPS,Northumbrian Water,quiet,Wallsend Burn,River Tyne,106,106,164,0,True,2.534
+wallsend-burn,Wallsend Burn,River Tyne,NWL01526,NTY025 WILLINGTON QUAY CSO 6,Northumbrian Water,quiet,Wallsend Burn,River Tyne,106,106,164,0,True,2.534
+woolwich-reach,Woolwich Reach,River Thames,TWL00415,Tideway  (beckton stw),Thames Water,quiet,Woolwich Reach,River Thames,228,228,374,0,True,7.295

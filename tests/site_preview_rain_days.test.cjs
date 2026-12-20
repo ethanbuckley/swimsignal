@@ -125,3 +125,32 @@ test('a gauge with gaps gives no total, and a stale one says when it last read, 
   const st = words(sheet(place(spot(), {rain_timeline: TL({measured: {gauge: null, away: 'under a mile north', state: 'no recent reading', latest: '2026-12-19T03:00:00+00:00'}})})));
   assert.match(st, /Measured at an Environment Agency gauge, under a mile north No reading since 03:00 on Sat 19 Dec\. That is not a reading of no rain\./);
 });
+
+// The week against the same weeks in 2023 to 2025 (rain_week.py; docs/DESIGN.md, "The week's rain against the same
+// weeks in 2023 to 2025"). The tile's past 7 days above add to 18.0 mm.
+const WK = (extra = {}) => ({rule: 'rain-week-2023-2025-v1', word: 'wetter', years: [2023, 2025], mm: 18, low: 3.1, high: 9.4,
+  from: '2026-12-12', to: '2026-12-18', ...extra});
+
+test('the week names its years on the face and the statistic in the sheet, never "usual"', () => {
+  const h = place(spot(), {rain_timeline: TL({week: WK()})});
+  const f = words(face(h)), s = words(sheet(h));
+  assert.match(f, /Wetter than this week in 2023 to 2025/);
+  assert.match(s, /Wetter than this week in 2023 to 2025\. 18 mm in the 7 days to Friday 18 December, against 3 to 9 mm/);
+  assert.match(s, /25th to 75th percentile of the 7-day totals ending within 15 days of 18 December in 2023, 2024 and 2025/);
+  assert.doesNotMatch(f + s, /usual/i);
+});
+
+test('drier and about the same say so; a week that is not the tile\'s own says nothing', () => {
+  assert.match(words(face(place(spot(), {rain_timeline: TL({week: WK({word: 'drier', low: 25, high: 40})})}))), /Drier than this week in 2023 to 2025/);
+  assert.match(words(face(place(spot(), {rain_timeline: TL({week: WK({word: 'same', low: 10, high: 30})})}))), /About the same as this week in 2023 to 2025/);
+  const off = words(face(place(spot(), {rain_timeline: TL({week: WK({mm: 12})})})));
+  assert.doesNotMatch(off, /2023 to 2025/);
+  const none = place(spot(), {rain_timeline: TL()});
+  assert.doesNotMatch(words(face(none)) + words(sheet(none)), /2023|usual/i);
+});
+
+test('whole mm only where rounding keeps the word true', () => {
+  const s = words(sheet(place(spot(), {rain_timeline: TL({week: WK({high: 17.8})})})));
+  assert.match(s, /Wetter than this week in 2023 to 2025\./);
+  assert.doesNotMatch(s, /against \d+ to \d+ mm/);
+});

@@ -27,3 +27,19 @@ status = "confirmed"
 source = "https://brecks.org/events/guided-river-history-walk-with-a-twist/"
 source_name = "Brecks Fen Edge & Rivers Landscape Partnership"
 source_date = "2025-08"
+
+# Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): its subject is 37 m from the spot's pin, its camera 78 m; checked against its title, its words, its grid reference and the picture.
+[[photo]]
+file = "geograph-1309781.jpg"
+width = 640
+height = 480
+topic = "overview"
+caption = "The footbridge over the River Lark at Mildenhall, in May 2009."
+credit = "John Goldsmith"
+taken = 2009-05-15
+status = "historical"
+title = "Footbridge over the River Lark, Mildenhall"
+source = "https://www.geograph.org.uk/photo/1309781"
+source_name = "Geograph"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Re-encoded as a JPEG at the same size, 640 x 480, with all metadata removed."

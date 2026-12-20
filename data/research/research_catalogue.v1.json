@@ -1739,6 +1739,55 @@
    "branch": "research/upstream-1-development-20261219",
    "branch_exists": true,
    "date": "2026-12-19"
+  },
+  "1067": {
+   "n": 1067,
+   "state": "open",
+   "branch": "claude/youthful-mendel-x5p2ah",
+   "branch_exists": true,
+   "date": "2026-12-20"
+  },
+  "1072": {
+   "n": 1072,
+   "state": "merged",
+   "branch": "claude/dreamy-allen-1hnf6a",
+   "branch_exists": true,
+   "date": "2026-12-20"
+  },
+  "1066": {
+   "n": 1066,
+   "state": "open",
+   "branch": "claude/gracious-ramanujan-sv7iiw",
+   "branch_exists": true,
+   "date": "2026-12-20"
+  },
+  "1070": {
+   "n": 1070,
+   "state": "merged",
+   "branch": "research/sat-observatory-20261220",
+   "branch_exists": true,
+   "date": "2026-12-20"
+  },
+  "1084": {
+   "n": 1084,
+   "state": "open",
+   "branch": "claude/dreamy-allen-1hnf6a",
+   "branch_exists": true,
+   "date": "2026-12-20"
+  },
+  "1073": {
+   "n": 1073,
+   "state": "merged",
+   "branch": "research/sat-sky-lake-20261220",
+   "branch_exists": true,
+   "date": "2026-12-20"
+  },
+  "1083": {
+   "n": 1083,
+   "state": "open",
+   "branch": "research/sat-rutland-olci-20261220",
+   "branch_exists": true,
+   "date": "2026-12-20"
   }
  },
  "entries": [
@@ -2661,9 +2710,9 @@
    ],
    "verdict": "Not yet run. A recency note found production uses recency 0.25, not 1 as the statement said, and added a reported arm (P1).",
    "scope": "Overflows recorded as upgraded; a pass leads only to a 28-day shadow.",
-   "stage": "scheduled",
-   "stage_note": "Run after the state release on or after 2 December 2026.",
-   "next": "Run on or after 2 December 2026.",
+   "stage": "waiting",
+   "stage_note": "Readiness checked 20 Dec 2026 without reading any outcome: approved, and layer 1 and the 13 Sep annual returns match. Waits on October 2026 rain for about 1,650 cells (Ethan's approval of the fetch), the harness, and the yearly zips on the run machine.",
+   "next": "Run by 31 January 2027, or nothing is adopted for 2027 under its own late-data rule; the harness can be written now.",
    "read_on": "2026-12-02",
    "records": [
     {
@@ -2672,11 +2721,16 @@
     },
     {
      "doc": "docs/UPGRADED-OVERFLOWS-TEST-B-RECENCY-NOTE-2026-10.md"
+    },
+    {
+     "doc": "docs/UPGRADED-OVERFLOWS-TEST-B-READINESS-2026-12.md",
+     "quote": "Yes. The statement says Ethan approves it by merging its PR. PR #325 was merged on 24 Oct 2026 at 18:50 UTC. The"
     }
    ],
    "prs": [
     325,
-    349
+    349,
+    1066
    ],
    "register_note": "The register's \"new-window decision\" and \"existing recency arm\" are not in either doc: the doc sets a run date, and P1 is a start-date arm, not a recency arm."
   },
@@ -3967,9 +4021,9 @@
    ],
    "verdict": "Not yet run. A scoping record from an outside review of 1 November 2026: no data fetched, nothing fitted or scored. A weather-adjusted comparison already exists for Ilkley (#298); option B's frozen test runs on or after 2 December 2026.",
    "scope": "Observed against expected spill days at overflows with a cited completion date; not a claim that a river or bathing water is cleaner.",
-   "stage": "waiting",
-   "stage_note": "Waits on option B's read so that nothing pre-empts it.",
-   "next": "Start on or after 2 December 2026; record by 31 January 2027.",
+   "stage": "development",
+   "stage_note": "First check (entry restore-2025-2026-12) and case notes with a spill-hours comparison (entry restore-case-notes-2026-12), 20 Dec 2026, #1066. Option B is still not run; neither reads its 2026 outcomes.",
+   "next": "Confirmation on the 2026 returns, counts and hours (about spring 2027); linking old overflow ids so three more schemes get a base.",
    "records": [
     {
      "doc": "docs/AMBITIOUS-RESEARCH-SCOPING-2026-11.md",
@@ -3977,7 +4031,8 @@
     }
    ],
    "prs": [
-    588
+    588,
+    1066
    ]
   },
   {
@@ -5961,6 +6016,279 @@
    ],
    "prs": [
     1016
+   ]
+  },
+  {
+   "id": "spill-change-2026-12",
+   "title": "Spills upstream of a place, allowing for the year: expected counts from other overflows' change",
+   "section": "data",
+   "topics": [
+    "overflows",
+    "sources"
+   ],
+   "verdict": "Read once on held-out 2025 (10,847 overflows): nearby overflows beat the company-wide ratio by 3.0% of deviance (−4.9% to −1.5%), under the 5% margin, so it fails as stated; both adjustments beat no adjustment (−47.5% and −45.9%); the 80% intervals were too wide (91.3%, and 85.6% for amendment A1 against a top of 85%).",
+   "scope": "England's EA annual returns 2021-25, overflows with a monitor working 90% or more in the target year and both base years. A hindcast of a past year from other overflows' same-year counts, not a forecast, and not a measure of water quality.",
+   "stage": "development",
+   "stage_note": "As stated, the company-wide ratio is used, with no range and no word. Internal prototype in prototypes/spill-change/, not in the site build.",
+   "next": "Off-by-default preview on the Overflow history page built (DIPCAST_SPILL_CHANGE_LINE=1, not switched on); Ethan decides whether the page carries it. A banded interval only as a new candidate on the 2026 returns.",
+   "records": [
+    {
+     "doc": "docs/SPILL-CHANGE-2026-12.md",
+     "quote": "| 1. C against R1 | deviance −3.0% (95%: −4.9% to −1.5%) | −5% or better, upper end below 0 | **Fails as stated**: better, under the margin |"
+    }
+   ],
+   "prs": [
+    1066
+   ]
+  },
+  {
+   "id": "restore-2025-2026-12",
+   "project": "RESTORE",
+   "title": "Did overflows with an improvement completed in 2024 spill less in 2025 than comparable unimproved overflows?",
+   "section": "data",
+   "topics": [
+    "overflows",
+    "sources"
+   ],
+   "verdict": "Exploratory, plan pushed before the join: 46 overflows whose 2024 return recorded a completed scheme reported 0.69 (95%: 0.57 to 0.79) of what comparable unimproved overflows did in 2025, against the same company's unimproved overflows (a comparator that carries every change they shared, not weather alone); 750 with an operational improvement 0.83 (0.78 to 0.91).",
+   "scope": "EA annual returns, England, overflows with a monitor working 90% or more in 2022, 2023 and 2025. 35 of the 46 are South West Water's and Severn Trent's. Spill counts as companies reported them; not a water test and not proof that a scheme caused the fall.",
+   "stage": "development",
+   "stage_note": "RESTORE's first check; development grade because 2025 counts were seen in aggregate. Nothing on the site.",
+   "next": "Done: case notes and hours (entry restore-case-notes-2026-12). Next: the same plan on the 2026 returns as confirmation.",
+   "records": [
+    {
+     "doc": "docs/RESTORE-2025-STATEMENT-2026-12.md",
+     "quote": "| CAP, scheme completed | 46 | 1,848 | 2,963 | 0.62 | **0.69 (95%: 0.57 to 0.79)** |"
+    }
+   ],
+   "prs": [
+    1066
+   ]
+  },
+  {
+   "id": "restore-case-notes-2026-12",
+   "project": "RESTORE",
+   "title": "RESTORE case notes for 13 places, and the same comparison in spill hours",
+   "section": "data",
+   "topics": [
+    "overflows",
+    "sources"
+   ],
+   "verdict": "Plan pushed before any hours or per-overflow 2025 figure. In hours the 46 completed-scheme overflows reported 0.88 (95%: 0.73 to 1.07) of comparable unimproved overflows, not shown in hours, against 0.69 in counts; the check cannot say why they differ. At 10 of the 13 places those overflows held under 8% of base-year spills.",
+   "scope": "EA annual returns 2022 to 2025, England; the same company's unimproved overflows as comparator, carrying every change they shared, not weather alone. No causal or weather attribution; reported-data anomalies at Princetown and Benson are unverified. Not a water test.",
+   "stage": "development",
+   "stage_note": "Internal research, development grade: 2025 counts had been seen in aggregate. Nothing on the site.",
+   "next": "Confirmation on the 2026 returns (about spring 2027); anomaly questions for the companies and any outside use are Ethan's call.",
+   "records": [
+    {
+     "doc": "docs/RESTORE-CASE-NOTES-2026-12.md",
+     "quote": "Reading as stated: **not shown in hours.** The primary interval includes 1. For counts the same plan gave 0.69 (0.57"
+    }
+   ],
+   "prs": [
+    1066
+   ]
+  },
+  {
+   "id": "river-neighbour-2026-12",
+   "project": "RIVER-NEIGHBOUR",
+   "title": "Do earlier upstream river results add information? (RIVER-NEIGHBOUR)",
+   "section": "negative",
+   "topics": [
+    "rivers",
+    "E. coli",
+    "samples",
+    "transport"
+   ],
+   "verdict": "On seen rows, an E. coli result from a connected upstream river point, sampled 3 to 14 days earlier (typically about 7), added no measurable information beyond the point's own history, last result, rain and season: −0.00005 (95%: −0.00025 to +0.00016) in mean squared error against 0.281, on 8,065 rows at 92 river systems. Same-day results gained 11% in hindsight only.",
+   "scope": "EA Water Quality Archive summer river samples 2012 to 2026 and EA gauge rain, England; development evidence. Not generalised to 1 or 2 day old samples (only 203 rows had one) and no operational same-day benefit claimed: publication latency is not measured. Not a transport test and does not decide V4's arm 7.",
+   "stage": "development",
+   "stage_note": "Kept as development evidence (Ethan, 20 Dec 2026). Statement pushed before any result was joined; run once. Nothing live changed.",
+   "next": "None on archive data. A bounded design for timely partner samples is in the record, used only if a partner offers; contact and any spend are Ethan's call.",
+   "records": [
+    {
+     "doc": "docs/RIVER-NEIGHBOUR-2026-12.md",
+     "quote": "An upstream result from 3 to 14 days earlier adds no"
+    }
+   ],
+   "prs": [
+    1066
+   ]
+  },
+  {
+   "id": "river-recovery-2026-12",
+   "title": "River recovery clock: days until a high river is back inside its usual range (RECOVERY-1)",
+   "section": "negative",
+   "topics": [
+    "rivers",
+    "levels"
+   ],
+   "verdict": "Fails on accuracy, as stated: on 134 held-out high spells (Oct 2021 to Sep 2025, 22 gauges, 10 river systems) the recession candidate's error was 1.39 days against climatology's 0.87 (difference -0.51, 95% -0.90 to -0.05); its 80% intervals held 82%.",
+   "scope": "31 of the 44 RIVER-LEVEL-AHEAD gauges with an EA Hydrology daily-maximum series; daily resolution; issue at the first falling day of a spell above the EA typical high; frozen-model backtest, training before 1 Oct 2021.",
+   "stage": "development",
+   "stage_note": "No return time is forecast. The measured 'Since the highest reading' (place and river pages, #1067) is the product. Candidate B1 (conditional climatology) is next.",
+   "next": "Freeze B1 on all years to 30 Sep 2025 and read it once on water from 1 Oct 2025 when it holds 100 issues on 8 systems (count on or after 1 Apr 2027).",
+   "records": [
+    {
+     "doc": "docs/RIVER-RECOVERY-2026-12.md",
+     "quote": "**Held-out, 1 October 2021 to 30 September 2025: fails on accuracy, as stated.**"
+    }
+   ],
+   "prs": [
+    1067
+   ]
+  },
+  {
+   "id": "wildlife-sources-2026-12",
+   "title": "Wildlife recorded near swim places, sea life and jellyfish offshore, and the water temperature against past years",
+   "section": "data",
+   "topics": [
+    "sources",
+    "coast"
+   ],
+   "verdict": "Open-licence NBN Atlas records (CC0, CC BY, OGL) and EA fish surveys can be shown near every forecast place and English and Welsh bathing water; CC BY-NC records, which are most of the Atlas, are left out, and generalised or Schedule 1 records are never placed closely.",
+   "scope": "Records read on 20 Dec 2026: 142 places and 578 waters within 2 km since 2000, 536 coastal waters within 25 km from 2017. An observation feature with no model; the water temperature baseline is frozen from 2025 and before at 17 EA sensors.",
+   "stage": "live",
+   "stage_note": "Live 20 Dec 2026 (#1072, merge 4761f9e, site build run 50647772913): checked on swimsignal.co.uk the same day.",
+   "next": "Refresh both record files once a year, by 31 March 2027; public sighting submission waits on moderation and consent (handoff to iRecord).",
+   "records": [
+    {
+     "doc": "docs/WILDLIFE-SOURCES-2026-12.md",
+     "quote": "CC BY-NC 287.7 million records"
+    }
+   ],
+   "prs": [
+    1072
+   ]
+  },
+  {
+   "id": "sea-season-check-2026-12",
+   "title": "The sea temperature against the same weeks in past years, from the Copernicus reanalysis",
+   "section": "negative",
+   "topics": [
+    "temperature",
+    "coast"
+   ],
+   "verdict": "Fails its release rule, fixed before the run: 163 of 368 beaches agree, 184 needed. The reanalysis is the same figure family with small steady offsets (median difference quartiles -0.06 to 0.17 °C), but at most beaches its daily values differ from the forecast model's by more than 1 °C on more than 1 day in 10.",
+   "scope": "368 English coastal waters, days from 2 August 2024 to 30 September 2026; NWS reanalysis (7 km) against the NWS forecast model (1.5 km), read from Copernicus Marine's open ARCO store.",
+   "stage": "waiting",
+   "stage_note": "Nothing ships. Waiting on data that has not yet happened: the forecast model's own archive gives August to December three earlier years from 2 August 2027. Check the archive on 1 September 2027; a day-of-year offset candidate would need its own protocol, not a looser rerun of this one.",
+   "records": [
+    {
+     "doc": "docs/SEA-SEASON-CHECK-2026-12.md",
+     "quote": "**Fails the release rule. Nothing ships.**"
+    }
+   ],
+   "prs": [
+    1084
+   ]
+  },
+  {
+   "id": "sat-observatory-2026-12",
+   "title": "Which satellites can see England's lakes, how soon, and whether any gives a fresher lake temperature",
+   "section": "satellite",
+   "topics": [
+    "satellite",
+    "lakes",
+    "temperature"
+   ],
+   "project": "SAT-OBS",
+   "stage": "live",
+   "verdict": "Sentinel-2 stays the only useful free colour source at the four Lake District outlines: 23 to 27 days a year met the clear rule. Landsat adds 0 to 2 colour dates, Sentinel-3 OLCI resolves none of the four, and no 1 km temperature pixel with a shore margin fits an English lake; MODIS at Windermere north was worse than the live estimate (RMSE 3.19 against 2.05 on 45 lake-days).",
+   "scope": "Coniston Water, Derwent Water and both Windermere basins, 1 December 2025 to 30 November 2026; quality layers only (Sentinel-2 SCL, Landsat QA and aerosol), catalogue delays from 16 September to 15 December 2026, and a MODIS diagnostic at Windermere north against seen EA readings.",
+   "stage_note": "Live 20 Dec 2026 (#1070, merge d185f73f, site build run 50663855413; checked on swimsignal.co.uk the same day at 375 px): record, results and Lab exhibit 1 section 6. Nothing reaches place pages or forecasts. The Rutland OLCI screen it named is done (#1083, null). Next: a Loch Lomond outline for the 1 km screen, and Ethan's choice on a USGS account for faster Landsat.",
+   "records": [
+    {
+     "doc": "docs/SAT-OBSERVATORY-2026-12.md",
+     "quote": "Sentinel-3 OLCI cannot resolve these four outlines."
+    },
+    {
+     "doc": "docs/SAT-OBSERVATORY-2026-12.md",
+     "quote": "No faster free lake temperature exists for English lakes."
+    }
+   ],
+   "prs": [
+    1070
+   ]
+  },
+  {
+   "id": "sat-sky-lake-temp-2026-12",
+   "title": "Does a satellite's record of clear sky improve the lake temperature estimate?",
+   "section": "negative",
+   "topics": [
+    "satellite",
+    "lakes",
+    "temperature"
+   ],
+   "project": "SAT-OBS",
+   "stage": "archived",
+   "verdict": "No, with the satellite's real publication delay: RMSE 1.889 against 1.896 °C, difference -0.007 (interval -0.027 to +0.010), and no better than a wrong year's sky. Exploratory: sky from the days just before a reading would help by about 0.05 °C, but four days of delay removes it.",
+   "scope": "15,343 Environment Agency lake temperature readings, May to September 2000 to 2025, with HadUK-Grid air; trained on other lake folds in 2000 to 2012 and tested on the held-out fold in 2013 to 2025 (6,831 rows at 463 waters). MODIS Terra 8-day clear-sky share in a 7 km box around each sampling point.",
+   "stage_note": "#1073, merged 20 Dec 2026 (c253361b). Nothing reaches the site. This feature is archived; a sunshine source published within a day or two would need its own frozen test.",
+   "reopen_when": "A free, reusable sunshine or cloud record published within about two days of each day, tested in a statement frozen before scoring on rows not used here.",
+   "records": [
+    {
+     "doc": "docs/SAT-SKY-LAKE-TEMP-2026-12.md",
+     "quote": "**Verdict by section 5: null for this form. Archived.**"
+    },
+    {
+     "doc": "docs/SAT-SKY-LAKE-TEMP-2026-12.md",
+     "quote": "**Four days of delay removes all of it.**"
+    }
+   ],
+   "prs": [
+    1073
+   ]
+  },
+  {
+   "id": "sat-sun-ecmwf-lake-temp-2026-12",
+   "title": "Does recent weather-model sunshine improve the lake temperature estimate?",
+   "section": "satellite",
+   "topics": [
+    "satellite",
+    "lakes",
+    "temperature"
+   ],
+   "project": "SAT-OBS",
+   "stage": "waiting",
+   "verdict": "A little, on seen rows: adding ECMWF sunshine from the fortnight before a reading lowers RMSE by 0.040 °C (interval 0.010 to 0.070) and beats a wrong-year placebo. Too small to change any range shown, and not independent: the idea came from the same rows.",
+   "scope": "Environment Agency lake temperature readings, May to September 2017 to 2025; residual model fitted on 2017 to 2021 at other lake folds and tested on 2022 to 2025 at the held-out fold (3,332 rows at 322 waters). ECMWF IFS daily solar radiation via Open-Meteo, as a share of the sunshine possible.",
+   "stage_note": "#1073, merged 20 Dec 2026 (c253361b). Stage 2 frozen. The 2027 test is fixed in the record's section \"The 2027 test\": strict ecmwf_ifs025 previous_day1 radiation as primary, ERA5-Land air bridged as in #419, May to September 2027 EA lake rows fetched after 31 October 2027. Development only, not a live forecast. Nothing reaches the site.",
+   "records": [
+    {
+     "doc": "docs/SAT-SUN-ECMWF-LAKE-TEMP-2026-12.md",
+     "quote": "**Verdict by the rule: supported (development).**"
+    },
+    {
+     "doc": "docs/SAT-SUN-ECMWF-LAKE-TEMP-2026-12.md",
+     "quote": "**R - C0: -0.040 °C (95% interval -0.070 to -0.010).**"
+    }
+   ],
+   "prs": [
+    1073
+   ]
+  },
+  {
+   "id": "sat-rutland-olci-2026-12",
+   "title": "Sentinel-3 OLCI over Rutland Water: does it add colour days?",
+   "section": "satellite",
+   "topics": [
+    "lakes",
+    "satellite"
+   ],
+   "verdict": "OLCI adds no days at Rutland in summer 2026. The real grid keeps a median of 8 pure + margin pixels, but cloud flags removed 25 of 27 passes, and the 2 left fell on or a day after a clear Sentinel-2 view.",
+   "scope": "27 OLCI water granules, 1 June to 10 August 2026, anonymous Planetary Computer copy; 651 requests, 167.7 MB. The stated flag rule passed nothing because LAND is set on all inland water; the 2 usable passes are under a post-hoc amendment. A colour screen only, with no chlorophyll, algae or safety reading.",
+   "stage": "archived",
+   "stage_note": "Development screen (#1083, draft). Statement pushed before any pixel read; stated result kept as primary. No fresh-period run, because the amendment added no days.",
+   "reopen_when": "A fresh season shows cloud-free OLCI passes on days Sentinel-2 misses, or a complete OLCI archive shows the free copy dropped most July and August passes.",
+   "records": [
+    {
+     "doc": "docs/SAT-RUTLAND-OLCI-2026-12.md",
+     "quote": "**Outcome: OLCI adds no days at Rutland under either rule.**"
+    }
+   ],
+   "prs": [
+    1083
    ]
   }
  ],

@@ -85,7 +85,7 @@ def test_each_tile_leads_with_its_figure_and_one_line():
     # "outdoors": Natural England's protected sites, parks and access land (DESIGN.md, "Pubs, ice cream, baths, parks
     # and nature near a place"). "rain-word" comes and goes with the rain forecast.
     assert [k for k in t if k != "rain-word"] == ["sea", "tide-times", "tide", "daylight", "rain", "overflows", "lifeguards",
-                                                  "toilets", "access", "after", "outdoors", "rating", "samples", "lab"]
+                                                  "toilets", "access", "after", "outdoors", "wildlife", "sealife", "rating", "samples", "lab"]
     for key, html in t.items():
         face = re.search(r'<p class="wt-face">(.*?)</p>', html, re.S).group(1)
         assert face.startswith('<span class="fig'), key
@@ -95,7 +95,7 @@ def test_each_tile_leads_with_its_figure_and_one_line():
                            "Cold water, by the RNLI's measure.")
     assert re.fullmatch(r"\d\d:\d\d (Thu|Fri) About then at the Newlyn gauge, 8 miles south\. Not this beach's time\.",
                         face("tide-times")), face("tide-times")
-    assert re.fullmatch(r"(\d\.\d mph Moving [a-z-]+ at 23:00 on Thursday, \d\.\d knots, about 2 km off\.|Hardly moving .*)",
+    assert re.fullmatch(r"(\d\.\d mph Moving [a-z-]+ at 23:00 on Thursday, about 2 km off\. In knots: \d\.\d\.|Hardly moving .*)",
                         face("tide")), face("tide")
     assert face("rain") == "1.3 mm In the 2 days to midday on 10 Dec."
     assert face("overflows") == ("15 of 289 Reported a spill in the 48 hours to 23:08 on 10 Dec. 1 still spilling at the "
