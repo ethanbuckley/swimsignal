@@ -22,8 +22,8 @@
   if (q === 'current') localStorage.setItem('dipcast.ui', 'current'); else if (q === 'next') localStorage.removeItem('dipcast.ui');
   if (localStorage.getItem('dipcast.ui') === 'current') d.classList.remove('nx');
   var p = new URLSearchParams(location.search).get('place');
-  if (p === 'next') localStorage.setItem('dipcast.place', 'next'); else if (p === 'current') localStorage.removeItem('dipcast.place');
-  if (localStorage.getItem('dipcast.place') === 'next') d.classList.add('pn'); } catch (e) {} })(document.documentElement);</script>
+  if (p === 'current') localStorage.setItem('dipcast.place', 'current'); else if (p === 'next') localStorage.removeItem('dipcast.place');
+  if (localStorage.getItem('dipcast.place') !== 'current') d.classList.add('pn'); } catch (e) {} })(document.documentElement);</script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 </head>
 <body>

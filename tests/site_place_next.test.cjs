@@ -5,11 +5,11 @@ const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'src/dipcast/site
 const APP = fs.readFileSync(path.join(DIR, 'app.js'), 'utf8'), INDEX = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
 const fn = name => APP.match(new RegExp(`function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n\\}`))[0];
 
-test('off by default: only ?place=next turns it on, ?place=current turns it off, and the prerender never draws it', () => {
-  assert.match(APP, /const PN_DEFAULT = false;/);
+test('the default since PR #1068: ?place=current turns it off in this browser, ?place=next back on, and the prerender draws it', () => {
+  assert.match(APP, /const PN_DEFAULT = true;/);
   assert.match(APP, /const PN = \(\(\) => \{ const c = document\.documentElement\.classList; return c \? NEXT && c\.contains\('pn'\) : NEXT && PN_DEFAULT; \}\)\(\);/);
-  assert.match(INDEX, /if \(p === 'next'\) localStorage\.setItem\('dipcast\.place', 'next'\); else if \(p === 'current'\) localStorage\.removeItem\('dipcast\.place'\);/);
-  assert.match(INDEX, /if \(localStorage\.getItem\('dipcast\.place'\) === 'next'\) d\.classList\.add\('pn'\);/);
+  assert.match(INDEX, /if \(p === 'current'\) localStorage\.setItem\('dipcast\.place', 'current'\); else if \(p === 'next'\) localStorage\.removeItem\('dipcast\.place'\);/);
+  assert.match(INDEX, /if \(localStorage\.getItem\('dipcast\.place'\) !== 'current'\) d\.classList\.add\('pn'\);/);
   assert.doesNotMatch(INDEX, /<html[^>]*class="[^"]*\bpn\b/);
   assert.match(APP, /if \(PN && s && !s\.unlisted && !s\.error\) return pnPlaceHtml\(s\);/);
 });

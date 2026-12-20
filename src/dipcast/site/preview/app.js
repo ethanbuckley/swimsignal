@@ -161,7 +161,7 @@ const NEXT = (() => { const c = document.documentElement.classList; return c ? c
 // build's prerendered copies, so nobody sees it unless they ask for it (20 December 2026). PN_DEFAULT makes it the
 // default, together with index.html's head script (which then adds "pn" unless ?place=current was asked for). While it
 // is false the page says it is a preview, at its top, with a way back.
-const PN_DEFAULT = false;
+const PN_DEFAULT = true;   // the default from the PR that set it (docs/redesign-next-2026-12/PLACE-DEFAULT-ON.md)
 const PN = (() => { const c = document.documentElement.classList; return c ? NEXT && c.contains('pn') : NEXT && PN_DEFAULT; })();
 // The app these pages were made to replace, while they are a preview beside it at the root. Once these pages are the
 // site it is no longer published (8 December 2026): classic/ addresses go to these pages, and nothing here links it.
@@ -2432,6 +2432,14 @@ function pnConds(s, day) {
     + (a.cold ? `<p class="meta"><b>Cold water.</b> ${esc(a.cold)} <a href="${esc(P.COLD_URL)}">RNLI: cold water shock</a></p>` : '')
     + (a.shore ? `<p class="meta"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '') + '</section>';
 }
+// The five days as cells, each changing the day in place as the current page's day tabs do (data-day, setDay), the
+// day shown marked as the current one. Each is still the day's own address, for a new tab or a page without script.
+function pnCells(s, day) {
+  let html = nxCells(s);
+  for (const d of P.dayTabs(s, DATA)) { const h = `href="${link({ id: s.id, day: d.date })}"`;
+    html = html.replace(`${h} aria-label`, `${h} data-day="${d.date}"${d.date === day ? ' aria-current="date"' : ''} aria-label`); }
+  return html;
+}
 function pnAnswer(s, day) {
   const a = P.answer(s, day, DATA, now()), steps = P.nextSteps(s, day, DATA.spots, miles), raised = rank(a.level) >= 1 || !!P.official(s);
   const act = String(a.act || ''), cut = act.search(/[.:]\s/), first = cut < 0 ? act : act.slice(0, cut + 1), rest = cut < 0 ? '' : act.slice(cut + 2);
@@ -2449,7 +2457,7 @@ function pnAnswer(s, day) {
     <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel)}</b> · ${esc(P.issuedWords(DATA, now()).text)}${a.everyDay ? ' · The level here is the same every day.' : ''}</p>
     ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
     <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2>
-    ${nxDayHead()}${nxCells(s).replace(`href="${link({ id: s.id, day })}"`, m => `${m} aria-current="date"`)}
+    ${nxDayHead()}${pnCells(s, day)}
     ${a.modelled ? `<p class="why">${esc(a.modelled)}</p>` : ''}
     ${why ? `<p class="why">${esc(why)}</p>` : ''}
     ${flowHtml(s)}
