@@ -58,14 +58,19 @@ def days(hourly: pd.Series, split: pd.Timestamp, today: pd.Timestamp, past_days:
          ahead_days: int = config.FORECAST_DAYS) -> list[dict]:
     """[{date, fallen?, ahead?}] for the past_days UK days before `today`, today, and the ahead_days - 1 after it.
     `fallen` is the hours stamped at or before `split`, `ahead` those after it; a day has only the keys its hours give
-    (today has both). A value is the total to 0.1 mm, or None where under COVER of that part's hours have a figure."""
+    (today has both). A value is the total to 0.1 mm, or None where under COVER of that part's hours have a figure.
+    A file fetched before today began (a build just after midnight on the evening's rain) splits an earlier day, so
+    the list starts that many days sooner: there are always past_days whole days before the day the fetch fell in."""
     if hourly.empty:
         return []
     vals = hourly if hourly.index.tz is not None else hourly.tz_localize("UTC")
     vals = vals.tz_convert("UTC").groupby(level=0).last()
     t0 = pd.Timestamp(today).date()
+    # The UK day of the first forecast hour: stamps run 01:00 to 24:00, so an hour belongs to the day it starts in.
+    first_ahead = pd.Timestamp(split).tz_convert("UTC").floor("h") + pd.Timedelta(hours=1)
+    fetch_day = (first_ahead.tz_convert(LOCAL_TZ) - pd.Timedelta(hours=1)).date()
     out = []
-    for k in range(-past_days, ahead_days):
+    for k in range(-past_days - max(0, (t0 - fetch_day).days), ahead_days):
         d = t0 + timedelta(days=k)
         start, end = pd.Timestamp(d.isoformat(), tz=LOCAL_TZ), pd.Timestamp((d + timedelta(days=1)).isoformat(), tz=LOCAL_TZ)
         # Every hour stamp the day should have (23 or 25 on a clock-change day), and the figure for each, if any.

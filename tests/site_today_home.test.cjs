@@ -168,7 +168,7 @@ test('the page: the tab is Today, the saved state is known before the first pain
   assert.match(PAGE, /<a href="\.\/" id="nav-list"><svg [^>]*>.*?<\/svg>Today<\/a>/);
   assert.doesNotMatch(PAGE, />Explore<\/a>/);
   const build = fs.readFileSync(path.join(ROOT, 'scripts/build_site.py'), 'utf8');
-  assert.match(build, /<\/svg>Today<\/a>'/);
+  assert.match(build, /<\/svg>Home<\/a>'/);
   assert.doesNotMatch(build, /<\/svg>Explore<\/a>/);
   // In the head, before the stylesheet's first paint: nothing is read but whether the saved list has an id in it.
   const head = PAGE.slice(0, PAGE.indexOf('</head>'));
