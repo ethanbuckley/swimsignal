@@ -98,7 +98,7 @@ const Sites = (() => {
   // Then what it cannot count or check, short, as under the list's rows: the overflows in Wales, and at a
   // bathing water the EA's advice for today (levels.js, walesWords and eaUnchecked).
   // A reviewed notice on the row (brief) says when it was checked, so "not checked" is left out there.
-  const gaps = (s, onDay = false) => [R.walesWords(s, true), R.trialWords(s, true), R.eaUnchecked(s) && !brief(s) ?`${onDay ? 'EA advice on the day' : "Today's EA advice"} not checked: see the EA's page` : ''].filter(Boolean).map(w => w + '.').join(' ');
+  const gaps = (s, onDay = false) => [R.walesWords(s, true), R.trialWords(s, true), R.eaUnchecked(s) && !brief(s) ?`${onDay ? 'EA advice on the day' : "Today's EA advice"} not shown: see the EA's page` : ''].filter(Boolean).map(w => w + '.').join(' ');
   function words(s) {
     const lv = R.level(s), [head, why] = R.headParts(s), g = gaps(s);
     if (R.COVER[lv]) return { head, tone: tone(lv), why: [lv === R.NO_OVERFLOWS || lv === R.NO_RIVER ? R.OTHER_RISKS : '', g].filter(Boolean).join(' ') };

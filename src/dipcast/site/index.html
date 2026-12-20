@@ -3417,8 +3417,8 @@ const coverLine = (d, iso = null, carded = false) => { const w = coverWords(d, i
 // it before you swim"): two sentences, the link on the second. '' where a reviewed notice shows (eaTodayCover) or there is none.
 const eaAdviceLine = (d, stop = true) => { const reviewed = typeof eaTodayCover === 'function' ? eaTodayCover(d) : '';
   if (reviewed || !eaUnchecked(d)) return '';
-  const url = (d.classification || {}).url, fold = typeof eaTodayFold === 'function' && eaTodayFold(d), words = 'Check Environment Agency advice';
-  return `Today's official advice was not checked. ${fold ? `<a href="#ea-today">${words}</a>` : /^https:\/\//.test(url || '') ? `<a href="${esc(url)}">${words}</a>` : words}${stop ? '.' : ''}`; };
+  const url = (d.classification || {}).url, fold = typeof eaTodayFold === 'function' && eaTodayFold(d), words = "Check the Environment Agency's advice";
+  return `SwimSignal cannot see today's official advice here. ${fold ? `<a href="#ea-today">${words}</a>` : /^https:\/\//.test(url || '') ? `<a href="${esc(url)}">${words}</a>` : words}${stop ? '.' : ''}`; };
 
 // "Lowest pollution risk this week": the day with the most low spots (levels.js, bestDay), a tap
 // away, as a phrase, on the Saved page, with how many of your spots are low. While the five days
@@ -3520,7 +3520,7 @@ async function shareImage(d) {
   if (why) { g.fillStyle = v('--muted'); g.font = `600 36px ${F}`; y = wrapText(g, cap(why), 60, y + 6, W - 120, 46); }
   if (live && !lead && !head.startsWith(live)) { g.fillStyle = v('--ink'); g.font = `500 32px ${F}`; y = wrapText(g, live + '.', 60, y + 6, W - 120, 42); }
   if (later) { g.fillStyle = v('--ink'); g.font = `600 36px ${F}`; y = wrapText(g, later, 60, y + 6, W - 120, 46); }
-  const notes = [walesWords(d, true), trialWords(d, true), eaUnchecked(d) ? "Today's EA advice not checked: see the EA's page" : ''].filter(Boolean);
+  const notes = [walesWords(d, true), trialWords(d, true), eaUnchecked(d) ? "Today's EA advice not shown: see the EA's page" : ''].filter(Boolean);
   if (notes.length) { g.fillStyle = v('--ink'); g.font = `500 30px ${F}`; y = wrapText(g, notes.join('. ') + '.', 60, y + 10, W - 120, 40); }
   // Under each day, the E. coli estimate only while all five days are in its tested season (May to
   // September), else the rain, as at a spot without the estimate: a picture in a chat is read as the
