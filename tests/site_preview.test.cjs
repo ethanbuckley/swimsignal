@@ -1198,6 +1198,13 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
     /^Not discharging\. Last spill ended 15:20 GMT on 18 Dec\.$/);
   assert.equal(M.statusLine({ status: 0, data_state: 'live', feed_updated_at: fresh }, NOW3), 'Not discharging.');
   assert.equal(M.statusLine({ status: 1, latest_event_end: '2026-12-18T15:20:00Z' }, NOW3), 'Discharging now.');
+  // The end to the minute in UK time with its zone where the feed gives a full time, else the source's date only.
+  assert.equal(M.endSaid('2026-07-18T15:20:00Z', NOW3), '16:20 BST on 18 Jul');
+  assert.equal(M.endSaid('2026-12-31T23:30:00-01:00', NOW3), '00:30 GMT on 1 Jan 2027');
+  assert.equal(M.endSaid('2025-12-18', NOW3), '18 Dec 2025');
+  assert.equal(M.endSaid('2026-12-18T15:20', NOW3), '18 Dec', 'no zone: the date only, no invented time');
+  for (const v of [null, '', 'yesterday', '2026-13-45']) assert.equal(M.endSaid(v, NOW3), '', String(v));
+  assert.equal(M.statusLine({ status: 0, data_state: 'live', feed_updated_at: fresh, latest_event_end: 'soon' }, NOW3), 'Not discharging.');
   const NOW2 = Date.parse('2026-12-04T12:00:00Z');
   assert.equal(M.markOf({ status: 1 }, NOW2), 'spilling');
   assert.equal(M.markOf({ status: 0, data_state: 'live', feed_updated_at: '2026-12-04T11:00:00Z' }, NOW2), 'quiet');
