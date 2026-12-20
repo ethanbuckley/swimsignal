@@ -1,0 +1,89 @@
+{
+ "record": "docs/ERA5-LAND-POINT-NORM-2026-12.md",
+ "label": "Development check of a 1991-2020 norm; nothing on the site",
+ "squares_listed": 95,
+ "squares_downloaded": 95,
+ "squares_with_norm": 95,
+ "norm": {
+  "years": [
+   1991,
+   2020
+  ],
+  "min_years": 28,
+  "half_window_days": 15,
+  "percentiles": [
+   25,
+   75
+  ],
+  "values": "unrounded hourly"
+ },
+ "N1": {
+  "square_weeks": 1710,
+  "squares": 95,
+  "weeks_end": [
+   "2026-11-25",
+   "2026-12-12"
+  ],
+  "pooled_ratio_live_to_era5land": 1.352,
+  "class_agreement": 0.735,
+  "bars": {
+   "ratio_0.90_to_1.10": false,
+   "agreement_ge_0.80": false
+  }
+ },
+ "N2": {
+  "places": 93,
+  "gauges": 68,
+  "weeks": 19641,
+  "skipped": {
+   "gauge under 10 other years": 11,
+   "no Hydrology daily series": 8
+  },
+  "agreement": 0.736,
+  "agreement_ci95": [
+   0.727,
+   0.744
+  ],
+  "by_year": {
+   "2021": 0.713,
+   "2022": 0.753,
+   "2023": 0.787,
+   "2024": 0.692,
+   "2025": 0.738
+  },
+  "crosstab_era_then_gauge": {
+   "drier": {
+    "drier": 3801,
+    "same": 1142,
+    "wetter": 19
+   },
+   "same": {
+    "drier": 1228,
+    "same": 6380,
+    "wetter": 1259
+   },
+   "wetter": {
+    "drier": 68,
+    "same": 1472,
+    "wetter": 4272
+   }
+  },
+  "median_ratio_era_to_gauge": 1.01,
+  "wetter_said": 5812,
+  "wetter_precision": 0.735,
+  "wetter_but_gauge_drier": 0.012,
+  "drier_said": 4962,
+  "drier_precision": 0.766,
+  "drier_but_gauge_wetter": 0.004,
+  "bars": {
+   "agreement_ge_0.70": true,
+   "ci_low_ge_0.65": true,
+   "wetter_precision_ge_0.70": true,
+   "wetter_but_drier_le_0.03": true,
+   "drier_precision_ge_0.70": true,
+   "drier_but_wetter_le_0.03": true,
+   "each_year_ge_0.60": true
+  }
+ },
+ "passes": false
+}

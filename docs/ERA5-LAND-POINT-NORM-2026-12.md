@@ -103,3 +103,64 @@ the first check are in a scratch folder and may be reused if still there). N3 no
   showers are smoothed. N2 tests whether that matters for weekly classes.
 - The live tile's source is Open-Meteo's forecast API, a different product. N1 tests that.
 - A 30-year norm built on a reanalysis is a model's climate, not a gauge's.
+
+## Result, 20 December 2026: N2 passes, N1 fails, so no "usual" wording
+
+Development evidence. Readout: `ERA5-LAND-POINT-NORM-2026-12-readout.json`. Code: `scripts/era5land/validate_norm.py`,
+committed (bf66668d) before any norm or comparison was computed; tests `tests/test_era5land_validate.py`.
+
+**Access and the download.** Ethan's CDS account and `~/.cdsapirc` worked with the official `cdsapi` client (0.7.7 or
+later, run in a throwaway `uv` environment). The time-series dataset's licence was already accepted: the first request
+went through. The key was never printed, copied or logged. One test request (one square, January 2020), then all 95
+squares, 1 January 1991 to 13 December 2026: 95 requests, 213 MB, about 2 MB and 35 s a square, no failure. Raw CSVs
+are in a scratch folder on Ethan's Mac (`~/dipcast-scratch/era5land-points/`), not in the repo. £0.
+
+**The file, confirmed on the first request.** Columns `valid_time`, `tp`, `latitude`, `longitude`. `tp` is metres per
+hour, already de-accumulated (it rises and falls, not a running total). `valid_time` labels the end of the hour: against
+the November grid download, converted on the hour-ending rule, the point series matches with correlation 0.998 at no
+shift and 0.78 at one hour either way. So the request keys and column names this plan could not confirm are now
+confirmed.
+
+**One choice, stated before scoring.** The norm uses unrounded hourly values. Rounding each hour to 0.1 mm, as
+`--convert` does to match the cache, dropped 6% of January 2020 at the test square (77.5 mm to 72.6 mm; 569 of 744
+hours were under 0.05 mm).
+
+**Norm.** All 95 squares have at least 28 good years in 1991 to 2020.
+
+**N2, against EA gauges: passes every bar.** 93 places, 68 gauges, 19,641 place-weeks ending in 2021 to 2025 (19 places
+skipped: 11 gauges with under 10 other years, 8 with no Hydrology daily series). 75 EA requests.
+
+| Bar | Result | Needed |
+|---|---|---|
+| Class agreement | 0.736 (95%: 0.727 to 0.744) | 0.70, low end 0.65 |
+| ERA5-Land "wetter", gauge "wetter" | 0.735 | 0.70 |
+| ERA5-Land "wetter", gauge "drier" | 0.012 | 0.03 or less |
+| ERA5-Land "drier", gauge "drier" | 0.766 | 0.70 |
+| ERA5-Land "drier", gauge "wetter" | 0.004 | 0.03 or less |
+| Each year | 0.692 (2024) to 0.787 (2023) | 0.60 |
+
+The median ratio of ERA5-Land's week to the gauge's is 1.01. So the 1991-2020 ERA5-Land norm, applied to ERA5-Land's
+own weeks, classes weeks much as a nearby rain gauge does against its own history.
+
+**N1, against the live estimate: fails both bars.** 95 squares, 7-day windows ending 25 November to 12 December 2026
+(1,710 square-weeks from the forecast API's past 31 days; 2 Open-Meteo calls).
+
+| Bar | Result | Needed |
+|---|---|---|
+| Pooled ratio, live to ERA5-Land | 1.352 | 0.90 to 1.10 |
+| Live week's class equals ERA5-Land week's class, both against the ERA5-Land norm | 0.735 | 0.80 |
+
+Not a labelling slip: daily totals correlate 0.91 (median over squares). The ratio varies by square: median 1.08, middle
+half 0.87 to 1.48, range 0.57 to 2.82. The live model is much wetter than ERA5-Land at some squares and drier at others,
+so one scale factor would not fix it. The window is one stretch of one season, about 2.5 weeks of ends.
+
+**What this means for the site.** The tile's figure is the live estimate. Classing it against the ERA5-Land norm would
+put about a quarter of weeks in a different class from ERA5-Land's own view, so "usual" wording stays off. The dated
+"2023 to 2025" line (#1060, live since 20 Dec) stays as it is.
+
+**Next useful deliverables (not run; each needs its own statement first):**
+1. Class ERA5-Land's own week, not the live one. It passed N2, but the product runs about 5 days behind, so the line
+   could only speak of the week ending about 6 days ago. A wording choice for Ethan.
+2. The plan's allowed follow-up: a per-square correction fitted on half the squares, checked on the other half. With
+   2.5 weeks of one season it would be weak; worth it only after more weeks of the live past-31-days log.
+3. Re-read N1 after a full winter of live weeks, as a new, separately stated check.
