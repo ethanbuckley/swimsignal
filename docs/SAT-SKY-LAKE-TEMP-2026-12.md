@@ -213,3 +213,50 @@ boosted model treats a missing value as missing, and every arm is scored on ever
 
 - #964 (Landsat lake temperature, too few to judge), #971 (satellite-corrected estimate fails), Track C of #1070 (MODIS
   on the lake worse than the live estimate), and this test's S - B null. #982's 2027 test is unchanged and untouched.
+
+## Licence check for a fresher sunshine source (20 December 2026)
+
+Ethan asked for the licence to be checked before any new test is designed. Primary pages read on 20 December 2026
+(quotes are the pages' own words; where a page was silent it says so). Not legal advice.
+
+| Source | Licence of the data | Commercial use | Account to get it | Delay | History |
+|---|---|---|---|---|---|
+| **Open-Meteo Satellite Radiation API**, from EUMETSAT CM SAF SARAH-3 | CC BY 4.0 (Open-Meteo's API data); SARAH-3 itself CC BY 4.0 "by EUMETSAT" (CM SAF disclaimer page, April 2026) | Free API "only for non-commercial purposes"; satellite radiation needs "the Professional API Plan or higher" for commercial use | None for Open-Meteo's free API | 2 days | 1983 on |
+| Same API, from EUMETSAT LSA SAF MSG (and MTG) | CC BY 4.0; LSA SAF allows sharing "even commercially" | As above | None via Open-Meteo; LSA SAF's own server needs registration | 2 hours (MSG), 20 minutes (MTG) | 2025 on (MSG), February 2026 on (MTG) |
+| **Open-Meteo Historical Forecast API**, ECMWF IFS 9 km radiation | CC BY 4.0 (ECMWF via Open-Meteo) | As above (Professional for commercial) | None | none ("Every 6 hours with no delay") | 2017 on |
+| ECMWF open data, direct or Planetary Computer `ecmwf-forecast` | CC BY 4.0; may be "used commercially, subject to appropriate attribution" | Yes | Not stated by ECMWF; Planetary Computer anonymous | Real time | ECMWF keeps the latest 12 runs (2 to 3 days); Planetary Computer's record gives no start date |
+| ERA5 / ERA5T (Copernicus CDS; Open-Meteo Historical Weather) | CC BY (CDS page) | Not stated on the CDS page | CDS shows a login; not stated as required | about 5 days | 1940 on |
+| MODIS near-real-time (LANCE), EUMETSAT Data Store | Not checked | | Accounts needed | hours | |
+
+**SwimSignal's status under Open-Meteo's free terms.** The free API is for non-commercial use, which the terms page
+illustrates with "Private or non-profit websites or apps that do not have subscriptions or advertising". The README
+says the site is "free, with no adverts". On the terms as read today, research for it and a free site with no adverts
+or subscriptions sit in the non-commercial examples. Paid pilots or subscriptions would move it to a paid plan (the
+pricing page no longer shows prices; the project recorded Professional at €99 a month on 29 September 2026). The terms
+page now also says "Voluntary donations, including contributions through a tip jar, are permitted"; the README's tips
+step 3 still says the terms "say nothing about donations" and should be updated.
+
+**Attribution each would need:** Open-Meteo: "Weather data by Open-Meteo.com" linked next to the data, plus the
+upstream credit. SARAH-3: "Contains modified EUMETSAT CM SAF SARAH-3 [year]" with DOI 10.5676/EUM_SAF_CM/SARAH/V003.
+LSA SAF: the product's own sentence ("provided by the EUMETSAT Satellite Application Facility on Land Surface
+Analysis"). ECMWF: "based on data and products of the European Centre for Medium-Range Weather Forecasts (ECMWF)" with
+the copyright line and CC BY 4.0 statement.
+
+**Timing against this test's evidence.** ERA5's 5-day delay sits past arm L's 4 days, which added nothing, so ERA5
+fails on timing whatever its licence. SARAH-3's 2 days sits between Q (no delay, helped) and L (4 days, did not); A3
+below asks where the gain stops. The MSG and MTG feeds are fresh but have about one year of history, too little to
+train on with this design; they could serve a prospective test with SARAH-3 as the history, which would mix two
+products and needs its own check of their agreement.
+
+## Amendment A3: where does the gain stop? (written before it is computed)
+
+**Label.** Post-hoc and exploratory, on the same seen rows; decides nothing and changes no verdict above. It only
+tells which delay a fresher source must beat.
+
+- Arms D2 and D3: A2's three windows ending 2 and 3 days before the reading (D2: d-4 to d-2, d-8 to d-2, d-15 to
+  d-2; D3: d-5 to d-3, d-9 to d-3, d-16 to d-3), from the MODIS day bits already saved. No request.
+- Same rows, model and folds. D2 - B and D3 - B with 2,000 bootstrap draws over waters, seed 20261224.
+- **What follows.** If D2 - B sits below zero, a SARAH-3 test (2-day delay, free and CC BY 4.0 for SwimSignal's
+  current non-commercial use) is worth a frozen statement on rows not used here. If D2 - B includes zero, only a
+  source with about a day's delay could help, and on today's evidence that means the ECMWF forecast route or the
+  one-year MSG record, both weaker tests.
