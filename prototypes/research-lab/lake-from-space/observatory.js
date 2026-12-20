@@ -78,14 +78,19 @@
       const n = Math.round((Date.parse(b + 'T00:00:00Z') - start) / DAY) + 1;
       const lakes = Object.keys(doc.seen);
       el.innerHTML = lakes.map(name => strip(name, doc, start, n) + `<p class="o-count">${esc(counts(sum, doc, name))}.</p>`).join('');
-      const d = sum.track_a, cat = d.catalogue;
-      const h = x => x.median_h < 48 ? `${Math.round(x.median_h)} hours` : `${Math.round(x.median_h / 24)} days`;
-      document.getElementById('obs-table').innerHTML = `<table><thead><tr><th>Source</th><th>Pixel</th><th>Typical wait after the pass</th><th>What it can show here</th></tr></thead><tbody>
-        <tr><td>Sentinel-2</td><td>10 to 20 m</td><td>${h(cat.s2.delay_recent)}</td><td>Colour. The picture on each lake's page.</td></tr>
-        <tr><td>Landsat 8 and 9</td><td>30 m colour, 100 m heat</td><td>${h(cat.landsat.delay_recent)} (free copy)</td><td>Surface temperature. Few extra colour days.</td></tr>
-        <tr><td>Sentinel-1 radar</td><td>10 m</td><td>about ${Math.round(d.delay_at_source_published_h.cdse_s1_grd.median_h)} hour at Copernicus (account needed); the free copy was ${Math.round(d.freshness_at_search.s1.age_h_at_search)} hours behind on one check</td><td>Surface roughness through cloud. Not colour.</td></tr>
-        <tr><td>Sentinel-3 OLCI</td><td>300 m</td><td>${h(d.delay_at_source_published_h.cdse_olci_ntc)} (free copy)</td><td>Nothing at these four: every pixel mixes shore and water.</td></tr>
-        <tr><td>MODIS and Sentinel-3 SLSTR</td><td>1 km</td><td>2 days or more (free copy)</td><td>Nothing at these lakes: no whole 1 km pixel fits.</td></tr>
+      const d = sum.track_a, cat = d.catalogue, src = d.delay_at_source_published_h, fr = d.freshness_at_search;
+      const h = x => { const n = x < 48 ? Math.round(x) : Math.round(x / 24); return `${n} ${x < 48 ? 'hour' : 'day'}${n === 1 ? '' : 's'}`; };
+      const geo = (sum.geometry && sum.geometry.lakes) || [];
+      const most = key => Math.max(...geo.map(l => l[key] || 0));
+      const olciPure = most('S3 OLCI 300 m (colour) | pure'), olciMargin = most('S3 OLCI 300 m (colour) | pure+margin');
+      const kmPure = most('MODIS / S3 SLSTR 1 km (temperature) | pure');
+      const seen = x => x && x.age_h_at_search != null ? `newest item ${h(x.age_h_at_search)} old at one search; ingest delay not recorded` : 'ingest delay not recorded';
+      document.getElementById('obs-table').innerHTML = `<table><thead><tr><th>Source</th><th>Pixel</th><th>Published at source, median after the pass</th><th>Free anonymous copy</th><th>What it can show here</th></tr></thead><tbody>
+        <tr><td>Sentinel-2</td><td>10 to 20 m</td><td>not measured</td><td>${h(cat.s2.delay_recent.median_h)} after the pass (Earth Search, measured)</td><td>Colour. The picture on each lake's page.</td></tr>
+        <tr><td>Landsat 8 and 9</td><td>30 m colour, 100 m heat</td><td>${d.landsat_usgs_vs_pc_days.usgs_processing_median_days} days at USGS (login needed)</td><td>${h(cat.landsat.delay_recent.median_h)} after the pass (Planetary Computer, measured)</td><td>Surface temperature. Few extra colour days.</td></tr>
+        <tr><td>Sentinel-1 radar</td><td>10 m</td><td>${h(src.cdse_s1_grd.median_h)} at Copernicus (login needed to download)</td><td>Planetary Computer: ${seen(fr.s1)}</td><td>Surface roughness through cloud. Not colour.</td></tr>
+        <tr><td>Sentinel-3 OLCI</td><td>300 m</td><td>${h(src.cdse_olci.median_h)} near-real-time, ${h(src.cdse_olci_ntc.median_h)} non-time-critical, at Copernicus (login needed to download)</td><td>Planetary Computer: ${seen(fr.olci)}</td><td>Not shown at these four. Up to ${Math.round(olciPure)} whole-water pixels fit inside an outline, but fewer than 4 (at most ${olciMargin.toFixed(1)}) stay once a one-pixel margin from the shore is kept, and the rule needs 4.</td></tr>
+        <tr><td>Sentinel-3 SLSTR and MODIS</td><td>1 km</td><td>SLSTR ${h(src.cdse_slstr_nrt.median_h)} near-real-time, ${h(src.cdse_slstr_ntc.median_h)} non-time-critical, at Copernicus (login needed)</td><td>Planetary Computer: SLSTR ${seen(fr.slstr)}; MODIS daily ${seen(fr.modis)}</td><td>Nothing at these lakes: not one whole 1 km pixel fits, even with no margin (at most ${kmPure.toFixed(1)}).</td></tr>
       </tbody></table>`;
     })
     .catch(() => { el.innerHTML = '<p class="note">The observation calendar could not be loaded.</p>'; });

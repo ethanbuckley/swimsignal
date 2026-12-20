@@ -275,3 +275,40 @@ def test_results_file_matches_record():
     for lake in d["track_a"]["lakes"].values():
         assert lake["s2_days_usable"] <= lake["s2_days_read"]
         assert lake["landsat_days_colour_usable"] <= lake["landsat_days_qa_clear"] <= lake["landsat_days_read"]
+
+
+OBS_JS = ROOT / "prototypes" / "research-lab" / "lake-from-space" / "observatory.js"
+
+
+def test_olci_row_states_margin_rule():
+    """Review 20 Dec: OLCI is not shown because fewer than 4 whole-water pixels survive the one-pixel margin,
+    not because every pixel mixes shore and water."""
+    js = OBS_JS.read_text()
+    assert "every pixel mixes" not in js
+    assert "one-pixel margin" in js and "S3 OLCI 300 m (colour) | pure+margin" in js
+    geo = json.loads((ROOT / "data" / "research" / "sat_observatory.v1.json").read_text())["geometry"]["lakes"]
+    pure = [x["S3 OLCI 300 m (colour) | pure"] for x in geo]
+    margin = [x["S3 OLCI 300 m (colour) | pure+margin"] for x in geo]
+    assert len(geo) == 4 and min(pure) >= 4 and max(margin) < 4    # some whole pixels; none pass the rule
+    assert max(x["MODIS / S3 SLSTR 1 km (temperature) | pure"] for x in geo) < 1
+    rec = (ROOT / "docs" / "SAT-OBSERVATORY-2026-12.md").read_text()
+    assert "Every one of its readings would be mixed with shore light" not in rec
+
+
+def test_table_separates_source_and_free_copy():
+    """Copernicus publication delays sit in the source column; the free copy is measured only where it was."""
+    js = OBS_JS.read_text()
+    table = js[js.index("obs-table"):js.index("</tbody></table>")]
+    assert "Typical wait" not in table and "(free copy)" not in table
+    assert "Published at source" in table and "Free anonymous copy" in table
+    for row in table.split("<tr>")[2:]:
+        cells = row.split("</td><td>")
+        free = cells[3]
+        assert "src." not in free and "cdse" not in free, row[:60]   # no source delay in the free-copy cell
+        if "Planetary Computer:" in free:
+            assert "ingest delay not recorded" in js
+    d = json.loads((ROOT / "data" / "research" / "sat_observatory.v1.json").read_text())["track_a"]
+    for k in ("cdse_olci", "cdse_olci_ntc", "cdse_slstr_nrt", "cdse_slstr_ntc", "cdse_s1_grd"):
+        assert d["delay_at_source_published_h"][k]["median_h"] > 0
+    for k in ("s1", "olci", "slstr", "modis"):
+        assert "age_h_at_search" in d["freshness_at_search"][k]

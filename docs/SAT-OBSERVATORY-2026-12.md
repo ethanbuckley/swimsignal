@@ -194,7 +194,8 @@ outline, a footprint only touching the outline, part and whole cover on one day,
 | Sentinel-3 SLSTR LST, near-real-time / non-time-critical | 2.5 h / 37.5 h | | as OLCI |
 | Sentinel-1 GRD, Copernicus | 1.0 h | 0.8 to 1.3 h (n 20) | no (login); Planetary Computer's RTC copy has no ingest time recorded |
 
-Newest item at search time (20 December, 14:13 UTC), a lower bound on how stale each free copy runs: Planetary
+Newest item at search time (20 December, 14:13 UTC). This is the age of the newest pass each copy held, not a
+measured ingest delay: it mixes pass timing with ingest. Planetary
 Computer SLSTR 40 h, OLCI 51 h, Sentinel-1 RTC 32 h (no pass since), MODIS daily product 86 h from the start of its day;
 Copernicus near-real-time Sentinel-3 3 to 4 h. Landsat on Planetary Computer had nothing newer than 24 November.
 
@@ -211,7 +212,8 @@ Landsat's main use stays temperature.
 
 Not under section 6's rule. Whole-water 300 m pixels with a one-pixel margin: Windermere north 3.6, Derwent 3.7,
 Coniston 0, Windermere south 0 (without the margin: 50, 31, 21, 27). All are under 4, so OLCI is not shown for any of
-these four outlines. Every one of its readings would be mixed with shore light. Across England, the largest lakes
+these four outlines. Some whole-water pixels fit (21 to 50 with no margin), but the rule keeps a one-pixel margin from
+the shore against blur and shore light, and fewer than 4 pass it. Across England, the largest lakes
 reach 4 or more margin pixels at 300 m only at Rutland Water (7.1), Kielder (6.6) and Grafham Water (14.4)
 (`geometry.py --min-area 2`).
 
@@ -268,3 +270,15 @@ reading forward. #971's verdict and #982's 2027 protocol are untouched; nothing 
   #982: 2027 test frozen. All unchanged.
 - The 17 December access screen (June 2025, three lakes, nine-pixel patches) found one extra Landsat candidate,
   rejected for aerosol. This 12-month whole-outline screen finds 0 to 2 a lake on a weaker aerosol rule.
+
+## Corrections after review (20 December 2026)
+
+8. The Lab table said OLCI could show nothing because "every pixel mixes shore and water". A5 says 21 to 50 whole-water
+   pixels fit with no margin and fewer than 4 survive the one-pixel margin the rule requires. The table and A5 now say
+   that, with the counts read from `sat_observatory.v1.json`. The table's single "typical wait (free copy)" column put
+   Copernicus's own publication delay (login needed to download) under the free copy. It now has two columns: the
+   median delay at the source, and the anonymous copy, measured only for Sentinel-2 (Earth Search) and Landsat
+   (Planetary Computer); for the other Planetary Computer copies, whose ingest time is not recorded, it gives only the
+   newest item's age at one search. The A3 note that called those ages "a lower bound" on staleness was wrong (an age
+   mixes pass timing with ingest) and is reworded. Tests: `test_olci_row_states_margin_rule`,
+   `test_table_separates_source_and_free_copy`.
