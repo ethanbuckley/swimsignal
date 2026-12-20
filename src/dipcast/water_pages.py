@@ -60,6 +60,18 @@ DAY_SCRIPT = """<script>(() => {
   }
 })();</script>"""
 
+# Wildlife recorded nearby's map menus (preview/wildlife.js), inline as the page's other scripts are: the same file a
+# place's page loads, read once.
+WILDLIFE_JS = Path(__file__).parent / "site" / "preview" / "wildlife.js"
+
+
+def wildlife_script() -> str:
+    try:
+        return "<script>" + WILDLIFE_JS.read_text().replace("</script", "<\\/script") + "</script>"
+    except OSError:
+        return ""
+
+
 # Each directory: its name on the page, the agency in short and in full, what its official page is called, the key
 # of that page's address in a site, and the coverage page's fold that lists it.
 NATIONS = {
@@ -650,7 +662,8 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
              "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url, at, t, now, root)) if root else "",
              "script": (EXPIRY_SCRIPT if "data-advice-expires" in main else "")
              + (tide_stream.SCRIPT if "data-ts=" in main else "")
-             + (DAY_SCRIPT if "data-day=" in main or "data-sea=" in main else "") + (water_tiles.SCRIPT if tiled else "")}
+             + (DAY_SCRIPT if "data-day=" in main or "data-sea=" in main else "") + (water_tiles.SCRIPT if tiled else "")
+             + (wildlife_script() if 'class="wl-map"' in main else "")}
     html = template if template is not None else TEMPLATE.read_text()
     missing = set(SLOT.findall(html)) - slots.keys()
     if missing:

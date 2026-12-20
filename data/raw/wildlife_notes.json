@@ -1,0 +1,14 @@
+{
+  "about": "Short notes for 'Beneath the surface' on a place's Wildlife recorded nearby sheet (src/dipcast/wildlife.py). Each note says only what its source says, names the source and the day it was read, and is shown at the places listed in ids. A note is added only with a first-party or official source; a note whose source can no longer be found is removed, not kept from memory.",
+  "notes": [
+    {
+      "title": "Powan in Loch Lomond",
+      "ids": ["sepa-125079", "scot-lomond-milarrochy", "scot-lomond-sallochy", "scot-lomond-duck-bay", "scot-lomond-balloch", "scot-lomond-balmaha", "scot-lomond-rowardennan"],
+      "text": "Loch Lomond is one of only two lochs in Scotland where the powan, a whitefish, lives naturally; the other is Loch Eck. Ruffe, which were brought into the loch, eat powan eggs, and powan have been moved to refuge lochs, among them Loch Sloy and Carron Valley Reservoir. The NBN Atlas holds powan records from the loch (as common whitefish, Coregonus lavaretus) in the Database for the Atlas of Freshwater Fishes, the latest from 2001.",
+      "source": "NatureScot, Vendace and powan (Open Government Licence v3.0)",
+      "link": "https://www.nature.scot/plants-animals-and-fungi/fish/freshwater-fish/vendace-and-powan",
+      "read": "20 Dec 2026",
+      "checked_by": "Read through a search of nature.scot on 20 Dec 2026 (the page blocks automated fetches); the NBN Atlas records checked directly: 38 CC BY records of Coregonus lavaretus in a box round the loch, the latest from 2001."
+    }
+  ]
+}
