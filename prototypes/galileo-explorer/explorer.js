@@ -102,8 +102,11 @@ function drawMap() {
   G.hits = el("g", { fill: "none", stroke: "transparent", "stroke-width": 12, style: "cursor:pointer" }, svg);
   G.links = S.links.map((l, i) => {
     const p = el("polyline", { points: pts(l.c) }, G.rivers);
-    const h = el("polyline", { points: pts(l.c) }, G.hits);
+    const name = l.name || "Unnamed stream";
+    const h = el("polyline", { points: pts(l.c), tabindex: 0, role: "button", "aria-label": `${name} (reach ${i})` }, G.hits);
+    el("title", {}, h).textContent = name;
     h.addEventListener("click", () => select({ type: "link", id: i }));
+    h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { select({ type: "link", id: i }); e.preventDefault(); } });
     return p;
   });
   G.selLink = el("polyline", { fill: "none", stroke: "#e2622b", "stroke-width": 9, "stroke-opacity": 0.45, "stroke-linecap": "round", "pointer-events": "none" }, svg);
@@ -129,9 +132,11 @@ function drawMap() {
     G.placeMarks[p.id] = { m, lab };
   }
   G.ov = el("g", {}, svg);
-  G.ovMarks = S.overflows.map(o => {
-    const m = el("rect", { rx: 1.5, "stroke-width": 1.5 }, G.ov);
+  G.ovMarks = S.overflows.map((o, i) => {
+    const m = el("rect", { rx: 1.5, "stroke-width": 1.5, style: "cursor:pointer", tabindex: 0, role: "button", "aria-label": `Storm overflow ${o.id}` }, G.ov);
     el("title", {}, m).textContent = `Storm overflow ${o.id}, to ${o.watercourse}` + (o.snap_m > 100 ? ` (outlet ${o.snap_m} m from the mapped river: position approximate)` : "");
+    m.addEventListener("click", () => select({ type: "overflow", id: i }));
+    m.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { select({ type: "overflow", id: i }); e.preventDefault(); } });
     return m;
   });
   G.rg = el("g", {}, svg);
@@ -388,8 +393,8 @@ const STY = {
 };
 
 function defaultSel() {
-  const fits = { rain: ["gauge"], flow: ["station", "link"], level: ["gauge"], overflow: ["gauge"], quality: ["place"],
-    satellite: ["gauge", "link", "place", "station"], confidence: ["link", "station", "gauge"], compare: ["gauge", "station", "link"] }[layer];
+  const fits = { rain: ["gauge"], flow: ["station", "link"], level: ["gauge"], overflow: ["gauge", "overflow"], quality: ["place"],
+    satellite: ["gauge", "link", "place", "station", "overflow"], confidence: ["link", "station", "gauge"], compare: ["gauge", "station", "link"] }[layer];
   if (spatialOn() && sel.type === "station") { sel = { type: "link", id: X.flow.stations[sel.id].link }; return; }
   if (fits.includes(sel.type)) return;
   if (spatialOn()) { sel = { type: "link", id: X.flow.stations.F1903.link }; return; }
@@ -528,6 +533,15 @@ function renderInspector() {
     const r = EM.riskAt(R, hour, ax, startMs);
     $("readout").innerHTML = r.level ? `<strong>${fmtH(t)}:</strong> published "${r.level}"${r.by ? `, mainly from ${r.by}` : ""} (forecast issued ${fmtH(Date.parse(r.issued_at))}).` : `<strong>${fmtH(t)}:</strong> no forecast.`;
     note = "<p>These words are a model's output, published to swimmers. Bathing waters are sampled May to September only, so nothing here can be checked against a measurement in December.</p>";
+  } else if (sel.type === "overflow") {
+    const o = S.overflows[sel.id], st = overflowState(o, t);
+    $("ititle").textContent = `Storm overflow ${o.id}`;
+    $("imeta").textContent = `Discharges to ${o.watercourse}. ${o.events.length} recorded event${o.events.length === 1 ? "" : "s"} in this window.`;
+    svg.innerHTML = "";
+    $("readout").innerHTML = `<strong>${fmtH(t)}:</strong> ${st === "on" ? "discharging (measured)" : st === "offline" ? "monitor offline" : st === "none" ? "after now: no forecast" : "not discharging"}.`;
+    note = o.events.length
+      ? `<p>Recorded discharges: ${o.events.map(([a, b]) => `${fmtH(Date.parse(a))} to ${b ? fmtH(Date.parse(b)) : "ongoing"}`).join("; ")}.</p>`
+      : "<p>No discharge events recorded in the 72-hour window before now.</p>";
   }
   if (layer === "satellite") note += `<p>Image: ${SATM.scenes.map(s => `${s.id} (${s.cloud_cover_pct}% cloud, sun ${s.sun_elevation_deg}° up)`).join("; ")}. ${SATM.source}.</p>`;
   $("inote").innerHTML = note;
@@ -758,8 +772,9 @@ async function main() {
     const [type, id] = qs.split(":");
     const ok = (type === "gauge" && S.gaugeBy[id]) || (type === "station" && X.flow.stations[id])
       || (type === "place" && S.places.some(p => p.id === id))
+      || (type === "overflow" && Number.isInteger(Number(id)) && Number(id) >= 0 && Number(id) < S.overflows.length)
       || (type === "link" && Number.isInteger(Number(id)) && Number(id) >= 0 && Number(id) < S.links.length);
-    if (ok) sel = { type, id: type === "link" ? Number(id) : id };
+    if (ok) sel = { type, id: (type === "link" || type === "overflow") ? Number(id) : id };
   }
   const bar = $("layerbtns");
   for (const [k, label] of LAYERS) {
@@ -785,9 +800,7 @@ async function main() {
     eb.appendChild(b);
   }
   syncEstG = () => {
-    // Always shown (so the page does not jump when layers change); it applies to the flow layer and switches to it.
-    $("estrow").hidden = !X.spatial;
-    $("estrow").classList.toggle("idle", layer !== "flow");
+    $("estrow").hidden = !X.spatial || layer !== "flow";
     for (const b of eb.children) { const on = b.dataset.k === est; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; }
   };
   $("tourbtn").addEventListener("click", () => { setHour(0); startAuto(0); document.querySelector(".stage").scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }); });
