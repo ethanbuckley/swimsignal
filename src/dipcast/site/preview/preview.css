@@ -1437,3 +1437,6 @@ svg.wl-map { display: block; width: 100%; max-width: 320px; height: auto; margin
 svg.wl-map rect.c { fill: currentColor; stroke: var(--line); }
 svg.wl-map rect.c.none { stroke-dasharray: 3 3; }
 svg.wl-map circle.here { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
+/* Water temperature for the time of year (docs/DESIGN.md, 20 December 2026): the same spacing as the wildlife sheet. */
+.wseason > p { font-size: var(--fs-note); margin-top: 8px; }
+.wseason .small { font-size: var(--fs-meta); color: var(--muted); }

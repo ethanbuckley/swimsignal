@@ -48,12 +48,12 @@ test('no tile without the field, for an unlisted place, or for html the build di
 
 // The water temperature for the time of year (src/dipcast/water_season.py): shown only while its reading is under 24
 // hours old at the page's clock.
-const WS = (at) => ({observed_at: at, face: '<span class="fig-k">Water temperature for the time of year</span><span class="fig words">Warmer</span><span class="say">9.1 °C measured at Bures Mill at 11:01.</span>',
+const WS = (at) => ({observed_at: at, face: '<span class="fig-k">Against the same weeks in past years</span><span class="fig words">Warmer</span><span class="say">9.1 °C measured at Bures Mill at 11:01.</span>',
   html: '<section class="theplace wseason" id="wseason" aria-labelledby="wseason-h"><h2 id="wseason-h">Water temperature for the time of year</h2><p>x</p></section>'});
 const seasonOf = html => { const m = html.match(/data-sec="wseason"[\s\S]*?<\/section>/); return m ? m[0] : null; };
 
 test('the time-of-year tile shows a fresh reading and drops a stale one', () => {
-  assert.match(words(seasonOf(place(spot(), {water_season: WS('2026-12-20T10:01:00Z')}))), /Water temperature for the time of year Warmer 9\.1 °C measured at Bures Mill/);
+  assert.match(words(seasonOf(place(spot(), {water_season: WS('2026-12-20T10:01:00Z')}))), /Water temperature for the time of year Against the same weeks in past years Warmer 9\.1 °C measured at Bures Mill/);
   assert.equal(seasonOf(place(spot(), {water_season: WS('2026-12-18T10:01:00Z')})), null);
   assert.equal(seasonOf(place(spot(), {})), null);
 });

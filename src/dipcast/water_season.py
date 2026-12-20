@@ -73,14 +73,15 @@ def block(wt: dict, doc: dict) -> dict | None:
     where = wt.get("where") or "nearby"
     said = {"colder": f"Colder than 9 in 10 readings there in the same weeks of {span}.",
             "warmer": f"Warmer than 9 in 10 readings there in the same weeks of {span}.",
-            "middle": f"Inside the range 8 in 10 readings there fell in, in the same weeks of {span}."}[word]
+            "middle": f"Within the middle 8 in 10 of readings there in the same weeks of {span}."}[word]
     fig = {"colder": "Colder", "warmer": "Warmer", "middle": "Middle range"}[word]
     line = f"{t:.1f} °C measured {where} at {clock}. {said}"
-    face = (f'<span class="fig-k">Water temperature for the time of year</span><span class="fig words">{fig}</span>'
+    face = (f'<span class="fig-k">Against the same weeks in past years</span><span class="fig words">{fig}</span>'
             f'<span class="say">{escape(line)}</span>')
     away = wt.get("river_km")
     rel = (f"{away:g} km {wt.get('direction')} along the river" if isinstance(away, (int, float)) and wt.get("direction")
-           else f"{wt.get('distance_km', '')} km away")
+           else f"{wt['distance_km']:g} km away" if isinstance(wt.get("distance_km"), (int, float))
+           else "not at your swim spot")
     html = ('<section class="theplace wseason" id="wseason" aria-labelledby="wseason-h"><h2 id="wseason-h">Water temperature '
             'for the time of year</h2>\n'
             f"<p><b>{escape(said)}</b> The Environment Agency's sensor {escape(where)} read {t:.1f}&nbsp;°C at {clock} on {day}.</p>\n"
