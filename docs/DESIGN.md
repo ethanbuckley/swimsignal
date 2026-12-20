@@ -9264,7 +9264,7 @@ Tests: `tests/test_wildlife.py`, `tests/site_preview_wildlife.test.cjs`.
   and local records centres. Public submission is not built: it would need moderation, consent and safe handling of
   locations, which SwimSignal does not have. *Superseded the same evening* (**reverses** this line, because wildlife notes
   went live with #1084): the sheets now say "A wildlife note left on SwimSignal is one swimmer's word: read before it
-  appears, not checked by a recorder and not passed on." iRecord and the MCS stay the place for the public record.
+  appears, but not checked by a recorder or passed on to one." iRecord and the MCS stay the place for the public record.
 - **Credits in the sheet and in Terms** (**already decided**: credits in the sheet and in Terms, 11 December): the NBN
   Atlas with the date read, every data partner and dataset with its licence, a link to all records near here on the
   Atlas, and the EA's OGL credit for fish surveys.

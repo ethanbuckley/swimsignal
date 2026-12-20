@@ -334,7 +334,7 @@ def sheet(got: dict, month: int, *, at: tuple[float, float] | None, inland: bool
             '<p>Find other places by what has been recorded near them: <a href="wildlife/">Wildlife near swim spots</a>.</p>',
             f"<p>Seen something? Send it to <a href=\"{IRECORD}\">iRecord</a> or your local environmental records centre, so "
             "it reaches the records that lists like this one use. A wildlife note left on SwimSignal is one swimmer's word: "
-            "read before it appears, not checked by a recorder and not passed on.</p>"]
+            "read before it appears, but not checked by a recorder or passed on to one.</p>"]
     # Sources.
     fetched = got.get("fetched") or ""
     explore = ""
