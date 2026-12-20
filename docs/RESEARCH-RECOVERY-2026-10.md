@@ -330,7 +330,9 @@ years at that sensor (`data/processed/water_temp_usual.v1.json`, frozen from 202
 years). An observation feature with its baseline, years and n stated; it is not an estimate and makes no safety claim.
 Next: refresh both record files once a year (owner: research sessions, by 31 March 2027); a lake or sea version needs
 an in-lake sensor or the Copernicus Marine route, neither used here. Public sighting submission is not built: it needs
-moderation, consent and safe location handling (handoff to iRecord).
+moderation, consent and safe location handling (handoff to iRecord). **Live 20 Dec 2026** (#1072, merge 4761f9e): checked on swimsignal.co.uk the same
+day: the wildlife tile on all 142 places, sea life on the beach pages, `wildlife/` (671 places), the water
+temperature tile at 6 river places that day, no script error at 375 and 1440 px.
 
 ## Variants with meaningful negative evidence
 
