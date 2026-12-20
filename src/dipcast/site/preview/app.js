@@ -141,6 +141,7 @@ const IC = {
   today: glyph('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>'),
   map: glyph('<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/>'),
   plan: glyph('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/>'),
+  heart: glyph('<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/>'),
   x: glyph('<path d="m6 6 12 12M18 6 6 18"/>'),
   water: glyph('<path d="M3 9c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0M3 14c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0M3 19c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0"/>'),
 };
@@ -266,7 +267,15 @@ function countToggle() {
 // tests/test_preview_research_links.py holds the two lists together.
 const FOOT_LINKS = [['about.html', 'About SwimSignal'], ['verification.html', 'How accurate is it?'], ['clubs.html', 'For organisations'],
   ['feedback.html', 'Feedback'], ['terms.html', 'Terms of use'], ['privacy.html', 'Privacy']];
-const footLinks = () => FOOT_LINKS.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join(' · ') + ' · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)';
+// With tips on (DATA.support, build_site: DIPCAST_KOFI_URL set) Support SwimSignal follows Feedback, as the build's
+// add_support_links puts it in every static page's foot. Without it the app's foot dropped the link the prerender had.
+const footLinks = () => FOOT_LINKS.flatMap(x => x[0] === 'feedback.html' && DATA && DATA.support ? [x, [DATA.support, 'Support SwimSignal']] : [x])
+  .map(([h, t]) => `<a href="${esc(h)}">${esc(t)}</a>`).join(' · ') + ' · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)';
+// Home's short support section, last before the foot, with tips on. Its words keep to what the support page says tips
+// pay for (pages/support.html, "What tips pay for"); the tip itself is on that page, which says what Ko-fi passes on.
+const supportHtml = () => !(DATA && DATA.support) ? '' : `<section class="nx-sec nx-support" aria-labelledby="support-h"><h2 id="support-h">Support SwimSignal</h2>
+    <p>SwimSignal is free, with no adverts and no accounts, and it stays free whether or not you tip. If it has helped you, a one-off tip goes towards what it costs to run as more people use it, such as the rain forecasts and the map.</p>
+    <a class="nx-tip" href="${esc(DATA.support)}">${IC.heart}<span><b>Leave a tip</b><span class="meta">How tipping works, and other ways to help</span></span>${NX_IC.chev}</a></section>`;
 const foot = () => { const c = (DATA && DATA.credits) || {};
   return `<footer class="foot"><p class="foot-links">${footLinks()}</p>
     ${yourDataHtml()}
@@ -371,7 +380,8 @@ function nxResults(day) {
   if ((route.q || '').trim().length >= 2) return `<div class="nx-found">${resultsHtml(day)}</div>`;
   const mine = knownSaved().map(spotOf).filter(Boolean);
   return `${mine.length ? nxYours(mine, day) : ''}${nxNearby(day)}${nxGo(day)}${nxAreas(day)}
-    <p class="meta nx-issued">${(() => { const t = P.tally(DATA.spots, day); return `${t.low} of the ${t.n} places at low risk ${esc(dayWord(day))}`; })()}. ${nxIssued()}.</p>`;
+    <p class="meta nx-issued">${(() => { const t = P.tally(DATA.spots, day); return `${t.low} of the ${t.n} places at low risk ${esc(dayWord(day))}`; })()}. ${nxIssued()}.</p>
+    ${supportHtml()}`;
 }
 // A returning swimmer's places first: the first saved as a photo with its five days and what changed since this browser
 // last looked on an earlier day (the morning briefing's own comparison, model.js briefSince), the rest as rows. The

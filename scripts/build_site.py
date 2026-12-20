@@ -7401,6 +7401,9 @@ def build(refresh: bool = True) -> dict:
            "lead_skill": lead_skill(), "ecoli_check": ecoli_check(),
            **({"live_status": status_switch} if status_switch else {}),
            **({"push": push} if push else {}), **({"email": email} if email else {}), **({"ask": ask} if ask else {}),
+           # Tips on: the app's foot links Support SwimSignal and Home shows its short section (app.js supportHtml),
+           # since the app draws its own foot over the one add_support_links fills in. The page, not Ko-fi's address.
+           **({"support": "support.html"} if support_url() else {}),
            "commit": code_commit(), "credits": credits, "spots": results}
     (SITE / "data" / "spots.json").write_text(json.dumps(doc, default=str))
     write_app_data(SITE, doc)   # spots-lite.json and data/spot/<id>.json, what the app loads
