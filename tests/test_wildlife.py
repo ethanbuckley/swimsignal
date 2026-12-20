@@ -132,7 +132,7 @@ def test_the_face_and_sheet_say_what_a_record_is_and_name_no_protected_species()
     assert "not a live count" in line and "3 species recorded here in August in past years" in line
     html = "\n".join(wildlife.sheet(got, 8, at=(LAT, LON), inland=True, key="wharfe"))
     for said in ("It is not a count of what lives here", "a species missing from the list may well be here",
-                 "2 species recorded near here are not named", "Schedule 1", "SwimSignal does not collect sightings",
+                 "2 species recorded near here are not named", "Schedule 1", "not checked by a recorder and not passed on",
                  "records under CC BY-NC are not used", "Test records (Test society)", "about 2&nbsp;km across"):
         assert said in html, said
     assert "Osprey" not in html and "Pearl" not in html and "Otter" not in html
