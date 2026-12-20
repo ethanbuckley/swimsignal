@@ -36,7 +36,7 @@ Every decision in this document, in one place. My recommendation is the first op
 | E8 | Build a page for each bathing-water card outside the forecast, indexable by search engines? | **Yes**, with the kill rule in item 3 | 3 |
 | E9 | Clear time: variant B (part of a day, condition first) or keep the minute? | **Variant B** | 4 |
 | E10 | Send the Yorkshire Water email for DENSE (drafted, unsent)? | **Yes** | 8 |
-| E11 | Hold three organiser interviews, event organisers first (employer check first)? | **Yes** | 9 |
+| E11 | Hold three organiser interviews, event organisers first (owner's private pre-sale check first)? | **Yes** | 9 |
 | E12 | Add columns to the private weekly count (email, back-to-low requests, beach pages, record/sites/demo)? | **Yes** | 11 |
 | E13 | Send the drafted UKCEH email about Bloomin' Algae reuse? | **Yes** | 13 |
 
@@ -493,7 +493,7 @@ sample" mock-up (shortlist rank 3) as the one new thing.
 **Evidence.** 0 interviews, 0 commitments [repo]. British Triathlon's guidance asks organisers to know when overflows
 spill (`docs/ORGANISER-INTERVIEWS-2026-11.md`, section 2) [repo].
 
-**Ethan decides.** E11. The employer check comes first (the pivot plan's phase 0) [repo].
+**Ethan decides.** E11. The owner's private pre-sale check comes first (the pivot plan's phase 0) [repo].
 
 **How we'd know.** Section 6 of the interviews document: completed planning journeys and written commitments [repo].
 
