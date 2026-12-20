@@ -90,6 +90,9 @@ def test_end_of_river():
     assert rp.end_said(stem(into="Woolwich Reach", end_kind="runs")) == "Then Woolwich Reach"
     assert rp.end_said(stem(end_kind="sea")) == "Reaches the sea"
     assert rp.end_said(stem(end_kind="runs", tidal_from_km=40.0)) == "Reaches the sea"
+    # No channel below in the map data and not at the coast: said as not known, never the sea, even with a tidal reach.
+    assert rp.end_said(stem(end_kind="unknown")) == "Where it flows next is not in the map data"
+    assert rp.end_said(stem(end_kind="unknown", tidal_from_km=40.0)) == "Where it flows next is not in the map data"
 
 
 def test_short_label_cuts_at_a_word():
