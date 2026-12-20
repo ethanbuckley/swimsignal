@@ -63,14 +63,14 @@ test('at every designated bathing water the answer says the EA advice could not 
   // on what it could read keeps the EA advice.
   assert.match(h, /^<h2 /);
   assert.equal(vm.runInContext('liveRow', ctx)(frensham), '<p class="live-row">Live status from the overflow upstream: not spilling at the last poll.</p>');
-  assert.match(h, /<p class="cover">Today's official advice was not checked\. <a href="https:\/\/environment\.data\.gov\.uk\/bwq\/profiles\/profile\.html\?site=ukj2310-11945">Check Environment Agency advice<\/a>\.<\/p><p class="issued">/);
+  assert.match(h, /<p class="cover">SwimSignal cannot see today's official advice here\. <a href="https:\/\/environment\.data\.gov\.uk\/bwq\/profiles\/profile\.html\?site=ukj2310-11945">Check the Environment Agency's advice<\/a>\.<\/p><p class="issued">/);
   // The embed card says it under what to do, and links the EA's page.
   const card = Embed.card(frensham, { generated_at: GEN }, NOW);
   assert.match(text(card), /Usual care: [^.]+\. The Environment Agency's advice for today could not be checked\. The Environment Agency’s page says when bathing is not advised\./);
   L.setToday(DATES[0]);
   // The shared picture and the sites page say it short.
-  assert.match(html, /eaUnchecked\(d\) \? "Today's EA advice not checked: see the EA's page"/);
-  assert.match(Sites.words(frensham).why, /Today's EA advice not checked: see the EA's page\./);
+  assert.match(html, /eaUnchecked\(d\) \? "Today's EA advice not shown: see the EA's page"/);
+  assert.match(Sites.words(frensham).why, /Today's EA advice not shown: see the EA's page\./);
 });
 
 // ------------------------------------------------------------------------------ 2. a recent failed sample
@@ -524,7 +524,7 @@ test('Not known here: a row for each gap, in the words it had, and no tile witho
   assert.deepEqual(said(hereford), [
     ['Live readings', '14 of 14 not reporting', 'With no live reading, they could be spilling unseen. Dŵr Cymru Welsh Water has no live feed SwimSignal reads.'],
     ['Overflows in Wales', 'Not counted', 'Overflows in Wales are not counted: about 29% of the river within 60 km above this spot is in Wales.']]);
-  // Today's EA advice not checked: said once, in the line beside the answer that links the advice (5 Nov 2026), not here too.
+  // Today's EA advice not shown: said once, in the line beside the answer that links the advice (5 Nov 2026), not here too.
   assert.deepEqual(said(frensham), []);
   // Every overflow reporting, no access note, not a bathing water: no gap, and no tile.
   const quiet = week(['low', 'low', 'low', 'low', 'low']);

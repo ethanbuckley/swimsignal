@@ -66,8 +66,8 @@ test('the line on what the forecast could read: live readings, days with no fore
     now: {label: 'low', discharging_upstream: 0, monitored_upstream: 10},
     classification: {class: 'poor', year: 2025, url: 'https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukg2200-36060'}});
   assert.equal(text(vm.runInContext('coverLine', ctx)(ludlow)), 'Overflows in Wales not counted '
-    + "(12% of the river above). Today's official advice was not checked. Check Environment Agency advice .");   // text() spaces the link's end
-  assert.match(vm.runInContext('coverLine', ctx)(ludlow), /<a href="#ea-today">Check Environment Agency advice<\/a>/);
+    + "(12% of the river above). SwimSignal cannot see today's official advice here. Check the Environment Agency's advice .");   // text() spaces the link's end
+  assert.match(vm.runInContext('coverLine', ctx)(ludlow), /<a href="#ea-today">Check the Environment Agency's advice<\/a>/);
   // Nothing to say, no line: a plain level with nothing upstream, not a bathing water.
   assert.equal(vm.runInContext('coverLine', ctx)(spot(['low', 'low', 'low', 'low', 'low'], {upstream_summary: {overflows: 0}})), '');
   for (const s of [lb, ludlow]) assert.doesNotMatch(vm.runInContext('coverLine', ctx)(s), /\blow\b/i);

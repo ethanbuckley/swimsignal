@@ -357,7 +357,7 @@ function answer(s, iso, data, nowMs) {
     note: cl.word ? `${cl.where}, ${cl.when}. Not a bacteria test.` : `${cl.where}${cl.when ? `, last read ${cl.when}` : ''}` });
   if (o) out.apart = `This level is SwimSignal's forecast. The official ${o.restricts ? 'advice' : 'notice'} above is separate.`;
   // The Environment Agency's own advice for today cannot be read by the build or the page: said, with where to look.
-  if (!o && eaUnchecked(s)) out.unchecked = { text: "Today's official advice was not checked.", link: httpsLink((s.classification || {}).url) ? s.classification.url : '', words: 'Check Environment Agency advice' };
+  if (!o && eaUnchecked(s)) out.unchecked = { text: "SwimSignal cannot see today's official advice here.", link: httpsLink((s.classification || {}).url) ? s.classification.url : '', words: "Check the Environment Agency's advice" };
   return out;
 }
 
@@ -384,7 +384,7 @@ function pictureOf(s, iso, data, nowMs) {
     lead: a.lead ? a.lead.replace(/\.?$/, '.') : '', head: a.head, level: a.level, tone: toneOf(a.level),
     why: [a.modelled, ...a.why].filter(Boolean),
     // Today's advice not checked where the page says so (not under an official notice), in the picture's short words.
-    notes: [walesWords(s, true), trialWords(s, true), a.unchecked ? "Today's EA advice not checked: see the EA's page" : ''].filter(Boolean),
+    notes: [walesWords(s, true), trialWords(s, true), a.unchecked ? "Today's EA advice not shown: see the EA's page" : ''].filter(Boolean),
     days, caption: days.length ? (on ? PICTURE_DAYS : PICTURE_RAIN) : '',
     issued: `${Number.isFinite(t) ? `Forecast issued ${new Date(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, ${hm(t)}. ` : ''}${PICTURE_NOT}` };
 }

@@ -26,7 +26,7 @@ test('no issue in the window: says so, and names the nearest kept before', () =>
 
 test('a level change says both issued levels and no reason', () => {
   const t = text(ENTRY);
-  assert.match(t, /Today's sewage spill risk is very high\. The forecast before said moderate\./);
+  assert.match(t, /Today's risk level is very high\. The forecast before said moderate\./);
   assert.match(t, /17 now, none at the forecast before \(65 of 65 overflows reporting at both\)/);
   assert.doesNotMatch(t, /because|due to|caused by|so the risk/i);
 });
