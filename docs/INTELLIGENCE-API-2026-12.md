@@ -270,7 +270,7 @@ Fixed costs before the first commercial call, from figures already in the repo:
 | Total | about £100 to £135 | arithmetic on the rows above |
 
 So three organisation customers, or one portfolio customer, cover the running costs. A company, a solicitor's
-review of the terms and the check of Ethan's employment contract are one-off steps with costs I cannot estimate.
+review of the terms and the owner's private pre-sale check are one-off steps with costs I cannot estimate.
 
 ### 7a. The free research tier (built in the prototype, not offered)
 
@@ -353,7 +353,7 @@ None of these is needed for the prototype. Each is needed before stage 1 or 2.
    refit were no worse than production on the live autumn and on 2025
    ([GFS-RAIN-BENCHMARK-2026-12](GFS-RAIN-BENCHMARK-2026-12.md), [GFS-RAIN-BACKTEST-2025](GFS-RAIN-BACKTEST-2025.md));
    a shadow log comes next, and switching production is a separate decision.
-4. The steps in README "Before taking money", led by the employment contract check.
+4. The steps in README "Before taking money", led by the owner's private pre-sale check.
 
 ## 11. How to run and test
 
