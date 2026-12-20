@@ -578,7 +578,7 @@ function nxSaved() {
   if (listForm && !secOpen.has('nx-manage')) { for (const k of [...secOpen]) secOpen.delete(k); secOpen.add('nx-manage'); }
   const card = s => `<li class="nx-scard"><div class="nx-shead"><a class="nx-sname" href="${link({ id: s.id })}">${nxPhoto(s.id, 'nx-thumb')}<span><b>${esc(s.name)}</b><span class="meta">${esc(s.river && !s.name.includes(s.river) ? s.river : s.area || '')}</span></span></a>
       <button type="button" class="nx-keep" data-do="unsave" data-id="${esc(s.id)}" aria-label="Remove ${esc(s.name)} from ${many ? esc(cur.name) : 'your saved places'}">${IC.save}</button></div>
-    ${nxCells(s)}${nxNotice(s, true)}${since(s.id)}</li>`;
+    ${nxCells(s)}${nxNotice(s, true)}${since(s.id)}${window.SinceYesterday ? window.SinceYesterday.briefSlot(s.id, isToday) : ''}</li>`;
   const tool = (to, ic, k, fig) => `<li><button type="button" class="nx-setting" data-do="jump" data-to="${to}">${ic}<span>${k}</span><b>${fig}</b>${NX_IC.chev}</button></li>`;
   const alertFig = !DATA.push && !DATA.email ? '' : alertsOn === true ? 'On' : DATA.push && window.PVAlerts.can() !== 'yes' ? 'Not here' : 'Off';
   const swims = typeof journalNow === 'function' ? journalNow().length : 0, fw = mine.length > 1 && typeof fwSection === 'function';
@@ -1198,7 +1198,7 @@ function savedHtml() {
   // all, only while today is shown, since the note kept is of today's level. Nothing over them on a first look.
   const sum = isToday && mine.length && typeof sinceSummaryFor === 'function' ? sinceSummaryFor(mine, DATA.generated_at) : null;
   const since = id => isToday && typeof sinceSaid === 'function' ? sinceSaid(spotOf(id), DATA.generated_at) : '';
-  const row = r => `<li class="has-x">${rowLink(r, day)}<button type="button" class="x" data-do="unsave" data-id="${esc(r.id)}" aria-label="Remove ${esc(r.name)} from ${many ? esc(cur.name) : 'your saved places'}">${IC.x}</button>${since(r.id)}</li>`;
+  const row = r => `<li class="has-x">${rowLink(r, day)}<button type="button" class="x" data-do="unsave" data-id="${esc(r.id)}" aria-label="Remove ${esc(r.name)} from ${many ? esc(cur.name) : 'your saved places'}">${IC.x}</button>${since(r.id)}${window.SinceYesterday ? window.SinceYesterday.briefSlot(r.id, isToday) : ''}</li>`;
   const movable = LISTS.lists.map(l => ({ l, spots: l.spots.map(spotOf).filter(Boolean) })).filter(x => x.spots.length);
   const tools = listForm === 'new' || listForm === 'rename' ? `<form class="listform" onsubmit="return false"><label for="list-name">${listForm === 'new' ? 'Name the new list' : 'A new name for this list'}</label>
       <div class="field"><input id="list-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" value="${listForm === 'rename' ? esc(cur.name) : ''}"></div>
@@ -2373,7 +2373,7 @@ function placeHtml() {
           s.unlisted ? '' : '<p class="meta chat-said" id="chat-said" role="status"></p>'}` : ''}</div>
       ${condsHtml(s, day)}
     </div>
-    ${window.RiverChart && !s.unlisted ? window.RiverChart.slot(s, day === today(), now()) : ''}
+    ${window.RiverChart && !s.unlisted ? window.RiverChart.slot(s, day === today(), now()) : ''}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
     ${rainDaysTile(s)}
     ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s))}
@@ -2618,9 +2618,9 @@ function draw(opts = {}) {
   if (!s && route.screen === 'find' && app.querySelector('.brief')) noteMorning(briefSpots());
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
-    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
+    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
   unfold(app.querySelector('section.sec[data-sec].open'));
-  if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); } else jsaved = null;
+  if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); if (window.SinceYesterday) window.SinceYesterday.mountBriefs(app); } else jsaved = null;
   if (route.view === 'plan') mountOuting();
   if (key !== lastKey && s && listed(s.id)) countAction('spot', s.id);   // opened, not drawn again
   if (route.view === 'plan' && PLAN && PLAN.from) { const f = PLAN.from, at = f.here ? 'here' : `${f.lat},${f.lon}`;

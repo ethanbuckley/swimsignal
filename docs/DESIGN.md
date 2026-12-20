@@ -9155,3 +9155,38 @@ samples and sources. Code: `src/dipcast/river_recovery.py` (facts), `rcSince` in
 network and overflow table read from a scratch `DIPCAST_ROOT`; inputs fingerprinted before and after), at 375 and
 1,440 px with no sideways scroll; the place page block at the River Wey, Waverley (above its range at the time) and
 Thames at Hurley (back inside). **Not checked:** Safari, a screen reader, a real phone.
+
+## Since yesterday (20 December 2026)
+
+A box on a listed place's Today tab, beside the river level box: what changed since the forecast issued about a day
+before. Files: `src/dipcast/since_yesterday.py` (the facts, written by the issue history step into
+`data/since-yesterday.json` after the pages) and `src/dipcast/site/preview/yesterday.js` (the words). **New**, built
+on the issued-forecast history (**already decided**: "What changed since the last update", issue_history.py, 30 Oct).
+
+- **Which two issues.** This issue and the kept issue nearest 24 hours before it, only if it is 20 to 28 hours older.
+  The head names both issue times in UK time and the gap in hours. With none in that window it says so, and names the
+  nearest kept before, and still gives the readings below. A kept issue can be one whose deploy then failed: the
+  history keeps issues, not deployments. The file names the issue id, so it can be checked.
+- **Issued with issued.** Today's sewage spill risk as each issue gave it ("The forecast before did not cover today"
+  where the earlier issue had no today); overflows upstream reporting a spill and how many were reporting, "not known"
+  where a feed was down or late (never 0); official advice by what it says, not by the day it was checked; the EA
+  rating; a newer lab sample or algae check. Lines appear for advice, rating, sample and algae only when they changed.
+- **Reading with reading.** The place gauge's latest reading and the one 24 hours before on the gauge's own time
+  step, both with their UK times; the change is worked from the rounded figures shown. A reading over 6 hours old at
+  the issue, or a missing reading 24 hours before, is said and not compared.
+- **Rain.** The estimated rain on yesterday's and the day before's whole UK days, "a weather model's estimate, not a
+  rain gauge" (**already decided**: "Rain day by day"); a missing day is "no estimate".
+- **No cause.** No line says why. The foot: "Issued forecasts are compared with issued forecasts and readings with
+  readings. Changes seen at the same time are not evidence that one caused the other, and the river level says
+  nothing about bacteria in the water."
+- **Hidden until filled.** Nothing shows if the file cannot be read, on other days' tabs, or for unlisted points. One
+  request per visit, shared across places.
+- **Saved places.** Under each saved place on today, one line of only what moved, or nothing: "Since yesterday:
+  today's risk very high, moderate in the forecast 23 hours before" (issued with issued), "river 0.55 m lower than 24
+  hours before" (reading with reading), official advice changed, a newer lab sample. The river only at 0.05 m or more.
+  It sits beside "since you last looked" (since.js), which compares with this browser's last visit, not with an issue.
+
+**Checked:** live files of the 12:10 UTC build of 20 December against the kept history (the 13:08 UTC issue of 19
+December, 23 hours before), 142 places, 113 with a gauge (110 compared, 2 stale, 1 unreadable), at 375 and 1,440 px
+with no sideways scroll and no script error. Screenshots in `docs/since-yesterday-2026-12/`. **Not checked:** Safari,
+a screen reader, a real phone, a day with no kept issue in the window on the live site.
