@@ -9254,7 +9254,7 @@ Idea 8 of the wildlife brief. Code: `journal.js`. Tests: `tests/site_journal.tes
   record, send it to iRecord, and leave out nests and other sensitive places."
 - **Public submission to SwimSignal: not built** (**new**, blocked). It would need moderation, consent and the safe
   handling of exact locations of people and sensitive species, and SwimSignal has none of these for sightings. iRecord
-  has verification and sensitivity rules of its own, so the handoff is a link, not a feed.
+  has verification and sensitivity rules of its own, so the handoff is a link, not a feed. *Superseded the same day*: see "Wildlife notes from swimmers", which uses the reviews service's moderation.
 
 ## The water temperature against the same weeks in past years (20 December 2026)
 
@@ -9464,3 +9464,29 @@ worked (Ko-fi checked in a browser 20 December: loads, "Support SwimSignal", one
   environmental-data page returns "Page Not Found". Each source now links the Wayback Machine's copy of the very page
   ("Defra (archived copy)"), so a fact stays checkable against what it was read from. `scripts/check_links.py` finds
   the next one.
+
+
+## Wildlife notes from swimmers (20 December 2026)
+
+Idea 8 of the wildlife brief, public part. **Reverses** "Public submission to SwimSignal: not built" (same day, above):
+that entry missed that the reviews service already has the moderation, consent and location handling it asked for.
+Code: `reviews/src/rules.js` (`VISIT_KINDS.wildlife`, `WILDLIFE_CHECK`), `reviews/src/index.js` (`submitVisit`,
+`checkWildlife`, `visit_kinds` in `/published`), `reviews/src/moderate.js`, `src/dipcast/site/visits.js`,
+`src/dipcast/reviews.py`. Tests: `reviews/test/visits.test.js`, `tests/site_visits.test.cjs`, `tests/test_reviews.py`.
+
+- **A tick on "Recent visits"** (**already decided**: "Quick notes on a visit", the reviews README), "Wildlife (say
+  what in the words below)", shown as "Wildlife seen" for a week. It must have words.
+- **Always read first** (**new**): even a note of the tick alone waits for the operator, unlike other ticks
+  (`PUBLISH_TICKS_AT_ONCE` does not apply). The moderation page reminds the operator of the rule on every wildlife
+  note, and flags one whose words name a nest, den, holt, sett, roost or breeding site or a species protected from
+  disturbance ("Check before publishing"). The flag never refuses a note: the operator decides.
+- **Tied to the spot, never to the swimmer** (**already decided**: photos are re-saved on the phone without their
+  position; a note names no one).
+- **Not checked by a recorder** (**new**): each published note says "What one swimmer saw, not checked by a wildlife
+  recorder". It sits after every warning, and no "good visit" line is drawn above it, since a sighting is not news
+  about the water.
+- **No feed to recorders** (**new**): SwimSignal passes nothing on. The form and the terms send a swimmer to iRecord
+  to add a sighting to the public record.
+- **Offered only once the Worker takes it** (**new**): the Worker lists its ticks in `/published` (`visit_kinds`); the
+  build copies the list into `reviews/index.json`, and the page offers the wildlife tick only when it is listed. Until
+  the Worker is deployed (`npx wrangler deploy` in `reviews/`, Ethan's step; no migration) nothing changes on the page.

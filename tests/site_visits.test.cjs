@@ -11,7 +11,7 @@ const rows = (list, mine = [], confirmed = {}) => v.visitRows(list, mine, 'wharf
 
 test('the page has the same ticks, days and tones as the service', async () => {
   const { VISIT_KINDS } = await import('../reviews/src/rules.js');
-  const page = Object.fromEntries(Object.entries(v.VISIT_KINDS).map(([k, x]) => [k, { days: x.days, tone: x.tone, ...(x.confirm ? { confirm: true } : {}) }]));
+  const page = Object.fromEntries(Object.entries(v.VISIT_KINDS).map(([k, x]) => [k, { days: x.days, tone: x.tone, ...(x.confirm ? { confirm: true } : {}), ...(x.waits ? { waits: true } : {}) }]));
   assert.deepEqual(page, VISIT_KINDS);
   for (const x of Object.values(v.VISIT_KINDS)) assert.ok(x.ask && x.say);
   assert.ok(v.VISIT_KINDS.pollution.say.startsWith('Suspected') && v.VISIT_KINDS.algae.say.startsWith('Suspected'));
@@ -97,4 +97,27 @@ test('the form says what is wrong before the service does', () => {
 test('words from a note are escaped', () => {
   const [r] = rows([note(1, ['busy'], { text: '<img src=x onerror=alert(1)>' })]);
   assert.match(v.visitItem(r, TODAY), /&lt;img src=x onerror=alert\(1\)&gt;/);
+});
+
+// Wildlife notes from swimmers (docs/DESIGN.md, "Wildlife notes from swimmers", 20 December 2026).
+test('the wildlife tick is offered only once the deployed Worker lists it', () => {
+  const ids = data => v.visitOffered(data).map(([k]) => k);
+  assert.ok(!ids({}).includes('wildlife') && !ids(null).includes('wildlife'), 'a file from an older Worker: no wildlife tick');
+  assert.ok(ids({ visit_kinds: ['busy', 'wildlife'] }).includes('wildlife'));
+  assert.ok(ids({}).includes('busy'), 'the ticks that need no operator are always offered');
+  assert.ok(!v.visitFormHtml({}).includes('value="wildlife"'));
+  const form = v.visitFormHtml({ visit_kinds: Object.keys(v.VISIT_KINDS) });
+  assert.ok(form.includes('value="wildlife"') && /Leave out nests, dens, holts, setts and roosts/.test(form) && form.includes('https://irecord.org.uk/'));
+});
+
+test('a wildlife note must say what was seen, sits after warnings, and says it is unchecked', () => {
+  assert.equal(v.visitProblem({ kinds: ['wildlife'], when: 'today', text: ' ' }), 'Say what wildlife you saw.');
+  assert.equal(v.visitProblem({ kinds: ['wildlife'], when: 'today', text: 'A heron' }), '');
+  const list = rows([note(1, ['wildlife'], { text: 'A heron' }), note(2, ['steps'])]);
+  assert.deepEqual(list.map(x => x.live), [['steps'], ['wildlife']], 'a sighting never sits above a warning');
+  assert.equal(v.visitCaveat(list, false)[0], -1, 'a sighting is not good news about the water, so no caveat line');
+  const html = v.visitItem(list[1], TODAY);
+  assert.match(html, /Wildlife seen/);
+  assert.match(html, /not checked by a wildlife recorder/);
+  assert.match(html, /class="rv vn vn-nature"/);
 });
