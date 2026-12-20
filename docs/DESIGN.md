@@ -7907,8 +7907,22 @@ That water passes the Wharfe's mouth and never enters the Wharfe.
   `test_water_that_only_reaches_the_mouth_down_another_river_is_not_counted`.
 - **Figures above are as they were.** The counts recorded on 13 and 14 December (3,628 entries in the samples, and
   the rest) were made under the old rule and are kept as recorded; they overstate the overflows that reach each river.
+- **Audited** in docs/RIVER-MOUTH-AUDIT-2026-12.md, with the pages before and after and one row per page and overflow
+  kept in `docs/river-mouth-audit-2026-12/`. An independent walk down from each overflow, distributaries included, agrees
+  with the new rule on all 41,389 pairs. It lists where snapping or naming is uncertain, among them 29 excluded
+  overflows the company names for the river itself, and 81 overflows now on no river page.
+- **The map's popup says an overflow's last spill** (**new**; the words are **already decided**, a place's Upstream
+  list, "Last spill ended 18 Dec"). 81 overflows leave every river page (the sea, Benfleet Creek, the Castle Eden
+  Burn). Checked on the live site, none is on an overflow record page or a place's Upstream list, and 17 are in a beach
+  page's group. South Street Queenborough, which spilled on 18 December, was then only a grey "Not discharging." dot
+  on the map, so the popup of an overflow that is not discharging now adds its last spill (`model.js`, `statusLine`).
+  It says nothing about where the water goes. The overflow layer stays off by default (**already decided**, 19
+  December); whether a recent spill should show while it is off is left to Ethan.
+- **What it is not.** This fixes which river an overflow's water enters (upstream attribution). It says nothing about
+  water quality, and a shorter list on a page does not mean cleaner or safer water. No place's level changes.
 - **Not done.** The Medlock, the Wheelock and Sketchley Brook say "Reaches the sea": their last node has no way out in
-  the network, though all three are inland. Not checked on the live site after the merge.
+  the network, though all three are inland. The Yorkshire Don has no river page. Not checked on the live site after
+  the merge.
 
 ## Samples here by river groups (14 December 2026)
 

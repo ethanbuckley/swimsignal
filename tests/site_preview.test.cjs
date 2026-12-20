@@ -1190,7 +1190,14 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
   assert.match(APP, /with a live reading/); assert.match(APP, /Zoom in for each one's name and status\./);
   assert.match(MAP, /fetch\(`data\/overflows\/\$\{k\}\.json`\)/); assert.doesNotMatch(MAP + APP, /overflows\.geojson/);
   // The mark and the words are Upstream's own (model.js markOf, statusSaid), so a stale "not discharging" is 'unknown'.
-  assert.match(APP, /mark: p => P\.markOf\(p, now\(\)\)/); assert.match(APP, /P\.statusSaid\(p, now\(\)\)/);
+  assert.match(APP, /mark: p => P\.markOf\(p, now\(\)\)/); assert.match(APP, /P\.statusLine\(p, now\(\)\)/);
+  // Its last spill, in Upstream's words, unless it is discharging: an overflow on no river page and above no place
+  // (Queenborough, 18 Dec 2026) otherwise read only "Not discharging." (docs/RIVER-MOUTH-AUDIT-2026-12.md).
+  const NOW3 = Date.parse('2026-12-20T12:10:00Z'), fresh = '2026-12-20T11:37:00Z';
+  assert.match(M.statusLine({ status: 0, data_state: 'live', feed_updated_at: fresh, latest_event_end: '2026-12-18T15:20:00Z' }, NOW3),
+    /^Not discharging\. Last spill ended 18 Dec( 2026)?\.$/);
+  assert.equal(M.statusLine({ status: 0, data_state: 'live', feed_updated_at: fresh }, NOW3), 'Not discharging.');
+  assert.equal(M.statusLine({ status: 1, latest_event_end: '2026-12-18T15:20:00Z' }, NOW3), 'Discharging now.');
   const NOW2 = Date.parse('2026-12-04T12:00:00Z');
   assert.equal(M.markOf({ status: 1 }, NOW2), 'spilling');
   assert.equal(M.markOf({ status: 0, data_state: 'live', feed_updated_at: '2026-12-04T11:00:00Z' }, NOW2), 'quiet');
