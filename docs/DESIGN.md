@@ -7911,6 +7911,13 @@ That water passes the Wharfe's mouth and never enters the Wharfe.
   kept in `docs/river-mouth-audit-2026-12/`. An independent walk down from each overflow, distributaries included, agrees
   with the new rule on all 41,389 pairs. It lists where snapping or naming is uncertain, among them 29 excluded
   overflows the company names for the river itself, and 81 overflows now on no river page.
+- **The 65 flagged overflows reviewed, none moved.** The 29 excluded overflows the company names for the river
+  itself, and the 36 kept that it names for the river below, were checked against the feed and every annual return
+  (not the consents register, internal use only). 7 are confirmed (for example a different Chorlton Brook and Mill
+  Stream), 12 name the same water in another way (Lake Lothing as Inner Harbour) and 46 stay uncertain. None is
+  corrected: for the 7 whose records agree on one river with a link of it within 30 m, the nearest point on that link
+  is at or within 12 m of the confluence, inside the position's uncertainty, so a new join would be invented. One row each, with its reason, in
+  `docs/river-mouth-audit-2026-12/conflict_resolution.csv`.
 - **The map's popup says an overflow's last spill** (**new**; the words are **already decided**, a place's Upstream
   list, "Last spill ended 18 Dec"). 81 overflows leave every river page (the sea, Benfleet Creek, the Castle Eden
   Burn). Checked on the live site, none is on an overflow record page or a place's Upstream list, and 17 are in a beach

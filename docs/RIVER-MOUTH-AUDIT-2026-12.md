@@ -135,6 +135,47 @@ rule, so the PR does not change them.
 5. **The last node has two ways out** (pre-existing; 3 pages: River Rea, Ford Brook, River Torne). The change has no
    effect on them.
 
+### Review of lists 1 and 3 against company records (20 December 2026)
+
+Each of the 65 overflows in lists 1 and 3 was checked against the company records the project may publish: the live
+feed (position and receiving watercourse) and every annual return from 2021 to 2025 (position, receiving water, WFD
+water body), with the OS Open Rivers network. The EA consents register was not used, because the project treats it as
+internal use only. The evidence is in `conflict_evidence.csv` and the decision for each overflow, with its reason, in
+`conflict_resolution.csv`.
+
+| Resolution | List 1 (excluded) | List 3 (kept) | Meaning |
+|---|---:|---:|---|
+| Confirmed | 5 | 2 | The records support what the page now does. |
+| Same water | 0 | 12 | The page and the records name the same water in two ways, so there is nothing to correct. |
+| Uncertain | 24 | 22 | The evidence cannot settle which river receives the water. |
+| Corrected | 0 | 0 | |
+
+- **Confirmed.** Five list 1 overflows are on a different stream of the same name: two on a Chorlton Brook at
+  Cheadle, whose returns since 2023 say Micker Brook, and three on the Mill Stream at Baltonsborough, about 6 km from
+  the page's Mill Stream at Glastonbury. In list 3, Cargo Fleet SPS (returns since 2023 say Ormsby Beck) and Tatt
+  Yalding (every return says River Beult) belong on the smaller river they are kept on.
+- **Same water.** OS Open Rivers gives Lake Lothing, The Horse Shoe and Woolwich Reach the alternative names Inner
+  Harbour, River Tees and River Thames, the names in the records.
+- **Why nothing was corrected.** A correction needs a position the records support. Seven overflows have records
+  that agree on one river, with a link of that river within 30 m. For all seven, the nearest point on that link is at
+  the confluence node or within 12 m of it. That is inside the uncertainty of the position: four of the annual-return
+  grid references are rounded to 10 m, and a record gives where an outfall or works is, not the route of its pipe.
+  So the position cannot show which side of the confluence the water enters, and moving it would invent a join.
+  `data/raw/overflow_joins.csv` is also for a different case: an outfall on a stream OS Open Rivers does not draw,
+  placed where that stream meets one it does, from OS OpenMap Local.
+- **Uncertain**, by kind of evidence:
+  - 11 records name an unnamed tributary or ditch ("TRIB OF ...") that OS Open Rivers does not draw. These are the cases the
+    joins file is for, but each needs the tributary's course from OS OpenMap Local, which was not checked here.
+  - 9 have records that disagree with each other (for example River Brain in the feed and River Pant in every return),
+    are far apart (1,800 m for Retford Road No 2), name both rivers (River Calder and River Spen) or have no return.
+  - 7 have records that agree, but the position is at a confluence, as above.
+  - 19 have records that agree, but the position is closer to another link, and the named river is 61 m to 1,341 m
+    away (16) or has no link of that name nearby (3). For a kept one, such as the three Ouse Burn overflows that the records put in the Tyne estuary, the page may
+    over-count. For an excluded one, such as the two Aller Brook overflows, the page may miss it.
+- **Effect.** No page changes. A wrong exclusion is the riskier error for a swimmer, and the 24 uncertain list 1
+  overflows stay flagged in `check_excluded_named_for_this_river.csv` for a person with OS OpenMap Local or the
+  companies' outfall maps to place.
+
 ### Overflows that leave every river page, and where else they can be found
 
 81 overflows were on at least one page before and are on none after. One spilled within 48 hours: South Street
@@ -194,7 +235,8 @@ gap was there before this change and is listed under "Not done".
 - Whether a spill in the last 48 hours should be visible on the map while the overflow layer is off (it is off by
   default since 19 December). Ethan's decision; the popup line above helps only once the layer is on.
 - The Yorkshire Don has no river page; why `plan_rivers` misses it is not investigated here.
-- The 29 overflows in list 1 and the 36 in list 3 are not settled in `data/raw/overflow_joins.csv`.
+- 46 of the 65 overflows in lists 1 and 3 remain uncertain (see the review above); none is in
+  `data/raw/overflow_joins.csv`.
 - The three "Reaches the sea" pages, suggested as a separate task.
 
 ## Reproduce
