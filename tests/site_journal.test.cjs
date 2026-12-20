@@ -386,3 +386,24 @@ test('Save as a spreadsheet sits beside Save a copy, and only once there are swi
   assert.match(save, /new File\(\[journalCsv\(list, jnSpots\(\)\)\], name, \{ type: 'text\/csv' \}\)/);
   assert.match(save, /await jnDeliver\(file\)/);
 });
+
+// Wildlife seen (docs/DESIGN.md, "Wildlife in the swim journal", 20 Dec 2026): kept with the swim on the device, in the
+// list, the spreadsheet and a copy, and never on a swim that has none.
+test('wildlife seen is kept only where written, shown, and in the spreadsheet', () => {
+  const e = j.journalEntry({ id: 'stour-dedham', date: TODAY, wild: '  A heron, damselflies  ' });
+  assert.equal(e.wild, 'A heron, damselflies');
+  assert.ok(!('wild' in j.journalEntry({ id: 'stour-dedham', date: TODAY })));
+  assert.ok(!('wild' in j.journalEntry({ id: 'stour-dedham', date: TODAY, wild: 42 })));
+  assert.equal(j.journalEntry({ id: 'x-y', date: TODAY, wild: 'a'.repeat(400) }).wild.length, j.JOURNAL_LIMITS.wild);
+  assert.match(j.journalItem(e), /<span class="jn-k">Wildlife seen:<\/span> A heron, damselflies/);
+  const csv = j.journalCsv([e]);
+  assert.match(csv.split('\r\n')[0], /"Note","Wildlife seen"$/);
+  assert.match(csv.split('\r\n')[1], /"A heron, damselflies"$/);
+  assert.match(j.journalProblem({ date: TODAY, wild: 'a'.repeat(201) }, TODAY), /wildlife you saw to 200 characters/);
+});
+
+test('the form asks for wildlife as optional, says it is kept here, and points public records to iRecord', () => {
+  const f = j.journalFormHtml(TODAY, '12:00');
+  assert.match(f, /<label class="rv-q" for="jn-wild">Wildlife you saw <span class="rv-opt">Optional<\/span><\/label>/);
+  assert.match(f, /Kept here with your swim, never sent\. To add a sighting to the public record, send it to <a href="https:\/\/irecord\.org\.uk\/">iRecord<\/a>/);
+});
