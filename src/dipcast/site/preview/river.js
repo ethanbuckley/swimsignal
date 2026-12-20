@@ -126,8 +126,42 @@ function slot(s, isToday, nowMs) {
     <p class="rc-legend" id="rc-legend" aria-hidden="true"></p>
     <p class="rc-note" id="rc-note"></p>
     <p class="meta rc-said" id="rc-said"></p>
+    ${rcSince(rs, lake)}
     ${aheadLines(s, nowMs)}
   </section></div>`;
+}
+// "Since the highest reading" (docs/DESIGN.md, "Since the peak: the river's level after a high", 20 December 2026): the
+// measured facts the build worked out from the same file (river_state.recovery, src/dipcast/river_recovery.py), in words.
+// Measured only: no time to return is forecast here (docs/RIVER-RECOVERY-2026-12.md), and every version says the level is
+// not a measure of water quality. Nothing without the facts or without a usual range to measure against.
+function rcSinceWords(f, lake) {
+  const it = lake ? 'The lake' : 'The river';
+  if (!f || !f.range || f.ever_above === null || f.ever_above === undefined) return null;
+  const at = iso => { const t = Date.parse(iso); return Number.isFinite(t) ? rcWhen(t) : 'an unknown time'; };
+  // The top to 3 places when 2 would make the highest reading and the top read the same (0.21 above a top of 0.21).
+  const close = (f.peak_mm / 1000).toFixed(2) === Number(f.range.high_m).toFixed(2);
+  const top = Number(f.range.high_m).toFixed(close ? 3 : 2);
+  const early = f.peak_at_start ? ' (it may have been higher before these readings start)' : '';
+  const peak = `The highest reading in the last 7 days was ${rcM(f.peak_mm)} m, at ${at(f.peak_at)}${early}.`;
+  const nowSaid = f.below_peak_mm > 0 ? `The latest is ${rcM(f.now_mm)} m, ${rcM(f.below_peak_mm)} m below that.` : 'The latest reading is that highest one.';
+  const miss = f.missing ? ` ${f.missing} of ${f.slots} readings are missing.` : '';
+  if (!f.ever_above) return { k: 'inside', said: `${peak} No reading was above the usual range (top ${top} m). ${nowSaid}${miss}` };
+  const from = f.above_from_start ? 'since before these readings start' : `from ${at(f.above_from)}`;
+  if (f.above_now) {
+    return { k: 'above', said: `${peak} ${it} has been above its usual range ${from}, and the latest reading is still `
+      + `${rcM(f.over_top_mm)} m above its top (${top} m). ${nowSaid}${miss} When it will be back inside is not forecast here.` };
+  }
+  const back = f.back_gap ? `between ${at(f.last_above_at)} and ${at(f.back_at)} (readings are missing between them)` : `at ${at(f.back_at)}`;
+  const after = !Number.isFinite(f.hours_after_peak) ? '' : f.hours_after_peak < 1 ? ', less than an hour after the highest reading'
+    : `, ${Math.round(f.hours_after_peak)} hour${Math.round(f.hours_after_peak) === 1 ? '' : 's'} after the highest reading`;
+  return { k: 'back', said: `${peak} It was above its usual range ${from} and came back inside it (top ${top} m) ${back}${after}. ${nowSaid}${miss}` };
+}
+function rcSince(rs, lake) {
+  const w = rcSinceWords(rs && rs.recovery, lake), what = lake ? 'lake' : 'river';
+  if (!w) return '';
+  return `<div class="rc-since" data-k="${w.k}"><h3>Since the highest reading</h3><p>${rcEsc(w.said)}</p>`
+    + `<p class="meta">The ${what} level is not a measure of water quality. A ${what} back inside its usual range can still carry `
+    + 'sewage or farm run-off: the level says nothing about bacteria in the water.</p></div>';
 }
 // RIVER-LEVEL-AHEAD's lines, in the words Ethan picked by the switch's letter (outing.js, levelAhead), each tagged an
 // estimate. Nothing when the build put no forecast on the page.
@@ -329,7 +363,7 @@ function mount(root, s, nowFn) {
   if ('ResizeObserver' in window) { let last = box.clientWidth; rcObs = new ResizeObserver(() => { if (box.clientWidth !== last) { last = box.clientWidth; draw(); } }); rcObs.observe(box); }
 }
 
-const api = { slot, mount, chartSvg, aheadLines, rcIssued, rcUpTo, rcApart, rcAt, RC_APART_M, rcPoints, rcWindow, rcRuns, rcSummary, rcAhead, rcPath, rcTicks, rcWanted, RC_VIEWS };
+const api = { slot, mount, chartSvg, rcSince, rcSinceWords, aheadLines, rcIssued, rcUpTo, rcApart, rcAt, RC_APART_M, rcPoints, rcWindow, rcRuns, rcSummary, rcAhead, rcPath, rcTicks, rcWanted, RC_VIEWS };
 if (typeof window !== 'undefined') window.RiverChart = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

@@ -175,7 +175,8 @@ def test_the_forecast_half_reads_no_page_source():
 # reads it before adding it.
 READERS = {"cards": "RERUN", "signs": "pages", "overflow_record": "pages", "profile": "pages", "quality": "pages",
            "water_pages": "pages",   # water/<id>/, from site/water.html: write_pages writes them, so a page-only build does too
-           "ratings_page": "pages"}   # ratings.html, from site/ratings.html: write_pages writes it too
+           "ratings_page": "pages",   # ratings.html, from site/ratings.html: write_pages writes it too
+           "notebook": "pages"}   # notebook/, with site/notebook.js: write_pages writes it (write_notebook)
 SOURCE_DIRS = ("site", "pages", "docs")
 
 

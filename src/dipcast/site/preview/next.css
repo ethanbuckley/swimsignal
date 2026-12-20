@@ -452,6 +452,9 @@ html.nx.pn .pn-group > section.sec, html.nx.pn .pn-group > section { margin-top:
   html.nx.pn .pn-place > .pn-flag { grid-column: 1 / -1; grid-row: 1; margin-inline: 0; }
   html.nx.pn .pn-place > .pn-left { grid-column: 1; grid-row: 2; }
   html.nx.pn .pn-place > .pn-right { grid-column: 2; grid-row: 2; }
+  /* The footer goes under both columns, never into the first row the Preview line used to hold: auto-placed, it went
+     to the top of the page (20 December 2026). The share sheet is in the left column, under Share. */
+  html.nx.pn .pn-place > .foot { grid-column: 1 / -1; grid-row: 3; }
   html.nx.pn .pn-place .hero { height: auto; }
   html.nx.pn .pn-place .hero img { width: 100%; height: 300px; object-fit: cover; border-radius: var(--r-card); }
   html.nx.pn .pn-place .hero figcaption { position: static; margin-top: 6px; }

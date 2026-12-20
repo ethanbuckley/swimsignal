@@ -1414,6 +1414,12 @@ button.rd-col:focus-visible { outline: 2px solid var(--focus); outline-offset: 1
 .rc-key-fc { height: 6px; background: var(--track); border: 1px dashed var(--ink); border-radius: 2px; }
 .rc-note { margin-top: 8px; font-size: var(--fs-note); }
 .rc-said { margin-top: 6px; }
+.rc-since { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.rc-since h3 { margin: 0 0 4px; font-size: var(--fs-body); }
+.rc-since p { margin: 4px 0 0; max-width: 640px; }
+.yd-list { margin: 8px 0 0; padding-left: 20px; max-width: 640px; font-size: var(--fs-note); }
+.yd-list li { margin: 4px 0; }
+.yd-foot { margin-top: 8px; max-width: 640px; }
 .rc-fc-block { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 .rc-issued { font-size: var(--fs-note); }
 .rc-issued.rc-warn { font-weight: 600; }
