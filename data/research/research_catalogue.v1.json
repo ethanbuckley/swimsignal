@@ -1763,8 +1763,15 @@
   },
   "1073": {
    "n": 1073,
-   "state": "open",
+   "state": "merged",
    "branch": "research/sat-sky-lake-20261220",
+   "branch_exists": true,
+   "date": "2026-12-20"
+  },
+  "1083": {
+   "n": 1083,
+   "state": "open",
+   "branch": "research/sat-rutland-olci-20261220",
    "branch_exists": true,
    "date": "2026-12-20"
   }
@@ -6162,10 +6169,10 @@
     "temperature"
    ],
    "project": "SAT-OBS",
-   "stage": "development",
+   "stage": "live",
    "verdict": "Sentinel-2 stays the only useful free colour source at the four Lake District outlines: 23 to 27 days a year met the clear rule. Landsat adds 0 to 2 colour dates, Sentinel-3 OLCI resolves none of the four, and no 1 km temperature pixel with a shore margin fits an English lake; MODIS at Windermere north was worse than the live estimate (RMSE 3.19 against 2.05 on 45 lake-days).",
    "scope": "Coniston Water, Derwent Water and both Windermere basins, 1 December 2025 to 30 November 2026; quality layers only (Sentinel-2 SCL, Landsat QA and aerosol), catalogue delays from 16 September to 15 December 2026, and a MODIS diagnostic at Windermere north against seen EA readings.",
-   "stage_note": "Draft #1070: record, results and Lab exhibit 1 section 6. Nothing reaches place pages or forecasts. The Rutland OLCI screen it named is done (#1083, null). Next: a Loch Lomond outline for the 1 km screen, and Ethan's choice on a USGS account for faster Landsat.",
+   "stage_note": "Live 20 Dec 2026 (#1070, merge d185f73f, site build run 50663855413; checked on swimsignal.co.uk the same day at 375 px): record, results and Lab exhibit 1 section 6. Nothing reaches place pages or forecasts. The Rutland OLCI screen it named is done (#1083, null). Next: a Loch Lomond outline for the 1 km screen, and Ethan's choice on a USGS account for faster Landsat.",
    "records": [
     {
      "doc": "docs/SAT-OBSERVATORY-2026-12.md",
@@ -6193,7 +6200,7 @@
    "stage": "archived",
    "verdict": "No, with the satellite's real publication delay: RMSE 1.889 against 1.896 °C, difference -0.007 (interval -0.027 to +0.010), and no better than a wrong year's sky. Exploratory: sky from the days just before a reading would help by about 0.05 °C, but four days of delay removes it.",
    "scope": "15,343 Environment Agency lake temperature readings, May to September 2000 to 2025, with HadUK-Grid air; trained on other lake folds in 2000 to 2012 and tested on the held-out fold in 2013 to 2025 (6,831 rows at 463 waters). MODIS Terra 8-day clear-sky share in a 7 km box around each sampling point.",
-   "stage_note": "Draft #1073. Nothing reaches the site. This feature is archived; a sunshine source published within a day or two would need its own frozen test.",
+   "stage_note": "#1073, merged 20 Dec 2026 (c253361b). Nothing reaches the site. This feature is archived; a sunshine source published within a day or two would need its own frozen test.",
    "reopen_when": "A free, reusable sunshine or cloud record published within about two days of each day, tested in a statement frozen before scoring on rows not used here.",
    "records": [
     {
@@ -6222,7 +6229,7 @@
    "stage": "waiting",
    "verdict": "A little, on seen rows: adding ECMWF sunshine from the fortnight before a reading lowers RMSE by 0.040 °C (interval 0.010 to 0.070) and beats a wrong-year placebo. Too small to change any range shown, and not independent: the idea came from the same rows.",
    "scope": "Environment Agency lake temperature readings, May to September 2017 to 2025; residual model fitted on 2017 to 2021 at other lake folds and tested on 2022 to 2025 at the held-out fold (3,332 rows at 322 waters). ECMWF IFS daily solar radiation via Open-Meteo, as a share of the sunshine possible.",
-   "stage_note": "#1073. Stage 2 frozen. The 2027 test is fixed in the record's section \"The 2027 test\": strict ecmwf_ifs025 previous_day1 radiation as primary, ERA5-Land air bridged as in #419, May to September 2027 EA lake rows fetched after 31 October 2027. Development only, not a live forecast. Nothing reaches the site.",
+   "stage_note": "#1073, merged 20 Dec 2026 (c253361b). Stage 2 frozen. The 2027 test is fixed in the record's section \"The 2027 test\": strict ecmwf_ifs025 previous_day1 radiation as primary, ERA5-Land air bridged as in #419, May to September 2027 EA lake rows fetched after 31 October 2027. Development only, not a live forecast. Nothing reaches the site.",
    "records": [
     {
      "doc": "docs/SAT-SUN-ECMWF-LAKE-TEMP-2026-12.md",
@@ -6235,6 +6242,29 @@
    ],
    "prs": [
     1073
+   ]
+  },
+  {
+   "id": "sat-rutland-olci-2026-12",
+   "title": "Sentinel-3 OLCI over Rutland Water: does it add colour days?",
+   "section": "satellite",
+   "topics": [
+    "lakes",
+    "satellite"
+   ],
+   "verdict": "OLCI adds no days at Rutland in summer 2026. The real grid keeps a median of 8 pure + margin pixels, but cloud flags removed 25 of 27 passes, and the 2 left fell on or a day after a clear Sentinel-2 view.",
+   "scope": "27 OLCI water granules, 1 June to 10 August 2026, anonymous Planetary Computer copy; 651 requests, 167.7 MB. The stated flag rule passed nothing because LAND is set on all inland water; the 2 usable passes are under a post-hoc amendment. A colour screen only, with no chlorophyll, algae or safety reading.",
+   "stage": "archived",
+   "stage_note": "Development screen (#1083, draft). Statement pushed before any pixel read; stated result kept as primary. No fresh-period run, because the amendment added no days.",
+   "reopen_when": "A fresh season shows cloud-free OLCI passes on days Sentinel-2 misses, or a complete OLCI archive shows the free copy dropped most July and August passes.",
+   "records": [
+    {
+     "doc": "docs/SAT-RUTLAND-OLCI-2026-12.md",
+     "quote": "**Outcome: OLCI adds no days at Rutland under either rule.**"
+    }
+   ],
+   "prs": [
+    1083
    ]
   }
  ],
