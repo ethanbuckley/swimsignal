@@ -9139,6 +9139,155 @@ only, name the statistic used, never "usual". Code: `src/dipcast/rain_week.py`, 
   to the browser) holds each square's 25th and 75th percentiles for every day of the year. The line rides in
   `rain_timeline.week` in `data/spot/<id>.json`.
 
+## Wildlife recorded nearby (20 December 2026)
+
+Ethan's wildlife and nature brief, 20 December 2026, Release 1: life around each swim spot, what people have seen here
+in this month in past years, and what lives beneath the surface. Code: `scripts/make_wildlife.py` (extract, by hand),
+`src/dipcast/wildlife.py` (words), `water_tiles.wildlife_tile`, `wildlifeTile` in `preview/app.js`,
+`preview/wildlife.js` (the map's controls). Sources and terms: [WILDLIFE-SOURCES-2026-12.md](WILDLIFE-SOURCES-2026-12.md).
+Tests: `tests/test_wildlife.py`, `tests/site_preview_wildlife.test.cjs`.
+
+- **Reversing "Not built: wildlife records"** ("Pubs, ice cream, baths, parks and nature near a place", 17 December).
+  That rested on CC BY-NC records being unusable. SwimSignal now requests only the NBN Atlas's CC0, CC BY and OGL
+  records (about a quarter of the Atlas's 387 million), so no non-commercial record is used. The reason for not building stands; the
+  way round it is new.
+- **A tile, "Wildlife recorded nearby"** (**new**), after "Parks, access and nature", on forecast places and on English
+  and Welsh bathing waters' pages. It leads with a figure (**already decided**: "Every tile leads with a figure", 9
+  December): the number of species with an open record within about 2 km since 2000, then one line naming the three
+  most recorded, how many were recorded here in this month in past years, and "Records from 2000 to Aug 2026, not a live
+  count."
+- **What a record is, said first** (**new**). The sheet opens: a record says someone saw a species there on a day; it
+  is not a count of what lives here or a forecast of what you will see, and a species missing from the list may well be
+  here. A place with no kept record says "That is not a sign that nothing lives here."
+- **This month in past years** (**new**, idea 4): species recorded here in the current calendar month in at least one
+  year, animals first, with in how many different years (9 means 9 or more). "Not a forecast: it shows when people
+  have looked and recorded." The month is the UK month when the site is built.
+- **Beneath the surface** (**new**, idea 5): a hand-checked note with its own source where one exists (Loch Lomond's
+  powan, NatureScot); in England, the EA's fish survey within 1 km, with its date, counts and the caveat that a fish
+  not caught may still be there; and the fish, amphibians, water insects and water invertebrates the records name. On
+  the coast only species the Atlas's taxon habitats call marine; inland, not those that are marine only.
+- **By group** (**new**): every group's species count, the 6 most recorded named with the month of the latest record,
+  and how many of the named species have a record accepted by a verifier.
+- **Where in the area: squares, never points** (**new**, part of idea 7). Squares about 2 km across, shaded by records,
+  with a ring at the place. A record is kept only when its own uncertainty fits such a square (1,415 m or less).
+  `preview/wildlife.js` adds a group and a 5-year period picker; without it every record is shaded. A square with no
+  record for a choice says "no records", never "none here". The site-wide wildlife map is Release 3.
+- **Left out on purpose** (**new**). Every record the Atlas marks sensitive is dropped, never shown blurred and never
+  un-blurred. Schedule 1 birds, freshwater pearl mussel and white-clawed crayfish are counted, not named. The sheet
+  asks swimmers to watch from a distance, keep away from nests, seal pups and resting birds, and dry kit between waters.
+- **Sightings go to iRecord** (**new**, part of idea 8): "SwimSignal does not collect sightings." A link to iRecord
+  and local records centres. Public submission is not built: it would need moderation, consent and safe handling of
+  locations, which SwimSignal does not have.
+- **Credits in the sheet and in Terms** (**already decided**: credits in the sheet and in Terms, 11 December): the NBN
+  Atlas with the date read, every data partner and dataset with its licence, a link to all records near here on the
+  Atlas, and the EA's OGL credit for fish surveys.
+- **Requests:** none in the build or the browser. `data/raw/wildlife.json` is made by hand with small, paced requests;
+  the words go into `data/spot/<id>.json` (`DETAIL_FIELDS`), so `spots-lite.json` does not grow.
+- **Nothing about water quality or safety** (**new**). The tile sits after the water's own tiles, changes no forecast,
+  and says nothing about whether a place is clean or safe.
+
+## Sea life and jellyfish on a beach's page (20 December 2026)
+
+Release 2 of the wildlife brief: dated marine sightings near the coast, and jellyfish identification and sting
+guidance. Code: `scripts/make_sea_life.py`, `src/dipcast/sea_life.py`, `water_tiles.sea_life_tile`. Tests:
+`tests/test_sea_life.py`. Sources: [WILDLIFE-SOURCES-2026-12.md](WILDLIFE-SOURCES-2026-12.md).
+
+- **A tile, "Sea life recorded offshore"** (**new**), on English and Welsh coast and estuary pages, after "Wildlife
+  recorded nearby". It leads with a figure (**already decided**: "Every tile leads with a figure", 9 December): how many
+  species of whale, dolphin, porpoise, seal, basking shark, sunfish, turtle and jellyfish have an open record within
+  about 25 km in the last ten years. The line names three, each with its latest month, and says "a record is not a live
+  sighting".
+- **Dated and regional, never placed** (**new**). Each species gives its records, its years, its latest month and,
+  where a month has records in 2 or more years, the months most often recorded. The NBN Atlas blurs every seal, whale
+  and dolphin record to a 10 km square. This tile is the one place SwimSignal counts such generalised records, and only
+  as "within about 25 km": no square, map or distance is shown, so the blurring is kept, never undone. The 2 km tile
+  ("Wildlife recorded nearby") still drops every generalised record.
+- **Jellyfish: absence is never a negative** (**new**, idea 3). With records, they are listed with the note that
+  jellyfish drift with the wind and the tide. Without, "No open jellyfish record … That does not mean there are none",
+  with the reason: the Marine Conservation Society's jellyfish dataset is CC BY-NC, so it is not used. Every coastal tile
+  links to the MCS's jellyfish sightings page (identification and reporting) and the NHS page on jellyfish and other
+  sea creature stings, and says not to touch a jellyfish, even one washed up. No medical advice of SwimSignal's own.
+- **Watching without disturbing** (**new**): watch from a distance, do not swim towards or follow seals, dolphins or
+  whales, leave seals and pups alone. Sightings go to iRecord or the MCS; SwimSignal does not collect them.
+- **Not built** (**new**): live or recent sighting feeds (Sea Watch Foundation, WDC Shorewatch, ORCA, the MCS) have no
+  open licence or public API that SwimSignal can use; "Spotted" could not be identified. See the sources audit.
+- **Nothing about water quality or safety** (**new**): the tile changes no forecast and says nothing about whether the
+  sea is clean or safe.
+
+**On the default place page (PR #1069, 20 December 2026).** "Wildlife recorded nearby" is the last row of the
+"Around here" group, after "Outdoors nearby"; "Water temperature for the time of year" is the first row of "History",
+since it sets today's reading against past years' readings. Both keep the place page's fold and sheet (**already decided**: #1069's
+groups, with no other text added).
+
+## Wildlife near swim spots (20 December 2026)
+
+Release 3 of the wildlife brief, ideas 7 and 10: find a place by the wildlife recorded near it, with an optional map.
+Code: `src/dipcast/wildlife_page.py`, `build_site.write_wildlife_page`. Page: `wildlife/`. Tests:
+`tests/test_wildlife_page.py`.
+
+- **A page of its own** (**new**), in the water pages' frame, linked from every "Wildlife recorded nearby" and "Sea life
+  recorded offshore" sheet and listed in the sitemap. Not on Plan a swim: Plan's search, chips and answer are decided
+  ("Plan a swim: one search, a best bet and a plan B", 17 December) and are being changed by open drafts, so a filter
+  there waits for those.
+- **Three choices** (**new**): what you hope to see (dragonflies and damselflies, frogs, toads and newts, fish, water
+  voles, wild flowers; whales, dolphins and porpoises, seals, basking sharks, sunfish and turtles offshore), how recent
+  the latest record must be (since 2000, 2016, 2021 or 2024: the time control), and the kind of water.
+- **Transparent matching** (**new**): each result says why it matches: how many species and records, the area they come
+  from (about 2 km, or about 25 km offshore) and the latest month. Newest record first. The page says the order says
+  nothing about water quality or safety.
+- **Missing data is not "none"** (**new**): places whose records have not been read are counted apart ("N places have
+  no records read yet. They are not counted as having none") and never listed as non-matches.
+- **Otters and beavers are not offered** (**new**): the NBN Atlas generalises all but 3 of over 45,000 open records of
+  the two since 2016, and the 2 km tile uses no generalised record. The page says so rather than show empty results.
+- **The map draws areas, never records** (**new**, idea 7): only when the reader asks, Leaflet (the site's copy) draws a
+  circle of the records' area round each matching place, 2 km or 25 km. A place's own position is exact; no record is
+  ever a point. Tiles from OpenStreetMap, as the site's other maps, requested only after "Show on a map".
+
+## Wildlife in the swim journal (20 December 2026)
+
+Idea 8 of the wildlife brief. Code: `journal.js`. Tests: `tests/site_journal.test.cjs`.
+
+- **"Wildlife you saw", optional** (**new**), under the note, up to 200 characters, on the device only like every other
+  field (**already decided**: "The swim journal", 4 October: nothing in the journal is sent). Shown in the swim's row,
+  in the spreadsheet as a last column "Wildlife seen", and in a saved copy.
+- **Public records go to iRecord** (**new**): "Kept here with your swim, never sent. To add a sighting to the public
+  record, send it to iRecord, and leave out nests and other sensitive places."
+- **Public submission to SwimSignal: not built** (**new**, blocked). It would need moderation, consent and the safe
+  handling of exact locations of people and sensitive species, and SwimSignal has none of these for sightings. iRecord
+  has verification and sensitivity rules of its own, so the handoff is a link, not a feed.
+
+## The water temperature against the same weeks in past years (20 December 2026)
+
+Idea 9 of the wildlife brief. Code: `scripts/make_water_temp_usual.py` (frozen baseline),
+`src/dipcast/water_season.py`, `seasonTile` in `preview/app.js`. Tests: `tests/test_water_season.py`,
+`tests/site_preview_wildlife.test.cjs`.
+
+- **A tile, "Water temperature for the time of year"** (**new**), at a river place with a measured reading (the
+  existing EA sensor rule, "Water temperature from the Hydrology API") whose sensor has a baseline. The figure is a
+  word: "Colder", "Warmer" or "Middle range"; the line gives the reading, where and when, and "Colder than 9 in 10
+  readings there in the same weeks of 2017 to 2025".
+- **Names the years, never "usual"** (**already decided**: "The week's rain against the same weeks in 2023 to 2025",
+  19 December). The sheet gives the baseline in full: every hourly reading within 15 days of the date in the years
+  named, the days and years counted, and the 10th, 50th and 90th percentiles.
+- **Time-safe and frozen** (**new**): the baseline holds 2025 and before, so no 2026 reading is in its own baseline.
+  A year counts with at least 10 days of at least 12 readings in the window; at least 3 years, or no tile. 17 sensors
+  have one.
+- **Measured, never estimated** (**new**): no tile from the water temperature estimate. The sheet says the reading is
+  provisional, where the sensor is along the river, that a few years make a short record, and that it says nothing about
+  whether the water is clean or safe. Shown only while the reading is under 24 hours old, as the Water figure.
+- **Not built: lakes and the sea** (**new**): lakes have no sensor in the water (a beck's sensor is not the lake), and
+  sea temperature comes from Copernicus Marine through a login this work does not use.
+
+## The river in sequence: rain, level, spills (20 December 2026, already built)
+
+Idea 6 of the wildlife brief is met by work already on the site, so nothing new was built: rain day by day
+("Rain day by day on a place's page", 19 December), the river level over the last week with its forecast ("River level
+over the last week on a place's page", 19 December), the catchment replay of the last 48 hours of spills upstream
+(prototype behind `?replay=1`, docs/CATCHMENT-REPLAY-2026-10.md), the river page's play control ("Spill water down the
+river, hour by hour", 14 December) and the Lab's storm replay (Exhibit 11). Each keeps reported, measured and modelled
+apart and claims no cause. A single combined view on the place page waits for the open drafts that change that page
+(#1064 and #1054) to land, so as not to build over them.
+
 ### A place's page in the next look: preview only (20 December 2026)
 
 **New**, behind `?place=next` and off by default (docs/redesign-next-2026-12/PLACE-PAGES-PROPOSAL.md, "Working
@@ -9295,6 +9444,26 @@ Knostrop Cut, Semington Brook and Wince Brook. Draft #1068 reported three such p
   too, so the beach points were added; the 2 km is the network's existing distance, not tuned here.
 - **Limit:** a coastal stream with no tidal link and no designated beach within 2 km would say the map data stops.
   None of the 498 pages does today. Screenshot: `docs/river-outlet-2026-12/medlock-end-375.jpg`.
+
+## The tip link, found again (20 December 2026)
+
+Ethan could not find the tip link. Cause: `build_site.add_support_links` writes "Support SwimSignal" into every static
+foot, but the app draws its own foot (app.js `FOOT_LINKS`) over the prerendered one, so once the script ran no
+swimmer page (Home, Plan, Map, Saved, any place) linked the tip page. The support page and Ko-fi page themselves
+worked (Ko-fi checked in a browser 20 December: loads, "Support SwimSignal", one-off amounts; no payment made).
+
+- **The app's foot links Support SwimSignal after Feedback** while tips are on (**already decided**: "Tips", where
+  every page's foot links the support page; the 8 December cut left the eight links and this one added by the build).
+  The data says tips are on (`spots.json` `support`), so tips off still means no link anywhere.
+- **Home ends with a short "Support SwimSignal" section** after the tally line, before the foot (**new**): one
+  sentence and one card row, "Leave a tip", to the support page, never to Ko-fi directly, so the page that says what
+  Ko-fi passes on is always read first. Shown only on Home's first look, never under a search. Its words keep to the
+  support page's: free, no adverts or accounts, free whether or not you tip, tips towards running costs as more
+  people use it. Nothing about research or new features, which no decision ties tips to.
+- **Dead sources link an archived copy** (**new**): Defra's consultation site is gone (410) and SEPA's
+  environmental-data page returns "Page Not Found". Each source now links the Wayback Machine's copy of the very page
+  ("Defra (archived copy)"), so a fact stays checkable against what it was read from. `scripts/check_links.py` finds
+  the next one.
 
 ## Spills in the last 48 hours, a map layer (20 December 2026)
 
