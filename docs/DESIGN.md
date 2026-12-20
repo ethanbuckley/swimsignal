@@ -7929,6 +7929,13 @@ That water passes the Wharfe's mouth and never enters the Wharfe.
   overflow layers (ethanbuckley/swimsignal#1075).
 - **What it is not.** This fixes which river an overflow's water enters (upstream attribution). It says nothing about
   water quality, and a shorter list on a page does not mean cleaner or safer water. No place's level changes.
+- **Every river page says how an overflow is placed** (**new**, from the cross-PR review, 20 December): "Each
+  overflow is put on the river map at the position its company gives. Where streams meet, a few may be on the wrong
+  river, or missing from this page." (`river_pages.PLACED_NOTE`, the opening paragraph.) Six excluded overflows are
+  probable false negatives: their company names the page's river and only the snap disagrees. They are marked so in
+  the audit and not moved; whether to list them with a caveat is Ethan's decision.
+- **The popup's end** (decided in the same review): no end later than the device's clock, and none beside a spill the
+  feed still gives as running. The same lines are in #1075.
 - **Not done.** The 46 uncertain placements stay uncertain, and none is moved (`RIVER-MOUTH-AUDIT-2026-12.md`, the
   recheck on the latest main, gives the risk of the 24 excluded ones). The inland dead ends that said "Reaches the
   sea" were fixed on `main` (#1071, "Where a river ends"). Not checked on the live site after the merge.

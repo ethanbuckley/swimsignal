@@ -209,6 +209,20 @@ then run again on the merged code, from the same frozen inputs. The input finger
     and 936 m from the main stem, near the mouth. Place pages' Upstream lists come from the forecast's own walk
     upstream and are not changed by this PR.
 
+**Six are probable false negatives** (cross-PR review, 20 December, checked here against `conflict_evidence.csv`;
+column `assessment` in `uncertain_exclusions_recheck.csv`). For these the feed and every annual return name the page's
+own river, or a tributary of it, and only the snap to OS Open Rivers disagrees: SBB00719 and SBB00859 on Aller Brook,
+NWL01008 on Coxhoe Beck, UUP02221 on Savick Brook, and YWS00835 and YWS00872 on Shirtcliff Brook. SBB00719 and YWS00872
+had stopped within 48 hours of the poll. They are not moved: a join needs a position the records support, and these
+positions are hundreds of metres from any link of the named river (28 m from the River Ribble for UUP02221). Whether
+to list them on their page with a caveat or leave them off until a join is checked is Ethan's decision. Of the rest,
+5 have returns that support the exclusion (AWS00233, YWS00092, YWS00750, YWS00751, and WXW00282, which is the Lambrok
+Stream near Trowbridge, not Lam Brook at Bath) and 13 cannot be judged without OS OpenMap Local or an outfall map.
+
+**Every river page now says how an overflow is placed** (`river_pages.PLACED_NOTE`, in the opening paragraph): "Each
+overflow is put on the river map at the position its company gives. Where streams meet, a few may be on the wrong
+river, or missing from this page."
+
 **Risk and how it is reduced.** If an uncertain exclusion is wrong, someone reading that tributary's page would not see
 the overflow. The size of that risk:
 

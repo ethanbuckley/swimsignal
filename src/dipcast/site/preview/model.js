@@ -549,22 +549,25 @@ function statusSaid(c, nowMs) {
 // ("Last spill ended 18 Dec") when it is not discharging. Without it, an overflow that spilled yesterday on water with no
 // river page and no place below read only "Not discharging." (docs/RIVER-MOUTH-AUDIT-2026-12.md, 20 Dec 2026).
 function statusLine(c, nowMs) {
-  const ended = c.status !== 1 ? endSaid(c.latest_event_end, nowMs) : '';
+  // No end beside a spill the feed still gives as running ("discharging when the feed last answered").
+  const ended = c.status !== 1 && !runningAtLastAnswer(c) ? endSaid(c.latest_event_end, nowMs) : '';
   return `${capFirst(statusSaid(c, nowMs))}${ended ? `. Last spill ended ${ended}` : ''}.`;
 }
 // When a spill ended, in UK time with its zone ("15:20 GMT on 18 Dec"), from the feed's own time. The minute only
 // where the feed gives a full time with its offset. A date alone, or a time with no offset (whose zone is not known),
-// gives the source's date only; anything else, nothing. The year where it is not nowMs's.
+// gives the source's date only; anything else, nothing, as is an end later than nowMs (or a date after nowMs's UK date).
+// The year where it is not nowMs's.
 const UK = 'Europe/London';
 const FULL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/, DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const ukDate = (ms, nowMs) => { const y = d => new Intl.DateTimeFormat('en-GB', { timeZone: UK, year: 'numeric' }).format(new Date(d));
   return new Intl.DateTimeFormat('en-GB', { timeZone: UK, day: 'numeric', month: 'short', ...(y(ms) === y(nowMs) ? {} : { year: 'numeric' }) }).format(new Date(ms)); };
+const ukDay = ms => new Intl.DateTimeFormat('en-CA', { timeZone: UK, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 const ukTime = ms => new Intl.DateTimeFormat('en-GB', { timeZone: UK, hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(new Date(ms));
 function endSaid(v, nowMs) {
   const t = String(v ?? '').trim();
-  if (FULL_TIME.test(t) && Number.isFinite(Date.parse(t))) return `${ukTime(Date.parse(t))} on ${ukDate(Date.parse(t), nowMs)}`;
+  if (FULL_TIME.test(t) && Number.isFinite(Date.parse(t))) return Date.parse(t) <= nowMs ? `${ukTime(Date.parse(t))} on ${ukDate(Date.parse(t), nowMs)}` : '';
   const d = t.slice(0, 10);
-  if ((t.length === 10 || t[10] === 'T') && DATE_ONLY.test(d) && Number.isFinite(Date.parse(d + 'T12:00:00Z'))) return ukDate(Date.parse(d + 'T12:00:00Z'), nowMs);
+  if ((t.length === 10 || t[10] === 'T') && DATE_ONLY.test(d) && Number.isFinite(Date.parse(d + 'T12:00:00Z'))) return d <= ukDay(nowMs) ? ukDate(Date.parse(d + 'T12:00:00Z'), nowMs) : '';
   return '';
 }
 // How it is drawn: 'spilling', 'quiet' (a current "not discharging") or 'unknown' (everything else: never drawn as dry).

@@ -93,6 +93,8 @@ def test_build_pages_writes_a_page_for_each_river_with_a_listed_place(tmp_path):
     assert r["into"] == "River Big" and r["km"] == pytest.approx(40.0)
     assert any("River Gone" in s and "not within" in s for s in said), "a place whose river is not drawn is said, not written"
     page = (tmp_path / "river" / "river-test" / "index.html").read_text()
+    # Every page says how an overflow is placed, and that a few may be missing (RIVER-MOUTH-AUDIT-2026-12.md).
+    assert rp.PLACED_NOTE in page and "missing from this page" in rp.PLACED_NOTE
     assert "<!--river/river-test/-->" in page, "every page goes through the build's wrapper"
     assert "<!--river/-->" in (tmp_path / "river" / "index.html").read_text(), "and so does the index of rivers"
     assert (tmp_path / "riverplay.js").read_bytes() == rp.PLAY_JS.read_bytes(), "the time control, beside page.css"

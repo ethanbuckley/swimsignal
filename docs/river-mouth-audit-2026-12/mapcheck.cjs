@@ -6,7 +6,7 @@ const pts = fs.readFileSync(file, 'utf8').trim().split('\n').map(l => l.split(',
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   if (process.env.LOCAL) for (const f of ['model.js', 'app.js'])
-    await p.route(`**/preview/${f}*`, r => r.fulfill({ contentType: 'application/javascript', body: require('fs').readFileSync(`/home/user/swimsignal/src/dipcast/site/preview/${f}`, 'utf8') }));
+    await p.route(`**/preview/${f}*`, r => r.fulfill({ contentType: 'application/javascript', body: require('fs').readFileSync(require("path").join(__dirname, "..", "..", "src", "dipcast", "site", "preview", f), 'utf8') }));
   await p.addInitScript(() => { window.__maps = []; const t = setInterval(() => { if (window.L && L.Map) { L.Map.addInitHook(function () { window.__maps.push(this); }); clearInterval(t); } }, 1); });
   await p.goto('https://swimsignal.co.uk/?view=map', { waitUntil: 'networkidle' });
   await p.waitForTimeout(2000);

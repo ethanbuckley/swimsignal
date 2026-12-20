@@ -1200,7 +1200,9 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
   assert.equal(M.statusLine({ status: 1, latest_event_end: '2026-12-18T15:20:00Z' }, NOW3), 'Discharging now.');
   // The end to the minute in UK time with its zone where the feed gives a full time, else the source's date only.
   assert.equal(M.endSaid('2026-07-18T15:20:00Z', NOW3), '16:20 BST on 18 Jul');
-  assert.equal(M.endSaid('2026-12-31T23:30:00-01:00', NOW3), '00:30 GMT on 1 Jan 2027');
+  assert.equal(M.endSaid('2025-12-31T23:30:00-01:00', NOW3), '00:30 GMT on 1 Jan');
+  for (const v of ['2099-01-01T00:00:00Z', '2099-01-01']) assert.equal(M.endSaid(v, NOW3), '', `${v}: an end after now is not given`);
+  assert.equal(M.statusLine({ status: -3, last_status: 1, latest_event_end: '2026-12-18T15:20:00Z' }, NOW3), 'Discharging when the feed last answered.');
   assert.equal(M.endSaid('2025-12-18', NOW3), '18 Dec 2025');
   assert.equal(M.endSaid('2026-12-18T15:20', NOW3), '18 Dec', 'no zone: the date only, no invented time');
   for (const v of [null, '', 'yesterday', '2026-13-45']) assert.equal(M.endSaid(v, NOW3), '', String(v));

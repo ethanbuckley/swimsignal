@@ -82,6 +82,11 @@ class Join:
     spills: list[dict] | None = None   # its reported spills (replay.spill_intervals); None without the poll history
 
 
+# How an overflow comes to be on a page, said on every river page (docs/RIVER-MOUTH-AUDIT-2026-12.md: 24 overflows the
+# companies name for a river are left off it because their position matches a different stream, 6 of them probably wrongly).
+PLACED_NOTE = ("Each overflow is put on the river map at the position its company gives. Where streams meet, a few may "
+               "be on the wrong river, or missing from this page.")
+
 def edge_index(net: RiverNetwork) -> dict[str, tuple[str, str, float]]:
     """link -> (upstream node, downstream node, length), as the mended graph has it."""
     return {d["link"]: (u, v, float(d["length"])) for u, v, d in net.graph.edges(data=True)}
@@ -1149,7 +1154,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <main class="doc wide">
 <div class="opening"><div><h1>{e(head)}</h1>
 <p class="dateline">{(e(stem.welsh) + " in Welsh · ") if stem.welsh else ""}River · {km_said(stem.length_km)} from the top{into} · updated {e(as_of)}</p>
-<p>{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water may be now. Spills are as the water companies' live feeds report them.</p>
+<p>{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water may be now. Spills are as the water companies' live feeds report them. {PLACED_NOTE}</p>
 </div></div>
 <div class="wt-grid">{tile_html}</div>
 {along_section(stem, along, places)}
