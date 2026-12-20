@@ -12,6 +12,7 @@ const ctx = vm.createContext({ console, Intl, Date });
 ctx.window = ctx;
 ctx.PV = { dayNm: d => (d === '2026-12-20' ? 'tomorrow' : 'Monday'), gaugeCondition: s => (s.river_state.stale ? { k: 'River level', v: 'No current reading' } : { k: 'River level', v: 'Usual level, rising', note: '' }) };
 ctx.levelAhead = (rs, day, name) => `Forecast for ${name}: usual for this gauge`;   // outing.js's, wording a
+ctx.aheadCurrent = require('../src/dipcast/site/outing.js').aheadCurrent;   // outing.js's: which rows are still current
 vm.runInContext(fs.readFileSync(join(__dirname, '../src/dipcast/site/preview/river.js'), 'utf8'), ctx);
 const RC = ctx.RiverChart;
 
@@ -190,4 +191,18 @@ test('the forecast row and these lines are never on the same tab', () => {
     }
     assert.equal(lines, 1);   // the lines are on today's tab, and only there
   } finally { delete globalThis.levelAhead; }
+});
+
+test('an expired day or a superseded issue is not drawn or listed', () => {
+  // 19 Dec's issue, read the next morning: Sunday has started, so only Monday is left; a day later, nothing.
+  const two = { ...rs, ahead: [rs.ahead[0], { day: '2026-12-21', lead: 2, band: 'normal', level_m: 0.51, issued_at: '2026-12-19T07:20:00Z' }] };
+  const names = t => RC.rcAhead(two, Date.parse(t)).map(a => a.day).join(',');
+  assert.equal(names('2026-12-19T14:00:00Z'), '2026-12-20,2026-12-21');
+  assert.equal(names('2026-12-20T09:00:00Z'), '2026-12-21');
+  assert.equal(names('2026-12-20T13:30:00Z'), '');
+  const lines = RC.aheadLines({ ...spot, river_state: two }, Date.parse('2026-12-20T09:00:00Z'));
+  assert.doesNotMatch(lines, /tomorrow/);
+  assert.match(lines, /Forecast for Monday/);
+  assert.equal(RC.rcApart({ ...two, level_m: 2 }, Date.parse('2026-12-20T09:00:00Z'), Date.parse('2026-12-20T09:00:00Z')), null);   // no day 1 left to compare
+  assert.equal(RC.aheadLines({ ...spot, river_state: two }, Date.parse('2026-12-20T13:30:00Z')), '');
 });

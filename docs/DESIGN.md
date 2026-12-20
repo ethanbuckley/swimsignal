@@ -8911,8 +8911,8 @@ river level", 4 December, and "Measured river change on the spot page", 18 Decem
 - **Readings that have left the forecast behind (new).** When the reading shown is more than 0.12 m from day 1's
   forecast mean (twice the day-1 backtest error, 0.060 m) or in another band word, and the forecast was issued before
   it: "Readings since then are well above this forecast." (or below), in bold, on the chart's label and in the words.
-  Words and weight only, no level colour. Whether such a forecast should be withheld is Ethan's decision with the release
-  record; nothing here withholds one.
+  Words and weight only, no level colour. Ethan, 19 Dec: keep the warning, and never withhold a forecast for this
+  alone (see "River level forecast: withheld gauges, expired days and the day's name").
 - **Look (already decided, "The app look").** Figtree, the accent for the line, the river colour for the band,
   hairline grid, no gradient, no shadow. Inline SVG drawn to the box's own width, so text keeps its size on a phone.
   The SVG has `role="img"` and an `aria-label` with the same sentence printed under it.
@@ -9046,3 +9046,46 @@ same day. The overflow-dot meaning is dropped; the mark now says "a swimmer in o
   `scripts/build_site.py`, `BRAND_SVG` in `river_pages.py`, 28 static pages) is still the river until
   `assets/brand/swimmer-2026-12/swap_header_mark.py` is run, after the redesign session's work on
   `app.js` lands. The tab icon, home-screen icons and share card change first.
+
+## River level forecast: withheld gauges, expired days and the day's name (19 December 2026)
+
+- **Seven gauges show no forecast (new; Ethan, 19 Dec: a display choice pending investigation).** Avon at Salisbury,
+  Avon at East Mills, Stour at Lamarsh, Teme at Ludlow, Tone at Taunton, Derwent at Yorkshire Bridge and Avon at
+  Bathford did worse than persistence in the backtest
+  ([release check](RIVER-LEVEL-AHEAD-RELEASE-CHECK-2026-12.md)). Listed in
+  `data/research/river_level_ahead_withheld.json`. Their places keep the measured reading and the river level chart,
+  with no forecast row, bars or lines. The forecast is still logged there.
+- **Expired and superseded days are not shown (new; Ethan, 19 Dec).** The build shows only its own UTC day's issue. The
+  page drops a day that has started in the UK, and any issue over 30 hours old (`outing.js`, `aheadCurrent`). Both the
+  later day's "River level forecast" row and the chart use it.
+- **The warning stays (already decided, above; Ethan, 19 Dec).** A forecast is never hidden only because a reading
+  differs from a daily mean. The 0.12 m rule is unchanged; a threshold for each gauge is proposed in the release check,
+  not switched.
+- **The day by name on a later day's tab (new, refines #1044).** The row says "Forecast for Sunday", never "Forecast
+  for tomorrow": on Sunday's tab the reader is already looking at Sunday, and "tomorrow" there reads as Monday. On
+  today's tab the chart's lines keep "tomorrow", which is right from today.
+
+## The week's rain against the same weeks in 2023 to 2025 (19 December 2026)
+
+Ethan's decision (19 December): include rain norms where supported, ship the dated comparison at complete places
+only, name the statistic used, never "usual". Code: `src/dipcast/rain_week.py`, `scripts/rain_week_norm.py`,
+`weekWord` and `weekHtml` in `preview/rain.js`. Evidence: [the 7-day norm check](RAIN-NORM-CHECK-2026-12.md)
+(development, seen years).
+
+- **One line on the Rain tile's face, under the figure** (**reversing** "No 'wetter than usual' sentence" above, which
+  rested on there being no 7-day norm; the check now supports a dated one): "Wetter than this week in 2023 to 2025",
+  "Drier than …" or "About the same as …". Whole words, in ink, no figure, no colour.
+- **Names the years, never "usual"** (**new**). Three years is a short record. "Usual" waits for the 1991 to 2020
+  ERA5-Land norm and its own checks (ERA5-LAND-POINT-NORM-2026-12.md).
+- **The statistic, in the sheet** (**new**): above the columns, the word again, then "18 mm in the 7 days to Friday 18
+  December, against 3 to 9 mm in the middle half of those weeks", and under it "Compared with the 25th to 75th
+  percentile of the 7-day totals ending within 15 days of 18 December in 2023, 2024 and 2025, from Open-Meteo's
+  archive for this square." Whole mm. Where rounding would make the numbers contradict the word (18 mm "wetter" than
+  a top of 17.8), the sheet gives the word alone.
+- **Complete places only** (**new**): the 79 places whose square has the cached archive for all of 2023, 2024 and
+  2025 (57 squares). The other 43 get no line, never a guess from fewer years.
+- **The tile's own week**: the 7 whole UK days before today, the figure on the face. If any day has no figure, no line.
+  The norm's days are UTC days, an hour apart from UK days in summer; the live-versus-archive check used the same.
+- **Frozen file, no request**: `data/processed/rain_week_norm.v1.json` (about 200 KB, read by the build, not shipped
+  to the browser) holds each square's 25th and 75th percentiles for every day of the year. The line rides in
+  `rain_timeline.week` in `data/spot/<id>.json`.
