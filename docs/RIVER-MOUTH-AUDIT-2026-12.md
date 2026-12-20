@@ -225,6 +225,15 @@ forecasts", never as a join (`river_pages.POSSIBLY_CONNECTED`; `DESIGN.md`, "Pos
 stream's page"). Their labels here, the CSVs and every join are unchanged, and the other 40 uncertain placements are
 not listed.
 
+**A feed time with a fraction of a second** (found while building that section). `river_pages.live_table` read the
+feed's spill times with one format guessed from the first, so a time such as "2026-12-19T00:38:00.400000+00:00"
+(United Utilities, South West Water) was read as none: 1,011 of 13,820 ends on the 12:10 poll of 20 December. Each
+time is now read as ISO 8601. Measured on that poll's files, plain `main` against `main` with the fix:
+- with the poll history, as the site build runs: no page changes (0 of 502 files), because the confirmed lists take
+  each spill from the history (`Spills`);
+- without it (the build's fallback, `latest_spill`, when the state has no history): 75 of 501 pages change, all by
+  gaining spills that the feed itself gives as stopped in the last 48 hours (276 in all), with none lost.
+
 **Every river page now says how an overflow is placed** (`river_pages.PLACED_NOTE`, in the opening paragraph): "Each
 overflow is put on the river map at the position its company gives. Where streams meet, a few may be on the wrong
 river, or missing from this page."
