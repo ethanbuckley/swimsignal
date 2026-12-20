@@ -149,3 +149,67 @@ reading day or from the weather after it, and so whether a faster sky source is 
   reuse (candidates: MODIS daily on Planetary Computer for L-type delays; reanalysis or forecast sunshine, licence to
   check). If L - B also sits below zero, that test can start from the source already used here. If Q - B includes zero,
   X's gain came from later weather and this line of work stops.
+
+### A2 result: post-hoc and exploratory
+
+Same 6,831 test rows at 463 waters. Q's three features were all present on 6,055 test rows (89%), L's on 6,082; the
+boosted model treats a missing value as missing, and every arm is scored on every row.
+
+| Arm | RMSE °C | Difference, 95% interval over waters |
+|---|---:|---|
+| B, baseline | 1.896 | |
+| Q, sky d-14 to d-1, no wait | 1.843 | Q - B -0.053 (-0.089 to -0.019) |
+| PQ, Q from the wrong year | 1.893 | Q - PQ -0.050 (-0.073 to -0.025) |
+| L, same windows ending d-4 | 1.906 | L - B +0.010 (-0.023 to +0.044) |
+
+- The sky over the days just before a reading carries something the air-temperature model lacks: about 0.05 °C of
+  RMSE, and a wrong year's sky does not give it. That is about half of X's 0.10. *Inferred, not shown:* the rest of
+  X's gain comes from the days after the reading that X's composite can include (X and Q use different windows).
+- **Four days of delay removes all of it.** L, using only days a daily MODIS file would reach the free catalogue by the
+  reading day, is no better than the baseline.
+- So no free satellite source used here helps the live estimate. A sky record would need to be no more than a day or
+  two old. That rules out the MODIS copies on Planetary Computer (86 hours behind at one check). The near-real-time
+  MODIS copies and geostationary cloud products need accounts, which this work does not apply for.
+- Three comparisons on seen rows, chosen after X was seen: a screen, not a test.
+
+## What this means
+
+1. **Null for the frozen question.** MODIS clear-sky composites, used with their real publication delay, do not
+   improve the lake temperature estimate (S - B -0.007, -0.027 to +0.010). This feature is archived. Nothing on the site
+   changes.
+2. **A sharper question for later.** Recent sunshine is worth about 0.05 °C when it is fresh. The honest next test
+   is of *sunshine for the last few days from any source published in time*, and the obvious competitor is weather-model
+   or reanalysis radiation, which is not a satellite product and may beat any satellite route. That needs a source and
+   licence decision (Ethan's: an account for near-real-time satellite data, or a check of Open-Meteo's radiation terms
+   for this use), then a statement frozen before scoring on rows not used here (2026, or prospectively 2027 outside the
+   #982 rows).
+3. **The size is small.** 0.05 °C against an RMSE of 1.9 °C would not change what a swimmer is told. It would matter
+   only as one input among several in a better lake model.
+
+## What is and is not measured
+
+- Measured: whether the clear-sky share around the sampling point (7 x 7 km of 1 km cells, land and water) over
+  recent days adds to an air-temperature model of EA lake surface readings, at waters and in years the model was not
+  fitted on.
+- Not measured: the lake's own surface temperature from space (Track C of SAT-OBSERVATORY found no 1 km pixel fits an
+  English lake); radiation in W/m² (clear-sky days are a yes or no per day); any toxin, algae, bacteria or safety
+  quantity; Aqua's afternoon pass; real-time file versions (the 6.1 reprocessing is what Planetary Computer holds).
+- Rows: EA readings are spot samples at one point, at varying depths and times of day; the 2000 to 2012 training
+  rows and 2013 to 2025 test rows have all been used by earlier lake temperature work (LAKE-TEMPERATURE-TEST and the
+  LAKE-TEMP rows). The 2026 test year of that work is not used here; no 2027 row exists or was touched.
+
+## Provenance, licences, costs
+
+- MODIS MOD11A2 and MOD11A1 collection 6.1 (Wan, Hook and Hulley; NASA LP DAAC), via Microsoft Planetary Computer with
+  its anonymous token: NASA data carry no restriction on reuse, including commercial; cite the product.
+- EA water quality archive (lake temperature readings) and HadUK-Grid (Met Office): Open Government Licence. The row
+  table stays in the private repository; this repository holds aggregates only (`data/research/sat_sky_lake.v1.json`).
+- Network: 9,376 requests, 97 MB in all (catalogue 52 requests, composites 9,301 over three passes, sizing and bit-order
+  checks 23). No account, no paid service, no scheduled job, no credential.
+- Code: `scripts/sat_sky_lake/` (`sky.py` stages plan, search, read, features, score; `amend_a2.py`), tests
+  `tests/test_sat_sky_lake.py`. To reproduce: scratch `--out`, the two private files at the SHA-256 values above.
+
+## Known failed or weak results kept
+
+- #964 (Landsat lake temperature, too few to judge), #971 (satellite-corrected estimate fails), Track C of #1070 (MODIS
+  on the lake worse than the live estimate), and this test's S - B null. #982's 2027 test is unchanged and untouched.

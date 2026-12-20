@@ -114,3 +114,16 @@ def test_window_share_uses_only_days_before_the_reading():
 
 def test_window_lags_for_the_wait_arm():
     assert amend_a2.WINDOWS["L"] == [(4, 6), (4, 10), (4, 17)] and amend_a2.WINDOWS["Q"][0] == (1, 3)
+
+
+def test_results_file_matches_the_record():
+    import json
+    f = ROOT / "data" / "research" / "sat_sky_lake.v1.json"
+    d = json.loads(f.read_text())
+    doc = (ROOT / "docs" / "SAT-SKY-LAKE-TEMP-2026-12.md").read_text()
+    assert d["verdict"] == sky.decide(d["s_minus_b"], d["s_minus_p"]) == "null for this form: archived"
+    assert d["test"] == {"rows": 6831, "waters": 463} and "6,831 test rows at 463 waters" in doc
+    assert f"{d['s_minus_b']['diff']:+.3f}".replace("+", "") in doc.replace("+", "")
+    a2 = d["amendment_a2_exploratory"]
+    assert a2["label"].startswith("amendment A2: post-hoc") and a2["l_minus_b"]["lo"] < 0 < a2["l_minus_b"]["hi"]
+    assert not any(k in json.dumps(d) for k in ("temp\": [", "AN-", "wb_id"))               # no row-level values

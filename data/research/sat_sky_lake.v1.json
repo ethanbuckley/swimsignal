@@ -237,5 +237,45 @@
   "requests": 9358,
   "MB": 96.7
  },
- "credit": "MODIS MOD11A2 v6.1 (Wan, Hook, Hulley), NASA LP DAAC, via Microsoft Planetary Computer; EA lake temperature readings (OGL); HadUK-Grid air temperature, Met Office (OGL)"
+ "credit": "MODIS MOD11A2 v6.1 (Wan, Hook, Hulley), NASA LP DAAC, via Microsoft Planetary Computer; EA lake temperature readings (OGL); HadUK-Grid air temperature, Met Office (OGL)",
+ "amendment_a2_exploratory": {
+  "label": "amendment A2: post-hoc and exploratory, decides nothing",
+  "seed": 20261223,
+  "test": {
+   "rows": 6831,
+   "waters": 463
+  },
+  "rmse": {
+   "B": 1.8961,
+   "Q": 1.8429,
+   "L": 1.9058,
+   "PQ": 1.8931
+  },
+  "q_minus_b": {
+   "diff": -0.0532,
+   "lo": -0.0885,
+   "hi": -0.0185
+  },
+  "l_minus_b": {
+   "diff": 0.0097,
+   "lo": -0.0227,
+   "hi": 0.0441
+  },
+  "q_minus_pq": {
+   "diff": -0.0502,
+   "lo": -0.0732,
+   "hi": -0.025
+  },
+  "coverage_test": {
+   "q3_Q": 6055,
+   "q7_Q": 6055,
+   "q14_Q": 6055,
+   "q3_L": 6082,
+   "q7_L": 6082,
+   "q14_L": 6082,
+   "q3_PQ": 6818,
+   "q7_PQ": 6803,
+   "q14_PQ": 6785
+  }
+ }
 }
