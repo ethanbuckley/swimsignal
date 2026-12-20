@@ -441,6 +441,7 @@ html.nx.pn .pn-tile.pn-read .pn-tag { color: var(--brand-deep); }
 html.nx.pn .pn-tile dd { margin: 4px 0 0; font-weight: 700; }
 html.nx.pn .pn-tile dd span { display: block; margin-top: 2px; font-size: var(--nx-small); font-weight: 400; color: #34444c; }
 html.nx.pn .pn-group { margin-top: 28px; }
+html.nx.pn .pn-gh { padding: 0 var(--gutter); }
 
 html.nx.pn .pn-group > section.sec, html.nx.pn .pn-group > section { margin-top: 8px; }
 @media (min-width: 1100px) {

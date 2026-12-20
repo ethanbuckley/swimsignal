@@ -29,7 +29,7 @@ test('a reading is marked as a reading, a model\'s figure as a forecast or estim
 
 test('the page keeps every part: advice first, the dated forecast, alerts, sharing, the log, the chart, rain and upstream', () => {
   const page = fn('pnPlaceHtml'), answer = fn('pnAnswer');
-  const order = ['officialHtml(o)', '<h1 id="title"', 'pnAnswer(s, day)', '${actions}', 'pnConds(s, day)', 'RiverChart.slot', 'rainDaysTile(s)', 'upstreamHtml(s, day)'];
+  const order = ['officialHtml(o)', '<h1 id="title"', 'pnAnswer(s, day)', '${alerts}', '${actions}', 'pnConds(s, day)', 'RiverChart.slot', 'rainDaysTile(s)', 'upstreamHtml(s, day)'];
   const at = order.map(x => page.indexOf(x));
   assert.ok(at.every(i => i > 0), `missing: ${order.filter((x, i) => at[i] < 0)}`);
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'in this order');
@@ -44,4 +44,12 @@ test('the page keeps every part: advice first, the dated forecast, alerts, shari
   assert.match(answer, /\$\{unchecked\}/, 'unchecked official advice stays in the answer');
   assert.match(answer, /<details class="pn-more"><summary>More about this level<\/summary>/);
   assert.match(answer, /A forecast, not a water test\./);
+});
+
+test('alerts sit under the answer, not in the action row, and the four groups have visible headings', () => {
+  const page = fn('pnPlaceHtml');
+  const row = page.slice(page.indexOf('const actions'), page.indexOf('const alerts'));
+  assert.doesNotMatch(row, /clear-line|data-do="alerts"/, 'the action row is the same at every level');
+  assert.match(page, /<h2 class="pn-gh">/); assert.doesNotMatch(page, /pn-gh sr/);
+  for (const g of ['Why this level', 'The record here', 'Around here', 'Swimmers']) assert.match(page, new RegExp(`group\\('${g}'`), g);
 });
