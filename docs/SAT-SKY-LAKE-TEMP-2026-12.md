@@ -95,3 +95,33 @@ No account, no paid service, no scheduled job.
    goes back to the reader's 16 KB header, and the whole-run request cap rises from 7,000 to 10,500. The byte cap stays
    150 MB. Composites that timed out are tried once more by rerunning the stage; any still missing stay missing, and
    their rows' features are missing by the section 3 rule.
+5. Second read: 1,271 composites, 2,497 requests, 46.6 MB; the three first-read timeouts read; one new timeout
+   (2009-07-28, h18v03) read on its one retry (4 requests). All 1,272 composites present. Whole run 9,358 requests,
+   96.7 MB, inside A1's caps.
+6. Features offline (28 s). Checked before scoring, without temperature: `sky8` mean 0.30 (a summer day in three clear),
+   2.2% exactly 0; the placebo's correlation with the real value 0.02.
+7. **The one scoring run** (33 s). Results below, as computed.
+
+## Results (20 December 2026), development on seen rows
+
+| Arm | RMSE °C | 90th percentile of absolute error | Mean error |
+|---|---:|---:|---:|
+| B, baseline | 1.896 | 3.08 | -0.58 |
+| S, satellite (with the wait) | 1.889 | 3.07 | -0.57 |
+| P, placebo (wrong year's sky) | 1.902 | 3.11 | -0.57 |
+| X, no wait (exploratory) | 1.789 | 2.93 | -0.42 |
+
+6,831 test rows at 463 waters, 2013 to 2025, each at a water outside its fold's training set. `sky8` was present on
+6,468 test rows (95%), `sky16` on 6,349; the latest usable composite was a median 12 days old on the reading day.
+Every arm chose the same air window (e5) in every fold.
+
+- **S - B: -0.007 °C (95% interval -0.027 to +0.010).** Includes zero.
+- **S - P: -0.013 °C (-0.042 to +0.015).** Includes zero: S is not shown to beat a wrong year's sky.
+- **Verdict by section 5: null for this form. Archived.** With the publication wait honoured, the clear-sky record adds
+  nothing the air-temperature model does not already carry.
+- Reported apart (no decision, chosen before scoring): S - B in May -0.033, June -0.015, July -0.004, August +0.007,
+  September +0.011; lakes of 1 km² and over -0.045 (1,317 rows, 29 waters); north of 53.5° N -0.036 (1,549 rows, 103
+  waters), south +0.002. These are subgroups of a null result and are not evidence on their own.
+- **X - S, exploratory: -0.100 °C (-0.128 to -0.072).** The same features with no wait are much better. But X's
+  composite holds the reading day and can run up to 7 days after it, so X knows some of the weather that followed the
+  reading. It is an upper bound on what any sky record could add, not a usable estimate.

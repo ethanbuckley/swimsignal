@@ -1,0 +1,241 @@
+{
+ "schema": "sat-sky-lake/1",
+ "statement": "docs/SAT-SKY-LAKE-TEMP-2026-12.md",
+ "inputs_sha256": {
+  "features.parquet": "fe42bd203ed50251909bab23220547843224177eccd6f03171cfd1befb436dc3",
+  "points.parquet": "1c0f829813e5ef1a54297e73f6928c22fb7360f37d3657dcf5c0ccee70a83918"
+ },
+ "split": {
+  "train_years": [
+   2000,
+   2012
+  ],
+  "test_years": [
+   2013,
+   2025
+  ],
+  "folds": {
+   "0": {
+    "train_rows": 6427,
+    "train_waters": 227,
+    "test_rows": 1241,
+    "test_waters": 90,
+    "w3_B": "e5",
+    "w3_S": "e5",
+    "w3_P": "e5",
+    "w3_X": "e5"
+   },
+   "1": {
+    "train_rows": 6955,
+    "train_waters": 227,
+    "test_rows": 1270,
+    "test_waters": 105,
+    "w3_B": "e5",
+    "w3_S": "e5",
+    "w3_P": "e5",
+    "w3_X": "e5"
+   },
+   "2": {
+    "train_rows": 7244,
+    "train_waters": 235,
+    "test_rows": 920,
+    "test_waters": 80,
+    "w3_B": "e5",
+    "w3_S": "e5",
+    "w3_P": "e5",
+    "w3_X": "e5"
+   },
+   "3": {
+    "train_rows": 6784,
+    "train_waters": 230,
+    "test_rows": 1358,
+    "test_waters": 100,
+    "w3_B": "e5",
+    "w3_S": "e5",
+    "w3_P": "e5",
+    "w3_X": "e5"
+   },
+   "4": {
+    "train_rows": 6638,
+    "train_waters": 237,
+    "test_rows": 2042,
+    "test_waters": 88,
+    "w3_B": "e5",
+    "w3_S": "e5",
+    "w3_P": "e5",
+    "w3_X": "e5"
+   }
+  }
+ },
+ "test": {
+  "rows": 6831,
+  "waters": 463
+ },
+ "rmse": {
+  "B": 1.8961,
+  "S": 1.8888,
+  "P": 1.9023,
+  "X": 1.7887
+ },
+ "p90_abs": {
+  "B": 3.079,
+  "S": 3.073,
+  "P": 3.108,
+  "X": 2.93
+ },
+ "bias": {
+  "B": -0.576,
+  "S": -0.568,
+  "P": -0.57,
+  "X": -0.421
+ },
+ "s_minus_b": {
+  "diff": -0.0073,
+  "lo": -0.0269,
+  "hi": 0.0104
+ },
+ "s_minus_p": {
+  "diff": -0.0135,
+  "lo": -0.0417,
+  "hi": 0.0146
+ },
+ "x_minus_s_exploratory": {
+  "diff": -0.1,
+  "lo": -0.1284,
+  "hi": -0.0719
+ },
+ "verdict": "null for this form: archived",
+ "reported_apart": {
+  "by_month": {
+   "5": {
+    "rows": 1154,
+    "waters": 373,
+    "rmse_B": 2.0939,
+    "rmse_S": 2.0613,
+    "rmse_P": 2.0842,
+    "rmse_X": 1.8772,
+    "s_minus_b": -0.03259999999999996
+   },
+   "6": {
+    "rows": 1347,
+    "waters": 382,
+    "rmse_B": 2.0614,
+    "rmse_S": 2.0461,
+    "rmse_P": 2.0696,
+    "rmse_X": 1.9319,
+    "s_minus_b": -0.01529999999999987
+   },
+   "7": {
+    "rows": 1462,
+    "waters": 410,
+    "rmse_B": 2.0693,
+    "rmse_S": 2.065,
+    "rmse_P": 2.1131,
+    "rmse_X": 1.9335,
+    "s_minus_b": -0.0043000000000001926
+   },
+   "8": {
+    "rows": 1487,
+    "waters": 389,
+    "rmse_B": 1.7371,
+    "rmse_S": 1.7437,
+    "rmse_P": 1.7219,
+    "rmse_X": 1.6829,
+    "s_minus_b": 0.006599999999999939
+   },
+   "9": {
+    "rows": 1381,
+    "waters": 405,
+    "rmse_B": 1.4805,
+    "rmse_S": 1.4912,
+    "rmse_P": 1.4736,
+    "rmse_X": 1.4948,
+    "s_minus_b": 0.010700000000000154
+   }
+  },
+  "by_size_band": {
+   "WFD 0.1 to 1 km2": {
+    "rows": 2259,
+    "waters": 102,
+    "rmse_B": 1.7074,
+    "rmse_S": 1.7187,
+    "rmse_P": 1.6964,
+    "rmse_X": 1.5877,
+    "s_minus_b": 0.011299999999999866
+   },
+   "WFD 1 km2 and over": {
+    "rows": 1317,
+    "waters": 29,
+    "rmse_B": 1.9233,
+    "rmse_S": 1.8784,
+    "rmse_P": 1.9954,
+    "rmse_X": 1.7504,
+    "s_minus_b": -0.04489999999999994
+   },
+   "WFD under 0.1 km2": {
+    "rows": 434,
+    "waters": 32,
+    "rmse_B": 1.7736,
+    "rmse_S": 1.778,
+    "rmse_P": 1.7707,
+    "rmse_X": 1.7742,
+    "s_minus_b": 0.0043999999999999595
+   },
+   "not matched to a WFD polygon": {
+    "rows": 2821,
+    "waters": 300,
+    "rmse_B": 2.0397,
+    "rmse_S": 2.0346,
+    "rmse_P": 2.0289,
+    "rmse_X": 1.9531,
+    "s_minus_b": -0.00509999999999966
+   }
+  },
+  "north_of_53_5": {
+   "rows": 1549,
+   "waters": 103,
+   "rmse_B": 2.0351,
+   "rmse_S": 1.9987,
+   "rmse_P": 2.0946,
+   "rmse_X": 1.8595,
+   "s_minus_b": -0.03639999999999999
+  },
+  "south_of_53_5": {
+   "rows": 5282,
+   "waters": 360,
+   "rmse_B": 1.8533,
+   "rmse_S": 1.8553,
+   "rmse_P": 1.8421,
+   "rmse_X": 1.7675,
+   "s_minus_b": 0.0020000000000000018
+  },
+  "reservoirs": {
+   "rows": 618,
+   "waters": 75,
+   "rmse_B": 1.6494,
+   "rmse_S": 1.6358,
+   "rmse_P": 1.6128,
+   "rmse_X": 1.5907,
+   "s_minus_b": -0.013600000000000056
+  },
+  "every_sky_feature_present": {
+   "rows": 6349,
+   "waters": 462,
+   "rmse_B": 1.9223,
+   "rmse_S": 1.915,
+   "rmse_P": 1.9273,
+   "rmse_X": 1.7971,
+   "s_minus_b": -0.007299999999999862
+  }
+ },
+ "sky_coverage_test": {
+  "sky8": 6468,
+  "sky16": 6349,
+  "sky_age_median_days": 12.0
+ },
+ "network": {
+  "requests": 9358,
+  "MB": 96.7
+ },
+ "credit": "MODIS MOD11A2 v6.1 (Wan, Hook, Hulley), NASA LP DAAC, via Microsoft Planetary Computer; EA lake temperature readings (OGL); HadUK-Grid air temperature, Met Office (OGL)"
+}
