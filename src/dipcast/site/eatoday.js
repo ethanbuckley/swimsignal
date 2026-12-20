@@ -90,7 +90,7 @@ function eaTodayOfficial(d) {
       + `${eaTodayEsc(eaTodayChecked(o))}</p></li>`).join('')
     + `</ul><p class="o-sep">${r ? 'Follow this advice first' : 'Read this notice first'}. It is not SwimSignal's, and the forecast below does not include it.</p></section>`;
 }
-// In the answer's coverage line, in place of "Today's EA advice not checked: open it before you swim"
+// In the answer's coverage line, in place of "SwimSignal cannot see today's official advice here"
 // when a reviewed notice shows above: what was checked and when, then where the latest is. '' without one.
 const eaTodayShort = iso => (eaTodayDay(iso) || '').replace(/ \d{4}$/, '');
 function eaTodayCover(d) {

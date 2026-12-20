@@ -9490,3 +9490,23 @@ Code: `reviews/src/rules.js` (`VISIT_KINDS.wildlife`, `WILDLIFE_CHECK`), `review
 - **Offered only once the Worker takes it** (**new**): the Worker lists its ticks in `/published` (`visit_kinds`); the
   build copies the list into `reviews/index.json`, and the page offers the wildlife tick only when it is listed. Until
   the Worker is deployed (`npx wrangler deploy` in `reviews/`, Ethan's step; no migration) nothing changes on the page.
+
+## Five wording fixes from a read of the live pages (20 December 2026)
+
+Read on the live site: a place page (Wharfe at Cromwheel), the rivers index and the River Bollin, an overflow record
+(Hullavington), a beach's page (Ainsdale) and About. Each fix is **new** unless marked.
+
+- **"SwimSignal cannot see today's official advice here. Check the Environment Agency's advice."** in place of
+  "Today's official advice was not checked." The build cannot read the EA's daily advice at all (eatoday.js), so "was
+  not checked" read as an omission on a day it could have been. The link and where it goes are unchanged
+  (**already decided**, option A, 18 November). Short form: "Today's EA advice not shown: see the EA's page".
+- **Since yesterday says "Today's risk level"**, not "Today's sewage spill risk". The figure compared is the place's
+  whole level (since_yesterday.py `level`), which at a poor-rated water is set by the rating: at Ilkley the box said
+  "sewage spill risk is high" beside a modelled spill risk of 27 of 100.
+- **A river's dateline gives its length**: "River · 49 km long, then Manchester Ship Canal", "…, joins the River
+  Ouse", "…, reaches the sea". It said "49 km from the top", which read as a distance to somewhere.
+- **The tide tile labels its knots**: "Moving north-east now, about 2 km off. In knots: 0.4." The figure stays in mph
+  for swimmers (**already decided**, tide_stream.speed_said). "0.5 mph" over "0.5 knots" read as a mismatch.
+- **"None on our map" says what it covers**: "No monitored overflow near or upstream of the sampling point. Other
+  sources can still pollute the water." The bare "Near or upstream of the sampling point" could read as no sewage
+  (**already decided** rule: no missing data reads as clean water).
