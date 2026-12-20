@@ -86,3 +86,12 @@ test('brief: with no earlier issue, only readings are worded', () => {
   assert.equal(Y.briefSlot('a<', false), '');
   assert.match(Y.briefSlot('a<', true), /data-yd-id="a&lt;" hidden/);
 });
+
+// Both place layouts carry the block: the current one and the one made the default by #1069 (pnPlaceHtml).
+test('both place page layouts place the since-yesterday slot and mount it', () => {
+  const app = require('fs').readFileSync(require('path').join(__dirname, '../src/dipcast/site/preview/app.js'), 'utf8');
+  const body = name => { const i = app.indexOf(`function ${name}(`); assert.ok(i >= 0, name); return app.slice(i, app.indexOf('\nfunction ', i + 1)); };
+  assert.match(body('pnPlaceHtml'), /SinceYesterday\.slot\(s, day === today\(\)\)/);
+  assert.equal((app.match(/SinceYesterday\.slot\(/g) || []).length, 2);
+  assert.match(app, /window\.SinceYesterday\.mount\(app, s\)/);
+});

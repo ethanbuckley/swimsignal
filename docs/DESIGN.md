@@ -9023,6 +9023,52 @@ Ethan asked for a public Galileo Explorer that replays a real storm across a riv
   Play, Back, Next, the picker and the slider are 44 px or more.
 - **Reverses nothing.**
 
+### Exhibit 11 as a flagship demonstration (19 December 2026)
+
+Ethan asked for the replay to work as a demonstration for investors, scientists, swim groups and environmental
+groups, still plain, still real data only. Same files.
+
+- **New: "Along the river" under the map.** Ten bars, top of the river on the left, Tadcaster on the right, each filled
+  to its gauge's level against that gauge's own week (the map's shade, so one rule for both). A dashed tick marks
+  where the bar stood 3 hours before. Pressing Play shows a rise as bars filling from left to right, which the map
+  alone did not make obvious on a phone. Tapping a bar picks that gauge for the chart.
+- **New: rising and falling marks.** A rust triangle above a gauge (map and strip) when its level rose 5 cm or more
+  in the last 3 hours; a hollow triangle pointing down when it fell as much. The readout says "up 0.19 m in 3 hours".
+  The 5 cm and 3 hours are a display rule, not a flood threshold; the layer panel says so in words.
+- **New: a time slider over the week's rain.** The slider's track is a strip of the gauges' mean hourly rain (played
+  hours solid, the rest faint), with day ticks, a dashed teal line at the forecast's hour, and the step numbers above
+  (tap a number to go to that step). A speed button runs 1, 2 or 4 hours a tick; reduced motion keeps 6 hours every
+  600 ms. The thumb is a 6 px rust bar, the Lab's `--pick` for "the hour you are at" (already decided for the chart
+  cursor).
+- **New: layers with their source one tap away.** River levels, rain at gauges, rain over the land, storm overflows
+  and the forecast each have a switch, a line saying what kind of value it is ("measured, hourly", "estimate, weather
+  model, to 6 pm 15 Dec", "as reported by the water company", "research model, made 6 pm 15 Dec") and a "Source"
+  fold with the file's own licence line. The old key is folded into this list. Turning a step on switches back on any
+  layer that step points at.
+- **New: shorter steps that point at the map.** Eight steps of one or two sentences, each with "Look at:" naming
+  what to watch (a gauge, the strip, the chart, the rain bars), and dashed rings on the gauges a step is about. Every
+  number is still computed by `story()`; `make_storm_replay.py --retell` rewrites only the steps and the opening.
+- **New: a bottom sheet on phones.** Below 900 px the map runs edge to edge, and the step, Back, Next, Play, speed and
+  the slider sit in one sheet held at the bottom of the screen while the replay is in view, running under the tab
+  bar so no page shows between them. On wide screens the step and layers stay in the right column and the slider sits
+  under the map. A 10 km scale bar is on the map (from the frame's own scale).
+- **Not added: an upstream-routing (HY1) view.** No HY1 forecasts or routing records exist for this week in the repo,
+  so there is nothing real to draw. The brief said to skip it in that case.
+- **Reverses nothing.** Still a Lab exhibit, not linked from the Research page or any place page.
+
+### Finished for review (20 December 2026)
+
+- **The phone sheet says what it is** (**new**): "Replay from records", the hour and a link to "What it cannot tell
+  you" sit at the top of the sheet. The map's own clock scrolls away under it on a phone.
+- **Layers fold on a phone** (**new**): closed below 901 px, a 44 px row "Layers: what each mark is, and its source".
+  Open, they pushed the chart a screen down. Each layer still names its kind (measured, estimate, as reported, research
+  model) and has its Source fold.
+- **Two discreet routes in** (**new**): exhibit 11 on the Research page, with a cover cropped from the map, and one
+  meta line on the page of a place on the River Wharfe, under the river page's line: "A storm on the Wharfe: how the
+  river rose from 12 to 19 December 2026, replayed from records in the Research Lab." No other place gets it.
+- Checked at 375 px: Next and Back, "[" and "]", the chart's arrow keys, Home and End, Play and Stop, and the readout's
+  forecast range after 6 pm on 15 December.
+
 ## Swimmer mark (19 December 2026)
 
 **Reverses** the river icon ("Colour", "Icons"): a river with an orange overflow dot upstream and a white
@@ -9092,6 +9138,22 @@ only, name the statistic used, never "usual". Code: `src/dipcast/rain_week.py`, 
 - **Frozen file, no request**: `data/processed/rain_week_norm.v1.json` (about 200 KB, read by the build, not shipped
   to the browser) holds each square's 25th and 75th percentiles for every day of the year. The line rides in
   `rain_timeline.week` in `data/spot/<id>.json`.
+
+### A place's page in the next look: preview only (20 December 2026)
+
+**New**, behind `?place=next` and off by default (docs/redesign-next-2026-12/PLACE-PAGES-PROPOSAL.md, "Working
+preview"). Same parts as the current place page, reordered: official advice before the name, then the dated forecast,
+then actions, then conditions with each marked as a reading or a forecast, then the chart, rain and folded rows. Not
+the default until Ethan has reviewed it. Decided by Ethan, 20 December 2026: alerts stay under the answer, not in the
+action row, so the row is the same at every level; the four groups of folded rows have short visible headings (Why
+this level, History, Around here, Swimmers) and no other text. After an independent review the same day, only the other reasons and
+when it clears are folded; the lead, "modelled", the whole action, "official advice is separate" and the notes stay in
+view; "The place" and the lake satellite lines are back. While off, the page says "Preview" at its top.
+
+**Default on (PR #1069, 20 December 2026).** The place page above is the default for every listed place, including the
+build's prerendered copy; the Preview line goes. `?place=current` keeps the current layout in one browser. The five
+day cells change the day in place, as the day tabs did (`pnCells`, `data-day`). Rollout, checks and rollback:
+docs/redesign-next-2026-12/PLACE-DEFAULT-ON.md.
 
 ## Since the peak, and river passports (20 December 2026)
 
