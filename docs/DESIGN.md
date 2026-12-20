@@ -9092,3 +9092,66 @@ only, name the statistic used, never "usual". Code: `src/dipcast/rain_week.py`, 
 - **Frozen file, no request**: `data/processed/rain_week_norm.v1.json` (about 200 KB, read by the build, not shipped
   to the browser) holds each square's 25th and 75th percentiles for every day of the year. The line rides in
   `rain_timeline.week` in `data/spot/<id>.json`.
+
+## Since the peak, and river passports (20 December 2026)
+
+Ethan's brief of 20 December: after rain or high flow, show what the nearest suitable gauge has actually done and
+when it came back to a clearly defined usual range; and a richer river page that joins places, gauges, rain, group
+samples and sources. Code: `src/dipcast/river_recovery.py` (facts), `rcSince` in `preview/river.js` (place page),
+`src/dipcast/river_passport.py` (river page). Tests: `tests/test_river_recovery.py`, `tests/test_river_passport.py`,
+`tests/site_river_chart.test.cjs`.
+
+**Since the highest reading, on a place's page.**
+
+- **Where (new).** Inside the River level section, under the chart's words and above the forecast block. Today's tab
+  only, and only where the chart shows (**already decided**: "River level over the last week on a place's page", the
+  same current-reading and same-river rules). Nothing on the first screen.
+- **What it says (new), measured only.** The highest reading in the last 7 days and its time; whether any reading was
+  above the usual range; for the latest spell above, when it began and when the first reading at or below the range's
+  top came after it, and how many hours after the highest reading that was; or that it is still above, by how much.
+  "It may have been higher before these readings start" when the highest is at the window's start. Readings missing
+  around the return give a span between two readings, never a guessed time. Missing readings are counted.
+- **"Usual range" is the range already drawn (already decided).** The EA's typical range or SEPA's from daily means,
+  named under the chart. Back inside means at or below its top.
+- **No return time is forecast (new).** While still above: "When it will be back inside is not forecast here." The
+  forecast is a research question (`docs/RIVER-RECOVERY-2026-12.md`), not on a place page until a frozen-model
+  backtest supports it.
+- **Always with the water-quality line (new).** "The river level is not a measure of water quality. A river back
+  inside its usual range can still carry sewage or farm run-off: the level says nothing about bacteria in the water."
+  A lake says "lake". No level colour; ink and the note's grey only (**already decided**: a measurement is not a
+  level).
+- **One source of truth (new).** The build works the facts out from the same `data/levels/` file the chart draws
+  (`river_recovery.attach`, after `level_history`), cut at the reading the page shows, and puts them on
+  `river_state.recovery` (about 300 bytes a gauged place). The river pages read the same facts.
+
+**The river page's new sections** (after "Places on the river"; all **new** unless marked):
+
+- **River levels.** Each gauge a listed place on the river reads (same river only, one each), placed down the river
+  in km: latest reading and its UK time, how long before the update, and inside, above or below the usual range.
+  Over 6 hours old: no word against the range ("Not current"). Over 24 hours: the last reading's date and time only
+  (**already decided**: the freshness rules of "Measured river change on the spot page"). A 7-day line with gaps left
+  as gaps, the usual range shaded, the highest reading ringed, then the facts above in words. "Other gauges on the
+  river are not shown": the build fetches no other, so a river with no gauged place says "No river level gauge read by
+  a listed place is on the river", which is not a reading of a usual or low river.
+- **Rain.** Each listed place's last 7 whole days, mm a day, "estimated by a weather model, not measured by a rain
+  gauge" (**already decided**: "Rain day by day"), and the catchment means where the build has them. A day with too
+  few hours is "no estimate" and its week "no total", never 0 (**already decided**: a gap is no figure).
+- **Samples by river groups.** Every published sampling point on the river, matched to a place or not (the unmatched
+  points "kept for the river pages", "Samples here by river groups", 14 December), top first, eight then a fold:
+  group, occasions and dates, E. coli over 900 where the build has the count, lab or field kit in words, the place it
+  shows on. "Past samples, not today's water. SwimSignal did not take or check them, and they do not change the
+  forecast." (**already decided**, that tile's words). No level colour.
+- **Explore.** Research Lab exhibits about the river and the community notebook where there is one. The Wharfe gets
+  exhibit 11, "A storm on the Wharfe … A replay, not a live view." (**already decided** in #1054 for Wharfe place
+  pages; the river page is a second route in.)
+- **Sources and times.** One table: storm overflow feeds, the forecast, river levels, rain, group samples and the
+  river network, each with its licence and its time, and "None" where the page has none, with "'None' means SwimSignal
+  has no such data for this river, not that there is none or that it was zero."
+- **No new request, no new colour, no new switch.** Every value is read from files the build has just written
+  (`data/spots.json`, `data/levels/`, `data/research/group-samples.json`). A failure leaves that river's page without
+  these sections and the build says why.
+
+**Checked:** the Wharfe, Dart and Thames pages from the live files of the 12:10 UTC build of 20 December (river
+network and overflow table read from a scratch `DIPCAST_ROOT`; inputs fingerprinted before and after), at 375 and
+1,440 px with no sideways scroll; the place page block at the River Wey, Waverley (above its range at the time) and
+Thames at Hurley (back inside). **Not checked:** Safari, a screen reader, a real phone.

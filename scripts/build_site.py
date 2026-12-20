@@ -6686,7 +6686,8 @@ def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Ti
         foot = re.search(r'<footer class="site-foot">.*?</footer>', (TEMPLATE.parent / "water.html").read_text(), re.S).group(0)
         rows = rp.build_pages(site, net, table, levels, now, set(overflow_ids or []), foot,
                               wrap=lambda html, path: with_counter(with_share_meta(html, path, root), token),
-                              spills=spills, anypoint=site, root=root, say=log.info)
+                              spills=spills, anypoint=site, root=root, say=log.info,
+                              passport=rp.river_passport.Inputs.read(site))
         (out / "index.json").write_text(json.dumps(rp.index(rows), ensure_ascii=False, separators=(",", ":")))
         for old, new in rp.moved(rows).items():   # a first page's address whose river is now named otherwise
             (out / old).mkdir(parents=True, exist_ok=True)
@@ -7038,6 +7039,13 @@ def build(refresh: bool = True) -> dict:
                                           sepa_picks=config.CACHE / "sepa_level_stations.json") if refresh else {"no refresh": True}
     except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
         level_hist = {"error": str(e)}
+    # What each gauge did since its highest reading of the week, measured only (river_recovery; docs/DESIGN.md, "Since
+    # the peak"): from the files level_history has just written. No request, and nothing here changes a level.
+    from dipcast import river_recovery
+    try:
+        log.info("river recovery facts: %d places", river_recovery.attach(results, SITE / "data" / "levels"))
+    except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
+        log.warning("river recovery facts not attached: %s", e)
     n_flows = attach_flow_state(results, any_alerts=any_floods) if refresh else {}   # river high or rising, flood alerts: not part of the level
     thames = attach_thames_stream(results) if refresh else None   # the EA's Thames stream boards, one request: not part of the level
     rise_history = attach_rise_history(results)   # past quick rises at the tile's gauge, from a file: history, never a level
