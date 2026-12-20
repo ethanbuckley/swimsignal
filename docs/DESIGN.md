@@ -7919,7 +7919,8 @@ That water passes the Wharfe's mouth and never enters the Wharfe.
   is at or within 12 m of the confluence, inside the position's uncertainty, so a new join would be invented. One row each, with its reason, in
   `docs/river-mouth-audit-2026-12/conflict_resolution.csv`.
 - **The map's popup says an overflow's last spill** (**new**; the words are **already decided**, a place's Upstream
-  list, "Last spill ended 18 Dec"). 81 overflows leave every river page (the sea, Benfleet Creek, the Castle Eden
+  list, "Last spill ended 18 Dec"; on review, 20 December, it adds the end time with its zone when the source gives
+  one, "Last spill ended 15:20 GMT on 18 Dec", and the date alone when it does not). 81 overflows leave every river page (the sea, Benfleet Creek, the Castle Eden
   Burn). Checked on the live site, none is on an overflow record page or a place's Upstream list, and 17 are in a beach
   page's group. South Street Queenborough, which spilled on 18 December, was then only a grey "Not discharging." dot
   on the map, so the popup of an overflow that is not discharging now adds its last spill (`model.js`, `statusLine`).

@@ -205,7 +205,8 @@ map.
 
 **The fallback, built here and clearly separate from attribution** (`src/dipcast/site/preview/model.js`,
 `statusLine`). The map's popup for any overflow that is not discharging now adds its last spill in the words a place's
-Upstream list already uses: "Not discharging. Last spill ended 18 Dec." It says nothing about where the water goes,
+Upstream list already uses, with the end time and its zone added on review (20 December) when the source gives a
+full time: "Not discharging. Last spill ended 15:20 GMT on 18 Dec." A source with a date only gives the date only. It says nothing about where the water goes,
 puts no overflow on any river or place, and changes no level. Checked: the live map with only `model.js` and `app.js`
 replaced shows it for 70 of the 81 (the other 11 have no spill on record), and
 `map-queenborough-popup-after.png` is the Queenborough popup. It does not reverse the layer's default (off); whether
