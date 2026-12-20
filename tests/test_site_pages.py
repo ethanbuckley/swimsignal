@@ -1396,6 +1396,34 @@ def test_the_overflow_layer_is_cut_into_the_tiles_the_map_asks_for(tmp_path):
     assert london["features"][0] == feats[0]   # each overflow as the whole file has it
 
 
+def test_the_index_lists_the_spills_that_stopped_in_the_48_hours_before_the_build(tmp_path):
+    # The map's "Spills in the last 48 hours" (preview/map.js): a stop is listed by position and minutes before the
+    # build, only where a live feed says the overflow is not discharging now. Times are UTC; the build's is London's.
+    bs = _build_site()
+    at = pd.Timestamp("2026-12-20T12:10:30", tz="Europe/London")   # 12:10 UTC in December
+    pt = lambda i, lat, end, start=None, status=0, live=True, state="live": {
+        "type": "Feature", "geometry": {"type": "Point", "coordinates": [-1.0, lat]},
+        "properties": {"site_id": i, "status": status, "has_live": live, "data_state": state,
+                       "latest_event_start": start, "latest_event_end": end}}
+    feats = [pt("edge", 51.0, "2026-12-18T12:10:30+00:00"),                     # exactly 48 hours before: in
+             pt("just-out", 51.1, "2026-12-18T12:09:00+00:00"),                 # 48 h 1.5 min before: out
+             pt("an-hour", 51.2, "2026-12-20T11:10:30+00:00", "2026-12-20T09:00:00+00:00"),
+             pt("after", 51.3, "2026-12-20T12:30:00+00:00"),                    # after the build: out
+             pt("restarted", 51.4, "2026-12-20T08:00:00+00:00", "2026-12-20T10:00:00+00:00", status=-1),
+             pt("offline", 51.5, "2026-12-20T08:00:00+00:00", status=-1),       # no current reading: left out, counted
+             pt("stale", 51.6, "2026-12-20T08:00:00+00:00", state="stale"),     # an old reading: left out, counted
+             pt("running", 51.7, "2026-12-20T08:00:00+00:00", status=1),        # discharging again: not a stop
+             pt("unreadable", 51.8, "yesterday"), pt("none", 51.9, None)]
+    bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": feats}, None, at)
+    idx = json.loads((tmp_path / "data" / "overflows" / "index.json").read_text())
+    assert idx["at"] == "2026-12-20T12:10Z" and idx["recent_h"] == 48
+    assert idx["recent"] == [[51.0, -1.0, 2880], [51.2, -1.0, 60]]
+    assert idx["recent_unread"] == 2, "offline and stale; the restarted one has no stop to say"
+    assert idx["discharging"] == [[51.7, -1.0]]
+    bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": feats})
+    assert "recent" not in json.loads((tmp_path / "data" / "overflows" / "index.json").read_text()), "no build time, no recent list"
+
+
 def test_an_overflow_with_a_record_names_on_its_tile_the_spots_it_is_counted_at(tmp_path):
     # The map's words for an overflow name the places it is counted at and link its record (preview/model.js,
     # overflowLinks): the same overflows and spots as its record page, overflow/<id>/ (overflow_reach.gather).

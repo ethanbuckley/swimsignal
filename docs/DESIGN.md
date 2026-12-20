@@ -9271,3 +9271,42 @@ and checks in `docs/NOTEBOOK-2026-12.md`.
   up; export and import as a file. "Sharing notes with a group is not built", with what it would need.
 - **Reached from** the river page's Explore and samples sections, for a river the group's points or matched places
   are on. Not in the sitemap or the main menu yet.
+
+## Spills in the last 48 hours, a map layer (20 December 2026)
+
+Why: since the overflow layer went off by default (Ethan, 19 December, "Default to swimming places. Make secondary
+monitoring layers optional"), a spill that has just stopped shows nowhere on the map, and the river-mouth audit found
+81 overflows on no river page (PR #1068), among them South Street Queenborough, which spilled on 18 December. Each item
+is marked **new**, **already decided** (with where) or **reversing**.
+
+- **A separate layer, off by default** (**new**; the default is **already decided**, 19 December). The Layers sheet has
+  "Spills in the last 48 hours" above "Sewage overflows": "Overflows discharging at the last reading, and a ring for
+  each that stopped in the 48 hours before. A ring is not discharging. At any zoom." The default map is unchanged, and
+  the tiles' index is read only once a layer that needs it is on.
+- **A ring is a stop, never a dot** (**new**). Discharging stays the red dot ("The overflows discharging now", 4
+  December, **already decided**). A spill that stopped is a red ring around paper, never filled. Zoomed out, the rings are
+  2 px and faint, under the dots: about 1,800 at full size hid the discharging dots. Zoomed in, alone, the layer draws
+  only what is discharging and what stopped; with "Sewage overflows" also on, a stop is a ring among the grey dots. Its
+  popup is the overflow's own: "Not discharging. Last spill ended 20 Dec." (`statusLine`, also in PR #1068).
+- **Only a stop the feed can vouch for** (**new**). A stop is drawn when the feed reads the overflow as not
+  discharging now (status 0 on a live feed, read within six hours), its last spill ended at most 48 hours before and not
+  after now, and no later start is on record (`model.js` `recentStop`, `build_site.recent_spills`). An overflow whose
+  monitor is offline or whose feed is stale may have started again, so it is not drawn; the words under the map count
+  them ("28 more had stopped but have no current reading, so are not shown").
+- **Freshness and time boundaries** (**new**). The index (`data/overflows/index.json`) gains `at` (the build's time,
+  UTC to the minute), `recent_h` (48), `recent` (`[lat, lon, minutes before at]`) and `recent_unread`. The page counts
+  the 48 hours from its own clock, so a stop leaves the map once it is 48 hours old even if the index is not rebuilt.
+  Exactly 48 hours is in; a minute more is out. The words say when the reading was: "At the 15:25 reading, 604
+  overflows were discharging. 1,817 had stopped in the last 48 hours (rings, not discharging then)." A reading more than
+  eight hours old adds its age ("At the 12:10 reading, 9 h ago"). An index from before this change has no `recent`, and
+  the words say so rather than show none: "Spills that have stopped are not in this data, so none is shown."
+- **Cost.** On the build of 15:25 on 20 December the index grows from 21 kB to 63 kB (1,818 stops), read only with an
+  overflow layer on.
+- **Checked** in a browser on the live site at 15:40 on 20 December, with this PR's scripts and an index rebuilt from
+  the live `overflows.geojson` (`docs/recent-spills-2026-12/`): the rebuilt index has the same tiles, live count and
+  604 discharging as the live one; nothing drawn by default; 604 dots and 1,817 rings with the layer on (one of 1,818
+  had passed 48 hours); zoomed in near Bowdon, 3 rings, each popup "Not discharging"; no script error.
+- **What it is not.** A ring says a spill stopped. It is not a measure of water quality, and no ring does not mean
+  clean water: many overflows have no monitor or no live feed.
+- **Not done.** The popup gives the day the spill ended, not the hour. Ethan to decide whether this layer, rather than
+  the overflows, should be the one offered first in the Layers sheet.

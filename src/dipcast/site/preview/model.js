@@ -551,6 +551,35 @@ function statusSaid(c, nowMs) {
 function statusLine(c, nowMs) {
   return `${capFirst(statusSaid(c, nowMs))}${c.status !== 1 && c.latest_event_end ? `. Last spill ended ${shortDate(c.latest_event_end)}` : ''}.`;
 }
+// The map's "Spills in the last 48 hours" (map.js, homeOverflows). An overflow has a recent stop when its feed reads it
+// as not discharging now (status 0 on a live, current feed), its last spill ended at most RECENT_H hours before nowMs and
+// not after it, and no later start is on record. Never where the reading is missing or old: that spill may have
+// started again. Drawn as a ring, which says it is not discharging.
+const RECENT_H = 48;
+function recentStop(c, nowMs, h = RECENT_H) {
+  if (!c || c.status !== 0 || c.has_live === false || (c.data_state && c.data_state !== 'live')) return false;
+  const end = Date.parse(c.latest_event_end), start = Date.parse(c.latest_event_start), t = Date.parse(c.feed_updated_at);
+  if (!Number.isFinite(end) || (Number.isFinite(start) && start > end) || (Number.isFinite(t) && nowMs - t > FEED_CURRENT_MS)) return false;
+  return end <= nowMs && nowMs - end <= h * 3600e3;
+}
+// The tiles' index's stops (build_site.recent_spills: [lat, lon, minutes before its "at"]) still in the window at nowMs,
+// each with its end in ms; null where the index has none (an older build), so the map says so rather than show none.
+function recentStops(idx, nowMs) {
+  const at = Date.parse(idx && idx.at), h = Number.isFinite(idx && idx.recent_h) ? idx.recent_h : RECENT_H;
+  if (!Number.isFinite(at) || !Array.isArray(idx.recent)) return null;
+  const stops = idx.recent.filter(r => Array.isArray(r) && r.length >= 3 && Number.isFinite(r[0]) && Number.isFinite(r[1]) && Number.isFinite(r[2]))
+    .map(r => ({ lat: r[0], lon: r[1], end: at - r[2] * 60e3 })).filter(x => x.end <= nowMs && nowMs - x.end <= h * 3600e3);
+  return { at, h, stops, unread: Number.isFinite(idx.recent_unread) ? idx.recent_unread : null };
+}
+// The words under the map for it, zoomed out: when the feeds were read, what was discharging then, and how many had
+// stopped. r: recentStops (or null); now: the discharging count at the reading; at: the reading's time when r is null.
+function recentSaid(r, now, nowMs) {
+  const when = r ? `At the ${atWords(r.at, nowMs)} reading${nowMs - r.at > STALE_MS ? `, ${agoWords(r.at, nowMs)} ago` : ''}` : 'At the last reading';
+  const dis = `${when}, ${now ? num(now) : 'no'} overflow${now === 1 ? ' was' : 's were'} discharging.`;
+  if (!r) return `${dis} Spills that have stopped are not in this data, so none is shown.`;
+  const n = r.stops.length, stopped = `${n ? num(n) : 'None'} had stopped in the last ${r.h} hours (rings, not discharging then).`;
+  return `${dis} ${stopped}${r.unread ? ` ${num(r.unread)} more had stopped but have no current reading, so are not shown.` : ''}`;
+}
 // How it is drawn: 'spilling', 'quiet' (a current "not discharging") or 'unknown' (everything else: never drawn as dry).
 function markOf(c, nowMs) {
   if (c.status === 1 || runningAtLastAnswer(c)) return 'spilling';
@@ -1103,7 +1132,7 @@ function briefSince(prev, cur, nowMs) {
 }
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
-  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, markOf, riverLine, placeRow, elsewhere,
+  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, recentStop, recentStops, recentSaid, RECENT_H, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,

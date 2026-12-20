@@ -1184,7 +1184,7 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
   // By tile and only when zoomed in: the whole file is 6 MB.
   assert.match(MAP, /const OV_ZOOM = 10/);
   // Further out, no tile is read: only the discharging ones the index lists, as dots with no words, and the count.
-  const far = MAP.match(/if \(HOME\.map\.getZoom\(\) < OV_ZOOM\) \{[^\n]*\n[^\n]*\n[^\n]*/)[0];
+  const far = MAP.match(/if \(HOME\.map\.getZoom\(\) < OV_ZOOM\) \{[\s\S]*?return; \}/)[0];
   assert.match(far, /for \(const p of now \|\| \[\]\)/); assert.match(far, /interactive: false/); assert.match(far, /return; \}/);
   assert.doesNotMatch(far, /ovFetch/);
   assert.match(APP, /with a live reading/); assert.match(APP, /Zoom in for each one's name and status\./);
@@ -1206,6 +1206,55 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
   // The key and the count show only while overflows are drawn, and a tap on one is not read as a tap on the water.
   assert.match(APP, /<p class="mapkey ovkey" id="ovkey" hidden>/); assert.match(APP, /el\.hidden = !total && !all/);
   assert.match(MAP, /if \(hit\) \{ hit\.openPopup\(\); return; \}/);
+});
+
+test('the spills in the last 48 hours on the map: off by default, rings for stops, never a stop without a current reading', () => {
+  const MAP = read('map.js'), APP = read('app.js');
+  // Off until turned on, beside the overflows (Ethan, 19 Dec 2026: "Make secondary monitoring layers optional").
+  assert.match(APP, /const NX_LAYERS = \{ waters: false, overflows: false, recent: false, cluster: true \}/);
+  assert.match(APP, /chk\('recent', `Spills in the last \$\{P\.RECENT_H\} hours`/);
+  assert.match(MAP, /const SHOW = \{ waters: true, overflows: true, cluster: false, recent: false \}/);
+  // A stop is a ring around paper, never filled with the spill's colour.
+  assert.match(MAP, /recent: \{ radius: 5, color: SPILL, weight: 2, fillColor: PAPER, fillOpacity: 1 \}/);
+  // Alone it draws only what is discharging and what stopped; zoomed out, the index's stops under the discharging dots.
+  assert.match(MAP, /\.filter\(o => SHOW\.overflows \|\| o\.mark === 'spilling' \|\| o\.mark === 'recent'\)/);
+  const far = MAP.match(/if \(HOME\.map\.getZoom\(\) < OV_ZOOM\) \{[\s\S]*?return; \}/)[0];
+  assert.ok(far.indexOf('recent.stops') < far.indexOf('of now || []'), 'rings first, so the discharging dots sit on top');
+
+  const NOW = Date.parse('2026-12-20T12:10:00Z'), fresh = '2026-12-20T11:40:00Z', H = 3600e3;
+  const quiet = end => ({ status: 0, has_live: true, data_state: 'live', feed_updated_at: fresh, latest_event_end: end });
+  assert.equal(M.RECENT_H, 48);
+  // The window's edges: exactly 48 hours is in, a minute more is out, and a stop after now is no stop.
+  assert.equal(M.recentStop(quiet(new Date(NOW - 48 * H).toISOString()), NOW), true);
+  assert.equal(M.recentStop(quiet(new Date(NOW - 48 * H - 60e3).toISOString()), NOW), false);
+  assert.equal(M.recentStop(quiet(new Date(NOW + 60e3).toISOString()), NOW), false);
+  assert.equal(M.recentStop(quiet('2026-12-20T11:00:00Z'), NOW), true);
+  // Missing data: no time, a time that cannot be read, a later start, no current reading, an old reading, discharging.
+  assert.equal(M.recentStop(quiet(null), NOW), false);
+  assert.equal(M.recentStop(quiet('yesterday'), NOW), false);
+  assert.equal(M.recentStop({ ...quiet('2026-12-20T09:00:00Z'), latest_event_start: '2026-12-20T10:00:00Z' }, NOW), false);
+  assert.equal(M.recentStop({ ...quiet('2026-12-20T09:00:00Z'), status: -1 }, NOW), false);
+  assert.equal(M.recentStop({ ...quiet('2026-12-20T09:00:00Z'), data_state: 'stale' }, NOW), false);
+  assert.equal(M.recentStop({ ...quiet('2026-12-20T09:00:00Z'), has_live: false }, NOW), false);
+  assert.equal(M.recentStop({ ...quiet('2026-12-20T09:00:00Z'), feed_updated_at: '2026-12-20T05:00:00Z' }, NOW), false);
+  assert.equal(M.recentStop({ ...quiet('2026-12-20T09:00:00Z'), status: 1 }, NOW), false);
+  assert.equal(M.recentStop(null, NOW), false);
+
+  // The index (build_site.recent_spills): minutes before its "at". Seen later, a stop leaves once 48 hours have passed.
+  const idx = { at: '2026-12-20T12:10Z', recent_h: 48, recent: [[51, -1, 2880], [52, -1, 60], [53, -1, 'x'], [54]], recent_unread: 15 };
+  const r = M.recentStops(idx, NOW);
+  assert.deepEqual(r.stops.map(x => x.lat), [51, 52], 'the malformed rows are dropped');
+  assert.equal(r.stops[1].end, Date.parse('2026-12-20T11:10:00Z'));
+  assert.deepEqual(M.recentStops(idx, NOW + 2 * H).stops.map(x => x.lat), [52], 'two hours on, the oldest has gone');
+  assert.deepEqual(M.recentStops(idx, NOW - 2 * H).stops.map(x => x.lat), [51], 'none from after the clock');
+  assert.equal(M.recentStops({ z: 10, tiles: [], discharging: [] }, NOW), null, 'an index from before the layer');
+  assert.equal(M.recentStops({ at: 'when', recent: [] }, NOW), null);
+
+  // The words under the map, zoomed out, say when the reading was, and that a ring was not discharging then.
+  assert.equal(M.recentSaid(r, 739, NOW), 'At the 12:10 reading, 739 overflows were discharging. 2 had stopped in the last 48 hours (rings, not discharging then). 15 more had stopped but have no current reading, so are not shown.');
+  assert.match(M.recentSaid(r, 1, NOW + 9 * H), /^At the 12:10 reading, 9 h ago, 1 overflow was discharging\./);
+  assert.equal(M.recentSaid({ ...r, stops: [], unread: 0 }, 0, NOW), 'At the 12:10 reading, no overflows were discharging. None had stopped in the last 48 hours (rings, not discharging then).');
+  assert.equal(M.recentSaid(null, 3, NOW), 'At the last reading, 3 overflows were discharging. Spills that have stopped are not in this data, so none is shown.');
 });
 
 test('a link can open the map on a named water, and only on the map view', () => {

@@ -4761,10 +4761,35 @@ def overflow_spots(upstream: dict[str, list[dict]], results: list[dict]) -> dict
     return {oid: [s["id"] for s in o["spots"]] for oid, o in found.items()}
 
 
-def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | None = None) -> int:
+RECENT_H = 48   # the map's "Spills in the last 48 hours": a spill that stopped this long before the build, or less
+
+
+def recent_spills(placed: list[dict], at: pd.Timestamp) -> tuple[list[list], int]:
+    """The overflows whose last spill stopped in the RECENT_H hours up to `at`, for the map at any zoom: [lat, lon,
+    minutes before at], lat and lon to three places. Only one read as not discharging now (status 0 on a live feed) is
+    listed: a spill that stopped is never drawn where the feed cannot say it has not started again. The other count is
+    those left out for that reason. A stop after `at`, one before a later start, or a time that cannot be read is no
+    recent stop."""
+    out, unread = [], 0
+    for f in placed:
+        p = f["properties"]
+        end = pd.to_datetime(p.get("latest_event_end"), utc=True, errors="coerce")
+        start = pd.to_datetime(p.get("latest_event_start"), utc=True, errors="coerce")
+        if pd.isna(end) or (not pd.isna(start) and start > end) or not (pd.Timedelta(0) <= at - end <= pd.Timedelta(hours=RECENT_H)):
+            continue
+        if p.get("status") == 0 and p.get("has_live") and p.get("data_state", "live") == "live":
+            lon, lat = f["geometry"]["coordinates"][:2]
+            out.append([round(lat, 3), round(lon, 3), int((at - end).total_seconds() // 60)])
+        elif p.get("status") != 1:
+            unread += 1
+    return sorted(out), unread
+
+
+def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | None = None, built: pd.Timestamp | None = None) -> int:
     """data/overflows/: geo's features by tile, and index.json with the zoom, the tiles and the credits. spots:
     overflow_spots, put on each overflow's feature on its tile as "spots" (the whole file, overflows.geojson, is
-    written before and does not carry them). Returns the number of tiles."""
+    written before and does not carry them). built: the build's time, which the index's recent spills are counted back
+    from (recent_spills); without it the index has none. Returns the number of tiles."""
     out = site / "data" / "overflows"
     shutil.rmtree(out, ignore_errors=True)   # a tile that has lost its overflows goes
     out.mkdir(parents=True)
@@ -4787,8 +4812,12 @@ def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | No
     live = [f for f in placed if f["properties"].get("has_live") and f["properties"].get("data_state", "live") == "live"]
     now = sorted([round(f["geometry"]["coordinates"][1], 3), round(f["geometry"]["coordinates"][0], 3)]
                  for f in live if f["properties"].get("status") == 1)
+    recent = {}
+    if built is not None:   # the spills that stopped in the RECENT_H hours before the build (preview/map.js, the recent layer)
+        listed, unread = recent_spills(placed, built.tz_convert("UTC"))
+        recent = {"at": built.tz_convert("UTC").strftime("%Y-%m-%dT%H:%MZ"), "recent_h": RECENT_H, "recent": listed, "recent_unread": unread}
     (out / "index.json").write_text(json.dumps({"z": OVERFLOW_TILE_Z, "tiles": [f"{x}-{y}" for x, y in sorted(tiles)],
-                                                "live": len(live), "discharging": now,
+                                                "live": len(live), "discharging": now, **recent,
                                                 **({"credits": geo["credits"]} if geo.get("credits") else {})}))
     return len(tiles)
 
@@ -7378,7 +7407,7 @@ def build(refresh: bool = True) -> dict:
     # GeoJSON allows extra top-level members, so the credits sit beside the features.
     geo = {**overflows_geojson(limit=20000), "credits": credits}
     (SITE / "data" / "overflows.geojson").write_text(json.dumps(geo, default=str))
-    health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results))   # what the map loads, a few tiles at a time
+    health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results), generated)   # what the map loads, a few tiles at a time
     if refresh:   # the run log, before verification.json reads it (forecast_log.service_record)
         from dipcast.forecast_log import log_build
         log_build(health, generated)
