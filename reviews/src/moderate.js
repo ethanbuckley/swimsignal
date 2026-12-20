@@ -125,7 +125,7 @@ const REASONS = { 'not-about-spot': 'not about this spot', rude: 'rude or hatefu
 // The ticks, as the site words them (src/dipcast/site/visits.js).
 const KINDS = { pollution: 'Suspected pollution', algae: 'Suspected algae', steps: 'Entry steps or path damaged', access: 'Way in closed or blocked',
   rough: 'Rough or fast water', sign: 'New warning sign', 'parking-closed': 'Car park closed', 'parking-full': 'Car park full', busy: 'Very busy',
-  quiet: 'Quiet', clear: 'Water looked clear', good: 'Good swim, no problems' };
+  quiet: 'Quiet', clear: 'Water looked clear', good: 'Good swim, no problems', wildlife: 'Wildlife seen' };
 // The kinds of symptom, short (src/dipcast/site/illness.js has the form's words).
 const SYMPTOMS = { gut: 'stomach or gut', ear: 'ear', eye: 'eye', skin: 'skin', other: 'other' };
 const names = {};
@@ -188,6 +188,11 @@ function vcard(v, kind) {
     + (v.verified ? ' · verified: ' + v.verified : '')));
   if (v.text) li.append(el('p', 'mq-text', v.text));
   if (v.photos.length) { const box = el('div', 'mq-pics'); li.append(box); photo(v, 0, box); }
+  // A wildlife note always waits for you (rules.js, VISIT_KINDS.wildlife). Publish it only if it gives no nest, den, holt,
+  // sett or roost, no breeding site, and nothing that would send people looking for a protected species.
+  if (v.kinds.includes('wildlife')) li.append(el('p', v.check ? 'mq-reports' : 'mq-meta', v.check
+    ? 'Check before publishing: these words may point to a nest, den or roost, or to a protected species. Delete it if they do.'
+    : 'Wildlife note: publish only if it gives no nest, den or roost and sends no one looking for a protected species.'));
   if (kind === 'reported') li.append(el('p', 'mq-reports', 'Reported as ' + v.reasons.map((x) => REASONS[x] || x).join(', ')));
   const acts = el('div', 'actions');
   const button = (label, action, primary) => {

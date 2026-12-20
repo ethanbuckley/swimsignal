@@ -1754,6 +1754,13 @@
    "branch_exists": true,
    "date": "2026-12-20"
   },
+  "1084": {
+   "n": 1084,
+   "state": "open",
+   "branch": "claude/dreamy-allen-1hnf6a",
+   "branch_exists": true,
+   "date": "2026-12-20"
+  },
   "1073": {
    "n": 1073,
    "state": "open",
@@ -6121,6 +6128,28 @@
    ],
    "prs": [
     1072
+   ]
+  },
+  {
+   "id": "sea-season-check-2026-12",
+   "title": "The sea temperature against the same weeks in past years, from the Copernicus reanalysis",
+   "section": "negative",
+   "topics": [
+    "temperature",
+    "coast"
+   ],
+   "verdict": "Fails its release rule, fixed before the run: 163 of 368 beaches agree, 184 needed. The reanalysis is the same figure family with small steady offsets (median difference quartiles -0.06 to 0.17 °C), but at most beaches its daily values differ from the forecast model's by more than 1 °C on more than 1 day in 10.",
+   "scope": "368 English coastal waters, days from 2 August 2024 to 30 September 2026; NWS reanalysis (7 km) against the NWS forecast model (1.5 km), read from Copernicus Marine's open ARCO store.",
+   "stage": "waiting",
+   "stage_note": "Nothing ships. Waiting on data that has not yet happened: the forecast model's own archive gives August to December three earlier years from 2 August 2027. Check the archive on 1 September 2027; a day-of-year offset candidate would need its own protocol, not a looser rerun of this one.",
+   "records": [
+    {
+     "doc": "docs/SEA-SEASON-CHECK-2026-12.md",
+     "quote": "**Fails the release rule. Nothing ships.**"
+    }
+   ],
+   "prs": [
+    1084
    ]
   },
   {

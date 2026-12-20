@@ -11,7 +11,9 @@
 // loader, photo shrinking and photo viewer, so it loads after it. Its names begin vn, visit or VISIT.
 // In Node the last lines export the parts that need no page (tests/site_visits.test.cjs).
 
-// The ticks. days, tone and confirm must match reviews/src/rules.js (VISIT_KINDS); a test checks.
+// The ticks. days, tone, confirm and waits must match reviews/src/rules.js (VISIT_KINDS); a test checks. A tick with
+// `waits` is offered only once the Worker lists it (reviews/index.json, visit_kinds), so the page never offers one the
+// deployed Worker would refuse.
 // ask: the form's words; say: the list's; sure: the list's once the operator has verified it.
 const VISIT_KINDS = {
   pollution: { days: 3, tone: 'observation', ask: 'Water looked or smelled polluted', say: 'Suspected pollution', sure: 'Pollution' },
@@ -26,8 +28,10 @@ const VISIT_KINDS = {
   quiet: { days: 1, tone: 'info', ask: 'Quiet', say: 'Quiet' },
   clear: { days: 1, tone: 'good', ask: 'Water looked clear', say: 'Water looked clear' },
   good: { days: 1, tone: 'good', ask: 'Good swim, no problems', say: 'Good swim, no problems' },
+  // Wildlife a swimmer saw (docs/DESIGN.md, "Wildlife notes from swimmers"): always read first, and it must say what.
+  wildlife: { days: 7, tone: 'nature', waits: true, ask: 'Wildlife (say what in the words below)', say: 'Wildlife seen' },
 };
-const VISIT_TONES = { observation: 4, warning: 3, info: 2, good: 1 };
+const VISIT_TONES = { observation: 4, warning: 3, info: 2, good: 1, nature: 1 };
 const VISIT_KEY = 'dipcast.visits', VISIT_CONFIRMED = 'dipcast.visits.confirmed';
 const VISIT_LIMITS = { kinds: 6, text: 280 };
 const VISIT_SHOW = 4;
@@ -52,7 +56,7 @@ function visitLive(v, today) {
   return kinds.filter(k => vnAdd(visitFrom(v, k), VISIT_KINDS[k].days) >= today)
     .sort((a, b) => VISIT_TONES[VISIT_KINDS[b].tone] - VISIT_TONES[VISIT_KINDS[a].tone]);
 }
-const visitTone = kinds => kinds.reduce((t, k) => (VISIT_TONES[VISIT_KINDS[k].tone] > VISIT_TONES[t] ? VISIT_KINDS[k].tone : t), 'good');
+const visitTone = kinds => kinds.reduce((t, k) => (VISIT_TONES[VISIT_KINDS[k].tone] > VISIT_TONES[t] ? VISIT_KINDS[k].tone : t), kinds.length ? VISIT_KINDS[kinds[0]].tone : 'good');
 // The last day a tick another swimmer can confirm is shown, or null when the note has none.
 function visitLasts(v, live) {
   const ends = live.filter(k => VISIT_KINDS[k].confirm).map(k => vnAdd(visitFrom(v, k), VISIT_KINDS[k].days));
@@ -99,6 +103,8 @@ function visitProblem(d) {
   if (d.when !== 'today' && d.when !== 'yesterday') return 'Say whether you were here today or yesterday.';
   if ((d.text || '').length > VISIT_LIMITS.text) return `Keep it to ${VISIT_LIMITS.text} characters.`;
   if (VISIT_WEB.test(d.text || '')) return 'Leave out web addresses.';
+  if (d.kinds.includes('wildlife') && !(d.text || '').trim()) return 'Say what wildlife you saw.';
+  if (d.kinds.includes('wildlife') && d.kinds.length > 1) return 'Send wildlife as a note of its own: untick the others, or send them first.';
   if (d.photo && !d.consent) return 'Tick the box to say the photo is yours to share.';
   return '';
 }
@@ -112,6 +118,7 @@ function visitItem(v, today, { hidden = false, iConfirmed = false } = {}) {
   const flag = !v.live.some(k => VISIT_KINDS[k].tone === 'observation') ? ''
     : v.verified ? `<p class="vn-flag">Verified: ${vnEsc(v.verified.replace(/\.+$/, ''))}.</p>`
     : '<p class="vn-flag">Not verified: what one swimmer saw, not a water test.</p>';
+  const wild = v.live.includes('wildlife') ? '<p class="vn-flag">What one swimmer saw, not checked by a wildlife recorder.</p>' : '';
   // Own notes the site does not have yet: published at once, or by the operator since (state from the
   // service), reach the page at the next update; the rest wait to be checked.
   const state = !v.waiting ? '' : v.state === 'published' || (v.published && v.state !== 'pending') ? 'on this page at its next update' : 'waiting to be checked';
@@ -127,7 +134,7 @@ function visitItem(v, today, { hidden = false, iConfirmed = false } = {}) {
     : v.waiting ? '' : (canConfirm ? `<button type="button" class="linkbtn small" data-confirm="${vnEsc(v.id)}">Still like this</button> · ` : '')
       + (iConfirmed ? '<span>You said it is still like this.</span> · ' : '')
       + `<button type="button" class="linkbtn small" data-vreport="${vnEsc(v.id)}">Report</button>`;
-  return `<li class="rv vn vn-${visitTone(v.live)}"${hidden ? ' hidden' : ''} data-id="${vnEsc(v.id)}"><p class="rv-v">${visitWords(v)}</p>${flag}`
+  return `<li class="rv vn vn-${visitTone(v.live)}"${hidden ? ' hidden' : ''} data-id="${vnEsc(v.id)}"><p class="rv-v">${visitWords(v)}</p>${flag}${wild}`
     + `<p class="rv-meta">${meta}</p>${v.text ? `<p class="rv-text">${vnEsc(v.text)}</p>` : ''}${pic}`
     + (acts ? `<div class="rv-acts">${acts}</div>` : '') + '</li>';
 }
@@ -218,7 +225,7 @@ function drawVisits(sec, d, data, say = '') {
     + 'getting in, parking, how busy it was, what the water looked like. Each thing ends by itself: how busy it was after a day, algae after a week, '
     + 'closures after two weeks, damage and signs after a month, unless another swimmer confirms it is still so. A note of pollution or algae is what one swimmer '
     + 'saw, not a test, until the site verifies it from an official source, which it names. Notes do not change the forecast, and a good one does not cancel a warning. '
-    + 'Notes of ticks alone appear without being read first; words and photos are checked.</p></details>';
+    + 'Notes of ticks alone appear without being read first; words, photos and wildlife are checked. A wildlife note is what one swimmer saw, not a recorder\'s check.</p></details>';
   sec.innerHTML = h;
   sec.onclick = e => visitClick(e, sec, d, data);
 }
@@ -282,14 +289,21 @@ function visitReportForm(t, data) {
 
 // ------------------------------------------------------------------------------ writing one
 
-function visitFormHtml() {
-  const boxes = Object.entries(VISIT_KINDS).map(([id, k]) => `<label><input type="checkbox" name="kind" value="${id}"><span>${k.ask}</span></label>`).join('');
+// The ticks this page may offer: those the deployed Worker takes (visit_kinds; a file from before the list offers
+// none that waits).
+const visitOffered = data => Object.entries(VISIT_KINDS).filter(([id, k]) => !k.waits || (Array.isArray(data && data.visit_kinds) && data.visit_kinds.includes(id)));
+
+function visitFormHtml(data) {
+  const boxes = visitOffered(data).map(([id, k]) => `<label><input type="checkbox" name="kind" value="${id}"><span>${k.ask}</span></label>`).join('');
   return '<form class="rv-form" id="vn-form" novalidate data-keep-page>'
     + '<fieldset><legend class="rv-q">When were you here?</legend><div class="rv-choice">'
     + '<label><input type="radio" name="when" value="today" checked><span>Today</span></label><label><input type="radio" name="when" value="yesterday"><span>Yesterday</span></label></div></fieldset>'
     + `<fieldset><legend class="rv-q">What did you find? <span class="rv-opt">Tick any that apply</span></legend><div class="rv-choice vn-kinds">${boxes}</div></fieldset>`
     + '<p class="rv-hint vn-pol" id="vn-pol" hidden>If you think the water is polluted, tell the Environment Agency on <a href="tel:0800807060">0800 80 70 60</a>, '
     + 'or in Wales Natural Resources Wales on <a href="tel:03000653000">0300 065 3000</a>. Both answer at any hour. Here your note shows as what you saw, not as a test.</p>'
+    + '<p class="rv-hint vn-pol" id="vn-wild" hidden>Say what you saw below, not where exactly. Leave out nests, dens, holts, setts and roosts, '
+    + 'and keep your distance: disturbing a protected bird at its nest, or an otter or a bat where it rests, can be an offence. Wildlife notes are read before they appear. '
+    + 'To add your sighting to the public record, send it to <a href="https://irecord.org.uk/">iRecord</a> too.</p>'
     + `<label class="rv-q" for="vn-text">Anything to add? <span class="rv-opt">Optional</span></label>`
     + `<textarea id="vn-text" name="text" rows="3" maxlength="${VISIT_LIMITS.text}" placeholder="Which steps, what the sign says"></textarea>`
     + '<p class="rv-q" id="vn-ph">Photo <span class="rv-opt">One, optional</span></p><ul class="rv-previews" id="vn-preview" aria-labelledby="vn-ph"></ul>'
@@ -303,7 +317,7 @@ function visitFormHtml() {
 }
 
 function visitOpenForm(sec, d, data) {
-  const box = sec.querySelector('#vn-write'); box.innerHTML = visitFormHtml();
+  const box = sec.querySelector('#vn-write'); box.innerHTML = visitFormHtml(data);
   const f = box.querySelector('form'), msg = f.querySelector('#vn-msg'), file = f.querySelector('#vn-file'), list = f.querySelector('#vn-preview');
   const send = f.querySelector('[type=submit]');
   let photo = null, busy = false;
@@ -315,7 +329,8 @@ function visitOpenForm(sec, d, data) {
     f.querySelector('#vn-add').hidden = Boolean(photo);
   };
   f.addEventListener('change', e => {
-    if (e.target.name === 'kind') f.querySelector('#vn-pol').hidden = !ticked().some(k => VISIT_KINDS[k].tone === 'observation');
+    if (e.target.name === 'kind') { f.querySelector('#vn-pol').hidden = !ticked().some(k => VISIT_KINDS[k].tone === 'observation');
+      f.querySelector('#vn-wild').hidden = !ticked().includes('wildlife'); }
   });
   list.addEventListener('click', e => { if (!e.target.closest('[data-drop]')) return;
     URL.revokeObjectURL(photo.url); photo = null; drawPreview(); f.querySelector('#vn-file').focus(); });
@@ -365,6 +380,6 @@ function visitOpenForm(sec, d, data) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { VISIT_KINDS, VISIT_TONES, VISIT_LIMITS, visitLive, visitTone, visitLasts, visitsMine, visitRows, visitCaveat, visitProblem,
+  module.exports = { VISIT_KINDS, VISIT_TONES, VISIT_LIMITS, visitOffered, visitFormHtml, visitLive, visitTone, visitLasts, visitsMine, visitRows, visitCaveat, visitProblem,
     visitWords, visitItem, visitsTidy, visitsEmpty, vnAdd };
 }
