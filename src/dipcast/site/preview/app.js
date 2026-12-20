@@ -509,8 +509,9 @@ const nxAdvisedList = (list, day, milesOf) => !list.length ? '' : `<h3 class="nx
 // picked, which opens further without moving the map.
 let nxMapOpen = false, nxShow = null, nxMapQ = '';
 // Swimming places only by default, grouped when zoomed out; overflows and bathing waters are there to turn on (Ethan,
-// 19 December 2026: "Default to swimming places. Make secondary monitoring layers optional").
-const NX_LAYERS = { waters: false, overflows: false, cluster: true }, NX_HIDE = new Set();
+// 19 December 2026: "Default to swimming places. Make secondary monitoring layers optional"). recent: the spills
+// discharging and those that stopped in the last 48 hours, at any zoom, also off until turned on.
+const NX_LAYERS = { waters: false, overflows: false, recent: false, cluster: true }, NX_HIDE = new Set();
 const NX_LEVELS = [['lv-low', 'Low risk'], ['lv-moderate', 'Moderate risk'], ['lv-high', 'High risk'], ['lv-veryhigh', 'Very high risk'], ['lv-clear', 'No monitored overflow upstream'], ['lv-none', 'No forecast']];
 function nxMap() {
   const day = homeDay(), t = P.tally(DATA.spots, day), hidden = NX_HIDE.size;
@@ -534,12 +535,13 @@ function nxMap() {
 function nxLayersBody(day) {
   const chk = (k, w, note) => `<label class="nx-layer"><input type="checkbox" id="nxl-${k}" data-nxl="${k}"${NX_LAYERS[k] ? ' checked' : ''}><span><b>${w}</b><span class="meta">${note}</span></span></label>`;
   return `<div class="nx-checks"><p class="nx-layer on"><span><b>Swimming places</b><span class="meta">The ${DATA.spots.length} places SwimSignal forecasts, by their level ${esc(dayWord(day))}. Always shown.</span></span></p>
+    ${chk('recent', `Spills in the last ${P.RECENT_H} hours`, `Overflows discharging at the last reading, and a ring for each that stopped in the ${P.RECENT_H} hours before. A ring is not discharging. At any zoom.`)}
     ${chk('overflows', 'Sewage overflows', 'Each monitored overflow and whether it is discharging. Zoom in to see them.')}
     ${chk('waters', 'Bathing waters', `${WATERS && WATERS.waters.length ? `${WATERS.waters.length} official` : 'Official'} bathing waters SwimSignal does not forecast, as small rings.`)}
 </div>
     <h3>Key</h3><p class="mapkey nx-key">${KEYS.map(([c, w]) => `<span><i class="${c}"></i>${w}</span>`).join('')}<span><i class="adv"></i>Ringed: an official notice</span><span><i class="outside"></i>Small ring: a bathing water SwimSignal does not forecast</span></p>
-    <p class="mapkey ovkey" id="ovkey" hidden><b>Sewage overflows</b><span><i class="ov-spill"></i>Discharging</span><span><i class="ov-quiet"></i>Not discharging</span><span><i class="ov-unknown"></i>No current reading</span><span class="ov-n"></span></p>
-    <h3>What the map leaves out</h3><p class="meta">A river or lake that is not listed has a forecast too: zoom in and ${TOUCH ? 'tap' : 'click'} the water. The map never moves to where you are. ${nxIssued()}. <a href="${link({ day })}">The same places as a list</a>.</p>
+    <p class="mapkey ovkey" id="ovkey" hidden><b>Sewage overflows</b><span><i class="ov-spill"></i>Discharging</span>${NX_LAYERS.overflows ? '<span><i class="ov-quiet"></i>Not discharging</span><span><i class="ov-unknown"></i>No current reading</span>' : ''}${NX_LAYERS.recent ? `<span><i class="ov-recent"></i>Ring: stopped in the last ${P.RECENT_H} hours, not discharging</span>` : ''}<span class="ov-n"></span></p>
+    <h3>What the map leaves out</h3><p class="meta">Only monitored storm overflows are drawn: not unmonitored outfalls, farm or road runoff, or Dŵr Cymru Welsh Water's overflows in Wales, which SwimSignal has no licence to use yet. A river or lake that is not listed has a forecast too: zoom in and ${TOUCH ? 'tap' : 'click'} the water. The map never moves to where you are. ${nxIssued()}. <a href="${link({ day })}">The same places as a list</a>.</p>
     <p class="meta">${esc(((DATA && DATA.credits) || {}).attribution || '')} <a href="terms.html#data">Data credits</a></p>`;
 }
 const nxMapOffers = v => { v = String(v || '').trim(); if (v.length < 2) return '';
@@ -568,10 +570,17 @@ function nxMapCard(day, t = P.tally(DATA.spots, day)) {
 function nxMountMap() {
   const slot = document.getElementById('home-map'); if (!slot) return;
   const day = homeDay(), waters = () => WATERS ? WATERS.waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ id: w[1], name: w[0], lat: w[3], lon: w[4] })) : [];
-  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, `${P.capFirst(P.statusSaid(p, now()))}.`, companyName(p.company)],
+  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, P.statusLine(p, now()), companyName(p.company)],
     links: p => P.overflowLinks(p, DATA.spots, s => link({ id: s.id, day })),
-    shown: (n, all) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown : 0;
-      el.hidden = !total && !all; if (total) el.querySelector('.ov-n').textContent = `${total} monitored overflow${total === 1 ? '' : 's'} in view, ${n.spilling} discharging.`;
+    recent: (p, stops) => P.recentStop(p, stops), stops: idx => P.recentStops(idx, now()),
+    markNow: p => P.mapMark(p, now()), saidNow: p => [overflowNames(p).plain, P.mapLine(p, now()), companyName(p.company)],
+    shown: (n, all, r) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown + (n.recent || 0) : 0;
+      el.hidden = !total && !all;
+      const stops = n && NX_LAYERS.recent ? P.recentInView(r, n.recent) : '';
+      // Zoomed in with the recent layer on, the reading's time leads, as it does zoomed out (model.js readingSaid).
+      const lead = n && NX_LAYERS.recent ? `${P.readingSaid(r, now())}: ` : '';
+      if (total) el.querySelector('.ov-n').textContent = `${lead}${total} ${NX_LAYERS.overflows ? 'monitored ' : ''}overflow${total === 1 ? '' : 's'} in view, ${n.spilling} discharging${stops}.`;
+      else if (all && all.recent !== undefined) el.querySelector('.ov-n').textContent = `${P.recentSaid(all.recent, all.now, now())} Zoom in for each one.`;
       else if (all) el.querySelector('.ov-n').textContent = `${all.now ? P.num(all.now) : 'No'} overflow${all.now === 1 ? '' : 's'} discharging${Number.isFinite(all.live) ? `, of ${P.num(all.live)} with a live reading` : ''}. Zoom in for each one.`; } };
   const points = () => P.mapPoints(DATA.spots, day).filter(p => !NX_HIDE.has(p.cls) || p.id === mapPick);
   const card = () => { const c = document.getElementById('map-card'); if (c) c.innerHTML = nxMapCard(day); };
@@ -597,7 +606,7 @@ function nxSaved() {
       <button type="button" class="nx-keep" data-do="unsave" data-id="${esc(s.id)}" aria-label="Remove ${esc(s.name)} from ${many ? esc(cur.name) : 'your saved places'}">${IC.save}</button></div>
     ${nxCells(s)}${nxNotice(s, true)}${since(s.id)}${window.SinceYesterday ? window.SinceYesterday.briefSlot(s.id, isToday) : ''}</li>`;
   const tool = (to, ic, k, fig) => `<li><button type="button" class="nx-setting" data-do="jump" data-to="${to}">${ic}<span>${k}</span><b>${fig}</b>${NX_IC.chev}</button></li>`;
-  const alertFig = !DATA.push && !DATA.email ? '' : alertsOn === true ? 'On' : DATA.push && window.PVAlerts.can() !== 'yes' ? 'Not here' : 'Off';
+  const alertFig = !DATA.push && !DATA.email ? '' : alertsOn === true ? 'On' : DATA.push && window.PVAlerts.can() !== 'yes' ? 'Not in this browser' : 'Off';
   const swims = typeof journalNow === 'function' ? journalNow().length : 0, fw = mine.length > 1 && typeof fwSection === 'function';
   const fwN = fw ? mine.filter(s => typeof fwFind === 'function' && !fwRestricts()(s) && fwFind(s, dates()).ranges.length).length : 0;
   return `${nxBar()}<main id="main" class="home nx-main nx-saved view-saved">
@@ -606,7 +615,7 @@ function nxSaved() {
       ${many ? `<label class="nx-listpick" for="nx-list"><span class="sr">Which list</span>${NX_IC.list}<select id="nx-list">${LISTS.lists.map(l => `<option value="${esc(l.id)}"${l.id === cur.id ? ' selected' : ''}>${esc(l.name)} (${l.spots.filter(spotOf).length})</option>`).join('')}</select>${IC.down}</label>` : ''}</section>
     ${stale()}
     <div class="nx-body">
-      ${mine.length ? `${sum && sum.state !== 'none' ? `<p class="nx-since nx-sum ${sum.state}"><b>Since you last looked:</b> ${esc(sum.text)}</p>` : ''}
+      ${mine.length ? `${sum && sum.state !== 'none' ? `<p class="nx-since nx-sum ${sum.state}">${esc(sum.text)}</p>` : ''}
         <div class="nx-board"><div class="nx-boardhead"><span class="meta">Sewage pollution risk</span>${nxDayHead()}</div>
         <ul class="nx-scards">${mine.map(card).join('')}</ul></div>
         <p class="meta nx-issued">${S.low} of ${S.rows.length} at low risk ${esc(dayWord(day))}. ${nxIssued()}. A forecast, not a water test.${S.gone ? ` ${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast.` : ''}</p>
@@ -972,9 +981,10 @@ function mountHomeMap() {
   const waters = () => WATERS ? WATERS.waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ id: w[1], name: w[0], lat: w[3], lon: w[4] })) : [];
   // The overflows in view once zoomed in (map.js, homeOverflows), in the words Upstream uses for one. Their key and
   // their count are written under the map only while any are drawn.
-  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, `${P.capFirst(P.statusSaid(p, now()))}.`, companyName(p.company)],
+  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, P.statusLine(p, now()), companyName(p.company)],
     // An overflow with a record page: the places it is counted at and the record (model.js, overflowLinks).
     links: p => P.overflowLinks(p, DATA.spots, s => link({ id: s.id, day })),
+    markNow: p => P.mapMark(p, now()), saidNow: p => [overflowNames(p).plain, P.mapLine(p, now()), companyName(p.company)],
     // Zoomed in (n): the overflows in view, by their marks. Further out (all): the country's count at the build's poll.
     shown: (n, all) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown : 0;
       el.hidden = !total && !all; el.classList.toggle('far', !total);

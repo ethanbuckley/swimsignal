@@ -11,6 +11,20 @@ measure folder on 2 Nov 2026. **[inferred]** my reasoning, not a fact.
 Nothing in this document has been sent to anyone. It is a draft for Ethan. No interview has been held, no
 organisation has been contacted for it, and no organisation pays for SwimSignal or has agreed to.
 
+## Status, 20 December 2026
+
+Added on 20 December 2026; the sections below are unchanged. No interview has been held and no interview email
+has been sent.
+- The private send sheet now lists fourteen organisations in the order to write, each with its legal form read on
+  Companies House or the Charity Commission on 20 December. Two venues name no company and are left out under the
+  PECR rule in section 2. [read]
+- The accuracy figure for the emails is refreshed to the live scores for 29 September to 19 December 2026: 5,604
+  of 17,462 forecasts for a day an overflow spilled gave a spill chance over 40% (about one in three); United
+  Utilities 2,136 of 4,305 (about half); Anglian Water 73 of 1,420 (about one in twenty). [read:
+  `data/verification_live.csv`, cut-off strictly over 0.4, total matching the page's warning table]
+- The first step is still Ethan's: the employment-contract check. A no ends the plan. Then the sends, from
+  hello@swimsignal.co.uk. Ten write-ups are due by 31 January 2027.
+
 ## 1. The demonstration
 
 `demo.html` (this PR) is one worked example, on the live forecast, of the free tools that already exist:

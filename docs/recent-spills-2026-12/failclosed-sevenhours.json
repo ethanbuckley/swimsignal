@@ -1,0 +1,40 @@
+{
+ "label": "sevenhours",
+ "clock": "2026-12-20T19:00:00Z",
+ "tiles": "tiles-fed/data/overflows",
+ "countryRecent": {
+  "red": 739,
+  "ring": 0,
+  "grey": 0,
+  "other": 0,
+  "key": "At the reading of 12:01 GMT on 20 Dec, 7 h ago, 739 overflows were discharging. Spills that have stopped are not shown: the reading is over 6 hours old, and one may have started again. Zoom in for each one."
+ },
+ "zoomedRecent": {
+  "red": 0,
+  "ring": 0,
+  "grey": 0,
+  "other": 0,
+  "key": "At the reading of 12:01 GMT on 20 Dec, 7 h ago, 739 overflows were discharging. Spills that have stopped are not shown: the reading is over 6 hours old, and one may have started again. Zoom in for each one."
+ },
+ "zoomedBoth": {
+  "red": 0,
+  "ring": 0,
+  "grey": 0,
+  "other": 152,
+  "key": "At the reading of 12:01 GMT on 20 Dec, 7 h ago: 152 monitored overflows in view, 0 discharging; spills that have stopped are not shown, with no current reading."
+ },
+ "popups": {
+  "Not discharging at T, over six hours ago, so not current. Last spill ended T.": {
+   "n": 3,
+   "eg": "Not discharging at 12:01 GMT on 20 Dec, over six hours ago, so not current. Last spill ended 13:06 BST on 1 Jun 2025."
+  },
+  "Not discharging at T, over six hours ago, so not current.": {
+   "n": 1,
+   "eg": "Not discharging at 12:01 GMT on 20 Dec, over six hours ago, so not current."
+  },
+  "": {
+   "n": 148,
+   "eg": ""
+  }
+ }
+}

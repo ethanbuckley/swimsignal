@@ -82,6 +82,11 @@ class Join:
     spills: list[dict] | None = None   # its reported spills (replay.spill_intervals); None without the poll history
 
 
+# How an overflow comes to be on a page, said on every river page (docs/RIVER-MOUTH-AUDIT-2026-12.md: 24 overflows the
+# companies name for a river are left off it because their position matches a different stream, 6 of them probably wrongly).
+PLACED_NOTE = ("Each overflow is put on the river map at the position its company gives. Where streams meet, a few may "
+               "be on the wrong river, or missing from this page.")
+
 def edge_index(net: RiverNetwork) -> dict[str, tuple[str, str, float]]:
     """link -> (upstream node, downstream node, length), as the mended graph has it."""
     return {d["link"]: (u, v, float(d["length"])) for u, v, d in net.graph.edges(data=True)}
@@ -324,14 +329,44 @@ def main_stem(net: RiverNetwork, eidx, names, comp: set[str], name: str, sea: se
                 end_kind=kind)
 
 
+def stem_entries(net: RiverNetwork, stem: Stem) -> list[str]:
+    """The stem nodes whose water runs on down the stem: the upper end of each stem link, so every stem node but the
+    mouth. Water that reaches the mouth node from elsewhere is in the river below, not in this one: the Ouse at Cawood
+    meets the Wharfe's last link there, and the York overflows' water passes the Wharfe's mouth without entering it
+    (corrected 20 December 2026, docs/DESIGN.md, "Every river")."""
+    g, links = net.graph, set(stem.links)
+    return [n for n in stem.node_km if any(g.edges[n, s]["link"] in links for s in g.successors(n))]
+
+
+def stem_mouth(net: RiverNetwork, stem: Stem) -> str | None:
+    """The node at the foot of the stem's last link."""
+    g = net.graph
+    return next((n for n in stem.node_km if any(g.edges[p, n]["link"] == stem.links[-1] for p in g.predecessors(n))), None) if stem.links else None
+
+
+def own_arm_to_mouth(stem: Stem, lid: str, v: str, mouth: str | None) -> bool:
+    """A link of the river's own, off the stem, that ends at the mouth: an arm of it (one of the Medlock's does). Its water
+    is the river's at the mouth; any other link that ends there is the river below's."""
+    return v == mouth and lid in stem.comp and lid not in stem.links
+
+
 def up_to_stem(net: RiverNetwork, stem: Stem, max_m: float) -> dict[str, tuple[float, str]]:
-    """Every node whose water reaches the stem within max_m: node -> (metres down to the stem, the stem node it reaches
-    first). One search up the network from the whole stem at once, in place of a walk down from every overflow near
-    the river (973,000 walks for the 496 rivers of 14 December 2026, two thirds of the time)."""
+    """Every node whose water enters the river within max_m: node -> (metres down to the stem, the stem node it reaches
+    first). Water enters at a node where a stem link leaves it (stem_entries), and at the mouth only down one of the
+    river's own links (an arm of it that ends there, as one of the Medlock's does); other water at the mouth node is in
+    the river below. One search up the network from the whole stem at once, in place of a walk down from every overflow
+    near the river (973,000 walks for the 496 rivers of 14 December 2026, two thirds of the time)."""
     import heapq
     g = net.graph
-    best = {n: (0.0, n) for n in stem.node_km}
-    heap = [(0.0, n, n) for n in stem.node_km]
+    entries = stem_entries(net, stem)
+    best = {n: (0.0, n) for n in entries}
+    heap = [(0.0, n, n) for n in entries]
+    mouth = stem_mouth(net, stem)
+    for p in (g.predecessors(mouth) if mouth is not None else ()):
+        e = g.edges[p, mouth]
+        if own_arm_to_mouth(stem, e["link"], mouth, mouth) and e["length"] <= max_m and e["length"] < best.get(p, (math.inf,))[0]:
+            best[p] = (e["length"], mouth)
+            heapq.heappush(heap, (e["length"], p, mouth))
     while heap:
         d, n, s = heapq.heappop(heap)
         if d > best[n][0]:
@@ -346,11 +381,18 @@ def up_to_stem(net: RiverNetwork, stem: Stem, max_m: float) -> dict[str, tuple[f
 
 def overflow_joins(net: RiverNetwork, eidx, names, stem: Stem, overflows: pd.DataFrame,
                    max_km: float = config.MAX_UPSTREAM_KM) -> list[Join]:
-    """Each overflow whose water reaches the stem within max_km along the network, and where: on the stem, its own place
-    on it; up a stream, the first stem node its water reaches (up_to_stem)."""
+    """Each overflow whose water enters the stem within max_km along the network, and where: on the stem, its own place
+    on it; up a stream, the first stem node its water runs on down the stem from (up_to_stem). An overflow whose water
+    only reaches the mouth, down the river the stem runs into, is not counted."""
     stem_links = set(stem.links)
     up = up_to_stem(net, stem, max_km * 1000)
-    ov = overflows[overflows["link_id"].map(lambda lid: isinstance(lid, str) and lid in eidx and (lid in stem_links or eidx[lid][1] in up))]
+    mouth = stem_mouth(net, stem)
+
+    def below(lid):   # (metres from the link's foot to the stem, the stem node), or None when its water does not enter
+        v = eidx[lid][1]
+        return up.get(v) or ((0.0, mouth) if own_arm_to_mouth(stem, lid, v, mouth) else None)
+
+    ov = overflows[overflows["link_id"].map(lambda lid: isinstance(lid, str) and lid in eidx and (lid in stem_links or below(lid) is not None))]
     out = []
     for r in ov.to_dict("records"):
         lid = r["link_id"]
@@ -360,7 +402,7 @@ def overflow_joins(net: RiverNetwork, eidx, names, stem: Stem, overflows: pd.Dat
             out.append(Join(r["site_id"], stem.node_km[u] + frac * length / 1000, 0.0, None, r))
             continue
         first = (1 - frac) * length
-        d, n = up[v]
+        d, n = below(lid)
         if first + d > max_km * 1000:
             continue
         via = names.get(lid) or None
@@ -371,10 +413,12 @@ def overflow_joins(net: RiverNetwork, eidx, names, stem: Stem, overflows: pd.Dat
 
 
 def tributaries(net: RiverNetwork, eidx, names, stem: Stem, min_km: float = TRIBUTARY_MIN_KM) -> list[tuple[float, str]]:
-    """Named streams joining the stem with at least min_km of network upstream: (km, name), one per name."""
+    """Named streams joining the stem with at least min_km of network upstream: (km, name), one per name. A stream that
+    meets it at the mouth joins the river below, not this one (stem_entries)."""
     g, seen, out = net.graph, set(), []
     stem_links = set(stem.links)
-    for n, km in stem.node_km.items():
+    for n in stem_entries(net, stem):
+        km = stem.node_km[n]
         for p in g.predecessors(n):
             lid = g.edges[p, n]["link"]
             nm = names.get(lid, "")
@@ -1049,7 +1093,9 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     as_of = now.tz_convert(LONDON).strftime("%H:%M on %A %-d %B")
     e = html.escape
     end = end_said(stem)
-    into = (f" to the {e(stem.into)}" if end.startswith("Meets") else " to the sea" if end == "Reaches the sea"
+    # "49 km long, joins the River Mersey": until 20 December 2026 "49 km from the top to the River Mersey", which read
+    # as a distance to somewhere rather than the river's length.
+    into = (f", joins the {e(stem.into)}" if end.startswith("Meets") else ", reaches the sea" if end == "Reaches the sea"
             else f", then {e(stem.into)}" if stem.into else "")
     tiles = [
         ("Spilling now", f"{n_dis}", f"of {len(joins)} overflows were discharging at {now.tz_convert(LONDON).strftime('%H:%M')}."
@@ -1109,8 +1155,8 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <body class="wide"><header class="top"><a class="brand" href="./">{BRAND_SVG}SwimSignal</a><nav aria-label="Site"><a href="index.html?map=1">Map</a><a href="plan/">Plan a swim</a><a href="saved/">Saved places</a><a href="about.html">About</a></nav></header>
 <main class="doc wide">
 <div class="opening"><div><h1>{e(head)}</h1>
-<p class="dateline">{(e(stem.welsh) + " in Welsh · ") if stem.welsh else ""}River · {km_said(stem.length_km)} from the top{into} · updated {e(as_of)}</p>
-<p>{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water may be now. Spills are as the water companies' live feeds report them.</p>
+<p class="dateline">{(e(stem.welsh) + " in Welsh · ") if stem.welsh else ""}River · {km_said(stem.length_km)} long{into} · updated {e(as_of)}</p>
+<p>{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water may be now. Spills are as the water companies' live feeds report them. {PLACED_NOTE}</p>
 </div></div>
 <div class="wt-grid">{tile_html}</div>
 {along_section(stem, along, places)}
@@ -1457,6 +1503,11 @@ FIRST_SLUGS = {
     "river-tone": "bw-ukk2304-35201", "river-ure": "ure-aysgarth", "river-waveney": "bw-ukh1406-10712",
     "river-wharfe": "bw-uke4100-08901", "river-windrush": "windrush-minster-lovell", "river-wye": "wye-hereford",
     "river-wye-derbyshire": "osm-wye-chee-dale"}
+# Later pages whose address changed, each found by the first link of its river's stem: the Yorkshire Don was written
+# as "sheffield-and-south-yorkshire-navigation" until 20 December 2026 (join_pieces), and once it was a River Don
+# page the Tyneside Don's "river-don" took a town (qualify). Each old address sends the reader on (moved_pages).
+LATER_SLUGS = {"river-don": "54E99BC1-A57C-4921-BAC4-25B1ADAC4DF7",
+               "sheffield-and-south-yorkshire-navigation": "A8475D93-5F07-4B33-A5C1-9170E08F6E3E"}
 # Each river's region on the index page: the area of the company with most overflows on the river itself.
 REGIONS = {"United Utilities": "North West", "Northumbrian Water": "North East", "Yorkshire Water": "Yorkshire",
            "Severn Trent Water": "Midlands", "Anglian Water": "East of England", "Thames Water": "London and the Thames Valley",
@@ -1592,8 +1643,10 @@ def join_pieces(net: RiverNetwork, eidx, names, parts: list[tuple[str, set[str]]
             if any(g.edges[t, s]["link"] in comp for s in g.successors(t)):
                 continue
             reach = _walk(net, eidx, t, True, join_m)
+            # a piece of the same name, not a link of the name inside another river: the Don carries two
+            # Sheffield and South Yorkshire Navigation links, and a Navigation piece above it took the Don's page
             hits = sorted((d, m) for m, (d, lid) in reach.items()
-                          if lid is not None and names.get(lid) == name and of.get(lid, i) != i)
+                          if lid is not None and names.get(lid) == name and of.get(lid, i) != i and parts[of[lid]][0] == name)
             hits = [(d, m) for d, m in hits if not any(CANAL.search(names.get(x, "")) or forms.get(x) == "canal"
                                                        for x in _path(net, eidx, reach, m, True))]
             if hits:   # never by way of a canal: the Kennet and Avon would join the two Avons
@@ -1851,7 +1904,7 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
         (d / "index.html").write_text(wrap(page(stem, joins, water, places, tribs, now, overflow_pages, foot, along, root, pp),
                                            f"{FOLDER}/{stem.slug}/"))
         states = Counter(live_state(j) for j in joins)
-        rows.append(dict(slug=stem.slug, title=stem.title or stem.name, river=stem.name, km=round(stem.length_km, 1),
+        rows.append(dict(slug=stem.slug, title=stem.title or stem.name, river=stem.name, km=round(stem.length_km, 1), top=stem.links[0],
                          into=stem.into, region=region(joins), overflows=len(joins), on_links=stem.on_links,
                          on_river=sum(1 for j in joins if not j.via), states=dict(states),
                          places=[p["id"] for p in places], tributaries=len(tribs), **pp_n,
@@ -1886,10 +1939,13 @@ def region(joins: list[Join]) -> str:
 
 
 def moved(rows: list[dict]) -> dict[str, str]:
-    """The first pages' addresses (FIRST_SLUGS) whose river is now written under another: old slug -> new slug."""
+    """The first pages' addresses (FIRST_SLUGS, by place) and later ones (LATER_SLUGS, by the stem's first link) whose
+    river is now written under another: old slug -> new slug."""
     now = {r["slug"] for r in rows}
     by_place = {p: r["slug"] for r in rows for p in r["places"]}
-    return {old: by_place[pid] for old, pid in FIRST_SLUGS.items() if old not in now and pid in by_place}
+    by_top = {r["top"]: r["slug"] for r in rows if r.get("top")}
+    out = {old: by_place[pid] for old, pid in FIRST_SLUGS.items() if old not in now and pid in by_place}
+    return out | {old: by_top[lid] for old, lid in LATER_SLUGS.items() if old not in now and lid in by_top}
 
 
 INDEX_TITLE = "Rivers: sewage spill risk and storm overflows"

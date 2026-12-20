@@ -1,0 +1,30 @@
+slug,river,into,site_id,site_name,company,live_state,link_name,receiving_watercourse,snap_dist_m,straight_to_stem_m,straight_to_mouth_m,to_stem_m
+aller-brook,Aller Brook,River Teign,SBB00719,LOWICKE HSE SPS_PSCSOEO_NEWTON ABBOT,South West Water,recent,Blatchford Brook,THE ALLER BROOK (S),541,2544,2557,3619
+aller-brook,Aller Brook,River Teign,SBB00859,ABBOTSBURY RD_CSO_NEWTON ABBOT,South West Water,quiet,River Lemon,THE ALLER BROOK (S),153,999,1081,1017
+bagley-dike,Bagley Dike,River Don,YWS00908,CARLISLE STREET 129/CSO,Yorkshire Water,quiet,River Don,Bagley Dike (Via Duke Of Norfolk's Culvert),480,548,1480,2365
+bourn-brook,Bourn Brook,River Rea,SVT00549,NORTHFIELD - CHURCH ROAD (CSO),Severn Trent Water,quiet,Griffin's Brook,TRIB OF THE BOURN,611,3275,5224,6296
+chorlton-brook,Chorlton Brook,River Mersey,UUP00073,Abney Hall CSO,United Utilities,quiet,Chorlton Brook,Chorlton Brook,3,4909,6918,11854
+chorlton-brook,Chorlton Brook,River Mersey,UUP01309,Mill Lane Cemetery CSO,United Utilities,quiet,Chorlton Brook,Chorlton Brook,1,5027,7068,12019
+coxhoe-beck,Coxhoe Beck,Tursdale Beck,NWL01005,PARADISE FARM (WILLOW FARM) SPS,Northumbrian Water,quiet,,Tributary of Coxhoe Beck,9,1307,1498,1698
+coxhoe-beck,Coxhoe Beck,Tursdale Beck,NWL01008,PARK HILL CSO,Northumbrian Water,quiet,,Coxhoe Beck,28,1341,1505,1727
+coxhoe-beck,Coxhoe Beck,Tursdale Beck,NWL01411,Tursdale PS - NWL name,Northumbrian Water,quiet,Tursdale Beck,Coxhoe Beck,2,13,13,13
+lam-brook,Lam Brook,River Avon,WXW00282,WINGFIELD CHURCH LANE,Wessex Water,recent,Lambrok Stream,TRIB OF LAM BROOK STREAM,1120,11297,11297,23015
+main-dyke,Main Dyke,Skippool Creek,UUP00253,Blackpool Old Road CSO,United Utilities,quiet,Horse Bridge Watercourse,Horsebridge Dyke (trib of Main Dyke),872,2339,2698,2206
+mill-stream,Mill Stream,River Brue,WXW00101,BALTONSBOROUGH MAIN 2,Wessex Water,quiet,Mill Stream,THE MILL STREAM(S),3,5912,7825,9367
+mill-stream,Mill Stream,River Brue,WXW00102,BALTONSBOROUGH MAIN 1,Wessex Water,discharging,Mill Stream,THE MILL STREAM(S),84,6589,8468,10266
+mill-stream,Mill Stream,River Brue,WXW00828,BALTONSBOROUGH ORCHARD LEIGH,Wessex Water,recent,Mill Stream,MILL STREAM(S),16,7015,8903,10719
+river-blakewater,River Blakewater,River Darwen,UUP00032,Preston Old Road CSO,United Utilities,quiet,River Darwen,River Blakewater,6,27,27,26
+river-brain,River Brain,River Blackwater,AWS00233,BOCKING-CHURCH STREET SSO,Anglian Water,quiet,River Pant,River Brain,9,2931,14076,29249
+river-clyst,River Clyst,River Exe,SBB00920,PENSPOOL SPS_PSCSOEO_PLYMTREE,South West Water,quiet,River Weaver,TRIBUTARY OF RIVER CLYST (S),814,1823,19339,38738
+river-ouse-york,River Ouse,Trent Falls,YWS01186,GILBERDYKE/CSO,Yorkshire Water,quiet,Bishopsoil Drain,Ditch to River Ouse,326,4470,5024,5144
+river-sence-near-leicester,River Sence,River Soar,SVT02517,COUNTESTHORPE - WESTFIELD AVENUE (CSO),Severn Trent Water,quiet,Whetstone Brook,TRIB OF RIVER SENCE,1389,1806,3646,4974
+river-tame-fazeley,River Tame,River Trent,SVT00059,ALREWAS STW (SSTO),Severn Trent Water,quiet,River Trent,TRIBUTARY OF THE RIVER TAME,592,625,1020,1213
+river-tean,River Tean,River Dove,SVT02233,STRAMSHALL - ASBOURNE ROAD (CSO),Severn Trent Water,quiet,,TRIBUTARY OF RIVER TEAN,458,820,2538,3911
+river-tone,River Tone,River Parrett,WXW00801,NORTH CURRY MAIN,Wessex Water,quiet,,TRIB OF RIVER TONE (S),226,936,5709,7272
+rothley-brook,Rothley Brook,River Soar,SVT00231,LEICESTER FOREST E - BEECHWOOD AVE (CSO),Severn Trent Water,quiet,Braunstone Brook,TRIB OF ROTHLEY BROOK,503,1764,11237,18410
+savick-brook,Savick Brook,River Ribble,UUP02221,London Road (Preston) CSO (332C8),United Utilities,none,River Ribble,Savick Brook,28,3504,7131,8309
+shirtcliff-brook,Shirtcliff Brook,River Rother,YWS00092,HASTILAR ROAD SOUTH/CSO,Yorkshire Water,quiet,Shire Brook,Shirtcliff Brook (Culverted),687,2859,3303,5906
+shirtcliff-brook,Shirtcliff Brook,River Rother,YWS00835,BRAMLEY PARK CLOSE/CSO,Yorkshire Water,quiet,Shire Brook,Shirtcliff Brook,1439,2176,2538,5310
+shirtcliff-brook,Shirtcliff Brook,River Rother,YWS00872,GLENHOLME ROAD/CSO,Yorkshire Water,recent,Shire Brook,Shirtcliff Brook,975,2015,2434,5310
+the-moss,The Moss,River Rother,YWS00750,GREENHILL PARK PAV/CSO,Yorkshire Water,quiet,,Tributary Of The Moss (Greenhill Park Stream),1,2370,9533,25270
+the-moss,The Moss,River Rother,YWS00751,GREENHILL PARK/CSO,Yorkshire Water,quiet,,Tributary Of The Moss (Greenhill Park Stream),1,1770,8929,24571
