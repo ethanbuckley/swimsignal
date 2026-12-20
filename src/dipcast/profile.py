@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from dipcast import config
+from dipcast import config, spill_change_line
 from dipcast.overflow_names import overflow_names
 from dipcast.overflow_reach import OVERFLOW_PAGE  # an id with a page of its own, overflow/<id>/
 
@@ -320,6 +320,10 @@ def body(spot: dict, t: pd.DataFrame | None, durations: dict | None = None) -> s
                           [[str(r["year"]), str(r["with_return"]), f"{r['spills']:,}", fmt(r["hours"]), fmt(r["reach_hours"])]
                            for r in years], "yearly totals"))
         out.append(f'<p class="small muted">{escape(REACH_NOTE)} <a href="methods.html#weight">How the weight is worked out</a>.</p>')
+        # Off unless DIPCAST_SPILL_CHANGE_LINE=1: SPILL-CHANGE's research preview (src/dipcast/spill_change_line.py).
+        preview = spill_change_line.section(spot["id"])
+        if preview:
+            out.append(preview)
         n, folded = s["n"], s["n"] > SHOWN
         lead = f"The {SHOWN} whose spills matter most here, in order; the other {n - SHOWN} are in the fold under them" if folded \
             else f"All {n}, the one whose spills matter most here first"

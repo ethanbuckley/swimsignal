@@ -233,3 +233,32 @@ desktop 1280 px, Ilkley; phone, Frensham Great Pond, one overflow upstream).
 What would put a line on a public page: Ethan's wording, a switch that is off by default, and his decision on whether a
 company is named in a before/after figure (RESTORE). The likely home is the Overflow history page, beside its yearly
 table, as "Expected allowing for the year". Nothing here does that.
+
+## The history-page preview (20 December 2026, off)
+
+**New**, not reversing anything in `docs/DESIGN.md`. A section on the Overflow history page (`spot/<id>/profile/`),
+after the yearly table and its weight note, shown only when `DIPCAST_SPILL_CHANGE_LINE=1`. It is not in
+`switches.toml` or `site.yml`, so every build leaves it out until Ethan sets it after review.
+Code: `src/dipcast/spill_change_line.py`, one call in `src/dipcast/profile.py`; tests:
+`tests/test_spill_change_line.py`. Screenshots: `prototypes/spill-change/shots/history-preview-*.jpg`.
+
+Why there and not elsewhere: the page already shows each year's reported spills for every overflow upstream, so the
+one figure it lacks is what the year would have looked like at the company's pace. It does not touch the redesign's
+files (PRs #1054 and #1064 change no file under `profile`), the place's main page, or the overflow record pages.
+DESIGN.md keeps Overflow history "until the record carries" its tables (decision of the redesign, line 5498); if the
+page goes, the section goes with it.
+
+Wording, for Ilkley: "In 2025, the 14 overflows upstream with a monitor working at least 90% of the time in 2023, 2024
+and 2025 reported **461** spills. In 2023 and 2024 they averaged 658 a year. If each had changed as much as its
+company's other monitored overflows did from 2023 and 2024 to 2025, about **455** would have been reported. 2 of the
+16 monitored overflows this research traces upstream are not counted: they did not meet that rule or had no usable
+return." Then: what the comparison carries (the weather, and company-wide changes such as improvement work, how
+overflows are run or how spills are counted), that it does not say why a count changed, and that spill counts are
+not a water test.
+
+Rules, from this record's result: numbers only, no range and no word such as "more than expected" (conditions 3 and
+4 failed); the company-wide ratio only, and the code shows nothing if the file's model is not R1 or carries ranges;
+the place file is pinned by SHA-256, so a regenerated file shows nothing until the hash is reviewed; a place with no
+figure shows nothing. It sets no level, colour or alert, and nothing a swimmer is told changes.
+
+Ethan's decision before any rollout: whether the page carries it, and whether "Research preview" stays.

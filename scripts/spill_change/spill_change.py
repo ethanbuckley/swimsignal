@@ -342,9 +342,11 @@ def places_file(args) -> None:
            "statement": "docs/SPILL-CHANGE-2026-12.md", "frozen_sha256": core.file_sha256(FROZEN),
            "model": model, "settings": s, "k": ks[model], "k_bands_C": fz["k_bands_C"], "ranges_shown": ranged, "conditions": cond,
            "claim": ("Counted spills (the EA's 12/24-hour count) that companies reported for the monitored overflows "
-                     "upstream of a place, beside the count expected from their own previous two years and how nearby "
-                     "overflows that do not drain to this place changed in the same year. A hindcast of a past year, "
-                     "not a forecast."),
+                     "upstream of a place, beside the count expected from their own previous two years and "
+                     + ("how nearby overflows changed in the same year. " if model == "C" else
+                        "how the same company's other monitored overflows changed in the same year. ")
+                     + "That change carries everything those overflows shared that year, not weather alone, and does "
+                       "not say why a count changed. A hindcast of a past year, not a forecast."),
            "not_claimed": ["that the water was cleaner or safe to swim in", "that any overflow broke a permit",
                            "why a count changed (an upgrade, a broken monitor, a changed counting method, or chance)",
                            "anything about overflows without a working monitor, or about farm or road runoff"],
