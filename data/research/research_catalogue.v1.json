@@ -1725,6 +1725,13 @@
    "branch": "claude/project-thread-1we6wp",
    "branch_exists": true,
    "date": "2026-12-16"
+  },
+  "1073": {
+   "n": 1073,
+   "state": "open",
+   "branch": "research/sat-sky-lake-20261220",
+   "branch_exists": true,
+   "date": "2026-12-20"
   }
  },
  "entries": [
@@ -5937,6 +5944,35 @@
    ],
    "prs": [
     1016
+   ]
+  },
+  {
+   "id": "sat-sky-lake-temp-2026-12",
+   "title": "Does a satellite's record of clear sky improve the lake temperature estimate?",
+   "section": "negative",
+   "topics": [
+    "satellite",
+    "lakes",
+    "temperature"
+   ],
+   "project": "SAT-OBS",
+   "stage": "archived",
+   "verdict": "No, with the satellite's real publication delay: RMSE 1.889 against 1.896 °C, difference -0.007 (interval -0.027 to +0.010), and no better than a wrong year's sky. Exploratory: sky from the days just before a reading would help by about 0.05 °C, but four days of delay removes it.",
+   "scope": "15,343 Environment Agency lake temperature readings, May to September 2000 to 2025, with HadUK-Grid air; trained on other lake folds in 2000 to 2012 and tested on the held-out fold in 2013 to 2025 (6,831 rows at 463 waters). MODIS Terra 8-day clear-sky share in a 7 km box around each sampling point.",
+   "stage_note": "Draft #1073. Nothing reaches the site. This feature is archived; a sunshine source published within a day or two would need its own frozen test.",
+   "reopen_when": "A free, reusable sunshine or cloud record published within about two days of each day, tested in a statement frozen before scoring on rows not used here.",
+   "records": [
+    {
+     "doc": "docs/SAT-SKY-LAKE-TEMP-2026-12.md",
+     "quote": "**Verdict by section 5: null for this form. Archived.**"
+    },
+    {
+     "doc": "docs/SAT-SKY-LAKE-TEMP-2026-12.md",
+     "quote": "**Four days of delay removes all of it.**"
+    }
+   ],
+   "prs": [
+    1073
    ]
   }
  ],
