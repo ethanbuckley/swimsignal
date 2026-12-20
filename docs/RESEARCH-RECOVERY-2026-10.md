@@ -310,7 +310,7 @@ log reads it since #1026 (16 Dec), and #1027 lets the log's rain request through
 most two requests a slot. Development evidence; no page changed.
 Next: the RIVER-LEVEL-AHEAD comparison, a regime-aware interval, the Galileo arm. Owner: research sessions.
 
-Storm replay, 19 December 2026 (Research Lab exhibit 11, `lab/storm/`, draft PR). The 15 Dec snapshot's HY0 forecast
+Storm replay, 19 December 2026 (Research Lab exhibit 11, `lab/storm/`, [#1047](https://github.com/ethanbuckley/swimsignal/pull/1047), live 19 Dec). The 15 Dec snapshot's HY0 forecast
 set against what the ten gauges then measured, 12 to 19 December, beside EA rain gauges, the overflow monitors as
 polled, and the snapshot's rain estimate up to the issue hour (`scripts/make_storm_replay.py`, data
 `data/research/storm_wharfe_2026_12.v1.json`). A replay of records, labelled so; one storm, an illustration and not a
@@ -336,6 +336,104 @@ an in-lake sensor or the Copernicus Marine route, neither used here. Public sigh
 moderation, consent and safe location handling (handoff to iRecord). **Live 20 Dec 2026** (#1072, merge 4761f9e): checked on swimsignal.co.uk the same
 day: the wildlife tile on all 142 places, sea life on the beach pages, `wildlife/` (671 places), the water
 temperature tile at 6 river places that day, no script error at 375 and 1440 px.
+
+## Local six-next checkpoint, 17 and 18 December 2026
+
+Recorded from the local branch `research/pilot-readiness-20261217`, audited in `docs/SIX-NEXT-AUDIT-2026-12.md`. The paragraphs below were written in that checkout. Their figures have not been re-run here. Links to ProjectGalileo are private and open only for its owner. Nothing below changes a live forecast, a frozen evaluation or what a swimmer is told.
+
+### Six-hour spill rehearsal, 17 December 2026
+
+Private comparison and calibration (local, unpublished). The issue recorder reproduced 5,064 historical decisions. The three actual snapshot dates lacked matched weather receipts. All-start recalibration did not improve the primary result. Separate episodes warrant further offline checks. SwimSignal forecasting owns the next check of 80 hours of timestamped inputs and four complete rehearsal issues. Verify storage and permissions first. The daily live-status trial and all public outputs stay unchanged.
+
+### Private capture adapter, 17 December 2026
+
+Input coverage, delay sensitivity and synthetic drill (local, unpublished). Current forecast cache is a separate weather product. Three old polls cannot supply continuous history. The adapter remains disabled. SwimSignal forecasting owns the private storage and delivery check, followed by four on-time real decisions after an 80-hour warm-up. Preserve daily and ensemble windows.
+
+### Galileo range and spill calibration review, 17 December 2026
+
+Review (local, unpublished) · rebuild instructions (local, unpublished). Development only. New historical hourly group selected at d061bfe. Median six-hour interval score fell 28.56% at 16 additional outlets with an hour of delay. All 38 matched outlets improved. Monthly corrections helped marginal coverage but rapid rises remain weak. Retain paired linear onset ranking alongside the transfer classifier. Galileo owns a measured latency replay, including high-flow failures.
+
+The corrected six-hour logistic spill model improved 3.75% against itself but only 0.15% against the original tree, with the latter range spanning zero. Keep both. SwimSignal forecasting owns the next four-cycle private input test and must establish private persistence, weather rights, receipt timing, label availability and zero cost first. Recent status timing alone looks feasible for 10–16 December. No live change or effect on any frozen evaluation.
+
+### Delayed gauges and outage recovery, 17 December 2026
+
+Development study and rebuild (local, unpublished) · [Private backup](https://github.com/ethanbuckley/ProjectGalileo/tree/fae777b344cf974b074df859241d1e3e0f6d8b57/research/galileo-pilot-20261217/outages). Combining fresh local and older upstream readings cut median six-hour interval error by 5.10% against local only on matched simulated delays. The full replay recovered 68,446 issues on the common archive clock. Short history alone covered only 76.24% on the additional verified six-hour cases. At twelve hours the full policy covered 61.28% of measured high flows. Keep the short route experimental and the Dove out of real input checks.
+
+Galileo owns replaying real immutable receipt timestamps through the availability audit and checking sparse rapid rises on the Gwash. Dependencies include evidenced gauge, quality and clock mappings, a resolved Dove discrepancy and independent verification of delayed inputs. No live forecasts, automatic logging, public advice or frozen evaluation changed.
+
+### Galileo early notice and rain timing, 17 December 2026
+
+Study and reproducibility notes (local, unpublished) · [private research branch](https://github.com/ethanbuckley/ProjectGalileo/tree/188088f8c3e9cb42ebb7e2758c58ae492bde9e29/research/early-notice). On the previously inspected 37 eligible outlets, adding catchment rain with a three-hour archive lag raised timely detections from 605 to 662 of 1,434 and false signals from 1,173 to 1,206. At six hours of rain lag, detections rose to only 610. A retrospective equal-volume diagnostic retained 45 extra detections. Flow-only peak regression gave 101 fewer false signals but did not increase detections and often delayed them. No live warning or frozen evaluation changed.
+
+Only 70 versus 67 of 170 severe episodes were caught early. The Kent and Irwell had 33 such events together and no timely detections at the three-hour rain lag. All had eligible issues and none reached the cutoff early. Galileo owns examining these rapid response cases and measuring arrival and revision times of qualified catchment rainfall, including hours before high flow. Use the offline readiness audit. A zero-cost source, confirmed label convention, rights and independent verification are outstanding. SwimSignal owns the separate clock and site-mapping check. No overlapping rows at the 20 English river sites in the pinned evidence file, and 219 of 267 temporally overlapping Wessex rows change issue hour under alternative clock interpretations. No measured water-quality improvement. Private branch pushed for review. Pull request deferred because action minutes are unverified.
+
+### Galileo rapid rises, 17 December 2026
+
+[Private study](https://github.com/ethanbuckley/ProjectGalileo/tree/2a80554c1f9cb90880ec38410891d80096a0d4ef/research/early-notice/peak_notice). Exploratory combined classifier and local raw rain ranking at a post-hoc budget of seven raised 3–12 hour detections from 662 to 710 with 168 fewer false signals. Matched signal counts show more false calls. All three extra severe hits came from the Irwell. The Kent still missed 17 of 17. Preserve baseline and previous studies. Galileo owns a frozen independent evaluation and verification of real rainfall delivery and area coverage before any pilot. Offline radar integration uses fictional fixtures only. No production or sealed evaluation changes.
+
+### Lake District satellite access, 17 December 2026
+
+[Private study and reproducible inputs](https://github.com/ethanbuckley/ProjectGalileo/tree/33719bc26263366095ffa5e44b74c347f05a62eb/research/satellite-access). Galileo research, offline only. June 2025 at three open-water patches gave 19 Sentinel-1 VV dates each, one or two Sentinel-2 water candidates each and no extra Landsat colour dates after aerosol screening. Test radar shorelines against independent timed levels and inspect actual OLCI footprints at Derwent Water. Record first availability before replay. No changes to the five-lake pilot.
+
+### Daily soil moisture comparison, 17 December 2026
+
+[Private Galileo replay](https://github.com/ethanbuckley/ProjectGalileo/tree/fa01ccd928de7b850e83d9c99aa3b369bfd4136c/research/soil-moisture). Across 37 outlets, rainfall and flow interactions reduced mean site log-flow RMSE by 1.48% versus long rain history. Adding satellite inputs then worsened it by 0.05% overall and improved it by 0.50% on observed high-flow days. Historical development only. Verify interactions on independent dates before any operational use. The hourly warning experiment remains separate.
+
+### Hourly interactions, 17 December 2026
+
+[Private Galileo analysis](https://github.com/ethanbuckley/ProjectGalileo/blob/588a8ab23a7c796ea62f9eebbb15b9a7dc841851/research/early-notice/peak_notice/interactions.md). The 30-day hourly fits never activated due to missing rain. The short interaction candidate shifted timely hits from 681 to 711 of 1,434 at three hours of rain delay and calibration budget eight. Equal volume gained 14 hits and ten false signals. Severe hits stayed at 73 in the fixed comparison. Check fresh dates and observed delivery before any operational change.
+
+### Rainfall, severe rises and Wharfe spill link, 17 December 2026
+
+[Private Galileo package](https://github.com/ethanbuckley/ProjectGalileo/tree/4b07b0447c089ac69507ce7cfa6d1d2438214132/research/early-notice). IMERG Early access demonstrated on three dates with incomplete coverage elsewhere. No as-issued validation. At three hours of rain delay severe weighting lost one timely severe hit net. Wharfe six-hour normalised level RMSE fell 11.5% versus persistence, but adding forecast change and its rain interaction worsened spill Brier by 1.10% against observed gauges. Revisit calibration and data arrival before any live use.
+
+### Radar motion and regional response, 17 December 2026
+
+[Private Galileo experiments](https://github.com/ethanbuckley/ProjectGalileo/tree/b94172545e81f3c0023299da19a7166d638fe428/research/early-notice). A local motion blend reduced 30-minute radar MAE by 15.7% over six short follow-up windows. The separate regional model caught 200 additional merged episode windows at fixed review capacity, including 163 from the site adjustment stage. Probability errors did not improve reliably. No coupling of radar to regional predictions yet. Test complete independent storms with real receipt records before operational changes.
+
+### Regional radar bridge, 17 December 2026
+
+[Private linked replay](https://github.com/ethanbuckley/ProjectGalileo/blob/167e10d45fdfb771c8c7d951beba896c7bb99f69/research/early-notice/radar/bridge.md). In 75,960 outlet decisions the latest radar reduced six-hour Brier error by 0.69% versus recalibration. Motion added no clear benefit. The joint model caught 52 more fresh episode windows at fixed capacity, including 12 after adding radar. Recheck the exploratory three-hour result on independent dates with verified arrival times.
+
+### Storage, geography and graph comparison, 18 December 2026
+
+[Private dashboard source and replay](https://github.com/ethanbuckley/ProjectGalileo/tree/ae821bbcb8830879c99f6354ef0e22d8da280801/research/early-notice/integrated). The combined candidate caught 125 fewer fresh episode windows than the simpler profile at equal review capacity. Its Brier advantage of 0.29% was uncertain. A post-hoc 50/50 profile and tree blend merits independent checking. Rainfall retention is a proxy, and mapped river links do not establish sewer connectivity. All results remain research only.
+
+### 18 December 2026 • Historical storm replay and forecast ranges
+
+[Private Galileo checkpoint](https://github.com/ethanbuckley/ProjectGalileo/tree/67d7e32dff85938af76e8bf67d9f40bd3779d7e9/research/early-notice/storm) includes the five-gauge replay, 179-catchment satellite panel and receipt collector. On 27,912 forecast-high gauge-days in 2018–22, conditioning on earlier high-flow forecast errors lifted coverage from 72.5% to 87.3% with wider ranges. High flows the model misses remain a weakness. All results are retrospective development work. The 16:00 UTC snapshot yielded 48 usable catchment estimates. Three prospective persistence receipts await outcomes. No recurring job or production change.
+
+### 18 December 2026 • River observatory
+
+[Private observatory](https://github.com/ethanbuckley/ProjectGalileo/tree/057defd7d1f76ba6c845fac55220090483bcca61/research/early-notice/observatory) captured 47 catchment estimates in the last manual snapshot. Three local persistence receipts await outcomes. The rain-model 90% interval covered 87.1%, or 88.9% with a rolling update. On 29 Wye dates season plus rain ranked better than adding flow. No scheduler or production change.
+
+### 18 December 2026 • Rain delivery and later archives
+
+[Private replay](https://github.com/ethanbuckley/ProjectGalileo/tree/387379856effc9f8b16b04f5ee6ba223d61fc082/research/early-notice/nowcast) covers 5,469 later outlet-days at five gauges. Rainfall gains largely disappeared after one day of delay. 115/179 catchments had a fresh EA point in both checks. Separately audited EA daily flow through December 2026, including unchecked values. Radar gains unstable. Welsh archive overlap reached 163/185 records. No live changes.
+
+### 18 December 2026 • Rainfall and observation clocks
+
+[Private timing replay](https://github.com/ethanbuckley/ProjectGalileo/tree/55b178bfb0b5984f1449ba5d6cce03d40c87192b/research/early-notice/timing) found median gain over flow alone falling from 17.88% to 1.03% when rain was delayed by a day. All 37 clock checks favoured a 09:00 UTC start. Treat previous-label water-quality estimates as retrospective, with possible timing overlap. Verified 86 radar observations, one Wharfe update per gauge and limited Welsh historical overlap.
+
+### 18 December 2026 • Frome and Avon replication
+
+[Private transfer study](https://github.com/ethanbuckley/ProjectGalileo/tree/6e3cb431fb55b6bd2886c5af968ae380cfa89fff/research/early-notice/transfer) found no consistent Frome improvement with measured flow. Later Avon spill gains reversed with episode merging. Free radar pixels verified at two reference points. Four Wharfe requests repeated the same timestamps. No deployment.
+
+### 18 December 2026 • Avon water-quality transfer
+
+[Private Avon replay](https://github.com/ethanbuckley/ProjectGalileo/tree/fd779af8e67bf3c86376b76d7bba808d76333196/research/early-notice/avon) tested 91 dates in 2022 after fitting on 43 dates in 2021. Measured previous-day flow lowered date-balanced log RMSE by 2.91% versus rainfall, season and site. Adding predicted flow increased error by 1.65%. Neither upstream polygon contained sample points. Replicate measured flow on other rivers and check input timing before any live use.
+
+### 18 December 2026 • Upstream delivery and national transfer
+
+[Private Galileo snapshot](https://github.com/ethanbuckley/ProjectGalileo/tree/f70add1f1042b78d716b693a0851d49e505377b8/research/early-notice/freshness) includes a manual EA bulk reader with station retries. Two overlapping snapshots returned 10/10. No schedule or alert changes. Adding a second upstream station helped 47/54 daily chains. Bathford has 134 matching sample dates in the Wessex archive. Copernicus daily catalogue confirmed, pixel access unauthenticated and unavailable.
+
+### 18 December 2026 • Wharfe upstream timing
+
+[Private chain replay](https://github.com/ethanbuckley/ProjectGalileo/tree/04295507fa88320cee522d9148aa6bf036eb52fa/research/early-notice/river_chain) found 30.8% lower normalised river-level RMSE with two upstream gauges versus local. At simulated six-hour upstream delay the advantage disappeared. No clear spill gain. Three sample timestamps in evaluation. National high-flow probabilities beat historical frequency, but older satellite composites did not improve the hydrology baseline. Check delivery timestamps before a fresh trial. No production changes.
+
+### 18 December 2026 • River learning
+
+[Private Galileo replay](https://github.com/ethanbuckley/ProjectGalileo/tree/594c937a6e3c0c03ab417e49823b5e77651f5f3a/research/early-notice/river_learning) compares 80,821 matched outlet-days at two days ahead. Trees led at 29 familiar outlets on average and ridge led across eight northern outlets excluded from fit. Water stores helped the graph on 23/29 and 1/8 respectively. Masked rain gave no consistent gain. Offline weight hashes frozen. Verify operational day boundaries, data arrival and independent receipts before prospective collection. No live change.
 
 ## Variants with meaningful negative evidence
 
