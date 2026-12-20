@@ -53,9 +53,12 @@ function load() {
   ready.catch(() => { ready = null; });
   return ready;
 }
+// The next look (docs/DESIGN.md, "The next look", 19 December 2026) shows the provider's own colours: the same tiles
+// and licence, without the grey-land filter, so parks, woods and fells read as they do outdoors.
+const natural = () => document.documentElement.classList.contains('nx');
 function tiles() {
   const opts = { maxZoom: 19, attribution: CONF.credit };
-  if (!tint) return L.tileLayer(CONF.url, opts);
+  if (!tint || natural()) return L.tileLayer(CONF.url, opts);
   const Tinted = L.TileLayer.extend({ createTile(coords, done) {
     const c = document.createElement('canvas'), img = new Image(); img.crossOrigin = 'anonymous';
     img.onload = () => { c.width = img.naturalWidth; c.height = img.naturalHeight;
@@ -95,16 +98,17 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
   if (!HOME) { HOME = make('Map of every listed place. The same places are in the list.', true); HOME.fitted = false;
     // A tap picks the nearest place within a finger's width, so a 16 px dot is not a 16 px target.
     HOME.map.on('click', e => { const at = HOME.map.latLngToContainerPoint(e.latlng); let best = null, d = 26;
-      for (const p of HOME.points) { const q = HOME.map.latLngToContainerPoint([p.lat, p.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < d) { d = r; best = p; } }
-      if (!best) { let dw = 20; for (const w of HOME.waters || []) { const q = HOME.map.latLngToContainerPoint([w.lat, w.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dw) { dw = r; best = { id: 'water:' + w.id }; } } }
+      for (const p of HOME.shown || HOME.points) { const q = HOME.map.latLngToContainerPoint([p.lat, p.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < d) { d = r; best = p; } }
+      if (!best) { let dw = 20; for (const w of HOME.waters && SHOW.waters ? HOME.waters : []) { const q = HOME.map.latLngToContainerPoint([w.lat, w.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dw) { dw = r; best = { id: 'water:' + w.id }; } } }
       // Then an overflow within 16 px, whose dot is 7 px across: its own words open, and the tap is not read as water.
-      if (!best) { let dov = 16, hit = null; HOME.olayer.eachLayer(l => { if (!l.getPopup()) return; const q = HOME.map.latLngToContainerPoint(l.getLatLng()), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dov) { dov = r; hit = l; } });
+      if (!best && SHOW.overflows) { let dov = 16, hit = null; HOME.olayer.eachLayer(l => { if (!l.getPopup()) return; const q = HOME.map.latLngToContainerPoint(l.getLatLng()), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dov) { dov = r; hit = l; } });
         if (hit) { hit.openPopup(); return; } }
       if (best || !HOME.onWater) HOME.onPick(best ? best.id : null); else HOME.onWater(e.latlng.lat, e.latlng.lng, HOME.map.getZoom()); });
-    HOME.map.createPane('overflows').style.zIndex = 380; HOME.olayer = L.layerGroup().addTo(HOME.map);
+    HOME.map.createPane('overflows').style.zIndex = 380; HOME.olayer = L.layerGroup(); if (SHOW.overflows) HOME.olayer.addTo(HOME.map);
     HOME.map.on('moveend', () => homeOverflows().catch(() => { HOME.olayer.clearLayers(); if (HOME.ov) HOME.ov.shown(null); }));
-    HOME.map.createPane('outside').style.zIndex = 390; HOME.wlayer = L.layerGroup().addTo(HOME.map); HOME.canvas = L.canvas({ pane: 'outside' });
+    HOME.map.createPane('outside').style.zIndex = 390; HOME.wlayer = L.layerGroup(); if (SHOW.waters) HOME.wlayer.addTo(HOME.map); HOME.canvas = L.canvas({ pane: 'outside' });
     // Smaller with the whole country in view, where 906 full rings drew the coast as a black line.
+    HOME.map.on('zoomend', () => { if (SHOW.cluster) placeDots(); });
     HOME.map.on('zoomend', () => HOME.wlayer.eachLayer(l => { if (!l.options.picked) l.setStyle({ weight: small() ? 1 : 1.5 }).setRadius(small() ? 2.5 : 4); })); }
   const small = () => HOME.map.getZoom() < 8;
   // Drawn once for a list and a pick: 906 rings on one canvas, under the places' dots.
@@ -115,17 +119,44 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
         .bindTooltip(tip(`${w.name}: a bathing water SwimSignal does not forecast`), { direction: 'top', offset: [0, -6] }).addTo(HOME.wlayer); } }
   HOME.ov = ov || null;
   HOME.points = points; HOME.onPick = onPick; HOME.onWater = onWater || null; seat(HOME, slot);
-  HOME.layer.clearLayers();
-  const draw = (p, on) => L.circleMarker([p.lat, p.lon], { radius: on ? 11 : 8, color: on ? RING : p.advised ? ADVICE : PAPER, weight: on || p.advised ? 3 : 2, fillColor: FILL[p.cls] || FILL['lv-none'], fillOpacity: 1 })
-    .bindTooltip(tip(`${p.name}: ${p.words}`), { direction: 'top', offset: [0, -8] }).addTo(HOME.layer);
-  for (const p of points) if (p.id !== picked) draw(p, false);
-  const sel = points.find(p => p.id === picked); if (sel) draw(sel, true);
-  if (here) L.circleMarker([here.lat, here.lon], { radius: 6, color: '#fff', weight: 2, fillColor: INK, fillOpacity: 1, interactive: false }).bindTooltip('Where you are').addTo(HOME.layer);
+  HOME.picked = picked; HOME.here = here; placeDots();
   // Fitted in quarter steps of zoom, as the live map's tile is (index.html, snapMap): at whole steps a wide screen showed
   // Norway to France with Britain in its left third (a review, 1 Dec 2026). The zoom buttons still step whole levels.
   if (!HOME.fitted && points.length) { HOME.fitted = true; HOME.map.options.zoomSnap = 0.25;
     HOME.map.fitBounds(L.latLngBounds(points.map(p => [p.lat, p.lon])), { padding: [18, 18], animate: false }); HOME.map.options.zoomSnap = 1; }
   homeOverflows().catch(() => {});
+}
+// The places' dots. With clustering on (the next look) and the map zoomed out past CLUSTER_ZOOM, places within
+// CLUSTER_PX of each other on screen are one numbered circle, with no level colour, so a country view is not a wall of
+// dots; a tap on it zooms to its places. The place picked is always its own dot. A tap on the map picks among the dots
+// drawn (HOME.shown), never a place inside a circle.
+const CLUSTER_ZOOM = 10, CLUSTER_PX = 46;
+function placeDots() {
+  const { points, picked, here } = HOME, z = HOME.map.getZoom(); HOME.layer.clearLayers();
+  const draw = (p, on) => L.circleMarker([p.lat, p.lon], { radius: on ? 11 : 8, color: on ? RING : p.advised ? ADVICE : PAPER, weight: on || p.advised ? 3 : 2, fillColor: FILL[p.cls] || FILL['lv-none'], fillOpacity: 1 })
+    .bindTooltip(tip(`${p.name}: ${p.words}`), { direction: 'top', offset: [0, -8] }).addTo(HOME.layer);
+  let shown = points;
+  if (SHOW.cluster && z < CLUSTER_ZOOM) {
+    const cells = new Map(); shown = [];
+    for (const p of points) { if (p.id === picked) { shown.push(p); continue; }
+      const q = HOME.map.project([p.lat, p.lon], z), k = `${Math.floor(q.x / CLUSTER_PX)}:${Math.floor(q.y / CLUSTER_PX)}`;
+      if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
+    for (const g of cells.values()) {
+      if (g.length === 1) { shown.push(g[0]); continue; }
+      const lat = g.reduce((a, p) => a + p.lat, 0) / g.length, lon = g.reduce((a, p) => a + p.lon, 0) / g.length;
+      const say = `${g.length} places here. Zoom in to see them`;
+      const zoomTo = () => HOME.map.fitBounds(L.latLngBounds(g.map(p => [p.lat, p.lon])), { padding: [70, 70], maxZoom: CLUSTER_ZOOM });
+      L.marker([lat, lon], { icon: L.divIcon({ className: 'pv-cluster', html: `<span aria-hidden="true">${g.length}</span>`, iconSize: [40, 40] }), title: say, alt: say, keyboard: true })
+        .on('add', e => { const el = e.target.getElement(); if (!el) return; el.setAttribute('aria-label', say);
+          // Enter or Space zooms in too: Leaflet listens for keypress, which a browser no longer sends for Enter alone.
+          el.addEventListener('keydown', k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); zoomTo(); } }); })
+        .on('click', () => zoomTo())
+        .addTo(HOME.layer); }
+  }
+  HOME.shown = shown;
+  for (const p of shown) if (p.id !== picked) draw(p, false);
+  const sel = points.find(p => p.id === picked); if (sel) draw(sel, true);
+  if (here) L.circleMarker([here.lat, here.lon], { radius: 6, color: '#fff', weight: 2, fillColor: INK, fillOpacity: 1, interactive: false }).bindTooltip('Where you are').addTo(HOME.layer);
 }
 // The monitored overflows in view, once the map is zoomed in to OV_ZOOM: the earlier app's layer (index.html,
 // loadOverflows), which the redesign's map had lost. They come by map tile (build_site.write_overflow_tiles):
@@ -148,7 +179,7 @@ function ovFetch(k) {
 const MARK = { spilling: { radius: 7, color: PAPER, weight: 2, fillColor: SPILL, fillOpacity: 1 }, quiet: { radius: 3.5, color: PAPER, weight: 1, fillColor: QUIET, fillOpacity: 1 },
   unknown: { radius: 4, color: NONE, weight: 1.5, dashArray: '2 2', fillColor: PAPER, fillOpacity: 1 } };
 async function homeOverflows() {
-  const call = ++ovCall, ov = HOME && HOME.ov; if (!ov) return;
+  const call = ++ovCall, ov = HOME && HOME.ov; if (!ov || !SHOW.overflows) return;
   if (!OV_INDEX) { OV_INDEX = fetch('data/overflows/index.json').then(r => { if (!r.ok) throw new Error('overflow index'); return r.json(); })
       .then(j => ({ z: j.z, have: new Set(j.tiles), live: Number.isFinite(j.live) ? j.live : null,
         now: Array.isArray(j.discharging) ? j.discharging.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) : null }));
@@ -183,6 +214,17 @@ function popLinks(pieces) {
   for (const p of pieces) if (typeof p === 'string') e.append(p); else { const a = document.createElement('a'); a.href = p.href; a.textContent = p.text; e.append(a); }
   return e;
 }
+// Which layers are drawn (the next look's Layers sheet): the bathing waters outside the forecast and the monitored
+// overflows. The listed places are always drawn. Both on unless the page says otherwise. cluster: the places' dots
+// grouped when zoomed out (placeDots), off unless the page turns it on.
+const SHOW = { waters: true, overflows: true, cluster: false };
+function layers(o) {
+  Object.assign(SHOW, o || {}); if (!HOME) return;
+  for (const [k, l] of [['waters', HOME.wlayer], ['overflows', HOME.olayer]]) { const on = HOME.map.hasLayer(l); if (SHOW[k] && !on) l.addTo(HOME.map); else if (!SHOW[k] && on) HOME.map.removeLayer(l); }
+  if (!SHOW.overflows && HOME.ov) HOME.ov.shown(null);
+  if (HOME.points && 'cluster' in (o || {})) placeDots();
+  if (SHOW.overflows) homeOverflows().catch(() => {});
+}
 const homeTo = (at, zoom = 10) => { if (HOME) HOME.map.setView([at.lat, at.lon], zoom, move()); };
 
 // ------------------------------------------------------------------------------------------------ one place
@@ -209,5 +251,5 @@ async function place(slot, s, points, lines) {
     const b = L.latLngBounds([[s.lat, s.lon], ...points.map(p => [p.lat, p.lon])]);
     if (points.length) PLACE.map.fitBounds(b, { padding: [28, 28], maxZoom: 14, animate: false }); else PLACE.map.setView([s.lat, s.lon], 12, { animate: false }); }
 }
-window.PVMap = { home, homeTo, place, load, tiles };
+window.PVMap = { home, homeTo, place, load, tiles, layers, size: () => { if (HOME) HOME.map.invalidateSize(); } };
 })();

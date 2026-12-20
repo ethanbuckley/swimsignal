@@ -67,7 +67,8 @@ test('an area\'s page: "In <area>", its own places only, no distances, the day l
 });
 
 test('one daysNear: the tile on all three is daysNearHtml, and the model has one copy of the counting', () => {
-  assert.equal((JS.match(/P\.daysNear\(/g) || []).length, 1);
+  // Two calls: daysNearHtml, and the next look's Plan day boxes (?ui=next), which read the same counts.
+  assert.equal((JS.match(/P\.daysNear\(/g) || []).length, 2);
   assert.equal((JS.match(/daysNearHtml\(/g) || []).length, 5, 'its definition, two home calls, Plan, an area');
   assert.ok(!/betterDay\(/.test(JS));
   assert.doesNotMatch(JS.slice(JS.indexOf('function daysNearHtml'), JS.indexOf('// Everything under the day control')), /—|\bbest\b/i);

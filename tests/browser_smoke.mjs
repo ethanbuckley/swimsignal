@@ -23,6 +23,9 @@ const lite = JSON.parse(fs.readFileSync(path.join(DATA, 'spots-lite.json'), 'utf
 const NOW = Date.parse(lite.generated_at) + 2 * 3600e3, DAY = new Date(NOW).toISOString().slice(0, 10);
 const IDS = lite.spots.map(s => s.id);
 // Henley under official advice against bathing, for the plan-advice case (19 Dec 2026).
+// The next look's Plan with Henley under official advice against bathing, planned for the second day (19 Dec 2026):
+// the fixture's forecast as served, with only that advice added.
+const DAY2 = new Date(Date.parse(DAY + 'T12:00:00Z') + 86400e3).toISOString().slice(0, 10);
 const ADVISED = JSON.stringify({ ...lite, spots: lite.spots.map(s => s.id !== 'thames-henley' ? s : { ...s, official: [{ line: 'Advice against bathing: pollution risk',
   publisher: 'Environment Agency', state: 'checked', checked: DAY, since: DAY, restricts: true, link: '' }] }) });
 
@@ -63,14 +66,24 @@ const PAGES = [
   // The redesign's Plan a swim, typed into a letter at a time (17 Dec 2026): the field keeps its width and the towns
   // that match are listed under it, never beside it (they had taken a column of the form's grid from 620 px, so the
   // field went from 630 to 133 px wide as a name was typed); a town picked draws the plan from it.
-  ['preview/?view=plan', '#from', 'plan-typing'],
+  ['preview/?ui=current&view=plan', '#from', 'plan-typing'],
   // From a seaside town with "Beaches and sea": the beaches nearest first, with the RNLI's lifeguards, and no level.
   [`preview/?view=plan#day=${DAY}&from=Bude&at=50.83%2C-4.55&within=20&kind=sea`, '#results .sea li', 'plan-sea'],
   // An outing whose spot is not in its plan (a plan for beaches, the spot a river): its box still shows the spot.
   [`preview/?view=plan#day=${DAY}&from=Bude&at=50.83%2C-4.55&within=20&kind=sea&spot=thames-henley&act=paddle`, '#outing', 'outing-chosen'],
   // Henley under official advice (19 Dec 2026, Ullswater was offered as plan B under advice against bathing): it is
   // never the best bet, plan B or "Also within reach", and is listed apart with its advice.
-  [`preview/?view=plan#day=${DAY}&from=Reading&at=51.45%2C-0.97&within=0`, '#answer', 'plan-advice'],
+  [`preview/?ui=current&view=plan#day=${DAY}&from=Reading&at=51.45%2C-0.97&within=0`, '#answer', 'plan-advice'],
+  // The next look (?ui=next, 19 Dec 2026): its four pages draw, Saved both empty and with two places. ?ui=next is kept
+  // in localStorage; every preview page above has a case, which clears it first, so they still run the current look.
+  ['preview/', '#q'],
+  [`preview/?view=plan#day=${DAY}&from=Reading&at=51.45%2C-0.97&within=50`, '#from'],
+  ['preview/?view=map', '#mq'],
+  ['preview/?view=saved', '.nx-empty', 'nx-empty'],
+  ['preview/?view=saved', '.nx-scard', 'nx-saved'],
+  // Ethan's review of #1051: a place under advice against bathing is never suggested (it was plan B with a green
+  // "Low risk" and no warning), and the day planned goes with you to the map (it went back to today).
+  [`preview/?view=plan#day=${DAY2}&from=Reading&at=51.45%2C-0.97&within=0`, '.nx-answer', 'nx-advice'],
 ];
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
@@ -124,6 +137,8 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         if (saved === 'plan-advice' && u.pathname.endsWith('/data/spots-lite.json')) { send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200,
           responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(ADVISED).toString('base64') }, s); return; }
         requests.push({ url: m.params.request.url, method: m.params.request.method, body: m.params.request.postData || '' });
+        if (saved === 'nx-advice' && u.pathname.endsWith('/data/spots-lite.json')) { send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200,
+          responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(ADVISED).toString('base64') }, s); return; }
         send(u.origin + '/' === BASE ? 'Fetch.continueRequest' : 'Fetch.failRequest',
           u.origin + '/' === BASE ? { requestId: m.params.requestId } : { requestId: m.params.requestId, errorReason: 'BlockedByClient' }, s); }
     };
@@ -132,12 +147,14 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
     await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, s);
     await send('Network.enable', {}, s); await send('Network.setBypassServiceWorker', { bypass: true }, s);
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile }, s);
+    // Each page starts with no choice of look kept: a "?ui=current" in its address keeps it, for that page only.
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.removeItem('dipcast.ui'); } catch (e) {}` }, s);
     await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const T = ${NOW}, D = Date;
       class F extends D { constructor(...a) { super(...(a.length ? a : [T + (performance.now() | 0)])); } static now() { return T + (performance.now() | 0); } }
       globalThis.Date = F; })();` }, s);
     // The Saved route needs a fresh browser state, then two saved spots for the comparison to exist.
     // In a try: it runs in every frame, and a spot page's sandboxed frames may not read storage.
-    if (saved) await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.clear(); ${['saved', 'blocked', 'dismissed', 'iphone'].includes(saved) ? `localStorage.setItem('dipcast.saved', ${JSON.stringify(JSON.stringify(IDS.slice(0, 2)))});` : ''}${['spot-alerts', 'one'].includes(saved) ? `localStorage.setItem('dipcast.saved', ${JSON.stringify(JSON.stringify(IDS.slice(0, 1)))});` : ''} } catch (e) { /* a frame without storage */ }` }, s);
+    if (saved) await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.clear(); ${['saved', 'blocked', 'dismissed', 'iphone', 'nx-saved'].includes(saved) ? `localStorage.setItem('dipcast.saved', ${JSON.stringify(JSON.stringify(IDS.slice(0, 2)))});` : ''}${['spot-alerts', 'one'].includes(saved) ? `localStorage.setItem('dipcast.saved', ${JSON.stringify(JSON.stringify(IDS.slice(0, 1)))});` : ''} } catch (e) { /* a frame without storage */ }` }, s);
     const notify = setting => send('Browser.setPermission', { permission: { name: 'notifications' }, setting, origin: BASE.slice(0, -1) });
     if (saved === 'blocked') await notify('denied');
     if (saved === 'dismissed') { await notify('prompt');
@@ -333,6 +350,24 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         // A pick in the search starts a fresh plan with an answer: a best bet in a ring (17 Dec 2026).
         if (!document.querySelector('#answer .bet.best a')) return 'no best bet for Reading';
         return /One place within 20 miles of Reading/.test(h) && /from=Reading/.test(location.hash) || 'Plan from Reading drew: ' + h; })()` }, s);
+      const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
+    }
+    if (shown && saved === 'nx-advice') {
+      const r = await send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
+        const ans = document.querySelector('.nx-answer'), best = ans.querySelector('.nx-best h3').textContent, tag = ans.querySelector('.nx-tag').textContent;
+        if (/Henley/.test(best)) return 'a place under advice against bathing is the first suggestion';
+        if (!/^(Nearest|Lowest)/.test(tag)) return 'the first suggestion does not say what it was ranked on: ' + tag;
+        const offered = [...ans.querySelectorAll('.nx-list')].filter(l => !/Under official advice/.test((l.previousElementSibling || {}).textContent || ''));
+        if (offered.some(l => /Henley/.test(l.textContent))) return 'a place under advice against bathing is offered as plan B or within reach';
+        const apart = [...ans.querySelectorAll('h3')].find(h => h.textContent === 'Under official advice');
+        const row = apart && apart.nextElementSibling;
+        if (!row || !/Henley/.test(row.textContent) || !row.querySelector('.nx-notice.restricts')) return 'the place under advice is not listed with its advice';
+        const map = document.querySelector('.nx-tabs a[href*="view=map"]'), go = ans.querySelector('[data-do=plan-map]');
+        if (!map.getAttribute('href').includes('day=${DAY2}') || !go.getAttribute('href').includes('day=${DAY2}')) return 'the way to the map drops the day planned';
+        go.click();
+        for (let t = 0; t < 40 && !document.querySelector('.nx-mdays .daytab.on'); t++) await new Promise(r => setTimeout(r, 150));
+        const on = document.querySelector('.nx-mdays .daytab.on');
+        return (on && on.dataset.day === '${DAY2}') || 'the map opened on ' + (on && on.dataset.day) + ', not the day planned'; })()` }, s);
       const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
     }
     if (shown && saved === 'plan-sea') {
