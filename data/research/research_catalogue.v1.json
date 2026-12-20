@@ -1726,6 +1726,13 @@
    "branch_exists": true,
    "date": "2026-12-16"
   },
+  "1067": {
+   "n": 1067,
+   "state": "open",
+   "branch": "claude/youthful-mendel-x5p2ah",
+   "branch_exists": true,
+   "date": "2026-12-20"
+  },
   "1070": {
    "n": 1070,
    "state": "open",
@@ -5944,6 +5951,29 @@
    ],
    "prs": [
     1016
+   ]
+  },
+  {
+   "id": "river-recovery-2026-12",
+   "title": "River recovery clock: days until a high river is back inside its usual range (RECOVERY-1)",
+   "section": "negative",
+   "topics": [
+    "rivers",
+    "levels"
+   ],
+   "verdict": "Fails on accuracy, as stated: on 134 held-out high spells (Oct 2021 to Sep 2025, 22 gauges, 10 river systems) the recession candidate's error was 1.39 days against climatology's 0.87 (difference -0.51, 95% -0.90 to -0.05); its 80% intervals held 82%.",
+   "scope": "31 of the 44 RIVER-LEVEL-AHEAD gauges with an EA Hydrology daily-maximum series; daily resolution; issue at the first falling day of a spell above the EA typical high; frozen-model backtest, training before 1 Oct 2021.",
+   "stage": "development",
+   "stage_note": "No return time is forecast. The measured 'Since the highest reading' (place and river pages, #1067) is the product. Candidate B1 (conditional climatology) is next.",
+   "next": "Freeze B1 on all years to 30 Sep 2025 and read it once on water from 1 Oct 2025 when it holds 100 issues on 8 systems (count on or after 1 Apr 2027).",
+   "records": [
+    {
+     "doc": "docs/RIVER-RECOVERY-2026-12.md",
+     "quote": "**Held-out, 1 October 2021 to 30 September 2025: fails on accuracy, as stated.**"
+    }
+   ],
+   "prs": [
+    1067
    ]
   },
   {

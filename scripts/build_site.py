@@ -3343,7 +3343,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "rain.js", "app.js")
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "rain.js", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # The redesign as the site (docs/DESIGN.md, "The switch"): with DIPCAST_REDESIGN=1 the build writes the redesign's
 # pages at the site's own addresses (/, spot/<id>/, plan/, saved/) and the app they replace at classic/. Unset, or
@@ -4601,6 +4601,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         ids.append(r["id"])
     paged = [r for r in results if r["id"] in set(ids)]
     # river/<slug>/ and river/index.json, before the place pages are drawn with their link to their river
+    write_notebook(site, token, root)   # before the river pages: their passport links to it (notebook/index.json)
     river_rows = write_river_pages(site, token, root, generated, overflow_page_ids(site, paged)) if rivers else []
     if redesign:
         write_redesign(site, results, root, spot_cards, cards_v, token, feeds, actions)
@@ -6648,6 +6649,23 @@ EVERY_SPOT_DESCRIPTION = ("Every river and lake swim spot that SwimSignal foreca
 NO_AREA = "Other spots"   # a spot with no area in spots.csv: last, so no group is without a name
 
 
+def write_notebook(site: Path, token: str | None, root: str) -> dict:
+    """notebook/: each river group's published results as a timeline, with the river level and rain around each sampling
+    day and room for a reader's own notes kept in their browser (src/dipcast/notebook.py, docs/NOTEBOOK-2026-12.md).
+    From the group files, their fetched context and what the build has written; no request. A failure leaves no
+    notebook and the river pages without its link."""
+    from dipcast import notebook, river_pages as rp
+    try:
+        foot = re.search(r'<footer class="site-foot">.*?</footer>', (TEMPLATE.parent / "water.html").read_text(), re.S).group(0)
+        h = notebook.write(site, rp.BRAND_SVG, foot, wrap=lambda html, path: with_counter(with_share_meta(html, path, root), token))
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        shutil.rmtree(site / notebook.FOLDER, ignore_errors=True)
+        announce(f"community notebook not written: {e}")
+        return {}
+    log.info("community notebook: %d groups, %d rivers", h["notebook_groups"], h["notebook_rivers"])
+    return h
+
+
 def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Timestamp | None,
                       overflow_ids: set[str] | None = None) -> list[dict]:
     """river/<slug>/index.html for every river with a listed place or at least river_pages.MIN_OVERFLOWS monitored
@@ -6688,7 +6706,8 @@ def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Ti
         foot = re.search(r'<footer class="site-foot">.*?</footer>', (TEMPLATE.parent / "water.html").read_text(), re.S).group(0)
         rows = rp.build_pages(site, net, table, levels, now, set(overflow_ids or []), foot,
                               wrap=lambda html, path: with_counter(with_share_meta(html, path, root), token),
-                              spills=spills, anypoint=site, root=root, say=log.info)
+                              spills=spills, anypoint=site, root=root, say=log.info,
+                              passport=rp.river_passport.Inputs.read(site))
         (out / "index.json").write_text(json.dumps(rp.index(rows), ensure_ascii=False, separators=(",", ":")))
         for old, new in rp.moved(rows).items():   # a first page's address whose river is now named otherwise
             (out / old).mkdir(parents=True, exist_ok=True)
@@ -6856,7 +6875,7 @@ BUILT_FILE = "site_build.json"
 NATIONS = ("wales", "scotland", "ireland", "northern_ireland")
 # Settings that are paths on the machine, not choices about the site. The Open-Meteo key is a secret: only whether
 # it is set goes into the hash.
-WRITTEN_AFTER_PAGES = ("since-last.json",)   # issue_history.record_and_publish, the last thing build() writes
+WRITTEN_AFTER_PAGES = ("since-last.json", "since-yesterday.json")   # issue_history.record_and_publish, the last thing build() writes
 SETTINGS_NOT_HASHED = ("DIPCAST_ROOT", "DIPCAST_STATE", "DIPCAST_CACHE")
 SETTINGS_SET_ONLY = ("DIPCAST_OPEN_METEO_KEY",)
 
@@ -7040,6 +7059,13 @@ def build(refresh: bool = True) -> dict:
                                           sepa_picks=config.CACHE / "sepa_level_stations.json") if refresh else {"no refresh": True}
     except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
         level_hist = {"error": str(e)}
+    # What each gauge did since its highest reading of the week, measured only (river_recovery; docs/DESIGN.md, "Since
+    # the peak"): from the files level_history has just written. No request, and nothing here changes a level.
+    from dipcast import river_recovery
+    try:
+        log.info("river recovery facts: %d places", river_recovery.attach(results, SITE / "data" / "levels"))
+    except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
+        log.warning("river recovery facts not attached: %s", e)
     n_flows = attach_flow_state(results, any_alerts=any_floods) if refresh else {}   # river high or rising, flood alerts: not part of the level
     thames = attach_thames_stream(results) if refresh else None   # the EA's Thames stream boards, one request: not part of the level
     rise_history = attach_rise_history(results)   # past quick rises at the tile's gauge, from a file: history, never a level

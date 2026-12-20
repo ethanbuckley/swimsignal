@@ -257,7 +257,7 @@
   // exhibit 11's cover: the Wharfe's rivers at the hour the second rise reached Tadcaster, shaded as the exhibit shades
   // them (each gauge's level against its own week), from the exhibit's file
   fetch('../../data/research/storm_wharfe_2026_12.v1.json').then(r => r.json()).then(d => {
-    const h = d.tour[4].h, pts = p => { let s = ''; for (let k = 0; k < p.length; k += 2) s += `${p[k]},${p[k + 1]} `; return s; };
+    const h = d.tour[6].h, pts = p => { let s = ''; for (let k = 0; k < p.length; k += 2) s += `${p[k]},${p[k + 1]} `; return s; };
     const shade = g => { const v = g.level.filter(x => x != null), lo = Math.min(...v), hi = Math.max(...v), f = (g.level[h] - lo) / (hi - lo || 1);
       return `rgb(${[205, 226, 232].map((a, k) => Math.round(a + ([9, 61, 74][k] - a) * f)).join(',')})`; };
     const col = d.gauges.map(shade);

@@ -56,3 +56,44 @@ conditions, actions and folded rows (**already decided** split; the right column
 Build it behind `?ui=next` on its own branch, with the same screenshot set (four widths, warning and missing-day
 states) and smoke cases for the advice block, the day carried in and out, and every folded section still reachable
 by keyboard.
+
+## Working preview (20 December 2026)
+
+Built on `claude/place-next-preview`, off for everyone. Turn it on in one browser with `?place=next` on any place's
+address, and off again with `?place=current`. The build's prerendered place pages never draw it.
+
+What differs from the proposal:
+
+- **Readings apart from forecasts** (**new**): each condition tile says what it is. "Reading" (a gauge, a turbidity
+  sensor, a water thermometer) has a solid left edge as well as the word. "Forecast", "Estimate" and "Fallen and
+  forecast" have the word only. Daylight has none.
+- **The dated forecast** (**new** wording): the answer opens "Forecast for Today, Sunday 20 December · Issued 01:26",
+  before the level.
+- **Less text** (**new**, narrowed after a review on 20 December 2026): only the other reasons and when it clears
+  are under "More about this level". Everything else the current answer says stays in view: the lead ("Live sewage
+  spill status not known"), "modelled, not from live readings", the whole action at every level (including the plain
+  one at low risk and on a day with no data), that official advice is separate, the notes (other risks, Wales,
+  trials), the river-high hazard and "Today's official advice was not checked". The first version folded all of
+  these, which hid material words.
+- **Kept after the same review**: "The place" (rating, the EA algae check, flood alerts, the Thames stream line
+  including "unavailable") is the first row under Around here, as a folded row like the current page's. The lake
+  satellite lines (DIPCAST_LAKE_SAT, DIPCAST_LAKE_SATVIEW) are under the conditions. River cloudiness is marked a
+  reading only when the sensor has a current word.
+- **Preview label**: while it is off by default the page opens with "Preview. A new layout for this page, not the
+  default yet." and a link back that keeps the day and section. `PN_DEFAULT` in `app.js` is the switch.
+- **Actions** (**new**): Share (a sheet: picture, text, link, calendar), Log a swim (jumps to Your swims), Plan. The
+  row is the same at every level. Alerts stay where the current page has them, under the answer, and appear only when
+  the level is moderate or higher (Ethan, 20 December 2026). This differs from the proposal, which put Alerts in the
+  row.
+- **Groups** (**new**, headings decided by Ethan 20 December 2026): the folded rows are in four groups with short
+  visible headings and no other text: Why this level, History, Around here, Swimmers. Each row's own title under a
+  heading is one step smaller (18 px), so the group reads as the heading. "History" rather than "The record here",
+  because a row of that name sits under it.
+- **Wide screens** (**already decided** split): from 1,100 px the photo, advice, name, answer and actions on the
+  left (440 px); conditions, chart, rain and the folded rows on the right.
+
+Screenshots in `place-preview/`, each at 375 px and 1,440 px, current and next: Ilkley (high risk, official advice
+not checked today) and Waterhead from the live data of 20 December 01:26; River Avon, Barton Farm Country Park,
+Bradford on Avon (the longest name, very high risk) from the same data; and two states from an edited copy of
+19 December's data (official notice at Waterhead, two days removed at Rydal), named `-edited`. `ilkley-*-next-groups`
+shows the group headings.
