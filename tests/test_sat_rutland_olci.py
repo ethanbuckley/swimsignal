@@ -47,3 +47,7 @@ def test_spearman_ranks():
 def test_hosts_are_limited():
     import rangefile
     assert rangefile.ALLOWED == ("https://sentinel3euwest.blob.core.windows.net/", "https://planetarycomputer.microsoft.com/")
+
+
+def test_scalar_reads_one_element_attributes():
+    assert olci.scalar(np.array([1e-6])) == 1e-6 and olci.scalar(None, 1.0) == 1.0 and olci.scalar(2) == 2.0

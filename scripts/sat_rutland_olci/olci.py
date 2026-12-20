@@ -80,6 +80,11 @@ def spearman(a, b) -> float:
 
 # ---- inputs --------------------------------------------------------------------------------------------------------
 
+def scalar(x, default: float = 0.0) -> float:
+    """A netCDF attribute as a float: files store scale and offset as one-element arrays."""
+    return default if x is None else float(np.asarray(x).ravel()[0])
+
+
 def outline():
     import geopandas as gpd
     g = gpd.read_parquet(REPO / "data" / "processed" / "lakes.parquet")
@@ -154,8 +159,8 @@ def cmd_flags(out: Path) -> None:
         try:
             g = open_h5(it["assets"]["tie-geo-coordinates"], tok, b)
             lat_ds, lon_ds = g["latitude"], g["longitude"]
-            lat = lat_ds[:] * float(lat_ds.attrs.get("scale_factor", 1)) + float(lat_ds.attrs.get("add_offset", 0))
-            lon = lon_ds[:] * float(lon_ds.attrs.get("scale_factor", 1)) + float(lon_ds.attrs.get("add_offset", 0))
+            lat = lat_ds[:] * scalar(lat_ds.attrs.get("scale_factor"), 1) + scalar(lat_ds.attrs.get("add_offset"))
+            lon = lon_ds[:] * scalar(lon_ds.attrs.get("scale_factor"), 1) + scalar(lon_ds.attrs.get("add_offset"))
             w = window(lat, lon, p4326)
             if w is None:
                 rec["status"] = "outline not in grid"
@@ -226,8 +231,8 @@ def cmd_refl(out: Path) -> None:
                 raw = ds[r0:r1, c0:c1].astype(float)
                 fill = ds.attrs.get("_FillValue")
                 if fill is not None:
-                    raw[raw == float(np.asarray(fill).ravel()[0])] = np.nan
-                vals[band] = raw * float(ds.attrs.get("scale_factor", 1)) + float(ds.attrs.get("add_offset", 0))
+                    raw[raw == scalar(fill)] = np.nan
+                vals[band] = raw * scalar(ds.attrs.get("scale_factor"), 1) + scalar(ds.attrs.get("add_offset"))
             nd = (vals["Oa11"] - vals["Oa08"]) / (vals["Oa11"] + vals["Oa08"])
             sel = nd[m & np.isfinite(nd)]
             with res_f.open("a") as fh:
