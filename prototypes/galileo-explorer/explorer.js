@@ -194,8 +194,6 @@ function renderMap() {
   }
   // ---- rivers
   const F = X.flow;
-  let maxQ = 1;
-  if (layer === "flow") for (const l of F.links) { const v = EM.linkFlow(l, hour, ax, F).v; if (v != null) maxQ = Math.max(maxQ, v); }
   G.links.forEach((p, i) => {
     const l = S.links[i], fl = F.links[i];
     let stroke = "#9fb4c0", width = riverWidth(l), dash = "", op = 1;
@@ -287,7 +285,8 @@ function renderMap() {
       const r = EM.riskAt(X.risk[p.id], hour, ax, startMs);
       pm.m.setAttribute("fill", r.level ? RISK_COL[r.level] : "#fff");
       pm.m.setAttribute("stroke", "#0f1c23");
-      pm.lab.textContent = r.level ? r.level : "no forecast";
+      const shortName = p.name.replace(/^Wharfe at (?:Cromwheel,\s*)?/i, "");
+      pm.lab.textContent = r.level ? `${shortName}: ${r.level}` : `${shortName}: no forecast`;
       pm.lab.setAttribute("fill", "#0f1c23");
     } else {
       pm.m.setAttribute("fill", "#fff"); pm.m.setAttribute("stroke", "var(--pub)"); pm.lab.textContent = "";
@@ -345,16 +344,17 @@ function chartFrame(svg, yLo, yHi, unit, topPad = 18) {
   el("text", { x: 2, y: T - 6, "font-size": 11, fill: "#56666f" }, svg).textContent = unit;
   for (let i = 0; i < ax.N_H; i++) {
     const d = new Date(startMs + i * 3600e3);
-    if (d.getUTCHours() === 0) {
+    const lHour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hour12: false }).format(d));
+    if (lHour === 0) {
       el("line", { x1: x(i), x2: x(i), y1: T, y2: H - B, stroke: "#eef2f3" }, svg);
-      el("text", { x: x(i) + 3, y: H - 8, "font-size": 11, fill: "#56666f" }, svg).textContent = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", timeZone: "UTC" });
+      el("text", { x: x(i) + 3, y: H - 8, "font-size": 11, fill: "#56666f" }, svg).textContent = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", timeZone: "Europe/London" });
     }
   }
   const now = () => {
     el("line", { x1: x(ax.NOW_I), x2: x(ax.NOW_I), y1: 4, y2: H - B, stroke: "#0f1c23", "stroke-width": 1.5 }, svg);
     el("text", { x: x(ax.NOW_I) - 4, y: 12, "text-anchor": "end", "font-size": 11, "font-weight": 700 }, svg).textContent = "records";
     el("text", { x: x(ax.NOW_I) + 4, y: 12, "font-size": 11, "font-weight": 700, fill: "var(--model)" }, svg).textContent = "forecast";
-    el("line", { x1: x(hour), x2: x(hour), y1: 4, y2: H - B, stroke: "#e2622b", "stroke-width": 2 }, svg);
+    el("line", { x1: x(hour), x2: x(hour), y1: T, y2: H - B, stroke: "#e2622b", "stroke-width": 2 }, svg);
   };
   const line = (vals, i0, attrs) => {
     const p = vals.map((v, j) => (v == null ? null : `${x(i0 + j)},${y(v)}`));
@@ -366,10 +366,12 @@ function chartFrame(svg, yLo, yHi, unit, topPad = 18) {
     for (const s of segs) el("polyline", { points: s.join(" "), fill: "none", ...attrs }, svg);
   };
   const bandPoly = (lo, hi, i0, fill) => {
-    let s = "";
-    for (let j = 0; j < hi.length; j++) s += `${x(i0 + j)},${y(hi[j])} `;
-    for (let j = lo.length - 1; j >= 0; j--) s += `${x(i0 + j)},${y(lo[j])} `;
-    el("polygon", { points: s, fill }, svg);
+    const top = [], bot = [];
+    for (let j = 0; j < hi.length; j++) if (lo[j] != null && hi[j] != null) {
+      top.push(`${x(i0 + j)},${y(hi[j])}`);
+      bot.push(`${x(i0 + j)},${y(lo[j])}`);
+    }
+    if (top.length >= 2) el("polygon", { points: [...top, ...bot.reverse()].join(" "), fill }, svg);
   };
   return { x, y, line, bandPoly, now, W, H, L, R, T, B };
 }
@@ -427,12 +429,18 @@ function renderInspector() {
       const vals = [...m.obs, ...m.p10, ...m.p90, ...m.model_past, g.typical_low, g.typical_high, ...(showAfter ? after : [])].filter(v => v != null);
       const c = chartFrame(svg, Math.min(...vals), Math.max(...vals), "level, m");
       el("rect", { x: c.L, y: c.y(g.typical_high), width: c.W - c.L - c.R, height: Math.max(0, c.y(g.typical_low) - c.y(g.typical_high)), fill: "#eef4f6" }, svg);
-      c.bandPoly([m.obs[ax.NOW_I], ...m.p10], [m.obs[ax.NOW_I], ...m.p90], ax.NOW_I, "var(--model-band)");
+      const nowV = m.obs[ax.NOW_I];
+      if (nowV != null) {
+        c.bandPoly([nowV, ...m.p10], [nowV, ...m.p90], ax.NOW_I, "var(--model-band)");
+        c.line([nowV, ...m.p50], ax.NOW_I, STY.fc);
+      } else {
+        c.bandPoly(m.p10, m.p90, ax.NOW_I + 1, "var(--model-band)");
+        c.line(m.p50, ax.NOW_I + 1, STY.fc);
+      }
       c.line(m.model_past, 0, STY.past);
-      c.line([m.obs[ax.NOW_I], ...m.p50], ax.NOW_I, STY.fc);
       c.line(m.obs, 0, STY.meas);
       if (showAfter) {
-        c.line(new Array(ax.AHEAD).fill(m.obs[ax.NOW_I]), ax.NOW_I + 1, STY.pers);
+        if (nowV != null) c.line(new Array(ax.AHEAD).fill(nowV), ax.NOW_I + 1, STY.pers);
         c.line(after, ax.NOW_I + 1, STY.after);
       }
       c.now();
@@ -441,7 +449,8 @@ function renderInspector() {
         : lv.kind === "forecast" ? `<strong>${fmtH(t)}:</strong> forecast ${lv.v.toFixed(2)} m (10 to 90%: ${lv.lo.toFixed(2)} to ${lv.hi.toFixed(2)} m)${showAfter && lv.after != null ? `; recorded afterwards ${lv.after.toFixed(2)} m` : ""}.` : `<strong>${fmtH(t)}:</strong> no reading.`;
       if (showAfter) {
         const ck = EM.afterCheck(m.obs[ax.NOW_I], m.p50, m.p10, m.p90, after);
-        note = `<p><strong>Checked on ${ck.n} hours recorded after now</strong> (hindsight; the forecast did not see them): typical error ${(ck.rmse * 100).toFixed(0)} cm for the twin's forecast, ${(ck.rmse_persistence * 100).toFixed(0)} cm for "stays as it is" (grey dashes). ${Math.round(ck.inside * 100)}% of those hours fell inside the 10 to 90% band. ${ck.n} hours is one storm's rise at most: an illustration, not a test (the frozen backtest is docs/RIVER-TWIN-PHASE2-RESULTS-2026-12.md).</p>`;
+        note = ck.n ? `<p><strong>Checked on ${ck.n} hours recorded after now</strong> (hindsight; the forecast did not see them): typical error ${(ck.rmse * 100).toFixed(0)} cm for the twin's forecast, ${(ck.rmse_persistence * 100).toFixed(0)} cm for "stays as it is" (grey dashes). ${Math.round(ck.inside * 100)}% of those hours fell inside the 10 to 90% band. ${ck.n} hours is one storm's rise at most: an illustration, not a test (the frozen backtest is docs/RIVER-TWIN-PHASE2-RESULTS-2026-12.md).</p>`
+          : "<p>No hours recorded after now are available yet for this gauge.</p>";
       } else note = "<p>Black: measured. Grey dots: the same model run over the past from rain alone. Blue dashes and band: the twin's forecast (model HY0 of 15 Dec; HY1 is logged prospectively in production and not shown here).</p>";
     }
   } else if (sel.type === "station") {
@@ -453,8 +462,13 @@ function renderInspector() {
     const vals = [...st.obs, ...st.p10, ...st.p90, ...(showAfter ? st.after : [])].filter(v => v != null);
     const c = chartFrame(svg, 0, Math.max(...vals), "flow, m³/s");
     const nowV = st.obs[ax.NOW_I];
-    c.bandPoly([nowV, ...st.p10], [nowV, ...st.p90], ax.NOW_I, "var(--model-band)");
-    c.line([nowV, ...st.p50], ax.NOW_I, STY.fc);
+    if (nowV != null) {
+      c.bandPoly([nowV, ...st.p10], [nowV, ...st.p90], ax.NOW_I, "var(--model-band)");
+      c.line([nowV, ...st.p50], ax.NOW_I, STY.fc);
+    } else {
+      c.bandPoly(st.p10, st.p90, ax.NOW_I + 1, "var(--model-band)");
+      c.line(st.p50, ax.NOW_I + 1, STY.fc);
+    }
     c.line(st.obs, 0, st.kind === "rated" ? STY.rated : STY.meas);
     if (showAfter) c.line(st.after, ax.NOW_I + 1, STY.after);
     c.now();
@@ -482,8 +496,13 @@ function renderInspector() {
       const vals = [...past, ...p90, ...(showAlt ? [...alt, ...altF] : [])].filter(v => v != null);
       const c = chartFrame(svg, 0, Math.max(...vals), "flow, m³/s");
       const nowV = past[ax.NOW_I];
-      c.bandPoly([nowV, ...p10], [nowV, ...p90], ax.NOW_I, "rgba(61,91,217,.10)");
-      c.line([nowV, ...p50], ax.NOW_I, STY.fc);
+      if (nowV != null) {
+        c.bandPoly([nowV, ...p10], [nowV, ...p90], ax.NOW_I, "rgba(61,91,217,.10)");
+        c.line([nowV, ...p50], ax.NOW_I, STY.fc);
+      } else {
+        c.bandPoly(p10, p90, ax.NOW_I + 1, "rgba(61,91,217,.10)");
+        c.line(p50, ax.NOW_I + 1, STY.fc);
+      }
       c.line(past, 0, STY.est);
       if (showAlt) { c.line(alt, 0, STY.alt); c.line(altF, ax.NOW_I + 1, STY.alt); }
       c.now();
@@ -537,6 +556,7 @@ function spatialCheckHtml() {
   const F = X.flow, M = X.spatial.meta;
   const table = id => {
     const st = F.stations[id], rows = stationCheck(id), s = checkSummary(rows);
+    if (!rows.length) return `<p><strong>${st.label}</strong>: no completed water days to compare.</p>`;
     return `<p><strong>${st.label}</strong> (${st.kind === "rated" ? "rated from level; no live flow, so the model cannot see this flow" : "measured; a live input to the model, 1 km from this reach"}). Above 15 m³/s (${s.nHi} days): spatial model ${s.hiRange}. Other days: ${s.loRange}. Inside the 80% range: ${s.inside} of ${s.n} days.</p>
     <table class="sk"><thead><tr><th style="text-align:left">Water day</th><th>Gauge</th><th>Spatial model</th><th>80% range</th><th>Area ratio from ${rows[0].from}</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td style="text-align:left">${dayWord(r.date)}</td><td>${r.gauge.toFixed(1)}</td><td>${r.sp.toFixed(1)} (${pct(r.sp / r.gauge - 1)})</td><td>${r.lo.toFixed(1)} to ${r.hi.toFixed(1)}</td><td>${r.ar.toFixed(1)} (${pct(r.ar / r.gauge - 1)})</td></tr>`).join("")}
@@ -551,7 +571,8 @@ function spatialInspector(svg, li, l, fl, t) {
   const stId = Object.keys(F.stations).find(k => F.stations[k].link === li), st = stId && F.stations[stId];
   const donor = stId ? (stId === "F1903" ? "F2002" : "F1903") : fl.donor;
   $("ititle").textContent = `${l.name || "Unnamed stream"}: daily flow, two estimates`;
-  $("imeta").textContent = `Water days from 9 am, 1 to ${D} December. Estimated catchment ${fl.area >= 10 ? fl.area.toFixed(0) : fl.area.toFixed(1)} km².${st ? ` ${st.label} ${st.kind === "rated" ? "rated" : "measured"} flow on this reach.` : ""}`;
+  const span = D ? `${dayWord(SP.dates[0])} to ${dayWord(SP.dates[D - 1])}` : "no completed days";
+  $("imeta").textContent = `Water days from 9 am (${span}). Estimated catchment ${fl.area >= 10 ? fl.area.toFixed(0) : fl.area.toFixed(1)} km².${st ? ` ${st.label} ${st.kind === "rated" ? "rated" : "measured"} flow on this reach.` : ""}`;
   const q = EM.spatialAt(SP, fl, li, t, nowMs);
   if (q.why === "regulated" || q.why === "small") {
     svg.innerHTML = "";
@@ -663,6 +684,7 @@ let TOUR = [];   // steps come from the manifest; a live manifest has none
 let tourK = -1, auto = false, autoTimer = null;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPEED = Math.max(0.25, Math.min(4, Number(Q.get("speed")) || 1));   // ?speed=2 halves every wait (for recordings)
+function stopPlay() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "Play"; } }
 function stopAuto() { auto = false; clearTimeout(autoTimer); autoTimer = null; $("tourauto").setAttribute("aria-pressed", "false"); $("tourauto").textContent = "Autoplay"; }
 function setHour(h) { hour = h; $("slider").value = hour; render(); }
 // Move the clock from the current hour to `to`, one hour per frame (about 6 days a minute), then call `done`.
@@ -676,6 +698,7 @@ function animateTo(to, done) {
   autoTimer = setTimeout(step, 70 / SPEED);
 }
 function goStep(k, animate = false) {
+  stopPlay();
   clearTimeout(autoTimer);
   tourK = k;
   const st = TOUR[k];
@@ -707,19 +730,37 @@ let syncButtonsG = () => {}, syncEstG = () => {};
 
 // ---------------------------------------------------------------- wiring
 function render() { syncEstG(); renderMap(); renderInspector(); legend(); }
+async function fetchJson(u) {
+  const r = await fetch(u);
+  if (!r.ok) throw new Error(`Failed to load ${u} (${r.status})`);
+  return r.json();
+}
 async function main() {
-  MAN = await fetch(MANIFEST).then(r => r.json());
-  TWIN = MAN.twin; XDATA = MAN.layers; SAT = MAN.satellite; TOUR = MAN.tour || [];
-  [S, X, SATM] = await Promise.all([TWIN, XDATA, SAT + ".json"].map(u => fetch(u).then(r => r.json())));
+  try {
+    MAN = await fetchJson(MANIFEST);
+    TWIN = MAN.twin; XDATA = MAN.layers; SAT = MAN.satellite; TOUR = MAN.tour || [];
+    [S, X, SATM] = await Promise.all([TWIN, XDATA, SAT + ".json"].map(fetchJson));
+  } catch (err) {
+    $("ititle").textContent = "Could not load data";
+    $("readout").textContent = String(err && err.message ? err.message : err);
+    return;
+  }
   if (!TOUR.length) $("tourbtn").hidden = true;
   ax = EM.timeAxis(S.time.hours_back, S.time.hours_ahead);
   startMs = Date.parse(S.time.start); nowMs = Date.parse(S.time.now); hour = ax.NOW_I;
   S.modelBy = Object.fromEntries(S.model.map(m => [m.id, m]));
   S.gaugeBy = Object.fromEntries(S.gauges.map(g => [g.id, g]));
   if (Q.get("layer") && LAYERS.some(l => l[0] === Q.get("layer"))) layer = Q.get("layer");
-  if (Q.get("h") != null) hour = Math.max(0, Math.min(ax.N_H - 1, ax.NOW_I + Number(Q.get("h"))));
+  const qh = Number(Q.get("h"));
+  if (Q.get("h") != null && Number.isFinite(qh)) hour = Math.max(0, Math.min(ax.N_H - 1, ax.NOW_I + qh));
   const qs = Q.get("sel");
-  if (qs) { const [type, id] = qs.split(":"); sel = { type, id: type === "link" ? Number(id) : id }; }
+  if (qs) {
+    const [type, id] = qs.split(":");
+    const ok = (type === "gauge" && S.gaugeBy[id]) || (type === "station" && X.flow.stations[id])
+      || (type === "place" && S.places.some(p => p.id === id))
+      || (type === "link" && Number.isInteger(Number(id)) && Number(id) >= 0 && Number(id) < S.links.length);
+    if (ok) sel = { type, id: type === "link" ? Number(id) : id };
+  }
   const bar = $("layerbtns");
   for (const [k, label] of LAYERS) {
     const b = document.createElement("button");
@@ -760,7 +801,8 @@ async function main() {
   slider.addEventListener("input", () => { stopAuto(); hour = Number(slider.value); render(); });
   for (const [id, key] of [["o-ov", "ov"], ["o-places", "places"], ["o-gauges", "gauges"], ["o-rain", "rain"]]) $(id).addEventListener("change", e => { over[key] = e.target.checked; render(); });
   $("play").addEventListener("click", () => {
-    if (timer) { clearInterval(timer); timer = null; $("play").textContent = "Play"; return; }
+    stopAuto();
+    if (timer) { stopPlay(); return; }
     if (hour >= ax.N_H - 1) hour = 0;
     $("play").textContent = "Pause";
     timer = setInterval(() => {

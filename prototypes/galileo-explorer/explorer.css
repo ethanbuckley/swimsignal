@@ -106,12 +106,10 @@ table.sk td.mid { text-align: right; }
 .tour-x { padding: 3px 10px; font-size: 13px; }
 .tourbtn:focus-visible, .tour button:focus-visible { outline: 3px solid #f3c46b; outline-offset: 2px; }
 
-/* tour card sits over the map's lower left on wide screens */
-.mapcard .tour { position: absolute; left: 12px; bottom: 54px; width: min(470px, 52%); z-index: 3; background: rgba(255,255,255,.97);
-  border-radius: 12px; padding: 12px 14px; box-shadow: 0 6px 24px rgba(15,28,35,.18), 0 0 0 1px rgba(15,28,35,.08); }
+/* tour card docks cleanly above the map so it never covers gauges or clips buttons */
+.mapcard .tour { border-radius: 0; border-left: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; background: #fff; }
 .mapcard .tour h2 { font-size: 18px; }
 .mapcard .tour p { font-size: 14.5px; line-height: 1.42; }
-@media (max-width: 980px) { .mapcard .tour { position: static; width: auto; box-shadow: none; border-radius: 0; border-left: 0; border-bottom: 1px solid var(--line); } }
 
 /* flow estimate switch (area ratio or Galileo spatial model) */
 .est-row { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
