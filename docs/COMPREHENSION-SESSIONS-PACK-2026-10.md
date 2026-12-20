@@ -18,6 +18,19 @@ recorded in the plan (section 12) and the run sheet (section 8), with the origin
 Every statement below is marked. **[read]** means I opened the file, page or log named on 26 October 2026.
 **[inferred]** means it comes from notes or reasoning, not from a source I opened, and needs checking.
 
+## Status, 20 December 2026
+
+Added on 20 December 2026; the sections below are unchanged. Still no session run and no one recruited.
+- The five tasks were dry-run on the live site the day the new look became the default. Tasks 1 to 3 work.
+  Task 4 (save a spot, find it again) failed: every tap on a place page opened the "From swimmers" sheet.
+  Fixed in [#1077](https://github.com/ethanbuckley/swimsignal/pull/1077); task 4 and task 5 to be re-run once it
+  is live. [read: the live page, in the app's browser, at 375 px and 1,280 px]
+- A recruitment post for Lake District groups and a message for a group admin are drafted in the private folder,
+  for Ethan to approve word for word with each destination (section 2, item 4). Nothing is posted.
+- Still Ethan's before the first contact: the thank-you (item 1), the recruitment approval (item 4) and the
+  privacy check (item 6).
+- Read-out date unchanged: 31 January 2027 (winter plan: 6 of 10 sessions, 3 who say it changed what they did).
+
 ## 1. Where things stand
 
 - No session has been run. [read: `swimsignal-private/research/2026-10-comprehension/` holds the README, the
