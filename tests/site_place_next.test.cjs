@@ -5,7 +5,7 @@ const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'src/dipcast/site
 const APP = fs.readFileSync(path.join(DIR, 'app.js'), 'utf8'), INDEX = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
 const fn = name => APP.match(new RegExp(`function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n\\}`))[0];
 
-test('the default since PR #1068: ?place=current turns it off in this browser, ?place=next back on, and the prerender draws it', () => {
+test('the default since PR #1069: ?place=current turns it off in this browser, ?place=next back on, and the prerender draws it', () => {
   assert.match(APP, /const PN_DEFAULT = true;/);
   assert.match(APP, /const PN = \(\(\) => \{ const c = document\.documentElement\.classList; return c \? NEXT && c\.contains\('pn'\) : NEXT && PN_DEFAULT; \}\)\(\);/);
   assert.match(INDEX, /if \(p === 'current'\) localStorage\.setItem\('dipcast\.place', 'current'\); else if \(p === 'next'\) localStorage\.removeItem\('dipcast\.place'\);/);

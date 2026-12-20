@@ -9150,7 +9150,7 @@ this level, History, Around here, Swimmers) and no other text. After an independ
 when it clears are folded; the lead, "modelled", the whole action, "official advice is separate" and the notes stay in
 view; "The place" and the lake satellite lines are back. While off, the page says "Preview" at its top.
 
-**Default on (PR #1068, 20 December 2026).** The place page above is the default for every listed place, including the
+**Default on (PR #1069, 20 December 2026).** The place page above is the default for every listed place, including the
 build's prerendered copy; the Preview line goes. `?place=current` keeps the current layout in one browser. The five
 day cells change the day in place, as the day tabs did (`pnCells`, `data-day`). Rollout, checks and rollback:
 docs/redesign-next-2026-12/PLACE-DEFAULT-ON.md.

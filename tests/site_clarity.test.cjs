@@ -112,7 +112,7 @@ function preview(spot) {
 
 test('redesign: a River cloudiness row in today\'s Conditions after the river level; nothing else changes', () => {
   const plain = preview(tame()), page = preview(tame({clarity: lea()}));
-  // The place's page draws each condition as a tile marked as a reading or a forecast (PR #1068): a sensor's current
+  // The place's page draws each condition as a tile marked as a reading or a forecast (PR #1069): a sensor's current
   // word is a reading; no current word is not.
   const row = '<div class="pn-tile pn-read"><dt>River cloudiness<span class="pn-tag">Reading</span></dt><dd>Cloudier than usual<span>EA sensor 7.5 km upstream, 08:15. Not a bacteria test.</span></dd></div>';
   assert.ok(page.includes(row), page.slice(page.indexOf('<dl class="pn-grid">'), page.indexOf('</dl>', page.indexOf('<dl class="pn-grid">'))));

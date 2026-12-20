@@ -421,7 +421,7 @@ test('the build draws each page with the page\'s own script, as at the moment th
   assert.match(page, /<h2 class="level lv-moderate" id="answer-h"><span class="lv-word">Moderate risk<\/span> <span class="lv-of">from sewage spills<\/span><\/h2>/);   // today, as issued
   assert.match(page, /guides\/photos\/geograph-1\.jpg/);
   assert.match(page, /One monitored storm overflow within 60 km upstream/); assert.doesNotMatch(page, /Reading the overflows upstream|Reading what is known/);
-  assert.match(page, /Issued 13:21(?: ·|<\/p>)/);   // the place's own page since PR #1068 says it after the date assert.doesNotMatch(page, / ago\b/, 'an age would be wrong by the time the page is read');
+  assert.match(page, /Issued 13:21(?: ·|<\/p>)/);   // the place's own page since PR #1069 says it after the date assert.doesNotMatch(page, / ago\b/, 'an age would be wrong by the time the page is read');
   assert.equal(ageless('Issued 13:21, 0 min ago · A forecast'), 'Issued 13:21 · A forecast'); assert.equal(ageless('Issued Tue 13:21, 3 days ago.'), 'Issued Tue 13:21.');
   // Its links are the places' own addresses and the opening's, each a page the build writes.
   assert.match(page, /href="preview\/spot\/a\/\?day=2026-11-28" data-day="2026-11-28"/); assert.match(page, /<a class="brand" href="preview\/">/);
