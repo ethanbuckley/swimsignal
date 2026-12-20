@@ -127,3 +127,9 @@ def test_results_file_matches_the_record():
     a2 = d["amendment_a2_exploratory"]
     assert a2["label"].startswith("amendment A2: post-hoc") and a2["l_minus_b"]["lo"] < 0 < a2["l_minus_b"]["hi"]
     assert not any(k in json.dumps(d) for k in ("temp\": [", "AN-", "wb_id"))               # no row-level values
+
+
+def test_a3_windows_end_two_and_three_days_before():
+    import amend_a3
+    assert amend_a3.WINDOWS == {"D2": [(2, 4), (2, 8), (2, 15)], "D3": [(3, 5), (3, 9), (3, 16)]}
+    assert all(lo >= 2 for lo, _ in amend_a3.WINDOWS["D2"]) and all(hi - lo in (2, 6, 13) for lo, hi in amend_a3.WINDOWS["D3"])
