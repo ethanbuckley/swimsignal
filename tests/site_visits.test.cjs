@@ -108,6 +108,7 @@ test('the wildlife tick is offered only once the deployed Worker lists it', () =
   assert.ok(!v.visitFormHtml({}).includes('value="wildlife"'));
   const form = v.visitFormHtml({ visit_kinds: Object.keys(v.VISIT_KINDS) });
   assert.ok(form.includes('value="wildlife"') && /Leave out nests, dens, holts, setts and roosts/.test(form) && form.includes('https://irecord.org.uk/'));
+  assert.ok(form.includes('id="vn-q"') && form.includes('id="vn-opt"'), 'the text box\'s question can say words are needed for wildlife');
 });
 
 test('a wildlife note must say what was seen, sits after warnings, and says it is unchecked', () => {
