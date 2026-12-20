@@ -311,3 +311,53 @@ def test_page_titles_carry_what_a_swimmer_searches_for():
     assert rp.page_title("River Wharfe") == "River Wharfe: sewage spill risk for swimming"
     long = rp.page_title("River Great Ouse (King's Lynn and the Long Name)")
     assert long == "River Great Ouse (King's Lynn and the Long Name): sewage spills"
+
+
+def _net(links) -> RiverNetwork:
+    gdf = gpd.GeoDataFrame(
+        [{"id": i, "flow_direction": "in direction", "form": f, "fictitious": False, "watercourse_name": n,
+          "watercourse_name_alternative": None, "start_node": s, "end_node": e, "geometry": LineString(xy)}
+         for i, n, f, s, e, xy in links], crs=27700)
+    return RiverNetwork(*RiverNetwork.oriented(gdf), repairs={})
+
+
+@pytest.mark.parametrize("extra,shore,kind", [
+    ([], (), "unknown"),                                                                   # an inland dead end (the Medlock)
+    ([], ((X + 1_800, 480_000),), "sea"),          # a beach's sampling point 1.8 km away, no tidal link (the Sid)
+    ([], ((X + 2_200, 480_000),), "unknown"),      # 2.2 km: too far
+    ([("S1", "River Inland", "tidalRiver", "i2", "i3", [(X, 480_000), (X, 478_000)])], (), "sea"),   # its last link is tidal
+    ([("E1", "Estuary", "tidalRiver", "q0", "q1", [(X + 1_500, 482_000), (X + 1_500, 478_000)])], (), "sea"),   # tidal 1.5 km away
+    ([("E1", "Estuary", "tidalRiver", "q0", "q1", [(X + 2_500, 482_000), (X + 2_500, 478_000)])], (), "unknown"),   # 2.5 km
+])
+def test_a_river_ends_at_the_sea_only_by_the_networks_coast_rule(extra, shore, kind, monkeypatch):
+    """A river whose last node has no link out reaches the sea only where a tidal link flows in or is within 2 km
+    (network/fixes.sea_ends), or a coastal bathing water's sampling point is within 2 km; otherwise the map data simply
+    stops, and the page says so."""
+    monkeypatch.setattr(rp, "shore_points", lambda: shore)
+    base = [("I1", "River Inland", "inlandRiver", "i0", "i1", [(X, 500_000), (X, 490_000)]),
+            ("I2", "River Inland", "inlandRiver", "i1", "i2", [(X, 490_000), (X, 480_000)])]
+    net = _net(base + extra)
+    end = "i3" if any(x[0] == "S1" for x in extra) else "i2"
+    assert (end in rp.at_sea(net, {end})) == (kind == "sea")
+    assert (end in rp.at_sea(net, {end}, shore)) == (kind == "sea")
+    eidx = rp.edge_index(net)
+    names = {lid: n for lid, n, *_ in base + extra}
+    comp = {lid for lid, n, *_ in base + extra if n == "River Inland"}
+    st = rp.main_stem(net, eidx, names, comp, "River Inland")
+    assert st.end_kind == kind
+    said = rp.end_said(st)
+    assert (said == "Reaches the sea") == (kind == "sea")
+    if kind == "unknown":
+        assert said == "Where it flows next is not in the map data"
+        page = rp.page(st, [], [], [], [], NOW, set())
+        assert "Reaches the sea" not in page and " to the sea" not in page
+
+
+def test_the_shore_points_are_the_coastal_bathing_waters_only():
+    rp.shore_points.cache_clear()
+    pts = rp.shore_points()
+    inland = json.loads(rp.INLAND_BATHING.read_text())
+    every = json.loads(rp.BATHING_POINTS.read_text())["england"]
+    assert len(pts) == len(every) - len({w["id"] for w in inland} & set(every)) and len(pts) > 300
+    # All in England's grid: eastings 80 to 660 km, northings 0 to 660 km.
+    assert all(80_000 < x < 660_000 and 0 < y < 660_000 for x, y in pts)
