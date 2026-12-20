@@ -301,7 +301,8 @@ def places_file(args) -> None:
                     sid = p.index[i]
                     rows.append({"site_id": sid, "name": names.loc[sid, "site_name"] if sid in names.index else None,
                                  "observed": float(p["o"].iat[i]), "base_mean": float(p["b"].iat[i] / 2),
-                                 "expected": round(float(e[j]), 2), "low80": float(lo[j]), "high80": float(hi[j])})
+                                 "expected": round(float(e[j]), 2),
+                                 **({"low80": float(lo[j]), "high80": float(hi[j])} if ranged else {})})
             excluded = []
             for sid in pl["upstream"]:
                 if sid in p.index:
@@ -344,7 +345,7 @@ def places_file(args) -> None:
                         "generated_at": json.loads(LEDGER.read_text())["generated_at"],
                         "attribution": "Contains OS data (c) Crown copyright and database right 2026 (OS Open Rivers, OGL v3.0)"}],
            "places": out_places}
-    Path(args.out).write_text(json.dumps(doc, indent=1, default=float) + "\n")
+    Path(args.out).write_text(json.dumps(doc, separators=(",", ":"), default=float) + "\n")
     print("places", len(out_places), "model", model, "ranges", ranged)
 
 

@@ -178,3 +178,19 @@ def test_a1_bands_fit_their_own_k_and_cover():
     assert 0.78 < ((o[big] >= lo[big]) & (o[big] <= hi[big])).mean() < 0.88
     plo, phi = core.place_sum_bands(np.array([5.0, 50.0]), kb, n=4000)
     assert plo < 55 < phi
+
+
+def test_committed_place_file_follows_the_read():
+    doc = json.loads((Path(__file__).resolve().parents[1] / "data" / "research" / "spill_change.v1.json").read_text())
+    held = json.loads((Path(__file__).resolve().parents[1] / "docs" / "SPILL-CHANGE-2026-12-heldout.json").read_text())
+    assert doc["conditions"] == held["conditions"]
+    # condition 1 failed as stated, so the company-wide model is used; 3 failed, so no ranges or words anywhere
+    assert doc["model"] == "R1" and doc["ranges_shown"] is None
+    for p in doc["places"]:
+        for t, y in p["years"].items():
+            assert "low80" not in y and "word" not in y
+            assert all("low80" not in o for o in y["overflows"])
+            if "expected" in y:
+                assert y["scored"] >= core.MIN_PLACE
+                assert y["observed"] == sum(o["observed"] for o in y["overflows"])
+            assert y["scored"] + len(y["excluded"]) == p["overflows_upstream"]

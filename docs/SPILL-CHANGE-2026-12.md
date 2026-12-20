@@ -162,4 +162,68 @@ The script reads two committed files and writes only where it is told. It import
 
 ## Result
 
-Not yet read.
+Read once, 20 December 2026 at 13:17 UTC, from frozen file `ab882702…` (commit `a66db52`, pushed before the read).
+Output as produced: `docs/SPILL-CHANGE-2026-12-heldout.json`. 10,847 overflows scored in 2025, in 81 clusters of
+50 km squares. Cleaning dropped 4,872 rows with no id and 110 ambiguous overflow-years across all years.
+
+| Condition | 2025 (held out) | Bar | Verdict |
+|---|---|---|---|
+| 1. C against R1 | deviance −3.0% (95%: −4.9% to −1.5%) | −5% or better, upper end below 0 | **Fails as stated**: better, under the margin |
+| 2. C against R0 | −47.5% (−52.9% to −42.3%) | upper end below 0 | Passes |
+| 3. 80% intervals, one k | hold 91.3% | 75% to 85% | Fails (too wide) |
+| 3a. A1, k by band | hold 85.6%; each company 78.2% to 92.9% | 75% to 85%, each 70%+ | Fails, by 0.6 points |
+| 4. Place ranges, one k | 90.1% of 71 places | 65% to 90% | Fails, by 0.1 points |
+| 4a. Place ranges, A1 | 73.2% of 71 places | 65% to 90% | Passes |
+
+Beside the bars: R1 against R0 −45.9% (−51.4% to −40.5%). Mean deviance R0 13.36, R1 7.23, C 7.01. Mean absolute error
+of log(1 + count) 0.673, 0.486, 0.474. Spill hours, same order: 0.942, 0.704, 0.691. Share outside the 95% interval
+(C): 3.65%, under the 5% expected if nothing changed, because the intervals are too wide. By company, C's deviance is
+lower than R1's at 6 of 10 companies and higher at 4 (Dŵr Cymru's English overflows 5.65 against 5.39, Southern 4.55
+against 4.48, Thames 6.85 against 6.68, Yorkshire 8.18 against 8.15).
+
+**What this establishes.** Allowing for the year matters a great deal: either adjustment roughly halves the error of
+"same as the last two years" on a year nothing was fitted to. The nearby-overflow form is consistently a little better
+than the company-wide one (development 2024 and held-out 2025 intervals exclude zero; 2023 does not), but by about 3%,
+under the 5% set in advance as worth its extra complexity. Neither interval form is calibrated as stated: one k is too
+wide; A1 is close (85.6% against a top of 85%) and its place ranges hold 73%.
+
+**What follows, as stated.** Condition 1 fails and 2 passes, so the company-wide ratio R1 is the adjustment (it also
+beats R0). Condition 3 fails, so the prototype shows observed against expected with **no range and no word** such as
+"more than the weather explains". The nearby-overflow form is archived as stated. Reopen when: rain per overflow is
+available (RESTORE's original route), or when a single scheme's before and after needs local weather that a
+company-wide ratio cannot give. A1's near miss is not a pass; a banded interval returns only as a new candidate read
+on the 2026 returns (published about spring 2027) under its own statement.
+
+**Descriptive, not a test (2025, the prototype's R1 figures).** 71 of the 89 places with overflows upstream have a 2025
+figure (3 or more overflows with a working monitor in 2023 to 2025). At 60 of the 71, reported spills fell by 20% or
+more against the 2023 to 2024 average (median −41%). Against the expected count the median change is −3%, and 43 of
+those 60 are within 15% of it. So most of 2025's large falls are what the year's company-wide change explains.
+
+**Worked example: Wharfe at Cromwheel, Ilkley** (Yorkshire Water; 16 monitored overflows upstream in the ledger).
+| Year | Counted | Reported | Previous 2 years' average | Expected (R1) | Left out |
+|---|---|---|---|---|---|
+| 2023 (development) | 9 of 16 | 489 | 425 | 524 | 7: monitor under 90% in 2021 or 2022 |
+| 2024 (development) | 12 of 16 | 483 | 599 | 613 | 4: monitor under 90% in 2022 to 2024 |
+| 2025 (held out) | 14 of 16 | 461 | 658 | 455 | Draughton Priors Lane CSO (84% in 2023), Low Mill Lane 179 CSO (68% in 2024) |
+
+2025's 30% fall is about what the company's year explains. Totals for different years cover different overflows and
+are not compared with each other. Ilkley's 2026 upgrades (UPGRADED-OVERFLOWS, #298) fall after these years; the 2026
+returns are the first that could show them, and Ilkley stays labelled seen for RESTORE.
+
+**Sources and their times.** EA EDM annual returns 2021 to 2025 (calendar years; each year's returns published the
+following spring), committed copy sha256 `9f8604f9…`, unchanged before and after the run. Overflow ledger v1, generated
+17 Nov 2026, sha256 `b705b5ee…`, unchanged. No request was made to any service.
+
+## The prototype
+
+`prototypes/spill-change/index.html`, reading `data/research/spill_change.v1.json` (`places` step). Not built into
+the site and not linked from it. Serve the repository root and open `/prototypes/spill-change/#place=<spot id>`.
+Each place shows, for 2023, 2024 and 2025: reported spills as a bar, the expected count and the previous two years'
+average as marked lines, one sentence, which overflows were left out and why, and a table per overflow. States:
+a place with fewer than 3 counted overflows gets no place figure and says why, with the overflow table still shown;
+a place with no overflows upstream is not listed. Screenshots in `prototypes/spill-change/shots/` (phone 375 px and
+desktop 1280 px, Ilkley; phone, Frensham Great Pond, one overflow upstream).
+
+What would put a line on a public page: Ethan's wording, a switch that is off by default, and his decision on whether a
+company is named in a before/after figure (RESTORE). The likely home is the Overflow history page, beside its yearly
+table, as "Expected allowing for the year". Nothing here does that.
