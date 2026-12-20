@@ -335,13 +335,20 @@ window touched. WATER-SEASON: a river place's measured EA water temperature set 
 years at that sensor (`data/processed/water_temp_usual.v1.json`, frozen from 2025 and before, 17 sensors with 3 or more
 years). An observation feature with its baseline, years and n stated; it is not an estimate and makes no safety claim.
 Next: refresh both record files once a year (owner: research sessions, by 31 March 2027); a lake or sea version needs
-an in-lake sensor or the Copernicus Marine route, neither used here. Public sighting submission is not built: it needs
-moderation, consent and safe location handling (handoff to iRecord). **Live 20 Dec 2026** (#1072, merge 4761f9e): checked on swimsignal.co.uk the same
+an in-lake sensor or the Copernicus Marine route, neither used here. Public sighting submission was at first not built;
+it shipped the same day as WILDLIFE-NOTES below. **Live 20 Dec 2026** (#1072, merge 4761f9e): checked on swimsignal.co.uk the same
 day: the wildlife tile on all 142 places, sea life on the beach pages, `wildlife/` (671 places), the water
 temperature tile at 6 river places that day, no script error at 375 and 1440 px.
-LAKE-SEASON (20 Dec 2026, open PR): the same comparison for a lake's level at its own EA gauge, 2006 to 2025
-(`data/processed/lake_level_usual.v1.json`, 5 gauges, 12 places). Datum checked against the Hydrology API's 15-minute
-series. SEA-SEASON (20 Dec 2026, [protocol and result](SEA-SEASON-CHECK-2026-12.md)): the NWS reanalysis as a
+LAKE-SEASON: the same comparison for a lake's level at its own EA gauge, 2006 to 2025, each day the EA's 09:00 to
+09:00 water day (`data/processed/lake_level_usual.v1.json`, 5 gauges, 12 places). Datum checked against the Hydrology
+API's 15-minute series. WILDLIFE-NOTES: swimmers' wildlife notes through the reviews Worker, each sent alone, read on
+`/moderate` before it appears, words that may point to a nest or a protected species flagged for the operator only.
+**Both live 20 Dec 2026** ([#1084](https://github.com/ethanbuckley/swimsignal/pull/1084), merge f6dd3b0, after an
+independent review and green CI on the exact head; site build run 50664920811). Checked on swimsignal.co.uk that
+evening: the lake tile on all 12 places, "Middle range" at all five gauges; `reviews/index.json` lists the wildlife
+tick, and the form shows it with its hint at 375 px, nothing sent. The reviews Worker was deployed from f6dd3b0 as
+version 9f799d5c by the session that holds the Cloudflare login, which reported its live moderation check (one marked
+test note, held, flagged, deleted with its own key) as passed. Next: watch the first real notes on `/moderate`. SEA-SEASON (20 Dec 2026, [protocol and result](SEA-SEASON-CHECK-2026-12.md)): the NWS reanalysis as a
 baseline for the forecast model's sea temperature failed its fixed release rule (163 of 368 waters agree, 184 needed;
 spread, not offset). Nothing ships. Next: the forecast model's own archive gives August to December three earlier years
 from 2 August 2027 (check 1 September 2027, owner: research sessions); a day-of-year offset candidate would need its own

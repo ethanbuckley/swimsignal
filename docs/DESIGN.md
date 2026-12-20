@@ -9591,6 +9591,8 @@ Code: `reviews/src/rules.js` (`VISIT_KINDS.wildlife`, `WILDLIFE_CHECK`), `review
 - **A tick on "Recent visits"** (**already decided**: "Quick notes on a visit", the reviews README), "Wildlife (say
   what in the words below)", shown as "Wildlife seen" for a week. It must have words, and is sent on its own: with a
   30-day tick, or one "Still like this" extends, its words would outlast the wildlife tick and its caveat.
+  With Wildlife ticked, the text box asks "What did you see?", marked "Needed", with "What you saw, not where exactly"
+  (**new**, after review the same evening: it had said "Anything to add? Optional").
 - **Always read first** (**new**): even a note of the tick alone waits for the operator, unlike other ticks
   (`PUBLISH_TICKS_AT_ONCE` does not apply). The moderation page reminds the operator of the rule on every wildlife
   note, and flags one whose words name a nest, den, holt, sett, roost or breeding site or a species protected from

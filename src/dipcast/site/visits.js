@@ -304,7 +304,7 @@ function visitFormHtml(data) {
     + '<p class="rv-hint vn-pol" id="vn-wild" hidden>Say what you saw below, not where exactly. Leave out nests, dens, holts, setts and roosts, '
     + 'and keep your distance: disturbing a protected bird at its nest, or an otter or a bat where it rests, can be an offence. Wildlife notes are read before they appear. '
     + 'To add your sighting to the public record, send it to <a href="https://irecord.org.uk/">iRecord</a> too.</p>'
-    + `<label class="rv-q" for="vn-text">Anything to add? <span class="rv-opt">Optional</span></label>`
+    + `<label class="rv-q" for="vn-text"><span id="vn-q">Anything to add?</span> <span class="rv-opt" id="vn-opt">Optional</span></label>`
     + `<textarea id="vn-text" name="text" rows="3" maxlength="${VISIT_LIMITS.text}" placeholder="Which steps, what the sign says"></textarea>`
     + '<p class="rv-q" id="vn-ph">Photo <span class="rv-opt">One, optional</span></p><ul class="rv-previews" id="vn-preview" aria-labelledby="vn-ph"></ul>'
     + '<label class="btn rv-add" id="vn-add"><input type="file" class="rv-file" id="vn-file" accept="image/*">Add a photo</label>'
@@ -330,7 +330,12 @@ function visitOpenForm(sec, d, data) {
   };
   f.addEventListener('change', e => {
     if (e.target.name === 'kind') { f.querySelector('#vn-pol').hidden = !ticked().some(k => VISIT_KINDS[k].tone === 'observation');
-      f.querySelector('#vn-wild').hidden = !ticked().includes('wildlife'); }
+      // A wildlife note needs words (visitProblem): the box says so, and asks what, not where (review, 20 December 2026).
+      const wild = ticked().includes('wildlife');
+      f.querySelector('#vn-wild').hidden = !wild;
+      f.querySelector('#vn-q').textContent = wild ? 'What did you see?' : 'Anything to add?';
+      f.querySelector('#vn-opt').textContent = wild ? 'Needed' : 'Optional';
+      f.querySelector('#vn-text').placeholder = wild ? 'What you saw, not where exactly' : 'Which steps, what the sign says'; }
   });
   list.addEventListener('click', e => { if (!e.target.closest('[data-drop]')) return;
     URL.revokeObjectURL(photo.url); photo = null; drawPreview(); f.querySelector('#vn-file').focus(); });
