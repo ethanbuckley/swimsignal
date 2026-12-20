@@ -74,6 +74,12 @@ test('nothing material is folded or dropped (review of 20 December 2026)', () =>
   assert.match(answer, /const more = \[\.\.\.a\.why\.slice\(1\), a\.clears\]\.filter\(Boolean\);/, 'only other reasons and when it clears fold');
 });
 
+test('a tile\'s full-tile tap area stays inside its tile, not over the whole page (20 December 2026)', () => {
+  const css = fs.readFileSync(path.join(DIR, 'next.css'), 'utf8'), base = fs.readFileSync(path.join(DIR, 'preview.css'), 'utf8');
+  assert.match(base, /button\.sec-h::before \{ content: ""; position: absolute; inset: 0;/, 'the heading button stretches over its tile');
+  assert.match(css, /html\.nx\.pn \.pn-place section\.sec \{ position: relative; \}/, 'so every tile on the place page must be positioned');
+});
+
 test('the footer sits under both columns whether or not the Preview line is there, and the share sheet under Share', () => {
   const css = fs.readFileSync(path.join(DIR, 'next.css'), 'utf8');
   assert.match(css, /html\.nx\.pn \.pn-place > \.pn-left \{ grid-column: 1; grid-row: 2; \}/);

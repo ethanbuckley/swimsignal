@@ -421,5 +421,9 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
 browser.close(); server.close();
 await new Promise(r => { chrome.once('exit', r); chrome.kill(); });
 try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* the OS clears its temp folder */ }
+// Then the place page tapped and clicked for real (tests/browser_place_taps.mjs), run from here so the CI's browser job
+// runs it too: on 20 Dec 2026 every tap on the place page opened "From swimmers", which element.click() above cannot see.
+const taps = await new Promise(r => { const c = spawn(process.execPath, [path.join(ROOT, 'tests/browser_place_taps.mjs')], { stdio: 'inherit' }); c.on('exit', code => r(code)); });
+if (taps !== 0) failures.push(`tests/browser_place_taps.mjs exited ${taps}`);
 if (failures.length) { console.error('\n' + failures.join('\n')); process.exit(1); }
-console.log(`\n${PAGES.length * 2} page loads, no script error.`);
+console.log(`\n${PAGES.length * 2} page loads, no script error; real taps on the place page pass.`);
