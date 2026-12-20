@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -87,3 +87,30 @@ def test_decide():
     assert sky.decide(small, small).startswith("adds information; too small")
     assert sky.decide(good, across).startswith("null")                  # must beat the placebo too
     assert sky.decide(across, good).startswith("null")
+
+
+# --- amendment A2 ------------------------------------------------------------------------------------------------------
+
+import amend_a2  # noqa: E402
+
+
+def test_day_bits_little_endian():
+    assert list(amend_a2.day_bits(np.array([1], np.uint8))[0]) == [1, 0, 0, 0, 0, 0, 0, 0]
+    assert list(amend_a2.day_bits(np.array([128], np.uint8))[0]) == [0, 0, 0, 0, 0, 0, 0, 1]
+
+
+def test_window_share_uses_only_days_before_the_reading():
+    starts = [date(2020, 6, 1), date(2020, 6, 9)]
+    seen = []
+
+    def val(s, i):
+        seen.append(s + timedelta(days=i))
+        return 1.0 if s == date(2020, 6, 9) else 0.0
+    d = date(2020, 6, 12)
+    v = amend_a2.window_share(starts, d, (1, 7), val)       # 5 to 11 June: 4 days of the first composite, 3 of the next
+    assert abs(v - 3 / 7) < 1e-12 and max(seen) == date(2020, 6, 11) and min(seen) == date(2020, 6, 5)
+    assert np.isnan(amend_a2.window_share(starts, d, (1, 14), val))      # 29 May has no composite: missing
+
+
+def test_window_lags_for_the_wait_arm():
+    assert amend_a2.WINDOWS["L"] == [(4, 6), (4, 10), (4, 17)] and amend_a2.WINDOWS["Q"][0] == (1, 3)
