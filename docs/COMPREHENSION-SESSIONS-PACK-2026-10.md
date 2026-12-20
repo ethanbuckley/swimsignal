@@ -23,8 +23,10 @@ Every statement below is marked. **[read]** means I opened the file, page or log
 Added on 20 December 2026; the sections below are unchanged. Still no session run and no one recruited.
 - The five tasks were dry-run on the live site the day the new look became the default. Tasks 1 to 3 work.
   Task 4 (save a spot, find it again) failed: every tap on a place page opened the "From swimmers" sheet.
-  Fixed in [#1077](https://github.com/ethanbuckley/swimsignal/pull/1077); task 4 and task 5 to be re-run once it
-  is live. [read: the live page, in the app's browser, at 375 px and 1,280 px]
+  The fix, [#1077](https://github.com/ethanbuckley/swimsignal/pull/1077), was merged at 16:27 UTC and deployed by
+  the site build for 3e5aac56, which finished at 16:47 UTC. On the deployed pages, checked at 375 px and 1,280 px
+  just after 17:00 UTC, Save, a day and two tiles each took their own tap. Tasks 4 and 5 have not yet been re-run as
+  a full dry run. [read: the live pages, in the app's browser; the build's run record]
 - A recruitment post for Lake District groups and a message for a group admin are drafted in the private folder,
   for Ethan to approve word for word with each destination (section 2, item 4). Nothing is posted.
 - Still Ethan's before the first contact: the thank-you (item 1), the recruitment approval (item 4) and the
