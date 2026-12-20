@@ -12,6 +12,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "river_unseen"))
+# Many scripts/*/ folders have a fetch.py; another test in this worker may have cached a different one.
+sys.modules.pop("fetch", None)
 import fetch
 import freeze_candidate
 import stage
