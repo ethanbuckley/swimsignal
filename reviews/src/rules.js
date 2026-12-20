@@ -45,7 +45,7 @@ export const VISIT_KINDS = {
 // Words that may point to a breeding site or a species protected from disturbance (Schedule 1 birds, Schedule 5
 // animals, the species the site's wildlife tiles withhold). A note that matches is flagged on /moderate, not refused:
 // "a kingfisher flew past" is fine to publish; "the kingfisher nest is in the bank by the steps" is not.
-export const WILDLIFE_CHECK = /\b(nests?|nesting|eggs?|chicks?|fledgl\w*|young|cubs?|pups?|dens?|holts?|setts?|lodges?|roosts?|leks?|burrows?|spawning beds?|redds?|kingfishers?|ospreys?|otters?|beavers?|bitterns?|harriers?|peregrines?|goshawks?|hobby|hobbies|merlins?|red kites?|barn owls?|little ringed plovers?|ringed plovers?|terns?|dippers?|pearl mussels?|crayfish|water voles?|great crested newts?|bats?|natterjacks?|sand lizards?|smooth snakes?|seals? pups?)\b/i;
+export const WILDLIFE_CHECK = /\b(nests?|nesting|eggs?|chicks?|fledgl\w*|young|cubs?|pups?|dens?|holts?|setts?|lodges?|roosts?|leks?|burrows?|spawning beds?|redds?|kingfishers?|ospreys?|otters?|beavers?|bitterns?|harriers?|peregrines?|goshawks?|hobby|hobbies|merlins?|red kites?|barn owls?|little ringed plovers?|ringed plovers?|terns?|dippers?|pearl mussels?|crayfish|water voles?|great crested newts?|bats?|natterjacks?|sand lizards?|smooth snakes?|seals? pups?|breeding|spawn\w*|eagles?|grebes?|avocets?|egrets?)\b/i;
 export const MAX_VISIT_TEXT = 280, MAX_VERIFIED = 120, MAX_PENDING_VISITS = 300;
 // A note of ticks alone is published as it arrives: its words are the site's own, from the list above,
 // and it names no one, so there is nothing for the operator to read first, and a note about today is

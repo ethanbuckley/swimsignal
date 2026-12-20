@@ -160,7 +160,10 @@ test('a wildlife note must say what was seen, and always waits for the operator,
   const bare = await send(env, { ...NOTE, kind: 'wildlife' });
   assert.equal(bare.status, 400, 'a wildlife tick without words says nothing');
   assert.match(await bare.text(), /say what wildlife you saw/);
-  const res = await send(env, { ...NOTE, kind: ['wildlife', 'quiet'], text: 'A grey heron on the far bank.' });
+  const mixed = await send(env, { ...NOTE, kind: ['wildlife', 'steps'], text: 'A grey heron by the broken steps.' });
+  assert.equal(mixed.status, 400, 'wildlife alone: a 30-day tick would keep its words up without the caveat');
+  assert.match(await mixed.text(), /send wildlife as a note of its own/);
+  const res = await send(env, { ...NOTE, kind: 'wildlife', text: 'A grey heron on the far bank.' });
   assert.equal(res.status, 201);
   assert.equal((await res.json()).published, false);
   const [row] = env.DB.rows('SELECT * FROM visits');

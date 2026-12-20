@@ -376,9 +376,9 @@ REVIEWS_TERMS = (
     "polluted, report it to the Environment Agency on 0800 80 70 60 or, in Wales, to Natural Resources Wales on "
     "0300 065 3000, both at any hour.</p>\n"
     "<p>A note of wildlife must say what you saw, and is read before it appears. Leave out where exactly a nest, den, "
-    "holt, sett or roost is, and do not go close to wildlife to see it: disturbing a protected bird at its nest, or the "
-    "resting place of an otter, a bat or another protected animal, can be an offence. We do not publish a note that would put "
-    "wildlife at risk. A note is what one swimmer saw, not a record checked by a wildlife recorder.</p>\n\n")
+    "holt, sett or roost is, and do not go close to wildlife to see it: disturbing a protected bird at its nest, or an "
+    "otter or a bat where it rests, or damaging its resting place, can be an offence. We do not publish a note that would put "
+    "wildlife at risk. A wildlife note is sent on its own and shown for a week. A note is what one swimmer saw, not a record checked by a wildlife recorder.</p>\n\n")
 
 
 def with_reviews(html: str, page: str) -> str:

@@ -138,6 +138,10 @@ def lake_block(rs: dict, doc: dict) -> dict | None:
     if rs.get("water") != "lake" or rs.get("stale"):
         return None
     m, at = rs.get("measure"), rs.get("observed_at")
+    # Only the gauge's stage, the series the baseline's datum was checked against: the build's picker can fall back to
+    # another level measure on the same station, which may sit on another datum (review, 20 December 2026).
+    if not isinstance(m, str) or "-level-stage-" not in m:
+        return None
     level = rs.get("level_m")
     st = (doc.get("stations") or {}).get(str(m).split("-")[0]) if isinstance(m, str) else None
     if not st or not isinstance(level, (int, float)) or not isinstance(at, str):

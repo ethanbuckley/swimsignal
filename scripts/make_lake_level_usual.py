@@ -9,7 +9,7 @@ FIRST_YEAR to LAST_YEAR. LAST_YEAR is the last complete year, so no day of the y
 baseline. The live reading is the same gauge's 15-minute stage on the same datum (checked on 20 December 2026: 0.98 m
 at Far Sawrey in both feeds at 16:30).
 
-A day's level is the middle of its lowest and highest: a lake moves a few centimetres in a day, so this stands for a
+A day's level is the middle of its lowest and highest, for the EA's water day from 09:00 to 09:00 (water_day): a lake moves a few centimetres in a day, so this stands for a
 reading at any hour. Days the EA marks Suspect or Missing, or with either value absent, are dropped. For each day of the
 year, the window is the WINDOW days either side; a year counts with at least MIN_DAYS days in the window, and with at
 least MIN_YEARS years the file keeps the 10th, 50th and 90th percentiles of the days' levels, the number of days and the
@@ -70,21 +70,34 @@ def get(url: str) -> bytes:
     raise RuntimeError
 
 
-def daily(measure: str) -> dict[date, float]:
-    """One series: {day: value} for FIRST_YEAR to LAST_YEAR, dropped qualities left out."""
-    raw = get(f"{HYDRO}/data/readings.csv?measure={measure}&mineq-date={FIRST_YEAR}-01-01&max-date={LAST_YEAR + 1}-01-01"
-              "&_limit=200000")
+def water_day(stamp: str) -> date:
+    """The EA's daily lowest and highest cover a water day from 09:00 to 09:00 GMT, and each row's `dateTime` is when
+    the lowest or highest came, not the day it covers: the low of the day from 09:00 on 13 January 2024 came at 08:15
+    on the 14th. A row belongs to the day that starts at or before its time (fixed after review, 20 December 2026:
+    keying by `date` paired one day's low with another's high and lost about half the days)."""
+    return (datetime.fromisoformat(stamp) - timedelta(hours=9)).date()
+
+
+def parse(text: str) -> dict[date, float]:
+    """{water day: value} from one series' CSV, FIRST_YEAR to LAST_YEAR, dropped qualities left out."""
     out: dict[date, float] = {}
-    for row in csv.DictReader(io.StringIO(raw.decode("utf-8"))):
+    for row in csv.DictReader(io.StringIO(text)):
         if row.get("quality") in DROP:
             continue
         try:
-            d, v = date.fromisoformat(row["date"]), float(row["value"])
+            d, v = water_day(row["dateTime"]), float(row["value"])
         except (KeyError, ValueError):
             continue
         if FIRST_YEAR <= d.year <= LAST_YEAR:
             out[d] = v
     return out
+
+
+def daily(measure: str) -> dict[date, float]:
+    """One series. The request runs to 2 January so the water day from 09:00 on 31 December is complete."""
+    raw = get(f"{HYDRO}/data/readings.csv?measure={measure}&mineq-date={FIRST_YEAR}-01-01&max-date={LAST_YEAR + 1}-01-02"
+              "&_limit=200000")
+    return parse(raw.decode("utf-8"))
 
 
 def levels(prefix: str) -> dict[date, float]:

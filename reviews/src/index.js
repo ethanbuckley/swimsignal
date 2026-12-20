@@ -551,6 +551,9 @@ async function submitVisit(request, env) {
 
   const waits = kinds.some((k) => VISIT_KINDS[k].waits);
   check(!kinds.includes('wildlife') || body, 'say what wildlife you saw');
+  // A wildlife note stands alone, so its words go with it after a week: with a tick that lasts 30 days, or that "Still
+  // like this" extends, the words would stay up without the wildlife tick and its caveat (review, 20 December 2026).
+  check(!kinds.includes('wildlife') || kinds.length === 1, 'send wildlife as a note of its own');
   const atOnce = PUBLISH_TICKS_AT_ONCE && !waits && !body && !photos.length;
   if (!atOnce) {
     const waiting = await env.DB.prepare("SELECT count(*) AS n FROM visits WHERE status = 'pending'").first();

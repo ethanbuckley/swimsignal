@@ -76,6 +76,24 @@ def test_no_lake_block_for_a_river_gauge_a_stale_reading_or_an_unknown_gauge():
     assert ws.lake_block({**RS, "water": None}, LAKE_DOC) is None
     assert ws.lake_block({**RS, "stale": True, "level_m": None}, LAKE_DOC) is None
     assert ws.lake_block({**RS, "measure": "999999-level-stage-i-15_min-m"}, LAKE_DOC) is None
+    assert ws.lake_block({**RS, "measure": "735225-level-downstage-i-15_min-m"}, LAKE_DOC) is None, "another datum"
+
+
+def test_the_baseline_reads_each_row_as_the_eas_water_day_from_0900():
+    """The low of the water day from 09:00 on 13 January 2024 came at 08:15 on the 14th (Far Sawrey, Hydrology API)."""
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("mlu", Path(ws.__file__).parents[2] / "scripts" / "make_lake_level_usual.py")
+    mlu = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mlu)
+    head = "measure,dateTime,date,value,completeness,quality\n"
+    lo = mlu.parse(head + "m,2024-01-14T08:15:00,2024-01-14,0.413,Complete,Good\nm,2024-01-16T08:30:00,2024-01-16,0.365,Complete,Good\n"
+                   "m,2024-01-16T09:00:00,2024-01-16,0.365,Complete,Good\nm,2024-01-16T10:00:00,2024-01-16,0.1,Complete,Suspect\n")
+    hi = mlu.parse(head + "m,2024-01-13T09:00:00,2024-01-13,0.441,Complete,Good\n")
+    assert lo == {date(2024, 1, 13): 0.413, date(2024, 1, 15): 0.365, date(2024, 1, 16): 0.365}
+    assert hi == {date(2024, 1, 13): 0.441}
+    assert mlu.parse(head + "m,2026-01-01T08:00:00,2026-01-01,1.0,Complete,Good\n") == {date(2025, 12, 31): 1.0}
+    assert mlu.parse(head + "m,2026-01-01T09:00:00,2026-01-01,1.0,Complete,Good\n") == {}, "2026 is not in the baseline"
 
 
 def test_attach_lake_reads_the_committed_file(tmp_path):

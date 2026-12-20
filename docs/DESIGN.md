@@ -9377,9 +9377,13 @@ Idea 9 of the wildlife brief, for lakes. Code: `scripts/make_lake_level_usual.py
   Glenridding and Pooley Bridge (Ullswater), Castle Howe (Bassenthwaite). 12 places on 20 December 2026.
 - **The same three words** (**already decided**: the water temperature tile above): "Lower", "Higher" or "Middle
   range" from the 10th and 90th percentiles of the level on each day within 15 days of the date, naming the years and
-  never "usual". Years with gaps are said as "14 years between 2006 and 2022", not listed.
+  never "usual". Years with gaps are said as "13 years between 2006 and 2025", not listed. Only the gauge's stage
+  measure counts: another level measure on the same station may sit on another datum.
 - **Time-safe and frozen** (**new**): 2006 to 2025 from the EA Hydrology API's daily lowest and highest qualified
-  levels, a day's level the middle of the two; suspect and missing days left out; a year counts with 10 days in the
+  levels, a day's level the middle of the two for the EA's water day from 09:00 to 09:00 (each row's time is when the
+  lowest or highest came, not the day it covers; corrected after review the same day, before merging: keying rows by
+  their date had lost half the days and lowered the range, so Windermere read "Higher" instead of "Middle range");
+  suspect and missing days left out; a year counts with 10 days in the
   window, at least 5 years or no tile. The live reading is the same gauge's 15-minute stage on the same datum: all five
   matched the Hydrology API's own 15-minute series to 4 mm on 20 December 2026.
 - **What it does not say** (**new**): metres on the gauge are not the depth; nothing about temperature, cleanliness,
@@ -9585,7 +9589,8 @@ Code: `reviews/src/rules.js` (`VISIT_KINDS.wildlife`, `WILDLIFE_CHECK`), `review
 `src/dipcast/reviews.py`. Tests: `reviews/test/visits.test.js`, `tests/site_visits.test.cjs`, `tests/test_reviews.py`.
 
 - **A tick on "Recent visits"** (**already decided**: "Quick notes on a visit", the reviews README), "Wildlife (say
-  what in the words below)", shown as "Wildlife seen" for a week. It must have words.
+  what in the words below)", shown as "Wildlife seen" for a week. It must have words, and is sent on its own: with a
+  30-day tick, or one "Still like this" extends, its words would outlast the wildlife tick and its caveat.
 - **Always read first** (**new**): even a note of the tick alone waits for the operator, unlike other ticks
   (`PUBLISH_TICKS_AT_ONCE` does not apply). The moderation page reminds the operator of the rule on every wildlife
   note, and flags one whose words name a nest, den, holt, sett, roost or breeding site or a species protected from

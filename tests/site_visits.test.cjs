@@ -113,6 +113,7 @@ test('the wildlife tick is offered only once the deployed Worker lists it', () =
 test('a wildlife note must say what was seen, sits after warnings, and says it is unchecked', () => {
   assert.equal(v.visitProblem({ kinds: ['wildlife'], when: 'today', text: ' ' }), 'Say what wildlife you saw.');
   assert.equal(v.visitProblem({ kinds: ['wildlife'], when: 'today', text: 'A heron' }), '');
+  assert.match(v.visitProblem({ kinds: ['wildlife', 'steps'], when: 'today', text: 'A heron' }), /^Send wildlife as a note of its own/);
   const list = rows([note(1, ['wildlife'], { text: 'A heron' }), note(2, ['steps'])]);
   assert.deepEqual(list.map(x => x.live), [['steps'], ['wildlife']], 'a sighting never sits above a warning');
   assert.equal(v.visitCaveat(list, false)[0], -1, 'a sighting is not good news about the water, so no caveat line');

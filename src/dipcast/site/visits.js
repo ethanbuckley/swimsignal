@@ -104,6 +104,7 @@ function visitProblem(d) {
   if ((d.text || '').length > VISIT_LIMITS.text) return `Keep it to ${VISIT_LIMITS.text} characters.`;
   if (VISIT_WEB.test(d.text || '')) return 'Leave out web addresses.';
   if (d.kinds.includes('wildlife') && !(d.text || '').trim()) return 'Say what wildlife you saw.';
+  if (d.kinds.includes('wildlife') && d.kinds.length > 1) return 'Send wildlife as a note of its own: untick the others, or send them first.';
   if (d.photo && !d.consent) return 'Tick the box to say the photo is yours to share.';
   return '';
 }
