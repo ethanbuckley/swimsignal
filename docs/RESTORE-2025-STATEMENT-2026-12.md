@@ -68,3 +68,45 @@ A count is not a water test.
 ```
 python scripts/spill_change/restore.py --out docs/RESTORE-2025-2026-12.json
 ```
+
+---
+
+## Result
+
+Run once, 20 December 2026 at 13:26 UTC, from `89c6c22` (statement and script pushed first). Output as produced:
+`docs/RESTORE-2025-2026-12.json`. Inputs: annual returns `9f8604f9…`, overflow record `bfdf5b33…`.
+
+| Group (2024 return) | Overflows | Reported 2025 | Expected from the year | Ratio | Against comparable unimproved (primary) | Plain ratio of ratios |
+|---|---|---|---|---|---|---|
+| CAP, scheme completed | 46 | 1,848 | 2,963 | 0.62 | **0.69 (95%: 0.57 to 0.79)** | 0.63 (0.53 to 0.72) |
+| OP, operational only | 750 | 25,719 | 33,639 | 0.76 | 0.83 (0.78 to 0.91) | 0.77 (0.72 to 0.85) |
+| NONE, no action 2024 or 2025 | 5,149 | 86,581 | 87,608 | 0.99 | reference | reference |
+| OTHER (ongoing, mixed) | 2,627 | 72,843 | 76,711 | 0.95 | not compared | not compared |
+
+Outcome as stated: **shown**. Overflows whose 2024 return recorded a completed scheme reported about 31% fewer spills
+in 2025 than unimproved overflows of similar base-year size, allowing for the year (interval 21% to 43% fewer).
+Adjusting for size moved the figure from 0.63 to 0.69: part of the plain fall is overflows chosen because they
+spilled a lot, falling back anyway. Development grade: the 2025 counts had been seen in aggregate.
+
+**Where it rests.** 35 of the 46 CAP overflows are South West Water's (23, ratio 0.66) and Severn Trent's (12, 0.39);
+Wessex 5, Thames 3, Anglian 2, Northumbrian 1. So it is mostly a two-company result. 35 of the 46 had a base mean of
+30 or more spills a year, where the NONE reference has 1,410 overflows. Company ratios are the plain ΣO/ΣE, not
+band-adjusted, and decide nothing.
+
+**What it does not say.** That the water downstream is cleaner; that any scheme caused the fall rather than a change in
+monitoring or counting at the same overflow; anything about overflows completed without a working monitor.
+
+**Listed places with a CAP overflow upstream (13)**, for RESTORE's case notes: Pangbourne Meadow, Wallingford Beach,
+Clifton Hampden, Henley-on-Thames, Hurley and Long Bridges Oxford (River Thames); River Wey at Waverley; River Severn at
+Ironbridge and in Shrewsbury; River Avon at Warleigh Weir; River Dart at Spitchwick, Sharrah Pool and Dartington
+Pontoon.
+
+**Option B.** RESTORE was to start after option B's read so that nothing pre-empted it. On 20 December option B's
+results still read "Not yet run" (`docs/UPGRADED-OVERFLOWS-TEST-B-2026-10.md`). Its outcomes are January to August
+2026 spill days from the EA's start and stop file; this check reads only the 2022 to 2025 annual returns, so it opens
+none of them. Option B's overdue read is Ethan's or a research session's to schedule.
+
+**Next.** Per-place case notes for those 13 by 31 January 2027 (RESTORE's record date), with each overflow's own
+before and after beside the year's expectation. Confirmation: the same plan, unchanged, on the 2026 returns with
+2025's completions (about spring 2027). Ethan: whether a public page may say a named company's scheme was followed by
+fewer spills than the year explains.
