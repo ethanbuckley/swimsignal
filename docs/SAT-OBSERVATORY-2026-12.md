@@ -127,6 +127,144 @@ Estimate before any read: metadata searches about 60 requests and 15 MB; Sentine
    seed 20261220. Copernicus Data Space `created` is not a catalogue time for Sentinel-1 (it precedes sensing), so CDSE
    delays use `published`.
 
-## Results
+5. MODIS diagnostic: 372 requests, 8.3 MB (one fix before any value was used: some search results had no grid, so
+   the tile h17v03's fixed grid is used and other tiles are skipped). Score offline; the cached EA files and the lake
+   outlines hashed before and after: unchanged.
+6. Freshness at search time (20 December, 14:13 UTC), one search per catalogue for 10 to 20 December: 11 requests.
+7. **Legend audit (20 December, after the results; wording and display only, no request, no number above changed).**
+   Ethan asked for the research view's legend to be checked against the code before release. The first legend
+   overstated four things: "a clear view of the whole lake" (the rule allows 1 in 10 cells cloudy, Landsat leaves out
+   a 30 m shore strip, and the flags themselves miss some haze); "pass, not clear" (it also held 158 lake-days whose
+   scene was too cloudy to read: Sentinel-2 tiles at 98% or more, two Landsat scenes at 100%); "no pass over the whole lake" (it also held 51 Landsat
+   lake-days when a scene crossed only part of a Windermere basin); and radar marks read as passes when no radar pixel
+   was opened. The day file now carries part-only days (`partial`, from the cached footprints) and a `states` block,
+   and the view draws five optical states (below). In the same exhibit, the Rutland pass note said "29 dates in the
+   fortnight"; the 29 dates run from 20 October to 14 December 2026 across eight weekly runs. It now names that range.
 
-(Written after the runs.)
+All Track A and C runs: about 4,000 requests and 90 MB. With Track B (130 MB, ProjectGalileo) the session used
+about 220 MB of its 500 MB budget. Numbers: `data/research/sat_observatory.v1.json`; per-day table:
+`data/research/sat_observatory_days.v1.json`.
+
+## Results (20 December 2026)
+
+Everything below is **established** from the reads and catalogue records unless marked *inferred*. Development
+evidence where EA readings are used (seen data). No result here is a chlorophyll, toxin or safety claim.
+
+### A1-A2. How often each source saw each lake, 1 Dec 2025 to 30 Nov 2026
+
+| Lake | S2 days seen | S2 read (cloud < 98%) | **S2 usable** | Landsat days seen | Landsat quality-clear | Landsat colour-usable | S1 radar days | OLCI days (Planetary Computer) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Coniston Water | 174 | 127 | **23** | 77 | 6 | 6 | 196 | 122 |
+| Derwent Water | 174 | 127 | **27** | 77 | 5 | 3 | 237 | 123 |
+| Windermere north | 174 | 143 | **23** | 45 | 3 | 3 | 206 | 122 |
+| Windermere south | 174 | 143 | **23** | 40 | 4 | 3 | 210 | 122 |
+
+A usable Sentinel-2 view came on about 1 day in 15. The longest run with no usable Sentinel-2 view was 42 to 69 days
+(Coniston 69, from late January). Radar dates are dates with data, not usable colour: radar sees surface roughness,
+not colour.
+
+### What the strips measure (research view, Lab exhibit 1 section 6)
+
+Each mark is an **acquisition date** (UTC, the catalogue item's `datetime`). When the picture became available is the
+separate delay in A3; the strips say nothing about it.
+
+| State (optical rows) | What it establishes | What it does not |
+|---|---|---|
+| Clear by the rule (filled) | The quality layer was read at every cell whose centre lies inside the outline (not a sample). Sentinel-2 SCL, 20 m: at least 9 in 10 cells in classes 2, 4, 5, 6, 7 and 25 cells or more. Landsat QA_PIXEL, 30 m, outline shrunk 30 m: at least 9 in 10 cells clear water and 25 or more, and SR_QA_AEROSOL not high on half or more of those | That the whole lake was clear: up to 1 in 10 cells may be cloud, shadow or missing; SCL misses some thin cloud and haze; cells straddling the shore count when their centre is inside; Landsat aerosol is mostly interpolated (A4) |
+| Checked, rule not met (pale) | A footprint contained the outline, the layer was read, the rule failed | That the lake was fully cloud-covered: it may have been 80% clear |
+| Covered, not checked (short pale) | A footprint contained the outline; the tile's own cloud cover was 98% or more (Sentinel-2) or 100% (Landsat), so the lake was not read. 47 or 31 Sentinel-2 days a lake, 1 Landsat day at Coniston and Derwent | Anything about the lake that day |
+| Part of the lake only (short dark) | Footprints that day crossed the outline but none contained it. Landsat: Windermere north 33 days, south 18; Sentinel-2: none | Anything: nothing was read |
+| No picture in the catalogue (hatched) | No item in the searched collection crossed the outline that day. The search used a box around all four lakes with no cloud filter; Landsat 7 was not searched | That no satellite passed: other collections and copies were not searched |
+| Radar row | Tall mark: a Sentinel-1 RTC footprint contained the outline; short mark: part only (Coniston 41, Windermere north 31, south 27) | Any radar measurement: no radar pixel was read |
+
+Footprints are the catalogue's polygons, not a pixel check; no-data cells inside a "covered" footprint count as not
+clear when read. No state is an algae, toxin or swimming-safety reading. A day without a clear view is unknown.
+Tests: `tests/test_sat_observatory.py`, the boundary tests (exactly 9 in 10, exactly 25 cells, a cell centre on the
+outline, a footprint only touching the outline, part and whole cover on one day, exactly half low aerosol).
+
+### A3. Delay from pass to catalogue
+
+| Source and copy | Median | 10th to 90th percentile | Free and anonymous? |
+|---|---:|---|---|
+| Sentinel-2 L2A, Earth Search | 4.7 h | 2.8 to 8.0 h (n 107) | yes |
+| Landsat C2 L2, Planetary Computer | **15.1 days** | 3.9 to 24.7 days (n 24) | yes |
+| Landsat C2 L2, USGS's own catalogue (processing date in the scene ID) | 6 days | (n 25) | **no**: download needs a USGS login (HTTP 302 to ers.cr.usgs.gov) or a requester-pays bucket |
+| Sentinel-3 OLCI water, Copernicus near-real-time | 2.1 h | 2.0 to 6.2 h (n 86) | **no**: CDSE download needs a login (search is anonymous) |
+| Sentinel-3 OLCI water, Copernicus non-time-critical | 30.1 h | 29.1 to 50.2 h (n 53) | the copy on Planetary Computer is anonymous; its own ingest delay is not recorded |
+| Sentinel-3 SLSTR LST, near-real-time / non-time-critical | 2.5 h / 37.5 h | | as OLCI |
+| Sentinel-1 GRD, Copernicus | 1.0 h | 0.8 to 1.3 h (n 20) | no (login); Planetary Computer's RTC copy has no ingest time recorded |
+
+Newest item at search time (20 December, 14:13 UTC), a lower bound on how stale each free copy runs: Planetary
+Computer SLSTR 40 h, OLCI 51 h, Sentinel-1 RTC 32 h (no pass since), MODIS daily product 86 h from the start of its day;
+Copernicus near-real-time Sentinel-3 3 to 4 h. Landsat on Planetary Computer had nothing newer than 24 November.
+
+### A4. Does Landsat add colour dates?
+
+Barely. Days on which Landsat was colour-usable with no usable Sentinel-2 view the day before, on the day or the day
+after: **Coniston 2** (3 March, 28 September), **Windermere north 1** (8 June), Derwent 0, Windermere south 0. On the
+quality-clear rule alone (no aerosol rule) Derwent and Windermere south gain one each. The aerosol screen is weak
+over water: on quality-clear days only 0.02% to 8.4% of the lake's pixels had the "valid aerosol retrieval" bit, and
+about 89% were interpolated. So "aerosol not high" is mostly an interpolated value, not a retrieval over the lake.
+Landsat's main use stays temperature.
+
+### A5. Can Sentinel-3 OLCI resolve the lakes?
+
+Not under section 6's rule. Whole-water 300 m pixels with a one-pixel margin: Windermere north 3.6, Derwent 3.7,
+Coniston 0, Windermere south 0 (without the margin: 50, 31, 21, 27). All are under 4, so OLCI is not shown for any of
+these four outlines. Every one of its readings would be mixed with shore light. Across England, the largest lakes
+reach 4 or more margin pixels at 300 m only at Rutland Water (7.1), Kielder (6.6) and Grafham Water (14.4)
+(`geometry.py --min-area 2`).
+
+### Track C. A fresher lake temperature than Landsat?
+
+**No free source passes both gates for any listed English lake.**
+
+- **Geometry gate, 1 km (MODIS, Sentinel-3 SLSTR):** no English lake has a single 1 km pixel with a one-pixel
+  margin. The best without a margin is Grafham Water at 4.4 whole pixels; Windermere north 0.4.
+- **VIIRS 375 m:** Windermere north 0.4 and Derwent 0.6 margin pixels; fails too. It is also not on any free
+  anonymous windowed store checked; NOAA's open buckets hold whole swath files of tens of MB each (*inferred* from
+  their listing structure, not measured here).
+- **Freshness:** Planetary Computer's SLSTR runs 40 h or more behind and MODIS about 2.5 days or more after its day ends.
+  That is faster than Landsat (15 days) but fails geometry. The fast Copernicus copies need a login.
+- **Mixed-pixel diagnostic (Windermere north, 2018-2026, the 1 km cell with the most water: 88% water):** MODIS Terra
+  had a value on 45 of 169 EA lake-days (cloud removes the rest). On those days:
+
+| On the same 45 lake-days | Mean gap | RMSE | Within 2 °C |
+|---|---:|---:|---:|
+| MODIS Terra, best cell | -0.83 | **3.19** | 49% |
+| Live lake estimate | -0.77 | 2.05 | 73% |
+| Persistence (previous EA reading, 30 days or less; 42 days) | -0.25 | 2.38 | 64% |
+
+  RMSE MODIS minus live **+1.13 (+0.61 to +2.25)**, minus persistence +0.84 (-0.06 to +1.47), over 8 years. Removing
+  MODIS's own mean gap (leave-one-year-out, exploratory) leaves +1.08 (+0.60 to +2.18). Aqua was no better (+0.83,
+  -0.32 to +1.99, 30 days). Good-quality-only flags leave 16 Terra days: +0.0 (-0.5 to +2.2), too few to read. Winter
+  readings were 4.5 °C too cold on 5 days, as expected from a cold shore mixed into the cell.
+
+So a 1 km satellite reading at Windermere is worse than the live estimate, and does not beat simply carrying the last
+reading forward. #971's verdict and #982's 2027 protocol are untouched; nothing here re-scores them.
+
+### What this means
+
+1. **For the lake page:** Sentinel-2 remains the only useful free colour source at these lakes, and it delivers a
+   usable view about once a fortnight, less in winter. The existing picture rule (#986) is right not to explain gaps.
+2. **Landsat as a colour source adds 0 to 2 dates a year** at these lakes, on a weak aerosol basis. Not worth adding
+   to the picture.
+3. **Sentinel-3 OLCI cannot resolve these four outlines.** It could at Rutland Water (7.1 margin pixels), Kielder
+   and Grafham. Rutland has two SwimSignal places (Whitwell Creek and Sykes Lane, both mapped to its outline by #964's
+   rule; checked). Kielder and Grafham have none. So the next OLCI step is a Rutland-only screen: real OLCI pixel
+   grid over the outline, its quality flags, usable days against Sentinel-2's, and a match-up with EA chlorophyll
+   samples at Rutland if there are enough. Reading OLCI needs a windowed netCDF reader (not in the repository's
+   environment; `h5py` is missing) or a whole variable file per granule.
+4. **No faster free lake temperature exists for English lakes.** The only route to fresher Landsat is USGS's own copy
+   (a median 6 days, not 15), which needs a USGS account. That is Ethan's decision; no account was applied for.
+5. **Loch Lomond** (seven SwimSignal places, several km wide) is the one listed lake a 1 km sensor could resolve. The
+   repository has no Scottish lake outline, so the pilot there was not run. Next step: an OGL outline for Loch Lomond
+   (OS Open Zoomstack or similar), then the same MODIS and SLSTR screen. No independent temperature readings for the
+   loch were found in the caches.
+
+### Known failed or weak results kept
+
+- #964: Landsat surface temperature, 92 lake-days, too few to judge. #971: satellite-corrected estimate fails.
+  #982: 2027 test frozen. All unchanged.
+- The 17 December access screen (June 2025, three lakes, nine-pixel patches) found one extra Landsat candidate,
+  rejected for aerosol. This 12-month whole-outline screen finds 0 to 2 a lake on a weaker aerosol rule.

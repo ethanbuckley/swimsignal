@@ -5083,7 +5083,9 @@ LAB_DATA = ("ecoli_evidence.v1.json", "lake_observations.v1.json", "lake_imagery
             "satellite/pilot_runs.json", "research_catalogue.v1.json", "sampling_planner.v1.json", "lake-img",
             "overflow_ledger.v1.json",   # exhibit 6 (25 Nov 2026); the season file (stage 2) stays out: no page shows it
             "coastal_rain_history.v1.json",   # exhibit 10 (11 Dec 2026): the beach pages' past samples by rain
-            "storm_wharfe_2026_12.v1.json")   # exhibit 11 (19 Dec 2026): the Wharfe storm replay, records and one dated forecast
+            "storm_wharfe_2026_12.v1.json",   # exhibit 11 (19 Dec 2026): the Wharfe storm replay, records and one dated forecast
+            "sat_observatory.v1.json",        # exhibit 1 section 6 (20 Dec 2026): which satellites could see the lake
+            "sat_observatory_days.v1.json")   # (docs/SAT-OBSERVATORY-2026-12.md)
 # The overflow ledger's public copy (exhibit 6, 25 Nov 2026): without its company dimension. Ethan decided on 19 Nov 2026
 # that the table by company is not shown, and the file's `company` block would be that table at a public URL; the page
 # draws no company, so `companies` and each overflow's company index go too. Everything the page reads stays.

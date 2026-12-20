@@ -316,7 +316,7 @@ def test_an_exhibits_opening_holds_back_what_would_move_until_its_answer_is_writ
     for p in pages:
         s = p.read_text()
         assert 'id="front-answer"' in s, p
-        assert "lab.css?v=15" in s and "lab.js?v=9" in s, p   # a cached old lab.js beside the new lab.css would hide for 4 s
+        assert "lab.css?v=16" in s and "lab.js?v=9" in s, p   # a cached old lab.js beside the new lab.css would hide for 4 s
 
 
 def test_exhibit_3_says_why_its_sample_count_is_not_the_models(site):

@@ -9092,3 +9092,35 @@ only, name the statistic used, never "usual". Code: `src/dipcast/rain_week.py`, 
 - **Frozen file, no request**: `data/processed/rain_week_norm.v1.json` (about 200 KB, read by the build, not shipped
   to the browser) holds each square's 25th and 75th percentiles for every day of the year. The line rides in
   `rain_timeline.week` in `data/spot/<id>.json`.
+
+## Which satellites could see the lake: Lab exhibit 1, section 6 (20 December 2026)
+
+Research view, in the Lab only; nothing on place pages changes. Code: `prototypes/research-lab/lake-from-space/observatory.js`,
+the `.o-*` rules in `lab.css`. Data: `data/research/sat_observatory.v1.json` and `sat_observatory_days.v1.json`, from
+[the observatory record](SAT-OBSERVATORY-2026-12.md) (development, 1 Dec 2025 to 30 Nov 2026, four Lake District outlines).
+What each state establishes is the record's table "What the strips measure"; the legend says no more than that.
+
+- **One strip per source, one mark per acquisition date, a year wide** (**new**). Three rows per lake: Sentinel-2,
+  Landsat 8 and 9, radar. The legend says a mark is the date the picture was taken, not the day it reached the
+  catalogue; the waits are in the folded table.
+- **Five optical states** (**new**, after Ethan's audit request on 20 December): clear by the rule (full height,
+  `--brand`); checked, not clear (full height, `--rule`); covered, not checked because the tile was almost all cloud
+  (half height, `--rule`); part of the lake only (half height, `--muted`); no picture in the catalogue (the hatch).
+  Half height marks the two states where nothing was read at the lake.
+- **The rule in words, not "a clear view of the whole lake"** (**new**): "at least 9 in 10 of the squares over the lake
+  free of cloud, shadow, snow and missing data", then "Up to 1 in 10 can still be cloud, and the flags miss some thin
+  haze." The first wording overstated the rule and is tested against (`test_legend_says_no_more_than_the_rule`).
+- **No picture is the Lab's hatched gap** (`--gap`, **already decided**, "the hatching for missing data" above), worded
+  "no picture in the catalogue", never "no pass": other copies and collections were not searched.
+- **Radar on its own row, in `--muted`, tall for the whole outline and short for part** (**new**). The legend says none
+  of its pictures were opened and that radar measures roughness, not colour.
+- **No algae or safety reading** (**already decided**, exhibit 1 section 5 and the Lab's wording rules): "It is not a
+  reading of algae and says nothing about whether it is safe to swim. A day without one is unknown, never clean."
+- **Phone labels "S2", "Landsat", "Radar"** in a 4 em column under 520 px (**new**); full names on wider screens. Never
+  hidden, since three unnamed strips read as one. Months as fixed three-letter names ("Sep") so they do not collide.
+- **The sources table folds, below the strips** (**already decided**: the Lab's folded detail tables). Horizontal
+  scroll only; a five-row table never scrolls inside itself.
+- **Exhibit 1's pass note names its date range** (**new**, a correction): "on 29 dates from 20 Oct 2026 to 14 Dec 2026",
+  not "in the fortnight", which stopped being true after the first weekly run.
+- **Lab stylesheet version 16 on every Lab page** (**new**, routine): the appended rules would otherwise sit behind a
+  cached v15.

@@ -145,7 +145,24 @@ def pct(xs: list[float]) -> dict:
 
 
 def days_seen(items: list[dict], outline, start: str = START, end: str = END) -> set[str]:
+    """Acquisition dates (UTC) on which a catalogued footprint contains the whole outline."""
     return {x["datetime"][:10] for x in items if start <= x["datetime"][:10] <= end and holds(x, outline)}
+
+
+def days_partial(items: list[dict], outline, start: str = START, end: str = END) -> set[str]:
+    """Acquisition dates on which footprints only cross part of the outline: no footprint that day contains it.
+
+    A footprint is the catalogue's polygon, not a pixel check. Touching the outline at one point is not crossing it."""
+    from shapely.geometry import shape
+    part = set()
+    for x in items:
+        d = (x.get("datetime") or "")[:10]
+        g = x.get("geometry")
+        if start <= d <= end and g:
+            f = shape(g).buffer(0)
+            if not f.contains(outline) and f.intersection(outline).area > 0:
+                part.add(d)
+    return part - days_seen(items, outline, start, end)
 
 
 def summarise(items_by_source: dict[str, list[dict]], polys) -> dict:
