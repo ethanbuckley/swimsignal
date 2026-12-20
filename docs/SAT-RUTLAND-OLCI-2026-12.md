@@ -87,3 +87,34 @@ probably two granules (10 and 12 July) have no cloud flag on any margin pixel.
   days.
 - **Label:** post hoc on seen flag counts. A1 cannot reopen OLCI as a feature by itself; if it shows added days, the
   next step is a fresh period (June to August 2025, untouched) under the A1 rule as written here.
+
+## Result under A1 (post hoc, exploratory)
+
+- The flags were read again: same windows, and the stated-rule counts matched the first read in all 27 granules.
+- **2 of 27 granules usable** under A1: 10 July (6 valid margin pixels) and 12 July (8). Two more had a single valid
+  pixel (9 June, 10 July's other pass). The other 23 had cloud, cloud-margin or invalid flags on enough margin pixels
+  to fall under 4.
+- **Days added: none.** Sentinel-2 had a clear Rutland view on 9 July (the day before the 10 July pass) and on 12 July
+  itself. Sentinel-2 had 23 clear days in June to August; OLCI had 15 days with a granule and 2 usable.
+- **Agreement: not measurable.** One same-day pair (12 July): Sentinel-2 NDCI 0.019, OLCI analogue -0.476 over 5
+  pixels (3 of the 8 valid pixels had no reflectance value). One pair cannot be judged, and 8 were needed.
+- **Outcome: OLCI adds no days at Rutland under either rule.** Under the stated plan that closes OLCI for Rutland.
+  A1 gave no added days, so the fresh 2025 period named above is not run.
+
+## What is and is not established
+
+- Established: the real OLCI grid keeps a median of 8 pure + margin pixels over Rutland (6 to 11), close to the
+  nominal 7.1, so size alone does not rule OLCI out. In summer 2026 cloud and its margin removed almost every pass,
+  and the two passes that survived came on days Sentinel-2 also saw the lake.
+- Not established: whether a cloud-margin rule looser than the standard flags would add days (not tested, and doing
+  so after seeing this would be choosing a rule to pass), or whether the catalogue's thin July and August holdings (6
+  and 2 granules, none after 10 August) reflect the satellites or the free copy. *Inferred:* the free copy is
+  incomplete, since Sentinel-3A and 3B each pass over England most days. Not checked against the Copernicus archive.
+- Not measured at all: chlorophyll, algae, toxins, or anything about whether Rutland is safe to swim in.
+
+## Requests and data
+
+- 651 requests and 167.7 MB in all (one search, two failed reader runs, two full flag reads of 204 requests and 52 MB
+  each, one reflectance read of 4 requests), inside the 250 MB and 1,500-request caps. Before the statement: one June
+  search and a 4-request, 1 MB layout probe. Ledger and raw flag words in scratch only.
+- `data/research/sat_rutland_olci.v1.json` holds counts, dates and the one pair: no pixel values.
