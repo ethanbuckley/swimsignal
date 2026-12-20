@@ -7487,6 +7487,9 @@ Which overflows, and what they show:
 - **On the river and up its streams within 60 km** (**already decided**: `config.MAX_UPSTREAM_KM`, the distance a
   place's forecast traces). Each overflow from the build's own table (its link and place on it, network
   `b5724303`) is walked down the network; it counts if its water reaches the main stem within 60 km.
+  - *Corrected, 20 December 2026* ("Every river", "Water that only passes the mouth", below). Reaching the stem's
+    last node is not enough: the water must run on down a stem link. The York overflows on the Ouse reached the
+    Wharfe's last node at Cawood, in the Ouse below the Wharfe, and were listed on the Wharfe's page.
 - **Live state as an overflow's page reads it** (**already decided**: `overflow_record.live_said`). Discharging only
   when the feed is live and says so. Offline, out-of-date and no-feed overflows are counted under "No current
   reading", never as quiet (**already decided**: missing data is not a negative).
@@ -7873,6 +7876,39 @@ River Lark, River Mole (South Molton), River Blyth (Cramlington) and the index; 
 - A tributary's own forecast is not drawn; the strip is the main stem.
 - The stretch levels and the places' levels are compared for one day only.
 - Not seen in Safari or with a screen reader. Not seen live: Google's reading of the pages waits on the merge.
+
+**Water that only passes the mouth, corrected (20 December 2026).** **Corrects** "it counts if its water reaches the
+main stem" ("River pages, a draft", 14 December), a rule the search up from the stem (`up_to_stem`, "Build time",
+above) kept. The live Wharfe page listed the York overflows on the Ouse (Skeldergate Bridge, Terry Avenue, Esplanade
+York, Marygate Landing and others) and the Foss's, as "On the River Ouse, 16 km upstream of the river at 122 km from
+the top", with water that "may reach the river". The Wharfe ends at Cawood, where it meets the Ouse below York. The
+stem's last node is that confluence, and the search started from every stem node, so it went up the Ouse from there.
+That water passes the Wharfe's mouth and never enters the Wharfe.
+
+- **The rule** (**new**). An overflow counts when its water enters the stem. It is on a stem link, or its water reaches a
+  stem node that a stem link leaves (`stem_entries`, every stem node but the mouth). One case still counts at the
+  mouth. A link of the river's own, off the stem, that ends there carries the river's water, and so do the streams
+  that feed it (`own_arm_to_mouth`). On the Medlock, the Wheelock and Sketchley Brook an arm of the river's own ends at
+  the stem's last node; 68 overflows on those arms and their streams stay on their pages (29, 32 and 7).
+- **Tributaries on the line** (**new**, same rule). A named stream that meets the river at its mouth joins the river
+  below, so it is no longer drawn as a tributary. 278 pages lose one name. 243 of them were the river below, which the
+  line already hid at the end ("Meets the River Ouse"). The other 35 were not hidden and were wrong, such as the River Mersey at
+  the end of the Bollin, the River Yare at the end of the Bure and the River Tame at the end of Hockley Brook.
+- **Its effect**, from the live build of 12:10 UTC on 20 December, its `state` release of 12:14 and an overflow table
+  rebuilt in a scratch root, with `scripts/make_river_pages.py` before and after. All 498 pages are still written
+  (which rivers get a page counts overflows on a river's own links, which this does not change). 315 pages lose
+  overflows and none gain. Overflow entries across the pages fall from 41,389 to 20,602, and overflows discharging or
+  stopped within 48 hours from 5,141 to 2,689. Of the 20,787 removed, 12,762 were on other named streams, 5,784 on the
+  river below, 2,236 on unnamed links and 5 on a different stream of the same name (Chorlton Brook, Mill Stream). Every
+  removed overflow had been placed at the river's last km. The Wharfe falls from 214 overflows to 75, and from 25
+  discharging or stopped within 48 hours to 9; none on the Ouse or the Foss is left. The largest falls are on rivers
+  that end in a bigger one, such as the Erewash 427 to 69, the Leen 398 to 40, Oakenshaw Beck 354 to 6. The network and
+  poll history fingerprints were the same before and after. Test:
+  `test_water_that_only_reaches_the_mouth_down_another_river_is_not_counted`.
+- **Figures above are as they were.** The counts recorded on 13 and 14 December (3,628 entries in the samples, and
+  the rest) were made under the old rule and are kept as recorded; they overstate the overflows that reach each river.
+- **Not done.** The Medlock, the Wheelock and Sketchley Brook say "Reaches the sea": their last node has no way out in
+  the network, though all three are inland. Not checked on the live site after the merge.
 
 ## Samples here by river groups (14 December 2026)
 
