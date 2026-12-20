@@ -56,3 +56,30 @@ conditions, actions and folded rows (**already decided** split; the right column
 Build it behind `?ui=next` on its own branch, with the same screenshot set (four widths, warning and missing-day
 states) and smoke cases for the advice block, the day carried in and out, and every folded section still reachable
 by keyboard.
+
+## Working preview (20 December 2026)
+
+Built on `claude/place-next-preview`, off for everyone. Turn it on in one browser with `?place=next` on any place's
+address, and off again with `?place=current`. The build's prerendered place pages never draw it.
+
+What differs from the proposal:
+
+- **Readings apart from forecasts** (**new**): each condition tile says what it is. "Reading" (a gauge, a turbidity
+  sensor, a water thermometer) has a solid left edge as well as the word. "Forecast", "Estimate" and "Fallen and
+  forecast" have the word only. Daylight has none.
+- **The dated forecast** (**new** wording): the answer opens "Forecast for Today, Sunday 20 December · Issued 01:26",
+  before the level.
+- **Less text** (**new**): the answer keeps the level, the five days, one reason (nxWhy), the river-high hazard, the
+  bold part of what to do, and "Today's official advice was not checked" where it applies. The rest (lead, the
+  scale, the other reasons, when it clears, the note that official advice is separate) is under "More about this
+  level".
+- **Actions** (**new**): Share (a sheet: picture, text, link, calendar), Log a swim (jumps to Your swims), Plan. Alerts
+  stay where they are drawn now, under the actions, because they only appear when the level is raised. This differs
+  from the proposal, which put Alerts in the row.
+- **Groups** (**new**): the folded rows are in four groups, named for screen readers only: why this level, the
+  record here, around here, swimmers.
+- **Wide screens** (**already decided** split): from 1,100 px the photo, advice, name, answer and actions on the
+  left (440 px); conditions, chart, rain and the folded rows on the right.
+
+Screenshots in `place-preview/`: Ilkley and Waterhead from the live data of 20 December 01:26, and two states from an
+edited copy of 19 December's data (official notice at Waterhead, two days removed at Rydal), named `-edited`.

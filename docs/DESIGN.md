@@ -9089,3 +9089,10 @@ only, name the statistic used, never "usual". Code: `src/dipcast/rain_week.py`, 
 - **Frozen file, no request**: `data/processed/rain_week_norm.v1.json` (about 200 KB, read by the build, not shipped
   to the browser) holds each square's 25th and 75th percentiles for every day of the year. The line rides in
   `rain_timeline.week` in `data/spot/<id>.json`.
+
+### A place's page in the next look: preview only (20 December 2026)
+
+**New**, behind `?place=next` and off by default (docs/redesign-next-2026-12/PLACE-PAGES-PROPOSAL.md, "Working
+preview"). Same parts as the current place page, reordered: official advice before the name, then the dated forecast,
+then actions, then conditions with each marked as a reading or a forecast, then the chart, rain and folded rows. Not
+the default until Ethan has reviewed it.

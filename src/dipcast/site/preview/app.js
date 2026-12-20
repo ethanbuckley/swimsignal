@@ -156,6 +156,10 @@ const PREVIEW = HOME !== '';
 // the head takes the class off where this browser asked for the earlier look ("?ui=current", kept until "?ui=next").
 // The build's prerender has no classList: it draws the next look, as a first visit sees it.
 const NEXT = (() => { const c = document.documentElement.classList; return c ? c.contains('nx') : true; })();
+// The place page's next look (docs/redesign-next-2026-12/PLACE-PAGES-PROPOSAL.md), for review only: ?place=next turns it
+// on in this browser and ?place=current turns it off (index.html's head script, class "pn"). Off by default and in the
+// build's prerendered copies, so nobody sees it unless they ask for it (20 December 2026).
+const PN = (() => { const c = document.documentElement.classList; return c ? NEXT && c.contains('pn') : false; })();
 // The app these pages were made to replace, while they are a preview beside it at the root. Once these pages are the
 // site it is no longer published (8 December 2026): classic/ addresses go to these pages, and nothing here links it.
 const classic = (path = '') => ((PREVIEW ? '' : 'classic/') + path) || './';
@@ -2354,6 +2358,7 @@ function swimmersSaid(s) {
 }
 function placeHtml() {
   const s = spotOf(route.id), pt = route.point ? POINTS.get(route.id) : null;
+  if (PN && s && !s.unlisted && !s.error) return pnPlaceHtml(s);
   if (!s && route.point) return `${bar(true)}<main id="main" class="home"><section class="opening"><p class="backline"><a href="${link({ view: 'map', day: route.day })}">${IC.back}Map</a></p>
     <h1 id="title" tabindex="-1">${pt && pt.failed ? 'No forecast could be made' : 'Working out the forecast'}</h1>
     <p class="lede" role="status">${pt && pt.failed ? `Could not make a forecast for this point: ${esc(pt.failed)}.` : 'For the point you picked on the map…'}</p></section>${foot()}</main>${tabbar()}`;
@@ -2387,6 +2392,88 @@ function placeHtml() {
     ${s.unlisted || !outdoorsHtml(s) ? '' : foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s))}
     ${logHtml(s)}
     ${foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))}
+    ${foot()}
+  </main>${tabbar()}`;
+}
+// ---------------------------------------------------------------- a place's page, the next look (preview, PN)
+// The same parts as placeHtml, in the proposal's order: the photo with Back and Save; official advice in full; the name
+// and the dated forecast (the day's level, the five days as cells, one reason, what to do); the actions; the day's
+// conditions with each marked as a reading or a forecast; the river's chart and the rain; then every other section as
+// a folded row, grouped. The rest of what the answer says is under "More about this level". Nothing is removed: each
+// mount (alerts, the chart, the log, the record) finds its slot by the same id.
+// A condition is a reading when an instrument measured it (a gauge, a turbidity sensor, a water thermometer), a forecast
+// or estimate when a model made it. Daylight is neither.
+function pnTag(c) {
+  if (/^(River|Lake) level$/.test(c.k)) return c.v === 'No current reading' ? '' : 'Reading';
+  if (c.k === 'River cloudiness') return 'Reading';
+  if (c.k === 'Water') return /^Measured/.test(c.note || '') ? 'Reading' : 'Estimate';
+  if (c.k === 'Rain') return 'Fallen and forecast';
+  return c.k === 'Daylight' ? '' : 'Forecast';
+}
+function pnConds(s, day) {
+  const a = P.answer(s, day, DATA, now());
+  if (!a.conditions.length) return '';
+  const tile = c => { const t = pnTag(c); return `<div class="pn-tile${t === 'Reading' ? ' pn-read' : ''}"><dt>${esc(c.k)}${t ? `<span class="pn-tag">${esc(t)}</span>` : ''}</dt>${conditionValue(c, s)}</div>`; };
+  return `<section class="pn-conds" aria-labelledby="pn-conds-h"><h2 id="pn-conds-h">Conditions ${esc(dayWord(day))}</h2><dl class="pn-grid">${a.conditions.map(tile).join('')}</dl>`
+    + (a.cold ? `<p class="meta"><b>Cold water.</b> ${esc(a.cold)} <a href="${esc(P.COLD_URL)}">RNLI: cold water shock</a></p>` : '')
+    + (a.shore ? `<p class="meta"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '') + '</section>';
+}
+function pnAnswer(s, day) {
+  const a = P.answer(s, day, DATA, now()), steps = P.nextSteps(s, day, DATA.spots, miles), raised = rank(a.level) >= 1 || !!P.official(s);
+  const act = String(a.act || ''), cut = act.search(/[.:]\s/), first = cut < 0 ? act : act.slice(0, cut + 1), rest = cut < 0 ? '' : act.slice(cut + 2);
+  const btn = (st, primary) => st.kind === 'nearby' ? `<a class="btn${primary ? ' primary' : ''}" href="#nearby" data-do="jump" data-to="nearby">${esc(st.label)}</a>`
+    : st.kind === 'day' ? `<a class="btn${primary ? ' primary' : ''}" href="${link({ id: s.id, day: st.date })}" data-day="${st.date}">${esc(st.label)}</a>`
+    : st.nearest ? `<p class="act-none">${esc(st.label)}. Nearest at lower risk: <a href="${link({ id: st.nearest.id, day })}">${esc(st.nearest.name)}</a>, ${esc(st.nearest.said)}.</p>`
+    : `<p class="act-none">${esc(st.label)}.</p>`;
+  const why = a.why.length ? (NEXT ? nxWhy(s, day) : a.why[0]) : '';
+  const more = [a.lead, a.modelled, ...a.why.slice(1), a.clears, a.apart, ...a.notes].filter(Boolean);
+  const unchecked = a.unchecked ? `<p class="unchecked">${esc(a.unchecked.text)} ${a.unchecked.link ? `<a href="${esc(a.unchecked.link)}">${esc(a.unchecked.words)}</a>.` : ''}</p>` : '';
+  return `<section class="answer pn-answer" aria-labelledby="answer-h">
+    <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel)}</b> · ${esc(P.issuedWords(DATA, now()).text)}</p>
+    <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2>
+    ${nxDayHead()}${nxCells(s).replace(`href="${link({ id: s.id, day })}"`, m => `${m} aria-current="date"`)}
+    ${why ? `<p class="why">${esc(why)}</p>` : ''}
+    ${flowHtml(s)}
+    ${raised ? `<div class="act"><p class="act-line"><b>${esc(first)}</b></p>${steps.length ? `<div class="act-go">${steps.map((st, i) => btn(st, i === 0)).join('')}</div>` : ''}</div>` : ''}
+    ${unchecked}
+    ${more.length || rest ? `<details class="pn-more"><summary>More about this level</summary>${rest ? `<p>${esc(rest)}</p>` : ''}${more.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : ''}
+    <p class="meta pn-not">A forecast, not a water test. Check the signs at the water.</p>
+  </section>`;
+}
+function pnPlaceHtml(s) {
+  const day = placeDay(s), hero = photoOf(s.id), isKept = shownList(LISTS).spots.includes(s.id), o = P.official(s);
+  const missed = route.day && route.day !== day ? `<p class="notice" role="note"><b>This link was for ${esc(P.longDate(route.day))}.</b> That day is no longer in the forecast, so this shows today.</p>` : '';
+  const tools = `<div class="tools"><a class="tool" href="${link({ day })}">${IC.back}<span>All places</span></a><span class="tools-r"><button type="button" class="tool" data-do="keep" aria-pressed="${isKept}">${IC.save}<span>${isKept ? 'Saved' : 'Save'}</span></button></span></div>`;
+  const log = logHtml(s);
+  const actions = `<div class="pn-actions">
+      <button type="button" class="pn-act" data-do="jump" data-to="pn-share">${IC.share}<span>Share</span></button>
+      ${log ? `<a class="pn-act" href="#yourswims" data-do="jump" data-to="yourswims">${NX_IC.book}<span>Log a swim</span></a>` : ''}
+      ${canPlanHere(s) ? `<a class="pn-act" href="${esc(planHereLink(s, day))}" data-plan-new>${IC.plan}<span>Plan</span></a>` : ''}</div>
+    <div class="clear-line" id="clear-line"></div><p class="meta clear-msg" id="clear-msg" role="status"></p><div class="clear-line suit-line" id="suit-line"></div><p class="meta clear-msg" id="suit-msg" role="status"></p>`;
+  const share = nxSheet('pn-share', 'Share this forecast', `<p class="meta">${esc(s.name)}, ${esc(dayWord(day))}.</p><p class="pn-sharebtns">`
+    + `<button type="button" class="btn" data-do="share-picture">As a picture</button><button type="button" class="btn" data-do="chat-text">${chatShares() ? 'As text' : 'Copy as text'}</button>`
+    + `<button type="button" class="btn" data-do="share">Link</button>${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}</p>`
+    + '<p class="meta chat-said" id="chat-said" role="status"></p>');
+  const group = (title, parts) => { const body = parts.filter(Boolean).join(''); return body ? `<section class="pn-group" aria-label="${esc(title)}"><h2 class="pn-gh sr">${esc(title)}</h2>${body}</section>` : ''; };
+  return `${bar(true)}<main id="main" class="place pn-place${hero ? ' has-photo' : ''}">
+    <div class="pn-left">
+      ${hero ? `<figure class="hero"><img src="guides/photos/${encodeURIComponent(hero.file)}" width="${hero.w}" height="${hero.h}" alt="${esc(String(hero.caption || s.name).replace(/[.\s]+$/, ''))}." decoding="async" fetchpriority="high">${tools}<figcaption>${credit(hero)}</figcaption></figure>` : tools}
+      ${officialHtml(o)}
+      <div class="head"><h1 id="title" tabindex="-1">${esc(s.name)}</h1><p class="kind">${esc(kindLine(s))}</p><p class="meta" id="tool-said" role="status"></p></div>
+      ${stale()}${missed}
+      ${pnAnswer(s, day)}
+      ${actions}
+    </div>
+    <div class="pn-right">
+      ${pnConds(s, day)}
+      ${window.RiverChart ? window.RiverChart.slot(s, day === today(), now()) : ''}
+      ${rainDaysTile(s)}
+      ${group('Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}
+      ${group('The record here', [foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s)), labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : '', foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))])}
+      ${group('Around here', [nearbyHtml(s, day), foldSec(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? foldSec(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : ''])}
+      ${group('Swimmers', [log, foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))])}
+    </div>
+    ${share}
     ${foot()}
   </main>${tabbar()}`;
 }

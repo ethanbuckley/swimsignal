@@ -1,0 +1,47 @@
+// The place page's next look (?place=next), a preview for review (20 December 2026): off unless asked for, official
+// advice before the name, readings marked apart from forecasts, and every part of the current page kept.
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'src/dipcast/site/preview');
+const APP = fs.readFileSync(path.join(DIR, 'app.js'), 'utf8'), INDEX = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
+const fn = name => APP.match(new RegExp(`function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n\\}`))[0];
+
+test('off by default: only ?place=next turns it on, ?place=current turns it off, and the prerender never draws it', () => {
+  assert.match(APP, /const PN = \(\(\) => \{ const c = document\.documentElement\.classList; return c \? NEXT && c\.contains\('pn'\) : false; \}\)\(\);/);
+  assert.match(INDEX, /if \(p === 'next'\) localStorage\.setItem\('dipcast\.place', 'next'\); else if \(p === 'current'\) localStorage\.removeItem\('dipcast\.place'\);/);
+  assert.match(INDEX, /if \(localStorage\.getItem\('dipcast\.place'\) === 'next'\) d\.classList\.add\('pn'\);/);
+  assert.doesNotMatch(INDEX, /<html[^>]*class="[^"]*\bpn\b/);
+  assert.match(APP, /if \(PN && s && !s\.unlisted && !s\.error\) return pnPlaceHtml\(s\);/);
+});
+
+test('a reading is marked as a reading, a model\'s figure as a forecast or estimate', () => {
+  const pnTag = new Function(`${fn('pnTag')}; return pnTag;`)();
+  assert.equal(pnTag({ k: 'River level', v: 'Usual level' }), 'Reading');
+  assert.equal(pnTag({ k: 'Lake level', v: 'Very high' }), 'Reading');
+  assert.equal(pnTag({ k: 'River level', v: 'No current reading' }), '');
+  assert.equal(pnTag({ k: 'River cloudiness', v: 'Clear' }), 'Reading');
+  assert.equal(pnTag({ k: 'Water', v: '9.1 °C', note: 'Measured at Ilkley, 2 h ago.' }), 'Reading');
+  assert.equal(pnTag({ k: 'Water', v: 'About 8 °C', note: 'A provisional estimate' }), 'Estimate');
+  assert.equal(pnTag({ k: 'River level forecast', v: 'Likely to fall' }), 'Forecast');
+  assert.equal(pnTag({ k: 'Rain', v: '9 mm' }), 'Fallen and forecast');
+  assert.equal(pnTag({ k: 'Air', v: '8°' }), 'Forecast');
+  assert.equal(pnTag({ k: 'Daylight', v: '08:23 to 15:46' }), '');
+});
+
+test('the page keeps every part: advice first, the dated forecast, alerts, sharing, the log, the chart, rain and upstream', () => {
+  const page = fn('pnPlaceHtml'), answer = fn('pnAnswer');
+  const order = ['officialHtml(o)', '<h1 id="title"', 'pnAnswer(s, day)', '${actions}', 'pnConds(s, day)', 'RiverChart.slot', 'rainDaysTile(s)', 'upstreamHtml(s, day)'];
+  const at = order.map(x => page.indexOf(x));
+  assert.ok(at.every(i => i > 0), `missing: ${order.filter((x, i) => at[i] < 0)}`);
+  assert.deepEqual([...at].sort((a, b) => a - b), at, 'in this order');
+  for (const id of ['clear-line', 'suit-line', 'clear-msg', 'chat-said', 'tool-said'])
+    assert.match(page, new RegExp(`id="${id}"`), id);
+  for (const k of ['share-picture', 'chat-text', 'place-ics', 'keep']) assert.match(page, new RegExp(`data-do="${k}"`), k);
+  for (const k of ['behind', 'upstream', 'riverdays', 'record', 'lab', 'groupsamples', 'getthere', 'toilets', 'access', 'after', 'outdoors', 'swimmers'])
+    assert.match(page, new RegExp(`'${k}'`), k);
+  assert.match(page, /logHtml\(s\)/); assert.match(page, /nearbyHtml\(s, day\)/); assert.match(page, /\$\{stale\(\)\}\$\{missed\}/);
+  assert.match(answer, /<b>Forecast for \$\{esc\(a\.dateLabel\)\}<\/b> · \$\{esc\(P\.issuedWords\(DATA, now\(\)\)\.text\)\}/);
+  assert.match(answer, /\$\{flowHtml\(s\)\}/, 'the river-high hazard stays in the answer');
+  assert.match(answer, /\$\{unchecked\}/, 'unchecked official advice stays in the answer');
+  assert.match(answer, /<details class="pn-more"><summary>More about this level<\/summary>/);
+  assert.match(answer, /A forecast, not a water test\./);
+});
