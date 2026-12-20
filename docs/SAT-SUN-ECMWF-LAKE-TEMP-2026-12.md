@@ -239,3 +239,14 @@ series, so none was dropped.
 Development research only. Not a live temperature forecast, and nothing on the site changes. Kept as they stand: the
 SAT-SKY null, this record's 0.040 °C seen-data result, and the frozen 2027 file and design. The next check is the 2027
 run log, after 31 October 2027.
+
+## The recent-years shift (C0): already tested elsewhere (20 December 2026)
+
+C0's -0.115 °C looked like a lead: the 2000-12 model runs cold for recent years. It is not a new one.
+- The live estimate is not this model. It was fitted on May-September **2000-2022** (`water_temp_model.json`,
+  `trained_on`), and own-record offsets (C1) have corrected each place's bias since 12 December 2026.
+- #936 diagnosed the same drift in the live estimate: +0.28 °C at all lakes in 2000-05, -0.27 in 2026.
+- #959 tested it as a correction (`docs/WATER-TEMP-LAKES-DRIFT-LAG-2026-12.md`): a pooled drift line (L2a) gained
+  nothing, +0.005 [-0.025, +0.035]; a recent lake offset (L2b) helped but failed the large-lake condition.
+So C0 is the same drift, seen through an older training window. No new test is warranted, and nothing here changes
+the lake estimate.
