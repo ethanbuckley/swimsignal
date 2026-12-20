@@ -2256,6 +2256,20 @@ function outdoorsHtml(s) {
     <p class="meta">Protected sites can have their own rules on access, dogs, fires and boats: follow the signs there. Open access land is land you may walk on; it does not give a right to swim, launch a boat or park, and parts can close for a time. From Natural England's maps of England, not checked on the ground.</p>
     <p class="meta">© Natural England copyright. Contains Ordnance Survey data © Crown copyright and database right. <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p></section>`;
 }
+// Wildlife recorded nearby (docs/DESIGN.md, "Wildlife recorded nearby", 20 December 2026): the face and the section are
+// written by the build (src/dipcast/wildlife.py, from data/raw/wildlife.json) into the place's own file, escaped there, so
+// a place page and a water's page say the same; preview/wildlife.js shades the sheet's map. A listed place only; no file
+// entry, no tile.
+const wildlifeOf = s => { const got = details.get(s.id), w = got && got.detail && got.detail.wildlife;
+  return w && typeof w.html === 'string' && typeof w.face === 'string' && /^<section class="theplace wildlife"/.test(w.html) ? w : null; };
+// The water temperature for the time of year (docs/DESIGN.md, "The water temperature against the same weeks in past
+// years", 20 December 2026): built by src/dipcast/water_season.py into the place's file, escaped there. Shown only while
+// its reading is under 24 hours old, as the Water figure's own rule (model.js, waterTemp), and only today.
+const seasonTile = s => { const got = details.get(s.id), w = got && got.detail && got.detail.water_season;
+  const ok = w && typeof w.html === 'string' && typeof w.face === 'string' && /^<section class="theplace wseason"/.test(w.html)
+    && now() - Date.parse(w.observed_at) < 24 * 3600e3;
+  return s.unlisted || !ok ? '' : foldSec(w.html, 'wseason', w.face); };
+const wildlifeTile = s => { const w = wildlifeOf(s); return s.unlisted || !w ? '' : foldSec(w.html, 'wildlife', w.face); };
 // Samples here by river groups (docs/DESIGN.md, "Samples here by river groups", 14 December 2026): results that
 // river-testing groups have published for the water at this place, from the place's own file (group_samples,
 // src/dipcast/group_samples.py): one entry per group's sampling point on the same river within 1 km, nearest first. An
@@ -2397,6 +2411,7 @@ function placeHtml() {
     ${s.unlisted || !accessHtml(s) ? '' : foldSec(accessHtml(s), 'access', accessSaid(s))}
     ${s.unlisted || !afterHtml(s) ? '' : foldSec(afterHtml(s), 'after', afterSaid(s))}
     ${s.unlisted || !outdoorsHtml(s) ? '' : foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s))}
+    ${seasonTile(s)}${wildlifeTile(s)}
     ${logHtml(s)}
     ${foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))}
     ${foot()}
@@ -2507,8 +2522,8 @@ function pnPlaceHtml(s) {
       ${window.RiverChart ? window.RiverChart.slot(s, day === today(), now()) : ''}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}
       ${rainDaysTile(s)}
       ${group('Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}
-      ${group('History', [foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s)), labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : '', foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))])}
-      ${group('Around here', [placeSec(s, placeFactsHtml(s)), nearbyHtml(s, day), foldSec(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? foldSec(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : ''])}
+      ${group('History', [seasonTile(s), foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s)), labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : '', foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))])}
+      ${group('Around here', [placeSec(s, placeFactsHtml(s)), nearbyHtml(s, day), foldSec(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? foldSec(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : '', wildlifeTile(s)])}
       ${group('Swimmers', [log, foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))])}
     </div>
     ${foot()}

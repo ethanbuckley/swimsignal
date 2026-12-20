@@ -38,6 +38,8 @@ data/processed/*
 !data/processed/lake_range_usual.v1.json
 !data/processed/river_usual.v1.json
 !data/processed/river_usual_winter.v1.json
+# Each EA water temperature sensor's readings by time of year, to 2025 (scripts/make_water_temp_usual.py, water_season.py)
+!data/processed/water_temp_usual.v1.json
 !data/processed/rain_usual.v1.json
 !data/processed/beach_rain_gauges.v1.json
 !data/processed/place_rain_gauges.v1.json
@@ -136,6 +138,10 @@ data/raw/*
 !data/raw/amenities.json
 # National parks, National Landscapes, open access land and protected nature sites near each place (Natural England, OGL v3.0; scripts/make_designations.py).
 !data/raw/designations.json
+# Open-licence wildlife records near each place, and hand-checked notes (scripts/make_wildlife.py, wildlife.py)
+!data/raw/wildlife.json
+!data/raw/wildlife_notes.json
+!data/raw/sea_life.json
 /site/
 .claude/
 /state/
