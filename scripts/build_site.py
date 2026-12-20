@@ -3345,7 +3345,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "rain.js", "app.js")
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "rain.js", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # The redesign as the site (docs/DESIGN.md, "The switch"): with DIPCAST_REDESIGN=1 the build writes the redesign's
 # pages at the site's own addresses (/, spot/<id>/, plan/, saved/) and the app they replace at classic/. Unset, or
@@ -3353,7 +3353,7 @@ PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 REDESIGN_ENV = "DIPCAST_REDESIGN"
 # What the preview's own file says of where it is, which the build rewrites for each page it writes from it.
 PREVIEW_BASE = '<base href="../">'
-PREVIEW_HOME = '<html lang="en-GB" data-home="preview/">'
+PREVIEW_HOME = '<html lang="en-GB" data-home="preview/"'
 PREVIEW_BRAND = '<a class="brand" href="preview/">'
 # The head a page of the site's own carries and the preview's file does not: the Home Screen app's manifest and icon.
 REDESIGN_HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n'
@@ -3440,7 +3440,7 @@ def redesign_shell(shell: str, base: str, live: bool = False) -> str:
     shell = shell.replace(PREVIEW_BASE, f'<base href="{escape(base)}">', 1)
     if not live:
         return shell
-    shell = shell.replace(PREVIEW_HOME, '<html lang="en-GB" data-home="">', 1).replace(PREVIEW_BRAND, '<a class="brand" href="./">', 1)
+    shell = shell.replace(PREVIEW_HOME, '<html lang="en-GB" data-home=""', 1).replace(PREVIEW_BRAND, '<a class="brand" href="./">', 1)
     for note in (r"<!-- A redesign kept beside the live site.*?-->\n", r"<!-- Every address below is read against.*?-->\n"):
         shell = re.sub(note, "", shell, count=1, flags=re.DOTALL)   # what the preview's file says of being a preview
     shell = shell.replace(PREVIEW_NOINDEX + "\n", "", 1).replace("</title>", "</title>\n" + REDESIGN_HEAD, 1)

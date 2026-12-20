@@ -39,7 +39,7 @@ test('the page is out of search engines, shares only the rules, and keeps the li
     ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'preview/host.js', 'reviews.js', 'visits.js', 'illness.js',
       'spotscores.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/river.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/app.js']);
   // Every address is read against the site's root, as the live pages' are: the page says where that is, and where it is under it.
-  assert.match(PAGE, /<html lang="en-GB" data-home="preview\/">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
+  assert.match(PAGE, /<html lang="en-GB" data-home="preview\/" class="nx">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
   assert.ok(PAGE.indexOf('<base href="../">') < PAGE.indexOf('href="fonts/'), 'the <base> comes before the first relative address');
   for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['map.js', MAP], ['alerts.js', ALERTS], ['river.js', RIVER]]) assert.doesNotMatch(text.replace('<base href="../">', ''), /["'`(]\.\.\//, `${name}: nothing is asked for from "../"`);
   assert.doesNotMatch(CSS, /text-transform:\s*uppercase|linear-gradient|border-radius:\s*(?:999|[1-9]\d)px|letter-spacing:\s*0?\.\d+em/);   // the looks Ethan named as machine-made
@@ -425,7 +425,8 @@ test('the build draws each page with the page\'s own script, as at the moment th
   assert.equal(ageless('Issued 13:21, 0 min ago · A forecast'), 'Issued 13:21 · A forecast'); assert.equal(ageless('Issued Tue 13:21, 3 days ago.'), 'Issued Tue 13:21.');
   // Its links are the places' own addresses and the opening's, each a page the build writes.
   assert.match(page, /href="preview\/spot\/a\/\?day=2026-11-28" data-day="2026-11-28"/); assert.match(page, /<a class="brand" href="preview\/">/);
-  assert.match(page, /<span class="tag">Preview<\/span>/); assert.match(page, /href="\.\/">Current site<\/a>/);
+  // The next look is the site's look since 20 December 2026: its header and its four tabs, drawn as a first visit sees them.
+  assert.match(page, /<header class="bar nx-bar">/); assert.match(page, /<nav class="tabbar nx-tabs" aria-label="Main">/);
   assert.match(page, /src="guides\/photos\/geograph-1\.jpg"/); assert.match(page, /href="methods\.html"/);
   // As the site's own pages: the same page at the site's addresses, with no word of a preview, and since 8 December
   // 2026 no link to the earlier version either (classic/ addresses open these pages).

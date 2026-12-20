@@ -66,24 +66,24 @@ const PAGES = [
   // The redesign's Plan a swim, typed into a letter at a time (17 Dec 2026): the field keeps its width and the towns
   // that match are listed under it, never beside it (they had taken a column of the form's grid from 620 px, so the
   // field went from 630 to 133 px wide as a name was typed); a town picked draws the plan from it.
-  ['preview/?view=plan', '#from', 'plan-typing'],
+  ['preview/?ui=current&view=plan', '#from', 'plan-typing'],
   // From a seaside town with "Beaches and sea": the beaches nearest first, with the RNLI's lifeguards, and no level.
   [`preview/?view=plan#day=${DAY}&from=Bude&at=50.83%2C-4.55&within=20&kind=sea`, '#results .sea li', 'plan-sea'],
   // An outing whose spot is not in its plan (a plan for beaches, the spot a river): its box still shows the spot.
   [`preview/?view=plan#day=${DAY}&from=Bude&at=50.83%2C-4.55&within=20&kind=sea&spot=thames-henley&act=paddle`, '#outing', 'outing-chosen'],
   // Henley under official advice (19 Dec 2026, Ullswater was offered as plan B under advice against bathing): it is
   // never the best bet, plan B or "Also within reach", and is listed apart with its advice.
-  [`preview/?view=plan#day=${DAY}&from=Reading&at=51.45%2C-0.97&within=0`, '#answer', 'plan-advice'],
+  [`preview/?ui=current&view=plan#day=${DAY}&from=Reading&at=51.45%2C-0.97&within=0`, '#answer', 'plan-advice'],
   // The next look (?ui=next, 19 Dec 2026): its four pages draw, Saved both empty and with two places. ?ui=next is kept
   // in localStorage; every preview page above has a case, which clears it first, so they still run the current look.
-  ['preview/?ui=next', '#q'],
-  [`preview/?ui=next&view=plan#day=${DAY}&from=Reading&at=51.45%2C-0.97&within=50`, '#from'],
-  ['preview/?ui=next&view=map', '#mq'],
-  ['preview/?ui=next&view=saved', '.nx-empty', 'nx-empty'],
-  ['preview/?ui=next&view=saved', '.nx-scard', 'nx-saved'],
+  ['preview/', '#q'],
+  [`preview/?view=plan#day=${DAY}&from=Reading&at=51.45%2C-0.97&within=50`, '#from'],
+  ['preview/?view=map', '#mq'],
+  ['preview/?view=saved', '.nx-empty', 'nx-empty'],
+  ['preview/?view=saved', '.nx-scard', 'nx-saved'],
   // Ethan's review of #1051: a place under advice against bathing is never suggested (it was plan B with a green
   // "Low risk" and no warning), and the day planned goes with you to the map (it went back to today).
-  [`preview/?ui=next&view=plan#day=${DAY2}&from=Reading&at=51.45%2C-0.97&within=0`, '.nx-answer', 'nx-advice'],
+  [`preview/?view=plan#day=${DAY2}&from=Reading&at=51.45%2C-0.97&within=0`, '.nx-answer', 'nx-advice'],
 ];
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
@@ -147,6 +147,8 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
     await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, s);
     await send('Network.enable', {}, s); await send('Network.setBypassServiceWorker', { bypass: true }, s);
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile }, s);
+    // Each page starts with no choice of look kept: a "?ui=current" in its address keeps it, for that page only.
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.removeItem('dipcast.ui'); } catch (e) {}` }, s);
     await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const T = ${NOW}, D = Date;
       class F extends D { constructor(...a) { super(...(a.length ? a : [T + (performance.now() | 0)])); } static now() { return T + (performance.now() | 0); } }
       globalThis.Date = F; })();` }, s);

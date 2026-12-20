@@ -151,16 +151,11 @@ const MARK = '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" he
 // once these are the site's own pages (build_site.write_redesign; the build writes it on <html data-home>).
 const SITE = new URL('./', document.baseURI).pathname, HOME = document.documentElement.dataset.home || '', BASE = SITE + HOME;
 const PREVIEW = HOME !== '';
-// The next look (docs/DESIGN.md, "The next look", 19 December 2026): Home, Plan, Map and Saved redrawn from the ground
-// up, for Ethan's review before it replaces anything. "?ui=next" turns it on in this browser and "?ui=current" turns it
-// off again; nothing else does, so the build's pages, its prerender and every other reader get the pages as they are.
-const NEXT = (() => { let on = false;
-  try { const q = new URLSearchParams(location.search).get('ui');
-    if (q === 'next') localStorage.setItem('dipcast.ui', 'next'); else if (q === 'current') localStorage.removeItem('dipcast.ui');
-    on = localStorage.getItem('dipcast.ui') === 'next'; } catch (e) { on = false; }
-  return on; })();
-if (NEXT) { document.documentElement.classList.add('nx');
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'preview/next.css'; document.head.appendChild(css); }
+// The next look (docs/DESIGN.md, "The next look"): Home, Plan, Map and Saved redrawn from the ground up, the site's
+// look since 20 December 2026. The page's <html> carries class "nx" and its head links preview/next.css; a script in
+// the head takes the class off where this browser asked for the earlier look ("?ui=current", kept until "?ui=next").
+// The build's prerender has no classList: it draws the next look, as a first visit sees it.
+const NEXT = (() => { const c = document.documentElement.classList; return c ? c.contains('nx') : true; })();
 // The app these pages were made to replace, while they are a preview beside it at the root. Once these pages are the
 // site it is no longer published (8 December 2026): classic/ addresses go to these pages, and nothing here links it.
 const classic = (path = '') => ((PREVIEW ? '' : 'classic/') + path) || './';
