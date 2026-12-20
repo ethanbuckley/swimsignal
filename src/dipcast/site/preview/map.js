@@ -101,10 +101,10 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
       for (const p of HOME.shown || HOME.points) { const q = HOME.map.latLngToContainerPoint([p.lat, p.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < d) { d = r; best = p; } }
       if (!best) { let dw = 20; for (const w of HOME.waters && SHOW.waters ? HOME.waters : []) { const q = HOME.map.latLngToContainerPoint([w.lat, w.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dw) { dw = r; best = { id: 'water:' + w.id }; } } }
       // Then an overflow within 16 px, whose dot is 7 px across: its own words open, and the tap is not read as water.
-      if (!best && SHOW.overflows) { let dov = 16, hit = null; HOME.olayer.eachLayer(l => { if (!l.getPopup()) return; const q = HOME.map.latLngToContainerPoint(l.getLatLng()), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dov) { dov = r; hit = l; } });
+      if (!best && ovOn()) { let dov = 16, hit = null; HOME.olayer.eachLayer(l => { if (!l.getPopup()) return; const q = HOME.map.latLngToContainerPoint(l.getLatLng()), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dov) { dov = r; hit = l; } });
         if (hit) { hit.openPopup(); return; } }
       if (best || !HOME.onWater) HOME.onPick(best ? best.id : null); else HOME.onWater(e.latlng.lat, e.latlng.lng, HOME.map.getZoom()); });
-    HOME.map.createPane('overflows').style.zIndex = 380; HOME.olayer = L.layerGroup(); if (SHOW.overflows) HOME.olayer.addTo(HOME.map);
+    HOME.map.createPane('overflows').style.zIndex = 380; HOME.olayer = L.layerGroup(); if (ovOn()) HOME.olayer.addTo(HOME.map);
     HOME.map.on('moveend', () => homeOverflows().catch(() => { HOME.olayer.clearLayers(); if (HOME.ov) HOME.ov.shown(null); }));
     HOME.map.createPane('outside').style.zIndex = 390; HOME.wlayer = L.layerGroup(); if (SHOW.waters) HOME.wlayer.addTo(HOME.map); HOME.canvas = L.canvas({ pane: 'outside' });
     // Smaller with the whole country in view, where 906 full rings drew the coast as a black line.
@@ -176,36 +176,52 @@ function ovFetch(k) {
   OV_TILES.set(k, p); if (OV_TILES.size > OV_KEEP) OV_TILES.delete(OV_TILES.keys().next().value);
   return p;
 }
+// recent: a spill that stopped in the last 48 hours (model.js recentStop), a ring in the spill's colour around paper,
+// never filled, so it does not read as discharging.
 const MARK = { spilling: { radius: 7, color: PAPER, weight: 2, fillColor: SPILL, fillOpacity: 1 }, quiet: { radius: 3.5, color: PAPER, weight: 1, fillColor: QUIET, fillOpacity: 1 },
+  recent: { radius: 5, color: SPILL, weight: 2, fillColor: PAPER, fillOpacity: 1 },
   unknown: { radius: 4, color: NONE, weight: 1.5, dashArray: '2 2', fillColor: PAPER, fillOpacity: 1 } };
 async function homeOverflows() {
-  const call = ++ovCall, ov = HOME && HOME.ov; if (!ov || !SHOW.overflows) return;
+  const call = ++ovCall, ov = HOME && HOME.ov; if (!ov || !ovOn()) return;
   if (!OV_INDEX) { OV_INDEX = fetch('data/overflows/index.json').then(r => { if (!r.ok) throw new Error('overflow index'); return r.json(); })
-      .then(j => ({ z: j.z, have: new Set(j.tiles), live: Number.isFinite(j.live) ? j.live : null,
+      .then(j => ({ z: j.z, have: new Set(j.tiles), live: Number.isFinite(j.live) ? j.live : null, idx: j,
         now: Array.isArray(j.discharging) ? j.discharging.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) : null }));
     OV_INDEX.catch(() => { OV_INDEX = null; }); }
-  const { z, have, live, now } = await OV_INDEX, b = HOME.map.getBounds(), keys = [];
+  const { z, have, live, now, idx } = await OV_INDEX, b = HOME.map.getBounds(), keys = [];
+  // The recent stops, checked against this device's clock (model.js recentStops), for every zoom: zoomed in, a tile's
+  // overflow is a ring only when this list has it, as the tile carries no feed time for a live overflow.
+  const recent = SHOW.recent && ov.stops ? ov.stops(idx) : null;
   // Further out than the tiles' zoom: only the overflows discharging at the build's poll, which the index lists by
   // position, as small red dots with no words of their own. The whole country's spills, without reading a tile.
+  // With the recent layer on, the spills that stopped in the last 48 hours as rings under them (model.js recentStops).
   if (HOME.map.getZoom() < OV_ZOOM) { if (call !== ovCall) return; HOME.olayer.clearLayers();
+    // Smaller and fainter with the country in view, where about 1,800 rings (20 Dec 2026) hid the discharging dots.
+    const wide = HOME.map.getZoom() < 8;
+    for (const p of recent ? recent.stops : []) L.circleMarker([p.lat, p.lon], { radius: wide ? 2 : 3, color: SPILL, weight: wide ? 1 : 1.5, opacity: wide ? 0.55 : 1, fillColor: PAPER, fillOpacity: wide ? 0.55 : 1, pane: 'overflows', interactive: false }).addTo(HOME.olayer);
     for (const p of now || []) L.circleMarker(p, { radius: 3.5, color: PAPER, weight: 1, fillColor: SPILL, fillOpacity: 1, pane: 'overflows', interactive: false }).addTo(HOME.olayer);
-    ov.shown(null, now ? { now: now.length, live } : null); return; }
+    ov.shown(null, now ? { now: now.length, live, recent: SHOW.recent ? recent : undefined } : null); return; }
   const [x0, y0] = ovTile(b.getNorth(), b.getWest(), z), [x1, y1] = ovTile(b.getSouth(), b.getEast(), z);
   for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (have.has(`${x}-${y}`)) keys.push(`${x}-${y}`);
   const all = (await Promise.all(keys.map(k => ovFetch(k).catch(() => [])))).flat();
   if (call !== ovCall) return;   // a later move took over while the tiles loaded
   HOME.olayer.clearLayers();
-  const n = { spilling: 0, quiet: 0, unknown: 0 };
-  const inView = all.filter(f => f && f.geometry && b.contains([f.geometry.coordinates[1], f.geometry.coordinates[0]])).map(f => ({ f, mark: ov.mark(f.properties) }));
+  const n = { spilling: 0, quiet: 0, unknown: 0, recent: 0 };
+  // The recent layer alone draws only what is discharging and what stopped in the last 48 hours; with it on, a stop is
+  // a ring whichever layer draws it.
+  // A ring where the checked index names a stop (model.js recentStop, which needs status 0); otherwise the map's own
+  // mark where the page gives one (model.js mapMark: fails closed on the tile's feed time).
+  const markOf = p => recent && ov.recent && ov.recent(p, recent) ? 'recent' : (ov.markNow || ov.mark)(p);
+  const inView = all.filter(f => f && f.geometry && b.contains([f.geometry.coordinates[1], f.geometry.coordinates[0]])).map(f => ({ f, mark: markOf(f.properties) }))
+    .filter(o => SHOW.overflows || o.mark === 'spilling' || o.mark === 'recent');
   // Spilling ones last, so they sit on top of the rest.
   for (const { f, mark } of inView.sort((a, c) => (a.mark === 'spilling') - (c.mark === 'spilling'))) { n[mark] = (n[mark] || 0) + 1;
-    const box = document.createElement('div'), t = ov.said(f.properties); box.className = 'pv-pop';
+    const box = document.createElement('div'), t = (ov.saidNow || ov.said)(f.properties); box.className = 'pv-pop';
     // The name, its status, and last its company, in the muted ink; then any lines with links (ov.links).
     t.forEach((line, i) => { const e = document.createElement(i ? 'span' : 'b'); e.textContent = line; if (i && i === t.length - 1) e.className = 'co'; box.appendChild(e); });
     for (const line of ov.links ? ov.links(f.properties) : []) box.appendChild(popLinks(line));
     // A tap on an overflow opens its own words and is not also read as a tap on the water under it.
     L.circleMarker([f.geometry.coordinates[1], f.geometry.coordinates[0]], { ...(MARK[mark] || MARK.unknown), pane: 'overflows', bubblingMouseEvents: false }).bindPopup(box).addTo(HOME.olayer); }
-  ov.shown(n);
+  ov.shown(n, null, recent);
 }
 // A line of an overflow's words that carries links: its pieces are text, or { text, href } for a link. Built as
 // nodes, so a name from a feed is never read as markup.
@@ -217,13 +233,16 @@ function popLinks(pieces) {
 // Which layers are drawn (the next look's Layers sheet): the bathing waters outside the forecast and the monitored
 // overflows. The listed places are always drawn. Both on unless the page says otherwise. cluster: the places' dots
 // grouped when zoomed out (placeDots), off unless the page turns it on.
-const SHOW = { waters: true, overflows: true, cluster: false };
+// recent: the spills discharging and those that stopped in the last 48 hours, at any zoom (the next look's "Spills in
+// the last 48 hours"), off unless the page turns it on. It shares the overflows' layer and pane.
+const SHOW = { waters: true, overflows: true, cluster: false, recent: false };
+const ovOn = () => SHOW.overflows || SHOW.recent;
 function layers(o) {
   Object.assign(SHOW, o || {}); if (!HOME) return;
-  for (const [k, l] of [['waters', HOME.wlayer], ['overflows', HOME.olayer]]) { const on = HOME.map.hasLayer(l); if (SHOW[k] && !on) l.addTo(HOME.map); else if (!SHOW[k] && on) HOME.map.removeLayer(l); }
-  if (!SHOW.overflows && HOME.ov) HOME.ov.shown(null);
+  for (const [l, want] of [[HOME.wlayer, SHOW.waters], [HOME.olayer, ovOn()]]) { const on = HOME.map.hasLayer(l); if (want && !on) l.addTo(HOME.map); else if (!want && on) HOME.map.removeLayer(l); }
+  if (!ovOn() && HOME.ov) HOME.ov.shown(null);
   if (HOME.points && 'cluster' in (o || {})) placeDots();
-  if (SHOW.overflows) homeOverflows().catch(() => {});
+  if (ovOn()) homeOverflows().catch(() => {});
 }
 const homeTo = (at, zoom = 10) => { if (HOME) HOME.map.setView([at.lat, at.lon], zoom, move()); };
 

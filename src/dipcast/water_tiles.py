@@ -205,7 +205,7 @@ def stream_tile(site_id: str, now: datetime) -> str:
         face = _words("Hardly moving") + _say(f"{_cap(at)}, {where} off this beach.")
     else:
         face = (_fig(f"{ms * tide_stream.MPH:.1f}", "mph")
-                + _say(f"Moving {tide_stream.towards(bearing)} {at}, {ms * tide_stream.KNOTS:.1f} knots, {where} off."))
+                + _say(f"Moving {tide_stream.towards(bearing)} {at}, {where} off. In knots: {ms * tide_stream.KNOTS:.1f}."))
     return tile("tide", "The tide's stream", face, _no_head(lines), f' data-where="{escape(where, quote=True)}"')
 
 
@@ -414,7 +414,7 @@ def overflows_tile(site: dict) -> str:
     if not s:
         return ""
     if not s.get("overflows"):
-        face = _words("None on our map") + _say("Near or upstream of the sampling point.")
+        face = _words("None on our map") + _say("No monitored overflow near or upstream of the sampling point. Other sources can still pollute the water.")
         return tile("overflows", "Sewage overflows", face, [f"<p>{coastal_spills.line(site)}.</p>", coastal_spills.NOTE])
     sheet = [*_no_head(coastal_spills.section(site)), coastal_spills.NOTE]
     n, k, rep = s["overflows"], s.get("spilled") or 0, s.get("reporting", s["overflows"])
@@ -443,7 +443,7 @@ def scotland_overflows_tile(site: dict) -> str:
     if s.get("unavailable"):
         return tile("overflows", "Sewage overflows", _words("Unavailable") + _say("Scottish Water's monitors could not be read this update."), sheet)
     if not s.get("overflows"):
-        return tile("overflows", "Sewage overflows", _words("None on our map") + _say("Near or upstream of this water."), sheet)
+        return tile("overflows", "Sewage overflows", _words("None on our map") + _say("No monitored overflow near or upstream of this water. Other sources can still pollute it."), sheet)
     n, k, rep = s["overflows"], s.get("spilled") or 0, s.get("reporting", s["overflows"])
     if not rep:   # no monitor reporting: unavailable, never "none"
         return tile("overflows", "Sewage overflows", _words("Unavailable") + _say(f"{scotland_spills.coverage(s)}."), sheet)
@@ -863,7 +863,7 @@ SCRIPT = """<script>(() => {
       const P = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
       f.classList.toggle('words', still); f.innerHTML = still ? 'Hardly moving' : (s * 2.2369).toFixed(1) + '<small>mph</small>';
       tt.querySelector('.say').textContent = still ? 'Now, ' + tt.dataset.where + ' off this beach.'
-        : 'Moving ' + P[Math.round(d.b[i] / 45) % 8] + ' now, ' + (s * 1.9438).toFixed(1) + ' knots, ' + tt.dataset.where + ' off.'; } }
+        : 'Moving ' + P[Math.round(d.b[i] / 45) % 8] + ' now, ' + tt.dataset.where + ' off. In knots: ' + (s * 1.9438).toFixed(1) + '.'; } }
   const dl = document.getElementById('daylight');
   if (dl && dl.dataset.light) { const d = JSON.parse(dl.dataset.light).find(x => x[0] === today);
     if (d) { dl.querySelector('.fig').firstChild.textContent = d[2];
