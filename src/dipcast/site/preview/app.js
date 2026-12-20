@@ -568,7 +568,7 @@ function nxMapCard(day, t = P.tally(DATA.spots, day)) {
 function nxMountMap() {
   const slot = document.getElementById('home-map'); if (!slot) return;
   const day = homeDay(), waters = () => WATERS ? WATERS.waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ id: w[1], name: w[0], lat: w[3], lon: w[4] })) : [];
-  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, `${P.capFirst(P.statusSaid(p, now()))}.`, companyName(p.company)],
+  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, P.statusLine(p, now()), companyName(p.company)],
     links: p => P.overflowLinks(p, DATA.spots, s => link({ id: s.id, day })),
     shown: (n, all) => { const el = document.getElementById('ovkey'); if (!el) return; const total = n ? n.spilling + n.quiet + n.unknown : 0;
       el.hidden = !total && !all; if (total) el.querySelector('.ov-n').textContent = `${total} monitored overflow${total === 1 ? '' : 's'} in view, ${n.spilling} discharging.`;
@@ -972,7 +972,7 @@ function mountHomeMap() {
   const waters = () => WATERS ? WATERS.waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ id: w[1], name: w[0], lat: w[3], lon: w[4] })) : [];
   // The overflows in view once zoomed in (map.js, homeOverflows), in the words Upstream uses for one. Their key and
   // their count are written under the map only while any are drawn.
-  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, `${P.capFirst(P.statusSaid(p, now()))}.`, companyName(p.company)],
+  const ov = { mark: p => P.markOf(p, now()), said: p => [overflowNames(p).plain, P.statusLine(p, now()), companyName(p.company)],
     // An overflow with a record page: the places it is counted at and the record (model.js, overflowLinks).
     links: p => P.overflowLinks(p, DATA.spots, s => link({ id: s.id, day })),
     // Zoomed in (n): the overflows in view, by their marks. Further out (all): the country's count at the build's poll.

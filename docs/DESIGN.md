@@ -7487,6 +7487,9 @@ Which overflows, and what they show:
 - **On the river and up its streams within 60 km** (**already decided**: `config.MAX_UPSTREAM_KM`, the distance a
   place's forecast traces). Each overflow from the build's own table (its link and place on it, network
   `b5724303`) is walked down the network; it counts if its water reaches the main stem within 60 km.
+  - *Corrected, 20 December 2026* ("Every river", "Water that only passes the mouth", below). Reaching the stem's
+    last node is not enough: the water must run on down a stem link. The York overflows on the Ouse reached the
+    Wharfe's last node at Cawood, in the Ouse below the Wharfe, and were listed on the Wharfe's page.
 - **Live state as an overflow's page reads it** (**already decided**: `overflow_record.live_said`). Discharging only
   when the feed is live and says so. Offline, out-of-date and no-feed overflows are counted under "No current
   reading", never as quiet (**already decided**: missing data is not a negative).
@@ -7873,6 +7876,88 @@ River Lark, River Mole (South Molton), River Blyth (Cramlington) and the index; 
 - A tributary's own forecast is not drawn; the strip is the main stem.
 - The stretch levels and the places' levels are compared for one day only.
 - Not seen in Safari or with a screen reader. Not seen live: Google's reading of the pages waits on the merge.
+
+**Water that only passes the mouth, corrected (20 December 2026).** **Corrects** "it counts if its water reaches the
+main stem" ("River pages, a draft", 14 December), a rule the search up from the stem (`up_to_stem`, "Build time",
+above) kept. The live Wharfe page listed the York overflows on the Ouse (Skeldergate Bridge, Terry Avenue, Esplanade
+York, Marygate Landing and others) and the Foss's, as "On the River Ouse, 16 km upstream of the river at 122 km from
+the top", with water that "may reach the river". The Wharfe ends at Cawood, where it meets the Ouse below York. The
+stem's last node is that confluence, and the search started from every stem node, so it went up the Ouse from there.
+That water passes the Wharfe's mouth and never enters the Wharfe.
+
+- **The rule** (**new**). An overflow counts when its water enters the stem. It is on a stem link, or its water reaches a
+  stem node that a stem link leaves (`stem_entries`, every stem node but the mouth). One case still counts at the
+  mouth. A link of the river's own, off the stem, that ends there carries the river's water, and so do the streams
+  that feed it (`own_arm_to_mouth`). On the Medlock, the Wheelock and Sketchley Brook an arm of the river's own ends at
+  the stem's last node; 68 overflows on those arms and their streams stay on their pages (29, 32 and 7).
+- **Tributaries on the line** (**new**, same rule). A named stream that meets the river at its mouth joins the river
+  below, so it is no longer drawn as a tributary. 278 pages lose one name. 243 of them were the river below, which the
+  line already hid at the end ("Meets the River Ouse"). The other 35 were not hidden and were wrong, such as the River Mersey at
+  the end of the Bollin, the River Yare at the end of the Bure and the River Tame at the end of Hockley Brook.
+- **Its effect**, from the live build of 12:10 UTC on 20 December, its `state` release of 12:14 and an overflow table
+  rebuilt in a scratch root, with `scripts/make_river_pages.py` before and after. All 498 pages are still written
+  (which rivers get a page counts overflows on a river's own links, which this does not change). 315 pages lose
+  overflows and none gain. Overflow entries across the pages fall from 41,389 to 20,602, and overflows discharging or
+  stopped within 48 hours from 5,141 to 2,689. Of the 20,787 removed, 12,762 were on other named streams, 5,784 on the
+  river below, 2,236 on unnamed links and 5 on a different stream of the same name (Chorlton Brook, Mill Stream). Every
+  removed overflow had been placed at the river's last km. The Wharfe falls from 214 overflows to 75, and from 25
+  discharging or stopped within 48 hours to 9; none on the Ouse or the Foss is left. The largest falls are on rivers
+  that end in a bigger one, such as the Erewash 427 to 69, the Leen 398 to 40, Oakenshaw Beck 354 to 6. The network and
+  poll history fingerprints were the same before and after. Test:
+  `test_water_that_only_reaches_the_mouth_down_another_river_is_not_counted`.
+- **Figures above are as they were.** The counts recorded on 13 and 14 December (3,628 entries in the samples, and
+  the rest) were made under the old rule and are kept as recorded; they overstate the overflows that reach each river.
+- **Audited** in docs/RIVER-MOUTH-AUDIT-2026-12.md, with the pages before and after and one row per page and overflow
+  kept in `docs/river-mouth-audit-2026-12/`. An independent walk down from each overflow, distributaries included, agrees
+  with the new rule on all 41,389 pairs. It lists where snapping or naming is uncertain, among them 29 excluded
+  overflows the company names for the river itself, and 81 overflows now on no river page.
+- **The 65 flagged overflows reviewed, none moved.** The 29 excluded overflows the company names for the river
+  itself, and the 36 kept that it names for the river below, were checked against the feed and every annual return
+  (not the consents register, internal use only). 7 are confirmed (for example a different Chorlton Brook and Mill
+  Stream), 12 name the same water in another way (Lake Lothing as Inner Harbour) and 46 stay uncertain. None is
+  corrected: for the 7 whose records agree on one river with a link of it within 30 m, the nearest point on that link
+  is at or within 12 m of the confluence, inside the position's uncertainty, so a new join would be invented. One row each, with its reason, in
+  `docs/river-mouth-audit-2026-12/conflict_resolution.csv`.
+- **The map's popup says an overflow's last spill** (**new**; the words are **already decided**, a place's Upstream
+  list, "Last spill ended 18 Dec"; on review, 20 December, it adds the end time with its zone when the source gives
+  one, "Last spill ended 15:20 GMT on 18 Dec", and the date alone when it does not). 81 overflows leave every river page (the sea, Benfleet Creek, the Castle Eden
+  Burn). Checked on the live site, none is on an overflow record page or a place's Upstream list, and 17 are in a beach
+  page's group. South Street Queenborough, which spilled on 18 December, was then only a grey "Not discharging." dot
+  on the map, so the popup of an overflow that is not discharging now adds its last spill (`model.js`, `statusLine`).
+  It says nothing about where the water goes. The overflow layer stays off by default (**already decided**, 19
+  December). A recent spill while it is off: decided 20 December, a separate layer, off by default and first of the
+  overflow layers (ethanbuckley/swimsignal#1075).
+- **What it is not.** This fixes which river an overflow's water enters (upstream attribution). It says nothing about
+  water quality, and a shorter list on a page does not mean cleaner or safer water. No place's level changes.
+- **Every river page says how an overflow is placed** (**new**, from the cross-PR review, 20 December): "Each
+  overflow is put on the river map at the position its company gives. Where streams meet, a few may be on the wrong
+  river, or missing from this page." (`river_pages.PLACED_NOTE`, the opening paragraph.) Six excluded overflows are
+  probable false negatives: their company names the page's river and only the snap disagrees. They are marked so in
+  the audit and not moved; whether to list them with a caveat is Ethan's decision.
+- **The popup's end** (decided in the same review): no end later than the device's clock, and none beside a spill the
+  feed still gives as running. The same lines are in #1075.
+- **Not done.** The 46 uncertain placements stay uncertain, and none is moved (`RIVER-MOUTH-AUDIT-2026-12.md`, the
+  recheck on the latest main, gives the risk of the 24 excluded ones). The inland dead ends that said "Reaches the
+  sea" were fixed on `main` (#1071, "Where a river ends"). Not checked on the live site after the merge.
+
+**The Yorkshire Don, corrected (20 December 2026).** **Corrects** `join_pieces` ("Every river"). The Yorkshire Don had
+a page, but under the title "Sheffield and South Yorkshire Navigation" (`sheffield-and-south-yorkshire-navigation`):
+102 km from its source above Penistone through Sheffield, Rotherham, Mexborough and Doncaster to the Dutch River, 98.5 km
+of it named River Don and 2.3 km Navigation. Two of the Don's links carry the Navigation's name, and a one-link
+Navigation piece upstream reached them, so `join_pieces` joined that piece to the Don and the joined river kept the
+piece's name. A piece now joins only a piece of its own name, not a link of its name inside another river.
+
+- **Effect**, from the same build of 12:10 UTC on 20 December: 2 of 498 pages change, no other. The Yorkshire Don is
+  "River Don (Doncaster)" and the Tyneside Don "River Don (Jarrow)", by the qualifier rule (**already decided**, "Two
+  rivers, one name"). The Yorkshire Don lists the same 499 overflows; one moves from "on the river itself" (111 to 110)
+  to the streams, as the Navigation link it is on is no longer part of the river. Its tributaries include the Loxley,
+  the Sheaf, the Rother and the Dearne. Tests: `test_a_link_of_another_name_inside_a_river_does_not_join_a_piece_of_that_name_to_it`.
+- **Both old addresses are kept** (**new**, as "First addresses are kept" for the first pages). `river-don` and
+  `sheffield-and-south-yorkshire-navigation` each send the reader on, found by the first link of the river's stem
+  (`LATER_SLUGS`), so they hold whatever the new slug. Test:
+  `test_a_later_page_whose_address_changed_sends_the_reader_on_by_its_stems_first_link`.
+- **Not done.** The stem ends where OS stops naming it River Don, at the Dutch River about 8 km west of Goole. The
+  Dutch River, the Don's cut to the Ouse at Goole, is not part of the page.
 
 ## Samples here by river groups (14 December 2026)
 

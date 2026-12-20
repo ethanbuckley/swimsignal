@@ -93,6 +93,8 @@ def test_build_pages_writes_a_page_for_each_river_with_a_listed_place(tmp_path):
     assert r["into"] == "River Big" and r["km"] == pytest.approx(40.0)
     assert any("River Gone" in s and "not within" in s for s in said), "a place whose river is not drawn is said, not written"
     page = (tmp_path / "river" / "river-test" / "index.html").read_text()
+    # Every page says how an overflow is placed, and that a few may be missing (RIVER-MOUTH-AUDIT-2026-12.md).
+    assert rp.PLACED_NOTE in page and "missing from this page" in rp.PLACED_NOTE
     assert "<!--river/river-test/-->" in page, "every page goes through the build's wrapper"
     assert "<!--river/-->" in (tmp_path / "river" / "index.html").read_text(), "and so does the index of rivers"
     assert (tmp_path / "riverplay.js").read_bytes() == rp.PLAY_JS.read_bytes(), "the time control, beside page.css"
@@ -251,6 +253,28 @@ def test_a_first_page_whose_river_is_renamed_sends_the_reader_on(tmp_path, monke
     assert rp.moved(rows) == {}, "a page still written, or a place no longer on any river, moves nowhere"
     monkeypatch.setattr(rp, "FIRST_SLUGS", {"river-test-old": "test-mill"})
     assert rp.moved(rows) == {"river-test-old": "river-test"}
+
+
+def test_a_later_page_whose_address_changed_sends_the_reader_on_by_its_stems_first_link(monkeypatch):
+    monkeypatch.setattr(rp, "FIRST_SLUGS", {})
+    monkeypatch.setattr(rp, "LATER_SLUGS", {"river-don": "T1", "some-navigation": "Y1", "gone": "Z9"})
+    rows = [{"slug": "river-don-jarrow", "places": [], "top": "T1"}, {"slug": "river-don-doncaster", "places": [], "top": "Y1"}]
+    assert rp.moved(rows) == {"river-don": "river-don-jarrow", "some-navigation": "river-don-doncaster"}
+    rows.append({"slug": "river-don", "places": [], "top": "T9"})
+    assert rp.moved(rows) == {"some-navigation": "river-don-doncaster"}, "an address still written moves nowhere"
+
+
+def test_a_link_of_another_name_inside_a_river_does_not_join_a_piece_of_that_name_to_it():
+    """The Yorkshire Don (20 December 2026): two of its links are named Sheffield and South Yorkshire Navigation, and a
+    Navigation piece upstream whose water reaches them was joined to the Don, which took the Navigation's name."""
+    net = net_of([("N0", "Long Navigation", "inlandRiver", "n0", "a0", [(X, 520_000), (X, 510_000)]),
+                  ("A1", "River Long", "inlandRiver", "a0", "a1", [(X, 510_000), (X, 500_000)]),
+                  ("N1", "Long Navigation", "inlandRiver", "a1", "a2", [(X, 500_000), (X, 499_000)]),
+                  ("A2", "River Long", "inlandRiver", "a2", "a3", [(X, 499_000), (X, 480_000)])])
+    eidx, names = rp.edge_index(net), rp._names(net)
+    parts = [("Long Navigation", {"N0"}), ("River Long", {"A1", "N1", "A2"})]
+    out = sorted(rp.join_pieces(net, eidx, names, parts))
+    assert out == [("Long Navigation", {"N0"}), ("River Long", {"A1", "N1", "A2"})]
 
 
 def net_of(links) -> RiverNetwork:

@@ -1190,7 +1190,23 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
   assert.match(APP, /with a live reading/); assert.match(APP, /Zoom in for each one's name and status\./);
   assert.match(MAP, /fetch\(`data\/overflows\/\$\{k\}\.json`\)/); assert.doesNotMatch(MAP + APP, /overflows\.geojson/);
   // The mark and the words are Upstream's own (model.js markOf, statusSaid), so a stale "not discharging" is 'unknown'.
-  assert.match(APP, /mark: p => P\.markOf\(p, now\(\)\)/); assert.match(APP, /P\.statusSaid\(p, now\(\)\)/);
+  assert.match(APP, /mark: p => P\.markOf\(p, now\(\)\)/); assert.match(APP, /P\.statusLine\(p, now\(\)\)/);
+  // Its last spill, in Upstream's words, unless it is discharging: an overflow on no river page and above no place
+  // (Queenborough, 18 Dec 2026) otherwise read only "Not discharging." (docs/RIVER-MOUTH-AUDIT-2026-12.md).
+  const NOW3 = Date.parse('2026-12-20T12:10:00Z'), fresh = '2026-12-20T11:37:00Z';
+  assert.match(M.statusLine({ status: 0, data_state: 'live', feed_updated_at: fresh, latest_event_end: '2026-12-18T15:20:00Z' }, NOW3),
+    /^Not discharging\. Last spill ended 15:20 GMT on 18 Dec\.$/);
+  assert.equal(M.statusLine({ status: 0, data_state: 'live', feed_updated_at: fresh }, NOW3), 'Not discharging.');
+  assert.equal(M.statusLine({ status: 1, latest_event_end: '2026-12-18T15:20:00Z' }, NOW3), 'Discharging now.');
+  // The end to the minute in UK time with its zone where the feed gives a full time, else the source's date only.
+  assert.equal(M.endSaid('2026-07-18T15:20:00Z', NOW3), '16:20 BST on 18 Jul');
+  assert.equal(M.endSaid('2025-12-31T23:30:00-01:00', NOW3), '00:30 GMT on 1 Jan');
+  for (const v of ['2099-01-01T00:00:00Z', '2099-01-01']) assert.equal(M.endSaid(v, NOW3), '', `${v}: an end after now is not given`);
+  assert.equal(M.statusLine({ status: -3, last_status: 1, latest_event_end: '2026-12-18T15:20:00Z' }, NOW3), 'Discharging when the feed last answered.');
+  assert.equal(M.endSaid('2025-12-18', NOW3), '18 Dec 2025');
+  assert.equal(M.endSaid('2026-12-18T15:20', NOW3), '18 Dec', 'no zone: the date only, no invented time');
+  for (const v of [null, '', 'yesterday', '2026-13-45']) assert.equal(M.endSaid(v, NOW3), '', String(v));
+  assert.equal(M.statusLine({ status: 0, data_state: 'live', feed_updated_at: fresh, latest_event_end: 'soon' }, NOW3), 'Not discharging.');
   const NOW2 = Date.parse('2026-12-04T12:00:00Z');
   assert.equal(M.markOf({ status: 1 }, NOW2), 'spilling');
   assert.equal(M.markOf({ status: 0, data_state: 'live', feed_updated_at: '2026-12-04T11:00:00Z' }, NOW2), 'quiet');
