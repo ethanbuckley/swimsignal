@@ -57,3 +57,16 @@ test('the time-of-year tile shows a fresh reading and drops a stale one', () => 
   assert.equal(seasonOf(place(spot(), {water_season: WS('2026-12-18T10:01:00Z')})), null);
   assert.equal(seasonOf(place(spot(), {})), null);
 });
+
+// The lake level for the time of year (water_season.lake_block): its own tile, by the same rules.
+const LS = (at) => ({observed_at: at, face: '<span class="fig-k">Against the same weeks in past years</span><span class="fig words">Middle range</span><span class="say">0.98 m on the gauge at Far Sawrey at 16:30.</span>',
+  html: '<section class="theplace wseason lseason" id="lseason" aria-labelledby="lseason-h"><h2 id="lseason-h">Lake level for the time of year</h2><p>x</p></section>'});
+const lakeOf = html => { const m = html.match(/data-sec="lseason"[\s\S]*?<\/section>/); return m ? m[0] : null; };
+
+test('the lake level tile shows a fresh reading, drops a stale one, and stands beside the water temperature', () => {
+  assert.match(words(lakeOf(place(spot(), {lake_season: LS('2026-12-20T10:30:00Z')}))), /Lake level for the time of year Against the same weeks in past years Middle range 0\.98 m on the gauge at Far Sawrey/);
+  assert.equal(lakeOf(place(spot(), {lake_season: LS('2026-12-18T10:30:00Z')})), null);
+  assert.equal(lakeOf(place(spot(), {lake_season: {...LS('2026-12-20T10:30:00Z'), html: '<section class="theplace wseason"><script>x()</script></section>'}})), null);
+  const both = place(spot(), {lake_season: LS('2026-12-20T10:30:00Z'), water_season: WS('2026-12-20T10:01:00Z')});
+  assert.ok(lakeOf(both) && seasonOf(both));
+});

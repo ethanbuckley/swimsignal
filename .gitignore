@@ -40,6 +40,8 @@ data/processed/*
 !data/processed/river_usual_winter.v1.json
 # Each EA water temperature sensor's readings by time of year, to 2025 (scripts/make_water_temp_usual.py, water_season.py)
 !data/processed/water_temp_usual.v1.json
+# Each EA lake gauge's level by time of year, 2006 to 2025 (scripts/make_lake_level_usual.py, water_season.lake_block)
+!data/processed/lake_level_usual.v1.json
 !data/processed/rain_usual.v1.json
 !data/processed/beach_rain_gauges.v1.json
 !data/processed/place_rain_gauges.v1.json
