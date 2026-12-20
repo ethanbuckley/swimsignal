@@ -4,7 +4,7 @@ scripts/sat_observatory/satnet.py (#1070) with two hosts and this run's caps; me
 * Allowed hosts only; https only; never an Authorization header, cookie or API key. Planetary Computer's anonymous
   SAS token goes in the query string and is cut from the ledger.
 * Caps per run and over all runs (a JSON-lines ledger: one line per request, URL without query secrets, bytes,
-  status, UTC time). The all-runs caps are this run's: 150 MB and 7,000 requests.
+  status, UTC time). The all-runs caps are this run's: 150 MB and 10,500 requests (amendment A1).
 * Stop at once on HTTP 429, any 5xx or any status other than 200/206. Nothing is retried.
 """
 from __future__ import annotations
@@ -27,7 +27,7 @@ PAUSE_S = 0.5
 TIMEOUT_S = 60
 MAX_RESPONSE = 32 * 1024**2
 TOTAL_BYTES = 150 * 1024**2
-TOTAL_REQUESTS = 7000
+TOTAL_REQUESTS = 10500       # A1 (docs/SAT-SKY-LAKE-TEMP-2026-12.md, run log 4)
 UA = "swimsignal-sat-sky/1"
 
 

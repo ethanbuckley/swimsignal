@@ -227,7 +227,7 @@ def cmd_read(out: Path) -> None:
     items = json.loads((out / "items.json").read_text())
     blocks_dir = out / "blocks"
     blocks_dir.mkdir(exist_ok=True)
-    net = Capped(out / "ledger.jsonl", max_requests=6800, max_bytes=140 * 1024**2)
+    net = Capped(out / "ledger.jsonl", max_requests=3600, max_bytes=100 * 1024**2)
     lock, state = threading.Lock(), {"tok": None, "stop": None, "errors": 0}
 
     def token() -> str:
@@ -243,7 +243,7 @@ def cmd_read(out: Path) -> None:
         url = f"{it['href']}?{token()}"
         fetch = lambda a, b: net.get_range(url, a, b)  # noqa: E731
         try:
-            c = cog.parse(fetch(0, 4095), fetch)
+            c = cog.open_cog(fetch)      # A1: the reader's 16 KB header, one request
             arrs = {}
             for br, bc in plan["tiles"][it["tile"]]:
                 r0, c0 = br * BLOCK, bc * BLOCK

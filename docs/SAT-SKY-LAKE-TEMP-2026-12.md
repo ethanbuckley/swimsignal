@@ -79,7 +79,7 @@ All arms are fitted and scored on exactly the same rows.
 
 At most 7,000 requests and 150 MB for the whole run, through an allow-listed client (Planetary Computer hosts only,
 https, no credential header, the anonymous token stripped from the ledger, a stop on 429 or any 5xx). Only the
-internal blocks of each composite that hold a box are read, and the header with a 4 KB first request. Estimated from
+internal blocks of each composite that hold a box are read, and the header with one first request (16 KB after amendment A1; 4 KB at first). Estimated from
 one composite (whole tile 116 KB, 512-pixel blocks): about 1,250 composites, about 5,000 requests and 90 MB.
 No account, no paid service, no scheduled job.
 
@@ -87,3 +87,11 @@ No account, no paid service, no scheduled job.
 
 1. 20 December: one search and three header reads to size the product (4 requests, 61 KB); one search of recent
    composites for the delay (1 request). No `Clear_sky_days` value was decoded. This statement pushed before any read.
+2. Catalogue: 52 requests, 2.0 MB, 1,272 composites (h17v03 and h18v03, start days 81 to 273, 2000 to 2025).
+3. First read stopped at its request cap: 518 composites saved, 6,800 requests, 47.9 MB, 3 timeouts. The 4 KB first
+   read was too short: the header's tags sit just past it, so each composite cost 13 requests instead of about 5. No
+   saved value has been decoded or looked at.
+4. **Amendment A1, before any value is read (operational only; nothing in sections 2 to 5 changes).** The first read
+   goes back to the reader's 16 KB header, and the whole-run request cap rises from 7,000 to 10,500. The byte cap stays
+   150 MB. Composites that timed out are tried once more by rerunning the stage; any still missing stay missing, and
+   their rows' features are missing by the section 3 rule.
