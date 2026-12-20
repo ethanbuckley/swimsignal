@@ -33,6 +33,7 @@ BAD = ("INVALID", "LAND", "CLOUD", "CLOUD_AMBIGUOUS", "CLOUD_MARGIN", "SNOW_ICE"
 # Amendment A1 (post hoc): every inland-water pixel also carries LAND, so A1 drops LAND and requires INLAND_WATER.
 BAD_A1 = tuple(n for n in BAD if n != "LAND")
 NEED_A1 = "INLAND_WATER"
+LAND_BIT, INLAND_BIT = 2, 5   # bit positions in these files' WQSF flag_masks (read from the file, 20 Dec 2026)
 S2_CLEAR = 0.8
 MIN_PAIRS, AGREE_RHO = 8, 0.6
 MAX_BYTES, MAX_REQUESTS = 250 * 1024 ** 2, 1500
@@ -292,6 +293,14 @@ def outcome(read: list[dict], key: str, s2: dict, refl: list[dict], rule: str) -
     return res
 
 
+def both_flags(out: Path, r: dict) -> int:
+    """Margin pixels with both LAND and INLAND_WATER set, counted from the saved flag words (not from per-flag totals)."""
+    px = np.load(out / f"px_{r['id']}.npz")
+    land, inland = 1 << LAND_BIT, 1 << INLAND_BIT
+    q = px["wqsf"][px["margin"]].astype(np.uint64)
+    return int((((q & np.uint64(land)) != 0) & ((q & np.uint64(inland)) != 0)).sum())
+
+
 def cmd_score(out: Path) -> dict:
     flags = [json.loads(x) for x in (out / "flags.jsonl").read_text().splitlines()]
     read = [r for r in flags if r.get("status") == "read"]
@@ -309,9 +318,9 @@ def cmd_score(out: Path) -> dict:
                                       "min": int(min(r[k] for r in read)) if read else None,
                                       "max": int(max(r[k] for r in read)) if read else None} for k in ("pure", "margin")},
            "nominal_estimate_margin": 7.1,
-           "margin_pixels_with_land_and_inland_water": [
-               int(min(r["margin_flag_counts"].get("LAND", 0), r["margin_flag_counts"].get("INLAND_WATER", 0)))
-               for r in read],
+           "margin_pixels_with_land_and_inland_water": [both_flags(out, r) for r in read],
+           "granules": [{"datetime": r["datetime"], "pure": r["pure"], "margin": r["margin"],
+                         "valid_margin": r["valid_margin"], "valid_margin_a1": r.get("valid_margin_a1")} for r in read],
            "days_with_a_granule": len({r["datetime"][:10] for r in read}),
            "s2_clear_days": sorted(d.isoformat() for d in s2),
            "stated_rule": outcome(read, "valid_margin", s2, refl, "stated"),

@@ -118,3 +118,15 @@ probably two granules (10 and 12 July) have no cloud flag on any margin pixel.
   each, one reflectance read of 4 requests), inside the 250 MB and 1,500-request caps. Before the statement: one June
   search and a 4-request, 1 MB layout probe. Ledger and raw flag words in scratch only.
 - `data/research/sat_rutland_olci.v1.json` holds counts, dates and the one pair: no pixel values.
+
+## Notes after independent review (20 December 2026; no result changed)
+
+- "Every margin pixel has both LAND and INLAND_WATER" was first backed by per-flag totals (the smaller of the two
+  counts), which only implies it. It is now counted per pixel from the saved flag words
+  (`margin_pixels_with_land_and_inland_water`): in all 27 granules it equals the margin count.
+- The JSON now lists each granule's time and pixel counts (`granules`), so the single-pixel passes (9 June 10:56 and
+  10 July 10:14 UTC) can be checked.
+- Reading the flag bit positions for that recount took one more request (0.26 MB): 652 requests and 168.0 MB in all.
+- The nominal 7.1 comes from `data/research/sat_observatory_geometry_england.v1.json`, committed in #1070.
+- The Sentinel-2 series prefers Sykes Lane's reading on a day both places have one, even if Sykes Lane is not clear.
+  An "either place clear" count gives the same 23 days for June to August 2026, so no figure changes.
