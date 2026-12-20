@@ -385,3 +385,119 @@ def test_the_shore_points_are_the_coastal_bathing_waters_only():
     assert len(pts) == len(every) - len({w["id"] for w in inland} & set(every)) and len(pts) > 300
     # All in England's grid: eastings 80 to 660 km, northings 0 to 660 km.
     assert all(80_000 < x < 660_000 and 0 < y < 660_000 for x, y in pts)
+
+
+# The six "probable false negatives" of the river-mouth audit (rp.POSSIBLY_CONNECTED): Ethan, 20 December 2026, "only
+# in a distinctly labelled 'possibly connected; placement unverified' section with source and uncertainty, separate
+# from confirmed counts and forecasts, and never assert a verified join".
+AUDIT = Path(__file__).resolve().parents[1] / "docs" / "river-mouth-audit-2026-12"
+
+
+def _with_big(table: pd.DataFrame) -> pd.DataFrame:
+    """The test table plus BIG001, an overflow on the River Big, which has no page of its own."""
+    big = pd.DataFrame([dict(site_id="BIG001", link_id="B1", frac=0.5, company="Test Water", **ll(X + 15_000, 460_000))])
+    return pd.concat([table, big], ignore_index=True)
+
+
+def _big_live(geo: dict) -> dict:
+    p = dict(site_id="BIG001", site_name="BIG LANE/CSO", company="Test Water", status=0, data_state="live", has_live=True,
+             latest_event_start="2026-12-13T01:00:00Z", latest_event_end="2026-12-13T03:30:00Z")
+    return {**geo, "features": geo["features"] + [{"type": "Feature", "geometry": None, "properties": p}]}
+
+
+def _build(tmp_path, possible, monkeypatch):
+    monkeypatch.setattr(rp, "POSSIBLY_CONNECTED", possible)
+    table = rp.with_live(_with_big(overflow_table())[lambda d: d["company"] != "Scottish Water"],
+                         rp.live_table(_big_live(overflows_geojson())))
+    rows = rp.build_pages(tmp_path, network(), table, levels(), NOW, {"TST001", "BIG001"}, "<footer></footer>",
+                          wrap=lambda html, path: html)
+    return rows, (tmp_path / "river" / "river-test" / "index.html").read_text()
+
+
+def test_a_possibly_connected_overflow_is_shown_apart_and_changes_nothing_else_on_the_page(tmp_path, monkeypatch):
+    listed = {"river-test": (rp.Possible("BIG001", "RIVER TEST", "RIVER TEST in each year, 2021 to 2025",
+                                         "300 m from the River Big, so the map puts it there"),
+                             rp.Possible("GONE01", "River Test", "River Test in 2025", "40 m from the River Big"))}
+    rows0, page0 = _build(tmp_path / "a", {}, monkeypatch)
+    rows1, page1 = _build(tmp_path / "b", listed, monkeypatch)
+    assert rows1 == rows0, "no summary row, count, state, spill or water changes"
+    assert rows1[0]["overflows"] == 2 and rows1[0]["states"] == {"discharging": 1, "quiet": 1}
+    import re
+    sec = re.search(r'<section class="rv" id="possible">.*?</section>', page1, re.S)
+    assert sec and 'id="possible"' not in page0
+    assert page1.replace(sec.group(0), "") == page0, "everything outside the section is the same, byte for byte"
+    import html
+    s = html.unescape(sec.group(0))
+    assert "<h2>Possibly connected; placement unverified</h2>" in s
+    assert "not counted on this page" in s and "may not reach the River Test" in s
+    assert "read on 20 December 2026" in s and "annual returns" in s and "RIVER TEST in each year, 2021 to 2025" in s
+    assert "300 m from the River Big" in s
+    assert 'href="overflow/BIG001/"' in s
+    assert "live feed from Test Water gave this overflow as not discharging" in s and "last reported spill ended 03:30 on Sunday" in s
+    assert "GONE01" in s and "Not in this update's list of overflows with a live feed." in s
+    assert "on the river" not in s.lower() and "dot" not in s, "never placed on the river, never a coloured mark"
+    assert "BIG001" not in page0 and "BIG001" not in page1.replace(sec.group(0), ""), "not in the river line, the drawing, the list or the play data"
+
+
+@pytest.mark.parametrize("row, said", [
+    (dict(company="Test Water", has_live=True, data_state="live", status=0, latest_event_end=None),
+     "At this page's update, the live feed from Test Water gave this overflow as not discharging."),
+    (dict(company="Test Water", has_live=True, data_state="live", status=1, latest_event_end="2026-12-12T00:00:00Z"),
+     "At this page's update, the live feed from Test Water gave this overflow as discharging. Where its water goes is not confirmed."),
+    (dict(company="Test Water", has_live=True, data_state="stale", status=0, latest_event_end=None),
+     "No current reading from the live feed from Test Water at this page's update."),
+    (dict(company="Test Water", has_live=True, data_state="offline", status=-2, latest_event_end=None),
+     "No current reading from the live feed from Test Water at this page's update."),
+    (dict(company="Test Water", has_live=False, data_state="live", status=0, latest_event_end=None),
+     "No current reading from the live feed from Test Water at this page's update."),
+    (dict(company="Test Water", has_live=True, data_state="live", status=None, latest_event_end=None),
+     "No current reading from the live feed from Test Water at this page's update."),
+    (dict(company="Test Water", has_live=True, data_state="live", status=0, latest_event_end="2099-01-01T00:00:00Z"),
+     "At this page's update, the live feed from Test Water gave this overflow as not discharging."),
+    (None, "Not in this update's list of overflows with a live feed."),
+])
+def test_a_possibly_connected_overflows_status_fails_closed(row, said):
+    """'Not discharging' only on a live reading (the feed updated within 6 hours of the poll); a discharge is the
+    company's status for that overflow, never said to reach the river; no spill end after the update."""
+    assert rp.possible_status(row, NOW) == said
+
+
+def test_the_possibly_connected_list_is_the_audits_six_and_no_other():
+    import csv
+    recheck = list(csv.DictReader((AUDIT / "uncertain_exclusions_recheck.csv").open()))
+    six = {(r["page"], r["site_id"]) for r in recheck if r["assessment"] == "probable false negative"}
+    listed = {(slug, p.site_id) for slug, ps in rp.POSSIBLY_CONNECTED.items() for p in ps}
+    assert listed == six and len(six) == 6
+    uncertain = {(r["page"], r["site_id"]) for r in csv.DictReader((AUDIT / "conflict_resolution.csv").open())
+                 if r["resolution"] == "uncertain"}
+    assert len(uncertain) == 46 and six <= uncertain, "the other 40 uncertain placements are not listed"
+    ev = {r["site_id"]: r for r in csv.DictReader((AUDIT / "conflict_evidence.csv").open())}
+    for slug, ps in rp.POSSIBLY_CONNECTED.items():
+        for p in ps:
+            r = ev[p.site_id]
+            assert r["slug"] == slug and r["kind"] == "excluded"
+            assert p.feed.upper() in r["feed_receiving"].upper(), "the feed's water, as the feed gives it"
+            assert f"{int(r['snap_m']):,} m" in p.map, "the distance to the stream the map puts it on"
+            assert (r["snapped_link_name"] or "an unnamed stream") in p.map
+
+
+def test_listing_an_overflow_as_possibly_connected_changes_no_join(monkeypatch):
+    """The list is read only by the section: a river's joins are the same with every audit overflow listed for it."""
+    net = network()
+    eidx, names = rp.edge_index(net), rp._names(net)
+    table = rp.with_bng(rp.with_live(_with_big(overflow_table()), rp.live_table(_big_live(overflows_geojson()))))
+    stem = rp.main_stem(net, eidx, names, rp.river_component(net, eidx, names, "T1"), "River Test")
+    before = [(j.site_id, j.km, j.via) for j in rp.overflow_joins(net, eidx, names, stem, table)]
+    monkeypatch.setattr(rp, "POSSIBLY_CONNECTED", {stem.slug: (rp.Possible("BIG001", "", "", ""),),
+                                                   **rp.POSSIBLY_CONNECTED})
+    assert [(j.site_id, j.km, j.via) for j in rp.overflow_joins(net, eidx, names, stem, table)] == before
+    assert "BIG001" not in {s for s, _, _ in before}
+
+
+def test_the_live_table_reads_a_time_with_a_fraction_of_a_second():
+    """Mixed formats in one feed: each time is read as ISO 8601, not by a format guessed from the first."""
+    geo = {"features": [{"properties": dict(site_id=i, latest_event_end=t, latest_event_start=t)} for i, t in
+                        [("A", "2026-12-19T05:46:28+00:00"), ("B", "2026-12-19T00:38:00.400000+00:00"), ("C", "soon"), ("D", None)]]}
+    got = rp.live_table(geo)["latest_event_end"]
+    assert got["A"] == pd.Timestamp("2026-12-19T05:46:28Z") and got["B"] == pd.Timestamp("2026-12-19T00:38:00.4Z")
+    assert pd.isna(got["C"]) and pd.isna(got["D"])
