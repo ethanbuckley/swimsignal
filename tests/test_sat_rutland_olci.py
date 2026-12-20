@@ -51,3 +51,12 @@ def test_hosts_are_limited():
 
 def test_scalar_reads_one_element_attributes():
     assert olci.scalar(np.array([1e-6])) == 1e-6 and olci.scalar(None, 1.0) == 1.0 and olci.scalar(2) == 2.0
+
+
+def test_window_from_nearest_tie_point_even_when_none_is_inside():
+    from shapely.geometry import box
+    lat = np.repeat(np.linspace(52.0, 53.0, 101)[:, None], 5, axis=1)
+    lon = np.repeat(np.array([-1.0, -0.8, -0.6, -0.4, -0.2])[None, :], 101, axis=0)
+    w = olci.window(lat, lon, box(-0.66, 52.62, -0.58, 52.68), rows_half=5)
+    assert w is not None and w[0] <= 65 <= w[1] and w[2] == 64 and w[3] == 3 * 64 + 1
+    assert olci.window(lat, lon, box(5.0, 40.0, 5.1, 40.1)) is None

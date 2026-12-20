@@ -126,17 +126,20 @@ def open_h5(asset: dict, tok: str, b: Budget):
     return h5py.File(RangeFile(asset["href"] + "?" + tok, asset["size"], b), "r")
 
 
-def window(lat: np.ndarray, lon: np.ndarray, poly4326, pad: int = 3):
-    """Row and column bounds around the outline's bounding box, from the tie grid (rows) and tie columns."""
-    x0, y0, x1, y1 = poly4326.bounds
-    inside = (lat >= y0) & (lat <= y1) & (lon >= x0) & (lon <= x1)
-    rows, tcols = np.nonzero(inside)
-    if not len(rows):
+def window(lat: np.ndarray, lon: np.ndarray, poly4326, rows_half: int = 40, max_deg: float = 0.25):
+    """Row and column bounds around the outline: from the tie point nearest its centroid, +-rows_half rows and one
+    tie step either side in columns (tie points are 64 columns, about 19 km, apart: wider than the lake)."""
+    cx, cy = poly4326.centroid.x, poly4326.centroid.y
+    d2 = (lat - cy) ** 2 + ((lon - cx) * np.cos(np.radians(cy))) ** 2
+    if not np.isfinite(d2).any():
         return None
-    r0, r1 = max(rows.min() - pad, 0), min(rows.max() + pad + 1, lat.shape[0])
-    c0 = max((tcols.min() - 1) * TIE_STEP, 0)
-    c1 = min((tcols.max() + 1) * TIE_STEP + 1, (lat.shape[1] - 1) * TIE_STEP + 1)
-    return r0, r1, c0, c1
+    r, j = np.unravel_index(np.nanargmin(d2), d2.shape)
+    if d2[r, j] > max_deg ** 2:
+        return None
+    r0, r1 = max(r - rows_half, 0), min(r + rows_half + 1, lat.shape[0])
+    c0 = max((j - 1) * TIE_STEP, 0)
+    c1 = min((j + 1) * TIE_STEP + 1, (lat.shape[1] - 1) * TIE_STEP + 1)
+    return int(r0), int(r1), int(c0), int(c1)
 
 
 def cmd_flags(out: Path) -> None:
@@ -176,6 +179,11 @@ def cmd_flags(out: Path) -> None:
                                           if isinstance(ds.attrs["flag_meanings"], bytes) else ds.attrs["flag_meanings"])
                 q = ds[r0:r1, c0:c1]
                 v = valid(q, bits)
+                meanings = ds.attrs["flag_meanings"]
+                meanings = meanings.decode() if isinstance(meanings, bytes) else meanings
+                counts = {n: int(((q[is_margin].astype(np.uint64) & np.uint64(int(m))) != 0).sum())
+                          for n, m in zip(meanings.split(), np.asarray(ds.attrs["flag_masks"]).astype(np.uint64).tolist())}
+                rec["margin_flag_counts"] = {k: c for k, c in counts.items() if c}
                 rec.update({"status": "read", "window": [int(r0), int(r1), int(c0), int(c1)], "flags_missing": missing,
                             "pure": int(is_pure.sum()), "margin": int(is_margin.sum()),
                             "valid_margin": int((v & is_margin).sum()), "valid_pure": int((v & is_pure).sum())})
