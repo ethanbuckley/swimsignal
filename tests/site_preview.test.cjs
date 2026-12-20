@@ -1388,7 +1388,7 @@ test('on a phone a place\'s sections are headings that open, each with a line th
   // The answer, the conditions and "Your swims" are never folded.
   assert.doesNotMatch(JS, /foldSec\((answerHtml|condsHtml|logHtml)/);
   // Shut, Upstream still says how many overflows are discharging, in the lede's colour, and never reads as none while reading.
-  assert.match(JS, /<span class="fig\$\{L\.spilling \? ' lv-veryhigh' : ''\}">\$\{L\.spilling \? `\$\{L\.spilling\} discharging now` : 'None discharging now'\}<\/span>/);
+  assert.match(JS, /<span class="fig\$\{L\.spilling \|\| L\.spillingOld \? ' lv-veryhigh' : ''\}">\$\{L\.spilling \? `\$\{L\.spilling\} discharging now`\s*: L\.spillingOld \? `\$\{L\.spillingOld\} discharging at an old reading` : L\.quiet \? 'None discharging now' : 'No current readings'\}<\/span>/);
   assert.match(JS, /if \(got === undefined\) return 'Reading the overflows upstream…';/);
   assert.match(JS, /return 'The overflows upstream could not be read just now\.';/);
   // A point with no forecast has little but the list of places elsewhere, so there it is open.
@@ -1537,4 +1537,45 @@ test('a later day says the live readings count only while the switch covers the 
   assert.match(some, /and, for Yorkshire Water's overflows whose readings have been current all week, these readings too\./);
   assert.doesNotMatch(cover(withSwitch(['Yorkshire Water']), DAYS[0]), /these readings too/, "today's readings are today's: no line about later days");
   assert.doesNotMatch(all + some, /\bsafe\b|\bclean\b|—/);
+});
+
+test("a place's Upstream list says not discharging only on a current feed time, and its counts follow", () => {
+  // Cross-PR review, 20 Dec 2026: markOf and statusSaid read a missing or bad feed time as current. The list now
+  // uses the map's rule (model.js mapMark, statusNow): a full time with its zone, not after now, at most 6 h old.
+  const N = Date.parse('2026-12-20T15:40:00Z'), H6 = 6 * 3600e3;
+  const s = { id: 'here', name: 'Here', river: 'River Test', days: [] };
+  const row = (id, f, extra = {}) => ({ site_id: id, site_name: `${id}/CSO`, company: 'Yorkshire Water', distance_km: 1, status: 0, data_state: 'live',
+    feed_updated_at: f, latest_event_end: '2026-12-19T10:00:00Z', ...extra });
+  const rows = [
+    row('NOW', new Date(N).toISOString()), row('EXACT6', new Date(N - H6).toISOString()),
+    row('MISSING', undefined), row('NULL', null), row('GARBAGE', 'soon'), row('NOZONE', '2026-12-20T15:00'), row('NUMBER', N - 60e3),
+    row('FUTURE', new Date(N + 60e3).toISOString()), row('OLD', new Date(N - H6 - 60e3).toISOString()),
+    row('RUNNING', new Date(N).toISOString(), { status: 1 }), row('RUNNINGOLD', '2026-12-20T01:00:00Z', { status: 1 }),
+    row('FEEDDOWN', null, { status: -3, last_status: 1, latest_event_end: '2026-12-18T15:20:00Z' }),
+    row('ENDFUTURE', new Date(N).toISOString(), { latest_event_end: '2099-01-01T00:00:00Z' }),
+  ];
+  const L = M.riverLine(s, rows, null, [s], N), by = id => L.items.find(i => i.id === id);
+  const got = Object.fromEntries(L.items.map(i => [i.id, [i.mark, i.status, i.ended]]));
+  assert.deepEqual(got.NOW, ['quiet', 'not discharging', '19 Dec']);
+  assert.deepEqual(got.EXACT6, ['quiet', 'not discharging', '19 Dec'], 'exactly six hours is current');
+  for (const id of ['MISSING', 'NULL', 'GARBAGE', 'NOZONE', 'NUMBER'])
+    assert.deepEqual(got[id], ['unknown', 'no current reading: the feed gives no update time that can be checked', '19 Dec'], id);
+  assert.deepEqual(got.FUTURE, ['unknown', "no current reading: the feed's update time is later than this device's clock", '19 Dec']);
+  assert.deepEqual(got.OLD, ['unknown', 'not discharging at 09:39 GMT on 20 Dec, over six hours ago, so not current', '19 Dec'], 'six hours and a minute');
+  assert.equal(by('RUNNING').mark, 'spilling');
+  assert.deepEqual(got.RUNNINGOLD, ['spilling', 'discharging at the reading of 01:00 GMT on 20 Dec, over six hours ago, so it may have stopped', '']);
+  assert.deepEqual(got.FEEDDOWN, ['spilling', 'discharging when the feed last answered', ''], 'no end beside a spill still given as running');
+  assert.equal(by('ENDFUTURE').ended, '', 'no end after now');
+  // The counts under the heading are the marks': none of the unreadable or old ones is "not discharging".
+  // A filled ring whose reading is old (RUNNINGOLD, and FEEDDOWN whose feed stopped answering) is not "discharging now".
+  assert.deepEqual([L.spilling, L.spillingOld, L.quiet, L.unknown], [1, 2, 3, 7]);
+  // On the live build of 20 Dec 2026 every live "not discharging" row carried a full zoned time (1,992 in
+  // data/upstream, 612 in data/spot contributors), so a current one is unchanged.
+  const today = M.riverLine(s, [row('LIVE', '2026-12-20T15:31:00+00:00')], null, [s], N);
+  assert.deepEqual([today.quiet, today.items[0].status], [1, 'not discharging']);
+  // The place page draws them as these marks and words (app.js), so it uses no other rule.
+  assert.match(read('app.js'), /`\$\{L\.quiet\} not discharging at the last poll`/);
+  assert.match(read('app.js'), /L\.spillingOld \? `<b class="lv-veryhigh">\$\{L\.spillingOld\} discharging at a reading over six hours old<\/b>, so may have stopped`/);
+  assert.match(read('app.js'), /: L\.quiet \? 'none discharging now' : 'none known to be discharging now'/, 'no "none discharging now" without a current reading');
+  assert.match(read('app.js'), /\$\{esc\(capFirst\(it\.status\)\)\}\$\{it\.ended \? `\. Last spill ended \$\{esc\(it\.ended\)\}` : ''\}/);
 });

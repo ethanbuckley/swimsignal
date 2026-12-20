@@ -20,6 +20,7 @@ import subprocess
 import sys
 import time
 from collections import Counter
+import datetime as dt
 from datetime import date
 from html import escape, unescape
 from pathlib import Path
@@ -4853,6 +4854,15 @@ def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | No
     return len(tiles)
 
 
+def iso_or_str(v) -> str:
+    """json.dumps' default for a place's files: a time as ISO 8601 with its zone ("2026-12-20T15:31:00+00:00"), which
+    the page needs to call a reading current (preview/model.js feedNow); str() would give a space for the T, and the
+    page would then say there is no current reading. Anything else as str, as before."""
+    if isinstance(v, (pd.Timestamp, dt.datetime)):
+        return v.isoformat()
+    return str(v)
+
+
 def write_upstream(site: Path, upstream: dict[str, list[dict]], generated: pd.Timestamp, credits: dict) -> int:
     """data/upstream/<id>.json: every monitored overflow upstream of a spot, most reach first, with the
     fields the organisers' page lists. spots.json keeps the KEEP_CONTRIBUTORS that matter most this week,
@@ -4870,7 +4880,7 @@ def write_upstream(site: Path, upstream: dict[str, list[dict]], generated: pd.Ti
             continue
         listed = sorted(({k: r.get(k) for k in UPSTREAM_FIELDS} for r in rows), key=lambda r: -(r["weight"] or 0.0))
         (out / f"{sid}.json").write_text(json.dumps({"id": sid, "generated_at": generated.isoformat(), "overflows": listed,
-                                                     "credits": credits}, separators=(",", ":"), default=str))
+                                                     "credits": credits}, separators=(",", ":"), default=iso_or_str))
         n += 1
     return n
 

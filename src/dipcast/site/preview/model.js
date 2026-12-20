@@ -586,17 +586,29 @@ function feedNow(c, nowMs) {
   return Number.isFinite(t) && t <= nowMs && nowMs - t <= FEED_CURRENT_MS;
 }
 const mapMark = (c, nowMs) => { const m = markOf(c, nowMs); return m === 'quiet' && !feedNow(c, nowMs) ? 'unknown' : m; };
-function mapLine(c, nowMs) {
+// An overflow's status in words, failing closed as mapMark does: "not discharging" only on a current feed time. The map's
+// popup (mapLine) and a place's Upstream list (riverLine) say the same. Lower case, no stop, as statusSaid.
+function statusNow(c, nowMs) {
   const m = markOf(c, nowMs), live = (c.status === 0 || c.status === 1) && (!c.data_state || c.data_state === 'live');
-  if (!live || feedNow(c, nowMs)) return statusLine(c, nowMs);
+  if (!live || feedNow(c, nowMs)) return statusSaid(c, nowMs);
   const v = c.feed_updated_at, t = typeof v === 'string' && FULL_TIME.test(v) ? Date.parse(v) : NaN;
   const when = !Number.isFinite(t) ? null : t > nowMs ? 'future' : `${ukTime(t)} on ${ukDate(t, nowMs)}`;
-  if (m === 'spilling') return when && when !== 'future' ? `Discharging at the reading of ${when}, over six hours ago, so it may have stopped.`
-    : `Discharging at the last reading, which has no time that can be checked against this device's clock.`;
-  const ended = endSaid(c.latest_event_end, nowMs), last = ended ? ` Last spill ended ${ended}.` : '';
-  if (!when) return `No current reading: the feed gives no update time that can be checked.${last}`;
-  if (when === 'future') return `No current reading: the feed's update time is later than this device's clock.${last}`;
-  return `Not discharging at ${when}, over six hours ago, so not current.${last}`;
+  if (m === 'spilling') return when && when !== 'future' ? `discharging at the reading of ${when}, over six hours ago, so it may have stopped`
+    : `discharging at the last reading, which has no time that can be checked against this device's clock`;
+  if (!when) return 'no current reading: the feed gives no update time that can be checked';
+  if (when === 'future') return "no current reading: the feed's update time is later than this device's clock";
+  return `not discharging at ${when}, over six hours ago, so not current`;
+}
+// When the last spill ended, for a line that gives it after the status: nothing beside a spill under way or one the
+// feed still gives as running, and nothing after nowMs (endSaid).
+// A live-feed reading whose time is missing, unreadable, in the future or over six hours old (statusNow words it).
+const readingOld = (c, nowMs) => (c.status === 0 || c.status === 1) && (!c.data_state || c.data_state === 'live') && !feedNow(c, nowMs);
+const endedNow = (c, nowMs) => c.status !== 1 && !runningAtLastAnswer(c) ? endSaid(c.latest_event_end, nowMs) : '';
+function mapLine(c, nowMs) {
+  const live = (c.status === 0 || c.status === 1) && (!c.data_state || c.data_state === 'live');
+  if (!live || feedNow(c, nowMs)) return statusLine(c, nowMs);
+  const ended = markOf(c, nowMs) === 'spilling' ? '' : endSaid(c.latest_event_end, nowMs);
+  return `${capFirst(statusNow(c, nowMs))}.${ended ? ` Last spill ended ${ended}.` : ''}`;
 }
 // The map's "Spills in the last 48 hours" (map.js, homeOverflows), from the tiles' index alone, at every zoom
 // (build_site.recent_spills: polled_at, and per stop [site_id, lat, lon, minutes from the stop to the poll, minutes from
@@ -658,8 +670,10 @@ function riverLine(s, up, detail, spots, nowMs, iso = null) {
   const overflowsList = source.map(c => ({ ...c, ...(extra.get(c.site_id) || {}) })).map(c => {
     const nm = overflowNames(c), other = c.receiving_watercourse && c.receiving_watercourse !== '#N/A' && fold(c.receiving_watercourse) !== fold(s.river) ? c.receiving_watercourse : '';
     return { kind: 'overflow', id: String(c.site_id ?? ''), km: alongKm(c), kmSaid: kmSaid(alongKm(c)), name: nm.plain, own: nm.own, company: companyName(c.company), into: other ? nameCase(other) : '',
-      where: overflowWhere(c) + travelSaid(c, hoursSaid), mark: markOf(c, nowMs), status: statusSaid(c, nowMs),
-      long: longSpill(c, nowMs) ? LONG_SPILL : '', ended: c.status !== 1 && c.latest_event_end ? shortDate(c.latest_event_end) : '',
+      // Fails closed on the feed's time, as the map does (mapMark, statusNow): a place page never says "not discharging"
+      // without a current one. No end beside a spill still given as running, and none after now.
+      where: overflowWhere(c) + travelSaid(c, hoursSaid), mark: mapMark(c, nowMs), status: statusNow(c, nowMs), old: readingOld(c, nowMs) || runningAtLastAnswer(c),
+      long: longSpill(c, nowMs) ? LONG_SPILL : '', ended: endedNow(c, nowMs) && c.latest_event_end ? shortDate(c.latest_event_end) : '',
       spills: isNil(c.lta_spills) ? null : c.lta_spills, hours: isNil(c.spill_hours) ? null : c.spill_hours, weight: isNil(c.weight) ? null : c.weight,
       chance: Array.isArray(c.p_spill_days) && !isNil(c.p_spill_days[di]) ? c.p_spill_days[di] : null, upgrade: c.upgrade || null };
   });
@@ -671,7 +685,9 @@ function riverLine(s, up, detail, spots, nowMs, iso = null) {
   for (const p of above) p.kmSaid = kmSaid(p.km);
   const items = [...overflowsList, ...above].sort((a, b) => a.km - b.km || (a.kind === 'place' ? -1 : 1));
   const withHours = overflowsList.filter(o => o.hours !== null);
-  return { items, below, total: overflowsList.length, spilling: overflowsList.filter(o => o.mark === 'spilling').length,
+  // A discharging reading over six hours old stays a filled ring, as on the map, but is not counted as "discharging now".
+  return { items, below, total: overflowsList.length, spilling: overflowsList.filter(o => o.mark === 'spilling' && !o.old).length,
+    spillingOld: overflowsList.filter(o => o.mark === 'spilling' && o.old).length,
     quiet: overflowsList.filter(o => o.mark === 'quiet').length, unknown: overflowsList.filter(o => o.mark === 'unknown').length,
     hours: withHours.length ? { sum: withHours.reduce((a, o) => a + o.hours, 0), of: withHours.length } : null,
     reach: (s.assumptions || {}).max_upstream_km ?? 60, more: countedSaid(s, overflowsList.length) };
@@ -1192,7 +1208,7 @@ const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDat
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,
   briefing, briefNote, briefNoteOK, readBriefNotes, briefAnchor, keepBriefNotes, briefSince,
-  recentStop, recentStops, recentSaid, RECENT_H, RECENT_FEED_H, feedNow, mapMark, mapLine, readingSaid, recentInView };
+  recentStop, recentStops, recentSaid, RECENT_H, RECENT_FEED_H, feedNow, mapMark, mapLine, readingSaid, recentInView, statusNow, readingOld };
 if (typeof module === 'object' && module.exports) module.exports = api;
 else window.PV = api;
 })();

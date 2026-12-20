@@ -9675,3 +9675,42 @@ is marked **new**, **already decided** (with where) or **reversing**.
   words, so it is left for its own change with its own check of what each file carries.
 - **What it is not.** A ring says a spill stopped. It is not a measure of water quality, and no ring does not mean
   clean water: many overflows have no monitor or no live feed.
+
+## A place's Upstream list fails closed on the feed's time (20 December 2026)
+
+Why: the cross-PR review of #1075 found that a place's Upstream list and the counts above it used `markOf` and
+`statusSaid`, which read a missing or unreadable feed time as current. The map stopped doing so in #1075; the place
+page did not. Each item is marked **new**, **already decided** (with where) or **reversing**.
+
+- **One rule for the map and the place page** (**new**; the rule itself is **already decided**, "Spills in the last 48
+  hours, a map layer", above). An overflow in the Upstream list is "not discharging" only while its feed's last update
+  is a full time with its zone, not after the device's clock and at most 6 hours before it (`model.js` `feedNow`,
+  `mapMark`, `statusNow`). Otherwise it is not known, with the reason: "No current reading: the feed gives no update
+  time that can be checked", "No current reading: the feed's update time is later than this device's clock", or "Not
+  discharging at 09:39 GMT on 20 Dec, over six hours ago, so not current". Exactly 6 hours is current; a minute more
+  is not. No end date is shown after now, or beside a spill still given as running.
+- **An old "discharging" reading is not "discharging now"** (**new**). It stays a filled ring, as on the map, with
+  "Discharging at the reading of 01:00 GMT on 20 Dec, over six hours ago, so it may have stopped". The counts line
+  gives it apart: "9 discharging at a reading over six hours old, so may have stopped". A feed that has stopped
+  answering while its last reading was discharging is counted there too: its reading is over 6 hours old by the
+  definition of a stale feed. "None discharging now" needs at least one current "not discharging" reading; with none,
+  the line reads "none known to be discharging now" and the figure under the heading "No current readings".
+- **A missing data state with a current time counts as live** (**already decided** in #1075, `mapMark`; recorded here
+  at the reviewer's request). Rows from the place files carry `data_state`; a row without one is judged on its time
+  alone.
+- **The build writes each time in full** (**new**). `build_site.write_upstream` wrote a timestamp with `str()`, which
+  gives "2026-12-20 15:31:00+00:00", with a space, which the page would read as having no time. It now writes ISO
+  8601 (`iso_or_str`). The live files already had ISO times, from `forecast._clean`.
+- **Effect on today's data.** On the live build of 17:50 GMT on 20 December, every live "not discharging" row carried
+  a full zoned time (1,992 in `data/upstream`, 612 in `data/spot` contributors), so nothing a swimmer sees changes
+  while the feeds are current. Checked in a browser on the live site with this branch's `model.js` and `app.js`
+  (`docs/place-freshness-2026-12/placecheck.cjs`) at Ilkley (Wharfe), Warleigh Weir (Avon) and Henley (Thames):
+  - at the real clock, the counts, marks, words and figure were the same as the live site's (for example Henley:
+    "9 discharging now, 40 not discharging at the last poll, 1 with no current reading");
+  - with the clock at 01:00 GMT on 21 December, over 6 hours after the poll: no row "not discharging"; Henley read
+    "none known to be discharging now, 9 discharging at a reading over six hours old, so may have stopped, 0 not
+    discharging at the last poll, 41 with no current reading";
+  - no script error, and no old-style overflow list on the page.
+
+  The JS tests pass with the device's clock in London and UTC. In New York and Tokyo, 18 and 23 older tests fail on
+  `main` as well, unchanged by this work; the new tests pass in all four.
