@@ -196,6 +196,8 @@
       + `<svg viewBox="0 0 24 14" aria-hidden="true">${sw[l.id]}</svg><span>${esc(l.name)}<small>${esc(l.kind)}</small></span></label>`
       + `<details><summary>Source</summary><p>${esc(l.note)}</p>${l.src.map(k => `<p>${esc(D.sources[k])}</p>`).join('')}</details></li>`).join('')
       + '<li><p class="note" style="margin:8px 0">Gauge marks: a rust triangle means the level rose 5 cm or more in the last 3 hours; a hollow one, it fell. Rust squares are overflows discharging that hour; small white squares, monitors reporting no discharge.</p></li>';
+    // On a phone the layers start folded: open, they push the chart a screen down (20 December 2026).
+    if (matchMedia('(max-width: 900px)').matches) $('layers-box').open = false;
     $('layers').addEventListener('change', e => { const id = e.target.dataset.layer; if (id) { ON[id] = e.target.checked; show(I); } });
   }
   function setLayer(id, on) { ON[id] = on; const c = document.querySelector(`[data-layer="${id}"]`); if (c) c.checked = on; }
@@ -259,7 +261,7 @@
     I = Math.max(0, Math.min(N - 1, i));
     $('time').value = I;
     $('time').setAttribute('aria-valuetext', when(I));
-    $('clock').textContent = when(I);
+    $('clock').textContent = when(I); $('clock2').textContent = short(I);
     paintMap(I); strip(I); timeline(I); chart(I);
     const g = D.gauges[G], v = g.level[I], [lo, hi] = M.lo[G];
     $('gauge-line').textContent = `${where(g)}. This week: lowest ${lo.toFixed(2)} m, highest ${hi.toFixed(2)} m.`;

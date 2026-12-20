@@ -39,6 +39,9 @@
         <figure class="st-strip" id="strip" aria-label="Every gauge's level against its own week, from the top of the river to Tadcaster"></figure>
       </div>
       <div class="st-sheet" id="sheet">
+        <!-- On a phone the map's clock scrolls away under the sheet: the sheet says it is a replay, the hour, and where
+             the limits are, so the dated record and its uncertainty stay in view. Hidden from 901 px. -->
+        <p class="st-sheetclock"><span class="st-tag">Replay from records</span> <b id="clock2" aria-hidden="true">…</b> <a href="#s-not">Limits</a></p>
         <div class="st-step" id="step" aria-live="polite"></div>
         <div class="st-nav">
           <button type="button" id="prev" aria-keyshortcuts="[">Back</button>
@@ -55,10 +58,10 @@
           </div>
         </div>
       </div>
-      <div class="st-layers">
-        <h3>Layers</h3>
+      <details class="st-layers" id="layers-box" open>
+        <summary><h3>Layers</h3><span class="note">what each mark is, and its source</span></summary>
         <ul id="layers"></ul>
-      </div>
+      </details>
       <div class="st-chartbox">
         <label class="st-pick"><span>Gauge on the chart</span><select id="gauge"></select></label>
         <p class="note" id="gauge-line"></p>

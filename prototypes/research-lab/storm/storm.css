@@ -72,6 +72,12 @@
 /* layers: a switch, what it shows, what kind of value, and where it comes from one tap away */
 .st-layers { background: var(--card); border-radius: var(--tile); padding: 12px 16px 6px; }
 .st-layers h3 { font: 700 var(--fs-note) var(--font-text); margin: 0 0 4px; }
+details.st-layers > summary { list-style: none; cursor: pointer; text-decoration: none; color: inherit; display: flex; align-items: baseline; gap: 8px; min-height: 44px; }
+details.st-layers > summary::-webkit-details-marker { display: none; }
+details.st-layers > summary::after { content: ''; width: 8px; height: 8px; margin-left: auto; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); align-self: center; }
+details.st-layers[open] > summary::after { transform: rotate(-135deg); }
+.st-layers > summary .note { font-size: var(--fs-meta); }
+.st-sheetclock { display: none; }
 .st-layers ul { list-style: none; margin: 0; padding: 0; }
 .st-layers li { border-top: 1px solid var(--line); }
 .st-layers li:first-child { border-top: 0; }
@@ -119,6 +125,9 @@
   .st-step p { font-size: 14px; line-height: 1.4; }
   .st-step p.look { margin-top: 4px; }
   .st-nav { grid-template-columns: 88px 1fr 88px; }
+  .st-sheetclock { display: flex; align-items: baseline; gap: 6px; margin: 0; font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
+  .st-sheetclock .st-tag { color: var(--muted); }
+  .st-sheetclock a { margin-left: auto; min-height: 32px; display: inline-flex; align-items: center; }
 }
 @media (max-width: 760px) {
   .st-stage { margin: 0 -16px; border-radius: 0; padding: 10px 8px 8px; }

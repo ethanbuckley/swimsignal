@@ -9053,6 +9053,19 @@ groups, still plain, still real data only. Same files.
   so there is nothing real to draw. The brief said to skip it in that case.
 - **Reverses nothing.** Still a Lab exhibit, not linked from the Research page or any place page.
 
+### Finished for review (20 December 2026)
+
+- **The phone sheet says what it is** (**new**): "Replay from records", the hour and a link to "What it cannot tell
+  you" sit at the top of the sheet. The map's own clock scrolls away under it on a phone.
+- **Layers fold on a phone** (**new**): closed below 901 px, a 44 px row "Layers: what each mark is, and its source".
+  Open, they pushed the chart a screen down. Each layer still names its kind (measured, estimate, as reported, research
+  model) and has its Source fold.
+- **Two discreet routes in** (**new**): exhibit 11 on the Research page, with a cover cropped from the map, and one
+  meta line on the page of a place on the River Wharfe, under the river page's line: "A storm on the Wharfe: how the
+  river rose from 12 to 19 December 2026, replayed from records in the Research Lab." No other place gets it.
+- Checked at 375 px: Next and Back, "[" and "]", the chart's arrow keys, Home and End, Play and Stop, and the readout's
+  forecast range after 6 pm on 15 December.
+
 ## Swimmer mark (19 December 2026)
 
 **Reverses** the river icon ("Colour", "Icons"): a river with an orange overflow dot upstream and a white
