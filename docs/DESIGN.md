@@ -9272,6 +9272,30 @@ and checks in `docs/NOTEBOOK-2026-12.md`.
 - **Reached from** the river page's Explore and samples sections, for a river the group's points or matched places
   are on. Not in the sitemap or the main menu yet.
 
+## Where a river ends (20 December 2026)
+
+**Correction.** A river page said "Reaches the sea" for any river whose last node has no link out in OS Open Rivers.
+Nine inland rivers said it because the map data simply stops below them (a culvert, a gap, a link drawn the wrong
+way): the River Medlock in Manchester, the River Wheelock, Sketchley Brook, Bedford Brook, Chinn Brook, Hockley Brook,
+Knostrop Cut, Semington Brook and Wince Brook. Draft #1068 reported three such pages.
+
+- **The rule now** (`river_pages.at_sea`): a river ends at the sea only where a tidal link flows into its last node,
+  or a tidal link is within 2 km of it (the network's own rule for a dead end at the coast, `network/fixes.sea_ends`,
+  `COAST_M`), or a coastal bathing water's sampling point is within the same 2 km. The EA samples bathing waters on
+  the beach, so each point marks the shore; inland bathing waters are left out. Short streams that run onto a beach
+  often have no tidal link drawn.
+- **Otherwise** the page says "Where it flows next is not in the map data", on the river line and nowhere as "to the
+  sea" (**new** wording; it does not guess where the water goes).
+- **Measured** on the 498 river pages built from the live state of 20 December (scratch `DIPCAST_ROOT`; network and
+  overflow table fingerprints unchanged): 98 said "Reaches the sea". 72 end beside a tidal link and 9 run on into an
+  unnamed tidal channel, unchanged. Of the other 17, the 8 coastal streams (the Sid, the Lim, Dawlish Water,
+  Brierdene Burn, Aldingbourne Rife, Teville Stream, Sea Cut, Burn Valley Beck) end within 1.9 km of a coastal bathing
+  water point and keep "Reaches the sea"; the 9 inland rivers are 36 km or more from one and now say the map data
+  stops. No page title changes. Using tidal links alone would have taken "Reaches the sea" off the 8 coastal streams
+  too, so the beach points were added; the 2 km is the network's existing distance, not tuned here.
+- **Limit:** a coastal stream with no tidal link and no designated beach within 2 km would say the map data stops.
+  None of the 498 pages does today. Screenshot: `docs/river-outlet-2026-12/medlock-end-375.jpg`.
+
 ## Spills in the last 48 hours, a map layer (20 December 2026)
 
 Why: since the overflow layer went off by default (Ethan, 19 December, "Default to swimming places. Make secondary
