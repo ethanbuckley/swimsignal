@@ -176,6 +176,54 @@ internal use only. The evidence is in `conflict_evidence.csv` and the decision f
   overflows stay flagged in `check_excluded_named_for_this_river.csv` for a person with OS OpenMap Local or the
   companies' outfall maps to place.
 
+### Recheck on the latest main, and the risk of the 24 uncertain exclusions (20 December 2026, evening)
+
+The branch was merged with `main` at c0ba98f (after #1067, #1071 and #1079). The pages and the pair-by-pair check were
+then run again on the merged code, from the same frozen inputs. The input fingerprints were the same before and after.
+
+- **Pages.** `make_river_pages.py` on `main` and on the merged branch: 498 pages each. 321 change, 315 lose overflows
+  and none gains any. Pairs go from 41,389 to 20,602, and overflows that spilled in the last 48 hours from 5,141 to
+  2,689. Every page's numbers on `main` match the earlier "before" run, and every page's numbers on the merged branch
+  match the earlier "after" run, on all 498 pages.
+- **What `main` brought.** Nine pages that ended at a dead end now say "Where it flows next is not in the map data"
+  in place of "Reaches the sea" (#1071). The merged pages keep that wording. It changes no count.
+- **Every pair.** `validate_mouth.py` on the merged code gives the same old and new decision for all 41,389 pairs as
+  the committed `overflow_attribution.csv.gz`. The only other differences are the nine pages' end, the Yorkshire Don's
+  page title, and the name checks that follow from that title (next item).
+- **Two more names to note, not uncertain placements.** With the page now titled "River Don", two excluded overflows
+  have a receiving water that names it: East Cowick CSO, "Lane Dike (to Don - Dutch River)", and West Cowick CSO,
+  "Tributary of Carr Drain (to Don - Dutch River)". Both names also give the Dutch River, which is where the page says
+  the river flows next. The page ends there, so leaving them off matches the page's own end. Both are on the York Ouse
+  page, and neither had spilled in the last 48 hours. They were not in list 1 because the page was titled "Sheffield
+  and South Yorkshire Navigation".
+- **The 24 uncertain exclusions** (`uncertain_exclusions_recheck.csv`, status at the poll of 12:01 UTC):
+  - All 24 are still left off the page they were flagged on. 23 are on at least one other river page: the river their
+    stream joins, and that river's own receiving rivers. One, Gilberdyke CSO, is on no river page (last spill 30
+    November 2025).
+  - All 24 are on the map with a position, and their popup gives their last spill.
+  - None was discharging. Three had stopped within the 48 hours before the poll: SBB00719 on Aller Brook (on the
+    River Teign page), WXW00282 on Lam Brook (on the River Avon and River Biss pages) and YWS00872 on Shirtcliff
+    Brook (on the River Don, River Rother and Shire Brook pages). One, Savick Brook's UUP02221, was offline.
+  - Only two of the pages they were flagged on list a swimming place: the River Tame (Fazeley) and the River Tone. On
+    those, the uncertain overflows (SVT00059, last spill January 2025, and WXW00801, last spill August 2026) are 625 m
+    and 936 m from the main stem, near the mouth. Place pages' Upstream lists come from the forecast's own walk
+    upstream and are not changed by this PR.
+
+**Risk and how it is reduced.** If an uncertain exclusion is wrong, someone reading that tributary's page would not see
+the overflow. The size of that risk:
+
+- **Who reads these pages.** The 24 were flagged on 18 pages. 16 of them, among them Aller Brook, Lam Brook and
+  Shirtcliff Brook, list no swimming place, so no swimming place's advice is given there.
+- **Where the overflow still shows.** 23 of 24 are on the receiving river's page and all 24 are on the map with their
+  last spill. With the recent-spills layer (ethanbuckley/swimsignal#1075, off by default), a spill that stopped in the
+  last 48 hours shows as a ring.
+- **What is not done.** No overflow was moved without evidence, and the 46 uncertain placements stay listed as
+  uncertain. Placing them needs the tributary's course (OS OpenMap Local) or the companies' outfall maps. That is
+  separate work.
+- **The opposite error.** Before this PR, 20,787 page and overflow pairs were counted whose water, on the network,
+  meets the river only at or below its mouth. That over-counting was the larger, measured error, and the 24 are 0.1%
+  of the pairs removed.
+
 ### Overflows that leave every river page, and where else they can be found
 
 81 overflows were on at least one page before and are on none after. One spilled within 48 hours: South Street
@@ -226,20 +274,20 @@ corrected in this PR (DESIGN.md, "The Yorkshire Don, corrected").
   which can be wrong near a confluence. The flags above find likely cases but not all of them, and the company's
   receiving watercourse is free text.
 - **Splits.** Where the network splits, the pages count the whole overflow and do not divide its water.
-- **Dead ends.** Three inland rivers whose last node has no way out say "Reaches the sea": the Medlock, the Wheelock
-  and Sketchley Brook.
+- **Dead ends.** Inland rivers whose last node has no way out (the Medlock, the Wheelock, Sketchley Brook and six
+  more) said "Reaches the sea". `main` fixed this in #1071: they now say "Where it flows next is not in the map data".
 - **One build.** The counts are from one build. Live states change hour by hour, but which overflows count does not
   depend on them.
 - **Not checked on the live site**, which waits on the merge.
 
 ## Not done
 
-- Whether a spill in the last 48 hours should be visible on the map while the overflow layer is off (it is off by
-  default since 19 December). Ethan's decision; the popup line above helps only once the layer is on.
+- A recent spill on the map while the overflow layer is off: decided 20 December. It is a separate layer, "Spills in
+  the last 48 hours", off by default and first of the overflow layers (ethanbuckley/swimsignal#1075, a draft).
 - The Yorkshire Don: found under another title and corrected in this PR (DESIGN.md, "The Yorkshire Don, corrected").
 - 46 of the 65 overflows in lists 1 and 3 remain uncertain (see the review above); none is in
   `data/raw/overflow_joins.csv`.
-- The three "Reaches the sea" pages, suggested as a separate task.
+- The "Reaches the sea" pages: fixed on `main` by #1071.
 
 ## Reproduce
 

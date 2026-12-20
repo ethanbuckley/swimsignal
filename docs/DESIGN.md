@@ -7925,11 +7925,13 @@ That water passes the Wharfe's mouth and never enters the Wharfe.
   page's group. South Street Queenborough, which spilled on 18 December, was then only a grey "Not discharging." dot
   on the map, so the popup of an overflow that is not discharging now adds its last spill (`model.js`, `statusLine`).
   It says nothing about where the water goes. The overflow layer stays off by default (**already decided**, 19
-  December); whether a recent spill should show while it is off is left to Ethan.
+  December). A recent spill while it is off: decided 20 December, a separate layer, off by default and first of the
+  overflow layers (ethanbuckley/swimsignal#1075).
 - **What it is not.** This fixes which river an overflow's water enters (upstream attribution). It says nothing about
   water quality, and a shorter list on a page does not mean cleaner or safer water. No place's level changes.
-- **Not done.** The Medlock, the Wheelock and Sketchley Brook say "Reaches the sea": their last node has no way out in
-  the network, though all three are inland. Not checked on the live site after the merge.
+- **Not done.** The 46 uncertain placements stay uncertain, and none is moved (`RIVER-MOUTH-AUDIT-2026-12.md`, the
+  recheck on the latest main, gives the risk of the 24 excluded ones). The inland dead ends that said "Reaches the
+  sea" were fixed on `main` (#1071, "Where a river ends"). Not checked on the live site after the merge.
 
 **The Yorkshire Don, corrected (20 December 2026).** **Corrects** `join_pieces` ("Every river"). The Yorkshire Don had
 a page, but under the title "Sheffield and South Yorkshire Navigation" (`sheffield-and-south-yorkshire-navigation`):
