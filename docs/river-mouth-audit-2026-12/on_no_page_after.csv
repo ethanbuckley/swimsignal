@@ -1,0 +1,82 @@
+slug,site_id,site_name,link_name,receiving_watercourse,into,end_kind,to_stem_m,live_state
+benfleet-hall-sewer,AWS00079,BENFLEET STW,Benfleet Creek,BENFLEET CREEK,Benfleet Creek,meets,733,quiet
+benfleet-hall-sewer,AWS00194,CANVEY-CHAMPLAIN AVE SP,Hill Hall Dyke,THE DRAIN-DITCH TOTIDAL WATER,Benfleet Creek,meets,7625,quiet
+leigh-creek,AWS00195,CANVEY-HIGH ST SP,,Knightswick Dyke,Ray Gut,runs,8257,quiet
+benfleet-hall-sewer,AWS00196,CANVEY-NEW RD SP,Hill Hall Dyke,THE DRAIN-DITCH TO TIDAL WATER,Benfleet Creek,meets,6918,quiet
+benfleet-hall-sewer,AWS00361,CANVEY-DYKE CRESC OV,Hill Hall Dyke,Hill Hall Dyke,Benfleet Creek,meets,6576,quiet
+leigh-creek,AWS00545,HADLEIGH-CASTLE LA SP,,THE MILL FLEET,Ray Gut,runs,6478,quiet
+leigh-creek,AWS00874,"Nevada Road CSO, Canvey Island, Essex",Tewkes Creek,KNIGHTSWICK DYKE,Ray Gut,runs,6336,quiet
+leigh-creek,AWS01000,CANVEY-POINT RD SP,Tewkes Creek,RIVER THAMES,Ray Gut,runs,5348,quiet
+benfleet-hall-sewer,AWS01157,S BENFLEET-WHATLINGTON RD TPS,Benfleet Creek,Trib Benfleet Creek,Benfleet Creek,meets,1165,quiet
+ash-gill,NWL00263,CEMETERY ROAD CSO06-,Edderacres Burn,Edderacres Burn,Castle Eden Burn,meets,7599,quiet
+wooler-water,NWL01054,POWBURN SEWAGE TREATMENT WORKS,Pow Burn,Pow Burn,River Till,meets,34627,quiet
+ash-gill,NWL01473,WELLFIELD SPS,Edderacres Burn,Tributary of Castle Eden Burn,Castle Eden Burn,meets,5762,quiet
+hockley-brook,SVT00102,NECHELLS - ARGYLE STREET (CSO),River Tame,RIVER TAME,,sea,312,quiet
+hockley-brook,SVT00271,BIRCHFIELD - GROSVENOR ROAD (CSO),River Tame,RIVER TAME,,sea,5264,quiet
+hockley-brook,SVT00566,ERDINGTON - CLARENCE ROAD 54 (CSO),River Tame,RIVER TAME,,sea,96,quiet
+hockley-brook,SVT00985,GRAVELLY HILL -  OFF WALKER DR (CSO),River Tame,RIVER TAME,,sea,126,quiet
+hockley-brook,SVT00986,GRAVELLY HILL - OFF WALKER DR B (SO),River Tame,RIVER TAME,,sea,700,quiet
+hockley-brook,SVT01016,HANDSWORTH -GROSVENOR/CALTHORPE RD (CSO),River Tame,RIVER TAME,,sea,5268,quiet
+hockley-brook,SVT01017,HANDSWORTH - GROVE LANE/ALBERT RD (CSO),River Tame,RIVER TAME VIA SWS,,sea,5266,quiet
+hockley-brook,SVT01034,GREAT BARR - HAMSTEAD ROAD (SSO),River Tame,RIVER TAME,,sea,8131,quiet
+hockley-brook,SVT01035,GREAT BARR - HAMSTEAD RD/WALCOT DR (CSO),River Tame,TRIBUTARY OF RIVER TAME,,sea,8403,quiet
+hockley-brook,SVT01041,HANDSWORTH - ALBERT ROAD 31 (CSO),River Tame,UNNAMED POND IN VICTORIA PARK (BOATING LAKE),,sea,5521,quiet
+hockley-brook,SVT01045,HANDSWORTH - WELLINGTON ROAD 223 (CSO),River Tame,RIVER TAME,,sea,5264,quiet
+hockley-brook,SVT01046,HANDSWORTH WOOD - PLAYING FIELDS (CSO),River Tame,RIVER TAME,,sea,5914,quiet
+hockley-brook,SVT01169,ASTON - HOLTE ROAD (CSO),River Tame,RIVER TAME,,sea,1364,quiet
+hockley-brook,SVT01235,HANDSWORTH-OXHILL RD/AVENUE RD JCT (CSO),,TRIB RIVER TAME,,sea,10479,quiet
+hockley-brook,SVT01357,SALFORD CIRCUS - LICHFIELD ROAD (CSO),River Tame,RIVER TAME,,sea,35,quiet
+hockley-brook,SVT01449,WEST BROMWICH - LYNDON/GRAFTON RD (CSO),,HOBNAIL BROOK,,sea,11724,quiet
+hockley-brook,SVT01708,NECHELLS - OFF WALKER DR A (CSO),River Tame,RIVER TAME,,sea,679,quiet
+hockley-brook,SVT01787,PERRY BARR - PERRY PARK (CSO),River Tame,TRIBUTARY OF RIVER TAME,,sea,4302,quiet
+hockley-brook,SVT01933,SALFORD CIRCUS - SALFORD BRIDGE (CSO),River Tame,RIVER TAME,,sea,35,quiet
+hockley-brook,SVT02175,ASTON - STATION RD/YEW TREE RD (CSO),River Tame,RIVER TAME,,sea,1885,quiet
+hockley-brook,SVT02346,ASTON - TRINITY RD/LODGE RD (CSO),River Tame,RIVER TAME,,sea,1884,quiet
+hockley-brook,SVT02519,BIRCHFIELD - WESTMINSTER ROAD (CSO),River Tame,RIVER TAME,,sea,5264,quiet
+hockley-brook,SVT02579,WITTON - GEC GROUNDS (CSO),Hawthorn Brook,TRIB RIVER TAME,,sea,553,quiet
+hockley-brook,SVT02582,WITTON - WITTON LANE (CSO),River Tame,RIVER TAME,,sea,1870,quiet
+hockley-brook,SVT02583,WITTON - ASTON LANE (CSO),River Tame,RIVER REA,,sea,1887,quiet
+hockley-brook,SVT02584,WITTON - WITTON ROAD (CSO),River Tame,RIVER REA,,sea,1887,quiet
+hockley-brook,SVT02713,WITTON – WITTON LANE SST (CSO),River Tame,RIVER TAME,,sea,1870,quiet
+faversham-creek,SWS00032,ATTLEE WAY GROVEHURST CEO - 108648,,SWALE,The Swale,meets,11888,quiet
+faversham-creek,SWS00098,BRIELLE WAY WESTMINSTER CEO - 108810,West Swale,RIVER MEDWAY,The Swale,meets,19985,quiet
+great-stour,SWS00244,DAMBRIDGE WINGHAM SSO - 115797,,WINGHAM RIVER,River Stour,runs,10350,quiet
+faversham-creek,SWS00276,EASTCHURCH SSO - 115408,,BELLS CREEK,The Swale,meets,4639,quiet
+faversham-creek,SWS00466,IWADE CEO - 108662,,SWALE,The Swale,meets,14237,quiet
+faversham-creek,SWS00688,QUEENBOROUGH SSO - 115430,West Swale,SWALE,The Swale,meets,14321,quiet
+faversham-creek,SWS00707,RIDHAM AVENUE KEMSLEY CEO - 110184,Milton Creek,SWALE,The Swale,meets,11030,quiet
+faversham-creek,SWS00795,SOUTH STREET QUEENBOROUGH CEO - 108732,West Swale,RIVER SWALE ESTUARY,The Swale,meets,18524,recent
+faversham-creek,SWS00858,TEYNHAM SSO - 115446,,FROGNAL DRAIN,The Swale,meets,9612,none
+arrowe-brook,UUP00248,Black Horse Hill CSO,Newton Brook,"Via a surface water sewer to Newton Brook, a tributary of River Birket",The Birket,meets,4228,quiet
+river-weaver,UUP00615,Daresbury CSO,,Ditch tributary of River Mersey,,sea,12178,quiet
+river-weaver,UUP00699,ELLESMERE ROAD CSO,Manchester Ship Canal,Manchester Ship Canal,,sea,15417,quiet
+arrowe-brook,UUP00705,Ennisdale Drive CSO,Newton Brook,Newton Brook,The Birket,meets,4228,quiet
+river-weaver,UUP00710,"Expressway 8, Runcorn (Weston Point, Point R) CSO",Manchester Ship Canal,Manchester Ship Canal,,sea,2915,quiet
+bedford-brook,UUP00810,Gloucester street CSO,Bag Lane Brook,Atherton Brook,,sea,6393,quiet
+arrowe-brook,UUP00851,West Kirkby Pumping Station (Site ID 51001) (WIR0092),Carr Drain,Un-named tributary of the River Birket,The Birket,meets,4627,quiet
+river-weaver,UUP00887,Halton Brow CSO,Manchester Ship Canal,Manchester Ship Canal,,sea,6726,quiet
+river-weaver,UUP00901,Hardwick Street CSO,Manchester Ship Canal,Manchester Ship Canal,,sea,6082,quiet
+arrowe-brook,UUP00903,Harrington Avenue CSO,,Unnamed trib of Carr Drain a trib of the River Birket,The Birket,meets,3635,quiet
+river-medlock,UUP00983,Holt Lane (Failsworth ) SSO,Lord's Brook,Lords Brook via a Surface Water Sewer,,sea,1007,quiet
+river-weaver,UUP01093,KNUTSFORD / GRAMMAR SCHOOL ROAD CSO,Manchester Ship Canal,Manchester Ship Canal,,sea,16933,quiet
+bedford-brook,UUP01129,Green Lane Leigh,Pen Leach Brook,Pen Leach Brook (trib of River Glaze),,sea,549,quiet
+bedford-brook,UUP01193,Lovers Lane/Leigh Road CSO,Atherton Brook,Atherton Brook,,sea,5075,quiet
+woodnook-water,UUP01278,MELBOURNE STREET / WATER STREET CSO,Pleck Brook,Culverted tributary of River Hyndburn,River Hyndburn,meets,145,quiet
+arrowe-brook,UUP01408,North Wirral WwTW (Meols),The Birket,Liverpool Bay,The Birket,meets,1307,offline
+arrowe-brook,UUP01409,North Wirral WwTW (Meols),The Birket,River Birket,The Birket,meets,1306,quiet
+river-weaver,UUP01529,"Penn Lane (Weston Point, Point R) combined sewer overflow (202LE) (HAL0060)",Manchester Ship Canal,Manchester Ship Canal,,sea,2915,quiet
+bedford-brook,UUP01600,Higher Folds (Queensway) PS,Pen Leach Brook,Pen Leach Brook,,sea,580,quiet
+arrowe-brook,UUP01631,Rear of 65 Fulton Avenue CSO,Newton Brook,Newton Brook,The Birket,meets,4228,quiet
+river-weaver,UUP01696,RUNCORN ROAD CSO,Keckwick Brook,Manchester Ship Canal via Chancellor Road SwPS,,sea,10776,quiet
+river-weaver,UUP01698,RUNCORN WwTW,Manchester Ship Canal,Manchester Ship Canal (tidal),,sea,7775,quiet
+river-weaver,UUP01709,ICI Saltworks PS,Manchester Ship Canal,Manchester Ship Canal via surface water sewer,,sea,2160,quiet
+river-weaver,UUP01796,Sow Brook PS,Sow Brook,Slitten Brook,,sea,23318,quiet
+bedford-brook,UUP01859,Stirling Close CSO,Cooling Lane Brook,Cooling Lane Brook leading into Pen Leach Brook,,sea,1075,quiet
+river-weaver,UUP01910,The Brow CSO,Manchester Ship Canal,Manchester Ship Canal via a surface water sewer,,sea,6730,quiet
+river-weaver,UUP01966,Trentham Street PS,Manchester Ship Canal,Mersey Estuary,,sea,4246,quiet
+river-weaver,UUP02013,WALTON PUMPING STATION,,Manchester Ship Canal,,sea,14403,quiet
+river-weaver,UUP02029,WARRINGTON SOUTH WwTW,Manchester Ship Canal,Manchester Ship Canal (Tidal),,sea,12691,quiet
+river-weaver,UUP02030,Grappenhall Resewerage Scheme,Manchester Ship Canal,Manchester Ship Canal,,sea,17196,offline
+river-weaver,UUP02046,Waterloo Road Sewer,Manchester Ship Canal,Manchester Ship Canal,,sea,4594,quiet
+river-ouse-york,YWS01174,SCALBY LANE/CSO,Bishopsoil Drain,Far Drain Or Bishopsoil Drain,Trent Falls,meets,5772,quiet
+river-ouse-york,YWS01186,GILBERDYKE/CSO,Bishopsoil Drain,Ditch to River Ouse,Trent Falls,meets,5144,quiet

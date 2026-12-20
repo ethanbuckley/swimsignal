@@ -1,0 +1,488 @@
+[
+ {
+  "id": "AWS00079",
+  "found": true,
+  "marks": 7,
+  "popup": "Benfleet sewage works overflow | Not discharging. Last spill ended 17 Dec. | Anglian Water | ×"
+ },
+ {
+  "id": "AWS00194",
+  "found": true,
+  "marks": 5,
+  "popup": "Canvey-Champlain Ave pumping station overflow | Not discharging. Last spill ended 23 Jun. | Anglian Water | ×"
+ },
+ {
+  "id": "AWS00195",
+  "found": true,
+  "marks": 5,
+  "popup": "Canvey-High St pumping station overflow | Not discharging. Last spill ended 20 Aug. | Anglian Water | ×"
+ },
+ {
+  "id": "AWS00196",
+  "found": true,
+  "marks": 4,
+  "popup": "Canvey-New Rd pumping station overflow | Not discharging. Last spill ended 28 Sept. | Anglian Water | ×"
+ },
+ {
+  "id": "AWS00361",
+  "found": true,
+  "marks": 4,
+  "popup": "Canvey-Dyke Cresc storm overflow | Not discharging. Last spill ended 3 Dec. | Anglian Water | ×"
+ },
+ {
+  "id": "AWS00545",
+  "found": true,
+  "marks": 1,
+  "popup": "Hadleigh-Castle La pumping station overflow | Not discharging. Last spill ended 6 Apr. | Anglian Water | ×"
+ },
+ {
+  "id": "AWS00874",
+  "found": true,
+  "marks": 4,
+  "popup": "Nevada Road, Canvey Island, Essex storm overflow | Not discharging. Last spill ended 3 Dec. | Anglian Water | ×"
+ },
+ {
+  "id": "AWS01000",
+  "found": true,
+  "marks": 3,
+  "popup": "Canvey-Point Rd pumping station overflow | Not discharging. Last spill ended 1 Nov. | Anglian Water | ×"
+ },
+ {
+  "id": "AWS01157",
+  "found": true,
+  "marks": 7,
+  "popup": "S Benfleet-Whatlington Rd pumping station overflow | Not discharging. Last spill ended 3 Dec. | Anglian Water | ×"
+ },
+ {
+  "id": "NWL00263",
+  "found": true,
+  "marks": 4,
+  "popup": "Cemetery Road CSO06- | Not discharging. Last spill ended 19 Nov. | Northumbrian Water | ×"
+ },
+ {
+  "id": "NWL01054",
+  "found": true,
+  "marks": 1,
+  "popup": "Powburn sewage works overflow | Not discharging. Last spill ended 28 Nov. | Northumbrian Water | ×"
+ },
+ {
+  "id": "NWL01473",
+  "found": true,
+  "marks": 2,
+  "popup": "Wellfield pumping station overflow | Not discharging. Last spill ended 15 Dec. | Northumbrian Water | ×"
+ },
+ {
+  "id": "SVT00102",
+  "found": true,
+  "marks": 24,
+  "popup": "Nechells, Argyle Street storm overflow | Not discharging. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT00271",
+  "found": true,
+  "marks": 14,
+  "popup": "Birchfield, Grosvenor Road storm overflow | Not discharging. Last spill ended 18 Dec. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT00566",
+  "found": true,
+  "marks": 22,
+  "popup": "Erdington, Clarence Road 54 storm overflow | Not discharging. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT00985",
+  "found": true,
+  "marks": 21,
+  "popup": "Gravelly Hill, Off Walker Dr storm overflow | Not discharging. Last spill ended 17 Nov. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT00986",
+  "found": true,
+  "marks": 23,
+  "popup": "Gravelly Hill, Off Walker Dr B storm overflow | Not discharging. Last spill ended 18 Dec. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01016",
+  "found": true,
+  "marks": 14,
+  "popup": "Handsworth, Grosvenor/Calthorpe Rd storm overflow | Not discharging. Last spill ended 28 May. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01017",
+  "found": true,
+  "marks": 14,
+  "popup": "Handsworth, Grove Lane/Albert Rd storm overflow | Not discharging. Last spill ended 3 Mar 2025. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01034",
+  "found": true,
+  "marks": 2,
+  "popup": "Great Barr, Hamstead Road storm sewage overflow | Not discharging. Last spill ended 26 Aug. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01035",
+  "found": true,
+  "marks": 3,
+  "popup": "Great Barr, Hamstead Rd/Walcot Dr storm overflow | Not discharging. Last spill ended 26 Aug. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01041",
+  "found": true,
+  "marks": 7,
+  "popup": "Handsworth, Albert Road 31 storm overflow | Not discharging. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01045",
+  "found": true,
+  "marks": 14,
+  "popup": "Birchfield, Grosvenor Road storm overflow | Not discharging. Last spill ended 18 Dec. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01046",
+  "found": true,
+  "marks": 11,
+  "popup": "Handsworth Wood, Playing Fields storm overflow | Not discharging. Last spill ended 18 Nov. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01169",
+  "found": true,
+  "marks": 20,
+  "popup": "Aston, Holte Road storm overflow | Not discharging. Last spill ended 11 Nov 2025. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01235",
+  "found": true,
+  "marks": 2,
+  "popup": "Handsworth-Oxhill Rd/Avenue Rd Jct storm overflow | Not discharging. Last spill ended 11 Nov 2025. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01357",
+  "found": true,
+  "marks": 22,
+  "popup": "Salford Circus, Lichfield Road storm overflow | Not discharging. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01449",
+  "found": true,
+  "marks": 2,
+  "popup": "West Bromwich, Lyndon/Grafton Rd storm overflow | Not discharging. Last spill ended 3 Sept 2025. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01708",
+  "found": true,
+  "marks": 23,
+  "popup": "Nechells, Off Walker Dr A storm overflow | Not discharging. Last spill ended 17 Nov. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01787",
+  "found": true,
+  "marks": 7,
+  "popup": "Perry Barr, Perry Park storm overflow | Not discharging. Last spill ended 18 Nov. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT01933",
+  "found": true,
+  "marks": 22,
+  "popup": "Salford Circus, Lichfield Road storm overflow | Not discharging. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT02175",
+  "found": true,
+  "marks": 22,
+  "popup": "Aston, Station Rd/Yew Tree Rd storm overflow | Not discharging. Last spill ended 14 Nov 2025. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT02346",
+  "found": true,
+  "marks": 22,
+  "popup": "Aston, Station Rd/Yew Tree Rd storm overflow | Not discharging. Last spill ended 14 Nov 2025. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT02519",
+  "found": true,
+  "marks": 14,
+  "popup": "Birchfield, Grosvenor Road storm overflow | Not discharging. Last spill ended 18 Dec. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT02579",
+  "found": true,
+  "marks": 20,
+  "popup": "Witton, Gec Grounds storm overflow | Not discharging. Last spill ended 28 Nov. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT02582",
+  "found": true,
+  "marks": 20,
+  "popup": "Witton, Witton Lane storm overflow | Not discharging. Last spill ended 17 Nov. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT02583",
+  "found": true,
+  "marks": 22,
+  "popup": "Witton, Aston Lane storm overflow | Not discharging. Last spill ended 7 Oct. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT02584",
+  "found": true,
+  "marks": 22,
+  "popup": "Witton, Aston Lane storm overflow | Not discharging. Last spill ended 7 Oct. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SVT02713",
+  "found": true,
+  "marks": 20,
+  "popup": "Witton, Witton Lane storm overflow | Not discharging. Last spill ended 17 Nov. | Severn Trent Water | ×"
+ },
+ {
+  "id": "SWS00032",
+  "found": true,
+  "marks": 3,
+  "popup": "Attlee Way Grovehurst pumping station overflow | Not discharging. Last spill ended 16 Jul 2024. | Southern Water | ×"
+ },
+ {
+  "id": "SWS00098",
+  "found": true,
+  "marks": 1,
+  "popup": "Brielle Way Westminster pumping station overflow | Not discharging. Last spill ended 26 Nov. | Southern Water | ×"
+ },
+ {
+  "id": "SWS00244",
+  "found": true,
+  "marks": 1,
+  "popup": "Dambridge Wingham storm sewage overflow | Not discharging. Last spill ended 25 Oct. | Southern Water | ×"
+ },
+ {
+  "id": "SWS00276",
+  "found": true,
+  "marks": 1,
+  "popup": "Eastchurch storm sewage overflow | Not discharging. Last spill ended 19 Nov. | Southern Water | ×"
+ },
+ {
+  "id": "SWS00466",
+  "found": true,
+  "marks": 1,
+  "popup": "Iwade pumping station overflow | Not discharging. Last spill ended 29 Oct 2025. | Southern Water | ×"
+ },
+ {
+  "id": "SWS00688",
+  "found": true,
+  "marks": 1,
+  "popup": "Queenborough storm sewage overflow | Not discharging. Last spill ended 19 Nov. | Southern Water | ×"
+ },
+ {
+  "id": "SWS00707",
+  "found": true,
+  "marks": 2,
+  "popup": "Ridham Avenue Kemsley pumping station overflow | Not discharging. Last spill ended 7 Jun 2025. | Southern Water | ×"
+ },
+ {
+  "id": "SWS00795",
+  "found": true,
+  "marks": 2,
+  "popup": "South Street Queenborough pumping station overflow | Not discharging. Last spill ended 18 Dec. | Southern Water | ×"
+ },
+ {
+  "id": "SWS00858",
+  "found": true,
+  "marks": 1,
+  "popup": "Teynham storm sewage overflow | Not in the company’s live feed. | Southern Water | ×"
+ },
+ {
+  "id": "UUP00248",
+  "found": true,
+  "marks": 4,
+  "popup": "Black Horse Hill storm overflow | Not discharging. Last spill ended 14 Jun 2025. | United Utilities | ×"
+ },
+ {
+  "id": "UUP00615",
+  "found": true,
+  "marks": 2,
+  "popup": "Daresbury storm overflow | Not discharging. Last spill ended 9 Oct. | United Utilities | ×"
+ },
+ {
+  "id": "UUP00699",
+  "found": true,
+  "marks": 4,
+  "popup": "Ellesmere Road storm overflow | Not discharging. Last spill ended 17 Nov. | United Utilities | ×"
+ },
+ {
+  "id": "UUP00705",
+  "found": true,
+  "marks": 4,
+  "popup": "Ennisdale Drive storm overflow | Not discharging. Last spill ended 1 Sept 2025. | United Utilities | ×"
+ },
+ {
+  "id": "UUP00710",
+  "found": true,
+  "marks": 8,
+  "popup": "Expressway 8, Runcorn (Weston Point, Point R) storm overflow | Not discharging. Last spill ended 16 Dec. | United Utilities | ×"
+ },
+ {
+  "id": "UUP00810",
+  "found": true,
+  "marks": 2,
+  "popup": "Gloucester street storm overflow | Not discharging. Last spill ended 6 Jan 2025. | United Utilities | ×"
+ },
+ {
+  "id": "UUP00851",
+  "found": true,
+  "marks": 6,
+  "popup": "West Kirkby pumping station overflow | Not discharging. Last spill ended 22 Oct. | United Utilities | ×"
+ },
+ {
+  "id": "UUP00887",
+  "found": true,
+  "marks": 5,
+  "popup": "Halton Brow storm overflow | Not discharging. Last spill ended 16 Dec. | United Utilities | ×"
+ },
+ {
+  "id": "UUP00901",
+  "found": true,
+  "marks": 7,
+  "popup": "Hardwick Street storm overflow | Not discharging. Last spill ended 16 Dec. | United Utilities | ×"
+ },
+ {
+  "id": "UUP00903",
+  "found": true,
+  "marks": 1,
+  "popup": "Harrington Avenue storm overflow | Not discharging. Last spill ended 18 Dec. | United Utilities | ×"
+ },
+ {
+  "id": "UUP00983",
+  "found": true,
+  "marks": 3,
+  "popup": "Holt Lane (Failsworth ) storm sewage overflow | Not discharging. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01093",
+  "found": true,
+  "marks": 4,
+  "popup": "Knutsford/Grammar School Road storm overflow | Not discharging. Last spill ended 10 Dec. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01129",
+  "found": true,
+  "marks": 8,
+  "popup": "Green Lane Leigh | Not discharging. Last spill ended 24 Oct. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01193",
+  "found": true,
+  "marks": 5,
+  "popup": "Lovers Lane/Leigh Road storm overflow | Not discharging. Last spill ended 28 Nov. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01278",
+  "found": true,
+  "marks": 4,
+  "popup": "Melbourne Street/Water Street storm overflow | Not discharging. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01408",
+  "found": true,
+  "marks": 7,
+  "popup": "North Wirral (Meols) sewage works overflow | Monitor offline. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01409",
+  "found": true,
+  "marks": 7,
+  "popup": "North Wirral (Meols) sewage works overflow | Monitor offline. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01529",
+  "found": true,
+  "marks": 8,
+  "popup": "Expressway 8, Runcorn (Weston Point, Point R) storm overflow | Not discharging. Last spill ended 16 Dec. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01600",
+  "found": true,
+  "marks": 8,
+  "popup": "Higher Folds (Queensway) pumping station overflow | Not discharging. Last spill ended 10 Dec. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01631",
+  "found": true,
+  "marks": 6,
+  "popup": "Rear of 65 Fulton Avenue storm overflow | Not discharging. Last spill ended 16 Dec. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01696",
+  "found": true,
+  "marks": 2,
+  "popup": "Runcorn Road storm overflow | Not discharging. Last spill ended 28 Nov. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01698",
+  "found": true,
+  "marks": 5,
+  "popup": "Runcorn sewage works overflow | Not discharging. Last spill ended 16 Dec. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01709",
+  "found": true,
+  "marks": 5,
+  "popup": "ICI Saltworks pumping station overflow | Not discharging. Last spill ended 16 Oct 2024. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01796",
+  "found": true,
+  "marks": 6,
+  "popup": "Sow Brook pumping station overflow | Not discharging. Last spill ended 25 Oct. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01859",
+  "found": true,
+  "marks": 8,
+  "popup": "Stirling Close storm overflow | Not discharging. Last spill ended 28 Nov. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01910",
+  "found": true,
+  "marks": 5,
+  "popup": "The Brow storm overflow | Not discharging. Last spill ended 24 Oct. | United Utilities | ×"
+ },
+ {
+  "id": "UUP01966",
+  "found": true,
+  "marks": 8,
+  "popup": "Trentham Street pumping station overflow | Not discharging. Last spill ended 16 Dec. | United Utilities | ×"
+ },
+ {
+  "id": "UUP02013",
+  "found": true,
+  "marks": 3,
+  "popup": "Walton pumping station overflow | Not discharging. Last spill ended 16 Dec. | United Utilities | ×"
+ },
+ {
+  "id": "UUP02029",
+  "found": true,
+  "marks": 2,
+  "popup": "Warrington South sewage works overflow | Not discharging. Last spill ended 18 Dec. | United Utilities | ×"
+ },
+ {
+  "id": "UUP02030",
+  "found": true,
+  "marks": 5,
+  "popup": "Grappenhall Resewerage Scheme | Monitor offline. | United Utilities | ×"
+ },
+ {
+  "id": "UUP02046",
+  "found": true,
+  "marks": 8,
+  "popup": "Waterloo Road Sewer | Not discharging. Last spill ended 15 Sept. | United Utilities | ×"
+ },
+ {
+  "id": "YWS01174",
+  "found": true,
+  "marks": 2,
+  "popup": "Scalby Lane storm overflow | Not discharging. Last spill ended 12 Jun 2025. | Yorkshire Water | ×"
+ },
+ {
+  "id": "YWS01186",
+  "found": true,
+  "marks": 2,
+  "popup": "Gilberdyke storm overflow | Not discharging. Last spill ended 30 Nov 2025. | Yorkshire Water | ×"
+ }
+]

@@ -1,0 +1,35 @@
+{
+ "retained_split": 1532,
+ "escapes": 1377,
+ "escape_pages": 43,
+ "escape_spilled_48h": 84,
+ "mouth_with_2plus_ways_out": [
+  {
+   "slug": "ford-brook",
+   "end_kind": "runs",
+   "into": "River Tame",
+   "ways_out": [
+    "River Tame",
+    "River Tame"
+   ]
+  },
+  {
+   "slug": "river-rea",
+   "end_kind": "meets",
+   "into": "River Tame",
+   "ways_out": [
+    "River Tame",
+    "River Tame"
+   ]
+  },
+  {
+   "slug": "river-torne",
+   "end_kind": "meets",
+   "into": "North Engine Drain",
+   "ways_out": [
+    "North Engine Drain",
+    "Three Rivers"
+   ]
+  }
+ ]
+}

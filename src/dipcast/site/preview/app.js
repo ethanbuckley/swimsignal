@@ -541,7 +541,7 @@ function nxLayersBody(day) {
 </div>
     <h3>Key</h3><p class="mapkey nx-key">${KEYS.map(([c, w]) => `<span><i class="${c}"></i>${w}</span>`).join('')}<span><i class="adv"></i>Ringed: an official notice</span><span><i class="outside"></i>Small ring: a bathing water SwimSignal does not forecast</span></p>
     <p class="mapkey ovkey" id="ovkey" hidden><b>Sewage overflows</b><span><i class="ov-spill"></i>Discharging</span>${NX_LAYERS.overflows ? '<span><i class="ov-quiet"></i>Not discharging</span><span><i class="ov-unknown"></i>No current reading</span>' : ''}${NX_LAYERS.recent ? `<span><i class="ov-recent"></i>Ring: stopped in the last ${P.RECENT_H} hours, not discharging</span>` : ''}<span class="ov-n"></span></p>
-    <h3>What the map leaves out</h3><p class="meta">A river or lake that is not listed has a forecast too: zoom in and ${TOUCH ? 'tap' : 'click'} the water. The map never moves to where you are. ${nxIssued()}. <a href="${link({ day })}">The same places as a list</a>.</p>
+    <h3>What the map leaves out</h3><p class="meta">Only monitored storm overflows are drawn: not unmonitored outfalls, farm or road runoff, or Dŵr Cymru Welsh Water's overflows in Wales, which SwimSignal has no licence to use yet. A river or lake that is not listed has a forecast too: zoom in and ${TOUCH ? 'tap' : 'click'} the water. The map never moves to where you are. ${nxIssued()}. <a href="${link({ day })}">The same places as a list</a>.</p>
     <p class="meta">${esc(((DATA && DATA.credits) || {}).attribution || '')} <a href="terms.html#data">Data credits</a></p>`;
 }
 const nxMapOffers = v => { v = String(v || '').trim(); if (v.length < 2) return '';
@@ -606,7 +606,7 @@ function nxSaved() {
       <button type="button" class="nx-keep" data-do="unsave" data-id="${esc(s.id)}" aria-label="Remove ${esc(s.name)} from ${many ? esc(cur.name) : 'your saved places'}">${IC.save}</button></div>
     ${nxCells(s)}${nxNotice(s, true)}${since(s.id)}${window.SinceYesterday ? window.SinceYesterday.briefSlot(s.id, isToday) : ''}</li>`;
   const tool = (to, ic, k, fig) => `<li><button type="button" class="nx-setting" data-do="jump" data-to="${to}">${ic}<span>${k}</span><b>${fig}</b>${NX_IC.chev}</button></li>`;
-  const alertFig = !DATA.push && !DATA.email ? '' : alertsOn === true ? 'On' : DATA.push && window.PVAlerts.can() !== 'yes' ? 'Not here' : 'Off';
+  const alertFig = !DATA.push && !DATA.email ? '' : alertsOn === true ? 'On' : DATA.push && window.PVAlerts.can() !== 'yes' ? 'Not in this browser' : 'Off';
   const swims = typeof journalNow === 'function' ? journalNow().length : 0, fw = mine.length > 1 && typeof fwSection === 'function';
   const fwN = fw ? mine.filter(s => typeof fwFind === 'function' && !fwRestricts()(s) && fwFind(s, dates()).ranges.length).length : 0;
   return `${nxBar()}<main id="main" class="home nx-main nx-saved view-saved">
@@ -615,7 +615,7 @@ function nxSaved() {
       ${many ? `<label class="nx-listpick" for="nx-list"><span class="sr">Which list</span>${NX_IC.list}<select id="nx-list">${LISTS.lists.map(l => `<option value="${esc(l.id)}"${l.id === cur.id ? ' selected' : ''}>${esc(l.name)} (${l.spots.filter(spotOf).length})</option>`).join('')}</select>${IC.down}</label>` : ''}</section>
     ${stale()}
     <div class="nx-body">
-      ${mine.length ? `${sum && sum.state !== 'none' ? `<p class="nx-since nx-sum ${sum.state}"><b>Since you last looked:</b> ${esc(sum.text)}</p>` : ''}
+      ${mine.length ? `${sum && sum.state !== 'none' ? `<p class="nx-since nx-sum ${sum.state}">${esc(sum.text)}</p>` : ''}
         <div class="nx-board"><div class="nx-boardhead"><span class="meta">Sewage pollution risk</span>${nxDayHead()}</div>
         <ul class="nx-scards">${mine.map(card).join('')}</ul></div>
         <p class="meta nx-issued">${S.low} of ${S.rows.length} at low risk ${esc(dayWord(day))}. ${nxIssued()}. A forecast, not a water test.${S.gone ? ` ${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast.` : ''}</p>
