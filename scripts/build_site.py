@@ -3677,21 +3677,23 @@ PAGE_DESCRIPTION = re.compile(r'<meta name="description" content="([^"]*)">\n?')
 # organisations, and the bar's More menu, a popover of four pages, became one link to About, whose opening links
 # Accuracy, For organisations and Feedback. ABOUT_PAGES are the pages reached that way: on one of them the bar's About
 # is marked, since below 960 px nothing else says where the reader is.
-SITE_LINKS = (("index.html?map=1", "Map"), ("plan/", "Plan a swim"), ("saved/", "Saved places"), ("about.html", "About"))
+# Since 20 December 2026 the same four as the site's own pages (preview/app.js NX_NAV, "The next look" in DESIGN.md):
+# Home, Plan, Map and Saved, in that order, then About.
+SITE_LINKS = (("index.html", "Home"), ("plan/", "Plan"), ("index.html?map=1", "Map"), ("saved/", "Saved"), ("about.html", "About"))
 ABOUT_PAGES = ("about.html", "verification.html", "clubs.html", "feedback.html")
 ABOUT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
 
 
 def phone_nav(r: str = "", current: str = "") -> str:
-    """The phone's bar at the foot of a page: Today, Map, Plan, Saved and About. On About or a page reached from it
+    """The phone's bar at the foot of a page: Home, Plan, Map, Saved and About, as the site's own pages have them. On About or a page reached from it
     (ABOUT_PAGES) About is marked as where the reader is: below 960 px the header is the mark alone, so nothing else
     on the page says which page this is."""
     here = ' aria-current="page"' if current in ABOUT_PAGES else ""
     return (
         '<nav class="phone-nav" aria-label="Main">'
-        f'<a href="{r}index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Today</a>'
-        f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
+        f'<a href="{r}index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/></svg>Home</a>'
         f'<a href="{r}plan/" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>'
+        f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
         f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a>'
         f'<a href="{r}about.html"{here}>{ABOUT_ICON}About</a></nav>'
     )
