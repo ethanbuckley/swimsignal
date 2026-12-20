@@ -4763,22 +4763,80 @@ def overflow_spots(upstream: dict[str, list[dict]], results: list[dict]) -> dict
     return {oid: [s["id"] for s in o["spots"]] for oid, o in found.items()}
 
 
-def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | None = None) -> int:
+RECENT_H = 48        # the map's "Spills in the last 48 hours": a spill that stopped this long before the poll, or less
+RECENT_FEED_H = 6.0  # a stop is drawn only from a feed read this recently (ingest.live.FEED_CURRENT_H), at the poll and on the page
+
+
+def recent_spills(ov: pd.DataFrame, built: pd.Timestamp) -> dict:
+    """The index's recent stops (preview/map.js, the recent layer), from the overflow table, which has the poll's time
+    (fetched_at) and each feed's last update (feed_updated_at); the map's own file carries neither for a live overflow.
+    {"polled_at", "recent_h", "feed_h", "recent": [[site_id, lat, lon, minutes from the stop to the poll, minutes from
+    the feed's last update to the poll]], "recent_unread"}. Minutes are rounded up, so on the page a stop and a feed
+    look older, never newer, than they are. Fails closed: a stop is listed only where its feed read it as not
+    discharging (status 0, has_live, data_state live) with an update at most RECENT_FEED_H hours before the poll and
+    not after it, the spill ended at most RECENT_H hours before the poll and not after it, and no later start is on
+    record. recent_unread counts the stops in that window left out because their reading is not current. Without one
+    poll time that is valid, not after `built` and at most RECENT_FEED_H hours before it, there is no list at all:
+    {"recent_withheld": why}, and the page says so."""
+    def utc(col):
+        return pd.to_datetime(ov[col], utc=True, errors="coerce") if col in ov else pd.Series(pd.NaT, index=ov.index, dtype="datetime64[ns, UTC]")
+    built = built.tz_convert("UTC")
+    polls = utc("fetched_at").dropna()
+    if polls.empty:
+        return {"recent_withheld": "no poll time"}
+    polled = polls.max()
+    if polled > built:
+        return {"recent_withheld": "poll time after the build"}
+    if built - polled > pd.Timedelta(hours=RECENT_FEED_H):
+        return {"recent_withheld": "poll older than the feed limit"}
+    end, start, fed = utc("latest_event_end"), utc("latest_event_start"), utc("feed_updated_at")
+    window = end.notna() & (end <= polled) & (polled - end <= pd.Timedelta(hours=RECENT_H)) & ~(start.notna() & (start > end))
+    current = (ov["status"].eq(0) & ov.get("has_live", pd.Series(False, index=ov.index)).eq(True)
+               & ov.get("data_state", pd.Series(None, index=ov.index)).eq("live")
+               & fed.notna() & (fed <= polled) & (polled - fed <= pd.Timedelta(hours=RECENT_FEED_H)))
+    lat, lon = pd.to_numeric(ov["lat"], errors="coerce"), pd.to_numeric(ov["lon"], errors="coerce")
+    placed = lat.notna() & lon.notna() & np.isfinite(lat) & np.isfinite(lon)
+    up = lambda d: int(np.ceil(d.total_seconds() / 60))
+    rows = sorted([str(ov.at[k, "site_id"]), round(float(lat[k]), 3), round(float(lon[k]), 3), up(polled - end[k]), up(polled - fed[k])]
+                  for k in ov.index[window & current & placed])
+    unread = int((window & ~current & ov["status"].ne(1) & placed).sum())
+    return {"polled_at": polled.strftime("%Y-%m-%dT%H:%M:%SZ"), "recent_h": RECENT_H, "feed_h": RECENT_FEED_H,
+            "recent": rows, "recent_unread": unread}
+
+
+def feed_times(ov: pd.DataFrame, built: pd.Timestamp) -> dict[str, str]:
+    """Each overflow's feed's last update, for its feature on its map tile (preview/model.js mapMark, mapLine): the
+    map draws an overflow as a current "not discharging" only while this is at most six hours before the device's
+    clock. overflows.geojson carries it on stale overflows alone, to keep that file small. As "YYYY-MM-DDTHH:MMZ",
+    rounded down to the minute, so it never looks newer than it is. A time that cannot be read, or one after the build,
+    is left out, and the map then says there is no current reading."""
+    if "feed_updated_at" not in ov or "site_id" not in ov:
+        return {}
+    fed = pd.to_datetime(ov["feed_updated_at"], utc=True, errors="coerce")
+    ok = fed.notna() & (fed <= built.tz_convert("UTC"))
+    return {str(ov.at[k, "site_id"]): fed[k].floor("min").strftime("%Y-%m-%dT%H:%MZ") for k in ov.index[ok]}
+
+
+def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | None = None, recent: dict | None = None,
+                         fed: dict[str, str] | None = None) -> int:
     """data/overflows/: geo's features by tile, and index.json with the zoom, the tiles and the credits. spots:
     overflow_spots, put on each overflow's feature on its tile as "spots" (the whole file, overflows.geojson, is
-    written before and does not carry them). Returns the number of tiles."""
+    written before and does not carry them). recent: recent_spills, put in the index as it is; without it the index has
+    no recent stops. fed: feed_times, put on each feature on its tile as "feed_updated_at" where it has none; without
+    it the map draws no overflow as a current "not discharging". Returns the number of tiles."""
     out = site / "data" / "overflows"
     shutil.rmtree(out, ignore_errors=True)   # a tile that has lost its overflows goes
     out.mkdir(parents=True)
     tiles: dict[tuple[int, int], list] = {}
-    spots = spots or {}
+    spots, fed = spots or {}, fed or {}
     for f in geo["features"]:
         lon, lat = f["geometry"]["coordinates"][:2]
         if not (math.isfinite(lon) and math.isfinite(lat)):   # nowhere on the map
             continue
-        at = spots.get(str(f["properties"].get("site_id") or ""))
-        if at:   # a copy, so the feature the whole file was written from is left as it was
-            f = {**f, "properties": {**f["properties"], "spots": at}}
+        sid = str(f["properties"].get("site_id") or "")
+        at, t = spots.get(sid), (None if f["properties"].get("feed_updated_at") else fed.get(sid))
+        if at or t:   # a copy, so the feature the whole file was written from is left as it was
+            f = {**f, "properties": {**f["properties"], **({"spots": at} if at else {}), **({"feed_updated_at": t} if t else {})}}
         tiles.setdefault(overflow_tile(lon, lat), []).append(f)
     for (x, y), feats in tiles.items():
         (out / f"{x}-{y}.json").write_text(json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":"), default=str))
@@ -4790,7 +4848,7 @@ def write_overflow_tiles(site: Path, geo: dict, spots: dict[str, list[str]] | No
     now = sorted([round(f["geometry"]["coordinates"][1], 3), round(f["geometry"]["coordinates"][0], 3)]
                  for f in live if f["properties"].get("status") == 1)
     (out / "index.json").write_text(json.dumps({"z": OVERFLOW_TILE_Z, "tiles": [f"{x}-{y}" for x, y in sorted(tiles)],
-                                                "live": len(live), "discharging": now,
+                                                "live": len(live), "discharging": now, **(recent or {}),
                                                 **({"credits": geo["credits"]} if geo.get("credits") else {})}))
     return len(tiles)
 
@@ -7401,6 +7459,9 @@ def build(refresh: bool = True) -> dict:
            "lead_skill": lead_skill(), "ecoli_check": ecoli_check(),
            **({"live_status": status_switch} if status_switch else {}),
            **({"push": push} if push else {}), **({"email": email} if email else {}), **({"ask": ask} if ask else {}),
+           # Tips on: the app's foot links Support SwimSignal and Home shows its short section (app.js supportHtml),
+           # since the app draws its own foot over the one add_support_links fills in. The page, not Ko-fi's address.
+           **({"support": "support.html"} if support_url() else {}),
            "commit": code_commit(), "credits": credits, "spots": results}
     (SITE / "data" / "spots.json").write_text(json.dumps(doc, default=str))
     write_app_data(SITE, doc)   # spots-lite.json and data/spot/<id>.json, what the app loads
@@ -7414,7 +7475,16 @@ def build(refresh: bool = True) -> dict:
     # GeoJSON allows extra top-level members, so the credits sit beside the features.
     geo = {**overflows_geojson(limit=20000), "credits": credits}
     (SITE / "data" / "overflows.geojson").write_text(json.dumps(geo, default=str))
-    health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results))   # what the map loads, a few tiles at a time
+    fed: dict[str, str] = {}
+    try:   # the recent layer's stops and the tiles' feed times need the poll's and each feed's times (the table's)
+        table = _overflows()
+        recent = recent_spills(table, generated)
+        fed = feed_times(table, generated)
+    except Exception as e:  # noqa: BLE001 - the map's layer must not stop the site; the page then says none is shown
+        recent = {"recent_withheld": f"not worked out: {type(e).__name__}"}
+    health["recent_spills"] = len(recent.get("recent", [])) if "recent" in recent else recent["recent_withheld"]
+    health["overflow_feed_times"] = len(fed)
+    health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results), recent, fed)   # what the map loads, a few tiles at a time
     if refresh:   # the run log, before verification.json reads it (forecast_log.service_record)
         from dipcast.forecast_log import log_build
         log_build(health, generated)

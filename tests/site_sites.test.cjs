@@ -86,7 +86,7 @@ test('a link with a day gives each spot\'s level that day, named by its date, as
   assert.ok(rows[0].includes('<p class="s-head moderate">Moderate risk on Tue 6 Oct</p><p class="s-why">Sewage spills. About 3 of the 51 overflows upstream are expected to spill.</p>'));
   assert.ok(rows[1].includes('<p class="s-head moderate">Moderate risk on Tue 6 Oct</p>'));
   assert.ok(rows[2].includes('<p class="s-head clear">No monitored overflow found upstream</p>'));
-  assert.ok(rows[3].includes('<p class="s-head high">High risk on Tue 6 Oct</p><p class="s-why">Rated poor. About 2 of the 51 overflows upstream are expected to spill. EA advice on the day not checked: see the EA&#39;s page.</p>'));
+  assert.ok(rows[3].includes('<p class="s-head high">High risk on Tue 6 Oct</p><p class="s-why">Rated poor. About 2 of the 51 overflows upstream are expected to spill. EA advice on the day not shown: see the EA&#39;s page.</p>'));
   // Each row says what it drew, for briefing.py to check against alerts.json.
   assert.ok(rows[0].startsWith(`class="site" data-spot="eden-lazonby" data-day="${DAYS[2]}" data-level="moderate">`));
   assert.ok(rows[3].includes('data-level="high"') && L.dayLevel(poor, DAYS[2]) === 'high');

@@ -53,9 +53,9 @@ test('very high at a water rated poor: the line in bold, why in one sentence, to
   assert.equal(text(c.match(/<p class="act-why">.*?<\/p>/)[0]), 'Recent sewage spills. Rated poor, so every day here is at least high risk.');
   // Every day high or very high: no day to offer; the built copy has no planner, so no "Find another spot" (actPlan adds it).
   assert.match(c, /<div class="act-go"><\/div>/);
-  assert.match(c, /<p class="act-ea">Today's official advice was not checked\. <a href="#ea-today">Check Environment Agency advice<\/a>\.<\/p>/);   // the page's own fold, which links the EA
+  assert.match(c, /<p class="act-ea">SwimSignal cannot see today's official advice here\. <a href="#ea-today">Check the Environment Agency's advice<\/a>\.<\/p>/);   // the page's own fold, which links the EA
   // Said once: not in the line by the issue time, and what to do not again under the five days.
-  assert.doesNotMatch(a.replace(c, ''), /official advice was not checked/);
+  assert.doesNotMatch(a.replace(c, ''), /cannot see today's official advice/);
   assert.doesNotMatch(h.slice(h.indexOf('id="answer-after"')), /class="act"/);
   // The card is in ink: no level's colour on it or in it.
   assert.doesNotMatch(c, /class="[^"]*\b(?:low|moderate|high|veryhigh)\b/);
@@ -85,7 +85,7 @@ test('a low level and a plain level have no card: their line stays under the fiv
   const lake = built(spot(['low', 'low', 'low', 'low', 'low'], {kind: 'lake', source: 'designated', location: {mode: 'lake', watercourse: 'Windermere', lake_area_km2: 14.7},
     classification: {class: 'excellent', year: 2025, url: PROFILE}}));
   assert.match(answer(lake), /<p class="kind">Lake · Windermere · 14\.7 km² · Designated bathing water<\/p>/);
-  assert.match(answer(lake), /<p class="cover">Today's official advice was not checked\. <a href="[^"]+">Check Environment Agency advice<\/a>\.<\/p>/);
+  assert.match(answer(lake), /<p class="cover">SwimSignal cannot see today's official advice here\. <a href="[^"]+">Check the Environment Agency's advice<\/a>\.<\/p>/);
 });
 
 test('an official notice stays above the level, apart from it, and the card points to it', () => {

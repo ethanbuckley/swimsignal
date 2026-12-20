@@ -158,10 +158,10 @@ const spot = frensham({ days: [{ date: '2026-10-04', risk: 0, label: 'low', rain
 // above the issue time. The line under the five days no longer repeats it.
 test('beside the answer, the EA advice could not be checked: open the fold, whose link opens it; without the script, the EA page', () => {
   const line = vm.runInContext('coverLine', pageWith(true))(spot);
-  assert.equal(line, '<p class="cover">Today\'s official advice was not checked. <a href="#ea-today">Check Environment Agency advice</a>.</p>');   // no overflow upstream: no live count
+  assert.equal(line, "<p class=\"cover\">SwimSignal cannot see today's official advice here. <a href=\"#ea-today\">Check the Environment Agency's advice</a>.</p>");   // no overflow upstream: no live count
   assert.doesNotMatch(line, /widget/);
   const without = vm.runInContext('coverLine', pageWith(false))(spot);
-  assert.match(without, new RegExp(`Today's official advice was not checked\\. <a href="${PROFILE.replace(/[.?]/g, '\\$&')}">Check Environment Agency advice</a>`));
+  assert.match(without, new RegExp(`SwimSignal cannot see today's official advice here\\. <a href="${PROFILE.replace(/[.?]/g, '\\$&')}">Check the Environment Agency's advice</a>`));
   const river = { ...spot, id: 'osm-x', source: 'curated', classification: undefined };
   assert.equal(vm.runInContext('coverLine', pageWith(true))(river), '');   // not a bathing water, nothing upstream: nothing to say
   assert.equal(vm.runInContext('coverLine', pageWith(true))({ ...spot, unlisted: true, source: 'unlisted' }), '');   // a clicked point

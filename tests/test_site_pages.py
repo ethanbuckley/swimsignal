@@ -1396,6 +1396,83 @@ def test_the_overflow_layer_is_cut_into_the_tiles_the_map_asks_for(tmp_path):
     assert london["features"][0] == feats[0]   # each overflow as the whole file has it
 
 
+def test_the_index_lists_a_stop_only_from_a_current_reading_and_fails_closed_otherwise(tmp_path):
+    # The map's "Spills in the last 48 hours" (preview/map.js). A stop is listed only where the feed read the overflow as
+    # not discharging, updated at most 6 hours before the poll and not after it, and the spill ended at most 48 hours
+    # before the poll and not after it. The map's own file has no feed time for a live overflow, so the table is read.
+    bs = _build_site()
+    poll = pd.Timestamp("2026-12-20T12:01:45Z")
+    built = pd.Timestamp("2026-12-20T12:10:30", tz="Europe/London")
+    iso = lambda **kw: (poll - pd.Timedelta(**kw)).isoformat()
+    def row(i, end, fed=iso(minutes=20), start=None, status=0, live=True, state="live", fetched=poll.isoformat(), lat=51.0):
+        return {"site_id": i, "lat": lat, "lon": -1.0, "status": status, "has_live": live, "data_state": state,
+                "latest_event_start": start, "latest_event_end": end, "feed_updated_at": fed, "fetched_at": fetched}
+    rows = [row("edge48", iso(hours=48)),                         # exactly 48 hours before the poll: in
+            row("out48", iso(hours=48, seconds=1)),               # a second more: out
+            row("hour", iso(hours=1), start=iso(hours=3)),
+            row("feed6", iso(hours=2), fed=iso(hours=6)),         # feed exactly 6 hours old at the poll: in
+            row("feed6+", iso(hours=2), fed=iso(hours=6, seconds=1)),   # a second older: out, counted
+            row("feed-future", iso(hours=2), fed=(poll + pd.Timedelta(minutes=1)).isoformat()),   # out, counted
+            row("feed-none", iso(hours=2), fed=None),             # out, counted
+            row("feed-bad", iso(hours=2), fed="soon"),            # out, counted
+            row("no-has-live", iso(hours=2), live=None),          # out, counted
+            row("no-state", iso(hours=2), state=None),            # out, counted
+            row("stale", iso(hours=2), state="stale"),            # out, counted
+            row("offline", iso(hours=2), status=-1, state="offline"),   # out, counted
+            row("after", (poll + pd.Timedelta(minutes=5)).isoformat()),   # ended after the poll: no stop
+            row("restarted", iso(hours=4), start=iso(hours=2), status=-1, state="offline"),   # a later start: no stop
+            row("running", iso(hours=4), status=1),               # discharging again: not a stop, not counted
+            row("unreadable", "yesterday"), row("none", None),
+            row("nowhere", iso(hours=2), lat=float("nan"))]
+    r = bs.recent_spills(pd.DataFrame(rows), built)
+    assert r["polled_at"] == "2026-12-20T12:01:45Z" and r["recent_h"] == 48 and r["feed_h"] == 6.0
+    assert [x[0] for x in r["recent"]] == ["edge48", "feed6", "hour"]
+    assert r["recent"][0] == ["edge48", 51.0, -1.0, 2880, 20]
+    assert r["recent"][1][3:] == [120, 360]
+    assert r["recent_unread"] == 8
+    # Minutes round up, so the page never sees a stop or a feed as newer than it is.
+    r2 = bs.recent_spills(pd.DataFrame([row("x", iso(minutes=59, seconds=1), fed=iso(minutes=1, seconds=1))]), built)
+    assert r2["recent"][0][3:] == [60, 2]
+    # A poll the build cannot vouch for gives no list, and says why.
+    for fetched, why in [(None, "no poll time"), ("noon", "no poll time"),
+                         ((built + pd.Timedelta(minutes=1)).isoformat(), "poll time after the build"),
+                         ((built - pd.Timedelta(hours=6, seconds=1)).isoformat(), "poll older than the feed limit")]:
+        assert bs.recent_spills(pd.DataFrame([row("x", iso(hours=1), fetched=fetched)]), built) == {"recent_withheld": why}
+    assert "recent" in bs.recent_spills(pd.DataFrame([row("x", iso(hours=1), fetched=(built - pd.Timedelta(hours=6)).isoformat())]), built)
+    # The index carries it as it is, and nothing without it.
+    pt = {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-1.0, 51.0]}, "properties": {"site_id": "edge48", "status": 0}}
+    bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": [pt]}, None, r)
+    idx = json.loads((tmp_path / "data" / "overflows" / "index.json").read_text())
+    assert {k: idx[k] for k in r} == r
+    bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": [pt]})
+    assert not {"recent", "polled_at", "recent_withheld"} & set(json.loads((tmp_path / "data" / "overflows" / "index.json").read_text()))
+
+
+def test_each_tile_carries_its_feed_time_so_the_map_can_fail_closed(tmp_path):
+    # overflows.geojson gives feed_updated_at on stale overflows alone, so the map could not tell a live "not
+    # discharging" from an old one (review of #1075, 20 Dec 2026). The tiles carry each feed's time from the table,
+    # rounded down to the minute; a time that cannot be read, or one after the build, is left out (the map then says
+    # there is no current reading), and a feature's own time is kept.
+    bs = _build_site()
+    built = pd.Timestamp("2026-12-20T12:10:00Z")
+    ov = pd.DataFrame([{"site_id": "a", "feed_updated_at": "2026-12-20T11:58:59+00:00"},
+                       {"site_id": "b", "feed_updated_at": None}, {"site_id": "c", "feed_updated_at": "soon"},
+                       {"site_id": "d", "feed_updated_at": "2026-12-20T12:10:01Z"}, {"site_id": "e", "feed_updated_at": "2026-12-20T12:10:00Z"},
+                       {"site_id": "s", "feed_updated_at": "2026-12-01T09:00:00Z"}])
+    fed = bs.feed_times(ov, built)
+    assert fed == {"a": "2026-12-20T11:58Z", "e": "2026-12-20T12:10Z", "s": "2026-12-01T09:00Z"}
+    assert bs.feed_times(pd.DataFrame([{"site_id": "a"}]), built) == {}
+    pt = lambda i, **p: {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-0.1278, 51.5074]}, "properties": {"site_id": i, **p}}
+    feats = [pt("a", status=0), pt("b", status=0), pt("s", status=0, data_state="stale", feed_updated_at="2026-12-01T09:00:00+00:00")]
+    bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": feats}, None, None, fed)
+    tile = json.loads((tmp_path / "data" / "overflows" / "511-340.json").read_text())
+    assert [f["properties"].get("feed_updated_at") for f in tile["features"]] == ["2026-12-20T11:58Z", None, "2026-12-01T09:00:00+00:00"]
+    assert "feed_updated_at" not in feats[0]["properties"]   # the whole file's feature is not changed
+    bs.write_overflow_tiles(tmp_path, {"type": "FeatureCollection", "features": feats})
+    tile = json.loads((tmp_path / "data" / "overflows" / "511-340.json").read_text())
+    assert [f["properties"].get("feed_updated_at") for f in tile["features"]][:2] == [None, None]
+
+
 def test_an_overflow_with_a_record_names_on_its_tile_the_spots_it_is_counted_at(tmp_path):
     # The map's words for an overflow name the places it is counted at and link its record (preview/model.js,
     # overflowLinks): the same overflows and spots as its record page, overflow/<id>/ (overflow_reach.gather).

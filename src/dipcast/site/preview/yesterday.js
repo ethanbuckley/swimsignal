@@ -44,10 +44,10 @@ function lines(e, doc) {
   if (doc.previous && e.in_previous === false) add('missing', 'This place was not in that forecast, so its forecast is not compared.');
   if (e.today) {
     const was = levelWord(e.today.was), now = levelWord(e.today.now);
-    if (!e.today.was_in) add('today', `Today's sewage spill risk is ${now || 'not forecast'}. The forecast before did not cover today.`);
-    else if (!now || !was) add('today', `Today's sewage spill risk: ${now || 'not forecast'} now, ${was || 'not forecast'} in the forecast before.`);
-    else if (now === was) add('today', `Today's sewage spill risk is ${now}, as the forecast before said.`);
-    else add('today', `Today's sewage spill risk is ${now}. The forecast before said ${was}.`);
+    if (!e.today.was_in) add('today', `Today's risk level is ${now || 'not forecast'}. The forecast before did not cover today.`);
+    else if (!now || !was) add('today', `Today's risk level: ${now || 'not forecast'} now, ${was || 'not forecast'} in the forecast before.`);
+    else if (now === was) add('today', `Today's risk level is ${now}, as the forecast before said.`);
+    else add('today', `Today's risk level is ${now}. The forecast before said ${was}.`);
   }
   const o = e.overflows;
   if (o) {

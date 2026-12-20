@@ -402,6 +402,16 @@ html.nx .nx-pick .nx-row { min-height: 76px; }
   html.nx .nx-main.nx-home .foot { max-width: none; }
 }
 html.nx .foot { margin-top: 40px; }
+/* Home's support section (app.js supportHtml): one plain card row after the tally line, before the foot. */
+html.nx .nx-support { margin-top: 36px; max-width: 720px; }
+html.nx .nx-support p { margin: 8px 0 12px; color: var(--ink); line-height: 1.5; }
+html.nx .nx-tip { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); color: var(--ink); text-decoration: none; }
+html.nx .nx-tip:hover { border-color: #b9c5c6; }
+html.nx .nx-tip > .ic { width: 24px; height: 24px; flex: none; color: var(--brand); }
+html.nx .nx-tip > span { display: grid; gap: 1px; min-width: 0; flex: 1; }
+html.nx .nx-tip b { font-weight: 700; font-size: 15px; }
+html.nx .nx-tip > .ic:last-child { width: 20px; height: 20px; color: var(--muted); }
+@media (min-width: 1100px) { html.nx .nx-home:not(.has-q) .nx-body > .nx-support { grid-column: 1 / -1; } }
 /* The map's credit stays in view: over the map, under the day chips on a phone, where the place's sheet cannot cover it. */
 html.nx .nx-mapwrap .leaflet-bottom.leaflet-right { bottom: auto; top: 108px; }
 html.nx .nx-mapwrap .leaflet-control-attribution { border-radius: 6px 0 0 6px; font-size: 11px; }
@@ -447,6 +457,10 @@ html.nx.pn .pn-gh { padding: 0 var(--gutter); }
 html.nx.pn .pn-group button.sec-h { font-size: 18px; }
 
 html.nx.pn .pn-group > section.sec, html.nx.pn .pn-group > section { margin-top: 8px; }
+/* Each tile holds its heading button's full-tile ::before (preview.css, "the whole tile opens it"). The old layout's
+   `.place > section` gave that position; here the tiles sit inside .pn-group and .pn-right, so without this every
+   ::before covered the whole screen and any tap on the page opened the last one, "From swimmers" (20 December 2026). */
+html.nx.pn .pn-place section.sec { position: relative; }
 @media (min-width: 1100px) {
   html.nx.pn .pn-place { max-width: 1180px; display: grid; grid-template-columns: 440px minmax(0, 1fr); column-gap: 40px; align-items: start; }
   html.nx.pn .pn-place > .pn-flag { grid-column: 1 / -1; grid-row: 1; margin-inline: 0; }
