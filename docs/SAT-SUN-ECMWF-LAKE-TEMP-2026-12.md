@@ -250,3 +250,15 @@ C0's -0.115 °C looked like a lead: the 2000-12 model runs cold for recent years
   nothing, +0.005 [-0.025, +0.035]; a recent lake offset (L2b) helped but failed the large-lake condition.
 So C0 is the same drift, seen through an older training window. No new test is warranted, and nothing here changes
 the lake estimate.
+
+## Notes after the second review (20 December 2026)
+
+- **Which series the frozen file was fitted on.** `sat_sun_frozen.v1.json` (f8933acc, not edited) holds coefficients
+  fitted on the 9 km lead-0 series (`ecmwf_ifs`). The 2027 primary applies them unchanged to the strict 0.25° series
+  (`ecmwf_ifs025`, previous_day1). That was decided before A1 was scored, and A1 found the two series' clearness
+  windows correlate at 0.95 to 0.96. No refit for 2027.
+- **"To be stated in its own record" is superseded.** The section "The 2027 test (stated now, before any 2027 row
+  exists)" above is that statement. There is no separate record.
+- **The air in both arms is same-day reanalysis.** So a supported 2027 result would hold given that day's actual air,
+  not at a forecast's issue time with forecast air. Any live use needs its own check with forecast air first. Nothing
+  here is adopted on the site.
