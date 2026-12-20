@@ -312,3 +312,18 @@ def test_table_separates_source_and_free_copy():
         assert d["delay_at_source_published_h"][k]["median_h"] > 0
     for k in ("s1", "olci", "slstr", "modis"):
         assert "age_h_at_search" in d["freshness_at_search"][k]
+
+
+def test_england_geometry_file_backs_the_record():
+    """Review 2: the England-wide counts the record cites come from a committed file, and the record quotes them right."""
+    import json as _j
+    g = _j.loads((ROOT / "data" / "research" / "sat_observatory_geometry_england.v1.json").read_text())
+    by = {r["lake"]: r for r in g["lakes"]}
+    olci, viirs, km = "S3 OLCI 300 m (colour) | pure+margin", "VIIRS I5 375 m (temperature) | pure+margin", "MODIS / S3 SLSTR 1 km (temperature) | pure"
+    four = sorted(r["lake"] for r in g["lakes"] if r[olci] >= 4)
+    assert four == ["Chew Valley lake", "Grafham Water", "Hanningfield Reservoir", "Kielder Water", "Rutland Water"]
+    assert by["Rutland Water"][olci] == 7.1 and by["Grafham Water"][viirs] == 4.4
+    assert by["Grafham Water"][km] == 1.0 and by["Windermere (N Basin)"][km] == 0.3
+    assert [r["lake"] for r in g["lakes"] if r[viirs] >= 4] == ["Grafham Water"]
+    rec = (ROOT / "docs" / "SAT-OBSERVATORY-2026-12.md").read_text()
+    assert "Chew Valley lake 5.2" in rec and "Grafham 1.0 and Windermere north 0.3" in rec

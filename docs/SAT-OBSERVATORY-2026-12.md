@@ -61,7 +61,7 @@ One row per source, outline and UTC day: the best scene that day.
   the same day or the day before or after.
 - **Sentinel-1 and Sentinel-3:** metadata only (footprint, sensing time, catalogue time, orbit). No pixel is read, so
   no usable-day count is claimed for them; radar dates are only "dates with radar data".
-- **Delay:** catalogue `created` (or, where absent, `published`) minus sensing `datetime`, per scene, in hours;
+- **Delay:** catalogue `created` (or, where absent, `published`; always `published` for Copernicus Data Space, whose `created` can precede sensing) minus sensing `datetime`, per scene, in hours;
   reported as median, 10th and 90th percentile. A catalogue time is when the record was written, an upper bound on
   when a user could first find it.
 - **OLCI geometry (A5):** `scripts/sat_observatory/geometry.py`, offline; a square of the nominal pixel size on a
@@ -282,3 +282,20 @@ reading forward. #971's verdict and #982's 2027 protocol are untouched; nothing 
    newest item's age at one search. The A3 note that called those ages "a lower bound" on staleness was wrong (an age
    mixes pass timing with ingest) and is reworded. Tests: `test_olci_row_states_margin_rule`,
    `test_table_separates_source_and_free_copy`.
+
+9. Second review (cross-PR review session, head 0500bb7). The England-wide pixel counts were from an uncommitted run.
+   They are now committed: `data/research/sat_observatory_geometry_england.v1.json` (`geometry.py --min-area 2`, 27
+   lakes). Re-reading them found three errors in this record, corrected here and left in place above:
+   - A5 named three lakes reaching 4 or more OLCI margin pixels. There are five: Grafham Water 14.4, Rutland Water 7.1,
+     Kielder 6.6, **Chew Valley lake 5.2** and **Hanningfield Reservoir 4.2**. Neither added lake has a SwimSignal place
+     (checked in `lake_observations.v1.json`), so the Rutland-first choice stands.
+   - Track C said the best 1 km count without a margin was "Grafham Water at 4.4 whole pixels; Windermere north 0.4".
+     The file gives **Grafham 1.0 and Windermere north 0.3**. The 4.4 was Grafham's VIIRS 375 m count with a margin,
+     and the 0.4 was Windermere north's VIIRS count.
+   - So **VIIRS 375 m passes the 4-pixel rule at one English lake, Grafham Water (4.4)**. The next best is Chew Valley
+     at 1.1. Track C's verdict still holds, because VIIRS fails the access gate: no free anonymous windowed copy was
+     found. But "fails too" was true only of the lakes it named.
+   - Delay method: Copernicus Data Space rows use `published`, not `created`. `created` can come before sensing
+     (Sentinel-1 median about -0.1 h). The run log said so; the method line now says so too.
+   - The Lab note no longer calls every wait a median from the pass to the catalogue. It now says which are medians,
+     which are one search's newest-item age, and that the USGS figure is the processing date in the scene name.
