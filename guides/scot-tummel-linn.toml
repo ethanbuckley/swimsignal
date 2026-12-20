@@ -3,7 +3,7 @@
 checked = 2026-12-20
 how = "desk"
 
-# Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): its subject is 100 m from the spot's pin, its camera 100 m; checked against its title, its words, its grid reference and the picture.
+# Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): Commons gives one position for it, 100 m from the spot's pin; checked against its title, its words, its grid reference and the picture.
 [[photo]]
 file = "geograph-1239379.jpg"
 width = 640

@@ -45,10 +45,10 @@ CC BY-SA 2.0 were kept. The subject and camera positions come from each file's c
 Geograph. Each image was downloaded once from `upload.wikimedia.org`, at most 1,024 px wide, with a pause between requests. Commons
 limits downloads: after an HTTP 429, wait for its `Retry-After`, which was 600 s.
 
-The top three candidates for each place were looked at, with their titles, words and distances, by the same rules
-as above. 24 places got a photo. Nine have none, with the reason in `decisions.tsv`: Hampstead Ladies Pond,
+Up to three candidates for each place were looked at, with their titles, words and distances, by the same rules
+as above. This pass did not check an official page for the curated, OpenStreetMap and Scottish spots. Their place rests on the photo's title naming the landmark in the spot's own name (Golitha Falls, Landacre Bridge, Kisdon Force) and on its distance from the pin. The Severn's guide cites the Environment Agency profile, whose entry "just upstream of Frankwell Footbridge" fits the cable-stayed footbridge in its photo. 22 places have a photo. Eleven have none, with the reason in `decisions.tsv`: Hampstead Ladies Pond,
 Henleaze Lake, Ullswater at Pooley Bridge, the Duddon at Birks Bridge, the Dove at Dovedale, the Waveney at Outney
-Common, the Ouse at Barcombe Mills, the Rivelin plunge pool and the Wey at Waverley. Each guide's `source` still
+Common, the Ouse at Barcombe Mills, the Rivelin plunge pool, the Wey at Waverley, the Esk at Tongue Pot and the Garry at Soldier's Leap. The last two had a photo added and removed on 20 December: the Esk one may show a spate, and the Garry one shows a tubing group in the water. Each guide's `source` still
 links the photo's Geograph page.
 
 ## Geograph's terms, as read on 10 November 2026
