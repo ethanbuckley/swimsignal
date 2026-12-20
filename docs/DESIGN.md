@@ -9343,7 +9343,7 @@ is marked **new**, **already decided** (with where) or **reversing**.
   live one plus the stops worked out from the 12:01 poll's table (`docs/recent-spills-2026-12/`):
   - nothing drawn by default;
   - with the layer on, 602 dots and 1,499 rings; the page's own clock dropped 31 of the 1,530 listed;
-  - zoomed in at The Glen storm overflow (United Utilities), near Manchester: 11 rings, its's popup "Not discharging. Last spill ended 13:02 GMT on 20 Dec.";
+  - zoomed in at The Glen storm overflow (United Utilities), near Manchester: 11 rings; its popup "Not discharging. Last spill ended 13:02 GMT on 20 Dec.";
   - the same index with the poll moved 7 hours back: no rings at any zoom, even with both layers on, and the words
     above;
   - no script error.
