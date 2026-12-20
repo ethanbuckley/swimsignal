@@ -313,7 +313,10 @@ polled, and the snapshot's rain estimate up to the issue hour (`scripts/make_sto
 test. It quotes the phase 2 result beside the week (HY0's intervals held 27 to 36% over 21 months), since this week's
 79% inside would otherwise flatter it. No verdict, window or swimmer-facing page changed. Next: a second replay with
 HY1 once the prospective log has a storm, and a satellite rain layer only if an estimate for the window exists.
-Owner: research sessions.
+Owner: research sessions. Flagship pass the same day (separate draft PR): a strip of all ten gauges along the
+river, rising marks, a slider over the week's rain with step markers and speed, layer switches with sources, a phone
+bottom sheet, and eight shorter steps. Presentation only; the data file's numbers are unchanged apart from the steps
+and a map scale. HY1 view not added: no HY1 records exist for this week.
 
 ## Wildlife and the water against past years, 20 December 2026
 

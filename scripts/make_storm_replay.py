@@ -107,6 +107,9 @@ def rain_file(ea_dir: Path, gid: str) -> Path | None:
 
 
 # ------------------------------------------------------------------ map frame
+KM_PER_DEG_LAT = 111.2   # for the map's scale bar: the frame's units per degree of latitude over km per degree
+
+
 def frame(outline: list[list[float]]):
     """An equirectangular frame fitted to the catchment outline, 1000 units wide (x east, y south)."""
     lons, lats = [p[0] for p in outline], [p[1] for p in outline]
@@ -203,71 +206,75 @@ def coverage(doc: dict, gid: str) -> tuple[int, int]:
 
 
 def story(doc: dict) -> list[dict]:
-    """Seven steps, each a time, a gauge and two or three sentences whose numbers are read from doc."""
+    """Eight short steps. Each has a time, the gauge on the chart, two sentences at most whose numbers are read from
+    doc, `look` (what to look at on the page) and `focus` (the gauges and layers the map points at)."""
     G = {g["id"]: g for g in doc["gauges"]}
     lv = {k: g["level"] for k, g in G.items()}
     steps = []
 
+    def step(h, gauge, title, text, look, gauges=(), layers=()):
+        steps.append({"h": h, "gauge": gauge, "title": title, "text": text, "look": look,
+                      "focus": {"gauges": list(gauges), "layers": list(layers)}})
+
     a, b = SPANS["first"]
     wet = _rain_total(doc, 0, 5)
     n_ev = _active(doc, 0, 5)
-    lo, hi = 0, 5 * 60
-    durs = [(e[1] - e[0]) for o in doc["overflows"] for e in o["events"] if e[0] < hi and (e[1] is None or e[1] >= lo)]
-    short = sum(d is not None and d < 120 for d in durs)
-    steps.append({"h": 2, "gauge": "F1906", "title": "Rain over the Dales",
-                  "text": f"From {_when(0)}, rain fell on the upper Wharfe. In the five hours to midnight the wettest rain gauge "
-                          f"({wet[0][0]}) measured {wet[0][1]} mm. {n_ev} of the {len(doc['overflows'])} storm overflows on the map "
-                          f"reported a discharge in those hours; {short} of their {len(durs)} discharges lasted under two hours."})
+    step(2, "F1906", "Rain reaches the Dales",
+         f"From {_when(0)}, {wet[0][1]} mm fell in five hours at the wettest rain gauge. "
+         f"{n_ev} of the {len(doc['overflows'])} storm overflows reported a discharge.",
+         "Blue circles: rain at the gauges. Rust squares: overflows discharging.", layers=("rain", "overflows"))
 
     kl, vl = _low(lv["F1906"], a, 3)
     kp, vp = _peak(lv["F1906"], a, b)
+    step(kp, "F1906", "The river starts to rise",
+         f"Netherside Hall went from {vl:.2f} m to {vp:.2f} m by {_when(kp, False)}.",
+         "The dark river below Netherside Hall, and its bar, second from the left, under the map.", gauges=("F1906",))
+
     kt, vt = _peak(lv["F2002"], a, b)
-    steps.append({"h": kt, "gauge": "F2002", "title": "The rise travels down the valley",
-                  "text": f"At Netherside Hall the river went from {vl:.2f} m to {vp:.2f} m by {_when(kp, False)}. "
-                          f"The rise reached Tadcaster, {round((G['F1906']['dist_km'] - G['F2002']['dist_km']))} km downstream, "
-                          f"{kt - kp} hours later: {vt:.2f} m at {_when(kt)}."})
+    step(kt, "F2002", f"{kt - kp} hours to Tadcaster",
+         f"The rise reached Tadcaster, {round(G['F1906']['dist_km'] - G['F2002']['dist_km'])} km downstream, "
+         f"{kt - kp} hours later: {vt:.2f} m at {_when(kt)}.",
+         "The upper river has paled while the lower river is still dark. In the strip the right-hand bars are the fullest.",
+         gauges=("F1906", "F2002"))
 
     wet = _rain_total(doc, 29, ISSUE_I + 1)
-    steps.append({"h": 62, "gauge": "F1903", "title": "Two wetter days",
-                  "text": f"From Monday 14 December to 6 pm on Tuesday the gauges measured between {wet[-1][1]} and {wet[0][1]} mm "
-                          f"(the gauge {wet[0][0]} the most). Each stretch of river is shaded by its gauge: darker means higher, "
-                          f"against that gauge's own lowest and highest in this week."})
+    step(62, "F1903", "Two wetter days",
+         f"From Monday 14 December to 6 pm on Tuesday the rain gauges measured {wet[-1][1]} to {wet[0][1]} mm.",
+         "The rain bars under the slider: rain in most hours of both days, never as heavy as Saturday's first hours.",
+         layers=("rain",))
 
     t = G["F2002"]["fc"]
     jp = max(range(len(t["p50"])), key=lambda j: t["p50"][j])
-    steps.append({"h": ISSUE_I, "gauge": "F2002", "title": "6 pm Tuesday: a forecast is made",
-                  "text": f"At {_when(ISSUE_I)}, our research river model forecast every gauge for the next five days. "
-                          f"For Tadcaster its middle line peaked at {t['p50'][jp]:.2f} m at {_when(ISSUE_I + 1 + jp)}, "
-                          f"and the top of its range reached {max(t['p90']):.2f} m. From here the chart shows that forecast: "
-                          f"a dashed middle line, and a shaded range the model expected the level to fall inside 8 times in 10."})
+    step(ISSUE_I, "F2002", "A forecast is made",
+         f"At {_when(ISSUE_I)} our research river model forecast every gauge for five days. "
+         f"For Tadcaster its middle line peaked at {t['p50'][jp]:.2f} m.",
+         "The chart: the dashed line and the shaded range it expected the level inside 8 times in 10.",
+         gauges=("F2002",), layers=("forecast",))
 
     a, b = SPANS["second"]
     order = ["F1902", "L2009", "L2008", "L2007", "L2005", "F2004", "F2002"]
     pk = {g: _peak(lv[g], a, b) for g in order}
-    n_ev = _active(doc, ISSUE_I, ISSUE_I + 24)
-    steps.append({"h": pk["F2002"][0], "gauge": "L2007", "title": "The second rise, gauge by gauge",
-                  "text": f"Overnight the peak moved down the river: Ilkley at {_when(pk['F1902'][0], False)}, "
-                          f"Arthington {pk['L2007'][1]:.2f} m at {_when(pk['L2007'][0], False)}, "
-                          f"Collingham at {_when(pk['L2005'][0], False)}, Tadcaster {pk['F2002'][1]:.2f} m at {_when(pk['F2002'][0], False)} on Wednesday. "
-                          f"In the 24 hours after 6 pm Tuesday, {n_ev} overflow monitors reported a discharge."})
+    step(pk["F1902"][0], "L2007", "The second rise, gauge by gauge",
+         f"The peak passed Ilkley at {_when(pk['F1902'][0], False)}, Arthington at {_when(pk['L2007'][0], False)} "
+         f"and Tadcaster at {_when(pk['F2002'][0], False)} on Wednesday.",
+         "Press Play: the bars in the strip top out in turn, from left to right.", gauges=("F1902", "L2007", "F2002"))
 
     inside = sum(coverage(doc, g["id"])[0] for g in doc["gauges"])
     hours = sum(coverage(doc, g["id"])[1] for g in doc["gauges"])
-    ti, tn = coverage(doc, "F2002")
-    steps.append({"h": pk["F2002"][0], "gauge": "F2002", "title": "What the forecast missed",
-                  "text": f"At Tadcaster the river reached {pk['F2002'][1]:.2f} m; the forecast's middle line had said {t['p50'][jp]:.2f} m at most. "
-                          f"There the measured level was inside the forecast's range in {ti} of {tn} hours, and across all "
-                          f"{len(doc['gauges'])} gauges in {inside} of {hours}. One forecast in one storm: an illustration, not a test."})
+    step(pk["F2002"][0], "F2002", "What the forecast missed",
+         f"Tadcaster reached {pk['F2002'][1]:.2f} m; the forecast's middle line had said {t['p50'][jp]:.2f} m at most. "
+         f"Across the {len(doc['gauges'])} gauges the level was inside its range in {inside} of {hours} hours.",
+         "The chart: the solid line above the shaded range. One storm is an illustration, not a test.",
+         gauges=("F2002",), layers=("forecast",))
 
     a, b = SPANS["third"]
     kp, vp = _peak(lv["F1906"], a, b)
     j = kp - ISSUE_I - 1
     f = G["F1906"]["fc"]
-    wet = _rain_total(doc, a, b)
-    steps.append({"h": kp, "gauge": "F1906", "title": "A third rise at the top of the river",
-                  "text": f"More rain from Thursday ({wet[0][1]} mm at the gauge {wet[0][0]}) lifted Netherside Hall to {vp:.2f} m at "
-                          f"{_when(kp)}, its highest of the week. Made {kp - ISSUE_I} hours earlier, the forecast's range for that hour was "
-                          f"{f['p10'][j]:.2f} to {f['p90'][j]:.2f} m."})
+    step(kp, "F1906", "A third rise at the top",
+         f"Netherside Hall reached {vp:.2f} m at {_when(kp)}, its highest of the week. "
+         f"The forecast, made {kp - ISSUE_I} hours earlier, had a range of {f['p10'][j]:.2f} to {f['p90'][j]:.2f} m.",
+         "The upper river is dark again: a third rise is starting down the valley.", gauges=("F1906",), layers=("forecast",))
     return steps
 
 
@@ -365,7 +372,7 @@ def build(snapshot: dict, levels: dict[str, list], rain: dict[str, list], events
                    "issue": iso(START + timedelta(hours=ISSUE_I)), "issue_i": ISSUE_I,
                    "rain_estimate_to": iso(START + timedelta(hours=ISSUE_I)),   # Open-Meteo hour k is the rain of hour k-1 to k
                    "overflows_polled_to": None},
-        "frame": {"w": FRAME_W, "h": h},
+        "frame": {"w": FRAME_W, "h": h, "per_km": round(scale / KM_PER_DEG_LAT, 3)},
         "outline": flat(s["outline"], xy),
         "links": links,
         "towns": [{"name": t["name"], "xy": xy(t["lon"], t["lat"])} for t in s["towns"]],
@@ -386,11 +393,22 @@ def build(snapshot: dict, levels: dict[str, list], rain: dict[str, list], events
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snapshot", type=Path, default=ROOT / "prototypes" / "river-twin" / "data" / "wharfe-2026-12-15.json")
-    ap.add_argument("--ea-dir", type=Path, required=True)
-    ap.add_argument("--history", type=Path, required=True)
-    ap.add_argument("--latest", type=Path, required=True)
+    ap.add_argument("--ea-dir", type=Path)
+    ap.add_argument("--history", type=Path)
+    ap.add_argument("--latest", type=Path)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--retell", action="store_true", help="recompute only the steps and opening of the file at --out")
     a = ap.parse_args()
+    if a.retell:
+        doc = json.loads(a.out.read_text())
+        doc["tour"], doc["answer"] = story(doc), answer(doc)
+        doc["frame"]["per_km"] = round(frame(json.loads(a.snapshot.read_text())["outline"])[2] / KM_PER_DEG_LAT, 3)
+        a.out.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        for st in doc["tour"]:
+            print("-", st["title"], ":", st["text"], "|", st["look"])
+        return
+    if not (a.ea_dir and a.history and a.latest):
+        ap.error("--ea-dir, --history and --latest are needed unless --retell")
     s = json.loads(a.snapshot.read_text())
     levels = {g["id"]: hourly(read_csv(a.ea_dir / f"{g['id']}-level-stage-i-15_min-m.csv"), "mean") for g in s["gauges"]}
     rain = {}
