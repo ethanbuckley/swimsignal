@@ -176,7 +176,7 @@ html.nx .nx-found .meta { margin-top: 8px; }
 html.nx .nx-plan .nx-hello { padding-bottom: 4px; }
 html.nx .nx-nearline { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 html.nx .nx-days { margin-top: 12px; }
-html.nx .nx-days ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; background: none; border: 0; border-radius: 0; overflow: visible; }
+html.nx .nx-days ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; background: none; border: 0; border-radius: 0; overflow: visible; }
 html.nx .nx-days li + li { border-left: 0; }
 html.nx .nx-day { display: grid; justify-items: center; align-content: center; gap: 0; min-height: 68px; padding: 8px 2px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-ctl); color: var(--ink); }
 html.nx .nx-day span { font-size: 13px; color: var(--muted); font-weight: 600; }
@@ -258,7 +258,7 @@ html.nx .nx-fab { position: relative; flex: none; display: grid; place-items: ce
 html.nx .nx-fab:hover { background: #f4f7f7; }
 html.nx .nx-fab .nx-badge { position: absolute; top: 6px; right: 6px; min-width: 10px; height: 10px; padding: 0; }
 html.nx .nx-mdays { margin-top: 8px; }
-html.nx .nx-mdays ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; background: none; border: 0; border-radius: 0; }
+html.nx .nx-mdays ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; background: none; border: 0; border-radius: 0; }
 html.nx .nx-mdays li + li { border-left: 0; }
 html.nx .nx-mdays .daytab { display: flex; justify-content: center; align-items: center; min-height: 44px; padding: 0 4px; border-radius: 22px; background: var(--card); box-shadow: var(--float-shadow); font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--ink); }
 html.nx .nx-mdays .daytab.on { background: var(--ink); color: #fff; box-shadow: var(--float-shadow); }

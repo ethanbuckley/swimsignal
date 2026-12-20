@@ -1731,7 +1731,7 @@ function answerHtml(s, day) {
     <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2>
     ${scaleHtml(a)}
     ${a.modelled ? `<p class="why${a.why.length ? ' after' : ''}">${esc(a.modelled)}</p>` : ''}
-    ${a.why.length ? `<p class="why">${a.why.map(esc).join(' ')}</p>` : ''}
+    ${a.why.length ? `<p class="why">${(NEXT ? [nxWhy(s, day), ...a.why.slice(1)] : a.why).map(esc).join(' ')}</p>` : ''}
     ${a.clears ? `<p class="why${a.why.length || a.modelled ? ' after' : ''}">${esc(a.clears)}</p>` : ''}
     ${a.apart ? `<p class="apart after">${esc(a.apart)}</p>` : ''}
     ${raised ? `<div class="act"><p class="act-line"><b>${esc(first)}</b>${rest ? ' ' + esc(rest) : ''}</p>${steps.length ? `<div class="act-go">${steps.map((st, i) => btn(st, i === 0)).join('')}</div>` : ''}${unchecked}</div>`
