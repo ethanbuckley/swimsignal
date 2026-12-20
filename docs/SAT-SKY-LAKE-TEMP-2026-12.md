@@ -1,0 +1,89 @@
+# Does a satellite's record of clear sky improve the lake temperature estimate? Statement and results
+
+Written 20 December 2026, **before any satellite value was read and before any model was fitted or scored.** Owner:
+Claude (satellite programme, SAT-OBSERVATORY row). Development evidence: every row below has been seen by earlier lake
+temperature work, so no result here is a frozen or prospective test.
+
+## 1. Question
+
+The live lake estimate is driven by air temperature. A lake also warms with sunshine, and a run of clear days can
+warm a lake more than its air temperature alone suggests. MODIS on Terra records, for every 1 km cell and every day of
+an 8-day composite, whether the sky was clear enough to measure the land surface (`Clear_sky_days`, a bit per day).
+That is a cheap, cloud-free-by-construction record of sunshine.
+
+**Does adding the recent clear-sky fraction around a lake, from composites already published on the reading day,
+lower the error of the lake-test model at lakes and in years it was not fitted on?**
+
+This is a question about lake surface temperature only. Nothing here detects bacteria or algae or says whether water
+is safe to swim in. A null result is a result: it would say the air-temperature model already carries what this
+satellite record knows, in this form.
+
+## 2. Rows, frozen
+
+- Source: the LAKE-TEMPERATURE-TEST rows, `swimsignal-private/water-temperature/lake-test/work/features.parquet`
+  (SHA-256 `fe42bd203ed50251909bab23220547843224177eccd6f03171cfd1befb436dc3`), with sampling points from
+  `points.parquet` (SHA-256 `1c0f829813e5ef1a54297e73f6928c22fb7360f37d3657dcf5c0ccee70a83918`). EA lake temperature
+  readings, May to September. Private folder: rows are never committed here; only aggregates are.
+- Used: the 15,343 rows with HadUK-Grid air (`hk_ok`), 2000 to 2025. Not used: 2026 rows (Open-Meteo air only), and
+  no 2027 row (LAKE-SAT-FRESH, #982, is not touched).
+- **Split, both geographic and in time.** For each of the five existing lake folds k (a water is in one fold only):
+  train on folds other than k in 2000 to 2012; test on fold k in 2013 to 2025. Pooled over k: 8,512 training rows at
+  289 waters, 6,831 test rows at 463 waters (fold sizes 1,241 / 1,270 / 920 / 1,358 / 2,042). Counts come from the
+  year and fold columns only; no temperature was summarised before this statement.
+- Air inputs are HadUK-Grid, a gridded reconstruction published after the fact. Both arms use the same air, so the
+  comparison isolates what the satellite adds; it is not a real-time replay of the air input.
+
+## 3. The satellite feature, frozen
+
+- Product: MODIS Terra MOD11A2 collection 6.1, `Clear_sky_days`, tiles h17v03 and h18v03, Microsoft Planetary
+  Computer (anonymous token, NASA data with no restriction on reuse). Aqua is not used.
+- Cell: the 1 km sinusoidal cell holding the sampling point; box: the 7 x 7 cells around it (about 6.5 km), so the
+  value describes the sky over the lake's surroundings, not the water. A cell's value is the number of set bits
+  divided by 8 (the share of the composite's days that were clear). A box value is the mean over its cells.
+- **Availability.** A composite covers its start day and the 7 days after. It is usable on day d only if its last day
+  plus 8 days is on or before d. Measured on 14 first-version composites, August to December 2026: production came 2
+  to 6 days after the last day (median 2.5); Planetary Computer records no ingest time, so 2 days are added for the
+  catalogue. The history on Planetary Computer is the 6.1 reprocessing, not the files available at the time; that is a
+  stated limitation.
+- Features: `sky8`, the box value of the latest usable composite; `sky16`, the mean of the latest two usable
+  composites (missing if either is missing); `sky_age`, days from the latest usable composite's last day to d. A
+  composite is looked for up to 40 days back; if none, all three are missing (the boosted model handles missing values).
+
+## 4. Arms, frozen
+
+All arms are fitted and scored on exactly the same rows.
+
+- **B, baseline:** the LAKE-TEMPERATURE-TEST candidate (`scripts/lake_temperature_eval/lt_protocol.py`, `fit_fold`):
+  a straight line on the air window chosen by inner folds, then a boosted model of the residual on the air windows,
+  season, lake area, depth and elevation, with its settings unchanged. HadUK columns (`*_hk`) as its air.
+- **S, satellite:** B with `sky8`, `sky16` and `sky_age` added to the boosted model's inputs. Nothing else changes.
+- **P, placebo:** S with the three features taken from the same composite dates 13 years away (year y uses y + 13,
+  wrapping within 2000 to 2025). It has S's extra inputs and the same season, but the wrong year's sky. If S beats B
+  only by having more inputs, P will too.
+- **X, exploratory only:** S with no wait: the composite holding day d and the one before it. It shows what the wait
+  costs. It decides nothing.
+
+## 5. Score and decision, frozen
+
+- Metric: RMSE in °C over the pooled test rows. Differences S - B, S - P and X - S, with 95% intervals from 2,000
+  bootstrap draws over waters, seed 20261222.
+- **"Adds information"** if the S - B interval's upper end is below 0 **and** the S - P interval's upper end is below 0.
+- **"Worth a product follow-up"** if, as well, S - B is -0.05 °C or lower. A follow-up would then first compare
+  against reanalysis sunshine (not cached here, so not part of this test) and need its own frozen test before any
+  page could change.
+- Otherwise: a null for this form, recorded, and this feature archived.
+- Reported apart, deciding nothing: by month, by lake size band, north and south of 53.5° N, reservoirs, rows with
+  every satellite feature present, and the 90th percentile of absolute error.
+
+## 6. Caps
+
+At most 7,000 requests and 150 MB for the whole run, through an allow-listed client (Planetary Computer hosts only,
+https, no credential header, the anonymous token stripped from the ledger, a stop on 429 or any 5xx). Only the
+internal blocks of each composite that hold a box are read, and the header with a 4 KB first request. Estimated from
+one composite (whole tile 116 KB, 512-pixel blocks): about 1,250 composites, about 5,000 requests and 90 MB.
+No account, no paid service, no scheduled job.
+
+## Run log
+
+1. 20 December: one search and three header reads to size the product (4 requests, 61 KB); one search of recent
+   composites for the delay (1 request). No `Clear_sky_days` value was decoded. This statement pushed before any read.
