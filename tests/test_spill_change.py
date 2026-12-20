@@ -18,13 +18,13 @@ HERE = Path(__file__).resolve().parents[1] / "scripts" / "spill_change"
 def _load(name):
     spec = importlib.util.spec_from_file_location(f"spill_change_{name}", HERE / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
-    sys.path.insert(0, str(HERE))
+    sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
     return mod
 
 
-core = _load("core")
 sc = _load("spill_change")
+core = sc.core
 
 
 def returns(rows):
@@ -194,3 +194,43 @@ def test_committed_place_file_follows_the_read():
                 assert y["scored"] >= core.MIN_PLACE
                 assert y["observed"] == sum(o["observed"] for o in y["overflows"])
             assert y["scored"] + len(y["excluded"]) == p["overflows_upstream"]
+
+
+# ---- RESTORE first check (scripts/spill_change/restore.py) ----
+
+def _restore():
+    spec = importlib.util.spec_from_file_location("spill_change_restore", HERE / "restore.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+rs = _restore()
+
+
+def test_restore_groups_from_the_2024_return():
+    rec = pd.DataFrame({"site_id": ["a", "b", "c", "d", "c", "d"], "year": [2024, 2024, 2024, 2024, 2025, 2025],
+                        "improvement": ["UWWTR improvement completed, Operational improvement completed",
+                                        "Operational improvement completed", rs.NONE, rs.NONE, rs.NONE,
+                                        "Operational improvement ongoing"]})
+    g = rs.groups(rec)
+    assert g.to_dict() == {"a": "CAP", "b": "OP", "c": "NONE", "d": "OTHER"}
+
+
+def test_restore_expectation_uses_only_unimproved_peers():
+    p = pd.DataFrame({"company": ["Co"] * 4, "o": [1.0, 10.0, 5.0, 100.0], "b": [20.0, 20.0, 20.0, 20.0],
+                      "group": ["CAP", "NONE", "NONE", "OP"]}, index=list("abcd"))
+    e = rs.expect_from_none(p)
+    assert e[0] == pytest.approx(20.5 * 15 / 40)   # NONE b and c only
+    assert e[1] == pytest.approx(20.5 * 5 / 20)    # itself excluded
+
+
+def test_restore_band_adjustment_removes_a_pure_size_effect():
+    # NONE overflows in the high band fall by half beyond E, in the low band they match E. A CAP group made only of
+    # high-band overflows that also fall by half shows 1 on the primary measure but under 1 on the plain one.
+    p = pd.DataFrame({"o": [10.0, 50.0, 50.0, 10.0], "e": [10.0, 100.0, 100.0, 10.0], "b": [10.0, 200.0, 200.0, 10.0],
+                      "group": ["NONE", "NONE", "CAP", "NONE"]})
+    m = rs.measures(p, "CAP")
+    assert m["primary"] == pytest.approx(1.0)
+    assert m["plain"] < 1

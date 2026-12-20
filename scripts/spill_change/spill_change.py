@@ -16,8 +16,21 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import core  # noqa: E402
+import importlib.util  # noqa: E402
+
+
+def _core():
+    """core.py by its path under a name of its own: other scripts' tests also have a module called `core`."""
+    name = "spill_change_core"
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent / "core.py")
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+    return sys.modules[name]
+
+
+core = _core()
 
 ROOT = Path(__file__).resolve().parents[2]
 RETURNS = ROOT / "data" / "processed" / "annual_returns.parquet"
