@@ -144,3 +144,72 @@ which tests a different candidate.
   Free API, used as non-commercial research for a site with no adverts or subscriptions.
 - Lake readings: EA Water Quality Archive (OGL v3), via the private lake-test table; only aggregates here.
 - Cost: £0. 103 requests in all (4 probe, 99 fetch), weight about 2,818. No account, key or scheduled job.
+
+## Review decisions (20 December 2026)
+
+Ethan's review: keep this as development research; keep the null and the 0.040 °C seen-data result and the frozen
+2027 boundary as they stand; do not promote it to a live temperature forecast; verify issue-time availability; and
+pre-specify the air bridge before any 2027 outcome. Nothing above this section is changed.
+
+## Issue-time availability: what was checked (20 December 2026)
+
+Probe, 3 requests, one Lake District cell, 1 June 2024 (no lake row):
+
+- The Historical Forecast daily sum for `ecmwf_ifs` (23.51 MJ/m²) equals Open-Meteo's Previous Runs **lead-0** series
+  for `ecmwf_ifs` summed over the same local day (23.508). **Established:** the series used here is the lead-0 stitch,
+  each hour taken from the newest run that covered it.
+- Previous Runs holds **no** earlier-issued values for `ecmwf_ifs` (its `previous_day1` and `previous_day2` came back
+  empty, 24 of 24 hours). So whether each 2017-2025 value was really available at the time **cannot be verified from
+  this archive**. *Inferred, not verified:* under the lead-0 rule, the last hours of day d-1 come from the 18 UTC run of
+  d-1, which ECMWF publishes some hours later, so d-1's sum would be complete in the early hours of day d. Whether the
+  9 km values for 2017-2023 were archived as they ran or filled in later is not stated on the pages read.
+- The 0.25° ECMWF open-data model (`ecmwf_ifs025`) **does** keep earlier-issued values in Previous Runs from 2024:
+  `previous_day1` and `previous_day2` were present for all 24 hours. A `previous_day1` value for an hour of d-1 comes
+  from a run started a day before the lead-0 run, so it existed before day d began.
+
+So the timing claim in "Feature" above stays **inferred**. A1 measures what the stricter, verifiable series does.
+
+## Amendment A1: strict-lead check (written before any value is fetched)
+
+**Label.** Post-hoc and exploratory, on seen rows (2024-25). It decides nothing and changes no verdict above. It
+measures how much of the gain survives with values that verifiably existed before the reading day.
+
+- Rows: the SAT-SUN test rows in **2024 and 2025** (each row's own held-out fold), with radiation present in both
+  series (matched rows; drops counted).
+- Strict feature: `ecmwf_ifs025` hourly `shortwave_radiation_previous_day1` from Previous Runs, summed over each local
+  day (`timezone=Europe/London`; a day with any hour missing is missing), then the same clearness and k3, k7, k14.
+- Model: the five folds' stage-2 fits exactly as in the scoring run (fitted on the 9 km lead-0 features, 2017-21).
+  Only the test rows' features are swapped. No refit.
+- Reported: R - C0 with the original features and with the strict features on the same matched rows (2,000 draws over
+  waters, seed 20261226); the correlation and mean difference of each clearness window between the two series.
+- Caps: 40 requests, weight 800, 40 MB; 6 s between requests. Raw values stay in scratch.
+
+## The 2027 test (stated now, before any 2027 row exists)
+
+This fixes the design ahead of the 2027 season. A short run log will be added when the rows are fetched; no part of
+the design below may change after any 2027 lake reading is read.
+
+- **Rows.** EA Water Quality Archive, determinand 0076, fresh water, May to September 2027, fetched once after
+  31 October 2027 with `lt_fetch.py`'s 2026 query changed only in its year, and cleaned by the lake test's own rules
+  (`wt_protocol.clean_rows`, its point types and water bodies) as `lt_score.py` did for 2026. Every lake water counts;
+  the waters with no 2000-2026 row are also reported alone.
+- **Gate.** At least 30 waters and 300 rows after every rule; otherwise "too few to judge" and nothing passes.
+- **Air (the bridge).** ERA5-Land daily mean `temperature_2m_mean` (`models=era5_land`, `timezone=Europe/London`)
+  through Open-Meteo's archive API, 1 April to 30 September 2027, for each row's 0.1° cell. Each daily value passes
+  through `lt_protocol.bridge` (HadUK = 0.5012729716522162 + 0.9791684691913549 × Open-Meteo, from the first test's
+  2018 air) **before** any window, then `lt_protocol`'s windows (a1, a7, a14, a30, a_apr, e-windows), exactly the
+  `_om` route `lt_score.py` used for 2026. A row missing any air day its windows need is dropped and counted. The air is
+  the same in every arm, so its own delay does not favour one.
+- **Baseline.** The frozen file's recipe: `sky.fit_arm` on all lake-test rows 2000-2012 (HadUK air, no extra inputs,
+  random_state 0), checked against the frozen air window (e5) and line (4.14592, 0.9035); a mismatch stops the test.
+- **Arms.** C0 = baseline + 0.583154. R = baseline + the frozen R (-1.780227 + 2.799642 k3 + 3.276162 k7 -
+  1.109511 k14). No refit of anything.
+- **Sunshine, primary: the strict series.** `ecmwf_ifs025` `shortwave_radiation_previous_day1` from Previous Runs,
+  summed per local day, then clearness and k3, k7, k14 over d-n to d-1. Chosen because only this series is verifiably
+  issued before the reading day. **Sensitivity:** the frozen definition (`ecmwf_ifs` from the Historical Forecast
+  API). Both fetched after the season, which needs no scheduled job.
+- **Score.** RMSE(R) - RMSE(C0) on the gated rows, 2,000 bootstrap draws over waters, seed 20271101.
+- **Rule.** "Supported prospectively" only if the whole 95% interval is below zero. Even then nothing reaches the site
+  without a separate wording decision by Ethan; a gain under 0.05 °C is reported as too small to change any range.
+  Otherwise sunshine is archived as an input to the lake temperature estimate.
+- **Not reused.** No 2026 or earlier row is scored in this test. It is separate from `docs/LAKE-SAT-FRESH-2027.md`.
