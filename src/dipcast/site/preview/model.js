@@ -545,6 +545,12 @@ function statusSaid(c, nowMs) {
   if (c.status === -2 && c.data_state === 'offline') return 'not in the company’s live feed';
   return ({ 1: 'discharging now', 0: 'not discharging', '-1': 'monitor offline', '-2': 'no live feed', '-3': 'company feed down' })[c.status] ?? 'status not given';
 }
+// An overflow's status in one line for the map's popup: Upstream's words, with its last spill as Upstream says it
+// ("Last spill ended 18 Dec") when it is not discharging. Without it, an overflow that spilled yesterday on water with no
+// river page and no place below read only "Not discharging." (docs/RIVER-MOUTH-AUDIT-2026-12.md, 20 Dec 2026).
+function statusLine(c, nowMs) {
+  return `${capFirst(statusSaid(c, nowMs))}${c.status !== 1 && c.latest_event_end ? `. Last spill ended ${shortDate(c.latest_event_end)}` : ''}.`;
+}
 // How it is drawn: 'spilling', 'quiet' (a current "not discharging") or 'unknown' (everything else: never drawn as dry).
 function markOf(c, nowMs) {
   if (c.status === 1 || runningAtLastAnswer(c)) return 'spilling';
@@ -1097,7 +1103,7 @@ function briefSince(prev, cur, nowMs) {
 }
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
-  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, markOf, riverLine, placeRow, elsewhere,
+  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
