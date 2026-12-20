@@ -9444,3 +9444,23 @@ Knostrop Cut, Semington Brook and Wince Brook. Draft #1068 reported three such p
   too, so the beach points were added; the 2 km is the network's existing distance, not tuned here.
 - **Limit:** a coastal stream with no tidal link and no designated beach within 2 km would say the map data stops.
   None of the 498 pages does today. Screenshot: `docs/river-outlet-2026-12/medlock-end-375.jpg`.
+
+## The tip link, found again (20 December 2026)
+
+Ethan could not find the tip link. Cause: `build_site.add_support_links` writes "Support SwimSignal" into every static
+foot, but the app draws its own foot (app.js `FOOT_LINKS`) over the prerendered one, so once the script ran no
+swimmer page (Home, Plan, Map, Saved, any place) linked the tip page. The support page and Ko-fi page themselves
+worked (Ko-fi checked in a browser 20 December: loads, "Support SwimSignal", one-off amounts; no payment made).
+
+- **The app's foot links Support SwimSignal after Feedback** while tips are on (**already decided**: "Tips", where
+  every page's foot links the support page; the 8 December cut left the eight links and this one added by the build).
+  The data says tips are on (`spots.json` `support`), so tips off still means no link anywhere.
+- **Home ends with a short "Support SwimSignal" section** after the tally line, before the foot (**new**): one
+  sentence and one card row, "Leave a tip", to the support page, never to Ko-fi directly, so the page that says what
+  Ko-fi passes on is always read first. Shown only on Home's first look, never under a search. Its words keep to the
+  support page's: free, no adverts or accounts, free whether or not you tip, tips towards running costs as more
+  people use it. Nothing about research or new features, which no decision ties tips to.
+- **Dead sources link an archived copy** (**new**): Defra's consultation site is gone (410) and SEPA's
+  environmental-data page returns "Page Not Found". Each source now links the Wayback Machine's copy of the very page
+  ("Defra (archived copy)"), so a fact stays checkable against what it was read from. `scripts/check_links.py` finds
+  the next one.
