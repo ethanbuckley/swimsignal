@@ -127,6 +127,25 @@ expected near 5% if nothing changed, more if things did.
 
 Every outcome gets the prototype and the record; none changes a public page.
 
+## Amendment A1, after the development run and before the held-out read (20 December 2026)
+
+The development run (2023 and 2024 only) chose r = 20 km, m = 30. The single-k intervals held **91%** of overflows'
+counts in their 80% range in both development years, and the place ranges held 95%: too wide. The cause, checked on
+the development years: one k is pulled down by a few overflows whose counts jumped, so large expectations get ranges
+far too wide (97.6% held where E is over 40).
+
+A1 adds a second interval, not a second model: one k per band of the expectation (E under 2, 2 to 10, 10 to 40, 40
+and over), fitted by maximum likelihood on the same development years. On them it held 84% and 85% overall, 72% or more
+in every company, and 75% and 70% of places.
+
+The original condition 3 and 4 stay as stated and are reported as stated. A1 is scored on 2025 against the **same
+bands**, as conditions 3a and 4a. If 3 and 4 fail and 3a and 4a pass, a place's range in the prototype uses A1 and says
+that the banding was chosen after the development run. Conditions 1 and 2 and every setting are unchanged.
+
+The point estimates on the development years, for the record before the read: C against R1, −0.9% in 2023 (95%
+interval −2.8% to +0.7%) and −5.8% in 2024 (−7.8% to −3.9%); C against R0 −17.5% and −18.0%; R1 against R0 −16.7% and
+−13.0%. So condition 1 is uncertain going in; conditions 2 should pass if 2025 behaves like the development years.
+
 ## How to run
 
 ```

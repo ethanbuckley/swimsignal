@@ -86,6 +86,24 @@ def place_check(p: pd.DataFrame, places: list[dict], settings: dict, k: float, m
     return rows
 
 
+def a1(p: pd.DataFrame, e: np.ndarray, kb: list[float], places: list[dict], settings: dict) -> dict:
+    """Amendment A1: the C model's 80% coverage with one k per band of the expectation, overall, by company and by place."""
+    lo, hi = core.interval_bands(e, kb)
+    o = p["o"].to_numpy()
+    inside = (o >= lo) & (o <= hi)
+    comp = {c: {"n": int(len(ix)), "cover80": float(inside[ix].mean())} for c, ix in p.groupby("company").indices.items()}
+    pr = []
+    for pl in places:
+        ix, mask = core.place_rows(p, pl["upstream"])
+        if len(ix) < core.MIN_PLACE:
+            continue
+        ep = core.expect(p, "C", settings["r_km"], settings["m"], rows=ix, exclude=mask)
+        plo, phi = core.place_sum_bands(ep, kb)
+        pr.append(plo <= o[ix].sum() <= phi)
+    return {"cover80": float(inside.mean()), "by_company": comp, "places_n": len(pr),
+            "places_inside80": float(np.mean(pr)) if pr else None}
+
+
 def develop(args) -> None:
     raw, c, info = load()
     panels = {t: core.panel(c, t) for t in core.DEV_TARGETS}
@@ -110,6 +128,9 @@ def develop(args) -> None:
         ks[name] = core.fit_k(o, e)
     res["chosen"] = settings
     res["k"] = ks
+    oc = np.concatenate([p["o"].to_numpy() for p in panels.values()])
+    ec = np.concatenate([core.expect(p, "C", settings["r_km"], settings["m"]) for p in panels.values()])
+    res["k_bands_C"] = core.fit_k_bands(oc, ec)   # amendment A1
     res["by_year"] = {}
     places = ledger_places()
     for t, p in panels.items():
@@ -121,7 +142,8 @@ def develop(args) -> None:
             "C_vs_R0": core.boot_rel_diff(sc["C"]["d"], sc["R0"]["d"], cl),
             "R1_vs_R0": core.boot_rel_diff(sc["R1"]["d"], sc["R0"]["d"], cl),
             "places": (lambda pr: {"n": len(pr), "inside80": float(np.mean([x["inside"] for x in pr])) if pr else None})(
-                place_check(p, places, settings, ks["C"]))}
+                place_check(p, places, settings, ks["C"])),
+            "A1": a1(p, sc["C"]["e"], res["k_bands_C"], places, settings)}
     del pooled
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -139,7 +161,7 @@ def freeze(args) -> None:
     dev = json.loads(Path(args.dev).read_text())
     frozen = {"schema": "swimsignal.spill-change-frozen", "version": "1.0", "project": "SPILL-CHANGE",
               "statement": "docs/SPILL-CHANGE-2026-12.md", "frozen_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-              "settings": dev["chosen"], "k": dev["k"], "pseudo_count": core.PSEUDO, "usable_pct": core.USABLE_PCT,
+              "settings": dev["chosen"], "k": dev["k"], "k_bands_C": dev["k_bands_C"], "k_band_edges": list(core.K_BINS), "pseudo_count": core.PSEUDO, "usable_pct": core.USABLE_PCT,
               "core_sha256": core.file_sha256(CORE),
               "inputs": {"annual_returns.parquet": core.file_sha256(RETURNS), "overflow_ledger.v1.json": core.file_sha256(LEDGER)},
               "development": {"targets": dev["targets"], "grid": dev["grid"]}}
@@ -194,14 +216,18 @@ def heldout(args) -> None:
            "R1_vs_R0": core.boot_rel_diff(sc["R1"]["d"], sc["R0"]["d"], cl),
            "by_company": by_company(p, sc, ks),
            "places": {"n": len(pr), "inside80": float(np.mean([x["inside"] for x in pr])), "rows": pr},
-           "hours_mae_log1p": hours}
+           "hours_mae_log1p": hours,
+           "A1": a1(p, sc["C"]["e"], fz["k_bands_C"], ledger_places(), settings)}
     b = res
     res["conditions"] = {
         "1_C_beats_R1": bool(b["C_vs_R1"]["estimate"] <= -0.05 and b["C_vs_R1"]["high"] < 0),
         "2_C_beats_R0": bool(b["C_vs_R0"]["high"] < 0),
         "3_intervals": bool(0.75 <= b["models"]["C"]["cover80"] <= 0.85
                             and all(v["C_cover80"] >= 0.70 for v in b["by_company"].values() if v["n"] >= 100)),
-        "4_places": bool(0.65 <= b["places"]["inside80"] <= 0.90)}
+        "4_places": bool(0.65 <= b["places"]["inside80"] <= 0.90),
+        "3a_intervals_A1": bool(0.75 <= b["A1"]["cover80"] <= 0.85
+                                and all(v["cover80"] >= 0.70 for v in b["A1"]["by_company"].values() if v["n"] >= 100)),
+        "4a_places_A1": bool(b["A1"]["places_inside80"] is not None and 0.65 <= b["A1"]["places_inside80"] <= 0.90)}
     HELDOUT_OUT.write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps({k: v for k, v in res.items() if k != "places"}, indent=1))
     print("places", res["places"]["n"], res["places"]["inside80"])
@@ -244,7 +270,12 @@ def places_file(args) -> None:
     held = json.loads(HELDOUT_OUT.read_text())
     cond = held["conditions"]
     model = "C" if cond["1_C_beats_R1"] and cond["2_C_beats_R0"] else "R1"
-    ranged = cond["3_intervals"] and cond["4_places"]
+    if cond["3_intervals"] and cond["4_places"]:
+        ranged = "single k"
+    elif cond["3a_intervals_A1"] and cond["4a_places_A1"] and model == "C":
+        ranged = "A1 banded k"
+    else:
+        ranged = None
     s, ks = fz["settings"], fz["k"]
     raw, c, info = load()
     amb = core.ambiguous_pairs(raw)
@@ -264,7 +295,8 @@ def places_file(args) -> None:
             rows = []
             if len(ix):
                 e = core.expect(p, model, s["r_km"], s["m"], rows=ix, exclude=mask)
-                lo, hi = core.interval(e, ks[model])
+                lo, hi = (core.interval_bands(e, fz["k_bands_C"]) if ranged == "A1 banded k"
+                          else core.interval(e, ks[model]))
                 for j, i in enumerate(ix):
                     sid = p.index[i]
                     rows.append({"site_id": sid, "name": names.loc[sid, "site_name"] if sid in names.index else None,
@@ -285,7 +317,8 @@ def places_file(args) -> None:
                 E = float(e.sum())
                 y.update({"observed": O, "base_mean": sum(r["base_mean"] for r in rows), "expected": round(E, 1)})
                 if ranged:
-                    plo, phi = core.place_sum(e, ks[model])
+                    plo, phi = (core.place_sum_bands(e, fz["k_bands_C"]) if ranged == "A1 banded k"
+                                else core.place_sum(e, ks[model]))
                     y.update({"low80": plo, "high80": phi, "word": word(O, plo, phi)})
             entry["years"][str(t)] = y
         out_places.append(entry)
@@ -293,7 +326,7 @@ def places_file(args) -> None:
            "stage": "internal prototype: development and one held-out year, not on any public page",
            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "statement": "docs/SPILL-CHANGE-2026-12.md", "frozen_sha256": core.file_sha256(FROZEN),
-           "model": model, "settings": s, "k": ks[model], "ranges_shown": ranged, "conditions": cond,
+           "model": model, "settings": s, "k": ks[model], "k_bands_C": fz["k_bands_C"], "ranges_shown": ranged, "conditions": cond,
            "claim": ("Counted spills (the EA's 12/24-hour count) that companies reported for the monitored overflows "
                      "upstream of a place, beside the count expected from their own previous two years and how nearby "
                      "overflows that do not drain to this place changed in the same year. A hindcast of a past year, "

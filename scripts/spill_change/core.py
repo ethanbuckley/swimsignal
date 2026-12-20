@@ -30,6 +30,7 @@ N_BOOT = 2000
 N_DRAWS = 20000
 MIN_PLACE = 3
 MODELS = ("R0", "R1", "C")
+K_BINS = (0.0, 2.0, 10.0, 40.0)   # amendment A1: one k per band of the expectation, lower edges
 
 
 def file_sha256(path: Path) -> str:
@@ -190,3 +191,33 @@ def place_rows(p: pd.DataFrame, upstream_ids: list[str]) -> tuple[np.ndarray, np
     """Positions in p of a place's scored upstream overflows, and the exclusion mask (all of them)."""
     mask = p.index.isin(upstream_ids)
     return np.flatnonzero(mask), mask
+
+
+# ---- amendment A1 (stated before the held-out read): one k per band of the expectation ----
+
+def k_band(e: np.ndarray) -> np.ndarray:
+    return np.digitize(np.asarray(e, float), K_BINS[1:])
+
+
+def fit_k_bands(o: np.ndarray, e: np.ndarray) -> list[float]:
+    band = k_band(e)
+    return [fit_k(np.asarray(o)[band == b], np.asarray(e)[band == b]) for b in range(len(K_BINS))]
+
+
+def k_for(e: np.ndarray, ks: list[float]) -> np.ndarray:
+    return np.asarray(ks, float)[k_band(e)]
+
+
+def interval_bands(e: np.ndarray, ks: list[float], lo: float = 0.1, hi: float = 0.9):
+    e = np.asarray(e, float)
+    k = k_for(e, ks)
+    p = k / (k + e)
+    return stats.nbinom.ppf(lo, k, p), stats.nbinom.ppf(hi, k, p)
+
+
+def place_sum_bands(e: np.ndarray, ks: list[float], n: int = N_DRAWS, seed: int = SEED) -> tuple[float, float]:
+    rng = np.random.default_rng(seed)
+    e = np.asarray(e, float)
+    k = k_for(e, ks)
+    draws = rng.negative_binomial(k, k / (k + e), size=(n, len(e))).sum(axis=1)
+    return float(np.percentile(draws, 10)), float(np.percentile(draws, 90))

@@ -164,3 +164,17 @@ def test_ledger_places_lists_upstream_overflows():
     places = sc.ledger_places()   # reads the committed ledger
     ilkley = next(p for p in places if p["id"] == "bw-uke4100-08901")
     assert len(ilkley["upstream"]) == 16
+
+
+def test_a1_bands_fit_their_own_k_and_cover():
+    rng = np.random.default_rng(3)
+    e = rng.uniform(0.2, 80, 30000)
+    k_true = np.where(e < 10, 1.0, 6.0)
+    o = rng.negative_binomial(k_true, k_true / (k_true + e))
+    kb = core.fit_k_bands(o, e)
+    assert len(kb) == len(core.K_BINS) and kb[0] < kb[-1]
+    lo, hi = core.interval_bands(e, kb)
+    big = e >= 40
+    assert 0.78 < ((o[big] >= lo[big]) & (o[big] <= hi[big])).mean() < 0.88
+    plo, phi = core.place_sum_bands(np.array([5.0, 50.0]), kb, n=4000)
+    assert plo < 55 < phi
