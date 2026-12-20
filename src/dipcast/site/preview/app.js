@@ -158,8 +158,11 @@ const PREVIEW = HOME !== '';
 const NEXT = (() => { const c = document.documentElement.classList; return c ? c.contains('nx') : true; })();
 // The place page's next look (docs/redesign-next-2026-12/PLACE-PAGES-PROPOSAL.md), for review only: ?place=next turns it
 // on in this browser and ?place=current turns it off (index.html's head script, class "pn"). Off by default and in the
-// build's prerendered copies, so nobody sees it unless they ask for it (20 December 2026).
-const PN = (() => { const c = document.documentElement.classList; return c ? NEXT && c.contains('pn') : false; })();
+// build's prerendered copies, so nobody sees it unless they ask for it (20 December 2026). PN_DEFAULT makes it the
+// default, together with index.html's head script (which then adds "pn" unless ?place=current was asked for). While it
+// is false the page says it is a preview, at its top, with a way back.
+const PN_DEFAULT = false;
+const PN = (() => { const c = document.documentElement.classList; return c ? NEXT && c.contains('pn') : NEXT && PN_DEFAULT; })();
 // The app these pages were made to replace, while they are a preview beside it at the root. Once these pages are the
 // site it is no longer published (8 December 2026): classic/ addresses go to these pages, and nothing here links it.
 const classic = (path = '') => ((PREVIEW ? '' : 'classic/') + path) || './';
@@ -2457,7 +2460,9 @@ function pnPlaceHtml(s) {
     + `<button type="button" class="btn" data-do="share">Link</button>${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}</p>`
     + '<p class="meta chat-said" id="chat-said" role="status"></p>');
   const group = (title, parts) => { const body = parts.filter(Boolean).join(''); return body ? `<section class="pn-group"><h2 class="pn-gh">${esc(title)}</h2>${body}</section>` : ''; };
+  const flag = PN_DEFAULT ? '' : `<p class="pn-flag" role="note"><b>Preview.</b> A new layout for this page, not the default yet. <a href="${esc(location.pathname)}?place=current">Back to the current page</a></p>`;
   return `${bar(true)}<main id="main" class="place pn-place${hero ? ' has-photo' : ''}">
+    ${flag}
     <div class="pn-left">
       ${hero ? `<figure class="hero"><img src="guides/photos/${encodeURIComponent(hero.file)}" width="${hero.w}" height="${hero.h}" alt="${esc(String(hero.caption || s.name).replace(/[.\s]+$/, ''))}." decoding="async" fetchpriority="high">${tools}<figcaption>${credit(hero)}</figcaption></figure>` : tools}
       ${officialHtml(o)}

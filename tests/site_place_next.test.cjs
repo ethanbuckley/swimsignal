@@ -6,7 +6,8 @@ const APP = fs.readFileSync(path.join(DIR, 'app.js'), 'utf8'), INDEX = fs.readFi
 const fn = name => APP.match(new RegExp(`function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n\\}`))[0];
 
 test('off by default: only ?place=next turns it on, ?place=current turns it off, and the prerender never draws it', () => {
-  assert.match(APP, /const PN = \(\(\) => \{ const c = document\.documentElement\.classList; return c \? NEXT && c\.contains\('pn'\) : false; \}\)\(\);/);
+  assert.match(APP, /const PN_DEFAULT = false;/);
+  assert.match(APP, /const PN = \(\(\) => \{ const c = document\.documentElement\.classList; return c \? NEXT && c\.contains\('pn'\) : NEXT && PN_DEFAULT; \}\)\(\);/);
   assert.match(INDEX, /if \(p === 'next'\) localStorage\.setItem\('dipcast\.place', 'next'\); else if \(p === 'current'\) localStorage\.removeItem\('dipcast\.place'\);/);
   assert.match(INDEX, /if \(localStorage\.getItem\('dipcast\.place'\) === 'next'\) d\.classList\.add\('pn'\);/);
   assert.doesNotMatch(INDEX, /<html[^>]*class="[^"]*\bpn\b/);
@@ -52,4 +53,11 @@ test('alerts sit under the answer, not in the action row, and the four groups ha
   assert.doesNotMatch(row, /clear-line|data-do="alerts"/, 'the action row is the same at every level');
   assert.match(page, /<h2 class="pn-gh">/); assert.doesNotMatch(page, /pn-gh sr/);
   for (const g of ['Why this level', 'History', 'Around here', 'Swimmers']) assert.match(page, new RegExp(`group\\('${g}'`), g);
+});
+
+test('while it is off by default, the page says it is a preview and links back to the current page', () => {
+  const page = fn('pnPlaceHtml');
+  assert.match(page, /PN_DEFAULT \? '' : `<p class="pn-flag" role="note"><b>Preview\.<\/b>/);
+  assert.match(page, /\?place=current">Back to the current page<\/a>/);
+  assert.ok(page.indexOf('${flag}') < page.indexOf('officialHtml(o)'), 'the label is above everything, official advice next');
 });
