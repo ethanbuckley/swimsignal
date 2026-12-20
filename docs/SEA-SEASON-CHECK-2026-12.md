@@ -37,8 +37,9 @@ once. Nothing is stored except the result file.
    percentiles, the number of days and the years. The same rules as the lake level baseline
    (`scripts/make_lake_level_usual.py`). 2025 and before, so no 2026 day is in its own baseline.
 3. **Same figure.** The daily forecast-model dataset must match the page's figure, the UK-day mean of the hourly one.
-   This uses one hourly time chunk (3,720 hours from 2 August 2024) at the waters in 3 spatial chunks, chosen as the
-   first 3 in sorted order of chunk index. Pass if the median absolute difference is at most 0.05 °C and the 95th
+   This uses one hourly time chunk (3,720 hours, the first chunk of valid hours, which starts at 01:00 UTC on 4 August
+   2024; corrected before the run from "from 2 August") at the waters in 3 spatial chunks, chosen as the first 3 in
+   sorted order of chunk index. Only whole UK days count. Pass if the median absolute difference is at most 0.05 °C and the 95th
    percentile at most 0.2 °C. Fail: stop, and ship nothing.
 4. **Agreement, per water.** For each day from 2 August 2024 to 30 September 2026 that both have, d = forecast-model
    daily value at its square minus reanalysis daily value at the water's reanalysis square. A water passes if it has at
