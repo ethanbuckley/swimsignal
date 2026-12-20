@@ -1,6 +1,6 @@
 {
  "step": "restore-case-notes",
- "run_at": "2026-12-20T14:32:02+00:00",
+ "run_at": "2026-12-20T14:35:05+00:00",
  "statement": "docs/RESTORE-CASE-NOTES-2026-12.md",
  "stage": "internal research, development grade",
  "comparator": "same company's overflows with no improvement recorded in 2024 or 2025 (NONE): carries all changes they shared, not weather alone",
@@ -186,7 +186,7 @@
     {
      "site_id": "TWL00034",
      "flags": [
-      "2022 hours look low for the counted spills (observed after the run, not a rule)"
+      "reported-data anomaly in the EA annual return for 2022: 13 spills in 2.1 hours (under half an hour each). Several explanations fit, including many short real events or a recording or reporting issue; none is verified. Observed after the run, not a rule"
      ],
      "name": "Benson STW",
      "company": "Thames Water",
@@ -343,7 +343,7 @@
     {
      "site_id": "TWL00034",
      "flags": [
-      "2022 hours look low for the counted spills (observed after the run, not a rule)"
+      "reported-data anomaly in the EA annual return for 2022: 13 spills in 2.1 hours (under half an hour each). Several explanations fit, including many short real events or a recording or reporting issue; none is verified. Observed after the run, not a rule"
      ],
      "name": "Benson STW",
      "company": "Thames Water",
@@ -788,7 +788,7 @@
     {
      "site_id": "SVT01619",
      "flags": [
-      "2022 hours look low for the counted spills (observed after the run, not a rule)"
+      "reported-data anomaly in the EA annual return for 2022: 28 spills in 12.9 hours (under half an hour each). Several explanations fit, including many short real events or a recording or reporting issue; none is verified. Observed after the run, not a rule"
      ],
      "name": "SHREWSBURY - MILLERS GREEN (CSO)",
      "company": "Severn Trent Water",
@@ -1894,7 +1894,9 @@
    "cap": [
     {
      "site_id": "SBB00985",
-     "flags": [],
+     "flags": [
+      "reported-data anomaly in the EA annual returns: 0 spills in 2022 with the monitor reported 100% working, then 253 in 2023. Several explanations fit, including a real operational change at the overflow, a new or reassigned monitor, or a change in how events were counted or reported; none is verified. Observed after the run, not a rule"
+     ],
      "name": "PRINCETOWN STW_SO_PRINCETOWN",
      "company": "South West Water",
      "group": "CAP",
@@ -1949,7 +1951,7 @@
     {
      "site_id": "SBB00986",
      "flags": [
-      "no spills in 2022 or 2023 with a working monitor, then 50 or more in a later year: the base may not describe the same thing (observed after the run, not a rule)"
+      "reported-data anomaly in the EA annual returns: 0 spills in 2023 with the monitor reported 100% working, then 102 in 2024. Several explanations fit, including a real operational change at the overflow, a new or reassigned monitor, or a change in how events were counted or reported; none is verified. Observed after the run, not a rule"
      ],
      "name": "PRINCETOWN STW_SSO_PRINCETOWN",
      "company": "South West Water",
@@ -2092,7 +2094,9 @@
    "cap": [
     {
      "site_id": "SBB00985",
-     "flags": [],
+     "flags": [
+      "reported-data anomaly in the EA annual returns: 0 spills in 2022 with the monitor reported 100% working, then 253 in 2023. Several explanations fit, including a real operational change at the overflow, a new or reassigned monitor, or a change in how events were counted or reported; none is verified. Observed after the run, not a rule"
+     ],
      "name": "PRINCETOWN STW_SO_PRINCETOWN",
      "company": "South West Water",
      "group": "CAP",
@@ -2147,7 +2151,7 @@
     {
      "site_id": "SBB00986",
      "flags": [
-      "no spills in 2022 or 2023 with a working monitor, then 50 or more in a later year: the base may not describe the same thing (observed after the run, not a rule)"
+      "reported-data anomaly in the EA annual returns: 0 spills in 2023 with the monitor reported 100% working, then 102 in 2024. Several explanations fit, including a real operational change at the overflow, a new or reassigned monitor, or a change in how events were counted or reported; none is verified. Observed after the run, not a rule"
      ],
      "name": "PRINCETOWN STW_SSO_PRINCETOWN",
      "company": "South West Water",
@@ -2388,7 +2392,7 @@
     {
      "site_id": "TWL00034",
      "flags": [
-      "2022 hours look low for the counted spills (observed after the run, not a rule)"
+      "reported-data anomaly in the EA annual return for 2022: 13 spills in 2.1 hours (under half an hour each). Several explanations fit, including many short real events or a recording or reporting issue; none is verified. Observed after the run, not a rule"
      ],
      "name": "Benson STW",
      "company": "Thames Water",
@@ -2603,7 +2607,7 @@
     {
      "site_id": "TWL00034",
      "flags": [
-      "2022 hours look low for the counted spills (observed after the run, not a rule)"
+      "reported-data anomaly in the EA annual return for 2022: 13 spills in 2.1 hours (under half an hour each). Several explanations fit, including many short real events or a recording or reporting issue; none is verified. Observed after the run, not a rule"
      ],
      "name": "Benson STW",
      "company": "Thames Water",
@@ -3102,7 +3106,9 @@
    "cap": [
     {
      "site_id": "SBB00985",
-     "flags": [],
+     "flags": [
+      "reported-data anomaly in the EA annual returns: 0 spills in 2022 with the monitor reported 100% working, then 253 in 2023. Several explanations fit, including a real operational change at the overflow, a new or reassigned monitor, or a change in how events were counted or reported; none is verified. Observed after the run, not a rule"
+     ],
      "name": "PRINCETOWN STW_SO_PRINCETOWN",
      "company": "South West Water",
      "group": "CAP",
@@ -3157,7 +3163,7 @@
     {
      "site_id": "SBB00986",
      "flags": [
-      "no spills in 2022 or 2023 with a working monitor, then 50 or more in a later year: the base may not describe the same thing (observed after the run, not a rule)"
+      "reported-data anomaly in the EA annual returns: 0 spills in 2023 with the monitor reported 100% working, then 102 in 2024. Several explanations fit, including a real operational change at the overflow, a new or reassigned monitor, or a change in how events were counted or reported; none is verified. Observed after the run, not a rule"
      ],
      "name": "PRINCETOWN STW_SSO_PRINCETOWN",
      "company": "South West Water",

@@ -73,6 +73,10 @@ python scripts/spill_change/restore.py --out docs/RESTORE-2025-2026-12.json
 
 ## Result
 
+**Wording note, added 20 December 2026 after the result.** The title's "than the year explains" and "allowing for
+the year" below mean: against the same company's unimproved overflows in the same years. That comparator carries every
+change those overflows shared, not weather alone, and a difference from it is not evidence of cause.
+
 Run once, 20 December 2026 at 13:26 UTC, from `89c6c22` (statement and script pushed first). Output as produced:
 `docs/RESTORE-2025-2026-12.json`. Inputs: annual returns `9f8604f9…`, overflow record `bfdf5b33…`.
 
@@ -109,4 +113,4 @@ none of them. Option B's overdue read is Ethan's or a research session's to sche
 **Next.** Per-place case notes for those 13 by 31 January 2027 (RESTORE's record date), with each overflow's own
 before and after beside the year's expectation. Confirmation: the same plan, unchanged, on the 2026 returns with
 2025's completions (about spring 2027). Ethan: whether a public page may say a named company's scheme was followed by
-fewer spills than the year explains.
+fewer spills than comparable unimproved overflows.

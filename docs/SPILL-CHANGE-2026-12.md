@@ -162,6 +162,12 @@ The script reads two committed files and writes only where it is told. It import
 
 ## Result
 
+**Wording note, added 20 December 2026 after the result.** The statement above was written as "allowing for the
+weather". The adjustment chosen (R1) is the same company's other overflows in the same year. That ratio carries
+everything those overflows shared that year: the weather, and also company-wide changes such as improvement work,
+operations or how monitors count. So this record's results describe spills against **shared annual changes at the
+company, not weather alone**, and make no weather or causal attribution. The statement above is left as written.
+
 Read once, 20 December 2026 at 13:17 UTC, from frozen file `ab882702…` (commit `a66db52`, pushed before the read).
 Output as produced: `docs/SPILL-CHANGE-2026-12-heldout.json`. 10,847 overflows scored in 2025, in 81 clusters of
 50 km squares. Cleaning dropped 4,872 rows with no id and 110 ambiguous overflow-years across all years.
@@ -197,7 +203,7 @@ on the 2026 returns (published about spring 2027) under its own statement.
 **Descriptive, not a test (2025, the prototype's R1 figures).** 71 of the 89 places with overflows upstream have a 2025
 figure (3 or more overflows with a working monitor in 2023 to 2025). At 60 of the 71, reported spills fell by 20% or
 more against the 2023 to 2024 average (median −41%). Against the expected count the median change is −3%, and 43 of
-those 60 are within 15% of it. So most of 2025's large falls are what the year's company-wide change explains.
+those 60 are within 15% of it. So most of 2025's large falls are in line with the company-wide change that year.
 
 **Worked example: Wharfe at Cromwheel, Ilkley** (Yorkshire Water; 16 monitored overflows upstream in the ledger).
 | Year | Counted | Reported | Previous 2 years' average | Expected (R1) | Left out |
@@ -206,7 +212,7 @@ those 60 are within 15% of it. So most of 2025's large falls are what the year's
 | 2024 (development) | 12 of 16 | 483 | 599 | 613 | 4: monitor under 90% in 2022 to 2024 |
 | 2025 (held out) | 14 of 16 | 461 | 658 | 455 | Draughton Priors Lane CSO (84% in 2023), Low Mill Lane 179 CSO (68% in 2024) |
 
-2025's 30% fall is about what the company's year explains. Totals for different years cover different overflows and
+2025's 30% fall is about the same as the company-wide change that year. Totals for different years cover different overflows and
 are not compared with each other. Ilkley's 2026 upgrades (UPGRADED-OVERFLOWS, #298) fall after these years; the 2026
 returns are the first that could show them, and Ilkley stays labelled seen for RESTORE.
 

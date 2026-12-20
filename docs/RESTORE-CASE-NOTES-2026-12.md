@@ -81,11 +81,11 @@ The record below the line is written from that file. Reads committed files only;
 
 ## Result
 
-Run 20 December 2026 at 14:32 UTC (`scripts/spill_change/restore_notes.py`, plan pushed first in `8d2b262`). Output:
+Run 20 December 2026 at 14:32 UTC, output regenerated with reworded flags at the time in the file's `run_at` (`scripts/spill_change/restore_notes.py`, plan pushed first in `8d2b262`). Output:
 `docs/RESTORE-CASE-NOTES-2026-12.json`. Inputs, checked unchanged before and after: annual returns `9f8604f9…`,
 overflow record `bfdf5b33…`, overflow ledger `b705b5ee…`. No network request. The first run stopped at the place-count
 guard and printed nothing else (see the correction above). A second fix after the run gave company names in place of
-the ledger's company index numbers and added the two data flags below; no figure changed.
+the ledger's company index numbers and added the reported-data anomaly flags below; no figure changed.
 
 All figures are development grade and internal. Expected figures come from the same company's unimproved overflows,
 so they carry every change those overflows shared, not weather alone.
@@ -103,12 +103,13 @@ Same 8,572 overflows as the first check; none had missing hours.
 
 Reading as stated: **not shown in hours.** The primary interval includes 1. For counts the same plan gave 0.69 (0.57
 to 0.79). So the 46 schemes' fall is clearer in counted spills than in hours. Two readings fit that, and this check
-cannot tell them apart: spills got fewer but not much shorter, or what changed was partly how events were counted.
+cannot tell them apart, and neither is verified: spills got fewer but not much shorter, or part of the change was in
+how events were counted or reported.
 The top three CAP overflows hold 28% of the group's 2025 hours. By company (plain hours ratio, deciding nothing):
 Severn Trent 0.38 (12 overflows), Anglian 0.29 (2), Wessex 0.65 (5), South West 0.86 (23), Northumbrian 1.03 (1),
 Thames 1.17 (3). OP's hours fall (0.82) is close to its count fall (0.83).
 
-**Sensitivity, chosen after seeing the notes.** Dropping Princetown's SSO (flagged below) moves CAP to about 0.66 in
+**Sensitivity, chosen after seeing the notes.** Dropping Princetown's SSO (a reported-data anomaly, below) moves CAP to about 0.66 in
 counts and 0.84 in hours (point estimates only). It does not change either reading.
 
 ### Part 2: the case notes
@@ -164,20 +165,34 @@ at the place), not a measured share of the water.
 - **Wem Aston Road (Ironbridge).** 13 against about 53; 4% of comparable overflows fell as far. It is 81 river km
   upstream with a ledger weight of 0.011.
 - **Benson (four Thames places).** Above expectation in 2025 (18 against about 10 spills; 361 against about 83 hours).
-  Its completion year, 2024, was its highest in four years. 2022's 13 spills in 2 hours look short (flagged).
+  Its completion year, 2024, was its highest in four years. Its 2022 return reports 13 spills in 2.1 hours, a
+  reported-data anomaly (below).
 - **Kings Sutton (Long Bridges).** 6 against about 9 spills, near the middle of comparable overflows; hours above.
-- **Princetown (three Dart places).** Not readable as a before and after. Both overflows report 0 spills in 2022 at
-  a fully working monitor; the SSO also 0 in 2023, then 102 and 75. The base may not describe the same asset or
-  counting (flagged). Taken at face value, the SO is a little below expectation and the SSO far above it.
+- **Princetown (three Dart places).** Not readable as a before and after on these returns. In the EA annual returns
+  both overflows report 0 spills in 2022 with the monitor reported 100% working; the SSO also reports 0 in 2023, then
+  102 in 2024 and 75 in 2025. This is a reported-data anomaly (below), not a confirmed reporting change. Taken at face
+  value, the SO is a little below expectation and the SSO far above it.
 - **Not in the panel**, yearly figures only: Islip STW (TWL00244; Wallingford, Clifton Hampden, Long Bridges) 70, 61,
   34 spills in 2023-25; Bloxham STW (TWL00045; Long Bridges) 94, 71, 28; Mile Oak STW (SVT01737; Shrewsbury) 122, 85,
   40. All three have no 2022 return row under their current id (their 2023 rows carry old ids ThW0131, ThW0026 and
   SVE1458, not linked here), so they have no base in this plan. Newman Lane (Alton) SPS (TWL00310; the Wey) had its
   monitor at 16% in 2022 and 87% in 2023; it reported 0 spills in 2025.
 
-**Data flags (observed after the run, not rules).** Princetown SSO: no spills in 2022-23 at a working monitor, then
-over 100. Princetown SO: 0 in 2022, then 253. Benson: 13 spills in 2.1 hours in 2022. Each is worth a question to the
-company before any outside use. None was removed from Part 1's figures.
+**Reported-data anomalies (observed after the run, not rules).** Source for each: the EA's Event Duration Monitoring
+annual returns (OGL v3), as held in `data/processed/annual_returns.parquet`.
+- Princetown STW SSO (SBB00986): 0 spills and 0 hours in the 2022 and 2023 returns, monitor 100% in both; 102 spills
+  (1,421 hours) in 2024 and 75 (1,135) in 2025.
+- Princetown STW SO (SBB00985): 0 spills and 0 hours in the 2022 return, monitor 100%; 253 spills (5,244 hours) in
+  2023, 149 in 2024, 101 in 2025.
+- Benson STW (TWL00034): 13 spills in 2.1 hours in the 2022 return, monitor 95.2%.
+- Shrewsbury Millers Green CSO (SVT01619, an OP overflow upstream of Ironbridge): 28 spills in 12.9 hours in the
+  2022 return, monitor 100%. Its 2023 to 2025 returns also report short spills (32 in 16.7 hours, 31 in 31.5, 26 in
+  21.1), so short real events fit this one well.
+
+Several explanations fit each one, and these notes cannot choose between them: a real change in how the overflow
+operated (including the works or the scheme itself), a monitor that was new, moved or reassigned between outlets, or a
+change in how events were counted or reported. None is verified. Each is a question for the company or the EA before
+any outside use. None was removed from Part 1's figures; the sensitivity above shows the SSO's weight.
 
 **What the notes do not say.** That the water at any place is cleaner, that any scheme caused a change, or anything
 about bathing safety. A low spill count does not mean safe water. Overflows without a working monitor are not counted.

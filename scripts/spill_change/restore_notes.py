@@ -115,12 +115,19 @@ def overflow_row(sid, d, dh, clean, rec24, link, b_ratio, bh_ratio) -> dict:
                    "hours": _f(c, y, "spill_hours")} for y in YEARS}
     row = d.loc[sid]
     flags = []
-    if row["b"] == 0 and max((yr[str(y)]["spills"] or 0) for y in (2024, 2025)) >= 50:
-        flags.append("no spills in 2022 or 2023 with a working monitor, then 50 or more in a later year: the base "
-                     "may not describe the same thing (observed after the run, not a rule)")
+    for y0, y1 in zip(YEARS, YEARS[1:]):
+        a, b = yr[str(y0)], yr[str(y1)]
+        if a["spills"] == 0 and (a["monitor_pct"] or 0) >= core.USABLE_PCT and (b["spills"] or 0) >= 50:
+            flags.append(f"reported-data anomaly in the EA annual returns: 0 spills in {y0} with the monitor reported "
+                         f"{a['monitor_pct']:.0f}% working, then {b['spills']:.0f} in {y1}. Several explanations fit, "
+                         "including a real operational change at the overflow, a new or reassigned monitor, or a "
+                         "change in how events were counted or reported; none is verified. Observed after the run, "
+                         "not a rule")
     sp, hr = yr["2022"]["spills"], yr["2022"]["hours"]
     if sp and hr is not None and sp >= 10 and hr < sp * 0.5:
-        flags.append("2022 hours look low for the counted spills (observed after the run, not a rule)")
+        flags.append(f"reported-data anomaly in the EA annual return for 2022: {sp:.0f} spills in {hr:.1f} hours "
+                     "(under half an hour each). Several explanations fit, including many short real events or a "
+                     "recording or reporting issue; none is verified. Observed after the run, not a rule")
     out = {"site_id": sid, "flags": flags, "name": str(c["site_name"].dropna().iloc[-1]) if c["site_name"].notna().any() else None,
            "company": row["company"], "group": row["group"], "improvement_2024": rec24.get(sid),
            "ledger_weight": link[0], "river_km": link[1], "years": yr, "band": int(row["band"]),
