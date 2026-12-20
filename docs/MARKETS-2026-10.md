@@ -52,7 +52,7 @@ one small piece of its own (section 5).
     or adverts;
   - paid parts hosted off GitHub Pages, whose terms bar running a business;
   - business terms reviewed by a solicitor;
-  - a check of Ethan's employment contract.
+  - the owner's private pre-sale check (details kept off this repository).
 - **The terms change first.** Since PR #93 the terms let only non-commercial sites embed the card.
   Commercial events and hire centres need a written exception for pilots (open question 3).
 
@@ -224,7 +224,7 @@ use it; organisers use it to choose a venue.
 | By 15 Oct 2026 | T8 profiles for applicants; email to SAS's applicant support | Profiles sent to anyone who asks |
 | Oct–Nov 2026 | T1 plain names, T2 sites view, T3 decision record, T7 for-clubs page. Emails to OEAP, the Institute for Outdoor Learning, the Clean Water Sports Alliance, Paddle UK and British Triathlon. Terms exception for pilots | Pages live; replies logged in the kit |
 | Nov 2026 – Jan 2027 | T4 event week, T5 date alerts, T6 site profile page | Ethan deploys the Worker |
-| Now | Employment contract check (section 6a item 1) | Written confirmation from the employer |
+| Now | Owner's private pre-sale check (section 6a item 1) | Recorded privately by Ethan |
 | Nov 2026 – Jan 2027 | Ten exploratory interviews: six centres, four organisers (section 6a). Councils get free profiles | Ten notes written up by 31 Jan 2027 |
 | After a written commitment | Section 6a items 2–9, then that customer's pilot | Every item done before the first invoice |
 | 15 May – 30 Jun 2027 | Swimmer use measured by region | Six weeks of figures |
@@ -238,7 +238,7 @@ use it; organisers use it to choose a venue.
 **Revised 24 October 2026.** Interviews come first, and they are exploratory: about the centre's or
 organiser's water-quality routine as it is now, not a pitch for the briefing. Nothing in the table below
 that costs money is bought until a customer commits in writing to a named price and scope. Item 1, the
-employment contract, still goes first because it costs nothing and a no ends the plan. Sponsorship is
+owner's private pre-sale check, still goes first because it costs nothing and a no ends the plan. Sponsorship is
 tested from July 2027, once six weeks of the season's swimmer use have been measured by region.
 `docs/ORGANISER-PIVOT-2026-10.md` ("Revised 24 October 2026") has the reasons and the phases. The rest of
 this section is the 20 October plan, kept as the reference for what a pilot would be.
@@ -279,7 +279,7 @@ for clubs and councils [checked 3 Oct 2026]. Name the eventual price at the star
 
 | # | Item | Who | Notes |
 |---|---|---|---|
-| 1 | Check Ethan's employment contract for outside work, IP and conflict clauses | Ethan | First, because a no ends the plan |
+| 1 | Owner's private pre-sale check (details kept off this repository) | Ethan | First, because a no ends the plan |
 | 2 | Choose a trading form: sole trader now, or a Ltd or CIC (open question 6) | Ethan | A sole trader can invoice at once [inferred]; a company limits personal liability. Register with HMRC either way |
 | 3 | Professional indemnity and public liability insurance | Ethan | About £100–£500 a year, indicative (29 Sep notes); tell the insurer what the forecast is and is not |
 | 4 | Pilot agreement and customer terms, read by a solicitor; decision-record wording (open question 4) | Ethan, with a draft from Claude | Uses section 2's caveat and the live figures |
