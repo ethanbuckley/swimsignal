@@ -22,13 +22,13 @@ def _js_pairs(name: str) -> list[list[str]]:
 def test_the_redesign_and_the_prose_pages_carry_one_set_of_links():
     about = _js_pairs("SITE_ABOUT")
     assert about == [["about.html", "About"]]
-    nav = _js_pairs("NAV")
-    assert [r[1] for r in nav] == ["Today", "Map", "Plan", "Saved"]                  # the phone bar's four places
-    header = [r[3] for r in nav[1:]] + [t for _, t in about]                         # the header, from 960 px
-    assert header == [t for _, t in bs.SITE_LINKS] == ["Map", "Plan a swim", "Saved places", "About"]
+    # The site's own pages since 20 December 2026: the next look's four (NX_NAV), then About, on both.
+    nav = _js_pairs("NX_NAV")
+    assert [r[1] for r in nav] == ["Home", "Plan", "Map", "Saved"]
+    assert [t for _, t in bs.SITE_LINKS] == [r[1] for r in nav] + [t for _, t in about] == ["Home", "Plan", "Map", "Saved", "About"]
     assert "Earlier version" not in APP.split("const bar =")[1].split("const tabbar")[0]
     bar = bs.phone_nav()
-    assert re.findall(r"</svg>([A-Za-z]+)</a>", bar) == ["Today", "Map", "Plan", "Saved", "About"]
+    assert re.findall(r"</svg>([A-Za-z]+)</a>", bar) == ["Home", "Plan", "Map", "Saved", "About"]
     assert 'aria-label="Saved places"' in bar and 'aria-label="Saved spots"' not in bar
     # No menu in the bar (8 December 2026): About is a link, on both.
     assert "popover" not in bar and "more-menu" not in APP and "<span>About</span></a></nav>" in APP

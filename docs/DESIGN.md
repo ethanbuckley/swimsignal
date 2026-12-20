@@ -8863,6 +8863,9 @@ Ethan authorised the launch on 20 December with no further design approval. What
 - **Day boxes fill the row** when the forecast has four days left, on Plan and the map.
 - **Rollback**: revert the merge commit on main (`git revert -m 1 <merge>`), push, and the next build publishes the
   earlier look. For one browser, `?ui=current`.
+- **The other pages' header and phone bar follow** (**new**, found after the launch on 20 December): About, Research,
+  the Lab, river and water pages still had Today, Map, Plan, Saved, About. They now have Home, Plan, Map, Saved, then
+  About, with the house icon (`SITE_LINKS`, `phone_nav`). The addresses are unchanged.
 
 ## River level over the last week on a place's page (19 December 2026)
 
