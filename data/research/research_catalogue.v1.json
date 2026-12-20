@@ -6048,12 +6048,11 @@
     "samples",
     "transport"
    ],
-   "verdict": "An E. coli result from a connected upstream river point, sampled 3 to 14 days earlier, added no measurable information beyond the point's own history, last result, rain and season: −0.00005 (95%: −0.00025 to +0.00016) in mean squared error against 0.281, on 8,065 rows at 92 river systems. Same-day results, which a forecast cannot have in time, gave 11%.",
-   "scope": "EA Water Quality Archive summer river samples 2012 to 2026 (seen rows, development evidence) and EA gauge rain, England. Upstream samples were a median 7 days older than the target; the archive has too few 1 or 2 day old pairs to say anything about them. Not a transport test and not V4's arm 7.",
-   "stage": "archived",
-   "stage_note": "Statement pushed before any result was joined; run once. Nothing live changed.",
-   "reopen_when": "An upstream sampling source that reports within 1 or 2 days, or enough 1 to 2 day old upstream pairs to test them.",
-   "next": "None from archive samples. A faster upstream source is Ethan's data question; V4's residual lag test can still run under its own statement.",
+   "verdict": "On seen rows, an E. coli result from a connected upstream river point, sampled 3 to 14 days earlier (typically about 7), added no measurable information beyond the point's own history, last result, rain and season: −0.00005 (95%: −0.00025 to +0.00016) in mean squared error against 0.281, on 8,065 rows at 92 river systems. Same-day results gained 11% in hindsight only.",
+   "scope": "EA Water Quality Archive summer river samples 2012 to 2026 and EA gauge rain, England; development evidence. Not generalised to 1 or 2 day old samples (only 203 rows had one) and no operational same-day benefit claimed: publication latency is not measured. Not a transport test and does not decide V4's arm 7.",
+   "stage": "development",
+   "stage_note": "Kept as development evidence (Ethan, 20 Dec 2026). Statement pushed before any result was joined; run once. Nothing live changed.",
+   "next": "None on archive data. A bounded design for timely partner samples is in the record, used only if a partner offers; contact and any spend are Ethan's call.",
    "records": [
     {
      "doc": "docs/RIVER-NEIGHBOUR-2026-12.md",

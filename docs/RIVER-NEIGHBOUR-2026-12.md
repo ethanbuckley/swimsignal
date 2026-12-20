@@ -269,3 +269,62 @@ the result, limits this route: few upstream samples are 1 or 2 days old. V4's re
 under its own statement. A same-day or next-day upstream result would need a sampling source that reports
 faster than the archive, such as a partner's own programme; that is a data question for Ethan, not a model
 question. Nothing live changes.
+
+## Decision on #1066 (20 December 2026, Ethan)
+
+Kept as **development evidence**, scoped as follows.
+
+- **What it supports:** on these seen rows, an upstream sample taken 3 to 14 days earlier, typically about 7 days
+  earlier, did not help.
+- **Not to be generalised to 1 or 2 day old samples.** The lag 1 row in the table above means "at least 1 day
+  old". The rows it uses are still mostly a week old: only 203 had an upstream sample from the day before.
+- **No claim of an operational same-day benefit.** The 11% at lag 0 is hindsight. Whether any upstream result
+  could reach a forecast in time is unknown until publication latency is measured. That cuts both ways: this
+  record does not say same-day results arrive too late either.
+- The outcome rule stated above ("lower arm 7's priority") applies only to upstream features built from
+  week-old archive samples. It does not decide V4's arm 7.
+
+## Bounded future design: if a partner offers timely samples
+
+Written for the record only. Nobody is contacted and nothing is bought or built from this section. It applies
+only if a partner offers river samples through Ethan, unprompted. Each phase needs Ethan's go-ahead.
+
+**Question.** Does an upstream result *published* no more than 2 days before issue time improve the downstream
+point's prediction beyond the production model?
+
+**What the offer would need (data contract):**
+
+- point id and position;
+- sampling time;
+- result and method;
+- the time each result was published or sent;
+- a licence that allows research use.
+
+If publication times are not supplied, we log the time each result is received and use that instead.
+
+**Phase 1: latency and counts. No outcome is read.**
+
+- From the logged receipt or publication times, measure the delay from sampling to availability.
+- Count usable pairs: a partner point connected upstream (within 60 km along the river, the rules above) of a
+  point with its own results, where the partner result is available by issue time and sampled within 2 days.
+- **Gate:** at least 300 such pairs across at least 8 river systems. Below that, report the counts and stop.
+
+**Phase 2: test.** Only after a statement is pushed, and before any result is joined.
+
+- **Availability:** the feature uses a result only if its logged availability time is at or before issue time.
+  It never uses the sampling time plus an assumed delay.
+- **Comparators:** the production model's logged prediction, and baseline B from this record.
+- **Arms and controls:** the upstream arm (U), with unconnected (X) and downstream (D) controls.
+- **Holdouts and intervals:** river-system folds or a time-forward split, and (50 km square, year) intervals.
+  The margin is fixed in the new statement and is not tuned on this record's rows.
+- **Prospective evidence:** a shadow log with issue-time inputs, a versioned log of its own, and a logged
+  comparator and fallback.
+
+**Excluded:**
+
+- the 2027 primary evaluation and other sealed sets: no rows or outcomes from them;
+- public wording;
+- any claim about water safety or transport;
+- any new scheduler, Worker, cost or account without Ethan's say.
+
+**Blocker:** the design needs a partner offer and its licence. Both are Ethan's call.
