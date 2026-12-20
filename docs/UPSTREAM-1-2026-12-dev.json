@@ -1,0 +1,187 @@
+{
+ "label": "DEVELOPMENT (seen data, Oct 2015 to Sep 2020). Not the test.",
+ "d_h": 1.5,
+ "rule": {
+  "rise_share": 0.2,
+  "rise_window_h": 3.0,
+  "event_sep_h": 48.0
+ },
+ "results": {
+  "primary": {
+   "d_h": 1.5,
+   "rise_window_h": 3.0,
+   "pairs": 31,
+   "scored": 21,
+   "eligible": 12,
+   "eligible_meeting_bar_in_development": 2,
+   "n_h": {
+    "p10": 1.25,
+    "p25": 1.75,
+    "p50": 3.0,
+    "p75": 5.0,
+    "p90": 8.75,
+    "n": 21
+   },
+   "pooled_all": {
+    "pairs": 21,
+    "rises": 1681,
+    "median_extra_h": 1.25,
+    "extra_ci": [
+     1.0,
+     1.25
+    ],
+    "share_extra_ge_1h": 0.553,
+    "hit_rate": 0.346,
+    "false_alarm_rate": 0.541
+   },
+   "pooled_eligible": {
+    "pairs": 12,
+    "rises": 909,
+    "median_extra_h": 3.0,
+    "extra_ci": [
+     2.75,
+     3.25
+    ],
+    "share_extra_ge_1h": 0.589,
+    "hit_rate": 0.562,
+    "false_alarm_rate": 0.651
+   },
+   "pooled_eligible_unmanaged": {
+    "pairs": 12,
+    "rises": 909,
+    "median_extra_h": 3.0,
+    "extra_ci": [
+     2.75,
+     3.25
+    ],
+    "share_extra_ge_1h": 0.589,
+    "hit_rate": 0.562,
+    "false_alarm_rate": 0.651
+   },
+   "why": {
+    "eligible": 12,
+    "N - d below 1 h": 8,
+    "fewer than 8 rises": 7,
+    "no matched upstream flag": 2,
+    "no EA usual range (upstream)": 2
+   }
+  },
+  "d_3h": {
+   "d_h": 3.0,
+   "rise_window_h": 3.0,
+   "pairs": 31,
+   "scored": 21,
+   "eligible": 10,
+   "eligible_meeting_bar_in_development": 1,
+   "n_h": {
+    "p10": 1.25,
+    "p25": 1.75,
+    "p50": 3.0,
+    "p75": 5.0,
+    "p90": 8.75,
+    "n": 21
+   },
+   "pooled_all": {
+    "pairs": 21,
+    "rises": 1681,
+    "median_extra_h": 1.25,
+    "extra_ci": [
+     1.0,
+     1.25
+    ],
+    "share_extra_ge_1h": 0.553,
+    "hit_rate": 0.242,
+    "false_alarm_rate": 0.541
+   },
+   "pooled_eligible": {
+    "pairs": 10,
+    "rises": 802,
+    "median_extra_h": 3.25,
+    "extra_ci": [
+     2.75,
+     3.5
+    ],
+    "share_extra_ge_1h": 0.584,
+    "hit_rate": 0.445,
+    "false_alarm_rate": 0.646
+   },
+   "pooled_eligible_unmanaged": {
+    "pairs": 10,
+    "rises": 802,
+    "median_extra_h": 3.25,
+    "extra_ci": [
+     2.75,
+     3.5
+    ],
+    "share_extra_ge_1h": 0.584,
+    "hit_rate": 0.445,
+    "false_alarm_rate": 0.646
+   },
+   "why": {
+    "N - d below 1 h": 10,
+    "eligible": 10,
+    "fewer than 8 rises": 7,
+    "no matched upstream flag": 2,
+    "no EA usual range (upstream)": 2
+   }
+  },
+  "site_rule_6h": {
+   "d_h": 1.5,
+   "rise_window_h": 6.0,
+   "pairs": 31,
+   "scored": 27,
+   "eligible": 18,
+   "eligible_meeting_bar_in_development": 3,
+   "n_h": {
+    "p10": 1.15,
+    "p25": 2.0,
+    "p50": 4.25,
+    "p75": 6.94,
+    "p90": 8.77,
+    "n": 27
+   },
+   "pooled_all": {
+    "pairs": 27,
+    "rises": 2412,
+    "median_extra_h": 1.5,
+    "extra_ci": [
+     1.25,
+     1.5
+    ],
+    "share_extra_ge_1h": 0.577,
+    "hit_rate": 0.379,
+    "false_alarm_rate": 0.497
+   },
+   "pooled_eligible": {
+    "pairs": 18,
+    "rises": 1424,
+    "median_extra_h": 3.0,
+    "extra_ci": [
+     2.75,
+     3.25
+    ],
+    "share_extra_ge_1h": 0.583,
+    "hit_rate": 0.537,
+    "false_alarm_rate": 0.594
+   },
+   "pooled_eligible_unmanaged": {
+    "pairs": 18,
+    "rises": 1424,
+    "median_extra_h": 3.0,
+    "extra_ci": [
+     2.75,
+     3.25
+    ],
+    "share_extra_ge_1h": 0.583,
+    "hit_rate": 0.537,
+    "false_alarm_rate": 0.594
+   },
+   "why": {
+    "eligible": 18,
+    "N - d below 1 h": 9,
+    "fewer than 8 rises": 2,
+    "no EA usual range (upstream)": 2
+   }
+  }
+ }
+}

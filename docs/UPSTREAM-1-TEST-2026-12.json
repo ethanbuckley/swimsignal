@@ -1,0 +1,578 @@
+{
+ "label": "UPSTREAM-1 held-out test, read once (Oct 2020 to Sep 2024). Research only: nothing on the site.",
+ "read_at": "2026-12-20T02:00:21+00:00",
+ "frozen_sha256": "6c8f1b0130cf46fa39f9802a3d1be420bbb016fe6956416437bcdbc862dda56d",
+ "code_sha256": "8ba69f59aadbf957ef8cabac3f41b387db6f26319e1690cd329b1d2f97f90e56",
+ "rise_window_h": 3.0,
+ "requests": 92,
+ "bar": {
+  "false_alarm_rate": 0.3333333333333333,
+  "hit_rate": 0.5,
+  "lag_honesty": 0.6,
+  "median_extra_h": 1.0
+ },
+ "results": {
+  "primary": {
+   "d_h": 1.5,
+   "pairs": [
+    {
+     "gauge": "3404TH",
+     "up": "3104TH",
+     "places": "bw-uki2203-11942",
+     "n_h": 24.25,
+     "managed": true,
+     "managed_known": "Thames lock reach",
+     "spot_cover": 0.869,
+     "up_cover": 0.934,
+     "rises": 227,
+     "flags": 111,
+     "median_extra_h": 0.0,
+     "hit_rate": 0.216,
+     "false_alarm_rate": 0.586,
+     "lag_honesty": 0.673,
+     "extra_ci": [
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "2625",
+     "up": "2537",
+     "places": "bw-ukg2200-36060",
+     "n_h": 4.5,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 1.0,
+     "up_cover": 0.76,
+     "rises": 4,
+     "flags": 54,
+     "median_extra_h": 0.0,
+     "hit_rate": 0.0,
+     "false_alarm_rate": 1.0,
+     "lag_honesty": null,
+     "extra_ci": [
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "710301",
+     "up": "710102",
+     "places": "bw-ukd4308-46501;ribble-brungerley",
+     "n_h": 7.0,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 0.972,
+     "up_cover": 0.938,
+     "rises": 75,
+     "flags": 105,
+     "median_extra_h": 0.0,
+     "hit_rate": 0.387,
+     "false_alarm_rate": 0.676,
+     "lag_honesty": 0.793,
+     "extra_ci": [
+      0.0,
+      1.75
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "F1903",
+     "up": "F1906",
+     "places": "wharfe-bolton-abbey;wharfe-appletreewick",
+     "n_h": 4.0,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 0.999,
+     "up_cover": 0.997,
+     "rises": 97,
+     "flags": 139,
+     "median_extra_h": 3.5,
+     "hit_rate": 0.907,
+     "false_alarm_rate": 0.374,
+     "lag_honesty": 0.943,
+     "extra_ci": [
+      3.25,
+      3.5
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "762505",
+     "up": "760502",
+     "places": "eden-armathwaite",
+     "n_h": 5.0,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 1.0,
+     "up_cover": 0.935,
+     "rises": 28,
+     "flags": 58,
+     "median_extra_h": 4.75,
+     "hit_rate": 0.857,
+     "false_alarm_rate": 0.621,
+     "lag_honesty": 0.917,
+     "extra_ci": [
+      4.38,
+      5.0
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "760502",
+     "up": "760115",
+     "places": "eden-lazonby",
+     "n_h": 3.0,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 0.935,
+     "up_cover": 0.684,
+     "rises": 58,
+     "flags": 90,
+     "median_extra_h": 2.0,
+     "hit_rate": 0.414,
+     "false_alarm_rate": 0.567,
+     "lag_honesty": 0.708,
+     "extra_ci": [
+      0.5,
+      2.5
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "022009",
+     "up": "022014",
+     "places": "coquet-rothbury",
+     "n_h": 4.25,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 1.0,
+     "up_cover": 0.911,
+     "rises": 34,
+     "flags": 44,
+     "median_extra_h": 4.12,
+     "hit_rate": 0.853,
+     "false_alarm_rate": 0.409,
+     "lag_honesty": 0.759,
+     "extra_ci": [
+      3.5,
+      5.75
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "E22678",
+     "up": "E22539",
+     "places": "stour-dedham",
+     "n_h": 11.25,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 0.981,
+     "up_cover": 0.738,
+     "rises": 10,
+     "flags": 0,
+     "median_extra_h": 0.0,
+     "hit_rate": 0.0,
+     "false_alarm_rate": null,
+     "lag_honesty": null,
+     "extra_ci": [
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "53155",
+     "up": "53143",
+     "places": "avon-barton-farm",
+     "n_h": 2.62,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 1.0,
+     "up_cover": 0.943,
+     "rises": 13,
+     "flags": 39,
+     "median_extra_h": 0.5,
+     "hit_rate": 0.308,
+     "false_alarm_rate": 0.872,
+     "lag_honesty": 0.5,
+     "extra_ci": [
+      0.0,
+      3.0
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "4037",
+     "up": "4001",
+     "places": "osm-burbage-padley-gorge",
+     "n_h": 8.75,
+     "managed": true,
+     "managed_known": "Derwent below Ladybower and Howden reservoirs (Yorkshire Bridge)",
+     "spot_cover": 1.0,
+     "up_cover": 1.0,
+     "rises": 9,
+     "flags": 112,
+     "median_extra_h": 0.0,
+     "hit_rate": 0.333,
+     "false_alarm_rate": 0.973,
+     "lag_honesty": 0.0,
+     "extra_ci": [
+      0.0,
+      4.25
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "4023",
+     "up": "4197",
+     "places": "osm-lathkill-dale;osm-bradford-youlgrave",
+     "n_h": 5.0,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 1.0,
+     "up_cover": 0.999,
+     "rises": 40,
+     "flags": 91,
+     "median_extra_h": 4.5,
+     "hit_rate": 0.925,
+     "false_alarm_rate": 0.648,
+     "lag_honesty": 0.865,
+     "extra_ci": [
+      4.38,
+      5.5
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "4069",
+     "up": "4080",
+     "places": "osm-tame-dosthill",
+     "n_h": 6.0,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 1.0,
+     "up_cover": 0.967,
+     "rises": 88,
+     "flags": 223,
+     "median_extra_h": 5.75,
+     "hit_rate": 0.886,
+     "false_alarm_rate": 0.7,
+     "lag_honesty": 0.846,
+     "extra_ci": [
+      5.25,
+      6.25
+     ],
+     "passes": false
+    }
+   ],
+   "pooled_eligible": {
+    "pairs": 12,
+    "rises": 683,
+    "median_extra_h": 2.75,
+    "extra_ci": [
+     2.25,
+     3.25
+    ],
+    "hit_rate": 0.534,
+    "false_alarm_rate": 0.661,
+    "pairs_passing": 0
+   },
+   "pooled_unmanaged": {
+    "pairs": 10,
+    "rises": 447,
+    "median_extra_h": 3.75,
+    "extra_ci": [
+     3.5,
+     4.0
+    ],
+    "hit_rate": 0.7,
+    "false_alarm_rate": 0.63,
+    "pairs_passing": 0
+   }
+  },
+  "d_3h": {
+   "d_h": 3.0,
+   "pairs": [
+    {
+     "gauge": "3404TH",
+     "up": "3104TH",
+     "places": "bw-uki2203-11942",
+     "n_h": 24.25,
+     "managed": true,
+     "managed_known": "Thames lock reach",
+     "spot_cover": 0.869,
+     "up_cover": 0.934,
+     "rises": 227,
+     "flags": 111,
+     "median_extra_h": 0.0,
+     "hit_rate": 0.216,
+     "false_alarm_rate": 0.586,
+     "lag_honesty": 0.673,
+     "extra_ci": [
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "2625",
+     "up": "2537",
+     "places": "bw-ukg2200-36060",
+     "n_h": 4.5,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 1.0,
+     "up_cover": 0.76,
+     "rises": 4,
+     "flags": 54,
+     "median_extra_h": 0.0,
+     "hit_rate": 0.0,
+     "false_alarm_rate": 1.0,
+     "lag_honesty": null,
+     "extra_ci": [
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "710301",
+     "up": "710102",
+     "places": "bw-ukd4308-46501;ribble-brungerley",
+     "n_h": 7.0,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 0.972,
+     "up_cover": 0.938,
+     "rises": 75,
+     "flags": 105,
+     "median_extra_h": 0.0,
+     "hit_rate": 0.373,
+     "false_alarm_rate": 0.676,
+     "lag_honesty": 0.821,
+     "extra_ci": [
+      0.0,
+      1.75
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "F1903",
+     "up": "F1906",
+     "places": "wharfe-bolton-abbey;wharfe-appletreewick",
+     "n_h": 4.0,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 0.999,
+     "up_cover": 0.997,
+     "rises": 97,
+     "flags": 139,
+     "median_extra_h": 3.5,
+     "hit_rate": 0.485,
+     "false_alarm_rate": 0.374,
+     "lag_honesty": 0.894,
+     "extra_ci": [
+      3.25,
+      3.5
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "762505",
+     "up": "760502",
+     "places": "eden-armathwaite",
+     "n_h": 5.0,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 1.0,
+     "up_cover": 0.935,
+     "rises": 28,
+     "flags": 58,
+     "median_extra_h": 4.75,
+     "hit_rate": 0.821,
+     "false_alarm_rate": 0.621,
+     "lag_honesty": 0.913,
+     "extra_ci": [
+      4.38,
+      5.0
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "760502",
+     "up": "760115",
+     "places": "eden-lazonby",
+     "n_h": 3.0,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 0.935,
+     "up_cover": 0.684,
+     "rises": 58,
+     "flags": 90,
+     "median_extra_h": 2.0,
+     "hit_rate": 0.138,
+     "false_alarm_rate": 0.567,
+     "lag_honesty": 0.125,
+     "extra_ci": [
+      0.5,
+      2.5
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "022009",
+     "up": "022014",
+     "places": "coquet-rothbury",
+     "n_h": 4.25,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 1.0,
+     "up_cover": 0.911,
+     "rises": 34,
+     "flags": 44,
+     "median_extra_h": 4.12,
+     "hit_rate": 0.588,
+     "false_alarm_rate": 0.409,
+     "lag_honesty": 0.65,
+     "extra_ci": [
+      3.5,
+      5.75
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "E22678",
+     "up": "E22539",
+     "places": "stour-dedham",
+     "n_h": 11.25,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 0.981,
+     "up_cover": 0.738,
+     "rises": 10,
+     "flags": 0,
+     "median_extra_h": 0.0,
+     "hit_rate": 0.0,
+     "false_alarm_rate": null,
+     "lag_honesty": null,
+     "extra_ci": [
+      0.0,
+      0.0
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "53155",
+     "up": "53143",
+     "places": "avon-barton-farm",
+     "n_h": 2.62,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 1.0,
+     "up_cover": 0.943,
+     "rises": 13,
+     "flags": 39,
+     "median_extra_h": 0.5,
+     "hit_rate": 0.154,
+     "false_alarm_rate": 0.872,
+     "lag_honesty": 0.0,
+     "extra_ci": [
+      0.0,
+      3.0
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "4037",
+     "up": "4001",
+     "places": "osm-burbage-padley-gorge",
+     "n_h": 8.75,
+     "managed": true,
+     "managed_known": "Derwent below Ladybower and Howden reservoirs (Yorkshire Bridge)",
+     "spot_cover": 1.0,
+     "up_cover": 1.0,
+     "rises": 9,
+     "flags": 112,
+     "median_extra_h": 0.0,
+     "hit_rate": 0.222,
+     "false_alarm_rate": 0.973,
+     "lag_honesty": 0.0,
+     "extra_ci": [
+      0.0,
+      4.25
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "4023",
+     "up": "4197",
+     "places": "osm-lathkill-dale;osm-bradford-youlgrave",
+     "n_h": 5.0,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 1.0,
+     "up_cover": 0.999,
+     "rises": 40,
+     "flags": 91,
+     "median_extra_h": 4.5,
+     "hit_rate": 0.9,
+     "false_alarm_rate": 0.648,
+     "lag_honesty": 0.861,
+     "extra_ci": [
+      4.38,
+      5.5
+     ],
+     "passes": false
+    },
+    {
+     "gauge": "4069",
+     "up": "4080",
+     "places": "osm-tame-dosthill",
+     "n_h": 6.0,
+     "managed": false,
+     "managed_known": null,
+     "spot_cover": 1.0,
+     "up_cover": 0.967,
+     "rises": 88,
+     "flags": 223,
+     "median_extra_h": 5.75,
+     "hit_rate": 0.864,
+     "false_alarm_rate": 0.7,
+     "lag_honesty": 0.842,
+     "extra_ci": [
+      5.25,
+      6.25
+     ],
+     "passes": false
+    }
+   ],
+   "pooled_eligible": {
+    "pairs": 12,
+    "rises": 683,
+    "median_extra_h": 2.75,
+    "extra_ci": [
+     2.25,
+     3.25
+    ],
+    "hit_rate": 0.426,
+    "false_alarm_rate": 0.661,
+    "pairs_passing": 0
+   },
+   "pooled_unmanaged": {
+    "pairs": 10,
+    "rises": 447,
+    "median_extra_h": 3.75,
+    "extra_ci": [
+     3.5,
+     4.0
+    ],
+    "hit_rate": 0.537,
+    "false_alarm_rate": 0.63,
+    "pairs_passing": 0
+   }
+  }
+ }
+}
