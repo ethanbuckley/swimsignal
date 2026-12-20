@@ -30,6 +30,9 @@ MIN_VALID = 4
 TIE_STEP = 64
 BAD = ("INVALID", "LAND", "CLOUD", "CLOUD_AMBIGUOUS", "CLOUD_MARGIN", "SNOW_ICE", "SUSPECT", "HISOLZEN",
        "SATURATED", "AC_FAIL", "ADJAC")
+# Amendment A1 (post hoc): every inland-water pixel also carries LAND, so A1 drops LAND and requires INLAND_WATER.
+BAD_A1 = tuple(n for n in BAD if n != "LAND")
+NEED_A1 = "INLAND_WATER"
 S2_CLEAR = 0.8
 MIN_PAIRS, AGREE_RHO = 8, 0.6
 MAX_BYTES, MAX_REQUESTS = 250 * 1024 ** 2, 1500
@@ -54,6 +57,13 @@ def flag_bits(masks, meanings: str, wanted=BAD) -> tuple[int, list[str]]:
 
 def valid(wqsf: np.ndarray, bad_bits: int) -> np.ndarray:
     return (wqsf.astype(np.uint64) & np.uint64(bad_bits)) == 0
+
+
+def valid_a1(wqsf: np.ndarray, masks, meanings: str) -> np.ndarray:
+    bad, _ = flag_bits(masks, meanings, BAD_A1)
+    need, _ = flag_bits(masks, meanings, (NEED_A1,))
+    q = wqsf.astype(np.uint64)
+    return valid(q, bad) & ((q & np.uint64(need)) != 0)
 
 
 def adds(olci_days: set, s2_days: set) -> list:
@@ -184,10 +194,12 @@ def cmd_flags(out: Path) -> None:
                 counts = {n: int(((q[is_margin].astype(np.uint64) & np.uint64(int(m))) != 0).sum())
                           for n, m in zip(meanings.split(), np.asarray(ds.attrs["flag_masks"]).astype(np.uint64).tolist())}
                 rec["margin_flag_counts"] = {k: c for k, c in counts.items() if c}
+                va1 = valid_a1(q, ds.attrs["flag_masks"], meanings)
+                rec["valid_margin_a1"] = int((va1 & is_margin).sum())
                 rec.update({"status": "read", "window": [int(r0), int(r1), int(c0), int(c1)], "flags_missing": missing,
                             "pure": int(is_pure.sum()), "margin": int(is_margin.sum()),
                             "valid_margin": int((v & is_margin).sum()), "valid_pure": int((v & is_pure).sum())})
-                np.savez_compressed(out / f"px_{it['id']}.npz", margin=is_margin, valid=v)
+                np.savez_compressed(out / f"px_{it['id']}.npz", margin=is_margin, valid=v, valid_a1=va1, wqsf=q)
         except SystemExit:
             raise
         except Exception as ex:  # noqa: BLE001
@@ -215,7 +227,8 @@ def s2_series() -> list[dict]:
     return [sykes.get(d) or whit[d] for d in sorted(set(sykes) | set(whit))]
 
 
-def cmd_refl(out: Path) -> None:
+def cmd_refl(out: Path, rule: str = "stated") -> None:
+    key_n, key_v = ("valid_margin", "valid") if rule == "stated" else ("valid_margin_a1", "valid_a1")
     s2 = s2_days(s2_series())
     days = usable_by_day(out)
     tok = json.load(urllib.request.urlopen(TOKEN, timeout=30))["token"]
@@ -227,11 +240,11 @@ def cmd_refl(out: Path) -> None:
         if d not in s2:
             continue
         for r in recs:
-            if r["valid_margin"] < MIN_VALID or r["id"] in done:
+            if r.get(key_n, 0) < MIN_VALID or r["id"] in done:
                 continue
             r0, r1, c0, c1 = r["window"]
             px = np.load(out / f"px_{r['id']}.npz")
-            m = px["margin"] & px["valid"]
+            m = px["margin"] & px[key_v]
             vals = {}
             for band, key in (("Oa08", "oa08-reflectance"), ("Oa11", "oa11-reflectance")):
                 f = open_h5(items[r["id"]]["assets"][key], tok, b)
@@ -244,51 +257,68 @@ def cmd_refl(out: Path) -> None:
             nd = (vals["Oa11"] - vals["Oa08"]) / (vals["Oa11"] + vals["Oa08"])
             sel = nd[m & np.isfinite(nd)]
             with res_f.open("a") as fh:
-                fh.write(json.dumps({"id": r["id"], "date": d.isoformat(), "n": int(sel.size),
+                fh.write(json.dumps({"id": r["id"], "rule": rule, "date": d.isoformat(), "n": int(sel.size),
                                      "ndci_olci": float(np.median(sel)) if sel.size else None}) + "\n")
     print(json.dumps({"requests": b.requests, "bytes": b.bytes}))
+
+
+def outcome(read: list[dict], key: str, s2: dict, refl: list[dict], rule: str) -> dict:
+    by: dict = {}
+    for r in read:
+        by.setdefault(date.fromisoformat(r["datetime"][:10]), []).append(r)
+    usable = {d for d, rs in by.items() if any(r.get(key, 0) >= MIN_VALID for r in rs)}
+    add = adds(usable, set(s2))
+    best: dict = {}
+    for r in refl:
+        if r.get("rule", "stated") == rule and r["ndci_olci"] is not None and (
+                r["date"] not in best or r["n"] > best[r["date"]]["n"]):
+            best[r["date"]] = r
+    pairs = [(s2[date.fromisoformat(k)], v["ndci_olci"]) for k, v in sorted(best.items())
+             if s2.get(date.fromisoformat(k)) is not None]
+    rho = spearman([a for a, _ in pairs], [b for _, b in pairs]) if len(pairs) >= MIN_PAIRS else None
+    res = {"granules_usable": int(sum(r.get(key, 0) >= MIN_VALID for r in read)),
+           "valid_margin_per_granule": [int(r.get(key, 0)) for r in read],
+           "olci_usable_days": sorted(d.isoformat() for d in usable),
+           "olci_days_without_s2_within_a_day": [d.isoformat() for d in add],
+           "both_same_day": sorted(d.isoformat() for d in usable & set(s2)), "pairs": len(pairs),
+           "pair_values": [[round(a, 4), round(b, 4)] for a, b in pairs],
+           "spearman_s2_vs_olci_ndci": None if rho is None else round(rho, 3)}
+    if not add:
+        res["outcome"] = "OLCI adds no days"
+    elif rho is not None and rho >= AGREE_RHO:
+        res["outcome"] = "adds days and agrees"
+    else:
+        res["outcome"] = "adds days, agreement weak or unmeasurable (fewer than 8 pairs or rho under 0.6)"
+    return res
 
 
 def cmd_score(out: Path) -> dict:
     flags = [json.loads(x) for x in (out / "flags.jsonl").read_text().splitlines()]
     read = [r for r in flags if r.get("status") == "read"]
-    days = usable_by_day(out)
-    olci_usable = {d for d, rs in days.items() if any(r["valid_margin"] >= MIN_VALID for r in rs)}
     s2 = s2_days(s2_series())
-    add = adds(olci_usable, set(s2))
-    pairs = []
-    if (out / "refl.jsonl").exists():
-        best: dict = {}
-        for x in (out / "refl.jsonl").read_text().splitlines():
-            r = json.loads(x)
-            if r["ndci_olci"] is not None and (r["date"] not in best or r["n"] > best[r["date"]]["n"]):
-                best[r["date"]] = r
-        pairs = [(s2[date.fromisoformat(k)], v["ndci_olci"]) for k, v in sorted(best.items())
-                 if s2.get(date.fromisoformat(k)) is not None]
-    rho = spearman([a for a, _ in pairs], [b for _, b in pairs]) if len(pairs) >= MIN_PAIRS else None
+    refl = [json.loads(x) for x in (out / "refl.jsonl").read_text().splitlines()] if (out / "refl.jsonl").exists() else []
     b = budget(out)
     res = {"record": "docs/SAT-RUTLAND-OLCI-2026-12.md", "period": PERIOD, "wb_id": WB_ID,
+           "credit": "Contains modified Copernicus Sentinel data 2026",
+           "claim": "colour-index screen only; not chlorophyll, algae, toxin or safety evidence; no view means unknown",
            "granules_covering": len(flags), "granules_read": len(read),
+           "first_last_granule": [min(r["datetime"] for r in flags), max(r["datetime"] for r in flags)],
            "granules_not_read": {r["id"]: r["status"] for r in flags if r.get("status") != "read"},
            "flags_missing_from_files": sorted({n for r in read for n in r.get("flags_missing", [])}),
            "pixels_per_granule": {k: {"median": float(np.median([r[k] for r in read])) if read else None,
                                       "min": int(min(r[k] for r in read)) if read else None,
                                       "max": int(max(r[k] for r in read)) if read else None} for k in ("pure", "margin")},
            "nominal_estimate_margin": 7.1,
-           "granules_usable": int(sum(r["valid_margin"] >= MIN_VALID for r in read)),
-           "days_with_a_granule": len(days), "olci_usable_days": len(olci_usable), "s2_clear_days": len(s2),
-           "olci_days_without_s2_within_a_day": [d.isoformat() for d in add],
-           "both_same_day": len(olci_usable & set(s2)), "pairs": len(pairs),
-           "spearman_s2_vs_olci_ndci": None if rho is None else round(rho, 3),
+           "margin_pixels_with_land_and_inland_water": [
+               int(min(r["margin_flag_counts"].get("LAND", 0), r["margin_flag_counts"].get("INLAND_WATER", 0)))
+               for r in read],
+           "days_with_a_granule": len({r["datetime"][:10] for r in read}),
+           "s2_clear_days": sorted(d.isoformat() for d in s2),
+           "stated_rule": outcome(read, "valid_margin", s2, refl, "stated"),
+           "amendment_a1_post_hoc": outcome(read, "valid_margin_a1", s2, refl, "a1"),
            "requests": b.requests, "bytes": b.bytes}
-    if not add:
-        res["outcome"] = "OLCI adds no days: closed for Rutland"
-    elif rho is not None and rho >= AGREE_RHO:
-        res["outcome"] = "adds days and agrees: an OLCI row on a Rutland Lab strip is the next deliverable"
-    else:
-        res["outcome"] = "adds days, agreement weak or unmeasurable: shown nowhere"
     (REPO / "data" / "research" / "sat_rutland_olci.v1.json").write_text(json.dumps(res, indent=1, default=str) + "\n")
-    print(json.dumps(res, indent=1, default=str))
+    print(json.dumps({k: v for k, v in res.items() if k not in ("s2_clear_days",)}, indent=1, default=str))
     return res
 
 
@@ -296,5 +326,9 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("stage", choices=["search", "flags", "refl", "score"])
     a.add_argument("--out", type=Path, required=True)
+    a.add_argument("--rule", choices=["stated", "a1"], default="stated")
     ns = a.parse_args()
-    {"search": cmd_search, "flags": cmd_flags, "refl": cmd_refl, "score": cmd_score}[ns.stage](ns.out)
+    if ns.stage == "refl":
+        cmd_refl(ns.out, ns.rule)
+    else:
+        {"search": cmd_search, "flags": cmd_flags, "score": cmd_score}[ns.stage](ns.out)

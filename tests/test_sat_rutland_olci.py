@@ -60,3 +60,22 @@ def test_window_from_nearest_tie_point_even_when_none_is_inside():
     w = olci.window(lat, lon, box(-0.66, 52.62, -0.58, 52.68), rows_half=5)
     assert w is not None and w[0] <= 65 <= w[1] and w[2] == 64 and w[3] == 3 * 64 + 1
     assert olci.window(lat, lon, box(5.0, 40.0, 5.1, 40.1)) is None
+
+
+def test_a1_drops_land_and_needs_inland_water():
+    masks, names = [1, 2, 4, 8], "LAND INLAND_WATER CLOUD ADJAC"
+    q = np.array([1 | 2, 1, 1 | 2 | 4, 2, 0], dtype=np.uint64)
+    assert olci.valid_a1(q, masks, names).tolist() == [True, False, False, True, False]
+    bits, _ = olci.flag_bits(masks, names)
+    assert not olci.valid(q, bits)[0]  # the stated rule rejects inland water flagged LAND
+
+
+def test_outcome_counts_days_and_pairs():
+    read = [{"datetime": "2026-06-05T10:00", "v": 5}, {"datetime": "2026-06-09T10:00", "v": 6},
+            {"datetime": "2026-06-20T10:00", "v": 3}]
+    s2 = {date(2026, 6, 9): 0.1}
+    refl = [{"rule": "a1", "date": "2026-06-09", "n": 6, "ndci_olci": 0.2}]
+    res = olci.outcome(read, "v", s2, refl, "a1")
+    assert res["olci_usable_days"] == ["2026-06-05", "2026-06-09"]
+    assert res["olci_days_without_s2_within_a_day"] == ["2026-06-05"] and res["pairs"] == 1
+    assert res["spearman_s2_vs_olci_ndci"] is None and res["outcome"].startswith("adds days, agreement weak")
