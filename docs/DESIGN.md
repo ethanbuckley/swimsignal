@@ -8712,7 +8712,7 @@ below the answer are unchanged.
 
 **Live template parity.** The main site uses the redesign in `site/preview/`. Its Conditions row follows the same timing and same-river rules as classic. Keep absolute UK times in pre-rendered pages and add elapsed time only in the browser. Refresh just this row each minute and on returning to the page.
 
-## The next look, behind `?ui=next` (19 December 2026, not live)
+## The next look, the site's look since 20 December 2026
 
 Ethan's brief of 19 December asked for a ground-up redesign of Home, Plan, Map and Saved, with a ChatGPT mockup of the
 four screens as the direction. It is built beside the current look, never in place of it: `?ui=next` on any redesign
@@ -8844,8 +8844,25 @@ search-first Home, natural map colours, Saved's aligned days) and found three fa
   moved into the ··· sheet with the list's own actions (**new**).
 - **A wide Home uses the width**: from 1,100 px your places on the left, Nearby, the shortcuts and the areas on the
   right (**new**).
-- **Not done**: the Open Water swimmer logo with the orange head waits for the approved file. Place pages keep their
-  current layout; their redesign is a separate proposal.
+- **Not done**: place pages keep their current layout under the new header and tabs; their redesign is a separate
+  proposal (docs/redesign-next-2026-12/PLACE-PAGES-PROPOSAL.md).
+
+### Launched as the default (20 December 2026)
+
+Ethan authorised the launch on 20 December with no further design approval. What changed for it:
+
+- **Default on** (**reversing** "behind `?ui=next`"). `preview/index.html` has `class="nx"` on `<html>` and links
+  `preview/next.css` in its head, so the build's prerendered pages are drawn in the next look from the first paint
+  and a reader without scripts gets it too. A script in the head takes the class off where the browser asked for the
+  earlier look: `?ui=current` keeps it in that browser, `?ui=next` goes back. `NEXT` in app.js reads the class; the
+  prerender, which has no class list, draws the next look. The build copies `next.css` with the other files
+  (`PREVIEW_FILES`); before this it did not, so `?ui=next` on the published site would have been unstyled.
+- **The swimmer mark** from #1050 (merged into this branch): the tab, home-screen and share icons, and the header
+  mark in every page (`swap_header_mark.py`).
+- **A place's page explains low risk beside an expected spill** with the same words as Plan and the map card (`nxWhy`).
+- **Day boxes fill the row** when the forecast has four days left, on Plan and the map.
+- **Rollback**: revert the merge commit on main (`git revert -m 1 <merge>`), push, and the next build publishes the
+  earlier look. For one browser, `?ui=current`.
 
 ## River level over the last week on a place's page (19 December 2026)
 
