@@ -57,3 +57,33 @@ Period: **1 June to 31 August 2026**, every WFR granule whose footprint covers t
 ## Run log
 
 1. 20 December 2026: this statement, before any OLCI pixel value is read.
+2. Two reader bugs, fixed before any result was used: scale attributes are one-element arrays (every granule failed),
+   and the first window search needed a tie point inside the lake's box, which a 19 km tie spacing rarely gives (20 of
+   27 granules "not in grid"). Neither changed a rule. Failed runs kept in scratch.
+3. Flags read for all 27 granules (443 requests, 114 MB so far).
+
+## Result under the stated rule
+
+- **Grid.** 27 granules covering the outline, 1 June to 10 August 2026 (19 in June, 6 in July, 2 in August: the
+  catalogue holds nothing after 10 August for this outline). Pure pixels per granule: median 83 (77 to 86). Pure +
+  margin: median **8** (6 to 11), against #1070's nominal 7.1. The geometry estimate holds on the real grid.
+- **Usable views: none.** In all 27 granules, every pure + margin pixel has **both LAND and INLAND_WATER** set. The
+  stated rule rejects LAND, so no pixel can be valid by construction: 0 usable granules, 0 usable days. This says
+  nothing about the water. It is how the files flag inland water: water-processing flags (CHLOR_A_FAIL, the negative
+  reflectance flags RWNEG_*) are set on some of the same pixels, so the water processor did run on them. *Inferred, not
+  checked against the product handbook:* LAND marks "not open sea" here, and INLAND_WATER says which land pixels are
+  water.
+- So the stated outcome is "adds no days", but for a reason the rule did not intend. It is kept as the primary result.
+
+## Amendment A1 (post hoc, exploratory), written before any per-pixel flag combination is read
+
+What has been seen: per-granule counts of each flag on margin pixels (not which pixels share flags). From those counts,
+probably two granules (10 and 12 July) have no cloud flag on any margin pixel.
+
+- **A1 rule:** the stated rule with LAND dropped and INLAND_WATER required. Everything else unchanged (same flags,
+  same pixels, same 4-pixel rule, same Sentinel-2 days, same plus-or-minus-one-day rule, same agreement threshold).
+- **Extra read:** the flags are read again (same windows, about 52 MB, inside the 250 MB cap) and the raw flag words of
+  margin pixels are kept in scratch so no third read is needed. Reflectances only for A1-usable granules on Sentinel-2
+  days.
+- **Label:** post hoc on seen flag counts. A1 cannot reopen OLCI as a feature by itself; if it shows added days, the
+  next step is a fresh period (June to August 2025, untouched) under the A1 rule as written here.
