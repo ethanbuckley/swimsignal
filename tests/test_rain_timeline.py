@@ -28,6 +28,23 @@ def test_days_split_at_the_fetch_hour():
     assert all(r == {"date": r["date"], "ahead": 24.0} for r in rows[8:])
 
 
+def test_a_fetch_before_midnight_keeps_seven_whole_days():
+    # A build at 01:10 on 20 Dec reading rain fetched at 23:33 on the 19th (19 Dec 2026, the week line went missing).
+    rows = rt.days(hourly("2026-12-01", "2026-12-26"), pd.Timestamp("2026-12-19 23:33", tz="UTC"),
+                   pd.Timestamp("2026-12-20", tz=LON))
+    whole = [r for r in rows if "fallen" in r and "ahead" not in r]
+    assert [r["date"] for r in whole] == [f"2026-12-{d}" for d in range(12, 19)]
+    assert rows[7] == {"date": "2026-12-19", "fallen": 23.0, "ahead": 1.0}
+    assert rows[8] == {"date": "2026-12-20", "ahead": 24.0}
+
+
+def test_a_fetch_at_midnight_is_the_day_before_whole():
+    rows = rt.days(hourly("2026-12-01", "2026-12-26"), pd.Timestamp("2026-12-20 00:00", tz="UTC"),
+                   pd.Timestamp("2026-12-20", tz=LON))
+    assert rows[0]["date"] == "2026-12-13" and rows[6] == {"date": "2026-12-19", "fallen": 24.0}
+    assert rows[7] == {"date": "2026-12-20", "ahead": 24.0}
+
+
 def test_an_hour_belongs_to_the_day_its_first_minute_is_in():
     s = pd.Series(0.0, index=pd.date_range("2026-12-01", "2026-12-26", freq="h", tz="UTC"))
     s[pd.Timestamp("2026-12-18 00:00", tz="UTC")] = 5.0   # rain from 23:00 to midnight on the 17th
