@@ -1865,9 +1865,13 @@ function mountPlume(s) {
 }
 // The place's river page, when the build wrote one (river/index.json; docs/DESIGN.md, "River pages"): the whole river,
 // where the line above is only what is upstream of here.
+// On the Wharfe, one line more: the Research Lab's replay of the storm of 12 to 19 December 2026 (lab/storm/), which is
+// a record of past readings, not a forecast for this place (20 December 2026).
+const STORM_RIVER = 'River Wharfe';
 function riverLink(s) {
   const r = s.kind === 'river' && RIVERS && RIVERS[s.id];
-  return r ? `<p class="meta river-page"><a href="river/${encodeURIComponent(r[0])}/">The whole ${esc(r[1])}</a>: every storm overflow on it and the streams that feed it, which spilled in the last 48 hours, and where that water may be now.</p>` : '';
+  const storm = s.river === STORM_RIVER ? '<p class="meta river-page"><a href="lab/storm/">A storm on the Wharfe</a>: how the river rose from 12 to 19 December 2026, replayed from records in the Research Lab.</p>' : '';
+  return (r ? `<p class="meta river-page"><a href="river/${encodeURIComponent(r[0])}/">The whole ${esc(r[1])}</a>: every storm overflow on it and the streams that feed it, which spilled in the last 48 hours, and where that water may be now.</p>` : '') + storm;
 }
 function upstreamHtml(s, day) {
   const got = details.get(s.id), head = '<h2 id="upstream-h">Upstream</h2>';
