@@ -7928,8 +7928,26 @@ That water passes the Wharfe's mouth and never enters the Wharfe.
 - **What it is not.** This fixes which river an overflow's water enters (upstream attribution). It says nothing about
   water quality, and a shorter list on a page does not mean cleaner or safer water. No place's level changes.
 - **Not done.** The Medlock, the Wheelock and Sketchley Brook say "Reaches the sea": their last node has no way out in
-  the network, though all three are inland. The Yorkshire Don has no river page. Not checked on the live site after
-  the merge.
+  the network, though all three are inland. Not checked on the live site after the merge.
+
+**The Yorkshire Don, corrected (20 December 2026).** **Corrects** `join_pieces` ("Every river"). The Yorkshire Don had
+a page, but under the title "Sheffield and South Yorkshire Navigation" (`sheffield-and-south-yorkshire-navigation`):
+102 km from its source above Penistone through Sheffield, Rotherham, Mexborough and Doncaster to the Dutch River, 98.5 km
+of it named River Don and 2.3 km Navigation. Two of the Don's links carry the Navigation's name, and a one-link
+Navigation piece upstream reached them, so `join_pieces` joined that piece to the Don and the joined river kept the
+piece's name. A piece now joins only a piece of its own name, not a link of its name inside another river.
+
+- **Effect**, from the same build of 12:10 UTC on 20 December: 2 of 498 pages change, no other. The Yorkshire Don is
+  "River Don (Doncaster)" and the Tyneside Don "River Don (Jarrow)", by the qualifier rule (**already decided**, "Two
+  rivers, one name"). The Yorkshire Don lists the same 499 overflows; one moves from "on the river itself" (111 to 110)
+  to the streams, as the Navigation link it is on is no longer part of the river. Its tributaries include the Loxley,
+  the Sheaf, the Rother and the Dearne. Tests: `test_a_link_of_another_name_inside_a_river_does_not_join_a_piece_of_that_name_to_it`.
+- **Both old addresses are kept** (**new**, as "First addresses are kept" for the first pages). `river-don` and
+  `sheffield-and-south-yorkshire-navigation` each send the reader on, found by the first link of the river's stem
+  (`LATER_SLUGS`), so they hold whatever the new slug. Test:
+  `test_a_later_page_whose_address_changed_sends_the_reader_on_by_its_stems_first_link`.
+- **Not done.** The stem ends where OS stops naming it River Don, at the Dutch River about 8 km west of Goole. The
+  Dutch River, the Don's cut to the Ouse at Goole, is not part of the page.
 
 ## Samples here by river groups (14 December 2026)
 

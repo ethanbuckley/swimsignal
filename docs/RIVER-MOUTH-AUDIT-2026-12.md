@@ -215,8 +215,9 @@ Rejected: listing these overflows on the river page whose mouth they pass, under
 the river". It would put back the misattribution this PR removes.
 
 Where the river below has a page, 18,565 of 19,486 excluded pairs are on it after the change. 858 of the other 921
-are in the Yorkshire Don's catchment, which has no river page. The only "River Don" page is the Tyneside Don. That
-gap was there before this change and is listed under "Not done".
+drain to the Yorkshire Don. An earlier draft of this audit said the Yorkshire Don had no page. It had one, under the
+title "Sheffield and South Yorkshire Navigation", and all 327 overflows of those 858 pairs are on it. The title is
+corrected in this PR (DESIGN.md, "The Yorkshire Don, corrected").
 
 ## Limitations
 
@@ -234,7 +235,7 @@ gap was there before this change and is listed under "Not done".
 
 - Whether a spill in the last 48 hours should be visible on the map while the overflow layer is off (it is off by
   default since 19 December). Ethan's decision; the popup line above helps only once the layer is on.
-- The Yorkshire Don has no river page; why `plan_rivers` misses it is not investigated here.
+- The Yorkshire Don: found under another title and corrected in this PR (DESIGN.md, "The Yorkshire Don, corrected").
 - 46 of the 65 overflows in lists 1 and 3 remain uncertain (see the review above); none is in
   `data/raw/overflow_joins.csv`.
 - The three "Reaches the sea" pages, suggested as a separate task.

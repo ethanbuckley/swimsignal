@@ -1423,6 +1423,11 @@ FIRST_SLUGS = {
     "river-tone": "bw-ukk2304-35201", "river-ure": "ure-aysgarth", "river-waveney": "bw-ukh1406-10712",
     "river-wharfe": "bw-uke4100-08901", "river-windrush": "windrush-minster-lovell", "river-wye": "wye-hereford",
     "river-wye-derbyshire": "osm-wye-chee-dale"}
+# Later pages whose address changed, each found by the first link of its river's stem: the Yorkshire Don was written
+# as "sheffield-and-south-yorkshire-navigation" until 20 December 2026 (join_pieces), and once it was a River Don
+# page the Tyneside Don's "river-don" took a town (qualify). Each old address sends the reader on (moved_pages).
+LATER_SLUGS = {"river-don": "54E99BC1-A57C-4921-BAC4-25B1ADAC4DF7",
+               "sheffield-and-south-yorkshire-navigation": "A8475D93-5F07-4B33-A5C1-9170E08F6E3E"}
 # Each river's region on the index page: the area of the company with most overflows on the river itself.
 REGIONS = {"United Utilities": "North West", "Northumbrian Water": "North East", "Yorkshire Water": "Yorkshire",
            "Severn Trent Water": "Midlands", "Anglian Water": "East of England", "Thames Water": "London and the Thames Valley",
@@ -1558,8 +1563,10 @@ def join_pieces(net: RiverNetwork, eidx, names, parts: list[tuple[str, set[str]]
             if any(g.edges[t, s]["link"] in comp for s in g.successors(t)):
                 continue
             reach = _walk(net, eidx, t, True, join_m)
+            # a piece of the same name, not a link of the name inside another river: the Don carries two
+            # Sheffield and South Yorkshire Navigation links, and a Navigation piece above it took the Don's page
             hits = sorted((d, m) for m, (d, lid) in reach.items()
-                          if lid is not None and names.get(lid) == name and of.get(lid, i) != i)
+                          if lid is not None and names.get(lid) == name and of.get(lid, i) != i and parts[of[lid]][0] == name)
             hits = [(d, m) for d, m in hits if not any(CANAL.search(names.get(x, "")) or forms.get(x) == "canal"
                                                        for x in _path(net, eidx, reach, m, True))]
             if hits:   # never by way of a canal: the Kennet and Avon would join the two Avons
@@ -1805,7 +1812,7 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
         (d / "index.html").write_text(wrap(page(stem, joins, water, places, tribs, now, overflow_pages, foot, along, root),
                                            f"{FOLDER}/{stem.slug}/"))
         states = Counter(live_state(j) for j in joins)
-        rows.append(dict(slug=stem.slug, title=stem.title or stem.name, river=stem.name, km=round(stem.length_km, 1),
+        rows.append(dict(slug=stem.slug, title=stem.title or stem.name, river=stem.name, km=round(stem.length_km, 1), top=stem.links[0],
                          into=stem.into, region=region(joins), overflows=len(joins), on_links=stem.on_links,
                          on_river=sum(1 for j in joins if not j.via), states=dict(states),
                          places=[p["id"] for p in places], tributaries=len(tribs),
@@ -1840,10 +1847,13 @@ def region(joins: list[Join]) -> str:
 
 
 def moved(rows: list[dict]) -> dict[str, str]:
-    """The first pages' addresses (FIRST_SLUGS) whose river is now written under another: old slug -> new slug."""
+    """The first pages' addresses (FIRST_SLUGS, by place) and later ones (LATER_SLUGS, by the stem's first link) whose
+    river is now written under another: old slug -> new slug."""
     now = {r["slug"] for r in rows}
     by_place = {p: r["slug"] for r in rows for p in r["places"]}
-    return {old: by_place[pid] for old, pid in FIRST_SLUGS.items() if old not in now and pid in by_place}
+    by_top = {r["top"]: r["slug"] for r in rows if r.get("top")}
+    out = {old: by_place[pid] for old, pid in FIRST_SLUGS.items() if old not in now and pid in by_place}
+    return out | {old: by_top[lid] for old, lid in LATER_SLUGS.items() if old not in now and lid in by_top}
 
 
 INDEX_TITLE = "Rivers: sewage spill risk and storm overflows"
