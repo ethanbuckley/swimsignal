@@ -1,0 +1,89 @@
+"""SAT-SKY (docs/SAT-SKY-LAKE-TEMP-2026-12.md): the pure pieces, offline."""
+from __future__ import annotations
+
+import sys
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts" / "sat_sky_lake"))
+
+import sky  # noqa: E402
+
+
+def test_grid_places_windermere_in_h17v03():
+    t, r, c = sky.tile_of(*sky.global_cell(54.38, -2.95))
+    assert t == "h17v03" and 0 <= r < 1200 and 0 <= c < 1200
+    assert sky.tile_of(*sky.global_cell(52.6, 1.3))[0] == "h18v03"      # Norfolk is east of the meridian
+
+
+def test_grid_matches_tile_corner():
+    # the h17v03 north-west corner is x = -1,111,950.5 m, y = 6,671,703.1 m (the tile's own transform)
+    y = 6671703.118599 - 0.5 * sky.CELL_M
+    lat = np.degrees(y / sky.R)
+    lon = np.degrees((-1111950.519767 + 0.5 * sky.CELL_M) / (sky.R * np.cos(np.radians(lat))))
+    assert sky.tile_of(*sky.global_cell(lat, lon)) == ("h17v03", 0, 0)
+
+
+def test_box_is_seven_by_seven_and_centred():
+    b = sky.box_cells(100, 200)
+    assert len(b) == 49 and (100, 200) in b and min(r for r, _ in b) == 97 and max(c for _, c in b) == 203
+
+
+def test_clear_share_counts_bits():
+    assert list(sky.clear_share(np.array([0, 1, 3, 255], np.uint8))) == [0.0, 0.125, 0.25, 1.0]
+
+
+def test_usable_waits_eight_days_after_the_last_day():
+    starts = [date(2020, 6, 1), date(2020, 6, 9), date(2020, 6, 17)]
+    # 9 June composite ends 16 June: usable from 24 June, not on 23 June
+    assert sky.usable(starts, date(2020, 6, 23)) == [date(2020, 6, 1)]
+    assert sky.usable(starts, date(2020, 6, 24)) == [date(2020, 6, 9), date(2020, 6, 1)]
+    assert sky.usable(starts, date(2020, 8, 30)) == []                 # older than 40 days: not used
+
+
+def test_last_composite_of_a_year_stops_on_31_december():
+    assert sky.composite_days(date(2020, 12, 26))[1] == date(2020, 12, 31)
+
+
+def test_holding_takes_the_composite_holding_the_day():
+    starts = [date(2020, 6, 1), date(2020, 6, 9), date(2020, 6, 17)]
+    assert sky.holding(starts, date(2020, 6, 12)) == [date(2020, 6, 9), date(2020, 6, 1)]
+    assert sky.holding(starts, date(2020, 5, 1)) == []
+
+
+def test_sky_features_missing_and_present():
+    d = date(2020, 6, 30)
+    vals = {date(2020, 6, 9): 0.5, date(2020, 6, 1): 0.25}
+    f = sky.sky_features([date(2020, 6, 9), date(2020, 6, 1)], d, vals.get)
+    assert f == {"sky8": 0.5, "sky16": 0.375, "sky_age": 14.0}
+    g = sky.sky_features([date(2020, 6, 9), date(2020, 5, 24)], d, vals.get)
+    assert g["sky8"] == 0.5 and np.isnan(g["sky16"])                   # second composite missing: sky16 missing
+    assert np.isnan(sky.sky_features([], d, vals.get)["sky8"])
+
+
+def test_placebo_year_wraps_and_never_returns_the_same_year():
+    ys = [sky.placebo_year(y) for y in range(2000, 2026)]
+    assert sorted(ys) == list(range(2000, 2026)) and all(a != b for a, b in zip(ys, range(2000, 2026)))
+    assert sky.placebo_year(2013) == 2000 and sky.placebo_year(2000) == 2013
+
+
+def test_boot_diff_sign_and_identity():
+    e = np.array([1.0, -1.0, 2.0, -2.0])
+    g = np.array(["a", "a", "b", "b"])
+    r = sky.boot_diff(e / 2, e, g, draws=200)
+    assert r["diff"] < 0 and r["hi"] < 0
+    same = sky.boot_diff(e, e, g, draws=50)
+    assert same == {"diff": 0.0, "lo": 0.0, "hi": 0.0}
+
+
+def test_decide():
+    good = {"diff": -0.08, "lo": -0.12, "hi": -0.03}
+    small = {"diff": -0.02, "lo": -0.04, "hi": -0.005}
+    across = {"diff": -0.08, "lo": -0.15, "hi": 0.01}
+    assert sky.decide(good, good).startswith("adds information; worth")
+    assert sky.decide(small, small).startswith("adds information; too small")
+    assert sky.decide(good, across).startswith("null")                  # must beat the placebo too
+    assert sky.decide(across, good).startswith("null")
