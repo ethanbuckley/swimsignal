@@ -317,7 +317,7 @@ Owner: research sessions.
 
 ## Wildlife and the water against past years, 20 December 2026
 
-WILDLIFE (Ethan's brief of 20 December 2026, ten ideas; sources and terms in
+WILDLIFE ([#1072](https://github.com/ethanbuckley/swimsignal/pull/1072), Ethan's brief of 20 December 2026, ten ideas; sources and terms in
 [WILDLIFE-SOURCES-2026-12.md](WILDLIFE-SOURCES-2026-12.md), page decisions in DESIGN.md under 20 December). Records
 are open-licence NBN Atlas and EA fish survey data, frozen in `data/raw/wildlife.json` and `data/raw/sea_life.json`;
 generalised and Schedule 1 records are never placed closer than their source allows. No model, no verdict, no frozen
